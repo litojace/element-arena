@@ -55,7 +55,7 @@ def tower(name, x0, x1, front, deep, high, big, seed, low=STREET):
     s.use(windows(WALLS[seed % len(WALLS)], big, seed)).block(x0, x1, back, front, low, high, 0.004)
     s.use(P.plain(ROOFS[seed % len(ROOFS)], second="#565a74", mottle=0.16)).block(x0 + 1, x1 - 1, back + 1, front - 1, high - 1, high + 0.6, 0.002)
     s.use(P.plain("#8387a3", worn=0.35))
-    for a, b, c, d in ((x0 - 1, x1 + 1, front - 5, front + 1.5), (x0 - 1, x1 + 1, back, back + 5), (x0 - 1, x0 + 4, back, front), (x1 - 4, x1 + 1, back, front)):
+    for a, b, c, d in ((x0 - 1, x1 + 1, front - 5, front + 1.5), (x0 - 1, x1 + 1, back, back + 5), (x0 - 1, x0 + 4, back + 5.2, front - 5.2), (x1 - 4, x1 + 1, back + 5.2, front - 5.2)):
         s.block(a, b, c, d, high - 2, high + 5, 0.006)
     wide = x1 - x0
     for _ in range(int(roll.integers(1, 4))):
@@ -100,8 +100,8 @@ def neighbor(name, x0, x1, high, seed):
     s.use(windows(WALLS[seed % 6], 1.5, 300 + seed, 0.36)).block(x0, x1, 40, FRONT + 8, STREET, high, 0.004)
     s.use(P.plain("#4f5272", second="#434665", mottle=0.18, grain=9)).block(x0 + 2, x1 - 2, 42, FRONT + 6, high - 1, high + 0.8, 0.002)
     s.use(P.plain("#8b8da6", worn=0.35))
-    for a, b, c, d in ((x0 - 2, x1 + 2, FRONT - 3, FRONT + 10), (x0 - 2, x1 + 2, 38, 48), (x0 - 2, x0 + 9, 40, FRONT + 8), (x1 - 9, x1 + 2, 40, FRONT + 8)):
-        s.block(a, b, c, d, high - 2, high + (8 if b - a > 60 else 6.5), 0.008)
+    for a, b, c, d in ((x0 - 2, x1 + 2, FRONT - 3, FRONT + 10), (x0 - 2, x1 + 2, 38, 48), (x0 - 2, x0 + 9, 48.2, FRONT - 3.2), (x1 - 9, x1 + 2, 48.2, FRONT - 3.2)):
+        s.block(a, b, c, d, high - 2, high + 8, 0.008)
     # Seams of the tarred sheet, and pipes.
     s.use(P.plain("#7b7f98"))
     for y in range(120, FRONT, 118):

@@ -100,48 +100,46 @@ def painted(x, y, colour):
 
 
 def water(x, y):
-    """How deep each point lies in a puddle: below 0 it is dry. Each is a few
-    hollows run together, its shore wandering in and out."""
-    shore = (noise(x, y, 46, 9, 2) - 0.5) * 26 + (noise(x, y, 17, 10, 2) - 0.5) * 7
+    """How deep each point lies in a puddle: below 0 it is dry. Two round
+    hollows run together, lying along the roof, their shore a little uneven."""
+    shore = (noise(x, y, 58, 9, 2) - 0.5) * 15 + (noise(x, y, 19, 10, 2) - 0.5) * 3
     out = np.full(x.shape, -1e3, F)
     for n, (a, b, r) in enumerate(PUDDLES):
-        hollows = [r - np.hypot((x - a) / 1.25, (y - b) / SQUASH)]
-        for k in range(3):
-            turn, off = 2 * np.pi * (k / 3 + 0.3 * roll(n, k, 11)), r * (0.75 + 0.5 * roll(n, k, 12))
-            hollows.append(r * (0.36 + 0.34 * roll(n, k, 13)) - np.hypot((x - a - 1.4 * off * np.cos(turn)) / 1.25, (y - b) / SQUASH - 0.8 * off * np.sin(turn)))
-        out = np.maximum(out, 5 * np.logaddexp.reduce([h / 5 for h in hollows]))
+        way = 1 if roll(n, 1, 11) > 0.5 else -1
+        main = r - np.hypot((x - a) / 1.45, (y - b) / SQUASH)
+        side = r * (0.5 + 0.2 * roll(n, 2, 12)) - np.hypot((x - a - way * r * 1.25) / 1.5, (y - b) / SQUASH - r * 0.5 * (roll(n, 3, 13) - 0.5))
+        out = np.maximum(out, 8 * np.logaddexp(main / 8, side / 8))
     return out + shore * smooth(-60, -10, out)
 
 
 def streaks(x, y):
-    """The signs over the parapet, seen in each puddle: a soft band of light
-    from its far shore toward us, rocked by the ripples. (tone, how strong)."""
+    """The signs over the parapet, seen in each puddle: soft bands of light
+    that lie across the water and are gone before its shore. (tone, how strong)."""
     for n, (a, b, r) in enumerate(PUDDLES):
         near = (np.abs(x - a) < 3 * r) & (np.abs(y - b) < 1.5 * r)
         if not near.any():
             continue
-        down = (y - b) / (r * SQUASH)
+        rock = 1.1 * np.sin(y / 1.7 + n) + 0.8 * np.sin(y / 3.9 + 2 * n)
         for k in range(2):
             tone = (P.CYAN, P.ROSE, P.AMBER)[(n + 2 * k) % 3]
-            at = a + r * (1.3 * (k - 0.5) + 0.5 * (roll(n, k, 8) - 0.5))
-            rock = 0.9 * np.sin(y / 1.9 + 3 * k) + 0.7 * np.sin(y / 4.3 + n)
-            wide = (0.22 + 0.10 * roll(n, k, 9)) * r * (1 + 0.20 * down)
-            yield rgb(tone), np.exp(-(((x + rock - at) / wide) ** 2)) * smooth(1.15, -0.9, down) * near * 0.50
+            at = a + r * (0.9 * (k - 0.5) + 0.3 * (roll(n, k, 8) - 0.5))
+            yield rgb(tone), np.exp(-(((x + rock - at) / (0.24 * r)) ** 2)) * near * 0.52
 
 
 def puddles(x, y, colour, up):
-    """Still water: the night sky in it, paler toward its far side."""
+    """Still water: the night sky in it, paler toward its far side, a thin
+    light along the shore. No rings from drops: a ring on the floor is a mark."""
     deep = water(x, y)
-    colour = mix(colour, rgb(P.DAMP), 0.50 * smooth(-26, -2, deep) * smooth(4, 0, deep))
+    colour = mix(colour, rgb(P.DAMP), 0.42 * smooth(-16, -1, deep) * smooth(3, 0, deep))
     # Which way the shore lies: the far side looks at the open sky.
-    far = np.clip((water(x, y + 14) - water(x, y - 14)) / 40 + 0.5, 0, 1)
-    pale = smooth(30, 2, deep) * (0.2 + 0.8 * far)
-    sky = mix(rgb(P.PUDDLE), rgb(P.PUDDLE_SKY), np.clip(0.80 * pale + 0.22 * smooth(0.40, 0.70, noise(x / 3, y, 60, 12, 2)), 0, 1))
+    far = np.clip((water(x, y + 8) - water(x, y - 8)) / 22 + 0.5, 0, 1)
+    sky = mix(rgb(P.PUDDLE), rgb(P.PUDDLE_SKY), np.clip(smooth(26, 0, deep) * (0.10 + 0.75 * far), 0, 1))
     for tone, much in streaks(x, y):
-        sky = mix(sky, tone, much * smooth(0, 7, deep))
-    body, rim = smooth(-0.6, 1.8, deep), smooth(-0.4, 1.4, deep) * smooth(4.6, 2.0, deep)
-    colour = mix(mix(colour, sky, body * 0.90), rgb(P.LIP), rim * 0.26)
-    return colour, up * (1 - body)
+        sky = mix(sky, tone, much * smooth(2, 16, deep))
+    body = smooth(-0.4, 1.4, deep)
+    colour = mix(colour, sky, body * 0.92)
+    lip = smooth(0.2, 1.6, deep) * smooth(4.4, 2.4, deep)
+    return mix(colour, rgb(P.LIP), lip * (0.20 + 0.45 * far)), up * (1 - body)
 
 
 def stained(x, y, layout, colour):

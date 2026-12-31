@@ -36,24 +36,20 @@ def drain(x, y, colour, cx, cy, wide):
 
 
 def hatch(x, y, colour, cx, cy, wide):
-    """A steel lid: raised bars in a weave, four bolts, a grip at one side."""
-    half, deep = wide / 2, wide / 2 * SQUASH * 0.72
+    """A steel lid: three pressed ribs, a bolt in each corner, a grip."""
+    half, deep = wide / 2, wide / 2 * SQUASH * 0.78
     inside = box(x, y, cx, cy, half, deep)
     colour = framed(x, y, colour, inside)
-    u, v = (x - cx) / 7.5, (y - cy) / (7.5 * SQUASH)
-    i, j = np.floor(u), np.floor(v)
-    a, b = u - i - 0.5, v - j - 0.5
-    way = np.where((i + j) % 2 == 0, 1, -1)
-    bar = smooth(0.17, 0.09, np.abs(a - way * b) * 0.7) * smooth(0.36, 0.28, np.abs(a + way * b) * 0.7)
-    lid = smooth(5, 6, inside)
-    colour = mix(colour, rgb(P.PLATE_LIT), 0.42 * lid * bar)
-    colour = mix(colour, rgb(P.CHANNEL), 0.75 * smooth(1.1, 0.3, np.abs(inside - 4.2)))
+    colour = mix(colour, rgb(P.CHANNEL), 0.75 * smooth(1.3, 0.4, np.abs(inside - 4.4)))
+    for k in (-1, 0, 1):
+        for shift, tone, much in ((1.5, P.CHANNEL, 0.45), (0, P.PLATE_LIT, 0.75)):
+            rib = np.hypot(np.maximum(np.abs(x - cx) - half * 0.50, 0), (y - cy - k * deep * 0.46 - shift) / SQUASH)
+            colour = mix(colour, rgb(tone), much * smooth(2.6, 1.6, rib))
     for side in (-1, 1):
         for end in (-1, 1):
-            r = np.hypot(x - cx - side * (half - 9), (y - cy - end * (deep - 6)) / SQUASH)
-            colour = mix(mix(colour, rgb(P.CHANNEL), smooth(3.6, 2.8, r)), rgb(P.LIP), smooth(2.4, 1.6, r) * 0.8)
-    grip = np.maximum(np.abs(x - cx) - 9, np.abs(y - cy) / SQUASH - 2.6)
-    return mix(colour, rgb(P.CHANNEL), 0.85 * smooth(1.2, 0, grip))
+            r = np.hypot(x - cx - side * (half - 10), (y - cy - end * (deep - 7)) / SQUASH)
+            colour = mix(mix(colour, rgb(P.CHANNEL), 0.8 * smooth(4.4, 3.4, r)), rgb(P.PLATE_LIT), smooth(3.0, 2.0, r))
+    return colour
 
 
 def cable(x, y, colour, points):
@@ -90,8 +86,9 @@ def smoothed(points, n=8):
 def laid(x, y, colour, up):
     for points in CABLES:
         colour = cable(x, y, colour, points)
-    for one in DRAINS:
-        colour = drain(x, y, colour, *one)
-    for one in HATCHES:
-        colour = hatch(x, y, colour, *one)
+    for make, places, squat in ((drain, DRAINS, 1), (hatch, HATCHES, 0.78)):
+        for cx, cy, wide in places:
+            colour = make(x, y, colour, cx, cy, wide)
+            # No joint runs through steel.
+            up = up * smooth(1, -1, box(x, y, cx, cy, wide / 2, wide / 2 * SQUASH * squat))
     return colour, up
