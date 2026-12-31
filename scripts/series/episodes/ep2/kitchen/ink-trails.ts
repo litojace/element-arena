@@ -263,8 +263,8 @@ const DOWN_THE_CUPBOARD: readonly Through[] = [
   ],
   /** Its last places when its tip has curled out from the wall. */
   CURLED: readonly Through[] = [
-    [20, 14, 1.3],
-    [27, 27, 0.5],
+    [21, 13, 1.4],
+    [33, 20.5, 0.5],
   ],
   /** Along the cupboards' foot, its tip so far out from it, 0 to 1. */
   alongTheFoot = (curls: number): readonly Through[] => {
