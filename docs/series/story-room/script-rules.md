@@ -397,3 +397,11 @@ Cheapest mend first: a look, an ear, a turn of the head. A new line only when a 
 
 - A contact shadow comes and goes with the distance to the ground, over several pictures. It never switches.
 - Programs help the eye, they don't replace it (they need numpy, scipy, Pillow and ffmpeg): `tools/blink.py clip.mp4 > finds.txt` looks for what is there for 1 to 6 pictures, `tools/pop.py clip.mp4 > pops.txt` for flat patches that switch on or off and stay; `tools/look.py finds.txt sheet 8` shows each find before, during and after. `half` after the clip reads the right half of a before-after clip. Most finds are blinks, mouths and flames; one looks at them all. Things under about 20 by 5 pixels at 540 wide, or in fast motion, can slip through.
+
+## Every part stays joined to the body (fixed question at every scene)
+
+**Does every part stay in the body at its root, in every pose, for the whole shot?** Ears, horns, arms at the shoulder, legs, tail, neck, wings, claws, scarf, strap, goggles. One champion at a time, enlarged 3x, from the first picture of the shot to the last. The owner found what we had passed: episode 2, shot 61, Pyranda's near ear lies back and its cut-off root lifts off the head, a square corner in the air, for the whole line.
+
+- An ear that lies back turns **about its root**, and the root stays under the head's outline. The more it turns, the more of the root's corner looks out: look at the largest turn first.
+- The programs of "Nothing blinks" do **not** find this: the fault stands still. Only eyes do.
+- A calm shot, 3 to 4 pictures a second; a turn, a throw, a jump or a fall, 15 to 30 a second.

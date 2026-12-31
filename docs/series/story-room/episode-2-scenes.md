@@ -686,3 +686,13 @@ Two programs (`tools/`) then went through the latest clip of each scene we hold:
 
 - **No second blinking shadow** among them; the rest are blinks, mouths, flames, splinters and the moving camera. In scene 8 at 5.46 the shadow comes when the spoon leaves the paw: right.
 - **Could, scene 5, shot 30, 10.53:** at the left foot of the box a small heap of flour is there whole from one picture to the next, then a bit lies over the bench's edge from 10.60, and both stay. Growing over three or four pictures it would look pushed up by the box. Small, beside the big landing; no new take for it alone.
+
+## The owner's find in scene 11, shot 61, and every joint in the waiting scenes
+
+**Must, 61, clip 11.07 to 13.2: the root of Pyranda's near ear lifts off the head**, a square corner above the brow, worst from 12.0. Seen again and confirmed. Our "no must" for scene 11 was wrong there. It is being mended.
+
+Then scenes 2 to 6, 10, 11 and 12 again from the full-size masters (`92b7daea2`), each champion enlarged, for this question only: 1 to 4 pictures a second, more at these places: 2, 8.0 to 9.2 (10 a second); 3, 5.55 to 5.88 (30); 4, 11.1 to 12.2 (6); 6, 8.6 to 9.15 (20) and 10.7 to 11.5 (15); 10, 7.30 to 7.63 (30). In the dark of scene 11 only eyes and flames can be judged.
+
+- **No other part comes off.**
+- **Could, scene 4, shot 21, about 1.2 to 5.6:** the tip of Cindrake's far horn looks out of the dip in the low flame as a small brown nub. Joined and right, but it reads as a crumb.
+- **Could, scene 10, about 9.95 to 12:** the ball of Voltkit's tail stands on Pyranda's head between the ears, like a bead.
