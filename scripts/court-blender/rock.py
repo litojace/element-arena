@@ -10,6 +10,7 @@ import kit
 import numpy as np
 from kinds import THING
 from noise import mix, rgb, smooth, to_linear
+from scipy import ndimage as nd
 
 import world_noise as wn
 from game_view import UP, place
@@ -85,11 +86,15 @@ def closed(points, fine):
     return xy, out / np.maximum(np.hypot(*out.T), 1e-6)[:, None], s
 
 
-def rounded(x0, y0, x1, y1, power=0.42, points=72):
-    """A block's plain outline: a rectangle of ground with worn corners."""
+def rounded(x0, y0, x1, y1, power=0.42, points=72, uneven=0.0, seed=1):
+    """A block's plain outline: a rectangle of ground with worn corners.
+    `uneven`: how far (of its half) its sides run in here and there."""
     t = np.linspace(0, math.tau, points, endpoint=False)
     curve = lambda v: np.sign(v) * np.abs(v) ** power
-    return list(zip((x0 + x1) / 2 + (x1 - x0) / 2 * curve(np.cos(t)), (y0 + y1) / 2 + (y1 - y0) / 2 * curve(np.sin(t))))
+    r = np.random.default_rng(seed)
+    in_ = sum(np.sin(t * k + r.uniform(0, math.tau)) / k for k in (2, 3, 5))
+    reach = 1 - uneven * (in_ - in_.min()) / max(np.ptp(in_), 1e-6)
+    return list(zip((x0 + x1) / 2 + (x1 - x0) / 2 * curve(np.cos(t)) * reach, (y0 + y1) / 2 + (y1 - y0) / 2 * curve(np.sin(t)) * reach))
 
 
 _material = []
@@ -152,8 +157,10 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
     x0, x1, y0, y1 = x.min(), x.max(), y.min(), y.max()
     half = min(x1 - x0, y1 - y0) / 2
     mx, my = np.clip(x, min(x0 + half, x1 - half), max(x0 + half, x1 - half)), np.clip(y, min(y0 + half, y1 - half), max(y0 + half, y1 - half))
+    even = lambda v, q: nd.gaussian_filter1d(v, 1 + (1 - q) * 0.30 / cut.fine, mode="wrap")
     for q in (0.96, 0.88, 0.74, 0.55, 0.35, 0.15, 0.0):
-        tx, ty = mx + (x - mx) * q, my + (y - my) * q
+        # A crack's notch runs out within a hand's breadth of the edge.
+        tx, ty = even(mx + (x - mx) * q, q), even(my + (y - my) * q, q)
         bump = wn.at((tx / 0.5).astype(F)[None], (ty / 0.5).astype(F)[None], 1.0, stone.seed * 100 + 9, 3)[0]
         rows_x.append(tx[None]), rows_y.append(ty[None])
         rows_z.append((hi + (bump - 0.42) * 0.07 * smooth(1.0, 0.7, q))[None])

@@ -5,7 +5,7 @@ import courtkit  # noqa: F401
 import kit
 import numpy as np
 from kinds import GROUND
-from noise import to_linear
+from noise import smooth, to_linear
 
 from game_view import place
 
@@ -25,6 +25,28 @@ def material():
     n.set("Roughness", 0.96)
     n.set("Specular IOR Level", 0.08)
     return m
+
+
+def ripples(along, long, steep=0.72):
+    """Sand the wind has worked, seen along the wind: a long slope up, a short
+    one down its lee, `long` px from crest to crest. 0 to 1."""
+    t = along / long
+    t = t - np.floor(t)
+    return np.where(t < steep, t / steep, (1 - t) / (1 - steep))
+
+
+def cracked(x, y, wide, seed, squash=0.65):
+    """Dry clay: 1 along the cracks, 0 on the plates, about `wide` px across."""
+    u, v = x / wide, y / (wide * squash)
+    i, j = np.floor(u), np.floor(v)
+    first, second = np.full(x.shape, 9.0, F), np.full(x.shape, 9.0, F)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p, q = i + a, j + b
+            roll = lambda k: np.modf(np.abs(np.sin(p * 127.1 + q * 311.7 + seed * 17.3 + k) * 43758.5453))[0]
+            d = np.hypot(p + 0.15 + 0.7 * roll(0) - u, q + 0.15 + 0.7 * roll(5.1) - v)
+            first, second = np.minimum(first, d), np.minimum(second, np.maximum(first, d))
+    return smooth(0.11, 0.02, second - first)
 
 
 def lay(lie, window, step):

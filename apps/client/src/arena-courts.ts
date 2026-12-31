@@ -529,13 +529,13 @@ export type Light = [number, number, number, number, string];
  * (courts/modeled-court.ts), asked for if not. Any other court paints from
  * code alone. `owner` keeps them until it drops them (art/picture-shelf.ts).
  */
-export const courtPicturesReady = (id: CourtId, owner = "court") =>
+export const courtPicturesReady = (id: CourtId, owner: string) =>
   modeledPictures.ready(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
 /** The same, for a painter that can wait. */
 export const whenCourtPicturesReady = (id: CourtId, owner: string) =>
   modeledPictures.whenReady(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
 /** `owner` has painted the court: it needs the pictures no more. */
-export const dropCourtPictures = (id: CourtId, owner = "court") =>
+export const dropCourtPictures = (id: CourtId, owner: string) =>
   modeledPictures.drop(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
 
 export function paintCourtApron(c: Ctx, id: CourtId) {

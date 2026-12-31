@@ -104,6 +104,23 @@ export class GroundTextures {
     return this.pending.size === 0;
   }
 
+  /** Is any of these still to be painted? */
+  lacks(jobs: readonly PaintJob[]) {
+    return jobs.some((job) => {
+      const key = paintJobKey(job);
+      return !this.textures.exists(key) && !this.failed.has(key);
+    });
+  }
+
+  /**
+   * What the ground is painted from is still coming (a modeled court's
+   * pictures): the ground isn't stalled. They come or give up by themselves
+   * (PICTURE_WAIT_MS, art/picture-shelf.ts).
+   */
+  awaitsPictures() {
+    this.movedAt = this.clock();
+  }
+
   /** Paint this picture in a coming frame (the Spire's next floor), waiting for nothing. */
   ask(job: PaintJob) {
     const key = paintJobKey(job);

@@ -5,10 +5,13 @@
  *   COURT=sandstorm-canyon OUT=<folder> SIZES=844x390,1440x900 LEVEL=high \
  *     VIEWS=wide,fight npx playwright test --config scripts/court-blender/look/playwright.config.ts
  *
+ * CLIP=5 also plays that many seconds on from each view, a JPEG a tick (30 a
+ * second) in <picture>-clip/, for clip.sh to lay two builds side by side.
+ *
  * To see another build, copy this folder and tests/visual/replayed-fight.ts
  * into its worktree and give it a VISUAL_PORT of its own (4180).
  */
-import { test, type BrowserContextOptions } from "@playwright/test";
+import { test, type BrowserContextOptions, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { openHub } from "../../../tests/visual/helpers";
@@ -26,6 +29,7 @@ const COURT = process.env.COURT ?? "sandstorm-canyon",
   OUT = resolve(process.env.OUT ?? "court-look"),
   LEVEL = (process.env.LEVEL ?? "high") as ReplayedFight["level"],
   SIZES = (process.env.SIZES ?? "844x390").split(","),
+  CLIP_TICKS = Math.round(Number(process.env.CLIP ?? 0) * 30),
   WANTED = (process.env.VIEWS ?? Object.keys(VIEWS).join(",")).split(",");
 
 /** Wider than any phone: a computer's window. */
@@ -49,6 +53,16 @@ const place = (view: View) => {
     if (people[i]) Object.assign(people[i], { x, y, vx: 0, vy: 0 });
   });
 };
+
+/** The fight goes on, a picture a tick. */
+async function film(page: Page, folder: string) {
+  mkdirSync(folder, { recursive: true });
+  for (let tick = 0; tick < CLIP_TICKS; tick++) {
+    await stepFight(page, 1);
+    const path = join(folder, `${String(tick).padStart(4, "0")}.jpg`);
+    await page.screenshot({ path, type: "jpeg", quality: 88, scale: "css" });
+  }
+}
 
 for (const size of SIZES)
   test(`${COURT} at ${size}, ${LEVEL}`, async ({ browser }) => {
@@ -74,6 +88,8 @@ for (const size of SIZES)
       await stepFight(page, view.ticks);
       const file = `${COURT}-${size}-${LEVEL}-${name}.png`;
       await page.screenshot({ path: join(OUT, file) });
+      if (CLIP_TICKS)
+        await film(page, join(OUT, file.replace(".png", "-clip")));
       await page.context().close();
       console.log(file);
     }

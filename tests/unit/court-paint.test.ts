@@ -238,6 +238,19 @@ describe("a ground that stops moving", () => {
     }
   });
 
+  it("waits as long as what it is painted from is still coming", () => {
+    const { ground, tick } = setUp();
+    ground.stalled("court-canyon");
+    for (let s = 0; s < 3; s++) {
+      tick(GROUND_STALL_MS - 1);
+      ground.awaitsPictures();
+      expect(ground.stalled("court-canyon")).toBe(false);
+    }
+    tick(GROUND_STALL_MS);
+    vi.spyOn(console, "warn").mockImplementationOnce(() => {});
+    expect(ground.stalled("court-canyon")).toBe(true);
+  });
+
   it("waits as long as pictures keep being asked for", () => {
     const { ground, tick } = setUp();
     ground.stalled("lagoon:raid");

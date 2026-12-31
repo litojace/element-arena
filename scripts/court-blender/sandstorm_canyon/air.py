@@ -6,7 +6,7 @@ from noise import mix, rgb, smooth
 from paint import Air
 
 AIR = Air(haze="#f3d9bb", near=0, far=1, least=0, most=0, lift="#0a0400", warm="#fff3df",
-          pen=0.95, sun=(0.10, 0.07, 0.02), shade=(0.03, 0.01, 0.05), rich=1.04, under=0.30)
+          pen=0.95, sun=(0.05, 0.05, 0.02), shade=(0.03, 0.01, 0.05), rich=0.96, under=0.30)
 # The rows over which the dust thickens, and how thick it gets.
 DUST = (-90.0, -300.0, 0.46)
 

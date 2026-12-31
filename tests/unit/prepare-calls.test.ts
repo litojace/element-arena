@@ -35,9 +35,9 @@ describe("pure work over frames", () => {
         "paintJobStages",
       ]),
     );
-    expect(
-      generators(source.get(`${SRC}/courts/sandstorm-canyon.ts`)!),
-    ).toEqual(expect.arrayContaining(["prepareFloor", "prepareSandField"]));
+    expect(generators(source.get(`${SRC}/courts/bamboo-dojo.ts`)!)).toEqual(
+      expect.arrayContaining(["prepareFloor", "preparePlanks"]),
+    );
   });
 
   it("is never called as a plain statement, which would do nothing", () => {

@@ -10,6 +10,25 @@ import { pictureReady } from "./picture-ready";
 type Picture = HTMLImageElement | "failed";
 type Rect = { x: number; y: number; w: number; h: number };
 
+/**
+ * How long a picture may take to come before its painter stops waiting (ms):
+ * a court then shows in its plain colours, its cover still there to see.
+ */
+export const PICTURE_WAIT_MS = 15_000;
+
+/** Rejects once a picture has had its time; `done` stops the clock. */
+function timeUp() {
+  let done = () => {};
+  const late = new Promise<never>((_, reject) => {
+    const clock = setTimeout(
+      () => reject(new Error(`not here after ${PICTURE_WAIT_MS} ms`)),
+      PICTURE_WAIT_MS,
+    );
+    done = () => clearTimeout(clock);
+  });
+  return { late, done };
+}
+
 export class PictureShelf {
   /** By name: decoded and waiting to be drawn, or failed. */
   private readonly here = new Map<string, Picture>();
@@ -106,14 +125,17 @@ export class PictureShelf {
     const image = new Image();
     image.decoding = "async";
     let got: Picture = image;
+    const { late, done } = timeUp();
     try {
       image.src = this.urlOf(name);
-      await pictureReady(image);
+      await Promise.race([pictureReady(image), late]);
     } catch (error) {
       got = "failed";
       console.error(
         `${owner}: picture "${name}" didn't load: ${error instanceof Error ? error.message : String(error)}; its plain ground shows instead`,
       );
+    } finally {
+      done();
     }
     // Dropped before it came: nobody will draw it.
     if (this.wantedBy.has(name)) this.here.set(name, got);

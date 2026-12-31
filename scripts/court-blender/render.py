@@ -30,7 +30,7 @@ import numpy as np
 import sand
 from game_view import SUN_WAY, VIEW
 
-SAMPLES = 32
+SAMPLES = 14
 
 
 def only_seen(shown):

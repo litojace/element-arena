@@ -4,12 +4,14 @@ rims; toward us the shelf breaks off over a dry stream bed."""
 import courtkit  # noqa: F401
 import kit
 import numpy as np
+from kinds import GRASS, THING
 from noise import mix, rgb, smooth
 
 import world_noise as wn
 from game_view import UP, place
 from light import Light
 from rock import Beds, Cut, Wall, arch, cliff
+from sand import cracked, ripples
 
 from . import palette as P
 from . import plants, pueblo
@@ -35,7 +37,7 @@ def noise(x, y, wide, seed, octaves=4):
 def level(x, y):
     """The lie of the land without its small forms, in drawn px."""
     side = np.maximum(smooth(-52, -66, x), smooth(1652, 1666, x))
-    up = RIM * side + 26 * np.maximum(smooth(-200, -520, x), smooth(1800, 2120, x))
+    up = RIM * side + 12 * np.maximum(smooth(-200, -520, x), smooth(1800, 2120, x))
     up = np.maximum(up, LEDGE * smooth(BACK - 48, BACK - 58, y))
     up = np.maximum(up, UPPER * smooth(SECOND - 78, SECOND - 90, y))
     return up + (STREAM - up) * smooth(FRONT - 30, FRONT - 22, y)
@@ -55,12 +57,18 @@ def wind(x, y, hazards):
     return into, way
 
 
-def ripples(x, y, way, long, seed):
-    """Sand ripples across the wind: a long slope up, a short one down its lee."""
-    bend = (noise(x, y, 210, seed) - 0.5) * 95 + (noise(x, y, 60, seed + 1) - 0.5) * 12
-    phase = (x * way + bend) / long
-    t = phase - np.floor(phase)
-    return np.where(t < 0.72, t / 0.72, (1 - t) / 0.28)
+def blown(x, y, way, seed):
+    """How far along the wind a point lies, for ripples that bend as they run."""
+    return x * way + (noise(x, y, 210, seed) - 0.5) * 95 + (noise(x, y, 60, seed + 1) - 0.5) * 12
+
+
+# Where water stood last, away from the lanes people fight in: x, y, how far it reached (px).
+PANS = (112, 118, 95), (1492, 104, 88), (96, 792, 84), (1506, 806, 98), (790, 846, 66)
+
+
+def pans(x, y):
+    ragged = (noise(x, y, 60, 15) - 0.5) * 60
+    return np.maximum.reduce([smooth(r, r * 0.45, np.hypot(x - a, (y - b) / 0.65) + ragged) for a, b, r in PANS])
 
 
 def lie(x, y, layout, dressed):
@@ -72,9 +80,18 @@ def lie(x, y, layout, dressed):
     near = smooth(95, 0, edge + (mid - 0.5) * 80) * smooth(-30, 0, edge)
     colour = mix(colour, rgb(P.SAND_DEEP), near * 0.62)
     up += 7 * smooth(34, 0, edge + (fine - 0.5) * 22) * smooth(-24, -4, edge)
+    # Low swells run slantwise over the whole shelf.
+    slant = x * 0.34 + y * 1.25 + (broad - 0.5) * 190 + (mid - 0.5) * 26
+    shown = smooth(0.40, 0.58, noise(x, y, 330, 16))
+    swell = ripples(slant, 118, 0.86)
+    up += swell * shown * 4.2
+    colour = colour * (1 + shown * (0.055 * smooth(0.55, 1.0, swell) - 0.030 * smooth(0.45, 0.0, swell)))[..., None]
+    dry = pans(x, y)
+    crack = cracked(x + (fine - 0.5) * 7, y, 21, 5) * dry
+    colour = mix(mix(colour, rgb(P.CLAY), dry * 0.70), rgb(P.CRACK), crack * 0.50)
     # Faint ripples off to the sides, none in the middle where people fight.
     calm = smooth(0.30, 0.95, np.hypot((x - 800) / 900, (y - 450) / 560))
-    wave = ripples(x, y, np.ones_like(x), 21, 20) * smooth(0.46, 0.62, noise(x, y, 260, 13)) * calm
+    wave = ripples(blown(x, y, 1, 20), 21) * smooth(0.46, 0.62, noise(x, y, 260, 13)) * calm * (1 - dry)
     up += wave * 1.0
     colour = colour * (1 + (wave - 0.3 * (wave > 0)) * 0.035)[..., None]
     low = smooth(-60, -90, up)
@@ -83,12 +100,12 @@ def lie(x, y, layout, dressed):
     colour = mix(colour, mix(mix(rgb(P.WASH), rgb(P.WASH_DEEP), 0.55 * smooth(90, 260, bed)), rgb(P.WASH_LIT), smooth(0.3, 0.7, mid) * smooth(130, 40, bed)), low)
     if dressed:
         into, way = wind(x, y, layout["hazards"])
-        wave = ripples(x, y, way, 17, 30)
+        wave = ripples(blown(x, y, way, 30), 17)
         streak = smooth(0.52, 0.74, wn.at(x / 7, y, 11, 455, 3))
         loose = mix(rgb(P.LOOSE), rgb(P.LOOSE_LIT), np.clip(wave * 0.75 + streak * 0.35, 0, 1))
-        loose = mix(loose, rgb(P.LOOSE_DEEP), smooth(0.35, 0.0, wave) * 0.30)
+        loose = mix(loose, rgb(P.LOOSE_DEEP), smooth(0.35, 0.0, wave) * 0.18)
         colour = mix(colour, loose, into * 0.85)
-        up += into * (1.6 + 1.9 * wave)
+        up += into * (1.6 + 1.3 * wave)
     return up.astype(F), (colour * (0.97 + 0.06 * fine[..., None])).astype(F)
 
 
@@ -111,7 +128,7 @@ def cliffs():
     cliff("front", [(-20, FRONT), (1620, FRONT)], -1, P.RED, beds, Wall((90, 240), 46, 5, 2, front), foot=STREAM - 6, seed=11)
     for name, x0, x1, seed in (("front-west", -830, -16, 12), ("front-east", 1616, 2430, 13)):
         cliff(name, [(x0, FRONT), (x1, FRONT)], RIM + 8, P.RED, beds, Wall((130, 260), 70, 12, 10, front), foot=STREAM - 6, seed=seed)
-    arch("arch", ((1070, -40), (1240, -36)), LEDGE, 78, (0.24, 0.15), P.SMALL, Beds(P.SMALL), seed=2)
+    arch("arch", ((1262, -40), (1430, -36)), LEDGE, 78, (0.24, 0.15), P.SMALL, Beds(P.SMALL), seed=2)
 
 
 def grown():
@@ -119,15 +136,17 @@ def grown():
     r = np.random.default_rng(17)
     big = [plants.saguaro(1), plants.saguaro(2, 1.0, ((-1, 0.45, 0.24, 0.40),)), plants.saguaro(3, 1.45, ((1, 0.5, 0.25, 0.42), (-1, 0.38, 0.28, 0.6)))]
     small = [plants.barrel(1), plants.prickly_pear(1), plants.prickly_pear(2), plants.dry_grass(1), plants.dry_grass(2)]
-    for k, (x, y) in enumerate(((96, -34), (262, -48), (322, -40), (760, -46), (930, -36), (1330, -46), (1512, -36), (-120, 210), (-90, 640), (1716, 330), (1690, 760), (-330, 420), (1960, 520), (-420, 820), (2080, 130))):
-        kit.stand(big[k % 3], on(x, y), float(r.uniform(0.82, 1.05)), float(r.uniform(-0.5, 0.5)), 3, bool(k % 2))
+    tall = ((96, -34), (262, -48), (322, -40), (760, -46), (930, -36), (1120, -44), (1512, -36), (-120, 210), (-150, 640), (1752, 330), (1746, 760), (-330, 420), (1960, 520), (-420, 820), (2080, 130))
+    for k, (x, y) in enumerate(tall):
+        kit.stand(big[k % 3], on(x, y), float(r.uniform(0.82, 1.05)), float(r.uniform(-0.5, 0.5)), THING, bool(k % 2))
     for k in range(120):
         spot = k % 4
         x = float(r.uniform(-780, 2380)) if spot != 1 else float(r.choice((-1, 1)) * r.uniform(850, 1500) + 800)
         y = (float(r.uniform(-66, -30)), float(r.uniform(20, 900)), float(r.uniform(980, 1500)), float(r.uniform(-330, -130)))[spot]
-        if spot == 0 and (1070 < x < 1250 or 380 < x < 720):
+        if spot == 0 and (1240 < x < 1450 or 380 < x < 720) or any(abs(x - a) < 44 and abs(y - b) < 26 for a, b in tall):
             continue
-        kit.stand(small[int(r.integers(5))], on(x, y), float(r.uniform(0.8, 1.15)), float(r.uniform(0, 6)), 3)
+        pick = int(r.integers(5))
+        kit.stand(small[pick], on(x, y), float(r.uniform(0.8, 1.15)), float(r.uniform(0, 6)), GRASS if pick > 2 else THING)
 
 
 def talus():
@@ -142,7 +161,26 @@ def talus():
     for k, (x, y, q) in enumerate(spots):
         a, b, c = on(x, y)
         s.use(tones[k % 4]).ball((a, b, c + q / 260), q / 100, (1.2, 1, 0.8), 2 if q < 12 else 3, 0.38)
-    kit.stand(s.mesh(), (0, 0, 0), index=3)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def strewn():
+    """Flat pebbles and dry tufts along the shelf's margin: nothing there stops anyone."""
+    r = np.random.default_rng(41)
+    s = kit.Shape("strewn")
+    tones = [kit.hue(c, second=P.SAND_DEEP, grain=16, bump=0.4, worn=0.3, vary=0) for c in P.PEBBLE]
+    tufts = [plants.dry_grass(1), plants.dry_grass(2)]
+    for k in range(70):
+        along, off = float(r.random()), 8 + 62 * float(r.random()) ** 1.6
+        x, y = ((off, 30 + 850 * along), (1600 - off, 30 + 850 * along), (1600 * along, 24 + off * 0.6), (1600 * along, 896 - off * 0.6))[k % 4]
+        if k % 5 == 0:
+            kit.stand(tufts[k % 2], on(x, y), float(r.uniform(0.6, 0.8)), float(r.uniform(0, 6)), GRASS)
+            continue
+        a, b, c = on(x, y)
+        for n in range(int(r.integers(1, 4))):
+            q = float(r.uniform(1.6, 4.2)) / (1 + n * 0.6)
+            s.use(tones[(k + n) % 3]).ball((a + n * 0.08, b + 0.05 * (n % 2), c + 0.02), q / 100, (1.3, 1, 0.5), 2, 0.3)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def stand_round(layout, part):
@@ -150,4 +188,5 @@ def stand_round(layout, part):
         cliffs()
         grown()
         talus()
+        strewn()
         pueblo.stand(on)

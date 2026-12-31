@@ -20,11 +20,13 @@ import {
   paintCourtFloor,
   paintCourtStands,
   paintCourtSurround,
+  whenCourtPicturesReady,
   type CourtId,
 } from "../../apps/client/src/arena-courts";
 
 /** The whole world round a court, k canvas px per world px. */
-function world(id: CourtId, k: number) {
+async function world(id: CourtId, k: number) {
+  await whenCourtPicturesReady(id, "store art");
   const R = SURROUND_RECT;
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(R.w * k);
@@ -77,9 +79,9 @@ export type View = {
   fore: number;
 };
 
-(window as any).paintCourtView = (id: CourtId, k: number, view: View) => {
+(window as any).paintCourtView = async (id: CourtId, k: number, view: View) => {
   const R = SURROUND_RECT;
-  const src = world(id, k);
+  const src = await world(id, k);
   const out = document.createElement("canvas");
   out.width = view.width;
   out.height = view.height;

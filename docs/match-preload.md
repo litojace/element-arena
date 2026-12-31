@@ -152,9 +152,15 @@ Now (`apps/client/src/court-paint/`):
   part a frame, then draws the picture in one step: the same canvas calls
   in the same order as painting it in one go (`finish`, which every other
   caller uses), so the picture is the one painted in one go. Done so far:
-  Sandstorm Canyon's floor (its sand's texels, about half its time) and the
-  Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel and
-  shade).
+  the Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel
+  and shade).
+- **A court modeled in Blender waits for its pictures first**
+  ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
+  (`courtPicturesReady`) before it asks for any painting; while they come the
+  ground isn't stalled (`GroundTextures.awaitsPictures`). A picture that
+  isn't here after 15 s (`PICTURE_WAIT_MS`), or can't be shown, gives way to
+  the court's plain colors, its cover still in sight. Drawn into the ground's
+  textures, the pictures are let go: a phone never holds both.
 - **A part never draws on the picture.** A first version (#1412) drew the
   picture in stages, a stage a frame. Chromium draws a canvas's queued work
   later, and drawing it part way through gave a few different pixels: none

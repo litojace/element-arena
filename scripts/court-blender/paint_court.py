@@ -16,6 +16,7 @@ import numpy as np
 import paint
 from noise import mix, rgb, smooth
 from PIL import Image
+from scipy import ndimage as nd
 
 import world_noise as wn
 
@@ -24,6 +25,15 @@ F = np.float32
 
 class CourtLayer(paint.Layer):
     """A render read back, whose noise lies on the world's own px."""
+
+    def __init__(self, work, name):
+        super().__init__(work, name)
+        # Where a thing hardly covers a pixel its color there is only grain:
+        # the pen along its edge draws on the color next to it.
+        solid = self.alpha > 0.7
+        if solid.any() and not solid.all():
+            near = nd.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+            self.colour = self.colour[tuple(near)]
 
     def cloudy(self, units, seed, octaves=4):
         x0, _, y0, _ = self.meta["window"]

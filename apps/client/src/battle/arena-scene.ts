@@ -598,9 +598,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         : undefined;
     if (water) jobs.push(water);
     // A court modeled in Blender is painted from pictures: they load first.
-    if (court && !kit.courtPicturesReady(court)) return;
+    if (
+      court &&
+      this.ground.lacks(jobs) &&
+      !kit.courtPicturesReady(court, "battle")
+    )
+      return this.ground.awaitsPictures();
     if (!this.ground.ready(jobs)) return;
-    if (court) kit.dropCourtPictures(court);
+    if (court) kit.dropCourtPictures(court, "battle");
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;
