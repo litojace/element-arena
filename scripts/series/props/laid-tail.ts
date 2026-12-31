@@ -23,7 +23,7 @@ import { markTail, tailOf } from "../engine/figure-ends";
 import type { TailPose } from "../engine/tail-chain";
 import { reachOf, roundEnded, sitsBy, type TailEnd } from "../engine/tail-end";
 import { sunkOn } from "./sunk-tail";
-import { drawContact } from "../engine/tails";
+import { drawContact } from "../engine/tail-contact";
 
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
 const COAT = mixHex(mid, light, 0.36),

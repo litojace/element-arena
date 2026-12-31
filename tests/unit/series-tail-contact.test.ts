@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawContact } from "../../scripts/series/engine/tails";
+import { drawContact } from "../../scripts/series/engine/tail-contact";
 
 /** Tells how dark the ends of every shade are that is laid. */
 function sheet() {
