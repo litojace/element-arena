@@ -1,7 +1,12 @@
 # Round 3, 31 December 2026: two small stories in the Plaza
 
-Six ideas for two Reels set where players hang out, not on a court. The owner
-picks two. Nothing is filmed yet. Everything here was checked against `main`
+Six ideas for two Reels set where players hang out, not on a court.
+
+**Locked, 31 December 2026:** the owner chose ideas 1 and 2, Name in lights and
+Party of one. The filming session works on `claude/plaza-reels-january`. The
+try-outs of both turns: `scripts/reel-council/plaza-tryouts.spec.ts`.
+
+Nothing was filmed when this was written. Everything here was checked against `main`
 at `7a9422630`; the pictures are test shots from the real game in the visual
 harness, cropped to a phone's upright frame, with parts of the HUD still in.
 
