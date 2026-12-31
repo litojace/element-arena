@@ -8,15 +8,19 @@ import type { GameWords, Reel } from "./reel";
 /** In a duel nobody watching is in, both health bars are a rival's red. The one
  * the story is about gets a friend's color, as in a 2v2, so a stranger sees
  * whose side the story is on (dump.ts seats the onlooker on that side). */
-const heroBar: Patches = {
-  "battle/arena-scene.ts": [
-    [
-      'isTeams() && teamOf(p) === myTeam ? "ally"',
-      'teamOf(p) === myTeam ? "ally"',
-      "a health bar's side",
-    ],
-  ],
-};
+const heroBar: Patches[string][number] = [
+  'isTeams() && teamOf(p) === myTeam ? "ally"',
+  'teamOf(p) === myTeam ? "ally"',
+  "a health bar's side",
+];
+
+/** The winner cheers as in the game's own break, which a film shows as play
+ * (after-end.ts says who won). */
+const winnerCheers: Patches[string][number] = [
+  "const victory = isTeams()",
+  "const victory = state.cheers ? state.cheers === p.id : isTeams()",
+  "who celebrates",
+];
 
 /** The game's own words, by what a Reel calls them in `without`. */
 const WORDS = {
@@ -35,7 +39,7 @@ const WORDS = {
 export const filmPatches = ({
   without = [],
 }: Pick<Reel, "without">): Patches => ({
-  ...heroBar,
+  "battle/arena-scene.ts": [heroBar, winnerCheers],
   ...(without.length && {
     "battle/scene-events.ts": without.map((words) => WORDS[words]),
   }),

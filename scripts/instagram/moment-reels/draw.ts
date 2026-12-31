@@ -28,7 +28,7 @@ import { partAt, type Part, type Store } from "./end-card";
 import { overlays, type Filmed, type Overlay } from "./overlay";
 import { partNames, place, reelPage } from "./page";
 import { FPS, OUT, PICTURE, WARM_UP } from "./plan";
-import { pushed, pushes, type Push } from "./push-in";
+import { PRINT, photos, printed, type Photo } from "./photo";
 import { reelOf } from "./reels";
 
 const [name, storeArg = "instagram"] = process.argv.slice(2);
@@ -42,12 +42,7 @@ const read = <T>(file: string): T =>
 const filmed = read<Filmed>(`raw/${name}-camera.json`);
 const where = read<Spot[][]>(`dumps/${name}-spots.json`).slice(WARM_UP);
 const frames = overlays(reel, filmed);
-const pushedBy = pushes(
-  frames.map((now) => now.shown),
-  filmed,
-  where,
-  reel.take.from,
-);
+const taken = photos(frames.map((now) => now.shown));
 
 type Shots = { of: (tick: number) => Buffer; done: () => void };
 
@@ -86,28 +81,27 @@ const swayAt = (f: number) => 9 * Math.sin((2 * Math.PI * f) / FPS);
 
 async function show(page: Page, now: Overlay, f: number, shot: Buffer) {
   await page.evaluate(async (shot) => {
-    const img = document.getElementById("shot") as HTMLImageElement;
-    img.src = `data:image/*;base64,${shot}`;
-    await img.decode();
+    for (const img of document.querySelectorAll<HTMLImageElement>(".shot")) {
+      img.src = `data:image/*;base64,${shot}`;
+      await img.decode();
+    }
   }, shot.toString("base64"));
-  const { shown: _, end, mark, ...rest } = now;
-  const push = pushedBy[f];
+  const { shown: _, end, ...rest } = now;
   const parts = Object.fromEntries(
     partNames.map((part) => [part, partAt(part, end)]),
   ) as Record<Part, number>;
   await page.evaluate(place, {
     ...rest,
-    ...(mark && {
-      mark: { ...mark, ...pushed({ ...mark, width: 0, height: 0 }, push) },
-    }),
     parts,
     sway: swayAt(f),
-    push,
+    photo: taken[f],
+    f,
+    look: PRINT,
   });
 }
 
 /** What of the overlay lies over a fighter on this frame. */
-async function covered(page: Page, now: Overlay, push: Push) {
+async function covered(page: Page, now: Overlay, photo: Photo) {
   const over = await page.$$eval("[data-over]", (els) =>
     els
       .filter((el) => {
@@ -124,7 +118,10 @@ async function covered(page: Page, now: Overlay, push: Push) {
   return over.flatMap(({ what, box }) =>
     where[at]
       .filter((s) =>
-        overlaps(box, pushed(bodyIn(s, filmed.shots[at], filmed.whole), push)),
+        overlaps(
+          box,
+          printed(bodyIn(s, filmed.shots[at], filmed.whole), photo),
+        ),
       )
       .map((s) => `"${what}" over ${reel.take.names[Number(s.id[1]) - 1]}`),
   );
@@ -145,7 +142,7 @@ try {
   for (const [f, now] of frames.entries()) {
     if (stills && !stills.includes(f)) continue;
     await show(page, now, f, film.of(now.shown.tick));
-    for (const clash of await covered(page, now, pushedBy[f]))
+    for (const clash of await covered(page, now, taken[f]))
       clashes.set(clash, [...(clashes.get(clash) ?? []), f]);
     const png = await page.screenshot(
       stills

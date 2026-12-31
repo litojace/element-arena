@@ -1,7 +1,7 @@
 /**
  * Renders a Reel's sound with the game's own code (README.md here): its song
  * without a break, and the fight's sounds under the frames that play it; a
- * held frame and the rewind have the song alone. To OUT/sound/<reel>.wav.
+ * photo and the rewind have the song alone, and the Reel's own cues. To OUT/sound/<reel>.wav.
  *
  *   REEL=<reel> npx playwright test \
  *     --config scripts/instagram/moment-reels/playwright.config.ts sound.spec.ts --trace off
@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { renderGameSound, type SoundFrame } from "../../pvp-video/game-sound";
 import { openSoundPage } from "../render-sound";
+import { addCues, cuesOf } from "./cues";
 import { shownFrames } from "./edit-list";
 import { FPS, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
@@ -61,5 +62,7 @@ test(`sound ${name}`, async ({ page }) => {
     ...music,
   });
   mkdirSync(`${OUT}/sound`, { recursive: true });
-  writeFileSync(`${OUT}/sound/${name}.wav`, Buffer.from(wav, "base64"));
+  const sound = `${OUT}/sound/${name}.wav`;
+  writeFileSync(sound, Buffer.from(wav, "base64"));
+  addCues(sound, cuesOf(reel, shownFrames(edit)));
 });

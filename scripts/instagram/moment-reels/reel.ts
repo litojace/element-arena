@@ -4,6 +4,7 @@
  * frame); every time on the Reel's own clock is in seconds.
  */
 import type { DuelOf } from "../../pvp-video/cast-moments";
+import type { Recording } from "./cues";
 import type { SONGS } from "./songs";
 
 /** A round to film: one duel, played again from its seed. */
@@ -22,8 +23,8 @@ export type Take = {
 export type Piece =
   /** The fight as it was, from a tick up to another. */
   | { play: [from: number, to: number] }
-  /** One tick, held. */
-  | { freeze: number; seconds: number }
+  /** One tick, stopped as a photo (photo.ts): never a bare still picture. */
+  | { photo: number; seconds: number }
   /** Back from a tick to an earlier one, `by` ticks a frame. */
   | { rewind: [from: number, to: number]; by: number };
 
@@ -34,6 +35,8 @@ export type Caption = {
   until: number;
   /** Near the top (default) or low in the picture. */
   place?: "top" | "low";
+  /** The Reel's big question. */
+  big?: true;
 };
 
 /** Counts up by one at each of its ticks. */
@@ -57,6 +60,10 @@ export type Reel = {
   edit: Piece[];
   captions: Caption[];
   counter?: Counter;
+  /** Ticks on which the camera punches in (punch.ts). */
+  punches?: number[];
+  /** Heard as each photo is taken. */
+  photoSound?: Recording;
   mark?: Mark;
   /** The logo is over the first action until this second. */
   logoUntil: number;

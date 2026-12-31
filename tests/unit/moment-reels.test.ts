@@ -33,10 +33,17 @@ import { captionTop } from "../../scripts/instagram/moment-reels/page";
 import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
 import { saidBy, voiceGraph } from "../../scripts/instagram/moment-reels/voice";
 import {
-  holdsOf,
-  pushed,
-  pushes,
-} from "../../scripts/instagram/moment-reels/push-in";
+  PRINT,
+  photos,
+  photosOf,
+  printed,
+} from "../../scripts/instagram/moment-reels/photo";
+import { punched } from "../../scripts/instagram/moment-reels/punch";
+import {
+  restAfter,
+  stillMoving,
+} from "../../scripts/instagram/moment-reels/after-end";
+import { cuesOf } from "../../scripts/instagram/moment-reels/cues";
 import { songFrom } from "../../scripts/instagram/moment-reels/songs";
 import { KEEP } from "../../scripts/instagram/reel-page";
 import type { Reel } from "../../scripts/instagram/moment-reels/reel";
@@ -56,7 +63,7 @@ const reel: Reel = {
     { play: [90, 100] },
     { rewind: [100, 40], by: 20 },
     { play: [40, 60] },
-    { freeze: 60, seconds: 0.5 },
+    { photo: 60, seconds: 0.5 },
     { play: [60, 100] },
   ],
   captions: [{ text: "How?", at: 0, until: 1 }],
@@ -69,7 +76,7 @@ const shots = Array.from({ length: 61 }, () => ({ x: 800, y: 450, z: 4 }));
 
 describe("the edit", () => {
   const shown = shownFrames(reel.edit);
-  it("plays, runs back, holds and goes on without a hidden jump", () => {
+  it("plays, runs back, stops for a photo and goes on without a hidden jump", () => {
     expect(shown.length).toBe(10 + 3 + 20 + 15 + 40);
     expect(shown.slice(10, 13).map((s) => s.tick)).toEqual([100, 80, 60]);
     expect(
@@ -223,28 +230,87 @@ describe("the client's patches for a film", () => {
   });
 });
 
-describe("a hold", () => {
+describe("a photo", () => {
   const shown = shownFrames(reel.edit);
-  const where = shots.map(() => [spot("p1", 700, 440), spot("p2", 900, 440)]);
-  const all = pushes(shown, { whole: WHOLE, shots }, where, 40);
-  it("closes in from its first frame to its last, and eases back", () => {
-    expect(holdsOf(shown)).toEqual([{ from: 33, to: 48 }]);
-    const scale = all.map((p) => p.scale);
-    expect(scale[32]).toBe(1);
-    for (let f = 33; f < 48; f++)
-      expect(scale[f], `frame ${f}`).toBeGreaterThan(scale[f - 1]);
-    expect(scale[47]).toBeCloseTo(1.06);
-    for (let f = 48; f < 62; f++)
-      expect(scale[f], `frame ${f}`).toBeLessThan(scale[f - 1]);
-    expect(scale[62]).toBe(1);
-    const steps = scale.slice(1).map((v, i) => Math.abs(v - scale[i]));
-    expect(Math.max(...steps)).toBeLessThan(0.01);
+  const all = photos(shown);
+  it("flashes in and out, a photo from the stop until play goes on", () => {
+    expect(photosOf(shown)).toEqual([{ from: 33, to: 48 }]);
+    expect(all[30]).toEqual({ flash: 0, print: 0 });
+    expect(all[33].flash).toBe(1);
+    const flash = all.map((p) => p.flash);
+    expect(flash.filter((k) => k > 0 && k < 1).length).toBeGreaterThan(4);
+    expect(all[32].print).toBe(0);
+    expect(all[33].print).toBeGreaterThan(1);
+    expect(all[39].print).toBeCloseTo(1);
+    expect(all[47].print).toBeLessThan(0.1);
+    expect(all[48]).toEqual({ flash: 0, print: 0 });
   });
-  it("closes in between the two fighters", () => {
-    expect(all[40].x).toBeCloseTo(PICTURE.width / 2);
-    const there = { x: all[47].x, y: all[47].y, width: 10, height: 10 };
-    expect(pushed(there, all[47])).toMatchObject({ x: there.x, y: there.y });
-    expect(pushed(there, all[47]).width).toBeCloseTo(10.6);
+  it("never leaves the picture just standing", () => {
+    for (let f = 34; f < 48; f++)
+      if (f < 39 || f > 40)
+        expect(all[f], `frame ${f}`).not.toEqual(all[f - 1]);
+  });
+  it("has the fighters smaller, about the middle", () => {
+    const box = { x: 0, y: 0, width: PICTURE.width, height: PICTURE.height };
+    expect(printed(box, { flash: 0, print: 0 })).toEqual(box);
+    expect(printed(box, { flash: 0, print: 1 }).width).toBeCloseTo(
+      PICTURE.width * PRINT.scale,
+    );
+  });
+});
+
+describe("a camera punch", () => {
+  const where = shots.map(() => [spot("p1", 700, 440), spot("p2", 900, 440)]);
+  const all = punched(shots, where, [20]);
+  it("is in within 4 frames and out within a second, never a jump back", () => {
+    const z = all.map((s) => s.z / 4);
+    expect(z[19]).toBe(1);
+    expect(z[23]).toBeCloseTo(1.08);
+    for (let f = 24; f < 38; f++) expect(z[f]).toBeLessThan(z[f - 1]);
+    expect(z[39]).toBe(1);
+    expect(Math.max(...z.slice(24).map((v, i) => z[23 + i] - v))).toBeLessThan(
+      0.01,
+    );
+  });
+  it("keeps what is between the two where it is in the picture", () => {
+    const between = { x: 800, y: 440 - 38 };
+    const at = (shot: (typeof shots)[number]) =>
+      inPicture(between, shot, WHOLE);
+    expect(at(all[23]).x).toBeCloseTo(at(shots[23]).x);
+    expect(at(all[23]).y).toBeCloseTo(at(shots[23]).y);
+  });
+});
+
+describe("after the last blow", () => {
+  const fighter = { name: "a", vx: -204, vy: -19, dashUntil: 9, jumpUntil: 9 };
+  const snap = (time: number) => ({
+    time,
+    roundWinner: "p2",
+    players: [{ ...fighter, charge: { skill: 3 } }],
+  });
+  const snaps = [snap(1), snap(2), snap(3)];
+  it("finds a fighter that would run on the spot", () => {
+    expect(stillMoving(snaps, 1)).toEqual([
+      "a in snapshot 1",
+      "a in snapshot 2",
+    ]);
+  });
+  it("puts everyone at rest and has the winner cheer, never before", () => {
+    const rested = restAfter(snaps, 1);
+    expect(stillMoving(rested, 1)).toEqual([]);
+    expect(rested[0]).toBe(snaps[0]);
+    expect(rested[2]).toMatchObject({ time: 3, cheers: "p2" });
+  });
+});
+
+describe("a Reel's own sounds", () => {
+  it("pop with the count and whistle with each photo", () => {
+    const shown = shownFrames(reel.edit);
+    expect(cuesOf({ ...reel, photoSound: "story-whistle" }, shown)).toEqual([
+      { recording: "story-pop", frame: 23 },
+      { recording: "story-pop", frame: 5 },
+      { recording: "story-whistle", frame: 33 },
+    ]);
   });
 });
 
@@ -334,7 +400,7 @@ describe.each(Object.keys(REELS))("the Reel %s", (name) => {
     );
   });
   it("lasts over 20 s, its end card at least 3 and no more than the film has", () => {
-    expect(total).toBeGreaterThan(20);
+    expect(it_.endCard).toBeGreaterThan(20);
     expect(total - it_.endCard).toBeGreaterThanOrEqual(3);
     expect(total - it_.endCard).toBeLessThanOrEqual(AFTER);
   });
@@ -365,6 +431,8 @@ describe.each(Object.keys(REELS))("the Reel %s", (name) => {
   it("counts and marks only what the film plays", () => {
     for (const tick of it_.counter?.ticks ?? [])
       expect(playedOn(shown, tick).length, `tick ${tick}`).toBeGreaterThan(0);
+    for (const tick of it_.punches ?? [])
+      expect(playedOn(shown, tick).length, `punch ${tick}`).toBeGreaterThan(0);
     if (it_.mark)
       expect(playedOn(shown, it_.mark.from).length).toBeGreaterThan(0);
   });

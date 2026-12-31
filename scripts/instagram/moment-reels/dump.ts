@@ -13,6 +13,7 @@ import type { Battle, Spot } from "../../app-store/preview/battle-sim";
 import { playDuel } from "../../pvp-video/cast-moments";
 import { promoTick } from "../../pvp-video/match";
 import { promoTimeline, swapIds } from "../../pvp-video/timeline";
+import { restAfter, stillMoving } from "./after-end";
 import { AFTER, FPS, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
 
@@ -91,11 +92,17 @@ function watched(snap: Snap): Snap {
 
 if (take.from < WARM_UP)
   throw new Error(`dump: ${name} starts at ${take.from}, before ${WARM_UP}`);
+const snaps = played();
+const end = snaps.findIndex((s) => s.phase !== "playing");
+if (end < 0) throw new Error(`dump: ${name}: the round never ends`);
 // The last blow and what follows are shown as play.
-const shown = promoTimeline(
-  { snaps: played(), tick: RULES.tick },
-  { beat: AFTER, hold: AFTER },
+const shown = restAfter(
+  promoTimeline({ snaps, tick: RULES.tick }, { beat: AFTER, hold: AFTER }),
+  end,
 );
+const moving = stillMoving(shown, end);
+if (moving.length)
+  throw new Error(`dump: ${name}: moves after the end: ${moving[0]}`);
 const odd = shown.findIndex((s) => s.phase !== "playing");
 if (odd >= 0)
   throw new Error(`dump: ${name}: snapshot ${odd} is "${shown[odd].phase}"`);

@@ -17,6 +17,7 @@ import { openFight } from "../launch-reel/open-fight";
 import { LOADS, dealAgain, stopClockAfter } from "../reels-2-0/repeatable";
 import { filmed, leaning, underEndCard } from "./camera";
 import { playedRuns, shownFrames } from "./edit-list";
+import { punched } from "./punch";
 import { filmPatches } from "./film-patches";
 import { FPS, OPENS_ON, OUT, WARM_UP } from "./plan";
 import { reelOf } from "./reels";
@@ -53,11 +54,12 @@ test(`film ${name} ${part}/${parts}`, async ({ browser }) => {
     const card = shownFrames(reel.edit)[Math.round(reel.endCard * FPS)].tick;
     const at = (tick: number) => WARM_UP + tick - first;
     const lean = reel.lean ?? { from: first, to: first, px: 0 };
-    const camera = leaning(
+    const steady = leaning(
       underEndCard(fight, at(card), whole),
       { from: at(lean.from), to: at(lean.to), px: lean.px },
       whole,
     );
+    const camera = punched(steady, where, (reel.punches ?? []).map(at));
     const frames = where.length - WARM_UP;
     const [from, to] = [part - 1, part].map((k) =>
       Math.round((k * frames) / parts),

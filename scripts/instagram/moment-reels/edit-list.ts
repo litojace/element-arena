@@ -8,7 +8,7 @@ import type { Piece } from "./reel";
 export type Shown = {
   /** The round's tick in the picture. */
   tick: number;
-  /** played: the fight goes on; held: it stands; back: it runs backwards. */
+  /** played: the fight goes on; held: a photo of it (photo.ts); back: it runs backwards. */
   how: "played" | "held" | "back";
 };
 
@@ -21,9 +21,9 @@ function framesOf(piece: Piece): Shown[] {
       how: "played",
     }));
   }
-  if ("freeze" in piece)
+  if ("photo" in piece)
     return Array.from({ length: Math.round(piece.seconds * FPS) }, () => ({
-      tick: piece.freeze,
+      tick: piece.photo,
       how: "held",
     }));
   const [from, to] = piece.rewind;

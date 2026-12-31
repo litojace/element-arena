@@ -9,7 +9,7 @@ import { LOGO, PARTS, endCard, type Part, type Store } from "./end-card";
 import type { Overlay } from "./overlay";
 import { FPS, PICTURE } from "./plan";
 import { comesOn, shownFrames } from "./edit-list";
-import type { Push } from "./push-in";
+import type { PRINT, Photo } from "./photo";
 import type { Caption, Reel } from "./reel";
 
 const INK = "#1b1530";
@@ -19,11 +19,15 @@ const REACH = Math.min(
   KEEP.right - PICTURE.width / 2,
   PICTURE.width / 2 - KEEP.left,
 );
-const WORDS = { size: 92, count: 76, low: 1330, underCount: 104 };
+const WORDS = { size: 92, big: 128, count: 76, low: 1330, underCount: 104 };
 const LOGO_SIZE = { width: 250, top: 1410, aside: 225 };
 
 const words = (size: number) =>
   `font:400 ${size}px/1.18 Anton;text-transform:uppercase;letter-spacing:.01em;color:${CREAM};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}`;
+const whole = `position:absolute;left:0;top:0;width:${PICTURE.width}px;height:${PICTURE.height}px`;
+/** A tape running back: fine lines all over, and pale bands that roll. */
+const TAPE =
+  "repeating-linear-gradient(0deg, #0000 0 5px, #0005 5px 8px), repeating-linear-gradient(0deg, #0000 0 560px, #fff6 590px 610px, #0000 640px)";
 const middle = `position:absolute;left:${PICTURE.width / 2 - REACH}px;width:${2 * REACH}px;text-align:center`;
 
 /** The mark: an arrow pointing down at its spot, its tip at 0, 0. */
@@ -45,7 +49,7 @@ export function reelPage(reel: Reel, store: Store) {
   const captions = reel.captions
     .map(
       (caption, i) =>
-        `<div data-caption="${i}" style="${middle};top:${captionTop(reel, caption)}px;opacity:0"><span data-keep="${caption.text}" data-over style="display:inline-block;padding:0 8px;text-wrap:balance;${words(WORDS.size)}">${caption.text}</span></div>`,
+        `<div data-caption="${i}" style="${middle};top:${captionTop(reel, caption)}px;opacity:0"><span data-keep="${caption.text}" data-over style="display:inline-block;padding:0 8px;text-wrap:balance;${words(caption.big ? WORDS.big : WORDS.size)}">${caption.text}</span></div>`,
     )
     .join("\n");
   const counter = reel.counter
@@ -58,10 +62,14 @@ ${FONT_FACES}
 html, body { margin: 0; overflow: hidden; background: #000; width: ${PICTURE.width}px; height: ${PICTURE.height}px; }
 </style>
 <script>/* tsx wraps named functions in this, "place" too. */ globalThis.__name = (f) => f;</script>
-<img id="shot" style="position:absolute;inset:0;width:${PICTURE.width}px;height:${PICTURE.height}px">
+<img id="court" class="shot" style="${whole};transform:scale(1.06);filter:blur(16px) brightness(.4)">
+<div id="print" style="${whole}">
+<img class="shot" style="${whole}">
+<div id="tape" style="${whole};background:${TAPE};opacity:0"></div></div>
 <svg width="${PICTURE.width}" height="${PICTURE.height}" style="position:absolute;inset:0">
 <g id="mark" opacity="0">${MARK}</g>
 <g id="back" opacity="0" transform="translate(${PICTURE.width / 2} ${PICTURE.height / 2})">${BACK}</g></svg>
+<div id="flash" style="${whole};background:#fff;opacity:0"></div>
 <img id="logo" data-keep="logo" data-over src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - LOGO_SIZE.width) / 2 + (reel.logoSide ? LOGO_SIZE.aside : 0)}px;top:${LOGO_SIZE.top}px;width:${LOGO_SIZE.width}px;opacity:0">
 ${counter}
 ${captions}
@@ -69,11 +77,13 @@ ${endCard(store)}`;
 }
 
 /** What `place` is told: the overlay, the end card's parts, the mark's sway,
- * how the filmed frame closes in. */
+ * the photo, the frame it is. */
 export type Placed = Omit<Overlay, "shown" | "end"> & {
   parts: Record<Part, number>;
   sway: number;
-  push: Push;
+  photo: Photo;
+  f: number;
+  look: typeof PRINT;
 };
 
 /** Runs in the page: puts one frame's overlay in its place. */
@@ -99,10 +109,19 @@ export function place(now: Placed) {
     );
   }
   el("back").setAttribute("opacity", String(now.rewind * 0.95));
-  const { x, y, scale } = now.push;
-  el("shot").style.transformOrigin = `${x}px ${y}px`;
-  el("shot").style.transform = scale === 1 ? "" : `scale(${scale})`;
-  el("shot").style.filter = now.rewind ? "saturate(.45) brightness(.92)" : "";
+  el("print").style.filter = now.rewind ? "saturate(.45) brightness(.92)" : "";
+  el("tape").style.opacity = String(now.rewind);
+  el("tape").style.backgroundPositionY = `0, ${now.f * 47}px`;
+  const { flash, print } = now.photo;
+  const { scale, tilt, border } = now.look;
+  el("flash").style.opacity = String(flash);
+  el("court").style.display = print ? "" : "none";
+  el("print").style.transform = print
+    ? `rotate(${tilt * print}deg) scale(${1 - (1 - scale) * print})`
+    : "";
+  el("print").style.boxShadow = print
+    ? `0 0 0 ${(border * print) / scale}px #fff8e6, 0 40px 90px ${(border * print) / scale}px #000a`
+    : "";
   for (const [part, k] of Object.entries(now.parts)) {
     const div = document.querySelector<HTMLElement>(`[data-part="${part}"]`);
     if (!div) continue;

@@ -3,7 +3,7 @@
 Short upright Reels (1080 x 1920, 30 a second) that each tell one moment of one
 real bot match: a hook, the round as it was played, a knockout, the end card.
 Nothing is staged and nothing is slowed. What a Reel may add is here, once, for
-every Reel: lines, a count, a mark on a spot of the court, a short hold, a
+every Reel: lines, a count, a mark on a spot of the court, a photo, a
 quick rewind and cuts inside the match.
 
 ## Make one
@@ -42,36 +42,42 @@ the end card.
 
 ## Who does what
 
-| File                      | Its job                                              |
-| ------------------------- | ---------------------------------------------------- |
-| `reel.ts`, `reels.ts`     | What a Reel is; the Reels                            |
-| `edit-list.ts`            | Which tick each frame shows, and how                 |
-| `camera.ts`, `upright.ts` | Both fighters large and in the picture; the page     |
-| `film-patches.ts`         | The hero's bar in green; combo words left out        |
-| `dump.ts`                 | Plays the round again and saves it                   |
-| `record.spec.ts`          | Films it in the real client                          |
-| `overlay.ts`              | What lies over each frame, as numbers                |
-| `page.ts`, `end-card.ts`  | How that looks                                       |
-| `clear.ts`, `draw.ts`     | Draws the frames, and checks nothing covers fighters |
-| `sound.spec.ts`, `cut.ts` | The sound; the finished file                         |
-| `push-in.ts`              | A held frame closes in a little, so it looks meant   |
-| `songs.ts`                | Each Reel's song, a bar of it on the knockout        |
-| `voice.ts`                | The narrator over the sound                          |
+| File                      | Its job                                                |
+| ------------------------- | ------------------------------------------------------ |
+| `reel.ts`, `reels.ts`     | What a Reel is; the Reels                              |
+| `edit-list.ts`            | Which tick each frame shows, and how                   |
+| `camera.ts`, `upright.ts` | Both fighters large and in the picture; the page       |
+| `film-patches.ts`         | The hero's bar in green; combo words left out          |
+| `dump.ts`                 | Plays the round again and saves it                     |
+| `record.spec.ts`          | Films it in the real client                            |
+| `overlay.ts`              | What lies over each frame, as numbers                  |
+| `page.ts`, `end-card.ts`  | How that looks                                         |
+| `clear.ts`, `draw.ts`     | Draws the frames, and checks nothing covers fighters   |
+| `sound.spec.ts`, `cut.ts` | The sound; the finished file                           |
+| `after-end.ts`            | Everyone stands after the last blow, the winner cheers |
+| `punch.ts`                | A blow the camera feels, over running play             |
+| `photo.ts`                | A stop: a flash, and the picture is a photo            |
+| `cues.ts`                 | The count's pop, the photo's whistle                   |
+| `songs.ts`                | Each Reel's song, a bar of it on the knockout          |
+| `voice.ts`                | The narrator over the sound                            |
 
 Every Reel has its own song, never the last one's: `song` says which bar opens on
 which tick, best a bar where the band comes back, on the knockout. The recording
 is `$REEL_OUT/songs/<name>.m4a`, from the game's music folder.
 
-A hold is never a still picture, which reads as lag: it closes in on the fighters
-and eases back out after, and what changes in the words (a count going up)
-changes on its first frame.
+The fight never just stands: a still picture reads as a lagging video (owner,
+30 Dec), even with a slow push-in. To stress a blow, `punches` has the camera
+jump in and ease back while play runs, best with the count going up on the same
+tick. Where the idea needs a stop, it is a `photo`: a flash, then a tilted,
+framed still over the dark court, which drops back before play goes on.
 
 `voice` puts a recorded take's lines on the film's clock; the take is
 `$REEL_OUT/voice/<take>.mp3`. A Reel has to work without sound, so a line never
 says what the picture and its words don't, and never the result early.
 `cut.ts <reel> instagram plain` makes the same film without the narrator.
 
-A held frame and a rewind are silent but for the song, which never breaks.
+A photo and a rewind have no sound of the fight, only the song, which never
+breaks, and the Reel's own cues (`cues.ts`).
 
 `without` leaves the game's own words out of the picture: the combo words where
 they lie across the moment a Reel tells ("How did the sloth win?"), an
