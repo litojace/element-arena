@@ -14,7 +14,7 @@ MOSS, MOSS_LIT = "#6c7b45", "#8b9a5a"
 # The mosaic round the middle: its small stones, and what they were set in.
 TESSERA, TESSERA_HORN, TESSERA_LINE, GROUT = "#af9979", "#67786e", "#97724b", "#8a7057"
 # Amber that welled up where the ram broke the floor.
-VEIN, VEIN_LIT = "#b98534", "#d6a850"
+VEIN, VEIN_LIT = "#a87c3c", "#c49a52"
 
 # Dressed limestone: pale and warm where the sun has it, and the older gray
 # stone of the steps, green with moss where the damp stays.
@@ -24,6 +24,11 @@ OLD = Stone(tones=("#8f8674", "#9a917e", "#857c6b"), top="#958c76", dust="#6f7d4
 # stops a fighter is told from the floor at a glance.
 PALE = replace(LIME, tones=("#ded2b8", "#e6dcc5", "#d5c8ab", "#e1d6bd"), top="#e4d9c0", dust="#bfae88", lit="#fffaf0", seed=24)
 LIME_SHADE = replace(LIME, tones=("#b9a27a", "#c2ab82", "#ae9770"), top="#b5a17a", seed=23)
+# The seats: treads worn pale by all who sat there, and the risers under them.
+TREAD = replace(LIME, tones=("#d8c6a0", "#e0cfab", "#cebb94"), top="#d9c8a3", seed=25)
+RISER = replace(LIME, tones=("#796445", "#826c4b", "#705c3f"), top="#796445", lit="#94805b", seed=26)
+# The floor's own edge toward us.
+RIM = replace(LIME, tones=("#8f7d5a", "#978560", "#877553"), top="#a08b62", lit="#a08b62", seed=27)
 LIME_PLAIN, LIME_DARK, CARVED = "#d2bb90", "#a78f68", "#8a7150"
 GOLD, GOLD_DARK = "#e0a236", "#8d5a18"
 AMBER, AMBER_LIT, AMBER_DARK = "#e8962a", "#ffcf6b", "#a8560f"

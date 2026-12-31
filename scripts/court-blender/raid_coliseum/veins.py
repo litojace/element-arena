@@ -13,8 +13,9 @@ from . import palette as P
 F = np.float32
 SQUASH = 0.65
 # Which pillars (as the layout lists them), which side was struck (degrees
-# round, 0 is right, 90 toward us), and how far the amber ran (px).
-STRUCK = (0, 150, 88), (1, 25, 96), (3, -25, 84), (4, 80, 100)
+# round, 0 is right, 90 toward us), and how far the amber ran (px): never out
+# of the pillar's own shade, or its glow could be taken for a warning.
+STRUCK = (0, 8, 46), (1, 12, 46), (3, 5, 44), (4, 12, 50)
 
 
 def _reach(x, deep, layout):
@@ -36,5 +37,5 @@ def veins(x, y, layout, colour, up, seam):
     full = _reach(x, y / SQUASH, layout)
     laid = full * smooth(0.25, 0.75, seam)
     colour = mix(colour, rgb(P.VEIN), laid)
-    colour = mix(colour, rgb(P.VEIN_LIT), 0.8 * full * smooth(0.70, 1.0, seam))
+    colour = mix(colour, rgb(P.VEIN_LIT), 0.5 * full * smooth(0.70, 1.0, seam))
     return colour, up + 0.7 * laid

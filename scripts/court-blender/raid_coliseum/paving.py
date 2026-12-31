@@ -1,4 +1,4 @@
-"""A floor of broad slabs, no two alike, laid close: where each one is, how
+"""A floor of broad squared slabs, laid in courses: where each one is, how
 far a point lies from its edge, and how worn it is there."""
 from dataclasses import dataclass
 
@@ -27,45 +27,41 @@ class Slabs:
         return roll(self.i, self.j, k)
 
 
-def slabs(x, deep, wide, seed=0, loose=0.36):
-    """Slabs about `wide` px across, over px across and px of real depth.
-    `loose`: how far each strays from an even board."""
-    u, v = x / wide, deep / wide
-    row = np.floor(v)
-    first = np.full(x.shape, 9.0, F)
-    ni, nj, px, py = (np.zeros(x.shape, F) for _ in range(4))
+def _cuts(r, low, high, least, most):
+    """Where joints fall from `low` to past `high`, each stretch of chance length."""
+    out = [low]
+    while out[-1] < high:
+        out.append(out[-1] + float(r.uniform(least, most)))
+    return np.array(out, F)
 
-    def heart(i, j):
-        # Every other row stands half a slab along, as masons lay them.
-        return i + 0.5 + 0.5 * (j % 2) + loose * 2 * (roll(i, j, seed) - 0.5), j + 0.5 + loose * 1.5 * (roll(i, j, seed + 5) - 0.5)
 
-    cells = [(a, b) for b in (-2, -1, 0, 1, 2) for a in (-2, -1, 0, 1, 2)]
-    column = lambda j: np.floor(u - 0.5 * (j % 2))
-    for a, b in cells:
-        j = row + b
-        i = column(j) + a
-        p, q = heart(i, j)
-        d = np.hypot(p - u, q - v)
-        near = d < first
-        first = np.where(near, d, first)
-        ni, nj, px, py = (np.where(near, new, old).astype(F) for new, old in ((i, ni), (j, nj), (p, px), (q, py)))
-    edge = np.full(x.shape, 9.0, F)
-    for a, b in cells:
-        j = row + b
-        i = column(j) + a
-        p, q = heart(i, j)
-        gx, gy = p - px, q - py
-        far = np.hypot(gx, gy)
-        other = far > 1e-4
-        far = np.where(other, far, 1)
-        off = ((p + px) / 2 - u) * gx / far + ((q + py) / 2 - v) * gy / far
-        edge = np.where(other, np.minimum(edge, off), edge)
-    return Slabs(ni, nj, edge * wide, (u - px) * wide, (v - py) * wide)
+def ashlar(x, deep, seed=0, split=0.16):
+    """Squared slabs laid in courses across the arena, over px across and px of
+    real depth: courses of uneven depth, no joint running on from one course to
+    the next; one slab in `split` has parted across its middle."""
+    r = np.random.default_rng(seed)
+    rows = _cuts(r, -260.0, 1700.0, 112, 168)
+    j = np.clip(np.searchsorted(rows, deep.ravel(), side="right") - 1, 0, len(rows) - 2).reshape(deep.shape)
+    i, edge, hx = (np.zeros(x.shape, F) for _ in range(3))
+    for k in range(len(rows) - 1):
+        cuts = _cuts(r, -420.0 + float(r.uniform(0, 160)), 2100.0, 150, 270)
+        here = j == k
+        if not here.any():
+            continue
+        at = x[here]
+        n = np.clip(np.searchsorted(cuts, at, side="right") - 1, 0, len(cuts) - 2)
+        a, b, name = cuts[n], cuts[n + 1], n.astype(F)
+        parted = roll(name, F(k), seed + 11) < split
+        half = (a + b) / 2
+        a, b, name = np.where(parted & (at > half), half, a), np.where(parted & (at <= half), half, b), name + 0.5 * (parted & (at > half))
+        i[here], edge[here], hx[here] = name, np.minimum(at - a, b - at), at - (a + b) / 2
+    near, far = rows[j], rows[j + 1]
+    return Slabs(i, j.astype(F), np.minimum(edge, np.minimum(deep - near, far - deep)).astype(F), hx, (deep - (near + far) / 2).astype(F))
 
 
 def wheel(x, deep, at, rings, seed=0):
     """Wedges laid in rings round a middle (`at`, px): each ring is (from, to,
-    how many). Same answer as `slabs`, with how far out and round each point is."""
+    how many). Same answer as `ashlar`, with how far out and round each point is."""
     dx, dy = x - at[0], deep - at[1]
     out, round_ = np.hypot(dx, dy), np.arctan2(dy, dx) / (2 * np.pi) + 0.5
     i, j, edge, hx, hy = (np.zeros(x.shape, F) for _ in range(5))

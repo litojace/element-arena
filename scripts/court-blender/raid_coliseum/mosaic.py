@@ -8,7 +8,7 @@ from . import palette as P
 from .paving import roll
 
 F = np.float32
-STONE = 4.3  # px from one small stone to the next
+STONE = 5.4  # px from one small stone to the next
 
 
 def horns(along, off, long, big):
@@ -33,7 +33,7 @@ def band(out, round_, r0, r1, many, worn, missing):
     a, off = (i + 0.5) * STONE, (j + 0.5) * STONE - (r1 - r0) / 2
     long = 2 * np.pi * middle / many
     cream, dark, ochre = rgb(P.TESSERA), rgb(P.TESSERA_HORN), rgb(P.TESSERA_LINE)
-    colour = mix(np.broadcast_to(cream, (*out.shape, 3)), dark, horns(a, off, long, 0.40 * (r1 - r0)).astype(F))
+    colour = mix(np.broadcast_to(cream, (*out.shape, 3)), dark, horns(a, off, long, 0.44 * (r1 - r0)).astype(F))
     line = (j < 1) | (j >= rows - 1)
     colour = mix(colour, ochre, line.astype(F))
     colour = colour * (0.94 + 0.12 * roll(i, j, 2))[..., None]

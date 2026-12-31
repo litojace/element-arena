@@ -9,17 +9,17 @@ from sand import ripples
 
 from . import palette as P
 from .mosaic import band
-from .paving import either, slabs, wheel
+from .paving import ashlar, either, wheel
 from .veins import veins
 
 F = np.float32
 SQUASH = 0.65
-WIDE = 176         # px from slab to slab
+WIDE = 176         # px across a slab, more or less
 # The wheel the middle is paved in, round its pillar: rings of wedges (from,
 # to, how many; px of ground), and which of them is mosaic.
 MIDDLE = 800, 480 / SQUASH
-RINGS = (0, 84, 9), (84, 160, 14), (160, 217, 1), (217, 300, 22)
-MOSAIC, HORNS = 2, 22
+RINGS = (0, 84, 8), (84, 150, 12), (150, 230, 1), (230, 304, 18)
+MOSAIC, HORNS = 2, 12
 PROUD = 1.5        # how high a slab stands over its joints (drawn px)
 
 CALM = 0.70        # how much of the stones' own contrast is left
@@ -57,10 +57,10 @@ def drift(x, y, layout):
 def stone(x, y, fine, mid):
     """The paving alone: color, height over the joints' foot (drawn px), and
     where its seams run (0 to 1)."""
-    # Their edges run a little crooked.
-    at = x + (mid - 0.5) * 16 + (fine - 0.5) * 5
-    deep = y / SQUASH + (noise(x, y, 110, 6) - 0.5) * 16
-    s = slabs(at, deep, WIDE, 3)
+    # Their edges are worn, not crooked.
+    at = x + (mid - 0.5) * 7 + (fine - 0.5) * 4
+    deep = y / SQUASH + (noise(x, y, 110, 6) - 0.5) * 8 + (fine - 0.5) * 3
+    s = ashlar(at, deep, 3)
     built, out, round_ = wheel(x + (fine - 0.5) * 3, y / SQUASH + (mid - 0.5) * 5, MIDDLE, RINGS)
     whole = RINGS[-1][1]
     s.edge = np.minimum(s.edge, np.maximum(out - whole, 0))
@@ -70,6 +70,11 @@ def stone(x, y, fine, mid):
     # Each leans its own way, a hair.
     lean = ((s.chance(2) - 0.5) * s.dx + (s.chance(3) - 0.5) * s.dy) / WIDE
     up = PROUD * smooth(1.0, 7.5, s.edge) + 1.4 * lean + 0.6 * (s.chance(4) - 0.5)
+    # Here one has sunk, there one is gone and the sand has its place.
+    sunk = (s.chance(12) < 0.12) & (out > whole)
+    gone = (s.chance(13) < 0.055) & (out > whole)
+    up = up - 1.1 * sunk - 6.0 * gone * smooth(1.0, 7.0, s.edge)
+    colour = mix(colour, rgb(P.SLAB_EDGE), 0.22 * sunk)
     # Worn pale in the middle, darker along its rim, stained here and there.
     broad, grit = noise(x, y, 240, 7), noise(x, y, 9, 13, 3)
     colour = mix(colour, rgb(P.SLAB_WORN), 0.40 * smooth(8, 70, s.edge) * smooth(0.36, 0.66, broad))
@@ -86,10 +91,10 @@ def stone(x, y, fine, mid):
     colour = mix(colour, rgb(P.SLAB_LIT), 0.30 * toward * smooth(3.5, 5.5, s.edge) * smooth(10, 6.5, s.edge) * smooth(0.38, 0.55, fine))
     joint = smooth(3.4, 1.2, s.edge + (fine - 0.5) * 3.4)
     colour = mix(colour, rgb(P.JOINT), 0.42 * joint)
-    # One in three has cracked through; the crack wanders.
+    # One in six has cracked through; the crack wanders.
     way = s.chance(8) * np.pi
     off = np.abs(s.dx * np.sin(way) + s.dy * np.cos(way) + (noise(x, y, 90, 8) - 0.5) * 46 + (fine - 0.5) * 9)
-    crack = smooth(2.3, 0.8, off) * (s.chance(9) < 0.34) * (1 - joint)
+    crack = smooth(2.3, 0.8, off) * (s.chance(9) < 0.17) * (1 - joint)
     colour, up = mix(colour, rgb(P.CRACK), 0.34 * crack), up - 0.8 * crack - 0.3 * pit
     # The band of mosaic lies level, a hair under the slabs.
     r0, r1, _ = RINGS[MOSAIC]
