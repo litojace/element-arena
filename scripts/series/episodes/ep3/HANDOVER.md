@@ -15,16 +15,39 @@ part holds. **No scene is filmed for the episode before the LEAD's word.**
 Drawn since, all in `proofs/pictures/`:
 
 - Voltkit hugs the box on the upright tail, 3 s (03a2700a41): passed by the LEAD.
+- **Approved by the owner, for the action library** (30 Dec PT, both at
+  d421310983; the crawl first at fee8ffdb96): Pyranda's **crawl** and its **sit in
+  the raincoat**. They are locked: change neither pose without a reason the owner
+  has seen. `sits` and `crawls` of `proofs/film-coat.mts` show them; a change to
+  shared code must leave their frames the same to the pixel.
+- **The other soft clothes** (31 Dec): Voltkit's and Mossloth's raincoats and
+  the towel of shot 27, not seen by the owner yet. `coats-of-two-3x.jpg` (six
+  poses each), `coats-of-two-5s.mp4`, `towel-before-now.jpg`, `towel-2s.mp4`.
+  - One cut serves all three (`cast/coat-shapes.ts`, longer or shorter by
+    `long`). What a coat is sewn of is data: `SOFT_COATS`, `cast/film-looks.ts`.
+    Drawn by `props/soft-coat.ts`, `coat-neck.ts`, `coat-closures.ts`,
+    `cloth-folds.ts` (the towel has its folds from there too).
+  - From the side wings and moss lie over the coat: `props/back-piece.ts`.
+  - Mossloth's claws were lower than its soles: `cast/clawed.ts`. Use
+    `stridesClear` when it walks, and tell no arms when it only stands or sits.
+  - Ask for the game's own drawing of a champion in costume with `ownPart`
+    (`engine/looks.ts`), never `rigAssets(id, null)`: that notes the bare sizes
+    down, and Mossloth's dressed body then sat 15 pixels too high.
+  - Stills: `proofs/draw-coat.mts <folder> <who> [bare]`; moving:
+    `proofs/film-coat.mts <folder> <who> <move> [fps] [bare]`.
+  - The towel (`props/towel.ts`) is told how it is pressed and sent aside. Not
+    staged yet, for when 27 and 30 are filmed: Coilemur's mitts on it (its paws
+    are at the bucket now, nobody touches the towel), the ears bending under
+    it, and its fall in 30.
 - Pyranda's raincoat as soft cloth: five poses today beside new
-  (`coat-today-new.jpg`) and 3 s moving (`coat-3s.mp4`). Passed by the LEAD, with
-  the owner now. Its
+  (`coat-today-new.jpg`) and 3 s moving (`coat-3s.mp4`). Passed by the LEAD. Its
   shapes are `cast/coat-shapes.ts`, its drawing `props/soft-coat.ts`; every shot
   of this film has it by default.
 
 - Pyranda sits and crawls on the floor: both poses bare and in the coat
   (`on-the-floor.jpg`, `on-the-floor-line.jpg` with the floor's line), moving
   (`sits-2s.mp4`, `crawls-3s.mp4`; the film never shows the change between them), other sitters' last frames (`sitters-elsewhere.jpg`).
-  Waiting for the LEAD and the owner. Why it floated: a sitter's body was never
+  Why it floated: a sitter's body was never
   brought down (`cast/sits-down.ts` does it for all now), and the floor was taken
   from the lowest pixel of the whole figure. Whoever `lies` now has one told
   floor (`FLOOR_UNDER`, `cast/figure-sheet.ts`), and `clips/crawl.ts` puts each
@@ -49,18 +72,16 @@ Drawn since, all in `proofs/pictures/`:
   in scraps only, so it is not drawn (`farLegHidden`): `hind-end-3x.jpg`.
   Sitting in the coat, both feet come out in front of the hem, which rides over
   the shins (`SITS`, `cast/coat-shapes.ts`; `coatOverLegs`): `sits-feet-4x.jpg`.
-  Seen bare only, the near heel's line still has a small gap between two pulls
-  (1.1 s): left, no shot shows it bare.
   **The rain's rings** (the owner, 30 Dec) are the floor's: `roof.draw` lays them
   before anything that stands there (`drawRings`, `roof/rain.ts`), and the
   falling streaks last. Give it `rained`, never draw rain over its picture. The
   guard: `clips/check-rings.mts`. A splash on a hat or a lid would need its own
   drawing.
-  Not mended: the light a tail's flame throws is placed as if the figure's sheet
-  were not turned (`flameLights`, `../ep2/cast/flames.ts`), so beside a crawler.
-- Before any full render: `video-levels.ts` and its use in `record.mts`, from
-  `claude/series-do-not-open-ep1` (without it a film is up to 4 of 255 levels
-  too dark), and its check of seams, `tell-seams.ts` (70316dd98).
+  The light a tail's flame throws turns with a laid-over sheet (`SheetTurned`,
+  `../ep2/cast/flames.ts`).
+- `video-levels.ts` is here now, as episode 1 has it (without it a film is up to
+  4 of 255 levels too dark). Before any full render take its check of seams too,
+  `tell-seams.ts` (70316dd98 on `claude/series-do-not-open-ep1`).
 - When shot 47 is filmed: the blanket's hem hangs over the floor at the right;
   bring it down.
 
@@ -94,8 +115,6 @@ Open, in the LEAD's order:
 6. **Coats**: Pyranda's hem, running, swings about twice as far at each step (it
    reads as standing open: `HEM_LATE` in `clips/lives.ts`, `RUNS` in
    `cast/coat-shapes.ts`); look at the coat from behind before a shot uses it.
-   Once the owner says yes, the same way for Voltkit (4, 6, 27, 41) and Mossloth (41, 44), and
-   the towel (27).
 7. Coilemur's hat asleep (47) and on the floor.
 8. The story room's tail sample: Pyranda in 5 and 11, Voltkit in 25; then all
    tails by `ep3-tails.tsv`. Measure whether `p.rise` is counted twice in
