@@ -1107,7 +1107,7 @@ const lines: Lines<typeof shop> = {
     "Sombrero rojo con puntos blancos. No se come, eh.",
   "shop.pet.pet-sproutling-rose": "Vals de Rosas",
   "shop.pet.pet-sproutling-rose.text":
-    "Hace girar su bufanda de pétalos en cada vuelta.",
+    "Hace girar su falda de pétalos en cada vuelta.",
   "shop.pet.pet-sproutling-dew": "Rocío Matinal",
   "shop.pet.pet-sproutling-dew.text": "Lleva puesta la primera gota del día.",
   "shop.pet.pet-sproutling-honeybee": "Abejita",

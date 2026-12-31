@@ -520,7 +520,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Rose Waltz",
         "rose",
-        "Twirls a petal scarf on every turn.",
+        "Twirls its petal skirt on every turn.",
         {
           body: "#ff8fa3",
           belly: "#fff0f3",

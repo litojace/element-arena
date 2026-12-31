@@ -1065,7 +1065,7 @@ const lines: Lines<typeof shop> = {
     "赤に白い水玉の帽子。食べちゃダメ。",
   "shop.pet.pet-sproutling-rose": "バラのワルツ",
   "shop.pet.pet-sproutling-rose.text":
-    "くるっと回るたび花びらのスカーフがひらり。",
+    "くるっと回るたび花びらのスカートがひらり。",
   "shop.pet.pet-sproutling-dew": "朝つゆ",
   "shop.pet.pet-sproutling-dew.text": "その日いちばんのしずくを身につけてる。",
   "shop.pet.pet-sproutling-honeybee": "ミツバチ",

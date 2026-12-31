@@ -105,6 +105,30 @@ function helm(p: BodyPaint, view: "front" | "front3q" | "side") {
     { sx: k, sy: 1 },
   );
 }
+/** The helm from behind: its steel round the back of the head, its comb, its rivets. */
+function helmBack(p: BodyPaint) {
+  const steel = p.c.trim;
+  const rim = "M24.4 46.4Q50 55.4 75.6 46.4";
+  return (
+    form(
+      p,
+      "helm-back",
+      "M24.4 46.4C23 33 34 24 50 24C66 24 77 33 75.6 46.4Q50 55.4 24.4 46.4Z",
+      url(p, "n-trim"),
+      shade([42, 36, 30, 22], deep(steel), 0.5) +
+        fill("M46 24H54V56H46Z", lit(steel, 0.4)) +
+        oval(35, 31.4, 5, 2.2, "#fff", 0.75, -30) +
+        stroke(rim, deep(steel), 5.4, 0.7),
+    ) +
+    [27.6, 72.4]
+      .map(
+        (x) =>
+          `<circle cx="${x}" cy="45.6" r="3" fill="${BRASS}" stroke="${p.line}" stroke-width="1.4"/>` +
+          oval(x - 0.8, 44.6, 1, 0.8, "#fff", 0.8),
+      )
+      .join("")
+  );
+}
 /** A little shield for a brooch, (0, 0) its middle. */
 const shield = (p: BodyPaint) =>
   form(
@@ -136,6 +160,7 @@ const draw: LookDraw = (p, view) => {
       on: {
         quills: put(
           `<clipPath id="${p.id("k-fall")}"><path d="M39 90V33Q50 27 61 33V90Z"/></clipPath><g clip-path="url(#${p.id("k-fall")})">${quillRows(dyed(p), FALL, 13.6)}</g>` +
+            helmBack(p) +
             fill(
               "M38.6 34Q38 15 50 10.4Q62 15 61.4 34Q56 41 50 36Q44 41 38.6 34Z",
               lit(BLUE, 0.2),

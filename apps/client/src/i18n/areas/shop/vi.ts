@@ -1084,7 +1084,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-toadstool": "Nấm Độc",
   "shop.pet.pet-sproutling-toadstool.text": "Mũ đỏ chấm trắng. Đừng ăn nha.",
   "shop.pet.pet-sproutling-rose": "Valse Hoa Hồng",
-  "shop.pet.pet-sproutling-rose.text": "Xoay khăn cánh hoa mỗi lần quay người.",
+  "shop.pet.pet-sproutling-rose.text": "Xoay váy cánh hoa mỗi lần quay người.",
   "shop.pet.pet-sproutling-dew": "Sương Mai",
   "shop.pet.pet-sproutling-dew.text": "Đeo giọt sương đầu tiên của ngày.",
   "shop.pet.pet-sproutling-honeybee": "Ong Mật",

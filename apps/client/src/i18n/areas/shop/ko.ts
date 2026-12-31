@@ -1059,7 +1059,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-toadstool.text":
     "빨강에 하얀 물방울 모자. 먹지 마세요.",
   "shop.pet.pet-sproutling-rose": "장미 왈츠",
-  "shop.pet.pet-sproutling-rose.text": "빙글 돌 때마다 꽃잎 스카프가 살랑.",
+  "shop.pet.pet-sproutling-rose.text": "빙글 돌 때마다 꽃잎 치마가 살랑.",
   "shop.pet.pet-sproutling-dew": "아침 이슬",
   "shop.pet.pet-sproutling-dew.text": "그날의 첫 이슬방울을 달고 있어요.",
   "shop.pet.pet-sproutling-honeybee": "꿀벌",

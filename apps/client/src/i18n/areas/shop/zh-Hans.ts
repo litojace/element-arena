@@ -1016,7 +1016,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-toadstool": "毒蘑菇",
   "shop.pet.pet-sproutling-toadstool.text": "红帽白点点。不能吃哦。",
   "shop.pet.pet-sproutling-rose": "玫瑰华尔兹",
-  "shop.pet.pet-sproutling-rose.text": "每次转身都甩起花瓣围巾。",
+  "shop.pet.pet-sproutling-rose.text": "每次转身都甩起花瓣裙。",
   "shop.pet.pet-sproutling-dew": "晨露",
   "shop.pet.pet-sproutling-dew.text": "戴着当天的第一滴露水。",
   "shop.pet.pet-sproutling-honeybee": "小蜜蜂",

@@ -1113,7 +1113,7 @@ export const shop = {
   "shop.pet.pet-sproutling-toadstool.text":
     "A red cap with white spots. Not a snack.",
   "shop.pet.pet-sproutling-rose": "Rose Waltz",
-  "shop.pet.pet-sproutling-rose.text": "Twirls a petal scarf on every turn.",
+  "shop.pet.pet-sproutling-rose.text": "Twirls its petal skirt on every turn.",
   "shop.pet.pet-sproutling-dew": "Morning Dew",
   "shop.pet.pet-sproutling-dew.text": "Wears the first drop of the day.",
   "shop.pet.pet-sproutling-honeybee": "Honeybee",
