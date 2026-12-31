@@ -3,7 +3,7 @@ left of an old arena."""
 import courtkit  # noqa: F401
 from light import Light
 
-from . import ground
+from . import beyond, ground, stands
 from .cover import cover  # noqa: F401
 
 LIGHT = Light(sun_colour="#fff0d2", sky_colour="#b4c8ee", front_colour="#fbe6c6")
@@ -14,4 +14,7 @@ def lie(x, y, layout, dressed):
 
 
 def stand_round(layout, part):
-    pass
+    if part in ("court", "around"):
+        stands.stand()
+    if part == "around":
+        beyond.stand()

@@ -24,6 +24,8 @@ PROUD = 1.5        # how high a slab stands over its joints (drawn px)
 
 CALM = 0.72        # how much of the stones' own contrast is left
 
+YARD = -64         # how low the yard toward us lies (drawn px)
+
 
 def noise(x, y, wide, seed, octaves=4):
     """Noise lying on the ground: blobs `wide` px across, as deep as the camera squashes them."""
@@ -119,6 +121,37 @@ def floor(x, y, layout):
     return colour, lies
 
 
+def level(x, y):
+    """The lie of the land without its small forms, in drawn px: level behind
+    and beside the floor, and a yard below its near edge."""
+    beside = np.maximum(smooth(-60, -260, x), smooth(1660, 1860, x))
+    # Under the floor the wall falls sheer; past its ends the land slopes down.
+    sheer, slope = smooth(894, 898, y), smooth(800, 1010, y)
+    return YARD * (sheer + (slope - sheer) * beside)
+
+
+def land(x, y):
+    """Dry grass on pale earth, trodden bare close to the arena."""
+    broad, mid, fine = noise(x, y, 420, 30), noise(x, y, 120, 31), noise(x, y, 30, 32)
+    bare = smooth(330, 60, np.hypot(np.maximum(np.abs(x - 800) - 820, 0), np.maximum(np.abs(y - 450) - 470, 0) / SQUASH) + (broad - 0.5) * 420)
+    earth = mix(rgb(P.EARTH), rgb(P.EARTH_LIT), smooth(0.35, 0.65, mid))
+    grass = mix(mix(rgb(P.GRASS), rgb(P.GRASS_DRY), smooth(0.36, 0.60, broad)), rgb(P.GRASS_LIT), 0.6 * smooth(0.45, 0.7, mid))
+    grass = grass * (0.90 + 0.20 * fine)[..., None]
+    grown = smooth(0.40, 0.52, mid * 0.6 + fine * 0.4 - 0.28 * bare + 0.06)
+    # A cart track comes in from the left and one leaves to the right.
+    track = np.minimum(np.abs(y - 700 - 60 * np.sin(x / 260)), 90)
+    ruts = smooth(9, 3, np.abs(track - 13)) * smooth(-150, -330, x) + smooth(9, 3, np.abs(track - 13)) * smooth(1750, 1930, x)
+    colour = mix(mix(earth, grass, grown), earth * 0.86, 0.7 * np.clip(ruts, 0, 1))
+    return colour, 1.5 * grown * fine - 1.2 * np.clip(ruts, 0, 1)
+
+
 def lie(x, y, layout, dressed):
     colour, up = floor(x, y, layout)
-    return up.astype(F), colour.astype(F)
+    out = np.maximum.reduce([-x, x - 1600, -y, y - 893])
+    if (out > 0).any():
+        # Sand has blown a little way past the floor's edge.
+        far = smooth(2, 46, out + (noise(x, y, 60, 33) - 0.5) * 40)
+        far = np.maximum(far, smooth(0, 4, y - 894))
+        wild, rough = land(x, y)
+        colour, up = mix(colour, wild, far), up + (rough - up) * far
+    return (up + level(x, y)).astype(F), colour.astype(F)

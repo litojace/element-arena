@@ -100,17 +100,18 @@ def crystals(name, spots):
     return _stand(s)
 
 
-def vines(name, lines, seed=1):
-    """Creepers that hang down a front: each a line of (x, y, up), its leaves along it."""
+def vines(name, lines, seed=1, big=1.0):
+    """Creepers that hang down a front: each a line of (x, y, up), its leaves
+    along it, `big` times as large as on a pillar."""
     s = kit.Shape(name, seed)
     tones = [kit.hue(c, mottle=0.15, grain=30, bump=0.2, worn=0.25, vary=0) for c in P.LEAF]
     for line in lines:
         p = np.array([at(*q) for q in line])
         long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
         s.use(tones[0]).tube([tuple(q) for q in p], 0.008, 5)
-        for d in np.arange(0, long[-1], 0.017):
+        for d in np.arange(0, long[-1], 0.017 * big):
             q = [float(np.interp(d, long, p[:, i])) for i in range(3)]
-            r = s.rnd.uniform(0.022, 0.040) * (1 - 0.40 * d / long[-1])
+            r = s.rnd.uniform(0.022, 0.040) * big * (1 - 0.40 * d / long[-1])
             s.use(tones[s.rnd.choice((0, 1, 1, 2))])
             s.ball((q[0] + s.rnd.uniform(-0.05, 0.05), q[1] - 0.022, q[2] + s.rnd.uniform(-0.015, 0.015)), r, (1.0, 0.45, 0.85), 2)
     return _stand(s)

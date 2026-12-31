@@ -1,5 +1,7 @@
 """The colors of Cragmuff's coliseum: honey limestone gone gray underfoot, the
 older gray stone it all stands on, moss, amber, and the teal of its cloth."""
+from dataclasses import replace
+
 from rock import Stone
 
 # The floor: slabs polished by hooves, and the sand the wind has laid on them.
@@ -18,7 +20,17 @@ VEIN, VEIN_LIT = "#b98534", "#d6a850"
 # stone of the steps, green with moss where the damp stays.
 LIME = Stone(tones=("#c9b288", "#d3bd93", "#bfa77c", "#cdb58a"), top="#c4b087", dust="#a38d60", crack="#5a4636", lit="#fff0cc", bed=0.55, seed=21)
 OLD = Stone(tones=("#8f8674", "#9a917e", "#857c6b"), top="#958c76", dust="#6f7d45", crack="#453b32", lit="#cfc6ae", bed=0.5, seed=22)
+LIME_SHADE = replace(LIME, tones=("#b9a27a", "#c2ab82", "#ae9770"), top="#b5a17a", seed=23)
 LIME_PLAIN, LIME_DARK, CARVED = "#d2bb90", "#a78f68", "#8a7150"
 GOLD, GOLD_DARK = "#e0a236", "#8d5a18"
 AMBER, AMBER_LIT, AMBER_DARK = "#e8962a", "#ffcf6b", "#a8560f"
 LEAF = "#4c6b2e", "#6a8b3a", "#94b052"
+
+# The land round it: dry grass on pale earth, and what stands far off.
+EARTH, EARTH_LIT = "#a58c60", "#b89f72"
+GRASS, GRASS_LIT, GRASS_DRY = "#7d8450", "#97995e", "#a89d63"
+CLOTH, CLOTH_LINE, CLOTH_DARK = "#3f8a80", "#e2bd6a", "#2c645f"
+HOLLOW, WOOD, WOOD_DARK = "#4a3a33", "#8a6340", "#54392a"
+WOOL, WOOL_SHADE, FACE = "#ece0c6", "#cdbd9f", "#6b4f48"
+RANGE, RANGE_LIT, RANGE_DARK, RANGE_FOOT = "#a88e98", "#d3b6a6", "#836f86", "#97965f"
+CYPRESS = "#4d6040", "#66794a", "#84934f"
