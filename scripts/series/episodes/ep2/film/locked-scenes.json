@@ -16,5 +16,23 @@
     "plan": "69180f2db6607796",
     "sha256": "3dfdeb3b9d967790a9242c8ead54d11717111d0ea998c293716547b2b91ad0a7",
     "yes": "2026-12-30"
+  },
+  {
+    "scene": 8,
+    "commit": "bfc2df08345ff924fdf6e54088f6006aac87c151",
+    "video": "scene-08.mp4",
+    "frames": 463,
+    "plan": "f1a9c57c70e2e1ef",
+    "sha256": "d99620e3e3fb2c0905db83fc6d406721dab43b84f189a07cd5b31d20632b7450",
+    "yes": "2026-12-30"
+  },
+  {
+    "scene": 9,
+    "commit": "047b7fd19cab9eff334ee13ab5116e00ae114102",
+    "video": "scene-09.mp4",
+    "frames": 442,
+    "plan": "aa6dfa6ab3e93394",
+    "sha256": "f5daf2f0be91fd58e81f5ed0a427ed42830e937a90a3f7968321e9be925dc8f2",
+    "yes": "2026-12-30"
   }
 ]

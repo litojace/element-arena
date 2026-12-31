@@ -49,19 +49,20 @@ scene is shown for a yes.
 | 5     | 27–31  | locked       | 3.2   | 3      | 30 Dec |
 | 6     | 32–39  | locked       | 2.5   | 4      | 30 Dec |
 | 7     | 40–43b | locked       | 4.5   | 5      | 30 Dec |
-| 8     | 44–47  | shown        | 6     | 6      |        |
-| 9     | 48–52  | being filmed | 4     | 3      |        |
-| 10    | 53–57  | being filmed | 3     | 3      |        |
-| 11    | 58–62  | being filmed | 2     | 1      |        |
-| 12    | 63–64  | being filmed | 1.5   | 2      |        |
+| 8     | 44–47  | locked       | 7.5   | 8      | 30 Dec |
+| 9     | 48–52  | locked       | 4.3   | 4      | 30 Dec |
+| 10    | 53–57  | being filmed | 3.8   | 4      |        |
+| 11    | 58–62  | being filmed | 3     | 2      |        |
+| 12    | 63–64  | being filmed | 2     | 3      |        |
 
-What comes next (30 December, evening): scene 8 waits for the owner's yes.
-Scenes 9 and 10 round 4: film 54, 51, 56, look at the bite and the box, run the
-checks, show the council, then the lead. Scenes 11 and 12: film 62 and 63. Then
-the new spoon and the chestnut's one size in scenes 2 to 6: film 26, 33, 35, 36,
-37, 39, 10 to 14, 16, 20, 27, 29b, 30, 31 (21 to 25b and 38 are filmed), a strip
-of the spoon in motion to the lead first, compare with the locked files, lock
-again.
+What comes next (30 December, 9 PM): the ink arm in one piece (56 and 57 are
+filmed with it; 62 and 63 to film), short clips of 56, 62, 63 to the council,
+then scenes 10, 11, 12 to the lead. Then scenes 2 to 6 for the new spoon, the
+chestnut's one size and the shadows in the air: film 26, 33, 35, 36, 37, 39, 10
+to 14, 16, 20, 25, 27, 29b, 30, 31 (21 to 24, 25b and 38 are filmed); in 10 and
+26 the bag keeps its place before or behind the paws and its size. A strip of
+the spoon in motion to the lead first, compare with the locked files, one
+before-and-after clip a scene, lock again.
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that
