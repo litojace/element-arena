@@ -30,6 +30,9 @@ because nothing has changed.
 
 ## Decisions wanted
 
+_Decision 1 is in: the map tells a side comic when its chapter is over
+(`toldLate` in `world-model.ts`), and the comic's small top line says so._
+
 1. **C1, side stories told late.** I propose that a side comic opened after its
    chapter's last main stage shows "Earlier in Chapter 3" / "Trước đó, trong
    Chương 3" where "Chapter 3" stands now, at the top of the comic. It is one

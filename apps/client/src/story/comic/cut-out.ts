@@ -1,7 +1,7 @@
-/** A pose cut out of the sheet it was painted on (still-sheet.ts). */
+/** A pose cut out of the canvas it was painted on (still-painter.ts). */
 import type { PaintedPose, PoseBox } from "./comic-actors";
 import { figureBox, stanceOf, type PixelBox } from "./figure-box";
-import type { SheetCell } from "./still-sheet";
+import type { Room } from "./figure-room";
 
 /** Pixels of empty room kept round a trimmed figure. */
 const TRIM_ROOM = 6;
@@ -75,11 +75,11 @@ function inkBox(
 }
 
 /**
- * About where the drawing in `cell` lies: found on a copy half the size,
+ * About where the drawing in `within` lies: found on a copy half the size,
  * where every pixel still counts.
  */
-function aboutInk(source: HTMLCanvasElement, cell: PixelBox) {
-  const ink = inkBox(pixelsOf(source, cell, 0.5), 0);
+function aboutInk(source: HTMLCanvasElement, within: PixelBox) {
+  const ink = inkBox(pixelsOf(source, within, 0.5), 0);
   if (!ink) return undefined;
   const doubled = {
     left: ink.left * 2,
@@ -87,24 +87,24 @@ function aboutInk(source: HTMLCanvasElement, cell: PixelBox) {
     right: ink.right * 2,
     bottom: ink.bottom * 2,
   };
-  return withRoom(movedBy(doubled, cell), cell);
+  return withRoom(doubled, within);
 }
 
 /**
- * The figure cut out of its cell, trimmed to its drawing. Most of a cell is
- * empty and reading pixels is slow: only about the drawing are they read at
- * full size.
+ * The figure painted on `source` in its `room`, `zoom` px a rig unit, trimmed
+ * to its drawing. Most of the room is empty and reading pixels is slow: only
+ * about the drawing are they read at full size.
  */
 export function cutOut(
   source: HTMLCanvasElement,
-  cell: SheetCell,
+  room: Room,
   zoom: number,
 ): PaintedPose {
   const whole = {
-    left: cell.x * zoom,
-    top: cell.y * zoom,
-    right: (cell.x + cell.left + cell.right) * zoom,
-    bottom: (cell.y + cell.top + cell.bottom) * zoom,
+    left: 0,
+    top: 0,
+    right: (room.left + room.right) * zoom,
+    bottom: (room.top + room.bottom) * zoom,
   };
   const about = aboutInk(source, whole);
   const pixels = about && pixelsOf(source, about);
@@ -114,13 +114,12 @@ export function cutOut(
     throw new Error("cut-out: the pose drew no figure");
   const picture = withRoom(movedBy(ink, about), whole);
   const stance = stanceOf(pixels.data, pixels.width, body);
-  const across = (x: number) =>
-    (about.left + x - whole.left) / zoom - cell.left;
+  const across = (x: number) => (about.left + x) / zoom - room.left;
   const roundAnchor = (b: PixelBox): PoseBox => ({
-    left: (b.left - whole.left) / zoom - cell.left,
-    right: (b.right - whole.left) / zoom - cell.left,
-    top: (b.top - whole.top) / zoom - cell.top,
-    bottom: (b.bottom - whole.top) / zoom - cell.top,
+    left: b.left / zoom - room.left,
+    right: b.right / zoom - room.left,
+    top: b.top / zoom - room.top,
+    bottom: b.bottom / zoom - room.top,
   });
   return {
     canvas: copyOf(source, picture).canvas,
