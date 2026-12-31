@@ -125,7 +125,11 @@ All of the chapter, once more after the last changes (the ebbed Flats, the
 frozen pool and road, the Wreck's pools, the moon's road): each place beside
 today's at 844x390; the new ones at 852x393 and at 667x375 in the five other
 languages (Vietnamese all but the last night), and seven of them at desktop.
-Not checked: a real phone, Reduce motion. The one sheet of it all: `ch2-toan-chuong.jpg`
+Then three mends, seen
+at all four sizes in their own panels: no pool reaches the rows things stand
+on (`DRY` in `shallows_tide/ebb.py`), the moored boat's stake stands clear of
+the turtle's boat, and the bell's post is dark wood (it was opaque before, but
+the sky's own mauve). Not checked: a real phone, Reduce motion. The one sheet of it all: `ch2-toan-chuong.jpg`
 (`PLACES=2 look/beside.mjs`).
 
 - Feet on the open strip, no word over a busy part, every bubble and caption

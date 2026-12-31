@@ -7,22 +7,24 @@ name, size, box and foot lines from
 `scenery/gardens-lights.ts`, so it drops in as it is. Nothing goes into the
 game until the owner has seen the whole chapter and said yes.
 
-| Place               | Pictures (`gardens-…`)                          | Folder in `scripts/comic-blender/`   | State |
-| ------------------- | ----------------------------------------------- | ------------------------------------ | ----- |
-| The garden, whole   | far, wide, wide-near, -middle, -last, soft pair | `gardens_wide/`                      | built |
-| The Lantern Yard    | yard-far, yard, yard-posts, yard-hung           | `gardens_yard_sky/`, `lantern_yard/` | built |
-| The Yard's gate     | gate                                            | `lantern_yard/gate.py`               | built |
-| The workshop's wall | workshop                                        | `gardens_walls/`                     | built |
-| The open door       | doorway, doorway-lit                            | `gardens_walls/`                     | built |
-| Teahouse Row        | row-far, row, row-strays, -lamp, -window, -lit  | `teahouse_row/`                      | built |
-| The teahouse        | teahouse, teahouse-soft                         | `teahouse/`                          | built |
-| The maze's lane     | lane                                            | `maze_lane/`                         | built |
-| Mystowl's cup       | cup, cup-spilt                                  | `tea_cup/`                           | built |
+| Place               | Pictures (`gardens-…`)                                                                                                       | Folder in `scripts/comic-blender/`   | State |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----- |
+| The garden, whole   | far, wide, wide-near, -middle, -last, soft pair                                                                              | `gardens_wide/`                      | built |
+| The Lantern Yard    | yard-far, yard, yard-posts, yard-hung                                                                                        | `gardens_yard_sky/`, `lantern_yard/` | built |
+| The Yard's gate     | gate                                                                                                                         | `lantern_yard/gate.py`               | built |
+| The workshop's wall | workshop                                                                                                                     | `gardens_walls/`                     | built |
+| The open door       | doorway, doorway-lit                                                                                                         | `gardens_walls/`                     | built |
+| Teahouse Row        | row-far, row, row-strays, -lamp, -window, -lit                                                                               | `teahouse_row/`                      | built |
+| The teahouse        | teahouse, teahouse-soft                                                                                                      | `teahouse/`                          | built |
+| The maze's lane     | lane                                                                                                                         | `maze_lane/`                         | built |
+| Mystowl's cup       | cup, cup-spilt                                                                                                               | `tea_cup/`                           | built |
+| The props           | roof, rail, hedge and topiary (each with its lit light), lantern and its glow, table, table-plum, spout, boat-far, boat-near | `gardens_props/`                     | built |
 
 Kept as the game draws them, laid over these: Inkpurr's copies, the squares
 that go dark and the hands in them (`gate-dark`, `gate-hands`: they fit the new
 flags line on line), the lanterns the cast carries or hangs (`row-lamp-own`,
-`yard-hung-own`, `-warm`), the bank of dusk (`dusk`) and the props.
+`yard-hung-own`, `-warm`), the bank of dusk (`dusk`), the two rocks (one of them is Shadopus, and they must
+match) and the small things the cast holds.
 
 ## What every place shares
 
@@ -32,7 +34,8 @@ flags line on line), the lanterns the cast carries or hangs (`row-lamp-own`,
 - **A light is a picture of its own**: the place is rendered lit and unlit and
   `lamplight.py` keeps what the lamps add, cut to the box the backdrop lays it
   in. The map's lamps burn white at that strength, so each place turns the
-  lamp itself down (`amber`) and throws more light round it.
+  lamp itself down (`amber`) and throws more light round it. On violet stone
+  the added light turns pink: `GOLDEN` in a place's `pictures.py` keeps it gold.
 - **The land** is the 2.0 trail map's (`scripts/trail-blender/gardens/`).
 
 ## Eye lines and feet
