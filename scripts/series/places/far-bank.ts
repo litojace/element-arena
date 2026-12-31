@@ -320,13 +320,14 @@ const paintLand = () =>
     paintBrook(c);
     paintTrack(c);
     paintSmallBridge(c, { near: [1434, 561], far: [1515, 535] });
+    // (Before the trees: no grass is on a trunk.)
+    tufts(c, EYE_LINE + 62, 660, 260, 23, 17);
     pineShade(c, PINE.x, PINE.y, PINE.tall * 0.7);
     pineTree(c, PINE.x, PINE.y, PINE.tall, 44);
     for (const [x, y, tall, seed] of BIRCHES) {
       roundTreeShade(c, x, y, tall * 0.6);
       paintBirch(c, x, y, tall, seed);
     }
-    tufts(c, EYE_LINE + 62, 660, 260, 23, 17);
     fineRock(c, 1486, 836, 15, 21);
     tufts(c, 812, LOWEST, 1000, 14, 24);
     tufts(c, LOWEST, FOOT, 150, 15, 24);
