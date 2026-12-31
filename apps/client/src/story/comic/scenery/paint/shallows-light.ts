@@ -3,11 +3,8 @@
  * the same painting in another light, laid over what is already painted and
  * nowhere else; lamps lit after; and a thing painted out of focus.
  */
-import { FRAME, HORIZON } from "../vale-frame";
-import { bloom, css, trace, type Ctx, type RGB } from "./brush";
+import { bloom, css, type Ctx, type RGB } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
-
-const HY = FRAME.h * HORIZON;
 
 /** A canvas like `c`'s, with what is painted on it so far. */
 function copyOf(c: Ctx) {
@@ -68,14 +65,6 @@ export function lit(c: Ctx, x: number, y: number, r: number) {
   bloom(c, x, y, r, r, SHALLOWS.duskSun, 0.95);
 }
 
-/** What `paint` draws, `blur` px (the picture's units) out of focus. */
-export function outOfFocus(c: Ctx, blur: number, paint: (c: Ctx) => void) {
-  c.save();
-  c.filter = `blur(${blur * c.getTransform().a}px)`;
-  onLayer(c, paint);
-  c.restore();
-}
-
 /**
  * What a low light behind everything on `c` leaves on it: a bright edge
  * `(dx, dy)` px wide on the sides that look that way (dx over 0: the left).
@@ -98,33 +87,4 @@ export function rimLight(
   c.drawImage(rim, 0, 0);
   c.restore();
   rim.width = rim.height = 0;
-}
-
-/**
- * The shade of something `w` wide standing at (x, y) with the sun low behind
- * it: it lies toward us, away from the point on the ground under the sun,
- * `long` times as far again as the thing stands from it, softer as it goes.
- */
-export function longShade(
-  c: Ctx,
-  [sunX]: readonly [number, number],
-  { x, y, w, long }: { x: number; y: number; w: number; long: number },
-) {
-  const tip = (px: number) =>
-    [sunX + (px - sunX) * (1 + long), HY + (y - HY) * (1 + long)] as const;
-  onLayer(c, (s) => {
-    s.filter = `blur(${7 * c.getTransform().a}px)`;
-    trace(s, [
-      [x - w * 0.47, y - 2],
-      [x + w * 0.47, y - 2],
-      tip(x + w * 0.4),
-      tip(x - w * 0.4),
-    ]);
-    const g = s.createLinearGradient(0, y, 0, tip(x)[1]);
-    g.addColorStop(0, css(SHALLOWS.duskGround, 0.5));
-    g.addColorStop(0.55, css(SHALLOWS.duskGround, 0.26));
-    g.addColorStop(1, css(SHALLOWS.duskGround, 0));
-    s.fillStyle = g;
-    s.fill();
-  });
 }

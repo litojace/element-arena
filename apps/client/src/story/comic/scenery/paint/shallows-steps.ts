@@ -1,7 +1,7 @@
 /**
  * Tidelotl's stonework close up (chapter 2, panels 10, 15 and 16): a face
  * of cut blocks, wet and mossy where the tide has been, and the sunken
- * colonnade's columns. Floors and stairs are shallows-paving.ts.
+ * colonnade's columns.
  */
 import {
   clamp01,
@@ -19,55 +19,6 @@ import { SHALLOWS } from "./shallows-palette";
 import { mossed } from "./shallows-moss";
 
 type Pts = readonly (readonly [number, number])[];
-
-/**
- * A face of cut stone: blocks `block` wide with mortar between, moss where
- * it holds, `wet` (0..1) of it dark and shining with the last of the sea.
- */
-export function masonry(
-  c: Ctx,
-  pts: Pts,
-  o: { seed: number; block: number; light: number; wet?: number },
-) {
-  const xs = pts.map(([x]) => x),
-    ys = pts.map(([, y]) => y);
-  const x0 = Math.min(...xs),
-    y0 = Math.min(...ys);
-  const w = Math.max(...xs) - x0,
-    h = Math.max(...ys) - y0;
-  const wet = o.wet ?? 0;
-  trace(c, pts);
-  c.fillStyle = css(SHALLOWS.ruin);
-  c.fill();
-  trace(c, pts);
-  grain(c, { x: x0, y: y0, w, h }, 1, (x, y) => {
-    const at = x + (fbm(y / 20, o.seed, o.seed, 2) - 0.5) * 5;
-    const n = Math.floor(at / o.block + hash01(o.seed, 2));
-    const into = at / o.block + hash01(o.seed, 2) - n;
-    const v = (y - y0) / h;
-    let col = tone(
-      SHALLOWS.ruin,
-      o.light +
-        (hash01(n, o.seed) - 0.5) * 0.2 +
-        (fbm(x / 22, y / 11, o.seed + 1, 4) - 0.5) * 0.44,
-    );
-    col = mossed(col, x / 46, y / 15, o.seed + 2, 0.5);
-    // Wet stone: darker, with the sky lying along it.
-    const damp =
-      clamp01((fbm(x / 120, y / 20, o.seed + 3, 3) - 0.62 + wet * 0.5) * 5) *
-      wet;
-    col = mix(col, SHALLOWS.ruinDeep, damp * 0.55);
-    if (fbm(x / 60, y / 3, o.seed + 4, 2) > 0.62)
-      col = mix(col, SHALLOWS.foam, damp * 0.2);
-    const joint = Math.min(into, 1 - into) * o.block;
-    if (joint < 1.8) col = tone(col, -0.42);
-    else if (joint < 4 && into < 0.5) col = tone(col, 0.14);
-    if (v < 0.12) col = tone(col, 0.12);
-    return [...col, 255] as [number, number, number, number];
-  });
-  trace(c, pts);
-  ink(c, 2.4, 0.75);
-}
 
 /** One column of the sunken colonnade: drums, some gone; its foot at (x, y). */
 export function brokenColumn(

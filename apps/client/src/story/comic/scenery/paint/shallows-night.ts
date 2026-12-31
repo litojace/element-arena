@@ -1,21 +1,15 @@
 /**
- * The cliffhanger's night (chapter 2, panels 15 and 16; chapter 3 opens on
- * the same shore), painted by scripts/story-paint:
+ * Laid over the cliffhanger's night (chapter 2, panels 15 and 16; chapter 3
+ * opens on the same shore; the places are modeled, scripts/comic-blender),
+ * painted by scripts/story-paint:
  *
- * - `shallows-night`: the moon, the black water, Inkwell Gardens far off
- *   with its lanterns unlit, opaque;
  * - `shallows-lantern`: one lantern's light, laid over each of `LANTERNS`;
- * - `shallows-idol-steps`: the Idol Steps at the lowest ebb, moonlit;
- * - `shallows-idol-top`: the roof of its castle underfoot (shallows-keep.ts);
  * - `shallows-boat-night`, `shallows-afloat-night`: the captain's boat, and
  *   the water round a chin, by moonlight;
  * - `shallows-bottle`, `shallows-letter`: the note, corked, and its paper.
  */
 import { LANTERN_SIZE } from "../shallows-lanterns";
-import { FRAME, HORIZON } from "../vale-frame";
 import {
-  bloom,
-  blob,
   castShade,
   clamp01,
   css,
@@ -24,7 +18,6 @@ import {
   ink,
   mix,
   pen,
-  rng,
   texture,
   tone,
   type Ctx,
@@ -32,176 +25,14 @@ import {
 } from "./brush";
 import { AFLOAT_SIZE, afloat } from "./shallows-mirror";
 import { BOAT_SIZE, captainsBoat } from "./shallows-boats";
-import { gardenShore, lanternGlow } from "./shallows-garden";
-import { idolKing } from "./shallows-idol";
-import { keepFloor, keepWalls, moonOnTheFloor } from "./shallows-keep";
-import { onLayer, relight, rimLight } from "./shallows-light";
+import { lanternGlow } from "./shallows-garden";
+import { relight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
-import {
-  depthOf,
-  floor,
-  lightOn,
-  project,
-  riser,
-  stair,
-  stairTop,
-  type Stair,
-} from "./shallows-paving";
-import { hangingWeed } from "./shallows-village";
 import { barnacle } from "./shallows-wood";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 
-const { w: W, h: H } = FRAME;
-const HY = H * HORIZON;
-// Under where the caption runs, and clear of every head.
-const MOON = [W * 0.335, 214] as const;
-
 /** What the moon leaves of a daylit colour, lit side and shade. */
 const MOONLIT: [RGB, RGB] = [[150, 172, 222], SHALLOWS.nightShade];
-const moonlit = (c: Ctx) => relight(c, HY - 60, H, ...MOONLIT);
-
-function night(c: Ctx) {
-  const g = c.createLinearGradient(0, 0, 0, HY);
-  g.addColorStop(0, css(SHALLOWS.nightZenith));
-  g.addColorStop(1, css(SHALLOWS.nightLow));
-  c.fillStyle = g;
-  c.fillRect(0, 0, W, HY + 2);
-  // Stars, few and uneven, fewer near the moon and the horizon.
-  const r = rng(550);
-  for (let i = 0; i < 210; i++) {
-    const x = r() * W,
-      y = r() ** 1.3 * (HY - 70);
-    if (Math.hypot(x - MOON[0], y - MOON[1]) < 190) continue;
-    const s = 0.8 + r() ** 5 * 2.6;
-    if (s > 2.5) bloom(c, x, y, s * 4, s * 4, SHALLOWS.moon, 0.2);
-    c.beginPath();
-    c.arc(x, y, s, 0, Math.PI * 2);
-    c.fillStyle = css(SHALLOWS.moon, 0.4 + r() * 0.5);
-    c.fill();
-  }
-  // Thin cloud drawn across, silver by the moon.
-  texture(c, 0, 0, W, HY, 2, (x, y) => {
-    const n = fbm(x / 460 + y / 200, y / 30, 551, 4);
-    const by = Math.exp(
-      -((Math.hypot(x - MOON[0], (y - MOON[1]) * 1.6) / 620) ** 2),
-    );
-    return [
-      ...mix(SHALLOWS.nightShade, SHALLOWS.moon, by * 0.6),
-      clamp01((n - 0.55) * 4) * (40 + by * 90),
-    ] as [number, number, number, number];
-  });
-  for (const [size, a] of [
-    [720, 0.12],
-    [380, 0.12],
-    [170, 0.2],
-  ] as const)
-    bloom(c, MOON[0], MOON[1], size, size, SHALLOWS.moon, a);
-  c.beginPath();
-  c.arc(MOON[0], MOON[1], 44, 0, Math.PI * 2);
-  c.fillStyle = css(SHALLOWS.moon);
-  c.fill();
-  for (const [dx, dy, s] of [
-    [-12, -8, 11],
-    [14, 10, 8],
-    [6, -20, 5],
-  ])
-    blob(c, MOON[0] + dx, MOON[1] + dy, s, s, SHALLOWS.nightShade, 0.28);
-  // The water: black, a slow swell, the moon's road on it.
-  texture(c, 0, HY, W, H - HY, 1.3, (x, y) => {
-    const d = (y - HY) / (H - HY);
-    const swell = fbm(x / (30 + d * 170), y / (2 + d * 13), 552, 3) - 0.5;
-    let col = mix(SHALLOWS.nightLow, SHALLOWS.nightSea, clamp01(d * 5 + 0.25));
-    col = mix(col, SHALLOWS.nightShade, clamp01(swell * 1.5) * 0.6);
-    const half = 34 + d * 330;
-    const off = Math.abs(x - MOON[0] - d * 60) / half;
-    const glint = fbm(x / (8 + d * 44), y / (1.5 + d * 6), 553, 3);
-    const road =
-      clamp01(1.1 - off) * clamp01((glint - 0.5 + (1 - off) * 0.06) * 8);
-    return [...mix(col, SHALLOWS.moon, road * 0.85), 255] as [
-      number,
-      number,
-      number,
-      number,
-    ];
-  });
-  gardenShore(c);
-}
-
-/** The landing at the foot of the idol, off its left the open water. */
-const LANDING = {
-  x0: -182,
-  x1: 1200,
-  near: depthOf(H - 88),
-  far: 1150,
-  h: 0,
-  seed: 560,
-  light: 0.24,
-  wet: 1,
-  sky: mix(SHALLOWS.nightShade, SHALLOWS.moon, 0.7),
-};
-/** The idol's base, seen from its left corner. */
-const PLINTH: Stair = {
-  x: 176,
-  z: depthOf(HY + 196),
-  half: 144,
-  n: 5,
-  rise: 12.2,
-  run: 17,
-  seed: 566,
-  wet: 1,
-  sky: LANDING.sky,
-  light: { tread: 0.36, riser: -0.16, side: 0.42 },
-  edge: [SHALLOWS.moon, 0.8],
-};
-
-function idolSteps(c: Ctx) {
-  onLayer(c, (s) => {
-    floor(s, LANDING);
-    stair(s, PLINTH);
-    const [h, z] = stairTop(PLINTH);
-    idolKing(s, ...project(PLINTH.x, h, z), 188, 0);
-    riser(s, {
-      ...LANDING,
-      z: LANDING.near,
-      h0: -19,
-      h1: 0,
-      seed: 590,
-      light: -0.3,
-      wet: 1,
-    });
-    // What the sea leaves on a stone it hardly ever leaves.
-    const [left, edge] = project(LANDING.x0, 0, LANDING.near);
-    const r = rng(562);
-    for (let i = 0; i < 12; i++)
-      hangingWeed(
-        s,
-        left + 30 + (i + r()) * 178,
-        edge + 2,
-        26 + r() * 34,
-        i + 520,
-      );
-    for (let i = 0; i < 70; i++)
-      barnacle(s, left + r() * (W - left), edge + 14 + r() * 66, 2.4 + r() * 3);
-    moonlit(s);
-    rimLight(s, { dx: 3.5, dy: 2, col: SHALLOWS.moon, a: 0.7 });
-  });
-  // The moon lying on the wet stone, under it and toward us.
-  lightOn(c, LANDING, { x: MOON[0], slant: 60, col: SHALLOWS.moon, a: 0.8 });
-}
-
-/** The top of the castle on its back, moonlit. */
-function idolTop(c: Ctx) {
-  onLayer(c, (s) => {
-    keepFloor(s);
-    moonlit(s);
-    moonOnTheFloor(s, MOON, SHALLOWS.moon);
-  });
-  onLayer(c, (s) => {
-    keepWalls(s);
-    moonlit(s);
-    rimLight(s, { dx: 0, dy: 2.5, col: SHALLOWS.moon, a: 0.55 });
-  });
-}
 
 const BOTTLE_SIZE = { w: 150, h: 330 } as const;
 /** A brown bottle, corked and barnacled, a roll of paper pale inside it. */
@@ -350,16 +181,7 @@ function afloatByNight(c: Ctx) {
 export const SHALLOWS_NIGHT_SET = {
   id: "shallows-night",
   pictures: {
-    "shallows-night": {
-      w: W,
-      h: H,
-      opaque: true,
-      scale: DEN_SCALE,
-      paint: night,
-    },
     "shallows-lantern": { ...LANTERN_SIZE, paint: lanternGlow },
-    "shallows-idol-steps": { w: W, h: H, scale: DEN_SCALE, paint: idolSteps },
-    "shallows-idol-top": { w: W, h: H, scale: DEN_SCALE, paint: idolTop },
     "shallows-boat-night": {
       ...BOAT_SIZE,
       scale: DEN_SCALE,
