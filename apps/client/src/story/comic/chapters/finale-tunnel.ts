@@ -11,11 +11,14 @@ import { hunt } from "./finale-hunt";
 import { MOSS, type OldOne } from "./finale-old-ones";
 
 /**
- * Where they dig: across, the road there, and the hole's near lip, which
- * cuts off who is in it, percent of the panel. It opens from `at` on, and
- * the earth out of it grows with it.
+ * Where they dig: across, and the hole's near lip, which cuts off who is in
+ * it, percent of the panel. It opens from `at` on, and the earth out of it
+ * grows with it. Its two pictures lie where they were rendered
+ * (scripts/comic-blender/vale_night/pictures.py, HOLE and EARTH).
  */
-const HOLE = { x: 56, bottom: 20, lip: 24.5 };
+const HOLE = { x: 56, lip: 16.5 };
+/** The road beside it, where Cindrake waits. */
+const ROAD = 20;
 const OPENS = { at: 380, ms: 1150 };
 /** Into it: Pangrove to its chest, Wombolder till it is gone. */
 const DOWN = { at: 520, ms: 950 };
@@ -127,7 +130,7 @@ export const FINALE_TUNNEL: Comic = {
           props: [
             {
               picture: "vale-night-hole",
-              spot: { x: HOLE.x, bottom: HOLE.bottom, height: 24 },
+              spot: { x: HOLE.x, bottom: 8.2, height: 24 },
               at: OPENS.at,
               over: 160,
               grow: {
@@ -138,7 +141,7 @@ export const FINALE_TUNNEL: Comic = {
             },
             {
               picture: "vale-night-earth",
-              spot: { x: HOLE.x, bottom: HOLE.bottom - 13, height: 34 },
+              spot: { x: HOLE.x, bottom: 7.1, height: 34 },
               front: true,
               at: OPENS.at + 120,
               over: 160,
@@ -212,14 +215,14 @@ export const FINALE_TUNNEL: Comic = {
               pose: "idle",
               // On the hole's far side from the crowd: it ran ahead.
               facing: "left",
-              spot: { x: 85, bottom: HOLE.bottom, height: 29 },
+              spot: { x: 85, bottom: ROAD, height: 29 },
               // Cut off by the lip once it is over the hole.
               on: "the hole",
               into: { bottom: HOLE.lip, at: LANDS - 260 },
               beats: [{ at: 2200, pose: "basic" }],
               legs: [
                 { at: LANDS - 910, ms: 350, to: { x: -10 }, gait: "run" },
-                { at: LANDS - 560, ms: 560, to: { x: -24, up: -28 }, leap: 40 },
+                { at: LANDS - 560, ms: 560, to: { x: -24, up: -36 }, leap: 40 },
               ],
               // (A still can't run: it goes as its words do.)
               leaves: {

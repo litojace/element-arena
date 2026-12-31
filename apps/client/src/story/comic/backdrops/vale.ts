@@ -85,8 +85,8 @@ export const VALE_BACKDROPS = {
       eye: 44,
       wall: 42,
       things: [
-        { what: "the pines", from: 140, to: 760, foot: 25 },
-        { what: "the well", from: 2580, to: 2715, foot: 25 },
+        { what: "the pines", from: 0, to: 770, foot: 27 },
+        { what: "the well", from: 2585, to: 2845, foot: 27 },
       ],
     },
     light: "lanterns",

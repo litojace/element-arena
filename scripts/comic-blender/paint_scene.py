@@ -15,8 +15,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trailkit  # noqa: E402,F401
 import cv2  # noqa: E402
+import keeper_bands  # noqa: E402
 import numpy as np  # noqa: E402
 import paint as trail  # noqa: E402
+import smoke  # noqa: E402
+import star_river  # noqa: E402
 from noise import mix, rgb  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -57,10 +60,12 @@ def settled(layer, wide):
     return np.where(layer.kind == trail.THING, 1.0, trail.smooth(0.0, 0.9, ground)).astype(F)
 
 
-def skied(layer, sky, img, solid, box):
+def skied(layer, sky, img, solid, box, sun=None):
     """The sky behind a layer, all of it or but for a `box` (across from, to,
-    rows from, to) left open. Gives the picture and what shows of it."""
-    whole = mix(trail.paint_sky(layer, sky), img, solid)
+    rows from, to) left open; `sun`: its disc, as `with_sun` takes it. Gives
+    the picture and what shows of it."""
+    behind = trail.paint_sky(layer, sky)
+    whole = mix(with_sun(layer, behind, sun) if sun else behind, img, solid)
     if box is None:
         return whole, np.ones_like(solid)
     x0, x1, r0, r1 = box
@@ -88,6 +93,18 @@ def shafted(layer, img, beam):
     strands = 0.80 + 0.20 * np.sin(off * 7.0 + 1.3) * np.sin(off * 3.1)
     lit = np.exp(-(off ** 2) * 1.6) * strands * (1 - 0.45 * down) * trail.smooth(row + 40, row - 40, rows)
     return 1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])
+
+
+def blazing(layer, img, blaze):
+    """A light too bright to look into spills over what stands round it:
+    across, row, how wide, how high, its colour, how strong."""
+    unit, row, wide, high, colour, strong = blaze
+    left, _, up, _ = layer.meta["window"]
+    rows = (np.arange(layer.shape[0]) / layer.scale + up - row)[:, None]
+    cols = (np.arange(layer.shape[1]) / layer.scale + left - unit)[None]
+    off = np.hypot(cols / wide, rows / high)
+    lit = 0.62 * np.exp(-(off ** 2) * 2.2) + 0.38 * np.exp(-off * 9.0)
+    return (1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])).astype(F)
 
 
 def before(layer, other):
@@ -123,6 +140,11 @@ def changed(new, old, scale):
     return np.dstack([new[..., :3], new[..., 3] * cv2.GaussianBlur(grown.astype(F), (0, 0), 1.5 * scale)])
 
 
+def shining(layer, air, img, name, place):
+    """The lamps' glow in the air round them, on the layers in the place's BLOOM."""
+    return trail.bloom(layer, air, img) if name in getattr(place, "BLOOM", ()) else img
+
+
 def painted(layer, name, place, other=None):
     """One layer's picture. `other` is the layer that stands in front of it
     in places (its place's BEHIND)."""
@@ -132,24 +154,45 @@ def painted(layer, name, place, other=None):
         return see_through(layer, sky)
     layer.for_the_pen()
     away = trail.haze(layer, air, None)
-    img = mix(trail.light(layer, air), rgb(air.haze), away)
+    img = trail.light(layer, air)
+    if air.sea:
+        img, _ = trail.paint_sea(layer, air, img)
+    img = mix(img, rgb(air.haze), away)
+    if name in getattr(place, "BLAZE", {}):
+        img = blazing(layer, img, place.BLAZE[name])
     ink = trail.pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
-    solid = trail.covered(layer, np.zeros(layer.shape, F)) * seen
+    solid = trail.melted(layer, air, trail.covered(layer, np.zeros(layer.shape, F)) * seen)  # as it was, unless the air says `melt`
     ink = ink * seen
     if name == "far":
         behind = trail.paint_sky(layer, sky)
+        if getattr(place, "RIVER", None):
+            behind = star_river.flow(layer, behind, place.RIVER)
+        if getattr(place, "BANDS", None):
+            behind = keeper_bands.hang(layer, behind, place.BANDS)
         if getattr(place, "SUN", None):
             behind = with_sun(layer, behind, place.SUN)
+        if name in getattr(place, "BLAZE", {}):
+            behind = blazing(layer, behind, place.BLAZE[name])
         whole = mix(behind, img, solid)
         if name in getattr(place, "SHAFT", {}):
             whole = shafted(layer, whole, place.SHAFT[name])
-        return trail.finish(layer, air, whole, ink)
+        return trail.finish(layer, air, shining(layer, air, whole, name, place), ink)
+    img = shining(layer, air, img, name, place)
     if name in getattr(place, "SKIED", {}):
-        img, shown = skied(layer, sky, img, solid, place.SKIED[name])
+        img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name))
         return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])
     if name in settle:
         solid, ink = solid * settled(layer, settle[name]), ink * settled(layer, settle[name])
-    return np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
+    out = np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
+    return smoked(layer, out, place.SMOKE[name]) if name in getattr(place, "SMOKE", {}) else out
+
+
+def smoked(layer, out, plumes):
+    """Smoke from its chimneys, before whatever stands behind them."""
+    colour, hides = smoke.puffs(layer, plumes)
+    alpha = hides + out[..., 3] * (1 - hides)
+    share = hides / np.maximum(alpha, 1e-4)
+    return np.dstack([mix(out[..., :3], colour, share), alpha])
 
 
 def only(layer, out, kinds):

@@ -219,7 +219,8 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "happy",
-            spot: { x: 24, bottom: 8, height: 46 },
+            // The far gate, open and lit, shows between the two of them.
+            spot: { x: 34, bottom: 8, height: 46 },
           },
           {
             who: "you",
@@ -227,23 +228,23 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             // To him: the running starts on the next page.
             facing: "left",
             mood: "happy",
-            spot: { x: 54, bottom: 8, height: 44 },
+            spot: { x: 75, bottom: 8, height: 44 },
           },
         ],
         bubbles: [
           {
             who: "wombolder",
             line: "story.finale.roadsOpen",
-            left: 4,
-            right: 62,
+            left: 12,
+            right: 54,
             top: 6,
             at: 700,
           },
           {
             who: "wombolder",
             line: "story.finale.stillOneMatch",
-            left: 24,
-            right: 46,
+            left: 20,
+            right: 48,
             top: 10,
             at: 3300,
           },
