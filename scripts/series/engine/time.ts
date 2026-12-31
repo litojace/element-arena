@@ -4,6 +4,17 @@ export { bump, ease } from "../../../apps/client/src/animation/champion-moves";
 export const clamp = (v: number, from = 0, to = 1) =>
   Math.min(to, Math.max(from, v));
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+/** From `a` to `b` in one smooth way, `k` of the time gone: how fast it leaves
+ *  and how fast it still goes as it gets there, for that whole time. */
+export function glide(a: number, b: number, k: number, off = 0, on = 0) {
+  const at = clamp(k),
+    left = 1 - at;
+  return (
+    mix(a, b, at * at * (3 - 2 * at)) +
+    off * at * left * left -
+    on * at * at * left
+  );
+}
 /** A push at `at` that shakes itself out: 1 at once, then smaller swings. */
 export const jolt = (t: number, at: number, speed = 38, dies = 9) =>
   t < at ? 0 : Math.exp(-(t - at) * dies) * Math.cos((t - at) * speed);

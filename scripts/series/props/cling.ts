@@ -27,12 +27,12 @@ import type { DrawnLimb, LegPart } from "../engine/limb-roots";
 import { markLimb, markTail } from "../engine/figure-ends";
 import { markFace } from "../engine/subjects";
 import { isLeftOut } from "../engine/lay-arm";
-import { lay } from "../engine/lay-parts";
+import { lay, layDrawn } from "../engine/lay-parts";
 import type { TailPose } from "../engine/tail-chain";
 import type { Rooted } from "../engine/tails";
 import { put, rasterize, type Picture } from "../engine/paint";
 import type { Placed } from "../engine/stage";
-import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
+import { BODY_ART_IN_RIG, RIG_TALL, type Studio } from "../engine/studio";
 import { FOOT } from "./foot";
 import { POLE } from "./furniture";
 import { drawTipsOver, drawTouch, drawTipsTouch, type Rod } from "./grip";
@@ -140,6 +140,27 @@ const longOf = (...[hip, knee, ankle]: [Point, Point, Point]) =>
     Math.hypot(ankle.x - knee.x, ankle.y - knee.y) +
     LEG.ankle) /
   LEG.long;
+/** Where the neck of one who clings like that is in its place. */
+export const neckOfHanging = (p: Placed, { neck }: Cling) => {
+  const size = p.tall / RIG_TALL,
+    { x, y, turn } = hung(neck);
+  return { x: p.x + x * size, y: p.y + y * size, turn };
+};
+/** Parts of it that were drawn before on a canvas of their own, on its head. */
+export function drawOnHangingHead(
+  studio: Studio,
+  p: Placed,
+  at: Cling,
+  from: HTMLCanvasElement,
+) {
+  const { c } = studio,
+    neck = neckOfHanging(p, at);
+  c.save();
+  c.translate(neck.x, neck.y);
+  c.rotate(neck.turn);
+  layDrawn(studio, p, "head", { from });
+  c.restore();
+}
 /** For engine/construction.ts: the same torso as standing, on its back, its
  *  bottom at the right. */
 const TORSO: Torso = {

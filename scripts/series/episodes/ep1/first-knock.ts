@@ -40,6 +40,8 @@ export const BEATS = {
   lampJerks: 10.23,
   lampOut: 10.42,
   scream: 10.95,
+  /** Voltkit is off the stump, up to the pole. */
+  leaps: 11.3,
   /** Both have jumped by now, in the dark. */
   hidden: 12.1,
   ember: 12.5,

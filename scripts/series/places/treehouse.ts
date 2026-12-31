@@ -41,7 +41,7 @@ import { paintArms, type NutThere } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { overTheLid } from "../props/over-the-lid";
 import { drawPuffs } from "../props/step-dust";
-import { paintCling } from "../props/cling";
+import { drawOnHangingHead, paintCling } from "../props/cling";
 import {
   COLD_ROOM,
   PALES_LAMP,
@@ -378,7 +378,8 @@ export async function openTreehouse(
         const eyes = stage.eyesAt(t, p.id);
         if (eyes.alpha <= 0) continue;
         c.globalAlpha = eyes.alpha;
-        studio.drawCell(p, eyes.rise, shine);
+        if (p.clings) drawOnHangingHead(studio, p, p.clings, shine);
+        else studio.drawCell(p, eyes.rise, shine);
         c.globalAlpha = 1;
       }
     }

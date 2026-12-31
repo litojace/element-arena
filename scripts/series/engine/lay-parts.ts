@@ -15,14 +15,18 @@ export function lay(
   half?: "left" | "right",
 ) {
   studio.figures.drawOnly(parts);
-  layDrawn(studio, p, joint, half);
+  layDrawn(studio, p, joint, { half });
 }
-/** The same, of the parts that were drawn last: to lay them more than once. */
+/** The same, of the parts that were drawn last, to lay them more than once; or
+ *  of what was made of them on a canvas of its own. */
 export function layDrawn(
   studio: Studio,
   p: Placed,
   joint: Part,
-  half?: "left" | "right",
+  {
+    half,
+    from: drawn,
+  }: { half?: "left" | "right"; from?: HTMLCanvasElement } = {},
 ) {
   const { c, figures } = studio,
     cell = figures.cellOf(p.id),
@@ -35,7 +39,7 @@ export function layDrawn(
   c.scale(s, s);
   c.translate(-from.x * CELL_SCALE, -from.y * CELL_SCALE);
   c.drawImage(
-    figures.canvas,
+    drawn ?? figures.canvas,
     ...[cell.x + skip, cell.y, wide, cell.height],
     ...([skip - CELL.width / 2, -CELL.ground, wide, cell.height] as const),
   );

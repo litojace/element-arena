@@ -19,6 +19,9 @@ const volt = (name: Parameters<typeof tailOf>[1]) => tailOf("voltkit", name);
 const BOLT_UPRIGHT = { bends: [2, 34, 70, 92, 100] } as const;
 /** The same where its bead is to be seen in the dark: past his own ear. */
 const BEAD_CLEAR = { bends: [-8, 8, 38, 66, 84] } as const;
+/** Voltkit, over in the air on his way up to the pole: it trails and hangs from
+ *  him, its bead where it is once he hangs there (props/cling.ts). */
+const TRAILS_THE_LEAP = { bends: [-167, -169, -166, -174, -139] } as const;
 /** Pyranda's: as high as its flame can go and be clear of his own head. */
 const FLAME_UP = { bends: [2, 20, 46, 70, 88] } as const;
 /** The same where the picture ends close behind him. */
@@ -90,6 +93,7 @@ export const FIRST_KNOCK_TAILS = {
   voltkit: [
     { at: 0, pose: volt("rests") },
     { at: BEATS.knock, pose: BEAD_CLEAR, over: 0.2, whips: 16 },
+    { at: BEATS.leaps, pose: TRAILS_THE_LEAP, over: 0.68 },
   ],
   /** Lower with every word; at the knock it is up. */
   pyranda: [

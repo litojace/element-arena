@@ -27,6 +27,13 @@ import { POLE, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { BEATS, FIRST_KNOCK } from "./first-knock";
+import {
+  HEAD_SWINGS,
+  LEAP,
+  leaping,
+  leaps,
+  swingsOut,
+} from "./leap-to-the-pole";
 import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -82,8 +89,23 @@ const waits = (t: number) => ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
 /** Did he hear that? His first doubt: 0 to 1, until it knocks. */
 const doubts = (t: number) =>
   ease(t, BEATS.doubts, BEATS.doubts + 0.4) * (t < BEATS.knock ? 1 : 0);
+/** Behind the table, on a stump, to see over the box; and the leap from there. */
+function standsAt(t: number): Placed {
+  const stands: Placed = {
+    ...{ id: "voltkit", x: BOX_STANDS.x + 4, y: TABLE.top - 50 },
+    ...{ tall: tallAt(578), before: false, shadow: false },
+    arms: voltkitsArms(t),
+    tail: movedTail(FIRST_KNOCK_TAILS.voltkit, t, {
+      sway: (then) => 9 * Math.sin(then * 4.4) * (1 - 0.8 * waits(then)),
+      cuts: FIRST_KNOCK.cuts,
+    }),
+  };
+  return leaps(t)
+    ? { ...stands, ...leaping(stands, hungAt(LEAP.to), t) }
+    : stands;
+}
 /** Once it is dark: Voltkit up under the pole, Pyranda in his own tail. */
-const hungAt = (t: number): Placed => ({
+const hungAt = (t: number): Placed & { clings: Cling } => ({
   id: "voltkit",
   x: HUNG + 0.8 * unsure(t),
   y: POLE.y,
@@ -108,22 +130,7 @@ const WOUND: Placed = {
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
   return [
-    dark
-      ? hungAt(t)
-      : {
-          // On a stump behind the table, to see over the box.
-          id: "voltkit",
-          x: BOX_STANDS.x + 4,
-          y: TABLE.top - 50,
-          tall: tallAt(578),
-          before: false,
-          shadow: false,
-          arms: voltkitsArms(t),
-          tail: movedTail(FIRST_KNOCK_TAILS.voltkit, t, {
-            sway: (then) => 9 * Math.sin(then * 4.4) * (1 - 0.8 * waits(then)),
-            cuts: FIRST_KNOCK.cuts,
-          }),
-        },
+    dark ? hungAt(t) : standsAt(t),
     {
       id: "mossloth",
       ...{ ...MOSSLOTH, x: mosslothsX(t) },
@@ -180,7 +187,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       if (hanging) {
         // Stiff with fright. (How it holds on: clingsAt.)
         p.ears.rotation = Math.sin(t * 13) * 0.05;
-        s.shut(blinks(t, [16.7, 18.7]));
+        s.shut(blinks(t, [IN_THE_DARK.blinks, 16.7, 18.7]));
         const cry = effort(speaks, t, "voltkit");
         s.squash(1 - cry * 0.03, 1 + cry * 0.05);
         return;
@@ -199,14 +206,31 @@ function voltkit(t: number, speaks: Speaks): Acting {
       const start = startle(t, BEATS.knock) + 0.6 * startle(t, BEATS.cracks);
       // (Up with the box it leans on: its lid never covers a chin.)
       s.move(0, -Math.max(7 * start, THROWN * jumping(t, JUMPS).hop));
-      s.squash(1 - 0.06 * start, 1 + 0.09 * start);
+      // (And he ducks before he leaps.)
+      const ducks = bump(t, LEAP.from - 0.2, LEAP.from + 0.08);
+      s.squash(
+        1 - 0.06 * start + 0.05 * ducks,
+        1 + 0.09 * start - 0.08 * ducks,
+      );
     },
   };
 }
+/** Up there, before the light comes: when he blinks, and how far the tip of his
+ *  tail swings on, in degrees. */
+const IN_THE_DARK = { blinks: 12.35, tailSwings: -26 } as const;
 /** Round the pole, stiff with fright; its head hangs back. */
 const clingsAt = (t: number): Cling => ({
-  neck: { ...CLINGS.neck, turn: CLINGS.neck.turn + Math.sin(t * 2.1) * 0.05 },
-  tail: swung(CLINGS.tail, 5 * Math.sin(t * 2.1) + 2 * Math.sin(t * 9)),
+  neck: {
+    ...CLINGS.neck,
+    turn:
+      CLINGS.neck.turn + Math.sin(t * 2.1) * 0.05 + HEAD_SWINGS * swingsOut(t),
+  },
+  tail: swung(
+    CLINGS.tail,
+    5 * Math.sin(t * 2.1) +
+      2 * Math.sin(t * 9) +
+      IN_THE_DARK.tailSwings * swingsOut(t),
+  ),
 });
 /** How far Mossloth's paw is up at the box, and out on the lid. */
 const pointsAt = (t: number) =>
@@ -351,9 +375,9 @@ const BEAD = {
   size: { pyranda: 0.42, voltkit: 1 },
   /** The lamp goes, and in 3 frames so do they. */
   ducks: [BEATS.lampOut, BEATS.lampOut + 0.1],
-  /** After the scream: up with Voltkit, as his eyes go; round and into the ball
-   *  with Pyranda's tail. */
-  goes: { voltkit: [0.35, 1], pyranda: [0.4, 1.1] },
+  /** After the scream: round and into the ball with Pyranda's tail. (Voltkit's
+   *  goes where his tail is.) */
+  goes: [0.4, 1.1],
   /** How far round it: under his face, clear of the eye and of the scream. */
   round: 0.35,
 } as const;
@@ -367,33 +391,21 @@ function tailLightAt(t: number, id: CharacterId): TailLight | undefined {
     // As the room is lit again, that shows it: the flame lights the room
     // itself, and the bead is left a soft glow.
     back = id === "pyranda" ? Math.min(1, emberAt(t)) : 0.4 * staticAt(t),
-    [from, to] = BEAD.goes[id],
-    along = ease(t - BEATS.scream, from, to);
+    along = id === "pyranda" ? ease(t - BEATS.scream, ...BEAD.goes) : 0;
   const hiding = t < BEATS.hidden && along > 0;
   return {
     bright: BEAD.bright[id] * small * (1 - back),
     size: mix(mix(1, BEAD.size[id], small), 1, back),
-    goes: hiding
-      ? {
-          ...(id === "voltkit"
-            ? { to: hungAt(t), along: along ** 2 }
-            : { to: WOUND, along, round: BEAD.round }),
-        }
-      : undefined,
+    goes: hiding ? { to: WOUND, along, round: BEAD.round } : undefined,
   };
 }
-/** The eyes in the dark: from when, to when, and where each pair goes. */
+/** The eyes in the dark: from when, to when, and how far a pair goes that is
+ *  about to hide. (Voltkit's are on his face, wherever he is.) */
 function eyesAt(t: number, id: CharacterId) {
   const shown =
     ease(t, BEATS.lampOut + 0.06, BEATS.lampOut + 0.2) *
     (1 - ease(t, BEATS.ember + 0.15, BEATS.ember + 0.7));
   const flees = t - BEATS.scream;
-  if (id === "voltkit")
-    // Straight up, and gone.
-    return {
-      alpha: shown * (1 - ease(t, BEATS.hidden - 0.25, BEATS.hidden - 0.1)),
-      rise: 620 * ease(flees, 0.35, 1) ** 2,
-    };
   if (id === "pyranda")
     // Down into the tail.
     return {
