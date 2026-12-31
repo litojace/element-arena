@@ -274,6 +274,9 @@ test("Reduce motion: the clouds stand still, then fade", async ({ page }) => {
 test("the Lobby gets it all ahead: the story opens without asking", async ({
   page,
 }) => {
+  // It waits out the Lobby's own downloads, then every picture in turn: about
+  // 20 seconds here, and CI runs it up to two and a half times slower.
+  test.setTimeout(180_000);
   const asked = new Set<string>();
   page.on("requestfinished", (r) => {
     const url = new URL(r.url());
