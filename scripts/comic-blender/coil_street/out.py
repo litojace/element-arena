@@ -6,6 +6,5 @@ from . import street
 
 
 def build(camera, look_only=False):
-    street.stand(NONE)
-    STORM.light()
+    street.stand(NONE, STORM)
     return camera

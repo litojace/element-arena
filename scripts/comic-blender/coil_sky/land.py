@@ -12,11 +12,11 @@ from kit import Shape, hue
 
 from .views import PANEL
 
-RIDGES = ((66.0, 484, 14, "#4a4e78"), (52.0, 506, 11, "#3c4068"))   # how far, the row, how it rolls, its color
-PLAIN = "#2c2f52"
+# From over the town the horizon lies high (coil_wide/views.py).
+RIDGES = ((66.0, 352, 15, "#4a4a5e"), (52.0, 386, 13, "#343446"), (42.0, 432, 11, "#26263a"))   # how far, the row, how it rolls, its color
 PYLONS = (tuple(130 + i * 430 for i in range(4)), tuple(2710 + i * 430 for i in range(3)))
-STANDS, TALL = 60.0, 108
-FORKS = (("west", 34, (610, 40), (502, 362)), ("east", 23, (2985, 58), (3122, 384)))
+STANDS, TALL = 55.0, 112
+FORKS = (("west", 34, (610, 40), (520, 318)), ("east", 23, (2985, 58), (3095, 318)))
 NEAR_FORKS = (("west", 34, (690, 70), (600, 392)), ("east", 23, (2830, 90), (2930, 392)))
 
 
@@ -25,16 +25,19 @@ def at(unit, row, away):
     return x, y, PANEL.eye + (PANEL.horizon - row) * away / PANEL.focal
 
 
+def ridge(i, unit):
+    _, row, roll, _ = RIDGES[i]
+    return row + roll * math.sin(unit / 390 + i * 2.1) + roll * 0.4 * math.sin(unit / 141 + i)
+
+
 def hills():
+    """Ridge before ridge, each down to the picture's foot: the town's own
+    ground covers the rest."""
     units = np.arange(-200, 3801, 40)
-    for i, (away, row, roll, colour) in enumerate(RIDGES):
+    for i, (away, _, _, colour) in enumerate(RIDGES):
         s = Shape("coil-hills", i).use(hue(colour, second=colour, mottle=0.25, grain=0.6, worn=0, vary=0))
-        top = [row + roll * math.sin(u / 390 + i * 2.1) + roll * 0.4 * math.sin(u / 141 + i) for u in units]
-        rows = [[at(u, t, away) for u, t in zip(units, top)], [(x, y - 9, z - 0.55) for x, y, z in (at(u, t, away) for u, t in zip(units, top))]]
+        rows = [[at(u, ridge(i, u), away) for u in units], [at(u, 960, away) for u in units]]
         kit.stand(s.sheet(rows, both=True).mesh(), (0, 0, 0), index=THING)
-    s = Shape("coil-plain", 9).use(hue(PLAIN, second="#363a62", mottle=0.35, grain=0.5, worn=0, vary=0))
-    s.sheet([[(-80, 1.5, 0), (80, 1.5, 0)], [(-80, 60, 0), (80, 60, 0)]], both=True)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def pylon(s, unit, row):
@@ -53,7 +56,7 @@ def pylon(s, unit, row):
 def pylons():
     s = Shape("pylons", 3)
     k = STANDS / PANEL.focal
-    foot = lambda unit: RIDGES[0][1] + 4
+    foot = lambda unit: ridge(1, unit) + 6
     for line in PYLONS:
         for unit in line:
             pylon(s, unit, foot(unit))

@@ -43,7 +43,7 @@ def ground():
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
 
 
-def stand(power):
+def stand(power, hour):
     ground()
     for h in (*houses("west", LEFT), *houses("east", RIGHT)):
         rows.stand(h, PANEL, power)
@@ -52,6 +52,6 @@ def stand(power):
         lamps.stand(PANEL, unit, row, tall, side, power, toward)
     for i, (unit, row, half) in enumerate(POOLS):
         wet.pool(PANEL, unit, row, half, 90 + i)
-    sheen.behind()
+    sheen.under(hour, PANEL)
     washing.rail()
     washing.line()
