@@ -154,19 +154,25 @@ def sea(hour="day"):
 
 
 def moon_on_water():
-    """The moon's own light on the sea, its edge broken by the ripples, and a
-    soft shine round it."""
+    """The moon lying on the sea: round, so an ellipse from here, slivers of its
+    light on the ripples before and behind it, and a soft halo."""
     x, y = round_sheet(RADIUS * 0.93, 700, 1500)
     unit, row, _ = VIEWS["panel"].seen(x, y, BRIM)
-    ripple = (wn.at(unit, row * 3, 46, 80, 2) - 0.5) * 2
     across, down = unit - MOON[0], row - MOON[1]
-    disc = smooth(1.20, 0.80, np.hypot((across + 26 * ripple) / 74, down / 26))
-    shine = np.exp(-2.2 * ((across / 330) ** 2 + (down / 120) ** 2)) * (0.85 + 0.3 * ripple)
-    glitter = smooth(0.62, 0.74, wn.at(unit, row * 6, 60, 82, 2)) * np.exp(-2.5 * ((across / 190) ** 2 + (down / 90) ** 2))
-    shown = np.clip(0.36 * shine + 0.45 * glitter + disc, 0, 0.96)
-    col = mix(rgb("#a9c6f5"), rgb("#f6f8ff"), np.clip(disc + glitter, 0, 1))
+    far = np.hypot(across / 74, down / 26)
+    sway = 2.2 * np.sin(across / 17 + down / 9)
+    line = lambda at, half, thick, west=0: smooth(1.0, 0.45, np.hypot((across + west) / half, (down - at + sway) / thick))
+    moon = smooth(1.10, 0.90, far) * (1 - 0.75 * np.maximum(line(-17, 62, 2.4), line(18, 66, 2.6)))
+    slivers = np.zeros_like(moon)
+    for at, half, thick, bright, west in ((-33, 46, 3.0, 0.70, 8), (-42, 22, 2.4, 0.45, -16), (34, 56, 3.4, 0.80, -7), (45, 30, 3.0, 0.60, 24), (49, 17, 2.4, 0.45, -38), (59, 24, 2.8, 0.40, -4)):
+        slivers = np.maximum(slivers, bright * line(at, half, thick, west))
+    halo = 0.34 * np.exp(-0.9 * np.maximum(0, np.hypot(across / 170, down / 62) - 0.25) ** 1.5 * 2)
+    halo = halo * smooth(1.0, 0.75, np.hypot(x, y) / (RADIUS * 0.93))
+    light = np.maximum(moon, slivers)
+    shown = np.clip(halo + (0.95 - halo) * light, 0, 0.95)
+    col = mix(rgb("#7f9fe0"), rgb("#f3f1ea"), light)
     tint = np.concatenate([to_linear(col).reshape(-1, 3), shown.reshape(-1, 1)], 1)
-    me = kit.raw_mesh("moon-on-water", np.stack([x, y, np.full_like(x, BRIM + 0.016)], -1).reshape(-1, 3), faces_of(x.shape)[:, ::-1], thin_water(0.62), tint)
+    me = kit.raw_mesh("moon-on-water", np.stack([x, y, np.full_like(x, BRIM + 0.016)], -1).reshape(-1, 3), faces_of(x.shape)[:, ::-1], thin_water(0.50), tint)
     kit.stand(me, (0, 0, 0), index=GLASS).visible_shadow = False
 
 
