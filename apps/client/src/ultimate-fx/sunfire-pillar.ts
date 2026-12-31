@@ -19,7 +19,7 @@ import { standHidingNoOne } from "./fighter-spots";
 import { FIRE } from "../fire/tones";
 import { flameTongue } from "./flames";
 import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
-import { BROKEN_SLABS, SET_LAVA } from "../floor-marks/looks/burnt-track";
+import { BROKEN_SLABS } from "../floor-marks/looks/burnt-track";
 import type { Track } from "../floor-marks/track";
 import { lastSmoke } from "../fire/left-burnt";
 import { lavaFloor } from "./lava-floor";
@@ -219,10 +219,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     return;
   }
   if (!kept.burnt) {
-    kept.burnt = fx.track(
-      (globalThis as any).__burnt === "B" ? SET_LAVA : BROKEN_SLABS,
-      r,
-    );
+    kept.burnt = fx.track(BROKEN_SLABS, r);
     kept.burnt.cover(z);
     kept.burnt.strike(z);
     landing(fx, z);

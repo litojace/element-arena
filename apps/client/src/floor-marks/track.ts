@@ -1,50 +1,38 @@
 import { smoothstep } from "../animation/fade-curves";
 import type { G } from "../fx-kits";
 import type { Pt } from "../ultimate-fx/solids";
-import { furthest, slabsNear, type Slab } from "./paving";
+import { eachSlabNear, furthest, type Slab } from "./paving";
 
-/** One slab that was covered, for as long as it shows. */
-export interface Covered {
-  slab: Slab;
+/** Something the track keeps until it has faded, and how it shows now. */
+interface Kept {
   /** When it was last covered (s, by the track's clock). */
   left: number;
+  /** Seconds since then. */
+  age: number;
+  alpha: number;
+}
+/** One slab that was covered, for as long as it shows. */
+export interface Covered extends Kept {
+  slab: Slab;
   /** How long it lay under what came over it (s). */
   under: number;
-  /** How far its middle was from what covered it, at the nearest (0 to 1 of
-   * the radius). */
-  aside: number;
-  /** How much of its size was covered: under 1, only a piece broke off. */
-  fits: number;
-}
-/** One slab as its look paints it, this frame. */
-export interface CoveredView {
-  slab: Slab;
-  /** Seconds since what covered it moved on. */
-  age: number;
   /** 0 where it was only passed over, 1 where it lay under it long. */
   heavy: number;
-  /** 0 along the middle of the way, 1 at the edge of what was covered. */
+  /** How far its middle was from what covered it, at the nearest: 0 along the
+   * middle of the way, 1 at the edge of what was covered. */
   aside: number;
   /** 1 is all of it; less is the size of the piece that broke off. */
   fits: number;
-  alpha: number;
 }
-/** A place it came by, and the way it was going there. */
-export interface Step extends Pt {
-  /** Which way it went on from here (radians). */
-  way: number;
+/** A place it came by. */
+export interface Step extends Pt, Kept {
   /** Tells it from its neighbours. */
   seed: number;
-  left: number;
-}
-export interface StepView extends Step {
-  age: number;
-  alpha: number;
 }
 export interface TrackView {
   r: number;
-  slabs: CoveredView[];
-  steps: StepView[];
+  slabs: Iterable<Covered>;
+  steps: Iterable<Step>;
   /** Low graphics or Reduce motion. */
   plain: boolean;
 }
@@ -55,13 +43,13 @@ export type TrackLook = (g: G, view: TrackView) => void;
 const LIFE = 3.4,
   GOES = 1.1;
 /** How far out slabs may reach, as a share of the radius, and the smallest
- * piece of one that still counts. */
+ * piece of one that still counts, and the largest. */
 const EDGE = 0.97,
-  PIECE = 0.4;
+  PIECE = { least: 0.4, most: 0.8 };
 /** Under it this long, a slab is as broken as it gets (s). */
 const LONG = { from: 0.65, to: 1.15 };
 /** From one step to the next, as a share of the radius. */
-const APART = 0.3;
+const APART = 0.5;
 
 /**
  * What something round that moves over the floor leaves behind it: one track,
@@ -70,7 +58,7 @@ const APART = 0.3;
  */
 export class Track {
   private clock = 0;
-  private covered = new Map<string, Covered>();
+  private covered = new Map<number, Covered>();
   private steps: Step[] = [];
   private lastCover = 0;
   private made = 0;
@@ -85,43 +73,35 @@ export class Track {
     const { r, clock } = this,
       since = clock - this.lastCover;
     this.lastCover = clock;
-    for (const slab of slabsNear(at, r)) {
+    eachSlabNear(at, r, (slab) => {
       const out = Math.hypot(slab.middle.x - at.x, slab.middle.y - at.y),
-        aside = out / r,
-        fits =
-          furthest(slab.corners, at) <= r * EDGE
+        room = (r * EDGE - out) / slab.reach;
+      if (room < PIECE.least) return;
+      const fits =
+          room >= 1 || furthest(slab.corners, at) <= r * EDGE
             ? 1
-            : Math.min(
-                0.8,
-                (r * EDGE - out) / furthest(slab.corners, slab.middle),
-              );
-      if (fits < PIECE) continue;
-      const known = this.covered.get(slab.key);
+            : Math.min(PIECE.most, room),
+        known = this.covered.get(slab.key);
       if (known) {
         known.left = clock;
         known.under += since;
-        known.aside = Math.min(known.aside, aside);
+        known.aside = Math.min(known.aside, out / r);
         known.fits = Math.max(known.fits, fits);
       } else
         this.covered.set(slab.key, {
           slab,
-          left: clock,
-          under: 0,
-          aside,
-          fits,
+          ...{ left: clock, age: 0, alpha: 1 },
+          ...{ under: 0, heavy: 0, aside: out / r, fits },
         });
-    }
+    });
     this.stepOn(at);
   }
   private stepOn({ x, y }: Pt) {
-    const last = this.steps[this.steps.length - 1],
-      on = last && Math.hypot(x - last.x, y - last.y);
+    const last = this.steps[this.steps.length - 1];
     if (last) last.left = this.clock;
-    if (last && on < this.r * APART) return;
-    const way = last ? Math.atan2(y - last.y, x - last.x) : 0;
-    // The first went the way of the second; there was none before it.
-    if (this.steps.length === 1) last.way = way;
-    this.steps.push({ x, y, way, seed: this.made++, left: this.clock });
+    if (last && Math.hypot(x - last.x, y - last.y) < this.r * APART) return;
+    const seed = this.made++;
+    this.steps.push({ x, y, seed, left: this.clock, age: 0, alpha: 1 });
   }
 
   /** Where it last stood, or came down: broken as if it had lain there long. */
@@ -139,22 +119,23 @@ export class Track {
   /** Lets `dt` seconds pass, then paints it. */
   paint(g: G, dt: number, plain: boolean) {
     this.clock += dt;
-    const shown = <T extends { left: number }>(thing: T) => {
-      const age = this.clock - thing.left;
-      return { ...thing, age, alpha: 1 - smoothstep(LIFE - GOES, LIFE, age) };
-    };
-    for (const [key, { left }] of this.covered)
-      if (this.clock - left >= LIFE) this.covered.delete(key);
-    this.steps = this.steps.filter(({ left }) => this.clock - left < LIFE);
-    if (!this.covered.size) return;
-    this.look(g, {
-      r: this.r,
-      slabs: [...this.covered.values()].map((c) => ({
-        ...shown(c),
-        heavy: smoothstep(LONG.from, LONG.to, c.under),
-      })),
-      steps: this.steps.map(shown),
-      plain,
-    });
+    for (const [key, c] of this.covered) {
+      this.grow(c);
+      c.heavy = smoothstep(LONG.from, LONG.to, c.under);
+      if (c.age >= LIFE) this.covered.delete(key);
+    }
+    for (const step of this.steps) this.grow(step);
+    while (this.steps.length && this.steps[0].age >= LIFE) this.steps.shift();
+    if (this.covered.size)
+      this.look(g, {
+        r: this.r,
+        slabs: this.covered.values(),
+        steps: this.steps,
+        plain,
+      });
+  }
+  private grow(kept: Kept) {
+    kept.age = this.clock - kept.left;
+    kept.alpha = 1 - smoothstep(LIFE - GOES, LIFE, kept.age);
   }
 }
