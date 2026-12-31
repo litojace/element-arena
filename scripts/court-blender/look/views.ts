@@ -32,6 +32,16 @@ export const VIEWS: Record<string, View> = {
     still: true,
     ticks: 60,
   },
+  // At the back wall itself: as high as the camera looks in play.
+  top: {
+    mode: "duel",
+    at: [
+      [800, 8],
+      [960, 60],
+    ],
+    still: true,
+    ticks: 60,
+  },
   corner: {
     mode: "duel",
     at: [

@@ -8,6 +8,9 @@
  * CLIP=5 also plays that many seconds on from each view, a JPEG a tick (30 a
  * second) in <picture>-clip/, for clip.sh to lay two builds side by side.
  *
+ * HEROES=voltkit,lumoth plays a view with other champions, and
+ * SAVED=<key>=<value> starts the game with a setting saved on the device.
+ *
  * To see another build, copy this folder and tests/visual/replayed-fight.ts
  * into its worktree and give it a VISUAL_PORT of its own (4180).
  */
@@ -30,18 +33,21 @@ const COURT = process.env.COURT ?? "sandstorm-canyon",
   LEVEL = (process.env.LEVEL ?? "high") as ReplayedFight["level"],
   SIZES = (process.env.SIZES ?? "844x390").split(","),
   CLIP_TICKS = Math.round(Number(process.env.CLIP ?? 0) * 30),
+  HEROES = process.env.HEROES?.split(","),
+  SAVED = process.env.SAVED?.split("="),
   WANTED = (process.env.VIEWS ?? Object.keys(VIEWS).join(",")).split(",");
 
-/** Wider than any phone: a computer's window. */
-const DESKTOP_FROM = 1000;
+/** Wider than any phone, and not a tablet's 4:3: a computer's window. */
+const DESKTOP_FROM = 1000,
+  TABLET_SHAPE = 1.5;
 function screenOf(size: string): BrowserContextOptions {
   const [width, height] = size.split("x").map(Number);
-  const phone = width < DESKTOP_FROM;
+  const touch = width < DESKTOP_FROM || width / height < TABLET_SHAPE;
   return {
     viewport: { width, height },
     deviceScaleFactor: 2,
-    isMobile: phone,
-    hasTouch: phone,
+    isMobile: touch,
+    hasTouch: touch,
   };
 }
 
@@ -74,12 +80,17 @@ for (const size of SIZES)
           `VIEWS=${name}: known are ${Object.keys(VIEWS).join(", ")}`,
         );
       const page = await replayPage(browser, LEVEL, { screen: screenOf(size) });
+      if (SAVED)
+        await page.addInitScript(
+          ([key, value]) => localStorage.setItem(key, value),
+          SAVED,
+        );
       await page.clock.install();
       await openHub(page);
       await startFight(page, {
         mode: view.mode,
         court: COURT,
-        heroes: view.heroes ?? REPLAY_HEROES[view.mode],
+        heroes: HEROES ?? view.heroes ?? REPLAY_HEROES[view.mode],
         level: LEVEL,
         still: view.still,
       });

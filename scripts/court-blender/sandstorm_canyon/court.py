@@ -51,12 +51,13 @@ def wind(x, y, hazards):
     into, way = np.full_like(x, -99), np.ones_like(x)
     for h in hazards:
         r = h["rect"]
-        fray = (noise(x, y, 70, 3) - 0.5) * 60
+        # The wind frays it: long tongues along its ends, short ones along its sides.
+        fray = (wn.at(x / 2.6, y, 17, 403, 3) - 0.5) * 15
         inside = np.minimum.reduce([x - r["x"], r["x"] + r["w"] - x, (y - r["y"]) * 1.4, (r["y"] + r["h"] - y) * 1.4])
         # Its corners are blown round, so it ends in a tongue of sand, not in a cut.
-        corner = np.hypot(np.maximum(0, 34 - (x - r["x"])) + np.maximum(0, 34 - (r["x"] + r["w"] - x)),
-                          np.maximum(0, 34 - (y - r["y"]) * 1.4) + np.maximum(0, 34 - (r["y"] + r["h"] - y) * 1.4))
-        edge = np.where(corner > 0, np.minimum(inside, 34 - corner), inside) + fray * smooth(40, 0, inside) * 0.22
+        corner = np.hypot(np.maximum(0, 22 - (x - r["x"])) + np.maximum(0, 22 - (r["x"] + r["w"] - x)),
+                          np.maximum(0, 22 - (y - r["y"]) * 1.4) + np.maximum(0, 22 - (r["y"] + r["h"] - y) * 1.4))
+        edge = np.where(corner > 0, np.minimum(inside, 22 - corner), inside) + fray
         way = np.where(edge > into, np.sign(h["push"]["x"]), way)
         into = np.maximum(into, edge)
     return into, way
@@ -94,7 +95,13 @@ def lie(x, y, layout, dressed):
     dry = pans(x, y)
     crack = cracked(x + (fine - 0.5) * 7, y, 21, 5) * dry
     colour = mix(mix(colour, rgb(P.CLAY), dry * 0.70), rgb(P.CRACK), crack * 0.50)
-    # Faint ripples off to the sides, none in the middle where people fight.
+    # Small sharp ripples lie over most of it, turning with the ground.
+    turn = x * 0.42 + y * 1.30 + (broad - 0.5) * 240 + (mid - 0.5) * 34 + (fine - 0.5) * 5
+    small = ripples(turn, 11.5, 0.70)
+    here = (0.35 + 0.65 * smooth(0.38, 0.60, noise(x, y, 190, 17))) * (1 - dry)
+    colour = colour * (1 + here * (0.050 * smooth(0.55, 0.95, small) - 0.055 * smooth(0.34, 0.0, small)))[..., None]
+    up += small * here * 0.35
+    # Broader ones off to the sides, none in the middle where people fight.
     calm = smooth(0.30, 0.95, np.hypot((x - 800) / 900, (y - 450) / 560))
     wave = ripples(blown(x, y, 1, 20), 21) * smooth(0.46, 0.62, noise(x, y, 260, 13)) * calm * (1 - dry)
     up += wave * 1.0
@@ -105,16 +112,16 @@ def lie(x, y, layout, dressed):
     colour = mix(colour, mix(mix(rgb(P.WASH), rgb(P.WASH_DEEP), 0.55 * smooth(90, 260, bed)), rgb(P.WASH_LIT), smooth(0.3, 0.7, mid) * smooth(130, 40, bed)), low)
     if dressed:
         edge, way = wind(x, y, layout["hazards"])
-        into = smooth(-3, 7, edge)
-        # The sand lies banked along its edge: lit on the bank, dark at its foot.
-        bank = smooth(-2, 5, edge) * smooth(17, 7, edge)
-        colour = colour * (1 - 0.13 * smooth(-15, -3, edge) * smooth(4, -2, edge))[..., None]
-        wave = ripples(blown(x, y, way, 30), 17) * smooth(6, 34, edge)
+        into = smooth(-2, 4, edge)
+        # The sand lies a little higher along its edge: lit there, dark at its foot.
+        bank = smooth(-1, 3, edge) * smooth(11, 4, edge)
+        colour = colour * (1 - 0.11 * smooth(-9, -2, edge) * smooth(3, -1, edge))[..., None]
+        wave = ripples(blown(x, y, way, 30), 11) * smooth(0, 14, edge)
         streak = smooth(0.52, 0.74, wn.at(x / 7, y, 11, 455, 3))
         loose = mix(rgb(P.LOOSE), rgb(P.LOOSE_LIT), np.clip(wave * 0.75 + streak * 0.35, 0, 1))
         loose = mix(loose, rgb(P.LOOSE_DEEP), smooth(0.35, 0.0, wave) * 0.18)
-        colour = mix(colour, mix(loose, rgb(P.LOOSE_LIT), bank * 0.8), into * 0.88)
-        up += into * (1.6 + 1.3 * wave) + bank * 2.4
+        colour = mix(colour, mix(loose, rgb(P.LOOSE_LIT), bank * 0.45), into * 0.92)
+        up += into * (0.9 + 0.8 * wave) + bank * 0.6
     return up.astype(F), (colour * (0.97 + 0.06 * fine[..., None])).astype(F)
 
 
@@ -220,6 +227,10 @@ def strewn():
         for n in range(int(r.integers(1, 4))):
             q = float(r.uniform(1.6, 4.2)) / (1 + n * 0.6)
             s.use(tones[(k + n) % 3]).ball((a + n * 0.08, b + 0.05 * (n % 2), c + 0.02), q / 100, (1.3, 1, 0.5), 2, 0.3)
+    # Grit over the whole shelf, too small to stop a foot.
+    for k in range(150):
+        a, b, c = on(float(r.uniform(20, 1580)), float(r.uniform(24, 890)))
+        s.use(tones[k % 3]).ball((a, b, c + 0.006), float(r.uniform(0.8, 2.1)) / 100, (1.3, 1, 0.6), 1, 0.3)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

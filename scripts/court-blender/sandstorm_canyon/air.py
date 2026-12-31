@@ -14,6 +14,7 @@ DUST = (-90.0, -300.0, 0.46)
 # The same for the last mesas, and for the land behind them, which it takes whole.
 FAR_DUST, SKYLINE_DUST = (-296.0, -440.0, 0.62), (-258.0, -330.0, 1.0)
 SKY = "#f7e3c8"
+GRAIN = 0.075
 
 
 def air(layer, img):

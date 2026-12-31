@@ -14,6 +14,7 @@ import sys
 import courtkit  # noqa: F401
 import numpy as np
 import paint
+from kinds import GROUND
 from noise import mix, rgb, smooth
 from PIL import Image
 from scipy import ndimage as nd
@@ -49,6 +50,25 @@ class CourtLayer(paint.Layer):
         return np.arange(self.shape[1], dtype=F)[None] / self.scale + self.meta["window"][0]
 
 
+def speckle(layer, wide, seed):
+    """Grains about `wide` px across, evenly strewn: a tile of blurred chance
+    that meets itself, lying on the world's px. About -1 to 1."""
+    side = 1024
+    tile = nd.gaussian_filter(np.random.default_rng(seed).standard_normal((side, side)).astype(F), wide * layer.scale / 2.4, mode="wrap")
+    x0, _, y0, _ = layer.meta["window"]
+    h, w = layer.shape
+    row, col = ((np.arange(n) + round(at * layer.scale)) % side for n, at in ((h, y0), (w, x0)))
+    return tile[np.ix_(row, col)] / (2.5 * tile.std())
+
+
+def grain(layer, img, veil, how):
+    """Ground is made of grains: a fine speckle, and here and there a darker
+    or a lighter one."""
+    odd = speckle(layer, 2.0, 53)
+    lit = 0.7 * speckle(layer, 1.1, 51) + 0.45 * speckle(layer, 2.6, 52) + 0.7 * smooth(0.86, 1.1, odd) - 1.1 * smooth(-0.86, -1.1, odd)
+    return img * (1 + how * lit * (layer.kind == GROUND) * (1 - np.clip(veil, 0, 1)))[..., None]
+
+
 def main(work, part, name=""):
     name = name or part
     layer = CourtLayer(work, name)
@@ -56,7 +76,11 @@ def main(work, part, name=""):
     img = paint.light(layer, look.AIR)
     img, veil = look.air(layer, img)
     ink = paint.pen(layer, look.AIR.pen) * (1 - np.clip(veil, 0, 0.85))
-    out = np.dstack([paint.finish(layer, look.AIR, img, ink), np.maximum(layer.alpha, ink)])
+    done = paint.finish(layer, look.AIR, img, ink)
+    # A court's air may say how grainy its ground is (GRAIN).
+    if getattr(look, "GRAIN", 0):
+        done = grain(layer, done, np.maximum(veil, ink), look.GRAIN)
+    out = np.dstack([done, np.maximum(layer.alpha, ink)])
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(work, name + ".png"))
 
 
