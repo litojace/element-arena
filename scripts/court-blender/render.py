@@ -1,7 +1,7 @@
 """Renders the court in Blender, one picture of the game at a time.
 
   python render.py <work> --what court|world|block-0.. [--scale 2]
-                   [--samples 48] [--window x0,x1,y0,y1] [--cracks 0..1] [--name n]
+                   [--samples 48] [--window x0,x1,y0,y1] [--state cracked|crumbled] [--name n]
 
 `court` is the floor with the strips above and below it, `world` everything
 round it, `block-N` one piece of cover alone. All are the same world under
@@ -49,7 +49,7 @@ def main():
     a.add_argument("--scale", type=float, default=2.0)
     a.add_argument("--samples", type=int, default=48)
     a.add_argument("--window", default="")
-    a.add_argument("--cracks", type=float, default=0.0)
+    a.add_argument("--state", choices=cover.STATES, default="whole")
     a.add_argument("--name", default="")
     o = a.parse_args()
     began, lens = time.time(), lenses.load(o.work)
@@ -60,7 +60,7 @@ def main():
     ground = set(bpy.context.scene.objects)
     for i in range(len(lens.plan["blocks"])):
         if alone is None or alone == i:
-            cover.raise_block(lens, i, o.cracks)
+            cover.raise_block(lens, i, o.state)
     for thing in bpy.context.scene.objects:
         if alone is not None and thing in ground:
             thing.is_holdout = True      # the block alone, the sand cut out of it

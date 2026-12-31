@@ -1,7 +1,10 @@
 """The court's cover, each piece filling its own solid footprint: from its
 front edge on the ground to its back edge, where its top is drawn. Nothing
 reaches past it, so what is seen is what stops a fighter."""
+import math
+
 import tools  # noqa: F401
+import numpy as np
 
 import rock
 
@@ -18,6 +21,8 @@ class Footprint:
         self.x = (block["x"] + block["w"] / 2) / 100
         self.half = block["w"] / 200
         self.front = lens.y_at(block["y"] + block["h"])
+        # how far back a thing lying on the ground may reach
+        self.deep = min(self.half * 1.4, lens.y_at(block["y"]) - self.front)
 
     def tall(self, y, back):
         """How high a thing whose middle is `y` and whose top reaches `back`
@@ -62,9 +67,35 @@ def low_rock(name, f, seed, side, cracks=0):
     rock.rubble(name + "-stones", [(f.x - side * f.half * 0.78, f.front + 0.045, 0, 0.034), (f.x + side * f.half * 0.36, f.front + 0.035, 0, 0.028)], seed)
 
 
-def raise_block(lens, i, cracks=0):
+def crumbled(name, f, seed, side):
+    """What is left of a piece that broke: the stump of it, its top lying in
+    slabs across, its stones round them. Low, and inside the footprint."""
+    r = np.random.default_rng(seed)
+    wide, y = f.half, f.front + f.deep * 0.46
+    beds = rock.Beds(BEDS_SEED + seed, 0.115, 1.0)
+    stump = [(wide * 0.62, -0.05), (wide * 0.58, 0.04), (wide * 0.50, 0.11), (wide * 0.44, 0.15)]
+    rock.turned(name + "-stump", (f.x - side * wide * 0.16, y + 0.05, 0), stump, beds, seed, squash=0.72, sandy=0.06, rough=0.10, gullies=0.8)
+    # its cap, broken in three: each slab leans on the stump or lies before it
+    for k, (dx, dy, up, size, tilt) in enumerate(((0.42, 0.02, 0.10, 0.36, (0.10, 0.62, 0.3)), (-0.52, -0.10, 0.05, 0.30, (0.42, -0.30, 1.1)), (0.08, -0.17, 0.05, 0.25, (0.55, 0.12, 2.0)))):
+        q = wide * size
+        slab = rock.turned(f"{name}-slab-{k}", (0, 0, 0), [(q * 0.82, -0.055), (q, -0.02), (q * 0.97, 0.03), (q * 0.86, 0.055)], rock.Beds(BEDS_SEED + seed + 40, 0.07, 0.3, -0.1), seed + 3 + k, squash=0.8, boxy=0.7, rough=0.10, gullies=0.5)
+        slab.location, slab.rotation_euler = (f.x + side * dx * wide, y + dy, up), (tilt[0], side * tilt[1], tilt[2])
+    spots = []
+    for k in range(24):
+        size = r.uniform(0.035, 0.060) if k < 6 else r.uniform(0.014, 0.032)
+        turn, far = r.uniform(0, math.tau), r.uniform(0.70, 0.95)
+        spots.append((f.x + (wide - size * 1.4) * far * math.cos(turn), y + f.deep * 0.40 * far * math.sin(turn), 0, size))
+    rock.rubble(name + "-stones", spots, seed)
+
+
+STATES = {"whole": 0.0, "cracked": 1.0, "crumbled": None}
+
+
+def raise_block(lens, i, state="whole"):
     """The court's i-th block; its half-turn twin stands the other way round."""
-    block = lens.plan["blocks"][i]
-    f, side = Footprint(lens, block), -1 if i % 2 else 1
+    block, cracks = lens.plan["blocks"][i], STATES[state]
+    f, side, seed = Footprint(lens, block), -1 if i % 2 else 1, 100 + i * 31
+    if cracks is None:
+        return crumbled(f"block-{i}", f, seed, side)
     build = pillar if block["h"] > block["w"] else low_rock
-    build(f"block-{i}", f, 100 + i * 31, side, cracks)
+    build(f"block-{i}", f, seed, side, cracks)

@@ -56,6 +56,8 @@ def pans(px, py, places, seed=5):
     """Dried mud broken into plates: how much of it lies here, and how near a
     crack each point is."""
     cover = np.zeros(px.shape, F)
+    # the plates' sides are never quite straight
+    bent = px + (wn.at(px, py, 16, 52, 3) - 0.5) * 9, py + (wn.at(px, py, 16, 53, 3) - 0.5) * 6
     for x, y, r in places:
         d = np.hypot((px - x) / r, (py - y) / (r * 0.62)) + (wn.at(px, py, 40, 51) - 0.5) * 0.7
         cover = np.maximum(cover, smooth(1.0, 0.62, d))
@@ -67,7 +69,8 @@ def pans(px, py, places, seed=5):
         size = 17.0
         gx, gy = np.meshgrid(np.arange(x0, x1, size), np.arange(y0, y1, size * 0.65))
         seeds = np.stack([gx.ravel() + r.uniform(-0.42, 0.42, gx.size) * size, (gy.ravel() + r.uniform(-0.42, 0.42, gx.size) * size * 0.65) / 0.65], -1)
-        d, _ = cKDTree(seeds).query(np.stack([px[on], py[on] / 0.65], -1), k=2)
+        seeds = seeds[r.random(len(seeds)) > 0.22]  # some plates are much bigger
+        d, _ = cKDTree(seeds).query(np.stack([bent[0][on], bent[1][on] / 0.65], -1), k=2)
         gap[on] = (d[:, 1] - d[:, 0]).astype(F)
     return cover, gap
 
@@ -105,7 +108,7 @@ class Floor:
         crack = smooth(3.4, 0.6, gap) * cover
         plate = smooth(0, 9, gap)
         pan = mix(rgb(PAN), rgb(PAN_LIT), smooth(0.3, 0.7, fine)) * (0.95 + 0.08 * plate)[..., None]
-        colour = mix(mix(colour, pan, cover * 0.72), rgb(CRACK), crack * 0.46)
+        colour = mix(mix(colour, pan, cover * 0.58), rgb(CRACK), crack * 0.34)
         z = z * (1 - cover * 0.7) + cover * 0.012 * plate - crack * 0.022
         return self.shelf(px, py, z, colour)
 

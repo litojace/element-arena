@@ -56,6 +56,41 @@ def joints(v, seed, near, far, whole=None):
     return out[i].astype(F), smooth(near * 0.16, 0, gap).astype(F), smooth(near * 0.5, 0, gap).astype(F)
 
 
+def cracked_at(cracks, seed):
+    """Where a rock's few long cracks run down it: their angles, the front
+    ones first."""
+    r = np.random.default_rng(seed + 77)
+    return -math.pi / 2 + np.array([0.15, -0.95, 1.05, 2.4, -2.5])[: 2 + round(3 * cracks)] + r.uniform(-0.25, 0.25, 2 + round(3 * cracks))
+
+
+def zigzag(t, step, seed, k):
+    """A crack's way: it runs straight, then turns, every `step` or so."""
+    r = np.random.default_rng(seed * 31 + k)
+    knots = np.arange(-2, 60) * step
+    return np.interp(t, knots, np.cumsum(r.choice([-1, 1], 62) * r.uniform(0.2, 0.9, 62)) % 1.7 - 0.85)
+
+
+def fissures(cracks, a, up, big, seed):
+    """How deep in a crack each point of a rock's side lies (0 to 1)."""
+    out = np.zeros_like(up)
+    for k, at in enumerate(cracked_at(cracks, seed)):
+        off = (a - at + math.pi) % math.tau - math.pi - zigzag(up, big * 0.20, seed, k) * 0.20
+        wide = 0.030 + 0.045 * smooth(0, big * 1.2, up)
+        out = np.maximum(out, smooth(wide, wide * 0.35, np.abs(off)))
+    return out
+
+
+def split_top(cracks, x, y, big, seed):
+    """The same cracks, met on its top: each runs in from the rim."""
+    out = np.zeros_like(x)
+    for k, at in enumerate(cracked_at(cracks, seed)):
+        along, off = x * math.cos(at) + y * math.sin(at), -x * math.sin(at) + y * math.cos(at)
+        off = off - zigzag(big - along, big * 0.22, seed, k + 9) * 0.13 * big * smooth(big, big * 0.6, along)
+        wide = big * 0.034 * smooth(-0.15 * big, big * 0.5, along)
+        out = np.maximum(out, smooth(wide + 1e-4, wide * 0.4, np.abs(off)) * (along > -0.1 * big))
+    return out
+
+
 def stone_skin(name="court-rock"):
     """The rock's skin: its corners' own colours, grit, wear, shade where
     things meet."""
@@ -104,13 +139,9 @@ def turned(name, at, profile, beds, seed, *, squash=0.8, fine=0.007, rough=0.05,
     lump, small, grit = ring(big * 1.1, big * 1.3, 1), ring(big * 0.34, big * 0.40, 2), ring(0.06, 0.05, 3)
     proud, colour = beds.at(h + (ring(big * 1.6, big * 1.6, 4) - 0.5) * beds.size * 0.6)
     out, split, near = joints(a * big + (ring(big * 0.8, big * 0.8, 5) - 0.5) * big * 0.7, seed, big * 0.75, big * 1.6, math.tau * big)
-    crack = np.zeros_like(h)
-    if cracks:
-        web = ring(big * 0.55, big * 0.75, 8, 5)
-        crack = smooth(0.030, 0.0, np.abs(web - 0.5)) + 0.7 * smooth(0.020, 0.0, np.abs(ring(big * 0.3, big * 0.4, 9, 4) - 0.5))
-        crack = np.clip(crack, 0, 1) * cracks
+    crack = fissures(cracks, a, h - z[0], big, seed) if cracks else np.zeros_like(h)
     r = base[:, None] * (1 + (lump - 0.5) * 0.30 * (0.4 + rough * 8) + (small - 0.5) * 0.10 + out * 0.045 * gullies)
-    r = r + beds.size * proud * 0.24 - big * gullies * (0.09 * split + 0.05 * near) + (grit - 0.5) * 0.018 - crack * 0.045
+    r = r + beds.size * proud * 0.24 - big * gullies * (0.09 * split + 0.05 * near) + (grit - 0.5) * 0.018 - crack * 0.11 * big
     r = np.maximum(r, 0.01)
     px = at[0] + r * c * square + lean[0] * h
     py = at[1] + r * s * square * squash + lean[1] * h
@@ -121,23 +152,24 @@ def turned(name, at, profile, beds, seed, *, squash=0.8, fine=0.007, rough=0.05,
         colour = mix(colour, rgb(SAND), lies * 0.9)
     # its top: drawn in to the middle, gently domed and chipped, in its own stone
     mx, my, zt = px[-1].mean(), py[-1].mean(), float(heights[-1])
-    q = np.array([0.985, 0.95, 0.90, 0.84, 0.77, 0.69, 0.60, 0.50, 0.40, 0.30, 0.20, 0.10, 0.01], F)[:, None]
+    q = np.concatenate([np.linspace(0.985, 0.03, max(14, int(big / fine / 1.5))), [0.005]]).astype(F)[:, None]
     tx, ty = mx + (px[-1] - mx) * q, my + (py[-1] - my) * q
     worn = lambda size, k, o=4: wn.at(tx.astype(F), (ty / squash).astype(F), size, seed + k, o)
     slab, chip, dust = worn(big * 0.7, 11), worn(big * 0.22, 12), worn(0.05, 13)
     tz = at[2] + zt + 0.026 * (1 - q ** 2) * (big / 0.3) + ((slab - 0.5) * 0.10 + (chip - 0.5) * 0.045) * big * (1 - q ** 6)
     crown = mix(rgb(top), rgb(CAP_LIT), smooth(0.38, 0.66, slab)) * (0.86 + 0.16 * chip + 0.14 * dust)[..., None]
     if cracks:
-        crown = mix(crown, rgb("#3c1a18"), smooth(0.030, 0, np.abs(worn(big * 0.6, 14) - 0.5)) * cracks * 0.85)
+        open_ = split_top(cracks, tx - mx, (ty - my) / squash, big, seed)
+        crown, tz = mix(crown, rgb("#3c1a18"), open_ * 0.85), tz - open_ * 0.05 * big
     points = np.concatenate([np.stack([px, py, at[2] + h], -1), np.stack([tx, ty, tz], -1)])
     return round_sheet(name, points, np.concatenate([colour, crown]))
 
 
-def rubble(name, spots, seed, tone="#b9603a", light="#dc9a68", index=THING):
+def rubble(name, spots, seed, tone="#a5684c", light="#c4926c", index=THING):
     """Broken stones lying at `spots` (x, y, z, size)."""
     s = kit.Shape(name, seed)
     r = s.rnd
-    skins = [kit.hue(c, second=light, mottle=0.2, bump=0.5, worn=0.35, vary=0.04) for c in (tone, "#a84e30", "#c9764a")]
+    skins = [kit.hue(c, second=light, mottle=0.2, bump=0.5, worn=0.35, vary=0.04) for c in (tone, "#96573f", "#b07a5a")]
     for x, y, z, q in spots:
         s.use(skins[r.randrange(3)]).move((x, y, z + q * 0.32), (r.uniform(-0.4, 0.4), r.uniform(-0.4, 0.4), r.uniform(0, 6.3)))
         s.ball((0, 0, 0), q, (r.uniform(1.0, 1.35), r.uniform(0.8, 1.05), r.uniform(0.6, 0.8)), 3 if q > 0.03 else 2, 0.55)
