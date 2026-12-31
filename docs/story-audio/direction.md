@@ -1,6 +1,6 @@
 # The direction: one tune, one sound a panel
 
-The council's proposal, decided by its chair. It waits for the owner's ears on [the film](ab-chapter-1.mp4). PvP, the Lobby, the Plaza and the PvP songs don't change.
+The council's proposal, decided by its chair. **The owner chose it on 31 Dec 2026** (side B of [the film](ab-chapter-1.mp4)), and set a rule for its music, below. PvP, the Lobby, the Plaza and the PvP songs don't change.
 
 **In one line:** the story is about a song, so let players hear it, and take away everything that talks over it.
 
@@ -14,12 +14,34 @@ The council's proposal, decided by its chair. It waits for the owner's ears on [
 
 What is left is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one.
 
+## Music that starts gets time to be heard
+
+The owner, choosing B (31 Dec 2026): "chọn B nha, vì nếu thêm nhạc nền vào mà bị cắt lẹ quá thì cũng như ko" (music that is cut off too soon might as well not be there). So:
+
+- **The chapter's tune never stops because a page or a comic ended.** It runs from the map through its comics and back to the map. Most comics last 6 to 30 seconds; one that started its own music would always cut it.
+- **Calm and trouble are the same piece,** the same length and the same beat, so the mood changes inside the music at a bar line, over two seconds, and the music goes on from where it was. Trouble is written only where it lasts 15 seconds or more on Auto.
+- **It ends in one of two ways:** on its phrase, or in a long fade as a fight loads.
+- **Silence is chosen and has a reason,** as before the KRUMP. Under a hush or a Keeper's note the music sinks and comes back; it doesn't stop.
+
+What was shorter than about 15 seconds, and what becomes of it:
+
+| Music in the plan or the samples                          | Length        | Now                                                                                                                                |
+| --------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `ch1.opening`, calm from the KRUMP                        | 14 s          | Longer: it goes on over the map instead of ending with the comic                                                                   |
+| `ch1.planA`, calm from "DO"                               | 15 s          | Joined with what follows: one stretch of 36 s, then trouble from "softly"                                                          |
+| `ch1.planA`, trouble, "this week" and "wonky"             | 10 s          | Dropped: the calm goes on under it                                                                                                 |
+| `ch1.planA`, calm from "bulldoze"                         | 12 s          | Joined with the calm before it                                                                                                     |
+| `ch1.askWhy`, calm from Terradon's question (second film) | 15 s          | Longer: the tune is already playing from the map, sinks for the BONK and the question                                              |
+| `ch3.opening`, trouble from the last flame (second film)  | 5 s           | Joined: trouble through the whole of the dark, from the comic's first page to BOO!; after it the calm, not silence                 |
+| `ch7.beat`, trouble from "tussle them both" (second film) | 14 s          | Joined: trouble from the comic's first page, and on over the map to the fight                                                      |
+| Seven endings, one a chapter                              | Never written | Dropped: the tune plays on into the next map                                                                                       |
+| The win sting after a story fight                         | Never written | Dropped: the chapter's tune itself comes in with the result, from its first bar, and carries on into the comic or the map after it |
+
 ## What is made
 
 - **One melody,** a rocking lullaby in 3/4. Bar N starts on Keeper N's note, DO to TI. The eighth bar is empty, and the high DO is never played before the finale.
-- **Two loops a chapter,** about 60–70 s, the same length: calm, with the tune, and trouble, tense and without it. A page picks one; it changes at the next bar line.
-- **An ending a chapter:** the tune stops on that chapter's Keeper's note. And one short C major win sting.
-- In all: 14 chapter loops, 7 endings, 1 sting, the finale's piece. Chapter 1's two loops are written.
+- **Two loops a chapter,** about 60–70 s, the same length: calm, with the tune, and trouble, tense and without it.
+- In all: 14 chapter loops and the finale's piece. Chapter 1's two loops are written.
 
 No ElevenLabs credits are needed. If the owner likes the direction but finds these instruments cheap, that is when to ask about paid music, with exact pieces and lengths; its credit price has not been checked, and the Starter plan's terms leave out films ([../music.md](../music.md)).
 
@@ -64,19 +86,19 @@ Same recordings, a new pitch; each stays recognizable:
 - **The "mm"** goes to the same place an octave up, beside the "answer", which was made a little flat on purpose and stays.
 - Some pages already shift these by semitones. Those are set again in the same change, or they land wrong.
 
-## What the owner already chose, and this would change
+## What the owner already chose, and this changes
 
-Each needs the owner's own yes, on hearing the film:
+Each still needs the owner's own yes:
 
-- **The place sounds** were approved by ear on 27 Dec ("Duyệt âm thanh truyện"), after asking for a sea that sounds like a sea and effects that fit. The sea stays, but alone on a comic's first page, not under everything; the stray birds and gusts go.
-- **"Nhạc từ lúc KRUMP"** (21 Dec) stays: no music before the KRUMP. But the song that comes out of it is the story's, not a PvP one.
-- **The "mm"** keeps its level; its pitch would move.
+1. **Sounds of the place** (approved 27 Dec: sea, insects, wind and birds behind every page). Now: the place is heard where there is no music, and the stray birds, gulls and gusts go. The sea is still a sea; the tune takes its place on most pages.
+2. **"Nhạc từ lúc KRUMP"** (21 Dec: one of the fight songs comes in at the KRUMP). Now: still nothing before the KRUMP and music from it, but it is the story's own gentle tune, not a fight song.
+3. **The pitch of the Hum, the sour note and the "mm"** (levels and recordings chosen by ear, 21 and 22 Dec). Now: the same recordings, as loud as before, moved up or down a little (the Hum about a semitone and a half lower, the sour note about three higher) so that they belong to the tune's key. The Hum stays a little flat and the sour note still rubs, on purpose.
 
 ## The joins
 
 - The chapter's loop runs from its map through its comics, so a comic no longer restarts anything.
-- Into a fight: 0.6 s of fade, 0.3 s of nothing, then the fight's song from its top. One existing fight song is pinned to each chapter. Courts still have no background sound.
-- After a win: the story's sting, then the chapter's loop.
+- Into a fight: a fade of about 2 s while it loads, then the fight's song from its top. One existing fight song is pinned to each chapter. Courts still have no background sound.
+- After a fight: the chapter's tune from its first bar, with the result.
 
 ## Size and memory
 
