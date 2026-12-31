@@ -269,7 +269,7 @@ test("pvp round", async ({ browser }) => {
   // calls its side "your team": a spectator (sharing the first fighter's
   // team as its copy) does neither.
   const partner = "me && (isTeams() || !!state?.raid) && me.hp <= 0";
-  const yourTeam = "state.roundWinnerTeam === teamOf(me)";
+  const yourTeam = "roundWinnerTeam === teamOf(me)";
   const hudOrder = "const hudOrder = isTeams()";
   const badgeLine = "const badge = !state.raid;";
   const neutral = `if (window.__promoSpectate && !isFfa()) { const w = state.players.filter((p) => p.id !== myId && (isTeams() ? p.team === state.winnerTeam : p.id === state.winner)).map((p) => escape(p.name)); heading = w.join(" & ") + (w.length > 1 ? " take the " : " takes the ") + (isTeams() ? "2v2" : "duel"); } ${result}`;
@@ -323,12 +323,17 @@ test("pvp round", async ({ browser }) => {
     ],
     "battle/match-overlays.ts": [
       [count, 't("hub.mode.ffa")', "the free-for-all's label"],
-      [result, neutral, "the result's scoreline"],
-      [
-        yourTeam,
-        `!window.__promoSpectate && ${yourTeam}`,
-        "the round's 'your team'",
-      ],
+      // Only a spectator's film changes these words.
+      ...(spectate
+        ? ([
+            [result, neutral, "the result's scoreline"],
+            [
+              yourTeam,
+              `!window.__promoSpectate && ${yourTeam}`,
+              "the round's 'your team'",
+            ],
+          ] as [string, string, string][])
+        : []),
     ],
     // The spectator is a fifth, unseen player: kept off the score badge,
     // which would list it (an empty name and a 0) and put one fighter on

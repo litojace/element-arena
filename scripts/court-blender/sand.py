@@ -13,7 +13,7 @@ F = np.float32
 # The middle is as light as the court before it: every fighter, light or
 # dark, and every floor mark was tuned to read on that.
 MID, LIT, DEEP = "#a4876e", "#af9479", "#97785e"
-LOOSE, LOOSE_LIT = "#bca285", "#cdb599"
+LOOSE, LOOSE_LIT = "#c4ad92", "#d9c6ab"
 PAN, PAN_LIT, CRACK = "#ad957f", "#bea996", "#70523f"
 RUST = "#9c6a4e"
 
@@ -101,8 +101,10 @@ class Floor:
         # a low bank all along the court's left, right and front edges
         side = np.minimum(np.minimum(px, w - px), h - py)
         bank = np.exp(-((side + 14 + (mid - 0.5) * 26) / np.where(side > -14, 17, 34)) ** 2) * (py > -10)
-        z = z + bank * (0.085 + 0.05 * mid)
-        colour = mix(colour, rgb(LOOSE), bank * 0.62)
+        z = z + bank * (0.13 + 0.05 * mid)
+        # its far foot in shade: the court's end is plain at a glance
+        foot = np.exp(-((side + 58 + (mid - 0.5) * 26) / 20) ** 2) * (py > -10)
+        colour = mix(mix(colour, rgb(DEEP), foot * 0.7), mix(rgb(LOOSE), rgb(LOOSE_LIT), 0.5), bank * 0.85)
         for band in self.plan["bands"]:
             z, colour = self.blown(band, px, py, z, colour, fine, grain)
         cover, gap = pans(px, py, self.pans_at)
@@ -123,10 +125,10 @@ class Floor:
         crest = ripples((px + wander) * band["dir"] / 21.0, 0.72)
         other = ripples((px * 0.97 + py * 0.34 + wander * 1.15) * band["dir"] / 17.0, 0.72)
         crest = mix_flat(crest, other, smooth(0.44, 0.56, wn.at(px, py, 74, 64)))
-        soft = 0.20 + 0.80 * smooth(0.36, 0.62, wn.at(px, py, 52, 63))
+        soft = 0.45 + 0.55 * smooth(0.36, 0.62, wn.at(px, py, 52, 63))
         z = z + cover * (0.018 + crest * 0.017 * soft)
         sandy = mix(rgb(LOOSE), rgb(LOOSE_LIT), 0.20 + 0.45 * crest * soft) * (1 + (fine - 0.5) * 0.07 + (grain - 0.5) * 0.10)[..., None]
-        return z, mix(colour, sandy, cover * 0.72)
+        return z, mix(colour, sandy, cover * 0.50)
 
     def height(self, x, y):
         """The ground's height under one point (units)."""

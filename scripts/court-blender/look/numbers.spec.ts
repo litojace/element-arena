@@ -146,7 +146,13 @@ for (const slowed of [1, 4])
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: slowed });
     await createRoom(page);
-    await page.waitForFunction(() => (window as any).__ground.stood > 0);
+    // The match is entered on the server's word, sent as often as it does.
+    await page.evaluate(() => setInterval((window as any).__push, 50));
+    await page.waitForFunction(
+      () => (window as any).__ground.stood > 0,
+      undefined,
+      { timeout: 90_000 },
+    );
     const ground = await page.evaluate(() => (window as any).__ground);
     record({
       kind: "load",
