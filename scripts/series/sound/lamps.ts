@@ -18,9 +18,11 @@ import { slide, sliding } from "./sliding";
 
 /** From the nearest on. */
 interface Lamp {
-  /** Its hum's note: C, G, C, E flat, one on top of another. */
+  /** Its hum's note: E, B, E, G, one on top of another, in E minor as the
+   *  series' tune is. */
   hums: number;
-  /** Its contact's pitch: on a phone's speaker it lives at 1 to 4 kHz. */
+  /** Its contact's pitch, B, E, G, B: on a phone's speaker it lives at 1 to
+   *  4 kHz. */
   clicks: number;
   /** The contact closes a second time, so many seconds later. */
   again: number;
@@ -29,10 +31,10 @@ interface Lamp {
   walls: number;
 }
 const LAMPS: readonly Lamp[] = [
-  { hums: 130.81, clicks: 1150, again: 0.031, highs: 9000, walls: 0.05 },
-  { hums: 196, clicks: 1390, again: 0.043, highs: 6800, walls: 0.14 },
-  { hums: 261.63, clicks: 1610, again: 0.036, highs: 5400, walls: 0.23 },
-  { hums: 311.13, clicks: 1920, again: 0.052, highs: 4600, walls: 0.32 },
+  { hums: 164.81, clicks: 987.8, again: 0.031, highs: 9000, walls: 0.05 },
+  { hums: 246.94, clicks: 1318.5, again: 0.043, highs: 6800, walls: 0.14 },
+  { hums: 329.63, clicks: 1568, again: 0.036, highs: 5400, walls: 0.23 },
+  { hums: 392, clicks: 1975.5, again: 0.052, highs: 4600, walls: 0.32 },
 ];
 const lampOf = (nth = 0): Lamp => {
   const lamp = LAMPS[nth];
@@ -54,7 +56,7 @@ const TINK: Contact = {
     ...{ dies: 0.03, comes: 0.003, buzz: 0.05 },
   },
   CLUNK: Contact = {
-    ...{ metal: 0.62, glass: 0.16, body: 0.34 },
+    ...{ metal: 0.62, glass: 0.16, body: 0.25 },
     ...{ dies: 0.017, comes: 0.0008, buzz: 0.075 },
   };
 /** The buzz as it catches: over as the light is there. */
@@ -73,7 +75,7 @@ function wakes(nth: number | undefined, how: Contact) {
         { hz: 0.42 * clicks, dies: 1.6 * how.dies, loud: how.body },
         { hz: clicks, dies: how.dies, loud: how.metal },
         { hz: 1.63 * clicks, dies: 0.7 * how.dies, loud: 0.6 * how.metal },
-        { hz: 2.09 * clicks, dies: 1.9 * how.dies, loud: how.glass },
+        { hz: 2 * clicks, dies: 1.9 * how.dies, loud: how.glass },
       ]) * Math.max(0, Math.min(1, t / how.comes)),
     near = sound(WAKES_S, (t) => {
       // (The mains, a hundred and twenty times a second, in a loose contact.)
