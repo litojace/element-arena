@@ -1,0 +1,96 @@
+"""Paints over a den's renders with the comic's brush (comic-blender/
+paint_scene.py) and saves them as the Lobby's pictures.
+
+  python paint_den.py <work folder> <den> <out folder> [--only wall,window]
+  python paint_den.py <work folder> <den> --look     ->  <work>/look.png"""
+import argparse
+import importlib
+import os
+import sys
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import comickit  # noqa: E402,F401
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+import paint_scene  # noqa: E402
+from noise import rgb  # noqa: E402
+from PIL import Image  # noqa: E402
+from pictures import wanted  # noqa: E402
+
+SKIED, PIECE, CLOUDS = "far", "piece", "clouds"  # the brush's names for a picture with the sky behind it, one cut out, a cloud
+EDGE = 0.45  # how softly a silhouette ends, in pixels of the kept picture
+SHADE = "#3a2436"  # the kit's own dark, where things meet (kit.py painted)
+
+
+def brushed(layer, air, how):
+    return paint_scene.painted(layer, how, SimpleNamespace(AIR={how: air.ROOM}, SKY=air.SKY, SETTLE={}))
+
+
+def soft_edged(picture, scale):
+    """The pen's line round a thing is opaque from its first touch, so its
+    outside is ragged: soften the edge alone, color and cover together (as
+    welcome-blender/paint_deck.py does)."""
+    cover = picture[..., 3:]
+    held = np.dstack([picture[..., :3] * cover, cover]).astype(np.float32)
+    soft = cv2.GaussianBlur(held, (0, 0), EDGE * scale)
+    around = np.ones((2 * round(2 * EDGE * scale) + 1,) * 2, np.uint8)
+    edge = (cv2.dilate(cover, around) - cv2.erode(cover, around) > 0.02)[..., None]
+    held = np.where(edge, soft, held)
+    return np.dstack([held[..., :3] / np.maximum(held[..., 3:], 1e-4), held[..., 3:]])
+
+
+def shaded(picture, shade, window, scale):
+    """The piece over the soft shadow it lays on the wall."""
+    cover = picture[..., 3]
+    right, down = shade.right * scale, shade.down * scale
+    thrown = cv2.warpAffine(cover, np.float32([[1, 0, right], [0, 1, down]]), cover.shape[::-1])
+    thrown = cv2.GaussianBlur(thrown, (0, 0), shade.soft * scale) * shade.strong
+    if shade.clear:
+        rows, cols = np.mgrid[0:cover.shape[0], 0:cover.shape[1]].astype(np.float32) / scale
+        x, row, c = cols + window[0], rows + window[2], shade.clear
+        inside = np.minimum.reduce([x - c.x0, c.x1 - x, row - c.r0, c.r1 - row])
+        thrown *= 1 - np.clip(inside / 3 + 0.5, 0, 1)
+    whole = cover + thrown * (1 - cover)
+    mine = (cover / np.maximum(whole, 1e-4))[..., None]
+    return np.dstack([picture[..., :3] * mine + rgb(SHADE) * (1 - mine), whole]).astype(np.float32)
+
+
+def kept(layer, picture, air):
+    """A picture painted, at the size it is kept; what shows through it is
+    made small together with its color."""
+    out = brushed(layer, air, CLOUDS if picture.clouds else SKIED if picture.whole else PIECE)
+    if not picture.whole and not picture.clouds:
+        out = soft_edged(out, layer.scale / picture.scale)
+    if picture.shade:
+        out = shaded(out, picture.shade, layer.meta["window"], layer.scale)
+    w = picture.window
+    size = round((w.x1 - w.x0) * picture.scale), round((w.r1 - w.r0) * picture.scale)
+    im = Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8))
+    if picture.whole:
+        return im.resize(size, Image.LANCZOS)
+    return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("work")
+    a.add_argument("den")
+    a.add_argument("out", nargs="?")
+    a.add_argument("--only", default="")
+    a.add_argument("--look", action="store_true")
+    o = a.parse_args()
+    air = importlib.import_module(o.den + ".air")
+    if o.look:
+        paint_scene.save(brushed(paint_scene.PanelLayer(o.work, "look"), air, SKIED), os.path.join(o.work, "look.png"))
+        return
+    os.makedirs(o.out, exist_ok=True)
+    for picture in wanted(o.den, o.only):
+        im = kept(paint_scene.PanelLayer(o.work, picture.name), picture, air)
+        file = os.path.join(o.out, f"den-{o.den}-{picture.name}.webp")
+        im.save(file, quality=picture.quality, method=6, alpha_quality=80)
+        print(f"{picture.name}: {im.width}x{im.height}, {im.width * im.height / 1e6:.2f} MP, {os.path.getsize(file) / 1024:.0f} KB", flush=True)
+
+
+if __name__ == "__main__":
+    main()
