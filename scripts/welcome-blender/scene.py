@@ -54,11 +54,15 @@ def morning(strong, colour):
     o = bpy.data.objects.new("morning", light)
     o.rotation_euler = (math.radians(86), 0, 0)
     bpy.context.scene.collection.objects.link(o)
-    lit = bpy.data.collections.new("lit-by-morning")
+    # Named by what it leaves out: the pennant's cloth is made anew for each
+    # frame, after this.
+    boards = bpy.data.collections.new("boards")
     for thing in bpy.data.objects:
-        if thing.type == "MESH" and thing.pass_index != PAVING:
-            lit.objects.link(thing)
-    o.light_linking.receiver_collection = lit
+        if thing.type == "MESH" and thing.pass_index == PAVING:
+            boards.objects.link(thing)
+    for one in boards.collection_objects:
+        one.light_linking.link_state = "EXCLUDE"
+    o.light_linking.receiver_collection = boards
 
 
 def lights():
