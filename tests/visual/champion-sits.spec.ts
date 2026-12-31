@@ -5,8 +5,8 @@ import { FIGHTER_IDS } from "../../packages/shared/src/index";
  * Every champion sitting (animation/champion-sits.ts), drawn by the real rig
  * from the front, the side and the back: its lowest drawn row lies on the
  * ground its feet stand on (WORLD_ART.fighterFeet, 21 rig units under its
- * anchor), neither sunk into it nor left in the air. Auralynx meditates: it
- * stays clear of the ground (owner, 31 Dec).
+ * anchor), neither sunk into it nor left in the air. Auralynx too: it is in the
+ * air only while it `meditates` (tests/unit/champion-sits.test.ts).
  */
 const VIEWS = ["down", "left", "right", "up"] as const;
 /** Rig units a seat, a toe or a tail tip may lie off the ground line. */
@@ -14,10 +14,6 @@ const SLACK = 5;
 /** How far under the anchor the ground is: Shadopus stands on arms that reach
  *  lower than anybody's feet (27, measured). */
 const groundOf = (id: string) => (id === "shadopus" ? 27 : 21);
-const MEDITATES = new Set<string>(["auralynx"]);
-/** The least air under one who meditates, rig units: under the crystal that
- *  circles it, which hangs lower than its legs. */
-const AIR = 1;
 
 test("every champion sits on the ground, from every side", async ({
   page,
@@ -86,8 +82,6 @@ test("every champion sits on the ground, from every side", async ({
   for (const { id, dir, low } of lowest) {
     expect(low, `${id} ${dir}: drawn`).not.toBeNull();
     const ground = groundOf(id);
-    if (MEDITATES.has(id))
-      expect(ground - low!, `${id} ${dir}: air under it`).toBeGreaterThan(AIR);
     expect(
       Math.abs(low! - ground),
       `${id} ${dir}: seat at ${low}`,
