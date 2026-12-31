@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { canvasesInMemory } from "./memory-canvases";
 import {
   PET_CAST,
   type PetCast,
@@ -75,9 +76,11 @@ async function paintTwoDozen(
   cast: PetCast,
   launch: () => Promise<Browser>,
   baseURL: string | undefined,
+  { inMemory, patience }: { inMemory: boolean; patience: number },
 ) {
   const browser = await launch();
   const page = await browser.newPage({ baseURL });
+  if (inMemory) await canvasesInMemory(page);
   await page.addInitScript(
     (cast) => ((window as { __petCast?: PetCast }).__petCast = cast),
     cast,
@@ -112,10 +115,10 @@ async function paintTwoDozen(
   const parts = (await paint(14, 26)) / MB;
   // Their sheets are over 400 MB: far from what the parts and the noise take.
   const room = parts * 2 + 120;
-  const after = await leastHeld(browser, page, 45_000, before.mb + room);
+  const after = await leastHeld(browser, page, patience, before.mb + room);
   await browser.close();
   const line =
-    `${cast}, 12 pets: parts ${parts.toFixed(0)} MB, memory ` +
+    `${cast}, canvases ${inMemory ? "in memory" : "as the browser has them"}, 12 pets: parts ${parts.toFixed(0)} MB, memory ` +
     `${before.mb.toFixed(0)} → ${after.mb.toFixed(0)} MB ` +
     `(${before.note} → ${after.note}); the 12 before them, read at once: ` +
     `${start.mb.toFixed(0)} → ${first.mb.toFixed(0)} MB ` +
@@ -130,21 +133,32 @@ test("a painted pet keeps its parts, never the sheets they were cut from", async
   baseURL,
 }, info) => {
   test.skip(process.platform !== "linux", "reads /proc");
-  // Two browsers, each up to a minute of waiting beside its painting.
-  test.setTimeout(420_000);
+  // Four browsers, each up to a minute of waiting beside its painting.
+  test.setTimeout(600_000);
   const launch = () =>
     playwright.chromium.launch({
       ...launchOptions,
       ignoreDefaultArgs: ["--disable-field-trial-config"],
     });
-  // Version 1's pets are only measured, to compare with on the same machine:
-  // the limit is for the ones the game shows.
-  const lines: string[] = [];
-  for (const cast of ["classic", "new"] as const) {
-    const { grew, room, line } = await paintTwoDozen(cast, launch, baseURL);
-    info.annotations.push({ type: "memory", description: line });
-    lines.push(line);
-    if (cast === PET_CAST.sproutling)
-      expect.soft(grew, lines.join("\n")).toBeLessThan(room);
-  }
+  const measure = async (
+    cast: PetCast,
+    inMemory: boolean,
+    patience: number,
+  ) => {
+    const read = await paintTwoDozen(cast, launch, baseURL, {
+      inMemory,
+      patience,
+    });
+    info.annotations.push({ type: "memory", description: read.line });
+    return read;
+  };
+  // Only measured, to compare with on the same machine: version 1's pets, and
+  // both casts where the browser draws canvases as it likes.
+  const lines = [
+    (await measure("classic", true, 15_000)).line,
+    (await measure("classic", false, 15_000)).line,
+    (await measure("new", false, 15_000)).line,
+  ];
+  const { grew, room, line } = await measure(PET_CAST.sproutling, true, 45_000);
+  expect(grew, [line, ...lines].join("\n")).toBeLessThan(room);
 });
