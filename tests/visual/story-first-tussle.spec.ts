@@ -228,6 +228,9 @@ test.describe("after the note", () => {
     );
 
   test("the results wait for the last page read", async ({ page }) => {
+    // A fight and two comics read to their ends: up to 78 s on CI, and out of
+    // the suite's 90 s on a slow runner (#2113).
+    test.setTimeout(180_000);
     const errors = await openTussle(page, PHONE, true);
     await bumpBack(page);
     await expect(comic(page)).toHaveAttribute("data-page", "note");
