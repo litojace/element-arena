@@ -58,6 +58,23 @@ async function watchUncoveredHub(page: Page, now = false) {
   else await page.addInitScript(sampleUncoveredHub);
 }
 
+/** The curtain's own waits (startup-curtain.ts), set for this page. */
+async function curtainWaits(
+  page: Page,
+  waits: Partial<Record<"CURTAIN_CAP_MS" | "MUSIC_WAIT_MS", number>>,
+) {
+  await page.route(/\/startup-curtain\.ts(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    let body = await response.text();
+    for (const [name, ms] of Object.entries(waits)) {
+      const set = new RegExp(`${name} = [\\d_e.]+`);
+      expect(body).toMatch(set);
+      body = body.replace(set, `${name} = ${ms}`);
+    }
+    await route.fulfill({ response, body });
+  });
+}
+
 /** What an uncovered hub showed in one frame (sampleUncoveredHub). */
 interface HubFrame {
   name: string;
@@ -191,12 +208,17 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
+    // Never lifted by its longest waits here: the song has to lift it.
+    await curtainWaits(page, {
+      CURTAIN_CAP_MS: 120_000,
+      MUSIC_WAIT_MS: 120_000,
+    });
     await page.addInitScript(() => {
       localStorage.setItem("ea-hub-scene", "lobby");
       // Every song "decodes" to a short silent buffer, the first (the
-      // Lobby's) in 3 s, as on a slow phone: longer than the scene takes to
-      // settle. Not the browser's own decoder: CI's Chromium can't decode
-      // AAC, and the curtain's wait is what is tested here.
+      // Lobby's) long after the scene has settled, as on a slow phone. Not
+      // the browser's own decoder: CI's Chromium can't decode AAC, and the
+      // curtain's wait is what is tested here.
       const w = window as any;
       for (const proto of [
         w.BaseAudioContext?.prototype,
@@ -211,19 +233,23 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
         ) {
           const first = !w.__decodes;
           w.__decodes = (w.__decodes ?? 0) + 1;
-          const result = new Promise<AudioBuffer>((done) =>
-            setTimeout(
-              () =>
-                done(
-                  new AudioBuffer({
-                    length: 3200,
-                    numberOfChannels: 2,
-                    sampleRate: 32000,
-                  }),
-                ),
-              first ? 3000 : 50,
-            ),
-          );
+          const decoded = () =>
+            new AudioBuffer({
+              length: 3200,
+              numberOfChannels: 2,
+              sampleRate: 32000,
+            });
+          // The Lobby's song comes in 4 s after the Lobby is drawn, however
+          // long that took: only a curtain that waits for it is still up.
+          const lobbyDrawn = async () => {
+            while (!document.querySelector("#lobby-fighter-art.is-ready"))
+              await new Promise((next) => setTimeout(next, 50));
+          };
+          const result = (first ? lobbyDrawn() : Promise.resolve())
+            .then(
+              () => new Promise((next) => setTimeout(next, first ? 4000 : 50)),
+            )
+            .then(decoded);
           result.then(ok, fail);
           return result;
         };
@@ -334,15 +360,7 @@ test("signed out, the curtain lifts to the front door without connecting", async
 test("a profile that never answers cannot trap the player behind the curtain", async ({
   page,
 }) => {
-  await page.route(/\/startup-curtain\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    expect(body).toMatch(/CURTAIN_CAP_MS = [\d_e.]+/);
-    await route.fulfill({
-      response,
-      body: body.replace(/CURTAIN_CAP_MS = [\d_e.]+/, "CURTAIN_CAP_MS = 1500"),
-    });
-  });
+  await curtainWaits(page, { CURTAIN_CAP_MS: 1500 });
   await slowProfile(page, ["/api/account"], -1);
   await page.goto("/");
   await expect(page.locator("#server-startup")).toBeVisible();
@@ -418,6 +436,8 @@ test("a returning player's hub is drawn from this device's copy, not after the p
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await controlledAccount(page);
+    // Never lifted by its cap here: the saved copy has to lift it.
+    await curtainWaits(page, { CURTAIN_CAP_MS: 120_000 });
     // First start: the profile loads, and this device keeps a copy of it.
     await page.goto("/");
     await connectUntilUncovered(page);
