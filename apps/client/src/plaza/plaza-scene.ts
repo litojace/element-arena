@@ -5468,14 +5468,19 @@ export function openPlaza(options: PlazaScreenOptions) {
           GFX.blit(g, GFX.bush("rose", 32, 70), PHOTO.x - 235, PHOTO.y - 30),
         { sw: 43, name: "bush" },
       ),
-      spot(
-        PLAZA_PHOTO_CAMERA.x,
-        PLAZA_PHOTO_CAMERA.y,
-        14,
-        80,
-        () => drawPhotoCamera(g),
-        { name: "camera" },
-      ),
+      // The camera is never in the picture it takes.
+      ...(photo
+        ? []
+        : [
+            spot(
+              PLAZA_PHOTO_CAMERA.x,
+              PLAZA_PHOTO_CAMERA.y,
+              14,
+              94,
+              () => drawPhotoCamera(g),
+              { sw: 28, name: "camera" },
+            ),
+          ]),
       // The food truck is long: its footprint runs its whole length.
       {
         x0: CAFE.x - 130,

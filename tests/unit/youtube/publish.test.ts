@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { main } from "../../../scripts/youtube/publish.mjs";
 import { createLog } from "../../../scripts/youtube/safe-log.mjs";
@@ -9,6 +10,7 @@ import {
   SESSION,
   entry,
   fakeYouTube,
+  film,
   no,
   plan,
   publicYes,
@@ -331,6 +333,94 @@ describe("upload", () => {
       const r = await run([...args], youtube, { plan: plan(e, { channel }) });
       expect(r.code).toBe(1);
       expect(r.out).toMatch(/not its id/);
+    }
+  });
+});
+
+describe("a new cut that replaces a scheduled video", () => {
+  const time = "2027-01-06T01:40:00Z";
+  const scheduled = { publishAt: time, ...yesFor("scheduled") };
+  const newCut = entry({ id: "film-2", replaces: "film", ...scheduled });
+  const twoCuts = plan(newCut, {
+    videos: [entry({ ...scheduled, videoId: "old1" }), newCut],
+  });
+  const send = (youtube: ReturnType<typeof fakeYouTube>, p = twoCuts) =>
+    run(["upload", "film-2"], youtube, { plan: p });
+
+  it("clears the old one's publish time, then sends the new one", async () => {
+    const youtube = fakeYouTube([onChannel({}, { publishAt: time })]);
+    const r = await send(youtube);
+    expect(r.code, r.out).toBe(0);
+    expect(youtube.updates()[0].body).toEqual({
+      id: "old1",
+      status: {
+        privacyStatus: "private",
+        selfDeclaredMadeForKids: false,
+        embeddable: true,
+        license: "youtube",
+      },
+    });
+    const { requests } = youtube;
+    expect(requests.indexOf(youtube.updates()[0])).toBeLessThan(
+      requests.indexOf(youtube.inserts()[0]),
+    );
+    const [old, fresh] = youtube.videos.map((v) => v.status);
+    expect(old.publishAt).toBeUndefined();
+    expect(fresh).toMatchObject({ privacyStatus: "private", publishAt: time });
+  });
+
+  it("holds the old one back before the approved cut is on main", async () => {
+    const youtube = fakeYouTube([onChannel({}, { publishAt: time })]);
+    const md5 = createHash("md5").update(film()).digest("hex");
+    const pinned = (sum: string) =>
+      plan(newCut, { videos: [twoCuts.videos[0], { ...newCut, md5: sum }] });
+    const early = await send(youtube, pinned("0".repeat(32)));
+    expect(early.code).toBe(1);
+    expect(early.out).toMatch(/not the approved cut/);
+    expect(youtube.videos[0].status.publishAt).toBeUndefined();
+    expect(youtube.inserts()).toHaveLength(0);
+
+    const later = await send(youtube, pinned(md5));
+    expect(later.code, later.out).toBe(0);
+    expect(youtube.updates()).toHaveLength(1);
+    expect(youtube.inserts()).toHaveLength(1);
+  });
+
+  it("changes nothing on an old one the owner made private by hand", async () => {
+    const youtube = fakeYouTube([onChannel()]);
+    const r = await send(youtube);
+    expect(r.code, r.out).toBe(0);
+    expect(youtube.updates()).toHaveLength(0);
+    expect(youtube.inserts()).toHaveLength(1);
+  });
+
+  it("sends nothing when the old one would still go public", async () => {
+    const youtube = fakeYouTube(
+      [onChannel({}, { publishAt: time })],
+      ({ method, url }) =>
+        method === "PUT" && url.pathname === "/youtube/v3/videos"
+          ? new Response("{}")
+          : undefined,
+    );
+    const r = await send(youtube);
+    expect(r.out).toMatch(/old1 IS ON YOUTUBE BUT NOT AS ASKED: publish time/);
+    expect(youtube.inserts()).toHaveLength(0);
+  });
+
+  it("refuses when the old one is public already", async () => {
+    const youtube = fakeYouTube([onChannel({}, { privacyStatus: "public" })]);
+    const r = await send(youtube);
+    expect(r.out).toMatch(/old1 is public already/);
+    expect(youtube.updates()).toHaveLength(0);
+    expect(youtube.inserts()).toHaveLength(0);
+  });
+
+  it("refuses to replace itself, or an entry the plan lacks", async () => {
+    for (const replaces of ["film-2", "gone"]) {
+      const youtube = fakeYouTube([onChannel({}, { publishAt: time })]);
+      const r = await send(youtube, plan({ ...newCut, replaces }));
+      expect(r.code).toBe(1);
+      expect(youtube.requests).toHaveLength(0);
     }
   });
 });

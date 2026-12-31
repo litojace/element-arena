@@ -122,6 +122,54 @@
         "at": "2026-12-27T02:05:00-08:00",
         "for": "scheduled",
         "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
+      },
+      "videoId": "a-53RiCrpYE"
+    },
+    {
+      "id": "34-new-year-reel-2",
+      "file": "34-new-year-reel.mp4",
+      "md5": "b371f5950fcd155c4332178cea4d3bb5",
+      "replaces": "34-new-year-reel",
+      "title": "Happy New Year from the Plaza! 🎆 TussleTails #shorts",
+      "description": "Auralynx holds the sparkler, Cindrake lights the fuse, Lumoth chases the rocket, and Mystowl, Tidefin and Coilemur cheer it on. Thanks for every tussle this year, see you in the arena! 🐾\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #HappyNewYear #NewYear #indiegame #mobilegame",
+      "tags": [
+        "TussleTails",
+        "indie game",
+        "mobile game",
+        "Happy New Year",
+        "game art"
+      ],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-31T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "notThese": ["EowBNClaZdo", "yCQnlhw2bgg", "7j8kbjz5cw0"],
+      "approved": {
+        "words": "Duyệt cánh mới",
+        "at": "2026-12-31T10:47:00-08:00",
+        "for": "scheduled",
+        "question": "The mended New Year cut on every channel, YouTube included, in place of the old one?"
+      }
+    },
+    {
+      "id": "42-version-1-2-reel",
+      "file": "42-version-1-2-reel.mp4",
+      "md5": "95c74d18a5fc8db09d3f8cc9413394a1",
+      "title": "Your friend is down. Now what? 🐾 TussleTails #shorts",
+      "description": "Version 1.2 is out, and winning together finally pays. Beat a raid or clear a Spire floor with a friend, and your first win together each day comes with bonus coins. Keep going for titles, the Besties frame and the High Five victory.\n\nAlso new: Orb Ball leveled up. Kick is here!\n\nFree on the App Store: search TussleTails\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #coopgames #indiegame #mobilegame",
+      "tags": ["TussleTails", "co-op games", "indie game", "mobile game"],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2027-01-01T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "notThese": ["sS5IOx-KOlQ"],
+      "approved": {
+        "words": "Đăng cả YouTube luôn",
+        "at": "2026-12-27T02:05:00-08:00",
+        "for": "scheduled",
+        "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
       }
     }
   ]

@@ -410,9 +410,7 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
     await page.evaluate(() => {
       const w = window as any;
       w.__gaitFrames = [];
-      const sample = (t: number) => {
-        const panel = document.querySelector("#server-startup");
-        if (!panel) return;
+      const note = (t: number, panel: Element) => {
         const track = panel.querySelector(".server-startup-track");
         const fill = panel.querySelector(".server-startup-progress > i");
         const box = panel.querySelector(".server-startup-runner");
@@ -435,13 +433,32 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
             leaving: panel.classList.contains("is-leaving"),
           });
         }
+      };
+      const sample = (t: number) => {
+        const panel = document.querySelector("#server-startup");
+        if (!panel) return;
+        note(t, panel);
         requestAnimationFrame(sample);
       };
       requestAnimationFrame(sample);
+      // The fade's first moment too: a busy page can draw no frame between
+      // it and the curtain's end (CI, 29 to 31 Dec 2026).
+      const curtain = document.querySelector("#server-startup")!;
+      const fade = new MutationObserver(() => {
+        if (!curtain.classList.contains("is-leaving")) return;
+        fade.disconnect();
+        note(performance.now(), curtain);
+      });
+      fade.observe(curtain, { attributeFilter: ["class"] });
     });
-    // The server wakes for three seconds (the bar creeps), then the startup
-    // steps jump it along.
+    // The server wakes for three seconds (the bar creeps), and longer where
+    // the page draws few frames, then the startup steps jump it along.
     await page.waitForTimeout(3000);
+    await page.waitForFunction(
+      () => (window as any).__gaitFrames.length > 30,
+      null,
+      { timeout: 30_000 },
+    );
     await page.evaluate(() => (window as any).__releaseStartup());
     await enterHub(page);
     const frames: {

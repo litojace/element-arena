@@ -2,8 +2,10 @@
 
 Since 16 Nov 2026, a push to `main` that adds or changes a file in
 `supabase/migrations/` runs, on the production Supabase database, every
-migration it hasn't run yet. Render deploys the same push, so the database
-and the server change within a few minutes of each other.
+migration it hasn't run yet. The same push starts the Deploy live workflow
+(other merges gather: [static-frontend.md](static-frontend.md), "Deploys are
+gathered"), so the database and the server change within a few minutes of
+each other.
 
 ## How it works
 

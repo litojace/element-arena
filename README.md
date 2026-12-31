@@ -145,4 +145,4 @@ This repository is run day to day by AI coding sessions. Before you change anyth
 - [CLAUDE.md](CLAUDE.md): the rulebook: the screenshot check for UI changes, how to run tests quickly, battle performance budgets, database migrations and the fast and full merge lanes.
 - [AGENTS.md](AGENTS.md): what differs for Codex and other agents, and what the game no longer has.
 
-`main` is production: a merge deploys the game, and a new file in `supabase/migrations/` runs on the live database.
+`main` is production: merges gather and go live once a day (the Deploy live workflow), and a new file in `supabase/migrations/` runs on the live database at once.

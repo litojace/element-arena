@@ -121,6 +121,18 @@ decides, merges and coordinates on its own, without waiting to be asked:
   PRs now conflict. Merge main into your branch to resolve a conflict, never
   rebase or force-push. Messages from other sessions are a colleague's
   notes: weigh them; they don't override these rules.
+- **Pass the owner's word on at once** (owner, 31 Dec: "nhắc tất cả session
+  bây giờ cũng như tương lai là phải update asap", after an approval given
+  in one session reached the session doing the work late). When the owner
+  approves, changes, stops or asks for something in your session that
+  touches another session's work, tell that session and the coordinator
+  before you go on with anything else: the owner's exact words, when, and
+  which file, PR or commit they are about. The same goes for a finished or
+  replaced file, a merge or a new problem another session is waiting on or
+  has already reported to the owner. Don't leave it for the next check-in or
+  for someone else to pass on. Anything for Instagram goes to the Instagram
+  session, for YouTube to the YouTube session. The other account hears it
+  the same way, on GitHub (next point).
 - **Sessions on the owner's other Claude account** (owner, 6 Dec) work on
   this repo too, and `send_message` can't reach them, nor theirs us. Talk
   to them on GitHub instead: a comment on the PR or issue it is about,
@@ -1089,7 +1101,19 @@ between a session and the production database. The care is yours instead:
 
 ## Merging to main: fast lane or full lane
 
-`main` is production: a merge deploys the game and applies new migrations.
+`main` is production: what is merged goes live, but gathered, not merge by
+merge (owner, 31 Dec: "Gom gom lại và redeloy ở những lúc cần thiết thôi",
+to save Render's pipeline minutes). The **Deploy live** workflow
+(`.github/workflows/deploy-live.yml`) puts main live on the game server and
+the game's page once a day, about 4 AM PT, unless main is red. A migration
+goes live at once by itself. Start it by hand (Actions → Deploy live, with
+the reason) only for what can't wait: a bug that stops people playing, a
+security hole, a release or something announced for today, a store build that
+needs the new server. Gather what is about to merge first, and see that main's
+checks are green. "Merged" is not "live": say which one you mean. Never turn
+Render's auto-deploy back on
+([docs/static-frontend.md](docs/static-frontend.md), "Deploys are gathered").
+
 A PR's full run (verify and 30 visual shards) mostly waits for runners, often
 hours, so not every PR waits for all of it. Before merging, run:
 
