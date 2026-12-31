@@ -7,6 +7,7 @@ import { petLayers, type PetView } from "../../apps/client/src/pets/pet-art";
 import { topMoveOf } from "../../apps/client/src/pets/pet-rig";
 import { designOf } from "../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../apps/client/src/pet-redesign/registry";
+import { drawAsTheGameDoes } from "./pet-cast";
 
 // The skins designed whole for the 2.0 bodies (pet-redesign/looks,
 // docs/pets-2-0-looks.md).
@@ -15,7 +16,7 @@ const LOOKS = PET_SPECIES_IDS.flatMap((species) =>
   Object.keys(designOf(species, "new")!.looks ?? {}),
 );
 
-afterEach(() => PET_SPECIES_IDS.forEach((s) => usePetDesign(s, null)));
+afterEach(drawAsTheGameDoes);
 
 describe("a pet's 2.0 look", () => {
   it("is listed under a skin of its own species", () => {

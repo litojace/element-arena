@@ -278,6 +278,8 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /** Its head bowed, brow first: degrees, side on. A villager's only. */
+  nod?: number;
   /**
    * It holds out what is in its near paw: that arm swings `by` radians from
    * `at` ms on, and back by `until`; without one it stays out, in the still

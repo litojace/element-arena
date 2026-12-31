@@ -12,7 +12,7 @@ import {
   trickPose,
   type PetTrick,
 } from "../../apps/client/src/pets/pet-rig";
-import { designOf, PET_CAST } from "../../apps/client/src/pet-redesign/in-use";
+import { designOf } from "../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../apps/client/src/pet-redesign/registry";
 import { isKept } from "../../apps/client/src/pet-redesign/moves/kept";
 import {
@@ -22,6 +22,7 @@ import {
   type Act,
   type Frame,
 } from "../../scripts/pets/redesign/move-frames";
+import { drawAsTheGameDoes } from "./pet-cast";
 
 /**
  * How a 2.0 pet moves (owner, 30 Dec 2026: "bộ phận này lẹm vô bộ phận khác"):
@@ -147,10 +148,7 @@ const signatures = Object.values(PET_SKIN_BY_ID)
   .map((skin) => ({ skin, trick: petMoves(skin).tap[0]! }));
 
 describe("the pets' 2.0 moves", () => {
-  afterEach(() => {
-    for (const species of PET_SPECIES_IDS)
-      usePetDesign(species, designOf(species, PET_CAST[species]) ?? null);
-  });
+  afterEach(drawAsTheGameDoes);
 
   it.each(PET_SPECIES_IDS)(
     "%s: every limb stays on its joint, clear of the face, in one order",

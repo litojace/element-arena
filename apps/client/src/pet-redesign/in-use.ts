@@ -12,9 +12,9 @@ export type PetCast = "classic" | "new";
  * been fitted to the new bodies (docs/pets-2-0-notes.md).
  */
 export const PET_CAST: Readonly<Record<PetSpecies, PetCast>> = {
-  sproutling: "classic",
-  quillpup: "classic",
-  shellkin: "classic",
+  sproutling: "new",
+  quillpup: "new",
+  shellkin: "new",
 };
 
 const NEW: Readonly<Record<PetSpecies, PetDesign>> = {

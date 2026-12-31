@@ -6,6 +6,7 @@ import {
 import { petLayers, type PetView } from "../../apps/client/src/pets/pet-art";
 import { designOf, PET_CAST } from "../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../apps/client/src/pet-redesign/registry";
+import { drawAsTheGameDoes } from "./pet-cast";
 
 const VIEWS: readonly PetView[] = [
   "front",
@@ -31,13 +32,10 @@ const drafts = Object.values(PET_SKIN_BY_ID).filter(
 );
 
 describe("the pets' 2.0 drawings", () => {
-  afterEach(() => {
-    for (const species of PET_SPECIES_IDS)
-      usePetDesign(species, designOf(species, PET_CAST[species]) ?? null);
-  });
+  afterEach(drawAsTheGameDoes);
 
-  it("the game draws version 1's until every skin is fitted", () => {
-    expect(new Set(Object.values(PET_CAST))).toEqual(new Set(["classic"]));
+  it("are what the game draws, for all three", () => {
+    expect(new Set(Object.values(PET_CAST))).toEqual(new Set(["new"]));
   });
 
   it.each(PET_SPECIES_IDS)(

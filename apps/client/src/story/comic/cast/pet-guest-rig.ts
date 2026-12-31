@@ -221,6 +221,8 @@ class PetGuest implements ComicRig {
       waveOnItsFeet(this.anim.pose, this.species, p);
     this.closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
     if (this.closed) this.anim.pose.eyes.sy = 1;
+    // (The art looks left: its nose goes down as the head turns back.)
+    if (order.nod) this.anim.pose.head.r -= (order.nod * Math.PI) / 180;
     if (this.floats)
       FEET_IN_TURN.forEach((foot, i) => {
         const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
