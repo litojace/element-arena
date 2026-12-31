@@ -11,6 +11,7 @@ import {
   underEndCard,
 } from "../../scripts/instagram/moment-reels/camera";
 import {
+  comesOn,
   jumpsOf,
   playedOn,
   playedRuns,
@@ -31,6 +32,11 @@ import {
 import { captionTop } from "../../scripts/instagram/moment-reels/page";
 import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
 import { saidBy, voiceGraph } from "../../scripts/instagram/moment-reels/voice";
+import {
+  holdsOf,
+  pushed,
+  pushes,
+} from "../../scripts/instagram/moment-reels/push-in";
 import { songFrom } from "../../scripts/instagram/moment-reels/songs";
 import { KEEP } from "../../scripts/instagram/reel-page";
 import type { Reel } from "../../scripts/instagram/moment-reels/reel";
@@ -78,6 +84,9 @@ describe("the edit", () => {
   });
   it("knows where a tick plays, and each stretch once", () => {
     expect(playedOn(shown, 95)).toEqual([5, 13 + 20 + 15 + 35]);
+    // Held before it plays on; the rewind's 60 is not it.
+    expect(comesOn(shown, 60)).toBe(33);
+    expect(comesOn(shown, 700)).toBe(-1);
     expect(playedRuns(reel.edit)).toEqual([[40, 100]]);
     expect(playedRuns([{ play: [5, 9] }, { play: [0, 3] }])).toEqual([
       [0, 3],
@@ -214,6 +223,31 @@ describe("the client's patches for a film", () => {
   });
 });
 
+describe("a hold", () => {
+  const shown = shownFrames(reel.edit);
+  const where = shots.map(() => [spot("p1", 700, 440), spot("p2", 900, 440)]);
+  const all = pushes(shown, { whole: WHOLE, shots }, where, 40);
+  it("closes in from its first frame to its last, and eases back", () => {
+    expect(holdsOf(shown)).toEqual([{ from: 33, to: 48 }]);
+    const scale = all.map((p) => p.scale);
+    expect(scale[32]).toBe(1);
+    for (let f = 33; f < 48; f++)
+      expect(scale[f], `frame ${f}`).toBeGreaterThan(scale[f - 1]);
+    expect(scale[47]).toBeCloseTo(1.06);
+    for (let f = 48; f < 62; f++)
+      expect(scale[f], `frame ${f}`).toBeLessThan(scale[f - 1]);
+    expect(scale[62]).toBe(1);
+    const steps = scale.slice(1).map((v, i) => Math.abs(v - scale[i]));
+    expect(Math.max(...steps)).toBeLessThan(0.01);
+  });
+  it("closes in between the two fighters", () => {
+    expect(all[40].x).toBeCloseTo(PICTURE.width / 2);
+    const there = { x: all[47].x, y: all[47].y, width: 10, height: 10 };
+    expect(pushed(there, all[47])).toMatchObject({ x: there.x, y: there.y });
+    expect(pushed(there, all[47]).width).toBeCloseTo(10.6);
+  });
+});
+
 describe("the song", () => {
   it("opens its bar on the knockout, to the frame", () => {
     // Frames 0-9, back 10-12, 40-59 at 13-32, held 33-47, 60 at frame 48.
@@ -307,8 +341,10 @@ describe.each(Object.keys(REELS))("the Reel %s", (name) => {
   it("gives every line time to be read twice, one at a time in its place", () => {
     for (const c of it_.captions) {
       const words = c.text.split(/\s+/).length;
+      // The first line is on the cover too, before the film starts.
+      const each = c.at === 0 ? 0.32 : 0.4;
       expect(c.until - c.at, c.text).toBeGreaterThanOrEqual(
-        Math.max(1.3, words * 0.4),
+        Math.max(1.3, words * each),
       );
       expect(c.until, c.text).toBeLessThanOrEqual(it_.endCard);
       for (const o of it_.captions)
@@ -320,7 +356,7 @@ describe.each(Object.keys(REELS))("the Reel %s", (name) => {
     }
   });
   it("puts no line on the count, and none under it before it shows", () => {
-    const first = it_.counter && playedOn(shown, it_.counter.ticks[0])[0] / FPS;
+    const first = it_.counter && comesOn(shown, it_.counter.ticks[0]) / FPS;
     for (const c of it_.captions.filter((c) => c.place !== "low"))
       expect(captionTop(it_, c) > KEEP.top, c.text).toBe(
         first !== undefined && c.until > first,

@@ -28,6 +28,7 @@ import { partAt, type Part, type Store } from "./end-card";
 import { overlays, type Filmed, type Overlay } from "./overlay";
 import { partNames, place, reelPage } from "./page";
 import { FPS, OUT, PICTURE, WARM_UP } from "./plan";
+import { pushed, pushes, type Push } from "./push-in";
 import { reelOf } from "./reels";
 
 const [name, storeArg = "instagram"] = process.argv.slice(2);
@@ -41,6 +42,12 @@ const read = <T>(file: string): T =>
 const filmed = read<Filmed>(`raw/${name}-camera.json`);
 const where = read<Spot[][]>(`dumps/${name}-spots.json`).slice(WARM_UP);
 const frames = overlays(reel, filmed);
+const pushedBy = pushes(
+  frames.map((now) => now.shown),
+  filmed,
+  where,
+  reel.take.from,
+);
 
 type Shots = { of: (tick: number) => Buffer; done: () => void };
 
@@ -83,15 +90,24 @@ async function show(page: Page, now: Overlay, f: number, shot: Buffer) {
     img.src = `data:image/*;base64,${shot}`;
     await img.decode();
   }, shot.toString("base64"));
-  const { shown: _, end, ...rest } = now;
+  const { shown: _, end, mark, ...rest } = now;
+  const push = pushedBy[f];
   const parts = Object.fromEntries(
     partNames.map((part) => [part, partAt(part, end)]),
   ) as Record<Part, number>;
-  await page.evaluate(place, { ...rest, parts, sway: swayAt(f) });
+  await page.evaluate(place, {
+    ...rest,
+    ...(mark && {
+      mark: { ...mark, ...pushed({ ...mark, width: 0, height: 0 }, push) },
+    }),
+    parts,
+    sway: swayAt(f),
+    push,
+  });
 }
 
 /** What of the overlay lies over a fighter on this frame. */
-async function covered(page: Page, now: Overlay) {
+async function covered(page: Page, now: Overlay, push: Push) {
   const over = await page.$$eval("[data-over]", (els) =>
     els
       .filter((el) => {
@@ -107,7 +123,9 @@ async function covered(page: Page, now: Overlay) {
   const at = now.shown.tick - reel.take.from;
   return over.flatMap(({ what, box }) =>
     where[at]
-      .filter((s) => overlaps(box, bodyIn(s, filmed.shots[at], filmed.whole)))
+      .filter((s) =>
+        overlaps(box, pushed(bodyIn(s, filmed.shots[at], filmed.whole), push)),
+      )
       .map((s) => `"${what}" over ${reel.take.names[Number(s.id[1]) - 1]}`),
   );
 }
@@ -127,7 +145,7 @@ try {
   for (const [f, now] of frames.entries()) {
     if (stills && !stills.includes(f)) continue;
     await show(page, now, f, film.of(now.shown.tick));
-    for (const clash of await covered(page, now))
+    for (const clash of await covered(page, now, pushedBy[f]))
       clashes.set(clash, [...(clashes.get(clash) ?? []), f]);
     const png = await page.screenshot(
       stills

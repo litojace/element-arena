@@ -8,7 +8,8 @@ import { KEEP } from "../reel-page";
 import { LOGO, PARTS, endCard, type Part, type Store } from "./end-card";
 import type { Overlay } from "./overlay";
 import { FPS, PICTURE } from "./plan";
-import { playedOn, shownFrames } from "./edit-list";
+import { comesOn, shownFrames } from "./edit-list";
+import type { Push } from "./push-in";
 import type { Caption, Reel } from "./reel";
 
 const INK = "#1b1530";
@@ -34,7 +35,7 @@ export function captionTop(reel: Reel, { place, until }: Caption) {
   if (place === "low") return WORDS.low;
   const first =
     reel.counter &&
-    playedOn(shownFrames(reel.edit), reel.counter.ticks[0])[0] / FPS;
+    comesOn(shownFrames(reel.edit), reel.counter.ticks[0]) / FPS;
   return (
     KEEP.top + (first !== undefined && until > first ? WORDS.underCount : 0)
   );
@@ -67,10 +68,12 @@ ${captions}
 ${endCard(store)}`;
 }
 
-/** What `place` is told: the overlay, the end card's parts, the mark's sway. */
+/** What `place` is told: the overlay, the end card's parts, the mark's sway,
+ * how the filmed frame closes in. */
 export type Placed = Omit<Overlay, "shown" | "end"> & {
   parts: Record<Part, number>;
   sway: number;
+  push: Push;
 };
 
 /** Runs in the page: puts one frame's overlay in its place. */
@@ -96,6 +99,9 @@ export function place(now: Placed) {
     );
   }
   el("back").setAttribute("opacity", String(now.rewind * 0.95));
+  const { x, y, scale } = now.push;
+  el("shot").style.transformOrigin = `${x}px ${y}px`;
+  el("shot").style.transform = scale === 1 ? "" : `scale(${scale})`;
   el("shot").style.filter = now.rewind ? "saturate(.45) brightness(.92)" : "";
   for (const [part, k] of Object.entries(now.parts)) {
     const div = document.querySelector<HTMLElement>(`[data-part="${part}"]`);

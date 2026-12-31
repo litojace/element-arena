@@ -131,7 +131,8 @@ export function filmed(
   return shots;
 }
 
-const eased = (t: number) => {
+/** 0 to 1, soft at both ends. */
+export const eased = (t: number) => {
   const k = Math.max(0, Math.min(1, t));
   return k * k * (3 - 2 * k);
 };

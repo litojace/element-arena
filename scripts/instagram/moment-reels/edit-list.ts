@@ -57,6 +57,11 @@ export function playedRuns(edit: Piece[]): [from: number, to: number][] {
 export const playedOn = (shown: Shown[], tick: number) =>
   shown.flatMap((s, f) => (s.how === "played" && s.tick === tick ? [f] : []));
 
+/** The Reel's first frame that shows a tick, held or played: never one of the
+ * rewind's. -1 when none does. */
+export const comesOn = (shown: Shown[], tick: number) =>
+  shown.findIndex((s) => s.how !== "back" && s.tick === tick);
+
 /** Cuts inside the fight: frames whose picture does not follow on. */
 export const jumpsOf = (shown: Shown[]) =>
   shown.flatMap((s, f) => {

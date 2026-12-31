@@ -54,12 +54,17 @@ the end card.
 | `page.ts`, `end-card.ts`  | How that looks                                       |
 | `clear.ts`, `draw.ts`     | Draws the frames, and checks nothing covers fighters |
 | `sound.spec.ts`, `cut.ts` | The sound; the finished file                         |
+| `push-in.ts`              | A held frame closes in a little, so it looks meant   |
 | `songs.ts`                | Each Reel's song, a bar of it on the knockout        |
 | `voice.ts`                | The narrator over the sound                          |
 
 Every Reel has its own song, never the last one's: `song` says which bar opens on
 which tick, best a bar where the band comes back, on the knockout. The recording
 is `$REEL_OUT/songs/<name>.m4a`, from the game's music folder.
+
+A hold is never a still picture, which reads as lag: it closes in on the fighters
+and eases back out after, and what changes in the words (a count going up)
+changes on its first frame.
 
 `voice` puts a recorded take's lines on the film's clock; the take is
 `$REEL_OUT/voice/<take>.mp3`. A Reel has to work without sound, so a line never
