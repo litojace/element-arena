@@ -189,6 +189,29 @@ payout. Only a story stage pays them, so no other match has the row.
   (`paintSpireFloor` without its `runeRing`).
 - A title is always read through `titleName`, as in the Wardrobe.
 
+## Celebrate once, then wave
+
+A finished match's champion celebrates once, whole, and then stands still and
+only waves (owner, 31 Dec 2026: "ăn mừng xong rồi đứng yên vãy tay thôi"). It
+used to hold the end of its victory in a loop for as long as the screen was
+open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for by this
+stage alone (`AnimationPose.settles`), the same in every mode:
+
+- **A win:** its victory (a worn or a skin's own scene to its last moment),
+  0.8 s back to standing, a breath, then three slow strokes of one arm and
+  3.4 s of rest, again and again. It smiles as it waves; between waves its eyes
+  are open and blink.
+- **A loss:** its beaten moment, then a smaller wave of two strokes, seldomer,
+  with its everyday face and its head a little low.
+- **What it waves with** (`FighterRig.wavesWith`): an arm that holds nothing
+  up, better one drawn raised; a fin or a tentacle beats where it is; Mystowl,
+  who has no arms, opens its wings.
+- Nothing moves the feet, the body or the shadow: only the breathing, the
+  blink and the tail of every day. Low and Reduce motion keep their stills.
+
+`tests/unit/calm-ending.test.ts` (every champion),
+`tests/visual/results-calm.spec.ts`; filmed with `scripts/results-clip/`.
+
 ## The shade behind the words
 
 The words stand in shade, not on a black panel (owner, 25 Dec 2026: "phần
