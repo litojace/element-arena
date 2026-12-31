@@ -48,12 +48,20 @@ scene is shown for a yes.
 | 4     | 21–26  | locked       | 3.7   | 4      | 30 Dec |
 | 5     | 27–31  | locked       | 3.2   | 3      | 30 Dec |
 | 6     | 32–39  | locked       | 2.5   | 4      | 30 Dec |
-| 7     | 40–43b | shown        | 4     | 4      |        |
-| 8     | 44–47  | shown        | 3.5   | 3      |        |
-| 9     | 48–52  | shown        | 2.5   | 2      |        |
-| 10    | 53–57  | shown        | 2     | 1      |        |
-| 11    | 58–62  | being filmed | 1.5   | 0      |        |
-| 12    | 63–64  | being filmed | 1     | 0      |        |
+| 7     | 40–43b | locked       | 4.5   | 5      | 30 Dec |
+| 8     | 44–47  | shown        | 6     | 6      |        |
+| 9     | 48–52  | being filmed | 4     | 3      |        |
+| 10    | 53–57  | being filmed | 3     | 3      |        |
+| 11    | 58–62  | being filmed | 2     | 1      |        |
+| 12    | 63–64  | being filmed | 1.5   | 2      |        |
+
+What comes next (30 December, evening): scene 8 waits for the owner's yes.
+Scenes 9 and 10 round 4: film 54, 51, 56, look at the bite and the box, run the
+checks, show the council, then the lead. Scenes 11 and 12: film 62 and 63. Then
+the new spoon and the chestnut's one size in scenes 2 to 6: film 26, 33, 35, 36,
+37, 39, 10 to 14, 16, 20, 27, 29b, 30, 31 (21 to 25b and 38 are filmed), a strip
+of the spoon in motion to the lead first, compare with the locked files, lock
+again.
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that

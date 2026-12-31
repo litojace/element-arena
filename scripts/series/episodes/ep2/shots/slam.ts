@@ -4,6 +4,7 @@ import { tailBetween } from "../../../engine/tail-moves";
 import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import type { Actor } from "../cast/actors";
+import { bodyGettingUp, legsGettingUp, PAWS_BESIDE } from "../cast/getting-up";
 import { leansBack, tilts } from "../cast/leaning";
 import { holdsBehind, pushesFromBehind } from "../cast/push-poses";
 import { overThem } from "../clips/lenses";
@@ -75,11 +76,7 @@ const FLOUR_RING = {
 } as const;
 /** Seconds after the bang: it looks at the paw the spoon was in, then up. */
 const ITS_PAW = { looks: 1.16, up: 1.41 } as const;
-const AT_REST = [
-    arm("armL", { upper: 30, fore: 14 }),
-    arm("armR", { upper: 40, fore: 24 }),
-  ],
-  EMPTY_PAW = FRONT.shrugs;
+const EMPTY_PAW = FRONT.shrugs;
 function cindrakeAt(age: number): Actor {
   const still = pushesFromBehind(PUSHED[33]);
   if (age <= 0) return still;
@@ -88,6 +85,8 @@ function cindrakeAt(age: number): Actor {
     k = clamp(away / (takes - PRESSED)),
     slid = 1 - (1 - clamp((age - takes) / slides.takes)) ** 2,
     lands = bump(age, takes - 0.03, takes + 0.17),
+    /** How far it is on its seat, as it sits in 39. */
+    sits = ease(k, SITS_FROM, 1),
     looks = ease(age, ITS_PAW.looks, ITS_PAW.looks + 0.14),
     looksUp = ease(age, ITS_PAW.up, ITS_PAW.up + 0.14);
   return {
@@ -102,7 +101,7 @@ function cindrakeAt(age: number): Actor {
       up: mix(still.at.up, 0, k),
     },
     // (Under its feet in the air, under its seat on the floor.)
-    shadowOff: { x: -0.19 * k, y: -0.09 * k },
+    shadowOff: { x: -0.1 * k, y: -0.05 * k },
     lifted: 4 * high * k * (1 - k),
     ...(age < LETS_GO ? { spoon: { arm: "armR", turn: 98 } } : {}),
     // Flung out, before its wings; then the one that held the spoon comes up
@@ -111,17 +110,18 @@ function cindrakeAt(age: number): Actor {
       age < turns
         ? still.arms
         : turning(
-            turning(both(FRONT.startled), AT_REST, ease(age, 0.6, 0.85)),
-            [AT_REST[0], arm("armR", EMPTY_PAW)],
+            turning(both(FRONT.startled), PAWS_BESIDE, ease(age, 0.6, 0.85)),
+            [PAWS_BESIDE[0], arm("armR", EMPTY_PAW)],
             looks,
           ),
     tail: tailBetween(TAILS.streams, TAILS.low, ease(k, 0.7, 1)),
     flame: 0.85,
     // (Its legs come forward before it lands on its seat.)
-    ...(k > SITS_FROM ? { sits: ease(k, SITS_FROM, 1) } : {}),
+    ...(sits > 0 ? { sits, legs: legsGettingUp(1 - sits) } : {}),
     gaze: looksUp > 0.5 ? "up" : looks > 0.5 ? "down-right" : undefined,
     rim: { from: 160, wide: 50, color: "#ffb347", power: bump(age, 0, 1) },
     act(s) {
+      bodyGettingUp(s, "cindrake", 1 - sits);
       // (The flash and the push squeeze its eyes shut: it turns in the air
       // behind that.)
       s.shut(shutFrom(age, PRESSED, turns + 0.05));
