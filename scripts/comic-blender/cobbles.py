@@ -29,8 +29,9 @@ def cells(x0, x1, y0, y1, size, seed, loose=0.24):
             yield [corner(i, j, k) for k in range(6)]
 
 
-def street(name, tones, joint, seen, area, size=0.26, seed=3, index=None, gap=0.012):
-    """`area`: x0, x1, y0, y1; `seen(x, y)`: leave out what nobody sees."""
+def street(name, tones, joint, seen, area, size=0.26, seed=3, index=None, gap=0.012, joints=True):
+    """`area`: x0, x1, y0, y1; `seen(x, y)`: leave out what nobody
+    sees or needs; `joints`: lay what lies between them too."""
     s = Shape(name, seed)
     stuff = [hue(tone, mottle=0.2, grain=16, bump=0.45, worn=0.45) for tone in tones]
     for corners in cells(*area, size, seed):
@@ -42,6 +43,8 @@ def street(name, tones, joint, seen, area, size=0.26, seed=3, index=None, gap=0.
         p = p + away * (gap / np.maximum(np.hypot(*away.T), 1e-6))[:, None]
         stone(s.use(s.rnd.choice(stuff)), p, s.rnd.uniform(-0.007, 0.007), edge=0.017)
     kit.stand(s.mesh(), (0, 0, 0), index=index)
+    if not joints:
+        return
     s = Shape(name + "-joints").use(hue(joint[0], second=joint[1], mottle=0.35, grain=40, bump=0.8, worn=0, vary=0))
     s.box(((area[0] + area[1]) / 2, (area[2] + area[3]) / 2, -0.032), (area[1] - area[0], area[3] - area[2], 0.03), 0.001)
     kit.stand(s.mesh(), (0, 0, 0), index=index)
