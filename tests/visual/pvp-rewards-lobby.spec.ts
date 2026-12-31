@@ -207,6 +207,8 @@ test("a bar of light and a spark cross Golden Hour's tag, none with Reduce motio
   await open(page, CASES[0].at, SIZES[0]);
   expect(await seen()).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // The sweep under way ends; none comes after it.
+  await expect(page.locator("#lobby-golden")).not.toHaveClass(/is-glinting/);
   await page.waitForTimeout(1_000);
   expect(await seen()).toBe(false);
 });

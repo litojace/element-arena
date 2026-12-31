@@ -150,7 +150,9 @@ for (const size of SIZES)
         await page.locator('[data-premiere="lobby"]').click();
         await expect(film).toHaveCount(0);
         // The card is there, still new: they haven't been to see it.
-        await expect(page.locator(".story-card .item-new")).toBeVisible();
+        await expect(
+          page.locator(".story-card .stp-poster .item-new"),
+        ).toBeVisible();
         await openLobby(page);
         await expect(page.locator(".story-card")).toBeVisible();
         await page.waitForTimeout(4000);
