@@ -55,3 +55,7 @@ The glass screens, the mosaic and the neutral floor are right and stay.
 3. **The pier on the bed line carries the glasshouse** in the 45 px the middle
    shot shows: a green iron bracket, a colored glass lantern or a quarter arch.
 4. **The mosaic's wave turns its corners cleanly:** look at 4x.
+5. **Straight lines:** use the shared brush's setting against drift
+   ([modeled-courts.md](../../modeled-courts.md), "Built things are straight")
+   once its name is posted on #320. If it isn't there by the make, make without
+   it and tell the coordinator: the straight version comes before the owner looks.

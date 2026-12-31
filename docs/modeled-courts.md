@@ -264,6 +264,15 @@ fallen walls block by block (`raid_coliseum/flank_plan.py`, drawn by
 (`raid_sun_atrium/beds.py`). Where nothing on a floor is solid, nothing on it
 may look like a wall either.
 
+**Built things are straight.** Walls, iron, panes, tiles, slabs, rails and
+mosaic lines are painted straight; only leaves, rock and sand may waver (owner,
+31 Dec 2026, on wavy lines in a room: "nét ... bị cong cong quằng quện, lỗi
+render hả"). The waver comes from the shared brush, which drifts every picture a
+little (`drift` in `scripts/trail-blender/paint.py`). A new model turns that off
+with the brush's one setting for it, not a second one of its own. Look at the
+long edges at 4x before a picture goes out. The coliseum was approved with the
+drift and keeps its pictures.
+
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
 
