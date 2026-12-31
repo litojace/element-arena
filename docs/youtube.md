@@ -11,6 +11,11 @@ kids; 2.0's pictures wait for 2.0.
 What may be said and shown is the same as on Instagram: the rules at the top
 of [instagram.md](instagram.md), and "Reels first" there.
 
+**The lead session approves the words** (owner, 31 Dec, about 1:45 PM PT:
+"những caption cho reel trên các nền tảng thì m tự duyệt, đừng hỏi t, vì m
+rành hơn t"): send it each title and description, never the owner. Films,
+covers and going public still need the owner's own yes.
+
 **American English, never British** (owner, 27 Dec), in every title,
 description and caption. If an upload ever states its language, it is `en-US`.
 
@@ -136,8 +141,8 @@ Reels are on the channel, posted by hand: never send them again.
 3. Saves `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and
    `YOUTUBE_REFRESH_TOKEN` in the repository's Settings → Secrets and
    variables → Actions. Never in a chat.
-4. For each video: says yes to that film and its words, and answers whether it
-   is made for kids. The yes says who will see it: only us, or everyone.
+4. For each video: says yes to that film, and answers whether it is made for
+   kids (the lead session approves its words). The yes says who will see it: only us, or everyone.
    Making a private video public later is a yes of its own.
 
 When `check` says `invalid_grant`, the refresh token has ended: steps 1 to 3
