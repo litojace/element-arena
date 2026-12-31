@@ -61,6 +61,15 @@ const HOOD: Record<
     rest: "C25.4 49.4 24.4 48 25 46C28 34 37 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
   },
 };
+/** The two horns, set on the hood; from behind they stand past its back. */
+const horns = (p: BodyPaint, view: BodyView) =>
+  view === "side"
+    ? put(horn(p, 1), 56, 33, { turn: 24, sx: 1.04 })
+    : put(horn(p, 1), 33.4, 35, {
+        turn: -18,
+        sx: view === "front" || view === "back" ? -1 : -0.86,
+        sy: 1,
+      }) + put(horn(p, 2), 66.6, 35, { turn: 18 });
 function hood(p: BodyPaint, view: "front" | "front3q" | "side") {
   const { x, k, lean, edge, rest } = HOOD[view];
   const m = 50 + lean;
@@ -74,20 +83,12 @@ function hood(p: BodyPaint, view: "front" | "front3q" | "side") {
       1.1,
       0.9,
     );
-  const horns =
-    view === "side"
-      ? put(horn(p, 1), 56, 33, { turn: 24, sx: 1.04 })
-      : put(horn(p, 1), 33.4, 35, {
-          turn: -18,
-          sx: view === "front" ? -1 : -0.86,
-          sy: 1,
-        }) + put(horn(p, 2), 66.6, 35, { turn: 18 });
   const ridge =
     view === "side"
       ? plate(49, 29.4, 5.4, 10.4) + plate(39.4, 34, 4.8, 8.6)
       : plate(m, 30.4, 5.4, 12) + plate(m, 38.6, 4.8, 9);
   return put(
-    horns +
+    horns(p, view) +
       form(
         p,
         `hood-${view}`,
@@ -150,7 +151,7 @@ const WINGS: Record<BodyView, readonly (readonly number[])[]> = {
   ],
 };
 /** Small wings, as a hatchling's are. */
-const WING = 0.82;
+const WING = 0.79;
 const wings = (p: BodyPaint, view: BodyView) =>
   WINGS[view]
     .map(([x, y, turn, sx, sy], i) =>
@@ -294,13 +295,20 @@ const draw: LookDraw = (p, view) => {
     return {
       body: { quills: hide(p, view) + plates(p, view), ball: hide(p, view) },
       instead: { tail: spade(p, view) },
+      behind: {
+        quills: put(horns(p, view), view === "back" ? 0 : 2, 0),
+      },
       top: wings(p, view),
     };
   return {
     body: {
       hat: true,
-      quills: spade(p, view) + fan(p, { ...FRILL[view], tone: 0.2 }),
+      quills:
+        (view === "side" ? spade(p, view) : "") +
+        fan(p, { ...FRILL[view], tone: 0.2 }),
     },
+    // Low by its hips, apart from the frill: two small pictures, not one big.
+    behind: view === "side" ? {} : { body: spade(p, view) },
     instead: { earL: "", ...(view === "side" ? {} : { earR: "" }) },
     top: wings(p, view),
     // On its back: behind it from the front, its near one over it in profile.

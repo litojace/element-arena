@@ -3,7 +3,7 @@ import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put, ring, spotOn } from "../around";
 import type { LookDraw, SkinLook } from "../look";
-import { CROWN, domeOf, HAT_AT } from "./dome";
+import { CROWN, domeOf, HAT_AT, pastShell } from "./dome";
 
 const DARK = "#7a4a12";
 const GEMS = ["#3fb8ff", "#5fe0a0", "#ff6f91", "#a98bff"] as const;
@@ -111,7 +111,10 @@ function helm(p: BodyPaint, view: BodyView) {
     ) +
     stroke("M-17 2.4Q0 -5 17 2.4", p.line, 5) +
     stroke("M-17 2.4Q0 -5 17 2.4", "#ffe08a", 2.8) +
-    put(gem(p, 3.4, p.c.trim), m, -3)
+    // (Its ruby is at the brow: none from behind.)
+    (view === "back" || view === "back3q"
+      ? ""
+      : put(gem(p, 3.4, p.c.trim), m, -3))
   );
 }
 
@@ -172,10 +175,12 @@ const draw: LookDraw = (p, view) => {
           put(gem(p, 3.2, GEMS[1]), x + half * 0.76, top + 22);
   return {
     behind: {
-      body: towers
-        .filter((s) => s.z < 0)
-        .map((s) => s.svg)
-        .join(""),
+      body:
+        (pastShell(view, helm(p, view)).body ?? "") +
+        towers
+          .filter((s) => s.z < 0)
+          .map((s) => s.svg)
+          .join(""),
     },
     body: {
       shell: {

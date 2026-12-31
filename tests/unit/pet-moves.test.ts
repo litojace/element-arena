@@ -249,7 +249,7 @@ describe("the pets' 2.0 moves", () => {
     expect(found).toEqual([]);
   });
 
-  it("a part a move keeps fades in and out, never on or off in one frame", () => {
+  it("a part a move keeps grows or fades in and out, never on or off in one frame", () => {
     const found: string[] = [];
     for (const species of ["quillpup", "shellkin"] as const) {
       usePetDesign(species, designOf(species, "new")!);
@@ -258,17 +258,23 @@ describe("the pets' 2.0 moves", () => {
       const act = { name: trick, trick } as const;
       const n = Math.round(secondsOf(act, species) * 25);
       for (const view of ["front", "front3q", "side"] as const) {
-        const last: Partial<Record<string, number>> = {};
+        const last: Partial<Record<string, { shown: number; size: number }>> =
+          {};
         playAct(skin, view, act, n, ({ anim, q }) => {
-          for (const [bone, { shown }] of Object.entries(anim.pose)) {
+          for (const [bone, { shown, sx, sy }] of Object.entries(anim.pose)) {
             // (Lids change places with the open eyes, as a blink does.)
             if (bone.startsWith("eyes")) continue;
-            const by = Math.abs(shown - (last[bone] ?? shown));
+            const size = Math.min(1, sx * sy);
+            const was = last[bone] ?? { shown, size };
+            // One that grows is solid from the start, but tiny.
+            const by =
+              Math.abs(shown - was.shown) *
+              Math.min(was.shown ? was.size : 1, shown ? size : 1);
             if (by > 0.6)
               found.push(
                 `${species} ${view} ${bone} at ${q.toFixed(2)}: ${by}`,
               );
-            last[bone] = shown;
+            last[bone] = { shown, size };
           }
         });
       }

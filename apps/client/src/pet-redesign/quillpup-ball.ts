@@ -84,9 +84,9 @@ export const quillpupKept: NonNullable<PetDesign["kept"]> = (
     },
   ];
 };
-/** The crown's quills come down from the top of the ball, the belly's up from the ground. */
+/** The crown's quills come down from the top of the ball, the belly's from behind its cheeks. */
 const JOINTS = {
-  coatLow: { pivot: [50, 90] as [number, number], parent: "body" as const },
+  coatLow: { pivot: [50, 58] as [number, number], parent: "body" as const },
   coatTop: { pivot: [50, 24] as [number, number], parent: "body" as const },
 };
 export const QUILLPUP_KEPT: KeptJoints = {

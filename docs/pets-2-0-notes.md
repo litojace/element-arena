@@ -180,10 +180,12 @@ Both face us all the way through (`moves/shellkin-moves.ts`,
 - **Tuck:** the head goes straight back into the opening
   (`shellkin-opening.ts`), smaller and darker by as much, the dark being the
   head's own outline; then two eyes blink in there. A hat waits outside.
-- **Curl:** the coat of its back, as its look has it from behind, comes down
-  over the crown and the eyes to the nose, and the quills of its belly come
-  up behind its chin (`quillpup-ball.ts`). Its edge runs from quill tip to
+- **Curl:** the coat of its back, as its look has it from behind, spreads
+  from a tuft at its top over the crown and the eyes to the nose, solid all
+  the way and no wider than the root of how far down it is, so it stays inside
+  the head's outline; the quills of its belly come down from behind its cheeks
+  (`quillpup-ball.ts`). Its edge runs from quill tip to
   quill tip, drawn for each view.
 - **Kept parts** (`moves/kept.ts`) are painted with the pet and shown only by
   a move. `Joint.shown` is how much of one shows (0-1), so it fades in and
-  out. A move cut short by a tap melts into the next (`pets/pose-ease.ts`).
+  out, unless it starts tiny or hidden and grows. A move cut short by a tap melts into the next (`pets/pose-ease.ts`).

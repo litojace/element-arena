@@ -43,10 +43,15 @@ const MASK: Partial<
     eyes: [[36.4, 58.4, 6, 7]],
   },
 };
+/** Where it is, across; from behind it curls the other way. */
+const SWEPT = {
+  ...QUIFF,
+  back3q: { dx: 2, k: -0.95 },
+  back: { dx: 0, k: -1 },
+} as const;
 /** The quiff, swept up into a bolt that curls over at its end. */
 function bolt(p: BodyPaint, view: BodyView) {
-  if (view === "back" || view === "back3q") return undefined;
-  const { dx, k } = QUIFF[view];
+  const { dx, k } = SWEPT[view];
   const c = lit(p.c.accent, 0.2);
   const lock =
     "M30 46.8C27 39 33 32.6 41.6 32.4L38.6 27.6L49.4 27.4L46.8 20.8C50.6 11.6 63.6 10.4 67 18C69.4 24.4 62.4 28.4 58.6 24.6C61.6 24.4 62.2 20.6 59 20C55.4 19.6 54.2 23.4 56.2 26.8L64.6 27.4L60 33C68 34.6 73 40 70 46.8C64 42.6 58 43 55 45.4Q51 50 47.6 45.2Q43 50 39.4 45C36 43 33 44 30 46.8Z";
@@ -171,7 +176,7 @@ const draw: LookDraw = (p, view) => {
     back: cape(p, view) + (behind ? collar(p, view) : ""),
     backOver: behind ? "tail" : undefined,
     body: {
-      quiff: bolt(p, view),
+      quiff: behind ? undefined : bolt(p, view),
       marks:
         mask &&
         fill(mask.band, BLUE) +
@@ -183,6 +188,8 @@ const draw: LookDraw = (p, view) => {
             )
             .join(""),
     },
+    // Its curl stands higher than its coat: it shows past it.
+    behind: behind ? { quills: bolt(p, view) } : {},
     on: behind ? {} : { body: belt(p, view), head: collar(p, view) },
   };
 };

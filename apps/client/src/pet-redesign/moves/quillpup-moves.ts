@@ -1,6 +1,5 @@
 import {
   along,
-  clamp,
   hold,
   hops,
   landed,
@@ -78,13 +77,16 @@ const curl: TrickMove = {
     // Its eyes are shut before the quills are over them.
     shutEyes(P, Math.min(1, c * 2.4));
     P.head.sy *= 1 - 0.05 * c;
-    // Quills seen end on at first, on the ball's far side, then at their
-    // full length as they come round to us.
-    const came = clamp(c / 0.26, 0, 1);
-    P.coatTop.shown = P.coatLow.shown = came;
-    P.coatTop.sy = 0.3 + 0.7 * c;
-    P.coatTop.sx = P.coatLow.sx = 0.8 + 0.2 * Math.sin((c * Math.PI) / 2);
-    P.coatLow.sy = 0.4 + 0.6 * c;
+    // Those of its crown spread from a tuft at its top. No wider than the
+    // root of how far down they are, or they would stick out of the ball.
+    const down = 0.03 + 0.97 * c;
+    P.coatTop.shown = P.coatLow.shown = c > 0 ? 1 : 0;
+    P.coatTop.sy = down;
+    P.coatTop.sx = Math.sqrt(down);
+    P.coatTop.y += 7 * (1 - c);
+    // Those of its belly start behind its cheeks and come down to the ground.
+    P.coatLow.sy = 0.6 + 0.4 * c;
+    P.coatLow.sx = 0.72 + 0.28 * c;
   },
 };
 

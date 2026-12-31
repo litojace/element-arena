@@ -142,16 +142,16 @@ const draw: LookDraw = (p, view) => {
         quills: put(
           `<clipPath id="${p.id("k-fall")}"><path d="M39 90V33Q50 27 61 33V90Z"/></clipPath><g clip-path="url(#${p.id("k-fall")})">${quillRows(dyed(p), FALL, 13.6)}</g>` +
             fill(
-              "M38.6 34Q38 21 50 16.6Q62 21 61.4 34Q56 41 50 36Q44 41 38.6 34Z",
+              "M38.6 34Q38 15 50 10.4Q62 15 61.4 34Q56 41 50 36Q44 41 38.6 34Z",
               lit(BLUE, 0.2),
             ) +
             stroke(
-              "M38.6 34Q38 21 50 16.6Q62 21 61.4 34Q56 41 50 36Q44 41 38.6 34Z",
+              "M38.6 34Q38 15 50 10.4Q62 15 61.4 34Q56 41 50 36Q44 41 38.6 34Z",
               p.line,
               1.7,
             ) +
             stroke(
-              "M50 21V31M44.6 24.6Q42.6 28 43.4 32.6M55.4 24.6Q57.4 28 56.6 32.6",
+              "M50 15.6V31M44.6 21.6Q42.6 28 43.4 32.6M55.4 21.6Q57.4 28 56.6 32.6",
               "#dcebff",
               1.4,
               0.9,
@@ -164,6 +164,8 @@ const draw: LookDraw = (p, view) => {
   const [strap, x, y] = STRAP[view]!;
   return {
     body: { hat: true },
+    // Turned to us, its ears are all under the helm.
+    instead: view === "side" ? {} : { earL: "", earR: "" },
     hat: plume(p, view) + helm(p, view),
     on: {
       body:

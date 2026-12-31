@@ -106,6 +106,11 @@ From far to near:
   under the crown's quills.
 - **On the shell**: towers and marks go round with the shell; one that would
   be half hidden behind the head or another tower is left out.
+- **Taller than its back** (a hat, horns, a curl, a crown): from behind, the
+  part that rises over the shell or the coat still shows, drawn behind it
+  (`pastShell` in `shellkin/dome.ts`, `behind: { quills }` on a Quillpup).
+  `tests/visual/pet-look-behind.spec.ts` measures it: at least half of what
+  rises from the front or side. An exception is listed there with its reason.
 
 `tests/visual/pet-look-overlap.spec.ts` holds every look to it: no piece over
 an eye, a brow or the mouth, none off its place, in five views and nine moves
