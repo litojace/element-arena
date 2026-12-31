@@ -25,7 +25,7 @@ const painted = import.meta.glob<string>("./painted/*.webp", {
   query: "?url",
   import: "default",
 });
-function pictureUrl(name: PictureName | "balloon" | "sky" | "clouds") {
+function pictureUrl(name: PictureName | "balloon" | "sky" | "sea" | "clouds") {
   const url = painted[`./painted/${name}.webp`];
   if (!url) throw new Error(`welcome-deck: no painted picture "${name}"`);
   return url;

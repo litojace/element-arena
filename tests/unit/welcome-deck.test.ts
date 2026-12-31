@@ -56,7 +56,7 @@ describe("the welcome deck's painted pictures", () => {
     const things = SCENE.filter((thing) => typeof thing === "string");
     expect([...things].sort()).toEqual(Object.keys(PICTURES).sort());
     const files = readdirSync(PAINTED_DIR);
-    for (const name of [...things, "balloon", "sky", "clouds"])
+    for (const name of [...things, "balloon", "sky", "sea", "clouds"])
       expect(files).toContain(`${name}.webp`);
   });
   it("were made from today's scripts and layout", () => {
