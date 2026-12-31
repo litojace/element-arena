@@ -3,12 +3,14 @@ import {
   denHooks,
   giftState,
   hubScene,
+  openRosterScreen,
   lobbySpire,
   plaza,
   rosterScreen,
   setHubScene,
   showGift,
   syncHub,
+  termsStageNow,
 } from "../lobby/hub";
 import { $ } from "./dom";
 import { AccountUI } from "../accounts";
@@ -59,7 +61,10 @@ import { toast } from "./toast";
 import { turnPushOff } from "../chat/push-setup";
 import { waitForServer } from "../server-connection";
 import type { AccountWiringDeps as Deps } from "../main";
+import { onHidden } from "./lifecycle";
 import { refreshMail } from "./mail-wiring";
+import { newItems, syncNewItems } from "./new-marks-wiring";
+import { refreshFinishedChapters } from "./story-finished-wiring";
 
 /*
  * What your account's side of the game (accounts.ts, AccountUI) asks of
@@ -71,6 +76,7 @@ import { refreshMail } from "./mail-wiring";
 
 // main.ts's part, bound once by bindAccountWiring.
 let announcements!: Deps["announcements"],
+  audio!: Deps["audio"],
   backgroundExit!: Deps["backgroundExit"],
   chat!: Deps["chat"],
   guide!: Deps["guide"],
@@ -79,8 +85,11 @@ let announcements!: Deps["announcements"],
   roomInvites!: Deps["roomInvites"],
   socket!: Deps["socket"];
 export function bindAccountWiring(deps: Deps) {
+  // Away right after a tap: what was put on is saved all the same.
+  onHidden(() => accountsUI?.wardrobe.leave());
   ({
     announcements,
+    audio,
     backgroundExit,
     chat,
     guide,
@@ -100,6 +109,8 @@ let densShown = "";
 export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
   return {
     selectedCharacter: () => selected,
+    fighterPage: (id) => openRosterScreen(id),
+    newItems: newItems(),
     giftState,
     openGift: () => showGift(true),
     reportPhoto: (photo, name) => reportPhoto(photo, name),
@@ -201,6 +212,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       void watchRoom(code);
     },
     notify: toast,
+    bought: () => audio.menu("buy"),
     announce: (list) => announcements.receive(list),
     beforeSignOut: async () => {
       roomInvites.clear();
@@ -236,7 +248,16 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
         .then(() => {
           // A sign-out/auth switch cancels older attempts. Token refreshes keep
           // this attempt and connect with the latest token in socket.auth.
-          if (!replacedAccount && authConnectionAttempt === attempt)
+          // Not while connecting already: every start announces the login
+          // twice, and the second (onToken) connects before this wait ends.
+          // Another connect() then sends the CONNECT again, and when it comes
+          // after the first was accepted, Socket.IO closes the connection: a
+          // second of "Connection lost" as the game opens (24 Dec 2026).
+          if (
+            !replacedAccount &&
+            authConnectionAttempt === attempt &&
+            !socket.active
+          )
             socket.connect();
         })
         .catch(() => {
@@ -259,6 +280,10 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).
       refreshMail();
+      // The NEW marks, likewise (new-marks-wiring.ts).
+      syncNewItems();
+      // The Story chapters they finished, likewise (story-finished-wiring.ts).
+      void refreshFinishedChapters();
       rosterScreen?.refresh();
       // The account's level arrived: the iPhone app offer may be due (from level 2).
       iphoneAppOffer.sync();
@@ -274,15 +299,17 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
         accountsUI ? (lobbySpire()?.key ?? null) : null,
         // The pet that stands with your fighter (Take along in the Shop).
         accountsUI?.companion ?? null,
+        // Whether the front door still waits on the Terms.
+        termsStageNow(),
       ]);
-      // Your den, and the one the server has (accounts.ts chooseDen): only
+      // Your den, and the one the server has (wearing/wardrobe.ts): only
       // the Lobby's stage and what your party is told follow them, so a den
       // tapped in the picker changes those in place. The whole menu drawn
       // again for it was most of the wait between the tap and the den
       // (owner, 9 Dec: switching dens had a delay).
       const dens = JSON.stringify([
         accountsUI?.dens ?? null,
-        accountsUI?.denSaved ?? null,
+        accountsUI?.wardrobe.dens.saved?.den ?? null,
       ]);
       const denChanged = dens !== densShown;
       densShown = dens;

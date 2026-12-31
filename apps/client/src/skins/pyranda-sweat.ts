@@ -125,9 +125,10 @@ const GLYPHS: Record<string, Glyph> = {
   "pyranda-afterburner": (p) =>
     shape(DROP, "#5ff6ff", p) + SHINE + ink("M1 -3V1.5L3 3", "#1a8fa0", 1.2),
   // ---- Legendary.
-  // Cinder Medic: a medic's drop with its cross.
+  // Cinder Medic: a warm drop with the crew medics' heart.
   "pyranda-nova-vanguard": (p) =>
-    shape(DROP, "#ff5a4a", p) + ink("M-2.6 1.2H2.6M0 -1.4V3.8", "#ffffff", 2),
+    shape(DROP, "#ff5a4a", p) +
+    `<path d="M0 5Q-3.8 2.2 -3.2 -.4Q-1.8 -2.4 0 -.2Q1.8 -2.4 3.2 -.4Q3.8 2.2 0 5Z" fill="#fff3d6" stroke="none"/>`,
   // Spice Raider: a gold doubloon.
   "pyranda-sky-pirates": (p) =>
     dot(0, -1, 6.5, "#ffcc3a", DARK(p)) +
@@ -208,6 +209,9 @@ const HALO: Record<string, string> = {
   "pyranda-grand-prix": "#7fb8ff",
 };
 
+/** Without a halo: its costume has its one light elsewhere (its tail's flame). */
+const NO_HALO = new Set(["pyranda-fireside-knit"]);
+
 /** Where a skin's own ornament sits on the temple, its glyph moves clear of it. */
 const NUDGE: Record<string, [number, number]> = {
   // Gunbam's round hair ornament covers the temple.
@@ -236,7 +240,7 @@ export function pyrandaSweat(
   return at(
     x + dx,
     y + dy,
-    (halo
+    (halo && !NO_HALO.has(skin!)
       ? dot(0, -1, 10.5, light, ' opacity=".28" stroke="none"') +
         dot(0, -1, 7.5, light, ' opacity=".3" stroke="none"')
       : "") +

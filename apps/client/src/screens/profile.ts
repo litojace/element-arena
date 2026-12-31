@@ -3,22 +3,23 @@ import { focusForTyping } from "../screen-pin";
 import { parse, patch } from "../ui/patch";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 import {
-  DELETE_WORD,
   profileMarkup,
   profileView,
   type ProfileData,
   type ProfileTab,
   type ProfileView,
 } from "./profile-view";
-import { esc } from "../ui/components";
+import { friendAvatarLocked } from "./avatar-picker";
+import { AVATAR_BY_ID } from "../../../../packages/shared/src/avatars";
 import { sharePlayerCard } from "./profile-card";
 import { historyController, type HistoryQuery } from "./match-history";
 import type { MatchHistory } from "../../../../packages/shared/src/accounts";
-import {
-  checkName,
-  NAME_CHANGE_DAYS,
-} from "../../../../packages/shared/src/accounts";
+import { checkName } from "../../../../packages/shared/src/accounts";
+import { nameBill, nameConfirm } from "./name-change";
+import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
+import { showRoad } from "./mastery/mastery-tab";
+import { DELETE_WORD, saysDelete } from "./delete-account-form";
 import "./profile.css";
 import "./match-history.css";
 
@@ -34,12 +35,19 @@ export interface ProfileHooks {
   data(): ProfileData;
   /** Wear your own picture (a file from the device); resolves once worn. */
   photo(file: File): Promise<void>;
-  /** Wear a library avatar; resolves once data() shows it. */
+  /** Wear a library avatar: data() has it at once; rejects if refused. */
   avatar(id: string): Promise<void>;
-  /** Wear a title ("" for none); resolves once data() shows it. */
+  /** An avatar or a title was refused after the card closed: say so. */
+  missed?(message: string): void;
+  /** The player tapped this title: its NEW mark goes. */
+  looked?(titleId: string): void;
+  /** Wear a title ("" for none), the same way. */
   equip(titleId: string): Promise<void>;
-  /** Change your name; resolves with the name the server kept. */
-  rename(name: string): Promise<string>;
+  /** Change your name for the price shown (0: free); resolves with the
+   * name the server kept. */
+  rename(name: string, price: number): Promise<string>;
+  /** Load what a name change costs and your coins, when they aren't here. */
+  nameTerms(): Promise<void>;
   /** A guest adds an email; resolves with what to say. */
   save(email: string): Promise<string>;
   /** Delete the account for good; resolves once it's gone (signed out). */
@@ -53,10 +61,13 @@ export interface ProfileHooks {
   history?(q: HistoryQuery): Promise<MatchHistory>;
   /** Play a bot of that level again (an opened bot match's button). */
   playBot?(level: "easy" | "normal" | "hard"): void;
+  /** Open a fighter's page, where there is one to open. */
+  fighterPage?(id: CharacterId): void;
   /** Whether a player's card can be opened (a friend), and opening it. */
   isFriend?(id: string): boolean;
   friendCard?(id: string, name: string): void;
-  onClose?(): void;
+  /** `byPlayer`: they dismissed it themselves (ui/hub-panel.ts). */
+  onClose?(byPlayer: boolean): void;
 }
 export interface ProfileScreen {
   refresh(): void;
@@ -87,11 +98,18 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
           }),
       )
     : null;
+  /** The titles new at any moment since the card opened (NewMarks.led). */
+  const led = new Set<string>();
+  const withLed = (d: ProfileData) => {
+    for (const id of d.fresh ?? []) led.add(id);
+    return { ...d, led };
+  };
   const data = () => ({
-    ...hooks.data(),
+    ...withLed(hooks.data()),
     history: history?.state,
     canOpen: hooks.friendCard ? hooks.isFriend : undefined,
     replay: !!hooks.playBot,
+    fighterPages: !!hooks.fighterPage,
   });
   function render() {
     if (closed) return;
@@ -102,52 +120,64 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   const focusOn = (selector: string) =>
     root().querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
 
-  async function wearAvatar(id: string) {
-    if (view.avatarBusy !== null) return;
-    view.avatarBusy = id;
-    view.avatarStatus = "";
+  const failure = (error: unknown) =>
+    error instanceof Error ? error.message : t("players.failed");
+
+  /**
+   * Avatars and titles go on at the tap (hooks.data() has them at once) and
+   * to the server behind it, so the next tap never waits. `said` is where
+   * the card tells how it went; only the last tap's answer is told.
+   */
+  let taps = 0;
+  async function wearAtOnce(
+    save: () => Promise<void>,
+    said: (text: string) => void,
+    worn: string,
+  ) {
+    const tap = ++taps;
+    const saving = save();
+    said(worn);
     render();
     try {
-      await hooks.avatar(id);
-      view.avatarStatus = t("players.avatar.on");
+      await saving;
     } catch (error) {
-      view.avatarStatus =
-        error instanceof Error ? error.message : t("players.failed");
+      if (closed) hooks.missed?.(failure(error));
+      else if (tap === taps) {
+        said(failure(error));
+        render();
+      }
     }
-    view.avatarBusy = null;
-    render();
-    focusOn(`[data-profile-avatar="${id}"]`);
+  }
+  function wearAvatar(id: string) {
+    if (view.photoBusy) return;
+    const at = AVATAR_BY_ID.get(id)!.style;
+    void wearAtOnce(
+      () => hooks.avatar(id),
+      (text) => (view.avatarStatus = { at, text }),
+      t("players.avatar.on"),
+    );
   }
   async function wearPhoto(file: File) {
-    if (view.avatarBusy !== null) return;
-    view.avatarBusy = "photo";
-    view.avatarStatus = t("players.photo.making");
+    if (view.photoBusy) return;
+    view.photoBusy = true;
+    view.avatarStatus = { at: "photo", text: t("players.photo.making") };
     render();
     try {
       await hooks.photo(file);
-      view.avatarStatus = t("players.photo.on");
+      view.avatarStatus = { at: "photo", text: t("players.photo.on") };
     } catch (error) {
-      view.avatarStatus =
-        error instanceof Error ? error.message : t("players.failed");
+      view.avatarStatus = { at: "photo", text: failure(error) };
     }
-    view.avatarBusy = null;
+    view.photoBusy = false;
     render();
   }
-  async function equip(id: string) {
-    if (view.equipping !== null) return;
-    view.equipping = id;
-    view.status = "";
-    render();
-    try {
-      await hooks.equip(id);
-      view.status = id ? t("players.titles.on") : t("players.titles.off");
-    } catch (error) {
-      view.status =
-        error instanceof Error ? error.message : t("players.failed");
-    }
-    view.equipping = null;
-    render();
-    focusOn(`[data-profile-title="${CSS.escape(id)}"]`);
+  function equip(id: string) {
+    if (id) hooks.looked?.(id);
+    void wearAtOnce(
+      () => hooks.equip(id),
+      (text) => (view.status = text),
+      id ? t("players.titles.on") : t("players.titles.off"),
+    );
   }
   async function share(button: HTMLButtonElement) {
     button.disabled = true;
@@ -177,7 +207,20 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       focusForTyping(input, { selectAll: true });
     } else focusOn("[data-profile-rename]");
   }
-  /** Check the name, ask once more (the next change is 14 days away), send. */
+  /** What changing it costs you now, asking the server if it isn't known. */
+  async function currentNameBill() {
+    const known = nameBill(hooks.data());
+    if (known) return known;
+    view.nameBusy = true;
+    render();
+    await hooks.nameTerms().catch(() => {});
+    view.nameBusy = false;
+    const bill = nameBill(hooks.data());
+    if (!bill) view.nameMessage = t("players.failed");
+    render();
+    return bill;
+  }
+  /** Check the name, show what it costs and ask once more, then send. */
   async function rename(raw: string) {
     if (view.nameBusy) return;
     const current = hooks.data().name;
@@ -187,26 +230,15 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       render();
       return;
     }
-    const sure = await askConfirm({
-      kicker: t("players.name.yours"),
-      title: t("players.name.ask"),
-      lines: [
-        [t("players.name.now"), esc(current)],
-        [t("players.name.newShort"), `<b>${esc(name)}</b>`],
-      ],
-      total: [
-        t("players.name.next"),
-        t("players.name.inDays", { days: NAME_CHANGE_DAYS }),
-      ],
-      confirm: t("players.name.change"),
-      confirmIcon: "edit",
-    });
+    const bill = await currentNameBill();
+    if (!bill || closed) return;
+    const sure = await askConfirm(nameConfirm(current, name, bill));
     if (!sure || closed) return;
     view.nameBusy = true;
     view.nameMessage = "";
     render();
     try {
-      const kept = await hooks.rename(name);
+      const kept = await hooks.rename(name, bill.price);
       view.renaming = false;
       view.nameMessage = t("players.name.changed", { name: kept });
     } catch (error) {
@@ -243,7 +275,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   }
   async function deleteAccount(typed: string) {
     if (view.deleteBusy) return;
-    if (typed.trim().toUpperCase() !== DELETE_WORD) {
+    if (!saysDelete(typed)) {
       view.deleteMessage = t("players.delete.typeToDelete", {
         word: DELETE_WORD,
       });
@@ -284,15 +316,27 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
         .querySelector<HTMLElement>("[data-profile-main]")
         ?.scrollTo({ top: 0 });
       focusOn(`[data-ui-profile-tab="${view.tab}"]`);
-    } else if (d.profileAvatarStyle) {
-      view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
+    } else if (d.masteryFighter) {
+      const id = d.masteryFighter as CharacterId;
+      view.masteryOpen = view.masteryOpen === id ? null : id;
       render();
-    } else if (d.profileAvatar) void wearAvatar(d.profileAvatar);
+      showRoad(root());
+    } else if (d.masteryPage) {
+      panel.close();
+      hooks.fighterPage?.(d.masteryPage as CharacterId);
+    } else if (d.profileAvatarLocked) {
+      const avatar = AVATAR_BY_ID.get(d.profileAvatarLocked)!;
+      view.avatarStatus = {
+        at: avatar.style,
+        text: friendAvatarLocked(avatar, hooks.data()),
+      };
+      render();
+    } else if (d.profileAvatar) wearAvatar(d.profileAvatar);
     else if (d.profilePhoto !== undefined)
       root()
         .querySelector<HTMLInputElement>("[data-profile-photo-input]")
         ?.click();
-    else if (d.profileTitle !== undefined) void equip(d.profileTitle);
+    else if (d.profileTitle !== undefined) equip(d.profileTitle);
     else if (d.profileRename !== undefined) nameForm(true);
     else if (d.profileNameCancel !== undefined) nameForm(false);
     else if (d.profileDelete !== undefined) deleteForm(true);
@@ -382,10 +426,10 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   const tick = setInterval(render, 30_000);
   panel = openHubPanel(html, {
     host: hooks.host,
-    onClose: () => {
+    onClose: (byPlayer) => {
       closed = true;
       clearInterval(tick);
-      hooks.onClose?.();
+      hooks.onClose?.(byPlayer);
     },
   });
   root().addEventListener("click", onClick);

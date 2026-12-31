@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { CHARACTERS, RULES } from "../../packages/shared/src/index";
+import {
+  CHARACTERS,
+  FIGHTER_IDS,
+  RULES,
+} from "../../packages/shared/src/index";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import {
   openHub,
@@ -7,8 +11,22 @@ import {
   pushUntilBattle,
   createRoom,
   startPractice,
-  exposeBattleGame,
 } from "./helpers";
+import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
+import {
+  expectStickersReady,
+  ownStickers,
+  stickerSentIn,
+} from "./sticker-in-fight";
+import {
+  BETWEEN,
+  type Made,
+  cacheAsPlayersHave,
+  countTextures,
+  instrument,
+  label,
+  ownFile,
+} from "./made-in-fight";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -24,7 +42,11 @@ import {
  * Counted while the fight runs, and all must be none: textures added to the
  * game (but a floating label's own canvas), canvas read-backs
  * (getImageData, but the one pixel Phaser reads from each new canvas
- * texture), files fetched, and audio decoded.
+ * texture), sheets to draw on, files fetched, and audio decoded.
+ *
+ * In the teams fight everyone slips in and out of stealth all the time: a
+ * fading figure is drawn whole on a sheet first (animation/fade-sheet.ts),
+ * the one sheet made behind the loading screen.
  *
  * The Spire is a climb: its first floor is fought, cleared, and the second
  * fought. The next floor's sky and court are painted once a floor is
@@ -33,6 +55,21 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
+/**
+ * The teams fight: everyone is in stealth, then out of it, for this many steps
+ * and drawn frames at least. In steps alone, a slow runner's frames fell in
+ * time with the change and always saw the same half of it: no figure ever
+ * began to fade (CI, 27 Dec: 8, then none). A ghost starts to ease on the
+ * first frame that shows the stealth, so it is half gone on the next.
+ */
+const VEIL_STEPS = 12;
+const VEIL_FRAMES = 3;
+/**
+ * How many figures have to begin to fade in it. Where few frames are drawn in
+ * FIGHT_MS, the fight goes on until they have, for FADES_MS at most.
+ */
+const FADES = 9;
+const FADES_MS = 60_000;
 /**
  * Colors were removed (owner, 16 Dec 2026), but saved loadouts and older
  * apps still carry their ids until the reward change sets them to none.
@@ -54,6 +91,16 @@ const CLIMB_MS = 24_000;
  * effects"). None by default.
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
+/**
+ * MNL_BOSS=<boss id> (e.g. tidewyrm): the raid is on that boss, held to the
+ * same rule. Cragmuff by default.
+ */
+const RAID_BOSS = process.env.MNL_BOSS ?? "grumblecrag";
+/** Whose recordings a match also plays; the climb's floor is Cragmuff's. */
+const BOSS_HEARD: Partial<Record<string, string[]>> = {
+  raid: [RAID_BOSS],
+  spire: ["grumblecrag"],
+};
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -67,57 +114,21 @@ const PETS = [
   power: false,
 }));
 
-async function instrument(page: Page) {
-  await exposeBattleGame(page, "__perfGame");
-  await page.addInitScript(() => {
-    const w = window as any;
-    w.__made = {
-      textures: [] as string[],
-      reads: [] as string[],
-      fetched: [] as string[],
-      decodes: 0,
-    };
-    const read = CanvasRenderingContext2D.prototype.getImageData;
-    CanvasRenderingContext2D.prototype.getImageData = function (
-      ...args: Parameters<typeof read>
-    ) {
-      // (Not the one pixel Phaser reads from every new canvas texture, a
-      // floating label's own among them: CanvasTexture's constructor.)
-      const [, , width, height] = args;
-      if (w.__live && width * height > 4)
-        w.__made.reads.push(
-          `${width}x${height} ` +
-            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < "),
-        );
-      return read.apply(this, args);
-    };
-    for (const proto of [
-      (window as any).BaseAudioContext?.prototype,
-      (window as any).OfflineAudioContext?.prototype,
-    ]) {
-      if (!proto?.decodeAudioData) continue;
-      const decode = proto.decodeAudioData;
-      proto.decodeAudioData = function (...args: unknown[]) {
-        if (w.__live) w.__made.decodes++;
-        return decode.apply(this, args);
-      };
-    }
-    new PerformanceObserver((list) => {
-      if (!w.__live) return;
-      for (const e of list.getEntries()) w.__made.fetched.push(e.name);
-    }).observe({ type: "resource" });
-  });
-}
-
-type Mode = "ffa" | "duel" | "teams" | "raid" | "spire" | "practice";
+type Mode =
+  "ffa" | "duel" | "teams" | "bot" | "roulette" | "raid" | "spire" | "practice";
+/** The room each PvP mode is (a bot match: a duel; Roulette: rules on). */
+const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
+/** The court a mode is held on, where it isn't drawn: Lily Marsh, whose ponds
+ * move (docs/water.md, "On a court"). */
+const COURT: Partial<Record<Mode, string>> = { teams: "tide-pools" };
 /**
  * A room of the real Arena in its briefing (a PvP mode, a raid on Cragmuff,
  * the Spire's first floor with two climbers) or a practice room, every
  * fighter with a pet, and no Shop skin.
  */
-async function openMatch(page: Page, mode: Mode) {
+async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, pets, legend, oldColors }) => {
+    async ({ mode, room, court, midFight, pets, legend, oldColors, boss }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -137,16 +148,17 @@ async function openMatch(page: Page, mode: Mode) {
         proto.snapshot = snapshot;
         if (!a) throw new Error("the harness's arena wasn't found");
       } else if (mode === "raid") {
-        w.__room("raid", { boss: "grumblecrag" });
-        a = m.createRaidArena("RAID42", "grumblecrag");
+        w.__room("raid", { boss });
+        a = m.createRaidArena("RAID42", boss);
       } else {
-        w.__room("pvp", { mode, phase: "briefing" });
-        a = new m.Arena("PVP123", mode);
+        w.__room("pvp", { mode: room, phase: "briefing" });
+        a = new m.Arena("PVP123", room);
+        if (court) a.fixedCourt = court;
       }
       const champions =
         mode === "spire" || mode === "practice"
           ? []
-          : mode === "duel"
+          : room === "duel"
             ? ["voltkit", "cindrake"]
             : ["pyranda", "sunbara", "mystowl", "coilemur"];
       champions.forEach((c, i) =>
@@ -159,7 +171,14 @@ async function openMatch(page: Page, mode: Mode) {
         p.raidLook = { skin: oldColors[i % oldColors.length] };
         p.pet = pets[i % pets.length];
       });
+      if (mode === "bot") a.bots.set("p2", new m.BotBrain("p2", "hard", 1234));
       if (champions.length) a.start();
+      // (Roulette's rule only now: round 1 with the fighters above.)
+      if (mode === "roulette") a.mutators.add("random");
+      if (midFight) {
+        a.phase = "playing";
+        a.deadline = a.time + 1e6;
+      }
       w.__seated = champions;
       // The boss stays in its first chapter (a chapter's own art is
       // another matter: the Storm Twins and Tidelotl repaint theirs).
@@ -168,7 +187,16 @@ async function openMatch(page: Page, mode: Mode) {
       w.__pack = () => m.packSnapshot(a.snapshot());
       w.__snap = w.__pack();
     },
-    { mode, pets: PETS, legend: LEGEND, oldColors: OLD_COLORS },
+    {
+      mode,
+      room: ROOM[mode] ?? mode,
+      court: COURT[mode],
+      midFight,
+      pets: PETS,
+      legend: LEGEND,
+      oldColors: OLD_COLORS,
+      boss: RAID_BOSS,
+    },
   );
   await openPlayPanel(page);
   if (mode === "practice") await startPractice(page);
@@ -300,10 +328,31 @@ async function loaded(page: Page, mode: Mode) {
   ).toBeEnabled({ timeout: 70_000 });
 }
 
+/** How many frames of effects were rehearsed by now (rehearsal/), and whether
+ *  anyone's still wait. */
+const rehearsed = (page: Page) =>
+  page.evaluate(() => {
+    const { rehearsal } = (window as any).__perfGame.scene.getScene("arena");
+    return {
+      waiting: rehearsal.waiting.length + (rehearsal.on ? 1 : 0),
+      frames: rehearsal.frames as number,
+    };
+  });
+
+/** The match's champions, a climb's Echoes among them. */
+const champions = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const { players, raid } = (window as any).__arena;
+    return [
+      ...players.filter((p: any) => !p.raidBoss).map((p: any) => p.character),
+      ...(raid?.spire?.roster ?? []),
+    ];
+  });
+
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz, mode }) => {
+    async ({ tickHz, snapshotHz, mode, veilSteps, veilFrames }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
@@ -316,7 +365,10 @@ async function fight(page: Page, mode: Mode) {
         a.phase = "playing";
         a.deadline = a.time + 1e6;
       }
-      let tick = 0;
+      let tick = 0,
+        drawn = 0;
+      w.__perfGame.events.on("poststep", () => drawn++);
+      const veil = { on: false, tick, drawn };
       const step = () => {
         tick++;
         a.players.forEach((p: any, i: number) => {
@@ -331,8 +383,8 @@ async function fight(page: Page, mode: Mode) {
           }
           p.hp = Math.max(p.hp, 60);
           // The Spire's Echoes fight on their own; so does the practice
-          // target.
-          if (p.echo || p.id.startsWith("target-")) return;
+          // target, and a bot match's bot.
+          if (p.echo || p.id.startsWith("target-") || a.bots.has(p.id)) return;
           p.ult = 100;
           // Round and round, one fighter each way: every facing, soon.
           const turn = (tick / 18) * (i % 2 ? -1 : 1) + i;
@@ -374,6 +426,16 @@ async function fight(page: Page, mode: Mode) {
           if (cleared === undefined && spire.clearedAt !== undefined)
             w.__holdUntil = performance.now() + 400;
         }
+        // (After the step: whoever acts in one is out of stealth.)
+        if (mode === "teams") {
+          if (tick - veil.tick >= veilSteps && drawn - veil.drawn >= veilFrames)
+            Object.assign(veil, { on: !veil.on, tick, drawn });
+          for (const p of a.players) {
+            p.statuses = p.statuses.filter((s: any) => s.kind !== "stealth");
+            if (veil.on)
+              p.statuses.push({ kind: "stealth", until: a.time + 1, value: 1 });
+          }
+        }
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
         w.__push();
@@ -389,17 +451,23 @@ async function fight(page: Page, mode: Mode) {
         }
       }, 1000 / tickHz);
     },
-    { tickHz: RULES.tick, snapshotHz: RULES.snapshot, mode },
+    {
+      tickHz: RULES.tick,
+      snapshotHz: RULES.snapshot,
+      mode,
+      veilSteps: VEIL_STEPS,
+      veilFrames: VEIL_FRAMES,
+    },
   );
 }
 
 /** Every fighter in the game, by id (whose art a battle may load). */
 const FIGHTERS = Object.keys(CHARACTERS);
-/** What was made between `fight` taking hold and `ms` later. */
-async function madeDuring(page: Page, ms: number) {
-  await page.evaluate((BETWEEN) => {
+/** What was made between `fight` taking hold and `ms` later, or once `fades`
+ * figures have begun to fade, if that takes longer. */
+async function madeDuring(page: Page, ms: number, fades = 0) {
+  await page.evaluate(() => {
     const w = window as any;
-    w.__made.from = [] as string[];
     // An ultimate's name is HTML over the plates (battle/ult-callout.ts),
     // no canvas label: counted as shown words too.
     w.__made.callouts = 0;
@@ -410,19 +478,28 @@ async function madeDuring(page: Page, ms: number) {
           if ((n as Element).classList?.contains("ult-callout"))
             w.__made.callouts++;
     }).observe(document.body, { childList: true, subtree: true });
-    w.__perfGame.textures.on("addtexture", (key: string) => {
-      if (!w.__live) return;
-      w.__made.textures.push(key + (w.__between ? BETWEEN : ""));
-      // Where the first few came from, for the failure's message.
-      if (w.__made.from.length < 3)
-        w.__made.from.push(
-          `${key} < ` +
-            (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
-        );
+    // How often a figure on the screen began to fade.
+    w.__fades = 0;
+    const scene = w.__perfGame.scene.getScene("arena"),
+      faint = new Set<unknown>();
+    w.__perfGame.events.on("poststep", () => {
+      for (const o of scene.children.list) {
+        if (o.type !== "Container" || o.list.length < 10) continue;
+        const fades = o.visible && o.alpha > 0 && o.alpha < 1;
+        if (fades && !faint.has(o)) w.__fades++;
+        if (fades) faint.add(o);
+        else faint.delete(o);
+      }
     });
-    w.__live = true;
-  }, BETWEEN);
+  });
+  await countTextures(page);
   await page.waitForTimeout(ms);
+  // (Too few by then: the test says how many.)
+  await page
+    .waitForFunction((fades) => (window as any).__fades >= fades, fades, {
+      timeout: FADES_MS,
+    })
+    .catch(() => {});
   return page.evaluate((fighters) => {
     const w = window as any;
     w.__live = false;
@@ -430,16 +507,11 @@ async function madeDuring(page: Page, ms: number) {
     const game = w.__perfGame,
       keys = Object.keys(game.textures.list) as string[];
     return {
-      made: w.__made as {
-        textures: string[];
-        reads: string[];
-        fetched: string[];
-        decodes: number;
+      made: w.__made as Made & {
         /** Ultimates' names shown (HTML, battle/ult-callout.ts). */
         callouts: number;
-        /** The first few textures made, each with where it was made. */
-        from: string[];
       },
+      fades: w.__fades as number,
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
       echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
@@ -462,15 +534,12 @@ async function madeDuring(page: Page, ms: number) {
     };
   }, FIGHTERS);
 }
-/** A floating label's own canvas (Phaser names it with a UUID). */
-const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
-/** Marks a texture made between two Spire floors (no fight on). */
-const BETWEEN = " (between floors)";
 
 for (const [mode, repaired] of [
   ["ffa"],
   ["duel"],
   ["teams"],
+  ["bot"],
   ["raid"],
   ["raid", true],
   ["spire"],
@@ -502,15 +571,66 @@ for (const [mode, repaired] of [
           colorNoise.push(m.text());
       });
       await instrument(page);
+      await hearSheets(page);
+      if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
       await openMatch(page, mode);
+      // From launch to the room, every tap had its recording. (The boss's
+      // own come in behind the loading screen.)
+      const before = await sheetsHeard(page);
+      const bosses = BOSS_HEARD[mode] ?? [];
+      expect(before.missing.filter((name) => !bosses.includes(name))).toEqual(
+        [],
+      );
       await loaded(page, mode);
+      // Everyone's effects have been played once, a boss's and a bot's
+      // opponents and a climb's Echoes among them: five moves each, of some
+      // twenty frames.
+      const { waiting, frames } = await rehearsed(page);
+      expect(waiting, "champions still to rehearse").toBe(0);
+      expect(frames).toBeGreaterThan(75 * new Set(await champions(page)).size);
+      // The loading screen has let go: all a match of this kind can play is
+      // decoded, whether or not it comes up in the fight below (a court's
+      // hazards, the round's end).
+      expect(
+        await sheetsAwaited(page, [
+          "menus",
+          "pitch",
+          "fishing",
+          "fight",
+          "courts",
+          "match",
+          ...bosses,
+          ...(await champions(page)),
+        ]),
+        "recordings not ready when the loading screen lets go",
+      ).toEqual([]);
+      const court = COURT[mode];
+      if (court)
+        expect(
+          await page.evaluate(
+            (key) => (window as any).__perfGame.textures.exists(key),
+            `court-water-${court}`,
+          ),
+          "the court's moving water, painted behind the loading screen",
+        ).toBe(true);
       await artLooksOver(page);
+      await sheetsHeard(page);
+      await cacheAsPlayersHave(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
+      // In the fight, someone sends a comic sticker and you open yours.
+      if (mode === "duel") await stickerSentIn(page, 2000);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
-      const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
+      if (mode === "duel")
+        await page.evaluate(() => (window as any).__whenFighting());
+      const r = await madeDuring(
+        page,
+        mode === "spire" ? CLIMB_MS : FIGHT_MS,
+        mode === "teams" ? FADES : 0,
+      );
+      const heard = await sheetsHeard(page);
       console.log(
         "NOTHING_LOADS",
         mode,
@@ -522,8 +642,25 @@ for (const [mode, repaired] of [
           callouts: r.made.callouts,
           reads: r.made.reads.length,
           fetched: r.made.fetched,
+          drawingSheets: r.made.sheets,
+          fades: r.fades,
           decodes: r.made.decodes,
+          sheets: heard,
         }),
+      );
+      if (mode === "duel") await expectStickersReady(page);
+      expect(heard.missing, "recordings not ready in the fight").toEqual([]);
+      expect(heard.ready, "recordings the fight played").toEqual(
+        expect.arrayContaining([
+          "fight",
+          ...(mode === "raid" ? [RAID_BOSS] : []),
+          // (A bot casts when it likes, perhaps not in this fight.)
+          ...(mode === "practice"
+            ? ["pyranda"]
+            : mode === "bot"
+              ? ["voltkit"]
+              : r.seated),
+        ]),
       );
       // The room the game saw is the one seated here, from its first
       // snapshot: no other fighter's art was ever loaded. (The harness's
@@ -559,8 +696,13 @@ for (const [mode, repaired] of [
         expect(r.echoes, "Echoes up on the second floor").toBeGreaterThan(0);
       }
       expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
+      expect(r.made.sheets, "sheets to draw on made in the fight").toBe(0);
+      if (mode === "teams")
+        expect(r.fades, "figures that began to fade").toBeGreaterThanOrEqual(
+          FADES,
+        );
       expect(
-        r.made.fetched.filter((u) => !/\/@vite\/|\/__/.test(u)),
+        r.made.fetched.filter(ownFile),
         "files fetched in the fight",
       ).toEqual([]);
       expect(r.made.decodes, "audio decoded in the fight").toBe(0);
@@ -645,4 +787,95 @@ test("a duel opens only once its song is decoded, even when the decode is slow",
   } finally {
     await context.close();
   }
+});
+
+/** Champions none of whom open a match here (openMatch). */
+const NEXT = ["voltkit", "mossloth", "tidefin", "halcyra"];
+test("Roulette's next fighters have their skill sounds by the round's start", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await instrument(page);
+  await hearSheets(page);
+  await openHub(page);
+  await openMatch(page, "roulette");
+  await loaded(page, "roulette");
+  await fight(page, "roulette");
+  await page.waitForTimeout(2000);
+  // The next round, as the server starts it (simulation.ts resetRound): the
+  // new fighters are drawn as its countdown begins.
+  await page.evaluate(
+    ({ next, ids, countdown }) => {
+      const a = (window as any).__arena;
+      const random = a.random;
+      let i = 0;
+      a.random = () =>
+        (ids.indexOf(next[i++ % next.length]) + 0.5) / ids.length;
+      a.round++;
+      a.resetRound();
+      a.random = random;
+      a.phase = "countdown";
+      a.deadline = a.time + countdown;
+    },
+    { next: NEXT, ids: [...FIGHTER_IDS], countdown: RULES.countdown },
+  );
+  expect(
+    await page.evaluate(() =>
+      (window as any).__arena.players.map((p: any) => p.character),
+    ),
+  ).toEqual(NEXT);
+  await page.waitForFunction(() => (window as any).__arena.phase === "playing");
+  expect(await sheetsAwaited(page, NEXT), "not ready at the start").toEqual([]);
+  await sheetsHeard(page);
+  await page.waitForTimeout(6000);
+  const { ready, missing } = await sheetsHeard(page);
+  expect(missing, "recordings not ready in the round").toEqual([]);
+  expect(ready).toEqual(expect.arrayContaining(NEXT));
+});
+
+for (const mode of ["duel", "raid"] as const)
+  test(`a ${mode} come back to mid-fight gets its recordings`, async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await instrument(page);
+    await hearSheets(page);
+    await openHub(page);
+    // (No briefing here: the first snapshot is of the fight.)
+    await openMatch(page, mode, true);
+    await fight(page, mode);
+    // And starts at once: nothing is rehearsed in a fight.
+    expect(await rehearsed(page)).toEqual({ waiting: 0, frames: 0 });
+    const names = [
+      ...(await champions(page)),
+      ...(mode === "raid" ? [RAID_BOSS] : []),
+    ];
+    await expect
+      .poll(() => sheetsAwaited(page, names), { timeout: 15_000 })
+      .toEqual([]);
+  });
+
+test("a browser with no AAC decoder gets silence, whoever wrapped it first", async ({
+  page,
+}) => {
+  // CI's Chromium, on any machine: nothing decodes.
+  await page.addInitScript(() => {
+    BaseAudioContext.prototype.decodeAudioData = () =>
+      Promise.reject(new DOMException("No AAC here", "EncodingError"));
+  });
+  await instrument(page);
+  await hearSheets(page);
+  await openHub(page);
+  const seconds = await page.evaluate(async () => {
+    const live = new AudioContext(),
+      small = new OfflineAudioContext(1, 1, 32000);
+    return Promise.all(
+      [live, small].map(
+        async (c) => (await c.decodeAudioData(new ArrayBuffer(8))).duration,
+      ),
+    );
+  });
+  expect(seconds).toEqual([1, 1]);
 });

@@ -13,12 +13,19 @@
  * glow on the burning ground; reduced motion holds every flame, glow and
  * the feather still (no flicker or bobbing) and skips the grounding flash.
  */
+import { bossSkillsOf } from "./boss-skills/switch";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import { EMBERWING as E } from "../../../packages/shared/src/raid";
 import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import type { LayerAt } from "./raid-layers";
+import { landingState } from "./story/keepers/lumiwick";
+import {
+  brazierSides,
+  hiddenByBrazier,
+  IN_FRONT,
+} from "./story/keepers/lumiwick-brazier";
 import {
   SCORCH_R,
   brazierLook,
@@ -145,6 +152,8 @@ export function paintSkyTerrace(
   const r = state.raid,
     t = reduced ? 0 : state.time;
   const low = fxFor(scene).density < 0.5;
+  // Boss skills 2.0 draws the burning ground, the lanes and the rings itself.
+  const anew: boolean = bossSkillsOf("emberwing");
   const sortAt = (y: number) =>
     at ? at("terrace-sort", y).depth : g.depth + 0.001;
   const put = (
@@ -187,7 +196,7 @@ export function paintSkyTerrace(
   };
 
   // ── burning ground: the char and its seams, the exact edge, a few flames
-  for (const f of r.emberPatches ?? []) {
+  for (const f of anew ? [] : (r.emberPatches ?? [])) {
     const sc = f.radius / SCORCH_R;
     put("scorch", f.x, f.y, { s: sc, rot: f.id * 1.7 });
     if (!low)
@@ -212,7 +221,7 @@ export function paintSkyTerrace(
     }
   }
   // ── dive trails: a charred lane exactly 2 × its width across
-  for (const f of r.emberTrails ?? []) {
+  for (const f of anew ? [] : (r.emberTrails ?? [])) {
     const p = trailPlacement(f);
     put("trail", p.x, p.y, { sx: p.sx, sy: p.sy, rot: p.rot });
     if (!low)
@@ -381,9 +390,23 @@ export function paintSkyTerrace(
     }
     // The brazier stands up and sorts with the raiders.
     const d = sortAt(b.y + 30);
-    put("body", b.x, b.y, { depth: d });
+    // The story's phase keeps its holders in sight behind their braziers.
+    const sides = landingState(r)
+      ? brazierSides(g, bi, hiddenByBrazier(state, b), state.time)
+      : IN_FRONT;
+    // A piece of it, `depth` over its foot, or just behind who it would hide.
+    const stand: typeof put = (name, x, y, o = {}) => {
+      const { alpha = 1, depth = 0 } = o;
+      const side = (share: number, from: number) => {
+        if (share > 0)
+          put(name, x, y, { ...o, alpha: alpha * share, depth: from + depth });
+      };
+      side(sides.front, d);
+      side(sides.behind, sortAt(sides.y) - 2e-5);
+    };
+    stand("body", b.x, b.y);
     const hot = clamp(L.heat * 1.1);
-    if (hot > 0) put("coals", b.x, b.y, { alpha: hot, depth: d + 1e-6 });
+    if (hot > 0) stand("coals", b.x, b.y, { alpha: hot, depth: 1e-6 });
     const fs = L.flame * (L.lit ? boost : 1);
     if (fs > 0) {
       const f1 = nz(t, bi * 5),
@@ -391,53 +414,53 @@ export function paintSkyTerrace(
       const sput =
         L.dying && !reduced ? 0.86 + 0.14 * Math.sin(t * 19 + bi) : 1;
       const fy = b.y + RIM.y + 2;
-      put("flame-o", b.x - 4 + f2 * 2, fy, {
+      stand("flame-o", b.x - 4 + f2 * 2, fy, {
         sx: fs * 0.7,
         sy: fs * (0.62 + f2 * 0.1) * sput,
         rot: -0.28 + f2 * 0.08,
         alpha: L.lit ? 0.9 : 0.75,
-        depth: d + 2e-6,
+        depth: 2e-6,
       });
-      put("flame-o", b.x + f1 * 1.5, fy, {
+      stand("flame-o", b.x + f1 * 1.5, fy, {
         sx: fs * (1 + f1 * 0.06),
         sy: fs * (1 + f1 * 0.14) * sput,
         rot: f1 * 0.05,
-        depth: d + 3e-6,
+        depth: 3e-6,
       });
       // Low flames either side, so the fire fills the bowl's mouth.
       for (const [side, f] of [
         [-1, f2],
         [1, f1],
       ])
-        put("flame-s", b.x + side * 13, fy - 1, {
+        stand("flame-s", b.x + side * 13, fy - 1, {
           sx: fs * (0.72 + f * 0.08),
           sy: fs * (0.62 + f * 0.16) * sput,
           rot: side * 0.1 + f * 0.08,
           alpha: L.lit ? 0.95 : 0.8,
-          depth: d + 3.5e-6,
+          depth: 3.5e-6,
           tag: "brazier-lick",
         });
-      put("flame-c", b.x + f1, fy + 1, {
+      stand("flame-c", b.x + f1, fy + 1, {
         sx: fs * 1.05,
         sy: fs * (1 + f2 * 0.12) * sput,
         add: true,
         alpha: L.lit ? 1 : 0.8,
-        depth: d + 4e-6,
+        depth: 4e-6,
       });
-      put("rimfront", b.x, b.y, { depth: d + 5e-6 });
-      put("rimfront-hot", b.x, b.y, { alpha: hot, depth: d + 5.5e-6 });
+      stand("rimfront", b.x, b.y, { depth: 5e-6 });
+      stand("rimfront-hot", b.x, b.y, { alpha: hot, depth: 5.5e-6 });
       if (!low) {
-        put("glow", b.x, fy - 20 * fs, {
+        stand("glow", b.x, fy - 20 * fs, {
           s: 0.5 + 0.55 * fs,
           add: true,
           alpha: (L.lit ? 0.7 : 0.45) * (0.88 + 0.12 * f1),
-          depth: d + 6e-6,
+          depth: 6e-6,
         });
         if (!reduced) {
           const n = L.lit ? 3 : 1;
           for (let i = 0; i < n; i++) {
             const ph = (t * (0.7 + i * 0.13) + i / n + bi * 0.37) % 1;
-            put(
+            stand(
               "spark",
               b.x + Math.sin(i * 2.1 + t * 2.6 + bi) * 10 * ph,
               fy - 14 - ph * 64 * fs,
@@ -445,16 +468,16 @@ export function paintSkyTerrace(
                 s: 0.9 - ph * 0.4,
                 add: true,
                 alpha: 1 - ph,
-                depth: d + 7e-6,
+                depth: 7e-6,
               },
             );
           }
           if (L.dying) {
             const ph = (t * 0.6 + bi * 0.3) % 1;
-            put("smoke", b.x + ph * 8, fy - 30 - ph * 46, {
+            stand("smoke", b.x + ph * 8, fy - 30 - ph * 46, {
               s: 0.55 + ph * 0.8,
               alpha: 0.9 * (1 - ph) * Math.min(1, ph * 4),
-              depth: d + 8e-6,
+              depth: 8e-6,
             });
           }
         }
@@ -489,7 +512,7 @@ export function paintSkyTerrace(
     }
   }
   // ── flame rings: one continuous band of fire on the exact hit band, flames riding it
-  for (const ring of r.flameRings ?? []) {
+  for (const ring of anew ? [] : (r.flameRings ?? [])) {
     const R = Math.max(1, ring.radius),
       w = E.ring.width;
     g.lineStyle(w * 2, 0x280c04, 0.22).strokeCircle(ring.x, ring.y, R);

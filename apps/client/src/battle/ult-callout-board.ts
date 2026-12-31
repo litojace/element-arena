@@ -15,7 +15,7 @@
 export interface ShownCallout {
   /** How long it shows (ms, real time). */
   readonly lifeMs: number;
-  /** Put it over its caster in this frame's view. */
+  /** Put it at its spot on the court in this frame's view. */
   place(): void;
   /** Take it off the page. */
   remove(): void;

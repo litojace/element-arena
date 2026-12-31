@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { front } from "./en";
 
 const lines: Lines<typeof front> = {
-  "front.kicker": "リアルタイム・クリーチャーバトル",
   "front.tap": "タップでスタート",
   "front.click": "クリックでスタート",
   "front.connecting": "接続中…",
@@ -31,11 +30,19 @@ const lines: Lines<typeof front> = {
   "front.error":
     "プロフィールを読み込めませんでした。接続を確認してもう一度試してね。",
   "front.retry": "もう一度",
+  "front.terms.name": "利用規約",
+  "front.terms.title": "ひとつだけ確認",
+  "front.terms.accept":
+    "「同意する」を押すと、利用規約に同意したことになります。フェアプレイ、アカウント、コインについての決まりです。",
+  "front.terms.minors":
+    "18歳未満の方は、保護者の許可を得てからプレイや購入をしてください。いっしょに読んでね。",
+  "front.terms.agree": "同意する",
+  "front.suspended.title": "このアカウントは停止中です",
+  "front.suspended.text":
+    "このアカウントではプレイできません。アカウントと中のデータをすべて削除することはできます。",
   "front.unavailable": "今はログインできません。しばらくしてからまた試してね。",
   "front.invite":
-    "ルーム{room}に招待されたよ。ログインかアカウント作成で参加しよう。",
-  "front.lead":
-    "18体の属性キャラ。にぎやかなプラザ。次のライバルはもうここにいる。",
+    "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。",
   "front.guest.kicker": "ゲストパス",
   "front.guest.title": "ゲストでプレイ中",
   "front.guest.ok.title": "全部遊べる",
@@ -43,7 +50,7 @@ const lines: Lines<typeof front> = {
     "試合、レイド、フレンド、ショップ：今すぐ全部遊べるよ。",
   "front.guest.danger.title": "この端末だけに保存",
   "front.guest.danger.text":
-    "ログアウト、アプリやデータの削除、端末の変更で永久に消えます。誰にも戻せません、運営にもです。",
+    "ログアウト、アプリやデータの削除、端末の変更で永久に消えます。運営でも元に戻せません。",
   "front.guest.keep.title": "メールで残そう",
   "front.guest.keep.text":
     "プロフィールからいつでもメールを追加できるよ。記録、試合、コイン、称号、フレンドがそのまま引き継がれます。",

@@ -1,5 +1,6 @@
 /**
- * The Founder pack's settings on the Render web service (docs/founder-pack.md).
+ * The purchases' settings on the Render web service (docs/founder-pack.md,
+ * docs/coin-packs.md).
  * Nothing here is a secret's value: each reader returns null when its
  * settings are missing, and the routes then answer 503 with what is missing.
  */
@@ -10,9 +11,14 @@
  * products exist. Receipts of packs already bought are still honoured while
  * it is off (a player who paid always gets what they paid for).
  */
-export function founderPackEnabled(env = process.env) {
-  return /^(on|1|true)$/i.test(env.FOUNDER_PACK_ENABLED?.trim() ?? "");
-}
+export const founderPackEnabled = (env = process.env) =>
+  switchedOn(env.FOUNDER_PACK_ENABLED);
+/** The coin packs' own switch, COIN_PACKS_ENABLED: the same rules. */
+export const coinPacksEnabled = (env = process.env) =>
+  switchedOn(env.COIN_PACKS_ENABLED);
+
+const switchedOn = (setting: string | undefined) =>
+  /^(on|1|true)$/i.test(setting?.trim() ?? "");
 
 export interface AppleIapConfig {
   bundleId: string;

@@ -10,10 +10,16 @@
  * (tests/unit/startup-bundle.test.ts, scripts/verify-pwa.mjs).
  */
 export { battleCurves } from "./battle-curves";
+export { ResultsStage } from "./results/stage/stage";
 export { generateGraphicsTexture } from "./graphics-bake";
-export { queueBossSpellArt } from "./boss-spell-flipbook";
+export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
+export { queueFireSheets } from "./fire/fire-sheet";
+export { prepareFightFire } from "./fire/fight-fire";
+export { prepareBossSkills } from "./boss-skills/draw";
+export { drawnAnew } from "./boss-skills/switch";
 export { queueBossArt, retainBossArt } from "./boss-painted-rig";
 export { addBattleText } from "./battle-text";
+export { StatusMarks } from "./status-marks/index";
 export { watchRendererLifecycle } from "./renderer-lifecycle";
 export { clearWithCameraBackdrop } from "./camera-clear";
 export { drawArcade } from "./arcade-art";
@@ -27,6 +33,7 @@ export { loadRigTextures } from "./animation/rig-textures";
 export {
   bossLookOf,
   prewarmBossAtlas,
+  queueBossPage,
   syncBossPrepaint,
 } from "./boss-vector-prewarm";
 export { rigArtHealth } from "./rig-health";
@@ -50,33 +57,58 @@ export {
   playImpact,
   playRewindDive,
 } from "./skill-effects";
+export { EffectRehearsal } from "./rehearsal/effect-rehearsal";
 export { installGraphicsRenderer } from "./graphics-render";
-export { drawLeafStorm, plateFx } from "./skill-fx-nature";
-export { drawSiphon } from "./skill-fx-water";
-export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
-export { drawSunlink } from "./skill-fx-light";
+export { plateFx } from "./skill-fx-nature";
+export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
+export { krakenHold } from "./ultimate-fx/kraken-grasp";
+export { holdClampFuse } from "./skill-fx/coilemur/static-clamp";
+export { holdLiveWire } from "./skill-fx/coilemur/live-wire";
+export { holdKindled } from "./skill-fx/lumoth/kindle";
+export { holdRodLine } from "./skill-fx/voltkit/rod-line";
+export {
+  MOUNTAIN_RING,
+  drawMountain,
+  giantGrown,
+  giantStands,
+  giantLasts,
+} from "./ultimate-fx/mountain-wake";
+export { drawLetGo } from "./ultimate-fx/held";
+export { drawLasting } from "./skill-fx";
+export { addPictures } from "./skill-fx/champion-pictures";
+export { addCastLights } from "./animation/cast-light-images";
+export { noteFlight, noteUnseenFlight } from "./fx-bits/flight";
+export { holdPin } from "./skill-fx/halcyra/pinning-quill";
+export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
 export { fxFor } from "./fx-engine";
+export { bodiesReady, drawBody, prepareBodies } from "./story/bodies/bodies";
+export { bumpBack } from "./story/floor/bump-back";
+export {
+  drawFloor,
+  floorWaitsFor,
+  prepareFloor,
+} from "./story/floor/floor-drawings";
+export { octaveCameraKeeper, octaveSpan } from "./story/octave/octave-camera";
+export { showStoryWord } from "./story/floor/story-word";
+export { dropStoryCourt, storyCourtLoaded } from "./story/court/court-pictures";
+export { crossFade } from "./story/finale/cross-fade";
+export { lastNote } from "./story/finale/last-note";
+export { touchPoint } from "./story/finale/touch-point";
 export {
   SpireCourtRig,
-  hasSpireSummitArena,
   isSpireFloorId,
   isSpireSummitFloorId,
   nextSpireCourtView,
   paintSpireFloorId,
   prewarmSpireCourt,
   spireCourtView,
-  spireFloorId,
   spireSummitArt,
   spireSummitFloorId,
-  spireSummitFloorOf,
 } from "./spire-court-rig";
 export { spireFloorTint } from "./spire-court-art";
-export {
-  isIllustratedRaidFloor,
-  paintIllustratedRaidFloor,
-} from "./raid-arena-art";
+export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
@@ -102,4 +134,13 @@ export {
   GroundTextures,
   release as releasePicture,
 } from "./court-paint/ground-textures";
-export { isPaintedFloor } from "./court-paint/jobs";
+export {
+  isPaintedFloor,
+  paintJobDensity,
+  paintJobKey,
+  worldEdge,
+  floorIdOf,
+  worldRound,
+  waterJob,
+} from "./court-paint/jobs";
+export { CourtWaterRig } from "./battle/court-water";

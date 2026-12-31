@@ -52,6 +52,7 @@ import {
   fallback,
   type PaintRect,
 } from "../kit";
+import { ceilingRect } from "../ceilings/geometry";
 
 const CHINK = "#e8d8b8",
   CUT = "#dcae74",
@@ -113,8 +114,8 @@ function logWall() {
 ${thrice(`fill="none" ${K} stroke-opacity=".28" stroke-width="2" stroke-linecap="round"`, grain)}
 ${thrice(`class="wo2" ${K} stroke-width="2"`, knots)}${thrice(`fill="${INK}" opacity=".5"`, knotIn)}
 <path d="${ends}" fill="${CUT}" ${K} stroke-width="3.5"/><path d="${rings}" fill="none" ${K} stroke-opacity=".4" stroke-width="2"/>
-${ceiling()}
-<rect ${WIDE} y="0" height="36" class="wo2" ${K} stroke-width="4"/><path d="M${X0} 9H${X1}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>${thrice(`fill="none" ${K} stroke-opacity=".3" stroke-width="2"`, "M60 22q300-6 600 0t600 0 340 0")}<rect ${WIDE} y="36" height="12" fill="${INK}" opacity=".16"/>`;
+${fallback("ceiling", ceiling())}
+<rect ${WIDE} y="0" height="36" class="wo2" ${K} stroke-width="4"/><path d="M${X0} 9H${X1}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>${thrice(`fill="none" ${K} stroke-opacity=".3" stroke-width="2"`, "M60 22q300-6 600 0t600 0 340 0")}${paintSlot("ceiling", ceilingRect("cabin"))}<rect ${WIDE} y="36" height="12" fill="${INK}" opacity=".16"/>`;
 }
 
 /**
@@ -131,6 +132,12 @@ function ceiling() {
     `<rect x="${X0 - 40}" y="${y}" width="${X1 - X0 + 80}" height="${h}" rx="${h / 2}" class="wo" ${K} stroke-width="3.5"/><path d="M${X0} ${y + 6}H${X1}" stroke="#fff" stroke-opacity=".2" stroke-width="5"/><path d="M${X0} ${y + h - 7}H${X1}" ${K} stroke-opacity=".2" stroke-width="7"/>`;
   return `<rect class="wo2" ${WIDE} y="${Y0}" height="${-Y0}"/><rect ${WIDE} y="${Y0}" height="${-Y0}" fill="${INK}" opacity=".22"/><path d="${seams}" ${K} stroke-opacity=".35" stroke-width="3"/>${beam(-128, 44)}${beam(-268, 52)}`;
 }
+
+/**
+ * Where the chimney meets the ceiling: it stands out from the wall, in
+ * front of the top log, so a little nearer us than the wall's own top.
+ */
+const CHIMNEY_TOP = -28;
 
 /** Fieldstones in rows, mortar between, each lit on its upper edge. */
 function masonry(
@@ -221,9 +228,8 @@ ${stocking(222, HOT, 1)}${stocking(498, GOLD, -1)}
   // A wreath on the chimney, hung from a nail by a ribbon.
   const wreathArt = `<circle cx="360" cy="100" r="4" fill="${INK}"/><path d="M360 100l-8 16M360 100l8 16" stroke="${HOT}" stroke-width="4"/><circle cx="366" cy="150" r="40" fill="${INK}" opacity=".18"/><circle cx="360" cy="144" r="30" fill="none" ${K} stroke-width="26"/><circle cx="360" cy="144" r="30" fill="none" stroke="${PINE}" stroke-width="20"/><circle cx="360" cy="144" r="36" fill="none" stroke="${PINE_L}" stroke-width="6" stroke-dasharray="7 9"/><circle cx="360" cy="144" r="25" fill="none" stroke="${PINE_L}" stroke-width="5" stroke-dasharray="6 8" stroke-dashoffset="4"/><circle cx="360" cy="144" r="30" fill="none" ${K} stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9"/><circle cx="338" cy="164" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="384" cy="160" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="378" cy="170" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="346" cy="120" r="4" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M360 116l-16-8v18ZM360 116l16-8v18Z" fill="${HOT}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M356 118l-6 22 6-4 4 6 0-24ZM364 118l6 22-6-4-4 6 0-24Z" fill="${HOT}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="360" cy="116" r="5" fill="${HOT}" ${K} stroke-width="2.5"/>`;
   return `<circle ${moves("den-glow")} cx="360" cy="400" r="320" fill="url(#den-fire)"/>
-<rect x="222" y="36" width="276" height="160" fill="${INK}" opacity=".16" transform="translate(14 0)"/>
-<rect x="236" y="${Y0}" width="276" height="${-Y0}" fill="${INK}" opacity=".16"/>${masonry(214, 506, Y0, 0, 13)}
-${masonry(214, 506, 36, 196, 3)}${masonry(168, 552, 226, 460, 5, true)}
+<rect x="236" y="${CHIMNEY_TOP}" width="276" height="${196 - CHIMNEY_TOP}" fill="${INK}" opacity=".16"/>
+${masonry(214, 506, CHIMNEY_TOP, 196, 3)}${masonry(168, 552, 226, 460, 5, true)}
 ${fire}${mantel}${wreathArt}`;
 }
 

@@ -3,9 +3,9 @@ import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { storyCut } from "./build-tools/story-cut";
+import { legalPages } from "./build-tools/legal-pages";
+import { leavesStoryOut, storyCut } from "./build-tools/story-cut";
 import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
-import { STORY_MODE_ON } from "./src/story/story-flag";
 
 /**
  * The page starts with boot.ts, which runs the game (main.ts) once the
@@ -145,18 +145,6 @@ function startupScriptList(): Plugin {
   };
 }
 /**
- * Hashed artwork installed ahead of time (scripts/verify-pwa.mjs checks it):
- * the bosses' spell flipbook, so a raid starts without downloading it. (The
- * startup screen has no artwork of its own since 27 Nov 2026.)
- *
- * Not the paintings behind the startup curtain (startup-art-*, 3 MB for
- * thirteen): a start shows one, which the start before chose and downloaded
- * (loading-art.ts prepareNextArt), and the service worker keeps it (sw.ts).
- * Installing all of them competed with the first Lobby for the connection.
- */
-const PRECACHED_ART =
-  /^assets\/(raid-whole-|raid-directions-|raid-spell-flipbook-)/;
-/**
  * A fighter's files in public/assets/fighters/<id>/ are downloaded only for
  * a pack of frames, a sheet or an atlas (animation/pipeline.ts
  * queueFighterAssets, fighter-selection.ts). A layered fighter, which all
@@ -186,19 +174,23 @@ function fighterFileNeeded(url: string) {
 }
 /**
  * What the service worker installs ahead of time: the shell the game needs
- * to start (startup scripts, styles, fonts, icons, the offline page), the
- * artwork above, and the public files that keep their names
+ * to start (startup scripts, styles, fonts, icons, the offline page), and
+ * the public files that keep their names
  * (backgrounds, fonts), which need its revision checks to stay current.
- * Hashed scripts loaded later (another language, the Admin panel), the startup
- * paintings and the other raid art (splash pictures, thumbnails, portraits,
- * illustrated arenas) are cached by the service worker when first used
- * instead (sw.ts).
+ * Hashed scripts loaded later (another language, the Admin panel) and all
+ * hashed artwork (raid splashes, thumbnails, portraits, arenas) are cached by
+ * the service worker when first used instead (sw.ts).
+ *
+ * So are the paintings behind the startup curtain (startup-art-*, 3 MB for
+ * thirteen): a start shows one, which the start before chose and downloaded
+ * (loading-art.ts prepareNextArt). Installing all of them competed with the
+ * first Lobby for the connection.
  */
 function precached(url: string) {
   if (/^assets\/[^/]+\.js$/.test(url))
     // Unknown (a build without the list): keep every script, as before.
     return !startupScripts.size || startupScripts.has(url);
-  if (/^assets\/[^/]+\.webp$/.test(url)) return PRECACHED_ART.test(url);
+  if (/^assets\/[^/]+\.webp$/.test(url)) return false;
   return fighterFileNeeded(url);
 }
 
@@ -243,10 +235,11 @@ function buildIdMeta(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [
-    // The iPhone app, while story mode is off: none of its content.
-    mode === "ios" && !STORY_MODE_ON && storyCut(),
+    // The phone apps, while story mode is off: none of its content.
+    leavesStoryOut(mode) && storyCut(),
     buildIdMeta(),
     legacyAuthPages(),
+    legalPages(mode),
     preloadGame(),
     startupScriptList(),
     VitePWA({
@@ -279,7 +272,7 @@ export default defineConfig(({ mode }) => ({
         // startup script most of all): scripts/verify-pwa.mjs fails a build
         // whose startup scripts come within 2 MB of it. Raise it rather than
         // split code (owner, 6 Dec: the startup size is not a constraint).
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         // Only a name with Vite's content hash needs no revision. The
         // plugin's default is everything under assets/, which also holds
         // the public files that keep their names (backgrounds,

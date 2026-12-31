@@ -32,6 +32,8 @@ export interface FigureLook {
   /** The sprite's sway and squash (a rig poses its own parts). */
   rot: number;
   sq: number;
+  /** How much of it shows, 0 to 1 (plaza-cosmetics.ts `wearerSeen`). */
+  seen: number;
 }
 
 /** Draw a body as `look` has it, at the context's alpha. */
@@ -74,13 +76,16 @@ const POSE_ROOM = 0.25;
  * The scratch canvas is drawn on the same pixel grid as the canvas it
  * stamps into (the same transform, moved by whole pixels), so the stamp
  * lines up with the body under it to the pixel. It is the size of one
- * figure, kept and reused (it only grows).
+ * figure, kept and reused (it only grows). Its pictures are shrunk as the
+ * other canvas shrinks them: the same smoothing, and the same kept copies
+ * (`drawnBy`, kept-pictures.ts).
  */
-export function figureStamp() {
+export function figureStamp(drawnBy: (q: CanvasRenderingContext2D) => void) {
   const scratch = document.createElement("canvas");
   let q: CanvasRenderingContext2D | null = null;
   /** Stamp `look` into `g` at `alpha` (g's transform: world to pixels). */
   function stamp(g: CanvasRenderingContext2D, look: FigureLook, alpha: number) {
+    if (look.seen <= 0) return;
     const m = g.getTransform();
     // The figure's box in the world, from the feet: the sprite's frame,
     // mirrored either way, with room for a pose.
@@ -115,21 +120,21 @@ export function figureStamp() {
     if (scratch.width < w || scratch.height < h) {
       scratch.width = Math.max(scratch.width, w);
       scratch.height = Math.max(scratch.height, h);
-      q = null;
     }
-    q ??= scratch.getContext("2d");
+    if (!q && (q = scratch.getContext("2d"))) drawnBy(q);
     if (!q)
       throw new Error(
         `plaza-figure: no 2D context for the relight's scratch canvas (${scratch.width}x${scratch.height})`,
       );
     q.setTransform(1, 0, 0, 1, 0, 0);
     q.globalAlpha = 1;
+    q.imageSmoothingQuality = g.imageSmoothingQuality;
     q.clearRect(0, 0, w, h);
     q.setTransform(m.a, m.b, m.c, m.d, m.e - ix, m.f - iy);
     drawFigure(q, look);
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalAlpha = alpha;
+    g.globalAlpha = alpha * look.seen;
     g.drawImage(scratch, 0, 0, w, h, ix, iy, w, h);
     g.restore();
   }

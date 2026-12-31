@@ -1,17 +1,19 @@
 /**
  * The Spire in the Raid Hub: its card (the last tile of the boss list) and
- * its page (Climb · Floors · Blessings). Markup only: spire-model.ts derives
+ * its page (Climb · Weekly · Floors · Blessings; the weekly challenge's tab is
+ * spire/weekly/tab.ts). Markup only: spire-model.ts derives
  * floor data, raid-hall.ts handles interaction, and spire.css handles layout.
  *
- * The Spire opens with a Cragmuff clear (the server checks it again before
- * a climb starts). One climb is one zone: you pick the zone on the Climb tab
- * (zone 1 always, a later zone once you reached its first floor), the climb
- * starts at its first floor and saves each floor as it is cleared.
+ * The Spire's first floors are open to everyone; those above need a Cragmuff
+ * clear (spire-gate.ts; the server checks it again before a climb starts).
+ * One climb is one zone: you pick the zone on the Climb tab (zone 1 always, a
+ * later zone once you reached its first floor), the climb starts at its first
+ * floor and saves each floor as it is cleared.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   SPIRE_BLESSINGS,
-  SPIRE_BLESSING_IDS,
+  SPIRE_COMMON_IDS,
   SPIRE_BUILT_TOP,
   SPIRE_ROLES,
   SPIRE_SEATS,
@@ -25,6 +27,8 @@ import {
   spireBlessingAmount,
   spireBlessingLine,
   spireBlessingName,
+  spirePairName,
+  spirePairText,
   spireBlessingTag,
   spireFloorName,
   spireRoleName,
@@ -33,7 +37,14 @@ import {
 import { elementIcon } from "../element-icons";
 import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
-import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
+import { blessingTile } from "../skill-tiles";
+import { SPIRE_COLOR } from "../spire-art";
+import { weeklyModel, weeklyStart, weeklyTab } from "../spire/weekly/tab";
+import { nextPrizeButton } from "../spire/prize/next";
+import {
+  SPIRE_PAIRS,
+  SPIRE_RARE_IDS,
+} from "../../../../packages/shared/src/spire-rares";
 import { raidMasthead } from "./raid-masthead";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
@@ -56,8 +67,8 @@ import {
 import {
   SPIRE_TABS,
   SPIRE_CATALOGUE,
-  spireEntryBoss,
-  spireUnlocked,
+  gateWords,
+  pastGate,
   spireStanding,
   spireModel,
   type SpireCatalogue,
@@ -67,7 +78,7 @@ import {
 } from "./spire-model";
 export {
   SPIRE_TABS,
-  spireUnlocked,
+  pastGate,
   spireStanding,
   spireStartState,
   spirePreview,
@@ -83,22 +94,25 @@ const chip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
 /** The Spire's tile: the last card of the boss list. */
 export function spireCard(d: SpireData) {
-  const open = spireUnlocked(d);
   const { highest, checkpoint } = spireStanding(d);
-  const boss = spireEntryBoss().name;
-  const corner = !open
-    ? `<span class="ui-tag is-lock">${lockIcon}${esc(t("spire.card.clearFirst", { boss }))}</span>`
-    : highest
-      ? tag(t("spire.card.floor", { floor: highest }), "ok")
-      : tag(t("spire.card.new"), "new");
-  const line = open
+  const corner = highest
+    ? tag(t("spire.card.floor", { floor: highest }), "ok")
+    : tag(t("spire.card.new"), "new");
+  const line = pastGate(d)
     ? t("spire.card.line", { floor: highest, checkpoint })
-    : t("spire.card.lineLocked");
-  const label = open
-    ? t("spire.card.label", { floor: highest, checkpoint })
-    : t("spire.card.labelLocked", { boss });
-  return `<button type="button" class="rh-card rh-spire-card${open ? "" : " is-locked"}" style="--boss:${SPIRE_COLOR}" data-raid-spire aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b><small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span></span></button>`;
+    : t("spire.card.lineGate", gateWords());
+  const label = t("spire.card.label", { floor: highest, checkpoint });
+  return `<button type="button" class="rh-card rh-spire-card" style="--boss:${SPIRE_COLOR}" data-raid-spire aria-label="${esc(label)}"><span class="rh-card-art spire-card-art"><img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" /></span><span class="rh-card-top">${corner}<span class="rh-stars spire-floors" aria-hidden="true">${t("spire.card.floors", { n: SPIRE_BUILT_TOP })}</span></span><span class="rh-card-text"><b class="rh-card-name">${t("spire.name")}</b><small class="ui-note rh-card-line">${esc(line)}</small><span class="rh-card-foot"><span class="ui-note">${t("spire.card.foot")}</span></span></span></button>`;
 }
+
+/** The Spire's own prize on a floor, beside its coins and title. */
+const prizeTag = (name: string | undefined) =>
+  name
+    ? `<span class="ui-tag sp-title-tag">${menuIcon("wardrobe")}${esc(name)}</span>`
+    : "";
+/** What is ahead, side by side: the next floor, and the next prize. */
+const ahead = (model: SpireModel) =>
+  `<div class="sp-ahead${model.prize ? " has-prize" : ""}">${floorPreview(model)}${nextPrizeButton(model.prize, "sp-page")}</div>`;
 
 /* ------------------------------------------------------------- tabs */
 
@@ -151,6 +165,7 @@ export function spireFloorPreview(
     roster,
     description,
     title,
+    prize,
     coins,
     claimed,
   } = (floor !== undefined &&
@@ -166,6 +181,7 @@ export function spireFloorPreview(
   const reward = [
     coins ? price(coins) : "",
     title ? titleTag(title, titleColorOf(title)) : "",
+    prizeTag(prize),
   ]
     .filter(Boolean)
     .join("");
@@ -221,6 +237,7 @@ function floorPreview(model: SpireModel) {
     roster,
     description,
     title,
+    prize,
     coins,
     claimed,
   } = selected;
@@ -234,7 +251,7 @@ function floorPreview(model: SpireModel) {
               `<span class="sp-enemy">${chip(c, 24)}<span>${esc(CHARACTERS[c].name)}</span></span>`,
           )
           .join("");
-  return `<article class="sp-preview is-${state.key}" aria-label="${esc(t("spire.preview.label", { floor: f.floor }))}"><div class="sp-preview-heading"><div><small class="ui-kicker">${esc(t(selected === next ? "spire.preview.nextKicker" : "spire.preview.kicker", { floor: f.floor }))}</small><h3 class="ui-h">${esc(name)}</h3></div>${tag(selected.kind)}</div><p class="ui-note">${esc(spireZoneName(zone))} · ${esc(elementName(zone.element))} · ${esc(state.label)}</p><p class="ui-note sp-encounter-description${f.description ? " is-specific" : ""}">${esc(description)}</p><div class="sp-enemies">${enemies}</div><div class="sp-preview-reward"><small class="ui-note">${t(claimed ? "spire.preview.claimed" : "spire.preview.reward")}</small>${price(coins)}${title ? `<span class="ui-tag sp-preview-title">${esc(title)}</span>` : ""}</div></article>`;
+  return `<article class="sp-preview is-${state.key}" aria-label="${esc(t("spire.preview.label", { floor: f.floor }))}"><div class="sp-preview-heading"><div><small class="ui-kicker">${esc(t(selected === next ? "spire.preview.nextKicker" : "spire.preview.kicker", { floor: f.floor }))}</small><h3 class="ui-h">${esc(name)}</h3></div>${tag(selected.kind)}</div><p class="ui-note">${esc(spireZoneName(zone))} · ${esc(elementName(zone.element))} · ${esc(state.label)}</p><p class="ui-note sp-encounter-description${f.description ? " is-specific" : ""}">${esc(description)}</p><div class="sp-enemies">${enemies}</div><div class="sp-preview-reward"><small class="ui-note">${t(claimed ? "spire.preview.claimed" : "spire.preview.reward")}</small>${price(coins)}${title ? `<span class="ui-tag sp-preview-title">${esc(title)}</span>` : ""}${prizeTag(prize)}</div></article>`;
 }
 /**
  * The zone picker: the zone a climb starts in (zone 1 always, a later zone
@@ -370,19 +387,28 @@ function climbTab(model: SpireModel, d: SpireData) {
     { n: attempts, checkpoint },
   );
   // Every floor of the Spire cleared, its summit too: the whole Spire is yours.
-  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${floorPreview(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
+  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${ahead(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
 }
 function floorsTab(model: SpireModel) {
   return `<p class="ui-note">${t("spire.floors.note")}</p>${model.groups
     .map(({ zone, floors }) => {
       const rows = floors
-        .map(({ floor: f, state, kind, roster, description, title, coins }) => {
+        .map((m) => {
+          const {
+            floor: f,
+            state,
+            kind,
+            roster,
+            description,
+            title,
+            coins,
+          } = m;
           const name = floorName(f, zone);
           const who =
             f.kind === "boss"
               ? `<small class="ui-note">${esc(name)} · ${esc(description)}</small>`
               : `<span class="rh-tricks">${roster.map((c) => chip(c, 24)).join("")}</span>`;
-          const reward = `<span class="sp-reward">${price(coins)}${title ? `<span class="ui-tag sp-title-tag">${menuIcon("leaderboard")}${esc(title)}</span>` : ""}</span>`;
+          const reward = `<span class="sp-reward">${price(coins)}${title ? `<span class="ui-tag sp-title-tag">${menuIcon("leaderboard")}${esc(title)}</span>` : ""}${prizeTag(m.prize)}</span>`;
           const mark =
             state.key === "done"
               ? `<span class="sp-check" role="img" aria-label="${t("spire.state.cleared")}">${menuIcon("check")}</span>`
@@ -402,18 +428,35 @@ function floorsTab(model: SpireModel) {
     })
     .join("")}`;
 }
+/** A codex row: a blessing's picture, name, what it does and how it stacks. */
+const codexRow = (picture: string, name: string, text: string, foot: string) =>
+  `<span class="sp-blessing-icon">${picture}</span><span class="sp-blessing-text"><b>${esc(name)}</b><small class="ui-note">${esc(text)}</small><small class="sp-stacks">${esc(foot)}</small></span>`;
 function blessingsTab() {
-  const cards = SPIRE_BLESSING_IDS.map((id) => {
+  const cards = SPIRE_COMMON_IDS.map((id) => {
     const b = SPIRE_BLESSINGS[id];
-    const values = b.values.map((v) => spireBlessingAmount(id, v)).join(" → ");
+    // Its steps stay on one line ("10% → 17% → 22%").
+    const values = b.values
+      .map((v) => spireBlessingAmount(id, v))
+      .join(" → ")
+      .replaceAll(" ", "\u00a0");
     const stacks = t("spire.blessings.stacks", {
       tag: spireBlessingTag(id),
       n: b.values.length,
       values,
     });
-    return `<div class="sp-blessing" data-spire-blessing-info="${id}"><span class="sp-blessing-icon">${spireBlessingIcon(id)}</span><span class="sp-blessing-text"><b>${esc(spireBlessingName(id))}</b><small class="ui-note">${esc(spireBlessingLine(id, 0))}</small><small class="sp-stacks">${esc(stacks)}</small></span></div>`;
+    return `<div class="sp-blessing" data-spire-blessing-info="${id}">${codexRow(blessingTile(id), spireBlessingName(id), spireBlessingLine(id), stacks)}</div>`;
   }).join("");
-  return `<p class="ui-note">${t("spire.blessings.note")}</p><div class="sp-blessings">${cards}</div>`;
+  const rares = SPIRE_RARE_IDS.map(
+    (id) =>
+      `<div class="sp-blessing is-rare" data-spire-blessing-info="${id}">${codexRow(blessingTile(id), spireBlessingName(id), spireBlessingLine(id), spireBlessingTag(id))}</div>`,
+  ).join("");
+  const pairs = SPIRE_PAIRS.map(
+    (p) =>
+      `<div class="sp-blessing is-pair" data-spire-pair="${p.id}">${codexRow(`${blessingTile(p.common)}${blessingTile(p.rare)}`, spirePairName(p.id), spirePairText(p.id), `${spireBlessingName(p.common)} + ${spireBlessingName(p.rare)}`)}</div>`,
+  ).join("");
+  const part = (title: string, note: string, rows: string) =>
+    `<h3 class="ui-h sp-zone-head">${esc(title)}</h3><p class="ui-note">${esc(note)}</p><div class="sp-blessings">${rows}</div>`;
+  return `<p class="ui-note">${t("spire.blessings.note")}</p><div class="sp-blessings">${cards}</div>${part(t("spire.blessings.rares"), t("spire.blessings.raresNote"), rares)}${part(t("spire.blessings.combos"), t("spire.blessings.combosNote"), pairs)}`;
 }
 function stage(model: SpireModel) {
   const { highest, checkpoint, cleared, next, total, activeGroup } = model;
@@ -446,16 +489,20 @@ export function spireMarkup(
   const tab = view.spireTab ?? "climb";
   const s = model.start;
   const tabRow = tabs(
-    SPIRE_TABS.map(([id]) => ({
+    SPIRE_TABS.map(([id, label]) => ({
       id,
-      label: t(`spire.tab.${id}`),
+      label: t(label),
       selected: tab === id,
     })),
     t("spire.name"),
     "spire-tab",
   );
-  const body =
-    tab === "floors"
+  // The weekly challenge has its own floors, line and button.
+  const weekly =
+    tab === "weekly" ? weeklyStart(s.play, d.party.length) : undefined;
+  const body = weekly
+    ? weeklyTab(weeklyModel(view, d))
+    : tab === "floors"
       ? floorsTab(model)
       : tab === "blessings"
         ? blessingsTab()
@@ -481,13 +528,14 @@ export function spireMarkup(
   );
   const foot = actionBar(
     s.ok
-      ? `${mode}<small class="ui-note rh-foot-note">${esc(s.note)}</small>`
+      ? `${mode}<small class="ui-note rh-foot-note${s.gated && !weekly ? " is-gate" : ""}">${esc(weekly?.note ?? s.note)}</small>`
       : `<small class="ui-note rh-foot-note is-reason" role="status">${esc(s.reason)}</small>`,
     actions(
       button(
-        s.play === "solo"
-          ? t("spire.start.climbFrom", { floor: s.from })
-          : t("spire.start.party"),
+        weekly?.button ??
+          (s.play === "solo"
+            ? t("spire.start.climbFrom", { floor: s.from })
+            : t("spire.start.party")),
         {
           kind: "primary",
           icon: "battle",

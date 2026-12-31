@@ -2,7 +2,7 @@
  * The world map's eight regions round the Spire (docs/story/04-systems.md
  * on claude/story-design, section 7; mock 3): each chapter's region by its
  * place in the story's order, its Keeper (whose roster colour and splash
- * art its medallion wears) and where it sits on the map. A chapter that is
+ * art its medallion wears). A chapter that is
  * in the catalog (packages/shared/src/story/catalog.ts) fills its region
  * with its stages; one that isn't yet shows locked. Adding a region's
  * chapter changes the catalog, not this list.
@@ -11,6 +11,10 @@
  * note (storymap.note.<order>, DO … TI): a second sign beside its colour,
  * since two pairs of roster colours are close (Inkpurr and Snoozaku;
  * Prismell and the Storm Twins).
+ *
+ * The places here (`at`, WORLD_START, WORLD_SPIRE) are the comic's night
+ * map's (comic/scenery/paint/map-night.ts). On the world map itself the pins
+ * stand where its painting says (world-pictures.ts).
  */
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 
@@ -19,22 +23,22 @@ export interface WorldRegion {
   order: number;
   /** Its Keeper; null for the finale's region, which stays a "?". */
   keeper: RaidBossId | null;
-  /** Its medallion's centre, in percent of the map's box. */
+  /** Its place on the comic's map, in percent of it. */
   at: readonly [x: number, y: number];
 }
 
 export const WORLD_REGIONS: readonly WorldRegion[] = [
   { order: 1, keeper: "grumblecrag", at: [17, 58] },
-  { order: 2, keeper: "tidewyrm", at: [8, 26] },
-  { order: 3, keeper: "gloomshade", at: [25, 8] },
-  { order: 4, keeper: "somnara", at: [44, 9] },
-  { order: 5, keeper: "prismatail", at: [64, 16] },
-  { order: 6, keeper: "emberwing", at: [86, 33] },
-  { order: 7, keeper: "storm-twins", at: [89, 68] },
-  { order: 8, keeper: null, at: [68, 84] },
+  { order: 2, keeper: "tidewyrm", at: [3, 26] },
+  { order: 3, keeper: "gloomshade", at: [29.3, 8] },
+  { order: 4, keeper: "somnara", at: [56, 9] },
+  { order: 5, keeper: "prismatail", at: [81.2, 7] },
+  { order: 6, keeper: "emberwing", at: [86.5, 34] },
+  { order: 7, keeper: "storm-twins", at: [90.5, 68] },
+  { order: 8, keeper: null, at: [66, 84] },
 ];
 
-/** Where the trail starts: the Plaza, at the bottom of the map. */
+/** Where the trail starts on the comic's map: the Plaza. */
 export const WORLD_START: readonly [number, number] = [46, 94];
-/** The Spire's foot and tip, in the map's middle (map %, its picture's box). */
+/** The Spire's foot and tip on the comic's map. */
 export const WORLD_SPIRE = { x: 50, foot: 70, top: 25 } as const;

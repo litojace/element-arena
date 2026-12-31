@@ -67,7 +67,7 @@ export const ASCENDANT_CRAGMUFF = {
   /** A wind-up that turns into a different attack (both fully telegraphed). */
   feint: {
     /** Chance a slam is a feint, by chapter. */
-    chance: [0.25, 0.35, 0.45],
+    chance: [0.1, 0.18, 0.26],
     /** Share of the slam's telegraph shown before it turns. */
     turnAt: 0.55,
   },
@@ -270,13 +270,13 @@ export const ASCENDANT_TIDELOTL = {
   habit: { samples: 3, consistency: 0.55, offset: 0.5 },
   /** Standing still to attack: seconds still, and seconds since the last hit. */
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
-  /** As a strand ends it sweeps its tail twice: a wider second ring. */
+  /** As a strand ends it sweeps its big claw twice: a wider second ring. */
   secondSweep: { radius: 175 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [1, 0.95, 0.78],
+  cadence: [1.17, 1.13, 0.97],
   /** First chapter of each combo: a missed dive, a bubble fan and a crossed Breaker Wall raise geysers. */
   combosFrom: { dive: 1, bubbles: 1, breaker: 2 },
   /**
@@ -346,7 +346,7 @@ export const ASCENDANT_TIDELOTL_CHAPTERS = [
     name: "Ascendant Tide",
     objective: "Strand it. Survive the combinations.",
     detail:
-      "Its rhythm quickens. As a strand ends it sweeps its tail twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
+      "Its rhythm quickens. As a strand ends it sweeps its big claw twice, the second ring wider. High Tide leads into a dive, the Undertow into a wave.",
   },
 ] as const;
 
@@ -417,8 +417,13 @@ export const ASCENDANT_INKPURR = {
   },
   /** A pair's seconds between attacks × this (the raid speeds up only for 3+: GLOOMSHADE.party). */
   pairCadence: 0.65,
-  /** In a party under three, this many copies lunge with it (the raid: none). */
-  copyLunges: 3,
+  /**
+   * This many copies lunge with it, alone and in a pair (the raid: none under
+   * three). Alone every lane is after the same climber, so one is enough.
+   */
+  copyLunges: [1, 3],
+  /** What a copy's lunge takes (the real one's: GLOOMSHADE.lunge.damage). */
+  copyLungeDamage: 18,
   /**
    * Alone and in a pair, its splits make this many more copies than the
    * raid's (which makes one fewer alone, and one more only from 3 raiders).
@@ -430,9 +435,10 @@ export const ASCENDANT_INKPURR = {
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
-   * and the party's are applied first).
+   * and the party's are applied first). Its attacks are the easiest of the
+   * seven to walk out of, so they come the thickest (29 Dec 2026).
    */
-  cadence: [0.95, 0.86, 0.78],
+  cadence: [0.46, 0.41, 0.36],
   /**
    * First chapter of each combo: a lunge ends in a pounce on its raider, a
    * snuffed lantern's darkness lunges at whoever stood in its light, and a
@@ -569,9 +575,9 @@ export const ASCENDANT_SNOOZAKU = {
     damage: 32,
     maxWalk: 620,
   },
-  /** A Trunk Slam whose wind-up turns, part-way, into Falling Stars at its target. */
+  /** A Nightcap Slam whose wind-up turns, part-way, into Falling Stars at its target. */
   feint: {
-    /** Chance a trunk slam is a feint, by chapter. */
+    /** Chance a nightcap slam is a feint, by chapter. */
     chance: [0.2, 0.3, 0.4],
     /** Share of the slam's telegraph shown before it turns. */
     turnAt: 0.5,
@@ -584,7 +590,7 @@ export const ASCENDANT_SNOOZAKU = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.9, 0.82, 0.72],
+  cadence: [0.82, 0.75, 0.65],
   /**
    * Alone: seconds between attacks × this as well (the raid's own solo
    * rhythm applies first), and a dream lasts this long (the raid: 13 s).
@@ -593,7 +599,7 @@ export const ASCENDANT_SNOOZAKU = {
   /** Mid-dream it slows down only this much (the raid: SOMNARA.dreamCadence). */
   dreamCadence: 1.15,
   /**
-   * First chapter of each combo: a trunk slam that misses calls stars down
+   * First chapter of each combo: a nightcap slam that misses calls stars down
    * on its raider; a Nightmare drops stars on whoever stepped wrong (or the
    * Dreamer, on a timeout); a Dream Tide that lands rings out lullabies
    * from the awake pad.
@@ -614,6 +620,13 @@ export const ASCENDANT_SNOOZAKU = {
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
   damage: [1.4, 1.15, 1.12, 1.15],
+  /**
+   * Alone, these also hit this much harder, up to 60% of the frailest
+   * champion's health and never past it: a Lullaby ring reaches everyone
+   * wherever they stand, and each now leaves time for the next jump
+   * (snoozaku-ring-gaps.ts).
+   */
+  aloneHits: { lullaby: 1.25 } as Partial<Record<RaidAttack, number>>,
 } as const;
 
 /** Ascendant Snoozaku's attack order for a chapter. */
@@ -658,19 +671,19 @@ export const ASCENDANT_SNOOZAKU_CHAPTERS = [
     objective:
       "Listen for the call when the Dream Tide rises. Share the Twin Dream.",
     detail:
-      "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A trunk slam that misses calls stars down on you.",
+      "A Dream Tide floods the deck: only one pad stays awake, and only the marked raider sees which. They call it; everyone runs there. In a Twin Dream two Dreamers each see half the runes: take turns calling. A Nightcap Slam that misses calls stars down on you.",
   },
   {
     name: "Lucid Depths",
     objective: "Call fast and clearly. Watch for a slam that turns.",
     detail:
-      "A trunk slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
+      "A Nightcap Slam may turn into Falling Stars halfway: the new warning is shown in full, so react to what is drawn now. A Nightmare drops stars on whoever stepped wrong, and a landed Dream Tide rings out lullabies from the awake pad. It hunts whoever kneels to revive.",
   },
   {
     name: "Ascendant Dream",
     objective: "Survive the combinations. Keep the calls coming.",
     detail:
-      "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star-heart when it wakes.",
+      "Its rhythm quickens. Stars fall where you usually dodge, and standing still to attack draws them onto you. Keep moving, keep calling, and strike the star lamp when it wakes.",
   },
 ] as const;
 
@@ -704,6 +717,20 @@ export const ASCENDANT_PRISMELL = {
   controlMargin: 12,
   /** The open shield lasts this long (the raid: 5 s), × the party's windows. */
   expose: 3.8,
+  /**
+   * Health a second the light takes from its carrier (the raid: 6), before the
+   * tier's damage. Carrying it is the only way to open the shield, so it can't
+   * be dodged: at the raid's number it was half of all that hurt a climber in
+   * the 30 seconds before a fall (29 Dec 2026, scripts/balance/spire-climb).
+   */
+  burn: 3,
+  /**
+   * Seconds a Fan Display's cones are drawn (the raid: 1.45): which of the six
+   * is hot has to be read before walking out of it, and a lone climber has
+   * the light to carry too. It took half the health lost before a fall here
+   * (29 Dec 2026).
+   */
+  fanDelay: 1.9,
   /**
    * The skylight windows an Eclipse moves the light between: one skylight
    * (the raid's own place first), or the last chapter's pair with a party.
@@ -768,7 +795,7 @@ export const ASCENDANT_PRISMELL = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.7, 0.63, 0.56],
+  cadence: [0.81, 0.73, 0.66],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -792,7 +819,7 @@ export const ASCENDANT_PRISMELL = {
   /** Its attacks hit harder by this share per extra raider. */
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [0.95, 1.15, 1.15, 1.15],
+  damage: [1, 1.15, 1.15, 1.15],
 } as const;
 
 /**
@@ -866,7 +893,7 @@ export const ASCENDANT_PRISMELL_CHAPTERS = [
  * Ascendant Lumiwick's own numbers (damage before the tier multiplier), the
  * Spire's sixtieth floor (Emberwing's id). Its ordinary attacks keep
  * EMBERWING's numbers, and its raid's rule holds: only all three braziers
- * burning at once pull the smug sky-lantern out of the sky.
+ * burning at once pull the smug balloon out of the sky.
  */
 export const ASCENDANT_LUMIWICK = {
   name: "Ascendant Lumiwick",
@@ -902,10 +929,28 @@ export const ASCENDANT_LUMIWICK = {
    */
   phoneControls: SPIRE_PHONE_CONTROLS,
   controlMargin: 12,
-  /** The open heart lasts this long (the raid: 5 s), × the party's windows. */
-  expose: 3.5,
-  /** Seconds a raider stands in a ring to light it (the raid: 2). */
-  light: 2.6,
+  /**
+   * The open heart lasts this long (the raid: 5 s), × the party's windows, and
+   * a raider stands `light` seconds in a ring to light it (the raid: 2). One
+   * climber lights all three rings: at 3.5 s and 2.6 s most lone climbs ended
+   * with two thirds of its health left (29 Dec 2026).
+   */
+  expose: 4.9,
+  light: 2.1,
+  /**
+   * Seconds an ember is drawn before it lands (the raid: 1.2). They fall on
+   * whoever stands in a ring to light it, so they come with time to step out:
+   * no attack ended more climbs (29 Dec 2026, scripts/balance/spire-climb).
+   */
+  rainDelay: 1.6,
+  /**
+   * Alone, a Heat Mark stops following this long (s) before it blows: a
+   * reaction and the slowest walk out of it from its middle, with a little to
+   * spare. In a party it follows to the end, as the raid's does. Following to
+   * the end it could not be escaped, and took four in ten of the lone climbs
+   * that ended here (29 Dec 2026).
+   */
+  markSettles: 1.4,
   /**
    * Snuffing Gale: Lumiwick blows a cold gale down a lane (`width` px each
    * side of its line) from itself through a brazier that burns or is being
@@ -955,9 +1000,11 @@ export const ASCENDANT_LUMIWICK = {
   anchor: { still: 1.2, hit: 1.0, speed: 40 },
   /**
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
-   * and the party's are applied first).
+   * and the party's are applied first). Calm while its braziers are learned,
+   * then a storm: with an even beat most lone climbs ended in the middle
+   * chapter, over half its health left (29 Dec 2026).
    */
-  cadence: [0.95, 0.86, 0.78],
+  cadence: [1.44, 1.42, 0.82],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -981,7 +1028,7 @@ export const ASCENDANT_LUMIWICK = {
   /** Its attacks hit harder by this share per extra raider. */
   partyDamage: 0,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [1, 1.05, 1.05, 1],
+  damage: [0.92, 1.05, 1.05, 1],
 } as const;
 
 /**
@@ -1033,7 +1080,7 @@ export function ascendantLumiwickPattern(
 /** Ascendant Lumiwick's three chapters. */
 export const ASCENDANT_LUMIWICK_CHAPTERS = [
   {
-    name: "Lantern Rising",
+    name: "Balloon Rising",
     objective:
       "Hold the flame when the gale comes. Light bound wicks together.",
     detail:
@@ -1046,7 +1093,7 @@ export const ASCENDANT_LUMIWICK_CHAPTERS = [
       "A dive may turn into a Snuffing Gale halfway: the new warning is shown in full, so react to what is drawn now. Kindle the wicks and Lumiwick blows at one of the new flames: its keeper must hold. Embers fall on a keeper who held. It hunts whoever kneels to revive.",
   },
   {
-    name: "Ascendant Lantern",
+    name: "Ascendant Balloon",
     objective: "Three wicks, one breath. Survive the combinations.",
     detail:
       "Its rhythm quickens. With three raiders up, the wick binds all three braziers: everyone in a ring at once. Embers fall where you usually dodge, and standing still to attack draws a dive.",
@@ -1088,8 +1135,17 @@ export const ASCENDANT_STORM_TWINS = {
     { x: 500, y: 640 },
     { x: 960, y: 640 },
   ] as readonly { x: number; y: number }[],
+  /**
+   * Chain Lightning alone. The raid's answer is to spread out, and whoever it
+   * marks takes the first strike: alone there was none, and it took half the
+   * health lost in the lone climbs that ended here (29 Dec 2026). So alone
+   * its ring is smaller (`radius`, the raid's jump: 200) and drawn longer
+   * (`delay`), and stops `settles` s before the strike: a reaction and the
+   * slowest walk out from its middle, with a little to spare.
+   */
+  chainAlone: { radius: 110, delay: 1.7, settles: 1.25 },
   /** Alone: the second Twin Rush lane runs this far beside the raider (px). */
-  soloOffset: 150,
+  soloOffset: 200,
   /** A twin rushed or pulled under the controls glides back this fast (px/s). */
   glide: 420,
   /**
@@ -1122,10 +1178,10 @@ export const ASCENDANT_STORM_TWINS = {
    * Short Circuit: an overcharged Link Beam (it can't be jumped: `width` px
    * each side of the line between the twins, who hold still while it is
    * drawn) for at least `delay` s, and always long enough for the slowest
-   * raider to walk onto it after a reaction (`spare` s more). When it fires, the raiders standing on it share a shock of
-   * `perRaider` × the raiders up, never less than `minShare` nor more than
-   * `maxShare` each; nobody on it and the shock arcs over the whole court:
-   * `arc` to everyone.
+   * raider to walk onto it after a reaction (`spare` s more). When it fires,
+   * the raiders standing on it share a shock of `perRaider` × the raiders up,
+   * never less than `minShare` nor more than `maxShare` each; nobody on it and
+   * the shock arcs over the whole court: `arc` to everyone.
    */
   short: {
     delay: 2.4,
@@ -1134,6 +1190,11 @@ export const ASCENDANT_STORM_TWINS = {
     perRaider: 12,
     minShare: 12,
     maxShare: 30,
+    /**
+     * Who came alone has nobody to share it with: only this, on the line
+     * (12 took a quarter of a frail champion's health for the right answer).
+     */
+    alone: 10,
     arc: 30,
     /** Its discharge stays on screen this long (s). */
     flash: 0.6,
@@ -1151,7 +1212,9 @@ export const ASCENDANT_STORM_TWINS = {
    * Pressure by chapter: seconds between attacks × this (the tier's cadence
    * and the party's are applied first).
    */
-  cadence: [0.95, 0.86, 0.78],
+  cadence: [0.41, 0.345, 0.29],
+  /** The same for a raider who came alone: quicker, where each hits softer. */
+  aloneCadence: [0.26, 0.2, 0.16],
   /**
    * A party's seconds between attacks × (1 - this per extra raider): more
    * raiders meet more attacks (not harder hits).
@@ -1168,18 +1231,52 @@ export const ASCENDANT_STORM_TWINS = {
    * lightning, fields, claps, beams and rushes may play out while a Mirror
    * Charge runs (never Polarity or a Short Circuit; the safe-spot rule
    * keeps every raider a spot clear of all of them and of the controls).
+   * A raider alone meets it from chapter `alone`.
    */
-  overlap: { from: 2, raiders: 2 },
+  overlap: { from: 2, raiders: 2, alone: 1 },
   /**
    * A party meets both twins at once: from chapter `from`, with `raiders`
    * or more up, a chain or a clap one twin casts the other casts too,
-   * `gap` s later (at another raider; a clap round itself).
+   * `gap` s later (at another raider; a clap round itself). A raider alone
+   * meets both twins' from chapter `alone` (both chains at them).
    */
-  pair: { from: 2, raiders: 3, gap: 0.35 },
+  pair: { from: 2, raiders: 3, gap: 0.35, alone: 2 },
   /** Polarity's same-sign failure: × this (the raid: × 2; no spike here). */
   polarityMismatch: 1.1,
   /** Its attacks hit this much harder than the tier's, by party size (1-4). */
-  damage: [1, 1.05, 1.05, 1],
+  damage: [1.1, 1.05, 1.05, 1],
+  /**
+   * Alone, these hit this much harder (or softer), never past 60% of the
+   * frailest champion's health. The rush runs at a raider wherever they
+   * stand; a beam, a chain or a clap mostly catches those who have to fight
+   * at arm's length (29 Dec 2026: 0.3 to 0.7 hits a minute from each up
+   * close, none at range).
+   */
+  aloneHits: {
+    "twin-rush": 1.1,
+    "link-beam": 0.2,
+    "chain-lightning": 0.15,
+    thunderclap: 0.25,
+    // Reaches a raider wherever they stand.
+    "static-field": 4,
+  } as Partial<Record<RaidAttack, number>>,
+  /**
+   * Alone, these warn for this long (s): enough for the slowest champion to
+   * react and get clear, and never under RAID_TELEGRAPH_FLOOR.
+   */
+  aloneWindup: {
+    "twin-rush": 1.1,
+    "link-beam": 0.95,
+    thunderclap: 1.1,
+  } as Partial<Record<RaidAttack, number>>,
+  /**
+   * Alone: a raider this far (px) from both twins is out of these attacks'
+   * way without moving, so the twins rush instead. (A clap reaches
+   * STORM_TWINS.clap.radius.)
+   */
+  standOff: { thunderclap: 204, "link-beam": 200 } as Partial<
+    Record<RaidAttack, number>
+  >,
   /**
    * The court under a phone's touch controls: no safe spot, post, pad,
    * beam end or twin the party must reach sits within `controlMargin`.
@@ -1227,6 +1324,45 @@ export function ascendantStormTwinsPattern(phase: number): RaidAttack[] {
     "thunderclap",
   ];
 }
+/**
+ * The same against a raider who came alone: more rushes between the others.
+ * They run at every champion alike, near or far, and are left by walking.
+ */
+export function ascendantStormTwinsLonePattern(phase: number): RaidAttack[] {
+  if (phase === 1)
+    return [
+      "link-beam",
+      "twin-rush",
+      "mirror-charge",
+      "twin-rush",
+      "chain-lightning",
+      "twin-rush",
+      "thunderclap",
+    ];
+  if (phase === 2)
+    return [
+      "polarity",
+      "twin-rush",
+      "short-circuit",
+      "static-field",
+      "twin-rush",
+      "mirror-charge",
+      "chain-lightning",
+      "twin-rush",
+      "link-beam",
+    ];
+  return [
+    "mirror-charge",
+    "twin-rush",
+    "static-field",
+    "polarity",
+    "twin-rush",
+    "short-circuit",
+    "link-beam",
+    "twin-rush",
+    "thunderclap",
+  ];
+}
 
 /** Ascendant Storm Twins' three chapters. */
 export const ASCENDANT_STORM_TWINS_CHAPTERS = [
@@ -1239,7 +1375,8 @@ export const ASCENDANT_STORM_TWINS_CHAPTERS = [
   },
   {
     name: "Overcharge",
-    objective: "Share the Short Circuit. Watch for a rush that turns.",
+    objective:
+      "Take the Short Circuit on its beam. Watch for a rush that turns.",
     detail:
       "A Short Circuit overcharges the link: a thick beam that can't be jumped. Stand on it together to share the shock, or it arcs over the whole court; the ground you shared it on turns static, so step off. With two raiders up, attacks keep coming during a Mirror Charge; with three, both twins cast each chain and clap. A Twin Rush may turn into a Link Beam halfway: the new warning is shown in full. They hunt whoever kneels to revive.",
   },

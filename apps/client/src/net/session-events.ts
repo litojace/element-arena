@@ -35,6 +35,7 @@ import type {
 } from "../networking/timeline-lead";
 import type { setupPWA } from "../pwa";
 import type { RoomInvites } from "../room-invites";
+import { backToYourFighter } from "../room/your-fighter";
 import type { TouchControls } from "../touch-controls";
 import { refreshMail } from "../app/mail-wiring";
 
@@ -143,7 +144,7 @@ export function registerSessionEvents(
         else {
           if (note) toast(note);
           sessionStorage.removeItem("arena-token");
-          lobbySelection.reset();
+          backToYourFighter(lobbySelection);
           setState(undefined);
           setMyId("");
           setScreen("");
@@ -190,7 +191,7 @@ export function registerSessionEvents(
     socket.disconnect();
     sessionStorage.removeItem("arena-token");
     roomInvites.clear();
-    lobbySelection.reset();
+    backToYourFighter(lobbySelection);
     setSavingRoomPick("");
     nextLockAttempt();
     setState(undefined);
@@ -231,7 +232,11 @@ export function registerSessionEvents(
       }
     },
   );
-  socket.on("account-changed", () => void accountsUI().refresh());
+  // What changed, from a 2.0 server: this device's own changes it knows
+  // already (wearing/account-news.ts).
+  socket.on("account-changed", (what: unknown) =>
+    accountsUI().news.heard(what),
+  );
   // Announcements from the admins (announcements.ts): at once to every open game.
   socket.on("announcement", (data: unknown) => announcements.receive(data));
   socket.on("announcement-ended", (data: unknown) => announcements.end(data));
@@ -359,7 +364,7 @@ export function registerSessionEvents(
   }
   socket.on("access-revoked", ({ error }: { error: string }) => {
     sessionStorage.removeItem("arena-token");
-    lobbySelection.reset();
+    backToYourFighter(lobbySelection);
     setSavingRoomPick("");
     nextLockAttempt();
     setState(undefined);

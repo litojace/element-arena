@@ -1,6 +1,9 @@
 // Canned answers for the account REST API (see apps/server/src/accounts.ts).
 import { rankAt } from "../../../packages/shared/src/accounts";
 import { MYTHIC_SHARDS } from "../../../packages/shared/src/shop";
+import { routeFor } from "../../../apps/client/src/wearing/send-pieces";
+import type { WearPiece } from "../../../packages/shared/src/wearing";
+import { termsAnswer } from "./terms-fake";
 const U = "11111111-1111-4111-8111-111111111111";
 const today = new Date().toISOString().slice(0, 10);
 const title = (n: number, name: string, color: string) => ({
@@ -63,6 +66,8 @@ const API: Record<string, unknown> = {
       ],
       deal: "cindrake-blue-flame",
     },
+    // Version 2.0's prices have started (shop-price-start.spec.ts: before).
+    newPricesFrom: "2026-01-01T00:00:00.000Z",
     trialWins: { voltkit: 30 },
     // Void Shards (MYTHIC_SHARDS): Lumoth ready to unlock, Cindrake on the way.
     shards: { lumoth: MYTHIC_SHARDS.need, cindrake: 120 },
@@ -245,6 +250,23 @@ const API: Record<string, unknown> = {
     ],
   },
 };
+async function wearAll({ pieces }: { pieces: WearPiece[] }) {
+  const answer: Record<string, unknown> = { ok: true };
+  const refused: unknown[] = [];
+  for (const [at, piece] of pieces.entries()) {
+    const [path, body] = routeFor(piece);
+    const response = await window.fetch(path, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    const said = await response.json();
+    if (!response.ok)
+      refused.push({ at, status: response.status, error: said.error });
+    else if (piece.kind === "den") answer.dens = said;
+    else Object.assign(answer, said);
+  }
+  return { ...answer, refused };
+}
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = new URL(
@@ -271,6 +293,16 @@ window.fetch = async (input, init) => {
         ? Response.json(s.__story)
         : Response.json({ error: "Not found" }, { status: 404 });
     }
+    // The chapter stamps on a card (GET /api/story/stamps?player=<id>):
+    // window.__stamps, by player ("me": your own). Missing (404) without it.
+    if (url.pathname === "/api/story/stamps") {
+      const all = (window as { __stamps?: Record<string, unknown[]> }).__stamps;
+      return all
+        ? Response.json({
+            stamps: all[url.searchParams.get("player") ?? "me"] ?? [],
+          })
+        : Response.json({ error: "Not found" }, { status: 404 });
+    }
     // The fighter kept with the account (migration 108): window.__savedFighter
     // is what the account has; each save is pushed to window.__fighterSaves.
     if (url.pathname === "/api/account/fighter") {
@@ -289,6 +321,7 @@ window.fetch = async (input, init) => {
     // How the Lobby tour ended, kept with the account (migration
     // 20261121090000): window.__tour is what the account has; each ending
     // the client sends is pushed to window.__tourEnds.
+    if (url.pathname === "/api/account/terms") return termsAnswer(init);
     if (url.pathname === "/api/account/tour") {
       const f = window as unknown as {
         __tour?: string | null;
@@ -316,6 +349,41 @@ window.fetch = async (input, init) => {
         return Response.json({ ok: true, avatar });
       }
       return Response.json({ avatar: f.__avatar ?? null });
+    }
+    // The title worn (window.__accountPatch has it from then on).
+    if (url.pathname === "/api/account/title" && init?.method === "POST") {
+      const { titleId } = JSON.parse(String(init.body));
+      const patch = ((window as any).__accountPatch ??= {});
+      const owned =
+        patch.ownedTitles ?? (API["/api/account"] as any).ownedTitles;
+      const worn = owned.find((t: { id: string }) => t.id === titleId);
+      patch.title = worn?.name ?? null;
+      patch.titleColor = worn?.color ?? null;
+      return Response.json({ ok: true });
+    }
+    // Many things put on in one request: each goes to its own route, as
+    // the game asks a server without this one, so a spec that stands in for
+    // those (shop-server.ts) stands in for this too.
+    if (url.pathname === "/api/wear")
+      return Response.json(await wearAll(JSON.parse(String(init?.body))));
+    // A suspended account (window.__suspended): every request is refused, but
+    // for its deletion, which asks first when the account owns a purchase
+    // (`owns`) and is pushed to `deletes` (apps/server/src/accounts.ts).
+    const suspended = (window as any).__suspended as
+      { owns?: boolean; deletes: unknown[] } | undefined;
+    if (suspended) {
+      const refuse = (status: number, error: string, code?: string) =>
+        Response.json({ error, code }, { status });
+      if (url.pathname !== "/api/account/delete")
+        return refuse(403, "This game account is suspended.", "suspended");
+      const asked = JSON.parse(String(init?.body ?? "{}"));
+      suspended.deletes.push(asked);
+      if (suspended.owns && !asked.purchasesLost)
+        return refuse(
+          409,
+          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+        );
+      return Response.json({ ok: true, appleRevoked: false });
     }
     // Your dens (docs/lobby-dens.md, migration 20261205120000):
     // window.__dens is what the account has ({ den, owned }, the default
@@ -408,6 +476,9 @@ window.fetch = async (input, init) => {
       __friends?: unknown;
       __raids?: unknown;
       __spire?: unknown;
+      /** Wins with friends (GET /api/party-wins); the route is missing
+       *  without it, as on a server before its migration. */
+      __party?: unknown;
       __board?: unknown;
       __friendsBoard?: unknown;
       __recent?: unknown;
@@ -435,26 +506,28 @@ window.fetch = async (input, init) => {
               ? w.__raids
               : url.pathname === "/api/spire" && w.__spire
                 ? w.__spire
-                : url.pathname === "/api/title-tiers" && w.__titleTiers
-                  ? w.__titleTiers
-                  : url.pathname === "/api/account/name" && w.__nameStatus
-                    ? w.__nameStatus
-                    : url.pathname === "/api/account" && w.__accountPatch
-                      ? {
-                          ...(API[url.pathname] as object),
-                          ...w.__accountPatch,
-                        }
-                      : url.pathname === "/api/progress" && w.__progress
-                        ? w.__progress
-                        : url.pathname === "/api/leaderboard" && w.__board
-                          ? w.__board
-                          : url.pathname === "/api/leaderboard/friends" &&
-                              w.__friendsBoard
-                            ? w.__friendsBoard
-                            : url.pathname === "/api/friends/recent" &&
-                                w.__recent
-                              ? w.__recent
-                              : API[url.pathname];
+                : url.pathname === "/api/party-wins" && w.__party
+                  ? w.__party
+                  : url.pathname === "/api/title-tiers" && w.__titleTiers
+                    ? w.__titleTiers
+                    : url.pathname === "/api/account/name" && w.__nameStatus
+                      ? w.__nameStatus
+                      : url.pathname === "/api/account" && w.__accountPatch
+                        ? {
+                            ...(API[url.pathname] as object),
+                            ...w.__accountPatch,
+                          }
+                        : url.pathname === "/api/progress" && w.__progress
+                          ? w.__progress
+                          : url.pathname === "/api/leaderboard" && w.__board
+                            ? w.__board
+                            : url.pathname === "/api/leaderboard/friends" &&
+                                w.__friendsBoard
+                              ? w.__friendsBoard
+                              : url.pathname === "/api/friends/recent" &&
+                                  w.__recent
+                                ? w.__recent
+                                : API[url.pathname];
     // window.__serverTime: the server's clock, sent as the real server does
     // (X-Server-Time); otherwise no header, so the device clock is used.
     const headers: Record<string, string> = {
@@ -492,6 +565,24 @@ window.fetch = async (input, init) => {
         JSON.stringify({ owned: true, duplicate: false, balance: 7340 }),
         { status: 200, headers },
       );
+    }
+    // The coin packs (window.__coinPacks: what GET /api/coin-packs answers; a
+    // receipt sent to its /apple or /google gets window.__coinReply, a
+    // CoinCredit). Without it the route is missing, as before the packs.
+    const coinPacks = (window as any).__coinPacks as unknown;
+    if (coinPacks && url.pathname === "/api/coin-packs")
+      return new Response(JSON.stringify(coinPacks), { status: 200, headers });
+    if (coinPacks && /^\/api\/coin-packs\/(apple|google)$/.test(url.pathname)) {
+      const reply = (window as any).__coinReply as {
+        status: number;
+        body: { outcome?: string; coins?: number };
+      };
+      if (reply.body.outcome === "credited" && (window as any).__shop)
+        (window as any).__shop.balance += reply.body.coins ?? 0;
+      return new Response(JSON.stringify(reply.body), {
+        status: reply.status,
+        headers,
+      });
     }
     // The daily gift (window.__gift: the calendar as /api/gift gives it; a
     // claim takes today's and answers with window.__giftGiven). Without

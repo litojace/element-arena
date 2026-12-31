@@ -17,6 +17,7 @@ import {
 } from "../../../../packages/shared/src/mail";
 import { CHARACTERS } from "../../../../packages/shared/src/characters";
 import { price, shardPrice } from "../ui/components";
+import { titleName } from "../cosmetic-names";
 import { menuIcon } from "../menu-icons";
 import { locale, t } from "../i18n";
 
@@ -74,7 +75,12 @@ export function giftChips(
   for (const item of gift.items ?? [])
     chip("item", menuIcon("wardrobe"), item.name, !!item.owned && marks);
   for (const title of gift.titles ?? [])
-    chip("title", menuIcon("star"), title.name, !!title.owned && marks);
+    chip(
+      "title",
+      menuIcon("star"),
+      titleName(title.name),
+      !!title.owned && marks,
+    );
   return chips;
 }
 

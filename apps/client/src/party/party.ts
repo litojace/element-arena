@@ -436,12 +436,13 @@ export function syncParty() {
   // You saved a new look (Wardrobe, Shop): the server reads it again from
   // your account, so your friends see it on their Lobby. The server loads it
   // anyway when you join, so the first look is only remembered.
+  // What the server has, not a choice still on its way there
+  // (wearing/wardrobe.ts): it reads your look from your account.
+  const { economy, look: worn, dens } = accountsUI().wardrobe;
   const look = JSON.stringify([
-    accountsUI().economy?.looks ?? null,
-    accountsUI().raidLook ?? null,
-    // The den the server has, not one just tapped and still on its way
-    // (accounts.ts chooseDen): the server reads it from your account.
-    accountsUI().denSaved ?? null,
+    economy.saved?.looks ?? null,
+    worn.saved ?? null,
+    dens.saved?.den ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");

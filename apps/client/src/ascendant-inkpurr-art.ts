@@ -115,10 +115,13 @@ export function drawAscendantInkWarning(
   const progress = progressOf(w, t);
   if (w.kind === "nightfall") {
     const pools = w.pools ?? [];
-    // The yard darkens, and the dark closes in from every edge.
-    g.fillStyle(DARK, (0.25 + 0.4 * progress) * pulse).fillRect(0, 0, W, H);
-    const band = 20 + progress * 150;
-    g.fillStyle(DARK, 0.55)
+    // The yard darkens, and the dark closes in from every edge: one coat of
+    // it everywhere, so a phone never fills the yard twice.
+    const yard = (0.25 + 0.4 * progress) * pulse,
+      closed = 1 - (1 - yard) * (1 - 0.55),
+      band = 20 + progress * 150;
+    g.fillStyle(DARK, yard).fillRect(band, band, W - band * 2, H - band * 2);
+    g.fillStyle(DARK, closed)
       .fillRect(0, 0, W, band)
       .fillRect(0, H - band, W, band)
       .fillRect(0, band, band, H - band * 2)

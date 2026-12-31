@@ -15,13 +15,10 @@ const lines: Lines<typeof match> = {
   "match.keys.basic": "Đánh thường",
   "match.keys.mouse": "Chuột",
   "match.nextRound": "Hiệp sau bắt đầu sau {seconds}",
-  "match.rite": "PHÙ CHÚ",
+  "match.rite.pick": "Chọn 1 phù chú",
+  "match.rite.keep": "Giữ đến hết trận · hết giờ là chọn giùm bạn luôn",
+  "match.rite.comeback": "Lật kèo: thêm một lựa chọn · giữ đến hết trận",
   "match.rite.major": "PHÙ CHÚ LỚN",
-  "match.rite.choose": "Chọn một nâng cấp cho cả phần còn lại của trận.",
-  "match.rite.chooseComeback":
-    "Chọn một nâng cấp cho cả phần còn lại của trận · lật kèo: thêm một lựa chọn.",
-  "match.rite.timer":
-    "Hiệp sau bắt đầu sau {seconds} · hết giờ là chọn giùm bạn luôn",
   "match.rite.roulette":
     "Vòng quay tướng: hiệp sau ai cũng nhận tướng ngẫu nhiên mới.",
   "match.rite.yours": "Phù chú của bạn",
@@ -35,11 +32,11 @@ const lines: Lines<typeof match> = {
   "match.watch.nextPhase": "Giai đoạn sau bắt đầu sau {seconds}",
   "match.watch.raidWon": "Đã hạ {boss}!",
   "match.watch.raidLost": "{boss} vẫn trụ vững",
-  "match.watch.revives": "{n} lần hồi sinh",
+  "match.watch.revives.one": "{n} lần hồi sinh",
+  "match.watch.revives.other": "{n} lần hồi sinh",
   "match.watch.playersReady": "Người chơi đang chuẩn bị",
   "match.watch.go": "Vào trận nào.",
   "match.watch.eyebrow": "Đang xem · {code}",
-  "match.results.aria": "Kết quả trận",
   "match.details.aria": "Chi tiết trận",
   "match.brief.arena": "Đấu trường · {name}",
   "match.round.drawn": "Hiệp hoà",
@@ -66,15 +63,16 @@ const lines: Lines<typeof match> = {
   "match.loading": "Đang tải đấu trường · {percent}%",
   "match.loading.aria": "Đang tải đấu trường",
   "match.goal.teams":
-    "Đứng sát nhau: +{damage}% sát thương · Đội nào thắng {n} hiệp trước",
-  "match.goal.ffa": "Ai trụ lại cuối cùng thắng hiệp · Ai đủ {n} trước thắng",
+    "Đứng sát nhau: +{damage}% sát thương · Thắng trước {n} hiệp là thắng",
+  "match.goal.ffa":
+    "Trụ lại cuối cùng là thắng hiệp · Thắng trước {n} hiệp là thắng",
   "match.goal.one": "Một hiệp: thắng là thắng luôn trận",
-  "match.goal.duel": "Ai thắng {n} hiệp trước",
+  "match.goal.duel": "Thắng trước {n} hiệp là thắng trận",
   "match.eyebrow": "{mode} · {place}",
   "match.mode.ffaPlayers": "Hỗn chiến · {n} người",
   "match.mode.bot": "1v1 với Bot",
   "match.brief.arcade": "{tip} · Không đổi điểm xếp hạng",
-  "match.brief.touch": "Cần điều khiển để đi · tự ngắm kẻ địch gần nhất",
+  "match.brief.touch": "Joystick để đi · tự ngắm kẻ địch gần nhất",
   "match.brief.waiting": "Đang chờ mọi người · {ready}/{total} sẵn sàng",
   "match.brief.revealing": "Đang lật bài tướng…",
   "match.brief.loaded": "Đã tải xong đấu trường và các tướng",
@@ -82,11 +80,6 @@ const lines: Lines<typeof match> = {
   "match.brief.loadingButton": "Đang tải…",
   "match.brief.ready": "Sẵn sàng",
   "match.countdown": "Chuẩn bị nha. Ra đòn thôi.",
-  "match.result.ffaWin": "Trụ lại cuối cùng. Chiến thắng!",
-  "match.result.win": "Chiến thắng. Đỉnh quá!",
-  "match.result.ffaLoss": "{name} thắng trận hỗn chiến",
-  "match.result.aRival": "Một đối thủ",
-  "match.result.loss": "Một trận đáng nể.",
   "match.result.opponent": "Đối thủ",
   "match.result.arcade":
     "Arcade tuần · XP và tiến độ nhiệm vụ · Điểm PvP tính riêng.",
@@ -95,8 +88,6 @@ const lines: Lines<typeof match> = {
   "match.coach.easier": "Vào Tập solo vài phút hoặc đấu bot dễ hơn là đỡ liền.",
   "match.coach.practiceButton": "Tập {fighter}",
   "match.coach.tryLevel": "Thử {level}",
-  "match.result.nextBot": "Đấu lại bot này, hoặc quay về",
-  "match.result.rematchCount": "{ready}/{total} muốn đấu lại",
   "match.result.addFriend.aria": "Kết bạn với {name}",
   "match.result.addFriend": "Kết bạn",
   "match.result.waiting": "Đang chờ đối thủ…",
@@ -104,7 +95,6 @@ const lines: Lines<typeof match> = {
   "match.result.rematch": "Đấu lại",
   "match.result.changeFighter": "Đổi tướng",
   "match.result.share": "Chia sẻ kết quả",
-  "match.result.backMenu": "Về menu",
   "match.result.backLobby": "Về phòng chờ",
   "match.result.shareFailed": "Trình duyệt này chưa tạo được thẻ kết quả.",
   "match.raid.chapter": "Chương {n} · phù chú của bạn mạnh lên",
@@ -125,7 +115,7 @@ const lines: Lines<typeof match> = {
   "match.hud.rush": "RUSH",
   "match.hud.crown": "VƯƠNG MIỆN",
   "match.hud.rushLine":
-    "RUSH · ĐANG CẦM {gems} · ĐÃ GỬI {mine} · ĐỐI THỦ {rival} / {target}",
+    "RUSH · ĐANG CẦM {gems} · ĐÃ CẤT {mine} · ĐỐI THỦ {rival} / {target}",
   "match.hud.crownLine":
     "VƯƠNG MIỆN · BẠN {mine}s · ĐỐI THỦ {rival}s / {target}s",
   "match.hud.basicTitle": "Không hồi chiêu · {ms} ms giữa mỗi đòn.",
@@ -149,7 +139,7 @@ const lines: Lines<typeof match> = {
     "Bốn bếp ga phụt lửa theo cặp, cứ 8 giây một lần (sáng lên trước). Nhảy hoặc bước ra để né bỏng.",
   "match.arena.shifting-ruins.name": "Hộp Đồ Chơi",
   "match.arena.shifting-ruins.tip":
-    "Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Nó rung trước, nên chỗ núp lúc có lúc không.",
+    "Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Thấy nó rung là sắp trồi lên lại.",
   "match.arena.crystal-hollow.name": "Hang Pha Lê",
   "match.arena.crystal-hollow.tip":
     "Không có bẫy nào, chỉ có cột pha lê xếp hình chữ X. Góc nào cũng núp được, mà đối thủ cũng vậy đó.",
@@ -161,6 +151,6 @@ const lines: Lines<typeof match> = {
     "Mặt hồ băng ở giữa trơn lắm: lên đó là trượt, nên rẽ sớm nha. Mấy tảng băng quanh hồ là chỗ nấp.",
   "match.arena.sandstorm-canyon.name": "Hẻm Núi Bão Cát",
   "match.arena.sandstorm-canyon.tip":
-    "Hai dải cát thay phiên thổi, mỗi dải một chiều. Bụi bốc lên trước: tránh ra, nhảy, hoặc lướt theo 3 giây.",
+    "Hai dải cát thay phiên thổi, mỗi dải một chiều. Bụi bốc lên trước: bước ra, nhảy lên, hoặc để gió đẩy đi 3 giây.",
 };
 export default lines;

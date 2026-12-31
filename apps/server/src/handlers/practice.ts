@@ -41,6 +41,7 @@ export interface PracticeContext {
     rateLimited?: boolean,
   ) => void;
   broadcast: (arena: Arena) => void;
+  enableCourts: (arena: Arena) => void;
   accounts: AccountProvider;
   rooms: Map<string, Arena>;
   sessions: Map<string, Session>;
@@ -63,6 +64,7 @@ export function registerPracticeHandlers(
     withRoom,
     withRoomIn,
     broadcast,
+    enableCourts,
     accounts,
     rooms,
     sessions,
@@ -104,6 +106,8 @@ export function registerPracticeHandlers(
     } while (rooms.has(code));
     const a = new Arena(code);
     a.practice = { unlimitedCooldowns: false, targetAttacks: false };
+    // Its court goes by the build that asks (practice-court.ts).
+    enableCourts(a);
     rooms.set(code, a);
     attach(a, result.data.name, cb, false);
     a.players[0].character = result.data.character;

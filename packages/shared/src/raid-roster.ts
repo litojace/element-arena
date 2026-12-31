@@ -33,25 +33,27 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
   grumblecrag: {
     id: "grumblecrag",
     name: "Cragmuff",
-    epithet: "The crystal-horned ram",
+    epithet: "King of the broken pillar",
     element: "Earth",
     color: "#d9a35b",
     stars: 1,
     signature: "Bait its charge into a pillar",
     blurb:
-      "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
+      "A grumpy, stubborn ram who hit a pillar so hard the top got stuck between its horns. It says that's a crown. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
     playable: true,
   },
   tidewyrm: {
     id: "tidewyrm",
+    // The name apps 1.x show and the server sends. 2.0 shows Crabalot:
+    // boss-shown-names.ts says why this one stays.
     name: "Tidelotl",
-    epithet: "The rising tide",
+    epithet: "King of the sandcastle",
     element: "Water",
     color: "#4fd6c8",
     stars: 2,
     signature: "Strand it on an island",
     blurb:
-      "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+      "A smug hermit crab in a sandcastle who's decided it rules the tides, while the tides keep eating its towers. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
     playable: true,
   },
   gloomshade: {
@@ -64,31 +66,31 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 2,
     signature: "Find the one that casts a shadow",
     blurb:
-      "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
+      "A cat of living ink that moved into an ink pot and wears the lid as a hat. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
     playable: true,
   },
   somnara: {
     id: "somnara",
     name: "Snoozaku",
-    epithet: "The dream-eating baku",
+    epithet: "The moon that dozed off on duty",
     element: "Psychic",
     color: "#c9a3ff",
     stars: 2,
     signature: "Step the runes only the Dreamer sees",
     blurb:
-      "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
+      "A chubby crescent moon who fell asleep on the job, with a net full of the dreams it was supposed to guard. One raider sees its dream; the team steps the runes in order to wake it.",
     playable: true,
   },
   prismatail: {
     id: "prismatail",
     name: "Prismell",
-    epithet: "The prism-shelled snail",
+    epithet: "The mirror ball snail",
     element: "Light",
     color: "#ffe27a",
     stars: 3,
     signature: "Relay the sunbeam to its heart",
     blurb:
-      "A sparkly, main-character snail with a spiral prism-crystal shell that splits light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
+      "A sparkly, main-character snail with a mirror ball for a shell, so dazzling it wears heart sunglasses indoors. Its heart glows on the ball behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
     playable: true,
   },
   emberwing: {
@@ -100,7 +102,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Light three braziers at once",
     blurb:
-      "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
+      "A smug hot-air balloon far too busy toasting its marshmallow to come down. Light all three braziers together to pull it out of the sky.",
     playable: true,
   },
   "storm-twins": {
@@ -112,7 +114,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Beat both twins together",
     blurb:
-      "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+      "A giddy umbrella and a grumpy, soggy one, besties with a spark between them. Pair up with opposite charges and bring both down before either can revive the other.",
     playable: true,
   },
 };

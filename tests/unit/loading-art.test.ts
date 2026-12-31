@@ -51,12 +51,12 @@ describe("loading art", () => {
     }
   });
   it("every skin in the brief has its reference picture", () => {
-    // docs/loading-art-prompts.md: made with export-references.mjs and
+    // docs/pictures-2-0-paintings.md: made with references.ts and
     // shrink-references.py, attached in ChatGPT for each scene.
     for (const scene of LOADING_SCENES)
       for (const f of scene.fighters)
         expect(
-          existsSync(`docs/loading-art-references/${f.skin}.png`),
+          existsSync(`docs/loading-art-references/${f.skin}.webp`),
           f.skin,
         ).toBe(true);
   });

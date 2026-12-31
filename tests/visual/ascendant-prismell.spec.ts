@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
+  askReducedMotion,
   createRoom,
   openHub,
   openPlayPanel,
@@ -7,6 +8,7 @@ import {
   snap,
   exposeBattleGame,
 } from "./helpers";
+import { decodePng } from "./png";
 import { ASCENDANT_PRISMELL as A } from "../../packages/shared/src/raid";
 
 // Ascendant Prismell (the Spire's fiftieth floor, Prismatail's id) in the
@@ -347,6 +349,8 @@ const MORE = [
   { name: "932x430", width: 932, height: 430, phone: true },
   { name: "844x280", width: 844, height: 280, phone: true },
   { name: "iPad", width: 1180, height: 820, phone: true },
+  { name: "iPad mini", width: 1133, height: 744, phone: true },
+  { name: "a Galaxy Fold", width: 829, height: 690, phone: true },
 ];
 for (const s of MORE)
   test(`Ascendant Prismell's windows, mirrors and heart are clear at ${s.name}`, async ({
@@ -409,5 +413,63 @@ for (const s of MORE)
       expect(errors).toEqual([]);
     } finally {
       await ctx.close();
+    }
+  });
+
+for (const look of ["high", "low", "reduced"] as const)
+  test(`the light's flames sit on its carrier, ${look}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        (graphics) => localStorage.setItem("ea-graphics", graphics),
+        look === "low" ? "low" : "high",
+      );
+      const errors = await raid(page);
+      await askReducedMotion(page, look === "reduced");
+      // One raider in the light by the skylight, the other out of it.
+      for (let i = 0; i < 24; i++) {
+        await stand(page, [
+          [470, 450],
+          [760, 640],
+        ]);
+        await run(page, 0.1);
+      }
+      await stand(page, [
+        [470, 450],
+        [760, 640],
+      ]);
+      const links = await page.evaluate(
+        () => (window as any).__combat.arena.raid.lightLinks?.length ?? 0,
+      );
+      expect(links, "the light rests on somebody").toBeGreaterThan(0);
+      await snap(page, info, `asc-prism-singe-${look}`);
+      // The flame's own orange is nowhere else on this half of the court.
+      const flames = async () => {
+        const { data } = decodePng(
+          await page.screenshot({
+            clip: { x: 60, y: 60, width: 340, height: 290 },
+          }),
+        );
+        let n = 0;
+        for (let i = 0; i < data.length; i += 4)
+          if (
+            Math.hypot(data[i] - 0xf6, data[i + 1] - 0x81, data[i + 2] - 0x3c) <
+            30
+          )
+            n++;
+        return n;
+      };
+      await expect.poll(flames).toBeGreaterThan(20);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
     }
   });

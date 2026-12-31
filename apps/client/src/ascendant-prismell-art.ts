@@ -124,16 +124,19 @@ function prism(g: G, x: number, y: number, s: number, lit: number) {
   if (lit > 0) arc(g, x, y, 20 * s, lit, SUN, 3);
 }
 
-/** Ascendant Prismell's warnings. Returns false for kinds it doesn't draw. */
+/**
+ * Ascendant Prismell's warnings. Returns false for kinds it doesn't draw.
+ * `anew`: the moon and the dark prism are boss-skills/prismell's.
+ */
 export function drawAscendantPrismellWarning(
   g: G,
   state: Snapshot,
   w: RaidWarning,
-  reduced = false,
+  anew = false,
 ) {
   const t = state.time;
   const k = progressOf(w, t);
-  const pulse = reduced ? 1 : 0.86 + Math.sin(t * 7) * 0.14;
+  const pulse = 0.86 + Math.sin(t * 7) * 0.14;
   if (w.kind === "eclipse") {
     // Sunfall on the old window: its exact circle, filling.
     g.fillStyle(DANGER, (0.12 + 0.24 * k) * pulse).fillCircle(
@@ -144,11 +147,13 @@ export function drawAscendantPrismellWarning(
     g.lineStyle(4, EDGE, 1).strokeCircle(w.x, w.y, w.radius);
     arc(g, w.x, w.y, w.radius - 9, k, SUN);
     // The dark moon slides over the lens.
-    const mx = w.x - 46 * (1 - k),
-      my = w.y - 23;
-    g.fillStyle(SUN, 0.9).fillCircle(w.x, my, 20);
-    g.fillStyle(NIGHT, 0.96).fillCircle(mx, my, 20);
-    g.lineStyle(2, VIOLET, 0.9).strokeCircle(mx, my, 20);
+    if (!anew) {
+      const mx = w.x - 46 * (1 - k),
+        my = w.y - 23;
+      g.fillStyle(SUN, 0.9).fillCircle(w.x, my, 20);
+      g.fillStyle(NIGHT, 0.96).fillCircle(mx, my, 20);
+      g.lineStyle(2, VIOLET, 0.9).strokeCircle(mx, my, 20);
+    }
     // The new window, from the start: a gold ring and a sun.
     const dx = w.tx - w.x,
       dy = w.ty - w.y,
@@ -158,7 +163,7 @@ export function drawAscendantPrismellWarning(
         uy = dy / len;
       const from = w.radius + 10,
         to = len - WINDOW_RING - 10;
-      const flow = reduced ? 0 : (t * 60) % 26;
+      const flow = (t * 60) % 26;
       for (const [width, color, alpha] of [
         [7, NIGHT, 0.45],
         [4, SUN, 0.95],
@@ -206,7 +211,7 @@ export function drawAscendantPrismellWarning(
     g.lineStyle(4, VIOLET, 1).strokeCircle(w.x, w.y, w.radius);
     arc(g, w.x, w.y, w.radius - 7, 1 - k, DANGER, 4);
     arc(g, w.x, w.y, w.radius + 6, lit, SUN, 5);
-    prism(g, w.x + UMBRAL_MARK.x, w.y + UMBRAL_MARK.y, 1.35, lit);
+    if (!anew) prism(g, w.x + UMBRAL_MARK.x, w.y + UMBRAL_MARK.y, 1.35, lit);
     return true;
   }
   return false;

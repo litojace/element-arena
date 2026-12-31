@@ -49,6 +49,10 @@ export const STORY_ALLY = {
  * | ×1.7   | 67%  | 81%    | 87%   | 76%  | 131 s             |
  * | ×2.0   | 57%  | 61%    | 72%   | 69%  | 152 s             |
  *
+ * Measured again without the raid's random trait and Gilded boss, which a
+ * Keeper on the trail no longer rolls (22 Dec, ×1.7, 108 games a level): Easy
+ * 62%, Normal 78% (140 s a win), Human 84%, Hard 81%.
+ *
  * So ×1.7 on the trail. The Encore at the same ×1.7 was won 41% by the
  * human-like bot (35% Hard), under the range; at ×1, 59% (Hard 52%).
  */

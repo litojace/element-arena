@@ -1,0 +1,280 @@
+/* The front door's scene (welcome-deck/, docs/welcome-deck.md): the airship
+   over the clouds at dawn, behind the title and the sign-in screens. Only
+   transform and opacity move, on pictures the browser paints once. */
+:root[data-ui="poster"] .welcome-deck {
+  /* A deck unit: 844 x 390 of them between the notches. */
+  --deck-u: min(
+    100dvh / 390,
+    (100vw - var(--safe-left, 0px) - var(--safe-right, 0px)) / 844
+  );
+  /* Where the sea of cloud meets the sky, over the rail at every size. The
+     sky and the sea are 108% of the screen to the comic's 900 units. */
+  --horizon: 50%;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #f9dcae;
+  pointer-events: none;
+}
+/* Not whole yet (deck.ts): the words and buttons don't wait, and the scene
+   fades in behind them, never in pieces. */
+:root[data-ui="poster"] .welcome-deck > * {
+  transition: opacity 0.4s ease-out;
+}
+:root[data-ui="poster"] .welcome-deck:not([data-whole]) > * {
+  opacity: 0;
+}
+:root[data-ui="poster"] .welcome-deck img {
+  display: block;
+  max-inline-size: none;
+}
+:root[data-ui="poster"] .deck-sky {
+  position: absolute;
+  left: 50%;
+  /* Past the screen's edges, so its slow turn never bares them. */
+  top: calc(var(--horizon) - 60.5%);
+  block-size: 67.2%;
+  min-inline-size: 108%;
+  inline-size: auto;
+  object-fit: cover;
+  translate: -50% 0;
+}
+/* Two of the same strip in a row: as one leaves, the other has its place. */
+:root[data-ui="poster"] :is(.deck-clouds, .deck-sea) {
+  position: absolute;
+  left: 0;
+  display: flex;
+  inline-size: max-content;
+}
+:root[data-ui="poster"] .deck-clouds {
+  top: 3%;
+}
+:root[data-ui="poster"] .deck-sea {
+  top: calc(var(--horizon) - 12%);
+}
+:root[data-ui="poster"] .deck-sea img {
+  block-size: 49.9dvh;
+  inline-size: auto;
+}
+:root[data-ui="poster"] .deck-clouds img {
+  block-size: 52dvh;
+  inline-size: auto;
+}
+/* The ship: her deck units start at the bottom, in the middle between the
+   notches (welcome-deck/layout.ts). */
+:root[data-ui="poster"] .deck-ship {
+  position: absolute;
+  left: calc(
+    50% + (var(--safe-left, 0px) - var(--safe-right, 0px)) / 2 - var(--mid, 0) *
+      var(--deck-u)
+  );
+  bottom: calc(var(--raised, 0) * var(--deck-u));
+}
+:root[data-ui="poster"] .welcome-deck .deck-thing {
+  position: absolute;
+  left: calc(var(--x) * var(--deck-u));
+  bottom: calc(var(--up) * var(--deck-u));
+  inline-size: calc(var(--w) * var(--deck-u));
+  block-size: calc(var(--h) * var(--deck-u));
+}
+/* The balloon's belly covers where the ropes go, at the top of any screen. */
+:root[data-ui="poster"] .deck-balloon {
+  position: absolute;
+  top: calc(var(--deck-u) * -4);
+  left: calc(
+    50% + (var(--safe-left, 0px) - var(--safe-right, 0px)) / 2 - var(--deck-u) *
+      550
+  );
+  inline-size: calc(var(--deck-u) * 1100);
+  block-size: auto;
+}
+
+/* ── the crew ── still, each at its own part of the ship. */
+:root[data-ui="poster"] .deck-crew {
+  --m: calc(var(--deck-u) * var(--size));
+  position: absolute;
+  left: calc(var(--x) * var(--deck-u));
+  bottom: calc(var(--up) * var(--deck-u));
+}
+/* Where its feet touch the boards: darkest right under them, a little to the
+   left, away from the low sun. Its long shade is painted on the ship. */
+:root[data-ui="poster"] .deck-crew.has-shade::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--m) * -52);
+  top: calc(var(--m) * -10);
+  inline-size: calc(var(--m) * 96);
+  block-size: calc(var(--m) * 22);
+  background:
+    radial-gradient(closest-side, #2a1030b0, #2a103000) 60% 40% / 62% 60%
+      no-repeat,
+    radial-gradient(closest-side, #2a103080, #2a103000);
+}
+:root[data-ui="poster"] .welcome-deck .deck-crew img {
+  position: absolute;
+  left: calc(var(--m) * var(--l));
+  top: calc(var(--m) * var(--t));
+  inline-size: calc(var(--m) * var(--w));
+  block-size: calc(var(--m) * var(--h));
+}
+/* A phone's form reaches over them. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] [data-deck="sign-in"] .is-roomy {
+    display: none;
+  }
+}
+/* Off the soup in the galley's pot. */
+:root[data-ui="poster"] .deck-steam {
+  position: absolute;
+  left: calc(var(--deck-u) * -246);
+  bottom: calc(var(--deck-u) * 66);
+}
+:root[data-ui="poster"] .deck-steam i {
+  position: absolute;
+  left: calc(var(--deck-u) * -9);
+  bottom: 0;
+  inline-size: calc(var(--deck-u) * 18);
+  block-size: calc(var(--deck-u) * 18);
+  background: radial-gradient(closest-side, #fff8ecb0, #fff8ec00);
+  opacity: 0;
+}
+
+/* ── what moves ── the sky, the ship and what hangs from her; nobody aboard. */
+:root[data-ui="poster"] .deck-moves {
+  animation-duration: 4.5s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"] .deck-sky {
+  animation-name: deck-sky;
+  animation-duration: 48s;
+}
+:root[data-ui="poster"] .deck-clouds {
+  animation-duration: 150s;
+}
+/* Far below: slower than the small clouds near us. */
+:root[data-ui="poster"] .deck-sea {
+  animation-duration: 420s;
+}
+:root[data-ui="poster"] :is(.deck-clouds, .deck-sea) {
+  animation-name: deck-strip;
+  animation-timing-function: linear;
+  animation-direction: normal;
+}
+:root[data-ui="poster"] .deck-ship {
+  animation-name: deck-ship;
+}
+/* From its hook, a little behind the ship. */
+:root[data-ui="poster"] .deck-lantern {
+  transform-origin: 50% 6%;
+  animation-name: deck-lantern;
+  animation-duration: 2.9s;
+}
+/* The wind in it is painted: a row of frames, one loop
+   (scripts/welcome-blender/aboard/pennant.py). */
+:root[data-ui="poster"] .deck-flag {
+  overflow: hidden;
+}
+:root[data-ui="poster"] .deck-flag .deck-pennant {
+  display: block;
+  inline-size: calc(100% * var(--frames));
+  max-inline-size: none;
+  block-size: 100%;
+  animation-name: deck-pennant;
+  animation-duration: 1.7s;
+  animation-timing-function: steps(36);
+  animation-direction: normal;
+}
+:root[data-ui="poster"] .deck-steam .deck-moves {
+  animation-name: deck-steam;
+  animation-duration: 4.8s;
+  animation-timing-function: linear;
+  animation-direction: normal;
+  animation-delay: calc(var(--turn) * -1.6s);
+}
+@keyframes deck-sky {
+  from {
+    transform: translate3d(-2.4%, -1.4%, 0);
+  }
+  to {
+    transform: translate3d(2.4%, 1.4%, 0);
+  }
+}
+@keyframes deck-strip {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes deck-ship {
+  from {
+    transform: translate3d(0, calc(var(--deck-u) * -2.4), 0) rotate(-0.25deg);
+  }
+  to {
+    transform: translate3d(0, calc(var(--deck-u) * 2.4), 0) rotate(0.25deg);
+  }
+}
+@keyframes deck-lantern {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes deck-pennant {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes deck-steam {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--deck-u) * -7),
+        calc(var(--deck-u) * -34),
+        0
+      )
+      scale(1.5);
+  }
+}
+
+/* Reduce motion and Low graphics: the whole scene, still. */
+:root[data-ui="poster"]:where([data-motion="reduced"]) .deck-moves.deck-moves,
+:root[data-ui="poster"][data-ui-effects="light"] .deck-moves {
+  animation: none;
+}
+
+/* A very wide screen: the ship still reaches both its sides. Her rail stands
+   higher on it, and the horizon with it. */
+@media (min-aspect-ratio: 14/5) {
+  :root[data-ui="poster"] .welcome-deck {
+    --deck-u: calc(100vw / 1080);
+    --horizon: 40%;
+  }
+}
+/* What an open keyboard leaves of a phone: the crew stays beside the form,
+   the ship lower. */
+@media (min-aspect-ratio: 5/2) and (max-height: 300px) {
+  :root[data-ui="poster"] .welcome-deck {
+    --deck-u: calc(100vw / 844);
+    --raised: -56;
+  }
+}
+/* Held upright: the steering side of the ship, above "Tap to start". */
+@media (orientation: portrait) {
+  :root[data-ui="poster"] .welcome-deck {
+    --deck-u: min(100dvh / 600, 100vw / 390);
+    --horizon: 47%;
+    --mid: -250;
+    --raised: 82;
+  }
+}

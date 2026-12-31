@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
+  fillLiveCountdown,
   OVERLAY_MARKS,
   setOverlayMarks,
   setOverlayMarkup,
@@ -125,4 +126,18 @@ it("no other client module writes an overlay mark", async () => {
     .filter((f) => f.endsWith(".ts") && f !== "overlay.ts")
     .filter((f) => writes.test(readFileSync(`${root}/${f}`, "utf8")));
   expect(found).toEqual([]);
+});
+
+it("counts a hair over a whole second as that second", () => {
+  const slot = { textContent: "" };
+  const root = { querySelectorAll: () => [slot] } as unknown as HTMLElement;
+  const shown = (seconds: number) => {
+    fillLiveCountdown(root, seconds);
+    return slot.textContent;
+  };
+  // The clock is a sum of ticks: 5 s left can read 5.000000000001.
+  expect(shown(5.000000000001)).toBe("5");
+  expect(shown(5.01)).toBe("6");
+  expect(shown(4.99)).toBe("5");
+  expect(shown(0)).toBe("1");
 });

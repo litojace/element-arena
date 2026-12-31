@@ -34,15 +34,13 @@ export const RAID_SPLASH: Record<RaidBossId, { hero: string; thumb: string }> =
   };
 
 /** Small list images avoid downloading seven full splash illustrations. */
-export function raidSplashImage(id: RaidBossId, hero = false) {
-  const art = RAID_SPLASH[id];
-  return `<img class="raid-splash-image" src="${hero ? art.hero : art.thumb}" alt="" width="${hero ? 1536 : 320}" height="${hero ? 1024 : 213}" decoding="async" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+export function raidSplashImage(id: RaidBossId) {
+  return `<img class="raid-splash-image" src="${RAID_SPLASH[id].thumb}" alt="" width="320" height="213" decoding="async" loading="lazy">`;
 }
 
 /**
- * Each boss's vertical card picture (600 x 900), cut from its painting on
- * the boss (docs/ui-remodel/tools/boss-portraits.sh): the boss list's cards.
- * boss-art.py also supports framing a whole-creature box for future art.
+ * Each boss's vertical picture (600 x 900), composed on its own by
+ * scripts/boss-posters: the boss list's cards and the boss page's stage.
  */
 export const RAID_PORTRAIT: Record<RaidBossId, string> = {
   grumblecrag: card0,
@@ -53,6 +51,6 @@ export const RAID_PORTRAIT: Record<RaidBossId, string> = {
   emberwing: card5,
   "storm-twins": card6,
 };
-export function raidPortraitImage(id: RaidBossId) {
-  return `<img class="raid-splash-image" src="${RAID_PORTRAIT[id]}" alt="" width="600" height="900" decoding="async" loading="lazy">`;
+export function raidPortraitImage(id: RaidBossId, now = false) {
+  return `<img class="raid-splash-image" src="${RAID_PORTRAIT[id]}" alt="" width="600" height="900" decoding="async" ${now ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 }

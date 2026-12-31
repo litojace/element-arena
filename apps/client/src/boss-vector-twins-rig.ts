@@ -8,22 +8,42 @@
  * above it, and goes away with that layer.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
+import {
+  keepPage,
+  pageTexture,
+  queuePage,
+  type DesignPage,
+} from "./boss-redesign/kit/page";
+import { withCells, type Splits } from "./boss-redesign/kit/split";
+import {
+  FLOATING,
+  overShade,
+  type FloorShade,
+} from "./boss-redesign/kit/shade";
+import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
+import { mixed, through } from "./boss-redesign/kit/tint";
+import { fxFor } from "./fx-engine";
 import type { Phase } from "./boss-vector-grumble";
 import type { FaceView } from "./boss-vector-face";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
+import type { JoinCue } from "./boss-redesign/twins/skeleton";
 import {
   packTwinPieces,
   paintTwinPieces,
+  TWINS_SCALE,
   twinPlacements,
   twinPose,
   twinTurn,
   twinsPieces,
   type TwinCue,
   type TwinIndex,
+  type TwinPose,
 } from "./boss-vector-twins";
+export { TWINS_SCALE };
 
-/** World pixels per rig unit: as tall as the painted twins were. */
-export const TWINS_SCALE = 1.15;
 /** Texture pixels per world pixel: sharp on 2× screens and close cameras. */
 const Q = 2;
 const PX = TWINS_SCALE * Q;
@@ -36,6 +56,10 @@ export interface VectorTwinLook extends Omit<TwinCue, "clock"> {
   angle: number;
   clock: number;
   gilded: boolean;
+  /** Its shade on the floor, for a design that has its own. */
+  shade?: FloorShade;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<TwinPose>;
 }
 
 type Sorted = Phaser.GameObjects.Image & { vz: number };
@@ -46,6 +70,8 @@ interface Rig {
   /** The aura, behind the body (the sparks glow in front). */
   halo: Phaser.GameObjects.Container;
   front: Phaser.GameObjects.Graphics;
+  /** Where its floor was asked for, on its layer. */
+  ground?: { x: number; y: number };
   images: Map<string, Sorted>;
   frame: number;
   facing?: number;
@@ -60,11 +86,84 @@ const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const atlasKey = (phase: Phase) => `vtwins-atlas-${phase}`;
 const sizes = new Map(twinsPieces(1).map((p) => [p.name, p]));
 
-/** The phase's atlas, drawn once and kept while the phase lasts. */
 /** Draw the phase's atlas now (while the battle loads), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene, phase: Phase) => {
-  atlas(scene, phase);
+  sheetOf(scene, phase);
 };
+/** The design they are drawn in, if not today's (boss-redesign/). */
+const design = () => bossRedesignOf("storm-twins");
+/** Does their own page have the shade on the floor? */
+export const twinsCastShade = () => !!design()?.build.shade;
+/** Is a redesign's Fizz on Crackle now, and so drawn over him? */
+export function twinsJoin(cue: JoinCue) {
+  return !!cue.partner && !!design()?.build.joins?.(cue);
+}
+const designPage = (): DesignPage | undefined => {
+  const drawn = design();
+  return (
+    drawn && {
+      boss: "storm-twins",
+      key: `vtwins-atlas-${drawn.name}`,
+      pieces: drawn.pieces,
+      picture: drawn.picture,
+    }
+  );
+};
+/** Ask the battle's loader for their page, if it ships as a picture. */
+export const queueAtlas = (scene: Phaser.Scene) => {
+  const page = designPage();
+  if (page) queuePage(scene, page);
+};
+/** Have a redesign's page ready, in the raid room (today's paints in no time). */
+export const prepaintAtlas = () => {
+  const page = designPage();
+  if (page) keepPage(page);
+};
+/**
+ * Their art made ready for a scene that has no loading screen of its own (a
+ * story comic): what it resolves to puts it in the scene.
+ */
+export async function readyAtlas() {
+  const placePicture = await pageAtHand(designPage());
+  return (scene: Phaser.Scene) => {
+    placePicture(scene);
+    prewarmAtlas(scene, 1);
+  };
+}
+interface Sheet {
+  key: string;
+  /** A piece's texture pixels per world pixel, and where in it its own (0, 0) is, 0..1. */
+  find(piece: string): { q: number; ox: number; oy: number } | undefined;
+  /** Pieces in more than one cell (a redesign's page only). */
+  splits?: Splits;
+}
+function sheetOf(scene: Phaser.Scene, phase: Phase): Sheet {
+  const page = designPage();
+  if (!page)
+    return {
+      key: atlas(scene, phase),
+      find: (piece) => {
+        const p = sizes.get(piece);
+        return p && { q: Q, ox: p.ox, oy: p.oy };
+      },
+    };
+  const { frames, splits } = pageTexture(scene, page);
+  return {
+    key: page.key,
+    splits,
+    find(piece) {
+      const f = frames[piece];
+      return (
+        f && {
+          q: f.q / TWINS_SCALE,
+          ox: (f.ox * f.q) / f.w,
+          oy: (f.oy * f.q) / f.h,
+        }
+      );
+    },
+  };
+}
+/** The phase's atlas, drawn once and kept while the phase lasts. */
 function atlas(scene: Phaser.Scene, phase: Phase) {
   const key = atlasKey(phase);
   if (scene.textures.exists(key)) return key;
@@ -99,6 +198,11 @@ function dropOtherAtlases(scene: Phaser.Scene, phase: Phase) {
   }
 }
 
+/** From a twin to the other, where both are drawn on one layer. */
+function partnerOn(g: Phaser.GameObjects.Graphics, o: VectorTwinLook) {
+  const other = rigs.get(g)?.get(o.twin ? 0 : 1)?.ground;
+  return other ? { x: other.x - o.x, y: other.y - o.y } : undefined;
+}
 /**
  * Show one twin for this frame in the graphics layer `g`. Returns where its
  * head and core are in that layer, or false when the layer is not in a
@@ -106,51 +210,75 @@ function dropOtherAtlases(scene: Phaser.Scene, phase: Phase) {
  */
 export function paintVectorTwin(
   g: Phaser.GameObjects.Graphics,
-  o: VectorTwinLook,
+  look: VectorTwinLook,
 ) {
   const scene = g.scene;
   if (!scene?.sys?.isActive?.()) return false;
-  const phase = clamp(Math.round(o.phase), 1, 3) as Phase;
-  const twin = o.twin;
+  const phase = clamp(Math.round(look.phase), 1, 3) as Phase;
+  const twin = look.twin;
   const rig = rigs.get(g)?.get(twin) ?? createRig(g, twin);
+  rig.ground = { x: look.x, y: look.y };
+  const o = { ...look, partner: look.partner ?? partnerOn(g, look) },
+    lift = !twin && twinsJoin(o) ? 0.0005 : 0;
   const dt = clamp(o.clock - rig.clock, 0, 0.1);
   const first = rig.facing === undefined;
   const turn = twinTurn(o.angle, rig.facing, rig.yaw, dt, first || o.reduced);
   rig.facing = turn.facing;
   rig.yaw = turn.yaw;
   rig.clock = o.clock;
-  const P = twinPose({ ...o, clock: o.clock });
-  const placed = twinPlacements(P, rig.yaw, twin, rig.view);
+  const P = { ...twinPose({ ...o, clock: o.clock }), ...o.pose };
+  const build = design()?.build;
+  build?.temper?.settle(P, {
+    ...o,
+    yaw: rig.yaw,
+    lavish: fxFor(scene).lavish,
+  });
+  const placed = twinPlacements(P, rig.yaw, twin, rig.view, build);
   rig.view = placed.view;
-  const sheet = atlas(scene, phase);
+  const sheet = sheetOf(scene, phase);
   const S = TWINS_SCALE;
+  const at = build?.stands?.(o) ?? { x: o.x, y: o.y, shade: 1 },
+    shade = o.shade && { ...o.shade, alpha: o.shade.alpha * at.shade };
 
   rig.frame = scene.game.loop.frame;
   rig.root.setData("facing", turn.facing);
   rig.root.setData("view", placed.view);
-  rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha);
-  rig.actor.setPosition(o.x, o.y);
-  rig.glows.setPosition(o.x, o.y);
-  rig.halo.setPosition(o.x, o.y);
-  const tint =
-    o.dead || o.down
-      ? 0x9b97a0
-      : o.hurt > 0.65
-        ? 0xffe5d8
-        : o.gilded
-          ? 0xffe1ad
-          : 0xffffff;
+  rig.root.setDepth(g.depth + 0.001 + lift).setAlpha(g.alpha);
+  rig.actor.setPosition(at.x, at.y);
+  rig.glows.setPosition(at.x, at.y);
+  rig.halo.setPosition(at.x, at.y);
+  const temper = build?.temper,
+    gilt = o.gilded ? temper?.gilt : undefined;
+  const own =
+    o.hurt > 0.65 ? 0xffe5d8 : o.gilded && !gilt ? 0xffe1ad : 0xffffff;
+  const tint = P.gray > 0 ? mixed(own, 0x9b97a0, P.gray) : own;
+  const tintOf = (piece: string) => {
+    if (!temper) return tint;
+    const mood = through(tint, temper.tint(piece, twin, phase, P.turned ?? 1));
+    return gilt ? through(mood, gilt(piece)) : mood;
+  };
   const seen = new Set<string>();
-  for (const p of placed.placements) {
+  const images =
+    build?.shade && shade
+      ? overShade(
+          placed.placements,
+          shade,
+          1,
+          build.shade === true ? FLOATING : build.shade,
+        )
+      : placed.placements;
+  for (const p of withCells(images, sheet.splits)) {
+    const piece = sheet.find(p.piece);
+    // Its picture is still to come.
+    if (build && !piece) continue;
     let img = rig.images.get(p.key);
     if (!img) {
-      img = scene.add.image(0, 0, sheet, p.piece) as Sorted;
+      img = scene.add.image(0, 0, sheet.key, p.piece) as Sorted;
       img.setName(`vector-part-${p.key}`);
       (p.glow ? (p.key === "aura" ? rig.halo : rig.glows) : rig.actor).add(img);
       rig.images.set(p.key, img);
-    } else if (img.texture.key !== sheet || img.frame.name !== p.piece)
-      img.setTexture(sheet, p.piece);
-    const piece = sizes.get(p.piece);
+    } else if (img.texture.key !== sheet.key || img.frame.name !== p.piece)
+      img.setTexture(sheet.key, p.piece);
     seen.add(p.key);
     img.vz = p.z;
     img
@@ -158,22 +286,58 @@ export function paintVectorTwin(
       .setOrigin(piece?.ox ?? 0.5, piece?.oy ?? 0.5)
       .setPosition(p.x * S, p.y * S)
       .setRotation(p.rot)
-      .setScale(p.sx / Q, p.sy / Q)
+      .setScale(p.sx / (piece?.q ?? Q), p.sy / (piece?.q ?? Q))
       .setAlpha(clamp(p.alpha))
-      .setTint(p.glow ? 0xffffff : tint);
+      .setTint(
+        p.glow ? 0xffffff : through(tintOf(p.piece), p.tint ?? 0xffffff),
+      );
   }
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
-  const head = { x: o.x + placed.head.x * S, y: o.y + placed.head.y * S },
-    core = { x: o.x + placed.core.x * S, y: o.y + placed.core.y * S };
+  const head = { x: at.x + placed.head.x * S, y: at.y + placed.head.y * S },
+    core = { x: at.x + placed.core.x * S, y: at.y + placed.core.y * S };
+  /** A place on it, given from its bell's middle, turned and tilted with it. */
+  const placeOf = (from: { x: number; y: number }) => {
+    const [c, s] = [Math.cos(P.roll) * S, Math.sin(P.roll) * S];
+    return {
+      x: head.x + from.x * c - from.y * s,
+      y: head.y + from.x * s + from.y * c,
+    };
+  };
+  const tip = build?.tip?.(twin),
+    rim = build?.rim?.(twin),
+    crook = build?.crook?.(twin, P, rig.yaw + P.yaw);
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead && !o.down) {
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(core.x, core.y, 22);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(core.x, core.y, 22);
   }
-  dropOtherAtlases(scene, phase);
+  if (!build) dropOtherAtlases(scene, phase);
+  if (build)
+    standIn(rig.root, sheet.key, {
+      boss: "storm-twins",
+      x: at.x,
+      y: at.y,
+      core: core,
+      facing: turn.facing,
+      body: twin,
+      shade,
+    });
+  noteBossAnchors(
+    scene,
+    "storm-twins",
+    {
+      head,
+      core,
+      tip: tip && placeOf(tip),
+      rim: rim && { ...placeOf(rim), wide: rim.wide * S },
+      crook: crook && placeOf(crook),
+      facing: turn.facing,
+    },
+    twin,
+  );
   return { head, core };
 }
 

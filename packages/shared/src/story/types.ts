@@ -18,6 +18,7 @@ import type { ArcadeId } from "../arcade.js";
 import type { ArenaId, CharacterId, MutatorId } from "../index.js";
 import type { RaidBossId } from "../raid-roster.js";
 import type { SpireEliteMechanic, SpireRole } from "../spire.js";
+import type { StoryEscortId } from "./escort.js";
 import type { StarGoal } from "./star-goals.js";
 
 /** A chapter's id: "c1" … "c7", "finale". */
@@ -31,11 +32,22 @@ export type StoryBotLevel = "easy" | "normal" | "hard";
 /**
  * What a stage is, which decides the room it runs in (04-systems.md,
  * section 3): a duel, a team fight or a free-for-all in `Arena` with bots,
- * waves and an elite in a Spire room, the Keeper in its raid. A stage's
- * rules (below) change any of them.
+ * waves and an elite in a Spire room, the Keeper in its raid, and a floor
+ * game (below) on the Spire's open floor. A stage's rules (below) change
+ * any of them.
  */
 export type StoryStageKind =
-  "duel" | "teams" | "ffa" | "waves" | "elite" | "keeper";
+  "duel" | "teams" | "ffa" | "waves" | "elite" | "keeper" | StoryFloorGameId;
+
+/**
+ * A stage that is one game of its own, with nobody to beat: the finale's
+ * Octave (octave-game.ts) and First Tussle (first-tussle.ts).
+ */
+export const STORY_FLOOR_GAMES = ["medley", "first-tussle"] as const;
+export type StoryFloorGameId = (typeof STORY_FLOOR_GAMES)[number];
+/** The floor game a stage's kind is, if it is one. */
+export const floorGameOf = (kind: StoryStageKind) =>
+  STORY_FLOOR_GAMES.find((g) => g === kind);
 
 /**
  * Where a stage is fought: one of the game's courts, the Spire's court of a
@@ -44,30 +56,51 @@ export type StoryStageKind =
 export type StoryPlace =
   { court: ArenaId } | { spireZone: number } | { raid: RaidBossId };
 
+/** A foe who is whichever champion the player picked (an Echo of you). */
+export const STORY_YOU = "you";
+
 /**
- * One opponent. A named champion (an Echo of it when `echo`), or an Echo in
- * one of the Spire's roles; on a wave stage, which wave it comes in (0 the
- * first). An elite's captain borrows a raid boss's move.
+ * One opponent. A named champion (an Echo of it when `echo`), the player's
+ * own (`STORY_YOU`), or an Echo in one of the Spire's roles; on a wave
+ * stage, which wave it comes in (0 the first). An elite's captain borrows a
+ * raid boss's move; in a team fight, `captain` gives a foe a Spire
+ * captain's strength and size with no borrowed move.
  */
 export interface StoryFoe {
-  champion?: CharacterId;
+  champion?: CharacterId | typeof STORY_YOU;
+  /**
+   * Its role instead of its champion: one of the zone's kin has it, by the
+   * room's seed. A court has no zone and takes zone 1's kin, so outside
+   * chapter 1 a foe on a court names its champion.
+   */
   role?: SpireRole;
   level: StoryBotLevel;
+  /** Its level in the stage's Encore, when that isn't the Encore's own. */
+  encore?: StoryBotLevel;
+  /**
+   * Its full health in the stage, times its champion's own (0.4 to 2:
+   * STORY_FOE_HEALTH). The stage's Encore keeps the champion's, or takes
+   * `encoreHealth`.
+   */
+  health?: number;
+  /** The same in the stage's Encore; `health` never reaches it. */
+  encoreHealth?: number;
   echo?: boolean;
   wave?: number;
   borrows?: SpireEliteMechanic;
+  captain?: true;
 }
 
 /**
  * A rule a stage adds: one of the game's room rules (`MUTATORS`), an
  * arcade event's rule on the stage's court, no ultimates, or a body to
- * keep alive (`escort`).
+ * keep alive (`escort`: escort.ts, in a wave or elite stage).
  */
 export type StoryRule =
   | { kind: "mutator"; id: MutatorId }
   | { kind: "arcade"; event: ArcadeId }
   | { kind: "no-ultimate" }
-  | { kind: "escort" };
+  | { kind: "escort"; body: StoryEscortId };
 
 /**
  * A reward: coins, XP, Void Shards (to the champion the stage was won
@@ -98,7 +131,7 @@ export interface StoryStage {
   foes: readonly StoryFoe[];
   /** Champions beside the player (the team fights, the Keeper). */
   allies?: readonly CharacterId[];
-  /** First to this many rounds (duels and team fights). */
+  /** First to this many rounds: a match's usual number at most (duels, team fights, free-for-alls). */
   rounds?: number;
   rules?: readonly StoryRule[];
   /** The three stars: the first is always to clear it. */
@@ -107,9 +140,10 @@ export interface StoryStage {
   after: readonly StoryStageId[];
   /**
    * The Encore's bot level: the stage again, harder, once its three stars
-   * are won. It pays no coins or XP of its own (05-rewards.md).
+   * are won. It pays no coins or XP of its own (05-rewards.md). Null: the
+   * stage has none (the finale's, which happen once).
    */
-  encore: StoryBotLevel;
+  encore: StoryBotLevel | null;
   /** Paid once, at the first clear. */
   firstClear: StoryReward;
   since: number;
@@ -119,6 +153,18 @@ export interface StoryStage {
 export interface StoryChest {
   stars: number;
   reward: StoryReward;
+}
+
+/**
+ * One friendship deed (friendship.ts): clearing `stage`, where `champion`
+ * fights beside you or against you, wins its first or second heart. A
+ * champion's two rows may sit in two chapters (met in one, a friend by the
+ * finale); its third heart needs no row.
+ */
+export interface StoryFriendRow {
+  champion: CharacterId;
+  deed: 1 | 2;
+  stage: StoryStageId;
 }
 
 export interface StoryChapter {
@@ -137,6 +183,8 @@ export interface StoryChapter {
   finale: StoryStageId;
   stages: readonly StoryStage[];
   chests: readonly StoryChest[];
+  /** The friendship deeds this chapter's stages hold. */
+  friends: readonly StoryFriendRow[];
   since: number;
 }
 

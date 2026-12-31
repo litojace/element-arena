@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openHub, snap } from "./helpers";
+import { openHub, snap, wearBought } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
 
 for (const size of [
@@ -50,7 +50,8 @@ for (const size of [
       await page.click("[data-ui-confirm-ok]");
       await expect
         .poll(() => page.evaluate(() => (window as any).__shop.calls))
-        .toContainEqual(["buy", "auralynx-nova-vanguard"]);
+        .toContainEqual(["buy", "auralynx-nova-vanguard", 6000]);
+      await wearBought(page);
       await expect
         .poll(() =>
           page.evaluate(() =>

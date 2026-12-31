@@ -52,6 +52,7 @@ import {
   fallback,
   type PaintRect,
 } from "../kit";
+import { ceilingRect } from "../ceilings/geometry";
 
 /** A path with an ink outline. */
 const P = (d: string, fill: string, sw = 4, extra = "") =>
@@ -107,12 +108,15 @@ export default function space() {
   let ribs = "";
   // On past the old box (the camera shows it with a party), up to Y0.
   for (let x = 100 - 220 * 2; x < X1; x += 220) ribs += `M${x} ${Y0}V96`;
-  const ceiling = `<rect ${WIDE} y="${Y0}" height="${100 - Y0}" fill="#23243a"/>${L(ribs, INK, 6)}${L(
-    ribs.replace(/M(-?\d+) /g, (_m, x) => `M${+x + 5} `),
-    "#fff",
-    2,
-    0.08,
-  )}${L(`M${X0} -150H${X1}`, INK, 10, 0.5)}${L(`M${X0} -144H${X1}`, "#fff", 2, 0.06)}
+  const ceiling = `${fallback(
+    "ceiling",
+    `<rect ${WIDE} y="${Y0}" height="${100 - Y0}" fill="#23243a"/>${L(ribs, INK, 6)}${L(
+      ribs.replace(/M(-?\d+) /g, (_m, x) => `M${+x + 5} `),
+      "#fff",
+      2,
+      0.08,
+    )}${L(`M${X0} -150H${X1}`, INK, 10, 0.5)}${L(`M${X0} -144H${X1}`, "#fff", 2, 0.06)}`,
+  )}${paintSlot("ceiling", ceilingRect("space"))}
 <rect ${WIDE} y="94" height="8" fill="${INK}" opacity=".5"/>`;
   const straps = [150, 560, 1040, 1470, -250, 1790];
   // The light runs start a whole number of dashes (78) left of 0, so the

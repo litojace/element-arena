@@ -173,12 +173,13 @@
   min-width: var(--act-w);
 }
 .pf-name-form {
-  grid-template-columns: minmax(0, 1fr) var(--act-s) var(--act-s);
+  grid-template-columns: minmax(0, 1fr) auto;
   border-color: color-mix(in srgb, var(--ui-accent) 40%, transparent);
 }
-.pf-name-form > .ui-btn {
-  width: 100%;
-  min-width: 0;
+/* Cancel and Save take the wider label's width ("GUARDAR", "キャンセル"
+   spilled past a fixed one). */
+.pf-name-form > .pf-name-actions {
+  grid-auto-columns: minmax(var(--act-s), 1fr);
 }
 :is(.pf-name-row, .pf-name-form)[hidden] {
   display: none;
@@ -261,36 +262,6 @@
   outline-offset: 2px;
 }
 .pf-status:empty,
-.pf-avatar-status:empty {
-  display: none;
-}
-
-/* Mastery: every fighter, its portrait and its badge. */
-/* Eighteen fighters: two even rows of nine at every size. */
-.pf-mastery {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pf-mastery-chip {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: var(--rad-md);
-  background: var(--fill-card);
-  border: 1px solid var(--ui-line);
-}
-.pf-mastery-chip.is-none > .ui-avatar {
-  opacity: 0.6;
-}
-.pf-mastery-chip .ui-ring b {
-  font-size: calc(11px * var(--text-scale, 1));
-}
 
 /* Journey and Ranked: two equal cards that open their screens. */
 .pf-minis {
@@ -372,20 +343,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff;
   font-size: var(--fs-micro);
   font-weight: 700;
   text-align: left;
-  text-shadow: 0 1px 3px #000;
 }
 .pf-trophy > b {
   position: absolute;
   right: 6px;
   bottom: 2px;
-  color: #fff;
   font-size: calc(20px * var(--text-scale, 1));
   line-height: 1;
-  text-shadow: 0 2px 4px #000;
 }
 .pf-trophy:focus-visible {
   outline: 2px solid var(--ui-accent);
@@ -436,61 +403,12 @@
   display: none;
 }
 
-/* Delete your account: a quiet red button, then a form that asks you to
-   type DELETE. */
+/* Delete your account: a quiet red button, then its form
+   (delete-account-form.css). */
 .pf-delete {
   display: grid;
   justify-items: start;
   gap: var(--sp-2);
-}
-.pf-delete-form {
-  display: grid;
-  gap: var(--sp-2);
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--rad-md);
-  background: var(--fill-card);
-  border: 1px solid #ff6b6b66;
-}
-.pf-delete-form[hidden] {
-  display: none;
-}
-.pf-delete-form > p {
-  margin: 0;
-}
-.pf-delete-label {
-  display: grid;
-  gap: 4px;
-  font-size: var(--fs-small);
-  color: var(--ui-dim);
-}
-.pf-delete-label > input {
-  height: var(--ctl-s);
-  min-width: 0;
-  padding: 0 10px;
-  border-radius: var(--rad-sm);
-  border: 1px solid var(--ui-line-2);
-  background: var(--fill-well);
-  color: var(--ui-text);
-  font: inherit;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.pf-delete-label > input:focus-visible {
-  outline: 2px solid var(--ui-accent);
-  outline-offset: 1px;
-}
-.pf-delete-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--sp-2);
-}
-.pf-delete-message {
-  margin: 0;
-}
-.pf-delete-message:empty {
-  display: none;
 }
 
 /* A guest keeps their progress by adding an email. */
@@ -512,7 +430,8 @@
 }
 .pf-save-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--act-s);
+  /* The usual width, or the word's own where it is longer (Spanish). */
+  grid-template-columns: minmax(0, 1fr) minmax(var(--act-s), max-content);
   gap: var(--sp-2);
 }
 .pf-save-row > input {
@@ -548,9 +467,6 @@
   }
   .pf-tile > b {
     font-size: calc(44px * var(--text-scale, 1));
-  }
-  .pf-mastery-chip {
-    padding: 12px 4px;
   }
 }
 
@@ -613,22 +529,6 @@
   .pf-name-row > .ui-btn {
     min-width: var(--act-w);
   }
-  .pf-mastery {
-    gap: 4px;
-  }
-  .pf-mastery-chip {
-    padding: 4px 2px;
-    gap: 2px;
-  }
-  .pf-mastery-chip > .ui-avatar {
-    --size: 28px !important;
-  }
-  .pf-mastery-chip > .ui-ring {
-    --size: 22px !important;
-  }
-  .pf-mastery-chip .ui-ring b {
-    font-size: var(--fs-micro);
-  }
   .pf-mini {
     padding: 8px 10px;
     gap: 4px;
@@ -651,7 +551,7 @@
 
 /* ---------------------------------------------- your avatar (the card) */
 /* docs/hidden-picks.md, "Avatars": the card shows you, framed, not a
-   fighter; the library below picks it. */
+   fighter; the Avatar tab picks it (themes/poster/avatar-tab.css). */
 .pf-card-avatar {
   aspect-ratio: 1;
   align-self: center;
@@ -663,48 +563,6 @@
   width: 100%;
   height: 100%;
 }
-.pf-avatar-styles {
-  margin-bottom: var(--sp-2);
-}
-.pf-avatars {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-  gap: 8px;
-}
-/* Round on every browser: the picture is the square (aspect-ratio on an
-   <img> holds everywhere), and the button wraps it. Squaring the button
-   itself failed on iPhone and iPad Safari, which stretched it taller than
-   wide, so the round-clipped picture turned into an ellipse (owner,
-   19 Nov). */
-.pf-avatar {
-  display: block;
-  align-self: start;
-  height: auto;
-  padding: 3px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--fill-card);
-  cursor: pointer;
-  min-width: 44px;
-  line-height: 0;
-}
-.pf-avatar .portrait-avatar {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-}
-.pf-avatar:hover,
-.pf-avatar:focus-visible {
-  border-color: var(--ui-line-2);
-}
-.pf-avatar.is-on {
-  border-color: var(--ui-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 35%, transparent);
-}
-.pf-avatar[aria-busy="true"] {
-  opacity: 0.6;
-}
 @media (max-height: 500px) {
   /* Short screens: the portrait takes the height left above the name and
      tags (not the card's width), so it never runs down over the title. */
@@ -714,47 +572,7 @@
     height: 100%;
     max-width: 100%;
   }
-  .pf-avatars {
-    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-    gap: 6px;
-  }
 }
-/* Your own picture: worn now (if so), what it is, and the button. */
-.pf-photo {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--rad-md);
-  background: var(--fill-card);
-}
-.pf-photo-now {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  display: block;
-}
-.pf-photo-text {
-  display: grid;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-.pf-photo-note {
-  margin: 0 0 var(--sp-2);
-}
-@media (max-height: 500px) {
-  .pf-photo {
-    padding: 6px 8px;
-    gap: 8px;
-  }
-  .pf-photo-now {
-    width: 40px;
-    height: 40px;
-  }
-}
-
 /* ------------------------- phones, held sideways: room for the card */
 /* The column beside the card holds short words: its boxes are as tall as
    those words need (stats, name, Journey and Ranked), so the card gets the
@@ -913,6 +731,10 @@
     white-space: normal;
     text-wrap: balance;
     line-height: 1.2;
+  }
+  /* The name typed keeps its room: Cancel and Save go without icons. */
+  .pf-name-actions > .ui-btn > svg {
+    display: none;
   }
 }
 /* Raid trophies on phones: a boss's name reads in full. Four tiles to a

@@ -13,11 +13,15 @@ import {
  *   paid, and for which account token (obfuscatedExternalAccountId);
  * - purchases.products.acknowledge: Play refunds a purchase nobody
  *   acknowledges within three days, so the server acknowledges once granted;
+ * - purchases.products.consume: the same for a coin pack, which Play then
+ *   sells again;
  * - purchases.voidedpurchases.list: refunds and chargebacks (google-voided.ts).
  */
 export interface GoogleReceipts {
   purchase(productId: string, purchaseToken: string): Promise<VerifiedPurchase>;
   acknowledge(productId: string, purchaseToken: string): Promise<void>;
+  /** A coin pack, once credited: Play can sell it to this player again. */
+  consume(productId: string, purchaseToken: string): Promise<void>;
   /** Purchases voided since a time (ms), oldest first. */
   voided(sinceMs: number): Promise<StoreRevocation[]>;
 }
@@ -54,6 +58,8 @@ interface ProductPurchase {
   /** 0: a license tester's test purchase. Absent for a real one. */
   purchaseType?: number;
   obfuscatedExternalAccountId?: string;
+  /** Absent for one. */
+  quantity?: number;
 }
 
 export function googleReceipts(cfg: GoogleIapConfig): GoogleReceipts {
@@ -105,6 +111,20 @@ export function googleReceipts(cfg: GoogleIapConfig): GoogleReceipts {
     );
   const productPath = (productId: string, token: string) =>
     `/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`;
+  /** Tell Play we dealt with a purchase. */
+  const settle = async (
+    how: "acknowledge" | "consume",
+    productId: string,
+    token: string,
+  ) => {
+    const res = await call(`${productPath(productId, token)}:${how}`, {
+      method: "POST",
+      body: "{}",
+    });
+    // 400 when it was done already: nothing left to do.
+    if (!res.ok && res.status !== 400)
+      throw new Error(`Play ${how}: HTTP ${res.status}`);
+  };
 
   return {
     async purchase(productId, purchaseToken) {
@@ -121,6 +141,7 @@ export function googleReceipts(cfg: GoogleIapConfig): GoogleReceipts {
         transactionId: googleTransactionId(p.orderId, purchaseToken),
         originalTransactionId: null,
         productId,
+        quantity: p.quantity ?? 1,
         token: p.obfuscatedExternalAccountId ?? null,
         environment: p.purchaseType === 0 ? "Sandbox" : "Production",
         purchasedAt: new Date(Number(p.purchaseTimeMillis)).toISOString(),
@@ -129,15 +150,8 @@ export function googleReceipts(cfg: GoogleIapConfig): GoogleReceipts {
         receipt: purchaseToken,
       };
     },
-    async acknowledge(productId, purchaseToken) {
-      const res = await call(
-        `${productPath(productId, purchaseToken)}:acknowledge`,
-        { method: "POST", body: "{}" },
-      );
-      // 400 when it was already acknowledged: nothing left to do.
-      if (!res.ok && res.status !== 400)
-        throw new Error(`Play acknowledge: HTTP ${res.status}`);
-    },
+    acknowledge: (productId, token) => settle("acknowledge", productId, token),
+    consume: (productId, token) => settle("consume", productId, token),
     async voided(sinceMs) {
       const out: StoreRevocation[] = [];
       let page: string | undefined;

@@ -9,6 +9,7 @@ import {
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { FAN_STAGE } from "../../apps/client/src/skins/mythic-art";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { isRedrawn } from "./redrawn-mythicals";
 
 // A Void Knight's Stage III sword fan is worn on the back (owner, 12 Dec:
 // "góc sau lưng cánh phải che những gì cần che"; CLAUDE.md, "Layer each
@@ -39,7 +40,10 @@ describe("a Void Knight's sword fan", () => {
     expect(KNIGHTS.length).toBe(18);
   });
 
-  it.each(KNIGHTS.map((s) => [s.champion, s.id]))(
+  // One drawn anew holds its weapon (redrawn-mythicals.test.ts).
+  it.each(
+    KNIGHTS.filter((s) => !isRedrawn(s.id)).map((s) => [s.champion, s.id]),
+  )(
     "%s: over the head from behind, behind the body from the front and side",
     (id, skin) => {
       const champ = id as CharacterId;

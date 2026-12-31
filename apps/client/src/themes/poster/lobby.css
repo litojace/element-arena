@@ -111,7 +111,7 @@
 /* The balance, bare: the coin and the number on the top bar with no ink
    pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F; 4 Dec:
    the flat coin "P1" and the number "X2"). The coin is the game's one coin
-   (menu-icons.ts, COIN_ART) with the gear's hard shadow. The number is
+   (menu-icons.ts, COIN_ART) in its own even ring, no shadow. The number is
    Anton, slanted as the Lobby's buttons are, in the coin's gold with a 2 px
    ink outline and the gear's shadow, so it reads on the Lobby's light
    field, the Plaza's grass and its night alike: the outline is the
@@ -122,7 +122,7 @@
    classes outweigh ui/aero.css's glass and its Low graphics rule.) */
 :root[data-ui="poster"] body.hub-active #account-coins > .coin-chip {
   gap: 8px;
-  /* No pill to pad: only the coin's shadow and the number's edge. */
+  /* No pill to pad: only the number's edge. */
   padding: 0 6px;
   border: 0;
   background: none;
@@ -141,7 +141,6 @@
   width: 32px;
   height: 32px;
   overflow: visible;
-  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
 }
 :root[data-ui="poster"] body.hub-active #account-coins .coin-chip b {
   display: inline-block;
@@ -437,6 +436,36 @@
 :root[data-ui="poster"] .lobby-layer .lobby-name {
   position: relative;
   z-index: 2;
+}
+/* Alone, a champion's aura is in sight whole, its front edge too: the
+   lowest (the storm cloud under Wombolder) reaches 8.4% of the fighter's
+   frame past the frame's bottom, and the plate cut it there. So the plate
+   stands 6 px lower, its tags on PLAY's bottom line, and a fighter that wears
+   an aura (.has-aura, lobby-screen.ts) up to 6% of its frame higher, in the
+   frame's empty top band (11%): on a phone only what clears the plate by
+   2 px, so its feet stay on the den's rug. --floor lifts what stands beside
+   it as much. Without an aura nothing is lifted. Nothing is smaller. */
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-stage {
+  bottom: var(--lobby-bottom);
+}
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-nameplate {
+  margin-top: 6px;
+}
+:root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-party.has-aura > * {
+  --lift: max(
+    0px,
+    min(
+      calc(var(--fighter-size) * 0.06),
+      calc(var(--fighter-size) * 0.094 - 10px)
+    )
+  );
+  --floor: calc(var(--fighter-size) * 0.0693 + var(--lift));
+}
+:root[data-ui="poster"]
+  .lobby-layer:not(.is-folded)
+  .lobby-party.has-aura
+  > .lobby-fighter {
+  top: calc(-1 * var(--lift));
 }
 /* The shortest windows (320 px): a smaller plate, as the old look's 22 px
    name there, so the stage has the height its fighter needs. At 28 px a
@@ -995,7 +1024,9 @@
   white-space: nowrap;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-status b {
-  font: 400 calc(24px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  /* 24 px left a Vietnamese name's marks (TUẤN, in any language) on the
+     card's top edge, Ễ's tilde cut by it. */
+  font: 400 calc(20px * var(--text-scale, 1)) / 1.1 var(--font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }

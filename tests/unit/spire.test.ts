@@ -199,8 +199,15 @@ describe("where a party climbs", () => {
     expect(spireCheckpoint(11)).toBe(11);
     expect(spireCheckpoint(10)).toBe(1);
   });
-  it("needs a Cragmuff clear from every climber", () => {
-    expect(spireStartFrom([m(1), m(1, false)])).toMatchObject({ ok: false });
+  it("opens floors 1 to 4 to everyone, the rest once every climber has cleared Cragmuff", () => {
+    const open = { ok: true, startFloor: 1, ceiling: 4 };
+    expect(spireStartFrom([m(1, false)], 1)).toMatchObject(open);
+    expect(spireStartFrom([m(1), m(1, false)], 1)).toMatchObject(open);
+    expect(spireStartFrom([m(1), m(1, false)])).toMatchObject(open);
+    // A veteran past the elite starts over with the newcomer.
+    const veteran = { ...m(1), highestFloor: 8 };
+    expect(spireStartFrom([veteran, m(1, false)], 1)).toMatchObject(open);
+    expect(spireStartFrom([veteran, m(1)], 1).ceiling).toBe(10);
     // Without a Tidelotl clear, floor 20 (its Ascendant) stays shut.
     expect(spireStartFrom([m(1)])).toMatchObject({ ok: true, ceiling: 19 });
     expect(
@@ -582,6 +589,8 @@ describe("a climb", () => {
     seeded(14);
     const a = climb(["voltkit"], { startFloor: 1 });
     a.raid.spire!.best = 0;
+    // The climb's second try is gone (spire-second-try.test.ts).
+    a.raid.spire!.secondTry = { used: { floor: 1, loss: "down" } };
     toPlaying(a);
     run(a, 1);
     // A blessing from an earlier floor, then the raider falls.
@@ -604,6 +613,7 @@ describe("a climb", () => {
   it("loses the floor when its time runs out", () => {
     seeded(15);
     const a = climb();
+    a.raid.spire!.secondTry = { used: { floor: 1, loss: "down" } };
     toPlaying(a);
     run(a, SPIRE_TUNING[1].limit + 1);
     expect(a.raid.result).toBe("defeat");
@@ -804,8 +814,8 @@ describe("the elite (floor 5)", () => {
 });
 
 /**
- * Play-test by simulation: one Normal bot raider (the raids' stand-in
- * brain, which dodges warnings) climbs alone, with an average champion,
+ * Play-test by simulation: the human-like hand the Spire is measured with
+ * (docs/spire-climbs.md) climbs alone, with an average champion,
  * holding the blessings it would have picked by then (the first card each
  * time). Floor 1 is cleared nearly always; floor 9 is the hardest.
  */
@@ -813,6 +823,7 @@ describe("play-test (bot raiders vs the floors)", () => {
   function playFloor(floor: number, chars: CharacterId[], seed: number) {
     seeded(seed * 9973);
     const a = new SpireArena("SIM" + seed);
+    a.standInLevel = "human";
     chars.forEach((c, i) => a.add("p" + i, "P" + i, c));
     a.configureSpire({ startFloor: floor, ceiling: floor });
     a.start();
@@ -841,9 +852,7 @@ describe("play-test (bot raiders vs the floors)", () => {
     seat: number,
     mine: Record<string, number>,
   ) => blessingOffer(a.spire.seed, f, seat, mine)[0];
-  it("floor 1 is cleared solo every time; floor 9 less often; and floors take longer", () => {
-    // 24 seeds: floor 9 is cleared about one time in seven (30 to 36 of
-    // 216 seeds), so six seeds missed it entirely about a third of the time.
+  it("floor 1 is cleared solo every time; floor 9 no more often; and floors take longer", () => {
     const rate = (floor: number) => {
       const runs = Array.from({ length: 24 }, (_, i) =>
         playFloor(floor, ["halcyra"], i + 1),
@@ -860,8 +869,10 @@ describe("play-test (bot raiders vs the floors)", () => {
       nine = rate(9);
     expect(one.rate).toBe(1);
     expect(five.rate).toBeGreaterThan(0.3);
-    expect(nine.rate).toBeGreaterThan(0);
-    expect(nine.rate).toBeLessThan(one.rate);
+    // Hard, never a wall.
+    expect(nine.rate).toBeGreaterThan(0.4);
+    // Won about nine times in ten: 24 climbs may all be wins.
+    expect(nine.rate).toBeLessThanOrEqual(one.rate);
     expect(nine.seconds).toBeGreaterThan(one.seconds);
   }, 120_000);
 });
@@ -935,7 +946,7 @@ describe("the boss floor (floor 10: the Ascendant Cragmuff)", () => {
     const before = last;
     const s = a.raid.spire!;
     // Blessings from earlier floors are still held.
-    s.blessings.p0 = { keen: 1, stoneskin: 1, leech: 1, focus: 1, fleet: 1 };
+    s.blessings.p0 = { keen: 1, stoneskin: 1, wake: 1, focus: 1, fleet: 1 };
     for (const id of heroes) a.acknowledgeInstructions(id);
     for (const id of heroes) a.pickRite(id, s.offers[id][0]);
     toPlaying(a);
@@ -967,12 +978,6 @@ describe("the boss floor (floor 10: the Ascendant Cragmuff)", () => {
     s.blessings.p0 = { keen: 1, stoneskin: 1 };
     expect(hit(boss, p.id)).toBeCloseTo(plain * 1.1, 4);
     expect(hit(p, boss.id)).toBeCloseTo(taken * 0.9, 4);
-    // Leeching Strikes heal on the boss too.
-    s.blessings.p0 = { leech: 1 };
-    boss.hp = 9999;
-    p.hp = 50;
-    a.damage(boss, 40, p.id);
-    expect(p.hp).toBeGreaterThan(50);
     // Focus (skill cooldowns) and Fleet Step (the dash, read by prediction).
     s.blessings.p0 = { focus: 1, fleet: 1 };
     expect(

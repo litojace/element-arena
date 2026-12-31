@@ -503,6 +503,15 @@ export function topPivot(
   return [x, y + PET_STAND_DROP[skin.species]];
 }
 
+/** A bone's matrix scaled about a point it carries (its ornament opening). */
+export function scaledAbout(
+  m: Mat,
+  [x, y]: readonly [number, number],
+  { sx, sy }: { sx: number; sy: number },
+): Mat {
+  return mul(m, [sx, 0, 0, sy, x * (1 - sx), y * (1 - sy)]);
+}
+
 /** The bone each layer turns on. */
 export function boneOf(layer: PetLayerName): PetBone {
   return layer;
@@ -551,8 +560,11 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
     accFront: { pivot: accPivot, parent: carrier },
     accTop: {
       pivot: topPivot(skin, view, accPivot),
-      // A Legendary piece worn on the head rides it, whatever it wears.
-      parent: legendCarrier(skin, base) ?? carrier,
+      // A Legendary piece worn on the head rides it, whatever it wears;
+      // so does a climber's hat, over a pack that rides the body.
+      parent:
+        legendCarrier(skin, base) ??
+        (acc === "climbing-kit" && base.head ? "head" : carrier),
     },
   };
 }

@@ -1,0 +1,163 @@
+import { carriedLayer } from "../../apps/client/src/art/creature-part-order";
+import type { CharacterId } from "@arena/shared";
+import { afterEach, describe, expect, it } from "vitest";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  creatureSvg,
+  creatureSvgRenderer,
+  type CreaturePart,
+} from "../../apps/client/src/creature-design";
+import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
+import { freePaw } from "../../apps/client/src/skins/free-paw";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
+
+type View = "down" | "left" | "up";
+const part = (id: CharacterId, skin: string, dir: View, name: CreaturePart) =>
+  creatureSvgRenderer(id, dir, "normal", { skin: `${id}-${skin}` })(name);
+
+const CHAMPIONS = [
+  "cindrake",
+  "pangrove",
+  "tidefin",
+  "duskveil",
+  "astrabun",
+  "lumoth",
+  "terradon",
+  "shadopus",
+] as const;
+afterEach(() => {
+  for (const id of CHAMPIONS) useRedesign(id, null);
+});
+
+/** The skins drawn with a jetpack on the back. */
+const PACKED = Object.keys(SKIN_ART).filter((skin) =>
+  SKIN_ART[skin].accessories?.includes("mecha-pack"),
+);
+
+describe("costumes on the redesigned champions", () => {
+  // Its tailored costume has none of these pieces.
+  drawOlder("cindrake-volcano-forge", "pangrove-golden-sap");
+
+  it.each([["cindrake", "volcano-forge", "hat", "skin-goggles"]] as const)(
+    "%s, %s: its band goes behind the near horn or ear in profile",
+    (id, skin, top, piece) => {
+      expect(part(id, skin, "left", top), "today").toContain(piece);
+      useRedesign(id, POLISHED[id]!);
+      expect(part(id, skin, "left", top)).not.toContain(piece);
+      expect(part(id, skin, "left", "head")).toContain(piece);
+      // Pangrove's ears are over its head from the front too.
+      expect(
+        part(id, skin, "down", id === "pangrove" ? "head" : top),
+        "in front",
+      ).toContain(piece);
+    },
+  );
+
+  it("Cindrake's glowing cracks leave its paws and bracers alone", () => {
+    const crack = "#ffb44d";
+    const arms = () =>
+      (["down", "left", "up"] as const).flatMap((dir) =>
+        (["armL", "armR"] as const).filter((arm) =>
+          part("cindrake", "volcano-forge", dir, arm).includes(crack),
+        ),
+      );
+    expect(arms().length, "today").toBeGreaterThan(0);
+    useRedesign("cindrake", POLISHED.cindrake!);
+    expect(arms()).toEqual([]);
+    expect(part("cindrake", "volcano-forge", "down", "body")).toContain(crack);
+  });
+
+  describe("a band from before the tailored costumes", () => {
+    drawOlder("pangrove-hero-squad");
+
+    it("is under both of Pangrove's ears", () => {
+      const band = () => part("pangrove", "hero-squad", "down", "head");
+      expect(band(), "today").not.toContain("skin-modern-hero");
+      useRedesign("pangrove", POLISHED.pangrove!);
+      expect(band()).toContain("skin-modern-hero");
+    });
+  });
+
+  it("a coat's patches are on the same side of the body from behind", () => {
+    for (const [id, skin] of [
+      ["tidefin", "koi-pond"],
+      ["astrabun", "clover"],
+      ["shadopus", "tide-pool"],
+    ] as const) {
+      useRedesign(id, POLISHED[id]!);
+      const patches = (dir: View, layer: CreaturePart) =>
+        part(id, skin, dir, layer).split(`-m-${layer})" stroke="none"`)[1]!;
+      expect(patches("up", "head"), id).toContain("matrix(-1 0 0 1 200 0)");
+      expect(patches("down", "head"), id).not.toContain("matrix(-1");
+      expect(patches("left", "head"), id).not.toContain("matrix(-1");
+      // Its tail's whole layer is turned over from behind already, and the
+      // arms of those who hold something (REAR_ARMS_MIRRORED).
+      if (id !== "astrabun")
+        expect(patches("up", "tail"), id).not.toContain("matrix(-1");
+      const arms = expect(patches("up", "armL"), id);
+      if (REAR_ARMS_MIRRORED.has(id)) arms.not.toContain("matrix(-1");
+      else arms.toContain("matrix(-1");
+    }
+  });
+
+  it("Pangrove's golden sap has one stem, not the body's sprout too", () => {
+    useRedesign("pangrove", POLISHED.pangrove!);
+    const top = part("pangrove", "golden-sap", "down", "flame");
+    expect(top).toContain("#2f7a2f");
+    expect(top.match(/M100 5[23]Q/g)).toBeNull();
+  });
+
+  describe("the Mechas' packs, before their tailored costumes", () => {
+    drawOlder(...PACKED);
+
+    it("a jetpack's painted stripe ends inside its outline", () => {
+      for (const id of CHAMPIONS) {
+        useRedesign(id, POLISHED[id]!);
+        const skin = PACKED.find((s) => s.startsWith(`${id}-`))!;
+        for (const dir of ["down", "left", "up"] as const) {
+          const svg = creatureSvg(id, dir, undefined, undefined, "normal", {
+            skin,
+            stage: 1,
+          });
+          // Each thruster: its shell, then the stripe across it.
+          const shells = [
+            ...svg.matchAll(
+              /<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[^"]*" fill="#dfe6f0"(?:(?!fill="#dfe6f0").)*?d="M([\d.]+) [\d.]+H([\d.]+)" fill="none" stroke="[^"]+" stroke-width="2.4"/g,
+            ),
+          ];
+          expect(shells.length, `${skin} ${dir}`).toBeGreaterThan(1);
+          for (const [, x0, x1, a, b] of shells) {
+            // Half the stripe's round end, half the outline.
+            expect(+a - 1.5, `${skin} ${dir}`).toBeGreaterThanOrEqual(
+              +x0 - 0.7,
+            );
+            expect(+b + 1.5, `${skin} ${dir}`).toBeLessThanOrEqual(+x1 + 0.7);
+          }
+        }
+      }
+    });
+  });
+});
+
+describe("a costume from before the tailored ones", () => {
+  drawOlder("cindrake-neon-campus");
+
+  it("white cloth is shaded lightly from behind", () => {
+    const [id, skin] = ["cindrake", "neon-campus"] as const;
+    useRedesign(id, POLISHED[id]!);
+    const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
+    expect(back).toContain("url(#epic-pale-h)");
+    expect(back).not.toContain("url(#epic-cloth-h)");
+    const dark = creatureSvg("tidefin", "up", undefined, undefined, "normal", {
+      skin: "tidefin-hero-squad",
+      stage: 1,
+    });
+    expect(dark).toContain("url(#epic-cloth-h)");
+  });
+});

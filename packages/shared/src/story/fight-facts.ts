@@ -6,7 +6,7 @@
  * (star-goals.ts). Pure, so every goal is tested by itself
  * (tests/unit/story-goals.test.ts).
  */
-import type { CharacterId } from "../index.js";
+import { CHARACTERS, type CharacterId } from "../index.js";
 import { starsOf, type StarGoal } from "./star-goals.js";
 
 /** One round of a match room, from the player's side. */
@@ -27,7 +27,31 @@ export interface StoryRoundFacts {
   playerUltimates: number;
   /** Ultimates each ally landed in the round, in the plan's ally order. */
   allyUltimates: number[];
+  /** The champion the player fought the round as (a roulette deals a new one). */
+  champion: CharacterId;
+  /** What the player did in the round. */
+  deeds: StoryDeeds;
 }
+
+/** What a room counts of the player's own play, in a round and in the whole stage. */
+export interface StoryDeeds {
+  /** Hits taken from each foe's skill, by ability id. */
+  skillHits: Partial<Record<string, number>>;
+  dashes: number;
+  /** Orbs picked up (healing and energy). */
+  orbs: number;
+  /** Orb Rush: gems banked, and gems a hit knocked loose. */
+  gemsBanked: number;
+  gemsLost: number;
+}
+
+export const freshDeeds = (): StoryDeeds => ({
+  skillHits: {},
+  dashes: 0,
+  orbs: 0,
+  gemsBanked: 0,
+  gemsLost: 0,
+});
 
 export interface StoryFightFacts {
   /** The player won the stage. */
@@ -56,6 +80,25 @@ export interface StoryFightFacts {
   pillars: number;
   /** Times the elite's borrowed move hit the player. */
   borrowedHits: number;
+  /**
+   * First Tussle: seconds between Fawnfare's headbutt landing and the
+   * player's nearest swing that reached it, before or after (none: null).
+   */
+  bumpBack: number | null;
+  /** The Octave: notes missed, each time one was. */
+  notesMissed: number;
+  /** Times the player gave the elite's borrowed move its own answer. */
+  borrowedAnswers: number;
+  /** When each foe went down by the player's side, in seconds, in order. */
+  foeDowns: number[];
+  /** The Keeper's own raid feat was done. */
+  keeperFeat: boolean;
+  /** Goes of the Keeper's story phase that were lost. */
+  phaseMisses: number;
+  /** The escort's lowest share of health (1 when the stage has none). */
+  escortLowest: number;
+  /** The whole stage's count of the player's own play. */
+  deeds: StoryDeeds;
 }
 
 /** Facts before anything happened: what a room starts counting from. */
@@ -73,9 +116,25 @@ export const freshFightFacts = (champion: CharacterId): StoryFightFacts => ({
   hazardOnFoes: 0,
   pillars: 0,
   borrowedHits: 0,
+  bumpBack: null,
+  notesMissed: 0,
+  borrowedAnswers: 0,
+  foeDowns: [],
+  keeperFeat: false,
+  phaseMisses: 0,
+  escortLowest: 1,
+  deeds: freshDeeds(),
 });
 
 const sum = (xs: readonly number[]) => xs.reduce((n, x) => n + x, 0);
+
+/** Whether `count` of these times (in order) fall within `seconds` of each other. */
+const within = (times: readonly number[], count: number, seconds: number) =>
+  times.some(
+    (from, i) =>
+      i + count <= times.length &&
+      times[i + count - 1] - from <= seconds + 1e-6,
+  );
 
 /** Whether the fight met one goal (any goal, the first star's included). */
 export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
@@ -85,6 +144,8 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
     case "clear":
       return true;
     case "under":
+    // First Tussle's clock stops when the headbutt lands.
+    case "lands-under":
       return f.seconds <= goal.seconds;
     case "last-wave-under":
       return f.waves.length > 0 && f.waves[f.waves.length - 1] <= goal.seconds;
@@ -123,8 +184,45 @@ export function goalMet(goal: StarGoal, f: StoryFightFacts): boolean {
       return f.hazardOnFoes >= goal.times;
     case "pillars":
       return f.pillars >= goal.times;
+    case "skill-hits": {
+      const few = (d: StoryDeeds) =>
+        (d.skillHits[goal.skill] ?? 0) <= goal.most;
+      return goal.inRound ? wonRounds.some((r) => few(r.deeds)) : few(f.deeds);
+    }
+    case "bank-gems":
+      return f.rounds.some(
+        ({ deeds }) =>
+          deeds.gemsBanked >= goal.times && !(goal.kept && deeds.gemsLost > 0),
+      );
+    case "orbs-taken":
+      return goal.inRound
+        ? f.rounds.some((r) => r.deeds.orbs >= goal.times)
+        : f.deeds.orbs >= goal.times;
+    case "no-dash":
+      return goal.inRound
+        ? wonRounds.some((r) => r.deeds.dashes === 0)
+        : f.deeds.dashes === 0;
+    case "kos-within":
+      return within(f.foeDowns, goal.kos, goal.seconds);
+    case "round-elements":
+      return (
+        new Set(wonRounds.map((r) => CHARACTERS[r.champion].element)).size >=
+        goal.times
+      );
+    case "answer-borrowed":
+      return f.borrowedAnswers >= goal.times;
+    case "keeper-feat":
+      return f.keeperFeat;
+    case "first-try":
+      return f.phaseMisses === 0;
+    case "escort-above":
+      return f.escortLowest > goal.health;
     case "dodge-borrowed":
       return f.borrowedHits === 0;
+    case "no-note-missed":
+      return f.notesMissed === 0;
+    case "bump-back":
+      return f.bumpBack !== null && f.bumpBack <= goal.seconds;
     case "champion-of":
       return goal.ids.includes(f.champion);
   }

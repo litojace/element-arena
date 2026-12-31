@@ -11,8 +11,15 @@
  *   swaying).
  *
  * A close shot shows far and middle out of focus (painted so).
+ *
+ * The finale stands on the same road at night (scenery/paint/vale-night.ts).
+ * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { LOW_LEFT } from "./ground-lights";
+
+/** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
+const FLOOR: Floor = { eye: 44, wall: 26 };
 
 const SKY: ScenePiece[] = [
   { picture: "vale-far" },
@@ -28,10 +35,14 @@ export const VALE_BACKDROPS = {
       near: [{ picture: "vale-near", anchor: "left", motion: "sway" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
+    floor: FLOOR,
   },
   "vale-medium": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
     ground: "painted",
+    shadows: LOW_LEFT,
+    floor: FLOOR,
   },
   "vale-close": {
     layers: {
@@ -39,5 +50,58 @@ export const VALE_BACKDROPS = {
       mid: [{ picture: "vale-mid-soft" }],
     },
     ground: "painted",
+    shadows: LOW_LEFT,
+  },
+  /** The morning after the finale, warm and early. */
+  "vale-dawn": {
+    layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
+    ground: "painted",
+    light: "late",
+  },
+  /** … and the Coliseum's gates, far off, open and very bright. */
+  "vale-gates-open": {
+    layers: {
+      far: [
+        ...SKY,
+        {
+          picture: "vale-gates-lit",
+          box: { x: 1816, y: 384, w: 220, h: 170 },
+        },
+      ],
+      mid: [{ picture: "vale-mid" }],
+    },
+    ground: "painted",
+    light: "late",
+  },
+  "vale-night": {
+    layers: {
+      far: [{ picture: "vale-night-far" }],
+      // Everybody's lamps, behind everybody.
+      mid: [{ picture: "vale-night-mid" }, { picture: "vale-night-lamps" }],
+      near: [{ picture: "vale-night-near", anchor: "left", motion: "sway" }],
+    },
+    ground: "painted",
+    floor: {
+      eye: 44,
+      wall: 42,
+      things: [
+        { what: "the pines", from: 140, to: 760, foot: 25 },
+        { what: "the well", from: 2580, to: 2715, foot: 25 },
+      ],
+    },
+    light: "lanterns",
+  },
+  "vale-night-close": {
+    layers: {
+      far: [{ picture: "vale-night-far-soft" }],
+      mid: [
+        { picture: "vale-night-mid-soft" },
+        // They dip at the hum (the opening's panel 2), and come back.
+        { picture: "vale-night-lamps-soft", until: 7800, over: 200 },
+        { picture: "vale-night-lamps-soft", at: 8250, over: 500 },
+      ],
+    },
+    ground: "painted",
+    light: "lanterns",
   },
 } satisfies Record<string, Backdrop>;

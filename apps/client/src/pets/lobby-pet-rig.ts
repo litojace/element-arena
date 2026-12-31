@@ -17,10 +17,10 @@
  * Cheap: one canvas the size of the pet, about nine images a frame, drawn
  * only while the Lobby shows (it rests under a screen, as the fighter's rig
  * does). With Reduce motion, at Low graphics, or before its parts are
- * painted, it is one still picture, drawn once.
+ * painted, it is one still picture, drawn once; it fades in, and at Low a
+ * Mythical's rises as it does.
  */
 import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
-import { PET_STILL_BOX } from "./pet-paint";
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
 import {
@@ -43,8 +43,13 @@ import {
 } from "./pet-fx";
 import { mythicSprites, type MythicSprite } from "./mythic-fx";
 import { drawWithMythic, standAt } from "./mythic-fx-canvas";
+import { drawStillPet } from "./mythic-still";
 import { drawRigParts } from "./rig-canvas";
-import { withEntrance, type WholePose } from "./mythic-entrance";
+import {
+  withEntrance,
+  withEntranceTop,
+  type WholePose,
+} from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
 import { FrameCap } from "../frame-cap";
 import { lowGraphics } from "../graphics-quality";
@@ -68,10 +73,10 @@ const FRAME = PET_FX_FRAME;
 /** Where the ground is on the canvas, from its top (share of its height). */
 export const LOBBY_PET_GROUND = (92 - FRAME.y) / FRAME.size;
 /**
- * Never more pixels than this a side: as sharp per art unit as it was over
- * its old 130-unit frame at 480 (a desktop at 2×: still sharp enough).
+ * Never more pixels than this a side: the Lobby's pet at 2× on a 13" iPad,
+ * the largest it is shown there (470 points), as sharp as its champion.
  */
-const MAX_PX = Math.round((480 / 130) * FRAME.size);
+const MAX_PX = 960;
 /** How long it looks at you, and how long between looks (s). */
 /**
  * It stays in its one spot (owner, 5 Dec 2026: "đừng cho nó chạy lung
@@ -201,7 +206,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       c.scale(anim.face * pose.sx, pose.sy);
       // Where it stands, not its box's middle, on its spot (petStandX).
       c.translate(-50 - petStandX(skin, anim.view), -92);
-      const m = anim.matrices(mats);
+      const m = withEntranceTop(anim.matrices(mats), skin, anim.view, entering);
       // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
       const a = anim;
       mythicSprites(
@@ -228,14 +233,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       );
     } else if (still) {
       // Facing straight ahead, as when it moves.
-      // (Its room round it: PET_STILL_BOX.)
-      c.drawImage(
-        still,
-        -50 + PET_STILL_BOX.x,
-        -92 + PET_STILL_BOX.y,
-        PET_STILL_BOX.size,
-        PET_STILL_BOX.size,
-      );
+      c.translate(-50, -92);
+      drawStillPet(c, skin, still, "front", sprites, {
+        ground: standAt(c, 1),
+        lift,
+      });
     }
     c.restore();
     // ...and its particles round it, in front.
@@ -347,6 +349,10 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     anim.reset(false, "front");
     canvas = document.createElement("canvas");
     canvas.className = "lobby-pet";
+    // At Low its parts never move: a Mythical arrives as one picture
+    // (themes/poster/lobby-pet.css).
+    if (next.mythic && lowGraphics() && !reducedMotion())
+      canvas.classList.add("arrives-light");
     petFrameVars(canvas);
     // Its shadow: the Lobby's ink, the shape every place draws
     // (pets/lobby-pet-shadow.ts).
@@ -374,6 +380,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     return petPaintRes(px / FRAME.size);
   }
   let paintedRes: PetPaintRes = PET_PAINT_RES[0];
+  /** It has a picture: it fades in, its shadow with it. */
+  function fadeIn() {
+    canvas?.classList.add("is-ready");
+    shadow?.show();
+  }
   /** Its still picture and its parts, `res` px a unit. */
   function paintAt(next: PetSkin, res: PetPaintRes) {
     paintedRes = res;
@@ -386,14 +397,15 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     void paintPet(next, "front", res).then((c) => {
       if (skin !== next || !c || paintedRes !== res) return;
       still = c;
-      canvas?.classList.add("is-ready");
+      fadeIn();
       draw();
     });
     if (moving())
       void paintPetParts(next, res, true).then((p) => {
         if (skin !== next || !p || paintedRes !== res) return;
         parts = p;
-        canvas?.classList.add("is-ready", "is-rigged");
+        fadeIn();
+        canvas?.classList.add("is-rigged");
         // A Mythical arrives as its parts take over (once a showing: not
         // again when painted finer).
         if (next.mythic && enteredAt < 0) enteredAt = clock;

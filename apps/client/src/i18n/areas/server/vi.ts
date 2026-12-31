@@ -48,8 +48,8 @@ const lines: Lines<typeof server> = {
   "server.account.player": "Người chơi không hợp lệ.",
   "server.account.matchGone": "Trận đó không còn xem được nữa.",
   "server.account.raidSave": "Chưa lưu được phần thưởng raid.",
-  "server.account.spireSave": "Chưa lưu được tiến độ Tháp.",
-  "server.account.spireOff": "Tiến độ Tháp tạm thời chưa xem được.",
+  "server.account.spireSave": "Chưa lưu được tiến độ Spire.",
+  "server.account.spireOff": "Tiến độ Spire tạm thời chưa xem được.",
   "server.account.plazaSave": "Chưa lưu được phần thưởng Plaza.",
   "server.account.coinsSave": "Chưa lưu được xu và nhiệm vụ.",
 
@@ -113,7 +113,7 @@ const lines: Lines<typeof server> = {
   "server.room.practiceReset": "Chỉ làm lại được khi đang Tập solo.",
   "server.room.practiceOptions": "Tùy chọn tập luyện không hợp lệ.",
   "server.room.pickOff": "Chưa chọn tướng được lúc này.",
-  "server.room.teamLobby": "Chỉ đổi đội được ở sảnh 2v2.",
+  "server.room.teamLobby": "Chỉ đổi đội được trong phòng 2v2.",
   "server.room.teamFull": "Đội đó đủ người rồi.",
   "server.room.shuffleLobby": "Chỉ xáo đội được ở sảnh 2v2.",
   "server.room.shuffleHost": "Chỉ chủ phòng mới xáo đội được.",
@@ -137,15 +137,22 @@ const lines: Lines<typeof server> = {
   "server.raid.pings": "Đánh dấu chỉ dùng trong raid thôi.",
   "server.raid.pingWait": "Đợi xíu rồi hãy đánh dấu tiếp nha.",
   "server.raid.rune":
-    "Chỉ Người Mơ đang tỉnh mới gọi rune được. Gọi chậm lại xíu nha.",
+    "Chỉ Người Mơ đang tỉnh mới báo rune được. Báo chậm lại xíu nha.",
   "server.raid.practice": "Tập đánh boss không còn nữa. Tải lại game nha.",
   "server.raid.spireSaved": "Muốn leo quá khu 1 thì cần tiến độ đã lưu nha.",
+  "server.raid.weekOver":
+    "Qua tuần mới rồi. Rời phòng rồi mở thử thách mới nha.",
+  "server.raid.weeklySaved":
+    "Chơi Khó cần tiến độ đã lưu. Đợi xíu rồi thử lại nha.",
+  "server.raid.weeklyHard":
+    "Ai trong đội cũng phải qua tầng {floor} mới chơi Khó được.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "Chế độ cốt truyện chưa mở đâu nha.",
   "server.story.notOut": "Màn cốt truyện này chưa ra mắt đâu.",
   "server.story.locked": "Qua các màn trước đã rồi mới tới màn này nha.",
   "server.story.update": "Cập nhật app để chơi màn cốt truyện này nha.",
+  "server.story.noEncore": "Màn này không có Encore.",
   "server.story.encore": "Lấy đủ ba sao trước rồi mới chơi Encore nha.",
   "server.story.again": "Muốn chơi lại thì vào màn đó từ cốt truyện nha.",
   "server.story.choose": "Chọn màn cốt truyện, tướng và tên hiển thị nha.",
@@ -180,14 +187,14 @@ const lines: Lines<typeof server> = {
   "server.party.expired": "Lời mời này hết hạn rồi.",
   "server.party.whoJoins": "Chọn ai được vào nha.",
   "server.party.readyOrNot": "Sẵn sàng chưa nè?",
-  "server.party.leaderStarts": "Chỉ đội trưởng mới bắt đầu game được.",
+  "server.party.leaderStarts": "Chỉ trưởng nhóm mới bắt đầu game được.",
   "server.party.invite": "Mời một người bạn nha.",
   "server.party.inviteFirst": "Mời một người bạn trước nha.",
   "server.party.ask": "Hỏi một người bạn nha.",
   "server.party.full": "Tổ đội đó đủ người rồi.",
   "server.party.max": "Một tổ đội có tối đa {count} người.",
-  "server.party.leaderOnly": "Chỉ đội trưởng mới làm được.",
-  "server.party.leaderRemoves": "Chỉ đội trưởng mới mời người ra được.",
+  "server.party.leaderOnly": "Chỉ trưởng nhóm mới làm được.",
+  "server.party.leaderRemoves": "Chỉ trưởng nhóm mới mời người ra được.",
   "server.party.notIn": "Người chơi đó không ở trong tổ đội của bạn.",
   "server.party.reconnecting": "Họ đang kết nối lại. Lát nữa thử lại nha.",
   "server.party.already": "Bạn đã ở trong tổ đội đó rồi.",
@@ -211,7 +218,13 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "Không có gì để tắt.",
   "server.push.offFailed": "Chưa tắt được thông báo. Thử lại nha.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "Bạn chưa có nốt nhạc này.",
+  "server.notes.away": "Ra gần đài phun nước rồi chơi nốt nha.",
+  "server.notes.fast": "Từ từ thôi nhạc trưởng ơi! Để nốt ngân chút đã.",
+
   "server.chat.nobody": "Ở đây chưa có ai để chat.",
+  "server.chat.sticker": "Bạn chưa có sticker này.",
   "server.chat.mode": "Chọn tự do, nhanh hoặc tắt nha.",
   "server.chat.gone": "Tin nhắn đó mất rồi.",
   "server.chat.own": "Đó là tin nhắn của bạn mà.",
@@ -232,7 +245,7 @@ const lines: Lines<typeof server> = {
   "server.chat.contact": "Không gửi email hay số điện thoại trong chat được.",
   "server.chat.settingOff": "Chat đang tắt trong cài đặt của bạn.",
   "server.chat.guest": "Tạo tài khoản để gõ chat nha.",
-  "server.chat.quickOnly": "Chat của bạn đang để chỉ chat nhanh.",
+  "server.chat.quickOnly": "Bạn đang để chế độ chỉ chat nhanh.",
   "server.chat.place": "Ở đây dùng chat nhanh nha.",
   "server.chat.battle": "Trong trận thì dùng chat nhanh nha.",
   "server.chat.callsBattles": "Gọi đồng đội chỉ dùng trong trận.",
@@ -250,8 +263,8 @@ const lines: Lines<typeof server> = {
   "server.plaza.leaving": "Họ đang chuẩn bị rời đi.",
   "server.plaza.ended": "Lời rủ đó kết thúc rồi.",
   "server.plaza.apart": "Hai bạn đi xa nhau quá rồi.",
-  "server.plaza.emoteWait": "Đợi xíu giữa các biểu cảm nha.",
-  "server.plaza.pond": "Đi tới bờ ao trước nha.",
+  "server.plaza.emoteWait": "Đợi xíu rồi hãy thả biểu cảm tiếp nha.",
+  "server.plaza.pond": "Đi tới bờ hồ trước nha.",
   "server.plaza.lineOut": "Cần câu thả xuống rồi mà.",
   "server.plaza.noLine": "Chưa thả câu xuống nước.",
   "server.plaza.tooSoon": "Sớm quá! Cá bơi mất tiêu.",
@@ -260,12 +273,12 @@ const lines: Lines<typeof server> = {
   "server.plaza.tangled": "Dây câu rối mất rồi.",
   "server.plaza.snapped": "Đứt dây câu rồi!",
   "server.plaza.gotAway": "Nó thoát mất rồi.",
-  "server.plaza.giftWait": "Đợi xíu giữa các hộp quà nha.",
+  "server.plaza.giftWait": "Đợi xíu rồi hãy tung hộp quà tiếp nha.",
   "server.plaza.giftsGone": "Hôm nay hết hộp quà rồi.",
   "server.plaza.giftsOff": "Giờ chưa tung hộp quà được.",
   "server.plaza.photoSpot": "Đứng vào Góc Chụp Ảnh trước nha.",
   "server.plaza.boba": "Đi tới xe Volt Boba trước nha.",
-  "server.plaza.bobaOn": "Boba tăng lực của bạn vẫn còn hiệu lực.",
+  "server.plaza.bobaOn": "Boba tăng tốc của bạn vẫn còn hiệu lực.",
   "server.plaza.bobaClosed": "Volt Boba đang đóng cửa.",
 
   "server.db.coins": "Không đủ xu",
@@ -273,8 +286,8 @@ const lines: Lines<typeof server> = {
   "server.db.loginRequired": "Cần đăng nhập",
   "server.db.logInFirst": "Đăng nhập trước nha.",
   "server.db.notSignedIn": "Chưa đăng nhập",
-  "server.db.friendCode": "Không ai có mã bạn bè đó",
-  "server.db.ownCode": "Đó là mã bạn bè của chính bạn",
+  "server.db.friendCode": "Không ai có mã kết bạn đó",
+  "server.db.ownCode": "Đó là mã kết bạn của chính bạn",
   "server.db.pending": "Bạn có quá nhiều lời mời kết bạn đang chờ",
   "server.db.requestGone": "Lời mời kết bạn đó không còn nữa",
   "server.db.friendsMatches": "Chỉ bạn bè mới xem trận của nhau được.",
@@ -283,6 +296,7 @@ const lines: Lines<typeof server> = {
   "server.db.blockMany": "Bạn đã chặn 500 người rồi. Bỏ chặn bớt trước nha.",
   "server.db.owned": "Bạn có món này rồi",
   "server.db.notForSale": "Món đó không bán",
+  "server.db.priceChanged": "Giá vừa đổi rồi. Xem lại trước khi mua nha.",
   "server.db.skinNotForSale": "Skin đó không bán",
   "server.db.skinOther": "Skin đó của tướng khác",
   "server.db.skinNotOwned": "Bạn chưa có skin đó",
@@ -306,6 +320,8 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "Ảnh trước của bạn đã bị gỡ. Vài ngày nữa bạn có thể thêm lại nha.",
   "server.db.avatar": "Chọn avatar trong thư viện nha.",
+  "server.db.avatarFriend":
+    "Giành 2 tim của tướng này trong Cốt truyện trước nha.",
   "server.db.reports": "Bạn báo cáo nhiều quá. Đợi vài phút nha.",
   "server.db.gift": "Quà hôm nay bạn nhận rồi. Mai quay lại nha.",
   "server.db.mailMissing": "Thư này không có trong hộp thư của bạn.",
@@ -320,7 +336,7 @@ const lines: Lines<typeof server> = {
   "server.db.petWake":
     "Đánh thức thú cưng này trước nha (ngày miễn phí hoặc gói)",
   "server.db.petFreeDay": "Bạn đã dùng ngày miễn phí này rồi",
-  "server.db.petAhead": "Vậy là quá {days} ngày năng lượng rồi",
+  "server.db.petAhead": "Gia hạn trước quá {days} ngày rồi",
   "server.db.petSkin": "Bạn chưa có skin đó cho thú cưng này",
   "server.founder.deleteWarn":
     "Tài khoản này có Gói Sáng Lập. Xoá tài khoản là mất vĩnh viễn gói và mọi thứ trong đó, và cửa hàng không khôi phục được sang tài khoản mới.",
@@ -329,7 +345,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
   "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
   "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
+  "server.coins.testLimit":
+    "Mua thử chỉ được 10 gói mỗi ngày. Gói này vẫn an toàn: xu sẽ về khi bạn mở game sau nửa đêm giờ Thái Bình Dương.",
   "server.founder.otherAccount":
     "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
+  "server.terms.changed": "Điều khoản vừa thay đổi. Thử lại nhé.",
 };
 export default lines;

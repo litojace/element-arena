@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { sendTouch } from "./touch-answer";
 
 /**
  * Can every panel's long content be reached? (owner, 5 Nov: "if the content
@@ -24,16 +25,16 @@ export async function finger(
   dy: number,
 ) {
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", {
+  await sendTouch(page, cdp, {
     type: "touchStart",
     touchPoints: [{ x, y }],
   });
   for (let i = 1; i <= 10; i++)
-    await cdp.send("Input.dispatchTouchEvent", {
+    await sendTouch(page, cdp, {
       type: "touchMove",
       touchPoints: [{ x: x + (dx * i) / 10, y: y + (dy * i) / 10 }],
     });
-  await cdp.send("Input.dispatchTouchEvent", {
+  await sendTouch(page, cdp, {
     type: "touchEnd",
     touchPoints: [],
   });

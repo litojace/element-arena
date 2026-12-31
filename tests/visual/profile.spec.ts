@@ -372,24 +372,15 @@ for (const size of SIZES)
         "Cragbreaker",
       );
       await tab("mastery");
-      await expect(panel.locator(".pf-mastery-chip")).toHaveCount(18);
-      // Every fighter's portrait is one shared picture, not inline art
-      // (fighterPortrait): the grid stays light to open and switch to.
+      await expect(panel.locator(".ms-tile")).toHaveCount(18);
+      // Every fighter is one shared picture, not inline art
+      // (fighterCardPicture): the tab stays light to open and switch to.
       await expect(
-        panel.locator(".pf-mastery-chip .ui-avatar > img"),
+        panel.locator(".ms-tile .ms-stand > svg[data-picture]"),
       ).toHaveCount(18);
-      await expect(
-        panel.locator(".pf-mastery-chip .ui-avatar > svg"),
-      ).toHaveCount(0);
-      await expect
-        .poll(() =>
-          panel
-            .locator(".pf-mastery-chip .ui-avatar > img")
-            .evaluateAll((imgs: HTMLImageElement[]) =>
-              imgs.every((i) => i.complete && i.naturalWidth > 0),
-            ),
-        )
-        .toBe(true);
+      await expect(panel.locator(".ms-stand svg[data-picture] *")).toHaveCount(
+        0,
+      );
       await tab("overview");
       await expect(panel.locator(".pf-mini")).toHaveCount(2);
       await tab("trophies");
@@ -431,14 +422,7 @@ for (const size of SIZES)
           };
         });
       const places: Record<string, unknown> = {};
-      for (const t of [
-        "overview",
-        "matches",
-        "avatar",
-        "titles",
-        "mastery",
-        "trophies",
-      ]) {
+      for (const t of ["overview", "matches", "avatar", "titles", "trophies"]) {
         await tab(t);
         places[t] = await cardPlace();
       }
@@ -450,6 +434,9 @@ for (const size of SIZES)
         ).toBeLessThanOrEqual(1);
       for (const [t, p] of Object.entries(places))
         expect(p, `the card on the ${t} tab`).toEqual(first);
+      // Mastery takes the whole panel, without the card.
+      await tab("mastery");
+      await expect(card).toHaveCount(0);
       // Every tab fits its column, nothing cut off or spilling.
       for (const t of ["overview", "matches", "titles", "mastery"]) {
         await tab(t);
@@ -498,13 +485,19 @@ for (const size of SIZES)
       // No row of Ranks / Journey / Raid rewards links: the Journey and
       // Ranked tiles and the trophies above open those already.
       await expect(panel.locator(".pf-links")).toHaveCount(0);
-      // One size each: tiles, title chips' height, mastery chips, trophies,
+      // One size each: tiles, title chips' height, mastery tiles, trophies,
       // the two summaries; the tiles share a top edge.
       await tab("mastery");
+      // (A row where nobody has played has no line of wins.)
+      const widths = await panel
+        .locator(".ms-tile")
+        .evaluateAll((tiles) =>
+          tiles.map((e) => Math.round(e.getBoundingClientRect().width)),
+        );
       expect(
-        await sizes(page, ".pf-mastery-chip"),
-        "mastery chips",
-      ).toHaveLength(1);
+        Math.max(...widths) - Math.min(...widths),
+        "mastery tiles' width",
+      ).toBeLessThanOrEqual(1);
       await tab("trophies");
       expect(await sizes(page, ".pf-trophy"), "trophies").toHaveLength(1);
       await tab("titles");
@@ -522,17 +515,17 @@ for (const size of SIZES)
       expect(await sizes(page, ".pf-mini"), "summaries").toHaveLength(1);
       const tiles = await rowsEven(page, ".pf-tile");
       expect(tiles.heights).toHaveLength(1);
-      // Eighteen fighters in two even rows of nine.
+      // Eighteen fighters in three even rows of six.
       await tab("mastery");
       const rows = await page.evaluate(() => {
-        const tops = Array.from(
-          document.querySelectorAll(".pf-mastery-chip"),
-        ).map((e) => Math.round(e.getBoundingClientRect().top));
+        const tops = Array.from(document.querySelectorAll(".ms-tile")).map(
+          (e) => Math.round(e.getBoundingClientRect().top),
+        );
         return [...new Set(tops)].map(
           (t) => tops.filter((x) => x === t).length,
         );
       });
-      expect(rows).toEqual([9, 9]);
+      expect(rows).toEqual([6, 6, 6]);
       await tab("overview");
       // The card keeps its place; the column beside it scrolls to its end.
       const main = panel.locator(".pf-main");
@@ -563,7 +556,7 @@ for (const size of SIZES)
           .evaluate((e) => e.getBoundingClientRect().height),
       ).toBe(rowHeight);
       expect(
-        await sizes(page, ".pf-name-form > .ui-btn"),
+        await sizes(page, ".pf-name-actions > .ui-btn"),
         "name buttons",
       ).toHaveLength(1);
       await centred(page, "[data-profile-name-cancel]", "Cancel");
@@ -612,17 +605,20 @@ test("titles wear on a tap, a refusal says why; a guest can save their account",
     await panel.locator('.pf-title-chip[data-profile-title=""]').click();
     await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("No title");
     await expect(panel.locator(".pf-card-title")).toHaveCount(0);
+    // Saved, so it is what a refusal goes back to.
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__titleCalls.at(-1)))
+      .toBe("");
     await page.evaluate(() => ((window as any).__refuseTitle = true));
     await panel.locator(".pf-title-chip", { hasText: "Pupil" }).click();
     await expect(panel.locator(".pf-status")).toHaveText(
       "That title is not yours.",
     );
     await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("No title");
-    expect(await page.evaluate(() => (window as any).__titleCalls)).toEqual([
-      TITLES[1].id,
-      "",
-      TITLES[3].id,
-    ]);
+    // Each saved a moment after its tap; tapped fast, only the last.
+    const calls = await page.evaluate(() => (window as any).__titleCalls);
+    expect(calls.at(-1)).toBe(TITLES[3].id);
+    expect(calls.length).toBeLessThanOrEqual(3);
     // Keyboard: arrows move along the chips.
     await panel.locator('.pf-title-chip[data-profile-title=""]').focus();
     await page.keyboard.press("ArrowRight");
@@ -695,6 +691,7 @@ test("the profile with reduced motion and Low graphics", async ({
   }
 });
 
+// What it costs, in every state and language: name-change.spec.ts.
 test("change your name: checked, confirmed, then locked for 14 days", async ({
   browser,
 }) => {
@@ -709,7 +706,7 @@ test("change your name: checked, confirmed, then locked for 14 days", async ({
     await expect(rename).toBeEnabled();
     await expect(
       panel.locator(".pf-section", { hasText: "Name" }),
-    ).toContainText("You can change it once every 14 days");
+    ).toContainText("This change is free");
     // Checked here first: nothing is sent for a bad name or the same one.
     await rename.click();
     const input = panel.locator("[data-profile-name-form] input");
@@ -807,8 +804,9 @@ test("delete your account: type DELETE, a refusal says why, then you're signed o
     await start.click();
     await input.fill("delete");
     await page.keyboard.press("Enter");
-    await expect(panel.locator(".pf-delete-message")).toContainText(
-      "missing arena_delete_my_account",
+    // The server's note about its database is not for players.
+    await expect(panel.locator(".pf-delete-message")).toHaveText(
+      "Something went wrong. Please try again.",
     );
     await expect(page.locator("#account-profile")).toBeVisible();
     // Deleted: the card closes and you're signed out.
@@ -1161,10 +1159,12 @@ test("the overview reads in full on a 667 px phone: no cut-off words", async ({
             return {
               name: name.textContent,
               cut: name.scrollWidth > name.clientWidth,
+              // Its poster can be light: the name keeps 2 px of ink round it.
+              bare: !getComputedStyle(name).textShadow.includes("-2px"),
               gap: Math.round(count.left - name.getBoundingClientRect().right),
             };
           })
-          .filter((t) => t.cut || t.gap < 0),
+          .filter((t) => t.cut || t.bare || t.gap < 0),
       );
       expect(names, `${width} px`).toEqual([]);
     }

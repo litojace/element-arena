@@ -23,6 +23,7 @@ import {
   spireWaves,
   type SpireMember,
 } from "../../packages/shared/src/spire";
+import { SPIRE_FREE_TOP } from "../../packages/shared/src/spire-gate";
 import { spireHudView } from "../../apps/client/src/raid-hud";
 
 // The Spire over the network: the server checks where a party may climb
@@ -53,7 +54,7 @@ const until = async (ok: () => boolean, ms = 2000) => {
   do await settle();
   while (!ok() && Date.now() < end);
 };
-const setup = async (cragmuff = true, member?: SpireMember) => {
+const setup = async (member?: SpireMember) => {
   const accounts = fakeAccounts();
   const recordRaid = vi.fn(async () => {});
   const recordActivity = vi.fn(async () => {});
@@ -66,9 +67,7 @@ const setup = async (cragmuff = true, member?: SpireMember) => {
   const addr = server.http.address() as { port: number };
   const connect = async () => {
     const user = accounts.add(false);
-    if (!cragmuff)
-      spire.members[user.account.id] = { checkpoint: 1, clears: {} };
-    else if (member) spire.members[user.account.id] = structuredClone(member);
+    if (member) spire.members[user.account.id] = structuredClone(member);
     const socket = io(`http://127.0.0.1:${addr.port}`, {
       auth: { accessToken: user.token },
       transports: ["websocket"],
@@ -83,6 +82,20 @@ const setup = async (cragmuff = true, member?: SpireMember) => {
   };
   return { connect, recordRaid, recordActivity, spire };
 };
+
+/** One step up the climb: Echoes fall as they appear, each climber takes the first card. */
+const climber =
+  (a: SpireArena, seats: { id: string; socket: Socket }[]) => async () => {
+    for (const p of a.heroes()) p.hp = Math.max(p.hp, 900);
+    if (a.phase === "playing" && a.raid.spire!.kind !== "boss")
+      for (const p of a.players) if (p.echo && p.hp > 0) p.hp = 0;
+    if (a.phase === "intermission")
+      for (const { id, socket } of seats) {
+        const offer = a.raid.spire!.offers[id];
+        if (offer?.[0]) await emit(socket, "rite", { id: offer[0] });
+      }
+    server!.step();
+  };
 
 it("climbs, saves a cleared floor under the account at once, and is never a raid clear", async () => {
   const { connect, recordRaid, recordActivity, spire } = await setup();
@@ -135,15 +148,65 @@ it("climbs, saves a cleared floor under the account at once, and is never a raid
   expect(a.snapshot().vsBot).toBeNull();
 });
 
-it("won't start a climb for a party without a Cragmuff clear", async () => {
-  const { connect } = await setup(false);
+it("stops a party at floor 4 while one of them lacks the Cragmuff clear", async () => {
+  const { connect, spire } = await setup();
+  const one = await connect(),
+    two = await connect();
+  // The host has the clear; their friend is new.
+  spire.members[two.account.id] = { checkpoint: 1, clears: {} };
+  const created = await emit(one.socket, "create", {
+    name: "One",
+    mode: "raid",
+    spire: 0,
+  });
+  const joined = await emit(two.socket, "join", {
+    name: "Two",
+    code: created.code,
+  });
+  const a = server!.rooms.get(created.code!) as SpireArena;
+  await emit(one.socket, "ready");
+  await emit(two.socket, "ready");
+  await settle();
+  // The first floors are open to everyone: the climb starts, with its top set.
+  expect(a.phase).toBe("briefing");
+  expect(a.raid.spire).toMatchObject({
+    startFloor: 1,
+    ceiling: SPIRE_FREE_TOP,
+  });
+  for (const s of [one.socket, two.socket]) await emit(s, "instructions-ready");
+  const step = climber(a, [
+    { id: created.id!, socket: one.socket },
+    { id: joined.id!, socket: two.socket },
+  ]);
+  let highest = 0;
+  for (let i = 0; i < 30 * 400 && a.phase !== "finished"; i++) {
+    await step();
+    highest = Math.max(highest, a.raid.spire!.floor);
+  }
+  await settle();
+  // Floor 4 won is the climb won; floor 5 never opened and was never saved.
+  expect(a.phase).toBe("finished");
+  expect(a.raid.result).toBe("victory");
+  expect(highest).toBe(SPIRE_FREE_TOP);
+  expect(spire.floors.map((f) => f.floor)).toEqual([1, 2, 3, 4]);
+});
+
+it("won't start a room above the gate for a climber without the Cragmuff clear", async () => {
+  // A saved checkpoint in zone 2 doesn't stand in for the clear.
+  const { connect } = await setup({
+    checkpoint: 11,
+    highestFloor: 10,
+    clears: {},
+  });
   const { socket } = await connect();
   const created = await emit(socket, "create", {
     name: "Climber",
     mode: "raid",
-    spire: 0,
+    spire: 11,
   });
+  expect(created.ok).toBe(true);
   const a = server!.rooms.get(created.code!) as SpireArena;
+  expect(a.zone).toBe(2);
   await emit(socket, "ready");
   await settle();
   expect(a.phase).toBe("lobby");
@@ -223,17 +286,10 @@ it("climbs floor 9 → the Ascendant on floor 10 → results in one room, saved 
   for (const s of [one.socket, two.socket]) await emit(s, "instructions-ready");
   // Climb: Echoes fall as they appear; each raider takes the first card.
   const ids = [created.id!, joined.id!];
-  const step = async () => {
-    for (const p of a.heroes()) p.hp = Math.max(p.hp, 900);
-    if (a.phase === "playing" && a.raid.spire!.kind !== "boss")
-      for (const p of a.players) if (p.echo && p.hp > 0) p.hp = 0;
-    if (a.phase === "intermission")
-      for (const [i, s] of [one.socket, two.socket].entries()) {
-        const offer = a.raid.spire!.offers[ids[i]];
-        if (offer?.[0]) await emit(s, "rite", { id: offer[0] });
-      }
-    server!.step();
-  };
+  const step = climber(a, [
+    { id: ids[0], socket: one.socket },
+    { id: ids[1], socket: two.socket },
+  ]);
   for (let i = 0; i < 30 * 400 && a.raid.spire!.floor < 10; i++) await step();
   for (let i = 0; i < 30 * 5 && a.phase !== "briefing"; i++) await step();
   await settle();
@@ -316,10 +372,7 @@ const conqueror: SpireMember = {
 };
 
 it("climbs zone 2 from floor 11 to the Ascendant Tidelotl on floor 20 → results, in one room", async () => {
-  const { connect, recordRaid, recordActivity, spire } = await setup(
-    true,
-    conqueror,
-  );
+  const { connect, recordRaid, recordActivity, spire } = await setup(conqueror);
   const one = await connect(),
     two = await connect();
   const created = await emit(one.socket, "create", {
@@ -434,7 +487,7 @@ it("won't start zone 2 for a party asking for floor 11 without the checkpoint", 
 });
 
 it("refuses a start floor that isn't a built zone's first floor", async () => {
-  const { connect } = await setup(true, conqueror);
+  const { connect } = await setup(conqueror);
   const { socket } = await connect();
   for (const spireFloor of [
     2, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 71, -1, 1.5,
@@ -452,7 +505,7 @@ it("refuses a start floor that isn't a built zone's first floor", async () => {
 });
 
 it("lets a player with checkpoint 11 replay zone 1 from floor 1", async () => {
-  const { connect } = await setup(true, conqueror);
+  const { connect } = await setup(conqueror);
   const { socket } = await connect();
   const created = await emit(socket, "create", {
     name: "Climber",
@@ -479,10 +532,8 @@ const shadowWalker: SpireMember = {
 };
 
 it("climbs zone 3 from floor 21 to the Ascendant Inkpurr on floor 30 → results, in one room", async () => {
-  const { connect, recordRaid, recordActivity, spire } = await setup(
-    true,
-    shadowWalker,
-  );
+  const { connect, recordRaid, recordActivity, spire } =
+    await setup(shadowWalker);
   const one = await connect(),
     two = await connect();
   const created = await emit(one.socket, "create", {
@@ -634,10 +685,8 @@ const dreamWalker: SpireMember = {
 };
 
 it("climbs zone 4 from floor 31 to the Ascendant Snoozaku on floor 40 → results, in one room", async () => {
-  const { connect, recordRaid, recordActivity, spire } = await setup(
-    true,
-    dreamWalker,
-  );
+  const { connect, recordRaid, recordActivity, spire } =
+    await setup(dreamWalker);
   const one = await connect(),
     two = await connect();
   const created = await emit(one.socket, "create", {
@@ -880,10 +929,7 @@ const sunSeeker: SpireMember = {
 };
 
 it("climbs zone 5 from floor 41 to the Ascendant Prismell on floor 50 → results, in one room", async () => {
-  const { connect, recordRaid, recordActivity, spire } = await setup(
-    true,
-    sunSeeker,
-  );
+  const { connect, recordRaid, recordActivity, spire } = await setup(sunSeeker);
   const one = await connect(),
     two = await connect();
   const created = await emit(one.socket, "create", {
@@ -1051,10 +1097,8 @@ const flameSeeker: SpireMember = {
 };
 
 it("climbs zone 6 from floor 51 to the Ascendant Lumiwick on floor 60 → results, in one room", async () => {
-  const { connect, recordRaid, recordActivity, spire } = await setup(
-    true,
-    flameSeeker,
-  );
+  const { connect, recordRaid, recordActivity, spire } =
+    await setup(flameSeeker);
   const one = await connect(),
     two = await connect();
   const created = await emit(one.socket, "create", {
@@ -1251,10 +1295,8 @@ const stormSeeker: SpireMember = {
 };
 
 it("climbs zone 7 from floor 61 to the Ascendant Storm Twins on floor 70 → the whole Spire conquered, in one room", async () => {
-  const { connect, recordRaid, recordActivity, spire } = await setup(
-    true,
-    stormSeeker,
-  );
+  const { connect, recordRaid, recordActivity, spire } =
+    await setup(stormSeeker);
   const one = await connect(),
     two = await connect();
   const created = await emit(one.socket, "create", {

@@ -7,7 +7,6 @@ import {
 } from "../../../packages/shared/src/raid-roster";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { queueBossArt } from "../../../apps/client/src/boss-painted-rig";
-import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
 import { drawBossBattleEffects } from "../../../apps/client/src/boss-spell-art";
 import { painters } from "./boss-review";
 const headings = [
@@ -33,7 +32,6 @@ export function reviewTurnarounds() {
   class Board extends Phaser.Scene {
     preload() {
       for (const id of RAID_BOSS_ORDER) queueBossArt(this, id);
-      queueBossSpellArt(this);
     }
     update() {
       paint?.();

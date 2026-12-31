@@ -10,8 +10,8 @@ import {
   profileView,
   rankLine,
   type ProfileData,
-  DELETE_WORD,
 } from "../../apps/client/src/screens/profile-view";
+import { DELETE_WORD } from "../../apps/client/src/screens/delete-account-form";
 import { cardSummary } from "../../apps/client/src/screens/profile-card";
 
 // The player card and profile (UI remodel step 7). The old title picker's
@@ -228,21 +228,15 @@ describe("titles", () => {
       "Titles from ranks",
     );
   });
-  it("all wait while one is being put on", () => {
-    const page = every(data(), { equipping: id(1) });
-    expect(
-      page.match(
-        /data-profile-title="[^"]*" title="[^"]*" disabled|data-profile-title="" disabled/g,
-      )?.length ?? 0,
-    ).toBeGreaterThan(0);
-    expect(page).toContain('aria-busy="true"');
+  it("never wait for one another", () => {
+    expect(every()).not.toMatch(/data-profile-title="[^"]*"[^>]* disabled/);
   });
 });
 
 describe("the rest of the profile", () => {
   it("has every fighter's mastery, both summaries, every boss and the achievements", () => {
     const page = every();
-    expect(page.match(/class="pf-mastery-chip/g)).toHaveLength(18);
+    expect(page.match(/class="ms-tile"/g)).toHaveLength(18);
     expect(page).toContain("Voltkit: Gold mastery, 31 played, 20 won");
     expect(page).toContain('data-profile-go="journey"');
     expect(page).toContain("Tier ");
@@ -275,21 +269,64 @@ describe("the rest of the profile", () => {
     ]);
     expect(overview).toContain('data-tab="overview"');
     expect(overview).toContain('class="pf-tile');
-    expect(overview).not.toContain("pf-mastery-chip");
+    expect(overview).not.toContain("ms-tile");
+    expect(overview).toContain("pf-card-name");
     const mastery = html(phone, { ...profileView(), tab: "mastery" });
-    expect(mastery.match(/class="pf-mastery-chip/g)).toHaveLength(18);
+    expect(mastery.match(/class="ms-tile"/g)).toHaveLength(18);
+    // Mastery takes the whole panel: the card is on the other tabs.
+    expect(mastery).not.toContain("pf-card-name");
     expect(mastery).not.toContain("data-profile-boss=");
     const trophies = html(phone, { ...profileView(), tab: "trophies" });
     expect(trophies.match(/data-profile-boss=/g)).toHaveLength(7);
     expect(html(phone, { ...profileView(), tab: "titles" })).toContain(
       "pf-title-chip",
     );
-    // The avatar library: one style at a time, 26 each.
+    // The avatar library, on one page; nobody met in the story, no Comic.
     const avatars = html(phone, { ...profileView(), tab: "avatar" });
-    expect(avatars.match(/data-profile-avatar="/g)).toHaveLength(26);
-    expect(
-      html(phone, { ...profileView(), tab: "avatar", avatarStyle: "anime-2d" }),
-    ).toContain('data-profile-avatar="ea-avatar-052"');
+    expect(avatars.match(/data-profile-avatar="/g)).toHaveLength(25);
+  });
+  it("marks one avatar as worn, for a retired one the same character's", () => {
+    const page = html(data({ avatar: "ea-avatar-030" }), {
+      ...profileView(),
+      tab: "avatar",
+    });
+    const worn = page.match(/<button[^>]*aria-pressed="true"[^>]*>/g)!;
+    expect(worn.filter((b) => b.includes("data-profile-avatar="))).toEqual([
+      expect.stringContaining('data-profile-avatar="ea-avatar-056"'),
+    ]);
+  });
+  it("calls a boss's avatar what 2.0 calls the boss", () => {
+    const page = html(data(), {
+      ...profileView(),
+      tab: "avatar",
+    });
+    const tile = page.match(/<button[^>]*"ea-avatar-072"/)![0];
+    expect(tile).toContain('title="Crabalot"');
+    expect(tile).not.toContain("Tidelotl");
+  });
+  it("shows no Comic avatars until the story has introduced someone", () => {
+    for (const friends of [undefined, new Map<string, number>()])
+      expect(
+        html(data({ friends }), { ...profileView(), tab: "avatar" }),
+      ).not.toContain('data-avatar-shelf="comic"');
+  });
+  it("locks a friend's portrait until its second heart, and shows only who you've met", () => {
+    const page = html(
+      data({
+        friends: new Map([
+          ["wombolder", 1],
+          ["terradon", 2],
+        ]),
+      }),
+      { ...profileView(), tab: "avatar" },
+    );
+    expect(page).toContain('data-avatar-shelf="comic"');
+    const comic = page.slice(page.indexOf('data-avatar-shelf="comic"'));
+    expect(comic.match(/data-profile-avatar(-locked)?="[^"]+"/g)).toEqual([
+      'data-profile-avatar="ea-avatar-084"',
+      'data-profile-avatar-locked="ea-avatar-092"',
+    ]);
+    expect(page).toContain("Wombolder saves this one for friends: 1 of 2");
   });
   it("asks a guest to save their account, and nobody else", () => {
     expect(html(data({ guest: true, role: "Guest" }))).toContain(
@@ -355,8 +392,17 @@ describe("your name", () => {
     );
   });
   it("shows Change name, or when you can next", () => {
-    const open = html();
-    expect(open).toContain("You can change it once every 14 days");
+    // What it costs, once known: nothing the first time, then coins.
+    expect(html()).not.toMatch(/once every|change is free/);
+    const last = (changedAt: string | null) =>
+      html(
+        data({ nameStatus: { changedAt, nextAt: null, now: "", days: 14 } }),
+      );
+    const open = last(null);
+    expect(open).toContain("This change is free");
+    expect(last("2026-11-06T12:00:00Z")).toContain(
+      "1,000 coins, once every 14 days",
+    );
     expect(open).toMatch(
       /<button type="button" class="ui-btn is-s" data-profile-rename>/,
     );

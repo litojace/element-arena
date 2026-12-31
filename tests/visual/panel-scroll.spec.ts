@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { closeContext } from "./close-context";
 import {
   hubMenu,
   openHub,
@@ -11,6 +12,8 @@ import {
 import { ISLAND, setInsets } from "./ui-measure";
 import { fingerWorks, scrollSweep } from "./scroll-sweep";
 import { pinShopClock } from "./shop-clock";
+import { watchForStuck } from "./stuck-page";
+import { TouchUnanswered } from "./touch-answer";
 
 // Every panel across the game: when its content is longer than the panel,
 // a finger can scroll to the end of it, and nothing is cut off by a box
@@ -195,7 +198,7 @@ const HUB_SCREENS: Screen[] = [
     },
   })),
   // The Spire's page (the last tile of the raid list), each tab.
-  ...(["climb", "floors", "blessings"] as const).map((tab) => ({
+  ...(["climb", "weekly", "floors", "blessings"] as const).map((tab) => ({
     name: `spire ${tab}`,
     root: HUB,
     open: async (page: Page) => {
@@ -243,6 +246,17 @@ const HUB_SCREENS: Screen[] = [
       await expect(
         page.locator(".profile-panel .pf-tile").first(),
       ).toBeVisible();
+    },
+  },
+  {
+    // The profile's longest tab: eighteen fighters, and the tapped one's road.
+    name: "profile mastery",
+    root: HUB,
+    open: async (page) => {
+      await page.click("#account-profile");
+      await page.click('[data-ui-profile-tab="mastery"]');
+      await page.locator(".ms-tile").last().click();
+      await expect(page.locator(".ms-detail")).toBeVisible();
     },
   },
   {
@@ -356,6 +370,9 @@ async function sweepScreens(page: Page, screens: Screen[], report: Report) {
       await motionDone(page, screen.root);
       report[screen.name] = await scrollSweep(page, screen.root);
     } catch (e) {
+      // Such a page answers no other screen either: say so and stop.
+      if (e instanceof TouchUnanswered)
+        throw new TouchUnanswered(`${screen.name}: ${e.message}`);
       report[screen.name] = {
         problems: [`could not open: ${String(e).split("\n")[0].slice(0, 160)}`],
         cuts: [],
@@ -391,6 +408,7 @@ async function start(
   });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
+  await watchForStuck(page);
   // The Shop's Today tab is as long as its "New in the Shop" row, which
   // shrinks as arrivals age on the wall clock (#1200): sweep it at one time.
   await pinShopClock(page);
@@ -427,7 +445,7 @@ for (const size of SIZES) {
         ).toEqual([]);
         expect(errors).toEqual([]);
       } finally {
-        await context.close();
+        await closeContext(context);
       }
     });
   test(`the match's panels scroll to their end at ${size.name}`, async ({
@@ -463,17 +481,22 @@ for (const size of SIZES) {
         });
         w.__push();
       });
-      await expect(page.locator(".action-overlay h2")).toBeVisible();
+      await expect(page.locator(".rx h2")).toBeVisible();
       await settle(page);
       report["match results"] = await scrollSweep(page, "#arena-overlay");
       print(size.name, "match results", report["match results"]);
+      await page.click("#result-details");
+      await expect(page.locator(".rx-sheet")).toBeVisible();
+      await settle(page);
+      report["match details"] = await scrollSweep(page, ".rx-sheet");
+      print(size.name, "match details", report["match details"]);
       expect(
         failing(report),
         "panels that can't be scrolled to the end",
       ).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 }
@@ -508,6 +531,6 @@ for (const size of SIZES)
       ).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });

@@ -36,15 +36,10 @@ const zone1Done = climb({
 });
 
 describe("spireNudge", () => {
-  it("stays quiet before the Spire opens (no Cragmuff clear)", () => {
-    expect(spireNudge({ spire: climb({ clears: {} }), seen: [] })).toBeNull();
-    expect(
-      spireNudge({
-        spire: climb({ clears: {} }),
-        clears: { tidewyrm: 3 },
-        seen: [],
-      }),
-    ).toBeNull();
+  it("announces the Spire to a player who has cleared no raid", () => {
+    expect(spireNudge({ spire: climb({ clears: {} }), seen: [] })?.key).toBe(
+      "s0-z1",
+    );
   });
   it("stays quiet while the climb is unknown", () => {
     expect(
@@ -52,7 +47,7 @@ describe("spireNudge", () => {
     ).toBeNull();
     expect(spireNudge({ spire: undefined, seen: [] })).toBeNull();
   });
-  it("announces the Spire once a Cragmuff clear opens it", () => {
+  it("announces the Spire until it is climbed", () => {
     expect(spireNudge({ spire: climb(), seen: [] })).toEqual({
       key: "s0-z1",
       zone: 1,
@@ -60,14 +55,6 @@ describe("spireNudge", () => {
       title: "The Spire is open",
       note: "Climb from floor 1",
     });
-    // The raid records' clear counts too (the climb's copy may lag).
-    expect(
-      spireNudge({
-        spire: climb({ clears: {} }),
-        clears: { grumblecrag: 1 },
-        seen: [],
-      })?.key,
-    ).toBe("s0-z1");
   });
   it("stays quiet once a floor of the open zone is cleared", () => {
     expect(
@@ -193,13 +180,22 @@ describe("spireNudge", () => {
 // reach with how far it is and your best floor (owner, 27 Nov 2026: the
 // card should give a reason to tap), and the floors to it as a ladder.
 describe("spireLobbyCard", () => {
-  it("is absent before the Spire opens or while the climb is unknown", () => {
-    expect(
-      spireLobbyCard({ spire: climb({ clears: {} }), seen: [] }),
-    ).toBeNull();
+  it("is absent while the climb is unknown", () => {
     expect(
       spireLobbyCard({ spire: null, clears: { grumblecrag: 1 }, seen: [] }),
     ).toBeNull();
+  });
+  it("names the raid that opens the rest once the open floors are cleared", () => {
+    const spire = climb({ clears: {}, highestFloor: 4 });
+    expect(spireLobbyCard({ spire, seen: [] })).toMatchObject({
+      title: "Best: floor 4",
+      note: "Clear Cragmuff first",
+      fresh: false,
+    });
+    // The raid cleared: the next title again.
+    expect(
+      spireLobbyCard({ spire, clears: { grumblecrag: 1 }, seen: [] })?.title,
+    ).toBe("Floor 5 → title");
   });
   it("carries the news, fresh, while a zone is new", () => {
     expect(spireLobbyCard({ spire: climb(), seen: [] })).toEqual({

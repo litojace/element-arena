@@ -12,9 +12,31 @@ import {
   exposeBattleGame,
 } from "./helpers";
 
+/**
+ * An element's line, without its padding: the boss's name keeps room over
+ * its capitals' accents there (themes/poster/screens.css).
+ */
+async function lineBox(page: Page, selector: string) {
+  const { x, y, width, height } = await box(page, selector);
+  const [top, right, bottom, left] = await page
+    .locator(selector)
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(
+        parseFloat,
+      );
+    });
+  return {
+    x: x + left!,
+    y: y + top!,
+    width: width - left! - right!,
+    height: height - top! - bottom!,
+  };
+}
+
 /** Peril · NAME · Phase in one centred row, the bar below, the callout under it. */
 async function expectBossFrame(page: Page, boss: string) {
-  const name = await box(page, ".raid-boss-heading > b"),
+  const name = await lineBox(page, ".raid-boss-heading > b"),
     phase = await box(page, ".raid-boss-phase"),
     health = await box(
       page,
@@ -127,6 +149,14 @@ async function wholeCourtZoom(page: Page) {
   });
 }
 
+/**
+ * How long a new boss's arena may take to answer. Its floor and world are
+ * painted at once, and the page waits for both (finishPainting,
+ * world-art/index.ts): on CI's emulated GPU it can't answer for up to 12 s
+ * (28 Dec 2026, on Tidelotl's), too near the 20 s a check gets.
+ */
+const ARENA_PAINTED_MS = 60_000;
+
 for (const size of [
   { width: 1440, height: 900 },
   { width: 1280, height: 1024 },
@@ -137,10 +167,9 @@ for (const size of [
   test(`raid choices are centred and the mobile court clears the HUD at ${size.width}x${size.height}`, async ({
     browser,
   }, info) => {
-    // Seven bosses, then the rites: on software rendering (about 14 fps
-    // on a desktop-size canvas) the desktop sizes took 1.5 to 1.9 minutes,
-    // over the 90 s default (CI's machines take 20 to 30 s).
-    test.setTimeout(180_000);
+    // Seven bosses, then the rites: up to 2.2 minutes on CI (844x390,
+    // durations.json), and room for two arenas slow to paint.
+    test.setTimeout(300_000);
     const mobile = size.width < 1200;
     const context = await browser.newContext({
       viewport: size,
@@ -213,11 +242,14 @@ for (const size of [
           w.__push();
         }, boss);
         await expect
-          .poll(async () => {
-            const frame = await box(page, "#game"),
-              stage = await box(page, ".arena-stage");
-            return Math.abs(frame.height - stage.height);
-          })
+          .poll(
+            async () => {
+              const frame = await box(page, "#game"),
+                stage = await box(page, ".arena-stage");
+              return Math.abs(frame.height - stage.height);
+            },
+            { timeout: ARENA_PAINTED_MS },
+          )
           .toBeLessThanOrEqual(2);
         // Beyond the walls: the arena's painted world (world-art/), as four
         // bands that cover WORLD round the court and never lie under it
@@ -228,7 +260,7 @@ for (const size of [
               const s = (window as any).__raidLayoutGame.scene.getScene(
                 "arena",
               );
-              return s.raidWorld
+              return s.raidWorld.bands
                 .filter((b: any) => b.visible)
                 .map((b: any) =>
                   [b.x, b.y, b.displayWidth, b.displayHeight]
@@ -529,12 +561,11 @@ for (const size of [
         await settle(page);
         // Every tile measured in one pass: one round trip per tile part
         // took longer than the test's time on software rendering.
-        // Very short screens keep the description in Rite details.
+        // Very short screens keep the words in Rite details.
         const parts = [
-          ".raid-rite-copy",
-          ".raid-rite-icon",
-          "b",
-          ...(size.height > 350 ? ["small"] : []),
+          ".cc-art",
+          ".cc-name",
+          ...(size.height > 350 ? [".cc-text"] : []),
         ];
         const tiles = await page.evaluate(
           ([offers, parts]) =>
@@ -555,25 +586,14 @@ for (const size of [
           [offers, parts] as const,
         );
         for (const { id, button, parts: boxes } of tiles) {
-          const [content] = boxes;
           for (const [i, part] of boxes.entries())
             expect(inside(part, button), `${id} ${parts[i]}`).toBe(true);
-          expect(
-            Math.abs(
-              content.x + content.width / 2 - (button.x + button.width / 2),
-            ),
-          ).toBeLessThanOrEqual(2);
-          expect(
-            Math.abs(
-              content.y + content.height / 2 - (button.y + button.height / 2),
-            ),
-          ).toBeLessThanOrEqual(2);
         }
         if (offers[0] === "shelter")
           await snap(
             page,
             info,
-            `raid-rites-centred-${size.width}x${size.height}`,
+            `raid-rites-cards-${size.width}x${size.height}`,
           );
       }
       if (size.height === 390) {

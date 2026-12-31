@@ -1,4 +1,5 @@
 import {
+  CHARACTERS,
   hazardIn,
   shiftingRisesIn,
   shiftingUp,
@@ -10,8 +11,10 @@ import {
 } from "../../../../packages/shared/src/index";
 import { neededFighters, type FighterLook } from "../animation/fighter-loading";
 import { reducedMotion, state } from "../app/app-state";
+import { courtClock } from "./court-clock";
 import { fighterSkillColor } from "../skins/skin-art";
 import { ECHO_SKILL_COLOR } from "../spire-art";
+import type { Performer } from "../rehearsal/effect-rehearsal";
 import { windChevrons } from "../wind-band";
 
 /*
@@ -36,8 +39,11 @@ export function sceneFighters(s: Snapshot) {
 /** A fighter whose rig the battle draws. */
 export type LookedFighter = Pick<
   Fighter,
-  "id" | "character" | "championLooks" | "raidBoss"
+  "id" | "character" | "championLooks" | "raidBoss" | "body"
 >;
+/** A champion's own rig, pet and ground: not a boss, nor a story's body. */
+export const drawnAsChampion = (p: Pick<Fighter, "raidBoss" | "body">) =>
+  !p.raidBoss && !p.body;
 /** The Shop skin a fighter's rig wears (as its pose does), or none. */
 export function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
   return p.championLooks?.[p.character] ?? null;
@@ -46,12 +52,13 @@ export function lookOf(p: Pick<Fighter, "character" | "championLooks">) {
  * The looks a battle draws: sceneFighters, each in its skin. Not a raid
  * boss's seat: the boss is drawn from its own art (a seat on "terradon",
  * apps/server/src/raid.ts), and its rig was 68 textures, 4.2 MB, in every
- * raid that nothing showed (26 Nov 2026).
+ * raid that nothing showed (26 Nov 2026). Nor a story's body that isn't a
+ * champion (story/bodies/).
  */
 export function sceneLooks(s: Snapshot): FighterLook[] {
   return [
     ...s.players
-      .filter((p) => !p.raidBoss)
+      .filter(drawnAsChampion)
       .map((p) => ({ character: p.character, look: lookOf(p) })),
     // A Spire climb's Echoes appear mid-fight, in the champion's own look.
     ...(s.raid?.spire?.roster ?? []).map((character) => ({
@@ -60,9 +67,51 @@ export function sceneLooks(s: Snapshot): FighterLook[] {
     })),
   ];
 }
+/**
+ * The champions whose skill sounds a battle needs, each once: those whose art
+ * it draws, so a climb's Echoes have theirs decoded before the fight too.
+ */
+export const soundedChampions = (s: Snapshot) => [
+  ...new Set(sceneLooks(s).map((look) => look.character)),
+];
 /** A fighter's skill colour: a worn skin's, or the Echoes' violet. */
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
+}
+type Blow = Pick<Snapshot["events"][number], "source" | "owner">;
+/** Who dealt a blow: a hit names them as its source, never as its owner. */
+export const dealerOf = (hit: Blow, fighters: readonly Fighter[] = []) =>
+  fighters.find((p) => p.id === (hit.source ?? hit.owner));
+/** A blow's skill colour, by who dealt it. */
+export function hitSkillColor(hit: Blow, fighters?: readonly Fighter[]) {
+  const by = dealerOf(hit, fighters);
+  return by && skillColorOf(by);
+}
+/** What all its moves are drawn in: that colour, or its champion's own. */
+export function moveColorOf(p: Fighter) {
+  return skillColorOf(p) ?? CHARACTERS[p.character].color;
+}
+/** The phases in which a match's effects are rehearsed: all but the fight. */
+export const rehearses = (s: Snapshot) =>
+  s.phase === "briefing" ||
+  s.phase === "countdown" ||
+  s.phase === "intermission" ||
+  !!s.practice;
+/** Whose effects a match may show, in which colours, each once. */
+export function performers(s: Snapshot): Performer[] {
+  const all = [
+    ...s.players
+      .filter((p) => !p.raidBoss)
+      .map((p) => ({ champion: p.character, color: moveColorOf(p) })),
+    // A Spire climb's Echoes cast in their own colour.
+    ...(s.raid?.spire?.roster ?? []).map((champion) => ({
+      champion,
+      color: ECHO_SKILL_COLOR,
+    })),
+  ];
+  return [
+    ...new Map(all.map((by) => [`${by.champion} ${by.color}`, by])).values(),
+  ];
 }
 /** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
 /**
@@ -75,7 +124,7 @@ export function fighterDepth(y: number) {
 }
 /**
  * Floor (and court block) pixels per world pixel: the battle canvas's own
- * density, in quarter steps. A phone's camera zooms in at most 1.65× on a
+ * density, in quarter steps. A phone's camera zooms in at most 1.2× (PHONE_PVP_ZOOM) on a
  * screen at most ~930 CSS px wide, so the court never needs more texels than
  * that; a flat 2× cost an iPhone two 23 MB copies of a 3200×1800 floor.
  */
@@ -83,9 +132,7 @@ export function fighterDepth(y: number) {
 export const ARENA_BACKGROUND = "#142746";
 /** Seconds into the live round on the server's clock (-1 when not live). */
 export function arenaClock() {
-  return state?.phase === "playing"
-    ? state.time - (state.hazardClock ?? 0)
-    : -1;
+  return state ? courtClock(state) : -1;
 }
 /** The moving parts of an arena: the shifting block and hazard telegraphs. */
 /**

@@ -50,8 +50,8 @@ const lines: Lines<typeof server> = {
   "server.account.player": "잘못된 플레이어예요.",
   "server.account.matchGone": "그 매치는 더 이상 볼 수 없어요.",
   "server.account.raidSave": "레이드 보상을 저장하지 못했어요.",
-  "server.account.spireSave": "탑 진행 상황을 저장하지 못했어요.",
-  "server.account.spireOff": "지금은 탑 진행 상황을 불러올 수 없어요.",
+  "server.account.spireSave": "Spire 진행 상황을 저장하지 못했어요.",
+  "server.account.spireOff": "지금은 Spire 진행 상황을 불러올 수 없어요.",
   "server.account.plazaSave": "광장 보상을 저장하지 못했어요.",
   "server.account.coinsSave": "코인과 미션을 저장하지 못했어요.",
 
@@ -140,11 +140,17 @@ const lines: Lines<typeof server> = {
   "server.raid.pings": "핑은 레이드에서만 쓸 수 있어요.",
   "server.raid.pingWait": "잠시 후에 다시 핑해 주세요.",
   "server.raid.rune":
-    "룬은 깨어 있는 드리머만 부를 수 있어요. 부를 때 잠깐씩 쉬어 주세요.",
+    "룬은 깨어 있는 꿈꾸는 자만 불러 줄 수 있어요. 한 번 부른 뒤엔 잠깐 쉬어 주세요.",
   "server.raid.practice":
     "보스 연습은 더 이상 할 수 없어요. 게임을 새로고침해 주세요.",
   "server.raid.spireSaved":
     "1구역 너머로 오르려면 저장된 진행 상황이 필요해요.",
+  "server.raid.weekOver":
+    "새로운 한 주가 시작됐어요. 방을 나가서 새 도전을 열어 주세요.",
+  "server.raid.weeklySaved":
+    "어려움을 하려면 저장된 진행 상황이 필요해요. 잠시 후 다시 시도해 주세요.",
+  "server.raid.weeklyHard":
+    "어려움을 하려면 모두가 {floor}층을 클리어해야 해요.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "스토리 모드는 아직 열리지 않았어요.",
@@ -152,6 +158,7 @@ const lines: Lines<typeof server> = {
   "server.story.locked": "먼저 앞의 스테이지를 클리어해 주세요.",
   "server.story.update":
     "이 스토리 스테이지를 플레이하려면 앱을 업데이트해 주세요.",
+  "server.story.noEncore": "이 스테이지엔 앙코르가 없어요.",
   "server.story.encore": "별 세 개를 모두 따야 앙코르를 플레이할 수 있어요.",
   "server.story.again": "다시 하려면 스토리에서 스테이지를 골라 주세요.",
   "server.story.choose": "스토리 스테이지, 캐릭터, 닉네임을 골라 주세요.",
@@ -206,7 +213,7 @@ const lines: Lines<typeof server> = {
   "server.party.notOpen": "이 파티는 더 이상 공개 중이 아니에요.",
   "server.party.removed": "파티장이 이 파티에서 내보냈어요.",
   "server.party.botsFillRoom":
-    "봇은 파티 자신의 2v2나 개인전 방에서만 자리를 채워요.",
+    "봇은 파티가 연 2v2나 개인전 방에서만 자리를 채워요.",
 
   "server.push.off": "지금은 알림을 쓸 수 없어요.",
   "server.push.browser": "이 브라우저는 알림을 받을 수 없어요.",
@@ -219,7 +226,13 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "끌 게 없어요.",
   "server.push.offFailed": "알림을 끄지 못했어요. 다시 시도해 주세요.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "아직 그 음이 없어요.",
+  "server.notes.away": "음은 분수 옆에서 연주해 주세요.",
+  "server.notes.fast": "천천히요, 마에스트로! 음이 울릴 시간을 주세요.",
+
   "server.chat.nobody": "여기엔 채팅할 상대가 없어요.",
+  "server.chat.sticker": "아직 그 스티커가 없어요.",
   "server.chat.mode": "자유, 빠른 채팅, 끔 중에서 골라 주세요.",
   "server.chat.gone": "그 메시지는 사라졌어요.",
   "server.chat.own": "내가 보낸 메시지예요.",
@@ -248,7 +261,7 @@ const lines: Lines<typeof server> = {
   "server.plaza.leaveRoom": "광장에 가기 전에 방에서 나가 주세요.",
   "server.plaza.fighter": "먼저 캐릭터를 골라 주세요.",
   "server.plaza.notIn": "광장에 있지 않아요.",
-  "server.plaza.pairEmote": "커플 이모트를 골라 주세요.",
+  "server.plaza.pairEmote": "둘이 하는 이모트를 골라 주세요.",
   "server.plaza.askElse": "그건 다른 사람에게 부탁해 보세요.",
   "server.plaza.busyMatch": "상대가 매치 중이라 바빠요.",
   "server.plaza.cantAsk": "지금은 상대에게 요청할 수 없어요.",
@@ -273,7 +286,7 @@ const lines: Lines<typeof server> = {
   "server.plaza.giftsOff": "지금은 선물 상자를 던질 수 없어요.",
   "server.plaza.photoSpot": "먼저 포토 스팟에 서 주세요.",
   "server.plaza.boba": "먼저 Volt Boba 트럭까지 걸어가 주세요.",
-  "server.plaza.bobaOn": "버블티 부스트가 아직 켜져 있어요.",
+  "server.plaza.bobaOn": "보바 부스트가 아직 켜져 있어요.",
   "server.plaza.bobaClosed": "Volt Boba는 지금 문을 닫았어요.",
 
   "server.db.coins": "코인이 부족해요",
@@ -292,6 +305,8 @@ const lines: Lines<typeof server> = {
     "500명을 차단했어요. 먼저 누군가의 차단을 풀어 주세요.",
   "server.db.owned": "이미 가지고 있어요",
   "server.db.notForSale": "그 아이템은 팔지 않아요",
+  "server.db.priceChanged":
+    "가격이 바뀌었어요. 사기 전에 한 번 더 확인해 주세요.",
   "server.db.skinNotForSale": "그 스킨은 팔지 않아요",
   "server.db.skinOther": "그 스킨은 다른 캐릭터용이에요",
   "server.db.skinNotOwned": "그 스킨이 없어요",
@@ -315,6 +330,7 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "지난 사진이 삭제됐어요. 며칠 뒤에 다시 올릴 수 있어요.",
   "server.db.avatar": "라이브러리에서 아바타를 골라 주세요.",
+  "server.db.avatarFriend": "먼저 스토리에서 이 캐릭터의 하트 2개를 받으세요.",
   "server.db.reports": "신고가 너무 많아요. 몇 분만 기다려 주세요.",
   "server.db.gift": "오늘 선물은 이미 받았어요. 내일 또 와요!",
   "server.db.mailMissing": "그 우편은 우편함에 없어요.",
@@ -326,8 +342,8 @@ const lines: Lines<typeof server> = {
   "server.db.rerolled": "오늘은 이미 미션을 바꿨어요",
   "server.db.missionDone": "그 미션은 이미 끝났어요",
   "server.db.noMission": "오늘은 다른 미션이 없어요",
-  "server.db.petWake": "먼저 이 펫을 깨워 주세요 (무료 날이나 플랜)",
-  "server.db.petFreeDay": "이 무료 날은 이미 썼어요",
+  "server.db.petWake": "먼저 이 펫을 깨워 주세요 (무료 1일 또는 플랜)",
+  "server.db.petFreeDay": "이 펫의 무료 1일은 이미 썼어요",
   "server.db.petAhead": "{days}일 넘게 미리 채울 수는 없어요",
   "server.db.petSkin": "이 펫의 그 스킨이 없어요",
   "server.founder.deleteWarn":
@@ -337,7 +353,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "이 구매는 계정에 연결되어 있지 않아요.",
   "server.founder.notSetUp": "이 서버에는 아직 구매가 설정되지 않았어요.",
   "server.founder.refused": "스토어에서 이 구매를 확인하지 못했어요.",
+  "server.coins.testLimit":
+    "테스트 구매는 하루 10팩까지예요. 이 구매는 안전해요. 태평양 시간 자정이 지난 뒤 게임을 열면 들어와요.",
   "server.founder.otherAccount":
     "이 스토어 계정은 다른 게임 계정으로 팩을 이미 구매해서, 팩은 그 계정에 있어요. 그 계정으로 로그인한 뒤 '구매 복원'을 눌러 주세요.",
+  "server.terms.changed": "약관이 바뀌었어요. 다시 시도해 주세요.",
 };
 export default lines;

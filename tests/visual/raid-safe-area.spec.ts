@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { test, expect } from "@playwright/test";
 import {
   RAID_BOSSES,
@@ -102,7 +103,7 @@ for (const viewport of [
           w.__push();
         }, boss);
         await expect(page.locator(".raid-boss-heading > b")).toContainText(
-          RAID_BOSSES[boss as RaidBossId].name.toUpperCase(),
+          shownBossWords(RAID_BOSSES[boss as RaidBossId].name).toUpperCase(),
         );
         await expect
           .poll(async () => {

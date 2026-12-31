@@ -34,17 +34,18 @@ describe("startup bundle", () => {
       join(SRC, m[1]),
     );
     expect(modules.length).toBeGreaterThan(30);
+    // The results' stage paints with the kit's modules: a folder of the kit's.
+    const inKit = (path: string) =>
+      modules.includes(path) || path.startsWith(join(SRC, "results/stage/"));
     // main.ts and the folders its code moves to (source-files.ts), each
     // import resolved from its own file; a kit module itself is not startup.
     const direct = readMainSources()
-      .filter(
-        ({ file }) => !modules.includes(join(SRC, file.replace(/\.ts$/, ""))),
-      )
+      .filter(({ file }) => !inKit(join(SRC, file.replace(/\.ts$/, ""))))
       .flatMap(({ file, text }) =>
         [...text.matchAll(/^import\s+(?!type\b)[^;]*?from\s+"([^"]+)";/gm)]
           .map((m) => m[1])
           .filter((spec) => spec.startsWith("."))
-          .filter((spec) => modules.includes(join(SRC, dirname(file), spec)))
+          .filter((spec) => inKit(join(SRC, dirname(file), spec)))
           .map((spec) => `${file}: ${spec}`),
       );
     expect(direct).toEqual([]);

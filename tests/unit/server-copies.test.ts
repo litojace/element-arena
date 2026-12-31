@@ -132,6 +132,48 @@ describe("the server's copies the Lobby's screens are drawn from", () => {
     expect(s.asks).toHaveLength(3);
   });
 
+  /** Copies whose answers come when the test says so, in any order. */
+  function slowServer() {
+    const waiting: ((answer: unknown) => void)[] = [];
+    const copies = new ServerCopies(
+      () => new Promise((answer) => waiting.push(answer)),
+    );
+    const ask = () => copies.get("me /api/raids", "/api/raids", 0);
+    return { copies, waiting, ask };
+  }
+
+  it("an answer asked for before a save never replaces the save's", async () => {
+    const { copies, waiting, ask } = slowServer();
+    const early = ask();
+    const saved = { clears: 50, frame: "conqueror" };
+    copies.answer("me /api/raids", saved);
+    waiting[0]({ clears: 16, frame: null });
+    expect(await early).toBe(saved);
+    expect(copies.latest("me /api/raids")).toBe(saved);
+    // One asked for since is news.
+    const next = ask();
+    waiting[1]({ clears: 51, frame: "conqueror" });
+    expect(await next).toEqual({ clears: 51, frame: "conqueror" });
+  });
+
+  it("of two answers that cross, the one asked for later stays", async () => {
+    const { copies, waiting, ask } = slowServer();
+    const [first, second] = [ask(), ask()];
+    waiting[1]({ clears: 2 });
+    await second;
+    waiting[0]({ clears: 1 });
+    expect(await first).toEqual({ clears: 2 });
+    expect(copies.latest("me /api/raids")).toEqual({ clears: 2 });
+  });
+
+  it("what this device only believes gives way to an answer on its way", async () => {
+    const { copies, waiting, ask } = slowServer();
+    const early = ask();
+    copies.put("me /api/raids", { balance: 10 });
+    waiting[0]({ balance: 60 });
+    expect(await early).toEqual({ balance: 60 });
+  });
+
   it("a failed answer isn't kept: the next screen asks again", async () => {
     const s = server();
     s.answers.set("/api/friends", { friends: [] });

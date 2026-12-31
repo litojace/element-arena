@@ -241,27 +241,36 @@ iOS 26 SDK) and Node 22.
    - swiping up from the bottom during a match needs a second swipe to go
      Home, and there is no Split View or Slide Over window from the dock.
 
-## Story mode stays out of the app
+## Story mode stays out of the apps
 
 Story mode is being built behind `STORY_MODE_ON` (`src/story/story-flag.ts`).
-While it is off, the "ios" build leaves out its pictures, recorded sounds and
+While it is off, the "ios" and "android" builds leave out its pictures, recorded sounds and
 words (`apps/client/build-tools/story-cut.ts`, used by `vite.config.ts`):
-about 850 KB on 22 Dec 2026, and more with each chapter. They are known by
+about 56 MB of a zipped build on 29 Dec 2026, and more with each chapter. They are known by
 where they live (`src/story/`, `src/sounds/**/story-*`,
 `src/i18n/areas/story*/`, and the lines a story room sends,
 `packages/shared/src/story/lines/c<n>.ts`), so a new chapter needs no change; story content
-kept anywhere else would ship. About 35 KB of its code stays (results, stars,
-Keepers), along with its styles, because the game's own files import it. No
-screen reaches it. The reviewer's notes say so
-([app-store-listing.md](app-store-listing.md), section 3b).
+kept anywhere else would ship. The one exception is the friends' avatars,
+public files that Vite copies whole: the cut takes the 18 listed in
+`packages/shared/src/story/friend-avatars.ts` out of the finished build, and
+empties that list, so the app shows the default avatar for a player who
+wears one. The world map and the comics are left out whole
+(`src/story/load-screens.ts`, 27 Dec 2026). Some of its code stays (results,
+stars, chests, Keepers), along with its styles and its rewards' names, short
+descriptions and artwork, because the game's own files import them. No screen
+reaches it. The reviewer's notes say so
+([app-store-listing.md](app-store-listing.md), sections 3b and 3c).
 
-Turning `STORY_MODE_ON` on puts everything back in the next build. The website
-and the Android app are built with the content, as before.
+Turning `STORY_MODE_ON` on puts everything back in the next build of both apps
+(`leavesStoryOut` in `story-cut.ts` is the one rule). The website is always
+built with the content: an admin account can try the story early there. In the
+apps an admin gets the same answer as any player: nothing, and no request.
 
 ## Xcode Cloud
 
-Xcode Cloud builds the app on Apple's Macs on each push to `main` (the
-"App | Default | Build - iOS" check on GitHub). It only clones the repo, so
+Xcode Cloud builds the app on Apple's Macs, each night at about 12:00 AM PT
+from `main` and whenever someone presses **Start Build** (the
+"App | Default | Archive - iOS" check on GitHub). It only clones the repo, so
 `apps/client/ios/App/ci_scripts/ci_post_clone.sh` does what steps 1 and 3
 above do on a Mac: installs Node 22, runs `npm ci` and `npm run ios:build`.
 Until it existed (1 Dec 2026), every build stopped at "Could not resolve
@@ -275,14 +284,15 @@ The settings from step 2 go in App Store Connect instead of a file: the app
 `VITE_APPLE_SIGN_IN` = `on`. Without them the build stops at
 `scripts/check-native-env.mjs`, which names what is missing.
 
-Homebrew can exit with an error after installing everything (22 Dec 2026: a
-parallel download tripped over its own file, and two builds stopped there, with
-the same "Could not resolve package dependencies" after it). So the script
-downloads one file at a time, tries up to three times, and goes by whether
-Node 22 runs, not by Homebrew's exit code
-(`tests/unit/ios-ci-post-clone.test.ts`). When a build fails, read the first
-error in the "Run ci_post_clone.sh script" log: a later one is often only its
-result.
+Node comes from nodejs.org, not from Homebrew: one fixed version, checked
+against its published SHA-256, with up to three tries
+(`tests/unit/ios-ci-post-clone.test.ts`). Homebrew stopped three builds on
+22 Dec 2026: twice a parallel download tripped over its own file, then its
+Node 22 wanted a library Homebrew no longer shipped. To update Node, change the
+version and both checksums in the script together. When a build fails, read the
+first error in the "Run ci_post_clone.sh script" log: a later one ("Could not
+resolve package dependencies", "Failed to catalog app correctly") is often only
+its result.
 
 The script must stay executable in git (`git ls-files -s` shows `100755`):
 Xcode Cloud skips a script it can't run.
@@ -296,9 +306,25 @@ Swift packages' versions are pinned in
 Resolve Package Versions) and commit it. Until then the script tries to
 resolve it on Xcode Cloud itself.
 
+### Nightly builds, and choosing the right one
+
+The nightly schedule is worked out from the runs (10 to 24 Dec 2026: one just
+after midnight PT on every night but one, whatever was merged), not read in App
+Store Connect. To see or change it: the app → **Xcode Cloud** → **Manage
+Workflows** → **Default** → **Start Conditions**
+([Apple's page](https://developer.apple.com/documentation/xcode/configuring-start-conditions)).
+
+- **Choose a build by its commit, never as "the newest".** A nightly build
+  takes a higher number than the release build made a few hours before, from
+  whatever `main` is by then: 1.1 went to review with 584, that night's, and
+  not 583, the one tested. Read the commit on the build's page in Xcode Cloud
+  before you attach it to a version.
+- **Don't press Start Build just before midnight PT.** By default a new build
+  cancels the same workflow's build in progress.
+
 ### TestFlight from Xcode Cloud
 
-The "Default" workflow only builds. To have each push to `main` reach the
+To have the "Default" workflow's builds reach the
 testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 **Manage Workflows** → **Default**:
 
@@ -307,16 +333,17 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 2. **Post-Actions → +** → **TestFlight Internal Testing**, and pick a group
    of testers (create one under **TestFlight → Internal Testing** first:
    people in the App Store Connect team).
-3. Save. The next push to `main` archives and uploads; the build reaches
+3. Save. The next build archives and uploads; it reaches
    TestFlight after Apple processes it (often 10–30 minutes), and testers
    get a notification from the TestFlight app.
 
 Xcode Cloud numbers its builds itself, so every upload has a higher build
 number without editing the project. The **version** (1.0, 1.1…) is still
 `MARKETING_VERSION` in the project: raise it for each App Store release,
-since the in-app update notice compares it (below). It is 1.1 on
-`main` since 1.0 went on sale (21 Dec 2026): App Store Connect takes no new
-build for a version that is already out.
+since the in-app update notice compares it (below), with Android's
+`versionName` (`tests/unit/store-version.test.ts` keeps them the same). It is
+2.0 for the next release, as 1.2 has been on the App Store since 30 Dec 2026:
+App Store Connect takes no new build for a version that is already out.
 
 ## The update notice
 
@@ -339,7 +366,8 @@ about new builds.
 
 ## TestFlight and the App Store
 
-**Live since 21 Dec 2026:** version 1.0, built from `1957671`, at
+**Live:** version 1.1 since 24 Dec 2026, built from `cfb6c90` (1.0 since 21 Dec
+2026, from `1957671`), at
 https://apps.apple.com/app/id6834571864 (`APP_STORE_URL` in
 `apps/server/src/app-store.ts`). Players on an iPhone or iPad are sent there
 by the website ([website.md](website.md), "The iPhone and iPad app") and,

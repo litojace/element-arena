@@ -22,8 +22,14 @@ const SIZES = [
   { name: "1280x720", width: 1280, height: 720, phone: false },
 ];
 const DAY = 86_400_000;
-const calls = (page: Page) =>
-  page.evaluate(() => (window as any).__shop.calls as unknown[]);
+/** The last request about pets: looks at NEW items go out on their own time
+ * (new-items.ts, LOOKS_WAIT_MS), before or after it. */
+const lastPetCall = (page: Page) =>
+  page.evaluate(() =>
+    ((window as any).__shop.calls as unknown[][]).findLast(
+      ([about]) => about === "pets",
+    ),
+  );
 /** Quillpup adopted and awake, out in its DJ skin; Shellkin asleep. */
 const PETS = () => ({
   pets: {
@@ -157,21 +163,21 @@ for (const size of SIZES)
       await snap(page, info, `my-pets-${size.name}-try-on`);
       await wear.click();
       await expect(fit.locator("[data-pet-hide]")).toBeVisible();
-      expect((await calls(page)).at(-1)).toEqual([
-        "pets",
-        "choose",
-        { species: "quillpup", skin: "pet-quillpup-cometking" },
-      ]);
+      await expect
+        .poll(() => lastPetCall(page))
+        .toEqual([
+          "pets",
+          "choose",
+          { species: "quillpup", skin: "pet-quillpup-cometking" },
+        ]);
       // Put away; then Take along brings it back.
       await fit.locator("[data-pet-hide]").click();
       await expect(
         fit.locator('.ui-panel-foot [data-pet-wear="pet-quillpup-cometking"]'),
       ).toHaveText(/Take along/);
-      expect((await calls(page)).at(-1)).toEqual([
-        "pets",
-        "choose",
-        { species: null, skin: null },
-      ]);
+      await expect
+        .poll(() => lastPetCall(page))
+        .toEqual(["pets", "choose", { species: null, skin: null }]);
 
       // Shellkin, asleep: renew it (asks first, the same plan and price).
       await fit.locator('.pet-card[data-pet-species="shellkin"]').click();
@@ -188,11 +194,9 @@ for (const size of SIZES)
       );
       await page.locator("[data-ui-confirm-ok]").click();
       await expect(fit.locator(".pet-power-left")).toContainText("Awake");
-      expect((await calls(page)).at(-1)).toEqual([
-        "pets",
-        "rent",
-        { species: "shellkin", plan: "week" },
-      ]);
+      await expect
+        .poll(() => lastPetCall(page))
+        .toEqual(["pets", "rent", { species: "shellkin", plan: "week" }]);
       expect(await page.evaluate(() => (window as any).__shop.balance)).toBe(
         4400,
       );

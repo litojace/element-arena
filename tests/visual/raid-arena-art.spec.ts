@@ -62,7 +62,7 @@ for (const viewport of [
                 "arena",
               );
               // Painted at once, with the world round it.
-              if (!scene.raidWorld.some((b: any) => b.visible))
+              if (!scene.raidWorld.bands.some((b: any) => b.visible))
                 return "no world";
               return scene.floor.texture.getSourceImage().dataset?.raidArtwork;
             }),
@@ -149,7 +149,9 @@ for (const viewport of [
                 .texture.key,
           ),
         )
-        .toBe("arena-floor-court-classic");
+        // Practice's own court: the marsh, painted without its ponds, so the
+        // key carries a layout mark after the court's name.
+        .toMatch(/^arena-floor-court-tide-pools~/);
       expect(
         await page.evaluate(() =>
           (window as any).__raidArtGame.scene
@@ -162,7 +164,7 @@ for (const viewport of [
         await page.evaluate(() =>
           (window as any).__raidArtGame.scene
             .getScene("arena")
-            .raidWorld.every((b: any) => !b.visible),
+            .raidWorld.bands.every((b: any) => !b.visible),
         ),
       ).toBe(true);
       expect(errors).toEqual([]);

@@ -31,10 +31,10 @@ const lines: Lines<typeof server> = {
 
   "server.account.logIn": "ログインして遊んでね。",
   "server.account.expired":
-    "ログインの期限が切れたよ。もう一度サインインしてね。",
+    "ログインの期限が切れたよ。もう一度ログインしてね。",
   "server.account.suspended": "このゲームアカウントは停止中だよ。",
   "server.account.loginRequired": "ログインが必要だよ。",
-  "server.account.signIn": "サインインが必要だよ。",
+  "server.account.signIn": "ログインが必要だよ。",
   "server.account.verify": "ログインを確認できなかったよ。",
   "server.account.otherDevice": "このアカウントは別の端末でプレイ中だよ。",
   "server.account.appleKept":
@@ -55,8 +55,8 @@ const lines: Lines<typeof server> = {
   "server.account.player": "無効なプレイヤーだよ。",
   "server.account.matchGone": "その試合はもう見られないよ。",
   "server.account.raidSave": "レイドの報酬を保存できなかったよ。",
-  "server.account.spireSave": "塔の進行を保存できなかったよ。",
-  "server.account.spireOff": "塔の進行を今は読み込めないよ。",
+  "server.account.spireSave": "Spireの進行を保存できなかったよ。",
+  "server.account.spireOff": "Spireの進行を今は読み込めないよ。",
   "server.account.plazaSave": "プラザの報酬を保存できなかったよ。",
   "server.account.coinsSave": "コインとミッションを保存できなかったよ。",
 
@@ -74,7 +74,7 @@ const lines: Lines<typeof server> = {
   "server.rooms.passwordLength": "パスワードは4〜16文字にしてね。",
   "server.rooms.listModes": "リストに出せるのは1v1、2v2、乱戦の部屋だけだよ。",
   "server.rooms.passwordListed":
-    "パスワードを付けられるのは公開ルームだけだよ。",
+    "パスワードを付けられるのは、部屋一覧に出した部屋だけだよ。",
   "server.rooms.removed": "ホストにこの部屋から外されちゃった。",
   "server.rooms.needsPassword": "この部屋はパスワードが必要だよ。",
   "server.rooms.wrongPassword": "パスワードが違うよ。もう一回どうぞ。",
@@ -145,24 +145,31 @@ const lines: Lines<typeof server> = {
 
   "server.raid.host": "ロビーで挑戦を変えられるのはレイドのホストだけだよ。",
   "server.raid.challenge": "有効なレイドの挑戦を選んでね。",
-  "server.raid.pings": "ピンはレイド専用だよ。",
-  "server.raid.pingWait": "少し待ってからまたピンしてね。",
+  "server.raid.pings": "チームサインはレイド専用だよ。",
+  "server.raid.pingWait": "少し待ってから、またチームサインを送ってね。",
   "server.raid.rune":
-    "ルーンを呼べるのは起きているドリーマーだけ。呼ぶ間隔を少しあけてね。",
+    "ルーンを伝えられるのは起きているドリーマーだけ。次に伝えるまで少し待ってね。",
   "server.raid.practice":
     "ボス練習はもう使えないよ。ゲームを再読み込みしてね。",
   "server.raid.spireSaved": "ゾーン1より上に登るには保存された進行が必要だよ。",
+  "server.raid.weekOver":
+    "新しい週が始まったよ。部屋を出て、新しいチャレンジを開いてね。",
+  "server.raid.weeklySaved":
+    "ハードには保存された進行が必要だよ。少し待ってからもう一度試してね。",
+  "server.raid.weeklyHard":
+    "ハードで遊ぶには、全員がフロア{floor}をクリアしている必要があるよ。",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "ストーリーモードはまだ開いてないよ。",
   "server.story.notOut": "そのストーリーステージはまだ公開されてないよ。",
   "server.story.locked": "先に前のステージをクリアしてね。",
   "server.story.update": "このストーリーステージを遊ぶにはアプリを更新してね。",
-  "server.story.encore": "三つ星を全部取ったらアンコールに挑めるよ。",
+  "server.story.encore": "スターを3つとも取ったらアンコールに挑めるよ。",
+  "server.story.noEncore": "このステージにアンコールはないよ。",
   "server.story.again": "もう一度遊ぶならストーリーからステージを選んでね。",
   "server.story.choose": "ストーリーステージ、キャラ、表示名を選んでね。",
   "server.story.signIn":
-    "ストーリーを遊ぶにはログインしてね：星がちゃんと保存されるよ。",
+    "ストーリーを遊ぶにはログインしてね：スターがちゃんと保存されるよ。",
   "server.story.unchecked":
     "今はストーリーを確認できなかったよ。もう一度試してね。",
   "server.story.notReady": "このストーリーステージはまだ遊べないよ。",
@@ -213,7 +220,7 @@ const lines: Lines<typeof server> = {
   "server.party.notOpen": "このパーティーはもう公開されてないよ。",
   "server.party.removed": "リーダーにこのパーティーから外されちゃった。",
   "server.party.botsFillRoom":
-    "AIが埋めるのはパーティ自身の2v2か乱戦の部屋だけだよ。",
+    "ボットで空きを埋められるのは、パーティーで開いた2v2か乱戦の部屋だけだよ。",
 
   "server.push.off": "今は通知を使えないよ。",
   "server.push.browser": "このブラウザは通知を受け取れないよ。",
@@ -226,7 +233,13 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "オフにするものはないよ。",
   "server.push.offFailed": "通知をオフにできなかったよ。もう一度試してね。",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "その音はまだ持ってないよ。",
+  "server.notes.away": "音は噴水のそばで鳴らしてね。",
+  "server.notes.fast": "落ち着いて、マエストロ！少し響かせてあげて。",
+
   "server.chat.nobody": "ここにはチャットする相手がいないよ。",
+  "server.chat.sticker": "そのステッカーはまだ持ってないよ。",
   "server.chat.mode": "フリー、クイック、オフから選んでね。",
   "server.chat.gone": "そのメッセージはもうないよ。",
   "server.chat.own": "それは自分のメッセージだよ。",
@@ -266,7 +279,7 @@ const lines: Lines<typeof server> = {
   "server.plaza.leaving": "相手は帰るところだよ。",
   "server.plaza.ended": "そのお誘いは終わったよ。",
   "server.plaza.apart": "離れすぎちゃったよ。",
-  "server.plaza.emoteWait": "エモートの間は少し待ってね。",
+  "server.plaza.emoteWait": "次のエモートまで少し待ってね。",
   "server.plaza.pond": "先に池まで歩いてね。",
   "server.plaza.lineOut": "糸はもう垂らしてるよ。",
   "server.plaza.noLine": "水に糸が入ってないよ。",
@@ -276,7 +289,7 @@ const lines: Lines<typeof server> = {
   "server.plaza.tangled": "糸がからまっちゃった。",
   "server.plaza.snapped": "糸が切れた!",
   "server.plaza.gotAway": "逃げられちゃった。",
-  "server.plaza.giftWait": "ギフトボックスの間は少し待ってね。",
+  "server.plaza.giftWait": "次のギフトボックスまで少し待ってね。",
   "server.plaza.giftsGone": "今日のギフトボックスはもうないよ。",
   "server.plaza.giftsOff": "今はギフトボックスを投げられないよ。",
   "server.plaza.photoSpot": "先にフォトスポットに立ってね。",
@@ -288,7 +301,7 @@ const lines: Lines<typeof server> = {
   "server.db.leaves": "ゴールドリーフが足りないよ",
   "server.db.loginRequired": "ログインが必要だよ",
   "server.db.logInFirst": "先にログインしてね。",
-  "server.db.notSignedIn": "サインインしていないよ",
+  "server.db.notSignedIn": "ログインしていないよ",
   "server.db.friendCode": "そのフレンドコードのプレイヤーはいないよ",
   "server.db.ownCode": "それは自分のフレンドコードだよ",
   "server.db.pending": "保留中のフレンド申請が多すぎるよ",
@@ -301,10 +314,11 @@ const lines: Lines<typeof server> = {
     "500人ブロック済みだよ。先に誰かのブロックを解除してね。",
   "server.db.owned": "もう持ってるよ",
   "server.db.notForSale": "そのアイテムは売ってないよ",
+  "server.db.priceChanged": "値段が変わったよ。買う前にもう一度見てね。",
   "server.db.skinNotForSale": "そのスキンは売ってないよ",
   "server.db.skinOther": "そのスキンは別のキャラ用だよ",
   "server.db.skinNotOwned": "そのスキンは持ってないよ",
-  "server.db.notEarned": "そのコスメはまだ手に入れてないよ",
+  "server.db.notEarned": "その見た目アイテムはまだ手に入れてないよ",
   "server.db.colorsOwned": "そのキャラのこのカラーはもう持ってるよ",
   "server.db.shards": "先にこのキャラで虚空のカケラを{count}個集めてね",
   "server.db.mythic": "ミシック試練:先にこのキャラで試合かレイドに30勝してね",
@@ -323,6 +337,8 @@ const lines: Lines<typeof server> = {
   "server.db.photoRemoved":
     "前の画像は削除されたよ。数日後にまた追加できるよ。",
   "server.db.avatar": "ライブラリからアバターを選んでね。",
+  "server.db.avatarFriend":
+    "先にストーリーでこのキャラのハートを2個もらってね。",
   "server.db.reports": "通報が多すぎるよ。数分待ってね。",
   "server.db.gift": "今日のギフトはもう受け取ったよ。また明日ね。",
   "server.db.mailMissing": "そのメールは受信箱にないよ。",
@@ -336,7 +352,7 @@ const lines: Lines<typeof server> = {
   "server.db.noMission": "今日はほかのミッションがないよ",
   "server.db.petWake": "先にこのペットを起こしてね(無料の日かプラン)",
   "server.db.petFreeDay": "この無料の日はもう使ったよ",
-  "server.db.petAhead": "それだと{days}日分より先のパワーになっちゃうよ",
+  "server.db.petAhead": "パワーは最大{days}日先までだよ",
   "server.db.petSkin": "このペットのそのスキンは持ってないよ",
   "server.founder.deleteWarn":
     "このアカウントは創設パックを持っています。削除するとパックと中身はすべて永久に失われ、ストアから新しいアカウントに復元することもできません。",
@@ -345,7 +361,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",
   "server.founder.notSetUp": "このサーバーではまだ購入を設定していません。",
   "server.founder.refused": "ストアでこの購入を確認できませんでした。",
+  "server.coins.testLimit":
+    "テスト購入は1日10パックまで。この購入は無事だよ。太平洋時間の深夜0時以降にゲームを開くと届くよ。",
   "server.founder.otherAccount":
     "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
+  "server.terms.changed": "利用規約が変わったよ。もう一度試してね。",
 };
 export default lines;

@@ -6,6 +6,13 @@ import {
   RANK_TIERS,
 } from "../../../packages/shared/src/accounts";
 
+/**
+ * How far over a fighter's place the plate's foot is in a battle, in world
+ * units, by the kind of fighter art: there is room under the health row for
+ * the status markers. What a fighter wears or wins with stays under it.
+ */
+export const PLATE_OVER_FIGHTER = { layered: 68, drawn: 90 };
+
 /** "{name} · YOU" in the player's language, worded once (written every frame). */
 let youLine: string | undefined;
 

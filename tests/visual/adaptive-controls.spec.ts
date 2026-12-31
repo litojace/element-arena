@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { controlGrowth } from "../../apps/client/src/input/control-growth";
 import { PRISM_NAMES, prismNameContrast, prismNameRoom } from "./prism-names";
 import {
   createRoom,
@@ -19,10 +20,12 @@ import {
 const PHONE = { width: 844, height: 390 };
 /** The smallest that gets bigger controls: a short window, not a device. */
 const SMALLEST = { width: 1024, height: 500 };
+/** From the smallest short side to the largest. */
 const SCREENS = [
   { name: "a Pixel Fold", width: 841, height: 701 },
   { name: "a Galaxy Fold", width: 829, height: 690 },
   { name: "an iPad mini", width: 1133, height: 744 },
+  { name: "a 10-inch Android tablet", width: 1280, height: 800 },
   { name: "an iPad 11", width: 1210, height: 834 },
   { name: "an iPad 13", width: 1376, height: 1032 },
 ];
@@ -76,6 +79,38 @@ const measure = (page: Page) =>
   });
 type Measured = Awaited<ReturnType<typeof measure>>;
 
+/**
+ * Once the controls are laid out for `screen`. The page's sides move with the
+ * window before that, so a button's place doesn't tell (CI, 26 Dec 2026).
+ */
+const laidOutFor = (
+  page: Page,
+  screen: { width: number; height: number },
+  raid: boolean,
+) => {
+  const { lift, inset } = controlGrowth(screen.width, screen.height, raid);
+  return expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { style } = document.querySelector(".touch-pad")!.parentElement!;
+        return ["--control-lift", "--control-inset"].map((name) =>
+          Math.round(Number.parseFloat(style.getPropertyValue(name)) * 1e3),
+        );
+      }),
+    )
+    .toEqual([lift, inset].map((px) => Math.round(px * 1e3)));
+};
+/**
+ * Dash's left side as `--dash-reach` tells it: that far from where a phone's
+ * pad ends, 16 px in (no safe area here).
+ */
+const dashEdge = (page: Page) =>
+  page.evaluate(
+    () =>
+      innerWidth -
+      16 -
+      Number.parseFloat(document.body.style.getPropertyValue("--dash-reach")),
+  );
 /** Once two reads agree (the cluster settles after a fight starts). */
 async function settled(page: Page): Promise<Measured> {
   let last = "";
@@ -126,6 +161,8 @@ function expectClear(at: Measured, screen: { width: number; height: number }) {
 }
 const width = (at: Measured, name: string) =>
   at.controls.find((c) => c.name === name)!.width;
+const leftOf = (at: Measured, name: string) =>
+  at.controls.find((c) => c.name === name)!.x;
 
 for (const kind of ["duel", "prismatail"] as const)
   test(`bigger screens get bigger, spread controls in a fight, laid out again as the screen changes (${kind})`, async ({
@@ -157,12 +194,13 @@ for (const kind of ["duel", "prismatail"] as const)
       // opened, then each larger screen, then the phone again.
       for (const screen of [SCREENS[1], SCREENS[0], ...SCREENS.slice(2)]) {
         await page.setViewportSize(screen);
-        await expect
-          .poll(async () => width(await measure(page), "attack"))
-          .toBeGreaterThan(width(last, "attack"));
+        await laidOutFor(page, screen, kind !== "duel");
         const now = await settled(page);
         expectClear(now, screen);
-        for (const name of ["joystick", "0", "3", "dash", "jump"])
+        // What a raid's quick chat keeps clear of is where Dash really is.
+        expect(await dashEdge(page)).toBeCloseTo(leftOf(now, "dash"), 0);
+        expect(width(now, "attack")).toBeGreaterThan(width(phone, "attack"));
+        for (const name of ["joystick", "attack", "0", "3", "dash", "jump"])
           expect(width(now, name), name).toBeGreaterThanOrEqual(
             width(last, name),
           );

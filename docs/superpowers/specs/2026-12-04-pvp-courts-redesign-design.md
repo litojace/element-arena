@@ -282,6 +282,8 @@ the strip with the painted world.
 
 - Keep the four old names, themes and ids.
 - Side 0 stays left, side 1 right; randomness goes into up/down (reason above).
+- (Practice moved to Lily Marsh without its ponds on 25 Dec 2026:
+  `apps/server/src/practice-court.ts`.)
 - Practice and the "calm" rule play the redesigned Coliseum Sands (the id
   `classic`): players practise on the court they meet. Practice gets new
   fixed spots clear of its blocks.

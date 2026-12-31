@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SHOP_BUNDLES, shopPrice, type Economy } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 import { picksCountdown } from "../../apps/client/src/shop-ui";
 import { SHOP_SECTIONS, fitView, fittingRoomMarkup } from "../../apps/client/src/screens/fitting-room-view";
 
@@ -23,15 +24,15 @@ const economy = (extra: Partial<Economy> = {}): Economy => ({
 
 describe("shop prices (mirrors arena_item_price)", () => {
   it("charges full price, takes 20% off today's deal, and nothing once owned", () => {
-    expect(shopPrice("voltkit-midnight", [], null)).toBe(500);
-    expect(shopPrice("voltkit-snowcap", [], "voltkit-snowcap")).toBe(1200);
-    expect(shopPrice("voltkit-midnight", ["voltkit-midnight"], null)).toBeNull();
-    expect(shopPrice("nope", [], null)).toBeNull();
+    expect(shopPrice("voltkit-midnight", [], null, SHOP_PRICES)).toBe(500);
+    expect(shopPrice("voltkit-snowcap", [], "voltkit-snowcap", SHOP_PRICES)).toBe(1360);
+    expect(shopPrice("voltkit-midnight", ["voltkit-midnight"], null, SHOP_PRICES)).toBeNull();
+    expect(shopPrice("nope", [], null, SHOP_PRICES)).toBeNull();
   });
-  it("prices a set at 80% of the pieces you don't own (as colors-off-sale.test.ts charges)", () => {
-    expect(shopPrice("candy-set", ["candy-aura"], null)).toBe(2880);
+  it("prices a set at 80% of the pieces you don't own (as shop-price-lists.test.ts charges)", () => {
+    expect(shopPrice("candy-set", ["candy-aura"], null, SHOP_PRICES)).toBe(3360);
     const all = SHOP_BUNDLES.find((b) => b.id === "candy-set")!.items;
-    expect(shopPrice("candy-set", all, null)).toBeNull();
+    expect(shopPrice("candy-set", all, null, SHOP_PRICES)).toBeNull();
   });
 });
 

@@ -20,6 +20,8 @@ let refuse: (url: string) => boolean = () => false;
 class FakeImage {
   onload?: () => void;
   onerror?: () => void;
+  complete = true;
+  naturalWidth = 64;
   private url = "";
   set src(url: string) {
     this.url = url;

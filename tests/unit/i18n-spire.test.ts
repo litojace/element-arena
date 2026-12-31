@@ -1,3 +1,4 @@
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
@@ -10,6 +11,11 @@ import {
   SPIRE_ZONES,
   spireBorrowed,
 } from "../../packages/shared/src/spire";
+import {
+  SPIRE_PAIR,
+  SPIRE_PAIRS,
+  SPIRE_RARE,
+} from "../../packages/shared/src/spire-rares";
 import {
   spireFinishTip,
   spireGuideEnglish,
@@ -28,11 +34,21 @@ const keys = (prefix: string) =>
 describe("spire lines follow the shared data", () => {
   it("has every zone's name, Ascendant, briefing and guide, word for word", () => {
     for (const z of Object.values(SPIRE_ZONES)) {
-      expect(en[`spire.zone.${z.id}.name`], `zone ${z.id}`).toBe(z.name);
-      expect(en[`spire.zone.${z.id}.ascendant`]).toBe(z.ascendant);
-      expect(en[`spire.zone.${z.id}.bossLead`]).toBe(z.bossLead);
-      expect(en[`spire.zone.${z.id}.bossReads`]).toBe(z.bossReads);
-      expect(en[`spire.zone.${z.id}.guide`]).toBe(spireGuideEnglish(z));
+      expect(en[`spire.zone.${z.id}.name`], `zone ${z.id}`).toBe(
+        shownBossWords(z.name),
+      );
+      expect(en[`spire.zone.${z.id}.ascendant`]).toBe(
+        shownBossWords(z.ascendant),
+      );
+      expect(en[`spire.zone.${z.id}.bossLead`]).toBe(
+        shownBossWords(z.bossLead),
+      );
+      expect(en[`spire.zone.${z.id}.bossReads`]).toBe(
+        shownBossWords(z.bossReads),
+      );
+      expect(en[`spire.zone.${z.id}.guide`]).toBe(
+        shownBossWords(spireGuideEnglish(z)),
+      );
     }
     expect(keys("spire.zone.").length).toBe(
       Object.keys(SPIRE_ZONES).length * 5,
@@ -89,10 +105,17 @@ describe("spire lines follow the shared data", () => {
     expect(keys("spire.blessing.").length).toBe(
       Object.keys(SPIRE_BLESSINGS).length * 3,
     );
+    for (const pair of SPIRE_PAIRS) {
+      expect(en[`spire.pair.${pair.id}.name`]).toBe(pair.name);
+      expect(en[`spire.pair.${pair.id}.text`]).toBe(pair.text);
+    }
+    expect(keys("spire.pair.").length).toBe(SPIRE_PAIRS.length * 2);
     for (const [id, m] of Object.entries(SPIRE_ELITE_MECHANICS)) {
-      expect(en[`spire.mechanic.${id}.borrowed`]).toBe(spireBorrowed(m));
-      expect(en[`spire.mechanic.${id}.hint`]).toBe(m.hint);
-      expect(en[`spire.mechanic.${id}.cue`]).toBe(m.cue);
+      expect(en[`spire.mechanic.${id}.borrowed`]).toBe(
+        shownBossWords(spireBorrowed(m)),
+      );
+      expect(en[`spire.mechanic.${id}.hint`]).toBe(shownBossWords(m.hint));
+      expect(en[`spire.mechanic.${id}.cue`]).toBe(shownBossWords(m.cue));
     }
     expect(keys("spire.mechanic.").length).toBe(
       Object.keys(SPIRE_ELITE_MECHANICS).length * 3,
@@ -127,6 +150,18 @@ describe("spire lines follow the shared data", () => {
       "Something else entirely.",
     ])
       expect(spireFinishTip(tip)).toBe(tip);
+  });
+
+  it("says how many hits on a boss count, in every language", () => {
+    for (const [lang, lines] of Object.entries(MESSAGES)) {
+      const said = lines as Record<string, string>;
+      expect(said["spire.blessing.domino.text"], lang).toMatch(
+        new RegExp(`(?<!\\d)${SPIRE_RARE.domino.bossEvery}(?!\\d)`),
+      );
+      expect(said["spire.pair.feast.text"], lang).toMatch(
+        new RegExp(`(?<!\\d)${SPIRE_PAIR.feast.bossEvery}(?!\\d)`),
+      );
+    }
   });
 
   it("keeps each blessing's value in every language", () => {
