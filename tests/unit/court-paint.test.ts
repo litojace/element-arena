@@ -238,17 +238,31 @@ describe("a ground that stops moving", () => {
     }
   });
 
-  it("waits as long as what it is painted from is still coming", () => {
-    const { ground, tick } = setUp();
-    ground.stalled("court-canyon");
-    for (let s = 0; s < 3; s++) {
-      tick(GROUND_STALL_MS - 1);
-      ground.awaitsPictures();
-      expect(ground.stalled("court-canyon")).toBe(false);
+  it("waits for what it is painted from, then paints, then lets it go", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { ground, pending, tick } = setUp();
+      let here = false;
+      const from = { here: () => here, drop: vi.fn() };
+      ground.stalled("court-canyon");
+      // Slower than a stall, a picture on its way still holds the loading screen.
+      for (let s = 0; s < 3; s++) {
+        expect(ground.ready([floor], from)).toBe(false);
+        expect(pending.size).toBe(1);
+        tick(GROUND_STALL_MS - 1);
+        expect(ground.stalled("court-canyon")).toBe(false);
+      }
+      here = true;
+      expect(ground.ready([floor], from)).toBe(false);
+      expect(from.drop).not.toHaveBeenCalled();
+      tick(GROUND_STALL_MS);
+      expect(ground.stalled("court-canyon")).toBe(true);
+      // Nothing left to paint: the pictures go.
+      expect(ground.ready([], from)).toBe(true);
+      expect(from.drop).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
     }
-    tick(GROUND_STALL_MS);
-    vi.spyOn(console, "warn").mockImplementationOnce(() => {});
-    expect(ground.stalled("court-canyon")).toBe(true);
   });
 
   it("waits as long as pictures keep being asked for", () => {

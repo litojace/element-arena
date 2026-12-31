@@ -538,6 +538,13 @@ export const whenCourtPicturesReady = (id: CourtId, owner: string) =>
 export const dropCourtPictures = (id: CourtId, owner: string) =>
   modeledPictures.drop(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
 
+/** Both, for the battle's ground (GroundTextures.ready). */
+export const paintedFrom = (id: CourtId | undefined, owner: string) =>
+  id && {
+    here: () => courtPicturesReady(id, owner),
+    drop: () => dropCourtPictures(id, owner),
+  };
+
 export function paintCourtApron(c: Ctx, id: CourtId) {
   COURT_ART[id].apron(c);
 }

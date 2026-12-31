@@ -1,6 +1,7 @@
 """Sandstorm Canyon: a shelf of pale sand between red cliffs. Behind it two
 steps of banded rock with cacti on the ledge between; to its sides lower
 rims; toward us the shelf breaks off over a dry stream bed."""
+import bpy
 import courtkit  # noqa: F401
 import kit
 import numpy as np
@@ -131,22 +132,37 @@ def cliffs():
     arch("arch", ((1262, -40), (1430, -36)), LEDGE, 78, (0.24, 0.15), P.SMALL, Beds(P.SMALL), seed=2)
 
 
+def upon(x, y):
+    """Where a thing stands on whatever is there, rock or sand."""
+    a, b, low = on(x, y)
+    hit, at, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (a, b, 50.0), (0, 0, -1))
+    return a, b, max(low, at.z) if hit else low
+
+
 def grown():
     """Cacti and tussocks: on the ledge, the rims and by the stream, never where people fight."""
     r = np.random.default_rng(17)
     big = [plants.saguaro(1), plants.saguaro(2, 1.0, ((-1, 0.45, 0.24, 0.40),)), plants.saguaro(3, 1.45, ((1, 0.5, 0.25, 0.42), (-1, 0.38, 0.28, 0.6)))]
     small = [plants.barrel(1), plants.prickly_pear(1), plants.prickly_pear(2), plants.dry_grass(1), plants.dry_grass(2)]
     tall = ((96, -34), (262, -48), (322, -40), (760, -46), (930, -36), (1120, -44), (1512, -36), (-120, 210), (-150, 640), (1752, 330), (1746, 760), (-330, 420), (1960, 520), (-420, 820), (2080, 130))
-    for k, (x, y) in enumerate(tall):
-        kit.stand(big[k % 3], on(x, y), float(r.uniform(0.82, 1.05)), float(r.uniform(-0.5, 0.5)), THING, bool(k % 2))
-    for k in range(120):
-        spot = k % 4
-        x = float(r.uniform(-780, 2380)) if spot != 1 else float(r.choice((-1, 1)) * r.uniform(850, 1500) + 800)
-        y = (float(r.uniform(-66, -30)), float(r.uniform(20, 900)), float(r.uniform(980, 1500)), float(r.uniform(-330, -130)))[spot]
-        if spot == 0 and (1240 < x < 1450 or 380 < x < 720) or any(abs(x - a) < 44 and abs(y - b) < 26 for a, b in tall):
-            continue
+    # Every spot first, with room of its own, and its height on the bare rock.
+    spots = list(tall)
+
+    def room(x, y):
+        return not (y > -70 and y < 0 and (1240 < x < 1450 or 380 < x < 720)) and all(abs(x - a) > 46 or abs(y - b) > 30 for a, b in spots)
+
+    ledge = [(100 * k + float(r.uniform(-40, 40)), float(r.uniform(-54, -34))) for k in range(-7, 24)]
+    sides = [(float(r.choice((-1, 1)) * r.uniform(850, 1500) + 800), float(r.uniform(20, 900))) for _ in range(30)]
+    beyond = [(float(r.uniform(-780, 2380)), float(r.uniform(a, b))) for a, b in ((980, 1500), (-330, -180)) for _ in range(30)]
+    for x, y in ledge + sides + beyond:
+        if room(x, y):
+            spots.append((x, y))
+    feet = [upon(x, y) for x, y in spots]
+    for k, foot in enumerate(feet[: len(tall)]):
+        kit.stand(big[k % 3], foot, float(r.uniform(0.82, 1.05)), float(r.uniform(-0.5, 0.5)), THING, bool(k % 2))
+    for foot in feet[len(tall) :]:
         pick = int(r.integers(5))
-        kit.stand(small[pick], on(x, y), float(r.uniform(0.8, 1.15)), float(r.uniform(0, 6)), GRASS if pick > 2 else THING)
+        kit.stand(small[pick], foot, float(r.uniform(0.8, 1.15)), float(r.uniform(0, 6)), GRASS if pick > 2 else THING)
 
 
 def talus():
@@ -154,12 +170,13 @@ def talus():
     r = np.random.default_rng(23)
     s = kit.Shape("talus")
     tones = [kit.hue(P.RED.tones[k], second=P.RED.tones[(k + 1) % 5], grain=16, bump=0.4, worn=0.3, vary=0) for k in range(4)]
-    spots = [(float(r.uniform(-780, 2380)), BACK + float(r.uniform(-4, 9)), 3 + 8 * float(r.random()) ** 2.5) for _ in range(90)]
+    spots = [(float(r.uniform(-780, 2380)), BACK + float(r.uniform(3, 14)), 3 + 8 * float(r.random()) ** 2.5) for _ in range(90)]
     spots += [(float(r.uniform(-780, 2380)), SECOND + float(r.uniform(2, 16)), 4 + 10 * float(r.random()) ** 2) for _ in range(90)]
     spots += [(float(r.uniform(-780, 2380)), FRONT + float(r.uniform(8, 60)), 5 + 20 * float(r.random()) ** 2.5) for _ in range(120)]
     spots += [(float(r.uniform(-780, 2380)), float(r.uniform(1050, 1600)), 5 + 22 * float(r.random()) ** 3) for _ in range(90)]
     for k, (x, y, q) in enumerate(spots):
         a, b, c = on(x, y)
+        c += 0.07 * (k < 90)  # on the sand banked against the back cliff
         s.use(tones[k % 4]).ball((a, b, c + q / 260), q / 100, (1.2, 1, 0.8), 2 if q < 12 else 3, 0.38)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

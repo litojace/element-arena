@@ -156,8 +156,8 @@ Now (`apps/client/src/court-paint/`):
   and shade).
 - **A court modeled in Blender waits for its pictures first**
   ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
-  (`courtPicturesReady`) before it asks for any painting; while they come the
-  ground isn't stalled (`GroundTextures.awaitsPictures`). A picture that
+  (`paintedFrom`) before it asks for any painting; while they come the ground
+  isn't stalled (`GroundTextures.ready`). A picture that
   isn't here after 15 s (`PICTURE_WAIT_MS`), or can't be shown, gives way to
   the court's plain colors, its cover still in sight. Drawn into the ground's
   textures, the pictures are let go: a phone never holds both.
