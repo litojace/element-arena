@@ -1,6 +1,12 @@
 /** Cindrake's wooden spoon in the film's own hand, seen from anywhere: ink
  *  round it, flat wood, one shade, one light. In cm, its grip at (0, 0). */
-import { IN_THE_BOWL, THREAD, type Ball, type InTheBowl } from "./spoon-cream";
+import {
+  IN_THE_BOWL,
+  PORES,
+  THREAD,
+  type Ball,
+  type InTheBowl,
+} from "./spoon-cream";
 import { LIP, type Spot } from "./spoon-form";
 import {
   INK,
@@ -19,6 +25,7 @@ const WOOD = {
   CREAM = {
     cream: { flat: "#fffaf0", shade: "#ecd9c4" },
     cake: { flat: "#f3c878", shade: "#dba557" },
+    pore: "#c18a45",
   } as const;
 
 const pathOf = (shape: Shape) => {
@@ -119,14 +126,68 @@ const isAround = (points: readonly Point[]) =>
   }, 0) > 0;
 
 /** So far toward the light, against its half, each heap's shade leaves off. */
-const SHADED = { x: -0.26, y: -0.34, half: 1.02 } as const,
+const SHADED = { x: -0.3, y: -0.4, half: 1.02 } as const,
   /** What lies thinner than this has a thinner line. */
-  THIN = 2.05;
+  THIN = 2.05,
+  PORE = 0.55;
 const round = (x: number, y: number, half: number) => {
   const path = new Path2D();
   path.arc(x, y, half, 0, 2 * Math.PI);
   return path;
 };
+const heapOf = (balls: readonly SeenBall[], more: number) => {
+  const heap = new Path2D();
+  for (const { x, y, half } of balls) heap.addPath(round(x, y, half + more));
+  return heap;
+};
+interface SeenBall extends Omit<Ball, "at"> {
+  x: number;
+  y: number;
+}
+/** A heap of them, melted into one another, in one line. */
+function paintHeap(
+  c: CanvasRenderingContext2D,
+  balls: readonly SeenBall[],
+  { flat, shade }: { flat: string; shade: string },
+  line: number,
+) {
+  const heap = heapOf(balls, -line / 2);
+  inked(c, heap, flat, line);
+  c.save();
+  c.clip(heap);
+  // (What is on top of another lies in its own light again.)
+  for (const { x, y, half } of balls) {
+    c.fillStyle = shade;
+    c.fill(round(x, y, half));
+    c.fillStyle = flat;
+    c.fill(round(x + SHADED.x * half, y + SHADED.y * half, half * SHADED.half));
+  }
+  c.restore();
+}
+/** What teeth left of `heap`, with a line where they went through it. */
+function bitten(
+  c: CanvasRenderingContext2D,
+  heap: readonly SeenBall[],
+  bites: readonly SeenBall[],
+  paint: () => void,
+) {
+  c.save();
+  for (const { x, y, half } of bites) {
+    const allBut = round(x, y, half);
+    allBut.rect(-FAR, -FAR, 2 * FAR, 2 * FAR);
+    c.clip(allBut, "evenodd");
+  }
+  paint();
+  if (bites.length) {
+    c.clip(heapOf(heap, INK / 2));
+    c.lineWidth = 2 * INK;
+    c.strokeStyle = WOOD.ink;
+    for (const { x, y, half } of bites) c.stroke(round(x, y, half));
+  }
+  c.restore();
+}
+/** Farther than any place of it. */
+const FAR = 100;
 function paintBalls(
   c: CanvasRenderingContext2D,
   see: (spot: Spot) => Seen,
@@ -138,26 +199,16 @@ function paintBalls(
         return { ...ball, x, y, near: near + ball.half };
       })
       .toSorted((a, b) => a.near - b.near),
-    line = balls.every(({ half }) => half < THIN) ? INK / 2 : INK;
-  for (const of of ["cake", "cream"] as const) {
-    const heap = new Path2D(),
-      mine = seen.filter((ball) => ball.of === of);
-    for (const { x, y, half } of mine)
-      heap.addPath(round(x, y, half - line / 2));
-    inked(c, heap, CREAM[of].flat, line);
-    c.save();
-    c.clip(heap);
-    // (What is on top of another lies in its own light again.)
-    for (const { x, y, half } of mine) {
-      c.fillStyle = CREAM[of].shade;
-      c.fill(round(x, y, half));
-      c.fillStyle = CREAM[of].flat;
-      c.fill(
-        round(x + SHADED.x * half, y + SHADED.y * half, half * SHADED.half),
-      );
-    }
-    c.restore();
+    line = balls.every(({ half }) => half < THIN) ? INK / 2 : INK,
+    [cake, cream, bites] = (["cake", "cream", "bite"] as const).map((of) =>
+      seen.filter((ball) => ball.of === of),
+    );
+  if (cake.length) {
+    paintHeap(c, cake, CREAM.cake, line);
+    c.fillStyle = CREAM.pore;
+    for (const [x, y] of PORES.map(see)) c.fill(round(x, y, PORE));
   }
+  bitten(c, cream, bites, () => paintHeap(c, cream, CREAM.cream, line));
 }
 /** Straight down from the rim, thicker at its end. */
 function threadIn(see: (spot: Spot) => Seen): Path2D {

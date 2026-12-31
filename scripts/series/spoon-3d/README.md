@@ -9,8 +9,9 @@ spoon in cm (100 a champion's height), its grip at (0, 0).
 | `roll` | about its handle: 0 its open side to us, 80 almost edge-on, 180 its back |
 | `tip`  | its bowl toward us; below 0 away from us                                 |
 
-`lyingView(down, 1 | -1)` is the view of one at rest, for a camera that looks
-`down` so many degrees. `holds` is `scooped` (a thread of cream still hangs),
+`lyingView(down, 1 | -1)` in `../props/spoon-at-rest.ts` is the view of one at
+rest, for a camera that looks `down` so many degrees; its grip is then `GRIP_HIGH`
+cm over the table. `holds` is `scooped` (a thread of cream still hangs),
 `whole`, `bitten` or `dab`; nothing is an empty one.
 
 The light is above, a little to the left, whatever way the spoon turns. A lens

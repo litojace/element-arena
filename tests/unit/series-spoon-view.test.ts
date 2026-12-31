@@ -7,10 +7,12 @@ import {
   type Shape,
 } from "../../scripts/series/props/spoon-shapes";
 import {
+  GRIP_HIGH,
   LEANS,
   lyingView,
-  seenIn,
-} from "../../scripts/series/props/spoon-view";
+} from "../../scripts/series/props/spoon-at-rest";
+import { seenIn } from "../../scripts/series/props/spoon-view";
+import { lies } from "../../scripts/series/renders/spoon/spoon.json";
 
 const isIn = (piece: readonly Point[], [x, y]: Point) =>
   piece.reduce((inside, [ax, ay], i) => {
@@ -48,6 +50,20 @@ describe("the wooden spoon from any side", () => {
     expect(Math.min(...along)).toBeCloseTo(-6.45, 1);
     expect(Math.max(...along)).toBeCloseTo(40, 1);
     expect(sliceAt(0).wide).toBeCloseTo(1.66, 0);
+  });
+  it("lies on the two points Blender found", () => {
+    expect(LEANS).toBe(lies.turned);
+    const see = seenIn(lyingView(0, 1)),
+      under = (from: number, to: number) =>
+        Math.max(
+          ...OUTSIDE.spots
+            .flat()
+            .filter(([at]) => at > from && at < to)
+            .map((spot) => see(spot)[1]),
+        );
+    expect(under(-7, 0)).toBeCloseTo(GRIP_HIGH, 1);
+    expect(under(20, 40)).toBeCloseTo(GRIP_HIGH, 1);
+    expect(GRIP_HIGH - under(10, 16)).toBeGreaterThan(1.5);
   });
   it("lies with its open side up and its bowl's end a little higher", () => {
     for (const to of [1, -1] as const) {
