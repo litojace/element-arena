@@ -30,7 +30,7 @@ import {
   type Piece,
   type Pt,
 } from "./lightning";
-import { ROOT, thundercloud, type CloudLook } from "./thundercloud";
+import { ROOT, thundercloud } from "./thundercloud";
 
 /**
  * Voltkit · Thunderstorm: "Four bolts strike the enemy nearest your aim." One
@@ -81,10 +81,6 @@ const FOOT = 12;
  */
 const BURNS = 0.5,
   STAYS = 1.5;
-
-/** The cloud over whoever stands at `floor`. */
-const hang = (fx: Fx, floor: number, x: number, sky: number, look: CloudLook) =>
-  thundercloud(fx, x, sky, fx.stand(floor).depth, look);
 
 // ───────────── The storm: one cloud from the cast to the last bolt ─────────────
 interface Storm {
@@ -164,13 +160,14 @@ function float(scene: Phaser.Scene, storm: Storm) {
     storm.y += (storm.to.y - storm.y) * pull;
     storm.charge *= Math.exp(-dt / 260);
     storm.root += (storm.next - storm.root) * (1 - Math.exp(-dt / 90));
-    hang(fx, storm.y, storm.x, skyAt(scene, storm.y), {
+    thundercloud(fx.stand(storm.y), storm.x, skyAt(scene, storm.y), {
       wide: CLOUD,
       heap: GATHERED + (1 - GATHERED) * ease(Math.min(1, age / 420)),
       charge: storm.charge,
       apart: 1 - left,
-      alpha: 1,
+      alpha: 0.94,
       time: fx.reduced ? 0 : fx.time,
+      rich: fx.lavish || fx.reduced,
       root: storm.root,
     });
     if (fx.lavish)
@@ -185,7 +182,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
 }
 
 /** How far the cloud's belly hangs under its base: rain comes out below it. */
-const BELLY = 22;
+const BELLY = 18;
 /** Slanting rain under the cloud, each drop ending in a small splash. */
 function rain(fx: Fx, storm: Storm, sky: number, alpha: number) {
   if (alpha <= 0) return;
@@ -331,7 +328,7 @@ function putBurn(
 }
 
 /** Which side of the cloud its `nth` bolt leaves, and how far out. */
-const sideOf = (nth: number) => (nth % 2 ? 1 : -1);
+const sideOf = (nth: number) => (nth % 2 ? ROOT : -ROOT);
 
 /** One strike: the bolt stands and cools, the flower burns into the floor. */
 function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
@@ -344,7 +341,7 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
     sky = skyAt(scene, storm.y) - 14,
     side = sideOf(nth),
     bolt = forkedBolt(
-      { x: storm.x + side * CLOUD * ROOT, y: sky },
+      { x: storm.x + side * CLOUD, y: sky },
       { x, y },
       fx.lavish ? (last ? 5 : 3) : 1,
       id,
@@ -514,7 +511,7 @@ function zone(g: G, z: Zone, progress: number) {
   if (!storm.fallen.has(z.id)) {
     storm.fallen.set(z.id, false);
     storm.to = { x: z.x, y: z.y };
-    storm.next = sideOf(storm.fallen.size) * ROOT;
+    storm.next = sideOf(storm.fallen.size);
   }
   const life = Math.max(0.01, z.until - (z.born ?? z.until)),
     strikeAt = Math.min(0.99, (z.ability.tickDelay ?? 0.55) / life),
@@ -548,13 +545,14 @@ function windup(
   const fx = fxFor(g.scene),
     sky = skyAt(g.scene, y);
   statics(fx, { x, y }, color, k);
-  hang(fx, y, x, sky, {
+  thundercloud(fx.stand(y), x, sky, {
     wide: CLOUD,
     heap: GATHERED * ease(k),
     charge: k * 0.6,
     apart: 0.5 * (1 - k),
-    alpha: smoothstep(0, 0.5, k),
+    alpha: 0.94 * smoothstep(0, 0.5, k),
     time: fx.reduced ? 0 : now,
+    rich: fx.lavish || fx.reduced,
   });
   fx.glow(x, y - 30, 22 + k * 24, color, 0.3 + k * 0.4);
 }

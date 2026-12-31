@@ -232,21 +232,60 @@ describe("an ultimate's parts, as they begin and end", () => {
     wide.slice(1).forEach((w, i) => expect(w).toBeLessThanOrEqual(wide[i]));
   });
 
-  it("leave nothing of Voltkit's cloud behind as it thins out", () => {
-    // How strong its strongest picture may still be, so far thinned out.
-    for (const [apart, strongest] of [
-      [0.6, 0.7],
-      [0.7, 0.25],
-      [0.8, 0.12],
-      [1, 0.001],
-    ]) {
-      const fx = fxFor(fakeScene({ held: true }).scene),
-        put = vi.spyOn(fx, "picture");
-      clouds.thundercloud(fx, 0, 0, 1, {
+  it("shrink Voltkit's billows as whole round puffs while the cloud thins", () => {
+    const drawn = (apart: number) => {
+      const { graphics, ellipses } = fakeScene({ held: true });
+      clouds.thundercloud(graphics(), 0, 0, {
         ...{ wide: 100, heap: 1, charge: 0, apart, alpha: 1, time: 0 },
       });
-      const strong = put.mock.calls.map(([p]) => p.alpha!);
-      expect(Math.max(0, ...strong), `${apart}`).toBeLessThan(strongest);
+      return ellipses.map(([, , w, h]: number[]) => ({ w, h }));
+    };
+    const widest = [0, 0.3, 0.5, 0.65].map((apart) => {
+      const puffs = drawn(apart);
+      // Flat bits floating about are not a cloud any more.
+      for (const { w, h } of puffs) expect(h / w).toBeGreaterThan(0.85);
+      return Math.max(...puffs.map((p) => p.w));
+    });
+    widest
+      .slice(1)
+      .forEach((w, i) => expect(w, `${i}`).toBeLessThanOrEqual(widest[i]));
+    expect(widest.at(-1)).toBeLessThan(0.85 * widest[0]);
+  });
+
+  it("light Voltkit's cloud up on the side its bolt leaves", () => {
+    /** Where its brightest puffs are, by how much red the fill has. */
+    const bright = (root: number) => {
+      let color = 0;
+      const lit: { x: number; red: number }[] = [],
+        g = {
+          fillStyle: (c: number) => ((color = c), g),
+          fillEllipse: (x: number) => (lit.push({ x, red: color >> 16 }), g),
+          fillPoints: () => g,
+        };
+      clouds.thundercloud(g as any, 0, 0, {
+        ...{ wide: 100, heap: 1, charge: 1, apart: 0, alpha: 1, time: 0 },
+        root,
+      });
+      const best = Math.max(...lit.map((p) => p.red)),
+        top = lit.filter((p) => p.red > best - 12);
+      return top.reduce((sum, p) => sum + p.x, 0) / top.length;
+    };
+    expect(bright(-clouds.ROOT)).toBeLessThan(-15);
+    expect(bright(clouds.ROOT)).toBeGreaterThan(15);
+  });
+
+  it("leave no billow of Voltkit's cloud behind as the rest have gone", () => {
+    // How strong its strongest may still be, so far thinned out.
+    for (const [apart, strongest] of [
+      [0.6, 0.7],
+      [0.7, 0.2],
+      [0.8, 0.02],
+    ]) {
+      const { graphics, strengths } = fakeScene({ held: true });
+      clouds.thundercloud(graphics(), 0, 0, {
+        ...{ wide: 100, heap: 1, charge: 0, apart, alpha: 1, time: 0 },
+      });
+      expect(Math.max(0, ...strengths), `${apart}`).toBeLessThan(strongest);
     }
   });
 
