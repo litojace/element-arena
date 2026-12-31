@@ -1,6 +1,5 @@
 /** The wall, the dark, the eight and the eye: shots 56 to 64. */
 import { both, SIDE } from "../../../../engine/arm-poses";
-import { TAILS } from "../../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import { SHRUNK } from "../../cast/cindrake-poses";
@@ -14,6 +13,7 @@ import {
   stillRunning,
   AT_THE_EYE,
   AT_THE_WALL,
+  TAIL_AT_THE_WALL,
   BEAD,
   HUDDLED,
   IN_THE_DARK_FROM,
@@ -51,7 +51,8 @@ function comesOut(id: keyof typeof COMES_OUT, t: number): Partial<Actor> {
   );
   return {
     ...{ anew: true, facing: "right", mood: "surprised", mouth: "small" },
-    ...{ at: { ...first, x: way.along }, legs: way.legs, tail: TAILS.low },
+    ...{ at: { ...first, x: way.along }, legs: way.legs },
+    tail: TAIL_AT_THE_WALL[id],
     arms: both(SIDE.farHangs, SIDE.hangs),
     act(s) {
       way.act?.(s);

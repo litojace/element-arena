@@ -52,6 +52,12 @@ export const AT_THE_WALL = {
   voltkit: { first: floor(4.64, 0.38), then: floor(5.56, 0.38), near: 5.36 },
   cindrake: { first: floor(5.39, -0.53), then: floor(6.5, -0.53), near: 6.24 },
 } as const;
+/** Their tails there. (Voltkit's flat on the ground, the light at its end behind
+ *  Pyranda's head: higher, that would sit on top of it.) */
+export const TAIL_AT_THE_WALL = {
+  voltkit: { bends: [-22, -10, -6, -4, -2] },
+  cindrake: TAILS.low,
+} as const;
 /** Their backs to us, at the wall: Mossloth right at the box, on its door side,
  *  Pyranda to the right of it, and the other two past them. */
 const turnedAway = (when: "first" | "then"): Actor[] => [
@@ -60,18 +66,20 @@ const turnedAway = (when: "first" | "then"): Actor[] => [
     ...{ id: "mossloth", at: floor(4.15, 1.43) },
     ...{ ...poseIn(MOSSLOTH_LINES, 56), floured: STILL_DUSTED },
   },
-  // (Its tail flat on the ground, the light at its end behind Pyranda's head:
-  //  higher, that would sit on top of it.)
   {
     ...{ id: "voltkit", at: AT_THE_WALL.voltkit[when] },
     ...{
       ...poseIn(VOLTKIT_LINES, 56),
-      tail: { bends: [-22, -10, -6, -4, -2] },
+      tail: TAIL_AT_THE_WALL.voltkit,
     },
   },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },
-    ...{ at: AT_THE_WALL.cindrake[when], tail: TAILS.low, flame: SHRUNK },
+    ...{
+      at: AT_THE_WALL.cindrake[when],
+      tail: TAIL_AT_THE_WALL.cindrake,
+      flame: SHRUNK,
+    },
     // (From behind, its right paw is on our right.)
     arms: both(FRONT.hangs, SPOON_HANGS.arms[0].bones),
     spoon: { arm: "armR", turn: -SPOON_HANGS.spoon.turn, roll: 180 },
