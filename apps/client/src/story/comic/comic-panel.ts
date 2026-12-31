@@ -29,7 +29,7 @@ import {
 import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
-import type { PaintedPose } from "./comic-actors";
+import { inItsStone, type PaintedPose } from "./comic-actors";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
@@ -66,6 +66,8 @@ export interface PanelCast {
 
 /** Lights that fall on the cast alone: their scenes are painted in them. */
 const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
+/** How long a stone's still takes to fade into who sleeps in it, ms. */
+const WAKES_IN_STILLS_MS = 500;
 /** How wide a lamp's shadow leaves the feet, in shares of the body's width. */
 const THROWN_WIDTH = 0.75;
 
@@ -127,6 +129,22 @@ function layWash(figure: HTMLCanvasElement, a: ComicActor) {
   if (wash && sheet) layOver(sheet, wash);
 }
 
+/**
+ * In stills, somebody who wakes in its panel: its whole stone fades into it
+ * as you poke it. The stone's still, over its own.
+ */
+function wakingStill(figure: HTMLElement, a: ComicActor, cast: PanelCast) {
+  const asleep = inItsStone(a);
+  const painted = asleep && cast.pose(asleep);
+  if (a.stone?.wakes === undefined || !painted) return [];
+  const goes = { at: a.stone.wakes, ms: WAKES_IN_STILLS_MS };
+  const stone = placedFigure(painted, "sc-actor", a.spot);
+  stone.style.opacity = "0";
+  fadeStill(stone, goes, 1);
+  fadeStill(figure, goes, 0);
+  return [stone];
+}
+
 function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
@@ -168,7 +186,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     figure.style.opacity = String(stillAlpha(a));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
-    out.push(figure);
+    out.push(figure, ...wakingStill(figure, a, cast));
   }
   if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
   if (a.tag) {

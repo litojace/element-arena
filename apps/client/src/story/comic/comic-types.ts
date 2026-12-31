@@ -110,6 +110,8 @@ export interface WornStone {
   wakes?: number;
   /** It is off already: what is left lies round its feet. */
   off?: true;
+  /** On a floor where none grows: without the grass at its foot. */
+  noGrass?: true;
 }
 
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
@@ -721,6 +723,11 @@ export interface ComicPanel {
     on: ComicCast;
     deep: number;
     reach: readonly [number, number];
+    /**
+     * `on` strikes it in this pose, `at` seconds into it: measured so, with
+     * what it holds, down to a spear's tip. Unset: as it stands, its body.
+     */
+    strikes?: { pose: AnimationState; at: number };
   };
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from

@@ -16,6 +16,7 @@ import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
 import type {
+  ComicActor,
   Facing,
   RibbonTie,
   ThingInHand,
@@ -332,6 +333,15 @@ function heldFor({ who, at, pose }: PoseOrder) {
   const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }
+
+/**
+ * Somebody who wakes in its panel (WornStone.wakes) as it is till then:
+ * asleep in its whole stone. Undefined for anyone else.
+ */
+export const inItsStone = (a: ComicActor): ComicActor | undefined =>
+  a.stone?.wakes === undefined
+    ? undefined
+    : { ...a, stone: { way: a.stone.way } };
 
 /**
  * Hold each rig still `at` seconds into its pose, as its own frames would. In

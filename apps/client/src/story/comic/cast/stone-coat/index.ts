@@ -264,7 +264,7 @@ export const withStone =
               }, g);
           }
         } else paint(g, t, now);
-        g.drawImage(art.grass, 0, 0);
+        if (!stone.noGrass) g.drawImage(art.grass, 0, 0);
         const flower = rig.crestOn?.();
         /** Still, its flower opens as the first still fades. */
         const open = calm ? eased(t, 0, FADES_MS) : openAt(t);

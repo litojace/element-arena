@@ -220,8 +220,17 @@ export const CHAPTER_1_OPENING: Comic = {
               front: true,
             },
           ],
+          // You poke its stone with whatever you have in your paw: each
+          // champion stands as near as that takes.
+          touch: {
+            from: "terradon",
+            on: "you",
+            deep: 0.6,
+            reach: [0.1, 0.9],
+            strikes: { pose: "basic", at: 0.18 },
+          },
           actors: [
-            asleep({ x: 60, bottom: 15, height: 54 }, { wakes: 2300 }),
+            asleep({ x: 49, bottom: 15, height: 54 }, { wakes: 2300 }),
             {
               who: "you",
               pose: "idle",
@@ -231,8 +240,13 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 2700, mood: "surprised" },
                 { at: 5200, mood: "listening" },
               ],
-              spot: { x: 40.5, bottom: 13, height: 54 },
-              walkIn: { from: -26, ms: 1300 },
+              spot: { x: 49, bottom: 13, height: 54 },
+              begins: { x: -27 },
+              legs: [
+                { at: 0, ms: 1300, to: { x: -1.6 }, gait: "walk" },
+                { at: 2120, ms: 160, to: { x: 0 } },
+                { at: 2420, ms: 300, to: { x: -1.6 } },
+              ],
               beats: [{ at: 2100, pose: "basic" }],
             },
           ],
@@ -316,7 +330,10 @@ export const CHAPTER_1_OPENING: Comic = {
               rise: { at: 300, ms: 300 },
             },
             // Behind you now, asleep through all of it.
-            asleep({ x: 91, bottom: 19, height: 27 }, { off: true }),
+            asleep(
+              { x: 90, bottom: 19, height: 27 },
+              { off: true, noGrass: true },
+            ),
             {
               who: "you",
               pose: "idle",

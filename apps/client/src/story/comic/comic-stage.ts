@@ -15,6 +15,7 @@ import { lowGraphics } from "../../graphics-quality";
 import type { SkinLook } from "../../creature-design";
 import {
   comicZoom,
+  inItsStone,
   inOwnLook,
   poseKey,
   type PaintedPose,
@@ -44,7 +45,7 @@ import {
   toldFaces,
   opensAt,
 } from "./comic-timing";
-import { settleTouch } from "./comic-touch";
+import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
@@ -55,11 +56,18 @@ export interface ComicYou {
   skin: SkinLook | null;
 }
 
+/** All a panel needs its cast painted as: each as it ends, who wakes there in
+ *  its stone, and who strikes as it does. */
+const posesOf = (panel: ComicPanel) => [
+  ...panel.actors,
+  ...panel.actors.flatMap((a) => inItsStone(a) ?? []),
+  ...[striking(panel) ?? []].flat(),
+];
 /** Every pose a comic's panels show, for the player `you`. */
 export const ordersOf = (comic: Comic, you: ComicYou) =>
   comic.pages.flatMap((p) =>
     p.panels.flatMap((panel) =>
-      panel.actors.map((a) => ({
+      posesOf(panel).map((a) => ({
         ...orderFor(a, you),
         tall: closestIn(panel, a),
       })),
@@ -69,8 +77,8 @@ export const ordersOf = (comic: Comic, you: ComicYou) =>
 /** The page the pose `key` is first on, by its id. */
 const pageOf = (comic: Comic, you: ComicYou, key: string) =>
   comic.pages.find(({ panels }) =>
-    panels.some(({ actors }) =>
-      actors.some((a) => {
+    panels.some((panel) =>
+      posesOf(panel).some((a) => {
         const order = orderFor(a, you);
         return poseKey(order) === key || poseKey(inOwnLook(order)) === key;
       }),
