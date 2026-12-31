@@ -4,7 +4,7 @@
  * thin wet smear along the bench to the oven's door. Drawn in cm.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
-import { clamp, ease } from "../../../engine/time";
+import { clamp, ease, mix } from "../../../engine/time";
 import {
   BENCH,
   BOX_LAST,
@@ -261,6 +261,21 @@ const DOWN_THE_CUPBOARD: readonly Through[] = [
     [22, 10, 1.1],
     [42, 12, 0.1],
   ],
+  /** Its last places when its tip has curled out from the wall. */
+  CURLED: readonly Through[] = [
+    [20, 14, 1.3],
+    [27, 27, 0.5],
+  ],
+  /** Along the cupboards' foot, its tip so far out from it, 0 to 1. */
+  alongTheFoot = (curls: number): readonly Through[] => {
+    const stays = ALONG_THE_FOOT.length - CURLED.length;
+    return ALONG_THE_FOOT.map((at, i) => {
+      const to = CURLED[i - stays] ?? at;
+      return [0, 1, 2].map((nth) =>
+        mix(at[nth], to[nth], curls),
+      ) as unknown as Through;
+    });
+  },
   UNDER_THE_BOX: readonly Through[] = [
     [0, -2, 4.4],
     [15, 26, 8],
@@ -385,18 +400,21 @@ function paintTrails() {
     bench: [laid(flats.bench)],
   };
   /** Down the cupboards, and no farther from them than their foot. */
-  const atTheFoot: Covers = {
+  const atTheFoot = (curls = 0): Covers => ({
     ...{ ...onTheRoom, cupboards: trails.cupboards },
     floor: [
-      laid({
-        ...{
-          long: 30,
-          way: { through: ALONG_THE_FOOT, seed: 2, goesOn: true },
-        },
-        corners: lying(xs, [front, front + 0.3], LAID),
-      }),
+      {
+        ...laid({
+          ...{
+            long: 40,
+            way: { through: alongTheFoot(curls), seed: 2, goesOn: true },
+          },
+          corners: lying(xs, [front, front + 0.4], LAID),
+        }),
+        moves: true,
+      },
     ],
-  };
+  });
   /** When it is on each flat, of the way it still has. */
   const COMES = {
     ...{ cupboards: [0, 0.62], floor: [0.62, 0.74], bench: [0.74, 1] },

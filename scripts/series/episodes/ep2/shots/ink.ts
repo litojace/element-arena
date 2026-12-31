@@ -42,6 +42,10 @@ const inked =
 export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
   flourLies(flour, ink.running(far));
 
+/** Only along the cupboards' foot, its tip so far out from it, 0 to 1. */
+export const curling = ({ flour, ink }: Ready, curls = 0): Covers =>
+  flourLies(flour, ink.atTheFoot(curls));
+
 /** Where the two on the far side stand as 56 begins, when it ends, and after
  *  a small step to the others in 57: nobody ever behind anybody for long. */
 export const AT_THE_WALL = {
@@ -229,7 +233,7 @@ export const INK_SHOTS = [
   posed(59, {
     ...dark,
     // (Nearer still: from one edge of the picture to the other.)
-    lens: seenAt(1.4, 4350, { feet: 1290, x: 508 }),
+    lens: seenAt(1.4, 4350, { feet: 1290, x: 500 }),
     // (Toward the chalk; Mossloth, at whose side it is, looks where it did.)
     who: inTheHuddle.map((it) => ({ ...it, gaze: TO_THE_BOX[it.id] })),
   }),
@@ -257,7 +261,7 @@ export const INK_SHOTS = [
   posed(62, {
     // (All of it at one side: behind the wings it would be a second pair.)
     ...ONE_LAMP,
-    covers: ({ flour, ink }) => flourLies(flour, ink.atTheFoot),
+    covers: (ready) => curling(ready),
     lens: seenAt(-0.3, 8000, { feet: 1500, x: 420, up: 3 }),
     who: [
       {

@@ -10,6 +10,7 @@ import { LAMPS } from "../../kitchen-map";
 import { ALL_LIT, dimmed, type Evening } from "../../kitchen/evening";
 import { backAgain, PITCH_DARK } from "../../shots/after-slam";
 import {
+  curling,
   stillRunning,
   AT_THE_EYE,
   AT_THE_WALL,
@@ -237,8 +238,8 @@ const LATER = {
  *  and up against Cindrake, who gives way at once: from the gap they leave, where the
  *  box stands, comes the second. */
 const AWAY = {
-  voltkit: { from: 0.55, to: 0.95, by: 0.27 },
-  cindrake: { from: 0.55, to: 0.95, by: 0.2 },
+  voltkit: { from: 0.55, to: 0.95, by: 0.22 },
+  cindrake: { from: 0.55, to: 0.95, by: 0.15 },
 } as const;
 const stepsAway = (id: keyof typeof AWAY, t: number) => {
   const { from, to, by } = AWAY[id],
@@ -323,7 +324,15 @@ const numberEight: Motion = {
     },
   }),
 };
+/** Behind its back, as it says "anymore": the tip of the ink curls nearer. */
+const CURLS = { after: 1.25, over: 0.6 } as const;
 const noButter: Motion = {
+  scene: ({ t, says }, _, ready) => ({
+    covers: curling(
+      ready,
+      ease(t, says(0) + CURLS.after, says(0) + CURLS.after + CURLS.over),
+    ),
+  }),
   who: ({ t, says }) => ({
     cindrake: {
       flame:
@@ -339,11 +348,12 @@ const noButter: Motion = {
   }),
 };
 
-/** Lamp after lamp, away from us; the last stays dead; an eye; and in. */
+/** Lamp after lamp, away from us; the last stays dead; an eye, in a picture that
+ *  waits until it has been seen; and in. */
 const COMES = { first: 0.35, every: 0.55, over: 0.4 } as const,
-  OPENS = { from: 2.9, to: 3.3 } as const,
-  GOES_IN = 3,
-  STILL = 4;
+  OPENS = { from: 2.6, to: 2.95 } as const,
+  GOES_IN = 3.35,
+  STILL = 4.28;
 const theEye: Motion = {
   nears: 0,
   scene({ t }, still) {

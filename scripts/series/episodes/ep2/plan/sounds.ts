@@ -265,8 +265,8 @@ export const SOUNDS: Readonly<Record<number, readonly Sound[]>> = {
   63: [
     ["bulbs hum on, one by one, away from us", 0.35, 2.1, "far"],
     ["the last bulb ticks and stays dead", 2.4, 2.65, "under"],
-    ["the eye opens: one wet click", 2.9, 3.3, "under"],
-    ["the eye's string slides down", 2.9, 3.8, -10],
+    ["the eye opens: one wet click", 2.6, 2.95, "under"],
+    ["the eye's string slides down", 2.6, 3.5, -10],
   ],
   64: [
     ["Did you see it?: breath, soft hit", 0.1, 1.2, "beside"],
