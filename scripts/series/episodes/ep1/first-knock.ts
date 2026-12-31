@@ -137,7 +137,7 @@ const ROLL = {
     { after: 0.8, db: 5 },
     { after: 2.2, db: 6 },
     { after: 3.3, db: -14 },
-    { after: 3.7, db: -70 },
+    { after: 3.7, db: -80 },
   ],
 } as const;
 
