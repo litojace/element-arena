@@ -53,7 +53,7 @@ it is filmed once more before it is shown.
 | 6     | 32–39  | again  | 4.4   | 6      |        |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
-| 9     | 48–52  | locked | 4.3   | 4      | 30 Dec |
+| 9     | 48–52  | locked | 5.3   | 5      | 30 Dec |
 | 10    | 53–57  | waits  | 4.5   | 6      |        |
 | 11    | 58–62  | again  | 5     | 5      |        |
 | 12    | 63–64  | waits  | 2.7   | 5      |        |
@@ -61,8 +61,10 @@ it is filmed once more before it is shown.
 What comes next (31 December, 6 AM): scenes 2, 3, 4, 5, 6, 11 and shot 52 of
 scene 9 are filmed once more, with the tails' round ends, their growing
 shadows and the ears that fold about their roots. To look at:
-`scripts/series/renders/ep2-ends/`. The council has them, then the lead. When
-both pass them: `show-scene.mts` and `lock-scene.mts` without a day for 2 to 6
+`scripts/series/renders/ep2-ends/`. The council passed them all at 6:34 AM; the
+lead has them now. Shot 54 (scene 10) still has the old tail end
+(`renders/ep2-3x/shot-54-tail-end.jpg`): the lead decides. When the lead
+passes them: `show-scene.mts` and `lock-scene.mts` without a day for 2 to 6
 and 11, each committed before the next, and the vault pushed. Scene 9 with its
 new 52 is in the vault's folder `again/`; the locked one stays the scene until
 the owner's yes to 52. With each yes: `lock-scene.mts <scene> <vault> <day>`.
