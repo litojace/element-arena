@@ -786,3 +786,12 @@ Clip times. The whole of each scene at 2.2 a second; landings, leaps, set-downs 
 **Yes:** scene 8's leap up (4.97–5.30) and down (12.73–13.07), the shadow passes from floor to bench and back over several pictures; scene 8's spoon on the bench; scene 5's landing (10.42–11.05), the box just touches the line; scene 1's opening; scene 3, 4.95–5.9; scene 7's falling spoon (8.4–9.95); scene 2's wall shadow slides away behind the cake (16.30–16.45). No straight side on a soft shadow found (question 3).
 
 **Not enlarged:** scene 7, 0–8.4; scene 10 (its tails and feet were enlarged earlier today); scene 5, 1.9–9.7.
+
+## Scenes 4 and 6 with the shadow mends (`e197ec018`): yes to both
+
+Compared picture by picture with the approved takes of `34dc8725f`; the sound is the same to the bit.
+
+- **Scene 4, 6.2–11.03.** The box's foot ends above the bench's front edge in 24, 25 and 25b (looked at 4x at 7.7–8.7 and 9.2–10.5). Cindrake's shadow lies under the soles and before them. The pale patch at 6.70–6.80 is gone. Box, paws, spoon and body sit to each other as before. The new pictures run to the cut at 11.03, not 10.80 as written; nothing is wrong there.
+- **Scene 6, 10.97–12.36.** Every picture of 11.10–11.40: no straight side, no second shadow; the shadow leaves the bench and comes on the floor over about four pictures, then darkens as Cindrake comes down.
+- **Scene 6, 13.17–14.57.** The falling box's shadow comes from about 14.0, deepens picture by picture and is under the box when it lands at 14.37.
+- **Could:** at 14.30–14.33 that shadow has a hard edge, at 14.37 a soft one. Two pictures; not worth a new take.
