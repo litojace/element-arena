@@ -24,6 +24,21 @@ with a snow cap, icicles and a snowflake crest. Festival and Winter are both Epi
 so their edge and gems use each set's own colours (red/gold versus
 ice blue) rather than the shared purple.
 
+## The Spire's two frames
+
+`scripts/spire-frames/<name>.mjs`, written by `scripts/frame-art.mjs` like the
+story's. They are one idea told twice, so a climber sees how far they came:
+
+- **Stairwell** (floor 10, Rare): one violet stone, square steps up one side
+  of a round wall, one lamp on a ledge.
+- **Top Floor** (floor 60, Legendary): the same stairs' good end. Two flights
+  of marble with gold rails, a wall of lit windows, the tower's top room
+  under a violet dome.
+
+See any frame without stars on dark and light with `item-board.spec.ts`, and in
+the Lobby, on the player card and in the Wardrobe with `item-places.spec.ts`
+(`ITEMS=<id>`, `scripts/frame-sheets/`).
+
 ## The boss frames grow with their stars
 
 Each of the seven raid boss frames gains something with every star (owner,

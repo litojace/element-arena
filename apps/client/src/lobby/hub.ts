@@ -1,3 +1,4 @@
+import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
 import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
@@ -156,6 +157,7 @@ import {
   titleDue,
   titleScreen,
 } from "../title-screen";
+import { boardWelcomeDeck } from "../welcome-deck/deck";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
 import { newItems } from "../app/new-marks-wiring";
@@ -164,6 +166,7 @@ import { showWayMark } from "../new-marks/live-marks";
 import { holdsNew } from "../new-marks/marks";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
+import { storyAhead } from "../story/story-ahead";
 
 /*
  * The hub (docs/code-health-plan.md, step C8): the title screen and the
@@ -360,7 +363,7 @@ export function renderGate() {
   const key = `gate:${status}:${invite ?? ""}:${title ?? ""}`;
   if (screen === key) return;
   setScreen(key);
-  audio.setTheme("lobby");
+  audio.setTheme(songOf("lobby"));
   pwa.sync();
   touch.reset();
   document.body.classList.remove(
@@ -375,6 +378,7 @@ export function renderGate() {
   $("menu").hidden = false;
   $("menu").innerHTML =
     title ?? welcomeGate(status, invite, { quick: quickBar(BUILD_ID) });
+  boardWelcomeDeck($("menu"));
   document
     .querySelectorAll<HTMLElement>("[data-gate-quick]")
     .forEach((button) => {
@@ -565,6 +569,8 @@ export function syncHub() {
     .connection?.saveData;
   if (hub && !saveData) worlds.warm();
   else worlds.stopWarming();
+  // And the story's first pictures, last of all.
+  storyAhead(hub && !saveData);
   // The battle renderer too, a moment after the hub shows.
   if (hub) warmPhaser(1500);
   // A scene hiding after the next one showed may have taken the hub's top
@@ -1082,11 +1088,15 @@ export function maybeShowUnlocks() {
  */
 let gift: { account: string; state: DailyGiftState } | undefined;
 let giftLoading = "";
+/** It couldn't be read: the Lobby, redrawn at every change, asks again only
+ *  after this long. */
+const GIFT_RETRY_MS = 30_000;
+let giftRetryAt = 0;
 let giftDialog: GiftDialog | undefined;
 const giftLaterKey = (account: string) => `arena-gift-later:${account}`;
-function loadGift() {
+function loadGift({ asked = false } = {}) {
   const account = accountsUI()?.account?.id;
-  if (!account) return;
+  if (!account || (!asked && performance.now() < giftRetryAt)) return;
   if (gift?.account === account && gift.state.today === pacificDate()) return;
   const key = `${account}:${pacificDate()}`;
   if (giftLoading === key) return;
@@ -1103,8 +1113,9 @@ function loadGift() {
     })
     .catch(() => {
       // Not set up yet (migration 20261126150000), or offline: no gift
-      // dialog; the next Lobby asks again.
+      // dialog; the Lobby asks again later.
       giftLoading = "";
+      giftRetryAt = performance.now() + GIFT_RETRY_MS;
       maybeShowPremiere();
     });
 }
@@ -1131,7 +1142,7 @@ export function showGift(claimNow = false) {
   const account = accountsUI()?.account?.id;
   if (!account || giftDialog?.open) return;
   if (gift?.account !== account) {
-    loadGift();
+    loadGift({ asked: true });
     return toast(t("hub.gift.loading"));
   }
   giftDialog = openGiftDialog({
@@ -1157,7 +1168,7 @@ export function showGift(claimNow = false) {
         // Taken on another device meanwhile: show the calendar as it is.
         giftLoading = "";
         gift = undefined;
-        loadGift();
+        loadGift({ asked: true });
         return problemLine(error, "claiming the gift", t("hub.gift.failed"));
       }
     },

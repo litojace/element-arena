@@ -27,6 +27,16 @@
 export const spire = {
   "spire.name": "The Spire",
   "spire.badge": "Highest Spire floor: {floor}",
+  "spire.prize.next": "Next prize · floor {floor}",
+  "spire.prize.toGo.one": "1 floor to go",
+  "spire.prize.toGo.other": "{n} floors to go",
+  "spire.prize.up.one": "1 floor up",
+  "spire.prize.up.other": "{n} floors up",
+  "spire.prize.source": "The Spire · floor {floor}",
+  "spire.prize.what": "What it is",
+  "spire.prize.whatText": "{text}.",
+  "spire.prize.yourFloor": "Your highest floor",
+  "spire.prize.open": "See {name}, the next prize",
   "spire.kicker": "The Spire · Floor {floor}",
   "spire.floorTitle": "Floor {floor} · {name}",
   "spire.solo": "Solo",
@@ -102,7 +112,7 @@ export const spire = {
 
   // A floor's preview (on the Climb tab, and large).
   "spire.preview.label": "Floor {floor} preview",
-  "spire.preview.nextKicker": "Next uncleared · Floor {floor}",
+  "spire.preview.nextKicker": "Up next · floor {floor}",
   "spire.preview.kicker": "Floor preview · Floor {floor}",
   "spire.preview.zoneKicker": "Floor {floor} · {zone}",
   "spire.preview.zoneLine": "{zone} · {element}",
@@ -220,7 +230,7 @@ export const spire = {
   "spire.again.markReady": "Second try ready",
   "spire.again.markUsed": "Second try used",
   "spire.brief.secondTry":
-    "One second try per climb: the first floor you lose starts over, blessings and all.",
+    "One second try per climb: lose a floor once and you replay it with your blessings.",
   "spire.brief.secondTryRestart":
     "Lose again and the climb ends; you start again from floor {floor}.",
   "spire.brief.secondTryUsed": "Second try used: lose this and the climb ends.",
@@ -301,13 +311,13 @@ export const spire = {
     "You made the summit: all {n} zones of the Spire conquered. Iconic. Climb any again from the Spire.",
   "spire.end.best": "Best floor",
   "spire.end.checkpoint": "Checkpoint",
+  "spire.end.bossLeft": "{boss} had {percent}% left",
   "spire.end.time": "Climb time",
   "spire.end.downs": "Downs",
   "spire.end.blessings": "Blessings",
   "spire.end.again": "A new climb from floor {floor} · {owed}",
   "spire.end.owed": "{n} blessings to pick first",
   "spire.end.noBlessings": "no blessings",
-  "spire.end.menu": "Return to menu",
   "spire.end.setup": "Change setup",
   "spire.end.setupLabel": "Change champion",
   "spire.end.waitingLabel": "Waiting for the team",
@@ -328,8 +338,6 @@ export const spire = {
   "spire.cue.borrowed": "Echo Captain · it borrowed {borrowed}",
   "spire.cue.spawning": "Echoes are taking shape — get ready!",
   "spire.cue.waveBeaten": "Wave down — more on the way!",
-  "spire.cue.climbFloor": "The Spire · Floor {floor}: {name}",
-  "spire.cue.floor": "Floor {floor}: {name}",
   "spire.cue.waits": "Floor {floor}: {boss} waits at the top.",
   "spire.cue.help": "{name} calls for help!",
   "spire.tip.echoesHeld":

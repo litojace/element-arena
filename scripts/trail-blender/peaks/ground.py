@@ -37,18 +37,19 @@ def upper_village(middle, places, seed):
             made = builders[(i + seed) % 4](20 + i)
             kit.stand(made, (middle + dx, front + 0.72, high - 0.02), k * float(r.uniform(0.94, 1.06)), float(r.uniform(-0.15, 0.15)), THING)
     tree, wax = props.chestnut_tree(7), props.candles(5)
-    for dx, k in ((-2.15, 0.62), (2.05, 0.56)):
+    for dx, k in ((-2.15, 0.62), (2.22, 0.56)):
         kit.stand(tree, (middle + dx, steps.BENCH[0][0] + 0.62, steps.BENCH[0][1] - 0.03), k, float(r.uniform(-3, 3)), THING)
     kit.stand(wax, (middle + 0.10, steps.BENCH[0][0] + 0.42, steps.BENCH[0][1]), 0.62, 0, THING)
 
 
 def grove(terrain):
-    """More chestnuts behind the road's two, smaller with distance."""
+    """More chestnuts behind the road's two, smaller with distance, clear of
+    the village's bench, the High Steps' cliff and the festival pole."""
     r = np.random.default_rng(741)
     trees = [props.chestnut_tree(30 + i) for i in range(3)]
     for y, k, step in ((5.9, 0.62, 0.50), (4.9, 0.68, 0.60), (3.9, 0.74, 0.80)):
-        x = GROVE[0] - 0.1
-        while x < GROVE[1] + 0.7:
+        x = GROVE[0] + 0.6
+        while x < GROVE[1] - 0.45:
             px, py = x + float(r.uniform(-0.12, 0.12)), y + float(r.uniform(-0.2, 0.2))
             kit.stand(trees[int(r.integers(3))], (px, py, float(terrain.ground(px, py)) - 0.02), k * float(r.uniform(0.86, 1.12)), float(r.uniform(-3, 3)), THING)
             x += step * float(r.uniform(0.8, 1.25))

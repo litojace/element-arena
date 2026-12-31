@@ -2,6 +2,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { iconLabel, menuIcon } from "./menu-icons";
 import "./welcome-scene.css";
 import { wordmark } from "./wordmark";
+import { welcomeDeck } from "./welcome-deck/deck";
 import { t } from "./i18n";
 
 export type HomeMode = "duel" | "teams" | "ffa" | "raid";
@@ -55,9 +56,8 @@ export type GateStatus =
   | "unavailable"
   | "session-replaced";
 /**
- * The front door: the pitch on the left and the account panel on the right.
- * Poster places still, decorative cutouts around the panel's outer stage,
- * keeping them outside its scrolling form (AccountUI.showAuth).
+ * The front door: the name on the left and the account panel in the middle,
+ * over the airship's deck with its crew on both sides (welcome-deck/).
  */
 export function welcomeGate(
   status: GateStatus,
@@ -79,7 +79,7 @@ export function welcomeGate(
             : status === "unavailable"
               ? `<div class="gate-wait" role="status"><p>${t("front.unavailable")}</p></div>`
               : "";
-  return `<section class="welcome-gate" aria-labelledby="gate-title"><div class="gate-backdrop" aria-hidden="true"></div><div class="gate-layout"><div class="gate-intro"><div class="gate-heading"><span class="gate-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><span class="gate-kicker">${t("front.kicker")}</span><h1 id="gate-title">${wordmark()}</h1>${invite ? `<p class="gate-invite">${t("front.invite", { room: `<b>${invite}</b>` })}</p>` : `<p class="gate-lead">${t("front.lead")}</p>`}</div>${parts.quick ?? ""}</div><div class="gate-account-stage"><div class="gate-action gate-action-voltkit" aria-hidden="true"></div><div class="gate-action gate-action-terradon" aria-hidden="true"></div><div class="gate-action gate-action-reaction" aria-hidden="true"></div><div class="gate-card" id="gate-auth">${panel}</div></div></div></section>`;
+  return `<section class="welcome-gate" aria-labelledby="gate-title">${welcomeDeck("sign-in")}<div class="gate-layout"><div class="gate-intro"><div class="gate-heading"><h1 id="gate-title">${wordmark()}</h1>${invite ? `<p class="gate-invite">${t("front.invite", { room: `<b>${invite}</b>` })}</p>` : ""}</div>${parts.quick ?? ""}</div><div class="gate-account-stage"><div class="gate-card" id="gate-auth">${panel}</div></div></div></section>`;
 }
 
 /** Start a room: the mode choice and Create button, for the hub's Play panel. */

@@ -41,6 +41,7 @@ import { closeScene } from "./story/story-shot";
 import { lastPage } from "./story/finale/last-page";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderRaidEnd } from "./battle/raid-match-end";
+import type { SpireViewer } from "./spire/viewer";
 import { renderStoryEnd } from "./battle/story-match-end";
 import { briefingKicker } from "./story/stage-label";
 import { stageWhy } from "./story/stage-why";
@@ -154,6 +155,8 @@ export function renderRaidUI(
   loadProgress?: () => Promise<RaidProgress>,
   journey?: Journey,
   arena?: ArenaLoad,
+  /** What your account knows of the Spire. */
+  viewer: SpireViewer = {},
 ) {
   const r = state.raid!;
   document.body.classList.toggle(
@@ -211,7 +214,7 @@ export function renderRaidUI(
   if (state.phase === "finished" && state.story)
     return renderStoryEnd(overlay, state, me.id, journey);
   if (state.phase === "finished")
-    return renderRaidEnd(overlay, state, me.id, journey);
+    return renderRaidEnd(overlay, state, me.id, journey, viewer);
   overlay.style.pointerEvents = "auto";
   let title = "",
     body = "",
@@ -219,7 +222,7 @@ export function renderRaidUI(
   // A Spire climb: its own briefing, blessing cards and results (a story
   // stage in a Spire room: its own briefing).
   const spire = r.spire
-    ? (storyFloorCard(state, me) ?? spireOverlay(state, me))
+    ? (storyFloorCard(state, me) ?? spireOverlay(state, me, viewer))
     : undefined;
   const kicker =
     spire?.kicker ??
@@ -266,9 +269,7 @@ export function renderRaidUI(
   const previousScroller =
     overlay.querySelector<HTMLElement>(".rc-body") ??
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
-    overlay.querySelector<HTMLElement>(
-      ".rites-screen > :is(.choice-cards, .raid-rite-options)",
-    ) ??
+    overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     previousCard;
   const scrollTop =
     overlay.dataset.raidPhase === state.phase
@@ -301,7 +302,7 @@ export function renderRaidUI(
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
-        ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${actions}</footer></div>`
+        ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : state.raid?.spire?.set ? " is-challenge" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${actions}</footer></div>`
         : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}">${kicker ? `<span class="eyebrow">${escape(kicker)}</span>` : ""}<h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.
@@ -315,9 +316,7 @@ export function renderRaidUI(
   const scroller =
     overlay.querySelector<HTMLElement>(".rc-body") ??
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
-    overlay.querySelector<HTMLElement>(
-      ".rites-screen > :is(.choice-cards, .raid-rite-options)",
-    ) ??
+    overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     card;
   if (replaced && guideExpanded) {
     const extra = overlay.querySelector<HTMLDetailsElement>(

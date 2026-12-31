@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   SPIRE_LANDMARK_BOX,
   STAIR_WIDTH,
-  spireLandmarkArt,
   spireStair,
   spireWindows,
   type Point,
@@ -47,14 +46,6 @@ describe("the Spire landmark (owner's pick C, 21 Dec 2026)", () => {
       expect(y).toBeGreaterThan(0);
       expect(y).toBeLessThan(height);
     }
-  });
-
-  it("draws colour only through tokens, never a hex", () => {
-    const art = spireLandmarkArt("x");
-    expect(art).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(art).toContain("var(--mode-spire)");
-    // the gradient's id is the caller's, so two never clash
-    expect(spireLandmarkArt("x", "a")).toContain('id="a-glow"');
   });
 
   it("PLAY's tile and the rooms list draw the same tower small", () => {

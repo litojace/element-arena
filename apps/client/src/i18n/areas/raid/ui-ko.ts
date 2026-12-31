@@ -522,6 +522,8 @@ const lines: Lines<typeof raidUi> = {
   "raid.cue.theTwin": "쌍둥이",
   "raid.cue.shortHold": "합선! 빔 위에서 버텨요! {on}/{all} 분담 중 · {n}초",
   "raid.cue.short": "합선! 굵은 빔 위에 같이 서요! {on}/{all} 올라섬 · {n}초",
+  "raid.cue.shortHoldAlone": "합선! 빔 위에서 버텨요! {n}초",
+  "raid.cue.shortAlone": "합선! 굵은 빔 위에 올라서요! {n}초",
   "raid.cue.mirrorDone": "미러 차지: 내 쌍둥이는 방전됐어요. 떨어져요 · {n}초",
   "raid.cue.mirror":
     "미러 차지: 나는 {sign}, {twin}({twinSign}) 때리기 {hits}/{need} · {n}초",
@@ -572,7 +574,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "산은 아직 우뚝 서 있어요",
   "raid.result.soloAgain": "같은 캐릭터로 같은 도전 · 의식은 새로 고르기",
   "raid.result.teamAgain": "{n}/{all} 준비 · 모두 확인하면 다시 도전",
-  "raid.result.exit": "메뉴로",
   "raid.result.change": "설정 바꾸기",
   "raid.result.changeLabel": "캐릭터나 도전 바꾸기",
   "raid.result.waiting": "기다리는 중…",

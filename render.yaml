@@ -46,6 +46,10 @@ services:
         sync: false
       - key: VITE_SITE_URL
         value: https://play.tussletails.com
+      # On the Terms and the privacy page (docs/terms-of-use.md). The build
+      # stops without it.
+      - key: LEGAL_NAME
+        sync: false
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION

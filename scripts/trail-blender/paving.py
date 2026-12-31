@@ -1,5 +1,5 @@
 """Stone underfoot: a landing of flags before a landmark, and cobbles along
-the road, slabs in courses, round floors."""
+the road, slabs in courses, bonded edges, round floors."""
 import numpy as np
 from scipy.spatial import Voronoi
 
@@ -9,32 +9,29 @@ from kinds import LITTLE, PAVING, THING
 F = np.float32
 
 
-def landing(terrain, x, back, wide, stone, steps=4, gap=0.02, index=PAVING):
+def landing(terrain, x, back, wide, stone, steps=0, up=0.045):
     """A paved landing round x, from a landmark's foot (`back`) to the road's
-    near edge, and the steps down from it. `stone(n)` gives its materials."""
-    front = float(terrain.road_y(x)) - float(terrain.road_half(x)) - 0.12
-    s = kit.Shape("landing")
-    rows = max(3, round((back + 0.4 - front) / 0.42))
-    deep = (back + 0.4 - front) / rows
-    for j in range(rows):
-        cols = round(wide / 0.52)
-        for i in range(cols + j % 2):
-            u0, u1 = max(0, i - 0.5 * (j % 2)) / cols, min(cols, i + 1 - 0.5 * (j % 2)) / cols
-            s.use(stone(s.rnd.randrange(2)))
-            s.box((x - wide / 2 + wide * (u0 + u1) / 2, front + deep * (j + 0.5), 0.012 + s.rnd.uniform(-0.008, 0.006)), (wide * (u1 - u0) - gap, deep - gap, 0.10), 0.016, (s.rnd.uniform(-0.006, 0.006), s.rnd.uniform(-0.006, 0.006), 0))
-    kit.stand(s.mesh(), (0, 0, 0), index=index)
+    far edge: the road itself runs on before it, so nobody takes it for a
+    wall across the way. `stone(n)` gives its materials; `steps` more lie
+    under it where it stands in water."""
+    far = lambda u: float(terrain.road_y(u)) + float(terrain.road_half(u))
+    half, back = lambda u: float(terrain.road_half(u)), back + 0.4
+    x0, x1 = x - wide / 2, x + wide / 2
+    flags(terrain, x0, x1, lambda u: half(u) + 0.02, lambda u: back - float(terrain.road_y(u)), max(2, round((back - far(x)) / 0.42)), 0.85, [stone(n) for n in range(3)], 47, 0.014, up, 0.12)
     f = kit.Shape("landing-steps")
     for k in range(steps):
-        n = round((wide + k * 0.3) / 0.6)
+        w, d = wide + 0.05 + k * 0.30, back - far(x) + k * 0.11
+        n = round(w / 0.6)
         for i in range(n):
-            f.use(stone(i + k))
-            f.box((x + ((i + 0.5) / n - 0.5) * (wide + 0.05 + k * 0.30), (front + back) / 2 - 0.05 - k * 0.11, -0.085 - k * 0.115), ((wide + 0.05 + k * 0.30) / n - 0.012, back - front + k * 0.22, 0.112), 0.014)
-    kit.stand(f.mesh(), (0, 0, 0), index=THING)
+            f.use(stone(i + k)).box((x + ((i + 0.5) / n - 0.5) * w, back - d / 2, -0.085 - k * 0.115), (w / n - 0.012, d, 0.112), 0.014)
+    if steps:
+        kit.stand(f.mesh(), (0, 0, 0), index=THING)
 
 
-def cobbles(terrain, x0, x1, stones, seed=41, size=0.215, gap=0.016, up=0.035):
+def cobbles(terrain, x0, x1, stones, seed=41, size=0.215, gap=0.016, up=0.035, keep=None):
     """Rounded stones fitted together from edge to edge of the road, between
-    x0 and x1. `stones` are the materials they are cut from."""
+    x0 and x1. `stones` are the materials they are cut from; `keep(x, y)` may
+    leave some out."""
     r = np.random.default_rng(seed)
     points, wide = [], size * 1.35  # seen squashed, so laid longer away from us
     for i, x in enumerate(np.arange(x0 - size, x1 + size, size)):
@@ -51,7 +48,7 @@ def cobbles(terrain, x0, x1, stones, seed=41, size=0.215, gap=0.016, up=0.035):
         x, y = points[k]
         ring = cells.vertices[corners]
         lo, hi = terrain.road_y(ring[:, 0]) - terrain.road_half(ring[:, 0]), terrain.road_y(ring[:, 0]) + terrain.road_half(ring[:, 0])
-        if np.any(np.abs(ring - (x, y)) > size * 3) or y < lo.min() - 0.05 or y > hi.max() + 0.05:
+        if np.any(np.abs(ring - (x, y)) > size * 3) or y < lo.min() - 0.05 or y > hi.max() + 0.05 or (keep and not keep(x, y)):
             continue
         ring[:, 1] = np.clip(ring[:, 1], lo + r.uniform(-0.05, 0.03), hi + r.uniform(-0.03, 0.05))
         ring[:, 0] = np.clip(ring[:, 0], x0 - r.uniform(0, 0.14), x1 + r.uniform(0, 0.14))
@@ -96,6 +93,19 @@ def flags(terrain, x0, x1, low, high, courses, long, stones, seed=43, gap=0.010,
             s.use(stones[int(r.integers(len(stones)))])
             faces = [(8, 9, 10, 11)] + [(k + i, k + (i + 1) % 4, k + 4 + (i + 1) % 4, k + 4 + i) for k in (0, 4) for i in range(4)]
             s.add(low_ + mid + high_, faces)
+    kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
+
+
+def quoins(terrain, x, side, low, high, courses, stones, reach=(0.14, 0.44), seed=49, gap=0.012, up=0.045):
+    """The edge of a floor at `x`, toward the west (-1) or the east (1): a
+    long stone and a short one by turns, bonded into the paving on both sides.
+    `low` and `high` are how far off it runs."""
+    r = np.random.default_rng(seed)
+    s, deep = kit.Shape("quoins", seed), (high - low) / courses
+    for j in range(courses):
+        out, back = reach[j % 2] + float(r.uniform(-0.03, 0.03)), reach[(j + 1) % 2]
+        s.use(stones[int(r.integers(len(stones)))])
+        s.box((x + side * (out - back) / 2, low + (j + 0.5) * deep, up - 0.04), (out + back, deep - gap, 0.08), 0.012)
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 

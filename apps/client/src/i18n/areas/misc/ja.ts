@@ -106,7 +106,7 @@ const lines: Lines<typeof misc> = {
   "misc.rank.placed": "ランク決定：{rank}。{tier}の称号はずっとあなたのもの。",
   "misc.rank.newTier": "新ティア：{tier}！称号とシールドをゲット。",
   "misc.rank.newTierCoins":
-    "新ティア：{tier}！称号と{coins}コインとシールドをゲット。",
+    "新ティア：{tier}！称号と[coins]{coins}コイン[/coins]とシールドをゲット。",
   "misc.rank.up": "ランクアップ！今は{rank}だよ。",
 
   "misc.share.lastStanding": "最後まで生き残った！",

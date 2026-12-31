@@ -652,8 +652,9 @@ export const RAID_ATTACKS: Record<
   "short-circuit": {
     name: "Short Circuit",
     view: "court",
-    tip: "The twins overcharge their link: a thick beam that can't be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
-    summary: "Stand on the overcharged beam together to share the shock.",
+    tip: "The twins overcharge their link: a thick beam that can't be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together. (Alone: stand on it by yourself, the shock is a small one.)",
+    summary:
+      "Get on the overcharged beam: whoever stands on it splits the shock.",
   },
   "umbral-prism": {
     name: "Umbral Prism",
@@ -725,6 +726,8 @@ export const GRUMBLECRAG = {
   charge: {
     damage: 28,
     width: 80,
+    /** How near the charging boss's middle still hits (px). */
+    reach: 100,
     delay: 1.6,
     lock: 0.95,
     speed: 700,

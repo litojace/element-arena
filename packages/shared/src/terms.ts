@@ -3,10 +3,10 @@ import { z } from "zod";
 /**
  * The Terms page in force: the day it took effect ("2027-01-15"), or null
  * while there is none. Null: nothing asks players to agree, and nothing
- * links to the page (docs/coin-packs-store-drafts.md, "To publish it").
+ * links to the page (docs/terms-of-use.md, "To publish it").
  * A new day, for a change that matters, asks everyone again.
  */
-export const TERMS_VERSION: string | null = null;
+export const TERMS_VERSION: string | null = "2026-12-31";
 
 /** GET: a TermsStanding. POST: a yes to the version in force. */
 export const TERMS_API = "/api/account/terms";

@@ -169,15 +169,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.shards.gainedOne": "+1 공허의 조각 · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} 공허의 조각 · {fighter} {have}/{need}: 신화 해금 준비 완료",
-  "welcome.rival.beat": "라이벌을 이겼어요! 코인 +{coins}",
+  "welcome.rival.beat": "라이벌을 이겼어요! [coins]코인 +{coins}[/coins]",
   "welcome.cup.points": "컵 점수 +{got} · 이번 주말 {points}점",
-  "welcome.cup.prize": "주말 컵: {place}위 · 코인 +{coins}",
+  "welcome.cup.prize": "주말 컵: {place}위 · [coins]코인 +{coins}[/coins]",
   "welcome.cup.prizeShards":
-    "주말 컵: {place}위 · 코인 +{coins}, 공허의 조각 +{shards}",
+    "주말 컵: {place}위 · [coins]코인 +{coins}[/coins], 공허의 조각 +{shards}",
   "welcome.cup.prizeChampion":
-    "주말 컵 우승! 코인 +{coins}, 공허의 조각 +{shards}, 컵 프레임도 내 거",
-  "welcome.bounty.claimed": "현상금 획득: 코인 +{coins}",
-  "welcome.bounty.onYou": "{wins}연승! 현상금이 걸렸어요: 코인 {coins}개",
+    "주말 컵 우승! [coins]코인 +{coins}[/coins], 공허의 조각 +{shards}, 컵 프레임도 내 거",
+  "welcome.bounty.claimed": "현상금 획득: [coins]코인 +{coins}[/coins]",
+  "welcome.bounty.onYou":
+    "{wins}연승! 현상금이 걸렸어요: [coins]코인 {coins}[/coins]개",
   "welcome.guide.title": "시작 가이드",
   "welcome.guide.kicker": "{count}/{total}",
   "welcome.guide.cardKicker": "시작 가이드 · {count}/{total}",

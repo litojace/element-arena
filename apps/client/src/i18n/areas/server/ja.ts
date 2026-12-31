@@ -152,6 +152,12 @@ const lines: Lines<typeof server> = {
   "server.raid.practice":
     "ボス練習はもう使えないよ。ゲームを再読み込みしてね。",
   "server.raid.spireSaved": "ゾーン1より上に登るには保存された進行が必要だよ。",
+  "server.raid.weekOver":
+    "新しい週が始まったよ。部屋を出て、新しいチャレンジを開いてね。",
+  "server.raid.weeklySaved":
+    "ハードには保存された進行が必要だよ。少し待ってからもう一度試してね。",
+  "server.raid.weeklyHard":
+    "ハードで遊ぶには、全員がフロア{floor}をクリアしている必要があるよ。",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "ストーリーモードはまだ開いてないよ。",

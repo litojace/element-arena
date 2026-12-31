@@ -94,17 +94,12 @@ battle canvas, which no look touches) and the frame-rate profiles
 - Every selector sits under `:root[data-ui="poster"]`; no `backdrop-filter`
   but `none` and no animation that runs for ever (`tests/unit/ui-theme.test.ts`
   checks all three).
-  - **One exception, by the owner's leave (27 Nov 2026):** the title
-    screen's sunburst turns once in 100 s (`poster-cover-turn` in
-    `onboarding.css`), "to feel alive". It is allowed because it cannot
-    reach a fight or a screen you read: it runs on the title screen only
-    (never behind the sign-in form), on a layer of its own that the
-    compositor rotates without drawing it again, and it is gone with the
-    title screen, which leaves the page before the Lobby. It stops with
-    Settings → Reduce motion and on Low graphics
-    (`ui/light-effects.css`). The unit test names this one animation and
-    fails on any other; `tests/visual/poster-title.spec.ts` checks where it
-    runs and where it stops.
+  - **The front door's airship, by the owner's ask (29 Dec 2026):** the
+    clouds and the ship behind the title and the forms loop in one rule
+    (`welcome-deck.css`, [welcome-deck.md](welcome-deck.md)). It took the
+    place of the sunburst's turn (27 Nov). It cannot reach a fight: it
+    leaves the page before the Lobby. Nobody aboard moves. It stops with Settings → Reduce motion and on Low graphics.
+    `tests/visual/welcome-deck.spec.ts` checks where it runs and stops.
   - **A second motion that never ends, also by the owner's leave (27 Nov
     2026):** the glint on the Lobby's PLAY and the title's "Tap to start",
     a hard-edged bar of light that crosses the button behind its word about
@@ -126,8 +121,7 @@ battle canvas, which no look touches) and the frame-rate profiles
     frame, through its still part too) and 642 and 1,799 on the title's
     prompt. In the Lobby on High graphics the fighter already keeps the
     main thread busy and the glint adds about 190 drawn frames in 30 s
-    either way; on the title the sunburst already draws every frame and the
-    glint adds nothing measurable. On Low graphics and with Reduce motion,
+    either way; on the title the scene behind already draws every frame. On Low graphics and with Reduce motion,
     the only settings where those screens rest, there is no glint.
   - **The Lobby's den, by the owner's leave (4 Dec 2026):** "làm chi tiết
     và sinh động hơn nữa" (more detailed and lively). Each den's moving
@@ -158,6 +152,13 @@ battle canvas, which no look touches) and the frame-rate profiles
     (`themes/poster/story-card.css`, one endless rule). It pauses while the
     Lobby is hidden whole (`is-away`); Reduce motion and Low graphics hold
     it lit. `tests/visual/story-intro.spec.ts`; docs/story-introduction.md.
+  - **The story's painted world (29 Dec 2026):** part of the owner's brief
+    for the map. While it shows, clouds and their shadows drift, the water
+    glints, smoke rises and the eighth land's mist moves, each fading in and
+    out, only transform and opacity (`themes/poster/story-world.css`, one
+    endless rule). Reduce motion and Low graphics hold it still
+    (`.is-still`), and it leaves the page with the map.
+    docs/story-world-map.md.
   - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
     cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
     tab's stage pet moves part by part for as long as the stage shows:
@@ -283,9 +284,8 @@ game was yellow):
     The 1 px edge of `--bare-word-edge` is not enough for this: keep cream
     or gold words on a light scene to that 2 px outline
     (`--bare-word-halo`: the names of Prismell's Turn mirror and Look away
-    on her pale marble). And the
-    title cover's server line is ink words with no chip (on the gold
-    rays). On a dark scene the cream recipe holds: the Shop stage's Hold
+    on her pale marble). The
+    title's server line and hint are cream words with it, no chip. On a dark scene the cream recipe holds: the Shop stage's Hold
     to compare is a bare icon and word.
   - **One recipe** (`tokens.css`): `--bare-ink` (cream), `--bare-hot`
     (gold), `--bare-icon-edge` (the outline, a `filter` for an icon),
@@ -447,6 +447,14 @@ game was yellow):
   (`hub-art/icons.ts`) and its lucky coin orb (`plaza-gifts.ts`). A new
   coin uses one of these, never an emoji or a coin of its own. (A skin
   effect's coin-shaped particles are sparks, not this icon.)
+- **A notice of coins shows the coin** (owner, 30 Dec: "nên có thêm icon
+  coin vô cho sinh động"): a line that pays or names coins (a toast, a
+  catch's card, a result's medal) marks its amount and word in every
+  language, `[coins]+{coins} coins[/coins]`, and `coinWords()`
+  (`ui/coin-words.ts`; `toast()` calls it) draws the coin, then the amount
+  in the coins' gold. The word stays for screen readers. On a toast and a
+  catch's card the coin drops in with one turn; Reduce motion: still.
+  What you lack ("You need 300 more coins") stays in words.
 - **Tabs a finger can't miss:** a tab's box is its touch target, so a
   slanted or inset block draws inside the box rather than moving it. A tab
   row's 2 px between tabs is covered by each tab's invisible reach (a

@@ -128,8 +128,6 @@ export function createFishBook(deps: FishBookDeps) {
     guideRoot = part("#pz-fishbook-guide");
   let tab: Tab = "fish",
     filter: Filter = "all",
-    /** A title on its way to being worn: one ask at a time. */
-    wearing = false,
     /** Built the first time its tab opens. */
     guide: GuideView | null = null;
 
@@ -203,17 +201,17 @@ export function createFishBook(deps: FishBookDeps) {
   }
   async function wear(id: string) {
     const x = PLAZA_FISH_TITLES.find((x) => x.id === id);
-    if (!x || wearing || !deps.wearTitle || deps.wornTitle?.() === x.name)
-      return;
-    wearing = true;
+    if (!x || !deps.wearTitle || deps.wornTitle?.() === x.name) return;
     try {
-      await deps.wearTitle(x.name);
+      const saving = deps.wearTitle(x.name);
+      // On at once; the server hears of it behind that.
+      render();
+      await saving;
       deps.toast(t("players.titles.on"));
     } catch (error) {
       console.warn(`Fish book: couldn't wear the title "${x.name}"`, error);
       deps.toast(t("plaza.fish.wearFailed"));
     } finally {
-      wearing = false;
       render();
     }
   }

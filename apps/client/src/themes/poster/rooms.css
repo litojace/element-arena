@@ -58,6 +58,11 @@
 :root[data-ui="poster"] .rooms-unranked[hidden] {
   display: none;
 }
+/* Two things in the head, not PLAY's three: in its three columns the tools
+   stood in the middle, and the close far from the sheet's corner. */
+:root[data-ui="poster"] .rooms-sheet > .pm-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 :root[data-ui="poster"] .rooms-head-tools {
   display: flex;
   gap: 12px;

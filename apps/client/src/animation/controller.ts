@@ -70,6 +70,8 @@ export interface AnimationPose {
   oneFrame?: boolean;
   /** Low graphics: entrances and finales without their extras. */
   plain?: boolean;
+  /** Without a worn scene's furthest row (battle-quality.ts, backRows). */
+  noBackRow?: boolean;
   hp: number;
   speed: number;
   angle: number;

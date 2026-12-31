@@ -383,7 +383,8 @@ export class FighterRig {
   /**
    * On the results' stage a move that goes aside takes the ground under it
    * along: here the skin's effects, floor rings among them, and the caller's
-   * shadow and aura (by `aside`). Elsewhere they stay where it stands.
+   * shadow and aura (by `aside`). Elsewhere they stay where it stands. A
+   * scene stands still everywhere (FxContext.standX).
    */
   groundFollows = false;
   private lastProgress = 0;
@@ -2337,6 +2338,7 @@ export class FighterRig {
         emit: (p) => this.emit(p),
         chance: (rate, d) => this.chance(rate, d),
         x: this.groundFollows ? x + this.aside * sc : x,
+        standX: x,
         y,
         headX: top.x,
         headY: top.y,
@@ -2446,6 +2448,7 @@ export class FighterRig {
         t,
         this.groundFlat,
         pose.plain,
+        pose.noBackRow,
       );
     this.fxState = state;
     // ---- Update and draw particles.

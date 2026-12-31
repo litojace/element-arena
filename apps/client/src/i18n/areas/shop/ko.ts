@@ -1295,6 +1295,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "7층 등대가 한 층씩 불을 밝히고, 빛줄기가 하늘을 쓱 훑어요. Spire 70층을 깨면 받아요",
   "shop.title.weekend-champion": "주말 챔피언",
+  "shop.title.rule-bender": "룰 브레이커",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
   "shop.title.specialist": "스페셜리스트",
@@ -1325,7 +1326,8 @@ const lines: Lines<typeof shop> = {
     "먼저 계정을 저장하세요. 그래야 팩을 잃어버리지 않아요.",
   "shop.store.busy": "스토어와 연결 중…",
   "shop.founder.pending": "승인 대기 중이에요. 승인되면 바로 여기로 와요.",
-  "shop.founder.done": "창립 팩 해금! 코인 {coins}개가 도착했어요.",
+  "shop.founder.done":
+    "창립 팩 해금! [coins]코인 {coins}[/coins]개가 도착했어요.",
   "shop.founder.restored": "창립 팩이 돌아왔어요.",
   "shop.founder.nothing": "이 스토어 계정에는 창립 팩이 없어요.",
   "shop.store.failed":
@@ -1344,7 +1346,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base}코인에 보너스 {bonus}코인, 모두 {total}코인",
   "shop.coins.back": "뒤로",
   "shop.coins.get": "코인 구매",
-  "shop.coins.landed": "코인 {coins}개가 도착했어요. 짤랑!",
+  "shop.coins.landed": "[coins]코인 {coins}[/coins]개가 도착했어요. 짤랑!",
   "shop.coins.guest":
     "먼저 계정을 저장하세요. 그래야 코인을 잃어버리지 않아요.",
   "shop.coins.pending": "승인 대기 중이에요. 승인되면 코인이 바로 여기로 와요.",

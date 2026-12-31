@@ -78,6 +78,7 @@ import {
   RAID,
   raidOpeningLine,
   STORM_TWINS as S,
+  ascendantStormTwinsLonePattern,
   ascendantStormTwinsPattern,
   isAscendant,
   stormSegmentDistance,
@@ -173,16 +174,19 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
     }
     protected override pattern() {
       if (!this.twinsAscendant()) return super.pattern();
-      return ascendantStormTwinsPattern(this.raid.phase);
+      return this.raid.partySize === 1
+        ? ascendantStormTwinsLonePattern(this.raid.phase)
+        : ascendantStormTwinsPattern(this.raid.phase);
     }
     /** Tighter rhythm by chapter, and per extra raider. */
     protected override cadence() {
       const base = super.cadence();
       if (!this.twinsAscendant() || !this.smart()) return base;
-      const extra = Math.max(0, this.raid.partySize - 1);
+      const extra = Math.max(0, this.raid.partySize - 1),
+        pace = extra ? A.cadence : A.aloneCadence;
       return (
         base *
-        A.cadence[Math.max(0, Math.min(2, this.raid.phase - 1))] *
+        pace[Math.max(0, Math.min(2, this.raid.phase - 1))] *
         (1 - A.partyCadence * extra)
       );
     }
@@ -197,12 +201,23 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         aloneHit(A.aloneHits, this.raid.partySize, this.hitBy)
       );
     }
-    /** Mirror Charge and Short Circuit keep their fitted lengths. */
+    /**
+     * Mirror Charge and Short Circuit keep their fitted lengths; some others
+     * warn a raider who came alone for less (`aloneWindup`).
+     */
     protected override telegraph(kind: RaidAttack, seconds: number) {
-      return this.twinsAscendant() &&
-        (kind === "mirror-charge" || kind === "short-circuit")
-        ? seconds
-        : super.telegraph(kind, seconds);
+      if (!this.twinsAscendant()) return super.telegraph(kind, seconds);
+      if (kind === "mirror-charge" || kind === "short-circuit") return seconds;
+      return (
+        (this.raid.partySize === 1 && A.aloneWindup[kind]) ||
+        super.telegraph(kind, seconds)
+      );
+    }
+    /** A rush aims as far ahead as its own warning lasts. */
+    protected override rushLead() {
+      return this.twinsAscendant()
+        ? this.telegraph("twin-rush", S.rush.delay)
+        : super.rushLead();
     }
 
     // ---------------------------------------------------------- The court
@@ -943,7 +958,10 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         { casterId: a.id, teach, sharers: 0 },
       );
       this.twinReads.shorts++;
-      r.message = "Short Circuit! Stand on the thick beam together.";
+      r.message =
+        r.partySize === 1
+          ? "Short Circuit! Stand on the thick beam."
+          : "Short Circuit! Stand on the thick beam together.";
       return w;
     }
     /** It fires: those on it share the shock; nobody, and it arcs over the court. */
@@ -953,7 +971,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       if (!a || !b) return;
       const alive = this.heroes().filter((p) => p.hp > 0);
       const on = alive.filter((p) => onShort(w, p));
-      const each = shortShare(on.length, alive.length);
+      const each = shortShare(on.length, alive.length, r.partySize);
       this.hitBy = "short-circuit";
       for (const p of on.length ? on : alive) this.damage(p, each, a.id);
       this.hitBy = undefined;
@@ -985,7 +1003,11 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
           ? `${on.length} raiders share the Short Circuit!`
           : `${on[0].name} takes the Short Circuit alone!`;
       // A shared shock: a static field where its sharers stood.
-      if (this.smart() && r.phase >= A.combosFrom.short && on.length >= 2) {
+      if (
+        this.smart() &&
+        r.phase >= A.combosFrom.short &&
+        (on.length >= 2 || r.partySize === 1)
+      ) {
         const c = {
           x: on.reduce((s, p) => s + p.x, 0) / on.length,
           y: on.reduce((s, p) => s + p.y, 0) / on.length,

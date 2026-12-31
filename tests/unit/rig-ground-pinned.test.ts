@@ -8,6 +8,15 @@ import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { fxGroundY } from "../../apps/client/src/skins/fx-ground";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import {
+  LEGEND_VICTORIES,
+  skinVictory,
+} from "../../apps/client/src/skins/legend-victories";
+import {
+  goldScene,
+  voidScene,
+} from "../../apps/client/src/skins/mythic-moments";
+import { ownScene } from "../../apps/client/src/skins/own-scene";
 import { rigGroundDrop } from "../../apps/client/src/ground";
 import { fakeChildren } from "./fake-children";
 
@@ -398,6 +407,20 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
   });
 });
 
+/** The scene a skin wins with, its drawing watched. */
+function ownSceneDrawn(skin: string) {
+  const { goldmend } = SKIN_ART[skin],
+    legend = skinVictory(skin),
+    scene = legend
+      ? LEGEND_VICTORIES[legend]
+      : goldmend
+        ? goldScene("victory")
+        : voidScene("victory");
+  return {
+    draw: vi.spyOn(scene as { draw: (...a: unknown[]) => void }, "draw"),
+  };
+}
+
 describe("on the results' stage", () => {
   const look = { skin: "voltkit-goldmend", stage: 3 };
   /** The skin's ground in the middle of Voltkit's sideways hops. */
@@ -419,6 +442,32 @@ describe("on the results' stage", () => {
   it("anywhere else the ground stays where it stands", () => {
     expect(hop(false).x).toBe(0);
   });
+  it.each(
+    CHAMPION_SKINS.filter((s) => ownScene("victory", s.id)).map((s) => [
+      s.id,
+      s.champion,
+    ]),
+  )(
+    "the victory scene %s brings stands still while its winner hops",
+    (skin, id) => {
+      const { draw } = ownSceneDrawn(skin),
+        look = { skin, stage: 3 },
+        rig = rigFor(id, look),
+        at: number[] = [];
+      draw.mockImplementation((...a: unknown[]) => {
+        at.push(a.find((v) => typeof v === "number") as number);
+      });
+      rig.groundFollows = true;
+      for (const now of [5000, 5016])
+        rig.render(basePose(look), X, Y, now, 1, false, shadowY(id));
+      rig.trigger("victory", 5016, Infinity);
+      for (let now = 5032; now < 8000; now += 16)
+        rig.render(basePose(look), X, Y, now, 1, false, shadowY(id));
+      draw.mockRestore();
+      expect(at.length).toBeGreaterThan(50);
+      expect(Math.max(...at.map((x) => Math.abs(x - X)))).toBe(0);
+    },
+  );
   it("Duskveil's wisps circle clear of a beaten mouth", () => {
     // The lowest its mouth hangs, over a wisp's glow: rig units above the
     // feet line's origin.

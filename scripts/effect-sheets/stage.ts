@@ -101,6 +101,25 @@ export function castSeats(
   ];
 }
 
+/**
+ * Auto stays at the level it learned. It judges a device by its frame times,
+ * and `step` moves the page's clock 30 frames a second: slow to Auto, which
+ * left Medium for Low part way through a long measurement.
+ */
+async function holdLevel(page: Page) {
+  await page.evaluate(async () => {
+    const url = (window as any)
+      .__loaded()
+      .find((name: string) => /\/battle-quality\.ts(\?|$)/.test(name));
+    if (!url) throw new Error("holdLevel: battle-quality.ts was not loaded");
+    const { BattleQualityGovernor } = await import(url);
+    BattleQualityGovernor.prototype.frame = () => undefined;
+  });
+}
+/** The level Auto last settled on in this page (it writes each change). */
+export const learnedLevel = (page: Page) =>
+  page.evaluate(() => localStorage.getItem("ea-battle-quality"));
+
 /** `baseURL`: another checkout's harness (default: this one's). */
 export async function openMatch(
   browser: Browser,
@@ -117,7 +136,17 @@ export async function openMatch(
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await page.addInitScript(
     ([graphics, reduced]) => {
-      localStorage.setItem("ea-graphics", graphics as string);
+      // Medium is only ever Auto's choice: let it have learned it, as a phone
+      // that settled there keeps it.
+      if (graphics === "medium") {
+        (window as any).__graphicsAuto = true;
+        localStorage.setItem("ea-battle-learned", "2");
+        localStorage.setItem("ea-battle-quality", "medium");
+        localStorage.setItem(
+          "ea-battle-ceiling",
+          JSON.stringify({ level: "medium", at: Date.now() }),
+        );
+      } else localStorage.setItem("ea-graphics", graphics as string);
       if (reduced) localStorage.setItem("ea-reduce-motion", "on");
     },
     [process.env.GRAPHICS ?? "high", process.env.MOTION === "reduced"] as const,
@@ -141,6 +170,7 @@ export async function openMatch(
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  if (process.env.GRAPHICS === "medium") await holdLevel(page);
   if (!process.env.HUD) await page.addStyleTag({ content: HIDE_HUD });
   return page;
 }
@@ -222,13 +252,13 @@ export async function seat(
     ? wanted
     : [...wanted, { ...FOE, dx: FOE_AT[0] - at[0]!, dy: FOE_AT[1] - at[1]! }];
   await page.evaluate(
-    async ({ seats, court, at, facing, fps }) => {
+    async ({ seats, court, at, facing, fps, called }) => {
       const w = window as any;
       const m = await import("/rooms.ts" as string);
       const a = new m.Arena("PVP123", "teams");
       // Carry on the event numbering (the client skips events it has passed).
       a.serial = w.__arena?.serial ?? 0;
-      for (const s of seats) a.add(s.id, s.id, s.champion);
+      for (const s of seats) a.add(s.id, called ?? s.id, s.champion);
       a.start();
       a.arenaId = court;
       a.phase = "playing";
@@ -313,7 +343,7 @@ export async function seat(
         w.__push();
       };
     },
-    { seats, court, at, facing: FACING, fps: FPS },
+    { seats, court, at, facing: FACING, fps: FPS, called: process.env.CALLED },
   );
   // The fighters' art loads in real time.
   for (let i = 0; i < 3; i++) {

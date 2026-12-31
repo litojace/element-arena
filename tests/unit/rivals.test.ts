@@ -46,10 +46,10 @@ describe("the news after a match", () => {
   const at = (rivalToday?: number) => ({ rivalToday }) as Economy;
   it("says when you beat a rival, with the coins", () => {
     expect(rivalNews(at(0), at(RIVAL.coins))).toBe(
-      `You beat a rival! +${RIVAL.coins} coins`,
+      `You beat a rival! [coins]+${RIVAL.coins} coins[/coins]`,
     );
     expect(rivalNews(at(), at(RIVAL.coins))).toBe(
-      `You beat a rival! +${RIVAL.coins} coins`,
+      `You beat a rival! [coins]+${RIVAL.coins} coins[/coins]`,
     );
   });
   it("stays quiet otherwise (first load, nothing new)", () => {

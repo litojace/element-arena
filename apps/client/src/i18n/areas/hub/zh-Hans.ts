@@ -282,7 +282,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "今日的礼物在大厅等你：{gift}",
   "hub.honor": "👏 {from} 说了 GG：获赞 +1（{n}）",
   "hub.honor.next":
-    "👏 {from} 说了 GG：获赞 +1（{n}）· 再得 {left} 个赞换 {coins} 金币",
+    "👏 {from} 说了 GG：获赞 +1（{n}）· 再得 {left} 个赞换 [coins]{coins} 金币[/coins]",
   "hub.honor.someone": "一位玩家",
   "hub.achievement": "成就解锁：{name}。这个称号归你啦，快戴上。",
   "hub.room.mode.raid": "首领团本",

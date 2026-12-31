@@ -56,11 +56,16 @@ async function openMap(page: Page) {
   await page.locator('.play-modes [data-play="story"]').click();
   // The world draws once the story's state has answered (world-map.ts):
   // a region tapped before that is no tap, and the map's own chapter opens.
+  // (The map's screens are downloaded on the first tap: load-screens.ts.)
   await expect(page.locator('[data-wm-region="1"]')).toBeVisible();
   await openChapter1(page);
 }
 /** From the world to chapter 1's trail (tapping the region already picked opens it). */
 async function openChapter1(page: Page) {
+  // The world draws once the story's state has answered (world-map.ts), and
+  // behind the clouds on the way back from a trail (world-flight.ts): a
+  // region tapped before that is no tap, and the map's own chapter opens.
+  await expect(page.locator('[data-wm-region="1"]')).toBeVisible();
   await page
     .locator('[data-wm-region="1"]:not(.is-picked)')
     .evaluateAll((e) => (e as HTMLElement[]).forEach((r) => r.click()));
@@ -151,7 +156,8 @@ test("a stop the player picked first is not covered by the comic", async ({
   page,
 }) => {
   await openTrail(page, MAIN.length, LAST);
-  // Picked while the trail is still arriving.
+  // Picked while the trail is still arriving, the clouds just parting.
+  await expect(page.locator(`[data-wm-stop="${KEEPER}"]`)).toBeVisible();
   await page.focus(`[data-wm-stop="${KEEPER}"]`);
   await page.keyboard.press("Enter");
   await expect(page.locator(`[data-wm-play="${KEEPER}"]`)).toBeVisible();
