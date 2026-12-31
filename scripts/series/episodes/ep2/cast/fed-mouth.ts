@@ -14,7 +14,13 @@ interface Opening {
   spoon: number;
 }
 /** Shut, as its smile is, and wide open. */
-const SHUT: Opening = { wide: 5.8, corner: 0, upper: 2, lower: 1.7, spoon: 1 },
+const SHUT: Opening = {
+    wide: 5.8,
+    corner: 0,
+    upper: 2,
+    lower: 1.1,
+    spoon: -0.5,
+  },
   WIDE: Opening = { wide: 9, corner: -1, upper: -5, lower: 15.5, spoon: 6.6 };
 const INK = "#4a2114",
   /** Its line, open and shut, as wide as its other mouths' (talking-heads.ts). */

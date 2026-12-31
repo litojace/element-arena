@@ -48,7 +48,7 @@ export function eatsFromSpoon(
   const near = atMouth(t, bite),
     now = t < bite.closes ? before : after,
     opens = mix(bite.up, bite.there, 0.4),
-    gone = bite.leaves + SLIDES + 0.03,
+    gone = bite.leaves + SLIDES,
     fed = t > opens && t < gone,
     mouth: Mouth = fed ? "fed" : "shut",
     // (It gives way to the bowl once more as that comes out.)

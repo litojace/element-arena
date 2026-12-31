@@ -30,7 +30,7 @@ const MOUTH = { x: 0, y: 5.2 } as const;
 /** In cm: from its grip to its tip, and how much of that goes in: only its thin
  *  handle stays out. */
 const LONG = 40,
-  GOES_IN = 23;
+  GOES_IN = 25;
 /** Its open side up, so that what lies in it stays there: we see its edge. */
 const LEVEL = -98;
 const DEG = 180 / Math.PI;

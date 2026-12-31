@@ -90,11 +90,12 @@ const PATS = [1.3, 1.95] as const,
 /** Down off the bench's end, feet first, and it looks at the box: oh. */
 /** First it takes its spoon along: a hop to it, down, and it has it. */
 const TAKES = {
-    ...{ hops: 0.4, there: 0.66, from: 0.72, on: 0.94, has: 1 },
+    ...{ hops: 0.4, there: 0.66, from: 0.74, on: 0.94, has: 1 },
     /** Up with it, and it hangs from the paw. */
     up: 1.24,
   } as const,
-  DOWN_TO_IT = { upper: 34, fore: 10 },
+  /** (Off its hip and out first: straight down it would cross its flank.) */
+  OUT_TO_IT = { upper: 60, fore: 12 },
   HANGS_FROM = {
     paw: { upper: 34, fore: 44 },
     spoon: { arm: "armL", turn: -150 },
@@ -146,7 +147,7 @@ const freeArms = (t: number) =>
     [
       { at: -1, arms: IS_PROUD.arms ?? [] },
       { at: 0.3, arms: both(FRONT.hip), over: 0.3 },
-      { at: TAKES.from, arms: both(DOWN_TO_IT, FRONT.hip), over: 0.2 },
+      { at: 0.56, arms: both(OUT_TO_IT, FRONT.hip), over: 0.18 },
       { at: TAKES.has, arms: both(HANGS_FROM.paw, offItsHip(t)), over: 0.24 },
     ],
     t,
