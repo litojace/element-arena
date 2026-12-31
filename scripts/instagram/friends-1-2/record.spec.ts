@@ -12,8 +12,7 @@
  * under that height until then.
  */
 import { test } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
+import { mkdirSync, writeFileSync } from "node:fs";
 import {
   createRoom,
   openLobby,
@@ -26,8 +25,11 @@ import { showSteered, steerCamera } from "../../app-store/preview/battles";
 import { FPS, freezeClock, step, Clip } from "../../app-store/preview/film";
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { camera } from "./camera";
+import { FILM_PATCHES } from "./film-patches";
+import { BLOW, CARD } from "./plan";
+import { readTake } from "./take";
 
-const { TAKE = "", OUT = "", STILLS, SWAP } = process.env;
+const { TAKE = "", OUT = "", STILLS } = process.env;
 const BELOW = process.env.BELOW?.split(",");
 const FROM = Number(process.env.FROM ?? 0),
   TO = Number(process.env.TO ?? 5);
@@ -44,20 +46,6 @@ const FILM_CSS = `
   .battle-nameplate.team-enemy .player-name,
   .battle-nameplate.team-enemy .player-title { display: none !important; }
 `;
-
-const read = (path: string) => {
-  let text: string;
-  try {
-    text = gunzipSync(readFileSync(`${path}.gz`)).toString();
-  } catch {
-    text = readFileSync(path, "utf8");
-  }
-  return JSON.parse(
-    SWAP
-      ? text.replace(/"(me|p2)"/g, (_, id) => (id === "me" ? '"p2"' : '"me"'))
-      : text,
-  );
-};
 
 /**
  * The seconds after the win: the server sends nothing new, but its last
@@ -79,8 +67,8 @@ function afterWin(last: any, frames: number) {
 }
 
 test("film", async ({ browser }) => {
-  const snaps: any[] = read(`${TAKE}.json`);
-  const where: Spot[][] = read(`${TAKE}-spots.json`);
+  const snaps: any[] = readTake(`${TAKE}.json`);
+  const where: Spot[][] = readTake(`${TAKE}-spots.json`);
   // Won with friends on 15 days (docs/party-wins.md): worn by the seat filmed.
   for (const s of snaps)
     for (const p of s.players)
@@ -92,6 +80,8 @@ test("film", async ({ browser }) => {
   const cams = camera(
     [...where, ...held],
     won,
+    Math.round(CARD * FPS),
+    { from: BLOW.from * FPS, to: BLOW.to * FPS },
     BELOW
       ? { top: Number(BELOW[0]), frame: Number(BELOW[1]) * FPS }
       : undefined,
@@ -106,7 +96,7 @@ test("film", async ({ browser }) => {
   const page = await context.newPage();
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await player(page);
-  await steerCamera(page);
+  await steerCamera(page, FILM_PATCHES);
   await page.clock.install();
   await openLobby(page);
   const floor = snaps[0].raid.spire?.floor ?? 9;

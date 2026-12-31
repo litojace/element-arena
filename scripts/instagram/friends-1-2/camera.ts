@@ -20,9 +20,16 @@ const FPS = 30;
  * and at the end of the push in on the High Five. */
 const CLOSE = 350;
 const WIDEST = 700;
-const PUSHED = 260;
+const PUSHED = 300;
 /** Seconds the push in takes. */
-const PUSH = 2;
+const PUSH = 1.6;
+/** World units a second the frame keeps closing by after a move, so the
+ * picture never stands while the friends hold their last pose. */
+const DRIFT = 4;
+/** World units across under the end card: the friends cheer in the top third,
+ * clear of it. And the seconds the camera takes to ease out there. */
+const CARD = 535;
+const OUT = 1.4;
 /** The widest an Echo is let in for: past it, the friends come first. */
 const FOES = 520;
 /** Room each side of a fighter for its body, name and health bar. */
@@ -49,12 +56,28 @@ function smooth(list: number[]) {
   });
 }
 
+/** A blow to show whole: from and to (frames), every Echo in the picture. */
+export type Blow = { from: number; to: number };
+
 /** Keeps the picture's top edge below `top` (world units) until `frame`. */
 export type Below = { top: number; frame: number };
 
+const ease = (t: number) => {
+  const k = Math.max(0, Math.min(1, t));
+  return k * k * (3 - 2 * k);
+};
+
 /** `won`: the frame the climb is won on; the winners' victory plays from it.
+ * `card`: the frame the end card starts on.
+ * `blow`: the one that finishes the fight.
  * `below`: what the opening looks under (old scorch marks on the court). */
-export function camera(frames: Spot[][], won: number, below?: Below): Cam[] {
+export function camera(
+  frames: Spot[][],
+  won: number,
+  card: number,
+  blow: Blow,
+  below?: Below,
+): Cam[] {
   const raw = frames.map((spots, i) => {
     const friends = spots.filter((s) => FRIENDS.includes(s.id));
     const me = friends.find((s) => s.id === "me")!;
@@ -63,9 +86,11 @@ export function camera(frames: Spot[][], won: number, below?: Below): Cam[] {
     const y = friends.reduce((n, s) => n + s.y, 0) / friends.length;
     if (i >= won) {
       x1 = Math.max(x1, me.x + PAWS);
-      const t = Math.min(1, (i - won) / (PUSH * FPS));
-      const eased = t * t * (3 - 2 * t);
-      const w = CLOSE + (PUSHED - CLOSE) * eased;
+      const w =
+        CLOSE +
+        (PUSHED - CLOSE) * ease((i - won) / (PUSH * FPS)) +
+        (CARD - PUSHED) * ease((i - card) / (OUT * FPS)) -
+        DRIFT * ((i - won) / FPS);
       return { x: (x0 + x1) / 2, y, w: Math.max(w, x1 - x0) };
     }
     const mid = (x0 + x1) / 2;
@@ -74,7 +99,8 @@ export function camera(frames: Spot[][], won: number, below?: Below): Cam[] {
       .sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid));
     for (const f of foes) {
       const [a, b] = [Math.min(x0, f.x - SIDE), Math.max(x1, f.x + SIDE)];
-      if (b - a <= FOES) [x0, x1] = [a, b];
+      if (b - a <= (i >= blow.from && i <= blow.to ? WIDEST : FOES))
+        [x0, x1] = [a, b];
     }
     const w = Math.max(CLOSE, Math.min(WIDEST, x1 - x0));
     const under = below && i < below.frame ? below.top + (w * TALL) / 2 : 0;

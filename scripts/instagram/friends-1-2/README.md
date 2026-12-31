@@ -12,7 +12,14 @@ is the spare).
   on that seat: it is earned with wins on 15 days.
 - The bots play at the human-like level with no health floors and no cued
   ultimates (their turns are steadied, as in the App Store preview).
-- Film it with `BELOW=245,33.7` from 32.0 s: Kairo's old scorch marks are
+- Film it with `BELOW=270,34.9 FROM=32 TO=53.2`: Kairo's old scorch marks are
   still fading at the top of the court then.
 - After the win everyone stands still and cheers (`afterWin`): the server's
   last snapshot still has them running.
+- `film-patches.ts` hides the game's combo and ultimate words, which lay over
+  the friends' names, and keeps the court drawn behind the end card.
+- Then `sound.spec.ts` (`sound.wav`, the game's own song and sounds),
+  `edit.ts` (words, end card, encode; `instagram` or `tiktok`) and
+  `picture.ts` (the cover from 0.1 s, the story from 13.8 s). `plan.ts` has
+  every time and word. The bare film and its sound are in `reel-1-2/film/`,
+  so another cut needs no filming.
