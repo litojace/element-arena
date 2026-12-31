@@ -160,7 +160,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prison.summary":
     "泡泡把你关住飘向首领。狂按攻击（或让队友戳破）。",
   "raid.attack.prison.tip":
-    "队友打三下就能戳破泡泡。一个人时，在飘到首领嘴边前狂按攻击冲出来。",
+    "队友打三下就能戳破泡泡。一个人时，在飘到首领那里之前狂按攻击冲出来。",
   "raid.attack.lunge": "暗影突刺",
   "raid.attack.lunge.summary": "一条暗线从影子连到你。侧移躲开。",
   "raid.attack.lunge.tip": "暗线来自离你最近的影子，不是首领。侧移离开那条线。",
@@ -296,7 +296,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.2": "潮汐转向",
   "raid.chapter.tidewyrm.2.objective": "分站到各个小岛上。把被困的朋友戳出来。",
   "raid.chapter.tidewyrm.2.detail":
-    "涨潮淹没地面（一个岛站两人），暗流把所有人往里拉，泡泡牢笼把一名队员送到首领嘴边：打三下戳破。现在浪很高：站在岛上。",
+    "涨潮淹没地面（一个岛站两人），暗流把所有人往里拉，泡泡牢笼把一名队员送到首领那里：打三下戳破。现在浪很高：站在岛上。",
   "raid.chapter.tidewyrm.3": "风暴潮",
   "raid.chapter.tidewyrm.3.objective": "继续让它搁浅。熬过连招。",
   "raid.chapter.tidewyrm.3.detail":

@@ -47,7 +47,7 @@ import {
   type RaidBossId,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 import { soloRevives } from "../../apps/client/src/raid-solo";
 
 const DT = 1 / 30;
@@ -234,7 +234,8 @@ describe("Ascendant Cragmuff's kit", () => {
     expect(RAID_EXCLUSIVE_ATTACKS.has("avalanche")).toBe(true);
     const guide = raidAttacksOf("grumblecrag", "ascendant");
     expect(guide).toEqual(expect.arrayContaining(["avalanche", "twin-slam"]));
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
 });
 

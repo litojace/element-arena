@@ -60,7 +60,7 @@ import {
   type RaidAttack,
   type RaidWarning,
 } from "../../packages/shared/src/raid";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 import { atriumSources } from "../../apps/client/src/raid-prismatail-atrium";
 
 const DT = 1 / 30;
@@ -432,7 +432,8 @@ describe("Ascendant Prismell's kit", () => {
     const guide = raidAttacksOf("prismatail", "ascendant");
     expect(guide).toEqual(expect.arrayContaining(["eclipse", "umbral-prism"]));
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
 });
 

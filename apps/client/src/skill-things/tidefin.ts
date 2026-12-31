@@ -19,7 +19,7 @@ const swell = (y: number, top: string, foot: string) =>
   );
 
 const COLOR = CHARACTERS.tidefin.color;
-const WATER_EDGE = "#083048";
+export const WATER_EDGE = "#083048";
 
 /** How thick the squirt is at `t` (0 its rounded tail, 1 its point). */
 const needle = (t: number) =>
@@ -63,7 +63,7 @@ const STANDING_LIT =
   pair(21.5, -13, 4.6, 2.1, -2) +
   pair(18.5, -3, 4, 1.9, 34);
 /** Foam: round heads run together into one bank. */
-const foam = (heads: readonly (readonly [number, number, number])[]) =>
+export const foam = (heads: readonly (readonly [number, number, number])[]) =>
   sign(
     heads.map(([x, y, r]) => egg(x, y, r, r)).join(""),
     "#b4ecec",
