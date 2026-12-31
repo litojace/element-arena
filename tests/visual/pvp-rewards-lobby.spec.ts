@@ -214,6 +214,20 @@ test("a bar of light and a spark cross Golden Hour's tag, none with Reduce motio
       );
   await open(page, CASES[0].at, SIZES[0]);
   expect(await seen()).toBe(true);
+  // The light stays inside the frame, first to last (31 Dec: it greyed it).
+  expect(
+    await page.locator("#lobby-golden").evaluate((tag) => {
+      const light = getComputedStyle(tag, "::after");
+      const width = parseFloat(light.width);
+      return {
+        top: light.top,
+        bottom: light.bottom,
+        left: light.left,
+        // What is left on the right where its sweep ends.
+        right: `${Math.round(tag.clientWidth - 2 - width * (1 + 5.25))}px`,
+      };
+    }),
+  ).toEqual({ top: "2px", bottom: "2px", left: "2px", right: "2px" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   // The sweep under way ends; none comes after it.
   await expect(page.locator("#lobby-golden")).not.toHaveClass(/is-glinting/);
