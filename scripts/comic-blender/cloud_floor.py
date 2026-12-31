@@ -17,7 +17,10 @@ HOLLOW = "#8d84a4"  # the floor's color: the shade between two heaps
 NEARER = 0.87        # its far edge, before the last heaps
 
 
-def heap(seed, tall):
+BUDS = ((6, 0.56), (4, 0.50))      # how many grow out of each puff, how big against it; then out of those
+
+
+def heap(seed, tall, buds=BUDS):
     """About two units wide: a few great puffs, lesser ones budding from them,
     small ones from those; `tall` ones tower in the middle."""
     s = kit.Shape("cotton-heap", seed).use(cloudsea.cotton())
@@ -25,9 +28,9 @@ def heap(seed, tall):
     for _ in range(11):
         a, d = r.uniform(0, math.tau), math.sqrt(r.random())
         level.append(((0.78 * d * math.cos(a), 0.50 * d * math.sin(a), tall * (1 - d * d) * r.uniform(0.35, 1.0)), 0.36 * (1 - 0.4 * d) * r.uniform(0.8, 1.15)))
-    for buds, much in ((0, 0), (6, 0.56), (4, 0.50)):
-        if buds:
-            level = [bud(r, *p, much) for p in level for _ in range(buds)]
+    for many, much in ((0, 0), *buds):
+        if many:
+            level = [bud(r, *p, much) for p in level for _ in range(many)]
         for at, big in level:
             s.ball(at, big, (1.08, 1.0, 0.92), 3 if big > 0.2 else 2, 0.10)
     return s.mesh()

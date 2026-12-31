@@ -31,7 +31,7 @@ def land(camera):
 
 
 def wall(camera):
-    heaps = [cloud_floor.heap(780 + i, 0.55 + 0.2 * (i % 3)) for i in range(6)]
+    heaps = [cloud_floor.heap(780 + i, 0.55 + 0.2 * (i % 3), ((5, 0.62),)) for i in range(6)]
     behind = AWAY + 14                        # so that no hole opens between two heaps
     k = behind / camera.focal
     at = lambda unit, row_up: (*camera.spot(unit, behind), camera.eye + (camera.horizon - FOOT + row_up) * k)

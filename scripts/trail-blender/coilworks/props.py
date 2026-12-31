@@ -56,9 +56,9 @@ def street_lamp(col, seed):
 LAMP_AT = (0.12, -0.10, 0.84)
 
 
-def sock(s, x, y, z, col, k=1.0):
+def sock(s, x, y, z, col, k=1.0, second="#ffffff"):
     leg = [(-0.030, 0), (-0.030, -0.115), (-0.020, -0.150), (0.020, -0.160), (0.070, -0.150), (0.078, -0.118), (0.045, -0.098), (0.030, -0.085), (0.030, 0)]
-    s.use(P.plain(col, second="#ffffff", mottle=0.14)).slab([(x + a * k, z + b * k) for a, b in leg], y - 0.014, y + 0.014)
+    s.use(P.plain(col, second=second, mottle=0.14)).slab([(x + a * k, z + b * k) for a, b in leg], y - 0.014, y + 0.014)
     s.use(P.plain("#f4eee0"))
     s.box((x, y, z - 0.012), (0.068 * k, 0.034, 0.028), 0.004)
     s.box((x + 0.060 * k, y, z - 0.134 * k), (0.034 * k, 0.034, 0.036 * k), 0.004)
