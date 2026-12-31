@@ -129,6 +129,8 @@ function helm(p: BodyPaint, view: "front" | "front3q" | "side") {
         [71.4, 46.4, 4],
         [42 + lean * 0.4, 43, 4.4],
         [58 + lean * 0.2, 43, 4.4],
+        // Its nose guard is to one side: nothing between it and the ear.
+        ...(view === "side" ? ([[47, 42.8, 4.6]] as const) : []),
       ]) +
       put(
         `<path d="M0 -5L3.4 0L0 5L-3.4 0Z" fill="#e8f8ff" stroke="${p.line}" stroke-width="1.3"/>`,
@@ -209,15 +211,17 @@ const draw: LookDraw = (p, view) => {
             dx,
             0,
           ) +
-          // Snow has settled on its shoulders, under the helm.
+          // The same snow on its rim, all the way round.
           drift(p, [
-            [30 + dx, 57, 5],
-            [70 + dx, 57, 5],
-            [39 + dx, 59.4, 5.6],
-            [61 + dx, 59.4, 5.6],
-            [50 + dx, 60.4, 6.4],
+            [25 + dx, 46.6, 4.2],
+            [32.6 + dx, 48.8, 4.8],
+            [75 + dx, 46.6, 4.2],
+            [67.4 + dx, 48.8, 4.8],
+            [41 + dx, 50.6, 5],
+            [59 + dx, 50.6, 5],
+            [50 + dx, 51, 5.2],
           ]) +
-          put(flake(p, 8), x, 38, { sx, sy: 1 }),
+          put(flake(p, 7.6), x, 34.6, { sx, sy: 1 }),
       },
     };
   }

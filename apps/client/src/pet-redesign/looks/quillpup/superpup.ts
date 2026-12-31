@@ -96,7 +96,8 @@ const draw: LookDraw = (p, view) => {
     back:
       cape(p, view, { color: p.c.trim, hem: GOLD, sign: star(p, 11) }) +
       (behind ? collar(p, view, neck) : ""),
-    backOver: behind ? "tail" : undefined,
+    // Tied at its neck, over its quills: past them only from the front.
+    backOver: behind ? "tail" : view === "front" ? undefined : "quills",
     body: {
       quiff: behind ? undefined : bolt(p, view),
       marks:

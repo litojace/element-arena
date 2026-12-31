@@ -42,19 +42,25 @@ const hat = (p: BodyPaint, view: BodyView) => {
             sy: 1,
           },
         )) +
-    form(
-      p,
-      `brim-${view}`,
-      brim,
-      FELT,
-      fill("M-36 3Q0 11 36 1V10H-36Z", deep(FELT), 0.5) +
-        stroke(
-          "M-32 -2.4C-26 1 -12 3.4 0 3.4S22 2 26 -0.6",
-          lit(FELT, 0.8),
-          1.2,
-          0.7,
-        ),
-      { w: 1.9 },
+    // The bite is out of its left side, from behind too.
+    put(
+      form(
+        p,
+        `brim-${view}`,
+        brim,
+        FELT,
+        fill("M-36 3Q0 11 36 1V10H-36Z", deep(FELT), 0.5) +
+          stroke(
+            "M-32 -2.4C-26 1 -12 3.4 0 3.4S22 2 26 -0.6",
+            lit(FELT, 0.8),
+            1.2,
+            0.7,
+          ),
+        { w: 1.9 },
+      ),
+      0,
+      0,
+      { sx: isBehind(view) ? -1 : 1, sy: 1 },
     )
   );
 };

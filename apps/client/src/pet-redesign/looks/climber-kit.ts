@@ -46,7 +46,21 @@ export function mat(p: BodyPaint, view: BodyView) {
   const c = "#ff8f6b";
   const { half: h, end } = MAT[view];
   const roll = `M${-h - 3} -11H${h + 3}Q${h + 7} -11 ${h + 7} -5Q${h + 7} 1 ${h + 3} 1H${-h - 3}Q${-h - 7} 1 ${-h - 7} -5Q${-h - 7} -11 ${-h - 3} -11Z`;
+  // End on, its strap goes round it and down to the pack.
+  const bound = h
+    ? ""
+    : [
+        [p.line, 1.6],
+        [LEATHER, 0],
+      ]
+        .map(
+          ([c, w]) =>
+            `<circle r="${9 + Number(w) / 2}" fill="${c}"/>` +
+            stroke("M0 7V13", String(c), 5 + Number(w)),
+        )
+        .join("");
   const face =
+    bound +
     `<circle r="7" fill="${lit(c, 0.55)}" stroke="${p.line}" stroke-width="1.8"/>` +
     stroke(
       "M0.4 0.4C1.8 -0.8 0 -2.4 -1.6 -1.2C-4 0.8 -1.4 4 1.4 3C5 1.6 4.4 -4 0 -4.6",

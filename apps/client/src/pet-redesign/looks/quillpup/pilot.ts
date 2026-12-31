@@ -118,6 +118,7 @@ const draw: LookDraw = (p, view) => {
       sx: 0.56,
       sy: 0.84,
     }),
+    backOver: v === "front" ? undefined : "quills",
     on: {
       body:
         stroke(WRAP[v], p.line, 9) +

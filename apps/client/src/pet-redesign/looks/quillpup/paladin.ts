@@ -185,6 +185,7 @@ const draw: LookDraw = (p, view) => {
     instead: v === ("side" as string) ? { earL: "" } : { earL: "", earR: "" },
     hat: helm(p, v),
     back: cloak,
+    backOver: view === "front" ? undefined : "quills",
     on: { body: put(breastplate(p), x, 82, { sx, sy: 1 }) },
     top: wings(p, view),
   };

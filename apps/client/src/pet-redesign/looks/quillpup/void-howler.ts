@@ -57,6 +57,47 @@ const EARS: Partial<
   front3q: { earL: [31, 43, 0.74, -26], earR: [66, 42, -1, 20] },
   side: { earL: [58, 43, -0.9, 14] },
 };
+/** An ear's back, for from behind: plain fur, a crease down it. */
+const earBack = (p: BodyPaint) => {
+  const d = "M-8 4C-9 -6 -6 -15 1 -21C7 -13 9 -4 8 5Q0 8 -8 4Z";
+  return (
+    fill(d, p.c.body) +
+    stroke("M0.8 -15Q-1 -7 -0.6 0", EDGE, 1.5, 0.8) +
+    stroke(d, p.line, 1.8)
+  );
+};
+/** From behind they stand over its mane, their feet deep in its shards. */
+const EARS_BEHIND: Record<
+  "back" | "back3q",
+  readonly (readonly [x: number, y: number, sx: number, turn: number])[]
+> = {
+  back: [
+    [29, 36, 1, -26],
+    [71, 36, -1, 26],
+  ],
+  back3q: [
+    [34, 36, 1, -22],
+    [73, 36.6, -0.76, 27],
+  ],
+};
+const earsBehind = (p: BodyPaint, view: "back" | "back3q") => {
+  const root = shard(p, 0.8);
+  return EARS_BEHIND[view]
+    .map(([x, y, sx, turn]) => {
+      const out = Math.sign(sx);
+      return (
+        put(earBack(p), x, y, { sx, sy: 1, turn }) +
+        [-6.6, 6, 0]
+          .map((dx, i) =>
+            put(root(0, i), x + dx, y + 7 + (i > 1 ? 2 : 0), {
+              turn: turn * 0.5 + dx * 2.4 * out,
+            }),
+          )
+          .join("")
+      );
+    })
+    .join("");
+};
 /** The white of its chest: a ruff in three points. */
 const RUFF: Partial<Record<BodyView, readonly [x: number, sx: number]>> = {
   front: [50, 1],
@@ -93,11 +134,11 @@ const crescent = (p: BodyPaint) => {
 };
 /** Where the crescent is caught, among the shards of its crown. */
 const CAUGHT: Record<BodyView, readonly [number, number]> = {
-  front: [51, 17.6],
-  front3q: [50, 17.6],
-  side: [54, 17.4],
-  back3q: [51, 17.6],
-  back: [49, 17.6],
+  front: [51, 20.4],
+  front3q: [50, 20.4],
+  side: [54, 20.2],
+  back3q: [52, 21.4],
+  back: [49, 21.4],
 };
 /** The moon eclipsed: a black disc, its light past the edge. */
 const eclipse = (p: BodyPaint) => {
@@ -138,7 +179,10 @@ const draw: LookDraw = (p, view) => {
   return {
     body: {
       quills:
-        mane(p, view, shard(p, 0.9), { base: NIGHT }) +
+        mane(p, view, shard(p, 0.9), {
+          base: NIGHT,
+          crown: isBehind(view) ? earsBehind(p, view) : "",
+        }) +
         among(view, STARS, (i) =>
           star(i % 2 ? 1.5 : 2.1, i % 3 ? MOON : lit(EDGE, 0.5)),
         ) +

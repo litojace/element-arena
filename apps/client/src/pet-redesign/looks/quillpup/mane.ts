@@ -45,6 +45,8 @@ export function mane(
     size = 1,
     rows = ROWS as readonly (readonly number[])[],
     base = "",
+    /** From behind: what stands at its edge, over the rim and under the rows. */
+    crown = "",
   } = {},
 ) {
   const { x, y, from, to, sweep } = RIM[view];
@@ -92,6 +94,7 @@ export function mane(
   }
   return (
     rim +
+    crown +
     oval(x, 55, 24.6, 24.6, under) +
     rows
       .map(([ry, half, many], row) =>
