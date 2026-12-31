@@ -30,7 +30,7 @@ const WORDS = {
     "the combo words",
   ],
   "ultimate's name": [
-    "this.ultimateCallout(owner, skillName(ult), color);",
+    "showUltimateName(this, owner, skillName(ult), color);",
     "",
     "an ultimate's name",
   ],
