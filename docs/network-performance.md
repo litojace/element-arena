@@ -3304,7 +3304,7 @@ Chromium 159 here the two casts hold the same, the second dozen pets grew by:
 
 | Chromium 159                                 | Version 1's   | 2.0's         |
 | -------------------------------------------- | ------------- | ------------- |
-| whole Chromium, canvases in memory           | 99 to 139 MB  | 112 to 131 MB |
+| whole Chromium, canvases in memory           | 99 to 139 MB  | 112 to 138 MB |
 | the same, `finishDrawing` undone             | 641 to 655 MB | 650 to 691 MB |
 | headless shell, canvases on its emulated GPU | 211 to 268 MB | 241 to 277 MB |
 

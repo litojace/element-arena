@@ -18,7 +18,7 @@ import {
 // The reading that is judged has its canvases in memory, in the whole
 // Chromium: only there do kept sheets show. Chromium 159, 31 Dec 2026, the
 // second dozen pets, version 1's / 2.0's: in memory they grew 99-139 /
-// 116-131 MB, with their sheets kept 641-655 / 650-658 MB. In the headless
+// 112-138 MB, with their sheets kept 641-655 / 650-691 MB. In the headless
 // shell, which draws canvases on an emulated GPU as CI's does, they grew
 // 211-268 / 241-277 MB with the sheets kept or not: its GPU's own store.
 
