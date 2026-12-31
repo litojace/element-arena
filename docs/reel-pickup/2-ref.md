@@ -1,6 +1,8 @@
 # 2. You're the ref
 
-Film: `ref`, Wombolder vs Tidefin (`reels.ts` on `claude/council-reels-1`). Suggested time: Sun 3 Jan 2027, 5:40 PM PT.
+Film: `ref`, Wombolder vs Tidefin (`reels.ts` on `claude/council-reels-1`). No date: on hold.
+
+**On hold (31 Dec 2026): being filmed again. Do not post the cuts below; check the texts against the new film first.**
 
 Checked against the film LEAD passed (`claude/council-reels-1-data`, 744541562, 24.8 s): Instagram cut md5
 `a155cf9173bf0cc92f2699b29cd3af88`, TikTok cut md5

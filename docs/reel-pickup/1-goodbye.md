@@ -1,6 +1,8 @@
 # 1. Goodbye
 
-Film: `goodbye`, Coilemur vs Pyranda (`reels.ts` on `claude/council-reels-1`). Suggested time: Fri 1 Jan 2027, 5:40 PM PT.
+Film: `goodbye`, Coilemur vs Pyranda (`reels.ts` on `claude/council-reels-1`). No date: on hold.
+
+**On hold (31 Dec 2026): being filmed again. Do not post the cuts below; check the texts against the new film first.**
 
 Checked against the film LEAD passed (`claude/council-reels-1-data`, 744541562, 27.7 s): Instagram cut md5
 `5651722097c34019eb49a580e0fe7139`, TikTok cut md5

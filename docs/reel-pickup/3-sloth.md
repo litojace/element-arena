@@ -1,6 +1,8 @@
 # 3. The sloth
 
-Film: `sloth`, Mossloth vs Astrabun (`reels.ts` on `claude/council-reels-1`). Suggested time: Wed 6 Jan 2027, 5:40 PM PT.
+Film: `sloth`, Mossloth vs Astrabun (`reels.ts` on `claude/council-reels-1`). No date: on hold.
+
+**On hold (31 Dec 2026): being filmed again. Do not post the cuts below; check the texts against the new film first.**
 
 Checked against the film LEAD passed (`claude/council-reels-1-data`, 744541562, 23.4 s): Instagram cut md5
 `917a993dd628a4579c863c17f0dfc01c`, TikTok cut md5
