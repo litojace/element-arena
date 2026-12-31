@@ -19,6 +19,7 @@ def stand_round(layout, part):
         return
     water.fill()
     hall.walls()
+    hall.wall_top()
     hall.curtains()
     hall.isles()
     hall.far_shore()

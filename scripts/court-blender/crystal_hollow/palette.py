@@ -5,11 +5,11 @@ from dataclasses import dataclass
 from rock import Stone
 
 # The polished floor, ledge by ledge: near in lightness, apart in hue.
-FLOOR = "#7f7f99", "#79859b", "#858399", "#757b94"
-FLOOR_WORN = "#a29bb4"   # where feet have polished it
-FLOOR_DEEP = "#645f78"   # toward the walls
-LIP, FOOT = "#aca6c0", "#443f58"      # a ledge's lit edge, and the shade at its foot
-AGATE, AGATE_DARK = "#b5b0c8", "#625d78"   # the fine lines that run along a ledge
+FLOOR = "#777c99", "#72829b", "#7d8099", "#6e7994"
+FLOOR_WORN = "#9898b4"   # where feet have polished it
+FLOOR_DEEP = "#5e5d78"   # toward the walls
+LIP, FOOT = "#a2a3c0", "#403e58"      # a ledge's lit edge, and the shade at its foot
+AGATE, AGATE_DARK = "#aaacc8", "#5c5b78"   # the fine lines that run along a ledge
 STAIN = "#68868f"        # copper in the rock
 VEIN = "#a9cdd2"         # cracks that crystal has healed
 RIM = "#a9c4cc"          # what still water left round its edge
@@ -19,7 +19,7 @@ SLATE = Stone(tones=("#5a5376", "#67608a", "#4e4868", "#736b94", "#5f5880", "#85
 # Darker rock: the hall's far wall, and what stands in the lake.
 DEEP = Stone(tones=("#454063", "#514b72", "#3c3757", "#5b547e", "#4a4569"), top="#645d87", dust="#544e74", crack="#17132a", lit="#9f96c6", bed=0.30, seed=9)
 
-WATER_DEEP, WATER, WATER_EDGE = "#16304a", "#1f4c66", "#3f8794"
+WATER_DEEP, WATER, WATER_EDGE = "#123c4e", "#1b586b", "#3f929a"
 
 
 @dataclass(frozen=True)

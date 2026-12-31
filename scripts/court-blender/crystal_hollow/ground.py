@@ -119,7 +119,7 @@ def shelf(x, y, layout, up):
     colour = mix(colour, rgb(P.FLOOR_DEEP), 0.46 * smooth(0.50, 0.72, mid * 0.6 + small * 0.4) * (1 - 0.6 * trodden))
     colour = mix(colour, rgb(P.FLOOR_WORN), trodden * (0.26 + 0.34 * smooth(0.35, 0.65, mid)) + 0.20 * smooth(0.55, 0.75, small))
     colour = mix(colour, rgb(P.STAIN), 0.34 * smooth(0.58, 0.78, noise(x, y, 240, 13)))
-    colour = colour * ((0.92 + 0.16 * broad) * (0.94 + 0.12 * fine))[..., None]
+    colour = colour * ((0.84 + 0.32 * broad) * (0.94 + 0.12 * fine))[..., None]
     bold = plain * (1 - 0.30 * trodden)
     # Fine lines run along a ledge, as in an agate cut across.
     wander = edge + (fine - 0.5) * 3

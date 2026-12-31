@@ -3,6 +3,7 @@ its stone curtains, the shelf's own broken edges, and rocks in the lake."""
 import math
 
 import courtkit  # noqa: F401
+import bpy
 import kit
 import numpy as np
 from kinds import THING
@@ -86,6 +87,23 @@ FAR_SHORE = ((-640, -168, 60, P.BLUE), (-300, -160, 78, P.TEAL), (40, -164, 58, 
 def far_shore():
     for k, (x, y, tall, hue) in enumerate(FAR_SHORE):
         bunch(f"far-{k}", x, y, UPPER_LAKE - 3, tall, hue, 300 + k, 9, glow=0.6)
+
+
+# Small ones along the top of the back wall: x, how tall (px), hue.
+WALL_TOP = ((46, 26, P.TEAL), (232, 20, P.VIOLET), (404, 30, P.BLUE), (566, 20, P.AMBER), (706, 26, P.TEAL), (905, 22, P.VIOLET), (1066, 30, P.TEAL), (1236, 20, P.BLUE), (1392, 28, P.AMBER), (1546, 24, P.TEAL))
+
+
+def upon(x, y):
+    """How high the rock lies here, in drawn px."""
+    a, b, _ = place(x, y)
+    hit, at, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (float(a), float(b), 50.0), (0, 0, -1))
+    return at.z * UP if hit else LEDGE
+
+
+def wall_top():
+    spots = [(x, BACK - 24 - 9 * (k % 3)) for k, (x, *_) in enumerate(WALL_TOP)]
+    for k, ((x, y), up, (_, tall, hue)) in enumerate(zip(spots, [upon(*at) for at in spots], WALL_TOP)):
+        bunch(f"wall-{k}", x, y, up, tall, hue, 400 + k, 7)
 
 
 def footing():
