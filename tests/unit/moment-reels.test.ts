@@ -79,12 +79,16 @@ const shots = Array.from({ length: 61 }, () => ({ x: 800, y: 450, z: 4 }));
 describe("the edit", () => {
   const shown = shownFrames(reel.edit);
   it("plays, runs back, stops for a photo and goes on without a hidden jump", () => {
-    expect(shown.length).toBe(10 + 3 + 20 + 15 + 40);
-    expect(shown.slice(10, 13).map((s) => s.tick)).toEqual([100, 80, 60]);
+    expect(shown.length).toBe(10 + 4 + 20 + 15 + 40);
+    expect(shown.slice(10, 14).map((s) => s.tick)).toEqual([100, 99, 98, 97]);
     expect(
       shown.filter((s) => s.how === "held").every((s) => s.tick === 60),
     ).toBe(true);
     expect(jumpsOf(shown)).toEqual([]);
+  });
+  it("stays four frames at each place it runs back to", () => {
+    const back = shownFrames([{ rewind: [100, 0], by: 12 }]).map((s) => s.tick);
+    expect(back).toEqual([100, 99, 98, 97, 52, 51, 50, 49]);
   });
   it("finds a cut inside the fight", () => {
     expect(jumpsOf(shownFrames([{ play: [0, 5] }, { play: [9, 12] }]))).toEqual(
@@ -92,9 +96,9 @@ describe("the edit", () => {
     );
   });
   it("knows where a tick plays, and each stretch once", () => {
-    expect(playedOn(shown, 95)).toEqual([5, 13 + 20 + 15 + 35]);
+    expect(playedOn(shown, 95)).toEqual([5, 14 + 20 + 15 + 35]);
     // Held before it plays on; the rewind's 60 is not it.
-    expect(comesOn(shown, 60)).toBe(33);
+    expect(comesOn(shown, 60)).toBe(34);
     expect(comesOn(shown, 700)).toBe(-1);
     expect(playedRuns(reel.edit)).toEqual([[40, 100]]);
     expect(playedRuns([{ play: [5, 9] }, { play: [0, 3] }])).toEqual([
@@ -125,10 +129,10 @@ describe("what lies over the fight", () => {
     // 95 plays first, before 50: the opening shows no count.
     expect(all[5].count!.n).toBe(0);
     expect(all.at(-1)!.count!.n).toBe(2);
-    expect(all[13 + 10].count).toMatchObject({ n: 1, big: 1 });
+    expect(all[14 + 10].count).toMatchObject({ n: 1, big: 1 });
   });
   it("keeps the mark on its spot, and away while the fight runs back", () => {
-    const on = all[13 + 15];
+    const on = all[14 + 15];
     expect(on.mark!.alpha).toBe(1);
     expect(on.mark).toMatchObject({
       x: PICTURE.width / 2,
@@ -236,20 +240,20 @@ describe("a photo", () => {
   const shown = shownFrames(reel.edit);
   const all = photos(shown);
   it("flashes in and out, a photo from the stop until play goes on", () => {
-    expect(photosOf(shown)).toEqual([{ from: 33, to: 48 }]);
-    expect(all[30]).toEqual({ flash: 0, print: 0 });
-    expect(all[33].flash).toBe(1);
+    expect(photosOf(shown)).toEqual([{ from: 34, to: 49 }]);
+    expect(all[31]).toEqual({ flash: 0, print: 0 });
+    expect(all[34].flash).toBe(1);
     const flash = all.map((p) => p.flash);
     expect(flash.filter((k) => k > 0 && k < 1).length).toBeGreaterThan(4);
-    expect(all[32].print).toBe(0);
-    expect(all[33].print).toBeGreaterThan(1);
-    expect(all[39].print).toBeCloseTo(1);
-    expect(all[47].print).toBeLessThan(0.1);
-    expect(all[48]).toEqual({ flash: 0, print: 0 });
+    expect(all[33].print).toBe(0);
+    expect(all[34].print).toBeGreaterThan(1);
+    expect(all[40].print).toBeCloseTo(1);
+    expect(all[48].print).toBeLessThan(0.1);
+    expect(all[49]).toEqual({ flash: 0, print: 0 });
   });
   it("never leaves the picture just standing", () => {
-    for (let f = 34; f < 48; f++)
-      if (f < 39 || f > 40)
+    for (let f = 35; f < 49; f++)
+      if (f < 40 || f > 41)
         expect(all[f], `frame ${f}`).not.toEqual(all[f - 1]);
   });
   it("has the fighters smaller, about the middle", () => {
@@ -322,21 +326,21 @@ describe("a Reel's own sounds", () => {
   it("pop with the count and whistle with each photo", () => {
     const shown = shownFrames(reel.edit);
     expect(cuesOf({ ...reel, photoSound: "story-whistle" }, shown)).toEqual([
-      { recording: "story-pop", frame: 23 },
+      { recording: "story-pop", frame: 24 },
       { recording: "story-pop", frame: 5 },
-      { recording: "story-whistle", frame: 33 },
+      { recording: "story-whistle", frame: 34 },
     ]);
   });
 });
 
 describe("the song", () => {
   it("opens its bar on the knockout, to the frame", () => {
-    // Frames 0-9, back 10-12, 40-59 at 13-32, held 33-47, 60 at frame 48.
+    // Frames 0-9, back 10-13, 40-59 at 14-33, held 34-48, 60 at frame 49.
     const from = songFrom({
       ...reel,
       song: { name: "pvp-hero", bar: 4, on: 60 },
     });
-    expect(from + 48 / FPS).toBeCloseTo(6);
+    expect(from + 49 / FPS).toBeCloseTo(6);
   });
   it("must have a bar that far in, and a tick that is played", () => {
     const at = (bar: number, on: number) => () =>

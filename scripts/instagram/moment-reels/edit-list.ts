@@ -12,6 +12,20 @@ export type Shown = {
   how: "played" | "held" | "back";
 };
 
+/** Frames a rewind stays at one place before it leaps further back: with a new
+ * place on every frame it flickers. */
+const PLACE = 4;
+
+/** Back through the fight in leaps, `by` ticks a frame on average, running
+ * backwards tick by tick at each place. */
+function rewound(from: number, to: number, by: number): Shown[] {
+  const places = Math.max(1, Math.floor((from - to) / (by * PLACE)));
+  return Array.from({ length: places * PLACE }, (_, i) => ({
+    tick: from - Math.floor(i / PLACE) * by * PLACE - (i % PLACE),
+    how: "back",
+  }));
+}
+
 function framesOf(piece: Piece): Shown[] {
   if ("play" in piece) {
     const [from, to] = piece.play;
@@ -31,10 +45,7 @@ function framesOf(piece: Piece): Shown[] {
     throw new Error(
       `edit: rewind ${from} to ${to} by ${piece.by} goes nowhere`,
     );
-  const frames: Shown[] = [];
-  for (let tick = from; tick > to; tick -= piece.by)
-    frames.push({ tick: Math.round(tick), how: "back" });
-  return frames;
+  return rewound(from, to, piece.by);
 }
 
 export const shownFrames = (edit: Piece[]) => edit.flatMap(framesOf);

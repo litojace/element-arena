@@ -76,6 +76,9 @@ framed still over the dark court, which drops back before play goes on.
 says what the picture and its words don't, and never the result early.
 `cut.ts <reel> instagram plain` makes the same film without the narrator.
 
+A rewind leaps back through the fight and stays four frames at each place, so it
+never flickers.
+
 A photo and a rewind have no sound of the fight, only the song, which never
 breaks, and the Reel's own cues (`cues.ts`).
 

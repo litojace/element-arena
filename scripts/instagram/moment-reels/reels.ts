@@ -134,7 +134,7 @@ export const REELS: Record<string, Reel> = {
       { text: "Final call, ref.", at: 17.6, until: 19.2, big: true },
       { text: "Won with 2 health.", at: 19.9, until: 21.8 },
     ],
-    logoUntil: 1.4,
+    logoUntil: 1.75,
     endCard: 21.8,
     camera: { wide: 330, close: 270, middle: 960 },
     voice: {
