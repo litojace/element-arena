@@ -155,8 +155,19 @@ before the next one starts.
   rarer ones stand out. Mossy's moss moved onto the new quiff and coat
   (`PetDesign.moss`). All are under today's heaviest Common: from behind,
   Quillpup's head is now only the nape that shows.
-- **Still over their rarity's limit, to trim in their own batch:** Little Knight
-  1.8%, DJ Spike 2.1%, Tiny Climber (Quillpup) 1.3%, Inferno Mane 1.6%, Comet King
-  3.7%, Void Howler 0.5%, Aurora Bloom 1.5%.
+- **Rare (15), Epic (16), Legendary (9), Mythical (6):** every accessory is
+  drawn for its new body in `pet-redesign/worn/`: `<species>.ts` (Rares and the
+  shared pieces), `<species>-epic.ts`, `<species>-legend.ts`. `worn.ts` says how
+  a piece lies on the parts (`dress`). A Legendary's or a Mythical's own piece
+  (`pets/legend/`, `pets/mythic/`) still comes from version 1 and is moved, sized
+  or added to by `PetDesign.refits`.
+- **Rarer is more shape, not only color:** a Rare wears one thing; an Epic wears
+  a made thing seen from all five views; a Legendary changes its silhouette
+  (leaf cloak, sun petals, towers, a fin, waves, a cape, a dragon's tail); a
+  Mythical has its own form and effect round it.
+- **Cost:** every look is within today's heaviest of its rarity (`cost.ts`). The
+  tightest are the Epics, by 14 units of 72,769.
+- **Visual specs on the new bodies:** `VISUAL_PET_CAST=new` before the usual
+  Playwright command.
 - **For account 1:** the comic pages where figures touch or hold something, and
   the 7 to adjust: [pets-2-0-comics.md](pets-2-0-comics.md).
