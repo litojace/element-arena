@@ -1,17 +1,30 @@
 /** The box's shadow, held or by itself. */
-import type { Place } from "../kitchen/lens";
+import { airShadow } from "../kitchen/air-shadow";
+import type { Lens, Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM } from "../kitchen/surfaces";
 import type { HeldBox } from "./held-box";
 
 /** Under it, in cm. */
 export const BOX_SHADOW = [84, 74] as const;
+/** How a box throws it whose foot is at `foot`: off the ground it is on what
+ *  lies below, paler the higher the box is, and goes over the bench's edge. */
+export const boxThrows = (foot: Place) => airShadow(foot, BOX_SHADOW);
 /** Right under the box: so far along the picture, whichever wall we look at. */
-export const shadowOfBox = (at: Place, { x }: Pick<HeldBox, "x">): InRoom => ({
-  ...{ at, shadow: BOX_SHADOW },
-  shadowAt: ({ looks }) =>
+export const shadowOfBox = (
+  at: Place,
+  { x, up }: Pick<HeldBox, "x" | "up">,
+): InRoom => {
+  const under = ({ looks }: Pick<Lens, "looks">): Place =>
     looks === "wall"
       ? { ...at, x: at.x + x / CM }
-      : { ...at, y: at.y - x / CM },
-  ...{ surfaces: () => [], lights: [] },
-});
+      : { ...at, y: at.y - x / CM };
+  return {
+    ...{ at, shadow: BOX_SHADOW, shadowAt: under },
+    throws: (lens) => {
+      const foot = under(lens);
+      return boxThrows({ ...foot, up: foot.up + up / CM })?.(lens);
+    },
+    ...{ surfaces: () => [], lights: [] },
+  };
+};

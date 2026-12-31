@@ -17,7 +17,7 @@ import type { InRoom } from "../kitchen/room";
 import { standing } from "../kitchen/surfaces";
 import { drawTheBox } from "./box-drawing";
 import { UNIT } from "./box-unit";
-import { BOX_SHADOW } from "./box-shadow";
+import { BOX_SHADOW, boxThrows } from "./box-shadow";
 
 /** Pixels a cm, and as much room as it needs whichever way it is turned. */
 const DENSE = 9,
@@ -70,8 +70,8 @@ export const boxAlone = (
   box: Box,
   at: Place,
   stands: number,
-) =>
-  inRoom(at, (lens) =>
+): InRoom => ({
+  ...inRoom(at, (lens) =>
     pictured(
       ...([marking, box] as const),
       boxViewAt(
@@ -81,7 +81,9 @@ export const boxAlone = (
       ),
       [0, 0, 0],
     ),
-  );
+  ),
+  throws: boxThrows(at),
+});
 /** Its middle is at `at`. */
 export const boxInTheAir = (
   marking: Marking,

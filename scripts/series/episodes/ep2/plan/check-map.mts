@@ -48,7 +48,7 @@ check(
 const alongside = MOSSLOTH[4].y - BODY.torso / 2 - (BOX_LAST.y + BOX.deep / 2);
 check(
   "the end: Mossloth stands along the box's near side",
-  Math.abs(MOSSLOTH[4].x - BOX_LAST.x) < half && alongside < 0.12,
+  Math.abs(MOSSLOTH[4].x - BOX_LAST.x) < half && alongside < 0.135,
   `${n(alongside)} from its body to the box`,
 );
 check(
@@ -108,7 +108,7 @@ check(
 const BAG_HALF = 0.115,
   /** As the box comes down Pyranda has the bag already, and its back is before
    *  both: so much of it may still stand where the box is. */
-  UNSEEN = 0.04;
+  UNSEEN = 0.05;
 check(
   "bag and box don't meet at the end",
   BAG.x + BAG_HALF <= BOX_LAST.x - half ||

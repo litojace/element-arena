@@ -80,7 +80,8 @@
     "frames": 442,
     "plan": "aa6dfa6ab3e93394",
     "sha256": "078577afb5abdcbcdda769409c71f1cd8ebfbf737e999f6e71233570084acd8c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [50, 51]
   },
   {
     "scene": 10,
@@ -89,7 +90,8 @@
     "frames": 429,
     "plan": "98ce5bcaf68fe9a4",
     "sha256": "84522a2beab4702e42089fa95d8c357d5bf50faf4ac1b1ec35b84c7829b0028c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [53, 55, 56, 57]
   },
   {
     "scene": 11,
@@ -98,7 +100,8 @@
     "frames": 483,
     "plan": "23bd0ce8892ee941",
     "sha256": "0e56bc0c6b3361358bb4cfe9e367adb532d917ce0bdfc70bca100c2b9958b38c",
-    "yes": "2026-12-31"
+    "yes": "2026-12-31",
+    "opened": [60, 61]
   },
   {
     "scene": 12,
@@ -106,6 +109,7 @@
     "video": "scene-12.mp4",
     "frames": 368,
     "plan": "8724a2d002e3a3f5",
-    "sha256": "8e4041d47b6201fbc4d3e64aa17859cd37f92608c0aa618736a8728dde7e3e7b"
+    "sha256": "8e4041d47b6201fbc4d3e64aa17859cd37f92608c0aa618736a8728dde7e3e7b",
+    "opened": [63, 64]
   }
 ]

@@ -89,10 +89,10 @@ export const MOSSLOTH = [0, 1, 2, 3, 4].map((step) => ({
 /** Where the box rests: beside Mossloth's first place, and its last. */
 export const BOX_FIRST: Spot = { x: 2, y: BENCH.lane };
 /** (Turned as it is there, every corner of its foot is on the marble.) */
-export const BOX_LAST: Spot = { x: 3.69, y: 1.168 };
+export const BOX_LAST: Spot = { x: 3.69, y: 1.157 };
 /** Its number is to the door there, turned a little: from the bench's end its
  *  left side shows too, where Mossloth is. */
-export const BOX_LAST_STANDS = -97;
+export const BOX_LAST_STANDS = -95.5;
 export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
 export const BAG: Spot = { x: 3.45, y: 0.8 };
 /** Two steps behind Mossloth's heel, and before it. */

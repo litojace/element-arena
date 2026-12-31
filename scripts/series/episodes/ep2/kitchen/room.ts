@@ -333,8 +333,9 @@ export interface InRoom {
   dark?: number;
   /** Where that lies, if not right under it; or how the view has it. */
   shadowAt?: Place | ((lens: Lens) => Place);
-  /** In the air: its own shadow on what is below, in place of the round one. */
-  throws?: (lens: Lens) => readonly Surface[];
+  /** In the air: its own shadow on what is below, in place of the round one
+   *  (none there: it stands, and has the round one). */
+  throws?: (lens: Lens) => readonly Surface[] | undefined;
   surfaces: (lens: Lens) => Surface[];
   /** What shines on it, of its own. */
   lights: readonly Lit[];
