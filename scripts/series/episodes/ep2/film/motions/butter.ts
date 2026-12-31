@@ -588,7 +588,7 @@ const listensIn = (t: number, says: number): Partial<Actor> => ({
     s.shut(winksAt(t, [says + 0.9]));
   },
 });
-/** Its tail in 52, right down on the floor: `low` stays a finger over it, and
+/** Its tail from 52 to 55, right down on the floor: `low` stays a finger over it, and
  *  what shadow it has there is behind its foot. */
 const DOWN_ON_THE_FLOOR = { bends: [-29, -10, 2, 12, 58] };
 const munches: Motion = {
@@ -658,6 +658,7 @@ const wayTooMany: Motion = {
     return {
       voltkit: listensIn(t, m.says(0)),
       cindrake: {
+        tail: DOWN_ON_THE_FLOOR,
         ...(t > at.right ? { gaze: t > at.high ? "up-right" : "right" } : {}),
         ...(stunned ? { mood: "surprised", mouth: "small" } : {}),
         ...(t > at.bite.up && !stunned ? eats : {}),
@@ -707,6 +708,7 @@ const threeHeads: Motion = {
     });
     return {
       cindrake: {
+        tail: DOWN_ON_THE_FLOOR,
         act(s) {
           const gulps = bump(t, GULPS - 0.1, GULPS + 0.14);
           s.p.head.y += 1.8 * gulps;

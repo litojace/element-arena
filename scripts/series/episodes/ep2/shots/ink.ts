@@ -60,10 +60,14 @@ const turnedAway = (when: "first" | "then"): Actor[] => [
     ...{ id: "mossloth", at: floor(4.15, 1.43) },
     ...{ ...poseIn(MOSSLOTH_LINES, 56), floured: STILL_DUSTED },
   },
-  // (Its tail on the ground: the light at its end stays off Mossloth's back.)
+  // (Its tail flat on the ground, the light at its end behind Pyranda's head:
+  //  higher, that would sit on top of it.)
   {
     ...{ id: "voltkit", at: AT_THE_WALL.voltkit[when] },
-    ...{ ...poseIn(VOLTKIT_LINES, 56), tail: TAILS.low },
+    ...{
+      ...poseIn(VOLTKIT_LINES, 56),
+      tail: { bends: [-22, -10, -6, -4, -2] },
+    },
   },
   {
     ...{ id: "cindrake", facing: "up", mood: "normal" },

@@ -6,7 +6,8 @@
     "frames": 509,
     "plan": "ad86cd88a257772c",
     "sha256": "93b1e71fd435ce1a32328e628bdabd41bbe1a5bfe0ca762acd2e6851d13b1c6c",
-    "yes": "2026-12-30"
+    "yes": "2026-12-30",
+    "opened": [6]
   },
   {
     "scene": 7,
@@ -42,7 +43,8 @@
     "video": "scene-10.mp4",
     "frames": 429,
     "plan": "98ce5bcaf68fe9a4",
-    "sha256": "dca52ed2e073deab32e8c6632f176ee5b3aead3e890f5defc43c0bdefd806d4c"
+    "sha256": "dca52ed2e073deab32e8c6632f176ee5b3aead3e890f5defc43c0bdefd806d4c",
+    "opened": [54, 55, 56, 57]
   },
   {
     "scene": 12,
