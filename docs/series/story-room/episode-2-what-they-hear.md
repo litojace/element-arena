@@ -111,3 +111,7 @@ Clip times (the clip starts at 2:16). Measured, not heard.
 - **63: yes.** No music under the four lamps. The one note comes in at 33.0, the eye's first slit is seen at about 33.1; after the last lamp there is 0.5 s free. It swells from 34.0 and is cut off by 34.7, as the picture stops.
 - **The lamps: A, all four about 4 dB louder.** They then stand about as far above the hum as B's, which meets "a sound for each lamp". B has more body between 200 and 1,000 Hz (first lamp 10 dB more than A, the last 3), and that is what makes a clunk like a knock. No must: if an ear finds A too thin, B with less of that body is good too.
 - **Loudness:** both clips measure -18.3 and -18.5 LUFS, not -15.7; perhaps that was the whole film.
+
+## Scene 12, the lamps: settled (Dec 31)
+
+The owner chose A2, the soft one (`f9bc6448f`). Not to be opened again.

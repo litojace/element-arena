@@ -840,3 +840,19 @@ Every picture of 5.4 to 7.63 looked at large and with contrast 1.4, and where fe
 1. **6.60 to 7.63, a brown scrap on the tiles.** About 22 by 2 px at 1080 wide, near x 343, y 498 at 6.60, and x 72, y 500 at 7.63. It isn't there at 6.57, and it slides over the tiles at another speed than the wall. It hangs on nothing. The take before had it too: we missed it.
 2. **5.90 to 5.93, the box's soft shadow on the bench, left of the box, comes in one picture.**
 3. **5.80 to 5.90, a small dark spot under the tail**, apart from the tail and darker than the shadow around it, gone at 5.93.
+
+### Scenes 4 and 6, the takes of December 31, 21:52 UTC (`1bca999da`, `again/`): yes to both pictures
+
+Sound not listened to.
+
+**Scene 4: yes.** Compared with the take before by a program, picture by picture: only the mended places differ (5.17, 5.77 to 5.97, the scrap's place from 6.53 to 7.63). Looked at 5.60 to 6.30, every picture at 2x and contrast 1.4: the box's soft shadow doesn't come in one picture any more, and the tail's shadow pales with no loose dark spot. The scrap is gone in the eight pictures looked at between 6.60 and 9.20.
+
+**Scene 6: yes.** Every picture seen, contrast 1.4, the mended places at 2x to 4x.
+
+- **2.87 to 4.87:** no shadow on the box's front, no scrap.
+- **6.97 on:** the first flame begins on the chestnut's edge and grows from there.
+- **9.87 to 10.93:** no loose oval under Voltkit. The chestnut's own shadow (10.67 to 10.80) is soft and pales toward the bench. The glow lies behind ears and horns.
+- **The bench's far end:** measured from picture to picture, 9.97 to 10.90: it glides 0.7 to 0.9 px a picture, always the same way, like the rivets beside it. `tools/tremble.py` named the floorboards next to it: a false alarm. Slanted lines can be matched in two ways, and both give the same glide.
+- **10.97 to 11.60:** Cindrake's shadow goes softly from bench to floor, as in the take before; none shows through the planks.
+
+**Could, not needed:** 14.23 to 14.33: the falling box's shadow has a hard, straight left side.
