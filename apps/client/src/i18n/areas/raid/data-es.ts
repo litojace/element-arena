@@ -187,7 +187,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prison.summary":
     "Una burbuja te atrapa y flota hacia el jefe. Ataca sin parar (o que tus amigos la revienten).",
   "raid.attack.prison.tip":
-    "Tu equipo revienta la burbuja con tres golpes. En solitario, ataca sin parar para salir antes de llegar a la boca del jefe.",
+    "Tu equipo revienta la burbuja con tres golpes. En solitario, ataca sin parar para salir antes de llegar al jefe.",
   "raid.attack.lunge": "Embestida Sombría",
   "raid.attack.lunge.summary":
     "Una línea oscura de una sombra hasta ti. Apártate de lado.",
@@ -346,7 +346,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.2.objective":
     "Compartan las islas. Saquen a los atrapados.",
   "raid.chapter.tidewyrm.2.detail":
-    "La Marea Alta inunda el suelo (caben dos por isla), la Resaca arrastra a todos y una Prisión de Burbuja lleva a un jugador a la boca del jefe: reviéntala con tres golpes. Ahora las olas son altas: ponte en una isla.",
+    "La Marea Alta inunda el suelo (caben dos por isla), la Resaca arrastra a todos y una Prisión de Burbuja lleva a un jugador al jefe: reviéntala con tres golpes. Ahora las olas son altas: ponte en una isla.",
   "raid.chapter.tidewyrm.3": "Mar de Fondo",
   "raid.chapter.tidewyrm.3.objective":
     "Sigue dejándolo varado. Sobrevive a los combos.",

@@ -35,7 +35,7 @@ import { fighterPortrait } from "../fighter-art";
 import { itemPicture } from "../shop-ui";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { menuIcon } from "../menu-icons";
-import { bossAttackArt } from "../boss-attack-art";
+import { bossAttackTile } from "../skill-tiles";
 import {
   actionBar,
   actions,
@@ -510,25 +510,23 @@ function partyTab(view: RaidView, d: RaidData) {
   )
     .map(
       (a) =>
-        `<button type="button" class="rh-attack is-mini" data-raid-attack-go="${a}" aria-label="${esc(t("raid.attacks.mini", { name: attackName(a), summary: attackSummary(a) }))}" title="${esc(attackSummary(a))}"><span class="rh-attack-icon" aria-hidden="true">${attackIcon(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b></span></button>`,
+        `<button type="button" class="rh-attack is-mini" data-raid-attack-go="${a}" aria-label="${esc(t("raid.attacks.mini", { name: attackName(a), summary: attackSummary(a) }))}" title="${esc(attackSummary(a))}"><span class="rh-attack-icon" aria-hidden="true">${bossAttackTile(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b></span></button>`,
     )
     .join("")}</div>`;
 }
-/** A boss attack's illustrated icon (every Hub attack has one). */
-const attackIcon = (a: RaidAttack) => bossAttackArt(a) ?? "";
 /** Attacks, like a champion's Skills tab: the picked one large, then a row each. */
 function attacksTab(view: RaidView) {
   const b = RAID_BOSSES[view.boss];
   const pick = shownAttack(view);
   const big = pick
-    ? `<div class="rh-attack-big" aria-live="polite"><span class="rh-attack-art">${attackIcon(pick)}</span><span class="rh-attack-big-text"><b class="ui-h">${esc(attackName(pick))}</b><p class="ui-note">${esc(attackSummary(pick))}</p><p class="rh-attack-tip"><span class="ui-kicker">${esc(t("raid.attacks.howTo"))}</span>${esc(attackTip(pick))}</p></span></div>`
+    ? `<div class="rh-attack-big" aria-live="polite"><span class="rh-attack-art">${bossAttackTile(pick)}</span><span class="rh-attack-big-text"><b class="ui-h">${esc(attackName(pick))}</b><p class="ui-note">${esc(attackSummary(pick))}</p><p class="rh-attack-tip"><span class="ui-kicker">${esc(t("raid.attacks.howTo"))}</span>${esc(attackTip(pick))}</p></span></div>`
     : "";
   return `${big}<div class="rh-attacks" role="group" aria-label="${esc(t("raid.attacks.label", { boss: bossName(b.id) }))}">${raidAttacksOf(
     view.boss,
   )
     .map(
       (a) =>
-        `<button type="button" class="rh-attack" data-raid-attack="${a}" aria-pressed="${a === pick}"><span class="rh-attack-icon" aria-hidden="true">${attackIcon(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b><small>${esc(attackSummary(a))}</small></span></button>`,
+        `<button type="button" class="rh-attack" data-raid-attack="${a}" aria-pressed="${a === pick}"><span class="rh-attack-icon" aria-hidden="true">${bossAttackTile(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b><small>${esc(attackSummary(a))}</small></span></button>`,
     )
     .join("")}</div>`;
 }
