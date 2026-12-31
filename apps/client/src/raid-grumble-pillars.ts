@@ -1442,9 +1442,14 @@ export interface Spot {
   w: number;
   h: number;
 }
-/** Shelf-pack the pieces at k atlas pixels per world unit (1 px gutter each side). */
-export function packPillars(k: number, width = 1024) {
-  const list = pillarPieces()
+/** The pieces a modeled arena brings its own pictures of (courts/raise-pillars.ts). */
+const MODELED_PIECE = /^(block|shadow)\d$/;
+/** What the atlas holds: never a piece that a modeled picture takes the place of. */
+export const atlasPieces = (modeled: boolean) =>
+  pillarPieces().filter(({ name }) => !modeled || !MODELED_PIECE.test(name));
+/** Shelf-pack pieces at k atlas pixels per world unit (1 px gutter each side). */
+export function packPillars(k: number, modeled = false, width = 1024) {
+  const list = atlasPieces(modeled)
     .map((p) => ({
       p,
       w: Math.ceil(p.w * k * p.res) + 2,
