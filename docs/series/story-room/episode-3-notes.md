@@ -328,3 +328,5 @@ The stills at 3x and enlarged again, `soft-clothes-8s.mp4` at 3 pictures a secon
 ### Round 3 (`5d8fa76d4f`): no must left
 
 Mossloth's moss in profile ends in one round lobe behind the sleeve, standing, sitting and running; the notch above it is gone. Looked at in the new stills, enlarged; compared with round 2, nothing changed on the sheet outside that row. The coats of Voltkit and Mossloth and the towel are ready for the owner's look. Not heard.
+
+The owner said yes to the coats and the towel (the LEAD's word, December 30, 2026, PT). Locked.
