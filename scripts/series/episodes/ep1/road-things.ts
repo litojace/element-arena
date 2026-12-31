@@ -1,5 +1,6 @@
 /** What stands by that road whoever is on it. */
 import { put } from "../../engine/paint";
+import { drawOnWetFloor } from "../../engine/wet-floor";
 import type { Thing } from "../../places/woods";
 import {
   drawRainPuddle,
@@ -59,6 +60,8 @@ export const puddles = (
 ): Thing => ({
   y: 0,
   draw() {
-    for (const it of PUDDLES) drawRainPuddle(c, it, full, about);
+    drawOnWetFloor(c, "A puddle", () => {
+      for (const it of PUDDLES) drawRainPuddle(c, it, full, about);
+    });
   },
 });

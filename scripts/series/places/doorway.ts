@@ -34,7 +34,7 @@ import { paintArms } from "../props/arms";
 import { paintDoor } from "../props/door-art";
 import { EYE, HINGE, OPENING, paintDoorway, see, THROUGH } from "./doorway-art";
 import { flashShadow, shadeNearSides } from "./doorway-flash";
-import { drawRainOutside } from "./doorway-rain";
+import { drawFallingRain, drawRainOnStep } from "./doorway-rain";
 
 /** A champion's height with its feet at `y` here. */
 export const tallAt = (y: number) => 0.6 * (y - EYE.y);
@@ -119,7 +119,7 @@ export async function openDoorway(
   const box = await studio.box(stage.boxNumber);
   const { left, right, top, foot } = THROUGH;
 
-  function outside(flash: number) {
+  function outside(t: number, flash: number) {
     within(c, [left - 2, top - 2, right - left + 4, foot - top + 4], () => {
       put(c, wood);
       if (flash > 0) {
@@ -132,6 +132,7 @@ export async function openDoorway(
         c.fillRect(left - 2, top - 2, right - left + 4, HORIZON - top);
       }
       put(c, step);
+      drawRainOnStep(c, t);
     });
   }
   /** The night's pale light on the floor, as far as the door lets it. */
@@ -194,7 +195,7 @@ export async function openDoorway(
     c.fillStyle = "#120c0a";
     c.fillRect(0, 0, FRAME.width, FRAME.height);
     lookThrough(c, view);
-    if (open > SHUT) outside(flash);
+    if (open > SHUT) outside(t, flash);
     put(c, wall);
     put(c, floor);
     if (open > SHUT) {
@@ -214,7 +215,7 @@ export async function openDoorway(
         for (const p of placed) if (!p.before) drawArmsOver(studio, arms, p);
       });
       within(c, [left, top, right - left, foot - top], () =>
-        drawRainOutside(c, t),
+        drawFallingRain(c, t),
       );
       shadowsOf(hung, open, lamp);
     }

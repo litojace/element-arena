@@ -23,6 +23,7 @@ import type { Placed } from "./stage";
 import type { Tails } from "./tails";
 import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
+import { markStanding } from "./wet-floor";
 
 /** A champion's height in rig units. */
 export const RIG_TALL = 85;
@@ -103,6 +104,7 @@ export async function createStudio(
     on.restore();
   }
   function contactShadow(x: number, y: number, wide: number, dark: number) {
+    markStanding(c, "somebody's shadow");
     c.save();
     c.translate(x, y);
     c.scale(1, 0.17);
@@ -173,6 +175,7 @@ export async function createStudio(
       pose: BoxPose,
       { over, on = c }: { over?: Draw; on?: CanvasRenderingContext2D } = {},
     ) {
+      markStanding(on, "the box");
       const place = on.getTransform();
       on.save();
       on.translate(x, y - pose.hop);
@@ -209,6 +212,7 @@ export async function createStudio(
       wide = 58,
       view?: BoxPose["view"],
     ) {
+      markStanding(c, "a box's or a bag's shadow");
       c.save();
       if (view) {
         c.translate(x + 2, y + 1);

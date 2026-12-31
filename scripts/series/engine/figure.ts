@@ -43,6 +43,7 @@ import type { Armed } from "./resting";
 import { markFace, markFeet } from "./subjects";
 import type { Placed, ScenePicture } from "./stage";
 import { clipToShown, type Studio } from "./studio";
+import { markStanding } from "./wet-floor";
 
 /** What a place tells the film of its cast: the rig's own arm is out of sight
  *  while the scene bends one in its stead. */
@@ -281,6 +282,7 @@ export function drawFigure(
 ) {
   const { c } = studio,
     { flame, tail, ears } = p.turned ?? {};
+  markStanding(c, p.id);
   c.save();
   clipToShown(c, p);
   if (tail) {

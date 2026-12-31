@@ -44,6 +44,7 @@ import { newCanvas, put, type Picture } from "../engine/paint";
 import type { SceneScript } from "../engine/scene";
 import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
+import { drawOnWetFloor } from "../engine/wet-floor";
 import { paintArms } from "../props/arms";
 import { drawBoxOnHead, type BoxDrawing } from "../props/box-on-head";
 import { paintChestnuts } from "../props/chestnuts";
@@ -274,7 +275,9 @@ export async function openLongRoad(
     put(c, land);
     drawDrips(c, t);
     const placed = stage.placedAt(t);
-    for (const it of PUDDLES) drawRainPuddle(c, it, 1, placed.map(byPuddle));
+    drawOnWetFloor(c, "A puddle", () => {
+      for (const it of PUDDLES) drawRainPuddle(c, it, 1, placed.map(byPuddle));
+    });
     for (const p of placed) {
       shadeGround(studio, p, 0.5);
       drawFigure(studio, arms, p, hugged(studio, chestnuts, p));

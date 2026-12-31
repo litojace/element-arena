@@ -1,5 +1,6 @@
 /** The camera: where it looks and how close, eased from mark to mark. */
 import { clamp, ease, mix, wander } from "./time";
+import { beginPicture } from "./wet-floor";
 
 export const FRAME = { width: 1080, height: 1920 } as const;
 export interface View {
@@ -67,8 +68,9 @@ export function goingOnFrom(t: number, marks: readonly CameraMark[]): View {
 export const isInPicture = ({ x, y }: { x: number; y: number }) =>
   x > 0 && y > 0 && x < FRAME.width && y < FRAME.height;
 
-/** Draw in the set's units from here on. */
+/** A picture begins: draw in the set's units from here on. */
 export function lookThrough(c: CanvasRenderingContext2D, v: View) {
+  beginPicture(c);
   c.setTransform(v.zoom, 0, 0, v.zoom, FRAME.width / 2, FRAME.height / 2);
   c.translate(-v.x, -v.y);
 }
