@@ -72,6 +72,54 @@ describe("escapes on phones: where they go", () => {
     // A barely pushed stick is not a choice.
     expect(escapeAim(hop, me, { x: -0.1, y: 0 }, enemyRight)).toBeUndefined();
   });
+  /** The stick this many degrees off the way to the enemy, to either side. */
+  const off = (deg: number) =>
+    [1, -1].map((side) => ({
+      x: Math.cos((deg * Math.PI) / 180),
+      y: side * Math.sin((deg * Math.PI) / 180),
+    }));
+  it("an attack stepping back at a slant still goes to the enemy", () => {
+    for (const name of [
+      "Moon Hop",
+      "Magma Leap",
+      "River Dash",
+      "Shell Ricochet",
+      "Burrow Rush",
+    ]) {
+      const a = byName(name);
+      for (const deg of [95, 115, 135])
+        for (const stick of off(deg))
+          expect(
+            escapeAim(a, me, stick, enemyRight),
+            `${name} ${deg}`,
+          ).toBeUndefined();
+      for (const deg of [145, 180])
+        for (const stick of off(deg))
+          expect(
+            escapeAim(a, me, stick, enemyRight)!.x,
+            `${name} ${deg}`,
+          ).toBeLessThan(me.x);
+    }
+  });
+  it("what does no damage escapes on any push away", () => {
+    for (const stick of off(100))
+      expect(
+        escapeAim(byName("Facet Guard"), me, stick, enemyRight),
+      ).toBeDefined();
+  });
+  it("an ultimate goes to the enemy, whatever the stick says", () => {
+    for (const name of ["Full Moon", "Landslide"]) {
+      expect(
+        escapeAim(byName(name), me, stickLeft, enemyRight, [], true),
+        name,
+      ).toBeUndefined();
+      // Nobody in sight: it goes where the stick says.
+      expect(
+        escapeAim(byName(name), me, stickLeft, undefined, [], true)!.x,
+        name,
+      ).toBeLessThan(me.x);
+    }
+  });
   it("with no enemy to aim at, any push steers", () => {
     const at = escapeAim(byName("River Dash"), me, stickRight, undefined)!;
     expect(at.x).toBeGreaterThan(me.x);
