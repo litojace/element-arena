@@ -60,6 +60,11 @@ describe("the check of ears and horns on their heads", () => {
           expect(rootsOff(id, facing, () => turn)).toEqual([]);
   });
 
+  // (Shot 27: laid back flat; they are whole discs.)
+  it("lets Voltkit's fold as far as it likes", () => {
+    expect(rootsOff("voltkit", "right", () => -0.76)).toEqual([]);
+  });
+
   it("finds the ear that shot 61 turned off the skull", () => {
     expect(rootsOff("pyranda", "right", () => -0.4)).toEqual([
       "pyranda's front ear is off its head, turned -0.40",

@@ -43,11 +43,8 @@ const ROOTS: Partial<Record<CharacterId, readonly Root[]>> = {
       ],
     },
   ],
-  // (Whole discs: the lowest point of each.)
-  voltkit: [
-    { ear: "back ear", part: "earFar", at: [[119, 70.9]] },
-    { ear: "front ear", part: "earFar", at: [[89, 67.8]] },
-  ],
+  // (Not Voltkit's: whole discs, with no cut end, that turn about a point on
+  // the skull nearer than their own half: however they fold, they lie on it.)
   mossloth: [{ ear: "ear", part: "ears", at: [[124, 86]] }],
   cindrake: [
     {
