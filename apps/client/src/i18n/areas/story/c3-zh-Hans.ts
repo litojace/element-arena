@@ -84,7 +84,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.waited": "我一直在等。从头等到尾！有谁看见吗？",
   "story.ch3.boat.otherOar": "我看见了。另一支桨就是我。",
   "story.ch3.boat.didYouFind": "……找到园丁了吗？",
-  "story.ch3.boat.aGardener": "找到一位园丁，可惜不是那一位。不过猫修得很好看。",
+  "story.ch3.boat.aGardener":
+    "找到一位园丁，可惜不是那一位。不过猫修得很好看。",
   "story.ch3.boat.keepLooking": "那就接着找。船交给我。",
   "story.ch3.yawn.thereYouAre": "……啊。原来你在这儿。",
   "story.ch3.kicker": "第3章",

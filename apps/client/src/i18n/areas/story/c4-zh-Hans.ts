@@ -83,7 +83,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.sitStill": "一坐下来，我就想家。所以我不坐下来。",
   "story.ch4.bridge.toMakeMochi": "可是做麻薯，就得坐得住。",
   "story.ch4.bridge.anythingNice": "而且，从来没有谁给Snoozaku带过好吃的。",
-  "story.ch4.bridge.guardMortar": "所以我要捣麻薯，捣一整晚。帮我守着石臼，好吗？",
+  "story.ch4.bridge.guardMortar":
+    "所以我要捣麻薯，捣一整晚。帮我守着石臼，好吗？",
   "story.ch4.bridge.nightmares":
     "我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。",
   "story.ch4.bridge.done": "做好了！我坐了整整一晚！别告诉别人。",
