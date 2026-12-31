@@ -19,6 +19,8 @@ import {
   RAID_BOSS_ARENA,
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
+  paintIllustratedRaidWorld,
+  raidWorldRect,
   type IllustratedRaidFloor,
 } from "../../raid-arena-art";
 import {
@@ -31,6 +33,7 @@ import {
 } from "../../spire-court-art";
 import { MODELED_SPIRE_RECT, SPIRE_SKY } from "../../spire-court-frame";
 import { spireCourtView } from "../../spire-court-rig";
+import { raidPaintedFrom } from "../../courts/modeled-raid";
 import {
   MODELED_ZONES,
   paintModeledFloor,
@@ -38,7 +41,6 @@ import {
   spirePaintedFrom,
   type ModeledZone,
 } from "../../courts/modeled-spire";
-import { WORLD, paintRaidWorld } from "../../world-art";
 import { farTowers } from "./towers/far-towers";
 import { HAZE_BOX, paintHaze } from "./towers/haze";
 import { TOWERS_BOX } from "./towers/plan";
@@ -109,18 +111,35 @@ function court(id: CourtId): Ground {
     ],
   };
 }
-const raid = (id: IllustratedRaidFloor): Ground => ({
-  // Between two banners of the Coliseum's wall.
-  x: 620,
-  foot: 0.5,
-  layers: [
-    {
-      ...WORLD,
-      paint: (c) => paintRaidWorld(c, id, "all"),
-    },
-    { ...FLOOR, paint: (c) => paintIllustratedRaidFloor(c, id) },
-  ],
-});
+function raid(id: IllustratedRaidFloor): Ground {
+  // An arena modeled in Blender is painted from pictures, as a court is.
+  const from = raidPaintedFrom(
+    id,
+    { world: true, pillars: false },
+    "results raid",
+  );
+  const loaded = (paint: Paint) =>
+    from ? from.whenHere().then(() => paint) : paint;
+  const { x, y, w, h } = raidWorldRect(id);
+  return {
+    // Between two banners of the Coliseum's wall.
+    x: 620,
+    foot: 0.5,
+    layers: [
+      {
+        ...{ x, y, width: w, height: h },
+        paint: loaded((c) => paintIllustratedRaidWorld(c, id)),
+      },
+      {
+        ...FLOOR,
+        paint: loaded((c) => {
+          paintIllustratedRaidFloor(c, id);
+          from?.drop();
+        }),
+      },
+    ],
+  };
+}
 /**
  * From the platform you look out over the cloud sea, not down on it: it is
  * raised to lie behind the parapet. The highest floors leave it below (past

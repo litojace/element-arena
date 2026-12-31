@@ -35,6 +35,7 @@ import {
   watching,
 } from "../app/app-state";
 import { matchMusic } from "../battle-music";
+import { courtsAhead } from "../courts/court-ahead";
 import { songOf } from "../music/song-turns";
 import { syncBattleLoop } from "../battle/battle-renderer";
 import { setPracticeEx, setSoloBriefing } from "../battle/battle-state";
@@ -655,7 +656,11 @@ export function renderMenu(revealSelection = false) {
   const isRoom = !!p;
   const watchingRoom = !isRoom && !!watching && state?.code === watching;
   // A room's match music downloads while it fills, not in the fight.
-  if (state && (isRoom || watchingRoom)) audio.prepare(matchMusic(state));
+  if (state && (isRoom || watchingRoom)) {
+    audio.prepare(matchMusic(state));
+    // And the pictures of the court it is fought on.
+    void courtsAhead(state);
+  }
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the

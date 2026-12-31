@@ -12,7 +12,12 @@ import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import { decodePng } from "./png";
-import { goToTrail, openWorld } from "./story-trails-open";
+import {
+  goToTrail,
+  openWorld,
+  trailOffset,
+  trailStopped,
+} from "./story-trails-open";
 import { LANDMARK_TOP } from "../../scripts/trail-blender/layout";
 import { SHOWN_H } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
@@ -106,40 +111,6 @@ async function openTrail(
       timeout: 15000,
     });
   await page.evaluate(() => document.fonts.ready);
-}
-
-/** The world layer's x offset, from its transform. */
-const offset = (page: Page) =>
-  page
-    .locator(".wt-world")
-    .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
-
-/**
- * Wait until the trail has stopped: the same offset at three readings, two
- * frames apart or more. A glide or a drag's coast moves only when a frame is
- * drawn, and a slow CI renderer can draw none for longer than any fixed wait
- * (22 Dec: measured 4,182 px short of the end, 700 ms after the End key).
- */
-async function trailStopped(page: Page) {
-  let last = NaN;
-  let same = 0;
-  await expect
-    .poll(
-      async () => {
-        await page.evaluate(
-          () =>
-            new Promise<void>((done) =>
-              requestAnimationFrame(() => requestAnimationFrame(() => done())),
-            ),
-        );
-        const now = await offset(page);
-        same = now === last ? same + 1 : 0;
-        last = now;
-        return same;
-      },
-      { message: "the trail stops moving", timeout: 20_000 },
-    )
-    .toBeGreaterThanOrEqual(2);
 }
 
 /**
@@ -261,7 +232,7 @@ for (const size of SIZES)
       await snap(page, info, `story-trail-start-${size.name}`);
 
       // Drag left a little: the world follows.
-      const before = await offset(page);
+      const before = await trailOffset(page);
       const y = view!.y + view!.height * 0.9;
       await page.mouse.move(view!.x + view!.width * 0.55, y);
       await page.mouse.down();
@@ -271,7 +242,7 @@ for (const size of SIZES)
       await page.waitForTimeout(200);
       await page.mouse.up();
       await trailStopped(page);
-      expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
+      expect(await trailOffset(page)).toBeLessThan(before - view!.width * 0.1);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-mid-${size.name}`);
 

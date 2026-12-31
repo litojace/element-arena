@@ -157,10 +157,19 @@ Now (`apps/client/src/court-paint/`):
 - **A court modeled in Blender waits for its pictures first**
   ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
   (`paintedFrom`) before it asks for any painting; while they come the ground
-  isn't stalled (`GroundTextures.ready`). A picture that
-  isn't here after 15 s (`PICTURE_WAIT_MS`), or can't be shown, gives way to
-  the court's plain colors, its cover still in sight. Drawn into the ground's
-  textures, the pictures are let go: a phone never holds both.
+  isn't stalled (`GroundTextures.ready`; `waits` for a story court's).
+  `downloadPicture` (`art/picture-download.ts`) counts every byte as progress
+  for the loading screen, asks again when the connection breaks off, and gives
+  a picture up only after 15 s with nothing at all or 45 s in all. One given
+  up gives way to the court's plain colors, its cover still in sight, and the
+  loading screen never lets go before there is a ground (`ArenaWait.holds`).
+  Drawn into the ground's textures, the pictures are let go: a phone never
+  holds both. `court-slow-network.spec.ts` plays both on a throttled line.
+- **And they are fetched before they are needed** (`courts/court-ahead.ts`):
+  a room's own ground as soon as the room is known, the duel courts quietly
+  from the Lobby, one at a time, never in a fight nor for a player who saves
+  data. The service worker keeps them in a cache of their own
+  (`arena-courts-v1`, up to 200 files), so a court seen once is there at once.
 - **A part never draws on the picture.** A first version (#1412) drew the
   picture in stages, a stage a frame. Chromium draws a canvas's queued work
   later, and drawing it part way through gave a few different pixels: none

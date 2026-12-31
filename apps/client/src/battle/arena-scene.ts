@@ -572,7 +572,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const world = kit.worldRound(shown);
     const look = spireCourt?.look;
     // A story court is a painting: its pictures load first (story/court/).
-    if (look && !kit.storyCourtLoaded(look)) return;
+    if (look && !kit.storyCourtLoaded(look)) return this.ground.waits();
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
@@ -580,7 +580,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       floorId,
       court ? (layout ?? ARENAS[court]) : undefined,
     );
-    const jobs: PaintJob[] = kit.spireSheetJobs(spire);
+    const jobs: PaintJob[] = kit.sheetJobs(shown, spire);
     if (floorJob) jobs.push(floorJob);
     if (world && !this.raidWorld.shows(world)) jobs.push(world);
     if (standsOn && court)
@@ -597,7 +597,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ? kit.waterJob(court, laid, layout ?? ARENAS[court])
         : undefined;
     if (water) jobs.push(water);
-    if (!this.ground.ready(jobs, kit.groundFrom(court, spire))) return;
+    if (!this.ground.ready(jobs, kit.groundFrom(shown, spire))) return;
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;
@@ -698,8 +698,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       for (const img of imgs) img.setVisible(standsOn && cid === court);
     this.courtWater?.show(water?.water, water ? kit.paintJobKey(water) : "");
 
-    if (this.courtRaid)
-      this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
+    if (this.courtRaid) this.pillarRig ??= kit.raisePillars(this, fighterDepth);
     this.pillarRig?.setVisible(this.courtRaid);
     // Which ground shows, on the game's frame: the visual tests wait for it
     // (helpers.ts pushUntilBattle), and the inspector shows it.
