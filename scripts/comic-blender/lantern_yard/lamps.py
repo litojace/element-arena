@@ -1,0 +1,39 @@
+"""The yard's four great lanterns: where each stands (across, the row of its
+foot, how tall it shows), unlit and lit, and Duskveil's hung on one of them."""
+import trailkit  # noqa: F401
+import bpy
+import kit
+from gardens.masonry import lantern_post
+from kinds import THING
+from kit import Shape
+
+from .views import PANEL
+
+POSTS = ((1330, 664, 236), (2270, 664, 236), (850, 790, 348), (2750, 790, 348))
+TALL = 1.14  # the kit's, at size 1
+
+
+def spots():
+    for u, row, tall in POSTS:
+        away = PANEL.away_at(row)
+        yield (*PANEL.spot(u, away), tall * away / PANEL.focal / TALL)
+
+
+def stand(lit):
+    for i, (x, y, k) in enumerate(spots()):
+        s = Shape(f"yard-lantern-{i}", i)
+        lantern_post(s, (0, 0, 0), 1.0, lit)
+        kit.stand(s.mesh(), (x, y, 0), k, index=THING)
+
+
+def glow(at, power, colour="#ffb45e", size=0.06):
+    light = bpy.data.lights.new("lamp", "POINT")
+    light.energy, light.color, light.shadow_soft_size = power, kit.linear(colour)[:3], size
+    o = bpy.data.objects.new("lamp", light)
+    o.location = at
+    bpy.context.scene.collection.objects.link(o)
+
+
+def kindle():
+    for x, y, k in spots():
+        glow((x, y - 0.30 * k, 0.66 * k), 26 * k * k)
