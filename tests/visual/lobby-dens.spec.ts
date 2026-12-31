@@ -1764,25 +1764,19 @@ test("a den you tap shows in the same frame, painted, with nothing fetched, befo
       expect(await page.evaluate(() => (window as any).__told)).not.toContain(
         "party-look",
       );
-      // 3. The answers come: the server heard them in order, the stage
-      // stays on the last, and the party is told now.
-      await page.evaluate(async () => {
-        const w = window as any;
-        for (let i = 0; i < 3; i++) {
-          w.__gate.open?.();
-          w.__gate.open = null;
-          await new Promise((r) => setTimeout(r, 60));
-        }
-      });
+      // 3. The answer comes: the server ends on the last (one passed by on
+      // the way may never be sent), the stage stays on it, and the party is
+      // told now.
       await expect
-        .poll(() =>
-          page.evaluate(() => ((window as any).__denCalls ?? []).slice(-3)),
-        )
-        .toEqual([
-          "/api/account/den:roof",
-          "/api/account/den:space",
-          "/api/account/den:cabin",
-        ]);
+        .poll(() => {
+          return page.evaluate(() => {
+            const w = window as any;
+            w.__gate.open?.();
+            w.__gate.open = null;
+            return (w.__denCalls ?? []).at(-1);
+          });
+        })
+        .toBe("/api/account/den:cabin");
       await expect
         .poll(() => page.evaluate(() => (window as any).__told))
         .toContain("party-look");
@@ -1792,7 +1786,17 @@ test("a den you tap shows in the same frame, painted, with nothing fetched, befo
       await page.evaluate(() => ((window as any).__gate.refuse = true));
       const tree = await tap("tree");
       expect(tree.den).toBe("tree");
-      await page.evaluate(() => (window as any).__gate.open?.());
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const w = window as any;
+            const asked = !!w.__gate.open;
+            w.__gate.open?.();
+            w.__gate.open = null;
+            return asked;
+          }),
+        )
+        .toBe(true);
       await expect(page.locator("#toast")).toContainText("Couldn't change");
       await expect.poll(() => shownDen(page)).toBe("cabin");
       await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);

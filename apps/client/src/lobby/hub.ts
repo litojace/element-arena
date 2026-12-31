@@ -1085,11 +1085,15 @@ export function maybeShowUnlocks() {
  */
 let gift: { account: string; state: DailyGiftState } | undefined;
 let giftLoading = "";
+/** It couldn't be read: the Lobby, redrawn at every change, asks again only
+ *  after this long. */
+const GIFT_RETRY_MS = 30_000;
+let giftRetryAt = 0;
 let giftDialog: GiftDialog | undefined;
 const giftLaterKey = (account: string) => `arena-gift-later:${account}`;
-function loadGift() {
+function loadGift({ asked = false } = {}) {
   const account = accountsUI()?.account?.id;
-  if (!account) return;
+  if (!account || (!asked && performance.now() < giftRetryAt)) return;
   if (gift?.account === account && gift.state.today === pacificDate()) return;
   const key = `${account}:${pacificDate()}`;
   if (giftLoading === key) return;
@@ -1106,8 +1110,9 @@ function loadGift() {
     })
     .catch(() => {
       // Not set up yet (migration 20261126150000), or offline: no gift
-      // dialog; the next Lobby asks again.
+      // dialog; the Lobby asks again later.
       giftLoading = "";
+      giftRetryAt = performance.now() + GIFT_RETRY_MS;
       maybeShowPremiere();
     });
 }
@@ -1134,7 +1139,7 @@ export function showGift(claimNow = false) {
   const account = accountsUI()?.account?.id;
   if (!account || giftDialog?.open) return;
   if (gift?.account !== account) {
-    loadGift();
+    loadGift({ asked: true });
     return toast(t("hub.gift.loading"));
   }
   giftDialog = openGiftDialog({
@@ -1160,7 +1165,7 @@ export function showGift(claimNow = false) {
         // Taken on another device meanwhile: show the calendar as it is.
         giftLoading = "";
         gift = undefined;
-        loadGift();
+        loadGift({ asked: true });
         return problemLine(error, "claiming the gift", t("hub.gift.failed"));
       }
     },

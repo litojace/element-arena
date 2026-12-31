@@ -41,6 +41,11 @@ export class ServerCopies {
     });
     return value;
   }
+  /** The server's answer to a change says what this path holds now. */
+  put(key: string, value: unknown) {
+    this.last.set(key, value);
+    this.copies.set(key, { at: this.now(), value: Promise.resolve(value) });
+  }
   /** The next screen asks the server again (its copies may be old). */
   forget() {
     this.copies.clear();

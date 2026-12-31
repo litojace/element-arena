@@ -8,8 +8,10 @@ import {
 } from "../../../../packages/shared/src/shop";
 import {
   rewardBoss,
-  type RaidSlot,
+  type WornSlot,
 } from "../../../../packages/shared/src/raid";
+import type { WearPiece } from "../../../../packages/shared/src/wearing";
+import type { Refused } from "../wearing/outbox";
 import { lowGraphics } from "../graphics-quality";
 import { park, screenParked, unpark } from "./fitting-room-parked";
 import type { ShopPreviewHandle } from "../shop-preview";
@@ -119,9 +121,9 @@ const syncPlazaShop = () =>
  * The fitting room's behaviour (UI remodel step 2). Markup comes from
  * fitting-room-view.ts. The screen opens inside the Lobby (openHubPanel),
  * keeps one live fighter renderer on its stage (a still one on Low
- * graphics), and only ever sends the existing calls: /api/shop/buy after
- * askConfirm(), /api/shop/equip for fighter skins and /api/raids/equip for
- * the shared looks. What the server answers is what the screen shows.
+ * graphics). It buys only after askConfirm(), and what the server answers is
+ * what it shows. What you put on shows at once, and goes to the server
+ * behind that (hooks.wear, wearing/wardrobe.ts): no tap waits for another.
  */
 export interface FittingRoomHooks extends StoreHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
@@ -132,19 +134,22 @@ export interface FittingRoomHooks extends StoreHooks {
   /** Buy at the price the player was shown (coins; a Mythical's shards):
    * the server refuses when it isn't the price now. */
   buy(id: string, price: number): Promise<void>;
-  equipSkin(
-    champion: CharacterId,
-    skin: string | null,
-    stage?: number,
-  ): Promise<void>;
-  equipLook(slot: RaidSlot, item: string | null): Promise<void>;
   /**
-   * A pet call (/api/pets/<action>): wake a pet's free day, rent a plan,
-   * buy a skin, or choose the pet that follows you. The answer is the new
-   * pet state, which data() then shows.
+   * Put these on: data() has them at once. Resolves once the server has
+   * answered, with the ones it refused (data() is back to what is worn, and
+   * the player was told). `now`: a button that waits for the answer; it
+   * tells the player itself.
+   */
+  wear(
+    pieces: readonly WearPiece[],
+    how?: { now?: boolean },
+  ): Promise<Refused[]>;
+  /**
+   * A pet call (/api/pets/<action>): wake a pet's free day, rent a plan or
+   * buy a skin. The answer is the new pet state, which data() then shows.
    */
   pets(
-    action: "try" | "rent" | "skin" | "choose",
+    action: "try" | "rent" | "skin",
     body: Record<string, string | null>,
   ): Promise<void>;
   /** Make this fighter your Lobby fighter (it collects its Void Shards). */
@@ -822,18 +827,20 @@ export function openFittingRoom(
   /** Items, sets or a cart bought in the Shop; none (it failed): no popup. */
   const showBought = (ids: readonly string[]) => {
     if (!ids.length || closed) return;
-    const items = boughtItems(ids),
-      left = [...items];
+    const items = boughtItems(ids);
+    let left = [...items];
     celebrate(
       shopMoment(ids, view, data()),
       async () => {
-        // Pressed again after a failure: only what isn't on yet.
-        while (left.length) {
-          await equip(left[0]).catch((error) => {
-            throw new WearStopped(items.length - left.length, error);
-          });
-          left.shift();
-        }
+        // All in one request. Pressed again after a failure: only what
+        // isn't on yet.
+        const pieces = left.map((id) => pieceOf(id));
+        const refused = await hooks.wear(pieces, { now: true });
+        const off = new Set(refused.map((r) => r.piece));
+        left.filter((_, i) => !off.has(pieces[i])).forEach(putAway);
+        left = left.filter((_, i) => off.has(pieces[i]));
+        if (left.length)
+          throw new WearStopped(items.length - left.length, refused[0].error);
         return items.length > 1 ? wornWords(items) : equippedLine(items[0]);
       },
       (modal) => playFighter(modal, preview),
@@ -856,46 +863,65 @@ export function openFittingRoom(
     // The last line gone: back to the catalogue.
     if (!cartLines(view, data()).length) view.cart = false;
   };
-  /** Wear one owned item now (the Shop's Equip). */
-  const equip = async (id: string) => {
-    const item = fitItem(id);
-    if (!item) return;
+  /** An owned item as the server takes it: on which fighter, or in which
+   *  slot. */
+  const pieceOf = (id: string): WearPiece => {
     const skin = CHAMPION_SKIN_BY_ID[id];
-    if (skin) {
-      const stage =
-        view.tryOn.champion === id && view.stage
-          ? Math.min(view.stage, reachedStage(id, data().economy))
-          : reachedStage(id, data().economy);
-      await hooks.equipSkin(skin.champion, id, stage);
-      if (skin.champion === view.champion) {
-        delete view.tryOn.champion;
-        view.stage = undefined;
-      }
-    } else {
-      await hooks.equipLook(item.slot as RaidSlot, id);
-      delete view.tryOn[item.slot];
+    if (!skin)
+      return {
+        kind: "look",
+        slot: fitItem(id)!.slot as WornSlot,
+        item: id,
+      };
+    const reached = reachedStage(id, data().economy);
+    const stage =
+      view.tryOn.champion === id && view.stage
+        ? Math.min(view.stage, reached)
+        : reached;
+    return { kind: "skin", champion: skin.champion, skin: id, stage };
+  };
+  /** It is worn now, not tried on any more, and looked at. */
+  const putAway = (id: string) => {
+    const skin = CHAMPION_SKIN_BY_ID[id];
+    if (!skin) delete view.tryOn[fitItem(id)!.slot];
+    else if (skin.champion === view.champion) {
+      delete view.tryOn.champion;
+      view.stage = undefined;
     }
     hooks.looked?.([id], true);
   };
-  /** The Wardrobe's Equip: save every pending change, one call each. */
-  const save = async () => {
+  /** The Wardrobe's Equip: every pending change, together. */
+  const save = () => {
     const changes = pendingChanges(view, data());
-    let saved = 0;
+    if (!changes.length) return;
+    void hooks.wear(
+      changes.map((c): WearPiece =>
+        c.slot === "champion"
+          ? {
+              kind: "skin",
+              champion: view.champion,
+              skin: c.to,
+              stage: (c.to && c.stage) || 1,
+            }
+          : { kind: "look", slot: c.slot as WornSlot, item: c.to },
+      ),
+    );
     for (const c of changes) {
-      if (c.slot === "champion")
-        await hooks.equipSkin(view.champion, c.to, c.to ? c.stage : undefined);
-      else await hooks.equipLook(c.slot, c.to);
       if (c.to) hooks.looked?.([c.to], true);
       delete view.tryOn[c.slot];
       if (c.slot === "champion") view.stage = undefined;
-      saved++;
     }
     // A previewed star level is never saved; show the frame as it is.
     view.frameStars = undefined;
     view.selected = view.slot === "frame" ? view.selected : null;
-    return tr(
-      saved === 1 ? "fighters.toast.saved.one" : "fighters.toast.saved.other",
-      { fighter: CHARACTERS[view.champion].name, n: saved },
+    render();
+    say(
+      tr(
+        changes.length === 1
+          ? "fighters.toast.saved.one"
+          : "fighters.toast.saved.other",
+        { fighter: CHARACTERS[view.champion].name, n: changes.length },
+      ),
     );
   };
 
@@ -926,24 +952,28 @@ export function openFittingRoom(
       return true;
     } else if (d.petWear && PET_SKIN_BY_ID[d.petWear]) {
       const skin = PET_SKIN_BY_ID[d.petWear];
-      void work(t, () => takeAlong(skin));
+      void hooks.wear([petPiece(skin)]);
+      petLooked(skin);
+      render();
+      say(petFollowsLine(skin));
       return true;
     } else if (d.petHide !== undefined) {
-      void work(t, async () => {
-        await hooks.pets("choose", { species: null, skin: null });
-        return tr("fighters.pet.home");
-      });
+      void hooks.wear([{ kind: "pet", species: null, skin: null }]);
+      render();
+      say(tr("fighters.pet.home"));
       return true;
     } else return false;
     render();
     return true;
   };
-  /** A pet follows you in this skin; what the toast then says. */
-  const takeAlong = async (skin: PetSkin) => {
-    await hooks.pets("choose", { species: skin.species, skin: skin.id });
+  /** A pet that follows you, in this skin. */
+  const petPiece = (skin: PetSkin): WearPiece => ({
+    kind: "pet",
+    species: skin.species,
+    skin: skin.id,
+  });
+  const petLooked = (skin: PetSkin) =>
     hooks.looked?.([skin.id, classicPetSkin(skin.species)], true);
-    return petFollowsLine(skin);
-  };
   const rent = async (t: HTMLElement, species: PetSpecies, plan: PetPlanId) => {
     const c = petPlanCheck(plan, species, data());
     if (c.tooLong) return;
@@ -1037,7 +1067,12 @@ export function openFittingRoom(
     if (!bought || closed) return;
     celebrate(
       petMoment(skin, !!data().pets?.pets[skin.species].adopted),
-      () => takeAlong(skin),
+      async () => {
+        const [refused] = await hooks.wear([petPiece(skin)], { now: true });
+        if (refused) throw refused.error;
+        petLooked(skin);
+        return petFollowsLine(skin);
+      },
       playPet,
     );
   };
@@ -1054,11 +1089,12 @@ export function openFittingRoom(
       : tr("fighters.toast.equippedAll", { name });
   };
   /** Wear an item you own, with a toast that says on whom. */
-  const equipNow = (button: HTMLElement | null, id: string) =>
-    work(button, async () => {
-      await equip(id);
-      return equippedLine(id);
-    });
+  const equipNow = (id: string) => {
+    void hooks.wear([pieceOf(id)]);
+    putAway(id);
+    render();
+    say(equippedLine(id));
+  };
 
   /* ----------------------------------------------------------- input */
   const onClick = (event: MouseEvent) => {
@@ -1198,9 +1234,9 @@ export function openFittingRoom(
       const andEquip = d.fitToWardrobeEquip !== undefined;
       focusWardrobe({ item: id });
       render(true);
-      if (andEquip) void equipNow(null, id);
+      if (andEquip) equipNow(id);
       return;
-    } else if (d.fitSave !== undefined) return void work(t, save);
+    } else if (d.fitSave !== undefined) return save();
     else if (d.fitMissions !== undefined) return hooks.missions();
     else if (d.fitCoinPacks !== undefined) {
       visitCoins(view, body()?.scrollTop ?? 0);

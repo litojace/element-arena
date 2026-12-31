@@ -1,6 +1,8 @@
 // Canned answers for the account REST API (see apps/server/src/accounts.ts).
 import { rankAt } from "../../../packages/shared/src/accounts";
 import { MYTHIC_SHARDS } from "../../../packages/shared/src/shop";
+import { routeFor } from "../../../apps/client/src/wearing/send-pieces";
+import type { WearPiece } from "../../../packages/shared/src/wearing";
 import { termsAnswer } from "./terms-fake";
 const U = "11111111-1111-4111-8111-111111111111";
 const today = new Date().toISOString().slice(0, 10);
@@ -248,6 +250,23 @@ const API: Record<string, unknown> = {
     ],
   },
 };
+async function wearAll({ pieces }: { pieces: WearPiece[] }) {
+  const answer: Record<string, unknown> = { ok: true };
+  const refused: unknown[] = [];
+  for (const [at, piece] of pieces.entries()) {
+    const [path, body] = routeFor(piece);
+    const response = await window.fetch(path, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    const said = await response.json();
+    if (!response.ok)
+      refused.push({ at, status: response.status, error: said.error });
+    else if (piece.kind === "den") answer.dens = said;
+    else Object.assign(answer, said);
+  }
+  return { ...answer, refused };
+}
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
   const url = new URL(
@@ -331,6 +350,22 @@ window.fetch = async (input, init) => {
       }
       return Response.json({ avatar: f.__avatar ?? null });
     }
+    // The title worn (window.__accountPatch has it from then on).
+    if (url.pathname === "/api/account/title" && init?.method === "POST") {
+      const { titleId } = JSON.parse(String(init.body));
+      const patch = ((window as any).__accountPatch ??= {});
+      const owned =
+        patch.ownedTitles ?? (API["/api/account"] as any).ownedTitles;
+      const worn = owned.find((t: { id: string }) => t.id === titleId);
+      patch.title = worn?.name ?? null;
+      patch.titleColor = worn?.color ?? null;
+      return Response.json({ ok: true });
+    }
+    // Many things put on in one request: each goes to its own route, as
+    // the game asks a server without this one, so a spec that stands in for
+    // those (shop-server.ts) stands in for this too.
+    if (url.pathname === "/api/wear")
+      return Response.json(await wearAll(JSON.parse(String(init?.body))));
     // A suspended account (window.__suspended): every request is refused, but
     // for its deletion, which asks first when the account owns a purchase
     // (`owns`) and is pushed to `deletes` (apps/server/src/accounts.ts).

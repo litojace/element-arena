@@ -3393,6 +3393,83 @@ fighters at Low, 2v2 and free-for-all, to 110 draws and 1.95 megapixels
 filled a frame. Both builds pass it. It fails when Low draws at 1.5 pixels
 instead of 1.25 (2.4 megapixels).
 
+## Requests a tap makes (30 Dec 2026)
+
+The owner, trying 2.0: putting on several skins in a row, or changing
+avatar again and again, said "too many requests". Every piece put on was
+one request, and the server's "account-changed" after it made the app load
+its whole account again: seven or eight more. All of `/api` then shared 120
+requests a minute for one address, so about a dozen quick taps used it up,
+and dressing 18 fighters in a set did so in one press.
+
+**What a tap costs.** HTTP requests to `/api`, counted in the visual harness
+with an answer 80 ms away (`tests/visual/net-server.ts` says what the real
+server says after a change). "1.x server" is the new app on a server that
+doesn't know `/api/wear`:
+
+| Action                                | Before | After | After, 1.x server |
+| ------------------------------------- | -----: | ----: | ----------------: |
+| An avatar                             |      9 |     1 |                 7 |
+| 10 avatars, each waiting for the last |     27 |    10 |                15 |
+| A title                               |     11 |     2 |                 7 |
+| An aura                               |     11 |     3 |                 8 |
+| A pet's look                          |     10 |     2 |                 7 |
+| A den                                 |      3 |     1 |                 1 |
+| A skin                                |     10 |     1 |                 6 |
+| Put on 5 pieces just bought           |     30 |     2 |                13 |
+| Dress 18 fighters in a set            |    137 |     2 |                26 |
+| Buy a cart (2 purchases)              |     18 |    10 |                14 |
+| Buy the set of 18                     |     15 |     8 |                12 |
+| Starting the game                     |     27 |    26 |                26 |
+| Open the Shop                         |      3 |     5 |                 3 |
+| Open the Wardrobe                     |      3 |     3 |                 3 |
+| Open Fighters                         |      0 |     0 |                 0 |
+| Open Friends                          |      1 |     1 |                 1 |
+| Open Ranks                            |      1 |     1 |                 1 |
+| Open Missions                         |      2 |     2 |                 2 |
+| Open the Journey                      |      0 |     0 |                 0 |
+| Open your profile                     |      7 |     7 |                 7 |
+| A minute in the Lobby                 |      2 |     2 |                 3 |
+| A match's end                         |      9 |     6 |                 6 |
+
+40 avatar taps in about 2.4 s: at most 3 requests in all (`request-budget.spec.ts`). The harness has no daily gift, so the old numbers for an aura, a pet's look, a den and a skin hold one or two asks for it (18 of the 137).
+
+**What you put on goes through one place**, `apps/client/src/wearing/`:
+
+- `wardrobe.ts` holds what you wear and is the one way to change it
+  (`wear`, `tap`). Screens read what shows (`AccountUI.economy`,
+  `raidLook`, `avatar`, `account`, `dens`), which has your choice at the
+  tap. Where the server's word matters (your party's friends read your look
+  from the database), read `.saved`.
+- `outbox.ts` keeps the last choice for each place (a fighter's skin, the
+  aura, the avatar…), waits 350 ms for the next tap (2 s at most), and sends
+  all of it in one request, never two at a time. A refused piece is dropped:
+  what is truly worn shows again, with one line.
+- `worn.ts` lays the choices over what the server said. What was saved in
+  the last 6 s is laid over a load too: it may have been asked for earlier.
+- `send-pieces.ts` asks `POST /api/wear` (up to 32 pieces; the answer names
+  the refused ones), or the older one-piece routes on an older server.
+- `account-news.ts` answers "account-changed": nothing for what this device
+  put on, the account alone after its own purchase, everything for the rest.
+- Leaving the app sends what waits at once. Before a match, a room or Ready,
+  the request waits for it (2.5 s at most, `net/request.ts`).
+
+A new thing to wear: a kind in `packages/shared/src/wearing.ts`, a line in
+`worn.ts`, `send-pieces.ts` and the server's `wearing/wear-pieces.ts`. Never
+a request of its own from the screen, and never a lock on the buttons while
+it is saved. Buying is the opposite: it waits for the server, and is never
+sent twice.
+
+**The server's limits** (`apps/server/src/limits/`) count a signed-in player
+by account, so a family behind one address isn't one player, with a ceiling
+for the address. Purchases, friend codes, reports, photos and account
+changes have smaller limits of their own. The app asks again quietly after
+"too many requests" (`net/patience.ts`): a read or a choice of what to
+wear, never a purchase or a claim.
+
+`tests/visual/request-budget.spec.ts` taps 40 times on the real screens and
+holds these numbers; `tests/unit/wearing.test.ts` has each rule by itself.
+
 ## Heat: what a resting screen costs (25 Dec 2026)
 
 A fast phone ran hot with the game open and dropped a few frames in the

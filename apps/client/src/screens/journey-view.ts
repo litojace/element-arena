@@ -96,8 +96,6 @@ export interface JourneyView {
   tab: JourneyTab;
   /** The reward shown in the action bar (a journey item id). */
   selected: string | null;
-  /** An equip on its way (the item id). */
-  equipping: string | null;
   /** The last equip's problem, if any. */
   status: string;
 }
@@ -114,7 +112,6 @@ export interface JourneyData {
 export const journeyView = (tab: JourneyTab = "season"): JourneyView => ({
   tab,
   selected: null,
-  equipping: null,
   status: "",
 });
 
@@ -544,13 +541,10 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
           source: source.label,
           xp: num(source.at * seasonState(j).rules.tierXp),
         });
-  const busy = view.equipping === id;
   const label = worn
     ? t("progress.journey.equipped")
     : owned
-      ? busy
-        ? t("progress.journey.equipping")
-        : t("progress.journey.equip")
+      ? t("progress.journey.equip")
       : t("progress.journey.state.locked");
   return actionBar(
     `<span class="journey-foot-art">${picture(id, d, "journey-foot")}</span><span class="journey-foot-text"><b class="ui-h">${esc(item.name)}</b><small class="ui-note">${esc(line)}</small><small class="journey-status" role="status">${esc(view.status)}</small></span>`,
@@ -562,7 +556,7 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
       button(label, {
         kind: owned ? "ok" : "default",
         icon: owned ? "check" : "lock",
-        disabled: !owned || worn || view.equipping !== null,
+        disabled: !owned || worn,
         attrs: { "data-journey-equip": id },
       }),
     ),
