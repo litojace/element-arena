@@ -26,6 +26,14 @@ import { openTouchLight, type ScreenPoint } from "./touch-light";
 /** The stage whose last press opens it. */
 const { after: STAGE } = FINALE_BUMP.place as { after: string };
 
+/** That evening is painted while the pages after the first are read, or the
+ *  fight would stand there for seconds between the two comics. (The first
+ *  plays on out of the fight: nothing is done beside it.) */
+const readyEvening = (page: number) =>
+  void loadStoryScreens().then(({ prepareComic }) => {
+    if (page > 0) prepareComic(FINALE_EVENING.id);
+  });
+
 /** What it needs of the battle it opens out of. */
 export interface LastPageBattle {
   audio: FloorAudio;
@@ -107,7 +115,7 @@ class LastPage {
     this.reading = true;
     openTouchLight(at, reducedMotion(), () => {
       page
-        .show({ carried: true })
+        .show({ carried: true, turned: readyEvening })
         .then((result) => this.readOn(result, battle.audio))
         .catch((error: unknown) =>
           console.error("last page: didn't open", {
@@ -126,8 +134,8 @@ class LastPage {
   private async readOn(result: ComicResult, audio: FloorAudio) {
     comicClosed(FINALE_BUMP.id, result.skipped);
     markComicRead(FINALE_BUMP.id);
-    if (result.skipped) return;
-    const { readComic } = await loadStoryScreens();
+    const { readComic, dropPrepared } = await loadStoryScreens();
+    if (result.skipped) return dropPrepared();
     await readComic(FINALE_EVENING.id, audio);
     markComicRead(FINALE_EVENING.id);
   }

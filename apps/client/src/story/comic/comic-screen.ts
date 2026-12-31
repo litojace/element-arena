@@ -127,14 +127,19 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   return { layer, pages, build, buildReady };
 }
 
+/** How a comic built ahead is shown. */
+interface ShowingHow {
+  /** Its first panel opens out of the fight it belongs to (comic-cues.ts). */
+  carried?: boolean;
+  /** Told of each page the reader turns to, the first aside. */
+  turned?(page: number): void;
+}
+
 /** A comic whose first page is made, not on the page yet: nothing of it
  *  plays. */
 export interface PreparedComic {
-  /**
-   * Show it and resolve once it is read or skipped; once. `carried`: its
-   * first panel opens out of the fight it belongs to (comic-cues.ts).
-   */
-  show(how?: { carried?: boolean }): Promise<ComicResult>;
+  /** Show it and resolve once it is read or skipped; once. */
+  show(how?: ShowingHow): Promise<ComicResult>;
   /** Let it go unread. */
   drop(): void;
 }
@@ -169,8 +174,7 @@ export async function buildComic(
   const { comic } = stage;
   const built = buildLayer(comic, stage);
   return {
-    show: ({ carried = false } = {}) =>
-      showComic(comic, stage, built, audio, carried),
+    show: (how = {}) => showComic(comic, stage, built, audio, how),
     drop: () => stage.close(),
   };
 }
@@ -196,7 +200,7 @@ function showComic(
   stage: ComicStage,
   { layer, pages, build, buildReady }: ReturnType<typeof buildLayer>,
   audio: ComicAudio | undefined,
-  carried: boolean,
+  { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
   const music = new ComicMusic(comic, audio);
@@ -357,9 +361,11 @@ function showComic(
     wait.over();
     if (!to.done && !stage.ready(to.page))
       return wait.until(stage.until(to.page), () => go(to));
+    const from = state.page;
     state = to;
     if (state.done) return close(false);
     draw();
+    if (state.page !== from) turned?.(state.page);
   };
   const onKey = (event: KeyboardEvent) => {
     const keys: Record<string, () => void> = {
