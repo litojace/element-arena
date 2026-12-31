@@ -457,7 +457,7 @@ What to look for, picture by picture:
 
 ## Scene 7, round 5, `e9459d214`: no must left
 
-Whole clip at 2 pictures a second, the spoon at 9 to 30 and enlarged, Cindrake enlarged at 2.5 (0 to 5.6) and 15 a second (9.77 to 10.77), the end of 43 picture by picture. Not heard. No picture of the sit between 6.2 and 9.7 enlarged; there it was seen small only.
+Whole clip at 2 pictures a second, the spoon at 9 to 30 and enlarged, Cindrake enlarged at 2.5 (0 to 5.6) and 15 a second (9.77 to 10.77), the end of 43 picture by picture. The sit from 7.2 to 9.6 enlarged afterwards, 14 pictures: it stays on its spot. Not heard.
 
 - **Cindrake, the owner's find, is mended.** 0 to 9.8 it sits: seat, both soles and the root of the tail on one line, shadow under it, paws beside the feet, breathing moves only the head. 10.17 to 10.37 the feet go flat on the same line and the body rises over them; 10.43 it turns under a blink; from 10.50 it goes to the right, the way it faces, feet and tail on the floor.
 - **The new spoon** is the approved one, one piece, one length: it hangs with its end in the hole and swings from there; it comes loose and turns one way all through, over the cut at 7.16 too; in the bubble; bowl first onto the floor at 9.87, one small hop, still from 10.07 on belly and handle's end, darkest shadow under the bowl.
