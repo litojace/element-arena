@@ -697,28 +697,44 @@ off the screen (`still-painter.ts`), while the page being read plays on:
   drawn small while it plays (docs/network-performance.md); a still gets them
   at full size (`atFullSize` in `comic-rig-game.ts`). Checked on 474 poses of
   ten comics: painted while panels play, each came out the same to the bit.
+- **A slow phone's cast makes room** (`live-frames.ts`). Its live figures,
+  breathing where they stand, can take every idle moment there is, and the next
+  pages would never be painted. So where the page has no idle moments, or
+  somebody waits, the cast of a panel that has played out is drawn about ten
+  times a second or fewer, until all pages are there; and the painting takes a
+  short turn every quarter second all the same (`pace.ts`). Sitting on the
+  reveal's first page slowed 4×, page 2 wasn't there after 25 s; now all eleven
+  are after 30.
 - **First Tussle's last page is made whole** before the fight
   (`buildComic`'s `whole`): nothing may be painted in one. The evening after
   it is painted while its later pages are read.
 - **A test that looks at every page waits for `data-whole`** on
   `.story-comic` (`allPagesIn`, `comic-reading.ts`), or for `stage.whole()`.
 
-Before and after, from asking for the comic to seeing it, at 667 × 375 and 2×
-in one headless Chromium; a real phone and Safari have not been measured.
-"Turn" is how long page 2 then keeps a reader waiting who taps every second.
+Before and after, opened over the Lobby at once: from asking for the comic to
+seeing it, and the longest a later page then keeps its reader waiting, tapping
+every second (slowed 4×: every five; there, a turn alone takes up to 1.4 s, the
+page being ready). 667 × 375 and 2×, one run each in one headless Chromium; a
+real phone and Safari have not been measured.
 
-| Comic                     | as it is     | turn  | slowed 4×    | turn  |
-| ------------------------- | ------------ | ----- | ------------ | ----- |
-| the finale's reveal       | 3.4 → 0.6 s  | 0.5 s | 18.0 → 3.4 s | 7.2 s |
-| the finale's evening      | 4.0 → 1.8 s  | none  | 19.2 → 9.3 s | 0.9 s |
-| chapter 3's teahouse      | not measured |       | 4.8 → 2.3 s  | 1.9 s |
-| the reveal, map open 12 s | not measured |       | 1.4 s        | 0.2 s |
-| the evening, the same     | not measured |       | 1.0 s        | none  |
+| Comic                | as it is    | longest turn | slowed 4×    | longest turn |
+| -------------------- | ----------- | ------------ | ------------ | ------------ |
+| finale 1, opening    | 1.2 → 0.1 s | 0.3 s        | 7.3 → 0.9 s  | 1.6 s        |
+| finale 2, tunnel     | 1.4 → 0.3 s | 0.7 s        | 6.9 → 1.5 s  | 4.5 s        |
+| finale 3, reveal     | 3.1 → 0.5 s | 0.6 s        | 16.2 → 3.1 s | 4.3 s        |
+| finale 4, seed       | 3.4 → 0.8 s | 0.2 s        | 15.3 → 3.9 s | 2.2 s        |
+| finale 5, shy        | 2.2 → 1.1 s | 0.2 s        | 10.1 → 5.0 s | 1.9 s        |
+| finale 6, bump       | 3.0 → 0.3 s | 0.5 s        | 13.5 → 2.1 s | 2.9 s        |
+| finale 7, evening    | 3.6 → 1.8 s | none         | 16.8 → 9.1 s | 0.3 s        |
+| chapter 3's teahouse | 1.0 → 0.5 s | none         | 5.1 → 2.5 s  | 0.4 s        |
 
-(The first three opened over the Lobby, at once.) Out of First Tussle, from
-the last tap to the evening: 2.4–2.6 → 1.2 s, slowed 4× 13.3–14.3 → 6.6 s.
-While pages are painted, frames take as long as before (median 17 ms, slowed
-4× 33).
+From the map, where the comic is prepared while the player looks at the trail,
+slowed 4× and opened after 3 s: opening 2.1 → 0.2 s, reveal 9.1 → 1.2 s, seed
+6.9 → 1.5 s, evening 7.8 → 3–4 s. Opened after 12 s it was quick before, and is
+as quick now (0.4 to 1.7 s).
+
+Out of First Tussle, from the last tap to the evening: 2.4–2.6 → 1.2 s, slowed
+4× 13.3–14.3 → 6.6 s. Frames while pages are painted: as they are, median 17 ms and 95 in 100 under 34, as before; slowed 4×, median 17–50 ms.
 
 ## What stays in memory
 
