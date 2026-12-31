@@ -19,9 +19,10 @@ F = np.float32
 CLEAR, FULL = 0.004, 0.085  # how deep: the bed still shows, all mirror
 
 
-def reflect_sky(camera, sky, strength=1.0):
+def reflect_sky(camera, sky, strength=1.0, band=None):
     """Mirrors see the painter's own sky (paint.Sky), each part at the height
-    it is painted at; the light on everything else stays as it was."""
+    it is painted at, or from and to the climbs of `band` (up for each unit out)
+    for a camera that looks down; the light on everything else stays as it was."""
     world = bpy.context.scene.world
     n = world.node_tree.nodes
     link = world.node_tree.links.new
@@ -38,10 +39,9 @@ def reflect_sky(camera, sky, strength=1.0):
     climb.operation = "DIVIDE"
     link(way.outputs["Z"], climb.inputs[0])
     link(level.outputs["Value"], climb.inputs[1])
-    up = n.new("ShaderNodeMath")  # 0 at the horizon, 1 at the picture's top
-    up.operation = "MULTIPLY"
-    up.inputs[1].default_value = camera.focal / camera.horizon
-    link(climb.outputs[0], up.inputs[0])
+    up = n.new("ShaderNodeMapRange")  # 0 at the horizon, 1 at the picture's top
+    up.inputs["From Min"].default_value, up.inputs["From Max"].default_value = band or (0.0, camera.horizon / camera.focal)
+    link(climb.outputs[0], up.inputs["Value"])
     ramp = n.new("ShaderNodeValToRGB")
     tones = list(reversed(sky.colours))
     stops = ramp.color_ramp.elements
@@ -81,17 +81,25 @@ def lay(camera, reach, level, depth, *, lines=None, bed="#b98d86", body=None, li
     unit = np.broadcast_to(np.linspace(-500, 4100, columns, dtype=F)[None], (rows, columns))
     x, y = camera.spot(unit, away)
     x, y = np.asarray(x, F), np.broadcast_to(np.asarray(y, F), unit.shape)
-    deep = np.clip(np.broadcast_to(depth(x, y), x.shape), 0, 1)
-    caught = lines(x, y) if lines else np.zeros_like(deep)
+    caught = lines(x, y) if lines else np.zeros_like(x)
+    return over(name, x, y, np.full_like(x, level), depth(x, y), caught, mirror(name, bed, body, light, rough, waves, most))
+
+
+def over(name, x, y, z, depth, caught, stuff):
+    """A sheet of any shape (tables of points, clockwise ring by ring outward
+    or row by row), `depth` and `caught` for each of its points; `stuff` is a
+    `mirror`."""
+    deep = np.clip(np.broadcast_to(depth, x.shape), 0, 1)
     broken = wn.at(x, y, 0.55, 431, 3)
     edge = np.exp(-(((deep - 0.003) / 0.0022) ** 2)) * 0.75 * smooth(0.36, 0.56, broken)
     told = np.stack([deep, np.maximum(caught, edge), np.zeros_like(deep), np.ones_like(deep)], -1).reshape(-1, 4)
-    points = np.stack([x, y, np.full_like(x, level)], -1).reshape(-1, 3)
-    me = kit.raw_mesh(name, points, faces_of(x.shape), _mirror(name, bed, body, light, rough, waves, most), told)
+    points = np.stack([x, y, z], -1).reshape(-1, 3)
+    me = kit.raw_mesh(name, points, faces_of(x.shape), stuff, told.astype(F))
     return kit.stand(me, (0, 0, 0), index=WATER)
 
 
-def _mirror(name, bed, body, light, rough, waves, most):
+def mirror(name, bed="#b98d86", body=None, light="#fff0d6", rough=0.085, waves=0.075, most=0.94):
+    """What still water is made of (`lay` says what each is)."""
     m = kit.D.materials.new(name)
     n = kit.Nodes(m)
     tree = m.node_tree

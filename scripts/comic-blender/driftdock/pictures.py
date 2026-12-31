@@ -8,6 +8,7 @@ PICTURES = {
     "shallows-sill": ("sill", (688, 720), 84),
     "shallows-dock-end": ("end", (2880, 720), 72),
 }
+CUT = {"shallows-roof-boat": (2244, 70, 400, 160)}  # its box in backdrops/shallows.ts
 SOFT = {"shallows-dock-soft": ("shallows-dock", 9)}
 OPAQUE = ()
 # Whatever lies under the planks, sand or water, is in their shade: from row

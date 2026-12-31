@@ -71,4 +71,4 @@ def paper(s, unit, row, r, colour, bare=False):
 
 def finish(s):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
-    moonlight(way=(0.38, 0.50, -0.78), strong=1.9, sky_strong=0.72)
+    moonlight(way=(0.38, 0.50, -0.78), strong=1.35, sky_strong=0.56)

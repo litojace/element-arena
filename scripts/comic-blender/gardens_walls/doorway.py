@@ -61,7 +61,7 @@ def door(s):
     for i in range(3):  # its cloth, in three
         w = (x1 - x0) / 3
         s.use(hue("#6a55c8", second="#8370dc", mottle=0.12, worn=0.1, vary=0.02))
-        s.sheet([[(x0 + w * (i + u) + 0.012 * (1 - 2 * u), AWAY - 0.02 - 0.03 * v * (1 + 0.8 * (i % 2)) - 0.012 * (1 if u in (0.25, 0.75) else 0) * v, up(TOP) - 0.51 * v) for u in (0, 0.25, 0.5, 0.75, 1)] for v in (0, 0.33, 0.66, 1)][::-1])
+        s.sheet([[(x0 + w * (i + u) + 0.010 * (1 - 2 * u) * v, AWAY - 0.02 - 0.03 * v * (1 + 0.8 * (i % 2)) - 0.012 * (1 if u in (0.25, 0.75) else 0) * v - 0.006 * i, up(TOP) - 0.51 * v) for u in (0, 0.25, 0.5, 0.75, 1)] for v in (0, 0.33, 0.66, 1)][::-1])
     s.use(stone(1)).box((0, AWAY - 0.80, 0.05), (x1 - x0 + 0.50, 1.55, 0.20), 0.035)
 
 
@@ -83,8 +83,6 @@ def wall():
     front.paper(s, X0 - 170, 62, 56, "#a9a2d2")
     front.paper(s, X1 + 170, 62, 56, "#a08fd0")
     front.finish(s)
-
-
 
 
 def build(camera, look_only=False):

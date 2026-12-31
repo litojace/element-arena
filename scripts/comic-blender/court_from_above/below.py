@@ -5,28 +5,28 @@ from dataclasses import replace
 import trailkit  # noqa: F401
 import bpy
 import numpy as np
-from kinds import LITTLE
-from noise import mix, rgb, smooth
+from noise import smooth
 
-import sheets
+import still_water
 import world_noise as wn
 from drifts import Drifts
 from lagoon_court import medallion
 from lagoon_court.court import STAR, heaps, on_the_heaps
 from lagoon_court.views import PANEL
-from shallows_dusk import dusk
+from shallows_dusk import IN_WATER, IN_WATER_STRONG, dusk
 from shallows_wreck.things import strewn
 from standing import Place, lay_ground
 
-from .views import OUT
+from .views import ABOVE, OUT
 
 SIDE = 11.0
 WIDE_VIEW = replace(PANEL, focal=900.0)  # lays the sand as far to each side as we see from here
 POOL = (1.43, 1.52)                      # how far the water lies over the star, across and away
 LEVEL = 0.028
-# The evening sky in it, from its far side to its near one.
-SKY = ((-1.0, "#fbd0a0"), (-0.35, "#f3a79a"), (0.25, "#dc93b0"), (0.8, "#a58ac4"), (1.05, "#8d80bf"))
-
+# The evening sky in it, from its near side, that shows what is high up, to its
+# far one; the climbs we see there (tangents of how steeply we look down).
+SKY = replace(IN_WATER, colours=("#7d78c4", "#a585c6", "#d98fb4", "#f3a896", "#fccf9c"))
+CLIMBS = (0.70, 1.16)
 
 def edge(turn):
     return 1 + 0.050 * np.sin(2 * turn + 0.6) + 0.040 * np.sin(5 * turn + 2.1) + 0.022 * np.sin(9 * turn)
@@ -37,15 +37,12 @@ def pool():
     out = np.linspace(0, 1, 160)[:, None] ** 0.8
     reach = out * edge(turn)[None]
     x, y = medallion.MIDDLE[0] + POOL[0] * np.cos(turn) * reach, medallion.MIDDLE[1] + POOL[1] * np.sin(turn) * reach
-    down = -np.sin(turn) * reach + (wn.at(x / 2.4, y, 0.5, 521, 4) - 0.5) * 0.35
-    col = np.stack([np.interp(down, [d for d, _ in SKY], [rgb(c)[i] for _, c in SKY]) for i in range(3)], -1)
-    cloud = smooth(0.54, 0.66, wn.at(x / 3.0, y, 0.42, 522, 5))
-    col = mix(col, rgb("#ffe2c4"), cloud * 0.45)
     rim = np.broadcast_to(out, x.shape)
-    col = mix(col, rgb("#b98a86"), smooth(0.86, 1.0, rim) * 0.55)  # so thin there that the stones show
-    foam = smooth(0.965, 0.985, rim) * smooth(0.34, 0.52, wn.at(x, y, 0.18, 523, 3))
-    sheets.lay("tide-pool", x, y, np.full(x.shape, LEVEL), col, index=LITTLE, foam=foam, rough=0.35, still=0.7)
-
+    deep = 0.12 * np.clip((1 - rim) / 0.34, 0, 1) ** 1.3  # so thin at its edge that the stones show
+    lit = smooth(0.984, 0.992, rim) * smooth(0.50, 0.62, wn.at(x, y, 0.30, 523, 3)) * 0.6
+    way = slice(None, None, -1)
+    water = still_water.over("tide-pool", x[way], y[way], np.full(x.shape, LEVEL), deep[way], lit[way], still_water.mirror("tide-pool", bed="#e8d2c8", waves=0.10, most=0.92))
+    water.visible_shadow = False  # or the star under it lies in its shade
 
 def build(camera, look_only=False):
     p = Place(PANEL, Drifts(heaps=tuple(heaps()), bare=STAR, seed=4))
@@ -58,4 +55,5 @@ def build(camera, look_only=False):
     for thing in bpy.context.scene.objects:
         thing.location.y += OUT
     dusk()
+    still_water.reflect_sky(ABOVE, SKY, IN_WATER_STRONG, CLIMBS)
     return camera
