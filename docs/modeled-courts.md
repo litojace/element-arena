@@ -32,8 +32,8 @@ One session can make a court alone. The kit reads the duel courts' layouts
 (`layout.ts`); a raid arena or a Spire zone needs its own reader there first.
 
 1. **Keep today's court to compare with.** `git worktree add <old> <the commit
-before yours>`, `npm ci` there, copy `scripts/court-blender/look/`
-   and `tests/visual/replayed-fight.ts` into it, and give it
+before yours>`, `npm ci` there, copy `scripts/court-blender/look/` and
+   `tests/visual/replayed-fight.ts` into it, and give it
    `VISUAL_PORT=4180`. Take its pictures (`court.spec.ts`), its textures
    (`textures.spec.ts`) and the champions (`champions.spec.ts`) once.
 2. **Read the court as it is:** its layout in `packages/shared`, its hazards,
@@ -101,8 +101,8 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 - **The colors come out redder and darker than the palette says,** by the sun,
   the haze and the paint. Judge them in the client.
 - **Don't edit any file of the repo while a visual spec runs,** docs included:
-  the harness reloads the page, and `match-nothing-loads` then reports
-  stylesheets fetched in the fight.
+  the harness can reload its styles, and `match-nothing-loads` then reports
+  files fetched in the fight. Run it again alone before you look for a cause.
 - **Don't edit a script while `make.mts` runs:** it stops at the end, since
   the pictures would not match.
 - **Code that asks for a court's ground now loads pictures.** A unit test that
