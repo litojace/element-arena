@@ -10,7 +10,7 @@ That friend whose goodbye takes an hour. 👋
 
 Pyranda is a shy red panda, just trying to say goodbye. Coilemur is a lemur with a living magnet for a tail, and Coilemur isn't done chatting.
 
-The second goodbye starts from much farther away. Surely that helps. 🧲
+The second goodbye starts from farther away. Surely that helps. 🧲
 
 Who's still in your doorway an hour after "okay, bye"? Tag them 👇
 
@@ -38,7 +38,7 @@ That friend whose goodbye takes an hour. 👋
 
 Pyranda is a shy red panda, just trying to say goodbye. Coilemur is a lemur with a living magnet for a tail, and Coilemur isn't done chatting.
 
-The second goodbye starts from much farther away. Surely that helps. 🧲
+The second goodbye starts from farther away. Surely that helps. 🧲
 
 Who's still in your doorway an hour after "okay, bye"? Tag them 👇
 
@@ -61,7 +61,7 @@ That friend whose goodbye takes an hour. 👋
 
 Pyranda is a shy red panda, just trying to say goodbye. Coilemur is a lemur with a living magnet for a tail, and Coilemur isn't done chatting.
 
-The second goodbye starts from much farther away. Surely that helps. 🧲
+The second goodbye starts from farther away. Surely that helps. 🧲
 
 Who's still in your doorway an hour after "okay, bye"? Tag them 👇
 
