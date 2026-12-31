@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Caption } from "../../../engine/captions";
 import type { FaceTable } from "../../../engine/faces";
+import type { SpoonLying } from "../cast/spoon-lying";
 import type { InRoom } from "../kitchen/room";
 import type { Shown } from "../kitchen-stage";
 import type { InTheAir } from "../cast/box-alone";
@@ -60,8 +61,10 @@ export interface Ready {
   nut(at: InRoom["at"]): InRoom;
   /** That one pressed into the small cake's icing. */
   nutOnCake: NutOnCake;
-  /** Cindrake's spoon with no paw on it; one that lies down is `flat`. */
+  /** Cindrake's spoon with no paw on it; one that goes down is `flat`. */
   spoon(at: InRoom["at"], turn: number, flat?: number): InRoom;
+  /** The same once it lies (cast/spoon-lying.ts). */
+  spoonLying: SpoonLying;
 }
 export interface Clip {
   seconds: number;

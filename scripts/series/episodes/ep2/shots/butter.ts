@@ -8,7 +8,6 @@ import { poseIn } from "../cast/line-pose";
 import { STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { PATTED, VOLTKIT_LINES } from "../cast/voltkit-poses";
-import { spoonLying } from "../cast/spoon-lying";
 import { withBag } from "../cast/with-bag";
 import type { Ready } from "../clips/clip";
 import type { InRoom } from "../kitchen/room";
@@ -76,7 +75,7 @@ const SPOON_BY_THE_CAKE = {
 /** Its paw is busy with the nut: its spoon lies on the bench between the cake
  *  and its feet. */
 export const spoonLies = (
-  { spoon }: Pick<Ready, "spoon">,
+  { spoon, spoonLying }: Pick<Ready, "spoon" | "spoonLying">,
   /** Still so far from lying, 0 to 1: a paw has just let go of it. */
   falls = 0,
 ): InRoom => {

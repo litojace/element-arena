@@ -59,6 +59,7 @@ const THINGS: Readonly<Record<string, string>> = {
   "ready.tumblingBox": "box",
   "ready.bag": "bag",
   "ready.spoon": "spoon",
+  "ready.spoonLying": "spoon",
   "ready.stuck": "spoon",
   "ready.nut": "chestnut",
   "ready.burningNut": "chestnut",

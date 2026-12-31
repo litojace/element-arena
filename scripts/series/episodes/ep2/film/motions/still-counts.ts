@@ -10,7 +10,6 @@ import {
   PAWS_BESIDE,
   PAWS_PUSH,
 } from "../../cast/getting-up";
-import { spoonLying } from "../../cast/spoon-lying";
 import type { Ready } from "../../clips/clip";
 import type { InRoom } from "../../kitchen/room";
 import { bows, leansBack, tilts } from "../../cast/leaning";
@@ -369,7 +368,7 @@ function spoonSinks(t: number): { at: Place; turn: number } {
 }
 /** In the air it comes round from upright to lying; then it lies as a spoon
  *  does, once it has hopped. */
-function spoonComesDown(t: number, { spoon }: Ready): InRoom {
+function spoonComesDown(t: number, { spoon, spoonLying }: Ready): InRoom {
   const { at, turn } = spoonSinks(t);
   if (t < CLONK) return spoon(at, turn, mix(1, 0.4, ease(t, LETS_GO, CLONK)));
   return spoonLying(

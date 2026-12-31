@@ -190,6 +190,7 @@ function shadowOf(lens: Lens, at: Place, ground: number, to: 1 | -1): Surface {
   };
 }
 
+export type SpoonLying = typeof spoonLying;
 /** Its middle at `at`, `at.up` that of the ground its two points are on (more
  *  while it still hops), its bowl to the picture's right (1) or left (-1). */
 export function spoonLying(
