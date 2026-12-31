@@ -227,7 +227,7 @@ export const FINALE_OPENING: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 46, bottom: ROW, height: 28 },
+              spot: { x: 49, bottom: ROW, height: 28 },
               turns: [{ at: 3400, facing: "left" }],
               // It has been still for four whole seconds.
               beats: [
