@@ -926,9 +926,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** An escape pressed on a phone: where, and until when (ms). */
   private escapeHold?: HeldEscape & { until: number };
   /**
-   * The aim of a skill pressed on a phone with the stick pushed away from
-   * the enemy (touch-escape-aim.ts): picked at the press, kept while the
-   * cast can still read it. Undefined: the automatic aim.
+   * A phone skill's aim, the stick pushed off the enemy: picked at the press,
+   * kept while the cast reads it, else undefined (touch-escape-aim.ts).
    */
   private touchEscape(
     me: Fighter,
