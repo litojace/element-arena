@@ -251,3 +251,17 @@ shots (142.0–146.4) are not in this clip.
 
 Looked at again for the LEAD's list: the large flame at 32 moments 146.1–149.0 and the small one every 0.05 s
 152.0–153.4. The flame breathes, its foot stays on the middle of the tip, no gap. Still yes.
+
+### Voltkit's eyes in the dark, and the warm flame (Dec 31, `ep1-eyes-draft.mp4`, `ep1-warm-flame-draft.mp4`, `c93a961d9`): yes to both
+
+- **The eyes, 64.97–66.43, every second picture in the brightened clip, every picture 65.67–65.90; then to 67.23 in the
+  film's own light:** eyes, tail light and faint body leave the box together at 65.0, turn as they rise and come to
+  rest where the lit Voltkit hangs. Nothing stays behind on the box, the eyes never leave the picture, and the light
+  comes up on them in place. The blink at 66.1 as two bright lines is a good laugh in the dark. No must. The faint
+  body changes from the leaping to the hanging drawing in one picture (65.80–65.83); in the film's light nobody sees
+  it.
+- **The flame, 62.93–64.53, and every picture 63.43–63.73 and 64.07–64.37:** warm in the room, in the lightning and in
+  the dark; its light lies on the rug and the back of the head. It shrinks over about three pictures as the lamp
+  dies, foot in place. The must is closed.
+- **Could:** from 64.2 the end of the tail right under the small warm flame glows blue-grey. Let that glow be warm, or
+  let it go out.
