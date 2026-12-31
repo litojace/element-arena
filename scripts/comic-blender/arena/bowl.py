@@ -63,7 +63,7 @@ def flags():
     """Pennants on the rim, all blown one way, clear of a caption's words."""
     s = kit.Shape("rim-flags", 3)
     back, top = seat(ROWS - 1)
-    for i, x in enumerate((-8.6, -6.3, -WORDS - 0.6, WORDS, 6.0, 8.3)):
+    for i, x in enumerate((-8.4, -WORDS - 0.5, WORDS, 8.0)):
         y, z0 = bend(x) + back + 0.42, top + 0.18
         s.use(props.wood(2)).tube([(x, y, z0), (x, y, z0 + 0.62)], 0.020, 7)
         s.use(kit.painted("vale-gold", "#f2c14a", rough=0.35, metal=0.5, worn=0.4)).ball((x, y, z0 + 0.64), 0.036, n=2)
