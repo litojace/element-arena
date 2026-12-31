@@ -513,10 +513,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     return blocks.ensureBlocks.call(this, id, layout);
   }
+  /** Duels play on the painted courts; raids keep their own floors. */
   /**
-   * The ground a battle in this arena shows: its id (floorArena once on show),
-   * the court it is (a duel court, or the Coliseum under Grumblecrag's raid;
-   * other raids keep their own floors) and that court as laid out.
+   * The ground a battle in this arena shows: its id (floorArena once on
+   * show), the court it is (a duel court, or the Coliseum under
+   * Grumblecrag's raid) and that court as laid out.
    */
   groundOf(
     arena: ArenaId,
@@ -926,9 +927,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** An escape pressed on a phone: where, and until when (ms). */
   private escapeHold?: HeldEscape & { until: number };
   /**
-   * The aim of a skill pressed on a phone with the stick pushed away from
-   * the enemy (touch-escape-aim.ts): picked at the press, kept while the
-   * cast can still read it. Undefined: the automatic aim.
+   * A phone skill's aim, the stick pushed off the enemy: picked at the press,
+   * kept while the cast reads it, else undefined (touch-escape-aim.ts).
    */
   private touchEscape(
     me: Fighter,
