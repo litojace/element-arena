@@ -375,6 +375,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
       w.__comicDone = w.__storyComic.open("ch1.opening");
     });
     await expect(comic).toBeVisible({ timeout: 30_000 });
+    await allPagesIn(page);
     await expect(comic).not.toHaveClass(/is-moving/);
     await expect(page.locator(".sc-live")).toHaveCount(1);
     // Still: panel 1's tuft stays; the burst's clods aren't drawn.
