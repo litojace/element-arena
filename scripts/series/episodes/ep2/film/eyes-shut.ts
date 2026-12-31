@@ -2,8 +2,9 @@
 import type { MoveStage } from "../../../../../apps/client/src/animation/champion-moves";
 import type { Actor } from "../cast/actors";
 
-/** Moods, and a way to look, in which no open eye is seen. */
-const NO_EYES: ReadonlySet<Actor["mood"]> = new Set(["happy"]);
+/** Moods whose eyes are drawn shut: a blink would turn their arcs over, or put
+ *  a lowered lid in place of a squeeze. */
+export const NO_EYES: ReadonlySet<Actor["mood"]> = new Set(["happy", "hurt"]);
 
 const part = () => ({
   ...{ x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, alpha: 1 },

@@ -140,6 +140,13 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
         earsOff(actors.studio.figures, id),
       );
     },
+    /** Which drawing everybody's eyes are at `t`. */
+    eyes(t: number) {
+      const { shown } = stands(t, stage.shadows);
+      return Object.fromEntries(
+        shown.actors.map(({ id }) => [id, actors.studio.figures.eyesOf(id)]),
+      );
+    },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
       const {
