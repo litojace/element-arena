@@ -8,8 +8,9 @@ conditions; the scripts that produced the numbers are in `scripts/perf/` and
 
 The first pass below used 30 simulation ticks and 15 battle snapshots a
 second. **The current game uses 30 ticks and 30 snapshots a second**
-(section 17), on Render's **1c-2g: 1 CPU / 2 GB in Oregon**. The older
-0.5 CPU / 512 MB results are historical measurements, not current capacity.
+(section 17), since 30 Dec 2026 on Render's **0.5c-512mb: 0.5 CPU / 512 MB
+in Oregon** ("Current capacity" below). The "Historical results" for that
+size were measured at 15 snapshots a second, not today's 30.
 The server decides movement, damage, cooldowns and outcomes; clients send
 one input per tick.
 
@@ -2952,10 +2953,37 @@ battle → Town → Shop → Wardrobe cycles (heap after GC):
 | Before | 29.5 | 37.3 | 43.6 | 50.3 | 56.0 | 61.0 MB |
 | After  | 31.0 | 31.9 | 30.7 | 31.6 | 31.7 | 31.1 MB |
 
-## Current capacity: Render 1c-2g (1 CPU / 2 GB, Oregon)
+## Current capacity: Render 0.5c-512mb (0.5 CPU / 512 MB, Oregon)
 
-**Since 23 Nov 2026 the server runs on the 1 CPU / 2 GB plan (`1c-2g`,
-$25/month, `render.yaml`)**, chosen ahead of the App Store launch. Read-only
+**Since 30 Dec 2026, 5:13 PM PT, the server runs on the 0.5 CPU / 512 MB
+plan (`0.5c-512mb`, `render.yaml`)**, chosen by the owner while few people
+play. In the week before, the busiest minute used 6% of one core and 203 MB
+(Render's metrics), and the busiest hour of the last 14 days had 7 matches.
+
+Measured the same day on main (d8a124c79) with `scripts/perf/server-load.ts
+--profile host`, 10 s warm-up and 30 s measured, one run each, the server
+process alone in a cgroup held to 0.5 CPU and 512 MB (Xeon 2.1 GHz, Node
+22.23.5; Render's own CPU may be faster or slower):
+
+| Rooms (players fighting) | CPU, % of one core | Tick p95 / p99 / max | Snapshots a second | Memory |
+| ------------------------ | -----------------: | -------------------- | -----------------: | -----: |
+| 6 (20)                   |                 12 | 3.1 / 3.6 / 6.3 ms   |                 30 | 187 MB |
+| 12 (40)                  |                 18 | 5.4 / 6.5 / 9.4 ms   |                 30 | 185 MB |
+| 18 (60)                  |                 23 | 6.5 / 7.7 / 56 ms    |                 30 | 210 MB |
+| 24 (80)                  |                 30 | 8.1 / 11.6 / 69 ms   |                 30 | 229 MB |
+| 36 (120)                 |                 45 | **59 / 87 / 191 ms** |                 30 | 191 MB |
+
+A tick has 33.3 ms. So up to about 60 people fighting at once is smooth, 80
+has a rare hitch, and 120 is not playable: the server spends its half core
+in bursts and is then held back. People in the Lobby or the Plaza, bots and
+spectators are not in this test. **Move back to `1c-2g` (here and in Render)
+before 2.0 opens, before an ad or a feature, or once about 40 people fight
+at the same time.**
+
+## Before 30 Dec 2026: Render 1c-2g (1 CPU / 2 GB, Oregon)
+
+**From 23 Nov to 30 Dec 2026 the server ran on the 1 CPU / 2 GB plan
+(`1c-2g`, $25/month)**, chosen ahead of the App Store launch. Read-only
 Render inspection on 23 Nov PT confirmed one instance in Oregon, a one-core
 CPU limit and 2,147,483,648 bytes of memory. Use the verified default
 `server-load.ts` profile above for all new capacity measurements. The

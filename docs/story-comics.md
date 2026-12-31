@@ -316,9 +316,8 @@ one from its copies. Leave it room inside the panel
 (`story-clear-shadow.spec.ts`).
 
 A figure that needs more room round it than a champion does (a long cast
-shadow) says so in its guest's `room`: every still is painted on one sheet
-(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
-picture. A pet guest may take other `colors` than its look's
+shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
+is cut off its still. A pet guest may take other `colors` than its look's
 (`villagers.ts`). Where one guest stands in a panel more than once
 (Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
 among the panel's actors.
@@ -636,12 +635,13 @@ grew spikes. The words over a story's fight (`story-word.ts`) use it too.
 
 ## Quick to open
 
-A comic paints its whole cast before its first page shows, so a big crowd
-is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
-844 × 390, from `open` to the first page: the finale's evening, everybody and
-all the Keepers, took 15.8 s and takes 2.8 (1.8 when opened again); chapter
-1's plan A 2.8 and 0.9. Four things keep it short, and a chapter gets them
-for free:
+A comic shows once its first page is painted, and the others are painted
+behind it (below), so a big crowd on a first page is what makes one slow. It
+used to paint its whole cast first. Measured then, on 23 Dec 2026 in one
+headless Chromium at 844 × 390, from `open` to the first page: the finale's
+evening, everybody and all the Keepers, took 15.8 s and came to 2.8 (1.8 when
+opened again); chapter 1's plan A 2.8 and 0.9. These things keep it short,
+and a chapter gets them for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
   image a page holds is a small document, and Chromium looks after each of
@@ -687,6 +687,71 @@ While the trail plays its arrival meanwhile, no frame takes over 50 ms as it
 is (one in 715 before and after took 33 to 50), and slowed 4× up to ten in
 640, against one to three before. A real phone and Safari have not been
 measured.
+
+### It opens at its first page
+
+Since 31 Dec 2026 a comic paints page by page, in reading order
+(`comic-stage.ts`, `pages-in-turn.ts`), each figure on a canvas of its own,
+off the screen (`still-painter.ts`), while the page being read plays on:
+
+- **A page shows whole or not at all.** One that isn't there yet is an empty
+  node. A step onto it waits: after 0.3 s the foot says so in the words the
+  map uses (`page-wait.ts`, `coming-sign.ts`), more taps are no more steps,
+  and Back, Skip and leaving work. It is painted at full speed while somebody
+  waits for it, and behind the reader again once Back has called the wait off.
+- **A page that fails still comes.** Whatever goes wrong on one is logged with
+  the comic and the page, and the pages after it are made all the same. A
+  panel that can't have its cast and things (a phone short of memory gives no
+  canvas) has its words without them.
+- **What a page needs, only that page loads** (`cast-art.ts`): its figures'
+  parts, its backdrops, its things. Sizes still come from the whole comic, so
+  a figure is as sharp on page 9 as if it were painted first.
+- **The figure that plays may be painted at the same time.** Its parts are
+  drawn small while it plays (docs/network-performance.md); a still gets them
+  at full size (`atFullSize` in `comic-rig-game.ts`). Checked on 474 poses of
+  ten comics: painted while panels play, each came out the same to the bit.
+- **A slow phone's cast makes room** (`restOf`, `comic-stage.ts`). Its live
+  figures, breathing where they stand, can take every idle moment there is, and
+  the next pages would never be painted. So where the page has no idle moments,
+  or somebody waits, a panel that has played out comes to rest: its stills come
+  up behind its figures, which fade off them, and its rigs stop. The painting
+  takes a short turn every quarter second all the same (`pace.ts`). Sitting on
+  the reveal's first page slowed 4×, page 2 wasn't there after 25 s; now all
+  eleven are after 26. (Breathing in ten frames a second or fewer made room
+  too, and looked like lag.) A browser without `requestIdleCallback` (Safari)
+  can't say that it has no idle moments: there the pages are painted a little
+  after each frame, and the cast rests only while somebody waits. To look at
+  on a real iPhone.
+- **First Tussle's last page is made whole** before the fight
+  (`buildComic`'s `whole`): nothing may be painted in one. The evening after
+  it is painted while its later pages are read.
+- **A test that looks at every page waits for `data-whole`** on
+  `.story-comic` (`allPagesIn`, `comic-reading.ts`), or for `stage.whole()`.
+
+Before and after, opened over the Lobby at once: from asking for the comic to
+seeing it, and the longest a later page then keeps its reader waiting, tapping
+every second (slowed 4×: every five; there, a turn alone takes up to 1.4 s, the
+page being ready). 667 × 375 and 2×, one run each in one headless Chromium; a
+real phone and Safari have not been measured.
+
+| Comic                | as it is    | longest turn | slowed 4×    | longest turn |
+| -------------------- | ----------- | ------------ | ------------ | ------------ |
+| finale 1, opening    | 1.2 → 0.1 s | 0.1 s        | 7.3 → 0.3 s  | 0.4 s        |
+| finale 2, tunnel     | 1.4 → 0.3 s | 0.6 s        | 6.9 → 1.3 s  | 3.9 s        |
+| finale 3, reveal     | 3.1 → 0.5 s | 0.6 s        | 16.2 → 2.8 s | 4.2 s        |
+| finale 4, seed       | 3.4 → 1.0 s | 0.2 s        | 15.3 → 3.7 s | 2.3 s        |
+| finale 5, shy        | 2.2 → 1.0 s | none         | 10.1 → 4.5 s | 1.7 s        |
+| finale 6, bump       | 3.0 → 0.3 s | 0.2 s        | 13.5 → 1.3 s | 2.3 s        |
+| finale 7, evening    | 3.6 → 2.0 s | none         | 16.8 → 8.5 s | 0.3 s        |
+| chapter 3's teahouse | 1.0 → 0.4 s | none         | 5.1 → 2.0 s  | 0.2 s        |
+
+From the map, where the comic is prepared while the player looks at the trail,
+slowed 4× and opened after 3 s: opening 2.1 → 0.3 s, reveal 9.1 → 1.2 s, seed
+6.9 → 1.4 s, evening 7.8 → 2.9 s. Opened after 12 s it was quick before, and is
+as quick now (0.4 to 1.7 s).
+
+Out of First Tussle, from the last tap to the evening: 2.4–2.6 → 1.2 s, slowed
+4× 13.3–14.3 → 6.6 s. Frames while pages are painted: as they are, median 17 ms and 95 in 100 under 34, as before; slowed 4×, median 17–50 ms.
 
 ## What stays in memory
 
