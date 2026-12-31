@@ -16,11 +16,11 @@ from .views import PANEL
 SHORE = 19.5  # it ends on row 603, so that the flood covers all of it
 # The tide has just gone out. What it left stands in every hollow, so high that
 # the low view still sees it over its near edge; and in these, nearer or further
-# than the Echoes and the pearls (dock-end; feet on rows 740 to 795): across,
+# than the pearls and the feet (dock-end; rows 700 to 795 stay sand): across,
 # the row, half as wide, half as deep (units of Blender).
 LEFT_AT = -0.006
 NEAR_POOLS = ((2235, 818, 0.42, 0.24), (2860, 812, 0.62, 0.24), (3480, 816, 0.50, 0.24), (900, 866, 0.8, 0.25), (2560, 862, 0.8, 0.22),
-              (2330, 690, 1.05, 0.95), (3050, 700, 1.15, 0.95))
+              (2330, 664, 1.05, 0.85), (3050, 662, 1.25, 0.85))
 
 
 class Drained(Flats):

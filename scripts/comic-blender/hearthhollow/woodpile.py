@@ -6,7 +6,7 @@ import math
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-from hearth_town import festival, flags, houses, stuff, wax
+from hearth_town import fence, festival, flags, houses, stuff, wax
 from hearth_town.houses import House
 from hearth_town.masonry import rubble
 from houses import Make, Size
@@ -115,28 +115,12 @@ def chips():
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 
-def fence():
-    """Split posts, side by side, from house to house."""
-    away = PANEL.away_at(STREET) + 1.2
-    s = Shape("street-fence", 53)
-    wood = [stuff.wood(c) for c in ("#7a5a4e", "#8a6858", "#6c4e46")]
-    x, end = across(-60, away), across(CORNER + 90, away)
-    while x < end:
-        w = s.rnd.uniform(0.13, 0.19)
-        tall = 0.66 + s.rnd.uniform(-0.05, 0.05)
-        s.use(s.rnd.choice(wood)).slab([(x, 0), (x + w - 0.012, 0), (x + w - 0.012, tall - 0.05), (x + w / 2, tall), (x, tall - 0.04)], away - 0.03, away + 0.03)
-        x += w
-    s.use(wood[2])
-    for z in (0.18, 0.46):
-        s.box(((across(-60, away) + end) / 2, away + 0.05, z), (end - across(-60, away), 0.05, 0.07), 0.008)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
-
-
 def build(camera, look_only=False):
     flags.lay((-11, 11, 4.5, PANEL.away_at(STREET) + 5), keep=lambda x, y: abs(x) < y * 0.64 + 0.8, seed=44)
     for h in NEIGHBOURS:
         houses.stand(h, PANEL)
-    fence()
+    away = PANEL.away_at(STREET) + 1.2
+    fence.stand((across(-60, away), across(CORNER + 90, away)), away, 53)
     side_wall()
     pile()
     block()
