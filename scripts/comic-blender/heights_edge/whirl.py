@@ -47,8 +47,8 @@ def spiral(side, reach):
     streaks = wn.at(np.mod(along, ARMS), out * 9, 0.30, 97, 3) - 0.5
     puffs = wn.at(gx, gy, 0.16, 98, 4) - 0.5
     deep = smooth(0.80, 0.08, out)
-    return (0.34 + 0.50 * arm * (1 - 0.55 * deep) - 0.80 * deep + 0.45 * streaks * (0.4 + deep) + 0.75 * puffs * (1 - 0.7 * deep)
-            - 1.2 * smooth(0.90, 1.06, out)).astype(np.float32)
+    return (0.62 * (arm - 0.31) + 0.24 - 0.40 * deep + 0.30 * streaks + 0.70 * puffs * (1 - 0.8 * deep)
+            - 0.9 * smooth(0.30, 0.10, out) - 1.2 * smooth(0.90, 1.06, out)).astype(np.float32)
 
 
 def arms_of_fog(r):

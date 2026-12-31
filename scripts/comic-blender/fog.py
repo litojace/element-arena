@@ -16,7 +16,7 @@ F = np.float32
 FRAY = ((1.2, 0.35, 1.0), (7.0, 0.16, 2.0))  # how fine, how much, how many octaves
 BULGES = ((1.1, 0.85), (2.4, 0.48), (5.5, 0.20))
 THICK, FORWARD, BOUNCES = 45.0, 0.45, 6
-QUIET = 0.30  # what a flat stretch keeps of the bulges
+QUIET = 0.34  # what a flat stretch keeps of the bulges
 MADE = "fog"  # the collection they stand in
 
 

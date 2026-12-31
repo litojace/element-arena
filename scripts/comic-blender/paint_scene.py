@@ -223,7 +223,7 @@ def main():
         front = getattr(place, "BEHIND", {}).get(name)
         other = PanelLayer(o.work, f"{o.camera}-{front}") if front else None
         lies = None if of in getattr(place, "UPRIGHT", ()) else importlib.import_module(o.place + ".views").VIEWS[o.camera]
-        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies)
+        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, getattr(place, "SHINE", {}).get(of))
         out, under = painted(layer, of, place, other, fogged), getattr(place, "CHANGED", {}).get(name)
         if under:
             out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)

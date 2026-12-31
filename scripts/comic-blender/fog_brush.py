@@ -24,21 +24,30 @@ def _far(layer, camera):
 
 class Fog:
     """A layer's fog. `camera`: the one that saw it lie level; None for fog
-    that stands facing us, all of it as far."""
+    that stands facing us, all of it as far. `shine`: a low light lies on its
+    tops round a place across: (unit, how wide, color, how strong)."""
 
-    def __init__(self, layer, light, camera):
-        self.layer, self.camera = layer, camera
+    def __init__(self, layer, light, camera, shine=None):
+        self.layer, self.camera, self.shine = layer, camera, shine
         light = light.astype(F)
         alpha = np.clip(light[..., 3], 0, 1)
-        self.cover = cv2.GaussianBlur(cv2.medianBlur(alpha, 5), (0, 0), 0.8 * layer.scale)
+        self.cover = cv2.GaussianBlur(cv2.medianBlur(alpha, 5), (0, 0), 1.3 * layer.scale)
         lum = light[..., :3].mean(-1) / np.maximum(alpha, 0.05)
         self.lum = layer.blur(lum * self.cover, 0.6) / np.maximum(layer.blur(self.cover, 0.6), 0.02)
+
+    def _shone(self, body, tones):
+        unit, wide, colour, strong = self.shine
+        cols = (np.arange(self.layer.shape[1], dtype=F)[None] + 0.5) / self.layer.scale + self.layer.meta["window"][0]
+        there = np.exp(-(((cols - unit) / wide) ** 2)) * smooth(tones[1] * 0.92, tones[2], self.lum)
+        return mix(body, rgb(colour), there * strong)
 
     def over(self, air, img, solid):
         """The picture with the fog over it, and how much of each point is
         hid."""
         tones = np.percentile(self.lum[self.cover > 0.9], TONES)
         body = np.stack([np.interp(self.lum, tones, [rgb(c)[i] for c in air.sea]) for i in range(3)], -1).astype(F)
+        if self.shine:
+            body = self._shone(body, tones)
         if self.camera:
             away = air.least + (air.most - air.least) * smooth(air.near, air.far, _far(self.layer, self.camera))
             body = mix(body, rgb(air.haze), away * np.ones(self.layer.shape, F))
@@ -46,6 +55,6 @@ class Fog:
         return mix(img, body, self.cover / np.maximum(whole, 1e-3)).astype(F), whole.astype(F)
 
 
-def read(layer, stem, camera):
+def read(layer, stem, camera, shine=None):
     """The layer's fog, or None."""
-    return Fog(layer, np.load(path(stem)), camera) if os.path.exists(path(stem)) else None
+    return Fog(layer, np.load(path(stem)), camera, shine) if os.path.exists(path(stem)) else None

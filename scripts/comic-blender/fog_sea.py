@@ -11,8 +11,8 @@ F = np.float32
 SIDE = 4096                       # the map's pixels
 HEAPS = ((4.2, 700, 0.55), (2.0, 3200, 0.42), (1.0, 12000, 0.24), (0.5, 30000, 0.12))  # how wide, how many, how tall
 UP, DOWN = 1.35, 0.35             # above and under its level, in cloud lengths
-OPEN = fog.Room(long=1.0, grow=0.35)
-BANDS = ((26, 60, 460), (60, 150, 460), (150, 360, 460), (360, 900, 460))  # from, to, voxels across
+OPEN = fog.Room(long=1.05, grow=0.35, tall=0.95)
+BANDS = ((26, 36, 700), (36, 52, 700), (52, 80, 640), (80, 140, 560), (140, 340, 480), (340, 900, 460))  # from, to, voxels across
 
 
 def domes(n, px, seed, where, heaps=HEAPS):
@@ -26,7 +26,7 @@ def domes(n, px, seed, where, heaps=HEAPS):
             rx, ry = wide * a * px * 0.5 * r.uniform(1.0, 1.5), wide * a * px * 0.5
             x0, x1, y0, y1 = (int(v) for v in (max(0, x - rx), min(n, x + rx + 1), max(0, y - ry), min(n, y + ry + 1)))
             gy, gx = np.mgrid[y0:y1, x0:x1]
-            d = np.clip(1 - ((gx - x) / rx) ** 2 - ((gy - y) / ry) ** 2, 0, 1) ** 0.5
+            d = np.clip(1 - ((gx - x) / rx) ** 2 - ((gy - y) / ry) ** 2, 0, 1) ** 0.7
             top[y0:y1, x0:x1] = np.maximum(top[y0:y1, x0:x1], d * a * tall)
         out += top
     return out
@@ -40,7 +40,7 @@ def heights(seed, calm, reach):
     return cv2.GaussianBlur(swell + domes(n, px, seed, where) * (0.35 + 0.65 * where), (0, 0), 0.02 * px)
 
 
-def lay(camera, seed=700, calm=0.45, room=OPEN, bands=BANDS, soft=0.26, much=0.85):
+def lay(camera, seed=700, calm=0.43, room=OPEN, bands=BANDS, soft=0.21, much=0.85):
     """`calm`: how much of it lies quiet, 0.3 little, 0.6 most."""
     image = fog.picture("sea", heights(seed, calm, room.reach))
     for i, (y0, y1, across) in enumerate(bands):
