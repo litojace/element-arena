@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import {
   askReducedMotion,
@@ -15,12 +16,6 @@ import {
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { levelThreshold } from "../../packages/shared/src/journey";
-import tree, {
-  TREE_BRANCH,
-  TREE_HOLLOW,
-  TREE_VIEW,
-  branchAt,
-} from "../../apps/client/src/lobby-dens/dens/tree";
 
 // Dens (docs/lobby-dens.md): the room behind the Lobby's stage, the Den
 // button and its picker, buying a den, a guest standing in the leader's den,
@@ -1929,7 +1924,8 @@ test("every den's birds perch still", async ({ browser }) => {
   for (const [den, birds] of [
     ["beach", ['[data-paint="gulls"]']],
     ["dojo", ['[data-paint="bird"]']],
-    ["tree", ['[data-paint="bird"]']],
+    // The bluebird is in the window's picture, the owl in the wall's.
+    ["tree", ['[data-paint="window"]', '[data-paint="wall"]']],
   ] as const) {
     const { context, page, errors } = await openAt(browser, SIZES[1], {
       den,
@@ -1946,9 +1942,9 @@ test("every den's birds perch still", async ({ browser }) => {
         ).toBe(false);
       }
       if (den === "tree") {
-        // The owl in its knot hole (dens/tree.ts, about 1400..1484 by
-        // 230..340): nothing that moves is drawn over it, its dream bubbles
-        // included.
+        // The owl on its branch (scripts/den-blender/tree/trunk.py OWL, drawn
+        // 1006..1066 by 105..200): nothing that moves is drawn over it, its
+        // dream bubbles included.
         await expect(page.locator("#lobby-den .den-zz")).toHaveCount(0);
         const overOwl = await page.evaluate(() => {
           // Each moving piece is a box of its own (docs/lobby-dens.md,
@@ -1970,10 +1966,10 @@ test("every den's birds perch still", async ({ browser }) => {
             })
             .filter(
               (b) =>
-                b.x < 1484 &&
-                b.x + b.width > 1400 &&
-                b.y < 340 &&
-                b.y + b.height > 230,
+                b.x < 1066 &&
+                b.x + b.width > 1006 &&
+                b.y < 200 &&
+                b.y + b.height > 105,
             ).length;
         });
         expect(overOwl).toBe(0);
@@ -1985,130 +1981,26 @@ test("every den's birds perch still", async ({ browser }) => {
   }
 });
 
-test("the Treehouse's bluebird stands on its branch, the owl sits in its hole, and its lights glow", async ({
+const TREE_MARKUP = new URL(
+  "../../apps/client/src/lobby-dens/painted/tree.ts",
+  import.meta.url,
+);
+test("the Treehouse's string lights and firefly jars glow", async ({
   browser,
 }, info) => {
-  // The owner (8 Dec): "ánh đèn đồ đang bị lỗi ánh sáng đen, chim ngoài cửa
-  // sổ ko đậu đúng trên cây. Cú thì ko nằm trong lỗ cây". Checked in the
-  // painted den's own pixels, as a player sees it.
-  test.setTimeout(60_000);
+  // The owner (8 Dec): "ánh đèn đồ đang bị lỗi ánh sáng đen". Checked in the
+  // den's own pixels, as a player sees it.
   const { context, page, errors } = await openAt(browser, SIZES[3], {
     den: "tree",
     owned: ["tree"],
   });
   try {
     await expect.poll(() => shownDen(page)).toBe("tree");
-    await expect(
-      page.locator('#lobby-den [data-paint="bird"]'),
-    ).toHaveAttribute("href", /./);
     // Every animation off, so each piece shows as drawn.
     await page.evaluate(() =>
       document.getAnimations().forEach((a) => a.cancel()),
     );
-
-    /** A picture of the den's, read pixel by pixel in drawing units. */
-    const opaque = (sel: string) =>
-      page.evaluate(async (sel) => {
-        const img = document.querySelector(sel) as SVGImageElement;
-        const pic = new Image();
-        pic.src = img.href.baseVal;
-        await pic.decode();
-        const cv = document.createElement("canvas");
-        cv.width = pic.naturalWidth;
-        cv.height = pic.naturalHeight;
-        const c = cv.getContext("2d")!;
-        c.drawImage(pic, 0, 0);
-        const data = c.getImageData(0, 0, cv.width, cv.height).data;
-        const x = img.x.baseVal.value,
-          y = img.y.baseVal.value,
-          k = img.width.baseVal.value / cv.width;
-        // The lowest opaque row, and where along it the pixels are.
-        for (let row = cv.height - 1; row >= 0; row--) {
-          const xs: number[] = [];
-          for (let col = 0; col < cv.width; col++)
-            if (data[(row * cv.width + col) * 4 + 3] > 60) xs.push(col);
-          if (xs.length)
-            return {
-              bottom: y + (row + 1) * k,
-              x: x + ((xs[0] + xs[xs.length - 1]) / 2 + 0.5) * k,
-            };
-        }
-        return null;
-      }, sel);
-
-    // 1. The bird's feet end on the branch's top half (the painted branch
-    // is about 4 wide), never in the air or down past it.
-    const feet = await opaque('#lobby-den [data-paint="bird"]');
-    expect(feet).not.toBeNull();
-    let lo = 0,
-      hi = 1;
-    for (let i = 0; i < 40; i++) {
-      const mid = (lo + hi) / 2;
-      // x falls from the branch's start to its end.
-      if (branchAt(mid).x > feet!.x) lo = mid;
-      else hi = mid;
-    }
-    const line = branchAt(lo).y;
-    expect(feet!.x).toBeLessThan(TREE_BRANCH[0][0]);
-    expect(feet!.x).toBeGreaterThan(TREE_BRANCH[3][0]);
-    expect(
-      feet!.bottom - line,
-      `feet end at y ${feet!.bottom.toFixed(1)}, the branch's middle at ${line.toFixed(1)}`,
-    ).toBeLessThanOrEqual(1);
-    expect(feet!.bottom - line).toBeGreaterThanOrEqual(-3);
-
-    // 2. The owl inside its hole: just past the hole's edge, all round its
-    // lower half, is the dark rim, never the owl's light feathers.
-    const ring = await page.evaluate(async (H) => {
-      const imgs = [
-        ...document.querySelectorAll<SVGImageElement>("#lobby-den image"),
-      ].filter((img) => {
-        const x = img.x.baseVal.value,
-          y = img.y.baseVal.value;
-        return (
-          !img.closest(".den-m") &&
-          x <= H.cx - H.rx - 9 &&
-          x + img.width.baseVal.value >= H.cx + H.rx + 9 &&
-          y <= H.cy - H.ry - 9 &&
-          y + img.height.baseVal.value >= H.cy + H.ry + 9
-        );
-      });
-      // The last such picture is the one on top: the hollow's.
-      const img = imgs[imgs.length - 1];
-      if (!img) return null;
-      const pic = new Image();
-      pic.src = img.href.baseVal;
-      await pic.decode();
-      const cv = document.createElement("canvas");
-      cv.width = pic.naturalWidth;
-      cv.height = pic.naturalHeight;
-      const c = cv.getContext("2d")!;
-      c.drawImage(pic, 0, 0);
-      const kx = cv.width / img.width.baseVal.value,
-        ky = cv.height / img.height.baseVal.value;
-      const out: { deg: number; lum: number }[] = [];
-      for (let deg = 5; deg <= 175; deg += 5) {
-        const a = (deg * Math.PI) / 180;
-        // Just past the hole's edge, on the rim.
-        const x = H.cx + Math.cos(a) * (H.rx + 2.5),
-          y = H.cy + Math.sin(a) * (H.ry + 2.5);
-        const p = c.getImageData(
-          Math.round((x - img.x.baseVal.value) * kx),
-          Math.round((y - img.y.baseVal.value) * ky),
-          1,
-          1,
-        ).data;
-        out.push({ deg, lum: 0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2] });
-      }
-      return out;
-    }, TREE_HOLLOW);
-    expect(ring, "no picture holds the owl's hollow").not.toBeNull();
-    // The rim is #6b4528 (luminance about 75, shaded either way); the owl is
-    // #a7845f (about 136).
-    for (const p of ring!)
-      expect(p.lum, `the owl past its hole at ${p.deg}°`).toBeLessThan(105);
-
-    // 3. Every string light and firefly jar glows: the wall right round it
+    // Every string light and firefly jar glows: the wall right round it
     // is brighter than the wall farther out, never a dark halo.
     // Only the den shows for this picture (the cards and the bar stand
     // over some lights).
@@ -2117,24 +2009,15 @@ test("the Treehouse's bluebird stands on its branch, the owl sits in its hole, a
         "body * { visibility: hidden !important } #lobby-den, #lobby-den * { visibility: visible !important }",
     });
     const shot = await page.screenshot();
-    // Every light the drawing has (a glow circle), wherever painting put it.
+    // Every light the shipped markup has (a glow circle; index.ts puts what
+    // moves on layers of its own), not a firefly out of its jar.
     const lights = [
-      ...tree().matchAll(
+      ...readFileSync(TREE_MARKUP, "utf8").matchAll(
         /<circle[^>]*cx="([\d.]+)" cy="([\d.]+)" r="(\d+)" fill="url\(#den-glow\)"/g,
       ),
     ]
       .map((m) => [Number(m[1]), Number(m[2]), Number(m[3])])
-      // The room's lights, not the sun in the window's view (inside its
-      // frame).
-      .filter(
-        ([x, y, r]) =>
-          r >= 30 &&
-          Math.hypot(
-            x - (TREE_VIEW.x + TREE_VIEW.w / 2),
-            y - (TREE_VIEW.y + TREE_VIEW.h / 2),
-          ) >
-            TREE_VIEW.w / 2 + 24,
-      );
+      .filter(([, , r]) => r >= 20);
     expect(lights.length).toBeGreaterThanOrEqual(13);
     const halos = await page.evaluate(
       async ({ png, lights }) => {
@@ -2188,7 +2071,7 @@ test("the Treehouse's bluebird stands on its branch, the owl sits in its hole, a
     expect(halos.length, "lights on screen").toBeGreaterThanOrEqual(6);
     for (const h of halos)
       expect(h.near!, `the light at ${h.at}`).toBeGreaterThan(h.far!);
-    await snap(page, info, "lobby-den-tree-perch-owl-lights");
+    await snap(page, info, "lobby-den-tree-lights");
     expect(errors).toEqual([]);
   } finally {
     await context.close();

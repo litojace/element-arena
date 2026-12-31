@@ -177,7 +177,9 @@ def vines():
     s = on_wall("vines", *HANGING_POT, 14, out=26)
     for k, (way, long) in enumerate(((2.8, 5), (0.35, 5), (1.7, 3))):
         c, n = math.cos(way), math.sin(way)
-        vine = [(c * (20 + 16 * min(1, t * 2)), -n * 10 - 24, 42 + 8 * math.sin(math.pi * min(1, t * 2)) - 26 * long * max(0, t - 0.35)) for t in np.linspace(0, 1, 14)]
+        # Up out of the pot, over its rim and down before it.
+        over = lambda t: min(1.0, t * 2)
+        vine = [(c * (20 + 16 * over(t)), -n * 10 - 6 - 22 * over(t), 44 + 8 * math.sin(math.pi * over(t)) - 26 * long * max(0, t - 0.35)) for t in np.linspace(0, 1, 14)]
         s.use(P.plain("#5d8a45", worn=0)).tube(vine, 1.5, 6)
         for i, j in enumerate((3, 6, 9, 11, 13)):
             leaf_to_us(s.use(P.leaf(i + k)), vine[j], -0.2 if (i + k) % 2 else math.pi + 0.2, 28)

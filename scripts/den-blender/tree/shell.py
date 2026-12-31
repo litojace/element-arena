@@ -1,6 +1,6 @@
 """The cabin: upright planks round a round window's hole, a top beam, the
 owner's roof (planks on squared rafters, a tie beam under them, an opening
-round the trunk), a plank floor. Its numbers are tree-roof/geometry.ts's."""
+round the trunk), a plank floor."""
 import math
 
 import comickit  # noqa: F401
@@ -100,11 +100,22 @@ def roof():
     ring = lambda q, z: [(x + q * math.cos(a), y + q * math.sin(a), z) for a in np.linspace(0, math.tau, 65)]
     s.sheet([ring(OPENING + 0.075, ROOF), ring(OPENING + 0.075, ROOF - 0.035), ring(OPENING, ROOF - 0.035), ring(OPENING, ROOF + 0.12)], both=True)
     kit.stand(s.mesh(), (0, 0, 0), index=GROUND).name = "ceiling-boards"
+    _crown()
     beams(ROOF + 0.005, RAFTERS, 48 * UNIT, 30 * UNIT, P.rafter)
     near, far, low = TIE
     tie = Shape("tie", 7)
     tie.use(P.beam()).box((0, (near + far) / 2 * WALL, (low + ROOF) / 2), (2 * SIDE, (far - near) * WALL, ROOF - low), 0.02)
     kit.stand(tie.mesh(), (0, 0, 0), index=THING).name = "ceiling-tie"
+
+
+def _crown():
+    """The tree's crown over the opening, out of sight: no sun comes in by it
+    to lay a stray scrap of light on a rafter."""
+    x, y = TRUNK
+    crown = Shape("ceiling-crown", 8).use(P.dark()).box((x, y, ROOF + 1.4), (6, 6, 0.1), 0.01)
+    crown = kit.stand(crown.mesh(), (0, 0, 0), index=GROUND)
+    crown.name = "ceiling-crown"
+    crown.visible_camera = crown.visible_diffuse = crown.visible_glossy = False
 
 
 def _board(s, outline, z0, z1):

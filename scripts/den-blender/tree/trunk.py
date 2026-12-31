@@ -19,12 +19,12 @@ GIRTH = 0.44
 ROOTS = ((-2.55, 0.62), (-1.75, 0.42), (-0.62, 0.60), (0.35, 0.40), (2.9, 0.45))  # which way, how far
 # The branch in the drawing: across, row, how far from us, how thick.
 BRANCH = ((1385, 262, 8.30, 0.150), (1318, 228, 8.36, 0.125), (1240, 203, 8.44, 0.104), (1150, 196, 8.50, 0.088), (1060, 199, 8.54, 0.075), (985, 188, 8.56, 0.052), (940, 172, 8.58, 0.028))
-FORK = ((1212, 203, 8.46, 0.092), (1180, 188, 8.46, 0.062), (1158, 170, 8.44, 0.042), (1138, 146, 8.42, 0.026))
+FORK = ((1214, 206, 8.46, 0.066), (1184, 190, 8.46, 0.056), (1158, 170, 8.44, 0.042), (1138, 146, 8.42, 0.026))
 # Leaves in clumps: where each grows, which way in the drawing, how long. A
 # clump stirs about the bottom middle of its picture (den-from-foot), so its
 # leaves grow from there (modeled/tree.json, "leaves-…").
 LEAVES = {
-    "tip": ((940, 173, 8.56, 2.75, 0.30), (941, 171, 8.52, 2.05, 0.27), (943, 174, 8.50, 3.35, 0.26), (944, 172, 8.50, 1.25, 0.24)),
+    "tip": ((940, 173, 8.56, 2.75, 0.30), (941, 171, 8.52, 2.05, 0.27), (943, 174, 8.50, 3.25, 0.26), (944, 172, 8.50, 1.25, 0.24)),
     "fork": ((1138, 147, 8.40, 2.6, 0.27), (1140, 147, 8.38, 0.6, 0.27), (1141, 149, 8.36, 3.2, 0.22), (1139, 145, 8.38, 1.6, 0.24)),
     "twig": ((1561, 150, 8.20, 0.2, 0.32), (1556, 150, 8.18, -0.35, 0.27), (1553, 148, 8.18, 1.0, 0.25)),
 }
@@ -50,14 +50,27 @@ def trunk():
     zs = np.concatenate([np.linspace(0, 0.5, 26) ** 1.0, np.linspace(0.56, ROOF + 0.55, 40)])
     s.sheet([[(x + out(a, z) * math.cos(a), y + out(a, z) * math.sin(a), z) for a in np.linspace(0, TAU, 241)] for z in zs])
     s.use(P.moss())
-    for a, z, big in ((-2.35, 0.13, 0.085), (-2.15, 0.10, 0.065), (-0.75, 0.16, 0.075), (-0.2, 0.34, 0.060), (-1.6, 0.07, 0.05)):
-        q = out(a, z)
-        s.ball((x + q * math.cos(a), y + q * math.sin(a), z), big, (1, 1, 0.55), 4, 0.25)
+    for a0, z0, big in ((-2.28, 0.15, 0.13), (-0.72, 0.19, 0.11), (-1.66, 0.10, 0.075)):
+        _moss(s, x, y, out, a0, z0, big)
     s.use(P.plain("#d9ae78", worn=0))  # the heart somebody cut into it
     heart = [(0.062 * math.sin(t) ** 3, 0.062 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in np.linspace(0, TAU, 40)]
     on = lambda dx, dz: (lambda a, z: (x + (out(a, z) + 0.002) * math.cos(a), y + (out(a, z) + 0.002) * math.sin(a), z))(-math.pi / 2 - 0.22 + dx / GIRTH, 0.52 + dz)
     s.tube([on(*p) for p in heart], 0.009, 6)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def _moss(s, x, y, out, a0, z0, big):
+    """One patch of moss: a low, uneven cushion that lies on the bark."""
+    rows = []
+    for q in np.linspace(1, 0, 10):
+        row = []
+        for t in np.linspace(0, TAU, 49):
+            far = q * big * (1 + 0.16 * math.sin(3 * t + a0 * 5) + 0.09 * math.sin(7 * t + 1))
+            a, z = a0 + far * math.cos(t) / out(a0, z0), max(0.004, z0 + 0.55 * far * math.sin(t))
+            up = out(a, z) - 0.004 + 0.030 * math.sqrt(1 - q * q) * (1 + 0.22 * math.sin(4 * t) * q)
+            row.append((x + up * math.cos(a), y + up * math.sin(a), z))
+        rows.append(row)
+    s.sheet(rows, both=True)
 
 
 def _limb(s, points, knots=0.06):

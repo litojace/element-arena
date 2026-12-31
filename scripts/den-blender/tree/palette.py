@@ -4,8 +4,8 @@ from kit import hue, timber
 from materials import brass, cloth, iron, plain  # noqa: F401
 
 GOLD, HOT, PAPER = "#e6ab3f", "#d8404f", "#f4ead6"
-WALL = (("#b98352", "#93623b"), ("#b07a4a", "#8a5a36"), ("#c28c5a", "#9a6a42"), ("#a97346", "#835533"))
-FLOOR = (("#93633f", "#74492c"), ("#8a5b39", "#6c4328"), ("#9b6a45", "#7a4e30"), ("#845636", "#673f26"))
+WALL = (("#c29c74", "#9c7853"), ("#ba936a", "#94704c"), ("#caa57d", "#a3805a"), ("#b38b62", "#8c6946"))
+FLOOR = (("#8f6a4c", "#725036"), ("#876346", "#6b4a32"), ("#977253", "#785740"), ("#815d41", "#664630"))
 
 
 def upright(i=0):
@@ -37,7 +37,7 @@ def dark():
 
 
 def bark():
-    return hue("#8a6143", second="#6d4930", mottle=0.22, grain=9, bump=0.7, worn=0.35, vary=0, rough=0.95)
+    return hue("#7d6252", second="#5f493c", mottle=0.22, grain=9, bump=0.7, worn=0.35, vary=0, rough=0.95)
 
 
 def rope():

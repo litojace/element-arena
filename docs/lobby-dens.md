@@ -426,39 +426,14 @@ is about the seven.
 - `scripts/den-render.mts` renders a den's ink markup, without its
   pictures.
 
-## The Treehouse's roof
-
-The owner found the Treehouse's ceiling not beautiful enough (26 Dec 2026)
-and picked planks on squared beams over a thatch on round poles. It lives in
-`lobby-dens/tree-roof/`:
-
-- **`geometry.ts` says where everything lies.** The roof is seen from the
-  floor's own eye, (800, 369): the old one's lines ran to a point far under
-  the floor. A point is (X, h, z): across, above the eye, and how far away (1
-  at the wall, less toward us); `at()` puts it in the drawing. Move a beam
-  there, never in a painter.
-- **What holds it up:** rafters run toward us and rest on the wall's top
-  beam, a peg through each joint; planks lie across them, their ends meeting
-  over a rafter; a tie beam crosses under them nearer us, seen only with a
-  party (alone, the view stops at y 0).
-- **The trunk goes out through a round opening** between two rafters, with a
-  carved ring, sky and the tree's leaves behind it. The `collar` picture lies
-  over the trunk: the roof's shade on its bark and one twig, on the side away
-  from the coins and the gear.
-- **Quiet under the top bar:** `roofLight` (`timber.ts`) darkens the roof
-  from y 80 up. Lighten it only after measuring the bar's icons against it.
-- `boards.ts` paints it, `opening.ts` the hole, `ink.ts` draws the same roof
-  in ink until the pictures load. `tests/unit/tree-roof.test.ts` holds the
-  shared eye, the joints, the opening and the lights' hooks.
-
 ## The ceilings
 
 The camera shows what is over the wall with a party, and on a tablet or a
 desktop even with two (up to y -193). The Snow Cabin, the Dojo, the Space
 Deck and the Beach hut had flat bands there (owner, 26 Dec: "check lại xem
 DEN thiếu chỗ gì thì vẽ thêm cho đủ"). Each has a painted one now, in
-`lobby-dens/ceilings/`, seen from the Treehouse roof's eye and drawn with its
-pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
+`lobby-dens/ceilings/`, seen from the floor's own eye, (800, 369), and drawn
+with one pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
 
 - **`geometry.ts` holds the numbers:** where each ceiling meets its wall and
   its picture's rect. A den's drawing reads only this; the painters stay with
@@ -472,9 +447,10 @@ pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
   two dim light strips. Beach, thatch tied to thin battens over bamboo
   rafters, each crossing lashed.
 - **Quiet under the top bar:** each darkens the nearer it comes.
-- The Clubhouse's is modeled with its room (below); the Locker Room's wall
-  simply runs on up; the Rooftop has its sky. `tests/unit/den-ceilings.test.ts` holds each picture to all the
-  camera can show.
+- The Clubhouse's, the Locker Room's and the Treehouse's are modeled with
+  their rooms (below); the Rooftop has its sky.
+  `tests/unit/den-ceilings.test.ts` holds each painted one to all the camera
+  can show.
 
 ## Dens modeled in Blender
 
@@ -483,7 +459,8 @@ With four fighters the Clubhouse's wall ran up without end (owner, 31 Dec
 owner asked for every den to be remade in Blender, as the story's scenes and
 the courts are. A modeled den is one real room, modeled and lit by scripts,
 painted over with the comic's brush and shipped as pictures like the rest;
-its moving pieces stay live in the Lobby. The Clubhouse is the first.
+its moving pieces stay live in the Lobby. Done so far: the Clubhouse, the
+Locker Room and the Treehouse.
 
 - **`scripts/den-blender/`** makes the pictures. `room.py` is the drawing's
   own perspective as a real camera (the eye on the floor lines' vanishing
@@ -497,7 +474,9 @@ its moving pieces stay live in the Lobby. The Clubhouse is the first.
   another copy).
 - **`lobby-dens/modeled/<den>.json`** holds what the model and the Lobby
   share: each picture's place, the clock, the rug, the cord. Both read it, so
-  the clock's hands sit on the modeled face. A den with this file is a
+  the clock's hands sit on the modeled face. A lamp the game lights says
+  where in there too (`lamps`), and its glow starts at the shade's rim, never
+  over the shade. A den with this file is a
   modeled one: `paint-build.ts` fills its slots with
   `painted/<den>/den-<den>-<name>.webp` and paints nothing itself.
 - **To change one:** edit its scripts, run
@@ -519,6 +498,19 @@ its moving pieces stay live in the Lobby. The Clubhouse is the first.
   1.25 and the floor at 1.
 - **In ink** (a slow start, offline) the drawing shows a flat room with the
   same window, curtains, flags, clock and rug (`flatRoom` in `dens/club.ts`).
+- **How bright** (owner, 31 Dec, "Clubhouse B"): the ceiling and the top of
+  the wall lie about 13% under the room's own light, so the top bar's cream
+  words, coins and gear read on every den. Measure a new one against the
+  Clubhouse's strip.
+- **Weather and light through a window:** `daylight.py`
+  (`through_the_window`) lights a room by the sun in its own window; the
+  patch on the floor is the window's shape.
+- **The Treehouse's birds are still** and stand in the still pictures: the
+  owl on the trunk's branch, the bluebird outside in the window's.
+- **To look at one in the Lobby:** `scripts/den-views/` (below) also takes a
+  clip (`clip.spec.ts`), checks that Low and Reduce motion hold every piece
+  still (`calm.spec.ts`), and prints how far the rug's middle lies from the
+  party's (`middles.mjs`).
 
 ## The camera
 
@@ -719,10 +711,8 @@ much as a full den.
   the coins or the player card closes its screen.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
   at four screen sizes. It also covers:
-  - the Treehouse, in its painted pixels: the bluebird's feet on its
-    branch (placed from the branch's curve, `TREE_BRANCH`), the owl inside
-    its hole (`TREE_HOLLOW`, the rim just past its edge is never the owl),
-    and every light brighter right round it than the wall farther out;
+  - the Treehouse's lights, in the den's pixels: each brighter right round
+    it than the wall farther out;
   - the sheet's states, choosing and buying;
   - a guest in the leader's den, and the icon folding away on the Plaza;
   - each den drawing and moving, and Reduce motion stopping them (a new
