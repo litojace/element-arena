@@ -293,7 +293,8 @@ describe("the garden's lanterns across the water", () => {
 // A recap's lines lie over the sky (owner, 25 Dec), and half a moon stood at
 // the edge of chapter 3's "Previously" on a wide phone.
 describe("a night without its moon", () => {
-  /** Where scripts/comic-blender/shallows_moon.py hangs it, and how far it reaches round that. */
+  /** Where scripts/comic-blender/shallows_moon.py hangs it, and how far it
+   *  reaches round that. */
   const MOON = { x: 0.335 * FRAME.w, reach: 60 };
   /** A little past the widest panel (vale-frame.ts, SAFE). */
   const WIDEST = 3.3 * FRAME.h;

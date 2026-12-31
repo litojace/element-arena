@@ -128,7 +128,7 @@ Then three mends, seen
 at all four sizes in their own panels: no pool reaches the rows things stand
 on (`DRY` in `shallows_tide/ebb.py`), the moored boats lie clear of
 the turtle's boat, and the bell's post is dark wood (it was opaque before, but
-the sky's own mauve). Not checked: a real phone, Reduce motion.
+the sky's own mauve). In the game: every panel at 667x375 and 844x390, the approved views at 852x393 and 1280x720, Low graphics, Reduce motion, and a CPU slowed four times (no panel opens on a missing picture). Not checked: a real phone.
 
 - Feet on the open strip, no word over a busy part, every bubble and caption
   read in Spanish and Vietnamese at 667x375.
