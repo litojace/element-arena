@@ -14,6 +14,7 @@ import {
 } from "../../apps/client/src/champion-redesign/rig-limbs";
 import {
   type Redesign,
+  redesignOf,
   useRedesign,
 } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
@@ -95,29 +96,36 @@ const HANG = [
   "auralynx",
   "terradon",
 ] as const;
+/** The rig draws its parts at half their size. */
+const SIZE = 0.5;
+/** Where the paw is from the front, its arm turned outward by `turn`. */
+const pawOf = (design: Redesign, turn: number, drawing: "rest" | "raised") => {
+  const [x0, y0] = design.pivots!.down!.armR!;
+  const arm = { x: 0, rotation: -turn, scaleY: SIZE };
+  if (drawing === "raised") meetRestingPaw(design, arm, 1, SIZE);
+  const [px, py] = design.armSeat!.down![drawing],
+    // The seats are in the finished picture's units (FRAME).
+    x = 100 + (px - 100) / 0.86 - x0,
+    y = (172 - (172 - py) / 0.86 - y0) * (arm.scaleY / SIZE),
+    [sin, cos] = [Math.sin(arm.rotation), Math.cos(arm.rotation)];
+  return [x0 + x * cos - y * sin, y0 + x * sin + y * cos] as const;
+};
+// What Pyranda and Sunbara hug goes with the paw: a jump of one is the other's.
+it.each([...HANG, "tidefin", "pyranda", "sunbara"] as const)(
+  "%s's paw stays where it was as the raised drawing takes over",
+  (id) => {
+    const design = redesignOf(id)!,
+      [x, y] = pawOf(design, RAISED_AT, "raised"),
+      [wasX, wasY] = pawOf(design, RAISED_AT, "rest");
+    expect(Math.hypot(x - wasX, y - wasY)).toBeLessThan(4);
+  },
+);
 describe.each([...HANG, "tidefin"] as const)(
   "%s's arm, from under the torso",
   (id) => {
     const design = POLISHED[id]!;
-    const [x0, y0] = design.pivots!.down!.armR!;
-    /** The rig draws its parts at half their size. */
-    const SIZE = 0.5;
-    /** Where the paw is from the front, its arm turned outward by `turn`. */
-    const paw = (turn: number, drawing: "rest" | "raised") => {
-      const arm = { x: 0, rotation: -turn, scaleY: SIZE };
-      if (drawing === "raised") meetRestingPaw(design, arm, 1, SIZE);
-      const [px, py] = design.armSeat!.down![drawing],
-        // The seats are in the finished picture's units (FRAME).
-        x = 100 + (px - 100) / 0.86 - x0,
-        y = (172 - (172 - py) / 0.86 - y0) * (arm.scaleY / SIZE),
-        [sin, cos] = [Math.sin(arm.rotation), Math.cos(arm.rotation)];
-      return [x0 + x * cos - y * sin, y0 + x * sin + y * cos] as const;
-    };
-    it("keeps its paw where it was as the raised drawing takes over", () => {
-      const [x, y] = paw(RAISED_AT, "raised"),
-        [wasX, wasY] = paw(RAISED_AT, "rest");
-      expect(Math.hypot(x - wasX, y - wasY)).toBeLessThan(4);
-    });
+    const paw = (turn: number, drawing: "rest" | "raised") =>
+      pawOf(design, turn, drawing);
     it("never hides its paw behind the belly on the way up", () => {
       const BELLY = 130;
       for (let turn = 0; turn <= 1.6; turn += 0.1)
