@@ -26,5 +26,14 @@ solid cover, so nothing on these floors may look like a wall.
    copper plates, music-stand railings, a tuning-fork mast, two weathers in the
    sky. Check the copper against both polarity pads' colors first.
 
+Every cloud in these arenas (Snoozaku's bed, the Storm Twins' roof, Lumiwick's
+rim, any sky) is the soft Blender fog cloud the owner approved for the story's
+chapter 1 (31 Dec). The kit is `scripts/comic-blender` (`trails_end/cumulus.py`,
+the UPRIGHT map for `fog.stand`), the how-to `docs/scenery-style.md`, "Clouds";
+both arrive with #2140. By day: shade `#b7b7d4`, half tone `#f0e8e8`, light
+`#fffbf2`; other light at dusk, at night and in a storm. Clouds are painted into
+the picture, never computed in the fight, and nothing soft lies over the floor
+where it could hide a warning.
+
 `claude/raid-safe-rings` goes into 2.0 before the Lagoon is painted: it changes
 the safe rings of numbers 2 to 6.
