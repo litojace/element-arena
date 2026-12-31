@@ -2,6 +2,7 @@
 its reef, and the trail map's islets, lighthouse and sails far off. Built a
 tenth as large and as near as it lies (`PanelCamera.small`)."""
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import trailkit  # noqa: F401
@@ -29,25 +30,35 @@ class Bay:
     """What shows on the sea, each at the row its foot shows on. The idol:
     across, row, how wide. Islets: across, row, half as wide, how tall, what
     stands on it (palms, lighthouse or none). Rocks: across, row, half as
-    wide. Sails: across, row, how tall. All in the picture's units."""
+    wide. Sails: across, row, how tall. All in the picture's units. The hour:
+    its light, the water's colours by depth and far out, and across which place
+    a low sun lays its road of light."""
     idol: tuple
     islets: tuple = ((330, 518, 118, 62, "palms"), (2475, 514, 66, 34, "palms"), (3440, 517, 78, 40, "lighthouse"))
     rocks: tuple = ()
     sails: tuple = ((1270, 516, 34), (3010, 514, 26))
+    light: Callable = daylight
+    sea: tuple = P.SEA
+    deep: str = P.DEEP
+    sun_road: float | None = None
 
 
 def sea_to_the_horizon(camera, bay):
     def paint(x, y, unit, away):
         row = 504 + 2900 * camera.eye / away
         bank = wn.at(unit / 420, row / 17, 1.0, 431, 5)
-        col = water.depths(np.clip(0.05 + 0.22 * smooth(600, 514, row) + (bank - 0.5) * 0.26, 0, 1), P.SEA)
-        col = mix(col, rgb(P.DEEP), smooth(526, 506, row) * 0.6)
+        col = water.depths(np.clip(0.05 + 0.22 * smooth(600, 514, row) + (bank - 0.5) * 0.26, 0, 1), bay.sea)
+        col = mix(col, rgb(bay.deep), smooth(526, 506, row) * 0.6)
         size = 0.25 + smooth(505, 600, row)
         crest = wn.at(unit / 150, row / 5.0, 1.0, 432, 3)
         foam = smooth(0.62, 0.70, crest) * 0.62 * smooth(505, 516, row) * np.clip(size, 0, 1)
         for u, at, wide in shores(bay):
             d = np.hypot((unit - u) / wide, (row - at) / (wide * 0.075 + 3.5))
             foam = np.maximum(foam, np.exp(-(((d - 1.0) / 0.16) ** 2)) * (0.6 + 0.5 * bank))
+        if bay.sun_road is not None:
+            off = (unit - bay.sun_road) / (26 + 1.5 * (row - 504))
+            glint = smooth(0.46, 0.62, wn.at(unit / 34, row / 2.2, 1.0, 433, 3))
+            foam = np.maximum(foam, np.exp(-(off ** 2)) * (0.25 + 0.75 * glint))
         return col, foam
     sea.pour(camera, (1.45, 900.0), 0.0, paint, name="far-sea", rows=900, columns=2000, nets=(2.0, 3.0))
 
@@ -99,5 +110,5 @@ def build_bay(camera, bay):
     small = camera.small(SMALL)
     sea_to_the_horizon(small, bay)
     put_out(PANEL.small(SMALL), bay)
-    daylight()
+    bay.light()
     return small

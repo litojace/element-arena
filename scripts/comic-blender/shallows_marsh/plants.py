@@ -25,9 +25,9 @@ def leaf(s, foot, way, tall, lean, wide):
 
 def head(s, stem):
     """A cattail on its stem, its bare tip above it."""
-    a, b, c, d = (np.array(stem(u)) for u in (0.78, 0.80, 0.955, 0.975))
     s.use(hue("#8a6038", second="#5a4028", grain=70, mottle=0.2, worn=0.1, vary=0))
-    s.tube([a, b, (b + c) / 2, c, d], [0.007, 0.024, 0.026, 0.024, 0.006], 12)
+    ends = ((0.785, 0.008), (0.790, 0.017), (0.800, 0.023), (0.82, 0.026), (0.93, 0.026), (0.950, 0.023), (0.960, 0.017), (0.966, 0.006))
+    s.tube([stem(u) for u, _ in ends], [r for _, r in ends], 14)
 
 
 def reeds(seed):
@@ -42,8 +42,13 @@ def reeds(seed):
         foot = (0.17 * out * math.cos(way), 0.12 * out * math.sin(way))
         s.use(greens[r.choice((0, 0, 1, 2, 2, 3))])
         leaf(s, foot, way, (1.0 - 0.52 * out) * r.uniform(0.84, 1.04), 0.10 + 0.62 * out * r.uniform(0.7, 1.2), 0.0105)
+    for i in range(26):  # short ones round its foot
+        way = i * 2.399 + r.uniform(-0.3, 0.3)
+        s.use(greens[r.choice((0, 2, 2, 3))])
+        leaf(s, (0.18 * math.cos(way), 0.13 * math.sin(way)), way, r.uniform(0.12, 0.26), r.uniform(0.7, 1.1), 0.0085)
     for i in range(3 + seed % 3):
-        x, y, lean, tall = r.uniform(-0.09, 0.09), -0.05 + r.uniform(-0.03, 0.03), r.uniform(-0.09, 0.09), r.uniform(0.72, 0.98)
+        many = 3 + seed % 3
+        x, y, lean, tall = (i / (many - 1) - 0.5) * 0.24, -0.05 + r.uniform(-0.03, 0.03), r.uniform(-0.09, 0.09), r.uniform(0.72, 0.98)
         stem = lambda u: (x + lean * u ** 1.6, y, tall * u)
         s.use(greens[1]).tube([stem(u) for u in np.linspace(0, 1, 7)], [0.0085] * 6 + [0.003], 7)
         head(s, stem)
@@ -54,14 +59,18 @@ def clay(n=0):
     return hue(("#d98a62", "#cf7f5a")[n % 2], second="#b0664a", mottle=0.16, grain=26, bump=0.35, worn=0.5, vary=0)
 
 
+FACES_US = 0.75  # how far a leaf's near edge hangs under its far one
+
+
 def seed_leaf(s, at, way, long, lift):
-    """A round first leaf, cupped, with its rib."""
+    """A round first leaf, cupped, with its rib, its face turned a little
+    toward us."""
     ca, sa = math.cos(way), math.sin(way)
     rows = []
     for u in np.linspace(0, 1, 10):
         half = long * 0.46 * math.sin(math.pi * min(1, u * 0.96 + 0.02)) ** 0.75
         mid = (at[0] + ca * long * u, at[1] + sa * long * u, at[2] + lift * math.sin(u * 1.9))
-        rows.append([(mid[0] - sa * half * v, mid[1] + ca * half * v * 0.9, mid[2] + 0.30 * half * abs(v) ** 1.6) for v in np.linspace(-1, 1, 7)])
+        rows.append([(mid[0] - sa * half * v, mid[1] + ca * half * v * 0.9, mid[2] + 0.30 * half * abs(v) ** 1.6 + FACES_US * ca * half * v) for v in np.linspace(-1, 1, 7)])
     s.use(hue("#8ec95c", second="#b4dc78", mottle=0.14, grain=10, worn=0.2, vary=0)).sheet(rows, both=True)
     s.use(hue("#c9e795", worn=0, vary=0)).tube([row[3] for row in rows[:-1]], [0.007] * 8 + [0.002], 5)
 
@@ -78,8 +87,8 @@ def potted(seed):
         a, q = r.uniform(0, TAU), r.uniform(0.05, 0.17)
         s.ball((q * math.cos(a), q * math.sin(a), 0.380), r.uniform(0.012, 0.026), (1.2, 1, 0.7), 1, 0.3)
     bow = (0.05, -0.04, 0.03, -0.055)[seed % 4]
-    top = (bow * 0.3, 0, 0.80)
-    s.use(hue("#7fb355", second="#9cc96a", worn=0, vary=0)).tube([(0, 0, 0.37), (bow, 0, 0.52), (bow, 0, 0.68), top], [0.022, 0.018, 0.016, 0.014], 10)
+    top = (bow * math.sin(2.9), 0, 0.80)
+    s.use(hue("#7fb355", second="#9cc96a", worn=0, vary=0)).tube([(bow * math.sin(u * 2.9), 0, 0.37 + 0.43 * u) for u in np.linspace(0, 1, 12)], np.linspace(0.022, 0.014, 12), 10)
     seed_leaf(s, top, math.pi - 0.25, 0.36, 0.13)
     seed_leaf(s, top, -0.30, 0.34, 0.11)
     seed_leaf(s, (top[0], top[1], top[2] - 0.005), 1.9, 0.15, 0.17)

@@ -19,3 +19,7 @@ HORIZON = "#eeb0a0"
 def dusk():
     model.sun(way=(0.06, -0.86, -0.50), energy=2.6, colour="#ffc894", angle=0.05)
     model.sky("#bfaad8", 1.05)
+# The open sea under it, by how deep it is, and far out.
+SEA = ((0.0, "#f0c4a6"), (0.06, "#d9a5a4"), (0.15, "#b088a6"), (0.30, "#8b739f"))
+DEEP = "#a98199"
+FAR_AIR = Air(haze="#f0b096", near=2.5, far=60.0, least=0.10, most=0.52, pen=0.42, **_DUSK)
