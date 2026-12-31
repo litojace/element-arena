@@ -74,8 +74,8 @@ const necklace = (p: BodyPaint) => {
   const silk = "#ff8fb8";
   const loop = "M0 0C-6 -7 -14 -6 -13.6 -0.6C-13.4 4.4 -6 4.6 0 0Z";
   const half =
-    fill("M-2 1L-9 9.4L-4.4 8.6L-1 11Z", silk) +
-    stroke("M-2 1L-9 9.4L-4.4 8.6L-1 11", p.line, 1.4) +
+    fill("M-2 1L-9 7.4L-4.4 6.8L-1 8.8Z", silk) +
+    stroke("M-2 1L-9 7.4L-4.4 6.8L-1 8.8", p.line, 1.4) +
     fill(loop, silk) +
     fill(
       "M0 0C-5 2 -11 1.6 -13.6 -0.6C-13.4 4.4 -6 4.6 0 0Z",

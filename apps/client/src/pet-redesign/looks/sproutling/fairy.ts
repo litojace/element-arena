@@ -130,11 +130,11 @@ const slipper = (p: BodyPaint, behind: boolean) => {
 };
 /** Its feet as each view draws them (sproutling.ts): their middles. */
 const FEET: Record<BodyView, { footL: number; footR: number; y: number }> = {
-  front: { footL: 41, footR: 59, y: 89 },
-  front3q: { footL: 39, footR: 54, y: 89 },
-  side: { footL: 43, footR: 57, y: 89 },
-  back3q: { footL: 41, footR: 55.4, y: 89 },
-  back: { footL: 41, footR: 59, y: 89 },
+  front: { footL: 41, footR: 59, y: 87 },
+  front3q: { footL: 39, footR: 54, y: 87 },
+  side: { footL: 43, footR: 57, y: 87 },
+  back3q: { footL: 41, footR: 55.4, y: 87 },
+  back: { footL: 41, footR: 59, y: 87 },
 };
 
 /** Fairy Ring: a leaf-winged fairy with a ring of mushrooms for a crown. */

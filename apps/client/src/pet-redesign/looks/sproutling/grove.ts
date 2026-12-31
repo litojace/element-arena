@@ -226,8 +226,8 @@ const draw: LookDraw = (p, view) => {
     body: { marks: bark(p, view), tail: "" },
     instead: {
       top: "",
-      footL: put(root(p), feet[view][0], 88.6),
-      footR: put(root(p), feet[view][1], 88.6),
+      footL: put(root(p), feet[view][0], 86.6),
+      footR: put(root(p), feet[view][1], 86.6),
     },
     ...(behind ? { on: { body: house } } : { behind: { body: house } }),
     top: put(crown(p, view), x, 42),

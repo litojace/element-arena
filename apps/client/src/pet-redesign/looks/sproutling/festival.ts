@@ -151,11 +151,11 @@ function robe(p: BodyPaint, view: BodyView) {
 }
 /** Where its bow is: from the front its loops show past it on both sides. */
 const BOW: Record<BodyView, { x: number; y: number; sx: number; k: number }> = {
-  front: { x: 50, y: 74, sx: 1.42, k: 1 },
-  front3q: { x: 70, y: 74, sx: 0.82, k: 1 },
-  side: { x: 74, y: 74, sx: 0.56, k: 1 },
-  back3q: { x: 59, y: 72, sx: 0.98, k: 1.05 },
-  back: { x: 50, y: 72, sx: 1.14, k: 1.1 },
+  front: { x: 50, y: 71.8, sx: 1.42, k: 1 },
+  front3q: { x: 70, y: 71.8, sx: 0.82, k: 1 },
+  side: { x: 74, y: 71.8, sx: 0.56, k: 1 },
+  back3q: { x: 59, y: 69.8, sx: 0.98, k: 1.05 },
+  back: { x: 50, y: 69.8, sx: 1.14, k: 1.1 },
 };
 const BELLS: Record<BodyView, readonly number[]> = {
   front: [-31, 31],

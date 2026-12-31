@@ -44,9 +44,9 @@ const SIDE = { x: 31.8, y: 68, rx: 7.8, ry: 12.4 };
 /** Its near eye there, out in the sliver of dark that shows. */
 const EYE_OUT = 3.2;
 
-/** The dark in there: its shell's own color, nearly out, a little lighter low down. */
-const night = (p: BodyPaint) => mix(deep(deep(p.c.accent)), "#150d22", 0.5);
-const floor = (p: BodyPaint) => mix(night(p), p.c.accent, 0.22);
+/** The dark in there: a breath of its own color, a little lighter low down. */
+const night = (p: BodyPaint) => mix(deep(deep(p.c.accent)), "#150d22", 0.76);
+const floor = (p: BodyPaint) => mix(night(p), p.c.accent, 0.12);
 /** The head's outline at a size, about the opening's middle. */
 const sized = (o: Opening, [sx, sy]: readonly [number, number]) =>
   `translate(${o.x} ${o.y}) scale(${sx} ${sy}) translate(${-o.middle[0]} ${-o.middle[1]})`;
