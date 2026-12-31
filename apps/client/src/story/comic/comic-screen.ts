@@ -104,17 +104,26 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   /** Fill a page's place, if it is ready and still empty. */
   const build = (i: number) => {
     if (!stage.ready(i) || pages[i].hasChildNodes()) return;
+    const page = comic.pages[i];
     pages[i].append(
-      ...comic.pages[i].panels.map((panel, p) =>
-        buildPanel(
-          panel,
-          {
-            pose: (a) => stage.still(a, panel),
-            prop: (thing) => stage.prop(thing),
-          },
-          p,
-        ),
-      ),
+      ...page.panels.map((panel, p) => {
+        const built = () =>
+          buildPanel(
+            panel,
+            {
+              pose: (a) => stage.still(a, panel),
+              prop: (thing) => stage.prop(thing, panel),
+            },
+            p,
+          );
+        try {
+          return built();
+        } catch (error) {
+          // (Its words, then: a phone short of memory gives no canvas.)
+          stage.leaveOut(panel, page, error);
+          return built();
+        }
+      }),
     );
     // (Every page is there: what looks at them all waits for it.)
     layer.toggleAttribute(
@@ -365,7 +374,10 @@ function showComic(
     // (Any step ends the wait for another: Back while the next page comes.)
     wait.over();
     if (!to.done && !stage.ready(to.page))
-      return wait.until(stage.until(to.page), () => go(to));
+      return wait.until(
+        (signal) => stage.until(to.page, signal),
+        () => go(to),
+      );
     const from = state.page;
     state = to;
     if (state.done) return close(false);

@@ -9,17 +9,19 @@ import { ComicDropped } from "./pace";
 export interface PageWait {
   /** Whether a page is being waited for. */
   readonly on: boolean;
-  /** Wait for `ready`, then `go`, unless it is over before. */
-  until(ready: Promise<void>, go: () => void): void;
+  /** Wait for what `ready` promises, then `go`, unless it is over before:
+   *  the signal `ready` is given says so. */
+  until(ready: (signal: AbortSignal) => Promise<void>, go: () => void): void;
   /** It is over: the page came, or the reader went elsewhere. */
   over(): void;
 }
 
 /** `sign`: the words' place in the comic's foot. */
 export function pageWait(sign: HTMLElement): PageWait {
-  let waiting: { takeBack: () => void } | undefined;
+  let waiting: { takeBack: () => void; off: AbortController } | undefined;
   const over = () => {
     waiting?.takeBack();
+    waiting?.off.abort();
     waiting = undefined;
   };
   return {
@@ -28,8 +30,9 @@ export function pageWait(sign: HTMLElement): PageWait {
     },
     until(ready, go) {
       over();
-      const mine = (waiting = { takeBack: comingSign(sign) });
-      ready.then(
+      const off = new AbortController();
+      const mine = (waiting = { takeBack: comingSign(sign), off });
+      ready(off.signal).then(
         () => {
           if (waiting !== mine) return;
           over();
@@ -37,7 +40,8 @@ export function pageWait(sign: HTMLElement): PageWait {
         },
         (error: unknown) => {
           // (Dropped: the comic is being left.)
-          if (!(error instanceof ComicDropped)) throw error;
+          if (!off.signal.aborted && !(error instanceof ComicDropped))
+            throw error;
         },
       );
     },

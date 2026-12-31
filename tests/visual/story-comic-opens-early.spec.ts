@@ -3,7 +3,13 @@ import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPage } from "../../apps/client/src/story/comic/comic-types";
 import { LOCALES } from "../../apps/client/src/i18n/all";
-import { allPagesIn, openComic, stepOnce, type Size } from "./comic-reading";
+import {
+  TIME_TO_BE_WHOLE,
+  allPagesIn,
+  openComic,
+  stepOnce,
+  type Size,
+} from "./comic-reading";
 import { settle, snap } from "./helpers";
 import { expectClearance } from "./clearance";
 import { expectMarksWhole } from "./marks-cut";
@@ -65,12 +71,12 @@ async function openHeld(
   const { page } = opened;
   const { pages } = COMICS.find((c) => c.id === id)!;
   const steps = pages.slice(0, at).reduce((n, p) => n + p.panels.length, 0) - 1;
-  for (let i = 0; i < steps; i++)
-    await stepOnce(page, async () => {
-      // (A page may still be on its way: a tap meanwhile does nothing.)
-      await expect(waiting(page)).toHaveCount(0);
-      await onward(page);
-    });
+  // The pages before it are there first: a tap onto one still on its way does
+  // nothing, and the words that say so come only after a moment.
+  await expect(page.locator(".sc-page:not(:empty)")).toHaveCount(at, {
+    timeout: TIME_TO_BE_WHOLE,
+  });
+  for (let i = 0; i < steps; i++) await stepOnce(page, () => onward(page));
   await expect(comic(page)).toHaveAttribute("data-page", pages[at - 1].id);
   return { ...opened, go, before: pages[at - 1].id, next: pages[at].id };
 }
@@ -230,6 +236,85 @@ test("no page shows with a figure missing, however fast it is read", async ({
 });
 
 // The painting reads each figure's pixels back; nothing else does so then.
+/** The painted things a page shows. */
+const thingsOf = (page: ComicPage) =>
+  page.panels.flatMap(({ props = [] }) =>
+    props.flatMap((prop) => ("picture" in prop ? [prop.picture] : [])),
+  );
+/** A page after the first, with others after it, whose painted things are
+ *  its own. */
+const THINGS = (() => {
+  for (const comic of COMICS)
+    for (const [i, page] of comic.pages.entries()) {
+      if (!i || i > comic.pages.length - 2) continue;
+      const before = new Set(comic.pages.slice(0, i).flatMap(thingsOf));
+      const own = thingsOf(page);
+      if (own.length && own.every((name) => !before.has(name)))
+        return { at: i, own, id: comic.id, pages: comic.pages };
+    }
+  throw new Error("no comic has a middle page with painted things of its own");
+})();
+
+test("a panel that can't have its pictures has its words, and the pages after it come", async ({
+  browser,
+}, info) => {
+  const logged: string[] = [];
+  const { context, page, errors } = await openComic(
+    browser,
+    THINGS.id,
+    "en",
+    PHONE,
+    {
+      whole: false,
+      // A phone short of memory: these pictures can't be drawn on a canvas.
+      inLobby: (page) => {
+        page.on(
+          "console",
+          (line) => line.type() === "error" && logged.push(line.text()),
+        );
+        return page.evaluate((names) => {
+          const { prototype } = CanvasRenderingContext2D;
+          const draw = prototype.drawImage;
+          prototype.drawImage = function (...args: any[]) {
+            const { src = "" } = args[0] as HTMLImageElement;
+            if (names.some((name) => src.includes(`/${name}.webp`)))
+              throw new Error(`no canvas for ${src}`);
+            return (draw as any).apply(this, args);
+          } as typeof draw;
+        }, THINGS.own);
+      },
+    },
+  );
+  await allPagesIn(page);
+  const { id, panels } = THINGS.pages[THINGS.at];
+  const hurt = page.locator(`.sc-page[data-page="${id}"]`);
+  await expect(hurt.locator(".sc-panel")).toHaveCount(panels.length);
+  const alone = hurt.locator(".sc-panel:not(:has(.sc-shot canvas))");
+  expect(await alone.count()).toBeGreaterThan(0);
+  // It is read as any other.
+  const steps = THINGS.pages
+    .slice(0, THINGS.at)
+    .reduce((n, p) => n + p.panels.length, 0);
+  for (let i = 0; i < steps; i++) await stepOnce(page, () => onward(page));
+  await expect(comic(page)).toHaveAttribute("data-page", id);
+  await settle(page);
+  await snap(page, info, "a-panel-left-its-words");
+  // The pages after it are whole.
+  for (const { id, panels } of THINGS.pages.slice(THINGS.at + 1))
+    if (panels.some((panel) => panel.actors.length))
+      expect(
+        await page
+          .locator(`.sc-page[data-page="${id}"] .sc-shot canvas`)
+          .count(),
+      ).toBeGreaterThan(0);
+  // The log says which page it was, and nothing else went wrong.
+  expect(logged.filter((line) => line.includes("no canvas"))).toEqual([
+    expect.stringContaining(`comic ${THINGS.id}, page ${id}: no canvas`),
+  ]);
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
 test("leaving stops the painting", async ({ browser }) => {
   const { context, page, errors } = await openComic(
     browser,
