@@ -20,7 +20,9 @@ WIDE = 176         # px from slab to slab
 MIDDLE = 800, 480 / SQUASH
 RINGS = (0, 84, 9), (84, 160, 14), (160, 217, 1), (217, 300, 22)
 MOSAIC, HORNS = 2, 22
-PROUD = 3.0        # how high a slab stands over its joints (drawn px)
+PROUD = 1.5        # how high a slab stands over its joints (drawn px)
+
+CALM = 0.72        # how much of the stones' own contrast is left
 
 
 def noise(x, y, wide, seed, octaves=4):
@@ -64,38 +66,40 @@ def stone(x, y, fine, mid):
     colour = np.stack([rgb(c) for c in P.SLABS]).astype(F)[pick]
     # Each leans its own way, a hair.
     lean = ((s.chance(2) - 0.5) * s.dx + (s.chance(3) - 0.5) * s.dy) / WIDE
-    up = PROUD * smooth(1.0, 7.5, s.edge) + 2.2 * lean + 0.9 * (s.chance(4) - 0.5)
+    up = PROUD * smooth(1.0, 7.5, s.edge) + 1.4 * lean + 0.6 * (s.chance(4) - 0.5)
     # Worn pale in the middle, darker along its rim, stained here and there.
     broad, grit = noise(x, y, 240, 7), noise(x, y, 9, 13, 3)
-    colour = mix(colour, rgb(P.SLAB_WORN), 0.60 * smooth(8, 58, s.edge) * smooth(0.38, 0.64, broad))
-    colour = mix(colour, rgb(P.SLAB_EDGE), 0.42 * smooth(17, 3, s.edge) * smooth(0.30, 0.62, mid))
+    colour = mix(colour, rgb(P.SLAB_WORN), 0.40 * smooth(8, 70, s.edge) * smooth(0.36, 0.66, broad))
+    colour = mix(colour, rgb(P.SLAB_EDGE), 0.30 * smooth(17, 3, s.edge) * smooth(0.30, 0.62, mid))
     # Beds of the quarry show as faint bands, each slab's its own way.
     turn = s.chance(6) * np.pi
     bed = noise(x * 0 + (s.dx * np.sin(turn) + s.dy * np.cos(turn)) * 6 + 900 * s.chance(7), (s.dx * np.cos(turn) - s.dy * np.sin(turn)) * 0.6, 60, 14, 3)
-    colour = colour * (1 + 0.15 * (bed - 0.5) + 0.12 * (mid - 0.5) + 0.12 * (fine - 0.5))[..., None]
+    colour = colour * (1 + 0.10 * (bed - 0.5) + 0.10 * (mid - 0.5) + 0.07 * (fine - 0.5))[..., None]
     # Pits where softer grains have gone.
     pit = smooth(0.70, 0.80, grit) * smooth(0.46, 0.66, fine)
-    colour = mix(colour, rgb(P.SLAB_EDGE), 0.45 * pit)
+    colour = mix(colour, rgb(P.SLAB_EDGE), 0.28 * pit)
     # The arris that faces the sun is rubbed bright.
     toward = np.where(s.dx * 0.8 + s.dy * 0.6 < 0, 1.0, 0.15)
-    colour = mix(colour, rgb(P.SLAB_LIT), 0.50 * toward * smooth(3.5, 5.5, s.edge) * smooth(10, 6.5, s.edge) * smooth(0.38, 0.55, fine))
+    colour = mix(colour, rgb(P.SLAB_LIT), 0.30 * toward * smooth(3.5, 5.5, s.edge) * smooth(10, 6.5, s.edge) * smooth(0.38, 0.55, fine))
     joint = smooth(3.4, 1.2, s.edge + (fine - 0.5) * 3.4)
-    colour = mix(colour, rgb(P.JOINT), 0.80 * joint)
+    colour = mix(colour, rgb(P.JOINT), 0.50 * joint)
     # One in three has cracked through; the crack wanders.
     way = s.chance(8) * np.pi
     off = np.abs(s.dx * np.sin(way) + s.dy * np.cos(way) + (noise(x, y, 90, 8) - 0.5) * 46 + (fine - 0.5) * 9)
     crack = smooth(2.3, 0.8, off) * (s.chance(9) < 0.34) * (1 - joint)
-    colour, up = mix(colour, rgb(P.CRACK), 0.62 * crack), up - 1.2 * crack - 0.5 * pit
+    colour, up = mix(colour, rgb(P.CRACK), 0.40 * crack), up - 0.8 * crack - 0.3 * pit
     # The band of mosaic lies level, a hair under the slabs.
     r0, r1, _ = RINGS[MOSAIC]
     laid = smooth(r0 + 1.0, r0 + 2.4, out) * smooth(r1 - 1.0, r1 - 2.4, out)
     small, lost = band(out, round_, r0 + 2, r1 - 2, HORNS, mid, noise(x, y, 74, 21, 3))
-    return mix(colour, small, laid), up + (PROUD - 0.6 - 1.2 * lost - up) * laid
+    return mix(colour, small, laid), up + (PROUD - 0.4 - 0.8 * lost - up) * laid
 
 
 def floor(x, y, layout):
     broad, mid, fine = noise(x, y, 420, 10), noise(x, y, 110, 11), noise(x, y, 26, 12)
     colour, up = stone(x, y, fine, mid)
+    # Fighters, shots and rings are looked for on it: its marks stay near one tone.
+    colour = mix(rgb(P.STONE), colour, CALM)
     colour, up = veins(x, y, layout, colour, up)
     high, along = drift(x, y, layout)
     high = high + (mid - 0.5) * 5 + (fine - 0.5) * 2.2

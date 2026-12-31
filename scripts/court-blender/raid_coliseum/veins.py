@@ -65,8 +65,8 @@ def veins(x, y, layout, colour, up):
         inside[near] = np.maximum(inside[near], (a + (b - a) * t) - np.hypot(px - (bx - ax) * t, py - (by - ay) * t))
     # Thick here and thin there, as it ran.
     inside = inside + (wn.at(x, deep, 17, 761, 2) - 0.62) * 3.4
-    crack = smooth(-3.0, -0.4, inside)
+    crack = smooth(-3.4, -0.6, inside)
     colour = mix(colour, rgb(P.CRACK), 0.75 * crack)
-    colour = mix(colour, rgb(P.VEIN), smooth(-0.8, 0.7, inside))
+    colour = mix(colour, rgb(P.VEIN), smooth(-1.3, 1.1, inside))
     colour = mix(colour, rgb(P.VEIN_LIT), 0.7 * smooth(0.4, 1.7, inside))
-    return colour, up - 1.6 * crack + 0.5 * smooth(-0.6, 1.4, inside)
+    return colour, up - 1.6 * crack + 0.3 * smooth(-1.2, 1.6, inside)

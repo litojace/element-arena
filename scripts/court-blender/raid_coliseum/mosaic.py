@@ -36,11 +36,11 @@ def band(out, round_, r0, r1, many, worn, missing):
     colour = mix(np.broadcast_to(cream, (*out.shape, 3)), dark, horns(a, off, long, 0.40 * (r1 - r0)).astype(F))
     line = (j < 1) | (j >= rows - 1)
     colour = mix(colour, ochre, line.astype(F))
-    colour = colour * (0.90 + 0.20 * roll(i, j, 2))[..., None]
+    colour = colour * (0.94 + 0.12 * roll(i, j, 2))[..., None]
     fu, fv = along / STONE - i, (out - r0) / STONE - j
     gap = np.minimum.reduce([fu, 1 - fu, fv, 1 - fv])
     grout = smooth(0.13, 0.04, gap)
-    colour = mix(colour, rgb(P.GROUT), 0.55 * grout)
-    colour = mix(colour, rgb(P.SLAB_WORN), 0.12 + 0.30 * smooth(0.40, 0.68, worn))
+    colour = mix(colour, rgb(P.GROUT), 0.35 * grout)
+    colour = mix(colour, rgb(P.SLAB_WORN), 0.26 + 0.26 * smooth(0.40, 0.68, worn))
     lost = smooth(0.625, 0.645, missing + 0.05 * (roll(i, j, 9) - 0.5))
     return mix(colour, rgb(P.GROUT) * (0.94 + 0.12 * worn[..., None]), lost * 0.9), lost
