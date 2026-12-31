@@ -55,7 +55,7 @@ import { FrameCap } from "../frame-cap";
 import { lowGraphics } from "../graphics-quality";
 import {
   petMoves,
-  PET_TRICK_SECONDS,
+  trickSeconds,
   PetAnimator,
   partsInOrder,
   trickPose,
@@ -272,7 +272,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       // Its own species' moves, and a Mythical's signature (pet-rig.ts petMoves).
       const show = petMoves(skin).show;
       trick = show[Math.floor(rnd() * show.length)]!;
-      trickT = trickLen = PET_TRICK_SECONDS[trick];
+      trickT = trickLen = trickSeconds(trick, skin.species);
     }
     // It faces straight ahead, at you, like its champion (owner, 5 Dec:
     // "pet sẽ nhìn hướng thẳng phía trước ... chứ ko phải 3/4"); its eyes
@@ -428,7 +428,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       if (kind === "hop") kind = own.tap[taps++ % own.tap.length]!;
       else if (kind === "cheer") kind = own.power;
       trick = kind;
-      trickT = trickLen = PET_TRICK_SECONDS[kind];
+      trickT = trickLen = trickSeconds(kind, skin.species);
       trickIn = between(TRICK_EVERY);
     },
     suspend(value) {

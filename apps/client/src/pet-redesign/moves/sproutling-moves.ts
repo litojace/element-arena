@@ -1,6 +1,7 @@
 import {
   hold,
   hops,
+  landed,
   squash,
   swell,
   swing,
@@ -100,6 +101,7 @@ export const SPROUTLING_MOTION: PetMotion = {
         P.armR.r -= (1.2 + Math.sin(t * 15) * 0.35) * on;
         P.armL.r += (side ? -0.5 : 0.5) * on;
         P.body.r -= 0.04 * on;
+        shutEyes(P, landed(q));
       },
     },
     cheer: {
@@ -111,6 +113,7 @@ export const SPROUTLING_MOTION: PetMotion = {
         const on = hold(q, 0.25);
         wings(P, 1.75 * on, side);
         leaves(P, 0.12 * on);
+        shutEyes(P, landed(q));
       },
     },
     dance: {
@@ -155,8 +158,7 @@ export const SPROUTLING_MOTION: PetMotion = {
         P.body.r += (side ? -0.09 : Math.sin(t * 3) * 0.04) * on;
         P.top.r += (side ? -0.1 : 0) * on;
         leaves(P, -0.08 * on);
-        P.eyes.y += 1.2 * on;
-        P.eyes.sy *= 1 - 0.3 * on;
+        P.eyes.y += 1.6 * on;
       },
     },
     // It shakes the dew off its leaves: they whip, the body follows.

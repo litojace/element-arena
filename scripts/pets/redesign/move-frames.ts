@@ -4,10 +4,10 @@ import type { PetSkin } from "../../../packages/shared/src/pets";
 import { petLayers, type PetView } from "../../../apps/client/src/pets/pet-art";
 import {
   FIDGET_SECONDS,
-  PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
   trickPose,
+  trickSeconds,
   type Fidget,
   type PetTrick,
 } from "../../../apps/client/src/pets/pet-rig";
@@ -41,9 +41,9 @@ export const actsOf = (skin: PetSkin): Act[] => [
   ...FIDGETS[skin.species].map((fidget) => ({ name: fidget, fidget })),
   ...TRICKS.map((trick) => ({ name: trick, trick })),
 ];
-export const secondsOf = (act: Act) =>
+export const secondsOf = (act: Act, species: PetSkin["species"]) =>
   "trick" in act
-    ? PET_TRICK_SECONDS[act.trick]
+    ? trickSeconds(act.trick, species)
     : "fidget" in act
       ? FIDGET_SECONDS[act.fidget]
       : 1.2;
@@ -64,7 +64,7 @@ export function playAct(
 ) {
   const anim = new PetAnimator(skin, 7);
   anim.reset(false, view);
-  const seconds = secondsOf(act),
+  const seconds = secondsOf(act, skin.species),
     steps = Math.round(seconds * 60);
   if ("fidget" in act) anim.fidgetNow(act.fidget);
   const flies = !!PETS[skin.species]?.flies;
@@ -95,7 +95,7 @@ export function playAct(
 /** The pet as a frame shows it, in a 100-unit box (the ground at y 92). */
 export function drawFrame(skin: PetSkin, id: string, act: Act, frame: Frame) {
   const { anim, q, t } = frame;
-  const { defs, layers } = petLayers(skin, id, anim.view);
+  const { defs, layers } = petLayers(skin, id, anim.view, { moves: true });
   const mats = anim.matrices();
   const parts = partsInOrder(
     layers.map(([layer, svg]) => ({ layer, svg })),

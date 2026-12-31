@@ -1,20 +1,13 @@
 import type { BodyPaint } from "../pets/pet-bodies";
 import { mix } from "../pets/pet-colour";
 import { eye, f, fill, oval, stroke, url } from "./kit";
+import { brow, type EyeAt } from "./lids";
 
 /** What Quillpup's face is made of, in both directions. */
 
 /** A glossy button of an eye with a tuft of a brow raised on its outer side. */
-export const button = (
-  p: BodyPaint,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  out: 1 | -1,
-) =>
-  eye(p, x, y, rx, ry, { glow: 0.5 }) +
-  `<path class="pet-brow" d="M${f(x - out * rx * 0.6)} ${f(y - ry * 1.36)}Q${f(x + out * rx * 0.3)} ${f(y - ry * 1.84)} ${f(x + out * rx * 1.05)} ${f(y - ry * 1.36)}" fill="none" stroke="${p.line}" stroke-width="1.6" stroke-linecap="round"/>`;
+export const button = (p: BodyPaint, e: EyeAt) =>
+  eye(p, e.x, e.y, e.rx, e.ry, { glow: 0.5 }) + brow(p, e);
 /** A small wet nose and the mouth under it. */
 export const snout = (p: BodyPaint, x: number, y: number, s = 1) =>
   fill(

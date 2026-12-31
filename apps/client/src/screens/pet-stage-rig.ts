@@ -42,7 +42,7 @@ import {
 } from "../pets/mythic-entrance";
 import {
   petMoves,
-  PET_TRICK_SECONDS,
+  trickSeconds,
   PetAnimator,
   partsInOrder,
   trickPose,
@@ -155,7 +155,7 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
   }
   function play(t: PetTrick) {
     trick = t;
-    trickT = PET_TRICK_SECONDS[t];
+    trickT = trickSeconds(t, skin!.species);
   }
   function act(a: StageAct) {
     if (a.kind === "fly") flyT = a.seconds;
@@ -210,7 +210,7 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
       }
     }
     gait!.step(flyT > 0, dt);
-    const p = trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0;
+    const p = trick ? 1 - trickT / trickSeconds(trick, skin!.species) : 0;
     const pose = withEntrance(
       trick
         ? trickPose(trick, p, t, skin?.species)
@@ -278,7 +278,7 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
         view: anim!.view,
         moving: false,
         trick,
-        trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
+        trickP: trick ? 1 - trickT / trickSeconds(trick, skin!.species) : 0,
         entranceT: entering,
         light: auraLight(entering),
         idle: true,

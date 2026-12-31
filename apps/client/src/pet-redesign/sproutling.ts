@@ -20,7 +20,7 @@ import {
 import type { LeafRow } from "../pets/first-note";
 import { leaf, rootCurl, rootTail, sprig } from "./leaf";
 import { SPROUTLING_MOTION } from "./moves/sproutling-moves";
-import type { PetDesign } from "./registry";
+import type { PetDesign, SeenEyes } from "./registry";
 import { ROUND, SIDE } from "./sproutling-place";
 import { SPROUTLING_REFITS } from "./worn/sproutling-legend";
 import { SPROUTLING_LOOKS } from "./looks/sproutling";
@@ -136,7 +136,22 @@ const HAT_ROOM = { x: 50, y: 40, w: 42 };
  * grown big and soft like ears, a flower bud between them, a pale face with
  * wide-set eyes, and its root curled behind.
  */
+const EYES: SeenEyes = {
+  front: [
+    { x: 39, y: 61.6, rx: 5.5, ry: 6.8 },
+    { x: 61, y: 61.6, rx: 5.5, ry: 6.8 },
+  ],
+  front3q: [
+    { x: 47, y: 61.6, rx: 5.3, ry: 6.7 },
+    { x: 29.6, y: 61.6, rx: 3.7, ry: 6.4 },
+  ],
+  side: [{ x: 34, y: 61.6, rx: 4.9, ry: 6.6 }],
+};
+const open = (p: BodyPaint, view: keyof SeenEyes) =>
+  eyes(...EYES[view].map((e) => eye(p, e.x, e.y, e.rx, e.ry)));
+
 export const sproutlingNew: PetDesign = {
+  eyes: EYES,
   worn: SPROUTLING_WORN,
   looks: SPROUTLING_LOOKS,
   refits: SPROUTLING_REFITS,
@@ -193,7 +208,7 @@ export const sproutlingNew: PetDesign = {
         ],
         ["footL", foot(p, 43, 89.6, 6.6, 7.4, { crease: -1.6 })],
         ["armL", arm(p, ...ARMS.side.armL)],
-        ["eyes", eyes(eye(p, 34, 61.6, 4.9, 6.6))],
+        ["eyes", open(p, "side")],
         ["top", top],
       ];
     if (view === "front3q")
@@ -219,10 +234,7 @@ export const sproutlingNew: PetDesign = {
         ],
         ["footR", foot(p, 54, 89.6, 6.4, 7.4, { crease: -0.8 })],
         ["armR", arm(p, ...ARMS.front3q.armR)],
-        [
-          "eyes",
-          eyes(eye(p, 47, 61.6, 5.3, 6.7), eye(p, 29.6, 61.6, 3.7, 6.4)),
-        ],
+        ["eyes", open(p, "front3q")],
         ["top", top],
       ];
     if (view === "back3q")
@@ -263,14 +275,7 @@ export const sproutlingNew: PetDesign = {
             cheek(p, 66, 70.4) +
             smile(p, 50, 68.8),
       ],
-      ...(isBack
-        ? []
-        : ([
-            [
-              "eyes",
-              eyes(eye(p, 39, 61.6, 5.5, 6.8), eye(p, 61, 61.6, 5.5, 6.8)),
-            ],
-          ] as ["eyes", string][])),
+      ...(isBack ? [] : ([["eyes", open(p, "front")]] as ["eyes", string][])),
       ["top", top],
     ];
   },

@@ -33,6 +33,8 @@ import {
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import { climberKit } from "./tiny-climber";
+import { keepForMoves } from "../pet-redesign/kept-parts";
+import type { KeptLayer } from "../pet-redesign/moves/kept";
 import { lookLayers } from "../pet-redesign/looks/look";
 import {
   petDesign,
@@ -275,7 +277,10 @@ export type PetLayerName =
   | "eyes"
   | "top"
   | "accFront"
-  | "accTop";
+  | "accTop"
+  /** Of a 2.0 look alone: a hat on a joint of its own, and what a move keeps. */
+  | "hat"
+  | KeptLayer;
 type Layers = [PetLayerName, string][];
 
 /* ------------------------------------------------------------ accessories */
@@ -2461,7 +2466,8 @@ export function petLayers(
   scope: string,
   view: PetView = "front",
   /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
-  o: { live?: boolean } = {},
+  /** `moves`: with what it keeps for its moves (pet-redesign/moves/kept.ts), for a rig. */
+  o: { live?: boolean; moves?: boolean } = {},
 ) {
   const c = skin.colors;
   const id = (name: string) => `pet-${scope}-${name}`;
@@ -2472,10 +2478,12 @@ export function petLayers(
   const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
   // A look designed whole for the body it is on, else its fields' pieces.
   const look = design?.looks?.[skin.id];
-  const formed: [PetLayerName, string][] =
+  const dressed: [PetLayerName, string][] =
     design && look
       ? lookLayers(design, look, p, view)
       : fittedLayers(p, view, design, o);
+  const formed: [PetLayerName, string][] =
+    design && o.moves ? keepForMoves(design, look, p, view, dressed) : dressed;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>

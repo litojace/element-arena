@@ -12,9 +12,11 @@ import {
 } from "../../apps/client/src/pets/pet-rig";
 import { designOf, PET_CAST } from "../../apps/client/src/pet-redesign/in-use";
 import { usePetDesign } from "../../apps/client/src/pet-redesign/registry";
+import { isKept } from "../../apps/client/src/pet-redesign/moves/kept";
 import {
   actsOf,
   playAct,
+  secondsOf,
   type Act,
   type Frame,
 } from "../../scripts/pets/redesign/move-frames";
@@ -32,6 +34,8 @@ const VIEWS: readonly PetView[] = [
   "back",
 ];
 const MOMENTS = 12;
+/** The most a body may grow or shrink from one frame to the next (25 a second). */
+const MOST_IN_A_FRAME = 0.08;
 type Point = [number, number];
 type Matrix = readonly number[];
 const at = (m: Matrix, [x, y]: Point): Point => [
@@ -88,25 +92,26 @@ function drawnFace(svg: string) {
 /** Every fault in a move: which limb, when, and by how much. */
 function faults(skin: PetSkin, view: PetView, act: Act): string[] {
   const found: string[] = [];
-  const orders = new Map<PetView, string>();
   playAct(skin, view, act, MOMENTS, ({ anim, q }: Frame) => {
-    const { layers } = petLayers(skin, "t", anim.view);
+    const { layers } = petLayers(skin, "t", anim.view, { moves: true });
     const say = (what: string) =>
       found.push(`${act.name} ${anim.view} at ${q.toFixed(2)}: ${what}`);
     const mats = anim.matrices();
-    const order = partsInOrder(
+    // What a moment shows comes and goes; which is over which doesn't.
+    const drawn = layers.map(([layer]) => layer);
+    const shown = partsInOrder(
       layers.map(([layer, svg]) => ({ layer, svg })),
       anim,
-    )
-      .map(({ layer }) => layer)
-      .join(" ");
-    if ((orders.get(anim.view) ?? order) !== order) say("changed its order");
-    orders.set(anim.view, order);
+    ).map(({ layer }) => layer);
+    if (shown.join() !== drawn.filter((l) => shown.includes(l)).join())
+      say("changed its order");
     const art = Object.fromEntries(layers);
     const species = skin.species;
     const face = art.eyes ? drawnFace(art.eyes) : null;
     if (species === "shellkin") {
-      // Its head is over the shell: it never slides far across it.
+      // Its head is over the shell: it never slides far across it, but
+      // when it draws in (its own test, below).
+      if (shown.includes("hollow")) return;
       const off = face && apart(at(mats.head!, face.middle), face.middle);
       if (off && off > 7) say(`head ${off.toFixed(1)} from its neck`);
       return;
@@ -117,7 +122,8 @@ function faults(skin: PetSkin, view: PetView, act: Act): string[] {
       const m = mats[limb]!;
       const gap = apart(at(m, root), at(mats.body!, root));
       if (gap > 1.5) say(`${limb} ${gap.toFixed(1)} off its shoulder`);
-      if (!face) continue;
+      // (A ball's quills are over its face and its paws alike.)
+      if (!face || shown.includes("closeR")) continue;
       // (Against the eyes open: a shut eye is a smaller target.)
       const holder = species === "quillpup" ? mats.head! : mats.body!;
       const [x, y] = at(m, paw),
@@ -180,22 +186,106 @@ describe("the pets' 2.0 moves", () => {
     expect(found.some((f) => f.includes("changed its order"))).toBe(true);
   });
 
-  it("a ball and a shell really hide the face, then show it again", () => {
-    for (const [species, trick] of [
-      ["quillpup", "curl"],
-      ["shellkin", "tuck"],
+  it("a ball and a shell hide the face in the view they are in, then show it", () => {
+    for (const [species, trick, over] of [
+      ["quillpup", "curl", "closeR"],
+      ["shellkin", "tuck", "shade"],
     ] as const) {
       usePetDesign(species, designOf(species, "new")!);
-      const views: PetView[] = [];
-      playAct(
-        PET_SKIN_BY_ID[`pet-${species}-classic`]!,
-        "front",
-        { name: trick, trick },
-        MOMENTS,
-        ({ anim }) => views.push(anim.view),
-      );
-      expect(views.filter((v) => v === "back").length).toBeGreaterThan(5);
-      expect(views.at(-1)).toBe("front");
+      const skin = PET_SKIN_BY_ID[`pet-${species}-classic`]!;
+      for (const view of ["front", "front3q", "side"] as const) {
+        const hidden: boolean[] = [];
+        playAct(skin, view, { name: trick, trick }, 40, ({ anim }) =>
+          hidden.push(
+            anim.pose[over].shown === true &&
+              Math.min(anim.pose[over].sx, anim.pose[over].sy) > 0.9,
+          ),
+        );
+        const name = `${species} ${view}`;
+        expect(hidden.filter(Boolean).length, name).toBeGreaterThan(12);
+        expect([hidden[0], hidden.at(-1)], name).toEqual([false, false]);
+      }
+    }
+  });
+
+  it("no move turns a pet round, nor changes its size from one frame to the next", () => {
+    for (const species of PET_SPECIES_IDS)
+      usePetDesign(species, designOf(species, "new")!);
+    const skins = [
+      ...PET_SPECIES_IDS.map((s) => PET_SKIN_BY_ID[`pet-${s}-classic`]!),
+      ...signatures.map(({ skin }) => skin),
+    ];
+    const found: string[] = [];
+    for (const skin of skins)
+      for (const view of VIEWS)
+        for (const act of actsOf(skin)) {
+          let last: [number, number] | null = null;
+          // Every frame of it, at 25 a second.
+          const n = Math.round(secondsOf(act, skin.species) * 25);
+          playAct(skin, view, act, n, ({ anim, q, t }) => {
+            const say = (what: string) =>
+              found.push(
+                `${skin.id} ${act.name} ${view} ${q.toFixed(2)}: ${what}`,
+              );
+            if (anim.view !== view) say(`turned to ${anim.view}`);
+            const whole =
+              "trick" in act
+                ? trickPose(act.trick, q, t, skin.species)
+                : { sx: 1, sy: 1 };
+            const m = anim.matrices().body!;
+            const size: [number, number] = [
+              Math.hypot(m[0]!, m[1]!) * whole.sx,
+              Math.hypot(m[2]!, m[3]!) * whole.sy,
+            ];
+            const by = last
+              ? Math.max(...size.map((s, i) => Math.abs(s / last![i]! - 1)))
+              : 0;
+            if (by > MOST_IN_A_FRAME) say(`size by ${(by * 100).toFixed(0)}%`);
+            last = size;
+          });
+        }
+    expect(found).toEqual([]);
+  });
+
+  it("the parts a move keeps are never in a still picture, nor shown at rest", () => {
+    for (const species of PET_SPECIES_IDS) {
+      usePetDesign(species, designOf(species, "new")!);
+      const skin = PET_SKIN_BY_ID[`pet-${species}-classic`]!;
+      for (const view of ["front", "front3q", "side"] as const) {
+        const still = petLayers(skin, "t", view).layers.map(([l]) => l);
+        const moving = petLayers(skin, "t", view, { moves: true }).layers;
+        expect(still.filter(isKept), `${species} ${view}`).toEqual([]);
+        // Both kinds of closed eyes, at least.
+        expect(moving.map(([l]) => l)).toEqual(
+          expect.arrayContaining(["eyesJoy", "eyesShut"]),
+        );
+        playAct(skin, view, { name: "stand", going: 0 }, 1, ({ anim }) =>
+          expect(
+            partsInOrder(
+              moving.map(([layer, svg]) => ({ layer, svg })),
+              anim,
+            ).map(({ layer }) => layer),
+          ).toEqual(still),
+        );
+      }
+    }
+  });
+
+  it("eyes close happy in a giggle and soft in a shake", () => {
+    for (const species of PET_SPECIES_IDS) {
+      usePetDesign(species, designOf(species, "new")!);
+      const skin = PET_SKIN_BY_ID[`pet-${species}-classic`]!;
+      for (const [trick, lids] of [
+        ["giggle", "eyesJoy"],
+        ["shake", "eyesShut"],
+      ] as const) {
+        const seen = new Set<string>();
+        playAct(skin, "front", { name: trick, trick }, MOMENTS, ({ anim }) => {
+          for (const eyes of ["eyes", "eyesJoy", "eyesShut"] as const)
+            if (anim.pose[eyes].shown) seen.add(eyes);
+        });
+        expect([...seen].sort(), `${species} ${trick}`).toEqual(["eyes", lids]);
+      }
     }
   });
 

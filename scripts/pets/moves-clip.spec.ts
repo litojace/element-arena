@@ -22,6 +22,8 @@ const SKINS = process.env.PETS_SKINS?.split(",") ?? [
   "pet-sproutling-classic",
   "pet-shellkin-classic",
 ];
+/** Only these moves (`tuck,shake`); all by default. */
+const ONLY = process.env.PETS_MOVES?.split(",");
 const FPS = 25;
 const STEP = 1000 / FPS;
 /** Each species' moves, with the seconds they are filmed. */
@@ -55,7 +57,7 @@ const CLIP: Record<string, readonly (readonly [PetTrick | null, number])[]> = {
     ["sniff", 2.2],
     ["giggle", 1.2],
     ["shake", 1.2],
-    ["tuck", 2.4],
+    ["tuck", 3],
     ["dance", 3],
   ],
 };
@@ -118,6 +120,7 @@ for (const skin of SKINS)
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
       let n = 0;
       for (const [trick, seconds] of CLIP[species]!) {
+        if (ONLY && trick && !ONLY.includes(trick)) continue;
         await nameMove(page, `${name}: ${trick ?? "standing"}`);
         if (trick)
           await page.evaluate(

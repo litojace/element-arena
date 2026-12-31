@@ -2,7 +2,7 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put } from "../around";
 import type { LookDraw, SkinLook } from "../look";
-import { CROWN, domeOf } from "./dome";
+import { CROWN, domeOf, HAT_AT } from "./dome";
 
 const CLOTH = "#fdfbf3";
 const RED = "#e5484d";
@@ -117,14 +117,13 @@ const draw: LookDraw = (p, view) => {
         ),
       },
     },
+    hat: at && put(cap(p, view), at.x, at.y, { turn: -5, sx: at.k }),
     on:
       at && tie
         ? {
-            head:
-              put(knot(p), tie[0], tie[1], { sx: tie[2] }) +
-              put(cap(p, view), at.x, at.y, { turn: -5, sx: at.k }),
+            head: put(knot(p), tie[0], tie[1], { sx: tie[2] }),
           }
         : {},
   };
 };
-export const sailor: SkinLook = { draw };
+export const sailor: SkinLook = { draw, hatAt: HAT_AT };

@@ -20,8 +20,9 @@ import {
 } from "./kit";
 import { quiff, QUIFF, wholeCoat } from "./quillpup-coat";
 import { QUILLPUP_MOTION } from "./moves/quillpup-moves";
+import { QUILLPUP_KEPT, quillpupKept } from "./quillpup-ball";
 import { button, ear, snout, tooth } from "./quillpup-face";
-import type { MossClump, PetDesign } from "./registry";
+import type { MossClump, PetDesign, SeenEyes } from "./registry";
 import { QUILLPUP_REFITS } from "./worn/quillpup-legend";
 import { QUILLPUP_LOOKS } from "./looks/quillpup";
 import { QUILLPUP_WORN } from "./worn/quillpup";
@@ -106,7 +107,20 @@ const shoulders = (view: BodyView) => ({
   armL: shoulder(ARMS[view].armL),
   armR: shoulder(ARMS[view].armR),
 });
-const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
+const Y = 58.4;
+const EYES: SeenEyes = {
+  front: [
+    { x: 40, y: Y, rx: 4.5, ry: 5.4, brow: -1 },
+    { x: 60, y: Y, rx: 4.5, ry: 5.4, brow: 1 },
+  ],
+  front3q: [
+    { x: 47.4, y: Y, rx: 4.3, ry: 5.3, brow: 1 },
+    { x: 31.6, y: Y, rx: 3, ry: 5.1, brow: -1 },
+  ],
+  side: [{ x: 36.4, y: Y, rx: 4, ry: 5.2, brow: 1 }],
+};
+const buttons = (p: BodyPaint, view: keyof SeenEyes) =>
+  eyes(...EYES[view].map((e) => button(p, e)));
 
 export const quillpupNew: PetDesign = {
   worn: QUILLPUP_WORN,
@@ -117,6 +131,9 @@ export const quillpupNew: PetDesign = {
     front: { coil: { x: 50, y: 57, rx: 39.6, ry: 32 } },
     back: { coil: { x: 50, y: 57, rx: 39.6, ry: 32 } },
   },
+  eyes: EYES,
+  kept: quillpupKept,
+  keptJoints: QUILLPUP_KEPT,
   line: (c) => inkOf(mix(c.body, c.accent, 0.5)),
   defs: (c, id) => familyDefs(c, id, c.accent),
   shape: {
@@ -183,7 +200,6 @@ export const quillpupNew: PetDesign = {
     back: BACK_MOSS,
   },
   draw(p, view, { hat, quiff: own, marks = "", quills }) {
-    const { y, rx, ry } = EYES;
     // A helm covers its crown, and the quiff on it.
     const hair = (at: keyof typeof QUIFF) =>
       own ?? (hat ? "" : quiff(p, QUIFF[at].dx, QUIFF[at].k));
@@ -203,7 +219,7 @@ export const quillpupNew: PetDesign = {
             stroke("M26.4 68.4Q29.4 71.4 33.4 69.8", p.ink, 1.3),
         ],
         ["earL", ear(p, 57.6, 47.4, 18, 0.92)],
-        ["eyes", eyes(button(p, 36.4, y, 4, 5.2, 1))],
+        ["eyes", buttons(p, "side")],
       ];
     if (view === "front3q")
       return [
@@ -229,10 +245,7 @@ export const quillpupNew: PetDesign = {
             snout(p, 38.6, 65) +
             tooth(p, 38.6, 67.6),
         ],
-        [
-          "eyes",
-          eyes(button(p, 47.4, y, 4.3, 5.3, 1), button(p, 31.6, y, 3, 5.1, -1)),
-        ],
+        ["eyes", buttons(p, "front3q")],
       ];
     if (view === "back" || view === "back3q") {
       const turned = view === "back3q";
@@ -276,7 +289,7 @@ export const quillpupNew: PetDesign = {
           snout(p, 50, 65) +
           tooth(p, 50, 67.6),
       ],
-      ["eyes", eyes(button(p, 40, y, rx, ry, -1), button(p, 60, y, rx, ry, 1))],
+      ["eyes", buttons(p, "front")],
     ];
   },
 };

@@ -2,6 +2,7 @@ import type { BodyView } from "../../../pets/pet-bodies";
 import { f } from "../../kit";
 import { onShell, SHELL, SHELL_SEEN } from "../../shellkin-place";
 import { put } from "../around";
+import type { SkinLook } from "../look";
 
 /** The shell as a view shows it: its middle, half its width, its top. */
 export const domeOf = (view: BodyView) => SHELL[SHELL_SEEN[view]];
@@ -32,3 +33,7 @@ export const CROWN: Partial<
   front3q: { x: 36, y: 53.4, k: 0.97 },
   side: { x: 21, y: 45, k: 0.84 },
 };
+/** Where a hat on its crown sits (`SkinLook.hatAt`). */
+export const HAT_AT: SkinLook["hatAt"] = Object.fromEntries(
+  Object.entries(CROWN).map(([view, { x, y }]) => [view, [x, y]]),
+);

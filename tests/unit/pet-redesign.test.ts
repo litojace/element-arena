@@ -48,10 +48,11 @@ describe("the pets' 2.0 drawings", () => {
       );
       for (const skin of looks) {
         usePetDesign(species, null);
-        // (What it wears has its bones behind and in front in every rig.)
+        // (What it wears has its bones behind, in front and on the head in
+        // every rig of its own.)
         const known = new Set([
           ...VIEWS.flatMap((v) => partsOf(skin.id, v)),
-          ...(["accBack", "accFront"] as const),
+          ...(["accBack", "accFront", "hat"] as const),
         ]);
         usePetDesign(species, designOf(species, "new")!);
         for (const view of VIEWS) {

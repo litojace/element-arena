@@ -8,6 +8,8 @@ import type { BodyLayers, BodyPaint, BodyView } from "../pets/pet-bodies";
 import type { FormPieces } from "../pets/mythic/kit";
 import type { LeafRow } from "../pets/first-note";
 import type { ClimberFit } from "../pets/tiny-climber";
+import type { EyeAt } from "./lids";
+import type { KeptJoints, KeptPart } from "./moves/kept";
 import type { PetMotion } from "./moves/motion";
 import { designInUse } from "./in-use";
 import type { Looks } from "./looks/look";
@@ -58,7 +60,19 @@ export interface ShellMake {
   onRim?: string;
 }
 
+/** Its eyes in each view that shows its face. */
+export type SeenEyes = Record<"front" | "front3q" | "side", readonly EyeAt[]>;
+
 export interface PetDesign {
+  eyes: SeenEyes;
+  /** What it keeps for its moves besides its closed eyes; `behind`: what its look asks of the body seen from behind. */
+  kept?: (
+    p: BodyPaint,
+    view: BodyView,
+    worn: Partial<PetWorn>,
+    behind: Partial<PetWorn>,
+  ) => KeptPart[];
+  keptJoints?: KeptJoints;
   /** Skins designed whole for this body, by id. */
   looks?: Looks;
   /** The line round every part. */
@@ -98,6 +112,8 @@ export interface PetWorn {
   /** Quillpup: in place of its quiff, and of all its quills. */
   quiff?: string;
   quills?: string;
+  /** Quillpup, asked from behind: its coat curled up, if not those quills. */
+  ball?: string;
   /** Shellkin: what its shell is made of, in place of its plates and its rim. */
   shell?: ShellMake;
 }

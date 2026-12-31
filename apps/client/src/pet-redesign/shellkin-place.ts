@@ -53,6 +53,12 @@ export const seated = (view: Seen, svg: string) => {
   const o = seat(view, 0, 0);
   return `<g transform="translate(${o.x} ${o.y}) scale(${HEAD_SIZE})">${svg}</g>`;
 };
+/** Its head's outline from the front, before it is put in its place (`seated`). */
+export const HEAD =
+  "M50 46.6C62 46.6 69.6 53.6 70 63.4C70.6 74.8 62.4 82.4 50 82.4C37.6 82.4 29.4 74.8 30 63.4C30.4 53.6 38 46.6 50 46.6Z";
+/** Three-quarters round: the same head, its middle moved left. */
+export const HEAD_TURNED =
+  "M36 47.4C47.6 47.4 54.8 54.4 55.2 64C55.8 75.4 48 83 36 83C24 83 16.2 75.4 16.8 64C17.2 54.4 24.4 47.4 36 47.4Z";
 /** The shell as a view shows it. */
 export const SHELL_SEEN: Record<BodyView, Seen> = {
   front: "front",

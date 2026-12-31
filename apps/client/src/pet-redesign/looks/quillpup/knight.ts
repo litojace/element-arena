@@ -34,9 +34,9 @@ function plume(p: BodyPaint, view: "front" | "front3q" | "side") {
           1.5,
           0.9,
         ),
-      50 - 50 * 0.84,
-      28 - 28 * 0.84,
-      { sx: 0.84 },
+      50 - 50 * 0.8,
+      28 - 28 * 0.8,
+      { sx: 0.8 },
     );
   const dx = view === "side" ? 4 : 1;
   return put(
@@ -49,9 +49,9 @@ function plume(p: BodyPaint, view: "front" | "front3q" | "side") {
         1.5,
         0.9,
       ),
-    dx + 46 - 46 * 0.82,
-    29 - 29 * 0.82,
-    { sx: 0.82 },
+    dx + 46 - 46 * 0.78,
+    29 - 29 * 0.78,
+    { sx: 0.78 },
   );
 }
 function helm(p: BodyPaint, view: "front" | "front3q" | "side") {
@@ -122,9 +122,9 @@ const shield = (p: BodyPaint) =>
     { w: 1.6 },
   );
 const STRAP: Partial<Record<BodyView, [string, number, number]>> = {
-  front: ["M31 74.6Q50 82.6 69 74.6", 50, 80],
-  front3q: ["M29 75.6Q42 82.4 66 73.4", 42, 80.6],
-  side: ["M29 74.4Q38 81.6 63 72.4", 34.6, 78.6],
+  front: ["M37.4 77Q50 81.6 62.6 77", 50, 83],
+  front3q: ["M35.6 78Q44 82.4 60 76", 43.4, 83.2],
+  side: ["M35 77.4Q42 82.4 60 75", 37.4, 82],
 };
 /** From behind the plume falls down the middle of its coat. */
 const FALL: Row[] = [
@@ -164,14 +164,16 @@ const draw: LookDraw = (p, view) => {
   const [strap, x, y] = STRAP[view]!;
   return {
     body: { hat: true },
+    hat: plume(p, view) + helm(p, view),
     on: {
-      head:
-        plume(p, view) +
-        helm(p, view) +
+      body:
         stroke(strap, p.line, 4.4) +
         stroke(strap, "#8a5a34", 2.6) +
-        put(shield(p), x, y),
+        put(shield(p), x, y, { sx: 0.9 }),
     },
   };
 };
-export const knight: SkinLook = { draw };
+export const knight: SkinLook = {
+  draw,
+  hatAt: { front: [50, 46], front3q: [47, 46], side: [50, 46] },
+};

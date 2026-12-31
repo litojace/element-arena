@@ -1,9 +1,4 @@
-import type {
-  BodyLayer,
-  BodyLayers,
-  BodyPaint,
-  BodyView,
-} from "../../pets/pet-bodies";
+import type { BodyLayer, BodyPaint, BodyView } from "../../pets/pet-bodies";
 import type { PetDesign, PetWorn } from "../registry";
 import { dress, type WornLayer, type WornParts } from "../worn/worn";
 
@@ -17,12 +12,21 @@ import { dress, type WornLayer, type WornParts } from "../worn/worn";
 export interface Look extends WornParts {
   /** Body parts drawn anew, in place of the body's own ("" leaves one out). */
   instead?: Partial<Record<BodyLayer, string>>;
+  /**
+   * A hat on a joint of its own (`hatAt`): it rides the head, and stays in
+   * sight when a Shellkin draws its head in or a Quillpup curls up.
+   */
+  hat?: string;
   /** What it asks of the body as it is drawn. */
   body?: Partial<PetWorn>;
 }
 export type LookDraw = (p: BodyPaint, view: BodyView) => Look;
 export interface SkinLook {
   draw: LookDraw;
+  /** Its pieces that its head carries (the rest ride its body). */
+  rides?: Partial<Record<"back" | "front" | "top", "head">>;
+  /** Where its `hat` sits in each view that shows it. */
+  hatAt?: Partial<Record<BodyView, readonly [number, number]>>;
   /** What its `top` piece turns about, in place of version 1's (pet-rig.ts). */
   pivot?: Readonly<Record<BodyView, readonly [number, number]>>;
 }
@@ -34,10 +38,15 @@ export function lookLayers(
   look: SkinLook,
   p: BodyPaint,
   view: BodyView,
-): [BodyLayer | WornLayer, string][] {
-  const { instead = {}, body, ...worn } = look.draw(p, view);
-  const parts: BodyLayers = design
+): [BodyLayer | WornLayer | "hat", string][] {
+  const { instead = {}, body, hat, ...worn } = look.draw(p, view);
+  const parts: [BodyLayer | "hat", string][] = design
     .draw(p, view, { hat: false, ...body })
     .map(([name, svg]) => [name, instead[name] ?? svg]);
+  if (hat) {
+    const eyes = parts.findIndex(([name]) => name === "eyes");
+    if (eyes < 0) throw new Error(`hat: no eyes to sit over from the ${view}`);
+    parts.splice(eyes + 1, 0, ["hat", hat]);
+  }
   return dress(parts, worn).filter(([, svg]) => svg);
 }

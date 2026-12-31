@@ -3,7 +3,7 @@ import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put } from "../around";
 import type { LookDraw, SkinLook } from "../look";
-import { CROWN, domeOf, onRim } from "./dome";
+import { CROWN, domeOf, onRim, HAT_AT } from "./dome";
 
 const GOLD = "#ffd24a";
 const WATER = "#5fd0ec";
@@ -116,7 +116,7 @@ const draw: LookDraw = (p, view) => {
         onRim: stars,
       },
     },
-    on: at ? { head: put(hat(p, view), at.x, at.y, { sx: at.k }) } : {},
+    hat: at && put(hat(p, view), at.x, at.y, { sx: at.k }),
   };
 };
-export const bubbleWizard: SkinLook = { draw };
+export const bubbleWizard: SkinLook = { draw, hatAt: HAT_AT };

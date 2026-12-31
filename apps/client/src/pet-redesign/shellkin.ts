@@ -17,12 +17,15 @@ import {
   stroke,
   url,
 } from "./kit";
-import type { PetDesign, ShellMake } from "./registry";
-import { leg, plates } from "./shell";
+import type { PetDesign, SeenEyes, ShellMake } from "./registry";
+import { SHELLKIN_KEPT, shellkinKept } from "./shellkin-opening";
+import { leg, piping, plates, rimPaint } from "./shell";
 import {
   BASE,
   DRAWN,
+  HEAD,
   HEAD_SIZE,
+  HEAD_TURNED,
   joint,
   out,
   seat,
@@ -116,7 +119,7 @@ function shell(
   { headX, make = {}, marks = "" }: ShellOn = {},
 ) {
   const a = p.c.accent;
-  const piping = make.rim ?? mix(p.c.belly, p.c.trim, 0.4);
+  const band = make.rim ?? piping(p);
   return (
     form(
       p,
@@ -133,20 +136,15 @@ function shell(
       p,
       `rim-${view}`,
       s.rim,
-      make.rim ?? lit(piping, 0.2),
+      rimPaint(p, make),
       (make.onRim ?? "") +
-        stroke(s.rim, mix(piping, deep(piping), 0.8), 3.6, 0.35) +
-        (headX === undefined ? "" : oval(headX, 74, 23, 13, deep(piping), 0.7)),
+        stroke(s.rim, mix(band, deep(band), 0.8), 3.6, 0.35) +
+        (headX === undefined ? "" : oval(headX, 74, 23, 13, deep(band), 0.7)),
       { w: 1.8 },
     )
   );
 }
 
-const HEAD =
-  "M50 46.6C62 46.6 69.6 53.6 70 63.4C70.6 74.8 62.4 82.4 50 82.4C37.6 82.4 29.4 74.8 30 63.4C30.4 53.6 38 46.6 50 46.6Z";
-/** Three-quarters round: the same head, its middle moved left. */
-const HEAD_TURNED =
-  "M36 47.4C47.6 47.4 54.8 54.4 55.2 64C55.8 75.4 48 83 36 83C24 83 16.2 75.4 16.8 64C17.2 54.4 24.4 47.4 36 47.4Z";
 const HEAD_SIDE =
   "M21 38.3C30.3 38.3 36.1 44.9 36.1 53.3C36.1 63 29.8 69.5 20.2 69.5C13 69.5 6.5 68.1 3.9 63.9C2.3 61.1 2.8 58.1 4.8 55.8C4.4 45.4 10.6 38.3 21 38.3Z";
 const head = (
@@ -179,7 +177,24 @@ const smile = (p: BodyPaint, x: number, y: number, w = 3.6) =>
 const tail = (p: BodyPaint, d: string) =>
   `<path d="${d}" fill="${url(p, "n-limb")}" stroke="${p.line}" stroke-width="1.7" stroke-linejoin="round"/>`;
 
+const EYES: SeenEyes = {
+  front: [
+    { x: 41, y: 63.2, rx: 5.1, ry: 6.2 },
+    { x: 59, y: 63.2, rx: 5.1, ry: 6.2 },
+  ],
+  front3q: [
+    { x: 38.6, y: 63.8, rx: 4.9, ry: 6 },
+    { x: 23.2, y: 63.8, rx: 3.4, ry: 5.8 },
+  ],
+  side: [{ x: 14.8, y: 54, rx: 4.3, ry: 5.5 }],
+};
+const open = (p: BodyPaint, view: keyof SeenEyes) =>
+  eyes(...EYES[view].map((e) => eye(p, e.x, e.y, e.rx, e.ry)));
+
 export const shellkinNew: PetDesign = {
+  eyes: EYES,
+  kept: shellkinKept,
+  keptJoints: SHELLKIN_KEPT,
   worn: SHELLKIN_WORN,
   looks: SHELLKIN_LOOKS,
   refits: SHELLKIN_REFITS,
@@ -263,7 +278,6 @@ export const shellkinNew: PetDesign = {
         ],
         ["footL", leg(p, out(43, "side"), 70, 91.8, 13.4, { lean: -2 })],
         ["legBL", leg(p, out(77, "side"), 70, 91.8, 13.4)],
-        ["body", shell(p, view, cushion(SHELL.side), { make, marks })],
         [
           "head",
           seated(
@@ -277,7 +291,9 @@ export const shellkinNew: PetDesign = {
             ) + stroke("M4.4 62.8Q7.8 65.8 12.2 64.0", p.ink, 1.4),
           ),
         ],
-        ["eyes", seated("side", eyes(eye(p, 14.8, 54.0, 4.3, 5.5)))],
+        ["eyes", seated("side", open(p, "side"))],
+        // Its head comes out from inside its shell: the shell is nearer.
+        ["body", shell(p, view, cushion(SHELL.side), { make, marks })],
       ];
     if (view === "front3q")
       return [
@@ -304,13 +320,7 @@ export const shellkinNew: PetDesign = {
             ) + smile(p, 29.8, 73, 3.1),
           ),
         ],
-        [
-          "eyes",
-          seated(
-            "turned",
-            eyes(eye(p, 38.6, 63.8, 4.9, 6), eye(p, 23.2, 63.8, 3.4, 5.8)),
-          ),
-        ],
+        ["eyes", seated("turned", open(p, "front3q"))],
       ];
     if (view === "back3q")
       return [
@@ -366,13 +376,7 @@ export const shellkinNew: PetDesign = {
           ) + smile(p, 50, 72.4),
         ),
       ],
-      [
-        "eyes",
-        seated(
-          "front",
-          eyes(eye(p, 41, 63.2, 5.1, 6.2), eye(p, 59, 63.2, 5.1, 6.2)),
-        ),
-      ],
+      ["eyes", seated("front", open(p, "front"))],
     ];
   },
 };

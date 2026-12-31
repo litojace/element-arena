@@ -17,9 +17,10 @@ import type { PetView } from "../../pets/pet-art";
  * Rules, held by tests/unit/pet-moves.test.ts in every view:
  * - an arm turns on its own shoulder and never comes over the eyes, the mouth
  *   or the head's outline;
- * - nothing changes its place in the drawing order during a move: what must
- *   be hidden (a curled Quillpup's face, a tucked Shellkin's head) is hidden
- *   by turning round, its back to you, not by sliding through the body;
+ * - nothing changes its place in the drawing order during a move, and no
+ *   move turns the pet round: what must be hidden (a curled Quillpup's face,
+ *   a tucked Shellkin's head) goes into something drawn for it, in the view
+ *   it is in (kept.ts);
  * - nothing shivers faster than about four times a second.
  */
 export type Pose = Record<PetBone, Joint>;
@@ -29,6 +30,8 @@ export interface Moment {
   side: boolean;
   /** Seconds on the pet's clock. */
   t: number;
+  /** A joint's point in this view (art units), if it has one. */
+  at: (bone: PetBone) => readonly [number, number] | null;
 }
 /** The whole pet: how high (art units), leaning and squashed. */
 export interface Whole {
@@ -40,8 +43,6 @@ export interface Whole {
 export interface TrickMove {
   whole: (q: number, t: number) => Whole;
   parts: (P: Pose, q: number, m: Moment) => void;
-  /** The view it turns to for a while (a spiky ball shows its back). */
-  turn?: (q: number) => PetView | undefined;
 }
 /** How far a joint may turn (radians, least and most). */
 export type Reach = readonly [least: number, most: number];
@@ -50,6 +51,8 @@ export interface PetMotion {
   /** Which of its moves it does when, where it differs from version 1. */
   moves?: Partial<PetMoves>;
   fidgets: Partial<Record<Fidget, (P: Pose, p: number, m: Moment) => void>>;
+  /** How long a trick takes here, where it differs from the rig's (s). */
+  seconds?: Partial<Record<PetTrick, number>>;
   /** Its own drawing of a trick; the rest (a spin, a signature) are the rig's. */
   tricks: Partial<Record<PetTrick, TrickMove>>;
   /** Wingbeats: `beat` -1 to 1, `pace` 0 hovering to 1 flying along. */
@@ -71,6 +74,23 @@ export const hold = (q: number, edge = 0.22) =>
 /** A sway of `n` whole swings over a move, dying in and out with it. */
 export const swing = (q: number, n: number, edge = 0.18) =>
   Math.sin(q * Math.PI * 2 * n) * hold(q, edge);
+/**
+ * A value led through points of a move, [how far through, value], soft
+ * between each two.
+ */
+export function along(
+  q: number,
+  points: readonly (readonly [number, number])[],
+) {
+  const next = points.findIndex(([at]) => at > q);
+  if (next < 0) return points.at(-1)![1];
+  if (next === 0) return points[0]![1];
+  const [q0, v0] = points[next - 1]!,
+    [q1, v1] = points[next]!;
+  return v0 + (v1 - v0) * smooth((q - q0) / (q1 - q0));
+}
+/** 0 → 1 → 0 over a jump's landing: the eyes shut for joy. */
+export const landed = (q: number) => hold((q - 0.45) / 0.55, 0.24);
 /** A height squashed or stretched by `by`, its width keeping the volume. */
 export const squash = (by: number, lift = 0, tilt = 0): Whole => ({
   lift,

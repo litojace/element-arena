@@ -49,6 +49,11 @@ const CAST = process.env.PETS_CAST;
 /** PETS_BATTLE_WAIT=1: in a fight the champion stands, its pet waiting by it. */
 const BATTLE_WAIT = process.env.PETS_BATTLE_WAIT === "1";
 /**
+ * PETS_BATTLE_WAYS=1: in a fight the champion runs straight, up the court for
+ * the first frame (its pet from behind), then down it for the second (its face).
+ */
+const BATTLE_WAYS = process.env.PETS_BATTLE_WAYS === "1";
+/**
  * PETS_TAP_AT="3,30": in the Lobby, tap the fighter before those frames
  * (its pet hops, then cheers; the champion plays its move); in the Plaza,
  * its pet hops then: a hop on film.
@@ -514,6 +519,20 @@ const battlePet = (page: Page) =>
     };
   });
 
+/** In the page: the champion runs down the court (1) or up it (-1). */
+function runStraight(way: number) {
+  const w = window as any,
+    me = w.__snap.players.find((p: any) => p.id === "me");
+  clearInterval(w.__run);
+  w.__run = setInterval(() => {
+    me.vx = 0;
+    me.vy = 150 * way;
+    me.y += me.vy * 0.05;
+    me.angle = Math.atan2(me.vy, 0);
+    w.__push();
+  }, 50);
+}
+
 for (const skin of SKINS)
   test(`battle ${skin}`, async ({ browser }) => {
     const { context, page } = await phone(browser);
@@ -524,7 +543,7 @@ for (const skin of SKINS)
         .toBe(true);
       // The champion runs round a circle (as a player steering would), so
       // the pet trots after it, its trail showing; or stands (BATTLE_WAIT).
-      if (!BATTLE_WAIT)
+      if (!BATTLE_WAIT && !BATTLE_WAYS)
         await page.evaluate(() => {
           const w = window as any,
             me = w.__snap.players.find((p: any) => p.id === "me"),
@@ -548,13 +567,18 @@ for (const skin of SKINS)
         });
       await page.waitForTimeout(1200);
       let side = 0;
-      await frames(page, "battle", skin, async () => {
+      const turn = async (i: number) => {
+        await page.evaluate(runStraight, i ? 1 : -1);
+        await page.waitForTimeout(900);
+      };
+      const shot = async () => {
         const p = (await battlePet(page))!;
         // One size for all frames (the first's): 3.5 times the pet's long side
         // (it moves on while the screenshot is taken).
         side ||= 3.5 * Math.max(p.r - p.l, p.b - p.t);
         return clipAround((p.l + p.r) / 2, (p.t + p.b) / 2, side);
-      });
+      };
+      await frames(page, "battle", skin, shot, BATTLE_WAYS ? turn : undefined);
       await full(page, "battle", skin);
       await page.evaluate(() => clearInterval((window as any).__run));
     } finally {

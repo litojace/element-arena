@@ -220,7 +220,7 @@ async function paintView(
     skin,
     `rig-${skin.id}-${view}${live ? "-live" : ""}`,
     view,
-    { live },
+    { live, moves: true },
   );
   const cell = Math.round(CELL * res);
   const cols = Math.min(COLS, layers.length),

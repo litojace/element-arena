@@ -62,8 +62,13 @@ import {
   type PetLayerName,
   type PetView,
 } from "./pet-art";
+import {
+  isKept,
+  KEPT_LAYERS,
+  type KeptLayer,
+} from "../pet-redesign/moves/kept";
 import { withinReach, type PetMotion } from "../pet-redesign/moves/motion";
-import { petDesign } from "../pet-redesign/registry";
+import { petDesign, type PetDesign } from "../pet-redesign/registry";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -88,8 +93,17 @@ export interface Joint {
   r: number;
   sx: number;
   sy: number;
+  /** Drawn this frame: a part kept for a move only while the move shows it. */
+  shown: boolean;
 }
-const rest = (): Joint => ({ x: 0, y: 0, r: 0, sx: 1, sy: 1 });
+const rest = (bone: PetBone): Joint => ({
+  x: 0,
+  y: 0,
+  r: 0,
+  sx: 1,
+  sy: 1,
+  shown: !isKept(bone),
+});
 function jointMat(px: number, py: number, j: Joint): Mat {
   const c = Math.cos(j.r),
     s = Math.sin(j.r);
@@ -131,7 +145,9 @@ export type PetBone =
   | "legBR"
   | "accBack"
   | "accFront"
-  | "accTop";
+  | "accTop"
+  | "hat"
+  | KeptLayer;
 interface Bone {
   pivot: [number, number];
   /** What carries it (none: the ground). */
@@ -541,12 +557,16 @@ function jointsOf(species: PetSpecies, view: PetView): Skeleton {
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
   // Moved down with its drawing (pet-art.ts PET_STAND_DROP).
   const drop = PET_STAND_DROP[skin.species];
+  const lowered = ([x, y]: readonly [number, number]): [number, number] => [
+    x,
+    y + drop,
+  ];
   const joints = jointsOf(skin.species, view);
   const base = drop
     ? (Object.fromEntries(
         Object.entries(joints).map(([b, bone]) => [
           b,
-          { ...bone!, pivot: [bone!.pivot[0], bone!.pivot[1] + drop] },
+          { ...bone!, pivot: lowered(bone!.pivot) },
         ]),
       ) as Skeleton)
     : joints;
@@ -570,20 +590,46 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
             number,
           ])
         : from) || base[carrier]!.pivot;
+  const design = petDesign(skin.species);
+  const look = design?.looks?.[skin.id];
+  /** What carries a look's piece: the body, unless the look says its head. */
+  const rides = (piece: "back" | "front" | "top"): PetBone | undefined =>
+    look && (look.rides?.[piece] === "head" && base.head ? "head" : "body");
   const accPivot: [number, number] =
     pivot === base[carrier]!.pivot ? pivot : [pivot[0], pivot[1] + drop];
   return {
     ...base,
-    accBack: { pivot: accPivot, parent: carrier },
-    accFront: { pivot: accPivot, parent: carrier },
+    accBack: { pivot: accPivot, parent: rides("back") ?? carrier },
+    accFront: { pivot: accPivot, parent: rides("front") ?? carrier },
     accTop: {
       pivot: topPivot(skin, view, accPivot),
       // A Legendary piece worn on the head rides it, whatever it wears;
       // so does a climber's hat, over a pack that rides the body.
       parent:
+        rides("top") ??
         legendCarrier(skin, base) ??
         (acc === "climbing-kit" && base.head ? "head" : carrier),
     },
+    ...(look?.hatAt?.[view] && {
+      hat: { pivot: lowered(look.hatAt[view]), parent: "head" as const },
+    }),
+    ...(design && keptBones(design, base, view, lowered)),
+  };
+}
+/** The joints of what a 2.0 body keeps for its moves: closed eyes where its open ones are. */
+function keptBones(
+  design: PetDesign,
+  base: Skeleton,
+  view: PetView,
+  lowered: (at: readonly [number, number]) => [number, number],
+): Skeleton {
+  const own = Object.entries(design.keptJoints?.[view] ?? {}).map(
+    ([name, { pivot, parent }]) =>
+      [name, { pivot: lowered(pivot), parent }] as const,
+  );
+  return {
+    ...(base.eyes && { eyesJoy: base.eyes, eyesShut: base.eyes }),
+    ...Object.fromEntries(own),
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -606,6 +652,8 @@ const BONE_ORDER: readonly PetBone[] = [
   "accBack",
   "accFront",
   "accTop",
+  "hat",
+  ...KEPT_LAYERS,
 ];
 
 /* --------------------------------------------------------------- tricks */
@@ -644,6 +692,18 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   tuck: 1.8,
   flaunt: 1.2,
   ...SIGNATURE_SECONDS,
+};
+
+/** How long a species' trick lasts, as the body it is drawn with does it (s). */
+export const trickSeconds = (trick: PetTrick, species: PetSpecies) =>
+  motionOf(species)?.seconds?.[trick] ?? PET_TRICK_SECONDS[trick];
+
+/** How long its power's move lasts in a fight (s): a jump, or the whole of a 2.0 body's own. */
+export const powerSeconds = (species: PetSpecies) => {
+  const { power } = PET_MOVES[species];
+  return power !== "cheer" && motionOf(species)?.tricks[power]
+    ? trickSeconds(power, species)
+    : 0.52;
 };
 
 /** What a species does, and when. */
@@ -1129,7 +1189,7 @@ export class PetAnimator {
       PET_VIEWS.map((v) => [v, skeletonFor(skin, v)]),
     ) as Record<PetView, Skeleton>;
     const pose = {} as Record<PetBone, Joint>;
-    for (const b of BONE_ORDER) pose[b] = rest();
+    for (const b of BONE_ORDER) pose[b] = rest(b);
     this.pose = pose;
     let s = (Math.abs(seed) * 2654435761) >>> 0 || 1;
     this.rnd = () => {
@@ -1157,7 +1217,7 @@ export class PetAnimator {
     this.flop.reset();
     this.flopEars.reset();
     this.flopTail.reset();
-    for (const b of BONE_ORDER) Object.assign(this.pose[b], rest());
+    for (const b of BONE_ORDER) Object.assign(this.pose[b], rest(b));
   }
   /** Do one of its own moves now (a stretch, a look, a wag, a peek). */
   fidgetNow(kind: Fidget) {
@@ -1172,9 +1232,7 @@ export class PetAnimator {
       species = this.skin.species;
     const motion = motionOf(species);
     const ownTrick = i.trick ? motion?.tricks[i.trick] : undefined;
-    // A move that hides its face turns its back to you for a while.
-    const goal = ownTrick?.turn?.(clamp(i.trickP, 0, 1)) ?? i.view;
-    if (goal) this.goal = goal;
+    if (i.view) this.goal = i.view;
     // A spin turns it round through its sides (spinTurn), from the view
     // and way it showed as it began.
     const spin =
@@ -1291,7 +1349,7 @@ export class PetAnimator {
     );
 
     const P = this.pose;
-    for (const b of BONE_ORDER) Object.assign(P[b], rest());
+    for (const b of BONE_ORDER) Object.assign(P[b], rest(b));
     // Breathing: a slow rise of the body (and all it carries).
     const breath = Math.sin(t * 2.4);
     P.body.sy = 1 + breath * 0.022 * (1 - w);
@@ -1430,6 +1488,13 @@ export class PetAnimator {
       P.tail.r = Math.sin(t * (moving ? 8 : 3)) * 0.12 * (0.4 + w);
     }
 
+    const moment = {
+      view,
+      side,
+      t,
+      at: (bone: PetBone) => this.skeleton[bone]?.pivot ?? null,
+    };
+
     // ---- flying (a flier, always aloft: pet-gait.ts) ----
     const flying = i.air !== undefined && !trick ? air : 0;
     if (flying) {
@@ -1440,7 +1505,7 @@ export class PetAnimator {
       // Each beat lifts it a hair.
       P.body.y -= (0.4 + beat * 0.5) * flying;
       P.body.r += Math.sin(t * 1.3) * 0.05 * (1 - pace) * flying;
-      if (motion?.fly) motion.fly(P, beat, pace, flying, { view, side, t });
+      if (motion?.fly) motion.fly(P, beat, pace, flying, moment);
       else if (species === "sproutling") {
         // Its leafy arms beat like little wings; the sprout flutters.
         const wide = 0.55 + 0.2 * pace,
@@ -1452,7 +1517,6 @@ export class PetAnimator {
     }
 
     // ---- its own moves and tricks: this body's, or version 1's ----
-    const moment = { view, side, t };
     if (motion && fid) motion.fidgets[fid]?.(P, fp, moment);
     if (ownTrick) ownTrick.parts(P, q, moment);
     else if (!motion || trick)
@@ -1581,6 +1645,26 @@ export class PetAnimator {
 
     // ---- a Shellkin's neck reaches as far as its head ----
     if (this.skeleton.neck) this.neck();
+
+    // ---- eyes shut are drawn shut ----
+    if (this.skeleton.eyesShut) this.closeEyes(1 - blink * 0.88, trick);
+  }
+  /**
+   * A 2.0 body's eyes squashed nearly flat give way to closed ones: arched in
+   * a smile where a happy move shuts them, a soft curve in a blink, a
+   * stretch or a shake. `blink`: how open the blink alone leaves them.
+   */
+  private closeEyes(blink: number, trick: PetTrick | null) {
+    const P = this.pose,
+      { eyes } = P;
+    if (eyes.sy > EYES_SHUT) return;
+    const smiles =
+      eyes.sy / blink <= EYES_SHUT &&
+      !!trick &&
+      (SMILING.has(trick) || isSignature(trick));
+    const lids = smiles ? P.eyesJoy : P.eyesShut;
+    Object.assign(lids, eyes, { sx: 1, sy: 1, shown: eyes.shown });
+    eyes.shown = false;
   }
   /** Version 1's fidgets and tricks (a 2.0 body keeps its spin). */
   private classicMoves(
@@ -1816,6 +1900,18 @@ export function decompose(m: Mat) {
   return { x: m[4], y: m[5], rotation, sx, sy: sx ? det / sx : 0 };
 }
 
+/** Squashed to this much of their height, a 2.0 body's eyes are drawn closed. */
+const EYES_SHUT = 0.45;
+/** The moves it shuts its eyes in for joy. */
+const SMILING: ReadonlySet<PetTrick> = new Set<PetTrick>([
+  "hop",
+  "dance",
+  "love",
+  "giggle",
+  "cheer",
+  "flaunt",
+]);
+
 /** Turned this far (radians), an arm is raised: it shows in front of the body. */
 const RAISED = 0.9;
 /**
@@ -1827,7 +1923,8 @@ const RAISED = 0.9;
  * giữ 2 tay phía sau body của nó nha, góc nhìn trước và sau"). (From behind
  * or the side, the art's own order is right: the far arm stays beyond the
  * body.) A 2.0 body keeps one order through every move: its arms are drawn
- * over its body already. Fills `out` (no garbage each frame).
+ * over its body already. A part no move shows now is left out. Fills `out`
+ * (no garbage each frame).
  */
 export function partsInOrder<T extends { layer: PetLayerName }>(
   parts: readonly T[],
@@ -1845,6 +1942,7 @@ export function partsInOrder<T extends { layer: PetLayerName }>(
     Math.abs(anim.pose[l].r) > RAISED;
   let held: T[] | null = null;
   for (const p of parts) {
+    if (!anim.pose[p.layer].shown) continue;
     if (up(p.layer)) {
       (held ??= []).push(p);
       continue;

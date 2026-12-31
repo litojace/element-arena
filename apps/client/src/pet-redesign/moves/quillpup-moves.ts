@@ -1,6 +1,8 @@
 import {
+  clamp,
   hold,
   hops,
+  landed,
   squash,
   swell,
   swing,
@@ -14,7 +16,7 @@ import {
  * Quillpup's moves: a big head on a small body, with arms too short to reach
  * its own cheeks. So it tells with its head, ears and quills; an arm swings
  * out to the side, beside its cheek and never over it. Its shield is a real
- * ball: it turns its back, draws its feet in and settles on the ground.
+ * ball, closed over its face (quillpup-ball.ts).
  */
 
 /** Both arms out to the sides by `r`. */
@@ -35,25 +37,36 @@ const shutEyes = (P: Pose, k: number) => {
   P.eyes.sy *= 1 - 0.8 * k;
 };
 
-/** Its back to you while it is a ball. */
+/**
+ * A spiky ball, in the view it is in: nose and paws tucked in, the quills of
+ * its back come round from both sides and close over its face, down to a gap
+ * its nose looks out of; a slow rock; open again.
+ */
 const curl: TrickMove = {
-  whole: (q, t) => squash(-0.05 * hold(q), 0, Math.sin(t * 6) * 0.05 * hold(q)),
-  turn: (q) => (q > 0.03 && q < 0.84 ? "back" : undefined),
+  whole: (q, t) =>
+    squash(-0.03 * hold(q), 0, Math.sin(t * 5) * 0.06 * hold(q, 0.34)),
   parts(P, q, { view }) {
-    const c = hold(q, 0.24);
+    const c = hold(q, 0.26);
     const behind = view === "back" || view === "back3q";
     // The coat settles to the ground; feet and paws are drawn up under it.
-    P.head.y += (behind ? 4.4 : 1.6) * c;
+    P.head.y += (behind ? 4.4 : 2.4) * c;
     flare(P, 0.04 * c);
-    if (behind) {
-      P.footL.y -= 7 * c;
-      P.footR.y -= 7 * c;
-      P.armL.y -= 1 * c;
-      P.armR.y -= 1 * c;
-    }
+    for (const foot of ["footL", "footR"] as const)
+      P[foot].y -= (behind ? 7 : 4) * c;
+    P.armL.y -= 1 * c;
+    P.armR.y -= 1 * c;
     armsOut(P, -0.2 * c);
     earsUp(P, -0.2 * c);
-    shutEyes(P, c);
+    if (behind) return;
+    // Its eyes are shut before the quills are over them.
+    shutEyes(P, Math.min(1, c * 2));
+    const over = clamp((c - 0.08) / 0.92, 0, 1);
+    // They set off from the coat's own edge, quills as wide as its own there.
+    P.closeL.shown = P.closeR.shown = over > 0;
+    P.closeL.x -= 5 * (1 - over);
+    P.closeR.x += 5 * (1 - over);
+    P.closeL.sx = P.closeR.sx = 0.3 + 0.7 * over;
+    P.closeL.sy = P.closeR.sy = 0.5 + 0.5 * Math.min(1, over * 1.6);
   },
 };
 
@@ -85,8 +98,7 @@ export const QUILLPUP_MOTION: PetMotion = {
       P.head.y += 1.2 * b;
       P.head.r += swing(p, 2) * 0.05;
       if (side) P.head.x -= 1 * b;
-      P.eyes.sy *= 1 - 0.3 * b;
-      P.eyes.y += 0.8 * b;
+      P.eyes.y += 1.4 * b;
     },
     // Its quills stand up, ripple once and lie down.
     ruffle(P, p) {
@@ -116,6 +128,7 @@ export const QUILLPUP_MOTION: PetMotion = {
         P.armL.r += (side ? 0.3 : 0.35) * on;
         P.head.r -= 0.07 * on;
         earsUp(P, 0.18 * on);
+        shutEyes(P, landed(q));
       },
     },
     cheer: {
@@ -129,6 +142,7 @@ export const QUILLPUP_MOTION: PetMotion = {
         earsUp(P, 0.25 * on);
         flare(P, 0.06 * on);
         P.head.y -= 1 * on;
+        shutEyes(P, landed(q));
       },
     },
     // Side to side: the arm on the side it leans to swings out.
@@ -179,8 +193,7 @@ export const QUILLPUP_MOTION: PetMotion = {
           P.head.x -= 1.2 * on;
           P.head.r -= 0.07 * on;
         }
-        P.eyes.sy *= 1 - 0.35 * on;
-        P.eyes.y += 0.9 * on;
+        P.eyes.y += 1.5 * on;
         earsUp(P, 0.1 * sniff);
       },
     },

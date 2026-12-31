@@ -151,11 +151,11 @@ const wings = (p: BodyPaint, view: BodyView) =>
       }),
     )
     .join("");
-/** Its back: scales, and big soft plates down the middle. */
-function back(p: BodyPaint, view: "back" | "back3q") {
+type Behind = "back" | "back3q";
+/** Big soft plates down the middle of its back. */
+function plates(p: BodyPaint, view: Behind) {
   const x = view === "back" ? 50 : 54;
-  const c = p.c.body;
-  const plates = [
+  return [
     [74, 6, 9],
     [64.6, 7.4, 11],
     [54, 8.4, 12.4],
@@ -174,30 +174,29 @@ function back(p: BodyPaint, view: "back" | "back3q") {
     )
     .reverse()
     .join("");
-  return (
-    fan(p, {
-      x: 50,
-      y: 56,
-      from: -210,
-      to: 30,
-      n: 10,
-      root: 25.6,
-      tip: 31.4,
-      tone: 0.3,
-      taper: 0.4,
-    }) +
-    form(
-      p,
-      `spine-${view}`,
-      "M50 27.6C66 27.6 78 39 78 55C78 66 72 74 64 77.6Q50 82 36 77.6C28 74 22 66 22 55C22 39 34 27.6 50 27.6Z",
-      c,
-      scales(p, [18, 32, 82, 80], 8) +
-        shade([43, 48, 34, 32], deep(p.c.accent), 0.42) +
-        oval(36, 37, 7, 3.4, "#fff", 0.35, -34),
-    ) +
-    plates
-  );
 }
+/** Its back under them: scales in a frill. */
+const hide = (p: BodyPaint, view: Behind) =>
+  fan(p, {
+    x: 50,
+    y: 56,
+    from: -210,
+    to: 30,
+    n: 10,
+    root: 25.6,
+    tip: 31.4,
+    tone: 0.3,
+    taper: 0.4,
+  }) +
+  form(
+    p,
+    `spine-${view}`,
+    "M50 27.6C66 27.6 78 39 78 55C78 66 72 74 64 77.6Q50 82 36 77.6C28 74 22 66 22 55C22 39 34 27.6 50 27.6Z",
+    p.c.body,
+    scales(p, [18, 32, 82, 80], 8) +
+      shade([43, 48, 34, 32], deep(p.c.accent), 0.42) +
+      oval(36, 37, 7, 3.4, "#fff", 0.35, -34),
+  );
 /** Its tail from behind it, ending in a spade. */
 const spade = (p: BodyPaint, view: BodyView) => {
   const at = {
@@ -283,7 +282,7 @@ const FRILL = {
 const draw: LookDraw = (p, view) => {
   if (view === "back" || view === "back3q")
     return {
-      body: { quills: back(p, view) },
+      body: { quills: hide(p, view) + plates(p, view), ball: hide(p, view) },
       instead: { tail: spade(p, view) },
       top: wings(p, view),
     };

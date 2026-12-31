@@ -1,7 +1,14 @@
 import type { BodyPaint } from "../pets/pet-bodies";
+import { mix } from "../pets/pet-colour";
 import { f, fill, form, lit, oval, soft, stroke, url } from "./kit";
+import type { ShellMake } from "./registry";
 
 /** What Shellkin's shell and legs are made of, in both directions. */
+
+/** What the padded rim is made of. */
+export const rimPaint = (p: BodyPaint, make: ShellMake = {}) =>
+  make.rim ?? lit(piping(p), 0.2);
+export const piping = (p: BodyPaint) => mix(p.c.belly, p.c.trim, 0.4);
 
 /**
  * The shell's plates: soft pads on its darker seams, each lit on its own

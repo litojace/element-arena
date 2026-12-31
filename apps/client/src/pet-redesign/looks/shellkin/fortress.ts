@@ -3,7 +3,7 @@ import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put, ring, spotOn } from "../around";
 import type { LookDraw, SkinLook } from "../look";
-import { CROWN, domeOf } from "./dome";
+import { CROWN, domeOf, HAT_AT } from "./dome";
 
 const DARK = "#7a4a12";
 const GEMS = ["#3fb8ff", "#5fe0a0", "#ff6f91", "#a98bff"] as const;
@@ -185,8 +185,8 @@ const draw: LookDraw = (p, view) => {
         .filter((s) => s.z >= 0)
         .map((s) => s.svg)
         .join(""),
-      ...(at ? { head: put(helm(p, view), at.x, at.y, { sx: at.k }) } : {}),
     },
+    hat: at && put(helm(p, view), at.x, at.y, { sx: at.k }),
     top: put(flag(p), x, top + 1),
     topUnder: "body",
   };
@@ -194,6 +194,7 @@ const draw: LookDraw = (p, view) => {
 const foot = (view: BodyView) => [domeOf(view).x, domeOf(view).top] as const;
 export const fortress: SkinLook = {
   draw,
+  hatAt: HAT_AT,
   pivot: {
     front: foot("front"),
     front3q: foot("front3q"),
