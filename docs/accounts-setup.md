@@ -74,13 +74,19 @@ from public.arena_admins a join auth.users u on u.id = a.user_id;
 
 Refresh the game. **Admin** appears in navigation. **Solo test mode** is available to every signed-in player. Admin membership grants/revocations are done only through trusted SQL administration. The web dashboard cannot promote players or suspend administrators, preventing accidental self-lockout.
 
-## Google sign-in (removed)
+## Google sign-in (the Android app)
 
-The game no longer offers Google sign-in (November 2026). If it was set up before:
+The Android app offers **Continue with Google** where the iPhone app has Apple's button. The website and the iPhone app don't offer it. Until step 5 is done, the Android app shows no Google button. The labels below may differ a little on the page.
 
-1. In Render, remove the `VITE_GOOGLE_SIGN_IN` variable from the web service (and the Static Site, if you use one). The button is gone from the code either way.
-2. In Supabase, open **Authentication → Sign In / Providers → Google** and turn it off, so nobody can still sign in with Google through Supabase directly.
-3. In [Google Cloud Console](https://console.cloud.google.com/), delete the OAuth client the game used.
+1. In [Google Cloud Console](https://console.cloud.google.com/), open the game's project, then **Google Auth Platform**. Fill in the app's name, the support email and the links to the privacy policy and the terms. Under **Audience** choose **External** and publish the app. Ask for no scopes beyond the basic ones (email, profile, openid).
+2. **Clients → Create client → Web application.** Copy its **Client ID**, which ends in `.apps.googleusercontent.com`. It is public. Its client **secret** is not needed anywhere here: never put it in the repository or a chat.
+3. **Clients → Create client → Android**, once for each key the app is signed with. The package name is `com.litojace.elementarena`. The SHA-1 fingerprints:
+   - Play's **app signing key** and the **upload key**: Play Console, **App integrity → App signing**. Players' phones have the first one, so the button fails in the Play build without it.
+   - The test APK's debug key, only if the button should work there: `apksigner verify --print-certs` on the APK.
+4. In Supabase, **Authentication → Sign In / Providers → Google**: turn it on, paste all the client IDs with the **Web** one first, separated by commas, and leave the secret empty. Keep **Skip nonce checks** off.
+5. On GitHub, **Settings → Secrets and variables → Actions → Variables**: add `VITE_GOOGLE_CLIENT_ID` with the **Web** client ID. The next Android build has the button.
+
+The privacy policy must name Google before step 5. A new player who comes with Google starts as "Trainer": Google hands over the account's real name, and the game doesn't show it (`20261230220000_google_name_private.sql`). Supabase puts a Google sign-in in the account that already has the same email address; an account made with Apple's "Hide My Email" has another address, so Google makes a new account.
 
 Players who made their account with Google and never set a password can get back in with **Forgot password?** on the log-in screen, using their Google email address: the reset link lets them choose a password.
 

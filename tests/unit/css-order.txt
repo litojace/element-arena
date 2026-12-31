@@ -14,6 +14,7 @@ screens/raid-party.css
 spire-battle.css
 how-to-play.css
 hub-tour.css
+auth/google-button.css
 apple-sign-in.css
 reward-reveal.css
 screens/missions.css
