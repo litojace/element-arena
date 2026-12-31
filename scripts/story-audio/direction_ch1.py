@@ -1,7 +1,7 @@
-"""How chapter 1's first two comics sound in the council's direction, as data:
-what each page's music does, its place if it has one, and its one sound.
-Times are ms into the page, as in the comic's own files; pitches are semitones
-that bring a recording to the Keepers' C major.
+"""Sample 1: how chapter 1's first two comics sound in the council's direction,
+as data: what each page's music does, its place if it has one, and its one
+sound. Times are ms into the page, as in the comic's own files; pitches are
+semitones that bring a recording to the Keepers' C major.
 """
 HUM = -1.62  # A flat 3 +27 cents to 35 under G3: flat as the script asks, until the finale.
 SOUR = 3.39  # 209 Hz up to 254: 50 cents under DO, on purpose now.
@@ -33,3 +33,14 @@ PAGES = {
         "coming-with-me": dict(),
     },
 }
+
+BETWEEN = "Trận đấu ở giữa được lược bớt"
+#: The film: each comic from a page's opening to some seconds into another.
+CLIPS = [
+    dict(comic="ch1.opening", first="road", last="reply", for_s=None),
+    dict(comic="ch1.planA", first="feel-that", last="coming-with-me", for_s=5.2, before=BETWEEN),
+]
+SIDES = [
+    dict(name="A", label="A · Hiện tại", note="Âm thanh như trong game bây giờ", pages=None),
+    dict(name="B", label="B · Đề xuất", note="Ít tiếng hơn, cốt truyện có nhạc riêng", pages=PAGES),
+]

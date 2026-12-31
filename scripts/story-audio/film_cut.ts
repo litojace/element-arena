@@ -1,14 +1,15 @@
 /**
- * The A/B film the owner compares: today's sound (A), then the direction's (B),
- * on the same picture (docs/story-audio/README.md, "The film").
+ * The film the owner compares two soundtracks with: one side, then the other,
+ * on the same picture (docs/story-audio/README.md, "The films").
  *
  *   PW_CHROMIUM=... npx tsx scripts/story-audio/film_cut.ts <film> <mix> <out.mp4>
  *
- * <film> holds scripts/comic-clip's clips, <mix> what film_mix.py wrote. Both
- * soundtracks are lifted by the same amount (LIFT), so B is never the louder
- * one by trick. The comic keeps its own size; the label sits in a bar over it.
+ * <film> holds scripts/comic-clip's clips, <mix> what film_mix.py wrote: each
+ * side's soundtrack, and cut.json, which says what to show and the words. The
+ * sides are evened to one loudness, so neither wins by being louder. The comic
+ * keeps its own size; the label sits in a bar over it.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,34 +22,38 @@ const BAR = 72;
 const FPS = 30;
 /** Seconds a side's card stands before it. */
 const CARD = 3;
-/** dB both sides rise from the game's level to a film's. */
-const LIFT = Number(process.env.LIFT ?? 12);
+/** What the sides are evened to, LUFS, unless a peak would pass PEAK. */
+const LOUD = -22;
+const PEAK = -1.5;
 const INK = "#0d0b0a";
 const CREAM = "#f6ead0";
 
-const SIDES = [
-  {
-    wav: "A.wav",
-    label: "A · Hiện tại",
-    note: "Âm thanh như trong game bây giờ",
-  },
-  {
-    wav: "B.wav",
-    label: "B · Đề xuất",
-    note: "Ít tiếng hơn, cốt truyện có nhạc riêng",
-  },
-] as const;
-const BETWEEN = "Trận đấu ở giữa được lược bớt";
+interface Cut {
+  /** Pieces of comics: where each sits in the film and in its own clip (s). */
+  cut: {
+    comic: string;
+    at: number;
+    start: number;
+    seconds: number;
+    /** Words on the black before it, and beside the side's label. */
+    before: string | null;
+    bar: string | null;
+  }[];
+  total: number;
+  sides: { name: string; label: string; note: string }[];
+}
 
 const [film, mix, out] = process.argv.slice(2);
 if (!film || !mix || !out)
   throw new Error("film_cut.ts <film folder> <mix folder> <out.mp4>");
-const { cut, total } = JSON.parse(
+const { cut, total, sides } = JSON.parse(
   readFileSync(join(mix, "cut.json"), "utf8"),
-) as { cut: { comic: string; at: number; seconds: number }[]; total: number };
+) as Cut;
 const folder = mkdtempSync(join(tmpdir(), "story-ab-"));
+const picture = (name: string) => join(folder, `${name}.png`);
+const FULL = SIZE.height + BAR;
 
-/** Words on ink, the size asked for. */
+/** Words on ink: a card for each side, a bar for each comic, the gaps. */
 async function drawWords() {
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM,
@@ -64,86 +69,101 @@ async function drawWords() {
       p { margin: 0; font-size: 40px; }</style>${body}`);
     await tab.evaluate(() => document.fonts.ready.then(() => undefined));
     await assertNoFontFallback(tab, name);
-    await tab.screenshot({ path: join(folder, `${name}.png`) });
+    await tab.screenshot({ path: picture(name) });
   };
   try {
-    for (const [i, { label, note }] of SIDES.entries()) {
-      await draw(
-        `card-${i}`,
-        SIZE.height + BAR,
-        `<h1>${label}</h1><p>${note}</p>`,
-      );
-      await draw(`bar-${i}`, BAR, `<p>${label}</p>`);
+    for (const { name, label, note } of sides) {
+      await draw(`card-${name}`, FULL, `<h1>${label}</h1><p>${note}</p>`);
+      for (const [i, { bar }] of cut.entries())
+        await draw(
+          `bar-${name}-${i}`,
+          BAR,
+          `<p>${bar ? `${label.split(" · ")[0]} · ${bar}` : label}</p>`,
+        );
     }
-    await draw("between", SIZE.height, `<p>${BETWEEN}</p>`);
+    for (const [i, { before }] of cut.entries())
+      await draw(`before-${i}`, FULL, `<p>${before ?? ""}</p>`);
+    await draw("end", FULL, "");
   } finally {
     await browser.close();
   }
 }
 
-const ffmpeg = (...args: string[]) =>
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args]);
-const X264 = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", String(FPS)];
-
-/** The picture both sides share: each comic, words over the fight between. */
-function cutPicture() {
-  const clips = readdirSync(film!);
-  const inputs: string[] = [];
-  const chain: string[] = [];
-  for (const [i, { comic, seconds }] of cut.entries()) {
-    const clip = clips.find(
-      (f) => f.startsWith(`${comic}-en-`) && f.endsWith(".mp4"),
-    );
-    if (!clip) throw new Error(`${film}: no clip of ${comic}`);
-    const next = cut[i + 1];
-    const after = next
-      ? next.at - cut[i]!.at - seconds
-      : total - cut[i]!.at - seconds;
-    inputs.push("-t", String(seconds), "-i", join(film!, clip));
-    const still = next ? join(folder, "between.png") : undefined;
-    if (still) inputs.push("-loop", "1", "-t", String(after), "-i", still);
-    else
-      inputs.push(
-        ...["-f", "lavfi", "-t", String(after)],
-        ...["-i", `color=${INK}:s=${SIZE.width}x${SIZE.height}:r=${FPS}`],
-      );
-    for (const j of [2 * i, 2 * i + 1])
-      chain.push(`[${j}:v]fps=${FPS},setsar=1,format=yuv420p[v${j}]`);
-  }
-  const all = cut.flatMap((_, i) => [`[v${2 * i}]`, `[v${2 * i + 1}]`]);
-  chain.push(`${all.join("")}concat=n=${all.length}:v=1[v]`);
-  const file = join(folder, "picture.mp4");
-  ffmpeg(
-    ...inputs,
-    ...["-filter_complex", chain.join(";"), "-map", "[v]"],
-    ...X264,
-    ...["-preset", "veryfast", "-crf", "14", file],
+/** Integrated loudness (LUFS) and highest sample (dBFS) of a soundtrack. */
+function loudness(file: string) {
+  const { stderr } = spawnSync(
+    "ffmpeg",
+    [
+      ...["-nostats", "-hide_banner", "-i", file],
+      ...["-af", "ebur128=peak=sample:framelog=quiet", "-f", "null", "-"],
+    ],
+    { encoding: "utf8" },
   );
-  return file;
+  const read = (what: RegExp) => {
+    const found = what.exec(stderr)?.[1];
+    if (!found) throw new Error(`loudness: ${file}: no ${what} in ffmpeg's`);
+    return Number(found);
+  };
+  return {
+    lufs: read(/ I:\s+(-?[\d.]+) LUFS/),
+    peak: read(/Peak:\s+(-?[\d.]+) dBFS/),
+  };
+}
+
+const inputs: string[] = [];
+const chain: string[] = [];
+const strip: string[] = [];
+let count = 0;
+const input = (...args: string[]) => {
+  inputs.push(...args);
+  return count++;
+};
+const PLAIN = `fps=${FPS},setsar=1,format=yuv420p`;
+function still(name: string, seconds: number) {
+  const i = input("-loop", "1", "-t", String(seconds), "-i", picture(name));
+  chain.push(`[${i}:v]${PLAIN}[v${i}]`);
+  strip.push(`[v${i}]`);
+}
+function comic(side: string, n: number) {
+  const { comic, start, seconds } = cut[n]!;
+  const clip = readdirSync(film!).find(
+    (f) => f.startsWith(`${comic}-en-`) && f.endsWith(".mp4"),
+  );
+  if (!clip) throw new Error(`${film}: no clip of ${comic}`);
+  const long = ["-t", String(seconds)];
+  const bar = input("-loop", "1", ...long, "-i", picture(`bar-${side}-${n}`));
+  const i = input("-ss", String(start), ...long, "-i", join(film!, clip));
+  chain.push(`[${bar}:v]${PLAIN}[b${i}]`, `[${i}:v]${PLAIN}[p${i}]`);
+  chain.push(`[b${i}][p${i}]vstack[v${i}]`);
+  strip.push(`[v${i}]`);
 }
 
 await drawWords();
-const picture = cutPicture();
-const inputs = SIDES.flatMap(({ wav }, i) => [
-  ...["-loop", "1", "-t", String(CARD), "-i", join(folder, `card-${i}.png`)],
-  ...["-loop", "1", "-t", String(total), "-i", join(folder, `bar-${i}.png`)],
-  ...["-i", picture, "-i", join(mix, wav)],
-]);
-const sides = SIDES.flatMap((_, i) => [
-  `[${4 * i}:v]fps=${FPS},setsar=1,format=yuv420p[card${i}]`,
-  `[${4 * i + 1}:v]fps=${FPS},setsar=1,format=yuv420p[bar${i}]`,
-  `[bar${i}][${4 * i + 2}:v]vstack[pic${i}]`,
-  `anullsrc=r=48000:cl=stereo,atrim=duration=${CARD}[quiet${i}]`,
-  `[${4 * i + 3}:a]volume=${LIFT}dB,aresample=48000[sound${i}]`,
-]);
-ffmpeg(
-  ...inputs,
-  "-filter_complex",
-  [
-    ...sides,
-    `${SIDES.map((_, i) => `[card${i}][quiet${i}][pic${i}][sound${i}]`).join("")}concat=n=${2 * SIDES.length}:v=1:a=1[v][a]`,
-  ].join(";"),
-  ...["-map", "[v]", "-map", "[a]", ...X264, "-crf", "26"],
+const heard = sides.map(({ name }) => loudness(join(mix, `${name}.wav`)));
+const target = Math.min(LOUD, ...heard.map((h) => h.lufs + PEAK - h.peak));
+const sounds = sides.map(({ name }, s) => {
+  still(`card-${name}`, CARD);
+  cut.forEach(({ at, seconds }, n) => {
+    comic(name, n);
+    const next = cut[n + 1];
+    still(next ? `before-${n + 1}` : "end", (next?.at ?? total) - at - seconds);
+  });
+  const i = input("-i", join(mix, `${name}.wav`));
+  const gain = target - heard[s]!.lufs;
+  console.log(`${name}: ${heard[s]!.lufs} LUFS, raised ${gain.toFixed(1)} dB`);
+  chain.push(
+    `[${i}:a]volume=${gain}dB,adelay=${CARD * 1000}:all=1,apad,atrim=duration=${CARD + total}[a${i}]`,
+  );
+  return `[a${i}]`;
+});
+chain.push(`${strip.join("")}concat=n=${strip.length}:v=1[v]`);
+chain.push(`${sounds.join("")}concat=n=${sounds.length}:v=0:a=1[a]`);
+execFileSync("ffmpeg", [
+  ...["-y", "-loglevel", "error", ...inputs],
+  ...["-filter_complex", chain.join(";"), "-map", "[v]", "-map", "[a]"],
+  ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26"],
   ...["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out],
+]);
+console.log(
+  `${out}: both sides at ${target.toFixed(1)} LUFS, words in ${folder}`,
 );
-console.log(`${out}: words in ${folder}`);
