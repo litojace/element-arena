@@ -8,8 +8,8 @@ import { sproutlingNew } from "./sproutling";
 export type PetCast = "classic" | "new";
 
 /**
- * How the game draws each species. It keeps version 1's until every skin has
- * been fitted to the new bodies (docs/pets-2-0-notes.md).
+ * How the game draws each species. 2.0 only: "classic" here brings version
+ * 1's back, whole (docs/pets-2-0-notes.md).
  */
 export const PET_CAST: Readonly<Record<PetSpecies, PetCast>> = {
   sproutling: "new",

@@ -1,11 +1,18 @@
 # Pets for 2.0: notes
 
-The champions and bosses have their 2.0 drawings
-([champion-style-2-0.md](champion-style-2-0.md)); the pets are next (owner,
-30 Dec 2026). **Round one is the three Classics in two directions.** The game
-still draws version 1's pets: `PET_CAST` in
-`apps/client/src/pet-redesign/in-use.ts` says "classic" for all three until the
-owner has chosen, and `tests/unit/pet-redesign.test.ts` holds that.
+**What the game draws now:** the new pets, all three species in every look
+(`PET_CAST` in `apps/client/src/pet-redesign/in-use.ts`, on the 2.0 branch
+only; app 1.x keeps version 1's). The owner chose the bodies (B for Sproutling
+and Quillpup, B2 for Shellkin) and approved the looks' style on 30 Dec 2026.
+How a look is made, and what each one wears: [pets-2-0-looks.md](pets-2-0-looks.md).
+
+Version 1's drawings (`pets/pet-art.ts`, `pet-bodies.ts`, `pets/mythic/`) stay
+until 2.0 is out, so `PET_CAST` can go back in one line; its tests ask for them
+by name (`tests/unit/pet-cast.ts`, `asVersion1Draws`). Deleting them is a change
+of its own, later.
+
+The rest of this page is the record of round one: the three Classics drawn in
+two directions, before the owner chose.
 
 ## The two directions
 
