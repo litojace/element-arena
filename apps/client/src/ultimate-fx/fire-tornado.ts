@@ -396,7 +396,7 @@ function stones(
 /** How crowded it is with tornadoes, 0 to 1, by the scene's effects. */
 const crowds = new WeakMap<Fx, { at: number; now: number; crowded: number }>();
 /** How much slimmer each is in a crowd (a share of its width). */
-const SLIMMER = 0.2;
+const SLIMMER = 0.27;
 /** How long one takes to make room for another (s). */
 const MAKES_ROOM = 0.25;
 /**
