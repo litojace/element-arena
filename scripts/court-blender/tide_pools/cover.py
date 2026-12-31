@@ -25,7 +25,8 @@ PAD, PAD_HIGH, FROG = 0.345, 0.060, 0.860
 
 
 def stone_frog(foot, second):
-    """One asleep; the other awake, a little one on its back."""
+    """One asleep; the other awake, a little one asleep at its feet, where it
+    hides neither its own face nor the big one's."""
     x, y, w, h = foot
     a, front, _ = (float(v) for v in place(x + w / 2, y + h - 1.5))
     at = (a, front + PAD + 0.045, SLAB_HIGH)
@@ -33,8 +34,8 @@ def stone_frog(foot, second):
     seat = (a, at[1] + 0.03, SLAB_HIGH + PAD_HIGH * 0.9)
     if not second:
         return out + frogs.frog(seat, FROG, 0.10)
-    small = (a - 0.015, seat[1] - 0.02, seat[2] + 0.305)
-    return out + frogs.frog(seat, FROG * 0.83, -0.22, asleep=False) + frogs.frog(small, 0.30, 0.25, asleep=True, mossy=0.3)
+    small = (a - 0.160, at[1] - 0.155, seat[2])
+    return out + frogs.frog(seat, FROG * 0.83, -0.22, asleep=False) + frogs.frog(small, 0.36, 0.25, asleep=True, mossy=0.3)
 
 
 def cover(layout):

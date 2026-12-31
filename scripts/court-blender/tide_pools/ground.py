@@ -110,7 +110,8 @@ def pond_side(x, y, hazards, colour, up):
     ragged = (noise(x, y, 34, 41, 3) - 0.5) * 26 + (noise(x, y, 11, 42, 2) - 0.5) * 7
     earth = mix(rgb(P.EARTH), rgb(P.CLAY), smooth(0.38, 0.62, noise(x, y, 40, 43)))
     earth = mix(earth, rgb(P.CLAY_LIT), 0.6 * smooth(0.62, 0.72, noise(x, y, 9, 44, 2)))
-    earth = mix(rgb(P.PEAT), earth, smooth(-1, 7, off))
+    # Damp at the water, but never darker than it: a pool's ring has to show.
+    earth = mix(rgb(P.DAMP), earth, smooth(-1, 7, off))
     bare = smooth(24, 13, off + ragged * 0.7)
     colour = mix(colour, earth, bare * 0.94)
     lush = smooth(74, 34, off + ragged) * (1 - bare)
@@ -121,7 +122,7 @@ def pond_side(x, y, hazards, colour, up):
     bed = -11 - 19 * smooth(-4, -62, off)
     inside = smooth(0.4, -2.2, off)
     bottom = mix(rgb(P.SILT), rgb(P.SILT_LIT), smooth(0.4, 0.6, noise(x, y, 18, 45)))
-    return mix(colour, np.where((off < -3)[..., None], bottom, rgb(P.PEAT)), inside), up + (bed - up) * inside
+    return mix(colour, np.where((off < -3)[..., None], bottom, rgb(P.DAMP)), inside), up + (bed - up) * inside
 
 
 def from_cover(x, y, cover):

@@ -5,6 +5,7 @@ LUSH, LUSH_LIT, LUSH_RIM = "#5f8936", "#7ba142", "#a4be56"
 TRAIL, TRAIL_LIT, TRAIL_DEEP = "#a08d58", "#b8a56c", "#7d6c42"
 # Wet earth, from the banks' dark peat to the clay under it.
 PEAT, EARTH, CLAY, CLAY_LIT = "#43331f", "#64502f", "#826a42", "#a18a58"
+DAMP = "#7a6440"     # a pond's bank at the water
 ROOT, ROOT_DARK = "#8a6846", "#543a26"
 # Water by how deep it is (drawn px), and what lies in it.
 POND = (0.0, "#7d7a4e"), (4.0, "#55704a"), (10.0, "#305c4c"), (26.0, "#1d4a45")
