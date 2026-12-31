@@ -141,9 +141,10 @@ playful, a little cheeky, and always clear.
 phong cách vui tươi gen Z rồi, nên giờ còn mỗi english thôi", the other
 languages are fun and Gen Z now, only English is left). English was the
 plain source the others were translated from. It now speaks in the same
-voice, and every new line, in the game and on the website, is written that
-way from the start. The other languages translate the meaning, not the
-words: a joke that works in English may become a different joke in Korean.
+voice, and every new line in the game is written that way from the start
+(the website has a voice of its own: "The website's voice", below). The
+other languages translate the meaning, not the words: a joke that works in
+English may become a different joke in Korean.
 
 - **Buttons and labels are plain and short**: Open, Log out, Leave match.
   Slang there makes a player stop and think. The fun goes in the small
@@ -158,6 +159,34 @@ words: a joke that works in English may become a different joke in Korean.
 - **Native first**: write what a player of that language would write, not
   English word for word. A translation that reads like a translation is
   wrong even when every word is right.
+
+### The website's voice
+
+tussletails.com speaks differently from the game (owner, 31 Dec 2026: "nếu
+được thì dịch sang các ngôn ngữ khác vẫn tếu lâm nhưng đừng cục súc và genZ
+quá. chỉnh lại cách hành văn cho website luôn để ko bị kêu là trẻ trâu nha":
+still funny, but not gruff, not too Gen Z, and not childish). A player reads
+the game; a parent, a store reviewer and a 14-year-old all read the website,
+and each should find it well written. For the site's own lines
+(`apps/site/index.html`, `apps/site/tools/gen-data.ts`,
+`apps/site/i18n/<lang>.json`) this section wins over the rest of "The voice".
+
+- **A confident small studio with a sense of humor.** Warm and clear, in
+  full sentences. Say what a thing is and let it speak for itself.
+- **A light joke here and there, from the creatures and the fights:** "18
+  creatures share 9 elements and very few manners", "There is no elevator."
+  One in a paragraph at most, and none that needs explaining.
+- **Not here:** slang that dates, memes, chat abbreviations, stretched
+  letters, rows of exclamation marks, bragging, teasing the reader or
+  ordering them about.
+- **Polite in each language.** Vietnamese says "bạn", in natural full
+  sentences; Spanish says "tú", for Latin America; Japanese uses です/ます;
+  Korean uses 해요체; Chinese is plain and friendly, with no net slang.
+  Write from the meaning, as a copywriter of that language would.
+- **Facts from the code**, and the words people search for ("free",
+  "browser", "2v2", "raid bosses") stay in titles and descriptions.
+- **Words the game owns stay the game's** (names, skills, skin lines, boss
+  blurbs), and legal wording stays as it is, in English.
 
 ### English (en)
 

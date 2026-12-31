@@ -82,15 +82,12 @@ app", below).
   capital labels at least 14 px; the skill tabs' names are 12.8 px and
   hidden under 480 px wide (the move below names it in full).
 - **Words** (owner, 4 Dec: "write the numbers as numbers, not formal like
-  'eighteen'; and a bit of Gen Z language, fresher"): numbers as digits
-  ("18 creatures, 9 elements", "Best of 5", "7 zones, 10 floors each"), and
-  the page's own lines in the game's English voice (docs/localization.md,
-  "English (en)", owner 4 Dec): "you", contractions, a friend on voice
-  chat; slang that lasts, one at most in a line ("a lot of clutch plays",
-  "you're the main character", "bring your bestie", "a glow-up, never extra
-  power", "lowkey iconic"); no chat abbreviations, fresh memes or emoji;
-  buttons plain (Play now, Get the app). Still readable first:
-  short sentences, no slang a newcomer can't guess, US spelling. Words the
+  'eighteen'"): numbers as digits ("18 creatures", "Best of 5", "7 zones,
+  10 floors each"). The page's own lines speak in the website's voice
+  (docs/localization.md, "The website's voice"; owner, 31 Dec, which
+  replaces the Gen Z voice of 4 Dec): a confident small studio with a sense
+  of humor, warm and clear, a light joke here and there, no slang or memes;
+  buttons plain (Play now). Short sentences, US spelling. Words the
   game writes itself (boss blurbs, skin lines, the pets' fair-play note)
   stay as the game has them,
   and the heritage sets keep a warm, respectful line ("Japanese heritage,
@@ -578,8 +575,8 @@ id="site-lines">` block on each page. Run it after any change to the
 - **The words.** Champion names, roles, bios, skills, elements and skins
   come from the game's own translations (`apps/client/src/i18n`), so the
   site says what the game says. The site's own copy lives in
-  `apps/site/i18n/<lang>.json`, keyed by the English line, in the voice of
-  `docs/localization.md` (cute, funny, Gen Z, never rude). Brand names, the
+  `apps/site/i18n/<lang>.json`, keyed by the English line, in the
+  website's voice (`docs/localization.md`, "The website's voice"). Brand names, the
   email address and the © line stay English (`tools/site-locales.ts`,
   `KEEP_ENGLISH`). Legal pages (Privacy, Support, Account) stay English in
   every language (owner, 4 Dec). `--status` counts what a table lacks;

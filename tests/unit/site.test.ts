@@ -497,7 +497,7 @@ describe("website", () => {
         ).toBe(true);
     // The numbers beside it, from the Plaza's rules.
     expect(flat).toContain(
-      `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li><li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li><li><b>${PLAZA_QUESTS.length}</b><span>quests every day</span></li>`,
+      `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li><li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li><li><b>${PLAZA_QUESTS.length}</b><span>daily quests</span></li>`,
     );
     // No fishing lesson and no Fish book: players find those in the game.
     expect(flat).not.toMatch(/class="(pond-steps|fish-book)"/);
