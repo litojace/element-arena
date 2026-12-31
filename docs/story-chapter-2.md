@@ -15,7 +15,7 @@ this chapter alone.
 | The Keeper stage and the phase       | `apps/server/src/story/keepers/tidelotl.ts`, `nobody-leaves.ts`                                  |
 | The phase on screen                  | `apps/client/src/story/keepers/tidelotl*.ts`                                                     |
 | The ten comics                       | `apps/client/src/story/comic/chapters/chapter-2*.ts`                                             |
-| Their places                         | `apps/client/src/story/comic/backdrops/shallows.ts`, painters `scenery/paint/shallows*.ts`       |
+| Their places                         | `apps/client/src/story/comic/backdrops/shallows.ts`, modeled in `scripts/comic-blender/`         |
 | Their sounds (sources in CREDITS.md) | `apps/client/src/story/comic/cues/shallows.ts`, `apps/client/src/sounds/files/story-shallows.ts` |
 | Words, six languages                 | `apps/client/src/i18n/areas/story/c2-*.ts`, spoken lines `packages/shared/src/story/lines/c2.ts` |
 
@@ -74,11 +74,12 @@ by itself; one painted into a picture would keep the old body.
 
 - **None in the comics' pictures.** Every champion, villager and Tidelotl
   is a live rig over the painted places. The stone idol is the crab king's
-  likeness, the raid's own carving (`world-art/crab-idol.ts`), set in the
-  Shallows' stone by `scenery/paint/shallows-idol.ts`; its top is the roof of
-  the keep (`shallows-keep.ts`), and the far king in the column of water is
-  the same shape (`shallows-waves.ts`). After changing the carving, paint the
-  Shallows' places, the trail and the story window again.
+  likeness, the trail map's model (`scripts/trail-blender/shallows/idol.py`); its top is
+  the roof of the keep (`idol_roof/`), and the far king in the column of water
+  is the raid's own carving (`world-art/crab-idol.ts`, painted by
+  `shallows-waves.ts`). After changing the carving, change the model and render
+  the Shallows' places again, and paint the column, the trail and the story
+  window.
 - **Live rigs that hold or wear a painted thing** (the scroll, the bottle)
   sit it in a hand, a belt or under an arm by numbers measured on today's
   bodies: `ORDER_UNDER_ARM` and `ORDER_ON_CHEST` in `chapter-2.ts`, `has`

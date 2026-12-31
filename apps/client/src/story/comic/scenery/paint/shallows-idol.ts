@@ -29,17 +29,6 @@ import { mossed } from "./shallows-moss";
 import { SHALLOWS } from "./shallows-palette";
 import type { Pts } from "./shallows-wood";
 
-/** Where the idol stands on the reef, as a part of the width. */
-export const IDOL_X = 0.535;
-
-/** How big the idol looks (`idol`'s `s`) from each place that sees it. */
-export const IDOL_FROM = {
-  driftdock: 62,
-  wreck: 78,
-  marsh: 88,
-  court: 128,
-} as const;
-
 const opaque = (col: RGB) => [...col, 255] as [number, number, number, number];
 const far$ = (col: RGB, far: number) => hazed(col, far, SHALLOWS.haze);
 
