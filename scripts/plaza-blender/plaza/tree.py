@@ -23,9 +23,9 @@ def canopy(key):
 
 def crown_meshes(kind, w, seed, fruit="undefined", **how):
     """The crown, and its fruit when it bears any."""
-    half = (0.52 * w / UNIT, 0.36 * w / UNIT, 0.475 * w / UNIT)
+    half = (0.52 * w / UNIT, 0.36 * w / UNIT, 0.47 * w / UP)
     many = 7 + int(seed) % 2
-    crown, masses = leaves.crown("crown", f"{kind}{seed}", kind, half, 0.44 * w / UP, many, **how)
+    crown, masses = leaves.crown("crown", f"{kind}{seed}", kind, half, 0.43 * w / UP, many, **how)
     return [crown] if fruit == "undefined" else [crown, fruits(masses, fruit, seed)]
 
 

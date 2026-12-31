@@ -10,7 +10,7 @@ from kinds import PAVING, THING
 
 from plaza import palette as P
 
-from .view import EYE, FAR, across, on_water
+from .view import EYE, FAR, HY, across, on_water
 
 
 def jetty():
@@ -71,10 +71,17 @@ def lily(seed, flower):
     return s.mesh()
 
 
+SEEN = math.radians(14)  # the least angle a pad is seen from
+
+
 def lilies():
     for i, (col, row, wide, flower) in enumerate(((370, 466, 100, True), (508, 498, 66, False), (300, 745, 210, True), (640, 995, 230, False), (2260, 678, 190, True), (2286, 470, 74, True), (2140, 432, 90, False))):
         at, px = on_water(col, row)
-        kit.stand(lily(i, flower), at, wide * px, index=THING)
+        size = wide * px
+        # Seen from so low, a pad far out is a line: it lifts its far side to us.
+        lift = max(0.0, SEEN - math.atan((row - HY) / FAR))
+        pad = kit.stand(lily(i, flower), (at[0], at[1], size / 2 * math.sin(lift)), size, index=THING)
+        pad.rotation_euler.x = lift
 
 
 def build():

@@ -11,6 +11,7 @@ import paint
 from noise import mix
 from paint_court import CourtLayer
 from PIL import Image
+from scipy import ndimage as nd
 
 from fishing import air
 from fishing.view import BANK
@@ -19,6 +20,8 @@ from fishing.view import BANK
 def main(work, name="fishing"):
     layer = CourtLayer(work, name)
     img, veil = air.hazed(paint.light(layer, air.AIR), layer.depth)
+    # The sky side of a hill's edge is as far away as the hill, for the pen.
+    veil = np.where(layer.depth > 0, veil, nd.grey_dilation(veil, 7))
     # The pen draws where one thing stands clear of another. A jetty is near
     # and small, the bank far and large: measured by their distance, not in
     # units, both get the same line.

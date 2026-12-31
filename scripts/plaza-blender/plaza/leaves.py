@@ -7,6 +7,7 @@ import plazakit  # noqa: F401
 import kit
 import numpy as np
 import world_noise as wn
+from game_view import DOWN, UNIT, UP
 from noise import rgb, smooth, to_linear
 from scipy.spatial import cKDTree
 
@@ -65,21 +66,38 @@ def scattered(r, many):
 def masses(r, half, middle, many, scallop, level):
     """Where a crown's masses lie: uneven ones round its rim from one low side
     over the top to the other, and two in front of them, low down, uneven too
-    unless the crown stands `level` on the ground."""
+    unless the crown stands `level` on the ground; the heart behind them."""
     out = []
     spots = np.linspace(-0.16, 1.16, many - 2) + r.uniform(-0.055, 0.055, many - 2)
     # On the ground they are smaller, so that each shows; one of them leads.
-    sizes = r.uniform(0.27, 0.38, many - 2) if level else r.uniform(0.36, 0.47, many - 2)
+    sizes = r.uniform(0.27, 0.38, many - 2) if level else r.uniform(0.40, 0.50, many - 2)
     sizes[r.integers(1, many - 3)] = 0.46 if level else 0.56
     for turn, k in zip(spots, sizes):
         size, a = k * half[0], math.pi * (1 - turn)
         out.append(Mass(r, (math.cos(a) * (half[0] - size), r.uniform(-0.10, 0.12) * half[1], middle + math.sin(a) * (half[2] - size * 0.94)), size, scallop))
     lean = r.uniform(-0.08, 0.08)
     big = r.choice((-1, 1))
-    for side, k, low in ((big, r.uniform(0.40, 0.46) if level else r.uniform(0.48, 0.56), 0.12), (-big, *((0.38, 0.14) if level else (r.uniform(0.32, 0.40), 0.42)))):
+    for side, k, low in ((big, r.uniform(0.40, 0.46) if level else r.uniform(0.48, 0.56), 0.12), (-big, *((0.38, 0.14) if level else (r.uniform(0.38, 0.45), 0.40)))):
         size = k * half[0]
         out.append(Mass(r, ((side * (0.40 if level else 0.30) + lean) * half[0], -0.42 * half[1], middle - low * half[2]), size, scallop))
+    if not level:
+        fill(out, half, middle)
+        # The heart behind them all: no sky through the crown, none over the trunk.
+        out.append(Mass(r, (0, 0.10 * half[1], middle - 0.27 * half[2]), 0.62 * half[0], scallop))
     return out
+
+
+def fill(all_, half, middle):
+    """Moves the masses so that, as the game sees them, they reach every side
+    of the egg: a crown always comes down to its trunk."""
+    seen = lambda m: m.at[2] + m.at[1] * DOWN / UP
+    round_ = UNIT / UP
+    for axis, where, size, want in ((0, lambda m: m.at[0], 1.0, (-half[0], half[0])), (2, seen, round_, (middle - half[2], middle + half[2]))):
+        first, last = min(all_, key=lambda m: where(m) - m.size * size), max(all_, key=lambda m: where(m) + m.size * size)
+        a, b = where(first), where(last)
+        to_a, to_b = want[0] + first.size * size, want[1] - last.size * size
+        for m in all_:
+            m.at[axis] += (to_a - a) + (where(m) - a) / (b - a) * ((to_b - b) - (to_a - a))
 
 
 def toward(a, b, t):
@@ -94,7 +112,7 @@ def tone(kind, p, way, crease, dab, half, middle, depth, seed):
     broad = wn.at(p[:, 0] * 100, p[:, 2] * 100, 42, seed + 1, 2) - 0.5
     t = way @ LIGHT * 0.62 + (p[:, 2] - middle) / half[2] * 0.30 + dab * 0.46 + broad * 0.30 - crease * 0.42
     deep = toward(body, shade * (0.70, 0.74, 0.82), depth)
-    return toward(toward(deep, body, smooth(-0.30, 0.12, t)), light, smooth(0.26, 0.62, t) * 0.92)
+    return toward(toward(deep, body, smooth(-0.30, 0.12, t)), light, smooth(0.17, 0.52, t) * 0.92)
 
 
 def ball(mass, others, kind, how, half, middle, seed, fine):

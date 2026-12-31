@@ -3,7 +3,7 @@
 # Paler than the lawn looks: blades shade one another, and the picture comes
 # out as bright as the lawn painted before it.
 # Grass from its shade to its light, and where it dries a little.
-GRASS_DEEP, GRASS, GRASS_LIT, GRASS_DRY = "#5fa351", "#90cd69", "#bbe67c", "#c9de7e"
+GRASS_DEEP, GRASS, GRASS_LIT, GRASS_DRY = "#72b55b", "#90cd69", "#bbe67c", "#c9de7e"
 SOIL = "#7d6a44"
 MOWN_DARK, MOWN_LIT = "#72ad4c", "#92c65c"
 

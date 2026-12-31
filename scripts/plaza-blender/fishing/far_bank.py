@@ -35,27 +35,34 @@ BUSHES = [
 LAMPS = (566, 1050, 1592, 2050)   # as they are seen (scene-frame.ts)
 REEDS = ((230, 74), (900, 88), (960, 70), (1985, 84), (2480, 72))
 CROWN, TRUNK = 150, 58            # px: the size the tree's two parts are built at
+DEEP = 17                         # px of the trunk that its crown hides
+SLIM = 0.66                       # how thin a trunk is seen from over here, to the Plaza's own
 
 
 class Woods:
-    """One mesh for each kind of tree, stood again and again."""
+    """The far side's trees: `own` crowns for those on the lawn, and one for
+    each kind, stood again and again, on the hills."""
 
     def __init__(self):
         self.crowns, self.trunk = {}, tree.trunk_mesh(TRUNK, "0", 3)
         self.pines = [nature.pine(40 + i, ("#4f8a5a", "#3b7150", "#6ba565"), "#6b4a33", tip="#9cc77a") for i in range(3)]
 
-    def stand(self, r, at, px, kind, wide):
+    def stand(self, r, at, px, kind, wide, own=""):
         """`wide` px across where one px is `px` units."""
         turn = r.uniform(0, math.tau)
         if kind == "pine":
             k = wide * px / 0.98
             kit.stand(self.pines[int(r.integers(3))], at, k, turn, index=THING)
             return
-        if kind not in self.crowns:
-            self.crowns[kind] = tree.crown_mesh(kind, CROWN, 7 + len(self.crowns))
+        if kind + own not in self.crowns:
+            crown = tree.crown_meshes(kind, CROWN, own or "7", fine=0.5)[0]
+            # How high over the trunk's foot it sits: its underside round the trunk.
+            under = min(v.co.z for v in crown.vertices if abs(v.co.x) < 0.09 and abs(v.co.y) < 0.12)
+            self.crowns[kind + own] = crown, (TRUNK - DEEP) / UP - under
+        crown, up = self.crowns[kind + own]
         k = wide * px * UNIT / CROWN
-        kit.stand(self.trunk, at, k, turn, index=THING)
-        kit.stand(self.crowns[kind], (at[0], at[1], at[2] + (TRUNK - 14) / UP * k), k, r.uniform(-0.6, 0.6), index=THING, mirror=bool(r.integers(2)))
+        kit.stand(self.trunk, at, (k * SLIM, k * SLIM, k), turn, index=THING)
+        kit.stand(crown, (at[0], at[1], at[2] + up * k), k, r.uniform(-0.6, 0.6), index=THING, mirror=bool(r.integers(2)))
 
 
 def lawn():
@@ -70,7 +77,7 @@ def lawn():
 def hills(woods, r):
     """Two ranges of woods behind the meadow: real trees, paled by the haze."""
     # its distance, the row of its crest, how much that wanders, its trees' px
-    for y0, crest, wander, wide, many in ((30, 74, 16, 44, 300), (52, 128, 22, 26, 700)):
+    for y0, crest, wander, wide, many in ((30, 84, 16, 44, 300), (52, 162, 24, 26, 800)):
         s = kit.Shape(f"hill{y0}")
         top = lambda c: crest + wander * (math.sin(c / 330 + y0) + 0.5 * math.sin(c / 142 + 2 * y0))
         s.use(kit.hue("#4c7f45", second="#6a9a52", rough=1, mottle=0.3, grain=2, worn=0, vary=0))
@@ -121,11 +128,12 @@ def build():
     cobbles(r)
     for x, kind, wide, up in TREES:
         at, px = on_lawn(seen(x), up)
-        woods.stand(r, at, px, kind, wide)
+        woods.stand(r, at, px, kind, wide, own=str(x))
     for x, kind, wide, up in BUSHES:
         at, px = on_lawn(seen(x), up)
         k = wide * px
-        kit.stand(bush.bush_mesh(kind, str(x), 0.8), at, k / 0.8, index=THING)
+        for mesh in bush.bush_meshes(kind, str(x), 0.8):
+            kit.stand(mesh, at, k / 0.8, index=THING)
     post = lamp.lamp_mesh()
     for x in LAMPS:
         at, px = on_lawn(x, 12)
@@ -135,5 +143,5 @@ def build():
         kit.stand(waterside.reeds(f"farReeds{x}", 1.1, 1.0, 9, x), at, tall * px, index=LITTLE)
     at, px = on_water(1445, 352)
     boat = kit.Shape("boat", 4)
-    things.hull(boat, 1.0, 0.34, 0.17, "#4a7fd0", wood="#3a66b4", planks=2, at=(0, 0, -0.03))
+    things.hull(boat, 1.0, 0.34, 0.17, "#4a7fd0", wood="#3a66b4", planks=2, at=(0, 0, -0.03), faded="#6d9ae0", worn=0.15)
     kit.stand(boat.mesh(), at, 120 * px, 0.12, index=THING)
