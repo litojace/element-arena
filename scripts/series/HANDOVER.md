@@ -1049,6 +1049,7 @@ Push each finished part at once. Shot numbers are those of
   change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
-- **Next:** the sound, every check over the whole film,
-  and one low-size moving cut to the coordinator. The full render only after
-  their yes.
+- **Next** (30 December, 6:40 PM PT): the full film is made
+  (`renders/ep1-final.md`), with the one-size chestnut. The coordinator looks at
+  it, then the owner; after the owner's yes the coordinator moves
+  `claude/series-ep1-final` to it. Nothing else is open or running.
