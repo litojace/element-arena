@@ -116,8 +116,9 @@ ${curtain("M194 118H266Q276 250 303 350H196Z")}${curtain("M482 118H554L552 350H4
 <path d="M${cord.x0} ${cord.y}Q940 ${cord.y + 2 * cord.sag} ${cord.x1} ${cord.y}" fill="none" ${K} stroke-width="3"/>
 ${flags.map(({ x, y, color }) => `<path d="M${n(x - 22)} ${n(y)}h44l-22 47Z" fill="${FLAG_FILL[color]}" ${K} stroke-width="3" stroke-linejoin="round"/>`).join("")}
 ${clock(room.clock.x, room.clock.y, room.clock.r)}
-<rect x="912" y="158" width="206" height="160" fill="#c99a62" ${K} stroke-width="6"/><rect class="wo2" x="1192" y="236" width="260" height="12" ${K} stroke-width="3"/>
+<rect x="912" y="164" width="206" height="158" fill="#c99a62" ${K} stroke-width="6"/><rect class="wo2" x="1192" y="236" width="260" height="12" ${K} stroke-width="3"/>
 <rect class="wo" ${WIDE} y="460" height="${Y1 - 460}"/><path d="M${X0} 460H${X1}" ${K} stroke-width="5"/>
+<path d="M1534 244L1652 238 1660 466H1566V300Z" fill="#4a86a4" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M1555 289H1627L1636 331H1563Z" fill="#22304f" ${K} stroke-width="3"/><path d="M1584 388h44v44h-44Z" class="wo2" ${K} stroke-width="3"/>
 <ellipse cx="${rug.x}" cy="${rug.y}" rx="${rug.rx}" ry="${rug.ry}" fill="#c4614f" ${K} stroke-width="5"/><ellipse cx="${rug.x}" cy="${rug.y}" rx="${n(rug.rx * 0.9)}" ry="${n(rug.ry * 0.88)}" fill="#e8d3a6"/>`;
 }
 

@@ -13,7 +13,7 @@ from . import palette as P
 
 _clock = places("club")["clock"]
 CLOCK, CLOCK_ROUND = (_clock["x"], _clock["y"]), _clock["r"]
-BOARD = (912.0, 1118.0, 158.0, 318.0)
+BOARD = (912.0, 1118.0, 164.0, 322.0)
 SHELF = (1192.0, 1452.0, 238.0)  # from, to, the row of its top
 PENNANT = (-300.0, -150.0, 160.0, 278.0)
 DARTS, DARTS_ROUND = (1772.0, 226.0), 44.0
@@ -181,7 +181,7 @@ def cup(u, row):
     s.use(P.brass())
     s.lathe([(11, 10.5), (10, 13), (4.2, 17), (3.6, 24), (6, 28), (15, 37), (18.5, 50), (19, 62), (20.6, 63.5), (19, 65), (17.6, 63), (17, 50), (12, 38), (0.3, 33)], 44, close=False)
     for side in (-1, 1):
-        s.tube([(side * (17.5 + 10.5 * math.sin(a)), 0, 48 + 10.5 * math.cos(a)) for a in [0.25 + k / 14 * 2.55 for k in range(15)]], 1.9, 10)
+        s.tube([(side * (17.5 + 10.5 * math.sin(a)), 0, 48 + 10.5 * math.cos(a)) for a in [0.05 + k / 16 * 3.25 for k in range(17)]], 1.9, 10)  # both ends in the cup
     s.use(P.plain("#fdf3dc", worn=0)).slab(star(8, 0, 51), -19.8, -16)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

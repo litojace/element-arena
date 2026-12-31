@@ -42,8 +42,8 @@ def braid(s, r, tone):
 
 def build():
     s = Shape("rug", 4)
-    under = P.cloth("#a88a5e")
-    s.use(under).lathe([(ROUND - 0.01, 0.001), (ROUND - 0.02, 0.010), (0.01, 0.010)], 96, (0, MIDDLE, 0))
+    # What shows between the braids, its edge under the rim's own red.
+    s.use(P.cloth("#8f5a43")).lathe([(ROUND - 0.045, 0.001), (ROUND - 0.05, 0.010), (0.01, 0.010)], 96, (0, MIDDLE, 0))
     for r, colour in rings():
         braid(s, r, P.cloth(colour, mottle=0.10))
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

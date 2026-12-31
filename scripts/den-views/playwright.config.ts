@@ -10,6 +10,7 @@ import visual from "../../tests/visual/playwright.config";
  *
  * `DENS=club,roof`, `SIZES=667x375` and `PARTY=1,4` take some; `BARE=1`
  * hides everything but the den, and `WHOLE=1` also saves each whole drawing.
+ * `DPR=2` for pictures somebody else will look at.
  */
 export default defineConfig({
   ...visual,
@@ -19,6 +20,7 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: "list",
+  use: { ...visual.use, deviceScaleFactor: Number(process.env.DPR ?? 1) },
   outputDir: "../../test-results/den-views",
   webServer: { ...visual.webServer!, cwd: "../.." } as any,
 });

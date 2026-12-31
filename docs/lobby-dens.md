@@ -333,14 +333,16 @@ never paints one (8 Dec 2026).
 ## Painted layers
 
 The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
-courts. Clubhouse was the pilot, painted by hand (below); the owner
-approved it and asked for the rest at once ("quá đẹp luôn, triển khai liền
-cho những DEN còn lại"), so the other seven are painted on their own.
+courts. Clubhouse was the pilot, painted by hand; the owner approved it and
+asked for the rest at once ("quá đẹp luôn, triển khai liền cho những DEN còn
+lại"), so the other seven are painted on their own. The Clubhouse is modeled
+in Blender since ("Dens modeled in Blender", below); the rest of this section
+is about the seven.
 
 - **Every other den, painted on its own** (`autoPaint` in `paint-kit.ts`,
   called by `paint-build.ts` for a den with no `bake()` marks):
   the drawing is laid out once in a hidden box; its still pieces are
-  found and repainted like Clubhouse's props, neighbours together as one
+  found and repainted as props (below), neighbours together as one
   picture (no bigger than 760 × 440), the insides of a swaying group
   painted within it so it still sways. Whatever the Lobby moves or reads
   by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
@@ -388,15 +390,7 @@ cho những DEN còn lại"), so the other seven are painted on their own.
 
 - **What is painted:** a den's still surfaces, with the courts' brush
   (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
-  shadows down and to the right, the light from the upper left). Clubhouse
-  paints five pictures (`lobby-dens/paint/club.ts`): `oak`, the wainscot's
-  grain; `wall`, the paper's mottle and the wall's light and shade (the
-  window's spill, the lamp's glow, each prop's soft shadow, the rail's
-  shade); `floor`, oak planks with grain, knots, seams and joints;
-  `light`, over the rug and under the props (the sun through the
-  window's four panes, the lamp's pool, the rug's soft edge, each standing
-  prop's cast shadow); and `view`, the landscape through the window
-  (owner, 8 Dec: more detailed and real), baked at twice the density.
+  shadows down and to the right, the light from the upper left).
 - **Painted props** (owner, 8 Dec: the props still looked drawn with a
   thick, stiff pen; paint everything): every still prop is wrapped in
   `bake(name, markup)` (`kit.ts`). The painting script (above) measures
@@ -404,12 +398,7 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   `bakeMarkups` (`paint-kit.ts`) repaints it into a picture: the same
   shapes, their ink thinned to a warm brown hairline, a soft shade inside
   the edges facing away from the light and a soft light inside those facing
-  it, a gentle fall of light across it and a faint grain. Clubhouse bakes
-  32: the window frame, sill, cactus and mug; each curtain; the rod; the
-  cord and each flag; the clock's face; the cork board and its notes; the
-  shelf; the arcade; the lamp; the skateboard; the frame; the plant's pot
-  and leaves; the beanbag, comic and can; the socket; the wainscot; the
-  rug. The ink markup is what shows until the den's pictures have loaded.
+  it, a gentle fall of light across it and a faint grain. The ink markup is what shows until the den's pictures have loaded.
 - **What still moves:** a swaying curtain, flag or leaf is its picture
   inside its moving group, so it sways as before; the clock's hands, the
   arcade's blinking screen and coin slot, the dust and the drifting cloud
@@ -430,10 +419,7 @@ cho những DEN còn lại"), so the other seven are painted on their own.
 - **Baked once, at a phone's density:** one device px per drawing unit
   (`paintScale()`; 844×390 at 3× asks for 1.6, and every edge that has to
   be sharp stays drawn in the SVG). Soft layers (`soft`) bake at half
-  that, a small close-up one (`dense`) at more. Clubhouse's pictures come
-  to about 3.9 million pixels, layers and props (the props at 1.25 times
-  the den's density; the wainscot and the rug at 0.75). What painting
-  costs, and why it is not done in the game: "Painted when the game is
+  that, a small close-up one (`dense`) at more. What painting costs, and why it is not done in the game: "Painted when the game is
   built", above.
 - **In a battle it costs nothing:** the pictures are static images inside
   the den, which leaves the page during a match; no CSS rule was added.
@@ -486,9 +472,53 @@ pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
   two dim light strips. Beach, thatch tied to thin battens over bamboo
   rafters, each crossing lashed.
 - **Quiet under the top bar:** each darkens the nearer it comes.
-- The Clubhouse's and the Locker Room's walls simply run on up; the Rooftop
-  has its sky. `tests/unit/den-ceilings.test.ts` holds each picture to all the
+- The Clubhouse's is modeled with its room (below); the Locker Room's wall
+  simply runs on up; the Rooftop has its sky. `tests/unit/den-ceilings.test.ts` holds each picture to all the
   camera can show.
+
+## Dens modeled in Blender
+
+With four fighters the Clubhouse's wall ran up without end (owner, 31 Dec
+2026: "tường nhà nhìn vậy cao quá, chắc cắt bớt rồi thêm trần nhà"), and the
+owner asked for every den to be remade in Blender, as the story's scenes and
+the courts are. A modeled den is one real room, modeled and lit by scripts,
+painted over with the comic's brush and shipped as pictures like the rest;
+its moving pieces stay live in the Lobby. The Clubhouse is the first.
+
+- **`scripts/den-blender/`** makes the pictures. `room.py` is the drawing's
+  own perspective as a real camera (the eye on the floor lines' vanishing
+  point, y 369; the wall's foot at y 460), so a thing is placed by where it
+  shows: `across(u)`, `up(row)`, `floor(u, row)`. `render.py` renders,
+  `paint_den.py` paints over, and a den's folder (`club/`) holds its model:
+  `shell` (walls, ceiling, floor), `window`, `outdoors`, `on_the_wall`,
+  `furniture`, `rug`, `soft` (what moves), `light`, `air`, `pictures`. The
+  brush and the materials are the story's: `scripts/comic-blender` and
+  `scripts/trail-blender`, found by `comickit.py` (`COMIC_KIT` points at
+  another copy).
+- **`lobby-dens/modeled/<den>.json`** holds what the model and the Lobby
+  share: each picture's place, the clock, the rug, the cord. Both read it, so
+  the clock's hands sit on the modeled face. A den with this file is a
+  modeled one: `paint-build.ts` fills its slots with
+  `painted/<den>/den-<den>-<name>.webp` and paints nothing itself.
+- **To change one:** edit its scripts, run
+  `PYTHON=<venv>/bin/python npx tsx scripts/den-blender/make.mts club`, then
+  the den painter (`scripts/den-paint`) for its markup and thumbnail, and
+  commit `painted/`. `tests/unit/den-modeled.test.ts` fails when the scripts
+  have changed since. `render.py <work> club --look x0,x1,y0,y1 --scale 2`
+  shows one corner in half a minute.
+- **A moving piece lays no shade in the room's picture.** A curtain, a flag
+  and the plant's leaves are left out of every other picture's render, and
+  each carries its own soft shadow (`Shade`), which moves with it. The
+  curtains' shape in the sun's patch comes from boards outside the window
+  that nobody sees (`in_the_sun`).
+- **No pen on the floor and the ceiling** (kind `GROUND`): at that slant the
+  brush takes their own fall for a crease and inks everything beyond a
+  straight line across the room. Their seams are in the light.
+- **Bands:** the still room is cut at the crown and just above the rug, so
+  the ceiling, seen only from afar, is kept at 0.75 px a unit, the wall at
+  1.25 and the floor at 1.
+- **In ink** (a slow start, offline) the drawing shows a flat room with the
+  same window, curtains, flags, clock and rug (`flatRoom` in `dens/club.ts`).
 
 ## The camera
 
