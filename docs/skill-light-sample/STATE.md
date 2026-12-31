@@ -32,6 +32,13 @@ time on this branch, +28% included, came from a method that was off by up to
 | Level, squad                               | With the budget | Without | Error | Area drawn: off, with, without (screens) |
 | ------------------------------------------ | --------------- | ------- | ----- | ---------------------------------------- |
 | High: Astrabun, Mossloth, Mystowl, Lumoth  | +4.5%           | +20.0%  | ±0.3% | 0.06, 0.29, 0.87                         |
-| High: Pyranda, Cindrake, Terradon, Sunbara | running         |         |       |                                          |
-| Low: Astrabun, Mossloth, Mystowl, Lumoth   | running         |         |       |                                          |
-| Low: Pyranda, Cindrake, Terradon, Sunbara  | running         |         |       |                                          |
+| High: Pyranda, Cindrake, Terradon, Sunbara | -0.5%           | +14.8%  | ±0.2% | 0.27, 0.55, 1.34                         |
+| Low: Astrabun, Mossloth, Mystowl, Lumoth   | +5.7%           | +6.4%   | ±1.1% | 0.04, 0.25, 0.29                         |
+| Low: Pyranda, Cindrake, Terradon, Sunbara  | +0.6%           | +1.0%   | ±0.8% | 0.17, 0.43, 0.50                         |
+
+Checks at the budget: unit and integration 23,598 passed, 1 skipped;
+battle-performance and graphics-quality 7 of 7 (light off, the default);
+match-nothing-loads with light on 13 of 13. effect-budget: 4 of 5 the first
+time; "four heavy kits" said a fighter had not cast every move. It then passed
+in all 13 repeats of the free-for-all tests, and in 8 on the code before the
+budget. Cause not found. The rest of the visual suite was not run.
