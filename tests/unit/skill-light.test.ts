@@ -204,6 +204,38 @@ describe("the light of moves", () => {
     }
   });
 
+  it("stays under Voltkit's cloud, which has light of its own", () => {
+    setLightsOn(true);
+    const { kit, scene, fx, ability, color } = lightOf("thunderstorm"),
+      // How low its base ever hangs over a mark (thunderstorm.ts, LOW).
+      cloud = 100 - 165;
+    let top = Infinity;
+    fx.glow = (_x, y, r, _color, _alpha, onFloor, stretchY = 1) => {
+      if (!onFloor) top = Math.min(top, y - r * stretchY);
+    };
+    const shot: Shot = (_ms, draw) => {
+      for (let k = 0; k <= 1; k += 0.05) draw(k);
+    };
+    kit.cast.thunderstorm(scene, ability, 100, 100, 0, color, shot);
+    const born = fx.time / 1000,
+      zone: Zone = {
+        ...{ id: 7, owner: "me", x: 100, y: 100, radius: 90, born },
+        ...{ until: born + ability.duration, nextTick: 0, ability, color },
+      };
+    for (let t = 0; t < ability.duration; t += FRAME / 1000) {
+      fx.time = (born + t) * 1000;
+      kit.zone.thunderstorm(
+        { scene } as never,
+        zone,
+        t / ability.duration,
+        born + t,
+      );
+      drawLetGo(scene);
+    }
+    expect(top).toBeLessThan(100);
+    expect(top).toBeGreaterThan(cloud);
+  });
+
   it("shines only at moments its move is drawn at", () => {
     const own = Object.assign({}, ...Object.values(CHAMPION_FX)),
       drawn = (id: string, moment: string) =>
