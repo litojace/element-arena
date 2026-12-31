@@ -130,9 +130,27 @@ On `claude/series-do-not-open-ep3`; read on 30 Dec, not merged or tried here.
   files of episode 3: `cast/roof-actors.ts`, `clips/film-clip.mts`,
   `plan/cut.ts`, `roof-stage.ts`, `roof/roof.ts`.
 
+## Take first: this episode's things as solid models
+
+From the Blender desk (30 Dec), on `claude/series-ep1-arms-1798453`; how to use
+them is in its `scripts/series/props-3d/README.md`. Not merged here, and none has
+been in a shot or in motion yet. If one looks wrong there, send the desk the shot.
+
+| Thing                      | Model                                                  | Replaces or mends here                                                                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Door, frame, bell and cord | `loneDoor({ open, swings, cord })` at the map's `DOOR` | Its thickness. Two halves, `"behind"` and `"before"`, round who is in the doorway. The bell swings about its hook; ours turns the bracket too. While Voltkit pulls, `cord: "held"`: draw the cord from the grip `clapper` to the mitt |
+| Bobble hat                 | `knitHat(stretched)`, `knitHatWorn({ z, x })`          | The hat's size in 48 and 57: alone it is 0.6 of its size on the head and stretches from 0 to 1; worn, it slips and is pushed straight                                                                                                 |
+| Block of ice, sandwich     | `iceBlock(melted)` 0 to 1, `sandwich(bites)` 1 or 2    | The sandwich has grips for both fins                                                                                                                                                                                                  |
+| Birthday hat               | `"birthday-hat"`, `-standing`, `-lying`, `-crumpled`   | Its whole brim                                                                                                                                                                                                                        |
+| Bag of chestnuts           | `"nut-bag"`                                            | The bag of 24 and 27, and the one by the flame from 44 on                                                                                                                                                                             |
+
+- Mat, shadows, frost, puddle and the reflection in the water stay our drawings.
+  The models have plain day's colors: our night goes over them.
+- Paint a picture once and keep it: most take 0.2 to 0.7 s, the ice block 1.4 to 4.
+
 ## Next step
 
-Wait for the lead. First episode 3's mends, then the Fireside Knit and the other points under "New while
+Wait for the lead. First episode 3's mends and the solid models, then the Fireside Knit and the other points under "New while
 it rests". Then, in the new way: a moving draft of the whole cut from
 these clips, and its scenes one by one. Before that, draw the shots under
 "Changed, not drawn since" and the five that weren't looked at, one run at a
