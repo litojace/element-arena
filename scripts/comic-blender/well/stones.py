@@ -131,8 +131,8 @@ def sea():
     d = np.hypot(x, y) / RADIUS
     wx, wy = x + (wn.at(x, y, 0.22, 73, 3) - 0.5) * 0.24, y + (wn.at(x, y, 0.22, 74, 3) - 0.5) * 0.24
     net = smooth(0.030, 0.006, plates(wx, wy, 0.21, 79)[0]) * smooth(0.40, 0.62, wn.at(x, y, 0.30, 75, 2))
-    col = mix(rgb("#2f9fbd"), rgb("#1a6590"), smooth(0.1, 0.95, d))
-    col = mix(col, rgb("#93e4e0"), net * 0.60)
+    col = mix(rgb("#0fa0c8"), rgb("#08659a"), smooth(0.1, 0.95, d))
+    col = mix(col, rgb("#7fe2ea"), net * 0.60)
     lap = 0.955 + (wn.at(x, y, 0.10, 76, 3) - 0.5) * 0.09
     col = mix(col, rgb("#f4f8ee"), smooth(0, 0.03, d - lap) * 0.9)
     z = BRIM + 0.003 * net + 0.012 * smooth(0, 0.03, d - lap)
