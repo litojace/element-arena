@@ -37,21 +37,35 @@ const horn = (p: BodyPaint, n: number) =>
   );
 /**
  * The hood: a dragon's brow over its own, scaled, a ridge of plates up its
- * middle. Drawn about x 50, squeezed and leaned as the head turns.
+ * middle. Drawn about x 50 for each view: `edge`, round the face from the
+ * near cheek to the far one, and `rest`, back over the head. From the side
+ * it is open in front, as a hood is, not a flap before the eye.
  */
 const HOOD: Record<
   "front" | "front3q" | "side",
-  { x: number; k: number; lean: number }
+  { x: number; k: number; lean: number; edge: string; rest: string }
 > = {
-  front: { x: 50, k: 1, lean: 0 },
-  front3q: { x: 47.4, k: 0.98, lean: -5 },
-  side: { x: 50, k: 0.9, lean: -10 },
+  front: {
+    ...{ x: 50, k: 1, lean: 0 },
+    edge: "M70.6 58C70 48.6 62 45.6 50 50.4C38 45.6 30 48.6 29.4 58",
+    rest: "C29.4 62 25.6 63 24.4 58C21 42 32 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
+  },
+  front3q: {
+    ...{ x: 47.4, k: 0.98, lean: -5 },
+    edge: "M70.6 58C70 47 61 43.6 44 48.4C36 43 28 45.4 27 55",
+    rest: "C26.6 59 23.8 59.6 23.4 55C21 41 32 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
+  },
+  side: {
+    ...{ x: 50, k: 0.9, lean: -10 },
+    edge: "M70.6 58C70 47.6 61 43.4 46 43.4C38 43.4 32 44 27.4 48",
+    rest: "C25.4 49.4 24.4 48 25 46C28 34 37 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
+  },
 };
 function hood(p: BodyPaint, view: "front" | "front3q" | "side") {
-  const { x, k, lean } = HOOD[view];
+  const { x, k, lean, edge, rest } = HOOD[view];
   const m = 50 + lean;
   const c = lit(p.c.body, 0.06);
-  const d = `M24.4 58C21 42 32 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58C70 48.6 62 45.6 ${m} 50.4C${38 + lean * 0.3} 45.6 30 48.6 29.4 58C29.4 62 25.6 63 24.4 58Z`;
+  const d = edge + rest;
   const plate = (px: number, py: number, w: number, h: number) =>
     `<path d="M${f(px - w)} ${f(py)}Q${f(px - w * 0.7)} ${f(py - h * 0.6)} ${f(px + 1)} ${f(py - h)}Q${f(px + w * 0.8)} ${f(py - h * 0.5)} ${f(px + w)} ${f(py)}Q${px} ${f(py + h * 0.26)} ${f(px - w)} ${f(py)}Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
     stroke(
@@ -81,11 +95,7 @@ function hood(p: BodyPaint, view: "front" | "front3q" | "side") {
         c,
         scales(p, [22, 34, 78, 62]) +
           shade([42, 42, 30, 24], deep(p.c.accent), 0.4) +
-          stroke(
-            `M70.6 58C70 48.6 62 45.6 ${m} 50.4C${38 + lean * 0.3} 45.6 30 48.6 29.4 58`,
-            p.c.body2 ?? c,
-            4,
-          ) +
+          stroke(edge, p.c.body2 ?? c, 4) +
           oval(37, 33.6, 5, 2.2, "#fff", 0.5, -28),
       ) +
       ridge,

@@ -92,6 +92,10 @@ function ruff(p: BodyPaint, view: BodyView) {
   const at = spotOn(view, { x: 50, y: 75.6, rx: 25.6, ry: 0, tip: 4 });
   const tufts = ring(at, 13, 8)
     .filter((s) => s.z > -0.12)
+    // In profile it dips in front, under the mouth.
+    .map((s) =>
+      view === "side" ? { ...s, y: s.y + Math.max(0, 50 - s.x) * 0.2 } : s,
+    )
     .sort((a, b) => a.x - b.x);
   // One fluff: its outline first, then every tuft over it.
   const tuft = (s: { x: number; y: number; wide: number }, grow: number) => {

@@ -116,7 +116,7 @@ const draw: LookDraw = (p, view) => {
         onRim: stars,
       },
     },
-    hat: at && put(hat(p, view), at.x, at.y, { sx: at.k }),
+    hat: at && put(hat(p, view), at.x, at.y - 1.2, { sx: at.k }),
   };
 };
 export const bubbleWizard: SkinLook = { draw, hatAt: HAT_AT };
