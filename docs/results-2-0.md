@@ -203,13 +203,13 @@ open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for with
   the story's gentle face (`AT_REST`), eyes open and blinking, for the
   everyday brows of a Wombolder or a Halcyra are stern. Its pictures are made
   with the stage (`endingAssets`), never in a fight.
-- **A loss:** its beaten moment, then a smaller wave of two strokes, seldomer,
-  with the gentle face throughout, never the happy one, and its head a little
-  low.
+- **A loss:** as it was. Its beaten moment is still by itself, and it doesn't
+  wave (owner, 31 Dec 2026: "thua nhìn được rồi mà đâu cần vẫy tay chào").
+- **A team** waves one after another, 0.4 s apart by place, not in step.
 - **A raid's win:** the team celebrates in the fight while the boss falls, so
   it comes on standing and waves. A victory scene still plays here, in full.
 - **A round's break** (4 s) and a match's last moment in the fight: the same
-  celebration once, then it only stands (`settles: "stands"`).
+  celebration once, then it only stands (`settles: { then: "stands" }`).
 - **What it waves with** (`FighterRig.wavesWith`): an arm that holds nothing
   up, better one drawn raised; a fin or a tentacle beats where it is; Mystowl,
   who has no arms, opens its wings.

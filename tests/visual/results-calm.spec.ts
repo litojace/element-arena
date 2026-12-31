@@ -65,7 +65,7 @@ async function changed(page: Page, watched = WATCHED) {
   return seen;
 }
 
-for (const name of ["duel-win", "duel-loss"])
+for (const name of ["duel-win"])
   test(`${name}: the champion stands on still feet and waves`, async ({
     page,
   }) => {

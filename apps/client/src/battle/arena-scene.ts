@@ -2793,7 +2793,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         fighting: live,
         victory,
         // Once, and it stands there until the next round or the results.
-        settles: "stands" as const,
+        settles: { then: "stands" as const },
       };
       const clone =
         serverPlayer.clone && this.readyRig({ ...p, id: `${p.id}:clone` });

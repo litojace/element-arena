@@ -1,9 +1,10 @@
 /**
  * A finished match, for as long as its results stay open: the champion's own
- * victory (or its beaten moment) plays once, whole; then it stands still and
- * only waves now and then (owner, 31 Dec 2026: "cho tướng làm hành động ăn
- * mừng xong rồi đứng yên vẫy tay thôi"). Only the results' stage asks for it
- * (AnimationPose.settles).
+ * victory plays once, whole; then it stands still and only waves now and then (owner, 31 Dec 2026: "cho tướng làm hành động ăn
+ * mừng xong rồi đứng yên vẫy tay thôi"). The results' stage asks for it, and a
+ * fight without the wave (AnimationPose.settles). A loser needs none of it: its
+ * beaten moment is still by itself (owner, same day: "thua nhìn được rồi mà đâu
+ * cần vẫy tay chào").
  *
  * Nothing here moves the body or the feet: the breathing, the blink and the
  * tail are the rig's own idle.
@@ -16,56 +17,22 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import type { StoryMood } from "../art/story-faces";
-import type { AnimationPose, AnimationState } from "./controller";
+import type { AnimationState, Settles } from "./controller";
 
-/** How a match can leave a champion, and how it waves after that. */
-interface Goodbye {
-  /** How long its moment plays before it settles (s). */
-  acts: number;
-  /** How much of that moment's pose it keeps for good. */
-  keeps: number;
-  /** How far the arm goes up, and swings to each side of that (radians). */
-  raised: number;
-  swing: number;
-  /** How many strokes to and fro, and how long one takes (s). */
-  strokes: number;
-  stroke: number;
-  /** How long it stands between two waves (s). */
-  rest: number;
-  /** Its face as it waves, and in between. */
-  waving: AnyMood;
-  resting: AnyMood;
-}
-/** The face of whoever stands there once the moment is over: open eyes under
- *  soft brows, where the everyday ones of a Wombolder or a Halcyra are stern
- *  after a win, and cross after a loss. */
+/** The face of whoever stands there once it has celebrated: open eyes under
+ *  soft brows, where the everyday ones of a Wombolder or a Halcyra are stern. */
 export const AT_REST: StoryMood = "gentle";
-const GOODBYES: Partial<Record<AnimationState, Goodbye>> = {
-  // (Every victory has told its story by then: champion-moves.ts.)
-  victory: {
-    acts: 2.3,
-    keeps: 0,
-    raised: 1.6,
-    swing: 0.35,
-    strokes: 3,
-    stroke: 0.8,
-    rest: 3.4,
-    waving: "happy",
-    resting: AT_REST,
-  },
-  // Smaller, slower and seldomer, and its head still a little low.
-  beaten: {
-    acts: 2.2,
-    keeps: 0.3,
-    raised: 1.2,
-    swing: 0.2,
-    strokes: 2,
-    stroke: 0.95,
-    rest: 4.4,
-    waving: AT_REST,
-    resting: AT_REST,
-  },
-};
+/** How long its celebration lasts before it settles (s). Every victory has
+ *  told its story by then: champion-moves.ts. */
+const CELEBRATES_S = 2.3;
+/** How far the waving arm goes up, and swings to each side of that (radians). */
+const RAISED = 1.6;
+const SWING = 0.35;
+/** How many strokes to and fro, how long one takes, and how long it stands
+ *  between two waves (s). */
+const STROKES = 3;
+const STROKE_S = 0.8;
+const REST_S = 3.4;
 /** From its last pose back to standing, and a breath before it waves (s). */
 export const SETTLE_S = 0.8;
 export const BREATH_S = 0.6;
@@ -86,42 +53,40 @@ export interface Ending {
   mood: AnyMood;
 }
 
-/** When it stands still again (s after `state` began), its moment over. */
-export function standsAt(state: AnimationState, scene = 0): number {
-  const acts = GOODBYES[state]?.acts ?? 0;
-  return Math.max(acts, state === "victory" ? scene : 0) + SETTLE_S;
-}
+/** When it stands still again (s after its victory began), after a victory
+ *  scene that lasts `scene` s, if it has one. */
+export const standsAt = (scene = 0) => Math.max(CELEBRATES_S, scene) + SETTLE_S;
 
 /**
- * Where the ending is, `t` seconds after `state` began; undefined for a state
- * no match ends in. `scene`: how long the victory scene it plays lasts (s),
- * which it celebrates to the end. `then`: whether it waves after that.
+ * Where the ending is, `t` seconds after `state` began; undefined for all but a
+ * victory. `scene`: how long the victory scene it plays lasts (s), which it
+ * celebrates to the end. `then`: whether it waves after that, and `turn`, how
+ * much later than the first of its team (s).
  */
 export function endingAt(
   state: AnimationState,
   t: number,
   scene = 0,
-  then: AnimationPose["settles"] = "waves",
+  { then, turn = 0 }: Settles = { then: "waves" },
 ): Ending | undefined {
-  const g = GOODBYES[state];
-  if (!g) return undefined;
-  const stands = standsAt(state, scene),
-    left = 1 - (1 - g.keeps) * ease(t, stands - SETTLE_S, stands),
-    own: AnyMood = state === "victory" ? "happy" : "beaten";
-  if (then === "stands") return { left, raised: 0, swung: 0, up: 0, mood: own };
-  const waved = UP_S + g.strokes * g.stroke + DOWN_S,
-    since = t - stands - BREATH_S,
+  if (state !== "victory") return undefined;
+  const stands = standsAt(scene),
+    left = 1 - ease(t, stands - SETTLE_S, stands);
+  if (then === "stands")
+    return { left, raised: 0, swung: 0, up: 0, mood: "happy" };
+  const waved = UP_S + STROKES * STROKE_S + DOWN_S,
+    since = t - stands - BREATH_S - turn,
     // It has the face it waves with on until the first wave is over.
-    into = since < 0 ? 0 : since % (waved + g.rest),
+    into = since < 0 ? 0 : since % (waved + REST_S),
     up = ease(into, 0, UP_S) * (1 - ease(into, waved - DOWN_S, waved)),
     // To and fro about the raised arm, starting and ending in the middle.
-    turn = Math.min(1, Math.max(0, (into - UP_S) / (g.strokes * g.stroke)));
+    done = Math.min(1, Math.max(0, (into - UP_S) / (STROKES * STROKE_S)));
   return {
     left,
     up,
-    raised: g.raised * up,
-    swung: g.swing * Math.sin(turn * g.strokes * 2 * Math.PI) * up,
-    mood: t < stands ? own : into < waved ? g.waving : g.resting,
+    raised: RAISED * up,
+    swung: SWING * Math.sin(done * STROKES * 2 * Math.PI) * up,
+    mood: into < waved ? "happy" : AT_REST,
   };
 }
 

@@ -649,7 +649,7 @@ export function beatenAssets(
     asset(id, dir, part, "beaten", look, render),
   );
 }
-/** The faces only a finished match shows: a loser's, and at rest. */
+/** The faces only a finished match shows: a loser's, and a winner's at rest. */
 export const endingAssets = (
   id: CharacterId,
   look: SkinLook | null,

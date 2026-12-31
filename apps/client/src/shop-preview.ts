@@ -84,9 +84,13 @@ export interface ShopPreviewHandle {
    * Holds one move from now on (a match's end: "victory" or "beaten"), from
    * the moment the rig is ready; undefined lets go. With Reduce motion it is
    * the move's settled pose, as one still frame. `from`: how far into the
-   * move it already is (s).
+   * move it already is (s); `turn`: how much later than its team's first it
+   * waves (s).
    */
-  hold(state: AnimationState | undefined, from?: number): void;
+  hold(
+    state: AnimationState | undefined,
+    at?: { from?: number; turn?: number },
+  ): void;
   /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
@@ -230,6 +234,7 @@ export function mountShopPreview(
   let held: AnimationState | undefined;
   /** How far into it that began (ms). */
   let heldFrom = 0;
+  let heldTurn = 0;
   const startHeld = () => {
     if (held) rig?.trigger(held, clock - heldFrom, Infinity);
   };
@@ -1036,7 +1041,7 @@ export function mountShopPreview(
         look: original ? {} : look,
         ambient: true,
         landed: ending,
-        settles: ending ? "waves" : undefined,
+        settles: ending ? { then: "waves", turn: heldTurn } : undefined,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,
@@ -1273,9 +1278,10 @@ export function mountShopPreview(
         syncLoop();
         return true;
       },
-      hold(state: AnimationState | undefined, from = 0) {
+      hold(state: AnimationState | undefined, { from = 0, turn = 0 } = {}) {
         held = state;
         heldFrom = from * 1000;
+        heldTurn = turn;
         rig?.controller.reset();
         startHeld();
         dirty = true;

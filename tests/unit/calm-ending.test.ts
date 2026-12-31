@@ -13,12 +13,11 @@ import { posedRig } from "../helpers/rig-scene";
 vi.mock("phaser", () => ({ default: {} }));
 
 /**
- * The results' stage: a champion celebrates (or sits in its loss) once, then
+ * The results' stage: a champion celebrates once, then
  * stands still and only waves (owner, 31 Dec 2026: the endless hop "nhìn như bị
  * giật kinh phong").
  */
-const STATES = ["victory", "beaten"] as const;
-type Held = (typeof STATES)[number];
+type Held = "victory" | "beaten";
 /** As long as anyone leaves the results open, in frames of a film (s). */
 const OPEN_S = 60;
 const times = (from: number, to: number, step = 1 / 30) =>
@@ -28,68 +27,44 @@ const times = (from: number, to: number, step = 1 / 30) =>
   );
 
 describe("a finished match's last pose", () => {
-  it.each(STATES)(
-    "plays its moment (%s) once and never starts again",
-    (state) => {
-      const left = times(0, OPEN_S).map((t) => endingAt(state, t)!.left);
-      expect(left[0]).toBe(1);
-      left.slice(1).forEach((k, i) => expect(k).toBeLessThanOrEqual(left[i]));
-      expect(left.at(-1)).toBeCloseTo(state === "victory" ? 0 : 0.3);
-    },
-  );
+  it("plays its moment once and never starts again", () => {
+    const left = times(0, OPEN_S).map((t) => endingAt("victory", t)!.left);
+    expect(left[0]).toBe(1);
+    left.slice(1).forEach((k, i) => expect(k).toBeLessThanOrEqual(left[i]));
+    expect(left.at(-1)).toBeCloseTo(0);
+  });
   it("lets a bought victory scene play to its end", () => {
     const scene = 3;
     for (const t of times(0, scene))
       expect(endingAt("victory", t, scene)).toMatchObject({ left: 1, up: 0 });
     expect(endingAt("victory", scene + SETTLE_S, scene)!.left).toBe(0);
   });
-  it.each(STATES)(
-    "takes a breath, waves, rests, and waves again (%s)",
-    (state) => {
-      const at = times(0, OPEN_S),
-        up = at.map((t) => endingAt(state, t)!.up > 0),
-        starts = at.filter((_, i) => up[i] && !up[i - 1]),
-        ends = at.filter((_, i) => !up[i] && up[i - 1]),
-        settled = at.find((t) => endingAt(state, t)!.left < 0.31)!;
-      expect(starts.length).toBeGreaterThan(3);
-      expect(starts[0]).toBeGreaterThanOrEqual(settled + BREATH_S - 0.4);
-      // Rests of a few seconds, longer than nothing and shorter than forgotten.
-      starts.slice(1).forEach((t, i) => {
-        expect(t - ends[i]).toBeGreaterThan(3);
-        expect(t - ends[i]).toBeLessThan(5);
-      });
-    },
-  );
-  it.each(STATES)("never jumps: no frame turns the arm far (%s)", (state) => {
+  it("takes a breath, waves, rests, and waves again", () => {
+    const at = times(0, OPEN_S),
+      up = at.map((t) => endingAt("victory", t)!.up > 0),
+      starts = at.filter((_, i) => up[i] && !up[i - 1]),
+      ends = at.filter((_, i) => !up[i] && up[i - 1]),
+      settled = at.find((t) => endingAt("victory", t)!.left < 0.31)!;
+    expect(starts.length).toBeGreaterThan(3);
+    expect(starts[0]).toBeGreaterThanOrEqual(settled + BREATH_S - 0.4);
+    // Rests of a few seconds, longer than nothing and shorter than forgotten.
+    starts.slice(1).forEach((t, i) => {
+      expect(t - ends[i]).toBeGreaterThan(3);
+      expect(t - ends[i]).toBeLessThan(5);
+    });
+  });
+  it("never jumps: no frame turns the arm far", () => {
     const arm = times(0, OPEN_S).map((t) => {
-      const e = endingAt(state, t)!;
+      const e = endingAt("victory", t)!;
       return e.raised + e.swung;
     });
     arm
       .slice(1)
       .forEach((a, i) => expect(Math.abs(a - arm[i])).toBeLessThan(0.2));
   });
-  it("waves smaller and seldomer after a loss, and is less merry", () => {
-    const wave = (state: Held) => {
-      const all = times(0, OPEN_S).map((t) => endingAt(state, t)!);
-      return {
-        high: Math.max(...all.map((e) => e.raised)),
-        wide: Math.max(...all.map((e) => e.swung)),
-        time: all.filter((e) => e.up > 0).length,
-        faces: new Set(all.map((e) => e.mood)),
-      };
-    };
-    const won = wave("victory"),
-      lost = wave("beaten");
-    expect(lost.high).toBeLessThan(won.high);
-    expect(lost.wide).toBeLessThan(won.wide);
-    expect(lost.time).toBeLessThan(won.time);
-    expect(won.faces).toContain("happy");
-    expect(lost.faces).not.toContain("happy");
-  });
   it("only stands, smiling, between two rounds of a fight", () => {
-    for (const t of times(standsAt("victory"), OPEN_S))
-      expect(endingAt("victory", t, 0, "stands")).toEqual({
+    for (const t of times(standsAt(), OPEN_S))
+      expect(endingAt("victory", t, 0, { then: "stands" })).toEqual({
         left: 0,
         raised: 0,
         swung: 0,
@@ -99,21 +74,25 @@ describe("a finished match's last pose", () => {
   });
   it("stands from the moment it says, a scene's end counted in", () => {
     for (const scene of [0, 3]) {
-      const at = standsAt("victory", scene);
+      const at = standsAt(scene);
       expect(endingAt("victory", at, scene)!.left).toBe(0);
       expect(endingAt("victory", at - 0.1, scene)!.left).toBeGreaterThan(0);
     }
   });
   it("never goes back to the everyday face, stern on some", () => {
-    const faces = (state: Held) =>
-      new Set(
-        times(standsAt(state), OPEN_S).map((t) => endingAt(state, t)!.mood),
-      );
-    expect(faces("victory")).toEqual(new Set(["happy", "gentle"]));
-    expect(faces("beaten")).toEqual(new Set(["gentle"]));
+    const faces = times(standsAt(), OPEN_S).map(
+      (t) => endingAt("victory", t)!.mood,
+    );
+    expect(new Set(faces)).toEqual(new Set(["happy", "gentle"]));
+  });
+  it("waves a turn later than the one beside it", () => {
+    const up = (t: number, turn: number) =>
+      endingAt("victory", t, 0, { then: "waves", turn })!.up;
+    for (const t of times(0, OPEN_S))
+      expect(up(t + 0.4, 0.4)).toBeCloseTo(up(t, 0), 6);
   });
   it("leaves every other state alone", () => {
-    for (const state of ["idle", "wave", "defeat", "hurt"] as const)
+    for (const state of ["idle", "wave", "defeat", "hurt", "beaten"] as const)
       expect(endingAt(state, 5)).toBeUndefined();
   });
 });
@@ -163,9 +142,9 @@ function movedBy(
     seen[what] ? Math.max(...seen[what]) - Math.min(...seen[what]) : 0;
 }
 
-describe.each(STATES)("standing on the results' stage after %s", (state) => {
+describe("standing on the results' stage after a win", () => {
   it.each(FIGHTER_IDS)("%s keeps its feet and body still, and waves", (id) => {
-    const moved = movedBy(id, state, "waves");
+    const moved = movedBy(id, "victory", { then: "waves" });
     // (Shadopus stands on tentacles, which ripple a little all day.)
     const ripple = id === "shadopus" ? 0.15 : 0.02;
     for (const foot of ["legL", "legR"]) {
@@ -189,12 +168,21 @@ describe.each(STATES)("standing on the results' stage after %s", (state) => {
 });
 
 it.each(FIGHTER_IDS)("%s stands still in a round's break", (id) => {
-  const moved = movedBy(id, "victory", "stands");
+  const moved = movedBy(id, "victory", { then: "stands" });
   // (A fin or a tentacle paddles all day.)
   const paddles = ["glacelle", "shadopus"].includes(id) ? 0.35 : 0.1;
   for (const arm of ["armL", "armR"])
     expect(moved(`${arm}.turn`), arm).toBeLessThan(paddles);
   expect(moved("root.y")).toBeLessThan(0.02);
+});
+
+// A loser's moment is still by itself, and stays as it was: it never waves.
+it.each(FIGHTER_IDS)("%s sits in its loss as before, and is still", (id) => {
+  const calm = movedBy(id, "beaten", { then: "waves" }),
+    before = movedBy(id, "beaten", undefined);
+  for (const what of ["root.y", "legL.y", "legR.y", "armL.turn", "armR.turn"])
+    expect(calm(what), what).toBe(before(what));
+  expect(calm("root.y")).toBeLessThan(0.5);
 });
 
 // The same measure on the ending as it was, so the one above means something.
