@@ -16,8 +16,11 @@ def rib():
     return hue("#ecd49a", second="#fff2cc", rough=0.4, mottle=0.08, worn=0.2, vary=0)
 
 
-def arch_at(turn, d):
-    return plan.at(plan.COLUMNS * math.cos(turn), d, plan.VAULT["foot"] + plan.VAULT["rise"] * math.sin(turn))
+AVENUE = dict(half=plan.COLUMNS, **plan.VAULT)    # half as wide, its foot, its rise
+
+
+def arch_at(turn, d, of=AVENUE):
+    return plan.at(of["half"] * math.cos(turn), d, of["foot"] + of["rise"] * math.sin(turn))
 
 
 def sheen(colour, strong, cover):
@@ -32,17 +35,18 @@ def sheen(colour, strong, cover):
     return m
 
 
-def stand(colour="#ffffff", strong=1.0, cover=0.16, ribs=plan.COLONNADE):
+def stand(colour="#ffffff", strong=1.0, cover=0.16, ribs=plan.COLONNADE, of=AVENUE):
+    point = lambda turn, d: arch_at(turn, d, of)
     turns = [math.pi * i / 40 for i in range(41)]
     s = Shape("ribs").use(rib())
     for i, d in enumerate(ribs):
-        s.tube([arch_at(t, d) for t in turns], 0.036, 8)
+        s.tube([point(t, d) for t in turns], 0.036, 8)
         if i + 1 < len(ribs):
-            s.tube([arch_at(t, (d + ribs[i + 1]) / 2) for t in turns], 0.016, 6)
+            s.tube([point(t, (d + ribs[i + 1]) / 2) for t in turns], 0.016, 6)
     ends = (ribs[0], ribs[-1])
     for k in range(1, ACROSS):
         t = math.pi * k / ACROSS
-        s.tube([arch_at(t, d) for d in ends], 0.026 if k == ACROSS / 2 else 0.011, 6)
+        s.tube([point(t, d) for d in ends], 0.026 if k == ACROSS / 2 else 0.011, 6)
     kit.stand(s.mesh(), (0, 0, 0), index=THING).visible_shadow = False
     # A pane here and there takes the light.
     g = Shape("panes", 9)
@@ -53,6 +57,6 @@ def stand(colour="#ffffff", strong=1.0, cover=0.16, ribs=plan.COLONNADE):
                 for k in range(ACROSS):
                     if g.rnd.random() < chance:
                         t0, t1 = math.pi * k / ACROSS, math.pi * (k + 1) / ACROSS
-                        g.add([arch_at(t0, half[0]), arch_at(t1, half[0]), arch_at(t1, half[1]), arch_at(t0, half[1])], [(0, 1, 2, 3)])
+                        g.add([point(t0, half[0]), point(t1, half[0]), point(t1, half[1]), point(t0, half[1])], [(0, 1, 2, 3)])
     o = kit.stand(g.mesh(), (0, 0, 0), index=GLASS)
     o.visible_shadow = o.visible_diffuse = o.visible_glossy = False

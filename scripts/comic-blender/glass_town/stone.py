@@ -111,12 +111,16 @@ def avenue(ends=plan.COLONNADE, d0=700):
     for i, d in enumerate(ends):
         for side in (-1, 1):
             column(side * plan.COLUMNS, d, seed=i)
-    u = plan.UNIT
-    (_, y0, z), (_, y1, _) = plan.at(0, d0, plan.TALL), plan.at(0, plan.END)
     for side in (-1, 1):
-        s = Shape("beam", side)
-        x = side * plan.COLUMNS / u
-        s.use(polished(0)).box((x, (y0 + y1) / 2, z + 48 / u), (0.36, y1 - y0, 96 / u), 0.012)
-        s.use(polished(1)).box((x, (y0 + y1) / 2, z + 88 / u), (0.44, y1 - y0, 22 / u), 0.010)
-        s.use(gilt()).box((x, (y0 + y1) / 2, z + 26 / u), (0.375, y1 - y0, 10 / u), 0.004)
-        kit.stand(s.mesh(), (0, 0, 0), index=THING)
+        beam(side * plan.COLUMNS, d0, plan.END, plan.TALL)
+
+
+def beam(x, d0, d1, tall):
+    """What a line of columns carries, a gilt line along it."""
+    u = plan.UNIT
+    (x, y0, z), (_, y1, _) = plan.at(x, d0, tall), plan.at(x, d1)
+    s = Shape("beam", x)
+    s.use(polished(0)).box((x, (y0 + y1) / 2, z + 48 / u), (0.36, y1 - y0, 96 / u), 0.012)
+    s.use(polished(1)).box((x, (y0 + y1) / 2, z + 88 / u), (0.44, y1 - y0, 22 / u), 0.010)
+    s.use(gilt()).box((x, (y0 + y1) / 2, z + 26 / u), (0.375, y1 - y0, 10 / u), 0.004)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)

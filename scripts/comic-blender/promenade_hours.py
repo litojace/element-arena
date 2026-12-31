@@ -64,3 +64,7 @@ SHADE = replace(GLARE, near=replace(GLARE.near, most=0.12, lift="#05080c", warm=
                 fill=("#b4c6dc", 0.62), sun=((-0.42, -0.78, -0.46), 1.5, "#fff0c4", 0.10))
 SHADE_DUSK = replace(AFTERGLOW, sky=replace(AFTERGLOW.sky, colours=("#1a2150", "#2c2f66", "#4e4180", "#86588e", "#c77a86", "#d99184"), glow_at=(1500, 520, 380), glow="#e09a8c"),
                      near=replace(NIGHT.near, most=0.12), fill=("#7f7cc8", 0.30), sun=((-0.3, -0.85, -0.42), 0.35, "#f0a0a0", 0.2), lit=True)
+# Inside the Atrium: the window's own light down the hall, dusk in the corners.
+ATRIUM = replace(NIGHT, sky=replace(NIGHT.sky, stars=420), near=replace(NIGHT.near, haze="#6a4a64", most=0.30, warm="#fff2e4", sun=(0.09, 0.06, 0.01), shade=(0.02, 0.0, 0.01), ink=(0.110, 0.060, 0.080), bloom=0.7),
+                 fill=("#d6d8d2", 0.80), sun=((0.0, -0.94, -0.34), 3.4, "#ffefd0", 0.12))
+ATRIUM_DOOR = replace(ATRIUM, near=replace(ATRIUM.near, most=0.0), fill=("#c8a890", 0.6), sun=((0.45, 0.75, -0.45), 1.8, "#ffd9a4", 0.2))
