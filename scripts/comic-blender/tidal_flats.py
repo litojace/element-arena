@@ -53,7 +53,7 @@ class Flats:
             d = np.hypot((x - cx) / a, (y - cy) / b) + (k.mid - 0.5) * 0.35
             z = z + h * smooth(1.0, 0.1, d)
         near = smooth(24, 9, y)
-        return (z + 0.007 * near * self.ripple(k) + (k.fine - 0.5) * 0.012 * near).astype(F)
+        return (z + 0.0045 * near * self.ripple(k) + (k.fine - 0.5) * 0.012 * near).astype(F)
 
     @staticmethod
     def hollow(k):
@@ -76,7 +76,7 @@ class Flats:
         damp = smooth(0.40, 0.62, wn.at(k.x / 2.6, k.y, 1.5, 411, 4))  # it dries in patches
         col = mix(col, rgb(P.SAND_WET), 0.34 + damp * 0.60)
         col = mix(col, rgb(P.SAND_DEEP), smooth(0.46, 0.64, wn.at(k.x / 3.0, k.y, 0.55, 412, 4)) * 0.62)
-        col = col * (0.88 + 0.20 * self.ripple(k)[..., None]) * (0.88 + 0.24 * grain[..., None])
+        col = col * (0.90 + 0.12 * self.ripple(k)[..., None]) * (0.92 + 0.14 * grain[..., None])
         return np.clip(col, 0, 1).astype(F), np.ones(k.x.shape, F)
 
     def grass(self, x, y, k):

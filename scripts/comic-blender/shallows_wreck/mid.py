@@ -69,7 +69,7 @@ def tide_left(p):
     things.strewn(p, spots)
 
 
-def grit(many=330):
+def grit(many=210):
     r = np.random.default_rng(37)
     for _ in range(many):
         yield float(r.uniform(-50, 3650)), float(6.25 + 9 * r.random() ** 1.6)
