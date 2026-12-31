@@ -96,7 +96,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [plain, no-deck, still-deck, low]
+        variant: [plain, no-deck, still-deck, no-crew]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

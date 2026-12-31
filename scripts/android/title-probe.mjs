@@ -10,7 +10,7 @@ const CSS = {
   plain: "",
   "no-deck": ".welcome-deck{display:none!important}",
   "still-deck": ".welcome-deck *{animation:none!important}",
-  low: "",
+  "no-crew": ".deck-crew{display:none!important}",
 };
 if (!(variant in CSS)) throw new Error(`title-probe: no variant "${variant}"`);
 const t0 = Date.now();
@@ -64,8 +64,7 @@ try {
   const view = await device.webView({ pkg: APP }, { timeout: 60_000 });
   const page = await within(30_000, view.page());
   say("connected");
-  const init = ({ css, low }) => {
-    if (low) localStorage.setItem("ea-graphics", "low");
+  const init = ({ css }) => {
     const put = () => {
       const style = document.createElement("style");
       style.textContent = css;
@@ -77,10 +76,11 @@ try {
     const tick = () => (window.__f++, requestAnimationFrame(tick));
     requestAnimationFrame(tick);
   };
-  const arg = { css: CSS[variant], low: variant === "low" };
+  const arg = { css: CSS[variant] };
   await within(20_000, page.addInitScript(init, arg));
   await within(40_000, page.reload({ waitUntil: "commit" }));
   say("reloaded as", variant);
+  let told = false;
   let frames = 0;
   while (Date.now() - t0 < 110_000) {
     await sleep(3000);
@@ -100,6 +100,29 @@ try {
     } catch (error) {
       seen = { error: String(error.message).split("\n")[0] };
     }
+    if (!told && seen.deck !== undefined) {
+      told = true;
+      say(
+        "facts",
+        JSON.stringify(
+          await within(
+            9000,
+            page.evaluate(() => {
+              const gl = document.createElement("canvas").getContext("webgl");
+              const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+              return {
+                effects: document.documentElement.dataset.uiEffects,
+                memory: navigator.deviceMemory,
+                cores: navigator.hardwareConcurrency,
+                renderer: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+                agent: navigator.userAgent,
+                files: performance.getEntriesByType("resource").length,
+              };
+            }),
+          ).catch((e) => String(e)),
+        ),
+      );
+    }
     say(JSON.stringify(seen), `+${(seen.f ?? frames) - frames} frames`, host());
     frames = seen.f ?? frames;
     if (host().startsWith("NO")) {
@@ -111,7 +134,12 @@ try {
     run("adb", "exec-out", "screencap", "-p");
     const alive = run("adb", "shell", "echo", "alive").trim();
     if (alive !== "alive") died = `adb: ${alive}`;
-    say(run("adb", "shell", "dumpsys", "meminfo", APP).split("\n").filter((l) => /TOTAL|Graphics|GL|EGL|Native Heap/.test(l)).join("\n"));
+    say(
+      run("adb", "shell", "dumpsys", "meminfo", APP)
+        .split("\n")
+        .filter((l) => /TOTAL|Graphics|GL|EGL|Native Heap/.test(l))
+        .join("\n"),
+    );
   }
 } catch (error) {
   died = String(error.message ?? error).split("\n")[0];
