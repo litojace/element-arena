@@ -23,6 +23,10 @@ for (const size of DEN_SCREENS) {
   test(`the dens at ${name}`, async ({ browser }) => {
     mkdirSync(out, { recursive: true });
     const { context, page } = await openLobbyAt(browser, size);
+    // "Pal joined your party!" would lie over the room.
+    await page.addStyleTag({
+      content: "#toast { display: none !important }",
+    });
     if (process.env.BARE)
       await page.addStyleTag({
         content: `.lobby-layer > :not(.lobby-backdrop), body > :not(:has(.lobby-backdrop)) { visibility: hidden !important }`,
