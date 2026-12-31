@@ -125,6 +125,11 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   Stand them at the wall's foot or on its top.
 - **Distances have round corners.** Water or damp colored by the larger of an x
   and a y distance gets a square corner; use the length of the two.
+- **What moves stays the client's.** The only life that moves on a duel court
+  is Lily Marsh's pond water (`water` in its `CourtArt`,
+  [water.md](water.md), "On a court"): a modeled court hands it on beside its
+  pictures, on High and Medium as before. Fireflies, dragonflies, birds and
+  rain have always been still, painted in the picture: paint them there.
 - **`modeled.json` conflicts at every merge of two courts.** Keep each court's
   line from its own branch, and both if both cut again.
 - **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
