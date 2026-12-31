@@ -6,6 +6,11 @@ muted). Nothing is filmed yet: filming waits for 2.0's final commit, with the
 new pets in, and both go out only once 2.0 is live. How the council works:
 [README](README.md).
 
+**Locked** (owner, 30 December: "Duyệt Shhh có boss"): concept 1, "Shhh.", with
+raid bosses in it. The yes to bosses is for this trailer; other boss Reels still
+wait for the owner's word. The finished films go to the owner before they are
+posted or sent to Apple.
+
 **The council recommends concept 1, "Shhh."** (67 points of 80 against 51).
 This round was run small: four agents held two seats each, so the two seats of
 a pair were not blind to each other. The facts below were read in the code and
@@ -149,11 +154,6 @@ play muted by default.
   pages say nothing about custom cameras. Safest for B: the game's own camera.
 - The pages have no rule about the word "free". The council leaves it out of B
   anyway: it can be read as a price.
-
-## Open for the owner
-
-- Raid bosses lead both concepts. The owner's word on boss Reels was "Khoan làm
-  reel boss"; saying yes to this trailer has to mean yes to bosses in it.
 
 ## Bản tiếng Việt
 
