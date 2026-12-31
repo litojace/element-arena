@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 GAP, BAR = 8, 34
-NAMES = {"today": "Today", "a": "A · flame claw", "a2": "A · clearer", "b": "B · flame bite"}
+NAMES = {"today": "Today", "a": "A · flame claw", "a2": "A1 · bold", "c": "A2 · lighter", "b": "B · flame bite"}
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
 
 

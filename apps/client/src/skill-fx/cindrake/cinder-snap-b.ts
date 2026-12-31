@@ -2,13 +2,13 @@ import type { Ability } from "@arena/shared";
 import type Phaser from "phaser";
 import { smoothstep } from "../../animation/fade-curves";
 import { flameTrail } from "../../fire/burning";
-import { fireTones, type FireTones } from "../../fire/tones";
-import { fxFor, type Fx } from "../../fx-engine";
+import { fireTones } from "../../fire/tones";
+import { fxFor } from "../../fx-engine";
 import type { Follow, Shot } from "../../fx-kits";
-import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { reachLine } from "./flame-stroke";
 import { singedBy } from "./singed-by";
+import { snapSpark } from "./snap-spark";
 
 /**
  * Cindrake · Cinder Snap: one bite of flame. Two fangs of painted fire run in
@@ -23,18 +23,6 @@ const LASTS = 220,
   SPARK = 14,
   /** Over the painted zones, under the fighters and every warning line. */
   DEPTH = -3.9;
-
-/** Four points of light, the long ones along the bite. */
-function spark(fx: Fx, at: Pt, way: number, size: number, t: FireTones) {
-  const star = (r: number) =>
-    Array.from({ length: 8 }, (_, i) => {
-      const far = r * (i % 2 ? 0.28 : i % 4 ? 0.7 : 1),
-        to = way + (i * Math.PI) / 4;
-      return { x: at.x + Math.cos(to) * far, y: at.y + Math.sin(to) * far };
-    });
-  fx.floorSolid.fillStyle(t.gold, 1).fillPoints(star(size), true);
-  fx.floorSolid.fillStyle(t.pale, 1).fillPoints(star(size * 0.6), true);
-}
 
 function bite(
   scene: Phaser.Scene,
@@ -74,7 +62,7 @@ function bite(
         turn: way + (side > 0 ? Math.PI : 0) - side * 0.34,
       });
     }
-    if (flash > 0.02) spark(fx, on(angle), angle, SPARK * flash, tones);
+    snapSpark(fx.floorSolid, on(angle), angle, SPARK * flash, tones);
   });
 }
 
