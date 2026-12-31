@@ -58,6 +58,7 @@ import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { mountBookList, type BookList } from "./book-list";
 import { comicWait } from "./comic-wait";
+import type { MapHeard } from "./map-tune";
 import type { ComicOpening } from "../comic/comic-screen";
 
 export interface WorldMapHooks {
@@ -71,6 +72,8 @@ export interface WorldMapHooks {
   /** The comic the player comes to next, to get ready while the page is
    *  idle (null: none; let go of the one before). */
   comesNext?(comicId: string | null): void;
+  /** The map drew an open chapter (map-tune.ts). */
+  shows?(heard: MapHeard): void;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
   /** The champion whose token walks the trail (else the chapter's lead). */
@@ -201,7 +204,20 @@ export function openWorldMap(
         ".wm-card .ui-btn.is-primary, [data-wm-tab][aria-pressed='true']",
       )
     )?.focus({ preventScroll: true });
+    sound();
     void readyNext();
+  }
+  /** What the map shows, for its tune. */
+  function sound() {
+    const status = picked()?.status;
+    // (A comic open over the map has its own say.)
+    if (status?.kind !== "open" || reading) return;
+    const next = nextStop(stopsOfPicked());
+    hooks.shows?.({
+      chapter: status.chapter.id,
+      trail: view.place === "trail",
+      waiting: next?.kind === "comic" ? next.id : null,
+    });
   }
   /**
    * The comic the map leads to next (or the one picked on the trail) is got

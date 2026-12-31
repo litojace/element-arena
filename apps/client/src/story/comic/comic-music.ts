@@ -1,86 +1,136 @@
 /**
- * The comic's song (ComicSong in comic-types.ts; owner, 21 Dec: "Nhạc từ
- * lúc KRUMP"): none under the opening's first panels, where the sour note
- * is the hook, then one of the owner's recordings from the burst's KRUMP,
- * under the burst and the reply, through the music bus (audio.ts
- * `cueSong`). The scene's song stays held while the comic is open
- * (comic-cues.ts) and comes back as this one fades when the comic closes.
+ * The chapter's tune in its comics (music/chapter-tunes.ts; owner, 31 Dec:
+ * "nếu thêm nhạc nền vào mà bị cắt lẹ quá thì cũng như ko"). The map plays it
+ * already: a comic opens on it, changes only its mood, where a page says so
+ * (PanelSound.music), and leaves it playing. A comic opened without the map
+ * plays it for as long as it is open. A chapter with no tune yet has none.
  *
- * Which page's song plays is the reader's (`songPage`); this only starts
- * and ends it. It starts as its page's first panel plays (never on a step
- * back onto that page, which keeps one already playing), `at` ms in, and
- * only if its recording is already decoded: it is asked for as the comic
- * opens, so nothing is fetched or decoded when the KRUMP hits.
+ * The mood is where the reader is, not what was heard on the way: a step
+ * back brings back the page's own. Under a note, a blow or an effect the
+ * tune gives way (giving-way.ts); it never stops for one.
  */
-import type { MusicTheme } from "../../music-files";
-import { songPage, type ReaderState } from "./comic-reader";
-import type { Comic, ComicPage } from "./comic-types";
+import { tuneOf, type Mood, type TuneId } from "../../music/chapter-tunes";
+import type { StoryTune } from "../../music/tune-player";
+import { panelCues } from "./comic-cues";
+import { panelsBefore, type ReaderState } from "./comic-reader";
+import type { Comic, ComicPanel } from "./comic-types";
+import { rungOf, type Rung } from "./cues/rungs";
+import { COMIC_CUES } from "./cues";
+import {
+  GivingWay,
+  UNDER_NOTE,
+  quietStretches,
+  type Quiet,
+} from "./giving-way";
 
-/** What the comic's song plays through: the game's AudioManager. */
-export interface ComicMusicAudio {
-  /** Fetch and decode recordings ahead (a comic asks as it opens). */
-  prepare(themes: readonly MusicTheme[]): void;
-  /** Play a decoded recording from `from` s, `volume` of its level. */
-  cueSong(theme: MusicTheme, from: number, volume: number): boolean;
-  /** The cued song fades out. */
-  endSong(): void;
+/** How a comic is before a page of it says otherwise. */
+const AT_FIRST: Mood = "calm";
+
+/** What the tune does under a sound that is no note: how far down (4 and
+ *  8 dB), for how long (ms), how fast (s). */
+const UNDER: Partial<
+  Record<Rung, Omit<Quiet, "from" | "to"> & { ms: number }>
+> = {
+  effect: { level: 0.63, ms: 450, down: 0.08, back: 0.5 },
+  hit: { level: 0.4, ms: 500, down: 0.06, back: 1 },
+};
+const LEAD_MS = 60;
+
+/** When the tune gives way in a panel, and how far. */
+export function tuneStretches(panel: ComicPanel): Quiet[] {
+  // It sinks under a hush, and never stops for one.
+  const deep = quietStretches(panel).map((q) => ({
+    ...q,
+    level: Math.max(q.level, UNDER_NOTE),
+    back: 1.5,
+  }));
+  const sounds = panelCues(panel).flatMap(([at, cue]) => {
+    const under = UNDER[rungOf(cue)];
+    if (!under || COMIC_CUES[cue].clear) return [];
+    const { ms, ...how } = under;
+    return [{ from: at - LEAD_MS, to: at + ms, ...how }];
+  });
+  return [...deep, ...sounds];
 }
 
+/** The mood a comic's newest panel opens in. */
+export function moodBefore(comic: Comic, state: ReaderState): Mood {
+  const turns = panelsBefore(comic, state).flatMap(
+    (panel) => panel.sound?.music ?? [],
+  );
+  return turns.at(-1)?.mood ?? AT_FIRST;
+}
+
+/** The mood a comic opens in: what plays before it gives way to that. */
+export const openingMood = ({ pages: [first] }: Comic): Mood => {
+  const music = first?.panels[0]?.sound?.music;
+  return music && !music.at ? music.mood : AT_FIRST;
+};
+
 export class ComicMusic {
-  /** The page whose song is playing, or about to (its start is timed). */
-  private page?: ComicPage;
-  private start?: ReturnType<typeof setTimeout>;
-  private startNow?: () => void;
+  /** Its chapter's, if it has one. */
+  private readonly id: TuneId | undefined;
+  /** The comic began it, so it ends it. */
+  private readonly mine: boolean = false;
+  private readonly giving?: GivingWay;
+  private turn?: { now: () => void; timer: ReturnType<typeof setTimeout> };
 
   constructor(
     private readonly comic: Comic,
-    private readonly audio: ComicMusicAudio | undefined,
+    private readonly tune: StoryTune | undefined,
   ) {
-    const themes = [
-      ...new Set(comic.pages.flatMap((p) => (p.song ? [p.song.theme] : []))),
-    ];
-    if (themes.length) audio?.prepare(themes);
+    this.id = tune && tuneOf(comic.id.split(".")[0]);
+    if (!tune || !this.id) return;
+    this.giving = new GivingWay((level, s) => tune.level(level, s));
+    this.mine = tune.tune === undefined;
+    tune.play(this.id, openingMood(comic));
   }
 
-  /**
-   * Where reading is now; `fresh` when its newest panel just began to play
-   * (not a redraw, nor a step back onto a page already shown).
-   */
-  follow(state: ReaderState, fresh: boolean) {
-    const want = songPage(this.comic, state);
-    if (want === this.page) return;
-    this.end();
-    const song = want?.song;
-    if (!want || !song || !fresh) return;
-    // Its page's first panel is the one playing: the song comes in on cue.
-    if (this.comic.pages[state.page] !== want || state.shown !== 1) return;
-    this.page = want;
-    const begin = () => {
-      this.start = this.startNow = undefined;
-      this.audio?.cueSong(song.theme, song.from, song.volume);
-    };
-    this.startNow = begin;
-    this.start = setTimeout(begin, song.at);
+  /** The newest panel just began to play; true when music is heard in it. */
+  play(state: ReaderState): boolean {
+    const { tune } = this;
+    if (!tune || !this.id) return false;
+    this.drop();
+    const panel = this.comic.pages[state.page].panels[state.shown - 1];
+    const music = panel.sound?.music;
+    const before = moodBefore(this.comic, state);
+    if (!music) tune.mood(before);
+    else if (!music.at) tune.mood(music.mood);
+    else {
+      tune.mood(before);
+      const now = () => {
+        this.turn = undefined;
+        tune.mood(music.mood);
+      };
+      this.turn = { now, timer: setTimeout(now, music.at) };
+    }
+    this.giving?.play(tuneStretches(panel));
+    const heard = (mood: Mood) => mood !== "silent";
+    return music?.at
+      ? heard(before) || heard(music.mood)
+      : heard(music?.mood ?? before);
   }
 
-  /** A tap finished the panel's motion: a song still to come starts now. */
+  /** A tap finished the panel's motion: a turn still to come is now. */
   hurry() {
-    if (!this.startNow) return;
-    clearTimeout(this.start);
-    this.startNow();
+    const { turn } = this;
+    this.drop();
+    turn?.now();
+    this.giving?.hurry();
   }
 
-  /** The comic closes: the song fades as the scene's comes back. */
+  /** The comic closes: the map goes on with the tune, calm. */
   close() {
-    this.end();
+    this.drop();
+    this.giving?.stop();
+    if (!this.id) return;
+    this.tune?.level(1, 1);
+    if (this.mine) this.tune?.end();
+    else this.tune?.mood(AT_FIRST);
   }
 
-  private end() {
-    if (!this.page) return;
-    const started = !this.startNow;
-    clearTimeout(this.start);
-    this.start = this.startNow = undefined;
-    this.page = undefined;
-    if (started) this.audio?.endSong();
+  private drop() {
+    clearTimeout(this.turn?.timer);
+    this.turn = undefined;
   }
 }

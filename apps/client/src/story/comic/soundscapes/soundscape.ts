@@ -6,6 +6,7 @@
  * names another, or is silent on purpose, and says why. How to choose:
  * docs/audio/story-soundscapes.md.
  */
+import type { Mood } from "../../../music/chapter-tunes";
 import type { BedLayer } from "../../../sounds/sound-beds";
 import type { ComicCue } from "../cues";
 import type { CueTuning } from "../cues/cue";
@@ -26,8 +27,22 @@ export interface Hush {
   why: string;
 }
 
-/** What is behind one panel. Nothing written: its backdrop's place. */
+/**
+ * The chapter's tune turns to this mood here, and stays there until a page
+ * says otherwise (comic-music.ts). Trouble only where it lasts: 15 s or more
+ * as Auto reads it (docs/story-audio/direction.md).
+ */
+export interface MusicTurn {
+  mood: Mood;
+  /** From this many ms into the panel; none: from its start. */
+  at?: number;
+  why: string;
+}
+
+/** What is behind one panel. Nothing written: its backdrop's place, or the
+ *  chapter's tune if it has one. */
 export interface PanelSound {
+  music?: MusicTurn;
   place?: PlaceId;
   /** Nothing is heard behind it at all, and why. */
   silent?: string;

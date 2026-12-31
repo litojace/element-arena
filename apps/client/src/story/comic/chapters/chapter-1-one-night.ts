@@ -249,7 +249,6 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "arena-full",
           width: 1,
           ms: 4600,
-          cues: [{ at: 300, cue: "whistle" }],
           camera: {
             from: { x: 0, y: 3, zoom: 1.07 },
             to: { x: 0, y: 4, zoom: 1.09 },

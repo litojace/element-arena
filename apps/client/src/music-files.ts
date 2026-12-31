@@ -80,7 +80,7 @@ function isBattleTheme(theme: MusicTheme) {
 }
 /** Downloads a recording; null turns the recordings off (no music). */
 export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
-const fetchBytes: MusicFetcher = async (url) => readSong(await fetch(url));
+export const fetchBytes = async (url: string) => readSong(await fetch(url));
 /**
  * A song's bytes from its response. In the iOS app, Capacitor serves the
  * game's files itself (WebViewAssetHandler.swift) and answers an audio file
@@ -258,7 +258,7 @@ function decoder(context: BaseAudioContext): BaseAudioContext {
  * Decode at 32 kHz; where that fails, at the context's own rate (a copy of
  * the bytes is kept for it, since a decode detaches them).
  */
-async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
+export async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
   const small = decoder(context);
   if (small === context) return decode(context, data);
   const spare = data.slice(0);

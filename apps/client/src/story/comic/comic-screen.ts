@@ -37,7 +37,6 @@ import {
   pick,
   showsReplies,
   startReading,
-  songPage,
   stepBack,
   stepOn,
   waitsForReply,
@@ -193,7 +192,7 @@ function showComic(
   { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
-  const music = new ComicMusic(comic, audio);
+  const music = new ComicMusic(comic, audio?.tune);
   const soundscape = new ComicSoundscape(audio);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
@@ -246,7 +245,7 @@ function showComic(
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
     cues.play(panel, { carried, from: opened, moving: stage.moving });
-    soundscape.play(panel, songPage(comic, state) !== undefined);
+    soundscape.play(panel, music.play(state));
     carried = false;
     return true;
   };
@@ -328,7 +327,7 @@ function showComic(
       page.panels.some((panel) => panel.heading),
     );
     layer.dataset.shown = String(state.shown);
-    music.follow(state, playNewest());
+    playNewest();
     scheduleAuto();
   };
   let closing = false;

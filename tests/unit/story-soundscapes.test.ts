@@ -13,14 +13,13 @@ import {
 } from "../../apps/client/src/sounds/sound-files";
 import { COMICS, comicById } from "../../apps/client/src/story/comic/comics";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
+import { ComicSoundscape } from "../../apps/client/src/story/comic/comic-soundscape";
 import {
-  ComicSoundscape,
   NOTE_LEAD_MS,
   UNDER_NOTE,
-  UNDER_SONG,
   levelAt,
   quietStretches,
-} from "../../apps/client/src/story/comic/comic-soundscape";
+} from "../../apps/client/src/story/comic/giving-way";
 import { comicBeds } from "../../apps/client/src/story/comic/comic-recordings";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
@@ -262,10 +261,14 @@ describe("following the reader", () => {
     vi.advanceTimersByTime(200);
     expect(asked.level.at(-1)![0]).toBe(1);
   });
-  it("is softer under a song", () => {
+  it("is not heard where music plays, and comes in where it doesn't", () => {
     const s = scape();
     s.play(at("ch1.opening", "burst"), true);
-    expect(asked.level.at(-1)![0]).toBeCloseTo(UNDER_SONG);
+    expect(asked.play).toEqual([]);
+    s.play(at("ch1.opening", "why"), false);
+    expect(asked.play.at(-1)![0].length).toBeGreaterThan(0);
+    s.play(at("ch1.opening", "burst"), true);
+    expect(asked.play.at(-1)![0]).toEqual([]);
   });
   it("a tap that finishes a panel keeps a hush for good, drops one to come", () => {
     const s = scape();

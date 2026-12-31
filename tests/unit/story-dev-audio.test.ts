@@ -1,6 +1,7 @@
 // The dev opener hands the game's audio to the comic: without it the comic
 // plays silent and the Lobby's song keeps going under it (18 Dec).
 import { describe, expect, it, vi } from "vitest";
+import { NO_TUNE } from "./no-tune";
 
 const openComic = vi.fn(async () => ({ picked: [] }));
 vi.mock("../../apps/client/src/story/comic/comic-screen", () => ({
@@ -24,9 +25,7 @@ describe("story-dev", () => {
       prepareSounds: async () => {},
       releaseSounds() {},
       beds: { play() {}, level() {} },
-      prepare() {},
-      cueSong: () => true,
-      endSong() {},
+      tune: NO_TUNE,
     };
     await openStoryComic("ch1.opening", audio);
     expect(openComic).toHaveBeenCalledTimes(1);

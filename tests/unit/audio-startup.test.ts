@@ -2,7 +2,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONGS } from "../../apps/client/src/music/song-turns";
-import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import type {
   ClipCall,
   ClipVoice,
@@ -374,74 +373,60 @@ it("doesn't fight WebKit in a loop when a resumed context keeps falling back to 
   expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
 });
 
-/** A story comic's song over the held scene song (owner, 21 Dec). */
-it("plays a song a comic cues from its moment, through the music bus, while the scene's song is held", async () => {
+/** The story's own tune over the held scene song (owner, 31 Dec). */
+async function withTune() {
+  vi.stubGlobal("fetch", async (url: string) => ({
+    ok: true,
+    arrayBuffer: async () => new TextEncoder().encode(url).buffer,
+  }));
   allowed = true;
   const audio = recorded();
   audio.start();
-  audio.prepare(["pvp"]);
   await flush();
   const ctx = contexts[0];
   const [musicBus, sceneBus] = ctx.gains;
-  audio.holdMusic(true);
-  // The scene's song fades; the music bus (the slider) stays where it is.
+  audio.tune.play("one", "calm");
+  await flush();
+  vi.advanceTimersByTime(300);
+  return { audio, ctx, musicBus, sceneBus };
+}
+it("the story's tune plays on the music bus while the scene's song is held, and gives it back", async () => {
+  const { audio, ctx, sceneBus } = await withTune();
+  expect(played(ctx).slice(-2)).toEqual(["tune-one-calm", "tune-one-trouble"]);
   expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
-  expect(musicBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
-    0.5 * 0.5,
-    0,
-    0.08,
-  );
-  ctx.currentTime = 2;
-  expect(audio.cueSong("pvp", 9, 0.63)).toBe(true);
-  const source = ctx.sources.at(-1)! as (typeof ctx.sources)[number] & {
-    loop: boolean;
-  };
-  const level = ctx.gains.at(-1)!;
-  expect(source.buffer?.theme).toContain("pvp");
-  expect(source.loop).toBe(true);
-  expect(source.start).toHaveBeenCalledWith(2, 9);
-  // From silence, on a curve: no cut at the KRUMP.
-  expect(level.gain.setValueAtTime).toHaveBeenCalledWith(0, 2);
-  expect(level.gain.setTargetAtTime).toHaveBeenCalledWith(
-    MUSIC_TRACKS.pvp.gain * 0.63,
-    2,
-    SONG_RISE_TAU,
-  );
-  expect(level.connect).toHaveBeenCalledWith(musicBus);
-  // Out over a second as the scene's song comes back.
-  ctx.currentTime = 6;
-  audio.endSong();
+  // A comic opens over it and closes: the scene's song stays down.
+  audio.holdMusic(true);
   audio.holdMusic(false);
-  expect(level.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 7);
-  expect(source.stop).toHaveBeenCalledWith(7.05);
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 6, 0.3);
-  // Once only.
-  audio.endSong();
-  expect(source.stop).toHaveBeenCalledTimes(1);
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
+  audio.tune.end();
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 0, 0.3);
 });
-it("cues only a song already decoded: nothing is fetched or decoded when it is due", async () => {
+it("a stage begun from the story: nothing plays until its own song, at full level", async () => {
+  const { audio, sceneBus } = await withTune();
+  audio.tune.end(true);
+  // The Lobby's song doesn't come back up in between.
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
+  audio.setTheme("pvp");
+  expect(sceneBus.gain.setValueAtTime).toHaveBeenLastCalledWith(1, 0);
+});
+it("a stage that ends where it began, in the Lobby, gives its song back", async () => {
+  const { audio, sceneBus } = await withTune();
+  audio.tune.end(true);
+  audio.setTheme("lobby");
+  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 0, 0.3);
+});
+it("with the music off, the tune is neither fetched nor played", async () => {
+  const fetched = vi.fn();
+  vi.stubGlobal("fetch", fetched);
   allowed = true;
-  const fetched: string[] = [];
-  const audio = new AudioManager();
-  audio.tracks = new MusicLibrary(async (url) => {
-    fetched.push(url);
-    return new TextEncoder().encode(url).buffer as ArrayBuffer;
-  });
+  const audio = recorded();
   audio.start();
-  await flush();
-  // The raid's song isn't decoded (launch warms the Lobby's, a duel's and
-  // the endings): no song, and none fetched for it.
-  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
-  await flush();
-  expect(fetched.filter((u) => u.includes("raid"))).toEqual([]);
-  expect(played(contexts[0])).not.toContain("raid");
-  // Decoded ahead, it plays; with the music off, it doesn't.
-  audio.prepare(["raid"]);
-  await flush();
   audio.set("music", 0);
-  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
-  audio.set("music", 0.5);
-  expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
+  await flush();
+  audio.tune.play("one", "calm");
+  vi.advanceTimersByTime(2000);
+  await flush();
+  expect(fetched.mock.calls.flat().join()).not.toContain("tune-");
 });
 
 it("launch's warm-up never drops the song a match has asked for", async () => {

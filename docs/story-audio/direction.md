@@ -68,12 +68,12 @@ Loudest 50 ms in a phone's range at the default sliders; a place's median, the m
 | ---------------------- | ----------- | ----------------------------------------- |
 | The one big hit        | −29 dB      | Down 8 dB, back in 1 s                    |
 | A Keeper's note        | −30 dB      | Down 24 dB, just before it, back in 1.5 s |
-| The Hum, the sour note | −34 dB      | The same                                  |
+| The Hum, the sour note | As before   | The same                                  |
 | An effect              | −36 dB      | Down 4 dB, back in 0.5 s                  |
 | Music, calm; trouble   | −40; −42 dB | (The Lobby's song averages −37)           |
 | A place, alone         | −42 dB      | Never under music                         |
 
-The "mm" keeps the level the owner chose by ear (22 Dec), and ducks the rest like a note.
+The Hum, the sour note and the "mm" keep the levels the owner chose by ear (21 and 22 Dec), about −42 dB and −49 dB, and duck the rest like a note. (The sample film had the Hum and the sour note at −34: louder than the game does.)
 
 Two sounds want the same second: one is deleted, not turned down.
 

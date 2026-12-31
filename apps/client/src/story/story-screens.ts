@@ -8,6 +8,7 @@ export { openWorldMap } from "./world/world-map";
 export { firstPictures } from "./world/map-ahead";
 export { downloadPicture } from "./world/picture-loads";
 export { asYou, prepareComic, readComic } from "./comic/read-comic";
+export { MapTune } from "./world/map-tune";
 export { dropPrepared } from "./comic/comic-ahead";
 export { buildComic } from "./comic/comic-screen";
 export { ComicDropped } from "./comic/pace";

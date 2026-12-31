@@ -13,6 +13,7 @@ import { comicBeds } from "./comic-recordings";
 import { comicCall, type ComicAudio } from "./comic-sounds";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
+import { inKey } from "./cues/pitches";
 import { rungGain } from "./cues/rungs";
 import { CueTakes, cueRecordings } from "./cues/takes";
 
@@ -102,8 +103,8 @@ export class ComicCues {
   private takes = new CueTakes();
 
   /**
-   * The scene's song fades out while the comic is open; the comic's own
-   * comes in only where a page cues it (comic-music.ts).
+   * The scene's song fades out while the comic is open: its music is its
+   * chapter's tune (comic-music.ts).
    */
   constructor(private readonly audio: ComicAudio | undefined) {
     audio?.holdMusic(true);
@@ -122,7 +123,7 @@ export class ComicCues {
     for (const [at, cue, volume, tuning] of panelCues(panel, how)) {
       const play = () =>
         this.audio?.sfx(
-          comicCall(cue, volume * rungGain(cue), tuning),
+          comicCall(cue, volume * rungGain(cue), inKey(cue, tuning)),
           this.takes.next(cue),
         );
       if (at <= 0 || at === from) play();

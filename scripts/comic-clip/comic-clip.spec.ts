@@ -20,15 +20,15 @@
  * exactly what a phone at 30 fps shows. The sounds are those the comic
  * asked for, at their moments, through the game's effects bus rendered
  * offline (page-side.ts). LINGER=quiet:4,bottle:5 stays that many seconds
- * longer on those pages (by id), so their place is heard on its own. A
- * comic's song isn't in the clip. LOG=1 also writes <clip>.json: when each
+ * longer on those pages (by id), so their place is heard on its own. LOG=1 also writes <clip>.json: when each
  * panel opened and each sound played, s (scripts/story-audio/).
  */
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   call,
   FPS,
@@ -72,6 +72,10 @@ const LINGER = new Map(
 );
 /** Write down when each panel opened and each sound played. */
 const LOG = !!process.env.LOG;
+/** Where the game keeps its songs. */
+const MUSIC = fileURLToPath(
+  new URL("../../apps/client/src/music", import.meta.url),
+);
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
@@ -81,13 +85,14 @@ const ffmpeg = (...args: string[]) =>
 function encodeClip(
   frames: string,
   file: string,
-  sound: { rate: number; pcm: string },
+  sound: { rate: number; channels: number; pcm: string },
 ) {
   const raw = join(frames, "sound.pcm");
   writeFileSync(raw, Buffer.from(sound.pcm, "base64"));
   ffmpeg(
     ...["-framerate", String(FPS), "-i", join(frames, "%04d.jpg")],
-    ...["-f", "s16le", "-ar", String(sound.rate), "-ac", "1", "-i", raw],
+    ...["-f", "s16le", "-ar", String(sound.rate)],
+    ...["-ac", String(sound.channels), "-i", raw],
     ...["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20"],
     ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
     ...["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", file],
@@ -112,6 +117,13 @@ for (const id of COMICS)
         reduced: REDUCED,
       });
       page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
+      // The real music, not the harness's silence (song-stand-in.ts).
+      await page.route("**/music/tune-*.m4a", (route) =>
+        route.fulfill({
+          path: join(MUSIC, basename(new URL(route.request().url()).pathname)),
+          contentType: "audio/mp4",
+        }),
+      );
       await openStepped(page, id, YOU);
 
       const from = await page.evaluate(() => performance.now());

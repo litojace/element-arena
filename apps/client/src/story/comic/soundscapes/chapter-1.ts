@@ -6,8 +6,23 @@
 import type { ComicSheet } from "./soundscape";
 
 export const CHAPTER_1_SHEETS = {
+  "ch1.opening": {
+    // The sour note is the hook: the story's first music comes out of the
+    // KRUMP (owner, 21 Dec: "Nhạc từ lúc KRUMP"), and stays.
+    road: {
+      music: { mood: "silent", why: "Nobody has heard the tune yet." },
+    },
+    burst: {
+      music: { mood: "calm", at: 800, why: "It comes out of the KRUMP." },
+    },
+  },
   "ch1.planA": {
     "feel-that": {
+      music: {
+        mood: "silent",
+        at: 2900,
+        why: "“Now hold still a second”: so does the music, for the Hum.",
+      },
       hush: [
         {
           at: 2900,
@@ -16,9 +31,15 @@ export const CHAPTER_1_SHEETS = {
         },
       ],
     },
-    "every-morning": { soft: 0.6 },
-    "this-week": {
-      soft: 0.6,
+    "the-hum": {
+      music: {
+        mood: "calm",
+        at: 3000,
+        why: "“Ours is the first note: DO.” The tune starts on it.",
+      },
+    },
+    softly: {
+      music: { mood: "trouble", why: "On tiptoe, and then the Echoes." },
     },
   },
   "ch1.sprout": {
@@ -63,6 +84,12 @@ export const CHAPTER_1_SHEETS = {
     },
   },
   "ch1.oneNight": {
+    slipped: {
+      music: { mood: "trouble", why: "The note slips, and it isn't theirs." },
+    },
+    "pop-up": {
+      music: { mood: "calm", why: "The heads pop up: friends again." },
+    },
     "down-the-well": {
       hush: [
         {

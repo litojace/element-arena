@@ -130,13 +130,17 @@ export type Behind = (
 export async function renderRecordings(
   plays: readonly PlayedRecording[],
   bus: number,
-  { behind, seconds = 0 }: { behind?: Behind; seconds?: number } = {},
+  {
+    behind,
+    seconds = 0,
+    channels = 1,
+  }: { behind?: Behind; seconds?: number; channels?: number } = {},
 ) {
   const ends = plays.map(
     (p) => p.at + p.recording.duration / Math.min(1, p.pitch ?? 1),
   );
   const ctx = new OfflineAudioContext(
-    1,
+    channels,
     Math.ceil(RATE * (LEAD + Math.max(seconds, ...ends) + 0.15)),
     RATE,
   );
@@ -156,13 +160,37 @@ export async function renderRecordings(
   return withoutLead(await ctx.startRendering());
 }
 
-/** What sounds play into: the effects bus at `bus` gain, or nothing (null). */
-function outputOf(ctx: BaseAudioContext, bus: number | null): AudioNode {
+/** Render `seconds` of what plays into the music bus at `bus` gain. */
+export async function renderMusic(
+  play: Behind,
+  bus: number,
+  seconds: number,
+  channels = 2,
+) {
+  const ctx = new OfflineAudioContext(
+    channels,
+    Math.ceil(RATE * (LEAD + seconds + 0.15)),
+    RATE,
+  );
+  play(ctx, outputOf(ctx, bus, MUSIC_THRESHOLD), LEAD);
+  return withoutLead(await ctx.startRendering());
+}
+
+/** Where each bus's limiter starts (audio.ts), dBFS. */
+const SFX_THRESHOLD = -10,
+  MUSIC_THRESHOLD = -14;
+
+/** What sounds play into: a bus at `bus` gain, or nothing (null). */
+function outputOf(
+  ctx: BaseAudioContext,
+  bus: number | null,
+  threshold = SFX_THRESHOLD,
+): AudioNode {
   if (bus === null) return ctx.destination;
   const gain = ctx.createGain();
   gain.gain.value = bus;
   const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -10;
+  limiter.threshold.value = threshold;
   limiter.knee.value = 6;
   limiter.ratio.value = 12;
   limiter.attack.value = 0.001;

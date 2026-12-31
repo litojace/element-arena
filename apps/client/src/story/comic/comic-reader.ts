@@ -8,7 +8,7 @@
  * Back takes the last step back, across pages too. A page that only
  * follows one reply (`after`) is on the path while that reply is picked.
  */
-import type { Comic, ComicPage } from "./comic-types";
+import type { Comic, ComicPage, ComicPanel } from "./comic-types";
 
 export interface ReaderState {
   /** Index into the comic's pages. */
@@ -106,18 +106,14 @@ export function stepBack(comic: Comic, s: ReaderState): ReaderState {
   return s;
 }
 
-/**
- * The page whose song plays now (comic-music.ts), if any: the last page
- * with a song at or before this one on the path, while no reply has been
- * picked on it or since. Going back before its page, or a pick, ends it.
- */
-export function songPage(comic: Comic, s: ReaderState): ComicPage | undefined {
-  if (s.done) return undefined;
-  for (let i = s.page; i >= 0; i--) {
-    const page = comic.pages[i];
-    if (!onPath(comic, page, s.picked)) continue;
-    if (page.replies?.length && s.picked[page.id]) return undefined;
-    if (page.song) return page;
-  }
-  return undefined;
+/** Every panel on the path to the newest one, which is not among them. */
+export function panelsBefore(comic: Comic, s: ReaderState): ComicPanel[] {
+  return comic.pages
+    .slice(0, s.page + 1)
+    .filter((page) => onPath(comic, page, s.picked))
+    .flatMap((page) =>
+      page === comic.pages[s.page]
+        ? page.panels.slice(0, s.shown - 1)
+        : page.panels,
+    );
 }

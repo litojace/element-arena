@@ -4,6 +4,7 @@
  * still sounds wrong; then chapter 7's map, its light under the Vale, and
  * why eleven went north and eighteen are on the road.
  */
+import { HUM_TRUE } from "../cues/pitches";
 import type { ComicPage } from "../comic-types";
 import { humSoFar } from "../hum-so-far";
 
@@ -24,7 +25,7 @@ export const FINALE_PREVIOUSLY: readonly ComicPage[] = [
         backdrop: "map-night",
         width: 1,
         ms: 7600,
-        cues: [{ at: 3000, cue: "hum", volume: 0.8, semitones: -1 }],
+        cues: [{ at: 3000, cue: "hum", volume: 0.8, semitones: HUM_TRUE }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 4, y: 5, zoom: 1.1 },
