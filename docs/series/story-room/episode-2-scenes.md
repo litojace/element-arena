@@ -433,3 +433,9 @@ After the owner's two finds in scene 7, one question only: is each small figure 
 - **Scene 12:** Mossloth, Voltkit and Cindrake on one floor, tails and shadows right.
 
 **Could:** the turn from the side to the back in 56 (9.55, 10.07) happens in one picture under a blink, as in all of the film.
+
+## Scene 8, one must found by the owner: the spoon under Cindrake's feet
+
+Seen again picture by picture in round 3. Up to clip 8.55 it is right: Cindrake's feet stand behind the spoon, a strip of table between. At 8.68 to 8.80 it turns to us and hops forward to the very edge of the table; from then until it picks the spoon up (about 12.5, shots 45 to 47) its feet come lower than the handle, and the handle is drawn over them: the spoon floats before its shins, and Cindrake's shadow falls on the front of the table.
+
+**Mend, the owner's own idea:** Cindrake stays back, on the spot where it nibbled, turns there and lands there; the spoon stays where it lies. A strip of white table and the spoon's shadow show between feet and spoon, in 45, 46 and 47 alike. Its paw must still reach the piece on the cake, and it bends for the spoon in 47. Not a step to the right: there is the table's corner.
