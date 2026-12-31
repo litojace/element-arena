@@ -179,7 +179,8 @@ is the boss's raid arena (`summit`).
 **What the camera shows.** `seen` is measured with the raid camera itself
 (`camera-room.ts`), a hit's push included: 990 px past each side, 319 above
 and 212 below, on a very wide, low window. With the spare room above (150 px
-or a quarter) a new picture has to reach 469 px up:
+or a quarter) a new picture has to reach 469 px up, so every modeled ground,
+a duel court's too, reaches 470 (`MODELED_TOP`):
 
 | Picture                                   | Sides | Top | Bottom |
 | ----------------------------------------- | ----- | --- | ------ |
@@ -236,8 +237,24 @@ than a painted zone's sky and stones (`modeled-spire.test.ts`), and the results'
 stage draws the same pictures. A story stage on a zone's court gets it too; a
 story court's own look (`story/court/`) stays its own.
 
-**A raid arena** has no place in the client yet: `raid-arena-art.ts` and
-`world-art/` still paint all seven.
+**A raid arena:** add a row to `MODELED_ARENAS` in
+`apps/client/src/courts/modeled-raid.ts`: its name, its `-cover.json` (empty for
+every arena but the Coliseum) and four plain colors; `wall` is also what the
+camera shows past the picture. An arena without a row is painted by code, and
+`modeled-raid.test.ts` holds each to every canvas call it made before.
+`raid-arena-art.ts` still draws on top what the fight reads off the floor
+(rings, the Lantern Yard's tiles, tracks, the rim), so leave those out of the
+model. It does not lay today's veil and grain over the pictures: the model's own
+floor has to be a calm mid-tone. The same pictures serve the raid, the Spire's
+boss floor under its summit grade, and the results' stage.
+
+The Coliseum's five pillars wear the model's stone and shade
+(`courts/raise-pillars.ts`). Their cracks, crystal light and glint, the rubble,
+dust and flying stones stay the pillar rig's, drawn where they are today: put
+the model's crystals there, or change the rig along with it.
+
+Nothing else to wire up: a room fetches its ground's pictures as soon as it is
+known (`courts/court-ahead.ts` finds them by the model's id).
 
 ## One scene, cut into pictures
 
@@ -268,9 +285,10 @@ screen and are let go once drawn
 
 The view may look 288 px above the court (`STANDS` + `COURT_BEYOND`, the
 limit `FollowCamera` clamps to), and the hardest push (`CAMERA_PUSH.strong`)
-moves it 14 more. Zooms only come closer. A modeled court is painted
-`COURT_SPARE` (168 px) past the limit, to 456: at least 150 px, and a quarter,
-more than any view reaches (owner, 31 Dec 2026). The far part is in the
+moves it 14 more. Zooms only come closer. A modeled court is painted 470 px up
+(`MODELED_TOP`, the same for raid arenas and the Spire, whose camera goes
+higher): at least 150 px, and a quarter, more than any view reaches (owner,
+31 Dec 2026). The far part is in the
 half-sharp surround picture, which kept its size and moved up
 (`MODELED_SURROUND_RECT`), so it costs no memory. The setting is one for all
 modeled courts, and `tests/unit/court-reach.test.ts` fails when a court's
@@ -288,7 +306,7 @@ watching):
 | 844×390   | 222 | 446  | 578   | 228    |
 | 1024×768  | 221 | 454  | 487   | 225    |
 | 1440×900  | 261 | 12   | 12    | 108    |
-| _Painted_ | 456 | 800  | 800   | 728    |
+| _Painted_ | 470 | 800  | 800   | 714    |
 
 ## Rules for the model
 

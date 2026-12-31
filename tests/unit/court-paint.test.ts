@@ -265,6 +265,17 @@ describe("a ground that stops moving", () => {
     }
   });
 
+  it("isn't stalled while a story court's pictures are still coming", () => {
+    // arena-scene.ts asks for none of its painting until they are all here.
+    const { ground, tick } = setUp();
+    ground.stalled("spire-1-1-wave-story");
+    for (let s = 0; s < 3; s++) {
+      ground.waits();
+      tick(GROUND_STALL_MS - 1);
+      expect(ground.stalled("spire-1-1-wave-story")).toBe(false);
+    }
+  });
+
   it("waits as long as pictures keep being asked for", () => {
     const { ground, tick } = setUp();
     ground.stalled("lagoon:raid");

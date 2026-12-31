@@ -37,6 +37,16 @@ describe("how long a match's loading screen waits", () => {
     expect(held).toBe(false);
   });
 
+  it("never lets go without a court to stand on", () => {
+    // A modeled court's pictures on a slow connection (picture-download.ts).
+    const wait = new ArenaWait();
+    const late = 1000 + ARENA_WAIT_TOTAL_MAX_MS + 5000;
+    wait.holds(1000, "1 of 7", false);
+    expect(wait.holds(late, "1 of 7", false)).toBe(true);
+    // In, or given up on (its plain colors): the usual limits again.
+    expect(wait.holds(late + 1, "7 of 7", true)).toBe(false);
+  });
+
   it("stays open once it has let go: I'm ready never closes again", () => {
     const wait = new ArenaWait();
     wait.holds(1000, "3 of 4");

@@ -5,7 +5,9 @@ qua lại được", then "mỗi móc sẽ là map + khung cảnh khác nhau tư
 với boss"): a painted landscape a few screens wide behind the whole screen,
 each stop in a scene of its own place along one winding road, the Keeper's
 stop a set piece at the end. The player pans it (drag with momentum, the
-wheel, the arrow keys); the token hops on to the next stop after a win.
+wheel, the arrow keys), never past the painting's ends, where nothing is
+painted (`tests/visual/story-trail-ends.spec.ts`); the token hops on to the
+next stop after a win.
 
 ## Where things are
 

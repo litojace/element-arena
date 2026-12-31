@@ -1,7 +1,11 @@
 /**
- * Panning the wide trail (owner, 21 Dec): drag or swipe with momentum and
- * soft, springy ends; the wheel or trackpad and the arrow keys on a
- * desktop; a glide to a stop. A drag never counts as a tap on a stop.
+ * Panning the wide trail (owner, 21 Dec): drag or swipe with momentum; the
+ * wheel or trackpad and the arrow keys on a desktop; a glide to a stop. A
+ * drag never counts as a tap on a stop.
+ *
+ * The view never leaves the painting: nothing is painted past its ends, so
+ * a pull stops there and a fling eases into them (owner, 31 Dec, on the bare
+ * strip a springy end showed).
  *
  * Each frame writes transforms only; sizes come from a ResizeObserver's
  * entry, never read in a frame (CLAUDE.md, battle smoothness; the trail's
@@ -11,8 +15,9 @@
 
 /** Pixels a press may move and still be a tap. */
 export const TAP_SLOP = 8;
-/** How much of a pull past an end shows (the rest is the spring's). */
-const OVERPULL = 0.35;
+/** How a fling eases into an end: never faster than covers the way left in
+ *  this many ms. Longer than a frame may count for, so it can't overshoot. */
+const END_EASE = 90;
 /** Momentum kept per 16 ms. */
 const FRICTION = 0.93;
 
@@ -66,12 +71,6 @@ export function trailPan(
   // painting runs on past the last stop (trail-layout.ts TRAIL_PAD_END).
   const least = () => Math.min(0, viewW - worldW);
   const clamp = (x: number) => Math.max(least(), Math.min(0, x));
-  /** A pull past an end shows only part of itself. */
-  const soft = (x: number) => {
-    if (x > 0) return x * OVERPULL;
-    const end = least();
-    return x < end ? end + (x - end) * OVERPULL : x;
-  };
 
   function paint(x: number) {
     offset = x;
@@ -110,7 +109,11 @@ export function trailPan(
     }
     samples.push({ x: e.clientX, t: e.timeStamp });
     if (samples.length > 6) samples.shift();
-    paint(soft(press.from + dx));
+    const wanted = press.from + dx;
+    const inside = clamp(wanted);
+    // Held at an end, the world follows the finger back at once.
+    if (inside !== wanted) press = { ...press, x: e.clientX, from: inside };
+    paint(inside);
   };
   const onUp = (e: PointerEvent) => {
     if (!press || e.pointerId !== press.id) return;
@@ -124,7 +127,7 @@ export function trailPan(
     const dt = Math.max(1, last.t - first.t);
     const recent = e.timeStamp - last.t < 80;
     const v = recent ? (last.x - first.x) / dt : 0;
-    coast(o.still() ? 0 : v);
+    coast(v);
   };
   const onCancel = (e: PointerEvent) => {
     if (press?.id === e.pointerId) onUp(e);
@@ -137,28 +140,24 @@ export function trailPan(
     e.stopPropagation();
   };
 
-  /** Momentum after a fling, then the spring back inside the ends. */
+  /** Momentum after a fling, easing into an end it reaches. */
   function coast(v0: number) {
+    if (o.still()) return;
     let v = v0;
     let prev = performance.now();
     const step = (now: number) => {
       const dt = Math.min(48, now - prev);
       prev = now;
-      let x = offset + v * dt;
-      const inside = clamp(x);
-      if (x !== inside) {
-        v *= Math.pow(0.6, dt / 16);
-        x = x + (inside - x) * Math.min(1, 0.22 * (dt / 16));
-      } else v *= Math.pow(FRICTION, dt / 16);
-      if (Math.abs(v) < 0.02 && Math.abs(inside - x) < 0.5) {
-        paint(inside);
+      const wayLeft = v > 0 ? -offset : offset - least();
+      v = Math.sign(v) * Math.min(Math.abs(v), wayLeft / END_EASE);
+      if (Math.abs(v) < 0.02) {
         frame = 0;
         return;
       }
-      paint(x);
+      paint(clamp(offset + v * dt));
+      v *= Math.pow(FRICTION, dt / 16);
       frame = requestAnimationFrame(step);
     };
-    if (o.still()) return paint(clamp(offset));
     frame = requestAnimationFrame(step);
   }
 

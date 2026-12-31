@@ -25,6 +25,7 @@ import {
 } from "../../apps/client/src/story/court/story-courts";
 import { spireCourtLayout } from "../../packages/shared/src/spire-court";
 import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
+import { stubPictureBytes } from "./picture-bytes";
 
 // The courts story stages bring of their own (story/court/): a painted
 // floor and world in place of the Spire's, over the same cover.
@@ -108,6 +109,7 @@ describe("its pictures", () => {
     };
   const loadWith = async (fails: boolean) => {
     vi.stubGlobal("Image", imageThat(fails));
+    stubPictureBytes();
     vi.stubGlobal("HTMLImageElement", (globalThis as any).Image);
     expect(storyCourtLoaded("roots")).toBe(false);
     await vi.waitFor(() => expect(storyCourtLoaded("roots")).toBe(true));

@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import {
-  PICTURE_WAIT_MS,
-  PictureShelf,
-} from "../../apps/client/src/art/picture-shelf";
+import { PictureShelf } from "../../apps/client/src/art/picture-shelf";
+import { PICTURE_STILL_MS } from "../../apps/client/src/art/picture-download";
+import { stubPictureBytes } from "./picture-bytes";
 
 /** An <img> whose decoding the test ends, by address. */
 let decoding: Map<string, { ok: () => void; fail: (e: Error) => void }>;
@@ -21,15 +20,15 @@ const drawImage = vi.fn(),
 const canvas = () =>
   ({ drawImage, fillRect }) as unknown as CanvasRenderingContext2D;
 const TO = { x: 1, y: 2, w: 30, h: 40 };
-const settle = async () => {
-  for (let i = 0; i < 6; i++) await Promise.resolve();
-};
+const settle = () => vi.advanceTimersByTimeAsync(0);
 
 beforeEach(() => {
   vi.useFakeTimers();
   decoding = new Map();
   vi.stubGlobal("Image", FakeImage);
   vi.stubGlobal("HTMLImageElement", FakeImage);
+  // The connection has gone quiet for one.
+  stubPictureBytes(["/quiet.webp"]);
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -46,6 +45,7 @@ it("is ready once every picture is in, and fetches each once", async () => {
   const s = shelf();
   expect(s.ready(["a", "b"], "battle")).toBe(false);
   expect(s.ready(["a", "b"], "battle")).toBe(false);
+  await settle();
   expect([...decoding.keys()]).toEqual(["/a.webp", "/b.webp"]);
   decoding.get("/a.webp")!.ok();
   await settle();
@@ -61,6 +61,7 @@ it("keeps a picture until everyone who asked for it lets it go", async () => {
   const s = shelf();
   s.ready(["a"], "battle");
   void s.whenReady(["a"], "results");
+  await settle();
   decoding.get("/a.webp")!.ok();
   await settle();
   s.drop(["a"], "battle");
@@ -71,16 +72,16 @@ it("keeps a picture until everyone who asked for it lets it go", async () => {
 
 it("shows the plain color for a picture that never comes, and says which", async () => {
   const s = shelf();
-  s.ready(["slow", "broken"], 'battle "canyon"');
+  s.ready(["quiet", "broken"], 'battle "canyon"');
+  await settle();
   decoding.get("/broken.webp")!.fail(new Error("EncodingError"));
   await settle();
-  expect(s.ready(["slow", "broken"], 'battle "canyon"')).toBe(false);
-  vi.advanceTimersByTime(PICTURE_WAIT_MS);
-  await settle();
-  expect(s.ready(["slow", "broken"], 'battle "canyon"')).toBe(true);
-  expect(s.draw(canvas(), "slow", TO, { plain: "#abc" })).toBe(false);
+  expect(s.ready(["quiet", "broken"], 'battle "canyon"')).toBe(false);
+  await vi.advanceTimersByTimeAsync(PICTURE_STILL_MS);
+  expect(s.ready(["quiet", "broken"], 'battle "canyon"')).toBe(true);
+  expect(s.draw(canvas(), "quiet", TO, { plain: "#abc" })).toBe(false);
   expect(fillRect).toHaveBeenCalledWith(1, 2, 30, 40);
   const said = vi.mocked(console.error).mock.calls.flat().join("\n");
   expect(said).toContain('battle "canyon": picture "broken"');
-  expect(said).toContain('picture "slow" didn\'t load: not here after');
+  expect(said).toContain('picture "quiet" didn\'t load: nothing came for');
 });

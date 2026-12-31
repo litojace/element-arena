@@ -37,29 +37,27 @@ export const SURROUND_RECT = {
   h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
 };
 /**
- * How much further up than the camera's limit a modeled court is painted
- * (owner, 31 Dec 2026: "mở rộng khúc phía trên bản đồ xíu phòng hờ camera").
- * The view ends at most STANDS + COURT_BEYOND above the court; a hit's push
- * adds 14 (CAMERA_PUSH.strong of the view's width). What is painted goes on
- * for at least 150 more, and a quarter of all that
- * (tests/unit/court-reach.test.ts).
+ * How far above the court every ground modeled in Blender is painted, duel
+ * courts, raid arenas and Spire zones alike: past the highest a camera sees,
+ * with room to spare (owner, 31 Dec 2026: "mở rộng khúc phía trên bản đồ xíu
+ * phòng hờ camera"). A raid's camera goes highest: 319 px, a hit's push
+ * included. What is painted goes on for at least 150 more, and a quarter of
+ * all that (tests/unit/court-reach.test.ts, court-raid-layout.test.ts).
  */
-export const COURT_SPARE = 168;
+export const MODELED_TOP = 470;
 /**
- * A modeled court's surround: the same size, so the same memory, moved up by
- * the spare. Below the apron it still reaches far past what a camera sees.
+ * A modeled court's surround: as large as a painted one, so the same memory,
+ * moved up. Below the apron it still reaches far past what a camera sees.
  */
-export const MODELED_SURROUND_RECT = {
-  ...SURROUND_RECT,
-  y: SURROUND_RECT.y - COURT_SPARE,
+export const MODELED_SURROUND_RECT = { ...SURROUND_RECT, y: -MODELED_TOP };
+/** The world round a modeled raid arena: as large as the painted ones
+ * (world-art/kit.ts, WORLD), so the same memory, moved up as well. */
+export const MODELED_RAID_RECT = {
+  x: -1000,
+  y: -MODELED_TOP,
+  w: 3600,
+  h: 1800,
 };
-/**
- * The world round a modeled raid arena: as large as the painted ones
- * (world-art/kit.ts, WORLD), so the same memory, and 20 px further up for the
- * same spare room above what the raid camera shows
- * (tests/unit/court-raid-layout.test.ts).
- */
-export const MODELED_RAID_RECT = { x: -1000, y: -470, w: 3600, h: 1800 };
 /** Where a court's own pictures lie, all in one column: beyond, stands, floor, apron. */
 const COLUMN = {
   top: -(STANDS + COURT_BEYOND),
