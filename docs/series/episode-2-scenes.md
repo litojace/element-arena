@@ -45,33 +45,42 @@ it is filmed once more before it is shown.
 
 | Scene | Shots  | State  | Hours | Rounds | Yes    |
 | ----- | ------ | ------ | ----- | ------ | ------ |
-| 1     | 1–7    | locked | 2.3   | 4      | 30 Dec |
+| 1     | 1–7    | locked | 2.8   | 5      | 31 Dec |
 | 2     | 8–14   | locked | 6     | 5      | 31 Dec |
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
-| 4     | 21–26  | locked | 5.2   | 6      | 31 Dec |
+| 4     | 21–26  | again  | 6.7   | 7      | 31 Dec |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
-| 6     | 32–39  | locked | 4.4   | 6      | 31 Dec |
+| 6     | 32–39  | again  | 5.9   | 7      | 31 Dec |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
 | 10    | 53–57  | locked | 5.5   | 7      | 31 Dec |
 | 11    | 58–62  | locked | 5     | 5      | 31 Dec |
-| 12    | 63–64  | waits  | 2.7   | 5      |        |
+| 12    | 63–64  | again  | 4.7   | 7      |        |
 
-What comes next (31 December, 8 AM): the owner said yes to 2 to 6, 9 (with the
-new 52), 10 (with the new 54 to 57) and 11: locked, the videos they replaced are
-in the vault's folder `before/`. Open are:
+What comes next (31 December, 10 AM PT): **the shadow mends.** The owner asked
+about Cindrake's shadow in 4 to 6, and the lead had the whole film swept by the
+same rules. All 12 scenes but 7 and 8 have shots filmed anew; which, is told by
+`opened` in `locked-scenes.json`. The new takes go to the vault's `again/`; the
+approved videos stay in use until the owner's yes to an old-beside-new picture.
 
-- Scene 12: no picture changes. The owner wants a sound for each lamp as it comes
-  back. Two versions are in `renders/ep2-ends/`: `scene-12-lamps-A-soft.mp4` and
-  `scene-12-lamps-B-clear.mp4`, over the very pictures of round 5. When and how
-  loud: `plan/lamps-back.ts`, where the picture reads its lamps too; the choice is
-  its `LAMPS_SOUND`. How they are made: `sound/lamps.ts`. After the owner's choice
-  show scene 12 again (`show-scene.mts`: its sounds are part of its plan), then
-  lock it.
-- Scene 1 with the ears of shot 6 mended, in `again/`: not yet seen by the owner;
-  the old one stays locked until then. (The frames of shot 6 are the locked ones
-  with only the box round the ears from the new take.)
+- 4 and 6: in `again/`, clips in `renders/ep2-ends/again/`; yes from the council.
+- 9, 10, 11, 12: the box's last place moved so that all its foot is on the
+  marble (`BOX_LAST` in `kitchen-map.ts`). 12 has the lamps' sound the owner
+  chose on 31 December: A2, the soft one, the only one in `plan/lamps-back.ts`.
+- 5, 3, 2, 1: shadows under and before the soles; Cindrake off the bench's edge.
+- Then one line to the composer: the box is moved and the lamps are chosen.
+
+The rules, and where the engine keeps them (paths under
+`scripts/series/episodes/ep2/`):
+
+| Rule                                                | Where                                              |
+| --------------------------------------------------- | -------------------------------------------------- |
+| A shadow shows under and before every standing sole | `kitchen/under-the-soles.ts`                       |
+| Only what covers it, or the bench's edge, cuts it   | `kitchen/shadow-edges.ts`                          |
+| It goes over the edge and with height by steps      | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts` |
+| A box's foot is on the marble from any camera       | `cast/box-on-marble.ts`, `plan/check-map.mts`      |
+| All of that on every picture                        | `film/check-footing.mts`                           |
 
 Then the film is joined, with the new dread music, when the lead says so.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many
