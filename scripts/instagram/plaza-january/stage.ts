@@ -127,6 +127,7 @@ const everybodyPainted = (page: Page, { me, others }: Scene) =>
           },
           [me, ...others].map((a) => a.character),
         ),
-      { timeout: 120_000 },
+      // (Twice what it takes with another film beside it.)
+      { timeout: 300_000 },
     )
     .toEqual([]);
