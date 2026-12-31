@@ -3297,6 +3297,23 @@ guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
 
+**Read again for the 2.0 pets (31 Dec 2026).** CI's Chromium (141) read 667 →
+861 and 670 → 847 MB for them, where nine earlier runs of version 1's grew 34
+to 110 MB. Why CI read more is not known. In Chromium 159 the two casts hold
+the same (three runs each, the second dozen pets):
+
+| Chromium 159                       | Version 1's grew | 2.0's grew |
+| ---------------------------------- | ---------------- | ---------- |
+| canvases in memory                 | 99 to 127 MB     | 116 to 121 |
+| canvases on the GPU                | 211 to 268 MB    | 241 to 277 |
+| in memory, without `finishDrawing` | 641 MB           | 650 MB     |
+
+(In memory the reading stops as soon as it is under the limit.) A GPU keeps
+a store of its own to draw with, for either cast, so one reading soon after
+painting says little. The test now warms up with a dozen pets, waits for
+memory to fall, measures the next dozen by process, and prints version 1's
+numbers beside 2.0's. The limit is the same.
+
 ## The same fight on two builds (25 Dec 2026)
 
 On 24 Dec a Moto G Stylus 2025 ran three battles in Chrome on e7abe1e far

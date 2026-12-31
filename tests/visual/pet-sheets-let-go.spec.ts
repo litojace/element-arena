@@ -2,7 +2,10 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PetCast } from "../../apps/client/src/pet-redesign/in-use";
+import {
+  PET_CAST,
+  type PetCast,
+} from "../../apps/client/src/pet-redesign/in-use";
 
 // A pet's parts are cut out of a sheet per view, nearly all of it empty
 // (pets/pet-paint.ts). A part nobody showed kept its whole sheet in memory
@@ -134,10 +137,14 @@ test("a painted pet keeps its parts, never the sheets they were cut from", async
       ...launchOptions,
       ignoreDefaultArgs: ["--disable-field-trial-config"],
     });
-  // Version 1's pets first, to compare with on the same machine.
+  // Version 1's pets are only measured, to compare with on the same machine:
+  // the limit is for the ones the game shows.
+  const lines: string[] = [];
   for (const cast of ["classic", "new"] as const) {
     const { grew, room, line } = await paintTwoDozen(cast, launch, baseURL);
     info.annotations.push({ type: "memory", description: line });
-    expect.soft(grew, line).toBeLessThan(room);
+    lines.push(line);
+    if (cast === PET_CAST.sproutling)
+      expect.soft(grew, lines.join("\n")).toBeLessThan(room);
   }
 });
