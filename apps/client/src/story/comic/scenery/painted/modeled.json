@@ -570,7 +570,7 @@
     ]
   },
   "trails_end": {
-    "inputs": "e4db2e742fbc7798d2f1ed7051a6feb62795020b8d9099bd654f54570194b0a9",
+    "inputs": "b13eeb49b93ba7e6e4a8aa4cd744a8560446b52473908f3f1e12c75a57264a35",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
@@ -596,7 +596,7 @@
     ]
   },
   "vale_night": {
-    "inputs": "7a2347940846cde7921fa063a6b0a32297849140247e353ff16cf3b3b39c34c7",
+    "inputs": "6ba14105f7ac0e4e3563c6f11267340f9b7ae32c9df90dd7666873bddcaff2d9",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",
