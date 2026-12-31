@@ -3,6 +3,7 @@
  * its body and the box are comes from the posing puppets
  * (puppet/poses/ep2-2a, 2b, 3 and 8b); from the side it faces the oven.
  */
+import { AS_IN_THE_BAG } from "./held-nut";
 import { arm, SIDE } from "../../../engine/arm-poses";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
 import { BARE_CAKE, BENCH } from "../kitchen-map";
@@ -41,7 +42,7 @@ const BRACED: readonly LegPose[] = [
   },
 ];
 /** One from the bag, on its open paw. */
-const ONE_NUT = { big: 1, sunk: 0.3 } as const;
+const ONE_NUT = { big: AS_IN_THE_BAG, sunk: 0.3 } as const;
 /** Its spoon stays in its near fist, which holds the lid as well. */
 const IN_ITS_FIST = { arm: "armR", turn: -104 } as const;
 const LEANED_ON = { x: -43, up: 0 } as const;

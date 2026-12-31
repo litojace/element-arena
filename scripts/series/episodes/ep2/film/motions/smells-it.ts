@@ -17,6 +17,7 @@ import { linesIn } from "../lines";
 import { momentAt, type Moment } from "../moment";
 import type { Change, Motion } from "../motion";
 import { armsThrough, shutFrom, walks, wavers, winksAt } from "../moves";
+import { AS_IN_THE_BAG } from "../../cast/held-nut";
 import { theShot } from "../../plan/timed";
 
 /** Over the bag: there the smell comes from. */
@@ -153,11 +154,11 @@ const LEAPS_UP = {
 /** Behind the bag, whose rim hides its paw in there; then a step aside, to its
  *  place by the small cake: from there its paw reaches down onto it. */
 const BY_THE_BAG = { x: BY_THE_CAKE.x, y: 0.56, up: BENCH.tall } as const;
-/** Seconds of 45: the spoon down · over to the bag, a paw in it, the nut out ·
+/** Seconds of 45: the spoon down, and its feet back from under it · over to the bag, a paw in it, the nut out ·
  *  the bite · it chews · stars · from behind, with its paw, the nut goes onto
  *  the cake · it hops round to us where it stands, and is proud of it. */
 const EATS = {
-  ...{ down: 0.54, lies: 0.62, goes: 0.6, there: 0.8 },
+  ...{ down: 0.5, lies: 0.58, goes: 0.5, there: 0.8 },
   ...{ dips: 0.74, in: 0.9, out: 0.95, aside: 1.12 },
   ...{ opens: 1.14, bites: 1.32, gone: 1.42 },
   chews: [1.6, 1.92],
@@ -174,7 +175,7 @@ const LOW = { upper: 34, fore: 44 },
   SHOWN = { upper: 40, fore: 92 },
   ONTO_THE_CAKE = { upper: -4, fore: 96 };
 /** Before its fingers, so that all of it is seen. */
-const NUT = { big: 1, before: true, out: -7 } as const;
+const NUT = { big: AS_IN_THE_BAG, before: true, out: -7 } as const;
 /** On the paw, and let down from it: so deep. */
 const SUNK = { held: 0.5, let: 1.25 } as const;
 const near = (bones: ArmPose["bones"]): ArmPose => arm("armR", bones),

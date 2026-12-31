@@ -5,6 +5,7 @@
  */
 import { rasterize, type Picture } from "../engine/paint";
 import { bittenOut } from "./bitten";
+import { IN_BAG } from "./nut-size";
 
 /** The champions' own dark line: what is held is drawn with their pen. */
 const K = 'stroke="#3d1a0e"';
@@ -13,11 +14,10 @@ const K = 'stroke="#3d1a0e"';
  *  looks like an open mouth. */
 const FOOT = "M-7.8 3.6C-4.4 7 4.4 7 7.8 3.6C4.2 1.6 -4.2 1.6 -7.8 3.6Z",
   SMALL_FOOT = "M-4 5C-2 6.600 2 6.600 4 5C2 4.200 -2 4.200 -4 5Z";
-const SKIN =
-  "M0 -8.6C4.6 -6.4 9 -2.6 8.6 2.6C7.6 7.8 -7.6 7.8 -8.6 2.6C-9 -2.6 -4.6 -6.4 0 -8.6Z";
+const SKIN = IN_BAG.d;
 /** A glossy nut, its pale foot down; `turn` in degrees. */
 const nut = (x: number, y: number, turn: number, foot = FOOT) =>
-  `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="${SKIN}" fill="url(#nut)" ${K} stroke-width="1.8" stroke-linejoin="round"/><path d="${foot}" fill="#ecc899"/><path d="M-4.6 -2.4C-3.6 -4.2 -2.2 -5.2 -1 -5.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round"/></g>`;
+  `<g transform="translate(${x} ${y}) rotate(${turn})"><path d="${SKIN}" fill="url(#nut)" ${K} stroke-width="${IN_BAG.line}" stroke-linejoin="round"/><path d="${foot}" fill="#ecc899"/><path d="M-4.6 -2.4C-3.6 -4.2 -2.2 -5.2 -1 -5.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linecap="round"/></g>`;
 const FRONT_RIM =
   "M-20 -13L-15 -17.4L-10 -12.6L-5 -17L0 -12.4L5 -17L10 -12.6L15 -17.4L20 -13";
 const DEFS = `<defs><linearGradient id="nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a85a2a"/><stop offset="1" stop-color="#6b3114"/></linearGradient><linearGradient id="kraft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".6" stop-color="#f8d494"/><stop offset="1" stop-color="#dcae68"/></linearGradient></defs>`;

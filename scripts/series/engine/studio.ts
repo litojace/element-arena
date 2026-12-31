@@ -2,6 +2,7 @@
  * What every scene draws with, whatever its place: the canvas, the cast on
  * its rigs, the light, and how a figure, a shadow and the box are put down.
  */
+import { ART_IN_RIG, RIG_TALL } from "./rig-size";
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
@@ -23,10 +24,7 @@ import type { Tails } from "./tails";
 import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
 
-/** A champion's height in rig units. */
-export const RIG_TALL = 85;
-/** Rig units an art unit: what is drawn in the champions' own art units. */
-export const ART_IN_RIG = 0.5;
+export { ART_IN_RIG, RIG_TALL };
 /** And one of the body's own art, which the finished picture draws smaller
  *  (champion-redesign/frame.ts). */
 export const BODY_ART_IN_RIG =

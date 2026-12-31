@@ -32,6 +32,7 @@ import { firesOf, inPartsAlone } from "./who-burns";
 import { drawCrumbs } from "./crumbs";
 import { dust, flour } from "./floured";
 import { paintBurningNut } from "./burning-nut";
+import { NUTS_FOR } from "./held-nut";
 import { pawInFire } from "./paw-in-fire";
 import { drawHardToPat, KEEPS_ITS_FLOUR } from "./hard-to-pat";
 import { nearestInWhite, whiteOverAll } from "./in-the-white";
@@ -188,8 +189,6 @@ function cutOut(c: CanvasRenderingContext2D, by: HTMLCanvasElement) {
 /** Whether flames of its own are laid over it: not as the game draws it. */
 const shines = (it: Actor) =>
   !it.asInGame && !inPartsAlone(it) && firesOf(it.id).length > 0;
-/** A held nut's size is told for a figure this tall (episode 1's treehouse). */
-const NUTS_FOR = 160;
 const withNutToScale = ({ nut, ...pose }: ArmPose): ArmPose => {
   if (!nut) return pose;
   const k = SHEET.dense / NUTS_FOR;

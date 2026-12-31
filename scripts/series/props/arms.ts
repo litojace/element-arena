@@ -7,13 +7,13 @@ import type { BentArm, HeldNut, Point } from "../engine/arms";
 import { put, rasterize } from "../engine/paint";
 import { bittenOut } from "./bitten";
 import { drawBuiltArm, type BuiltArm } from "./built-arm";
+import { ON_ITS_OWN } from "./nut-size";
 
 /** The nut alone, its foot's middle at (0, 0). */
-const NUT_SKIN =
-  "M0 -13.6C4.4 -11.6 8.6 -7.6 8 -3.2C7 1 -7 1 -8 -3.2C-8.6 -7.6 -4.4 -11.6 0 -13.6Z";
-const nutArt = `<defs><linearGradient id="one-nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d07a35"/><stop offset=".55" stop-color="#9a4d1f"/><stop offset="1" stop-color="#6b3114"/></linearGradient></defs><path d="${NUT_SKIN}" fill="url(#one-nut)" stroke="${pyrandaPolished.palette!.dark}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-7.2 -2.4C-4 .4 4 .4 7.2 -2.4C4 -4.2 -4 -4.2 -7.2 -2.4Z" fill="#f6dcae"/><path d="M-4 -7.6C-3.2 -9.2 -2 -10.2 -.8 -10.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round"/>`;
-/** As big as those in the bag. */
-const NUT_SIZE = 1.2;
+const NUT_SKIN = ON_ITS_OWN.d;
+const nutArt = `<defs><linearGradient id="one-nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d07a35"/><stop offset=".55" stop-color="#9a4d1f"/><stop offset="1" stop-color="#6b3114"/></linearGradient></defs><path d="${NUT_SKIN}" fill="url(#one-nut)" stroke="${pyrandaPolished.palette!.dark}" stroke-width="${ON_ITS_OWN.line}" stroke-linejoin="round"/><path d="M-7.2 -2.4C-4 .4 4 .4 7.2 -2.4C4 -4.2 -4 -4.2 -7.2 -2.4Z" fill="#f6dcae"/><path d="M-4 -7.6C-3.2 -9.2 -2 -10.2 -.8 -10.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round"/>`;
+/** About as big as those in the bag (nut-size.ts has it exactly). */
+export const NUT_SIZE = 1.2;
 export async function paintArms() {
   const paintNut = (name: string, art: string) =>
       rasterize(name, art, { x: -10, y: -16, w: 20, h: 18 }, 14),
