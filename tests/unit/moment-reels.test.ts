@@ -386,9 +386,12 @@ describe("the narrator", () => {
           { text: "b", take: [2, 4], at: 7.25 },
         ],
       },
-      { game: -3, voice: 2 },
+      { game: -3, lines: [2, 13.7] },
     );
     expect(graph).toContain("atrim=0:1,");
+    // A whispered line is raised on its own, up to the others.
+    expect(graph).toMatch(/\[t0\]atrim=0:1,[^;]*volume=2\.00dB,/);
+    expect(graph).toMatch(/\[t1\]atrim=2:4,[^;]*volume=13\.70dB,/);
     expect(graph).toContain("adelay=500:all=1[l0]");
     expect(graph).toContain(
       "afade=t=out:st=1.970:d=0.03,adelay=7250:all=1[l1]",

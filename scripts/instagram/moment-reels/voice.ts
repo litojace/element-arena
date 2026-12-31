@@ -9,8 +9,12 @@ import { run } from "../reel-page";
 import { OUT } from "./plan";
 import type { Voice } from "./reel";
 
-/** Loudness before the final level (LUFS): the voice stands over the game. */
+/** Loudness before the final level (LUFS): the voice stands over the game. Each
+ * line has it on its own: an actor says one almost in a whisper, 11 dB under
+ * the next (the ref's "Fifteen seconds earlier", 30 Dec). */
 const LUFS = { voice: -15, game: -20 };
+/** Keeps a line's loudest syllables whole once it is raised. */
+const PEAKS = "alimiter=limit=0.9:attack=2:release=80:level=false";
 /** Each line's soft edges (s), so no cut clicks. */
 const EDGE = 0.03;
 
@@ -18,18 +22,22 @@ const EDGE = 0.03;
 export const saidBy = ({ at, take: [from, to] }: Voice["lines"][number]) =>
   at + to - from;
 
-/** The ffmpeg graph: input 0 the game's sound, input 1 the take. */
+const cutOf = ([from, to]: Voice["lines"][number]["take"]) =>
+  `atrim=${from}:${to},asetpts=PTS-STARTPTS`;
+
+/** The ffmpeg graph: input 0 the game's sound, input 1 the take. The gains (dB)
+ * are the game's, and each line's. */
 export function voiceGraph(
   { lines }: Voice,
-  gain: { game: number; voice: number },
+  gain: { game: number; lines: number[] },
 ) {
   const cuts = lines.map(({ take: [from, to], at }, i) => {
     const length = to - from;
-    return `[t${i}]atrim=${from}:${to},asetpts=PTS-STARTPTS,afade=t=in:d=${EDGE},afade=t=out:st=${(length - EDGE).toFixed(3)}:d=${EDGE},adelay=${Math.round(at * 1000)}:all=1[l${i}]`;
+    return `[t${i}]${cutOf([from, to])},volume=${gain.lines[i].toFixed(2)}dB,${PEAKS},afade=t=in:d=${EDGE},afade=t=out:st=${(length - EDGE).toFixed(3)}:d=${EDGE},adelay=${Math.round(at * 1000)}:all=1[l${i}]`;
   });
   const all = lines.map((_, i) => `[l${i}]`).join("");
   return [
-    `[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=${gain.voice.toFixed(2)}dB,asplit=${lines.length}${lines.map((_, i) => `[t${i}]`).join("")}`,
+    `[1:a]aresample=48000,aformat=channel_layouts=stereo,asplit=${lines.length}${lines.map((_, i) => `[t${i}]`).join("")}`,
     ...cuts,
     `${all}amix=inputs=${lines.length}:normalize=0:duration=longest,apad,asplit=2[said][key]`,
     `[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${gain.game.toFixed(2)}dB[game]`,
@@ -50,7 +58,9 @@ export function withVoice(
   if (!existsSync(take)) throw new Error(`voice: no recorded take at ${take}`);
   const graph = voiceGraph(voice, {
     game: LUFS.game - loudness(game),
-    voice: LUFS.voice - loudness(take),
+    lines: voice.lines.map(
+      (line) => LUFS.voice - loudness(take, cutOf(line.take)),
+    ),
   });
   // prettier-ignore
   run("ffmpeg", [
