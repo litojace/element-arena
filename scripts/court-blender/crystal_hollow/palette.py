@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from rock import Stone
 
 # The polished floor, ledge by ledge: near in lightness, apart in hue.
-FLOOR = "#777c99", "#72829b", "#7d8099", "#6e7994"
+FLOOR = "#777b96", "#738198", "#7d7f96", "#6f7891"
 FLOOR_WORN = "#9898b4"   # where feet have polished it
 FLOOR_DEEP = "#5e5d78"   # toward the walls
 LIP, FOOT = "#a2a3c0", "#403e58"      # a ledge's lit edge, and the shade at its foot

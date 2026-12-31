@@ -10,11 +10,10 @@ from rock import Beds, Cut, block, chipped
 
 from . import palette as P
 from .crystals import Cluster
+from .spill import SPILL
 
 ROOT = Cut(profile=((0, 0.03), (0.5, 0.0), (1, 0.05)), lumps=0.016, beds=0.012, cracks=0.040, apart=0.22, chips=0.022, dust=0, round=0.012, fine=0.009, lip=0.8, broken=0.02)
-# How far their points may lean past the footprint (px), the pen's line left out.
-# A fighter behind stands 9 px or more above its back edge.
-ABOVE, ASIDE = 4.0, 8.0
+INK = 1.0      # how much of a piece's reach the pen's line takes (px)
 ROCK_UP = 8.0  # how high the rock stands (drawn px)
 
 
@@ -51,21 +50,22 @@ FAN = (C(0.50, 0.2, 0.30, 1.0, 0.0), C(0.37, 0.35, 0.23, 0.92, -0.24), C(0.64, 0
 SHAPES = CROWN, FORKED, WING, BLADES, PIPES, FAN
 
 
-def within(foot):
-    """What its crystals may not leave: the footprint and a little more, as
-    far as this court's cover has always leaned out (quality.py, SPILL)."""
-    return foot[0] - ASIDE, foot[0] + foot[2] + ASIDE, foot[1] - ABOVE
+def within(foot, spill):
+    """What its crystals may not leave: the footprint, and as far past it as
+    spill.py lets this piece lean, less the pen's line."""
+    return foot[0] - spill["left"] + INK, foot[0] + foot[2] + spill["right"] - INK, foot[1] - spill["above"] + INK
 
 
-def piece(name, foot, shape, hue, beds, seed):
+def piece(name, foot, spill, shape, hue, beds, seed):
     x, y, w, h = foot
     front, deep = y + h - 1, h * 0.36
+    inside = within(foot, spill)
     rock = block(f"{name}-rock", chipped(x + 1, front - deep, x + w - 1, front, 11, seed), ROCK_UP, P.SLATE, beds, ROOT, seed=seed)
     grown = Cluster(name, seed)
     for c in shape:
         root = front - deep + deep * (0.30 + 0.56 * c.y)
-        room = root - ROCK_UP - y + ABOVE
-        grown.add(x + w * c.x, root, ROCK_UP - 2.5, w * c.wide, room * c.long, hue, (c.lean, 0.0), c.blunt, c.sides, c.shade, within(foot))
+        room = root - ROCK_UP - inside[2]
+        grown.add(x + w * c.x, root, ROCK_UP - 2.5, w * c.wide, room * c.long, hue, (c.lean, 0.0), c.blunt, c.sides, c.shade, inside)
     return [rock, grown.stand()]
 
 
@@ -81,4 +81,4 @@ def joined(parts):
 
 def cover(layout):
     beds = Beds(P.SLATE)
-    return [joined(piece(f"cover-{i}", (o["x"], o["y"], o["w"], o["h"]), SHAPES[i], P.PAIRS[i], beds, 31 + 40 * i)) for i, o in enumerate(layout["cover"])]
+    return [joined(piece(f"cover-{i}", (o["x"], o["y"], o["w"], o["h"]), SPILL[i], SHAPES[i], P.PAIRS[i], beds, 31 + 40 * i)) for i, o in enumerate(layout["cover"])]
