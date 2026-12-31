@@ -1,4 +1,4 @@
-import type { BodyPaint } from "../pets/pet-bodies";
+import type { BodyPaint, BodyView } from "../pets/pet-bodies";
 import { mix } from "../pets/pet-colour";
 import { deep, f, fill, lit, stroke } from "./kit";
 
@@ -50,7 +50,28 @@ export const stem = (p: BodyPaint, x: number, y: number, top: number) => {
   const d = `M${x} ${y}Q${f(x - 0.9)} ${f((y + top) / 2)} ${x} ${top}`;
   return stroke(d, p.line, 4) + stroke(d, lit(p.c.accent, 0.12), 2.4);
 };
-/** The same from behind: it curls up toward you, its end in the middle. */
+/** A leaf of the crown: its length, half width and lift (degrees). */
+export type Cut = readonly [long: number, half: number, up: number];
+/** Where the crown's two leaves grow, and each one's cut (left as seen, right). */
+export const CROWN: Record<BodyView, { x: number; l: Cut; r: Cut }> = {
+  front: { x: 50, l: [29, 9, 40], r: [29, 9, 40] },
+  front3q: { x: 48.6, l: [23, 8, 40], r: [28, 9, 40] },
+  side: { x: 52, l: [21, 7.6, 46], r: [28, 9, 36] },
+  back3q: { x: 51.8, l: [28, 9, 40], r: [23, 8, 40] },
+  back: { x: 50, l: [29, 9, 40], r: [29, 9, 40] },
+};
+export interface Sprig {
+  /** The height its leaves part at. */
+  y: number;
+  leaf: (x: number, y: number, cut: Cut, dir: 1 | -1) => string;
+  middle: (x: number, y: number) => string;
+}
+/** What grows on its head: a stem, two leaves and what is between them. */
+export function sprig(p: BodyPaint, view: BodyView, { y, ...draw }: Sprig) {
+  const { x, l, r } = CROWN[view];
+  return `<g class="pet-sprout">${stem(p, x, 40, y - 1)}${draw.leaf(x, y, l, -1)}${draw.leaf(x, y, r, 1)}${draw.middle(x, y)}</g>`;
+}
+/** Its tail from behind (rootTail): it curls up toward you. */
 export const rootCurl = (p: BodyPaint, x: number, y: number) =>
   `<circle cx="${x}" cy="${y}" r="5" fill="${mix(lit(p.c.body, 0.35), p.c.belly, 0.4)}" stroke="${p.line}" stroke-width="1.7"/>` +
   stroke(

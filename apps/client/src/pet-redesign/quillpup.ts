@@ -18,11 +18,13 @@ import {
   stroke,
   url,
 } from "./kit";
-import { coat, fan, quillTip, type Row } from "./quills";
+import { wholeCoat } from "./quillpup-coat";
+import { quillTip } from "./quills";
 import { QUILLPUP_MOTION } from "./moves/quillpup-moves";
 import { button, ear, snout, tooth } from "./quillpup-face";
 import type { MossClump, PetDesign } from "./registry";
 import { QUILLPUP_REFITS } from "./worn/quillpup-legend";
+import { QUILLPUP_LOOKS } from "./looks/quillpup";
 import { QUILLPUP_WORN } from "./worn/quillpup";
 
 /**
@@ -50,6 +52,7 @@ const head = (
   d: string,
   face: string,
   blush = "",
+  marks = "",
 ) =>
   form(
     p,
@@ -57,6 +60,7 @@ const head = (
     d,
     url(p, "n-coat"),
     fill(face, url(p, "n-belly")) +
+      marks +
       blush +
       shade([45, 52, 30, 26], deep(p.c.body), 0.26),
   );
@@ -100,14 +104,6 @@ const nub = (p: BodyPaint, x: number) =>
     "",
     { w: 1.6 },
   );
-const backCoat = (x: number): Row[] => [
-  { x, y: 69, half: 21.4, n: 4 },
-  { x, y: 60.4, half: 26.4, n: 5 },
-  { x, y: 51.4, half: 28, n: 6 },
-  { x, y: 42.4, half: 25.8, n: 5 },
-  { x, y: 33.4, half: 20, n: 4 },
-  { x, y: 25.4, half: 10, n: 2 },
-];
 const BACK_MOSS: readonly MossClump[] = [
   [43, 33, 4.6],
   [58.4, 39, 3.6],
@@ -130,6 +126,7 @@ const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
 
 export const quillpupNew: PetDesign = {
   worn: QUILLPUP_WORN,
+  looks: QUILLPUP_LOOKS,
   refits: QUILLPUP_REFITS,
   motion: QUILLPUP_MOTION,
   climber: {
@@ -201,38 +198,13 @@ export const quillpupNew: PetDesign = {
     back3q: BACK_MOSS.map(([x, my, r]) => [x + 2, my, r] as const),
     back: BACK_MOSS,
   },
-  draw(p, view, { hat }) {
+  draw(p, view, { hat, quiff: own, marks = "", quills }) {
     const { y, rx, ry } = EYES;
     // A helm covers its crown, and the quiff on it.
-    const hair = (dx: number, k: number) => (hat ? "" : quiff(p, dx, k));
+    const hair = (dx: number, k: number) => own ?? (hat ? "" : quiff(p, dx, k));
     if (view === "side")
       return [
-        [
-          "quills",
-          fan(p, {
-            x: 54,
-            y: 58,
-            from: -128,
-            to: 74,
-            n: 11,
-            root: 24.6,
-            tip: 32.6,
-            sweep: 7,
-            tone: 0.45,
-            taper: 0.3,
-          }) +
-            fan(p, {
-              x: 54,
-              y: 58,
-              from: -118,
-              to: 66,
-              n: 9,
-              root: 19,
-              tip: 28.6,
-              sweep: 7,
-              taper: 0.3,
-            }),
-        ],
+        ["quills", quills ?? wholeCoat(p, view)],
         ["armR", mitt(p, ...ARMS.side.armR, { far: true })],
         ["footR", foot(p, 58.4, 91.8, 6, 6.6, { far: true, crease: -1.4 })],
         ["body", torso(p, view, 52, 40)],
@@ -240,7 +212,7 @@ export const quillpupNew: PetDesign = {
         ["armL", mitt(p, ...ARMS.side.armL)],
         [
           "head",
-          head(p, view, HEAD_SIDE, FACE_SIDE, cheek(p, 42.4, 67)) +
+          head(p, view, HEAD_SIDE, FACE_SIDE, cheek(p, 42.4, 67), marks) +
             hair(1, 0.86) +
             snout(p, 24.8, 63.4, 0.95) +
             stroke("M26.4 68.4Q29.4 71.4 33.4 69.8", p.ink, 1.3),
@@ -250,31 +222,7 @@ export const quillpupNew: PetDesign = {
       ];
     if (view === "front3q")
       return [
-        [
-          "quills",
-          fan(p, {
-            x: 53,
-            y: 57,
-            from: -170,
-            to: 58,
-            n: 12,
-            root: 25,
-            tip: 32.6,
-            sweep: 4,
-            tone: 0.45,
-            taper: 0.3,
-          }) +
-            fan(p, {
-              x: 53,
-              y: 57,
-              from: -160,
-              to: 46,
-              n: 10,
-              root: 22,
-              tip: 29,
-              sweep: 4,
-            }),
-        ],
+        ["quills", quills ?? wholeCoat(p, view)],
         ["armL", mitt(p, ...ARMS.front3q.armL, { far: true })],
         ["footL", foot(p, 40.6, 91.8, 5.8, 6.6, { far: true, crease: -1 })],
         ["body", torso(p, view, 50, 43)],
@@ -290,6 +238,7 @@ export const quillpupNew: PetDesign = {
             HEAD,
             FACE_TURNED,
             cheek(p, 53, 66.4) + cheek(p, 29, 66.2, 0.6),
+            marks,
           ) +
             hair(-3.4, 0.95) +
             snout(p, 38.6, 65) +
@@ -315,47 +264,12 @@ export const quillpupNew: PetDesign = {
         ],
         ["body", torso(p, view, 50, null, 73)],
         ["head", head(p, view, nape(x), "M0 0Z")],
-        [
-          "quills",
-          fan(p, {
-            x,
-            y: 55,
-            from: -214,
-            to: 34,
-            n: 14,
-            root: 25.4,
-            tip: 32.6,
-            tone: 0.45,
-            taper: 0.12,
-          }) + coat(p, view, [x, 55, 27], backCoat(x), 11.4),
-        ],
+        ["quills", quills ?? wholeCoat(p, view)],
         ["tail", nub(p, turned ? 55 : 50)],
       ];
     }
     return [
-      [
-        "quills",
-        fan(p, {
-          x: 50,
-          y: 57,
-          from: -212,
-          to: 32,
-          n: 13,
-          root: 25,
-          tip: 32.6,
-          tone: 0.45,
-          taper: 0.3,
-        }) +
-          fan(p, {
-            x: 50,
-            y: 57,
-            from: -196,
-            to: 16,
-            n: 11,
-            root: 22,
-            tip: 29,
-          }),
-      ],
+      ["quills", quills ?? wholeCoat(p, view)],
       ["body", torso(p, view, 50, 50)],
       ["footL", foot(p, 41, 92.4, 6.6, 7)],
       ["footR", foot(p, 59, 92.4, 6.6, 7)],
@@ -365,7 +279,14 @@ export const quillpupNew: PetDesign = {
       ["earR", ear(p, 70.4, 43, 34)],
       [
         "head",
-        head(p, view, HEAD, FACE, cheek(p, 34.8, 66.4) + cheek(p, 65.2, 66.4)) +
+        head(
+          p,
+          view,
+          HEAD,
+          FACE,
+          cheek(p, 34.8, 66.4) + cheek(p, 65.2, 66.4),
+          marks,
+        ) +
           hair(0, 1) +
           snout(p, 50, 65) +
           tooth(p, 50, 67.6),

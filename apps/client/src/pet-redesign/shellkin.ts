@@ -17,7 +17,7 @@ import {
   stroke,
   url,
 } from "./kit";
-import type { PetDesign } from "./registry";
+import type { PetDesign, ShellMake } from "./registry";
 import { leg, plates } from "./shell";
 import {
   BASE,
@@ -32,6 +32,7 @@ import {
 } from "./shellkin-place";
 import { SHELLKIN_MOTION } from "./moves/shellkin-moves";
 import { SHELLKIN_REFITS } from "./worn/shellkin-legend";
+import { SHELLKIN_LOOKS } from "./looks/shellkin";
 import { SHELLKIN_WORN } from "./worn/shellkin";
 
 /**
@@ -103,16 +104,28 @@ const cushion = ({ x, half, top }: Size): Shell => {
   };
 };
 /** `headX`: where its head shades the rim, if it is in front of it. */
-function shell(p: BodyPaint, view: string, s: Shell, headX?: number) {
+interface ShellOn {
+  headX?: number;
+  make?: ShellMake;
+  marks?: string;
+}
+function shell(
+  p: BodyPaint,
+  view: string,
+  s: Shell,
+  { headX, make = {}, marks = "" }: ShellOn = {},
+) {
   const a = p.c.accent;
-  const piping = mix(p.c.belly, p.c.trim, 0.4);
+  const piping = make.rim ?? mix(p.c.belly, p.c.trim, 0.4);
   return (
     form(
       p,
       `shell-${view}`,
       s.dome,
-      mix(a, deep(a), 0.8),
-      plates(p, s.plates, 5.4) +
+      make.dome ?? mix(a, deep(a), 0.8),
+      (make.smooth ? "" : plates(p, s.plates, 5.4)) +
+        marks +
+        (make.on ?? "") +
         shade(s.shade, deep(a), 0.34) +
         (p.onShell ?? ""),
     ) +
@@ -120,8 +133,9 @@ function shell(p: BodyPaint, view: string, s: Shell, headX?: number) {
       p,
       `rim-${view}`,
       s.rim,
-      lit(piping, 0.2),
-      stroke(s.rim, mix(piping, deep(piping), 0.8), 3.6, 0.35) +
+      make.rim ?? lit(piping, 0.2),
+      (make.onRim ?? "") +
+        stroke(s.rim, mix(piping, deep(piping), 0.8), 3.6, 0.35) +
         (headX === undefined ? "" : oval(headX, 74, 23, 13, deep(piping), 0.7)),
       { w: 1.8 },
     )
@@ -167,6 +181,7 @@ const tail = (p: BodyPaint, d: string) =>
 
 export const shellkinNew: PetDesign = {
   worn: SHELLKIN_WORN,
+  looks: SHELLKIN_LOOKS,
   refits: SHELLKIN_REFITS,
   motion: SHELLKIN_MOTION,
   climber: {
@@ -228,7 +243,7 @@ export const shellkinNew: PetDesign = {
     back3q: { cx: 5, rx: f(37 * wide("turned")) },
     back: { cx: 0, rx: f(38 * wide("front")) },
   },
-  draw(p, view) {
+  draw(p, view, { marks, shell: make }) {
     const c = p.c;
     const pale = mix(c.body, c.belly, 0.76);
     if (view === "side")
@@ -248,7 +263,7 @@ export const shellkinNew: PetDesign = {
         ],
         ["footL", leg(p, out(43, "side"), 70, 91.8, 13.4, { lean: -2 })],
         ["legBL", leg(p, out(77, "side"), 70, 91.8, 13.4)],
-        ["body", shell(p, view, cushion(SHELL.side))],
+        ["body", shell(p, view, cushion(SHELL.side), { make, marks })],
         [
           "head",
           seated(
@@ -270,7 +285,10 @@ export const shellkinNew: PetDesign = {
         ["footL", leg(p, out(30, "turned"), 68, 89, 10.6, { far: true })],
         ["legBR", leg(p, out(78, "turned"), 68, 91.4, 12.6)],
         ["footR", leg(p, out(53, "turned"), 68, 91.8, 13.6)],
-        ["body", shell(p, view, cushion(SHELL.turned), 38)],
+        [
+          "body",
+          shell(p, view, cushion(SHELL.turned), { headX: 38, make, marks }),
+        ],
         [
           "head",
           seated(
@@ -307,7 +325,7 @@ export const shellkinNew: PetDesign = {
             "M62 81.4C62.6 86.4 65.4 89.6 68 89.8C70.2 88 71 84.6 70 80.8Z",
           ),
         ],
-        ["body", shell(p, view, cushion(SHELL.turned))],
+        ["body", shell(p, view, cushion(SHELL.turned), { make, marks })],
       ];
     if (view === "back")
       return [
@@ -322,14 +340,17 @@ export const shellkinNew: PetDesign = {
             "M46 81.4C46.2 86.4 48.2 89.6 50 90.2C51.8 89.6 53.8 86.4 54 81.4Z",
           ),
         ],
-        ["body", shell(p, view, cushion(SHELL.front))],
+        ["body", shell(p, view, cushion(SHELL.front), { make, marks })],
       ];
     return [
       ["legBL", leg(p, out(25, "front"), 68, 89, 10, { far: true })],
       ["legBR", leg(p, out(75, "front"), 68, 89, 10, { far: true })],
       ["footL", leg(p, out(36, "front"), 68, 91.8, 13.8)],
       ["footR", leg(p, out(64, "front"), 68, 91.8, 13.8)],
-      ["body", shell(p, view, cushion(SHELL.front), 51)],
+      [
+        "body",
+        shell(p, view, cushion(SHELL.front), { headX: 51, make, marks }),
+      ],
       [
         "head",
         seated(

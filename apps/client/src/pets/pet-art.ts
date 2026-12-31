@@ -33,7 +33,12 @@ import {
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import { climberKit } from "./tiny-climber";
-import { petDesign, type MossClump } from "../pet-redesign/registry";
+import { lookLayers } from "../pet-redesign/looks/look";
+import {
+  petDesign,
+  type MossClump,
+  type PetDesign,
+} from "../pet-redesign/registry";
 import { dress } from "../pet-redesign/worn/worn";
 import {
   bodyDefs,
@@ -2299,25 +2304,15 @@ export interface PetSvgOptions {
   view?: PetView;
 }
 
-/**
- * A skin's parts, back to front, and the gradients they paint with (ids
- * made unique by `scope`). `petSvg` puts them together; the Plaza paints
- * each on its own to move it (pets/pet-rig.ts).
- */
-export function petLayers(
-  skin: PetSkin,
-  scope: string,
-  view: PetView = "front",
-  /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
-  o: { live?: boolean } = {},
-) {
-  const c = skin.colors;
-  const id = (name: string) => `pet-${scope}-${name}`;
-  const design = petDesign(skin.species);
-  const line =
-    design?.line(c) ?? dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
-  const ink = eyeInk(c);
-  const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
+/** A pet's parts with what its skin's fields put on them (accessory, motif, its
+ *  Legendary or Mythical pieces), back to front. */
+function fittedLayers(
+  p: Paint,
+  view: PetView,
+  design: PetDesign | undefined,
+  o: { live?: boolean },
+): [PetLayerName, string][] {
+  const { skin } = p;
   const shape = shapeOf(skin.species, view);
   const acc = skin.accessory;
   // Drawn for the body it is on, else version 1's piece at its anchors.
@@ -2445,7 +2440,7 @@ export function petLayers(
         ),
       )
     : dressed;
-  const formed = skin.mythic
+  return skin.mythic
     ? withFormPieces(
         pieced,
         refit(
@@ -2454,6 +2449,33 @@ export function petLayers(
         ),
       )
     : pieced;
+}
+
+/**
+ * A skin's parts, back to front, and the gradients they paint with (ids
+ * made unique by `scope`). `petSvg` puts them together; the Plaza paints
+ * each on its own to move it (pets/pet-rig.ts).
+ */
+export function petLayers(
+  skin: PetSkin,
+  scope: string,
+  view: PetView = "front",
+  /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
+  o: { live?: boolean } = {},
+) {
+  const c = skin.colors;
+  const id = (name: string) => `pet-${scope}-${name}`;
+  const design = petDesign(skin.species);
+  const line =
+    design?.line(c) ?? dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
+  const ink = eyeInk(c);
+  const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
+  // A look designed whole for the body it is on, else its fields' pieces.
+  const look = design?.looks?.[skin.id];
+  const formed: [PetLayerName, string][] =
+    design && look
+      ? lookLayers(design, look, p, view)
+      : fittedLayers(p, view, design, o);
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -2476,7 +2498,7 @@ ${bodyDefs(c, id)}${design?.defs(c, id) ?? ""}
       return [
         name,
         drop ? `<g transform="translate(0 ${drop})">${lined}</g>` : lined,
-      ] as (typeof layers)[number];
+      ] as [PetLayerName, string];
     }),
   };
 }

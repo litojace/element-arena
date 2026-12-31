@@ -10,6 +10,7 @@ import type { LeafRow } from "../pets/first-note";
 import type { ClimberFit } from "../pets/tiny-climber";
 import type { PetMotion } from "./moves/motion";
 import { designInUse } from "./in-use";
+import type { Looks } from "./looks/look";
 import type { WornPieces } from "./worn/worn";
 
 /**
@@ -46,7 +47,20 @@ export type Refit = (
 ) => FormPieces;
 export type Refits = Partial<Record<PetLegendPiece | PetMythicForm, Refit>>;
 
+/** A Shellkin's shell of another make: paints, and what is on the dome and the rim. */
+export interface ShellMake {
+  /** The dome's own paint, and what lies on it, cut to its outline. */
+  dome?: string;
+  on?: string;
+  /** Its plates left out. */
+  smooth?: boolean;
+  rim?: string;
+  onRim?: string;
+}
+
 export interface PetDesign {
+  /** Skins designed whole for this body, by id. */
+  looks?: Looks;
   /** The line round every part. */
   line: (c: PetColors) => string;
   /** The gradients its parts paint with, on top of version 1's. */
@@ -77,6 +91,15 @@ export type MossClump = readonly [x: number, y: number, r: number];
 export interface PetWorn {
   /** A hat over the crown: a sprout makes room, a hairline is hidden. */
   hat: boolean;
+  /** Painted on its coat under its face: a pattern (Shellkin: on its shell's plates). */
+  marks?: string;
+  /** Sproutling: in place of the root curled behind it. */
+  tail?: string;
+  /** Quillpup: in place of its quiff, and of all its quills. */
+  quiff?: string;
+  quills?: string;
+  /** Shellkin: what its shell is made of, in place of its plates and its rim. */
+  shell?: ShellMake;
 }
 
 const asked = new Map<PetSpecies, PetDesign | null>();

@@ -29,7 +29,7 @@ export const isRich = (p: WornPaint) => p.skin.rarity !== "rare";
 export type WornDraw = (p: WornPaint, view: BodyView) => WornParts;
 export type WornPieces = Partial<Record<PetAccessory, WornDraw>>;
 
-type WornLayer = "accBack" | "accFront" | "accTop";
+export type WornLayer = "accBack" | "accFront" | "accTop";
 /** A pet's parts with what it wears among them, back to front. */
 export function dress<Name extends string>(
   parts: readonly [Name, string][],

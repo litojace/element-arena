@@ -18,39 +18,26 @@ import {
   url,
 } from "./kit";
 import type { LeafRow } from "../pets/first-note";
-import { leaf, rootCurl, rootTail, stem } from "./leaf";
+import { leaf, rootCurl, rootTail, sprig } from "./leaf";
 import { SPROUTLING_MOTION } from "./moves/sproutling-moves";
 import type { PetDesign } from "./registry";
 import { ROUND, SIDE } from "./sproutling-place";
 import { SPROUTLING_REFITS } from "./worn/sproutling-legend";
+import { SPROUTLING_LOOKS } from "./looks/sproutling";
 import { SPROUTLING_WORN } from "./worn/sproutling";
 
-/** Where its leaves grow, and each one's cut (left as seen, right). */
-const LEAVES: Record<BodyView, { x: number; l: Leaf; r: Leaf }> = {
-  front: { x: 50, l: [29, 9, 40], r: [29, 9, 40] },
-  front3q: { x: 48.6, l: [23, 8, 40], r: [28, 9, 40] },
-  side: { x: 52, l: [21, 7.6, 46], r: [28, 9, 36] },
-  back3q: { x: 51.8, l: [28, 9, 40], r: [23, 8, 40] },
-  back: { x: 50, l: [29, 9, 40], r: [29, 9, 40] },
-};
-type Leaf = readonly [long: number, half: number, up: number];
 function crown(p: BodyPaint, view: BodyView, hat: boolean) {
-  const { x, l, r } = LEAVES[view];
-  const y = hat ? 28 : 34;
-  const cut = ([long, half, up]: Leaf, dir: 1 | -1) =>
-    leaf(p, x, y, { long, half, up, dir, arch: 5.6, w: 1.8 });
   const t = p.c.trim;
-  return (
-    `<g class="pet-sprout">` +
-    stem(p, x, 40, y - 1) +
-    cut(l, -1) +
-    cut(r, 1) +
+  return sprig(p, view, {
+    y: hat ? 28 : 34,
+    leaf: (x, y, [long, half, up], dir) =>
+      leaf(p, x, y, { long, half, up, dir, arch: 5.6, w: 1.8 }),
     // The bud, its petals just showing.
-    `<path d="M${x} ${y + 1}C${x - 5} ${y - 1} ${x - 4.8} ${y - 8} ${x} ${y - 12.4}C${x + 4.8} ${y - 8} ${x + 5} ${y - 1} ${x} ${y + 1}Z" fill="${mix(t, "#ffffff", 0.12)}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
-    stroke(`M${x} ${y - 9.6}V${y - 3}`, mix(t, deep(t), 0.7), 1, 0.8) +
-    `<path d="M${x - 4.2} ${y - 3.4}Q${x - 2} ${y - 5} ${x - 1.4} ${y - 2.6}Q${x} ${y - 6} ${x + 1.4} ${y - 2.6}Q${x + 2} ${y - 5} ${x + 4.2} ${y - 3.4}Q${x + 3.4} ${y + 1.6} ${x} ${y + 1.8}Q${x - 3.4} ${y + 1.6} ${x - 4.2} ${y - 3.4}Z" fill="${lit(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>` +
-    `</g>`
-  );
+    middle: (x, y) =>
+      `<path d="M${x} ${y + 1}C${x - 5} ${y - 1} ${x - 4.8} ${y - 8} ${x} ${y - 12.4}C${x + 4.8} ${y - 8} ${x + 5} ${y - 1} ${x} ${y + 1}Z" fill="${mix(t, "#ffffff", 0.12)}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      stroke(`M${x} ${y - 9.6}V${y - 3}`, mix(t, deep(t), 0.7), 1, 0.8) +
+      `<path d="M${x - 4.2} ${y - 3.4}Q${x - 2} ${y - 5} ${x - 1.4} ${y - 2.6}Q${x} ${y - 6} ${x + 1.4} ${y - 2.6}Q${x + 2} ${y - 5} ${x + 4.2} ${y - 3.4}Q${x + 3.4} ${y + 1.6} ${x} ${y + 1.8}Q${x - 3.4} ${y + 1.6} ${x - 4.2} ${y - 3.4}Z" fill="${lit(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>`,
+  });
 }
 const arm = (p: BodyPaint, x: number, y: number, turn: number, far = false) =>
   `<g transform="translate(${x} ${y}) rotate(${turn})">` +
@@ -77,13 +64,22 @@ const roots = (view: BodyView) => {
 };
 const face = (p: BodyPaint, d: string) =>
   `<path d="${d}" fill="${url(p, "n-belly")}"/>`;
-const seedling = (p: BodyPaint, view: string, d: string, on: string) =>
+const seedling = (
+  p: BodyPaint,
+  view: string,
+  d: string,
+  on: string,
+  marks = "",
+) =>
   form(
     p,
     `seed-${view}`,
     d,
     url(p, "n-coat"),
-    shade([42, 56, 34, 34], deep(p.c.body), 0.34) + on + sheen(p, 40, 46, 9, 4),
+    marks +
+      shade([42, 56, 34, 34], deep(p.c.body), 0.34) +
+      on +
+      sheen(p, 40, 46, 9, 4),
   );
 const dots = (p: BodyPaint, at: readonly (readonly number[])[]) =>
   at
@@ -142,6 +138,7 @@ const HAT_ROOM = { x: 50, y: 40, w: 42 };
  */
 export const sproutlingNew: PetDesign = {
   worn: SPROUTLING_WORN,
+  looks: SPROUTLING_LOOKS,
   refits: SPROUTLING_REFITS,
   motion: SPROUTLING_MOTION,
   leafCoat: LEAF_COAT,
@@ -167,7 +164,7 @@ export const sproutlingNew: PetDesign = {
     back3q: { ...roots("back3q"), top: [51.8, 39] },
     back: { ...roots("back"), top: [50, 39] },
   },
-  draw(p, view, { hat }) {
+  draw(p, view, { hat, marks = "", tail }) {
     const top = crown(p, view, hat);
     if (view === "side")
       return [
@@ -175,7 +172,7 @@ export const sproutlingNew: PetDesign = {
         ["footR", foot(p, 57, 89, 6, 7, { far: true, crease: -1.4 })],
         [
           "body",
-          rootTail(p, 71.6, 79) +
+          (tail ?? rootTail(p, 71.6, 79)) +
             seedling(
               p,
               view,
@@ -189,6 +186,7 @@ export const sproutlingNew: PetDesign = {
                   [64.6, 60.4, 0.9],
                   [58, 61, 0.7],
                 ]),
+              marks,
             ) +
             cheek(p, 38.4, 70.4) +
             stroke("M25.4 69.6Q28.4 73 32.4 70.8", p.ink, 1.4),
@@ -204,7 +202,7 @@ export const sproutlingNew: PetDesign = {
         ["footL", foot(p, 39, 89, 5.6, 7, { far: true, crease: -1 })],
         [
           "body",
-          rootTail(p, 72, 79) +
+          (tail ?? rootTail(p, 72, 79)) +
             seedling(
               p,
               view,
@@ -215,6 +213,7 @@ export const sproutlingNew: PetDesign = {
               ) +
                 cheek(p, 52, 70.4) +
                 cheek(p, 25.8, 70.2, 0.62),
+              marks,
             ) +
             smile(p, 38, 68.8, 2.3),
         ],
@@ -232,8 +231,8 @@ export const sproutlingNew: PetDesign = {
         ["footR", foot(p, 55.4, 89, 5.6, 7, { far: true })],
         [
           "body",
-          seedling(p, view, ROUND, backMark(p, 57, 0.86)) +
-            rootCurl(p, 60, 78.4),
+          seedling(p, view, ROUND, marks ? "" : backMark(p, 57, 0.86), marks) +
+            (tail ?? rootCurl(p, 60, 78.4)),
         ],
         ["footL", foot(p, 41, 89.6, 6.2, 7.4)],
         ["armL", arm(p, ...ARMS.back3q.armL)],
@@ -248,7 +247,8 @@ export const sproutlingNew: PetDesign = {
       [
         "body",
         isBack
-          ? seedling(p, view, ROUND, backMark(p, 50, 1)) + rootCurl(p, 50, 79)
+          ? seedling(p, view, ROUND, marks ? "" : backMark(p, 50, 1), marks) +
+            (tail ?? rootCurl(p, 50, 79))
           : seedling(
               p,
               view,
@@ -257,6 +257,7 @@ export const sproutlingNew: PetDesign = {
                 p,
                 "M50 56.6C54.6 49.8 68.6 51 69.6 63C70.6 76 62 84 50 84C38 84 29.4 76 30.4 63C31.4 51 45.4 49.8 50 56.6Z",
               ),
+              marks,
             ) +
             cheek(p, 34, 70.4) +
             cheek(p, 66, 70.4) +
