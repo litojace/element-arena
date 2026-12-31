@@ -8,6 +8,8 @@ from paint import Air, bloom
 
 from game_view import VIEW
 
+from .rain import rain
+
 AIR = Air(haze="#5b4f9c", near=0, far=1, least=0, most=0, lift="#020208", warm="#f4f1ff",
           pen=0.95, sun=(0.02, 0.03, 0.05), shade=(0.02, 0.01, 0.05), rich=1.14, bloom=1.5,
           ink=(0.07, 0.065, 0.13), under=0.26)
@@ -43,4 +45,5 @@ def air(layer, img):
     veil = np.broadcast_to(HAZE[2] * smooth(HAZE[0], HAZE[1], rows), layer.shape)
     # Only what stands beyond the signs: they glow in front of it.
     veil = veil * smooth(0.3, 0.9, layer.away(VIEW))
-    return neon(layer, bloom(layer, AIR, mix(img, mix(rgb(LOW), rgb(FAR), smooth(-110, -330, rows)), veil))), veil
+    lit = neon(layer, bloom(layer, AIR, mix(img, mix(rgb(LOW), rgb(FAR), smooth(-110, -330, rows)), veil)))
+    return rain(layer, lit), veil
