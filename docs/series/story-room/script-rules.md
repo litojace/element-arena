@@ -259,6 +259,7 @@ The owner's rules (December 29, 2026, PT), after episode 2's oven stretch. For e
 6. **Whoever has changed places was seen going.** Body, head and path go the same way.
 7. **What lies on a floor stays there** until one sees something take it away.
 8. **What hangs behind a falling thing** is never drawn over it.
+9. **What lands on the ground is drawn on the ground** (the owner on episode 1's rain, December 30, 2026, PT; all of us had passed it, in episode 3 too). Rings, splashes, prints, flour and light spots go under every figure and thing. Only what is still falling may pass in front. What lands on a thing is drawn for that thing's own surface: on a coat a small burst or a running drop, never the floor's flat ring. **The look:** each figure at 3 to 4x for a second of rain, nothing flat lying on it.
 
 **The stranger's question.** The council reads every sheet and watches every cut once as somebody who hasn't read the script, and asks at each move: **why does it go there, and what does its face say?** If only the script knows the answer, the picture is not finished. The answer has to be in the face or in the picture before, never in a note.
 
