@@ -25,7 +25,7 @@ decisions and the Vietnamese before and after.
 | an Echo                        | Echo                             | Eco                    | 回响                | エコー                     | 에코                |
 | what an Echo is: a purple copy | bản sao màu tím                  | copia morada           | 紫色残影            | 紫色のコピー               | 보라색 복제본       |
 | out of tune                    | lệch, lệch tông                  | desafinar              | 跑调                | ずれる                     | 어긋나다            |
-| (a Keeper is) back in tune     | đúng nốt trở lại                 | volver a afinar        | 找回了自己的音      | 元の音に戻る               | 자기 음을 찾다      |
+| (a Keeper is) back in tune     | đúng tông trở lại                | volver a afinar        | 找回了自己的音      | 元の音に戻る               | 자기 음을 찾다      |
 | to snuff (the wrong note)      | dập tắt                          | apagar                 | 弄灭                | 消す                       | 끄다                |
 | the gardener                   | người làm vườn                   | el jardinero           | 园丁                | 庭師                       | 정원사              |
 | lanterns                       | đèn, đèn lồng                    | faroles                | 灯笼                | ランタン, 灯り             | 랜턴, 등불          |
