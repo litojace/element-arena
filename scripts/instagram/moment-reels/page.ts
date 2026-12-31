@@ -141,6 +141,8 @@ export function place(now: Placed) {
     width: `${card.width}px`,
     height: `${card.height}px`,
     transform: turn,
+    // Under the picture's soft edge too, or the dark court shows through it.
+    background: print ? "#fff8e6" : "",
     boxShadow: print
       ? `0 0 0 ${border * print}px #fff8e6, 0 32px 72px ${border * print}px #000a`
       : "",
