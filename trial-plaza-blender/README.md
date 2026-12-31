@@ -1,6 +1,7 @@
 # The Plaza in Blender: the trial's pictures
 
-To look at before the whole map is painted. This folder leaves before the PR.
+Round 2: trees, bushes, lawn, lamps, compass rays and the pond's far bank
+redone after the first look. To look at before the whole map is painted. This folder leaves before the PR.
 Every picture is the game itself in the visual harness, today's above (or left
 of) the new one; where people stand differs, because they walk.
 
