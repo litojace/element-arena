@@ -149,7 +149,7 @@ def painted(layer, name, place, other=None, fogged=None):
     air, sky, settle = place.AIR.get(name), getattr(place, "SKIES", {}).get(name, place.SKY), place.SETTLE
     seen = before(layer, other) if other else 1.0
     if name == "clouds":
-        return np.dstack(fogged.over(air, np.zeros((*layer.shape, 3), F), np.zeros(layer.shape, F))) if fogged else see_through(layer, sky)
+        return see_through(layer, sky)
     layer.for_the_pen()
     away = trail.haze(layer, air, None)
     img = trail.light(layer, air)

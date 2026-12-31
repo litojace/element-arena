@@ -20,9 +20,10 @@ How to use it, for a sea of cloud:
      from where to where and how fine, `soft` how wide the edges, `clear` until how
      far they are firmer than that, `much` how
      strongly they bulge, `vapor` how thick the fog is and how far light shines
-     on through it (more `forward` for a sun behind the cloud).
-For any other cloud, draw its map of heights and give it to fog.stand
-(heights_edge/whirl.py).
+     on through it (more `forward` for a sun behind the cloud), `fine` for
+     clouds seen close.
+For clouds that stand in a sky see trails_end/cumulus.py. For any other, draw
+its map of heights and give it to fog.stand (heights_edge/whirl.py).
 """
 from dataclasses import dataclass
 
@@ -58,10 +59,13 @@ class Room:
 @dataclass(frozen=True)
 class Vapor:
     """What the fog is: how thick, how far light goes on through it the way
-    it came (0 all ways alike, 0.8 a bright rim toward the sun), its color."""
+    it came (0 all ways alike, 0.8 a bright rim toward the sun), its color.
+    `fine`: for clouds seen close, whose grid would show as straight little
+    edges; several times slower."""
     thick: float = 45.0
     forward: float = 0.45
     color: tuple = (0.985, 0.985, 0.985)
+    fine: bool = False
 
 
 class Sums:
@@ -181,6 +185,7 @@ def stuff(vapor):
     v.inputs["Anisotropy"].default_value = vapor.forward
     f.put(v.inputs["Density"], f.sum("MULTIPLY", f.node("ShaderNodeAttribute", attribute_name="density").outputs["Fac"], vapor.thick))
     f.put(f.node("ShaderNodeOutputMaterial").inputs["Volume"], v.outputs[0])
+    m.cycles.volume_interpolation = "CUBIC" if vapor.fine else "LINEAR"
     return m
 
 

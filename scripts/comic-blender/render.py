@@ -35,7 +35,7 @@ def main():
     a.add_argument("--window", default="")
     a.add_argument("--camera", default="panel")
     a.add_argument("--quick", action="store_true", help="less grass and no pen passes: a look at the light")
-    a.add_argument("--clouds", choices=("balls", "fog"), default="balls", help="what a sea of cloud is made of")
+    a.add_argument("--clouds", choices=("balls", "fog"), default="fog", help="what clouds are made of; those not yet drawn as fog stay balls")
     o = a.parse_args()
     cloud_floor.OF_FOG = o.clouds == "fog"
     began = time.time()
