@@ -8,6 +8,7 @@ import {
   inputsNote,
   placeIds,
 } from "../../scripts/story-paint/inputs.mjs";
+import { NOTE, modeledPictures } from "../../scripts/comic-blender/inputs.mjs";
 import { INK_LINE } from "../../apps/client/src/lobby-dens/kit";
 import {
   UNIT,
@@ -43,11 +44,14 @@ const RUN =
 const CLIENT = new URL("../../apps/client/src/", import.meta.url).pathname;
 const PAINT_DIR = SCENERY_DIR + "paint/";
 const painters = readdirSync(PAINT_DIR).filter((f) => f.endsWith(".ts"));
-/** Every picture the painters make, by name. */
-const made = SCENERY_SETS.flatMap((s) => [
-  ...Object.keys(s.pictures),
-  ...Object.keys(s.soft ?? {}),
-]);
+/** Every picture the painters make, and those modeled in Blender, by name. */
+const made = [
+  ...SCENERY_SETS.flatMap((s) => [
+    ...Object.keys(s.pictures),
+    ...Object.keys(s.soft ?? {}),
+  ]),
+  ...modeledPictures(),
+];
 
 /** A place that is another one at another hour: it follows its painter. */
 const SAME_ROAD: Partial<Record<string, string>> = { "vale-night": "vale" };
@@ -99,14 +103,14 @@ describe("the story comic's painted scenery", () => {
     );
   });
 
-  it("ships a picture for every one a painter makes, and nothing else", () => {
+  it("ships a picture for every one that is made, and nothing else", () => {
     const shipped = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".webp"));
     expect(shipped.sort()).toEqual(made.map((name) => `${name}.webp`).sort());
     for (const file of shipped)
       expect(statSync(PAINTED_DIR + file).size, file).toBeGreaterThan(200);
     const notes = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".json"));
     expect(notes.sort()).toEqual(
-      SCENERY_SETS.map((s) => `${s.id}.inputs.json`).sort(),
+      [...SCENERY_SETS.map((s) => `${s.id}.inputs.json`), NOTE].sort(),
     );
   });
 
@@ -289,7 +293,8 @@ describe("the garden's lanterns across the water", () => {
 // A recap's lines lie over the sky (owner, 25 Dec), and half a moon stood at
 // the edge of chapter 3's "Previously" on a wide phone.
 describe("a night without its moon", () => {
-  /** Where shallows-night.ts paints it, and how far it reaches round that. */
+  /** Where scripts/comic-blender/shallows_moon.py hangs it, and how far it
+   *  reaches round that. */
   const MOON = { x: 0.335 * FRAME.w, reach: 60 };
   /** A little past the widest panel (vale-frame.ts, SAFE). */
   const WIDEST = 3.3 * FRAME.h;

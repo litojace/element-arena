@@ -6,7 +6,7 @@
  * The ground is drawn in true perspective from the frame's horizon, so its
  * ripples and pools close up and flatten with distance.
  */
-import { FRAME, HORIZON, ROAD_BOTTOM, ROAD_TOP } from "../vale-frame";
+import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
 import {
   blob,
   castShade,
@@ -26,12 +26,11 @@ import {
   type RGB,
 } from "./brush";
 import { SHALLOWS } from "./shallows-palette";
-import { barnacle, boards, post, slackRope, type Pt } from "./shallows-wood";
+import { post, slackRope, type Pt } from "./shallows-wood";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
 export const DECK_TOP = H * ROAD_TOP;
-export const DECK_FOOT = H * ROAD_BOTTOM;
 
 /** Where the sand meets the sea at x: a low, wandering shoreline. */
 export const shoreAt = (x: number) =>
@@ -349,136 +348,6 @@ export function weedClump(
     );
     c.fill();
   }
-}
-
-/** Where a plank's seam at `x` on the deck's middle line runs at height y. */
-export const seamX = (x: number, y: number) => {
-  const v = (y - DECK_TOP) / (DECK_FOOT - DECK_TOP) - 0.5;
-  return x + (x - W / 2) * v * SPREAD;
-};
-/** How much the planks fan out from the far edge to the near one. */
-const SPREAD = 0.2;
-
-/**
- * The boardwalk the cast stands on: planks laid across, running away from
- * the eye, bleached down the middle where feet go, damp by the edges; its
- * front beam on barnacled posts, the wet sand in shade underneath.
- */
-export function boardwalk(c: Ctx) {
-  // Under it: shade on the sand, deepest right below the deck.
-  const under = c.createLinearGradient(0, DECK_FOOT, 0, H);
-  under.addColorStop(0, css(SHALLOWS.woodDeep, 0.86));
-  under.addColorStop(0.55, css(SHALLOWS.woodDeep, 0.5));
-  under.addColorStop(1, css(SHALLOWS.woodDeep, 0.12));
-  c.fillStyle = under;
-  c.fillRect(0, DECK_FOOT, W, H - DECK_FOOT);
-  // Its posts, from under the beam to the sand below the frame.
-  for (let i = 0; i < 13; i++) {
-    const x = 90 + i * 286 + (hash01(i, 5) - 0.5) * 30;
-    post(c, x, DECK_FOOT + 6, H + 20, 40, {
-      seed: 100 + i,
-      wet: 62,
-      cap: false,
-    });
-  }
-  // Each plank by itself: its own tone and length of overhang, nailed.
-  const wide = 34;
-  const r = rng(91);
-  const planks: { x0: number; x1: number; i: number; over: number }[] = [];
-  for (let x = -420, i = 0; x < W + 420; i++) {
-    const w = wide * (0.86 + r() * 0.3);
-    // Each reaches the front beam (4 px down), some a little past it.
-    planks.push({ x0: x, x1: x + w, i, over: 5 + r() * 3 });
-    x += w;
-  }
-  const from = DECK_TOP,
-    to = DECK_FOOT;
-  texture(c, 0, from - 6, W, to - from + 14, 1.1, (x, y) => {
-    const v = clamp01((y - from) / (to - from));
-    // Undo the perspective to find which plank this is.
-    const X = (x + (W / 2) * (v - 0.5) * SPREAD) / (1 + (v - 0.5) * SPREAD);
-    const guess = Math.floor((X + 420) / wide);
-    let p = planks[Math.min(planks.length - 1, Math.max(0, guess))];
-    for (let k = guess - 6; k <= guess + 6; k++) {
-      const q = planks[k];
-      if (q && X >= q.x0 && X < q.x1) {
-        p = q;
-        break;
-      }
-    }
-    if (y < from - p.over * 0.4 || y > to + p.over) return [0, 0, 0, 0];
-    const into = (X - p.x0) / (p.x1 - p.x0);
-    const streak = fbm(into * 5 + p.i * 7, y / 46, 92, 3) - 0.5;
-    let col = tone(
-      mix(SHALLOWS.wood, SHALLOWS.woodLit, 0.3 + hash01(p.i, 3) * 0.4),
-      streak * 0.42 + (hash01(p.i, 4) - 0.5) * 0.18,
-    );
-    // Bleached where feet go; damp patches the last flood left.
-    col = tone(col, clamp01(0.55 - Math.abs(v - 0.5)) * 0.22);
-    const damp = fbm(x / 260, y / 46, 93, 3);
-    col = mix(col, SHALLOWS.woodShade, clamp01((damp - 0.55) * 3.2) * 0.42);
-    // A knot.
-    if (hash01(p.i, 8) > 0.6) {
-      const d = Math.hypot(
-        (into - 0.3 - hash01(p.i, 9) * 0.4) * 34,
-        (y - from - hash01(p.i, 10) * (to - from)) / 1.9,
-      );
-      if (d < 4) col = tone(col, -0.36 * (1 - d / 4.4));
-    }
-    // This plank's lit shoulder and shaded one, beside the gap.
-    const px = into * (p.x1 - p.x0);
-    if (px < 5) col = tone(col, 0.2 * (1 - px / 5));
-    else if ((1 - into) * (p.x1 - p.x0) < 4) col = tone(col, -0.16);
-    if (y < from + 5) col = tone(col, 0.14);
-    return [...col, 255] as [number, number, number, number];
-  });
-  // The gaps between them, drawn with the pen so they run clean.
-  for (const p of planks) {
-    c.beginPath();
-    c.moveTo(seamX(p.x0, from), from - 1);
-    c.lineTo(seamX(p.x0, to), to + 4);
-    ink(c, 2.6, 0.82);
-  }
-  // Nail heads, two rows, over the beams the planks lie on.
-  for (const p of planks)
-    for (const v of [0.13, 0.86]) {
-      const y = from + v * (to - from),
-        x = seamX((p.x0 + p.x1) / 2, y);
-      if (x < -10 || x > W + 10) continue;
-      c.beginPath();
-      c.ellipse(x, y, 2, 1.4, 0, 0, Math.PI * 2);
-      c.fillStyle = css(SHALLOWS.woodDeep, 0.75);
-      c.fill();
-    }
-  // The far edge's line.
-  c.beginPath();
-  c.moveTo(0, from - 1);
-  c.lineTo(W, from - 1);
-  ink(c, 2, 0.55);
-  // The front beam under the planks' ends.
-  boards(
-    c,
-    [
-      [-10, to + 4],
-      [W + 10, to + 4],
-      [W + 10, to + 26],
-      [-10, to + 26],
-    ],
-    { seed: 95, width: 24, light: -0.2 },
-  );
-  const lip = c.createLinearGradient(0, to + 2, 0, to + 14);
-  lip.addColorStop(0, css(SHALLOWS.woodDeep, 0.6));
-  lip.addColorStop(1, css(SHALLOWS.woodDeep, 0));
-  c.fillStyle = lip;
-  c.fillRect(0, to + 2, W, 12);
-  for (let i = 0; i < 80; i++)
-    if (hash01(i, 97) > 0.5)
-      barnacle(
-        c,
-        hash01(i, 98) * W,
-        to + 18 + hash01(i, 99) * 9,
-        2 + hash01(i, 96) * 2.4,
-      );
 }
 
 /**
