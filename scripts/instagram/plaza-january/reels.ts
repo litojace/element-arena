@@ -35,7 +35,7 @@ const picture = (at: number, text: string[], top: number): Picture => ({
 export const REELS: Record<string, Reel> = {
   lights: {
     seconds: 27,
-    opening: { text: LIGHTS, focus: 760 },
+    opening: { text: LIGHTS, focus: 770 },
     lines: [],
     card: 24,
     // Its 21st bar, a new part of the song, as the wall turns (15.8 s).
@@ -46,10 +46,10 @@ export const REELS: Record<string, Reel> = {
   photo: {
     seconds: 27,
     opening: { text: PHOTO, focus: 870 },
-    lines: [{ text: ["party of 4."], at: 17.9, until: 21, top: 1470 }],
-    card: 23.4,
-    // The full band comes in (36.57 s of it) as the ghost runs back (14.5 s).
-    song: { name: "lobby", from: 22.07 },
+    lines: [{ text: ["party of 4."], at: 17.7, until: 19.8, top: 1470 }],
+    card: 23.8,
+    // The full band comes in (36.57 s of it) as the ghost runs back (15.2 s).
+    song: { name: "lobby", from: 21.37 },
     cover: picture(2.6, [PHOTO.join(" ")], 1460),
     story: picture(2.6, [PHOTO.join(" ")], 1460),
   },

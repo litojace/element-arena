@@ -7,9 +7,10 @@
  */
 import type { Scene } from "../scene";
 
-/** The wall whole, both dancers under it and the friends in front. */
-const WALL = { middle: [1350, 430], scale: 2.25 } as const;
-/** The end of the sloth's walk down the catwalk: still on the stage's count. */
+/** The wall whole over the stage, little of the fountain below. */
+const WALL = { middle: [1350, 435], scale: 2.4 } as const;
+/** The end of the sloth's walk down the catwalk: still on the stage's count,
+ * so the wall has a name to turn to. */
 const DOWN = [1350, 505] as const;
 
 export const lights: Scene = {
@@ -29,12 +30,14 @@ export const lights: Scene = {
         { at: -2.5, emote: "💃" },
         { at: 0.2, emote: "💃" },
         { at: 3, emote: "💃" },
-        { at: 7.4, emote: "😎" },
-        { at: 12.4, emote: "👏" },
-        { at: 15.2, walk: [1165, 545], pace: 0.55 },
-        { at: 19.6, emote: "👏" },
-        { at: 22.4, emote: "👏" },
-        { at: 25.1, emote: "💃" },
+        { at: 8, emote: "😎" },
+        { at: 12.6, emote: "👏" },
+        // Off the stage's front, to a free place between the lamp and the
+        // catwalk.
+        { at: 15.35, walk: [1242, 556], pace: 0.55 },
+        { at: 19.4, emote: "👏" },
+        { at: 22.2, emote: "👏" },
+        { at: 25, emote: "💃" },
       ],
     },
     {
@@ -43,12 +46,12 @@ export const lights: Scene = {
       from: [1385, 560],
       deeds: [
         { at: 0, walk: [1400, 415], pace: 0.3 },
-        { at: 4, emote: "👋" },
-        { at: 7, emote: "💃" },
-        { at: 9.9, walk: DOWN, pace: 0.25 },
+        { at: 5, emote: "👋" },
+        { at: 7.7, emote: "💃" },
+        { at: 10.4, walk: DOWN, pace: 0.2 },
         // It turns round, and there is its name.
-        { at: 18.2, walk: [1350, 408], pace: 0.4 },
-        { at: 19.8, emote: "❤️" },
+        { at: 17.6, walk: [1350, 408], pace: 0.4 },
+        { at: 19.6, emote: "❤️" },
         { at: 22.2, emote: "💃" },
         { at: 24.9, emote: "💃" },
       ],
@@ -56,27 +59,35 @@ export const lights: Scene = {
     {
       name: "bigbun",
       character: "astrabun",
-      from: [1230, 565],
+      from: [1160, 574],
       deeds: [
-        { at: 20, emote: "👏" },
-        { at: 22.7, emote: "💃" },
+        { at: 19.8, emote: "👏" },
+        { at: 22.5, emote: "💃" },
+        { at: 25.2, emote: "💃" },
       ],
     },
     {
       name: "boo_radley",
       character: "duskveil",
-      from: [1476, 570],
+      from: [1461, 572],
       deeds: [
-        { at: 20.4, emote: "👏" },
-        { at: 23.1, emote: "💃" },
+        { at: 20.2, emote: "👏" },
+        { at: 22.9, emote: "💃" },
+        { at: 25.6, emote: "👏" },
       ],
     },
   ],
   camera: [
     { at: -9, over: 0, ...WALL },
-    { at: 5.8, over: 1.7, middle: [1350, 405], scale: 2.45 },
-    { at: 9.7, over: 2.2, ...WALL },
+    // The two on the stage.
+    { at: 3.6, over: 1.8, middle: [1362, 415], scale: 3.9 },
+    // Down with the sloth; the cat behind it, clapping, still in the picture.
+    { at: 10.4, over: 2, middle: [1362, 500], scale: 3.9 },
+    // Wide again before the cat goes, for the wall to turn.
+    { at: 13.4, over: 1.8, ...WALL },
+    // The sloth on the star under its name, and its friends.
+    { at: 17.5, over: 2.2, middle: [1318, 445], scale: 2.85 },
     // Up the picture, clear of the end card.
-    { at: 22.4, over: 1.8, middle: [1350, 520], scale: 2.25 },
+    { at: 22.2, over: 1.7, middle: [1350, 535], scale: 2.4 },
   ],
 };
