@@ -18,6 +18,14 @@
     "sha256": "b4ddb62c3f0eac09d48ac4be9eef8da9b804916506191461d802a7402d142da4"
   },
   {
+    "scene": 3,
+    "commit": "80eba855ed540ef65457e99a8edab5147e6ee7b1",
+    "video": "scene-03.mp4",
+    "frames": 463,
+    "plan": "3930c78ab95029d0",
+    "sha256": "c923ed158ae3e6f395faad6cb368ff1dd299548e8d59a878054327055c4b752c"
+  },
+  {
     "scene": 7,
     "commit": "e9459d214efdc9247bad663398480fd83e562409",
     "video": "scene-07.mp4",
