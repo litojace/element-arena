@@ -13,8 +13,13 @@ let server: ReturnType<typeof createArenaServer> | undefined;
 afterEach(async () => {
   await server?.close();
   server = undefined;
+  vi.useRealTimers();
 });
 async function setup() {
+  // The server's clock stands still: a player's allowance gains a request
+  // every 250 ms, and one that came between a flood and the next question
+  // let that question through (#2127's run, 30 Dec).
+  vi.useFakeTimers({ toFake: ["Date"] });
   const accounts = fakeAccounts();
   accounts.provider.rpc = async () => ({});
   server = createArenaServer({ accounts: accounts.provider, autoTick: false });
@@ -87,7 +92,7 @@ it("reports, codes and purchases have smaller limits of their own", async () => 
   await ask(token);
   expect(await through(40, token, "/api/reports", { x: 1 })).toBe(10);
   expect(await through(40, token, "/api/friends/request", { x: 1 })).toBe(20);
-  expect(await through(100, token, "/api/shop/buy", { x: 1 })).toBeLessThan(63);
+  expect(await through(100, token, "/api/shop/buy", { x: 1 })).toBe(60);
   // Wearing things isn't held back by any of them.
   expect((await ask(token, "/api/economy")).status).toBe(200);
 });
@@ -111,7 +116,6 @@ it("a whole address has a ceiling, however many players it holds", () => {
 });
 
 it("an allowance fills up again a little at a time", () => {
-  vi.useRealTimers();
   const limits = new RefillLimits(2, 60);
   expect([limits.take("a", 0), limits.take("a", 0)]).toEqual([0, 0]);
   expect(limits.take("a", 0)).toBe(1000);

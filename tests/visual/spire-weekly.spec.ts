@@ -279,6 +279,9 @@ for (const size of [SIZES[0], SMALL])
 
 for (const size of SIZES)
   test(`the challenge won at ${size.name}`, async ({ browser }, info) => {
+    // The desktop's takes up to 1.3 minutes on CI, and ran out of the suite's
+    // 90 s on a slow runner (#2113).
+    test.setTimeout(180_000);
     const { page, close } = await open(browser, size, VETERAN);
     try {
       await fight(page, {
