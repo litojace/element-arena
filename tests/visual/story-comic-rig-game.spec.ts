@@ -127,6 +127,7 @@ for (const { id } of COMICS)
         ]);
         const comic = COMICS.find((c: { id: string }) => c.id === id) as Comic;
         const stage = await ComicStage.open(comic, you);
+        await stage.whole();
         const { rigs } = stage as unknown as { rigs?: LiveGame };
         if (!rigs) throw new Error(`${id}: its cast didn't paint`);
         const node = document.createElement("div");
@@ -179,6 +180,7 @@ for (const { id } of COMICS)
         ]);
         const comic = COMICS.find((c: { id: string }) => c.id === id) as Comic;
         const stage = await ComicStage.open(comic, you);
+        await stage.whole();
         const { rigs } = stage as unknown as { rigs?: LiveGame };
         if (!rigs) throw new Error(`${id}: its cast didn't paint`);
         const node = document.createElement("div");
@@ -365,7 +367,8 @@ test("a 120 Hz screen paints the cast, then plays it", async ({ page }) => {
 });
 
 // One pose that didn't come out used to cost a comic its whole cast, with a
-// line in the log that didn't say on which page (24 Dec).
+// line in the log that didn't say on which page (24 Dec). Each page is
+// painted by itself, so the others have theirs either way.
 test("a cast that comes out empty is painted once more", async ({ page }) => {
   const said: string[] = [];
   page.on("console", (m) => {
@@ -384,19 +387,20 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
         const read = CanvasRenderingContext2D.prototype.getImageData;
         let paintings = 0,
           leftOver = 0;
-        ComicRigGame.prototype.paintStills = async function (pace) {
+        ComicRigGame.prototype.paintStills = async function (...how) {
           leftOver += this.scene.children.list.length;
           if (++paintings <= empty)
             CanvasRenderingContext2D.prototype.getImageData = (_x, _y, w, h) =>
               new ImageData(w, h);
           try {
-            return await paintStills.call(this, pace);
+            return await paintStills.call(this, ...how);
           } finally {
             CanvasRenderingContext2D.prototype.getImageData = read;
           }
         };
         try {
           const stage = await ComicStage.open(comic, you);
+          await stage.whole();
           const cast = comic.pages
             .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
             .every((a) => stage.still(a)?.canvas.width);
@@ -409,14 +413,15 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
       { src: SRC, comic: COMICS[0], you: YOU, empty },
     );
   const first = COMICS[0].pages[0].id;
+  const paintings = COMICS[0].pages.length + 1;
   const again = new RegExp(
     `^warning comic ${COMICS[0].id}: page ${first} didn't paint.*halcyra`,
   );
-  expect(await open(1)).toEqual({ paintings: 2, leftOver: 0, cast: true });
+  expect(await open(1)).toEqual({ paintings, leftOver: 0, cast: true });
   expect(said).toEqual([expect.stringMatching(again)]);
   // Twice empty: the words stay to be read, and the log has an error.
   said.length = 0;
-  expect(await open(2)).toEqual({ paintings: 2, leftOver: 0, cast: false });
+  expect(await open(2)).toEqual({ paintings, leftOver: 0, cast: false });
   expect(said).toEqual([
     expect.stringMatching(again),
     expect.stringMatching(/^error comic .*the cast didn't paint/),

@@ -41,11 +41,9 @@ for (const size of [
         .evaluateAll((layers) =>
           layers.map((layer) => getComputedStyle(layer).animationName),
         );
-    expect(await motions(".deck-sky, .deck-clouds, .deck-ship")).toEqual([
-      "deck-sky",
-      "deck-clouds",
-      "deck-ship",
-    ]);
+    expect(
+      await motions(".deck-sky, .deck-sea, .deck-clouds, .deck-ship"),
+    ).toEqual(["deck-sky", "deck-strip", "deck-strip", "deck-ship"]);
     expect(new Set(await motions(".deck-crew, .deck-crew img"))).toEqual(
       new Set(["none"]),
     );
