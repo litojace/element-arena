@@ -213,8 +213,8 @@ export const FINALE_OPENING: Comic = {
               who: "cindrake",
               pose: "idle",
               facing: "right",
-              // Low enough for its shout, its name and the caption above it.
-              spot: { x: 16.5, bottom: 14.5, height: 21.5 },
+              // As big as its friends: the shout is wide, not the dragon small.
+              spot: { x: 16.5, bottom: 14.5, height: 28 },
               // Round to the crowd, to tell them.
               turns: [{ at: 2500, facing: "left" }],
               beats: [{ at: 2800, pose: "basic" }],
@@ -258,7 +258,7 @@ export const FINALE_OPENING: Comic = {
               who: "cindrake",
               line: "story.finale.sneaking",
               left: 1,
-              right: 62,
+              right: 50,
               top: 26,
               at: 2800,
               voice: "shout",
