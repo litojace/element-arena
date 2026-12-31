@@ -2,14 +2,14 @@
  *  its own is on it (the owner, 31 Dec: it looked stepped on). */
 import { expect, test } from "vitest";
 import { GROUND_BEHIND_SEAT } from "../../scripts/series/engine/legs";
-import { BODY_ART_IN_RIG } from "../../scripts/series/engine/studio";
-import { sunkOn } from "../../scripts/series/props/laid-tail";
+import { ART_IN_RIG } from "../../scripts/series/engine/rig-size";
+import { sunkOn } from "../../scripts/series/props/sunk-tail";
 
 const UNDER = 12,
   /** How far out its near foot goes, in art units from the tail's root. */
   FOOT_ENDS = 28,
   /** Where that foot's sole is, on the same scale. */
-  SOLE = UNDER + GROUND_BEHIND_SEAT / BODY_ART_IN_RIG;
+  SOLE = UNDER + GROUND_BEHIND_SEAT / ART_IN_RIG;
 
 test("a sunken tail comes out behind the foot, not under it", () => {
   const lower = sunkOn({ under: UNDER }, 8).map(({ x, y, half }) => ({

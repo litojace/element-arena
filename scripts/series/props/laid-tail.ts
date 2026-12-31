@@ -19,7 +19,8 @@ import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
 import { mix } from "../engine/time";
 import { markTail, tailOf } from "../engine/figure-ends";
-import { chainOf, type Ground, type TailPose } from "../engine/tail-chain";
+import type { TailPose } from "../engine/tail-chain";
+import { sunkOn } from "./sunk-tail";
 import { drawContact } from "../engine/tails";
 
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
@@ -64,22 +65,6 @@ function curledSpine({ figures }: Studio, p: Placed): Spine {
 }
 const SPARK = 0.42;
 
-/** Flat on the ground behind who sits there: from under its hip, and toward us
- *  a little at the end, so that it is shorter in the picture. How far out from
- *  the root, how far its lower side is over the ground there, half as thick. */
-const SUNK = [
-  [14, 3, 12],
-  [30, 0.5, 15],
-  [48, -0.5, 16],
-  [64, -2.5, 14],
-  [77, -4.5, 10],
-  [87, -5, 5],
-] as const;
-export const sunkOn = ({ under }: Ground, root: number) =>
-  chainOf([
-    [0, 0, root],
-    ...SUNK.map(([x, over, half]): Point => [x, under - over - half, half]),
-  ]);
 /** Behind whoever sits at `p`, from that pose `sinks` of the way down, and its
  *  light with it. */
 export function drawSinkingTail(
