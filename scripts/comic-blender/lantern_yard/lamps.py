@@ -36,4 +36,4 @@ def glow(at, power, colour="#ffb45e", size=0.06):
 
 def kindle():
     for x, y, k in spots():
-        glow((x, y - 0.30 * k, 0.66 * k), 26 * k * k)
+        glow((x, y - 0.30 * k, 0.66 * k), 46 * k * k)
