@@ -49,6 +49,9 @@ function heroes(
 const KEEPER_WIDE = 0.98;
 /** How much taller than a champion. */
 const CAPTAIN = 1.25;
+/** A captain stands this far ahead of its helpers, in its own heights:
+ *  their faces are seen past it. */
+const AHEAD = 0.42;
 function foes(
   waves: Foe[][],
   place: Place,
@@ -82,7 +85,15 @@ function foes(
           ...(f.echo
             ? { echo: "dense" as const, mood: "focus" as const }
             : { light: 1 }),
-          spot: { ...spot, height },
+          spot: {
+            ...spot,
+            x:
+              spot.x -
+              (f.big === "captain" && waves.length > 1
+                ? (AHEAD * height) / lens.shape
+                : 0),
+            height,
+          },
         };
       }),
     )
@@ -105,13 +116,17 @@ const panel = (
 export function panelsA(cast: BriefingCast, place: Place, shape: number) {
   const lens = { shape, front: 11, tall: 44 };
   const keeper = cast.waves[0]?.[0]?.big === "keeper";
+  const captain = cast.waves[0]?.[0]?.big === "captain";
   const party = cast.heroes.length > 1;
   return [
     panel(place.backdrop, 1, [
       ...foes(
         cast.waves,
         place,
-        { from: party ? 0.37 : 0.29, to: keeper ? 0.62 : 0.97 },
+        {
+          from: party ? 0.37 : 0.29,
+          to: keeper ? 0.62 : captain ? 0.84 : 0.97,
+        },
         { ...lens, tall: 34 },
         58,
       ),
