@@ -17,11 +17,14 @@ import {
   type PieceSheet,
 } from "./modeled-pieces";
 import { modeledPictures } from "./modeled-pictures";
+import { RAID_COLISEUM } from "./raid-coliseum";
 
 type Ctx = CanvasRenderingContext2D;
 
 /** The arenas modeled so far. `cover` is empty but for the Coliseum's pillars. */
-export const MODELED_ARENAS: Partial<Record<RaidWorldId, ModeledPieces>> = {};
+export const MODELED_ARENAS: Partial<Record<RaidWorldId, ModeledPieces>> = {
+  "raid-coliseum": RAID_COLISEUM,
+};
 
 const FLOOR = { x: 0, y: 0, w: RULES.width, h: RULES.height };
 export const paintModeledArena = (c: Ctx, { name, plain }: ModeledPieces) =>
