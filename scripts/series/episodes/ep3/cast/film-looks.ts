@@ -28,6 +28,7 @@ const SOFT_COATS: Partial<Record<CharacterId, CoatCloth>> = {
   },
 };
 
+export const hasSoftCoat = (id: CharacterId) => id in SOFT_COATS;
 /** The one it has on just now, if any. */
 export const coatOn = (studio: Studio, p: Placed) =>
   wearsCoat(studio, p) ? SOFT_COATS[p.id] : undefined;

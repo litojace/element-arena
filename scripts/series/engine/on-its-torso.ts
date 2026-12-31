@@ -23,7 +23,8 @@ export function onItsTorso(studio: Studio, p: Placed, pose: ArmPose) {
     );
   return pose.arm === "armR";
 }
-/** The near one is over its body, but under the hem of a coat: standing or
- *  sitting, or its thigh would end in a cut on the cloth. */
+/** The near one is over its body, but under the hem of a coat that is part of
+ *  that body: standing or sitting, or its thigh would end in a cut on the
+ *  cloth. A coat laid over its legs hides that end of a sitter's. */
 export const legIsOver = (studio: Studio, p: Placed, { near }: LegPose) =>
-  !!near && !wearsCoat(studio, p);
+  !!near && (!wearsCoat(studio, p) || (!!p.coatOverLegs && !!p.sits));

@@ -8,9 +8,16 @@ import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../../../apps/client/src/animation/assets";
 import { ALL_PARTS } from "../../../engine/parts-shown";
 import type { ArmPose } from "../../../engine/arms";
+import { isAcross } from "../../../engine/across";
+import type { Draw } from "../../../engine/within";
 import { everyArm } from "../../../engine/every-arm";
 import type { FaceTable } from "../../../engine/faces";
-import { castOf, drawArmsOver, drawFigure } from "../../../engine/figure";
+import {
+  castOf,
+  drawArmsOver,
+  drawFarLeg,
+  drawFigure,
+} from "../../../engine/figure";
 import type { FigurePose } from "../../../engine/figures";
 import { armsOverFeet } from "../props/arms-over-feet";
 import { armsThatEnd } from "./arm-ends";
@@ -40,9 +47,10 @@ import type { Piece } from "../roof/near";
 import { contactNow, touching } from "../roof/contact";
 import { onGround } from "../roof/on-ground";
 import { upright, type Thing } from "../roof/placed-art";
+import { farLegIn, legsBesideTail } from "./far-leg";
 import { FIGURE_MIDDLE, FLOOR_UNDER, FOOT, SHEET } from "./figure-sheet";
 import { coatFor, type HemLate } from "./coat-shapes";
-import { coatOn, filmLooks } from "./film-looks";
+import { coatOn, filmLooks, hasSoftCoat } from "./film-looks";
 import { onTheFloor } from "./on-the-floor";
 import { actSeated } from "./sits-down";
 import { whatRests } from "./what-rests";
@@ -125,6 +133,8 @@ export interface Actor
   /** How much of its lean, in radians, is its weight that goes from foot to foot
    *  (clips/lives.ts). */
   sways?: number;
+  /** Of its far leg only scraps would show past its tail: it isn't drawn. */
+  farLegHidden?: boolean;
   /** How late the hem of its coat is (clips/lives.ts). */
   hem?: HemLate;
   /** How bright its flame is, against the game's. */
@@ -180,6 +190,7 @@ const placed = (it: Actor): Placed => {
     ...{ legs: it.legs, turned: it.turned, tail: tailOf(it) },
     ...{
       sits: it.sits,
+      coatOverLegs: hasSoftCoat(it.id),
       rise: isLaidOver(it) ? NO_FLOOR : it.rise,
     },
     crowned: it.box?.onHead && {
@@ -292,7 +303,25 @@ export async function createRoofActors(
     "from" in held
       ? drawsHungBox(box, studio, p, held)
       : drawsHeldBox(box, p, held);
-  function drawFigureOf(it: Actor, p: Placed, t: number) {
+  /** Its tail alone, with what goes on it: nearer to us than its far leg. */
+  const tailAlone =
+    (it: Actor, p: Placed): Draw =>
+    (on) => {
+      const sheet = { ...studio, c: on };
+      if (p.tail) studio.tails!.draw(sheet, p, p.tail);
+      else if (!it.without?.includes("tail")) {
+        figures.drawOnly(["tail"], { asPosed: true });
+        studio.drawCell(p, 0, undefined, on);
+        figures.drawAgain();
+      }
+      for (const draw of it.behind ?? []) draw({ c: on, studio, arms, p });
+    };
+  const farLegOf = (it: Actor, p: Placed): Placed["farLeg"] => {
+    if (!legsBesideTail(it.id) || isAcross(it.facing)) return undefined;
+    return it.farLegHidden ? "hidden" : { under: tailAlone(it, p) };
+  };
+  function drawFigureOf(it: Actor, on: Placed, t: number) {
+    const p = { ...on, farLeg: farLegOf(it, on) };
     const view = SPRIG_VIEWS[it.facing],
       leaves = (behind: boolean) => {
         if (it.leaves && sprig?.behind(view) === behind)
@@ -301,6 +330,8 @@ export async function createRoofActors(
       held = heldBy(it),
       hugs = held && drawsBox(p, held),
       coat = coatOn(studio, p);
+    // (A tail grows between the legs: the far one is behind it.)
+    if (p.farLeg && p.farLeg !== "hidden") drawFarLeg(studio, p);
     for (const draw of it.behind ?? []) draw({ c, studio, arms, p });
     leaves(true);
     drawFigure(
@@ -499,6 +530,26 @@ export async function createRoofActors(
         };
       });
     },
+    /** Of those just stood there from the side, with a tail: what shows of the
+     *  far leg (check-far-legs.mts). */
+    farLegs: (actors: readonly Actor[]) =>
+      actors.map(withItsTail).flatMap((it) => {
+        const p = placed(it);
+        if (!farLegOf(it, p)) return [];
+        const seen = (draw: () => void) => {
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.clearRect(0, 0, ...SIZE);
+            draw();
+            return c.getImageData(0, 0, ...SIZE).data;
+          },
+          whole = seen(() => drawFigureOf(it, p, clock)),
+          without = seen(() =>
+            drawFigureOf({ ...it, farLegHidden: true }, p, clock),
+          ),
+          tail = seen(() => tailAlone(it, p)(c));
+        figures.drawAgain();
+        return [{ who: it.id, ...farLegIn(whole, without, tail) }];
+      }),
     /** Of those just stood there: spots on their outlines and arms, where the
      *  lens has them in the picture (check-trembles.mts). */
     lines: (actors: readonly Actor[], lens: Lens) =>

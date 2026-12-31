@@ -3,6 +3,7 @@ import type { CharacterId } from "@arena/shared";
 import type { ArmPart, ArmPose, HeldNut } from "./arms";
 import type { LegPose } from "./legs";
 import type { FigurePose } from "./figures";
+import type { Draw } from "./within";
 import type { Cling } from "../props/cling";
 import type { Crowned } from "../props/ear-places";
 import type { OverTheLid } from "../props/over-the-lid";
@@ -73,6 +74,9 @@ export interface Placed {
   arms?: readonly ArmPose[];
   /** And its legs, both or none, as the arms (engine/legs.ts). */
   legs?: readonly LegPose[];
+  /** From the side its tail grows between its legs: the far one is seen but
+   *  where `under` has paint, or not at all. */
+  farLeg?: { under: Draw } | "hidden";
   /** How high one who runs or hops is over the ground, in rig units: its shadow
    *  stays there, and shrinks. (One who walks has none.) */
   rise?: number;
@@ -81,6 +85,8 @@ export interface Placed {
   /** How far down on its seat it is, 0 to 1: from the side its legs then lie
    *  along the ground. (Its body: `seated` in acting.ts.) */
   sits?: number;
+  /** Its coat is no part of its rig: laid over its body and its legs. */
+  coatOverLegs?: boolean;
   /** Out of doors: how deep in the picture it is, if not where its foot is
    *  just now. */
   depth?: number;

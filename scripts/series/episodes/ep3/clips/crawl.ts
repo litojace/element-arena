@@ -192,6 +192,9 @@ const carriedBy = (body: Carried, [first, second]: Pairs) => ({
   up: (body.middle - FLOOR_UNDER) / RIG_TALL - FIGURE_MIDDLE,
   arms: [pawAt("armL", body, second), pawAt("armR", body, first)],
   legs: [footAt("legL", body, first), footAt("legR", body, second)],
+  // (Its tail lies over the far one, and what still showed of that were scraps:
+  //  the owner, 30 Dec.)
+  farLegHidden: true,
   without: HEAD_PARTS,
 });
 type OnFours = Partial<Actor> & { up: number };

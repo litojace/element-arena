@@ -59,21 +59,22 @@ const HANGS: CoatShape = {
     ],
   ],
 };
-/** 2. It drapes over the lap and the shins and ends on the feet; behind, it
- *  lies on the tail's root and falls to both its sides. No corner stands off:
- *  the hem goes round into both edges. */
+/** 2. It drapes over the lap, up a little over the knees, and its hem crosses
+ *  the shins: both feet come out in front, soles up. Behind, it lies on the
+ *  tail's root and falls to both its sides. No corner stands off: the hem goes
+ *  round into both edges. */
 const SITS: CoatShape = {
   first: [
     [86, 107],
-    [75, 120],
-    [65, 135],
-    [62.5, 151],
+    [76, 118],
+    [70.5, 128],
+    [71.5, 139.5],
   ],
   hem: [
-    [62.5, 151],
-    [67, 160.5],
-    [100, 167.5],
-    [134.5, 162.5],
+    [71.5, 139.5],
+    [86, 148],
+    [94, 160.5],
+    [131, 164.5],
     [139.5, 150],
   ],
   last: [
@@ -89,9 +90,9 @@ const SITS: CoatShape = {
       [129, 152],
     ],
     [
-      [106, 144],
-      [91, 141],
-      [73, 147],
+      [108, 139],
+      [95, 132],
+      [78, 134],
     ],
     [
       [112, 126],

@@ -57,4 +57,12 @@ describe("episode 3: Pyranda's soft coat", () => {
     expect(sits.hem[0][1]).toBeLessThan(hangs.hem[0][1]);
     expect(sits.hem.at(-1)![1]).toBeLessThan(hangs.hem.at(-1)![1]);
   });
+  it("sitting: both feet come out in front of the hem", () => {
+    // (From the soles to the ankle, in art units.)
+    const ANKLE = { x: 86, y: 145 },
+      covers = points(coatFor({ facing: "right", sits: 1 })).filter(
+        ([x, y]) => x < ANKLE.x && y > ANKLE.y,
+      );
+    expect(covers).toEqual([]);
+  });
 });

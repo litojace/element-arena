@@ -4,6 +4,7 @@
 import { clipToBelow } from "./edge";
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
+import type { Facing } from "../../../apps/client/src/animation/controller";
 import type { Arms } from "../props/arms";
 import { drawEarsByBox } from "../props/ears-by-box";
 import {
@@ -15,10 +16,10 @@ import {
 } from "./arms";
 import { drawChinOverScarf } from "./chin";
 import type { FigurePose } from "./figures";
-import { drawWithin, type Draw } from "./within";
+import { drawBut, drawWithin, type Draw } from "./within";
 import { shadeOnBag } from "./holding";
 import { layLeg } from "./lay-leg";
-import { legsOf, type LegPose } from "./legs";
+import { bendLeg, legsOf, type LegPose } from "./legs";
 import {
   drawFrontForearm,
   drawTorsoSides,
@@ -254,17 +255,42 @@ function drawLaidOver(
     else drawAhead(studio, arms, p, pose, pose.overAhead);
   }
 }
-function drawLeg(studio: Studio, p: Placed, pose: LegPose) {
-  const { long, ...bent } = layLeg(studio, p, pose),
+function drawLeg(studio: Studio, p: Placed, pose: LegPose, under?: Draw) {
+  const { long, ...bent } = bendLeg(studio, p, pose),
     overBody = legIsOver(studio, p, pose),
     lies = liesWhen(overBody);
   const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
   };
+  const lay: Draw = (on) => void layLeg(studio, p, pose, on);
+  if (under) drawBut(studio.c, lay, under);
+  else lay(studio.c);
   studio.limbsDrawn.push(limb);
   // (Of one with its sole to us only the sole is drawn.)
   if (pose.toes !== "up") markLimb(studio, p, limb);
+}
+/** From the side, the leg on the far side of its body and of its tail. */
+const farLegOf = (facing: Facing): LegPose["leg"] | undefined =>
+  facing === "right" ? "legL" : facing === "left" ? "legR" : undefined;
+/** The rig's own leg on that side, on any canvas. */
+const rigLeg =
+  (studio: Studio, p: Placed, far: Part): Draw =>
+  (on) => {
+    studio.figures.drawOnly([far], { asPosed: true });
+    studio.drawCell(p, 0, undefined, on);
+    studio.figures.drawAgain();
+  };
+/** Its far leg alone, bent or as the rig has it, before anything else of it:
+ *  the tail that grows between its legs then meets it without a seam. For a
+ *  place that tells the figure what that leg is under (`farLeg`). */
+export function drawFarLeg(studio: Studio, p: Placed) {
+  const facing = studio.figures.facing(p.id),
+    far = farLegOf(facing);
+  if (!far) return;
+  const bent = legsOf(p, facing).find(({ leg }) => leg === far);
+  if (bent) layLeg(studio, p, bent);
+  else rigLeg(studio, p, far)(studio.c);
 }
 /** Its legs alone, the far one first, or only those over its body: for
  *  engine/measure-seats.ts. */
@@ -299,7 +325,9 @@ export function drawFigure(
   if (!tailIsNearest) drawBentTail(studio, p);
   if (p.crowned) drawEarsByBox(studio, p);
   else if (ears) drawEarsTurned(studio, p, ears);
+  const apart = p.farLeg ? farLegOf(studio.figures.facing(p.id)) : undefined;
   const turned: readonly Part[] = [
+    ...(apart ? [apart] : []),
     ...(tail || p.tail ? (["tail"] as const) : []),
     ...(flame ? (["flame"] as const) : []),
     ...(ears || p.crowned ? EARS : []),
@@ -390,7 +418,13 @@ function drawBody(
 ) {
   const { figures } = studio,
     own = (p.arms ?? []).filter((it) => it.layer !== "behind"),
-    legs = legsOf(p, figures.facing(p.id));
+    facing = figures.facing(p.id),
+    // (One that is under its tail, or not in sight, is told apart.)
+    far = p.farLeg && farLegOf(facing),
+    under = p.farLeg === "hidden" ? undefined : p.farLeg?.under,
+    legs = legsOf(p, facing).filter(
+      ({ leg }) => leg !== far || p.farLeg !== "hidden",
+    );
   for (const pose of inLayer(p, "behind")) drawWhole(studio, arms, p, pose);
   if (
     !own.length &&
@@ -405,6 +439,11 @@ function drawBody(
   }
   const order = figures.order(p.id).filter((part) => parts.includes(part)),
     torso = order.indexOf("body");
+  /** How many of those parts the rig has under this one. */
+  const partsUnder = (part: Part) => {
+    const all = figures.order(p.id);
+    return order.filter((it) => all.indexOf(it) < all.indexOf(part)).length;
+  };
   let from = 0;
   const upTo = (end: number) => {
     const next = order.slice(from, end);
@@ -482,8 +521,17 @@ function drawBody(
     // The far leg under the torso; the near one on it, under the near arm.
     ...legs.map((pose) => ({
       at: torso + (legIsOver(studio, p, pose) ? 0.5 : pose.near ? -0.3 : -0.5),
-      draw: () => drawLeg(studio, p, pose),
+      draw: () =>
+        drawLeg(studio, p, pose, pose.leg === far ? under : undefined),
     })),
+    ...(far && under && !legs.some(({ leg }) => leg === far)
+      ? [
+          {
+            at: partsUnder(far),
+            draw: () => drawBut(studio.c, rigLeg(studio, p, far), under),
+          },
+        ]
+      : []),
   ];
   // Each is drawn after what the rig has under it.
   for (const { at, draw } of bent.sort((a, b) => a.at - b.at)) {

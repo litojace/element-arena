@@ -146,4 +146,9 @@ describe("episode 3: whoever sits or crawls is on the floor", () => {
     expect(paw.x).toBeCloseTo(spot.x);
     expect(paw.y).toBeCloseTo(spot.y);
   });
+  it("shows a crawler's near leg alone, both still told", () => {
+    const { farLegHidden, legs } = crawling(0.4, []);
+    expect(farLegHidden).toBe(true);
+    expect(legs).toHaveLength(2);
+  });
 });

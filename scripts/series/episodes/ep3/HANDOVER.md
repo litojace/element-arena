@@ -40,11 +40,22 @@ Drawn since, all in `proofs/pictures/`:
   foot and no seat (`firm`, `engine/stands-firm.ts`; `clips/lives.ts` turned the
   whole figure, feet too, with its weight). The crawler's foot lies on its
   `instep` without a notch, and its hem stays on the floor. Pictures at 4x:
-  `flame-4x.jpg`, `feet-standing-4x.jpg`, `feet-sitting-4x.jpg` (shot 5); the
+  `flame-4x.jpg`, `feet-standing-4x.jpg`; the
   crawl: `crawl-12-a-second.jpg`, `beside-the-puppet.jpg`. The guards, over every
   shot or those named: `clips/check-flames.mts`, `clips/check-breath.mts`.
+  Then (the owner, 30 Dec: "the tail grows between the legs"): from the side the
+  order is near hind leg, tail, far hind leg (`farLeg`, `engine/stage.ts`;
+  `clips/check-far-legs.mts` looks at every shot). A crawler's far leg would show
+  in scraps only, so it is not drawn (`farLegHidden`): `hind-end-3x.jpg`.
+  Sitting in the coat, both feet come out in front of the hem, which rides over
+  the shins (`SITS`, `cast/coat-shapes.ts`; `coatOverLegs`): `sits-feet-4x.jpg`.
+  Seen bare only, the near heel's line still has a small gap between two pulls
+  (1.1 s): left, no shot shows it bare.
   Not mended: the light a tail's flame throws is placed as if the figure's sheet
   were not turned (`flameLights`, `../ep2/cast/flames.ts`), so beside a crawler.
+- Before any full render: `video-levels.ts` and its use in `record.mts`, from
+  `claude/series-do-not-open-ep1` (without it a film is up to 4 of 255 levels
+  too dark), and its check of seams, `tell-seams.ts` (70316dd98).
 - When shot 47 is filmed: the blanket's hem hangs over the floor at the right;
   bring it down.
 

@@ -6,43 +6,22 @@
  * All shots if none is named. Tells each shot's angles, in degrees from
  * straight up, clockwise, and its height in the film's pixels.
  */
-import { FONT_URLS } from "../../../open-film";
-import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { burnsWrong } from "./burns-upright";
-import { CLIP_SHOTS } from "./clip-shots";
-import { orItDies } from "./or-it-dies";
+import { eachShot } from "./each-shot";
+import type { flamesIn } from "./flames-page";
 
-type InPage = typeof import("./flames-page");
-const module = moduleUrl("scripts/series/episodes/ep3/clips/flames-page.ts"),
-  named = process.argv.slice(2).map(Number),
-  shots = named.length ? named : CLIP_SHOTS;
+type Seen = Awaited<ReturnType<typeof flamesIn>>;
 const range = (all: readonly number[]) =>
   `${Math.min(...all).toFixed(0)} to ${Math.max(...all).toFixed(0)}`;
 let [looks, wrong] = [0, 0];
-await withServer(async () => {
-  for (const shot of shots) {
-    const seen = await withFilmPage((page) =>
-      orItDies(
-        page,
-        `shot ${shot}`,
-        page.evaluate(
-          async ({ module, fonts, shot }) =>
-            ((await import(/* @vite-ignore */ module)) as InPage).flamesIn(
-              fonts,
-              shot,
-            ),
-          { module, fonts: FONT_URLS, shot },
-        ),
-      ),
-    );
-    if (!seen.length) continue;
-    const off = seen.filter(burnsWrong);
-    looks += seen.length;
-    wrong += off.length;
-    console.log(
-      `${off.length ? "WRONG " : ""}shot ${shot}: leans ${range(seen.map((it) => it.leans))}, ${range(seen.map((it) => it.tall))} px tall, ${seen.length} frames${off.length ? `, wrong in ${off.map((it) => it.frame).join(" ")}` : ""}`,
-    );
-  }
+await eachShot<Seen>("flames-page.ts", "flamesIn", (shot, seen) => {
+  if (!seen.length) return;
+  const off = seen.filter(burnsWrong);
+  looks += seen.length;
+  wrong += off.length;
+  console.log(
+    `${off.length ? "WRONG " : ""}shot ${shot}: leans ${range(seen.map((it) => it.leans))}, ${range(seen.map((it) => it.tall))} px tall, ${seen.length} frames${off.length ? `, wrong in ${off.map((it) => it.frame).join(" ")}` : ""}`,
+  );
 });
 console.log(`${looks} flames looked at, ${wrong} not upward`);
 if (!looks) throw new Error("No flame burnt: nothing was seen");
