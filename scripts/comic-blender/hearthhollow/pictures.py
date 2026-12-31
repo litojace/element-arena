@@ -11,6 +11,7 @@ PICTURES = {
     "hearthhollow-lanterns": ("hung", FULL, 74),
     "hearthhollow-lights": ("lights", FULL, 74),
     "hearthhollow-woodpile": ("woodpile", FULL, 76),
+    "hearthhollow-grove": ("grove", FULL, 76),
 }
 LIT = {"hearth": ("caught", "mid"), "lights": ("festival", "hung")}  # lamplight.py
 SOFT = {}

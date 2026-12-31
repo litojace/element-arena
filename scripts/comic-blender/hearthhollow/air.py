@@ -6,7 +6,7 @@ BY_NIGHT = ("night", "hung", "festival")
 SKY = DUSK.sky
 SKIES = {name: NIGHT.sky for name in ("night_far", *BY_NIGHT)}
 SKIED = {"night_far": None}
-AIR = {"far": DUSK.far, "night_far": NIGHT.far, "mid": DUSK.near, "caught": DUSK.near, "woodpile": DUSK.near} | {name: NIGHT.near for name in BY_NIGHT}
+AIR = {"far": DUSK.far, "night_far": NIGHT.far, "mid": DUSK.near, "caught": DUSK.near, "woodpile": DUSK.near, "grove": DUSK.near} | {name: NIGHT.near for name in BY_NIGHT}
 CHANGED = {"hung": "night"}
 SMOKE = {"festival": (  # out of every pot, the wind from the left
     Smoke(233, 163), Smoke(737, 87), Smoke(1262, 95), Smoke(2417, 45, 120), Smoke(2940, 117), Smoke(3597, 158),
