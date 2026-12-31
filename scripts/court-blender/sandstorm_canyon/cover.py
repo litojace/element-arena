@@ -1,7 +1,7 @@
 """The canyon's cover: tall stacks of rock and low ones, no two alike. Each
 fills its solid footprint from side to side, its foot along the front edge,
-and hides no more of a fighter behind it than the first drawing did: a tall
-one covers at most 5,260 px of the picture, a low one 2,540."""
+and its top ends short of the back edge, so it hides nobody behind it
+(cut.py checks both)."""
 from dataclasses import dataclass, replace
 
 import courtkit  # noqa: F401

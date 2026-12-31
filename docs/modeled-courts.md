@@ -26,6 +26,88 @@ python scripts/court-blender/render.py $WORK --part dress --scale 2 --name look 
 python scripts/court-blender/paint_court.py $WORK look
 ```
 
+## A new court, step by step
+
+One session can make a court alone. The kit reads the duel courts' layouts
+(`layout.ts`); a raid arena or a Spire zone needs its own reader there first.
+
+1. **Keep today's court to compare with.** `git worktree add <old> <the commit
+before yours>`, `npm ci` there, copy `scripts/court-blender/look/`
+   and `tests/visual/replayed-fight.ts` into it, and give it
+   `VISUAL_PORT=4180`. Take its pictures (`court.spec.ts`), its textures
+   (`textures.spec.ts`) and the champions (`champions.spec.ts`) once.
+2. **Read the court as it is:** its layout in `packages/shared`, its hazards,
+   its name and theme. They all stay.
+3. **Start the folder** `scripts/court-blender/<court_id>/` from Sandstorm
+   Canyon's `court.py`, `air.py` and `palette.py`, with its own things in
+   files of their own.
+4. **The ground first.** Render windows of `dress` and look at them at the
+   size a phone shows. Go on only when the middle alone, no wall in view, is
+   better than today's.
+5. **The cover,** each piece alone (`--part cover-0`).
+6. **The walls, then what lies beyond,** then the wide surround.
+7. **Place it in the client.** `apps/client/src/courts/<court-id>.ts` becomes
+   one call of `modeledCourt(…)` with four plain colors; the old painter goes.
+8. **Make it whole** (`make.mts`) and commit the model and the pictures
+   together: from the moment `court.py` exists, `court-modeled.test.ts` asks
+   for pictures of exactly that model.
+9. **Measure, then show** (below).
+
+How long it takes on a 4-CPU cloud container: a window 5 to 45 seconds, a
+whole make 7 and a half minutes, painting and cutting again half a minute. The
+pictures of a round (five sizes, High and Low) take about 5 minutes and a 10
+second clip of two builds a minute and a half. Most of a court's time goes
+into looking and changing: Sandstorm Canyon took three rounds.
+
+### What to judge, in this order
+
+1. **The middle, with the edges out of view:** players look at it nine tenths
+   of the time. A court that is only beautiful at its walls isn't done.
+2. **The champion closest to the ground** (`contrast.py`, "closest champion"):
+   no lower than today's. Move the ground's hue and lightness, never the
+   champion. The two team rings, danger and a white shot come next, then
+   "busy", which should stay within half a point of today's.
+3. **Cover:** `cut.py` stops when a piece is drawn outside its footprint.
+4. **The camera's spare room:** the picture goes on to its top edge
+   (`court-reach.test.ts`, "Room for the camera" below).
+5. **Every small mark at 3x,** along the whole of each wall.
+6. **Memory, files, frames:** `textures.spec.ts` at High and Low must give
+   today's megabytes; `scripts/perf/battle-pace` compares the frames of the
+   same seeded fight on both builds.
+
+Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
+`results-ground`, `round-end-camera` and `match-nothing-loads` from
+`tests/visual`, and all unit tests.
+
+### Traps
+
+- **A px down the ground is not a px of the model's depth.** Footprints are in
+  the game's px, drawn one to one; Blender's depth is squashed. Always go
+  through `place(x, y, up)`. A fighter's feet come no nearer than about 9 px
+  above a piece's back edge, so only what is drawn above that edge hides
+  anyone.
+- **Marks deeper than a corner is wide fold over** and show as black
+  splinters. `rock.py` holds them back where an outline bends; a very small
+  block still needs smaller marks (`CUTS` in `cover.py`).
+- **A leaning top can break through the ground in front.** Use `slope` on the
+  far walls, not on the front edge.
+- **`mix()` in `scripts/trail-blender/noise.py`** spreads its weight over the
+  colors only for a two-dimensional weight: work on rows shaped `(1, n)`.
+- **Noise lies on the world's px,** so windows and parts meet. Don't seed it
+  from a window's own corner.
+- **More picture px don't sharpen a wall.** The game's texture has 2 px to a
+  game px at most, and rendering at 4 and shrinking only smooths the pen line.
+  Crispness comes from forms: level bands, straight breaks, hard shade.
+- **The colors come out redder and darker than the palette says,** by the sun,
+  the haze and the paint. Judge them in the client.
+- **Don't edit any file of the repo while a visual spec runs,** docs included:
+  the harness reloads the page, and `match-nothing-loads` then reports
+  stylesheets fetched in the fight.
+- **Don't edit a script while `make.mts` runs:** it stops at the end, since
+  the pictures would not match.
+- **Code that asks for a court's ground now loads pictures.** A unit test that
+  does so needs a stand-in for `Image` (`results-ground.test.ts`).
+
 ## The kit and a court's own folder
 
 `scripts/court-blender/` is shared; `scripts/court-blender/<court_id>/` is one
@@ -113,10 +195,8 @@ watching):
 - **Each piece of cover is a shape of its own**, told from the others by its
   outline alone (`sandstorm_canyon/cover.py`: a table of beds, not a branch
   for each).
-- **Cover hides no more of a fighter than it did.** Its foot is as wide as its
-  footprint; above the footprint's back edge, where it stands in front of
-  whoever is behind it, a tall piece is lower and narrower than the court's
-  earlier drawing of it.
+- **Cover hides nobody.** Nothing of a piece is drawn above its footprint's
+  back edge or past its sides, but for 1.5 px of ink. `cut.py` checks it.
 - **Calm where people fight, not empty.** The middle is what players look at,
   so it carries the court: a few broad forms (a lit slope, a cooler lee) that
   curve round the stones and the hazards, nothing smaller than a fighter with
