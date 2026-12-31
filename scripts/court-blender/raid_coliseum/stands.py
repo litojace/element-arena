@@ -196,7 +196,7 @@ def cloths():
 
 def side(r, way):
     """The wall along one side, two blocks broad, its courses level: it comes
-    down toward us in steps, each showing its front, to a low curb and a gap."""
+    down toward us in steps, each showing its front, to the fallen blocks."""
     edge = 800 + way * 803
     for tier, (wide, over) in enumerate(((46, 0), (52, 24))):
         x = edge + way * (wide / 2 + 47 * tier)
@@ -211,10 +211,14 @@ def side(r, way):
             for c in range(many):
                 course(f"{name}-front-{c}", x, y - 1.5, wide - 3, (long - 3) / SQUASH, (top - 6) * c / many, (top - 6) * (c + 1) / many, P.RISER, shares=((3, 2), (1, 1), (2, 3))[(n + c) % 3], seed=1700 + 400 * (way > 0) + 150 * tier + 6 * n + c, cut=PLAIN)
             n += 1
-    # Past the gap only a low curb is left, stone after stone.
-    for n, (y, w) in enumerate(pieces(r, 640, 880, 40, 62)):
-        if n % 3 != 1:
-            course(f"curb{way}-{n}", edge + way * 18, y + w / 2 - 2, 32, (w - 7) / SQUASH, 0, 11 + float(r.uniform(-3, 3)), P.LIME_SHADE, turn=float(r.uniform(-0.06, 0.06)), seed=2400 + 20 * (way > 0) + n, cut=ROUGH)
+    # Past it lie the blocks that fell, one against the next, low enough to
+    # see over: no way out is left where nobody can pass.
+    for n, (y, w) in enumerate(pieces(r, 286, 884, 34, 58)):
+        high = 13 + float(r.uniform(-3, 4))
+        course(f"fallen{way}-{n}", edge + way * (17 + float(r.uniform(-3, 5))), y + w / 2, 30 + float(r.uniform(-3, 5)), (w + 2) / SQUASH, 0, high, P.LIME if n % 3 else P.LIME_SHADE, turn=float(r.uniform(-0.09, 0.09)), seed=2400 + 40 * (way > 0) + n, cut=ROUGH)
+        # Here and there a second one came to rest on it.
+        if n % 4 == 1:
+            course(f"fallen{way}-{n}-on", edge + way * 19, y + w / 2 - 4, 24, (w - 14) / SQUASH, high - 1, high + 10, P.LIME, turn=float(r.uniform(-0.25, 0.25)), seed=2480 + 40 * (way > 0) + n, cut=ROUGH)
 
 
 def tower(name, x, y, wide, tops, seed):
