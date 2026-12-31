@@ -1,38 +1,10 @@
 """Prism Promenade's hours (chapter 5): the midnight its Keeper's Glare holds as
 bright as noon, the first real evening, and that night. The colors are the
 trail map's (trail-blender/promenade) and the comic's (promenade-palette.ts)."""
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
-import trailkit  # noqa: F401
-import bpy
-import kit
-import model
-from paint import Air, Sky
-
-HORIZON = 504
-
-
-@dataclass(frozen=True)
-class Hour:
-    sky: Sky
-    near: Air
-    far: Air
-    fill: tuple                 # the sky's own light: its color, how strong
-    sun: tuple = ()             # which way it shines, how strong, its color, how soft
-    lit: bool = False           # are its lamps and houses
-
-    def light(self, brighter=1.0):
-        model.sky(self.fill[0], self.fill[1] * brighter)
-        if self.sun:
-            way, strong, colour, soft = self.sun
-            model.sun(way=way, energy=strong * brighter, colour=colour, angle=soft)
-            bpy.data.objects["sun"].visible_glossy = False
-
-
-def _airs(haze, most, **tint):
-    near = Air(haze=haze, near=12.0, far=95.0, least=0.0, most=most, pen=0.85, **tint)
-    return near, replace(near, near=40.0, far=260.0, least=0.08, most=0.85, pen=0.6)
-
+from hour import HORIZON, Hour, airs as _airs
+from paint import Sky
 
 _NEAR, _FAR = _airs("#fff1d2", 0.55, lift="#0d0700", warm="#fff6e2", sun=(0.10, 0.07, 0.02), shade=(0.0, 0.01, 0.04), rich=1.10, ink=(0.150, 0.092, 0.070), bloom=1.0)
 GLARE = Hour(

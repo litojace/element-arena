@@ -17,6 +17,7 @@ import trailkit  # noqa: E402,F401
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import paint as trail  # noqa: E402
+import smoke  # noqa: E402
 import star_river  # noqa: E402
 from noise import mix, rgb  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -171,7 +172,16 @@ def painted(layer, name, place, other=None):
         return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])
     if name in settle:
         solid, ink = solid * settled(layer, settle[name]), ink * settled(layer, settle[name])
-    return np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
+    out = np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
+    return smoked(layer, out, place.SMOKE[name]) if name in getattr(place, "SMOKE", {}) else out
+
+
+def smoked(layer, out, plumes):
+    """Smoke from its chimneys, before whatever stands behind them."""
+    colour, hides = smoke.puffs(layer, plumes)
+    alpha = hides + out[..., 3] * (1 - hides)
+    share = hides / np.maximum(alpha, 1e-4)
+    return np.dstack([mix(out[..., :3], colour, share), alpha])
 
 
 def only(layer, out, kinds):
