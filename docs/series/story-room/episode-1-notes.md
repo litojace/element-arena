@@ -265,3 +265,6 @@ Looked at again for the LEAD's list: the large flame at 32 moments 146.1–149.0
   dies, foot in place. The must is closed.
 - **Could:** from 64.2 the end of the tail right under the small warm flame glows blue-grey. Let that glow be warm, or
   let it go out.
+- **Measured afterwards, every picture 65.17–66.40:** the eyes rise in an even curve and move at most about 5 pixels of
+  the clip a picture at the hand-over (65.77–65.87); from 66.43 they lie exactly on the lit face. **Could:** the tail
+  light dips about 15 pixels in one picture, 65.20–65.23.
