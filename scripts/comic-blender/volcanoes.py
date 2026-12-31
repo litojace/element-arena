@@ -6,13 +6,13 @@ import math
 
 import trailkit  # noqa: F401
 import kit
+import land_sheet
 import numpy as np
-from kinds import GROUND, LITTLE
+from kinds import LITTLE
 from kit import Shape, hue
-from noise import mix, rgb, smooth, to_linear, wave
+from noise import mix, rgb, smooth, wave
 
 import world_noise as wn
-from snow_peaks import material
 
 F = np.float32
 STEP = 2.4
@@ -49,9 +49,7 @@ def range_of(camera, cones, seed, rock="#5e4562", lit="#a2707c", glow=1.0, deep=
     j = away / camera.focal
     x0, y0 = camera.spot(1800, away)
     world = lambda a, b, c: ((a - 1800) * j + x0, b * j + y0, c * j + camera.eye - (row - camera.horizon) * j)
-    i = np.arange(u.size).reshape(u.shape)
-    faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-    kit.stand(kit.raw_mesh("volcanoes", np.stack(world(u, v, z), -1).reshape(-1, 3), faces, material(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3)), (0, 0, 0), index=GROUND)
+    land_sheet.stand("volcanoes", *world(u, v, z), col)
     if glow:
         up = lambda a, b: float(z[min(len(vs) - 1, max(0, int((b - vs[0]) / (STEP * 1.6)))), min(len(us) - 1, max(0, int((a - us[0]) / STEP)))])
         cracks(cones, world, up, glow, j, seed)
@@ -86,9 +84,7 @@ def plain(camera, seed, rivers=(), below=BELOW, near=12.0, far=AWAY + 6, crust="
     mid, fine = wn.at(x, y * 0.6, size, seed, 5), wn.at(x, y * 0.6, size * 0.22, seed + 1, 4)
     z = camera.eye - below + (mid - 0.5) * below * 0.16
     col = mix(rgb(crust), rgb(lit), smooth(0.35, 0.68, mid * 0.6 + fine * 0.4))
-    i = np.arange(x.size).reshape(x.shape)
-    faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-    kit.stand(kit.raw_mesh("lava-plain", np.stack([x, y, z.astype(F)], -1).reshape(-1, 3), faces, material(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3)), (0, 0, 0), index=GROUND)
+    land_sheet.stand("lava-plain", x, y, z, col)
     for n, river in enumerate(rivers):
         flow(camera, below, river, seed + 10 + n)
 

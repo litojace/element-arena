@@ -48,11 +48,11 @@ def cord(a, b, sag):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def lantern(at, tall, seed, lit=False):
-    """A paper lantern on ribs, hung by its top from `at`."""
+def paper(seed, lit=False, tall=1.0, shades=("#f2dcae", "#eeb877", "#e39a80"), stood=False):
+    """A paper lantern on ribs, its hook at the origin, half its width and its
+    middle. `stood`: taken down, on its foot, its cord fallen over it."""
     s = Shape("festival-lantern", seed)
     h, r, top = 0.72 * tall, tall * (0.30 + 0.035 * (seed % 3)), -0.16 * tall
-    paper = ("#f2dcae", "#eeb877", "#e39a80")[seed % 3]
     ribs = 7
     prof = []
     for i in range(ribs * 4 + 1):
@@ -62,13 +62,21 @@ def lantern(at, tall, seed, lit=False):
     if lit:
         s.use(hue(("#ffcf7a", "#ffb860", "#ffa568")[seed % 3], second="#ffe6a8", glow=0.42, mottle=0.08, worn=0, vary=0))
     else:
-        s.use(hue(paper, second="#fbeccb", mottle=0.10, worn=0, vary=0))
+        s.use(hue(shades[seed % len(shades)], second="#fff0cc", mottle=0.03, worn=0, vary=0))
     s.lathe(prof, 30, close=False)
-    s.use(stuff.wood("#6b4630"))
+    s.use(hue("#a03c30", second="#c05840", worn=0.1, vary=0))
     for z in (top - h, top):
-        s.lathe([(r * 0.60, z - 0.012), (r * 0.62, z), (r * 0.60, z + 0.012)], 24)
-    s.use(hue("#8e3a30", worn=0, vary=0)).tube([(0, 0, 0), (0, 0, top)], 0.006, 5)
-    o = kit.stand(s.mesh(), at, 1.0, 0.4 * seed, LITTLE if lit else THING)
+        s.lathe([(r * 0.62, z - 0.020), (r * 0.655, z - 0.012), (r * 0.655, z + 0.012), (r * 0.62, z + 0.020)], 24)
+    s.use(hue("#8e3a30", worn=0, vary=0))
+    fallen = [(0, 0, top), (0.25 * r, -0.1 * r, top + 0.35 * r), (0.8 * r, -0.4 * r, top + 0.12 * r), (1.02 * r, -0.5 * r, top - 0.30 * h)]
+    s.tube(fallen if stood else [(0, 0, 0), (0, 0, top)], 0.006, 5)
+    return s.mesh(), r, top - h * 0.6
+
+
+def lantern(at, tall, seed, lit=False):
+    """One hung by its hook from `at`, with its light."""
+    made, r, middle = paper(seed, lit, tall)
+    o = kit.stand(made, at, 1.0, 0.4 * seed, LITTLE if lit else THING)
     if lit:
         o.visible_shadow = False
-        glow((at[0], at[1] - r * 0.9, at[2] + top - h * 0.6), 5.0 * (tall / 0.33) ** 2, "#ffb052", r * 0.6)
+        glow((at[0], at[1] - r * 0.9, at[2] + middle), 5.0 * (tall / 0.33) ** 2, "#ffb052", r * 0.6)

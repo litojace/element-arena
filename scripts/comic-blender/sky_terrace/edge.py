@@ -3,16 +3,14 @@ the mount's side far below (sky-terrace-edge)."""
 import random
 
 import trailkit  # noqa: F401
-import kit
+import land_sheet
 import numpy as np
 import world_noise as wn
 from hearth_town import houses
-from kinds import GROUND
 from lantern_yard.lamps import glow
-from noise import mix, rgb, smooth, to_linear
+from noise import mix, rgb, smooth
 from peaks import palette as P
 from peaks_hours import NIGHT
-from snow_peaks import material
 
 from . import deck
 
@@ -58,9 +56,7 @@ def mount(camera):
     over = np.clip((np.abs(x) - half * (0.96 + 0.1 * rough)) / 9.0, 0, None) + np.clip((y - 158) / 12, 0, None)
     z = shelf - 0.05 - 0.5 * np.clip(np.abs(x) / half, 0, 1) ** 2 - 7 * over ** 0.8 - (rough - 0.5) * 2.4 * np.clip(over, 0, 1)
     col = mix(rgb(P.ASH), rgb(P.BASALT), np.clip(smooth(0.3, 0.7, rough) * 0.6 + np.clip(over, 0, 0.5), 0, 1))
-    i = np.arange(x.size).reshape(x.shape)
-    faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-    kit.stand(kit.raw_mesh("mount", np.stack([x, y, z.astype(F)], -1).reshape(-1, 3), faces, material(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3)), (0, 0, 0), index=GROUND)
+    land_sheet.stand("mount", x, y, z, col)
 
 
 def build(camera, look_only=False):
