@@ -8,8 +8,8 @@
  * "viền đá luôn"). The path cobbles and the pond's bank stones have no dark
  * outline, only a slightly darker shaded side, so nothing changes there.
  * The pond's ducks take it too (owner, 8 Dec: "nét to quá"): every
- * outline of their art, and since they were redrawn every Plaza animal's
- * (hub-art/animals/).
+ * outline of their baked art (hub-art/gfx-animals.ts), and the neck and
+ * head outlined as one shape.
  *
  * Only these: the Plaza's other lines (the dock, lamps, benches, houses)
  * keep their widths, as thinning them made no visible difference (owner,
