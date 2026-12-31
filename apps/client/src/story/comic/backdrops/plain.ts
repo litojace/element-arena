@@ -10,4 +10,10 @@ export const PLAIN_BACKDROPS = {
   close: { layers: {}, ground: "none" },
   /** Black, for a voice in the dark: its caption is cream. */
   black: { layers: {}, ground: "none" },
+  /** The court a fight is on: its own picture is laid in (briefing/scene.ts). */
+  court: {
+    layers: {},
+    ground: "painted",
+    floor: { eye: 58, wall: 40 },
+  },
 } satisfies Record<string, Backdrop>;

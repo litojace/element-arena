@@ -21,6 +21,8 @@ const list = (name: string, all: string) =>
 const OUT = resolve(process.env.OUT ?? "briefing-2-0-shots");
 const lang = (process.env.LANG_SHOWN ?? "vi") as Locale;
 const sizes = list("SIZE", "844x390");
+/** DESIGN=a|b for a new page, nothing for today's. */
+const design = process.env.DESIGN ?? "";
 const only = list("ONLY", "");
 
 for (const size of SIZES.filter((s) => sizes.includes(s.name)))
@@ -33,11 +35,19 @@ for (const size of SIZES.filter((s) => sizes.includes(s.name)))
           briefing,
           size,
           lang,
+          {
+            ready: (page) =>
+              page.addInitScript((id) => {
+                if (id) localStorage.setItem("ea-briefing", id);
+              }, design),
+          },
         );
+        if (design)
+          await page.locator(".bf-comic.is-drawn").waitFor({ timeout: 60_000 });
         await settle(page);
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(design ? 2200 : 400);
         await page.screenshot({
-          path: `${OUT}/${briefing.name}-${size.name}-${lang}.png`,
+          path: `${OUT}/${briefing.name}-${size.name}-${lang}${design && `-${design}`}.png`,
         });
         if (errors.length) console.log(briefing.name, errors.join(" | "));
         await page.close();

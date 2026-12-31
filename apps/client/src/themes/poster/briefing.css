@@ -1,0 +1,324 @@
+/* A fight's briefing (briefing/page.ts): the place with both sides in it,
+   and few words. A: one wide picture, words over it. B: a comic page, a
+   panel for each side, the words on its black. Words that are only read
+   stand bare; gold is the button; an Echo's marks are its violet. */
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  --l: max(20px, var(--safe-left, 0px));
+  --r: max(20px, var(--safe-right, 0px));
+  --t: max(14px, var(--safe-top, 0px));
+  --b: max(12px, var(--safe-bottom, 0px));
+  max-width: none;
+  width: auto;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: left;
+  font-family: var(--font-body);
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay, .bf-leaving)
+  .bf
+  :is(p, h2, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf-scene {
+  position: absolute;
+  inset: 0;
+}
+/* The comic kit's page, laid in this one. */
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf-comic.story-comic {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  gap: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  pointer-events: none;
+  opacity: 0;
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf-comic.is-drawn {
+  opacity: 1;
+  transition: opacity 260ms ease-out;
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay, .bf-leaving)
+  .bf-comic.is-a
+  .sc-panel {
+  border: 0;
+  outline: 0;
+}
+:root[data-ui="poster"] .bf-court {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* ── words ── */
+:root[data-ui="poster"] .bf-kicker {
+  display: block;
+  font: 800 calc(12px * var(--text-scale, 1) * var(--bf, 1)) / 1.35
+    var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-title {
+  margin-top: 6px;
+  color: var(--paper);
+  font: 400 calc(38px * var(--text-scale, 1) * var(--bf, 1)) / 1.12
+    var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .bf-why {
+  font: 700 calc(14px * var(--text-scale, 1) * var(--bf, 1)) / 1.35
+    var(--font-body);
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .bf-aim {
+  font: 400 calc(20px * var(--text-scale, 1) * var(--bf, 1)) / 1.25
+    var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* A Keeper's takes a sentence or two: read, not shouted. */
+:root[data-ui="poster"] .bf-aim.is-told {
+  font: 700 calc(15px * var(--text-scale, 1) * var(--bf, 1)) / 1.4
+    var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-ui="poster"] .bf-goal {
+  display: grid;
+  gap: 9px;
+}
+:root[data-ui="poster"] .bf-stars {
+  display: grid;
+  gap: 6px;
+}
+:root[data-ui="poster"] .bf-stars li {
+  display: grid;
+  grid-template-columns: calc(18px * var(--bf, 1)) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font: 700 calc(13px * var(--text-scale, 1) * var(--bf, 1)) / 1.3
+    var(--font-body);
+}
+:root[data-ui="poster"] .bf-stars .wm-star {
+  width: calc(18px * var(--bf, 1));
+  height: calc(18px * var(--bf, 1));
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+:root[data-ui="poster"] .bf-stars .wm-star.is-lit {
+  background: var(--gold);
+}
+/* A wave: its number and one violet mark for each Echo in it. */
+:root[data-ui="poster"] .bf-waves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+:root[data-ui="poster"] .bf-waves li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 calc(17px * var(--text-scale, 1) * var(--bf, 1)) / 1.2
+    var(--font-display);
+}
+:root[data-ui="poster"] .bf-waves span {
+  display: flex;
+  gap: 3px;
+}
+:root[data-ui="poster"] .bf-echo {
+  width: calc(11px * var(--bf, 1));
+  height: calc(11px * var(--bf, 1));
+  border-radius: 50%;
+  background: var(--mode-spire);
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-top: 8px;
+  border-top: 1.5px solid color-mix(in srgb, var(--paper) 30%, transparent);
+  font: 700 calc(12px * var(--text-scale, 1) * var(--bf, 1)) / 1.3
+    var(--font-body);
+}
+:root[data-ui="poster"] .bf-foot {
+  display: flex;
+  gap: 10px;
+}
+:root[data-ui="poster"] .bf-foot .briefing-ready {
+  display: grid;
+  flex: 1;
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+  .bf
+  .ui-btn {
+  min-height: 48px;
+  font-size: calc(17px * var(--text-scale, 1) * var(--bf, 1));
+  white-space: nowrap;
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+  .bf
+  .ui-btn.is-primary {
+  color: var(--ink);
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+  .bf
+  .ui-btn.is-primary::before {
+  background: var(--gold);
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+  .bf
+  #briefing-more {
+  flex: none;
+  background: var(--ink-2, var(--ink));
+  color: var(--paper);
+  font-size: calc(14px * var(--text-scale, 1) * var(--bf, 1));
+}
+
+/* ── A ── */
+:root[data-ui="poster"] .bf.is-a .bf-head {
+  position: absolute;
+  left: var(--l);
+  right: 40%;
+  top: var(--t);
+  text-shadow: var(--bare-word-halo);
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf.is-a .bf-why {
+  margin-top: 6px;
+}
+:root[data-ui="poster"] .bf.is-a .bf-goal {
+  position: absolute;
+  top: var(--t);
+  right: var(--r);
+  width: 35%;
+  padding: 13px 15px;
+  background: var(--ink);
+}
+:root[data-ui="poster"] .bf.is-a .bf-foot {
+  position: absolute;
+  right: var(--r);
+  bottom: var(--b);
+  width: 35%;
+}
+
+/* ── B ── */
+:root[data-ui="poster"] .bf.is-b {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 66fr) minmax(0, 34fr);
+  gap: 10px 16px;
+  padding: var(--t) var(--r) var(--b) var(--l);
+}
+:root[data-ui="poster"] .bf.is-b .bf-head {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: 1 / 1 / 2 / 3;
+  align-items: baseline;
+  gap: 0 14px;
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf.is-b .bf-title {
+  margin: 0;
+  font-size: calc(28px * var(--text-scale, 1) * var(--bf, 1));
+}
+:root[data-ui="poster"] .bf.is-b .bf-scene {
+  position: relative;
+  inset: auto;
+  grid-area: 2 / 1 / 4 / 2;
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay, .bf-leaving)
+  .bf-comic.is-b.story-comic {
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+:root[data-ui="poster"]
+  :is(#arena-overlay, .bf-leaving)
+  .bf-comic.is-b
+  .sc-panel {
+  border: 3px solid var(--paper);
+  outline: 0;
+}
+:root[data-ui="poster"] .bf.is-b .bf-words {
+  display: grid;
+  grid-area: 2 / 2;
+  gap: 10px;
+  align-content: center;
+}
+:root[data-ui="poster"] .bf.is-b .bf-foot {
+  grid-area: 3 / 2;
+}
+/* A small phone: one line for the title, less room round the goals. */
+@media (max-width: 740px) {
+  :root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-title {
+    font-size: calc(30px * var(--text-scale, 1) * var(--bf, 1));
+  }
+  :root[data-ui="poster"] .bf-aim:not(.is-told) {
+    font-size: calc(18px * var(--text-scale, 1) * var(--bf, 1));
+  }
+  :root[data-ui="poster"] .bf-aim.is-told {
+    font-size: calc(13.5px * var(--text-scale, 1) * var(--bf, 1));
+  }
+  :root[data-ui="poster"] .bf-goal {
+    gap: 7px;
+  }
+  :root[data-ui="poster"] .bf.is-a .bf-goal {
+    padding: 10px 12px;
+  }
+  :root[data-ui="poster"]
+    :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+    .bf
+    #briefing-more {
+    padding-inline: 8px;
+    font-size: calc(12.5px * var(--text-scale, 1) * var(--bf, 1));
+  }
+}
+/* A party's chat button has the top left corner (match-sheet.css). */
+:root[data-ui="poster"] body.touch-mode.chat-corner .bf-head {
+  padding-left: 50px;
+}
+/* There the two buttons share a narrow column: the words stay, whole. */
+@media (max-width: 740px) {
+  :root[data-ui="poster"] .bf-foot {
+    gap: 6px;
+  }
+  :root[data-ui="poster"] #briefing-more + .briefing-ready svg {
+    display: none;
+  }
+}
+/* A big screen reads from further off. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  :root[data-ui="poster"] .bf {
+    --bf: 1.5;
+  }
+  :root[data-ui="poster"] .bf-goal {
+    gap: 14px;
+  }
+  :root[data-ui="poster"] .bf-stars {
+    gap: 10px;
+  }
+}
+/* Leaving: the page fades off what comes next (briefing/show.ts). */
+:root[data-ui="poster"] .bf-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  pointer-events: none;
+  animation: bf-leave 240ms ease-in both;
+}
+@keyframes bf-leave {
+  to {
+    opacity: 0;
+  }
+}
