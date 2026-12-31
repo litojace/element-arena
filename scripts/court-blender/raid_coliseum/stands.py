@@ -214,7 +214,7 @@ def side(r, way):
     # Past the gap only a low curb is left, stone after stone.
     for n, (y, w) in enumerate(pieces(r, 640, 880, 40, 62)):
         if n % 3 != 1:
-            course(f"curb{way}-{n}", edge + way * 18, y + w / 2 - 2, 32, (w - 7) / SQUASH, 0, 11 + float(r.uniform(-3, 3)), P.OLD, turn=float(r.uniform(-0.06, 0.06)), seed=2400 + 20 * (way > 0) + n, cut=ROUGH)
+            course(f"curb{way}-{n}", edge + way * 18, y + w / 2 - 2, 32, (w - 7) / SQUASH, 0, 11 + float(r.uniform(-3, 3)), P.LIME_SHADE, turn=float(r.uniform(-0.06, 0.06)), seed=2400 + 20 * (way > 0) + n, cut=ROUGH)
 
 
 def tower(name, x, y, wide, tops, seed):
