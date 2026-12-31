@@ -7,7 +7,7 @@ from light import Light
 from . import finds, geode, ground, hall, water
 from .cover import cover  # noqa: F401
 
-LIGHT = Light(sun=1.85, sun_colour="#fff2df", soft=0.09, sky=0.58, sky_colour="#b0b2e6", front=0.72, front_colour="#e6def4")
+LIGHT = Light(sun=1.32, sun_colour="#fff2df", soft=0.09, sky=0.42, sky_colour="#b0b2e6", front=0.50, front_colour="#e6def4")
 
 
 def lie(x, y, layout, dressed):

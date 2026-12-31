@@ -31,6 +31,8 @@ HEALED = (150, 640, 400, 760, 3.0), (1190, 150, 1450, 210, 3.0), (590, 130, 790,
 POOLS = (118, 812, 50), (560, 812, 38), (1010, 116, 42), (1500, 100, 36), (1180, 812, 44), (360, 104, 34), (1494, 560, 30), (92, 330, 28)
 POOL_DEEP = 5.0
 WATER = -1.6         # how far under the floor its surface lies
+# By the cover's place in the layout: what light each throws (cover.py, SHAPES).
+SHINES = tuple(P.LIGHT_OF[hue] for hue in P.PAIRS)
 STEP = 3.0           # how high a ledge stands (drawn px)
 
 
@@ -148,10 +150,22 @@ def hollowed(x, y, fine, colour, up):
     return colour, up * (1 - damp) + 1.5 * rim - POOL_DEEP * smooth(-1.0, 7, inside)
 
 
+def shone_on(x, y, cover, colour):
+    """The soft light that crystals throw on the floor at their feet."""
+    for o, tone in zip(cover, SHINES):
+        if tone:
+            away = np.hypot(x - o["x"] - o["w"] / 2, (y - o["y"] - o["h"] * 0.86) / SQUASH) / o["w"]
+            near = np.exp(-((away / 0.95) ** 2)) * (0.85 + 0.3 * noise(x, y, 60, 70, 3))
+            colour = mix(colour, rgb(tone), 0.52 * near)
+    return colour
+
+
 def lie(x, y, layout, dressed):
     """Height and color of the whole land at these points."""
     ground = level(x, y)
     colour, up = shelf(x, y, layout, ground)
+    if dressed:
+        colour = shone_on(x, y, layout["cover"], colour)
     outside = np.maximum(smooth(-6, -20, ground), smooth(BACK - 40, BACK - 50, y))
     rock = mix(rgb(P.SLATE.top), rgb(P.SLATE.dust), smooth(0.35, 0.65, noise(x, y, 80, 14)))
     colour = mix(colour, rock * 0.86, outside)

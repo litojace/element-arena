@@ -8,7 +8,7 @@ from rock import Stone
 FLOOR = "#7f7f99", "#79859b", "#858399", "#757b94"
 FLOOR_WORN = "#a29bb4"   # where feet have polished it
 FLOOR_DEEP = "#645f78"   # toward the walls
-LIP, FOOT = "#bcb5cc", "#443f58"      # a ledge's lit edge, and the shade at its foot
+LIP, FOOT = "#aca6c0", "#443f58"      # a ledge's lit edge, and the shade at its foot
 AGATE, AGATE_DARK = "#b5b0c8", "#625d78"   # the fine lines that run along a ledge
 STAIN = "#68868f"        # copper in the rock
 VEIN = "#a9cdd2"         # cracks that crystal has healed
@@ -31,10 +31,16 @@ class Hue:
     core: str
 
 
-VIOLET = Hue("#2f1f66", "#6545bd", "#a183f2", "#e2d6ff")
-AMBER = Hue("#6e3310", "#c97a1f", "#f2b04a", "#ffe6b0")
-TEAL = Hue("#0c4250", "#1b919e", "#62d3cd", "#d2fbf4")
-BLUE = Hue("#1f3474", "#4672d2", "#94b8ff", "#e6efff")
+VIOLET = Hue("#2c1a70", "#6a42d8", "#a27dff", "#e6dbff")
+AMBER = Hue("#74300a", "#dc7d12", "#ffb435", "#ffe9ac")
+TEAL = Hue("#07434f", "#0fa2ac", "#48ddd4", "#d6fff7")
+BLUE = Hue("#1a2f74", "#3a69dc", "#82acff", "#e2ecff")
+
+# The light crystals throw on the floor round them. Violet ones throw none: it
+# could pass for a warning.
+LIGHT_OF = {VIOLET: None, AMBER: "#c99a5c", TEAL: "#5fb7bd", BLUE: None}
+# The hue of each piece of cover, by its place in the layout: two of each.
+PAIRS = VIOLET, VIOLET, AMBER, AMBER, TEAL, TEAL
 
 WOOD, WOOD_DARK, IRON = "#8a6248", "#4a3230", "#4b4860"
 FLAME = "#ffc873"
