@@ -443,3 +443,7 @@ Also asked wherever a figure stands within a paw's width of a thing, touching or
 Seconds not looked at closely are not checked. Before a yes there are none left.
 
 5. Does everything that stands still in the room move smoothly when the camera moves? Take the ends and edges of tables, shelves, doors and floor lines in consecutive pictures with a grid over them, and play the shot at quarter speed looking at the background, not the figures. (The owner's find in episode 2, scene 6, 9.93 to 10.93 s: the bench's far corner trembles by 4 to 5 px. Single pictures don't show it.) `tools/tremble.py` finds such corners. It can't judge straight edges, and it also reports figures, ropes and things meant to rattle: look at each place.
+
+## The voice of every new line (the owner, December 31)
+
+Warm and funny, never gruff, and no slang that dates. This holds for words on screen and captions too. Lines the owner has approved stay as they are. The game's own story is read by another session: we change none of its words.
