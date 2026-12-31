@@ -14,3 +14,10 @@ export const shoulders = (view: BodyView) => ({
   armL: shoulder(ARMS[view].armL),
   armR: shoulder(ARMS[view].armR),
 });
+
+/** Where a hat turns with the head, in the views that draw one apart. */
+export const HAT_AT = {
+  front: [50, 46],
+  front3q: [47, 46],
+  side: [50, 46],
+} as const;

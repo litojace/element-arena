@@ -2,6 +2,7 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { deep, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { wholeCoat } from "../../quillpup-coat";
 import { put } from "../around";
+import { HAT_AT } from "../../quillpup-place";
 import type { LookDraw, SkinLook } from "../look";
 import { among, BACK_SIGN, isBehind, onCoat } from "./mane";
 
@@ -111,6 +112,7 @@ const draw: LookDraw = (p, view) => {
           const m = spot(0, -90);
           const [cx, cy] = [(o.x + m.x) / 2, (o.y + m.y) / 2];
           return put(streamer(p, i), 0, 0, {
+            sx: 0.47,
             turn: (Math.atan2(s.y - cy, s.x - cx) * 180) / Math.PI + 90,
           });
         }),
@@ -126,9 +128,16 @@ const draw: LookDraw = (p, view) => {
           body: put(bow(p, false), tie![0], tie![1], { sx: tie![2], sy: 0.62 }),
         },
     behind: isBehind(view)
-      ? { quills: put(cone(p), view === "back" ? 47 : 50, 27, { turn: -10 }) }
+      ? {
+          quills: put(cone(p), view === "back" ? 47 : 50, 28, {
+            turn: -10,
+            sx: 0.76,
+            sy: 0.72,
+          }),
+        }
       : {},
-    hat: hat && put(cone(p), hat[0], hat[1], { turn: hat[2] }),
+    hat:
+      hat && put(cone(p), hat[0], hat[1], { turn: hat[2], sx: 0.8, sy: 0.76 }),
   };
 };
-export const party: SkinLook = { draw };
+export const party: SkinLook = { draw, hatAt: HAT_AT };

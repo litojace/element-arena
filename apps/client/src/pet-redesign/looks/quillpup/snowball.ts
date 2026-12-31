@@ -6,7 +6,7 @@ import { mane, tuft, type Quill } from "./mane";
 const SHADE = "#b4cdf0";
 /** A clump of soft snow. */
 const clump =
-  (p: BodyPaint, r = 7.4): Quill =>
+  (p: BodyPaint, r = 6.7): Quill =>
   (row, i) => {
     const s = r * (row > 0 ? 0.96 : 1) * (i % 2 ? 0.94 : 1.04);
     return (
@@ -20,8 +20,8 @@ const clump =
 /** Snowball: its quills are soft clumps of snow. */
 const draw: LookDraw = (p, view) => ({
   body: {
-    quills: mane(p, view, clump(p), { n: 12, root: 23, base: SHADE }),
-    quiff: tuft(view, clump(p, 6.8)),
+    quills: mane(p, view, clump(p), { n: 12, root: 21.8, base: SHADE }),
+    quiff: tuft(view, clump(p, 6.5)),
   },
 });
 export const snowball: SkinLook = { draw };

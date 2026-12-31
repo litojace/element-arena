@@ -3,6 +3,7 @@ import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke, url } from "../../kit";
 import { quillRows, type Row } from "../../quills";
 import { put } from "../around";
+import { HAT_AT } from "../../quillpup-place";
 import type { LookDraw, SkinLook } from "../look";
 import { DOME, HELM } from "./helm";
 
@@ -171,5 +172,5 @@ const draw: LookDraw = (p, view) => {
 };
 export const knight: SkinLook = {
   draw,
-  hatAt: { front: [50, 46], front3q: [47, 46], side: [50, 46] },
+  hatAt: HAT_AT,
 };

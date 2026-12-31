@@ -1,6 +1,7 @@
 import type { BodyPaint } from "../../../pets/pet-bodies";
 import { deep, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put } from "../around";
+import { HAT_AT } from "../../quillpup-place";
 import type { LookDraw, SkinLook } from "../look";
 import { lens, pair } from "./goggles";
 import { HOOD } from "./hood";
@@ -46,7 +47,7 @@ function cap(p: BodyPaint, view: "front" | "front3q" | "side") {
         { sx: flat, sy: 1, turn: view === "side" ? -24 : 0 },
       ),
     x - 50 * k,
-    0,
+    -3.4,
     { sx: k, sy: 1 },
   );
 }
@@ -99,8 +100,8 @@ const draw: LookDraw = (p, view) => {
     return {
       on: {
         quills:
-          put(tail(p), x + 1, 67, { turn: 24, sx: 0.9 }) +
-          put(tail(p), x - 1, 67, { turn: -16, sx: -0.62, sy: 0.8 }) +
+          put(tail(p), x + 1, 67, { turn: 24, sx: 0.58, sy: 0.8 }) +
+          put(tail(p), x - 1, 67, { turn: -18, sx: -0.52, sy: 0.72 }) +
           `<ellipse cx="${x}" cy="67" rx="6.4" ry="5.4" fill="#fffdf6" stroke="${p.line}" stroke-width="1.8"/>` +
           stroke(`M${x - 2} 65Q${x} 67 ${x - 1} 70`, "#cfd6e6", 1.4) +
           put(nape(p), view === "back" ? 0 : 2, 0),
@@ -114,7 +115,8 @@ const draw: LookDraw = (p, view) => {
     hat: cap(p, v),
     back: put(tail(p), v === "side" ? 58 : 64, 77, {
       turn: v === "side" ? -4 : -10,
-      sx: 0.96,
+      sx: 0.56,
+      sy: 0.84,
     }),
     on: {
       body:
@@ -124,4 +126,4 @@ const draw: LookDraw = (p, view) => {
     },
   };
 };
-export const pilot: SkinLook = { draw };
+export const pilot: SkinLook = { draw, hatAt: HAT_AT };

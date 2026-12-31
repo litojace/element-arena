@@ -51,10 +51,10 @@ character with a signature piece; Mythical, a showpiece with a living effect.
 | Desert Bandit   | Rare      | A wide, dusty hat with a bitten brim, a bandana loose at its neck.                                                    | The hat's crease, bandana knot      |
 | Sky Pilot       | Rare      | A sheepskin flying cap, goggles pushed up on the brow, a white scarf.                                                 | A buckled leather strap             |
 | Little Knight ★ | Rare      | A polished half helm, its visor up, a blue plume of real quills swept back, a small shield on a strap at its chest.   | The plume down the middle           |
-| Party Pup       | Rare      | Its quills are party streamers in three colors, a striped cone hat with a pompom.                                     | A dotted ribbon tied in a bow       |
+| Party Pup       | Rare      | Paper streamers spring from quills tipped in three colors, a striped cone hat with a pompom.                          | A dotted ribbon tied in a bow       |
 | DJ Spike        | Rare      | Quills cut into the bars of an equalizer, tips lit; big headphones.                                                   | The lit bars, the cups' rims        |
 | Superpup ★      | Epic      | A blue eye mask that leaves the eyes free, a high collar and a cape in the wind, a quiff swept into a lightning curl. | A star on the cape                  |
-| Rocket Pup      | Epic      | A round space collar, two boosters on its back, fins at its sides, orange stripes on a white suit.                    | The boosters' nozzles               |
+| Rocket Pup      | Epic      | A round space collar, two finned boosters on its back, an aerial, a white suit with orange cuffs.                     | The two boosters                    |
 | Frost Knight    | Epic      | A helm of ice with stag horns of icicle, pauldrons with snow on them; quills are icicles.                             | Icicle quills under a snow ridge    |
 | Rockstar        | Epic      | A towering red mohawk, a studded jacket with its collar up, an electric guitar slung behind.                          | The guitar                          |
 | Tiny Climber    | Epic      | The same kit as Sproutling's, cut for its back.                                                                       | The pack and the coil               |
@@ -62,7 +62,7 @@ character with a signature piece; Mythical, a showpiece with a living effect.
 | Dragonling ★    | Legendary | A dragon's hood of scales with two horns, small wings, a spade-tipped tail, a hoard coin on a cord.                   | Wings spread over a spine of plates |
 | Sky Paladin     | Legendary | A winged gold helm, a white and gold cape, a sun on its breastplate.                                                  | The sun on the cape                 |
 | Comet King ★    | Mythical  | Its whole coat streams back as a comet's tail, star-white to blue; a crown of ice shards rides its head.              | The tail's two streams              |
-| Void Howler     | Mythical  | A wolf's mane of night with a crescent caught in it; its quills end in nothing, edged in violet light.                | The eclipsed moon                   |
+| Void Howler     | Mythical  | A wolf's ears and a mane of night, a crescent caught in it; its quills end in nothing, edged in violet light.         | The eclipsed moon                   |
 
 ## Shellkin: its shell is the canvas
 

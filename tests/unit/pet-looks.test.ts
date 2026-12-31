@@ -25,6 +25,15 @@ describe("a pet's 2.0 look", () => {
         expect(PET_SKIN_BY_ID[id]?.species, id).toBe(species);
   });
 
+  it.each(LOOKS)("%s: a hat has a joint on the head to ride", (id) => {
+    const skin = PET_SKIN_BY_ID[id]!;
+    const design = designOf(skin.species, "new")!;
+    usePetDesign(skin.species, design);
+    for (const view of VIEWS)
+      if (petLayers(skin, "t", view).layers.some(([name]) => name === "hat"))
+        expect(design.looks![id]!.hatAt?.[view], `${id} ${view}`).toBeDefined();
+  });
+
   it.each(LOOKS)("%s: a design from every side, not a recolor", (id) => {
     const skin = PET_SKIN_BY_ID[id]!;
     const design = designOf(skin.species, "new")!;

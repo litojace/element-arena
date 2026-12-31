@@ -79,7 +79,7 @@ const draw: LookDraw = (p, view) => {
           view,
           AT,
           (i) =>
-            cushion(p, [7, 6, 5.4, 6, 8.6, 6.4, 6][i]!) +
+            cushion(p, [5, 4, 4.4, 4.2, 7.2, 4.8, 4][i]!) +
             (i === 4
               ? put(flower(p), 2.4, -4)
               : i === 5
@@ -90,10 +90,15 @@ const draw: LookDraw = (p, view) => {
       quiff:
         at &&
         quiff(bark, at.dx, at.k, "", bark.c.accent) +
-          put(cushion(p, 6.4) + put(flower(p), 1, -3), 50 + at.dx + 1, 30, {
-            sx: at.k,
-            sy: 1,
-          }),
+          put(
+            cushion(p, 5.8) + put(flower(p), 1, -0.6, { sx: 0.8 }),
+            50 + at.dx + 1,
+            30,
+            {
+              sx: at.k,
+              sy: 1,
+            },
+          ),
     },
   };
 };

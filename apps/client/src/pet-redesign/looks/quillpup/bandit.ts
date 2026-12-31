@@ -1,6 +1,7 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { deep, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put } from "../around";
+import { HAT_AT } from "../../quillpup-place";
 import type { LookDraw, SkinLook } from "../look";
 import { BACK_SIGN, isBehind } from "./mane";
 
@@ -58,11 +59,11 @@ const hat = (p: BodyPaint, view: BodyView) => {
   );
 };
 const HAT: Record<BodyView, readonly [number, number, number]> = {
-  front: [50, 41, 0.98],
-  front3q: [48, 41, 0.95],
-  side: [48, 40.6, 0.9],
-  back3q: [52, 36, 0.94],
-  back: [50, 36, 0.98],
+  front: [50, 39.6, 0.92],
+  front3q: [48, 40.4, 0.91],
+  side: [48, 40.6, 0.87],
+  back3q: [52, 36, 0.9],
+  back: [50, 36, 0.94],
 };
 const DOTS = "#ffe3c2";
 /** The bandana loose at its neck. */
@@ -156,4 +157,4 @@ const draw: LookDraw = (p, view) => {
     on: { body: cloth(p, view) },
   };
 };
-export const bandit: SkinLook = { draw };
+export const bandit: SkinLook = { draw, hatAt: HAT_AT };
