@@ -11,6 +11,7 @@ from .views import EASELS
 
 E = EASELS["hedge"]
 LEFT, RIGHT, TOP, FOOT = 44, 1700, 92, 452
+QUIET = ("#6ca677", "#79b183", "#8bbf90")  # near one another: a big face right behind the figures
 BACK = 4.1  # how far off its far side is
 
 
@@ -24,7 +25,7 @@ def stand():
         ((x0, y0, z1), (wide, 0, 0), (0, deep, 0), (0, -0.1, 1)),
         ((x0, y0 - 0.004, z1 - long * 0.3), (wide, 0, 0), (0, 0.02, long * 0.5), (0, -0.7, 0.7)),
         ((x0, y0, z0), (wide, 0, 0), (0, -0.02, long * 1.3), (0, -0.9, 0.5)),
-    ], long, 21, 1.15)
+    ], long, 21, 1.15, stray=0.24, tones=QUIET)
     s = Shape("near-hedge-dark").use(hue(DARK, worn=0, vary=0))
     s.box(((x0 + x1) / 2, (y0 + BACK) / 2 + 0.01, (z0 + z1) / 2), (wide - 0.02, deep - 0.02, tall - 0.01), 0.01)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
@@ -45,7 +46,7 @@ def grass(x0, x1, y0, z0, long):
 
 
 def night():
-    moonlight(way=(0.40, 0.55, -0.74), strong=2.4, sky_strong=0.85)
+    moonlight(way=(0.40, 0.55, -0.74), strong=1.9, sky_strong=1.0)
 
 
 def build(camera, look_only=False):

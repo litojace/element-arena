@@ -69,16 +69,18 @@ def in_cup(unit):
 
 
 def left_in_it(unit):
-    """What stays along the wall a lying cup rests on (its -x side), level, to
-    the lip and over it."""
+    """What stays along the wall a lying cup rests on (its -x side): its mouth
+    looks a little up, so a pool deep inside that necks down to the thread
+    still running over the lip."""
     k = WALL * unit
-    along, across = np.linspace(0, 1, 40)[:, None], np.linspace(-1, 1, 41)
-    h = 0.40 + 0.605 * along
-    radius = np.interp(h, [p[1] for p in OUTER], [p[0] for p in OUTER]) * R * unit - k * np.where(h > 0.985, 0.4, 1.0)
-    d = (0.035 + 0.075 * (1 - along)) * R * unit * np.clip(along / 0.30, 0, 1) ** 0.5
+    along, across = np.linspace(0, 1, 90)[:, None], np.linspace(-1, 1, 41)
+    h = 0.40 + 0.614 * along
+    radius = np.interp(h, [p[1] for p in OUTER], [p[0] for p in OUTER]) * R * unit - k * np.interp(h, (0.97, 0.99, 1.004, 1.014), (1.0, 0.85, 0.5, 0.0))
+    inside = np.clip((1.0 - h) / 0.36, 0, 1)
+    d = (0.030 + 0.11 * inside ** 2.6) * R * unit * np.clip(along / 0.30, 0, 1) ** 0.5
     half = np.sqrt(np.clip(radius ** 2 - (radius - d) ** 2, 0, None))
-    x, y, z = np.broadcast_to(-(radius - d), (40, 41)), half * across, np.broadcast_to(h * HIGH * unit, (40, 41))
-    return sheet("tea-left", x[:, ::-1], y[:, ::-1], z[:, ::-1], np.clip((1 - np.abs(across)) / 0.6, 0, 1) * np.ones((40, 1)) * 0.8)
+    x, y, z = np.broadcast_to(-(radius - d), (90, 41)), half * across, np.broadcast_to(h * HIGH * unit, (90, 41))
+    return sheet("tea-left", x[:, ::-1], y[:, ::-1], z[:, ::-1], np.clip((1 - np.abs(across)) / 0.6, 0, 1) * np.ones((90, 1)) * 0.8)
 
 
 def puddle(unit, long, wide):

@@ -11,14 +11,16 @@ from maze_lane.hedges import leaves
 CLIPPED = ("#74a884", "#88ba94", "#a8cfa2")  # nearer to one another than the lane's, so that a shape cut in them reads
 
 
-def coat(name, places, facings, long, seed):
-    leaves(name, places, facings, np.full(len(places), long), seed, loose=(-0.30 * long, 0.22 * long), stray=0.42, tones=CLIPPED)
+def coat(name, places, facings, long, seed, stray=0.42, tones=CLIPPED):
+    leaves(name, places, facings, np.full(len(places), long), seed, loose=(-0.30 * long, 0.22 * long), stray=stray, tones=tones)
+
 
 DARK = "#16302e"  # the inside of a hedge
 
 
-def over_faces(name, faces, long, seed, thick=1.0):
-    """Leaves over flat faces: each (corner, along, up, which way it faces)."""
+def over_faces(name, faces, long, seed, thick=1.0, **look):
+    """Leaves over flat faces: each (corner, along, up, which way it faces).
+    `look` is `coat`'s: how much the leaves stray, their greens."""
     r = np.random.default_rng(seed)
     places, facings = [], []
     for corner, along, up, out in faces:
@@ -28,7 +30,7 @@ def over_faces(name, faces, long, seed, thick=1.0):
         places.append(np.array(corner) + r.uniform(0, 1, (n, 1)) * along + r.uniform(0, 1, (n, 1)) * up)
         facings.append(np.tile(np.array(out, float), (n, 1)))
     places, facings = np.concatenate(places), np.concatenate(facings)
-    coat(name, places, facings, long, seed)
+    coat(name, places, facings, long, seed, **look)
 
 
 def over_balls(name, balls, long, seed, bare=None, thick=1.0):
