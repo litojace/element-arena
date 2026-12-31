@@ -1,16 +1,18 @@
-"""The braided oval rug the party stands on: a true circle on the floor, where
-floors.ts puts it (DEN_FLOOR.club)."""
+"""The braided oval rug the party stands on: a true circle on the floor, in the
+Lobby's own ellipse (lobby-dens/modeled/club.json)."""
 import math
 
 import comickit  # noqa: F401
 import kit
 from kinds import LITTLE
 from kit import TAU, Shape
+from pictures import places
 from room import EYE, FOCAL, HORIZON
 
 from . import palette as P
 
-NEAR_ROW, FAR_ROW = 718.0, 502.0
+_oval = places("club")["rug"]
+NEAR_ROW, FAR_ROW = _oval["y"] + _oval["ry"], _oval["y"] - _oval["ry"]
 _near, _far = (FOCAL * EYE / (row - HORIZON) for row in (NEAR_ROW, FAR_ROW))
 MIDDLE, ROUND = (_near + _far) / 2, (_far - _near) / 2
 CORD = 0.075  # one braid's width

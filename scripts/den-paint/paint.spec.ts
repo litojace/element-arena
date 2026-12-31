@@ -39,8 +39,8 @@ const pictures = import.meta.glob<string>("./${id}/den-${id}-*.webp", {
 const markup: string =
   ${JSON.stringify(markup)};
 export default markup.replace(
-  /\\{\\{(\\d+)\\}\\}/g,
-  (_, n: string) => pictures[\`./${id}/den-${id}-\${n}.webp\`],
+  /\\{\\{([\\w-]+)\\}\\}/g,
+  (_, name: string) => pictures[\`./${id}/den-${id}-\${name}.webp\`],
 );
 `;
 
@@ -52,13 +52,21 @@ for (const id of wanted)
         const { paintDen } = await import(
           /* @vite-ignore */ `/@fs${src}paint-build.ts`
         );
-        const { art, pictures: urls } = (await paintDen(id)) as {
+        const {
+          art,
+          pictures: urls,
+          models,
+        } = (await paintDen(id)) as {
           art: string;
           pictures: string[];
+          models: Record<string, string>;
         };
         const pictures: string[] = [];
         const numberOf = new Map<string, number>();
         let markup = art;
+        // A modeled den's pictures are saved already, under their own names.
+        for (const [name, url] of Object.entries(models))
+          markup = markup.split(`"${url}"`).join(`"{{${name}}}"`);
         for (const url of urls) {
           const bitmap = await createImageBitmap(
             await (await fetch(url)).blob(),
@@ -95,13 +103,13 @@ for (const id of wanted)
         box.innerHTML = art;
         document.body.append(box);
         await Promise.all(
-          urls.map((url) => {
+          [...urls, ...Object.values(models)].map((url) => {
             const picture = new Image();
             picture.src = url;
             return picture.decode();
           }),
         );
-        return { markup, pictures };
+        return { markup, pictures, models: Object.keys(models) };
       },
       { id, src: DENS_DIR, quality: QUALITY, thumb: THUMB },
     );
@@ -140,15 +148,24 @@ for (const id of wanted)
       },
       { png: shot.toString("base64"), ...THUMB },
     );
-    expect(made.pictures.length, `${id}: nothing painted`).toBeGreaterThan(5);
+    expect(
+      made.pictures.length + made.models.length,
+      `${id}: nothing painted`,
+    ).toBeGreaterThan(5);
+    // Every picture modeled for it is shown (a renamed slot would be bare).
+    for (const name of made.models)
+      expect(made.markup).toContain(`{{${name}}}`);
     expect(made.markup).not.toContain("blob:");
     // Every prop marked to be painted was (a failed one stays in ink).
     expect(made.markup).not.toMatch(
       /<g data-bake="[\w-]+" data-dense="[\d.]+">(?!<image )/,
     );
     expect(made.markup).not.toContain("data-fallback=");
-    rmSync(PAINTED_DIR + id, { recursive: true, force: true });
     mkdirSync(PAINTED_DIR + id, { recursive: true });
+    // Only what this script made before: a modeled den's pictures stay.
+    for (const file of readdirSync(PAINTED_DIR + id))
+      if (/-(\d\d|thumb)\.webp$/.test(file))
+        rmSync(`${PAINTED_DIR}${id}/${file}`);
     made.pictures.forEach((bytes, n) =>
       writeFileSync(
         `${PAINTED_DIR}${id}/den-${id}-${String(n).padStart(2, "0")}.webp`,

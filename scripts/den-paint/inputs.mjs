@@ -14,9 +14,9 @@ export const PAINTED_DIR = DENS_DIR + "painted/";
 
 /** The files, relative to lobby-dens/, in a fixed order. */
 export function inputFiles() {
-  const inDir = (dir) =>
+  const inDir = (dir, kind = ".ts") =>
     readdirSync(DENS_DIR + dir)
-      .filter((f) => f.endsWith(".ts"))
+      .filter((f) => f.endsWith(kind))
       .map((f) => `${dir}/${f}`);
   return [
     "kit.ts",
@@ -30,6 +30,8 @@ export function inputFiles() {
     ...inDir("paint"),
     ...inDir("tree-roof"),
     ...inDir("ceilings"),
+    // Where the modeled dens' pictures lie (scripts/den-blender).
+    ...inDir("modeled", ".json"),
   ].sort();
 }
 

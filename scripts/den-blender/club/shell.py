@@ -102,7 +102,7 @@ def ceiling():
         y -= wide
         i += 1
     s.use(P.plain("#b9a586")).box((0, (WALL + CEILING_FRONT) / 2, CEILING + 0.06), (2 * SIDE, WALL - CEILING_FRONT + 0.2, 0.02), 0.001)
-    kit.stand(s.mesh(), (0, 0, 0), index=PAVING).name = "ceiling-boards"
+    kit.stand(s.mesh(), (0, 0, 0), index=GROUND).name = "ceiling-boards"  # seen at a slant, as the floor is
     for k, x in enumerate(BEAMS):
         b = Shape(f"beam{k}", k).use(P.oak_along(k))
         long = WALL - 0.02 - CEILING_FRONT
@@ -111,7 +111,9 @@ def ceiling():
 
 
 def planks():
-    """Floor boards that run toward us, their ends apart from row to row."""
+    """Floor boards that run toward us, their ends apart from row to row. No
+    pen on them: at this slant it takes the floor's own fall for a crease and
+    inks all of it from the wall to half way. Their gaps are lines enough."""
     r = np.random.default_rng(8)
     wide, long = 0.24, 2.3
     tones = [hue(c, second=d, wood="y", worn=0.16, vary=0, mottle=0.12, bump=0.25, rough=0.62) for c, d in (("#c79a6c", "#a87b55"), ("#c0915f", "#a0714b"), ("#cea376", "#b0835a"), ("#ba8a5c", "#996c48"))]
@@ -125,7 +127,7 @@ def planks():
             if y1 > NEAR:
                 s.use(tones[int(r.integers(4))]).box((x, (y + y1) / 2, -0.01 + r.uniform(-0.001, 0.001)), (wide - 0.006, y1 - y - 0.006, 0.02), 0.005)
             y = y1
-    kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+    kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
 
 
 def build():

@@ -71,10 +71,6 @@ export const fallback = (name: string, markup: string) =>
  * the sun it should be a glint of. Put it on the shape itself, not a group.
  */
 export const LIT = `class="den-lit"`;
-/** The drifting cloud in the Clubhouse window, painted (paint/club.ts). */
-export const CLOUD_RECT: PaintRect = { x: 270, y: 142, w: 92, h: 44 };
-/** The Clubhouse window's glass, for its painted view (paint/club.ts). */
-export const VIEW_RECT: PaintRect = { x: 238, y: 144, w: 272, h: 178 };
 export const FLOOR_RECT: PaintRect = { x: X0, y: 460, w: X1 - X0, h: Y1 - 460 };
 /**
  * Where a den's painted picture `name` goes, between the pieces drawn
@@ -83,6 +79,14 @@ export const FLOOR_RECT: PaintRect = { x: X0, y: 460, w: X1 - X0, h: Y1 - 460 };
  */
 export const paintSlot = (name: string, r: PaintRect) =>
   `<image class="den-paint" data-paint="${name}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="none"/>`;
+
+/**
+ * A thing that stands on the floor in a modeled picture (docs/lobby-dens.md,
+ * "Dens modeled in Blender"): nothing drawn, only the room it takes, so the
+ * tests still see that the party stands clear of it.
+ */
+export const standsIn = (x: number, y: number, w: number, h: number) =>
+  `<rect class="den-prop" x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`;
 
 /** A repeatable pseudo-random run (mulberry32), so windows and stars stay put. */
 export function rng(seed: number) {
@@ -269,7 +273,13 @@ export function bulbs(
   }
   return s;
 }
-/** A wall clock whose second hand goes round. */
+/** A wall clock's three hands, for a face that is drawn or modeled. */
+export function clockHands(x: number, y: number, r: number, now = new Date()) {
+  const at = handAngles(now),
+    hand = (h: "h" | "m" | "s", body: string) =>
+      `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
+  return `${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
+}
 /**
  * A wall clock that keeps the player's own time (owner, 4 Dec: "the clock
  * follows the player's device"). Its hands are drawn pointing at 12 and
@@ -286,10 +296,7 @@ export function clock(x: number, y: number, r: number, now = new Date()) {
       r0 = r * (big ? 0.7 : 0.78);
     ticks += `<path d="M${n(x + Math.sin(a) * r0)} ${n(y - Math.cos(a) * r0)}L${n(x + Math.sin(a) * r * 0.84)} ${n(y - Math.cos(a) * r * 0.84)}" ${K} stroke-width="${big ? (i % 15 ? 2.6 : 4) : 1.2}"/>`;
   }
-  const at = handAngles(now),
-    hand = (h: "h" | "m" | "s", body: string) =>
-      `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
-  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
+  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${clockHands(x, y, r, now)}`;
 }
 /** A potted plant; its leaves sway a little. */
 export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {

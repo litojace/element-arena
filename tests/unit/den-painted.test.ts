@@ -29,7 +29,7 @@ describe("the dens' painted pictures", () => {
   it.each(DEN_IDS)("%s has its markup and every picture it names", (id) => {
     const module = readFileSync(`${PAINTED_DIR}${id}.ts`, "utf8");
     const named = new Set(
-      [...module.matchAll(/\{\{(\d+)\}\}/g)].map(
+      [...module.matchAll(/\{\{([\w-]+)\}\}/g)].map(
         (m) => `den-${id}-${m[1]}.webp`,
       ),
     );

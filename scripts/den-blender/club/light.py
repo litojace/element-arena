@@ -42,5 +42,5 @@ def morning():
     model.sun(way=SUN_WAY, energy=21.0, colour="#ffe0a8", angle=0.03)
     bpy.data.objects["sun"].visible_glossy = False
     _wide("room", (0.50, 0.72, -0.48), 2.55, "#fff6ec", 0.50, blocks=overhead)
-    _wide("bounce", (0.10, 0.55, 0.80), 1.9, "#fdf0e4", 1.2, blocks=[o for o in bpy.data.objects if o.name not in [c.name for c in overhead]], only=overhead)
+    _wide("bounce", (0.10, 0.55, 0.80), 1.9, "#e2ecf6", 1.2, blocks=[o for o in bpy.data.objects if o.name not in [c.name for c in overhead]], only=overhead)
     model.sky("#efeaf6", 0.80)

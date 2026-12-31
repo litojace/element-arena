@@ -1,9 +1,24 @@
 """A den's pictures: what each shows, how sharp it is kept and how small it is
 saved. The game loads them as painted/<den>/den-<den>-<name>.webp."""
 import importlib
+import json
+import os
 from dataclasses import dataclass, field
 
 from room import Window
+
+PLACES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../apps/client/src/lobby-dens/modeled")
+
+
+def places(den):
+    """Where a den's pictures lie, and what else its drawing and its model
+    share: lobby-dens/modeled/<den>.json, which the Lobby reads too."""
+    with open(os.path.join(PLACES, den + ".json")) as f:
+        return json.load(f)
+
+
+def window(place):
+    return Window(place["x"], place["x"] + place["w"], place["y"], place["y"] + place["h"])
 
 
 @dataclass(frozen=True)

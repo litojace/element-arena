@@ -10,6 +10,7 @@ import kit
 import numpy as np
 from kinds import THING
 from kit import Shape
+from pictures import places
 from room import EYE, FOCAL, HORIZON, MIDDLE, WALL, across, on_wall, pin, up
 
 from . import palette as P
@@ -20,7 +21,9 @@ CURTAIN_TOP, CURTAIN_FOOT = 118.0, 350.0
 # Its two edges at the rod and at the hem.
 CURTAIN = ((194.0, 266.0), (196.0, 303.0))
 FLAGS = {"paper": "#f1e6cd", "red": "#d8404f", "ink": "#4b3a44", "gold": "#f1c257", "sky": "#9fd3e8"}
-CORD = ((578.0, 102.0), (1302.0, 102.0), 7.0)  # its ends, and how far it sags
+_shared = places("club")
+CORD = _shared["cord"]  # its two ends, their row, and how far it sags
+FLAG_AT = _shared["flagAt"]
 CLOUD = (420.0, 188.0)  # the middle of its foot
 FLAG_WIDE, FLAG_TALL = 44.0, 47.0
 
@@ -72,14 +75,13 @@ def in_the_sun():
 
 def cord_at(u):
     """The row the cord hangs at."""
-    (x0, row, ), (x1, _), sag = CORD
-    t = (u - x0) / (x1 - x0)
-    return row + 4 * sag * t * (1 - t)
+    t = (u - CORD["x0"]) / (CORD["x1"] - CORD["x0"])
+    return CORD["y"] + 4 * CORD["sag"] * t * (1 - t)
 
 
 def cord():
     """The bunting's cord between its two pins."""
-    (x0, row), (x1, _), _ = CORD
+    x0, x1, row = CORD["x0"], CORD["x1"], CORD["y"]
     s = on_wall("cord", 0, 0, out=5)
     s.use(P.cloth("#8a6a52")).tube([(u, 0, -cord_at(u)) for u in np.linspace(x0, x1, 60)], 0.9, 6)
     for u in (x0, x1):
@@ -89,7 +91,7 @@ def cord():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def flag(colour, u=940.0):
+def flag(colour, u=FLAG_AT):
     """One flag on the cord, its cloth a little full, its top turned over."""
     s = on_wall("flag", u, cord_at(u), out=5)
     n = 16
@@ -100,7 +102,9 @@ def flag(colour, u=940.0):
 
     deep = {"#f1e6cd": "#e6d8ba"}.get(colour, colour)
     s.use(P.cloth(colour, deep)).sheet([[point(t, v) for t in np.linspace(0, 1, n)] for v in np.linspace(0, 0.995, n)][::-1], both=True)
-    s.box((0, -1.4, -1.6), (FLAG_WIDE + 1.5, 3.4, 6.4), 1.2)
+    hem = [[(x, y - 1.6, z) for x, y, z in (point(t, v) for t in np.linspace(0, 1, n))] for v in (0.11, 0.0)]
+    s.sheet(hem, both=True)
+    s.tube([(x, y - 0.6, z) for x, y, z in (point(t, 0.0) for t in np.linspace(0, 1, n))], 1.5, 8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

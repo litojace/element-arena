@@ -6,11 +6,13 @@ import comickit  # noqa: F401
 import kit
 from kinds import PAVING, THING
 from kit import TAU, Shape, hue
+from pictures import places
 from room import on_wall, pin
 
 from . import palette as P
 
-CLOCK, CLOCK_ROUND = (655.0, 206.0), 40.0
+_clock = places("club")["clock"]
+CLOCK, CLOCK_ROUND = (_clock["x"], _clock["y"]), _clock["r"]
 BOARD = (912.0, 1118.0, 158.0, 318.0)
 SHELF = (1192.0, 1452.0, 238.0)  # from, to, the row of its top
 PENNANT = (-300.0, -150.0, 160.0, 278.0)

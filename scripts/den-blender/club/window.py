@@ -34,7 +34,7 @@ def frame():
     for side in (-1, 1):  # the crossbar in two, butted against the upright
         s.box((side * (clear + 9) / 4, 11, 0), ((clear - 9) / 2, 9, 9), 1.4)
     s.box((0, -5, -h / 2 + 7.5), (w + 40, 30, 7), 1.8)   # the sill
-    s.box((0, -2, -h / 2 - 2), (w + 24, 10, 10), 1.6)
+    s.box((0, -2, -h / 2 + 2), (w + 24, 10, 6), 1.2)      # and the board under it, down to the rail
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

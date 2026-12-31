@@ -66,7 +66,7 @@ def fence(z):
 
 def path(z):
     """Bare earth winding up to the farm's door, laid just over the grass."""
-    s = Shape("path", 2).use(hue("#e2c691", second="#d2b27a", mottle=0.1, bump=0.2, worn=0, vary=0, rough=1))
+    s = Shape("path", 2).use(hue("#b8905f", second="#a27c4f", mottle=0.1, bump=0.2, worn=0, vary=0, rough=1))
     line = [(372, 14.5), (392, 17), (404, 20), (398, 24), (412, 28), (440, 32.5), (452, 35.5)]
     rows = []
     for t in np.linspace(0, len(line) - 1, 60):
@@ -74,10 +74,10 @@ def path(z):
         k = t - i
         k = k * k * (3 - 2 * k)
         u, d = (line[i][a] * (1 - k) + line[i + 1][a] * k for a in (0, 1))
-        half = 0.34
-        rows.append([(x, y, h + 0.03) for x, y, h in [at(z, u + side * half / d * FOCAL, d) for side in (-1, -0.5, 0, 0.5, 1)]])
+        half = 0.24
+        rows.append([(x, y, h + 0.012) for x, y, h in [at(z, u + side * half / d * FOCAL, d) for side in (-1, -0.5, 0, 0.5, 1)]])
     s.sheet(rows)
-    kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
+    kit.stand(s.mesh(), (0, 0, 0), index=GROUND).visible_shadow = False  # it lies on the grass
 
 
 def farm(z):
@@ -107,7 +107,7 @@ def growing(z):
 
 
 def build():
-    meadow = hill("meadow", (12, 336), (40, 252), "#8cc063", "#a6d079", 11, 0.35)
+    meadow = hill("meadow", (12, 336), (40, 252), "#8cc063", "#a6d079", 11, 0.10)
     hill("far-hills", (60, 262), (105, 232), "#86bb8c", "#97c79a", 23)
     hill("farthest-hills", (130, 250), (190, 219), "#8fb9b4", "#9bc4c0", 37)
     tree(meadow)

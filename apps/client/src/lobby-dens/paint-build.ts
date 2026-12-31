@@ -15,6 +15,24 @@ type Draw = () => string;
 const drawings = import.meta.glob<{ default: Draw }>("./dens/*.ts");
 /** Painted dens' painters (paint-kit.ts, docs/lobby-dens.md "Painted layers"). */
 const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
+/**
+ * The pictures of the dens modeled in Blender (scripts/den-blender), named
+ * painted/<den>/den-<den>-<name>.webp: they fill that den's slots as they
+ * are, and nothing in it is painted here.
+ */
+const modeled = import.meta.glob<string>(
+  ["./painted/*/den-*.webp", "!./painted/*/den-*-{[0-9][0-9],thumb}.webp"],
+  { eager: true, query: "?url", import: "default" },
+);
+/** A modeled den's pictures' addresses by their name; empty for a painted one. */
+function modeledPictures(id: DenId): Record<string, string> {
+  const folder = `./painted/${id}/den-${id}-`;
+  return Object.fromEntries(
+    Object.entries(modeled)
+      .filter(([file]) => file.startsWith(folder))
+      .map(([file, url]) => [file.slice(folder.length, -".webp".length), url]),
+  );
+}
 /** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
 const OUTDOOR = new Set<string>(["roof"]);
 
@@ -83,14 +101,20 @@ const posed = (art: string) =>
  * into boxes the compositor moves (motion-layers.ts). `pictures` lists the
  * pictures in the order the drawing paints them, before the lift, which
  * the script numbers them by: lifting reorders the markup, and the files
- * keep their names.
+ * keep their names. A den modeled in Blender has none of its own: `models`
+ * are its pictures' addresses by name, already saved.
  */
-export async function paintDen(
-  id: DenId,
-): Promise<{ art: string; pictures: string[] }> {
+export async function paintDen(id: DenId): Promise<{
+  art: string;
+  pictures: string[];
+  models: Record<string, string>;
+}> {
   const drawing = drawings[`./dens/${id}.ts`];
   if (!drawing) throw new Error(`No den ${id}`);
   const ink = posed((await drawing()).default());
+  const models = modeledPictures(id);
+  if (Object.keys(models).length)
+    return { art: liftMotion(withPaint(ink, models)), pictures: [], models };
   const painter = painters[`./paint/${id}.ts`];
   const urls = painter ? await bakePaint(id, (await painter()).default) : {};
   const painted = withPaint(ink, urls);
@@ -100,5 +124,5 @@ export async function paintDen(
   const pictures = [
     ...new Set([...whole.matchAll(/href="(blob:[^"]+)"/g)].map((m) => m[1])),
   ];
-  return { art: liftMotion(whole), pictures };
+  return { art: liftMotion(whole), pictures, models };
 }

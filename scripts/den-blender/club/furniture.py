@@ -10,6 +10,7 @@ from kinds import THING
 from kit import TAU, Shape, hue
 from mathutils import Matrix, Vector
 from room import FOCAL, MIDDLE, UNIT, WALL, across, floor, up
+from scipy.interpolate import PchipInterpolator
 
 from . import palette as P
 from .on_the_wall import SOCKET, disc, star
@@ -165,29 +166,36 @@ def _leaf(s, foot, out, long):
     s.sheet(rows, both=True)
 
 
+BAG = PchipInterpolator([0, 0.10, 0.30, 0.55, 0.80, 0.95, 1], [0.42, 0.49, 0.52, 0.455, 0.30, 0.15, 0.035])  # how wide it is at each share of its height
+
+
 def beanbag():
-    """A soft sack in six panels: high behind, sunk in front where somebody
-    just sat, its cloth bulging where it meets the floor."""
+    """A soft sack, broad where it slumps on the floor and drawn in to the
+    loop it is carried by; hollow in front, where somebody just sat."""
     s = Shape("beanbag", 6)
-    rows = []
-    for v in np.linspace(0, 1, 34):
-        ring = []
-        for u in np.linspace(0, 1, 121):
-            a = u * TAU
-            tall = 0.66 * math.sin(v * math.pi / 2) ** 1.1
-            wide = 0.52 * math.cos(max(0.0, v - 0.14) / 0.86 * math.pi / 2) ** 0.66 * (0.88 + 0.12 * min(1, v / 0.14))
-            panel = (u * 6) % 1
-            seam = 1 - 0.05 * math.exp(-((panel - 0.5) / 0.05) ** 2) * math.sin(math.pi * v) ** 0.5
-            fold = 0.013 * math.sin(a * 9 + 7 * v) * math.exp(-((v - 0.28) / 0.16) ** 2)
-            r = wide * seam + fold
-            x, y = 1.04 * r * math.cos(a), 0.16 * v * v + 0.92 * r * math.sin(a)
-            ring.append((x, y, tall - 0.13 * math.exp(-(((x - 0.05) / 0.24) ** 2 + ((y + 0.16) / 0.20) ** 2))))
-        rows.append(ring)
-    s.use(P.cloth("#93b183", "#83a274")).sheet(rows)
-    s.use(P.cloth("#6f8f63"))
-    for k in range(6):  # its piping, along the seams
-        s.tube([ring[10 + 20 * k] for ring in rows[1:]], 0.007, 6)
-    s.use(P.cloth("#6f8f63")).ball((0, 0.16, 0.657), 0.035, (1, 1, 0.5), 2)
+    panels, tall = 6, 0.68
+
+    def point(u, v):
+        a = u * TAU
+        out = np.array([math.cos(a), math.sin(a)])
+        seam = 1 - 0.045 * math.exp(-((((u * panels) % 1) - 0.5) / 0.05) ** 2) * math.sin(math.pi * min(1, v + 0.05)) ** 0.5
+        slack = 0.016 * math.sin(a * 7 + 11 * v) * math.exp(-((v - 0.20) / 0.12) ** 2) + 0.010 * math.sin(a * 13 - 6 * v) * math.exp(-((v - 0.62) / 0.14) ** 2)
+        x, y = out * (float(BAG(v)) * seam + slack)
+        sat = math.exp(-(((x - 0.06) / 0.26) ** 2 + ((v - 0.58) / 0.24) ** 2)) * max(0.0, -out[1]) ** 2
+        return 1.06 * x - 0.05 * v * v, 0.96 * y + 0.12 * v * v + 0.13 * sat, tall * v - 0.05 * sat
+
+    vs = np.linspace(0, 1, 44)
+    cloths = [P.cloth("#6d9ab8", "#5f8caa"), P.cloth("#83adc6", "#749fba")]
+    for k in range(panels):  # each panel from one seam to the next
+        us = np.linspace((k + 0.5) / panels, (k + 1.5) / panels, 24)
+        s.use(cloths[k % 2]).sheet([[point(u, v) for u in us] for v in vs])
+    s.use(P.cloth("#f0e4c8"))
+    for k in range(panels):  # its piping, along the seams
+        s.tube([point((k + 0.5) / panels, v) for v in vs], 0.0065, 6)
+    x, y, z = point(0, 1)
+    x -= 0.035
+    s.tube([(x + 0.045 * math.cos(t), y, z - 0.012 + 0.062 * math.sin(t)) for t in np.linspace(0, math.pi, 14)], 0.011, 8)
+    s.use(cloths[0]).ball((x, y, z - 0.004), 0.040, (1, 1, 0.55), 3)
     x, y = floor(*BEANBAG)
     kit.stand(s.mesh(), (x, y, 0), index=THING)
 
