@@ -1,0 +1,75 @@
+"""The Plaza's ground: the meadow with its light and its swells, the sand
+under the paths, the mown infield. Colors and heights for the sheet
+(court-blender/sand.py), and the blades that grow from it."""
+import plazakit  # noqa: F401
+import numpy as np
+import terrain
+from game_view import UP, place
+from noise import mix, rgb, smooth, to_linear
+
+import world_noise as wn
+
+from . import palette as P
+
+F = np.float32
+SQUASH = 0.65
+RAGGED = 13  # px, how far the grass wanders over the edge of a path
+MOWN = 54  # px, one stripe of the infield
+
+
+def noise(x, y, wide, seed, octaves=4):
+    """Noise lying on the ground, its blobs `wide` px across."""
+    return wn.at(x, y / SQUASH, wide, 700 + seed, octaves)
+
+
+def meadow(x, y):
+    """The grass's color: broad patches in sun and shade, drier here and there."""
+    broad, mid, fine = noise(x, y, 460, 1, 3), noise(x, y, 130, 2, 3), noise(x, y, 34, 3, 3)
+    c = mix(rgb(P.GRASS), rgb(P.GRASS_LIT), smooth(0.42, 0.68, broad * 0.6 + mid * 0.4) * 0.75)
+    c = mix(c, rgb(P.GRASS_DEEP), smooth(0.52, 0.30, broad * 0.45 + mid * 0.55) * 0.75)
+    c = mix(c, rgb(P.GRASS_DRY), smooth(0.60, 0.74, noise(x, y, 210, 4, 3)) * 0.40)
+    return c * (0.94 + 0.12 * fine)[..., None]
+
+
+def infield(x, y, track):
+    stripe = np.floor((x - track["cx"]) / MOWN).astype(int) % 2
+    return np.where(stripe[..., None] == 0, rgb(P.MOWN_DARK), rgb(P.MOWN_LIT))
+
+
+def sand(x, y):
+    mid, fine = noise(x, y, 90, 5, 3), noise(x, y, 12, 6, 2)
+    c = mix(rgb(P.SAND), rgb(P.SAND_DEEP), smooth(0.40, 0.70, mid) * 0.5)
+    return c * (0.95 + 0.10 * fine)[..., None]
+
+
+def lie(x, y, where):
+    """Height (drawn px) and color of the ground at these points."""
+    ragged = (noise(x, y, 30, 7, 3) - 0.5) * RAGGED
+    gap = where.meadow(x, y) + ragged
+    out, inner = where.track(x, y)
+    green = np.where((inner > 0)[..., None], infield(x, y, where.layout["track"]), meadow(x, y))
+    # Grass hides the soil it stands in; along a stone's edge a little shows.
+    grown = mix(rgb(P.SOIL), green * 0.86, smooth(-3, 9, gap))
+    swell = (noise(x, y, 300, 8, 2) - 0.5) * 7 * smooth(0, 60, gap) * smooth(20, 90, where.pitch(x, y))
+    up = swell + 2.2 * smooth(-2, 8, gap)
+    return np.where(inner > 0, 0.0, up), mix(sand(x, y), grown, smooth(-5, 3, gap))
+
+
+def blades(where, window, seed=5):
+    """Grass over the window, longer in some tufts than in others, short on
+    the infield, and leaning over the edge of a path."""
+    x0, x1, y0, y1 = window
+    r = np.random.default_rng(seed)
+    n = int((x1 - x0) * (y1 - y0) * 0.46)
+    x, y = r.uniform(x0, x1, n).astype(F), r.uniform(y0, y1, n).astype(F)
+    gap = where.meadow(x, y) + (noise(x[None], y[None], 30, 7, 3)[0] - 0.5) * RAGGED
+    mown = where.track(x, y)[1] > 0
+    tuft = noise(x[None], y[None], 44, 9, 3)[0]
+    keep = (gap > -2.5) & (where.pitch(x, y) > 0)
+    x, y, gap, mown, tuft = (v[keep] for v in (x, y, gap, mown, tuft))
+    up, _ = lie(x[None], y[None], where)
+    tall = (4.6 + 4.2 * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * smooth(-9, 6, gap)
+    tall = np.where(mown, 3.6, tall)
+    color = np.where(mown[:, None], infield(x, y, where.layout["track"]), meadow(x[None], y[None])[0])
+    px, py, pz = place(x, y, up[0])
+    return terrain.grass("meadow", np.stack([px, py], -1), pz, np.maximum(tall, 1.5) / UP, to_linear(np.clip(color * 1.10, 0, 1)), seed)

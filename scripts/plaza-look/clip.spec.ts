@@ -1,12 +1,8 @@
-// A walk through the Plaza, recorded from the page's screencast frames at
-// the time each was shown (LOOK=clip; playwright.config.ts here says how to
-// run it). Writes frames/NNNNN.jpg and frames.txt, an ffmpeg concat list
-// with each frame's true duration, into LOOK_OUT/clip:
-//
-//   ffmpeg -f concat -safe 0 -i frames.txt -vsync vfr -pix_fmt yuv420p clip.mp4
+// A walk through the Plaza, recorded (LOOK=clip; playwright.config.ts here
+// says how to run it) into LOOK_OUT/clip: record.ts says how to make the film.
 import { test } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
 import { openPlaza } from "../../tests/visual/helpers";
+import { record } from "./record";
 
 const OUT = (process.env.LOOK_OUT ?? "test-results/plaza-look/shots") + "/clip";
 const SETS = process.env.LOOK?.split(",") ?? [];
@@ -34,43 +30,15 @@ test("plaza clip", async ({ browser }) => {
     w.__plaza.place({ x: 1350, y: 1120, vx: 0, vy: 0 });
   });
   await page.waitForTimeout(1500);
-  mkdirSync(`${OUT}/frames`, { recursive: true });
-  const cdp = await ctx.newCDPSession(page);
-  const frames: { t: number; file: string }[] = [];
-  cdp.on("Page.screencastFrame", async (f) => {
-    const file = `frames/${String(frames.length).padStart(5, "0")}.jpg`;
-    frames.push({ t: f.metadata.timestamp ?? Date.now() / 1000, file });
-    writeFileSync(`${OUT}/${file}`, Buffer.from(f.data, "base64"));
-    await cdp
-      .send("Page.screencastFrameAck", { sessionId: f.sessionId })
-      .catch(() => {});
-  });
-  await cdp.send("Page.startScreencast", {
-    format: "jpeg",
-    quality: 88,
-    maxWidth: 1688,
-    maxHeight: 780,
-    everyNthFrame: 1,
-  });
   const layer = page.locator(".plaza-layer");
   await layer.focus().catch(() => {});
-  for (const [keys, ms] of WALK) {
-    for (const k of keys) await page.keyboard.down(k);
-    await page.waitForTimeout(ms);
-    for (const k of keys) await page.keyboard.up(k);
-  }
-  await page.waitForTimeout(300);
-  await cdp.send("Page.stopScreencast");
-  // Each frame lasts until the next one came.
-  const lines = frames.map((f, i) => {
-    const next = frames[i + 1]?.t ?? f.t + 1 / 30;
-    return `file '${f.file}'\nduration ${Math.max(0.001, next - f.t).toFixed(4)}`;
+  await record(page, OUT, { width: 1688, height: 780 }, async () => {
+    for (const [keys, ms] of WALK) {
+      for (const k of keys) await page.keyboard.down(k);
+      await page.waitForTimeout(ms);
+      for (const k of keys) await page.keyboard.up(k);
+    }
+    await page.waitForTimeout(300);
   });
-  lines.push(`file '${frames[frames.length - 1].file}'`);
-  writeFileSync(`${OUT}/frames.txt`, lines.join("\n") + "\n");
-  writeFileSync(
-    `${OUT}/times.json`,
-    JSON.stringify(frames.map((f) => f.t - frames[0].t)),
-  );
   await ctx.close();
 });

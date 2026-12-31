@@ -123,6 +123,7 @@ import { drawPlazaBubble } from "./plaza-bubble";
 import { bodyCover, petCover, type Cover } from "./plaza-bulb-cover";
 import { bulbPainter, type LitBulb } from "./plaza-bulbs";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { BOARD_BOX, boardFrame } from "./plaza-board-art";
 import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
 import { giftHint } from "./plaza-gift-hint";
 import { mapWalkToast } from "./plaza-map-walk";
@@ -4158,41 +4159,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (boardTry && performance.now() - boardTryAt < 500) return boardTry;
     boardTryAt = performance.now();
     const R = 2,
-      w = 168,
-      h = 190,
-      ax = 84,
-      ay = 182;
+      { w, h, ax, ay } = BOARD_BOX;
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
     const g = canvas2d(c, "the map board");
     g.scale(R, R);
     g.translate(ax, ay);
-    // Posts.
-    for (const x of [-66, 58]) {
-      const pg = g.createLinearGradient(x, 0, x + 8, 0);
-      pg.addColorStop(0, "#8a5a30");
-      pg.addColorStop(1, "#5a3a1e");
-      g.fillStyle = pg;
-      g.beginPath();
-      g.roundRect(x, -150, 8, 150, 3);
-      g.fill();
-    }
-    // The frame and the map in it.
-    g.fillStyle = "rgba(0,0,0,.3)";
-    g.beginPath();
-    g.roundRect(-72, -138, 148, 102, 8);
-    g.fill();
-    const fg = g.createLinearGradient(0, -142, 0, -40);
-    fg.addColorStop(0, "#c98d52");
-    fg.addColorStop(1, "#8f5a2c");
-    g.fillStyle = fg;
-    g.beginPath();
-    g.roundRect(-74, -142, 148, 102, 8);
-    g.fill();
-    g.strokeStyle = "#4e2c12";
-    g.lineWidth = 2.5;
-    g.stroke();
+    // Its posts, frame and roof, then the map in it.
+    GFX.blit(g, boardFrame(), 0, 0);
     const mw = 132,
       mh = Math.round((mw * H) / W),
       mx = -mw / 2,
@@ -4225,20 +4200,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
       g.stroke();
     }
-    // The roof and its sign.
-    g.beginPath();
-    g.moveTo(-86, -140);
-    g.lineTo(0, -170);
-    g.lineTo(86, -140);
-    g.closePath();
-    const rg = g.createLinearGradient(0, -170, 0, -140);
-    rg.addColorStop(0, "#4fb3a8");
-    rg.addColorStop(1, "#1f6b6a");
-    g.fillStyle = rg;
-    g.fill();
-    g.strokeStyle = "#143f40";
-    g.lineWidth = 2;
-    g.stroke();
+    // The sign on its roof.
     g.fillStyle = "#fff4d6";
     g.strokeStyle = "#2a1f12";
     g.lineWidth = 3.5;
