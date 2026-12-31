@@ -754,3 +754,6 @@ Don't raise those two again.
   and 11 otherwise at two pictures a second, not every picture. Sound not judged.
 - **Open, shot 52 (scene 9, 10.35 to the end):** the LEAD ordered "the tail and its shadow"; only the tail's end is new. The
   body's shadow still stops under the first part of the tail, the rest lies on the flour with nothing under it.
+
+**Shot 52 filmed again (`31b12565c`): yes, closed.** The still, and the tail enlarged at 12 moments, 10.50–14.35: it lies on
+the floor level with the foot, a soft thin shadow under it all through; its end is round, the flame on the middle.
