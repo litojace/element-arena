@@ -151,6 +151,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push(await film.rests(t));
         return seen;
       }, times),
+    /** How the ears of whoever is seen from the side stand, at each of `times`. */
+    ears: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["ears"]>>[] = [];
+        for (const t of times) seen.push(await film.ears(t));
+        return seen;
+      }, times),
     /** What each tail that bends does wrong, at each of `times`. */
     tails: (times: number[]) =>
       page.evaluate(async (times) => {

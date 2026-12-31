@@ -12,6 +12,7 @@ import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { LaidLimb } from "./limb-layers";
+import type { SeenEars } from "./ear-roots";
 import type { DrawnLimb } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
 import { markBox, type MarkedSubject } from "./subjects";
@@ -157,6 +158,9 @@ export async function createStudio(
     /** How far what lies on a head reaches into it in this frame, in rig units,
      *  once somebody asks (props/rests-on.ts): for check-rests.mts. */
     rests: undefined as { who: string; into: number }[] | undefined,
+    /** The ears of whoever is drawn from the side in this frame, once somebody
+     *  asks (engine/ear-roots.ts): for check-ears.mts. */
+    ears: undefined as SeenEars[] | undefined,
     /** What burns at the tails' tips in this frame, for check-lights.mts. */
     tips: [] as MarkedTip[],
     /** What this frame's place put down, from back to front, of those whose

@@ -7,7 +7,9 @@
  * ahead of him, up.
  */
 import { FORMS, between, type MouthForm } from "../engine/lip-shapes";
+import { foldEar } from "../engine/ear-fold";
 import { drawMouthForm } from "../engine/mouth-drawing";
+import { pathPoints } from "../engine/path-points";
 import { mix } from "../engine/time";
 import {
   goesRound,
@@ -136,16 +138,23 @@ function drawEar(
 ) {
   const { front, side } = EARS[which],
     wide = mix(front.wide, 1, k),
+    tilts = mirrored ? -ears : ears,
+    // (From the front they turn as they are; from the side they fold.)
+    folds = tilts * k,
     leans =
-      mix(front.leans, EAR_ROOT.leans, k) +
-      ((mirrored ? -ears : ears) * 180) / Math.PI,
+      mix(front.leans, EAR_ROOT.leans, k) + ((tilts - folds) * 180) / Math.PI,
     at = turned(mix(front.x, side, k), EAR_ROOT.y, leans)
       .scale((wide < 0 ? -1 : 1) * Math.max(EAR_THIN, Math.abs(wide)), 1)
       .rotate(-EAR_ROOT.leans)
       .translate(-EAR_ROOT.x, -EAR_ROOT.y);
+  const stands = pathPoints(PYRANDAS_EAR.edge);
   const laid = (line: string) => {
-    const path = new Path2D();
-    path.addPath(new Path2D(line), at);
+    const path = new Path2D(),
+      folded = new Path2D();
+    for (const { x, y } of foldEar(pathPoints(line), stands, folds))
+      folded.lineTo(x, y);
+    folded.closePath();
+    path.addPath(folded, at);
     return path;
   };
   const edge = laid(PYRANDAS_EAR.edge),

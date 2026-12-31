@@ -233,6 +233,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     studio.rests = undefined;
     return rests;
   }
+  /** Whose ears and horns are off their heads at `t`, and how far they fold. */
+  async function ears(t: number) {
+    studio.ears = [];
+    await draw(t);
+    const { ears } = studio;
+    studio.ears = undefined;
+    return ears;
+  }
   /** Whoever is on the ground at `t`, and where each foot is on it. */
   async function steps(t: number) {
     studio.built = [];
@@ -300,6 +308,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       ends,
       subjects,
       rests,
+      ears,
       steps,
       tails,
       lights,

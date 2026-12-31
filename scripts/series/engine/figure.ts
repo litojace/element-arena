@@ -20,6 +20,7 @@ import type { FigurePose } from "./figures";
 import { drawWithin, type Draw } from "./within";
 import { shadeOnBag } from "./holding";
 import { layLeg } from "./lay-leg";
+import { seenEars } from "./ear-roots";
 import { legsOf, type LegPose } from "./legs";
 import {
   drawFrontForearm,
@@ -331,6 +332,8 @@ export function drawFigure(
     studio.built?.push({ p, view: c.getTransform() });
     return;
   }
+  // (Those beside a box on its head have a drawing of their own.)
+  if (!p.crowned) studio.ears?.push(seenEars(studio.figures, p.id));
   if (p.crowned) drawEarsByBox(studio, p);
   else if (ears) drawEarsTurned(studio, p, ears);
   const turned: readonly Part[] = [
