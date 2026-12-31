@@ -28,6 +28,7 @@ class Stone:
     lit: str = "#f2cfa2"   # its top edge, where the sun falls on it
     bed: float = 0.20      # the thickest bed, in units
     seed: int = 1
+    bands: tuple = ()      # hard beds that run through every block: (foot, top, in drawn px, color)
 
 
 class Beds:
@@ -45,11 +46,19 @@ class Beds:
             tones.append(rgb(stone.tones[pick]))
         self.soft = stone.bed * 0.10
         self.edges, self.proud, self.tones = np.array(edges), np.array(proud), np.array(tones, F)
+        self.bands = [(lo / UP, hi / UP, rgb(tone)) for lo, hi, tone in stone.bands]
 
     def at(self, z):
         i = np.clip(np.searchsorted(self.edges, z), 0, len(self.edges) - 2)
         t = smooth(self.edges[i] - self.soft, self.edges[i], z)
-        return self.proud[i] * (1 - t) + self.proud[i + 1] * t, mix(self.tones[i], self.tones[i + 1], t)
+        proud, colour = self.proud[i] * (1 - t) + self.proud[i + 1] * t, mix(self.tones[i], self.tones[i + 1], t)
+        crisp = 0.9 / UP
+        for lo, hi, tone in self.bands:
+            inside = smooth(lo - crisp, lo, z) * smooth(hi + crisp, hi, z)
+            proud, colour = proud * (1 - inside) + 1.6 * inside, mix(colour, tone, inside)
+            # It overhangs what the wind has eaten away under it.
+            colour = colour * (1 - 0.34 * smooth(lo - 4 / UP, lo - crisp, z) * (z < lo - crisp * 0.5))[..., None]
+        return proud, colour
 
 
 @dataclass(frozen=True)
@@ -68,6 +77,10 @@ class Cut:
     fine: float = 0.022    # how far its points lie apart
     lip: float = 0.0       # how brightly the edge of its top catches the sun
     broken: float = 0.0    # how deep pieces have broken out of its top edge (units)
+    facets: float = 0.0    # units from break to break where its side is split, not worn: straight between
+    slope: float = 0.0     # how far its top leans (units)
+    sway: float = 0.7      # how far its beds wander from level (of a bed's thickness)
+    split: float = 0.0     # how strongly cracks and drifted sand mark its top
 
 
 def closed(points, fine):
@@ -82,8 +95,9 @@ def closed(points, fine):
     way = np.roll(xy, -1, 0) - np.roll(xy, 1, 0)
     area = (xy[:, 0] * np.roll(xy[:, 1], -1) - np.roll(xy[:, 0], -1) * xy[:, 1]).sum()
     out = np.stack([way[:, 1], -way[:, 0]], -1) * (1 if area > 0 else -1)
-    # A corner turns over a few points, not on one.
-    width = max(3, int(0.10 / fine)) | 1
+    # A corner turns over a stretch as long as its marks are deep: turning on
+    # a few points, they would cross and fold.
+    width = max(3, int(min(0.40, 0.09 * long[-1]) / fine)) | 1
     ring = np.vstack([out[-width:], out, out[:width]])
     out = np.stack([np.convolve(ring[:, i], np.ones(width) / width, "same")[width:-width] for i in (0, 1)], -1)
     return xy, out / np.maximum(np.hypot(*out.T), 1e-6)[:, None], s
@@ -109,6 +123,25 @@ def chipped(x0, y0, x1, y1, corners=9, seed=1):
     p = np.stack([curve(np.cos(t)), curve(np.sin(t))], -1) * r.uniform(0.86, 1.0, corners)[:, None]
     p = (p - p.min(0)) / np.ptp(p, axis=0)
     return list(zip(x0 + (x1 - x0) * p[:, 0], y0 + (y1 - y0) * p[:, 1]))
+
+
+def turning(out, s):
+    """How tightly an outline bends at each point (radians to a unit)."""
+    ahead, behind = np.roll(out, -1, 0), np.roll(out, 1, 0)
+    return np.hypot(*(ahead - behind).T) / (2 * (s[1] - s[0]))
+
+
+def split_sides(a, wide, seed):
+    """Sides that broke along flat faces: straight from break to break, with
+    a step at each. -1 to 1, along `a`."""
+    r = np.random.default_rng(seed)
+    at, last, xs, vs = float(a.min()) - wide, float(a.max()) + wide, [], []
+    while at < last:
+        long, v = wide * float(r.uniform(0.45, 1.5)), float(r.uniform(-1, 1))
+        xs += [at + 0.012, at + long - 0.012]
+        vs += [v, float(np.clip(v + r.uniform(-0.5, 0.5), -1, 1))]
+        at += long
+    return np.interp(a, xs, vs)
 
 
 _material = []
@@ -144,23 +177,50 @@ def sheet(name, x, y, z, colour, index=THING, around=False):
     return kit.stand(kit.raw_mesh(name, points, faces, material(), to_linear(np.clip(colour, 0, 1)).reshape(-1, 3)), (0, 0, 0), index=index)
 
 
+def topped(x, y, bump, stone, cut, seed):
+    """What lies on a block's top at a row of points: bare rock, sand the wind
+    left in its hollows, cracks. Its color, and how much higher it lies."""
+    colour = mix(rgb(stone.top), rgb(stone.dust), smooth(0.45, 0.62, bump))
+    if not cut.split:
+        return colour, 0.0
+    on = lambda wide, k, o=3: wn.at((x / wide).astype(F) + seed * 3.1, (y / wide).astype(F), 1.0, stone.seed * 100 + k, o)
+    drift = on(0.75, 31)
+    sand = smooth(0.49, 0.56, drift)
+    colour = colour * (0.90 + 0.20 * on(0.22, 32))[..., None]
+    colour = mix(colour, rgb(stone.dust) * 1.06, sand * 0.85)
+    # The drift's near edge lies in its own small shade.
+    colour = colour * (1 - 0.13 * cut.split * smooth(0.455, 0.485, drift) * smooth(0.515, 0.49, drift))[..., None]
+    gap = np.abs(on(0.95, 33, 2) - 0.5)
+    crack = smooth(0.010, 0.003, gap) * smooth(0.46, 0.54, on(0.8, 34, 2)) * (1 - sand)
+    return mix(colour, rgb(stone.crack), 0.62 * cut.split * crack), sand * 0.03 - crack * 0.02
+
+
 def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
     """One block of rock standing on `outline`, from `foot` to `top` (drawn px)."""
     xy, out, s = closed(outline, cut.fine)
     lo, hi = foot / UP, top / UP
     tall = hi - lo
     rows = max(16, int(tall / cut.fine))
-    a, z = np.meshgrid(s + seed * 31.7, np.linspace(lo, hi, rows))
-    up = (z - lo) / tall
+    a, up = np.meshgrid(s + seed * 31.7, np.linspace(0, 1, rows))
+    # Its top leans some way of its own.
+    lean = np.random.default_rng(seed + 900).uniform(-1, 1, 2) * cut.slope
+    middle, span = (xy.max(0) + xy.min(0)) / 2, np.maximum(np.ptp(xy, axis=0), 1e-6)
+    level = lambda points: top / UP + ((points - middle) / span) @ lean
+    hi = level(xy)[None]
+    z = lo + up * (hi - lo)
     at = lambda wide, high, k, o=4: wn.at((a / wide).astype(F), (z / high).astype(F), 1.0, stone.seed * 100 + k, o)
     lump, sway, chip = at(1.5, 2.6, 1), at(1.8, 9.0, 4), at(0.13, 0.10, 3, 3)
-    proud, colour = beds.at(z + (sway - 0.5) * stone.bed * 0.7)
+    if cut.facets:
+        lump = 0.5 + 0.5 * split_sides(a + (at(1.8, 0.5, 6, 2) - 0.5) * 0.16, cut.facets, seed)
+    proud, colour = beds.at(z + (sway - 0.5) * stone.bed * cut.sway)
     line = np.abs(at(cut.apart, 4.0, 2, 2) - 0.5)
     crack = smooth(0.055, 0.0, line) * smooth(0.36, 0.56, at(cut.apart * 1.6, 0.8, 5, 3))
     inset = np.interp(up, *zip(*cut.profile))
     worn = np.maximum(0, cut.round - (hi - z)) ** 2 / max(cut.round, 1e-3)
     bank = cut.skirt * np.clip(1 - (z - lo) / max(cut.skirt * 1.4, 1e-3), 0, 1) ** 2
     d = (lump - 0.5) * 2 * cut.lumps + proud * cut.beds - crack * cut.cracks + (chip - 0.5) * 2 * cut.chips - worn + bank
+    # Where the outline bends, a mark deeper than the bend is wide would fold over.
+    d = d / (1 + 2.2 * np.abs(d) * turning(out, s)[None])
     if cut.broken:
         # Square bites out of the rim: a piece is gone or it isn't.
         gone = wn.at(((s + seed * 31.7) / 0.42).astype(F)[None], np.zeros((1, len(s)), F), 1.0, stone.seed * 100 + 13, 2)[0]
@@ -175,6 +235,8 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
     colour = colour * (0.90 + 0.20 * chip[..., None]) * (1 - 0.42 * crack[..., None]) + rgb(stone.crack) * 0.42 * crack[..., None]
     blown = smooth(cut.dust * 1.3, cut.dust * 0.2, (z - lo) + (lump - 0.5) * cut.dust * 1.2) if cut.dust else np.zeros_like(z)
     colour = mix(colour, rgb(stone.dust), np.maximum(blown, smooth(0.2, 0.9, bank / max(cut.skirt, 1e-3))) * 0.85)
+    # A hair of dark down the middle of each crack, as a pen would draw it.
+    colour = mix(colour, rgb(stone.crack), 0.75 * smooth(0.014, 0.004, line) * smooth(0.40, 0.56, at(cut.apart * 1.6, 0.8, 5, 3)))
     if cut.lip:
         colour = mix(colour, rgb(stone.lit), cut.lip * smooth(hi - 0.035 - 0.03 * lump, hi - 0.012, z))
     rows_x, rows_y, rows_z, rows_c = [px], [py], [z], [colour]
@@ -184,14 +246,15 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
     half = min(x1 - x0, y1 - y0) / 2
     mx, my = np.clip(x, min(x0 + half, x1 - half), max(x0 + half, x1 - half)), np.clip(y, min(y0 + half, y1 - half), max(y0 + half, y1 - half))
     even = lambda v, q: nd.gaussian_filter1d(v, 1 + (1 - q) * 0.30 / cut.fine, mode="wrap")
-    for q in (0.96, 0.88, 0.74, 0.55, 0.35, 0.15, 0.0):
+    for q in np.concatenate([[0.97, 0.93], np.linspace(0.88, 0, max(6, int(half / 0.03)))]) if cut.split else (0.96, 0.88, 0.74, 0.55, 0.35, 0.15, 0.0):
         # A crack's notch runs out within a hand's breadth of the edge.
         tx, ty = even(mx + (x - mx) * q, q), even(my + (y - my) * q, q)
-        bump = wn.at((tx / 0.5).astype(F)[None], (ty / 0.5).astype(F)[None], 1.0, stone.seed * 100 + 9, 3)[0]
+        bump = wn.at((tx / 0.5).astype(F)[None], (ty / 0.5).astype(F)[None], 1.0, stone.seed * 100 + 9, 3)
         rows_x.append(tx[None]), rows_y.append(ty[None])
-        low = (hi - z[-1]) * smooth(0.86, 0.95, q)
-        rows_z.append((hi - low + (bump - 0.42) * 0.07 * smooth(1.0, 0.7, q))[None])
-        rows_c.append(mix(rgb(stone.top), rgb(stone.dust), (smooth(0.45, 0.62, bump) * smooth(1.0, 0.8, q))[None]))
+        low = (hi[0] - z[-1]) * smooth(0.86, 0.95, q)
+        colour, rise = topped(tx[None], ty[None], bump, stone, cut, seed)
+        rows_z.append(level(np.stack([tx, ty], -1))[None] - low + ((bump - 0.42) * 0.07 + rise) * smooth(1.0, 0.7, q))
+        rows_c.append(mix(rgb(stone.top), colour, smooth(1.0, 0.8, q)))
     return sheet(name, *(np.concatenate(v) for v in (rows_x, rows_y, rows_z, rows_c)), around=True)
 
 

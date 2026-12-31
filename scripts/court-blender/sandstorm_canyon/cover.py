@@ -1,6 +1,7 @@
 """The canyon's cover: tall stacks of rock and low ones, no two alike. Each
-fills its solid footprint: its foot along the front edge, its top along the
-back one."""
+fills its solid footprint from side to side, its foot along the front edge,
+and hides no more of a fighter behind it than the first drawing did: a tall
+one covers at most 5,260 px of the picture, a low one 2,540."""
 from dataclasses import dataclass, replace
 
 import courtkit  # noqa: F401
@@ -61,18 +62,18 @@ class Stack:
 
 # Each piece is a shape of its own. The foot of the first stack lies on the
 # front of the footprint and its top on the back of it.
-BALANCED = (Stack((0, 1), ((17, 1, 0, SOFT), (27, 9, 0, SOFT), (31, 13, 1, HARD), (43, 17, 2, SOFT), (52, 21, 3, SOFT), (68, 1, 0, HARD))),)
+BALANCED = (Stack((0, 1), ((15, 1, 0, SOFT), (25, 11, 0, SOFT), (29, 15, 1, HARD), (43, 20, 2, SOFT), (54, 23, 3, SOFT), (71, 14, 0, HARD)), deep=26),)
 TWINS = (
-    Stack((0, 0.64), ((16, 0.5, 0, SOFT), (30, 4, 0, SOFT), (34, 6, 0, HARD), (55, 9, 0, SOFT), (68, 1, 0, HARD))),
-    Stack((0.60, 1), ((12, 0, 0, SOFT), (25, 3, 0, SOFT), (36, 6, 0, SOFT), (45, 1, 0, HARD)), deep=30),
+    Stack((0, 0.62), ((15, 0.5, 0, SOFT), (29, 5, 0, SOFT), (33, 7, 0, HARD), (56, 11, 0, SOFT), (71, 4, 0, HARD)), deep=26),
+    Stack((0.60, 1), ((11, 0, 0, SOFT), (23, 4, 0, SOFT), (33, 7, 0, SOFT), (42, 3, 0, HARD)), deep=21),
 )
 PAIR = (
-    Stack((0, 0.76), ((32, 0, 0, ROUND),), back=1),
+    Stack((0, 0.76), ((31, 0, 0, ROUND),), back=1, deep=25),
     Stack((0.70, 1), ((14, 0, 0, ROUND),), deep=17),
 )
 LEDGE = (
-    Stack((0.18, 1), ((12, 0, 0, SOFT), (20, 5, 0, SOFT), (32, 0.5, 0, HARD)), back=1),
-    Stack((0, 0.34), ((17, 0, 0, ROUND),), deep=18),
+    Stack((0.20, 1), ((9, 0, 0, SOFT), (15, 5, 0, SOFT), (25, 1, 0, HARD)), back=1, deep=17),
+    Stack((0, 0.34), ((13, 0, 0, ROUND),), deep=15),
 )
 # What broke off and lies at the foot: how far along (0 to 1), how big in px.
 CHIPS = {BALANCED: ((0.90, 6), (0.76, 3.5)), TWINS: ((0.08, 4), (0.58, 5)), PAIR: ((0.62, 3.5),), LEDGE: ((0.90, 3), (0.42, 4))}

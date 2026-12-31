@@ -43,7 +43,7 @@ def only_seen(shown):
 def lights(light):
     """The game's sun, the sky, and the soft light a painter adds from our
     side: the sun stands so high that it only grazes what faces us."""
-    model.sun(SUN_WAY, light.sun, light.sun_colour, 0.03)
+    model.sun(SUN_WAY, light.sun, light.sun_colour, light.soft)
     model.sky(light.sky_colour, light.sky)
     model.sun((0.55, 0.62, -0.62), light.front, light.front_colour, 0.5)
     front = bpy.context.scene.objects[-1]
