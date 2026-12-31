@@ -123,7 +123,7 @@ def canyon(floor, beds, step):
     far = xs[::2]
     cliffs.wall("second-wall", far, cliffs.edge(far, SHELF, 0.9, 41, 4.4), WALL_TOP, SECOND_TOP, beds, 41, back=1.8, fine=0.02 * step, uneven=0.34)
     cliffs.wall("third-wall", far, cliffs.edge(far, SHELF + 2.2, 1.2, 51, 5.0), SECOND_TOP - 0.3, SECOND_TOP + 1.7, beds, 51, back=1.0, fine=0.03 * step, uneven=0.4)
-    cliffs.wall("ledge", xs, ledge_line(xs), -DROP, 0.02, rock.Beds(cover.BEDS_SEED + 3, 0.17, 0.3, -DROP), 61, back=0.40, uneven=0.02, slope=0.10, fine=0.012 * step)
+    cliffs.wall("ledge", xs, ledge_line(xs), -DROP, 0.02, rock.Beds(cover.BEDS_SEED + 3, 0.17, 0.3, -DROP), 61, back=0.75, uneven=0.02, slope=0.10, fine=0.012 * step)
     for i, (x, y, r, tall) in enumerate(BUTTES):
         profile = [(r * 1.10, -0.1), (r * 1.02, 0.08), (r * 0.94, tall * 0.35), (r * 0.80, tall * 0.62), (r * 0.84, tall * 0.70), (r * 0.72, tall)]
         rock.turned(f"butte-{i}", (x, y, floor.height(x, y) - 0.02), profile, beds, 300 + i * 17, squash=0.72, fine=0.016 * step, rough=0.09, gullies=0.55, boxy=0.12, top="#c28d66", sandy=0.16)

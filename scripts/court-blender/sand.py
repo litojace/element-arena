@@ -65,7 +65,8 @@ def pans(px, py, places, seed=5):
     on = cover > 0.01
     if on.any():
         r = np.random.default_rng(seed)
-        x0, x1, y0, y1 = px[on].min() - 40, px[on].max() + 40, py[on].min() - 40, py[on].max() + 40
+        # the same plates whatever part of the world is asked for
+        x0, x1, y0, y1 = -1100, 2700, -120, 1900
         size = 17.0
         gx, gy = np.meshgrid(np.arange(x0, x1, size), np.arange(y0, y1, size * 0.65))
         seeds = np.stack([gx.ravel() + r.uniform(-0.42, 0.42, gx.size) * size, (gy.ravel() + r.uniform(-0.42, 0.42, gx.size) * size * 0.65) / 0.65], -1)
