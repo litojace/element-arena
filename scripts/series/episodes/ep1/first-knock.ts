@@ -128,6 +128,7 @@ const CRACK = {
   ...{ ...NEAREST, loud: fromDb(ROARS_DB) },
   rolls: [
     { after: 0.14, db: 0 },
+    { after: 0.3, db: -40 },
     { after: 0.34, db: -80 },
   ],
 } as const;

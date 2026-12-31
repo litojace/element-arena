@@ -20,15 +20,11 @@ export const LAYERS_ACCEPTED: readonly AcceptedChange[] = [
     why: "his paws fly off the lid at the knock, and are up a tenth of a second later",
   },
   {
-    ...{ at: 102, who: "voltkit", limbs: ["legL"], most: 1900 },
+    ...{ at: 102, who: "voltkit", limbs: ["legL", "legR"], most: 2100 },
     why: TURNS,
   },
   {
-    ...{ at: 105.17, who: "voltkit", limbs: ["legL"], most: 3100 },
-    why: TURNS,
-  },
-  {
-    ...{ at: 105.37, who: "voltkit", limbs: ["legR"], most: 1000 },
+    ...{ at: 104.97, who: "voltkit", limbs: ["legL", "legR"], most: 4300 },
     why: TURNS,
   },
   {
