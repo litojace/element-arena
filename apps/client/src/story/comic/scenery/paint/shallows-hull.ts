@@ -2,8 +2,7 @@
  * The Wreck (docs/story/chapter-2.md, "The region"): a small ship half
  * buried in the Flats, its bow up out of the sand, ribs bare where the
  * planks have gone, a stump of mast with its crow's nest and a rag of
- * sail; the anchor lying in front of it, its chain trailing off; and the
- * old mooring posts that once led ships in.
+ * sail; the anchor lying in front of it, its chain trailing off.
  */
 import {
   castShade,
@@ -496,24 +495,4 @@ function anchorChain(c: Ctx, x: number, y: number, s: number) {
   });
   const [ex, ey] = lie(s * 1.95);
   sandHeap(c, ex, ey + s * 0.1, s * 0.5, s * 0.17, 178);
-}
-
-/**
- * Old mooring posts going off across the Flats, nearest first: [x, foot,
- * height, lean], none the same, a rag of rope between two.
- */
-export function oldPosts(
-  c: Ctx,
-  at: readonly (readonly [number, number, number, number])[],
-) {
-  [...at].reverse().forEach(([x, foot, h, lean], i) => {
-    const w = h * 0.17;
-    contact(c, x + w * 0.4, foot, w * 1.7, w * 0.4);
-    c.save();
-    c.translate(x, foot);
-    c.rotate(lean);
-    post(c, 0, -h, 6, w, { seed: 178 + i, wet: h * 0.34, cap: i % 3 !== 1 });
-    c.restore();
-    weedClump(c, x - w * 0.6, foot + 2, w * 1.5, 182 + i);
-  });
 }

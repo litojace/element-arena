@@ -1,16 +1,10 @@
 /**
- * The Lagoon Court (chapter 2, panels 10 to 13), painted by
- * scripts/story-paint over shallows-dusk.ts's evening:
+ * Laid over the Lagoon Court (chapter 2, panels 10 to 13; its places are
+ * modeled, scripts/comic-blender), painted by scripts/story-paint:
  *
- * - `shallows-throne`: the idol from the foot of its steps, the colonnade
- *   sunk either side, the first stone wet underfoot;
- * - `shallows-court`: the plaza dry from wall to wall, four dunes round the
- *   sea-star mosaic;
- * - `shallows-island`: one island level with the eye, and `shallows-return`,
- *   the water come back round it, for a panel to fade in;
- * - `shallows-ramp`: the short slide Glacelle freezes off its edge.
+ * - `shallows-ramp`: the short slide Glacelle freezes off the island's edge;
+ * - `shallows-afloat`: the water round a chin.
  */
-import { FRAME, HORIZON } from "../vale-frame";
 import {
   castShade,
   clamp01,
@@ -21,115 +15,11 @@ import {
   mix,
   type Ctx,
 } from "./brush";
-import { DUSK, duskFlood, sunRoad } from "./shallows-dusk-sky";
-import { dryCourt, island, islands, returned } from "./shallows-lagoon";
-import { idolKing } from "./shallows-idol";
-import { onLayer, relight } from "./shallows-light";
+import { relight } from "./shallows-light";
 import { SHALLOWS } from "./shallows-palette";
-import {
-  floor,
-  lightOn,
-  nosing,
-  project,
-  riser,
-  stair,
-  stairTop,
-} from "./shallows-paving";
 import { AFLOAT_SIZE, afloat } from "./shallows-mirror";
-import { LANDING, PLINTH, againstSun } from "./shallows-way";
-import { lapping } from "./shallows-tide";
 import { clearIce } from "./shallows-waves";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { brokenColumn } from "./shallows-steps";
-
-const { w: W, h: H } = FRAME;
-const HY = H * HORIZON;
-
-const evening = (c: Ctx) =>
-  relight(c, HY - 200, H, SHALLOWS.duskLight, SHALLOWS.duskShade);
-
-/** The colonnade: [across, foot, width, drums, seed], the farthest first. */
-type Column = readonly [number, number, number, number, number];
-/** Left of the sun, and right of it: each is lit on the side that faces it. */
-const COLUMNS: { left: readonly Column[]; right: readonly Column[] } = {
-  left: [
-    [0.352, HY + 60, 44, 3, 650],
-    [0.31, HY + 86, 60, 4, 652],
-    [0.247, HY + 118, 82, 2, 654],
-    [0.165, HY + 158, 112, 5, 656],
-  ],
-  right: [
-    [0.7, HY + 58, 42, 2, 651],
-    [0.742, HY + 90, 64, 5, 653],
-    [0.8, HY + 128, 90, 3, 655],
-    [0.888, HY + 170, 118, 4, 657],
-  ],
-};
-
-function throne(c: Ctx) {
-  duskFlood(c);
-  sunRoad(c, HY + 210, 0.75);
-  for (const [side, rim] of [
-    ["left", -4],
-    ["right", 4],
-  ] as const)
-    for (const [k, y, size, drums, seed] of COLUMNS[side]) {
-      againstSun(
-        c,
-        () => y + size * 0.07,
-        rim,
-        (s) => brokenColumn(s, W * k, y, size, drums, seed),
-      );
-      lapping(c, W * k, y, size, SHALLOWS.duskSun);
-    }
-  const [, foot] = project(0, 0, PLINTH.z);
-  againstSun(
-    c,
-    () => foot,
-    5,
-    (s) => {
-      stair(s, PLINTH);
-      const [h, z] = stairTop(PLINTH);
-      idolKing(s, ...project(PLINTH.x, h, z), 176, 0);
-    },
-    SHALLOWS.backShade,
-  );
-  const [middle] = project(PLINTH.x, 0, PLINTH.z);
-  lapping(c, middle, foot, 780, SHALLOWS.duskSun);
-  onLayer(c, (s) => {
-    floor(s, LANDING);
-    riser(s, {
-      ...LANDING,
-      z: LANDING.near,
-      h0: -16,
-      h1: 0,
-      seed: 662,
-      light: -0.3,
-      wet: 1,
-    });
-    relight(s, HY + 200, H - 50, [238, 196, 184], SHALLOWS.backShade);
-  });
-  lightOn(c, LANDING, {
-    x: DUSK.sun[0],
-    slant: -60,
-    col: SHALLOWS.duskSun,
-    a: 0.5,
-  });
-  nosing(c, { ...LANDING, z: LANDING.near }, SHALLOWS.duskSun, 0.7);
-  nosing(c, { ...LANDING, z: LANDING.far }, SHALLOWS.duskSun, 0.35);
-}
-
-function court(c: Ctx) {
-  dryCourt(c);
-  islands(c);
-  evening(c);
-}
-
-function isleOnFloor(c: Ctx) {
-  dryCourt(c);
-  island(c);
-  evening(c);
-}
 
 const RAMP_SIZE = { w: 720, h: 300 } as const;
 /** Where it stands on the sand, and its top, px from the picture's. */
@@ -227,19 +117,7 @@ function ramp(c: Ctx) {
 export const SHALLOWS_COURT_SET = {
   id: "shallows-court",
   pictures: {
-    "shallows-throne": { w: W, h: H, scale: DEN_SCALE, paint: throne },
-    "shallows-court": { w: W, h: H, scale: DEN_SCALE, paint: court },
-    "shallows-island": { w: W, h: H, scale: DEN_SCALE, paint: isleOnFloor },
-    "shallows-return": {
-      w: W,
-      h: H,
-      scale: DEN_SCALE,
-      paint: (c) => returned(c, duskFlood),
-    },
     "shallows-ramp": { ...RAMP_SIZE, scale: DEN_SCALE, paint: ramp },
     "shallows-afloat": { ...AFLOAT_SIZE, scale: DEN_SCALE, paint: afloat },
-  },
-  soft: {
-    "shallows-court-soft": { from: "shallows-court", blur: 14 },
   },
 } satisfies ScenerySet;
