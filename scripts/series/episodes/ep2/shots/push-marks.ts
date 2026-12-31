@@ -1,7 +1,7 @@
 /** What the push along the bench has left when the box is at `box`, its middle:
  *  one function for every shot and every lens. Numbers only; they are painted in
  *  kitchen/push-track.ts. */
-import { clamp } from "../../../engine/time";
+import { clamp, ease } from "../../../engine/time";
 import { CINDRAKE_BEHIND, heelOf, ONE_SHOVE } from "../cast/push-places";
 import { BOX } from "../kitchen-map";
 import { PUSHED } from "./pushed";
@@ -22,8 +22,9 @@ const FEET = [
   { behind: -0.06, y: -0.045 },
 ] as const;
 /** The way its heels plow before the ridge behind them is as high as an ankle,
- *  and the box before the heap in front of it is; what they are at first. */
-const GROWS = { ridge: 1.55, heap: 1.8, first: 0.35 } as const;
+ *  and the box before the heap in front of it is; what they are at first, and
+ *  the way in which each comes to that from nothing: none is there at once. */
+const GROWS = { ridge: 1.55, heap: 1.8, first: 0.35, comes: 0.12 } as const;
 
 export interface PushMarks {
   /** Where the box began and is now: its back edge. */
@@ -39,7 +40,8 @@ export interface PushMarks {
   heap: number;
 }
 const grown = (way: number, whole: number) =>
-  GROWS.first + (1 - GROWS.first) * clamp(way / whole);
+  GROWS.first * ease(way, 0, GROWS.comes) +
+  (1 - GROWS.first) * clamp(way / whole);
 export function pushMarks(box: number): PushMarks {
   const way = Math.max(0, PUSHED[27] - box),
     front = box - HALF,

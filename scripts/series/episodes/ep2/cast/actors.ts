@@ -54,7 +54,7 @@ import { onHeadFaults } from "./on-the-head-check";
 import { holdSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import { shadowOfBox } from "./box-shadow";
-import { shadowOfTail } from "./tail-shadow";
+import { createTailShadows } from "./tail-shadow";
 import { seatRows } from "../../../engine/on-its-seat";
 import { seatFaults } from "../../../engine/seat-rules";
 import { boxViewOf } from "./box-where";
@@ -279,6 +279,7 @@ export async function createActors(
     /** The arm that holds fire. */
     armAlone = newCanvas(size.width, size.height);
   const wallShadow = createWallShadow(SHEET);
+  const tailShadows = createTailShadows(studio);
   /** How the last `stand` saw each one's box. */
   const boxViews = new Map<CharacterId, BoxView>();
   const absent = (id: CharacterId): Actor => ({
@@ -418,6 +419,7 @@ export async function createActors(
     settle(actors: readonly Actor[], more = 0) {
       const pose = posing(actors),
         frames = RUN_UP + Math.round(more * FPS);
+      tailShadows.forget();
       for (let i = 0; i < frames; i++) figures.pose((clock += 1 / FPS), pose);
     },
     /** So many seconds have passed for all of them. */
@@ -525,7 +527,7 @@ export async function createActors(
         const flies = airShadow(footOf(shadowOf(it), it), SHADOW),
           lying = it.shadowOff
             ? []
-            : shadowOfTail(studio, p, footOf(it.at, it));
+            : tailShadows.under(p, footOf(it.at, it), t);
         if (it.inWhite)
           keep(eyes, () => {
             figures.drawOnly(["eyes"], { asPosed: true });

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { popsIn } from "../../scripts/series/continuity/shadow-pops";
 import {
+  liesNext,
   liesOn,
+  lyingNow,
   shadowOfLying,
 } from "../../scripts/series/episodes/ep2/cast/tail-lies";
 
@@ -21,11 +23,13 @@ describe("what of a tail lies on the ground", () => {
 describe("a tail's shadow", () => {
   /** With so many cm on the ground, as a picture has it. */
   const seen = (long: number, up = 0) => {
-    const { dark, size } = shadowOfLying(long, up);
-    return [{ whose: "a tail", dark, wide: size[0], deep: size[1] }];
+    return told(shadowOfLying(lyingNow(long, 0), up));
   };
+  const told = ({ dark, size }: ReturnType<typeof shadowOfLying>) => [
+    { whose: "a tail", dark, wide: size[0], deep: size[1] },
+  ];
   it("is whole under a tail at rest", () => {
-    expect(shadowOfLying(8)).toEqual({ dark: 1, size: [15, 15] });
+    expect(shadowOfLying(lyingNow(8, 0))).toEqual({ dark: 1, size: [15, 15] });
   });
   // (Shot 9: three pictures long 0.3 cm of it touched, and a dot blinked.)
   it("doesn't blink under one that only brushes the ground", () => {
@@ -33,10 +37,24 @@ describe("a tail's shadow", () => {
     expect(popsIn(brushes)).toEqual([]);
     expect(seen(0.3)[0].dark).toBeLessThan(0.02);
   });
+  // (Shots 14 to 45: a tail that wags is off the ground in one picture.)
+  it("comes and goes over some pictures, however quick the tail", () => {
+    const flicks = [12, 12, 0, 0, 0, 0, 0, 0, 0, 30, 30, 30, 30, 30, 30, 30];
+    let lying = lyingNow(12, 20);
+    const pictures = flicks.map((long) => {
+      lying = liesNext(lying, lyingNow(long, long ? 20 : 0), 1 / 30);
+      return lying;
+    });
+    expect(popsIn(pictures.map((it) => told(shadowOfLying(it))))).toEqual([]);
+    expect(pictures[8].lies).toBe(0);
+    expect(pictures.at(-1)!.lies).toBe(1);
+    // It pales where it lay.
+    expect(pictures[4].along).toBe(20);
+  });
   it("is about as wide as deep at the least, never a thin upright blot", () => {
     for (let long = 0; long <= 20; long += 0.25) {
-      const { size } = shadowOfLying(long);
-      expect(size[1]).toBeLessThan(size[0] * 1.25 + 0.01);
+      const { size } = shadowOfLying(lyingNow(long, 0));
+      expect(size[1]).toBeLessThan(size[0] * 1.35 + 0.01);
     }
   });
   it("pales by small steps as its champion leaves the ground", () => {

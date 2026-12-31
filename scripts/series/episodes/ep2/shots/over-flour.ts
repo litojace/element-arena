@@ -61,7 +61,7 @@ export function pushedThings(
   return [
     drift({ ...DRIFT, up: 0 }, left),
     ...(marks.heap ? [pushTrack(marks).heap] : []),
-    ...(marks.heels ? [ridge(heelOf(box), marks.heels.big)] : []),
+    ...(marks.heels?.big ? [ridge(heelOf(box), marks.heels.big)] : []),
   ];
 }
 /** All that lies about, with what else covers those places over it. */

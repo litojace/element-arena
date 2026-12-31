@@ -67,7 +67,7 @@ export async function createKitchenStage(
     shadows(shown: Shown, since = 0): SeenShadow[] {
       const { lens } = shown;
       return inRoomOf(shown, since).flatMap((it) =>
-        shadowsSeen(it.whose ?? "a thing", kitchen.shadowsOf(lens, it)),
+        shadowsSeen(lens, it.whose ?? "a thing", kitchen.shadowsOf(lens, it)),
       );
     },
     /** `since` seconds after the cast last settled, `t` into the shot. */

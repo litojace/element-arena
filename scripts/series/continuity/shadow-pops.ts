@@ -9,6 +9,8 @@ export interface ShadowSeen {
   /** In cm. */
   wide: number;
   deep: number;
+  /** False for one that is wholly outside the picture. */
+  inPicture?: boolean;
 }
 export interface Pop {
   /** The first frame that has it so. */
@@ -21,7 +23,7 @@ export interface Pop {
  *  and in how much a shadow covers, as cm across of a fully dark one. */
 export const SMALL_STEP = { dark: 0.2, covers: 8 };
 
-const NONE = { dark: 0, wide: 0, deep: 0 };
+const NONE = { dark: 0, wide: 0, deep: 0, inPicture: false };
 /** One thing's shadow may fall on two surfaces: taken as one. */
 function byOwner(shadows: readonly ShadowSeen[]) {
   const all = new Map<string, ShadowSeen>();
@@ -31,6 +33,8 @@ function byOwner(shadows: readonly ShadowSeen[]) {
       share = whole ? it.dark / whole : 0;
     all.set(it.whose, {
       ...{ whose: it.whose, dark: whole },
+      inPicture:
+        it.inPicture !== false || (all.get(it.whose)?.inPicture ?? false),
       wide: wide + (it.wide - wide) * share,
       deep: deep + (it.deep - deep) * share,
     });
@@ -48,6 +52,7 @@ export function popsIn(frames: readonly (readonly ShadowSeen[])[]): Pop[] {
     return [...new Set([...before.keys(), ...now.keys()])].flatMap((whose) => {
       const a = before.get(whose) ?? { whose, ...NONE },
         b = now.get(whose) ?? { whose, ...NONE };
+      if (!a.inPicture && !b.inPicture) return [];
       return Math.abs(a.dark - b.dark) > SMALL_STEP.dark ||
         Math.abs(covers(a) - covers(b)) > SMALL_STEP.covers
         ? [{ frame: i + 1, whose, was: a, now: b }]

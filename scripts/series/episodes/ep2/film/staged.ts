@@ -64,6 +64,9 @@ const THINGS: Readonly<Record<string, string>> = {
   "ready.nut": "chestnut",
   "ready.burningNut": "chestnut",
 };
+/** A thing by its maker's name alone, or as somebody's box: which it is. */
+export const thingCalled = (name: string) =>
+  name.endsWith("'s box") ? "box" : (THINGS[`ready.${name}`] ?? name);
 const thing = ({ made = "", at }: DrawnAt["things"][number]): Standing[] =>
   THINGS[made] && at ? [{ who: THINGS[made], at }] : [];
 

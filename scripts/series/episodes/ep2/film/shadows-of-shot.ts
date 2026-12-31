@@ -3,6 +3,7 @@
 import type { FontUrls } from "../../../engine/fonts";
 import type { SeenShadow } from "../kitchen/shadows-seen";
 import { theOpenShot } from "./open-shots";
+import { thingCalled } from "./staged";
 
 export async function shadowsAt(
   fonts: FontUrls,
@@ -10,5 +11,11 @@ export async function shadowsAt(
   times: readonly number[],
 ): Promise<SeenShadow[][]> {
   const scene = await theOpenShot(fonts, number);
-  return times.map((t) => scene?.shadows(t) ?? []);
+  // (A thing that is picked up, or turns over, has another maker.)
+  return times.map((t) =>
+    (scene?.shadows(t) ?? []).map((it) => ({
+      ...it,
+      whose: thingCalled(it.whose),
+    })),
+  );
 }
