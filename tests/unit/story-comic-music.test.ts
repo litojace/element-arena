@@ -192,13 +192,14 @@ describe("following the reader", () => {
       .find((panel) => panel.cues?.some((c) => c.cue === "hum"))!;
     const { at } = hum.cues!.find((c) => c.cue === "hum")!;
     // Down, but heard: at a place's level under a note it was as good as cut.
-    const under = levelAt(tuneStretches(hum), at + 100);
-    expect(under).toBeLessThan(0.2);
-    expect(under).toBeGreaterThan(0.1);
+    expect(levelAt(tuneStretches(hum), at + 100)).toBe(0.4);
     for (const comic of WITH_TUNE)
       for (const panel of comic.pages.flatMap((p) => p.panels))
         for (const { level } of tuneStretches(panel))
-          expect(level, comic.id).toBeGreaterThanOrEqual(UNDER_NOTE);
+          // Within 12 dB of itself, but for a hush the page asks for.
+          expect(level, comic.id).toBeGreaterThanOrEqual(
+            panel.sound?.hush ? UNDER_NOTE : 0.25,
+          );
     const { tune, levels } = listen("one");
     const music = new ComicMusic(planA, tune);
     music.play(startReading());

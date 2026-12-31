@@ -388,7 +388,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           backdrop: "arena-late",
           width: 1,
           ms: 4600,
-          cues: [{ at: 300, cue: "hum", volume: 1.4 }],
+          cues: [{ at: 300, cue: "hum" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -764,7 +764,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           ms: 6000,
           cues: [
             { at: 700, cue: "mm", volume: 1.8 },
-            { at: 2900, cue: "hum", volume: 1.6 },
+            { at: 2900, cue: "hum" },
           ],
           camera: {
             from: { x: 0, y: 6.5, zoom: 1.14 },

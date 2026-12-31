@@ -98,7 +98,7 @@ The story has music of its own (owner, 31 Dec: "chọn B nha, vì nếu thêm nh
 
 - **It goes on.** It starts with the chapter's map and runs through its comics and back (`story/world/map-tune.ts`, `story/comic/comic-music.ts`). Both recordings play all the while and only one is heard, so a mood changes without starting anything again: at the next bar line, over 2 s (`music/tune-player.ts`).
 - **A page changes its mood** in its chapter's sound sheet: `music: { mood, at, why }`, calm, trouble or silent, until a page says otherwise. Trouble lasts 15 s or more (`tests/unit/story-comic-music.test.ts`). Chapter 1's opening is silent up to the KRUMP and the tune comes out of it (owner, 21 Dec: "Nhạc từ lúc KRUMP").
-- **It gives way:** 12 dB under a Keeper's note, 16 dB under the plot's faint ones, 8 dB under a blow, 4 dB under an effect.
+- **It gives way:** 8 dB under a blow, a Keeper's note, the Hum and the sour note, 12 dB under the plot's faint notes ("mm"), 4 dB under an effect.
 - **The scene's song** is held down under it (`audio.ts`, `holdScene`) and comes back when the story is left. Into a stage, the tune fades over 2 s and nothing plays until the fight's song.
 - **Level:** calm averages −40 dB through a phone's range at the default slider, trouble −42; the Lobby's song about −39.6 on the same meter. The Music slider and mute apply.
 - **Size:** 0.8 MB a recording, fetched as the chapter's map opens; about 35 MB decoded, let go as the story is left, before a fight's songs decode.

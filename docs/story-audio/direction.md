@@ -64,16 +64,17 @@ All use the same seven white notes, so no chapter clashes with a Keeper's note.
 
 Loudest 50 ms in a phone's range at the default sliders; a place's median, the music's average:
 
-| Sound                  | Level       | What the music and place do                 |
-| ---------------------- | ----------- | ------------------------------------------- |
-| The one big hit        | −29 dB      | Down 8 dB, back in 1 s                      |
-| A Keeper's note        | −30 dB      | Music down 12 dB, a place 24, back in 1.5 s |
-| The Hum, the sour note | As before   | Music down 16 dB, a place 24                |
-| An effect              | −36 dB      | Down 4 dB, back in 0.5 s                    |
-| Music, calm; trouble   | −40; −42 dB | (The Lobby's song averages −37)             |
-| A place, alone         | −42 dB      | Never under music                           |
+| Sound                  | Level                   | What the music and place do                |
+| ---------------------- | ----------------------- | ------------------------------------------ |
+| The one big hit        | −29 dB                  | Down 8 dB, back in 1 s                     |
+| A Keeper's note        | −30 dB                  | Music down 8 dB, a place 24, back in 1.5 s |
+| The Hum, the sour note | −34 dB                  | The same                                   |
+| The "mm"               | As before, about −49 dB | Music down 12 dB, a place 24               |
+| An effect              | −36 dB                  | Down 4 dB, back in 0.5 s                   |
+| Music, calm; trouble   | −40; −42 dB             | (The Lobby's song averages −37)            |
+| A place, alone         | −42 dB                  | Never under music                          |
 
-The Hum, the sour note and the "mm" keep the levels the owner chose by ear (21 and 22 Dec), about −42 dB and −49 dB, and duck the rest like a note. (The sample film had the Hum and the sour note at −34: louder than the game does.)
+The "mm" keeps the level the owner chose by ear (22 Dec): it is for a player who listens. The Hum and the sour note (21 Dec, by ear, about −42 dB) come up to −34, their level in the film the owner chose; a page may still set one further off, never over it.
 
 Two sounds want the same second: one is deleted, not turned down.
 
@@ -92,7 +93,7 @@ Each still needs the owner's own yes:
 
 1. **Sounds of the place** (approved 27 Dec: sea, insects, wind and birds behind every page). Now: the place is heard where there is no music, and the stray birds, gulls and gusts go. The sea is still a sea; the tune takes its place on most pages.
 2. **"Nhạc từ lúc KRUMP"** (21 Dec: one of the fight songs comes in at the KRUMP). Now: still nothing before the KRUMP and music from it, but it is the story's own gentle tune, not a fight song.
-3. **The pitch of the Hum, the sour note and the "mm"** (levels and recordings chosen by ear, 21 and 22 Dec). Now: the same recordings, as loud as before, moved up or down a little (the Hum about a semitone and a half lower, the sour note about three higher) so that they belong to the tune's key. The Hum stays a little flat and the sour note still rubs, on purpose.
+3. **The pitch of the Hum, the sour note and the "mm"** (levels and recordings chosen by ear, 21 and 22 Dec). Now: the same recordings, the Hum and the sour note 7 dB up as in the film, moved up or down a little (the Hum about a semitone and a half lower, the sour note about three higher) so that they belong to the tune's key. The Hum stays a little flat and the sour note still rubs, on purpose.
 
 ## The joins
 

@@ -31,7 +31,7 @@ export const STORY_SHALLOWS_SOUNDS = {
   "story-cork": { url: corkUrl, gain: 0.076 },
   "story-cork-pop": { url: corkPopUrl, gain: 0.065 },
   "story-creak": { url: creakUrl, gain: 0.086 },
-  "story-drip": { url: dripUrl, gain: 0.054 },
+  "story-drip": { url: dripUrl, gain: 0.049 },
   "story-fanfare": { url: fanfareUrl, gain: 0.062 },
   "story-glass-drip": { url: glassDripUrl, gain: 0.068 },
   "story-great-splash": { url: greatSplashUrl, gain: 0.172 },

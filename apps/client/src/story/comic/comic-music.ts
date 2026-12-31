@@ -36,11 +36,12 @@ const UNDER: Partial<
 };
 const LEAD_MS = 60;
 /**
- * And under a note of the plot: 12 dB under a Keeper's, loud and clean and in
- * its key; 16 dB under the faint ones. At 24 dB, as a place does, it was gone
- * for ten seconds at a time where notes follow each other ("One Night").
+ * And under a note of the plot: 8 dB under one that stands on a rung of its
+ * own, 12 dB under the faint ones ("mm"). At 24 dB, as a place does, it was
+ * gone for ten seconds at a time where notes follow each other ("One Night").
  */
-const underNote = (cue: ComicCue) => (rungOf(cue) === "note" ? 0.25 : 0.16);
+const underNote = (cue: ComicCue) =>
+  rungOf(cue) === "note" || rungOf(cue) === "plot" ? 0.4 : 0.25;
 
 /** When the tune gives way in a panel, and how far. */
 export function tuneStretches(panel: ComicPanel): Quiet[] {

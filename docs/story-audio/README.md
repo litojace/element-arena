@@ -80,7 +80,19 @@ Checked by computer: the tune's note is the strongest on the first beat of each 
 
 ## In the game
 
-[game-one-night.mp4](game-one-night.mp4) is chapter 1's last comic as the running game plays it (31 Dec): every page, on Auto, in English, 844x390, its sounds rendered through the game's own mix. The tune never stops in it. It turns once to the troubled side as the Hum slips and once back, on a bar line, and sinks under each plot note. Nothing is evened or edited for the film.
+[game-one-night.mp4](game-one-night.mp4) is chapter 1's last comic as the running game plays it (31 Dec): every page, on Auto, in English, 844x390, its sounds rendered through the game's own mix. The tune never stops in it. It turns once to the troubled side as the Hum slips and once back, on a bar line, and sinks under each plot note. Nothing is edited. Like the two films before it, it is raised by 9 dB for listening, all of it alike: played at the default sliders the game is that much quieter, the Lobby and the fights as well (below).
+
+| At the default sliders, measured as the films are | LUFS           |
+| ------------------------------------------------- | -------------- |
+| Side B of the first film, before its 9 dB         | −34.0          |
+| The same opening in the game                      | −34.2          |
+| This comic in the game                            | −35.2          |
+| The tune alone, calm; trouble                     | −40.6; −43.3   |
+| The Lobby's two songs                             | −38.7; −41.2   |
+| PvP's four songs                                  | −34.9 to −37.6 |
+| The raids' two songs                              | −36.5; −39.7   |
+
+A song's row is the music alone, without a fight's own sounds. So the step from the Lobby or a fight into a comic is small; 9 dB more in the comics only would make it a jump.
 
 ## What it is made with
 
@@ -102,6 +114,7 @@ python3 scripts/story-audio/film_mix.py direction_ch1 $S/film $S/music $S/mix
 npx tsx scripts/story-audio/film_cut.ts $S/film $S/mix $S/ab.mp4
 # One comic as the game plays it; SOUND=1 again later puts only new sound under it.
 LOG=1 COMICS=ch1.oneNight OUT=$S/game npx playwright test --config scripts/comic-clip/playwright.config.ts comic-clip.spec
+ffmpeg -i $S/game/ch1.oneNight-en-844x390.mp4 -c:v copy -af volume=9dB -c:a aac -b:a 192k docs/story-audio/game-one-night.mp4
 # The second film: ch1.askWhy, ch3.opening and ch7.beat, and the films' four themes in $S/lib.
 LIBRARY=$S/lib python3 scripts/story-audio/film_mix.py direction_turns $S/filmC $S/music $S/mixC
 python3 scripts/story-audio/plan_tables.py $S/timeline.json  # checks the plan, writes sounds.md

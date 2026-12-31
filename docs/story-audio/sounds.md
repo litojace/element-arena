@@ -4,6 +4,8 @@
 
 By that measure 34 miss, from 17 cues, and 29 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×3, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `drip`, `chime`, `creak`, `shutters`, `tailSlide`, `powerDown`, `patter`.
 
+**Mended since (31 Dec):** `snort` is a boar's snort now, `drip` a drop of water, both CC0 and not yet listened to. `ch1.oneNight`'s whistle is gone. The rows below are as first counted.
+
 ## Chapter 1
 
 | Comic, page                  | Sound        | What it is meant to be                                           | Today's recording, by its source                                                              |

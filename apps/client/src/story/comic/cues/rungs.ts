@@ -5,20 +5,22 @@
  * places that play these cues (the Octave's moves, the premiere, the
  * Plaza's fountain) mix them on their own.
  *
- * A cue with no trim plays at its own level: the Hum, the sour note, the
- * "mm" and the finale's notes are as the owner chose them by ear.
+ * A cue with no trim plays at its own level: the "mm" and the finale's notes
+ * are as the owner chose them by ear.
  */
 import type { ComicCue } from "./index";
 
 /** A rung's level: the loudest 50 ms in a phone's range, at the default
  *  sliders, as sounds/files/*.levels.json measures it (dB; the Lobby's song
  *  averages -37 so). The film the owner chose from was mixed on another
- *  meter, which reads 2.6 dB lower: -29, -30, -36 and -40 there. */
+ *  meter, which reads 2.6 dB lower: -29, -30, -34, -36 and -40 there. */
 export const RUNG_DB = {
   /** A blow the panel is about: the KRUMP. */
   hit: -26.4,
   /** The clean note a Keeper gives back. */
   note: -27.4,
+  /** The Hum and the sour note: under a Keeper's clean one, over the rest. */
+  plot: -31.4,
   /** Everything else that happens. */
   effect: -33.4,
   /** What goes on and on (rain, a fountain): it is heard for longer. */
@@ -37,6 +39,8 @@ const HITS: readonly ComicCue[] = [
   "thunder",
 ];
 
+const PLOT: readonly ComicCue[] = ["hum", "sour"];
+
 const STEADY: readonly ComicCue[] = [
   ...(["breeze", "buzz", "chew", "current", "fires", "flame"] as const),
   ...(["flameFlutters", "fountain", "hotAir", "lap", "muffled"] as const),
@@ -48,6 +52,7 @@ const STEADY: readonly ComicCue[] = [
 export function rungOf(cue: ComicCue): Rung {
   if (cue === "keeperNote") return "note";
   if (HITS.includes(cue)) return "hit";
+  if (PLOT.includes(cue)) return "plot";
   return STEADY.includes(cue) ? "steady" : "effect";
 }
 
@@ -108,6 +113,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   handBell: 7.3,
   hop: 11.3,
   hotAir: -2.2,
+  hum: 7.0,
   iceCrack: 1.6,
   keeperNote: -0.2,
   kettleSings: 7.0,
@@ -150,6 +156,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   snort: 1.0,
   softCheer: 8.4,
   softLanding: 7.3,
+  sour: 7.0,
   sparkCatch: 5.8,
   sparkThrow: 8.1,
   splash: 3.6,

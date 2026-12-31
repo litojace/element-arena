@@ -34,9 +34,9 @@ const played = COMICS.flatMap((comic) =>
     })),
   ),
 );
-/** The plot's notes keep the levels the owner chose by ear. */
+/** The "mm" and the finale's notes keep the levels the owner chose by ear. */
 const onARung = (cue: ComicCue) =>
-  cue === "keeperNote" || !COMIC_CUES[cue].clear;
+  ["note", "plot"].includes(rungOf(cue)) || !COMIC_CUES[cue].clear;
 
 describe("a comic's sounds", () => {
   it("are only the ones its pages ask for: no page turns, no pops", () => {
@@ -56,6 +56,12 @@ describe("a comic's sounds", () => {
         db(SOUND_FILES[recording].gain * volume * rungGain(cue));
       expect(Math.abs(level - RUNG_DB[rungOf(cue)]), cue).toBeLessThan(0.2);
     }
+  });
+
+  it("have the Hum and the sour note at their rung, or further off, never over it", () => {
+    for (const { name, cues } of played)
+      for (const [, cue, volume] of cues)
+        if (rungOf(cue) === "plot") expect(volume, name).toBeLessThanOrEqual(1);
   });
 
   it("trim no note the owner chose by ear, and nothing no comic plays", () => {
