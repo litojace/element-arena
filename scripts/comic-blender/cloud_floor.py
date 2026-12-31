@@ -5,6 +5,7 @@ import math
 
 import trailkit  # noqa: F401
 import cloudsea
+import fog_sea
 import kit
 import numpy as np
 from kinds import CLOUDSEA
@@ -14,6 +15,7 @@ import world_noise as wn
 EYE = 5.0           # how high the eye is over the clouds
 CLEAR = 1.4         # their floor under their tops, in heaps
 HOLLOW = "#8d84a4"  # the floor's color: the shade between two heaps
+OF_FOG = False       # render.py --clouds: the sea as fog (fog_sea.py), not as balls
 NEARER = 0.87        # its far edge, before the last heaps
 
 
@@ -69,9 +71,12 @@ def floor(camera, first, bottom, wide=heap_wide):
     kit.stand(s.mesh(), (0, 0, 0), index=CLOUDSEA)
 
 
-def lay(camera, bottom=985, first=9, seed=700, wide_at=heap_wide):
+def lay(camera, bottom=985, first=9, seed=700, wide_at=heap_wide, fog=None):
     """`first`: how many units under the horizon the farthest row lies;
-    `wide_at(row, horizon)`: how wide a heap looks there."""
+    `wide_at(row, horizon)`: how wide a heap looks there; `fog`: what
+    fog_sea.lay takes instead."""
+    if OF_FOG:
+        return fog_sea.lay(camera, **(fog or {}))
     r = np.random.default_rng(seed)
     heaps = [heap(seed + i, 0.18 + 0.11 * (i % 4)) for i in range(8)]
     row = camera.horizon + first

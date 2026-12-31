@@ -7,4 +7,5 @@ SKIES = {name: hour.sky for name, hour in _HOURS.items()}
 SKY = EVENING.sky
 SKIED = {name: None for name in _HOURS}  # the sky behind all of it
 SETTLE = {}
+SHINE = {"night": (2240, 700, "#e4e2ff", 0.62)}  # under the moon and the light on the horizon
 HALOS = {"night": AFTER_DARK, "first_light": AFTER_DARK, "dusk": AT_DUSK, "open": AT_DUSK}

@@ -304,7 +304,7 @@
     ]
   },
   "heights_dawn": {
-    "inputs": "79fd0a1dc6a58ddc747d35fe908bedd96aebd5af1cc93c55f96b0d0d7a7dbacb",
+    "inputs": "3b490d38be6e03f4e2455fc52c851f2444074fc5941405f6e731caadd38952a4",
     "scripts": [
       "scripts/comic-blender/heights_dawn/__init__.py",
       "scripts/comic-blender/heights_dawn/air.py",
@@ -320,7 +320,7 @@
     ]
   },
   "heights_edge": {
-    "inputs": "922935cf9c1bdd0f7cacc46a9a57b8f56774fd5bdad2168219530c42c31228b0",
+    "inputs": "110a813c1cdc2030b63399ea082b77603bc968402d846c343303fb175f0dfff2",
     "scripts": [
       "scripts/comic-blender/heights_edge/__init__.py",
       "scripts/comic-blender/heights_edge/air.py",
@@ -426,7 +426,7 @@
     ]
   },
   "heights_sky": {
-    "inputs": "8b8a676db66626892c6d9621ddd93f510e97898e0b879b3c9dd3094a523351fa",
+    "inputs": "9f4d6015fe2fc086feb0c25435f5e39b50223209b051bf548252e07c251830e5",
     "scripts": [
       "scripts/comic-blender/heights_nest/afar.py",
       "scripts/comic-blender/heights_nest/bed.py",
