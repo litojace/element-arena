@@ -141,7 +141,7 @@ prompt: only the pace, the tune and who plays loudest change.
 
 ## Episode 2: the cues
 
-Seconds of the new times (`6ab6feef6`, 178.9 s), as they are cut in
+Seconds of the new times (`e78539fa9`, 178.9 s), as they are cut in
 `scripts/series/episodes/ep2/sound/library-cues.ts`; `with-library.mts` beside it makes
 the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 
@@ -159,10 +159,10 @@ the sound and checks it. Every cut is on a beat, faded over 0.05 s.
 | 130.0–136.3 | Everyday, 24, softer                           | A shady guy                                                                | sinks like a stopping tape, 1.5 s                     |
 | 144.4–149.0 | our ink tune; under it, to 150.3, the dread    | Ink on the wall, the lamps die                                             | with the lamps                                        |
 | 160.0–162.0 | our box tune                                   | The 8                                                                      | its last note is missing                              |
-| 166.7–171.0 | our suspense                                   | The eye                                                                    | dead on the freeze                                    |
+| 168.7–171.0 | Dread, 35.7: one violin, falling and swelling  | The eye                                                                    | dead on the freeze                                    |
 | 176.1–178.9 | our signature                                  | The last card                                                              |                                                       |
 
-The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Dread sounds once: one high violin under the ink tune, for 5.9 s, three half steps down and without its lows. It falls from C to B as the third lamp takes the tune, and dies with the last lamp. The dark has no music. Our suspense stays in 63.
+The chopping shadow (25.6–31.2) is bare: the chops and the lines carry it. Dread sounds once: one high violin under the ink tune, for 5.9 s, three half steps down and without its lows. It falls from C to B as the third lamp takes the tune, and dies with the last lamp. Each lamp takes some of it. The dark has no music, and the lamps that come back in 63 are heard alone. Then the dread is there once more, for 2.25 s, from the violin's own swell (36.2 to 37.6 of the file): it falls from C to B as the eye opens, grows till the picture freezes, and is gone. The cards have only their hits; from B the signature's first note, E, is one step home. Our suspense is no longer in episode 2.
 
 One thing at a time from 6 to 22 s: the plucks of wood on every step and the ears' whistle
 are out, and the steps lie lower, since the figure is those steps.

@@ -1,16 +1,30 @@
-/** Shot 63: the suspense makes room for the eye, wherever the eye opens. */
-import { expect, it } from "vitest";
-import { SOUNDS } from "../../scripts/series/episodes/ep2/plan/sounds";
+/** Shot 63: the dread stays clear of the lamps and swells under the eye. */
+import { describe, expect, it } from "vitest";
+import { LAST_SHOT } from "../../scripts/series/episodes/ep2/film/the-end";
 import { theShot } from "../../scripts/series/episodes/ep2/plan/timed";
+import {
+  dreadUnderEye,
+  eyeFallAt,
+} from "../../scripts/series/episodes/ep2/sound/library-cues";
 import { EPISODE_2 } from "../../scripts/series/episodes/ep2/sound/script";
 
-it("holds its breath from just before the eye opens until its string is down", () => {
-  const { holds } = EPISODE_2.music.find(({ piece }) => piece === "suspense")!;
-  const starts = theShot(63).at;
-  const heard = (what: string) =>
-    SOUNDS[63].find(([name]) => name.includes(what))!;
-  const [, opens] = heard("the eye opens"),
-    [, , down] = heard("the eye's string");
-  expect(starts + opens - holds!.from).toBeCloseTo(0.25, 2);
-  expect(holds!.to).toBeCloseTo(starts + down, 2);
+const freeze = theShot(LAST_SHOT).at,
+  cue = dreadUnderEye(freeze),
+  of63 = EPISODE_2.sounds.filter(
+    ({ at }) => at >= theShot(63).at && at < freeze,
+  );
+
+describe("the dread under the eye", () => {
+  it("falls as the eye opens, wherever that is", () => {
+    const eye = of63.find(({ kind }) => kind === "eye-opens")!;
+    expect(Math.abs(eyeFallAt(freeze) - eye.at)).toBeLessThan(0.08);
+  });
+  it("leaves the lamps that come back alone", () => {
+    const lamps = of63.filter(({ kind }) => kind === "bulb-on");
+    expect(lamps.length).toBeGreaterThan(0);
+    for (const { at } of lamps) expect(at).toBeLessThan(cue.from);
+  });
+  it("is gone at the freeze", () => {
+    expect(cue.to).toBe(freeze);
+  });
 });

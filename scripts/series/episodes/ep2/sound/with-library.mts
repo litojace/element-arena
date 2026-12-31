@@ -22,7 +22,15 @@ import {
 } from "../../../sound/under-phrases";
 import { writeWav } from "../../../sound/wav";
 import { soundOf } from "../../sound-of";
-import { dreadUnder, LIBRARY_CUES, OWN_PIECES, THINNER } from "./library-cues";
+import { LAST_SHOT } from "../film/the-end";
+import { theShot } from "../plan/timed";
+import {
+  dreadUnder,
+  dreadUnderEye,
+  LIBRARY_CUES,
+  OWN_PIECES,
+  THINNER,
+} from "./library-cues";
 
 /** The knocks, and the breath before them. */
 const KNOCKS = { from: 53.47, to: 55.7 } as const;
@@ -47,7 +55,8 @@ const { script, takes } = await soundOf("ep2"),
 // Our own pieces have stepped back already; the library does now.
 const ink = own.find(({ piece }) => piece === "ink-tune");
 if (!ink) throw new Error("Episode 2 has no ink tune");
-const cues = [...LIBRARY_CUES, dreadUnder(ink.from)],
+const freeze = theShot(LAST_SHOT).at;
+const cues = [...LIBRARY_CUES, dreadUnder(ink.from), dreadUnderEye(freeze)],
   music = playLibrary(cues, script.seconds),
   talks = script.lines.map((line) => {
     const { sound, at } = speak(line);
