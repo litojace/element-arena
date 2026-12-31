@@ -7,10 +7,10 @@ LAMPS = (BOWL, PAW, BOLT, MOON)
 # What still water shows of each sign: a streak under every bright part of it
 # (px from the sign's middle, color, how wide).
 STREAKS = {
-    BOWL: ((-34, P.ROSE, 5), (-5, P.AMBER, 6), (21, P.ROSE, 7), (43, P.CYAN, 4)),
-    PAW: ((-31, P.AMBER, 5), (-1, P.AMBER, 9), (30, P.AMBER, 5)),
-    BOLT: ((-38, P.CYAN, 6), (1, P.AMBER, 7), (38, P.CYAN, 5)),
-    MOON: ((-36, P.CYAN, 7), (-13, P.CYAN, 4), (27, P.ROSE, 6)),
+    BOWL: ((-26, P.ROSE, 2.6), (-3, P.AMBER, 1.6), (15, P.ROSE, 2.2)),
+    PAW: ((-19, P.AMBER, 1.7), (2, P.AMBER, 2.8), (24, P.AMBER, 1.6)),
+    BOLT: ((-34, P.CYAN, 2.6), (1, P.AMBER, 1.8), (-24, P.CYAN, 1.4)),
+    MOON: ((-30, P.CYAN, 2.8), (-12, P.CYAN, 1.6), (27, P.ROSE, 2.2)),
 }
 
 

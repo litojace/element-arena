@@ -64,11 +64,11 @@ def slabs(x, y, colour):
     # Corners break off sooner than sides.
     corner = np.hypot(np.minimum(a, WIDE - a), np.minimum(b, DEEP - b) / SQUASH)
     chipped = smooth(5 + 9 * roll(i, j, 5), 3, corner + fine) * (roll(i, j, 6) > 0.45)
-    gap = np.maximum(smooth(2.7, 1.2, near + fine * 0.5), chipped)
+    gap = np.maximum(smooth(2.7, 1.2, near + fine * 0.25), chipped)
     lit = np.minimum(a, b * 1.25)
-    lip = smooth(1.6, 2.8, lit + fine * 0.4) * smooth(6.2, 3.4, lit + fine * 0.4) * (1 - gap)
+    lip = smooth(1.6, 2.8, lit + fine * 0.2) * smooth(6.2, 3.4, lit + fine * 0.2) * (1 - gap)
     far = np.minimum(WIDE - a, (DEEP - b) * 1.25)
-    under = smooth(6.0, 2.6, far + fine * 0.4) * (1 - gap)
+    under = smooth(6.0, 2.6, far + fine * 0.2) * (1 - gap)
     colour = mix(mix(colour, rgb(P.LIP), lip * 0.40), rgb(P.DAMP), under * 0.30)
     # Here and there one has cracked right through.
     broke = (roll(i, j, 7) > 0.86) * smooth(0.40, 0.55, noise(x, y, 120, 3, 2))
@@ -110,7 +110,7 @@ def water(x, y):
         hollows = [r * 0.9 - np.hypot((x - a) / 1.55, (y - b) / SQUASH)]
         for k in range(2 + (n % 2)):
             turn = 2 * np.pi * (k / (2 + n % 2) + 0.35 * roll(n, k, 11))
-            size, off = r * (0.42 + 0.24 * roll(n, k, 12)), r * (0.85 + 0.35 * roll(n, k, 13))
+            size, off = r * (0.50 + 0.22 * roll(n, k, 12)), r * (0.55 + 0.25 * roll(n, k, 13))
             hollows.append(size - np.hypot((x - a - 1.75 * off * np.cos(turn)) / 1.55, (y - b) / SQUASH - off * np.sin(turn)))
         out = np.maximum(out, 7 * np.logaddexp.reduce([h / 7 for h in hollows]))
     return out + shore * smooth(-60, -10, out)
@@ -118,19 +118,20 @@ def water(x, y):
 
 def shine(x, y):
     """The sign behind each puddle, mirrored in it: soft streaks straight under
-    its bright parts, cut by small waves, fainter the further the puddle lies
-    from the parapet. (color, how strong, how near its middle)."""
+    its bright parts, fainter the further the puddle lies from the parapet.
+    (color, how strong, how near its middle)."""
     for n, (a, b, r) in enumerate(PUDDLES):
         near = (np.abs(x - a) < 3.4 * r) & (np.abs(y - b) < 2.0 * r)
         if not near.any():
             continue
         lamp = nearest(a)
-        rock = (noise(x / 9, y * 1.6, 9, 30 + n, 2) - 0.5) * 9
-        waves = smooth(0.30, 0.52, noise(x / 5, y * 1.8, 11, 50 + n, 2))
+        rock = (noise(x / 9, y, 14, 30 + n, 2) - 0.5) * 4
+        # From the far shore toward us, melting away before the near one.
+        long = smooth(b + 0.52 * r, b - 0.15 * r, y)
         for off, tone, wide in STREAKS[lamp]:
-            out = np.abs(x + rock - lamp[0] - off) / wide
-            much = near * (0.55 + 0.45 * np.exp(-b / 420))
-            yield rgb(tone), (0.75 * np.exp(-(out ** 2)) * (0.30 + 0.70 * waves) + 0.25 * np.exp(-((out / 2.4) ** 2))) * much, smooth(0.6, 0.1, out) * waves * much
+            out = np.abs(x + rock - lamp[0] - off) / (1.35 * wide)
+            much = near * long * (0.30 + 0.70 * np.exp(-b / 330))
+            yield rgb(tone), (0.80 * np.exp(-(out ** 2)) + 0.42 * np.exp(-((out / 4.0) ** 2))) * much, smooth(0.7, 0.1, out) * much
 
 
 def puddles(x, y, colour, up):
@@ -138,17 +139,18 @@ def puddles(x, y, colour, up):
     its far side, dark on ours, the signs in it. It creeps along the joints and
     leaves the slab round it wet. No rings from drops: a ring is a mark."""
     joints = np.clip(-up / 1.3, 0, 1)
-    deep = water(x, y) + 9 * joints + (noise(x, y, 26, 14, 3) - 0.5) * 12
+    deep = water(x, y) + 6 * joints + (noise(x, y, 26, 14, 3) - 0.5) * 12
     colour = mix(colour, rgb(P.WET), 0.40 * smooth(-13, -9, deep + (noise(x, y, 17, 15, 2) - 0.5) * 9))
     body = smooth(-0.9, 1.1, deep)
+    open_ = smooth(0, 2.5, deep - 6 * joints)  # not the threads that run along the joints
     for n, (a, b, r) in enumerate(PUDDLES):
         near = (np.abs(x - a) < 3.4 * r) & (np.abs(y - b) < 2.0 * r)
         toward = smooth(b - 0.9 * r, b + 0.8 * r, y)
         sky = mix(rgb(P.PUDDLE_SKY), rgb(P.PUDDLE), toward)
         colour = mix(colour, sky, body * near * 0.80)
     for tone, much, core in shine(x, y):
-        colour = mix(colour, tone, 0.88 * much * body)
-        colour = mix(colour, rgb("#ffffff"), 0.35 * core * body)
+        colour = mix(colour, tone, 0.88 * much * open_)
+        colour = mix(colour, rgb("#ffffff"), 0.35 * core * open_)
     return colour, up * (1 - 0.6 * body)
 
 

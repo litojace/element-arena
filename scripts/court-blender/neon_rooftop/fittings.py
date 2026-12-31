@@ -52,8 +52,9 @@ def hatch(x, y, colour, cx, cy, wide):
     return colour
 
 
-def cable(x, y, colour, points):
-    """A thick rubber cable, held down by a taped strap here and there."""
+def cable(x, y, colour, up, points):
+    """A thick rubber cable, held down by a taped strap here and there. It is
+    too stiff to sink into the joints it crosses."""
     near, along = np.full(x.shape, 1e3, np.float32), np.zeros(x.shape, np.float32)
     done = 0.0
     points = smoothed(points)
@@ -70,7 +71,7 @@ def cable(x, y, colour, points):
     colour = mix(colour, rgb(P.RUBBER), smooth(5.4, 4.0, np.abs(near)))
     colour = mix(colour, rgb(P.LIP), 0.45 * smooth(2.4, 0.5, np.abs(near - 1.4)))
     strap = smooth(5, 4, np.abs((along + 40) % 96 - 48)) * smooth(9, 8, np.abs(near))
-    return mix(colour, rgb(P.YELLOW), 0.62 * strap)
+    return mix(colour, rgb(P.YELLOW), 0.62 * strap), up * smooth(5, 8, np.abs(near))
 
 
 def smoothed(points, n=8):
@@ -85,7 +86,7 @@ def smoothed(points, n=8):
 
 def laid(x, y, colour, up):
     for points in CABLES:
-        colour = cable(x, y, colour, points)
+        colour, up = cable(x, y, colour, up, points)
     for make, places, squat in ((drain, DRAINS, 1), (hatch, HATCHES, 0.78)):
         for cx, cy, wide in places:
             colour = make(x, y, colour, cx, cy, wide)

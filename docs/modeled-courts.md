@@ -363,6 +363,12 @@ watching):
   `Cut.facets` keeps a side straight between its breaks; `Cut.slope` and
   `Cut.split` give the tops a lean, cracks and drifted sand.
 - **A hazard's ground shows where it is** and never looks like its warning.
+- **What is built straight is straight** (owner, 31 Dec, on a room whose
+  edges the brush had bent: "lỗi render hả"). The brush moves every line a
+  little, which suits rock, sand and plants. A court of walls, rails, slabs
+  and signs says `WANDER = 0` in its `air.py` (left out, it is 1), and keeps
+  the noise on its own joints small. Follow a long edge at 3x: a bend that
+  nothing explains reads as a fault.
 - **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
   này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
   their edges thin and melting, never a pile of balls. By day #b7b7d4 in the

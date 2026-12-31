@@ -17,6 +17,8 @@ HAZE = (20.0, -260.0, 0.80)
 # violet higher up.
 LOW, FAR = "#a4488f", "#5f489c"
 GRAIN = 0.05
+# Walls, rails, slabs and signs are built straight: the brush holds still.
+WANDER = 0
 
 
 # The halo round a neon tube: how far it reaches (px of the scene), how strong.
