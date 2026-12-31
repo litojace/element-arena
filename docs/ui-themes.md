@@ -381,6 +381,10 @@ game was yellow):
     (SVG 1.1, F.6.6), and the bigger arc can leave the box. For a mark
     shared across screens, prefer a unit test that checks its path's
     bounds against its `viewBox`.
+  - **Stars and sparks:** count the points and compare them: each is as
+    sharp as the next. A four-point star comes from `sparkStar` or
+    `starPath` (`ui/spark-star.ts`), never from a hand-written path: one
+    went out with its left and right points flat (owner, 31 Dec 2026).
 - **Fonts: no fallback** (owner, 8 Dec 2026: "check kỹ xem có bị lỗi font
   ko nha, rồi xài font ko bị lỗi xuyên suốt luôn", after the 20-heritage
   post drew Đ, ồ, ộ in another face because its generator loaded only

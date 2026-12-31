@@ -79,16 +79,12 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-golden-spark {
   position: absolute;
-  top: -9px;
-  right: -8px;
-  width: 20px;
-  height: 20px;
+  top: -7px;
+  right: -14px;
+  width: 23px;
+  height: 23px;
   overflow: visible;
   fill: var(--paper);
-  stroke: var(--ink);
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-  paint-order: stroke;
   opacity: 0;
   pointer-events: none;
 }
@@ -97,6 +93,9 @@
   .lobby-golden.is-glinting
   .lobby-golden-spark {
   animation: golden-spark 0.75s ease-in-out 1;
+}
+:root[data-ui="poster"] .lobby-golden-spark .spark-edge {
+  fill: var(--ink);
 }
 @keyframes golden-spark {
   0%,

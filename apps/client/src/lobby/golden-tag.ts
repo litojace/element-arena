@@ -14,6 +14,7 @@ import { t } from "../i18n";
 import { HUB_BAR_EVENT } from "../scene-switch-place";
 import { esc } from "../ui/components";
 import { setInner } from "../ui/patch";
+import { sparkStar } from "../ui/spark-star";
 import { goldenClock, goldenNow } from "./golden-clock";
 
 /** What the tag says at this moment (ms); nothing far from Golden Hour. */
@@ -30,7 +31,7 @@ export function goldenWords(now: number) {
 }
 
 export const goldenTagMarkup = () =>
-  `<button type="button" class="lobby-golden" id="lobby-golden" data-lobby-action="golden" hidden><span class="lobby-golden-words"></span><svg class="lobby-golden-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c1 6.2 3.3 8.5 9.5 9.5v2c-6.2 1-8.5 3.3-9.5 9.5-1-6.2-3.3-8.5-9.5-9.5v-2c6.2-1 8.5-3.3 9.5-9.5z"/></svg></button>`;
+  `<button type="button" class="lobby-golden" id="lobby-golden" data-lobby-action="golden" hidden><span class="lobby-golden-words"></span>${sparkStar("lobby-golden-spark")}</button>`;
 
 /**
  * Keeps the tag up to date, a few times a minute. `covered`: a screen is over
