@@ -588,6 +588,9 @@ const listensIn = (t: number, says: number): Partial<Actor> => ({
     s.shut(winksAt(t, [says + 0.9]));
   },
 });
+/** Its tail in 52, right down on the floor: `low` stays a finger over it, and
+ *  what shadow it has there is behind its foot. */
+const DOWN_ON_THE_FLOOR = { bends: [-29, -10, 2, 12, 58] };
 const munches: Motion = {
   who(m, still) {
     const { t } = m,
@@ -602,6 +605,7 @@ const munches: Motion = {
       voltkit: listensIn(t, m.says(0)),
       cindrake: {
         ...eats,
+        tail: DOWN_ON_THE_FLOOR,
         act(s) {
           if (t > FIRST_BITE.leaves)
             chews(t, 1 - Math.min(1, 2 * m.effort("cindrake")))(s);
