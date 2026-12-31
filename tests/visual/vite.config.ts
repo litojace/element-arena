@@ -32,6 +32,10 @@ export default defineConfig({
     // Whose drawings every page shows (harness/redesign.ts): a server started
     // with VISUAL_CAST=classic serves version 1's champions, on its own port.
     "import.meta.env.VITE_VISUAL_CAST": JSON.stringify(VISUAL_CAST),
+    // Only a page standing in for the Android app shows Google's button.
+    "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(
+      "test.apps.googleusercontent.com",
+    ),
   },
   server: {
     port: Number(process.env.VISUAL_PORT) || 4179,

@@ -40,9 +40,9 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
 const propPicture = (p: ComicProp): string | undefined =>
   "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
 
-/** The painted props a comic's panels place, and what runs over them. */
-export function propPicturesFor(comic: Comic): string[] {
-  return comic.pages.flatMap((page) =>
+/** The painted props some pages' panels place, and what runs over them. */
+export function propPicturesFor({ pages }: Pick<Comic, "pages">): string[] {
+  return pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
       (panel.props ?? [])
         .flatMap((p) => [
@@ -56,16 +56,16 @@ export function propPicturesFor(comic: Comic): string[] {
 }
 
 /**
- * Download and decode every picture a comic shows (its backdrops' and its
- * painted props'), before it opens.
+ * Download and decode every picture these pages show (their backdrops' and
+ * their painted props'), before they do.
  */
-export const loadScenery = (comic: Comic, pace: Pace) =>
+export const loadScenery = (shown: Pick<Comic, "pages">, pace: Pace) =>
   loadPictures(
     [
       ...picturesFor(
-        comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+        shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
       ),
-      ...propPicturesFor(comic),
+      ...propPicturesFor(shown),
     ],
     pace.fetch,
   );

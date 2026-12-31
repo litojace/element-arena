@@ -22,7 +22,7 @@ import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { finalFacing } from "../comic-timing";
 import type { ComicActor } from "../comic-types";
-import { ROOM, type Room } from "../still-sheet";
+import { ROOM, type Room } from "../figure-room";
 
 export const GUESTS = {
   ...CRAGMUFF_GUEST,
@@ -48,7 +48,7 @@ export type ComicSpeaker = CharacterId | GuestId;
 export const isGuest = (who: string): who is GuestId =>
   Object.prototype.hasOwnProperty.call(GUESTS, who);
 
-/** The room a still of an actor is painted in (still-sheet.ts). */
+/** The room a still of an actor is painted in (figure-room.ts). */
 export const roomOf = ({ who }: { who: ComicSpeaker }): Room => ({
   ...ROOM,
   ...(isGuest(who) ? (GUESTS[who] as Guest).room : undefined),
