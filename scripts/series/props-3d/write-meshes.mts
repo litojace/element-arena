@@ -21,7 +21,7 @@ const things = Object.fromEntries(
         .filter(({ hides }) => !hides)
         .map((piece) => ({
           name: piece.name,
-          cut: Boolean(piece.keeps),
+          cut: Boolean(piece.keeps ?? piece.farWalls),
           points: placedOf(piece).points.map((p) => p.map((v) => v * unit)),
           faces: piece.mesh.faces,
         })),

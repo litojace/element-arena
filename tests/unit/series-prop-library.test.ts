@@ -7,6 +7,7 @@ import {
   lathe,
   rod,
 } from "../../scripts/series/props-3d/engine/mesh";
+import { pixelsOf } from "../../scripts/series/props-3d/engine/paint-pixels";
 import { rasterOf } from "../../scripts/series/props-3d/engine/raster";
 import {
   held,
@@ -39,7 +40,7 @@ describe("a thing of the library is drawn as Blender sees it", () => {
     const thing = thingNamed(name),
       whole = {
         ...thing,
-        pieces: thing.pieces.filter((p) => !p.keeps && !p.hides),
+        pieces: thing.pieces.filter((p) => !p.keeps && !p.hides && !p.farWalls),
       },
       seen = JSON.parse(
         readFileSync(new URL(`${name}.json`, VIEWS), "utf8"),
@@ -97,6 +98,57 @@ describe("the pen", () => {
         ).length;
     expect(linesWithin(false)).toBeGreaterThan(10);
     expect(linesWithin(true)).toBe(0);
+  });
+});
+describe("what one sees through", () => {
+  it("shows a far wall's inner side only, and what stands before it", () => {
+    const inIt = block(4, 4, 4),
+      around = block(20, 20, 20),
+      seenAt = (farWalls: boolean) => {
+        const { piece, inner, wide, tall } = rasterOf(
+          {
+            ...{ unit: 1, ink: INK },
+            pieces: [
+              { name: "in it", mesh: inIt, look: LOOK },
+              { name: "walls", mesh: around, look: LOOK, farWalls },
+            ],
+          },
+          { roll: 30, tip: 20 },
+          2,
+          2,
+        );
+        const middle = Math.floor(tall / 2) * wide + Math.floor(wide / 2),
+          walls = [...piece.keys()].filter((n) => piece[n] === 1);
+        return {
+          middle: piece[middle],
+          isInner: walls.map((n) => inner[n] === 1),
+        };
+      };
+    expect(seenAt(false).middle).toBe(1);
+    expect(seenAt(true).middle).toBe(0);
+    expect(new Set(seenAt(false).isInner)).toEqual(new Set([false]));
+    expect(new Set(seenAt(true).isInner)).toEqual(new Set([true]));
+  });
+  it("draws a thing in it with that thing's own pen", () => {
+    const pens = (pen?: string) => {
+      const { data } = pixelsOf(
+        {
+          ...{ unit: 1, ink: { color: "#0000ff", wide: 1 } },
+          pieces: [
+            { name: "in it", mesh: block(6, 6, 6), look: LOOK, pen },
+            { name: "wall", mesh: block(20, 20, 1), look: LOOK },
+          ],
+        },
+        {},
+        4,
+      );
+      let own = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] > 200 && data[i + 1] < 40 && data[i + 2] < 40) own++;
+      return own;
+    };
+    expect(pens()).toBe(0);
+    expect(pens("#ff0000")).toBeGreaterThan(20);
   });
 });
 describe("a thing near the eye", () => {

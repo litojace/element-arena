@@ -108,14 +108,14 @@ export function rasterOf(
   };
   pieces.forEach((it, number) => {
     if (!only(it) && !it.hides) return;
-    const { mesh, keeps } = it,
+    const { mesh, keeps, farWalls } = it,
       { corners } = placedOf(it);
     mesh.faces.forEach((face, f) => {
       const [a, b, c] = face.map((p) => seen[number][p]),
         own = face.map((p) => mesh.points[p]),
         looks = corners[f].map(turnedOnly),
         area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-      if (Math.abs(area) < 1e-9) return;
+      if (Math.abs(area) < 1e-9 || (farWalls && area < 0)) return;
       const from = (v: number, first: number) =>
           Math.max(0, Math.ceil((v - first) * fine - 0.5)),
         to = (v: number, first: number, most: number) =>

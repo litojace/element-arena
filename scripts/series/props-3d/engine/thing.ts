@@ -25,6 +25,8 @@ export interface Look {
   };
   /** How much of what is behind it this covers, if its piece is glass. */
   much?: number;
+  /** Glass: how much more it covers where one looks along it. */
+  glance?: number;
   /** Seen from inside. */
   inside?: string;
 }
@@ -39,12 +41,17 @@ export interface Piece {
   body?: string;
   /** Wool or fur: no line where one of its own tufts ends before another. */
   fluffy?: boolean;
+  /** The color of its own lines, if not the whole thing's. */
+  pen?: string;
   /** So thin that the pen goes all outside it. */
   thin?: boolean;
   /** Cloth or elastic: it gives way, so nothing rests on it. */
   gives?: boolean;
   /** One sees through it, and nothing outlines it: its frame does. */
   glass?: boolean;
+  /** Only its inner side is there, as the far walls of what one sees through
+   *  are. */
+  farWalls?: boolean;
   /** The ground it stands in: never seen, but what is under it isn't either. */
   hides?: boolean;
   /** Another look for some of its places. */

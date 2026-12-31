@@ -36,7 +36,9 @@ approved: it only makes the turns and the rests right.
 | Pyranda's duck cap                     | ep 3    | 53 × 31 × 64                                     | `"duck-cap"` (off, inside to be seen), `"duck-cap-worn"`, `"duck-cap-slid"`; any `duckCapWorn({ z, x })`                                             | on its foot                                               | 1be4fb8fc        |
 | Mossloth's leaf cap                    | ep 3    | 55 × 36 × 53                                     | `"leaf-cap"`, `"leaf-cap-worn"`; any `leafCapWorn({ z, x })`                                                                                         | on its foot                                               | 1be4fb8fc        |
 | Voltkit's goggles on their band        | ep 3    | 60 × 18 × 62                                     | `"goggles"`, `"goggles-slid"`, `"goggles-askew"`; any `goggles({ down, askew })`: the band stays on the skull                                        | worn                                                      | 1be4fb8fc        |
-| Pyranda's knit hat                     | ep 4    | 31 × 18 × 31 alone: .6 of what it is on the head | `"knit-hat"`, `"knit-hat-worn"`; any `knitHat(stretched)` from 0 (alone) to 1 (as wide as on the head), any `knitHatWorn({ z, x })`                  | on its foot, its pompom up                                | this commit      |
+| Pyranda's knit hat                     | ep 4    | 31 × 18 × 31 alone: .6 of what it is on the head | `"knit-hat"`, `"knit-hat-worn"`; any `knitHat(stretched)` from 0 (alone) to 1 (as wide as on the head), any `knitHatWorn({ z, x })`                  | on its foot, its pompom up                                | 26bfa8b08        |
+| Sandwich, one bite gone or two         | ep 4    | 41 × 26 × 34                                     | `"sandwich"`, `"sandwich-two-bites"`; its grips `left`, `right`, `below`, `bite`                                                                     | on its foot                                               | this commit      |
+| The same in its block of ice           | ep 4    | 54 × 40 × 40                                     | `"ice-block"`, `"ice-block-wet"`; any `iceBlock(melted)` from 0 to 1, its right edge the wet one                                                     | on its foot                                               | this commit      |
 
 Each has a sheet in [renders/props-3d](../renders/props-3d): its drawing until now
 first, then the model at the same turns, then at rest with its shadow. For the
@@ -79,6 +81,10 @@ c.drawImage(art.canvas, art.x, art.y, art.w, art.h);
 
 Its colors are those of plain day: the film's night, neon and dawn go over it as
 over the rest of the set.
+
+The block of ice is seen through from every side. The frost and the puddle at its
+foot stay drawings, on the ice under it. Sliding, it turns by `roll`; as it was
+drawn until now, a little of its right side to be seen, is `{ roll: -12, tip: 12 }`.
 
 What is worn has its 0 in the middle of the skull, 5.85 rig units above the neck
 joint (`things/head.ts`), and is as large as the head the game draws. Who wears

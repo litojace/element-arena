@@ -20,6 +20,7 @@ export function linesOf(
       const z = Math.max(0.08, Math.abs(looks[3 * n + 2]));
       return Math.sqrt(1 - Math.min(1, z * z)) / z / fine;
     };
+  const whose = new Int16Array(count);
   const compare = (n: number, m: number) => {
     const [a, b] = [piece[n], piece[m]];
     if (a < 0 && b < 0) return;
@@ -30,6 +31,7 @@ export function linesOf(
         Math.abs(near[n] - near[m]) > STEP + 2 * Math.max(slope(n), slope(m)))
     ) {
       inside[n] = inside[m] = 1;
+      whose[n] = whose[m] = near[n] < near[m] ? b : a;
       // (Two that only touch there: neither is before the other.)
       const apart =
         Math.abs(near[n] - near[m]) - 2 * Math.max(slope(n), slope(m));
@@ -43,10 +45,13 @@ export function linesOf(
       if (i + 1 < wide) compare(n, n + 1);
       if (j + 1 < tall) compare(n, n + wide);
     }
-  const under = distanceTo(behind, wide, tall);
+  const under = distanceTo(behind, wide, tall),
+    within = distanceTo(inside, wide, tall);
   return {
     round: distanceTo(round, wide, tall).far,
-    inside: distanceTo(inside, wide, tall).far,
+    inside: within.far,
+    /** The piece whose edge the line within is, or -1. */
+    insideFrom: within.from.map((n) => (n < 0 ? -1 : whose[n])),
     /** From where something nearer ends before this same body. */
     under: under.far.map((far, n) => {
       const at = under.from[n];

@@ -34,6 +34,18 @@
       "as drawn": {
         "tip": 17
       }
+    },
+    "sandwich": {
+      "the bite to us": {
+        "roll": -62,
+        "tip": 8
+      }
+    },
+    "ice-block": {
+      "as drawn until now": {
+        "roll": -12,
+        "tip": 12
+      }
     }
   },
   "old": {

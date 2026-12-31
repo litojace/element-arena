@@ -142,7 +142,9 @@ function glazed(thing: Thing, view: View, seen: SeenThing) {
           it.spots[3 * n + 1],
           it.spots[3 * n + 2],
         ],
-        { much = 0.15 } = pane.paints?.(spot) ?? pane.look,
+        { much: least = 0.15, glance = 0 } = pane.paints?.(spot) ?? pane.look,
+        along = 1 - Math.abs(it.looks[3 * n + 2]),
+        much = least + (1 - least) * glance * along * along,
         was = over[4 * n + 3],
         now = much + was * (1 - much);
       for (const c of [0, 1, 2])
@@ -179,12 +181,16 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
     const isOn = (it: number) => !mark.on || pieces[it].name === mark.on;
     layMark(color, seen, mark, isOn, size, view);
   }
-  const { round, inside, under } = linesOf(
+  const { round, inside, under, insideFrom } = linesOf(
       seen,
       pieces.map(({ name, body }) => body ?? name),
       pieces.map(({ fluffy }) => fluffy ?? false),
     ),
     pen = rgb(ink.color),
+    pens = pieces.map((it) => (it.pen ? rgb(it.pen) : undefined)),
+    /** A line within the thing is the nearer of its two sides'. */
+    penAt = (n: number) =>
+      insideFrom[n] < 0 ? undefined : pens[insideFrom[n]],
     halfOf = (wide: number) => (wide * size * seen.fine) / 2,
     [outer, inner] = [halfOf(ink.wide), halfOf(ink.inner ?? ink.wide)];
   const wide = Math.floor(seen.wide / FINER),
@@ -207,12 +213,14 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
                 there ? clamp(inner - inside[n] + 0.5) : 0,
               ),
           solid = there ? 1 : lines;
-        const pane = glass[4 * n + 3],
+        const around = clamp(outer - round[n] + 0.5),
+          line = (around < lines && penAt(n)) || pen,
+          pane = glass[4 * n + 3],
           whole = pane + solid * (1 - pane);
         if (!whole) continue;
         for (const c of [0, 1, 2]) {
           const own = there ? color[3 * n + c] : pen[c],
-            under = own + (pen[c] - own) * lines;
+            under = own + (line[c] - own) * lines;
           sum[c] += glass[4 * n + c] * pane + under * solid * (1 - pane);
         }
         sum[3] += whole;
