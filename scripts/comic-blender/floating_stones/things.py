@@ -4,8 +4,8 @@ import math
 
 import trailkit  # noqa: F401
 import kit
+import cloud_floor
 import numpy as np
-from cloud_floor import heap
 from heights import palette as P, props
 from kinds import CLOUDSEA, THING
 from kit import Shape
@@ -59,10 +59,13 @@ def crystals(camera, stone, u, down, size, seed):
 
 def cotton(camera, unit, row, size, away, seed):
     """Cloud drawn up before a stone's foot: its middle there, `size` half its
-    width in the picture, so far away."""
+    width in the picture, so far away. None by a sea of fog: balls of cotton
+    look like strays there."""
+    if cloud_floor.OF_FOG:
+        return
     k = away / camera.focal
     x, y = camera.spot(unit, away)
-    kit.stand(heap(seed, 0.30), (x, y, camera.eye + (camera.horizon - row) * k), 1.25 * size * k, 0.3 * (seed % 5 - 2), CLOUDSEA)
+    kit.stand(cloud_floor.heap(seed, 0.30), (x, y, camera.eye + (camera.horizon - row) * k), 1.25 * size * k, 0.3 * (seed % 5 - 2), CLOUDSEA)
 
 
 def fence(camera, stone, spots, tall, seed=3):

@@ -5,7 +5,6 @@ stones lie in the middle 0.2 to 0.8 of the width."""
 import math
 
 import trailkit  # noqa: F401
-import cloud_floor
 import kit
 from floating_stones import stone, things, timber
 from floating_stones.sheep import LEG, LONG, sheep
@@ -116,7 +115,5 @@ def stand(camera, look_only, from_nest=False):
     sheep_field(camera, look_only, from_nest)
     between(camera, FIELD, 0.90, 0.0, HILL, -0.92, 0.15, 24)
     between(camera, PORT, 0.93, 0.12, FIELD, -0.92, 0.05, 20)
-    if cloud_floor.OF_FOG:
-        return  # balls of cotton on a sea of fog look like strays
     for i, (unit, row, size) in enumerate(COTTON):
         things.cotton(camera, unit, row, size, 6.9 if unit < 1000 else 9.4 if unit < 2300 else 16.5, 890 + i)
