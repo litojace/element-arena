@@ -19,8 +19,8 @@ const LASTS = 220,
   /** They meet by this share of it. */
   SHUT = 0.42,
   /** A fang's size (px). */
-  FANG = { wide: 30, long: 96 },
-  SPARK = 17,
+  FANG = { wide: 23, long: 74 },
+  SPARK = 14,
   /** Over the painted zones, under the fighters and every warning line. */
   DEPTH = -3.9;
 
