@@ -69,6 +69,8 @@ export function goesOver(t: number, tall: number, ahead: number): Laid {
 /** The box slides forward on his head until that throws it, in the place's
  *  units a second. */
 const SLIDES = 150;
+/** The head that stops dead gives it its speed in so long. */
+const KICKS_S = 2 / 30;
 /** Out of the picture by then. */
 const GONE_S = 1;
 /** On his head from the toe on: its foot, tipped about it with the rest of
@@ -98,8 +100,13 @@ export const THE_FLIGHT = flightFrom(LEAVES),
 export function boxGoes(t: number) {
   const since = t - TOSSED;
   if (since > GONE_S) return undefined;
-  if (since > 0)
-    return { ...THE_FLIGHT.at(since), tip: LEANS, turn: SPINS * since };
   const { turn, x, y } = onHisHead(t);
-  return { x, y, tip: TIPPED + turn, turn: 0 };
+  if (since <= 0) return { x, y, tip: TIPPED + turn, turn: 0 };
+  // (It is pushed off that head, not cut off it.)
+  const off = clamp(since / KICKS_S),
+    flies = THE_FLIGHT.at(since);
+  return {
+    ...{ x: mix(x, flies.x, off), y: mix(y, flies.y, off) },
+    ...{ tip: LEANS, turn: SPINS * since },
+  };
 }

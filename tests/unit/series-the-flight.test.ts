@@ -27,13 +27,14 @@ function movesAt(where: (t: number) => Where, t: number) {
     spin: (c.turn - a.turn) / (2 * FRAME),
   };
 }
-const leaves = movesAt(up, TOSSED + 1.01 * FRAME),
+/** (The head that stops dead has pushed it off within two pictures.) */
+const leaves = movesAt(up, TOSSED + 3.1 * FRAME),
   later = movesAt(up, TOSSED + 0.45),
   comes = movesAt(down, SLOTH.bubble - 1.01 * FRAME);
 
 describe("the box's flight", () => {
   it("is fastest as it leaves that head, and slows on its way up", () =>
-    expect(leaves.speed).toBeGreaterThan(1.15 * later.speed));
+    expect(leaves.speed).toBeGreaterThan(1.1 * later.speed));
   it("comes back as fast as it left", () => {
     expect(comes.speed / leaves.speed).toBeGreaterThan(0.9);
     expect(comes.speed / leaves.speed).toBeLessThan(1.1);
