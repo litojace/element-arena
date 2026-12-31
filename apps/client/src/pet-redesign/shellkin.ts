@@ -30,6 +30,7 @@ import {
   SHELL,
   wide,
 } from "./shellkin-place";
+import { SHELLKIN_MOTION } from "./moves/shellkin-moves";
 import { SHELLKIN_REFITS } from "./worn/shellkin-legend";
 import { SHELLKIN_WORN } from "./worn/shellkin";
 
@@ -167,6 +168,7 @@ const tail = (p: BodyPaint, d: string) =>
 export const shellkinNew: PetDesign = {
   worn: SHELLKIN_WORN,
   refits: SHELLKIN_REFITS,
+  motion: SHELLKIN_MOTION,
   climber: {
     front: { hat: { x: 50, y: 55.4, brim: 17, crown: 11.6, tall: 10.5 } },
     front3q: { hat: { x: 35, y: 55.6, brim: 16.4, crown: 11.2, tall: 10.5 } },

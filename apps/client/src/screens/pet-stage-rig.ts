@@ -212,7 +212,9 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
     gait!.step(flyT > 0, dt);
     const p = trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0;
     const pose = withEntrance(
-      trick ? trickPose(trick, p, t) : { lift: 0, tilt: 0, sx: 1, sy: 1 },
+      trick
+        ? trickPose(trick, p, t, skin?.species)
+        : { lift: 0, tilt: 0, sx: 1, sy: 1 },
       skin?.mythic?.entrance,
       entering,
       wholePose,

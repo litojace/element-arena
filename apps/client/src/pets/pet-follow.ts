@@ -555,7 +555,7 @@ export class PetFollower {
         lift += Math.sin(proc * Math.PI) * 14;
         sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
       } else {
-        const pose = trickPose(power, 1 - proc, t);
+        const pose = trickPose(power, 1 - proc, t, this.skin.species);
         tilt += pose.tilt;
         sx *= pose.sx;
         sy *= pose.sy;
@@ -563,7 +563,7 @@ export class PetFollower {
     }
     if (trick && !proc) {
       // A trick of its own: the whole pet's hop, spin or wiggle.
-      const pose = trickPose(trick, trickP, t);
+      const pose = trickPose(trick, trickP, t, this.skin.species);
       lift += trickLift(this.gait, pose.lift);
       tilt += pose.tilt;
       sx *= pose.sx;

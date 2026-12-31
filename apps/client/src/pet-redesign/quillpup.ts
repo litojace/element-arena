@@ -1,4 +1,4 @@
-import type { BodyPaint } from "../pets/pet-bodies";
+import type { BodyPaint, BodyView } from "../pets/pet-bodies";
 import { mix } from "../pets/pet-colour";
 import {
   cheek,
@@ -11,12 +11,15 @@ import {
   form,
   inkOf,
   mitt,
+  shoulder,
+  type MittAt,
   oval,
   shade,
   stroke,
   url,
 } from "./kit";
 import { coat, fan, quillTip, type Row } from "./quills";
+import { QUILLPUP_MOTION } from "./moves/quillpup-moves";
 import { button, ear, snout, tooth } from "./quillpup-face";
 import type { MossClump, PetDesign } from "./registry";
 import { QUILLPUP_REFITS } from "./worn/quillpup-legend";
@@ -111,11 +114,24 @@ const BACK_MOSS: readonly MossClump[] = [
   [36.6, 53, 3],
   [61, 58, 2.8],
 ];
+/** Its arms in each view; each turns on its own shoulder. */
+const ARMS: Record<BodyView, { armL: MittAt; armR: MittAt }> = {
+  front: { armL: [37.4, 80.4, 12], armR: [62.6, 80.4, -12] },
+  front3q: { armL: [33.6, 80, 28], armR: [54, 80.8, -6] },
+  side: { armL: [47, 81, 24], armR: [37, 80.6, 34] },
+  back3q: { armL: [32.6, 80, 34], armR: [67.4, 80, -34] },
+  back: { armL: [32.6, 80, 34], armR: [67.4, 80, -34] },
+};
+const shoulders = (view: BodyView) => ({
+  armL: shoulder(ARMS[view].armL),
+  armR: shoulder(ARMS[view].armR),
+});
 const EYES = { y: 58.4, rx: 4.5, ry: 5.4 };
 
 export const quillpupNew: PetDesign = {
   worn: QUILLPUP_WORN,
   refits: QUILLPUP_REFITS,
+  motion: QUILLPUP_MOTION,
   climber: {
     front: { coil: { x: 50, y: 57, rx: 39.6, ry: 32 } },
     back: { coil: { x: 50, y: 57, rx: 39.6, ry: 32 } },
@@ -142,11 +158,28 @@ export const quillpupNew: PetDesign = {
     back: { neck: { x: 50, y: 75, w: 28 } },
   },
   pivots: {
-    front: { head: [50, 75], eyes: [50, 58], earL: [32, 45], earR: [68, 45] },
-    front3q: { head: [47, 75], eyes: [38, 58], earL: [33, 45], earR: [66, 45] },
-    side: { head: [47, 75], eyes: [36.6, 58], earL: [56, 48] },
-    back3q: { head: [50, 75] },
-    back: { head: [50, 75] },
+    front: {
+      ...shoulders("front"),
+      head: [50, 75],
+      eyes: [50, 58],
+      earL: [32, 45],
+      earR: [68, 45],
+    },
+    front3q: {
+      ...shoulders("front3q"),
+      head: [47, 75],
+      eyes: [38, 58],
+      earL: [33, 45],
+      earR: [66, 45],
+    },
+    side: {
+      ...shoulders("side"),
+      head: [47, 75],
+      eyes: [36.6, 58],
+      earL: [56, 48],
+    },
+    back3q: { ...shoulders("back3q"), head: [50, 75] },
+    back: { ...shoulders("back"), head: [50, 75] },
   },
   // On its quiff in front, on its coat from behind.
   moss: {
@@ -200,11 +233,11 @@ export const quillpupNew: PetDesign = {
               taper: 0.3,
             }),
         ],
-        ["armR", mitt(p, 37, 80.6, 34, { far: true })],
+        ["armR", mitt(p, ...ARMS.side.armR, { far: true })],
         ["footR", foot(p, 58.4, 91.8, 6, 6.6, { far: true, crease: -1.4 })],
         ["body", torso(p, view, 52, 40)],
         ["footL", foot(p, 44.4, 92.4, 6.8, 7, { crease: -1.6 })],
-        ["armL", mitt(p, 47, 81, 24)],
+        ["armL", mitt(p, ...ARMS.side.armL)],
         [
           "head",
           head(p, view, HEAD_SIDE, FACE_SIDE, cheek(p, 42.4, 67)) +
@@ -242,11 +275,11 @@ export const quillpupNew: PetDesign = {
               sweep: 4,
             }),
         ],
-        ["armL", mitt(p, 33.6, 80, 28, { far: true })],
+        ["armL", mitt(p, ...ARMS.front3q.armL, { far: true })],
         ["footL", foot(p, 40.6, 91.8, 5.8, 6.6, { far: true, crease: -1 })],
         ["body", torso(p, view, 50, 43)],
         ["footR", foot(p, 56, 92.4, 6.6, 7, { crease: -0.8 })],
-        ["armR", mitt(p, 54, 80.8, -6)],
+        ["armR", mitt(p, ...ARMS.front3q.armR)],
         ["earL", ear(p, 31.4, 43, -34, 0.78, true)],
         ["earR", ear(p, 69.6, 43.6, 32)],
         [
@@ -271,8 +304,8 @@ export const quillpupNew: PetDesign = {
       const turned = view === "back3q";
       const x = turned ? 52 : 50;
       return [
-        ["armL", mitt(p, 32.6, 80, 34)],
-        ["armR", mitt(p, 67.4, 80, -34, { far: turned })],
+        ["armL", mitt(p, ...ARMS[view].armL)],
+        ["armR", mitt(p, ...ARMS[view].armR, { far: turned })],
         ["footL", foot(p, 41, 92.4, 6.4, 7)],
         [
           "footR",
@@ -326,8 +359,8 @@ export const quillpupNew: PetDesign = {
       ["body", torso(p, view, 50, 50)],
       ["footL", foot(p, 41, 92.4, 6.6, 7)],
       ["footR", foot(p, 59, 92.4, 6.6, 7)],
-      ["armL", mitt(p, 37.4, 80.4, 12)],
-      ["armR", mitt(p, 62.6, 80.4, -12)],
+      ["armL", mitt(p, ...ARMS.front.armL)],
+      ["armR", mitt(p, ...ARMS.front.armR)],
       ["earL", ear(p, 29.6, 43, -34)],
       ["earR", ear(p, 70.4, 43, 34)],
       [

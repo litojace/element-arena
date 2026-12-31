@@ -170,7 +170,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     const entering = live && enteredAt >= 0 ? clock - enteredAt : null;
     const pose = withEntrance(
       live && trick
-        ? trickPose(trick, 1 - trickT / trickLen, clock)
+        ? trickPose(trick, 1 - trickT / trickLen, clock, skin.species)
         : { lift: 0, tilt: 0, sx: 1, sy: 1 },
       skin.mythic?.entrance,
       entering,
@@ -280,7 +280,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     const view: PetView = "front";
     gait?.step(false, dt);
     const lift = trick
-      ? trickPose(trick, 1 - trickT / trickLen, clock).lift
+      ? trickPose(trick, 1 - trickT / trickLen, clock, skin.species).lift
       : 0;
     anim.step({
       dt,

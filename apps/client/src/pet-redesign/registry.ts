@@ -8,6 +8,7 @@ import type { BodyLayers, BodyPaint, BodyView } from "../pets/pet-bodies";
 import type { FormPieces } from "../pets/mythic/kit";
 import type { LeafRow } from "../pets/first-note";
 import type { ClimberFit } from "../pets/tiny-climber";
+import type { PetMotion } from "./moves/motion";
 import { designInUse } from "./in-use";
 import type { WornPieces } from "./worn/worn";
 
@@ -59,6 +60,8 @@ export interface PetDesign {
   shape?: Partial<Record<BodyView, Partial<PetShape>>>;
   /** Joints that moved (art units, before PET_STAND_DROP). */
   pivots?: Partial<Record<BodyView, Partial<Record<string, Pivot>>>>;
+  /** How this body moves, in place of the rig's own fidgets and tricks. */
+  motion?: PetMotion;
   /** A Shellkin's shadow, where its shell is another size. */
   shadow?: Record<BodyView, { cx: number; rx: number }>;
   /** First Note's coat of leaves, cut to this body. */

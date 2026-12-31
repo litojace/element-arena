@@ -219,6 +219,13 @@ export function foot(
     )
   );
 }
+/** A mitt's middle and its turn (degrees). */
+export type MittAt = readonly [x: number, y: number, turn: number];
+/** Where a mitt's arm meets the body: the joint it turns on. */
+export const shoulder = ([x, y, turn]: MittAt): [number, number] => {
+  const a = (turn * Math.PI) / 180;
+  return [f(x + 4.4 * Math.sin(a)), f(y - 4.4 * Math.cos(a))];
+};
 /** A soft mitt at the end of a short arm, its line open at the shoulder. */
 export function mitt(
   p: BodyPaint,

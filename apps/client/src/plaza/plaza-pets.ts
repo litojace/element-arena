@@ -360,7 +360,12 @@ export class PlazaPet {
     const trick = this.trick;
     this.pose =
       trick && !reduced
-        ? trickPose(trick, 1 - this.trickT / this.trickLen, time)
+        ? trickPose(
+            trick,
+            1 - this.trickT / this.trickLen,
+            time,
+            this.skin.species,
+          )
         : { lift: 0, tilt: 0, sx: 1, sy: 1 };
     this.lift = reduced
       ? 0
