@@ -26,7 +26,7 @@ HALF, DEEP = 1.42, 0.62                         # the sheet it is made of
 def heights(x, y):
     """Loose earth: round tops, sides at the angle it slides to."""
     along = smooth(1.05, 0.65, np.abs(x))
-    z = 0.095 * along * np.exp(-((y / 0.21) ** 2))
+    z = 0.135 * along * np.exp(-((y / 0.21) ** 2))
     for cx, cy, wide, tall in HEAPS:
         d = np.hypot((x - cx) / wide, (y - cy) / (wide * 0.8))
         z = np.hypot(z, tall * smooth(1.35, 0.0, d))
