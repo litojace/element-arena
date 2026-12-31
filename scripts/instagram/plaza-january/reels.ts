@@ -38,14 +38,14 @@ export const REELS: Record<string, Reel> = {
     opening: { text: LIGHTS, focus: 760 },
     lines: [],
     card: 24,
-    // Its 21st bar, a new part of the song, as the wall turns (15.95 s).
-    song: { name: "pvp-alt", from: 16.92 },
+    // Its 21st bar, a new part of the song, as the wall turns (15.8 s).
+    song: { name: "pvp-alt", from: 17.07 },
     cover: picture(9, LIGHTS, 1340),
     story: picture(9, LIGHTS, 1340),
   },
   photo: {
     seconds: 27,
-    opening: { text: PHOTO, focus: 830 },
+    opening: { text: PHOTO, focus: 870 },
     lines: [{ text: ["party of 4."], at: 17.9, until: 21, top: 1470 }],
     card: 23.4,
     // The full band comes in (36.57 s of it) as the ghost runs back (14.5 s).
