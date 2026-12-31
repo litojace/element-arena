@@ -12,7 +12,7 @@ import things
 from chain import SHARPEST, through_itself, wind
 from checks import GIVES, GIVES_ITSELF
 from limbs import bend, kneel
-from shapes import Part, ellipsoid, tube
+from shapes import Part, eased, ellipsoid, tube
 from squash import LONGEST, TRUE, kept, too_much
 
 BUILDS = json.loads((Path(__file__).parent / "builds.json").read_text())
@@ -384,8 +384,8 @@ class Figure:
             far = out * np.cos(lift) - up * np.sin(lift)
             high = out * np.sin(lift) + up * np.cos(lift)
             line.append(root + Vector((far * np.cos(turn), far * np.sin(turn), high)))
-        eased = _eased([self.at(p) for p in line])
-        self._add(name, tail.get("color", "tail"), tube(eased, tail["half"] * self.unit))
+        fine = eased([self.at(p) for p in line])
+        self._add(name, tail.get("color", "tail"), tube(fine, tail["half"] * self.unit))
 
     def _trails(self, name: str, tail: dict, asked: dict):
         """A soft tail (../tails) straight behind it: `lies`, its middle line from
@@ -404,22 +404,3 @@ def _upright(turned: Matrix) -> Matrix:
     ahead.normalize()
     up = Vector((0, 0, 1))
     return Matrix((ahead.cross(up), ahead, up)).transposed()
-
-
-def _eased(line: list[Vector], between: int = 5) -> list[Vector]:
-    """A round line through those points."""
-    points = [line[0]] + line + [line[-1]]
-    out = []
-    for a, b, c, d in zip(points, points[1:], points[2:], points[3:]):
-        for k in np.linspace(0, 1, between, endpoint=False):
-            k = float(k)
-            out.append(
-                (
-                    b * 2
-                    + (c - a) * k
-                    + (a * 2 - b * 5 + c * 4 - d) * k**2
-                    + (b * 3 - a - c * 3 + d) * k**3
-                )
-                * 0.5
-            )
-    return out + [line[-1]]

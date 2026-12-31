@@ -88,6 +88,25 @@ def tube(line: list[Vector], wide):
     return lofted(made)
 
 
+def eased(line: list[Vector], between: int = 5) -> list[Vector]:
+    """A round line through those points."""
+    points = [line[0]] + line + [line[-1]]
+    out = []
+    for a, b, c, d in zip(points, points[1:], points[2:], points[3:]):
+        for k in np.linspace(0, 1, between, endpoint=False):
+            k = float(k)
+            out.append(
+                (
+                    b * 2
+                    + (c - a) * k
+                    + (a * 2 - b * 5 + c * 4 - d) * k**2
+                    + (b * 3 - a - c * 3 + d) * k**3
+                )
+                * 0.5
+            )
+    return out + [line[-1]]
+
+
 def block(low, high):
     """A box between two corners."""
     (x, y, z), (a, b, c) = low, high
