@@ -27,7 +27,7 @@ def funnel(r):
     ring = lambda k: [(r * k * math.cos(a), AWAY + 0.25 * r * (1.25 - k), VIEW.eye + r * k * math.sin(a)) for a in np.linspace(0, math.tau, 73)]
     for a, b in zip(rows, rows[1:]):
         t = min(1.0, max(0.0, (0.80 - a) / 0.55))
-        mix = [round(p + (q - p) * t) for p, q in zip((0xC2, 0xA0, 0xCC), (0x50, 0x40, 0x8C))]
+        mix = [round(p + (q - p) * t) for p, q in zip((0xC2, 0xA0, 0xCC), (0x70, 0x5A, 0xA0))]
         s.use(hue("#%02x%02x%02x" % tuple(mix), rough=1, mottle=0, worn=0, vary=0)).sheet([ring(a), ring(b)])
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

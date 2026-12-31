@@ -84,9 +84,10 @@ def hang(name, seed, place, deep, rim=None, drop=0.004, taper=1.0, up=0.0):
     c, s = np.cos(turn), np.sin(turn)
     noise = lambda size, k, *at: wn.at(*(np.broadcast_to(a, np.broadcast(*at).shape) for a in at), size, seed + k, 4) - 0.5
     long = 0.66 + 1.5 * noise(0.55, 20, c * 2.2 + 30, s * 2.2)  # how deep it hangs on each side
+    long = np.clip(long, 0.35, 1.25)
     grid = []
     for t in np.linspace(0, 1, 30):
-        down = t * deep * np.clip(long, 0.35, 1.25)
+        down = t * deep * (long + (long.mean() - long) * t ** 3)  # the sides end in one point
         cleft = 0.10 * noise(0.16, 21, c * 2.2 + 60, s * 2.2 + t * 0.3) + 0.05 * noise(0.3, 22, c * 2 + 90, s * 2 + 3 * t)
         ledge = 0.022 * math.sin(t * 26 + 2)
         k = rim * np.clip(0.985 * (1 - t ** 1.5) ** (0.72 * taper) + (cleft + ledge) * min(1, 6 * t) * (1 - t), 0.0, 1.0)
