@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
+import { PET_SKIN_BY_ID, PETS } from "../../packages/shared/src/pets";
 import {
   exposeBattleGame,
   openHub,
@@ -56,11 +56,13 @@ const BATTLE_WAYS = process.env.PETS_BATTLE_WAYS === "1";
 /**
  * PETS_TAP_AT="3,30": in the Lobby, tap the fighter before those frames
  * (its pet hops, then cheers; the champion plays its move); in the Plaza,
- * its pet hops then: a hop on film.
+ * its pet plays PETS_TRICK then (a hop, unless one is named: curl, tuck); in
+ * a fight its power goes off (a Quillpup curls up, a Shellkin tucks in).
  */
 const TAP_AT = new Set(
   (process.env.PETS_TAP_AT ?? "").split(",").filter(Boolean).map(Number),
 );
+const TRICK = process.env.PETS_TRICK ?? "hop";
 
 type Clip = { x: number; y: number; width: number; height: number };
 
@@ -382,7 +384,10 @@ for (const skin of SKINS)
           await page.keyboard.down("ArrowLeft");
         }
         if (TAP_AT.has(i))
-          await page.evaluate(() => (window as any).__plaza.P.pet?.play("hop"));
+          await page.evaluate(
+            (trick) => (window as any).__plaza.P.pet?.play(trick),
+            TRICK,
+          );
         const a = await at();
         // A pet stands about 40 world px; the box is about 3 times that.
         const clip = clipAround(a.x, a.y, 120 * a.k);
@@ -533,6 +538,26 @@ function runStraight(way: number) {
   }, 50);
 }
 
+/** In the page: a pet's power goes off, as the server tells it. */
+function powerGoesOff(power: string) {
+  const w = window as any,
+    me = w.__snap.players.find((p: any) => p.id === "me");
+  w.__petEvent = (w.__petEvent ?? 95_000) + 1;
+  w.__snap.events = [
+    {
+      id: w.__petEvent,
+      kind: "pet",
+      owner: "me",
+      target: "me",
+      power,
+      x: me.x,
+      y: me.y,
+      color: 0xffffff,
+    },
+  ];
+  w.__push();
+}
+
 for (const skin of SKINS)
   test(`battle ${skin}`, async ({ browser }) => {
     const { context, page } = await phone(browser);
@@ -578,7 +603,11 @@ for (const skin of SKINS)
         side ||= 3.5 * Math.max(p.r - p.l, p.b - p.t);
         return clipAround((p.l + p.r) / 2, (p.t + p.b) / 2, side);
       };
-      await frames(page, "battle", skin, shot, BATTLE_WAYS ? turn : undefined);
+      const { power } = PETS[PET_SKIN_BY_ID[skin]!.species];
+      await frames(page, "battle", skin, shot, async (i) => {
+        if (BATTLE_WAYS) await turn(i);
+        if (TAP_AT.has(i)) await page.evaluate(powerGoesOff, power);
+      });
       await full(page, "battle", skin);
       await page.evaluate(() => clearInterval((window as any).__run));
     } finally {
