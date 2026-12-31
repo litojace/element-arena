@@ -6,7 +6,7 @@ from . import place
 
 
 def build(camera, look_only=False):
-    place.build(sea_in=True)
+    place.build(sea="day")
     model.sun()
     model.sky()
     return camera

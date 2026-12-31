@@ -15,7 +15,7 @@ from standing import earth, faces_of
 from stonework import mortar, weathered
 from trails_end.things import field_stone
 
-from .views import RADIUS
+from .views import RADIUS, VIEWS
 
 F = np.float32
 DEPTH, FOOT = 0.85, 0.80                # how deep the bed lies, how much of the mouth's width it keeps
@@ -124,15 +124,21 @@ def dry_bed():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def sea():
+# The sea's middle, its deep and the net of light in it.
+SEA = {"day": ("#0fa0c8", "#08659a", "#7fe2ea"), "night": ("#0b6a92", "#063f66", "#5fb4cf")}
+MOON = 2010.0, 675.0                    # where the moon lies on the water by night: the picture's unit and row (paint/well.ts)
+
+
+def sea(hour="day"):
     """Seawater to the brim: a net of light in it, foam where it laps the
-    stones."""
+    stones; by night the moon lies on it."""
+    middle, deep, light = SEA[hour]
     x, y = round_sheet(RADIUS + 0.03, 480, 1500)
     d = np.hypot(x, y) / RADIUS
     wx, wy = x + (wn.at(x, y, 0.22, 73, 3) - 0.5) * 0.24, y + (wn.at(x, y, 0.22, 74, 3) - 0.5) * 0.24
     net = smooth(0.030, 0.006, plates(wx, wy, 0.21, 79)[0]) * smooth(0.40, 0.62, wn.at(x, y, 0.30, 75, 2))
-    col = mix(rgb("#0fa0c8"), rgb("#08659a"), smooth(0.1, 0.95, d))
-    col = mix(col, rgb("#7fe2ea"), net * 0.60)
+    col = mix(rgb(middle), rgb(deep), smooth(0.1, 0.95, d))
+    col = mix(col, rgb(light), net * 0.60)
     lap = 0.955 + (wn.at(x, y, 0.10, 76, 3) - 0.5) * 0.09
     col = mix(col, rgb("#f4f8ee"), smooth(0, 0.03, d - lap) * 0.9)
     z = BRIM + 0.003 * net + 0.012 * smooth(0, 0.03, d - lap)
@@ -143,6 +149,25 @@ def sea():
     n.set("Specular IOR Level", 0.5)
     lay("sea-water", x, y, z, np.clip(col, 0, 1), m, WATER)
     bubbles()
+    if hour == "night":
+        moon_on_water()
+
+
+def moon_on_water():
+    """The moon's own light on the sea, its edge broken by the ripples, and a
+    soft shine round it."""
+    x, y = round_sheet(RADIUS * 0.93, 700, 1500)
+    unit, row, _ = VIEWS["panel"].seen(x, y, BRIM)
+    ripple = (wn.at(unit, row * 3, 46, 80, 2) - 0.5) * 2
+    across, down = unit - MOON[0], row - MOON[1]
+    disc = smooth(1.20, 0.80, np.hypot((across + 26 * ripple) / 74, down / 26))
+    shine = np.exp(-2.2 * ((across / 330) ** 2 + (down / 120) ** 2)) * (0.85 + 0.3 * ripple)
+    glitter = smooth(0.62, 0.74, wn.at(unit, row * 6, 60, 82, 2)) * np.exp(-2.5 * ((across / 190) ** 2 + (down / 90) ** 2))
+    shown = np.clip(0.36 * shine + 0.45 * glitter + disc, 0, 0.96)
+    col = mix(rgb("#a9c6f5"), rgb("#f6f8ff"), np.clip(disc + glitter, 0, 1))
+    tint = np.concatenate([to_linear(col).reshape(-1, 3), shown.reshape(-1, 1)], 1)
+    me = kit.raw_mesh("moon-on-water", np.stack([x, y, np.full_like(x, BRIM + 0.016)], -1).reshape(-1, 3), faces_of(x.shape)[:, ::-1], thin_water(0.62), tint)
+    kit.stand(me, (0, 0, 0), index=GLASS).visible_shadow = False
 
 
 def bubbles():

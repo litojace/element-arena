@@ -35,8 +35,8 @@ class Sunk(Meadow):
 GROUND = Sunk(off_the_paving, level=60.0, hills=0.0, seed=2, ragged=0.35)
 
 
-def build(sea_in):
-    """`sea_in`: brimming with the sea, else dry."""
+def build(sea=None):
+    """`sea`: the hour of the sea it brims with (stones.SEA), or none."""
     frame = PanelCamera(y=-STAND, focal=1500.0)
     p = Place(frame, GROUND)
     lay_ground(frame, (3.0, 16.0), GROUND)
@@ -51,6 +51,9 @@ def build(sea_in):
     pebbles(p, [(float(r.uniform(300, 3300)), float(r.uniform(3.4, 12))) for _ in range(160)])
     stones.round_wall()
     stones.rim()
-    (stones.sea if sea_in else stones.dry_bed)()
+    if sea:
+        stones.sea(sea)
+    else:
+        stones.dry_bed()
 
 
