@@ -4,6 +4,8 @@
  */
 import type { Snapshot } from "@arena/shared";
 import type { ComicBackdrop } from "../story/comic/backdrops";
+import { picturesFor } from "../story/comic/comic-backdrops";
+import { loadPictures } from "../story/comic/scenery/pictures";
 
 export interface Place {
   backdrop: ComicBackdrop;
@@ -18,6 +20,12 @@ const STAGE_PLACES: Readonly<Record<string, Place>> = {
 };
 /** The plain backdrop the court's own picture is laid in. */
 export const COURT: Place = { backdrop: "court", back: 28 };
+
+/** Downloads a stage's place while its room is asked for. */
+export function downloadPlace(stageId: string) {
+  const place = STAGE_PLACES[stageId];
+  if (place) void loadPictures(picturesFor([place.backdrop]));
+}
 
 export const placeOf = (s: Snapshot): Place =>
   (s.story && STAGE_PLACES[s.story.stageId]) || COURT;

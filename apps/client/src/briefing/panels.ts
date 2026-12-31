@@ -59,6 +59,8 @@ function foes(
   lens: Lens,
   most: number,
 ): ComicActor[] {
+  // (The finale's floor games send nobody.)
+  if (!waves.length) return [];
   const spots = standRows(
     waves.map((w) => w.length),
     at,

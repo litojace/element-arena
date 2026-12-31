@@ -1,6 +1,6 @@
 /**
  * Each briefing as the game shows it, at SIZE (default 844x390), scale 2.
- * OUT=<folder>, LANG_SHOWN=vi|es|en, ONLY=wave,keeper for some.
+ * GUIDE=1 opens its guide too. OUT=<folder>, LANG_SHOWN=vi|es|en, ONLY=wave,keeper for some.
  */
 import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -49,6 +49,13 @@ for (const size of SIZES.filter((s) => sizes.includes(s.name)))
         await page.screenshot({
           path: `${OUT}/${briefing.name}-${size.name}-${lang}${design && `-${design}`}.png`,
         });
+        const more = page.locator("#briefing-more");
+        if (process.env.GUIDE && (await more.count())) {
+          await more.click();
+          await page.screenshot({
+            path: `${OUT}/${briefing.name}-${size.name}-${lang}-${design}-guide.png`,
+          });
+        }
         if (errors.length) console.log(briefing.name, errors.join(" | "));
         await page.close();
       });

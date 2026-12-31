@@ -1,7 +1,7 @@
 /** Keeps one briefing's pictures while its page is up. */
 import type { Fighter, Snapshot } from "@arena/shared";
 import { briefingCast } from "./cast";
-import { briefingPage } from "./page";
+import { bindGuide, briefingPage, type BriefingDetail } from "./page";
 import type { BriefingDesign } from "./panels";
 import { BriefingScene } from "./scene";
 import { briefingWords } from "./words";
@@ -17,8 +17,9 @@ export function briefingMarkup(
   s: Snapshot,
   me: Fighter,
   design: BriefingDesign,
+  detail: BriefingDetail,
 ) {
-  return briefingPage(briefingWords(s, me, briefingCast(s, me)), design);
+  return briefingPage(briefingWords(s, me), design, detail);
 }
 /** Puts the pictures in the page, made once for this cast and screen. */
 export function showBriefingScene(
@@ -29,6 +30,7 @@ export function showBriefingScene(
 ) {
   const slot = root.querySelector<HTMLElement>(".bf-scene");
   if (!slot) return;
+  bindGuide(root);
   const cast = briefingCast(s, me);
   const key = JSON.stringify([s.code, design, cast, innerWidth, innerHeight]);
   if (shown?.key !== key) {
@@ -39,6 +41,9 @@ export function showBriefingScene(
   } else if (shown.scene.element.parentElement !== slot)
     slot.replaceChildren(shown.scene.element);
 }
+/** Whether its pictures are done (or none are up): the ready button waits. */
+export const briefingDrawn = () => !shown || shown.scene.settled;
+
 /** How long the page takes to fade off (briefing.css, .bf-leaving). */
 const LEAVE_MS = 240;
 /** The briefing is over: its page fades off what the overlay shows next. */

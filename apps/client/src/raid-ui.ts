@@ -225,6 +225,7 @@ export function renderRaidUI(
   overlay.style.pointerEvents = "auto";
   let title = "",
     body = "",
+    note = "",
     actions = "";
   // A Spire climb: its own briefing, blessing cards and results (a story
   // stage in a Spire room: its own briefing).
@@ -251,7 +252,7 @@ export function renderRaidUI(
         { kind: "primary", disabled: true, attrs: { id: "raid-solo-start" } },
       ),
     );
-  } else if (spire) ({ title, body, actions } = spire);
+  } else if (spire) ({ title, body, note, actions } = spire);
   else if (state.phase === "briefing") {
     title = briefingTitle(r);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
@@ -259,7 +260,10 @@ export function renderRaidUI(
       .join(" · ");
     body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${stageWhy(state.story?.stageId)}${raidBriefingGuide(r.boss, me.character, r.partySize === 1, stageWin(state.story?.stageId))}${briefingExtra(state, me.id, signals)}</div>`;
     const knockout = knockoutNote(state);
-    actions = `<p class="ui-note rc-meta">${escape(t(knockout.meta))}</p>${knockout.warn ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
+    note = `<p class="ui-note rc-meta">${escape(t(knockout.meta))}</p>${knockout.warn ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}`;
+    actions = uiActions(
+      readyButton(t("raid.brief.ready"), t("raid.brief.readyLabel")),
+    );
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
     body = `<p>${escape(raidChapterLine(r).objective)}</p>`;
@@ -311,9 +315,13 @@ export function renderRaidUI(
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : design
-        ? briefingMarkup(state, me, design)
+        ? briefingMarkup(state, me, design, {
+            // A story floor's page says all its card does.
+            guide: state.story && r.spire ? "" : body,
+            note,
+          })
         : shared
-          ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : state.raid?.spire?.set ? " is-challenge" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${actions}</footer></div>`
+          ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : state.raid?.spire?.set ? " is-challenge" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${note}${actions}</footer></div>`
           : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}">${kicker ? `<span class="eyebrow">${escape(kicker)}</span>` : ""}<h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.

@@ -10,6 +10,8 @@
 import type { Reply } from "../../../../packages/shared/src/index";
 import { STORY_CONTENT } from "../../../../packages/shared/src/story/releases";
 import type { StoryStageRequest } from "../../../../packages/shared/src/story/room-plan";
+import { downloadPlace } from "../briefing/place";
+import { briefingDesign } from "../briefing/show";
 import { accountsUI, selected } from "../app/app-state";
 import { identity } from "../net/identity";
 import { request } from "../net/request";
@@ -26,6 +28,7 @@ export async function askStoryStage(
     name: accountsUI?.account?.displayName?.slice(0, 20) || "Player",
     content: STORY_CONTENT,
   };
+  if (briefingDesign()) downloadPlace(id);
   const reply = await request("story-stage", ask);
   identity(reply);
   return reply;

@@ -609,6 +609,23 @@ it("plays a wave stage as the one floor of a Spire room, and saves no Spire floo
   expect(s.activity).toEqual([]);
 });
 
+it("names a wave stage's Echoes while its briefing shows, and then no more", async () => {
+  const s = await start(cleared("c1-t1", "c1-t2"));
+  const socket = await s.connect();
+  const reply = await play(socket, "c1-t3");
+  const a = s.server.rooms.get(reply.code!)!;
+  const named = a.snapshot().story!.foes;
+  expect(a.phase).toBe("briefing");
+  // In the row's order, and the very ones the room sends.
+  const waves = (a as SpireRoom).waveList.flat().map((e) => e.character);
+  expect(waves.length).toBe(6);
+  expect(named).toEqual(waves);
+  expect(await emit(socket, "instructions-ready")).toMatchObject({ ok: true });
+  s.server.step();
+  expect(a.phase).not.toBe("briefing");
+  expect(a.snapshot().story).toEqual({ stageId: "c1-t3", encore: false });
+});
+
 it("plays an elite stage: its captain borrows the Keeper's move, at its level", async () => {
   const s = await start(cleared("c1-t1", "c1-t2", "c1-t3", "c1-t4"));
   const socket = await s.connect();

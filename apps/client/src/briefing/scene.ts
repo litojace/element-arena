@@ -7,13 +7,20 @@
 import type { Snapshot } from "@arena/shared";
 import { groundPicture } from "../results/stage/ground";
 import { ComicStage } from "../story/comic/comic-stage";
+import {
+  fillLayer,
+  layerPieces,
+  layersOf,
+  loadScenery,
+} from "../story/comic/comic-backdrops";
+import { Pace } from "../story/comic/pace";
 import { buildPanel } from "../story/comic/comic-panel";
 import type { Comic } from "../story/comic/comic-types";
 import type { BriefingCast } from "./cast";
 import { panelsA, panelsB, widthsB, type BriefingDesign } from "./panels";
 import { COURT, placeOf } from "./place";
 
-const settled = () => new Promise((r) => requestAnimationFrame(r));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 /** The gap between B's panels, px (briefing.css). */
 const GAP = 10;
@@ -40,19 +47,37 @@ export class BriefingScene {
         .join(" ");
   }
 
-  /** Draws it, once its box is on the page and has a size. */
+  /** Whether nothing more is coming: drawn, or it couldn't be. */
+  settled = false;
+
+  /** Draws it, once its box is on the page and has a size: the place at
+   *  once, then the cast in it. */
   async draw() {
-    await settled();
+    try {
+      await nextFrame();
+      const comic = this.compose();
+      if (!comic) return;
+      await this.showPlace(comic);
+      await this.showCast(comic);
+    } catch (error) {
+      console.error(
+        `briefing of ${this.s.story?.stageId ?? this.s.raid?.boss}: its pictures didn't draw: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
+      this.settled = true;
+    }
+  }
+
+  /** The page's panels for its box; none while it has no size. */
+  private compose(): Comic | undefined {
     const { clientWidth: w, clientHeight: h } = this.element;
-    if (!w || !h || this.gone) return;
+    if (!w || !h || this.gone) return undefined;
     const place = placeOf(this.s);
-    const you =
-      this.cast.heroes.find((hero) => hero.you) ?? this.cast.heroes[0];
     const panels =
       this.design === "a"
         ? panelsA(this.cast, place, w / h)
         : panelsB(this.cast, place, shapesB(widthsB(this.cast), w, h));
-    const comic: Comic = {
+    return {
       id: "briefing",
       place: { before: "" },
       element: "earth",
@@ -60,6 +85,35 @@ export class BriefingScene {
       title: "story.ch1.kicker",
       pages: [{ id: "briefing", panels }],
     };
+  }
+
+  /** The empty place, still, for as long as the cast is being painted. */
+  private async showPlace(comic: Comic) {
+    const scenery = await loadScenery(comic, Pace.hurried());
+    if (this.gone) return;
+    const nodes = comic.pages[0].panels.map((panel, i) => {
+      const node = buildPanel(
+        { ...panel, actors: [], camera: undefined },
+        { pose: () => undefined, prop: () => undefined },
+        i,
+      );
+      for (const name of layersOf(panel.backdrop))
+        fillLayer(
+          node.querySelector<HTMLElement>(`.sc-layer.is-${name}`),
+          layerPieces(panel.backdrop, name, scenery),
+        );
+      node.classList.add("is-shown");
+      return node;
+    });
+    this.element.replaceChildren(...nodes);
+    await this.layCourt(nodes);
+    this.element.classList.add("is-placed");
+  }
+
+  /** Everybody, fading in where they stand. */
+  private async showCast(comic: Comic) {
+    const you =
+      this.cast.heroes.find((hero) => hero.you) ?? this.cast.heroes[0];
     const stage = await ComicStage.open(comic, {
       champion: you.champion,
       skin: you.skin,
@@ -74,10 +128,17 @@ export class BriefingScene {
         i,
       ),
     );
-    this.element.replaceChildren(...nodes);
+    const empty = Array.from(this.element.children) as HTMLElement[];
+    nodes.forEach((node, i) => {
+      node.style.gridArea = `1 / ${i + 1}`;
+      empty[i].style.gridArea = `1 / ${i + 1}`;
+      node.classList.add("bf-cast");
+    });
+    this.element.append(...nodes);
     stage.paintBackdrops(this.element);
-    if (place === COURT) await this.layCourt(nodes);
-    await settled();
+    await this.layCourt(nodes);
+    if (this.gone) return;
+    await nextFrame();
     this.element.classList.toggle("is-moving", stage.moving);
     for (const node of nodes) node.classList.add("is-shown", "is-playing");
     this.element.classList.add("is-drawn");
@@ -89,6 +150,7 @@ export class BriefingScene {
   }
   /** The room's own court, under the cast. */
   private async layCourt(nodes: HTMLElement[]) {
+    if (placeOf(this.s) !== COURT) return;
     for (const node of nodes) {
       const { canvas, steps } = groundPicture(this.s, {
         width: node.clientWidth,

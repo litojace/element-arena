@@ -38,11 +38,15 @@
   gap: 0;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   pointer-events: none;
-  opacity: 0;
 }
-:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf-comic.is-drawn {
-  opacity: 1;
+/* The place first, then the cast, each fading in (briefing/scene.ts). */
+:root[data-ui="poster"] .bf-comic > .sc-panel {
+  opacity: 0;
   transition: opacity 260ms ease-out;
+}
+:root[data-ui="poster"] .bf-comic.is-placed > .sc-panel:not(.bf-cast),
+:root[data-ui="poster"] .bf-comic.is-drawn > .sc-panel {
+  opacity: 1;
 }
 :root[data-ui="poster"]
   :is(#arena-overlay, .bf-leaving)
@@ -188,6 +192,60 @@
   font-size: calc(14px * var(--text-scale, 1) * var(--bf, 1));
 }
 
+/* What is special about it, and what to know before saying ready. */
+:root[data-ui="poster"] .bf-note,
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf-meta
+  :is(.ui-note, .raid-solo-warning) {
+  color: var(--paper);
+  font: 700 calc(12.5px * var(--text-scale, 1) * var(--bf, 1)) / 1.35
+    var(--font-body);
+}
+/* The guide: the steps and rules over the page, on its ink. */
+:root[data-ui="poster"] #arena-overlay .bf .bf-guide:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: none;
+  width: auto;
+  padding: var(--t) var(--r) var(--b) var(--l);
+  background: var(--ink);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .bf-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* (The sheet's words are ink on its colour; here they stand on ink.) */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf-guide
+  :is(
+    .spire-lead,
+    .spire-waves li,
+    .spire-waves b,
+    .spire-waves small,
+    .spire-rules li,
+    .spire-rules svg,
+    .spire-briefing > .ui-kicker,
+    summary
+  ) {
+  border-color: color-mix(in srgb, var(--paper) 30%, transparent);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .bf-guide-head .ui-icon-btn.ui-close {
+  position: static;
+}
+:root[data-ui="poster"] .bf-guide .rc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
 /* ── A ── */
 :root[data-ui="poster"] .bf.is-a .bf-head {
   position: absolute;
@@ -285,7 +343,9 @@
   }
 }
 /* A party's chat button has the top left corner (match-sheet.css). */
-:root[data-ui="poster"] body.touch-mode.chat-corner .bf-head {
+:root[data-ui="poster"]
+  body.touch-mode.chat-corner
+  :is(.bf-head, .bf-guide-head) {
   padding-left: 50px;
 }
 /* There the two buttons share a narrow column: the words stay, whole. */

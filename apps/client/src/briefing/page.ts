@@ -1,7 +1,7 @@
 /** A briefing as markup, in either design; its pictures are scene.ts's. */
 import { readyButton } from "../briefing-ready";
 import { t } from "../i18n";
-import { button, esc, price, shardPrice } from "../ui/components";
+import { button, esc, iconButton, price, shardPrice } from "../ui/components";
 import type { BriefingWords } from "./words";
 import type { BriefingDesign } from "./panels";
 
@@ -24,11 +24,53 @@ const reward = (r: BriefingWords["reward"]) =>
 const tell = (w: BriefingWords) =>
   w.why ? `<p class="bf-why">${esc(w.why)}</p>` : "";
 
-export function briefingPage(w: BriefingWords, design: BriefingDesign) {
+/** What today's cards say in full: how to fight it, and what a loss costs. */
+export interface BriefingDetail {
+  /** The steps and rules, a tap away; none where the page says it all. */
+  guide: string;
+  /** What to know before saying ready: who fights, a clock, no revives. */
+  note: string;
+}
+const guideSheet = (guide: string) =>
+  `<section class="rc-card is-briefing bf-guide" id="briefing-guide" aria-label="${esc(t("spire.how.title"))}" hidden><header class="bf-guide-head"><h2 class="bf-title">${esc(t("spire.how.title"))}</h2>${iconButton("cancel", t("lobby.ui.back"), { id: "briefing-guide-close", class: "ui-close" })}</header>${guide}</section>`;
+
+/** The guide opens over the page and closes back to it. */
+export function bindGuide(root: HTMLElement) {
+  const guide = root.querySelector<HTMLElement>("#briefing-guide");
+  const open = root.querySelector<HTMLButtonElement>("#briefing-more");
+  const close = root.querySelector<HTMLButtonElement>("#briefing-guide-close");
+  if (!guide || !open || !close) return;
+  const show = (on: boolean) => {
+    guide.hidden = !on;
+    open.setAttribute("aria-expanded", String(on));
+    (on ? close : open).focus({ preventScroll: true });
+  };
+  open.onclick = () => show(true);
+  close.onclick = () => show(false);
+  guide.onkeydown = (e) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    show(false);
+  };
+}
+
+export function briefingPage(
+  w: BriefingWords,
+  design: BriefingDesign,
+  { guide, note }: BriefingDetail,
+) {
   const ready = readyButton(t("spire.brief.ready"), t("spire.brief.ready"));
-  const more = w.more ? button(w.more, { attrs: { id: "briefing-more" } }) : "";
+  const more = guide
+    ? button(t("spire.how.title"), {
+        attrs: {
+          id: "briefing-more",
+          "aria-expanded": "false",
+          "aria-controls": "briefing-guide",
+        },
+      })
+    : "";
   const head = `<header class="bf-head"><span class="bf-kicker">${esc(w.kicker)}</span><h2 class="bf-title">${esc(w.title)}</h2>${design === "a" ? tell(w) : ""}</header>`;
-  const body = `<div class="bf-goal"><p class="bf-aim${w.told ? " is-told" : ""}">${esc(w.aim)}</p>${waves(w.waves)}${stars(w.stars)}${reward(w.reward)}</div>`;
+  const body = `<div class="bf-goal"><p class="bf-aim${w.told ? " is-told" : ""}">${esc(w.aim)}</p>${waves(w.waves)}${w.notes.map((n) => `<p class="bf-note">${esc(n)}</p>`).join("")}${stars(w.stars)}${reward(w.reward)}${note && `<div class="bf-meta">${note}</div>`}</div>`;
   const foot = `<footer class="bf-foot">${more}${ready}</footer>`;
-  return `<div class="ui bf is-${design}" role="dialog" aria-label="${esc(w.title)}"><div class="bf-scene"></div>${design === "a" ? `${head}${body}${foot}` : `${head}<div class="bf-words">${tell(w)}${body}</div>${foot}`}</div>`;
+  return `<div class="ui bf is-${design}" role="dialog" aria-label="${esc(w.title)}"><div class="bf-scene"></div>${design === "a" ? `${head}${body}${foot}` : `${head}<div class="bf-words">${tell(w)}${body}</div>${foot}`}${guide && guideSheet(guide)}</div>`;
 }

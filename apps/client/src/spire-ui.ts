@@ -198,6 +198,8 @@ export function spireOverlay(
   let title = "",
     body = "",
     acts = "",
+    // What to know before saying ready: the clock, who climbs.
+    note = "",
     kicker = challenge
       ? challengeTitle(challenge)
       : t("spire.kicker", { floor: n }),
@@ -221,12 +223,14 @@ export function spireOverlay(
       name: escape(ascendantOf(floor)),
     });
     body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li>${secondTryRule(s)}<li>${menuIcon("again")}<span>${revive} ${lossLine(s, "spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}</details></div>`;
-    acts = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
+    note = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>`;
+    acts = `${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
   } else if (state.phase === "briefing" && challenge) {
     ({
       kicker,
       title,
       body,
+      note,
       actions: acts,
     } = challengeBriefing(challenge, s, {
       plan: spireFloorPlan(challengeFloor(challenge, floor)),
@@ -247,7 +251,8 @@ export function spireOverlay(
           blessing: `<b>${t("spire.brief.blessingWord")}</b>`,
         });
     body = `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.floorLabel")}"><p class="spire-lead">${t("spire.brief.lead")}</p>${spireFloorPlan(floor)}<ul class="spire-rules"><li>${menuIcon("sparkle")}<span>${blessings}</span></li><li>${menuIcon("save")}<span>${t("spire.brief.saved", { saved: `<b>${t("spire.brief.savedWord")}</b>` })}</span></li>${secondTryRule(s)}<li>${menuIcon("again")}<span>${t(r.partySize > 1 ? "spire.brief.reviveAlly" : "spire.brief.reviveFloor")} ${lossLine(s, "spire.brief.defeatRestart")}${eliteCheckpointLine(s)}</span></li></ul></div>`;
-    acts = `<p class="ui-note rc-meta">${t("spire.brief.climbMeta", { floor: s.startFloor, who: who(r.partySize) })}</p>${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyClimb")))}`;
+    note = `<p class="ui-note rc-meta">${t("spire.brief.climbMeta", { floor: s.startFloor, who: who(r.partySize) })}</p>`;
+    acts = `${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyClimb")))}`;
   } else if (state.phase === "intermission") {
     const offers = s.offers[me.id] ?? [];
     const mine = s.blessings[me.id] ?? {};
@@ -323,6 +328,7 @@ export function spireOverlay(
   return {
     title,
     body,
+    note,
     actions: acts,
     screen,
     kicker,

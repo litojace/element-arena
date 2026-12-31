@@ -9,6 +9,7 @@ import {
   state,
 } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
+import { briefingDrawn } from "../briefing/show";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
   appShell,
@@ -271,6 +272,8 @@ function matchWarm(s: Snapshot) {
   // The court and the fighters the match ends on (results/screen/).
   prepareStage(s, myId);
   if (!stageReady()) return false;
+  // The briefing's own pictures, behind the same wait.
+  if (!briefingDrawn()) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens

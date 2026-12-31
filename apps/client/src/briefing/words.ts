@@ -3,17 +3,40 @@
  * its stars. Both designs draw the same words.
  */
 import type { Fighter, Snapshot } from "@arena/shared";
-import { SPIRE_FLOORS } from "../../../../packages/shared/src/spire";
+import {
+  SPIRE_FLOORS,
+  type SpireEliteMechanic,
+} from "../../../../packages/shared/src/spire";
+import { CLEAR_STAR } from "../../../../packages/shared/src/story/star-goals";
+import type { StoryStage } from "../../../../packages/shared/src/story/types";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import { t, translated } from "../i18n";
 import { bossBriefing } from "../raid-briefing";
-import { bossName } from "../raid-words";
-import { floorName } from "../spire-climb";
+import { bossName, raidBossTitle } from "../raid-words";
+import { ascendantOf, floorName, zoneOf } from "../spire-climb";
+import { challengeFloor } from "../spire/weekly/briefing";
+import { challengeOf } from "../spire/weekly/challenge";
+import {
+  weeklyLevelName,
+  weeklyRuleLine,
+  weeklyRuleName,
+} from "../spire/weekly/words";
+import {
+  spireBossReads,
+  spireEliteName,
+  spireMechanicBorrowed,
+  spireMechanicHint,
+} from "../spire-words";
+import { starsHeld } from "../story/stars-held";
+import { stageRuleLines } from "../story/story-rules";
 import { goalText } from "../story/story-goal-words";
 import { stageKicker } from "../story/stage-label";
 import { stageWin } from "../story/stage-win";
-import { storyFloor, storyFloorAim } from "../story/story-floor";
-import type { BriefingCast } from "./cast";
+import {
+  storyCaptainName,
+  storyFloor,
+  storyFloorAim,
+} from "../story/story-floor";
 
 export interface BriefingWords {
   kicker: string;
@@ -27,51 +50,91 @@ export interface BriefingWords {
   stars: { line: string; won: boolean }[];
   /** How many come in each wave. */
   waves: number[];
-  /** The rest, a tap away. */
-  more?: string;
+  /** What is special about it: a captain's borrowed move, a rule. */
+  notes: string[];
+  /** Its first clear's, while that is still to win. */
   reward?: { coins?: number; shards?: number };
 }
 
-export function briefingWords(
-  s: Snapshot,
-  _me: Fighter,
-  cast: BriefingCast,
-): BriefingWords {
+/** An elite's captain: whose Echo it is, and the move it borrows. */
+const captainLine = (name: string, id: SpireEliteMechanic) =>
+  t("spire.plan.captainLine", {
+    captain: name,
+    borrowed: spireMechanicBorrowed(id),
+    hint: spireMechanicHint(id),
+  });
+
+function stageWords(s: Snapshot, me: Fighter, stage: StoryStage) {
   const r = s.raid!;
-  const found = s.story && storyStage(s.story.stageId);
-  const keeper = cast.waves[0]?.[0]?.big === "keeper";
-  const guide = keeper ? bossBriefing(r.boss, r.partySize === 1) : undefined;
-  const waves =
-    keeper || cast.waves[0]?.[0]?.big ? [] : cast.waves.map((w) => w.length);
-  if (found) {
-    const { stage } = found;
-    const floor = storyFloor(s);
-    return {
-      kicker: stageKicker(stage.id, s.story!.encore),
-      title: translated(`story.name.${stage.id}`, "") || bossName(r.boss),
-      why: translated(`story.why.${stage.id}`, ""),
-      aim:
-        stageWin(stage.id) ||
-        (floor ? storyFloorAim(floor) : (guide?.goal ?? "")),
-      told: keeper,
-      stars: stage.goals.map((goal) => ({
-        line: goalText(goal, stage),
-        won: false,
-      })),
-      waves,
-      more: guide && t("spire.how.title"),
-      reward: stage.firstClear,
-    };
-  }
-  const floor = r.spire && SPIRE_FLOORS[r.spire.floor];
+  const floor = storyFloor(s);
+  const captain = floor && storyCaptainName(floor, me.character);
+  const held = starsHeld(stage.id);
   return {
-    kicker: t("spire.kicker", { floor: r.spire?.floor ?? 1 }),
-    title: floorName(floor),
-    why: "",
-    aim: t("story.hud.beat"),
-    told: false,
-    stars: [],
-    waves,
-    more: t("spire.how.title"),
+    kicker: stageKicker(stage.id, s.story!.encore),
+    title: translated(`story.name.${stage.id}`, "") || bossName(r.boss),
+    why: translated(`story.why.${stage.id}`, ""),
+    aim:
+      stageWin(stage.id) ||
+      (floor
+        ? storyFloorAim(floor)
+        : bossBriefing(r.boss, r.partySize === 1).goal),
+    told: !floor,
+    notes: [
+      ...(captain ? [captainLine(captain, floor.captain!.borrows)] : []),
+      ...(floor ? stageRuleLines(stage) : []),
+    ],
+    stars: stage.goals.map((goal, i) => ({
+      line: goalText(goal, stage),
+      won: (held & (1 << i)) !== 0,
+    })),
+    waves: [...(floor?.waves ?? [])],
+    reward: s.story!.encore || held & CLEAR_STAR ? undefined : stage.firstClear,
   };
+}
+
+function climbWords(
+  spire: NonNullable<NonNullable<Snapshot["raid"]>["spire"]>,
+): BriefingWords {
+  const challenge = challengeOf(spire);
+  const own = SPIRE_FLOORS[spire.floor];
+  const floor = challenge ? challengeFloor(challenge, own) : own;
+  const boss = floor?.kind === "boss";
+  return {
+    kicker: challenge
+      ? `${t("weekly.kicker")} · ${weeklyLevelName(challenge.level)}`
+      : t("spire.kicker", { floor: spire.floor }),
+    title: challenge
+      ? weeklyRuleName(challenge.rule)
+      : boss
+        ? ascendantOf(floor)
+        : floorName(floor),
+    why: challenge ? weeklyRuleLine(challenge.rule) : "",
+    aim: boss ? spireBossReads(zoneOf(floor)) : t("story.hud.beat"),
+    told: boss,
+    notes: floor?.elite
+      ? [captainLine(spireEliteName(floor.elite), floor.elite.mechanic)]
+      : [],
+    stars: [],
+    waves: floor?.kind === "wave" ? floor.waves.map((w) => w.length) : [],
+  };
+}
+
+/** An ordinary raid's: its boss, and how to beat it. */
+function raidWords(r: NonNullable<Snapshot["raid"]>): BriefingWords {
+  return {
+    kicker: t("raid.brief.kicker"),
+    title: raidBossTitle(r),
+    why: "",
+    aim: bossBriefing(r.boss, r.partySize === 1).goal,
+    told: true,
+    notes: [],
+    stars: [],
+    waves: [],
+  };
+}
+
+export function briefingWords(s: Snapshot, me: Fighter): BriefingWords {
+  const stage = s.story && storyStage(s.story.stageId)?.stage;
+  if (stage) return stageWords(s, me, stage);
+  return s.raid!.spire ? climbWords(s.raid!.spire) : raidWords(s.raid!);
 }

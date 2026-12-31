@@ -42,6 +42,7 @@ interface FloorCard {
   kicker: string;
   title: string;
   body: string;
+  note: string;
   actions: string;
   screen?: undefined;
 }
@@ -62,6 +63,7 @@ export function storyFloorCard(
       kicker,
       title: LIVE_COUNTDOWN,
       body: `<p>${heading}</p>`,
+      note: "",
       actions: "",
     };
   if (state.phase !== "briefing") return undefined;
@@ -73,6 +75,7 @@ export function storyFloorCard(
     kicker,
     title: heading,
     body: `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${esc(t("story.brief.label"))}">${stageWhy(floor.stage.id)}${said}<span class="ui-kicker">${esc(t("storymap.goals"))}</span>${stageStars(floor.stage, "spire-rules")}</div>`,
+    note: "",
     actions: actions(
       readyButton(t("spire.brief.ready"), t("spire.brief.ready")),
     ),
