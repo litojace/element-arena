@@ -132,7 +132,10 @@ def painted(layer, name, place, other=None):
         return see_through(layer, sky)
     layer.for_the_pen()
     away = trail.haze(layer, air, None)
-    img = mix(trail.light(layer, air), rgb(air.haze), away)
+    img = trail.light(layer, air)
+    if air.sea:
+        img, _ = trail.paint_sea(layer, air, img)
+    img = mix(img, rgb(air.haze), away)
     ink = trail.pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
     solid = trail.melted(layer, air, trail.covered(layer, np.zeros(layer.shape, F)) * seen)  # as it was, unless the air says `melt`
     ink = ink * seen
