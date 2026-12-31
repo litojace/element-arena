@@ -51,7 +51,8 @@ export const CHAPTER_7_ROOF: Comic = {
               mood: "dizzy",
               moods: [{ at: 400, mood: "happy" }],
               tilt: 90,
-              spot: { x: 53.5, bottom: 14, height: 22 },
+              // As long lying down as it is tall beside Coilemur (the opening).
+              spot: { x: 56, bottom: 14, height: 31 },
               walkIn: { from: 26, at: 1000, ms: 1700, how: "pulled" },
             },
           ],

@@ -680,7 +680,7 @@ on a ground:
   nhưng thay đổi size nhân vật như vậy là messed up"). A figure's height
   comes from the depth it stands at, nothing else. A bubble that doesn't fit
   gets smaller lettering, more width or another place, never a smaller
-  champion (`tests/unit/story-comic-road.test.ts`).
+  champion (`tests/unit/story-comic-sizes.test.ts`).
 - **Check with a line.** Draw a line under the feet of each row at 3x, at
   the camera's resting place and along any walk, at 667x375, 852x393 and
   desktop (a backdrop can slide against the figures between shapes), and
