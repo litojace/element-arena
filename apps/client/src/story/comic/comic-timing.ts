@@ -22,6 +22,7 @@ import type {
   Facing,
   ThingInHand,
 } from "./comic-types";
+import { stoneTakes } from "./cast/stone-coat";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
 /** A panel with no camera of its own pushes in slowly. */
@@ -123,6 +124,8 @@ export function motionEnds(panel: ComicPanel) {
   for (const a of panel.actors) {
     if (a.leans) ends.push(a.leans.at + a.leans.ms);
     if (a.changes) ends.push(a.changes.at + a.changes.ms);
+    if (a.stone?.wakes !== undefined)
+      ends.push(a.stone.wakes + stoneTakes(a.stone.way));
     for (const s of [
       a.walkIn && { at: 0, ...a.walkIn },
       a.rise,

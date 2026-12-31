@@ -20,6 +20,7 @@ import type {
   RibbonTie,
   ThingInHand,
   WornGlasses,
+  WornStone,
 } from "./comic-types";
 import type { Stance } from "./figure-box";
 
@@ -35,6 +36,8 @@ export interface PoseOrder {
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
+  /** In the stone it sleeps in (ComicActor.stone). */
+  stone?: WornStone;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
   /** Its arms hang, side on (ComicActor.armsLow). */
@@ -100,11 +103,12 @@ export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
+  stone: undefined,
   light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || !!order.stars || inItsLight(order);
+  !!order.skin || !!order.stars || !!order.stone || inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -122,6 +126,7 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.stone ? JSON.stringify(p.stone) : "",
     p.emptyHands ? "empty-handed" : "",
     p.armsLow ? "arms-low" : "",
     p.bareHead ? "bare-headed" : "",

@@ -163,6 +163,7 @@ export const championRig =
           y: head.y - Math.cos(turn) * crown,
         };
       },
+      crestOn: () => rig.picture("flame"),
       underArm(image) {
         const { list } = rig.root;
         const arm = list.findIndex((part) =>

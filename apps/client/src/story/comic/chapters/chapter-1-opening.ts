@@ -14,7 +14,26 @@
  * the rig keeps Terradon's back crystal showing in its shell (as in a
  * fight), which read as a shard falling off it in a still panel.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor, StoneWay } from "../comic-types";
+
+// DRAFT: which way it wakes, for the owner to choose (goes once chosen).
+const WAY = (globalThis.localStorage?.getItem("zz-stone") ??
+  "crumbles") as StoneWay;
+
+/** Terradon asleep on the road, seen from where you come: in its stone it is
+ *  the boulder. The same sitting figure on every page. */
+const asleep = (
+  spot: ComicActor["spot"],
+  stone: Partial<ComicActor["stone"]> = {},
+): ComicActor => ({
+  who: "terradon",
+  pose: "sit",
+  facing: "left",
+  at: 2,
+  asleep: true,
+  stone: { way: WAY, ...stone },
+  spot,
+});
 
 export const CHAPTER_1_OPENING: Comic = {
   id: "ch1.opening",
@@ -50,8 +69,8 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: -3, y: 0, zoom: 1.07 },
             ms: 4000,
           },
-          props: [{ rock: 7, spot: { x: 66, bottom: 12, height: 36 } }],
           actors: [
+            asleep({ x: 66, bottom: 13, height: 31 }),
             {
               who: "you",
               pose: "idle",
@@ -116,8 +135,8 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 3600,
           },
           // The rock of the page before is still on the road ahead of you.
-          props: [{ rock: 7, spot: { x: 77, bottom: 19, height: 45 } }],
           actors: [
+            asleep({ x: 76, bottom: 20, height: 39 }),
             {
               who: "you",
               pose: "idle",
@@ -128,62 +147,79 @@ export const CHAPTER_1_OPENING: Comic = {
               spot: { x: 32, bottom: 20, height: 38 },
             },
           ],
+          sounds: [
+            {
+              text: "Zzz",
+              x: 83,
+              bottom: 56,
+              tilt: -8,
+              size: "soft",
+              at: 1700,
+              drift: true,
+            },
+          ],
           caption: "story.ch1.opening.came",
           captionAt: 500,
         },
       ],
     },
     {
-      // Panel 2 on its own page, wide: its caption (the rock) needs the
-      // panel's top, and Terradon's bubble sits beside its head, clear of it.
+      // Panel 2 on its own page, one shot, the whole of it in the frame: the
+      // caption lands on the rock; you poke it; and the rock is Terradon.
       id: "wake",
       panels: [
         {
-          // Panel 2 · close · 3 s: the boulder wakes; it is Terradon. The
-          // caption lands on the rock, which then talks.
-          backdrop: "vale-close",
+          backdrop: "vale-medium",
           width: 1,
-          ms: 3000,
-          // "A long, comfortable snore."
-          cues: [{ at: 1000, cue: "snore" }],
+          ms: 7400,
+          cues: [
+            // "A long, comfortable snore."
+            { at: 500, cue: "snore" },
+            { at: 2250, cue: "bonk", volume: 0.6 },
+            { at: 2330, cue: "pebbles" },
+            { at: 2850, cue: "stepStone" },
+            { at: 3500, cue: "patter" },
+            { at: 4300, cue: "settle" },
+            { at: 5700, cue: "snore" },
+          ],
           camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: -2, zoom: 1.1 },
-            ms: 2600,
+            from: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: -2, y: -1, zoom: 1.12 },
+            ms: 5000,
           },
           actors: [
+            asleep({ x: 60, bottom: 15, height: 54 }, { wakes: 2300 }),
             {
-              who: "terradon",
-              pose: "idle",
-              // Asleep the whole panel, eyes shut and content (the rig's
-              // happy face): it snores, and says "five more minutes" in
-              // its sleep. Never wide-eyed while it snores.
-              mood: "happy",
-              noShadow: "cut off",
-              spot: { x: 47, bottom: -40, height: 96 },
-            },
-            {
-              // Near: you at the left edge, mid-poke. The design asks for
-              // your paw alone; the rig has no arm apart from the champion,
-              // so you lean into the frame instead.
               who: "you",
-              pose: "basic",
-              at: 0.2,
+              pose: "idle",
               facing: "right",
-              moods: [{ at: 1500, mood: "listening" }],
-              noShadow: "cut off",
-              spot: { x: 4, bottom: -30, height: 80 },
-              beats: [{ at: 150, pose: "basic" }],
+              tag: true,
+              moods: [
+                { at: 2700, mood: "surprised" },
+                { at: 5200, mood: "listening" },
+              ],
+              spot: { x: 38, bottom: 13, height: 54 },
+              walkIn: { from: -26, ms: 1300 },
+              beats: [{ at: 2100, pose: "basic" }],
             },
           ],
           sounds: [
             {
               text: "Zzz",
-              x: 66,
-              bottom: 52,
+              x: 70,
+              bottom: 66,
               tilt: -10,
               size: "soft",
-              at: 1000,
+              at: 500,
+              drift: true,
+            },
+            {
+              text: "Zzz",
+              x: 71,
+              bottom: 64,
+              tilt: 8,
+              size: "soft",
+              at: 5700,
               drift: true,
             },
           ],
@@ -191,11 +227,10 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "terradon",
               line: "quips.terradon.fiveMore",
-              // Over Terradon's head, under the caption (the panel's top).
-              left: 22,
-              right: 22,
-              top: 23,
-              at: 1400,
+              left: 66,
+              right: 3,
+              top: 18,
+              at: 5200,
             },
           ],
           caption: "story.ch1.opening.blocked",
@@ -246,6 +281,8 @@ export const CHAPTER_1_OPENING: Comic = {
               spot: { x: 32, bottom: 6.4, height: 47 },
               rise: { at: 300, ms: 300 },
             },
+            // Behind you now, asleep through all of it.
+            asleep({ x: 91, bottom: 19, height: 27 }, { off: true }),
             {
               who: "you",
               pose: "idle",
@@ -255,7 +292,7 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 600, mood: "surprised" },
                 { at: 1700, mood: "listening" },
               ],
-              spot: { x: 80, bottom: 13, height: 31 },
+              spot: { x: 73, bottom: 13, height: 31 },
               // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
             },
@@ -329,6 +366,8 @@ export const CHAPTER_1_OPENING: Comic = {
               gaze: "left",
               spot: { x: 62, bottom: 14, height: 46 },
             },
+            // It sleeps on, a step behind.
+            asleep({ x: 88, bottom: 22, height: 34 }, { off: true }),
             {
               who: "you",
               pose: "idle",
@@ -379,10 +418,8 @@ export const CHAPTER_1_OPENING: Comic = {
             to: { x: 0, y: 0, zoom: 1.04 },
             ms: 2500,
           },
-          props: [
-            { rock: 7, soft: true, spot: { x: 18, bottom: 16, height: 34 } },
-          ],
           actors: [
+            asleep({ x: 18, bottom: 17, height: 40 }, { off: true }),
             {
               who: "wombolder",
               pose: "idle",

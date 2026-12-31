@@ -100,6 +100,18 @@ export interface ActorLeg {
   leap?: number;
 }
 
+/** How its stone comes off Terradon (cast/stone-coat): it breaks away, or
+ *  its plates slide back into its shell. */
+export type StoneWay = "crumbles" | "slides";
+/** Terradon asleep, curled up in stone: a boulder, to who doesn't know it. */
+export interface WornStone {
+  way: StoneWay;
+  /** You poke it at this ms of the panel, and it comes off. Unset: it stays. */
+  wakes?: number;
+  /** It is off already: what is left lies round its feet. */
+  off?: true;
+}
+
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
 export interface ThingInHand {
   picture: string;
@@ -170,6 +182,8 @@ export interface ComicActor {
   turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
+  /** Terradon in the stone it sleeps in: sitting, looking left. */
+  stone?: WornStone;
   /**
    * Without the piece it holds or the light round it: Duskveil while its
    * lantern hangs on a post. A champion in its own look, never "you" (whose

@@ -38,6 +38,7 @@ import { GUESTS, isGuest, roomOf } from "./cast";
 import { championRig } from "./cast/champion";
 import { championParts } from "./cast/champion-parts";
 import { withStars } from "./cast/seeing-stars";
+import { stonePictures, withStone } from "./cast/stone-coat";
 import { glassesPictures, withGlasses } from "./cast/sunglasses";
 import { loadPictures } from "./scenery/pictures";
 import { withThing } from "./cast/thing-in-hand";
@@ -209,10 +210,13 @@ function followShade(
   leaveShade(shade, f.aloft, f.ground === undefined ? f.alpha : 0, hop);
 }
 
-/** The pictures of what they have in hand, by name. */
+/** The pictures of what they have in hand and what covers them, by name. */
 async function thingsInHand(orders: readonly PoseOrder[]) {
   const pictures = await loadPictures(
-    orders.flatMap((o) => o.has?.picture ?? []),
+    orders.flatMap((o) => [
+      ...(o.has ? [o.has.picture] : []),
+      ...(o.stone ? stonePictures : []),
+    ]),
   );
   return new Map([...pictures].map(([name, p]) => [name, canvasOf(p)]));
 }
@@ -358,7 +362,10 @@ export class ComicRigGame {
     const dressed = order.glasses
       ? withGlasses(holding, order.glasses, this.worn)
       : holding;
-    const whole = order.stars ? withStars(dressed) : dressed;
+    const starry = order.stars ? withStars(dressed) : dressed;
+    const whole = order.stone
+      ? withStone(starry, order.stone, this.things)
+      : starry;
     return whole(this.scene, index * CAST_DEPTH, order);
   }
 
