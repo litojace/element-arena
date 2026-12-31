@@ -117,13 +117,14 @@ const diadem = (p: BodyPaint, view: BodyView) => {
       view,
       { ...DIADEM, color: SILVER },
       all([-52, 52, 84, 124], night, { flat: true }),
-    ) + put(moon, ...browOf(view), { turn: -24, sx: view === "side" ? 0.8 : 1 })
+    ) +
+    put(moon, ...browOf(view), { turn: -24, sx: view === "side" ? 0.62 : 0.8 })
   );
 };
-/** Where the middle of its brow is, a crescent's height over its band. */
+/** Where the crescent sits: its foot in the band, no higher than its shell. */
 const browOf = (view: BodyView) => {
   const { x, y } = spotOn(view, { ...DIADEM, x: 0, ry: 0 })(0);
-  return [x * 0.86, y - 8.4] as const;
+  return [x * 0.82, y - (view === "side" ? 2.8 : 5.6)] as const;
 };
 
 /** The moon's month along its rim: new, half, full and back. */
