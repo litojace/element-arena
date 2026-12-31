@@ -169,7 +169,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
       heap: GATHERED + (1 - GATHERED) * ease(Math.min(1, age / 420)),
       charge: storm.charge,
       apart: 1 - left,
-      alpha: 0.94,
+      alpha: 1,
       time: fx.reduced ? 0 : fx.time,
       root: storm.root,
     });
@@ -553,7 +553,7 @@ function windup(
     heap: GATHERED * ease(k),
     charge: k * 0.6,
     apart: 0.5 * (1 - k),
-    alpha: 0.94 * smoothstep(0, 0.5, k),
+    alpha: smoothstep(0, 0.5, k),
     time: fx.reduced ? 0 : now,
   });
   fx.glow(x, y - 30, 22 + k * 24, color, 0.3 + k * 0.4);
