@@ -2,10 +2,9 @@
 
 Film: `goodbye`, Coilemur vs Pyranda (`reels.ts` on `claude/council-reels-1`). Suggested time: Fri 1 Jan 2027, 5:40 PM PT.
 
-Checked against the film the owner chose, with the photo stops, passed by LEAD
-(`claude/council-reels-1-data`, 218f1a604, 27.7 s): `goodbye-instagram.mp4` md5
-`8d01b7d852ea49c57e1ab0c4c004732f`, `goodbye-tiktok.mp4` md5
-`662fb7259b299212e6de89ab9c6a9531`. The cover is frame 55 (1.83 s) of the first.
+**⏳ Đang sửa màu sân, chưa đăng bản cũ.** The third cut, with the photo stops the
+owner chose, has a filming fault: the court turns purple-pink from the knockout
+on. The texts and the cover's frame (55, 1.83 s) stay.
 
 Withdrawn, never send again (Instagram, then TikTok):
 
@@ -13,6 +12,8 @@ Withdrawn, never send again (Instagram, then TikTok):
   `bddc97320225912272fb3f6c239c1d29`
 - second cut: `4969b170f555c7acbd73d4ffede8edab`,
   `ada0e73744cb0819f7483ca113cb1778`
+- third cut: `8d01b7d852ea49c57e1ab0c4c004732f`,
+  `662fb7259b299212e6de89ab9c6a9531`
 
 ## Instagram caption
 
