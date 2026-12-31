@@ -272,7 +272,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.wardrobe": "Vestidor",
   "progress.journey.equip": "Equipar",
   "progress.journey.equipped": "Equipado",
-  "progress.journey.equipping": "Equipando…",
   "progress.journey.problem": "Problema",
   "progress.journey.equipFailed": "No se pudo equipar ese premio.",
 

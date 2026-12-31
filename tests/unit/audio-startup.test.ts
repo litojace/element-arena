@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
-import { PVP_SONGS } from "../../apps/client/src/music/pvp-song";
+import { SONGS } from "../../apps/client/src/music/song-turns";
 import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import type {
   ClipCall,
@@ -468,7 +468,7 @@ it("launch's warm-up never drops the song a match has asked for", async () => {
   expect(audio.decoded()).toEqual(
     expect.arrayContaining(["lobby", "raid", "victory"]),
   );
-  for (const duel of PVP_SONGS) expect(audio.decoded()).not.toContain(duel);
+  for (const duel of SONGS.pvp) expect(audio.decoded()).not.toContain(duel);
 });
 
 it("moving the music slider in a raid keeps the raid's song", async () => {

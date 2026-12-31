@@ -263,7 +263,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.wardrobe": "衣橱",
   "progress.journey.equip": "装备",
   "progress.journey.equipped": "已装备",
-  "progress.journey.equipping": "装备中…",
   "progress.journey.problem": "出了点问题",
   "progress.journey.equipFailed": "这个奖励没能装备上。",
 

@@ -35,6 +35,7 @@ import {
   watching,
 } from "../app/app-state";
 import { matchMusic } from "../battle-music";
+import { songOf } from "../music/song-turns";
 import { syncBattleLoop } from "../battle/battle-renderer";
 import { setPracticeEx, setSoloBriefing } from "../battle/battle-state";
 import { type Feature, featureLocked, unlockOf } from "../feature-unlocks";
@@ -648,7 +649,7 @@ export function renderMenu(revealSelection = false) {
   document.body.classList.remove("practice-active");
   // One tune for the whole hub: going between the Lobby and the Plaza
   // doesn't restart it (owner, 26 Nov 2026).
-  audio.setTheme("lobby");
+  audio.setTheme(songOf("lobby"));
   pwa.sync();
   const p = state?.players.find((p) => p.id === myId);
   const isRoom = !!p;

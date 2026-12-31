@@ -298,7 +298,7 @@ export const hub = {
   "hub.gift.waiting": "Today's gift is waiting in the Lobby: {gift}",
   "hub.honor": "👏 {from} said GG: +1 honor ({n})",
   "hub.honor.next":
-    "👏 {from} said GG: +1 honor ({n}) · {left} more for {coins} coins",
+    "👏 {from} said GG: +1 honor ({n}) · {left} more for [coins]{coins} coins[/coins]",
   "hub.honor.someone": "A player",
   "hub.achievement":
     "Achievement unlocked: {name}! Its title is yours to wear.",

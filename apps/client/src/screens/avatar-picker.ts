@@ -39,9 +39,8 @@ function avatarTile(a: Avatar, d: ProfileData, view: ProfileView) {
     return `<button type="button" class="pf-avatar is-locked" aria-label="${why}" title="${why}" data-profile-avatar-locked="${a.id}">${avatarImage(a.id)}<span class="pf-avatar-lock" aria-hidden="true">${menuIcon("lock")}</span></button>`;
   }
   const on = a.id === knownAvatar(d.avatar);
-  const busy = view.avatarBusy === a.id;
   const name = esc(shownBossWords(a.name));
-  return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${name}" title="${name}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}${on ? `<span class="pf-avatar-worn" aria-hidden="true">${menuIcon("check")}</span>` : ""}</button>`;
+  return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${name}" title="${name}" data-profile-avatar="${a.id}"${view.photoBusy ? " disabled" : ""}>${avatarImage(a.id)}${on ? `<span class="pf-avatar-worn" aria-hidden="true">${menuIcon("check")}</span>` : ""}</button>`;
 }
 
 /** What a shelf's heading says beside its name until a tap has an answer. */
@@ -85,10 +84,9 @@ function photoRow(d: ProfileData, view: ProfileView) {
   const mine = photoIdOf(d.avatar);
   if (!d.canUsePhoto)
     return `<p class="ui-note pf-photo-note">${t("players.photo.needAccount")}</p>`;
-  const busy = view.avatarBusy === "photo";
   const said =
     view.avatarStatus?.at === "photo"
       ? view.avatarStatus.text
       : t("players.photo.note");
-  return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note" role="status">${esc(said)}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "camera", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
+  return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note" role="status">${esc(said)}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "camera", disabled: view.photoBusy, attrs: { "data-profile-photo": true, "aria-busy": view.photoBusy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
 }

@@ -83,10 +83,10 @@ describe("a level-up", () => {
       )!,
     );
   it("brings its coins and the milestone's prize", () => {
-    expect(upTo(55)).toEqual(["+100 coins", "Prism frame"]);
+    expect(upTo(55)).toEqual(["[coins]+100 coins[/coins]", "Prism frame"]);
   });
   it("counts a milestone's coins once, with the level's", () => {
-    expect(upTo(70)).toEqual(["+1600 coins"]);
+    expect(upTo(70)).toEqual(["[coins]+1600 coins[/coins]"]);
   });
   // Until 22 Dec 2026 what a level opened was named in English everywhere.
   it("names what it opened in the player's language", () => {

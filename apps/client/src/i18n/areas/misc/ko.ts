@@ -107,7 +107,7 @@ const lines: Lines<typeof misc> = {
   "misc.rank.placed": "랭크 배치 완료: {rank}. {tier} 칭호는 영원히 내 거예요.",
   "misc.rank.newTier": "새 티어: {tier}! 칭호와 보호막을 받았어요.",
   "misc.rank.newTierCoins":
-    "새 티어: {tier}! 칭호, 코인 {coins}개, 보호막을 받았어요.",
+    "새 티어: {tier}! 칭호, [coins]코인 {coins}[/coins]개, 보호막을 받았어요.",
   "misc.rank.up": "랭크 업! 이제 {rank}예요.",
 
   "misc.share.lastStanding": "최후의 생존자!",

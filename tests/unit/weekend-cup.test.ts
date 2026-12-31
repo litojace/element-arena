@@ -123,7 +123,7 @@ describe("the news after a match", () => {
       champion: "voltkit",
     });
     expect(cupPrizeNews(e, "me", s)).toBe(
-      "Weekend Cup: #2 · +200 coins, +10 Void Shards",
+      "Weekend Cup: #2 · [coins]+200 coins[/coins], +10 Void Shards",
     );
     expect(cupPrizeNews(e, "me", s)).toBeNull();
     // Another account on this device hears its own.
@@ -135,7 +135,9 @@ describe("the news after a match", () => {
       shards: 0,
       champion: null,
     });
-    expect(cupPrizeNews(rest, "me", s)).toBe("Weekend Cup: #5 · +50 coins");
+    expect(cupPrizeNews(rest, "me", s)).toBe(
+      "Weekend Cup: #5 · [coins]+50 coins[/coins]",
+    );
     // 1st: the frame is yours too.
     const won = economy(undefined, {
       week: "2026-12-18",
@@ -145,7 +147,7 @@ describe("the news after a match", () => {
       champion: "voltkit",
     });
     expect(cupPrizeNews(won, "me", s)).toBe(
-      "Weekend Cup champ! +600 coins, +30 Void Shards, and the Cup frame is yours",
+      "Weekend Cup champ! [coins]+600 coins[/coins], +30 Void Shards, and the Cup frame is yours",
     );
     expect(cupPrizeNews(economy(), "me", s)).toBeNull();
   });

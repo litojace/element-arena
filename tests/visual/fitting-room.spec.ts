@@ -308,14 +308,16 @@ for (const size of [SIZES[0], SIZES[3]])
           '[data-fit-to-wardrobe="cindrake-blue-flame"]:not([data-fit-to-wardrobe-equip])',
         ),
       ).toBeVisible();
-      expect(await calls(page)).toEqual([
-        ["buy", "cindrake-blue-flame", 1360],
-        ["buy", "cindrake-blue-flame", 1360],
-        [
-          "equip",
-          { champion: "cindrake", skin: "cindrake-blue-flame", stage: 1 },
-        ],
-      ]);
+      await expect
+        .poll(() => calls(page))
+        .toEqual([
+          ["buy", "cindrake-blue-flame", 1360],
+          ["buy", "cindrake-blue-flame", 1360],
+          [
+            "equip",
+            { champion: "cindrake", skin: "cindrake-blue-flame", stage: 1 },
+          ],
+        ]);
       await snap(page, info, `fitting-room-bought-${size.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -366,11 +368,13 @@ test("the Wardrobe: try several things, then Equip once or Revert", async ({
   expect(
     await page.evaluate(() => !!document.activeElement?.closest(".fit-room")),
   ).toBe(true);
-  expect(await calls(page)).toEqual([
-    ["equip", { champion: "voltkit", skin: "voltkit-midnight", stage: 1 }],
-    ["look", { slot: "aura", item: "galaxy-aura" }],
-    ["look", { slot: "entrance", item: "candy-entrance" }],
-  ]);
+  await expect
+    .poll(() => calls(page))
+    .toEqual([
+      ["equip", { champion: "voltkit", skin: "voltkit-midnight", stage: 1 }],
+      ["look", { slot: "aura", item: "galaxy-aura" }],
+      ["look", { slot: "entrance", item: "candy-entrance" }],
+    ]);
   await expect(page.locator(".ui-panel-foot")).toContainText("No changes");
   await expect(page.locator('[data-fit-slot="aura"]')).toContainText(
     "Nebula aura",
