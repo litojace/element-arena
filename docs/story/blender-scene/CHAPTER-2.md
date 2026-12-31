@@ -10,19 +10,19 @@ yes.
 "Panels" counts the panels that name the backdrop in `story/comic/chapters/`
 (one that takes its page's backdrop over is not counted).
 
-| Order | Place             | Pictures                                                              | Backdrops that use them                                              | Panels | State |
-| ----- | ----------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----- |
-| 1     | The Wreck         | shallows-wreck, -far-wreck, -clouds                                   | wreck (-clouds: every daytime place)                                 | 10     | ready |
-| 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                           | marsh, seedlings                                                     | 10     | ready |
-| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat          | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | todo  |
-| 4     | The dock's end    | shallows-dock-end                                                     | dock-end, flats (-ebb alone)                                         | 5      | todo  |
-| 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell, -glow | wide, evening                                                        | 2      | todo  |
-| 6     | The idol's foot   | shallows-throne, -dusk-open                                           | throne                                                               | 4      | todo  |
-| 7     | Lagoon Court      | shallows-court, -island, -return, -dusk-court                         | court, island, island-rising, island-tide                            | 7      | todo  |
-| 8     | The frozen pool   | shallows-pool, -reed                                                  | pool                                                                 | 2      | todo  |
-| 9     | The road, the rim | shallows-road, -road-ice, -below, -rim, -rim-front                    | road, below, below-close, rim                                        | 4      | todo  |
-| 10    | The idol by night | shallows-idol-steps, -idol-top, -night, -lantern                      | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | todo  |
-| 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft   | flooded-close, court-close, rim                                      | 3      | todo  |
+| Order | Place             | Pictures                                                            | Backdrops that use them                                              | Panels | State |
+| ----- | ----------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----- |
+| 1     | The Wreck         | shallows-wreck, -far-wreck, -clouds                                 | wreck (-clouds: every daytime place)                                 | 10     | ready |
+| 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                         | marsh, seedlings                                                     | 10     | ready |
+| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat        | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | built |
+| 4     | The dock's end    | shallows-dock-end                                                   | dock-end, flats (-ebb alone)                                         | 5      | built |
+| 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell      | wide, evening                                                        | 2      | built |
+| 6     | The idol's foot   | shallows-throne, -dusk-open                                         | throne                                                               | 4      | built |
+| 7     | Lagoon Court      | shallows-court, -island, -return, -dusk-court                       | court, island, island-rising, island-tide                            | 7      | built |
+| 8     | The frozen pool   | shallows-pool, -reed                                                | pool                                                                 | 2      | built |
+| 9     | The road, the rim | shallows-road, -road-ice, -below, -rim, -rim-front                  | road, below, below-close, rim                                        | 4      | built |
+| 10    | The idol by night | shallows-idol-steps, -idol-top, -night                              | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | built |
+| 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft | flooded-close, court-close, rim                                      | 3      | built |
 
 Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,
 `-column`, `-boat`, `-afloat`, `-pearls` and so on) stay as the game draws them
@@ -86,3 +86,25 @@ shallows-dusk,shallows-marsh`: lightness 0.59 against today's 0.54 at body
 height and 0.62 against 0.51 at the feet; fine detail 0.052 against 0.033 and
 0.020 against 0.018 (the reeds are darker than today's). The picture for
 approval: `ch2-marsh-truoc-sau.jpg`.
+
+## The other places, as built
+
+Every foot is where `shallows-ground.ts` says it is; what follows is how each is
+made and what to know before changing it. (What was checked in the panels is
+added below, place by place.)
+
+| Place             | Folder in `scripts/comic-blender/`                                          | Read first                                                                                                                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Driftdock, close  | `driftdock/`, `shallows_tide/`, `shallows_sky/`                             | The bakery's boat is a picture of its own over the dock (box 2244 to 2644): keep it whole inside that box, and let the bakery light it though it is hidden there.                                                                                             |
+| The dock's end    | `driftdock/end.py`                                                          | Planks stop at 1972; the corner post, nearer than they are, stands on 1.5.                                                                                                                                                                                    |
+| Wide, evening     | `driftdock_wide/`, `driftdock_evening/`, `shallows_nightfall/`              | The ladder, the bell's arm and the bell are pictures at the left edge.                                                                                                                                                                                        |
+| The idol's foot   | `idol_foot/`, `causeway.py`, `shallows_open_sky/`                           | The paving ends on 20.5, its front edge on 7.5; no second idol out at sea.                                                                                                                                                                                    |
+| Lagoon Court      | `lagoon_court/`, `drifts.py`, `paved.py`, `ruins.py`, `shallows_court_sky/` | The returning tide (`tide.py`) is the water alone, laid over the island's picture.                                                                                                                                                                            |
+| The frozen pool   | `frozen_pool/`, `ice.py`                                                    | The ice has no pen: the pen inks all that lies low and far.                                                                                                                                                                                                   |
+| The road          | `broken_road/`, `causeway.py`, `ice.py`                                     | The ice is laid over the road: thin plates, or its hidden sides show.                                                                                                                                                                                         |
+| From the wall     | `court_from_above/`, `court_rim/`                                           | Looks down 41 degrees; the star's middle at (1800, row 408), half as wide as 417.                                                                                                                                                                             |
+| The idol by night | `shallows_moon.py`, `shallows_night/`, `idol_landing/`, `idol_roof/`        | The moon shows at (1204, row 213). Its lamp has no reflection: its road on the water is painted under the moon we see. The Gardens' lanterns hang where `shallows-lanterns.ts` lights them. The roof is `shallows-keep.ts`'s, 100 of its units to 1.083 here. |
+| Soft copies       | `SOFT` in each `pictures.py`                                                | Blurred as today's: 14, but the flood 7 and the dock 9.                                                                                                                                                                                                       |
+
+Kept as the game draws them: `shallows-glow` and `shallows-lantern`, light and
+no scenery.
