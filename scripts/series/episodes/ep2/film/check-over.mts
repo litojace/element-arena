@@ -14,6 +14,7 @@ import { labelOf } from "../plan/shots";
 import { timedShots } from "../plan/timed";
 import { askedNumbers } from "./asked-numbers";
 import { followFrames } from "./follow-frames";
+import { isMeant } from "./swaps-that-are-meant";
 
 const args = process.argv.slice(2),
   flag = args.indexOf("--every"),
@@ -59,7 +60,9 @@ await withServer(async () => {
       console.log(
         `LOOSE  ${label}, ${whose}'s shadow without ${whose}: ${seconds(frames[0])} to ${seconds(frames.at(-1)!)} s`,
       );
-    const swaps = swapsIn(orders);
+    const swaps = swapsIn(orders).filter(
+      (it) => !isMeant(shot.number, it, (it.frame * every) / FPS),
+    );
     swapped += swaps.length;
     for (const { frame, comes, past, share } of swaps)
       console.log(

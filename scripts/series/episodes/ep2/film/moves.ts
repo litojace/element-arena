@@ -116,7 +116,7 @@ const PACES = {
   scurry: { step: 14, reach: 6.6, rises: 1.6, lifts: 4, leans: -9 },
 } as const;
 /** Behind a box it pushes at a run: each step ends short of it. */
-export const BEHIND_THE_BOX = { reach: 5 } as const;
+export const BEHIND_THE_BOX = { reach: 4.7 } as const;
 /** One on its way at `t`: where along, and what its body does. */
 export function walks(id: Armed, walk: Walk, t: number) {
   const { from, to, start, end, facing, pace = "walk", tall = 1 } = walk,
