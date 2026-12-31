@@ -223,6 +223,15 @@ The fixed standard from episode 3 on (the LEAD, December 30, 2026, PT), measured
 
 **What lies over what,** in profile, nearest to us first: near mitt or paw, near cuff and sleeve, collar, coat, near leg and foot, tail, far leg and foot. Wings and moss lie over the coat. A paw that is up brings its sleeve over the collar.
 
+## Things have models
+
+Settled by the owner and the LEAD (December 30, 2026, PT): a prop library in Blender. **Every thing that is held, thrown, falls, turns, lies down, is opened or is seen from more than one angle gets one 3D model, made before its scene is drafted.** Flat and living things don't: paper, flame, bubble, ink, water; nor what only stands far back and is seen from one side. Episode 1 is closed; in episode 2 only the spoon changes; from episode 3 on it holds.
+
+1. **One thing, one model,** for all episodes. The drawing follows it: how long, how thick, which side one sees, where it touches.
+2. **The list comes first.** From episode 5 on every picture-by-picture page opens with a list of all things, so that the Blender desk can start before anything is drawn (the form is under "Picture by picture"). Episodes 3 and 4: [things-episodes-3-and-4.md](things-episodes-3-and-4.md).
+3. **States belong to the model:** shut and open, full and bitten, whole and crumpled.
+4. **The council's look:** lay the drawing beside the model at the first picture, at each change of angle and at rest.
+
 ## Marks grow with what makes them
 
 The owner's rule (December 30, 2026, PT), after the box's track in episode 2's draft 1 (30, 31, 33, 36), which the lead and this council had both missed. It goes for every track, print, skid, crumb, drip and pushed heap, on table, floor, wall and snow:
@@ -321,6 +330,18 @@ And one line per shot:
 
 ```text
 shot  starts  long  camera  in_picture  why  stranger_thinks
+```
+
+From episode 5 on, two more for the things. At the top of the page, one line per thing:
+
+```text
+thing  first_shot  what_is_done_with_it  angles  states  model (yes, has one, no: why)
+```
+
+And in every shot a "Things" part, one line per thing in the picture:
+
+```text
+shot  at  thing  state  who_holds_it (paw, or what it lies on)  angle (the side we see, how it is tipped)
 ```
 
 And one line per act (`continuity/epN-wants.tsv`; `check.py` holds it to the table):
