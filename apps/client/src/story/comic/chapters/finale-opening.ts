@@ -45,8 +45,11 @@ const asleepOn = (on: PanelSpot, facing: Facing): ComicActor => ({
   },
 });
 
+/** The first shot's front row: low, so that Cindrake's shout has room above. */
+const ROW = 14.5;
+
 /** Where Terradon sits in the first shot, and close by it. */
-const FAR_ROCK = { x: FIRST.props![0].spot.x, bottom: 17, height: 31 };
+const FAR_ROCK = { x: FIRST.props![0].spot.x, bottom: ROW, height: 31 };
 const ROCK = { x: 57, bottom: 3, height: 46 };
 
 /** An Echo of T1's seven, standing up in the road, wincing. */
@@ -214,7 +217,7 @@ export const FINALE_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               // Its own size, flame and all, as in a match: the shout gives way.
-              spot: { x: 16.5, bottom: 14.5, height: 31 },
+              spot: { x: 16.5, bottom: ROW, height: 31 },
               // Round to the crowd, to tell them.
               turns: [{ at: 2500, facing: "left" }],
               beats: [{ at: 2800, pose: "basic" }],
@@ -224,7 +227,7 @@ export const FINALE_OPENING: Comic = {
               who: "voltkit",
               pose: "idle",
               facing: "right",
-              spot: { x: 46, bottom: 17, height: 28 },
+              spot: { x: 46, bottom: ROW, height: 28 },
               turns: [{ at: 3400, facing: "left" }],
               // It has been still for four whole seconds.
               beats: [
@@ -238,7 +241,7 @@ export const FINALE_OPENING: Comic = {
               facing: "right",
               tag: true,
               // A step on from there: Cindrake's shout goes beside its ears.
-              spot: { ...FIRST_SPOT, x: FIRST_SPOT.x + 4 },
+              spot: { ...FIRST_SPOT, x: FIRST_SPOT.x + 4, bottom: ROW },
               beats: [{ at: 1200, pose: "blink" }],
             },
           ],
