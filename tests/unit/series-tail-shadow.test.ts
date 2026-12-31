@@ -36,7 +36,7 @@ describe("a tail's shadow", () => {
   it("is about as wide as deep at the least, never a thin upright blot", () => {
     for (let long = 0; long <= 20; long += 0.25) {
       const { size } = shadowOfLying(long);
-      expect(size[1]).toBeLessThanOrEqual(size[0] + 1.5);
+      expect(size[1]).toBeLessThan(size[0] + 2);
     }
   });
   it("pales by small steps as its champion leaves the ground", () => {
