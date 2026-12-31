@@ -12,6 +12,8 @@ import type { Pt } from "../ultimate-fx/solids";
 
 /** Most screens of pools' sprites a frame, both layers: the two widest kits'. */
 export const FLOOR_SCREENS = 1.5;
+/** And with more fighters than two, whose pools are one layer. */
+const CROWD_SCREENS = 0.45;
 /** Fighters whose light keeps both layers. */
 const WHOLE_KITS = 2;
 /** For so long after its last light a fighter still counts as lighting (ms):
@@ -22,7 +24,7 @@ const LAYER_GOES = 260,
   LAYER_COMES = 600;
 /** The thinning works its way up from the faintest light to a full one over
  * this long (ms), so each takes several frames to go. */
-const THINS = 600;
+const THINS = 1000;
 /** The player's own light is worth more than any other's (at most 1). */
 const OWN = 2;
 
@@ -78,7 +80,10 @@ class FloorBudget {
     for (const [id, last] of this.kits)
       if (now - last > COUNTS_ON) this.kits.delete(id);
     const crowd = this.kits.size > WHOLE_KITS,
-      least = leastWorth(this.asked, FLOOR_SCREENS);
+      least = leastWorth(
+        this.asked,
+        CROWD_SCREENS + (FLOOR_SCREENS - CROWD_SCREENS) * this.second,
+      );
     this.second = approach(
       this.second,
       crowd ? 0 : 1,
