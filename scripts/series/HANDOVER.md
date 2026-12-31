@@ -218,8 +218,9 @@ Left to right as seen. L and R: which way they face; F: to us.
 
 The bag goes along all the way: down beside the table in the ember scene,
 carried on the road, put down whenever Pyranda needs both paws. One chestnut
-stays on the table. The chestnut in Pyranda's paw is part of its own look in
-the game.
+stays on the table. Every chestnut is the size of those in the bag, in the
+paw, in the air and on the table: `props/nut-size.ts` is the only place that
+sizes one (`tests/unit/series-nut-size.test.ts`).
 
 ## Film a piece again
 
