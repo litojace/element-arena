@@ -75,8 +75,6 @@ export interface FlightPlan {
   /** The story opens: the flight starts inside the clouds, and stays there
    *  while this fetches the first page. */
   arriving?: () => Promise<unknown>;
-  /** The new page can be seen, and pressed, from here on. */
-  seen?(): void;
   /** Ends a wait that began before this flight (tooLong). */
   limit?: Promise<void>;
   /** Changes the page; resolves once what is new can show whole. */
@@ -331,7 +329,6 @@ export function flyThroughClouds(plan: FlightPlan): Flight {
     if (over) return;
     layer.classList.remove("is-behind-clouds");
     blind = false;
-    plan.seen?.();
     // Its first painting costs a frame or two: still behind the clouds.
     await frame();
     await frame();
