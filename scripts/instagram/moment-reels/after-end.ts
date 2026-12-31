@@ -3,7 +3,9 @@
  * putting anyone at rest, and a film shows the break as play so that no
  * round's card covers it: left as they are, the fighters would run on the
  * spot to the last frame. Here they stand, and the winner cheers, as in the
- * game's own break (film-patches.ts).
+ * game's own break (film-patches.ts). The round's clock stands too: shown as
+ * play, the break's three seconds would have the closing ring's red over the
+ * whole court.
  */
 type Snap = Record<string, any>;
 
@@ -24,6 +26,8 @@ export const restAfter = (snaps: Snap[], end: number): Snap[] =>
       ? snap
       : {
           ...snap,
+          remaining: snaps[end - 1].remaining,
+          overtime: snaps[end - 1].overtime,
           players: snap.players.map(atRest),
           cheers: snap.roundWinner ?? snap.winner ?? undefined,
         },

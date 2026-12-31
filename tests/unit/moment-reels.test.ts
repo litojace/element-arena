@@ -46,7 +46,7 @@ import {
   stillMoving,
 } from "../../scripts/instagram/moment-reels/after-end";
 import { bodyIn, liftOf } from "../../scripts/instagram/moment-reels/clear";
-import { RULES } from "../../packages/shared/src/index";
+import { RULES, ringRadius } from "../../packages/shared/src/index";
 import { cuesOf } from "../../scripts/instagram/moment-reels/cues";
 import { songFrom } from "../../scripts/instagram/moment-reels/songs";
 import { KEEP } from "../../scripts/instagram/reel-page";
@@ -364,6 +364,15 @@ describe("after the last blow", () => {
       "a in snapshot 1",
       "a in snapshot 2",
     ]);
+  });
+  it("keeps the round's clock: the break's short one would close the ring", () => {
+    const clocked = snaps.map((s, i) => ({
+      ...s,
+      remaining: i ? 3 - i : 166,
+      overtime: false,
+    }));
+    for (const { remaining, overtime } of restAfter(clocked, 1))
+      expect(ringRadius(remaining, overtime)).toBeNull();
   });
   it("puts everyone at rest and has the winner cheer, never before", () => {
     const rested = restAfter(snaps, 1);
