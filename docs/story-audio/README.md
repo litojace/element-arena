@@ -84,7 +84,7 @@ Checked by computer: the tune's note is the strongest on the first beat of each 
 
 | At the default sliders, measured as the films are | LUFS           |
 | ------------------------------------------------- | -------------- |
-| Side B of the first film, before its 9 dB         | −34.0          |
+| Side B's opening comic, before its 9 dB           | −33.7          |
 | The same opening in the game                      | −34.2          |
 | This comic in the game                            | −35.2          |
 | The tune alone, calm; trouble                     | −40.6; −43.3   |
