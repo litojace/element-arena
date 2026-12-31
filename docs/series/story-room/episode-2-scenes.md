@@ -441,3 +441,16 @@ Seen again picture by picture in round 3. Up to clip 8.55 it is right: Cindrake'
 **Mend, the owner's own idea:** Cindrake stays back, on the spot where it nibbled, turns there and lands there; the spoon stays where it lies. A strip of white table and the spoon's shadow show between feet and spoon, in 45, 46 and 47 alike. Its paw must still reach the piece on the cake, and it bends for the spoon in 47. Not a step to the right: there is the table's corner.
 
 **Also a must, from the owner:** the lying spoon itself. Its handle comes down and its end touches the table; now it is one straight, level thing. To check when scenes 7 and 8 come: bowl's belly and handle's end on the table, darkest shadow at both, the same spoon in 45, 46 and 47, and Cindrake's feet behind it.
+
+## The spoon of episode 2: approved by the owner (told by the LEAD, December 30, 2026, PT)
+
+The model is the Blender desk's, `80b3d3933`: `scripts/series/renders/spoon/turns.jpg` (every side) and `old-new.jpg` (shots 52, 37, 42, 45, 54). Every spoon in scenes 2 to 12 is held against it. **Scenes 2 to 6 are filmed again for the spoon only; nothing else in them is judged.** Where the spoon is, shot by shot: `docs/series/episode-2-spoon-shots.md` on the film's branch.
+
+What to look for, picture by picture:
+
+- **One piece:** the bowl grows into the neck without a seam, the handle is thin at the neck and thick and round at its end. No round knob, no straight stick.
+- **One length and one thickness** in the paw, in the air, stuck and lying; shorter only when it is tipped toward us or away.
+- **The side fits the turn:** open side with rim, narrow side, or closed back with grain; never a jump from one to the other.
+- **In the paw** the handle runs through the closed paw and its end comes out below.
+- **Cream:** full, bitten with two teeth, a dab, gone, in this order; at the mouth the open side is the eater's and we see the back.
+- **At rest:** the belly of the bowl and the end of the handle on the table, a little air under the neck, shadow darkest at the two points.
