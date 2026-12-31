@@ -1,4 +1,5 @@
 /** The bag of chestnuts put down, and one nut that rolled out of it. */
+import { airShadow } from "../kitchen/air-shadow";
 import type { Picture } from "../../../engine/paint";
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { paintChestnuts, paintOneNut } from "../../../props/chestnuts";
@@ -22,6 +23,7 @@ export async function paintBagAlone() {
     (art: typeof bag, shadow: InRoom["shadow"]) =>
     (at: Place): InRoom => ({
       ...{ at, shadow, lights: [] },
+      throws: airShadow(at, shadow),
       surfaces: (lens) => [standing(lens, art, at)],
     });
   return { bag: stands(bag, [30, 20]), nut: stands(nut, [13, 8]) };

@@ -1,12 +1,12 @@
 /** Pyranda's chestnut on fire, in its paw and in the air: the game's fire of
  *  coals, which rises, lags behind each swing, and streams back along the way
  *  it flies. */
+import { groundUnder } from "../kitchen/ground-under";
 import { newCanvas, put } from "../../../engine/paint";
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { mix } from "../../../engine/time";
 import { paintOneNut } from "../../../props/chestnuts";
 import { breathes } from "../../../props/fire/flames";
-import { BENCH } from "../kitchen-map";
 import { paintFireTrail, type TrailLook } from "../kitchen/fire-trail";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
@@ -55,13 +55,7 @@ function trailArt(lens: Lens, at: Place, look: TrailLook) {
   ];
 }
 /** What is right under a place: the bench's top, or the floor. */
-const under = ({ x, y }: Place): Place => ({
-  ...{ x, y },
-  up:
-    x > BENCH.left && x < BENCH.right && y > BENCH.back && y < BENCH.front
-      ? BENCH.tall
-      : 0,
-});
+const under = (at: Place): Place => ({ ...at, up: groundUnder(at) });
 /** Where it came from in the picture, as a turn from straight up. */
 function backAt(lens: Lens, at: Place, { flies }: Burning) {
   if (!flies) return 0;
