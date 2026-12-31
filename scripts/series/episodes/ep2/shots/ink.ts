@@ -66,7 +66,7 @@ const turnedAway = (when: "first" | "then"): Actor[] => [
     ...{ at: AT_THE_WALL.cindrake[when], tail: TAILS.low, flame: SHRUNK },
     // (From behind, its right paw is on our right.)
     arms: both(FRONT.hangs, SPOON_HANGS.arms[0].bones),
-    spoon: { arm: "armR", turn: -SPOON_HANGS.spoon.turn },
+    spoon: { arm: "armR", turn: -SPOON_HANGS.spoon.turn, roll: 180 },
   },
 ];
 /** (Wide enough for all eight to be counted.) */
@@ -195,7 +195,7 @@ const theEnd = {
       ...{ at: LAST_PLACE, tail: { bends: [-22, -6, 14, 44, 70] } },
       // (Its right paw: from behind, the one on the right.)
       arms: both(FRONT.hangs, SPOON_HANGS.arms[0].bones),
-      spoon: { arm: "armR", turn: 150 },
+      spoon: { arm: "armR", turn: 150, roll: 180 },
     },
   ].map((it) => burning(TINY, 1.4)(it as Actor)),
   over: theEye,

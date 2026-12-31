@@ -13,6 +13,7 @@ import { put } from "../../../engine/paint";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import { spoonPicture } from "./spoon-picture";
+import { upToTheLips, viewToMouth, type Eaten } from "./spoon-to-mouth";
 
 export interface HeldSpoon {
   arm: ArmPart;
@@ -23,6 +24,8 @@ export interface HeldSpoon {
   /** Rolled about its handle, in degrees: 0 its open side to us, 180 its back
    *  (props/spoon-view.ts). */
   roll?: number;
+  /** On its way to its holder's mouth, or in it. */
+  eaten?: Eaten;
   /** That paw is raised before its own head, from the side. */
   beforeHead?: boolean;
 }
@@ -62,17 +65,22 @@ export function holdSpoon(
   if (!pose) throw new Error(`${p.id}: no ${held.arm} to hold the spoon`);
   const { c } = studio,
     { paw } = bendArm(studio, p, pose),
-    { turn, roll } = held;
+    { turn, roll, eaten } = held,
+    view = eaten?.near
+      ? viewToMouth(studio, p, paw, held, eaten)
+      : { turn, roll };
   const laid =
     (cake?: InTheBowl): Draw =>
     (on) => {
       on.save();
       on.translate(paw.x, paw.y);
       on.scale(p.tall / 100, p.tall / 100);
-      put(on, spoonPicture({ turn, roll }, cake));
+      put(on, spoonPicture(view, cake));
       on.restore();
     };
-  laid(held.cake)(c);
+  const all = () => laid(held.cake)(c);
+  if (eaten?.into) upToTheLips(c, studio, p, paw, all);
+  else all();
   // The forearm again, over the handle its paw is closed round.
   drawWithin(
     c,

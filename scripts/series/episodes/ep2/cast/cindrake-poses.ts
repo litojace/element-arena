@@ -17,7 +17,7 @@ const RAISED = { upper: 74, fore: 118 } as const;
 /** Its paw has no strength left: the spoon hangs from it. */
 export const SPOON_HANGS = {
   arms: both({ upper: 34, fore: 30 }, belly),
-  spoon: { arm: "armL", turn: -158 },
+  spoon: { arm: "armL", turn: -158, cake: "dab" },
 } satisfies Partial<Actor>;
 /** What it has seen up there takes the wind out of its flame. */
 export const SHRUNK = 0.67;

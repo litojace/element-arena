@@ -144,6 +144,8 @@ function hopsDown(t: number): Partial<Actor> {
           spoon: {
             ...HANGS_FROM.spoon,
             turn: mix(-96, HANGS_FROM.spoon.turn, ease(t, TAKES.has, HOP.from)),
+            // (It lay with its open side up.)
+            roll: 80 * (1 - ease(t, TAKES.has, TAKES.has + 0.2)),
           },
         }
       : {}),
@@ -616,7 +618,7 @@ const wayTooMany: Motion = {
         t,
         at.bite,
         { arms, turn: rest, cake: "bitten" },
-        { arms, turn: rest },
+        { arms, turn: rest, cake: "dab" },
       ),
       sinks = ease(t, at.stops + 0.08, at.still),
       stunned = t > at.stops,

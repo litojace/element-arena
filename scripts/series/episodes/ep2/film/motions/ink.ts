@@ -66,7 +66,7 @@ const alongTheWall: Motion = {
     cindrake: {
       ...comesOut("cindrake", t),
       ...(t >= COMES_OUT.cindrake.start && t < COMES_OUT.cindrake.end
-        ? { flame: SHRUNK, spoon: { arm: "armR", turn: 118 } }
+        ? { flame: SHRUNK, spoon: { arm: "armR", turn: 118, cake: "dab" } }
         : {}),
     },
     voltkit: { ...comesOut("voltkit", t), floured: PATTED },

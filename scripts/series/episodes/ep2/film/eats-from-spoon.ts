@@ -6,6 +6,7 @@
  */
 import { both, FRONT } from "../../../engine/arm-poses";
 import { ease, mix } from "../../../engine/time";
+import type { Mouth } from "../../../engine/talking-heads";
 import type { Actor } from "../cast/actors";
 import type { HeldSpoon } from "../cast/spoon";
 import { armsThrough } from "./moves";
@@ -25,11 +26,17 @@ interface Around {
   turn: number;
   cake?: HeldSpoon["cake"];
 }
-const TO_ITS_MOUTH = { paw: { upper: 54, fore: 98 }, turn: 54 } as const;
+const TO_ITS_MOUTH = { paw: { upper: 50, fore: 160 } } as const;
 
+/** Seconds its bowl takes to come out of the mouth, before the paw goes. */
+const SLIDES = 0.1;
 /** How far it is to its mouth and back, 0 to 1. */
 const atMouth = (t: number, { up, there, leaves, back }: Bite) =>
-  ease(t, up, there) * (1 - ease(t, leaves, back));
+  ease(t, up, there) * (1 - ease(t, leaves + SLIDES * 0.8, back));
+
+/** How far its bowl is in it: in as the mouth closes, out as the paw leaves. */
+const inMouth = (t: number, { there, closes, leaves }: Bite) =>
+  ease(t, there - 0.02, closes) * (1 - ease(t, leaves, leaves + SLIDES));
 
 /** What of an actor eats, from `before` to `after`. */
 export function eatsFromSpoon(
@@ -40,16 +47,12 @@ export function eatsFromSpoon(
 ) {
   const near = atMouth(t, bite),
     now = t < bite.closes ? before : after,
-    opens = mix(bite.up, bite.there, 0.4);
+    opens = mix(bite.up, bite.there, 0.4),
+    mouth: Mouth = t > opens && t < bite.closes ? "agape" : "shut";
   return {
     near,
-    ...(t < bite.back
-      ? {
-          mouth: (t > opens && t < bite.closes
-            ? "agape"
-            : "shut") as Actor["mouth"],
-        }
-      : {}),
+    // (Told twice, since a still's open mouth says something: film/life.ts.)
+    ...(t < bite.back ? { mouth, whenQuiet: mouth } : {}),
     arms: armsThrough(
       [
         { at: -1, arms: before.arms },
@@ -67,10 +70,9 @@ export function eatsFromSpoon(
     ),
     spoon: {
       arm: "armL",
-      turn: mix(now.turn, TO_ITS_MOUTH.turn, near),
+      turn: now.turn,
       cake: now.cake,
-      // (Its back to us from half way on, there and back.)
-      roll: 180 * ease(near, 0.35, 0.95),
+      eaten: { near, into: inMouth(t, bite) },
     } satisfies HeldSpoon,
   };
 }
