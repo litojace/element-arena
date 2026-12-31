@@ -13,6 +13,7 @@ import world_noise as wn
 
 EYE = 5.0           # how high the eye is over the clouds
 CLEAR = 1.4         # their floor under their tops, in heaps
+HOLLOW = "#8d84a4"  # the floor's color: the shade between two heaps
 NEARER = 0.87        # its far edge, before the last heaps
 
 
@@ -59,8 +60,10 @@ def floor(camera, first, bottom):
         away, k = half_a_heap(camera, row)
         rows.append([(*camera.spot(unit, away), -CLEAR * k) for unit in (-1500, 1800, 5100)])
     away, _ = half_a_heap(camera, camera.horizon + first * NEARER)  # its far edge stands up to the eye line
-    rows.insert(0, [(*camera.spot(unit, away), camera.eye * 0.75) for unit in (-1500, 1800, 5100)])
-    kit.stand(kit.Shape("cloud-floor", 1).use(cloudsea.cotton()).sheet([r[::-1] for r in rows]).mesh(), (0, 0, 0), index=CLOUDSEA)
+    edge = [[(*camera.spot(unit, away), camera.eye * 0.75) for unit in (-1500, 1800, 5100)], rows[0]]
+    s = kit.Shape("cloud-floor", 1).use(cloudsea.cotton()).sheet([r[::-1] for r in edge])
+    s.use(kit.hue(HOLLOW, rough=1, worn=0, vary=0)).sheet([r[::-1] for r in rows])
+    kit.stand(s.mesh(), (0, 0, 0), index=CLOUDSEA)
 
 
 def lay(camera, bottom=985, first=9, seed=700):

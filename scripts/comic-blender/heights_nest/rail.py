@@ -26,7 +26,7 @@ def uprights():
         yield 0.965 * RX * math.cos(a), 0.965 * RY * math.sin(a), i % EVERY == 0
 
 
-def stand(lit):
+def stand(lit, shine_out=True):
     s = Shape("rail")
     spots = list(uprights())
     line = lambda z, k=1.0: [(x * k, y * k, z) for x, y, _ in spots]
@@ -47,6 +47,6 @@ def stand(lit):
         s.lathe([(0.020 * big, 0), (0.024 * big, 0.008), (0.012 * big, 0.018)], 14, (x, y, high + 0.014))
         r = 0.040 * big
         s.use(glow(P.GLOW, 1.6) if lit else UNLIT).ball((x, y, high + 0.026 + r * 0.9), r, n=3)
-        if lit:
+        if lit and shine_out:
             shine((x * 0.985, y * 0.985 - 0.06, high + 0.05), 1.5 * big ** 2, WARM, 0.04)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

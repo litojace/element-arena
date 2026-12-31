@@ -14,14 +14,14 @@ yes.
 | ----- | ----------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----- |
 | 1     | The Wreck         | shallows-wreck, -far-wreck, -clouds                                 | wreck (-clouds: every daytime place)                                 | 10     | ready |
 | 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                         | marsh, seedlings                                                     | 10     | ready |
-| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat        | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | built |
-| 4     | The dock's end    | shallows-dock-end                                                   | dock-end, flats (-ebb alone)                                         | 5      | built |
-| 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell      | wide, evening                                                        | 2      | built |
-| 6     | The idol's foot   | shallows-throne, -dusk-open                                         | throne                                                               | 4      | built |
+| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat        | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | ready |
+| 4     | The dock's end    | shallows-dock-end                                                   | dock-end, flats (-ebb alone)                                         | 5      | ready |
+| 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell      | wide, evening                                                        | 2      | ready |
+| 6     | The idol's foot   | shallows-throne, -dusk-open                                         | throne                                                               | 4      | ready |
 | 7     | Lagoon Court      | shallows-court, -island, -return, -dusk-court                       | court, island, island-rising, island-tide                            | 7      | built |
-| 8     | The frozen pool   | shallows-pool, -reed                                                | pool                                                                 | 2      | built |
-| 9     | The road, the rim | shallows-road, -road-ice, -below, -rim, -rim-front                  | road, below, below-close, rim                                        | 4      | built |
-| 10    | The idol by night | shallows-idol-steps, -idol-top, -night                              | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | built |
+| 8     | The frozen pool   | shallows-pool, -reed                                                | pool                                                                 | 2      | ready |
+| 9     | The road, the rim | shallows-road, -road-ice, -below, -rim, -rim-front                  | road, below, below-close, rim                                        | 4      | ready |
+| 10    | The idol by night | shallows-idol-steps, -idol-top, -night                              | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | ready |
 | 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft | flooded-close, court-close, rim                                      | 3      | built |
 
 Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,

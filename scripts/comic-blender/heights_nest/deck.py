@@ -126,14 +126,15 @@ def landing():
     y, rx, ry = LANDING
     s = Shape("landing", 5)
     ring = lambda k, z: [(a, b, z - LOW) for a, b in oval(k, 120, rx, ry, y)]
-    s.use(marble(0)).sheet([ring(1.0, -0.075), ring(1.0, -0.010), ring(0.992, 0.0), ring(0.945, 0.0)])
-    s.sheet([ring(0.932, 0.0), [(0, y, -LOW)] * 121], smooth=False)
-    s.use(gold()).sheet([ring(0.947, 0.0015), ring(0.930, 0.0015)])
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    s.use(marble(0)).sheet([ring(1.0, -0.075), ring(1.0, -0.010), ring(0.992, 0.0)], smooth=False)
+    # One level sheet: a step between marble and gold would be inked.
+    for outer, inner, made_of in ((0.992, 0.945, marble(0)), (0.945, 0.930, gold()), (0.930, 0.0005, marble(0))):
+        s.use(made_of).sheet([ring(outer, 0.0), ring(inner, 0.0)], smooth=False)
+    kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
     hang("landing-rock", 74, lambda u, v: (u * rx, y + v * ry), 0.8, drop=LOW + 0.075)
 
 
-def way_up():
+def steps_from_the_bridge():
     """The last two stones of the way from the bridge."""
     for i, (x, y, z, r) in enumerate(((-2.57, -2.0, -0.155, 0.24), (-3.03, -2.6, -0.258, 0.255))):
         s = Shape("step-stone", i).use(marble(i)).lathe([(r * 0.97, -0.05), (r, -0.035), (r, -0.006), (r - 0.012, 0.0), (0.01, 0.0)], 48, (x, y, z), close=False)
@@ -141,11 +142,12 @@ def way_up():
         hang(f"step-rock-{i}", 80 + i, lambda u, v, x=x, y=y, r=r: (x + u * r, y + v * r), 0.30, drop=0.05 - z)
 
 
-def stand():
+def stand(way_up=True):
     floor()
     medallion()
     rim()
     stairs()
     landing()
-    way_up()
+    if way_up:
+        steps_from_the_bridge()
     hang("deck-rock", 73, lambda u, v: (u * RX * 0.97, v * RY * 0.97), 1.15, drop=FACE, taper=0.8)
