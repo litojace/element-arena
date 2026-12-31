@@ -1,11 +1,12 @@
 /**
  * Draws the moving cut, some shots or all of them, and joins it:
- *   npx tsx scripts/series/episodes/ep2/film/draw-cut.mts <work folder> [--fps 15] [--sound file.wav] [shot…]
+ *   npx tsx scripts/series/episodes/ep2/film/draw-cut.mts <work folder> [--fps 15] [--sound file.wav] [--span a-b] [shot…]
  * or with --scene N the shots of one scene (plan/scenes.ts). Every shot's
  * frames stay in <work folder>/shot-NN; shots that are named are drawn again,
  * and of a scene or the whole film those that aren't all there or that other
  * code drew. A locked scene (locked-scenes.json) is never drawn. Then all that
- * is there of the film is <work folder>/cut.mp4.
+ * is there of the film is <work folder>/cut.mp4. For a try, `--span a-b` draws
+ * only those seconds of each shot, joined to nothing.
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -37,6 +38,7 @@ const { positionals, values } = parseArgs({
     sound: { type: "string" },
     scene: { type: "string" },
     pages: { type: "string", default: "3" },
+    span: { type: "string", default: "" },
   },
 });
 const [folder, ...asked] = positionals;
@@ -49,6 +51,16 @@ const work = resolve(folder),
   isDrawn = (shot: TimedShot) =>
     isThere(work, shot, fps) &&
     framesOf(shot, fps).every((it) => stamps.isBy(it, code));
+/** The frames asked for: all of a shot, or those in `--span`. */
+const [spanFrom = 0, spanTo = Infinity] = values.span
+  .split("-")
+  .filter(Boolean)
+  .map(Number);
+const drawnOf = (shot: TimedShot) =>
+  framesOf(shot, fps).filter((frame) => {
+    const t = frame / fps - shot.at;
+    return t >= spanFrom - 0.001 && t <= spanTo + 0.001;
+  });
 const locked = new Set(locksIn(ROOT).map(({ scene }) => scene)),
   isLocked = ({ number }: TimedShot) => locked.has(sceneOf(number).number);
 
@@ -95,7 +107,7 @@ const filmShot = (shot: TimedShot) =>
       },
     );
     const faults = new Map<string, string>();
-    for (const frame of framesOf(shot, fps)) {
+    for (const frame of drawnOf(shot)) {
       const t = Math.max(0, frame / fps - at),
         drawn = await inTime(
           tidied(
@@ -121,7 +133,7 @@ const filmShot = (shot: TimedShot) =>
       console.log(`WRONG shot ${labelOf(number)} at ${t} s: ${it}`);
     const took = ((Date.now() - started) / 1000).toFixed(0);
     console.log(
-      `shot ${labelOf(number)}: ${framesOf(shot, fps).length} frames, ${took} s`,
+      `shot ${labelOf(number)}: ${drawnOf(shot).length} frames, ${took} s`,
     );
   });
 if (queue.length)
@@ -134,16 +146,17 @@ const there = shots.filter((shot) => isThere(work, shot, fps)),
 writeFileSync(list, frameList(there.map((shot) => ({ shot, work, fps }))));
 /** Only a whole film has its sound. */
 const heard = values.sound && there.length === shots.length;
-execFileSync("ffmpeg", [
-  ...["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list],
-  ...(heard ? ["-i", values.sound!] : []),
-  ...[
-    "-vf",
-    `scale=720:-2:in_range=full:out_range=tv,format=yuv420p,${eachOnce(fps)}`,
-  ],
-  ...["-r", String(fps), "-c:v", "libx264", "-crf", "21"],
-  ...(heard ? ["-c:a", "aac", "-b:a", "160k"] : []),
-  ...["-movflags", "+faststart", join(work, "cut.mp4")],
-]);
+if (there.length)
+  execFileSync("ffmpeg", [
+    ...["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list],
+    ...(heard ? ["-i", values.sound!] : []),
+    ...[
+      "-vf",
+      `scale=720:-2:in_range=full:out_range=tv,format=yuv420p,${eachOnce(fps)}`,
+    ],
+    ...["-r", String(fps), "-c:v", "libx264", "-crf", "21"],
+    ...(heard ? ["-c:a", "aac", "-b:a", "160k"] : []),
+    ...["-movflags", "+faststart", join(work, "cut.mp4")],
+  ]);
 console.log(`${there.length} of ${shots.length} shots, ${wrong} wrong`);
 if (wrong) process.exitCode = 1;

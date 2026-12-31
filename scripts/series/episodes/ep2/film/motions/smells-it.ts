@@ -161,7 +161,7 @@ const BY_THE_BAG = { x: BY_THE_CAKE.x, y: 0.56, up: BENCH.tall } as const;
  *  the bite · it chews · stars · from behind, with its paw, the nut goes onto
  *  the cake · it hops round to us where it stands, and is proud of it. */
 const EATS = {
-  ...{ down: 0.5, lies: 0.58, goes: 0.5, there: 0.8 },
+  ...{ down: 0.5, lies: 0.62, goes: 0.5, there: 0.8 },
   ...{ dips: 0.74, in: 0.9, out: 0.95, aside: 1.12 },
   ...{ opens: 1.14, bites: 1.32, gone: 1.42 },
   chews: [1.6, 1.92],
@@ -169,7 +169,8 @@ const EATS = {
   ...{ reaches: 3.06, touches: 3.4, lands: 3.5 },
   ...{ hops: 3.6, turns: 3.64, round: 3.74, home: 3.88 },
 } as const;
-const LOW = { upper: 34, fore: 44 },
+/** (Clear of its belly: the paw opens there, and goes back behind it.) */
+const LOW = { upper: 68, fore: 60 },
   WAITS = { upper: 50, fore: 118 },
   ON_THE_WAY = { upper: 84, fore: 118 },
   INTO_THE_BAG = { upper: 80, fore: 52 },

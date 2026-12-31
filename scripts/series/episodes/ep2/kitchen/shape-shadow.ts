@@ -3,7 +3,8 @@
  *  bench, so it falls straight down: onto the bench's top, or the floor. */
 import { roundAll } from "../../../props/flying-shadow";
 import { clamp, mix } from "../../../engine/time";
-import { BENCH, BOX } from "../kitchen-map";
+import { BOX } from "../kitchen-map";
+import { groundUnder } from "./ground-under";
 import type { Lens, Place } from "./lens";
 import { CM, lying, painted, type Surface } from "./surfaces";
 
@@ -15,15 +16,6 @@ const DARK = { low: 0.52, high: 0.16 } as const,
   /** In cm. */
   SOFT = { low: 1.2, high: 15 } as const,
   DENSE = 3;
-/** What lies under a place: the bench's top if it is over the bench. */
-const groundUnder = ({ x, y, up }: Place) =>
-  up >= BENCH.tall &&
-  x > BENCH.left &&
-  x < BENCH.right &&
-  y > BENCH.back &&
-  y < BENCH.front
-    ? BENCH.tall
-    : 0;
 
 /** `outlines`: each closed, one after the other round it. */
 export function shapeShadow(

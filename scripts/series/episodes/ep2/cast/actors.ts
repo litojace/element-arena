@@ -58,6 +58,7 @@ import { shadowOfTail } from "./tail-shadow";
 import { seatRows } from "../../../engine/on-its-seat";
 import { seatFaults } from "../../../engine/seat-rules";
 import { boxViewOf } from "./box-where";
+import { airShadow } from "../kitchen/air-shadow";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
@@ -174,6 +175,11 @@ const poseOf = ({
         RIG_SCALE * flame,
       );
   },
+});
+/** Where its feet are, off the ground too. */
+const footOf = (at: Place, { lifted = 0 }: Actor): Place => ({
+  ...at,
+  up: at.up + lifted,
 });
 const shadowOf = ({ at, shadowOff }: Actor): Place =>
   shadowOff ? { ...at, x: at.x + shadowOff.x, y: at.y + shadowOff.y } : at;
@@ -512,7 +518,9 @@ export async function createActors(
           // (Cut out as one picture: drawn here, the paw would stay, and shine.)
           cutOut(c, before.canvas);
         });
-        const lying = it.shadowOff ? [] : shadowOfTail(studio, p, it.at);
+        // (In the air its tail lies on nothing.)
+        const flies = airShadow(footOf(shadowOf(it), it), SHADOW),
+          lying = it.shadowOff || flies ? [] : shadowOfTail(studio, p, it.at);
         if (it.inWhite)
           keep(eyes, () => {
             figures.drawOnly(["eyes"], { asPosed: true });
@@ -538,13 +546,14 @@ export async function createActors(
         });
         if (it.onWall)
           return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
-        const up = { ...it.at, up: it.at.up + (it.lifted ?? 0) };
+        const up = footOf(it.at, it);
         const eyesOf = (lens: Lens) => ({
           ...standing(lens, art(eyes.canvas), up),
           ...{ own: 1, moves: true },
         });
         const figureInRoom: InRoom = {
           ...{ at: shadowOf(it), shadow: SHADOW },
+          throws: flies,
           lights: shines(it)
             ? flameLights(studio, p, up, it.flame, it.glows)
             : [],

@@ -105,7 +105,7 @@ export function spoonLying(
   const [wide, tall] = [LONG + 2 * ROOM, 2 * (WIDE + ROOM)];
   return {
     ...{ at, shadow: [0, 0], lights: [] },
-    throws: (lens) => shadowOf(lens, at, ground, to, dark),
+    throws: (lens) => [shadowOf(lens, at, ground, to, dark)],
     surfaces(lens) {
       const canvas = painted(wide, tall, DENSE, (c) => {
         c.translate(wide / 2, tall / 2);

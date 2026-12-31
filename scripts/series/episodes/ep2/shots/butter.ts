@@ -84,7 +84,7 @@ export const spoonLies = (
   const { x, y, up } = SPOON_BY_THE_CAKE;
   return falls
     ? spoon(
-        { x, y: y + 0.16 * falls, up: up + 0.04 + 0.045 * falls },
+        { x, y: y + 0.28 * falls, up: up + 0.04 + 0.11 * falls },
         AS_IT_LIES.turn,
         AS_IT_LIES.roll * (1 - falls),
       )

@@ -472,7 +472,15 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
   always has a foot on the ground.
 - They go the way the road goes where they stand, on its surface, the body
   turned that way. A side view keeps to a stretch that runs sideways.
-- The shadow stays on the ground and shrinks in the air. Dust and sparks start
+- **A shadow lies on what is below, never on the one in the air** (the owner,
+  30 Dec): straight under the feet, on the table's top or the floor, wider,
+  softer and paler the higher they are, dark and tight as they land. Past a
+  table's edge it goes over to the floor; it never slides down the front
+  (`ep2/kitchen/ground-under.ts`, `tests/unit/series-ep2-air-shadow.test.ts`).
+- **Nothing changes from behind a thing to before it while it is seen** (the
+  owner, 30 Dec): a paw, an arm or what it holds changes sides hidden, or
+  clear above the edge. Look at it picture by picture.
+- Dust and sparks start
   at the print that was left, and stay there (`props/step-dust.ts`).
 - A stop: a slide with dust, leaning back, then still (`skids`).
 - The sound of steps goes at the picture's rate (`every` in a scene's
