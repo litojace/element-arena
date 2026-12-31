@@ -10,12 +10,12 @@ import {
   PENNANT_FRAMES,
   PICTURES,
 } from "../../apps/client/src/welcome-deck/layout";
-import { wave } from "../../apps/client/src/welcome-deck/paint/pennant";
 import {
   DECK_DIR,
   inputsHash,
   PAINTED_DIR,
-} from "../../scripts/welcome-paint/inputs.mjs";
+} from "../../scripts/welcome-blender/inputs";
+import { webpSize } from "./webp-size";
 
 const crew = SCENE.filter(
   (thing): thing is CrewMember => typeof thing !== "string",
@@ -59,19 +59,21 @@ describe("the welcome deck's painted pictures", () => {
     for (const name of [...things, "balloon", "sky", "clouds"])
       expect(files).toContain(`${name}.webp`);
   });
-  it("were painted from today's painters", () => {
+  it("were made from today's scripts and layout", () => {
     const { inputs } = JSON.parse(
       readFileSync(`${PAINTED_DIR}inputs.json`, "utf8"),
     );
     expect(
       inputs,
-      "run: npx playwright test --config scripts/welcome-paint/playwright.config.ts",
+      "run: npx tsx scripts/welcome-blender/make.mts (its header says what it needs), and commit painted/",
     ).toBe(inputsHash());
   });
-  it("the pennant's wave loops, is tied at the staff, and shows every frame", () => {
-    for (const along of [0.2, 0.5, 1])
-      expect(wave(along, 1)).toBeCloseTo(wave(along, 0), 6);
-    for (const turn of [0, 0.3, 0.7]) expect(wave(0, turn)).toBeCloseTo(0, 6);
+  it("the pennant's row holds the frames the page steps through", () => {
+    // (That its loop closes, paint_deck.py checks as it lays the row.)
+    const { width, height } = webpSize(`${PAINTED_DIR}pennant.webp`);
+    expect(width % PENNANT_FRAMES).toBe(0);
+    const { w, h } = PICTURES.pennant;
+    expect(width / PENNANT_FRAMES / height).toBeCloseTo(w / h, 1);
     const css = readFileSync(
       `${DECK_DIR}../themes/poster/welcome-deck.css`,
       "utf8",
@@ -81,7 +83,7 @@ describe("the welcome deck's painted pictures", () => {
   it("are never painted in the game", () => {
     for (const file of readdirSync(DECK_DIR).filter((f) => f.endsWith(".ts")))
       expect(readFileSync(DECK_DIR + file, "utf8"), file).not.toMatch(
-        /from "\.\/paint\//,
+        /getContext|createElement\("canvas"\)/,
       );
   });
 });

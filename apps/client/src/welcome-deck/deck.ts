@@ -19,7 +19,7 @@ export type DeckScreen = "title" | "sign-in";
 /** The longest the first scene may hold the loading curtain. */
 const PATIENCE_MS = 4_000;
 
-/** The painted pictures' addresses, by file (scripts/welcome-paint). */
+/** The painted pictures' addresses, by file (scripts/welcome-blender). */
 const painted = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
   query: "?url",
@@ -101,7 +101,7 @@ const place = ({ x, up, w, h }: DeckBox) =>
   `--x:${x};--up:${up};--w:${w};--h:${h}`;
 function thingMarkup(name: PictureName) {
   const at = place(PICTURES[name]);
-  // One frame of the row shows at a time (paint/pennant.ts).
+  // One frame of the row shows at a time (aboard/pennant.py).
   if (name === "pennant")
     return `<div class="deck-thing deck-flag" style="${at};--frames:${PENNANT_FRAMES}">${image("deck-pennant deck-moves", pictureUrl(name))}</div>`;
   const motion = name === "lantern" ? " deck-lantern deck-moves" : "";

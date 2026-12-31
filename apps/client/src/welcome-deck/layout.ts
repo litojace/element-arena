@@ -1,7 +1,7 @@
 /**
  * The airship's layout in deck units (docs/welcome-deck.md): 844 x 390 of
  * them fill a phone's screen, `x` from its middle and `up` from its bottom.
- * The painters (paint/) and the page (deck.ts) both read it, so a champion
+ * The page (deck.ts) and Blender (scripts/welcome-blender) both read it, so a champion
  * and the thing it stands at always meet.
  */
 export interface DeckBox {
@@ -37,5 +37,5 @@ export const BALLOON = { w: 1100, h: 72 } as const;
 /** Heights the crew stands at. */
 export const FLOOR = { front: 20, upper: 157, rail: 153, nest: 218 } as const;
 /** The pennant's file is this many pictures in a row, one loop of its wave
- *  (paint/pennant.ts; the steps in themes/poster/welcome-deck.css). */
+ *  (scripts/welcome-blender/aboard/pennant.py; the steps in themes/poster/welcome-deck.css). */
 export const PENNANT_FRAMES = 36;

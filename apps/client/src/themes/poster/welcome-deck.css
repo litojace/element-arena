@@ -154,7 +154,8 @@
   animation-name: deck-lantern;
   animation-duration: 2.9s;
 }
-/* The wind in it is painted: a row of frames, one loop (paint/pennant.ts). */
+/* The wind in it is painted: a row of frames, one loop
+   (scripts/welcome-blender/aboard/pennant.py). */
 :root[data-ui="poster"] .deck-flag {
   overflow: hidden;
 }

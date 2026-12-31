@@ -3,7 +3,7 @@
   python render.py <work folder> [--only wheel,nest] [--sharp 2] [--samples 16]
                    [--quick]
 
-`layout.json` (layout.mts) tells it where each is. The files left there are
+`layout.json` (make.mts writes it) tells it where each is. The files left there are
 the comic kit's own kind (trail-blender/model.py)."""
 import argparse
 import json

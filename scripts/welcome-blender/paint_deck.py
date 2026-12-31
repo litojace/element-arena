@@ -51,8 +51,18 @@ def kept(layer, name):
     return im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
 
 
+def closes(frames):
+    """Whether the last frame leads back into the first as smoothly as any
+    leads to its next."""
+    apart = lambda a, b: np.abs(np.asarray(a, np.float32) - np.asarray(b, np.float32)).mean()
+    steps = [apart(a, b) for a, b in zip(frames, frames[1:])]
+    return apart(frames[-1], frames[0]) <= 1.25 * max(steps)
+
+
 def in_a_row(frames):
     """The pennant's loop as one strip: the page shows a frame at a time."""
+    if len(frames) > 1 and not closes(frames):
+        raise SystemExit(f"paint_deck: the loop of {len(frames)} frames jumps from its last to its first")
     wide, tall = frames[0].size
     out = Image.new("RGBA", (wide * len(frames), tall))
     for i, frame in enumerate(frames):
