@@ -17,7 +17,8 @@ from trails_end.things import field_stone
 from .views import RADIUS
 
 F = np.float32
-DEPTH, FOOT, RIM = 0.85, 0.80, 0.24     # how deep the bed lies, how much of the mouth's width it keeps, how wide the rim
+DEPTH, FOOT = 0.85, 0.80                # how deep the bed lies, how much of the mouth's width it keeps
+RIM = 0.31                              # how wide the rim is: whoever leans over it is hidden from the belly down
 BRIM = -0.055                           # where the sea stands
 
 
@@ -43,26 +44,39 @@ def round_wall():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def wedge(s, a0, a1, r0, r1, low, high, worn=0.022):
+    """One stone of a ring, wider outside than in, its upper edges worn."""
+    def ring(inset, z):
+        turn = inset / r1
+        angles = np.linspace(a0 + turn, a1 - turn, 4)
+        line = [(r1 - inset, a) for a in angles] + [(r0 + inset, a) for a in angles[::-1]]
+        return [(r * math.cos(a), r * math.sin(a), z) for r, a in line]
+    levels = [ring(0, low), ring(0, high - worn), ring(worn * 0.4, high - worn * 0.3), ring(worn, high)]
+    n = len(levels[0])
+    sides = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(3) for i in range(n)]
+    s.add([p for level in levels for p in level], sides + [tuple(range(3 * n, 4 * n))])
+
+
 def rim():
-    """One ring of big worn stones, smooth on the side the ropes ran over."""
+    """One ring of big worn stones cut to the round, mortar between them."""
     s = kit.Shape("well-rim", 81)
-    n = 28
-    for i in range(n):
-        a = (i + 0.5) * math.tau / n
-        wide = math.tau * (RADIUS + RIM / 2) / n - 0.012
-        r = RADIUS + RIM / 2 + s.rnd.uniform(-0.006, 0.012)
-        s.use(stone(1) if s.rnd.random() < 0.45 else old_stone(s))
-        s.box((r * math.cos(a), r * math.sin(a), -0.07 + s.rnd.uniform(-0.006, 0.006)), (RIM, wide * 0.985, 0.15), 0.035, (s.rnd.uniform(-0.015, 0.015), s.rnd.uniform(-0.015, 0.015), a + s.rnd.uniform(-0.02, 0.02)))
+    s.use(mortar()).lathe([(RADIUS + 0.012, -0.12), (RADIUS + 0.012, -0.014), (RADIUS + RIM - 0.02, -0.014), (RADIUS + RIM - 0.02, -0.18)], 96, close=False)
+    n, r = 26, s.rnd
+    edges = [(i + r.uniform(-0.10, 0.10)) * math.tau / n for i in range(n)]
+    for i, a in enumerate(edges):
+        b = edges[(i + 1) % n] + (math.tau if i == n - 1 else 0)
+        s.use(stone(1) if r.random() < 0.45 else old_stone(s))
+        wedge(s, a + 0.006, b - 0.006, RADIUS + r.uniform(-0.006, 0.004), RADIUS + RIM + r.uniform(-0.012, 0.012), -0.16, r.uniform(-0.006, 0.006))
     s.use(field_stone())
     for i in range(26):  # its outer foot, bedded in smaller stones
-        a = i * math.tau / 26 + s.rnd.uniform(-0.08, 0.08)
-        s.ball(((RADIUS + RIM + 0.05) * math.cos(a), (RADIUS + RIM + 0.05) * math.sin(a), -0.17), s.rnd.uniform(0.05, 0.085), (1.2, 1, 0.8), 3, 0.3)
+        a = i * math.tau / 26 + r.uniform(-0.08, 0.08)
+        s.ball(((RADIUS + RIM + 0.03) * math.cos(a), (RADIUS + RIM + 0.03) * math.sin(a), -0.19), r.uniform(0.05, 0.085), (1.2, 1, 0.8), 3, 0.3)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
 def round_sheet(radius, rings=260, around=720):
     """Points of a flat disc: x, y."""
-    r = np.linspace(0.002, 1, rings)[:, None] * radius
+    r = np.linspace(0.0, 1, rings)[:, None] * radius
     a = np.linspace(0, math.tau, around)[None]
     return (r * np.cos(a)).astype(F), (r * np.sin(a)).astype(F)
 
@@ -127,11 +141,37 @@ def sea():
     n.set("Roughness", 0.16)
     n.set("Specular IOR Level", 0.5)
     lay("sea-water", x, y, z, np.clip(col, 0, 1), m, WATER)
-    s = kit.Shape("bubbles", 77)
-    for i in range(70):
-        a = s.rnd.uniform(0, math.tau)
-        k = RADIUS * s.rnd.uniform(0.88, 0.985)
-        s.use(kit.hue("#e9f7f1", rough=0.2, worn=0, mottle=0)).ball((k * math.cos(a), k * math.sin(a), BRIM + 0.004), s.rnd.uniform(0.006, 0.017), (1, 1, 0.6), 2)
+    foam_beads()
+    bubbles(m)
+
+
+def foam_beads():
+    """Little beads of foam along the stones."""
+    s = kit.Shape("foam-beads", 77)
+    s.use(kit.hue("#e9f7f1", rough=0.2, worn=0, mottle=0))
+    for _ in range(70):
+        a, k = s.rnd.uniform(0, math.tau), RADIUS * s.rnd.uniform(0.88, 0.985)
+        s.ball((k * math.cos(a), k * math.sin(a), BRIM + 0.004), s.rnd.uniform(0.006, 0.014), (1, 1, 0.6), 2)
     kit.stand(s.mesh(), (0, 0, 0), index=WATER)
 
 
+def bubbles(material):
+    """Clear bubbles come up from the sea, in clusters near the stones: a light
+    rim, a glint. Drawn long away from us, since the picture is pressed flat."""
+    r = np.random.default_rng(78)
+    x, y = round_sheet(1.0, 24, 40)
+    d = np.hypot(x, y)
+    col = mix(rgb("#4aacb8"), rgb("#8fd8d6"), smooth(0.2, 0.8, d))
+    col = mix(col, rgb("#f1fbf4"), smooth(0.84, 0.95, d))
+    col = mix(col, rgb("#ffffff"), smooth(0.24, 0.12, np.hypot(x + 0.36, y - 0.38)))
+    taken = []
+    for turn, far, many in ((0.16, 0.80, 5), (0.42, 0.84, 3), (0.95, 0.80, 4), (1.30, 0.86, 3), (1.75, 0.84, 5), (2.15, 0.78, 4), (2.55, 0.84, 5), (2.95, 0.80, 4), (1.55, 0.52, 3), (0.75, 0.45, 2), (2.40, 0.42, 3)):
+        for _ in range(many):
+            size = float(r.choice((0.010, 0.014, 0.019, 0.026)))
+            a, k = turn + float(r.normal(0, 0.09)), RADIUS * far + float(r.normal(0, 0.035))
+            at = k * math.cos(a), k * math.sin(a)
+            if any(math.hypot(at[0] - u, (at[1] - v) / 2.6) < size + s for u, v, s in taken):
+                continue
+            taken.append((*at, size))
+            dome = BRIM + 0.012 + size * 0.5 * np.sqrt(np.maximum(0, 1 - d * d))
+            lay("bubble", at[0] + size * x, at[1] + 2.6 * size * y, dome, col, material, WATER)
