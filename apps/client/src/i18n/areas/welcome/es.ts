@@ -47,10 +47,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.back": "← Volver a iniciar sesión",
   "welcome.auth.appleReveal": "¿Te registraste con Apple?",
   "welcome.auth.apple": "Continuar con Apple",
+  "welcome.auth.google": "Continuar con Google",
   "welcome.auth.unavailable":
     "Ahora no se puede iniciar sesión. Intenta más tarde.",
   "welcome.auth.signingIn": "Iniciando sesión…",
   "welcome.auth.appleFailed": "No se pudo iniciar sesión con Apple.",
+  "welcome.auth.googleFailed": "No se pudo iniciar sesión con Google.",
   "welcome.auth.guest.wait": "Preparando tu pase de invitado…",
   "welcome.auth.guest.off":
     "El modo invitado aún no está activo. Regístrate o inicia sesión.",
