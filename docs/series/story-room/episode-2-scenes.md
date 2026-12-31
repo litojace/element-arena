@@ -668,3 +668,4 @@ Locked film left, new film right; a program compared the halves and found larger
 - **39 (at 15 a second):** Voltkit's shadow is on the floor before it lands (13.57 to 13.63), Cindrake sits, the box falls on its old way.
 - **Could, 37, 11.9 to 12.3:** under the sitting Cindrake the shadow looks out only at the lower right, as a slanting wedge. A flatter one, under both feet, would seat it better. No new take for it alone.
 - **Borders:** 2 to 3 in order (the spoon in the same paw at its next shot). **5 to 6 not judged** until scene 5 comes.
+- **Border 6 to 7 in order:** last picture of the new scene 6 beside the first of scene 7 (round 5): the box leans on Pyranda the same way, Pyranda's eyes shut, Cindrake sits at the sacks, Mossloth at the bench, the same light.
