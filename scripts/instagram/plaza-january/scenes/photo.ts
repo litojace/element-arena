@@ -88,7 +88,8 @@ export const photo: Scene = {
     { at: 21.6, over: 1.8, middle: [1020, 678], scale: 2.4 },
   ],
   photos: [
-    { take: 0.5, close: 3.9 },
+    // (Taken before the film: it opens on the finished picture.)
+    { take: -1.4, close: 3.9 },
     { take: 17, close: 21.2 },
   ],
 };

@@ -5,7 +5,7 @@ import { openPlaza } from "../../../tests/visual/helpers";
 import { steerCamera } from "../../app-store/preview/battles";
 import { freezeClock } from "../../app-store/preview/film";
 import { layLargeGround, serveLarge } from "./large/serve";
-import { FILMED } from "./patches";
+import { FILMED, GAME_SIZE } from "./patches";
 import type { Actor, Scene } from "./scene";
 import { PAGE } from "./view";
 
@@ -20,6 +20,10 @@ const seeded = (page: Page, seed: number) =>
       return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
     };
   }, seed);
+
+/** AS_PLAYED=1 keeps the game's own picture sizes: stills to hold the film's
+ * larger paintings against. */
+const AS_PLAYED = Boolean(process.env.AS_PLAYED);
 
 /** Five minutes past a quarter: clear of any Orb Shower. */
 const START =
@@ -58,12 +62,12 @@ export async function openScene(browser: Browser, scene: Scene) {
     w.__accountPatch = { displayName: name };
     w.__savedFighter = character;
   }, scene.me);
-  await serveLarge(page);
-  await steerCamera(page, FILMED);
+  if (!AS_PLAYED) await serveLarge(page);
+  await steerCamera(page, AS_PLAYED ? GAME_SIZE : FILMED);
   await page.clock.install({ time: START - 120_000 });
   await openPlaza(page);
   said("the Plaza is open");
-  await layLargeGround(page);
+  if (!AS_PLAYED) await layLargeGround(page);
   await page.addStyleTag({ content: ONLY_THE_PICTURE });
   await gather(page, scene);
   await everybodyPainted(page, scene);

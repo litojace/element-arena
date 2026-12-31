@@ -16,8 +16,8 @@ export const SHARP: Patches = {
   ],
 };
 
-export const FILMED: Patches = {
-  ...SHARP,
+/** The film's steering alone, with the game's own picture sizes. */
+export const GAME_SIZE: Patches = {
   "plaza/plaza-scene.ts": [
     [
       "cam.x += (want.x - cam.x) * camK(5);",
@@ -79,3 +79,5 @@ export const FILMED: Patches = {
     ],
   ],
 };
+
+export const FILMED: Patches = { ...SHARP, ...GAME_SIZE };
