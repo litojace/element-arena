@@ -28,8 +28,10 @@ def material():
     n.set("Emission Color", col)
     n.set("Emission Strength", 0.12)
     n.set("Roughness", 0.05)
-    n.set("Metallic", 0.30)
-    n.set("Specular IOR Level", 0.8)
+    # What it mirrors keeps its own colors.
+    n.set("Coat Weight", 1.0)
+    n.set("Coat Roughness", 0.015)
+    n.set("Coat IOR", 2.1)
     _made.append(m)
     return m
 
@@ -58,7 +60,13 @@ def _upper(x, y):
 
 def _pool(x, y):
     inside = G.pools(x, y)
-    return mix(mix(rgb(P.RIM), rgb(P.WATER_EDGE), smooth(-1, 6, inside)), rgb(P.WATER), smooth(5, 26, inside))
+    colour = mix(mix(rgb(P.RIM) * 0.8, rgb(P.WATER_EDGE), smooth(-1, 4, inside)), rgb(P.WATER), smooth(3, 15, inside))
+    colour = mix(colour, rgb(P.WATER_DEEP), 0.85 * smooth(12, 32, inside))
+    # The bank toward the light lays its shade on the water; past it the hall's light lies on it.
+    colour = mix(colour, rgb(P.WATER_DEEP) * 0.7, 0.75 * smooth(9, 1, G.pools(x - 7, y - 5)))
+    across = x * 0.35 + y / G.SQUASH + (G.noise(x, y, 40, 52, 2) - 0.5) * 12
+    streak = smooth(0.80, 1.0, np.sin(across / 9.5)) * smooth(0.45, 0.62, G.noise(x, y, 70, 53, 2))
+    return mix(colour, rgb(P.TEAL.light), 0.26 * streak * smooth(6, 14, inside))
 
 
 def fill():

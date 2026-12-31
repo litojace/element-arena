@@ -103,7 +103,7 @@ def sprouts():
         for n in range(5):
             side = float(r.uniform(-1, 1))
             c.add(x + side * 11, y + float(r.uniform(-4, 4)), -1.0, float(r.uniform(3, 5.5)), float(r.uniform(6, 13)) * (1.2 - 0.6 * abs(side)), hue, (side * 0.6, 0.0))
-    c.stand(0.0)
+    c.stand(0.45)
 
 
 def chips(cover):
@@ -116,7 +116,7 @@ def chips(cover):
     for x, y, hue in lying:
         if pools(np.array([[x]], np.float32), np.array([[y]], np.float32))[0, 0] < -10:
             c.add(x, y, 1.0, float(r.uniform(2.6, 4.2)), float(r.uniform(8, 13)), hue, (float(r.choice((-1, 1))) * float(r.uniform(1.2, 1.4)), float(r.uniform(-0.5, 0.5))))
-    c.stand(0.25)
+    c.stand(0.55)
 
 
 def grit():

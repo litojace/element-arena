@@ -19,7 +19,7 @@ SHORE = -98          # where that ledge ends, at the upper lake
 UPPER_LAKE = 30      # how high its water lies
 FAR = -196           # where the hall's far wall stands
 FRONT = 938          # where the shelf breaks off
-LAKE = -72           # how low the lake round it lies
+LAKE = -42           # how low the lake round it lies
 SIDE = 20            # how far past the court's sides the shelf goes on
 BED = 22             # how deep the lakes are
 
@@ -145,19 +145,14 @@ def hollowed(x, y, fine, colour, up):
     damp = smooth(-26, -4, inside)
     colour = colour * (1 - 0.20 * damp)[..., None]
     rim = smooth(-8.5, -5.5, inside) * smooth(1.0, -1.5, inside)
-    colour = mix(colour, rgb(P.RIM), 0.80 * rim * (0.6 + 0.6 * fine))
+    colour = mix(colour, rgb(P.RIM), 0.62 * rim * (0.6 + 0.6 * fine))
     colour = mix(colour, rgb(P.BED), smooth(-0.5, 4, inside))
     return colour, up * (1 - damp) + 1.5 * rim - POOL_DEEP * smooth(-1.0, 7, inside)
 
 
 def crystal_lights(cover):
     """What the cover throws on the floor at its feet: x, y, reach (px), color, how much."""
-    return [(o["x"] + o["w"] / 2, o["y"] + o["h"] * 0.86, o["w"] * 0.95, P.LIGHT_OF[hue], 0.52) for o, hue in zip(cover, P.PAIRS) if P.LIGHT_OF[hue]]
-
-
-def ledge_lights():
-    """The lamps' warm rounds on the ledge behind."""
-    return [(x + 14, y + 4, 105, P.LAMPLIGHT, 0.80) for x, y in LAMPS]
+    return [(o["x"] + o["w"] / 2, o["y"] + o["h"] * 0.86, o["w"] * 0.95, P.LIGHT_OF[hue], 0.66) for o, hue in zip(cover, P.PAIRS) if P.LIGHT_OF[hue]]
 
 
 def shone_on(x, y, lights, colour):
@@ -176,5 +171,5 @@ def lie(x, y, layout, dressed):
         colour = shone_on(x, y, crystal_lights(layout["cover"]), colour)
     outside = np.maximum(smooth(-6, -20, ground), smooth(BACK - 40, BACK - 50, y))
     rock = mix(rgb(P.SLATE.top), rgb(P.SLATE.dust), smooth(0.35, 0.65, noise(x, y, 80, 14)))
-    colour = mix(colour, shone_on(x, y, ledge_lights(), rock * 0.86), outside)
+    colour = mix(colour, rock * 0.86, outside)
     return mix(up[..., None], ground[..., None], outside)[..., 0].astype(F), (colour * (0.97 + 0.06 * noise(x, y, 22, 12)[..., None])).astype(F)

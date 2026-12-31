@@ -23,7 +23,7 @@ AT = (800, -74)
 # way the open side is turned, its seed.
 HALVES = ((-0.64, 0.66, 0.80, 0.34, 1), (0.62, 0.56, 0.66, -0.40, 2))
 # Crystals along the ledge: x, y, how tall (drawn px), hue, and a second hue.
-BUNCHES = ((-690, -72, 118, P.TEAL, None), (-420, -78, 142, P.VIOLET, None), (-170, -66, 86, P.AMBER, None), (140, -74, 136, P.TEAL, P.BLUE), (452, -80, 84, P.BLUE, None),
+BUNCHES = ((-690, -72, 118, P.TEAL, None), (-420, -78, 142, P.VIOLET, None), (-170, -66, 86, P.AMBER, None), (140, -74, 136, P.TEAL, P.BLUE), (452, -80, 80, P.PINK, None),
            (1130, -78, 88, P.TEAL, None), (1452, -72, 140, P.VIOLET, P.BLUE), (1760, -66, 92, P.AMBER, None), (2060, -76, 132, P.TEAL, None), (2320, -70, 104, P.BLUE, None))
 
 

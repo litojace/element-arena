@@ -11,9 +11,11 @@ from noise import mix, rgb, smooth, to_linear
 from game_view import DOWN, UP, place
 
 ROWS = 14
+# Where across a face its colors are set: close together at its edges and its highlight.
+ACROSS = np.array([0, 0.035, 0.10, 0.17, 0.215, 0.26, 0.38, 0.5, 0.62, 0.76, 0.90, 0.965, 1.0])
 # Which way a face looks lightest from: up and to the left, like the sun.
 LIGHTEST = np.array([-0.72, -0.30, 0.62])
-GLOW = 0.42
+GLOW = 0.72
 _made = {}
 
 
@@ -28,7 +30,8 @@ def material(glow=GLOW):
     # Veils inside the stone.
     veil = n.add("TexNoise", {"Vector": n.add("Mapping", {"Vector": at, "Scale": (7, 7, 2.4)}).outputs[0], "Scale": 1.0, "Detail": 3, "Distortion": 1.2}).outputs[0]
     col = n.add("HueSaturation", {"Color": n.add("Attribute", attribute_name="tint").outputs[0], "Value": n.ramp(veil, 0.36, 0.64, 0.86, 1.14)}).outputs[0]
-    n.set("Base Color", col)
+    # Most of its light is its own: lit from outside alone it looks like chalk.
+    n.set("Base Color", n.add("HueSaturation", {"Color": col, "Value": 0.42}).outputs[0])
     n.set("Emission Color", col)
     n.set("Emission Strength", glow)
     n.set("Roughness", 0.22)
@@ -94,24 +97,38 @@ class Cluster:
         sides = len(low)
         tones = [rgb(c) for c in (hue.deep, hue.mid, hue.light, hue.core)]
         bands = self.rnd.uniform(0.2, 0.95, 3)
+        facing = [np.cross(low[(k + 1) % sides] - low[k], shoulder[k] - low[k]) @ LIGHTEST for k in range(sides)]
+        brightest = int(np.argmax(facing))
         for k in range(sides):
             j = (k + 1) % sides
             out = np.cross(low[j] - low[k], shoulder[k] - low[k])
             bright = float(np.clip(0.5 + 0.62 * (out / max(np.linalg.norm(out), 1e-9)) @ LIGHTEST + self.rnd.uniform(-0.10, 0.10), 0, 1)) * (1 - shade)
-            t = np.linspace(0, 1, ROWS)[:, None, None]
-            body = np.stack([low[k], low[j]])[None] * (1 - t) + np.stack([shoulder[k], shoulder[j]])[None] * t
-            clear = np.broadcast_to(t[..., 0] ** 0.8, (ROWS, 2))
-            colour = mix(mix(tones[0], tones[1], smooth(0.0, 0.42, clear + 0.35 * bright)), tones[2], smooth(0.25, 1.15, clear * 0.62 + bright * 0.62))
-            colour = mix(colour, tones[3], 0.55 * smooth(0.90, 1.45, clear * 0.7 + bright * 0.9))
-            grown = np.max([smooth(0.035, 0.0, np.abs(clear - b)) for b in bands], 0)
-            self._face(body, mix(colour, tones[3], 0.16 * grown))
-            s = np.linspace(0, 1, 5)[:, None, None]
-            cap = np.stack([shoulder[k], shoulder[j]])[None] * (1 - s) + np.stack([tip[k], tip[j]])[None] * s
+            t, across = np.linspace(0, 1, ROWS)[:, None], ACROSS[None]
+            side = lambda a, b: a[None, None] * (1 - across[..., None]) + b[None, None] * across[..., None]
+            body = side(low[k], low[j]) * (1 - t[..., None]) + side(shoulder[k], shoulder[j]) * t[..., None]
+            self._face(body, self._stone(tones, t, across, bright, bands, k == brightest))
+            s = np.linspace(0, 1, 5)[:, None]
+            cap = side(shoulder[k], shoulder[j]) * (1 - s[..., None]) + side(tip[k], tip[j]) * s[..., None]
             out = np.cross(shoulder[j] - shoulder[k], tip[k] - shoulder[k])
             bright = float(np.clip(0.55 + 0.6 * (out / max(np.linalg.norm(out), 1e-9)) @ LIGHTEST, 0, 1)) * (1 - shade)
-            top = mix(mix(tones[1], tones[2], smooth(0.1, 0.6, np.float32(bright))), tones[3], 0.85 * smooth(0.55, 0.92, np.float32(bright)))
-            self._face(cap, np.broadcast_to(top, (5, 2, 3)))
+            top = mix(mix(tones[1], tones[2], smooth(0.05, 0.5, np.float32(bright))), tones[3], 0.55 * smooth(0.50, 0.92, np.float32(bright)))
+            edge = np.exp(-((np.minimum(across, 1 - across) / 0.05) ** 2)) * (0.25 + 0.5 * bright)
+            self._face(cap, mix(np.broadcast_to(top, (5, len(ACROSS), 3)), tones[3], np.broadcast_to(np.maximum(edge, 0.5 * s * bright), (5, len(ACROSS)))))
         return self
+
+    @staticmethod
+    def _stone(tones, t, across, bright, bands, highlight):
+        """A face's color: deep at its root, a light inside the stone, its
+        edges lit; the brightest face carries one crisp highlight."""
+        colour = mix(mix(tones[0], tones[1], smooth(0.0, 0.62, t + 0.34 * bright + 0 * across)), tones[2], 0.85 * smooth(0.40, 1.15, t * 0.50 + bright * 0.66 + 0 * across))
+        within = np.exp(-(((across - 0.5) / 0.34) ** 2) - ((t - 0.40) / 0.30) ** 2) * (0.35 + 0.65 * bright)
+        colour = mix(mix(colour, tones[2], 0.75 * within), tones[3], 0.34 * within ** 2)
+        grown = np.max([smooth(0.035, 0.0, np.abs(t - b)) for b in bands], 0) + 0 * across
+        edge = np.exp(-((np.minimum(across, 1 - across) / 0.05) ** 2)) * (0.16 + 0.44 * bright) * smooth(0.0, 0.3, t)
+        colour = mix(colour, tones[3], np.maximum(edge, 0.14 * grown))
+        if highlight:
+            colour = mix(colour, np.ones(3), 0.72 * np.exp(-(((across - 0.215) / 0.045) ** 2)) * smooth(0.12, 0.26, t) * smooth(0.92, 0.78, t))
+        return colour
 
     @staticmethod
     def _within(points, inside):
@@ -128,7 +145,7 @@ def bunch(name, x, y, up, size, hue, seed, many=9, glow=GLOW, second=None):
     """A free-standing group: one great crystal, others leaning away round it.
     `size`: how tall the great one is (drawn px)."""
     c, r = Cluster(name, seed), np.random.default_rng(seed + 500)
-    c.add(x, y, up, size * 0.29, size, hue, (float(r.uniform(-0.08, 0.08)), 0.0), 1.7)
+    c.add(x, y, up, size * 0.29, size, hue, (0.0, 0.0), 1.7)
     for k in range(many):
         side, share = -1 if k % 2 else 1, (k // 2 + 1) / (many // 2 + 1)
         back = float(r.uniform(-1, 1))

@@ -90,7 +90,7 @@ def far_shore():
 
 
 # Small ones along the top of the back wall: x, how tall (px), hue.
-WALL_TOP = ((46, 26, P.TEAL), (232, 20, P.VIOLET), (404, 30, P.BLUE), (566, 20, P.AMBER), (706, 26, P.TEAL), (905, 22, P.VIOLET), (1066, 30, P.TEAL), (1236, 20, P.BLUE), (1392, 28, P.AMBER), (1546, 24, P.TEAL))
+WALL_TOP = ((46, 26, P.TEAL), (232, 20, P.VIOLET), (404, 30, P.BLUE), (566, 20, P.AMBER), (706, 26, P.TEAL), (905, 22, P.VIOLET), (1066, 30, P.PINK), (1236, 20, P.BLUE), (1392, 28, P.AMBER), (1546, 24, P.TEAL))
 
 
 def upon(x, y):
