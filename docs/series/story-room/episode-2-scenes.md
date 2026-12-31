@@ -476,3 +476,11 @@ Whole clip at 2 pictures a second; 4.7 to 5.9, 8.3 to 9.3 and 12.2 to 13.5 at 15
 **Could:** 5.53 to 5.60, three pictures. The paw lets go and the spoon jumps to the right and from behind the belly to before it, then comes down across the feet; the feet step back only at 5.63. If the step back began three pictures earlier, the spoon would come down on free marble.
 
 **Must, 6.0 to 8.5: the chestnut in the paw is too big.** We passed the round first; the LEAD found it, and our own check agrees. In the same enlarged picture a nut in the bag is about 97 wide, the one in the paw about 118 (1.2 times), and the same nut on the cake about 105: so it also shrinks from 8.43 to 8.50. One size in all three places: in the bag, in the paw, on the cake. The strip, the spoon and the paw taking it stay passed.
+
+## Scene 8, round 5, `dba110248`: no must left
+
+5.37 to 6.0 and 8.35 to 8.9 every picture, 6.0 to 8.2 at 6 a second, all enlarged; the nut at nine places from 6.1 to 14.5; the whole clip at 2 a second. Not heard.
+
+- **The chestnut has one size.** By our own reading of the enlarged pictures: front nut of the bag about 95 wide, in the paw 98 (6.1), on the cake 103 (8.5), where it stands a little nearer. In 46 the same, 56 to 60. No more shrinking as it is put down; bitten the same way in the paw and on the cake, to the end of 47.
+- **The spoon** now falls from where the paw let go (5.44 to 5.47), and the feet step back as it comes down. It crosses the foot from 5.47 to 5.54 while both are moving, touches the toes until 5.60, and lies on free marble from 5.64.
+- The rest is as in round 4.
