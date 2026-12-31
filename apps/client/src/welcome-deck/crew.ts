@@ -43,7 +43,6 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     signIn: "never",
     afloat: true,
   },
-  "nest-back",
   // On lookout, eyes squeezed shut: afraid of heights.
   {
     id: "lumoth",

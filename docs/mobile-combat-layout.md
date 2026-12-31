@@ -175,8 +175,11 @@ button. Now:
   14 Dec): a skill that moves its caster (River Dash, Shell Ricochet, Moon
   Hop, Full Moon, Magma Leap, Burrow Rush, Landslide, Facet Guard's vault:
   the kinds `surf`, `rush`, `blink`, `leap` and a `counter` with a lunge)
-  pressed while the joystick is pushed more than 90° away from the target
-  goes the stick's way, as far as it reaches. Lazy Swap then takes your own
+  pressed while the joystick is pushed away from the target goes the stick's
+  way, as far as it reaches. For what does damage, away means nearly straight
+  back (within 40° of it), so stepping back at a slant still attacks; for
+  Facet Guard and Lazy Swap it means more than 90° off. An ultimate (Full
+  Moon, Landslide) always goes to the enemy (owner, 31 Dec). Lazy Swap then takes your own
   seedling within 60° of the stick (none there: the enemy, as usual). With
   the stick at rest, toward or across the enemy, they keep the automatic
   aim, so engages still hit. The choice is made at the press and kept while

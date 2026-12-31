@@ -299,14 +299,16 @@ class Shape:
         bm.free()
         return self.add(v, f, True)
 
-    def tube(self, points, r, n=8, smooth=True):
-        """A rod along the points; `r` one radius or one for each point."""
+    def tube(self, points, r, n=8, smooth=True, about=None):
+        """A rod along the points; `r` one radius or one for each point.
+        `about`: a way the rod never runs along (straight up, for a ring lying
+        flat): it then bends all round without a pinch."""
         pts = [Vector(p) for p in points]
         rs = r if hasattr(r, "__len__") else [r] * len(pts)
         v, f = [], []
         for i, p in enumerate(pts):
             way = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-            side = way.cross(Vector((0, 1, 0)) if abs(way.y) < 0.9 else Vector((1, 0, 0))).normalized()
+            side = way.cross(Vector(about) if about else Vector((0, 1, 0)) if abs(way.y) < 0.9 else Vector((1, 0, 0))).normalized()
             up = side.cross(way)
             v += [p + (side * math.cos(k * TAU / n) + up * math.sin(k * TAU / n)) * rs[i] for k in range(n)]
         for i in range(len(pts) - 1):
