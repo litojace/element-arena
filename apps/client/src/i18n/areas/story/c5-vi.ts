@@ -190,7 +190,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.atrium.bestDay": "Mình cũng vậy. Ngày tuyệt nhất đời mình.",
   "story.ch5.atrium.veryWarm": "Bạn ấm ghê. Dễ chịu lắm.",
   "story.ch5.atrium.broughtAYuzu":
-    "Mình mang cho bạn quả yuzu nè. Nướng rồi đó.",
+    "Mình mang cho bạn một quả yuzu. Nướng rồi đó.",
   "story.ch5.atrium.noPhotos": "Cưng à. Cấm chụp hình.",
   "story.ch5.atrium.inMyLight": "Còn cưng thì… đang đứng trong ánh đèn của TA.",
   "story.ch5.atrium.aLittle":

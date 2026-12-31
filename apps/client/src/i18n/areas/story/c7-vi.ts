@@ -33,7 +33,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.theSky": "Bầu trời bị sao vậy dì?",
   "story.ch7.opening.onEverything": "Ở đây cái gì cũng bị vớ dính hết, con ơi.",
   "story.ch7.opening.notWeather":
-    "Bão đó đâu phải do trời đâu con. Là Fizz với Crackle đó.",
+    "Bão đó không phải do trời đâu con. Là Fizz với Crackle đó.",
   "story.ch7.opening.oneEndEach":
     "Cặp Song Sinh, Thú\u00a0Giữ\u00a0Nốt đó. Hai đứa cùng giữ nốt\u00a0cuối, mỗi đứa một đầu.",
   "story.ch7.opening.arguing":

@@ -160,6 +160,10 @@ looked at on its page before it goes in, since a caption also needs free sky.
 
 ### For the sessions drawing the scenes
 
+(A comic's file is `apps/client/src/story/comic/chapters/chapter-<n>-<name>.ts`:
+ch6.landing is `chapter-6-landing.ts`, ch7.lastNote is `chapter-7-last-note.ts`.
+The words after the "/" are the page's `id` in it.)
+
 | #   | Where                                                | How grave | What the reader sees                                                                                                                                                    | Suggested mend                                                                    |
 | --- | ---------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | J9  | ch1.opening / reply                                  | Medium    | You can answer “…Is that rock okay?”, but no rock is in the picture. Wombolder's hole has gone too. The boulder comes back on the next page.                            | For the session mending that opening: leave the edge of the boulder in the frame. |
