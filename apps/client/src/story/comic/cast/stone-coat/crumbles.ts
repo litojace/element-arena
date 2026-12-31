@@ -43,7 +43,7 @@ const letsGo = (i: number) => CRUMBLES.falls + i * CRUMBLES.every;
 function falls(i: number) {
   const { middle } = PIECES[i],
     { vy } = flight(middle, i);
-  const down = Math.max(20, GROUND - 26 - middle.y);
+  const down = Math.max(20, GROUND - 62 - middle.y);
   return (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * down)) / GRAVITY;
 }
 
@@ -119,6 +119,7 @@ export function drawCrumbling(
   art: StoneArt,
   t: number,
   onLayer: OnLayer,
+  still: boolean,
 ) {
   const on = PIECES.map((_, i) => i).filter((i) => t < letsGo(i));
   drawRubble(g, art, t);
@@ -130,6 +131,7 @@ export function drawCrumbling(
         for (const i of on) drawPiece(l, art, i, false);
       drawCracks(l, ((t - CRUMBLES.cracks) / 1000) * CRACK_RUNS);
     }, g);
+  if (still) return;
   PIECES.forEach(({ middle }, i) => {
     const s = (t - letsGo(i)) / 1000,
       down = falls(i);

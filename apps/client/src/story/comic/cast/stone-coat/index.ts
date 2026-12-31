@@ -36,6 +36,18 @@ const FULL = {
 /** Over all of its own figure, and under the next one (comic-rig-game.ts). */
 const OVER_FIGURE = 4;
 
+/** Reduce motion: how long each still fades into the next, and how long the
+ *  middle one is shown, ms. */
+const FADES_MS = 300,
+  HALFWAY_MS = 1100;
+/** Its three stills: whole, halfway off, off. (Before the panel's start is
+ *  soon enough for the first, and past its end late enough for the last.) */
+const stills = (half: number) => [
+  { of: -1, from: -1e6, until: 0 },
+  { of: half, from: 0, until: HALFWAY_MS },
+  { of: 1e6, from: HALFWAY_MS, until: 2e6 },
+];
+
 const DRAW: Record<
   StoneWay,
   {
@@ -44,13 +56,15 @@ const DRAW: Record<
       art: StoneArt,
       t: number,
       onLayer: OnLayer,
+      /** A still: nothing in the air. */
+      still: boolean,
     ) => void;
     ends: number;
-    /** A moment halfway, nothing in the air: Reduce motion's middle still. */
+    /** When half of it is off: Reduce motion's middle still. */
     half: number;
   }
 > = {
-  crumbles: { draw: drawCrumbling, ends: CRUMBLES.ends, half: 1000 },
+  crumbles: { draw: drawCrumbling, ends: CRUMBLES.ends, half: 1690 },
   slides: { draw: drawSliding, ends: SLIDES.ends, half: 1750 },
 };
 /** How long it takes to come off, ms from the poke. */
@@ -208,16 +222,21 @@ export const withStone =
     const { draw, ends, half } = DRAW[stone.way];
 
     /** The stone at `t`, breathing while it is whole. */
-    const paint = (g: CanvasRenderingContext2D, t: number, now: number) => {
+    const paint = (
+      g: CanvasRenderingContext2D,
+      t: number,
+      now: number,
+      still = false,
+    ) => {
       g.save();
-      const calm = 1 - eased(t, -300, 0);
+      const asleep = 1 - eased(t, -300, 0);
       const rise =
-        1 + BREATH * calm * Math.sin((now / BREATH_MS) * Math.PI * 2);
-      g.translate(shiver(t), GROUND * (1 - rise));
+        1 + BREATH * asleep * Math.sin((now / BREATH_MS) * Math.PI * 2);
+      g.translate(still ? 0 : shiver(t), GROUND * (1 - rise));
       g.scale(1, rise);
       drawShade(g, 1 - eased(t, ends - 1300, ends - 300));
-      draw(g, art, t, slab.onLayer);
-      drawPebbles(g, t);
+      draw(g, art, t, slab.onLayer, still);
+      if (!still) drawPebbles(g, t);
       g.restore();
     };
 
@@ -234,24 +253,21 @@ export const withStone =
         const g = slab.open(zoom);
         texture(zoom);
         if (calm && stone.wakes !== undefined) {
-          // Three stills, each fading into the next.
-          for (const [still, from] of [
-            [Infinity, half],
-            [half, 0],
-            [-1, -Infinity],
-          ] as const) {
-            const until = still === Infinity ? Infinity : from + half;
-            const shown = 1 - eased(t, until - 300, until);
-            if (shown > 0 && t >= from - 300)
+          for (const { of, from, until } of stills(half)) {
+            const shown =
+              eased(t, from, from + FADES_MS) *
+              (1 - eased(t, until, until + FADES_MS));
+            if (shown > 0)
               slab.onLayer((l) => {
                 l.globalAlpha = shown;
-                paint(l, still, 0);
+                paint(l, of, 0, true);
               }, g);
           }
         } else paint(g, t, now);
         g.drawImage(art.grass, 0, 0);
         const flower = rig.crestOn?.();
-        const open = calm ? (t >= half ? 1 : 0) : openAt(t);
+        /** Still, its flower opens as the first still fades. */
+        const open = calm ? eased(t, 0, FADES_MS) : openAt(t);
         if (flower) {
           const own = open >= 1 && (t >= ends || calm);
           flower.setVisible(own);
