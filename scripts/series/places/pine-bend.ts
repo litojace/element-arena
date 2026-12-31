@@ -22,6 +22,9 @@ import { cloudsOverTheVale } from "./vale-clouds";
 import { EYE_LINE, LAND } from "./woods-ground";
 
 const DENSE = 2.7;
+/** A pine's trunk, in its heights: half as wide as it is, and how far up it is
+ *  bare. */
+const TRUNK = { half: 0.047, bare: 0.24 } as const;
 const WHOLE = { x: LAND.from, y: 0, w: LAND.wide, h: LOWEST } as const;
 /** What stands on one stretch of the land, x from its left end. */
 interface Stands {
@@ -73,11 +76,29 @@ const PAST_IT: Stands = {
   bushes: [
     [160, 642, 22],
     [570, 638, 25],
-    [1290, 640, 21],
   ],
   stones: { near: 380, far: 700 },
 };
 
+/** Grass that `grow` paints about the pines, and none of it on a trunk: what
+ *  would be there is behind that. (As wide as `pineTree` has one.) */
+function offTrunks(
+  c: CanvasRenderingContext2D,
+  pines: Stands["pines"],
+  grow: () => void,
+) {
+  const open = new Path2D();
+  open.rect(WHOLE.x, WHOLE.y, WHOLE.w, WHOLE.h);
+  for (const [x, foot, tall] of pines) {
+    const half = TRUNK.half * tall,
+      high = TRUNK.bare * tall;
+    open.rect(LAND.from + x - half, foot - high, 2 * half, high);
+  }
+  c.save();
+  c.clip(open, "evenodd");
+  grow();
+  c.restore();
+}
 function paintLand({ pines, bushes, stones }: Stands) {
   const { from } = LAND;
   return painting(WHOLE, DENSE, (c) => {
@@ -91,7 +112,7 @@ function paintLand({ pines, bushes, stones }: Stands) {
     for (const [x, y, s] of bushes) bush(c, from + x, y, s, x);
     fineRock(c, from + stones.near, 846, 26, 8);
     rock(c, from + stones.far, 650, 18, 5);
-    tufts(c, EYE_LINE + 60, 660, 260, 3, 17);
+    offTrunks(c, pines, () => tufts(c, EYE_LINE + 60, 660, 260, 3, 17));
     tufts(c, 812, LOWEST, 1000, 4, 24);
     sowFlowers(c);
   });

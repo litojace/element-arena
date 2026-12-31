@@ -1097,6 +1097,12 @@ Push each finished part at once. Shot numbers are those of
   3. Lightning takes the lamp (`first-knock.ts`): `ep1-thunder-draft.mp4`, sent.
   4. Voltkit turns round for real before the root, 101.8 and 105.1 s:
      `ep1-turn-draft.mp4`, sent.
-  5. Small ones, done: the stump without its growth, the stop at 42.8 s, the
+  5. The tail's round tip (`tail-end.ts`): `ep1-tail-tip.png`, sent. The flame
+     warm in every shade: `ep1-warm-flame-draft.mp4`, sent.
+  6. In the dark at 65 s Voltkit's eyes, bead and body are one figure that leaps
+     to the pole (`leap-to-the-pole.ts`): `ep1-eyes-draft.mp4`, sent.
+  7. The bush behind Voltkit's head at 107 s is out, no grass on a trunk. Next:
+     Pyranda turns round for real at 106.87 s, his eyes after the box before it.
+  8. Small ones, done: the stump without its growth, the stop at 42.8 s, the
      paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
      Then the whole film once, joined, all checks, and a new `ep1-final.md`.
