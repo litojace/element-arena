@@ -284,3 +284,15 @@ Looked at again for the LEAD's list: the large flame at 32 moments 146.1–149.0
 
 A whole stump behind Pyranda, its foot behind the tail. 142.0–146.4 in motion waits for the full draft. **Could:** a dry
 grass tuft hangs in the middle of the big trunk at the top right, off the ground; take it off as in Pyranda's turn.
+
+## The full draft (Dec 31, `8e533713e`, 175.0 s): two musts, both the tail flame's new light
+
+**Must 1. The light switches on and off instead of fading (18.27–18.30 and 130.30–130.37).** At nightfall the flame peeks out behind Pyranda's head from 130.07, dull and unlit, then flame, tail end and the back of the head light up within two or three pictures (pictures at 30 a second; bright spots 0 at 130.30, 70 at 130.33, 129 at 130.37). At 18.27 it is fully lit and at 18.30, half behind the head, it is dull brown. The film before this one had no jump at 130. Mend: the flame itself is always warm, however little of it shows; only its light on others fades, over about half a second or with how much of it shows.
+
+**Must 2. The ground by the flame turns gray-green (131.3–136.2, plainest 134.2–134.9).** The sand far from the flame is warm pink-brown, then comes a greenish ring, then gray sand right beside the fire. In the film before it was warm all the way. A flame's light is warmest at the flame. Mend: add warm light on top of the night color, don't take the night's warm color away there.
+
+**Yes to the rest.** Voltkit's two turns (101.70–102.37, 104.63–105.27) and Pyranda's (106.50–107.40), every picture; the wider ear edge; the stump and trunk 137.9–157.4, also in the hop at 142–143; the ears at all the listed places; the dark scene 63.3–66.9 at nine a second; the box's flight 105.3–111.6 at seven a second; the paws at 2.70–2.93; the flame indoors, now warm where it was gray (8–18).
+
+**Could, for a later episode's notes:** the one pale curl over the chestnut (138.2–141.8) stands still and alone, so it reads as a stray line; two thin curls that rise would read as steam. It was in the approved film too. The eyelid's thin light line at 78.60 also comes at 81.70, one picture each.
+
+**How it was checked:** whole film at 1.5 pictures a second; a picture-by-picture difference against the film before (changes only where expected, besides the flame); the blink programs on 0–120 s. Not checked: the programs' results from 120 s on (still running), and the sound (we can't hear).
