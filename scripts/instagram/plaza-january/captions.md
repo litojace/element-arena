@@ -35,6 +35,14 @@ Free in your browser: https://play.tussletails.com
 
 He just wants his name up there. Once. 🦥 Tag the friend who gives you the spotlight. #TussleTails #cozygames #indiegame #gaming
 
+### Threads
+
+He just wants his name up there. Once. 🦥✨
+
+Step on the Plaza's stage and the big screen puts your name in lights. Bring friends to clap.
+
+Who gives you the spotlight?
+
 ## Reel "photo"
 
 ### Instagram and Facebook
