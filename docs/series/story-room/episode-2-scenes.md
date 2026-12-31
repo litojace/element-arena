@@ -669,3 +669,11 @@ Locked film left, new film right; a program compared the halves and found larger
 - **Could, 37, 11.9 to 12.3:** under the sitting Cindrake the shadow looks out only at the lower right, as a slanting wedge. A flatter one, under both feet, would seat it better. No new take for it alone.
 - **Borders:** 2 to 3 in order (the spoon in the same paw at its next shot). **5 to 6 not judged** until scene 5 comes.
 - **Border 6 to 7 in order:** last picture of the new scene 6 beside the first of scene 7 (round 5): the box leans on Pyranda the same way, Pyranda's eyes shut, Cindrake sits at the sacks, Mossloth at the bench, the same light.
+
+## Scene 5 filmed again, `bf946914d`: no must; scenes 2 to 6 are done from our side
+
+Locked film left, new film right; the larger changes the program found are only in 27, 29b, 30 and 31. Clip times. Not heard.
+
+- **27, 29b, 31, the spoon:** the new one, one size, closed in the paw; white with flour in 29b like Cindrake, wood again once the flour is burned off in 30.
+- **30, the leap (10.0 to 10.9, every picture):** the shadow stays on the floor in the hollow (10.07), grows paler as Cindrake rises and is gone by 10.27, where it stayed dark to 10.30 before. On the bench the shadow is under its feet from the landing on.
+- **Borders:** 4 to 5 (another place, then back to box and Cindrake, the spoon still in the paw at the box, first half covered by Voltkit) and 5 to 6 (Mossloth in front of the bench, white with flour, box and bag behind it) in order.
