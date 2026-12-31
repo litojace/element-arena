@@ -15,6 +15,13 @@ part holds. **No scene is filmed for the episode before the LEAD's word.**
 Drawn since, all in `proofs/pictures/`:
 
 - Voltkit hugs the box on the upright tail, 3 s (03a2700a41): passed by the LEAD.
+- **What comes next** (31 Dec): the LEAD's and the council's word on the two
+  raincoats and the towel. Being run at 9e5e42b1f9: `check-far-legs` (limit now
+  4), `check-breath` (shots 1 to 27 are clean), `check-flames`, `check-ground`;
+  run again what has no result here. Then, for the scenes, draw held and fixed
+  things from the Blender desk's models: `scripts/series/props-3d/README.md` on
+  `claude/series-ep1-arms-1798453`. Paint each picture once, never in a frame; in
+  a still, plain profile keep the game's own goggles and duck cap.
 - **Approved by the owner, for the action library** (30 Dec PT, both at
   d421310983; the crawl first at fee8ffdb96): Pyranda's **crawl** and its **sit in
   the raincoat**. They are locked: change neither pose without a reason the owner
