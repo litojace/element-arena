@@ -40,13 +40,13 @@ def stand(colour="#ffffff", strong=1.0, cover=0.16, ribs=plan.COLONNADE, of=AVEN
     turns = [math.pi * i / 40 for i in range(41)]
     s = Shape("ribs").use(rib())
     for i, d in enumerate(ribs):
-        s.tube([point(t, d) for t in turns], 0.036, 8)
+        s.tube([point(t, d) for t in turns], 0.027, 8)
         if i + 1 < len(ribs):
-            s.tube([point(t, (d + ribs[i + 1]) / 2) for t in turns], 0.016, 6)
+            s.tube([point(t, (d + ribs[i + 1]) / 2) for t in turns], 0.010, 6)
     ends = (ribs[0], ribs[-1])
     for k in range(1, ACROSS):
         t = math.pi * k / ACROSS
-        s.tube([point(t, d) for d in ends], 0.026 if k == ACROSS / 2 else 0.011, 6)
+        s.tube([point(t, d) for d in ends], 0.020 if k == ACROSS / 2 else 0.008, 6)
     kit.stand(s.mesh(), (0, 0, 0), index=THING).visible_shadow = False
     # A pane here and there takes the light.
     g = Shape("panes", 9)

@@ -10,7 +10,7 @@ from promenade_hours import GLARE
 
 from .views import DOORS
 
-SIZE = 4.2
+SIZE = 5.2   # its dome's top just inside the picture
 
 
 def ground(col, second):
@@ -21,10 +21,10 @@ def ground(col, second):
 
 
 def blaze():
-    """The light itself, between the doors."""
-    s = Shape("blaze").use(hue("#fffdf0", glow=2.4, worn=0, vary=0))
+    """The light itself, all the doors' width of it."""
+    s = Shape("blaze").use(hue("#fffdf0", glow=4.0, worn=0, vary=0))
     x, y, _ = DOORS
-    s.box((x, y - 0.15 * SIZE, 0.50 * SIZE), (0.30 * SIZE, 0.05, 0.62 * SIZE), 0.02)
+    s.box((x, y - 0.32 * SIZE, 0.50 * SIZE), (0.56 * SIZE, 0.05, 0.64 * SIZE), 0.02)
     kit.stand(s.mesh(), (0, 0, 0), index=LAMP)
 
 

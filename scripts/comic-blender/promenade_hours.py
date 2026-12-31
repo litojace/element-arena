@@ -3,8 +3,14 @@ bright as noon, the first real evening, and that night. The colors are the
 trail map's (trail-blender/promenade) and the comic's (promenade-palette.ts)."""
 from dataclasses import replace
 
-from hour import HORIZON, Hour, airs as _airs
+from hour import HORIZON, Hour, airs
 from paint import Sky
+
+
+def _airs(haze, most, **tint):
+    """All of glass, stone and rails: the brush keeps its lines straight."""
+    return airs(haze, most, wander=0.0, **tint)
+
 
 _NEAR, _FAR = _airs("#fff1d2", 0.55, lift="#0d0700", warm="#fff6e2", sun=(0.10, 0.07, 0.02), shade=(0.0, 0.01, 0.04), rich=1.10, ink=(0.150, 0.092, 0.070), bloom=1.0)
 GLARE = Hour(
@@ -24,17 +30,17 @@ SUNSET = Hour(
 AFTERGLOW = replace(SUNSET, sky=Sky(colours=("#1c2350", "#343466", "#5d4a80", "#8e6088", "#c87c7e", "#eda878"), bottom=HORIZON + 30, glow="#f2b088", glow_at=(1740, 490, 360),
                                     cloud=("#5a4678", "#9a6a86", "#d99a86"), veil="#8f6488", stars=210))
 
-_NEAR, _FAR = _airs("#4c5590", 0.50, lift="#070a20", warm="#f2eeff", sun=(0.05, 0.05, 0.11), shade=(0.01, 0.01, 0.05), rich=1.0, ink=(0.045, 0.034, 0.085), bloom=0.9)
+_NEAR, _FAR = _airs("#4c5590", 0.50, lift="#070a20", warm="#fff0dc", sun=(0.10, 0.06, 0.02), shade=(0.01, 0.01, 0.06), rich=1.0, ink=(0.045, 0.034, 0.085), bloom=0.9)
 NIGHT = Hour(
     sky=Sky(colours=("#121a3c", "#18224a", "#222e5c", "#2f3c6e", "#3d4a7c"), bottom=HORIZON + 30, glow="#5a68a8", glow_at=(1814, 316, 420),
             cloud=("#27325f", "#3c487c", "#5c6aa0"), veil="#2c386a", stars=330),
-    near=_NEAR, far=_FAR, fill=("#6f7cc8", 0.30), sun=((-0.45, 0.35, -0.82), 0.60, "#c0ccff", 0.05), lit=True)
+    near=_NEAR, far=_FAR, fill=("#6472c8", 0.24), sun=((-0.45, 0.35, -0.82), 0.34, "#b4c4ff", 0.05), lit=True)  # its lamps are what lights it
 # From the Atrium's terrace, over the lit roof: starlight, no moon in sight.
-TERRACE = replace(NIGHT, sky=replace(NIGHT.sky, bottom=HORIZON, glow="#38447e", glow_at=(1800, 470, 700), stars=420), fill=("#5c70c8", 0.24), sun=((0.80, 0.32, -0.50), 0.70, "#c4d0ff", 0.05))
+TERRACE = replace(NIGHT, near=replace(NIGHT.near, warm="#f2eeff", sun=(0.05, 0.05, 0.11), shade=(0.01, 0.01, 0.05)), sky=replace(NIGHT.sky, bottom=HORIZON, glow="#38447e", glow_at=(1800, 470, 700), stars=420), fill=("#5c70c8", 0.24), sun=((0.80, 0.32, -0.50), 0.70, "#c4d0ff", 0.05))
 # Under the Shade's vines: the Glare stays outside, and that evening hardly counts.
-SHADE = replace(GLARE, near=replace(GLARE.near, most=0.12, lift="#05080c", warm="#f2f6f4", sun=(0.05, 0.05, 0.01), shade=(0.0, 0.02, 0.06), bloom=0.3),
-                fill=("#b4c6dc", 0.62), sun=((-0.42, -0.78, -0.46), 1.5, "#fff0c4", 0.10))
-SHADE_DUSK = replace(AFTERGLOW, sky=replace(AFTERGLOW.sky, colours=("#1a2150", "#2c2f66", "#4e4180", "#86588e", "#c77a86", "#d99184"), glow_at=(1500, 520, 380), glow="#e09a8c"),
+SHADE = replace(GLARE, near=replace(GLARE.near, most=0.12, lift="#0b100c", warm="#fbf8ea", sun=(0.08, 0.07, 0.0), shade=(0.01, 0.03, 0.05), bloom=0.4),
+                fill=("#c2cfd8", 0.95), sun=((-0.42, -0.78, -0.46), 2.2, "#fff0c4", 0.08))
+SHADE_DUSK = replace(AFTERGLOW, sky=replace(AFTERGLOW.sky, colours=("#0d1334", "#141b46", "#20235a", "#362f6c", "#56407a", "#74507e"), glow_at=(1500, 540, 420), glow="#8f5f86", veil="#4a3c70", stars=380),
                      near=replace(NIGHT.near, most=0.12), fill=("#7f7cc8", 0.30), sun=((-0.3, -0.85, -0.42), 0.35, "#f0a0a0", 0.2), lit=True)
 # Inside the Atrium: the window's own light down the hall, dusk in the corners.
 ATRIUM = replace(NIGHT, sky=replace(NIGHT.sky, stars=420), near=replace(NIGHT.near, haze="#6a4a64", most=0.30, warm="#fff2e4", sun=(0.09, 0.06, 0.01), shade=(0.02, 0.0, 0.01), ink=(0.110, 0.060, 0.080), bloom=0.7),

@@ -1,5 +1,6 @@
 """What the avenue's lamps throw round them once they are lit."""
 import trailkit  # noqa: F401
+import bpy
 from lantern_yard.lamps import glow
 
 import promenade_plan as plan
@@ -12,3 +13,6 @@ def burn(lit, power=75, colour="#ffbf74", spots=plan.LAMPS):
         if lit(d):
             px, py, _ = plan.at(x, d)
             glow((px, py, GLOBE), power, colour, 0.22)
+    for o in bpy.data.objects:
+        if o.type == "LIGHT":  # the globe is what one sees, not the light in it
+            o.visible_camera = False

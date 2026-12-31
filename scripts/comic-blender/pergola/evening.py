@@ -17,8 +17,9 @@ LUMOTH = (1520, 610, 780)            # across, the row it glows on, the row it s
 def light():
     away = PANEL.away_at(LUMOTH[2])
     x, y = PANEL.spot(LUMOTH[0], away)
-    glow((x, y, PANEL.eye + (PANEL.horizon - LUMOTH[1]) * away / PANEL.focal), 26, "#ffb765", 0.10)
-    bpy.data.objects["lamp"].visible_glossy = False
+    glow((x, y, PANEL.eye + (PANEL.horizon - LUMOTH[1]) * away / PANEL.focal), 44, "#ffb45c", 0.10)
+    lamp = bpy.data.objects["lamp"]
+    lamp.visible_glossy = lamp.visible_camera = False
     SHADE_DUSK.light()
 
 

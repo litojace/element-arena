@@ -9,3 +9,4 @@ SKIED = {"up": None, "dusk": None}
 # The wall of cloud stands clear of the haze: it is dark before a paler sky.
 AIR = {"up": DUSK.far, "dusk": DUSK.far, "storm": replace(NIGHT.far, least=0.0, most=0.10, pen=0.35, sea=("#1d1a3a", "#48426f", "#8d86b4"))}
 SETTLE = {}
+UPRIGHT = ("storm",)

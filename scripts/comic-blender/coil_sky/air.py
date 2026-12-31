@@ -12,3 +12,4 @@ _AFTER = replace(CLEAR.far, least=0.0, most=0.42, pen=0.35, sea=("#2b3164", "#53
 AIR = {"storm": _UNDER, "town": _UNDER, "town_out": _UNDER, "clear": _AFTER, "evening": EVENING.far}
 SKIED = {name: None for name in AIR}
 SETTLE = {}
+UPRIGHT = tuple(AIR)

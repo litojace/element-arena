@@ -45,6 +45,7 @@ class Air:
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
     hued: float = 0.0  # how much of a colored light's own hue that sea keeps
     melt: tuple = ()  # the rows over which the ground's far edge melts away
+    wander: float = 1.0  # how far the brush strays; 0 where walls and rails are straight
 
 
 @dataclass(frozen=True)
@@ -210,7 +211,7 @@ def finish(layer, air, img, ink):
     """The brush's wander, a little sharpening, the pen and the paper."""
     h, w = layer.shape
     u, v = np.meshgrid(np.arange(w, dtype=F), np.arange(h, dtype=F))
-    drift = lambda seed: (layer.cloudy(24, seed, 2) - 0.5) * 2.0 * layer.scale
+    drift = lambda seed: (layer.cloudy(24, seed, 2) - 0.5) * 2.0 * layer.scale * air.wander
     img = cv2.remap(img.astype(F), u + drift(31), v + drift(32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     img = np.clip(img + (img - cv2.GaussianBlur(img, (0, 0), 1.2 * layer.scale)) * 0.40, 0, 1)
     img = mix(img, np.clip(img * air.under + np.array(air.ink, F), 0, 1), ink)

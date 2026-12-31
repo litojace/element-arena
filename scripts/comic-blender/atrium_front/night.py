@@ -5,6 +5,6 @@ from . import court
 
 
 def build(camera, look_only=False):
-    court.stand(38)
+    court.stand(78)
     NIGHT.light()
     return camera

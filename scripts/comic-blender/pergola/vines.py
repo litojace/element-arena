@@ -15,6 +15,7 @@ import world_noise as wn
 from .views import LATTICE_AT, PANEL, POSTS_AT, on
 
 LEAF = ("#2f6b3c", "#478a48", "#7fb458")
+SUNNY = "#93c45c"                    # where the sun finds a way through
 NEAR, FAR = POSTS_AT - 1.7, LATTICE_AT + 0.5
 
 
@@ -26,7 +27,7 @@ def edge(unit, away=POSTS_AT):
 
 def roof():
     s = Shape("vine-roof", 21)
-    r, leaf = s.rnd, leaves(LEAF)
+    r, leaf, (sunny,) = s.rnd, leaves(LEAF), leaves((SUNNY,))
     s.use(hue("#1f4a2c", second="#2c5f36", worn=0, vary=0)).sheet([[(x, y, 2.09) for x in (-9, 9)] for y in (NEAR - 0.4, FAR + 0.3)], smooth=False, both=True)
     s.sheet([[(x, FAR + 0.05, z) for x in (-9, 9)] for z in (1.93, 2.10)], smooth=False, both=True)
     for i in range(15000):
@@ -34,7 +35,8 @@ def roof():
         _, _, z = on(u, edge(u, y), y)
         x = (u - 1800) * y / PANEL.focal
         low = max(z, 1.45)
-        s.use(leaf[2] if t > 0.9 and r.random() < 0.35 else leaf[r.randrange(2)])
+        spot = float(wn.at(np.array([[x * 1.7]]), np.array([[y * 1.7]]), 1.0, 67, 2)[0, 0])
+        s.use(sunny if spot > 0.60 and r.random() < 0.35 else leaf[2] if t > 0.7 and r.random() < 0.35 else leaf[r.randrange(2)])
         leaflet(s, (x, y, 2.10 - (2.10 - low) * t), (r.uniform(-0.5, 0.5), -0.9, -0.7), r.uniform(0.075, 0.12))
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
