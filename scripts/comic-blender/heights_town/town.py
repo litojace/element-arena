@@ -31,6 +31,7 @@ BROOM = (1552, 662, 112, -34)
 FLOCK = ((-0.28, -0.55, 74, 1), (0.42, -0.5, 72, -1), (-0.62, 0.1, 88, -1), (0.62, 0.16, 88, 1))
 STIRRER = (0.02, 0.42, 104, 1)  # a picture of its own while it sleeps (stirrer.py)
 STEPS = 6
+LOOKS = (-0.80, -0.22, 0.56)  # the telescope: up and across, so that its length shows
 COTTON = ((590, 890, 78), (690, 884, 84), (790, 878, 80), (880, 870, 74), (965, 884, 60), (640, 942, 84), (760, 944, 88), (890, 942, 84), (1090, 906, 74), (1330, 912, 84), (1960, 896, 56), (2110, 890, 48), (2590, 820, 50))
 
 
@@ -84,7 +85,7 @@ def observatory_hill(camera, look_only):
     stone.lay(camera, HILL)
     clear = stone.flags(camera, HILL, ((-0.9, 0.25), (-0.3, 0.5), (0.12, 0.25)), 0.26, 9)
     stone.meadow(camera, HILL, 2000 if look_only else 22_000, keep=clear)
-    things.stand(camera, props.observatory(9), *HILL.seen(0.06, 0.0), 300, 1.40)
+    things.stand(camera, props.observatory(9, LOOKS, 0.52), *HILL.seen(0.06, 0.0), 300, 1.40)
     things.tree(camera, HILL.seen(0.70, -0.2), 112, 9)
     things.lamp(camera, HILL.seen(-0.56, 0.3), 92)
     things.crystals(camera, HILL, 0.16, 0.24, 0.36, 2)

@@ -6,9 +6,12 @@ from dataclasses import dataclass, replace
 import trailkit  # noqa: F401
 import bpy
 import model
+from halos import Halo
 from paint import Air, Sky
 
 HORIZON = 504
+AFTER_DARK = Halo("#ffd79a", 2.6, 0.62)   # round each lamp, and the moon
+AT_DUSK = Halo("#ffe0a8", 2.2, 0.45, moon="#ffe6d0")
 
 
 @dataclass(frozen=True)
@@ -50,7 +53,7 @@ _NIGHT = dict(lift="#0a0822", warm="#f0ecff", sun=(0.05, 0.05, 0.11), shade=(0.0
 _NEAR, _FAR = _airs("#7468b2", 0.70, sea=("#3d3678", "#7069ae", "#b3ace4"), **_NIGHT)
 NIGHT = Hour(
     sky=Sky(colours=("#15163f", "#201f56", "#2f2c6c", "#49438a", "#6a5da6", "#8a78bc"), bottom=HORIZON, glow="#8f8ade", glow_at=(2365, 226, 420),
-            cloud=("#3a3180", "#6256ac", "#a598dc"), veil="#7a72bc", stars=230),
+            cloud=("#3a3180", "#6256ac", "#a598dc"), veil="#7a72bc", stars=620),
     near=_NEAR, far=_FAR, sun=((-0.62, -0.10, -0.70), 1.9, "#d0d0ff", 0.04), fill=("#857cd0", 0.72), over_clouds=1.5)
 
 _NEAR, _FAR = _airs("#c793b4", 0.72, sea=("#463d84", "#8a78b8", "#dcb4d2"), **_NIGHT)
