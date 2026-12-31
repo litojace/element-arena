@@ -36,9 +36,10 @@ interface Goodbye {
   waving: AnyMood;
   resting: AnyMood;
 }
-/** A winner's face between waves: open eyes under soft brows, where the
- *  everyday ones of a Wombolder or a Halcyra are stern. */
-export const WON_AT_REST: StoryMood = "gentle";
+/** The face of whoever stands there once the moment is over: open eyes under
+ *  soft brows, where the everyday ones of a Wombolder or a Halcyra are stern
+ *  after a win, and cross after a loss. */
+export const AT_REST: StoryMood = "gentle";
 const GOODBYES: Partial<Record<AnimationState, Goodbye>> = {
   // (Every victory has told its story by then: champion-moves.ts.)
   victory: {
@@ -50,7 +51,7 @@ const GOODBYES: Partial<Record<AnimationState, Goodbye>> = {
     stroke: 0.8,
     rest: 3.4,
     waving: "happy",
-    resting: WON_AT_REST,
+    resting: AT_REST,
   },
   // Smaller, slower and seldomer, and its head still a little low.
   beaten: {
@@ -61,8 +62,8 @@ const GOODBYES: Partial<Record<AnimationState, Goodbye>> = {
     strokes: 2,
     stroke: 0.95,
     rest: 4.4,
-    waving: "normal",
-    resting: "normal",
+    waving: AT_REST,
+    resting: AT_REST,
   },
 };
 /** From its last pose back to standing, and a breath before it waves (s). */

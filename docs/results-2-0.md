@@ -200,11 +200,12 @@ open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for with
 - **A win:** its victory (a worn or a skin's own scene to its last moment),
   0.8 s back to standing, a breath, then three slow strokes of one arm and
   3.4 s of rest, again and again. It smiles as it waves; between waves it has
-  the story's gentle face (`WON_AT_REST`), eyes open and blinking, for the
+  the story's gentle face (`AT_REST`), eyes open and blinking, for the
   everyday brows of a Wombolder or a Halcyra are stern. Its pictures are made
   with the stage (`endingAssets`), never in a fight.
 - **A loss:** its beaten moment, then a smaller wave of two strokes, seldomer,
-  with its everyday face and its head a little low.
+  with the gentle face throughout, never the happy one, and its head a little
+  low.
 - **A raid's win:** the team celebrates in the fight while the boss falls, so
   it comes on standing and waves. A victory scene still plays here, in full.
 - **A round's break** (4 s) and a match's last moment in the fight: the same

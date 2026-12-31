@@ -104,6 +104,14 @@ describe("a finished match's last pose", () => {
       expect(endingAt("victory", at - 0.1, scene)!.left).toBeGreaterThan(0);
     }
   });
+  it("never goes back to the everyday face, stern on some", () => {
+    const faces = (state: Held) =>
+      new Set(
+        times(standsAt(state), OPEN_S).map((t) => endingAt(state, t)!.mood),
+      );
+    expect(faces("victory")).toEqual(new Set(["happy", "gentle"]));
+    expect(faces("beaten")).toEqual(new Set(["gentle"]));
+  });
   it("leaves every other state alone", () => {
     for (const state of ["idle", "wave", "defeat", "hurt"] as const)
       expect(endingAt(state, 5)).toBeUndefined();
