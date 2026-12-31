@@ -26,15 +26,10 @@ export interface TornadoShape {
   bands: number;
   spin: number;
 }
-/** Broad and heavy. */
+/** Sunfire Pillar's: broad and heavy. */
 export const HEAVY: TornadoShape = {
   ...{ waist: 0.32, crown: 1.15, foot: 0.56, waistAt: 70, crownAt: 430 },
   ...{ bands: 2, spin: 1.25 },
-};
-/** Slim and fast. */
-export const SLIM: TornadoShape = {
-  ...{ waist: 0.21, crown: 0.74, foot: 0.48, waistAt: 90, crownAt: 460 },
-  ...{ bands: 2, spin: 1.6 },
 };
 
 export interface Tornado {
@@ -57,6 +52,12 @@ export interface Tornado {
   alpha?: number;
   depth: number;
   seed: number;
+  /** What winds round it. It takes the place of all bands but one, and of the
+   * stones, as far as it is there (0 to 1): else neither could be read. */
+  winds?: {
+    there: number;
+    draw: (f: Funnel, half: "behind" | "before") => void;
+  };
 }
 
 /** How flat a ring round it looks from where one sees it. */
@@ -77,7 +78,7 @@ const POINT = 150;
 const COARSE = 16;
 
 /** The funnel as it is this frame: its middle and half its width, by height. */
-class Funnel {
+export class Funnel {
   readonly high: number;
   private readonly now: Pt;
   constructor(readonly t: Tornado) {
@@ -220,6 +221,8 @@ const STATIONS = { near: 26, far: 10 };
 /** A coil has one of them every so many px across, down to the fewest that
  * still draw its flames. */
 const STATION = { every: 5, fewest: 12 };
+/** It is as thick as it gets this high over the floor (px). */
+const RISES = 16;
 /** Each tone's upper and lower edge along the piece being painted: x, y. */
 const edges = Array.from({ length: 5 }, () => ({
   upper: new Float64Array(2 * (STATIONS.near + 1)),
@@ -249,6 +252,8 @@ function paintBand(
           between(h, shape.bands) *
           band.thick *
           Math.abs(Math.sin(a)) ** 0.75 *
+          // And where it comes out of the floor.
+          Math.min(1, h / RISES) *
           Math.min(1, f.half(h) / (0.24 * r)),
         // They run back along the band as it turns.
         lick = near
@@ -259,13 +264,15 @@ function paintBand(
         foot = f.at(h, a, 1.05),
         swept = f.at(h, a + FLAMES.swept * TAU * lick, 1.05);
       tones.forEach(({ low, high, flames, grow = 0, until }, t) => {
-        const left = until ? 1 - smoothstep(until * 0.55, until, h) : 1,
+        const there = until ? 1 - smoothstep(until * 0.55, until, h) : 1,
+          // It ends in a point: a tone thinner than a line would be a scratch.
+          left = until ? there * smoothstep(3, 9, half * there) : 1,
           edge = grow * Math.min(1, half / 3),
           { upper, lower } = edges[t];
-        upper[i * 2] = foot.x + (swept.x - foot.x) * flames;
+        upper[i * 2] = foot.x + (swept.x - foot.x) * flames * left;
         upper[i * 2 + 1] =
           foot.y +
-          (swept.y - foot.y) * flames -
+          (swept.y - foot.y) * flames * left -
           half * left * (1 - high * 2 + FLAMES.tall * lick * flames) -
           edge;
         lower[i * 2] = foot.x;
@@ -378,6 +385,8 @@ function stones(
 
 /** How crowded it is with tornadoes, 0 to 1, by the scene's effects. */
 const crowds = new WeakMap<Fx, { at: number; now: number; crowded: number }>();
+/** How much slimmer each is in a crowd (a share of its width). */
+const SLIMMER = 0.12;
 /** How long one takes to make room for another (s). */
 const MAKES_ROOM = 0.25;
 /**
@@ -403,7 +412,9 @@ function crowdedWith(fx: Fx) {
 
 /** Draws it. What stands behind it is hidden: `depth` says who does. */
 export function fireTornado(fx: Fx, g: G, t: Tornado) {
-  const f = new Funnel(t),
+  const crowded = crowdedWith(fx),
+    alone = 1 - crowded,
+    f = new Funnel({ ...t, wide: (t.wide ?? 1) * (1 - SLIMMER * crowded) }),
     { shape, tones, time, alpha = 1, tip } = t;
   if (alpha <= 0.01 || f.high - Math.max(0, tip) < 20) return;
   const turned = (time / 1000) * shape.spin,
@@ -415,9 +426,10 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
       thick: (0.27 * shape.bands) / count,
     })),
     shade = mixColour(tones.deep, tones.ink, 0.55),
-    alone = 1 - crowdedWith(fx);
+    room = 1 - (t.winds?.there ?? 0);
   tongues(fx, f, bands, alone);
-  if (fx.lavish) stones(g, f, false, alpha, alone);
+  if (fx.lavish) stones(g, f, false, alpha * room, alone);
+  t.winds?.draw(f, "behind");
   body(g, f, tones.ink, alpha, 3.5);
   body(g, f, shade, alpha);
   // Its far side, through the gaps, and the light of its core.
@@ -428,11 +440,15 @@ export function fireTornado(fx: Fx, g: G, t: Tornado) {
   if (alone > 0)
     for (const band of bands)
       paintBand(g, f, band, false, alpha * alone, [far]);
-  core(g, f, tones.body, alpha * alone, 0.5, 330);
-  core(g, f, tones.gold, alpha * alone, 0.3, 230);
+  core(g, f, tones.body, alpha * alone * room, 0.5, 330);
+  core(g, f, tones.gold, alpha * alone * room, 0.3, 230);
   const near = nearTones(tones);
-  for (const band of bands) paintBand(g, f, band, true, alpha, near);
-  if (fx.lavish) stones(g, f, true, alpha, alone);
+  bands.forEach((band, i) => {
+    const shown = i ? alpha * room : alpha;
+    if (shown > 0) paintBand(g, f, band, true, shown, near);
+  });
+  if (fx.lavish) stones(g, f, true, alpha * room, alone);
+  t.winds?.draw(f, "before");
 }
 /** A band on its near side, from its line to its heart. */
 const nearTones = ({ ink, deep, body, gold, pale }: FireTones): Tone[] => [

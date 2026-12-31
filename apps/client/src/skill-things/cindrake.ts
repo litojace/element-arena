@@ -1,5 +1,5 @@
 /** Cindrake's skills, each as its fight draws it (skill-fx/cindrake). */
-import { fireDrake } from "../ultimate-fx/fire-drake";
+import { fireDrake, windingUp } from "../ultimate-fx/fire-drake";
 import { egg, sign } from "./emblems";
 import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
@@ -186,14 +186,14 @@ const PILLAR = blaze(
   "M31 -4C30 7 32 14 31 23C30 33 25 38 26 45C27 49 30 50 33 50C37 50 39 47 38 43C37 38 35 32 35 23C35 13 36 7 35 -4Z",
 );
 /** Where the drake winds round the pillar. */
-const COILS = {
+const COILS = windingUp({
   x: 0,
   foot: 62,
   top: -105,
   round: 60,
   turns: 2.18,
   start: 4.009,
-};
+});
 
 export const CINDRAKE: Record<string, Thing> = {
   // One curved sweep of crust, tongues of fire along its outer edge.

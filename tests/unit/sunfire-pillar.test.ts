@@ -1,95 +1,104 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
-import * as burning from "../../apps/client/src/fire/burning";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import * as drake from "../../apps/client/src/ultimate-fx/fire-drake";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
+import * as tornado from "../../apps/client/src/ultimate-fx/fire-tornado";
 import { SUNFIRE_PILLAR } from "../../apps/client/src/ultimate-fx/sunfire-pillar";
 import { viewTop } from "../../apps/client/src/ultimate-fx/view-top";
-import { FIRE } from "../../apps/client/src/fire/tones";
-import { FIRE_SHEETS } from "./fire-boxes";
 import { area, paper } from "./flat-shapes";
 import { fakeScene } from "./ultimate-scene";
 
-vi.mock("../../apps/client/src/fire/burning", { spy: true });
+vi.mock("../../apps/client/src/ultimate-fx/fire-tornado", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/fire-drake", { spy: true });
 
-/**
- * Found on the films of 26 Dec: the pillar left the floor with its foot cut
- * flat and a pale line across it, the drake was cut off at the column's side,
- * and the crust shrank to specks.
- */
 const ability = CHARACTERS.cindrake.skills[ULT_SLOT]!,
   zone = {
     ...{ id: 7, owner: "me", x: 500, y: 400, radius: ability.radius },
     ...{ born: 0, until: ability.duration, nextTick: 0, ability },
     color: CHARACTERS.cindrake.color,
   };
-/** Every frame of its burning, 60 a second: the column and the drake in it. */
-function wholePillar() {
+/** Every frame of it, 60 a second, warning and all: the tornado, and its drake
+ * (its path, how far its head is, how much of it is seen). */
+function wholePillar(reduced = false) {
   const { scene, graphics } = fakeScene({ held: true }),
+    fx = fxFor(scene),
     frames = Math.floor(ability.duration * 60);
-  vi.mocked(burning.fireColumn).mockClear();
+  vi.spyOn(fx, "reduced", "get").mockReturnValue(reduced);
+  vi.mocked(tornado.fireTornado).mockClear();
   vi.mocked(drake.fireDrake).mockClear();
   for (let i = 0; i < frames; i++) {
-    fxFor(scene).time += 1000 / 60;
+    fx.time += 1000 / 60;
     SUNFIRE_PILLAR.zone(graphics(), zone, i / frames, (i * 1000) / 60);
   }
   return {
-    columns: vi.mocked(burning.fireColumn).mock.calls.map(([, c]) => c),
-    drakes: vi.mocked(drake.fireDrake).mock.calls.map(([, path]) => path),
-    top: viewTop(scene, zone.y),
+    tornadoes: vi.mocked(tornado.fireTornado).mock.calls.map(([, , t]) => t),
+    drakes: vi
+      .mocked(drake.fireDrake)
+      .mock.calls.filter(([, , , half]) => half === "before")
+      .map(([, path, head, , size, seen]) => ({ path, head, size, seen })),
   };
 }
 
 describe("Sunfire Pillar", () => {
-  it("has a torn end for whenever it is off the floor", () => {
-    const { columns } = wholePillar(),
-      floor = Math.max(...columns.map((c) => c.foot)),
-      off = columns.filter((c) => c.foot < floor - 0.01);
-    expect(off.length).toBeGreaterThan(10);
-    expect(off.every((c) => c.loose)).toBe(true);
-    // Standing, it has its foot.
-    expect(columns.filter((c) => !c.loose).length).toBeGreaterThan(60);
+  it("comes down to the floor as its warning ends, and rises as it goes", () => {
+    const tips = wholePillar().tornadoes.map((t) => t.tip),
+      lands = tips.findIndex((tip) => tip < 0.01),
+      goes = tips.findIndex((tip, i) => i > lands && tip > 0.01),
+      warned = (ability.tickDelay ?? 0.25) * 60;
+    expect(Math.abs(lands - warned)).toBeLessThan(2);
+    for (let i = 1; i < lands; i++)
+      expect(tips[i]).toBeLessThanOrEqual(tips[i - 1]);
+    // It stands until its last moments, then leaves the floor for good.
+    expect(goes).toBeGreaterThan(tips.length - 20);
+    for (let i = goes + 1; i < tips.length; i++)
+      expect(tips[i]).toBeGreaterThan(tips[i - 1]);
   });
 
-  it("draws that end from a picture of its own, for every beat", () => {
-    const { scene } = fakeScene(),
-      fx = fxFor(scene),
-      put = vi.spyOn(fx, "picture").mockImplementation(() => undefined);
-    for (const loose of [true, false]) {
-      put.mockClear();
-      for (let time = 0; time < 2000; time += 20)
-        burning.fireColumn(fx, {
-          ...{ x: 0, foot: 300, top: 0, half: 40, time, depth: 2, loose },
-          tones: FIRE,
-        });
-      const ends = new Set(
-        put.mock.calls
-          .map(([p]) => String(p.frame))
-          .filter((name) => !name.startsWith("column")),
-      );
-      expect(ends.size).toBe(10);
-      for (const name of ends) {
-        expect(name).toMatch(loose ? /^torn-/ : /^footing-/);
-        expect(FIRE_SHEETS.molten[name], name).toBeDefined();
-      }
+  it("stands in the middle of its lava, its foot well inside it", () => {
+    const standing = wholePillar().tornadoes.filter((t) => !t.pointed);
+    expect(standing.length).toBeGreaterThan(60);
+    for (const t of standing) {
+      const wide = new tornado.Funnel(t).half(0);
+      expect(t.x).toBe(zone.x);
+      expect(Math.abs(t.foot - zone.y)).toBeLessThan(zone.radius * 0.25);
+      expect(wide).toBeGreaterThan(zone.radius * 0.2);
+      expect(wide).toBeLessThan(zone.radius * 0.8);
     }
   });
 
-  it("is seen through only when it is all but out of the picture", () => {
-    const { columns, top } = wholePillar(),
-      floor = Math.max(...columns.map((c) => c.foot));
-    for (const { foot, alpha = 1 } of columns)
-      if ((foot - top) / (floor - top) > 0.2) expect(alpha).toBe(1);
+  it("has a drake that climbs on and on, for as long as it burns", () => {
+    const { drakes, tornadoes } = wholePillar(),
+      standing = tornadoes.filter((t) => t.winds);
+    expect(drakes.length).toBeGreaterThan(100);
+    expect(drakes.length).toBeGreaterThanOrEqual(standing.length - 1);
+    for (let i = 1; i < drakes.length; i++) {
+      const up = drakes[i].head - drakes[i - 1].head;
+      expect(up, `frame ${i}`).toBeGreaterThan(0);
+      // At no moment does it jump.
+      expect(up, `frame ${i}`).toBeLessThan(0.08);
+    }
   });
 
-  it("has its drake wind clear of the column's own flames", () => {
-    const { columns, drakes } = wholePillar(),
-      // The column's flames lick out to about one and a half of its half.
-      licks = 1.5 * Math.max(...columns.map((c) => c.half));
-    expect(drakes.length).toBeGreaterThan(20);
-    for (const { round } of drakes) expect(round).toBeGreaterThan(licks);
+  it("has its drake wind clear of the tornado's sides", () => {
+    const { drakes, tornadoes } = wholePillar(),
+      { path } = drakes[60],
+      funnel = new tornado.Funnel(tornadoes[tornadoes.length >> 1]);
+    for (let k = 0.05; k < 1; k += 0.01) {
+      const { x, front } = path(k);
+      // Right at its side it is past the funnel's edge there.
+      if (Math.abs(front) > 0.1) continue;
+      expect(Math.abs(x - zone.x), `at ${k.toFixed(2)}`).toBeGreaterThan(
+        funnel.half(k * 330),
+      );
+    }
+  });
+
+  it("holds its drake still with less motion, and only fades it in", () => {
+    const { drakes } = wholePillar(true);
+    expect(new Set(drakes.map((d) => d.head)).size).toBe(1);
+    expect(drakes[0].seen).toBeLessThan(0.2);
+    expect(drakes.at(-1)!.seen).toBe(1);
   });
 });
 

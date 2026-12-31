@@ -2,13 +2,23 @@ import { BandShape } from "../graphics-list/band-shape";
 import type { G } from "../fx-kits";
 import { smoothstep } from "../animation/fade-curves";
 import { FIRE } from "../fire/tones";
+import type { Pt } from "./solids";
 
 /**
- * The drake of fire that winds up round Sunfire Pillar as it lands: a long
- * scaled body with a lit back, a gold belly and flames for a mane, seen
- * behind the column on one half of each turn and before it on the other.
+ * The drake of fire that winds up round Sunfire Pillar: a long scaled body
+ * with a lit back, a gold belly and flames for a mane, seen behind the pillar
+ * on one half of each turn and before it on the other.
  */
-export interface DrakePath {
+
+/** Where its climb goes by, `k` of the way up; `front` is above 0 before the
+ * pillar. It may go on past 1. */
+export type DrakePath = (k: number) => Pt & {
+  front: number;
+  /** The pillar covers all of it there: it need not be painted. */
+  covered?: boolean;
+};
+/** A climb round a straight column. */
+export interface Winding {
   x: number;
   foot: number;
   top: number;
@@ -22,6 +32,8 @@ const TAU = Math.PI * 2;
 /** Its length, as a share of the whole climb. */
 const LONG = 0.62;
 const JOINTS = 46;
+/** The line round it. */
+const LINE = 3;
 /** The most a length may turn (radians) before it is drawn as several. */
 const BEND = 0.25;
 /** Its flank in the shade, behind the column. */
@@ -32,21 +44,24 @@ interface Joint {
   y: number;
   /** Above 0 in front of the column. */
   front: number;
+  covered?: boolean;
   half: number;
   /** Its way along the climb. */
   nx: number;
   ny: number;
 }
 
-function along(path: DrakePath, k: number) {
-  const a = path.start + k * path.turns * TAU;
-  return {
-    x: path.x + Math.cos(a) * path.round,
-    // Seen a little from above: the near half of each turn hangs lower.
-    y: path.foot - (path.foot - path.top) * k + Math.sin(a) * path.round * 0.34,
-    front: Math.sin(a),
+export const windingUp =
+  ({ x, foot, top, round, turns, start }: Winding): DrakePath =>
+  (k) => {
+    const a = start + k * turns * TAU;
+    return {
+      x: x + Math.cos(a) * round,
+      // Seen a little from above: the near half of each turn hangs lower.
+      y: foot - (foot - top) * k + Math.sin(a) * round * 0.34,
+      front: Math.sin(a),
+    };
   };
-}
 
 function joints(path: DrakePath, head: number): Joint[] {
   const all: Joint[] = [];
@@ -54,8 +69,8 @@ function joints(path: DrakePath, head: number): Joint[] {
     const back = i / JOINTS,
       k = head - back * LONG;
     if (k < 0) break;
-    const p = along(path, k),
-      q = along(path, k - 0.004),
+    const p = path(k),
+      q = path(k - 0.004),
       l = Math.hypot(p.x - q.x, p.y - q.y) || 1;
     all.push({
       ...p,
@@ -107,6 +122,8 @@ export function fireDrake(
   half: "behind" | "before",
   size: number,
   alpha: number,
+  /** Without its mane and plates, for a weak phone. */
+  plain = false,
 ) {
   if (alpha <= 0 || head <= 0) return;
   const all = joints(path, head),
@@ -126,7 +143,7 @@ export function fireDrake(
   for (let i = 1, going = false; i < all.length; i++) {
     const a = all[i - 1],
       b = all[i];
-    if (!lies(a, b)) {
+    if (!lies(a, b) || (half === "behind" && a.covered && b.covered)) {
       going = false;
       continue;
     }
@@ -140,20 +157,17 @@ export function fireDrake(
     color: number,
     from: number,
     to: number,
-    grow = 0,
     /** How much of its width it has at a joint. */
     wide: (j: Joint) => number = () => 1,
   ) => {
     g.fillStyle(color, alpha);
-    // The outline thins with the tail, or it would end blunt.
-    const edge = (j: Joint) => grow * Math.min(1, j.half / 3);
     for (const piece of pieces) {
       stripe.begin();
       for (const j of piece) {
         const mid = (from + to) / 2,
           span = ((from - to) / 2) * wide(j),
-          p = side(j, j.half * (mid + span) + edge(j)),
-          q = side(j, j.half * (mid - span) - edge(j));
+          p = side(j, j.half * (mid + span)),
+          q = side(j, j.half * (mid - span));
         stripe.add(p.x, p.y, q.x, q.y);
       }
       stripe.fill(g);
@@ -165,7 +179,7 @@ export function fireDrake(
   const turned = (j: Joint) =>
     smoothstep(0, 0.6, half === "before" ? j.front : -j.front);
   // Its mane: flames along the back, swept toward the tail.
-  for (let i = all.length - 2; i > 1 && half === "before"; i -= 2) {
+  for (let i = all.length - 2; i > 1 && half === "before" && !plain; i -= 2) {
     const j = all[i],
       rise = j.half * 1.15 * size * turned(j);
     if (rise < 1 || j.half < 3) continue;
@@ -204,14 +218,39 @@ export function fireDrake(
         last.y,
         (last.half + grow) * size,
       );
-  strip(FIRE.ink, 1, -1, 3);
+  // Its line thins with the tail, or it would end blunt, and lies along its
+  // two edges only: under all of it, it would cost as much as the body.
+  g.fillStyle(FIRE.ink, alpha);
+  for (const piece of pieces)
+    for (const way of [1, -1]) {
+      stripe.begin();
+      piece.forEach((j, i) => {
+        const inner = (at: Joint) => side(at, way * Math.max(0, at.half - 1)),
+          p = side(j, way * (j.half + LINE * Math.min(1, j.half / LINE))),
+          q = inner(j);
+        // Inside a bend tighter than it is wide, its edge doubles back within
+        // the body: no line there.
+        if (i) {
+          const before = piece[i - 1],
+            was = inner(before);
+          if (
+            (q.x - was.x) * (j.x - before.x) +
+              (q.y - was.y) * (j.y - before.y) <
+            0
+          )
+            return;
+        }
+        stripe.add(p.x, p.y, q.x, q.y);
+      });
+      stripe.fill(g);
+    }
   strip(FIRE.deep, 1, -1);
-  if (half === "behind") strip(SHADED, 1, -1, 0, turned);
+  if (half === "behind") strip(SHADED, 1, -1, turned);
   if (half === "before") {
-    strip(FIRE.body, 0.82, 0.1, 0, turned);
-    strip(FIRE.pale, -0.42, -0.94, 0, turned);
+    strip(FIRE.body, 0.82, 0.1, turned);
+    strip(FIRE.pale, -0.42, -0.94, turned);
     // Plates across its belly and back.
-    for (let i = 2; i < all.length; i += 2) {
+    for (let i = 2; i < all.length && !plain; i += 2) {
       const j = all[i],
         shown = turned(j);
       if (shown <= 0 || j.half < 3) continue;
