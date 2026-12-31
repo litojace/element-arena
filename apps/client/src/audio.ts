@@ -482,7 +482,7 @@ export class AudioManager {
     this.scoreBus = ctx.createGain();
     const t = ctx.currentTime;
     const rise = this.scoreBus.gain;
-    // A background starts at its soft intro, at full level: the song
+    // A background starts at its first note, at full level: the song
     // brings itself in (owner, 8 Dec). A result comes in at once.
     if (isResultTheme(theme)) {
       rise.setValueAtTime(0, t);

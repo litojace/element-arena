@@ -1,7 +1,8 @@
-"""Cuts PvP's third and fourth songs, pvp-funk and pvp-hero, to loop
-(docs/music.md, "PvP's four songs"). Both were made with ElevenLabs Music.
+"""Cuts the songs made with ElevenLabs Music to loop: pvp-funk, pvp-hero,
+lobby-stroll, raid-charge and spire-climb (docs/music.md, "The ElevenLabs
+songs").
 
-    python3 scripts/music/loop-pvp-generated.py <song> <its .mp3> <folder>
+    python3 scripts/music/loop-generated.py <song> <its .mp3> <folder>
 
 writes <folder>/<song>.m4a, the file the game ships, and <song>-joint.wav:
 the last 8 s, then the first 8 s, as the encoded file plays them.
@@ -48,6 +49,33 @@ CUTS = {
         gain_db=-5.5,
         ring=True,
     ),
+    # Sixteen rounds of its four chords, from the bass's entry to the bar
+    # before the ending. The quiet eight-bar intro is left out.
+    "lobby-stroll": Cut(
+        "ecc69ea53d55d266fd221a0e1fcc6ddfb19f83ab15c8a949649f7b6a385e0ce9",
+        bpm=100,
+        first_bar=8,
+        bars=64,
+        gain_db=-2.6,
+    ),
+    # Twelve phrases of 8 bars, from the first full one to the bar before the
+    # last hit. The peak falls back to a lighter phrase, as it does at bar 40.
+    "raid-charge": Cut(
+        "c81ede5821297912062a0c4a0ee7cf038d1ce53b060a13883cb6efc5928b79be",
+        bpm=144,
+        first_bar=8,
+        bars=96,
+        gain_db=-4.5,
+    ),
+    # The whole song but its last hit. Bar 80 is a one-bar break, so the 97
+    # bars still end on the last chord of a round of four.
+    "spire-climb": Cut(
+        "f0615e459f48cccaf9a17ff6f4feea5316d8fa88a82daf40bba080ed54203ae4",
+        bpm=132,
+        first_bar=0,
+        bars=97,
+        gain_db=-4.0,
+    ),
 }
 # The cut sits this long before the downbeat, clear of its attack.
 BEFORE_BEAT = 0.006
@@ -55,6 +83,9 @@ FADE = 0.005
 # An AAC frame. A loop of whole frames has no padding after it, which a
 # decoder that skips the file's end trim would play as a gap at the joint.
 FRAME = 1024
+# Rounding to whole frames may move the beat this much at the joint; past it
+# the loop is stretched to fit instead.
+GRID_SLIP = 0.002
 
 
 def decode(path):
@@ -76,10 +107,19 @@ def ffmpeg_write(samples, path, *codec):
     )
 
 
+def stretch(loop, length):
+    """`loop`, which repeats, over `length` samples: a hair slower or faster
+    (at most half a frame in minutes, a tenth of a cent)."""
+    spectrum = np.fft.rfft(loop, axis=0)[: length // 2 + 1]
+    return np.fft.irfft(spectrum, length, axis=0) * (length / len(loop))
+
+
 def cut_loop(song, cut):
     bar = 4 * 60 / cut.bpm
-    # Up to half a frame off the beat grid (12 ms); these two are 1 ms off.
-    length = round(cut.bars * bar * RATE / FRAME) * FRAME
+    exact = round(cut.bars * bar * RATE)
+    whole = round(exact / FRAME) * FRAME
+    fits = abs(whole - exact) <= GRID_SLIP * RATE
+    length = whole if fits else exact
     fade = int(FADE * RATE)
     down = np.linspace(1, 0, fade)[:, None]
     start = round((cut.first_bar * bar - BEFORE_BEAT) * RATE)
@@ -100,6 +140,8 @@ def cut_loop(song, cut):
         last = round(bar * RATE)
         send = loop[-last:] * np.linspace(0, 1, last)[:, None]
         ring_over_joint(loop, send, room_tail(send, 2.0, 1.6, -9))
+    if not fits:
+        loop = stretch(loop, whole)
     return loop * 10 ** (cut.gain_db / 20)
 
 
