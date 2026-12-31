@@ -869,3 +869,11 @@ Sound not listened to.
 - **The throw, eleven pictures:** one flame of one size from the paw into the flight, no blob; the arm runs to the shoulder.
 - **The falling box, six pictures:** its shadow is a soft oval now.
 - **To look at in the clip:** in the strip's pictures 5 to 7 the flame's upper edge fades out over the body. It must not flicker in motion. The yes waits for the clip.
+
+## Scene 6, the new clip (Dec 31, `0c99db173`): yes for the picture
+
+- **The throw, 6.90–9.67, every picture,** 8.50–9.27 at 2x and 8.63–8.80 again in the full-size file: the flame keeps its size, color and layer from the paw into the air; the arm runs into the body in every picture; the flame's fading upper edge does not flicker.
+- **The box's shadow:** 13.13–14.27 every second picture and 14.00–14.53 every picture. It grows on the floor under the falling box, never on Pyranda or Cindrake, and closes under the box when it lands.
+- **Shot 37:** 11.00–11.93 every second picture, 11.07–11.43 every picture at half of full size: shadows lie on the bench and the floor, none on a standing thing.
+- **Nothing else moved:** every one of the 437 pictures against the last take, by program. Large differences only in 8.63–9.20 and 11.07–11.90; the small ones at 13.17–14.33 are the shadow. The rest are a few pixels of compression. The sound is the same file, bit for bit.
+- **Not checked:** the sound by ear (we can't hear). Episode 2's own checks of fires, jumps, leaps, footing and lines were still running; a find there reopens the scene.
