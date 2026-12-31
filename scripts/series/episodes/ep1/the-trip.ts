@@ -73,6 +73,8 @@ const SLIDES = 150;
 const KICKS_S = 2 / 30;
 /** Out of the picture by then. */
 const GONE_S = 1;
+/** And its shade on the road fades in and out over so long. */
+const SHADE_S = { comes: 0.16, goes: 0.4 } as const;
 /** On his head from the toe on: its foot, tipped about it with the rest of
  *  him. */
 function onHisHead(t: number) {
@@ -95,6 +97,10 @@ const LEAVES = onHisHead(TOSSED),
  *  second. */
 export const THE_FLIGHT = flightFrom(LEAVES),
   SPINS = spinFrom(LEANS);
+/** How much of its shade shows: none on that head, and none once it is gone. */
+export const shadeInFlight = (t: number) =>
+  ease(t, TOSSED, TOSSED + SHADE_S.comes) *
+  (1 - ease(t, TOSSED + GONE_S - SHADE_S.goes, TOSSED + GONE_S));
 /** The box from the toe on: its foot, tipped about it by `tip`, and turned
  *  about its middle. */
 export function boxGoes(t: number) {

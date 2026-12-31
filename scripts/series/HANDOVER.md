@@ -238,6 +238,7 @@ npx tsx scripts/series/check-arms.mts
 npx tsx scripts/series/check-subjects.mts
 npx tsx scripts/series/check-film-tails.mts
 npx tsx scripts/series/check-lights.mts
+npx tsx scripts/series/check-shades.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
@@ -1085,10 +1086,13 @@ Push each finished part at once. Shot numbers are those of
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
 - **Shadows, looked at over the whole film** (30 December): each contact shadow
-  stays on its surface while its owner is in the air. Two small things were let
-  stand by the coordinator, and no check asks about them: the box at the door
-  (0:51.1–0:52.4), whose shadow goes up a little with its lifted back edge, and
-  the soft shade under the letters, which runs a little past the table's rim.
+  stays on its surface while its owner is in the air. One small thing was let
+  stand by the coordinator, and no check asks about it: the box at the door
+  (0:51.1–0:52.4), whose shadow goes up a little with its lifted back edge.
+- **Shades, looked at again** (31 December): each lies under the soles. One on
+  the Treehouse's table ends at its rim (`props/table-top.ts`), and none comes or
+  goes in one picture: `check-shades.mts` asks that of the whole film, and
+  `shades-accepted.ts` names the four it may let stand.
 - **Opened again** (31 December, 2:12 AM PT) for the owner's mends; the approved
   film stays in `renders/ep1-final.md` until a new one is approved. Drafts are
   short clips in `renders/`, to the coordinator and the story room:
@@ -1108,6 +1112,9 @@ Push each finished part at once. Shot numbers are those of
      stop at 42.8 s, the paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
   9. Pyranda's ears fold each about its own root (episode 2's mend);
      `check-ears.mts` finds none off a head in the whole film.
-  10. The whole film once with all of that, filmed at `d56931c05`:
-      `ep1-full-draft.mp4`, sent to the coordinator and the story room. Next: the guards on it, what they say of
-      it, then a new `ep1-final.md` once the owner approves.
+  10. The whole film once with all of that: `ep1-full-draft.mp4`. The story room
+      asked for two mends of the tail flame's light, and got them: the flame is
+      warm to its last spot, its light falls only on what is behind it, and
+      fades with it (`flame-light.ts`, `still-seen.ts`). Filmed again with those
+      and with the shades above. Next: what the coordinator and the story room
+      say of it, then a new `ep1-final.md` once the owner approves.

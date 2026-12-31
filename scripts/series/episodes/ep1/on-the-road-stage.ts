@@ -61,6 +61,7 @@ import {
   goesOver,
   HITS,
   RUNS_REACH,
+  shadeInFlight,
   tumble,
 } from "./the-trip";
 
@@ -548,7 +549,7 @@ function drawShadowsOfFlight(studio: Studio, t: number) {
   if (box)
     drawFlyingShadow(
       ...([studio, box, { y: ROAD_Y, view: onRoad(box.x) }] as const),
-      ease(t, TOSSED, TOSSED + 0.16),
+      shadeInFlight(t),
     );
 }
 /** Up and down again, in the middle of it the highest. */

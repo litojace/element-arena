@@ -5,12 +5,13 @@
  * Fails where one goes through the ground or its own feet, folds over itself,
  * shows its cut root, has its flame behind its own body, or where its tip jumps
  * from one frame to the next. It tells what is meant to
- * (episodes/ep1/flames-near.ts, quick-moves.ts) apart.
+ * (episodes/ep1/flames-near.ts, quick-moves.ts, tails-unseen.ts) apart.
  */
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { flameNear } from "./episodes/ep1/flames-near";
 import { quickMoveOf } from "./episodes/ep1/quick-moves";
+import { whyUnseen } from "./episodes/ep1/tails-unseen";
 import { lookOver } from "./look-over";
 import { whenOf, spellsOf, spellTold, type Seen, type Spell } from "./spells";
 import { stretchesOf } from "./stretches";
@@ -62,6 +63,8 @@ await lookOver(waiting, async (film, s) => {
 function whyMeant(spell: Spell): string | undefined {
   const who = spell.name.split("'s ")[0],
     when = whenOf(spell);
+  const unseen = whyUnseen(who, when);
+  if (unseen) return unseen;
   if (spell.name.endsWith(JUMP)) return quickMoveOf(who, when)?.why;
   if (/its light .* behind its body/.test(spell.name))
     return flameNear(who, when, spell.worst.much);

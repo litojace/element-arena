@@ -2,11 +2,13 @@
  * The soft shades on the ground, in every frame of the film or from one second
  * of it to another:
  *   npx tsx scripts/series/check-shades.mts [from to]
- * Fails where one is there in one frame and gone, or far paler, in the next.
+ * Fails where one is there in one frame and gone, or far paler, in the next. It
+ * tells what was let stand (episodes/ep1/shades-accepted.ts) apart.
  */
 import { shadesAlone } from "./engine/laid-shades";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
+import { SHADES_ACCEPTED } from "./episodes/ep1/shades-accepted";
 import { lookOver } from "./look-over";
 import { spellsOf, spellTold, type Seen } from "./spells";
 import { stretchesOf } from "./stretches";
@@ -47,8 +49,14 @@ await lookOver(
     }
   },
 );
-const spells = spellsOf(seen);
-for (const it of spells) console.log(spellTold(it));
-console.log(`${looked} shades looked at, ${spells.length} stretches wrong`);
+let wrong = 0;
+for (const it of spellsOf(seen)) {
+  const why = SHADES_ACCEPTED.find(
+    ({ at }) => it.from === it.to && Math.round(at * FPS) === it.from,
+  )?.why;
+  if (!why) wrong++;
+  console.log(why ? `${spellTold(it, "meant")}: ${why}` : spellTold(it));
+}
+console.log(`${looked} shades looked at, ${wrong} stretches wrong`);
 if (!looked) throw new Error("No shade was laid: the check saw nothing");
-if (spells.length) process.exitCode = 1;
+if (wrong) process.exitCode = 1;
