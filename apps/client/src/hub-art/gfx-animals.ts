@@ -1,3 +1,4 @@
+import { makeBirdParts } from "./animals/bird-parts";
 import { makeCat } from "./animals/cat";
 import { makeCorgi } from "./animals/corgi";
 import { makeBrushes, type AnimalKit, type Ctx } from "./animals/kit";
@@ -27,8 +28,9 @@ export function makeAnimals(K: AnimalKit) {
   const { memo, blit, shadow, lt, dk, mix, rgba } = K;
   const B = makeBrushes(K);
   const { bake, ell, dot, ink, fillLine, topLit, eye } = B;
+  const parts = makeBirdParts(K, B);
   const { duck, warm: warmDuck } = makeDuck(K, B);
-  const { pigeon, warm: warmPigeon } = makePigeon(K, B);
+  const { pigeon, warm: warmPigeon } = makePigeon(K, B, parts);
   const { cat, warm: warmCat } = makeCat(K, B);
   const { corgi, warm: warmCorgi } = makeCorgi(K, B);
   /* =============================================================== birds */

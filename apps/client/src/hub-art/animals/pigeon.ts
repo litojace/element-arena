@@ -7,9 +7,9 @@ import {
   walkOn,
   type GaitSpec,
 } from "./gait";
-import { joint, reachTo, type Pt } from "./limb";
+import { reachTo, type Pt } from "./limb";
+import { BIRD_PEN, wingbeat, wingLift, type BirdParts } from "./bird-parts";
 import { outline, type AnimalKit, type Brushes, type Ctx } from "./kit";
-import { rim } from "../tree-line";
 import { down, feather, plumage } from "./feathers";
 
 /**
@@ -27,8 +27,6 @@ const BODY = "#a9b3c8",
   LEG = "#ea7a86",
   LINE = "#3b4058";
 
-/** Its outline: as thin on so small a bird as the pen allows. */
-const PEN = rim(1.1);
 /** Its drawn size: the art here is a little larger than the bird. */
 const SIZE = 0.92;
 
@@ -42,16 +40,27 @@ const GAIT: GaitSpec = {
   swing: 0.42,
   lift: 2.4,
 };
-/** The wingbeat is baked in this many heights, from fully down to up. */
-const WING_FRAMES = 14,
-  WING_LO = -0.75;
-
-export function makePigeon(K: AnimalKit, B: Brushes) {
+export function makePigeon(K: AnimalKit, B: Brushes, parts: BirdParts) {
   const { memo, blit, shadow, lt, dk, rgba } = K;
   const { bake, ell, dot, soft, melt, fillLine } = B;
-  const within: Brushes["within"] = (g, shape, line, paint, lw = PEN) =>
+  const within: Brushes["within"] = (g, shape, line, paint, lw = BIRD_PEN) =>
     B.within(g, shape, line, paint, lw);
   const walkerOf = walkers();
+  const { leg, warm: warmLegs } = parts.legs("pigeon", LEG, "#8a3346");
+  const { wing, warm: warmWings } = parts.wings("pigeon", {
+    base: WING,
+    tip: DARK,
+    edge: PALE,
+    line: LINE,
+    bars: (g, P) => {
+      g.strokeStyle = "#454c64";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(...P(-2.6, 0));
+      g.quadraticCurveTo(...P(-1.8, -7), ...P(-0.6, -14));
+      g.stroke();
+    },
+  });
 
   /** Green over the throat, violet toward the breast. */
   const sheen = (g: Ctx, y0: number, y1: number) => {
@@ -97,7 +106,7 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
               g.fillRect(-14, -4, 4, 8);
               soft(g, -4, -1.8, 7, 1.2, "#ffffff", 0.4);
             },
-            PEN * 0.9,
+            BIRD_PEN * 0.9,
           );
           g.restore();
         }
@@ -193,7 +202,7 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
             soft(g, 0.4, -5, 6.4, 1.8, "#ffffff", 0.7, -0.1);
             soft(g, 0, 3.4, 8, 1.6, DARK, 0.35);
           },
-          PEN * 0.9,
+          BIRD_PEN * 0.9,
         );
       }),
     );
@@ -245,7 +254,7 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
           [5, 2],
           [2.6, 2.2],
         ])(g);
-        fillLine(g, "#4b4a5a", "#23222e", PEN * 0.8);
+        fillLine(g, "#4b4a5a", "#23222e", BIRD_PEN * 0.8);
         g.strokeStyle = "#23222e";
         g.lineWidth = 0.35;
         g.beginPath();
@@ -314,114 +323,6 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
         g.stroke();
       }),
     );
-  /** A foot: three toes ahead and one behind, with their claws. */
-  const foot = (far: boolean) =>
-    memo(`pigeon-foot3:${far}`, () =>
-      bake(9, 6, 3.6, 3.4, (g) => {
-        const c = far ? dk(LEG, 0.2) : LEG;
-        for (const [color, w] of [
-          ["#8a3346", 0.9 + PEN],
-          [c, 0.9],
-        ] as const) {
-          g.strokeStyle = color;
-          g.lineWidth = w;
-          g.beginPath();
-          g.moveTo(0, -0.6);
-          g.lineTo(3.9, 0);
-          g.moveTo(0, -0.6);
-          g.lineTo(3.1, 1.2);
-          g.moveTo(0, -0.6);
-          g.lineTo(3, -1.3);
-          g.moveTo(0, -0.6);
-          g.lineTo(-2, 0.2);
-          g.stroke();
-        }
-      }),
-    );
-
-  /** One wing up from the shoulder at height `k` (1 up, below 0 down). */
-  function spread(g: Ctx, k: number, far: boolean) {
-    const base = far ? dk(WING, 0.16) : WING,
-      P = (x: number, y: number): Pt => [x, y * k];
-    // Primaries and secondaries: the trailing feathers, fanned.
-    const n = 11;
-    for (let i = 0; i < n; i++) {
-      const u = i / (n - 1),
-        root = P(4.4 - u * 6.4, -3 - u * 10.5),
-        tip = P(-5.4 - Math.sin(u * 2.3) * 5 + u * 2.2, -1.6 - u * 23.5),
-        a = Math.atan2(tip[1] - root[1], tip[0] - root[0]),
-        long = Math.hypot(tip[0] - root[0], tip[1] - root[1]);
-      g.save();
-      feather(
-        g,
-        root[0],
-        root[1],
-        a,
-        long,
-        4.2,
-        lt(base, 0.1 - (i % 2) * 0.1),
-        rgba(LINE, 0.55),
-      );
-      // Their dark tips.
-      feather(
-        g,
-        root[0] + Math.cos(a) * long * 0.66,
-        root[1] + Math.sin(a) * long * 0.66,
-        a,
-        long * 0.36,
-        2.9,
-        far ? dk(DARK, 0.2) : DARK,
-        rgba(PALE, 0.35),
-      );
-      g.restore();
-    }
-    // The arm and its coverts over them.
-    const arm = [
-      P(5.6, 0.4),
-      P(6.4, -6),
-      P(4.6, -12),
-      P(0.4, -16.4),
-      P(-2.4, -15),
-      P(-2, -10),
-      P(-3.4, -5),
-      P(-4.4, 0.4),
-    ];
-    const shape = outline(arm);
-    within(
-      g,
-      shape,
-      LINE,
-      () => {
-        g.fillStyle = lt(base, 0.18);
-        g.fillRect(-20, -30, 40, 60);
-        // The two bars run along it.
-        g.strokeStyle = "#454c64";
-        g.lineWidth = 1.5;
-        g.beginPath();
-        g.moveTo(...P(-2.6, 0));
-        g.quadraticCurveTo(...P(-1.8, -7), ...P(-0.6, -14));
-        g.stroke();
-        soft(g, 5, -7 * k, 2.6, 9 * Math.abs(k) + 0.5, "#ffffff", 0.7);
-      },
-      PEN * 0.9,
-    );
-    // Its root melts into the shoulder.
-    melt(g, 0, -4 * k, 0, 0.6 * k);
-  }
-  const wingAt = (i: number, far: boolean) =>
-    memo(`pigeon-wing3:${far}:${i}`, () =>
-      bake(28, 56, 16, 28, (g) =>
-        spread(g, WING_LO + (i / (WING_FRAMES - 1)) * (1 - WING_LO), far),
-      ),
-    );
-  const wing = (k: number, far: boolean) =>
-    wingAt(
-      Math.round(
-        ((Math.max(WING_LO, Math.min(1, k)) - WING_LO) / (1 - WING_LO)) *
-          (WING_FRAMES - 1),
-      ),
-      far,
-    );
   /** The body in flight: stretched out, the tail fanned, feet tucked up. */
   const flier = () =>
     memo("pigeon-flier3", () =>
@@ -448,7 +349,7 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
               g.fillStyle = DARK;
               g.fillRect(-10.4, -4, 2.8, 8);
             },
-            PEN * 0.8,
+            BIRD_PEN * 0.8,
           );
           g.restore();
         }
@@ -497,40 +398,10 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
     );
 
   function fly(g: Ctx, t: number) {
-    // Down fast, up slower, the far wing a touch behind the near one. At 0
-    // they are up, as the crouch before a flight leaves them.
-    const beat = (o: number) => {
-      const a = t * 20 + 1.25 + o;
-      return 0.12 + 0.88 * Math.sin(a + Math.sin(a) * 0.35);
-    };
-    const lift = Math.cos(t * 20 + 1.25) * 0.9;
-    blit(g, wing(beat(-0.25), true), 1.6, -2 + lift);
+    const lift = wingLift(t, 20);
+    blit(g, wing(wingbeat(t, 20, 0.25), true), 1.6, -2 + lift);
     blit(g, flier(), 0, lift);
-    blit(g, wing(beat(0), false), 1, -0.8 + lift);
-  }
-
-  function leg(
-    g: Ctx,
-    hip: Pt,
-    f: { x: number; y: number; up: number },
-    far: boolean,
-  ) {
-    const ankle: Pt = [f.x - f.up * 0.5, f.y - 0.6 - f.up],
-      knee = joint(hip, ankle, 3.6, 4.4, -1),
-      c = far ? dk(LEG, 0.2) : LEG;
-    for (const [color, w] of [
-      ["#8a3346", 1.1 + PEN],
-      [c, 1.1],
-    ] as const) {
-      g.strokeStyle = color;
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(...hip);
-      g.lineTo(...knee);
-      g.lineTo(...ankle);
-      g.stroke();
-    }
-    blit(g, foot(far), ankle[0], ankle[1] + 0.6, 1, false, 1, f.up * 0.24);
+    blit(g, wing(wingbeat(t, 20), false), 1, -0.8 + lift);
   }
 
   function stand(
@@ -639,10 +510,8 @@ export function makePigeon(K: AnimalKit, B: Brushes) {
 
   function warm() {
     [body, neck, head, lid, flier].forEach((part) => part());
-    for (const far of [false, true]) {
-      foot(far);
-      for (let i = 0; i < WING_FRAMES; i++) wingAt(i, far);
-    }
+    warmLegs();
+    warmWings();
   }
   return { pigeon, warm };
 }
