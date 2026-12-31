@@ -184,7 +184,7 @@ finds are rain, drips, sparks, blinks, mouths and moves of the camera.
 
 ### The tail's draft (Dec 31, `ep1-tail-draft.mp4`, `5eb3b3920`): yes
 
-Seen picture by picture from 151.0 to 152.5, the rest in steps, root and tip enlarged. The tail comes
-down behind the foot in one even move (about 151.6–152.1), stays joined, lies on the ground with its
-shadow, and its flame shrinks with it. One could: about 151.9–152.05 a tiny corner of the tip shows
+Seen picture by picture from 150.5 to 152.1, the rest in steps, root and tip enlarged. The tail comes
+down behind the foot in one even move (about 151.2–151.75), stays joined, lies on the ground with its
+shadow, and its flame shrinks with it. One could: about 151.5–151.65 a tiny corner of the tip shows
 under the flame. The stump's leaf is still there: the draft is older than that mend.
