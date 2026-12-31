@@ -4,8 +4,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FPS } from "../../../engine/scene";
+import { hasPictures } from "../../../video-frames";
 import { TO_VIDEO } from "../../../video-levels";
 
+export const videoOf = (scene: number) =>
+  `scene-${String(scene).padStart(2, "0")}.mp4`;
 /** So fine that the film, joined from it, loses nothing one could see. */
 const FINE = "12";
 /** For the end of a filter of pictures from a list: one after another, each for
@@ -28,4 +31,5 @@ export function sceneVideo(frames: string, count: number, out: string) {
     ...["-color_trc", "bt709", out],
   ]);
   rmSync(folder, { recursive: true });
+  hasPictures(out, count);
 }

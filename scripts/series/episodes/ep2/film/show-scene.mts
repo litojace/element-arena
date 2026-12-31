@@ -22,7 +22,7 @@ import { countOf, frameList, framesOf, isThere } from "./frame-files";
 import { filmStamp } from "./film-stamp";
 import { samePictures } from "./same-pictures";
 import { locksIn, planOf } from "./scene-lock";
-import { sceneVideo } from "./scene-video";
+import { sceneVideo, videoOf } from "./scene-video";
 
 const [number, folder, vault, clip] = process.argv.slice(2);
 if (!vault) throw new Error("Say the scene, work folder and vault");
@@ -67,7 +67,7 @@ for (const shot of scene.shots) {
     );
   first += count;
 }
-const video = `scene-${String(scene.number).padStart(2, "0")}.mp4`;
+const video = videoOf(scene.number);
 sceneVideo(list, frames, resolve(vault, video));
 writeShown(resolve(vault), {
   ...{

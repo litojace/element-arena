@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FPS } from "../../../engine/scene";
+import { picturesIn } from "../../../video-frames";
 import { eachOnce } from "./scene-video";
 
 /** As wide as the clips are, and the squares in which two pictures are
@@ -42,12 +43,7 @@ export function samePictures(
   );
   rmSync(folder, { recursive: true });
   const all = [...told.matchAll(differs)].map(([, much]) => Number(much)),
-    seen = Number(
-      execFileSync("ffprobe", [
-        ...["-v", "error", "-select_streams", "v", "-count_frames"],
-        ...["-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", clip],
-      ]),
-    );
+    seen = picturesIn(clip);
   if (all.length !== count || seen !== inClip)
     throw new Error(`${clip} has ${seen} pictures, the scene ${inClip}`);
   const worst = Math.max(...all);

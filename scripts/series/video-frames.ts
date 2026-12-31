@@ -20,6 +20,24 @@ export function sizeOfVideo(video: string): Size & { fps: number } {
     fps: frames / seconds,
   };
 }
+/** How many pictures a video really has, each one read. */
+export const picturesIn = (video: string) =>
+  Number(
+    execFileSync("ffprobe", [
+      ...["-v", "error", "-select_streams", "v", "-count_frames"],
+      ...["-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", video],
+    ]),
+  );
+/** Throws at a video that has more or fewer: ffmpeg may drop
+ *  pictures, and says nothing, where one is packed in another way than those
+ *  before it. */
+export function hasPictures(video: string, count: number) {
+  const has = picturesIn(video);
+  if (has !== count)
+    throw new Error(
+      `${video} has ${has} pictures, its shots add up to ${count}`,
+    );
+}
 /** So many of a video's frames, from one of them on. */
 export interface Stretch {
   first: number;

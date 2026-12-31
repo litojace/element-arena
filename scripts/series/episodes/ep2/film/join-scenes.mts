@@ -11,6 +11,7 @@ import { join, resolve } from "node:path";
 import { FPS } from "../../../engine/scene";
 import { ROOT } from "../../../page";
 import { lockFaults } from "../../../scene-locks";
+import { hasPictures } from "../../../video-frames";
 import { scenes } from "../plan/scenes";
 import { countOf, frameList, isThere } from "./frame-files";
 import { locksIn, planOf } from "./scene-lock";
@@ -29,7 +30,10 @@ const videos = asked.map((scene) => {
     const faults = lockFaults(lock, resolve(vault), planOf(scene));
     if (faults.length) throw new Error(faults.join("\n"));
     locked++;
-    return { file: resolve(vault, lock.video), frames: lock.frames };
+    const file = resolve(vault, lock.video),
+      frames = countOf(scene.shots, FPS);
+    hasPictures(file, frames);
+    return { file, frames };
   }
   const missing = scene.shots.find((it) => !isThere(work, it, FPS));
   if (missing)
@@ -50,6 +54,7 @@ writeFileSync(
     .map(({ file, frames }) => `file '${file}'\nduration ${frames / FPS}`)
     .join("\n"),
 );
+const all = videos.reduce((sum, it) => sum + it.frames, 0);
 execFileSync("ffmpeg", [
   ...["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", list],
   ...[
@@ -63,9 +68,10 @@ execFileSync("ffmpeg", [
     "slow",
   ],
   ...["-tune", "animation", "-crf", "18", "-r", String(FPS)],
-  ...["-frames:v", String(videos.reduce((sum, it) => sum + it.frames, 0))],
+  ...["-frames:v", String(all)],
   ...["-c:a", "aac", "-b:a", "192k", "-shortest"],
   ...["-movflags", "+faststart", resolve(out)],
 ]);
 rmSync(parts, { recursive: true });
+hasPictures(resolve(out), all);
 console.log(`${out}: ${videos.length} scenes, ${locked} of them locked`);
