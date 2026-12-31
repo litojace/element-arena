@@ -117,6 +117,39 @@ test("a page still being made is waited for, with words that say so, and Back an
   await context.close();
 });
 
+test("the cast that has played out breathes on in fewer frames while a page is waited for", async ({
+  browser,
+}) => {
+  const { context, page, errors, go } = await openHeld(
+    browser,
+    PLAIN,
+    "en",
+    PHONE,
+  );
+  await page.locator(".sc-pages").click();
+  if (!(await waiting(page).count())) await page.locator(".sc-pages").click();
+  await expect(waiting(page)).toBeVisible();
+  // (live-frames.ts: about ten a second, or fewer on a slow machine.)
+  const drawn = await page.evaluate(async (seconds) => {
+    const proto = CanvasRenderingContext2D.prototype;
+    const { clearRect } = proto;
+    const frames = new Set<number>();
+    proto.clearRect = function (...box) {
+      if (this.canvas.classList.contains("sc-live"))
+        frames.add(Number(document.timeline.currentTime));
+      return clearRect.apply(this, box);
+    };
+    await new Promise((done) => setTimeout(done, seconds * 1000));
+    proto.clearRect = clearRect;
+    return frames.size;
+  }, 3);
+  expect(drawn, "frames in 3 s").toBeGreaterThan(3);
+  expect(drawn, "frames in 3 s").toBeLessThan(36);
+  go();
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
 test("the step that waited is taken by itself, once, when the page is there", async ({
   browser,
 }) => {
