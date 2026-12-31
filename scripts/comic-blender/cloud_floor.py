@@ -47,17 +47,17 @@ def heap_wide(row, horizon):
     return 24 + 250 * down ** 0.9
 
 
-def half_a_heap(camera, row):
+def half_a_heap(camera, row, wide=heap_wide):
     """How far the row lies, and half a heap's width there."""
     away = camera.focal * camera.eye / (row - camera.horizon)
-    return away, heap_wide(row, camera.horizon) / 2 * away / camera.focal
+    return away, wide(row, camera.horizon) / 2 * away / camera.focal
 
 
-def floor(camera, first, bottom):
+def floor(camera, first, bottom, wide=heap_wide):
     """Cloud under the clouds, so that no hole opens between two heaps."""
     rows = []
     for row in np.geomspace(first * NEARER, bottom - camera.horizon + 60, 24) + camera.horizon:
-        away, k = half_a_heap(camera, row)
+        away, k = half_a_heap(camera, row, wide)
         rows.append([(*camera.spot(unit, away), -CLEAR * k) for unit in (-1500, 1800, 5100)])
     away, _ = half_a_heap(camera, camera.horizon + first * NEARER)  # its far edge stands up to the eye line
     edge = [[(*camera.spot(unit, away), camera.eye * 0.75) for unit in (-1500, 1800, 5100)], rows[0]]
@@ -66,14 +66,15 @@ def floor(camera, first, bottom):
     kit.stand(s.mesh(), (0, 0, 0), index=CLOUDSEA)
 
 
-def lay(camera, bottom=985, first=9, seed=700):
-    """`first`: how many units under the horizon the farthest row lies."""
+def lay(camera, bottom=985, first=9, seed=700, wide_at=heap_wide):
+    """`first`: how many units under the horizon the farthest row lies;
+    `wide_at(row, horizon)`: how wide a heap looks there."""
     r = np.random.default_rng(seed)
     heaps = [heap(seed + i, 0.18 + 0.11 * (i % 4)) for i in range(8)]
     row = camera.horizon + first
     while row < bottom:
-        wide = heap_wide(row, camera.horizon)
-        away, k = half_a_heap(camera, row)
+        wide = wide_at(row, camera.horizon)
+        away, k = half_a_heap(camera, row, wide_at)
         unit = -wide + float(r.uniform(0, wide))
         while unit < 3600 + wide:
             x, y = camera.spot(unit, away)
@@ -83,4 +84,4 @@ def lay(camera, bottom=985, first=9, seed=700):
             kit.stand(heaps[int(r.integers(8))], (x, y, -0.62 * size + 3.4 * k * swell), size, float(r.uniform(-0.6, 0.6)), CLOUDSEA, bool(r.integers(2)))
             unit += wide * float(r.uniform(0.30, 0.52))
         row += max(2.2, 0.15 * wide)
-    floor(camera, first, bottom)
+    floor(camera, first, bottom, wide_at)

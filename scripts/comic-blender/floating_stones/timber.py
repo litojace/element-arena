@@ -76,9 +76,10 @@ def mooring(spots, tall, sag, seed):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def rope_bridge(a, b, wide, sag, seed, rail=None):
+def rope_bridge(a, b, wide, sag, seed, rail=None, posts=((0, -1), (0, 1), (1, -1), (1, 1))):
     """Planks hung from a to b (x, y, z), `sag` low in the middle, with two
-    ropes to hold on to and a pair of posts at each end."""
+    ropes to hold on to. `posts`: which ends (0 at a, 1 at b) and sides (-1 at
+    the right of the way) have one of the bridge's own."""
     s = Shape("rope-bridge", seed)
     rail = rail or 0.42 * wide
     run, turn = math.dist(a, b), math.atan2(b[1] - a[1], b[0] - a[0])
@@ -93,7 +94,8 @@ def rope_bridge(a, b, wide, sag, seed, rail=None):
         t = (i + 0.5) / n
         tilt = math.atan(4 * sag * (1 - 2 * t) / run)
         s.use(BOARDS[s.rnd.randrange(4)]).box(at(t), (run / n * 0.80, wide * s.rnd.uniform(0.94, 1.04), 0.055 * wide), 0.010 * wide, (s.rnd.uniform(-0.03, 0.03), tilt, turn + s.rnd.uniform(-0.03, 0.03)))
-    for side in (-0.44 * wide, 0.44 * wide):
+    for hand in (-1, 1):
+        side = 0.44 * wide * hand
         hold = lambda t: rail * (1 - 0.35 * 4 * t * (1 - t))
         ts = [i / 40 for i in range(41)]
         s.use(rope(P.BUTTER)).tube([at(t, side, -0.045 * wide) for t in ts], 0.030 * wide, 8)
@@ -101,7 +103,7 @@ def rope_bridge(a, b, wide, sag, seed, rail=None):
         for i in range(3, n - 1, 3):
             t = i / n
             s.tube([at(t, side, -0.03 * wide), at(t, side, hold(t))], 0.013 * wide, 6)
-        for t in (0, 1):
+        for t in (t for t, which in posts if which == hand):
             x, y, z = at(t, side)
             s.use(wood(0)).tube([(x, y, z - 0.12 * wide), (x, y, z + rail * 1.32)], [0.085 * wide, 0.072 * wide], 14)
             s.use(rope(P.BUTTER))

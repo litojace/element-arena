@@ -74,10 +74,11 @@ def turf(camera, stone):
     kit.stand(me, (0, 0, 0), index=GROUND)
 
 
-def hang(name, seed, place, deep, rim=None, drop=0.004, taper=1.0):
+def hang(name, seed, place, deep, rim=None, drop=0.004, taper=1.0, up=0.0):
     """Rock under a flat top: ledges, clefts, and points that hang at every
     depth, `deep` at the most. `place(u, v)` gives the world's (x, y) of a spot
-    of the top, `drop` under which it begins; `taper` narrows it faster."""
+    of the top (which lies at height `up`), `drop` under which it begins;
+    `taper` narrows it faster."""
     turn = np.linspace(0, math.tau, ROUND + 1)[:-1]
     rim = np.ones(ROUND) if rim is None else rim
     c, s = np.cos(turn), np.sin(turn)
@@ -93,7 +94,7 @@ def hang(name, seed, place, deep, rim=None, drop=0.004, taper=1.0):
         grid.append([(float(a), float(b), float(-drop - d)) for a, b, d in zip(x, y, down)])
     m = Shape(name, seed).use(hue(ROCK, second=ROCK_LIT, strata=(P.ROCK_DEEP, 7), mottle=0.20, grain=9, bump=0.5, worn=0.35, vary=0.02))
     m.sheet([ring[::-1] + ring[-1:] for ring in grid], smooth=False)
-    kit.stand(m.mesh(), (0, 0, 0), index=THING)
+    kit.stand(m.mesh(), (0, 0, up), index=THING)
 
 
 def rock(camera, stone):
