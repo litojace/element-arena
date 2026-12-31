@@ -417,3 +417,12 @@ the corner while the tail moved and called it a could; it stayed for the whole s
 - **Look first where a flame is small or a tail lies down:** a big flame hides the tail's end, a small one
   uncovers it. The flame sits on the very end of the tail, in the middle of it, and the tail narrows into it.
 - **A fault seen in one picture of a move is looked for in the rest that follows** before it is weighed.
+
+## Shadows touch what makes them (fixed question at every scene)
+
+From the owner's question about Cindrake's shadow in episode 2 (Dec 31), which all of us had missed. Asked at every scene, enlarged, at rest and at every step, jump and change of pose:
+
+1. Is the shadow **under each sole**, not only behind it?
+2. Does everything that stands on a table or bench **end above the table's front edge line**? Nothing hangs over the front board.
+3. Does a soft shadow have a **straight side** with nothing there to cut it?
+4. Does any shadow, or any pale or dark patch, **appear or leave in one picture**?

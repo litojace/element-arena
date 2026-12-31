@@ -766,3 +766,7 @@ the floor level with the foot, a soft thin shadow under it all through; its end 
 - **Shot 6:** old and new side by side, 8 moments; the old near ear lay past the head's edge, the new one stands on its root. In those moments only the ears differ.
 - **Could:** (a) at 5.2–7.0 the tail flame touches, then crosses, the picture's right edge; a little more room there. (b) The pale heart of the tail flame is a dull khaki (223, 213, 160) beside the hair flame's cream (255, 239, 201). It was so before too, and in 52. Episode 1 now keeps its tail flame warm; the same here would match.
 - Not checked: the sound, and the rest of scene 1.
+
+## Scenes 4 and 6 open again (Dec 31): our yes was wrong there
+
+The owner asked about Cindrake's shadow, and the LEAD found four things we had passed: in scene 4's close shot the shadow lies behind the soles and the box's bottom hangs over the bench's front board; at 6.70–6.80 a pale patch lies over the box's lower left; in scene 6 his floor shadow has a hard straight side, and a second large shadow comes in one picture. We looked at scene 6 again: the straight side is there at 11.17–11.20 and the second shadow at 11.24. Both are musts. The two in scene 4 we take from the LEAD; at the size we looked again we could not confirm the pale patch. The new takes come to us first. New fixed questions: [script-rules.md](script-rules.md), "Shadows touch what makes them".
