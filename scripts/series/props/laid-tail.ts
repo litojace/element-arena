@@ -20,6 +20,7 @@ import { ART_IN_RIG, type Studio } from "../engine/studio";
 import { mix } from "../engine/time";
 import { markTail, tailOf } from "../engine/figure-ends";
 import type { TailPose } from "../engine/tail-chain";
+import { reachOf, roundEnded, sitsBy, type TailEnd } from "../engine/tail-end";
 import { sunkOn } from "./sunk-tail";
 import { drawContact } from "../engine/tails";
 
@@ -142,10 +143,14 @@ function drawAlong(
   out: number,
   turned = 0,
 ) {
-  const [tipX, tipY] = spine[spine.length - 1];
+  const [tipX, tipY] = spine[spine.length - 1],
+    [beforeX, beforeY] = spine[spine.length - 2],
+    heading =
+      ((Math.atan2(beforeY - tipY, tipX - beforeX) - turned) * 180) / Math.PI,
+    whole = roundEnded(spine);
   c.save();
   c.lineCap = c.lineJoin = "round";
-  const body = new Path2D(ribbon(spine));
+  const body = new Path2D(ribbon(whole));
   const coat = c.createRadialGradient(
     tipX - 2,
     tipY + 4,
@@ -172,23 +177,23 @@ function drawAlong(
   c.strokeStyle = dark;
   c.lineWidth = CHAMPION_OUTLINE;
   // (Open where it leaves the body; whole where that is out of sight.)
-  c.stroke(p.curled ? body : new Path2D(ribbonEdge(spine, [0, 0])));
+  c.stroke(p.curled ? body : new Path2D(ribbonEdge(whole, [0, 0])));
   const size = mix(1, SPARK, out);
   c.translate(tipX, tipY);
   c.rotate(-turned);
-  c.scale(size, size);
-  drawItsFire(c, studio, p, FLAME_PEN / size ** 0.5);
+  drawItsFire(c, studio, p, { heading, reach: reachOf(spine) }, size);
   markTip(studio, p.id, { x: 0, y: 0 }, 1);
   c.restore();
 }
 /** The weight of the line round that fire, at its full size. */
 const FLAME_PEN = 1.7;
-/** Its fire, the tail's end where the pen is: quieter round one who lies in it. */
+/** Its fire, the tail's end where the pen is, pointing along `heading`: quieter round one who lies in it. */
 function drawItsFire(
   c: CanvasRenderingContext2D,
   studio: Studio,
   { id, curled }: Placed,
-  pen: number,
+  end: TailEnd,
+  size: number,
 ) {
   if (!studio.tails)
     throw new Error(`${id}: no film asked for its tail's fire`);
@@ -200,8 +205,12 @@ function drawItsFire(
       lively: curled ? ASLEEP : 1,
     };
   c.save();
-  c.translate(-flame.foot.x, FOOT_UNDER - flame.foot.y);
-  drawFlame(c, flame, burning, { pen });
+  const at = { x: flame.foot.x, y: flame.foot.y - FOOT_UNDER },
+    sits = sitsBy(flame, at, end, size);
+  c.translate(sits.x, sits.y);
+  c.scale(size, size);
+  c.translate(-at.x, -at.y);
+  drawFlame(c, flame, burning, { pen: FLAME_PEN / size ** 0.5 });
   c.restore();
 }
 /** By the cheek of one who sleeps toward us it leans away from it. */

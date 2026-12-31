@@ -89,23 +89,3 @@ export function flameFrom(
     top = Math.min(...points.map(({ y }) => y));
   return { shapes, foot, tall: foot.y - top };
 }
-/** The same seen from behind: the other way round, about the body's middle. */
-export const flameMirrored = (art: FlameArt): FlameArt => {
-  const over = ({ x, y }: Point) => ({ x: 200 - x, y });
-  return {
-    ...art,
-    foot: over(art.foot),
-    shapes: art.shapes.map((shape) => ({
-      ...shape,
-      strokes: shape.strokes.map((s) => ({ ...s, by: s.by.map(over) })),
-      fill:
-        typeof shape.fill === "string"
-          ? shape.fill
-          : {
-              ...shape.fill,
-              from: over(shape.fill.from),
-              to: over(shape.fill.to),
-            },
-    })),
-  };
-};

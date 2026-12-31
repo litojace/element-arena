@@ -7,19 +7,24 @@ import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import { framed } from "../../../apps/client/src/champion-redesign/frame";
 import { CINDRAKE_TAIL } from "../../../apps/client/src/champion-redesign/plush/cindrake";
+import {
+  ribbon,
+  ribbonEdge,
+} from "../../../apps/client/src/champion-redesign/kit";
 import { PYRANDA_TAIL } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import { VOLTKIT_TAIL } from "../../../apps/client/src/champion-redesign/plush/voltkit";
 import { drawingOf, mirrored } from "./drawn-on";
-import { flameFrom, flameMirrored, type FlameArt } from "./flame-art";
+import { flameFrom, type FlameArt } from "./flame-art";
 import { rasterize, type Picture } from "./paint";
 import { chainOf, type Spine, type Station } from "./tail-chain";
+import { reachOf, roundEnded } from "./tail-end";
 
 interface Tailed {
   front: Spine;
   side: Spine;
   /** From behind, where it isn't the front's mirrored: it starts on the back
    *  itself, so its first stretch lies there, always as it is drawn. */
-  behind?: { spine: Spine; still: number };
+  behind?: { spine: Spine; still: number; reach: number };
   /** What is at its tip: fire stands upright whichever way the tail goes, a
    *  bead turns with it. */
   tip: "fire" | "bead";
@@ -37,7 +42,7 @@ const CINDRAKE_BEHIND: Spine = [
 const TAILED: Partial<Record<CharacterId, Tailed>> = {
   cindrake: {
     ...{ front: CINDRAKE_TAIL, side: CINDRAKE_TAIL, tip: "fire" },
-    behind: { spine: CINDRAKE_BEHIND, still: 0.3 },
+    behind: { spine: CINDRAKE_BEHIND, still: 0.3, reach: 1.5 },
   },
   voltkit: { front: VOLTKIT_TAIL, side: VOLTKIT_TAIL, tip: "bead" },
   pyranda: { ...PYRANDA_TAIL, tip: "fire" },
@@ -60,7 +65,10 @@ export interface TailArt {
   length: Picture;
   glow: Picture;
   end: Picture;
-  /** Fire at its tip, which burns: in place of `end`. */
+  /** How far its round end goes past its spine's last point. */
+  reach: number;
+  /** Fire at its tip, which burns: in place of `end`. (The game draws its
+   *  outlines on the right from behind too, and turns the whole tail over.) */
   flame?: FlameArt;
 }
 /** Pixels an art unit: fine enough for a figure 1100 pixels tall. */
@@ -75,6 +83,21 @@ const UNFRAME = (() => {
   return `scale(${k}) translate(${-x0} ${-y0})`;
 })();
 
+/** That drawing with its tail's end round. The game's is cut straight across: its
+ *  flame always hides that, and a film's can be small, or out. */
+function withRoundEnd(key: string, drawing: string, spine: Spine) {
+  const round = roundEnded(spine),
+    swaps = [
+      [ribbon(spine), ribbon(round)],
+      [ribbonEdge(spine, [0, 0]), ribbonEdge(round, [0, 0])],
+    ].filter(([was]) => drawing.includes(`"${was}"`));
+  if (!swaps.length)
+    throw new Error(`${key}: its tail does not follow its spine any more`);
+  return swaps.reduce(
+    (all, [was, is]) => all.replaceAll(`"${was}"`, `"${is}"`),
+    drawing,
+  );
+}
 /** A drawing's pieces: what comes before its length, that, and the rest. */
 function takenApart(key: string, drawing: string, joins: boolean) {
   const svg = new DOMParser().parseFromString(drawing, "image/svg+xml"),
@@ -126,8 +149,11 @@ async function paintTail(
   if (!asset) throw new Error(`${key}: the game has no such tail`);
   const fromBack = view === "up" ? behind : undefined,
     spine = fromBack?.spine ?? (view === "left" ? side : front),
-    parts = takenApart(key, drawingOf(asset), !!fromBack),
-    asSeen = (it: FlameArt) => (view === "up" ? flameMirrored(it) : it),
+    drawing = drawingOf(asset),
+    // (From behind Cindrake's is a drawing of its own, its end round already.)
+    ended =
+      tip === "fire" && !fromBack ? withRoundEnd(key, drawing, spine) : drawing,
+    parts = takenApart(key, ended, !!fromBack),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
       return rasterize(
@@ -140,6 +166,7 @@ async function paintTail(
   return {
     tip,
     rest: chainOf(spine),
+    reach: fromBack?.reach ?? reachOf(spine),
     root: { x: spine[0][0], y: spine[0][1] },
     fromJoint: fromBack
       ? { x: spine[0][0] - front[0][0], y: spine[0][1] - front[0][1] }
@@ -152,7 +179,7 @@ async function paintTail(
     length: await paint("length", parts.length),
     glow: await paint("glow", parts.glow),
     end: await paint("tip", parts.end),
-    flame: tip === "fire" ? asSeen(parts.flame()) : undefined,
+    flame: tip === "fire" ? parts.flame() : undefined,
   };
 }
 
