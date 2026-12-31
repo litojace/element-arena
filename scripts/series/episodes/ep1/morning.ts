@@ -5,6 +5,8 @@ import type { Placed } from "../../engine/stage";
 import type { Studio } from "../../engine/studio";
 import type { Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
+import type { TailPose } from "../../engine/tail-chain";
+import { tailOf } from "../../engine/tail-poses";
 import { drawSinkingTail } from "../../props/laid-tail";
 import { CAMP, SITS } from "./the-road";
 
@@ -27,9 +29,15 @@ export const sitting = (id: keyof typeof SITS): Placed => ({
 });
 export const morningCast = () =>
   (["mossloth", "voltkit", "pyranda"] as const).map(sitting);
+/** Pyranda's tail once it sinks: from what, and how far down it is. */
+interface Sinking {
+  pose: TailPose;
+  sinks: number;
+}
+export const SUNK: Sinking = { pose: tailOf("pyranda", "rests"), sinks: 1 };
 /** The box's own shadow, and Pyranda's tail once it `sinks`: from then on
  *  the rig's is hidden. */
-export const morningThings = (studio: Studio, sinks?: number): Thing[] => [
+export const morningThings = (studio: Studio, sinks?: Sinking): Thing[] => [
   {
     y: CAMP.box.y - 0.5,
     draw: () =>

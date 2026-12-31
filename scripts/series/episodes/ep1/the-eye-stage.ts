@@ -13,7 +13,7 @@ import { drawBranch, paintNearPines, type Lean } from "../../places/near-pines";
 import { openWoods } from "../../places/woods";
 import { drawWatcher, type Look, type Smear } from "../../props/ink-eye";
 import { drawCloudShade } from "../../props/cloud-shade";
-import { MORNING, morningCast, morningThings } from "./morning";
+import { MORNING, morningCast, morningThings, SUNK } from "./morning";
 import { stumpBy } from "./road-things";
 import { NINE } from "./nine";
 import { GOGGLES_TURNED, STILL, voltkitsTail } from "./nine-stage";
@@ -180,7 +180,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
         ),
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: CAMPS_VIEW }),
-      things: () => [stump, ...morningThings(studio, 1)],
+      things: () => [stump, ...morningThings(studio, SUNK)],
       sprigAt: (t) => ({
         who: "mossloth",
         view: "right",

@@ -416,7 +416,12 @@ export const nineFilm = (script: SceneScript): SceneFilm => ({
       boxAt: () => ({ ...CAMP.box, hop: 0, tip: 0, lid: 0, view: CAMPS_VIEW }),
       things: (t) => [
         stump,
-        ...morningThings(studio, sinking(t) ? tailSinks(t) : undefined),
+        ...morningThings(
+          studio,
+          sinking(t)
+            ? { pose: pyrandasTail(t), sinks: tailSinks(t) }
+            : undefined,
+        ),
         ...(turned(t)
           ? []
           : [

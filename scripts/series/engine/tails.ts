@@ -6,7 +6,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
-import { GROUND } from "./legs";
+import { GROUND, GROUND_BEHIND_SEAT } from "./legs";
 import type { FlameArt } from "./flame-art";
 import { drawFlame, type Burning } from "./living-flame";
 import { put, type Picture } from "./paint";
@@ -74,6 +74,13 @@ export interface Tip {
   unit: number;
 }
 
+/** A tail in a pose, not drawn yet. */
+export interface HeldTail {
+  root: Point;
+  unit: number;
+  chain: readonly Station[];
+  ground: Ground;
+}
 export interface Tails {
   /** All that were drawn since somebody last emptied it. */
   drawn: DrawnTail[];
@@ -99,8 +106,28 @@ export interface Tails {
   ): void;
   /** The fire `id` bears, for a tail that isn't one of these. */
   flameOf(id: CharacterId, facing: Facing): FlameArt;
+  /** How it lies, for who draws it another way (props/laid-tail.ts): its links
+   *  in units of so many of the place's, about its root there. */
+  heldBy(studio: Studio, p: Placed, pose: TailPose): HeldTail;
   /** Where its tip is, in rig units from its figure's foot. */
   tipOf(studio: Studio, p: Placed, pose: TailPose): { x: number; y: number };
+}
+/** Dark right under what lies on something, the pen at its root. */
+export function drawContact(
+  c: CanvasRenderingContext2D,
+  chain: readonly Station[],
+  { under, ends = Infinity }: Ground,
+) {
+  c.save();
+  for (const { x, y, half } of chain) {
+    const off = under - y - half;
+    if (off > TOUCHES || x > ends) continue;
+    c.fillStyle = `rgba(40,18,10,${0.035 * (1 - Math.max(0, off) / TOUCHES)})`;
+    c.beginPath();
+    c.ellipse(x, under - 0.6, half * 1.1, half * 0.24, 0, 0, 7);
+    c.fill();
+  }
+  c.restore();
 }
 /** How long it is, along itself. */
 const lengthOf = (rest: readonly Station[]) =>
@@ -133,11 +160,13 @@ export async function createTails(
   function onIts(studio: Studio, p: Placed): Rooted {
     const root = rootOf(studio, p.id),
       // (Turned over in the air, it has nothing under it.)
-      upright = Math.cos(p.turn ?? 0) > UPRIGHT;
+      upright = Math.cos(p.turn ?? 0) > UPRIGHT,
+      toUs = studio.figures.facing(p.id) === "down",
+      behind = toUs ? GROUND_BEHIND_SEAT * (p.sits ?? 0) : 0;
     return {
       ...{ id: p.id, at: placeOf(studio, p, root), out: root.x },
       ...{ turn: p.turn ?? 0, size: studio.sizeOf(p) },
-      under: upright ? GROUND + (p.rise ?? 0) - root.y : Infinity,
+      under: upright ? GROUND - behind + (p.rise ?? 0) - root.y : Infinity,
     };
   }
   /** Its links, in art units about its root. */
@@ -214,23 +243,6 @@ export async function createTails(
     }
     c.restore();
   }
-  /** Dark right under what lies on something. */
-  function drawContact(
-    { c }: Studio,
-    chain: readonly Station[],
-    { under, ends = Infinity }: Ground,
-  ) {
-    c.save();
-    for (const { x, y, half } of chain) {
-      const off = under - y - half;
-      if (off > TOUCHES || x > ends) continue;
-      c.fillStyle = `rgba(40,18,10,${0.035 * (1 - Math.max(0, off) / TOUCHES)})`;
-      c.beginPath();
-      c.ellipse(x, under - 0.6, half * 1.1, half * 0.24, 0, 0, 7);
-      c.fill();
-    }
-    c.restore();
-  }
   function drawRooted(studio: Studio, on: Rooted, pose: TailPose) {
     const facing = studio.figures.facing(on.id),
       art = artOf(on.id, facing),
@@ -245,7 +257,7 @@ export async function createTails(
     };
     atRoot(studio, on, side, () => {
       asDrawn(art.join?.under);
-      drawContact(studio, chain, ground);
+      drawContact(studio.c, chain, ground);
       // (A light round a bead is behind it, one round a flame before the
       //  tail: over it, both would only pale it a little.)
       drawTip(studio, art, chain, pose, "glow");
@@ -326,6 +338,13 @@ export async function createTails(
       const { flame } = artOf(id, facing);
       if (!flame) throw new Error(`${id} has no fire at its tail's tip`);
       return flame;
+    },
+    heldBy(studio, p, pose) {
+      const on = onIts(studio, p),
+        { side, chain, ground } = held(studio, on, pose);
+      if (side < 0 || on.turn)
+        throw new Error(`${p.id}: only a tail to the right, upright, is laid`);
+      return { root: on.at, unit: on.size * BODY_ART_IN_RIG, chain, ground };
     },
     tipOf(studio, p, pose) {
       const root = rootOf(studio, p.id),

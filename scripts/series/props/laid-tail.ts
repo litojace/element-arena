@@ -19,6 +19,8 @@ import type { Placed } from "../engine/stage";
 import { ART_IN_RIG, type Studio } from "../engine/studio";
 import { mix } from "../engine/time";
 import { markTail, tailOf } from "../engine/figure-ends";
+import { chainOf, type Ground, type TailPose } from "../engine/tail-chain";
+import { drawContact } from "../engine/tails";
 
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
 const COAT = mixHex(mid, light, 0.36),
@@ -26,28 +28,12 @@ const COAT = mixHex(mid, light, 0.36),
   DEEP = mixHex(mid, dark, 0.3);
 
 type Point = readonly [x: number, y: number, half: number];
-/** From its root to its tip, in art units about the root: as the rig holds
- *  it, and flat on the ground. */
-const HELD: readonly Point[] = [
-  [0, -3, 8],
-  [22, 2.5, 13.5],
-  [43, -4, 19],
-  [57, -24, 19],
-  [59, -44, 14],
-  [62, -60, 5],
-];
-const SUNK: readonly Point[] = [
-  [0, -3, 8],
-  [20, 3, 13],
-  [40, 5, 16.5],
-  [58, 6, 16],
-  [73, 7, 11],
-  [85, 6, 5],
-];
-/** Curled round in front of one who sleeps toward us, about the same root: it
+/** From its root to its tip, in art units about the root. */
+type Spine = readonly Point[];
+/** Curled round in front of one who sleeps toward us: it
  *  comes out from behind the hip on the picture's right, where it is folded,
  *  and its tip ends beside the cheek that lies on it. */
-const CURLED: readonly Point[] = [
+const CURLED: Spine = [
   [57, -9, 3],
   [55.5, -7, 9],
   [50, -4, 14],
@@ -59,7 +45,7 @@ const CURLED: readonly Point[] = [
 ];
 /** The same round one who sits and looks to the picture's left: from behind its
  *  hip, along the ground on our side of it, and under its near arm (engine/holding.ts). */
-const ROUND_IT: readonly Point[] = [
+const ROUND_IT: Spine = [
   [31, 3, 3],
   [29.5, 4, 8],
   [25, 6, 12],
@@ -70,7 +56,7 @@ const ROUND_IT: readonly Point[] = [
   [-78, 7, 5],
 ];
 /** How the tail of one who is `curled` in it lies, by where it looks. */
-function curledSpine({ figures }: Studio, p: Placed): readonly Point[] {
+function curledSpine({ figures }: Studio, p: Placed): Spine {
   const facing = figures.facing(p.id);
   if (facing === "down") return CURLED;
   if (facing === "left") return ROUND_IT;
@@ -78,18 +64,53 @@ function curledSpine({ figures }: Studio, p: Placed): readonly Point[] {
 }
 const SPARK = 0.42;
 
-/** Behind whoever stands at `p`, `sinks` of the way down. */
+/** Flat on the ground behind who sits there: from under its hip, and toward us
+ *  a little at the end, so that it is shorter in the picture. How far out from
+ *  the root, how far its lower side is over the ground there, half as thick. */
+const SUNK = [
+  [14, 3, 12],
+  [30, 0.5, 15],
+  [48, -0.5, 16],
+  [64, -2.5, 14],
+  [77, -4.5, 10],
+  [87, -5, 5],
+] as const;
+export const sunkOn = ({ under }: Ground, root: number) =>
+  chainOf([
+    [0, 0, root],
+    ...SUNK.map(([x, over, half]): Point => [x, under - over - half, half]),
+  ]);
+/** Behind whoever sits at `p`, from that pose `sinks` of the way down, and its
+ *  light with it. */
 export function drawSinkingTail(
   c: CanvasRenderingContext2D,
   studio: Studio,
   p: Placed,
-  sinks: number,
+  { pose, sinks }: { pose: TailPose; sinks: number },
 ) {
-  const spine = HELD.map(
-    (held, i) =>
-      held.map((v, axis) => mix(v, SUNK[i][axis], sinks)) as unknown as Point,
+  if (!studio.tails) throw new Error(`${p.id}: no film asked for its tail`);
+  const { root, unit, chain, ground } = studio.tails.heldBy(studio, p, pose);
+  const sunk = sunkOn(ground, chain[0].half),
+    lies = chain.map((held, i) => ({
+      ...held,
+      x: mix(held.x, sunk[i].x, sinks),
+      y: mix(held.y, sunk[i].y, sinks),
+      half: mix(held.half, sunk[i].half, sinks),
+    }));
+  c.save();
+  c.translate(root.x, root.y);
+  c.scale(unit, unit);
+  // (What lies toward us has its own ground, lower in the picture.)
+  for (const it of lies)
+    drawContact(c, [it], {
+      under: Math.max(ground.under, it.y + it.half + 0.8),
+    });
+  drawAlong(
+    ...([c, studio, p] as const),
+    lies.map(({ x, y, half }): Point => [x, y, half]),
+    sinks,
   );
-  drawTail(c, studio, p, spine, sinks);
+  c.restore();
   markTail(studio, p, ...tailOf(studio, p));
 }
 /** Over whoever is curled up in it at `p`. */
@@ -97,7 +118,7 @@ export const drawCurledTail = (
   c: CanvasRenderingContext2D,
   studio: Studio,
   p: Placed,
-) => drawTail(c, studio, p, curledSpine(studio, p), 0);
+) => drawAtJoint(c, studio, p, curledSpine(studio, p));
 /** Where the flame at its tip is, in the place's units. */
 export function curledEmberOf(
   studio: Studio,
@@ -110,21 +131,34 @@ export function curledEmberOf(
   return { x: p.x + root.x * s + x * art, y: p.y + root.y * s + (y - 8) * art };
 }
 
-/** Along that spine, its light `out` 0 to 1. */
-function drawTail(
+/** Along that spine from the rig's own root. */
+function drawAtJoint(
   c: CanvasRenderingContext2D,
   studio: Studio,
   p: Placed,
-  spine: readonly Point[],
-  out: number,
+  spine: Spine,
 ) {
   const s = studio.sizeOf(p),
-    root = studio.figures.joint(p.id, "tail"),
-    [tipX, tipY] = spine[spine.length - 1];
+    root = studio.figures.joint(p.id, "tail");
   c.save();
   c.translate(p.x + root.x * s, p.y + root.y * s);
   c.rotate(root.turn);
   c.scale(s * ART_IN_RIG, s * ART_IN_RIG);
+  drawAlong(c, studio, p, spine, 0, root.turn);
+  c.restore();
+}
+/** Along that spine, the pen at its root, its light `out` 0 to 1; its fire is
+ *  upright though the pen is turned. */
+function drawAlong(
+  c: CanvasRenderingContext2D,
+  studio: Studio,
+  p: Placed,
+  spine: Spine,
+  out: number,
+  turned = 0,
+) {
+  const [tipX, tipY] = spine[spine.length - 1];
+  c.save();
   c.lineCap = c.lineJoin = "round";
   const body = new Path2D(ribbon(spine));
   const coat = c.createRadialGradient(
@@ -156,7 +190,7 @@ function drawTail(
   c.stroke(p.curled ? body : new Path2D(ribbonEdge(spine, [0, 0])));
   const size = mix(1, SPARK, out);
   c.translate(tipX, tipY);
-  c.rotate(-root.turn);
+  c.rotate(-turned);
   c.scale(size, size);
   drawItsFire(c, studio, p, FLAME_PEN / size ** 0.5);
   markTip(studio, p.id, { x: 0, y: 0 }, 1);

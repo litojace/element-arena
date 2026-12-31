@@ -98,6 +98,9 @@ export const GROUND = 2.2;
 export const HIPS = { side: 5.2, front: 7.3, up: -8.8 } as const;
 /** An ankle over a sole that is flat on the ground. */
 export const ANKLE_FLAT = GROUND - LEG.ankle;
+/** One who sits facing us has its tail on the ground behind it: that much
+ *  higher in the picture than its feet, which are toward us. In rig units. */
+export const GROUND_BEHIND_SEAT = 4.2;
 
 /** How far a sitter's toes lean away from its body. */
 const TOES_OUT = 0.3;
