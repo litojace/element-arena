@@ -1128,6 +1128,10 @@ Push each finished part at once. Shot numbers are those of
       his nose (`docs/series/ep1-turns.png`); laughing eyes, drawn shut, take no
       blink (`DRAWN_SHUT` in `engine/faces.ts`,
       `docs/series/ep1-laughing-eyes.png`). Next: what the
-      coordinator and the story room say of it; the single sound files go to
-      their private repository (the coordinator's four steps, 31 Dec); a new
-      `ep1-final.md` once the owner approves.
+      coordinator and the story room say of it; a new `ep1-final.md` once
+      the owner approves.
+- **Single sound files** (voices, effects, music) are not in this repository
+  any more: they are in the private litojace/tussletails-film-sounds, and git
+  ignores them here. `sound/bring-sounds.sh` puts them back in their places from
+  a clone of it. New ones are committed only there; finished clips with their
+  mix stay here.
