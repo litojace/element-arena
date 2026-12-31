@@ -128,9 +128,9 @@ export const photo: Scene = {
     { at: 3, over: 2, middle: [950, 438], scale: 3.1 },
     // With it down the path: its back to the arch, and who comes there.
     { at: 7.6, over: 4, middle: [1010, 545], scale: 2.9 },
-    // A little in on them all, the running track out of the picture.
-    { at: 11.3, over: 2.6, middle: [1056, 571], scale: 3.15 },
-    { at: 15, over: 1.6, middle: [1034, 540], scale: 3.8 },
+    // A little in on them all, the camera on its tripod whole beside them.
+    { at: 11.3, over: 2.6, middle: [1042, 571], scale: 3.15 },
+    { at: 15, over: 1.6, middle: [1018, 540], scale: 3.6 },
     // Up the picture, clear of the end card.
     { at: 22, over: 1.7, middle: [1040, 655], scale: 3 },
   ],
