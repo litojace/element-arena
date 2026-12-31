@@ -72,3 +72,11 @@ Free in your browser: https://play.tussletails.com
 ### TikTok
 
 Group photo. Party of 1. 📸 Wait for the second one. Tag your party of 4. #TussleTails #cozygames #indiegame #gaming
+
+### Threads
+
+Group photo. Party of 1. 📸 Wait for the second one.
+
+The Plaza has a Photo Spot. It's better with friends.
+
+Who's in your party of 4?
