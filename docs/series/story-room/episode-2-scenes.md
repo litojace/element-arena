@@ -477,10 +477,18 @@ Whole clip at 2 pictures a second; 4.7 to 5.9, 8.3 to 9.3 and 12.2 to 13.5 at 15
 
 **Must, 6.0 to 8.5: the chestnut in the paw is too big.** We passed the round first; the LEAD found it, and our own check agrees. In the same enlarged picture a nut in the bag is about 97 wide, the one in the paw about 118 (1.2 times), and the same nut on the cake about 105: so it also shrinks from 8.43 to 8.50. One size in all three places: in the bag, in the paw, on the cake. The strip, the spoon and the paw taking it stay passed.
 
-## Scene 8, round 5, `dba110248`: no must left
+## Scene 8, round 5, `dba110248`: three musts, all hand-overs (we had passed it; taken back)
 
 5.37 to 6.0 and 8.35 to 8.9 every picture, 6.0 to 8.2 at 6 a second, all enlarged; the nut at nine places from 6.1 to 14.5; the whole clip at 2 a second. Not heard.
 
 - **The chestnut has one size.** By our own reading of the enlarged pictures: front nut of the bag about 95 wide, in the paw 98 (6.1), on the cake 103 (8.5), where it stands a little nearer. In 46 the same, 56 to 60. No more shrinking as it is put down; bitten the same way in the paw and on the cake, to the end of 47.
 - **The spoon** now falls from where the paw let go (5.44 to 5.47), and the feet step back as it comes down. It crosses the foot from 5.47 to 5.54 while both are moving, touches the toes until 5.60, and lies on free marble from 5.64.
 - The rest is as in round 4.
+
+**Taken back after the LEAD's find.** We had seen the first one and let it go. Then every hand-over was looked at at 30 pictures a second, at 4x:
+
+1. **Must, 8.42 to 8.45 (found by the LEAD):** the nut jumps from the paw to the middle of the cake in one picture, the paw stays behind. The paw carries it there, sets it down, lets go, draws back. The cream ring fades in like a ghost under it (8.45 to 8.52); it should squeeze out from under the nut as it sinks.
+2. **Must, 6.20 to 6.30:** the nut never gets to the mouth. It stops below the chin, and the bite opens on its right, on the side of the paw; the mouth is up to the left. Lift the nut into the open mouth, or bend the head down to it; the mouth shuts on it; it comes away with the bite on the mouth's side. That same bite stays through 45, 46 and 47.
+3. **Must, 12.39 to 12.42:** the spoon jumps up into the paw, about 20 pixels in one picture, while the paw hangs above the handle. The paw goes down on the lying handle, closes, then lifts.
+
+In order: the nut out of the bag (5.94 to 6.00), the spoon let go (5.44 to 5.64).

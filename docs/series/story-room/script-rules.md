@@ -232,6 +232,7 @@ Settled by the owner and the LEAD (December 30, 2026, PT): a prop library in Ble
 3. **States belong to the model:** shut and open, full and bitten, whole and crumpled.
 4. **The council's look:** lay the drawing beside the model at the first picture, at each change of angle and at rest.
 5. **Twins have one size** (found by the LEAD in episode 2, scene 8, missed by us): hold a thing in a paw against its twins in the same picture, and against itself before it is taken and after it is put down.
+6. **Every hand-over at 30 pictures a second** (found by the LEAD in episode 2, scene 8): paw to table, paw to paw, paw to mouth, and back. The paw reaches the thing, closes on it, and only then does it move; it is carried all the way, set down, let go, and only then does the paw leave. No jump between two pictures. What is eaten goes into the mouth, and the bite is on the mouth's side.
 
 ## Marks grow with what makes them
 
