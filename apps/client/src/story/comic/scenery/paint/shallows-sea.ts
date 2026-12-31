@@ -95,37 +95,6 @@ function farClouds(c: Ctx) {
   });
 }
 
-/** The near cotton clouds, a picture of their own that drifts. */
-export function shallowsClouds(c: Ctx) {
-  const at: readonly [number, number, number][] = [
-    [0.13, 0.19, 0.8],
-    [0.3, 0.09, 1.1],
-    [0.47, 0.2, 0.7],
-    [0.64, 0.1, 1.2],
-    [0.8, 0.17, 0.75],
-    [0.93, 0.08, 1],
-  ];
-  at.forEach(([fx, fy, k], i) => {
-    const x = fx * W,
-      y = fy * H + 50,
-      s = 56 * k;
-    blob(
-      c,
-      x + s * 0.4,
-      y + s * 0.12,
-      s * 1.7,
-      s * 0.4,
-      SHALLOWS.cloudBelly,
-      0.4,
-    );
-    cumulus(c, x, y, s, 1300 + i * 41, {
-      lit: SHALLOWS.cloudLit,
-      shade: SHALLOWS.cloudShade,
-      belly: SHALLOWS.cloudBelly,
-    });
-  });
-}
-
 /** How far below the horizon the reef's flat top breaks the swell. */
 const REEF_Y = HY + 26;
 
@@ -225,21 +194,4 @@ export function reefRock(
       SHALLOWS.foam,
       0.75,
     );
-}
-
-/**
- * The reef the idol stands on, seen from afar: `w` wide at the water, not
- * one slab but a ledge with rocks tumbled along it and past its ends.
- */
-export function idolReef(c: Ctx, x: number, y: number, w: number, far: number) {
-  for (const [at, wide, tall, seed] of [
-    [-0.02, 0.94, 0.09, 18],
-    [-0.43, 0.2, 0.07, 21],
-    [0.4, 0.26, 0.085, 22],
-    [-0.57, 0.07, 0.024, 23],
-    [0.6, 0.11, 0.034, 24],
-    [0.16, 0.15, 0.045, 25],
-    [-0.21, 0.1, 0.035, 26],
-  ] as const)
-    reefRock(c, x + at * w, y, wide * w, tall * w, seed, far);
 }
