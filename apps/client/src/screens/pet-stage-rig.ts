@@ -57,6 +57,7 @@ import {
   trickLift,
 } from "../pets/pet-gait";
 import { PET_FX_FRAME, petFrameVars } from "../pets/pet-frame";
+import { artTop, withinStage } from "./pet-stage-room";
 
 /** Its shadow on the stage's ring (the canvas in the art's units). */
 export function drawStageShadow(
@@ -128,6 +129,9 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
   let stopped = false;
   let painting = false;
   let paintedRes = 0;
+  /** The stage's top edge and the pet's drawing's, in art units (pet-stage-room.ts). */
+  let stageEdge: number = PET_FX_FRAME.y;
+  let top = 0;
   const mats: Partial<Record<PetBone, Mat>> = {};
   const order: PetPart[] = [];
   /** A Mythical's sprites this frame (pets/mythic-fx.ts), reused. */
@@ -143,6 +147,10 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
     pxH = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== px) canvas.width = px;
     if (canvas.height !== pxH) canvas.height = pxH;
+    const stage = canvas.closest(".pet-stage")?.getBoundingClientRect();
+    stageEdge = stage
+      ? PET_FX_FRAME.y + ((stage.top - r.top) / r.width) * PET_FX_FRAME.size
+      : PET_FX_FRAME.y;
   }
   function teardown() {
     cancelAnimationFrame(raf);
@@ -246,7 +254,12 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
     const k = px / PET_FX_FRAME.size;
     // In art units (100 to the box, the ground at y = 92), as high as it
     // would go in the Plaza.
-    const lift = (trickLift(gait, pose.lift) + gait!.lift(t)) * UNITS_PER_PX;
+    const hover = gait!.lift(t) * UNITS_PER_PX;
+    const up = withinStage(
+      { edge: stageEdge, top, hover },
+      { lift: trickLift(gait, pose.lift) * UNITS_PER_PX, sy: pose.sy },
+    );
+    const lift = hover + up.lift;
     const q = gait!.squash();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, px, pxH);
@@ -261,7 +274,7 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
     };
     g.translate(50, 92 - lift);
     if (pose.tilt) g.rotate(pose.tilt);
-    g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
+    g.scale(anim!.face * pose.sx * q.sx, up.sy * q.sy);
     // Where it stands, not its box's middle, on the ring (petStandX).
     g.translate(-50 - petStandX(skin!, anim!.view), -92);
     const m = withEntranceTop(
@@ -363,6 +376,7 @@ export function createPetStageRig(env: StageEnv, onPainted: () => void) {
         if (!painted || !shown()) return;
         parts = painted;
         paintedRes = res;
+        top = artTop(painted.front);
         anim!.reset(false, "front");
         svg!.classList.add(RIGGED_CLASS);
         // A skin picked: a Mythical arrives (its hello after), any other
