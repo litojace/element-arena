@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 import sheets from "../effect-sheets/playwright.config";
 
-/** How loud each basic attack is, and films of one in a crowd (README.md). */
+/** How loud each basic attack is (README.md). */
 export default defineConfig({
   ...sheets,
   testDir: ".",

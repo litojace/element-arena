@@ -1,10 +1,10 @@
 /**
  * Every champion's basic attack once, in the same fight on the same spot, at
  * the same target (loudness-page.ts says what is counted). Writes
- * OUT/loudness-<drawing>.json; table.py makes the table.
+ * OUT/loudness-<court>.json; table.py makes the table.
  *
- * CHAMPIONS=<ids by commas>, COURTS=<ids by commas>, DRAWING=today|a|b (how
- * Cinder Snap is drawn), GRAPHICS, MOTION, MOVES=basic,0,1,2 (its skills too).
+ * CHAMPIONS=<ids by commas>, COURTS=<ids by commas>, GRAPHICS, MOTION,
+ * MOVES=basic,0,1,2 (its skills too).
  */
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -21,14 +21,13 @@ import {
   step,
   type Slot,
 } from "../effect-sheets/stage";
-import { COURTS } from "./bot-fight";
-import { drawCinderSnapAs } from "./drawing";
 import { installLoudness, type Loud } from "./loudness-page";
 
 const list = (name: string, all: string[]) =>
   process.env[name]?.split(",").filter(Boolean) ?? all;
 const OUT = resolve(process.env.OUT ?? "basic-attacks"),
-  DRAWING = process.env.DRAWING ?? "today",
+  /** A light court and a dark one. */
+  COURTS = ["sandstorm-canyon", "neon-rooftop"],
   MOVES = list("MOVES", ["basic"]).map((m): Slot => (m === "basic" ? m : +m)),
   /** Pictures a tick of the arena, and how long one move is watched (s). */
   PARTS = 2,
@@ -36,9 +35,7 @@ const OUT = resolve(process.env.OUT ?? "basic-attacks"),
 
 for (const court of list("COURTS", COURTS))
   test(`how loud on ${court}`, async ({ browser }) => {
-    const page = await openMatch(browser, undefined, (page) =>
-        drawCinderSnapAs(page, DRAWING),
-      ),
+    const page = await openMatch(browser),
       rows = [];
     for (const id of list(
       "CHAMPIONS",
@@ -78,7 +75,7 @@ for (const court of list("COURTS", COURTS))
       }
     mkdirSync(OUT, { recursive: true });
     writeFileSync(
-      join(OUT, `loudness-${DRAWING}-${court}.json`),
+      join(OUT, `loudness-${court}.json`),
       JSON.stringify({ court, ms: 1000 / FPS / PARTS, rows }),
     );
     await page.context().close();
