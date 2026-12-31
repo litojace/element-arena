@@ -76,7 +76,7 @@ Why: Hero: a full thought, not a clipped order
 | | Now | Proposed |
 |---|---|---|
 | en | Pick an element. | = |
-| vi | Chọn một hệ. | Chọn hệ của bạn. |
+| vi | Chọn một hệ. | = |
 | es | Elige un elemento. | = |
 | zh-Hans | 选个属性。 | 选择属性。 |
 | ja | 属性を選んで。 | 属性を選んで、 |
@@ -89,9 +89,9 @@ Why: Hero: a friendly challenge instead of crushing or showing up your friends
 | | Now | Proposed |
 |---|---|---|
 | en | Outplay your friends. | = |
-| vi | Đánh bại cả hội bạn. | So tài cùng bạn bè. |
+| vi | Đánh bại cả hội bạn. | Rủ bạn so tài. |
 | es | Gánales a tus amigos. | Reta a tus amigos. |
-| zh-Hans | 操作秀翻好友。 | 与好友一较高下。 |
+| zh-Hans | 操作秀翻好友。 | 与好友过招。 |
 | ja | フレンドに差をつけよう。 | フレンドと腕くらべ。 |
 | ko | 친구보다 한 수 위로! | 친구와 겨뤄 보세요. |
 
@@ -181,7 +181,7 @@ Why: “main character” is a dated meme; a dry joke instead. The ring is per r
 |---|---|---|
 | en | Best of 5. In the last minute the ring closes in, so no running forever. Win 3 in a row and you're the main character: there's a bounty on your head. | Best of 5. In a round's last minute the ring closes in, so running away only works for so long. Win 3 in a row and there's a bounty on your head. Take it as a compliment. |
 | vi | BO5. Phút cuối vòng sân thu hẹp lại, nên đừng mong chạy trốn hoài nha. Thắng 3 trận liên tiếp là bạn thành nhân vật chính luôn: bị treo thưởng trên đầu đó. | Thắng 3 hiệp trước là thắng trận. Phút cuối mỗi hiệp, vòng sân thu hẹp dần, nên chạy mãi cũng có lúc hết đường. Thắng 3 trận liên tiếp, bạn sẽ bị treo thưởng. Cứ xem đó là một lời khen. |
-| es | Al mejor de 5. En el último minuto el anillo se cierra, así que nada de correr para siempre. Gana 3 seguidas y eres el protagonista: hay recompensa por tu cabeza. | Al mejor de 5. En el último minuto de cada ronda el anillo se cierra, así que huir solo funciona por un rato. Gana 3 partidas seguidas y habrá una recompensa por tu cabeza. Tómalo como un cumplido. |
+| es | Al mejor de 5. En el último minuto el anillo se cierra, así que nada de correr para siempre. Gana 3 seguidas y eres el protagonista: hay recompensa por tu cabeza. | Al mejor de 5. En el último minuto de cada ronda el anillo se cierra, así que huir solo funciona por un rato. Gana 3 partidas seguidas y habrá recompensa por tu cabeza. Tómalo como un cumplido. |
 | zh-Hans | 五局三胜。最后一分钟圈会缩小，别想一直跑。连赢 3 场你就是全场主角：你的头上会挂起悬赏。 | 五局三胜。每局最后一分钟，场地会逐渐缩小，一直躲可不是办法。连胜 3 场，你就会被悬赏，不妨当作一种夸奖。 |
 | ja | 5本勝負。最後の1分はリングがせまくなるから、逃げ回りはナシ。3連勝したら主人公だよ：あなたは賞金首に。 | 5本勝負。各ラウンドの最後の1分はリングが狭まるので、逃げ続けることはできません。3連勝すると賞金首になります。ほめ言葉だと思ってください。 |
 | ko | 5판 3선승. 마지막 1분엔 링이 좁아져서 계속 도망칠 순 없어요. 3연승하면 주인공 등극: 나에게 현상금이 걸려요. | 5판 3선승제예요. 라운드의 마지막 1분에는 링이 좁아져서 끝까지 도망칠 수는 없어요. 3연승하면 현상금이 걸려요. 칭찬으로 받아들이세요. |
@@ -193,7 +193,7 @@ Why: “duo”, “hop in” go; says how it works (ELEMENT_GIFTS: the partner's
 | | Now | Proposed |
 |---|---|---|
 | en | Stick with your duo: every element pairs up for a bonus, from faster skills to healing. Bring a party of 2 or 3 and bots fill the empty seats, or open your party in Rooms so anyone can hop in. | Stay close to your partner: their element gives you a bonus, from faster skills to healing. Come as a party of 2 or 3 and bots fill the empty seats, or open your party in Rooms so anyone can join. |
-| vi | Dính chặt với đồng đội nha: hệ nào ghép cặp cũng có thưởng, từ chiêu hồi nhanh hơn tới hồi máu. Đi tổ đội 2 hoặc 3 người thì bot lấp chỗ trống, hoặc mở tổ đội trong Phòng để ai cũng vào được. | Hãy ở gần đồng đội: hệ của họ sẽ cho bạn một lợi thế, từ hồi chiêu nhanh hơn đến hồi máu. Nếu tổ đội có 2 hoặc 3 người, bot sẽ lấp chỗ trống. Bạn cũng có thể mở tổ đội trong Phòng để ai cũng vào được. |
+| vi | Dính chặt với đồng đội nha: hệ nào ghép cặp cũng có thưởng, từ chiêu hồi nhanh hơn tới hồi máu. Đi tổ đội 2 hoặc 3 người thì bot lấp chỗ trống, hoặc mở tổ đội trong Phòng để ai cũng vào được. | Hãy ở gần đồng đội: hệ của họ sẽ cho bạn một lợi thế, từ hồi chiêu nhanh hơn đến hồi máu. Nếu tổ đội có 2 hoặc 3 người, bot sẽ lấp chỗ trống. Bạn cũng có thể mở tổ đội trong Phòng cho mọi người cùng vào. |
 | es | No sueltes a tu dúo: cada par de elementos da un bonus, desde habilidades más rápidas hasta curación. Trae un grupo de 2 o 3 y los bots llenan los lugares vacíos, o abre tu grupo en Salas para que cualquiera se una. | Quédate cerca de tu compañero: su elemento te da una ventaja, desde habilidades más rápidas hasta curación. Si llegan 2 o 3 en grupo, los bots completan los lugares, o abre tu grupo en Salas para que cualquiera se una. |
 | zh-Hans | 和搭档贴紧点：每种属性组合都有自己的加成，有的让技能更快，有的能回血。带 2 或 3 人的队伍来，空位由人机补上；也可以在「房间」里公开队伍，谁都能加入。 | 和搭档靠近一些：对方的属性会给你加成，有的让技能更快，有的能回血。2 或 3 人组队时，空位由人机补上；也可以在「房间」里公开队伍，让任何人加入。 |
 | ja | 相棒と息を合わせよう：属性の組み合わせごとにボーナスがあって、スキルが速くなったり回復したり。2〜3人パーティーなら空きはボットが埋めるよ。部屋一覧にパーティーを出せば誰でも参加できる。 | 相棒のそばで戦いましょう。相棒の属性に応じて、スキルが速くなったり、体力が回復したりします。2〜3人のパーティーなら空きはボットが埋めます。部屋一覧でパーティーを公開すれば、誰でも参加できます。 |
@@ -205,9 +205,9 @@ Why: Calmer, same facts
 
 | | Now | Proposed |
 |---|---|---|
-| en | Everyone vs everyone, last one standing takes the round. Feeling lucky? Roulette hands everyone a random fighter every round. | Everyone for themselves, and the last one standing takes the round. For a surprise, try Roulette: everyone gets a random fighter each round. |
+| en | Everyone vs everyone, last one standing takes the round. Feeling lucky? Roulette hands everyone a random fighter every round. | Everyone for themselves, and the last one standing takes the round. For a surprise, try Roulette: a random fighter for everyone, each round. |
 | vi | Ai cũng là đối thủ, ai trụ lại cuối cùng thì thắng hiệp. Muốn thử vận may? Quay tướng phát cho mỗi người một tướng ngẫu nhiên mỗi hiệp. | Ai cũng là đối thủ, và người trụ lại cuối cùng thắng hiệp. Nếu thích bất ngờ, bạn hãy thử Quay tướng: mỗi hiệp, mỗi người nhận một tướng ngẫu nhiên. |
-| es | Todos contra todos: el último en pie gana la ronda. ¿Te sientes con suerte? La Ruleta le da a cada quien un luchador al azar cada ronda. | Cada quien por su cuenta, y el último en pie gana la ronda. Si te gustan las sorpresas, prueba la Ruleta: cada ronda, todos reciben un luchador al azar. |
+| es | Todos contra todos: el último en pie gana la ronda. ¿Te sientes con suerte? La Ruleta le da a cada quien un luchador al azar cada ronda. | Cada quien por su cuenta, y el último en pie gana la ronda. Si te gustan las sorpresas, prueba la Ruleta: luchadores al azar en cada ronda. |
 | zh-Hans | 人人皆是对手，活到最后就拿下这局。想碰碰运气？英雄轮盘每局给每人随机发一位英雄。 | 人人都是对手，坚持到最后的人赢下这局。喜欢惊喜的话，可以试试英雄轮盘：每局给每个人随机分配一位英雄。 |
 | ja | 全員が敵、最後まで立っていた人がラウンドを取る。運だめししたい？ルーレットなら毎ラウンド全員のキャラがランダムだよ。 | 全員がライバル、最後まで立っていた人がラウンドを取ります。意外な展開が好きならルーレットへ。毎ラウンド、全員のキャラがランダムに決まります。 |
 | ko | 나 빼고 전부 상대! 마지막까지 살아남으면 라운드 승리. 운 좀 믿어 볼래요? 룰렛은 라운드마다 모두에게 랜덤 캐릭터를 줘요. | 모두가 상대이고, 마지막까지 남은 사람이 라운드를 가져가요. 뜻밖의 재미를 원한다면 룰렛을 해 보세요. 라운드마다 모두가 랜덤 캐릭터를 받아요. |
@@ -233,10 +233,10 @@ Why: “lowkey iconic” goes. FACT: not every match counts (WEEKEND_CUP: 15 a w
 |---|---|---|
 | en | Every match against real players in Golden Hour (Fri, Sat and Sun, 6 to 9 PM Pacific) counts for the weekend table: 3 points for a win, 1 for a loss. Play 3 to get on the board, the top 10 show in Ranks, and #1 takes the title Weekend Champion plus the Weekend Cup frame: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic. | Matches against real players in Golden Hour (Fri, Sat and Sun, 6 to 9 PM Pacific) count for the weekend table: 3 points for a win, 1 for a loss. Play 3 to get on the board. The top 10 show in Ranks, and #1 takes the title Weekend Champion plus the Weekend Cup frame: gold laurels, a red ribbon and the Cup on top. Winning the Cup is the only way to get it. |
 | vi | Mỗi trận với người thật trong Giờ Vàng (T6, T7 và CN, 6 đến 9 giờ tối giờ Pacific) đều tính vào bảng cuối tuần: thắng 3 điểm, thua 1 điểm. Chơi 3 trận là lên bảng, top 10 hiện trong Xếp hạng, còn hạng #1 nhận danh hiệu Vua Cuối Tuần cùng Khung Cúp Cuối Tuần: vòng nguyệt quế vàng, dải ruy băng đỏ và chiếc Cúp trên đỉnh. Chỉ Cúp mới tặng khung này, nên hơi bị xịn đó nha. | Các trận với người thật trong Giờ Vàng (T6, T7 và CN, 6 đến 9 giờ tối giờ Pacific) được tính vào bảng cuối tuần: thắng 3 điểm, thua 1 điểm. Chơi 3 trận là bạn có tên trên bảng. Top 10 hiện trong Xếp hạng, còn hạng #1 nhận danh hiệu Vua Cuối Tuần cùng Khung Cúp Cuối Tuần: vòng nguyệt quế vàng, dải ruy băng đỏ và chiếc Cúp trên đỉnh. Vô địch Cúp là cách duy nhất để có chiếc khung này. |
-| es | Cada partida contra jugadores reales en la Hora Dorada (vie, sáb y dom, de 6 a 9 PM hora del Pacífico) cuenta para la tabla del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para entrar a la tabla, el top 10 sale en Rangos y el #1 se lleva el título Campeón del Finde más el marco de la Copa del Finde: laureles dorados, una cinta roja y la Copa arriba. Solo la Copa lo da y, la verdad, es icónico. | Las partidas contra jugadores reales en la Hora Dorada (vie, sáb y dom, de 6 a 9 PM hora del Pacífico) cuentan para la tabla del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para entrar a la tabla. El top 10 aparece en Rangos y el #1 se lleva el título Campeón del Finde y el marco de la Copa del Finde: laureles dorados, una cinta roja y la Copa arriba. Ganar la Copa es la única forma de conseguirlo. |
+| es | Cada partida contra jugadores reales en la Hora Dorada (vie, sáb y dom, de 6 a 9 PM hora del Pacífico) cuenta para la tabla del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para entrar a la tabla, el top 10 sale en Rangos y el #1 se lleva el título Campeón del Finde más el marco de la Copa del Finde: laureles dorados, una cinta roja y la Copa arriba. Solo la Copa lo da y, la verdad, es icónico. | Las partidas contra jugadores reales en la Hora Dorada (vie, sáb y dom, de 6 a 9 PM hora del Pacífico) cuentan para la tabla del finde: 3 puntos por victoria, 1 por derrota. Juega 3 para entrar a la tabla. El top 10 aparece en Rangos y el #1 se lleva el título Campeón del Finde y el marco de la Copa del Finde: laureles dorados, una cinta roja y la Copa arriba. Solo se consigue ganando la Copa. |
 | zh-Hans | 黄金时段（周五、周六、周日，太平洋时间晚 6 点到 9 点）里，每场真人对战都计入周末榜：赢一场 3 分，输一场 1 分。打满 3 场就能上榜，前 10 名显示在段位里，第 1 名拿下称号「周末冠军」和周末杯头像框：金色月桂、红丝带，顶上还有奖杯。只有周末杯能拿到，低调但超有排面。 | 黄金时段（周五、周六、周日，太平洋时间晚 6 点到 9 点）里的真人对战计入周末榜：赢一场 3 分，输一场 1 分。打满 3 场即可上榜，前 10 名显示在段位里，第 1 名获得称号「周末冠军」和周末杯头像框：金色月桂、红丝带，顶上还有奖杯。赢得周末杯是获得它的唯一方式。 |
 | ja | ゴールデンアワー（金・土・日、太平洋時間の午後6〜9時）の対人戦は、ぜんぶ週末ランキングに入るよ：勝ちで3ポイント、負けで1ポイント。3試合でランキング入り、トップ10はランクに表示、1位は称号「週末チャンピオン」と週末カップ・フレームをゲット：金の月桂樹、赤いリボン、てっぺんにカップ。カップでしか手に入らないから、ひそかに激レアだよ。 | ゴールデンアワー（金・土・日、太平洋時間の午後6〜9時）の対人戦は、週末ランキングの対象です。勝てば3ポイント、負けても1ポイント。3試合でランキングに載り、トップ10はランクに表示されます。1位には称号「週末チャンピオン」と週末カップ・フレーム（金の月桂樹、赤いリボン、てっぺんにカップ）を贈ります。手に入れる方法は、カップでの優勝だけです。 |
-| ko | 골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와 하는 매치는 전부 주말 순위표에 들어가요. 승리 3점, 패배 1점. 3판 하면 순위표에 오르고, 상위 10명은 ‘랭크’ 화면에 이름이 떠요. 1등은 ‘주말 챔피언’ 칭호와 주말 컵 프레임을 받아요: 금빛 월계수, 빨간 리본, 맨 위엔 컵. 컵에서만 얻을 수 있어서 은근 레전드예요. | 골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와 한 매치는 주말 순위표에 반영돼요. 승리는 3점, 패배는 1점이에요. 3판을 하면 순위표에 오르고, 상위 10명은 ‘랭크’ 화면에 표시돼요. 1등은 ‘주말 챔피언’ 칭호와 주말 컵 프레임을 받아요. 금빛 월계수와 빨간 리본, 맨 위에는 컵이 있어요. 주말 컵 우승으로만 얻을 수 있어요. |
+| ko | 골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와 하는 매치는 전부 주말 순위표에 들어가요. 승리 3점, 패배 1점. 3판 하면 순위표에 오르고, 상위 10명은 ‘랭크’ 화면에 이름이 떠요. 1등은 ‘주말 챔피언’ 칭호와 주말 컵 프레임을 받아요: 금빛 월계수, 빨간 리본, 맨 위엔 컵. 컵에서만 얻을 수 있어서 은근 레전드예요. | 골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와 한 매치는 주말 순위표에 반영돼요. 승리는 3점, 패배는 1점이에요. 3판을 하면 순위표에 오르고, 상위 10명은 ‘랭크’ 화면에 표시돼요. 1등은 ‘주말 챔피언’ 칭호와 주말 컵 프레임을 받아요. 금빛 월계수와 빨간 리본, 맨 위에는 컵이 있어요. 주말 컵 우승자만 받을 수 있어요. |
 
 ### 19. Every boss has 1 trick to crack. Start with Cragmuff: beat i
 
@@ -297,7 +297,7 @@ Why: “crew” goes; a dry joke from the tower
 | | Now | Proposed |
 |---|---|---|
 | en | 7 zones, 10 floors each, with an elite halfway up and a boss at the top. Climb solo or bring your crew, up to 4. | 7 zones, 10 floors each, with an elite halfway up and a boss at the top. Climb alone or in a party of up to 4. There is no elevator. |
-| vi | 7 khu, mỗi khu 10 tầng, có tinh anh ở lưng chừng và boss trên đỉnh. Leo solo hoặc rủ cả hội, tối đa 4 người. | 7 khu, mỗi khu 10 tầng, có tinh anh ở lưng chừng và boss trên đỉnh. Bạn có thể leo một mình hoặc đi cùng tổ đội tối đa 4 người. Tháp không có thang máy. |
+| vi | 7 khu, mỗi khu 10 tầng, có tinh anh ở lưng chừng và boss trên đỉnh. Leo solo hoặc rủ cả hội, tối đa 4 người. | 7 khu, mỗi khu 10 tầng, có tinh anh ở lưng chừng và boss trên đỉnh. Bạn có thể leo một mình hoặc cùng tổ đội tối đa 4 người. Tháp không có thang máy. |
 | es | 7 zonas de 10 pisos cada una, con un élite a la mitad y un jefe en la cima. Escala por tu cuenta o con tus amigos, hasta 4. | 7 zonas de 10 pisos cada una, con un élite a la mitad y un jefe en la cima. Sube por tu cuenta o en un grupo de hasta 4. No hay elevador. |
 | zh-Hans | 7 个区，每区 10 层，半路有精英，顶层有首领。单人爬，或者带上小伙伴，最多 4 人。 | 7 个区，每区 10 层，半路有精英，顶层有首领。可以独自登塔，也可以组成最多 4 人的队伍。塔里没有电梯。 |
 | ja | 7ゾーン、各10階。途中にエリート、てっぺんにボスが待ってるよ。ソロでも、仲間と最大4人でも登れる。 | 7ゾーン、各10階。途中にエリート、最上階にボスが待っています。ひとりでも、最大4人のパーティーでも登れます。エレベーターはありません。 |
@@ -329,7 +329,20 @@ Why: No guessed gender
 | ja | ランウェイのステージでポーズを決めるプレイヤー。下では観客が盛り上がり、大画面に名前が映る | = |
 | ko | 런웨이 무대에서 포즈를 잡는 플레이어, 아래에선 관중이 환호하고 대형 스크린엔 이름이 떠요 | = |
 
-### 26. Make it yours
+### 26. quests every day
+
+Why: Shorter: “day” stood alone on a line on a phone
+
+| | Now | Proposed |
+|---|---|---|
+| en | quests every day | daily quests |
+| vi | nhiệm vụ mỗi ngày | = |
+| es | misiones cada día | = |
+| zh-Hans | 个每日任务 | = |
+| ja | 個のデイリークエスト | = |
+| ko | 매일 퀘스트 | = |
+
+### 27. Make it yours
 
 Why: “Chất riêng” leans on slang
 
@@ -342,7 +355,7 @@ Why: “Chất riêng” leans on slang
 | ja | 自分らしく | = |
 | ko | 나만의 스타일로 | = |
 
-### 27. Walk in a legend
+### 28. Walk in a legend
 
 Why: Bragging goes; a quiet pun on the entrances the Shop sells
 
@@ -355,7 +368,7 @@ Why: Bragging goes; a quiet pun on the entrances the Shop sells
 | ja | 伝説をまとって登場 | 登場から印象的に |
 | ko | 레전드처럼 등장 | 등장부터 인상적으로 |
 
-### 28. Skins with their own entrance and victory, a pet sidekick an
+### 29. Skins with their own entrance and victory, a pet sidekick an
 
 Why: “glow-up”, “sidekick” go. FACT: said of skins only, since pets do have a power against bots
 
@@ -368,7 +381,7 @@ Why: “glow-up”, “sidekick” go. FACT: said of skins only, since pets do h
 | ja | 専用の登場演出と勝利演出つきのスキン、相棒のペット、自分だけのアジト。まずは試着室でなんでも試してみて：どれも見た目が変わるだけで、強さは変わらないよ。 | 専用の登場演出と勝利演出つきのスキン、寄りそうペット、そして自分だけのアジト。まずは試着室で自由にお試しください。スキンで変わるのは見た目だけ。攻撃が強くなることはありません。 |
 | ko | 전용 등장과 피날레가 있는 스킨, 단짝 펫, 그리고 내 집 같은 아지트까지. 피팅룸에서 먼저 뭐든 입어 봐요. 모든 아이템은 순수 꾸미기일 뿐, 능력치는 절대 안 올라가요. | 전용 등장과 피날레가 있는 스킨, 곁을 지키는 펫, 그리고 내 집 같은 아지트까지. 무엇이든 피팅룸에서 먼저 입어 볼 수 있어요. 스킨은 겉모습만 바꿀 뿐, 공격력을 올리지 않아요. |
 
-### 29. Unlocks with 750 of Voltkit's Void Shards, won in raids, the
+### 30. Unlocks with 750 of Voltkit's Void Shards, won in raids, the
 
 Why: English is fine; politer tone in three languages
 
@@ -381,7 +394,7 @@ Why: English is fine; politer tone in three languages
 | ja | Voltkitの虚空のカケラ750個で解放。カケラはレイド、Spire、試合で手に入るよ。勝ち続けるほど覚醒していく。 | Voltkitの虚空のカケラ750個で解放。カケラはレイド、Spire、試合で手に入ります。勝ち続けるほど覚醒していきます。 |
 | ko | Voltkit의 공허의 조각 750개로 해금해요. 조각은 레이드, Spire, 매치에서 얻고, 계속 이기면 각성해요. | Voltkit의 공허의 조각 750개로 해금해요. 조각은 레이드, Spire, 매치에서 얻을 수 있고, 계속 이기면 각성해요. |
 
-### 30. Unlocks with 750 of Cindrake's Void Shards, won in raids, th
+### 31. Unlocks with 750 of Cindrake's Void Shards, won in raids, th
 
 Why: English is fine; politer tone in three languages
 
@@ -394,7 +407,7 @@ Why: English is fine; politer tone in three languages
 | ja | Cindrakeの虚空のカケラ750個で解放。カケラはレイド、Spire、試合で手に入るよ。勝ち続けるほど覚醒していく。 | Cindrakeの虚空のカケラ750個で解放。カケラはレイド、Spire、試合で手に入ります。勝ち続けるほど覚醒していきます。 |
 | ko | Cindrake의 공허의 조각 750개로 해금해요. 조각은 레이드, Spire, 매치에서 얻고, 계속 이기면 각성해요. | Cindrake의 공허의 조각 750개로 해금해요. 조각은 레이드, Spire, 매치에서 얻을 수 있고, 계속 이기면 각성해요. |
 
-### 31. Every fighter can wear it.
+### 32. Every fighter can wear it.
 
 Why: Polite
 
@@ -407,7 +420,7 @@ Why: Polite
 | ja | どのキャラでも使えるよ。 | どのキャラでも使えます。 |
 | ko | 모든 캐릭터가 쓸 수 있어요. | = |
 
-### 32. Vietnamese heritage, made with love: 18 figures, 1 for every
+### 33. Vietnamese heritage, made with love: 18 figures, 1 for every
 
 Why: English and Spanish were already warm and respectful; the others only read more smoothly
 
@@ -420,7 +433,7 @@ Why: English and Spanish were already warm and respectful; the others only read 
 | ja | ベトナムの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。 | ベトナムの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があります。 |
 | ko | 사랑을 담아 만든 베트남 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요. | 정성을 담아 만든 베트남 전통 세트예요. 캐릭터마다 하나씩 모두 18명의 인물에게 저마다의 이야기가 있어요. |
 
-### 33. Japanese heritage, made with love: 18 figures, 1 for every c
+### 34. Japanese heritage, made with love: 18 figures, 1 for every c
 
 Why: English and Spanish were already warm and respectful; the others only read more smoothly
 
@@ -433,7 +446,7 @@ Why: English and Spanish were already warm and respectful; the others only read 
 | ja | 日本の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。 | 日本の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があります。 |
 | ko | 사랑을 담아 만든 일본 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요. | 정성을 담아 만든 일본 전통 세트예요. 캐릭터마다 하나씩 모두 18명의 인물에게 저마다의 이야기가 있어요. |
 
-### 34. Korean heritage, made with love: 18 figures, 1 for every cha
+### 35. Korean heritage, made with love: 18 figures, 1 for every cha
 
 Why: English and Spanish were already warm and respectful; the others only read more smoothly
 
@@ -446,7 +459,7 @@ Why: English and Spanish were already warm and respectful; the others only read 
 | ja | 韓国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。 | 韓国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があります。 |
 | ko | 사랑을 담아 만든 한국 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요. | 정성을 담아 만든 한국 전통 세트예요. 캐릭터마다 하나씩 모두 18명의 인물에게 저마다의 이야기가 있어요. |
 
-### 35. Chinese heritage, made with love: 18 figures, 1 for every ch
+### 36. Chinese heritage, made with love: 18 figures, 1 for every ch
 
 Why: English and Spanish were already warm and respectful; the others only read more smoothly
 
@@ -459,7 +472,7 @@ Why: English and Spanish were already warm and respectful; the others only read 
 | ja | 中国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。 | 中国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があります。 |
 | ko | 사랑을 담아 만든 중국 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요. | 정성을 담아 만든 중국 전통 세트예요. 캐릭터마다 하나씩 모두 18명의 인물에게 저마다의 이야기가 있어요. |
 
-### 36. Mexican heritage, made with love: 18 figures, 1 for every ch
+### 37. Mexican heritage, made with love: 18 figures, 1 for every ch
 
 Why: English and Spanish were already warm and respectful; the others only read more smoothly
 
@@ -472,7 +485,7 @@ Why: English and Spanish were already warm and respectful; the others only read 
 | ja | メキシコの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。 | メキシコの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があります。 |
 | ko | 사랑을 담아 만든 멕시코 전통: 캐릭터마다 1명씩 18명의 인물, 저마다 자기 이야기가 있어요. | 정성을 담아 만든 멕시코 전통 세트예요. 캐릭터마다 하나씩 모두 18명의 인물에게 저마다의 이야기가 있어요. |
 
-### 37. A tiny sidekick follows your champion into battle and around
+### 38. A tiny sidekick follows your champion into battle and around
 
 Why: “sidekick” goes. FACT: the free day is once per species, for its power (PET_TRIAL_HOURS), not per look as five languages read
 
@@ -480,12 +493,12 @@ Why: “sidekick” goes. FACT: the free day is once per species, for its power 
 |---|---|---|
 | en | A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. 3 kinds, 63 looks to dress them in, and a free day to try each one. A Mythical look brings its own entrance, aura and signature move. | A small companion follows your champion into battle and around the Plaza, joins in your emotes and dances when your side takes a round. 3 kinds, each with a free day to try its power, and 63 looks to dress them in. A Mythical look brings its own entrance, aura and signature move. |
 | vi | Một bé đồng hành tí hon theo tướng của bạn vào trận và dạo khắp Plaza, biểu cảm cùng bạn và nhảy múa khi phe bạn thắng hiệp. 3 loài, 63 bộ đồ để diện, và mỗi bộ được thử miễn phí một ngày. Bộ Thần thoại còn có màn ra sân, hào quang và chiêu đặc trưng riêng. | Một người bạn nhỏ theo tướng của bạn vào trận và dạo quanh Plaza, biểu cảm cùng bạn và nhảy múa khi phe bạn thắng hiệp. Có 3 loài, mỗi loài được dùng thử năng lực miễn phí một ngày, cùng 63 bộ đồ để thay. Bộ Thần thoại còn có màn ra sân, hào quang và chiêu đặc trưng riêng. |
-| es | Una compañerita sigue a tu luchador a la batalla y por la Plaza, se une a tus emotes y baila cuando tu equipo gana una ronda. 3 especies, 63 skins para vestirla y un día gratis para probar cada una. Una skin Mítica trae su propia entrada, aura y movimiento estrella. | Una pequeña compañera sigue a tu luchador a la batalla y por la Plaza, se une a tus emotes y baila cuando tu equipo gana una ronda. Hay 3 especies, cada una con un día gratis para probar su poder, y 63 skins para vestirlas. Una skin Mítica trae su propia entrada, aura y movimiento característico. |
+| es | Una compañerita sigue a tu luchador a la batalla y por la Plaza, se une a tus emotes y baila cuando tu equipo gana una ronda. 3 especies, 63 skins para vestirla y un día gratis para probar cada una. Una skin Mítica trae su propia entrada, aura y movimiento estrella. | Una pequeña compañera sigue a tu luchador a la batalla y por la Plaza, se une a tus emotes y baila cuando tu equipo gana una ronda. Hay 3 especies, cada una con un día gratis para probar su poder, y 63 skins para vestirlas. Una skin Mítica trae entrada, aura y movimiento propios. |
 | zh-Hans | 一只小跟班跟着你的英雄进战斗、逛广场，陪你一起做表情，你方赢下一局时还会跳舞。3 种宠物、63 款造型随你打扮，每种都能免费试一天。神话造型还自带专属登场特效、光环和招牌动作。 | 一位小伙伴跟着你的英雄进战斗、逛广场，陪你一起做表情，你方赢下一局时还会跳舞。共有 3 种宠物，每种都能免费体验一天能力，还有 63 款造型可以换。神话造型自带登场特效、光环和招牌动作。 |
 | ja | 小さな相棒が、バトルにもプラザにもついてくるよ。エモートに混ざって、自分のチームがラウンドを取ると踊りだす。3種類に着せ替え63種、どれも1日無料でお試しできる。ミシックの見た目なら専用の登場演出、オーラ、必殺ムーブつき。 | 小さな相棒が、バトルにもプラザにもついてきます。エモートに加わり、自分のチームがラウンドを取ると踊りだします。3種類それぞれのパワーを1日無料で試せて、着せ替えは63種。ミシックの見た目には専用の登場演出、オーラ、得意技もつきます。 |
-| ko | 작은 단짝이 전투에서도 광장에서도 내 캐릭터를 졸졸 따라다니고, 이모트도 같이 하고, 우리 팀이 라운드를 따면 춤춰요. 3종류에 꾸밀 수 있는 외형 63가지, 종류마다 하루 무료 체험도 있어요. 신화 외형은 전용 등장, 오라, 시그니처 동작까지 갖췄어요. | 작은 친구가 전투에서도 광장에서도 내 캐릭터를 따라다녀요. 이모트를 함께하고, 우리 팀이 라운드를 이기면 춤을 춰요. 3종류가 있고, 종류마다 능력을 하루 동안 무료로 체험할 수 있어요. 갈아입힐 외형은 63가지예요. 신화 외형에는 전용 등장, 오라, 시그니처 동작이 함께해요. |
+| ko | 작은 단짝이 전투에서도 광장에서도 내 캐릭터를 졸졸 따라다니고, 이모트도 같이 하고, 우리 팀이 라운드를 따면 춤춰요. 3종류에 꾸밀 수 있는 외형 63가지, 종류마다 하루 무료 체험도 있어요. 신화 외형은 전용 등장, 오라, 시그니처 동작까지 갖췄어요. | 작은 친구가 전투에서도 광장에서도 내 캐릭터를 따라다녀요. 이모트를 함께하고, 우리 팀이 라운드를 이기면 춤을 춰요. 3종류가 있고, 종류마다 능력을 하루 동안 무료로 체험할 수 있어요. 갈아입힐 외형은 63가지예요. 신화 외형에는 전용 등장, 오라, 시그니처 동작이 있어요. |
 
-### 38. Powers work against bots, bosses and the Spire, and bots bri
+### 39. Powers work against bots, bosses and the Spire, and bots bri
 
 Why: The game's own fair-play note in English; politer and exact elsewhere
 
@@ -498,7 +511,7 @@ Why: The game's own fair-play note in English; politer and exact elsewhere
 | ja | ペットのパワーはボット戦、ボス、Spireで発動。ボットも同じ種類のペットを連れてくるよ。対人戦ではペットはいっしょにいるだけ。 | ペットのパワーはボット戦、ボス戦、Spireで発動し、ボットも同じ種類のペットを連れてきます。対人戦では、ペットはそばにいるだけです。 |
 | ko | 펫 능력은 봇, 보스, Spire 상대로 발동하고, 봇도 같은 종류의 펫을 데려와요. 사람과의 대전에선 펫은 그냥 곁을 지켜 주는 친구예요. | 펫의 능력은 봇, 보스, Spire를 상대할 때 발동하고, 봇도 같은 종류의 펫을 데려와요. 사람과 대전할 때는 펫이 곁을 지켜 주기만 해요. |
 
-### 39. A seedling sprite that hums you back to health. Power: Mend.
+### 40. A seedling sprite that hums you back to health. Power: Mend.
 
 Why: Smoother
 
@@ -511,7 +524,7 @@ Why: Smoother
 | ja | 鼻歌で体力を回復してくれる芽の精。パワー：いやし。 | = |
 | ko | 흥얼흥얼 노래로 체력을 채워 주는 새싹 정령. 능력: 치유. | 콧노래로 체력을 채워 주는 새싹 정령. 능력: 치유. |
 
-### 40. A prickly pup that bites back for you. Power: Thorns.
+### 41. A prickly pup that bites back for you. Power: Thorns.
 
 Why: “giùm”, “콱” are rough
 
@@ -524,7 +537,7 @@ Why: “giùm”, “콱” are rough
 | ja | あなたのかわりにやり返してくれるトゲトゲの子犬。パワー：トゲ。 | = |
 | ko | 나 대신 콱 되갚아 주는 가시투성이 강아지. 능력: 가시. | 나를 대신해 되갚아 주는 가시투성이 강아지. 능력: 가시. |
 
-### 41. A tiny tortoise that takes the big blows on its shell. Power
+### 42. A tiny tortoise that takes the big blows on its shell. Power
 
 Why: Smoother
 
@@ -537,7 +550,7 @@ Why: Smoother
 | ja | 大きな一撃を甲羅で受け止める小さなカメ。パワー：ガード。 | = |
 | ko | 큰 공격을 등껍질로 받아 내는 꼬마 거북. 능력: 가드. | = |
 
-### 42. A den of your own
+### 43. A den of your own
 
 Why: Smoother
 
@@ -550,7 +563,7 @@ Why: Smoother
 | ja | 自分だけのアジト | = |
 | ko | 나만의 아지트 | = |
 
-### 43. Pick the room your Lobby chills in. 8 dens: 3 free, 3 that u
+### 44. Pick the room your Lobby chills in. 8 dens: 3 free, 3 that u
 
 Why: “chills”, “hangs” go
 
@@ -563,7 +576,7 @@ Why: “chills”, “hangs” go
 | ja | ロビーでまったりする部屋を選ぼう。アジトは8つ：無料が3つ、レベルアップで解放が3つ、ショップにさらに2つ。パーティーはリーダーのアジトに集まるよ。 | ロビーの部屋を選びましょう。アジトは全部で8つ。無料が3つ、レベルアップで解放されるものが3つ、ショップに2つあります。パーティーはリーダーのアジトに集まります。 |
 | ko | 로비에서 쉴 방을 골라요. 아지트 8곳: 무료 3곳, 레벨업하면 열리는 3곳, 상점에 2곳 더. 파티원은 파티장의 아지트에 모여요. | 로비로 쓸 방을 골라 보세요. 아지트는 모두 8곳이에요. 3곳은 무료, 3곳은 레벨을 올리면 열리고, 2곳은 상점에 있어요. 파티원은 파티장의 아지트에 모여요. |
 
-### 44. The app is out!
+### 45. The app is out!
 
 Why: Says where, without the shout
 
@@ -576,7 +589,7 @@ Why: Says where, without the shout
 | ja | アプリ版、登場！ | App Storeで配信中 |
 | ko | 앱이 나왔어요! | 이제 App Store에서 |
 
-### 45. Made for phones held sideways, with controls made for thumbs
+### 46. Made for phones held sideways, with controls made for thumbs
 
 Why: Clipped fragments become sentences
 
@@ -589,7 +602,7 @@ Why: Clipped fragments become sentences
 | ja | スマホを横持ちで遊ぶために作った、親指にやさしい操作。iPhoneとiPad用のTussleTailsがApp Storeで無料配信中：同じアカウント、同じ進行状況で遊べるよ。AndroidならChromeから直接インストールできるよ。ストアいらずで待ち時間ゼロ！ | スマホの横持ちに合わせて、親指で操作しやすいように作りました。iPhoneとiPad用のTussleTailsはApp Storeで無料配信中。同じアカウントで、進行状況もそのまま遊べます。AndroidではChromeから直接インストールでき、ストアは必要ありません。 |
 | ko | 폰을 가로로 잡고 엄지로 조작하도록 만들었어요. iPhone과 iPad용 TussleTails를 App Store에서 무료로 받을 수 있어요. 같은 계정, 같은 진행 상황 그대로예요. Android는 Chrome에서 바로 설치하면 돼요. 스토어도 기다림도 필요 없어요. | 가로로 든 폰에서 엄지로 편하게 조작하도록 만들었어요. iPhone과 iPad용 TussleTails는 App Store에서 무료로 받을 수 있고, 같은 계정으로 진행 상황이 그대로 이어져요. Android에서는 스토어 없이 Chrome에서 바로 설치할 수 있어요. |
 
-### 46. Out now
+### 47. Out now
 
 Why: “Ra mắt rồi” is chatty for a label
 
@@ -602,20 +615,20 @@ Why: “Ra mắt rồi” is chatty for a label
 | ja | 配信中 | = |
 | ko | 지금 출시 | = |
 
-### 47. Get it on the App Store, free for iPhone and iPad
+### 48. Get it on the App Store, free for iPhone and iPad
 
-Why: Particles and “ゲットしてね” go
+Why: The card is already titled iPhone; shorter, and “iPad” no longer stands alone on a line
 
 | | Now | Proposed |
 |---|---|---|
-| en | Get it on the App Store, free for iPhone and iPad | = |
-| vi | Tải trên App Store, miễn phí cho iPhone và iPad nha | Tải trên App Store, miễn phí cho iPhone và iPad |
-| es | Consíguela en la App Store, gratis para iPhone y iPad | = |
-| zh-Hans | 在 App Store 免费下载 iPhone 和 iPad 版 | = |
-| ja | App StoreでiPhoneとiPad用を無料でゲットしてね | App Storeで、iPhoneとiPad用を無料でダウンロードできます |
-| ko | App Store에서 iPhone과 iPad용을 무료로 받아요 | App Store에서 iPhone과 iPad용을 무료로 받을 수 있어요 |
+| en | Get it on the App Store, free for iPhone and iPad | Free on the App Store, iPad included |
+| vi | Tải trên App Store, miễn phí cho iPhone và iPad nha | Miễn phí trên App Store, iPad cũng có |
+| es | Consíguela en la App Store, gratis para iPhone y iPad | Gratis en la App Store, iPad incluido |
+| zh-Hans | 在 App Store 免费下载 iPhone 和 iPad 版 | App Store 免费下载，支持 iPad |
+| ja | App StoreでiPhoneとiPad用を無料でゲットしてね | App Storeで無料配信中（iPad対応） |
+| ko | App Store에서 iPhone과 iPad용을 무료로 받아요 | App Store에서 무료로 받을 수 있어요. iPad도 지원해요 |
 
-### 48. Open the game in Chrome, tap the three-dot menu, then Instal
+### 49. Open the game in Chrome, tap the three-dot menu, then Instal
 
 Why: Plain instruction
 
@@ -623,12 +636,12 @@ Why: Plain instruction
 |---|---|---|
 | en | Open the game in Chrome, tap the three-dot menu, then Install app | = |
 | vi | Mở game trong Chrome, chạm menu ba chấm, rồi chọn Cài đặt ứng dụng | = |
-| es | Abre el juego en Chrome, toca el menú de tres puntos y luego Instalar app | = |
+| es | Abre el juego en Chrome, toca el menú de tres puntos y luego Instalar app | Abre el juego en Chrome y elige Instalar app en el menú de tres puntos |
 | zh-Hans | 在 Chrome 中打开游戏，点三点菜单，再点“安装应用” | 在 Chrome 中打开游戏，点击三点菜单，再点击“安装应用” |
 | ja | Chromeでゲームを開いて、三点メニューから「アプリをインストール」をタップしてね | Chromeでゲームを開き、三点メニューから「アプリをインストール」をタップします |
 | ko | Chrome에서 게임을 열고 점 세 개 메뉴를 누른 뒤 앱 설치를 눌러요 | Chrome에서 게임을 열고 점 세 개 메뉴를 누른 다음 앱 설치를 선택하세요 |
 
-### 49. Showing {shown} of {total} skins · see them all in the Shop
+### 50. Showing {shown} of {total} skins · see them all in the Shop
 
 Why: Particles go
 
@@ -748,7 +761,6 @@ Why: Particles go
 | The Plaza at a glance | Sơ lược về Plaza | La Plaza de un vistazo | 广场一览 | ひと目でわかるプラザ | 한눈에 보는 광장 |
 | players in each Plaza | người chơi mỗi Plaza | jugadores por Plaza | 人同在一个广场 | 人まで1つのプラザに | 광장당 플레이어 |
 | min between Orb Showers | phút giữa mỗi đợt Mưa Ngọc | min entre Lluvias de Orbes | 分钟一场球雨 | 分おきにオーブシャワー | 분마다 오브 샤워 |
-| quests every day | nhiệm vụ mỗi ngày | misiones cada día | 个每日任务 | 個のデイリークエスト | 매일 퀘스트 |
 | Heritage sets | Bộ di sản | Sets de herencia | 传统文化系列 | 伝統セット | 전통 세트 |
 | Dens | Ổ | Guaridas | 小窝 | アジト | 아지트 |
 | Thunderglaze in the game's fitting room, casting its ultimate at Stage III | Men Sấm Sét trong phòng thử đồ của game, đang tung Tuyệt chiêu ở Giai đoạn III | Esmalte Trueno en el probador del juego, lanzando su definitiva en la Etapa III | 雷釉在游戏试衣间里，在阶段 III 放大招 | ゲームの試着室で、ステージIIIの必殺技を放つ雷の釉 | 게임 피팅룸의 천둥 유약, III단계에서 궁극기 시전 중 |

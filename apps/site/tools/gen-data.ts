@@ -351,7 +351,7 @@ const placePicks = PLAZA_PLACES.map(
 ).join("\n");
 const plazaFacts = `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li>
 <li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li>
-<li><b>${PLAZA_QUESTS.length}</b><span>quests every day</span></li>`;
+<li><b>${PLAZA_QUESTS.length}</b><span>daily quests</span></li>`;
 let page4 = readFileSync(indexPath, "utf8");
 for (const [name, markup] of [
   ["places", places],
