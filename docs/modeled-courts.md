@@ -98,6 +98,17 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 - **More picture px don't sharpen a wall.** The game's texture has 2 px to a
   game px at most, and rendering at 4 and shrinking only smooths the pen line.
   Crispness comes from forms: level bands, straight breaks, hard shade.
+- **Whatever stands on the floor's edge belongs in `dress` too.** `cut.py`
+  keeps what the match's floor changes from the bare one: a back wall built
+  only for `court` is covered with ground along its foot in a match.
+- **Leave the pen off what is level with the ground** (planks, stepping
+  stones: `LITTLE`, not `THING`). The pen finds an edge in one place and none
+  in the next, and an outlined plank reads as a thing in the way.
+- **The kit darkens small things toward violet** where they touch the ground:
+  petals and clover need a plain skin of their own (`petal_skin`).
+- **"Busy" counts the shade under cover,** which the cover itself hides. If it
+  comes out high, measure again without the footprints before calming the
+  ground.
 - **The colors come out redder and darker than the palette says,** by the sun,
   the haze and the paint. Judge them in the client.
 - **Don't edit any file of the repo while a visual spec runs,** docs included:
@@ -142,6 +153,16 @@ round it, `cover(layout)`), `air.py` (`AIR`, `air(layer, img)`), and files of
 its own things: Sandstorm Canyon's are `palette.py`, `ground.py` (dunes and
 dry pans), `wind.py` (the two lanes), `finds.py` (the skeleton, tufts, chips),
 `cover.py`, `plants.py` and `pueblo.py`.
+Lily Marsh's (`tide_pools/`) are `land.py` (where the meadow, trail, ponds and
+lake lie), `ground.py` (turf in cushions), `blades.py` (grass, reeds and leaves
+as strips), `water.py`, `afloat.py` (pads and lotuses), `bank.py` (the peat
+edge), `growth.py`, `planks.py`, `finds.py`, `logs.py`, `frogs.py`,
+`plants.py` and `beyond.py` (hut, boat, willows, the stone frog, the far wood).
+
+**What floats is one table.** Lily Marsh's water moves in the client, and a
+swell passes round each pad. So the pads' places are the client's own
+(`courts/lily-marsh-afloat.ts`); `layout.ts` hands them to the model as
+`afloat`, and a pad moved there moves in the picture and in the water.
 
 ## Raid arenas and Spire zones
 

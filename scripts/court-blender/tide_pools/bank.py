@@ -84,9 +84,9 @@ def overhang(name, p, out, top, tongue, seed):
     n = len(p) * 9
     i = r.integers(0, len(p), n)
     clump = noise(i * FINE, np.zeros(n) + seed * 55, 30, 108, 2)
-    i = i[clump + 0.3 * r.random(n) > 0.46]
-    n = len(i)
-    o, long = out[i], (3.0 + 0.9 * tongue[i]) * r.uniform(0.6, 1.25, n)
+    # Long in clumps, and short between them: never bare.
+    full = smooth(0.34, 0.54, clump + 0.12 * (r.random(n) - 0.5))
+    o, long = out[i], (3.0 + 0.9 * tongue[i]) * (0.42 + 0.58 * full) * r.uniform(0.6, 1.25, n)
     root = np.stack(place(p[i, 0] + o[:, 0] * r.uniform(-7, 2, n), p[i, 1] + o[:, 1] * r.uniform(-7, 2, n), top[i] + 0.5), -1)
     tip = np.stack(place(o[:, 0] * long * 0.75 + r.normal(0, 2.4, n), o[:, 1] * long * 0.5, -long * r.uniform(0.1, 1.0, n)), -1)
     # And what stands up along it, so the mat never shows bare.

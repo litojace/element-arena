@@ -38,7 +38,7 @@ def pebbles(hazards, on):
 def clover(hazards, cover, on):
     """Drifts of white clover and buttercups in the lush turf, thin in the middle."""
     r = np.random.default_rng(411)
-    n = 1900
+    n = 1450
     x, y = r.uniform(16, 1584, n), r.uniform(40, 886, n)
     edge = np.maximum(np.abs(x - 800) / 800, np.abs(y - 450) / 450)
     drift = noise(x, y, 120, 95, 3)

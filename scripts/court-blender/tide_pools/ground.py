@@ -86,7 +86,7 @@ def turf(x, y, hazards):
     up = (CUSHION_HIGH * lush + (broad - 0.5) * 2.5 + (mid - 0.5) * 1.5) * off + 0.35 * fan * grown
     wet = dips(x, y)
     peat = mix(rgb(P.EARTH), rgb(P.CLAY), smooth(0.4, 0.6, fine))
-    return mix(colour, peat, wet * 0.85), up - 4 * wet
+    return mix(colour, peat, wet * 0.60), up - 4 * wet
 
 
 def under_water(x, y):
