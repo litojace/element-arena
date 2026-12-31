@@ -214,7 +214,7 @@ export const FINALE_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               // Low enough for its shout, its name and the caption above it.
-              spot: { x: 16.5, bottom: 16, height: 23 },
+              spot: { x: 16.5, bottom: 14.5, height: 21.5 },
               // Round to the crowd, to tell them.
               turns: [{ at: 2500, facing: "left" }],
               beats: [{ at: 2800, pose: "basic" }],

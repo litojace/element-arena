@@ -244,7 +244,7 @@
     ]
   },
   "vale_night": {
-    "inputs": "9780759d4dbe941331650be92d5136c9916fb05ff31b5c548d4875a89e86dadc",
+    "inputs": "ee78f08b830300b50baf5fd0d677fe029bde4c60f4724568747fe71d643821af",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",
