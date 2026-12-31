@@ -534,3 +534,31 @@ The owner's find in episode 1 made a new fixed question ([script-rules.md](scrip
 - **In order:** the paw at the cake (8.37 to 8.70) stays behind the cake's rim, and behind nut and cake as Cindrake turns; Cindrake lands in front of the cake and steps back behind it only when clear beside it (5.36 to 5.63); Voltkit passes in front of table and bag all the way.
 
 **A second must in round 6, found by the LEAD, missed by us:** 47, Cindrake's jump from the table (12.7 to 13.05): the contact shadow travels in the air with the feet. New fixed question ([script-rules.md](script-rules.md), "Things have models", point 8). Both jumps, up in 45 and down in 47, are being mended; we look at them in the short clip, together with the paw at 5.43.
+
+## Scenes 1 to 7 (locked) against the two new questions: a list only
+
+The LEAD's question, 31 December: does a limb or a held thing change its layer while we see it, and does a shadow travel with somebody in the air? The latest rounds (1 r3, 2 r3, 3 r2, 4 r4, 5 r3, 6 r4, 7 r5), whole at 6 pictures a second, then every turn, jump, throw, fall and hand-over found there at 30 (Mossloth's arm in scene 3 and the paw in scene 2 partly at 15). By eye, not from the code. Not heard. **Nothing is asked to be changed.**
+
+**Layer changes while seen**
+
+| Scene, shot       | Clip           | Film, about    | What happens                                                                                                                                         | At normal speed                                                                                    |
+| ----------------- | -------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 4, 26             | 11.30 to 11.33 | 63.97 to 64.00 | Pyranda throws the bag of chestnuts: it is under the chin with the paw in front, one picture later all of it is in front of muzzle and paw           | A small hop for a tenth of a second; few could name it. Plain when paused                          |
+| 2, about shot 11  | 8.14 to 8.17   | 25.11 to 25.14 | Pyranda lets the bag stand: both paws lie in front of it, one picture later both are behind it, and the bag is about a tenth larger in the same step | A small hop of the bag, if one looks there; most look at the faces and the paws. Plain when paused |
+| 6, between 35, 36 | 8.80 to 8.84   | 88.57 to 88.61 | The burning nut's flame is in front of Pyranda's face, one picture later its trail ends at the edge of the forehead                                  | Practically nobody                                                                                 |
+| 6, 37             | 10.98 to 11.05 | 90.75 to 90.82 | The nut drops behind Voltkit's head, the burst begins in front of the cheek                                                                          | Nobody: it is inside the flash                                                                     |
+
+**Shadows**
+
+| Scene, shot       | Clip           | Film, about    | What happens                                                                                             | At normal speed         |
+| ----------------- | -------------- | -------------- | -------------------------------------------------------------------------------------------------------- | ----------------------- |
+| 4, 26             | 11.43 to 11.57 | 64.10 to 64.24 | The thrown bag carries its small contact shadow with it through the air to the table                     | Hardly: small and quick |
+| 4, 26             | 11.73 to 11.87 | 64.40 to 64.54 | The nut that drops out carries its shadow too, over the table's front edge and down to the floor         | Hardly: smaller still   |
+| 4, between 23, 24 | 6.37 to 6.50   | 59.04 to 59.17 | Cindrake leaps over the box: its shadow stays on the bench (right), but none falls on the lid            | Hardly                  |
+| 5, Voltkit's leap | 11.57 to 11.60 | 76.60 to 76.63 | The shadow goes from the floor to the bench in one picture. The surface below changes there: not a fault | Nobody                  |
+
+**No jumper's shadow travels with the feet** in scenes 1 to 7, as it did in scene 8. Shadow in order at 30 pictures a second: Cindrake's hop (3, 14.25 to 14.72), Voltkit's lunge (4, 8.10 to 8.87), Cindrake from the flour to the bench (5, 9.85 to 10.72), the nut's flight (6, 9.88 to 10.88), Cindrake blown off the bench (6, 11.05 to 11.72), Voltkit's fall (6, 13.15 to 13.72), the box's fall (6, 14.00 to 14.37), the spoon in the bubble (7, 9.00 to 9.90).
+
+**Layers in order:** the turns of Pyranda (1, 12.95 to 13.48 and 14.13 to 14.57; 2, 1.10 to 1.67), of Mossloth (2, 13.57 to 13.97; 3, 5.0 to 6.13; 7, 4.10 to 4.47); Cindrake from behind the cake (2, 16.40 to 17.57); Voltkit behind Pyranda (3, 9.10 to 10.17); the spoon out of the flour (5, 9.05 to 9.42); Mossloth's arm and Pyranda's paw with the nut (6, 1.10 to 1.57, 4.95 to 5.52, 6.50 to 7.63, 9.00 to 9.67); the spoon's fall (7, 6.60 to 7.47).
+
+**Our word:** the first two of the layer list are the only ones worth a thought, and neither is worth opening a locked scene for by itself. Scenes 2 to 6 are filmed again for the new spoon; should those two shots be on the bench then, the owner decides whether they are mended along the way. Scene 2's was found last, in a place we had first only seen at 6 pictures a second: small changes of this kind between such pictures can still have slipped past us.
