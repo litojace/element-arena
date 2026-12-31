@@ -47,6 +47,8 @@ All 107 comics, played on Auto in English: 61.6 minutes, 2,563 sounds of 161 kin
 
 ## The film
 
+(The second film, B beside the films' orchestra, is in [moments.md](moments.md); the short sounds the direction keeps, and which recordings miss, in [sounds.md](sounds.md).)
+
 Chapter 1's first two comics, `ch1.opening` and the start of `ch1.planA`, filmed from the game at 844×390, 2x: 72.5 s a side, A then B, 2 min 31 s with the cards. The fight between them is left out. Both sides are raised by the same 9 dB.
 
 |                               | A, today                     | B, proposed                      |
@@ -92,8 +94,13 @@ python3 scripts/story-audio/keys.py                      # keys and pitches
 python3 scripts/story-audio/score_chapter_1.py $S/music  # the two loops
 python3 scripts/story-audio/check_music.py               # tune, joints, levels
 # The clips: scripts/comic-clip with LOG=1, ch1.opening and ch1.planA, into $S/film.
-python3 scripts/story-audio/film_mix.py $S/film $S/music $S/mix
-LIFT=9 npx tsx scripts/story-audio/film_cut.ts $S/film $S/mix $S/ab.mp4
+python3 scripts/story-audio/film_mix.py direction_ch1 $S/film $S/music $S/mix
+npx tsx scripts/story-audio/film_cut.ts $S/film $S/mix $S/ab.mp4
+# The second film: ch1.askWhy, ch3.opening and ch7.beat, and the films' four themes in $S/lib.
+LIBRARY=$S/lib python3 scripts/story-audio/film_mix.py direction_turns $S/filmC $S/music $S/mixC
+python3 scripts/story-audio/plan_tables.py $S/timeline.json  # checks the plan, writes sounds.md
 ```
+
+`film_cut.ts` now evens the two sides to one loudness; the first film was cut before that, with 9 dB on both.
 
 Needs Python's numpy, scipy, soundfile and pretty_midi, and Debian's `fluidsynth` and `musescore-general-soundfont-lossless`.

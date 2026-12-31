@@ -64,7 +64,7 @@ TURNS = {
         "plan": dict(),
         # Its bass and tune come in on "Then we climb"; its end hit leaves for the fight.
         "the-climb": dict(place_ends=0, sounds=CLAP, library=[
-            (0, "chase", 7.895, ("the-climb", 7895)), (7895, "chase", 28.35, ("the-climb", 9500))]),
+            (0, "chase", 7.895, ("the-climb", 7895)), (7895, "chase", 28.35, ("the-climb", 9650))]),
     },
 }
 

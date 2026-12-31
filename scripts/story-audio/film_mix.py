@@ -24,7 +24,7 @@ from score_chapter_1 import BARS, BEATS, BPM
 
 BAR = 60 / BPM * BEATS
 #: Between two comics (s), and after the last.
-GAP, AFTER = 1.6, 1.2
+GAP, AFTER = 1.6, 1.8
 
 
 def timed(clips, film):
