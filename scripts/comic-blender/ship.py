@@ -5,6 +5,7 @@ sizes and close-up copies, as the place's pictures.py lists them.
 """
 import argparse
 import importlib
+import json
 import os
 
 import numpy as np
@@ -87,6 +88,18 @@ def stale(work, camera, parts):
             yield part
 
 
+def of_another(work, camera, parts, place):
+    """The parts whose latest render is another place's, where two places
+    share a work folder and a layer's name."""
+    for part in parts:
+        meta = os.path.join(work, f"{camera}-{part}-meta.json")
+        if os.path.exists(meta):
+            with open(meta) as f:
+                whose = json.load(f).get("place", place)
+            if whose != place:
+                yield f"{part} is {whose}'s"
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
@@ -103,11 +116,17 @@ def main():
         if missing:
             print(f"{name}: no {', '.join(missing)}, left out")
             continue
+        others = list(of_another(o.work, o.camera, layer.split("+"), o.place))
+        if others:
+            print(f"{name}: {', '.join(others)}, left out")
+            continue
         for part in stale(o.work, o.camera, layer.split("+")):
             print(f"{name}: {part} is older than its render: paint it again")
         im = stacked(paths, size)
         if name in getattr(place, "CUT", {}):
             im = cut(im, *place.CUT[name])
+        if abs(im.width / im.height * size[1] / size[0] - 1) > 0.03:
+            raise SystemExit(f"{name}: its render is {im.width} x {im.height}, which {size[0]} x {size[1]} would squeeze: give it a CUT, or render its --window")
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
     for name, (inner, outer) in getattr(place, "ROUND", {}).items():
         if name in made:
