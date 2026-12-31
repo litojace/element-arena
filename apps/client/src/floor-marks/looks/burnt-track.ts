@@ -183,15 +183,10 @@ export const SET_LAVA: TrackLook = (g, all) => {
   const view = { ...all, slabs: all.slabs.filter((c) => c.fits === 1) };
   sootUnder(g, view);
   for (const c of view.slabs)
-    drawn.put(
-      g,
-      `skin:${c.slab.key}`,
-      0,
-      0,
-      c.alpha * (0.35 + 0.65 * burntAt(c)),
-      (g, a) => g.fillStyle(CHAR, a).fillPoints(c.slab.corners, true),
+    drawn.put(g, `skin:${c.slab.key}`, 0, 0, c.alpha, (g, a) =>
+      g.fillStyle(CHAR, a).fillPoints(c.slab.corners, true),
     );
-  if (!view.plain) for (const step of view.steps) rope(g, step, view.r);
+  for (const step of view.steps) rope(g, step, view.r);
   const sides = new Map<string, number>();
   for (const { slab } of view.slabs)
     for (const name of edgesOf(slab))
