@@ -455,7 +455,7 @@ What to look for, picture by picture:
 - **Cream:** full, bitten with two teeth, a dab, gone, in this order; at the mouth the open side is the eater's and we see the back.
 - **At rest:** the belly of the bowl and the end of the handle on the table, a little air under the neck, shadow darkest at the two points.
 
-## Scene 7, round 5, `e9459d214`: no must left
+## Scene 7, round 5, `e9459d214`: no must left; the owner said yes, locked
 
 Whole clip at 2 pictures a second, the spoon at 9 to 30 and enlarged, Cindrake enlarged at 2.5 (0 to 5.6) and 15 a second (9.77 to 10.77), the end of 43 picture by picture. The sit from 7.2 to 9.6 enlarged afterwards, 14 pictures: it stays on its spot. Not heard.
 

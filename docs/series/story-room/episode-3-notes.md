@@ -289,7 +289,7 @@ The master artist and the animation director: the page beside the puppet, the st
 
 **A second correction, the same day:** the floor's rain rings lie over Pyranda. In `crawls-3s.mp4` one opens on the red coat at 2.17 to 2.42 and another at 2.67 to 2.83. We had these pictures before us and said "no must"; the owner found the same thing in episode 1. A must for every shot in the rain: rings under the figures ([script-rules.md](script-rules.md), "What moves, burns and falls", point 9).
 
-## The gate of poses, round 2: sitting in the coat, and the crawl (`d421310983`): no must left
+## The gate of poses, round 2: sitting in the coat, and the crawl (`d421310983`): no must left; the owner said yes
 
 Seen: the sit in 15 pictures over its two seconds and its feet at 4x in six; the crawl's body every tenth of a second, its last 0.8 s picture by picture. Sound not heard.
 
