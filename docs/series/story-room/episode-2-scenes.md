@@ -737,3 +737,7 @@ Picture: `pictures/ep2-locked-scenes-ends.jpg`, cells counted from the top left.
 - Pyranda from the side: the outer edge of the near ear has a slight bend halfway up, not a curve (cells 5, 6).
 - Voltkit from the side: the goggle band ends in a small corner outside the head's outline (cell 8). Also in episode
   1, 106.8–110.2.
+
+**Decided by the LEAD:** scene 9's last shot (10.3 to the end) is filmed again, the tail and its shadow only. Scenes 1,
+7, 8 and the rest of 9 stay locked. Pyranda's ear edge and Voltkit's band corner stay: they are the approved drawings.
+Don't raise those two again.

@@ -204,5 +204,6 @@ Every picture from 106.00 to 107.07, before and after; the rest at 5 to 10 a sec
   between goggles and nose. It is a lobe of the bush behind. Move the bush clear of the head or take it out.
 - Coulds: Pyranda's eyes follow the box up (106.3–106.9) before the turn, since it now leaves over the top · grass
   tufts stand on the tree's trunk, above its foot (behind Voltkit, and in Mossloth's shot).
+- The owner approved the flight (from the LEAD, Dec 31).
 - For the turn's own draft: at 106.87–106.90 Pyranda's tail goes from left to right in one picture.
 - Pyranda's tail tip, raised and lying, 107.3–110.1: clean at 4x. Sound not checked.
