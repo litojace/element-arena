@@ -291,6 +291,7 @@ export function raisedArmsOf(
 /**
  * The raised drawings its own look needs in one view: the left arm is the
  * right one mirrored, and in profile only the near arm, the right, is raised.
+ * (One that hugs something has the left arm's too, holding it: hugged.ts.)
  */
 export function raisedDrawingsOf(id: CharacterId, dir: Facing) {
   const arms = raisedArmsOf(id, dir);
