@@ -4,6 +4,15 @@ import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
 import { IN_THE_WOOD, middleOfStuck } from "../../cast/spoon";
 import { both, FRONT, posesOf, SIDE } from "../../../../engine/arm-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
+import {
+  bodyGettingUp,
+  legsGettingUp,
+  PAWS_BESIDE,
+  PAWS_PUSH,
+} from "../../cast/getting-up";
+import { spoonLying } from "../../cast/spoon-lying";
+import type { Ready } from "../../clips/clip";
+import type { InRoom } from "../../kitchen/room";
 import { bows, leansBack, tilts } from "../../cast/leaning";
 import { FLOUR_DRIFT, MOSSLOTH, PYRANDA_ALONE } from "../../kitchen-map";
 import type { Bones } from "../../../../engine/skeleton";
@@ -358,6 +367,18 @@ function spoonSinks(t: number): { at: Place; turn: number } {
       4 * jolt(t, CLONK, 40, 12),
   };
 }
+/** In the air it comes round from upright to lying; then it lies as a spoon
+ *  does, once it has hopped. */
+function spoonComesDown(t: number, { spoon }: Ready): InRoom {
+  const { at, turn } = spoonSinks(t);
+  if (t < CLONK) return spoon(at, turn, mix(1, 0.4, ease(t, LETS_GO, CLONK)));
+  return spoonLying(
+    { ...at, up: at.up - 0.05 },
+    0,
+    1,
+    4 * jolt(t, CLONK, 40, 12),
+  );
+}
 /** Eyes that go down with the spoon, from either side of it. */
 const FOLLOWS = {
   right: [
@@ -375,51 +396,81 @@ const gazeAt = <Side extends keyof typeof FOLLOWS>(side: Side, t: number) =>
   FOLLOWS[side].findLast(([from]) => t >= from)![1];
 const followsWith = (side: keyof typeof FOLLOWS) =>
   FOLLOWS[side].map(([, gaze]) => ({ mood: "surprised" as const, gaze }));
-/** Once it lies there Cindrake is up, and off to it; Voltkit, who sits by it,
- *  sees that. */
-const SETS_OFF = {
-    /** It sees its spoon lie there, and its brows come down. */
-    sees: 1.74,
-    turns: 1.95,
-    up: 2.05,
-    goes: 2.1,
-    to: { x: 0.2, y: 3.1 },
+/** As it lies there Cindrake gets up, on its own spot, and is off to it;
+ *  Voltkit, who sits by it, sees that. */
+const GETS_UP = {
+    /** It sees its spoon come down, and its brows come down too. */
+    sees: 1.62,
+    /** It leans on its paws; pushes itself up; and stands. */
+    ...{ leans: 1.66, pushes: 1.82, up: 2.06 },
+    /** It turns to the spoon behind its lids, and goes there. */
+    ...{ shuts: 2.04, turns: 2.14, goes: 2.18 },
+    /** Units a second, to the picture's right. */
+    pace: 0.62,
   } as const,
   SEES_IT = 2.12;
 const GLARES = { mood: "determined", gaze: "down-right" } as const,
   CROSS = { mood: "determined", gaze: undefined } as const;
-function setsOff(t: number, lasts: number): Change {
-  const { goes, up, to } = SETS_OFF,
-    from = BY_THE_SACKS,
-    steps = walks(
+const shutInTurn = (t: number) => shutFrom(t, GETS_UP.shuts, GETS_UP.turns);
+/** Up off its seat, its face to us and its eyes on its spoon. */
+function getsUp(t: number): Change {
+  const { leans, pushes, up: stands } = GETS_UP,
+    leant = ease(t, leans, pushes),
+    up = ease(t, pushes, stands),
+    lands = bump(t, stands - 0.03, stands + 0.12);
+  return {
+    ...{ ...GLARES, anew: true, mouth: "flat", stares: true },
+    ...{ legs: legsGettingUp(up), sits: up < 1 ? 1 - up : undefined },
+    arms: armsThrough(
+      [
+        { at: -1, arms: PAWS_BESIDE },
+        { at: leans, over: pushes - leans, arms: PAWS_PUSH },
+        { at: pushes + 0.06, over: 0.16, arms: both(FRONT.hangs) },
+      ],
+      t,
+    ),
+    act(s) {
+      bodyGettingUp(s, "cindrake", up);
+      const weighs = leant * (1 - up);
+      s.squash(
+        1 + 0.05 * weighs + 0.03 * lands,
+        1 - 0.1 * weighs - 0.05 * lands,
+      );
+      s.p.head.y += HEADS_SINK + 3 * weighs - HEADS_SINK * up;
+      s.shut(shutInTurn(t));
+    },
+  };
+}
+/** Off to its spoon along its own floor line, the way it faces. */
+function goesToIt(t: number): Change {
+  const { goes, pace, turns } = GETS_UP,
+    lasts = 1.6,
+    from = -BY_THE_SACKS.y,
+    way = walks(
       "cindrake",
       {
-        ...{ from: from.x, to: to.x, facing: "right", pace: "walk" },
-        ...{ start: goes, end: lasts + 0.6, ramp: 0.1 },
+        ...{ from, to: from + pace * lasts, facing: "right", pace: "walk" },
+        ...{ start: goes, end: goes + lasts, ramp: 0.08 },
       },
       t,
     );
   return {
     ...{ ...CROSS, anew: true, facing: "right", sits: undefined },
-    ...{ mouth: "flat", stares: true, legs: steps.legs, arms: steps.arms },
-    at: { ...from, x: steps.along },
+    ...{ mouth: "flat", stares: true, arms: way.arms },
+    legs: t < goes ? undefined : way.legs,
+    at: { ...BY_THE_SACKS, y: -way.along },
     act(s) {
-      steps.act(s);
-      // (Up off the floor.)
-      const low = 1 - ease(t, up, up + 0.16);
-      s.squash(1 + 0.08 * low, 1 - 0.2 * low);
-      leansBack(s, -8);
+      way.act(s);
+      leansBack(s, -5 * ease(t, turns, goes + 0.1));
       s.shut(shutInTurn(t));
     },
   };
 }
-/** It gets up and turns behind shut eyes. */
-const shutInTurn = (t: number) => shutFrom(t, SETS_OFF.turns, SETS_OFF.up);
 /** Heads go down with the spoon, from as they were at the end of 42b. */
 const HEADS_SINK = 2.5;
 const sinks: Motion = {
   nears: 0,
-  who({ t, lasts }, still) {
+  who({ t }, still) {
     const k = clamp(t / CLONK),
       follows = (late: number) => HEADS_SINK * clamp(k - late),
       jumps = bump(t, CLONK, CLONK + 0.22);
@@ -433,14 +484,15 @@ const sinks: Motion = {
       },
     });
     const waits = looks(0.05),
-      turnsAway = (at: number): Change => ({
-        ...waits,
-        ...(at < SETS_OFF.sees ? { gaze: gazeAt("right", at) } : GLARES),
-        act(s) {
-          waits.act(s);
-          s.shut(shutInTurn(at));
-        },
-      });
+      cindrake: Change =
+        t < GETS_UP.leans
+          ? {
+              ...waits,
+              ...(t < GETS_UP.sees ? { gaze: gazeAt("right", t) } : GLARES),
+            }
+          : t < GETS_UP.turns
+            ? getsUp(t)
+            : goesToIt(t);
     return {
       pyranda: { ...looks(0), gaze: gazeAt("right", t) },
       mossloth: {
@@ -482,13 +534,16 @@ const sinks: Motion = {
                 tilts(s, 5 * ease(t, SEES_IT, SEES_IT + 0.25));
               },
             },
-      cindrake: t < SETS_OFF.up ? turnsAway(t) : setsOff(t, lasts),
+      cindrake,
     };
   },
   scene({ t }, _, ready) {
-    const { at, turn } = spoonSinks(t);
     return {
-      things: [...bagStays(ready), boxBesideIt(ready), ready.spoon(at, turn)],
+      things: [
+        ...bagStays(ready),
+        boxBesideIt(ready),
+        spoonComesDown(t, ready),
+      ],
     };
   },
   faces: {

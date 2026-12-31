@@ -4,6 +4,7 @@ import { both, posesOf } from "../../../engine/arm-poses";
 import { seated } from "../../../engine/acting";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
+import { PAWS_BESIDE } from "../cast/getting-up";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES, STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
@@ -63,11 +64,10 @@ const oneStepAway: Actor = {
  *  there it sits as it landed in 37, its soles to us and its paws on the floor
  *  beside them, its eyes on its spoon, until that has fallen. */
 export const BY_THE_SACKS = floor(-1.3, 3.35);
-const PAWS_DOWN = both({ upper: 40, fore: 24 });
 export const byTheSacks = (gaze: Actor["gaze"]): Actor => ({
   ...{ id: "cindrake", facing: "down", mood: "surprised", gaze },
   ...{ mouth: "small", at: BY_THE_SACKS, tail: TAILS.rests },
-  ...{ arms: PAWS_DOWN, legs: sittingLegsToUs(), sits: 1 },
+  ...{ arms: PAWS_BESIDE, legs: sittingLegsToUs(), sits: 1 },
   act: (s) => seated(s, "cindrake"),
 });
 /** Where it fell, white all over. */
