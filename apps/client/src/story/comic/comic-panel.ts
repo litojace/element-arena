@@ -75,6 +75,9 @@ export interface PanelCast {
 const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
 /** How wide a lamp's shadow leaves the feet, in shares of the body's width. */
 const THROWN_WIDTH = 0.75;
+/** How far a costume may hang under the feet, in shares of a figure's height
+ *  (2.5 rig units of 80: tests/visual/story-comic-skins.spec.ts). */
+const HEM = 0.032;
 
 /** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
 function shadows(
@@ -189,6 +192,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       // Its top a fixed gap under the feet (story.css), so a mark over a
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
+      "--hem": `${(a.spot.height * HEM).toFixed(2)}%`,
       "--at": `${arrivesAt(a)}ms`,
     });
     tag.textContent = t("story.comic.you");
