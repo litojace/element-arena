@@ -3,6 +3,7 @@ a skateboard, the plant; the beanbag with a comic and a can, the lamp. And the
 two lamps that hang from the ceiling."""
 import math
 
+import ceiling_lamps
 import comickit  # noqa: F401
 import kit
 import numpy as np
@@ -10,11 +11,12 @@ from curves import through
 from kinds import THING
 from kit import TAU, Shape, hue
 from mathutils import Matrix, Vector
-from room import FOCAL, MIDDLE, UNIT, WALL, across, floor, up
+from outlines import disc, side_panel, soft_rect, star
+from room import WALL, across, floor, up
 from scipy.interpolate import PchipInterpolator
 
 from . import palette as P
-from .on_the_wall import SOCKET, disc, star
+from .on_the_wall import SOCKET
 from .shell import CEILING
 
 ARCADE_AT = 1592.0    # where its middle shows, against the wall
@@ -24,14 +26,6 @@ BEANBAG = (-130.0, 497.0)
 COMIC, CAN = (-296.0, 512.0), (-16.0, 508.0)
 LAMP = (118.0, 487.0)
 HANGING = (284.0, 1316.0)
-
-
-def side_panel(s, outline, x0, x1):
-    """An outline of (y, z) given a width from x0 to x1."""
-    q = len(outline)
-    v = [(x0, y, z) for y, z in outline] + [(x1, y, z) for y, z in outline]
-    f = [tuple(range(q)), tuple(range(2 * q - 1, q - 1, -1))] + [((i + 1) % q, i, q + i, q + (i + 1) % q) for i in range(q)]
-    return s.add(v, f)
 
 
 class Leaning:
@@ -87,7 +81,7 @@ def arcade():
     s.use(P.iron())
     SCREEN.patch(s, [(-w / 2, 0), (w / 2, 0), (w / 2, SCREEN.long), (-w / 2, SCREEN.long)], -0.02, 0.02)
     s.use(hue("#22304f", second="#2b3d63", rough=0.25, worn=0, vary=0, glow=0.25, mottle=0.1))
-    SCREEN.patch(s, _soft_rect(0.50, 0.31, 0, 0.205, 0.03), 0.0)
+    SCREEN.patch(s, soft_rect(0.50, 0.31, 0, 0.205, 0.03), 0.0)
     game = lambda colour: s.use(hue(colour, worn=0, vary=0, glow=0.55, mottle=0))
     game("#7fcf92")
     SCREEN.patch(s, [(-0.23, 0.065), (0.23, 0.065), (0.23, 0.095), (0.10, 0.12), (0.02, 0.10), (-0.10, 0.13), (-0.23, 0.10)], 0.006, 0.002)
@@ -97,19 +91,12 @@ def arcade():
     game("#f08d92")
     SCREEN.patch(s, disc(0.026, -0.07, 0.165, 20), 0.006, 0.002)
     s.use(P.plain("#f4c95e", glow=0.35, worn=0))
-    MARQUEE.patch(s, _soft_rect(w, 0.185, 0, 0.10, 0.012), 0.0, 0.02)
+    MARQUEE.patch(s, soft_rect(w, 0.185, 0, 0.10, 0.012), 0.0, 0.02)
     for x, r, colour in ((-0.18, 0.048, "#d8404f"), (0, 0.066, "#fdf3dc"), (0.18, 0.048, "#d8404f")):
         s.use(P.plain(colour, worn=0, glow=0.2))
         MARQUEE.patch(s, star(r, x, 0.10), 0.02, 0.006)
     s.use(deep).box((0, -0.22, 1.555), (2 * HALF + 0.05, 0.47, 0.03), 0.008)
     kit.stand(s.mesh(), (across(ARCADE_AT) * (WALL - 0.32) / WALL, WALL - 0.08, 0), index=THING)
-
-
-def _soft_rect(w, h, x, z, r):
-    pts = []
-    for cx, cz, a0 in ((x + w / 2 - r, z - h / 2 + r, -90), (x + w / 2 - r, z + h / 2 - r, 0), (x - w / 2 + r, z + h / 2 - r, 90), (x - w / 2 + r, z - h / 2 + r, 180)):
-        pts += [(cx + r * math.cos(math.radians(a0 + k * 22.5)), cz + r * math.sin(math.radians(a0 + k * 22.5))) for k in range(5)]
-    return pts
 
 
 def skateboard():
@@ -244,21 +231,8 @@ def lamp():
     kit.stand(wire.mesh(), (0, 0, 0), index=THING)
 
 
-# The enamel shade: how wide, how far under the ceiling, from its rim up.
-SHADE = through([(0.235, -0.47), (0.226, -0.42), (0.180, -0.345), (0.095, -0.292), (0.03, -0.28)], 7)
-
-
 def hanging_lamps():
-    away = 5.3
-    for i, u in enumerate(HANGING):
-        s = Shape(f"hanging-lamp{i}", i)
-        s.use(P.brass()).lathe([(0.07, -0.03), (0.07, 0.0)], 28)
-        s.use(P.iron()).tube([(0, 0, -0.02), (0, 0, -0.24)], 0.008, 8)
-        s.use(P.brass()).lathe([(0.030, -0.29), (0.034, -0.24), (0.012, -0.22)], 20)
-        s.use(P.plain("#7fb5a6", second="#6fa596", rough=0.35, worn=0.1)).lathe(SHADE, 64, close=False)
-        s.use(P.plain("#fbf4e2", worn=0, rough=0.4)).lathe([(max(r - 0.004, 0.01), z - 0.005) for r, z in SHADE[:0:-1]] + [SHADE[0]], 64, close=False)
-        s.use(P.plain("#fffaf0", rough=0.3, worn=0, glow=0.3)).ball((0, 0, -0.41), 0.072, n=3)
-        kit.stand(s.mesh(), ((u - MIDDLE) / FOCAL * away, away, CEILING), index=THING)
+    ceiling_lamps.hanging_lamps(HANGING, 5.3, CEILING, P.plain("#7fb5a6", second="#6fa596", rough=0.35, worn=0.1))
 
 
 def build():

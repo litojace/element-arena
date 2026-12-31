@@ -3,14 +3,13 @@ its beams, plank floor."""
 import comickit  # noqa: F401
 import kit
 import numpy as np
-from kinds import GROUND, PAVING, THING
+from kinds import GROUND, PAVING
 from kit import Shape, hue
-from room import UNIT, WALL, across, on_wall, up
+from room import UNIT, WALL, across, up
+from woodwork import SIDE, beams, boarded_ceiling, molding, plank_floor
 
 from . import palette as P
 
-SIDE = 10.5          # how far the room goes to each side
-NEAR = 1.0           # and toward us
 CEILING_ROW = 70.0   # where the ceiling meets the wall
 CEILING = up(CEILING_ROW)
 RAIL_ROW = 338.0     # the wainscot's top
@@ -19,7 +18,6 @@ THICK = 26 * UNIT
 BEAMS = tuple(range(-9, 10, 2))
 BEAM_WIDE, BEAM_DEEP = 0.20, 0.17
 STRIPE = 37.0        # drawing units
-CEILING_FRONT = 3.4
 
 
 def wall():
@@ -59,19 +57,6 @@ def sprigs(papers):
     kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
 
 
-def along_the_wall(s, profile, side=SIDE):
-    """A molding: its profile of (out from the wall, height) in drawing units
-    run from one side to the other."""
-    row = lambda x: [(x, WALL - out * UNIT, z) for out, z in profile]
-    return s.sheet([row(-side), row(side)][::-1], smooth=False)
-
-
-def molding(name, material, row, profile, index=THING):
-    s = Shape(name).use(material)
-    along_the_wall(s, [(out, up(row - z)) for out, z in profile])
-    kit.stand(s.mesh(), (0, 0, 0), index=index)
-
-
 def wainscot():
     """Raised panels of oak between a skirting and a rail."""
     s = Shape("wainscot", 3)
@@ -95,39 +80,13 @@ def crown():
 
 def ceiling():
     """White boards across the room on oak beams that run toward us."""
-    s = Shape("ceiling", 5)
-    wide, y, i = 0.235, WALL + 0.1, 0
-    while y > CEILING_FRONT:
-        s.use(P.white()).box((0, y - wide / 2, CEILING + 0.02 + 0.002 * (i % 2)), (2 * SIDE, wide - 0.010, 0.04), 0.008)
-        y -= wide
-        i += 1
-    s.use(P.plain("#b9a586")).box((0, (WALL + CEILING_FRONT) / 2, CEILING + 0.06), (2 * SIDE, WALL - CEILING_FRONT + 0.2, 0.02), 0.001)
-    kit.stand(s.mesh(), (0, 0, 0), index=GROUND).name = "ceiling-boards"  # seen at a slant, as the floor is
-    for k, x in enumerate(BEAMS):
-        b = Shape(f"beam{k}", k).use(P.oak_along(k))
-        long = WALL - 0.02 - CEILING_FRONT
-        b.box((x, CEILING_FRONT + long / 2, CEILING - BEAM_DEEP / 2 + 0.01), (BEAM_WIDE, long, BEAM_DEEP), 0.018)
-        kit.stand(b.mesh(), (0, 0, 0), index=THING).name = f"ceiling-beam{k}"
+    boarded_ceiling(CEILING, P.white(), P.plain("#b9a586"))
+    beams(CEILING, BEAMS, BEAM_WIDE, BEAM_DEEP, P.oak_along)
 
 
 def planks():
-    """Floor boards that run toward us, their ends apart from row to row. No
-    pen on them: at this slant it takes the floor's own fall for a crease and
-    inks all of it from the wall to half way. Their gaps are lines enough."""
-    r = np.random.default_rng(8)
-    wide, long = 0.24, 2.3
     tones = [hue(c, second=d, wood="y", worn=0.16, vary=0, mottle=0.12, bump=0.25, rough=0.62) for c, d in (("#c79a6c", "#a87b55"), ("#c0915f", "#a0714b"), ("#cea376", "#b0835a"), ("#ba8a5c", "#996c48"))]
-    s = Shape("floor", 8)
-    s.use(hue("#5b3824", worn=0, vary=0)).box((0, (WALL + NEAR) / 2, -0.03), (2 * SIDE, WALL - NEAR + 0.4, 0.02), 0.001)
-    for i in range(round(2 * SIDE / wide)):
-        x = -SIDE + (i + 0.5) * wide
-        y = NEAR - r.uniform(0, long)
-        while y < WALL:
-            y1 = min(y + long, WALL + 0.05)
-            if y1 > NEAR:
-                s.use(tones[int(r.integers(4))]).box((x, (y + y1) / 2, -0.01 + r.uniform(-0.001, 0.001)), (wide - 0.006, y1 - y - 0.006, 0.02), 0.005)
-            y = y1
-    kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
+    plank_floor(tones, hue("#5b3824", worn=0, vary=0))
 
 
 def build():

@@ -6,15 +6,16 @@ import math
 import comickit  # noqa: F401
 import bpy
 import clouds
+import cords
 import kit
 import numpy as np
 from kinds import THING
 from kit import Shape
 from pictures import places
-from room import EYE, FOCAL, HORIZON, MIDDLE, WALL, across, on_wall, pin, up
+from room import EYE, FOCAL, HORIZON, MIDDLE, WALL, across, on_wall, up
 
 from . import palette as P
-from .window import ROD_ENDS, ROD_OUT, ROD_ROW
+from .window import ROD_ENDS, ROD_OUT
 
 RED, RED_DEEP = "#cf2f45", "#b32338"
 CURTAIN_TOP, CURTAIN_FOOT = 118.0, 350.0
@@ -73,27 +74,14 @@ def in_the_sun():
     kit.stand(s.mesh(), (0, 0, 0)).visible_camera = False
 
 
-def cord_at(u):
-    """The row the cord hangs at."""
-    t = (u - CORD["x0"]) / (CORD["x1"] - CORD["x0"])
-    return CORD["y"] + 4 * CORD["sag"] * t * (1 - t)
-
-
 def cord():
     """The bunting's cord between its two pins."""
-    x0, x1, row = CORD["x0"], CORD["x1"], CORD["y"]
-    s = on_wall("cord", 0, 0, out=5)
-    s.use(P.cloth("#8a6a52")).tube([(u, 0, -cord_at(u)) for u in np.linspace(x0, x1, 60)], 0.9, 6)
-    for u in (x0, x1):
-        pin(s, u, row).use(P.brass())
-        s.tube([(0, 0, 0), (0, -6, 0)], 1.4, 8)
-        s.ball((0, -7, 0), 3.8, (1, 0.7, 1), 3)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    cords.cord(CORD, "#8a6a52")
 
 
 def flag(colour, u=FLAG_AT):
     """One flag on the cord, its cloth a little full, its top turned over."""
-    s = on_wall("flag", u, cord_at(u), out=5)
+    s = on_wall("flag", u, cords.cord_at(CORD, u), out=5)
     n = 16
 
     def point(t, v):

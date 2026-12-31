@@ -1,8 +1,6 @@
 """What the window looks out on: a hillside rising from under the sill, with an
 old round tree, a fence, a path up to the farm, and hills behind it. We look
 up at all of it: the eye line runs under the sill."""
-import math
-
 import comickit  # noqa: F401
 import kit
 import numpy as np

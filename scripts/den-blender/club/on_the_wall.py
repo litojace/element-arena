@@ -4,70 +4,22 @@ import math
 
 import comickit  # noqa: F401
 import kit
+import shelves
+import wall_clock
 from kinds import PAVING, THING
 from kit import TAU, Shape, hue
+from outlines import disc, frame, heart, rect, star, turned
 from pictures import places
 from room import on_wall, pin
 
 from . import palette as P
 
 _clock = places("club")["clock"]
-CLOCK, CLOCK_ROUND = (_clock["x"], _clock["y"]), _clock["r"]
 BOARD = (912.0, 1118.0, 164.0, 322.0)
 SHELF = (1192.0, 1452.0, 238.0)  # from, to, the row of its top
 PENNANT = (-300.0, -150.0, 160.0, 278.0)
 DARTS, DARTS_ROUND = (1772.0, 226.0), 44.0
 SOCKET = (172.0, 420.0)
-
-
-def rect(w, h, x=0.0, z=0.0):
-    return [(x - w / 2, z - h / 2), (x + w / 2, z - h / 2), (x + w / 2, z + h / 2), (x - w / 2, z + h / 2)]
-
-
-def disc(r, x=0.0, z=0.0, n=28, squash=1.0):
-    return [(x + r * math.cos(i * TAU / n), z + r * squash * math.sin(i * TAU / n)) for i in range(n)]
-
-
-def star(r, x=0.0, z=0.0, inner=0.46):
-    return [(x + r * (inner if i % 2 else 1) * math.sin(i * TAU / 10), z + r * (inner if i % 2 else 1) * math.cos(i * TAU / 10)) for i in range(10)][::-1]
-
-
-def heart(r, x=0.0, z=0.0, n=30):
-    turn = [i * TAU / n for i in range(n)]
-    return [(x + r * math.sin(a) ** 3, z + r * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)) / 16) for a in turn][::-1]
-
-
-def clock():
-    """Its hands are the Lobby's own: they tell the real time."""
-    r = CLOCK_ROUND
-    s = on_wall("clock", *CLOCK)
-    round_ = lambda profile, material, n=64: s.use(material).add(*_turned(profile, n), smooth=True)
-    round_([(r, 0), (r, -7), (r - 1.5, -10), (r - 5, -11), (r - 7.5, -9), (r - 8, -5)], P.walnut())
-    s.use(P.plain("#fbf4e2", mottle=0.02, worn=0)).slab(disc(r - 7.6, n=64), -5.0, -1)
-    s.use(P.iron())
-    for i in range(12):
-        a, long = i * TAU / 12, 5.6 if i % 3 == 0 else 3.4
-        wide = 1.9 if i % 3 == 0 else 1.1
-        at = r - 10.5 - long / 2
-        s.box((at * math.sin(a), -5.3, at * math.cos(a)), (wide, 0.8, long), 0.2, (0, a, 0))
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
-
-
-def _turned(profile, n):
-    """A profile of (radius, toward us) turned about the line to us."""
-    v = [(q * math.cos(i * TAU / n), y, q * math.sin(i * TAU / n)) for q, y in profile for i in range(n)]
-    f = [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(len(profile) - 1) for i in range(n)]
-    return v, f
-
-
-def frame(s, w, h, bar, deep, material):
-    """Four mitred sides round w x h, seen from the front."""
-    s.use(material)
-    for side in (-1, 1):
-        x0, x1 = side * (w / 2 - bar), side * w / 2
-        s.slab([(x0, -h / 2 + bar), (x1, -h / 2), (x1, h / 2), (x0, h / 2 - bar)][::side], -deep, 0)
-        z0, z1 = side * (h / 2 - bar), side * h / 2
-        s.slab([(-w / 2 + bar, z0), (w / 2 - bar, z0), (w / 2, z1), (-w / 2, z1)][::side], -deep, 0)
 
 
 def board():
@@ -161,14 +113,7 @@ def _list(s):
 
 def shelf():
     x0, x1, row = SHELF
-    s = on_wall("shelf", x0, row)
-    long, deep = x1 - x0, 34.0
-    s.use(P.oak(2)).box((long / 2, -deep / 2, -5), (long, deep, 10), 1.6)
-    s.use(P.walnut())
-    for x in (30, long - 30):
-        s.slab([(x - 4, -34), (x + 4, -34), (x + 4, -10), (x - 4, -10)], -5, 0)
-        s.tube([(x, -4, -31), (x, -14, -22), (x, -26, -11)], 3.0, 10)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    shelves.shelf(x0, x1, row, P.oak(2), P.walnut())
     cup(x0 + 52, row)
     books(x0 + 108, row)
     succulent(x1 - 38, row)
@@ -231,7 +176,7 @@ def medal(u, row):
     for side in (-1, 1):
         s.slab([(side * 6 - 3.4, -3), (side * 6 + 3.4, -3), (side * 1.5 + 3.2, -34), (side * 1.5 - 3.2, -34)][::-1], -2.4 - 0.5 * side, -1.4 - 0.5 * side)
     s.slab(rect(19, 4.4, 0, -3.4), -3.6, -1)
-    v, f = _turned([(0.1, -4.0), (7.4, -4.0), (8.0, -5.2), (10.0, -5.2), (10.8, -3.6), (10.8, -1.6)], 36)
+    v, f = turned([(0.1, -4.0), (7.4, -4.0), (8.0, -5.2), (10.0, -5.2), (10.8, -3.6), (10.8, -1.6)], 36)
     s.use(P.brass()).add([(x, y, z - 42) for x, y, z in v], f, True)
     s.slab(star(5.4, 0, -42), -5.0, -3.8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
@@ -252,7 +197,7 @@ def pennant():
 def dartboard():
     r = DARTS_ROUND
     s = on_wall("dartboard", *DARTS)
-    v, f = _turned([(r, 0), (r, -8), (r - 1.5, -9.5), (r - 5, -9.5), (r - 6, -8)], 60)
+    v, f = turned([(r, 0), (r, -8), (r - 1.5, -9.5), (r - 5, -9.5), (r - 6, -8)], 60)
     s.use(P.walnut()).add(v, f, True)
     n = 20
     for k, (r0, r1, tones) in enumerate(((1, 6, ("#d8404f",) * 2), (6, 19, ("#efe2c4", "#5a4a4c")), (19, 22, ("#d8404f", "#5f9f72")), (22, 33, ("#efe2c4", "#5a4a4c")), (33, r - 5.6, ("#d8404f", "#5f9f72")))):
@@ -277,6 +222,10 @@ def socket():
         s.slab(disc(1.3, x, 7, 12), -2.8, -2)
     s.use(P.plain("#efe4cc", worn=0)).box((0, -6, -6), (12, 9, 11), 2.0)
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
+
+
+def clock():
+    wall_clock.clock((_clock["x"], _clock["y"]), _clock["r"], P.walnut())
 
 
 def build():
