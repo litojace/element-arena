@@ -883,3 +883,10 @@ What held in the first look:
 - **Shot 37:** 11.00–11.93 every second picture, 11.07–11.43 every picture at half of full size: shadows lie on the bench and the floor, none on a standing thing.
 - **Nothing else moved:** every one of the 437 pictures against the last take, by program. Large differences only in 8.63–9.20 and 11.07–11.90; the small ones at 13.17–14.33 are the shadow. The rest are a few pixels of compression. The sound is the same file, bit for bit.
 - **Not checked:** the sound by ear (we can't hear). Episode 2's own checks of fires, jumps, leaps, footing and lines were still running; a find there reopens the scene.
+
+## Scene 6, the mended clip (Dec 31, `5d566365d`, sha256 `b5967356…`): yes for the picture
+
+- **13.17–14.53, all 42 pictures:** Pyranda's shut eye keeps one arc; 417–426 also seen at 2x. The drop stays on the head, Mossloth's and Cindrake's faces hold, Voltkit's face comes back out of the flour the same.
+- **Nothing else moved:** all 437 pictures against `0c99db173`, by program. Only 420 and 424 changed in drawing (the eye); from 412 on there are scattered compression pixels. The sound is the same, bit for bit; not listened to.
+- **One-picture check:** 8.667 (the arm), 12.467 and 12.500 (the spoon), all known. 14.000 is gone.
+- Episode 2's checks of fires and lines were still running; a find there reopens the scene.
