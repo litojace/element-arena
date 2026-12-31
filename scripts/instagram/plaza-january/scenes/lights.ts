@@ -13,6 +13,15 @@ const WALL = { middle: [1350, 435], scale: 2.4 } as const;
  * so the wall has a name to turn to. */
 const DOWN = [1350, 505] as const;
 
+/** Its friends' places at the end, clear of the end card: two beside it on
+ * the stage; the cat, who was in the Plaza before it and would take the wall
+ * back from there, on the grass in front. */
+const BESIDE = {
+  bigbun: [1268, 414],
+  zappykit: [1165, 482],
+  boo_radley: [1434, 414],
+} as const;
+
 export const lights: Scene = {
   seconds: 27,
   warm: 3,
@@ -35,9 +44,11 @@ export const lights: Scene = {
         // Off the stage's front, to a free place between the lamp and the
         // catwalk.
         { at: 15.35, walk: [1242, 556], pace: 0.55 },
-        { at: 19.4, emote: "👏" },
-        { at: 22.2, emote: "👏" },
-        { at: 25, emote: "💃" },
+        { at: 19.2, emote: "👏" },
+        // (Once the rabbit has passed.)
+        { at: 22.6, walk: BESIDE.zappykit, pace: 0.55 },
+        { at: 23.4, emote: "👏" },
+        { at: 26.1, emote: "💃" },
       ],
     },
     {
@@ -53,7 +64,7 @@ export const lights: Scene = {
         { at: 17.6, walk: [1350, 408], pace: 0.4 },
         { at: 19.6, emote: "❤️" },
         { at: 22.2, emote: "💃" },
-        { at: 24.9, emote: "💃" },
+        { at: 24.95, emote: "💃" },
       ],
     },
     {
@@ -61,9 +72,11 @@ export const lights: Scene = {
       character: "astrabun",
       from: [1160, 574],
       deeds: [
-        { at: 19.8, emote: "👏" },
-        { at: 22.5, emote: "💃" },
-        { at: 25.2, emote: "💃" },
+        { at: 19.1, emote: "👏" },
+        { at: 21.7, walk: [1195, 500], pace: 0.55 },
+        { at: 22.33, walk: BESIDE.bigbun, pace: 0.55 },
+        { at: 23.5, emote: "💃" },
+        { at: 26.2, emote: "👏" },
       ],
     },
     {
@@ -71,9 +84,10 @@ export const lights: Scene = {
       character: "duskveil",
       from: [1461, 572],
       deeds: [
-        { at: 20.2, emote: "👏" },
-        { at: 22.9, emote: "💃" },
-        { at: 25.6, emote: "👏" },
+        { at: 19.5, emote: "👏" },
+        { at: 22.1, walk: BESIDE.boo_radley, pace: 0.55 },
+        { at: 23.6, emote: "💃" },
+        { at: 26.2, emote: "👏" },
       ],
     },
   ],

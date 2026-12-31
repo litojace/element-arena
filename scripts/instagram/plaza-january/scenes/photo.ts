@@ -99,6 +99,7 @@ export const photo: Scene = {
         { at: 12.9, emote: "👋" },
         { at: 20.4, emote: "💃" },
         { at: 23.1, emote: "💃" },
+        { at: 25.85, emote: "💃" },
       ],
     ),
     friend(
@@ -116,7 +117,8 @@ export const photo: Scene = {
         { at: 5, emote: "😂" },
         { at: 13.2, emote: "👋" },
         { at: 20.6, emote: "💃" },
-        { at: 23.3, emote: "😂" },
+        { at: 23.35, emote: "💃" },
+        { at: 26.1, emote: "💃" },
       ],
     ),
   ],
@@ -127,7 +129,7 @@ export const photo: Scene = {
     // With it down the path: its back to the arch, and who comes there.
     { at: 7.6, over: 4, middle: [1010, 545], scale: 2.9 },
     // A little in on them all, the running track out of the picture.
-    { at: 11.3, over: 2.6, middle: [1056, 556], scale: 3.15 },
+    { at: 11.3, over: 2.6, middle: [1056, 571], scale: 3.15 },
     { at: 15, over: 1.6, middle: [1034, 540], scale: 3.8 },
     // Up the picture, clear of the end card.
     { at: 22, over: 1.7, middle: [1040, 655], scale: 3 },

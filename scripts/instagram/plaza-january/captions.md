@@ -1,7 +1,8 @@
 # Captions (drafts: the owner approves them first)
 
 Facts, from the code on main: the Plaza's wall shows the name and fighter of
-whoever is on the stage, first come first (`plaza-scene.ts`); the Photo Spot's
+whoever is on the stage: yours on your own screen, else that of whoever came
+to the Plaza first (`plaza-scene.ts`); the Photo Spot's
 picture names everybody near you in it.
 
 ## Reel "lights"
@@ -10,7 +11,7 @@ picture names everybody near you in it.
 
 He just wants his name up there. Once. 🦥✨
 
-Step on the Plaza's stage and the big screen puts your name in lights. Unless somebody got there first.
+Step on the Plaza's stage and the big screen puts your name in lights. Bring friends to clap.
 
 Tag the friend who gives you the spotlight.
 Free on the App Store: search TussleTails
@@ -23,7 +24,7 @@ Title: He just wants his name in lights 🦥 TussleTails #shorts
 
 Description:
 
-Step on the Plaza's stage and the big screen puts your name in lights. Unless somebody got there first.
+Step on the Plaza's stage and the big screen puts your name in lights. Bring friends to clap.
 
 Free on the App Store: search TussleTails
 Free in your browser: https://play.tussletails.com
