@@ -770,3 +770,19 @@ the floor level with the foot, a soft thin shadow under it all through; its end 
 ## Scenes 4 and 6 open again (Dec 31): our yes was wrong there
 
 The owner asked about Cindrake's shadow, and the LEAD found four things we had passed: in scene 4's close shot the shadow lies behind the soles and the box's bottom hangs over the bench's front board; at 6.70–6.80 a pale patch lies over the box's lower left; in scene 6 his floor shadow has a hard straight side, and a second large shadow comes in one picture. We looked at scene 6 again: the straight side is there at 11.17–11.20 and the second shadow at 11.24. Both are musts. The two in scene 4 we take from the LEAD; at the size we looked again we could not confirm the pale patch. The new takes come to us first. New fixed questions: [script-rules.md](script-rules.md), "Shadows touch what makes them".
+
+## The four shadow questions put to the other ten scenes (Dec 31): three musts
+
+Clip times. The whole of each scene at 2.2 a second; landings, leaps, set-downs and close shots at a table enlarged 2 to 3 times, some at 30 a second. Scenes 7, 8 and 12 from the older full-size files.
+
+**Must**
+
+1. **The box's bottom hangs over the bench's front edge** (question 2), the fault of scene 4: scene 5, 0.1–1.9, the whole bottom edge; scene 9, 9.6–10.4, scene 11, 9.6–10.9, and scene 12, 4.1–12.2, its near left corner. Scene 12 is the last picture of the film and stands still for eight seconds.
+2. **The shadow lies behind the soles, none under them** (question 1), the fault of scene 4: Cindrake in scene 2, 18.4–20.2, and scene 3, 2.8–3.9 and 11.4–15.4; Voltkit in scene 1, 8.2–12.0, and scene 3, 0–2.4. All are shots from low down. In shots from higher up (scenes 8 to 11) it lies under the soles.
+3. **The carried box's shadow leaves in one picture** (question 4): scene 9, 9.07 full and dark, 9.10 gone, while the box is still in the air in front of the bench.
+
+**Could:** scene 8, 5.37–5.47: Cindrake's tail lies level past the end of the bench, with nothing under it. Scene 5, 11.52–11.59: Voltkit's floor shadow goes in two pictures; the leap is fast and it reads.
+
+**Yes:** scene 8's leap up (4.97–5.30) and down (12.73–13.07), the shadow passes from floor to bench and back over several pictures; scene 8's spoon on the bench; scene 5's landing (10.42–11.05), the box just touches the line; scene 1's opening; scene 3, 4.95–5.9; scene 7's falling spoon (8.4–9.95); scene 2's wall shadow slides away behind the cake (16.30–16.45). No straight side on a soft shadow found (question 3).
+
+**Not enlarged:** scene 7, 0–8.4; scene 10 (its tails and feet were enlarged earlier today); scene 5, 1.9–9.7.
