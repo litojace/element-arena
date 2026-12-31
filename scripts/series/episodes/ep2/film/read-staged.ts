@@ -14,6 +14,25 @@ const PLACE = "the kitchen";
 type Asked = ReturnType<typeof timedShots>;
 const shotsFrom = (from: number, to: number): Asked =>
   timedShots().filter(({ number }) => number >= from && number <= to);
+/** Whose spoon is where in every frame of them: who has it in which paw, how
+ *  it is turned, what lies in it; or the shot has it lying, falling or stuck. */
+export async function readSpoon(from: number, to: number) {
+  const asked = shotsFrom(from, to),
+    frames = await drawnIn(asked, framesOf);
+  return asked.map(({ number, at }, i) => ({
+    ...{ shot: labelOf(number), at },
+    frames: frames[i].map((it) => ({
+      held: it?.actors.flatMap(({ id, facing, spoon }) =>
+        spoon ? [{ id, facing, ...spoon }] : [],
+      )[0],
+      loose: it
+        ? stagedIn(it).some(
+            ({ who, ...by }) => who === "spoon" && !("heldBy" in by),
+          )
+        : false,
+    })),
+  }));
+}
 /** What each of them stages at the seconds of it that `momentsOf` names. */
 const drawnIn = (
   asked: Asked,
