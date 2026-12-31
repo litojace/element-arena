@@ -9,6 +9,10 @@ import { makeKoi } from "./animals/koi";
 import { makePigeon } from "./animals/pigeon";
 import { makeSparrow } from "./animals/sparrow";
 
+/** What an animal's baked parts are kept under in GFX's cache. The Plaza's
+ *  painter leaves these as drawn (plaza/paint/build.ts STAYS_DRAWN). */
+export const ANIMAL_KEY = "animal:";
+
 /**
  * The Plaza's animals: the corgi, the cat on the bench, the ducks, the
  * pigeons and the sparrows, the koi, the butterflies and the dragonflies.
@@ -21,8 +25,12 @@ import { makeSparrow } from "./animals/sparrow";
  * object that lives as long as it does): what it did a moment ago is kept
  * by it.
  */
-export function makeAnimals(K: AnimalKit) {
-  const B = makeBrushes(K),
+export function makeAnimals(gfx: AnimalKit) {
+  const K: AnimalKit = {
+      ...gfx,
+      memo: (key, make) => gfx.memo(ANIMAL_KEY + key, make),
+    },
+    B = makeBrushes(K),
     parts = makeBirdParts(K, B);
   const { corgi, warm: warmCorgi } = makeCorgi(K, B);
   const { cat, warm: warmCat } = makeCat(K, B);

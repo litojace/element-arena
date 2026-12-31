@@ -123,6 +123,10 @@ page cost a phone seconds).
   `plaza/painted/`. `tests/unit/plaza-painted.test.ts` fails when its
   inputs have changed since, and when anything the game loads imports a
   painter.
+- **The animals stay as drawn** (`hub-art/animals/`, `ANIMAL_KEY`): they
+  are in parts that melt into one another, already lit where they are
+  drawn, and the props' shade round each part would draw a seam at every
+  joint. The Plaza bakes them while it opens (`warmPoses`).
 - **In the game** (`plaza/plaza-painted.ts`): the Plaza's world loader
   (`hub-worlds.ts`) waits for the pictures, as it waits for the Plaza's
   code (behind the hub's warm-up and its cover). Each sprite's picture is

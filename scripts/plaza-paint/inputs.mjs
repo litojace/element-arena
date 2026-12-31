@@ -33,7 +33,6 @@ export function inputFiles() {
     "hub-art/ground-shadow.ts",
     // The sprites it repaints.
     "hub-art/gfx.ts",
-    "hub-art/gfx-animals.ts",
     "hub-art/tree-line.ts",
     "plaza/plaza-fountain-art.ts",
     "plaza/plaza-props-art.ts",

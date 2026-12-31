@@ -34,10 +34,13 @@ declare global {
  * moment (a score, a fish on the line, a title over a head), or comes in
  * a colour picked on the visit (the pond's koi), or is a sign as much as
  * a thing (Orb Ball's count of your goals). Nor mist: it is light in the
- * air, and the props' pen and shade turn it into grey smoke.
+ * air, and the props' pen and shade turn it into grey smoke. Nor the
+ * animals (`ANIMAL_KEY`): they are in parts that melt into one another,
+ * lit where they are drawn, and a prop's shade round each part would draw
+ * a seam at every joint.
  */
 const STAYS_DRAWN =
-  /^(score|potd|title|fish|koi|gift|orb|word|icon|led-glass|led-shade|fountain-mist)/i;
+  /^(score|potd|title|fish|animal|gift|orb|word|icon|led-glass|led-shade|fountain-mist)/i;
 
 const isSprite = (v: unknown): v is Sprite =>
   !!v &&
