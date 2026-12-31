@@ -175,6 +175,9 @@ def mast(s):
     return at
 
 
+BROKEN_STAVE = 8  # off to the left: in front they hide the mast
+
+
 def nest(s, at):
     """A tub of staves round the mast, hooped with iron, on two cross-trees."""
     low, r0, r1, tall = 2.86, 0.215, 0.285, 0.36
@@ -185,16 +188,19 @@ def nest(s, at):
     s.use(plank(1)).lathe([(0.02, 0.0), (r0, 0.0), (r0, 0.03), (0.02, 0.03)], 20, mid, close=False)
     n = 15
     for i in range(n):
-        if i == 11:
-            continue  # one stave has gone, at the front
         a = (i + 0.5) * TAU / n
         lean = math.atan2(r1 - r0, tall)
         r = (r0 + r1) / 2
         h = tall * s.rnd.uniform(0.95, 1.05)
+        if i == BROKEN_STAVE:
+            h *= 0.60
         s.use(plank(i)).move()
-        m = Matrix.Translation(mid + Vector((r * math.cos(a), r * math.sin(a), tall / 2))) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(lean, 4, "Y")
+        m = Matrix.Translation(mid + Vector((r * math.cos(a), r * math.sin(a), min(tall, h) / 2))) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Rotation(lean, 4, "Y")
         s.m = LAID @ m
         s.box((0, 0, 0), (0.026, TAU * r / n * 0.95, h), 0.006)
+        if i == BROKEN_STAVE:
+            for w, up in ((-0.028, 0.075), (0.012, 0.045), (0.034, 0.060)):
+                s.crystal((0, w, h / 2 - 0.01), 0.014, up, n=4)
     s.m = LAID.copy()
     s.use(things.iron())
     for u in (0.16, 0.82):

@@ -37,15 +37,15 @@ def lay_up(p):
     x, y, z = p.at(*ANCHOR)
     a = things.anchor(1)
     kit.stand(a.mesh(), (x, y, z), index=THING)
-    hx, hy, hz = a.head
-    top = np.array((x + hx, y + hy - 0.03, z + hz))
+    # (the first link's end lies a little over the ring it goes round)
+    top = np.array((x, y, z)) + np.array(a.held) + (0, 0, 0.012)
     # plumb from her ring to the sand, then away over it to the left, and under
-    fall = [tuple(top - (0, 0, d)) for d in np.linspace(0, hz - 0.03, 8)]
+    fall = [tuple(top - (0, 0, d)) for d in np.linspace(0, top[2] - p.on(top[0], top[1])[2] - 0.03, 8)]
     lie = []
     for d in np.linspace(0.05, 1.72, 26):
         cx, cy = top[0] - d, top[1] - 0.06 + 0.055 * np.sin(d * 5.2)
         lie.append((cx, cy, p.on(cx, cy)[2] + 0.022 - 0.06 * max(0.0, d - 1.55) / 0.17))
-    things.chain(p, "anchor-chain", fall + lie)
+    things.chain(p, "anchor-chain", fall + lie, a.held_along)
 
 
 def moor(p):

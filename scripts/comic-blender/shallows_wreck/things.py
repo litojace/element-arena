@@ -13,6 +13,7 @@ from shallows import props
 from things import rope
 
 ANCHOR_TALL = 0.66
+RING, RING_LEANS = 0.070, math.radians(62)  # half its width; how far over it lies
 SET = (0.12, 0.30, 0.72)  # leaning, and turned so that arms and stock both show
 
 
@@ -44,15 +45,24 @@ def anchor(seed):
     s.use(rusty(1))
     for y in (-0.20, -0.07, 0.07, 0.20):  # the bands that hold the stock
         s.box((0, y, H * 0.86), (0.086, 0.024, 0.082), 0.006)
-    s.tube([(0.066 * math.cos(a), 0, H + 0.060 + 0.066 * math.sin(a)) for a in np.linspace(0, TAU, 19)], 0.015, 8)
-    head = s.m @ Vector((0, 0, H))
+    # the ring turns on the shank's head; the chain has pulled it over, clear
+    # of the stock, and hangs from its far side
+    over = lambda r: (-r * math.sin(RING_LEANS), r * math.cos(RING_LEANS))
+    ring = []
+    for a in np.linspace(0, TAU, 25):
+        x, z = over(RING * (1 + math.sin(a)))
+        ring.append((x, RING * math.cos(a), H + 0.004 + z))
+    s.tube(ring, 0.015, 8)
+    x, z = over(2 * RING)
+    s.held = s.m @ Vector((x, 0, H + 0.004 + z))  # where the chain's first link goes round it
+    s.held_along = (s.m.to_3x3() @ Vector((0, 1, 0))).normalized()  # the way the ring runs there
     s.move()
-    s.head = tuple(head)
     return s
 
 
-def chain(p, name, points, link=0.078):
-    """Links along points of the world, each turned a quarter from the last."""
+def chain(p, name, points, through, link=0.078):
+    """Links along points of the world, each turned a quarter from the last.
+    The first goes round a bar at points[0] that runs along `through`."""
     s = kit.Shape(name)
     pts = [Vector(q) for q in points]
     along = np.concatenate([[0], np.cumsum([(b - a).length for a, b in zip(pts, pts[1:])])])
@@ -60,8 +70,9 @@ def chain(p, name, points, link=0.078):
     for i in range(int(along[-1] / link)):
         a, b = spot(i * link), spot((i + 1) * link)
         way = (b - a).normalized()
-        turn = way.to_track_quat("X", "Z").to_matrix().to_4x4()
-        s.m = Matrix.Translation((a + b) / 2) @ turn @ Matrix.Rotation(math.pi / 2 * (i % 2) + 0.35, 4, "X")
+        across = (through - way * through.dot(way)).normalized()
+        turn = Matrix((way, across.cross(way), across)).transposed().to_4x4()
+        s.m = Matrix.Translation((a + b) / 2) @ turn @ Matrix.Rotation(math.pi / 2 * (i % 2) + 0.35 * min(1, i / 4), 4, "X")
         s.use(rusty(i))
         s.tube([(link * 0.68 * math.cos(t), link * 0.36 * math.sin(t), 0) for t in np.linspace(0, TAU, 13)], link * 0.115, 6)
     s.move()
