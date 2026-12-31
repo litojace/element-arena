@@ -58,6 +58,8 @@ export const pastShell = (view: BodyView, hat: string, turn = 0) => {
 };
 /** Its head's crown in any view, seen or hidden by the shell. */
 export const crownAt = (view: BodyView) => (CROWN[view] ?? CROWN_BEHIND[view])!;
+/** A crown's band round its head, from where its hats sit (circlet.ts). */
+export const HEADBAND = { rx: 11.2, y: 0.3, tip: 2.2, thick: 4 } as const;
 /** The top of the shell's outline: where what stands on it turns. */
 export const crest = (view: BodyView) => {
   const { x, top } = domeOf(view);

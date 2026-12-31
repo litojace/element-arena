@@ -1,9 +1,10 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
-import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
+import { deep, f, fill, lit, oval, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
 import { HEAD_X, NEAR_ARM, TURN } from "../../sproutling-place";
 import { put } from "../around";
+import { all, circlet } from "../circlet";
 import type { LookDraw, SkinLook } from "../look";
 
 const RAD = Math.PI / 180;
@@ -161,40 +162,29 @@ function cape(p: BodyPaint, view: BodyView) {
       .join("") + clasp
   );
 }
-/** Its crown: gold, five points, a seed set in each, (0, 0) where it sits. */
-function gold(p: BodyPaint) {
-  const c = p.c.body2 ?? p.c.body;
-  const d =
-    "M-13.6 0L-16.4 -11L-9 -6.4L-7 -14.6L-2.4 -8.4L0 -17L2.4 -8.4L7 -14.6L9 -6.4L16.4 -11L13.6 0Q0 4.6 -13.6 0Z";
-  return (
-    form(
-      p,
-      "gold",
-      d,
-      c,
-      fill(
-        "M-17 -12L-9 -6.4L-7 -14.6L-2.4 -8.4L0 -17V-5Q-9 -4 -13 -5Z",
-        "#ffe07a",
-        0.9,
-      ) +
-        stroke("M-15 -2.6Q0 2.2 15 -2.6", p.line, 3.8) +
-        stroke("M-15 -2.6Q0 2.2 15 -2.6", "#ffe9a0", 2),
-      { w: 1.8 },
-    ) +
+/** Its crown: gold, a seed on each point and a big one on its brow. */
+function gold(p: BodyPaint, view: BodyView) {
+  const c = mix(p.c.body2 ?? p.c.body, "#ffd23f", 0.45);
+  const seed = (r: number) =>
+    `<circle r="${r}" fill="${lit(p.c.accent, 0.35)}" stroke="${p.line}" stroke-width="1.2"/>`;
+  const point = (h: number) => {
+    const d = `M-6 1.4L0 ${-h}L6 1.4Z`;
+    return (
+      fill(d, c) +
+      fill(`M0 ${-h}L-6 1.4H-0.6Z`, "#ffe07a", 0.9) +
+      stroke(d, p.line, 1.6) +
+      put(seed(2), 0, -h)
+    );
+  };
+  return circlet(
+    p,
+    view,
+    { color: "#ffe07a", rx: 14, y: 0, tip: 3.4, thick: 5 },
     [
-      [-16.4, -11.6],
-      [-7, -15],
-      [0, -17.6],
-      [7, -15],
-      [16.4, -11.6],
-    ]
-      .map(
-        ([x, y]) =>
-          `<circle cx="${x}" cy="${y}" r="2" fill="${lit(p.c.accent, 0.35)}" stroke="${p.line}" stroke-width="1.2"/>`,
-      )
-      .join("") +
-    oval(0, -3.6, 2.6, 2.1, p.line) +
-    oval(0, -3.8, 1.8, 1.4, lit(p.c.accent, 0.45))
+      ...all([0, 90, 180, 270], point(13)),
+      ...all([45, 135, 225, 315], point(10)),
+      { lon: 0, svg: seed(2.7), flat: true },
+    ],
   );
 }
 
@@ -221,7 +211,7 @@ const draw: LookDraw = (p, view) => {
       backOver: NEAR_ARM[view] ?? "body",
     }),
     instead: { top: "" },
-    top: `${sprout(l, -1)}${sprout(r, 1)}${put(gold(p), HEAD_X[view], 42.4)}`,
+    top: `${sprout(l, -1)}${sprout(r, 1)}${put(gold(p, view), HEAD_X[view], 42.4)}`,
   };
 };
 const foot = (view: BodyView) => [HEAD_X[view], 42] as const;

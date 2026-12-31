@@ -13,6 +13,13 @@ import {
 } from "./dome";
 
 const GOLD = "#ffc94d";
+const BUTTON: Partial<
+  Record<BodyView, readonly [number, number, { sx: number; sy: number }]>
+> = {
+  front: [0, -8.6, { sx: 1, sy: 1 }],
+  front3q: [-6.4, -7.8, { sx: 0.84, sy: 1 }],
+  side: [-12.4, -5.8, { sx: 0.6, sy: 0.94 }],
+};
 /** A cocked hat, its brim turned up in gold, a red plume: (0, 0) where it sits. */
 const cocked = (p: BodyPaint, view: BodyView) => {
   const navy = p.c.accent;
@@ -37,9 +44,14 @@ const cocked = (p: BodyPaint, view: BodyView) => {
         ),
       { w: 1.9 },
     ) +
-    // An anchor's badge would crowd it: a round gold button.
-    `<circle cy="-8.6" r="3.7" fill="${GOLD}" stroke="${p.line}" stroke-width="1.5"/>` +
-    oval(-1, -9.8, 1.3, 0.9, "#fff", 0.9)
+    // A round gold button on its front: turned with the hat, none behind.
+    (isBehind(view)
+      ? ""
+      : put(
+          `<circle r="3.7" fill="${GOLD}" stroke="${p.line}" stroke-width="1.5"/>` +
+            oval(-1, -1.2, 1.3, 0.9, "#fff", 0.9),
+          ...BUTTON[view]!,
+        ))
   );
 };
 /** A ship's wheel in gold, eight handles. */

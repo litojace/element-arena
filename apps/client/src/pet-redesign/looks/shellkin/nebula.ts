@@ -1,11 +1,20 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { nebulaRings } from "../../../pets/mythic/nebula-rings";
 import { mix } from "../../../pets/pet-colour";
-import { f, form, lit, oval, stroke } from "../../kit";
+import { f, lit, oval, stroke } from "../../kit";
 import { put } from "../around";
+import { all, circlet } from "../circlet";
 import { star } from "../gems";
 import type { LookDraw, SkinLook } from "../look";
-import { byView, crownAt, CROWN, HAT_AT, overDome, pastShell } from "./dome";
+import {
+  byView,
+  crownAt,
+  CROWN,
+  HAT_AT,
+  HEADBAND,
+  overDome,
+  pastShell,
+} from "./dome";
 
 const GOLD = "#ffd76a";
 /** An arm of the spiral, from its heart out: `from` degrees, `by` how far round. */
@@ -50,35 +59,20 @@ const SKY = [
   [33, 67, 1.4],
   [60, 31, 1.3],
 ] as const;
-/** A crown of stars over a thin gold band, (0, 0) where it sits. */
+/** A crown of stars round a thin gold band, a drop of light on its brow. */
 function crown(p: BodyPaint, view: BodyView) {
-  const stars = [
-    [-14, -7.6, 3.6, -24],
-    [14, -7.6, 3.6, 24],
-    [-7.6, -12.6, 4.4, -12],
-    [7.6, -12.6, 4.4, 12],
-  ] as const;
-  return (
-    stroke(
-      "M-12 -4L-14 -7M12 -4L14 -7M-7 -6L-7.6 -11M7 -6L7.6 -11M0 -7V-14",
-      GOLD,
-      1.6,
-    ) +
-    form(
-      p,
-      `band-${view}`,
-      "M-16.6 -4.4Q0 -9.6 16.6 -4.4L15.6 1.6Q0 -3.4 -15.6 1.6Z",
-      GOLD,
-      stroke("M-15 -2Q0 -6.6 15 -2", "#fff6c9", 1.4),
-      { w: 1.6 },
-    ) +
-    stars
-      .map(([x, y, r, turn]) =>
-        put(star(r + 0.9, p.line) + star(r, p.c.trim), x, y, { turn }),
-      )
-      .join("") +
-    oval(0, -3.4, 2.4, 2, p.c.accent)
-  );
+  const small = (r: number) =>
+    stroke(`M0 1V${f(-r)}`, p.line, 3.2) +
+    stroke(`M0 1V${f(-r)}`, GOLD, 1.5) +
+    put(star(r + 0.9, p.line) + star(r, p.c.trim), 0, -r - 1.6);
+  return circlet(p, view, { ...HEADBAND, color: GOLD, thick: 4 }, [
+    ...all([36, 108, 180, 252, 324], small(3.8)),
+    {
+      lon: 0,
+      svg: `<ellipse rx="2.6" ry="2.2" fill="${p.c.accent}" stroke="${p.line}" stroke-width="1"/>`,
+      flat: true,
+    },
+  ]);
 }
 
 /** The biggest star, over the middle of the crown: it flares and turns. */

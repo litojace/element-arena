@@ -1,17 +1,18 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { f, fill, form, lit, oval, stroke } from "../../kit";
-import { put } from "../around";
+import { put, spotOn } from "../around";
+import { all, circlet } from "../circlet";
 import { star } from "../gems";
 import type { LookDraw, SkinLook } from "../look";
 import {
   CROWN,
   domeOf,
   HAT_AT,
+  HEADBAND,
   isBehind,
   onDome,
   onRim,
   overDome,
-  pastShell,
   byView,
   crest,
 } from "./dome";
@@ -96,33 +97,32 @@ const fullMoon = (p: BodyPaint) =>
     p.line,
     1.5,
   );
-/** A silver diadem, a crescent moon on its brow, (0, 0) where it sits. */
-const diadem = (p: BodyPaint, view: BodyView) =>
-  form(
-    p,
-    `diadem-${view}`,
-    "M-17 1Q-15.4 -5.4 -11 -5.6Q0 -9.6 11 -5.6Q15.4 -5.4 17 1Q0 -4 -17 1Z",
-    SILVER,
-    stroke("M-14 -2.4Q0 -7.4 14 -2.4", "#fff", 1.3),
-    { w: 1.7 },
-  ) +
-  oval(-10.4, -3, 1.7, 1.7, p.c.body) +
-  oval(10.4, -3, 1.7, 1.7, p.c.body) +
-  put(
+/** A silver diadem, a crescent on its brow with a star held in it. */
+const diadem = (p: BodyPaint, view: BodyView) => {
+  const night = `<circle r="1.7" fill="${p.c.body}" stroke="${p.line}" stroke-width=".9"/>`;
+  const moon =
     form(
       p,
       `brow-${view}`,
       crescent(8.6),
       MOON,
       fill("M-9 2H9V10H-9Z", "#f3c96a", 0.5),
-      {
-        w: 1.7,
-      },
-    ) + put(star(2.6, "#7fd6ff"), 3.4, 0),
-    -0.6,
-    -9.6,
-    { turn: -24 },
+      { w: 1.7 },
+    ) + put(star(4, p.line) + star(3, "#7fd6ff"), -1.8, 0);
+  return (
+    circlet(
+      p,
+      view,
+      { ...HEADBAND, color: SILVER },
+      all([-58, 58, 95, 130], night, { flat: true }),
+    ) + put(moon, ...browOf(view), { turn: -24, sx: view === "side" ? 0.8 : 1 })
   );
+};
+/** Where the middle of its brow is, a crescent's height over its band. */
+const browOf = (view: BodyView) => {
+  const { x, y } = spotOn(view, { ...HEADBAND, x: 0, ry: 0 })(0);
+  return [x * 0.86, y - 8.4] as const;
+};
 
 /** The moon's month along its rim: new, half, full and back. */
 const phases = (p: BodyPaint, view: BodyView) =>
@@ -169,7 +169,6 @@ const draw: LookDraw = (p, view) => {
         onRim: phases(p, view),
       },
     },
-    behind: pastShell(view, diadem(p, view)),
     hat: at && put(diadem(p, view), at.x, at.y, { sx: at.k }),
     on: {
       body: isBehind(view)

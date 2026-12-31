@@ -103,7 +103,10 @@ const watch = (p: BodyPaint) =>
   stroke("M-15 -8Q-8 4 0 -3", GOLD, 1.6) +
   `<circle cx="1" cy="3" r="6.4" fill="${GOLD}" stroke="${p.line}" stroke-width="1.7"/>` +
   oval(1, 3, 4.3, 4.3, "#fffaf0") +
-  stroke("M1 3V0M1 3L3.2 4.2", p.line, 1.2);
+  stroke("M1 3V0M1 3L3.2 4.2", p.line, 1.2) +
+  // The waistcoat's button its chain hangs from.
+  `<circle cx="-15" cy="-8.4" r="2.7" fill="${GOLD}" stroke="${p.line}" stroke-width="1.4"/>` +
+  oval(-15.7, -9.2, 0.9, 0.7, "#fff", 0.9);
 
 /** Gentleman: a top hat, a monocle, the shell buttoned into a waistcoat. */
 const draw: LookDraw = (p, view) => {

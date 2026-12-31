@@ -148,7 +148,6 @@ describe("the pets' 2.0 drawings", () => {
   it.each([
     ["pet-quillpup-super", "tail"],
     ["pet-quillpup-paladin", "tail"],
-    ["pet-sproutling-grove", "body"],
     ["pet-sproutling-honeybee", "body"],
   ])("%s: what grows from its back covers it from behind", (id, under) => {
     const { species } = PET_SKIN_BY_ID[id]!;

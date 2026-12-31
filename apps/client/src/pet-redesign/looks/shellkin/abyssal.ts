@@ -2,11 +2,13 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { put } from "../around";
+import { all, circlet } from "../circlet";
 import type { LookDraw, SkinLook } from "../look";
 import {
   CROWN,
   domeOf,
   HAT_AT,
+  HEADBAND,
   onRim,
   overDome,
   pastShell,
@@ -78,31 +80,33 @@ function sail(p: BodyPaint, view: BodyView) {
     rays.map((ray) => lamp(p, ray[2]!, ray[3]!, 2.3)).join("")
   );
 }
-/** The crown: dark spires, three lures arching over them, (0, 0) where it sits. */
+/** The crown: dark spires round its brow, three lures arching out of it. */
 function crown(p: BodyPaint, view: BodyView) {
   const metal = mix(p.c.body2 ?? p.c.body, p.c.body, 0.35);
   const stalks =
-    "M-9 -6C-13 -15 -20 -18 -24 -13M0 -10C-1 -20 1 -27 9 -27M9 -6C13 -15 21 -17 24 -11";
+    "M-7 -4C-12 -14 -19 -18 -23 -13M0 -8C-1 -20 1 -27 9 -27M7 -4C12 -15 20 -17 23 -11";
+  const spire = (h: number) => {
+    const d = `M-4.4 1L-0.4 ${-h}L4.4 1Z`;
+    return (
+      fill(d, metal) +
+      fill(`M-0.4 ${-h}L4.4 1H0.4Z`, deep(p.c.body), 0.45) +
+      stroke(d, p.line, 1.6)
+    );
+  };
   return (
     stroke(stalks, p.line, 4.6) +
     stroke(stalks, lit(metal, 0.4), 2.2) +
-    form(
-      p,
-      `spires-${view}`,
-      "M-17 1L-18.6 -9.6Q-14 -8 -11 -4.4L-7 -14.4Q-3 -9 0 -6.4Q3 -9 7 -14.4L11 -4.4Q14 -8 18.6 -9.6L17 1Q0 -4.6 -17 1Z",
-      metal,
-      fill("M3 -16H20V4H3Z", deep(p.c.body), 0.4) +
-        stroke("M-16 -1.6Q0 -7 16 -1.6", lit(metal, 0.8), 1.4, 0.8),
-      { w: 1.9 },
-    ) +
-    lamp(p, -24.4, -11, 3.3) +
+    circlet(p, view, { ...HEADBAND, color: metal }, [
+      ...all([0, 60, 120, 180, 240, 300], spire(11.4)),
+      {
+        lon: 0,
+        svg: `<path d="M0 -4.6L3.4 0L0 4.6L-3.4 0Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>`,
+        flat: true,
+      },
+    ]) +
+    lamp(p, -23.4, -11, 3.3) +
     lamp(p, 11, -26, 4) +
-    lamp(p, 24.6, -9, 3.3) +
-    put(
-      `<path d="M0 -4.6L3.4 0L0 4.6L-3.4 0Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>`,
-      0,
-      -4,
-    )
+    lamp(p, 23.6, -9, 3.3)
   );
 }
 /** Rows of lights down its shell: across, down, how big. */

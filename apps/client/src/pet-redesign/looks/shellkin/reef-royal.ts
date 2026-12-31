@@ -2,12 +2,14 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { put } from "../around";
+import { all, circlet } from "../circlet";
 import type { LookDraw, SkinLook } from "../look";
 import { roundDome, type Placed } from "./around-dome";
 import {
   CROWN,
   domeOf,
   HAT_AT,
+  HEADBAND,
   isBehind,
   onDome,
   overDome,
@@ -93,24 +95,20 @@ const crown = (p: BodyPaint, view: BodyView) => {
       ) + oval(-3, -10, 2.4, 1.6, "#fff", 0.55, -30),
       { w: 1.7 },
     );
-  return (
-    put(scallop(0, SUN), -11.4, -3, { turn: -24, sx: 0.74 }) +
-    put(scallop(1, SUN), 11.4, -3, { turn: 24, sx: 0.74 }) +
-    put(scallop(2, p.c.accent), 0, -4, { sx: 1.06 }) +
-    form(
-      p,
-      `band-${view}`,
-      "M-16.6 -5Q0 -9.4 16.6 -5L15.4 2Q0 -2.6 -15.4 2Z",
-      "#ffe08a",
-      stroke("M-15 0.4Q0 -4 15 0.4", "#c98a22", 1.4, 0.7),
-      { w: 1.7 },
-    ) +
-    [-10, 0, 10]
-      .map(
-        (x) =>
-          `<circle cx="${x}" cy="${f(-4 + x * x * 0.018)}" r="2.3" fill="${PEARL}" stroke="${p.line}" stroke-width="1.1"/>`,
-      )
-      .join("")
+  const pearl = `<circle r="1.9" fill="${PEARL}" stroke="${p.line}" stroke-width="1"/>`;
+  return circlet(
+    p,
+    view,
+    { ...HEADBAND, color: "#ffe08a", y: -0.6, thick: 4.4 },
+    [
+      { lon: 0, svg: scallop(2, p.c.accent), size: 1.02 },
+      { lon: 180, svg: scallop(3, p.c.accent), size: 0.9 },
+      { lon: -58, svg: scallop(0, SUN), size: 0.74 },
+      { lon: 58, svg: scallop(1, SUN), size: 0.74 },
+      { lon: 122, svg: scallop(4, SUN), size: 0.74 },
+      { lon: 238, svg: scallop(5, SUN), size: 0.74 },
+      ...all([0, 40, 80, 120, 160, 200, 240, 280, 320], pearl, { flat: true }),
+    ],
   );
 };
 /** What grows round its shell, clear of the gate behind and the head in front. */
