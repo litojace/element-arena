@@ -47,9 +47,9 @@ warm, never gruff, never heavy with slang.
 
    | Language           | Look at                                                                                                   |
    | ------------------ | --------------------------------------------------------------------------------------------------------- |
-   | Spanish            | `storymap.doneAll` "Qué nivel."                                                                           |
+   | Spanish            | `storymap.doneAll` "Qué nivel.", `story.ch5.title` "Energía de protagonista" (English: "Main Character")  |
    | Simplified Chinese | `storymap.friend.done` "官宣啦", `storymap.encore.line` "难度拉满", `storymap.doneAll` "太强啦！"         |
-   | Japanese           | `storymap.friend.done` "公式認定だよ"                                                                     |
+   | Japanese           | `storymap.friend.done` "公式認定だよ", `story.ch5.title` "主役オーラ全開" (English: "Main Character")     |
    | Korean             | `storymap.friend.done` "찐친 인증 완료!", `storyquips.lumoth.one` "최애", `storymap.encore.line` "매운맛" |
 
    `storymap.doneAll` and `storymap.friend.done` changed their English joke too:
