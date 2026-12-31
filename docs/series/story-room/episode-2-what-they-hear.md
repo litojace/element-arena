@@ -92,3 +92,13 @@ All other cuts hold; whoever is missing stands outside the edge. (56 is seen fro
 3. **1:10, ACTION 4, first words:** "Now it is war: Cindrake triggers **Magma Leap** ..."
 
 **Line list** (`order-final.json`, on the voices branch): `butter-would-say.mp3` (1.59 s) after `not-butter.mp3`, `very-angry-butter.mp3` (1.68 s) after `choo.mp3`; both in `added-29-dec/`.
+
+## Scene 12, a sound for each lamp: A or B (Dec 31, `ec3f60312`)
+
+We can't hear; measured and compared with the picture. The lamps are at 0.3–2.3 of the clip, not at 4.1–8.4.
+
+- **Contacts, both versions:** 0.38, 0.94, 1.48, 2.03. The light is seen to come at about 0.43, 1.10, 1.63, 2.17: each contact just before its light, as a real tube does. The eye opens from about 2.7, with its own sound at 2.62; the last contact is 0.6 s before.
+- **How far each contact stands above what lies before it (loudness in tenths of a second):** A 13, 8, 3 and 2 dB; B 19, 12, 8 and 6 dB.
+- **Must, both:** the first lamp has a deep thump (around 100 to 130 Hz) the other three don't have. Four contacts at an even 0.55 s with a low first one can be taken for a knock, and a knock means something in this story. Take the thump out.
+- **Choice: A's glass, with lamps 3 and 4 raised by about 4 dB.** As it is, they would be lost on a phone. B's drier clunk has more of a low, short blow in all four and lies nearer to a knock.
+- **To be judged by ear:** eerie or toy. The notes E, B, E, G in even steps could sound like a chime; the contacts must stay louder than the notes' beginnings.
