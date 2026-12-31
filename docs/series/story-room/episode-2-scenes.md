@@ -621,3 +621,12 @@ Not heard. By eye. Both whole at 2 pictures a second; scene 11 from 5.6 to 8.9 a
 ## Episode 1, the paw with the nut (19.0 to 20.5 s), `8dcbfc3f5`: yes
 
 All 45 pictures looked at, the slide itself (19.20 to 19.57) enlarged four times. Not heard. Before 19.2 there is no paw in sight. At 19.23 to 19.33 an edge of the paw, then the nut, shows beside the bag; from 19.37 the nut and the paw under it slide out to the left in even steps until about 19.67, and stand still from 19.8. The bag stays in front all the way, the paw is over the table top from the first picture in which it reaches the wood, nut on the paw, one size, bag and its shadow unmoved. No picture in which something appears whole.
+
+## The ink arm in 56, 62 and 63, `e5e1f65c2`: both musts mended, scenes 10, 11 and 12 have no must left
+
+Not heard. Looked at: `ink-56` at 6 pictures a second, `ink-62` at 4, four enlarged pictures of each of the three, and the end of scene 10 (57, 11.2 to 14.2) at 5. The rest of the three scenes was not looked at again; the session says nothing else is changed.
+
+- **56 and 57:** one arm from the ceiling down the wall, over the wooden top and its edge and down the doors, no strip of wood through it, also while the lamps go out.
+- **62 and 63:** the arm comes from behind the bread basket over the top and bends down at the edge. **62:** over the floor in one outline, no notch, evenly thinner to the tip, suckers running on; the tip still curls in and stays clear of the tail.
+- **Could, 62:** on the wooden top the arm is a thin straight bar with a square corner, a little like a hook. A round shoulder there, if that shot is ever filmed again; not a reason to film it.
+- The blink on the way in in 63 stays our could, no more.
