@@ -21,7 +21,15 @@ import {
   onWindowFocus,
 } from "./app/lifecycle";
 import { playRecipe } from "./sfx";
-import { PVP_SONGS, pvpSong, turnPvpSong } from "./music/pvp-song";
+import {
+  isHubSong,
+  placeOf,
+  SONGS,
+  songOf,
+  turnNextVisit,
+  turnSong,
+  type SongPlace,
+} from "./music/song-turns";
 import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,
@@ -67,8 +75,6 @@ const MIX = 1;
  * 100% full, as before; 50% is a quarter (-12 dB), 30% -21 dB, 10% -40 dB.
  */
 export const musicLevel = (slider: number) => slider * slider;
-const isPvpSong = (theme: MusicTheme) =>
-  (PVP_SONGS as readonly MusicTheme[]).includes(theme);
 /** A player who never moved the Music slider: 50%, a quarter's level. */
 export const MUSIC_DEFAULT = 0.5;
 /**
@@ -190,7 +196,7 @@ export class AudioManager {
   readonly fishing = new FishingAudio(this.game, () => this.audible());
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
-  private theme: MusicTheme = "lobby";
+  private theme: MusicTheme = songOf("lobby");
   /** Counts theme starts, so a late recording knows if it is still wanted. */
   private generation = 0;
   private retry?: ReturnType<typeof setTimeout>;
@@ -217,6 +223,8 @@ export class AudioManager {
     onPageShow(foreground, { signal });
     onWindowFocus(foreground, { signal });
     onPageHide(() => this.background(), { signal });
+    // The Lobby keeps one song a visit: another would decode 44 MB anew.
+    turnNextVisit("lobby");
     this.unlock();
     this.warm();
   }
@@ -240,12 +248,12 @@ export class AudioManager {
     // The fight's and the menus' sounds come after the Lobby's song, before
     // the others.
     void this.tracks
-      .load(ctx, "lobby")
+      .load(ctx, songOf("lobby"))
       .then(() => this.warmGame())
       .then(() => {
         // (A Lobby's song that failed is asked for again by begin.)
         for (const theme of warmOrder())
-          if (theme !== "lobby") void this.tracks.warm(ctx, theme);
+          if (!isHubSong(theme)) void this.tracks.warm(ctx, theme);
       });
   }
   /**
@@ -396,28 +404,32 @@ export class AudioManager {
     for (const heard of this.moments) heard.quiet();
     this.fishing.quiet();
   }
-  /** A PvP match reached its result: its song's turn is over. */
-  private pvpEnded = false;
+  /** Where a match reached its result: its song's turn is over. */
+  private ended?: SongPlace;
   setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
-    if (theme === "lobby") {
+    if (isHubSong(theme)) {
       this.tracks.retryFailed();
       this.quietScene();
       // The last boss's sounds go.
       if (this.context && this.effects > 0) void this.game.want(this.context);
     }
-    if (isResultTheme(theme) && isPvpSong(this.theme)) this.pvpEnded = true;
+    if (isResultTheme(theme) && !isHubSong(this.theme))
+      this.ended = placeOf(this.theme) ?? this.ended;
     this.theme = theme;
     this.begin();
-    // Back in the hub after a finished PvP match: the next plays the other
-    // song, decoded now so PLAY doesn't wait for it. (Not at the result:
-    // the match on screen still asks for the song it opened with.)
-    if (theme === "lobby" && this.pvpEnded) {
-      this.pvpEnded = false;
-      turnPvpSong();
-      this.prepare([pvpSong()]);
+    // Back in the hub after a finished match: that place's next match plays
+    // the song after it, decoded now so PLAY doesn't wait for it. (Not at the
+    // result: the match on screen still asks for the song it opened with.)
+    if (isHubSong(theme) && this.ended) {
+      const place = this.ended;
+      this.ended = undefined;
+      if (SONGS[place].length > 1) {
+        turnSong(place);
+        this.prepare([songOf(place)]);
+      }
     }
   }
   /**
@@ -451,10 +463,10 @@ export class AudioManager {
       }
       // Only the hub's song is asked for again on its own: a battle's
       // waits for the next room (no fetch in a fight).
-      if (theme !== "lobby" || attempt >= RETRIES) return;
+      if (!isHubSong(theme) || attempt >= RETRIES) return;
       this.retry = setTimeout(() => {
         if (generation !== this.generation) return;
-        this.tracks.retryFailed("lobby");
+        this.tracks.retryFailed(theme);
         this.begin(attempt + 1);
       }, RETRY_MS);
     });
@@ -498,7 +510,7 @@ export class AudioManager {
    */
   private resumeMusic() {
     if (this.recording || isResultTheme(this.theme)) return;
-    if (this.theme === "lobby") this.tracks.retryFailed();
+    if (isHubSong(this.theme)) this.tracks.retryFailed();
     this.begin(1);
   }
   /** Backgrounds loop the whole song (the buffer's own loop); results play once. */
