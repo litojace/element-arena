@@ -173,6 +173,52 @@ function notThereYet(ctx, entry, seconds, videos) {
   );
 }
 
+/** The status fields an update would reset if it left them out. */
+const KEPT = [
+  "embeddable",
+  "license",
+  "publicStatsViewable",
+  "containsSyntheticMedia",
+];
+
+/**
+ * Sets a video's privacy, keeps its other settings and reads it back. An
+ * update clears what it leaves out, so a scheduled publish time goes.
+ */
+async function setPrivacy(ctx, api, video, asked) {
+  const { status: before } = video;
+  const kept = KEPT.filter((k) => before[k] !== undefined);
+  await api.call(
+    "PUT",
+    "videos",
+    { part: "status" },
+    {
+      id: video.id,
+      status: {
+        ...Object.fromEntries(kept.map((k) => [k, before[k]])),
+        privacyStatus: asked.privacyStatus,
+        selfDeclaredMadeForKids: asked.madeForKids,
+      },
+    },
+  );
+  return confirm(ctx, api, video.id, asked);
+}
+
+/** Stops the video a new cut replaces from going public at its set time. */
+async function keepPrivate(ctx, api, entry, video) {
+  const { privacyStatus, publishAt } = video.status ?? {};
+  if (privacyStatus !== "private")
+    throw new Stop(
+      `${entry.id}: ${video.id} is ${privacyStatus} already, so it can't be replaced unseen. Ask the owner`,
+    );
+  if (!publishAt) return;
+  const after = await setPrivacy(ctx, api, video, {
+    privacyStatus: "private",
+    madeForKids: entry.madeForKids,
+  });
+  ctx.log.say(`stays private, publish time cleared: ${describe(after)}`);
+}
+
 async function upload(ctx, id) {
   const entry = allowed(ctx, id, "upload");
   if (entry.videoId)
@@ -180,11 +226,20 @@ async function upload(ctx, id) {
   const bytes = fileOf(ctx, entry);
   const seconds = filmSeconds(bytes);
   if (!seconds) throw new Stop(`${id}: can't read how long ${entry.file} is`);
+  const older = entry.replaces && planEntry(ctx.plan, entry.replaces);
   const api = await signIn(ctx);
   const channel = await planChannel(api, ctx.plan, {
     seen: entry.privacyStatus !== "private" || entry.publishAt !== undefined,
   });
-  notThereYet(ctx, entry, seconds, await channelVideos(api, channel));
+  const videos = await channelVideos(api, channel);
+  const replaced = older && uploadOf(older, videos);
+  notThereYet(
+    ctx,
+    entry,
+    seconds,
+    videos.filter((v) => v !== replaced),
+  );
+  if (replaced) await keepPrivate(ctx, api, older, replaced);
   const session = await openSession({
     ...ctx,
     headers: api.headers,
@@ -217,14 +272,6 @@ async function upload(ctx, id) {
   await untilListed(ctx, api, channel, videoId);
 }
 
-/** The status fields an update would reset if it left them out. */
-const KEPT = [
-  "embeddable",
-  "license",
-  "publicStatsViewable",
-  "containsSyntheticMedia",
-];
-
 async function publish(ctx, id) {
   const entry = allowed(ctx, id, "publish");
   const api = await signIn(ctx);
@@ -238,21 +285,7 @@ async function publish(ctx, id) {
     throw new Stop(
       `${id}: YouTube has not processed it (${before.uploadStatus})`,
     );
-  const kept = KEPT.filter((k) => before[k] !== undefined);
-  await api.call(
-    "PUT",
-    "videos",
-    { part: "status" },
-    {
-      id: video.id,
-      status: {
-        ...Object.fromEntries(kept.map((k) => [k, before[k]])),
-        privacyStatus: "public",
-        selfDeclaredMadeForKids: entry.madeForKids,
-      },
-    },
-  );
-  const after = await confirm(ctx, api, video.id, {
+  const after = await setPrivacy(ctx, api, video, {
     privacyStatus: "public",
     madeForKids: entry.madeForKids,
   });

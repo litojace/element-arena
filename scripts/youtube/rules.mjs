@@ -18,6 +18,7 @@ const FIELDS = new Set([
   "shows2_0",
   "videoId",
   "notThese",
+  "replaces",
 ]);
 
 /** An API time: a day, a time and an offset, so no machine's zone is guessed. */
@@ -140,6 +141,11 @@ export function refusals(entry, plan, { now, action }) {
     !(Array.isArray(entry.notThese) && entry.notThese.every(filled))
   )
     why.push("notThese: a list of video ids");
+  if (
+    entry.replaces !== undefined &&
+    (!filled(entry.replaces) || entry.replaces === entry.id)
+  )
+    why.push("replaces: the id of another entry in the plan");
   if (action === "publish" && entry.test)
     why.push("a test video is never made public");
   // Once uploaded, a scheduled time that has passed is no reason to refuse.
