@@ -121,9 +121,9 @@ const BARE = {
 function bare(svg: string, joint: Joint, ahead: 1 | -1, grows?: Grows) {
   const ink = inkOf(svg),
     box = laidBox(ahead);
-  // Its own fur, down the leg from hip to foot, without its lines.
+  // Its own fur, down the leg from behind the hip to the foot, no lines.
   const fur =
-    `<g transform="matrix(0 ${-ahead * 1.7} ${ahead * 1.3} -.3 0 0) translate(${-joint.x} ${-joint.y})">` +
+    `<g transform="matrix(0 ${-ahead * 1.7} ${ahead * 2.1} -.3 ${-ahead * 18} 0) translate(${-joint.x} ${-joint.y})">` +
     `<g filter="url(#fur)">${unlined(inside(svg))}</g></g>`;
   const line = `fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round"`;
   const at = `transform="scale(${ahead * BODY} ${BODY}) translate(0 ${BARE.hip})"`;

@@ -75,7 +75,7 @@ export const withThing =
         image.setVisible(inHand(thing, frame.ms));
         const grown = thing.grows ? frame.changed : 1;
         const size = (thing.width / picture.width) * grown;
-        if (thing.tucked && rig.underArm?.(image))
+        if ((thing.tucked || thing.hugged) && rig.underArm?.(image))
           image.setPosition(side * thing.x, -thing.up).setScale(size);
         else
           image

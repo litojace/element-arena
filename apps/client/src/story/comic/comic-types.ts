@@ -113,6 +113,9 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Both paws are round it: over its body, under its arms. Champions whose
+   *  own look or `fillsHands` leaves both free, seen from the front or side. */
+  hugged?: boolean;
   /** Grown on it: drawn only where the figure is. For a figure drawn as one
    *  (an Echo, one that comes or leaves), or it would cling to others too. */
   clings?: boolean;

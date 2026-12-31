@@ -34,6 +34,7 @@ import { plainWave } from "./plain-wave";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
 import { SeatedLegs } from "./seated-legs";
+import { HuggingArms } from "./hugging-arms";
 import {
   AnimationController,
   facing,
@@ -184,6 +185,9 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** How far ahead of the chest's middle a shoulder goes along with an arm held
+ *  out side on (rig units). */
+const SHOULDER_GOES = 7;
 /** How far the arms turn down to hang, side on, radians (armsLow). */
 const ARM_HANGS = 1.1;
 /**
@@ -332,6 +336,7 @@ export class FighterRig {
   private readonly twins: TwinOrder;
   /** What it sits on, where its scene has them. */
   private readonly seatedLegs: SeatedLegs;
+  private readonly huggingArms: HuggingArms;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -519,6 +524,7 @@ export class FighterRig {
       if (this.isEmpty("down", part)) this.empty.add(part);
     }
     this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.huggingArms = new HuggingArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
@@ -1586,6 +1592,13 @@ export class FighterRig {
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
       lieOnShoulder(redesign, this.images.get("shoulder"), armR);
     }
+    // Held out side on, the arm keeps its length and its shoulder goes along.
+    if (pose.reach && profile) {
+      armR.scaleY = Math.max(armR.scaleY, 0.5);
+      const ahead = dir === "left" ? -1 : 1,
+        goes = SHOULDER_GOES * Math.abs(Math.sin(pose.reach)) - armR.x * ahead;
+      if (goes > 0) armR.x += goes * ahead;
+    }
     // (After reachLimbs, which takes a turned arm for a raised one.)
     if (pose.armsLow && profile) {
       const down = dir === "left" ? -ARM_HANGS : ARM_HANGS;
@@ -1757,6 +1770,7 @@ export class FighterRig {
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
       );
+    this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {
       for (const [part, image] of this.images)

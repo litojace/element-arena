@@ -305,6 +305,7 @@ export function poseFor(
     offer: arms?.free,
     shell: order.shell,
     armsLow: order.armsLow,
+    hugs: order.has?.hugged,
     mood,
     gaze,
     easesFace: true,
