@@ -38,65 +38,17 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
+  actions: read
 jobs:
-  apk:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    env:
-      # Every upload to Play needs a higher versionCode (app/build.gradle).
-      ANDROID_VERSION_CODE: ${{ github.run_number }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
-      - run: npm ci
-      # The public addresses and Supabase's publishable key
-      # (scripts/android/public-build-env.mjs): repository variables first.
-      - name: Public build settings
-        env:
-          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
-          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-        run: node scripts/android/public-build-env.mjs >> "$GITHUB_ENV"
-      - run: npm run android:build
-      # The debug key stays the same between runs, so a newer test APK
-      # installs over an older one (Android refuses a different signature).
-      - uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
-      - name: Test APK
-        working-directory: apps/client/android
-        run: ./gradlew --no-daemon assembleDebug
-      - name: Name the APK
-        run: |
-          mkdir -p android-out
-          cp apps/client/android/app/build/outputs/apk/debug/app-debug.apk \
-            "android-out/TussleTails-test-${GITHUB_SHA::7}.apk"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tussletails-test-apk
-          path: android-out/*.apk
-          retention-days: 30
-
   emulator:
     # The APK installs, starts and runs the game on an Android 15 emulator
     # (scripts/android/smoke.mjs).
-    needs: apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        variant: [plain, no-deck, still-deck, no-crew]
+        variant: [plain, no-crew, crew-pictures, only-crew, no-deck]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -108,6 +60,8 @@ jobs:
         with:
           name: tussletails-test-apk
           path: android-out
+          run-id: 53046840379
+          github-token: ${{ github.token }}
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

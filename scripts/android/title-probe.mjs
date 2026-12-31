@@ -1,18 +1,26 @@
-// Throwaway: which part of the title brings the emulator down. Prints all it
-// finds as it goes, since nothing can be read off an emulator that died.
-//   node scripts/android/title-probe.mjs <apk> <variant>
-import { execFileSync, spawn } from "node:child_process";
+// Throwaway: which part of the title brings the emulator down. Launches the
+// app again and again as one variant, and prints how long each launch took to
+// stand still and draw freely, and the round the emulator died in.
+//   node scripts/android/title-probe.mjs <apk> <variant> [rounds]
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { _android } from "@playwright/test";
 
-const [apk, variant] = process.argv.slice(2);
+const [apk, variant, rounds = "8"] = process.argv.slice(2);
 const APP = "com.litojace.elementarena";
-const CSS = {
-  plain: "",
-  "no-deck": ".welcome-deck{display:none!important}",
-  "still-deck": ".welcome-deck *{animation:none!important}",
-  "no-crew": ".deck-crew{display:none!important}",
+const VARIANTS = {
+  plain: {},
+  "no-deck": { css: ".welcome-deck{display:none!important}" },
+  "no-crew": { css: ".deck-crew{display:none!important}" },
+  // The ship, sky and clouds out, the crew as it is.
+  "only-crew": {
+    css: ".welcome-deck img{display:none!important}.deck-crew img{display:block!important}",
+  },
+  // The crew as ready pictures in place of its drawings.
+  "crew-pictures": { crew: true },
 };
-if (!(variant in CSS)) throw new Error(`title-probe: no variant "${variant}"`);
+if (!(variant in VARIANTS))
+  throw new Error(`title-probe: no variant "${variant}"`);
 const t0 = Date.now();
 const say = (...a) =>
   console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}]`, ...a);
@@ -26,127 +34,129 @@ const within = (ms, call) =>
   ]);
 const run = (cmd, ...args) => {
   try {
-    return execFileSync(cmd, args, { encoding: "utf8", timeout: 15_000 });
+    return execFileSync(cmd, args, {
+      encoding: "utf8",
+      timeout: 20_000,
+      maxBuffer: 64 << 20,
+    });
   } catch (error) {
     return `failed: ${String(error.message).split("\n")[0]}`;
   }
 };
-const host = () =>
-  run("ps", "-eo", "rss,pcpu,comm", "--sort=-rss")
-    .split("\n")
-    .filter((l) => /qemu|emulator/.test(l))
-    .slice(0, 2)
-    .map((l) => l.trim())
-    .join(" | ") || "NO EMULATOR PROCESS";
+const emulatorRuns = () => /qemu-system/.test(run("ps", "-eo", "comm"));
 
-run("adb", "install", "-r", apk);
-run("adb", "logcat", "-c");
-const log = spawn("adb", ["logcat", "-v", "time"]);
-const lines = [];
-log.stdout.setEncoding("utf8");
-let rest = "";
-log.stdout.on("data", (d) => {
-  const all = (rest + d).split("\n");
-  rest = all.pop();
-  for (const l of all)
-    if (
-      /chromium|cr_|gfx|gralloc|EGL|GLES|Vulkan|goldfish|lowmem|lmkd|Killing|crash|DEBUG|FATAL|SurfaceFlinger|hwc|ANR|OutOfMemory|Watchdog/i.test(
-        l,
+const { css = "", crew } = VARIANTS[variant];
+const arg = {
+  css,
+  crew: crew
+    ? JSON.parse(
+        readFileSync(new URL("title-probe-crew.json", import.meta.url), "utf8"),
       )
-    )
-      lines.push(`${((Date.now() - t0) / 1000).toFixed(1)} ${l.slice(0, 260)}`);
+    : null,
+};
+const init = ({ css, crew }) => {
+  const put = () => {
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.append(style);
+  };
+  if (document.head) put();
+  else addEventListener("DOMContentLoaded", put);
+  if (crew) {
+    const own = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    Object.defineProperty(Element.prototype, "innerHTML", {
+      ...own,
+      set(markup) {
+        const swapped = String(markup).replace(
+          /(data-crew="(\w+)"[^>]*><img class="" src=")data:image\/svg[^"]*/g,
+          (all, before, id) => {
+            window.__swapped = (window.__swapped ?? 0) + 1;
+            return before + crew[id];
+          },
+        );
+        own.set.call(this, swapped);
+      },
+    });
+  }
+  // Every gap between two frames over a quarter of a second.
+  const w = (window.__probe = { frames: 0, gaps: [], last: 0 });
+  const tick = (now) => {
+    if (w.last && now - w.last > 250)
+      w.gaps.push([Math.round(w.last), Math.round(now - w.last)]);
+    w.last = now;
+    w.frames++;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const look = () => ({
+  at: Math.round(performance.now()),
+  frames: window.__probe?.frames,
+  gaps: window.__probe?.gaps,
+  curtain: !!document.querySelector("#server-startup"),
+  title: !!document.querySelector(".welcome-deck[data-whole]"),
+  crew: document.querySelectorAll(".deck-crew img").length,
+  swapped: window.__swapped ?? 0,
+  effects: document.documentElement.dataset.uiEffects,
 });
-run("adb", "shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
-say("started");
-let died = "";
-try {
+
+/** One launch. Answers how long it stalled, or throws. */
+async function launch(round) {
+  run("adb", "shell", "am", "force-stop", APP);
+  await sleep(1500);
+  run("adb", "shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
   const [device] = await _android.devices({ omitDriverInstall: true });
   const view = await device.webView({ pkg: APP }, { timeout: 60_000 });
   const page = await within(30_000, view.page());
-  say("connected");
-  const init = ({ css }) => {
-    const put = () => {
-      const style = document.createElement("style");
-      style.textContent = css;
-      document.head.append(style);
-    };
-    if (document.head) put();
-    else addEventListener("DOMContentLoaded", put);
-    window.__f = 0;
-    const tick = () => (window.__f++, requestAnimationFrame(tick));
-    requestAnimationFrame(tick);
-  };
-  const arg = { css: CSS[variant] };
   await within(20_000, page.addInitScript(init, arg));
   await within(40_000, page.reload({ waitUntil: "commit" }));
-  say("reloaded as", variant);
-  let told = false;
-  let frames = 0;
-  while (Date.now() - t0 < 110_000) {
-    await sleep(3000);
-    let seen;
+  const until = Date.now() + 45_000;
+  let seen, error;
+  while (Date.now() < until) {
+    await sleep(2000);
     try {
-      seen = await within(
-        9000,
-        page.evaluate(() => ({
-          at: Math.round(performance.now()),
-          f: window.__f,
-          curtain: !!document.querySelector("#server-startup"),
-          boot: !!document.querySelector("#app-boot"),
-          deck: document.querySelector(".welcome-deck")?.dataset.whole,
-          moving: document.getAnimations().length,
-        })),
-      );
-    } catch (error) {
-      seen = { error: String(error.message).split("\n")[0] };
+      seen = await within(12_000, page.evaluate(look));
+      error = undefined;
+    } catch (e) {
+      error = String(e.message).split("\n")[0];
+      if (!emulatorRuns()) throw new Error("the emulator's process is gone");
+      continue;
     }
-    if (!told && seen.deck !== undefined) {
-      told = true;
-      say(
-        "facts",
-        JSON.stringify(
-          await within(
-            9000,
-            page.evaluate(() => {
-              const gl = document.createElement("canvas").getContext("webgl");
-              const ext = gl?.getExtension("WEBGL_debug_renderer_info");
-              return {
-                effects: document.documentElement.dataset.uiEffects,
-                memory: navigator.deviceMemory,
-                cores: navigator.hardwareConcurrency,
-                renderer: ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
-                agent: navigator.userAgent,
-                files: performance.getEntriesByType("resource").length,
-              };
-            }),
-          ).catch((e) => String(e)),
-        ),
-      );
-    }
-    say(JSON.stringify(seen), `+${(seen.f ?? frames) - frames} frames`, host());
-    frames = seen.f ?? frames;
-    if (host().startsWith("NO")) {
-      died = "the emulator's process is gone";
+    const quiet =
+      seen.title &&
+      !seen.curtain &&
+      seen.at - (seen.gaps.at(-1)?.[0] ?? 0) > 6e3;
+    if (quiet) break;
+  }
+  const shot = run("adb", "exec-out", "screencap", "-p").length;
+  await device.close().catch(() => {});
+  if (run("adb", "shell", "echo", "alive").trim() !== "alive")
+    throw new Error(`adb is gone (screenshot ${shot})`);
+  const stalled = (seen?.gaps ?? []).reduce((n, [, ms]) => n + ms, 0);
+  const longest = Math.max(0, ...(seen?.gaps ?? []).map(([, ms]) => ms));
+  say(
+    `ROUND ${variant} ${round}: stalled ${stalled} ms, longest ${longest} ms`,
+    JSON.stringify(seen),
+    error ?? "",
+  );
+}
+
+run("adb", "install", "-r", apk);
+// The phone's own first minute of work, over before anything is measured.
+await sleep(60_000);
+let died = "";
+let round = 1;
+for (; round <= Number(rounds); round++) {
+  try {
+    await launch(round);
+  } catch (error) {
+    const why = String(error.message ?? error).split("\n")[0];
+    if (!emulatorRuns()) {
+      died = `round ${round}: ${why}`;
       break;
     }
+    say(`ROUND ${variant} ${round}: no measure (${why})`);
   }
-  if (!died) {
-    run("adb", "exec-out", "screencap", "-p");
-    const alive = run("adb", "shell", "echo", "alive").trim();
-    if (alive !== "alive") died = `adb: ${alive}`;
-    say(
-      run("adb", "shell", "dumpsys", "meminfo", APP)
-        .split("\n")
-        .filter((l) => /TOTAL|Graphics|GL|EGL|Native Heap/.test(l))
-        .join("\n"),
-    );
-  }
-} catch (error) {
-  died = String(error.message ?? error).split("\n")[0];
 }
-say(`RESULT ${variant}: ${died ? `DIED (${died})` : "ALIVE"}`);
-say("host:", host(), "\n" + run("free", "-m"));
-console.log(run("sh", "-c", "sudo dmesg | tail -25"));
-console.log(`--- the phone's log (${lines.length} lines)`);
-console.log(lines.slice(-110).join("\n"));
-process.exit(died ? 1 : 0);
+say(`RESULT ${variant}: ${died ? `DIED in ${died}` : `ALIVE after ${rounds}`}`);
+process.exit(0);
