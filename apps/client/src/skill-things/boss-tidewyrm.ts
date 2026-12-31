@@ -3,9 +3,8 @@
  * fight draws (boss-skills/tidelotl): deep lagoon water with thick foam, pearls
  * in its bubbles, the sand of its castle.
  */
-import type { RaidAttack } from "../../../../packages/shared/src/raid";
+import { attack, type AttackTiles } from "./boss-parts";
 import { egg, pair, sign } from "./emblems";
-import type { Thing } from "./kit";
 import {
   at,
   band,
@@ -21,8 +20,6 @@ import {
   within,
 } from "./paint";
 import { foam, WATER_EDGE } from "./tidefin";
-
-type Tiles = Partial<Record<RaidAttack, Thing>>;
 
 const WATER = ["#7fe3ea", "#2fa9c6", "#136c94"];
 const FOAM = "#f4feff";
@@ -42,24 +39,24 @@ const seabed = () =>
 /** Its big claw raised, 26 wide and 44 tall, the wrist at (0, 0). */
 const claw = () =>
   solid(
-    "M-5.500 2C-7 -3 -7 -6 -5.500 -8.500C-13 -11 -18 -19 -16.500 -28C-15.500 -35 -10.500 -41 -3.500 -43.500C-1.300 -44.200 0 -42.500 -.8 -40.500C-3 -36 -5.500 -31.500 -3.500 -27C-2 -23.500 2 -22.500 4.500 -25C7.500 -28 7.500 -32.500 6.500 -37C6 -39.500 8.500 -40.500 10.200 -38.500C15 -33 17.500 -25 14.500 -18C12.500 -13 9 -10 5.500 -8.500C7 -5 7 -2 6 2Z",
+    "M-5.5 2C-7 -3 -7 -6 -5.5 -8.5C-13 -11 -18 -19 -16.5 -28C-15.5 -35 -10.5 -41 -3.5 -43.5C-1.3 -44.2 0 -42.5 -.8 -40.5C-3 -36 -5.5 -31.5 -3.5 -27C-2 -23.5 2 -22.5 4.5 -25C7.5 -28 7.5 -32.5 6.5 -37C6 -39.5 8.5 -40.5 10.2 -38.5C15 -33 17.5 -25 14.5 -18C12.5 -13 9 -10 5.5 -8.5C7 -5 7 -2 6 2Z",
     lin(CORAL),
     {
       edge: CORAL_EDGE,
       w: 1.3,
       on:
         path(
-          "M15 -40C12 -30 12 -20 4 -14.500C0 -12 -4 -10.500 -6 -9L8 -7L19 -20Z",
+          "M15 -40C12 -30 12 -20 4 -14.5C0 -12 -4 -10.5 -6 -9L8 -7L19 -20Z",
           "#c94a41",
           'opacity=".55"',
         ) +
-        stroke("M-13 -21C-13.500 -28 -11 -34 -6.500 -38", "#ffd9c6", 2.2) +
+        stroke("M-13 -21C-13.5 -28 -11 -34 -6.5 -38", "#ffd9c6", 2.2) +
         path(
-          "M-7.500 -27h.1M-8 -21h.1M-4 -16.500h.1",
+          "M-7.5 -27h.1M-8 -21h.1M-4 -16.5h.1",
           "none",
-          `stroke="${CORAL_EDGE}" stroke-width="2.200" stroke-linecap="round" opacity=".4"`,
+          `stroke="${CORAL_EDGE}" stroke-width="2.2" stroke-linecap="round" opacity=".4"`,
         ) +
-        stroke("M-5 -8.500Q0 -6 5.500 -8.500", "#8f2a2c", 1.3),
+        stroke("M-5 -8.5Q0 -6 5.5 -8.5", "#8f2a2c", 1.3),
     },
   );
 /** The splash it breaks out through: a crown of thick water, open in front. */
@@ -183,9 +180,9 @@ const film = (shape: string) => ({
     stroke(shape, lin(["#ffffff", "#9fe9f2", "#ff9cc8"]), 3) +
     within(
       shape,
-      stroke("M14.500 30C14.500 21 20 14.500 27.500 12", "#ffffff", 3.4) +
+      stroke("M14.5 30C14.5 21 20 14.5 27.5 12", "#ffffff", 3.4) +
         path(oval(13.8, 37, 1.8), "#ffffff") +
-        stroke("M50 36C49 43 44 48.500 37.500 50.500", "#ffc2dd", 2.6),
+        stroke("M50 36C49 43 44 48.5 37.5 50.5", "#ffc2dd", 2.6),
     ),
 });
 const SKIN =
@@ -254,7 +251,7 @@ const whirl = () => {
 const tower = () =>
   stroke("M0 -36V-51", "#7a4a1c", 2.6) +
   solid(
-    "M1 -51C6 -53 10 -48 17 -50L14.500 -45.500L17 -41C10 -39 6 -44 1 -42Z",
+    "M1 -51C6 -53 10 -48 17 -50L14.5 -45.5L17 -41C10 -39 6 -44 1 -42Z",
     lin(["#8be39a", "#3fb56a", "#22804a"]),
     {
       edge: "#0f4527",
@@ -262,7 +259,7 @@ const tower = () =>
     },
   ) +
   solid(
-    "M-14 0L-12 -25H-15.500V-37H-9V-33H-4V-37H4V-33H9V-37H15.500V-25H12L14 0Z",
+    "M-14 0L-12 -25H-15.5V-37H-9V-33H-4V-37H4V-33H9V-37H15.5V-25H12L14 0Z",
     lin(SAND, [0, 0, 1, 0.4]),
     {
       edge: SAND_EDGE,
@@ -273,7 +270,7 @@ const tower = () =>
         path(
           "M-9 -9h.1M-7 -17h.1M7 -14h.1M-11 -30h.1M8 -29h.1",
           "none",
-          `stroke="${SAND_EDGE}" stroke-width="1.600" stroke-linecap="round" opacity=".6"`,
+          `stroke="${SAND_EDGE}" stroke-width="1.6" stroke-linecap="round" opacity=".6"`,
         ),
     },
   ) +
@@ -300,40 +297,118 @@ const flood = (y: number) => {
   );
 };
 
-const alone = (
-  scene: () => string,
-  draw: () => string,
-  size?: number,
-): Thing => ({
-  el: "water",
-  scene,
-  draw,
-  size,
-});
+/** One breaker, seen from in front: its lip thrown over a dark barrel, both
+ * ends dying in foam, so there is calm water to either side. */
+const breaker = () =>
+  solid(
+    "M3 57C8 38 13 15 31 9C47 4 57 17 57 31C57 43 59 50 62 57Z",
+    lin(["#a9f2f1", "#43bfd6", "#156a92"], [0.3, 0, 0.6, 1]),
+    {
+      edge: WATER_EDGE,
+      w: 1.3,
+      on: stroke(
+        "M9 50C13 35 17 22 28 15M15 53C18 40 22 29 30 22M52 44C53 33 51 23 44 16",
+        "#dcfcff",
+        2,
+      ),
+    },
+  ) +
+  solid(
+    "M20 57C20 43 26 30 38 27C48 25 52 34 49 42C47 48 48 53 51 57Z",
+    lin(["#03142a", "#08304f", "#166489"], [0.8, 0, 0.2, 1]),
+    {
+      edge: WATER_EDGE,
+      w: 1,
+      on: stroke(
+        "M27 60C26 48 31 38 40 35M34 60C33 51 36 45 42 42M41 60C40 55 42 51 45 49",
+        "#3f9fc0",
+        1.8,
+      ),
+    },
+  ) +
+  solid(
+    "M19 47C18 35 25 24 37 22.5C50 21 56 31 53 42C52 46 48 46 48.5 42C50 34 46 28 38.5 29C36 32 34.5 29.5 32 32C30 35 28 33 26.5 37C25 41 24 40 23.5 46C23 50 19.5 51 19 47Z",
+    FOAM,
+    { edge: WATER_EDGE, w: 1.1 },
+  ) +
+  foam([
+    [3.5, 58, 3],
+    [9, 54.5, 5.6],
+    [17, 57, 5],
+    [25, 59.5, 3.4],
+    [33, 60.5, 4],
+    [41, 59.5, 3.4],
+    [48.5, 57, 5],
+    [56, 54.5, 5.6],
+    [61, 58, 3],
+  ]);
 
-export const CRABALOT: Tiles = {
+/** One spout, `tall` high, its foot at (0, 0): a stem and a mushroom top. */
+const spout = (tall: number) =>
+  solid(
+    `M-7 0C-4 ${-tall * 0.25} -3.6 ${-tall * 0.55} -4.6 ${-tall + 2}H4.6C3.6 ${-tall * 0.55} 4 ${-tall * 0.25} 7 0Z`,
+    lin(WATER, [0, 0, 1, 0]),
+    {
+      edge: WATER_EDGE,
+      w: 1.2,
+      on: stroke(
+        `M-2 -2C-1.4 ${-tall * 0.4} -1.6 ${-tall * 0.7} -2 ${-tall}`,
+        "#dcfcff",
+        1.9,
+      ),
+    },
+  ) +
+  foam([
+    [-8.6, -tall + 2, 3.6],
+    [8.6, -tall + 2, 3.6],
+    [-5, -tall - 3, 5],
+    [5, -tall - 3, 5],
+    [0, -tall - 6, 5.4],
+  ]) +
+  foam([
+    [-8, 0.4, 3.2],
+    [-2.8, 1.8, 3.8],
+    [3.2, 1.8, 3.8],
+    [8.2, 0.2, 3.2],
+  ]);
+
+export const CRABALOT: AttackTiles = {
   // Its claw breaking out through a crown of water.
-  dive: alone(() => lagoon(44), breach),
+  dive: attack("water", () => lagoon(44), breach),
   // The high wave, as wide as the court.
-  wave: alone(
+  wave: attack(
+    "water",
     () => lagoon(30),
     () => wall() + whiteWater(60),
   ),
   // Three bubbles leaving its castle, a pearl in each.
-  bubbles: alone(
+  bubbles: attack(
+    "water",
     seabed,
     () => bubble(45, 16, 10) + bubble(19, 24, 13.5) + bubble(42, 43, 15.5),
   ),
   // The sea risen to the battlements of a sand tower.
-  hightide: alone(
+  hightide: attack(
+    "water",
     () => lagoon(40, 14),
     () => at(30, 63, 0, 1.12, tower()) + flood(43),
   ),
   // A whirlpool from above.
-  undertow: alone(seabed, () => at(32, 32, 0, 1, whirl())),
+  undertow: attack("water", seabed, () => at(32, 32, 0, 1, whirl())),
   // A thick bubble with a raider shut in it.
-  prison: alone(seabed, () => {
+  prison: attack("water", seabed, () => {
     const { back, front } = film(SKIN);
     return back + cub(32, 33, -14, 1.02) + front;
   }),
+  // One breaker, calm water at both its ends.
+  breaker: attack("water", () => lagoon(44, 14), breaker),
+  // Three thin spouts in a line.
+  geyser: attack(
+    "water",
+    () => lagoon(40, 50),
+    () =>
+      at(13, 49, 0, 0.78, spout(32)) +
+      at(51, 49, 0, 0.78, spout(32)) +
+      at(32, 57, 0, 1.06, spout(38)),
+  ),
 };
