@@ -13,8 +13,8 @@ from .build import Built, at
 from .machines import cooler, tank
 from .roof import FRONT, STREET
 
-WALLS = "#5b5f8c", "#6b5a80", "#4f6a88", "#75607a", "#5a567c", "#4d5f7a"
-ROOFS = "#6a6d88", "#5f6480", "#746d86"
+WALLS = "#4a4a86", "#6a4684", "#3f5688", "#74467a", "#4c4080", "#3d4a7c"
+ROOFS = "#5a5680", "#4d5078", "#64547e"
 GLOW = "#ffcd84", "#ffe3b4", "#8fd8ea", "#ff9fc4"
 # The rows behind: where a row's fronts stand (px), how deep its houses are,
 # how high (from, to), how wide (from, to), how large a window is.
@@ -98,7 +98,7 @@ def neighbor(name, x0, x1, high, seed):
     """A roof across the alley, lower than ours, with its own things on it."""
     s = Built(name, seed)
     s.use(windows(WALLS[seed % 6], 1.5, 300 + seed, 0.36)).block(x0, x1, 40, FRONT + 8, STREET, high, 0.004)
-    s.use(P.plain("#666a82", second="#555970", mottle=0.18, grain=9)).block(x0 + 2, x1 - 2, 42, FRONT + 6, high - 1, high + 0.8, 0.002)
+    s.use(P.plain("#4f5272", second="#434665", mottle=0.18, grain=9)).block(x0 + 2, x1 - 2, 42, FRONT + 6, high - 1, high + 0.8, 0.002)
     s.use(P.plain("#8b8da6", worn=0.35))
     for a, b, c, d in ((x0 - 2, x1 + 2, FRONT - 3, FRONT + 10), (x0 - 2, x1 + 2, 38, 48), (x0 - 2, x0 + 9, 40, FRONT + 8), (x1 - 9, x1 + 2, 40, FRONT + 8)):
         s.block(a, b, c, d, high - 2, high + (8 if b - a > 60 else 6.5), 0.008)

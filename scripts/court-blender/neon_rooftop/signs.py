@@ -12,10 +12,22 @@ from .roof import BACK
 
 FOOT, BOARD = 40, 56      # where the legs and the board begin (drawn px)
 DEEP = BACK - 24          # how far back they stand
+SIZE = 1.3                # how large the pictures are
 
 
-def arc(x, y, r, a, b, squash=1.0, n=14):
+def arc(x, y, r, a, b, squash=1.0, n=40):
     return [(x + r * math.cos(a + (b - a) * i / n), y + r * squash * math.sin(a + (b - a) * i / n)) for i in range(n + 1)]
+
+
+def rounded(points, n=5):
+    """A closed line through these points without a corner."""
+    ring = points[:-1]
+    out = []
+    for i in range(len(ring)):
+        p, q, r, s = (ring[(i + k) % len(ring)] for k in (-1, 0, 1, 2))
+        for t in (k / n for k in range(n)):
+            out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p, q, r, s)))
+    return [*out, out[0]]
 
 
 def bowl():
@@ -32,12 +44,12 @@ def bowl():
 def paw():
     pad = [(0, 34), (13, 28), (21, 16), (17, 5), (6, 6), (0, 8), (-6, 6), (-17, 5), (-21, 16), (-13, 28), (0, 34)]
     toes = [(P.AMBER, arc(x, y, 7.5, 0, TAU, 1.25)) for x, y in ((-28, 38), (-10, 51), (10, 51), (28, 38))]
-    return [(P.AMBER, pad), *toes]
+    return [(P.AMBER, rounded(pad)), *toes]
 
 
 def bolt():
     zig = [(8, 60), (-15, 28), (-1, 28), (-9, 2), (17, 37), (2, 37), (8, 60)]
-    return [(P.AMBER, zig), (P.CYAN, arc(0, 31, 36, 0.35, TAU + 0.12))]
+    return [(P.AMBER, zig), (P.CYAN, arc(0, 31, 31, 0.35, TAU + 0.12))]
 
 
 def moon():
@@ -45,12 +57,12 @@ def moon():
     return [(P.CYAN, [*arc(-6, 31, 29, 0.95, TAU - 0.95), *arc(8, 31, 23.5, TAU - 1.45, 1.45)[::1], arc(-6, 31, 29, 0.95, TAU - 0.95)[0]]), (P.ROSE, star)]
 
 
-SIGNS = (286, bowl, 54), (628, paw, 46), (1002, bolt, 46), (1336, moon, 46)
+SIGNS = (286, bowl, 72), (628, paw, 60), (1002, bolt, 60), (1336, moon, 60)
 
 
 def sign(name, x, picture, half):
     s = Built(name)
-    top = BOARD + 76
+    top = BOARD + 76 * SIZE
     s.use(P.steel(2))
     for side in (-1, 1):
         for y in (DEEP - 3, DEEP - 15):
@@ -63,7 +75,7 @@ def sign(name, x, picture, half):
     s.done()
     for k, (tone, line) in enumerate(picture()):
         t = Built(f"{name}-{k}")
-        t.use(P.tube(tone)).rod([(x + u, DEEP + 3, BOARD + 6 + v) for u, v in line], 1.9, 8)
+        t.use(P.tube(tone)).rod([(x + u * SIZE, DEEP + 3, BOARD + 6 + v * SIZE) for u, v in line], 2.4, 8)
         t.done(FIRE)
 
 

@@ -5,11 +5,11 @@ import numpy as np
 from noise import mix, rgb, smooth
 from paint import Air, bloom
 
-AIR = Air(haze="#7479b8", near=0, far=1, least=0, most=0, lift="#04040c", warm="#f4f1ff",
-          pen=0.95, sun=(0.02, 0.03, 0.05), shade=(0.02, 0.01, 0.05), rich=1.02, bloom=1.5,
+AIR = Air(haze="#5b4f9c", near=0, far=1, least=0, most=0, lift="#020208", warm="#f4f1ff",
+          pen=0.95, sun=(0.02, 0.03, 0.05), shade=(0.02, 0.01, 0.05), rich=1.14, bloom=1.5,
           ink=(0.07, 0.065, 0.13), under=0.26)
 # The rows over which the haze over the city thickens, and how thick it gets.
-HAZE = (-70.0, -400.0, 0.90)
+HAZE = (-70.0, -400.0, 0.84)
 GRAIN = 0.05
 
 

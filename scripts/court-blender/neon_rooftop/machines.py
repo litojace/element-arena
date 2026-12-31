@@ -56,13 +56,13 @@ def cooler(name, foot, seed):
     front, back = y + h - 1, y + high + 4
     x0, x1 = x + 0.5, x + w - 0.5
     s.use(P.iron()).block(x0, x1, back, front, 0, 5, 0.006)
-    s.use(P.steel(1)).block(x0 + 1.5, x1 - 1.5, back + 1, front - 2, 4.5, high - 3, 0.012)
-    s.use(P.steel(0)).block(x0, x1, back, front - 0.6, high - 4, high, 0.012)
+    s.use(P.enamel(0)).block(x0 + 1.5, x1 - 1.5, back + 1, front - 2, 4.5, high - 3, 0.012)
+    s.use(P.enamel(1)).block(x0, x1, back, front - 0.6, high - 4, high, 0.012)
     face = front - 2
     door = x1 - 25 if seed % 2 else x0 + 5
     slats = (x0 + 6, door - 4) if seed % 2 else (door + 24, x1 - 6)
     louvres(s, *slats, face, 8.5, high - 7)
-    s.use(P.steel(1)).block(door, door + 20, face - 1, face + 1.3, 8, high - 7, 0.006)
+    s.use(P.enamel(0)).block(door, door + 20, face - 1, face + 1.3, 8, high - 7, 0.006)
     s.use(P.lit(P.CYAN, 2.2)).block(door + 13.5, door + 16.5, face, face + 1.9, high - 13, high - 10.5, 0.003)
     s.use(P.plain("#dcb04c")).block(door + 4, door + 10, face, face + 1.7, high - 15, high - 9.5, 0.002)
     s.use(P.iron()).block(door + 15.5, door + 17, face, face + 2.4, 13, 19, 0.002)
@@ -88,7 +88,7 @@ def tank(name, foot, seed):
     s = Built(name, seed)
     front, middle = y + h - 1, x + w / 2
     s.use(P.plain("#8a8c9b", second="#74778a", grain=18, bump=0.3, worn=0.4)).block(x + 0.5, x + w - 0.5, y + PLINTH + 1, front, 0, PLINTH, 0.012)
-    s.use(P.steel(0)).block(x + 3, x + w - 3, y + PLINTH + 4, front - 3, PLINTH - 0.5, PLINTH + 1.2, 0.004)
+    s.use(P.steel(2)).block(x + 3, x + w - 3, y + PLINTH + 4, front - 3, PLINTH - 0.5, PLINTH + 1.2, 0.004)
     r = 43.0
     cy = front - 5 - r * 0.65
     # The barrel, stave by stave.
@@ -110,7 +110,7 @@ def tank(name, foot, seed):
     eave = r + 3.5
     for i in range(14):
         t0, t1 = i * TAU / 14, (i + 1) * TAU / 14
-        s.use(P.steel(0) if i % 2 else P.steel(2))
+        s.use(P.tin(i % 2 == 0))
         a, b, _ = at(middle, cy)
         ring = lambda q, up, k: [(a + q / 100 * math.cos(t0 + (t1 - t0) * u), b + q / 100 * math.sin(t0 + (t1 - t0) * u), at(0, 0, up)[2] + k) for u in (0, 0.5, 1)]
         s.sheet([ring(eave, STAVES - 3, 0), ring(eave, STAVES - 1.5, 0), ring(eave * 0.5, (STAVES + CONE) / 2 - 0.5, 0), ring(3.5, CONE - 2.5, 0)], smooth=False)
