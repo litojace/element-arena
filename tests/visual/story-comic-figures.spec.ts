@@ -5,7 +5,6 @@ import type {
 } from "../../apps/client/src/story/comic/comic-types";
 import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
 import { previously } from "../../apps/client/src/story/comic/previously";
-import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
 import { openComic } from "./comic-reading";
 import type { FigureAsk } from "./harness/comic-figures";
 
@@ -255,7 +254,8 @@ test("on Low graphics a figure a line speaks of is there until it leaves", async
 });
 
 // A canvas past 4096 × 4096 px draws nothing on an iPhone with an older iOS:
-// the chapter's biggest cast (nine poses) would open with nobody in it.
+// a figure painted on one would not be there.
+const MAX_CANVAS_PIXELS = 4096 * 4096;
 const biggestCanvas = () => {
   let biggest = 0;
   const draw = CanvasRenderingContext2D.prototype.drawImage;
@@ -281,9 +281,10 @@ test("no canvas a comic paints is bigger than an iPhone's may be", async ({
   const biggest = await page.evaluate(() =>
     (window as unknown as { __biggestCanvas(): number }).__biggestCanvas(),
   );
-  // Its poses were painted at a phone's sharpness, or nothing was measured.
-  expect(biggest).toBeGreaterThan(8_000_000);
-  expect(biggest).toBeLessThanOrEqual(MAX_SHEET_PIXELS);
+  // Something was measured: each pose is painted by itself, a pixel for each
+  // of the canvas it is moved about on.
+  expect(biggest).toBeGreaterThan(1_000_000);
+  expect(biggest).toBeLessThanOrEqual(MAX_CANVAS_PIXELS);
   await context.close();
 });
 
