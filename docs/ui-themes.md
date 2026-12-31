@@ -146,12 +146,6 @@ battle canvas, which no look touches) and the frame-rate profiles
     with Reduce motion and on Low graphics (`.is-still`), and leave the
     page with the story map. `tests/visual/story-trail.spec.ts`;
     docs/story-trail.md.
-  - **The story card's next lamp (27 Dec 2026):** part of the card the
-    owner chose ("uh làm theo C đi"). On the Lobby's story card the next
-    chapter's lamp fades in and out, one small glow, only its opacity
-    (`themes/poster/story-card.css`, one endless rule). It pauses while the
-    Lobby is hidden whole (`is-away`); Reduce motion and Low graphics hold
-    it lit. `tests/visual/story-intro.spec.ts`; docs/story-introduction.md.
   - **The story's painted world (29 Dec 2026):** part of the owner's brief
     for the map. While it shows, clouds and their shadows drift, the water
     glints, smoke rises and the eighth land's mist moves, each fading in and
