@@ -10,8 +10,8 @@ game server on Render and the same Supabase project.
 > without the Android SDK (this container can't download it). Every build
 > runs on GitHub Actions instead (`.github/workflows/android.yml`), which also
 > installs the app on an Android 15 emulator and checks that the game runs
-> there (`scripts/android/smoke.mjs`). Nothing has been tried on a real
-> phone: the checklist at the end is for the owner's Motorola.
+> there (`scripts/android/smoke.mjs`). The Google Play build has not
+> been tried on a real phone: the checklist at the end is for the owner's Samsung S26 Ultra.
 
 ## What's where
 
@@ -21,7 +21,7 @@ game server on Render and the same Supabase project.
 | `apps/client/android/`                                        | The Android Studio (Gradle) project. Commit changes to it; the built game (`app/src/main/assets/public`) and the generated config copies are ignored.                                                                                                     |
 | `apps/client/android/app/src/main/java/.../MainActivity.java` | Full screen (immersive), the game drawn beside the camera hole, the screen kept on.                                                                                                                                                                       |
 | `apps/client/android/app/src/main/AndroidManifest.xml`        | Landscape (`sensorLandscape`), a game (`appCategory`, so Android 16 keeps the landscape lock on tablets), no backup (the sign-in stays off Google's backup and the next phone: `res/xml/data_extraction_rules.xml`); the only permission is the internet. |
-| `apps/client/android/app/build.gradle`                        | `versionCode` (from CI), `versionName` (`1.0`), and release signing read from the environment only.                                                                                                                                                       |
+| `apps/client/android/app/build.gradle`                        | `versionCode` (from CI), `versionName` (`1.2`), and release signing read from the environment only.                                                                                                                                                       |
 | `apps/client/src/native-app/app-platform.ts`                  | What each build offers: only the iPhone app sells; the Android app has no Apple sign-in.                                                                                                                                                                  |
 | `apps/client/src/native-app/android-back.ts`                  | Android's Back.                                                                                                                                                                                                                                           |
 | `apps/server/src/api-cors.ts`                                 | The server accepts the Android app's origin, `https://localhost`, next to the iPhone app's `capacitor://localhost`.                                                                                                                                       |
@@ -168,7 +168,7 @@ one fixed link:
 (The "android-test" pre-release on GitHub: public, like the website. It is
 signed with a test key, not for Google Play.)
 
-On the Motorola:
+On the phone (menu names differ a little between makers):
 
 1. Open that link in **Chrome**. Chrome says the file can be harmful:
    tap **Download anyway**.
@@ -188,14 +188,17 @@ info → Uninstall) and install again; you'll need to log in again.
 A pull request's APK is in its run's **Artifacts** instead (Actions → the
 "Android app" run → `tussletails-test-apk`, a zip with the APK inside).
 
-**Timing risk:** Google is rolling out developer verification for apps
-installed outside Play: reported for Brazil, Indonesia, Singapore and
-Thailand from 30 Sep 2026 and worldwide from January 2027 (press reports;
-Google's own page wasn't reachable from here, not checked). After it
-reaches the US, a phone may only install this test APK through Android's
-"advanced flow" (Developer options, then a 24-hour wait) or over USB with
-`adb install`, unless the app and its key are registered to a verified
-developer. Testing through Play's internal track avoids this.
+**Developer verification:** Google is starting to check who made an app that
+is installed outside a store. It began on 30 Sep 2026 in Brazil, Indonesia,
+Singapore and Thailand, for apps from certain stores only, and goes
+worldwide "in 2027" (no month given). From then on a phone installs an app
+that isn't registered only through Android's one-time "advanced flow" (with
+a one-day wait) or over USB with `adb`. Apps in Play Console that use Play
+App Signing are registered automatically, but this test APK is signed with
+another key, so it may still meet that flow. Google Play's internal testing
+avoids all of it
+([Android: developer verification](https://developer.android.com/developer-verification),
+[its FAQ](https://developer.android.com/developer-verification/guides/faq)).
 
 ## Building
 
@@ -228,8 +231,9 @@ assembleRelease`, the signed AAB for Play and a release APK (artifact
 6. On `main`: the APK replaces the `android-test` pre-release.
 
 `versionCode` is the workflow's run number, so each upload to Play is
-higher. `versionName` (`1.0` in `app/build.gradle`) is what players see:
-raise it for each store release, as `MARKETING_VERSION` on iOS.
+higher. `versionName` (`1.2` in `app/build.gradle`) is what players see:
+raise it for each store release, as `MARKETING_VERSION` on iOS. The first
+Google Play build starts at 1.2, the iPhone app's version on `main`.
 
 ### On a computer (Android Studio)
 
@@ -259,9 +263,15 @@ Signing, the default for every new app). You sign each upload with an
 Console can reset it (Play app signing page → **Request upload key reset**),
 so it isn't fatal, but keep it safe.
 
-The key and its passwords never go in the repository or a chat. Make it on
-your own computer (Java's `keytool` comes with Android Studio; on a Mac or
-PC with Android Studio installed, use its terminal):
+The key and its passwords never go in the repository or a chat, and no
+session ever needs to see them. Google asks for an RSA key of at least 2048
+bits ([Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756))
+that is valid past 22 Oct 2033
+([Android: sign your app](https://developer.android.com/studio/publish/app-signing));
+the command below makes 4096 bits, valid for about 27 years. Pick **one** way.
+
+**Way A: on your own computer**, with Android Studio installed (Java's
+`keytool` comes with it; use its terminal):
 
 ```
 keytool -genkeypair -v -storetype PKCS12 -keystore tussletails-upload.jks \
@@ -271,23 +281,66 @@ keytool -genkeypair -v -storetype PKCS12 -keystore tussletails-upload.jks \
 
 It asks for a password twice: pick a long one and keep it in your password
 manager. (With PKCS12 the key's password is the same as the keystore's.)
-Keep `tussletails-upload.jks` somewhere backed up, outside the repository.
+
+**Way B: in the browser, with nothing to install** (Google Cloud Shell, a
+small Linux computer in a browser tab; use the Google account you trust with
+the key):
+
+1. Open [shell.cloud.google.com](https://shell.cloud.google.com) in Chrome on
+   a computer, sign in and accept its terms. (Not checked: whether Google
+   asks a new account for anything more. It should not need a payment card;
+   if it asks for one, stop and use way A.)
+2. Type `keytool -help` and press Enter. A list of commands means Java is
+   there. (Google's list of Cloud Shell's tools names Maven and Gradle, which
+   run on Java, but not Java itself.) If it says "command not found", run
+   `sudo apt-get update && sudo apt-get install -y default-jdk-headless`.
+3. Paste the `keytool -genkeypair` command from way A and press Enter. Type
+   the password twice: nothing shows while you type.
+4. Make the text copy GitHub needs, then download both files to your
+   computer (allow the download when the browser asks):
+
+   ```
+   base64 -w 0 tussletails-upload.jks > tussletails-upload-base64.txt
+   cloudshell download tussletails-upload.jks
+   cloudshell download tussletails-upload-base64.txt
+   ```
+
+   The menu does the same: **⋮ More → Download**
+   ([Google: manage files with Cloud Shell](https://cloud.google.com/shell/docs/uploading-and-downloading-files)).
+
+5. Check that both files are in your Downloads, then delete them from Cloud
+   Shell, which keeps your home folder between visits:
+
+   ```
+   rm tussletails-upload.jks tussletails-upload-base64.txt
+   ```
+
+Either way, keep `tussletails-upload.jks` somewhere backed up, outside the
+repository.
 
 Then put it in GitHub (the repository → **Settings → Secrets and variables →
 Actions → New repository secret**), four secrets:
 
-| Secret                             | Value                                                                                  |
-| ---------------------------------- | -------------------------------------------------------------------------------------- |
-| `ANDROID_UPLOAD_KEYSTORE_BASE64`   | The file as base64: on a Mac `base64 -i tussletails-upload.jks \| pbcopy`, then paste. |
-| `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | The password you picked.                                                               |
-| `ANDROID_UPLOAD_KEY_ALIAS`         | `upload`                                                                               |
-| `ANDROID_UPLOAD_KEY_PASSWORD`      | The same password.                                                                     |
+| Secret                             | Value                                                                                                                                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64`   | The file as base64: on a Mac `base64 -i tussletails-upload.jks \| pbcopy`, then paste. From way B: open `tussletails-upload-base64.txt`, copy all of it, paste, then delete that file. |
+| `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | The password you picked.                                                                                                                                                               |
+| `ANDROID_UPLOAD_KEY_ALIAS`         | `upload`                                                                                                                                                                               |
+| `ANDROID_UPLOAD_KEY_PASSWORD`      | The same password.                                                                                                                                                                     |
 
 (On Windows: `certutil -encode tussletails-upload.jks key.txt`, then paste
 `key.txt` without its BEGIN/END lines, and delete `key.txt`.)
 
-The next run of the "Android app" workflow on `main` (or Actions → Android
-app → **Run workflow**) makes the signed AAB.
+Add all four before the next build: with only some of them the release step
+fails. Then Actions → Android app → **Run workflow** on `main` makes the
+signed AAB (or the next push to `main` that changes the game does).
+
+## What Google Play checks in the build
+
+| Rule                                                                                                                                                     | This app                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New apps and updates target **Android 16 (API 36)** since 31 Aug 2026 ([Android](https://developer.android.com/google/play/requirements/target-sdk))     | `targetSdkVersion` 36 (`variables.gradle`, `tests/unit/android-app.test.ts`), read back from the test APK of 29 Dec 2026                                                               |
+| Native libraries work with **16 KB memory pages**; an app without any already does ([Android](https://developer.android.com/guide/practices/page-sizes)) | No `.so` file and no `lib` folder in the test APK of 29 Dec 2026, so nothing to do. Check again when a plugin is added: `unzip -l TussleTails-test.apk \| grep '\.so$'` prints nothing |
 
 ## Google Play Console, step by step
 
@@ -300,6 +353,22 @@ app → **Run workflow**) makes the signed AAB.
    - verify your identity with a government ID and a card in your **legal
      name**. Enter the details exactly as on the ID: Google doesn't refund
      the fee when they don't check out.
+   - **Verify a phone:** a new personal account must show it has a real
+     Android phone before its app can be made available on Google Play. On
+     Play Console's Home page the account owner scans a QR code, installs the
+     **Google Play Console** app on the phone (Android 10 or later, not
+     rooted: the S26 Ultra is fine), signs in, picks the account and taps
+     **Verify**
+     ([Google: device verification](https://support.google.com/googleplay/android-developer/answer/14316361)).
+   - **What players can see of you:** Google Play shows a personal account's
+     **legal name, country and developer email**, and the **full address**
+     once the account makes money on Google Play
+     ([Google: required information](https://support.google.com/googleplay/android-developer/answer/13628312)).
+     The app sells nothing on Android today. The developer name on the store
+     page is yours to pick and can change. Use an email you don't mind being
+     public. Some developers report on Google's forum that their address
+     showed without selling anything: look at your own developer page before
+     the app goes public.
    - A personal account has the 12-tester, 14-day closed test in step 5.
    - Later, the app can move to an organization account (a company with a
      D-U-N-S number) with Play Console's app transfer: users, ratings and
@@ -312,25 +381,37 @@ app → **Run workflow**) makes the signed AAB.
 3. **Play App Signing.** On the first upload Play makes the app signing key
    itself (keep "Google-generated key"). Your upload key is the one in the
    GitHub secrets above.
-4. **Internal testing** (minutes, up to 100 testers, no review wait):
-   Test and release → Testing → **Internal testing** → Create new release →
-   upload the AAB from the `tussletails-release-aab` artifact → release
-   notes → Save → **Review release** → **Start rollout**. Add testers by
-   email (a Google account each) under **Testers**, and send them the
+4. **Internal testing** (up to 100 testers; can start before the app's setup
+   is finished): Test and release → Testing → **Internal testing** → Create
+   new release → upload the AAB from the `tussletails-release-aab` artifact →
+   release notes → Save → **Review release** → **Start rollout**. Add testers
+   by email (a Google account each) under **Testers**, and send them the
    opt-in link. They install from the Play Store app. This also checks the
    update path through Play.
-5. **Closed testing: 12 testers for 14 days.** Personal developer accounts
-   created after 13 Nov 2023 must run a closed test with **at least 12
-   testers who stay opted in for at least 14 days in a row** before they
-   can apply for production; review of the application usually takes up to
-   7 days
-   ([Google: App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465);
-   the count was 20 until December 2024). Testers who leave before 14 days
-   don't count, so invite a few more than 12. Testing → **Closed testing**
-   → create a track, upload the same AAB, add a tester list (or a Google
-   Group), share the opt-in link. Play then asks questions about the test
-   (how testers were found, what feedback changed) when you **Apply for
-   production** from the Dashboard.
+   - The app's **first** release is reviewed even here: a few hours, up to
+     seven days or, rarely, longer. Later ones reach testers within minutes.
+   - The opt-in link can take several hours to work the first time
+     ([Google: set up a test](https://support.google.com/googleplay/android-developer/answer/9845334)).
+   - Internal testers don't count toward the 12 in step 5: that rule names a
+     closed test.
+5. **Closed testing: 12 testers for 14 days.** It can start only **after the
+   app's setup is finished** (the Dashboard's list: the store page and App
+   content below). Personal developer accounts created after 13 Nov 2023
+   must run a closed test with **at least 12 testers opted in for the last
+   14 days in a row** before they can apply for production
+   ([Google: App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465)).
+   A tester who leaves and comes back starts again from day one, so invite
+   15 to 20. Testing → **Closed testing** → create a track, upload the same
+   AAB, add a tester list (or a Google Group), share the opt-in link. The
+   testers should really play, on several days: Google asks how they were
+   found, how much they used the app, what they said and what you changed
+   when you **Apply for production** from the Dashboard, and can ask for more
+   testing when testers weren't active. The answer usually takes seven days
+   or less.
+   - **Which build goes on a track:** only one that works with the
+     production server that day. A 2.0 client goes up only once 2.0's server
+     is live; it is then an update of the same app, and the testers' 14 days
+     run on.
 6. **Production:** once approved, Test and release → **Production** →
    Create new release with an AAB, pick countries, and send for review.
 
@@ -388,31 +469,46 @@ voice ([localization.md](localization.md), "English (en)").
   interact** (party, room and nearby chat, messages between friends;
   filtered, report, block and mute); no gambling, no real-money purchases
   in this version; shares no location.
-- **Data safety:** collected, not sold, not shared with third parties for
-  their own use, encrypted in transit, and players can ask for deletion
-  (the profile's Delete account):
-  - Personal info → **Email address** (accounts) and **User IDs**: app
-    functionality, account management;
-  - App activity → **In-game activity** (matches, progress) and **Other
-    user-generated content** (friends' messages, stored, the last 200 per
-    pair): app functionality;
-  - App info and performance → **Diagnostics** (frame rates, device memory
-    and cores in `arena-perf`; load times with the account in
-    `arena-load`): analytics, app functionality.
-  - No location, contacts, photos, payments or advertising IDs.
+- **Data safety:** collected, encrypted in transit, deleted on request (the
+  player card's Delete account), and not shared (Supabase, Render, Resend and
+  Cloudflare only work for the game):
+  - Personal info → **Email address** and **User IDs** (accounts), **Name**
+    (the player name): app functionality, account management;
+  - Photos and videos → **Photos** (a player's own avatar picture,
+    optional): app functionality;
+  - Messages → **Other in-app messages** (friends' messages, stored, the last
+    200 per pair; other chat is only in memory): app functionality;
+  - App activity → **Other user-generated content** (reports players send)
+    and **Other actions** (matches, progress): app functionality;
+  - App info and performance → **Diagnostics** (frame rates, phone model and
+    Android version in `arena-perf`, load times with the account in
+    `arena-load`, connection drops): app functionality, analytics.
+  - No location, contacts, payments, crash reports or advertising ID.
     Check these against the privacy policy before sending: Google compares
     them.
 - **Government apps, financial features, health, news:** No.
-- **Account deletion URL** (Play asks for one): a page on the website that
-  says how to delete an account; the game's own **Delete account** is in
-  Settings. Not made yet (owner to approve the wording: legal text).
+- **Account deletion URL** (Play asks for one, next to deletion inside the
+  app): `https://tussletails.com/privacy/#deleting-your-account` names the
+  app, the steps in the game and the email for players who can't sign in. A
+  page of its own would be clearer to a reviewer (owner to approve the
+  wording: legal text).
+- **To settle first (legal wording, owner):**
+  - the privacy policy's first lines name the iPhone app only, and it says
+    the phone's model and system version are sent "in the iPhone app": the
+    Android app sends them too (`native.ts`, `loadDeviceInfo`);
+  - Google's
+    [user-generated content policy](https://support.google.com/googleplay/android-developer/answer/9876937)
+    asks that players accept the app's terms before they post (chat, player
+    pictures). The game has reporting, blocking and filters, but no terms of
+    use to accept.
 
-## Checklist for the Motorola (moto g stylus 2025)
+## Checklist for the S26 Ultra
 
 What only a real phone can show. Note anything odd with a screenshot
 (Power + Volume down).
 
-1. **Install** the test APK as above; it opens to the game, sideways, with
+1. **Install** it from Google Play (the internal testing link) or as the test
+   APK above; it opens to the game, sideways, with
    no status or navigation bar.
 2. **Sign in:** sign up with email (the confirm email opens the website:
    then log in in the app), log in, log out, guest play, Forgot password.
@@ -437,8 +533,9 @@ What only a real phone can show. Note anything odd with a screenshot
 8. **Switch away and back** mid-match (Home, then the app again): it
    reconnects. Play two or three online matches on Wi-Fi: their reports
    show whether the round trip stays near the ping (Wi-Fi lock above).
-9. **The update path:** after a new test APK is up, install it over the old
-   one: you stay logged in.
+9. **The update path:** when a newer build is on the test track, update in the
+   Play Store: you stay logged in. A test APK and a Google Play build are
+   signed with different keys: uninstall one before installing the other.
 10. **The Shop:** no Founder pack, no real-money price anywhere.
 
 ## Open questions for the owner

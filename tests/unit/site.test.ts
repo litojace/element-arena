@@ -671,6 +671,7 @@ describe("website", () => {
       "iphone/index.html",
       "support/index.html",
       "privacy/index.html",
+      "terms/index.html",
     ]) {
       const text = readFileSync(path.join(SITE, page), "utf8");
       expect(text, page).toMatch(
@@ -729,8 +730,8 @@ describe("website", () => {
       expect(readFileSync(sheet, "utf8"), sheet).toContain(".to-top.is-shown");
   });
 
-  it("its Support and Privacy pages are the game's, with Home (node apps/site/tools/legal-pages.mjs)", async () => {
-    const { sitePage, siteCss, PAGES } =
+  it("its Support, Privacy and Terms pages are the game's, with Home (node apps/site/tools/legal-pages.mjs)", async () => {
+    const { sitePage, siteCss, PAGES, LEGAL_NAME_SOURCE, LEGAL_NAME_COPY } =
       await import("../../apps/site/tools/legal-pages.mjs");
     const PUBLIC = path.resolve(__dirname, "../../apps/client/public");
     expect(readFileSync(path.join(SITE, "legal.css"), "utf8")).toBe(
@@ -767,6 +768,11 @@ describe("website", () => {
     // The website links its own copies.
     expect(html).toContain('href="/support/"');
     expect(html).toContain('href="/privacy/"');
+    expect(html).toContain('href="/terms/"');
+    // The step that puts the legal name on them is the game's too.
+    expect(readFileSync(LEGAL_NAME_COPY, "utf8")).toBe(
+      readFileSync(LEGAL_NAME_SOURCE, "utf8"),
+    );
   });
 
   it("the account and stats pages' scripts are built from their source (node apps/site/tools/build-account.mjs)", async () => {
@@ -785,6 +791,7 @@ describe("website", () => {
       "index.html",
       "account/index.html",
       "privacy/index.html",
+      "terms/index.html",
       "support/index.html",
       // The App Store's short link.
       "iphone/index.html",
@@ -797,7 +804,7 @@ describe("website", () => {
       expect(visit, page).toBeGreaterThan(config);
     }
     // The game's own Privacy and Support pages count nothing.
-    for (const name of ["privacy", "support"])
+    for (const name of ["privacy", "support", "terms"])
       expect(
         readFileSync(
           path.resolve(__dirname, `../../apps/client/public/${name}.html`),

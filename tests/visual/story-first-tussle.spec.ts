@@ -166,9 +166,14 @@ for (const reducedMotion of ["no-preference", "reduce"] as const)
       await expect(comic).toBeVisible();
       await expect(page.locator(".touch-light")).toHaveCount(0);
       // Its own lettering, in the player's language, and not the room's.
-      await expect(comic.locator(".sc-sound.is-sung")).toContainText("ĐÔ!");
+      const sung = comic.locator(".sc-sound.is-sung");
+      await expect(sung).toContainText("ĐÔ!");
+      // It swells in from half its size: measured once it has landed.
+      await sung.evaluate((node) =>
+        Promise.all(node.getAnimations().map((swell) => swell.finished)),
+      );
       // Its ink edge: under the letters themselves, round at every corner.
-      const edge = await comic.locator(".sc-sound.is-sung").evaluate((node) => {
+      const edge = await sung.evaluate((node) => {
         const text = node.querySelector<SVGTextElement>(".letter-edge text")!;
         const letters = document.createRange();
         letters.selectNodeContents(node.lastChild!);

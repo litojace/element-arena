@@ -56,6 +56,7 @@ async function openMap(page: Page) {
   await page.locator('.play-modes [data-play="story"]').click();
   // The world draws once the story's state has answered (world-map.ts):
   // a region tapped before that is no tap, and the map's own chapter opens.
+  // (The map's screens are downloaded on the first tap: load-screens.ts.)
   await expect(page.locator('[data-wm-region="1"]')).toBeVisible();
   await openChapter1(page);
 }

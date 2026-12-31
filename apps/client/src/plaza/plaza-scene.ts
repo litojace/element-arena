@@ -95,7 +95,7 @@ import {
   watchHudCovers,
 } from "./plaza-hud-cover";
 import { layPlate, nameLine, plateBox, titleLine } from "./plaza-name-plates";
-import { createHudFade, screenBox } from "./plaza-hud-fade";
+import { createHudFade, overHeads, screenBox } from "./plaza-hud-fade";
 import {
   SIGN,
   WATCHING,
@@ -4268,7 +4268,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (options.openStory)
       trailSign.draw(g, signWords(t("storymap.kicker"), 22));
   }
-  const trailSign = createHudFade(GATE.x, GATE.y - 206, viewOf); // HUD fade
+  // Its name fades out under the HUD and over a head (plaza-hud-fade.ts).
+  const trailSign = createHudFade(GATE.x, GATE.y - 206, () =>
+    overHeads(viewOf(), BODIES(), GATE.y),
+  );
   const HK = PLAZA_SCALE.house;
   function drawHouse(
     g: CanvasRenderingContext2D,

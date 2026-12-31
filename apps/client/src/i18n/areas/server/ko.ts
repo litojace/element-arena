@@ -347,5 +347,6 @@ const lines: Lines<typeof server> = {
   "server.founder.refused": "스토어에서 이 구매를 확인하지 못했어요.",
   "server.founder.otherAccount":
     "이 스토어 계정은 다른 게임 계정으로 팩을 이미 구매해서, 팩은 그 계정에 있어요. 그 계정으로 로그인한 뒤 '구매 복원'을 눌러 주세요.",
+  "server.terms.changed": "약관이 바뀌었어요. 다시 시도해 주세요.",
 };
 export default lines;
