@@ -1,7 +1,7 @@
 /** The brick house the stairs come up in, episode 3: its door faces us, and
  *  behind it a landing and treads that go down into the dark. The middle of
  *  the doorway's foot, at the wall's face. */
-import { rod } from "../engine/mesh";
+import { rod, type Spot } from "../engine/mesh";
 import type { Look, Piece, Thing } from "../engine/thing";
 import { ironDoorMarks, ironDoorPieces, leverAt } from "./iron-door";
 import { chance, SET, setInk, span, ZINC } from "./roof-set";
@@ -122,15 +122,16 @@ const steps = Array.from({ length: TREADS + 1 }, (_, i): Piece => {
     paints: ([, , z]) => (z < back + 5 ? dim(EDGE, EDGES[i]) : undefined),
   };
 });
+/** Along the left wall, over the steps' edges: so high at the landing's. */
+const RAIL = { x: -door.wide / 2 - 4, up: 102.5, thick: 2.5 },
+  railAt = (z: number): Spot => [
+    RAIL.x,
+    RAIL.up + ((z + LANDING) * TREAD.down) / TREAD.deep,
+    z,
+  ];
 const rail: Piece = {
   ...{ name: "rail", look: dim(EDGE, EDGES[1]), thin: true },
-  mesh: rod(
-    [
-      [-HALF - 6, 105, -WALL],
-      [-HALF - 6, 105 - TREADS * TREAD.down, -LANDING - TREADS * TREAD.deep],
-    ],
-    2.2,
-  ),
+  mesh: rod([railAt(-WALL), railAt(PIT.back)], RAIL.thick),
 };
 /** The roof round the pit the treads go down in, no further out than the house:
  *  what is under it is not seen past its upright edges either. */

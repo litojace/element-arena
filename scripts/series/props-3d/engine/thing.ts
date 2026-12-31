@@ -79,4 +79,7 @@ export interface Thing {
   /** Its weight's middle, where its pieces' own insides don't tell it: a shell,
    *  a thing with some of it gone. */
   weight?: Spot;
+  /** Its first piece is cut by these solids and its others are the cuts' faces:
+   *  Blender cuts it the same way, to compare. */
+  cutBy?: readonly Mesh[];
 }

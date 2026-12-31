@@ -1,15 +1,7 @@
 /** Episode 3's iron doors, the stairs' and Coilemur's: a leaf with panels,
  *  rivets, a lever on both faces and a bolt, hinged at its right in a frame as
  *  deep as the wall. The middle of the doorway's foot, at the wall's face. */
-import {
-  along,
-  at,
-  ball,
-  moved,
-  plate,
-  roundedLine,
-  type Spot,
-} from "../engine/mesh";
+import { along, ball, type Spot } from "../engine/mesh";
 import type { Look, Mark, Piece, Thing } from "../engine/thing";
 import { BRASS, IRON, setInk, span } from "./roof-set";
 
@@ -29,7 +21,19 @@ const DARK: Look = { flat: "#120c1a", shade: "#120c1a" },
     ...{ flat: "#504e67", shade: "#383650", light: "#6d6b86" },
     ...{ shadeAt: 0.1, lightAt: 0.7, soft: 0.12 },
   },
-  JAMB: Look = { ...IRON, flat: "#4d4a62", light: "#6b6884" };
+  JAMB: Look = { ...IRON, flat: "#4d4a62", light: "#6b6884" },
+  /** Behind the leaf, and the step it shuts against. */
+  BEHIND: Look = { ...JAMB, flat: "#3b3851", shade: "#2c2940" },
+  STOP: Look = { ...JAMB, flat: "#292539", shade: "#1f1b2d" },
+  STRIKE: Look = { ...BRASS, flat: "#b18d45" };
+/** Of the frame's sides that are seen through the doorway, `deep` cm behind the
+ *  wall's face; `off` the middle of the plate the bolt goes in, upward. */
+function onJamb(deep: number, off?: number): Look | undefined {
+  if (off !== undefined && deep > 1.6 && deep < 6.6 && Math.abs(off) < 8)
+    return deep > 2.8 && deep < 5.4 && Math.abs(off) < 3.6 ? DARK : STRIKE;
+  if (deep < THICK + 0.8) return undefined;
+  return deep < THICK + 3 ? STOP : BEHIND;
+}
 
 /** Its corners are round. */
 function onPlate([x, y]: readonly [number, number]) {
@@ -70,9 +74,13 @@ function leaf(door: Doorway): Piece[] {
       [lever - 1.8, lever + 1.8],
       [Math.min(z, z + side * 3.6), Math.max(z, z + side * 3.6)],
     ),
-    moved(
-      plate(roundedLine(20, 5, 2.4), 2.6),
-      at(free + 7, lever, Math.max(z + side * 3.6, z + side * 6.2)),
+    span(
+      [free - 3, free + 17],
+      [lever - 2.5, lever + 2.5],
+      [
+        Math.min(z + side * 3.6, z + side * 6.2),
+        Math.max(z + side * 3.6, z + side * 6.2),
+      ],
     ),
   ];
   const rivets = Array.from(
@@ -107,7 +115,6 @@ function leaf(door: Doorway): Piece[] {
       faces(face).map((mesh, j): Piece => ({
         ...{
           name: `lever ${i} ${j}`,
-          body: `lever ${i}`,
           look: BRASS,
           thin: true,
           mesh,
@@ -163,38 +170,57 @@ export function ironDoorMarks(door: Doorway, open: number): Mark[] {
         ] as const
       ).map(([x, down]) => [x, door.tall - down] as const),
     );
-  return [0, -THICK].flatMap((z) =>
+  const faces = [0, -THICK].flatMap((z) =>
     [...panels, edge].map((line) => ({
       ...SEAM,
       line: line.map(([x, y]) => hang([x - wide, y, z])),
     })),
   );
+  // Round the outer face of each lever's bar.
+  const lever = up + 6.5,
+    [from, to] = [PLATE.along - 3 - wide, PLATE.along + 17 - wide],
+    bars = [6.2, -THICK - 6.2].map((z, i) => ({
+      ...{ ...SEAM, on: `lever ${i} 1` },
+      line: (
+        [
+          [from, -2.5],
+          [to, -2.5],
+          [to, 2.5],
+          [from, 2.5],
+          [from, -2.5],
+        ] as const
+      ).map(([x, y]) => hang([x, lever + y, z])),
+    }));
+  return [...faces, ...bars];
 }
 /** `open` from 0 to 1. */
 export function ironDoorPieces(door: Doorway, open: number): Piece[] {
   const half = door.wide / 2,
     { deep, wide } = FRAME,
     hang = hung(door, open);
-  const jamb = (name: string, mesh: Piece["mesh"]): Piece => ({
-    ...{ name, body: "frame", mesh, look: JAMB },
-  });
+  const jamb = (
+    name: string,
+    mesh: Piece["mesh"],
+    paints: Piece["paints"],
+  ): Piece => ({ ...{ name, body: "frame", mesh, look: JAMB, paints } });
   return [
     jamb(
       "latch side",
       span([-half - wide, -half], [0, door.tall + wide], [-deep, 0]),
+      ([x, y, z]) =>
+        x > -half - 0.02
+          ? onJamb(-z, y - door.tall * (1 - PLATE.down))
+          : undefined,
     ),
     jamb(
       "hinge side",
       span([half, half + wide], [0, door.tall + wide], [-deep, 0]),
+      ([x, , z]) => (x < half + 0.02 ? onJamb(-z) : undefined),
     ),
     jamb(
       "head",
       span([-half, half], [door.tall, door.tall + wide], [-deep, 0]),
-    ),
-    // (The leaf shuts against this step.)
-    jamb(
-      "stop",
-      span([-half, -half + 2.2], [0, door.tall], [-deep, -THICK - 1]),
+      ([, y, z]) => (y < door.tall + 0.02 ? onJamb(-z) : undefined),
     ),
     ...leaf(door).map((piece) => ({ ...piece, place: hang })),
   ];

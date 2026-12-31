@@ -8,7 +8,10 @@ import {
   rod,
 } from "../../scripts/series/props-3d/engine/mesh";
 import { pixelsOf } from "../../scripts/series/props-3d/engine/paint-pixels";
-import { rasterOf } from "../../scripts/series/props-3d/engine/raster";
+import {
+  placedOf,
+  rasterOf,
+} from "../../scripts/series/props-3d/engine/raster";
 import {
   held,
   restOf,
@@ -38,10 +41,17 @@ const files = readdirSync(VIEWS).map((file) => file.replace(/\.json$/, ""));
 describe("a thing of the library is drawn as Blender sees it", () => {
   it.each(files)("%s", (name) => {
     const thing = thingNamed(name),
-      whole = {
-        ...thing,
-        pieces: thing.pieces.filter((p) => !p.keeps && !p.hides && !p.farWalls),
-      },
+      whole = thing.cutBy
+        ? thing
+        : {
+            ...thing,
+            pieces: thing.pieces.filter(
+              (p) => !p.keeps && !p.hides && !p.farWalls,
+            ),
+          },
+      // (Of what is cut Blender tells the outside from the cuts, no more.)
+      letterOf = (piece: number) =>
+        LETTERS[thing.cutBy ? Math.min(1, piece) : piece],
       seen = JSON.parse(
         readFileSync(new URL(`${name}.json`, VIEWS), "utf8"),
       ) as Seen[];
@@ -58,7 +68,7 @@ describe("a thing of the library is drawn as Blender sees it", () => {
             piece = inside
               ? grid.piece[Math.floor(b) * grid.wide + Math.floor(a)]
               : -1,
-            ours = piece < 0 ? "." : LETTERS[piece];
+            ours = piece < 0 ? "." : letterOf(piece);
           if (letter !== ".") told++;
           if (ours !== letter)
             wrong.push(`${x}, ${y}: ${ours}, in Blender ${letter}`);
@@ -71,7 +81,7 @@ describe("a thing of the library is drawn as Blender sees it", () => {
   it("leaves out only what is cut in all its pieces", () => {
     const missing = Object.entries(THINGS)
       .filter(([name]) => !files.includes(name))
-      .filter(([, { pieces }]) => pieces.some((p) => !p.keeps));
+      .filter(([, it]) => it.cutBy ?? it.pieces.some((p) => !p.keeps));
     expect(missing.map(([name]) => name)).toEqual([]);
   });
 });
@@ -81,6 +91,33 @@ const INK = { color: "#000000", wide: 1 },
   made = (mesh: Thing["pieces"][number]["mesh"]): Thing => ({
     ...{ unit: 1, ink: INK, pieces: [{ name: "it", mesh, look: LOOK }] },
   });
+describe("Pyranda's chestnuts", () => {
+  /** Between which two of a nut's places it is widest, in cm. */
+  const widths = (name: string) => {
+    const { pieces, unit } = thingNamed(name);
+    return pieces
+      .filter((it) => it.name.startsWith("nut"))
+      .map((it) => {
+        const { points } = placedOf(it),
+          own = it.mesh.points,
+          [left, right] = [-1, 1].map((side) =>
+            own.reduce(
+              (a, p, n) => (side * p[0] > side * own[a][0] ? n : a),
+              0,
+            ),
+          );
+        return (
+          unit * Math.hypot(...points[left].map((v, k) => v - points[right][k]))
+        );
+      });
+  };
+  it("are one size, in the bag, alone and bitten", () => {
+    const [one] = widths("chestnut"),
+      all = ["nut-bag", "chestnut-bitten"].flatMap(widths);
+    expect(all).toHaveLength(9);
+    for (const wide of all) expect(wide).toBeCloseTo(one, 6);
+  });
+});
 describe("the pen", () => {
   it("draws where a thing ends before itself, but not in its wool", () => {
     // Two balls of one body, the one well before the other.

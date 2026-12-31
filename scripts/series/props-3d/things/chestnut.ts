@@ -71,18 +71,24 @@ function isInNut([x, y, z]: Spot) {
 const FLESH: Look = {
   ...{ flat: "#fbe3b4", shade: "#eac68c", shadeAt: -0.1, soft: 0.05 },
 };
-const bite = ([cx, cy, r]: (typeof TEETH)[number], i: number): Piece => ({
-  ...{ name: `bite ${i}`, look: FLESH },
-  mesh: moved(
-    insideOut(
-      lathe([
-        [toothHalf(r, -9), -9],
-        [toothHalf(r, 9), 9],
-      ]),
-    ),
-    // (Its axis goes through the nut, toward us.)
-    ([x, y, z]) => [cx + x, cy - z, y],
+type Tooth = (typeof TEETH)[number];
+const THROUGH = 9;
+const toothSide = ([, , r]: Tooth) =>
+  [-THROUGH, THROUGH].map((z) => [toothHalf(r, z), z] as const);
+/** Its axis goes through the nut, toward us. */
+const throughNut =
+  ([cx, cy]: Tooth) =>
+  ([x, y, z]: Spot): Spot => [cx + x, cy - z, y];
+/** What each tooth takes, as a solid of its own. */
+const teethSolids = TEETH.map((tooth) =>
+  moved(
+    lathe([[0, -THROUGH], ...toothSide(tooth), [0, THROUGH]]),
+    throughNut(tooth),
   ),
+);
+const bite = (tooth: Tooth, i: number): Piece => ({
+  ...{ name: `bite ${i}`, look: FLESH },
+  mesh: moved(insideOut(lathe(toothSide(tooth))), throughNut(tooth)),
   keeps: (spot) =>
     isInNut(spot) &&
     TEETH.every(
@@ -114,6 +120,7 @@ function leftOver(): Spot {
 }
 export const chestnutBitten: Thing = {
   ...common,
+  cutBy: teethSolids,
   weight: leftOver(),
   pieces: [{ ...skin, keeps: isLeft }, ...TEETH.map(bite)],
 };

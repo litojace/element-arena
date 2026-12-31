@@ -6,7 +6,9 @@ props-3d/blender-turns.json, for the test that holds the film's drawing to it:
 
 `props-3d/blender-views/<thing>.json` has rows of letters for each turn, one
 every `step` cm, its middle in the middle: `a` its first whole piece, `b` its second, `.`
-nothing, `?` near an edge. Pieces that something is cut from are left out.
+nothing, `?` near an edge. Pieces that something is cut from are left out, unless
+the thing says what it is cut by: then Blender cuts its first piece itself, `a`
+is what is left of its outside, `b` the cuts.
 """
 
 import json
@@ -21,6 +23,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import film_view
+from cut_solid import cut
 from shapes import Part
 
 VIEWS = Path(__file__).parents[2] / "props-3d" / "blender-views"
@@ -63,8 +66,9 @@ def letters(pieces: list[dict], view: dict, far: int, step: float, scratch: Path
 def main():
     told = json.loads(Path(sys.argv[1]).read_text())
     VIEWS.mkdir(exist_ok=True)
-    for name, pieces in told["things"].items():
-        whole = [piece for piece in pieces if not piece["cut"]]
+    for name, thing in told["things"].items():
+        pieces, by = thing["pieces"], thing["cutBy"]
+        whole = cut(name, pieces[0], by) if by else [p for p in pieces if not p["cut"]]
         if not 0 < len(whole) <= len(LETTERS):
             print(f"{name}: {len(whole)} whole pieces, left out")
             continue
