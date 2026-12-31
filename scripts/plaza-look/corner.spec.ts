@@ -9,6 +9,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { openPlaza } from "../../tests/visual/helpers";
+import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
 import { bringCrowd, type Walker } from "./crowd";
 import { record } from "./record";
 import { drawSolid } from "./solid";
@@ -94,6 +95,7 @@ async function corner(
       settings.graphics,
     );
   await openPlaza(page);
+  if (size.width === 852) await setInsets(page, ISLAND);
   await page.evaluate(([x, y]) => {
     const w = window as any;
     w.__plazaPosition(x, y);
