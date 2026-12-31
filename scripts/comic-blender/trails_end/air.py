@@ -11,7 +11,7 @@ AIR = {
     "far": Air(haze="#d9c6d8", near=16.0, far=58.0, least=0.30, most=0.78, lift="#0d0700", warm="#fff0d6", pen=0.62, rich=0.98),
     "near": Air(haze="#eadccb", near=50.0, far=90.0, least=0.0, most=0.0, lift="#0d0700", warm="#fff2d8", pen=0.9),
     "hole": Air(haze="#eadccb", near=50.0, far=90.0, least=0.0, most=0.0, lift="#0d0700", warm="#fff2d8", pen=0.8),
-    "cumulus": Air(haze="#d9c6d8", near=50.0, far=90.0, least=0.0, most=0.0, lift="#0d0700", warm="#fff0d6", pen=0.0, sea=("#b9b1d6", "#efe0e8", "#fffaf0")),
+    "cumulus": Air(haze="#d9c6d8", near=50.0, far=90.0, least=0.0, most=0.0, lift="#0d0700", warm="#fff0d6", pen=0.0, sea=("#b7b7d4", "#f0e8e8", "#fffbf2")),
 }
 SKY = Sky(colours=("#6aa3dc", "#8abae7", "#b4d2ec", "#e6dcd8", "#ffe9cc"), bottom=500, glow="#ffefc4", glow_at=(260, 120, 620),
           cloud=("#b9b1d6", "#efe0e8", "#fffaf0"))
