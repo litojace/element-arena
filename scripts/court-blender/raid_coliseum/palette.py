@@ -20,6 +20,9 @@ VEIN, VEIN_LIT = "#b98534", "#d6a850"
 # stone of the steps, green with moss where the damp stays.
 LIME = Stone(tones=("#c9b288", "#d3bd93", "#bfa77c", "#cdb58a"), top="#c4b087", dust="#a38d60", crack="#5a4636", lit="#fff0cc", bed=0.55, seed=21)
 OLD = Stone(tones=("#8f8674", "#9a917e", "#857c6b"), top="#958c76", dust="#6f7d45", crack="#453b32", lit="#cfc6ae", bed=0.5, seed=22)
+# The pillars' own: bleached by the sun, paler than any ground, so that what
+# stops a fighter is told from the floor at a glance.
+PALE = replace(LIME, tones=("#ded2b8", "#e6dcc5", "#d5c8ab", "#e1d6bd"), top="#e4d9c0", dust="#bfae88", lit="#fffaf0", seed=24)
 LIME_SHADE = replace(LIME, tones=("#b9a27a", "#c2ab82", "#ae9770"), top="#b5a17a", seed=23)
 LIME_PLAIN, LIME_DARK, CARVED = "#d2bb90", "#a78f68", "#8a7150"
 GOLD, GOLD_DARK = "#e0a236", "#8d5a18"
