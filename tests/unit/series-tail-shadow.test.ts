@@ -76,6 +76,10 @@ describe("a shadow that pops", () => {
       1, 3,
     ]);
   });
+  // (Shots 30 and 31: a heap of flour that begins to grow.)
+  it("isn't one no wider than a hair", () => {
+    expect(popsIn([[], [{ ...round, wide: 1, deep: 8 }]])).toEqual([]);
+  });
   it("isn't one that comes by small steps, or goes from one surface to the next", () => {
     const steps = [0.1, 0.2, 0.35, 0.5, 0.62].map((dark) => [
       { ...round, dark },

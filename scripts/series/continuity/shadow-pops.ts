@@ -22,6 +22,8 @@ export interface Pop {
 /** The biggest steps nobody sees from one picture to the next: in darkness,
  *  and in how much a shadow covers, as cm across of a fully dark one. */
 export const SMALL_STEP = { dark: 0.2, covers: 8 };
+/** One that covers no more than this is a hair: how dark it is, nobody sees. */
+const A_HAIR = 2;
 
 const NONE = { dark: 0, wide: 0, deep: 0, inPicture: false };
 /** One thing's shadow may fall on two surfaces: taken as one. */
@@ -53,7 +55,8 @@ export function popsIn(frames: readonly (readonly ShadowSeen[])[]): Pop[] {
       const a = before.get(whose) ?? { whose, ...NONE },
         b = now.get(whose) ?? { whose, ...NONE };
       if (!a.inPicture && !b.inPicture) return [];
-      return Math.abs(a.dark - b.dark) > SMALL_STEP.dark ||
+      const seen = Math.max(covers(a), covers(b)) > A_HAIR;
+      return (seen && Math.abs(a.dark - b.dark) > SMALL_STEP.dark) ||
         Math.abs(covers(a) - covers(b)) > SMALL_STEP.covers
         ? [{ frame: i + 1, whose, was: a, now: b }]
         : [];
