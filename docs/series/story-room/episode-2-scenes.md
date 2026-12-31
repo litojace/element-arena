@@ -828,3 +828,15 @@ The owner's find: scene 6, about 9.93 to 10.93, the bench's far corner by Voltki
 - **Episode 2:** no second trembling corner of the room found. The rest are figures, flames, the box's rope (its beads repeat, so the program mistakes one for the next) and the camera's own moves.
 - **Episode 1:** none found. The rest are the door that is knocked on (22.0, 25.8), the box that rocks or is carried (73.0, 100.0 to 106.5, 111.4, 135.2), and figures.
 - **Not covered:** straight edges, slow or small trembling under 1.2 px, anything in a flash. The backgrounds were not yet watched at quarter speed by eye. The new takes get both.
+
+### Scene 4, the take of December 31, 20:39 UTC (`60840d5d1`, `again/scene-04.mp4`)
+
+Every picture of 5.4 to 7.63 looked at large and with contrast 1.4, and where feet, box and bench meet in every picture of the whole run (to 11.03). 0 to 5.6: every picture of the strip where they meet. 26: every picture at about half size. `tools/tremble.py` over the whole clip: no trembling room. Sound not listened to.
+
+**Mended:** no shadow lies on the box; no toes cut by the box from 6.6 to 11.03; the box changes from held to standing with nothing of Cindrake's over it but the snout; the bench's edge holds still; 0 to 5.6 and 26 are the pictures of the take before.
+
+**Must (three small ones):**
+
+1. **6.60 to 7.63, a brown scrap on the tiles.** About 22 by 2 px at 1080 wide, near x 343, y 498 at 6.60, and x 72, y 500 at 7.63. It isn't there at 6.57, and it slides over the tiles at another speed than the wall. It hangs on nothing. The take before had it too: we missed it.
+2. **5.90 to 5.93, the box's soft shadow on the bench, left of the box, comes in one picture.**
+3. **5.80 to 5.90, a small dark spot under the tail**, apart from the tail and darker than the shadow around it, gone at 5.93.
