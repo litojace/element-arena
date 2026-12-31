@@ -14,6 +14,7 @@ import { codeStamp, openStamps } from "./frame-stamps";
 import { openFilm } from "./open-film";
 import { ROOT, withFilmPage, withServer } from "./page";
 import { stretchesOf } from "./stretches";
+import { TO_VIDEO } from "./video-levels";
 
 /** Pages filming side by side: no more, the machine is shared. */
 const PAGES = 3;
@@ -77,10 +78,7 @@ const encode = (pass: 1 | 2) =>
     ...["-i", join(frames, "%05d.jpg")],
     ...(pass === 2 ? ["-ss", String(asked.from), "-i", sound] : []),
     ...["-frames:v", String(end - first)],
-    ...[
-      "-vf",
-      "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
-    ],
+    ...["-vf", TO_VIDEO],
     ...["-c:v", "libx264", "-preset", "slow", "-tune", "animation"],
     ...["-b:v", String(Math.round(videoBits))],
     ...["-pass", String(pass), "-passlogfile", passes],

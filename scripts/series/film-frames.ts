@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { TO_VIDEO } from "./video-levels";
 
 export interface FilmedFrame {
   /** A picture as a data URL. */
@@ -44,7 +45,7 @@ export async function filmFrames({
   execFileSync("ffmpeg", [
     ...["-v", "error", "-y", "-framerate", String(fps)],
     ...["-i", join(frames, "%04d.jpg")],
-    ...["-vf", "scale=720:-2:in_range=full:out_range=tv,format=yuv420p"],
+    ...["-vf", `scale=720:-2,${TO_VIDEO}`],
     ...["-c:v", "libx264", "-crf", "20", "-movflags", "+faststart"],
     join(folder, `${name}.mp4`),
   ]);

@@ -8,9 +8,9 @@
 import { eachShot } from "./each-shot";
 import type { FarLegAt } from "./far-legs-page";
 
-/** Where the two lines meet, some pixels belong to both. (A leg that is over
- *  its tail has over a thousand there.) */
-const SEAM = 25;
+/** Where the two lines meet, some pixels belong to both. (One does, now and
+ *  then; the least of a leg over its tail was 13.) */
+const SEAM = 4;
 let [looks, wrong] = [0, 0];
 await eachShot<FarLegAt[]>("far-legs-page.ts", "farLegsIn", (shot, seen) => {
   for (const who of new Set(seen.map((it) => it.who))) {

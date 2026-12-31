@@ -487,7 +487,10 @@ export async function createRoofActors(
         const burns = firesOf(it.id).length > 0;
         if (burns) keep(flame, () => drawFlameOf(p));
         const lights = burns
-          ? flameLights(studio, p, it.at, undefined, it.glows)
+          ? flameLights(studio, p, it.at, undefined, it.glows, {
+              by: it.tilt ?? 0,
+              about: FIGURE_MIDDLE,
+            })
           : [];
         figures.drawAgain();
         return lights;

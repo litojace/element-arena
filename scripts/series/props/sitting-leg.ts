@@ -28,6 +28,10 @@ const FILL = new Path2D(`M-5 -13${THIGH}${FOOT}${HEEL}${UNDER}Z`);
 /** The near one's line has its full weight from here; before it, it swells
  *  from nothing at the back of the hip. */
 const LINE = new Path2D(`M4 -18.1C7.6 -18.8 11 -18 14 -16.6${FOOT}${HEEL}`);
+/** Under a hem it comes out at the top of the foot. */
+const LINE_PAST_HEM = new Path2D(
+  `M22.4 -28.4C29 -28.4 32.2 -23 31.8 -15.6${HEEL}`,
+);
 const SWELL = new Path2D(
   "M-12.6 -7.4C-9.8 -12.6 -4 -17.4 4.2 -18.94L4 -17.26C-2.8 -16 -8.6 -12.4 -12.6 -7.4Z",
 );
@@ -37,6 +41,8 @@ const SOLE_LINE = new Path2D(`M22.6 0L${JOINS.from} 0`);
 /** Where the foot leaves the leg: a short fold. */
 const FOLD = new Path2D("M14 -16.6C14 -14.4 14.6 -12.8 15.8 -11.6");
 const TOES = new Path2D("M19.4 -29.6l-1.2 6.4M26 -28.8l-1.4 6.4");
+/** With a hem over the near shin: both of them out past it. */
+const TOES_PAST_HEM = new Path2D("M23 -29.6l-1.6 11.4M28.6 -28.2l-1.6 11.4");
 /** Its body's own fur at the hip turns to the foot's round the ankle: so far
  *  from the middle of the foot it is all the foot's, and all the body's. */
 const FUR = { x: 25, y: -13, foot: 6.5, body: 22 } as const;
@@ -58,6 +64,8 @@ export interface SittingLeg {
   near: boolean;
   /** An arm lies over where its line begins: none of that comes out behind. */
   covered?: boolean;
+  /** A coat's hem lies over its shin: the fold there is out of sight. */
+  underHem?: boolean;
 }
 /** Where the line over its thigh has its full weight, in the place's units. */
 export const thighBegins = ({
@@ -113,15 +121,15 @@ export function drawSittingLeg(c: CanvasRenderingContext2D, leg: SittingLeg) {
   c.clip(FILL);
   c.globalAlpha = 0.6;
   c.lineWidth = 1.9;
-  c.stroke(TOES);
-  c.stroke(FOLD);
+  c.stroke(leg.underHem ? TOES_PAST_HEM : TOES);
+  if (!leg.underHem) c.stroke(FOLD);
   c.restore();
-  c.stroke(LINE);
+  c.stroke(leg.underHem ? LINE_PAST_HEM : LINE);
   const joins = c.createLinearGradient(JOINS.from, 0, JOINS.to, 0);
   joins.addColorStop(0, `${fur.ink}00`);
   joins.addColorStop(1, fur.ink);
   c.strokeStyle = joins;
   c.stroke(SOLE_LINE);
-  if (near && !leg.covered) c.fill(SWELL);
+  if (near && !leg.covered && !leg.underHem) c.fill(SWELL);
   c.restore();
 }

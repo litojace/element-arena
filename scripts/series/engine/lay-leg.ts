@@ -5,7 +5,7 @@ import { bendArm, type Point } from "./arms";
 import { drawsTorso } from "./lay-arm";
 import { bendLeg, type LegPose } from "./legs";
 import { liesWhen } from "./limb-roots";
-import { legIsOver, onItsTorso } from "./on-its-torso";
+import { legIsOver, onItsTorso, wearsCoat } from "./on-its-torso";
 import type { Placed } from "./stage";
 import type { Studio } from "./studio";
 import { clamp } from "./time";
@@ -44,6 +44,7 @@ export function layLeg(
     const ahead = bent.paw.x > hip.x ? 1 : -1;
     drawSittingLeg(on, {
       ...{ who, hip, size, ahead, near: !!pose.near },
+      underHem: !!pose.near && !!p.coatOverLegs && wearsCoat(studio, p),
       covered: armLiesOver(studio, p, thighBegins({ hip, size, ahead })),
     });
   } else {

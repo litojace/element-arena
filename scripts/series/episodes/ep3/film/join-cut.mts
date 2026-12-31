@@ -19,6 +19,7 @@ import { FPS } from "../../../engine/scene";
 import { FONT_URLS } from "../../../open-film";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { CUT_SHOTS, cutShot, filmedAs, type CutShot } from "../plan/cut";
+import { TO_VIDEO } from "../../../video-levels";
 import type { openWords } from "./words-page";
 import { wordsOn } from "./words";
 
@@ -111,10 +112,7 @@ execFileSync("ffmpeg", [
   ...(values.sound ? ["-i", values.sound] : []),
   // (Each frame at its own number: from the list's rounded times the first one
   // comes twice, and the picture is a frame behind the sound.)
-  ...[
-    "-vf",
-    `setpts=N/${FPS}/TB,scale=720:-2:in_range=full:out_range=tv,format=yuv420p`,
-  ],
+  ...["-vf", `setpts=N/${FPS}/TB,scale=720:-2,${TO_VIDEO}`],
   ...["-r", String(FPS), "-c:v", "libx264", "-crf", "21"],
   ...(values.sound ? ["-c:a", "aac", "-b:a", "160k"] : []),
   ...["-movflags", "+faststart", film],

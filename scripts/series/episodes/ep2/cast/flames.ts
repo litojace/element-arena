@@ -61,6 +61,21 @@ export function drawFlames(studio: Studio, p: Placed) {
   c.drawImage(tail, 0, 0);
   c.restore();
 }
+/** A figure's sheet laid over in the picture: by so many degrees, clockwise,
+ *  about what is so high over its feet, in heights. */
+export interface SheetTurned {
+  by: number;
+  about: number;
+}
+/** Where a place on that sheet is then seen. */
+function whereTurned(x: number, up: number, { by, about }: SheetTurned) {
+  const turn = (by * Math.PI) / 180,
+    over = up - about;
+  return {
+    x: x * Math.cos(turn) + over * Math.sin(turn),
+    up: about + over * Math.cos(turn) - x * Math.sin(turn),
+  };
+}
 /** What they give the room; `tall`: the crest's height against its own;
  *  the tail's is its pose's; `glows`: how bright they are. */
 export function flameLights(
@@ -69,12 +84,15 @@ export function flameLights(
   at: Place,
   tall = 1,
   glows = 1,
+  turned: SheetTurned = { by: 0, about: 0 },
 ): Lit[] {
-  const { x, y } = studio.tails!.tipOf(studio, p, p.tail!);
+  const tip = studio.tails!.tipOf(studio, p, p.tail!),
+    tail = whereTurned(tip.x / RIG_TALL, -tip.y / RIG_TALL, turned);
   const places: Record<Fire, { x: number; up: number; tall: number }> = {
-    crest: { x: 0, up: CREST_UP, tall },
+    crest: { ...whereTurned(0, CREST_UP, turned), tall },
+    // (The flame itself burns up, however its sheet lies.)
     tail: {
-      ...{ x: x / RIG_TALL, up: FIRE_UP - y / RIG_TALL },
+      ...{ x: tail.x, up: tail.up + FIRE_UP },
       tall: p.tail!.fire ?? 1,
     },
   };

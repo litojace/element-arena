@@ -258,6 +258,17 @@ function drawBehindIt(c: CanvasRenderingContext2D, leg: Leg) {
     c.globalCompositeOperation = "destination-out";
     c.fillStyle = keeps;
     c.fill(footShape(foot, -TOES_LINE));
+    // (On its instep that side of its ankle is on the floor, not in its body.)
+    if (leg.instep) {
+      const instep = new Path2D(),
+        around = HALVES[2] + TOES_LINE;
+      instep.arc(
+        ...([ankle.x, ankle.y, around] as const),
+        ...([foot.turn + Math.PI, foot.turn + 2 * Math.PI] as const),
+      );
+      c.fillStyle = "#000";
+      c.fill(instep);
+    }
   }
   c.restore();
 }
