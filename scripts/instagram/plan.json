@@ -501,7 +501,7 @@
     },
     {
       "id": "42-version-1-2-reel",
-      "at": "2027-01-02T17:40:00-08:00",
+      "at": "2027-01-01T17:40:00-08:00",
       "kind": "reel",
       "video": "42-version-1-2-reel.mp4",
       "cover": "42-version-1-2-reel-cover.jpg",
@@ -509,7 +509,7 @@
     },
     {
       "id": "42-version-1-2-reel-story",
-      "at": "2027-01-03T11:40:00-08:00",
+      "at": "2027-01-02T11:40:00-08:00",
       "kind": "story",
       "image": "42-version-1-2-reel-story.jpg"
     }
