@@ -1,6 +1,6 @@
 /**
- * Driftdock's houses as shallows.ts and shallows-evening.ts both draw them:
- * the same village by day, its boats on the roofs, and in the evening.
+ * Driftdock's houses, the farthest first, as the painters outside the comic
+ * draw them (the trail at high tide): the village by day, boats on its roofs.
  */
 import { FRAME } from "../vale-frame";
 import { DECK_TOP } from "./shallows-flats";

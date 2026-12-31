@@ -24,19 +24,22 @@ import { shadowKit } from "./skill-fx-shadow";
 import { natureKit } from "./skill-fx-nature";
 import { revolutionKit } from "./skill-fx-revolution";
 import { moveHits, skillFxKit } from "./skill-fx";
+import { lit } from "./skill-light/lit";
 /** The drawings by element, for the moves not redrawn yet (skill-fx/). */
-export const elementKit = mergeKits([
-  electricKit,
-  fireKit,
-  waterKit,
-  auraKit,
-  lightKit,
-  psychicKit,
-  earthKit,
-  shadowKit,
-  natureKit,
-  revolutionKit,
-]);
+export const elementKit = lit(
+  mergeKits([
+    electricKit,
+    fireKit,
+    waterKit,
+    auraKit,
+    lightKit,
+    psychicKit,
+    earthKit,
+    shadowKit,
+    natureKit,
+    revolutionKit,
+  ]),
+);
 /** New-style effects by move; anything not listed keeps its classic drawing. */
 const KIT = mergeKits([elementKit, skillFxKit]);
 /** Halcyon Rewind's dive from where Halcyra was to where it landed. */

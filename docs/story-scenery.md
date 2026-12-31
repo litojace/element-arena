@@ -1,6 +1,6 @@
 # Story comic scenery
 
-The story comic's backdrops are painted pictures. Chapter 1's places are
+The story comic's backdrops are painted pictures. Chapter 1's and 2's places are
 modeled and lit in Blender ("Modeled in Blender", below); the others are made
 the way the Lobby dens are
 ([lobby-dens.md](lobby-dens.md), "Painted when the game is built") and to
@@ -52,12 +52,14 @@ itself in the console.
 
 ## Modeled in Blender
 
-Chapter 1's places by day (owner's approval, 31 Dec) are modeled, lit and
-painted over by scripts, in the look of the trail maps
+Chapter 1's places by day and chapter 2's (owner's approval, 31 Dec) are
+modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
 place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
-how to make or change one. They ship under the names and sizes the painters
-used, so the backdrops, panels and foot lines read them the same way.
+how to make or change one, and
+[story/blender-scene/CHAPTER-2.md](story/blender-scene/CHAPTER-2.md) what is
+particular to Pearlwater Shallows. They ship under the names and sizes the
+painters used, so the backdrops, panels and foot lines read them the same way.
 
 `ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
 each place was made from: its own scripts and those of other places it
@@ -67,8 +69,9 @@ since. The kit they share (`paint_scene.py`, `panel_camera.py`,
 default and never change a default, so one chapter's work never asks another's
 places to render again.
 
-What stays with the painters: things that move or glow over a place
-(`vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`), small things people
+What stays with the painters: things that move or glow over a place (chapter
+1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
+`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`), small things people
 handle, and the Vale by night, which relights the old painting of the day
 (`VALE_BY_DAY` in `paint/vale.ts`).
 
