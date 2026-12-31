@@ -25,7 +25,7 @@ import {
   hazeFrames,
   type Bank,
 } from "./flight-path";
-import { loadPictures, picturesLoaded } from "./picture-loads";
+import { picturesShow } from "./picture-loads";
 import { FLIGHT_PICTURES } from "./world-pictures";
 
 /** Into the clouds and out of them, in ms; at rest, only a fade. */
@@ -91,16 +91,17 @@ function cloudsOver(layer: HTMLElement) {
   root.innerHTML = `<i class="wm-haze"></i><div class="wm-banks">${banks
     .map(
       (b) =>
-        `<img src="${FLIGHT_PICTURES[b.picture].src}" alt="" decoding="sync">`,
+        `<img src="${FLIGHT_PICTURES[b.picture].src}" alt="" decoding="sync" fetchpriority="high">`,
     )
     .join("")}</div><p class="wm-coming" role="status"></p>`;
   layer.append(root);
   const [haze, sky, words] = Array.from(root.children) as HTMLElement[];
-  const pictures = Array.from(sky.children) as HTMLElement[];
-  // On a first visit they come a moment after the haze: they fade in then.
+  const pictures = Array.from(sky.children) as HTMLImageElement[];
+  // On a first visit, or once the browser has let go of them, they come a
+  // moment after the haze: they fade in then.
   const show = () => sky.classList.add("is-in");
-  if (picturesLoaded(FLIGHT_PICTURES)) show();
-  else void loadPictures(FLIGHT_PICTURES).then(show);
+  if (pictures.every((img) => img.complete && img.naturalWidth)) show();
+  else void picturesShow(sky).then(show);
   return {
     root,
     haze,

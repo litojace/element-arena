@@ -48,7 +48,8 @@ async function hold(page: Page, ...kinds: RegExp[]) {
 }
 
 /** Writes down what can be seen of the page while a picture of it is missing:
- *  whenever the clouds over the screen aren't whole. */
+ *  whenever the clouds over the screen aren't whole. And a cloud that shows
+ *  before its own picture is in: it would pop up instead of fading in. */
 const watchForGaps = (page: Page) =>
   page.evaluate(() => {
     const seen: string[] = ((window as any).__gaps = []);
@@ -63,13 +64,19 @@ const watchForGaps = (page: Page) =>
           ? Number(getComputedStyle(haze).opacity) *
             Number(getComputedStyle(clouds).opacity)
           : 0;
+      const missing = (images: string) =>
+        Array.from(layer.querySelectorAll<HTMLImageElement>(images)).filter(
+          (img) => !(img.complete && img.naturalWidth),
+        );
+      const banks = layer.querySelector(".wm-banks");
+      if (banks && Number(getComputedStyle(banks).opacity) > 0)
+        for (const img of missing(".wm-banks img"))
+          seen.push(`cloud ${img.src.split("/").pop()}`);
       if (cover > 0.99) return;
       const page = layer.querySelector(".wm-map, .wm-book");
-      const missing = Array.from(layer.querySelectorAll("img")).filter(
-        (img) => !(img.complete && img.naturalWidth),
-      );
       if (!page) seen.push(`no page (cover ${cover})`);
-      for (const img of missing) seen.push(img.src.split("/").pop()!);
+      for (const img of missing("img:not(.wm-banks img)"))
+        seen.push(img.src.split("/").pop()!);
       if (layer.querySelector(".wt-view.is-loading")) seen.push("trail hidden");
     };
     requestAnimationFrame(look);
@@ -175,6 +182,23 @@ test("so does the flight down to one, for longer than it used to", async ({
   await page.waitForTimeout(4000);
   await expect(words(page)).toBeVisible();
   go();
+  await landed(page);
+  expect(await gaps(page)).toEqual([]);
+});
+
+test("clouds the browser has let go of fade in again", async ({ page }) => {
+  await openLobby(page);
+  await tapStory(page);
+  await landed(page);
+  // As after a long look at the map: not in its memory, nor in its cache.
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Network.clearBrowserCache");
+  await browser.send("HeapProfiler.collectGarbage");
+  const go = await hold(page, /\/painted\/flight-\d\.webp$/);
+  await page.click("[data-wm-trail]");
+  await page.waitForTimeout(1000);
+  go();
+  await expect(page.locator(".wt-view")).toBeVisible();
   await landed(page);
   expect(await gaps(page)).toEqual([]);
 });
