@@ -180,7 +180,9 @@ export const drawsHeldBox =
     const { a, b, c: k, d, e, f } = frameOf(p, held);
     c.save();
     c.transform(a, b, k, d, e, f);
-    drawTheBox(studio, box, view, {
+    // (On another sheet it is only a shape, and drawn there: on its holder's
+    //  it left a scrap of a tiny box in the corner.)
+    drawTheBox(c === studio.c ? studio : { c }, box, view, {
       plank: held.knocked,
       roll: ((held.tip ?? 0) * Math.PI) / 180,
     });

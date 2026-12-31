@@ -10,21 +10,21 @@ export const BOX_SHADOW = [84, 74] as const;
 /** How a box throws it whose foot is at `foot`: off the ground it is on what
  *  lies below, paler the higher the box is, and goes over the bench's edge. */
 export const boxThrows = (foot: Place) => airShadow(foot, BOX_SHADOW);
-/** Right under the box: so far along the picture, whichever wall we look at. */
+/** Right under the box: so far along the picture, whichever wall we look at;
+ *  `at` is where its holder's feet are, off the ground too. */
 export const shadowOfBox = (
   at: Place,
   { x, up }: Pick<HeldBox, "x" | "up">,
 ): InRoom => {
-  const under = ({ looks }: Pick<Lens, "looks">): Place =>
-    looks === "wall"
-      ? { ...at, x: at.x + x / CM }
-      : { ...at, y: at.y - x / CM };
+  // (Its own foot: whoever has it may hop, and the box stay where it is.)
+  const own = { ...at, up: at.up + up / CM },
+    foot = ({ looks }: Pick<Lens, "looks">): Place =>
+      looks === "wall"
+        ? { ...own, x: own.x + x / CM }
+        : { ...own, y: own.y - x / CM };
   return {
-    ...{ at, shadow: BOX_SHADOW, shadowAt: under },
-    throws: (lens) => {
-      const foot = under(lens);
-      return boxThrows({ ...foot, up: foot.up + up / CM })?.(lens);
-    },
+    ...{ at, shadow: BOX_SHADOW, shadowAt: foot },
+    throws: (lens) => boxThrows(foot(lens))?.(lens),
     ...{ surfaces: () => [], lights: [] },
   };
 };

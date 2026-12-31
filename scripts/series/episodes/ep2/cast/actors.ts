@@ -650,7 +650,12 @@ export async function createActors(
         };
         return [
           ...(box && !box.onHead
-            ? [{ ...shadowOfBox(it.at, box), whose: `${it.id}'s box` }]
+            ? [
+                {
+                  ...shadowOfBox(footOf(it.at, it), box),
+                  whose: `${it.id}'s box`,
+                },
+              ]
             : []),
           ...lying,
           figureInRoom,

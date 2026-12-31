@@ -51,6 +51,18 @@ describe("a tail's shadow", () => {
     // It pales where it lay.
     expect(pictures[4].along).toBe(20);
   });
+  // (Shot 23: it shrank as fast as it paled, to a dark dot under the tail.)
+  it("pales, and never shrinks, as the tail lifts bit by bit", () => {
+    let lying = lyingNow(12, 20);
+    const whole = shadowOfLying(lying).size;
+    for (const long of [4, 2, 1, 0.5, 0]) {
+      lying = liesNext(lying, lyingNow(long, 25), 1 / 30);
+      const { size } = shadowOfLying(lying);
+      expect(size[0]).toBeGreaterThanOrEqual(whole[0]);
+      expect(size[1]).toBeGreaterThanOrEqual(whole[1]);
+    }
+    expect(lying.lies).toBeLessThan(0.3);
+  });
   it("is about as wide as deep at the least, never a thin upright blot", () => {
     for (let long = 0; long <= 20; long += 0.25) {
       const { size } = shadowOfLying(lyingNow(long, 0));
@@ -75,6 +87,12 @@ describe("a shadow that pops", () => {
     expect(popsIn([[], [round], [round], []]).map((it) => it.frame)).toEqual([
       1, 3,
     ]);
+  });
+  // (Shot 23: a held box's shadow lay on the floor for five pictures.)
+  it("is on the floor in one picture and on the bench in the next", () => {
+    const on = (up: number) => ({ ...round, at: { up } });
+    expect(popsIn([[on(0)], [on(0.24)]])).toHaveLength(1);
+    expect(popsIn([[on(0.24)], [on(0.24)]])).toEqual([]);
   });
   // (Shots 30 and 31: a heap of flour that begins to grow.)
   it("isn't one no wider than a hair", () => {
