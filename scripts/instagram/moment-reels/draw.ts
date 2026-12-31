@@ -27,8 +27,9 @@ import { partAt, type Part, type Store } from "./end-card";
 import { overlays, type Filmed, type Overlay } from "./overlay";
 import { partNames, place, reelPage } from "./page";
 import { FPS, OUT, PICTURE, WARM_UP } from "./plan";
-import { PRINT, photos, printed, type Photo } from "./photo";
+import { PRINT, photos, printed, tagsAt, windowOf, type Photo } from "./photo";
 import { reelOf } from "./reels";
+import { closesOf } from "./tags";
 
 const [name, storeArg = "instagram"] = process.argv.slice(2);
 if (storeArg !== "instagram" && storeArg !== "tiktok")
@@ -42,6 +43,7 @@ const filmed = read<Filmed>(`raw/${name}-camera.json`);
 const where = read<Seen[][]>(`dumps/${name}-spots.json`).slice(WARM_UP);
 const frames = overlays(reel, filmed);
 const taken = photos(frames.map((now) => now.shown));
+const closes = closesOf(frames.map((now) => now.shown));
 
 type Shots = { of: (tick: number) => Buffer; done: () => void };
 
@@ -94,6 +96,9 @@ async function show(page: Page, now: Overlay, f: number, shot: Buffer) {
     parts,
     sway: swayAt(f),
     photo: taken[f],
+    window: windowOf(taken[f]),
+    close: closes.indexOf(now.shown.close!),
+    tags: tagsAt(taken[f]),
     f,
     look: PRINT,
   });

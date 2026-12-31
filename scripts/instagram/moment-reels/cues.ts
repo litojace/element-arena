@@ -1,6 +1,7 @@
 /**
  * The game's own short recordings a Reel adds to its fight's sound (README.md
- * here): a pop as the count goes up, the coach's whistle as a photo is taken.
+ * here): a pop as the count goes up, the coach's whistle as a photo is taken, a
+ * photo's words as they come.
  */
 import { renameSync } from "node:fs";
 import { loudness } from "../level";
@@ -11,7 +12,7 @@ import { FPS } from "./plan";
 import type { Reel } from "./reel";
 
 /** apps/client/src/sounds/<name>.m4a (CREDITS.md there). */
-export type Recording = "story-pop" | "story-whistle";
+export type Recording = "story-pop" | "story-bonk" | "story-whistle";
 export type Cue = { recording: Recording; frame: number };
 
 /** A cue's peak over the sound's loudness (dB): heard, under the voice. */
@@ -31,6 +32,11 @@ export const cuesOf = (
         frame: from,
       }))
     : []),
+  ...photosOf(shown).flatMap(({ from }) =>
+    (shown[from].close?.tags ?? []).flatMap(({ at, sound }) =>
+      sound ? [{ recording: sound, frame: from + Math.round(at * FPS) }] : [],
+    ),
+  ),
 ];
 
 const fileOf = (recording: Recording) =>

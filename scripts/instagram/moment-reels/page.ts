@@ -9,7 +9,8 @@ import { LOGO, PARTS, endCard, type Part, type Store } from "./end-card";
 import type { Overlay } from "./overlay";
 import { FPS, PICTURE } from "./plan";
 import { comesOn, shownFrames } from "./edit-list";
-import type { PRINT, Photo } from "./photo";
+import type { PRINT, Photo, windowOf } from "./photo";
+import { closesOf, tagLayer } from "./tags";
 import type { Caption, Reel } from "./reel";
 
 const INK = "#1b1530";
@@ -19,7 +20,14 @@ const REACH = Math.min(
   KEEP.right - PICTURE.width / 2,
   PICTURE.width / 2 - KEEP.left,
 );
-const WORDS = { size: 92, big: 128, count: 76, low: 1330, underCount: 104 };
+const WORDS = {
+  size: 92,
+  big: 128,
+  count: 76,
+  low: 1330,
+  underCount: 104,
+  tag: 110,
+};
 const LOGO_SIZE = { width: 250, top: 1410, aside: 225 };
 
 const words = (size: number) =>
@@ -63,13 +71,18 @@ html, body { margin: 0; overflow: hidden; background: #000; width: ${PICTURE.wid
 </style>
 <script>/* tsx wraps named functions in this, "place" too. */ globalThis.__name = (f) => f;</script>
 <img id="court" class="shot" style="${whole};transform:scale(1.06);filter:blur(16px) brightness(.4)">
-<div id="print" style="${whole}">
-<img class="shot" style="${whole}">
+<div id="print" style="position:absolute;overflow:hidden">
+<img id="film" class="shot" style="${whole};transform-origin:0 0">
 <div id="tape" style="${whole};background:${TAPE};opacity:0"></div></div>
 <svg width="${PICTURE.width}" height="${PICTURE.height}" style="position:absolute;inset:0">
 <g id="mark" opacity="0">${MARK}</g>
 <g id="back" opacity="0" transform="translate(${PICTURE.width / 2} ${PICTURE.height / 2})">${BACK}</g></svg>
 <div id="flash" style="${whole};background:#fff;opacity:0"></div>
+${closesOf(shownFrames(reel.edit))
+  .map((close, i) =>
+    tagLayer(close, i, { word: words(WORDS.tag), ink: INK, cream: CREAM }),
+  )
+  .join("\n")}
 <img id="logo" data-keep="logo" data-over src="${LOGO.src}" style="position:absolute;left:${(PICTURE.width - LOGO_SIZE.width) / 2 + (reel.logoSide ? LOGO_SIZE.aside : 0)}px;top:${LOGO_SIZE.top}px;width:${LOGO_SIZE.width}px;opacity:0">
 ${counter}
 ${captions}
@@ -82,6 +95,10 @@ export type Placed = Omit<Overlay, "shown" | "end"> & {
   parts: Record<Part, number>;
   sway: number;
   photo: Photo;
+  window: ReturnType<typeof windowOf>;
+  /** The close photo that shows, -1 for none, and how far its tags are in. */
+  close: number;
+  tags: number[];
   f: number;
   look: typeof PRINT;
 };
@@ -113,15 +130,31 @@ export function place(now: Placed) {
   el("tape").style.opacity = String(now.rewind);
   el("tape").style.backgroundPositionY = `0, ${now.f * 47}px`;
   const { flash, print } = now.photo;
-  const { scale, tilt, border } = now.look;
+  const { tilt, border } = now.look;
+  const { card, at, zoom } = now.window;
   el("flash").style.opacity = String(flash);
   el("court").style.display = print ? "" : "none";
-  el("print").style.transform = print
-    ? `rotate(${tilt * print}deg) scale(${1 - (1 - scale) * print})`
-    : "";
-  el("print").style.boxShadow = print
-    ? `0 0 0 ${(border * print) / scale}px #fff8e6, 0 40px 90px ${(border * print) / scale}px #000a`
-    : "";
+  const turn = print ? `rotate(${tilt * print}deg)` : "";
+  Object.assign(el("print").style, {
+    left: `${card.x}px`,
+    top: `${card.y}px`,
+    width: `${card.width}px`,
+    height: `${card.height}px`,
+    transform: turn,
+    boxShadow: print
+      ? `0 0 0 ${border * print}px #fff8e6, 0 32px 72px ${border * print}px #000a`
+      : "",
+  });
+  el("film").style.transform =
+    `translate(${card.width / 2 - at.x * zoom}px, ${card.height / 2 - at.y * zoom}px) scale(${zoom})`;
+  document.querySelectorAll<HTMLElement>("[data-tags]").forEach((layer, i) => {
+    layer.style.visibility = i === now.close ? "visible" : "hidden";
+    layer.style.transform = turn;
+    if (i === now.close)
+      layer.querySelectorAll<HTMLElement>("[data-tag]").forEach((tag, j) => {
+        tag.style.opacity = String(now.tags[j]);
+      });
+  });
   for (const [part, k] of Object.entries(now.parts)) {
     const div = document.querySelector<HTMLElement>(`[data-part="${part}"]`);
     if (!div) continue;

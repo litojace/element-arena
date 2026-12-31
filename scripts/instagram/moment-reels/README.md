@@ -57,6 +57,7 @@ the end card.
 | `after-end.ts`            | Everyone stands after the last blow, the winner cheers |
 | `punch.ts`                | A blow the camera feels, over running play             |
 | `photo.ts`                | A stop: a flash, and the picture is a photo            |
+| `tags.ts`                 | A close photo's words, each with its arrow             |
 | `cues.ts`                 | The count's pop, the photo's whistle                   |
 | `songs.ts`                | Each Reel's song, a bar of it on the knockout          |
 | `voice.ts`                | The narrator over the sound                            |
@@ -70,6 +71,9 @@ The fight never just stands: a still picture reads as a lagging video (owner,
 jump in and ease back while play runs, best with the count going up on the same
 tick. Where the idea needs a stop, it is a `photo`: a flash, then a tilted,
 framed still over the dark court, which drops back before play goes on.
+A moment too quick to read (a pull is one tick) is a photo taken `close`: its card
+shows only those two, larger, and `tags` point at each with a word. `draw.ts`
+prints any word or arrow that lies over a fighter, its name or its bar.
 
 `voice` puts a recorded take's lines on the film's clock; the take is
 `$REEL_OUT/voice/<take>.mp3`. A Reel has to work without sound, so a line never

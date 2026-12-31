@@ -4,6 +4,7 @@
  * frame); every time on the Reel's own clock is in seconds.
  */
 import type { DuelOf } from "../../pvp-video/cast-moments";
+import type { Box } from "../../tiktok/safe-zone";
 import type { Recording } from "./cues";
 import type { SONGS } from "./songs";
 
@@ -19,12 +20,33 @@ export type Take = {
   from: number;
 };
 
+/** A word on a close photo and its arrow to whom it is about, in px from the
+ * card's corner; it comes `at` seconds into the photo. */
+export type Tag = {
+  text: string;
+  at: number;
+  left: number;
+  top: number;
+  arrow: { from: [x: number, y: number]; to: [x: number, y: number] };
+  /** Heard as it comes. */
+  sound?: Recording;
+};
+
+/** A photo taken closer: its card in the picture, the point of the filmed frame
+ * in its middle, how much larger that is than filmed, and its words. */
+export type Close = {
+  card: Box;
+  at: { x: number; y: number };
+  zoom: number;
+  tags: Tag[];
+};
+
 /** A stretch of the Reel, one after the other. */
 export type Piece =
   /** The fight as it was, from a tick up to another. */
   | { play: [from: number, to: number] }
   /** One tick, stopped as a photo (photo.ts): never a bare still picture. */
-  | { photo: number; seconds: number }
+  | { photo: number; seconds: number; close?: Close }
   /** Back from a tick to an earlier one, `by` ticks a frame. */
   | { rewind: [from: number, to: number]; by: number };
 

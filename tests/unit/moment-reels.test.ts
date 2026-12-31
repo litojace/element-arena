@@ -33,11 +33,13 @@ import { captionTop } from "../../scripts/instagram/moment-reels/page";
 import { REELS, reelOf } from "../../scripts/instagram/moment-reels/reels";
 import { saidBy, voiceGraph } from "../../scripts/instagram/moment-reels/voice";
 import {
-  PRINT,
   photos,
   photosOf,
   printed,
+  tagsAt,
+  windowOf,
 } from "../../scripts/instagram/moment-reels/photo";
+import { arrowPath } from "../../scripts/instagram/moment-reels/tags";
 import { punched } from "../../scripts/instagram/moment-reels/punch";
 import {
   restAfter,
@@ -260,8 +262,47 @@ describe("a photo", () => {
     const box = { x: 0, y: 0, width: PICTURE.width, height: PICTURE.height };
     expect(printed(box, { flash: 0, print: 0 })).toEqual(box);
     expect(printed(box, { flash: 0, print: 1 }).width).toBeCloseTo(
-      PICTURE.width * PRINT.scale,
+      PICTURE.width * 0.8,
     );
+  });
+});
+
+describe("a close photo", () => {
+  const closes = Object.entries(REELS).flatMap(([name, { edit }]) =>
+    edit.flatMap((piece) =>
+      "photo" in piece && piece.close ? [{ name, ...piece }] : [],
+    ),
+  );
+  it.each(closes)("$name at $photo: shows only what was filmed", (piece) => {
+    for (const { print } of photos(shownFrames([piece]))) {
+      const { card, at, zoom } = windowOf({
+        flash: 0,
+        print,
+        close: piece.close,
+      });
+      const [w, h] = [card.width / 2 / zoom, card.height / 2 / zoom];
+      expect(at.x - w).toBeGreaterThanOrEqual(-0.01);
+      expect(at.y - h).toBeGreaterThanOrEqual(-0.01);
+      expect(at.x + w).toBeLessThanOrEqual(PICTURE.width + 0.01);
+      expect(at.y + h).toBeLessThanOrEqual(PICTURE.height + 0.01);
+    }
+  });
+  it.each(closes)(
+    "$name at $photo: its words come one by one and leave with it",
+    (piece) => {
+      const all = photos(shownFrames([piece])).map(tagsAt);
+      expect(all[0].every((k) => k === 0)).toBe(true);
+      expect(all.at(-1)!.every((k) => k === 0)).toBe(true);
+      piece.close!.tags.forEach((tag, i) => {
+        const on = all.filter((ks) => ks[i] === 1).length / FPS;
+        expect(on, tag.text).toBeGreaterThan(0.8);
+      });
+    },
+  );
+  it("points at its tip", () => {
+    const d = arrowPath({ from: [0, 0], to: [100, 0] });
+    expect(d).toMatch(/^M0 0 Q50\.0 -22\.0 100 0 /);
+    expect(d).toContain("L100 0 L");
   });
 });
 
@@ -330,6 +371,22 @@ describe("a Reel's own sounds", () => {
       { recording: "story-pop", frame: 5 },
       { recording: "story-whistle", frame: 34 },
     ]);
+  });
+});
+
+describe("a tag's sound", () => {
+  it("comes with the word", () => {
+    const { edit } = REELS.goodbye;
+    const shown = shownFrames(edit);
+    const [first] = photosOf(shown);
+    const tags = shown[first.from].close!.tags;
+    const heard = cuesOf({}, shown).slice(0, tags.length);
+    expect(heard).toEqual(
+      tags.map(({ at, sound }) => ({
+        recording: sound,
+        frame: first.from + Math.round(at * FPS),
+      })),
+    );
   });
 });
 

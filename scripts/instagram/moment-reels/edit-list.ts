@@ -3,13 +3,15 @@
  * frame of the Reel shows, and how it got there.
  */
 import { FPS } from "./plan";
-import type { Piece } from "./reel";
+import type { Close, Piece } from "./reel";
 
 export type Shown = {
   /** The round's tick in the picture. */
   tick: number;
   /** played: the fight goes on; held: a photo of it (photo.ts); back: it runs backwards. */
   how: "played" | "held" | "back";
+  /** Held closer than it was filmed. */
+  close?: Close;
 };
 
 /** Frames a rewind stays at one place before it leaps further back: with a new
@@ -39,6 +41,7 @@ function framesOf(piece: Piece): Shown[] {
     return Array.from({ length: Math.round(piece.seconds * FPS) }, () => ({
       tick: piece.photo,
       how: "held",
+      ...(piece.close && { close: piece.close }),
     }));
   const [from, to] = piece.rewind;
   if (to >= from || piece.by < 1)
