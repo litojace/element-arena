@@ -64,9 +64,13 @@ export function airShadow(
   /** Where the view has it, if not straight below. */
   seenAt = (_: Lens, at: Place) => at,
   goesOver?: GoesOver,
+  /** What it falls on, where somebody stands under it on the other. */
+  only?: FallenShadow["on"],
 ): ((lens: Lens) => Surface[]) | undefined {
-  const falls = shadowsInAir(foot, goesOver);
-  return falls.length
+  const falls = shadowsInAir(foot, goesOver).filter(
+    ({ on }) => !only || on === only,
+  );
+  return falls.length || only
     ? (lens) =>
         falls.map((it) =>
           onSurface(lens, { ...it, at: seenAt(lens, it.at) }, size),

@@ -33,6 +33,8 @@ export interface Order {
   share: number;
 }
 export interface Overlaps {
+  /** Whose shadow lies there though they are not drawn themselves. */
+  loose: string[];
   onThings: OnThing[];
   order: Order[];
 }
@@ -74,6 +76,7 @@ export function overEachOther(
       mask: maskOf(it.pictures),
     })),
     onThings: OnThing[] = [],
+    loose: string[] = [],
     order: Order[] = [];
   parts.forEach((over, k) => {
     if (!over.shades) {
@@ -93,6 +96,11 @@ export function overEachOther(
     const seen = over.mask.slice();
     for (const it of parts.slice(k + 1))
       if (!it.shades) it.mask.forEach((a, i) => (seen[i] *= 1 - a));
+    if (
+      sum(seen) > A_SPOT &&
+      !parts.some((it) => it.of === over.of && !it.shades)
+    )
+      loose.push(over.of);
     // (Of several things there, it lies on the nearest.)
     for (let u = k - 1; u >= 0; u -= 1) {
       const under = parts[u];
@@ -116,5 +124,5 @@ export function overEachOther(
         });
     }
   });
-  return { onThings, order };
+  return { loose, onThings, order };
 }

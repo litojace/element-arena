@@ -116,6 +116,8 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
         ],
       };
     },
+    /** How far the long lines of the room are off at `t`. */
+    offLines: (t: number) => stage.offLines(clip.shows(t, ready)),
     /** How everybody stands on the ground at `t`. */
     footing(t: number) {
       const { made, shown } = stands(t, stage.shadows);

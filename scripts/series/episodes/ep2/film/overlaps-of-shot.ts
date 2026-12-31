@@ -12,9 +12,10 @@ export async function overlapsAt(
 ): Promise<Overlaps[]> {
   const scene = await theOpenShot(fonts, number);
   return times.map((t) => {
-    const { onThings = [], order = [] } = scene?.overlaps(t) ?? {};
+    const { loose = [], onThings = [], order = [] } = scene?.overlaps(t) ?? {};
     // (A thing that is picked up has another maker.)
     return {
+      loose: loose.map(thingCalled),
       onThings: onThings.map((it) => ({
         ...it,
         ...{ shadow: thingCalled(it.shadow), on: thingCalled(it.on) },

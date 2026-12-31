@@ -218,6 +218,8 @@ export function createPushTrack() {
       heap: {
         at: { x: marks.front, y: BENCH.front - 0.03, up: BENCH.tall },
         ...{ shadow: [22 * marks.heap, 8], lights: [] },
+        // (From the bench's end it isn't drawn, and darkens nothing.)
+        throws: (lens) => (lens.looks === "wall" ? undefined : []),
         surfaces: (lens) => {
           if (!marks.heap || lens.looks !== "wall") return [];
           const big = marks.heap,

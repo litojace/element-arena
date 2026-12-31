@@ -9,7 +9,14 @@ import { leansBack, tilts } from "../../cast/leaning";
 import { CINDRAKE_DRIFTED, floor } from "../../kitchen-map";
 import type { Moment } from "../moment";
 import type { Motion } from "../motion";
-import { armsThrough, since, trucked, walks, winksAt } from "../moves";
+import {
+  BEHIND_THE_BOX,
+  armsThrough,
+  since,
+  trucked,
+  walks,
+  winksAt,
+} from "../moves";
 
 /** Seconds of 25b: the spoon goes up, down on the lid, and stays there. */
 const RAPS = { up: 1.52, high: 1.7, hits: 1.82 } as const;
@@ -31,6 +38,7 @@ const wouldSay: Motion = {
         {
           ...{ from: at.x + RUNS.from, to: at.x + RUNS.to, facing: "left" },
           ...{ start: -0.4, end: lasts + 0.05, pace: "run", ramp: 0.01 },
+          shorter: BEHIND_THE_BOX,
         },
         t,
       ),

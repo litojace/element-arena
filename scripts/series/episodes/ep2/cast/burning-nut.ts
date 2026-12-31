@@ -1,7 +1,7 @@
 /** Pyranda's chestnut on fire, in its paw and in the air: the game's fire of
  *  coals, which rises, lags behind each swing, and streams back along the way
  *  it flies. */
-import { groundUnder } from "../kitchen/ground-under";
+import { airShadow } from "../kitchen/air-shadow";
 import { newCanvas, put } from "../../../engine/paint";
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { ease, mix } from "../../../engine/time";
@@ -23,10 +23,14 @@ const STANDS = { wide: 27, tall: 56 } as const,
   HEART = { off: 9, reach: 24 } as const;
 /** Where it catches: on the shell's side, in cm from the nut's middle, and as
  *  a turn from straight up. From there the flame grows round the nut. */
-const CATCHES_ON = { off: 8, turn: 75 } as const;
+const CATCHES_ON = { off: 8, turn: 75, edge: 4 } as const;
 /** A flame that has only begun: its foot is still on that side, in cm. */
 const footOf = (caught: number) => {
-  const off = CATCHES_ON.off * (1 - caught) ** 1.5,
+  // (So thin a flame has its foot at the shell's edge, not off it.)
+  const off = Math.min(
+      CATCHES_ON.off * (1 - caught) ** 1.5,
+      CATCHES_ON.edge + (STANDS.wide / 2) * caught,
+    ),
     way = inRadians(CATCHES_ON.turn);
   return { x: off * Math.sin(way), y: -off * Math.cos(way) };
 };
@@ -56,8 +60,15 @@ function trailArt(lens: Lens, at: Place, look: TrailLook) {
     },
   ];
 }
-/** What is right under a place: the bench's top, or the floor. */
-const under = (at: Place): Place => ({ ...at, up: groundUnder(at) });
+/** On what is right under it: the paler, the higher it flies. */
+function shadowOf(at: Place, { flies }: Burning): InRoom["throws"] {
+  if (!flies) return undefined;
+  const only = flies.overThem ? "floor" : undefined,
+    falls = airShadow(at, SHADOW, undefined, undefined, only),
+    // (It parts from the thrower's own shadow: no spot is there at once.)
+    opaque = ease(flies.since, 0, SHADOW_PARTS);
+  return falls && ((lens) => falls(lens).map((it) => ({ ...it, opaque })));
+}
 /** Where it came from in the picture, as a turn from straight up. */
 function backAt(lens: Lens, at: Place, { flies }: Burning) {
   if (!flies) return 0;
@@ -83,7 +94,10 @@ export interface Burning {
   /** From not lit, 0, to a whole flame, 1. */
   caught?: number;
   /** In the air: where it was so long ago, and since when it flies. */
-  flies?: Pick<TrailLook, "was" | "since">;
+  flies?: Pick<TrailLook, "was" | "since"> & {
+    /** Over their heads: none of its shadow gets to what they stand on. */
+    overThem?: boolean;
+  };
   /** The nut itself has turned so far, in degrees. */
   rolls?: number;
   /** The paw under it, before the flame. */
@@ -171,9 +185,8 @@ export async function paintBurningNut() {
   }
   /** `aside`: its place in the picture, in cm from `at`, up and to the right. */
   return (at: Place, burns: Burning, aside = { x: 0, up: 0 }): InRoom => ({
-    ...{ at, shadow: burns.flies ? SHADOW : [0, 0], shadowAt: under(at) },
-    // (It parts from the thrower's own shadow: no spot is there at once.)
-    dark: ease(burns.flies?.since ?? 0, 0, SHADOW_PARTS),
+    ...{ at, shadow: [0, 0] },
+    throws: shadowOf(at, burns),
     lights: [
       {
         at: { ...at, up: at.up + aside.up / CM },

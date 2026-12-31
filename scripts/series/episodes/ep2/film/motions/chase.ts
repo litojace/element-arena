@@ -36,7 +36,15 @@ import { momentAt, type Moment } from "../moment";
 import { pushedThings } from "../../shots/over-flour";
 import { type Change, type Motion } from "../motion";
 import { bolts } from "./over-the-box";
-import { armsThrough, wavers, since, trucked, walks, winksAt } from "../moves";
+import {
+  BEHIND_THE_BOX,
+  armsThrough,
+  wavers,
+  since,
+  trucked,
+  walks,
+  winksAt,
+} from "../moves";
 
 /** Runs with the box; Voltkit runs into the picture behind it, and leaps for the box, arms out:
  *  one short leap at life's speed. It is late: down on both feet, one stumbling
@@ -113,6 +121,7 @@ const lunges: Motion = {
         {
           ...{ ...FLEES, facing: "left", ramp: 0.01 },
           ...{ start: -0.4, end: lasts + 0.05, pace: "run" },
+          shorter: BEHIND_THE_BOX,
         },
         t,
       );

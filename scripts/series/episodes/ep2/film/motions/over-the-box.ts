@@ -16,16 +16,20 @@ import { turnedRound } from "../../cast/turned-round";
 import { BENCH, BOX_FIRST, onBench } from "../../kitchen-map";
 import { LEANS_FROM } from "../../shots/last-door";
 import { nearer, type Change, type Motion } from "../motion";
-import { armsThrough, shutFrom, trucked, walks, winksAt } from "../moves";
+import { BEHIND_THE_BOX, shutFrom, trucked, walks, winksAt } from "../moves";
 
-/** It crouches and draws its arms off the lid, leaps, turns over the lid by way
+/** It lets go of the lid and winds up: a skip back, clear of the box. It leaps, turns over the lid by way
  *  of us, lands, finds the box with its paws, and is off. */
-const LEAPS = { crouches: -0.25, off: 0, lands: 0.36, high: 0.62 } as const,
+const WINDS_UP = { lets: -0.62, skips: -0.5, over: 0.2, back: 0.2, hop: 0.03 },
+  LEAPS = { crouches: -0.25, off: 0, lands: 0.36, high: 0.62 } as const,
   /** Its eyes are shut while it turns. */
   TURNS = { toUs: 0.13, on: 0.23 } as const,
   /** Its paws are on the box; it is off; it has torn the box round. */
-  GRABS = { has: 0.46, off: 0.49, round: 0.72 } as const,
-  BOLTS = { from: 2.5, to: 1.52, end: 1.6 } as const,
+  GRABS = { off: 0.36, has: 0.5, round: 0.76 } as const,
+  /** It lands clear of the box, runs up to it, and the box goes with it from
+   *  where its paws reach it: so far from its middle, in units. */
+  BOLTS = { from: 2.6, to: 1.52, end: 1.6 } as const,
+  PUSHES_FROM = 0.5,
   /** The picture goes back with it, so that the leap has room. */
   GOES_BACK = { to: 0.88, by: 0.42 } as const,
   /** Its arms as they lay over the box, and the spoon in its fist. */
@@ -37,14 +41,57 @@ const WAKES = -0.17;
  *  it has turned. So it never swings past its face or through the bench. */
 const SPOON = { crouched: -84, toUs: -76 } as const;
 const REACHES = both(SIDE.farReaches, SIDE.reaches),
+  /** Drawn back to its sides, to throw them up. */
+  WOUND = both(SIDE.lap, SIDE.behind),
   TO_US = both({ upper: 62, fore: 84 }, FRONT.belly);
 
 /** How it is held from its first touch until it has been torn round. */
-const boxComes = (t: number): HeldBox => {
+const boxComes = (t: number, along: number): HeldBox => {
   const box = BOLTING.box as HeldBox,
-    k = ease(t, GRABS.has, GRABS.round);
-  return { ...box, tip: box.tip! * k, turned: box.turned! * k };
+    k = ease(t, GRABS.has, GRABS.round),
+    off = Math.max(PUSHES_FROM, along - BOX_FIRST.x);
+  // (Neither paw is at it yet.)
+  const by = t < GRABS.has ? [] : box.by;
+  return {
+    ...box,
+    by,
+    x: -100 * off,
+    tip: box.tip! * k,
+    turned: box.turned! * k,
+  };
 };
+/** From its landing on, along the bench. */
+const runsOff = (t: number) =>
+  walks(
+    "cindrake",
+    {
+      ...{ ...BOLTS, start: GRABS.off, facing: "left", pace: "run" },
+      ...{ ramp: 0.12, shorter: BEHIND_THE_BOX },
+    },
+    t,
+  );
+/** It skips back from the box, which it still has: that stays where it is. */
+function windsUp(t: number): Change {
+  const { lets, skips, over, back, hop } = WINDS_UP,
+    k = clamp((t - skips) / over),
+    gone = back * ease(k, 0, 1),
+    lifted = hop * 4 * k * (1 - k),
+    box = LEANED.box as HeldBox;
+  return {
+    at: { ...LEANS_FROM, x: LEANS_FROM.x - gone },
+    ...{
+      lifted,
+      box: { ...box, by: [], x: box.x + 100 * gone, up: -100 * lifted },
+    },
+    arms: turning([...LEANED.arms!], WOUND, ease(t, lets, skips + over)),
+    act(s) {
+      const k = ease(t, lets, skips + over);
+      leansBack(s, -10 * k);
+      // (Its chin comes up off the lid, from how 23 has it.)
+      bows(s, -12 * k);
+    },
+  };
+}
 const facingAt = (t: number): Actor["facing"] =>
   t < TURNS.toUs ? "right" : t < TURNS.on ? "down" : "left";
 
@@ -57,11 +104,7 @@ function flies(t: number): Change {
     crouched = ready * (1 - down),
     facing = facingAt(t),
     awake = t > WAKES,
-    stands = walks(
-      "cindrake",
-      { ...BOLTS, start: GRABS.off, facing: "left", pace: "run", ramp: 0.25 },
-      t,
-    ).legs;
+    stands = runsOff(t).legs;
   return {
     ...{ anew: true, stares: true, box: undefined, facing },
     ...{ mood: awake ? BOLTING.mood : LEANED.mood, whenQuiet: "shut" },
@@ -71,7 +114,7 @@ function flies(t: number): Change {
         ? tailOf("cindrake", "rests")
         : tailBetween(tailOf("cindrake", "rests"), TAILS.streams, ready),
     at: {
-      ...onBench(mix(LEANS_FROM.x, BOLTS.from, over)),
+      ...onBench(mix(LEANS_FROM.x - WINDS_UP.back, BOLTS.from, over)),
       // (A hand's breadth nearer us while it is over the box.)
       y: LEANS_FROM.y + 0.06 * ready * (1 - over ** 2),
     },
@@ -88,14 +131,8 @@ function flies(t: number): Change {
       facing === "down"
         ? TO_US
         : facing === "left"
-          ? REACHES
-          : armsThrough(
-              [
-                { at: -9, arms: LEANED.arms! },
-                { at: crouches, over: off - crouches, arms: REACHES },
-              ],
-              t,
-            ),
+          ? turning(REACHES, WOUND, ease(over, 0.62, 0.95))
+          : turning(WOUND, REACHES, ease(t, off - 0.04, off + 0.09)),
     spoon:
       facing === "down"
         ? { arm: "armL", turn: SPOON.toUs }
@@ -113,9 +150,8 @@ function flies(t: number): Change {
         1 + 0.03 * (1 - ready) + 0.13 * crouched - 0.04 * bump(t, off, lands),
         1 - 0.05 * (1 - ready) - 0.19 * crouched + 0.06 * bump(t, off, lands),
       );
-      bows(s, 12 * (1 - ready));
       if (facing !== "down")
-        leansBack(s, over > 0 ? -16 * (1 - 2 * over) : mix(-4, -16, ready));
+        leansBack(s, over > 0 ? -16 * (1 - 2 * over) : mix(-14, -16, ready));
     },
   };
 }
@@ -123,18 +159,14 @@ function flies(t: number): Change {
  *  then it is up, and pushes. */
 function landsAndBolts(t: number): Change {
   const { lands } = LEAPS,
-    runs = walks(
-      "cindrake",
-      { ...BOLTS, start: GRABS.off, facing: "left", pace: "run", ramp: 0.25 },
-      t,
-    ),
+    runs = runsOff(t),
     sinks = bump(t, lands - 0.02, lands + 0.22),
     pushes = ease(t, lands, GRABS.off + 0.1);
   return {
     ...{ anew: true, stares: true, legs: runs.legs },
     at: { ...onBench(runs.along), y: LEANS_FROM.y },
-    arms: turning(REACHES, [...BOLTING.arms!], ease(t, lands, GRABS.has)),
-    box: t < GRABS.has ? undefined : boxComes(t),
+    arms: turning(WOUND, [...BOLTING.arms!], ease(t, lands, GRABS.has)),
+    box: boxComes(t, runs.along),
     act(s) {
       s.squash(1 + 0.12 * sinks, 1 - 0.16 * sinks);
       leansBack(s, mix(16, -17, pushes));
@@ -145,13 +177,15 @@ function landsAndBolts(t: number): Change {
   };
 }
 /** The box stands on the bench by itself while nobody has it, just where it is
- *  drawn at its paws: that one's foot is a hair higher in the picture. */
+ *  drawn at its paws: that one's foot is a hair higher in the picture. At its
+ *  paws it is before its body, by itself behind it: so it goes over from one to
+ *  the other only while the two are clear of each other. */
 const ALONE = { ...onBench(BOX_FIRST.x), up: BENCH.tall + 0.0055 };
-const nobodyHasIt = (t: number) => t >= LEAPS.crouches && t < GRABS.has;
+const nobodyHasIt = (t: number) => t >= LEAPS.crouches && t < LEAPS.lands;
 
-/** The end of 23, `t` seconds before its last: none before it crouches. */
+/** The end of 23, `t` seconds before its last: none before it lets go. */
 export const crouchesToLeap = (t: number): Change | undefined =>
-  t < LEAPS.crouches ? undefined : flies(t);
+  t < WINDS_UP.lets ? undefined : t < LEAPS.crouches ? windsUp(t) : flies(t);
 export const standsAlone: NonNullable<Motion["scene"]> = (
   { t, lasts },
   _,

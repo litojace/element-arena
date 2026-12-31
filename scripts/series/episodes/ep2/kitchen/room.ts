@@ -333,6 +333,13 @@ const named = (of: string, surfaces: readonly Surface[]): Laid[] =>
 const shades = (of: string, surfaces: readonly Surface[]): Laid[] =>
   surfaces.map((it) => ({ ...it, of, shades: true }));
 
+/** A shadow lies on the ground, under all that stands on it: whoever is nearer
+ *  casts none over what is behind. */
+const shadowsFirst = (laid: readonly Laid[]) => [
+  ...laid.filter((it) => it.shades),
+  ...laid.filter((it) => !it.shades),
+];
+
 /** Someone in the kitchen: where its feet are, and its picture there. */
 export interface InRoom {
   /** Its name, for the checks: "voltkit's tail". */
@@ -621,7 +628,7 @@ export async function paintKitchen(look = SWEET) {
       ],
     });
     const round = (b: Block) => b.wide * CM;
-    return [
+    const things = [
       ...(withoutSack ? [] : [stands("sack", SACK, round(SACK))]),
       stands("giant", CAKE, round(CAKE)),
       stands("workLamp", WORK_LAMP, 20),
@@ -644,8 +651,8 @@ export async function paintKitchen(look = SWEET) {
         ...thing,
         far: lands(lens, { ...thing.it, up: 0 }).far,
       }))
-      .sort((a, b) => b.far - a.far)
-      .flatMap(({ draw }) => draw());
+      .sort((a, b) => b.far - a.far);
+    return shadowsFirst(things.flatMap(({ draw }) => draw()));
   }
   const lamps = (lens: Lens, { lamps }: Evening) =>
     LAMPS.map((x, i) => ({ x, ...LAMP_HANGS, power: lamps[i] }))
@@ -665,10 +672,12 @@ export async function paintKitchen(look = SWEET) {
       ...shell(lens, state),
       ...row(lens, state),
       ...oven(lens, state),
-      ...cast
-        .filter(isBehindBench)
-        .sort((a, b) => lands(lens, b.at).far - lands(lens, a.at).far)
-        .flatMap((it) => standsThere(lens, it)),
+      ...shadowsFirst(
+        cast
+          .filter(isBehindBench)
+          .sort((a, b) => lands(lens, b.at).far - lands(lens, a.at).far)
+          .flatMap((it) => standsThere(lens, it)),
+      ),
       ...bench(lens, state),
       ...onBench(
         lens,

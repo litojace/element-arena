@@ -19,6 +19,7 @@ import {
   type SackState,
 } from "./kitchen/room";
 import { overEachOther } from "./kitchen/over-each-other";
+import { offTheirLines } from "./kitchen/off-their-lines";
 import { shadowsSeen, type SeenShadow } from "./kitchen/shadows-seen";
 import { createSurfaces } from "./kitchen/surfaces";
 import { once } from "./once";
@@ -81,6 +82,14 @@ export async function createKitchenStage(
     /** What lies over what in the picture (kitchen/over-each-other.ts). */
     overlaps: (shown: Shown, since = 0, t = 0) =>
       overEachOther(surfaces, shown.lens, laid(shown, since, t).pictures),
+    /** How far the chip draws the empty room from where the lens has it. */
+    offLines({ lens, actors: _, things: __, dusted = 0, ...room }: Shown) {
+      return offTheirLines(
+        surfaces,
+        lens,
+        kitchen.surfaces(lens, { ...room, dusted: dusted > 0 }),
+      );
+    },
     /** Every shadow in the picture, without painting that. */
     shadows(shown: Shown, since = 0): SeenShadow[] {
       const { lens } = shown;
