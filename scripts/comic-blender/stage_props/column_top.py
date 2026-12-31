@@ -36,16 +36,21 @@ def under_feet(x, y):
 def worn_top(y0):
     """The trodden round of stone, cracked, dust and moss in the cracks."""
     r, a = np.meshgrid(np.linspace(0, 1, 400), np.linspace(0, math.tau, 1400), indexing="ij")
-    x, y = (ROUND - 0.03) * r * np.cos(a), (ROUND - 0.03) * r * np.sin(a)
+    x, y = (ROUND - 0.002) * r * np.cos(a), (ROUND - 0.002) * r * np.sin(a)
     n = lambda size, k, o=4: wn.at(x, y, size, k, o)
     seam = np.abs(2 * n(1.5, 71, 3) - 1)
     dark = under_feet(x, y + y0)
-    crack = smooth(0.030, 0.008, seam) * smooth(0.42, 0.55, n(1.1, 72)) * smooth(0.12, 0.0, dark)
+    crack = smooth(0.030, 0.008, seam) * smooth(0.42, 0.55, n(1.1, 72)) * smooth(0.12, 0.0, dark) * smooth(0.96, 0.90, r)
     col = mix(rgb(P.STONE), rgb(P.STONE_LIT), smooth(0.35, 0.7, n(0.6, 73)))
     col = mix(col, rgb("#a3a35e"), smooth(0.60, 0.74, n(0.5, 74)) * smooth(0.6, 0.95, r) * 0.6)
     col = mix(col, rgb("#7a5b42"), crack * 0.85) * (0.90 + 0.2 * n(0.07, 75, 3)[..., None])
     col = mix(col, rgb("#4c302b"), dark)
-    z = 0.02 * (n(0.5, 76) - 0.5) - 0.02 * crack
+    # its edge, drawn: as wide to the eye in front, where we look along the stone, as at the sides
+    line = np.hypot(0.006 * np.cos(a), 0.024 * np.sin(a)) / ROUND
+    col = mix(col, rgb("#6b4a36"), smooth(1.0, 0.6, np.abs(r - 0.982) / line) * 0.75)
+    # it bends down onto the capital's own edge, so that no step shows between the two
+    z = (0.02 * (n(0.5, 76) - 0.5) - 0.02 * crack) * smooth(0.96, 0.88, r)
+    z = z - np.interp(ROUND * r, (ROUND - 0.06, ROUND - 0.03, ROUND), (0.0, 0.003, 0.027))
     me = kit.raw_mesh("worn-top", np.stack([x, y + y0, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3))
     kit.stand(me, (0, 0, 0), index=THING)
 

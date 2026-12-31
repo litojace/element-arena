@@ -5,11 +5,12 @@ import math
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-from kinds import THING, WATER
+from kinds import GLASS, THING, WATER
 from noise import mix, rgb, smooth, to_linear
 from vale.props import stone
 
 import world_noise as wn
+from clear_water import thin_water
 from standing import earth, faces_of
 from stonework import mortar, weathered
 from trails_end.things import field_stone
@@ -87,8 +88,8 @@ def lay(name, x, y, z, colour, material, index):
 
 
 def plates(x, y, size, seed):
-    """Mud split into plates: how far each point is from the nearest split,
-    and which plate it lies on."""
+    """A plane split into plates (dry mud, the net of light in water): how far
+    each point is from the nearest split, and which plate it lies on."""
     r = np.random.default_rng(seed)
     spots = r.uniform(-0.9, 0.9, (int((1.8 / size) ** 2), 2)).astype(F)
     near, following, which = np.full_like(x, 9.0), np.full_like(x, 9.0), np.zeros_like(x)
@@ -126,52 +127,46 @@ def dry_bed():
 def sea():
     """Seawater to the brim: a net of light in it, foam where it laps the
     stones."""
-    x, y = round_sheet(RADIUS + 0.03)
+    x, y = round_sheet(RADIUS + 0.03, 480, 1500)
     d = np.hypot(x, y) / RADIUS
-    wx, wy = x + (wn.at(x, y, 0.35, 73, 3) - 0.5) * 0.26, y + (wn.at(x, y, 0.35, 74, 3) - 0.5) * 0.26
-    net = 1 - np.abs(2 * wn.at(wx, wy, 0.17, 75, 2) - 1)
-    col = mix(rgb("#2f9fae"), rgb("#17637f"), smooth(0.1, 0.95, d))
-    col = mix(col, rgb("#8fe0d6"), smooth(0.88, 0.98, net) * 0.55)
+    wx, wy = x + (wn.at(x, y, 0.22, 73, 3) - 0.5) * 0.24, y + (wn.at(x, y, 0.22, 74, 3) - 0.5) * 0.24
+    net = smooth(0.030, 0.006, plates(wx, wy, 0.21, 79)[0]) * smooth(0.40, 0.62, wn.at(x, y, 0.30, 75, 2))
+    col = mix(rgb("#2f9fbd"), rgb("#1a6590"), smooth(0.1, 0.95, d))
+    col = mix(col, rgb("#93e4e0"), net * 0.60)
     lap = 0.955 + (wn.at(x, y, 0.10, 76, 3) - 0.5) * 0.09
     col = mix(col, rgb("#f4f8ee"), smooth(0, 0.03, d - lap) * 0.9)
-    z = BRIM + 0.006 * (net - 0.6) + 0.012 * smooth(0, 0.03, d - lap)
+    z = BRIM + 0.003 * net + 0.012 * smooth(0, 0.03, d - lap)
     m = kit.D.materials.new("sea-water")
     n = kit.Nodes(m)
     n.set("Base Color", n.add("Attribute", attribute_name="tint").outputs[0])
     n.set("Roughness", 0.16)
     n.set("Specular IOR Level", 0.5)
     lay("sea-water", x, y, z, np.clip(col, 0, 1), m, WATER)
-    foam_beads()
-    bubbles(m)
+    bubbles()
 
 
-def foam_beads():
-    """Little beads of foam along the stones."""
-    s = kit.Shape("foam-beads", 77)
-    s.use(kit.hue("#e9f7f1", rough=0.2, worn=0, mottle=0))
-    for _ in range(70):
-        a, k = s.rnd.uniform(0, math.tau), RADIUS * s.rnd.uniform(0.88, 0.985)
-        s.ball((k * math.cos(a), k * math.sin(a), BRIM + 0.004), s.rnd.uniform(0.006, 0.014), (1, 1, 0.6), 2)
-    kit.stand(s.mesh(), (0, 0, 0), index=WATER)
-
-
-def bubbles(material):
-    """Clear bubbles come up from the sea, in clusters near the stones: a light
-    rim, a glint. Drawn long away from us, since the picture is pressed flat."""
+def bubbles():
+    """Air come up from the sea, in little groups near the stones and none in
+    the middle, where the royal order floats. One sees the water through them:
+    a thin rim, brighter toward the sun, and a glint; no shadow. Drawn long
+    away from us, since the picture is pressed flat."""
     r = np.random.default_rng(78)
-    x, y = round_sheet(1.0, 24, 40)
+    x, y = round_sheet(1.0, 70, 90)
     d = np.hypot(x, y)
-    col = mix(rgb("#4aacb8"), rgb("#8fd8d6"), smooth(0.2, 0.8, d))
-    col = mix(col, rgb("#f1fbf4"), smooth(0.84, 0.95, d))
-    col = mix(col, rgb("#ffffff"), smooth(0.24, 0.12, np.hypot(x + 0.36, y - 0.38)))
-    taken = []
-    for turn, far, many in ((0.16, 0.80, 5), (0.42, 0.84, 3), (0.95, 0.80, 4), (1.30, 0.86, 3), (1.75, 0.84, 5), (2.15, 0.78, 4), (2.55, 0.84, 5), (2.95, 0.80, 4), (1.55, 0.52, 3), (0.75, 0.45, 2), (2.40, 0.42, 3)):
+    sunward = 0.5 + 0.5 * (0.7 * y - 0.7 * x) / np.maximum(d, 1e-3)
+    rim = smooth(0.74, 0.86, d) * smooth(1.0, 0.94, d) * (0.32 + 0.48 * sunward)
+    glint = smooth(0.17, 0.09, np.hypot(x + 0.36, y - 0.38))
+    shown = np.clip(0.07 + rim + 0.9 * glint, 0, 0.95)
+    tint = np.concatenate([np.broadcast_to(to_linear(rgb("#e6fbfa")), (d.size, 3)), shown.reshape(-1, 1)], 1)
+    skin, taken = thin_water(0.45), []
+    for turn, far, many in ((0.20, 0.82, 4), (0.62, 0.87, 2), (1.02, 0.84, 3), (2.08, 0.85, 3), (2.45, 0.80, 4), (2.92, 0.84, 4)):
         for _ in range(many):
-            size = float(r.choice((0.010, 0.014, 0.019, 0.026)))
-            a, k = turn + float(r.normal(0, 0.09)), RADIUS * far + float(r.normal(0, 0.035))
+            size = float(r.choice((0.006, 0.009, 0.012, 0.016)))
+            a, k = turn + float(r.normal(0, 0.05)), RADIUS * far + float(r.normal(0, 0.03))
             at = k * math.cos(a), k * math.sin(a)
-            if any(math.hypot(at[0] - u, (at[1] - v) / 2.6) < size + s for u, v, s in taken):
+            if any(math.hypot(at[0] - u, (at[1] - v) / 2.6) < 0.8 * (size + s) for u, v, s in taken):
                 continue
             taken.append((*at, size))
-            dome = BRIM + 0.012 + size * 0.5 * np.sqrt(np.maximum(0, 1 - d * d))
-            lay("bubble", at[0] + size * x, at[1] + 2.6 * size * y, dome, col, material, WATER)
+            co = np.stack([at[0] + size * x, at[1] + 2.6 * size * y, np.full_like(x, BRIM + 0.02)], -1)
+            me = kit.raw_mesh("bubble", co.reshape(-1, 3), faces_of(x.shape)[:, ::-1], skin, tint)
+            kit.stand(me, (0, 0, 0), index=GLASS).visible_shadow = False

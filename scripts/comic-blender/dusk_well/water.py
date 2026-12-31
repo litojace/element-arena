@@ -9,6 +9,7 @@ from kinds import GLASS, THING, WATER
 from noise import mix, rgb, smooth, to_linear
 
 import world_noise as wn
+from clear_water import thin_water
 from standing import faces_of
 from trails_end.things import well
 
@@ -45,20 +46,6 @@ def stream():
     colour = to_linear(colour_of(x, y, off_the_water(x, y))).reshape(-1, 3)
     me = kit.raw_mesh("stream", np.stack([x, y, z], -1).reshape(-1, 3), faces_of(x.shape), wet_glass(), colour)
     kit.stand(me, (0, 0, 0), index=WATER)
-
-
-def thin_water():
-    """Water one sees the stones through: how much, its colours' fourth says."""
-    m = kit.D.materials.new("thin-water")
-    n = kit.Nodes(m)
-    tint = n.add("Attribute", attribute_name="tint")
-    n.set("Base Color", tint.outputs["Color"])
-    n.set("Emission Color", tint.outputs["Color"])  # the evening shines through it, in the stones' shade too
-    n.set("Emission Strength", 0.30)
-    n.set("Alpha", tint.outputs["Alpha"])
-    n.set("Roughness", 0.12)
-    n.set("Specular IOR Level", 0.6)
-    return m
 
 
 def runs(turn, t):
