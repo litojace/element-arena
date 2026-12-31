@@ -598,3 +598,22 @@ Not heard. By eye. Scene 8 only from 11.8 to 13.2, at 30 pictures a second. Scen
 - **54, the spoon goes down (6.54 to 6.87): in order.** One arc, the grip stays.
 - **56, the back view: in order but for the arm.** Voltkit shows from the first picture, passes behind Pyranda's ears and comes out on the right without a jump; the spoon is in the same paw seen from behind.
 - **Feet and the bench's edge:** in 9 and 10 all four stand on the floor.
+
+## Scene 11 round 2 and scene 12 round 3, `4b777e1cc`: the ink again, two musts
+
+Not heard. By eye. Both whole at 2 pictures a second; scene 11 from 5.6 to 8.9 at 6, 8.65 to 9.55 at 15, 13.2 to 16.1 at 7, and the tip of the ink from 15.0 to 15.4 at 30; scene 12 from 0 to 4.4 at 5, the oven window from 2.2 to 3.0 at 30, the way in from 3.1 to 4.3 at 20. Limbs, box, bench and ink enlarged on single pictures.
+
+**Musts, both on the ink arm, both there in the round before and missed by us:**
+
+1. **62 (scene 11, 13.3 to 16.1) and 63 (scene 12, 0 to about 3.5): the arm begins at the front edge of the counter.** Its upper end is a clean cut along the edge; on the wooden top behind it there is no ink, and none comes down to it from above. In 56 it came down from the ceiling. The same mend as in 56: one arm in one piece, down from above, over the top and the edge.
+2. **62: the arm is broken where it meets the floor.** The hanging part ends in a square corner, the lying part begins with a round cap of its own, and there is a notch between them: two pieces set against each other, right beside Cindrake. One arm that bends: one outline on each side through the bend, the width going down evenly, the suckers running on.
+
+**In order:**
+
+- **59:** Voltkit's eyes are whole at every picture we took, also when the camera comes nearer; the chalk dust and "scritch..." beside the box; the flames small and lit. **60:** the light comes back on Mossloth's eyes in the same place, 8 on the box.
+- **62, the tip:** bends inward from 15.1 on, softly, in small steps, and stays clear of the tail. The dread after "anymore" is there.
+- **63, the eye:** the window is dark, the line shows at 2.63, open at 2.90, the camera only goes in from about 3.35. One sees it in the wide picture first: much better than before.
+- **63, the backs:** the strap and Pyranda's own marks, no bag painted there. Spoon in the same paw as in 62.
+- **64:** nothing jumps, eye open, 8 readable, all three lines clear of the eye.
+
+**Could, 63:** the eye blinks once more at 3.65 to 3.85, in the middle of the fast way in; at 3.75 the window is empty. Either leave it open on the way in, or let it blink once the camera stands.
