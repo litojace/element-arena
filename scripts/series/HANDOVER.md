@@ -1059,7 +1059,13 @@ Push each finished part at once. Shot numbers are those of
   stand by the coordinator, and no check asks about them: the box at the door
   (0:51.1–0:52.4), whose shadow goes up a little with its lifted back edge, and
   the soft shade under the letters, which runs a little past the table's rim.
-- **Done** (31 December, about 2:10 AM PT): the owner approved the chestnut, the
-  last open thing. The film in `renders/ep1-final.md` is episode 1, and the
-  coordinator moves `claude/series-ep1-final` to it. Never change it again
-  without the owner's word. It is posted nowhere until they say so.
+- **Opened again** (31 December, 2:12 AM PT) for the owner's mends; the approved
+  film stays in `renders/ep1-final.md` until a new one is approved. Drafts are
+  short clips in `renders/`, to the coordinator and the story room:
+  1. Pyranda's tail behind the feet as he sits: `ep1-tail-draft.mp4`, good.
+  2. The box's flight, one throw (`the-flight.ts`): `ep1-flight-draft.mp4`, sent.
+  3. Lightning takes the lamp (`first-knock.ts`): `ep1-thunder-draft.mp4`, sent.
+  4. Voltkit turns round for real before the root, 101.8 and 105.1 s: next.
+  5. Small ones, done: the stump without its growth, the stop at 42.8 s, the
+     paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
+     Then the whole film once, joined, all checks, and a new `ep1-final.md`.

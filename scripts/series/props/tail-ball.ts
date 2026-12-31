@@ -188,6 +188,7 @@ export function drawTailBall(
   c.restore();
 }
 
+const IN_THE_FUR = "#2b1210";
 /** Where the fur parts for one eye, and how far it opens. */
 const PEEK = { x: -17, y: -74, rx: 11, ry: 8.6, tilt: 0.16 } as const;
 /**
@@ -205,17 +206,16 @@ function drawPeek(c: CanvasRenderingContext2D, t: number, open: number) {
   c.rotate(PEEK.tilt);
   c.beginPath();
   c.ellipse(0, 0, PEEK.rx * (1 + stares * 0.6), PEEK.ry * open, 0, 0, 7);
-  c.fillStyle = "#2b1210";
+  c.fillStyle = IN_THE_FUR;
   c.fill();
   c.lineWidth = 2;
   c.strokeStyle = dark;
   c.stroke();
   c.clip();
   c.beginPath();
-  c.ellipse(-0.6, 0, 7.6 * (1 + stares), 7.4 * lid, 0, 0, 7);
   c.fillStyle = "#fffaf0";
+  c.ellipse(-0.6, 0, 7.6 * (1 + stares), 7.4 * open, 0, 0, 7);
   c.fill();
-  c.clip();
   c.beginPath();
   c.ellipse(
     ...[-2.8 + Math.sin(t * 0.9) * 0.7, 0.6],
@@ -227,5 +227,19 @@ function drawPeek(c: CanvasRenderingContext2D, t: number, open: number) {
   c.arc(-4.6 + Math.sin(t * 0.9) * 0.7, -1.8, 1.7, 0, 7);
   c.fillStyle = "#fff";
   c.fill();
+  // The dark comes over all of it: cut out along its lid instead, the white
+  // would show as a hair round the pupil while it shuts.
+  c.beginPath();
+  c.ellipse(
+    ...([0, 0] as const),
+    ...([
+      PEEK.rx * (1 + stares * 0.6) - 1,
+      Math.max(0, PEEK.ry * open - 1),
+    ] as const),
+    ...([0, 0, Math.PI * 2] as const),
+  );
+  c.ellipse(-0.6, 0, 7.6 * (1 + stares), 7.4 * lid, 0, 0, Math.PI * 2);
+  c.fillStyle = IN_THE_FUR;
+  c.fill("evenodd");
   c.restore();
 }
