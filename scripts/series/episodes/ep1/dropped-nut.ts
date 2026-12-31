@@ -7,8 +7,10 @@ import { clamp, mix } from "../../engine/time";
  *  it the paw let go of it: a little to Voltkit's, clear of the bag. */
 const LIES = { x: 650, y: 569 } as const,
   FROM = -3;
+/** The middle of the paw it lies on until then. */
+export const LET_GO_AT = [648.2, 541.2] as const;
 /** How high over the wood it is let go, and hops once more. */
-const HIGH = 25,
+const HIGH = 31,
   HOPS = 4;
 /** So long it falls, hops and rocks, in seconds, one after the other. */
 const FALLS_S = 0.2,

@@ -1,9 +1,10 @@
 # Episode 1: the final file
 
 The owner approved the film on 30 December 2026, 3:17 PM PT, and then asked for
-one mend: the rain's rings on the step lay over the box. This file has it. It
-waits for the owner's look; nothing else changed. Posted nowhere; when and where
-is the owner's call.
+one mend: the rain's rings on the step lay over the box. This file has it, and
+the owner approved that stretch too (relayed by the coordinator, 30 December).
+One thing is still open: the size of the chestnut in the paw. Posted nowhere;
+when and where is the owner's call.
 
 |               |                                                                                                                                                             |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -12,6 +12,13 @@ export interface QuickMove {
 }
 export const QUICK_MOVES: readonly QuickMove[] = [
   { who: "voltkit", from: 2.6, to: 3.4, why: "the box throws him off" },
+  {
+    who: "pyranda",
+    from: 19.1,
+    to: 19.7,
+    why: "brings a nut up, over an edge",
+  },
+  { who: "pyranda", from: 23.1, to: 23.6, why: "lets go, and is down at once" },
   { who: "voltkit", from: 32.7, to: 33.3, why: "springs up behind the box" },
   { who: "pyranda", from: 37.5, to: 37.8, why: "steps off in a hurry" },
   { who: "voltkit", from: 39.5, to: 40.6, why: "waves a paw, very sure" },

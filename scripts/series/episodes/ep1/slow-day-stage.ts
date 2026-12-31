@@ -22,7 +22,7 @@ import { bump, clamp, ease, mix, startle, unsure } from "../../engine/time";
 import { lightComesUp } from "../../places/time-card";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
-import { droppedNut } from "./dropped-nut";
+import { droppedNut, LET_GO_AT } from "./dropped-nut";
 import { SLOW, SLOW_DAY } from "./slow-day";
 
 const FEET = 612;
@@ -100,6 +100,9 @@ const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
+/** Pyranda starts, his paw off the nut, and only then is down in one go. */
+const dives = (t: number) => ease(t, SLOW.knock + 0.07, SLOW.knock + 0.23);
+
 /** One paw out to the bag, the other on its belly; later, out from behind the
  *  bag, with one chestnut for Voltkit. */
 function pyrandasArm(t: number): ArmPose[] {
@@ -116,10 +119,9 @@ function pyrandasArm(t: number): ArmPose[] {
       ),
       FRONT.belly,
     );
-  // (Gone on the cut: at the knock nothing of it is out.)
-  if (t >= SLOW.knock) return both(FRONT.belly);
-  const up = ease(t, SLOW.offers, SLOW.offers + 0.32),
-    rests = ease(t, SLOW.offers + 0.24, SLOW.offers + 0.5);
+  if (t >= SLOW.knock) return letsGo(t - SLOW.knock);
+  const up = ease(t, SLOW.offers, SLOW.offers + 0.38),
+    rests = ease(t, SLOW.offers + 0.28, SLOW.offers + 0.54);
   const hangs = 2 * unsure(t),
     { upper, fore } = between(between(TUCKED, OVER_EDGE, up), HELD_UP, rests);
   return [
@@ -133,6 +135,34 @@ function pyrandasArm(t: number): ArmPose[] {
   ];
 }
 
+/** At the knock that paw pulls away from under the nut, which falls; it is the
+ *  gone behind the table `LETS_GO_S` later, and on his belly after `FOLDED`
+ *  times that. */
+const LETS_GO_S = 0.14,
+  FOLDED = 2.6,
+  PULLED = { x: -8, y: 14 } as const,
+  SPRUNG = { upper: 44, fore: 146 } as const;
+/** It is before its own chest, and all of it behind the table. */
+const OVER_NOTHING = [
+  [0, 900],
+  [1500, 900],
+] as const;
+function letsGo(since: number): ArmPose[] {
+  const pulled = since / LETS_GO_S,
+    [x, y] = LET_GO_AT;
+  if (pulled >= FOLDED) return both(FRONT.belly);
+  return [
+    {
+      ...arm("armL", between(SPRUNG, FRONT.belly, ease(pulled, 0.8, FOLDED))),
+      rests: {
+        on: [x + PULLED.x * pulled, y + PULLED.y * pulled ** 1.6],
+        much: 1 - ease(pulled, 0.55, 1),
+      },
+      overEdge: OVER_NOTHING,
+    },
+    arm("armR", FRONT.belly),
+  ];
+}
 /** That arm before it comes out: on its own belly, all of it behind the bag; up
  *  over the table's edge; and down on this side of it with the nut beside the
  *  bag, clear of that, of its own cheek and of Voltkit's wing. */
@@ -167,7 +197,7 @@ const pyrandaAt = (t: number) => ({
   x: t >= SLOW.knock ? PYRANDA.gone : mix(PYRANDA.x, PYRANDA.hides, sidles(t)),
   y:
     mix(PYRANDA.stands, PYRANDA.ducks, sidles(t)) +
-    (PYRANDA.startled - PYRANDA.ducks) * held(t),
+    (PYRANDA.startled - PYRANDA.ducks) * dives(t),
 });
 const placedAt = (t: number): Placed[] => [
   {
