@@ -569,6 +569,7 @@ const throwsIt: Motion = {
           flies: {
             was: (ago) => thrownFrom(m.t - off - ago),
             since: m.t - off,
+            asHeld: true,
           },
           rolls: -500 * (m.t - off),
         }),

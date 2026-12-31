@@ -29,6 +29,9 @@ export interface Surface {
   spared?: { share: number; by: Light };
   /** Painted anew every frame, on the same canvas: the cast. */
   moves?: boolean;
+  /** A fire that somebody holds or throws, or its light in the air: for the
+   *  check that it goes on as one (fires-seen.ts). */
+  burns?: "fire" | "glow";
 }
 
 /** A new painting `wide` by `high` cm, `dense` pixels a cm. */

@@ -101,6 +101,10 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     },
     /** Every shadow in the picture at `t`. */
     shadows: (t: number) => stands(t, stage.shadows).made,
+    /** The fires that are held or thrown at `t`, and who is before whom. */
+    fires: (t: number) =>
+      stands(t, (shown, since) => stage.fires(shown, since, goneBefore + t))
+        .made,
     /** What lies over what in the picture at `t`. The box at somebody's paws is
      *  in that one's own picture, over its body. */
     overlaps(t: number) {

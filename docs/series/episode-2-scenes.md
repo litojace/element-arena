@@ -101,6 +101,7 @@ The rules, and where the engine keeps them (paths under
 | It is painted under all that stands on the surface   | `kitchen/room.ts` (`shadowsFirst`)                       |
 | Who is in front changes only while the two are clear | `kitchen/over-each-other.ts`, `film/check-over.mts`      |
 | A long surface is cut to the picture, its lines hold | `kitchen/cut-to-picture.ts`, `film/check-room-lines.mts` |
+| One flame from the paw to the end of the throw       | `cast/burning-nut.ts` (`asHeld`), `film/check-fires.mts` |
 | No foot swings over a thing that is pushed           | `engine/gait.ts` (`keepsBehind`)                         |
 
 Then the film is joined, with the new dread music, when the lead says so.
