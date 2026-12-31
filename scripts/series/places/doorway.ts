@@ -64,6 +64,8 @@ const WIDE_OPEN = (97 * Math.PI) / 180;
 const LOOSE = { aside: 1.3, turn: 0.012 } as const;
 /** Under this the door is shut: nothing outside shows. */
 const SHUT = 0.001;
+/** How dark it is under whoever stands there. */
+const FEET_SHADE = 0.6;
 /** Under this the wood outside takes no light from the sky. */
 const HORIZON = 500;
 /** The frame's lower edge over the door: dust falls from there. */
@@ -207,12 +209,15 @@ export async function openDoorway(
       const b = stage.boxAt(t);
       // Through the door, and out over the floor in front of it.
       within(c, [left, top, right - left, OPENING.h + 200], () => {
-        for (const p of placed) if (!p.before) figure(p);
+        // (All shades lie on the ground, under everybody.)
+        for (const p of placed)
+          if (!p.before) shadeGround(studio, p, FEET_SHADE);
         if (flash > 0)
           asLayer(c, { name: "the shade a flash throws", shade: true }, () =>
             soften(c, flashShadow(b), `rgba(8,8,22,${0.6 * flash})`, 2.2),
           );
         studio.boxShadow(b.x, b.y, 0.42, undefined, b.view);
+        for (const p of placed) if (!p.before) figure(p);
         asLayer(c, { name: "the box" }, () =>
           studio.drawBox(box, b.x, b.y, b, {
             over: () => shadeNearSides(c, b, 0.4 * flash),
@@ -230,6 +235,7 @@ export async function openDoorway(
     drawKeeperLip(c, door, see, HINGE);
     const dust = stage.dustAt?.(t);
     if (dust) drawDust(c, dust, LINTEL);
+    for (const p of placed) if (p.before) shadeGround(studio, p, FEET_SHADE);
     for (const p of placed)
       if (p.before) {
         figure(p);
@@ -248,13 +254,11 @@ export async function openDoorway(
     };
     lighting.lay(c, view, night, [spill], flamesOf(studio));
   }
-  function figure(p: Placed) {
-    shadeGround(studio, p, 0.6);
+  const figure = (p: Placed) =>
     asLayer(c, { name: p.id }, () => {
       drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
       drawHeld(studio, chestnuts, p);
     });
-  }
   const armsOver = (p: Placed) =>
     asLayer(c, { name: p.id }, () => drawArmsOver(studio, arms, p));
   return { ...castOf(stage), draw };

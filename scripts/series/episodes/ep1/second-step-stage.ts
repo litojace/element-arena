@@ -24,6 +24,7 @@ import { RIG_TALL } from "../../engine/studio";
 import { clamp, ease, mix } from "../../engine/time";
 import { SUN } from "../../places/brook-ground";
 import { openWoods } from "../../places/woods";
+import { boxsShadeAtCamp } from "./morning";
 import { tallAt } from "../../places/woods-ground";
 import { onCrown } from "../../props/on-crown";
 import { curledEmberOf } from "../../props/laid-tail";
@@ -365,20 +366,7 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       where: (t) => (isNight(t) ? CAMPS_PLACE : "brookside"),
       things: (t) =>
         isNight(t)
-          ? [
-              stump,
-              {
-                y: CAMP.box.y - 0.5,
-                draw: () =>
-                  studio.boxShadow(
-                    CAMP.box.x,
-                    CAMP.box.y,
-                    undefined,
-                    undefined,
-                    CAMPS_VIEW,
-                  ),
-              },
-            ]
+          ? [stump, boxsShadeAtCamp(studio)]
           : [
               {
                 // (Over the water, under all that stands before it.)

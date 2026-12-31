@@ -337,8 +337,9 @@ export async function openTreehouse(
     }
     for (const p of placed)
       if (!p.before) {
-        asLayer(c, { name: p.id }, () => drawArmsRound(studio, arms, p));
+        // (On the table, under the paw that lies there beside the bag.)
         shadeOfBag(p);
+        asLayer(c, { name: p.id }, () => drawArmsRound(studio, arms, p));
         if (nut && p === bagThere) arms.nut(c, nut, BAG_ON_TABLE);
         heldAndArms(p);
       }

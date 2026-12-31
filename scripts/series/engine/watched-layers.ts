@@ -61,7 +61,7 @@ export function asLayer(
   c: CanvasRenderingContext2D,
   layer: Named,
   draw: () => void,
-) {
+): void {
   const watch = watches.get(c);
   // (A shade says itself what it falls on: what is in it is that shade still.)
   if (!watch || watch.ended || watch.now.shade) return void draw();

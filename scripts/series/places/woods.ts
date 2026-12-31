@@ -33,6 +33,10 @@ const ABOVE = 300;
 /** How far the hills slide for each unit the camera goes. */
 const FAR_SLIDES = 0.75;
 
+/** How deep among them all shades lie that anybody or anything there throws on
+ *  the ground: over the ground and what grows out of it, under all who stand on
+ *  it, whoever is nearer. */
+export const SHADES_LIE = 1.5;
 /** Something besides the cast, at its own depth among them. */
 export interface Thing {
   y: number;
@@ -93,10 +97,6 @@ export async function openWoods(
   ]);
 
   function figure(t: number, p: Placed) {
-    shadeGround(studio, p, 0.5);
-    asLayer(c, { name: p.id }, () => itself(t, p));
-  }
-  function itself(t: number, p: Placed) {
     const green = stage.sprigAt?.(t);
     const worn = green?.who === p.id && green.shown > 0 ? green : undefined;
     const wear = () =>
@@ -137,8 +137,9 @@ export async function openWoods(
         {
           y: p.depth ?? p.y,
           is: { who: p.id, x: p.x },
-          draw: () => figure(t, p),
+          draw: () => asLayer(c, { name: p.id }, () => figure(t, p)),
         },
+        { y: SHADES_LIE, draw: () => shadeGround(studio, p, 0.5) },
         {
           y: p.armsAt ?? p.depth ?? p.y,
           draw: () =>

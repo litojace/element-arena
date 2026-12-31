@@ -280,14 +280,13 @@ export async function openLongRoad(
     drawOnWetFloor(c, "A puddle", () => {
       for (const it of PUDDLES) drawRainPuddle(c, it, 1, placed.map(byPuddle));
     });
-    for (const p of placed) {
-      shadeGround(studio, p, 0.5);
+    for (const p of placed) shadeGround(studio, p, 0.5);
+    for (const p of placed)
       asLayer(c, { name: p.id }, () => {
         drawFigure(studio, arms, p, hugged(studio, chestnuts, p));
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       });
-    }
     const { x, y, size, ...pose } = stage.boxAt(t);
     const putBox = ({ over, on = c }: BoxDrawing = {}) => {
       const place = on.getTransform();

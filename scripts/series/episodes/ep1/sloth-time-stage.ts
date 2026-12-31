@@ -33,7 +33,7 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { RIG_TALL, type BoxPose } from "../../engine/studio";
 import { bump, clamp, ease, mix, startle, unsure } from "../../engine/time";
-import { openWoods, type Thing } from "../../places/woods";
+import { openWoods, SHADES_LIE, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawSlowBubble } from "../../props/skills";
 import { drawPuffs, PUFF_LASTS } from "../../props/step-dust";
@@ -413,7 +413,7 @@ export const slothTimeFilm = (script: SceneScript): SceneFilm => ({
         ]),
         { y: FAR_SIDE - 20, draw: () => drawPuffs(c, dust(t)) },
         {
-          y: t < SLOTH.lands ? IN_THE_AIR - 1 : LANDING.y - 0.5,
+          y: SHADES_LIE,
           draw: () =>
             drawFlyingShadow(studio, box, {
               ...{ y: LANDING.y, view: ON_ROAD },

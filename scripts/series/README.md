@@ -23,6 +23,8 @@ npx tsx scripts/series/check-tails.mts                   # is each shared pose o
 npx tsx scripts/series/check-film-tails.mts              # does a tail in the film go through the ground, jump, or hide its flame
 npx tsx scripts/series/check-lights.mts                  # does a flame or a bead at a tail's tip go out from one frame to the next, or stay cut by the picture's edge
 npx tsx scripts/series/check-shades.mts                  # does a soft shade on the ground come or go from one frame to the next
+npx tsx scripts/series/check-over.mts                    # does a soft shade lie on a thing, does who was behind come before with no cut
+npx tsx scripts/series/check-glides.mts                  # does what stands still go smoothly while the camera moves
 npx tsx scripts/series/check-seats.mts                   # does a sitter sit on its bottom
 npx tsx scripts/series/check-paws.mts                    # are paws, feet and claws the game's size
 npx tsx scripts/series/check-order.mts                   # does anything lie over a near arm, show through a limb, or cut an arm at the bag

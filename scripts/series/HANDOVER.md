@@ -239,6 +239,8 @@ npx tsx scripts/series/check-subjects.mts
 npx tsx scripts/series/check-film-tails.mts
 npx tsx scripts/series/check-lights.mts
 npx tsx scripts/series/check-shades.mts
+npx tsx scripts/series/check-over.mts
+npx tsx scripts/series/check-glides.mts
 npx tsx scripts/series/check-seats.mts
 npx tsx scripts/series/check-paws.mts
 npx tsx scripts/series/check-order.mts
@@ -1116,5 +1118,8 @@ Push each finished part at once. Shot numbers are those of
       asked for two mends of the tail flame's light, and got them: the flame is
       warm to its last spot, its light falls only on what is behind it, and
       fades with it (`flame-light.ts`, `still-seen.ts`). Filmed again with those
-      and with the shades above. Next: what the coordinator and the story room
-      say of it, then a new `ep1-final.md` once the owner approves.
+      and with the shades above. Then two checks the coordinator asked for:
+      `check-over.mts` (a shade lies on the ground, not on a thing; nobody
+      changes places in a shot) and `check-glides.mts` (what stands still goes
+      smoothly under a moving camera). Next: what the coordinator and the story
+      room say of it, then a new `ep1-final.md` once the owner approves.

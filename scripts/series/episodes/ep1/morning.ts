@@ -4,7 +4,7 @@ import { CAMPS_VIEW } from "./box-views";
 import type { Rgb } from "../../engine/light";
 import type { Placed } from "../../engine/stage";
 import type { Studio } from "../../engine/studio";
-import type { Thing } from "../../places/woods";
+import { SHADES_LIE, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import type { TailPose } from "../../engine/tail-chain";
 import { tailOf } from "../../engine/tail-poses";
@@ -36,20 +36,18 @@ interface Sinking {
   sinks: number;
 }
 export const SUNK: Sinking = { pose: tailOf("pyranda", "rests"), sinks: 1 };
+/** Under the box, in the evening and in the morning. */
+export const boxsShadeAtCamp = (studio: Studio): Thing => ({
+  y: SHADES_LIE,
+  draw() {
+    const { x, y } = CAMP.box;
+    studio.boxShadow(x, y, undefined, undefined, CAMPS_VIEW);
+  },
+});
 /** The box's own shadow, and Pyranda's tail once it `sinks`: from then on
  *  the rig's is hidden. */
 export const morningThings = (studio: Studio, sinks?: Sinking): Thing[] => [
-  {
-    y: CAMP.box.y - 0.5,
-    draw: () =>
-      studio.boxShadow(
-        CAMP.box.x,
-        CAMP.box.y,
-        undefined,
-        undefined,
-        CAMPS_VIEW,
-      ),
-  },
+  boxsShadeAtCamp(studio),
   {
     y: SITS.pyranda.y - 0.1,
     draw: (c) =>
