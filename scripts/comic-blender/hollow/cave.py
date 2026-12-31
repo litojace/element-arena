@@ -16,13 +16,15 @@ from noise import mix, rgb, smooth, to_linear
 from vale.props import amber_glass, ambers, red_rock
 
 import world_noise as wn
+from canyon.walls import weathering
 from standing import Place, earth, faces_of, lay_ground, pebbles
 
 from .views import PANEL
 
 F = np.float32
-BACK, HIGH, FRONT = 15.6, 2.75, 5.0           # how far the back wall is, how high the roof, how near it comes
-DARK, DIM, LIT = rgb("#46344e"), rgb("#7a5464"), rgb("#b98472")
+BACK, ROOF = 15.6, 8.6                        # how far the back wall is, and the roof's near edge
+HOLE = 1188                                   # where the roof lets the daylight in, across
+DARK, DIM, LIT = rgb("#4c3340"), rgb("#855749"), rgb("#c98a62")
 POOL = PANEL.spot(1640, 10.6)                 # where the daylight lands
 # The amber near us: across, foot's row, how tall in units (backdrops/hollow.ts).
 NEAR = ((738, 688, 318, 11), (943, 697, 155, 12), (2844, 685, 288, 13), (3040, 697, 350, 14), (2707, 697, 115, 15))
@@ -42,9 +44,10 @@ class Floor:
 
     def heights(self, x, y, lie=None):
         k = lie or self.Lie(x, y)
-        slabs = np.floor(k.wide * 9 + k.mid * 1.2) / 9
+        level = k.wide * 9 + k.mid * 1.2
+        slabs = (np.floor(level) + smooth(0.60, 1.0, level % 1)) / 9  # worn edges, never a cut one
         side = smooth(2.6, 6.0, np.abs(k.x) * 9 / np.maximum(k.y, 1))
-        return (slabs - 0.5) * 0.16 * smooth(5.5, 8.5, k.y) + (k.mid - 0.5) * 0.05 + (k.fine - 0.5) * 0.03 + 0.12 * side + 0.35 * smooth(12.5, BACK, k.y) * k.mid
+        return (slabs - 0.5) * 0.16 * smooth(5.5, 8.5, k.y) + (k.mid - 0.5) * 0.05 + (k.fine - 0.5) * 0.03 * smooth(10.5, 7.0, k.y) + 0.12 * side + 0.10 * smooth(12.5, BACK, k.y) * k.mid
 
     def colours(self, x, y, lie=None):
         k = lie or self.Lie(x, y)
@@ -64,46 +67,81 @@ def unshadowed(o, seen=True):
     return o
 
 
+def beds(x, z):
+    """How deep the grooves between the rock's beds, its shelves and its cracks
+    cut into the wall: the canyon's own rock (canyon/walls.py), from inside."""
+    return weathering(x, z * 1.15, 1)
+
+
 def rock_wall(seen):
-    """The back wall and the roof it bends over into, in folds and ledges."""
-    x, t = np.meshgrid(np.linspace(-13, 13, 1500, dtype=F), np.linspace(0, 1, 700, dtype=F))
-    around = BACK - 0.020 * x * x
-    up = np.clip(t / 0.52, 0, 1)
-    over = np.clip((t - 0.52) / 0.48, 0, 1)
-    bend = np.sin(over * math.pi / 2)
-    y = around - bend * (around - FRONT) - 0.35 * up ** 3
-    z = -0.4 + up * (HIGH - 0.1) + 0.55 * np.sin(over * math.pi * 0.5) + 0.0
-    n = lambda size, k, octaves=5: wn.at(x, z * 1.0 + y * 0.9, size, k, octaves)
-    fold, mid, fine = wn.at(x, t * 1.6, 2.1, 31, 4), n(0.75, 32), n(0.17, 33, 3)
-    ledge = wn.at(x * 0.25, z * 1.7 + fold * 1.1 + y * 0.4, 0.42, 34, 4)
-    curtain = 1 - np.abs(2 * wn.at(x, z * 0.22 + y * 0.3, 1.25, 35, 3) - 1)  # rock hanging in folds
-    out = (fold - 0.5) * 2.4 + (curtain - 0.6) * 1.5 + (ledge - 0.5) * 0.45 + (mid - 0.5) * 0.45 + (fine - 0.5) * 0.09
-    y, z = y - out * (1 - 0.6 * bend), z - out * 0.42 * bend
-    col = mix(DARK, DIM, smooth(0.36, 0.62, ledge * 0.6 + mid * 0.4))
-    col = mix(col, LIT, smooth(0.55, 0.72, ledge) * 0.35 + smooth(0.75, 1.0, curtain) * 0.30)
-    col = col * (0.82 + 0.36 * fine[..., None])
+    """The back wall: the canyon's beds, standing out in slow buttresses."""
+    x, z = np.meshgrid(np.linspace(-13, 13, 2600, dtype=F), np.linspace(-0.4, 3.6, 900, dtype=F))
+    n = lambda across, tall, seed, octaves=4: wn.at(x / across, z / tall, 1.0, seed, octaves)
+    cut = beds(x, z)
+    buttress = np.abs(np.sin(x * 0.62 + n(3.0, 9.0, 31) * 5)) ** 0.7
+    out = 0.75 * buttress + 0.5 * (n(1.6, 2.2, 32) - 0.5) + 0.12 * (n(0.3, 0.35, 33) - 0.5) - 0.25 * z
+    y = BACK - 0.020 * x * x - out + cut * 1.7
+    # Each bed has its own colour; what is cut deep lies dark.
+    layer = wn.at(x * 0.05, z / 0.30 + (n(4.0, 6.0, 34) - 0.5) * 1.6, 1.0, 35, 3)
+    col = mix(DARK, DIM, smooth(0.34, 0.60, layer * 0.8 + n(0.8, 0.5, 36) * 0.2))
+    col = mix(col, LIT, smooth(0.56, 0.72, layer) * 0.75)
+    col = col * (1 - 0.62 * smooth(0.045, 0.16, cut))[..., None] * (0.88 + 0.24 * n(0.14, 0.10, 37, 3))[..., None]
     me = kit.raw_mesh("cave", np.stack([x, y, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3))
     unshadowed(kit.stand(me, (0, 0, 0), index=GROUND_KIND), seen)
 
 
+def lip(x):
+    """How low the roof hangs over us at its near edge, in the picture's rows:
+    it breaks off round the hole the daylight falls through."""
+    unit = 1800 + np.asarray(x) * PANEL.focal / ROOF
+    ragged = 26 * wn.at(np.atleast_2d(x) / 1.5, np.atleast_2d(x) * 0, 1.0, 41, 4)[0] + 12 * wn.at(np.atleast_2d(x) / 0.22, np.atleast_2d(x) * 0, 1.0, 42, 3)[0]
+    return 34 + ragged - 170 * smooth(330, 190, np.abs(unit - HOLE))
+
+
+def under(row):
+    """How high a point of the roof's edge is that shows on this row."""
+    return PANEL.eye + (PANEL.horizon - row) * ROOF / PANEL.focal
+
+
+def roof(seen):
+    """The roof's edge across the picture's top; all the dripstone hangs from it."""
+    x, t = np.meshgrid(np.linspace(-7.5, 7.5, 2200, dtype=F), np.linspace(0, 1, 160, dtype=F))
+    edge = under(lip(x[0]))[None]
+    face = np.clip(t / 0.55, 0, 1)              # down its face, then in under it
+    back = np.clip((t - 0.55) / 0.45, 0, 1)
+    z = edge + 0.75 * (1 - face) ** 1.3 + 0.35 * back ** 1.5
+    n = lambda across, tall, seed, octaves=4: wn.at(x / across, z / tall, 1.0, seed, octaves)
+    y = ROOF - 0.28 * np.sin(face * math.pi / 2) * (1 - back) + 3.4 * back - 0.35 * (n(0.7, 0.5, 43) - 0.5) + 0.7 * beds(x, z + 5) * (1 - back)
+    col = mix(DARK * 0.72, DIM * 0.86, smooth(0.35, 0.65, n(1.2, 0.16, 44)))
+    col = col * (0.80 + 0.40 * n(0.12, 0.10, 45, 3))[..., None]
+    me = kit.raw_mesh("roof", np.stack([x, y, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3))
+    unshadowed(kit.stand(me, (0, 0, 0), index=GROUND_KIND), seen)
+
+
+def dripstone(s, x, y, top, long):
+    """One stalactite, `long` below the roof it grows out of, ringed where it
+    grew, its tip rounded."""
+    wide = 0.030 + 0.105 * long
+    ts = np.linspace(0, 1, 26)
+    ring = lambda t: 1 + 0.075 * math.sin(t * long * 70 + x * 9)
+    shape = [(max(0.006, wide * (0.75 * (1 - t) ** 5 + 0.80 * (1 - t) ** 0.85 + 0.03) * ring(t)), top - long * t) for t in ts]
+    s.lathe([(wide * 2.3, top + 0.30), (wide * 2.0, top + 0.08), *shape], 16, (x, y, 0), wobble=0.04)
+
+
 def stalactites(seen):
-    """Dripped down from the roof, in two rows, none under the hole in it."""
+    """In families under the roof's edge, a long one with short ones by it."""
     r = np.random.default_rng(15)
     s = kit.Shape("stalactites", 15)
-    for row, (away, step, most) in enumerate(((9.8, 120, 0.55), (8.6, 260, 0.95))):
-        u = float(r.uniform(-60, 60))
-        while u < 3660:
-            long = 0.20 + float(r.random()) ** 2 * most
-            if abs(u - 1188) > 250:
-                a = away + float(r.uniform(-0.5, 0.5))
-                x, y = PANEL.spot(u, a)
-                top = PANEL.eye + PANEL.horizon * a / PANEL.focal + 0.35
-                foot = top - 0.45 - long
-                wide = 0.040 + 0.080 * long
-                s.use(kit.hue("#6d4a58", second="#46303f", mottle=0.25, grain=10, bump=0.6, worn=0.25))
-                ts = np.linspace(0, 1, 15)
-                s.lathe([(max(0.004, wide * ((1 - t) ** 3 * 3.4 + 0.34 * (1 - t) ** 1.2 + 0.16 * (1 - t ** 4)) * (1 + 0.10 * math.sin(t * 21 + u))), top + (foot - top) * t) for t in ts], 14, (x, y, 0), wobble=0.05)
-            u += step * float(r.uniform(0.55, 1.45))
+    s.use(kit.hue("#8a6158", second="#5d3f45", mottle=0.25, grain=10, bump=0.6, worn=0.35))
+    u = -40.0
+    while u < 3660:
+        for k in range(int(r.integers(2, 6))):
+            at = u + float(r.uniform(-85, 85))
+            long = float(r.uniform(0.28, 0.62)) if k == 0 else float(r.uniform(0.07, 0.24))
+            x = (at - 1800) * ROOF / PANEL.focal
+            if abs(at - HOLE) > 300 and abs(x) < 7.4:
+                dripstone(s, x, ROOF + float(r.uniform(-0.05, 0.25)), under(float(lip(np.array([x, x]))[0])) + 0.02, long)
+        u += float(r.uniform(150, 400))
     unshadowed(kit.stand(s.mesh(), (0, 0, 0), index=THING), seen)
 
 
@@ -134,9 +172,9 @@ def crystals(p, near):
         lamps.light((x, y - 0.35, z + high * 0.55), 11 * high, "#ffa93e", 0.25)
         lamps.light((x, y + 0.45, z + high * 0.7), 9 * high, "#ff9a35", 0.25)
     for u, tall, seed in FAR:
-        away = 13.4
+        away = 13.2
         x, y, z = p.at(u, away)
-        if not near:
+        if near:
             kit.stand(cluster(seed, tall * away / PANEL.focal * 1.25, 6), (x, y, z), index=THING)
         lamps.light((x, y - 0.4, z + 0.35), 7, "#ffa93e", 0.2)
 
@@ -166,9 +204,10 @@ def daylight():
 def build(near):
     p = Place(PANEL, GROUND)
     if near:
-        lay_ground(PANEL, (2.8, 14.6), GROUND)
+        lay_ground(PANEL, (2.8, 14.7), GROUND)
         rubble(p)
     rock_wall(not near)
+    roof(not near)
     stalactites(not near)
     crystals(p, near)
     daylight()

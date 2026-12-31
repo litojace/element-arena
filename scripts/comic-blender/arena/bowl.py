@@ -14,7 +14,7 @@ from standing import Place, lay_ground, pebbles
 from stonework import column, coping, courses, mortar, trim
 
 from .ground import FOREGROUND, GROUND
-from .plan import DEEP, ROWS, TOP, bend, seat
+from .plan import DEEP, ROWS, TOP, WORDS, bend, seat
 from .views import PANEL
 
 WEST, EAST = -11.6, 11.6
@@ -60,10 +60,10 @@ def seats():
 
 
 def flags():
-    """Pennants on the rim, all blown one way."""
+    """Pennants on the rim, all blown one way, clear of a caption's words."""
     s = kit.Shape("rim-flags", 3)
     back, top = seat(ROWS - 1)
-    for i, x in enumerate((-8.2, -5.4, -2.7, 2.6, 5.3, 8.1)):
+    for i, x in enumerate((-8.6, -6.3, -WORDS - 0.6, WORDS, 6.0, 8.3)):
         y, z0 = bend(x) + back + 0.42, top + 0.18
         s.use(props.wood(2)).tube([(x, y, z0), (x, y, z0 + 0.62)], 0.020, 7)
         s.use(kit.painted("vale-gold", "#f2c14a", rough=0.35, metal=0.5, worn=0.4)).ball((x, y, z0 + 0.64), 0.036, n=2)
