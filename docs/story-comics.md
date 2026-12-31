@@ -301,9 +301,8 @@ shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
 that stays where it stands.
 
 A figure that needs more room round it than a champion does (a long cast
-shadow) says so in its guest's `room`: every still is painted on one sheet
-(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
-picture. A pet guest may take other `colors` than its look's
+shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
+is cut off its still. A pet guest may take other `colors` than its look's
 (`villagers.ts`). Where one guest stands in a panel more than once
 (Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
 among the panel's actors.

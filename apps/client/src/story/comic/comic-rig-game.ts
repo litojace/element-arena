@@ -244,17 +244,16 @@ export class ComicRigGame {
 
   /** (still-painter.ts.) The panel that plays has its small copies back, and
    *  a part that got an edge loses it before anyone else is drawn with it. */
-  private readonly atFullSize: AtFullSize = (figures, draw) => {
+  private readonly atFullSize: AtFullSize = (parts, edged, draw) => {
     const { altered } = this;
-    const own = new Map<string, { part: RigPart; edged: boolean }>();
-    for (const { rig, edged } of figures)
-      for (const part of rig.parts ?? [])
-        if (edged || altered.has(part.key)) own.set(part.key, { part, edged });
-    for (const { part } of own.values()) part.setShare(1);
+    const own = new Map<string, RigPart>();
+    for (const part of parts)
+      if (edged || altered.has(part.key)) own.set(part.key, part);
+    for (const part of own.values()) part.setShare(1);
     try {
       draw();
     } finally {
-      for (const [key, { edged }] of own)
+      for (const key of own.keys())
         if (edged) altered.add(key);
         else altered.delete(key);
       const { playing } = this;

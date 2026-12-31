@@ -13,7 +13,7 @@ import type { Mood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Arms } from "../comic-timing";
-import type { Room } from "../still-sheet";
+import type { Room } from "../figure-room";
 import type { Carried } from "./carried";
 import type { CrownPlace } from "./seeing-stars";
 import type { GlassesPlace } from "./sunglasses";

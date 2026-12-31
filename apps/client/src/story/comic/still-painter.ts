@@ -1,8 +1,8 @@
 /**
- * Paints the still picture of each pose a comic shows, off the screen: many
- * figures side by side on a sheet of its own (still-sheet.ts), each cut out
- * of it (cut-out.ts). The rig game's canvas is left alone, so a panel can
- * play while the pages after it are painted.
+ * Paints the still picture of each pose a comic shows, off the screen: one
+ * figure at a time on a canvas of its own, cut out of it (cut-out.ts). The
+ * rig game's canvas is left alone, so a panel can play while the pages after
+ * it are painted.
  */
 import type PhaserLib from "phaser";
 import {
@@ -16,10 +16,9 @@ import {
 } from "./comic-actors";
 import { roomOf } from "./cast";
 import { OWN_LOOK_ZOOM, type CastArt } from "./cast-art";
-import type { ComicRig } from "./cast/guest";
+import type { RigPart } from "./cast/guest";
 import { cutOut } from "./cut-out";
 import type { Pace } from "./pace";
-import { layOutStills, splitSheets } from "./still-sheet";
 
 /** A pose whose still didn't come out, by its key (poseKey). */
 export class PoseUnpainted extends Error {
@@ -34,20 +33,22 @@ export class PoseUnpainted extends Error {
 
 /** Phaser draws a camera marked so on `context`, not on the game's canvas
  *  (CanvasRenderer.render). */
-interface SheetCamera extends PhaserLib.Cameras.Scene2D.Camera {
+interface OffScreenCamera extends PhaserLib.Cameras.Scene2D.Camera {
   renderToTexture: true;
   context: CanvasRenderingContext2D;
 }
 
-/** Runs `draw` with these figures' parts drawn from all their pixels, as
- *  they were painted: a panel that plays shrinks them (RigPart.setShare). */
+/** Runs `draw` with a figure's `parts` drawn from all their pixels, as they
+ *  were painted: a panel that plays shrinks them (RigPart.setShare). `edged`:
+ *  the figure has its pen edge, which is in its parts. */
 export type AtFullSize = (
-  figures: readonly { rig: ComicRig; edged: boolean }[],
+  parts: readonly RigPart[],
+  edged: boolean,
   draw: () => void,
 ) => void;
 
 export class StillPainter {
-  private readonly sheet = document.createElement("canvas");
+  private readonly canvas = document.createElement("canvas");
   /** The own looks figures are measured by, painted so far. */
   private readonly own = new Map<string, PaintedPose>();
 
@@ -65,136 +66,85 @@ export class StillPainter {
     orders: readonly PoseOrder[],
     pace: Pace,
   ): Promise<Map<string, PaintedPose>> {
-    const { own } = this;
-    const { sizes } = this.art;
+    const { own, art, canvas } = this;
     const stills = new Map<string, PaintedPose>();
-    const ownLooks = uniquePoses(orders.filter(hasMoreOn).map(inOwnLook));
-    await this.paintSheets(
-      ownLooks.filter((o) => !own.has(poseKey(o))),
-      OWN_LOOK_ZOOM,
-      own,
-      pace,
-    );
-    // Those painted the same size, together. One look's figures share its art,
-    // and an edge is in the art: those with one, in sheets of their own.
-    for (const size of new Set(sizes.values()))
-      for (const edged of [undefined, true])
-        await this.paintSheets(
-          orders.filter((o) => sizes.get(o.who) === size && o.edged === edged),
-          size,
-          stills,
-          pace,
-        );
-    for (const o of orders)
+    for (const o of uniquePoses(orders.filter(hasMoreOn).map(inOwnLook)))
+      if (!own.has(poseKey(o)))
+        own.set(poseKey(o), await this.paintOne(o, OWN_LOOK_ZOOM, pace));
+    for (const o of orders) {
+      const still = await this.paintOne(o, art.sizes.get(o.who)!, pace);
       if (hasMoreOn(o)) {
         const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
-        Object.assign(stills.get(poseKey(o))!, { figure, stance });
+        Object.assign(still, { figure, stance });
       }
-    this.sheet.width = this.sheet.height = 0;
+      stills.set(poseKey(o), still);
+    }
+    canvas.width = canvas.height = 0;
     return stills;
   }
 
-  /** Poses painted `zoom` px a rig unit, `into` by their keys: a sheet at a
-   *  time, or, behind what plays, a pose at a time. */
-  private async paintSheets(
-    orders: readonly PoseOrder[],
+  /** One pose's picture, painted `zoom` px a rig unit. */
+  private async paintOne(
+    order: PoseOrder,
     zoom: number,
-    into: Map<string, PaintedPose>,
     pace: Pace,
-  ) {
-    for (const sheet of splitSheets(orders, roomOf, zoom))
-      for (let i = 0, n = 0; i < sheet.length; i += n) {
-        await pace.pause();
-        n = pace.waitedFor ? sheet.length : 1;
-        await this.paintSheet(sheet.slice(i, i + n), zoom, into, pace);
-      }
-  }
-
-  /** One sheet of poses, drawn at once: each one's picture by its key. */
-  private async paintSheet(
-    orders: readonly PoseOrder[],
-    zoom: number,
-    into: Map<string, PaintedPose>,
-    pace: Pace,
-  ) {
-    const { cells, width, height } = layOutStills(orders.map(roomOf));
+  ): Promise<PaintedPose> {
+    await pace.pause();
+    const { canvas } = this;
+    const room = roomOf(order);
     // (Setting a canvas's size also clears it.)
-    this.sheet.width = width * zoom;
-    this.sheet.height = height * zoom;
-    // Their rigs come and go before the panel that plays draws again.
-    this.withRigs(orders, (rigs, things) => {
-      orders.forEach((o, i) => {
-        const { x, y, left, top } = cells[i];
-        holdStill(rigs[i], o, x + left, y + top);
-      });
-      this.draw(things(), zoom);
-    });
-    for (const [i, o] of orders.entries()) {
-      await pace.pause();
-      try {
-        into.set(poseKey(o), cutOut(this.sheet, cells[i], zoom));
-      } catch (error) {
-        throw new PoseUnpainted(poseKey(o), error);
-      }
-    }
-  }
-
-  /** Runs `work` with a rig for each of `orders`, and the way to what they
-   *  have put in the scene, back to front; then they go. */
-  private withRigs(
-    orders: readonly PoseOrder[],
-    work: (
-      rigs: readonly ComicRig[],
-      things: () => PhaserLib.GameObjects.GameObject[],
-    ) => void,
-  ) {
-    const { children } = this.scene;
-    const playing = new Set(children.list);
-    const rigs = orders.map((o, i) => this.art.rig(o, i));
-    const things = () => {
-      children.depthSort();
-      // (As before each frame: the guests put their pieces in place on it.)
-      this.scene.events.emit(
-        this.Phaser.Scenes.Events.PRE_RENDER,
-        this.game.renderer,
-      );
-      return children.list.filter((thing) => !playing.has(thing));
-    };
+    canvas.width = (room.left + room.right) * zoom;
+    canvas.height = (room.top + room.bottom) * zoom;
+    // Its rig comes and goes before the panel that plays draws again.
+    const playing = new Set(this.scene.children.list);
+    const rig = this.art.rig(order, 0);
     try {
-      this.atFullSize(
-        orders.map((o, i) => ({ rig: rigs[i], edged: !!o.edged })),
-        () => work(rigs, things),
-      );
+      this.atFullSize(rig.parts ?? [], !!order.edged, () => {
+        holdStill(rig, order, room.left, room.top);
+        this.draw((thing) => !playing.has(thing), zoom);
+      });
     } finally {
-      for (const rig of rigs) rig.destroy();
+      rig.destroy();
+    }
+    try {
+      return cutOut(canvas, room, zoom);
+    } catch (error) {
+      throw new PoseUnpainted(poseKey(order), error);
     }
   }
 
-  /** Draw `things` on the sheet, as the game draws them on its canvas. */
-  private draw(things: PhaserLib.GameObjects.GameObject[], zoom: number) {
-    const { sheet, scene } = this;
-    const context = sheet.getContext("2d");
+  /** Draw what is in the scene and `wanted` on the canvas, as the game draws
+   *  a frame (Phaser.Scenes.Systems.render). */
+  private draw(
+    wanted: (thing: PhaserLib.GameObjects.GameObject) => boolean,
+    zoom: number,
+  ) {
+    const { canvas, scene, Phaser } = this;
+    const renderer = this.game
+      .renderer as PhaserLib.Renderer.Canvas.CanvasRenderer;
+    const context = canvas.getContext("2d");
     if (!context)
       throw new Error(
-        `still-painter: no 2D context for ${sheet.width}×${sheet.height} px`,
+        `still-painter: no 2D context for ${canvas.width}×${canvas.height} px`,
       );
-    const camera = new this.Phaser.Cameras.Scene2D.Camera(
+    const camera = new Phaser.Cameras.Scene2D.Camera(
       0,
       0,
-      sheet.width,
-      sheet.height,
-    ) as SheetCamera;
+      canvas.width,
+      canvas.height,
+    ) as OffScreenCamera;
     camera.setScene(scene, false);
     camera.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
     camera.setRoundPixels(scene.cameras.main.roundPixels);
     Object.assign(camera, { renderToTexture: true, context });
     (camera as unknown as { preRender(): void }).preRender();
-    const { renderer } = this.game;
-    (renderer as PhaserLib.Renderer.Canvas.CanvasRenderer).render(
-      scene,
-      things.filter((thing) => thing.willRender(camera)),
-      camera,
+    scene.children.depthSort();
+    // (The guests put their pieces in place on it.)
+    scene.events.emit(Phaser.Scenes.Events.PRE_RENDER, renderer);
+    const things = scene.children.list.filter(
+      (thing) => wanted(thing) && thing.willRender(camera),
     );
+    renderer.render(scene, things, camera);
     camera.destroy();
   }
 }
