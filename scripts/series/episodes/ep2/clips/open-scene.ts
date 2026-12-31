@@ -1,5 +1,6 @@
 /** In the page: a clip or a shot, frame by frame, in their order. */
 import { drawCaptions } from "../../../engine/captions";
+import { earsOff } from "../../../engine/ear-roots";
 import type { FontUrls } from "../../../engine/fonts";
 import { tailSeen } from "../../../engine/tail-faults";
 import { paintBurningNut } from "../cast/burning-nut";
@@ -100,6 +101,13 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     },
     /** Every shadow in the picture at `t`. */
     shadows: (t: number) => stands(t, stage.shadows).made,
+    /** The ears and horns off their heads at `t`. */
+    ears(t: number) {
+      const { shown } = stands(t, stage.shadows);
+      return shown.actors.flatMap(({ id }) =>
+        earsOff(actors.studio.figures, id),
+      );
+    },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
       const {
@@ -116,6 +124,9 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
           ...bare(c),
           ...tails!.drawn.flatMap((it) =>
             tailSeen(it).faults.map((fault) => `${it.who}'s tail: ${fault}`),
+          ),
+          ...shown.actors.flatMap(({ id }) =>
+            earsOff(actors.studio.figures, id),
           ),
           ...actors.lostHolds(shown.actors),
           ...actors.tippingBoxes(shown.actors),
