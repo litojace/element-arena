@@ -90,8 +90,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.takeIt": "我去送。",
   "story.ch1.acorn.bite": "……它咬人吗？",
   "story.ch1.acorn.headbutts": "不咬，不咬。它只撞人。",
-  "story.ch1.acorn.forThem":
-    "请亲手交到它蹄子里。那对角，孩子们画得可认真了。",
+  "story.ch1.acorn.forThem": "请亲手交到它蹄子里。那对角，孩子们画得可认真了。",
   "story.ch1.rule.stop": "慢着！这峡谷专吃爱逞能的。可别一个人进去。",
   "story.ch1.rule.show":
     "找个搭档，让我瞧瞧你们的配合。配合得好，就放你们过去。",

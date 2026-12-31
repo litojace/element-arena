@@ -28,8 +28,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.onYourNose": "你鼻子上有只袜子。",
   "story.ch7.opening.theSky": "天空怎么了？",
   "story.ch7.opening.onEverything": "这儿什么东西上都黏着袜子呢。",
-  "story.ch7.opening.notWeather":
-    "孩子，那可不是老天在打雷。是Fizz和Crackle。",
+  "story.ch7.opening.notWeather": "孩子，那可不是老天在打雷。是Fizz和Crackle。",
   "story.ch7.opening.oneEndEach":
     "它们是双子，最后一个音的守音兽。同一个音，一只抓一头。",
   "story.ch7.opening.arguing": "共鸣跑调以后，它俩就吵个没完。",

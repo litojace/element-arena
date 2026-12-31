@@ -323,7 +323,7 @@ const lines: Lines<typeof quips> = {
   "quips.pangrove.leafScales": "哎！我的鳞片是叶子，脆的。",
   "quips.pangrove.plates": "三片甲，零凹痕。",
   "quips.pangrove.tongue": "舌钩！嗖噜！又见面了。",
-  "quips.pangrove.seeMeDig": "想看我挖洞吗？我超会挖的。",
+  "quips.pangrove.seeMeDig": "想看我挖洞吗？我挖得可好了。",
   "quips.pangrove.leafMeAlone": "别戳啦，我正忙着叶务呢！",
   "quips.pangrove.leafing": "叶不容辞，冲啊！",
   "quips.pangrove.leafStorm": "落叶风暴！秋天到了，专门为你。",
