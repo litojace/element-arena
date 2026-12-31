@@ -34,7 +34,7 @@ import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { lit, onLayer, relight, rimLight } from "./shallows-light";
 import { NEAR_SIZE } from "./vale-ground";
 import { coliseum, farPlain, farRange, mesa } from "./vale-land";
-import { VALE_SET } from "./vale";
+import { VALE_BY_DAY } from "./vale";
 import { DUG_EARTH_SIZE, dugEarth } from "./dug-earth";
 import { HOLE_SIZE, hole } from "./hole";
 
@@ -191,8 +191,7 @@ const moonlit = (paint: (c: Ctx) => void) => (c: Ctx) =>
   });
 
 /** A picture of the day's Vale, by moonlight. */
-const byMoon = (name: keyof typeof VALE_SET.pictures) =>
-  moonlit(VALE_SET.pictures[name].paint);
+const byMoon = (name: keyof typeof VALE_BY_DAY) => moonlit(VALE_BY_DAY[name]);
 
 function mid(c: Ctx) {
   byMoon("vale-mid")(c);

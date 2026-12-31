@@ -1,7 +1,8 @@
 # Story comic scenery
 
-The story comic's backdrops (Stonewool Vale, chapter 1) are painted
-pictures, made the way the Lobby dens are
+The story comic's backdrops are painted pictures. Chapter 1's places are
+modeled and lit in Blender ("Modeled in Blender", below); the others are made
+the way the Lobby dens are
 ([lobby-dens.md](lobby-dens.md), "Painted when the game is built") and to
 the owner's ask of 18 Dec: "design cảnh vật xung quanh đẹp, thực tế và chi
 tiết hơn như cách m design DEN và khung cảnh phía sau cửa sổ".
@@ -49,6 +50,28 @@ comic opens, and keeps them for the next opening ("Memory", below). Nothing is f
 it plays. A picture that fails to load leaves its panel's paper and names
 itself in the console.
 
+## Modeled in Blender
+
+Chapter 1's places by day (owner's approval, 31 Dec) are modeled, lit and
+painted over by scripts, in the look of the trail maps
+([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
+place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
+how to make or change one. They ship under the names and sizes the painters
+used, so the backdrops, panels and foot lines read them the same way.
+
+`ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
+each place was made from: its own scripts and those of other places it
+borrows. `tests/unit/story-scenery-modeled.test.ts` fails when one has changed
+since. The kit they share (`paint_scene.py`, `panel_camera.py`,
+`scripts/trail-blender/`…) isn't in the hash: give it new options with a
+default and never change a default, so one chapter's work never asks another's
+places to render again.
+
+What stays with the painters: things that move or glow over a place
+(`vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`), small things people
+handle, and the Vale by night, which relights the old painting of the day
+(`VALE_BY_DAY` in `paint/vale.ts`).
+
 ## The pictures
 
 The painters draw in the frame's units (3600 × 900, `vale-frame.ts`); the
@@ -66,11 +89,9 @@ tall, a den's own 1 px a unit), the rest at 1.
 | `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
 | `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
-Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
-`canyon`, `columns`, `gate`, `heights`, `hollow`, `spire`, `square`, `well` and
-so on). What two painters must agree on (the Coliseum's wall and seats, the
-square's houses) is in a plan of its own they both read (`arena-plan.ts`,
-`square-plan.ts`): a painter never imports another place's painter.
+Chapter 1's other places. `painted/modeled.json` lists which are modeled. A
+painter never imports another place's painter: what two must agree on is in a
+file of its own they both read.
 
 | Picture                          | Saved at               | What                                                                                |
 | -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |

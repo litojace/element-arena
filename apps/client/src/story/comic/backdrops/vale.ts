@@ -1,5 +1,5 @@
 /**
- * Stonewool Vale by day (chapter 1; painted by scenery/paint/vale.ts):
+ * Stonewool Vale by day (chapter 1; scripts/comic-blender/trails_end):
  *
  * - far: the morning sky, the far range, the red mesas with their amber
  *   seams, the Coliseum small on the horizon with its gate shut; over it

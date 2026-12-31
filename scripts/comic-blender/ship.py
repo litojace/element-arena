@@ -1,13 +1,18 @@
 """Saves a painted place's layers as the comic's own pictures: their names,
-sizes and close-up copies, as the place's pictures.py lists them.
+sizes and close-up copies, as the place's pictures.py lists them, and notes
+what they were made from (made_from.py).
 
-  python ship.py <work folder> <place> <out folder> [--camera panel]
+  python ship.py <work folder> <place> [<out folder>] [--camera panel]
+
+Without an out folder they go into the game.
 """
 import argparse
 import importlib
 import os
 
 from PIL import Image, ImageDraw, ImageFilter
+
+import made_from
 
 SOFT_SIZE = (1440, 360)
 
@@ -60,7 +65,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
     a.add_argument("place")
-    a.add_argument("out")
+    a.add_argument("out", nargs="?", default=made_from.GAME)
     a.add_argument("--camera", default="panel")
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
@@ -89,6 +94,7 @@ def main():
         im = im.convert("RGB") if name in place.OPAQUE else im
         im.save(file, quality=quality, method=6, alpha_quality=60)  # its edges look the same as at 100, a tenth lighter
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
+    made_from.note(o.place, o.out)
 
 
 if __name__ == "__main__":

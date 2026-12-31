@@ -1,5 +1,6 @@
 /**
- * Every place's painted pictures. A new place is a painter file of its own
+ * Every place's painted pictures, but for those modeled in Blender
+ * (scripts/comic-blender). A new place is a painter file of its own
  * (`<id>.ts`) and one line here (docs/story-comics.md). Never loaded by the
  * game: it shows the pictures.
  */
@@ -25,15 +26,11 @@ import { SHALLOWS_NIGHT_SET } from "./shallows-night";
 import { SHALLOWS_PRACTICE_SET } from "./shallows-practice";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
 import { SHALLOWS_WRECK_SET } from "./shallows-wreck";
-import { ARENA_PILLAR_SET } from "./arena-pillar";
-import { ARENA_SET } from "./arena";
 import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
 import { CLUES_SET } from "./clues";
-import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
-import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
 import { DOZY_HEIGHTS_SET } from "./dozy-heights";
 import { HOLLOW_SET } from "./hollow";
@@ -53,20 +50,12 @@ import { KIOSK_SET } from "./festival-kiosk";
 import { FESTIVAL_THINGS_SET } from "./festival-things";
 import { PEAKS_SET } from "./peaks";
 import { SKY_TERRACE_SET } from "./sky-terrace";
-import { CROWD_SET } from "./crowd";
-import { DUSK_WELL_SET } from "./dusk-well";
 import { FINALE_GOODBYES_SET } from "./finale-goodbyes";
-import { GATE_SET } from "./gate";
-import { HEIGHTS_SET } from "./heights";
-import { HOLES_SET } from "./holes";
 import { LANDING_SET } from "./landing";
 import { PEBBLES_SET } from "./pebbles";
 import { PLAZA_EVENING_SET } from "./plaza-evening";
 import { RUBBLE_SET } from "./rubble";
 import { SEVEN_CARDS_SET } from "./seven-cards";
-import { SHUTTERS_SET } from "./shutters";
-import { SPIRE_VIEW_SET } from "./spire-view";
-import { SQUARE_SET } from "./square";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
@@ -80,6 +69,7 @@ import { DOJO_SET } from "./dojo";
 import { KINGFISHER_LENS_SET } from "./kingfisher-lens";
 import { LANCERS_COURT_SET } from "./lancers-court";
 import { LENS_CUSHION_SET } from "./lens-cushion";
+import { MEMORY_HAZE_SET } from "./memory-haze";
 import { MIRROR_GARDEN_SET } from "./mirror-garden";
 import { PHOTO_SHOOT_SET } from "./photo-shoot";
 import { PLAZA_NIGHT_SET } from "./plaza-night";
@@ -122,12 +112,10 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_NIGHT_SET,
   GARDENS_SET,
   SHALLOWS_THINGS_SET,
-  COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,
   HUM_SET,
   WELL_SET,
-  ARENA_SET,
   ROOTS_SET,
   ROOTS_COURT_SET,
   ROOTS_TUNNEL_SET,
@@ -137,7 +125,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   ROOTS_SEVEN_SET,
   ROOTS_THEN_SET,
   ROOTS_THINGS_SET,
-  SQUARE_SET,
   PLAZA_SET,
   DOZY_HEIGHTS_SET,
   CLUES_SET,
@@ -160,24 +147,15 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   INKPURR_SHAPE_SET,
   LUMIWICK_SHAPE_SET,
   PRISMELL_SHAPE_SET,
-  ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,
-  CANYON_SET,
   CARD_SET,
-  CROWD_SET,
-  DUSK_WELL_SET,
-  GATE_SET,
-  HEIGHTS_SET,
   FINALE_GOODBYES_SET,
-  HOLES_SET,
   LANDING_SET,
   PEBBLES_SET,
   PLAZA_EVENING_SET,
   RUBBLE_SET,
   SEVEN_CARDS_SET,
-  SHUTTERS_SET,
-  SPIRE_VIEW_SET,
   ATRIUM_DOORS_SET,
   ATRIUM_FRONT_SET,
   ATRIUM_NIGHT_SET,
@@ -186,6 +164,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   KINGFISHER_LENS_SET,
   LANCERS_COURT_SET,
   LENS_CUSHION_SET,
+  MEMORY_HAZE_SET,
   MIRROR_GARDEN_SET,
   PHOTO_SHOOT_SET,
   PLAZA_NIGHT_SET,

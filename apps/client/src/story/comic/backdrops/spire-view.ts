@@ -1,5 +1,5 @@
 /**
- * The camp's far side, the Spire on the horizon (scenery/paint/spire-view.ts).
+ * The camp's far side, the Spire on the horizon (scripts/comic-blender/spire_view).
  *
  * The cast stands at 13 to 15, a second row at 21, this side of the fence.
  */

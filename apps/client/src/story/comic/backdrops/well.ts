@@ -1,8 +1,8 @@
 /**
  * Pillarfoot's well from over its rim, dry and brimming
- * (scenery/paint/well.ts). Its near piece is the well itself, in front of
+ * (scripts/comic-blender/well). Its near piece is the well itself, in front of
  * whoever stands behind it and leans over. And the well
- * at dusk, seen from the road (scenery/paint/dusk-well.ts).
+ * at dusk, seen from the road (scripts/comic-blender/dusk_well).
  *
  * By day it is seen from above: whoever leans over the rim stands behind it,
  * feet hidden, at 30 and up. At dusk the cast stands on the road, at 15 to

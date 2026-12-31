@@ -2,7 +2,8 @@
 
 Learned on chapter 1, for whoever does the next place. The code is in
 `scripts/comic-blender/`; what each option means is in the file it is read
-from. The states of chapter 1 are in [CHAPTER-1.md](CHAPTER-1.md).
+from. How the pictures reach the game: [story-scenery.md](../../story-scenery.md),
+"Modeled in Blender".
 
 ## 1. Setup from an empty container
 
@@ -38,10 +39,11 @@ Blender itself is not needed; `bpy` is the whole of it.
 5. **The full picture** (5 to 12 minutes a layer; grass is the slow part):
    `render.py <work> <place> mid --scale 1.6 --samples 16`
 6. **Paint**: `paint_scene.py <work> <place> --layers far,mid` (under a minute).
-7. **Ship**: `ship.py <work> <place> scripts/comic-blender/painted`. Names and
-   sizes are today's, so the game's code needs no change.
-8. **Look in the real panel**: `look/panel.spec.ts`, whose top says how. It
-   hands the page the new pictures; the game's files stay as they are.
+7. **Ship to a folder of your own**: `ship.py <work> <place> <drafts>`. Names
+   and sizes are today's, so the game's code needs no change.
+8. **Look in the real panel**: `PAINTED=<drafts>` with `look/panel.spec.ts`,
+   whose top says how. It hands the page the new pictures; the game's files
+   stay as they are.
    `MOMENTS` takes many seconds of one comic in one play (1 to 2 minutes a
    comic and size). Put today's above the new one, at the same second.
 
@@ -56,6 +58,10 @@ Blender itself is not needed; `bpy` is the whole of it.
 
 `trails_end/` is the full example with every layer, `gate/` one with moving
 parts, `well/` one with its own camera.
+
+9. **Into the game, once approved**: `ship.py <work> <place>`, take the place's
+   painter out of `scenery/paint/` with what only it used, and run
+   `scripts/story-windows/paint.py` if the chapter's card shows the place.
 
 ## 3. The numbers behind the look
 
