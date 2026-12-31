@@ -1,8 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { hash, type G } from "../fx-kits";
-import { FRONT, HEAP } from "./cloud-shapes";
-import { stormCloud } from "./storm-cloud";
 
 /**
  * Thunderstorm's cloud: heaped billows lit from the upper left, a flat dark
@@ -52,17 +50,10 @@ export interface CloudLook {
   apart: number;
   alpha: number;
   time: number;
-  /** Every small billow and shred, or only the large ones (Low). */
-  rich?: boolean;
-  /** Where along it its lightning is, 1 its half width. */
-  root?: number;
 }
 
 /** The cloud with the middle of its flat base at (x, y). */
 export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
-  // PROTOTYPE, until the owner picks: ?cloud=A or B.
-  const trial = { A: HEAP, B: FRONT }[(globalThis as any).__cloud as string];
-  if (trial) return stormCloud(g, x, y, look, trial);
   const { wide, heap, charge, apart, alpha, time } = look;
   if (alpha <= 0.01 || heap <= 0) return;
   const spread = 0.55 + 0.45 * heap;

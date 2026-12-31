@@ -30,6 +30,7 @@ import {
   type Piece,
   type Pt,
 } from "./lightning";
+import { ROOT, stormCloud, type Fog } from "./storm-cloud";
 import { thundercloud } from "./thundercloud";
 
 /**
@@ -81,6 +82,16 @@ const FOOT = 12;
  */
 const BURNS = 0.5,
   STAYS = 1.5;
+
+/** The cloud over whoever stands at `floor`: today's, or a trial (A, B). */
+function hang(fx: Fx, floor: number, x: number, sky: number, look: Fog) {
+  const layer = fx.stand(floor),
+    trial = ({ A: "heap", B: "front" } as const)[
+      (globalThis as { __cloud?: "A" | "B" }).__cloud!
+    ];
+  if (trial) stormCloud(fx, trial, x, sky, layer.depth, look);
+  else thundercloud(layer, x, sky, look);
+}
 
 // ───────────── The storm: one cloud from the cast to the last bolt ─────────────
 interface Storm {
@@ -160,14 +171,13 @@ function float(scene: Phaser.Scene, storm: Storm) {
     storm.y += (storm.to.y - storm.y) * pull;
     storm.charge *= Math.exp(-dt / 260);
     storm.root += (storm.next - storm.root) * (1 - Math.exp(-dt / 90));
-    thundercloud(fx.stand(storm.y), storm.x, skyAt(scene, storm.y), {
+    hang(fx, storm.y, storm.x, skyAt(scene, storm.y), {
       wide: CLOUD,
       heap: GATHERED + (1 - GATHERED) * ease(Math.min(1, age / 420)),
       charge: storm.charge,
       apart: 1 - left,
       alpha: 0.94,
       time: fx.reduced ? 0 : fx.time,
-      rich: fx.lavish || fx.reduced,
       root: storm.root,
     });
     if (fx.lavish)
@@ -328,8 +338,7 @@ function putBurn(
 }
 
 /** Which side of the cloud its `nth` bolt leaves, and how far out. */
-const sideOf = (nth: number) => (nth % 2 ? 1 : -1),
-  ROOT = 0.36;
+const sideOf = (nth: number) => (nth % 2 ? 1 : -1);
 
 /** One strike: the bolt stands and cools, the flower burns into the floor. */
 function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
@@ -546,14 +555,13 @@ function windup(
   const fx = fxFor(g.scene),
     sky = skyAt(g.scene, y);
   statics(fx, { x, y }, color, k);
-  thundercloud(fx.stand(y), x, sky, {
+  hang(fx, y, x, sky, {
     wide: CLOUD,
     heap: GATHERED * ease(k),
     charge: k * 0.6,
     apart: 0.5 * (1 - k),
     alpha: 0.94 * smoothstep(0, 0.5, k),
     time: fx.reduced ? 0 : now,
-    rich: fx.lavish || fx.reduced,
   });
   fx.glow(x, y - 30, 22 + k * 24, color, 0.3 + k * 0.4);
 }

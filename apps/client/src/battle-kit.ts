@@ -14,6 +14,7 @@ export { ResultsStage } from "./results/stage/stage";
 export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
 export { queueFireSheets } from "./fire/fire-sheet";
+export { queueStormFog } from "./ultimate-fx/storm-fog/sheet";
 export { prepareFightFire } from "./fire/fight-fire";
 export { prepareBossSkills } from "./boss-skills/draw";
 export { drawnAnew } from "./boss-skills/switch";
