@@ -1,6 +1,6 @@
 {
   "arena": {
-    "inputs": "a5fdf1215504cd1aa5cc2c12b6ec937c009ca44d5deceaed4b45eee0bc3ff5ad",
+    "inputs": "dbfd0f947bc7bf53b9e9c6da257d5827014ce1f8799e47af230e349808ed5219",
     "scripts": [
       "scripts/comic-blender/arena/__init__.py",
       "scripts/comic-blender/arena/air.py",
@@ -23,7 +23,7 @@
     ]
   },
   "camp": {
-    "inputs": "59933d3e458e6c9d6357217f162841975d2b8c07d4d75c5bc6a0195ff9306d5e",
+    "inputs": "7e634c3dc73c9ae312523b4d90c5b9a083170c8b092c27a74826ee0ba80ffc21",
     "scripts": [
       "scripts/comic-blender/camp/__init__.py",
       "scripts/comic-blender/camp/air.py",
@@ -42,7 +42,7 @@
     ]
   },
   "canyon": {
-    "inputs": "936c052ea3e00dac8e02dedc312cd7d820f746d8854f9dabc8a53b5f1896c6ea",
+    "inputs": "1d5909aa2234073805ddefb445d105729d564c28d8e317073a46645cea31fd06",
     "scripts": [
       "scripts/comic-blender/canyon/__init__.py",
       "scripts/comic-blender/canyon/air.py",
@@ -58,7 +58,7 @@
     ]
   },
   "column_top": {
-    "inputs": "a44e78802312a5199f4afae6745757be67ac00129c3a18a32b1e38abf142d624",
+    "inputs": "5031e028a75115ac66f7217933ce8f40e95ed1beb0be0a8f5a1b4e488effb619",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/column_top/__init__.py",
@@ -74,7 +74,7 @@
     ]
   },
   "columns": {
-    "inputs": "8f67367feee045f7b6b4a07cc13ce74b13ee1cc2ecbca08d3917f4e37a7d12fd",
+    "inputs": "d14d5240917160996f95b11c8d3965c95b4e8eb88975eb44112f99ba52311506",
     "scripts": [
       "scripts/comic-blender/columns/__init__.py",
       "scripts/comic-blender/columns/air.py",
@@ -111,7 +111,7 @@
     ]
   },
   "gate": {
-    "inputs": "f2c27cbfe0abc16aacee879aee01a19eac58e3f5894d3832e8326d3673450baa",
+    "inputs": "a86deaf831d638fa852ca4428efd798186d4ebbbedf15a94db8085ffdd2511d2",
     "scripts": [
       "scripts/comic-blender/gate/__init__.py",
       "scripts/comic-blender/gate/air.py",
@@ -131,7 +131,7 @@
     ]
   },
   "hollow": {
-    "inputs": "898090f2b51508190f64e4e1280a3486624159a862a881ac376b8fb8f7c25fa3",
+    "inputs": "ce9c629f67571f1de26b7ea69eb1f36509104b002757cb46b422cccb2f553023",
     "scripts": [
       "scripts/comic-blender/canyon/walls.py",
       "scripts/comic-blender/hollow/__init__.py",
@@ -149,7 +149,7 @@
     ]
   },
   "spire_view": {
-    "inputs": "12fe0bcd620c18df2267deef8a31e4b78c065246205d8cb126ce17dede7213ad",
+    "inputs": "a5cfcb9c5903865727ca2dcf08727833a9c3eca0e910fe2df06b3aade4b37c01",
     "scripts": [
       "scripts/comic-blender/camp/things.py",
       "scripts/comic-blender/spire_view/__init__.py",
@@ -167,7 +167,7 @@
     ]
   },
   "square": {
-    "inputs": "cfb982160be22116cbd1962ffb7ecb3849f54bb0957b2601725fa40a63961b87",
+    "inputs": "25c99c37ff87db99f8a8b5f28219d465274f5a6dc2436a2008a8ccd4f7e05f01",
     "scripts": [
       "scripts/comic-blender/square/__init__.py",
       "scripts/comic-blender/square/air.py",
@@ -192,7 +192,7 @@
     ]
   },
   "stage_props": {
-    "inputs": "e9a4c271b40cc0e0ccb0f5eb2dfbd292f4dbda522e1deca9d2e0eb6dca63f22d",
+    "inputs": "7e8f5198afb039d35281e499ce2305700a771c2b497026c3095b3d609a32d941",
     "scripts": [
       "scripts/comic-blender/arena/plan.py",
       "scripts/comic-blender/arena/views.py",
@@ -219,11 +219,11 @@
     ]
   },
   "trails_end": {
-    "inputs": "69cdd86eaf257d99f3707d5c3e8a55b3e970021f23883fd85eca56c70f2d4cdc",
+    "inputs": "b50ecffbcb4991185254b10170aa5fcbfc480bafe0e3283b1258add533bcee7e",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
-      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py",
       "scripts/comic-blender/trails_end/far.py",
       "scripts/comic-blender/trails_end/ground.py",
       "scripts/comic-blender/trails_end/hole.py",
@@ -244,7 +244,7 @@
     ]
   },
   "well": {
-    "inputs": "f95256fb69797e559be2e3479ea1902cb713384e5173b9c5d369e3610db86873",
+    "inputs": "3f7e3342589cdffb0e9a4e2be569bc92967d2d2a158ac8461c5a068fb65e000d",
     "scripts": [
       "scripts/comic-blender/arena/air.py",
       "scripts/comic-blender/trails_end/air.py",

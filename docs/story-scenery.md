@@ -81,7 +81,7 @@ tall, a den's own 1 px a unit), the rest at 1.
 | Picture        | Saved at   | What                                                                                   |
 | -------------- | ---------- | -------------------------------------------------------------------------------------- |
 | `vale-far`     | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
-| `vale-clouds`  | 2880 × 360 | the cotton clouds, over the sky's top half; drift                                      |
+| `vale-clouds`  | 2880 × 360 | the soft clouds, heaps of fog, over the sky's top half; drift                          |
 | `vale-birds`   | 260 × 120  | a few birds; glide across and fade                                                     |
 | `vale-mid`     | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
 | `vale-near`    | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
