@@ -12,6 +12,7 @@ from kinds import LITTLE, THING
 
 from .. import palette as P
 from . import growing, joinery, tiles
+from .woodstore import woodstore
 
 DEEP, FOOT = 0.92, 12 / UP          # front to back; the stone foot
 EAVE, SIDE = 0.13, 0.12             # how far the roof reaches out
@@ -42,6 +43,7 @@ def house(key, place):
     _roof(s, wide, tall, skin)
     _gable(s, way_in if len(windows) == 2 else windows[0][0], tall, look, skin)
     _chimney(s, wide / 2 - HIP - 0.13, *CHIMNEY)
+    woodstore(s, wide, skin)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     _green(wide, tall, windows, way_in, look["sd"])
 

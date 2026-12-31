@@ -55,7 +55,7 @@ GREENS = {
     "willow": ("#a3cf78", "#c1e088", "#e4f3aa"),
     "mint": ("#3f9f86", "#86d6b0", "#dcfbdc"),
     "autumn": ("#f08a3c", "#ffc05c", "#ffeca4"),
-    "blossom": ("#ff9fb0", "#ffc6cc", "#fff1ec"),   # a cherry by the pond, where the sky's blue is on it
+    "blossom": ("#ffabb9", "#ffced3", "#fff4ef"),   # a cherry by the pond, where the sky's blue is on it
     "cherry": ("#ff94b8", "#ffbcd2", "#ffeef3"),
 }
 BARK, BARK_DARK, BIRCH = "#a5744c", "#573722", "#e3dccd"

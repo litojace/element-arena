@@ -84,11 +84,13 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
 
 ## Judge it
 
-`scripts/plaza-look/corner.spec.ts` shows one corner with six champions
-walking, by day, at night, on Low and with Reduce motion (`LOOK=corner`),
-films it (`corner-clip`) and lays over it what the game holds solid and where
-a tap acts (`solid`). `PERF_CROWD=24 LOOK=perf` measures a busy Plaza on a
-slowed CPU: compare two runs from the same machine, never with a phone.
+`scripts/plaza-look/corner.spec.ts` shows two places with six champions
+walking, by day, at night, on Low and with Reduce motion: the corner by the
+fountain (`LOOK=corner`) and the houses over the track (`LOOK=houses`). It
+films them (`corner-clip`, `houses-clip`) and lays over them what the game
+holds solid and where a tap acts (`solid`, `houses-solid`).
+`PERF_CROWD=24 LOOK=perf` measures a busy Plaza on a slowed CPU: compare two
+runs from the same machine, never with a phone.
 
 `scripts/plaza-look/stand_out.py` measures how far the ground's colors are
 from the champion closest to them, for grass, path, square and track (the

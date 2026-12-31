@@ -165,14 +165,15 @@ async function open(
   return page;
 }
 
-async function shot(page: Page, name: string, tod = 0.42) {
+async function shot(page: Page, place: Place, name: string, tod = 0.42) {
   await page.evaluate((t) => (window as any).__plaza.setTod(t), tod);
   await page.waitForTimeout(1000);
-  await page.screenshot({ path: `${OUT}/${name}.png` });
+  await page.screenshot({ path: `${OUT}/${place}/${name}.png` });
 }
 
 test.beforeAll(() => {
-  mkdirSync(OUT, { recursive: true });
+  for (const place of Object.keys(PLACES))
+    mkdirSync(`${OUT}/${place}`, { recursive: true });
 });
 
 for (const place of Object.keys(PLACES) as Place[]) {
@@ -181,10 +182,10 @@ for (const place of Object.keys(PLACES) as Place[]) {
       test.skip(!SETS.includes(place));
       const page = await open(browser, place, size),
         name = `${size.width}x${size.height}`;
-      await shot(page, `day-${name}`);
+      await shot(page, place, `day-${name}`);
       if (size === PHONE) {
-        await shot(page, `golden-${name}`, 0.73);
-        await shot(page, `night-${name}`, 0.02);
+        await shot(page, place, `golden-${name}`, 0.73);
+        await shot(page, place, `night-${name}`, 0.02);
       }
       await page.context().close();
     });
@@ -197,7 +198,7 @@ for (const place of Object.keys(PLACES) as Place[]) {
     test(`${place} ${name}`, async ({ browser }) => {
       test.skip(!SETS.includes(place));
       const page = await open(browser, place, PHONE, settings);
-      await shot(page, `${name}-844x390`);
+      await shot(page, place, `${name}-844x390`);
       await page.context().close();
     });
 
@@ -206,7 +207,7 @@ for (const place of Object.keys(PLACES) as Place[]) {
     const page = await open(browser, place, SIZES[3]);
     await drawSolid(page);
     await page.screenshot({
-      path: `${OUT}/${PLACES[place].solid}-1440x900.png`,
+      path: `${OUT}/${place}/solid-1440x900.png`,
     });
     await page.context().close();
   });
@@ -216,7 +217,7 @@ for (const place of Object.keys(PLACES) as Place[]) {
     const page = await open(browser, place, PHONE);
     await record(
       page,
-      `${OUT}/${place}-clip`,
+      `${OUT}/${place}/clip`,
       { width: 1688, height: 780 },
       () => page.waitForTimeout(8000),
     );

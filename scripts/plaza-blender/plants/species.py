@@ -74,11 +74,22 @@ def fruit_crown(r):
     return parts + ring(r, 5, (0.25, 0.35), (0.44, 0.60), (0.17, 0.23), 0.74) + ring(r, 2, (0.14, 0.22), (0.62, 0.72), (0.17, 0.21), 0.74)
 
 
+# Which way each bundle hangs (degrees, -90 toward us), how far out, how high
+# and how thick it is.
+WILLOW_BUNDLES = (
+    (-170, 0.37, 0.53, 0.075), (-137, 0.31, 0.66, 0.060), (-112, 0.27, 0.77, 0.045), (-52, 0.30, 0.58, 0.070),
+    (-14, 0.38, 0.68, 0.060), (12, 0.35, 0.50, 0.075), (70, 0.22, 0.70, 0.080), (115, 0.24, 0.62, 0.080), (160, 0.34, 0.70, 0.070),
+)
+
+
 def willow_crown(r):
-    """A dome high up, from which its twigs hang."""
-    parts = [(r.uniform(-0.05, 0.05), 0, 0.88, 0.21, 0.19, 0.11)] + ring(r, 5, (0.17, 0.23), (0.76, 0.83), (0.12, 0.15), 0.62)
-    # Its strands hang in bundles, long and short, and part between them.
-    return parts + ring(r, 8, (0.31, 0.40), (0.50, 0.72), (0.055, 0.10), 0.95)
+    """A dome high up, from which its twigs hang. Its strands hang in
+    bundles, long and short, and part in front, where the trunk shows."""
+    parts = [(r.uniform(-0.05, 0.05), 0, 0.88, 0.21, 0.19, 0.11)] + ring(r, 5, (0.17, 0.23), (0.78, 0.84), (0.12, 0.15), 0.62)
+    for turn, out, high, wide in WILLOW_BUNDLES:
+        a = math.radians(turn + r.uniform(-7, 7))
+        parts.append((out * math.cos(a), out * math.sin(a), high + r.uniform(-0.02, 0.02), wide, wide, wide * 1.3))
+    return parts
 
 
 def fir_crown(r):
