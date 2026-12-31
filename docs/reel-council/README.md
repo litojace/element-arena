@@ -71,3 +71,5 @@ changed until it opens, or dropped.
 - [Round 1, 30 December 2026](ideas-2026-12-30.md)
 - Round 2, 30 December 2026: [the 2.0 trailer](trailer-2-0.md) and [the long PvP
   films](long-pvp-2026-12-30.md)
+- Round 3, 31 December 2026: [two small stories in the
+  Plaza](plaza-lobby-2026-12-31.md)
