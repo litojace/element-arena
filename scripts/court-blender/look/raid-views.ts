@@ -12,6 +12,8 @@ export interface RaidView {
   still: boolean;
   /** The attack the boss has just begun, as the server names it. */
   attack?: string;
+  /** The chapter the boss is in, its health to match (1 where not said). */
+  chapter?: 2 | 3;
   /** The last chapter at Peril 3, this many seconds in: Cragmuff's ring closes. */
   closing?: number;
 }
@@ -118,4 +120,20 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     still: true,
     closing: 85,
   },
+  // The raid on, in its later chapters.
+  ...Object.fromEntries(
+    ([2, 3] as const).map((chapter) => [
+      `chapter${chapter}`,
+      {
+        raiders: [
+          [640, 600],
+          [720, 700],
+        ],
+        boss: [1000, 470],
+        ticks: 100,
+        still: false,
+        chapter,
+      },
+    ]),
+  ),
 };

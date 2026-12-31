@@ -7,7 +7,8 @@
  *     VIEWS=middle,fight npx playwright test --config scripts/court-blender/look/playwright.config.ts raid.spec
  *
  * CLIP=5 also plays that many seconds on from each view, a JPEG a tick, and
- * HEROES=voltkit,lumoth plays with other champions.
+ * HEROES=voltkit,lumoth plays with other champions. MOTION=reduced asks for less
+ * motion, ISLAND=1 gives the screen an iPhone's insets.
  */
 import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -20,6 +21,7 @@ import {
   stepFight,
   type ReplayedFight,
 } from "../../../tests/visual/replayed-fight";
+import { ISLAND, setInsets } from "../../../tests/visual/ui-measure";
 import { film } from "./film";
 import { RAID_VIEWS, type RaidView } from "./raid-views";
 import { screenOf } from "./screens";
@@ -43,6 +45,10 @@ const place = (view: RaidView) => {
   Object.assign(boss, { x: view.boss[0], y: view.boss[1], vx: 0, vy: 0 });
   for (const i of view.broken ?? []) a.raid.pillars[i].broken = true;
   if (view.still) a.nextAttack = a.time + 1e6;
+  if (view.chapter) {
+    a.raid.phase = view.chapter;
+    boss.hp = boss.maxHp * (view.chapter === 2 ? 0.6 : 0.28);
+  }
   if (view.closing !== undefined) {
     Object.assign(a.raid, { peril: 3, phase: 3 });
     a.phaseElapsed = view.closing;
@@ -63,10 +69,15 @@ for (const size of SIZES)
           `VIEWS=${name}: known are ${Object.keys(RAID_VIEWS).join(", ")}`,
         );
       const page: Page = await replayPage(browser, LEVEL, {
-        screen: screenOf(size),
+        screen: {
+          ...screenOf(size),
+          reducedMotion:
+            process.env.MOTION === "reduced" ? "reduce" : "no-preference",
+        },
       });
       await page.clock.install();
       await openHub(page);
+      if (process.env.ISLAND) await setInsets(page, ISLAND);
       await startFight(page, {
         mode: "raid",
         boss: BOSS,
