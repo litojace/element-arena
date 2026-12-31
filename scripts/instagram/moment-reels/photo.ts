@@ -104,10 +104,11 @@ export function windowOf({ print, close }: Photo): Print {
   };
 }
 
-/** Each tag of a close photo, 0 to 1; they leave with it. */
+/** Each tag of a close photo, 0 to 1. They are gone before the card has moved
+ * far: its fighters slide out from under them. */
 export const tagsAt = ({ print, close, since = 0 }: Photo) =>
   (close?.tags ?? []).map(({ at }) =>
-    Math.max(0, Math.min(1, (since - at) / TAG_COMES, 2 * print - 1)),
+    Math.max(0, Math.min(1, (since - at) / TAG_COMES, 4 * print - 3)),
   );
 
 /** Where a box of the filmed frame is on the photo, tilt and all. */

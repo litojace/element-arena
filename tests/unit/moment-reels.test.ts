@@ -299,6 +299,14 @@ describe("a close photo", () => {
       });
     },
   );
+  it.each(closes)(
+    "$name at $photo: its words are gone before the card moves off from under them",
+    (piece) => {
+      for (const photo of photos(shownFrames([piece])))
+        if (photo.print < 0.75 && photo.since! > 1)
+          expect(tagsAt(photo).every((k) => k === 0)).toBe(true);
+    },
+  );
   it("points at its tip", () => {
     const d = arrowPath({ from: [0, 0], to: [100, 0] });
     expect(d).toMatch(/^M0 0 Q50\.0 -22\.0 100 0 /);
