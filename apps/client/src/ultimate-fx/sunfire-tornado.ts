@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { smoothstep } from "../animation/fade-curves";
 import { FIRE } from "../fire/tones";
-import type { Fx } from "../fx-engine";
+import { STAND_STEP, type Fx } from "../fx-engine";
 import { TAU, ease } from "../fx-kits";
 import { standHidingNoOne } from "./fighter-spots";
 import { fireDrake, type DrakePath } from "./fire-drake";
@@ -171,13 +171,14 @@ export function sunfireTornado(
     stands = standHidingNoOne(fx.fighters(), foot, {
       ...{ left: x - half, right: x + half, top, bottom: foot - end },
     }),
-    g = fx.stand(stands),
+    before = fx.stand(stands),
+    behind = fx.stand(stands - STAND_STEP),
     size = (DRAKE * r) / 90,
     // Held still, it must not turn as the view moves.
     seen = fx.reduced
       ? SEEN.still
       : Math.min(SEEN.most, Math.max(SEEN.least, foot - top - SEEN.under));
-  fireTornado(fx, g, {
+  fireTornado(fx, behind, before, {
     ...{ shape: HEAVY, x, foot, r, top, seed: id, tones: FIRE, ...how },
     tip: end,
     before: (seconds) =>
@@ -188,7 +189,10 @@ export function sunfireTornado(
       there: drake.seen,
       draw: (f, side) =>
         fireDrake(
-          ...([g, roundFunnel(f, r, size)] as const),
+          ...([
+            side === "before" ? before : behind,
+            roundFunnel(f, r, size),
+          ] as const),
           ...([(drake.climbed * seen) / CLIMB, side, size] as const),
           ...([drake.seen, !fx.lavish] as const),
         ),

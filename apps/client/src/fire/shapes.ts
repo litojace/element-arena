@@ -74,8 +74,9 @@ export const BEATS = 10,
 /** Fire that streams back from what flies: how far its round head reaches from
  * its foot, and how far its longest tongue streams (px). */
 export const TAIL = { head: 17, long: 78 };
-/** A column of fire: half its width, and how long until it repeats (px). */
-export const COLUMN = { half: 40, lap: 200 };
+/** Fire that winds up round a funnel: half its width, and how long until it
+ * repeats (px); a little of it is painted over at both ends. */
+export const WOUND = { half: 40, lap: 200, over: 2 };
 /** A breath of fire seen from above, blown up the picture from its foot: how far
  * it goes, and how far to each side (radians). */
 export const BREATH = { reach: 200, spread: 0.72 };

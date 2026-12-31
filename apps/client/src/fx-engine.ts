@@ -4,6 +4,7 @@ import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
+import { FxStrips, type StripPlace } from "./battle/fx-strips";
 import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { FloorMarks } from "./floor-marks/floor-marks";
@@ -271,6 +272,7 @@ export class Fx {
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
   private readonly pictures: FxPictures;
+  private readonly strips: FxStrips;
   private readonly particles: Particle[] = [];
   private readonly marks = new FloorMarks();
   private readonly lastEmit = new Map<string | number, number>();
@@ -318,6 +320,7 @@ export class Fx {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.pictures = new FxPictures(scene);
+    this.strips = new FxStrips(scene);
     makeTextures(scene);
     this.markLayer = battleCurves(scene.add.graphics()).setDepth(-5);
     this.floor = battleCurves(scene.add.graphics())
@@ -384,6 +387,7 @@ export class Fx {
     this.usedFloor = 0;
     this.usedSoft = 0;
     this.pictures.begin();
+    this.strips.begin();
     this.work = emptyWork();
     this.decorArea = 0;
     this.decor.length = 0;
@@ -593,6 +597,7 @@ export class Fx {
     for (let i = this.usedSoft; i < this.softs.length; i++)
       this.softs[i].setVisible(false);
     this.pictures.end();
+    this.strips.end();
     this.publishStats(this.elapsed);
   }
 
@@ -613,12 +618,13 @@ export class Fx {
    * Its sprites, kept and used again: as many as its fullest frame needed,
    * shown or hidden. A count of what effects leave behind skips them.
    */
-  get pooled(): readonly Phaser.GameObjects.Image[] {
+  get pooled(): readonly Phaser.GameObjects.GameObject[] {
     return [
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
       ...this.pictures.images,
+      ...this.strips.strips,
     ];
   }
 
@@ -633,7 +639,7 @@ export class Fx {
       w = this.work;
     w.essentialCover *= toScreens;
     w.softCover *= toScreens;
-    w.pictureCover = this.pictures.area * toScreens;
+    w.pictureCover = (this.pictures.area + this.strips.area) * toScreens;
     w.particles = this.particles.length;
     // Fit this frame's decorative glows into what the budget leaves after
     // the essential ones (at least a quarter of it), like a compressor: at
@@ -694,6 +700,7 @@ export class Fx {
     ])
       o.destroy();
     this.pictures.destroy();
+    this.strips.destroy();
     instances.delete(this.scene);
   }
 
@@ -767,6 +774,15 @@ export class Fx {
   /** Makes the pictures a fight will need, behind the loading screen. */
   preparePictures(count: number) {
     this.pictures.prepare(count);
+  }
+
+  /** And the strips. */
+  prepareStrips(count: number) {
+    this.strips.prepare(count);
+  }
+  /** A painted picture bent to a shape, this frame. */
+  strip(place: StripPlace) {
+    this.strips.draw(place);
   }
 
   /** A painted picture (sculpted rock, water) this frame. */
