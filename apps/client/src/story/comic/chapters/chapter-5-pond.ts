@@ -287,7 +287,7 @@ const canYou: ComicPanel = {
       pose: "idle",
       facing: "down",
       glasses: { pair: "gold", slipped: 0.5 },
-      spot: { x: 46, bottom: 14, height: 40 },
+      spot: { x: 46, bottom: 14, height: 48 },
     },
     {
       who: "you",
