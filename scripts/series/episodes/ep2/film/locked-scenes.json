@@ -9,6 +9,14 @@
     "yes": "2026-12-30"
   },
   {
+    "scene": 2,
+    "commit": "66319eb0d5e7d636d65b5a222a70084dfe556b38",
+    "video": "scene-02.mp4",
+    "frames": 608,
+    "plan": "3e53a1c37392b590",
+    "sha256": "4e009e903987bce763329bcafb816d0d20aaf4799af304673fba68ebdab7ee83"
+  },
+  {
     "scene": 3,
     "commit": "b22976de9db8c59283f651b3bab74d21f44c7b8a",
     "video": "scene-03.mp4",
@@ -23,6 +31,14 @@
     "frames": 371,
     "plan": "6a922b9f4e094754",
     "sha256": "1895dbc02893bc2fdd3c9f8f80f50ddb53758b27c481ea971f0a4dc41ed728ab"
+  },
+  {
+    "scene": 6,
+    "commit": "66319eb0d5e7d636d65b5a222a70084dfe556b38",
+    "video": "scene-06.mp4",
+    "frames": 437,
+    "plan": "3243862d6cdbea34",
+    "sha256": "0880da5d0f98bc0892544d259541efa960d76f6c597ef2bf614e313e08f45937"
   },
   {
     "scene": 7,
