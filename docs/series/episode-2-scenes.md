@@ -15,6 +15,7 @@ in `scripts/series/episodes/ep2/film/`:
 | Its cuts, from shot to shot | `check-jumps.mts 14 21` (one shot more at each border)   |
 | Nobody flips, eyes open     | `check-turns.mts 14 21`                                  |
 | Its video, to be shown      | `show-scene.mts 3 <folder> <vault>`                      |
+| Passed, waits for the owner | `lock-scene.mts 3 <vault>`                               |
 | Lock it, after the yes      | `lock-scene.mts 3 <vault> 2026-12-30`                    |
 | Join the film               | `join-scenes.mts <out.mp4> <sound.wav> <vault> <folder>` |
 
@@ -38,16 +39,17 @@ again.
 
 Hours before 30 December were not kept for each scene; since then they are
 estimates, since scenes are filmed side by side. A round is one time a
-scene is shown for a yes.
+scene is shown for a yes. "Waits": the lead and the council passed it, the
+owner has not answered yet; it has no "yes" in `locked-scenes.json`.
 
 | Scene | Shots  | State        | Hours | Rounds | Yes    |
 | ----- | ------ | ------------ | ----- | ------ | ------ |
 | 1     | 1–7    | locked       | 1.8   | 3      | 30 Dec |
-| 2     | 8–14   | locked       | 3.7   | 3      | 30 Dec |
-| 3     | 15–20  | locked       | 1.9   | 3      | 30 Dec |
-| 4     | 21–26  | locked       | 4.7   | 5      | 30 Dec |
-| 5     | 27–31  | locked       | 3.2   | 3      | 30 Dec |
-| 6     | 32–39  | locked       | 2.5   | 4      | 30 Dec |
+| 2     | 8–14   | waits        | 5     | 4      |        |
+| 3     | 15–20  | waits        | 1.9   | 3      |        |
+| 4     | 21–26  | waits        | 4.7   | 5      |        |
+| 5     | 27–31  | waits        | 3.8   | 4      |        |
+| 6     | 32–39  | waits        | 3.8   | 5      |        |
 | 7     | 40–43b | locked       | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked       | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked       | 4.3   | 4      | 30 Dec |
@@ -55,12 +57,10 @@ scene is shown for a yes.
 | 11    | 58–62  | being filmed | 3     | 2      |        |
 | 12    | 63–64  | being filmed | 2     | 3      |        |
 
-What comes next (30 December, 10:15 PM): scenes 3 and 4 are locked again with
-the new spoon. Scenes 10 (round 6), 11 (round 4) and 12 (round 5) wait for the
-owner's yes; lock those rounds. Then scenes 2, 6 and 5 with the new spoon: film
-10, 11, 12, 33, 27, 29b, 30, 31 (13, 14 and 35 to 39 are filmed), compare with
-the locked files, one before-and-after clip a scene, lock again. 35 needs the
-machine nearly to itself: beside another heavy shot its page dies.
+What comes next (30 December, 10:45 PM): scenes 2 to 6 have the new spoon, the
+one nut size and the shadows of things in the air. Their first yes was for the
+old spoon, so they wait for the owner again, as do 10 (round 6), 11 (round 4)
+and 12 (round 5). With each yes: `lock-scene.mts <scene> <vault> <day>`.
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that

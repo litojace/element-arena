@@ -52,4 +52,19 @@ describe("a locked scene", () => {
     addLock(file, folder, 3, YES);
     expect(() => addLock(file, folder, 3, YES)).toThrow(/already/);
   });
+  it("waits for the owner without a day, and takes the yes for that video only", () => {
+    addLock(file, folder, 3);
+    expect(readLocks(file)[0].yes).toBeUndefined();
+    expect(() => addLock(file, folder, 3)).toThrow(/already/);
+    addLock(file, folder, 3, YES);
+    expect(readLocks(file)).toHaveLength(1);
+    expect(readLocks(file)[0].yes).toBe(YES);
+  });
+  it("takes no yes for another video than the one that waits", () => {
+    addLock(file, folder, 3);
+    writeFileSync(join(folder, SHOWN.video), "others");
+    writeShown(folder, SHOWN);
+    expect(() => addLock(file, folder, 3, YES)).toThrow(/another video/);
+    expect(readLocks(file)[0].yes).toBeUndefined();
+  });
 });

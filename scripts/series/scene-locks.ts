@@ -21,8 +21,9 @@ export interface ShownScene {
   plan: string;
 }
 export interface SceneLock extends ShownScene {
-  /** The day of the owner's yes, as 2026-12-30. */
-  yes: string;
+  /** The day of the owner's yes, as 2026-12-30. Without it the scene has
+   *  passed the lead and the council, and waits for the owner. */
+  yes?: string;
 }
 
 const sha256 = (it: string | Buffer) =>
@@ -47,25 +48,38 @@ export const writeShown = (vault: string, shown: Omit<ShownScene, "sha256">) =>
   );
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-/** Locks what was last shown of a scene. */
+/** Locks what was last shown of a scene; without a day it waits for the
+ *  owner's yes, which a second call writes down. */
 export function addLock(
   file: string,
   vault: string,
   scene: number,
-  yes: string,
+  yes?: string,
 ) {
-  const locks = readLocks(file);
-  if (locks.some((it) => it.scene === scene))
-    throw new Error(`Scene ${scene} is locked already`);
-  if (!DAY.test(yes))
+  const locks = readLocks(file),
+    before = locks.find((it) => it.scene === scene);
+  if (before && (before.yes || !yes))
+    throw new Error(`Scene ${scene} is written down already`);
+  if (yes !== undefined && !DAY.test(yes))
     throw new Error(`"${yes}" is no day of a yes, as 2026-12-30`);
   const shown: ShownScene = JSON.parse(
       readFileSync(shownFile(vault, scene), "utf8"),
     ),
-    lock: SceneLock = { ...shown, yes },
+    lock: SceneLock = { ...shown, ...(yes ? { yes } : {}) },
     faults = lockFaults(lock, vault, lock.plan);
+  if (before && before.sha256 !== lock.sha256)
+    faults.push(
+      `Scene ${scene}: the yes is for another video than the vault's`,
+    );
   if (faults.length) throw new Error(faults.join("\n"));
-  writeFileSync(file, told([...locks, lock].sort((a, b) => a.scene - b.scene)));
+  writeFileSync(
+    file,
+    told(
+      [...locks.filter((it) => it !== before), lock].sort(
+        (a, b) => a.scene - b.scene,
+      ),
+    ),
+  );
   return lock;
 }
 
