@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FIGHTER_IDS } from "@arena/shared";
+import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { AnimationController } from "../../apps/client/src/animation/controller";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import { floatOf, seatOf } from "../../apps/client/src/animation/champion-sits";
@@ -83,12 +83,33 @@ describe("champions sitting", () => {
       }
     },
   );
-  // Owner, 31 Dec: Auralynx meditates in the air, sitting too, its own short
-  // legs spread to both sides, not drawn anew as the others' are.
-  it("keeps Auralynx in the air on its own legs, and nobody else", () => {
+  // Owner, 31 Dec: Auralynx meditates in the air, whatever it does. From the
+  // front and behind its own short legs hang spread to both sides; from the
+  // side it sits as the others do.
+  it("keeps Auralynx in the air, and nobody else", () => {
     for (const id of FIGHTER_IDS)
       expect(floatOf(id) > 0, id).toBe(id === "auralynx");
-    const seated = seatedAssets(rigAssets("auralynx")).map(({ key }) => key);
-    expect(seated.filter((key) => key.includes("-leg"))).toEqual([]);
+  });
+  it("has legs drawn for Auralynx's seat from the side only", () => {
+    const seated = seatedAssets(rigAssets("auralynx"))
+      .map(({ key }) => /-(up|down|left|right)-(leg[LR])/.exec(key))
+      .flatMap((found) => (found ? [`${found[1]} ${found[2]}`] : []));
+    expect(seated.sort()).toEqual(
+      ["left legL", "left legR", "right legL", "right legR"].sort(),
+    );
+  });
+  it("never stands Auralynx on its feet from the side in the story", () => {
+    const feet = (id: CharacterId, story: boolean) => {
+      const own = rigAssets(id);
+      const { rig, part } = posedRig(
+        id,
+        story ? [...own, ...seatedAssets(own)] : own,
+      );
+      rig.render({ ...standing, angle: 0 }, 200, 174, 50_000, 1, false);
+      return part("legR").alpha;
+    };
+    expect(feet("auralynx", true)).toBe(0);
+    expect(feet("auralynx", false)).toBe(1);
+    expect(feet("voltkit", true)).toBe(1);
   });
 });

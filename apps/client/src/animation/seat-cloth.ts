@@ -21,11 +21,13 @@ const SVG = "data:image/svg+xml;base64,";
 /** The key of a part's copy, or of one of its light layers' copies. */
 export const seatedKey = (key: string) => `${key}~seated`;
 
-/** None has legs to sit on: those whose legs aren't two stubs, and Auralynx,
- *  whose own hang spread in the air as it floats (floatOf). */
-const OTHER_LEGS = "mystowl|halcyra|shadopus|auralynx";
+/** Of the champions whose legs aren't two stubs, none has legs to sit on. */
+const OTHER_LEGS = "mystowl|halcyra|shadopus";
+/** From the front and behind, Auralynx's own hang spread in the air as it
+ *  floats (floatOf); from the side it sits like everybody. */
+const HANG_SPREAD = "auralynx-(?:up|down)";
 const LEG = new RegExp(
-  `^rig-(?!${OTHER_LEGS})[a-z]+-(up|down|left|right)-(leg[LR])(~[a-z0-9-]+){0,2}$`,
+  `^rig-(?!${OTHER_LEGS}|${HANG_SPREAD})[a-z]+-(up|down|left|right)-(leg[LR])(~[a-z0-9-]+){0,2}$`,
 );
 /** What a costume has round the hips. */
 const HIPS = /^rig-[a-z]+-left-body/;

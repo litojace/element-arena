@@ -23,10 +23,18 @@ const tall = (box: typeof DRAWN) => box.bottom - box.top;
 describe("the box a spot sizes a figure by", () => {
   it("lifts who floats without making it smaller", () => {
     for (const pose of ["idle", "walk", "sit"] as const) {
-      const box = sizedBox(DRAWN, order({ who: "auralynx", pose }));
+      const box = sizedBox(
+        DRAWN,
+        order({ who: "auralynx", pose, facing: "down" }),
+      );
       expect(tall(box), pose).toBe(tall(DRAWN));
       expect(box.bottom - DRAWN.bottom, pose).toBe(floatOf("auralynx"));
     }
+  });
+  it("sizes who never stands as if it stood on its feet", () => {
+    const box = sizedBox(DRAWN, order({ who: "auralynx" }));
+    expect(tall(box)).toBeGreaterThan(tall(DRAWN));
+    expect(box.bottom - DRAWN.bottom).toBe(floatOf("auralynx"));
   });
   it("leaves who lies down on its line", () => {
     expect(airUnder({ who: "auralynx" })).toBeGreaterThan(0);

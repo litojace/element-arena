@@ -31,7 +31,14 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
-import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
+import {
+  clothTucked,
+  neverStands,
+  rising,
+  seatPose,
+  sinking,
+  tailLift,
+} from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
 import { SeatedLegs } from "./seated-legs";
 import { HuggingArms } from "./hugging-arms";
@@ -1764,12 +1771,16 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
-    if (seated || this.seatedLegs.shown)
+    const afloat =
+      neverStands(this.character, dir) && this.seatedLegs.has([legL, legR]);
+    if (afloat) tail.y -= tailLift(seated);
+    if (seated || afloat || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,
-        seated,
+        afloat ? 1 : seated,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
+        afloat,
       );
     this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.

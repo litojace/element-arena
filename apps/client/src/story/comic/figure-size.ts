@@ -7,10 +7,11 @@
  *
  * - who always floats (floatOf) is as big as on the ground, that much higher;
  * - who sits is as big as the story's sitting spots were written for, when a
- *   seat was a little higher (SEAT_SANK).
+ *   seat was a little higher (SEAT_SANK);
+ * - and who never stands (neverStands) as big as if it stood on its feet.
  */
 import type { CharacterId } from "@arena/shared";
-import { floatOf } from "../../animation/champion-sits";
+import { floatOf, neverStands } from "../../animation/champion-sits";
 import { isGuest } from "./cast";
 import type { PoseBox, PoseOrder } from "./comic-actors";
 
@@ -19,6 +20,7 @@ import type { PoseBox, PoseOrder } from "./comic-actors";
 const SEAT_SANK: Partial<
   Record<CharacterId, readonly [side: number, front: number, back: number]>
 > = {
+  auralynx: [1, 0, 0],
   voltkit: [3.2, 1.4, 2.4],
   cindrake: [3.2, 1.6, 3.2],
   tidefin: [1.2, 1, 1.8],
@@ -31,6 +33,13 @@ const SEAT_SANK: Partial<
   wombolder: [0.8, 0.2, 0.2],
   pangrove: [1.8, 1, 2],
   mossloth: [2, 2, 2.4],
+};
+/** The same for who never stands, in a pose other than a seat: its legs lie
+ *  under it, where its feet hung lower (a swing's crystals hang lower yet). */
+const OFF_ITS_FEET = 2;
+const OFF_ITS_FEET_IN: Partial<Record<PoseOrder["pose"], number>> = {
+  victory: 3.6,
+  basic: 0,
 };
 const VIEW: Record<PoseOrder["facing"], 0 | 1 | 2> = {
   left: 0,
@@ -46,9 +55,12 @@ const UPRIGHT = 45;
 export const airUnder = ({ who, tilt }: Pick<PoseOrder, "who" | "tilt">) =>
   isGuest(who) || tilt ? 0 : floatOf(who);
 
-function seatSank({ who, pose, facing, tilt = 0 }: PoseOrder) {
-  if (pose !== "sit" || isGuest(who) || Math.abs(tilt) > UPRIGHT) return 0;
-  return SEAT_SANK[who]?.[VIEW[facing]] ?? 0;
+/** How much less there is of it from ground to crown than its spot is for. */
+function sank({ who, pose, facing, tilt = 0 }: PoseOrder) {
+  if (isGuest(who) || Math.abs(tilt) > UPRIGHT) return 0;
+  if (pose === "sit") return SEAT_SANK[who]?.[VIEW[facing]] ?? 0;
+  if (!neverStands(who, facing)) return 0;
+  return OFF_ITS_FEET_IN[pose] ?? OFF_ITS_FEET;
 }
 
 /** The box of `drawn`, a pose's own, that its spot's height covers. */
@@ -56,7 +68,7 @@ export function sizedBox(drawn: PoseBox, order: PoseOrder): PoseBox {
   const air = airUnder(order);
   return {
     ...drawn,
-    top: drawn.top + air - seatSank(order),
+    top: drawn.top + air - sank(order),
     bottom: drawn.bottom + air,
   };
 }

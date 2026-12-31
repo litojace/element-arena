@@ -116,6 +116,15 @@ export const clothTucked = (depth: number) => depth >= CLOTH_UNDER;
 export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
+/** Whether it never stands on its feet, seen from there: from the side, who
+ *  always floats is on the legs drawn for sitting whatever it does (owner, 31
+ *  Dec), and they go with its body, not the ground. */
+export const neverStands = (id: CharacterId, facing: Facing) =>
+  floatOf(id) > 0 && VIEW[facing] === "side";
+/** How much higher its tail then starts than on its feet, `seated` (0–1) of
+ *  the way down: seatPose has lifted it that far already. */
+export const tailLift = (seated: number) => ON_LEGS.side.drop * (1 - seated);
+
 /** The seat's pose over whatever the champion does, `k` (0–1) of the way,
  *  on legs drawn for it or on those it stands on (`onLegs`),
  *  and what its costume (`skin`) has near the ground lifted clear of it. */
