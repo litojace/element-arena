@@ -423,7 +423,7 @@ const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="
   <div class="way-tx">
     <p class="count">Golden Hour</p>
     <h3>Weekend Cup</h3>
-    <p>Every match against real players in Golden Hour (${esc(goldenWhen)}) counts for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board, the top ${WEEKEND_CUP.shown} show in Ranks, and #1 takes the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic.</p>
+    <p>Matches against real players in Golden Hour (${esc(goldenWhen)}) count for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board. The top ${WEEKEND_CUP.shown} show in Ranks, and #1 takes the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Winning the Cup is the only way to get it.</p>
   </div>
 </div>`;
 
@@ -483,7 +483,7 @@ const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A pet at your side</h3>
-      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one. A Mythical look brings its own entrance, aura and signature move.</p>
+      <p>A small companion follows your champion into battle and around the Plaza, joins in your emotes and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, each with a free day to try its power, and ${petLooks} looks to dress them in. A Mythical look brings its own entrance, aura and signature move.</p>
       <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
     </div>
     <div class="plaza-show pet-show">
@@ -520,7 +520,7 @@ const dens = `<div class="shop-panel" id="dens" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A den of your own</h3>
-      <p>Pick the room your Lobby chills in. ${DEN_IDS.length} dens: ${denCount("free")} free, ${denCount("level")} that unlock as you level up and ${denCount("coins")} more in the Shop. Your party hangs in the leader's den.</p>
+      <p>Pick the room behind your Lobby. ${DEN_IDS.length} dens: ${denCount("free")} free, ${denCount("level")} that unlock as you level up and ${denCount("coins")} more in the Shop. Your party gathers in the leader's den.</p>
     </div>
     <div class="plaza-show den-show">
       <div class="plaza-stage">
