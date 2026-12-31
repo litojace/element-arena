@@ -1108,6 +1108,6 @@ Push each finished part at once. Shot numbers are those of
      stop at 42.8 s, the paws at 2.8 and 63.4 s, the closing eye at 78.5 s.
   9. Pyranda's ears fold each about its own root (episode 2's mend);
      `check-ears.mts` finds none off a head in the whole film.
-  10. The whole film once with all of that: `ep1-full-draft.mp4`, for the
-      coordinator and the story room. Next: the guards on it, what they say of
+  10. The whole film once with all of that, filmed at `d56931c05`:
+      `ep1-full-draft.mp4`, sent to the coordinator and the story room. Next: the guards on it, what they say of
       it, then a new `ep1-final.md` once the owner approves.
