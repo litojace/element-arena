@@ -295,7 +295,8 @@ const lines: Lines<typeof hub> = {
   "hub.gift.tomorrow": "明日のギフト:{gift}",
   "hub.gift.waiting": "今日のギフトがロビーで待ってるよ:{gift}",
   "hub.honor": "👏 {from}がGG!称賛+1({n})",
-  "hub.honor.next": "👏 {from}がGG!称賛+1({n})· あと{left}で{coins}コイン",
+  "hub.honor.next":
+    "👏 {from}がGG!称賛+1({n})· あと{left}で[coins]{coins}コイン[/coins]",
   "hub.honor.someone": "プレイヤー",
   "hub.achievement": "実績解除:{name}。その称号をつけられるよ。",
   "hub.room.mode.raid": "ボスレイド",

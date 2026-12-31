@@ -301,7 +301,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "El regalo de hoy te espera en el Lobby: {gift}",
   "hub.honor": "👏 {from} dijo GG: +1 aplauso ({n})",
   "hub.honor.next":
-    "👏 {from} dijo GG: +1 aplauso ({n}) · {left} más para {coins} monedas",
+    "👏 {from} dijo GG: +1 aplauso ({n}) · {left} más para [coins]{coins} monedas[/coins]",
   "hub.honor.someone": "Un jugador",
   "hub.achievement":
     "Logro desbloqueado: {name}. Su título ya es tuyo para lucirlo.",

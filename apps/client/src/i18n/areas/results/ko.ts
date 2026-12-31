@@ -54,7 +54,7 @@ const lines: Lines<typeof results> = {
 
   "results.coins.label": "코인",
   "results.coins": "{n}코인",
-  "results.coins.gain": "+{n}코인",
+  "results.coins.gain": "[coins]+{n}코인[/coins]",
 
   "results.levelup.title": "레벨 {level}",
   "results.levelup.unlocked": "해금: {list}",
@@ -172,7 +172,7 @@ const lines: Lines<typeof results> = {
   "results.end.details": "자세히",
   "results.end.close": "닫기",
   "results.end.room": "방으로",
-  "results.end.menu": "메뉴로",
+  "results.end.lobby": "로비로",
   "results.end.waiting": "기다리는 중…",
   "results.end.ready": "{n}/{total} 준비",
   "results.end.fromFloor": "{floor}층부터",

@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
-    "build:ios": "tsc --noEmit && vite build --mode ios",
-    "build:android": "tsc --noEmit && vite build --mode android"
+    "build": "npm run bundle",
+    "build:ios": "npm run bundle -- --mode ios",
+    "build:android": "npm run bundle -- --mode android",
+    "bundle": "export NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=4096\" && tsc --noEmit && vite build"
   },
   "dependencies": {
     "@arena/shared": "*",

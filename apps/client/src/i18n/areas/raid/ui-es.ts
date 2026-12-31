@@ -649,7 +649,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "La montaña sigue en pie",
   "raid.result.soloAgain": "Mismo luchador y reto · elige ritos nuevos",
   "raid.result.teamAgain": "{n}/{all} listos · todos confirman para repetir",
-  "raid.result.exit": "Volver al menú",
   "raid.result.change": "Cambiar",
   "raid.result.changeLabel": "Cambiar de luchador o de reto",
   "raid.result.waiting": "Esperando…",

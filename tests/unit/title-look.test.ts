@@ -40,6 +40,8 @@ const PLUMBING = new Set([
   // The Plaza scene's types (T3): a body's title colour, drawn by plazaTitleArt in plaza-scene.ts.
   "apps/client/src/plaza/plaza-scene-types.ts",
   "apps/client/src/title-colors.ts",
+  // A title just put on, into the account the screens draw from.
+  "apps/client/src/wearing/worn.ts",
   "apps/client/src/title-tag.ts",
   "apps/client/src/screens/friend-card.ts",
   "apps/client/src/plaza/plaza-title-art.ts",

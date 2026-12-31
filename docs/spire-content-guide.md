@@ -152,6 +152,12 @@ Everyone gets the same week: it is worked out from the date
   floors this room just saved: what still pays, the weeks). Players see floors 1 to 5 (`shownFloor`), not
   the climb's numbers.
 
+Still to come, after 2.0 is out: an avatar at 12 weeks and a pet look at 24.
+Two directions for each go to the owner before either is drawn. They then ship
+with their art, their entries in `SPIRE_WEEKLY_PRIZES` and a migration that
+adds their prize rows and calls `arena_spire_weekly_give_all()`, for whoever
+already has the weeks.
+
 To add a rule: its numbers in `SPIRE_WEEKLY_RULES`, its name and line in the
 six languages (`i18n/areas/weekly/`), then measure it with
 `scripts/balance/spire-weekly.ts` (`SPIRE_WEEKLY_PICKS=person`: the human-like

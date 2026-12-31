@@ -596,7 +596,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "Ngọn núi vẫn đứng vững",
   "raid.result.soloAgain": "Giữ tướng và thử thách · chọn phù chú mới",
   "raid.result.teamAgain": "{n}/{all} sẵn sàng · cả đội xác nhận để đánh lại",
-  "raid.result.exit": "Về menu",
   "raid.result.change": "Đổi thiết lập",
   "raid.result.changeLabel": "Đổi tướng hoặc thử thách",
   "raid.result.waiting": "Đang chờ…",

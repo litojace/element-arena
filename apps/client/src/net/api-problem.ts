@@ -23,6 +23,8 @@ export class ApiProblem extends Error {
     readonly status?: number,
     /** What the server refused, for the game to act on (SUSPENDED_CODE). */
     readonly code?: string,
+    /** Too many requests: when the server says to ask again. */
+    readonly retryAfterMs?: number,
   ) {
     super(message);
     this.name = "ApiProblem";
@@ -61,6 +63,7 @@ export function refused(
   status: number,
   said?: unknown,
   code?: unknown,
+  retryAfterMs?: number,
 ) {
   if (typeof said === "string" && said && !isOperatorText(said))
     return new ApiProblem(
@@ -68,11 +71,18 @@ export function refused(
       true,
       status,
       typeof code === "string" ? code : undefined,
+      retryAfterMs,
     );
   console.warn(
     `[api] ${forLog(path)}: HTTP ${status} (${said || "no reason"})`,
   );
-  return new ApiProblem(t("server.any.wentWrong"), false, status);
+  return new ApiProblem(
+    t("server.any.wentWrong"),
+    false,
+    status,
+    undefined,
+    retryAfterMs,
+  );
 }
 
 /**

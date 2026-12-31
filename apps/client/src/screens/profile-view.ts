@@ -122,8 +122,6 @@ export interface ProfileData extends NewMarks {
   fighterPages?: boolean;
 }
 export interface ProfileView {
-  /** The title being equipped ("" for no title), while the server answers. */
-  equipping: string | null;
   /** The last answer ("Title on." or the server's reason). */
   status: string;
   /** The guest's save-account answer. */
@@ -144,8 +142,8 @@ export interface ProfileView {
   tab: ProfileTab;
   /** The Mastery tab's fighter whose road is open. */
   masteryOpen: CharacterId | null;
-  /** The avatar being saved, while the server answers. */
-  avatarBusy: string | null;
+  /** Your photo is on its way to the server. */
+  photoBusy: boolean;
   /** The last avatar answer, said where you tapped. */
   avatarStatus: { at: AvatarStyle | "photo"; text: string } | null;
 }
@@ -160,7 +158,6 @@ const PROFILE_TABS: ProfileTab[] = [
   "trophies",
 ];
 export const profileView = (): ProfileView => ({
-  equipping: null,
   status: "",
   saveStatus: "",
   renaming: false,
@@ -171,7 +168,7 @@ export const profileView = (): ProfileView => ({
   deleteMessage: "",
   tab: "overview",
   masteryOpen: null,
-  avatarBusy: null,
+  photoBusy: false,
   avatarStatus: null,
 });
 
@@ -341,9 +338,8 @@ function titleChips(d: ProfileData, view: ProfileView) {
   const chip = (t: Title | null) => {
     const id = t?.id ?? "";
     const on = id === current;
-    const busy = view.equipping === id;
     const color = t ? safeColor(t.color) : "var(--ui-dim)";
-    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}${view.equipping !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}${id ? itemMark(d, titleItem(id)) : ""}</button>`;
+    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}${id ? itemMark(d, titleItem(id)) : ""}</button>`;
   };
   return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : `<p class="ui-note">${t("players.titles.empty")}</p>`}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
 }

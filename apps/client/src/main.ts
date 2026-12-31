@@ -154,6 +154,7 @@ import {
   type Reply,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
+import { songOf } from "./music/song-turns";
 import { InterpolationBuffer } from "./networking/interpolation";
 import { socketAuth } from "./networking/client-caps";
 import {
@@ -439,7 +440,7 @@ void applyUiTheme();
 const audio = new AudioManager();
 audio.start();
 // The Lobby opens to its song: the curtain over it waits for the decode.
-curtainWaitsForMusic(() => audio.prepared(["lobby"]));
+curtainWaitsForMusic(() => audio.prepared([songOf("lobby")]));
 // Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
 (window as unknown as Record<string, unknown>).__arenaMusic = () =>
   audio.decoded();

@@ -265,7 +265,6 @@ const lines: Lines<typeof spire> = {
   "spire.end.again": "{floor}階から新しく挑戦 · {owed}",
   "spire.end.owed": "先に加護を{n}つ選ぶ",
   "spire.end.noBlessings": "加護なし",
-  "spire.end.menu": "メニューに戻る",
   "spire.end.setup": "編成を変える",
   "spire.end.setupLabel": "キャラを変える",
   "spire.end.waitingLabel": "チームを待っています",

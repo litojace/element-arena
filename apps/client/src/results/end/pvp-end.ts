@@ -304,8 +304,8 @@ export function pvpEnd(f: PvpFacts): EndView {
     leave: s.vsBot
       ? {
           id: "return",
-          label: t("results.end.menu"),
-          aria: t("match.result.backMenu"),
+          label: t("results.end.lobby"),
+          aria: t("lobby.ui.back"),
         }
       : {
           id: "return",

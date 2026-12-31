@@ -35,13 +35,6 @@
 :root[data-ui="poster"] .plaza-layer .pz-catch-card .prize strong {
   font-weight: 800;
 }
-/* (The card's own svg is the fish, 80 px and swaying.) */
-:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize svg {
-  width: 1.35em;
-  height: 1.35em;
-  flex: none;
-  animation: none;
-}
 :root[data-ui="poster"] .plaza-layer .pz-catch-card .prize[data-kind="coins"] {
   color: var(--tx-coin);
 }

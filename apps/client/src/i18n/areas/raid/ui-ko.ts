@@ -574,7 +574,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "산은 아직 우뚝 서 있어요",
   "raid.result.soloAgain": "같은 캐릭터로 같은 도전 · 의식은 새로 고르기",
   "raid.result.teamAgain": "{n}/{all} 준비 · 모두 확인하면 다시 도전",
-  "raid.result.exit": "메뉴로",
   "raid.result.change": "설정 바꾸기",
   "raid.result.changeLabel": "캐릭터나 도전 바꾸기",
   "raid.result.waiting": "기다리는 중…",
