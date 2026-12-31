@@ -131,13 +131,15 @@ function looped(sound: Stereo, seconds: number, from: number): Stereo {
   return [side(0), side(1)];
 }
 /** `at`: when it is heard in the film; what goes on needs `seconds`, how
- *  long. */
+ *  long; thunder may start so many seconds into it. */
 export function natureSound(
   kind: Nature,
   at: number,
   seconds?: number,
+  skips = 0,
 ): Stereo {
-  if (recordedAs(kind).startsWithin !== undefined) return recorded(kind);
+  if (recordedAs(kind).startsWithin !== undefined)
+    return bothEars(recorded(kind), (ear) => ear.slice(samples(skips)));
   if (seconds === undefined)
     throw new Error(`${kind} at ${at} s: say for how long`);
   return looped(recorded(kind), seconds, Math.abs(at));

@@ -16,6 +16,7 @@ import {
 import { newCanvas, put, type Picture } from "../engine/paint";
 import { WINDOW } from "../engine/set-treehouse";
 import { wander } from "../engine/time";
+import { drawBolt } from "./lightning-bolt";
 import { spruce } from "./spruce";
 
 /** Pixels a unit: enough for the closest look at the window. */
@@ -155,8 +156,14 @@ export function paintNightForest() {
     ),
   }));
   const firstNear = pines.find(({ pine }) => pine.row === nearest)?.pine;
-  /** `flash`: how much of the lightning there is, 0 to 1. */
-  return (c: CanvasRenderingContext2D, t: number, flash: number) => {
+  /** `flash`: how much of the lightning there is, 0 to 1; `bolt`: how bright
+   *  the bolt itself is, behind the trees. */
+  return (
+    c: CanvasRenderingContext2D,
+    t: number,
+    flash: number,
+    bolt: number,
+  ) => {
     const both = ([night, lit]: readonly Picture[]) => {
       put(c, night);
       if (flash <= 0) return;
@@ -165,6 +172,7 @@ export function paintNightForest() {
       c.globalAlpha = 1;
     };
     both(skies);
+    drawBolt(c, bolt);
     for (const { pine, pictures } of pines) {
       if (pine === firstNear) both(floors);
       c.save();

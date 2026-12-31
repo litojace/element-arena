@@ -71,8 +71,11 @@ const onTheLid = pawsOnLid(BOX_STANDS, BOX_SEEN, PAWS_ON_LID.table);
 /** Voltkit's paws are on the lid, till it jumps under them. */
 function voltkitsArms(t: number): ArmPose[] {
   if (t < BEATS.knock) return onTheLid();
-  const starts = ease(t, BEATS.knock, BEATS.knock + 0.12);
-  return both(between(FRONT.lid, FRONT.startled, starts));
+  // (Off the lid over a few pictures, from just where they lay.)
+  const starts = ease(t, BEATS.knock, BEATS.knock + 0.17);
+  if (starts >= 1) return both(FRONT.startled);
+  const off = { to: FRONT.startled, much: starts };
+  return onTheLid(off, off);
 }
 /** All three wait for the next one: 0 to 1. */
 const waits = (t: number) => ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
@@ -192,7 +195,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
       p.ears.rotation = Math.sin(t * 2.6) * 0.05 + waits(t) * 0.1;
       // Its lids come down a little, to hear better.
       s.shut(Math.max(0.3 * doubts(t), blinks(t, [2.5, 4.7, 9.1])));
-      const start = startle(t, BEATS.knock);
+      const start = startle(t, BEATS.knock) + 0.6 * startle(t, BEATS.cracks);
       // (Up with the box it leans on: its lid never covers a chin.)
       s.move(0, -Math.max(7 * start, THROWN * jumping(t, JUMPS).hop));
       s.squash(1 - 0.06 * start, 1 + 0.09 * start);
@@ -256,7 +259,8 @@ function pyranda(t: number, speaks: Speaks): Acting {
       p.head.y += 1.4 * fears;
       p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.18 * fears;
       s.shut(blinks(t, [1.8, 4.3, 6.05]));
-      const start = startle(t, BEATS.knock + 0.03);
+      const start =
+        startle(t, BEATS.knock + 0.03) + 0.7 * startle(t, BEATS.cracks);
       s.move(3 * Math.max(0, start), -6 * Math.max(0, start));
       s.squash(1 - 0.05 * start, 1 + 0.08 * start);
     },
@@ -294,9 +298,12 @@ const THROWN = 1.1;
 /** The lamp: how bright, and how far it swings. */
 const lampAt = (t: number) => ({
   power:
-    t < BEATS.lampOut
-      ? 1 - 0.05 * Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9))
-      : 1 - ease(t, BEATS.lampOut, BEATS.lampOut + 0.1),
+    (1 -
+      0.05 *
+        Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9)) *
+        (1 - ease(t, BEATS.knock, BEATS.strikes)) -
+      0.72 * bump(t, BEATS.lampJerks, BEATS.lampOut)) *
+    (1 - ease(t, BEATS.lampOut, BEATS.lampOut + 0.17)),
   swing:
     0.025 * Math.sin(t * 1.5) +
     0.07 *
@@ -312,6 +319,21 @@ const flashAt = (t: number) => {
     0.45 * swell(BEATS.flash + 0.55, 0.6),
   );
 };
+/** The strike that puts the lamp out: up in three pictures, down, and once more,
+ *  softer, for a second. The bolt itself is there for the first of it only. */
+const STRIKE = { up: 0.1, down: 0.24, again: 0.36, much: 0.5 } as const;
+function strikeAt(t: number) {
+  const since = t - BEATS.strikes,
+    { up, down, again, much } = STRIKE;
+  const first = ease(since, 0, up) * (1 - ease(since, up + 0.03, up + down)),
+    second =
+      ease(since, again - 0.1, again) *
+      Math.exp(-5 * Math.max(0, since - again));
+  return {
+    bolt: first,
+    light: Math.max(first, much * second * (1 - ease(since, 1, 1.5))),
+  };
+}
 /** The ember in the tail: it comes up slowly and breathes. */
 const emberAt = (t: number) =>
   ease(t, BEATS.ember, BEATS.ember + 1) *
@@ -392,6 +414,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
       postAt: () => LETTERS_STAND,
       tailLightAt,
       flashAt,
+      strikeAt,
       staticAt,
       peekAt: (t) =>
         ease(t, BEATS.peeks, BEATS.peeks + 0.35) +

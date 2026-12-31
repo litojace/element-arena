@@ -78,11 +78,12 @@ function shadeOfTheFrame(c: CanvasRenderingContext2D) {
 export function paintNightWindow() {
   const drawForest = paintNightForest(),
     drawTwig = paintRainTwig();
-  /** `flash`: how much lightning there is outside, 0 to 1. */
-  return (c: CanvasRenderingContext2D, t: number, flash = 0) => {
+  /** `flash`: how much lightning there is outside, 0 to 1; `bolt`: how bright
+   *  one is that strikes in sight. */
+  return (c: CanvasRenderingContext2D, t: number, flash = 0, bolt = 0) => {
     c.save();
     onlyThePanes(c);
-    drawForest(c, t, flash);
+    drawForest(c, t, flash, bolt);
     drawStreaks(c, t, flash);
     drawTwig(c, t, flash);
     drawGlassDrops(c, t, flash);

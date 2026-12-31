@@ -25,6 +25,10 @@ export interface Sound<Kind extends string = string> {
   rolls?: readonly { after: number; db: number }[];
   /** And no peak of it is over this, in dBFS: those few are held down. */
   peaks?: number;
+  /** Of a recording: it starts so many seconds further into it. */
+  skips?: number;
+  /** Behind the picture: it doesn't hold its breath round a knock. */
+  throughHush?: boolean;
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];

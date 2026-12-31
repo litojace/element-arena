@@ -6,7 +6,7 @@ import { movedTail } from "../../engine/tail-moves";
 import { swaying } from "../../engine/tail-poses";
 import { COLD_OPEN_TAILS } from "./tails";
 import { both, FRONT } from "../../engine/arm-poses";
-import type { Bones } from "../../engine/skeleton";
+import { between, type Bones } from "../../engine/skeleton";
 import { alive, blinks, type Speaks } from "../../engine/acting";
 import { hangingLegs } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -39,6 +39,7 @@ function overLid(t: number): OverTheLid {
 }
 /** Its arms and legs in the air, -1 to 1. */
 const flails = (t: number) => Math.sin((t - COLD.knock) * 22);
+const leaves = (t: number) => ease(t, COLD.knock - 0.02, COLD.knock + 0.13);
 /** An arm flung out, and up and down with that. */
 const flungOut = (flail: number): Bones => ({
   upper: FRONT.startled.upper + 10 * flail,
@@ -57,7 +58,11 @@ function flung(t: number): Placed {
     // (They were on the lid just now, and are the last to leave it.)
     turned: { ears: 0.6 * (1 - ease(t, COLD.knock + 0.02, COLD.knock + 0.1)) },
     legs: hangingLegs(flails(t)),
-    arms: both(flungOut(flails(t)), flungOut(-flails(t))),
+    arms: [1, -1].flatMap((side, i) => {
+      // (Off the lid over a few pictures, from how they lay.)
+      const bones = between(FRONT.lid, flungOut(side * flails(t)), leaves(t));
+      return both(bones)[i];
+    }),
     tail: movedTail(COLD_OPEN_TAILS.voltkit, t),
   };
 }

@@ -41,6 +41,14 @@ import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { overTheLid } from "../props/over-the-lid";
 import { drawPuffs } from "../props/step-dust";
 import { paintCling } from "../props/cling";
+import {
+  COLD_ROOM,
+  PALES_LAMP,
+  drawWindowOnFloor,
+  throwShadows,
+  throwTablesShadow,
+  windowStruck,
+} from "../props/cold-light";
 import { paintNightWindow } from "../props/night-window";
 
 /** Everything a scene in this room decides, moment by moment. */
@@ -73,6 +81,9 @@ export interface TreehouseStage {
   nutAt?(t: number): NutThere | undefined;
   /** How much lightning there is outside, 0 to 1. */
   flashAt?(t: number): number;
+  /** A strike so near that it lights the room: how bright the bolt is, and how
+   *  much of its light falls in (props/cold-light.ts), 0 to 1. */
+  strikeAt?(t: number): { bolt: number; light: number };
   /** A bundle of letters on the table, to stand on beside the box. */
   postAt?(t: number): Point | undefined;
   /** Dust round the box, as old as each puff is. */
@@ -88,6 +99,7 @@ const PALE: Rgb = [0.34, 0.42, 0.72],
   FLASH: Rgb = [0.78, 0.86, 1];
 /** The burning tip of a tail, as far as it lights the room. */
 const FIRELIGHT = { reach: 430, flat: 0.95, color: [1, 0.7, 0.36] } as const;
+const NO_STRIKE = { bolt: 0, light: 0 } as const;
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 /** The ball its fur makes when it is full of static: round all of it, or,
  *  over the lid, round what shows of it. */
@@ -203,7 +215,12 @@ export async function openTreehouse(
     const dust = stage.dustAt?.(t, { x, y });
     if (dust) drawPuffs(c, dust);
   }
-  function lights(t: number, placed: readonly Placed[], flash: number) {
+  function lights(
+    t: number,
+    placed: readonly Placed[],
+    flash: number,
+    struck: number,
+  ) {
     const lamp = stage.lampAt(t),
       ember = stage.emberAt?.(t) ?? 0;
     const drop = LAMP.bulb - LAMP.hook;
@@ -220,7 +237,7 @@ export async function openTreehouse(
       reach: 330,
       flat: 0.98,
       color: [1, 0.84, 0.58],
-      power: lamp.power * 0.98,
+      power: lamp.power * 0.98 * (1 - PALES_LAMP * struck),
     };
     const windowPale: Light = {
       x: WINDOW.x,
@@ -260,10 +277,12 @@ export async function openTreehouse(
     c.imageSmoothingQuality = "high";
     lookThrough(c, view);
     put(c, room);
-    const flash = stage.flashAt?.(t) ?? 0;
-    nightWindow(c, t, flash);
+    const strike = stage.strikeAt?.(t) ?? NO_STRIKE,
+      flash = Math.max(stage.flashAt?.(t) ?? 0, strike.light);
+    nightWindow(c, t, flash, strike.bolt);
+    drawWindowOnFloor(c, strike.light);
     put(c, furniture.pole);
-    const l = lights(t, placed, flash);
+    const l = lights(t, placed, flash, strike.light);
     c.save();
     c.translate(LAMP.x, LAMP.hook);
     c.rotate(l.lamp.swing);
@@ -281,6 +300,8 @@ export async function openTreehouse(
     put(c, sign);
     if (shake) drawDust(c, shake.shaken, SIGN.edge);
     c.restore();
+    throwShadows(studio, placed, strike.light);
+    if (!stage.noTable) throwTablesShadow(c, strike.light);
     for (const p of placed) if (!p.before && !p.overLid) figure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
@@ -317,17 +338,21 @@ export async function openTreehouse(
         drawArmsOver(studio, arms, p);
       }
 
-    const night = DARK.map((dark, i) =>
+    const unstruck = DARK.map((dark, i) =>
       mix(
         mix(dark, EMBERLIT[i], Math.min(1, l.ember)),
         LAMPLIT_NIGHT[i],
         l.lamp.power,
       ),
+    );
+    const night = unstruck.map((v, i) =>
+      mix(v, COLD_ROOM[i], strike.light),
     ) as unknown as Rgb;
     lighting.lay(c, view, night, [
       l.lampPool,
       l.bulb,
       l.windowPale,
+      windowStruck(strike.light),
       ...(l.emberLight ? [l.emberLight] : []),
       ...(l.staticLight ? [l.staticLight] : []),
     ]);

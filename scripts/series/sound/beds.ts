@@ -48,27 +48,28 @@ export const hushesOf = (sounds: readonly Sound[]): Stretch[] =>
     }));
 
 const dipsOf = (
-  { kind, underMore = 0 }: Run,
+  { kind, underMore = 0, throughHush }: Run,
   script: SceneScript,
   lines: readonly Talk[],
 ): Dip[] => [
   ...dipsUnder(lines, BEDS[kind].under + underMore),
-  ...hushesOf(script.sounds).map((it) => ({ ...it, db: BEDS[kind].hush })),
+  ...(throughHush ? [] : hushesOf(script.sounds)).map((it) => ({
+    ...it,
+    db: BEDS[kind].hush,
+  })),
 ];
 
 /** One bed from its start to its end, over the cuts between. */
-interface Run {
+interface Run extends Pick<
+  Sound,
+  "underMore" | "rolls" | "peaks" | "skips" | "throughHush"
+> {
   kind: Bed;
   at: number;
   /** Its end; one that ends by itself has none. */
   to?: number;
   /** So long until it is all there, in seconds. */
   risesFor: number;
-  /** So much further down under a voice than its kind, in dB. */
-  underMore?: number;
-  rolls?: Sound["rolls"];
-  /** No peak of it over this, in dBFS. */
-  peaks?: number;
   /** How loud it is from when. */
   loud: { from: number; k: number }[];
 }
@@ -85,9 +86,7 @@ function runsOf(sounds: readonly Sound[]): Run[] {
     for: lasts,
     loud: k = 1,
     risesFor = EDGE_S,
-    underMore,
-    peaks,
-    rolls,
+    ...more
   } of sounds) {
     // A scene cut off right at its bed's end leaves nothing of it.
     if (!isBed(kind) || lasts === 0) continue;
@@ -104,9 +103,7 @@ function runsOf(sounds: readonly Sound[]): Run[] {
         at,
         to,
         risesFor,
-        underMore,
-        peaks,
-        rolls,
+        ...more,
         loud: [{ from: at, k }],
       });
   }
@@ -132,8 +129,9 @@ function rolledAt(rolls: Run["rolls"], after: number) {
   return a.db + ((b.db - a.db) * (after - a.after)) / (b.after - a.after);
 }
 /** A bed as it is, for each ear. */
-function soundOf(kind: Bed, at: number, lasts?: number) {
-  if (isNature(kind)) return natureSound(kind, at, lasts);
+function soundOf({ kind, at, to, skips }: Run) {
+  const lasts = to === undefined ? undefined : to - at;
+  if (isNature(kind)) return natureSound(kind, at, lasts, skips);
   const mono = makeSound({ kind, at, for: lasts });
   return [mono, mono] as const;
 }
@@ -144,9 +142,9 @@ export function layBeds(
   lines: readonly Talk[],
 ) {
   for (const run of runsOf(script.sounds)) {
-    const { kind, at, to } = run;
+    const { kind, at } = run;
     const dips = dipsOf(run, script, lines);
-    const ears = soundOf(kind, at, to === undefined ? undefined : to - at);
+    const ears = soundOf(run);
     const start = samples(at),
       made = fromDb(BEDS[kind].loud);
     const gainAt = (t: number) =>

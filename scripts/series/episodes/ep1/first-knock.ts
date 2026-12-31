@@ -6,7 +6,9 @@ import type { CharacterId } from "@arena/shared";
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
 import type { Line } from "../../engine/speech";
+import { fromDb } from "../../sound/dsp";
 import { TABLE_SEEN } from "./on-the-table";
+import { ROARS_DB } from "./the-box-alone";
 
 /** The moments the scene turns on, in seconds. */
 export const BEATS = {
@@ -31,11 +33,16 @@ export const BEATS = {
   /** Voltkit isn't sure any more: did it hear that? */
   doubts: 7.2,
   knock: 9.7,
-  lampOut: 9.92,
-  scream: 10.55,
+  /** Then it strikes close by: the light first, the crack almost with it; the
+   *  lamp jerks, and goes. */
+  strikes: 10.07,
+  cracks: 10.13,
+  lampJerks: 10.23,
+  lampOut: 10.42,
+  scream: 10.95,
   /** Both have jumped by now, in the dark. */
-  hidden: 11.7,
-  ember: 12.4,
+  hidden: 12.1,
+  ember: 12.5,
   toCeiling: 13.6,
   cries: 13.95,
   toTable: 16,
@@ -106,6 +113,33 @@ const SCREAMS: readonly Line<CharacterId>[] = [
     said: "shouted",
   },
 ];
+
+/** The nearest thunder of the film, right after a knock: the recording's crack,
+ *  and with it, not after it as at the door, its second blow and the roll. */
+const NEAREST = {
+  underMore: 7,
+  peaks: -0.2,
+  risesFor: 0.012,
+  throughHush: true,
+} as const;
+const CRACK = {
+  ...{ ...NEAREST, loud: fromDb(ROARS_DB) },
+  rolls: [
+    { after: 0.14, db: 0 },
+    { after: 0.3, db: -40 },
+  ],
+} as const;
+const ROLL = {
+  ...{ ...NEAREST, loud: fromDb(ROARS_DB + 2), skips: 0.46 },
+  // It rolls on under the scream, and is gone before the next words.
+  rolls: [
+    { after: 0.5, db: 0 },
+    { after: 0.8, db: 5 },
+    { after: 2.2, db: 6 },
+    { after: 3.3, db: -14 },
+    { after: 3.7, db: -70 },
+  ],
+} as const;
 
 const [rap1, rap2] = BEATS.raps;
 const [reply1, reply2] = BEATS.replies;
@@ -184,7 +218,7 @@ export const FIRST_KNOCK: SceneScript = {
     {
       text: "KNOCK",
       from: BEATS.knock,
-      to: BEATS.scream - 0.1,
+      to: BEATS.lampOut,
       // Over the three of them.
       y: 620,
       sound: { x: 540, size: 140, tilt: -0.06 },
@@ -236,7 +270,9 @@ export const FIRST_KNOCK: SceneScript = {
       loud: 1.25,
       quietFor: BEATS.ember - BEATS.knock,
     },
-    { kind: "lamp-out", at: BEATS.lampOut },
+    { kind: "thunder-near", at: BEATS.cracks, ...CRACK },
+    { kind: "thunder-near", at: BEATS.cracks, ...ROLL },
+    { kind: "lamp-out", at: BEATS.lampJerks },
     // Up go two eyes; what they got hold of is heard once the cry is over.
     { kind: "zip", at: BEATS.scream + 0.5 },
     { kind: "twang", at: BEATS.hidden + 0.1 },
