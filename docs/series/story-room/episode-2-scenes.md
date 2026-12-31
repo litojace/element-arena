@@ -646,3 +646,13 @@ A program compared each scene with its last round, picture by picture: apart fro
 - **62 and 63:** the arm lies on the counter's top with its full thickness, comes out from behind the bread basket and goes over the edge in a round shoulder. It no longer starts at the edge.
 - **56 and 57:** the hole isn't seen from this side any more, and no longer reaches past the beam.
 - **55 and 63, could:** the hole is whole and inside the beam's side, but still pressed flat, as if it lay on the underside; with its two splinters it looks a little like a small bat. On a side that faces us it would be rounder. It is about 35 of 720 points wide and dark, so not worth a new take by itself.
+
+## Scenes 3 and 4 filmed again for the spoon and the nut, `5b2dba5d5`: no must
+
+From the two clips with the locked scene on the left and the new one on the right. A program compared the halves: larger changes only where the spoon, the bag, the nut or their shadows are. Those stretches were looked at in rows, and the jump, the throw, the nut's fall and scene 3's last half second at every picture. Clip times. Not heard.
+
+- **Scene 3, 2.73 to 4.97 and 11.37 to 15.37:** the new spoon, the same size and wood in both shots, the paw closed round the handle, the bowl's open side toward us. In the turn at 15.17 it changes sides with the body and stays in the paw.
+- **Scene 4, 0 to 11.0:** the same spoon, held low at the box, through the jump, and up at the box. **The jump (6.24 to 6.60):** the shadow stays on the table, goes pale and slides behind the box as Cindrake rises; none travels with the feet.
+- **The throw (11.24 to 11.67):** the bag comes clear of chin and paws first, then rises. Its shadow stays on the floor to 11.44 and is on the table from 11.50. The bag lands and stands still.
+- **The nut (11.60 to 12.17):** one size with those in the bag, its own shadow on the table, then on the floor, a bounce, then it rolls.
+- **Not judged:** the borders to scenes 2 and 5, until those are filmed again.
