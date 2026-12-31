@@ -1,7 +1,6 @@
 /** How large a chestnut in a paw of episode 2 is drawn. */
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/rig-size";
-import { NUT_SIZE } from "../../../props/arms";
-import { nutScale } from "../../../props/nut-size";
+import { NUT_SIZE, nutScale } from "../../../props/nut-size";
 
 /** A held nut's `big` is told for a figure this tall (episode 1's treehouse). */
 export const NUTS_FOR = 160;

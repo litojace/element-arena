@@ -4,9 +4,9 @@ import {
   AS_IN_THE_BAG,
   NUTS_FOR,
 } from "../../scripts/series/episodes/ep2/cast/held-nut";
-import { NUT_SIZE } from "../../scripts/series/props/arms";
 import {
   IN_BAG,
+  NUT_SIZE,
   ON_ITS_OWN,
   sizeOfNut,
 } from "../../scripts/series/props/nut-size";

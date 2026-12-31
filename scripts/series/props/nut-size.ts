@@ -50,3 +50,6 @@ const ALIKE = (inBag.wide / onItsOwn.wide + inBag.high / onItsOwn.high) / 2;
 
 /** How large a nut on its own is drawn by a bag that is drawn at `bag`. */
 export const nutScale = (bag: number) => bag * ALIKE;
+
+/** How large props/arms.ts draws one that is told to be 1 big. */
+export const NUT_SIZE = 1.2;
