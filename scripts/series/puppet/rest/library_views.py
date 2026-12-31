@@ -1,0 +1,79 @@
+"""What Blender sees of the library's things at each turn of
+props-3d/blender-turns.json, for the test that holds the film's drawing to it:
+
+    npx tsx scripts/series/props-3d/write-meshes.mts <things.json> [thing...]
+    <venv>/bin/python scripts/series/puppet/rest/library_views.py <things.json>
+
+`props-3d/blender-views/<thing>.json` has rows of letters for each turn, one a
+cm, its middle in the middle: `a` its first whole piece, `b` its second, `.`
+nothing, `?` near an edge. Pieces that something is cut from are left out.
+"""
+
+import json
+import sys
+from math import ceil, radians
+from pathlib import Path
+
+import bpy  # noqa: F401 (it brings mathutils)
+import numpy as np
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import film_view
+from shapes import Part
+
+VIEWS = Path(__file__).parents[2] / "props-3d" / "blender-views"
+#: Pixels in a cm, and how near an edge is near.
+FINE, NEAR = 8, 4
+
+
+def seen_from(points: np.ndarray, view: dict) -> np.ndarray:
+    """As props-3d/engine/view.ts says it: rolled about its upright, its top
+    tipped toward us, then the picture turned clockwise."""
+    roll, tip, turn = (radians(view.get(k, 0)) for k in ("roll", "tip", "turn"))
+    ways = Matrix.Rotation(turn, 3, "Y") @ Matrix.Rotation(tip, 3, "X")
+    ways = ways @ Matrix.Rotation(roll, 3, "Z")
+    right, up, near = points.T
+    return np.stack([right, -near, up], 1) @ np.array(ways).T
+
+
+def letters(pieces: list[dict], view: dict, far: int, scratch: Path) -> list[str]:
+    parts = [
+        Part(p["name"], "thing", (1, 1, 1), seen_from(np.array(p["points"]), view), p["faces"])
+        for p in pieces
+    ]
+    film_view.open_scene(parts)
+    size = 2 * far * FINE
+    camera = film_view.flat_camera(Vector((0, 0, 0)), 2 * far, "front")
+    which = film_view.which_parts(camera, (size, size), scratch)
+    named = "." + "".join(chr(ord("a") + i) for i in range(len(parts)))
+    rows = []
+    for y in range(FINE, size, FINE):
+        row = ""
+        for x in range(FINE, size, FINE):
+            round_it = which[y - NEAR : y + NEAR + 1, x - NEAR : x + NEAR + 1]
+            row += named[which[y, x]] if (round_it == which[y, x]).all() else "?"
+        rows.append(row)
+    return rows
+
+
+def main():
+    told = json.loads(Path(sys.argv[1]).read_text())
+    VIEWS.mkdir(exist_ok=True)
+    for name, pieces in told["things"].items():
+        whole = [piece for piece in pieces if not piece["cut"]]
+        if not 0 < len(whole) <= 26:
+            print(f"{name}: {len(whole)} whole pieces, left out")
+            continue
+        most = max(np.linalg.norm(np.array(p["points"]), axis=1).max() for p in whole)
+        far = ceil(most) + 2
+        found = [
+            {"view": view, "far": far, "rows": letters(whole, view, far, VIEWS / "scratch.exr")}
+            for view in told["turns"]
+        ]
+        (VIEWS / f"{name}.json").write_text(json.dumps(found, indent=1) + "\n")
+        print(f"{name}: {len(found)} turns")
+
+
+if __name__ == "__main__":
+    main()

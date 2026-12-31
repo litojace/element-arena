@@ -1,0 +1,18 @@
+{
+  "every": {
+    "front": {},
+    "from 12 above": { "tip": 12 },
+    "three quarters": { "roll": 40, "tip": 12 },
+    "side": { "roll": 90, "tip": 12 },
+    "back": { "roll": 180, "tip": 12 },
+    "on its side": { "turn": 90, "tip": 12 },
+    "tumbling": { "turn": -130, "roll": 35, "tip": 40 },
+    "from below": { "tip": -50 }
+  },
+  "more": {},
+  "old": {
+    "chestnut": 0.588235,
+    "chestnut-bitten": 0.588235,
+    "nut-bag": 0.588235
+  }
+}

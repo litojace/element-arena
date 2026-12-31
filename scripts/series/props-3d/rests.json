@@ -1,0 +1,18 @@
+{
+  "chestnut": {
+    "on its foot": {},
+    "on its side": { "turn": 90 },
+    "on its face": { "tip": 90 }
+  },
+  "chestnut-bitten": {
+    "on its foot": {},
+    "on its foot, the bite to us": { "roll": -75 },
+    "on its side, the bite behind": { "turn": -80 }
+  },
+  "nut-bag": {
+    "standing": {},
+    "tipped to the right": { "turn": 90 },
+    "tipped to the left": { "turn": -90 },
+    "on its back": { "tip": -90 }
+  }
+}
