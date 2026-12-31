@@ -118,9 +118,10 @@ function pyrandasArm(t: number): ArmPose[] {
     );
   // (Gone on the cut: at the knock nothing of it is out.)
   if (t >= SLOW.knock) return both(FRONT.belly);
-  const up = ease(t, SLOW.offers, SLOW.offers + 0.45);
+  const up = ease(t, SLOW.offers, SLOW.offers + 0.32),
+    rests = ease(t, SLOW.offers + 0.24, SLOW.offers + 0.5);
   const hangs = 2 * unsure(t),
-    { upper, fore } = between(TUCKED, HELD_UP, up);
+    { upper, fore } = between(between(TUCKED, OVER_EDGE, up), HELD_UP, rests);
   return [
     {
       ...arm("armL", { upper, fore: fore + hangs }),
@@ -132,12 +133,14 @@ function pyrandasArm(t: number): ArmPose[] {
   ];
 }
 
-/** That arm before it comes out: on its own belly, all of it behind the bag; and
- *  with the nut up beside it, clear of Voltkit's wing. */
+/** That arm before it comes out: on its own belly, all of it behind the bag; up
+ *  over the table's edge; and down on this side of it with the nut beside the
+ *  bag, clear of that, of its own cheek and of Voltkit's wing. */
 const TUCKED = { upper: 20, fore: -60 } as const,
-  HELD_UP = { upper: 30, fore: 150 } as const;
-/** So far up, all of it is over the table's edge. */
-const CLEARS_EDGE = 0.76;
+  OVER_EDGE = { upper: 30, fore: 150 } as const,
+  HELD_UP = { upper: 20, fore: 108 } as const;
+/** So far up, all of its paw is over the table's edge. */
+const CLEARS_EDGE = 0.86;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>

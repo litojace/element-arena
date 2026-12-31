@@ -26,12 +26,11 @@ export type ArmPart = "armL" | "armR";
  *  table or box it stands behind; or over those, but under what it holds. */
 export type ArmLayer = "own" | "behind" | "over" | "round";
 
+/** (How big it is, props/nut-size.ts says: as those in the bag.) */
 export interface HeldNut {
-  /** 1 as those in the bag. */
-  big: number;
   /** How deep it sits in the paw, as a share of the arm's thickness. */
   sunk: number;
-  /** How far it is out past the paw's middle, in the picture's units. */
+  /** How far it is out past the paw's middle, as such a share. */
   out?: number;
   /** On the open paw, before it: all of the nut is seen. */
   before?: boolean;

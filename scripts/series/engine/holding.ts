@@ -54,7 +54,7 @@ const HEAP = { top: 28, inside: 10.5 } as const;
 export function drawTossed(studio: Studio, arms: Arms, p: Placed) {
   const { tossed } = p.holds ?? {};
   if (!tossed || tossed.settles >= 1) return;
-  const { from, nut, flies } = tossed,
+  const { from, nut } = tossed,
     { paw, wide } = bendArm(studio, p, from),
     bag = bagAt(studio, p),
     s = studio.sizeOf(p) * ART_IN_RIG;
@@ -64,7 +64,7 @@ export function drawTossed(studio: Studio, arms: Arms, p: Placed) {
     { x: bag.x, y: bag.y - HEAP.top * s },
     bag.y - HEAP.inside * s,
   );
-  arms.flyingNut(studio.c, at, mix(nut.big, 1, flies), turn);
+  arms.flyingNut(studio.c, at, s, turn);
 }
 /** Hugged, it is between its torso and its arms, under its chin: what
  *  figure.ts draws there, if there is anything. */

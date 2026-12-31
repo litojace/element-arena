@@ -9,11 +9,10 @@ import type { ArmPart, ArmPose } from "./arms";
 import type { Armed } from "./resting";
 import { between, type Bones } from "./skeleton";
 
-/** The chestnut on that open paw, as big as it is offered. */
+/** The chestnut on that open paw. */
 export const OFFERED_NUT = {
-  big: 1.6,
-  sunk: 0.42,
-  out: -5,
+  sunk: 0.16,
+  out: -0.12,
   before: true,
 } as const;
 

@@ -21,7 +21,12 @@ import { put } from "../engine/paint";
 import type { SceneScript } from "../engine/scene";
 import { heightAt, paintTreehouse, WINDOW } from "../engine/set-treehouse";
 import type { Placed, ScenePicture } from "../engine/stage";
-import type { BoxPose, Studio } from "../engine/studio";
+import {
+  ART_IN_RIG,
+  RIG_TALL,
+  type BoxPose,
+  type Studio,
+} from "../engine/studio";
 import { mix } from "../engine/time";
 import { LAMP, BOX_AT, paintFurniture, TABLE } from "../props/furniture";
 import { curledEmberOf, drawCurledTail } from "../props/laid-tail";
@@ -102,6 +107,11 @@ const furBall = ({ x, y, tall, overLid }: Placed) =>
       };
 /** A champion's height with its feet at `y` on this floor. */
 export const tallAt = heightAt;
+
+/** The table's near side is as deep in the room as this on the floor, and a bag
+ *  there would be drawn at so much of its art. */
+const TABLES_NEAR_SIDE = 594.5;
+const BAG_ON_TABLE = (tallAt(TABLES_NEAR_SIDE) / RIG_TALL) * ART_IN_RIG;
 
 /** Whether what has its middle there stands on the table's top. */
 const isOnTable = ({ x, y }: Point) =>
@@ -288,14 +298,14 @@ export async function openTreehouse(
           ({ before, holds }) =>
             !before && holds?.rests && isOnTable(holds.rests),
         );
-    if (nut && !bagThere) arms.nut(c, nut);
+    if (nut && !bagThere) arms.nut(c, nut, BAG_ON_TABLE);
     drawBox(t);
     for (const p of placed) if (p.overLid) lid.before(studio, p, p.overLid);
     for (const p of placed)
       if (!p.before) {
         drawArmsRound(studio, arms, p);
         shadeOfBag(p);
-        if (nut && p === bagThere) arms.nut(c, nut);
+        if (nut && p === bagThere) arms.nut(c, nut, BAG_ON_TABLE);
         drawHeld(studio, chestnuts, p);
         drawArmsOver(studio, arms, p);
       }

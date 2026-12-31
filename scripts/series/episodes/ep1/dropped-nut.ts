@@ -1,13 +1,12 @@
 /** The nut Pyranda holds out as it knocks: he lets it fall, and it lies on the
  *  table, where he has left it when he goes down. */
 import type { NutThere } from "../../props/arms";
-import { OFFERED_NUT } from "../../engine/arm-poses";
 import { clamp, mix } from "../../engine/time";
 
 /** On the wood between Voltkit and the bag, and how far to the bag's side of
- *  it it was let go. */
+ *  it the paw let go of it: a little to Voltkit's, clear of the bag. */
 const LIES = { x: 650, y: 569 } as const,
-  FROM = 4;
+  FROM = -3;
 /** How high over the wood it is let go, and hops once more. */
 const HIGH = 25,
   HOPS = 4;
@@ -28,7 +27,6 @@ export function droppedNut(since: number): NutThere {
     x: LIES.x + FROM * (1 - falls),
     y: LIES.y,
     lifted: HIGH * (1 - falls ** 2) + 4 * HOPS * hops * (1 - hops),
-    big: mix(OFFERED_NUT.big, 1, falls),
     turn:
       LEANS * mix(falls, 1, hops) +
       ROCKS * Math.sin(rocks * 4 * Math.PI) * (1 - rocks) ** 2,

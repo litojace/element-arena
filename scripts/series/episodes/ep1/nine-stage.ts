@@ -4,12 +4,7 @@ import type { MoveStage } from "../../../../apps/client/src/animation/champion-m
 import { alive, asleep, blinks, effort, seated } from "../../engine/acting";
 import type { Speaks } from "../../engine/acting";
 import { FRONT, OFFERED_NUT } from "../../engine/arm-poses";
-import {
-  bendArm,
-  type ArmPart,
-  type ArmPose,
-  type Point,
-} from "../../engine/arms";
+import { bendArm, type ArmPart, type ArmPose } from "../../engine/arms";
 import { between } from "../../engine/skeleton";
 import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
@@ -19,6 +14,7 @@ import type { Studio } from "../../engine/studio";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
+import { topOfHeld } from "../../props/arms";
 import { drawGlint } from "../../props/glint";
 import { drawScent } from "../../props/scent";
 import { MORNING, morningThings, sitting } from "./morning";
@@ -150,15 +146,13 @@ const offeringArms = (t: number): ArmPose[] => [
   offeringArm(t),
   { arm: "armR", bones: FRONT.hangs },
 ];
-/** Where its smell starts, from that paw: off the top of the nut. */
-const SMELLS_FROM: Point = { x: -9, y: -17 };
+/** Its smell starts off the top of the nut. */
 function drawItsSmell(studio: Studio, t: number) {
-  const offers = pyrandaUp(t),
-    { x, y } = bendArm(studio, offers, offeringArm(t)).paw;
+  const offers = bendArm(studio, pyrandaUp(t), offeringArm(t));
   drawScent(
     studio.c,
     t,
-    { x: x + SMELLS_FROM.x, y: y + SMELLS_FROM.y },
+    topOfHeld(offers, OFFERED_NUT),
     itsNose(studio, SLEEPER),
     smells(t),
   );

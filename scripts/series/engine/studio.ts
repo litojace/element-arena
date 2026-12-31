@@ -24,12 +24,10 @@ import type { Tails } from "./tails";
 import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
 import { markStanding } from "./wet-floor";
+import { ART_IN_RIG, RIG_TALL } from "./rig-size";
 
-/** A champion's height in rig units. */
-export const RIG_TALL = 85;
-/** Rig units an art unit: what is drawn in the champions' own art units. */
-export const ART_IN_RIG = 0.5;
-/** And one of the body's own art, which the finished picture draws smaller
+export { ART_IN_RIG, RIG_TALL };
+/** Rig units a unit of the body's own art, which the finished picture draws smaller
  *  (champion-redesign/frame.ts). */
 export const BODY_ART_IN_RIG =
   (ART_IN_RIG * (framed(200, 0)[0] - framed(100, 0)[0])) / 100;

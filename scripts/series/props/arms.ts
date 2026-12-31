@@ -5,27 +5,35 @@
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import type { BentArm, HeldNut, Point } from "../engine/arms";
 import { put, rasterize } from "../engine/paint";
+import { ART_IN_RIG } from "../engine/rig-size";
 import { drawBuiltArm, type BuiltArm } from "./built-arm";
+import { nutScale, ON_ITS_OWN } from "./nut-size";
 
 /** The nut alone, its foot's middle at (0, 0). */
-const nutArt = `<defs><linearGradient id="one-nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d07a35"/><stop offset=".55" stop-color="#9a4d1f"/><stop offset="1" stop-color="#6b3114"/></linearGradient></defs><path d="M0 -13.6C4.4 -11.6 8.6 -7.6 8 -3.2C7 1 -7 1 -8 -3.2C-8.6 -7.6 -4.4 -11.6 0 -13.6Z" fill="url(#one-nut)" stroke="${pyrandaPolished.palette!.dark}" stroke-width="1.5" stroke-linejoin="round"/><path d="M-7.2 -2.4C-4 .4 4 .4 7.2 -2.4C4 -4.2 -4 -4.2 -7.2 -2.4Z" fill="#f6dcae"/><path d="M-4 -7.6C-3.2 -9.2 -2 -10.2 -.8 -10.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round"/>`;
-/** How far its middle is over its foot. */
-const NUT_MIDDLE = 6.4;
+const nutArt = `<defs><linearGradient id="one-nut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d07a35"/><stop offset=".55" stop-color="#9a4d1f"/><stop offset="1" stop-color="#6b3114"/></linearGradient></defs><path d="${ON_ITS_OWN.d}" fill="url(#one-nut)" stroke="${pyrandaPolished.palette!.dark}" stroke-width="${ON_ITS_OWN.line}" stroke-linejoin="round"/><path d="M-7.2 -2.4C-4 .4 4 .4 7.2 -2.4C4 -4.2 -4 -4.2 -7.2 -2.4Z" fill="#f6dcae"/><path d="M-4 -7.6C-3.2 -9.2 -2 -10.2 -.8 -10.6" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round"/>`;
+/** How far its middle and its top are over its foot. */
+const NUT_MIDDLE = 6.4,
+  NUT_TOP = 13.6;
 /** Where a nut's foot is on a paw. */
 export const onPaw = (paw: Point, wide: number, nut: HeldNut): Point => ({
-  x: paw.x + (nut.out ?? 0),
+  x: paw.x + wide * (nut.out ?? 0),
   y: paw.y - wide * (0.5 - nut.sunk),
 });
+/** The top of one that is held, for what rises from it. */
+export const topOfHeld = (
+  { paw, wide, size }: Pick<BentArm, "paw" | "wide" | "size">,
+  nut: HeldNut,
+): Point => {
+  const { x, y } = onPaw(paw, wide, nut);
+  return { x, y: y - NUT_TOP * nutScale(size * ART_IN_RIG) };
+};
 /** One that is on its own: where its foot stands, or is to stand. */
 export interface NutThere extends Point {
   /** How high over that it still is. */
   lifted?: number;
-  /** How big, and turned how far, in radians. */
-  big?: number;
+  /** Turned how far, in radians. */
   turn?: number;
 }
-/** As big as those in the bag. */
-const NUT_SIZE = 1.2;
 export async function paintArms() {
   const oneNut = await rasterize(
     "one nut",
@@ -33,15 +41,16 @@ export async function paintArms() {
     { x: -10, y: -16, w: 20, h: 18 },
     14,
   );
+  /** By a bag that is drawn at `bag`. */
   const drawNut = (
     c: CanvasRenderingContext2D,
     { x, y }: Point,
-    big = 1,
+    bag: number,
     turn = 0,
   ) => {
     c.save();
     c.translate(x, y);
-    c.scale(NUT_SIZE * big, NUT_SIZE * big);
+    c.scale(nutScale(bag), nutScale(bag));
     if (turn) {
       // (About its middle, not its foot.)
       c.translate(0, -NUT_MIDDLE);
@@ -58,7 +67,8 @@ export async function paintArms() {
      *  shadow. */
     nut(
       c: CanvasRenderingContext2D,
-      { x, y, lifted = 0, big, turn }: NutThere,
+      { x, y, lifted = 0, turn }: NutThere,
+      bag: number,
     ) {
       c.save();
       c.fillStyle = `rgba(40,18,8,${0.4 / (1 + lifted / 8)})`;
@@ -66,7 +76,7 @@ export async function paintArms() {
       c.ellipse(x + 1, y - 0.6, 8.4, 2, 0, 0, 7);
       c.fill();
       c.restore();
-      drawNut(c, { x, y: y - lifted }, big, turn);
+      drawNut(c, { x, y: y - lifted }, bag, turn);
     },
     /** The arm; what it holds stands on its paw. */
     draw(
@@ -75,7 +85,8 @@ export async function paintArms() {
       { nut, ...built }: { nut?: HeldNut } & Omit<BuiltArm, keyof BentArm>,
     ) {
       const lay = () =>
-        nut && drawNut(c, onPaw(bent.paw, bent.wide, nut), nut.big);
+        nut &&
+        drawNut(c, onPaw(bent.paw, bent.wide, nut), bent.size * ART_IN_RIG);
       if (!nut?.before) lay();
       drawBuiltArm(c, { ...bent, ...built });
       if (nut?.before) lay();
