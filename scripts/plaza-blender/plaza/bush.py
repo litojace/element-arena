@@ -28,13 +28,18 @@ def bloom(s, at, out, color, size):
 def bush(key):
     """`bush:<kind>:<seed>:<width>`, its foot at the anchor."""
     _, kind, seed, wide = key.split(":")
-    w, s = float(wide) / UNIT, Shape("bush", seed)
+    w = float(wide) / UNIT
+    # Its near side stands on the foot line: the sprite's box ends just under it.
+    on_the_ground(bush_mesh(kind, seed, w), w * 0.27)
+
+
+def bush_mesh(kind, seed, w):
+    s = Shape("bush", seed)
     leaf = leaves.tones("deep" if kind in ("flower", "rose") else kind)
-    half = (w * 0.5, w * 0.30, w * 0.36)
+    half = (w * 0.54, w * 0.30, w * 0.37)
     lobes = leaves.crown(s, half, w * 0.235, leaf, 11, (0.050, 0.075), 0.47, 4600)
     if kind in ("flower", "rose"):
         colors = P.ROSES if kind == "rose" else P.FLOWER_MIX
         for i, (at, out) in enumerate(leaves.on_top(s, lobes, 12, 0.125, -0.1)):
             bloom(s, at, out, colors[i % len(colors)], 0.050)
-    # Its near side stands on the foot line: the sprite's box ends just under it.
-    on_the_ground(s.mesh(), w * 0.27)
+    return s.mesh()

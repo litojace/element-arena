@@ -15,6 +15,10 @@ FLAT = 0.65
 
 
 def lamp(_key):
+    on_the_ground(lamp_mesh(), 0.034)
+
+
+def lamp_mesh():
     s = Shape("lamp")
     round_ = lambda *rows, **how: turned(s, [(r, r * FLAT, up) for r, up in rows], n=40, **how)
     iron = kit.hue(P.IRON, second=P.IRON_LIT, rough=0.35, mottle=0.05, grain=20, bump=0.08, worn=0.5, vary=0)
@@ -32,5 +36,5 @@ def lamp(_key):
         a = (i + 0.5) * math.tau / 6
         foot, head = 6.8, 9.2
         s.tube([(foot * math.cos(a) / UNIT, foot * math.sin(a) / UNIT, 84.5 / UP), (head * math.cos(a) / UNIT, head * math.sin(a) / UNIT, 104 / UP)], 0.0095, 6)
-    round_((0.1, 102.4), (11.4, 102.4), (11.8, 104), (11, 105), (8.6, 108.4), (4.8, 111.6), (3.4, 112.8), (3.2, 113.6), (1.4, 114), (1.9, 115.2), (1.2, 116.2), (0.1, 116.6))
-    on_the_ground(s.mesh(), 0.025)
+    round_((0.1, 102.4), (11.4, 102.4), (11.8, 104), (11, 105), (8.6, 108.4), (4.8, 111.6), (3.4, 112.8), (3.2, 113.6), (1.4, 113.8), (1.8, 114.4), (1.1, 115.0), (0.1, 115.2))
+    return s.mesh()

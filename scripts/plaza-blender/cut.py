@@ -58,7 +58,9 @@ def sprite(layout, work, out, key):
         cover = a[..., 3] + shade * (1 - a[..., 3])
         a[..., :3] *= (a[..., 3] / np.maximum(cover, 1e-3))[..., None]
         a[..., 3] = cover
-    edge = max(a[0, :, 3].max(), a[-1, :, 3].max(), a[:, 0, 3].max(), a[:, -1, 3].max())
+    # A crown hides its trunk's top; any other side cut off is a fault.
+    top = 0 if key.startswith("trunk") else a[0, :, 3].max()
+    edge = max(top, a[-1, :, 3].max(), a[:, 0, 3].max(), a[:, -1, 3].max())
     name = s.get("file", f"plaza-{file_name(key)}.webp")
     picture(a).save(os.path.join(out, name), **QUALITY, exact=False)
     print(f"{key}: {name} {size} {os.path.getsize(os.path.join(out, name)) / 1024:.0f} KB" + (f"  CUT AT ITS BOX ({edge:.2f})" if edge > 0.1 else ""))
