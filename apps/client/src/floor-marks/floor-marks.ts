@@ -1,6 +1,7 @@
 import { smoothstep } from "../animation/fade-curves";
 import type { G } from "../fx-kits";
 import { viewOf, type Mark, type MarkView } from "./mark";
+import type { Track } from "./track";
 
 /** How many lie on the floor at once, in full and where little is drawn. */
 export const MOST = { full: 14, plain: 6 };
@@ -33,9 +34,15 @@ interface Lying {
 export class FloorMarks {
   private lying: Lying[] = [];
   private made = 0;
+  private tracks: Track[] = [];
 
   get count() {
     return this.lying.length;
+  }
+
+  /** Keeps `track` on the floor, under the marks, until it is over. */
+  addTrack(track: Track) {
+    this.tracks.push(track);
   }
 
   add(mark: Mark, plain: boolean) {
@@ -58,6 +65,8 @@ export class FloorMarks {
 
   /** Lets `dt` seconds pass, then paints them all, the oldest at the bottom. */
   paint(g: G, dt: number, plain: boolean) {
+    this.tracks = this.tracks.filter((track) => !track.over);
+    for (const track of this.tracks) track.paint(g, dt, plain);
     for (const m of this.lying)
       // One that has just come is seen from its very beginning.
       if (m.fresh) m.fresh = false;

@@ -8,6 +8,7 @@ import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { FloorMarks } from "./floor-marks/floor-marks";
 import type { Mark } from "./floor-marks/mark";
+import { Track, type TrackLook } from "./floor-marks/track";
 import { ScreenVeil, makeVeil } from "./screen-veil";
 import { fadeInOut, smoothstep } from "./animation/fade-curves";
 import { RULES } from "@arena/shared";
@@ -1051,6 +1052,12 @@ export class Fx {
   /** Leaves a mark in the floor where a hit landed (floor-marks/mark.ts). */
   mark(mark: Mark) {
     this.marks.add(mark, !this.lavish);
+  }
+  /** What something `r` wide leaves along its way: tell it where it stands. */
+  track(look: TrackLook, r: number): Track {
+    const track = new Track(r, look);
+    this.marks.addTrack(track);
+    return track;
   }
 
   // ─────────────── Drawing helpers (additive, this frame) ───────────────

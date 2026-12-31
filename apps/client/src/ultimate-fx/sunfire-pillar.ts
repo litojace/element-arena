@@ -19,10 +19,11 @@ import { standHidingNoOne } from "./fighter-spots";
 import { FIRE } from "../fire/tones";
 import { flameTongue } from "./flames";
 import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
-import { BURNT_DENT, SCORCH } from "../floor-marks/looks/fire";
-import { leftBurnt } from "../fire/left-burnt";
+import { BROKEN_SLABS, SET_LAVA } from "../floor-marks/looks/burnt-track";
+import type { Track } from "../floor-marks/track";
+import { lastSmoke } from "../fire/left-burnt";
 import { lavaFloor } from "./lava-floor";
-import { onRing, type Pt } from "./solids";
+import { onRing } from "./solids";
 import { drawnMemory } from "./drawn-memory";
 import { viewTop } from "./view-top";
 
@@ -172,37 +173,17 @@ function landing(fx: Fx, z: Zone) {
   });
 }
 
-/**
- * How far out it burns the floor (shares of its radius): where it last stood,
- * and in the spots along its way, that far apart, one wide and one narrow.
- */
-const BURNT = { stood: 0.98, spots: [0.56, 0.44], apart: 0.62 };
-/** It scorches the floor it leaves behind; `last` is where it last did. */
-function walkedOn(fx: Fx, z: Zone, last: Pt) {
-  if (Math.hypot(z.x - last.x, z.y - last.y) < z.radius * BURNT.apart) return;
-  const nth = Math.round((z.x + z.y) / (z.radius * BURNT.apart));
-  // Under the pillar as it goes: no smoke, and by the time it has moved on
-  // its embers are out.
-  fx.mark({
-    look: SCORCH,
-    color: FIRE.body,
-    ...last,
-    r: z.radius * BURNT.spots[Math.abs(nth) % BURNT.spots.length],
-  });
-  last.x = z.x;
-  last.y = z.y;
-}
-
 /** What the floor keeps when the pillar has gone: it crusts and goes out. */
 const pillars = drawnMemory(
   (z: Zone) => `${z.owner}:${z.id}`,
-  (z) => ({ landed: false, burnt: { x: z.x, y: z.y } }),
+  (): { burnt?: Track } => ({}),
   (scene, z, kept) => {
-    if (!kept.landed) return;
+    if (!kept.burnt) return;
     const fx = fxFor(scene),
       seconds = fx.reduced ? 0.5 : CRUSTED,
       { x, y, radius: r, id } = z;
-    leftBurnt(fx, BURNT_DENT, FIRE, { x, y, r: r * BURNT.stood });
+    kept.burnt.strike(z);
+    lastSmoke(fx, z);
     shotOn(scene)(seconds * 1000, (k) => {
       lavaFloor(
         fx,
@@ -237,11 +218,15 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     comingDown(fx, scene, z, 1 - (waits - t) / FALLS, now);
     return;
   }
-  if (!kept.landed) {
-    kept.landed = true;
+  if (!kept.burnt) {
+    kept.burnt = fx.track(
+      (globalThis as any).__burnt === "B" ? SET_LAVA : BROKEN_SLABS,
+      r,
+    );
+    kept.burnt.cover(z);
+    kept.burnt.strike(z);
     landing(fx, z);
-  }
-  walkedOn(fx, z, kept.burnt);
+  } else kept.burnt.cover(z);
   burning(fx, scene, z, t - waits, life - t, now);
 }
 /** Where the pillar stands: whoever is behind it is seen in front of it. */

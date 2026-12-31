@@ -1,0 +1,122 @@
+/**
+ * What Sunfire Pillar leaves (floor-marks/track.ts): one burnt track as wide
+ * as its lava, along the way it really went, and never past it.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  BROKEN_SLABS,
+  SET_LAVA,
+} from "../../apps/client/src/floor-marks/looks/burnt-track";
+import { slabsNear } from "../../apps/client/src/floor-marks/paving";
+import {
+  Track,
+  type TrackLook,
+  type TrackView,
+} from "../../apps/client/src/floor-marks/track";
+import { area, paper } from "./flat-shapes";
+
+const R = 90,
+  FRAME = 1 / 30,
+  SPEED = 200;
+/** Round a bend: right, then down, then back, in 2.6 s, as long as it burns. */
+const TURNS = [
+  { x: 200, y: 0 },
+  { x: 200, y: 130 },
+  { x: 30, y: 220 },
+];
+/** Drives a pillar round the bend; every place it stood at, and the track. */
+function walk(look: TrackLook, plain = false) {
+  const track = new Track(R, look),
+    { g, shapes } = paper(),
+    way = [{ x: 0, y: 0 }];
+  for (const to of TURNS)
+    for (;;) {
+      const at = way[way.length - 1],
+        left = Math.hypot(to.x - at.x, to.y - at.y);
+      if (left < 1) break;
+      const on = Math.min(1, (SPEED * FRAME) / left);
+      way.push({ x: at.x + (to.x - at.x) * on, y: at.y + (to.y - at.y) * on });
+    }
+  for (const at of way) {
+    shapes.length = 0;
+    track.cover(at);
+    track.paint(g, FRAME, plain);
+  }
+  /** Lets this much time pass; what the last frame painted. */
+  const after = (seconds: number) => {
+    for (let t = 0; t < seconds; t += FRAME) {
+      shapes.length = 0;
+      track.paint(g, FRAME, plain);
+    }
+    return [...shapes];
+  };
+  return { track, way, after };
+}
+const nearest = (way: { x: number; y: number }[], x: number, y: number) =>
+  Math.min(...way.map((p) => Math.hypot(p.x - x, p.y - y)));
+const redder = (color: number) => (color >> 16) - (color & 0xff) > 60;
+const LOOKS: [string, TrackLook][] = [
+  ["broken slabs", BROKEN_SLABS],
+  ["set lava", SET_LAVA],
+];
+
+describe("the floor cut into slabs", () => {
+  it("leaves no gap and no overlap: the slabs fill the ground they lie on", () => {
+    const all = slabsNear({ x: 400, y: 300 }, 400),
+      inside = all.filter(
+        ({ middle }) => Math.hypot(middle.x - 400, middle.y - 300) < 300,
+      ),
+      filled = inside.reduce((sum, s) => sum + area(s.corners), 0);
+    expect(new Set(all.map((s) => s.key)).size).toBe(all.length);
+    expect(Math.abs(filled / (Math.PI * 300 ** 2) - 1)).toBeLessThan(0.03);
+  });
+});
+
+describe("what Sunfire Pillar leaves in the floor", () => {
+  it.each(LOOKS)("%s never lie past what the lava covered", (_, look) => {
+    const { way, after } = walk(look);
+    for (const { x, y } of after(0.2).flatMap((s) => s.points))
+      expect(nearest(way, x, y)).toBeLessThanOrEqual(R);
+  });
+
+  it("is one track nearly as wide as the lava, bends included", () => {
+    let seen!: TrackView;
+    const { way } = walk((_g, view) => (seen = view));
+    const has = new Set(seen.slabs.map((c) => c.slab.key));
+    for (const at of way)
+      for (const slab of slabsNear(at, R))
+        if (Math.hypot(slab.middle.x - at.x, slab.middle.y - at.y) < 0.8 * R)
+          expect(has.has(slab.key), slab.key).toBe(true);
+    expect(has.size).toBe(seen.slabs.length);
+  });
+
+  it.each(LOOKS)("%s are cold and matt when they start to fade", (_, look) => {
+    const { after } = walk(look);
+    expect(after(0.05).some((s) => redder(s.color))).toBe(true);
+    expect(after(1.6).filter((s) => redder(s.color))).toEqual([]);
+  });
+
+  it.each(LOOKS)("%s never glow on Low", (_, look) => {
+    expect(
+      walk(look, true)
+        .after(0.05)
+        .filter((s) => redder(s.color)),
+    ).toEqual([]);
+  });
+
+  it("goes slab by slab, with a fade, and then lets go of the floor", () => {
+    const last = new Map<string, number>();
+    const { track, after } = walk((_g, { slabs }) => {
+      for (const { slab, alpha } of slabs) {
+        const before = last.get(slab.key) ?? 1;
+        expect(Math.abs(alpha - before)).toBeLessThan(0.06);
+        last.set(slab.key, alpha);
+      }
+    });
+    after(3);
+    expect(track.over).toBe(false);
+    after(0.6);
+    expect(track.over).toBe(true);
+    expect([...last.values()].every((alpha) => alpha < 0.06)).toBe(true);
+  });
+});
