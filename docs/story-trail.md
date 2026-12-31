@@ -143,10 +143,12 @@ commit `trail/painted/` in the same change:
 `TRAILS=trail-c1-ground` paints one while you work. Adding or moving a
 comic after the opening one never needs it (`trail-way.ts`).
 
-The game never paints a trail: the world map starts decoding each open
-chapter's pictures as it opens, and a trail shows only once its pictures
-on the page are decoded too (`trailPicturesReady`), fading in: never ink
-before the painting, never the road before its land.
+The game never paints a trail: its pictures are downloaded ahead, from the
+Lobby and the world map, and it shows only once those on the page are decoded
+(`trailPicturesReady`), out of the clouds: never ink before the painting,
+never the road, the title or the card before its land
+([story-world-map.md](story-world-map.md), "Never before its pictures are
+in").
 
 ## Modeled in Blender
 

@@ -1,10 +1,9 @@
 /**
  * The painted world's pictures and places, as scripts/world-map-paint wrote
  * them (`painted/`): the world with every land awake, a veil for each land,
- * and what drifts on top. `loadWorldPictures` has them decoded before the
- * map shows, so it never comes up in pieces.
+ * and what drifts on top. The map has them decoded before it shows
+ * (picture-loads.ts), so it never comes up in pieces.
  */
-import { pictureReady } from "../../art/picture-ready";
 import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import painted from "./painted/world.json";
 
@@ -74,52 +73,7 @@ export const WORLD_SET = {
   sizes: "min(150vw, 250vh)",
 } as const;
 
-const decoded = new Map<string, Promise<void>>();
-
-function decode(name: string, fill: (img: HTMLImageElement) => void) {
-  let job = decoded.get(name);
-  if (!job) {
-    const img = new Image();
-    fill(img);
-    job = pictureReady(img).catch((cause) => {
-      // Offline, or a broken file: named here, asked for again next time.
-      decoded.delete(name);
-      console.error(`story world: picture "${name}" didn't load`, cause);
-    });
-    decoded.set(name, job);
-  }
-  return job;
-}
-
-/** The clouds between the world and a trail (world-flight.ts), ahead of the
- *  first flight. */
-export const loadFlightPictures = () =>
-  Promise.all(
-    [0, 1, 2].map((n) =>
-      decode(`flight-${n}`, (img) => {
-        img.src = pictureUrl(`flight-${n}`);
-      }),
-    ),
-  );
-
-/** How long the map waits for its pictures before it shows without them. */
-const PICTURES_WAIT_MS = 2500;
-
-/** The world and these lands' veils decoded, or the wait is over. */
-export function loadWorldPictures(closed: readonly Land[] = []): Promise<void> {
-  const jobs = [
-    decode("world", (img) => {
-      img.sizes = WORLD_SET.sizes;
-      img.srcset = WORLD_SET.srcset;
-    }),
-    ...closed.map((land) =>
-      decode(`veil-${land}`, (img) => {
-        img.src = pictureUrl(`veil-${land}`);
-      }),
-    ),
-  ];
-  return Promise.race([
-    Promise.all(jobs).then(() => undefined),
-    new Promise<void>((done) => setTimeout(done, PICTURES_WAIT_MS)),
-  ]);
-}
+/** The clouds between the world and a trail (world-flight.ts). */
+export const FLIGHT_PICTURES = [0, 1, 2].map((n) => ({
+  src: pictureUrl(`flight-${n}`),
+}));

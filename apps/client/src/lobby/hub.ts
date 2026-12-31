@@ -166,6 +166,7 @@ import { showWayMark } from "../new-marks/live-marks";
 import { holdsNew } from "../new-marks/marks";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
+import { storyAhead } from "../story/story-ahead";
 
 /*
  * The hub (docs/code-health-plan.md, step C8): the title screen and the
@@ -568,6 +569,8 @@ export function syncHub() {
     .connection?.saveData;
   if (hub && !saveData) worlds.warm();
   else worlds.stopWarming();
+  // And the story's first pictures, last of all.
+  storyAhead(hub && !saveData);
   // The battle renderer too, a moment after the hub shows.
   if (hub) warmPhaser(1500);
   // A scene hiding after the next one showed may have taken the hub's top
