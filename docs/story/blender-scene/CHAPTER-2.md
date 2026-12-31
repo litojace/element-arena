@@ -18,11 +18,11 @@ yes.
 | 4     | The dock's end    | shallows-dock-end                                                   | dock-end, flats (-ebb alone)                                         | 5      | ready |
 | 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell      | wide, evening                                                        | 2      | ready |
 | 6     | The idol's foot   | shallows-throne, -dusk-open                                         | throne                                                               | 4      | ready |
-| 7     | Lagoon Court      | shallows-court, -island, -return, -dusk-court                       | court, island, island-rising, island-tide                            | 7      | built |
+| 7     | Lagoon Court      | shallows-court, -island, -return, -dusk-court                       | court, island, island-rising, island-tide                            | 7      | ready |
 | 8     | The frozen pool   | shallows-pool, -reed                                                | pool                                                                 | 2      | ready |
 | 9     | The road, the rim | shallows-road, -road-ice, -below, -rim, -rim-front                  | road, below, below-close, rim                                        | 4      | ready |
 | 10    | The idol by night | shallows-idol-steps, -idol-top, -night                              | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | ready |
-| 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft | flooded-close, court-close, rim                                      | 3      | built |
+| 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft | flooded-close, court-close, rim                                      | 3      | ready |
 
 Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,
 `-column`, `-boat`, `-afloat`, `-pearls` and so on) stay as the game draws them
@@ -118,6 +118,20 @@ added below, place by place.)
 | From the wall     | `court_from_above/`, `court_rim/`                                           | Looks down 41 degrees; the star's middle at (1800, row 408), half as wide as 417.                                                                                                                                                                                                                                                      |
 | The idol by night | `shallows_moon.py`, `shallows_night/`, `idol_landing/`, `idol_roof/`        | The moon shows at (1204, row 213). Its lamp has no reflection: its road is painted under the moon we see, in the night picture alone; the landing has no water, as the two pictures move apart. The Gardens' lanterns hang where `shallows-lanterns.ts` lights them. The roof is `shallows-keep.ts`'s, 100 of its units to 1.083 here. |
 | Soft copies       | `SOFT` in each `pictures.py`                                                | Blurred as today's: 14, but the flood 7 and the dock 9.                                                                                                                                                                                                                                                                                |
+
+## Checked in the panels
+
+All of the chapter, once more after the last changes (the ebbed Flats, the
+frozen pool and road, the Wreck's pools, the moon's road): each place beside
+today's at 844x390; the new ones at 852x393, at desktop and at 667x375 in the
+six languages. The one sheet of it all: `ch2-toan-chuong.jpg`
+(`PLACES=2 look/beside.mjs`).
+
+- Feet on the open strip, no word over a busy part, every bubble and caption
+  read in Spanish and Vietnamese at 667x375.
+- Two soft dark smudges beside the knight on the ice road are not the
+  scenery's: they are the live smoke of that champion's skin (`knightFloor` in
+  `apps/client/src/skins/skin-fx.ts`), and today's panel has them too.
 
 Kept as the game draws them: `shallows-glow` and `shallows-lantern`, light and
 no scenery.

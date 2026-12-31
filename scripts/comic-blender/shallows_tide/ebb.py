@@ -19,8 +19,8 @@ SHORE = 19.5  # it ends on row 603, so that the flood covers all of it
 # than the pearls and the feet (dock-end; rows 700 to 795 stay sand): across,
 # the row, half as wide, half as deep (units of Blender).
 LEFT_AT = -0.006
-NEAR_POOLS = ((2235, 826, 0.42, 0.40), (2860, 822, 0.66, 0.44), (3480, 826, 0.54, 0.42), (820, 846, 0.95, 0.50), (1700, 838, 0.55, 0.36), (2500, 880, 0.75, 0.26),
-              (2330, 664, 1.05, 0.85), (3050, 662, 1.25, 0.85))
+NEAR_POOLS = ((2235, 812, 0.62, 0.32), (2900, 814, 0.80, 0.30), (3500, 810, 0.55, 0.32), (820, 822, 1.10, 0.42), (1620, 812, 0.50, 0.30), (2560, 868, 0.8, 0.26),
+              (420, 706, 1.10, 0.80), (1330, 700, 1.25, 0.85), (2080, 708, 1.00, 0.90), (2560, 690, 1.20, 0.95), (3230, 706, 1.25, 0.90))
 
 
 class Drained(Flats):
@@ -68,7 +68,7 @@ def build(camera, look_only=False):
     lay_ground(camera, (3.6, SHORE + 2), GROUND)
     pebbles(p, grit(p), colour="#a89a8c", light="#d9cbb4")
     tide_left(p)
-    still_water.lay(PANEL, (3.6, SHORE), LEFT_AT, lambda x, y: LEFT_AT - GROUND.heights(x, y), bed="#7fd3c6", light="#ffffff", name="tide-pools", waves=0.05, most=0.86)
+    still_water.lay(PANEL, (3.6, SHORE), LEFT_AT, lambda x, y: LEFT_AT - GROUND.heights(x, y), body="#45a3b1", light="#ffffff", name="tide-pools", waves=0.09, most=0.72)
     daylight()
     still_water.reflect_sky(PANEL, SKY, 1.0)
     return camera
