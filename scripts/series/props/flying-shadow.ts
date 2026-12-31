@@ -3,6 +3,7 @@
  * it has it, turning as it turns, on the ground right under it. Softer and
  * paler the higher it is; where it comes down it is the shadow it stands on.
  */
+import { noteShade } from "../engine/laid-shades";
 import type { Studio, BoxPose } from "../engine/studio";
 import type { Point } from "../engine/perspective";
 import { clamp, mix } from "../engine/time";
@@ -73,7 +74,7 @@ const DARK = { down: 0.34, high: 0.24 } as const,
   SOFT = 4;
 /** `shown`: 0 while it is still on somebody's head. */
 export function drawFlyingShadow(
-  { c }: Studio,
+  { c, shades }: Studio,
   box: Flying,
   under: Under,
   shown = 1,
@@ -83,13 +84,18 @@ export function drawFlyingShadow(
     small = under.shrinks
       ? clamp(HIGH / Math.max(HIGH, under.y - box.y), 0.35, 1)
       : 1,
+    dark = shown * mix(DARK.down, DARK.high, high),
     { a, b } = c.getTransform();
+  noteShade(c, shades.laid, {
+    ...{ x: middleOf(box), y: under.y, dark },
+    wide: BOX.half * small,
+  });
   c.save();
   c.translate(middleOf(box) + 2, under.y + 1);
   if (high > 0.01)
     c.filter = `blur(${SOFT * high * small * Math.hypot(a, b)}px)`;
   c.scale(small, small);
-  c.fillStyle = `rgba(30,14,6,${shown * mix(DARK.down, DARK.high, high)})`;
+  c.fillStyle = `rgba(30,14,6,${dark})`;
   c.fill(shadePath(shadowOf(box, under.view), middleOn(under.view)));
   c.restore();
 }

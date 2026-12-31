@@ -12,6 +12,7 @@ import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
 import type { LaidLimb } from "./limb-layers";
+import { noteShade, type LaidShade } from "./laid-shades";
 import type { SeenEars } from "./ear-roots";
 import type { DrawnLimb } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
@@ -103,8 +104,11 @@ export async function createStudio(
     );
     on.restore();
   }
+  /** While a check asks for them (check-shades.mts). */
+  const shades: { laid?: LaidShade[] } = {};
   function contactShadow(x: number, y: number, wide: number, dark: number) {
     markStanding(c, "somebody's shadow");
+    noteShade(c, shades.laid, { x, y, wide, dark });
     c.save();
     c.translate(x, y);
     c.scale(1, 0.17);
@@ -123,6 +127,7 @@ export async function createStudio(
     sizeOf,
     drawCell,
     contactShadow,
+    shades,
     /** The time of this frame on its scene's own clock, in seconds: what burns
      *  goes by it. */
     now: 0,
@@ -220,6 +225,7 @@ export async function createStudio(
       view?: BoxPose["view"],
     ) {
       markStanding(c, "a box's or a bag's shadow");
+      noteShade(c, shades.laid, { x, y, wide, dark });
       c.save();
       if (view) {
         c.translate(x + 2, y + 1);

@@ -225,6 +225,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     await draw(t);
     return measureTips(studio);
   }
+  /** Every soft shade laid on the ground in the frame at `t`. */
+  async function shades(t: number) {
+    studio.shades.laid = [];
+    await draw(t);
+    const { laid } = studio.shades;
+    studio.shades.laid = undefined;
+    return laid;
+  }
   /** How far what lies on somebody's head reaches into it at `t`. */
   async function rests(t: number) {
     studio.rests = [];
@@ -312,6 +320,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       steps,
       tails,
       lights,
+      shades,
       build,
       showConstruction,
       bareNecks,
