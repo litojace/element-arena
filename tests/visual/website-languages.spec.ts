@@ -123,6 +123,45 @@ test.describe("website languages", () => {
       expect(touches).toEqual({});
     });
 
+  // Labels in narrow boxes, on the tabs that have them: Japanese keeps a katakana word
+  // whole (word-break: auto-phrase), so a den's name ran out of its pick and
+  // the Plaza's numbers made the page scroll sideways; the Weekend Cup's
+  // title ran under the bar beside it in every language (31 Dec).
+  for (const [w, h] of [
+    [390, 844],
+    [667, 375],
+    [844, 390],
+    [1440, 900],
+  ])
+    test(`the Cup, Plaza and dens labels stay in their boxes, every language, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      const spills: string[] = [];
+      for (const lang of ["", ...LANGS]) {
+        await openSite(page, lang ? `${lang}/` : "");
+        await page.evaluate(() => document.fonts.ready);
+        for (const id of ["cup", "plaza", "dens"]) {
+          await page.locator(`#tab-${id}`).click();
+          await expect(page.locator(`#${id}`)).toBeVisible();
+          const found = await page.locator(`#${id}`).evaluate((panel) => {
+            const out = [
+              ...panel.querySelectorAll<HTMLElement>(
+                ".plaza-pick span, .plaza-facts span, .cup-rows span",
+              ),
+            ]
+              .filter((el) => el.scrollWidth > el.clientWidth + 1)
+              .map((el) => el.textContent!);
+            const wide = document.documentElement.scrollWidth - innerWidth;
+            return wide > 0 ? [...out, `page ${wide}px too wide`] : out;
+          });
+          spills.push(...found.map((t) => `${lang || "en"} ${id}: ${t}`));
+        }
+      }
+      expect(spills).toEqual([]);
+    });
+
   // Korean's overflow-wrap once squeezed the "NEW" sticker into a column of
   // letters, and the Chinese hero title broke inside a word ("操\n作").
   for (const [w, h] of [

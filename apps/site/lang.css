@@ -114,9 +114,32 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-/* The hero's title breaks at its full stops, not inside a word ("操作"),
-   and still wraps anywhere if a phrase is wider than its column. */
-:root:lang(zh) .hero h1 {
+/* A katakana label in a narrow box is one long word to that rule, wider
+   than the box (ツリーハウス, デイリークエスト): it may break, in even halves. */
+:root:lang(ja) :is(.plaza-pick, .plaza-facts, .cup-rows) span {
+  word-break: normal;
+  line-break: strict;
+  text-wrap: balance;
+}
+/* No tracking, so a name of five characters (클럽하우스, ビーチ小屋) takes
+   one line of its pick, the Cup's title (週末チャンピオン) one line of an
+   upright phone, and a Plaza number's label two. */
+:root:lang(ja) .plaza-facts span,
+:root:is(:lang(ja), :lang(ko)) :is(.plaza-pick, .cup-rows) span {
+  letter-spacing: 0;
+}
+:root:lang(ja) .cup-rows span {
+  font-size: 0.95rem;
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  :root:is(:lang(ja), :lang(ko)) .plaza-pick span {
+    padding-inline: 0;
+    font-size: 0.78rem;
+  }
+}
+/* A title breaks at its stops and commas, not inside a word ("操作",
+   "或者"), and still wraps anywhere if a phrase is wider than its column. */
+:root:lang(zh) :is(.hero h1, h2) {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
