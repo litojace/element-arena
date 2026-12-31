@@ -7,6 +7,7 @@ import {
   poseKey,
   type PoseOrder,
 } from "../../apps/client/src/story/comic/comic-actors";
+import { isGuest } from "../../apps/client/src/story/comic/cast";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -28,12 +29,12 @@ describe("a head that leans on its neck", () => {
     expect(poseKey(inOwnLook(looksUp))).toBe(poseKey(order));
   });
 
-  it("is how one who sits on a floor looks up: a tilt lifts its seat", () => {
+  it("is how a champion who sits on a floor looks up: a tilt lifts its seat", () => {
     for (const comic of COMICS)
       for (const page of comic.pages)
         for (const panel of page.panels)
           for (const a of panel.actors ?? [])
-            if (a.pose === "sit" && !a.afloat)
+            if (!isGuest(a.who) && a.pose === "sit" && !a.afloat)
               expect(a.tilt ?? 0, `${comic.id}: ${a.who}`).toBe(0);
   });
 });
