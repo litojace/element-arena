@@ -10,6 +10,7 @@ from kinds import THING
 from far_land import GATE_TO_US, build_far
 from trails_end.far import HORIZON
 from vale.coliseum import GATE
+from vale import palette as P
 from vale.props import wood
 
 from .light import moonrise
@@ -47,7 +48,14 @@ def light_the_gate(land):
     lamps.light((x + size * 2.75 * math.cos(way), y + size * 2.75 * math.sin(way), 0.045 + size * 0.55), 11.0, "#ffb95c", 0.12)
 
 
+def moonlit_flags():
+    """The blue cloth, pale in the moonlight: its day's blue is lost against
+    the night sky. Named as vale/props.py names it, so the Coliseum takes it."""
+    kit.painted("vale-cloth" + P.BLUE_CLOTH, "#b4c6f2", mottle=0.08, grain=50, bump=0.15, worn=0.12, vary=0.02)
+
+
 def build(camera, look_only=False):
+    moonlit_flags()
     small = build_far(PANEL, camera, HORIZON, also=light_the_gate, light=moonrise)
     lamps.kindle()
     return small

@@ -15,7 +15,8 @@ from .views import PANEL
 
 AWAY = 11.6  # before the signpost, behind the crowd
 # Across the picture, the row its glass shows on, its size, the crook's side.
-HELD = ((556, 424, 0.92, 1), (684, 384, 0.96, -1), (806, 430, 1.02, 1), (1052, 390, 0.92, -1), (1186, 432, 1.02, -1), (1322, 402, 0.92, 1))
+# Three on each side of the signpost, whose boards reach from 752 to 1021.
+HELD = ((470, 424, 0.92, 1), (598, 384, 0.96, -1), (676, 430, 1.02, 1), (1070, 390, 0.92, 1), (1208, 432, 1.02, 1), (1338, 402, 0.92, 1))
 TALL = 0.215  # a lantern, from its foot to its ring
 
 
@@ -40,6 +41,8 @@ def crook(s, top, side):
     s.use(wood(2)).tube([(side * 0.15 + lean, 0, -0.05), (side * 0.14 + lean * 0.4, 0, top * 0.45), (side * 0.126, 0, top - 0.14), *bend],
                         [0.019, 0.017, 0.0145, *(0.014 - 0.0005 * i for i in range(13))], 8)
     s.use(iron()).tube([(0, 0, top - 0.030), (0, 0, top - 0.004)], 0.005, 5)
+    # Where it stands, the road is trodden dark round its foot.
+    s.use(kit.painted("trodden-earth", "#2a2230", rough=1.0, worn=0.0)).lathe([(0.105, -0.004), (0.070, 0.006), (0.030, 0.012), (0.004, 0.013)], 18, (side * 0.15 + lean, 0, 0))
 
 
 def hold_up():
