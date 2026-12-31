@@ -38,11 +38,16 @@ export function voiceGraph(
   ].join(";");
 }
 
-/** The game's sound with the narrator, `total` seconds long, as a new file. */
-export function withVoice(game: string, voice: Voice, total: number) {
+/** Writes the game's sound with the narrator, `total` seconds long, to `out`:
+ * each cut's own file, so two cuts at once don't read each other's. */
+export function withVoice(
+  game: string,
+  voice: Voice,
+  total: number,
+  out: string,
+) {
   const take = `${OUT}/voice/${voice.take}.mp3`;
   if (!existsSync(take)) throw new Error(`voice: no recorded take at ${take}`);
-  const out = game.replace(/\.wav$/, "-voiced.wav");
   const graph = voiceGraph(voice, {
     game: LUFS.game - loudness(game),
     voice: LUFS.voice - loudness(take),

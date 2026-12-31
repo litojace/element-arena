@@ -24,8 +24,11 @@ if (how && how !== "plain")
 const reel = reelOf(name);
 const total = secondsOf(reel);
 const game = `${OUT}/sound/${name}.wav`;
-const wav = reel.voice && !how ? withVoice(game, reel.voice, total) : game;
 const file = `${OUT}/${name}-${store}${how ? "-plain" : ""}.mp4`;
+const wav =
+  reel.voice && !how
+    ? withVoice(game, reel.voice, total, file.replace(/\.mp4$/, ".wav"))
+    : game;
 // prettier-ignore
 run("ffmpeg", [
   "-v", "error", "-y", "-i", `${OUT}/raw/${name}-${store}.mp4`, "-i", wav,
