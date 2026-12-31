@@ -440,8 +440,8 @@ export const MUSIC: readonly Music[] = [
     what: "low strings under a still thinner bell, growing",
     ...{ piece: "suspense", from: 63, to: 63, level: "far" },
     holds: [
-      [63, 2.65],
-      [63, 3.8],
+      [63, 2.35],
+      [63, 3.5],
     ],
     ...{
       comes: "after the butter line, never under it",
