@@ -76,13 +76,13 @@ const SPOON_BY_THE_CAKE = {
  *  and its feet. */
 export const spoonLies = (
   { spoon, spoonLying }: Pick<Ready, "spoon" | "spoonLying">,
-  /** Still so far from lying, 0 to 1: a paw has just let go of it. */
+  /** Still so far from lying, 0 to 1: at 1 it is where the paw lets go of it. */
   falls = 0,
 ): InRoom => {
   const { x, y, up } = SPOON_BY_THE_CAKE;
   return falls
     ? spoon(
-        { x, y: y + 0.1 * falls, up: up + 0.04 + 0.12 * falls },
+        { x, y: y + 0.16 * falls, up: up + 0.04 + 0.045 * falls },
         -87,
         80 * (1 - falls),
       )
