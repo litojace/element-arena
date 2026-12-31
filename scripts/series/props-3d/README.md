@@ -118,6 +118,18 @@ own drawing for a still profile, the model for turns and slips.
 - The ink, the shade and the light from above stay where they are in the picture
   however the thing turns. So never turn a finished picture: ask for its `turn`.
 
+## A champion that turns
+
+**The game's side drawings are not a true profile: they are turned 58° from the
+front.** On a scale where 0° looks to the picture's left, 90° at us and 180° to its
+right, the left drawing is 32° and the right one 148°. A turn from the one to the
+other goes through 116°, so draw what is between from there, not from 0°, or the
+head jumps. What the figure wears or carries turns by the same angles.
+
+Measured on Voltkit; measure another champion before trusting it there. His solid,
+a picture each 15° and a table of every feature:
+[puppet/turn/README.md](../puppet/turn/README.md).
+
 ## To add one
 
 1. `things/<thing>.ts`: its pieces from `engine/mesh.ts`, in the units of its
