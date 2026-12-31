@@ -32,5 +32,9 @@ parts, the lamps' glow and what flies stay as the game draws them.
 - Mended on the way: the far Nest's bed (it read as an empty dish), the morning
   moon, the dusky sheep, the whirl's dark, and an upright break in every
   floating stone: its sides now end in one point (`floating_stones/stone.py`).
+- After the first sheet: halos round the lamps and the moon (`halos.py`), more
+  stars, the whirl's cloud thinning into its dark (`thinning.py`), and the
+  Observatory's telescope turned so that its length shows. Looked at in the
+  panels at 844x390 only.
 - Not looked at yet: Low, Reduce motion, a slowed device, a real phone and the
   other languages. That comes when the chapter goes into the game.
