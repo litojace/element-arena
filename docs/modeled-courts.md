@@ -50,7 +50,9 @@ court's pictures as they were.
 A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
 the ground's height and color, `stand_round(layout, part)` for all that stands
 round it, `cover(layout)`), `air.py` (`AIR`, `air(layer, img)`), and files of
-its own things (`palette.py`, `plants.py`, `pueblo.py`).
+its own things: Sandstorm Canyon's are `palette.py`, `ground.py` (dunes and
+dry pans), `wind.py` (the two lanes), `finds.py` (the skeleton, tufts, chips),
+`cover.py`, `plants.py` and `pueblo.py`.
 
 ## One scene, cut into pictures
 
@@ -111,8 +113,18 @@ watching):
 - **Each piece of cover is a shape of its own**, told from the others by its
   outline alone (`sandstorm_canyon/cover.py`: a table of beds, not a branch
   for each).
-- **Calm where people fight.** Low, wide forms in the sand; the detail is in
-  the walls, the cover and beyond. Measure it: `look/contrast.py`.
+- **Cover hides no more of a fighter than it did.** Its foot is as wide as its
+  footprint; above the footprint's back edge, where it stands in front of
+  whoever is behind it, a tall piece is lower and narrower than the court's
+  earlier drawing of it.
+- **Calm where people fight, not empty.** The middle is what players look at,
+  so it carries the court: a few broad forms (a lit slope, a cooler lee) that
+  curve round the stones and the hazards, nothing smaller than a fighter with
+  a strong contrast, and four to six small finds where nobody fights. Measure
+  it: `look/contrast.py`.
+- **Rock is split, not melted.** `Stone.bands` run level through every block;
+  `Cut.facets` keeps a side straight between its breaks; `Cut.slope` and
+  `Cut.split` give the tops a lean, cracks and drifted sand.
 - **A hazard's ground shows where it is** and never looks like its warning.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.
