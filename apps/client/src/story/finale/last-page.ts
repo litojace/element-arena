@@ -91,7 +91,9 @@ class LastPage {
     wanted: () => boolean,
   ) {
     const { asYou, buildComic } = await loadStoryScreens();
-    const page = await buildComic(comic, asYou(champion), battle.audio);
+    // (Whole: nothing of it is painted while the fight goes on.)
+    const you = asYou(champion);
+    const page = await buildComic(comic, you, battle.audio, { whole: true });
     if (!wanted()) return page.drop();
     this.page = page;
     this.battle = battle;

@@ -1,8 +1,9 @@
 /**
  * How fast a comic is got ready (comic-stage.ts): at once, for a player who
  * waits for it, or a little at a time in the moments the page has nothing
- * else to do, behind the trail that leads to it (comic-ahead.ts). The work
- * asks here before each small piece; what comes out is the same.
+ * else to do, behind the trail that leads to it (comic-ahead.ts) or the page
+ * being read. The work asks here before each small piece; what comes out is
+ * the same.
  */
 
 /** The work goes on this long before it lets the page draw, ms: with a
@@ -36,7 +37,7 @@ export class Pace {
   private turn: Promise<void> = Promise.resolve();
   private fetched: Promise<void> = Promise.resolve();
   private wake!: () => void;
-  private readonly woken = new Promise<void>((go) => (this.wake = go));
+  private woken = new Promise<void>((go) => (this.wake = go));
 
   private constructor(private hurried: boolean) {
     if (hurried) this.wake();
@@ -45,7 +46,7 @@ export class Pace {
   static hurried() {
     return new Pace(true);
   }
-  /** Behind something that plays, until hurry(). */
+  /** Behind something that plays, but between hurry() and relax(). */
   static quiet() {
     return new Pace(false);
   }
@@ -54,6 +55,13 @@ export class Pace {
   hurry() {
     this.hurried = true;
     this.wake();
+  }
+  /** They have what they waited for: the rest goes on behind it. */
+  relax() {
+    if (!this.hurried) return;
+    this.hurried = false;
+    this.until = 0;
+    this.woken = new Promise<void>((go) => (this.wake = go));
   }
   /** Nobody wants it: pause() throws ComicDropped from now on. */
   drop() {

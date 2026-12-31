@@ -514,6 +514,33 @@
 :root[data-ui="poster"] .story-comic .sc-go > [hidden] {
   display: none;
 }
+/* The next page is on its way (comic/page-wait.ts): bare words where Next
+   or the replies were, which fade out for them. */
+:root[data-ui="poster"] .story-comic .sc-foot {
+  position: relative;
+}
+:root[data-ui="poster"] .story-comic .sc-go {
+  transition: opacity 240ms ease-out;
+}
+:root[data-ui="poster"] .story-comic .sc-wait {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  color: var(--ink);
+  font: 800 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-body);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease-out;
+}
+:root[data-ui="poster"] .story-comic .sc-wait.is-shown {
+  opacity: 1;
+}
+:root[data-ui="poster"] .story-comic .sc-wait.is-shown + .sc-go {
+  opacity: 0;
+  pointer-events: none;
+}
 :root[data-ui="poster"] .story-comic .sc-replies {
   display: grid;
   grid-auto-flow: column;
