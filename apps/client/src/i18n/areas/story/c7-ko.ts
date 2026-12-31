@@ -14,7 +14,7 @@ const lines: Lines<typeof storyC7> = {
   "story.name.c7-t8": "심장 둘, 폭풍 하나",
   "story.name.c7-s2": "사운드 체크",
   "story.ch7.previously.hum":
-    "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+    "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.ch7.previously.count": "키퍼 여섯이 자기 음을 되찾았어요.",
   "story.ch7.previously.hunting":
     "어딘가에 틀린 음이 숨어 있어요. 다들 그걸 쫓고 있어요.",
@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.theSky": "하늘이 왜 저래요?",
   "story.ch7.opening.onEverything": "여긴 어디에나 양말이 붙어 있단다, 아가.",
   "story.ch7.opening.notWeather":
-    "저 폭풍은 날씨가 아니란다, 아가. Fizz랑 Crackle이야.",
+    "저 폭풍은 하늘 탓이 아니란다, 아가. Fizz랑 Crackle 짓이지.",
   "story.ch7.opening.oneEndEach":
     "쌍둥이야. 마지막 음의 키퍼지. 음 하나를 양쪽 끝에서 같이 붙들고 있단다.",
   "story.ch7.opening.arguing": "울림이 어긋난 뒤로 내내 싸우고 있단다.",
@@ -42,8 +42,8 @@ const lines: Lines<typeof storyC7> = {
     "누가 마을 위 저 링까지 올라가서 둘을 화해시켜야 한단다.",
   "story.ch7.opening.acrossTheRoof":
     "전차가 멈췄으니 차고 지붕을 가로질러 가렴. 양말 꼭 붙들고.",
-  "story.ch7.opening.letGoBestie": "저기요! 이거 좀 놔요, 베프!",
-  "story.ch7.opening.stuck": "비꼰 거예요! 베프 아니에요. 그냥 붙은 거예요.",
+  "story.ch7.opening.letGoBestie": "저기요! 이거 좀 놔요, 단짝 씨!",
+  "story.ch7.opening.stuck": "비꼰 거예요! 단짝 아니에요. 그냥 붙은 거예요.",
   "story.ch7.opening.offToSettle":
     "거기! 쌍둥이 화해시키러 가죠? 저도 그랬어요. 이렇게 되기 전까진요.",
   "story.ch7.opening.tussleMe":
@@ -110,7 +110,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.twinsFirst": "…쌍둥이부터 도와요.",
   "story.ch7.tram.lookATram": "어, 전차다!",
   "story.ch7.tram.beingWeird":
-    "좀 수상한데요. …알았어요. 쌍둥이부터 도와요. 전차는 저희가 볼게요.",
+    "오늘따라 수상하네요. …알았어요, 쌍둥이 먼저요. 전차는 우리가 지킬게요.",
   "story.ch7.marks.title": "플러스와 마이너스",
   "story.ch7.marks.endOfLine": "종점입니다! 자석 야적장만 지나면 링이에요.",
   "story.ch7.marks.stuckTogether":
@@ -180,7 +180,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.ring.weTussle":
     "말로는 안 돼요. 대련해요. 서로의 음은 그렇게 듣는 거니까요.",
   "story.ch7.ring.takeFizz": "Fizz를 맡아 줘요. Crackle은 제가 맡을게요.",
-  "story.ch7.ring.illCount": "박자는 제가 셀게요! …누군가는 박자를 맞춰야죠.",
+  "story.ch7.ring.illCount":
+    "셋, 둘, 하나는 제가 셀게요! …누군가는 박자를 맞춰야죠.",
   "story.ch7.answer.title": "다음 음",
   "story.ch7.answer.heardYou": "…Crackle? 네 소리 들었어! 안 어긋났더라!",
   "story.ch7.answer.neitherWereYou": "…너도 안 어긋났어.",

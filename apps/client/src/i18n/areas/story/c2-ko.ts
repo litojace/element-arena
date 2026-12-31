@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC2> = {
     "그런데 이번 주에는 심통이 나면 들어와요. 심통이 꽤 자주 나고요.",
   "story.ch2.opening.wobbling":
     "게다가 바다가 자꾸 흔들려요. 차가 다 쏟아지네요.",
-  "story.ch2.opening.myTea": "내 차!",
+  "story.ch2.opening.myTea": "내 홍차!",
   "story.ch2.opening.decree": "왕실의 명이다!\n밀물. 지금 당장.",
   "story.ch2.opening.sameSeal":
     "그거 Crabalot 도장이에요. 이런 걸 우물마다 다 보내요.",
@@ -48,11 +48,11 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "제가 처리할게요. 혼자서요.",
   "story.ch2.opening.keepUpWithMe":
     "같이 가고 싶어요? 그럼 저를 따라올 수 있어야 해요.",
-  "story.ch2.opening.related": "잠깐만요. 그쪽 왕이에요?",
+  "story.ch2.opening.related": "잠깐만요. 그쪽네 왕이에요?",
   "story.ch2.opening.fast": "제가 제일 좋아하는 속도네요. “빠르게.”",
-  "story.ch2.opening.notRelated": "제 왕 아니에요.",
-  "story.ch2.opening.mightBe": "…제 왕일지도 몰라요.",
-  "story.ch2.pearls.landCreature": "인정. 빠르네요. 육지 생물치고는요.",
+  "story.ch2.opening.notRelated": "우리 왕 아니에요.",
+  "story.ch2.opening.mightBe": "…우리 왕일지도 몰라요.",
+  "story.ch2.pearls.landCreature": "좋아요. 빠르네요. 육지 생물치고는요.",
   "story.ch2.pearls.hello":
     "안녕하세요. 저는 Glacelle이에요. 쟤는 Tidefin. 늘 저래요.",
   "story.ch2.pearls.echoes":
@@ -167,7 +167,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "물 건너 잉크병 정원의 등불이 하나씩 꺼졌어요. 그러더니 깜깜해졌어요.",
   "story.ch2.night.longerSlide":
-    "둘이 배 타고 다녀와요. 전 남아서 Crabalot한테 긴 미끄럼틀 만들게요.",
+    "배는 둘이 타요. 누군가는 Crabalot한테 더 긴 미끄럼틀을 만들어 줘야죠.",
   "story.ch2.night.comeBack": "왕실의 명이다. 꼭 돌아와라! …제발.",
   "story.ch2.night.coming": "…같이 갈래요?",
   "story.keeper.panicking": "{title} · 패닉 중",
