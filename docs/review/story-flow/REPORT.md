@@ -20,6 +20,9 @@ No line of the game has changed yet. This is the list to agree on first.
 - **The biggest fault is one of order, not of words** (C1): Continue plays every
   side stage after its chapter has ended, so side stories talk about troubles
   the player has already fixed.
+- **18 jumps from page to page** (J1 to J18), where something appears, goes away
+  or changes and the page neither shows nor explains it. None is grave. Eight can
+  be mended with words, and ten need the drawing changed.
 
 **Not checked yet:** Spanish, Chinese, Japanese and Korean were printed and
 spot-checked only (C3, C6 and C11 are in all four). No visual test has run,
@@ -46,6 +49,8 @@ because nothing has changed.
 5. **Lobby lines reused in the comics.** Four of them need softer Vietnamese.
    Changing them changes the Lobby too. I think that is right, since it is the
    same voice.
+6. **The jumps' word mends (J1 to J8).** Five of them are new lines on pages that
+   exist already. The other three replace lines.
 
 ## Confusing
 
@@ -123,6 +128,75 @@ The other confusing lines:
   pays it with "So THAT'S who the eighth chair is for." Whoever skipped the side
   stage still understands the line, but misses the joke. I would leave it as a
   reward for playing the side road.
+
+## From page to page
+
+**The question:** does every thing or friend that appears, changes or goes away do so
+in the picture, or get a line that explains it? Judged from the game's own pages:
+all 107 comics, the start and end of every page and both answers of every choice,
+photographed in Vietnamese at 667×375. Sixteen doubtful pages were then
+filmed at a picture every 0.6 s.
+
+**Nothing else is as grave as the boulder that turns out to be Terradon**, which
+another session is mending. Eight jumps can be mended with words and ten need the
+drawing changed.
+
+### Mended with words
+
+| #   | Where                                       | What the reader sees                                                                                                                                                               | Line                                               | English                                                                    | Vietnamese                                                                           |
+| --- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| J1  | ch2.opening / decree                        | Captain Barnacle sits beside you with a cup of tea. On the next page the Captain is gone from the first frame, before the wave comes, and is next seen dry on the dock (ch2.roof). | new line, from off the page, as the wave hits      | My TEA! (7)                                                                | Trà của bác! (12)                                                                    |
+| J2  | ch4.field / zest-won                        | Mystowl walks with you onto the bridge, then is in no page of the dream field. Next it is asleep in the observatory.                                                               | `story.ch4.field.popped`                           | Pop! Zest won. And Mystowl's off napping again. Look at that smile. (67)   | Bụp! Zest thắng rồi. Còn Mystowl lại đi ngủ. Nhìn Zest cười kìa. (64)                |
+| J3  | ch4.nest / done → one-more                  | The bridge is at dawn (“I sat still ALL NIGHT”). The nest, one page later, is in deep night. Then it is morning.                                                                   | new caption on one-more                            | Snoozaku's nest. In here, it's still night. (43)                           | Tổ của Snoozaku. Ở đây trời vẫn còn đêm. (40)                                        |
+| J4  | ch5.dusk / bedtime                          | It has been midnight since the chapter began. When Prismell dims, there is an orange sunset with a sun in it, and then night.                                                      | new caption on bedtime                             | Prismell's light went down slowly, like a real sunset. (54)                | Ánh sáng của Prismell dịu dần, y như hoàng hôn thật. (52)                            |
+| J5  | ch7.tram / asleep → the rest of the chapter | Wombolder and Tidefin come by tram “to help”, and are then in no page until the chapter's end. Nobody says they stay behind.                                                       | `story.ch7.tram.beingWeird`                        | You're being weird. …Okay. Twins first. We'll watch the tram. (61)         | Bạn lạ lắm nha. …Thôi được. Lo Cặp Song Sinh đi, tụi mình trông tàu. (68)            |
+| J6  | c8.evening / everybody-visits               | The party is at the fountain, in the evening. The next page is a bright road, with everybody leaving. Nothing says a night has passed.                                             | new caption on everybody-visits                    | The next morning, everybody headed home. (40)                              | Sáng hôm sau, ai về nhà nấy. (28)                                                    |
+| J7  | c8.evening / its-manners                    | From the bright gate straight to the fountain in the evening, as if it were the same party. A stranger with a suitcase is there from the first frame.                              | new caption on its-manners, before “It's manners.” | One evening, somebody new came to town. (39)                               | Một buổi tối nọ, có bạn mới tới. (32)                                                |
+| J8  | ch2.ending / who-stays                      | Tidefin sits in a boat nobody has seen before. The last page had all three on top of the idol.                                                                                     | `story.ch2.night.longerSlide`                      | You two take the boat. Somebody has to build Crabalot a longer slide. (69) | Hai bạn lấy thuyền đi đi. Để mình ở lại làm cho Crabalot cái cầu trượt dài hơn. (79) |
+
+J1, J3, J4, J6 and J7 are new lines on pages that exist already. They add no page,
+picture or sound. J8 replaces a line that is there now. Every one still has to be
+looked at on its page before it goes in, since a caption also needs free sky.
+
+### For the sessions drawing the scenes
+
+| #   | Where                                                | How grave | What the reader sees                                                                                                                                                    | Suggested mend                                                                    |
+| --- | ---------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| J9  | ch1.opening / reply                                  | Medium    | You can answer “…Is that rock okay?”, but no rock is in the picture. Wombolder's hole has gone too. The boulder comes back on the next page.                            | For the session mending that opening: leave the edge of the boulder in the frame. |
+| J10 | ch6.landing / nobody-move → its-shaking → comes-down | Medium    | Lumiwick hovers just above Pyranda. On the next page it hangs lower and Pyranda is gone. On the next it falls in from the top edge, and Pyranda is back.                | Keep Pyranda on its-shaking, and start the fall where Lumiwick was hovering.      |
+| J11 | ch7.tram / rail                                      | Medium    | A whole page of empty rail, with no word and nobody on it. It means that the rail has stopped humming, which only the sound tells. With the sound off, nothing happens. | Letter a small “mm~” on the rail that fades out halfway. It uses no new sound.    |
+| J12 | ch3.roof → ch3.gate → ch3.shadow                     | Medium    | The garden's lanterns are lit again in roof / lost-once, dark in the yard, dark again over the garden at the start of shadow / mi, and then all lit.                    | Start shadow / mi with the few lanterns the lamplighter had already lit.          |
+| J13 | ch7.marks / captain → the-marks                      | Small     | The big Echo stands there from the first frame. On the next page, which is about what it does, it is gone and buckets stand in its place.                               | Keep the Echo in the picture, far off.                                            |
+| J14 | ch7.lastNote / answering                             | Small     | Fizz and Crackle float with no lightning between them. In ch7.ring, letting go is what broke the beat.                                                                  | Add the ribbon that ch7.ring already draws.                                       |
+| J15 | ch5.dojo / someone-in-the-pond → not-worried         | Small     | Two Echoes stand beside Sunbara, are gone on the next page, and are then the ones you fight.                                                                            | Keep one Echo at the edge of the pond.                                            |
+| J16 | ch7.tram / never-late → arrives                      | Small     | You stand on the station roof with Voltkit and Coilemur. On the next page you are alone on the platform, and they are gone until the comic ends.                        | Put Voltkit and Coilemur behind you on the first platform page.                   |
+| J17 | ch6.landing / up-again, the-string                   | Small     | A coil of red string lies on the summit though nobody carried it, and Puff is up there without having climbed.                                                          | Let Puff walk in with the coil.                                                   |
+| J18 | ch3.teahouse / lost-ones                             | Small     | Shadopus thought of asking the owl but isn't in the teahouse. Duskveil, who wasn't on the roof, asks instead.                                                           | Seat Shadopus at the table.                                                       |
+
+### Small, and I would leave them
+
+- ch1.opening / why: a snack basket is in your hands, then gone.
+- ch1.sprout: Wombolder says “we climb” and is then in none of the climb's pages.
+- ch1.askWhy: Pangrove, your partner in the fight just before, is gone without a word.
+- ch1.oneNight / royal-order: the well is in full daylight between two sunset pages.
+- ch2.wreck: Coral's basket of pearls stays at your feet after Coral has gone.
+- ch2.ice: noon turns to sunset during one slide.
+- ch2.ending / one-more-go: Puddle and Flurry are on the islet from the first frame.
+- ch2.ending / bottle: the caption says the bottle washed in, but Tidefin is already holding it.
+- ch4.roof / it-leaked: Mystowl was last asleep on Skye's airship and is now on the roof.
+- ch4.evening: Auralynx was last on its own islet and now sits at the nest.
+- ch5.mirrors → ch5.photo: the street is packed, then empty except for Gilt.
+- ch6.promise: Lumiwick goes “all the way up” and is back at Pyranda's side after the black page. In argument, the square becomes an open horizon and then the square again.
+- ch7.roof / surge-coming, ch7.listen / last-of-seven, ch7.answer → ch7.lastNote: the place changes between two pages and nobody is seen moving.
+- c8.tunnel → c8.reveal: from the root tunnel to the chamber, with no line saying you went on.
+
+### Looked at and fine
+
+The film shows these changes happening on the page: the rock that becomes Shadopus
+(ch3.row), the oar that becomes Shadopus (ch3.boat), and the three copies walking
+back into Inkpurr (ch3.shadow). In the still pictures, the two old Echoes fade on
+their page (c8.bump), and the anchor in ch2.wreck is still there, hidden behind
+Tidefin.
 
 ## Wording to soften
 
