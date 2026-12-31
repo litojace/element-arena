@@ -40,7 +40,8 @@ $P scripts/court-blender/ship.py $W apps/client/src/courts/painted/sandstorm-can
 ```
 
 A look at one place takes seconds: `--window x0,x1,y0,y1 --samples 16`. The
-whole court at 2 takes about 10 GB of memory: run one at a time.
+whole court at 2 needs more memory than this container has in one go: run it
+twice, `--only light` and `--only passes`, and nothing beside it.
 
 | File                     | Its job                                                         | For which court |
 | ------------------------ | --------------------------------------------------------------- | --------------- |

@@ -15,7 +15,7 @@ import sys
 
 from PIL import Image
 
-QUALITY = dict(court=82, beyond=82, around=80, blocks=88)
+QUALITY = dict(court=90, beyond=88, around=86, blocks=92)
 GAP = 4  # empty pixels between two pieces, so none takes from its neighbour
 
 

@@ -1,7 +1,7 @@
 """Renders the court in Blender, one picture of the game at a time.
 
   python render.py <work> --what court|world|block-0.. [--scale 2]
-                   [--samples 48] [--window x0,x1,y0,y1] [--state cracked|crumbled] [--name n]
+                   [--samples 48] [--window x0,x1,y0,y1] [--state cracked|crumbled] [--name n] [--only light|passes]
 
 `court` is the floor with the strips above and below it, `world` everything
 round it, `block-N` one piece of cover alone. All are the same world under
@@ -51,6 +51,7 @@ def main():
     a.add_argument("--window", default="")
     a.add_argument("--state", choices=cover.STATES, default="whole")
     a.add_argument("--name", default="")
+    a.add_argument("--only", choices=("light", "passes"), help="half the work, for a picture too big to do in one go")
     o = a.parse_args()
     began, lens = time.time(), lenses.load(o.work)
     kit.start()
@@ -71,8 +72,10 @@ def main():
     stem = f"{o.work}/{o.name or o.what}"
     model.look(lens, view, o.scale)
     model.engine(o.samples)
-    np.save(stem + "-light.npy", model.shot(stem + "-tmp", "RGBA").astype(np.float16))
-    model.passes(stem)
+    if o.only != "passes":
+        np.save(stem + "-light.npy", model.shot(stem + "-tmp", "RGBA").astype(np.float16))
+    if o.only != "light":
+        model.passes(stem)
     with open(stem + "-meta.json", "w") as f:
         json.dump(dict(what=o.what, window=view, scale=o.scale, back=model.BACK), f)
     print(f"{o.what}: done in {time.time() - began:.0f} s", flush=True)
