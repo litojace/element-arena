@@ -7,6 +7,8 @@
 //   node scripts/youtube/publish.mjs list                # the plan and what is on the channel
 //   node scripts/youtube/publish.mjs status <id>         # one video as YouTube has it
 //   node scripts/youtube/publish.mjs upload <id>         # send an approved video, once
+//   node scripts/youtube/publish.mjs hold <id>           # take the publish time off a private video
+//   node scripts/youtube/publish.mjs schedule <id>       # give a private video the plan's publish time
 //   node scripts/youtube/publish.mjs publish <id>        # private to public, on its own approval
 //   node scripts/youtube/publish.mjs comments            # recent comments we haven't answered
 //   node scripts/youtube/publish.mjs reply <comment-id> <text>
@@ -36,7 +38,7 @@ export async function main([command, id, text], given = {}) {
   });
   if (!Object.hasOwn(COMMANDS, command ?? "")) {
     log.say(
-      "usage: publish.mjs check | list | status <id> | upload <id> | publish <id> | comments | reply <comment-id> <text>",
+      "usage: publish.mjs check | list | status <id> | upload <id> | hold <id> | schedule <id> | publish <id> | comments | reply <comment-id> <text>",
     );
     return 2;
   }

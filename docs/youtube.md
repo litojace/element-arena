@@ -29,6 +29,8 @@ gh api -X POST repos/litojace/element-arena/actions/workflows/youtube.yml/dispat
 | `list`              | The plan's videos: draft (and why), ready, or how YouTube has them.                                                    |
 | `status <id>`       | One video as YouTube has it.                                                                                           |
 | `upload <id>`       | Sends an approved video, once, and reads it back.                                                                      |
+| `hold <id>`         | Takes the publish time off a private video: it stays private.                                                          |
+| `schedule <id>`     | Gives a private video on the channel the plan's `publishAt`, also to move its time.                                    |
 | `publish <id>`      | Makes a private video public, on an approval of its own.                                                               |
 | `comments`          | The last two weeks' published comments we haven't answered, without names.                                             |
 | `reply <id> <text>` | Answers one comment on our channel, once.                                                                              |
@@ -82,6 +84,12 @@ before any request.
   when the old video is public already: that is the owner's call. With `md5`
   set, `upload` may run before the new cut is on main: it holds the old video
   back, then stops, and a second run sends the film.
+- **Stopping or moving a release.** On the owner's word: `hold <id>` clears the
+  time at once, whatever the plan says. To move it, change `publishAt` and
+  `approved` in the plan by a pull request, then run `schedule <id>`. After a
+  hold that lasts, take `publishAt` out of the plan too, or the next
+  `schedule` would bring the old time back. Neither touches a video that is
+  public, and `schedule` refuses one that a new cut replaces.
 - **The logs are public.** They hold no code, token, upload address or
   Google's error text. Comments are printed without names, e-mail addresses or
   phone numbers, and `check` leaves out the title and id of a video that

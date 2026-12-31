@@ -194,7 +194,8 @@ const KEPT = [
 
 /**
  * Sets a video's privacy, keeps its other settings and reads it back. An
- * update clears what it leaves out, so a scheduled publish time goes.
+ * update clears what it leaves out, so without a `publishAt` in what is
+ * asked, a scheduled publish time goes.
  */
 async function setPrivacy(ctx, api, video, asked) {
   const { status: before } = video;
@@ -209,25 +210,59 @@ async function setPrivacy(ctx, api, video, asked) {
         ...Object.fromEntries(kept.map((k) => [k, before[k]])),
         privacyStatus: asked.privacyStatus,
         selfDeclaredMadeForKids: asked.madeForKids,
+        ...(asked.publishAt && { publishAt: asked.publishAt }),
       },
     },
   );
   return confirm(ctx, api, video.id, asked);
 }
 
-/** Stops the video a new cut replaces from going public at its set time. */
+/** Stops a private video from going public at its set time. */
 async function keepPrivate(ctx, api, entry, video) {
   const { privacyStatus, publishAt } = video.status ?? {};
   if (privacyStatus !== "private")
     throw new Stop(
-      `${entry.id}: ${video.id} is ${privacyStatus} already, so it can't be replaced unseen. Ask the owner`,
+      `${entry.id}: ${video.id} is ${privacyStatus} already, so it can't be held back or replaced unseen. Ask the owner`,
     );
-  if (!publishAt) return;
+  if (!publishAt) {
+    ctx.log.say(`already private, with no publish time: ${describe(video)}`);
+    return;
+  }
   const after = await setPrivacy(ctx, api, video, {
     privacyStatus: "private",
     madeForKids: entry.madeForKids,
   });
   ctx.log.say(`stays private, publish time cleared: ${describe(after)}`);
+}
+
+/** The entry's video on our channel, or a stop. */
+async function onOurChannel(ctx, api, entry) {
+  const channel = await planChannel(api, ctx.plan, { seen: true });
+  const video = uploadOf(entry, await channelVideos(api, channel));
+  if (!video)
+    throw new Stop(`${entry.id}: not on the channel, upload it first`);
+  return video;
+}
+
+/** Takes the publish time off a private video. Asks for no approval: it only makes less public. */
+async function hold(ctx, id) {
+  const entry = planEntry(ctx.plan, id);
+  if (typeof entry.madeForKids !== "boolean")
+    throw new Stop(`${id}: madeForKids is missing in plan.json`);
+  const api = await signIn(ctx);
+  await keepPrivate(ctx, api, entry, await onOurChannel(ctx, api, entry));
+}
+
+/** Gives a private video the publish time the plan says, on the owner's yes. */
+async function schedule(ctx, id) {
+  const entry = allowed(ctx, id, "schedule");
+  const api = await signIn(ctx);
+  const video = await onOurChannel(ctx, api, entry);
+  const { privacyStatus } = video.status ?? {};
+  if (privacyStatus !== "private")
+    throw new Stop(`${id}: it is ${privacyStatus} already, not private`);
+  const after = await setPrivacy(ctx, api, video, entry);
+  ctx.log.say(`scheduled: ${describe(after)}`);
 }
 
 async function upload(ctx, id) {
@@ -289,9 +324,7 @@ async function upload(ctx, id) {
 async function publish(ctx, id) {
   const entry = allowed(ctx, id, "publish");
   const api = await signIn(ctx);
-  const channel = await planChannel(api, ctx.plan, { seen: true });
-  const video = uploadOf(entry, await channelVideos(api, channel));
-  if (!video) throw new Stop(`${id}: not on the channel, upload it first`);
+  const video = await onOurChannel(ctx, api, entry);
   const { status: before } = video;
   if (before.privacyStatus !== "private")
     throw new Stop(`${id}: it is ${before.privacyStatus} already, not private`);
@@ -324,6 +357,8 @@ export const COMMANDS = {
   list,
   status,
   upload,
+  hold,
+  schedule,
   publish,
   comments,
   reply,
