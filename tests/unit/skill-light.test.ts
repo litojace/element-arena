@@ -26,14 +26,21 @@ const MOVES = new Map<string, { ability: Ability; color: number }>(
 afterEach(() => setLightsOn(undefined));
 
 const FRAME = 1000 / 60;
+const PHONE = {
+  width: 844,
+  height: 390,
+  zoom: 1,
+  midPoint: { x: 100, y: 100 },
+};
 /**
  * `id`'s moves drawn by nothing but their light, and how strong the strongest
  * light of a frame is: `frame` draws one.
  */
 function lightOf(id: string) {
   const { scene, graphics } = fakeScene(),
-    fx = fxFor(scene),
-    none = () => undefined;
+    fx = fxFor(scene);
+  Object.assign(scene.cameras, { main: PHONE });
+  const none = () => undefined;
   let strongest = 0;
   fx.glow = (_x, _y, _r, _color, alpha = 1) => {
     strongest = Math.max(strongest, alpha);

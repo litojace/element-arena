@@ -4,6 +4,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import type { Pt } from "../ultimate-fx/solids";
 import { lightsOn } from "./asked";
+import { floorBudget } from "./floor-budget";
 import { lightTones, type LightSource, type LightTones } from "./tones";
 
 /**
@@ -14,6 +15,9 @@ import { lightTones, type LightSource, type LightTones } from "./tones";
 export interface Lamp {
   fx: Fx;
   tones: LightTones;
+  budget: ReturnType<typeof floorBudget>;
+  /** The fighter whose light it is, where the drawing knows. */
+  by?: string;
 }
 /** Runs `shine` if light is asked for, and there is a scene to light. */
 export function withLamp(
@@ -21,9 +25,15 @@ export function withLamp(
   source: LightSource,
   color: number,
   shine: (lamp: Lamp) => void,
+  by?: string,
 ) {
   if (!scene || !lightsOn()) return;
-  shine({ fx: fxFor(scene), tones: lightTones(source, color) });
+  shine({
+    fx: fxFor(scene),
+    tones: lightTones(source, color),
+    budget: floorBudget(scene),
+    by,
+  });
 }
 
 /** The floor under a fighter or a shot whose middle is at `at`. */
@@ -52,13 +62,33 @@ const TINT = 0.31,
  * weak phone, and none of its glow budget. */
 const FULL = { reach: 0.85, tint: TINT },
   LIGHTER = { reach: 0.68, tint: 0.44 };
-/** Light on the floor round `at`, `r` across its half. */
-export function pool({ fx, tones }: Lamp, at: Pt, r: number, light: number) {
+/** Light on the floor round `at`, `r` across its half, as far as there is room
+ * for it (floor-budget.ts). */
+export function pool(
+  { fx, tones, budget, by }: Lamp,
+  at: Pt,
+  r: number,
+  light: number,
+) {
   if (light <= 0.01) return;
-  const { reach, tint } = fx.lavish ? FULL : LIGHTER,
-    wide = r * reach;
-  fx.soft(at.x, at.y, wide, tones.tint, tint * light, 0.78, TINT_DEPTH);
-  if (fx.lavish) fx.glow(at.x, at.y, wide, tones.light, ADDED * light, true);
+  const room = budget.room(fx.time, at, r * FULL.reach, light, by),
+    second = fx.lavish ? room.second : 0,
+    between = (k: "reach" | "tint") =>
+      LIGHTER[k] + (FULL[k] - LIGHTER[k]) * second,
+    wide = r * between("reach") * (0.6 + 0.4 * room.keep),
+    left = light * room.keep;
+  if (left <= 0.01) return;
+  fx.soft(
+    at.x,
+    at.y,
+    wide,
+    tones.tint,
+    between("tint") * left,
+    0.78,
+    TINT_DEPTH,
+  );
+  if (second > 0.02)
+    fx.glow(at.x, at.y, wide, tones.light, ADDED * left * second, true);
 }
 
 /** A pool shows to about half its size, so a lane's lie this share of it apart:
