@@ -70,7 +70,9 @@ function readingOnly(id: CharacterId): readonly RigAsset[] {
     ...[noted(artWidths), noted(artOrigins), noted(emptyArt)],
     ...[wornLayers, holdsUp, earsOverHat, hungOverTail].map(listed),
   ];
-  const own = rigAssets(id, null);
+  // (Views of its own to ask for: then the game makes a set for this alone, and
+  // whoever draws the champion later still has its sizes noted down.)
+  const own = rigAssets(id, null, VIEWS);
   for (const back of putBack) back();
   return own;
 }

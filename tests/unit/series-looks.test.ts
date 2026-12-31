@@ -44,6 +44,13 @@ describe("a film's cast in costume", () => {
     expect(artWidths.get(BODY)).toBe(wide);
     expect(artOrigins.get(BODY)).toEqual(origin);
   });
+  it("leaves the champion's own sizes to whoever draws it afterwards", () => {
+    // (The game keeps a set it has made, and notes its sizes only then.)
+    const BODY = rigKey("cindrake", "left", "body");
+    ownPart("cindrake", BODY);
+    const body = partsInLook("cindrake").find(({ key }) => key === BODY)!;
+    expect(artWidths.get(BODY)).toBe(body.width);
+  });
   it("says which drawing the game does not have", () => {
     expect(() => ownPart("mossloth", "rig-mossloth-left-hoof")).toThrow(
       /mossloth.*rig-mossloth-left-hoof/,
