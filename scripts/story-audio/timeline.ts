@@ -7,8 +7,8 @@
  *     scripts/story-audio/timeline.ts > timeline.json
  *
  * It asks the game's own code what plays when (panelCues, placeOf,
- * quietStretches, songPage), so it can't drift from what a player hears. A
- * place's own sounds come by chance in the game: here a seeded one.
+ * quietStretches, songPage), so it can't drift from what a player hears. Which
+ * take of a sound plays is chance in the game: here a seeded one.
  */
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { comicCall } from "../../apps/client/src/story/comic/comic-sounds";
@@ -28,6 +28,7 @@ import {
 import { panelMs } from "../../apps/client/src/story/comic/comic-timing";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import { rungGain } from "../../apps/client/src/story/comic/cues/rungs";
 import { cueRecordings } from "../../apps/client/src/story/comic/cues/takes";
 import {
   placeOf,
@@ -63,11 +64,6 @@ function read(comic: Comic) {
       from: number;
       level: number;
     }[] = [];
-  let strays: {
-    at: number;
-    stray: { cue: string; every: readonly [number, number]; volume: number };
-  }[] = [];
-  let place: string | undefined;
   let song: ReturnType<typeof songPage>;
   let clock = 0;
   let state = startReading();
@@ -117,18 +113,6 @@ function read(comic: Comic) {
         })),
       });
     }
-    if (at !== place) {
-      place = at;
-      strays = (at ? (PLACES[at].strays ?? []) : []).map((stray) => ({
-        at:
-          clock +
-          (stray.every[0] + random() * (stray.every[1] - stray.every[0])) *
-            1000 *
-            random(),
-        stray,
-      }));
-    }
-
     const lettered = (panel.sounds ?? []).map((s) => ({
       at: s.at ?? 0,
       text: typeof s.text === "string" ? s.text : words(s.text.line),
@@ -140,13 +124,12 @@ function read(comic: Comic) {
       volume: number,
       tuning?: Parameters<typeof comicCall>[2],
     ) => {
-      const call = comicCall(cue, volume, tuning);
+      const call = comicCall(cue, volume * rungGain(cue), tuning);
       const file =
         cueRecordings(cue)[Math.floor(random() * cueRecordings(cue).length)];
       const t = clock + when;
-      const k = `${kind === "stray" ? "place" : "comic"}:${cue}`;
-      if (t - (last.get(k) ?? -1e9) < (call?.gap ?? 0) * 1000) return;
-      last.set(k, t);
+      if (t - (last.get(cue) ?? -1e9) < (call?.gap ?? 0) * 1000) return;
+      last.set(cue, t);
       sounds.push({
         at: t,
         kind,
@@ -162,31 +145,13 @@ function read(comic: Comic) {
     };
     for (const [when, cue, volume, tuning] of panelCues(panel)) {
       if (when > ms) continue;
-      const kind =
-        cue === "turn" || cue === "pop"
-          ? cue
-          : COMIC_CUES[cue].clear
-            ? "note"
-            : String(cue).startsWith("step")
-              ? "step"
-              : "cue";
+      const kind = COMIC_CUES[cue].clear
+        ? "note"
+        : String(cue).startsWith("step")
+          ? "step"
+          : "cue";
       play(kind, cue, when, volume, tuning);
     }
-    for (const s of strays)
-      while (s.at < clock + ms) {
-        const when = s.at - clock;
-        if (
-          when >= 0 &&
-          levelAt(quiet, when) === 1 &&
-          levelAt(quiet, when + 1000) === 1
-        )
-          play("stray", s.stray.cue as never, when, s.stray.volume * base);
-        s.at +=
-          (s.stray.every[0] +
-            random() * (s.stray.every[1] - s.stray.every[0])) *
-          1000;
-      }
-
     panels.push({
       key,
       at: clock,

@@ -21,10 +21,7 @@ import {
   levelAt,
   quietStretches,
 } from "../../apps/client/src/story/comic/comic-soundscape";
-import {
-  comicBeds,
-  strayRecordings,
-} from "../../apps/client/src/story/comic/comic-recordings";
+import { comicBeds } from "../../apps/client/src/story/comic/comic-recordings";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
 import {
@@ -118,15 +115,11 @@ describe("where a comic's pages are heard", () => {
 });
 
 describe("the beds", () => {
-  it("each place has one or two, and strays at uneven times", () => {
-    for (const [id, { beds, strays = [] }] of Object.entries(PLACES)) {
+  it("each place has one or two, and nothing now and then", () => {
+    for (const [id, { beds, ...rest }] of Object.entries(PLACES)) {
       expect([1, 2], id).toContain(beds.length);
       expect(new Set(beds.map((b) => b.bed)).size, id).toBe(beds.length);
-      for (const { every, cue } of strays) {
-        expect(every[0], id).toBeGreaterThanOrEqual(5);
-        expect(every[1], id).toBeGreaterThanOrEqual(every[0] * 2);
-        expect(PLOT as readonly string[], id).not.toContain(cue);
-      }
+      expect(Object.keys(rest), id).toEqual(["hour"]);
     }
   });
   it("each loops for 20 to 40 s, inside its file", () => {
@@ -148,16 +141,6 @@ describe("the beds", () => {
       expect(level.phoneMost, id).toBeLessThan(-31);
       expect(level.peak, id).toBeLessThan(-15);
     }
-  });
-  it("their own sounds are heard over them, and startle nobody", () => {
-    for (const [id, { strays = [] }] of Object.entries(PLACES))
-      for (const { cue, volume } of strays)
-        for (const sound of cueRecordings(cue)) {
-          const loudest =
-            SHORT_LEVELS[sound].phone + db(SOUND_FILES[sound].gain * volume);
-          expect(loudest, `${id} ${sound}`).toBeGreaterThan(-41);
-          expect(loudest, `${id} ${sound}`).toBeLessThan(-35);
-        }
   });
   it("never more than five in one comic's memory", () => {
     for (const comic of COMICS)
@@ -219,22 +202,21 @@ describe("a cue with several takes", () => {
     expect(takes.next("hum")).toBe("story-hum");
     expect(takes.next("hum")).toBe("story-hum");
   });
-  it("a walk is as many steps, evenly spaced", () => {
-    const steps = panelCues(panelOf("ch1.opening", "why")).filter(
-      ([, cue]) => cue === "stepGround",
+  it("a cue that repeats is as many of it, evenly spaced", () => {
+    const steps = panelCues(panelOf("ch6.square", "first-bowl")).filter(
+      ([, cue]) => cue === "stepStone",
     );
-    expect(steps.map(([at]) => at)).toEqual([120, 350, 580, 810, 1040, 1270]);
+    expect(steps.map(([at]) => at)).toEqual([
+      2400, 2520, 2640, 2760, 2880, 3000,
+    ]);
   });
 });
 
 describe("following the reader", () => {
   let asked: { play: [BedId[], number][]; level: [number, number][] };
-  let strays: { key: string; at: number }[];
   let released: SoundId[];
   const scape = () =>
     new ComicSoundscape({
-      sfx: (call) =>
-        void strays.push({ key: call!.key, at: performance.now() }),
       releaseSounds: (ids) => void released.push(...ids),
       beds: {
         play: (layers: readonly BedLayer[], s) =>
@@ -245,7 +227,6 @@ describe("following the reader", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     asked = { play: [], level: [] };
-    strays = [];
     released = [];
   });
   afterEach(() => void vi.useRealTimers());
@@ -300,33 +281,17 @@ describe("following the reader", () => {
     vi.advanceTimersByTime(3000);
     expect(asked.level.slice(before).every(([l]) => l > 0)).toBe(true);
   });
-  it("its own sounds come at uneven times, never in a hush, never after the close", () => {
+  it("lets its beds go when the comic closes", () => {
     const s = scape();
-    s.play(at("ch2.opening", "tea-bell"), false);
-    vi.advanceTimersByTime(200_000);
-    expect(strays.length).toBeGreaterThan(10);
-    expect(new Set(strays.map((x) => x.key))).toEqual(
-      new Set(["place:farGull"]),
-    );
-    const gaps = strays.slice(1).map((x, i) => Math.round(x.at - strays[i].at));
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(8000);
-    expect(new Set(gaps).size).toBeGreaterThan(gaps.length / 2);
-    strays = [];
-    s.play(at("ch2.ending", "everybody-leaves"), false); // a silence
-    vi.advanceTimersByTime(60_000);
-    expect(strays).toEqual([]);
     s.play(at("ch2.opening", "tea-bell"), false);
     s.close();
     expect(asked.play.at(-1)![0]).toEqual([]);
     expect(released).toEqual(BED_IDS);
-    vi.advanceTimersByTime(60_000);
-    expect(strays).toEqual([]);
   });
   it("asks for all a comic's places need before it opens", () => {
     const comic = comicById("ch2.ending")!;
     expect(comicBeds(comic)).toContain("story-bed-surf");
     expect(comicBeds(comic)).toContain("story-bed-night");
-    expect(strayRecordings(comic)).toContain("story-far-gull-2");
   });
 });
 

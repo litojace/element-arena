@@ -35,7 +35,6 @@ for (const id of process.argv.slice(2)) {
       console.log(
         "  plays",
         panelCues(panel)
-          .filter(([, cue]) => cue !== "pop")
           .map(([at, cue]) => `${cue}@${at}`)
           .join(" "),
       );

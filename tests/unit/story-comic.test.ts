@@ -663,22 +663,13 @@ describe("the comic's sounds", () => {
     expect(energy("hum")).toBeLessThan(energy("burst") / 2);
     expect(energy("breeze")).toBeLessThan(energy("burst") / 2);
   });
-  it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
+  it("a panel plays its own cues and nothing else: no page turn, no pop", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
     const burst = pageOf("burst").panels[0];
     const cues = panelCues(burst);
-    expect(cues[0]).toEqual([0, "turn", 1]);
-    expect(cues.map(([, c]) => c)).toEqual([
-      "turn",
-      "burst",
-      "patter",
-      "pop",
-      "pop",
-    ]);
-    expect(cues.map(([at]) => at)).toEqual(
-      [...cues.map(([at]) => at)].sort((a, b) => a - b),
-    );
+    expect(burst.bubbles?.length).toBeGreaterThan(0);
+    expect(cues).toEqual([[300, "burst", 1]]);
   });
   it("Reduce motion drops only the sound of a motion it doesn't show", async () => {
     const { panelCues } =
@@ -708,7 +699,7 @@ describe("the comic's sounds", () => {
         { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
         { at: 200, cue: "mm", cutAfter: 300 },
       ],
-    }).slice(1);
+    });
     const calls = cues.map(([, cue, volume, how]) =>
       comicCall(cue, volume, how),
     );
@@ -760,14 +751,14 @@ describe("the comic's sounds", () => {
       expect(held).toEqual([true]);
       const burst = pageOf("burst").panels[0];
       cues.play(burst);
-      expect(played).toEqual(["comic:turn"]);
+      expect(played).toEqual([]);
       vi.advanceTimersByTime(400);
-      expect(played).toEqual(["comic:turn", "comic:burst"]);
+      expect(played).toEqual(["comic:burst"]);
       // Each names its recording (sound-files.ts).
-      expect(recordings).toEqual(["story-turn", "story-burst"]);
+      expect(recordings).toEqual(["story-burst"]);
       cues.stop(); // a tap finished the panel's motion
       vi.advanceTimersByTime(5000);
-      expect(played).toEqual(["comic:turn", "comic:burst"]);
+      expect(played).toEqual(["comic:burst"]);
       cues.play(burst);
       cues.play(comic.pages[0].panels[0]); // the next panel at once
       vi.advanceTimersByTime(5000);
