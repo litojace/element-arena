@@ -7,15 +7,10 @@
 # one), a match closes it. Public pages only: no secrets.
 name: Live headers
 on:
-  push:
-    branches: [main]
-    paths:
-      - apps/client/index.html
-      - apps/client/public/**
-      - apps/client/security-headers.json
-      - scripts/security-headers.mjs
-      - scripts/check-live-headers.mjs
-      - .github/workflows/live-headers.yml
+  # Merges gather (deploy-live.yml), so the page changes when that ran.
+  workflow_run:
+    workflows: [Deploy live]
+    types: [completed]
   schedule:
     - cron: "37 19 * * *"
   workflow_dispatch:
@@ -40,13 +35,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # After a push, Render needs a few minutes to deploy: retry for 20.
+      # Main can be ahead of what is live: compare with the live commit's file.
+      - run: |
+          build=$(curl -fsS https://play.tussletails.com/ | grep -oE '<meta name="arena-build" content="[a-z0-9-]+"' | sed 's/.*content="//;s/"$//')
+          sha=$(gh api "repos/$GH_REPO/commits/$build" --jq .sha)
+          gh api "repos/$GH_REPO/contents/apps/client/security-headers.json?ref=$sha" -H "Accept: application/vnd.github.raw" > live.json
+          mv live.json apps/client/security-headers.json
+          echo "Live commit: $sha"
       - id: check
         continue-on-error: true
         shell: bash
         run: |
           node scripts/check-live-headers.mjs --require-enforcing \
-            --retry-minutes ${{ github.event_name == 'push' && 20 || 0 }} \
+            --retry-minutes 5 \
             | tee check.txt
       - run: |
           open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')

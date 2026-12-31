@@ -1,7 +1,8 @@
 name: Production migrations
 # A push to main that adds or changes a migration runs the ones production
-# hasn't run yet (docs/auto-migrations.md). Render deploys the same push, so
-# the database and the server move together, within a few minutes.
+# hasn't run yet (docs/auto-migrations.md). The same push starts
+# deploy-live.yml, so the database and the server move together, within a few
+# minutes.
 on:
   push:
     branches: [main]

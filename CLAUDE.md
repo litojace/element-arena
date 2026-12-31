@@ -1101,7 +1101,19 @@ between a session and the production database. The care is yours instead:
 
 ## Merging to main: fast lane or full lane
 
-`main` is production: a merge deploys the game and applies new migrations.
+`main` is production: what is merged goes live, but gathered, not merge by
+merge (owner, 31 Dec: "Gom gom lại và redeloy ở những lúc cần thiết thôi",
+to save Render's pipeline minutes). The **Deploy live** workflow
+(`.github/workflows/deploy-live.yml`) puts main live on the game server and
+the game's page once a day, about 4 AM PT, unless main is red. A migration
+goes live at once by itself. Start it by hand (Actions → Deploy live, with
+the reason) only for what can't wait: a bug that stops people playing, a
+security hole, a release or something announced for today, a store build that
+needs the new server. Gather what is about to merge first, and see that main's
+checks are green. "Merged" is not "live": say which one you mean. Never turn
+Render's auto-deploy back on
+([docs/static-frontend.md](docs/static-frontend.md), "Deploys are gathered").
+
 A PR's full run (verify and 30 visual shards) mostly waits for runners, often
 hours, so not every PR waits for all of it. Before merging, run:
 

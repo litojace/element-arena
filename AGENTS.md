@@ -38,8 +38,8 @@ leftovers cleaned up in #500 and #587). The game's address is
 
 - **Merging.** Merge your own PRs by lane, exactly as CLAUDE.md's "Merging
   to main: fast lane or full lane" says (owner, 23 Nov). Never push straight
-  to `main`: it is production, and a merge deploys the game and applies
-  migrations. Work on a branch and run `node scripts/merge-lane.mjs`. Merge
+  to `main`: it is production: merges gather and go live once a day, a
+  migration at once (CLAUDE.md, the same section). Work on a branch and run `node scripts/merge-lane.mjs`. Merge
   only when the lane says it is safe and no "Main is red" issue is open
   (unless your PR is its fix). After merging, watch main's next run and fix
   or revert what your merge broke. Put the lane, its reasons, what you

@@ -24,6 +24,11 @@ services:
         - apps/site/**
         - .github/**
         - "**/*.md"
+    # Merges to main gather and go live together (owner, 31 Dec 2026):
+    # .github/workflows/deploy-live.yml puts them live once a day, at once
+    # for a migration, or by hand (docs/static-frontend.md, "Deploys are
+    # gathered"). The game's Static Site has the same setting in Render.
+    autoDeployTrigger: "off"
     startCommand: npm run start
     # New migrations reach the database before the new server goes live
     # (docs/auto-migrations.md). Needs SUPABASE_DB_URL below; without it,
