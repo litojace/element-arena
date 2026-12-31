@@ -7,7 +7,7 @@ import comickit  # noqa: F401
 import kit
 import numpy as np
 from kinds import THING
-from kit import TAU, Shape
+from kit import Shape
 from outlines import disc, rect, star
 from room import FOOT_ROW, pin
 

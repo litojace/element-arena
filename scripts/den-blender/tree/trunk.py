@@ -1,0 +1,107 @@
+"""The tree the house is built round: its trunk through floor and roof, its
+roots, one strong branch that reaches into the room, and the owl asleep on it."""
+import math
+
+import comickit  # noqa: F401
+import kit
+import numpy as np
+from curves import through
+from foliage import leaf_to_us
+from kinds import THING
+from kit import TAU, Shape
+from mathutils import Vector
+from room import EYE, FOCAL, HORIZON, MIDDLE
+
+from . import palette as P
+from .shell import ROOF, TRUNK
+
+GIRTH = 0.44
+ROOTS = ((-2.55, 0.62), (-1.75, 0.42), (-0.62, 0.60), (0.35, 0.40), (2.9, 0.45))  # which way, how far
+# The branch in the drawing: across, row, how far from us, how thick.
+BRANCH = ((1385, 262, 8.30, 0.150), (1318, 228, 8.36, 0.125), (1240, 203, 8.44, 0.104), (1150, 196, 8.50, 0.088), (1060, 199, 8.54, 0.075), (985, 188, 8.56, 0.052), (940, 172, 8.58, 0.028))
+FORK = ((1190, 199, 8.47, 0.055), (1158, 172, 8.44, 0.042), (1138, 146, 8.42, 0.026))
+OWL = (1035.0, 194.0, 8.53)
+
+
+def place(u, row, away):
+    """The world's point that shows there, so far from us."""
+    return Vector(((u - MIDDLE) / FOCAL * away, away, EYE + (HORIZON - row) / FOCAL * away))
+
+
+def trunk():
+    s = Shape("trunk", 8).use(P.bark())
+    x, y = TRUNK
+    turn = lambda a, b: math.cos(a - b)
+
+    def out(a, z):
+        ridge = 0.020 * math.sin(a * 13 + 0.9 * math.sin(z * 2.1)) + 0.012 * math.sin(a * 23 + z * 1.7)
+        flare = 0.10 * math.exp(-z / 0.30) + 0.05 * max(0.0, (z - 2.2)) ** 2
+        roots = sum(far * max(0.0, turn(a, way)) ** 26 * math.exp(-z / 0.14) + 0.13 * max(0.0, turn(a, way)) ** 10 * math.exp(-z / 0.34) for way, far in ROOTS)
+        return GIRTH + ridge + flare + roots
+
+    zs = np.concatenate([np.linspace(0, 0.5, 26) ** 1.0, np.linspace(0.56, ROOF + 0.55, 40)])
+    s.sheet([[(x + out(a, z) * math.cos(a), y + out(a, z) * math.sin(a), z) for a in np.linspace(0, TAU, 241)] for z in zs])
+    s.use(P.moss())
+    for a, z, big in ((-2.35, 0.13, 0.085), (-2.15, 0.10, 0.065), (-0.75, 0.16, 0.075), (-0.2, 0.34, 0.060), (-1.6, 0.07, 0.05)):
+        q = out(a, z)
+        s.ball((x + q * math.cos(a), y + q * math.sin(a), z), big, (1, 1, 0.55), 4, 0.25)
+    s.use(P.plain("#d9ae78", worn=0))  # the heart somebody cut into it
+    heart = [(0.062 * math.sin(t) ** 3, 0.062 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in np.linspace(0, TAU, 40)]
+    on = lambda dx, dz: (lambda a, z: (x + (out(a, z) + 0.002) * math.cos(a), y + (out(a, z) + 0.002) * math.sin(a), z))(-math.pi / 2 - 0.22 + dx / GIRTH, 0.52 + dz)
+    s.tube([on(*p) for p in heart], 0.009, 6)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def _limb(s, points, knots=0.06):
+    """Bark drawn out along a curve, a little knotted."""
+    line = through([(*place(u, row, away), thick) for u, row, away, thick in points], 9)
+    s.tube([p[:3] for p in line], [p[3] * (1 + knots * math.sin(i * 1.7) + 0.5 * knots * math.sin(i * 4.1)) for i, p in enumerate(line)], 18)
+    return line
+
+
+def branch():
+    s = Shape("branch", 9).use(P.bark())
+    _limb(s, BRANCH)
+    _limb(s, FORK)
+    _limb(s, ((1470, 150, 8.30, 0.055), (1520, 142, 8.25, 0.038), (1562, 150, 8.22, 0.022)), 0.03)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def leaves():
+    """At the branch's end, its fork and the twig on the other side."""
+    s = Shape("branch-leaves", 10)
+    for i, (u, row, away, way, long) in enumerate((
+            (940, 172, 8.56, 2.7, 0.30), (944, 170, 8.52, 2.1, 0.27), (962, 180, 8.50, 3.7, 0.27), (952, 172, 8.50, 1.4, 0.24),
+            (1138, 146, 8.40, 2.6, 0.27), (1140, 146, 8.38, 0.6, 0.27), (1150, 160, 8.36, 3.6, 0.23), (1139, 144, 8.38, 1.6, 0.22),
+            (1562, 150, 8.20, 0.2, 0.32), (1552, 148, 8.18, -0.7, 0.28), (1540, 144, 8.18, 1.0, 0.25))):
+        leaf_to_us(s.use(P.leaf(i)), place(u, row, away), way, long)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def owl():
+    """Asleep, its feet round the branch."""
+    s = Shape("owl", 11)
+    fur, pale, dark = P.cloth("#a8845d", "#92704c"), P.cloth("#ead9b8", "#dcc79f"), P.cloth("#7d5d3f", "#6c4e33")
+    s.use(fur).ball((0, 0, 0.205), 0.150, (0.98, 0.86, 1.18), 5)
+    s.ball((0, -0.012, 0.355), 0.132, (1.08, 0.90, 0.86), 5)
+    for side in (-1, 1):
+        s.use(fur).lathe([(0.040, 0), (0.026, 0.045), (0.002, 0.095)], 16, at=(side * 0.088, -0.005, 0.425))
+        s.use(dark).ball((side * 0.135, -0.005, 0.20), 0.115, (0.42, 0.80, 1.18), 4)
+        s.use(pale).ball((side * 0.052, -0.098, 0.362), 0.056, (1, 0.45, 1), 4)
+        s.use(P.plain("#4a3326", worn=0)).tube([(side * 0.052 + 0.032 * math.cos(a), -0.126 + 0.012 * abs(math.cos(a)), 0.362 - 0.018 * math.sin(a)) for a in np.linspace(0.1, math.pi - 0.1, 12)], 0.0055, 6)
+        s.use(P.plain(P.GOLD, worn=0))
+        for k in (-0.024, 0, 0.024):
+            s.ball((side * 0.055 + k, -0.095, 0.030), 0.017, (0.8, 1.5, 1.0), 2)
+    s.use(pale).ball((0, -0.075, 0.185), 0.105, (0.92, 0.62, 1.15), 4)
+    s.use(fur)
+    for z, n in ((0.235, 3), (0.195, 4), (0.155, 3)):  # its breast's feathers
+        for k in range(n):
+            s.ball(((k - (n - 1) / 2) * 0.042, -0.137 + 0.012 * abs(k - (n - 1) / 2), z), 0.012, (1.2, 0.5, 0.8), 2)
+    s.use(P.plain(P.GOLD, worn=0)).ball((0, -0.142, 0.336), 0.020, (0.75, 0.9, 1.25), 3)
+    kit.stand(s.mesh(), tuple(place(*OWL)), 1.0, 0.0, index=THING)
+
+
+def build():
+    trunk()
+    branch()
+    owl()

@@ -8,6 +8,7 @@ import comickit  # noqa: F401
 import kit
 import numpy as np
 from curves import through
+from foliage import broad_leaf
 from kinds import THING
 from kit import TAU, Shape, hue
 from mathutils import Matrix, Vector
@@ -138,20 +139,9 @@ def leaves():
         out = Vector((math.cos(a), math.sin(a), 0))
         stem = [Vector((0, 0, 0.30)) + out * (reach * 0.9 * t ** 1.6) + Vector((0, 0, (tall - 0.30) * (1 - (1 - t) ** 1.7))) for t in np.linspace(0, 1, 9)]
         s.use(stalk).tube([tuple(p) for p in stem], [0.012 - 0.006 * t for t in np.linspace(0, 1, 9)], 7)
-        _leaf(s.use(greens[i % 3]), stem[-1], out, big)
+        broad_leaf(s.use(greens[i % 3]), stem[-1], out, big)
     x, y = floor(*PLANT)
     kit.stand(s.mesh(), (x, y, 0), index=THING)
-
-
-def _leaf(s, foot, out, long):
-    """A broad leaf that arches over, folded a little along its rib."""
-    side = Vector((-out.y, out.x, 0))
-    rows = []
-    for t in np.linspace(0, 1, 14):
-        mid = foot + out * (long * t * 0.92) + Vector((0, 0, long * (0.42 * t - 0.75 * t * t)))
-        half = long * 0.34 * math.sin(math.pi * min(1, 0.05 + t * 0.95)) ** 0.75
-        rows.append([tuple(mid + side * (half * v) + Vector((0, 0, 0.22 * half * abs(v) ** 1.3))) for v in (-1, -0.66, -0.33, 0, 0.33, 0.66, 1)])
-    s.sheet(rows, both=True)
 
 
 BAG = PchipInterpolator([0, 0.10, 0.30, 0.55, 0.80, 0.95, 1], [0.42, 0.49, 0.52, 0.455, 0.30, 0.15, 0.035])  # how wide it is at each share of its height

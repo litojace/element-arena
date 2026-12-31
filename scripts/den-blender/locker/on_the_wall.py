@@ -7,7 +7,6 @@ import kit
 import numpy as np
 import wall_clock
 from kinds import THING
-from kit import Shape
 from outlines import disc, frame, rect, star
 from room import on_wall
 

@@ -2,6 +2,7 @@
 import comickit  # noqa: F401
 import bpy
 import kit
+import model
 from mathutils import Vector
 
 
@@ -27,3 +28,12 @@ def wide(name, way, energy, colour, angle, blocks=None, only=None):
             c.objects.link(thing)
         o.light_linking.receiver_collection = c
     return o
+
+
+def evenly(colour="#fbf8f2"):
+    """A block-out's light, from the upper left: enough to judge shapes by.
+    What is named "ceiling…" lets it in and is lit from below."""
+    overhead = [o for o in bpy.data.objects if o.name.startswith("ceiling")]
+    wide("room", (0.50, 0.72, -0.48), 2.55, colour, 0.50, blocks=overhead)
+    wide("bounce", (0.10, 0.55, 0.80), 1.9, "#e2ecf6", 1.2, blocks=[o for o in bpy.data.objects if o not in overhead], only=overhead)
+    model.sky("#eef1f6", 0.80)
