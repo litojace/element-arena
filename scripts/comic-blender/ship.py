@@ -46,6 +46,16 @@ def on_its_shadow(im, across, down, half, high):
     return out
 
 
+def stale(work, camera, parts):
+    """The parts painted before their place's latest render of that layer
+    (`dry-lip` is painted from `dry`'s)."""
+    for part in parts:
+        painted = os.path.join(work, f"{camera}-{part}.png")
+        renders = [os.path.join(work, f"{camera}-{layer}-meta.json") for layer in (part, part.rsplit("-", 1)[0])]
+        if any(os.path.exists(r) and os.path.getmtime(r) > os.path.getmtime(painted) for r in renders):
+            yield part
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
@@ -62,6 +72,8 @@ def main():
         if missing:
             print(f"{name}: no {', '.join(missing)}, left out")
             continue
+        for part in stale(o.work, o.camera, layer.split("+")):
+            print(f"{name}: {part} is older than its render: paint it again")
         im = stacked(paths, size)
         if name in getattr(place, "CUT", {}):
             im = cut(im, *place.CUT[name])

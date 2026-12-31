@@ -19,7 +19,7 @@ from .parts import tufts
 AWAY, ABOVE, ROUND = 8.76, 0.94, 2.18
 # Where the three stand on it (chapter-1-plan-c.ts): across, away. Their shadows
 # are the stone's own, so they tip with it, as the comic's can't.
-FEET = ((-1.07, 8.34), (0.0, 8.34), (1.0, 8.34))
+FEET = ((-1.19, 8.40), (-0.08, 8.40), (1.05, 8.32))
 
 
 def under_feet(x, y):
@@ -27,9 +27,9 @@ def under_feet(x, y):
     the east, away from the sun."""
     dark = np.zeros_like(x)
     for u, v in FEET:
-        close = np.hypot((x - u) / 0.27, (y - v) / 0.26)
-        cast = np.hypot((x - u - 0.16) / 0.50, (y - v - 0.05) / 0.40)
-        dark = np.maximum(dark, np.maximum(0.62 * smooth(1.0, 0.35, close), 0.34 * smooth(1.0, 0.2, cast)))
+        close = np.hypot((x - u) / 0.40, (y - v) / 0.42)
+        cast = np.hypot((x - u - 0.12) / 0.56, (y - v - 0.05) / 0.75)
+        dark = np.maximum(dark, np.maximum(0.88 * smooth(1.0, 0.25, close), 0.45 * smooth(1.0, 0.2, cast)))
     return dark
 
 
@@ -39,11 +39,12 @@ def worn_top(y0):
     x, y = (ROUND - 0.03) * r * np.cos(a), (ROUND - 0.03) * r * np.sin(a)
     n = lambda size, k, o=4: wn.at(x, y, size, k, o)
     seam = np.abs(2 * n(1.5, 71, 3) - 1)
-    crack = smooth(0.030, 0.008, seam) * smooth(0.42, 0.55, n(1.1, 72))
+    dark = under_feet(x, y + y0)
+    crack = smooth(0.030, 0.008, seam) * smooth(0.42, 0.55, n(1.1, 72)) * smooth(0.12, 0.0, dark)
     col = mix(rgb(P.STONE), rgb(P.STONE_LIT), smooth(0.35, 0.7, n(0.6, 73)))
     col = mix(col, rgb("#a3a35e"), smooth(0.60, 0.74, n(0.5, 74)) * smooth(0.6, 0.95, r) * 0.6)
     col = mix(col, rgb("#7a5b42"), crack * 0.85) * (0.90 + 0.2 * n(0.07, 75, 3)[..., None])
-    col = mix(col, rgb("#5a3a34"), under_feet(x, y + y0))
+    col = mix(col, rgb("#4c302b"), dark)
     z = 0.02 * (n(0.5, 76) - 0.5) - 0.02 * crack
     me = kit.raw_mesh("worn-top", np.stack([x, y + y0, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3))
     kit.stand(me, (0, 0, 0), index=THING)

@@ -102,6 +102,8 @@ are already approved. What only one place needs stays in its folder.
 | A cave wall like smeared clay                                                                                  | Rock needs beds, edges and joints of its own (`hollow/cave.py`)                                                                                              |
 | Water that looks like wax                                                                                      | Thin, see-through, a light edge, a splash where it lands                                                                                                     |
 | Soft copies with a dark rim                                                                                    | `SOFT` blurs with the see-through part; never blur by hand                                                                                                   |
+| A part of a picture (`dry-lip`) left from an older render                                                      | Paint the parts too (`--layers dry,dry-lip`); `ship.py` says which are older than their render                                                               |
+| Feet shown that today's rim hides                                                                              | Whoever leans over a thing is hidden by it as far as today: compare the thing's upper edge, row by row                                                       |
 | Something today's picture had is lost (bubbles in seawater)                                                    | List what today's shows before you start and tick it off at the end                                                                                          |
 
 What sways, flies or glows live in today's backdrop stays a layer of its own.
@@ -117,5 +119,5 @@ What sways, flies or glows live in today's backdrop stays a layer of its own.
       behind the figures is quiet.
 - [ ] Houses and trees of a row don't cover each other. No words, no pointed
       teeth, no gloss.
-- [ ] Names and sizes as today's; file sizes in the range of chapter 1's
-      (14 to 233 KB).
+- [ ] Names and sizes as today's; a whole frame weighs
+      up to about 235 KB in chapter 1.
