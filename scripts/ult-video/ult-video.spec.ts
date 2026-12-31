@@ -124,16 +124,15 @@ test("ultimate clips", async ({ browser }) => {
     if (m.type() === "error") console.log(`[console error] ${m.text()}`);
   });
   await page.addInitScript(
-    ([graphics, reduced, redesign, cloud]) => {
+    ([graphics, reduced, redesign]) => {
       // Unnamed, the game's own: null would ask the harness for version 1.
-      (window as any).__cloud = cloud;
       if (redesign) (window as any).__redesign = redesign;
       try {
         localStorage.setItem("ea-graphics", graphics as string);
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");
       } catch {}
     },
-    [GRAPHICS, REDUCED, process.env.REDESIGN, process.env.CLOUD] as const,
+    [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
   await page.addInitScript(
     ([light, seed]) => {

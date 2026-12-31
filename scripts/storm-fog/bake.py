@@ -1,19 +1,18 @@
-"""Bakes the storm clouds a fight draws (apps/client/src/ultimate-fx/storm-fog/).
+"""Bakes the storm cloud Thunderstorm draws (apps/client/src/ultimate-fx/storm-fog/).
 
-    python3 scripts/storm-fog/bake.py [cloud ...]
+    python3 scripts/storm-fog/bake.py
 
-Needs numpy and Pillow. Every part of a cloud is lit with the whole cloud
+Needs numpy and Pillow. Each of its two parts is lit with the whole cloud
 round it, and has three pictures: itself, and the lightning inside it seen
 through its fog, once from a bolt on the left and once on the right."""
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 import fog
-from shapes import CLOUDS
+from shapes import CLOUD
 
 OUT = Path(__file__).resolve().parents[2] / "apps/client/src/ultimate-fx/storm-fog"
 PER = 224      # voxels, and pixels, to a cloud's half width (108 of the court's px)
@@ -68,7 +67,7 @@ def bake(cloud):
     return pictures
 
 
-def pack(name, pictures, gap=4, wide=1100):
+def pack(pictures, gap=4, wide=1100):
     """Cuts each to what is seen of it and lays them out on one sheet."""
     cells, at, row = {}, [gap, gap], 0
     cuts = []
@@ -87,11 +86,9 @@ def pack(name, pictures, gap=4, wide=1100):
         x, y, w, h = cells[key][:4]
         sheet[y:y + h, x:x + w] = np.clip(pictures[key][y0:y1, x0:x1] + 0.5, 0, 255)
     OUT.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(sheet).save(OUT / f"{name}.webp", quality=84, method=6)
-    (OUT / f"{name}.json").write_text(json.dumps(cells, indent=2) + "\n")
+    Image.fromarray(sheet).save(OUT / "cloud.webp", quality=84, method=6)
+    (OUT / "cloud.json").write_text(json.dumps(cells, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    for cloud in CLOUDS:
-        if len(sys.argv) < 2 or cloud.name in sys.argv[1:]:
-            pack(cloud.name, bake(cloud))
+    pack(bake(CLOUD))

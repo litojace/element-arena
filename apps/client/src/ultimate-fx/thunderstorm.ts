@@ -30,8 +30,7 @@ import {
   type Piece,
   type Pt,
 } from "./lightning";
-import { ROOT, stormCloud, type Fog } from "./storm-cloud";
-import { thundercloud } from "./thundercloud";
+import { ROOT, thundercloud, type CloudLook } from "./thundercloud";
 
 /**
  * Voltkit · Thunderstorm: "Four bolts strike the enemy nearest your aim." One
@@ -83,15 +82,9 @@ const FOOT = 12;
 const BURNS = 0.5,
   STAYS = 1.5;
 
-/** The cloud over whoever stands at `floor`: today's, or a trial (A, B). */
-function hang(fx: Fx, floor: number, x: number, sky: number, look: Fog) {
-  const layer = fx.stand(floor),
-    trial = ({ A: "heap", B: "front" } as const)[
-      (globalThis as { __cloud?: "A" | "B" }).__cloud!
-    ];
-  if (trial) stormCloud(fx, trial, x, sky, layer.depth, look);
-  else thundercloud(layer, x, sky, look);
-}
+/** The cloud over whoever stands at `floor`. */
+const hang = (fx: Fx, floor: number, x: number, sky: number, look: CloudLook) =>
+  thundercloud(fx, x, sky, fx.stand(floor).depth, look);
 
 // ───────────── The storm: one cloud from the cast to the last bolt ─────────────
 interface Storm {
@@ -192,7 +185,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
 }
 
 /** How far the cloud's belly hangs under its base: rain comes out below it. */
-const BELLY = 18;
+const BELLY = 22;
 /** Slanting rain under the cloud, each drop ending in a small splash. */
 function rain(fx: Fx, storm: Storm, sky: number, alpha: number) {
   if (alpha <= 0) return;

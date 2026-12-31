@@ -232,45 +232,24 @@ describe("an ultimate's parts, as they begin and end", () => {
     wide.slice(1).forEach((w, i) => expect(w).toBeLessThanOrEqual(wide[i]));
   });
 
-  it("hide the bellies of Voltkit's billows behind the cloud's flat base", () => {
-    // Heaped or not, and while it still gathers.
-    for (const [heap, thin] of [
-      [0.3, 0],
-      [0.48, 0.25],
-      [0.5, 0.15],
-      [0.55, 0],
-      [0.8, 0],
-      [1, 0],
-    ]) {
-      const { graphics, ellipses } = fakeScene({ held: true });
-      clouds.thundercloud(graphics(), 0, 0, {
-        ...{ wide: 100, heap, charge: 0, apart: thin, alpha: 1, time: 0 },
-      });
-      const base = ellipses.at(-1)!,
-        low = ([, y, , high]: number[]) => y + high / 2;
-      // Those in the middle: its ends round up, as a cloud's do.
-      const bellies = ellipses.filter(
-        ([x, , w, h]) => Math.abs(x) < 20 && w < h * 1.3,
-      );
-      expect(bellies.length).toBeGreaterThan(5);
-      expect(Math.max(...bellies.map(low)), `${heap}`).toBeLessThan(
-        low(base) + 4,
-      );
-    }
-  });
-
-  it("leave no billow of Voltkit's cloud behind as the rest have gone", () => {
-    // How strong its strongest may still be, so far thinned out.
+  it("thin Voltkit's cloud out as one, no part of it left behind", () => {
+    // How strong its strongest picture may still be, so far thinned out.
     for (const [apart, strongest] of [
       [0.6, 0.7],
-      [0.7, 0.2],
-      [0.8, 0.02],
+      [0.7, 0.25],
+      [0.8, 0.12],
+      [1, 0.001],
     ]) {
-      const { graphics, strengths } = fakeScene({ held: true });
-      clouds.thundercloud(graphics(), 0, 0, {
+      const fx = fxFor(fakeScene({ held: true }).scene),
+        put = vi.spyOn(fx, "picture");
+      clouds.thundercloud(fx, 0, 0, 1, {
         ...{ wide: 100, heap: 1, charge: 0, apart, alpha: 1, time: 0 },
       });
-      expect(Math.max(0, ...strengths), `${apart}`).toBeLessThan(strongest);
+      const strong = put.mock.calls.map(([p]) => p.alpha!);
+      expect(Math.max(0, ...strong), `${apart}`).toBeLessThan(strongest);
+      // Its heap and its belly alike, or one would show through the other.
+      const bodies = strong.slice(0, 2);
+      expect(new Set(bodies).size).toBe(1);
     }
   });
 

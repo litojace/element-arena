@@ -1,64 +1,55 @@
-// The storm clouds' painted fog (scripts/storm-fog/bake.py): loaded behind
+// The storm cloud's painted fog (scripts/storm-fog/bake.py): loaded behind
 // the loading screen, and held as fine as the graphics level draws it.
 import type Phaser from "phaser";
+import type { Snapshot } from "@arena/shared";
 import type { BattleQuality } from "../../battle-quality";
+import { performers } from "../../battle/scene-draw";
 import { SHEET_SHARE, shrunk, spotOf } from "../../boss-skills/kit/sheet-size";
 import type { Cell } from "../../boss-skills/kit/sheets";
 import { addCanvasTexture } from "../../canvas-texture";
-import frontCells from "./front.json";
-import front from "./front.webp";
-import heapCells from "./heap.json";
-import heap from "./heap.webp";
+import type { Fx } from "../../fx-engine";
+import cloudCells from "./cloud.json";
+import cloud from "./cloud.webp";
 
-export type CloudName = "heap" | "front";
-/** Its density is in texels to the cloud's half width. */
-const SHEETS: Record<CloudName, { url: string; cells: Record<string, Cell> }> =
-  {
-    heap: { url: heap, cells: heapCells as unknown as Record<string, Cell> },
-    front: { url: front, cells: frontCells as unknown as Record<string, Cell> },
-  };
-const NAMES = Object.keys(SHEETS) as CloudName[];
-const paintedKey = (name: CloudName) => `storm-fog-painted-${name}`,
-  keyOf = (name: CloudName) => `storm-fog-${name}`;
+/** Each picture on it. Its density is in texels to the cloud's half width. */
+const CELLS = cloudCells as unknown as Record<string, Cell>;
+const PAINTED = "storm-fog-painted",
+  HELD = "storm-fog";
+/** The most of its pictures on one frame: two storms of six. */
+const PICTURES = 12;
 
-/** In a scene's preload. */
+/** In a scene's preload: for whoever joins later too. */
 export function queueStormFog(scene: Phaser.Scene) {
-  for (const name of NAMES)
-    if (!scene.textures.exists(paintedKey(name)))
-      scene.load.image(paintedKey(name), SHEETS[name].url);
+  if (!scene.textures.exists(PAINTED)) scene.load.image(PAINTED, cloud);
 }
 
-/** How large each is held. */
-const heldAt = new Map<CloudName, number>();
-/** Behind the loading screen, once its picture is in. */
-export function prepareStormFog(scene: Phaser.Scene, level: BattleQuality) {
-  const { textures } = scene,
-    share = SHEET_SHARE[level];
-  for (const name of NAMES) {
-    const key = keyOf(name),
-      painted = paintedKey(name),
-      { cells } = SHEETS[name];
-    if (textures.exists(key) || !textures.exists(painted)) continue;
-    const image = textures.get(painted).getSourceImage() as HTMLImageElement;
-    addCanvasTexture(textures, key, shrunk(image, cells, share));
-    heldAt.set(name, share);
-    for (const [part, cell] of Object.entries(cells))
-      textures.get(key).add(part, 0, ...spotOf(cell, share));
-  }
+/** How large it is held, of what was painted. */
+let share = 1;
+/** Behind the loading screen, and when somebody new comes in. */
+export function prepareStormFog(fx: Fx, state: Snapshot, level: BattleQuality) {
+  const { textures } = fx.scene;
+  if (!performers(state).some(({ champion }) => champion === "voltkit")) return;
+  if (textures.exists(HELD) || !textures.exists(PAINTED)) return;
+  share = SHEET_SHARE[level];
+  const painted = textures.get(PAINTED).getSourceImage() as HTMLImageElement;
+  addCanvasTexture(textures, HELD, shrunk(painted, CELLS, share));
+  for (const [name, cell] of Object.entries(CELLS))
+    textures.get(HELD).add(name, 0, ...spotOf(cell, share));
+  fx.preparePictures(PICTURES);
 }
 
-/** One picture of a cloud: its texture, its middle foot, and its scale at 1 px to the half width. */
-export function fogPicture(name: CloudName, part: string) {
-  const cell = SHEETS[name].cells[part];
-  if (!cell) throw Error(`no picture "${part}" of the storm cloud "${name}"`);
+/** One picture of the cloud: its middle foot, and its scale for a half width of 1 px. */
+export function fogPicture(name: string) {
+  const cell = CELLS[name];
+  if (!cell) throw Error(`no picture "${name}" of the storm cloud`);
   const [, , w, h, ax, ay, density] = cell,
-    [, , held, tall] = spotOf(cell, heldAt.get(name) ?? 1);
+    [, , wide, high] = spotOf(cell, share);
   return {
-    texture: keyOf(name),
-    frame: part,
+    texture: HELD,
+    frame: name,
     originX: ax / w,
     originY: ay / h,
-    across: w / held / density,
-    down: h / tall / density,
+    across: w / wide / density,
+    down: h / high / density,
   };
 }

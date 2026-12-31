@@ -5,10 +5,10 @@ import { cutBolt } from "../skill-fx/voltkit/bolt";
 import { drawRod } from "../skill-fx/voltkit/rod";
 import { lance, winding } from "../skill-fx/voltkit/static-lance";
 import { forkedBolt, strokePieces } from "../ultimate-fx/lightning";
-import { thundercloud } from "../ultimate-fx/thundercloud";
 import { glider } from "./emblems";
 import { fought } from "./fight-pen";
 import type { Thing } from "./kit";
+import { stormFog } from "./storm-fog";
 import { at, contact, far, glow, lin, path, rad, sky } from "./paint";
 
 /** His evening: indigo, the light warm where the bolts are. */
@@ -177,22 +177,6 @@ export const VOLTKIT: Record<string, Thing> = {
             strokePieces(g, bolt, 5, 0xffffff, 1);
           }),
         ),
-      ) +
-      at(
-        32,
-        27,
-        0,
-        0.27,
-        fought("#1b1547", (g) =>
-          thundercloud(g, 0, 0, {
-            wide: 104,
-            heap: 1,
-            charge: 0.6,
-            apart: 0,
-            alpha: 1,
-            time: 0,
-          }),
-        ),
-      ),
+      ) + at(32, 27, 0, 0.27, stormFog(104, 0.26)),
   },
 };

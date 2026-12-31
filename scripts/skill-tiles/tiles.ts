@@ -6,6 +6,7 @@
  * drawings, and of the effects they call, as they are now.
  */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import type { RaidRite } from "../../packages/shared/src/raid";
 import {
@@ -22,6 +23,15 @@ export const PAINTED = new URL(
   import.meta.url,
 ).pathname;
 
+const CLIENT = new URL("../../apps/client/", import.meta.url);
+/** A drawing with the fight's own painted pictures put in where it names them. */
+const withPictures = (svg: string) =>
+  svg.replace(
+    /href="(src\/[^"]+\.webp)"/g,
+    (_, file: string) =>
+      `href="data:image/webp;base64,${readFileSync(new URL(file, CLIENT), "base64")}"`,
+  );
+
 export function tiles() {
   const all = new Map<string, string>();
   for (const { basic, skills } of Object.values(CHARACTERS))
@@ -30,7 +40,7 @@ export function tiles() {
       if (!svg)
         throw new Error(`skill-tiles: "${name}" (${id}) has no drawing`);
       if (all.has(id)) throw new Error(`skill-tiles: two skills are "${id}"`);
-      all.set(id, svg);
+      all.set(id, withPictures(svg));
     }
   for (const id of Object.keys(RAID_RITE_THINGS) as RaidRite[])
     all.set(`rite-${id}`, raidRiteTile(id));

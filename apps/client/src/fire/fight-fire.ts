@@ -6,7 +6,6 @@ import { performers } from "../battle/scene-draw";
 import { LANTERN_FIRE } from "../boss-skills/lumiwick/palette";
 import type { Fx } from "../fx-engine";
 import { coldFire } from "../skill-fx/duskveil/cold-flame";
-import { prepareStormFog } from "../ultimate-fx/storm-fog/sheet";
 import { prepareFires } from "./fire-sheet";
 import { COALS, FIRE, fireTones, type FireTones } from "./tones";
 
@@ -36,7 +35,6 @@ export function prepareFightFire(
   state: Snapshot,
   level: BattleQuality,
 ) {
-  prepareStormFog(fx.scene, level);
   const fires = firesOf(state);
   if (!fires.length) return;
   prepareFires(fx.scene, fires, level);
