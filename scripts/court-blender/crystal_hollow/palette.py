@@ -1,0 +1,42 @@
+"""Crystal Hollow's colors: cool violet-gray cave rock, still teal water, and
+crystals of violet, amber and teal."""
+from dataclasses import dataclass
+
+from rock import Stone
+
+# The polished floor, ledge by ledge: near in lightness, apart in hue.
+FLOOR = "#7f7f99", "#79859b", "#858399", "#757b94"
+FLOOR_WORN = "#a29bb4"   # where feet have polished it
+FLOOR_DEEP = "#645f78"   # toward the walls
+LIP, FOOT = "#bcb5cc", "#443f58"      # a ledge's lit edge, and the shade at its foot
+AGATE, AGATE_DARK = "#b5b0c8", "#625d78"   # the fine lines that run along a ledge
+STAIN = "#68868f"        # copper in the rock
+VEIN = "#a9cdd2"         # cracks that crystal has healed
+RIM = "#a9c4cc"          # what still water left round its edge
+BED = "#1f2b40"          # under the water
+
+SLATE = Stone(tones=("#5a5376", "#67608a", "#4e4868", "#736b94", "#5f5880", "#857da6"), top="#8078a0", dust="#6f6890", crack="#1f1930", lit="#c9bfe8", bed=0.24, seed=6)
+# Darker rock: the hall's far wall, and what stands in the lake.
+DEEP = Stone(tones=("#454063", "#514b72", "#3c3757", "#5b547e", "#4a4569"), top="#645d87", dust="#544e74", crack="#17132a", lit="#9f96c6", bed=0.30, seed=9)
+
+WATER_DEEP, WATER, WATER_EDGE = "#16304a", "#1f4c66", "#3f8794"
+
+
+@dataclass(frozen=True)
+class Hue:
+    """A crystal's colors, from its root to its point, and how it shines."""
+    deep: str
+    mid: str
+    light: str
+    core: str
+
+
+VIOLET = Hue("#2f1f66", "#6545bd", "#a183f2", "#e2d6ff")
+AMBER = Hue("#6e3310", "#c97a1f", "#f2b04a", "#ffe6b0")
+TEAL = Hue("#0c4250", "#1b919e", "#62d3cd", "#d2fbf4")
+BLUE = Hue("#1f3474", "#4672d2", "#94b8ff", "#e6efff")
+
+WOOD, WOOD_DARK, IRON = "#8a6248", "#4a3230", "#4b4860"
+FLAME, LAMP = "#ffc873", "#ffe2a4"
+FOSSIL, FOSSIL_DARK = "#c9c0dc", "#7a7196"
+CAP, CAP_LIT = "#4fb3b0", "#a6efe2"
