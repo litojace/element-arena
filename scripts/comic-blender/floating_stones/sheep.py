@@ -14,7 +14,7 @@ def sheep(seed, awake=False):
     """Faces left, its nose at x = -0.62; one unit is about its length.
     `awake`: up on its feet, LEG under where it lies."""
     s, r = Shape("sheep-cloud", seed), np.random.default_rng(seed)
-    wool = hue("#fff8f4", second="#efe0f2", rough=1, mottle=0.06, bump=0.25, grain=26, worn=0, vary=0.02)
+    wool = hue("#fff8f4", second="#efe0f2", rough=1, glow=0.20, mottle=0.06, bump=0.25, grain=26, worn=0, vary=0.02)
     s.use(wool).ball((0.05, 0, 0.23), 0.27, (1.55, 1.0, 0.86), 4, 0.05)
     for i in range(64):
         a, up = i * 2.4, 1 - 1.45 * (i + 0.5) / 64
