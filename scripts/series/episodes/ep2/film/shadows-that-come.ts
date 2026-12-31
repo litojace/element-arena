@@ -58,4 +58,8 @@ export const SHADOWS_THAT_COME: readonly (QuickMove & { shot: number })[] = [
     ...{ shot: 39, who: "voltkit's tail", from: 0.45, to: 0.55 },
     why: "falls on its seat: the shadow is there as it lands",
   },
+  {
+    ...{ shot: 39, who: "box", from: 1.1, to: 1.15 },
+    why: "hits the floor: what it threw from the air is under it at once",
+  },
 ];
