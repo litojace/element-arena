@@ -181,3 +181,10 @@ finds are rain, drips, sparks, blinks, mouths and moves of the camera.
 - 0:42.77–0:42.80, Pyranda stops running in one picture: a raised foot, then both flat.
 - 0:02.77–0:02.80 and 1:03.37–1:03.40, Voltkit's startle: the paws leave the box in one picture. It
   reads as a start; one picture between would be softer.
+
+### The tail's draft (Dec 31, `ep1-tail-draft.mp4`, `5eb3b3920`): yes
+
+Seen picture by picture from 151.0 to 152.5, the rest in steps, root and tip enlarged. The tail comes
+down behind the foot in one even move (about 151.6–152.1), stays joined, lies on the ground with its
+shadow, and its flame shrinks with it. One could: about 151.9–152.05 a tiny corner of the tip shows
+under the flame. The stump's leaf is still there: the draft is older than that mend.
