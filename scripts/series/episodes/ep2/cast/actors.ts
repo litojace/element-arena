@@ -522,9 +522,10 @@ export async function createActors(
           // (Cut out as one picture: drawn here, the paw would stay, and shine.)
           cutOut(c, before.canvas);
         });
-        // (In the air its tail lies on nothing.)
         const flies = airShadow(footOf(shadowOf(it), it), SHADOW),
-          lying = it.shadowOff || flies ? [] : shadowOfTail(studio, p, it.at);
+          lying = it.shadowOff
+            ? []
+            : shadowOfTail(studio, p, footOf(it.at, it));
         if (it.inWhite)
           keep(eyes, () => {
             figures.drawOnly(["eyes"], { asPosed: true });
