@@ -27,12 +27,14 @@ def stand_round(layout, part):
         growth.pond_fringe(hazards)
         growth.pond_reeds(hazards)
         afloat.on_ponds(layout, flora)
-    if part in ("court", "around"):
-        water.lake((-860, 2460, -560, 1700))
+    if part != "cover":
+        # In a match's floor too: the back bank's foot stands on it.
         banks()
-        beyond.stood()
         growth.shore_grass()
         growth.bank_growth()
+    if part in ("court", "around"):
+        water.lake((-860, 2460, -560, 1700))
+        beyond.stood()
         growth.islet_reeds()
         afloat.on_lake(flora)
 

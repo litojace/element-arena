@@ -72,8 +72,8 @@ def turf(x, y, hazards):
     # falls off its right one, over the shorter turf.
     lit = np.clip(lush - cushions(x - 9, y - 4, hazards, fan), 0, 1)
     shade = np.clip(cushions(x - 8, y - 5, hazards, fan) - lush, 0, 1)
-    colour = mix(colour, rgb(P.LUSH_RIM), lit * 0.50)
-    colour = mix(colour, rgb(P.TURF_DEEP), shade * 0.62)
+    colour = mix(colour, rgb(P.LUSH_RIM), lit * 0.42)
+    colour = mix(colour, rgb(P.TURF_DEEP), shade * 0.52)
     how = 0.35 + 0.65 * smooth(0.40, 0.60, noise(x, y, 150, 28, 2))
     worn = trodden(x, y)
     grown = how * (1 - 0.9 * worn)
