@@ -76,6 +76,9 @@ export interface FigurePose extends TorsoWays {
   mouth: Mouth | SpokenMouth | "own";
   /** Only these parts of it: the rest is hidden behind something. */
   only?: readonly Part[];
+  /** How big its far ear or horn is from the side, against the game's: behind
+   *  a flame it may stand in a gap, a crumb. */
+  farEar?: number;
   /** Its body, on the rig's own stage: called once a frame. */
   act: (stage: MoveStage) => void;
 }
@@ -363,6 +366,11 @@ export async function createFigures(
         }
         render(now);
         layEarsBack(id);
+        // (The rig scales it anew in every picture.)
+        if (pose.farEar !== undefined) {
+          const far = imagesOf(id).get("earFar")!;
+          far.setScale(far.scaleX * pose.farEar, far.scaleY * pose.farEar);
+        }
         keepsItsFace(id, pose.facing, imagesOf(id));
         const torso = rigKey(id, pose.facing, "body");
         imagesOf(id).get("body")!.setTexture(torsoKey(torso, pose));

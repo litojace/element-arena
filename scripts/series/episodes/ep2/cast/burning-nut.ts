@@ -4,7 +4,7 @@
 import { groundUnder } from "../kitchen/ground-under";
 import { newCanvas, put } from "../../../engine/paint";
 import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
-import { mix } from "../../../engine/time";
+import { ease, mix } from "../../../engine/time";
 import { paintOneNut } from "../../../props/chestnuts";
 import { breathes } from "../../../props/fire/flames";
 import { paintFireTrail, type TrailLook } from "../kitchen/fire-trail";
@@ -34,6 +34,8 @@ const footOf = (caught: number) => {
 const LEAVES_PAW = 0.05;
 /** In cm, on what it flies over. */
 const SHADOW = [24, 17] as const;
+/** Seconds in the air until that is as dark as any. */
+const SHADOW_PARTS = 0.15;
 /** What it throws on whatever it flies over. */
 const LIGHT = { color: [1.7, 0.95, 0.4], reach: 2.4, power: 0.85 } as const;
 
@@ -170,6 +172,8 @@ export async function paintBurningNut() {
   /** `aside`: its place in the picture, in cm from `at`, up and to the right. */
   return (at: Place, burns: Burning, aside = { x: 0, up: 0 }): InRoom => ({
     ...{ at, shadow: burns.flies ? SHADOW : [0, 0], shadowAt: under(at) },
+    // (It parts from the thrower's own shadow: no spot is there at once.)
+    dark: ease(burns.flies?.since ?? 0, 0, SHADOW_PARTS),
     lights: [
       {
         at: { ...at, up: at.up + aside.up / CM },

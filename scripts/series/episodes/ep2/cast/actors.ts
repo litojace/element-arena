@@ -139,6 +139,8 @@ export interface Actor
   rim?: Rim;
   /** Its crest's height, against the game's. */
   flame?: number;
+  /** Its far ear or horn from the side, against the game's. */
+  farEar?: number;
   /** How bright its flames are, against the game's: a dull bead, 0,
    *  lights nothing. */
   glows?: number;
@@ -166,9 +168,10 @@ const poseOf = ({
   mouth = "own",
   act = () => {},
   flame = 1,
+  farEar,
 }: Actor): FigurePose => ({
   empty: bag || !holdsItsNut({ arms }),
-  ...{ facing, gaze, plain, afraid, only, mood, mouth },
+  ...{ facing, gaze, plain, afraid, only, mood, mouth, farEar },
   act(stage) {
     act(stage);
     // (A low one is narrower too, and a ducked one no more than a dot.)

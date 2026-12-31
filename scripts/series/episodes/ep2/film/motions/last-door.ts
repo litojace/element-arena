@@ -267,10 +267,14 @@ const bakes: Motion = {
   },
 };
 
+/** Cindrake's far horn, against the game's: whole, its tip stands in a gap
+ *  between two tongues of its flame, a crumb. */
+const BEHIND_ITS_FLAME = 0.74;
 const leansIn: Motion = {
   nears: KNOCKS_NEAR,
   who: ({ t }) => ({
     cindrake: {
+      farEar: BEHIND_ITS_FLAME,
       act(s) {
         const far = 1 - ease(t, -0.05, 0.32);
         // (As the first knock finds it.)
@@ -297,7 +301,7 @@ const knocks: Motion = {
       cindrake = still("cindrake");
     return {
       cindrake: {
-        stares: true,
+        ...{ stares: true, farEar: BEHIND_ITS_FLAME },
         box: { ...(cindrake.box as HeldBox), knocked: { side: "right", out } },
         ...(startled ? {} : { mood: "determined", mouth: "forced" }),
         // (Its flame as high as in 21, until it starts.)
@@ -327,14 +331,17 @@ const knocks: Motion = {
 const sinksToIt: Motion = {
   nears: KNOCKS_NEAR,
   who: (m) => ({
-    cindrake: crouchesToLeap(m.t - m.lasts) ?? {
-      // (Its jaw stays down from the fright until it speaks.)
-      whenQuiet: m.t < m.says(0) ? "small" : "shut",
-      act(s) {
-        const far = 1 - ease(m.t, 0.1, 0.6);
-        bows(s, -16 * far);
-        s.squash(1 - 0.03 * far, 1 + 0.053 * far);
-      },
+    cindrake: {
+      ...(crouchesToLeap(m.t - m.lasts) ?? {
+        // (Its jaw stays down from the fright until it speaks.)
+        whenQuiet: m.t < m.says(0) ? "small" : "shut",
+        act(s) {
+          const far = 1 - ease(m.t, 0.1, 0.6);
+          bows(s, -16 * far);
+          s.squash(1 - 0.03 * far, 1 + 0.053 * far);
+        },
+      }),
+      farEar: BEHIND_ITS_FLAME,
     },
     mossloth: { stares: true },
     voltkit: { stares: true },
