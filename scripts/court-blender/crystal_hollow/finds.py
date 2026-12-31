@@ -15,7 +15,7 @@ from .crystals import Cluster
 from .ground import LEDGE, UPPER_LAKE, on, pools
 
 # Shells turned to stone in the floor: x, y, how wide (px), which way round.
-FOSSILS = (330, 836, 34, 0.4), (1262, 96, 28, 2.2), (1520, 330, 22, 4.0)
+FOSSILS = (330, 836, 34, 0.4), (1262, 96, 28, 2.2)
 PICKAXE = (74, 560, 0.5)
 LAMPS = (-560, -58), (318, -52), (1290, -54), (1960, -52)
 BOAT = (244, -140, 0.16)
@@ -72,7 +72,7 @@ def lamps():
         lamp(s)
         at = [float(v) for v in place(x, y, LEDGE)]
         kit.stand(s.mesh(), at, 0.86, index=THING)
-        f.use(kit.hue(P.LAMP, worn=0, mottle=0, vary=0, glow=5.0)).ball((0.15, 0, 0.42), 0.036, (1, 1, 1.5), 2)
+        f.use(kit.hue(P.FLAME, worn=0, mottle=0, vary=0, glow=1.6)).ball((0.15, 0, 0.42), 0.036, (1, 1, 1.5), 2)
         kit.stand(f.mesh(), at, 0.86, index=LAMP)
 
 
@@ -103,7 +103,7 @@ def sprouts():
         for n in range(5):
             side = float(r.uniform(-1, 1))
             c.add(x + side * 11, y + float(r.uniform(-4, 4)), -1.0, float(r.uniform(3, 5.5)), float(r.uniform(6, 13)) * (1.2 - 0.6 * abs(side)), hue, (side * 0.6, 0.0))
-    c.stand()
+    c.stand(0.0)
 
 
 def grit():
@@ -127,7 +127,7 @@ def strewn():
     for k, (x, y, wide, turn) in enumerate(FOSSILS):
         s = kit.Shape(f"fossil-{k}")
         fossil(s, wide)
-        kit.stand(s.mesh(), _put(x, y, 0.004), 1.0, turn, index=THING)
+        kit.stand(s.mesh(), _put(x, y, 0.03), 1.0, turn, index=THING)
     s = kit.Shape("pickaxe")
     pickaxe(s)
     kit.stand(s.mesh(), _put(*PICKAXE[:2], 0.02), 1.0, PICKAXE[2], index=THING)

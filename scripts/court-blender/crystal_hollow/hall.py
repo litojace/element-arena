@@ -29,9 +29,9 @@ ISLES = ((-150, 300, 96, P.VIOLET), (-110, 640, 62, P.TEAL), (-330, 520, 120, P.
 
 def walls():
     slate, deep = Beds(P.SLATE), Beds(P.DEEP)
-    face = Cut(profile=((0, 0), (0.4, 0.03), (0.55, 0.10), (1, 0.15)), lumps=0.10, cracks=0.13, chips=0.014, round=0.014, broken=0.08, lip=0.75, facets=0.55, slope=0.10, sway=0.35, split=0.7, dust=0.05)
-    front = Cut(profile=((0, -0.12), (0.5, 0.0), (1, 0.08)), lumps=0.11, cracks=0.13, chips=0.014, round=0.015, fine=0.024, lip=0.5, facets=0.6, sway=0.35, split=0.7, dust=0)
-    edge = Cut(profile=((0, 0), (1, 0.04)), lumps=0.08, cracks=0.07, chips=0.008, round=0.012, dust=0, broken=0.04, lip=0.6, facets=0.5, sway=0.3, split=0.7)
+    face = Cut(profile=((0, 0), (0.4, 0.03), (0.55, 0.10), (1, 0.15)), lumps=0.10, cracks=0.13, chips=0.014, round=0.014, broken=0.08, lip=0.75, facets=0.55, slope=0.10, sway=0.35, split=0.3, dust=0.05)
+    front = Cut(profile=((0, -0.12), (0.5, 0.0), (1, 0.08)), lumps=0.11, cracks=0.13, chips=0.014, round=0.015, fine=0.024, lip=0.5, facets=0.6, sway=0.35, split=0.3, dust=0)
+    edge = Cut(profile=((0, 0), (1, 0.04)), lumps=0.08, cracks=0.07, chips=0.008, round=0.012, dust=0, broken=0.04, lip=0.6, facets=0.5, sway=0.3, split=0.3)
     far = Cut(profile=((0, 0), (0.3, 0.05), (0.7, 0.10), (1, 0.12)), lumps=0.30, cracks=0.16, apart=0.9, chips=0.02, round=0.05, fine=0.034, lip=0.2, facets=1.1, sway=0.6, dust=0)
     foot = LAKE - BED
     cliff("back", [(-830, BACK), (2430, BACK)], lambda s: np.interp(s - 830, *zip(*SKYLINE)), P.SLATE, slate, Wall((80, 200), 74, 9, 4, face, 0.26), foot=foot, seed=3)

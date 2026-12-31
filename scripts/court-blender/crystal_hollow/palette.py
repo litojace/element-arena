@@ -37,6 +37,6 @@ TEAL = Hue("#0c4250", "#1b919e", "#62d3cd", "#d2fbf4")
 BLUE = Hue("#1f3474", "#4672d2", "#94b8ff", "#e6efff")
 
 WOOD, WOOD_DARK, IRON = "#8a6248", "#4a3230", "#4b4860"
-FLAME, LAMP = "#ffc873", "#ffe2a4"
+FLAME = "#ffc873"
 FOSSIL, FOSSIL_DARK = "#c9c0dc", "#7a7196"
 CAP, CAP_LIT = "#4fb3b0", "#a6efe2"

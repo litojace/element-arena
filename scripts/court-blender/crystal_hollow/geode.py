@@ -54,14 +54,14 @@ def _bowl(name, cx, cy, cz, a, b, turn, seed):
 def _inside(name, cx, cy, cz, a, b, turn, seed):
     """Crystals grown from its walls toward its heart."""
     r, c = np.random.default_rng(seed), Cluster(name, seed)
-    for ring, many, long in ((0.78, 34, 0.20), (0.66, 30, 0.24), (0.52, 26, 0.26), (0.37, 20, 0.26), (0.22, 12, 0.24), (0.07, 5, 0.22)):
+    for ring, many, long in ((0.78, 24, 0.20), (0.64, 19, 0.26), (0.47, 14, 0.30), (0.28, 9, 0.30), (0.08, 3, 0.26)):
         for k in range(many):
             q = (k + float(r.uniform(-0.3, 0.3))) / many * math.tau
             u, w = a * ring * math.cos(q), b * ring * math.sin(q)
             back = 0.40 * a * math.sqrt(max(0, 1 - (ring / 0.82) ** 2))
             root = np.array([cx + u * math.cos(turn) - back * math.sin(turn), cy + u * math.sin(turn) + back * math.cos(turn), cz + w])
             way = np.array([-math.cos(q) * ring * 0.9 + math.sin(turn) * 0.7, -1.0, -math.sin(q) * ring * 0.9 + 0.25])
-            c.grow(root, way, float(r.uniform(0.060, 0.105)) * a / 0.6, long * float(r.uniform(0.8, 1.4)) * a, P.TEAL if ring > 0.45 else P.BLUE)
+            c.grow(root, way, float(r.uniform(0.085, 0.135)) * a / 0.6, long * float(r.uniform(0.8, 1.4)) * a, P.TEAL if ring > 0.45 else P.BLUE)
     c.stand(0.55)
 
 
