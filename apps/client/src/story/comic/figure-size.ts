@@ -5,13 +5,12 @@
  * alone would change the champion's size where the pose changes how tall it
  * is: air under it made it smaller, a deeper seat bigger. So:
  *
- * - who always floats (floatOf) is as big as on the ground, that much higher;
+ * - who floats (floatOf) is as big as on the ground, that much higher;
  * - who sits is as big as the story's sitting spots were written for, when a
- *   seat was a little higher (SEAT_SANK);
- * - and who never stands (neverStands) as big as if it stood on its feet.
+ *   seat was a little higher (SEAT_SANK).
  */
 import type { CharacterId } from "@arena/shared";
-import { floatOf, neverStands } from "../../animation/champion-sits";
+import { floatOf } from "../../animation/champion-sits";
 import { isGuest } from "./cast";
 import type { PoseBox, PoseOrder } from "./comic-actors";
 
@@ -39,13 +38,9 @@ const SEAT_SANK: Partial<
   glacelle: [5, 4.8, 4.8],
   duskveil: [4.6, 2.8, 4.4],
 };
-/** The same for who never stands, in a pose other than a seat: its legs lie
- *  under it, where its feet hung lower (a swing's crystals hang lower yet). */
-const OFF_ITS_FEET = 2;
-const OFF_ITS_FEET_IN: Partial<Record<PoseOrder["pose"], number>> = {
-  victory: 3.6,
-  basic: 0,
-};
+/** The same for one who meditates in the air: from the side its legs hang
+ *  lower than that seat's did. */
+const HUNG: readonly [side: number, front: number, back: number] = [-1, 0, 0];
 const VIEW: Record<PoseOrder["facing"], 0 | 1 | 2> = {
   left: 0,
   right: 0,
@@ -55,17 +50,17 @@ const VIEW: Record<PoseOrder["facing"], 0 | 1 | 2> = {
 /** Turned further than this, it lies: its box is no longer its height. */
 const UPRIGHT = 45;
 
-/** The air under a figure that always floats, rig units: its ground is that
- *  far under it. (Lying down or turned over, it lies on its line.) */
-export const airUnder = ({ who, tilt }: Pick<PoseOrder, "who" | "tilt">) =>
-  isGuest(who) || tilt ? 0 : floatOf(who);
+type InTheAir = Pick<PoseOrder, "who" | "tilt" | "pose" | "meditates">;
+/** The air under a figure that floats, rig units: its ground is that far
+ *  under it. (Lying down or turned over, it lies on its line, and it comes
+ *  down to sit, unless it meditates.) */
+export const airUnder = ({ who, tilt, pose, meditates }: InTheAir) =>
+  isGuest(who) || tilt || (pose === "sit" && !meditates) ? 0 : floatOf(who);
 
 /** How much less there is of it from ground to crown than its spot is for. */
-function sank({ who, pose, facing, tilt = 0 }: PoseOrder) {
-  if (isGuest(who) || Math.abs(tilt) > UPRIGHT) return 0;
-  if (pose === "sit") return SEAT_SANK[who]?.[VIEW[facing]] ?? 0;
-  if (!neverStands(who, facing)) return 0;
-  return OFF_ITS_FEET_IN[pose] ?? OFF_ITS_FEET;
+function sank({ who, pose, facing, meditates, tilt = 0 }: PoseOrder) {
+  if (pose !== "sit" || isGuest(who) || Math.abs(tilt) > UPRIGHT) return 0;
+  return (meditates ? HUNG : SEAT_SANK[who])?.[VIEW[facing]] ?? 0;
 }
 
 /** The box of `drawn`, a pose's own, that its spot's height covers. */

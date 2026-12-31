@@ -358,6 +358,11 @@ export interface ComicActor {
    */
   headLean?: number;
   /**
+   * Its `sit` is in the air, legs hanging: Auralynx meditating. Without it,
+   * it sits on the ground as the others do (owner, 31 Dec).
+   */
+  meditates?: true;
+  /**
    * It stands upright until `at`, then leans over `ms`, giving way round
    * the height `about` of its own (0 its feet, 1 its top): where another
    * touches it (comic-touch.ts fills it in).

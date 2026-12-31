@@ -33,11 +33,10 @@ import {
 import { plainWave } from "./plain-wave";
 import {
   clothTucked,
-  neverStands,
+  floatOf,
   rising,
   seatPose,
   sinking,
-  tailLift,
 } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
 import { SeatedLegs } from "./seated-legs";
@@ -1439,7 +1438,8 @@ export class FighterRig {
           this.character,
           stage,
           seated,
-          this.seatedLegs.has([legL, legR]),
+          !pose.meditates && this.seatedLegs.has([legL, legR]),
+          pose.meditates ? floatOf(this.character) : 0,
           skinOfSuffix(this.suffix),
         );
       // Nothing leaves the body: the head stays on its neck (it may sink,
@@ -1778,16 +1778,13 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
-    const afloat =
-      neverStands(this.character, dir) && this.seatedLegs.has([legL, legR]);
-    if (afloat) tail.y -= tailLift(seated);
-    if (seated || afloat || this.seatedLegs.shown)
+    const onLegs = pose.meditates ? 0 : seated;
+    if (onLegs || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,
-        afloat ? 1 : seated,
+        onLegs,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
-        afloat,
       );
     this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.

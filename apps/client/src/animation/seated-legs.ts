@@ -32,8 +32,6 @@ interface Place {
 }
 /** Where the ground is that a champion's feet stand on, rig units. */
 export const SEAT_GROUND = 22.9;
-/** And how far under its body's middle, for one afloat. */
-const SEAT_UNDER = 16.6;
 const PLACES: Record<View, Record<Leg, Place>> = {
   side: {
     legL: { x: 5, up: 5.2, shade: 0xe4dcd8 },
@@ -90,17 +88,14 @@ export class SeatedLegs {
   /**
    * Lays them, `depth` (0–1) of the way down, over the legs just posed. The
    * body's settling (`body`) is not theirs: they keep their size, on the
-   * ground, or under the body of one `afloat`.
+   * ground.
    */
   show(
     dir: Facing,
     depth: number,
     standing: Record<Leg | "body", Picture>,
     body: { sx: number; sy: number; lowered: number },
-    afloat = false,
   ) {
-    const under = (up: number) =>
-      afloat ? standing.body.y + SEAT_UNDER - up / body.sy : onGround(up);
     const onGround = (up: number) =>
       (SEAT_GROUND - up - body.lowered - FEET * (1 - body.sy)) / body.sy;
     const came = between(depth, COMES.from, COMES.solid),
@@ -132,7 +127,7 @@ export class SeatedLegs {
       this.order.seat(seated, place.over ? standing.body : from);
       showCopy(seated, key, from.flipX);
       seated
-        .setPosition(place.x * out, under(place.up))
+        .setPosition(place.x * out, onGround(place.up))
         .setScale((0.5 * (0.6 + 0.4 * grown)) / body.sx, 0.5 / body.sy)
         .setRotation(place.turn ?? 0)
         .setTint(place.shade ?? 0xffffff)

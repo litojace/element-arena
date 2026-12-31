@@ -24,8 +24,8 @@ export const seatedKey = (key: string) => `${key}~seated`;
 
 /** Of the champions whose legs aren't two stubs, none has legs to sit on. */
 const OTHER_LEGS = "mystowl|halcyra|shadopus";
-/** From the front and behind, Auralynx's own hang spread in the air as it
- *  floats (floatOf); from the side it sits like everybody. */
+/** From the front and behind, Auralynx sits on its own, spread to both sides
+ *  (owner, 31 Dec); from the side it sits like everybody. */
 const HANG_SPREAD = "auralynx-(?:up|down)";
 const LEG = new RegExp(
   `^rig-(?!${OTHER_LEGS}|${HANG_SPREAD})[a-z]+-(up|down|left|right)-(leg[LR])(~[a-z0-9-]+){0,2}$`,

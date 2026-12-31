@@ -18,7 +18,13 @@ import { crownOf, faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
-import { alphaAt, arrivesAt, cameraOf, stillAlpha } from "./comic-timing";
+import {
+  alphaAt,
+  arrivesAt,
+  cameraOf,
+  finalPose,
+  stillAlpha,
+} from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
 import {
   LAYER_DEPTH,
@@ -166,7 +172,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     // its ground under its air.)
     if (
       a.who === "you" ||
-      airUnder({ who: a.who, tilt: a.tilt }) ||
+      airUnder({ ...a, who: a.who, pose: finalPose(a) }) ||
       (a.light && hasOwnShadow(a.who))
     )
       figure.dataset.feet = String(feetShare(painted));

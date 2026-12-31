@@ -29,9 +29,9 @@ export interface Seat {
   /** How much wider and lower a robe spreads on the ground, its own scale. */
   robe?: { wider: number; lower: number };
 }
-/** Who never comes down to the ground, sitting or not, and how many rig units
- *  it stays over it (owner, 31 Dec: Auralynx meditates in the air, its short
- *  legs spread to both sides as ever). */
+/** Who floats in a story, standing, moving or meditating, on its own hanging
+ *  legs, and how many rig units over the ground. It comes down only to sit on
+ *  it, as everybody does (owner, 31 Dec, on Auralynx). */
 const FLOATS: Partial<Record<CharacterId, number>> = { auralynx: 5 };
 export const floatOf = (id: CharacterId) => FLOATS[id] ?? 0;
 type View = "front" | "side" | "back";
@@ -84,6 +84,13 @@ const ON_LEGS: Record<View, Seat> = {
   back: { drop: 3.4, legs: 0.6, arms: 0.15 },
 };
 
+/** In the air, meditating: from the side its legs hang straight down and its
+ *  paws are as it stands; from the front and behind they spread as in a seat. */
+const IN_THE_AIR: Record<View, Seat> = {
+  ...COMMON,
+  side: { drop: 0, legs: 0, farArm: 0 },
+};
+
 /** What of it a body of its own shape does its own way. */
 const OWN_WAY: Partial<
   Record<CharacterId, Partial<Record<View, Partial<Seat>>>>
@@ -124,34 +131,29 @@ export const clothTucked = (depth: number) => depth >= CLOTH_UNDER;
 export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
-/** Whether it never stands on its feet, seen from there: from the side, who
- *  always floats is on the legs drawn for sitting whatever it does (owner, 31
- *  Dec), and they go with its body, not the ground. */
-export const neverStands = (id: CharacterId, facing: Facing) =>
-  floatOf(id) > 0 && VIEW[facing] === "side";
-/** How much higher its tail then starts than on its feet, `seated` (0–1) of
- *  the way down: seatPose has lifted it that far already. */
-export const tailLift = (seated: number) => ON_LEGS.side.drop * (1 - seated);
-
 /** The seat's pose over whatever the champion does, `k` (0–1) of the way,
- *  on legs drawn for it or on those it stands on (`onLegs`),
+ *  on legs drawn for it or on those it stands on (`onLegs`), `float` rig
+ *  units over the ground,
  *  and what its costume (`skin`) has near the ground lifted clear of it. */
 export function seatPose(
   id: CharacterId,
   s: MoveStage,
   k: number,
   onLegs: boolean,
+  float: number,
   skin?: string,
 ) {
   const view = VIEW[s.facing],
-    seat = onLegs
-      ? { ...ON_LEGS[view], ...OWN_WAY[id]?.[view] }
-      : seatOf(id, s.facing);
+    seat = float
+      ? IN_THE_AIR[view]
+      : onLegs
+        ? { ...ON_LEGS[view], ...OWN_WAY[id]?.[view] }
+        : seatOf(id, s.facing);
   const to = (part: { rotation: number }, angle: number) => {
     part.rotation += (angle - part.rotation) * k;
   };
   const { legL, legR, armL, armR, tail, body } = s.p;
-  s.move(0, (seat.drop - floatOf(id)) * k);
+  s.move(0, (seat.drop - float) * k);
   // What was on the ground stays on it while the bottom comes down: the feet
   // it stood on, and a tail that lies there.
   if (onLegs || seat.onFeet)

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
-import { AnimationController } from "../../apps/client/src/animation/controller";
+import {
+  AnimationController,
+  type AnimationPose,
+} from "../../apps/client/src/animation/controller";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import { floatOf, seatOf } from "../../apps/client/src/animation/champion-sits";
 import { seatedAssets } from "../../apps/client/src/animation/seat-cloth";
@@ -101,10 +104,10 @@ describe("champions sitting", () => {
       expect(Math.abs(stands.y - sits.y - drop), id).toBeLessThan(1);
     }
   });
-  // Owner, 31 Dec: Auralynx meditates in the air, whatever it does. From the
-  // front and behind its own short legs hang spread to both sides; from the
-  // side it sits as the others do.
-  it("keeps Auralynx in the air, and nobody else", () => {
+  // Owner, 31 Dec: Auralynx floats and meditates on its own hanging legs. Flat
+  // on the ground it sits as the others do, seen from the side; from the front
+  // and behind its short legs stay spread to both sides.
+  it("floats Auralynx, and nobody else", () => {
     for (const id of FIGHTER_IDS)
       expect(floatOf(id) > 0, id).toBe(id === "auralynx");
   });
@@ -116,18 +119,36 @@ describe("champions sitting", () => {
       ["left legL", "left legR", "right legL", "right legR"].sort(),
     );
   });
-  it("never stands Auralynx on its feet from the side in the story", () => {
-    const feet = (id: CharacterId, story: boolean) => {
-      const own = rigAssets(id);
-      const { rig, part } = posedRig(
-        id,
-        story ? [...own, ...seatedAssets(own)] : own,
-      );
-      rig.render({ ...standing, angle: 0 }, 200, 174, 50_000, 1, false);
-      return part("legR").alpha;
+  it("meditates over the ground on its own legs, and sits on it on drawn ones", () => {
+    const seat = (asked: Partial<AnimationPose>) => {
+      const own = rigAssets("auralynx");
+      const { rig, part } = posedRig("auralynx", [
+        ...own,
+        ...seatedAssets(own),
+      ]);
+      for (let f = 0; f < 60; f++)
+        rig.render(
+          { ...standing, angle: 0, ...asked },
+          200,
+          174,
+          50_000 + f * 16,
+          1,
+          false,
+        );
+      return {
+        ownLegs: part("legR").alpha,
+        turned: Math.abs(part("legR").rotation),
+        height: rig.root.y,
+      };
     };
-    expect(feet("auralynx", true)).toBe(0);
-    expect(feet("auralynx", false)).toBe(1);
-    expect(feet("voltkit", true)).toBe(1);
+    const onGround = seat({ sit: true }),
+      inTheAir = seat({ sit: true, meditates: true });
+    expect(seat({}).ownLegs).toBe(1);
+    expect(onGround.ownLegs).toBe(0);
+    expect(inTheAir.ownLegs).toBe(1);
+    expect(inTheAir.turned).toBeLessThan(0.02);
+    expect(onGround.height - inTheAir.height).toBeGreaterThan(
+      floatOf("auralynx"),
+    );
   });
 });

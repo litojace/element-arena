@@ -290,8 +290,9 @@ Every champion can `sit` (`animation/champion-sits.ts`): bottom, thigh and
 heel on the line its feet stood on, on legs drawn for sitting from its own
 standing ones (`animation/seated-leg-art.ts`), so every costume has them. The
 birds settle onto their toes, Shadopus among its arms, Glacelle on its curled
-tail; Auralynx meditates a little over the ground, its feet out to both sides
-(owner, 31 Dec). A thing with `hugged` (`has`) lies between the two arms
+tail. Auralynx floats a little over the ground on its own hanging legs,
+standing, moving and with `meditates` in its `sit`; a plain `sit` is flat on
+the ground like everybody's (owner, 31 Dec). A thing with `hugged` (`has`) lies between the two arms
 (`animation/hugging-arms.ts`). `headLean` turns a champion's head on its neck
 and leaves the body where it is: use it for one who looks up, looks down or is
 sorry. `tilt` turns all of it and lifts its feet or its seat off the floor

@@ -71,6 +71,8 @@ export interface PoseOrder {
   lean?: number;
   /** Its head leans on its neck, in degrees (ComicActor.headLean). */
   headLean?: number;
+  /** Its seat is in the air (ComicActor.meditates). */
+  meditates?: true;
   /** Changed into its next look (ComicActor.changes), as the still shows it. */
   changed?: boolean;
   /** Tied to two who bob (ComicActor.tied). */
@@ -145,6 +147,7 @@ export const poseKey = (p: PoseOrder) =>
     p.stars ? "stars" : "",
     p.lean ?? "",
     p.headLean ? `head${p.headLean}` : "",
+    p.meditates ? "meditates" : "",
     p.changed ? "changed" : "",
     p.mood ?? "",
     p.gaze ?? "",
@@ -311,6 +314,7 @@ export function poseFor(
     shell: order.shell,
     armsLow: order.armsLow,
     hugs: order.has?.hugged,
+    meditates: order.meditates,
     headLean: ((order.headLean ?? 0) * Math.PI) / 180,
     mood,
     gaze,
