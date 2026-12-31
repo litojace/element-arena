@@ -129,7 +129,7 @@ const EARS = {
   far: { front: { x: 72, leans: -25, wide: -1 }, side: 83 },
 } as const;
 /** Edge on, an ear is a cup still: never narrower than this. */
-const EAR_THIN = 0.55;
+const EAR_THIN = 0.74;
 function drawEar(
   c: Pen,
   { k, mirrored }: Look,
