@@ -144,6 +144,18 @@ function keptLight(id: string, moment: "projectile" | "channel" | "lasting") {
   }
   return frames;
 }
+/** How much of the floor a move lights at its brightest: area by strength. */
+function onFloor({ id, radius }: Ability) {
+  const { cast, flight, impact, beam, channel, lasting, zone, strike } =
+    MOVE_LIGHTS[id];
+  return Math.max(
+    ...[cast, flight, impact, beam, channel, lasting, zone, strike].map(
+      (l) =>
+        ((l?.r ?? radius * ((l as Flash)?.share ?? 1)) ** 2 || 0) *
+        (l?.power ?? 0),
+    ),
+  );
+}
 /** Every light there is, frame by frame. */
 const everyLight = () =>
   Object.entries(MOVE_LIGHTS).flatMap(([id, l]): [string, number[]][] => [
@@ -173,6 +185,23 @@ const everyLight = () =>
 describe("the light of moves", () => {
   it("is on every move of every champion, and on nothing else", () => {
     expect(Object.keys(MOVE_LIGHTS).sort()).toEqual([...MOVES.keys()].sort());
+  });
+
+  it("is least on a basic attack, a small and brief touch", () => {
+    for (const [champion, { basic, skills }] of Object.entries(CHARACTERS)) {
+      const { cast, flight, impact } = MOVE_LIGHTS[basic.id],
+        // Some skills only catch a glint: there is no less than that.
+        others = skills.map(onFloor).filter((light) => light > 0);
+      expect(onFloor(basic), champion).toBeLessThanOrEqual(
+        Math.min(Infinity, ...others),
+      );
+      for (const l of [cast, flight, impact]) {
+        expect(l?.r ?? 0, champion).toBeLessThanOrEqual(58);
+        expect(l?.power ?? 0, champion).toBeLessThanOrEqual(0.35);
+      }
+      for (const l of [cast, impact])
+        expect(l?.ms ?? 0, champion).toBeLessThanOrEqual(340);
+    }
   });
 
   it("shines only at moments its move is drawn at", () => {

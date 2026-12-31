@@ -22,6 +22,17 @@ the address leaves it out, `LIGHT=0` does for a film.
 `EFFECT_BUDGET_LIGHT=0 EFFECT_BUDGET_MEASURE=1` it prints them without, and
 `frame-cost.spec.ts` here times the frames.
 
+## A crowded fight
+
+`crowd.spec.ts` stages six fighters, two of them Cindrake, all holding their
+basic attack, without and with the light: stills of the same moments, and how
+much light lay on the floor. A basic gives the least light of its champion's
+moves (`skill-light/basic-light.ts`), since it comes with every attack. As the
+tables had them, six fighters' basics lit 15.5% of the screen on average (28%
+at most); held down, about 4.2% (6.5% at
+most), with four fifths less light in all. High and Low
+alike.
+
 ## What it costs a frame
 
 `frame-cost.spec.ts`, four kits casting at once, four rounds, each setting in
