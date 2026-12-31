@@ -70,10 +70,32 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
   stone with moss in the joints and wear in the middle, grass in clumps,
   packed earth with ruts and pebbles.
 - Far things pale into the haze, their foot most.
-- Cotton clouds: lit tops warm, shade lilac, bellies rose.
+- Clouds: soft clouds of fog, below.
 - Colours come from the scene's own palette (`palette.ts`, the den's
   `--den-*` variables), never a fighter's colour: a scene looks the same
   whoever stands in it.
+
+### Clouds: soft clouds of fog, everywhere
+
+Owner, 31 Dec, on chapter 1's sky: "nhớ dùng cách vẽ mây này cho toàn bộ
+truyện và chính game". Every cloud in scenery, in every chapter of the story
+and in the game itself (world maps, trail maps, the Spire, raid arenas, dens),
+is made this way when it is drawn or redrawn, never of cotton balls or flat
+puffs again:
+
+- **Made of fog in Blender** (`scripts/comic-blender/fog.py`), painted over by
+  `fog_brush.py` and shipped as a picture. A few great puffs heaped on one
+  level foot, lesser ones to both ends, thin melting edges.
+  `trails_end/cumulus.py` is the example for clouds that stand in a sky;
+  `fog.py`'s first lines say how to make a sea of cloud.
+- **The day's colors** (`Air.sea`, shade / half tone / light), the owner's pick
+  ("ít tím lại 1 chút"): `#b7b7d4` / `#f0e8e8` / `#fffbf2`. Bright cream tops,
+  a soft blue lilac underneath, never dirty gray, pink or strongly violet.
+- **Another hour takes that hour's light:** pale and moonlit at night, warm at
+  dusk, the same soft form.
+- **Clouds a match, an effect or an outfit draws live** can't be fog: they
+  take the look (form, level foot, soft edges, light from above) within their
+  frame budget.
 
 ## 5. No words in a picture
 
