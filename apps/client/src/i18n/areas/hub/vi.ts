@@ -250,7 +250,7 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "Giờ Vàng",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "sau {time}",
-  "hub.golden.when": "T6–CN, 6–9 giờ tối Pacific",
+  "hub.golden.when": "T6–CN, {from}–{to} giờ tối Pacific",
   "hub.golden.left": "Đang diễn ra · còn {time}",
   "hub.golden.starts": "Bắt đầu sau {time}",
   "hub.golden.pays": "Bạn được gì",

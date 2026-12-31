@@ -250,7 +250,7 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "ゴールデンアワー",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "あと{time}",
-  "hub.golden.when": "金〜日 太平洋時間 午後6〜9時",
+  "hub.golden.when": "金〜日 太平洋時間 午後{from}〜{to}時",
   "hub.golden.left": "開催中 · 残り{time}",
   "hub.golden.starts": "あと{time}で開始",
   "hub.golden.pays": "もらえるもの",
@@ -258,7 +258,7 @@ const lines: Lines<typeof hub> = {
     "コイン{coins}倍、虚空のカケラ{shards}倍。カケラのボーナスは1日{cap}個まで。",
   "hub.golden.counts": "対象のバトル",
   "hub.golden.counts.text":
-    "リアルなプレイヤーとの対戦だけ。ボット戦は2倍にならないよ。",
+    "リアルなプレイヤーとの対戦だけ。ボット戦は倍にならないよ。",
   "hub.golden.yours": "あなたの時間",
   "hub.golden.cup": "カップを見る",
   "hub.golden.cup.text":

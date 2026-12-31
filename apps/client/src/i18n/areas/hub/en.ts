@@ -249,7 +249,7 @@ export const hub = {
   "hub.golden.name": "Golden Hour",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "in {time}",
-  "hub.golden.when": "Fri–Sun, 6–9 PM Pacific",
+  "hub.golden.when": "Fri–Sun, {from}–{to} PM Pacific",
   "hub.golden.left": "On now · {time} left",
   "hub.golden.starts": "Starts in {time}",
   "hub.golden.pays": "You get",

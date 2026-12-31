@@ -144,11 +144,20 @@
   }
 }
 
-/* Its window (item-preview.ts, variant "golden"): the clock whole on its
-   stage, two buttons side by side of one height. */
+/* Its window (item-preview.ts, variant "golden"): the clock whole in the
+   middle of a stage as tall as the window, two buttons side by side of one
+   height. */
+:root[data-ui="poster"] .item-preview[data-variant="golden"] .ip-art {
+  align-self: stretch;
+  height: auto;
+}
 :root[data-ui="poster"] .item-preview .ip-art > .golden-dial {
   width: 92%;
   height: 92%;
+}
+/* A line that takes two rows shares its words between them. */
+:root[data-ui="poster"] .item-preview[data-variant="golden"] .ip-fact dd {
+  text-wrap: balance;
 }
 :root[data-ui="poster"] .item-preview[data-variant="golden"] .ip-actions {
   gap: 12px;

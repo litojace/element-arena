@@ -241,7 +241,7 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "黄金时段",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "{time} 后开始",
-  "hub.golden.when": "周五至周日 太平洋时间晚 6–9 点",
+  "hub.golden.when": "周五至周日 太平洋时间晚 {from}–{to} 点",
   "hub.golden.left": "进行中 · 还剩 {time}",
   "hub.golden.starts": "{time} 后开始",
   "hub.golden.pays": "能拿什么",

@@ -252,7 +252,7 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "Hora Dorada",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "en {time}",
-  "hub.golden.when": "Vie–Dom, 6–9 PM Pacífico",
+  "hub.golden.when": "Vie–Dom, {from}–{to} PM Pacífico",
   "hub.golden.left": "En marcha · quedan {time}",
   "hub.golden.starts": "Empieza en {time}",
   "hub.golden.pays": "Qué ganas",

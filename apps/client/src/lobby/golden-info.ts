@@ -53,7 +53,10 @@ export function goldenPreview(
     variant: "golden",
     accent: "var(--gold)",
     art: { html: goldenDial(golden.on) },
-    kicker: t("hub.golden.when"),
+    kicker: t("hub.golden.when", {
+      from: GOLDEN_HOUR.start % 12,
+      to: GOLDEN_HOUR.end % 12,
+    }),
     name: t("hub.golden.name"),
     kind: t(golden.on ? "hub.golden.left" : "hub.golden.starts", {
       time: goldenClock(golden.left),

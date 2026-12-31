@@ -250,7 +250,7 @@ const lines: Lines<typeof hub> = {
   "hub.golden.name": "골든 아워",
   "hub.golden.now": "{times}× · {time}",
   "hub.golden.in": "{time} 뒤",
-  "hub.golden.when": "금~일 태평양 시간 오후 6~9시",
+  "hub.golden.when": "금~일 태평양 시간 오후 {from}~{to}시",
   "hub.golden.left": "진행 중 · {time} 남음",
   "hub.golden.starts": "{time} 뒤 시작",
   "hub.golden.pays": "받는 것",

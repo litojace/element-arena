@@ -166,6 +166,14 @@ for (const lang of Object.keys(MESSAGES) as Locale[])
           .evaluate((el) => el.scrollHeight - el.clientHeight),
       ).toBeLessThanOrEqual(1);
       const frame = (await window.boundingBox())!;
+      // The clock's ground and its gold line fill the window, edge to edge.
+      expect(
+        await window.evaluate(
+          (el) =>
+            el.clientHeight -
+            el.querySelector<HTMLElement>(".ip-art")!.offsetHeight,
+        ),
+      ).toBe(0);
       for (const name of ["[data-ip-second]", "[data-ip-action]"]) {
         const b = (await window.locator(name).boundingBox())!;
         expect(b.height).toBeGreaterThanOrEqual(44);
