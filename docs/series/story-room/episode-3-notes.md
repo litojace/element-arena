@@ -298,3 +298,21 @@ Seen: the sit in 15 pictures over its two seconds and its feet at 4x in six; the
 - **Rain:** rings only on the free floor, before and behind it, none on coat, tail or head. Streaks still pass in front.
 
 **Could:** on the near foot in the sit one crease is a small hook low on the shin side and the other is half under the hem, so at 4x the hook looks like a stray mark. Both creases belong at the toes, at the top edge, as on the far foot.
+
+## The coats of Voltkit and Mossloth, and the towel of 27 (`9e5e42b1f9`): two musts, both on the coats
+
+The still sheets enlarged, six poses each; `coats-of-two-5s.mp4` at 4 pictures a second and the run (1.9 to 3.0) at 15; `towel-2s.mp4` at 10. Not heard.
+
+**Musts**
+
+1. **Voltkit from behind: the tail melts into the coat.** Fur and cloth have nearly one color, the tail lies over the coat's back, half the back strap and the hem, and both its outlines end in the open on the cloth. In profile the same tail comes out from under the hem. One way for all views: from behind too it comes out under the hem, which runs whole across its root, as in profile and as on Pyranda's coat. If the root sits too high for that, a slit with its own blue edge, and the root closed.
+2. **The moss's new edge in profile ends in a spike.** All round it has round lobes; at the lower corner by the sleeve one hard point hangs over the coat (standing, sitting, running). It looks torn off. Close it with one more round lobe, tucked behind the sleeve.
+
+**In order**
+
+- Both sit: seat, soles and tail on one line, soles out in front of the hem. Mossloth's hem lies over the shins and lets them out; facing us the claws rest before it, and the third button still reads.
+- The order in profile: near paw, cuff, sleeve, collar, coat; wing and moss over the coat. Claws end above the soles.
+- The run: feet change under the hem, the hem stays behind a little, no jump in the coat. Rain rings only on the free floor.
+- **The towel is cloth now:** folds, wavy stripes, two hanging ends of different length. It covers about half of the goggle on the left and only the outer rim of the eyes; both eyes and their stars read, open and shut. No more than this, also when it is rubbed.
+
+**For the staging of 27, not for today:** the towel lies still while no paw touches it. There Coilemur's mitts lie on the cloth, it moves with them and not by itself, and the ears bend under it. Every hand-over at 30 pictures a second.
