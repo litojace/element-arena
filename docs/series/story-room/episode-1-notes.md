@@ -302,3 +302,13 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 - **Switching:** every picture of 18.00–18.57 and 129.95–130.72. The flame keeps its color to the last sliver, at 18.30 and from 130.10 on; nothing on Pyranda's head turns on or off. Brightness beside the head now changes by at most 1 from picture to picture at 130.30–130.40; before it jumped 80, 83, 94, 101.
 - **The ground, 131.3–136.2:** three a second, and three moments enlarged. The sand is warm up to the flame. A trace of yellow-olive is left in the sand under Voltkit's chin at 134.4; it reads as firelight, no mend.
 - Still to see in the whole film: the same rule in every other scene with the flame.
+
+## The whole new film (Dec 31, `fa00d5997`): no find of ours; the yes waits for five mended pictures
+
+- **The LEAD's find, which we had missed:** Pyranda's turn. At 106.90 the sweat drop is a sliver in the air beside the head; at 106.87 the far eye lies against the nose. We had passed this stretch as fine, because we looked at limbs, shadow and tail and not at the marks on the head. It is now question 7 of "What touches what". Episode 1 mended pictures 3206–3210 (106.87–107.00); we judge them in the new file.
+- **Whole film,** five pictures a second, small, with more contrast: story, order, lines and faces in place.
+- **Changed places,** about three a second, larger: 8.1–18.3, 20–20.6, 35.2–37.6, 43–45.4, 49.5–52.4, 56–62.6, 86.4–91.2, 102.3–105.9, 107.2–110.9, 131.3–136.7, 143.4–145.8, 147.4–148.8, 163.8–165; the still end 165–175 about once a second.
+- **Close, every picture to every fourth:** the throws, catches, runs, the box's fall and landing, the lamp going out and the tail relighting; the chestnut handed over at 76.6–78.7 and dropped into the bag at 146.2–146.7; the falling drops at 161.6–162.1 and 163.2–163.4.
+- **Other turns, for question 7:** Voltkit 7.63–7.87, 8.73–9.37, 9.53–9.90, 101.80–102.10, 104.60–105.10, every picture; Mossloth 152.40–152.63, every picture; Pyranda and Voltkit 114.8–116.7, every second picture. All marks stay on the head.
+- **69.7–81.6,** which the program marked as changed: compared with the old film at 72, 78 and 80 s; nothing visible differs.
+- **Not checked:** the sound (we can't hear), our own trembling check (still running), and every picture of the quiet stretches.

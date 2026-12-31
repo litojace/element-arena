@@ -445,6 +445,7 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
 5. Does everything that stands still in the room move smoothly when the camera moves? Take the ends and edges of tables, shelves, doors and floor lines in consecutive pictures with a grid over them, and play the shot at quarter speed looking at the background, not the figures. (The owner's find in episode 2, scene 6, 9.93 to 10.93 s: the bench's far corner trembles by 4 to 5 px. Single pictures don't show it.) `tools/tremble.py` finds such corners. It can't judge straight edges, and it also reports figures, ropes and things meant to rattle: look at each place.
 
 6. At every hand-over (held to thrown, one drawing to the next), does a flame or a glow keep its size, color and layer from one picture to the next? (The LEAD's find in episode 2, scene 6, 8.83 s.) And is a paw inside a flame still joined to its arm?
+7. In a turn, does every mark on the head (sweat drop, blush, brow, far eye) stay inside the head's outline, and the far eye behind the nose, in every picture? (The LEAD's find in episode 1, 106.87–107.00 s.) Look at every picture of every turn, the head alone.
 
 ## The voice of every new line (the owner, December 31)
 
