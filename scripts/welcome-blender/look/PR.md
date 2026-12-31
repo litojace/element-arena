@@ -21,10 +21,10 @@ The front door's airship is now chapter 4's: modeled, lit and painted over with 
 
 ## Size and speed
 
-|              | Before   | After                          |
-| ------------ | -------- | ------------------------------ |
-| All pictures | 508 KB   | 378 KB (TODO: with the clouds) |
-| Decoded      | 29.14 MB | 29.07 MB (TODO)                |
+|              | Before   | After    |
+| ------------ | -------- | -------- |
+| All pictures | 508 KB   | 349 KB   |
+| Decoded      | 29.14 MB | 27.96 MB |
 
 ## Design check
 
@@ -38,4 +38,8 @@ The front door's airship is now chapter 4's: modeled, lit and painted over with 
 
 ## Checks
 
-TODO after the clouds: welcome-deck, welcome-languages, poster-contrast, startup-curtain, server-startup, welcome; unit tests; typecheck and build; lane.
+- Visual, 87 of 87: welcome-deck, welcome-languages (six languages), poster-contrast, startup-curtain, server-startup, welcome.
+- Unit: 22,341 pass, 1 skipped. Typecheck and build pass.
+- A slow line (1.6 Mbit/s, 150 ms): the pictures take 2.1 s, 2.9 s before; the curtain's patience is 4 s.
+- New test: the sea shows over the rail at six sizes and its strip never runs out. It found the horizon hidden on a 32:9 monitor, fixed here.
+- TODO when it opens: the merge lane.
