@@ -296,3 +296,9 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 **Could, for a later episode's notes:** the one pale curl over the chestnut (138.2–141.8) stands still and alone, so it reads as a stray line; two thin curls that rise would read as steam. It was in the approved film too. The eyelid's thin light line at 78.60 also comes at 81.70, one picture each.
 
 **How it was checked:** whole film at 1.5 pictures a second; a picture-by-picture difference against the film before (changes only where expected, besides the flame); the blink programs on the whole film (of 120–175 s the strongest finds were looked at: blinks of the eyes; the falling ink drops at 162–164 were judged from their places only). Not checked: every tail end and ear at 4x, and the sound (we can't hear).
+
+## The tail flame's light, mended (Dec 31, `8a8acf108`, two clips): yes, both musts closed
+
+- **Switching:** every picture of 18.00–18.57 and 129.95–130.72. The flame keeps its color to the last sliver, at 18.30 and from 130.10 on; nothing on Pyranda's head turns on or off. Brightness beside the head now changes by at most 1 from picture to picture at 130.30–130.40; before it jumped 80, 83, 94, 101.
+- **The ground, 131.3–136.2:** three a second, and three moments enlarged. The sand is warm up to the flame. A trace of yellow-olive is left in the sand under Voltkit's chin at 134.4; it reads as firelight, no mend.
+- Still to see in the whole film: the same rule in every other scene with the flame.
