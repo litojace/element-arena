@@ -1,11 +1,16 @@
 """The bowl's own measures, for everyone who builds in it: the wall round the
-sand, five rows of seats climbing behind it, its rim against the sky. Heights
+sand, four rows of seats climbing behind it, its rim against the sky. Heights
 are read off the old picture (scenery/paint/arena-plan.ts)."""
 from .views import PANEL
 
-FOOT_ROW, TOP_ROW, RIM_ROW = 630, 333, 180
+FOOT_ROW, TOP_ROW, RIM_ROW = 630, 333, 225
 WALL = PANEL.away_at(FOOT_ROW)
-ROWS, DEEP, FIRST = 5, 0.62, 0.42   # how many rows, how deep each is, how thick the wall's top
+ROWS, DEEP, FIRST = 4, 0.62, 0.42   # how many rows, how deep each is, how thick the wall's top
+
+
+# A caption's words run across the sky, over the middle: nothing that sticks up
+# past the crowd's heads stands within this far of it.
+WORDS = 3.7
 
 
 def up(row, away):

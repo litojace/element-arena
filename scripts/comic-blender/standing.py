@@ -101,7 +101,7 @@ def lay_ground(camera, reach, ground):
     throws its shade in."""
     low, far = reach
     near = np.geomspace(low, 30, ROWS * 2 // 3)
-    away = np.concatenate([near, np.geomspace(30, far, ROWS - len(near) + 1)[1:]])
+    away = np.concatenate([near, np.geomspace(30, far, ROWS - len(near) + 1)[1:]]) if far > 30 else np.geomspace(low, far, ROWS)
     units = np.linspace(-500, 4100, COLUMNS)
     side = (units[None] - 1800) / camera.focal * away[:, None]
     c, s = math.cos(camera.turn), math.sin(camera.turn)

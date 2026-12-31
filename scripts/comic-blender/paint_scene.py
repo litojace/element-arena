@@ -76,6 +76,20 @@ def skied(layer, sky, img, solid, box):
 FAR_OFF = 1e6
 
 
+def shafted(layer, img, beam):
+    """Light falling through the air, soft at its sides, thinner lower down,
+    in a few strands."""
+    top, foot, row, half, colour, strong = beam
+    left, _, up, _ = layer.meta["window"]
+    rows = (np.arange(layer.shape[0]) / layer.scale + up)[:, None]
+    cols = (np.arange(layer.shape[1]) / layer.scale + left)[None]
+    down = np.clip(rows / row, 0, 1)
+    off = (cols - (top + (foot - top) * down)) / (half * (0.75 + 0.6 * down))
+    strands = 0.80 + 0.20 * np.sin(off * 7.0 + 1.3) * np.sin(off * 3.1)
+    lit = np.exp(-(off ** 2) * 1.6) * strands * (1 - 0.45 * down) * trail.smooth(row + 40, row - 40, rows)
+    return 1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])
+
+
 def before(layer, other):
     """Where a layer stands nearer to us than another of the same camera."""
     theirs = np.where(other.kind > 0, other.depth, np.inf)
@@ -126,7 +140,10 @@ def painted(layer, name, place, other=None):
         behind = trail.paint_sky(layer, sky)
         if getattr(place, "SUN", None):
             behind = with_sun(layer, behind, place.SUN)
-        return trail.finish(layer, air, mix(behind, img, solid), ink)
+        whole = mix(behind, img, solid)
+        if name in getattr(place, "SHAFT", {}):
+            whole = shafted(layer, whole, place.SHAFT[name])
+        return trail.finish(layer, air, whole, ink)
     if name in getattr(place, "SKIED", {}):
         img, shown = skied(layer, sky, img, solid, place.SKIED[name])
         return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])

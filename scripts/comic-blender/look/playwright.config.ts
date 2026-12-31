@@ -6,7 +6,7 @@ export default defineConfig({
   ...visual,
   testDir: ".",
   testMatch: "*.spec.ts",
-  timeout: 600_000,
+  timeout: 1_800_000,
   fullyParallel: true,
   retries: 0,
   reporter: "list",

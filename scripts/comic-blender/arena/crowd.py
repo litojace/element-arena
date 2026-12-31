@@ -12,7 +12,7 @@ from vale import palette as P
 from vale import props
 
 from .bowl import AISLES
-from .plan import DEEP, ROWS, WAY, bend, seat
+from .plan import DEEP, ROWS, WAY, WORDS, bend, seat
 
 SHELLS = ("#7f9d5a", "#6d968f", "#a98c58", "#8a80a8")
 SPINES = ("#8a6248", "#6f5346", "#a87f54")
@@ -107,7 +107,8 @@ def build(camera, look_only=False):
             y = bend(x) + back + DEEP * 0.36
             size, turn = float(r.uniform(0.84, 1.04)), float(r.uniform(-0.25, 0.25)) - 0.05 * x
             kit.stand(fans[int(r.random() < 0.5)][int(r.integers(KINDS))], (x, y, top), size, turn, THING)
-            if r.random() < 0.16:
+            # where a caption runs, only the lowest row waves flags
+            if r.random() < 0.16 and (row == 0 or abs(x) > WORDS):
                 kit.stand(waved[int(r.integers(4))], (x + 0.17 * size, y - 0.03, top + 0.33 * size), 1.0, float(r.uniform(-0.2, 0.2)), THING)
     model.sun(way=WAY)
     model.sky()
