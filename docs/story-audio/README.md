@@ -78,6 +78,10 @@ Checked by computer: the tune's note is the strongest on the first beat of each 
 
 **Limits.** B is a mix made outside the game, at the game's measured bus gains; its limiter is not on B, so in the game the KRUMP may come out slightly softer. The music has never been heard by a person.
 
+## In the game
+
+[game-one-night.mp4](game-one-night.mp4) is chapter 1's last comic as the running game plays it (31 Dec): every page, on Auto, in English, 844x390, its sounds rendered through the game's own mix. The tune never stops in it. It turns once to the troubled side as the Hum slips and once back, on a bar line, and sinks under each plot note. Nothing is evened or edited for the film.
+
 ## What it is made with
 
 - **The story's sounds:** the recordings already in the game. Nothing was bought or generated.
@@ -96,6 +100,8 @@ python3 scripts/story-audio/check_music.py               # tune, joints, levels
 # The clips: scripts/comic-clip with LOG=1, ch1.opening and ch1.planA, into $S/film.
 python3 scripts/story-audio/film_mix.py direction_ch1 $S/film $S/music $S/mix
 npx tsx scripts/story-audio/film_cut.ts $S/film $S/mix $S/ab.mp4
+# One comic as the game plays it; SOUND=1 again later puts only new sound under it.
+LOG=1 COMICS=ch1.oneNight OUT=$S/game npx playwright test --config scripts/comic-clip/playwright.config.ts comic-clip.spec
 # The second film: ch1.askWhy, ch3.opening and ch7.beat, and the films' four themes in $S/lib.
 LIBRARY=$S/lib python3 scripts/story-audio/film_mix.py direction_turns $S/filmC $S/music $S/mixC
 python3 scripts/story-audio/plan_tables.py $S/timeline.json  # checks the plan, writes sounds.md

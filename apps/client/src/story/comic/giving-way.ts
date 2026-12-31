@@ -6,7 +6,7 @@
  */
 import { panelCues } from "./comic-cues";
 import type { ComicPanel } from "./comic-types";
-import { COMIC_CUES } from "./cues";
+import { COMIC_CUES, type ComicCue } from "./cues";
 
 /** Of its level: what is left while a plot note sounds. */
 export const UNDER_NOTE = 0.06;
@@ -30,8 +30,12 @@ export interface Quiet {
   back?: number;
 }
 
-/** When a panel's place gives way: its written hushes and its plot notes. */
-export function quietStretches(panel: ComicPanel): Quiet[] {
+/** When something gives way in a panel: its written hushes, and its plot
+ *  notes, `under` each of them down to its level (a place's unless given). */
+export function quietStretches(
+  panel: ComicPanel,
+  under: (cue: ComicCue) => number = () => UNDER_NOTE,
+): Quiet[] {
   const hushes = (panel.sound?.hush ?? []).map((h) => ({
     from: h.at,
     to: h.until ?? Infinity,
@@ -40,7 +44,7 @@ export function quietStretches(panel: ComicPanel): Quiet[] {
   const notes = panelCues(panel).flatMap(([at, cue]) => {
     const { clear } = COMIC_CUES[cue];
     return clear
-      ? [{ from: at - NOTE_LEAD_MS, to: at + clear, level: UNDER_NOTE }]
+      ? [{ from: at - NOTE_LEAD_MS, to: at + clear, level: under(cue) }]
       : [];
   });
   return [...hushes, ...joined(notes)];
@@ -51,8 +55,10 @@ function joined(stretches: readonly Quiet[]): Quiet[] {
   const out: Quiet[] = [];
   for (const q of [...stretches].sort((a, b) => a.from - b.from)) {
     const last = out.at(-1);
-    if (last && q.from - last.to < APART_MS) last.to = Math.max(last.to, q.to);
-    else out.push({ ...q });
+    if (last && q.from - last.to < APART_MS) {
+      last.to = Math.max(last.to, q.to);
+      last.level = Math.min(last.level, q.level);
+    } else out.push({ ...q });
   }
   return out;
 }

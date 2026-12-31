@@ -4,13 +4,25 @@
  * place share one sound that never starts again, another place fades in over
  * the last, and it gives way to what the page says (giving-way.ts).
  */
-import type { BedPlayer } from "../../sounds/sound-beds";
+import type { BedLayer, BedPlayer } from "../../sounds/sound-beds";
 import { BED_IDS } from "../../sounds/sound-files";
 import type { ComicAudio } from "./comic-sounds";
 import type { ComicPanel } from "./comic-types";
 import { GivingWay, quietStretches } from "./giving-way";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
+
+/** A place's level in a comic, of its beds' own: about the music's, so the
+ *  tune is no step down from it (docs/story-audio/direction.md). */
+const PLACE_LEVEL = 0.65;
+/** The beds behind a page in this place, as a comic plays them. */
+export const bedsOf = (place: PlaceId | undefined): readonly BedLayer[] =>
+  place
+    ? PLACES[place].beds.map((bed) => ({
+        ...bed,
+        volume: (bed.volume ?? 1) * PLACE_LEVEL,
+      }))
+    : [];
 
 /** From one place to another, and into silence or out of it (s). */
 export const CROSS_S = 1.2;
@@ -48,6 +60,6 @@ export class ComicSoundscape {
   private goTo(place: PlaceId | undefined) {
     if (place === this.place) return;
     this.place = place;
-    this.audio?.beds.play(place ? PLACES[place].beds : [], CROSS_S);
+    this.audio?.beds.play(bedsOf(place), CROSS_S);
   }
 }

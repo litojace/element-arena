@@ -15,7 +15,7 @@ import { panelCues } from "./comic-cues";
 import { panelsBefore, type ReaderState } from "./comic-reader";
 import type { Comic, ComicPanel } from "./comic-types";
 import { rungOf, type Rung } from "./cues/rungs";
-import { COMIC_CUES } from "./cues";
+import { COMIC_CUES, type ComicCue } from "./cues";
 import {
   GivingWay,
   UNDER_NOTE,
@@ -35,12 +35,18 @@ const UNDER: Partial<
   hit: { level: 0.4, ms: 500, down: 0.06, back: 1 },
 };
 const LEAD_MS = 60;
+/**
+ * And under a note of the plot: 12 dB under a Keeper's, loud and clean and in
+ * its key; 16 dB under the faint ones. At 24 dB, as a place does, it was gone
+ * for ten seconds at a time where notes follow each other ("One Night").
+ */
+const underNote = (cue: ComicCue) => (rungOf(cue) === "note" ? 0.25 : 0.16);
 
 /** When the tune gives way in a panel, and how far. */
 export function tuneStretches(panel: ComicPanel): Quiet[] {
-  // It sinks under a hush, and never stops for one.
-  const deep = quietStretches(panel).map((q) => ({
+  const deep = quietStretches(panel, underNote).map((q) => ({
     ...q,
+    // It sinks under a hush, and never stops for one.
     level: Math.max(q.level, UNDER_NOTE),
     back: 1.5,
   }));

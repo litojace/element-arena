@@ -27,7 +27,7 @@ export const CHAPTER_TUNES = {
   one: {
     bars: 32,
     parts: {
-      calm: { url: oneCalmUrl, gain: 0.361 },
+      calm: { url: oneCalmUrl, gain: 0.357 },
       trouble: { url: oneTroubleUrl, gain: 0.254 },
     },
   },

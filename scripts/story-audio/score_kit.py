@@ -52,9 +52,22 @@ def render(parts, bars, beats_a_bar, bpm, ring_bars=2):
             start += part.random.uniform(-part.loose, part.loose) + 0.012 * i
             loud = int(max(1, min(127, force + part.random.uniform(-6, 6))))
             voice.notes.append(pretty_midi.Note(loud, note, start, start + beats * beat))
+        let_go(voice.notes)
         midi.instruments.append(voice)
         total += wrapped(play(midi, (bars + ring_bars) * beats_a_bar * beat), len(total)) * placed(part)
     return total
+
+
+def let_go(notes):
+    """A note played again lets go of itself first: ending a moment after the
+    new one starts, it would silence that instead (half a second of nothing
+    in chapter 1's tune, 31 Dec)."""
+    sounding = {}
+    for note in sorted(notes, key=lambda n: n.start):
+        before = sounding.get(note.pitch)
+        if before and before.end > note.start - 0.005:
+            before.end = max(before.start + 0.01, note.start - 0.005)
+        sounding[note.pitch] = note
 
 
 def placed(part):

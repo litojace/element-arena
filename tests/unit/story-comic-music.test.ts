@@ -191,7 +191,10 @@ describe("following the reader", () => {
       .flatMap((p) => p.panels)
       .find((panel) => panel.cues?.some((c) => c.cue === "hum"))!;
     const { at } = hum.cues!.find((c) => c.cue === "hum")!;
-    expect(levelAt(tuneStretches(hum), at + 100)).toBe(UNDER_NOTE);
+    // Down, but heard: at a place's level under a note it was as good as cut.
+    const under = levelAt(tuneStretches(hum), at + 100);
+    expect(under).toBeLessThan(0.2);
+    expect(under).toBeGreaterThan(0.1);
     for (const comic of WITH_TUNE)
       for (const panel of comic.pages.flatMap((p) => p.panels))
         for (const { level } of tuneStretches(panel))

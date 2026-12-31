@@ -37,7 +37,7 @@ import {
   placeOf,
   sheetKey,
 } from "../../apps/client/src/story/comic/soundscapes";
-import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
+import { bedsOf } from "../../apps/client/src/story/comic/comic-soundscape";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   CHAPTER_TUNES,
@@ -112,7 +112,7 @@ function read(comic: Comic) {
     // (No place under music.)
     const silent = before === "silent" && mood === "silent";
     const at = silent ? placeOf(panel) : undefined;
-    const layers = at ? PLACES[at].beds : [];
+    const layers = bedsOf(at);
     const turns = [0, ...quiet.flatMap((q) => [q.from, q.to]), ms]
       .filter((t) => t >= 0 && t <= ms)
       .sort((a, b) => a - b);

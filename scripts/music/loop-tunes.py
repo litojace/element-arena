@@ -28,6 +28,21 @@ MUSIC = HERE.parents[1] / "apps/client/src/music"
 NAMES = {"1": "one"}
 
 
+#: The longest a tune may be as good as silent (s): a breath, not a hole.
+BREATH = 0.3
+
+
+def longest_hole(x):
+    """Seconds the samples stay 45 dB under full scale, at the most."""
+    hop = cut.RATE // 100
+    level = np.abs(x[: len(x) // hop * hop]).reshape(-1, hop, 2).max((1, 2))
+    longest = run = 0
+    for quiet in level < 10 ** (-45 / 20):
+        run = run + 1 if quiet else 0
+        longest = max(longest, run)
+    return longest * hop / cut.RATE
+
+
 def main(chapter, folder):
     lengths = set()
     for mood in ("calm", "trouble"):
@@ -35,6 +50,8 @@ def main(chapter, folder):
         loop = cut.stretch(loop, round(len(loop) / cut.FRAME) * cut.FRAME)
         # As loud as the file holds without clipping; the gain sets the rest.
         loop *= 10 ** (-1.5 / 20) / np.abs(loop).max()
+        hole = longest_hole(loop)
+        assert hole < BREATH, f"{mood}: {hole:.2f} s of nothing"
         out = MUSIC / f"tune-{NAMES[chapter]}-{mood}.m4a"
         cut.ffmpeg_write(loop, out, "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart")
         played = decoded(out)

@@ -64,14 +64,14 @@ All use the same seven white notes, so no chapter clashes with a Keeper's note.
 
 Loudest 50 ms in a phone's range at the default sliders; a place's median, the music's average:
 
-| Sound                  | Level       | What the music and place do               |
-| ---------------------- | ----------- | ----------------------------------------- |
-| The one big hit        | −29 dB      | Down 8 dB, back in 1 s                    |
-| A Keeper's note        | −30 dB      | Down 24 dB, just before it, back in 1.5 s |
-| The Hum, the sour note | As before   | The same                                  |
-| An effect              | −36 dB      | Down 4 dB, back in 0.5 s                  |
-| Music, calm; trouble   | −40; −42 dB | (The Lobby's song averages −37)           |
-| A place, alone         | −42 dB      | Never under music                         |
+| Sound                  | Level       | What the music and place do                 |
+| ---------------------- | ----------- | ------------------------------------------- |
+| The one big hit        | −29 dB      | Down 8 dB, back in 1 s                      |
+| A Keeper's note        | −30 dB      | Music down 12 dB, a place 24, back in 1.5 s |
+| The Hum, the sour note | As before   | Music down 16 dB, a place 24                |
+| An effect              | −36 dB      | Down 4 dB, back in 0.5 s                    |
+| Music, calm; trouble   | −40; −42 dB | (The Lobby's song averages −37)             |
+| A place, alone         | −42 dB      | Never under music                           |
 
 The Hum, the sour note and the "mm" keep the levels the owner chose by ear (21 and 22 Dec), about −42 dB and −49 dB, and duck the rest like a note. (The sample film had the Hum and the sour note at −34: louder than the game does.)
 

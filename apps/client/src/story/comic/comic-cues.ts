@@ -1,9 +1,10 @@
 /**
  * When the playing panel's sounds play (comic-sounds.ts): its own cues at
  * their times, and nothing else: no page turn, no pop as a bubble comes in
- * (docs/story-audio/direction.md). One panel's at a time: playing the next, finishing its motion at once
- * (a tap) or closing the comic drops what was still to come. A sound
- * already playing ends on its own envelope, never cut off.
+ * (docs/story-audio/direction.md). One panel's at a time: playing the next,
+ * finishing its motion at once (a tap) or closing the comic drops what was
+ * still to come. A sound already playing ends on its own envelope, never cut
+ * off.
  * Reduce motion keeps the sounds (it is about motion, not sound), but for
  * those of a motion it doesn't show (`ofMotion`).
  */
