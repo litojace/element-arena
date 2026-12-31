@@ -39,6 +39,7 @@ import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
 import { paintArms, type NutThere } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
+import { isOnTable, shadeOnTable, standsOnTop } from "../props/table-top";
 import { overTheLid } from "../props/over-the-lid";
 import { drawPuffs } from "../props/step-dust";
 import { drawOnHangingHead, paintCling } from "../props/cling";
@@ -126,10 +127,6 @@ export const tallAt = heightAt;
 const TABLES_NEAR_SIDE = 594.5;
 const BAG_ON_TABLE = (tallAt(TABLES_NEAR_SIDE) / RIG_TALL) * ART_IN_RIG;
 
-/** Whether what has its middle there stands on the table's top. */
-const isOnTable = ({ x, y }: Point) =>
-  Math.abs(x - TABLE.x) < TABLE.rx && y < TABLE.top;
-
 /** Half as wide as somebody is low down, of his height. */
 const HALF_WIDE = 0.29;
 /** What hides whoever is down behind the table is the table: past its edge he
@@ -171,7 +168,10 @@ export async function openTreehouse(
 
   function figure(p: Placed, t: number) {
     mustBeBehindTable(p);
-    if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
+    if (p.shadow)
+      shadeOnTable(c, !!(p.before || p.overLid) && standsOnTop(p), () =>
+        studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6),
+      );
     if (p.clings) return cling.draw(studio, p, p.clings, t, furniture.pole);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return lid.behind(studio, p, p.overLid);
@@ -188,20 +188,14 @@ export async function openTreehouse(
       ...{ peek: stage.peekAt?.(t), flame: stage.tailLightAt?.(t, p.id)?.size },
     });
   }
-  /** Under a bag on the table it falls on the table's top, not past it. */
   function shadeOfBag(p: Placed) {
     const at = p.holds?.rests;
-    c.save();
-    if (at && isOnTable(at)) {
-      c.beginPath();
-      c.ellipse(TABLE.x, TABLE.top, TABLE.rx, TABLE.ry, 0, 0, 7);
-      c.clip();
-    }
-    shadeUnderBag(studio, p);
-    c.restore();
+    shadeOnTable(c, !!at && isOnTable(at), () => shadeUnderBag(studio, p));
   }
   function drawPost({ x, y }: Point) {
-    studio.contactShadow(x + 2, y, POST.half * 2.1, 0.6);
+    shadeOnTable(c, true, () =>
+      studio.contactShadow(x + 2, y, POST.half * 2.1, 0.6),
+    );
     c.save();
     c.translate(x, y);
     put(c, post);
