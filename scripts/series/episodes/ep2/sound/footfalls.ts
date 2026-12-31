@@ -14,9 +14,10 @@ const LANDS = {
   // From the start of 25.
   "Voltkit runs after it: soft paws": [0.05, 0.22, 0.38, 0.51, 0.63],
   "Cindrake runs on: soft paws": [0.1, 0.61, 1, 1.3],
-  // From 0.3 of 26, and from 2.4 of 43.
+  // From 0.3 of 26.
   "Pyranda backs away: soft paws": [0.07, 0.44, 0.79],
-  "Cindrake is up and off: soft paws": [0.14, 0.28],
+  // From 2.05 of 43: it is on its feet, and its first step.
+  "Cindrake is up and off: soft paws": [0.02, 0.27],
 } as const;
 /** Feet nobody sees, or too far off to tell: as uneven as somebody walking. */
 const UNSEEN = {
