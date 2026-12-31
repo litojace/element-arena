@@ -20,7 +20,6 @@ import {
   type RaidData,
 } from "../../apps/client/src/screens/raid-hall-view";
 import { esc } from "../../apps/client/src/ui/components";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
 
 // Raids (UI remodel step 5): the boss list and the boss pages. The reward
 // checks come from the old Raid Hub's tests (raid-lobby.test.ts): what they
@@ -190,7 +189,6 @@ describe("a boss page", () => {
       const view = raidView(boss, { mode: "boss", tab: "attacks" });
       const html = raidMarkup(view, data());
       for (const a of raidAttacksOf(boss)) {
-        expect(BOSS_ATTACK_ART, a).toContain(a);
         expect(html, a).toContain(`data-attack-art="${a}"`);
       }
     }

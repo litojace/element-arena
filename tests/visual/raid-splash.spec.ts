@@ -210,7 +210,9 @@ test("locked bosses keep their navigation and unlock instruction visible", async
     // A locked boss's attacks can still be read before the fight.
     for (const skill of await room.locator("[data-raid-attack]").all())
       await expect(skill).toBeEnabled();
-    await expect(room.locator(".rh-attack-big .boss-attack-art")).toBeVisible();
+    await expect(
+      room.locator(".rh-attack-big [data-attack-art]"),
+    ).toBeVisible();
     await room.locator('[data-ui-raid-tab="guide"]').click();
     await room
       .locator(".rh-body")

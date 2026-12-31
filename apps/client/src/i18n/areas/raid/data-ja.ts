@@ -179,7 +179,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prison.summary":
     "泡に閉じ込められてボスの方へ流される。攻撃連打（か仲間に割ってもらう）。",
   "raid.attack.prison.tip":
-    "仲間が3回叩けば泡は割れる。1人なら、ボスの口に着く前に攻撃連打で脱出。",
+    "仲間が3回叩けば泡は割れる。1人なら、ボスに着く前に攻撃連打で脱出。",
   "raid.attack.lunge": "影の突撃",
   "raid.attack.lunge.summary": "影からあなたへ暗い線が伸びる。横によけよう。",
   "raid.attack.lunge.tip":
@@ -331,7 +331,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.2.objective":
     "島を分け合う。捕まった仲間を泡から出そう。",
   "raid.chapter.tidewyrm.2.detail":
-    "満潮が床を沈め（島には2人まで）、引き潮が全員を引き寄せ、バブルプリズンが1人をボスの口まで運ぶ。3回叩いて割ろう。波はもう高いので島に立とう。",
+    "満潮が床を沈め（島には2人まで）、引き潮が全員を引き寄せ、バブルプリズンが1人をボスのところまで運ぶ。3回叩いて割ろう。波はもう高いので島に立とう。",
   "raid.chapter.tidewyrm.3": "高潮",
   "raid.chapter.tidewyrm.3.objective":
     "座礁させ続けよう。連続攻撃を生き延びよう。",

@@ -197,7 +197,7 @@ export const raidData = {
   "raid.attack.prison.summary":
     "A bubble seals you and drifts to the boss. Mash attack (or have friends pop it).",
   "raid.attack.prison.tip":
-    "Teammates pop the bubble with three hits. Alone, mash your attack to break out before it reaches the boss's mouth.",
+    "Teammates pop the bubble with three hits. Alone, mash your attack to break out before it reaches the boss.",
   "raid.attack.lunge": "Shadow Lunge",
   "raid.attack.lunge.summary": "A dark line from a shadow to you. Sidestep it.",
   "raid.attack.lunge.tip":
@@ -353,7 +353,7 @@ export const raidData = {
   "raid.chapter.tidewyrm.2.objective":
     "Share the islands. Pop trapped friends out.",
   "raid.chapter.tidewyrm.2.detail":
-    "High Tide floods the floor (two raiders fit on an island), the Undertow pulls everyone in, and a Bubble Prison carries one raider to the boss's mouth: pop it with three hits. Waves are high now: stand on an island.",
+    "High Tide floods the floor (two raiders fit on an island), the Undertow pulls everyone in, and a Bubble Prison carries one raider to the boss: pop it with three hits. Waves are high now: stand on an island.",
   "raid.chapter.tidewyrm.3": "Storm Surge",
   "raid.chapter.tidewyrm.3.objective":
     "Keep stranding it. Survive the combinations.",

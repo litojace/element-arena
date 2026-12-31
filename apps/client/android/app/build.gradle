@@ -17,9 +17,9 @@ android {
         // Every upload to Play needs a higher versionCode: CI passes the run
         // number (ANDROID_VERSION_CODE). versionName is what players see:
         // raise it for each store release, as MARKETING_VERSION on iOS. The
-        // first Google Play build starts at 1.2, the iPhone app's version.
+        // two are the same (tests/unit/store-version.test.ts).
         versionCode((System.getenv("ANDROID_VERSION_CODE") ?: "1") as Integer)
-        versionName "1.2"
+        versionName "2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
