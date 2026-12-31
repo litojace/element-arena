@@ -6,7 +6,6 @@
  * everywhere on the Plaza. Baked once.
  */
 import { GFX } from "../hub-art/gfx";
-import { PLAZA_SHADOW_ALPHA } from "../ground";
 import { PLAZA_PHOTO_CAMERA } from "../../../../packages/shared/src/plaza";
 import {
   EDGE,
@@ -73,13 +72,6 @@ function tripod(
     part(0.96, 1, width + 2.4, EDGE);
     part(0.96, 1, width + 0.8, t.foot);
   }
-}
-/** Where it stands: a soft shadow under its feet. */
-function shadow(g: Ctx) {
-  g.fillStyle = `rgba(0,0,0,${PLAZA_SHADOW_ALPHA})`;
-  g.beginPath();
-  g.ellipse(2, 0, 25, 9, 0, 0, Math.PI * 2);
-  g.fill();
 }
 /** What it sees, small, on its screen: grass, sky light and the arch. */
 function view(
@@ -219,7 +211,7 @@ function roof(g: Ctx) {
 
 /** The whole camera, from what is furthest to what is nearest. */
 function paint(g: Ctx) {
-  shadow(g);
+  GFX.shadow(g, 0, 0, 24, 9);
   tripod(g, 44, 19, 3.6, {
     lit: "#fffaf0",
     shade: "#cfc3b4",
@@ -243,9 +235,11 @@ function paint(g: Ctx) {
   controls(g);
   roof(g);
 }
-const camera = () =>
-  GFX.memo("photo-camera", () => GFX.sprite(90, 120, 42, 104, paint));
 
+/** Kept here, not in GFX's cache: that one's sprites are repainted by
+ * scripts/plaza-paint, and this one stays as drawn. */
+let baked: ReturnType<typeof GFX.sprite> | null = null;
 export function drawPhotoCamera(g: Ctx) {
-  GFX.blit(g, camera(), PLAZA_PHOTO_CAMERA.x, PLAZA_PHOTO_CAMERA.y);
+  baked ??= GFX.sprite(90, 120, 42, 104, paint);
+  GFX.blit(g, baked, PLAZA_PHOTO_CAMERA.x, PLAZA_PHOTO_CAMERA.y);
 }
