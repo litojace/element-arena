@@ -37,12 +37,12 @@ def material():
     net = n.add("TexNoise", {"Vector": n.add("Mapping", {"Vector": at, "Scale": (26, 60, 0)}).outputs[0], "Scale": 1.0, "Detail": 2, "Distortion": 0.8}).outputs[0]
     line = n.ramp(n.math("ABSOLUTE", n.math("SUBTRACT", net, 0.5)), 0.05, 0.0, 0, 0.30)
     body = n.blend(body, kit.linear("#e6fbf2"), n.math("MULTIPLY", line, n.ramp(y, away(1040), away(760), 1.0, 0.0)))
-    bump = n.add("Bump", {"Height": waves, "Strength": 1.0, "Distance": 0.016}).outputs[0]
+    bump = n.add("Bump", {"Height": waves, "Strength": 1.0, "Distance": 0.0030}).outputs[0]
     mirror = n.add("BsdfGlossy", {"Roughness": 0.04, "Normal": bump})
     lit = n.add("Emission", {0: body, 1: 0.86})
     # Water mirrors most where it is seen most along it.
     share = n.add("LayerWeight", {"Blend": 0.5, "Normal": bump}).outputs["Fresnel"]
-    mix = n.add("MixShader", {0: n.ramp(share, 0.35, 1.0, 0.10, 0.62)})
+    mix = n.add("MixShader", {0: n.ramp(share, 0.35, 1.0, 0.10, 0.72)})
     n.tree.links.new(lit.outputs[0], mix.inputs[1])
     n.tree.links.new(mirror.outputs[0], mix.inputs[2])
     n.tree.links.new(mix.outputs[0], n.tree.nodes["Material Output"].inputs[0])
