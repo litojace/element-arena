@@ -80,7 +80,7 @@ Decoded memory is today's, all pictures but the thumbnail.
 - **Live:** the lanterns with their glow, the screens' glow, the plum twig's
   shadow, the chime, incense and tea steam, the falling petals and their lane
   round the party.
-- **Hidden today:** the scroll is behind the head. The garden (x 1180 to 1286) is under the poster on tablets.
+- **Hidden today:** the scroll is behind the head. The top of the garden (x 1180 to 1286) is under the poster on tablets.
 - **Change:** the garden opening moves to x 970 to 1100. The alcove moves
   left with its scroll at x 580, the ikebana beside it.
 - **Watch:** petals land on the floor at y 478 to 556, so the floor's picture
@@ -138,10 +138,8 @@ Decoded memory is today's, all pictures but the thumbnail.
 - **Live:** star streams, the clouds of the ocean world, the comet, the moon,
   the pipes' light, radar, graph, buttons, the door and antenna lamps, the
   strip and walkway, the robot, hologram, cleaning bot, sprout light, steam.
-- **Hidden today:** the robot (1388, 196) is under the poster on phones and
-  out of view on tablets, the best thing of the dearest den. The ringed
-  planet (x 1057 to 1299) is half covered on tablets. The crest is behind the
-  head.
+- **Hidden today:** the robot (1388, 196) is under the poster on phones, out of view on tablets and half cut at 1440x900: the best thing of the dearest den. The ringed
+  planet (x 1057 to 1299) is half covered on tablets. The crest is touched by a tall head on phones.
 - **Change:** the robot hovers in the left place, x 580, y 120 to 220. The
   ringed planet's porthole moves to x 1020 with a radius of 85. The crest
   goes up to y 130, smaller.
