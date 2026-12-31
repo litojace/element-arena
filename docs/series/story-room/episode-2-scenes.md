@@ -512,3 +512,16 @@ The LEAD's question: would a viewer notice the jumps the check names? Scenes 10 
 
 - **Could, 2.95 to 3.1, the best second of the film:** the eye opens and the camera starts in the same moment, so the camera finds it for us. Let it open in the wide, still picture, wait about 0.4, then go in. Whoever saw it alone gets the fright. The time comes from "PART 3", which now stands 3.4 seconds; the length stays the same.
 - 64 stays still as the page has it: eye open, no second blink. The quiet carries the three lines.
+
+## Scene 8, round 6 (44 to 47), `70ddcf6e4`: no must
+
+Only 45 and 47, as asked. 4.9 to 15.4 at 5 to 6 pictures a second; every hand-over at 30: 5.3 to 6.7, 8.1 to 8.97, 12.1 to 12.97, enlarged. Round 5 beside it for 4.97 to 6.3. Not heard.
+
+- **45, the bite (6.14 to 6.60): mended.** Paw and nut rise together, the mouth opens first, the nut's rounded side goes to the mouth's corner (6.20 to 6.27), the mouth closes at 6.30 and the bite is where the mouth was.
+- **45, onto the cake (8.10 to 8.57): mended.** The paw carries the nut all the way, touches down at 8.40, the cream swells out from under it from 8.40 to 8.47, solid and not see-through; the paw lets go, draws back from 8.53, and the nut stays on its spot, also through the turn to us at 8.73.
+- **The same bite** on the same side in 45, 46 (9.5, 10.8) and 47 (11.7).
+- **47, the spoon (12.13 to 12.67): mended.** The arm comes off the hip, the paw goes down to the lying handle by 12.27, the body bends with it, the spoon lies still until 12.47 and only then goes up in the paw. No jump.
+- **Sizes:** the nut in the paw, in the bag and on the cake agree by eye, unchanged from round 5's measure.
+- **Could, and only if 45 is opened again for another reason:** between 6.50 and 6.60 the nut turns in the paw by about a quarter, faster than the arm. Two more pictures for it. Nobody sees it at speed; not worth a round.
+
+Ready for the owner's look.
