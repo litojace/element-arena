@@ -6,6 +6,7 @@
  * champion about 190 tall where the box stands. Everything in it that has
  * depth is seen from one eye (doorway-art.ts, EYE).
  */
+import { flamesOf } from "../engine/tip-lights";
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
@@ -240,7 +241,7 @@ export async function openDoorway(
       color: [1, 0.83, 0.58],
       power: lamp * 0.92,
     };
-    lighting.lay(c, view, night, [spill]);
+    lighting.lay(c, view, night, [spill], flamesOf(studio));
   }
   function figure(p: Placed) {
     shadeGround(studio, p, 0.6);

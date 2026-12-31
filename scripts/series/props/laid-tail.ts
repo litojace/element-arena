@@ -182,7 +182,7 @@ function drawAlong(
   c.translate(tipX, tipY);
   c.rotate(-turned);
   drawItsFire(c, studio, p, { heading, reach: reachOf(spine) }, size);
-  markTip(studio, p.id, { x: 0, y: 0 }, 1);
+  markTip(studio, p.id, { x: 0, y: 0 }, size, 1);
   c.restore();
 }
 /** The weight of the line round that fire, at its full size. */

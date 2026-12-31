@@ -3,6 +3,7 @@
  * table and the box, whoever stands before it, then the light over it all
  * and what shines by itself.
  */
+import { flamesOf } from "../engine/tip-lights";
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { Point } from "../engine/arms";
@@ -348,14 +349,20 @@ export async function openTreehouse(
     const night = unstruck.map((v, i) =>
       mix(v, COLD_ROOM[i], strike.light),
     ) as unknown as Rgb;
-    lighting.lay(c, view, night, [
-      l.lampPool,
-      l.bulb,
-      l.windowPale,
-      windowStruck(strike.light),
-      ...(l.emberLight ? [l.emberLight] : []),
-      ...(l.staticLight ? [l.staticLight] : []),
-    ]);
+    lighting.lay(
+      c,
+      view,
+      night,
+      [
+        l.lampPool,
+        l.bulb,
+        l.windowPale,
+        windowStruck(strike.light),
+        ...(l.emberLight ? [l.emberLight] : []),
+        ...(l.staticLight ? [l.staticLight] : []),
+      ],
+      flamesOf(studio),
+    );
     lighting.glow(c, l.bulb, 0.42);
     if (l.emberLight)
       lighting.glow(c, { ...l.emberLight, reach: 74, flat: 1 }, 0.55);

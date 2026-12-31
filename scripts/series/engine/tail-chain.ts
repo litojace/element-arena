@@ -30,7 +30,8 @@ export interface TailPose {
    *  (engine/turn-round.ts): it is where that body looks to so far, -1 to the
    *  left as the game draws it, 0 straight behind, 1 to the right. */
   round?: number;
-  /** How much of its light a bead has, 1 if not told: it never goes out. */
+  /** How much of its light it has, 1 if not told: a bead's never goes out, and
+   *  a flame's is what it shines by itself in a shaded place. */
   lit?: number;
   /** The way its tip goes, a second, whose fire is blown back by that: with
    *  the tail, in lengths of it (x out from the body, y down), and with the

@@ -43,13 +43,39 @@ function pool(c: CanvasRenderingContext2D, l: Light, power = l.power) {
 
 export function createLighting() {
   const { canvas, c } = newCanvas(FRAME.width / SMALL, FRAME.height / SMALL);
+  /** The map so far, and the flames that shine by themselves on it (in the
+   *  picture's own pixels), over the finished scene. */
+  function multiply(over: CanvasRenderingContext2D, flames: readonly Light[]) {
+    c.globalCompositeOperation = "lighter";
+    c.setTransform(1 / SMALL, 0, 0, 1 / SMALL, 0, 0);
+    for (const l of flames) pool(c, l);
+    over.save();
+    over.setTransform(1, 0, 0, 1, 0, 0);
+    over.globalCompositeOperation = "multiply";
+    over.imageSmoothingQuality = "high";
+    over.drawImage(canvas, 0, 0, FRAME.width, FRAME.height);
+    over.restore();
+  }
   return {
+    /** A shade over the whole picture, painted in its own pixels. */
+    shade(
+      over: CanvasRenderingContext2D,
+      shade: CanvasGradient,
+      flames: readonly Light[],
+    ) {
+      c.setTransform(1 / SMALL, 0, 0, 1 / SMALL, 0, 0);
+      c.globalCompositeOperation = "source-over";
+      c.fillStyle = shade;
+      c.fillRect(0, 0, FRAME.width, FRAME.height);
+      multiply(over, flames);
+    },
     /** Darken `over` to the night's color, but where the lights fall. */
     lay(
       over: CanvasRenderingContext2D,
       view: View,
       night: Rgb,
       lights: readonly Light[],
+      flames: readonly Light[],
     ) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = "source-over";
@@ -67,12 +93,7 @@ export function createLighting() {
         m.f / SMALL,
       );
       for (const l of lights) pool(c, l);
-      over.save();
-      over.setTransform(1, 0, 0, 1, 0, 0);
-      over.globalCompositeOperation = "multiply";
-      over.imageSmoothingQuality = "high";
-      over.drawImage(canvas, 0, 0, FRAME.width, FRAME.height);
-      over.restore();
+      multiply(over, flames);
     },
     /** The glow in the air round a light, over what it lights. */
     glow(over: CanvasRenderingContext2D, l: Light, strength: number) {

@@ -636,6 +636,9 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   on top of an end that points up, round one that lies, out at the very tip
   when it is small. Look at every size and way at once with
   `npx tsx tail-ends-sheet.mts <picture.png>`.
+- That flame lights itself (`flamesOf`, `engine/tip-lights.ts`): no shade of a
+  room, a night or a cloud makes it gray. A place hands `flamesOf(studio)` to
+  `lighting.lay`; a pose's `lit` says how far it shines, 0 where it ducks.
 
 ### Asleep (28 Dec, every episode)
 

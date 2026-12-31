@@ -2,6 +2,7 @@
  * Their home and all of the road that leads away from it, through the forest
  * to the far hills: one painted picture, the cast small on its near end.
  */
+import { flamesOf } from "../engine/tip-lights";
 import { cloudsOverTheVale } from "./vale-clouds";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -304,7 +305,7 @@ export async function openLongRoad(
     const carrier = placed.find((p) => p.crowned);
     if (carrier) drawBoxOnHead(studio, carrier, putBox);
     else putBox();
-    lighting.lay(c, view, stage.night, []);
+    lighting.lay(c, view, stage.night, [], flamesOf(studio));
   }
   return { ...castOf(stage), draw };
 }

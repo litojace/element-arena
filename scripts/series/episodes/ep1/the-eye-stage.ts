@@ -193,7 +193,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
       }),
       lightAt: () => ({ night: MORNING, lights: [] }),
       over(c, t) {
-        drawCloudShade(c, ease(t, ...EYE.clouds));
+        drawCloudShade(studio, ease(t, ...EYE.clouds));
         const back = ease(t, EYE.backs + 0.6, EYE.farBack - 0.6);
         // (No boughs and nobody's arms before what is seen from up there.)
         const [from, to] = EYE.seesBox;

@@ -2,6 +2,8 @@
  *  one side, soft at its edge, and stays. */
 import type { Rgb } from "../engine/light";
 import { FRAME } from "../engine/camera";
+import type { Studio } from "../engine/studio";
+import { flamesOf } from "../engine/tip-lights";
 
 /** A third darker, and colder. */
 const SHADE: Rgb = [0.56, 0.66, 0.84];
@@ -11,8 +13,9 @@ const EDGE = 1.6;
 const css = (of: Rgb) => `rgb(${of.map((v) => Math.round(255 * v)).join(" ")})`;
 
 /** `k`: how far it has come, 0 to 1. */
-export function drawCloudShade(c: CanvasRenderingContext2D, k: number) {
+export function drawCloudShade(studio: Studio, k: number) {
   if (k <= 0) return;
+  const { c, lighting } = studio;
   const front = FRAME.width * (-EDGE + (1 + EDGE) * k);
   const shade = c.createLinearGradient(
     front,
@@ -22,10 +25,5 @@ export function drawCloudShade(c: CanvasRenderingContext2D, k: number) {
   );
   shade.addColorStop(0, css(SHADE));
   shade.addColorStop(1, "#ffffff");
-  c.save();
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.globalCompositeOperation = "multiply";
-  c.fillStyle = shade;
-  c.fillRect(0, 0, FRAME.width, FRAME.height);
-  c.restore();
+  lighting.shade(c, shade, flamesOf(studio));
 }

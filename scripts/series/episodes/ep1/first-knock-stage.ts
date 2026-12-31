@@ -153,6 +153,7 @@ function placedAt(t: number): Placed[] {
               stands: (then) => ({ x: pyrandasX(then), y: FEET }),
             }),
             fire: tailLightAt(t, "pyranda")?.size,
+            lit: 1 - ducked(t),
           },
         },
   ];
@@ -356,11 +357,13 @@ const BEAD = {
   /** How far round it: under his face, clear of the eye and of the scream. */
   round: 0.35,
 } as const;
+/** How far they are down to beads: 0 while the lamp burns. */
+const ducked = (t: number) => ease(t, ...BEAD.ducks);
 function tailLightAt(t: number, id: CharacterId): TailLight | undefined {
   if (t < BEAD.ducks[0] || id === "mossloth") return;
   if (id !== "voltkit" && id !== "pyranda")
     throw new Error(`${id} has no light at its tail's tip`);
-  const ducked = ease(t, ...BEAD.ducks),
+  const small = ducked(t),
     // As the room is lit again, that shows it: the flame lights the room
     // itself, and the bead is left a soft glow.
     back = id === "pyranda" ? Math.min(1, emberAt(t)) : 0.4 * staticAt(t),
@@ -368,8 +371,8 @@ function tailLightAt(t: number, id: CharacterId): TailLight | undefined {
     along = ease(t - BEATS.scream, from, to);
   const hiding = t < BEATS.hidden && along > 0;
   return {
-    bright: BEAD.bright[id] * ducked * (1 - back),
-    size: mix(mix(1, BEAD.size[id], ducked), 1, back),
+    bright: BEAD.bright[id] * small * (1 - back),
+    size: mix(mix(1, BEAD.size[id], small), 1, back),
     goes: hiding
       ? {
           ...(id === "voltkit"

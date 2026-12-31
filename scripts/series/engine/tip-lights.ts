@@ -2,6 +2,7 @@
  *  finished picture: for check-lights.mts. */
 import type { CharacterId } from "@arena/shared";
 import { FRAME } from "./camera";
+import type { Light } from "./light";
 import type { Studio } from "./studio";
 
 /** Where one was drawn, in the picture's own pixels, and how large. */
@@ -10,26 +11,45 @@ export interface MarkedTip {
   x: number;
   y: number;
   half: number;
+  /** How far it shines by itself, 0 to 1: a flame does, whatever the room's
+   *  light is. */
+  shines: number;
 }
 /** A flame's or a bead's middle over its foot, and half as wide as it is, in
  *  art units. */
 const MIDDLE_UP = 5,
   HALF = 7;
 
-/** That one burns at (x, y) as `c` is set now, `unit` an art unit there. */
+/** That one burns at (x, y) as `c` is set now, `unit` an art unit there: a flame
+ *  that `shines` lights itself (`flamesOf`). */
 export function markTip(
   { c, tips }: Studio,
   who: CharacterId,
   { x, y }: { x: number; y: number },
   unit: number,
+  shines = 0,
 ) {
   const m = c.getTransform(),
     up = y - MIDDLE_UP * unit;
   tips.push({
     ...{ who, x: m.a * x + m.c * up + m.e, y: m.b * x + m.d * up + m.f },
     half: HALF * unit * Math.hypot(m.a, m.b),
+    shines,
   });
 }
+/** So far a flame lights what is by it, in halves of its own width: itself all
+ *  over, and its tail's end a little. Its middle is that much higher than where
+ *  it is marked. Its color is that of its own drawing, so it is left as it is. */
+const NEAR = { reach: 5, up: 0.6, color: [1, 0.94, 0.8] } as const;
+/** The flames that shine in this frame so far, as lights in the picture's own
+ *  pixels: no shade that is laid over the picture makes them gray. */
+export const flamesOf = ({ tips }: Studio): Light[] =>
+  tips
+    .filter(({ shines }) => shines > 0)
+    .map(({ x, y, half, shines }) => ({
+      ...{ x, y: y - NEAR.up * half, reach: NEAR.reach * half },
+      ...{ color: NEAR.color, power: shines },
+    }));
 
 export interface SeenTip {
   who: CharacterId;

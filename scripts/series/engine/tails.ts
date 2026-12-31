@@ -331,7 +331,15 @@ export async function createTails(
       );
       asDrawn(art.join?.over);
       drawTip(studio, art, chain, pose, "end", airOn(on, side, rest, pose));
-      if (facing !== "up") markTip(studio, on.id, chain[chain.length - 1], 1);
+      if (facing !== "up") {
+        const { fire = 1, lit = 1 } = pose,
+          size = art.flame ? fire : 1;
+        if (size)
+          markTip(
+            ...([studio, on.id, chain[chain.length - 1], size] as const),
+            art.flame ? lit : 0,
+          );
+      }
     });
     drawn.push({
       ...{ who: on.id, facing, rest, chain, ground },

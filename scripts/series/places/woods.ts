@@ -5,6 +5,7 @@
  * Its units are the comic pictures': 900 tall, the eye line at y 504, the
  * road from 666 to 810. The camera is as high as a champion.
  */
+import { flamesOf } from "../engine/tip-lights";
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
@@ -164,7 +165,7 @@ export async function openWoods(
       thing.draw(c);
     }
     const { night, lights } = stage.lightAt(t);
-    lighting.lay(c, view, night, lights);
+    lighting.lay(c, view, night, lights, flamesOf(studio));
     stage.over?.(c, t);
   }
   return { ...castOf(stage), draw };
