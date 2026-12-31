@@ -91,9 +91,10 @@ def instrument(s, i, x, y, z):
         guitar("#9a78d0", 1.12)
 
 
-def band(s, near, far, back, live=True):
+def band(s, near, far, back, live=True, empty=None):
     """The stage from `near` to `far`, all that waits on it, the screen on the
-    wall at `back`, the truss over its front; or all of it dark."""
+    wall at `back`, the truss over its front; or all of it dark. `empty`: the
+    chair nothing waits on, counted from 0."""
     half, _, _, high = STAGE
     s.use(P.steel(0)).box((0, (near + far) / 2, high / 2), (2 * half, far - near, high), 0.014)
     for i in range(6):
@@ -102,7 +103,8 @@ def band(s, near, far, back, live=True):
     for i in range(8):
         x, y = -0.86 + i * 0.335, (near + far) / 2 + 0.02
         chair(s, x, y, high + 0.01)
-        instrument(s, i, x, y - 0.03, high + 0.225)
+        if i != empty:
+            instrument(s, i, x, y - 0.03, high + 0.225)
     # the sound desk
     s.use(P.plain("#39406a", second="#5a66a0")).box((-1.36, near + 0.45, high + 0.20), (0.46, 0.36, 0.40), 0.02)
     s.use(P.plain("#262b4c")).box((-1.36, near + 0.45, high + 0.41), (0.50, 0.40, 0.04), 0.010)

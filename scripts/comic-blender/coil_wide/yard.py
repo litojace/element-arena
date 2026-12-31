@@ -26,7 +26,7 @@ def stage(live):
     k = wide * away / PANEL.focal / (2 * works.STAGE[0])
     x, y = PANEL.spot(unit, away)
     s = Shape("works-stage", 1)
-    works.band(s, 0.0, 1.0, 1.16, live)
+    works.band(s, 0.0, 1.0, 1.16, live, empty=5)     # the sixth chair, as on the works' floor (coil_works/chairs.py)
     kit.stand(s.mesh(), (x, y, 0.02), k, index=THING)
     f = Shape("works-floor", 2)
     half, near, far = 0.72 * wide * away / PANEL.focal, y - 0.32, y + 2.0

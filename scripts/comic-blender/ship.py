@@ -118,6 +118,9 @@ def main():
     for name, shade in getattr(place, "UNDER", {}).items():
         if name in made:
             made[name] = in_the_shade(made[name][0], *shade), made[name][1]
+    for name, under in getattr(place, "BENEATH", {}).items():     # drawn, not rendered: see-through things
+        if name in made:
+            made[name] = Image.alpha_composite(under(made[name][0].size), made[name][0]), made[name][1]
     for name, (source, units) in getattr(place, "SOFT", {}).items():
         if source in made:
             made[name] = soften(made[source][0], units), 80
