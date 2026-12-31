@@ -42,6 +42,7 @@ import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
 import { withRootedWings as withRootedGliders } from "./film-wings";
 import { withRootedWings } from "./rooted-wings";
+import { sideEars } from "./side-ears";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { turnOf } from "./turned";
 import { heldForm } from "./held-mouths";
@@ -240,6 +241,14 @@ export async function createFigures(
       }
     ).images;
   const textures = () => game.textures;
+  const ears = new Map(
+    cast.map((id) => [id, sideEars(game.textures, filmParts(id))]),
+  );
+  /** From the side each ear folds about its own root (side-ears.ts). */
+  const layEarsBack = (id: CharacterId) => {
+    const images = imagesOf(id);
+    ears.get(id)?.fold(images.get("earFar")!, images.get("head")!);
+  };
   /** What the rigs draw besides their parts: sparks, glints, trails. */
   const extras = () => {
     const parts = new Set<Phaser.GameObjects.GameObject>(
@@ -353,6 +362,7 @@ export async function createFigures(
           render(now - 1);
         }
         render(now);
+        layEarsBack(id);
         keepsItsFace(id, pose.facing, imagesOf(id));
         const torso = rigKey(id, pose.facing, "body");
         imagesOf(id).get("body")!.setTexture(torsoKey(torso, pose));
