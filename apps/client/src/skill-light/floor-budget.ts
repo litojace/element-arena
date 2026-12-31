@@ -56,9 +56,14 @@ class FloorBudget {
   /** When each fighter last gave light. */
   private kits = new Map<string, number>();
   private least = 0;
-  private second = 1;
+  private secondLayer = 1;
 
   constructor(private scene: Phaser.Scene) {}
+
+  /** How much of what only High and Medium draw there is room for. */
+  get second() {
+    return this.secondLayer;
+  }
 
   /** Room for a pool at `at`, whose sprite reaches `wide`, `light` strong. */
   room(now: number, at: Pt, wide: number, light: number, by?: string): Room {
@@ -84,7 +89,7 @@ class FloorBudget {
         this.asked,
         CROWD_SCREENS + (FLOOR_SCREENS - CROWD_SCREENS) * this.second,
       );
-    this.second = approach(
+    this.secondLayer = approach(
       this.second,
       crowd ? 0 : 1,
       dt / (crowd ? LAYER_GOES : LAYER_COMES),

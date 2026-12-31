@@ -115,16 +115,17 @@ export function lane(lamp: Lamp, from: Pt, to: Pt, r: number, light: number) {
 
 /** Behind the thing at `at`, which stands or flies over the floor at `floorY`. */
 export function rim(
-  { fx, tones }: Lamp,
+  { fx, tones, budget }: Lamp,
   at: Pt,
   floorY: number,
   r: number,
   light: number,
   stretchY = 1,
 ) {
-  if (!fx.lavish || light <= 0.01) return;
+  const left = light * budget.second;
+  if (!fx.lavish || left <= 0.01) return;
   fx.lightsStandingAt(floorY - WORLD_ART.fighterFeet * 2, () =>
-    fx.glow(at.x, at.y, r, tones.light, 0.25 * light, false, stretchY),
+    fx.glow(at.x, at.y, r, tones.light, 0.25 * left, false, stretchY),
   );
 }
 

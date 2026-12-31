@@ -2,7 +2,7 @@
  * How long a frame takes with the light of skills: four fighters casting every
  * move at once, the same fight in turn without and with it, so the machine's
  * own swings hit both. GRAPHICS=high|low, SQUAD (four ids by commas) and
- * ROUNDS size it. This machine draws on its CPU: only the comparison means
+ * ROUNDS size it (4 for a difference of a few percent). This machine draws on its CPU: only the comparison means
  * something, not the ms.
  */
 import { test, type Page } from "@playwright/test";
@@ -49,7 +49,8 @@ test("frames with the light of skills", async ({ browser }) => {
   const drawn = new Map([false, true].map((on) => [on, [] as number[][]]));
   // The first round only warms the code up.
   for (let round = -1; round < ROUNDS; round++)
-    for (const on of drawn.keys()) {
+    // Turn about: what is measured first in a round is not always the same.
+    for (const on of round % 2 ? [true, false] : [false, true]) {
       await lightUp(page, on);
       for (const slot of SLOTS) {
         await page.evaluate(() => {
