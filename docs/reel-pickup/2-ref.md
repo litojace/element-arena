@@ -1,14 +1,17 @@
 # 2. You're the ref
 
 Film: `ref`, Wombolder vs Tidefin (`reels.ts` on `claude/council-reels-1`). Suggested time: Sun 3 Jan 2027, 5:40 PM PT.
-Draft: not checked against the film yet.
+
+Checked against the film LEAD passed (`claude/council-reels-1-data`, 744541562, 24.8 s): Instagram cut md5
+`a155cf9173bf0cc92f2699b29cd3af88`, TikTok cut md5
+`3d95d18328e8bc751aae3febd6216c8d`. The cover is frame 14 (0.47 s) of the first.
 
 ## Instagram caption
 
 ```text
 You're the ref. Who falls first? 👀
 
-In one corner: Tidefin, a tiny axolotl in a river sash. In the other: Wombolder, a wombat with a boulder of a rump. Both nearly out, both attacks already in the air.
+In one corner: Tidefin, an axolotl in a river sash. In the other: Wombolder, a wombat with a boulder of a rump. Both nearly out, both attacks already in the air.
 
 The picture freezes so you can make the call. No take-backs. 🦎🪨
 
@@ -36,7 +39,7 @@ You're the ref: who falls first? 👀 TussleTails #shorts
 ```text
 You're the ref. Who falls first? 👀
 
-In one corner: Tidefin, a tiny axolotl in a river sash. In the other: Wombolder, a wombat with a boulder of a rump. Both nearly out, both attacks already in the air.
+In one corner: Tidefin, an axolotl in a river sash. In the other: Wombolder, a wombat with a boulder of a rump. Both nearly out, both attacks already in the air.
 
 The picture freezes so you can make the call. No take-backs. 🦎🪨
 
@@ -59,7 +62,7 @@ You're the ref: who falls first? 👀
 ```text
 You're the ref. Who falls first? 👀
 
-In one corner: Tidefin, a tiny axolotl in a river sash. In the other: Wombolder, a wombat with a boulder of a rump. Both nearly out, both attacks already in the air.
+In one corner: Tidefin, an axolotl in a river sash. In the other: Wombolder, a wombat with a boulder of a rump. Both nearly out, both attacks already in the air.
 
 The picture freezes so you can make the call. No take-backs. 🦎🪨
 
@@ -72,7 +75,7 @@ Free in your browser: https://play.tussletails.com
 ## Threads (topic: Gaming Threads)
 
 ```text
-You're the ref. Tiny axolotl, big wombat, both nearly out, both attacks in the air. Who falls first? 👀
+You're the ref. Axolotl vs wombat, both nearly out, both attacks in the air. Who falls first? 👀
 
 Make your call before it plays on. No take-backs.
 
