@@ -30,6 +30,15 @@ def row(pictures, names):
     return out
 
 
+def column(pictures, names):
+    """One moment, a drawing under the other, so a phone shows each one large."""
+    parts = [row([p], [n]) for p, n in zip(pictures, names)]
+    out = Image.new("RGB", (parts[0].width, sum(p.height for p in parts)))
+    for i, p in enumerate(parts):
+        out.paste(p, (0, i * p.height))
+    return out
+
+
 def still(out, first, last, step, crop, scale, *folders):
     rows = []
     for n in range(int(first), int(last) + 1, int(step)):
@@ -55,8 +64,7 @@ def clip(out, rate, *folders):
     for n in range(count):
         ims = [Image.open(Path(f) / f"{n:04d}.png").convert("RGB") for f in folders]
         ims = [i.resize((i.width // 2 // 2 * 2, i.height // 2 // 2 * 2), Image.LANCZOS) for i in ims]
-        r = row(ims, [name(f) for f in folders])
-        r = r.crop((0, 0, r.width // 2 * 2, r.height // 2 * 2))
+        r = column(ims, [name(f) for f in folders])
         if not pipe:
             pipe = subprocess.Popen(
                 ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24"]
