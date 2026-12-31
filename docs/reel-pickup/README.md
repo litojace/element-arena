@@ -13,3 +13,9 @@ One page per film, one block per place, ready to copy:
 - TikTok's text has no link and no call to download.
 - Suggested times keep clear of the January list's Tuesdays and Saturdays
   ([instagram.md](../instagram.md)).
+
+## Who posts where (31 Dec 2026)
+
+The owner posts by hand on TikTok, Instagram, Facebook and Threads: give them
+the files, covers and texts for those four. LEAD uploads to YouTube: send LEAD
+the YouTube title, description and tags, not the owner.
