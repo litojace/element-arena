@@ -1,0 +1,777 @@
+diff --git a/apps/client/src/fire/left-burnt.ts b/apps/client/src/fire/left-burnt.ts
+index 7434e3d6..83045045 100644
+--- a/apps/client/src/fire/left-burnt.ts
++++ b/apps/client/src/fire/left-burnt.ts
+@@ -3,6 +3,7 @@ import type { Fx } from "../fx-engine";
+ import { SINGED } from "../floor-marks/looks/fire";
+ import { SMOKE } from "./smoke";
+ import type { FireTones } from "./tones";
++import type { Pt } from "../ultimate-fx/solids";
+ 
+ /** What a fire that has gone out leaves: its burn in the floor, and a wisp of
+  * smoke off it unless it only singed. */
+@@ -13,7 +14,11 @@ export function leftBurnt(
+   where: Omit<Mark, "look" | "color">,
+ ) {
+   fx.mark({ look, color: tones.body, ...where });
+-  if (!fx.lavish || look === SINGED) return;
++  if (look !== SINGED) lastSmoke(fx, where);
++}
++/** A wisp of smoke off a fire that has just gone out. */
++export function lastSmoke(fx: Fx, where: Pt) {
++  if (!fx.lavish) return;
+   fx.burst({
+     x: where.x,
+     y: where.y,
+diff --git a/apps/client/src/floor-marks/floor-marks.ts b/apps/client/src/floor-marks/floor-marks.ts
+index 6d334af4..d4f9c82b 100644
+--- a/apps/client/src/floor-marks/floor-marks.ts
++++ b/apps/client/src/floor-marks/floor-marks.ts
+@@ -1,6 +1,7 @@
+ import { smoothstep } from "../animation/fade-curves";
+ import type { G } from "../fx-kits";
+ import { viewOf, type Mark, type MarkView } from "./mark";
++import type { Track } from "./track";
+ 
+ /** How many lie on the floor at once, in full and where little is drawn. */
+ export const MOST = { full: 14, plain: 6 };
+@@ -33,11 +34,17 @@ interface Lying {
+ export class FloorMarks {
+   private lying: Lying[] = [];
+   private made = 0;
++  private tracks: Track[] = [];
+ 
+   get count() {
+     return this.lying.length;
+   }
+ 
++  /** Keeps `track` on the floor, under the marks, until it is over. */
++  addTrack(track: Track) {
++    this.tracks.push(track);
++  }
++
+   add(mark: Mark, plain: boolean) {
+     const life = mark.life ?? mark.look.life,
+       goes = life * GOES;
+@@ -58,6 +65,8 @@ export class FloorMarks {
+ 
+   /** Lets `dt` seconds pass, then paints them all, the oldest at the bottom. */
+   paint(g: G, dt: number, plain: boolean) {
++    this.tracks = this.tracks.filter((track) => !track.over);
++    for (const track of this.tracks) track.paint(g, dt, plain);
+     for (const m of this.lying)
+       // One that has just come is seen from its very beginning.
+       if (m.fresh) m.fresh = false;
+diff --git a/apps/client/src/floor-marks/looks/burnt-track.ts b/apps/client/src/floor-marks/looks/burnt-track.ts
+new file mode 100644
+index 00000000..4f9cdc13
+--- /dev/null
++++ b/apps/client/src/floor-marks/looks/burnt-track.ts
+@@ -0,0 +1,211 @@
++import { mixColour } from "../../animation/colour-cycle";
++import { smoothstep } from "../../animation/fade-curves";
++import { TAU, hash, type G } from "../../fx-kits";
++import { BandShape } from "../../graphics-list/band-shape";
++import { StillDrawings } from "../../graphics-list/still-drawings";
++import type { Pt } from "../../ultimate-fx/solids";
++import { drawnIn, type Slab } from "../paving";
++import { WAYS, lay, outTo, softPatch } from "../shapes";
++import type { CoveredView, StepView, TrackLook, TrackView } from "../track";
++
++/**
++ * The floor a pillar of fire went over, two ways: stone that broke into black
++ * slabs, or lava that set on it. Both are matt as soon as it has gone on; only
++ * the thin cracks between still cool.
++ */
++const CHAR = 0x1c1411,
++  /** The side of a slab, and the ground under it once it is cold. */
++  DEEP = 0x0b0706,
++  /** The light from above on a raised edge. */
++  LIT = 0x75604f,
++  SOOT = 0x140c09,
++  EMBER = 0xff7a22,
++  DULL = 0x8a2c10;
++/** A crack: dull red by the first, cold and black by the second (s). */
++const COOLS = { dull: 0.45, cold: 1.5 };
++const heatAt = (age: number) =>
++  age < COOLS.dull
++    ? mixColour(EMBER, DULL, smoothstep(0, COOLS.dull, age))
++    : mixColour(DULL, DEEP, smoothstep(COOLS.dull, COOLS.cold, age));
++
++/** Burnt through along the middle, only charred at the sides: there the
++ * court's own floor shows through, and the track has no hard edge. */
++const burntAt = ({ aside, heavy }: CoveredView) =>
++  1 - (0.62 - 0.15 * heavy) * smoothstep(0.3, 0.82, aside);
++
++/** A track is some hundred slabs of a few drawings each. */
++const drawn = new StillDrawings<string>(900);
++
++/** Soot blown out from under it: what ties the slabs to the court's floor. */
++function sootUnder(g: G, { steps, r, plain }: TrackView) {
++  if (plain) return;
++  for (const { x, y, seed, alpha } of steps)
++    lay(
++      g,
++      `track-soot:${Math.round(r)}:${seed % WAYS}`,
++      { x, y },
++      alpha,
++      (g, a) => softPatch(g, r, (seed % WAYS) * 17 + 3, SOOT, 0.3, a),
++    );
++}
++/** What is under a slab: seen where it broke, and glowing till it is cold. */
++function bed(g: G, c: CoveredView, plain: boolean) {
++  const { slab, age, alpha } = c;
++  drawn.put(
++    g,
++    `bed:${slab.key}`,
++    0,
++    0,
++    alpha * burntAt(c),
++    (g, a, color) => g.fillStyle(color, a).fillPoints(slab.corners, true),
++    { color: plain ? DEEP : heatAt(age) },
++  );
++}
++
++// ───────────── A: broken slabs ─────────────
++/** Slabs burnt black, and some to gray ash. */
++const FACES = [CHAR, CHAR, 0x2a1d17, 0x3a2f2a, 0x241a16];
++/** How much of its size a slab keeps: where it was passed over, and at worst. */
++const KEEPS = { light: 0.93, heavy: 0.8 };
++/** One slab of burnt stone: its thickness, its lit edge, its face. */
++function drawSlab(g: G, { corners, seed }: Slab, share: number, a: number) {
++  const tipped = 1.4 + 1.6 * hash(seed + 2);
++  g.fillStyle(DEEP, a).fillPoints(drawnIn(corners, share, tipped), true);
++  g.fillStyle(mixColour(LIT, CHAR, 0.7 * hash(seed + 6)), a).fillPoints(
++    drawnIn(corners, share, -0.8),
++    true,
++  );
++  g.fillStyle(FACES[Math.floor(hash(seed + 4) * FACES.length)], a).fillPoints(
++    drawnIn(corners, share - 0.05, 0.5),
++    true,
++  );
++}
++/** Chips that came off it, lying on it. */
++function drawChips(g: G, { middle, seed }: Slab, a: number) {
++  for (let i = 0; i < 2; i++) {
++    const at = outTo(
++        middle.x,
++        middle.y,
++        3 + 6 * hash(seed + i * 3),
++        TAU * hash(seed + i * 5),
++      ),
++      size = 2 + 1.8 * hash(seed + i * 7),
++      chip = (down: number) =>
++        [0, 1, 2, 3].map((n) => {
++          const p = outTo(at.x, at.y, size, (n + hash(seed + i + n)) * 1.5);
++          return { x: p.x, y: p.y + down };
++        });
++    g.fillStyle(DEEP, a).fillPoints(chip(1.4), true);
++    g.fillStyle(LIT, a).fillPoints(chip(0), true);
++  }
++}
++export const BROKEN_SLABS: TrackLook = (g, view) => {
++  sootUnder(g, view);
++  for (const c of view.slabs) if (c.fits === 1) bed(g, c, view.plain);
++  for (const c of view.slabs) {
++    const { slab, heavy } = c,
++      alpha = c.alpha * burntAt(c),
++      worn = Math.round(heavy * 3) / 3,
++      share =
++        (KEEPS.light + (KEEPS.heavy - KEEPS.light) * worn) *
++        (Math.round(c.fits * 10) / 10);
++    drawn.put(g, `slab:${slab.key}:${share.toFixed(3)}`, 0, 0, alpha, (g, a) =>
++      drawSlab(g, slab, share, a),
++    );
++    if (!view.plain && hash(slab.seed + 9) < 0.12 + 0.3 * worn)
++      drawn.put(g, `chips:${slab.key}`, 0, 0, alpha, (g, a) =>
++        drawChips(g, slab, a),
++      );
++  }
++};
++
++// ───────────── B: lava that set ─────────────
++const edgeNames = new WeakMap<Slab, string[]>();
++/** The name of each of a slab's edges, the same from either side of it. */
++function edgesOf(slab: Slab): string[] {
++  let names = edgeNames.get(slab);
++  if (!names) {
++    const at = slab.corners.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`);
++    names = at.map((from, i) => {
++      const to = at[(i + 1) % at.length];
++      return from < to ? `${from} ${to}` : `${to} ${from}`;
++    });
++    edgeNames.set(slab, names);
++  }
++  return names;
++}
++/** An edge as a line that bends once, the same from either side. */
++function bent(slab: Slab, nth: number, name: string): Pt[] {
++  const a = slab.corners[nth],
++    b = slab.corners[(nth + 1) % slab.corners.length],
++    seed = name.length + a.x + b.x + 3 * (a.y + b.y),
++    mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
++  return [a, outTo(mid.x, mid.y, 4 * hash(seed), TAU * hash(seed + 1)), b];
++}
++const line = new BandShape();
++/** A line that is `wide` in its middle and runs out to a point at both ends. */
++function tapered(g: G, points: readonly Pt[], wide: number, down = 0) {
++  const n = points.length - 1;
++  line.begin();
++  points.forEach((p, i) => {
++    const q = points[Math.min(n, i + 1)],
++      o = points[Math.max(0, i - 1)],
++      long = Math.hypot(q.x - o.x, q.y - o.y) || 1,
++      half = (wide / 2) * (0.25 + 0.75 * Math.sin((Math.PI * i) / n)),
++      dx = (-(q.y - o.y) / long) * half,
++      dy = ((q.x - o.x) / long) * half;
++    line.add(p.x + dx, p.y + dy + down, p.x - dx, p.y - dy + down);
++  });
++  line.fill(g);
++}
++/** The skin wrinkled behind it as it was drawn on: ropes across its way. */
++function rope(g: G, { x, y, way, seed, alpha }: StepView, r: number) {
++  const out = r * (0.5 + 0.2 * hash(seed + 2)),
++    wide = 0.75 + 0.3 * hash(seed + 5),
++    points = Array.from({ length: 9 }, (_, i) =>
++      outTo(
++        x,
++        y,
++        out * (1 + 0.07 * hash(seed * 3 + i)),
++        way + Math.PI + wide * (i / 4 - 1),
++      ),
++    );
++  g.fillStyle(DEEP, 0.75 * alpha);
++  tapered(g, points, 5, 2);
++  g.fillStyle(LIT, 0.6 * alpha);
++  tapered(g, points, 3.2, -0.8);
++}
++/** The share of the seams that opened, and the raised lip round it all. */
++const OPEN = 0.3,
++  LIP = 4.5;
++export const SET_LAVA: TrackLook = (g, all) => {
++  // It is one skin: no loose pieces.
++  const view = { ...all, slabs: all.slabs.filter((c) => c.fits === 1) };
++  sootUnder(g, view);
++  for (const c of view.slabs)
++    drawn.put(g, `skin:${c.slab.key}`, 0, 0, c.alpha, (g, a) =>
++      g.fillStyle(CHAR, a).fillPoints(c.slab.corners, true),
++    );
++  for (const step of view.steps) rope(g, step, view.r);
++  const sides = new Map<string, number>();
++  for (const { slab } of view.slabs)
++    for (const name of edgesOf(slab))
++      sides.set(name, (sides.get(name) ?? 0) + 1);
++  const once = new Set<string>();
++  for (const { slab, age, heavy, alpha } of view.slabs)
++    edgesOf(slab).forEach((name, nth) => {
++      const rim = sides.get(name) === 1;
++      if (!rim && (view.plain || once.has(name))) return;
++      once.add(name);
++      const points = bent(slab, nth, name);
++      if (rim) {
++        g.fillStyle(DEEP, alpha);
++        tapered(g, points, LIP + 2, 2);
++        g.fillStyle(LIT, alpha);
++        tapered(g, points, LIP - 2, -1);
++      } else if (hash(slab.seed + nth * 7) < OPEN + 0.35 * heavy) {
++        g.fillStyle(heatAt(age), alpha);
++        tapered(g, points, 2.6 + 1.6 * heavy);
++      }
++    });
++};
+diff --git a/apps/client/src/floor-marks/paving.ts b/apps/client/src/floor-marks/paving.ts
+new file mode 100644
+index 00000000..546c36fd
+--- /dev/null
++++ b/apps/client/src/floor-marks/paving.ts
+@@ -0,0 +1,90 @@
++import { TAU, hash } from "../fx-kits";
++import type { Pt } from "../ultimate-fx/solids";
++import { outTo } from "./shapes";
++
++/**
++ * The floor cut into broken slabs, the same ones wherever and whenever one
++ * looks: neighbours share their corners, so together they leave no gap and
++ * never lie on each other.
++ */
++export interface Slab {
++  key: string;
++  /** Tells it from its neighbours. */
++  seed: number;
++  /** Its corners in turn, on the court. */
++  corners: Pt[];
++  middle: Pt;
++}
++
++/** From the middle of one block of the floor to the next (px). */
++export const BLOCK = 36;
++const ROW = BLOCK * Math.sqrt(0.75),
++  REACH = BLOCK / Math.sqrt(3);
++/** How far a corner is out of its place, and how many blocks broke in two. */
++const ASTRAY = 0.42,
++  IN_TWO = 0.55;
++
++/** A corner that three blocks share, out of its place the same way for each. */
++function corner(col: number, row: number, nth: number): Pt {
++  const mid = blockAt(col, row),
++    at = outTo(mid.x, mid.y, REACH, ((nth + 0.5) * TAU) / 6),
++    seed = Math.round(at.x) * 1.37 + Math.round(at.y) * 7.91;
++  return outTo(at.x, at.y, REACH * ASTRAY * hash(seed), TAU * hash(seed + 3.3));
++}
++const blockAt = (col: number, row: number): Pt => ({
++  x: (col + (row % 2 ? 0.5 : 0)) * BLOCK,
++  y: row * ROW,
++});
++const middleOf = (points: readonly Pt[]): Pt => ({
++  x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
++  y: points.reduce((sum, p) => sum + p.y, 0) / points.length,
++});
++
++const cut = new Map<string, Slab[]>();
++/** The slabs of one block: itself, or the two it broke into. */
++function slabsOf(col: number, row: number): Slab[] {
++  const name = `${col}:${row}`,
++    known = cut.get(name);
++  if (known) return known;
++  const seed = Math.abs(col * 31.7 + row * 83.3),
++    all = Array.from({ length: 6 }, (_, nth) => corner(col, row, nth)),
++    from = Math.floor(3 * hash(seed + 1)),
++    parts =
++      hash(seed) < IN_TWO
++        ? [
++            all.slice(from, from + 4),
++            [...all.slice(from + 3), ...all.slice(0, from + 1)],
++          ]
++        : [all],
++    slabs = parts.map((corners, i) => ({
++      key: `${name}:${i}`,
++      seed: seed + i * 5.3,
++      corners,
++      middle: middleOf(corners),
++    }));
++  cut.set(name, slabs);
++  return slabs;
++}
++
++/** Every slab whose block may reach within `r` of (x, y). */
++export function slabsNear({ x, y }: Pt, r: number): Slab[] {
++  const far = r + REACH * (1 + ASTRAY),
++    found: Slab[] = [];
++  for (let row = Math.ceil((y - far) / ROW); row * ROW <= y + far; row++)
++    for (let col = Math.floor((x - far) / BLOCK); col * BLOCK <= x + far; col++)
++      found.push(...slabsOf(col, row));
++  return found;
++}
++
++/** How far the furthest corner of `points` is from (x, y). */
++export const furthest = (points: readonly Pt[], { x, y }: Pt) =>
++  Math.max(...points.map((p) => Math.hypot(p.x - x, p.y - y)));
++
++/** `points` drawn in toward their middle, to `share` of their size. */
++export function drawnIn(points: readonly Pt[], share: number, down = 0): Pt[] {
++  const mid = middleOf(points);
++  return points.map((p) => ({
++    x: mid.x + (p.x - mid.x) * share,
++    y: mid.y + (p.y - mid.y) * share + down,
++  }));
++}
+diff --git a/apps/client/src/floor-marks/track.ts b/apps/client/src/floor-marks/track.ts
+new file mode 100644
+index 00000000..9668dff6
+--- /dev/null
++++ b/apps/client/src/floor-marks/track.ts
+@@ -0,0 +1,160 @@
++import { smoothstep } from "../animation/fade-curves";
++import type { G } from "../fx-kits";
++import type { Pt } from "../ultimate-fx/solids";
++import { furthest, slabsNear, type Slab } from "./paving";
++
++/** One slab that was covered, for as long as it shows. */
++export interface Covered {
++  slab: Slab;
++  /** When it was last covered (s, by the track's clock). */
++  left: number;
++  /** How long it lay under what came over it (s). */
++  under: number;
++  /** How far its middle was from what covered it, at the nearest (0 to 1 of
++   * the radius). */
++  aside: number;
++  /** How much of its size was covered: under 1, only a piece broke off. */
++  fits: number;
++}
++/** One slab as its look paints it, this frame. */
++export interface CoveredView {
++  slab: Slab;
++  /** Seconds since what covered it moved on. */
++  age: number;
++  /** 0 where it was only passed over, 1 where it lay under it long. */
++  heavy: number;
++  /** 0 along the middle of the way, 1 at the edge of what was covered. */
++  aside: number;
++  /** 1 is all of it; less is the size of the piece that broke off. */
++  fits: number;
++  alpha: number;
++}
++/** A place it came by, and the way it was going there. */
++export interface Step extends Pt {
++  /** Which way it went on from here (radians). */
++  way: number;
++  /** Tells it from its neighbours. */
++  seed: number;
++  left: number;
++}
++export interface StepView extends Step {
++  age: number;
++  alpha: number;
++}
++export interface TrackView {
++  r: number;
++  slabs: CoveredView[];
++  steps: StepView[];
++  /** Low graphics or Reduce motion. */
++  plain: boolean;
++}
++/** How a track is painted, all of it, into the marks' layer. */
++export type TrackLook = (g: G, view: TrackView) => void;
++
++/** How long a slab stays once it is left, and how long of that it fades (s). */
++const LIFE = 3.4,
++  GOES = 1.1;
++/** How far out slabs may reach, as a share of the radius, and the smallest
++ * piece of one that still counts. */
++const EDGE = 0.97,
++  PIECE = 0.4;
++/** Under it this long, a slab is as broken as it gets (s). */
++const LONG = { from: 0.65, to: 1.15 };
++/** From one step to the next, as a share of the radius. */
++const APART = 0.3;
++
++/**
++ * What something round that moves over the floor leaves behind it: one track,
++ * as wide as it was, along the way it really went. Each slab of the floor is
++ * in it once, however often it was crossed, so it never lies on itself.
++ */
++export class Track {
++  private clock = 0;
++  private covered = new Map<string, Covered>();
++  private steps: Step[] = [];
++  private lastCover = 0;
++  private made = 0;
++
++  constructor(
++    readonly r: number,
++    private readonly look: TrackLook,
++  ) {}
++
++  /** It stands on `at` now. */
++  cover(at: Pt) {
++    const { r, clock } = this,
++      since = clock - this.lastCover;
++    this.lastCover = clock;
++    for (const slab of slabsNear(at, r)) {
++      const out = Math.hypot(slab.middle.x - at.x, slab.middle.y - at.y),
++        aside = out / r,
++        fits =
++          furthest(slab.corners, at) <= r * EDGE
++            ? 1
++            : Math.min(
++                0.8,
++                (r * EDGE - out) / furthest(slab.corners, slab.middle),
++              );
++      if (fits < PIECE) continue;
++      const known = this.covered.get(slab.key);
++      if (known) {
++        known.left = clock;
++        known.under += since;
++        known.aside = Math.min(known.aside, aside);
++        known.fits = Math.max(known.fits, fits);
++      } else
++        this.covered.set(slab.key, {
++          slab,
++          left: clock,
++          under: 0,
++          aside,
++          fits,
++        });
++    }
++    this.stepOn(at);
++  }
++  private stepOn({ x, y }: Pt) {
++    const last = this.steps[this.steps.length - 1],
++      on = last && Math.hypot(x - last.x, y - last.y);
++    if (last) last.left = this.clock;
++    if (last && on < this.r * APART) return;
++    const way = last ? Math.atan2(y - last.y, x - last.x) : 0;
++    // The first went the way of the second; there was none before it.
++    if (this.steps.length === 1) last.way = way;
++    this.steps.push({ x, y, way, seed: this.made++, left: this.clock });
++  }
++
++  /** Where it last stood, or came down: broken as if it had lain there long. */
++  strike({ x, y }: Pt) {
++    for (const c of this.covered.values())
++      if (Math.hypot(c.slab.middle.x - x, c.slab.middle.y - y) < this.r * 0.8)
++        c.under = Math.max(c.under, LONG.to);
++  }
++
++  /** Nothing of it shows any more, and nothing has covered the floor since. */
++  get over() {
++    return this.clock - this.lastCover >= LIFE;
++  }
++
++  /** Lets `dt` seconds pass, then paints it. */
++  paint(g: G, dt: number, plain: boolean) {
++    this.clock += dt;
++    const shown = <T extends { left: number }>(thing: T) => {
++      const age = this.clock - thing.left;
++      return { ...thing, age, alpha: 1 - smoothstep(LIFE - GOES, LIFE, age) };
++    };
++    for (const [key, { left }] of this.covered)
++      if (this.clock - left >= LIFE) this.covered.delete(key);
++    this.steps = this.steps.filter(({ left }) => this.clock - left < LIFE);
++    if (!this.covered.size) return;
++    this.look(g, {
++      r: this.r,
++      slabs: [...this.covered.values()].map((c) => ({
++        ...shown(c),
++        heavy: smoothstep(LONG.from, LONG.to, c.under),
++      })),
++      steps: this.steps.map(shown),
++      plain,
++    });
++  }
++}
+diff --git a/apps/client/src/fx-engine.ts b/apps/client/src/fx-engine.ts
+index 20878c4f..eb9380d3 100644
+--- a/apps/client/src/fx-engine.ts
++++ b/apps/client/src/fx-engine.ts
+@@ -8,6 +8,7 @@ import { whereSeen } from "./battle/stealth";
+ import { reducedMotion } from "./reduced-motion";
+ import { FloorMarks } from "./floor-marks/floor-marks";
+ import type { Mark } from "./floor-marks/mark";
++import { Track, type TrackLook } from "./floor-marks/track";
+ import { ScreenVeil, makeVeil } from "./screen-veil";
+ import { fadeInOut, smoothstep } from "./animation/fade-curves";
+ import { RULES } from "@arena/shared";
+@@ -1052,6 +1053,12 @@ export class Fx {
+   mark(mark: Mark) {
+     this.marks.add(mark, !this.lavish);
+   }
++  /** What something `r` wide leaves along its way: tell it where it stands. */
++  track(look: TrackLook, r: number): Track {
++    const track = new Track(r, look);
++    this.marks.addTrack(track);
++    return track;
++  }
+ 
+   // ─────────────── Drawing helpers (additive, this frame) ───────────────
+   /**
+diff --git a/apps/client/src/ultimate-fx/sunfire-pillar.ts b/apps/client/src/ultimate-fx/sunfire-pillar.ts
+index cee391c8..dffe26b8 100644
+--- a/apps/client/src/ultimate-fx/sunfire-pillar.ts
++++ b/apps/client/src/ultimate-fx/sunfire-pillar.ts
+@@ -19,10 +19,11 @@ import { standHidingNoOne } from "./fighter-spots";
+ import { FIRE } from "../fire/tones";
+ import { flameTongue } from "./flames";
+ import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
+-import { BURNT_DENT, SCORCH } from "../floor-marks/looks/fire";
+-import { leftBurnt } from "../fire/left-burnt";
++import { BROKEN_SLABS, SET_LAVA } from "../floor-marks/looks/burnt-track";
++import type { Track } from "../floor-marks/track";
++import { lastSmoke } from "../fire/left-burnt";
+ import { lavaFloor } from "./lava-floor";
+-import { onRing, type Pt } from "./solids";
++import { onRing } from "./solids";
+ import { drawnMemory } from "./drawn-memory";
+ import { viewTop } from "./view-top";
+ 
+@@ -172,37 +173,17 @@ function landing(fx: Fx, z: Zone) {
+   });
+ }
+ 
+-/**
+- * How far out it burns the floor (shares of its radius): where it last stood,
+- * and in the spots along its way, that far apart, one wide and one narrow.
+- */
+-const BURNT = { stood: 0.98, spots: [0.56, 0.44], apart: 0.62 };
+-/** It scorches the floor it leaves behind; `last` is where it last did. */
+-function walkedOn(fx: Fx, z: Zone, last: Pt) {
+-  if (Math.hypot(z.x - last.x, z.y - last.y) < z.radius * BURNT.apart) return;
+-  const nth = Math.round((z.x + z.y) / (z.radius * BURNT.apart));
+-  // Under the pillar as it goes: no smoke, and by the time it has moved on
+-  // its embers are out.
+-  fx.mark({
+-    look: SCORCH,
+-    color: FIRE.body,
+-    ...last,
+-    r: z.radius * BURNT.spots[Math.abs(nth) % BURNT.spots.length],
+-  });
+-  last.x = z.x;
+-  last.y = z.y;
+-}
+-
+ /** What the floor keeps when the pillar has gone: it crusts and goes out. */
+ const pillars = drawnMemory(
+   (z: Zone) => `${z.owner}:${z.id}`,
+-  (z) => ({ landed: false, burnt: { x: z.x, y: z.y } }),
++  (): { burnt?: Track } => ({}),
+   (scene, z, kept) => {
+-    if (!kept.landed) return;
++    if (!kept.burnt) return;
+     const fx = fxFor(scene),
+       seconds = fx.reduced ? 0.5 : CRUSTED,
+       { x, y, radius: r, id } = z;
+-    leftBurnt(fx, BURNT_DENT, FIRE, { x, y, r: r * BURNT.stood });
++    kept.burnt.strike(z);
++    lastSmoke(fx, z);
+     shotOn(scene)(seconds * 1000, (k) => {
+       lavaFloor(
+         fx,
+@@ -237,11 +218,15 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+     comingDown(fx, scene, z, 1 - (waits - t) / FALLS, now);
+     return;
+   }
+-  if (!kept.landed) {
+-    kept.landed = true;
++  if (!kept.burnt) {
++    kept.burnt = fx.track(
++      (globalThis as any).__burnt === "B" ? SET_LAVA : BROKEN_SLABS,
++      r,
++    );
++    kept.burnt.cover(z);
++    kept.burnt.strike(z);
+     landing(fx, z);
+-  }
+-  walkedOn(fx, z, kept.burnt);
++  } else kept.burnt.cover(z);
+   burning(fx, scene, z, t - waits, life - t, now);
+ }
+ /** Where the pillar stands: whoever is behind it is seen in front of it. */
+diff --git a/tests/unit/burnt-track.test.ts b/tests/unit/burnt-track.test.ts
+new file mode 100644
+index 00000000..1756ea69
+--- /dev/null
++++ b/tests/unit/burnt-track.test.ts
+@@ -0,0 +1,122 @@
++/**
++ * What Sunfire Pillar leaves (floor-marks/track.ts): one burnt track as wide
++ * as its lava, along the way it really went, and never past it.
++ */
++import { describe, expect, it } from "vitest";
++import {
++  BROKEN_SLABS,
++  SET_LAVA,
++} from "../../apps/client/src/floor-marks/looks/burnt-track";
++import { slabsNear } from "../../apps/client/src/floor-marks/paving";
++import {
++  Track,
++  type TrackLook,
++  type TrackView,
++} from "../../apps/client/src/floor-marks/track";
++import { area, paper } from "./flat-shapes";
++
++const R = 90,
++  FRAME = 1 / 30,
++  SPEED = 200;
++/** Round a bend: right, then down, then back, in 2.6 s, as long as it burns. */
++const TURNS = [
++  { x: 200, y: 0 },
++  { x: 200, y: 130 },
++  { x: 30, y: 220 },
++];
++/** Drives a pillar round the bend; every place it stood at, and the track. */
++function walk(look: TrackLook, plain = false) {
++  const track = new Track(R, look),
++    { g, shapes } = paper(),
++    way = [{ x: 0, y: 0 }];
++  for (const to of TURNS)
++    for (;;) {
++      const at = way[way.length - 1],
++        left = Math.hypot(to.x - at.x, to.y - at.y);
++      if (left < 1) break;
++      const on = Math.min(1, (SPEED * FRAME) / left);
++      way.push({ x: at.x + (to.x - at.x) * on, y: at.y + (to.y - at.y) * on });
++    }
++  for (const at of way) {
++    shapes.length = 0;
++    track.cover(at);
++    track.paint(g, FRAME, plain);
++  }
++  /** Lets this much time pass; what the last frame painted. */
++  const after = (seconds: number) => {
++    for (let t = 0; t < seconds; t += FRAME) {
++      shapes.length = 0;
++      track.paint(g, FRAME, plain);
++    }
++    return [...shapes];
++  };
++  return { track, way, after };
++}
++const nearest = (way: { x: number; y: number }[], x: number, y: number) =>
++  Math.min(...way.map((p) => Math.hypot(p.x - x, p.y - y)));
++const redder = (color: number) => (color >> 16) - (color & 0xff) > 60;
++const LOOKS: [string, TrackLook][] = [
++  ["broken slabs", BROKEN_SLABS],
++  ["set lava", SET_LAVA],
++];
++
++describe("the floor cut into slabs", () => {
++  it("leaves no gap and no overlap: the slabs fill the ground they lie on", () => {
++    const all = slabsNear({ x: 400, y: 300 }, 400),
++      inside = all.filter(
++        ({ middle }) => Math.hypot(middle.x - 400, middle.y - 300) < 300,
++      ),
++      filled = inside.reduce((sum, s) => sum + area(s.corners), 0);
++    expect(new Set(all.map((s) => s.key)).size).toBe(all.length);
++    expect(Math.abs(filled / (Math.PI * 300 ** 2) - 1)).toBeLessThan(0.03);
++  });
++});
++
++describe("what Sunfire Pillar leaves in the floor", () => {
++  it.each(LOOKS)("%s never lie past what the lava covered", (_, look) => {
++    const { way, after } = walk(look);
++    for (const { x, y } of after(0.2).flatMap((s) => s.points))
++      expect(nearest(way, x, y)).toBeLessThanOrEqual(R);
++  });
++
++  it("is one track nearly as wide as the lava, bends included", () => {
++    let seen!: TrackView;
++    const { way } = walk((_g, view) => (seen = view));
++    const has = new Set(seen.slabs.map((c) => c.slab.key));
++    for (const at of way)
++      for (const slab of slabsNear(at, R))
++        if (Math.hypot(slab.middle.x - at.x, slab.middle.y - at.y) < 0.8 * R)
++          expect(has.has(slab.key), slab.key).toBe(true);
++    expect(has.size).toBe(seen.slabs.length);
++  });
++
++  it.each(LOOKS)("%s are cold and matt when they start to fade", (_, look) => {
++    const { after } = walk(look);
++    expect(after(0.05).some((s) => redder(s.color))).toBe(true);
++    expect(after(1.6).filter((s) => redder(s.color))).toEqual([]);
++  });
++
++  it.each(LOOKS)("%s never glow on Low", (_, look) => {
++    expect(
++      walk(look, true)
++        .after(0.05)
++        .filter((s) => redder(s.color)),
++    ).toEqual([]);
++  });
++
++  it("goes slab by slab, with a fade, and then lets go of the floor", () => {
++    const last = new Map<string, number>();
++    const { track, after } = walk((_g, { slabs }) => {
++      for (const { slab, alpha } of slabs) {
++        const before = last.get(slab.key) ?? 1;
++        expect(Math.abs(alpha - before)).toBeLessThan(0.06);
++        last.set(slab.key, alpha);
++      }
++    });
++    after(3);
++    expect(track.over).toBe(false);
++    after(0.6);
++    expect(track.over).toBe(true);
++    expect([...last.values()].every((alpha) => alpha < 0.06)).toBe(true);
++  });
++});
