@@ -21,7 +21,8 @@
  * asked for, at their moments, through the game's effects bus rendered
  * offline (page-side.ts). LINGER=quiet:4,bottle:5 stays that many seconds
  * longer on those pages (by id), so their place is heard on its own. A
- * comic's song isn't in the clip.
+ * comic's song isn't in the clip. LOG=1 also writes <clip>.json: when each
+ * panel opened and each sound played, s (scripts/story-audio/).
  */
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -69,6 +70,8 @@ const LINGER = new Map(
       return [page, Math.round(Number(seconds) * FPS)] as const;
     }),
 );
+/** Write down when each panel opened and each sound played. */
+const LOG = !!process.env.LOG;
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
@@ -119,11 +122,20 @@ for (const id of COMICS)
         : undefined;
       let shots = 0;
       let asked = 0;
+      const opened: { at: number; page: string; panel: number }[] = [];
       const lingering = new Map(LINGER);
       let resumeAt = -1;
       let frame = 0;
       for (; frame < MOST_FRAMES; frame++) {
         await call(page, "stepAnimations", 0);
+        if (LOG) {
+          const { page: id = "", shown = "1" } = await page
+            .locator(".story-comic")
+            .evaluate((node: HTMLElement) => ({ ...node.dataset }));
+          const last = opened.at(-1);
+          if (last?.page !== id || last.panel !== Number(shown) - 1)
+            opened.push({ at: frame / FPS, page: id, panel: +shown - 1 });
+        }
         if (frame % every === 0)
           await page.screenshot({
             path: join(frames, `${String(shots++).padStart(4, "0")}.jpg`),
@@ -172,8 +184,19 @@ for (const id of COMICS)
         `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}${REDUCED ? "-reduced" : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
-      else
-        encodeClip(frames, `${name}.mp4`, await call(page, "soundtrack", from));
+      else {
+        const sound = await call(page, "soundtrack", from);
+        encodeClip(frames, `${name}.mp4`, sound);
+        if (LOG)
+          writeFileSync(
+            `${name}.json`,
+            JSON.stringify({
+              seconds: frame / FPS,
+              opened,
+              heard: sound.heard,
+            }),
+          );
+      }
       console.log(`${name}: ${(frame / FPS).toFixed(1)} s, ${shots} frames`);
       await context.close();
     });
