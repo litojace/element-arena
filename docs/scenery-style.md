@@ -97,6 +97,35 @@ puffs again:
   take the look (form, level foot, soft edges, light from above) within their
   frame budget.
 
+**How to make some** (clouds that stand in a sky):
+
+1. Copy the shape of `trails_end/cumulus.py` into the place, or import its
+   `cloud()`, and list your own `CLOUDS`: across and down the picture, how
+   wide, how many puffs, how flat. Each needs its own seed: no two alike.
+2. In the place's `air.py`, give the layer an `Air` with `sea=(shade, half
+   tone, light)`, `pen=0.0` and no haze, and name the layer in `UPRIGHT`
+   (clouds that stand facing us, so that the fog's brush reads no distance in
+   them). A sea of cloud seen from above is not `UPRIGHT`.
+3. Render and paint, from `scripts/comic-blender`:
+
+   ```bash
+   python render.py <work> trails_end cumulus --window 0,3600,0,450 --scale 0.8 --samples 48
+   python paint_scene.py <work> trails_end --layers cumulus
+   python ship.py <work> trails_end
+   ```
+
+   Keep the volume's box tight round each cloud and `ACROSS` at about a voxel
+   for each point of the picture: a loose box makes the render many times
+   slower. A new color needs only the last two lines, no render.
+
+What it costs: the Vale's six clouds in one 2880×360 picture take about
+6.5 minutes to render on the cloud container and 24 KB (18 KB as cotton
+balls), and drift as one picture, like before.
+
+Look at them at real size, then at 3x: a soft body, a foot that is level but
+never ruled, no outline round it, and thin edges that take the sky's light
+without a dark or bright rim.
+
 ## 5. No words in a picture
 
 Signs and boards stay blank. Words go over the picture at run time,
