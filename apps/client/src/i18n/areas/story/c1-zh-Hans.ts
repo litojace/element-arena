@@ -20,7 +20,7 @@ const lines: Lines<typeof storyC1> = {
     "你是冲着斗技场来的，那是全谷最大的擂台。连零食都带好了。",
   "story.ch1.opening.blocked": "可是一块大石头堵住了路。而且，石头在打呼噜。",
   "story.ch1.opening.newOnes": "新来的呀。新来的都要先切磋一场。这是礼貌。",
-  "story.ch1.opening.premise": "每个人身体里都有一个音，光在外面听是听不见的。",
+  "story.ch1.opening.premise": "每个人身体里都有一个音，站在外头可听不见。",
   "story.ch1.opening.premiseBump":
     "所以才要切磋。你来撞我一下，我就能听见你的音。放心，不会受伤的。",
   "story.ch1.opening.bringIt": "来吧！",
@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "看到没？斗技场就在那儿！B计划成功！",
   "story.ch1.planC.fourSeconds": "爬上去花了一上午。下来花了四秒。",
   "story.ch1.planC.planC": "……好吧，C计划。",
-  "story.ch1.planC.scout": "我先去峡谷探路。你们跟上来！",
+  "story.ch1.planC.scout": "我先去峡谷探探路，你们随后跟上！",
   "story.ch1.planC.fillHoles": "我先把那些洞填上。峡谷见！",
 
   // Before stage 4.
@@ -91,10 +91,10 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "……它咬人吗？",
   "story.ch1.acorn.headbutts": "不咬，不咬。它只撞人。",
   "story.ch1.acorn.forThem":
-    "请亲自交到它的蹄子里。那对角，孩子们画得可认真了。",
-  "story.ch1.rule.stop": "慢着！这峡谷专吃爱逞能的。谁都不许单独进去。",
+    "请亲手交到它蹄子里。那对角，孩子们画得可认真了。",
+  "story.ch1.rule.stop": "慢着！这峡谷专吃爱逞能的。可别一个人进去。",
   "story.ch1.rule.show":
-    "找个搭档，让我瞧瞧你们会不会打配合。会，就放你们过去。",
+    "找个搭档，让我瞧瞧你们的配合。配合得好，就放你们过去。",
   "story.ch1.rule.imHere": "我到了。昨天就出发了。……没错过什么吧？",
 
   // After stage 4.

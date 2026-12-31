@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "……那是Zest的梦，漏出来了。在里面，谁的大招都是满的。",
   "story.ch4.roof.onTheBridge":
-    "它堵在我们的桥上，里面还有回响。那就从里面穿过去。",
+    "它堵在我们要过的桥上，里头还有回响。没办法，穿过去吧。",
   "story.ch4.field.title": "又数乱了",
   "story.ch4.field.popped": "啵！Zest赢了。Mystowl又去睡了。看Zest笑得多甜。",
   "story.ch4.field.counting": "三百一十二，三百一十——",
@@ -83,12 +83,12 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.sitStill": "一坐下来，我就想家。所以我不坐下来。",
   "story.ch4.bridge.toMakeMochi": "可是做麻薯，就得坐得住。",
   "story.ch4.bridge.anythingNice": "而且，从来没有谁给Snoozaku带过好吃的。",
-  "story.ch4.bridge.guardMortar": "所以我要捣麻薯，捣一整晚。帮我守着石臼？",
+  "story.ch4.bridge.guardMortar": "所以我要捣麻薯，捣一整晚。帮我守着石臼，好吗？",
   "story.ch4.bridge.nightmares":
     "我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。",
   "story.ch4.bridge.done": "做好了！我坐了整整一晚！别告诉别人。",
   "story.ch4.nest.title": "再来一个噩梦",
-  "story.ch4.nest.stillNight": "Snoozaku的小窝。这里还是夜里。",
+  "story.ch4.nest.stillNight": "Snoozaku的小窝。外头天亮了，这里还是半夜。",
   "story.ch4.nest.oneMore": "唔……再来一个……噩梦……",
   "story.ch4.nest.theyCanRest": "……就一个……好让大家……睡个好觉……",
   "story.ch4.nest.getOut": "……不能醒……一醒……它们就全跑出来了……",
@@ -99,7 +99,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.whyMe": "为什么是我？",
   "story.ch4.nest.spoilTheEnding":
     "看不到剧透，我就会迷路。Astrabun呢，又走不了直线。",
-  "story.ch4.nest.keepGoing": "而你，就是会一直往前走。真气人。真完美。",
+  "story.ch4.nest.keepGoing": "你呢，只管一直往前走。真气人。真完美。",
   "story.ch4.morning.title": "还有谁饿了吗？",
   "story.ch4.morning.anyoneHungry": "……唔。早上好。还有谁饿了吗？",
   "story.ch4.morning.gotOut":
@@ -108,7 +108,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.morning.justNice": "没什么深意，就是好吃。",
   "story.ch4.morning.firstInWeeks":
     "好几个星期以来，它第一次吃到不是噩梦的东西。",
-  "story.ch4.morning.nobodys": "有一个梦，我怎么也甩不掉。它不是任何人的。",
+  "story.ch4.morning.nobodys": "有一个梦，我怎么也甩不掉。它谁的梦都不是。",
   "story.ch4.morning.loudWrong": "很吵。是错的。",
   "story.ch4.morning.itHid": "我一嚼，它就躲起来了。",
   "story.ch4.morning.smelledMochi":
@@ -130,7 +130,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.hidesBetter": "Inkpurr说，它比一百只猫还会躲。",
   "story.ch4.evening.inMyMouth":
     "我还把它含在嘴里过。很吵。是错的。然后它就躲起来了。",
-  "story.ch4.evening.notAKeeper": "所以，不是哪只守音兽。是别的什么东西。",
+  "story.ch4.evening.notAKeeper": "所以，不是守音兽的问题。是别的什么东西。",
   "story.ch4.evening.gettingWorse": "要是共鸣越来越糟呢？",
   "story.ch4.evening.hearNothing":
     "那总有一天，你跟人切磋，却再也听不见对方的音。",

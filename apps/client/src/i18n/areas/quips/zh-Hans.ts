@@ -186,7 +186,7 @@ const lines: Lines<typeof quips> = {
   "quips.coilemur.magnetLash": "磁力鞭！过来。不许跑。",
   "quips.coilemur.magneticTail": "小心！我的尾巴会反吸你。",
   "quips.coilemur.buzzing": "滋滋！尾巴在嗡嗡响。该开打了吗？",
-  "quips.coilemur.dontLetGo": "抓住你就不放手。黏人本人。",
+  "quips.coilemur.dontLetGo": "抓住你就不放手。黏人得很。",
   "quips.coilemur.hugTime": "静电夹！惊喜抱抱，带电的。",
   "quips.coilemur.fridge": "又被冰箱吸住了。快递点零食来。",
   "quips.coilemur.gotcha": "线圈横扫！滋、啪，抓到了！",

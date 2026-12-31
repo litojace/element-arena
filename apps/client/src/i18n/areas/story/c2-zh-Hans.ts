@@ -43,7 +43,7 @@ const lines: Lines<typeof storyC2> = {
     "它一闹别扭，整片海都跟着闹。这星期，它还封自己当了国王。",
   "story.ch2.opening.alone": "这事我来搞定。我一个人。",
   "story.ch2.opening.keepUpWithMe": "你想一起来？那你得跟得上我才行。",
-  "story.ch2.opening.related": "等等。那是你的国王？",
+  "story.ch2.opening.related": "等等。它就是你的国王？",
   "story.ch2.opening.fast": "我最喜欢的速度，就是“快”。",
   "story.ch2.opening.notRelated": "才不是我的国王。",
   "story.ch2.opening.mightBe": "……可能还真是。",
@@ -67,7 +67,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.roof.notCrew": "那两个不在船员名单上。帮我请它们下去，好吗？",
   "story.ch2.roof.clear": "屋顶清空了，船长！……船还在上面。",
   "story.ch2.roof.ringTheBell": "先放着吧。等潮水心情好了，自然会把它送下来。",
-  "story.ch2.slide.madeASlide": "哎呀，我弄出了一个滑梯。",
+  "story.ch2.slide.madeASlide": "哎呀。不小心做了个滑梯。",
   "story.ch2.slide.again": "再来！",
   "story.ch2.slide.iGoFirst": "是我做的，所以我先滑。",
   "story.ch2.slide.rules": "不行！切磋赢了的才能先滑！这是规矩！",
@@ -102,7 +102,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.practice.iceRoad":
     "Glacelle在水面上冻出一条路，直通Crabalot的神殿。",
   "story.ch2.practice.halt": "站住！……不对。站住！……再低沉点。站住。",
-  "story.ch2.practice.itsPracticing": "……它在练习。",
+  "story.ch2.practice.itsPracticing": "……它在练嗓子。",
   "story.ch2.practice.nobodyLaugh": "谁都不许笑。",
   "story.ch2.idol.halt": "站住！王室有令！",
   "story.ch2.idol.out":
@@ -134,7 +134,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水的那一边，墨池花园暗了下去。灯笼一盏接一盏地灭了。",
   "story.ch2.night.longerSlide":
-    "你们俩坐船去吧。总得有人给Crabalot修一个更长的滑梯。",
+    "你们俩坐船去吧。总得有人给Crabalot修个更长的滑梯。",
   "story.ch2.night.comeBack": "王室有令：一定要回来！……求你们了。",
   "story.ch2.night.coming": "……一起走吗？",
   "story.keeper.panicking": "{title} · 慌成一团",
