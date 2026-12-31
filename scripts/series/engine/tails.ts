@@ -115,6 +115,8 @@ export interface Tails {
     tip: Tip,
     size?: number,
     which?: "end" | "glow",
+    /** How far a flame shines by itself, 0 to 1 (engine/flame-light.ts). */
+    shines?: number,
   ): void;
   /** The fire `id` bears, for a tail that isn't one of these. */
   flameOf(id: CharacterId, facing: Facing): FlameArt;
@@ -363,8 +365,9 @@ export async function createTails(
       { at, turn, unit, end = AS_DRAWN },
       size = 1,
       which = "end",
+      shines = 0,
     ) {
-      const { c, figures } = studio,
+      const { c, figures, now } = studio,
         facing = figures.facing(id),
         art = artOf(id, facing),
         { rest, root, flame, [which]: picture } = art,
@@ -376,10 +379,13 @@ export async function createTails(
       toSeat(studio, art, end, size);
       c.scale(size, size);
       c.translate(-x - root.x, -y - root.y);
-      if (flame && which === "end") drawFlame(c, flame, { t: studio.now });
+      let again: DrawFlame | undefined;
+      if (flame && which === "end")
+        again = drawAgain(c, (on) => drawFlame(on, flame, { t: now }));
       else put(c, picture);
       c.restore();
-      markTip(studio, id, at, unit);
+      const fire = again && shines > 0 && { shines, small: 0, draw: again };
+      markTip(studio, id, at, unit, fire || undefined);
     },
     ownBends: (id: CharacterId, facing: Facing) =>
       bendsOf(artOf(id, facing).rest),

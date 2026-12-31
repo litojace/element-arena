@@ -35,8 +35,12 @@ const BALL = { x: 0, y: -49, rx: 47, ry: 46 } as const;
 const EMBER_AT = { x: 3, y: -45 } as const;
 const TIP_AT = { x: EMBER_AT.x, y: EMBER_AT.y + 4 } as const;
 /** As it comes open it sinks round whoever comes up out of it, until it is what
- *  laid-tail.ts draws round one who sits: as low and as wide, its tip there. */
-const OPEN = { wide: 1.35, high: 0.34, tip: { x: -61, y: -6 } } as const;
+ *  laid-tail.ts draws round one who sits: as low and as wide, its tip and
+ *  what that lights there. */
+const OPEN = {
+  ...{ wide: 1.35, high: 0.34 },
+  ...{ tip: { x: -52, y: 5 }, light: { x: -54, y: -14 } },
+} as const;
 const f = (v: number) => +v.toFixed(2);
 
 /** The fur's edge: a round of soft locks, all lying the way it is wound. */
@@ -140,8 +144,8 @@ export function emberOf(studio: Studio, p: Placed) {
   const { x, y, s } = ballOf(studio, p),
     { opens = 0 } = p;
   return {
-    x: x + mix(EMBER_AT.x, OPEN.tip.x, opens) * s,
-    y: y + mix(EMBER_AT.y, OPEN.tip.y, opens) * s,
+    x: x + mix(EMBER_AT.x, OPEN.light.x, opens) * s,
+    y: y + mix(EMBER_AT.y, OPEN.light.y, opens) * s,
   };
 }
 /** The same as the tail's tip there. */
@@ -182,7 +186,8 @@ export function drawTailBall(
     ...{ turn: 0, unit: 1 },
   };
   for (const which of ["glow", "end"] as const)
-    studio.tails.drawTipAlone(studio, p.id, tip, flame, which);
+    // (It lands where the tail's own is, and as bright.)
+    studio.tails.drawTipAlone(studio, p.id, tip, flame, which, opens);
   c.scale(wide, high);
   drawPeek(c, t, peek);
   c.restore();
