@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "Chào mừng tới Đại Lộ! Có ba người thôi à? Nè, kính râm. Tin mình đi.",
   "story.ch5.opening.astrabun":
-    "Astrabun ở lại nấu bữa\u00a0sáng rồi. Giờ Snoozaku hễ thức dậy là đói.",
+    "Astrabun ở lại nấu cho Snoozaku ăn. Mystowl hứa sẽ đi, rồi ngủ gật mất.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx dặn tìm nơi mấy tuần nay không ai ngủ được. Vậy đúng chỗ này rồi.",
   "story.ch5.opening.sunglasses":
@@ -235,6 +235,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.findIt":
     "Vậy thì phải tìm cho ra nó, trước khi nó làm hỏng thêm thứ gì.",
   "story.ch5.dusk.title": "Bữa Tiệc Vui Nhất",
+  "story.ch5.dusk.likeASunset":
+    "Ánh sáng của Prismell dịu dần, y như hoàng hôn thật.",
   "story.ch5.dusk.basket":
     "Bỏ kính râm vô giỏ nha! Tiệc này vui nhất từ trước tới giờ. Giờ thì đi ngủ!",
   "story.ch5.dusk.aLeft":

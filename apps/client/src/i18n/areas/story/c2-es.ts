@@ -38,6 +38,7 @@ const lines: Lines<typeof storyC2> = {
     "Pero esta semana sube cuando se enoja. Y se enoja bastante seguido.",
   "story.ch2.opening.wobbling":
     "Y el mar no deja de temblar. Se me derrama el té.",
+  "story.ch2.opening.myTea": "¡Mi TÉ!",
   "story.ch2.opening.decree": "POR ORDEN DE LA CORONA:\nMAREA ALTA. YA.",
   "story.ch2.opening.sameSeal":
     "Ese sello es de Crabalot. Manda órdenes así por todos los pozos.",
@@ -48,7 +49,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "Yo me encargo. Por mi cuenta.",
   "story.ch2.opening.keepUpWithMe":
     "¿Quieres venir? Pues vas a tener que seguirme el ritmo.",
-  "story.ch2.opening.related": "¿Así que es tu rey?",
+  "story.ch2.opening.related": "Espera. ¿Ese era tu rey?",
   "story.ch2.opening.fast": "Mi velocidad favorita es “rápido”.",
   "story.ch2.opening.notRelated": "¿Mi rey? No.",
   "story.ch2.opening.mightBe": "…Puede que sí sea mi rey.",
@@ -172,7 +173,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol.",
   "story.ch2.night.longerSlide":
-    "Vayan ustedes dos. Alguien tiene que hacerle a Crabalot un tobogán más largo.",
+    "Tomen el bote. Alguien tiene que hacerle a Crabalot un tobogán más largo.",
   "story.ch2.night.comeBack": "Por orden de la Corona: ¡REGRESEN! …Por favor.",
   "story.ch2.night.coming": "…¿Vienes?",
   "story.keeper.panicking": "{title} · EN PÁNICO",

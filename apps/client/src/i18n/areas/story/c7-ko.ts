@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.theSky": "하늘이 왜 저래요?",
   "story.ch7.opening.onEverything": "여긴 어디에나 양말이 붙어 있단다, 아가.",
   "story.ch7.opening.notWeather":
-    "저건 날씨가 아니란다, 아가. Fizz랑 Crackle이야.",
+    "저 폭풍은 날씨가 아니란다, 아가. Fizz랑 Crackle이야.",
   "story.ch7.opening.oneEndEach":
     "쌍둥이야. 마지막 음의 키퍼지. 음 하나를 양쪽 끝에서 같이 붙들고 있단다.",
   "story.ch7.opening.arguing": "울림이 어긋난 뒤로 내내 싸우고 있단다.",
@@ -109,7 +109,8 @@ const lines: Lines<typeof storyC7> = {
     "근데 그게 어디 숨었는지는 아무도 모르잖아요. …그렇죠?",
   "story.ch7.tram.twinsFirst": "…쌍둥이부터 도와요.",
   "story.ch7.tram.lookATram": "어, 전차다!",
-  "story.ch7.tram.beingWeird": "좀 수상한데요. …알았어요. 쌍둥이부터 도와요.",
+  "story.ch7.tram.beingWeird":
+    "좀 수상한데요. …알았어요. 쌍둥이부터 도와요. 전차는 저희가 볼게요.",
   "story.ch7.marks.title": "플러스와 마이너스",
   "story.ch7.marks.endOfLine": "종점입니다! 자석 야적장만 지나면 링이에요.",
   "story.ch7.marks.stuckTogether":
@@ -179,8 +180,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.ring.weTussle":
     "말로는 안 돼요. 대련해요. 서로의 음은 그렇게 듣는 거니까요.",
   "story.ch7.ring.takeFizz": "Fizz를 맡아 줘요. Crackle은 제가 맡을게요.",
-  "story.ch7.ring.illCount":
-    "박자는 제가 셀게요! …여기선 그것밖에 못 하거든요.",
+  "story.ch7.ring.illCount": "박자는 제가 셀게요! …누군가는 박자를 맞춰야죠.",
   "story.ch7.answer.title": "다음 음",
   "story.ch7.answer.heardYou": "…Crackle? 네 소리 들었어! 안 어긋났더라!",
   "story.ch7.answer.neitherWereYou": "…너도 안 어긋났어.",

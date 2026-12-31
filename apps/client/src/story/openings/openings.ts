@@ -44,7 +44,6 @@ export const STAGE_OPENINGS: Readonly<
   "c2-t1": {
     standsFor: "ch2.opening",
     lines: [
-      { who: "tidefin", line: "story.ch2.opening.sameSeal" },
       { who: "tidefin", line: "story.ch2.opening.alone" },
       { who: "tidefin", line: "quips.tidefin.duel" },
     ],
@@ -53,7 +52,7 @@ export const STAGE_OPENINGS: Readonly<
   "c3-t1": {
     standsFor: "ch3.opening",
     lines: [
-      { who: "duskveil", line: "story.ch3.opening.notAww" },
+      { who: "duskveil", line: "quips.duskveil.boo" },
       { who: "duskveil", line: "story.ch3.opening.tussle" },
     ],
   },

@@ -15,7 +15,7 @@ const lines: Lines<typeof storyC7> = {
   "story.name.c7-s2": "Thử Âm Thanh",
   "story.ch7.previously.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
-  "story.ch7.previously.count": "Sáu Thú Giữ Nốt đã đúng nốt trở lại.",
+  "story.ch7.previously.count": "Sáu Thú Giữ Nốt đã đúng tông trở lại.",
   "story.ch7.previously.hunting":
     "Có một nốt sai đang trốn ở đâu đó. Ai cũng đang đi săn nó.",
   "story.ch7.previously.onlyYou":
@@ -26,14 +26,14 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.changeSides":
     "Cứ mỗi lần bầu trời quát lên, đèn lại đổi bên.",
   "story.ch7.opening.thankGoodness":
-    "Con là người giúp các Thú Giữ Nốt đúng nốt trở lại phải không? May quá con ơi!",
+    "Con là người giúp các Thú Giữ Nốt đúng tông trở lại phải không? May quá con ơi!",
   "story.ch7.opening.mindTheSocks":
     "Coi chừng vớ của con nha, dương hút âm mà. Mấy tuần nay dì chưa gom đủ đôi nào.",
   "story.ch7.opening.onYourNose": "Trên mũi dì có chiếc vớ kìa.",
   "story.ch7.opening.theSky": "Bầu trời bị sao vậy dì?",
   "story.ch7.opening.onEverything": "Ở đây cái gì cũng bị vớ dính hết, con ơi.",
   "story.ch7.opening.notWeather":
-    "Đâu phải thời tiết đâu con. Là Fizz với Crackle đó.",
+    "Bão đó đâu phải do trời đâu con. Là Fizz với Crackle đó.",
   "story.ch7.opening.oneEndEach":
     "Cặp Song Sinh, Thú\u00a0Giữ\u00a0Nốt đó. Hai đứa cùng giữ nốt\u00a0cuối, mỗi đứa một đầu.",
   "story.ch7.opening.arguing":
@@ -42,7 +42,7 @@ const lines: Lines<typeof storyC7> = {
     "Phải có ai lên Vòng\u00a0Dẫn\u00a0Điện, tuốt trên cao kia, giảng\u00a0hòa cho hai đứa nó.",
   "story.ch7.opening.acrossTheRoof":
     "Tàu điện hỏng rồi, con băng qua mái trạm tàu đi. Nhớ giữ chặt đôi vớ nha.",
-  "story.ch7.opening.letGoBestie": "Ê! THẢ ra coi, bạn thân!",
+  "story.ch7.opening.letGoBestie": "Nè! THẢ mình ra, bạn thân!",
   "story.ch7.opening.stuck": "Mình nói mỉa đó! Đâu phải bạn thân. Là bị dính!",
   "story.ch7.opening.offToSettle":
     "Bạn kia! Đi giảng hòa cho Cặp Song Sinh hả? Mình cũng vậy. Cho tới khi bị dính.",
@@ -109,7 +109,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.twinsFirst": "…Giúp Cặp Song Sinh trước đi.",
   "story.ch7.tram.lookATram": "Ủa, tàu điện kìa!",
   "story.ch7.tram.beingWeird":
-    "Bạn lạ lắm nha. …Thôi được. Giúp Cặp\u00a0Song\u00a0Sinh trước.",
+    "Bạn lạ lắm nha. …Thôi được. Lo Cặp\u00a0Song\u00a0Sinh đi, tụi mình trông tàu.",
   "story.ch7.marks.title": "Dương Và Âm",
   "story.ch7.marks.endOfLine":
     "Tới trạm cuối! Qua khỏi Bãi\u00a0Nam\u00a0Châm là tới Vòng\u00a0Dẫn\u00a0Điện.",
@@ -187,8 +187,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.ring.weTussle":
     "Nói suông không được đâu. Giao lưu đi. Có vậy mới nghe được nốt của nhau.",
   "story.ch7.ring.takeFizz": "Bạn lo Fizz. Mình lo Crackle.",
-  "story.ch7.ring.illCount":
-    "Còn mình đếm nhịp! …Dính ở đây thì mình chỉ làm được vậy thôi.",
+  "story.ch7.ring.illCount": "Còn mình đếm nhịp! …Phải có ai giữ nhịp chứ.",
   "story.ch7.answer.title": "Nốt Kế Tiếp",
   "story.ch7.answer.heardYou":
     "…Crackle? Ta nghe thấy rồi! Crackle đâu\u00a0có lệch tông!",
@@ -219,7 +218,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.lastNote.showYou": "…Nghe nè. Bọn ta ngân cho mà nghe.",
   "story.ch7.lastNote.note": "SI~",
   "story.ch7.noteBack":
-    "Thú Giữ Nốt SI đã đúng nốt trở lại. Vậy là đủ bảy. Không còn thiếu ai.",
+    "Thú Giữ Nốt SI đã đúng tông trở lại. Vậy là đủ bảy. Không còn thiếu ai.",
   "story.ch7.lastNote.wasntIt":
     "Ai cũng chờ nốt kế tiếp. Nhưng nốt đáp lại thì không phải nốt đó.",
   "story.ch7.lastNote.whatWasThat": "CÁI\u00a0GÌ vậy?!",

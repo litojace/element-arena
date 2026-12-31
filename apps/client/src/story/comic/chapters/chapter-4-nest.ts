@@ -213,6 +213,9 @@ export const CHAPTER_4_NEST: Comic = {
               drift: true,
             },
           ],
+          // The bridge was at dawn: up here the night isn't over.
+          caption: "story.ch4.nest.stillNight",
+          captionAt: 100,
           bubbles: [
             {
               who: "snoozaku",

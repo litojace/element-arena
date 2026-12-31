@@ -76,7 +76,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "看到没？斗技场就在那儿！B计划成功！",
   "story.ch1.planC.fourSeconds": "爬上去花了一上午。下来花了四秒。",
   "story.ch1.planC.planC": "……好吧，C计划。",
-  "story.ch1.planC.scout": "我先去探路。营地见！",
+  "story.ch1.planC.scout": "我先去峡谷探路。你们跟上来！",
   "story.ch1.planC.fillHoles": "我先把那些洞填上。峡谷见！",
 
   // Before stage 4.
@@ -91,7 +91,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "……它咬人吗？",
   "story.ch1.acorn.headbutts": "不咬，不咬。它只撞人。",
   "story.ch1.acorn.forThem":
-    "那就拜托你替孩子们送去，要亲自交到Cragmuff的蹄子里。",
+    "请亲自交到它的蹄子里。那对角，孩子们画得可认真了。",
   "story.ch1.rule.stop": "慢着！这峡谷专吃爱逞能的。谁都不许单独进去。",
   "story.ch1.rule.show":
     "找个搭档，让我瞧瞧你们会不会打配合。会，就放你们过去。",

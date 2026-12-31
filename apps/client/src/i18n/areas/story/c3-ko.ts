@@ -73,7 +73,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "조용하니 좋네요. 그럼 힌트 하나. 빛을 비춰서 그림자가 있는 쪽을 찾아요.",
   "story.ch3.workshop.yours": "저거 그쪽 그림자예요? 여기 두고 갔네요.",
   "story.ch3.workshop.wantsATussle":
-    "대련하고 싶대요. 뭐, 당연하죠. 그쪽이니까요.",
+    "친구까지 데리고 대련하러 왔대요. 당연하죠. 그쪽이니까요.",
   "story.ch3.workshop.backOn":
     "자, 다시 붙었어요. …조금 삐뚤네요. 잘 어울려요.",
   "story.ch3.roof.properly": "저를 좀 무서워해 줄래요? 딱 한 번만? 제대로?",

@@ -74,7 +74,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.hint":
     "Qué paz. Va una pista: lleven una luz y miren quién tiene sombra.",
   "story.ch3.workshop.yours": "¿Esa sombra es tuya? La dejaste aquí.",
-  "story.ch3.workshop.wantsATussle": "Quiere un amistoso. Claro, ¡si eres tú!",
+  "story.ch3.workshop.wantsATussle":
+    "Trajo compañía para un amistoso. Claro, ¡si eres tú!",
   "story.ch3.workshop.backOn":
     "Listo, de vuelta en su lugar. …Un poco chueca. Te queda bien.",
   "story.ch3.roof.properly":

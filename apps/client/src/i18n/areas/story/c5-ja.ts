@@ -16,7 +16,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "プリズム通りへようこそ！三人だけ？はい、サングラス。いいから、かけて。",
   "story.ch5.opening.astrabun":
-    "Astrabunは朝ごはん作りで残ったよ。Snoozaku、起きるとおなかぺこぺこなんだ。",
+    "AstrabunはSnoozakuのごはん係。Mystowlは来るって言って、寝ちゃった。",
   "story.ch5.opening.nobodysSlept":
     "Auralynxは「何週間も誰も眠れてないところから探して」って。うん、ここだな。",
   "story.ch5.opening.sunglasses":
@@ -226,6 +226,8 @@ const lines: Lines<typeof storyC5> = {
     "あの夜の歌が、まちがった音だ。Prismellを灰色にした犯人だよ。",
   "story.ch5.gray.findIt": "なら、見つけよう。ほかの何かを台なしにされる前に。",
   "story.ch5.dusk.title": "最高のパーティー",
+  "story.ch5.dusk.likeASunset":
+    "Prismellの光が、本物の夕日みたいにゆっくり沈んでいった。",
   "story.ch5.dusk.basket":
     "サングラスはかごへどうぞ！最高のパーティーだったね。さあ、寝よう！",
   "story.ch5.dusk.aLeft": "ああ、楽になった。左も向けるってこと、忘れてたわ。",

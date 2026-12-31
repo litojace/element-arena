@@ -193,6 +193,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wasIWrong": "¿Y me equivoqué?",
   "story.finale.howBig": "¡¿QUÉ TANTO VA A CRECER?!",
   "story.finale.wakeMeForThat": "…Para eso sí, despiértenme.",
+  "story.finale.nextMorning":
+    "A la mañana siguiente, cada quien volvió a su casa.",
   "story.finale.byRoyalOrder":
     "Por orden de la Corona: todos visitan a todos. …Digo, por favor.",
   "story.finale.tuesdays": "Pasaré de visita. Los martes. JA.",
@@ -211,6 +213,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.raceYou": "¡A ver quién llega primero!",
   "story.finale.goodAtWaiting":
     "Cuánto tardas. Yo te espero. …Ahora se me da bien.",
+  "story.finale.somebodyNew": "Una noche, llegó alguien nuevo.",
   "story.finale.itsManners": "Es de buena educación.",
   "story.name.finale-t1": "La cacería",
   "story.name.finale-t2": "Hacia abajo",

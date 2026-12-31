@@ -32,7 +32,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.onYourNose": "鼻にくつ下がついてるよ。",
   "story.ch7.opening.theSky": "空、どうしちゃったの？",
   "story.ch7.opening.onEverything": "ここじゃ、何にでもくつ下がついてるのよ。",
-  "story.ch7.opening.notWeather": "あれはお天気じゃないの。FizzとCrackleよ。",
+  "story.ch7.opening.notWeather": "あの嵐はお天気じゃないの。FizzとCrackleよ。",
   "story.ch7.opening.oneEndEach":
     "双子で、最後の音のキーパー。ひとつの音を、両はしから持ってるの。",
   "story.ch7.opening.arguing": "ひびきがずれてから、ずっとけんかしてるのよ。",
@@ -109,7 +109,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.twinsFirst": "…先に双子を助けよう。",
   "story.ch7.tram.lookATram": "あ、電車だ！",
   "story.ch7.tram.beingWeird":
-    "なんか変だよ、きみ。…まあいいや。先に双子だね。",
+    "なんか変だよ、きみ。…まあいいや。先に双子だね。電車は見とくよ。",
   "story.ch7.marks.title": "プラスとマイナス",
   "story.ch7.marks.endOfLine": "終点！磁石置き場をぬければ、リングはすぐそこ。",
   "story.ch7.marks.stuckTogether":
@@ -183,7 +183,7 @@ const lines: Lines<typeof storyC7> = {
     "話してもだめだね。手合わせしよう。相手の音は、そうやって聞くんだ。",
   "story.ch7.ring.takeFizz": "Fizzはまかせた。Crackleはこっちで引き受ける。",
   "story.ch7.ring.illCount":
-    "じゃあ、拍を数えるよ！…ここからできるの、それだけだし。",
+    "じゃあ、拍を数えるよ！…だれかが拍をとらなきゃね。",
   "story.ch7.answer.title": "次の音",
   "story.ch7.answer.heardYou": "…Crackle？聞こえたよ！ずれてなんかなかった！",
   "story.ch7.answer.neitherWereYou": "…Fizzも、ずれてなかった。",

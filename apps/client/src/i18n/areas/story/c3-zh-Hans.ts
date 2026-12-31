@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.hint":
     "真安静，真好。那就给个提示：带上灯，看看谁有影子。",
   "story.ch3.workshop.yours": "那是你的影子吗？你把它落在这儿了。",
-  "story.ch3.workshop.wantsATussle": "它想切磋一场。那当然，它就是你嘛。",
+  "story.ch3.workshop.wantsATussle": "它还带了伙伴来切磋。那当然，它就是你嘛。",
   "story.ch3.workshop.backOn": "好，装回去了。……有点歪。挺适合你的。",
   "story.ch3.roof.properly": "你能怕我一下吗？就一次？认认真真地怕？",
   "story.ch3.roof.booLetters": "哇！",

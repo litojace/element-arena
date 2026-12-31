@@ -183,6 +183,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wasIWrong": "그래서, 틀렸어요?",
   "story.finale.howBig": "얼마나 커지는 거야?!",
   "story.finale.wakeMeForThat": "…그땐 꼭 깨워 줘요.",
+  "story.finale.nextMorning": "다음 날 아침, 모두 집으로 돌아갔어요.",
   "story.finale.byRoyalOrder":
     "왕실의 명이다: 모두 서로 놀러 다녀라. …아니, 부탁이다.",
   "story.finale.tuesdays": "놀러 올게요. 화요일마다. 하.",
@@ -201,6 +202,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.raceYou": "누가 먼저 가나 시합해요!",
   "story.finale.goodAtWaiting":
     "한참 걸리네요. 기다릴게요. …이젠 기다리는 거 잘해요.",
+  "story.finale.somebodyNew": "어느 저녁, 새 친구가 왔어요.",
   "story.finale.itsManners": "그게 예의야.",
   "story.name.finale-t1": "추적",
   "story.name.finale-t2": "아래로",

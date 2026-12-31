@@ -108,6 +108,9 @@ const bedtime: ComicPanel = {
       at: 5100,
     },
   ],
+  // It has been midnight all chapter: what goes down is Prismell's light.
+  caption: "story.ch5.dusk.likeASunset",
+  captionAt: 300,
 };
 
 /** On the steps, face to face for once. */

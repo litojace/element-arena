@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "前回：まちがった音が、Prismellの光から逃げた。行き先を見たのは誰？",
   "story.ch6.before.yourFace":
-    "あと、自分そっくりのエコーにも会った。ぱちんと消えた。たぶん、大丈夫。",
+    "あと、自分そっくりのエコーが、耳をすましに来た。そして、いなくなった。",
   "story.ch6.before.askIt":
     "Prismellが、空の上から何でも見てる子に聞いて、って。",
   "story.ch6.opening.place":
@@ -193,7 +193,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.cameToAsk": "聞きたいことがあって来た。",
   "story.ch6.terrace.isThereSoup": "…スープ、あるの？",
   "story.ch6.terrace.whereItHides":
-    "何を追ってるか、知ってるよ。どこに隠れてるかも見えた。",
+    "ほんとは何しに来たか、知ってるよ。どこに隠れてるかも見えた。",
   "story.ch6.terrace.snuffIt": "教えない。消しちゃうんでしょ。",
   "story.ch6.terrace.makeYou": "じゃあ、言わせてみせる。",
   "story.ch6.terrace.hideInTheSky":

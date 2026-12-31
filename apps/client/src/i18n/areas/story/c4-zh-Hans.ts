@@ -36,13 +36,14 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.strongest": "……最强的……整片天空里……",
   "story.ch4.roof.itLeaked":
     "……那是Zest的梦，漏出来了。在里面，谁的大招都是满的。",
-  "story.ch4.roof.onTheBridge": "它正好堵在我们的桥上。那就从里面穿过去。",
+  "story.ch4.roof.onTheBridge":
+    "它堵在我们的桥上，里面还有回响。那就从里面穿过去。",
   "story.ch4.field.title": "又数乱了",
-  "story.ch4.field.popped": "啵！Zest赢了。我是说在梦里。看它笑得多甜。",
+  "story.ch4.field.popped": "啵！Zest赢了。Mystowl又去睡了。看Zest笑得多甜。",
   "story.ch4.field.counting": "三百一十二，三百一十——",
   "story.ch4.field.lostCount": "——哎呀，又数乱了。",
   "story.ch4.field.taller": "……看呀……我比塔还高……",
-  "story.ch4.field.beBig": "是小朋友的梦。在里面谁都是巨人。进去吧！",
+  "story.ch4.field.beBig": "是小朋友的梦。在里面谁都是巨人，回响也是。进去吧！",
   "story.ch4.captain.title": "清醒过头",
   "story.ch4.field.smallAgain":
     "呼，变回小个子了。刚才我跳不起来，只能……咚咚咚地走。",
@@ -87,6 +88,7 @@ const lines: Lines<typeof storyC4> = {
     "我预见到噩梦。它们闻到麻薯香了。一个不落，全来了。",
   "story.ch4.bridge.done": "做好了！我坐了整整一晚！别告诉别人。",
   "story.ch4.nest.title": "再来一个噩梦",
+  "story.ch4.nest.stillNight": "Snoozaku的小窝。这里还是夜里。",
   "story.ch4.nest.oneMore": "唔……再来一个……噩梦……",
   "story.ch4.nest.theyCanRest": "……就一个……好让大家……睡个好觉……",
   "story.ch4.nest.getOut": "……不能醒……一醒……它们就全跑出来了……",

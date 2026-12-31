@@ -41,15 +41,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.",
   "story.ch4.roof.onTheBridge":
-    "게다가 하필 우리가 건널 다리에 앉았네요. 그러니 뚫고 가요.",
+    "하필 우리 다리 위에 있네요. 에코까지요. 그러니 뚫고 가요.",
   "story.ch4.field.title": "또 까먹었어요",
   "story.ch4.field.popped":
-    "펑! Zest가 이겼어요. 꿈속에서요. 저 웃는 얼굴 봐요.",
+    "펑! Zest가 이겼어요. Mystowl은 또 자러 갔고요. Zest 웃는 얼굴 봐요.",
   "story.ch4.field.counting": "삼백열두\u00a0마리, 삼백—",
   "story.ch4.field.lostCount": "—어떡해, 또 어디까지 셌는지 까먹었어요.",
   "story.ch4.field.taller": "…봐요… 제가 탑보다 커요…",
   "story.ch4.field.beBig":
-    "꼬마의 꿈이에요. 저 안에선 다들 거대해져요. 들어가요!",
+    "꼬마의 꿈이에요. 저 안에선 에코까지 거대해져요. 들어가요!",
   "story.ch4.captain.title": "말똥말똥",
   "story.ch4.field.smallAgain":
     "휴, 다시 작아졌다. 아깐 뛰질 못하고 그냥… 쿵쿵거렸어요.",
@@ -106,6 +106,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.done":
     "다 됐다! 밤새 가만히 있었어요! 아무한테도 말하지 마요.",
   "story.ch4.nest.title": "악몽 하나만 더",
+  "story.ch4.nest.stillNight": "Snoozaku의 둥지. 여기는 아직 밤이에요.",
   "story.ch4.nest.oneMore": "음… 하나만 더… 악몽…",
   "story.ch4.nest.theyCanRest": "…그러면… 다들… 푹 쉬겠지…",
   "story.ch4.nest.getOut": "…깨면 안 돼… 깨면… 악몽이 다… 빠져나가…",

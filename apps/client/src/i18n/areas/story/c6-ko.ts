@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누가 봤을까요?",
   "story.ch6.before.yourFace":
-    "아, 나랑 똑같이 생긴 에코도 만났어요. 뽁 터졌고요. 괜찮아요.",
+    "아, 나랑 똑같이 생긴 에코가 와서 가만히 듣다가 사라졌어요.",
   "story.ch6.before.askIt":
     "Prismell이 저 위에서 다 내려다보는 이에게 물어보랬어요.",
   "story.ch6.opening.place":
@@ -185,7 +185,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.soup": "왜요? 수프 얻으러?",
   "story.ch6.terrace.cameToAsk": "물어볼 게 있어서 왔어요.",
   "story.ch6.terrace.isThereSoup": "…수프 있어요?",
-  "story.ch6.terrace.whereItHides": "뭘 쫓는지 알아요. 어디 숨었는지도 봤고요.",
+  "story.ch6.terrace.whereItHides":
+    "진짜로 왜 왔는지 알아요. 어디 숨었는지도 봤고요.",
   "story.ch6.terrace.snuffIt": "안 알려 줘요. 꺼 버릴 거잖아요.",
   "story.ch6.terrace.makeYou": "그럼 말하게 만들죠.",
   "story.ch6.terrace.hideInTheSky":

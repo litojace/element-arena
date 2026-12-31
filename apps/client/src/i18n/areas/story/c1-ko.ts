@@ -85,7 +85,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "봐! 콜로세움이 바로 저기야! 플랜\u00a0B 성공!",
   "story.ch1.planC.fourSeconds": "올라가는 데 오전 내내. 내려오는 데 4초.",
   "story.ch1.planC.planC": "…좋아. 플랜\u00a0C.",
-  "story.ch1.planC.scout": "내가 먼저 가서 살펴볼게. 캠프에서 만나!",
+  "story.ch1.planC.scout": "내가 먼저 협곡을 살펴볼게. 뒤따라와!",
   "story.ch1.planC.fillHoles": "전 구멍부터 메울게요. 협곡에서 만나요!",
 
   // Before stage 4.
@@ -101,7 +101,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…깨물어요?",
   "story.ch1.acorn.headbutts": "아뇨, 아뇨. 박치기만 해요.",
   "story.ch1.acorn.forThem":
-    "아이들 대신 부탁해요. Cragmuff의 발굽에 직접 전해 주세요.",
+    "발굽에 직접 전해 주세요. 아이들이 뿔을 제일 공들여 그렸거든요.",
   "story.ch1.rule.stop":
     "멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.",
   "story.ch1.rule.show":

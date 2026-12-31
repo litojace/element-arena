@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "¡Les doy la bienvenida al Paseo! ¿Solo tres? Tomen: lentes de sol. Háganme caso.",
   "story.ch5.opening.astrabun":
-    "Astrabun se quedó a hacer el desayuno. Ahora Snoozaku se despierta con hambre.",
+    "Astrabun le cocina a Snoozaku. Mystowl dijo que venía. Y se durmió.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx dijo que empezáramos por donde nadie duerme. Pues aquí es.",
   "story.ch5.opening.sunglasses":
@@ -235,6 +235,8 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.findIt":
     "Hay que encontrarla. Antes de que arruine algo más.",
   "story.ch5.dusk.title": "¡Qué gran fiesta!",
+  "story.ch5.dusk.likeASunset":
+    "La luz de Prismell bajó despacio, como un atardecer de verdad.",
   "story.ch5.dusk.basket":
     "¡Lentes en la canasta, por favor! ¡Qué gran fiesta! Y ahora, ¡a dormir!",
   "story.ch5.dusk.aLeft":

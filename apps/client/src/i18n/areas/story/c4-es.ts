@@ -44,15 +44,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Ese sueño es de Zest. Se escapó. Ahí todos tienen lista su definitiva.",
   "story.ch4.roof.onTheBridge":
-    "Y está justo en nuestro puente. Así que lo cruzamos por dentro.",
+    "Está en nuestro puente, con Ecos y todo. Así que lo cruzamos por dentro.",
   "story.ch4.field.title": "Perdió la cuenta",
   "story.ch4.field.popped":
-    "¡Pop! Zest ganó. En el sueño, claro. Mira esa sonrisa.",
+    "¡Pop! Zest ganó. Y Mystowl se fue a dormir otra vez. Mira esa sonrisa.",
   "story.ch4.field.counting": "Trescientas doce, trescientas—",
   "story.ch4.field.lostCount": "—ay, no, ya perdí la cuenta otra vez.",
   "story.ch4.field.taller": "…miren… la torre me llega al hombro…",
   "story.ch4.field.beBig":
-    "Es el sueño de una criatura chiquita. Ahí todos son enormes. ¡Adentro!",
+    "Es el sueño de una criatura chiquita. Todos son enormes, ¡hasta los Ecos!",
   "story.ch4.captain.title": "Bien despierto",
   "story.ch4.field.smallAgain":
     "Uf. Tamaño normal. No podía saltar. Solo hacía… pum.",
@@ -109,6 +109,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.done":
     "¡Listo! No me moví en TODA LA NOCHE. No le cuentes a nadie.",
   "story.ch4.nest.title": "Una pesadilla más",
+  "story.ch4.nest.stillNight": "El nido de Snoozaku. Aquí todavía es de noche.",
   "story.ch4.nest.oneMore": "mm… una más… otra pesadilla…",
   "story.ch4.nest.theyCanRest": "…y ya… para que… descansen…",
   "story.ch4.nest.getOut": "…no puedo despertar… o se van a… escapar todas…",

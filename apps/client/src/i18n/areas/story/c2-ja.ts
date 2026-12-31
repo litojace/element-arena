@@ -38,6 +38,7 @@ const lines: Lines<typeof storyC2> = {
     "ところが今週は、機嫌をそこねると満ちてくる。それがまた、しょっちゅうでね。",
   "story.ch2.opening.wobbling":
     "おまけに海がずっと揺れていてね。お茶がこぼれてしまう。",
+  "story.ch2.opening.myTea": "わしのお茶！",
   "story.ch2.opening.decree": "王家のおふれ：\n満潮にせよ。いますぐ。",
   "story.ch2.opening.sameSeal":
     "それ、Crabalotの印だよ。こういうの、どの井戸にも流してるんだ。",
@@ -48,7 +49,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
   "story.ch2.opening.keepUpWithMe":
     "一緒に来たい？なら、こっちの速さについてこられないと。",
-  "story.ch2.opening.related": "じゃあ、きみの王さま？",
+  "story.ch2.opening.related": "待って。あれ、きみの王さま？",
   "story.ch2.opening.fast": "望むところ。速いの、大好き！",
   "story.ch2.opening.notRelated": "うちの王さまじゃない。",
   "story.ch2.opening.mightBe": "…うちの王さまかも。",
@@ -171,7 +172,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.longerSlide":
-    "ふたりで行って。わたしは残って、Crabalotにもっと長いすべり台を作るから。",
+    "ふたりは舟で行って。わたしは残って、Crabalotに長いすべり台を作る。",
   "story.ch2.night.comeBack": "王の命令である：帰ってこい！…おねがい。",
   "story.ch2.night.coming": "…来る？",
   "story.keeper.panicking": "{title} · 大パニック",

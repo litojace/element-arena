@@ -158,8 +158,10 @@ const itsManners: ComicPanel = {
       at: SUNG + 500,
     },
   ],
-  caption: "story.finale.itsManners",
-  captionAt: 5000,
+  // The last page was a bright road: this is another day's evening.
+  caption: "story.finale.somebodyNew",
+  captionAt: 300,
+  captionThen: [{ line: "story.finale.itsManners", at: 5000 }],
 };
 
 /** F12 · close: dizzy, its suitcase burst open. */

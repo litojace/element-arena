@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue?",
   "story.ch6.before.yourFace":
-    "Ah, y conociste a un Eco con tu cara. Hizo puf. No pasa nada.",
+    "Ah, y un Eco con tu cara vino a escuchar. Después ya no estaba.",
   "story.ch6.before.askIt":
     "Prismell dijo: pregúntale a quien lo ve todo desde allá arriba.",
   "story.ch6.opening.place":
@@ -120,7 +120,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.theOldest":
     "Este lleva años aquí. Hay alguien que nunca me deja mandarlo.",
   "story.ch6.wall.notTelling": "Yo sé de quién es. Pero no lo voy a decir.",
-  "story.ch6.square.tailCarry": "Cola exprés. Icónico.",
+  "story.ch6.square.tailCarry": "Cola exprés. Esto se va a contar por años.",
   "story.ch6.square.firstBowl":
     "¡Sopa caliente! El primer plato es para la cola.",
   "story.ch6.square.eightToGo":
@@ -191,7 +191,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.cameToAsk": "Venimos a preguntarte algo.",
   "story.ch6.terrace.isThereSoup": "…¿Hay sopa?",
   "story.ch6.terrace.whereItHides":
-    "Sé qué andan cazando. Vi dónde se esconde.",
+    "Sé a qué vinieron en realidad. Vi dónde se esconde.",
   "story.ch6.terrace.snuffIt": "No les voy a decir. La van a apagar.",
   "story.ch6.terrace.makeYou": "Entonces te haremos hablar.",
   "story.ch6.terrace.hideInTheSky":

@@ -196,6 +196,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wasIWrong": "で、まちがってた？",
   "story.finale.howBig": "どこまで大きくなるの？！",
   "story.finale.wakeMeForThat": "…その時は、起こして。",
+  "story.finale.nextMorning": "つぎの朝、みんなはそれぞれ家に帰っていった。",
   "story.finale.byRoyalOrder":
     "王の命令である：みな、たがいに遊びに行くこと。…その、おねがい。",
   "story.finale.tuesdays": "遊びに来るよ。毎週火曜。ハッ。",
@@ -214,6 +215,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.raceYou": "どっちが先に着くか、競争！",
   "story.finale.goodAtWaiting":
     "遅いなあ。待ってるよ。…もう、待つのは得意なんだ。",
+  "story.finale.somebodyNew": "ある夕暮れ、新しい子がやってきた。",
   "story.finale.itsManners": "それが礼儀だよ。",
   "story.name.finale-t1": "追跡",
   "story.name.finale-t2": "下へ",

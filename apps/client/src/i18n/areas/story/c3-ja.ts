@@ -73,7 +73,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "静かでいいね。じゃあ、ヒントをひとつ。灯りを持って、影のある子を探して。",
   "story.ch3.workshop.yours": "あれ、きみの影？ここに忘れてったよ。",
   "story.ch3.workshop.wantsATussle":
-    "手合わせしたいって。まあ、そうだよね。きみなんだから。",
+    "友だちを連れて、手合わせしに来たって。そりゃそうだ。きみだもん。",
   "story.ch3.workshop.backOn":
     "はい、元どおり。…ちょっと曲がってる。似合ってるよ。",
   "story.ch3.roof.properly":

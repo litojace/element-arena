@@ -33,6 +33,7 @@ const lines: Lines<typeof storyC2> = {
     "我一敲下午茶的钟，潮水就涨上来。一百年了，从没迟到过。",
   "story.ch2.opening.cross": "可这个星期，它一生气就涨。偏偏它老在生气。",
   "story.ch2.opening.wobbling": "海还老是晃个不停，把我的茶都晃洒了。",
+  "story.ch2.opening.myTea": "我的茶！",
   "story.ch2.opening.decree": "王室有令：\n涨潮。马上。",
   "story.ch2.opening.sameSeal":
     "这是Crabalot的印章。这种命令，它往每口井里都送。",
@@ -42,7 +43,7 @@ const lines: Lines<typeof storyC2> = {
     "它一闹别扭，整片海都跟着闹。这星期，它还封自己当了国王。",
   "story.ch2.opening.alone": "这事我来搞定。我一个人。",
   "story.ch2.opening.keepUpWithMe": "你想一起来？那你得跟得上我才行。",
-  "story.ch2.opening.related": "那是你的国王？",
+  "story.ch2.opening.related": "等等。那是你的国王？",
   "story.ch2.opening.fast": "我最喜欢的速度，就是“快”。",
   "story.ch2.opening.notRelated": "才不是我的国王。",
   "story.ch2.opening.mightBe": "……可能还真是。",
@@ -133,7 +134,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水的那一边，墨池花园暗了下去。灯笼一盏接一盏地灭了。",
   "story.ch2.night.longerSlide":
-    "你们俩去吧。总得有人给Crabalot修一个更长的滑梯。",
+    "你们俩坐船去吧。总得有人给Crabalot修一个更长的滑梯。",
   "story.ch2.night.comeBack": "王室有令：一定要回来！……求你们了。",
   "story.ch2.night.coming": "……一起走吗？",
   "story.keeper.panicking": "{title} · 慌成一团",

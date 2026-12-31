@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.onEverything":
     "Aquí todo tiene un calcetín pegado, corazón.",
   "story.ch7.opening.notWeather":
-    "Eso no es el clima, corazón. Son Fizz y Crackle.",
+    "Esa tormenta no es el clima, corazón. Son Fizz y Crackle.",
   "story.ch7.opening.oneEndEach":
     "Son Gemelos y Guardianes. Sostienen la última nota, cada quien de una punta.",
   "story.ch7.opening.arguing":
@@ -113,7 +113,8 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.nobodyKnows": "Pero nadie sabe dónde se esconde. …¿Verdad?",
   "story.ch7.tram.twinsFirst": "…Primero, los Gemelos.",
   "story.ch7.tram.lookATram": "¡Mira, un tranvía!",
-  "story.ch7.tram.beingWeird": "Algo escondes. …Bueno. Primero los Gemelos.",
+  "story.ch7.tram.beingWeird":
+    "Algo escondes. …Bueno. Primero los Gemelos. Nosotros cuidamos el tranvía.",
   "story.ch7.marks.title": "Más y menos",
   "story.ch7.marks.endOfLine":
     "¡Última parada! El Anillo queda pasando el Patio de Imanes.",
@@ -189,7 +190,7 @@ const lines: Lines<typeof storyC7> = {
     "Hablar no basta. Hagamos un amistoso. Así se escucha la nota de alguien.",
   "story.ch7.ring.takeFizz": "Tú con Fizz. Yo con Crackle.",
   "story.ch7.ring.illCount":
-    "¡Y yo llevo el compás! …Desde aquí no puedo hacer más.",
+    "¡Y yo llevo el compás! …Alguien tiene que hacerlo.",
   "story.ch7.answer.title": "La nota que sigue",
   "story.ch7.answer.heardYou": "…¿Crackle? ¡Te oí! ¡No desafinabas!",
   "story.ch7.answer.neitherWereYou": "…Tú tampoco.",

@@ -91,8 +91,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.fourSeconds":
     "Subir tomó toda la mañana. Bajar tomó cuatro segundos.",
   "story.ch1.planC.planC": "…Bueno. Plan\u00a0C.",
-  "story.ch1.planC.scout":
-    "Me adelanto a explorar. ¡Nos vemos en el campamento!",
+  "story.ch1.planC.scout": "Voy a explorar el cañón. ¡Alcáncenme!",
   "story.ch1.planC.fillHoles":
     "Primero voy a tapar mis hoyos. ¡Nos vemos en el cañón!",
 
@@ -109,7 +108,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…¿Muerde?",
   "story.ch1.acorn.headbutts": "No, no. Solo da cabezazos.",
   "story.ch1.acorn.forThem":
-    "Llévasela de parte de ellos, por favor. Directo a las pezuñas de Cragmuff.",
+    "Directo a sus pezuñas, por favor. Los cuernos son su orgullo.",
   "story.ch1.rule.stop":
     "¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía.",
   "story.ch1.rule.show":

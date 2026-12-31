@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "프리즘 산책로에 어서 와요! 셋뿐이에요? 자, 선글라스요. 꼭 껴요.",
   "story.ch5.opening.astrabun":
-    "Astrabun은 아침밥 하느라 남았어요. 이제 Snoozaku가 깨면 배고파하거든요.",
+    "Astrabun은 Snoozaku 밥 챙겨요. Mystowl은 온다더니 잠들었고요.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네.",
   "story.ch5.opening.sunglasses":
@@ -220,6 +220,8 @@ const lines: Lines<typeof storyC5> = {
     "그게 틀린 음이네요. Prismell을 회색으로 만든 거예요.",
   "story.ch5.gray.findIt": "그럼 우리가 찾아내요. 또 뭘 망치기 전에요.",
   "story.ch5.dusk.title": "최고의 파티",
+  "story.ch5.dusk.likeASunset":
+    "Prismell의 빛이 진짜 노을처럼 천천히 저물었어요.",
   "story.ch5.dusk.basket":
     "선글라스는 바구니에요! 최고의 파티였어요. 이제 자러 가요!",
   "story.ch5.dusk.aLeft":
