@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,21 +14,50 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => "/@fs" + resolve(here, "../../apps/client/src", p);
 const MB = 1024 * 1024;
 
-/** MB the browser's own processes hold, all together (its GPU's too). */
-async function held(browser: Browser) {
+/** MB each kind of the browser's processes holds (the page's, the GPU's…). */
+async function heldByKind(browser: Browser) {
   const cdp = await browser.newBrowserCDPSession();
   const { processInfo } = await cdp.send("SystemInfo.getProcessInfo");
   await cdp.detach();
-  let kb = 0;
-  for (const { id } of processInfo)
+  const kinds: Record<string, number> = {};
+  for (const { id, type } of processInfo)
     // (Shared memory is counted where the picture may be on the GPU.)
     for (const name of ["RssAnon", "RssShmem"])
-      kb += Number(
-        new RegExp(`${name}:\\s+(\\d+)`).exec(
-          readFileSync(`/proc/${id}/status`, "utf8"),
-        )?.[1] ?? 0,
-      );
-  return kb / 1024;
+      kinds[type] =
+        (kinds[type] ?? 0) +
+        Number(
+          new RegExp(`${name}:\\s+(\\d+)`).exec(
+            readFileSync(`/proc/${id}/status`, "utf8"),
+          )?.[1] ?? 0,
+        ) /
+          1024;
+  return kinds;
+}
+const total = (kinds: Record<string, number>) =>
+  Object.values(kinds).reduce((sum, mb) => sum + mb, 0);
+
+/**
+ * The least the browser holds within `ms`, all its processes together: it
+ * stops at `enough`. One reading is not what stays: a browser that draws
+ * canvases on the GPU keeps what it drew with for some seconds, then lets
+ * all of it go at once (docs/network-performance.md, the same section). A
+ * sheet that a part keeps never goes, however long this waits.
+ */
+async function leastHeld(browser: Browser, page: Page, ms: number, enough = 0) {
+  let least = Infinity;
+  let kinds: Record<string, number> = {};
+  const start = Date.now();
+  do {
+    await page.requestGC();
+    await page.waitForTimeout(1500);
+    const now = await heldByKind(browser);
+    if (total(now) < least) [least, kinds] = [total(now), now];
+  } while (least >= enough && Date.now() - start < ms);
+  const seconds = ((Date.now() - start) / 1000).toFixed(0);
+  const parts = Object.entries(kinds)
+    .filter(([, mb]) => mb >= 1)
+    .map(([kind, mb]) => `${kind} ${mb.toFixed(0)}`);
+  return { mb: least, note: `${parts.join(", ")}; ${seconds} s` };
 }
 
 test("a painted pet keeps its parts, never the sheets they were cut from", async ({
@@ -43,7 +72,10 @@ test("a painted pet keeps its parts, never the sheets they were cut from", async
   });
   const page = await browser.newPage({ baseURL });
   await page.goto("/");
-  // The painter's code and the first pet's leftovers aren't what is measured.
+  // Not what is measured: the painter's code, and what the browser keeps once
+  // to draw with (a GPU's own store fills over the first dozen pets, version
+  // 1's as much as 2.0's, and then stays about as it is). Sheets that were
+  // kept would come again with every dozen.
   const paint = (from: number, to: number) =>
     page.evaluate(
       async ({ paint, pets, from, to }) => {
@@ -64,19 +96,17 @@ test("a painted pet keeps its parts, never the sheets they were cut from", async
         to,
       },
     );
-  const settled = async () => {
-    await page.requestGC();
-    await page.waitForTimeout(1500);
-    return held(browser);
-  };
-  await paint(0, 2);
-  const before = await settled();
-  const parts = (await paint(2, 14)) / MB;
-  const after = await settled();
-  const line = `12 pets: parts ${parts.toFixed(0)} MB, memory ${before.toFixed(0)} → ${after.toFixed(0)} MB`;
+  await paint(0, 14);
+  const before = await leastHeld(browser, page, 15_000);
+  const parts = (await paint(14, 26)) / MB;
+  // Their sheets are over 400 MB: far from what the parts and the noise take.
+  const room = parts * 2 + 120;
+  const after = await leastHeld(browser, page, 45_000, before.mb + room);
+  const line =
+    `12 pets: parts ${parts.toFixed(0)} MB, memory ${before.mb.toFixed(0)} → ` +
+    `${after.mb.toFixed(0)} MB (${before.note} → ${after.note})`;
   info.annotations.push({ type: "memory", description: line });
   console.log(line);
-  // Their sheets are over 400 MB: far from what the parts and the noise take.
-  expect(after - before, line).toBeLessThan(parts * 2 + 120);
+  expect(after.mb - before.mb, line).toBeLessThan(room);
   await browser.close();
 });
