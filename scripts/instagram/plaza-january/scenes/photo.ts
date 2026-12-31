@@ -8,10 +8,10 @@ import type { Actor, Scene } from "../scene";
 /** Everybody's place under the arch for the second photo: in two rows, so no
  * name lies over another. */
 const ROW = {
-  slowpoke: [942, 582],
-  boo_radley: [988, 548],
-  bigbun: [1054, 548],
-  zappykit: [1100, 582],
+  slowpoke: [944, 588],
+  boo_radley: [1000, 548],
+  bigbun: [1060, 548],
+  zappykit: [1112, 586],
 } as const;
 
 /** A friend under the cherry tree (over 200 px from the arch: nearer, the

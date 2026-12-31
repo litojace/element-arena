@@ -45,12 +45,12 @@ export const REELS: Record<string, Reel> = {
   },
   photo: {
     seconds: 27,
-    opening: { text: PHOTO, focus: 1000 },
+    opening: { text: PHOTO, focus: 850 },
     lines: [{ text: ["party of 4."], at: 17.9, until: 21, top: 1470 }],
     card: 23.4,
     // The full band comes in (36.57 s of it) as the ghost runs back (14.5 s).
     song: { name: "lobby", from: 22.07 },
-    cover: picture(2.6, PHOTO, 1360),
-    story: picture(2.6, PHOTO, 1360),
+    cover: picture(2.6, [PHOTO.join(" ")], 1460),
+    story: picture(2.6, [PHOTO.join(" ")], 1460),
   },
 };
