@@ -352,8 +352,9 @@ export function openWorldMap(
     });
     return mine;
   };
-  /** What the page now on needs before it can be seen whole. */
-  const pageShows = () => Promise.all([trail?.drawn, picturesShow(layer)]);
+  /** Resolves once the page now on can be seen whole (a trail sees to its own
+   *  painting: trail-mount.ts). */
+  const pageShows = () => trail?.drawn ?? picturesShow(layer);
   /** Between the world and the picked region's trail, through the clouds. */
   const travel = (place: WorldView["place"]) => {
     if (flight?.leaving) return;
