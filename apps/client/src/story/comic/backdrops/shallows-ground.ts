@@ -14,7 +14,7 @@
  * its sides, `landing` 10; its left edge runs up to the right, so stand low
  * near it. `marsh` and `court` go on past the frame, and so does `idolTop`: the
  * roof of the idol's keep, its far parapet standing on 24, those at its sides
- * from there down and outward (paint/shallows-keep.ts).
+ * from there down and outward (scripts/comic-blender/idol_roof).
  */
 import type { Floor, FloorThing, GroundEnds, GroundLight } from "./backdrop";
 
@@ -98,7 +98,7 @@ export const DAY_SUN: GroundLight = {
   reach: 0.7,
   dark: 0.45,
 };
-/** The evening's, low ahead of us (paint/shallows-dusk-sky.ts DUSK), and
+/** The evening's, low ahead of us (scripts/comic-blender/shallows_dusk.py), and
  *  from the court (COURT_DUSK): the shades of the reeds lie toward us. */
 export const DUSK_SUN: GroundLight = {
   from: { x: 1685, up: EYE_LINE },

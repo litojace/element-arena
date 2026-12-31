@@ -1,0 +1,47 @@
+import { statSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  hashNow,
+  modeled,
+  modeledPictures,
+  ownScripts,
+  places,
+} from "../../scripts/comic-blender/inputs.mjs";
+import { PAINTED_DIR } from "../../scripts/story-paint/inputs.mjs";
+import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
+
+// Backdrops modeled and lit in Blender (docs/story-scenery.md, "Modeled in
+// Blender"), shipped as pictures under the names the painters used.
+const NOTES = modeled();
+
+describe("the comic's places modeled in Blender", () => {
+  it("are all noted beside their pictures", () => {
+    expect(Object.keys(NOTES).sort()).toEqual(places().sort());
+  });
+
+  it.each(Object.keys(NOTES))("%s is of its scripts as they are now", (id) => {
+    expect(NOTES[id].scripts).toEqual(expect.arrayContaining(ownScripts(id)));
+    expect(
+      NOTES[id].inputs,
+      `A script of scripts/comic-blender/${id}, or one it borrows, changed: render, paint and ship "${id}" again (docs/story/blender-scene/HANDOVER.md); if it draws the same, \`python3 scripts/comic-blender/made_from.py ${id}\``,
+    ).toBe(hashNow(id));
+  });
+
+  it("are not painted as well", () => {
+    const painted = SCENERY_SETS.flatMap((s) => [
+      ...Object.keys(s.pictures),
+      ...Object.keys(s.soft ?? {}),
+    ]);
+    const names = modeledPictures();
+    expect(names.filter((name) => painted.includes(name))).toEqual([]);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("stay light: no picture over 250 KB", () => {
+    for (const name of modeledPictures())
+      expect(
+        statSync(`${PAINTED_DIR}${name}.webp`).size,
+        name,
+      ).toBeLessThanOrEqual(250 * 1024);
+  });
+});

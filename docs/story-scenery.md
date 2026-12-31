@@ -1,7 +1,8 @@
 # Story comic scenery
 
-The story comic's backdrops (Stonewool Vale, chapter 1) are painted
-pictures, made the way the Lobby dens are
+The story comic's backdrops are painted pictures. Chapter 2's places are
+modeled and lit in Blender ("Modeled in Blender", below); the others are made
+the way the Lobby dens are
 ([lobby-dens.md](lobby-dens.md), "Painted when the game is built") and to
 the owner's ask of 18 Dec: "design cảnh vật xung quanh đẹp, thực tế và chi
 tiết hơn như cách m design DEN và khung cảnh phía sau cửa sổ".
@@ -48,6 +49,29 @@ pictures its comic's backdrops show, together with the cast, before the
 comic opens, and keeps them for the next opening ("Memory", below). Nothing is fetched while
 it plays. A picture that fails to load leaves its panel's paper and names
 itself in the console.
+
+## Modeled in Blender
+
+Chapter 2's places (owner's approval, 31 Dec) are modeled, lit and
+painted over by scripts, in the look of the trail maps
+([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
+place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
+how to make or change one, and
+[story/blender-scene/CHAPTER-2.md](story/blender-scene/CHAPTER-2.md) what is
+particular to Pearlwater Shallows. They ship under the names and sizes the
+painters used, so the backdrops, panels and foot lines read them the same way.
+
+`ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
+each place was made from: its own scripts and those of other places it
+borrows. `tests/unit/story-scenery-modeled.test.ts` fails when one has changed
+since. The kit they share (`paint_scene.py`, `panel_camera.py`,
+`scripts/trail-blender/`…) isn't in the hash: give it new options with a
+default and never change a default, so one chapter's work never asks another's
+places to render again.
+
+What stays with the painters: things that move or glow over a place (chapter
+2's `shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`) and small things
+people handle.
 
 ## The pictures
 
