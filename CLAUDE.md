@@ -363,10 +363,12 @@ nobody sees in those pictures or words needs no README change.
 Chinese, Japanese and Korean, each cute, funny and Gen Z, never rude
 ([docs/localization.md](docs/localization.md): the voice, the glossary and
 which screens are done). **English included** (owner, 4 Dec): every new or
-changed English line, in the game and on the website, is written in that
-voice from the start, by the rules in docs/localization.md, "English (en)":
-plain buttons, the fun in notes, toasts, rewards and flavour, warnings
-exact, legal wording untouched. **American English, never British** (owner, 27 Dec:
+changed English line in the game is written in that voice from the start,
+by the rules in docs/localization.md, "English (en)": plain buttons, the fun
+in notes, toasts, rewards and flavour, warnings exact, legal wording
+untouched. The website has a voice of its own in all six (owner, 31 Dec):
+warm and funny, never Gen Z, gruff or childish (docs/localization.md, "The
+website's voice"). **American English, never British** (owner, 27 Dec:
 "ghi nhớ dùm t là chúng ta dùng tiếng anh mỹ chứ ko phải anh anh nha"), in
 everything players, viewers or readers get: the game, the website, stores,
 posts, films and captions (color, gray, center, canceled), and every
