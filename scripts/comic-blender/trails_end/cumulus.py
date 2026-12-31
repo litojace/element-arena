@@ -12,6 +12,8 @@ import numpy as np
 from camera import FAR
 from camera import UNIT
 
+from .clouds import Flat
+
 # Each: across and down the picture (its foot), how wide (in the kit's units,
 # 100 of the picture's), how many puffs, how flat.
 CLOUDS = ((300, 205, 3.0, 26, 0.62), (985, 165, 3.7, 30, 0.60), (1560, 268, 2.0, 16, 0.6), (2190, 185, 3.9, 32, 0.62), (2760, 290, 2.1, 16, 0.55), (3370, 160, 3.3, 28, 0.62))
@@ -71,13 +73,6 @@ def land():
     stuff.use_nodes = True
     stuff.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.10, 0.11, 0.09, 1)
     o.data.materials.append(stuff)
-
-
-class Flat:
-    """The trail's own camera for a far land, level enough for clouds."""
-
-    def set_up(self, window, scale):
-        model.look(FAR, window, scale)
 
 
 def build(camera, look_only=False):

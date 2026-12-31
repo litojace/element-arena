@@ -7,7 +7,7 @@ from kit import Shape, hue
 
 from .views import PANEL
 
-ACROSS, ROW, WIDE, AWAY = 1762, 406, 22, 94  # in the gate, under the last rib
+ACROSS, ROW, WIDE, AWAY = 1716, 394, 22, 94  # in the gate, whole under the last rib from the middle of the road and from its right
 
 
 def stand():
