@@ -37,6 +37,7 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
             facing: "down",
             begins: { up: -32 },
             legs: [{ at: 5000, ms: 500, to: { up: 0 } }],
+            on: "the bakery's step",
             noShadow: "behind a thing",
             spot: { x: 11, bottom: ROW.dock + 6.5, height: 26 },
           },
