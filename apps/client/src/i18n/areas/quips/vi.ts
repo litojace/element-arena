@@ -20,7 +20,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.feelWin": "Mình ngửi thấy mùi chiến thắng. Đậm lắm.",
   "quips.common.pokeable": "Nhẹ tay nha, mình dễ bị chọc lắm luôn.",
   "quips.common.taDa": "Tèn ten! Góc này đẹp nè. Góc nào cũng đẹp.",
-  "quips.common.winner": "Hôm nay mình là nhân vật chính. Hợp lý.",
+  "quips.common.winner": "Mình bất bại đó! Về khoản vẫy tay.",
   "quips.common.warmingUp": "Khởi động… xong! Khởi động siêu tốc.",
   "quips.common.boing": "Boing! Nhìn ngầu không? Nói có đi.",
   "quips.common.savedSpot": "Mình giữ chỗ cho bạn rồi. Ngay cạnh nè.",

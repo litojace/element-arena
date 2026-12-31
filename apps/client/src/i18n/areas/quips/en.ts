@@ -25,7 +25,7 @@ export const quips = {
   "quips.common.feelWin": "I can feel a W coming. A big one.",
   "quips.common.pokeable": "Careful, I'm extremely poke-able.",
   "quips.common.taDa": "Ta-da! This is my good side. Both are.",
-  "quips.common.winner": "Main character energy today. Love that.",
+  "quips.common.winner": "Undefeated! At waving. So far.",
   "quips.common.warmingUp": "Warming up… aaand done. Speed warm-up.",
   "quips.common.boing": "Boing! Did that look cool? Say yes.",
   "quips.common.savedSpot": "Saved you a spot. Right next to me.",

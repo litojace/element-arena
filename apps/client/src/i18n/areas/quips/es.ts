@@ -20,7 +20,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.feelWin": "Presiento una victoria. Y de las grandes.",
   "quips.common.pokeable": "Cuidado, que me haces cosquillas.",
   "quips.common.taDa": "¡Tarán! Mi lado bueno. Los dos lo son.",
-  "quips.common.winner": "Hoy tengo energía de protagonista.",
+  "quips.common.winner": "¡Nadie me gana! Saludando, claro.",
   "quips.common.warmingUp": "Calentando… ¡listo! Calentamiento exprés.",
   "quips.common.boing": "¡Boing! ¿Se vio cool? Di que sí.",
   "quips.common.savedSpot": "Te guardé un lugar. Justo aquí, a mi lado.",
