@@ -104,6 +104,7 @@ import {
   nobodyIsHurt,
 } from "../story/floor/floor-rules";
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
+import { celebrates } from "./celebrates";
 import { clearPlates } from "./clear-plates";
 import { HeadMarks } from "./head-marks/head-marks";
 import { pushCamera } from "./camera-push";
@@ -2733,19 +2734,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         : airborne > 0
           ? Math.sin((1 - airborne / RULES.jumpDuration) * Math.PI) * 45
           : 0;
-      // Its side won the match (or the round): it celebrates, its pet too.
-      const victory =
-        isTeams() || !!state.raid
-          ? (state.phase === "finished"
-              ? state.winnerTeam
-              : state.phase === "intermission"
-                ? state.roundWinnerTeam
-                : null) === teamOf(p) && p.hp > 0
-          : (state.phase === "finished"
-              ? state.winner
-              : state.phase === "intermission"
-                ? state.roundWinner
-                : null) === p.id;
+      // (Its pet too.)
+      const victory = celebrates(state, p);
       const marks = this.statusMarks.step({
         id: p.id,
         statuses: serverPlayer.statuses,
@@ -2802,6 +2792,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         greet: state.phase === "countdown",
         fighting: live,
         victory,
+        // Once, and it stands there until the next round or the results.
+        settles: "stands" as const,
       };
       const clone =
         serverPlayer.clone && this.readyRig({ ...p, id: `${p.id}:clone` });

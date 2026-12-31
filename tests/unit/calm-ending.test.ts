@@ -5,6 +5,7 @@ import {
   BREATH_S,
   SETTLE_S,
   endingAt,
+  standsAt,
 } from "../../apps/client/src/animation/calm-ending";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { posedRig } from "../helpers/rig-scene";
@@ -86,6 +87,23 @@ describe("a finished match's last pose", () => {
     expect(won.faces).toContain("happy");
     expect(lost.faces).not.toContain("happy");
   });
+  it("only stands, smiling, between two rounds of a fight", () => {
+    for (const t of times(standsAt("victory"), OPEN_S))
+      expect(endingAt("victory", t, 0, "stands")).toEqual({
+        left: 0,
+        raised: 0,
+        swung: 0,
+        up: 0,
+        mood: "happy",
+      });
+  });
+  it("stands from the moment it says, a scene's end counted in", () => {
+    for (const scene of [0, 3]) {
+      const at = standsAt("victory", scene);
+      expect(endingAt("victory", at, scene)!.left).toBe(0);
+      expect(endingAt("victory", at - 0.1, scene)!.left).toBeGreaterThan(0);
+    }
+  });
   it("leaves every other state alone", () => {
     for (const state of ["idle", "wave", "defeat", "hurt"] as const)
       expect(endingAt(state, 5)).toBeUndefined();
@@ -105,7 +123,11 @@ const STILL = ["body", "legL", "legR", "head"] as const;
 const LIMBS = ["armL", "armR", "wings"] as const;
 /** The most each part moves between two moments of the results (rig pixels,
  *  radians and scale), standing there after `state`. */
-function movedBy(id: CharacterId, state: Held, settles: boolean) {
+function movedBy(
+  id: CharacterId,
+  state: Held,
+  settles: AnimationPose["settles"],
+) {
   const { rig, part } = posedRig(id, rigAssets(id)),
     root = (rig as any).root,
     parts = [...STILL, ...LIMBS].map((name) => [name, part(name)] as const),
@@ -135,7 +157,7 @@ function movedBy(id: CharacterId, state: Held, settles: boolean) {
 
 describe.each(STATES)("standing on the results' stage after %s", (state) => {
   it.each(FIGHTER_IDS)("%s keeps its feet and body still, and waves", (id) => {
-    const moved = movedBy(id, state, true);
+    const moved = movedBy(id, state, "waves");
     // (Shadopus stands on tentacles, which ripple a little all day.)
     const ripple = id === "shadopus" ? 0.15 : 0.02;
     for (const foot of ["legL", "legR"]) {
@@ -158,11 +180,20 @@ describe.each(STATES)("standing on the results' stage after %s", (state) => {
   });
 });
 
+it.each(FIGHTER_IDS)("%s stands still in a round's break", (id) => {
+  const moved = movedBy(id, "victory", "stands");
+  // (A fin or a tentacle paddles all day.)
+  const paddles = ["glacelle", "shadopus"].includes(id) ? 0.35 : 0.1;
+  for (const arm of ["armL", "armR"])
+    expect(moved(`${arm}.turn`), arm).toBeLessThan(paddles);
+  expect(moved("root.y")).toBeLessThan(0.02);
+});
+
 // The same measure on the ending as it was, so the one above means something.
 it.each(["astrabun", "coilemur"] as const)(
   "sees the endless hop of %s this replaced",
   (id) => {
-    const moved = movedBy(id, "victory", false);
+    const moved = movedBy(id, "victory", undefined);
     expect(moved("legR.y")).toBeGreaterThan(2);
     expect(moved("legR.turn")).toBeGreaterThan(0.2);
   },

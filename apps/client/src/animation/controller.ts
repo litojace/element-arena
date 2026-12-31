@@ -104,9 +104,9 @@ export interface AnimationPose {
   /** A floating champion stands on the ground (the results' stage, where it
    *  shares a line with fighters who stand), as Reduce motion shows it. */
   landed?: boolean;
-  /** The match is over for good (the results' stage): its victory or beaten
-   *  moment plays once, then it stands and waves (calm-ending.ts). */
-  settles?: boolean;
+  /** Its victory or beaten moment plays once (calm-ending.ts): then it stands
+   *  and waves now and then (the results' stage), or only stands (a fight). */
+  settles?: "waves" | "stands";
   /**
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).

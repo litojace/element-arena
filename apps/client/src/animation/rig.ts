@@ -1013,7 +1013,7 @@ export class FighterRig {
     // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
     const ending =
       pose.settles && !reduced
-        ? endingAt(state, t, this.sceneSeconds(pose))
+        ? endingAt(state, t, this.sceneSeconds(pose), pose.settles)
         : undefined;
     const mood = pose.asleep
       ? "normal"

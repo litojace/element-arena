@@ -8,14 +8,15 @@
  * Nothing here moves the body or the feet: the breathing, the blink and the
  * tail are the rig's own idle.
  */
-import type { Mood } from "../creature-design";
+import type { AnyMood } from "../creature-design";
 import {
   ease,
   type Move,
   type MovePart,
   type MoveStage,
 } from "./champion-moves";
-import type { AnimationState } from "./controller";
+import type { StoryMood } from "../art/story-faces";
+import type { AnimationPose, AnimationState } from "./controller";
 
 /** How a match can leave a champion, and how it waves after that. */
 interface Goodbye {
@@ -32,9 +33,12 @@ interface Goodbye {
   /** How long it stands between two waves (s). */
   rest: number;
   /** Its face as it waves, and in between. */
-  waving: Mood;
-  resting: Mood;
+  waving: AnyMood;
+  resting: AnyMood;
 }
+/** A winner's face between waves: open eyes under soft brows, where the
+ *  everyday ones of a Wombolder or a Halcyra are stern. */
+export const WON_AT_REST: StoryMood = "gentle";
 const GOODBYES: Partial<Record<AnimationState, Goodbye>> = {
   // (Every victory has told its story by then: champion-moves.ts.)
   victory: {
@@ -46,7 +50,7 @@ const GOODBYES: Partial<Record<AnimationState, Goodbye>> = {
     stroke: 0.8,
     rest: 3.4,
     waving: "happy",
-    resting: "normal",
+    resting: WON_AT_REST,
   },
   // Smaller, slower and seldomer, and its head still a little low.
   beaten: {
@@ -78,25 +82,32 @@ export interface Ending {
   swung: number;
   /** How much of the wave is on: 0 at rest, 1 with the arm all the way up. */
   up: number;
-  mood: Mood;
+  mood: AnyMood;
+}
+
+/** When it stands still again (s after `state` began), its moment over. */
+export function standsAt(state: AnimationState, scene = 0): number {
+  const acts = GOODBYES[state]?.acts ?? 0;
+  return Math.max(acts, state === "victory" ? scene : 0) + SETTLE_S;
 }
 
 /**
  * Where the ending is, `t` seconds after `state` began; undefined for a state
  * no match ends in. `scene`: how long the victory scene it plays lasts (s),
- * which it celebrates to the end.
+ * which it celebrates to the end. `then`: whether it waves after that.
  */
 export function endingAt(
   state: AnimationState,
   t: number,
   scene = 0,
+  then: AnimationPose["settles"] = "waves",
 ): Ending | undefined {
   const g = GOODBYES[state];
   if (!g) return undefined;
-  const settles = Math.max(g.acts, state === "victory" ? scene : 0),
-    stands = settles + SETTLE_S,
-    left = 1 - (1 - g.keeps) * ease(t, settles, stands),
-    own: Mood = state === "victory" ? "happy" : "beaten";
+  const stands = standsAt(state, scene),
+    left = 1 - (1 - g.keeps) * ease(t, stands - SETTLE_S, stands),
+    own: AnyMood = state === "victory" ? "happy" : "beaten";
+  if (then === "stands") return { left, raised: 0, swung: 0, up: 0, mood: own };
   const waved = UP_S + g.strokes * g.stroke + DOWN_S,
     since = t - stands - BREATH_S,
     // It has the face it waves with on until the first wave is over.

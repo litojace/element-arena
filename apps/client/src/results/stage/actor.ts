@@ -18,6 +18,8 @@ import { reducedMotion } from "../../reduced-motion";
 import { mountShopPreview, type ShopPreviewHandle } from "../../shop-preview";
 import { SELECTION_PREVIEW } from "../../shop-preview-layout";
 import { SIGNATURE_VICTORIES } from "../../skins/signature";
+import { ownScene } from "../../skins/own-scene";
+import { standsAt } from "../../animation/calm-ending";
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
 import type { Mood } from "../end/view";
@@ -76,6 +78,10 @@ export function sceneSize(actor: Actor, room: number) {
     { width, scale } = SELECTION_PREVIEW;
   return scene ? (AIR * room * width) / (scene.reach.w * scale) : Infinity;
 }
+
+/** Its victory brings a scene: the one it wears, or its skin's own. */
+const bringsScene = ({ look, skin }: Actor) =>
+  !!(look.victory || ownScene("victory", skin?.skin, look.victory));
 
 /** One ground point for the feet, the shadow and the aura: the Lobby's. */
 function standOnGround(element: HTMLElement, { champion }: Actor) {
@@ -160,6 +166,8 @@ export class StageActor {
    * falling). A victory scene plays once, as wide as `room` lets it; then
    * its winner steps up to full size, unless the scene stays, as a still.
    * With `over`, that is called instead as the scene's time is up.
+   * After a boss's fall it has celebrated in the fight already: a winner
+   * without a scene comes on standing, and waves.
    */
   play(
     mood: Mood,
@@ -178,7 +186,12 @@ export class StageActor {
     this.rig?.suspend(false);
     const start = () => {
       this.showStill(mood);
-      this.rig?.hold(HELD[mood]);
+      this.rig?.hold(
+        HELD[mood],
+        after && mood === "win" && !bringsScene(this.actor)
+          ? standsAt("victory")
+          : 0,
+      );
       if (scene && (over || !this.isStill()))
         this.waiting = setTimeout(
           over ?? (() => this.fit(1)),
@@ -221,7 +234,11 @@ export class StageActor {
     this.element.animate({ opacity: [1, 0, 0, 1] }, FADE_MS);
     this.waiting = setTimeout(() => {
       this.showStill("won");
-      this.rig?.hold(undefined);
+      // It stands there and waves, as it would have by itself.
+      this.rig?.hold(
+        "victory",
+        standsAt("victory", sceneOf(this.actor)?.length),
+      );
       move();
       this.fit(1);
     }, FADE_MS / 2);
