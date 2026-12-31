@@ -12,6 +12,9 @@ import visual from "../../tests/visual/playwright.config";
  * hides everything but the den, and `WHOLE=1` also saves each whole drawing.
  * `DPR=2` for pictures somebody else will look at.
  * `LAID=room.png` with one den shows a room not built yet in its place.
+ * `clip.spec.ts` records six seconds of a den's motion (CLIP), and
+ * `calm.spec.ts` takes it on Low and with Reduce motion, where nothing may
+ * move (CALM); both are skipped without their folder.
  * What it measured lies beside them: `node scripts/den-views/middles.mjs
  * <folder>` prints whether the party stands in the middle of the rug.
  */

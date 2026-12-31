@@ -85,7 +85,7 @@ export default function locker() {
     `${fallback("wall", flatRoom())}
 ${slot("ceiling")}${slot("wall")}
 ${ground(`${slot("floor")}<path class="den-rug" d="${MAT}" fill="none"/>`)}
-${standsIn(1476, 283, 64, 180)}${standsIn(1578, 387, 348, 116)}${standsIn(1917, 442, 66, 70)}${standsIn(110, 428, 60, 76)}${standsIn(-84, 409, 168, 101)}
+${standsIn(1476, 283, 64, 180)}${standsIn(1578, 387, 348, 116)}${standsIn(1917, 441, 67, 68)}${standsIn(110, 428, 60, 76)}${standsIn(-84, 409, 168, 101)}
 ${lamps.at.map(hum).join("")}${clockHands(room.clock.x, room.clock.y, room.clock.r)}
 <g ${moves("den-sway-slow", -1.4)}>${slot("jersey")}</g><g ${moves("den-door")}>${slot("door")}</g>`,
     {
