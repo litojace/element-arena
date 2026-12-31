@@ -6,9 +6,10 @@ Look approved by the coordinator (31 Dec): strength A on all 18, off by default
 Code: `apps/client/src/skill-light/` (`lights/*` data, `lamp.ts` draws a pool,
 `flashes.ts`/`steady.ts`/`line.ts` place them). Tools: `scripts/skill-light/`.
 
-The job now: the frame cost on High (+28% with four heavy kits, CPU renderer).
+The job was the frame cost on High with four heavy kits. Done, waiting for the
+coordinator's word.
 
-1. [x] One light budget for the whole screen (`skill-light/budget.ts`): past a
+1. [x] One light budget for the whole screen (`skill-light/floor-budget.ts`): past a
        set area, the farthest and faintest thin first, your own last, ramped.
        One or two casters look exactly as in the clips. Warnings untouched.
 2. [x] If not enough: High takes Low's one-layer floor with 3+ kits lit.
@@ -18,9 +19,9 @@ The job now: the frame cost on High (+28% with four heavy kits, CPU renderer).
        pyranda,cindrake,terradon,sunbara (High never measured; over 280 s).
 4. [x] Low and Reduce motion sheets of the 16 not yet looked at (all but
        Cindrake, Lumoth): LIGHT=1 GRAPHICS=low / MOTION=reduced.
-5. [ ] Integration tests; battle-performance and graphics-quality alone on one
+5. [x] Integration tests; battle-performance and graphics-quality alone on one
        worker.
-6. [ ] Numbers and a sheet of four kits lit, before and after, to the
+6. [x] Numbers and a sheet of four kits lit, before and after, to the
        coordinator.
 
 Frame time, four kits casting at once (`scripts/skill-light/frame-cost.spec.ts`,
