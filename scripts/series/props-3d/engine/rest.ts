@@ -52,7 +52,7 @@ export function bodyOf(thing: Thing) {
     );
   return {
     points: thing.pieces
-      .filter(({ gives }) => !gives)
+      .filter(({ gives, hides }) => !gives && !hides)
       .flatMap((piece) =>
         placedOf(piece)
           .points.filter((_, i) => piece.keeps?.(piece.mesh.points[i]) ?? true)

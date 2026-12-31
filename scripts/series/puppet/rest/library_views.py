@@ -13,6 +13,7 @@ import json
 import sys
 from math import ceil, radians
 from pathlib import Path
+from string import ascii_letters, digits
 
 import bpy  # noqa: F401 (it brings mathutils)
 import numpy as np
@@ -25,6 +26,8 @@ from shapes import Part
 VIEWS = Path(__file__).parents[2] / "props-3d" / "blender-views"
 #: Pixels from a letter to the next, and how near an edge is near.
 FINE, NEAR = 8, 4
+#: One for each piece, in their order; the test has the same.
+LETTERS = ascii_letters + digits
 
 
 def seen_from(points: np.ndarray, view: dict) -> np.ndarray:
@@ -46,7 +49,7 @@ def letters(pieces: list[dict], view: dict, far: int, step: float, scratch: Path
     size = round(2 * far * FINE / step)
     camera = film_view.flat_camera(Vector((0, 0, 0)), 2 * far, "front")
     which = film_view.which_parts(camera, (size, size), scratch)
-    named = "." + "".join(chr(ord("a") + i) for i in range(len(parts)))
+    named = "." + LETTERS
     rows = []
     for y in range(FINE, size, FINE):
         row = ""
@@ -62,12 +65,12 @@ def main():
     VIEWS.mkdir(exist_ok=True)
     for name, pieces in told["things"].items():
         whole = [piece for piece in pieces if not piece["cut"]]
-        if not 0 < len(whole) <= 26:
+        if not 0 < len(whole) <= len(LETTERS):
             print(f"{name}: {len(whole)} whole pieces, left out")
             continue
         most = max(np.linalg.norm(np.array(p["points"]), axis=1).max() for p in whole)
         far = ceil(most) + 2
-        step = 1 if far > 12 else 0.25
+        step = 4 if far > 100 else 1 if far > 12 else 0.25
         found = [
             {
                 "view": view,

@@ -23,6 +23,8 @@ export interface Look {
     color: string;
     much: number;
   };
+  /** How much of what is behind it this covers, if its piece is glass. */
+  much?: number;
   /** Seen from inside. */
   inside?: string;
 }
@@ -39,6 +41,10 @@ export interface Piece {
   thin?: boolean;
   /** Cloth or elastic: it gives way, so nothing rests on it. */
   gives?: boolean;
+  /** One sees through it, and nothing outlines it: its frame does. */
+  glass?: boolean;
+  /** The ground it stands in: never seen, but what is under it isn't either. */
+  hides?: boolean;
   /** Another look for some of its places. */
   paints?: (spot: Spot) => Look | undefined;
   /** Of its places, those that are there: the rest is cut away. */

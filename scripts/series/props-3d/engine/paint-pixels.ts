@@ -7,7 +7,7 @@ import { dot, unit, type Spot } from "./mesh";
 import { linesOf } from "./lines";
 import { rasterOf, type SeenThing } from "./raster";
 import type { Look, Mark, Thing } from "./thing";
-import { seenIn, type View } from "./view";
+import { seenIn, trueShares, type View } from "./view";
 
 export interface Pixels {
   /** Red, green, blue and how solid, 0 to 255, row by row. */
@@ -81,9 +81,11 @@ function layMark(
   { line, color: hex, wide: pen, much = 1 }: Mark,
   isOn: (piece: number) => boolean,
   size: number,
-  see: (spot: Spot) => Spot,
+  view: View,
 ) {
-  const places = line.map((p) => see([p[0] * size, p[1] * size, p[2] * size])),
+  const see = seenIn(view),
+    shares = trueShares(view),
+    places = line.map((p) => see([p[0] * size, p[1] * size, p[2] * size])),
     half = (pen * size) / 2,
     covers = new Map<number, number>();
   for (let s = 1; s < places.length; s++) {
@@ -110,8 +112,8 @@ function layMark(
           k = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / long),
           off = Math.hypot(px - a[0] - dx * k, py - a[1] - dy * k);
         if (off > half) continue;
-        if (Math.abs(near[n] - (a[2] + (b[2] - a[2]) * k)) > 1.2 + half)
-          continue;
+        const [atA, atB] = shares([1 - k, k], [a[2], b[2]]);
+        if (Math.abs(near[n] - atA * a[2] - atB * b[2]) > 1.2 + half) continue;
         covers.set(n, much);
       }
   }
@@ -121,6 +123,36 @@ function layMark(
       color[3 * n + c] += (ink[c] - color[3 * n + c]) * k;
 }
 
+/** What its panes put over what is behind each of them: color and how much. */
+function glazed(thing: Thing, view: View, seen: SeenThing) {
+  const over = new Float32Array(4 * seen.piece.length);
+  for (const pane of thing.pieces.filter(({ glass }) => glass)) {
+    const it = rasterOf(
+        thing,
+        view,
+        seen.fine,
+        MARGIN,
+        (piece) => piece === pane,
+      ),
+      color = colored(thing, it);
+    for (let n = 0; n < it.piece.length; n++) {
+      if (it.piece[n] < 0 || it.near[n] < seen.near[n]) continue;
+      const spot: Spot = [
+          it.spots[3 * n],
+          it.spots[3 * n + 1],
+          it.spots[3 * n + 2],
+        ],
+        { much = 0.15 } = pane.paints?.(spot) ?? pane.look,
+        was = over[4 * n + 3],
+        now = much + was * (1 - much);
+      for (const c of [0, 1, 2])
+        over[4 * n + c] =
+          (color[3 * n + c] * much + over[4 * n + c] * was * (1 - much)) / now;
+      over[4 * n + 3] = now;
+    }
+  }
+  return over;
+}
 function colored(thing: Thing, seen: SeenThing): Float32Array {
   const { piece, looks, spots, inner } = seen,
     color = new Float32Array(3 * piece.length);
@@ -140,12 +172,12 @@ function colored(thing: Thing, seen: SeenThing): Float32Array {
 
 export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
   const { ink, pieces, marks = [], unit: size } = thing,
-    seen = rasterOf(thing, view, dense * FINER, MARGIN),
+    seen = rasterOf(thing, view, dense * FINER, MARGIN, ({ glass }) => !glass),
     color = colored(thing, seen),
-    see = seenIn(view);
+    glass = glazed(thing, view, seen);
   for (const mark of marks) {
     const isOn = (it: number) => !mark.on || pieces[it].name === mark.on;
-    layMark(color, seen, mark, isOn, size, see);
+    layMark(color, seen, mark, isOn, size, view);
   }
   const { round, inside, under } = linesOf(
       seen,
@@ -174,12 +206,15 @@ export function pixelsOf(thing: Thing, view: View, dense: number): Pixels {
                 there ? clamp(inner - inside[n] + 0.5) : 0,
               ),
           solid = there ? 1 : lines;
-        if (!solid) continue;
+        const pane = glass[4 * n + 3],
+          whole = pane + solid * (1 - pane);
+        if (!whole) continue;
         for (const c of [0, 1, 2]) {
-          const own = there ? color[3 * n + c] : pen[c];
-          sum[c] += (own + (pen[c] - own) * lines) * solid;
+          const own = there ? color[3 * n + c] : pen[c],
+            under = own + (pen[c] - own) * lines;
+          sum[c] += glass[4 * n + c] * pane + under * solid * (1 - pane);
         }
-        sum[3] += solid;
+        sum[3] += whole;
       }
       if (!sum[3]) continue;
       const at = 4 * (j * wide + i);

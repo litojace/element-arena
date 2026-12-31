@@ -17,12 +17,14 @@ const things = Object.fromEntries(
     const { pieces, unit } = thingNamed(name);
     return [
       name,
-      pieces.map((piece) => ({
-        name: piece.name,
-        cut: Boolean(piece.keeps),
-        points: placedOf(piece).points.map((p) => p.map((v) => v * unit)),
-        faces: piece.mesh.faces,
-      })),
+      pieces
+        .filter(({ hides }) => !hides)
+        .map((piece) => ({
+          name: piece.name,
+          cut: Boolean(piece.keeps),
+          points: placedOf(piece).points.map((p) => p.map((v) => v * unit)),
+          faces: piece.mesh.faces,
+        })),
     ];
   }),
 );

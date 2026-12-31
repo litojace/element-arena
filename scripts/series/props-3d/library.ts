@@ -13,6 +13,12 @@ import { ironSpoon } from "./things/iron-spoon";
 import { keyRing, keyRingTaut } from "./things/key-ring";
 import { staffBadge } from "./things/staff-badge";
 import { umbrella } from "./things/umbrella";
+import { elevator } from "./things/elevator";
+import { ironDoor } from "./things/iron-door";
+import { SET } from "./things/roof-set";
+import { stairsHouse } from "./things/stairs-house";
+import { ventPipe } from "./things/vent-pipe";
+import { waterTank } from "./things/water-tank";
 import { nutBag } from "./things/nut-bag";
 
 export const THINGS = {
@@ -26,6 +32,19 @@ export const THINGS = {
   "birthday-hat-standing": birthdayHatStanding,
   "birthday-hat-lying": birthdayHatLying,
   "birthday-hat-crumpled": birthdayHatCrumpled,
+  // (Those that open: any other `open` from their own module.)
+  "elevator-shut": elevator(0),
+  "elevator-open": elevator(1),
+  "elevator-behind": elevator(0, "behind"),
+  "elevator-shut-before": elevator(0, "before"),
+  "elevator-open-before": elevator(1, "before"),
+  "iron-door-shut": ironDoor(SET.houseDoor, 0),
+  "iron-door-ajar": ironDoor(SET.houseDoor, 0.4),
+  "iron-door-open": ironDoor(SET.houseDoor, 1),
+  "stairs-shut": stairsHouse(0),
+  "stairs-open": stairsHouse(1),
+  "water-tank": waterTank,
+  "vent-pipe": ventPipe,
 } as const satisfies Record<string, Thing>;
 export type ThingName = keyof typeof THINGS;
 export const thingNamed = (name: string): Thing => {

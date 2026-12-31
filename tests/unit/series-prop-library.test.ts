@@ -9,7 +9,8 @@ import {
   viewOf,
 } from "../../scripts/series/props-3d/engine/rest";
 import type { Thing } from "../../scripts/series/props-3d/engine/thing";
-import type { View } from "../../scripts/series/props-3d/engine/view";
+import { seenIn, type View } from "../../scripts/series/props-3d/engine/view";
+import { throughLens } from "../../scripts/series/props-3d/film-lens";
 import { THINGS, thingNamed } from "../../scripts/series/props-3d/library";
 
 const VIEWS = new URL(
@@ -22,12 +23,18 @@ interface Seen {
   step: number;
   rows: string[];
 }
+/** One for each piece, in their order, as library_views.py has them. */
+const SMALL = "abcdefghijklmnopqrstuvwxyz",
+  LETTERS = `${SMALL}${SMALL.toUpperCase()}0123456789`;
 const files = readdirSync(VIEWS).map((file) => file.replace(/\.json$/, ""));
 
 describe("a thing of the library is drawn as Blender sees it", () => {
   it.each(files)("%s", (name) => {
     const thing = thingNamed(name),
-      whole = { ...thing, pieces: thing.pieces.filter((p) => !p.keeps) },
+      whole = {
+        ...thing,
+        pieces: thing.pieces.filter((p) => !p.keeps && !p.hides),
+      },
       seen = JSON.parse(
         readFileSync(new URL(`${name}.json`, VIEWS), "utf8"),
       ) as Seen[];
@@ -44,7 +51,7 @@ describe("a thing of the library is drawn as Blender sees it", () => {
             piece = inside
               ? grid.piece[Math.floor(b) * grid.wide + Math.floor(a)]
               : -1,
-            ours = piece < 0 ? "." : String.fromCharCode(97 + piece);
+            ours = piece < 0 ? "." : LETTERS[piece];
           if (letter !== ".") told++;
           if (ours !== letter)
             wrong.push(`${x}, ${y}: ${ours}, in Blender ${letter}`);
@@ -67,6 +74,65 @@ const INK = { color: "#000000", wide: 1 },
   made = (mesh: Thing["pieces"][number]["mesh"]): Thing => ({
     ...{ unit: 1, ink: INK, pieces: [{ name: "it", mesh, look: LOOK }] },
   });
+describe("a thing near the eye", () => {
+  it("is as deep at each of its places as it stands there", () => {
+    // A floor from 100 cm before us to 900, seen from 50 over it.
+    const floor = made(block(200, 0.01, 800)),
+      { fine, wide, x, y, tall, near, spots, piece } = rasterOf(
+        floor,
+        { eye: [0, 50, 500] },
+        2,
+        2,
+      );
+    let told = 0;
+    for (let j = 0; j < tall; j++) {
+      const n = j * wide + Math.floor(-x * fine),
+        down = y + (j + 0.5) / fine;
+      if (piece[n] < 0 || down < -40) continue;
+      told++;
+      // (By the rule of three: the eye's height to what is below it.)
+      const far = (50 * 500) / (50 + down);
+      expect(near[n]).toBeCloseTo(500 - far, -0.5);
+      expect(spots[3 * n + 2]).toBeCloseTo(near[n], 3);
+    }
+    expect(told).toBeGreaterThan(100);
+  });
+});
+describe("a film's lens", () => {
+  it.each([
+    ["wall", { x: 1.7, y: 12, up: 1.75 }, 0, (x: number, z: number) => [x, z]],
+    [
+      "oven",
+      { x: 15, y: 1.5, up: 1.85 },
+      90,
+      (x: number, z: number) => [z, -x],
+    ],
+  ] as const)(
+    "puts a thing where %s puts its place",
+    (looks, eye, front, on) => {
+      const lens = { looks, eye, focal: 3694, middle: { x: 540, y: 880 } },
+        at = { x: 1.6, y: -1, up: 0.2 },
+        seen = throughLens(lens, at, front),
+        // A place of the thing: 40 cm to its right, 90 up, 60 before it.
+        [right, down] = seenIn(seen.view)([40, 90, 60]),
+        [alongRoom, near] = on(0.4, 0.6),
+        place = { x: at.x + alongRoom, y: at.y + near, up: at.up + 0.9 },
+        // (The films' own rule: ep2/kitchen/lens.ts, `lands`.)
+        [far, side] =
+          looks === "wall"
+            ? [eye.y - place.y, place.x - eye.x]
+            : [eye.x - place.x, eye.y - place.y];
+      expect(seen.x + right * seen.dense).toBeCloseTo(
+        540 + (3694 * side) / far,
+        6,
+      );
+      expect(seen.y + down * seen.dense).toBeCloseTo(
+        880 + (3694 * (eye.up - place.up)) / far,
+        6,
+      );
+    },
+  );
+});
 describe("what a thing lies on", () => {
   it("lets a tall block stand on its end, and fall once it leans too far", () => {
     const tall = made(block(10, 30, 10));
