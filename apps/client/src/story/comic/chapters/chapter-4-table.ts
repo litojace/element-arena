@@ -28,14 +28,15 @@ const SEATS: Record<Seat, number> = {
   auralynx: 69.5,
   mystowl: 78.3,
 };
-/** Where each one's mochi is, from its chest as it faces right: on its near
- *  paw, or on the deck before one with wings. */
-const MOCHI_AT: Record<Seat, Pick<ThingInHand, "x" | "up">> = {
+const BETWEEN_PAWS = { x: 12.5, up: -2.5, hugged: true } as const;
+/** Where each one's mochi is, from its chest as it faces right: between its
+ *  paws, on its near one, or on the deck before one with wings. */
+const MOCHI_AT: Record<Seat, Pick<ThingInHand, "x" | "up" | "hugged">> = {
   you: { x: 10, up: -7 },
-  wombolder: { x: 14, up: -10 },
-  tidefin: { x: 10, up: -6 },
-  astrabun: { x: 12, up: -5 },
-  auralynx: { x: 11, up: -5 },
+  wombolder: BETWEEN_PAWS,
+  tidefin: BETWEEN_PAWS,
+  astrabun: BETWEEN_PAWS,
+  auralynx: BETWEEN_PAWS,
   mystowl: { x: 20, up: -19 },
 };
 /** The mochi they were given, and nothing else in those hands. */

@@ -1,9 +1,9 @@
 /**
  * Both paws round something held before the belly (AnimationPose.hugs, a
- * story comic's). From the side the near arm crosses the thing and the far
- * one is behind it: only their turns change. From the front the arms hang
- * from under the torso, so they get pictures of their own that lie over it:
- * grown out of the shoulder, with no edge where they do.
+ * story comic's). An arm over the body gets a picture of its own that grows
+ * out of the shoulder, with no edge where it does: both from the front, where
+ * they hang from under the torso; the near one from the side, where the far
+ * one only turns, behind the thing.
  */
 import type Phaser from "phaser";
 import { artOrigins, artWidths, type RigAsset } from "./assets";
@@ -15,8 +15,9 @@ type Picture = Phaser.GameObjects.Image;
 type Arm = "armL" | "armR";
 const SVG = "data:image/svg+xml;base64,";
 const ARMS: readonly Arm[] = ["armL", "armR"];
-/** An arm from the front, own look or worn. */
-const FRONT_ARM = /^rig-[a-z]+-down-arm[LR](~[a-z0-9-]+){0,2}$/;
+/** An arm that lies over its body, own look or worn. */
+const OVER_BODY =
+  /^rig-[a-z]+-(down-arm[LR]|(left|right)-armR)(-raised)?(~[a-z0-9-]+){0,2}$/;
 
 /** The key of an arm's picture over its own body. */
 export const huggingKey = (key: string) => `${key}~hugging`;
@@ -25,13 +26,13 @@ export const huggingKey = (key: string) => `${key}~hugging`;
 const GROWS = { from: -1, to: 13 } as const;
 /** Radians each arm turns in; how much of its length is seen while it points
  *  at the reader, too. From the side: the near arm, the far one. */
-const TURN = { front: 0.92, near: 0.55, far: 0.62 } as const;
+const TURN = { front: 0.92, near: 0.72, far: 0.8 } as const;
 const SEEN = 0.86;
 
-/** The front arms of `assets`, to lie over their body. */
+/** The arms of `assets` that lie over their body, to grow out of it. */
 export const huggingAssets = (assets: readonly RigAsset[]): RigAsset[] =>
   assets
-    .filter(({ key }) => FRONT_ARM.test(key))
+    .filter(({ key }) => OVER_BODY.test(key))
     .map((a) => {
       const key = huggingKey(a.key);
       artWidths.set(key, a.width);
@@ -64,15 +65,15 @@ export class HuggingArms {
 
   /** Lays both arms round what it holds, or gives them back. */
   show(hugs: boolean, dir: Facing, posed: Record<Arm | "body", Picture>) {
-    if (hugs && (dir === "left" || dir === "right")) {
-      const ahead = dir === "right" ? -1 : 1;
-      posed.armR.rotation = ahead * TURN.near;
-      posed.armL.rotation = ahead * TURN.far;
-    }
+    const side = dir === "left" || dir === "right",
+      ahead = dir === "right" ? -1 : 1;
+    if (hugs && side) posed.armL.rotation = ahead * TURN.far;
     for (const arm of ARMS) {
       const own = posed[arm],
         key = huggingKey(own.texture.key);
-      if (!hugs || dir !== "down" || !this.scene.textures.exists(key)) {
+      const lies =
+        hugs && dir !== "up" && own.visible && this.scene.textures.exists(key);
+      if (!lies) {
         const over = this.pictures.get(arm);
         if (over?.visible) {
           over.setVisible(false);
@@ -82,11 +83,17 @@ export class HuggingArms {
       }
       const over = this.picture(arm, key);
       showTexture(over, key, artOrigins.get(key)!, own.flipX);
-      this.order.seat(over, posed.body);
+      this.order.seat(over, side ? own : posed.body);
+      // (Its own turns too: what is drawn along with it follows it.)
+      own.rotation = side
+        ? ahead * TURN.near
+        : arm === "armR"
+          ? TURN.front
+          : -TURN.front;
       over
         .setPosition(own.x, own.y)
-        .setScale(own.scaleX, 0.5 * SEEN)
-        .setRotation(arm === "armR" ? TURN.front : -TURN.front)
+        .setScale(own.scaleX, side ? own.scaleY : 0.5 * SEEN)
+        .setRotation(own.rotation)
         .setVisible(true);
       own.setAlpha(0);
     }

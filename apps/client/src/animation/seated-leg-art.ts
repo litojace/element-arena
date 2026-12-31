@@ -10,6 +10,7 @@
  *
  * All in the art's own units (two to a rig unit), from the leg's joint.
  */
+import { CHAMPION_OUTLINE } from "../art-outline";
 import type { RigAsset } from "./assets";
 import type { Facing } from "./controller";
 
@@ -62,6 +63,9 @@ const isDressed = (svg: string) => svg.includes("skin-accessory");
 /** Its fur alone, without a line. */
 const unlined = (svg: string) =>
   svg.replace(/stroke="#[^"]+"/g, 'stroke="none"');
+/** After a blur: solid again to its edge and a little past it, or the ground
+ *  would show through the leg there. */
+const SOLID = `<feComponentTransfer><feFuncA type="linear" slope="40"/></feComponentTransfer>`;
 const inkOf = (svg: string) =>
   /<g stroke="([^"]+)"/.exec(svg)?.[1] ?? "#2b2320";
 
@@ -131,13 +135,13 @@ function bare(svg: string, joint: Joint, ahead: 1 | -1, grows?: Grows) {
   return picture(
     box,
     `<defs><clipPath id="leg"><path d="${BARE.fill}" ${at}/></clipPath>` +
-      `<filter id="fur" filterUnits="userSpaceOnUse" x="${joint.x - 30}" y="${joint.y - 12}" width="60" height="50"><feGaussianBlur stdDeviation="2.4"/></filter>` +
+      `<filter id="fur" filterUnits="userSpaceOnUse" x="${joint.x - 30}" y="${joint.y - 12}" width="60" height="50"><feGaussianBlur stdDeviation="2.4"/>${SOLID}</filter>` +
       `<radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="24" cy="6" r="19"><stop offset=".2" stop-color="${ink}" stop-opacity=".22"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></radialGradient>` +
       `<linearGradient id="joins" gradientUnits="userSpaceOnUse" x1="-13" y1="0" x2="-6" y2="0"><stop offset="0" stop-color="${ink}" stop-opacity="0"/><stop offset="1" stop-color="${ink}"/></linearGradient></defs>` +
       (grows ? grown(coat, box, ahead, grows) : coat) +
       `<g ${at}><g clip-path="url(#lines)" ${line} stroke-width="1.9" opacity=".6"><path d="${BARE.toes}"/><path d="${BARE.fold}"/></g>` +
-      `<path d="${BARE.line}" ${line} stroke-width="1.68"/>` +
-      `<rect x="-13" y="-.84" width="36" height="1.68" fill="url(#joins)"/>` +
+      `<path d="${BARE.line}" ${line} stroke-width="${CHAMPION_OUTLINE}"/>` +
+      `<rect x="-13" y="${-CHAMPION_OUTLINE / 2}" width="36" height="${CHAMPION_OUTLINE}" fill="url(#joins)"/>` +
       `<path d="${BARE.swell}" fill="${ink}"/></g>` +
       `<defs><clipPath id="lines"><path d="${BARE.fill}"/></clipPath></defs>`,
   );
@@ -152,13 +156,13 @@ function sole(svg: string, joint: Joint, toes: boolean) {
   return picture(
     box,
     `<defs><clipPath id="sole"><path d="${SOLE}"/></clipPath>` +
-      `<filter id="color" filterUnits="userSpaceOnUse" x="${joint.x - 20}" y="${joint.y - 5}" width="40" height="40"><feGaussianBlur stdDeviation="${blur}"/></filter></defs>` +
+      `<filter id="color" filterUnits="userSpaceOnUse" x="${joint.x - 20}" y="${joint.y - 5}" width="40" height="40"><feGaussianBlur stdDeviation="${blur}"/>${SOLID}</filter></defs>` +
       `<g transform="scale(${BODY})" stroke-linecap="round" stroke-linejoin="round">` +
       `<g clip-path="url(#sole)"><g transform="scale(${spread}) translate(${-joint.x} ${-joint.y - y})"><g filter="url(#color)">${unlined(inside(svg))}</g></g>` +
       (toes && !isDressed(svg)
         ? `<path d="${SOLE_TOES}" fill="none" stroke="${ink}" stroke-width="1.9" opacity=".6"/>`
         : "") +
-      `</g><path d="${SOLE}" fill="none" stroke="${ink}" stroke-width="1.68"/></g>`,
+      `</g><path d="${SOLE}" fill="none" stroke="${ink}" stroke-width="${CHAMPION_OUTLINE}"/></g>`,
   );
 }
 

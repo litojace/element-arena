@@ -8,7 +8,8 @@ import type { Page } from "playwright";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
 
 export const HARNESS = process.env.HARNESS ?? "http://localhost:4179/";
-const STORY = `/@fs${process.cwd()}/apps/client/src/story/comic/`;
+/** The comic's modules as the harness of the checkout in `root` serves them. */
+const storyIn = (root: string) => `/@fs${root}/apps/client/src/story/comic/`;
 
 /** Painted poses, each a PNG with where its rig stands in it (px). */
 export interface Painted {
@@ -24,6 +25,7 @@ export async function paintPoses(
   page: Page,
   orders: readonly PoseOrder[],
   zoom = 4,
+  root = process.cwd(),
 ): Promise<Painted[]> {
   return page.evaluate(
     async ([story, orders, zoom]) => {
@@ -47,7 +49,7 @@ export async function paintPoses(
       game.destroy();
       return painted;
     },
-    [STORY, orders as PoseOrder[], zoom] as const,
+    [storyIn(root), orders as PoseOrder[], zoom] as const,
   );
 }
 
