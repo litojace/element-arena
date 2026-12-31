@@ -111,7 +111,7 @@
 /* The balance, bare: the coin and the number on the top bar with no ink
    pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F; 4 Dec:
    the flat coin "P1" and the number "X2"). The coin is the game's one coin
-   (menu-icons.ts, COIN_ART) with the gear's hard shadow. The number is
+   (menu-icons.ts, COIN_ART) in its own even ring, no shadow. The number is
    Anton, slanted as the Lobby's buttons are, in the coin's gold with a 2 px
    ink outline and the gear's shadow, so it reads on the Lobby's light
    field, the Plaza's grass and its night alike: the outline is the
@@ -122,7 +122,7 @@
    classes outweigh ui/aero.css's glass and its Low graphics rule.) */
 :root[data-ui="poster"] body.hub-active #account-coins > .coin-chip {
   gap: 8px;
-  /* No pill to pad: only the coin's shadow and the number's edge. */
+  /* No pill to pad: only the number's edge. */
   padding: 0 6px;
   border: 0;
   background: none;
@@ -141,7 +141,6 @@
   width: 32px;
   height: 32px;
   overflow: visible;
-  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
 }
 :root[data-ui="poster"] body.hub-active #account-coins .coin-chip b {
   display: inline-block;
