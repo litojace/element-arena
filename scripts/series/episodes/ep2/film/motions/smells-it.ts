@@ -144,9 +144,10 @@ const rages: Motion = {
 /** (From where its nose led it in 44, past the bag and the cake before them;
  *  behind its lids, as it lands, it turns back to them.) */
 const LEAPS_UP = {
-  ...{ from: { x: 4.82, y: 1.2, up: 0 }, lands: 0.34, high: 0.42 },
-  // (Near enough to the edge to lay its spoon down there.)
-  onto: { x: 3.76, y: 0.23, up: BENCH.tall },
+  ...{ from: { x: 4.9, y: 1.22, up: 0 }, lands: 0.34, high: 0.42 },
+  // (Before the small cake's middle, so that its spoon stays on our side of the
+  // cake from the leap until it lies there.)
+  onto: { x: 3.87, y: 0.23, up: BENCH.tall },
   turns: 0.38,
 } as const;
 /** Behind the bag, whose rim hides its paw in there; then a step aside, to its
@@ -183,7 +184,7 @@ function eatsAt(t: number): Place {
   const { goes, there, out, aside, hops, home } = EATS,
     { from, onto, lands } = LEAPS_UP;
   if (t < lands) {
-    const k = clamp((t + 0.03) / lands);
+    const k = clamp((t + 0.02) / (lands + 0.02));
     return {
       x: mix(from.x, onto.x, k),
       y: mix(from.y, onto.y, k),
