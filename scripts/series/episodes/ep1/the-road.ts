@@ -12,7 +12,7 @@ export const ROOT_X = 2240;
 export const CAUGHT_X = ROOT_X - 20;
 /** The stump's foot, by the road's far edge, where the day ends: so far to the
  *  right that no root of it sticks out at Pyranda's other hip as he stands. */
-export const STUMP = { x: 1762, y: 690 } as const;
+export const STUMP = { x: 1749, y: 690 } as const;
 /** Mossloth's whole day: before its first step, after it, after its second. */
 export const MOSSLOTH_AT = { first: 1342, then: 1370, second: 1398 } as const;
 /** Where slow time meets the box, over Mossloth: its foot. */
