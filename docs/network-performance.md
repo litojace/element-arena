@@ -3297,22 +3297,29 @@ guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
 
-**Read again for the 2.0 pets (31 Dec 2026).** CI's Chromium (141) read 667 →
-861 and 670 → 847 MB for them, where nine earlier runs of version 1's grew 34
-to 110 MB. Why CI read more is not known. In Chromium 159 the two casts hold
-the same (three runs each, the second dozen pets):
+**Read again for the 2.0 pets (31 Dec 2026).** CI's Chromium (141, the
+headless shell) read 667 → 861 and 670 → 847 MB for them, where nine earlier
+runs of version 1's grew 34 to 110 MB. Why it read more is not known. In
+Chromium 159 here the two casts hold the same, the second dozen pets grew by:
 
-| Chromium 159                       | Version 1's grew | 2.0's grew |
-| ---------------------------------- | ---------------- | ---------- |
-| canvases in memory                 | 99 to 127 MB     | 116 to 121 |
-| canvases on the GPU                | 211 to 268 MB    | 241 to 277 |
-| in memory, without `finishDrawing` | 641 MB           | 650 MB     |
+| Chromium 159                                 | Version 1's   | 2.0's         |
+| -------------------------------------------- | ------------- | ------------- |
+| whole Chromium, canvases in memory           | 99 to 139 MB  | 112 to 131 MB |
+| the same, `finishDrawing` undone             | 641 to 655 MB | 650 to 691 MB |
+| headless shell, canvases on its emulated GPU | 211 to 268 MB | 241 to 277 MB |
 
-(In memory the reading stops as soon as it is under the limit.) A GPU keeps
-a store of its own to draw with, for either cast, so one reading soon after
-painting says little. The test now warms up with a dozen pets, waits for
-memory to fall, measures the next dozen by process, and prints version 1's
-numbers beside 2.0's. The limit is the same.
+In the headless shell undoing `finishDrawing` changes nothing, even with
+canvases in memory: a test there can't see the fault, and what grows is the
+GPU's own store. So the reading that is judged runs in the whole Chromium with
+canvases in memory, after a first dozen pets and once memory has fallen, at
+the same limit as before. The log also has version 1's pets, both casts in the
+usual browser, and a reading with the sheets kept on purpose, which says
+whether that machine's browser would show the fault at all.
+
+The 2.0 pets' parts themselves are bigger, 125 MB against 86 MB for every pet
+at 3.2 px a unit (all 67 at once, which no screen does). It is their art, not
+empty room: they draw on 69% of their boxes, version 1's on 71%. The coats,
+hats and what is on their backs are larger.
 
 ## The same fight on two builds (25 Dec 2026)
 

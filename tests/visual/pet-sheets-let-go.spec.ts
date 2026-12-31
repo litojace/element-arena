@@ -14,6 +14,13 @@ import {
 // on. Chrome tries experiments on some of its players, and Playwright turns
 // them all off, so this test starts a browser of its own that has them
 // (docs/network-performance.md, "A part kept its whole sheet").
+//
+// The reading that is judged has its canvases in memory, in the whole
+// Chromium: only there do kept sheets show. Chromium 159, 31 Dec 2026, the
+// second dozen pets, version 1's / 2.0's: in memory they grew 99-139 /
+// 116-131 MB, with their sheets kept 641-655 / 650-658 MB. In the headless
+// shell, which draws canvases on an emulated GPU as CI's does, they grew
+// 211-268 / 241-277 MB with the sheets kept or not: its GPU's own store.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => "/@fs" + resolve(here, "../../apps/client/src", p);
@@ -65,22 +72,44 @@ async function leastHeld(browser: Browser, page: Page, ms: number, enough = 0) {
   return { mb: least, note: `${parts.join(", ")}; ${seconds} s` };
 }
 
+/** How a reading is taken. */
+interface Way {
+  cast: PetCast;
+  /** What it is, for the log. */
+  name: string;
+  /** Canvases in memory, where kept sheets show, or as the browser has them. */
+  inMemory: boolean;
+  /** Undo finishDrawing on purpose: the parts keep their sheets. */
+  keepSheets?: boolean;
+  /** How long the memory may take to fall (ms). */
+  patience: number;
+}
+
 /**
- * Paint two dozen pets of a cast in a browser of their own, and say what it
- * holds after each. What the browser keeps once to draw with (a GPU's own
- * store fills over the first dozen, for either cast) is not what is asked:
- * sheets that were kept would come again with every dozen, so the second is
- * the one that counts.
+ * Paint two dozen pets in a browser of their own, and say what it holds after
+ * each. What the browser keeps once to draw with (a GPU's own store fills
+ * over the first dozen, for either cast) is not what is asked: sheets that
+ * were kept would come again with every dozen, so the second is the one that
+ * counts.
  */
 async function paintTwoDozen(
-  cast: PetCast,
   launch: () => Promise<Browser>,
   baseURL: string | undefined,
-  { inMemory, patience }: { inMemory: boolean; patience: number },
+  { cast, name, inMemory, keepSheets, patience }: Way,
 ) {
   const browser = await launch();
   const page = await browser.newPage({ baseURL });
   if (inMemory) await canvasesInMemory(page);
+  if (keepSheets)
+    await page.addInitScript(() => {
+      // finishDrawing's own draw, each part into one pixel, does nothing.
+      const { prototype } = CanvasRenderingContext2D;
+      const draw = prototype.drawImage as (...args: unknown[]) => void;
+      prototype.drawImage = function (this: unknown, ...args: unknown[]) {
+        if (args.length === 5 && args[3] === 1 && args[4] === 1) return;
+        draw.apply(this, args);
+      } as typeof prototype.drawImage;
+    });
   await page.addInitScript(
     (cast) => ((window as { __petCast?: PetCast }).__petCast = cast),
     cast,
@@ -118,7 +147,7 @@ async function paintTwoDozen(
   const after = await leastHeld(browser, page, patience, before.mb + room);
   await browser.close();
   const line =
-    `${cast}, canvases ${inMemory ? "in memory" : "as the browser has them"}, 12 pets: parts ${parts.toFixed(0)} MB, memory ` +
+    `${cast}, ${name}, 12 pets: parts ${parts.toFixed(0)} MB, memory ` +
     `${before.mb.toFixed(0)} → ${after.mb.toFixed(0)} MB ` +
     `(${before.note} → ${after.note}); the 12 before them, read at once: ` +
     `${start.mb.toFixed(0)} → ${first.mb.toFixed(0)} MB ` +
@@ -133,32 +162,48 @@ test("a painted pet keeps its parts, never the sheets they were cut from", async
   baseURL,
 }, info) => {
   test.skip(process.platform !== "linux", "reads /proc");
-  // Four browsers, each up to a minute of waiting beside its painting.
-  test.setTimeout(600_000);
-  const launch = () =>
+  // Five browsers, each up to a minute of waiting beside its painting.
+  test.setTimeout(900_000);
+  const launch = (whole: boolean) => () =>
     playwright.chromium.launch({
       ...launchOptions,
+      // The whole Chromium, not the headless shell Playwright takes for it:
+      // in the shell (159) keeping the sheets on purpose changes nothing.
+      ...(whole && !launchOptions.executablePath
+        ? { channel: "chromium" }
+        : {}),
       ignoreDefaultArgs: ["--disable-field-trial-config"],
     });
-  const measure = async (
-    cast: PetCast,
-    inMemory: boolean,
-    patience: number,
-  ) => {
-    const read = await paintTwoDozen(cast, launch, baseURL, {
-      inMemory,
-      patience,
-    });
+  const measure = async (way: Way) => {
+    const read = await paintTwoDozen(launch(way.inMemory), baseURL, way);
     info.annotations.push({ type: "memory", description: read.line });
     return read;
   };
-  // Only measured, to compare with on the same machine: version 1's pets, and
-  // both casts where the browser draws canvases as it likes.
-  const lines = [
-    (await measure("classic", true, 15_000)).line,
-    (await measure("classic", false, 15_000)).line,
-    (await measure("new", false, 15_000)).line,
+  // Only measured, for the log: version 1's pets on the same machine, both
+  // casts where the browser draws canvases as it likes, and what this
+  // browser reads when the sheets are kept on purpose.
+  const cast = PET_CAST.sproutling;
+  const memory = { name: "canvases in memory", inMemory: true };
+  const usual = { name: "the usual browser", inMemory: false };
+  const patience = 15_000;
+  const others = [
+    await measure({ ...memory, cast: "classic", patience }),
+    await measure({ ...usual, cast: "classic", patience }),
+    await measure({ ...usual, cast: "new", patience }),
+    await measure({
+      ...memory,
+      name: "sheets kept on purpose",
+      cast,
+      patience,
+      keepSheets: true,
+    }),
   ];
-  const { grew, room, line } = await measure(PET_CAST.sproutling, true, 45_000);
-  expect(grew, [line, ...lines].join("\n")).toBeLessThan(room);
+  const { grew, room, line } = await measure({
+    ...memory,
+    cast,
+    patience: 45_000,
+  });
+  expect(grew, [line, ...others.map((o) => o.line)].join("\n")).toBeLessThan(
+    room,
+  );
 });
