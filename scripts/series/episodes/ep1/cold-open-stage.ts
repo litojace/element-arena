@@ -64,6 +64,9 @@ function flung(t: number): Placed {
       both(flungOut(flails(t)), flungOut(-flails(t))),
       leaves(t),
     ),
+    // (His paw was before the box, his feet on the letters: he comes off them,
+    //  and is before both until he is away.)
+    before: true,
     tail: movedTail(COLD_OPEN_TAILS.voltkit, t),
   };
 }

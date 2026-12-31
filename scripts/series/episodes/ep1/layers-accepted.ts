@@ -8,8 +8,8 @@ const TUMBLES = "he goes head over heels: all of him changes his view";
 
 export const LAYERS_ACCEPTED: readonly AcceptedChange[] = [
   {
-    ...{ at: 2.8, who: "voltkit", limbs: ["armL", "armR"], most: 2500 },
-    why: "the box throws him off: the jolt is meant",
+    ...{ at: 2.8, who: "voltkit", limbs: ["armL", "armR"], most: 2900 },
+    why: "the box throws him off; both arms go into his body as before",
   },
   {
     ...{ at: 32.93, who: "voltkit", limbs: ["armL", "armR"], most: 1200 },
