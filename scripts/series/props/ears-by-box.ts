@@ -103,7 +103,9 @@ export function drawEar(studio: Studio, p: Placed, ear: MovedEar) {
  *  side, the far one smaller the more that is one. */
 function drawRoundEar(studio: Studio, p: Placed, ear: MovedEar, head: number) {
   const { c } = studio,
-    { drawEar: draw, earsUnit, farEar } = roundArtOf(p.id),
+    { earByBox } = roundArtOf(p.id);
+  if (!earByBox) throw new Error(`${p.id} has no ear beside a box`);
+  const { draw, unit: earsUnit, far: farEar } = earByBox,
     look = { k: Math.abs(head), mirrored: head > 0 },
     // (The one on the side it turns to is the far one.)
     isFar = Math.sign(ear.at.x) === Math.sign(head),

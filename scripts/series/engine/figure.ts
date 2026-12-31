@@ -325,7 +325,7 @@ export function drawFigure(
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
   if (p.round) {
-    drawRoundFigure(studio, arms, p, p.round);
+    drawRoundFigure(studio, arms, p, p.round, hugs);
     if (studio.subjects) markSubjects(studio, p);
     c.restore();
     studio.built?.push({ p, view: c.getTransform() });

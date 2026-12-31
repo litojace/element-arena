@@ -28,8 +28,10 @@ export function bagAt(studio: Studio, p: Placed): Point & { turn: number } {
     body = studio.figures.joint(p.id, "body"),
     // (From the front it is in the middle, and lower: under both shoulders.)
     facing = studio.figures.facing(p.id),
-    ahead = { left: -1, right: 1, down: 0, up: 0 }[facing],
-    lower = facing === "down" ? FRONT_LOWER : 0;
+    ahead = p.round
+      ? p.round.chest
+      : { left: -1, right: 1, down: 0, up: 0 }[facing],
+    lower = facing === "down" ? FRONT_LOWER * (1 - Math.abs(ahead)) : 0;
   const held = {
     x: p.x + (body.x + ahead * holds.x) * s,
     y: p.y + (body.y + holds.y + lower) * s,

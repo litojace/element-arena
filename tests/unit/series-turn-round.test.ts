@@ -22,6 +22,8 @@ vi.stubGlobal(
 );
 const { VOLTKITS_SHAPES } =
   await import("../../scripts/series/props/round-voltkit");
+const { PYRANDAS_SHAPES, PYRANDAS_EAR } =
+  await import("../../scripts/series/props/round-pyranda");
 const { gaitAt, gaitRound, runOver } =
   await import("../../scripts/series/engine/gait");
 
@@ -48,21 +50,28 @@ describe("a figure that turns round in space", () => {
   /** Told in other pieces than the game's, so that its front and its side can
    *  be one line. */
   const RETOLD = {
-    front: ["head", "muzzle"],
+    front: ["head", "muzzle", "nearCheek"],
     side: ["muzzle"],
   };
   it.each([
-    ["front", "down"],
-    ["side", "left"],
-  ] as const)("has the game's own lines from the %s", (way, view) => {
-    const game = lines(
-      creatureSvg("voltkit", view, undefined, undefined, "happy"),
-    );
-    for (const [name, shape] of Object.entries(VOLTKITS_SHAPES)) {
+    ["voltkit", VOLTKITS_SHAPES, "front", "down"],
+    ["voltkit", VOLTKITS_SHAPES, "side", "left"],
+    ["pyranda", PYRANDAS_SHAPES, "front", "down"],
+    ["pyranda", PYRANDAS_SHAPES, "side", "left"],
+  ] as const)("%s has the game's own lines, %#", (id, shapes, way, view) => {
+    // (Voltkit turns round with a smile, Pyranda startled.)
+    const mood = id === "voltkit" ? "happy" : "surprised",
+      game = lines(creatureSvg(id, view, undefined, undefined, mood));
+    for (const [name, shape] of Object.entries(shapes)) {
       const line = (shape as { front: string; side?: string })[way];
       if (!line || RETOLD[way].includes(name)) continue;
-      expect(game, `its ${name} from the ${way}`).toContain(spelled(line));
+      expect(game, `${id}'s ${name} from the ${way}`).toContain(spelled(line));
     }
+  });
+  it("Pyranda has the game's own ears", () => {
+    const game = lines(creatureSvg("pyranda", "down"));
+    for (const line of Object.values(PYRANDAS_EAR))
+      expect(game).toContain(spelled(line));
   });
   it("begins and ends as the game draws it", () => {
     const { head, scarf } = VOLTKITS_SHAPES;

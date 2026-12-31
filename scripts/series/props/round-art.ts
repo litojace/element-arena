@@ -1,8 +1,9 @@
 /** What a champion's drawing needs for it to turn round in space
  *  (props/round-figure.ts): each part of it from any way between its front and
- *  its side. `round-voltkit.ts` is the first; another one adds its own. */
+ *  its side. One more adds its own `round-….ts` to the list below. */
 import type { CharacterId } from "@arena/shared";
 import type { Point } from "../engine/arms";
+import { ROUND_PYRANDA } from "./round-pyranda";
 import { ROUND_VOLTKIT } from "./round-voltkit";
 
 /** Which way a part looks. */
@@ -15,30 +16,41 @@ export interface Look {
   hips?: number;
 }
 type DrawPart = (c: CanvasRenderingContext2D, look: Look) => void;
+/** A part that not every one has, and where the rig turns it, seen from the
+ *  front, in the finished picture. */
+interface Worn {
+  draw: DrawPart;
+  joint: Point;
+}
 export interface RoundArt {
-  /** In the finished picture's art units: with its eyes and its mouth. */
-  drawHead: DrawPart;
-  drawGoggles: DrawPart;
-  /** About its own middle. */
-  drawEar: DrawPart;
+  /** In the finished picture's art units: with its eyes and its mouth, and
+   *  over its ears if it has them there. */
+  drawHead(c: CanvasRenderingContext2D, look: Look, moved: MovedHead): void;
   /** In the body's own art units. */
   drawBody: DrawPart;
-  drawScarf: DrawPart;
-  /** One wing, to the right of its root at (0, 0). */
-  drawWing(c: CanvasRenderingContext2D): void;
-  /** Where the rig turns each, seen from the front, in the finished picture. */
   headsJoint: Point;
-  gogglesJoint: Point;
-  scarfsJoint: Point;
-  wingsJoint: Point;
-  /** A wing's root: how far out from its back's middle, and how high. */
-  wingsRoot: { out: number; y: number };
-  /** How large an ear's own units are in the finished picture, and the far one
-   *  against the near one. */
-  earsUnit: number;
-  farEar: number;
+  goggles?: Worn;
+  /** In the body's own art units. */
+  scarf?: Worn;
+  wings?: {
+    /** One wing, to the right of its root at (0, 0). */
+    draw(c: CanvasRenderingContext2D): void;
+    joint: Point;
+    /** A wing's root: how far out from its back's middle, and how high. */
+    root: { out: number; y: number };
+  };
+  /** An ear beside a box on its head (ears-by-box.ts), about its own middle:
+   *  how large its units are in the finished picture, and the far one against
+   *  the near one. */
+  earByBox?: { draw: DrawPart; unit: number; far: number };
+}
+/** What moves on a head just now, beside its turn. */
+export interface MovedHead {
+  /** Its ears against it, in radians, as the picture shows them. */
+  ears: number;
 }
 const ROUND: Partial<Record<CharacterId, RoundArt>> = {
+  pyranda: ROUND_PYRANDA,
   voltkit: ROUND_VOLTKIT,
 };
 export function roundArtOf(id: CharacterId): RoundArt {

@@ -14,6 +14,8 @@ import {
   type Point,
 } from "../engine/arms";
 import { markLimb } from "../engine/figure-ends";
+import { grown } from "../engine/front-arms";
+import { shadeOnBag } from "../engine/holding";
 import { bendLeg, type LegPose } from "../engine/legs";
 import { liesWhen, type DrawnLimb } from "../engine/limb-roots";
 import { onTorso } from "../engine/on-torso";
@@ -22,8 +24,9 @@ import { ART_IN_RIG } from "../engine/rig-size";
 import { BONES, SHOULDERS, type Bones } from "../engine/skeleton";
 import type { Placed } from "../engine/stage";
 import { BODY_ART_IN_RIG, type Studio } from "../engine/studio";
-import { ease, mix } from "../engine/time";
+import { mix } from "../engine/time";
 import { goesRound, type TurnedParts } from "../engine/turn-round";
+import { torsoSide } from "../engine/torso-side";
 import { drawWithin, type Draw } from "../engine/within";
 import type { Arms } from "./arms";
 import { drawEarsByBox } from "./ears-by-box";
@@ -85,16 +88,22 @@ function aimed(c: CanvasRenderingContext2D, look: Look, draw: () => void) {
 }
 export function drawRoundHead(studio: Studio, p: Placed, round: GoesRound) {
   const art = roundArtOf(p.id),
-    look = lookOf(round.head);
+    look = lookOf(round.head),
+    { figures } = studio,
+    moved = {
+      ears:
+        figures.joint(p.id, "earFar").turn - figures.joint(p.id, "head").turn,
+    };
   atPart(studio, p, "head", art.headsJoint, () =>
-    aimed(studio.c, look, () => art.drawHead(studio.c, look)),
+    aimed(studio.c, look, () => art.drawHead(studio.c, look, moved)),
   );
 }
 export function drawRoundGoggles(studio: Studio, p: Placed, round: GoesRound) {
-  const art = roundArtOf(p.id),
+  const { goggles } = roundArtOf(p.id),
     look = lookOf(round.head);
-  atPart(studio, p, "flame", art.gogglesJoint, () =>
-    aimed(studio.c, look, () => art.drawGoggles(studio.c, look)),
+  if (!goggles) return;
+  atPart(studio, p, "flame", goggles.joint, () =>
+    aimed(studio.c, look, () => goggles.draw(studio.c, look)),
   );
 }
 
@@ -109,8 +118,11 @@ interface RoundArm {
  *  hangs a little then, it doesn't vanish behind its paw. */
 const SHOULDERS_ROUND = 34,
   HANGS = 0.36;
-/** From there on it is over its body: all of it, from its shoulder. */
-const COMES_NEAR = 0.2;
+/** From there on it is over its body: all of it, from its shoulder. Of the two
+ *  round a bag the far one is there from the front on, until it goes behind
+ *  that. */
+const COMES_NEAR = 0.2,
+  GOES_BEHIND = 0.2;
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
 /** The one on that side of the picture, seen from the front. */
 function armGoingRound(
@@ -160,10 +172,18 @@ function armGoingRound(
   };
   const from = placeOf(studio, p, onTorso(figures, id, at)),
     elbow = bone(from, front.upper, there.upper, upper),
-    paw = bone(elbow, front.fore, there.fore, fore, isNear ? HANGS : 0);
+    paw = bone(
+      elbow,
+      front.fore,
+      there.fore,
+      fore,
+      isNear && !p.holds?.hugged ? HANGS : 0,
+    );
   return {
     arm,
-    near: isNear && k > COMES_NEAR,
+    near: p.holds?.hugged
+      ? isNear || k < GOES_BEHIND
+      : isNear && k > COMES_NEAR,
     bent: {
       ...{ who: id, from, elbow, paw, size },
       wide: 2 * half * unit,
@@ -180,26 +200,51 @@ const BAND = [
   [140, 220],
   [60, 220],
 ] as const;
-/** On our side of its body: over it, and over the end of its scarf, but its
- *  shoulder under that scarf's band. */
+/** On our side of its body: over it, and over the end of its scarf or what it
+ *  hugs, but its shoulder under that scarf's band. */
 function drawNearArm(
   studio: Studio,
   arms: Arms,
   p: Placed,
   { bent }: RoundArm,
   look: Look,
-  over?: Draw,
+  over?: { draw: Draw; band?: boolean },
 ) {
   const lean = studio.figures.joint(p.id, "body").turn + (p.turn ?? 0),
     lay = (inked: boolean) => (on: CanvasRenderingContext2D) =>
       arms.draw(on, bent, { at: "side", lies: "across", lean, inked });
   const { c } = studio;
   c.save();
-  if (over) c.clip(underBand(studio, p, look));
+  if (over?.band) c.clip(underBand(studio, p, look));
   // (All of it again: of the scarf's edge below it no hair is left.)
   drawWithin(c, lay(false));
-  if (over) drawWithin(c, lay(true), over);
+  if (over) drawWithin(c, lay(true), over.draw);
   c.restore();
+}
+/** Nearly from the front both arms fold in round what it hugs, as they do from
+ *  there (engine/front-arms.ts): the forearm is over that, its crook in the
+ *  torso's side. */
+function drawFoldedIn(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  { arm, bent }: RoundArm,
+  over: Draw,
+) {
+  const { c } = studio,
+    lean = studio.figures.joint(p.id, "body").turn + (p.turn ?? 0),
+    lay = (only: "forearm" | "crook") => (on: CanvasRenderingContext2D) =>
+      arms.draw(on, bent, {
+        ...{
+          at: arm === "armL" ? "left" : "right",
+          lies: "behind",
+          lean,
+          only,
+        },
+        side: torsoSide(studio, p, arm, "armpit"),
+      });
+  drawWithin(c, lay("forearm"), (on) => grown(on, () => over(on)));
+  lay("crook")(c);
 }
 function underBand(studio: Studio, p: Placed, { mirrored }: Look) {
   const under = new Path2D();
@@ -218,23 +263,24 @@ function underBand(studio: Studio, p: Placed, { mirrored }: Look) {
 /** A wing that points toward us, or away, is seen shorter. */
 const WING_THIN = 0.3;
 function drawWings(studio: Studio, p: Placed, round: GoesRound) {
-  const art = roundArtOf(p.id),
-    { c } = studio,
+  const { wings } = roundArtOf(p.id);
+  if (!wings) return;
+  const { c } = studio,
     { k, mirrored } = lookOf(round.chest),
-    { out, y } = art.wingsRoot,
+    { out, y } = wings.root,
     // From the body's own art units to the finished picture's.
     unit = BODY_ART_IN_RIG / ART_IN_RIG,
     top = 172 + (y - 172) * unit;
   // The far one goes behind its back to where the near one is.
   for (const side of [-1, 1] as const)
-    atPart(studio, p, "wings", art.wingsJoint, () =>
+    atPart(studio, p, "wings", wings.joint, () =>
       aimed(c, { k, mirrored }, () => {
         const spread =
           side > 0 ? 1 - WING_THIN * Math.sin(Math.PI * k) : mix(-1, 1, k);
         if (Math.abs(spread) < 0.02) return;
         c.translate(100 + (side > 0 ? out : mix(-out, out, k)) * unit, top);
         c.scale(spread * unit, unit);
-        art.drawWing(c);
+        wings.draw(c);
       }),
     );
 }
@@ -283,6 +329,8 @@ export function drawRoundFigure(
   arms: Arms,
   p: Placed,
   round: GoesRound,
+  /** Draws what it hugs, under its arms (engine/holding.ts). */
+  hugs?: Draw,
 ) {
   const { c, figures } = studio,
     art = roundArtOf(p.id),
@@ -297,12 +345,15 @@ export function drawRoundFigure(
         () => aimed(on, chest, () => art.drawBody(on, { ...chest, hips })),
         on,
       ),
-    drawsScarf: Draw = (on) =>
-      atPart({ ...studio, c: on }, p, "scarf", art.scarfsJoint, () => {
-        const unit = BODY_ART_IN_RIG / ART_IN_RIG;
-        on.transform(unit, 0, 0, unit, 100 * (1 - unit), 172 * (1 - unit));
-        aimed(on, chest, () => art.drawScarf(on, chest));
-      });
+    { scarf } = art,
+    drawsScarf =
+      scarf &&
+      ((on: CanvasRenderingContext2D) =>
+        atPart({ ...studio, c: on }, p, "scarf", scarf.joint, () => {
+          const unit = BODY_ART_IN_RIG / ART_IN_RIG;
+          on.transform(unit, 0, 0, unit, 100 * (1 - unit), 172 * (1 - unit));
+          aimed(on, chest, () => scarf.draw(on, chest));
+        }));
   const lean = figures.joint(p.id, "body").turn + (p.turn ?? 0),
     both = ([-1, 1] as const).map((side) =>
       armGoingRound(studio, p, round, side),
@@ -321,9 +372,27 @@ export function drawRoundFigure(
     if (pose.near && (pose.sinks ?? 0) < 1)
       drawLeg(studio, p, pose, drawsTorso);
   const near = both.filter((it) => it.near);
-  for (const it of near) drawNearArm(studio, arms, p, it, chest);
-  drawsScarf(c);
-  for (const it of near) drawNearArm(studio, arms, p, it, chest, drawsScarf);
+  if (hugs) {
+    hugs(c);
+    for (const { bent } of near) shadeOnBag(studio, p, bent);
+  }
+  if (hugs && near.length > 1)
+    for (const it of near)
+      drawFoldedIn(studio, arms, p, it, (on) => {
+        drawsTorso(on);
+        hugs(on);
+      });
+  else
+    for (const it of near)
+      drawNearArm(studio, arms, p, it, chest, hugs && { draw: hugs });
+  if (drawsScarf) {
+    drawsScarf(c);
+    for (const it of near)
+      drawNearArm(studio, arms, p, it, chest, {
+        draw: drawsScarf,
+        band: true,
+      });
+  }
   drawRoundHead(studio, p, round);
   drawRoundGoggles(studio, p, round);
 }

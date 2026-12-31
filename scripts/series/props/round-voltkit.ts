@@ -5,15 +5,34 @@
  * together), and what each is painted with. The pen is mirrored for its right
  * side, but not the light: that stays on the viewer's left from the front.
  */
-import { CHAMPION_OUTLINE } from "../../../apps/client/src/art-outline";
-import { mix } from "../engine/time";
 import {
   lineBetween,
   ovalBetween,
   type TurnedLine,
   type TurnedOval,
 } from "../engine/turn-round";
+import { INSIDE, TONGUE } from "../engine/talking-heads";
 import type { Look, RoundArt } from "./round-art";
+import {
+  along,
+  ball,
+  drawInk,
+  inItsHead,
+  leaning,
+  ovalOf,
+  pathOf,
+  type Pen,
+  type Stops,
+} from "./round-pen";
+import {
+  drawBlush,
+  drawPlushBody,
+  drawPlushHead,
+  FACE,
+  PLUSH_SHAPES,
+  SKULL,
+  type PlushFur,
+} from "./round-plush";
 
 const INK = "#64431b",
   DARK = "#1b1636",
@@ -21,7 +40,6 @@ const INK = "#64431b",
   DEEP = "#d7a83c",
   SPARK = "#7ff3ff",
   CLOTH = "#27a5c9";
-type Stops = readonly (readonly [at: number, color: string])[];
 const COAT: Stops = [
     [0, "#ffefbd"],
     [0.3, "#ffd871"],
@@ -53,19 +71,12 @@ const COAT: Stops = [
     [1, "#ffd968"],
   ];
 
-/** How round its skull, its face before it, and its body are. */
-const SKULL = 43,
-  FACE = 53,
-  MUZZLE = 62,
-  BODY = 34;
+const FUR: PlushFur = { coat: COAT, deep: DEEP, belly: PALE, ink: INK };
+
+/** How round its muzzle is. */
+const MUZZLE = 62;
 export const VOLTKITS_SHAPES = {
-  /** (The front's cheek is told in two pieces: from the side a muzzle comes
-   *  out there.) */
-  head: {
-    front:
-      "M100 54Q125 54 136 70Q143 80 143 92Q143 108 129 117Q117 124 100 124Q83 124 71 117Q64 112.5 60.5 106.25Q57 100 57 92Q57 80 64 70Q75 54 100 54Z",
-    side: "M100 54Q122 54 133 70Q140 80 139 93Q138 108 125 116Q113 123 96 123Q78 123 66 118Q54 115 52 107Q51 101 57 97Q56 82 65 70Q77 54 100 54Z",
-  },
+  ...PLUSH_SHAPES,
   stripe: { front: "M96 50L104 50L102.6 84Q100 89 97.4 84Z", round: SKULL },
   /** (From the side its other half is out of sight.) */
   muzzle: {
@@ -89,11 +100,6 @@ export const VOLTKITS_SHAPES = {
   strap: {
     front: "M62 72Q100 56 138 72L141 81Q100 65 59 81Z",
     side: "M61 74Q98 62 138 79L139.5 89Q98 72 58 84Z",
-  },
-  body: {
-    front:
-      "M100 112Q120 112 127 128Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 73 128Q80 112 100 112Z",
-    side: "M100 112Q117 112 125 127Q131 141 127 154Q121 168 101 168Q80 168 75 154Q72 141 76 128Q83 112 100 112Z",
   },
   scarf: {
     front:
@@ -129,76 +135,10 @@ export const VOLTKITS_OVALS = {
     side: [69, 71, 9.4, 9.4],
     round: SKULL,
   },
-  belly: { front: [100, 151, 22, 21], side: [80, 149, 16, 22], round: BODY },
 } as const satisfies Record<string, TurnedOval>;
 
-type Pen = CanvasRenderingContext2D;
-const pathOf = (line: TurnedLine, k: number) =>
-  new Path2D(lineBetween(line, k));
-function ovalOf(shape: TurnedOval, k: number) {
-  const it = ovalBetween(shape, k),
-    path = new Path2D();
-  path.ellipse(it.x, it.y, it.rx, it.ry, 0, 0, Math.PI * 2);
-  return { ...it, path };
-}
-function filled(gradient: CanvasGradient, stops: Stops) {
-  for (const [at, color] of stops) gradient.addColorStop(at, color);
-  return gradient;
-}
-const ball = (c: Pen, x: number, y: number, r: number, stops: Stops) =>
-  filled(c.createRadialGradient(x, y, 0, x, y, r), stops);
-const along = (
-  c: Pen,
-  [x1, y1, x2, y2]: readonly [number, number, number, number],
-  stops: Stops,
-) => filled(c.createLinearGradient(x1, y1, x2, y2), stops);
-/** Fur or light that thins to nothing: `much` of it in the middle. */
-const glow = (color: string, much: number, half: number): Stops => {
-  const at = (alpha: number) =>
-    color +
-    Math.round(alpha * 255)
-      .toString(16)
-      .padStart(2, "0");
-  return [
-    [0, at(much)],
-    [0.5, at(half)],
-    [1, at(0)],
-  ];
-};
-function inked(
-  c: Pen,
-  path: Path2D,
-  wide: number = CHAMPION_OUTLINE,
-  ink = INK,
-) {
-  c.strokeStyle = ink;
-  c.lineWidth = wide;
-  c.lineJoin = c.lineCap = "round";
-  c.stroke(path);
-}
-/** `front` as the viewer sees it, with the pen mirrored or not; `side` goes
- *  with the pen. */
-const seen = ({ k, mirrored }: Look, front: number, side: number) =>
-  mix(mirrored ? 200 - front : front, side, k);
-/** The same of something that is so far off the middle of its own shape. */
-const leaning = ({ k, mirrored }: Look, front: number, side: number) =>
-  mix(mirrored ? -front : front, side, k);
-/** Its head is drawn a size larger than the shapes here, and from the side a
- *  little longer. */
-function inItsHead(c: Pen, { k }: Look, draw: () => void) {
-  c.save();
-  c.translate(100, 0);
-  c.scale(mix(1, 1.08, k), 1);
-  c.translate(-100, 0);
-  c.transform(1.17, 0, 0, 1.17, -17, -20.06);
-  draw();
-  c.restore();
-}
-const SHADE = new Map([
-  ["chin", "M44 108Q100 142 156 108V134H44Z"],
-  ["neck", "M50 98H150V136H50Z"],
-]);
-const shade = (which: string) => new Path2D(SHADE.get(which));
+const inked = (c: Pen, path: Path2D, wide?: number, ink = INK) =>
+  drawInk(c, path, ink, wide);
 
 /** An eye this much narrower than it is lies along the edge: only a hair of it
  *  would be left. */
@@ -215,64 +155,41 @@ function drawEyes(c: Pen, k: number) {
     if (left > EDGE_ON) inked(c, pathOf(eye, k), 4.2 * Math.sqrt(left), DARK);
   }
 }
-function drawHead(c: Pen, look: Look) {
-  const { k } = look,
-    skull = pathOf(VOLTKITS_SHAPES.head, k);
-  inItsHead(c, look, () => {
-    c.fillStyle = ball(c, seen(look, 88.96, 84.96), 67, 74.52, COAT);
-    c.fill(skull);
-    c.save();
-    c.clip(skull);
-    c.globalAlpha = 0.28;
-    c.fillStyle = DEEP;
-    c.fill(shade("chin"));
-    c.globalAlpha = 0.62;
-    c.fillStyle = "#936c28";
-    c.fill(pathOf(VOLTKITS_SHAPES.stripe, k));
-    c.globalAlpha = 1;
-    c.fillStyle = PALE;
-    c.fill(pathOf(VOLTKITS_SHAPES.muzzle, k));
-    for (const cheek of [VOLTKITS_OVALS.farCheek, VOLTKITS_OVALS.nearCheek]) {
-      const { x, y, rx, ry } = ovalOf(cheek, k);
-      if (rx < 0.2) continue;
-      c.save();
-      c.translate(x, y);
-      c.scale(rx / 10, 1);
-      const path = new Path2D();
-      path.ellipse(0, 0, 10, ry, 0, 0, 7);
-      c.fillStyle = ball(c, 0, 0, 10, glow("#ff8f86", 0.85, 0.6));
-      c.fill(path);
-      c.restore();
-    }
-    // (Not its tail's light on its cheek: that tail is on its way round.)
-    c.translate(seen(look, 81, 81), 65);
-    c.rotate((leaning(look, -16, -16) * Math.PI) / 180);
-    c.scale(18, 9);
-    c.fillStyle = ball(c, 0, 0, 1, [
-      [0, "#ffffffbf"],
-      [0.45, "#ffffff69"],
-      [1, "#ffffff00"],
-    ]);
-    c.beginPath();
-    c.arc(0, 0, 1, 0, 7);
-    c.fill();
-    c.restore();
-    inked(c, skull);
-    const nose = ovalOf(VOLTKITS_OVALS.nose, k).path,
-      mouth = pathOf(VOLTKITS_SHAPES.mouth, k);
-    c.fillStyle = INK;
-    c.fill(nose);
-    inked(c, nose);
-    c.fillStyle = "#4a1b1f";
-    c.fill(mouth);
-    inked(c, mouth, 1.28);
-    c.fillStyle = "#ff7d9c";
-    c.fill(ovalOf(VOLTKITS_OVALS.tongue, k).path);
-    c.save();
-    c.clip(skull);
-    drawEyes(c, k);
-    c.restore();
+const drawHead = (c: Pen, look: Look) =>
+  drawPlushHead(c, look, FUR, {
+    drawMarks: () => drawMarks(c, look),
+    drawFace: () => drawFace(c, look),
   });
+function drawMarks(c: Pen, { k }: Look) {
+  c.globalAlpha = 0.62;
+  c.fillStyle = "#936c28";
+  c.fill(pathOf(VOLTKITS_SHAPES.stripe, k));
+  c.globalAlpha = 1;
+  c.fillStyle = PALE;
+  c.fill(pathOf(VOLTKITS_SHAPES.muzzle, k));
+  // (Not its tail's light on its cheek: that tail is on its way round.)
+  drawBlush(
+    c,
+    k,
+    [VOLTKITS_OVALS.farCheek, VOLTKITS_OVALS.nearCheek],
+    "#ff8f86",
+  );
+}
+function drawFace(c: Pen, { k }: Look) {
+  const nose = ovalOf(VOLTKITS_OVALS.nose, k).path,
+    mouth = pathOf(VOLTKITS_SHAPES.mouth, k);
+  c.fillStyle = INK;
+  c.fill(nose);
+  inked(c, nose);
+  c.fillStyle = INSIDE;
+  c.fill(mouth);
+  inked(c, mouth, 1.28);
+  c.fillStyle = TONGUE;
+  c.fill(ovalOf(VOLTKITS_OVALS.tongue, k).path);
+  c.save();
+  c.clip(pathOf(VOLTKITS_SHAPES.head, k));
+  drawEyes(c, k);
+  c.restore();
 }
 function drawLens(c: Pen, look: Look, lens: TurnedOval) {
   const { x, y, rx, ry, path } = ovalOf(lens, look.k),
@@ -336,28 +253,7 @@ function drawEar(c: Pen, look: Look) {
   ]);
   c.fill(oval(3, 9.5, 10.26));
 }
-function drawBody(c: Pen, look: Look) {
-  const { k } = look,
-    torso = pathOf(VOLTKITS_SHAPES.body, k);
-  c.fillStyle = ball(
-    c,
-    seen(look, 90.88, 91.36),
-    mix(133, 134, k),
-    mix(61.56, 58.32, k),
-    COAT,
-  );
-  c.fill(torso);
-  c.save();
-  c.clip(torso);
-  c.globalAlpha = 0.95;
-  c.fillStyle = PALE;
-  c.fill(ovalOf(VOLTKITS_OVALS.belly, look.hips ?? k).path);
-  c.globalAlpha = 1;
-  c.fillStyle = along(c, [0, 112, 0, 136], glow(DEEP, 0.75, 0.4));
-  c.fill(shade("neck"));
-  c.restore();
-  inked(c, torso);
-}
+const drawBody = (c: Pen, look: Look) => drawPlushBody(c, look, FUR);
 /** The bolt on its scarf, from the middle of that: from the side the game has
  *  it the same way round, seen from the left or from the right. */
 const BOLT = [
@@ -434,12 +330,13 @@ function drawWing(c: Pen) {
 }
 
 export const ROUND_VOLTKIT: RoundArt = {
-  ...{ drawHead, drawGoggles, drawEar, drawBody, drawScarf, drawWing },
+  ...{ drawHead, drawBody },
   headsJoint: { x: 100, y: 96.94 },
-  gogglesJoint: { x: 100, y: 55.99 },
-  scarfsJoint: { x: 100, y: 125.56 },
-  wingsJoint: { x: 100, y: 122.98 },
-  wingsRoot: { out: WING_ROOT.x - 100, y: WING_ROOT.y },
-  earsUnit: 1.17,
-  farEar: 16 / 19,
+  goggles: { draw: drawGoggles, joint: { x: 100, y: 55.99 } },
+  scarf: { draw: drawScarf, joint: { x: 100, y: 125.56 } },
+  wings: {
+    ...{ draw: drawWing, joint: { x: 100, y: 122.98 } },
+    root: { out: WING_ROOT.x - 100, y: WING_ROOT.y },
+  },
+  earByBox: { draw: drawEar, unit: 1.17, far: 16 / 19 },
 };

@@ -111,9 +111,16 @@ const twists = (t: number) =>
   t >= ROAD.trip && tumble(t) >= TWISTS.from && !facesLeft(t);
 /** Pyranda, on its last steps before the two of them stop dead. */
 const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 178 } as const;
-/** It turns round to the box over it by way of us. */
-const ROUND = { from: ROAD.over, to: ROAD.over + 0.12 } as const;
-const turnsBack = (t: number) => t >= ROUND.from;
+/** It turns round after the box that goes back over it, its eyes on that all
+ *  the way. */
+const LOOKS_BACK = {
+  ...{ from: ROAD.over - 0.1, to: ROAD.over + 0.27 },
+  toward: -1,
+} as const;
+const follows = (t: number) => turnedAt(LOOKS_BACK, t);
+/** Its head goes up to the box, whichever way it faces, in radians. */
+const looksUp = (t: number) =>
+  -0.24 * follows(t).head * ease(t, STOPS.at - 0.2, STOPS.at + 0.3);
 const SLOWS_S = STOPS.at - ROAD.turns;
 const stillRuns = (t: number) => clamp((STOPS.at - t) / SLOWS_S);
 const behindAt = (t: number) => cameraX(t) - 143 + 4 * Math.sin(t * 1.3);
@@ -286,14 +293,23 @@ function placedAt(t: number): Placed[] {
       squeezed: 0.05 + 0.07 * points(t),
       hugged: true,
     },
-    arms: turnsBack(t) ? undefined : pyrandasArms(t),
-    tail: movedTail(PYRANDAS_TAIL, t, {
-      sway: pyrandasSway,
-      cuts: ON_THE_ROAD.cuts,
-      stands: (then) => ({ x: runnerX(then), y: ROAD_Y - 1 }),
-    }),
+    arms: pyrandaTurns(t)
+      ? atRest("pyranda", { fromUs: true, hugs: true })
+      : t < LOOKS_BACK.from
+        ? pyrandasArms(t)
+        : undefined,
+    round: pyrandasRound(t),
+    tail: {
+      ...movedTail(PYRANDAS_TAIL, t, {
+        sway: pyrandasSway,
+        cuts: ON_THE_ROAD.cuts,
+        stands: (then) => ({ x: runnerX(then), y: ROAD_Y - 1 }),
+      }),
+      ...(pyrandasTailComesRound(t) && { round: follows(t).tail }),
+    },
     // (Once it has stopped, the rig's own two stand.)
     ...(stillRuns(t) > 0 && { legs: runs.legs, rise: runs.rise }),
+    ...(pyrandaTurns(t) && { legs: standsRound(t) }),
   };
   if (t < ROAD.trip) return [pyranda, voltkit];
   // By the toe; then off its feet, over, and down on its seat.
@@ -325,6 +341,24 @@ function placedAt(t: number): Placed[] {
     },
   ];
 }
+
+const pyrandaTurns = (t: number) => t >= ROAD.trip && isTurning(follows(t));
+/** Its tail does so for longer. */
+const pyrandasTailComesRound = (t: number) =>
+  pyrandaTurns(t) || Math.abs(follows(t).tail) < 1;
+function pyrandasRound(t: number): Placed["round"] {
+  if (!pyrandaTurns(t)) return undefined;
+  const { holds, farHolds } = SIDE;
+  return { ...follows(t), fromTheSide: { far: farHolds, near: holds } };
+}
+/** On the spot, its feet come round under it. */
+const standsRound = (t: number) =>
+  gaitRound(
+    AFTER_IT,
+    { x: runnerX(t), y: ROAD_Y - 1, size: SIZE },
+    follows(t).hips,
+    1,
+  ).legs.map(({ sinks: _, ...leg }) => ({ ...leg, near: false }));
 
 /** It shows off: a wave, and one eye shut. */
 const WAVE = { from: 5.45, to: 7.3 } as const;
@@ -413,11 +447,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
 function pyranda(t: number, speaks: Speaks): Acting {
   const runs = stillRuns(t),
     gait = runnerGait(t);
-  const turned = t >= ROUND.to;
+  const turned = t >= ROAD.trip && follows(t).head < 0;
   const says = effort(speaks, t, "pyranda");
   return {
     // Stops dead, and round after what flies back over it.
-    facing: turned ? "left" : turnsBack(t) ? "down" : "right",
+    facing: pyrandaTurns(t) ? "down" : turned ? "left" : "right",
     mouth:
       speaks(t, "pyranda") ??
       // (Shut again for Voltkit's words: only the one who speaks has it open.)
@@ -433,12 +467,11 @@ function pyranda(t: number, speaks: Speaks): Acting {
       } else alive(s, t, 4, 1.1);
       // (Forward as long as it goes on; back only as it stops.)
       s.spin(-0.1 * bump(t, STOPS.at - 0.04, STOPS.at + 0.34));
-      if (turned)
-        s.p.head.rotation += mix(
-          0.24 * ease(t, STOPS.at, STOPS.at + 0.4),
-          looksFor(t, 0.5),
-          ease(t, ROAD.seeks + 0.2, ROAD.seeks + 0.6),
-        );
+      s.p.head.rotation += mix(
+        looksUp(t),
+        looksFor(t, 0.5),
+        ease(t, ROAD.seeks + 0.2, ROAD.seeks + 0.6),
+      );
       s.p.ears.rotation = -0.14 * runs + 0.08 * gait.swing * runs;
       s.p.head.y -= 0.8 * says;
       s.shut(blinks(t, [6.1]));
