@@ -213,7 +213,7 @@ const lines: Lines<typeof quips> = {
   "quips.pyranda.storm": "栗子风暴！对不起！才怪～",
   "quips.pyranda.fireFox": "叫我火狐？我是小熊猫啦！",
   "quips.pyranda.shy": "好多人看我…尾巴炸毛了没？",
-  "quips.pyranda.tailLight": "尾巴就是小夜灯，超方便。",
+  "quips.pyranda.tailLight": "我的尾巴能当夜灯，可方便了。",
   "quips.pyranda.emberLob": "余烬抛射！太近啦，退后退后！",
   "quips.pyranda.snacks": "栗子库存47颗，战斗零食拉满。",
 

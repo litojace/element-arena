@@ -98,8 +98,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.nest.bringMochi": "我带麻薯！",
   "story.ch4.nest.illLead": "我来带路。",
   "story.ch4.nest.whyMe": "为什么是我？",
-  "story.ch4.nest.spoilTheEnding":
-    "看不到剧透，我就会迷路。Astrabun呢，又走不了直线。",
+  "story.ch4.nest.spoilTheEnding": "看不到剧透，我会迷路。Astrabun走不了直线。",
   "story.ch4.nest.keepGoing": "你呢，只管一直往前走。真气人。真完美。",
   "story.ch4.morning.title": "还有谁饿了吗？",
   "story.ch4.morning.anyoneHungry": "……唔。早上好。还有谁饿了吗？",
