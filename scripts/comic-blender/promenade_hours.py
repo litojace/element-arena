@@ -68,3 +68,8 @@ SHADE_DUSK = replace(AFTERGLOW, sky=replace(AFTERGLOW.sky, colours=("#1a2150", "
 ATRIUM = replace(NIGHT, sky=replace(NIGHT.sky, stars=420), near=replace(NIGHT.near, haze="#6a4a64", most=0.30, warm="#fff2e4", sun=(0.09, 0.06, 0.01), shade=(0.02, 0.0, 0.01), ink=(0.110, 0.060, 0.080), bloom=0.7),
                  fill=("#d6d8d2", 0.80), sun=((0.0, -0.94, -0.34), 3.4, "#ffefd0", 0.12))
 ATRIUM_DOOR = replace(ATRIUM, near=replace(ATRIUM.near, most=0.0), fill=("#c8a890", 0.6), sun=((0.45, 0.75, -0.45), 1.8, "#ffd9a4", 0.2))
+# At the Atrium's own doors the Glare comes out of the gap between them.
+DOORS = replace(GLARE, near=replace(GLARE.near, most=0.0, sun=(0.06, 0.05, 0.02), warm="#fffaf0"), fill=("#f0eee8", 0.86), sun=((0.0, -0.93, -0.36), 1.6, "#fff3dc", 0.10))
+# Looking east on that evening: night comes up over the Atrium, the last gold falls on it from behind us.
+EAST_DUSK = replace(SUNSET, sky=replace(SUNSET.sky, colours=("#1a2150", "#2f3268", "#5a4684", "#8f5e90", "#cf8088", "#eba585"), glow_at=(1800, 520, 700), glow="#f0a48e", stars=260),
+                    near=replace(SUNSET.near, most=0.25), fill=("#9088d8", 0.50), sun=((-0.22, 0.92, -0.32), 1.7, "#ffb27c", 0.08))
