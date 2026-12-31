@@ -10,12 +10,14 @@ import type { Kit, Piece, TailoredLayers, TailorView } from "./types";
 export function hugged(
   { dir, arms }: TailorView,
   drawn: Record<"down" | "left", Piece>,
+  /** How far up a thing larger than the paw lies on the palm (`onPalm`). */
+  lift = 0,
 ): TailoredLayers {
   if (dir === "up") return {};
   const thing = drawn[dir];
   if (arms === "rest")
     return { [dir === "down" ? "armL" : "armR"]: { under: thing } };
-  const up = (k: Kit) => onPalm(dir, thing(k));
+  const up = (k: Kit) => onPalm(dir, thing(k), lift);
   // The palm faces us from the front; the near paw shows its back.
   return dir === "down" ? { armL: { over: up } } : { armR: { under: up } };
 }

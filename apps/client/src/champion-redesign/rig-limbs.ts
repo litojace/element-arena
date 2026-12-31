@@ -141,7 +141,7 @@ const RAISED_FULLY = 1.5;
  * The raised drawing hangs straight down from the shoulder, and a paw at rest
  * hangs out to the side: without this it would jump in behind the belly as the
  * drawings change over (from the front, where the torso covers the arms'
- * roots). It starts where the resting paw was and straightens as it rises.
+ * roots), and what it hugs with it. It starts where the resting paw was and straightens as it rises.
  * `out` is the arm's side, 1 for armR. Answers how far this turned it.
  */
 export function meetRestingPaw(

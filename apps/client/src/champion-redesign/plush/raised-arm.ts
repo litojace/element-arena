@@ -73,9 +73,10 @@ const round = (n: number) => +n.toFixed(2);
 /**
  * A thing drawn between the resting paws, in the body's art units, as it lies
  * on the open palm of the raised arm that has it (the viewer's left one from
- * the front, the near one in profile): upright once that arm is up.
+ * the front, the near one in profile): upright once that arm is up. What is
+ * larger than the paw is lifted from the front, or it would hide the paw.
  */
-export function onPalm(view: "down" | "left", art: string) {
+export function onPalm(view: "down" | "left", art: string, lift = 0) {
   const { rest, raised, turn } = IN_PAWS[view]!,
     out = view === "down" ? -1 : 1,
     [x, y] = unframed(rest),
@@ -83,7 +84,7 @@ export function onPalm(view: "down" | "left", art: string) {
     { inward, up } = LIES[view];
   return group(
     art,
-    `translate(${round(100 + (px - 100) * out)} ${round(py)}) rotate(${turn * out}) translate(${round(inward - x)} ${round(-y - up)})`,
+    `translate(${round(100 + (px - 100) * out)} ${round(py)}) rotate(${turn * out}) translate(${round(inward - x)} ${round(-y - up - (view === "down" ? lift : 0))})`,
   );
 }
 
