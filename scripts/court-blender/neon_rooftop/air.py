@@ -2,6 +2,7 @@
 city half gone in the haze."""
 import courtkit  # noqa: F401
 import numpy as np
+from kinds import FIRE
 from noise import mix, rgb, smooth
 from paint import Air, bloom
 
@@ -13,7 +14,24 @@ HAZE = (-70.0, -400.0, 0.84)
 GRAIN = 0.05
 
 
+# The halo round a neon tube: how far it reaches (px of the scene), how strong.
+HALO = (4.0, 0.62), (11.0, 0.62), (34.0, 0.80)
+
+
+def neon(layer, img):
+    """A lit tube: nearly white down its middle, its own color at the edge and
+    in the air round it."""
+    tube = (layer.kind == FIRE).astype(np.float32)
+    if not tube.any():
+        return img
+    lit = layer.colour * tube[..., None]
+    halo = sum(np.dstack([layer.blur(lit[..., i], reach) for i in range(3)]) * k for reach, k in HALO)
+    img = 1 - (1 - img) * (1 - np.clip(halo, 0, 0.85))
+    middle = smooth(0.70, 0.92, layer.blur(tube, 1.3)) * tube
+    return mix(img, mix(layer.colour, rgb("#ffffff"), 0.62), middle * 0.9)
+
+
 def air(layer, img):
     rows = layer.rows() + (layer.cloudy(160, 5, 3) - 0.5) * 40
     veil = np.broadcast_to(HAZE[2] * smooth(HAZE[0], HAZE[1], rows), layer.shape)
-    return bloom(layer, AIR, mix(img, rgb(AIR.haze), veil)), veil
+    return neon(layer, bloom(layer, AIR, mix(img, rgb(AIR.haze), veil))), veil
