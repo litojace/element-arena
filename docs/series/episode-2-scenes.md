@@ -76,23 +76,23 @@ None open: what 37 and 39 had was mended before scene 6 was locked.
 
 ## Actions there are
 
-None has the owner's own yes yet: that comes with the first scene that shows
-it, and is written down here then. No new one is built unless a scene needs
-it. Paths are under `scripts/series/episodes/ep2/`.
+The owner's yes to one comes with the first scene that shows it, and is
+written down here then. No new one is built unless a scene needs it. Paths are under `scripts/series/episodes/ep2/`.
 
-| Action                                   | Where                                                     | Seen in          | Yes |
-| ---------------------------------------- | --------------------------------------------------------- | ---------------- | --- |
-| Walk, at any pace, from place to place   | `film/moves.ts` `walks`                                   | 6, 8, 13, 43, 47 |     |
-| Step aside while facing us, or be pulled | `film/side-steps.ts` `sideSteps`                          | 10               |     |
-| Run in, hop by hop, and lunge            | `film/motions/chase.ts`, `cast/strides.ts` `LUNGING`      | 25               |     |
-| Push the box along the bench             | `cast/push-poses.ts` `pushes`, `film/motions/pushing.ts`  | 24, 30, 31, 33   |     |
-| Hold against the box, heels planted      | `cast/push-poses.ts` `holds`, `cast/strides.ts` `PLANTED` | 31, 33, 36       |     |
-| Head down behind the box, eyes shut      | `cast/push-poses.ts` `headDownOn`                         | 27, 36           |     |
-| Carry the box on its head                | `film/motions/arriving.ts`, `cast/on-the-head-check.ts`   | 3–12             |     |
-| Carry the box in both arms, set it down  | `cast/box-on-paws.ts`, `film/motions/butter.ts` (51)      | 50, 51           |     |
-| Bag under one arm                        | `cast/with-bag.ts` `withBag`                              | 4–10, 51, 61     |     |
-| Lean, bow, tilt the head, ears back      | `cast/leaning.ts`                                         | most             |     |
-| Arms from one pose into the next         | `film/moves.ts` `armsThrough`                             | most             |     |
-| Blink, breathe, speak                    | `film/life.ts` `lives`                                    | all              |     |
+| Action                                   | Where                                                     | Seen in          | Yes    |
+| ---------------------------------------- | --------------------------------------------------------- | ---------------- | ------ |
+| Walk, at any pace, from place to place   | `film/moves.ts` `walks`                                   | 6, 8, 13, 43, 47 | 30 Dec |
+| Step aside while facing us, or be pulled | `film/side-steps.ts` `sideSteps`                          | 10               | 30 Dec |
+| Run in, hop by hop, and lunge            | `film/motions/chase.ts`, `cast/strides.ts` `LUNGING`      | 25               | 30 Dec |
+| Push the box along the bench             | `cast/push-poses.ts` `pushes`, `film/motions/pushing.ts`  | 24, 30, 31, 33   | 30 Dec |
+| Hold against the box, heels planted      | `cast/push-poses.ts` `holds`, `cast/strides.ts` `PLANTED` | 31, 33, 36       | 30 Dec |
+| Head down behind the box, eyes shut      | `cast/push-poses.ts` `headDownOn`                         | 27, 36           | 30 Dec |
+| Carry the box on its head                | `film/motions/arriving.ts`, `cast/on-the-head-check.ts`   | 3–12             | 30 Dec |
+| Carry the box in both arms, set it down  | `cast/box-on-paws.ts`, `film/motions/butter.ts` (51)      | 50, 51           | 30 Dec |
+| Bag under one arm                        | `cast/with-bag.ts` `withBag`                              | 4–10, 51, 61     | 30 Dec |
+| Lean, bow, tilt the head, ears back      | `cast/leaning.ts`                                         | most             | 30 Dec |
+| Arms from one pose into the next         | `film/moves.ts` `armsThrough`                             | most             | 30 Dec |
+| Blink, breathe, speak                    | `film/life.ts` `lives`                                    | all              | 30 Dec |
+| Eat from the spoon: open, in, rest, out  | `cast/spoon-to-mouth.ts`                                  | 52, 54           | 30 Dec |
 
 Leaning on the lid is not there: no shot of episode 2 has it.

@@ -118,6 +118,9 @@ export interface Actor
   bagCloser?: number;
   /** And so much lower: its nuts end behind the near arm. */
   bagLower?: number;
+  /** Its arms leave it: at 1 nothing squeezes it any more, past 1 it is a
+   *  little wider, as near to us as where it is put down. */
+  bagLoose?: number;
   /** How much of it is under flour, 0 to 1. */
   floured?: number;
   /** The whole picture is white but for its eyes, so far, 0 to 1. */
@@ -206,10 +209,11 @@ const bagOf = ({
   facing,
   bagCloser = 0,
   bagLower = 0,
+  bagLoose = 0,
 }: Actor): Placed["holds"] => {
   const at = facing === "down" ? HUGGED.front : HUGGED.side;
   return {
-    ...{ what: "chestnuts", squeezed: 0.05, hugged: true },
+    ...{ what: "chestnuts", squeezed: 0.05 * (1 - bagLoose), hugged: true },
     ...{ x: at.x - bagCloser, y: at.y + bagLower },
   };
 };

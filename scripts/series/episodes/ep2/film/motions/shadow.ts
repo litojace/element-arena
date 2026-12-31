@@ -26,7 +26,7 @@ const armUp = (t: number) => {
 /** The shadow is so many times as big after each. */
 const GROWS = [2.3, 2.6, 2.9, 3.25] as const;
 /** Pyranda puts its bag down, and has them both by what it can get. */
-const PUTS_DOWN = { from: 0.04, stands: 0.3 } as const;
+const PUTS_DOWN = { from: 0.04, opens: 0.14, stands: 0.3 } as const;
 /** It goes a step to Mossloth, takes its paw, and pulls it in by that; then it
  *  has Voltkit by the tail. */
 const LINKS = { mossloth: 0.4, voltkit: 0.98 } as const;
@@ -37,6 +37,9 @@ const GRINS = 0.2;
 const HOLDS_IT = { facing: "down", mood: "worried" } as const;
 const HUGS = FRONT.belly,
   HANGS = FRONT.hangs,
+  /** Both paws off the bag's sides: what is before them and what behind can
+   *  change there without a hop. */
+  CLEAR_OF_IT = { upper: 64, fore: 30 } as const,
   OUT = FRONT.out;
 const chops: Motion = {
   who({ t }, still) {
@@ -69,9 +72,15 @@ const chops: Motion = {
         t,
       ),
       stands = t >= PUTS_DOWN.stands,
-      letsGo = ease(t, PUTS_DOWN.stands, PUTS_DOWN.stands + 0.16),
+      letsGo = ease(t, PUTS_DOWN.stands, PUTS_DOWN.stands + 0.2),
+      opens = ease(t, PUTS_DOWN.opens, PUTS_DOWN.stands - 0.02),
       // (Up again as it stands: else its nuts are before a mouth.)
       stoops = bump(t, PUTS_DOWN.from, PUTS_DOWN.stands);
+    // (Off the bag to both sides, down beside it, and only then out.)
+    const downTo = {
+      upper: mix(CLEAR_OF_IT.upper, HANGS.upper, letsGo),
+      fore: mix(CLEAR_OF_IT.fore, HANGS.fore, letsGo),
+    };
     return {
       cindrake: {
         arms: both(FRONT.hip, {
@@ -92,13 +101,12 @@ const chops: Motion = {
         ...{ at: { ...still("pyranda").at, x: goes.along }, legs: goes.legs },
         arms: both(
           {
-            // (From round the bag down to its side, and only then out.)
-            upper: mix(mix(HUGS.upper, HANGS.upper, letsGo), OUT.upper, first),
-            fore: mix(mix(HUGS.fore, HANGS.fore, letsGo), OUT.fore, first),
+            upper: mix(downTo.upper, OUT.upper, first),
+            fore: mix(downTo.fore, OUT.fore, first),
           },
           {
-            upper: mix(mix(HUGS.upper, HANGS.upper, letsGo), OUT.upper, second),
-            fore: mix(mix(HUGS.fore, HANGS.fore, letsGo), OUT.fore, second),
+            upper: mix(downTo.upper, OUT.upper, second),
+            fore: mix(downTo.fore, OUT.fore, second),
           },
         ),
         act(s) {
@@ -113,7 +121,17 @@ const chops: Motion = {
           );
         },
         // (Both paws are round it until it stands: its foot is by theirs already.)
-        ...(stands ? {} : { ...HOLDS_IT, bag: true, arms: undefined }),
+        ...(stands
+          ? {}
+          : {
+              ...{ ...HOLDS_IT, bag: true, bagLoose: 2 * opens },
+              // (Up to where it will stand, its nuts as high as the chin.)
+              bagLower: -0.8 * opens,
+              arms: both({
+                upper: mix(HUGS.upper, CLEAR_OF_IT.upper, opens),
+                fore: mix(HUGS.fore, CLEAR_OF_IT.fore, opens),
+              }),
+            }),
       },
       mossloth: {
         ...{ at: { ...at, x: comes.along }, legs: comes.legs },
