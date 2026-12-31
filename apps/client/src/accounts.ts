@@ -430,8 +430,8 @@ export class AccountUI {
       this.ask(path, body, false, { timeoutMs: WEAR_WAIT_MS, leaving }),
     changed: () => this.wornChanged(),
     progress: (progress) => {
+      this.copyStore.answer(this.copyKey("/api/raids"), progress);
       this.raidRecordsAre(progress);
-      this.copyStore.put(this.copyKey("/api/raids"), progress);
     },
     saved: () => {
       this.news.own("worn");
@@ -1901,8 +1901,11 @@ export class AccountUI {
    *  and the Wardrobe (earned boss rewards, frame stars). */
   private raidProgress: RaidProgress | null = null;
   /** The server's raid records, and what they say you wear and have won.
-   *  The one way to set them, so no screen is left with older ones. */
-  private raidRecordsAre(progress: RaidProgress) {
+   *  The one way to set them, so no screen is left with older ones: a load
+   *  waits for all it asked for, and by then a save may have been answered. */
+  private raidRecordsAre(loaded: RaidProgress) {
+    const latest = this.copyStore.latest(this.copyKey("/api/raids"));
+    const progress = (latest as RaidProgress | undefined) ?? loaded;
     this.raidProgress = progress;
     this.raidLook = raidLookOf(progress);
     this.raidClears = bossClears(progress);

@@ -9,8 +9,9 @@ import type { Page } from "@playwright/test";
  * nine requests (30 Dec 2026).
  *
  * window.__net: `log` (every request, with the moment it left), `lag`,
- * `slow` (ms for the next requests of a path, one each), `limit` (how many
- * of the next requests are answered 429).
+ * `slow` (ms for the next requests of a path, one each), `late` (the same,
+ * on the way back: the answer says what was true when it was asked for),
+ * `limit` (how many of the next requests are answered 429).
  */
 export interface NetServer {
   lag?: number;
@@ -44,6 +45,7 @@ export async function netServer(page: Page, options: NetServer = {}) {
         old: !!options.old,
         limit: 0,
         slow: {} as Record<string, number[]>,
+        late: {} as Record<string, number[]>,
         log: [] as { path: string; post: boolean; at: number; body: any }[],
       });
       w.__netFetch = async (input: URL | string, init: RequestInit = {}) => {
@@ -70,6 +72,8 @@ export async function netServer(page: Page, options: NetServer = {}) {
             { status: 404 },
           );
         const answer = await fetch(input, init);
+        const back = net.late[path]?.shift();
+        if (back) await new Promise((r) => setTimeout(r, back));
         if (post && answer.ok && path in tells)
           setTimeout(
             () =>

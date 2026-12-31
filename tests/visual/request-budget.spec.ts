@@ -200,6 +200,47 @@ test("a match started right after a tap waits for the skin", async ({
     .toEqual([SKINS[1]]);
 });
 
+// The raids' own answer is late, or another one its load waits for.
+for (const late of ["/api/raids", "/api/economy"])
+  test(`a load from before a save never brings the old frame level back (${late} late)`, async ({
+    page,
+  }) => {
+    await lobby(page);
+    const cosmetics = ["conqueror"];
+    const after = await page.evaluate(
+      async ({ late, cosmetics }) => {
+        const w = window as any;
+        const clears = (n: number) =>
+          (w.__shop.raids = {
+            cosmetics,
+            bosses: { grumblecrag: { clears: n } },
+          });
+        clears(16);
+        w.__net.late[late] = [1500];
+        const from = w.__net.log.length;
+        const load = w.__account.refresh();
+        const asked = () =>
+          w.__net.log.slice(from).some((r: any) => r.path === "/api/economy");
+        while (!asked()) await new Promise((r) => setTimeout(r, 10));
+        // Its other answers are in; then a clear and the frame are saved.
+        await new Promise((r) => setTimeout(r, 400));
+        clears(50);
+        await w.__account.wardrobe.wear(
+          [{ kind: "look", slot: "frame", item: "conqueror" }],
+          { now: true },
+        );
+        const saved = w.__account.raidClears.grumblecrag;
+        await load;
+        return { saved, loaded: w.__account.raidClears.grumblecrag };
+      },
+      { late, cosmetics },
+    );
+    expect(after).toEqual({ saved: 50, loaded: 50 });
+    await expect(
+      page.locator("#account-profile [data-portrait-frame=conqueror]"),
+    ).toHaveAttribute("data-frame-stars", "5");
+  });
+
 test("too many requests are tried again, quietly", async ({ page }) => {
   await lobby(page);
   await page.evaluate(() => ((window as any).__net.limit = 2));
