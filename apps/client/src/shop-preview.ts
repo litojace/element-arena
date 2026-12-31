@@ -1033,6 +1033,7 @@ export function mountShopPreview(
         look: original ? {} : look,
         ambient: true,
         landed: ending,
+        settles: ending,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,
