@@ -235,4 +235,11 @@ it("plays a call at its own pitch, and falls silent where it is cut", () => {
   audio.sfx({ ...tone, cut: 0.4 });
   expect(gates()).toHaveLength(1);
   expect(gates()[0].gain.setValueAtTime).toHaveBeenCalledWith(1, 0.4);
+  // Or dies away from there, over as long as the call says.
+  audio.sfx({ ...tone, cut: 0.4, cutFade: 0.5 });
+  const ends = gates().map(
+    (g) => g.gain.linearRampToValueAtTime.mock.calls.at(-1)![1],
+  );
+  expect(ends[0]).toBeCloseTo(0.45);
+  expect(ends[1]).toBeCloseTo(0.9);
 });

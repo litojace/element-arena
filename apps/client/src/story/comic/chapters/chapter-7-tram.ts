@@ -448,7 +448,7 @@ export const CHAPTER_7_TRAM: Comic = {
       ],
     },
     {
-      // The rail by itself: its hum stops short, seen and heard at once, and
+      // The rail by itself: its hum dies away, seen and heard at once, and
       // then only rain. No words.
       id: "rail",
       panels: [
@@ -457,7 +457,7 @@ export const CHAPTER_7_TRAM: Comic = {
           width: 1,
           ms: 2600,
           cues: [
-            { at: 400, cue: "mm", cutAfter: 700 },
+            { at: 400, cue: "mm", cutAfter: 700, fadeOut: 400 },
             { at: 1500, cue: "rain", volume: 0.35 },
           ],
           sounds: [
