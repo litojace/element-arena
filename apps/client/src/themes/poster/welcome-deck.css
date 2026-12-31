@@ -253,10 +253,12 @@
   animation: none;
 }
 
-/* A very wide screen: the ship still reaches both its sides. */
+/* A very wide screen: the ship still reaches both its sides. Her rail stands
+   higher on it, and the horizon with it. */
 @media (min-aspect-ratio: 14/5) {
   :root[data-ui="poster"] .welcome-deck {
     --deck-u: calc(100vw / 1080);
+    --horizon: 40%;
   }
 }
 /* What an open keyboard leaves of a phone: the crew stays beside the form,

@@ -95,7 +95,7 @@ picture.
   where the balloon, the words and the passing clouds would all leave it whole.
 
 `--horizon` in `welcome-deck.css` says where sea and sky meet: 50% of the
-screen, 47% held upright, over the rail at every size.
+screen, 47% held upright, 40% on a very wide one, over the rail at every size.
 
 ## What moves
 
