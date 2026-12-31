@@ -2412,7 +2412,6 @@ const GFX = (() => {
     fish: ANIMALS.fish,
     dragonfly: ANIMALS.dragonfly,
     warmAnimalPoses: ANIMALS.warmPoses,
-    BREEDS: ANIMALS.BREEDS,
   };
 })();
 
