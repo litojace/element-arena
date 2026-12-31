@@ -16,7 +16,11 @@ import {
   pulledBack,
 } from "../../scripts/pvp-video/moments/pulled-back";
 import { swapOntoSeed } from "../../scripts/pvp-video/moments/swap-onto-seed";
-import type { Round, Tick } from "../../scripts/pvp-video/moments/tape";
+import {
+  ultsApart,
+  type Round,
+  type Tick,
+} from "../../scripts/pvp-video/moments/tape";
 
 /** Two standing `gap` apart; `gaps` says from which tick another holds. */
 function pulled(
@@ -83,6 +87,23 @@ it("a pull under an ultimate is cluttered, and one alone is not", () => {
   round.ticks[30].events.push(ult as unknown as GameEvent);
   expect(clutterAt(round, 20)).toBe(3);
   expect(clutterAt(round, 90)).toBe(0);
+});
+
+it("two ultimates are as far apart as their casts, whoever casts them", () => {
+  const round = pulled({ 0: 260 }, []);
+  const cast = (tick: number, abilityId: string) =>
+    round.ticks[tick].events.push({
+      id: 900 + tick,
+      kind: "cast",
+      abilityId,
+    } as unknown as GameEvent);
+  cast(30, "electromagnet");
+  cast(40, "magnet-lash");
+  expect(ultsApart(round, 0, 199)).toBe(null);
+  cast(60, "chestnut-storm");
+  cast(150, "electromagnet");
+  expect(ultsApart(round, 0, 199)).toBe(1);
+  expect(ultsApart(round, 50, 199)).toBe(3);
 });
 
 it("the lead changes only when the other is clearly ahead", () => {

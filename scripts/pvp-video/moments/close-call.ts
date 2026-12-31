@@ -11,6 +11,7 @@ import {
   share,
   tooWide,
   ultBetween,
+  ultsApart,
   viewOf,
   type Finder,
   type Found,
@@ -31,6 +32,8 @@ const STORY = 15;
 const AHEAD = 0.06;
 /** An ultimate this soon before the end decides it, not the shots (s). */
 const ULT_NEAR = 6;
+/** Two ultimates nearer than this read as one mess of light (s). */
+const ULTS_APART = 1.5;
 
 /** How often the healthier of the two changes between two ticks. */
 export function leadChanges(round: Round, from: number, to: number) {
@@ -76,6 +79,7 @@ function find(round: Round): Found | null {
           share(round, from + i, loser) - share(round, from + i, winner),
       ),
   );
+  const ults = ultsApart(round, from, end);
   const view = viewOf(round, from, end),
     viewAtStop = viewOf(round, stop - 5, stop + 5);
   return {
@@ -85,6 +89,7 @@ function find(round: Round): Found | null {
       // The one who looked beaten stands.
       60 * Math.min(0.4, Math.max(0, behind)) -
       40 * Math.abs(at[0] - at[1]) -
+      (ults !== null && ults < ULTS_APART ? 60 : 0) -
       tooWide(view) -
       tooWide(viewAtStop),
     marks: { stop, end },
@@ -95,6 +100,7 @@ function find(round: Round): Found | null {
       behind: +behind.toFixed(2),
       winner: round.picks[winner],
       lastBlow: blow.abilityId ?? "?",
+      ultsApart: ults === null ? "none" : +ults.toFixed(1),
       apart: Math.round(apart(round.ticks[stop])),
       view,
       viewAtStop,

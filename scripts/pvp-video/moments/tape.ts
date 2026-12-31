@@ -85,6 +85,21 @@ export function ultBetween(round: Round, from: number, to: number, by?: Seat) {
   });
 }
 
+/** Seconds between the two ultimates cast nearest each other between two ticks;
+ * null with fewer than two. */
+export function ultsApart(round: Round, from: number, to: number) {
+  const ults = round.picks.map((who) => CHARACTERS[who].skills[ULT_SLOT].id);
+  const casts = eventsOf(round).filter(
+    (e) =>
+      e.kind === "cast" &&
+      ults.includes(e.abilityId ?? "") &&
+      e.tick >= from &&
+      e.tick <= to,
+  );
+  const gaps = casts.slice(1).map((e, i) => e.tick - casts[i].tick);
+  return gaps.length ? Math.min(...gaps) / RULES.tick : null;
+}
+
 /** World units across an upright picture of both (portrait.ts): on average
  * between two ticks. */
 export function viewOf(round: Round, from: number, to: number) {
