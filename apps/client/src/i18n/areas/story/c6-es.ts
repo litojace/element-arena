@@ -35,7 +35,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.previously":
     "La vez pasada: la nota huyó de la luz de Prismell. ¿Quién vio adónde fue?",
   "story.ch6.before.yourFace":
-    "Ah, y un Eco con tu cara vino a escuchar. Después ya no estaba.",
+    "Ah, y un Eco con tu cara vino a escuchar. Luego desapareció.",
   "story.ch6.before.askIt":
     "Prismell dijo: pregúntale a quien lo ve todo desde allá arriba.",
   "story.ch6.opening.place":
@@ -191,7 +191,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.cameToAsk": "Venimos a preguntarte algo.",
   "story.ch6.terrace.isThereSoup": "…¿Hay sopa?",
   "story.ch6.terrace.whereItHides":
-    "Sé a qué vinieron en realidad. Vi dónde se esconde.",
+    "Sé a qué vinieron de verdad. Vi dónde se esconde.",
   "story.ch6.terrace.snuffIt": "No les voy a decir. La van a apagar.",
   "story.ch6.terrace.makeYou": "Entonces te haremos hablar.",
   "story.ch6.terrace.hideInTheSky":

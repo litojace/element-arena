@@ -50,7 +50,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.opening.keepUpWithMe":
     "¿Quieres venir? Pues vas a tener que seguirme el ritmo.",
   "story.ch2.opening.related": "Espera. ¿Ese era tu rey?",
-  "story.ch2.opening.fast": "Mi velocidad favorita es “rápido”.",
+  "story.ch2.opening.fast": "Rapidito es mi velocidad favorita.",
   "story.ch2.opening.notRelated": "¿Mi rey? No.",
   "story.ch2.opening.mightBe": "…Puede que sí sea mi rey.",
   "story.ch2.pearls.landCreature":
@@ -173,7 +173,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "Al otro lado del agua, los Jardines del Tintero se apagaron. Farol por farol.",
   "story.ch2.night.longerSlide":
-    "Tomen el bote. Alguien tiene que hacerle a Crabalot un tobogán más largo.",
+    "Tomen el bote. Yo le hago a Crabalot un tobogán más largo.",
   "story.ch2.night.comeBack": "Por orden de la Corona: ¡REGRESEN! …Por favor.",
   "story.ch2.night.coming": "…¿Vienes?",
   "story.keeper.panicking": "{title} · EN PÁNICO",

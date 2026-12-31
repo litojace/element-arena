@@ -278,7 +278,7 @@ const lines: Lines<typeof quips> = {
   "quips.astrabun.fullMoon": "¡Luna Llena! Mira arriba. En serio, arriba.",
   "quips.astrabun.malletBop": "¡Mazazo! Un golpecito, pero tierno.",
   "quips.astrabun.fromMoon": "Soy de la luna. Aquí la comida es mejor.",
-  "quips.astrabun.blink": "Parpadeas y ya no estoy. Literal.",
+  "quips.astrabun.blink": "Parpadea y me pierdes. En serio.",
   "quips.astrabun.multitool": "Este mazo hace mochi Y gana. Multiusos.",
   "quips.astrabun.bruise": "¡Oye! Los conejos lunares somos delicados.",
   "quips.astrabun.spotlight": "La luna es mi reflector. No la tapes.",
