@@ -8,6 +8,7 @@ from kit import TAU
 
 from . import palette as P
 from .build import Built
+from .lamps import BOLT, BOWL, MOON, PAW
 from .roof import BACK
 
 FOOT, BOARD = 40, 56      # where the legs and the board begin (drawn px)
@@ -57,7 +58,7 @@ def moon():
     return [(P.CYAN, [*arc(-6, 31, 29, 0.95, TAU - 0.95), *arc(8, 31, 23.5, TAU - 1.45, 1.45)[::1], arc(-6, 31, 29, 0.95, TAU - 0.95)[0]]), (P.ROSE, star)]
 
 
-SIGNS = (286, bowl, 72), (628, paw, 60), (1002, bolt, 60), (1336, moon, 60)
+SIGNS = (BOWL, bowl, 72), (PAW, paw, 60), (BOLT, bolt, 60), (MOON, moon, 60)
 
 
 def sign(name, x, picture, half):
@@ -80,5 +81,5 @@ def sign(name, x, picture, half):
 
 
 def stand():
-    for k, (x, picture, half) in enumerate(SIGNS):
+    for k, ((x, _), picture, half) in enumerate(SIGNS):
         sign(f"sign-{k}", x, picture, half)

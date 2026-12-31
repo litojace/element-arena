@@ -11,6 +11,7 @@ from sand import cracked
 
 from . import palette as P
 from .fittings import laid
+from .lamps import LAMPS, nearest
 from .rails import rails
 
 F = np.float32
@@ -25,7 +26,7 @@ STREET = -470      # how low the street lies (drawn px)
 WIDE = 100
 DEEP = WIDE * SQUASH
 # Where water stands: x, y, how far it reached (px). Never where a rail runs.
-PUDDLES = (186, 126, 34), (1446, 170, 40), (296, 604, 36), (1322, 474, 32), (690, 806, 38), (386, 326, 24), (1206, 566, 20), (980, 560, 17), (1420, 806, 30), (870, 150, 27), (108, 420, 22), (1104, 836, 20), (642, 210, 16)
+PUDDLES = (196, 128, 33), (1430, 172, 38), (300, 604, 38), (1330, 474, 30), (690, 806, 38), (392, 330, 22), (1210, 566, 19), (1424, 800, 30), (866, 146, 26), (640, 214, 15)
 # Where the roof was mended: slabs taken out for a strip of tarred sheet (columns, rows).
 MENDED = (2, 5, 2, 1), (12, 3, 1, 2), (9, 11, 2, 1), (5, 1, 1, 1), (14, 8, 1, 2)
 # The painted walk round the roof: how far in it runs (px), and how wide it is.
@@ -100,30 +101,32 @@ def painted(x, y, colour):
 
 
 def water(x, y):
-    """How deep each point lies in a puddle: below 0 it is dry. Two round
-    hollows run together, lying along the roof, their shore a little uneven."""
-    shore = (noise(x, y, 58, 9, 2) - 0.5) * 15 + (noise(x, y, 19, 10, 2) - 0.5) * 3
+    """How deep each point lies in a puddle: below 0 it is dry. Each is a few
+    round hollows run together, its shore a little uneven."""
+    shore = (noise(x, y, 58, 9, 2) - 0.5) * 18 + (noise(x, y, 19, 10, 2) - 0.5) * 3
     out = np.full(x.shape, -1e3, F)
     for n, (a, b, r) in enumerate(PUDDLES):
-        way = 1 if roll(n, 1, 11) > 0.5 else -1
-        main = r - np.hypot((x - a) / 1.45, (y - b) / SQUASH)
-        side = r * (0.5 + 0.2 * roll(n, 2, 12)) - np.hypot((x - a - way * r * 1.25) / 1.5, (y - b) / SQUASH - r * 0.5 * (roll(n, 3, 13) - 0.5))
-        out = np.maximum(out, 8 * np.logaddexp(main / 8, side / 8))
+        hollows = [r * 0.9 - np.hypot((x - a) / 1.35, (y - b) / SQUASH)]
+        for k in range(2 + (n % 2)):
+            turn = 2 * np.pi * (k / (2 + n % 2) + 0.35 * roll(n, k, 11))
+            size, off = r * (0.42 + 0.24 * roll(n, k, 12)), r * (0.85 + 0.35 * roll(n, k, 13))
+            hollows.append(size - np.hypot((x - a - 1.35 * off * np.cos(turn)) / 1.35, (y - b) / SQUASH - off * np.sin(turn)))
+        out = np.maximum(out, 7 * np.logaddexp.reduce([h / 7 for h in hollows]))
     return out + shore * smooth(-60, -10, out)
 
 
-def streaks(x, y):
-    """The signs over the parapet, seen in each puddle: soft bands of light
-    that lie across the water and are gone before its shore. (tone, how strong)."""
+def shine(x, y):
+    """The sign behind each puddle, seen in it: one soft band across the water,
+    fainter the further it lies from the parapet. (color, how strong)."""
     for n, (a, b, r) in enumerate(PUDDLES):
-        near = (np.abs(x - a) < 3 * r) & (np.abs(y - b) < 1.5 * r)
+        near = (np.abs(x - a) < 3 * r) & (np.abs(y - b) < 1.8 * r)
         if not near.any():
             continue
-        rock = 1.1 * np.sin(y / 1.7 + n) + 0.8 * np.sin(y / 3.9 + 2 * n)
-        for k in range(2):
-            tone = (P.CYAN, P.ROSE, P.AMBER)[(n + 2 * k) % 3]
-            at = a + r * (0.9 * (k - 0.5) + 0.3 * (roll(n, k, 8) - 0.5))
-            yield rgb(tone), np.exp(-(((x + rock - at) / (0.24 * r)) ** 2)) * near * 0.52
+        at, tone = nearest(a)
+        rock = 1.4 * np.sin(y / 1.9 + n) + 1.0 * np.sin(y / 4.3 + 2 * n)
+        middle = a + np.clip((at - a) * 0.2, -0.45 * r, 0.45 * r)
+        much = 0.50 * np.exp(-b / 520)
+        yield rgb(tone), np.exp(-(((x + rock - middle) / (0.42 * r)) ** 2)) * near * much
 
 
 def puddles(x, y, colour, up):
@@ -134,7 +137,7 @@ def puddles(x, y, colour, up):
     # Which way the shore lies: the far side looks at the open sky.
     far = np.clip((water(x, y + 8) - water(x, y - 8)) / 22 + 0.5, 0, 1)
     sky = mix(rgb(P.PUDDLE), rgb(P.PUDDLE_SKY), np.clip(smooth(26, 0, deep) * (0.10 + 0.75 * far), 0, 1))
-    for tone, much in streaks(x, y):
+    for tone, much in shine(x, y):
         sky = mix(sky, tone, much * smooth(2, 16, deep))
     body = smooth(-0.4, 1.4, deep)
     colour = mix(colour, sky, body * 0.92)
@@ -156,11 +159,11 @@ def stained(x, y, layout, colour):
 
 
 def signlight(x, y, colour):
-    """What falls on the roof from the signs over the parapet: faint, and only
-    along the back."""
-    for at, wide, tone, k in ((330, 250, P.ROSE, 0.19), (800, 240, P.CYAN, 0.22), (1270, 250, P.ROSE, 0.15)):
-        there = np.exp(-(((x - at) / wide) ** 2)) * smooth(230, 20, y)
-        colour = mix(colour, np.clip(colour * 0.55 + rgb(tone) * 0.55, 0, 1), there * k * 2)
+    """What falls on the roof from the signs over the parapet: a pool of its
+    own color below each one, gone before the middle of the court."""
+    for at, tone in LAMPS:
+        there = np.exp(-(((x - at) / (120 + 0.35 * np.maximum(y, 0))) ** 2)) * smooth(250, 10, y)
+        colour = mix(colour, np.clip(colour * 0.62 + rgb(tone) * 0.60, 0, 1), there * 0.62)
     return colour
 
 
