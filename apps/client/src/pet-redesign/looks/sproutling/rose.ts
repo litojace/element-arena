@@ -2,6 +2,7 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, lit, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
+import { NEAR_ARM } from "../../sproutling-place";
 import { ring, spotOn, put, type Ball } from "../around";
 import type { LookDraw, SkinLook } from "../look";
 
@@ -82,33 +83,38 @@ function petals(
   const c = p.c.trim;
   const root = spotOn(view, waist),
     hem = spotOn(view, last);
-  return ring(hem, n, first)
-    .filter((s) => s.z >= -0.05 === near && (!shown || shown(s.lon)))
-    .map((s) => {
-      const [a, m, b] = [-22, 0, 22].map((d) => root(s.lon + d));
-      const [l, r] = [hem(s.lon - 25), hem(s.lon + 25)];
-      const d = `M${a!.x} ${a!.y}C${f(l.x)} ${f(l.y - 5)} ${f(l.x)} ${f(l.y)} ${f((l.x + s.x) / 2)} ${f(s.y + 1)}Q${s.x} ${f(s.y + 2.6)} ${f((r.x + s.x) / 2)} ${f(s.y + 1)}C${f(r.x)} ${f(r.y)} ${f(r.x)} ${f(r.y - 5)} ${b!.x} ${b!.y}Q${m!.x} ${f(m!.y + (near ? 1.4 : -1))} ${a!.x} ${a!.y}Z`;
-      const tone = s.i % 2 ? lit(c, 0.42) : lit(c, 0.2);
-      return (
-        fill(d, near ? tone : deep(c)) +
-        (near
-          ? stroke(
-              `M${m!.x} ${f(m!.y + 3)}L${f((m!.x + s.x * 2) / 3)} ${f(s.y - 1.4)}`,
-              deep(c),
-              1,
-              0.45,
-            ) +
-            stroke(
-              `M${f((l.x + s.x) / 2)} ${f(s.y - 0.6)}Q${s.x} ${f(s.y + 0.9)} ${f((r.x + s.x) / 2)} ${f(s.y - 0.6)}`,
-              lit(c, 0.8),
-              1.3,
-              0.9,
-            )
-          : "") +
-        stroke(d, p.line, 1.5)
-      );
-    })
-    .join("");
+  return (
+    ring(hem, n, first)
+      // (One edge-on is only a sliver.)
+      .filter(
+        (s) => s.wide > 0.2 && s.z >= 0 === near && (!shown || shown(s.lon)),
+      )
+      .map((s) => {
+        const [a, m, b] = [-22, 0, 22].map((d) => root(s.lon + d));
+        const [l, r] = [hem(s.lon - 25), hem(s.lon + 25)];
+        const d = `M${a!.x} ${a!.y}C${f(l.x)} ${f(l.y - 5)} ${f(l.x)} ${f(l.y)} ${f((l.x + s.x) / 2)} ${f(s.y + 1)}Q${s.x} ${f(s.y + 2.6)} ${f((r.x + s.x) / 2)} ${f(s.y + 1)}C${f(r.x)} ${f(r.y)} ${f(r.x)} ${f(r.y - 5)} ${b!.x} ${b!.y}Q${m!.x} ${f(m!.y + (near ? 1.4 : -1))} ${a!.x} ${a!.y}Z`;
+        const tone = s.i % 2 ? lit(c, 0.42) : lit(c, 0.2);
+        return (
+          fill(d, near ? tone : deep(c)) +
+          (near
+            ? stroke(
+                `M${m!.x} ${f(m!.y + 3)}L${f((m!.x + s.x * 2) / 3)} ${f(s.y - 1.4)}`,
+                deep(c),
+                1,
+                0.45,
+              ) +
+              stroke(
+                `M${f((l.x + s.x) / 2)} ${f(s.y - 0.6)}Q${s.x} ${f(s.y + 0.9)} ${f((r.x + s.x) / 2)} ${f(s.y - 0.6)}`,
+                lit(c, 0.8),
+                1.3,
+                0.9,
+              )
+            : "") +
+          stroke(d, p.line, 1.5)
+        );
+      })
+      .join("")
+  );
 }
 
 /** Rose Waltz: a rose in bloom, dressed in its own petals for the ball. */
@@ -123,13 +129,17 @@ const draw: LookDraw = (p, view) => {
       arch: 4,
       w: 1.7,
     });
+  const skirt = petals(p, view, true, SKIRT) + petals(p, view, true, OVER);
   return {
     instead: {
       top: `<g class="pet-sprout">${low(l, -1)}${low(r, 1)}${put(rose(p), x, 38, { sx: view === "front" || view === "back" ? 1 : 0.95, sy: 1 })}</g>`,
     },
     body: { marks: " ", tail: "" },
     behind: { body: petals(p, view, false, SKIRT) },
-    on: { body: petals(p, view, true, SKIRT) + petals(p, view, true, OVER) },
+    // Over its near foot where that is drawn over the body, under its arm.
+    ...(NEAR_ARM[view]
+      ? { front: skirt, under: NEAR_ARM[view] }
+      : { on: { body: skirt } }),
   };
 };
 export const roseWaltz: SkinLook = { draw };

@@ -103,8 +103,8 @@ function helm(p: BodyPaint, view: BodyView) {
       p,
       `helm-${view}`,
       `M-17.4 3.6L-18.4 -8V-13.4H-13V-8.6${merlon(-6.6, 2.8, -9)}${merlon(2.4, 2.8, -9)}${merlon(10.4, 2.6, -8.8)}V-8.6H14.2V-13.4H18.4V-8L17.4 3.6Q0 -4 -17.4 3.6Z`,
-      lit(gold, 0.34),
-      shade([-5, -7, 17, 13], deep(gold), 0.5) +
+      lit(gold, 0.72),
+      shade([-5, -7, 17, 13], deep(gold), 0.34) +
         stroke("M-18 -5.4Q0 -10.4 18 -5.4", deep(gold), 1.3, 0.6) +
         stroke("M-15.6 -10V0", "#fff8d0", 1.7, 0.8),
       { w: 1.8 },
@@ -116,15 +116,16 @@ function helm(p: BodyPaint, view: BodyView) {
 }
 
 /**
- * How far round the towers stand in each view: three-quarters less than the
- * body, so none hides its gate.
+ * Its towers in each view: how far round they stand (three-quarters, less
+ * than the body, so none hides its gate) and how far apart, clear of the
+ * crown on its head.
  */
-const ROUND: Record<BodyView, number> = {
-  front: 0,
-  front3q: -15,
-  side: -90,
-  back3q: -165,
-  back: -180,
+const TOWERS: Record<BodyView, { round: number; apart: number }> = {
+  front: { round: 0, apart: 0.92 },
+  front3q: { round: -30, apart: 0.88 },
+  side: { round: -90, apart: 0.72 },
+  back3q: { round: -175, apart: 0.88 },
+  back: { round: -180, apart: 0.92 },
 };
 /** Golden Fortress: a castle on four stout legs. */
 const draw: LookDraw = (p, view) => {
@@ -132,17 +133,30 @@ const draw: LookDraw = (p, view) => {
   const gold = p.c.accent;
   const behind = view === "back" || view === "back3q";
   const at = CROWN[view];
-  // A tower at each corner, seen from every side.
+  // A tower at each corner, seen from every side; one right behind its
+  // head or another tower is left out, not half hidden.
   const towers = ring(
-    spotOn("front", { x, y: top + 14, rx: half * 0.92, ry: 0, tip: 6 }),
-    4,
-    45 + ROUND[view],
-  ).map((s) => ({
-    ...s,
-    svg: put(tower(p, 12 + (s.z < 0 ? 1 : 0), s.i), s.x, s.y, {
-      sx: s.z < 0 ? 0.86 : 1,
+    spotOn("front", {
+      x,
+      y: top + 14,
+      rx: half * TOWERS[view].apart,
+      ry: 0,
+      tip: 6,
     }),
-  }));
+    4,
+    45 + TOWERS[view].round,
+  )
+    .filter(
+      (s, _, all) =>
+        (view !== "front3q" || s.x > 34) &&
+        (s.z >= 0 || !all.some((o) => o.z >= 0 && Math.abs(o.x - s.x) < 3)),
+    )
+    .map((s) => ({
+      ...s,
+      svg: put(tower(p, 12 + (s.z < 0 ? 1 : 0), s.i), s.x, s.y, {
+        sx: s.z < 0 ? 0.86 : 1,
+      }),
+    }));
   // Its back gate and banner: on the middle plate, turned with the shell.
   const mid =
     view === "side"
@@ -186,7 +200,7 @@ const draw: LookDraw = (p, view) => {
         .map((s) => s.svg)
         .join(""),
     },
-    hat: at && put(helm(p, view), at.x, at.y, { sx: at.k }),
+    hat: at && put(helm(p, view), at.x, at.y, { sx: at.k * 0.92 }),
     top: put(flag(p), x, top + 1),
     topUnder: "body",
   };

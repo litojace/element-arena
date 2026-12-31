@@ -24,3 +24,9 @@ export const TURN: Record<BodyView, number> = {
   back3q: -138,
   back: -180,
 };
+/** Its arm on our side, drawn over its body, in the views that turn it. */
+export const NEAR_ARM: Partial<Record<BodyView, "armL" | "armR">> = {
+  front3q: "armR",
+  side: "armL",
+  back3q: "armL",
+};

@@ -2,6 +2,7 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, shade, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
+import { NEAR_ARM } from "../../sproutling-place";
 import { put } from "../around";
 import { blossom } from "../flower";
 import type { LookDraw, SkinLook } from "../look";
@@ -159,7 +160,7 @@ const BOW: Record<BodyView, { x: number; y: number; sx: number; k: number }> = {
 const BELLS: Record<BodyView, readonly number[]> = {
   front: [-31, 31],
   front3q: [-24, 33],
-  side: [-14, 26],
+  side: [-34, 26],
   back3q: [-33, 22],
   back: [-31, 31],
 };
@@ -187,7 +188,9 @@ const draw: LookDraw = (p, view) => {
     },
     top: put(parasol(p, BELLS[view]), x, 22, { turn: 5 }),
     behind: behind ? {} : { body: tied },
-    on: { body: robe(p, view) + (behind ? tied : "") },
+    on: { body: robe(p, view) },
+    // From behind it is nearer than its feet.
+    ...(behind && { front: tied, under: NEAR_ARM[view] ?? "top" }),
   };
 };
 /** The parasol sways on the foot of its shaft. */

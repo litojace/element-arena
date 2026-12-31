@@ -1,7 +1,7 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { CROWN } from "../../leaf";
-import { TURN } from "../../sproutling-place";
+import { NEAR_ARM, TURN } from "../../sproutling-place";
 import { put, ring, spotOn } from "../around";
 import type { LookDraw, SkinLook } from "../look";
 import { onBody } from "./wrap";
@@ -168,7 +168,8 @@ const draw: LookDraw = (p, view) => {
   const dark = lit(p.c.accent, 0.12);
   return {
     back: wings(p, view),
-    backOver: behind ? "body" : undefined,
+    // From behind they are nearer than its arm.
+    backOver: behind ? (NEAR_ARM[view] ?? "body") : undefined,
     body: {
       marks:
         band(view, 28, 50, dark) +

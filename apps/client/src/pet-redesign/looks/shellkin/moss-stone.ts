@@ -28,7 +28,7 @@ function fern(p: BodyPaint) {
       stroke(d, lit(p.c.body, 0.6), 1.7)
     );
   };
-  return frond(-1, 14, 13) + frond(1, 15, 11) + frond(1, 5, 18);
+  return frond(-1, 11, 14) + frond(1, 12, 13);
 }
 /** A mushroom, its foot at (0, 0). */
 const mushroom = (p: BodyPaint, r: number) =>
@@ -92,11 +92,9 @@ const draw: LookDraw = (p, view) => {
         rim: mix(STONE, p.c.belly, 0.45),
       },
     },
-    behind: { body: onDome(view, fern(p), 60, 30, { size: 0.86 }) },
+    behind: { body: onDome(view, fern(p), 60, 30, { size: 0.68 }) },
     on: {
-      body:
-        onDome(view, mushroom(p, 6.4), 35, 34.6, { turn: -12 }) +
-        onDome(view, mushroom(p, 4.4), 45, 31.4, { turn: 4 }),
+      body: onDome(view, mushroom(p, 5.4), 37, 33.4, { turn: -10 }),
     },
   };
 };
