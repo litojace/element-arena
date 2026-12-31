@@ -631,7 +631,7 @@ the Advertising Identifier (IDFA)?" **No.**
 ## 10. Sign in with Apple (Guideline 4.8)
 
 The app offers **email and password, guest play, and Sign in with Apple**
-(native sheet, `AppleSignIn.swift`, `accounts.ts`). It has no Google,
+(native sheet, `AppleSignIn.swift`, `accounts.ts`). It has no Google (the Android app does),
 Facebook or other third-party sign-in, so 4.8 is met: Sign in with Apple
 is there, as the guideline asks of an app with third-party login, and it
 needs nothing else. If a third-party login (Google, Discord) is ever added,
