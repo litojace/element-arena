@@ -160,10 +160,11 @@ def stained(x, y, layout, colour):
 
 def signlight(x, y, colour):
     """What falls on the roof from the signs over the parapet: a pool of its
-    own color below each one, gone before the middle of the court."""
+    own color below each one, gone before the middle of the court. Any stronger,
+    and the blue ring under a teammate fades in the cyan one."""
     for at, tone in LAMPS:
         there = np.exp(-(((x - at) / (120 + 0.35 * np.maximum(y, 0))) ** 2)) * smooth(250, 10, y)
-        colour = mix(colour, np.clip(colour * 0.62 + rgb(tone) * 0.60, 0, 1), there * 0.62)
+        colour = mix(colour, np.clip(colour * 0.70 + rgb(tone) * 0.36, 0, 1), there * 0.62)
     return colour
 
 
