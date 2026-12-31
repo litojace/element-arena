@@ -69,3 +69,37 @@ export async function goToTrail(page: Page, order: number) {
   });
   await page.evaluate(() => document.fonts.ready);
 }
+
+/** The world layer's x offset, from its transform. */
+export const trailOffset = (page: Page) =>
+  page
+    .locator(".wt-world")
+    .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
+
+/**
+ * Wait until the trail has stopped: the same offset at three readings, two
+ * frames apart or more. A glide or a drag's coast moves only when a frame is
+ * drawn, and a slow CI renderer can draw none for longer than any fixed wait
+ * (22 Dec: measured 4,182 px short of the end, 700 ms after the End key).
+ */
+export async function trailStopped(page: Page) {
+  let last = NaN;
+  let same = 0;
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(
+          () =>
+            new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            ),
+        );
+        const now = await trailOffset(page);
+        same = now === last ? same + 1 : 0;
+        last = now;
+        return same;
+      },
+      { message: "the trail stops moving", timeout: 20_000 },
+    )
+    .toBeGreaterThanOrEqual(2);
+}
