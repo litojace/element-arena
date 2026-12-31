@@ -1,0 +1,58 @@
+# Puts main live on Render (scripts/deploy-live.mjs). Merges don't deploy by
+# themselves (owner, 31 Dec 2026): they gather, and go live
+#   - once a day, about 4 AM Pacific, when fewest people play, unless main is
+#     red or nothing that reaches players changed;
+#   - at once when a push carries a migration, since the database changes with
+#     that push (docs/auto-migrations.md);
+#   - by hand, for what can't wait: Actions → Deploy live → Run workflow.
+# docs/static-frontend.md, "Deploys are gathered".
+#
+# Needs the repository secret RENDER_API_KEY.
+name: Deploy live
+run-name: "Deploy live: ${{ inputs.why || github.event_name }}"
+on:
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**"]
+  schedule:
+    - cron: "7 12 * * *"
+  workflow_dispatch:
+    inputs:
+      why:
+        description: "Why now (a fix players need, a release, a security hole)"
+        required: true
+      dry_run:
+        description: "Only say what would be deployed"
+        type: boolean
+        default: false
+# One at a time, never cancelled half way.
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+permissions:
+  contents: read
+  issues: read
+jobs:
+  deploy:
+    # By hand from main only.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: red
+        if: github.event_name == 'schedule'
+        run: |
+          open=$(gh issue list --state open --search 'in:title "Main is red"' --json number --jq 'length')
+          echo "open=$open" >> "$GITHUB_OUTPUT"
+          if [ "$open" != 0 ]; then echo "::notice::Main is red: nothing goes live today by itself."; fi
+      - if: github.event_name != 'schedule' || steps.red.outputs.open == '0'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: node scripts/deploy-live.mjs ${{ inputs.dry_run && '--dry-run' || '' }}

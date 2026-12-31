@@ -51,6 +51,34 @@ checks the copies exist. Do not add a blanket `/*` SPA rewrite: missing JS must
 return 404, not HTML. Verify the three callback paths return the app on the
 final domain.
 
+## Deploys are gathered
+
+Since 31 Dec 2026 a merge to `main` doesn't deploy the game by itself (owner:
+to save Render's pipeline minutes; one deploy of both services takes about 6,
+and 25 to 28 Dec had around 20 a day). Render's auto-deploy is off on the
+server and on the game's Static Site; `.github/workflows/deploy-live.yml`
+(**Deploy live**, `scripts/deploy-live.mjs`) deploys main's newest commit:
+
+- once a day, about 4 AM Pacific (5 AM in summer), unless the "Main is red"
+  issue is open;
+- at once when a push carries a migration;
+- by hand: Actions → Deploy live → Run workflow, with the reason.
+
+It deploys the server first, waits until it is live, then the page, and builds
+a service only when a file that reaches players changed since its live commit
+(the build filter's list, below). A failed deploy leaves the old version live
+and the run red; the page is then not deployed either.
+
+Where the switch lives: `autoDeployTrigger` in `render.yaml` for the server,
+Render's settings for the Static Site (Build & Deploy → Auto-Deploy: Off). The
+website (`element-arena-site`) still deploys by itself: it builds only when
+`apps/site` changes, in about a minute, and Instagram reads its pictures and
+videos from there.
+
+**A trap:** a `PATCH` to Render's service API without `buildFilter` removes the
+build filter (31 Dec: found when auto-deploy was turned off, put back at once).
+Send the whole filter with any change, and read the settings back.
+
 ## Build filter
 
 A commit to `main` that changes only docs, tests, the website or CI is not
@@ -69,12 +97,13 @@ apps/site/**
 Nothing the build or the running game reads is in them: a build with all of
 them deleted is byte for byte the same (checked 27 Nov 2026), and
 `tests/unit/render-build-filter.test.ts` fails if build or server code starts
-pointing at one. A commit that also changes any other file deploys as before.
-A skipped commit shows in the service's Events as "commit ignored", and the
+pointing at one. The Deploy live run skips a service whose changes are all in
+this list, and the
 live page's `<meta name="arena-build">` keeps the last commit that deployed. So
 anything that compares the live build with `main` (a script, a test, a
 check by hand) compares it with the newest commit on `main` that changes a
-path outside this list, not with `main`'s HEAD.
+path outside this list, not with `main`'s HEAD; and `main` is usually ahead of
+it until the next Deploy live run.
 
 Where each filter lives:
 
@@ -135,8 +164,8 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZUfnpofFS
   the file, and checks that the served page's inline scripts are allowed by
   the CSP it is served with (`--require-enforcing` refuses Report-Only;
   `NODE_USE_ENV_PROXY=1` behind a proxy). The **Live headers** workflow runs
-  it after each push to main that can change them (retrying 20 minutes while
-  Render deploys) and every day, and opens the issue "Live game headers
+  it after each Deploy live run and every day, against the file as it is at
+  the live commit (main can be ahead), and opens the issue "Live game headers
   differ from the repo" on a mismatch (closed when it matches again).
 - **Changing an inline script in `index.html`** means updating its hash in
   `security-headers.json` and in Render in the same rollout: put the new
