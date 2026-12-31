@@ -465,7 +465,7 @@ Whole clip at 2 pictures a second, the spoon at 9 to 30 and enlarged, Cindrake e
 
 **Could:** at 7.50 and 7.53 the bubble is still smaller than the spoon, and handle and bowl stick out through its rim. Two pictures; the bubble could start wider, or the rim lie in front.
 
-## Scene 8, round 4, `015f9c31e`: no must left
+## Scene 8, round 4, `015f9c31e`: one must (found by the LEAD, missed by us)
 
 Whole clip at 2 pictures a second; 4.7 to 5.9, 8.3 to 9.3 and 12.2 to 13.5 at 15; 5.2 to 5.9, 12.33 to 12.62 and 12.8 to 13.15 every picture, enlarged; 46 enlarged at 4 a second. The spoon held against `turns.jpg`. Not heard.
 
@@ -474,3 +474,5 @@ Whole clip at 2 pictures a second; 4.7 to 5.9, 8.3 to 9.3 and 12.2 to 13.5 at 15
 - **The leap, 4.95 to 5.35:** over the small cake, lands beside it; the spoon stays on our side of the cake all the way.
 
 **Could:** 5.53 to 5.60, three pictures. The paw lets go and the spoon jumps to the right and from behind the belly to before it, then comes down across the feet; the feet step back only at 5.63. If the step back began three pictures earlier, the spoon would come down on free marble.
+
+**Must, 6.0 to 8.5: the chestnut in the paw is too big.** We passed the round first; the LEAD found it, and our own check agrees. In the same enlarged picture a nut in the bag is about 97 wide, the one in the paw about 118 (1.2 times), and the same nut on the cake about 105: so it also shrinks from 8.43 to 8.50. One size in all three places: in the bag, in the paw, on the cake. The strip, the spoon and the paw taking it stay passed.

@@ -231,6 +231,7 @@ Settled by the owner and the LEAD (December 30, 2026, PT): a prop library in Ble
 2. **The list comes first.** From episode 5 on every picture-by-picture page opens with a list of all things, so that the Blender desk can start before anything is drawn (the form is under "Picture by picture"). Episodes 3 and 4: [things-episodes-3-and-4.md](things-episodes-3-and-4.md).
 3. **States belong to the model:** shut and open, full and bitten, whole and crumpled.
 4. **The council's look:** lay the drawing beside the model at the first picture, at each change of angle and at rest.
+5. **Twins have one size** (found by the LEAD in episode 2, scene 8, missed by us): hold a thing in a paw against its twins in the same picture, and against itself before it is taken and after it is put down.
 
 ## Marks grow with what makes them
 
