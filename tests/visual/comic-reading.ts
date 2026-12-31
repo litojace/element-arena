@@ -57,24 +57,39 @@ export const COMIC_RUNS: { lang: Locale; size: Size }[] = [
   { lang: "es", size: { width: 1440, height: 900, phone: false } },
 ];
 
+/** How long a comic may take to show, ms: its first page is made first
+ *  (docs/story-comics.md, "Quick to open"). The finale's evening opens on the
+ *  whole village: 2 s in the cloud container, 15 times that on a slow runner. */
+const TIME_TO_SHOW = 75_000;
 /**
- * How long a comic may take to show, ms: its whole cast is painted first
- * (docs/story-comics.md, "Quick to open"). The finale's have the biggest, the
+ * And until its last page is there. The finale's have the biggest casts, the
  * village and all the Keepers, and CI's emulated GPU draws the Lobby behind
  * them meanwhile: its reveal took 31 s there at 1440x900 and 13 at 667x375
- * (4.7 and 4.1 in the cloud container; 29 Dec 2026), and on a slow runner two
- * of chapters 2 and 7 took over 30. On 30 Dec a slow runner needed over 70
- * for the reveal, twice, while the comic opened as fast as on the green run's
- * commit: CI's Chromium 141 with traces on takes 30 to 37 s for it in the
- * cloud container, and a runner up to 2.5 times as long.
+ * (4.7 and 4.1 in the cloud container; 29 Dec 2026), and over 70 on a slow
+ * runner (30 Dec).
  */
-const TIME_TO_SHOW = 150_000;
+const TIME_TO_BE_WHOLE = 150_000;
+
+/** The later pages are painted in the page's idle moments (pace.ts), and a
+ *  busy runner has none: here they are painted as fast as they go. */
+const paintOn = (page: Page) =>
+  page.evaluate(() => {
+    window.requestIdleCallback = (go) =>
+      window.setTimeout(() =>
+        go({ didTimeout: false, timeRemaining: () => 50 }),
+      );
+  });
 
 /** Open a comic over what is on the page: one of the game's by its id, or
- *  one a test wrote. */
-export async function openOver(page: Page, comic: string | Comic) {
+ *  one a test wrote. `whole`: every page of it is there, not the first only. */
+export async function openOver(
+  page: Page,
+  comic: string | Comic,
+  { whole = true } = {},
+) {
   // The one before may still be fading out.
   await expect(page.locator(".story-comic")).toHaveCount(0);
+  if (whole) await paintOn(page);
   await page.evaluate((comic) => {
     const w = window as unknown as {
       __storyComic: {
@@ -90,6 +105,15 @@ export async function openOver(page: Page, comic: string | Comic) {
   }, comic);
   await expect(page.locator(".story-comic")).toBeVisible({
     timeout: TIME_TO_SHOW,
+  });
+  if (whole) await allPagesIn(page);
+}
+
+/** Until every page of the open comic is there. */
+export async function allPagesIn(page: Page) {
+  await paintOn(page);
+  await expect(page.locator(".story-comic")).toHaveAttribute("data-whole", "", {
+    timeout: TIME_TO_BE_WHOLE,
   });
 }
 
@@ -108,6 +132,7 @@ export async function openComic(
     before,
     saved = {},
     inLobby,
+    whole,
   }: {
     musicOff?: boolean;
     before?: () => void;
@@ -115,6 +140,8 @@ export async function openComic(
     saved?: Readonly<Record<string, string>>;
     /** Done in the Lobby, right before the comic opens. */
     inLobby?: (page: Page) => Promise<unknown>;
+    /** (As openOver's.) */
+    whole?: boolean;
   } = {},
 ) {
   const context = await browser.newContext({
@@ -136,7 +163,7 @@ export async function openComic(
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await inLobby?.(page);
-  await openOver(page, comic);
+  await openOver(page, comic, { whole });
   return { context, page, errors };
 }
 

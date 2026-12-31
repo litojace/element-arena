@@ -38,9 +38,20 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
   // machine its number goes up and down (99 for a second, then 95).
   const before = await documents(10);
   for (let reading = 0; reading < 3; reading++) {
-    await openOver(page, "ch1.goodWhile");
-    // Its cast is on several sheets (animation/part-sheet.ts).
-    expect(await documents()).toBeGreaterThan(before + 3);
+    // Its cast is on several sheets (animation/part-sheet.ts), which go as
+    // soon as their parts are cut from them: counted while it opens.
+    let opening = true,
+      most = 0;
+    const opened = openOver(page, "ch1.goodWhile").finally(
+      () => (opening = false),
+    );
+    while (opening) {
+      const { documents: now } = await cdp.send("Memory.getDOMCounters");
+      most = Math.max(most, now);
+      await page.waitForTimeout(30);
+    }
+    await opened;
+    expect(most, "documents while it opens").toBeGreaterThan(before + 3);
     await close();
   }
   // Now and then one is still there, and gone after the next reading (95 or
