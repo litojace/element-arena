@@ -192,3 +192,17 @@ under the flame. The stump's leaf is still there: the draft is older than that m
 **Put right the same day:** we listed the corner under the flame as a could, for a moment of the move.
 It is there through the whole rest of the shot, and the owner saw it at once: "nét vẽ chưa gọn đẹp, lòi
 ra cái góc cạnh". It was a must. The tip is being redrawn; it is looked at again at 4x, at rest.
+
+### The box's flight, draft (Dec 31, `ep1-flight-draft.mp4`, `a5e250ab9`): the flight yes, one must beside it
+
+Every picture from 106.00 to 107.07, before and after; the rest at 5 to 10 a second; tips, bush and band enlarged.
+
+- **The flight: yes.** The box is pushed off over 106.10–106.17, never cuts into the head, rises evenly, turns one
+  way only (against the clock) and goes on turning that way into Mossloth's shot. It no longer hangs beside
+  Voltkit or drops to the left as before. The tumble and the catch in the bubble read well.
+- **Must (older than this draft, in the film too, missed by us): 106.8–110.2, a green ball on Voltkit's forehead**,
+  between goggles and nose. It is a lobe of the bush behind. Move the bush clear of the head or take it out.
+- Coulds: Pyranda's eyes follow the box up (106.3–106.9) before the turn, since it now leaves over the top · grass
+  tufts stand on the tree's trunk, above its foot (behind Voltkit, and in Mossloth's shot).
+- For the turn's own draft: at 106.87–106.90 Pyranda's tail goes from left to right in one picture.
+- Pyranda's tail tip, raised and lying, 107.3–110.1: clean at 4x. Sound not checked.
