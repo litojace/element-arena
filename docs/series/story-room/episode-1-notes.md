@@ -248,3 +248,6 @@ clip at a glance. The corner is gone: the lower line runs into the flame's round
 one of them. The fall keeps its shape and its speed; the flame shrinks as the tail sinks and does not jump. The tail lies
 on the ground with its shadow. No must, no could. The stump now stands clear of the hip from 146.4 on; its two earlier
 shots (142.0–146.4) are not in this clip.
+
+Looked at again for the LEAD's list: the large flame at 32 moments 146.1–149.0 and the small one every 0.05 s
+152.0–153.4. The flame breathes, its foot stays on the middle of the tip, no gap. Still yes.
