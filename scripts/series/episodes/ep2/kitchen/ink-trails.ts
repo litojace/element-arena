@@ -43,6 +43,9 @@ interface Wandering {
   through: readonly Through[];
   seed: number;
   goesOn: boolean;
+  /** It comes over the flat's edge aslant: its start lies along that edge, as
+   *  wide as the flat before leaves off, and turns to its own way from there. */
+  alongEdge?: true;
   /** So flat to the eye that rings would be dashes. */
   bare?: true;
   /** It has come only so far yet, 0 to 1. */
@@ -74,8 +77,15 @@ interface Joint {
   half: number;
   side: readonly number[];
 }
+/** Square to a way, one unit long. */
+const across = ([x, y]: readonly number[]) => {
+  const long = Math.hypot(x, y);
+  return [-y / long, x / long];
+};
+/** So much of its way it needs to turn from the edge it came over. */
+const EDGE_TURNS = 0.3;
 /** Bent softly through all its places, thicker and thinner on the way. */
-function wanders(through: readonly Through[], until = 1): Joint[] {
+function wanders({ through, until = 1, alongEdge }: Wandering): Joint[] {
   const last = through.length - 1,
     at = (i: number) => through[Math.min(last, Math.max(0, i))],
     between = (k: number, nth: 0 | 1 | 2) => {
@@ -98,10 +108,11 @@ function wanders(through: readonly Through[], until = 1): Joint[] {
           between(Math.min(1, k + 0.01), nth) -
           between(Math.max(0, k - 0.01), nth),
       ),
-      long = Math.hypot(slope[0], slope[1]);
+      own = across(slope),
+      turned = alongEdge ? ease(k, 0, EDGE_TURNS) : 1;
     return {
       ...{ x: between(k, 0), y: between(k, 1), half: between(k, 2) * tip },
-      side: [-slope[1] / long, slope[0] / long],
+      side: across([mix(0, own[1], turned), -mix(-1, own[0], turned)]),
     };
   });
 }
@@ -138,7 +149,7 @@ function spineOf({ from, to, wide, winds, seed, arm, goesOn }: Way): Joint[] {
  *  with a thin gloss; bare rings where suckers sat. */
 function trail(c: Pen, way: Way | Wandering, rings = true) {
   const found = "through" in way,
-    spine = found ? wanders(way.through, way.until) : spineOf(way),
+    spine = found ? wanders(way) : spineOf(way),
     arm = found ? undefined : way.arm,
     thick = spine[0].half,
     luck = rng(Math.round(way.seed * 97) + 7),
@@ -247,11 +258,11 @@ const OVER_THE_SHELF: readonly Through[] = [
     [-26, 74, 6.6],
     [-12, 94, 4],
     [-20, 112, 3.6],
-    [-44, 126, 6],
-    [-58, 140, 10],
+    [-46, 126, 5.6],
+    [-54, 141, 7.4],
   ],
   OVER_THE_FLOOR: readonly Through[] = [
-    [-58, -3, 10],
+    [-54, -3, 7.4],
     [-60, 10, 13],
     [-42, 28, 10],
     [-10, 44, 6],
@@ -265,11 +276,12 @@ const OVER_THE_SHELF: readonly Through[] = [
    *  (Seen from the bench's end its length is short and its width is not: it
    *  thins out over most of its way.) */
   ALONG_THE_FOOT: readonly Through[] = [
-    [-58, -5, 8],
-    [-51, 3, 5.5],
-    [-36, 7, 4.4],
-    [-18, 8, 3.6],
-    [2, 10, 2.2],
+    // (It comes from under the cupboards' ink straight, as wide as that is.)
+    [-54, 5, 7.4],
+    [-42, 8, 3.3],
+    [-26, 9, 3],
+    [-12, 9.3, 2.5],
+    [3, 9.6, 1.9],
     [22, 10, 1.1],
     [42, 12, 0.1],
   ],
@@ -438,7 +450,12 @@ function paintTrails() {
         ...laid({
           ...{
             long: 40,
-            way: { through: alongTheFoot(curls), seed: 2, goesOn: true },
+            way: {
+              through: alongTheFoot(curls),
+              seed: 2,
+              goesOn: true,
+              alongEdge: true,
+            },
           },
           corners: lying(xs, [front, front + 0.4], LAID),
         }),
