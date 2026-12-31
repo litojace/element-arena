@@ -59,10 +59,12 @@ def settled(layer, wide):
     return np.where(layer.kind == trail.THING, 1.0, trail.smooth(0.0, 0.9, ground)).astype(F)
 
 
-def skied(layer, sky, img, solid, box):
+def skied(layer, sky, img, solid, box, sun=None):
     """The sky behind a layer, all of it or but for a `box` (across from, to,
-    rows from, to) left open. Gives the picture and what shows of it."""
-    whole = mix(trail.paint_sky(layer, sky), img, solid)
+    rows from, to) left open; `sun`: its disc, as `with_sun` takes it. Gives
+    the picture and what shows of it."""
+    behind = trail.paint_sky(layer, sky)
+    whole = mix(with_sun(layer, behind, sun) if sun else behind, img, solid)
     if box is None:
         return whole, np.ones_like(solid)
     x0, x1, r0, r1 = box
@@ -168,7 +170,7 @@ def painted(layer, name, place, other=None):
             whole = shafted(layer, whole, place.SHAFT[name])
         return trail.finish(layer, air, whole, ink)
     if name in getattr(place, "SKIED", {}):
-        img, shown = skied(layer, sky, img, solid, place.SKIED[name])
+        img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name))
         return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])
     if name in settle:
         solid, ink = solid * settled(layer, settle[name]), ink * settled(layer, settle[name])

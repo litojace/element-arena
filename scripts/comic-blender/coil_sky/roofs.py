@@ -13,8 +13,9 @@ FLOORS, ROOFS, WALLS = (1, 2, 1, 2, 1), ("gable", "vault", "flat", "gable", "vau
 STREET = "#3a3b5e"
 
 
-def stand(camera, power):
-    ring_afar.stand(camera, *RING)
+def stand(camera, power, live=True):
+    """`live`: has the Ring its current."""
+    ring_afar.stand(camera, *RING, live)
     x, k = -20, 0
     while x < 3660:
         side = "west" if x < 1800 else "east"
@@ -29,6 +30,6 @@ def stand(camera, power):
         k += 1
     s = Shape("street-dark", 2).use(hue(STREET, second="#42446a", mottle=0.3, grain=0.6, worn=0, vary=0))
     far = min(AWAY) - 0.5
-    edge = camera.eye + (camera.horizon - 544) * far / camera.focal
+    edge = camera.eye + (camera.horizon - 537) * far / camera.focal
     s.sheet([[(-60, 1.5, -0.2), (60, 1.5, -0.2)], [(-60, far, edge), (60, far, edge)]], both=True)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

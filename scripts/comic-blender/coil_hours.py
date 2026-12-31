@@ -22,4 +22,12 @@ CLEAR = Hour(
             cloud=("#2a3062", "#3c4278", "#6a6c9e"), veil="#4a5086", stars=420),
     near=_NEAR, far=replace(_FAR, most=0.62), fill=("#9c9ecb", 0.55), sun=_MOON, lit=True)
 
+# An evening long before the storm: the sun low behind the town, ahead of us.
+EVENING_SUN = (1610, 432)
+_NEAR, _FAR = airs("#e8a884", 0.40, lift="#1a0c18", warm="#fff0dc", sun=(0.14, 0.07, 0.0), shade=(0.04, 0.0, 0.05), rich=1.03, ink=(0.090, 0.050, 0.075), bloom=0.6)
+EVENING = Hour(
+    sky=Sky(colours=("#5d6fae", "#8f82b6", "#cf929e", "#f2ac80", "#ffcf7c", "#ffe6a4"), bottom=HORIZON + 10, glow="#ffeab2", glow_at=(*EVENING_SUN, 560),
+            cloud=("#a883a8", "#e3a196", "#ffe6bd"), veil="#e8b094", stars=0),
+    near=_NEAR, far=replace(_FAR, most=0.55), fill=("#c4a4c0", 0.66), sun=((0.066, -0.92, -0.34), 7.5, "#ffb868", 0.04), lit=True)
+
 WEST_LIGHT, EAST_LIGHT = "#6f9cff", "#ffc04e"
