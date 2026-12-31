@@ -23,6 +23,7 @@ import {
   type RaidBossId,
   type RaidProgress,
 } from "../../../../packages/shared/src/raid";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { raidGoals, type RaidGoal } from "../raid-presentation";
 import {
   RAID_PORTRAIT,
@@ -53,7 +54,12 @@ import {
 } from "../ui/components";
 import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
 import type { SpireProgress } from "../../../../packages/shared/src/spire";
-import { spireCard, spireMarkup, type SpireTab } from "./spire-view";
+import {
+  spireCard,
+  spireMarkup,
+  type SpireData,
+  type SpireTab,
+} from "./spire-view";
 import { raidMasthead, type RaidLeave } from "./raid-masthead";
 import { BOSS_FRAMES } from "../boss-frames";
 import { t } from "../i18n";
@@ -100,6 +106,8 @@ export interface RaidView {
   spireFloor?: number;
   /** The Spire zone picked to climb (default: the highest open to you). */
   spireZone?: number;
+  /** The weekly challenge's difficulty (default: Normal). */
+  weeklyLevel?: SpireSetDifficulty;
   boss: RaidBossId;
   tab: RaidTab;
   filter: RaidFilter;
@@ -130,7 +138,7 @@ export interface RaidData {
   spire?: SpireProgress | null;
   loading: boolean;
   problem: string;
-  me: { name: string; character: CharacterId };
+  me: SpireData["me"];
   /** Your Lobby party (you included), or empty when you play alone. */
   party: RaidSeat[];
   /** You lead your party, or have none: you can start. */

@@ -35,11 +35,13 @@ export interface ProfileHooks {
   data(): ProfileData;
   /** Wear your own picture (a file from the device); resolves once worn. */
   photo(file: File): Promise<void>;
-  /** Wear a library avatar; resolves once data() shows it. */
+  /** Wear a library avatar: data() has it at once; rejects if refused. */
   avatar(id: string): Promise<void>;
+  /** An avatar or a title was refused after the card closed: say so. */
+  missed?(message: string): void;
   /** The player tapped this title: its NEW mark goes. */
   looked?(titleId: string): void;
-  /** Wear a title ("" for none); resolves once data() shows it. */
+  /** Wear a title ("" for none), the same way. */
   equip(titleId: string): Promise<void>;
   /** Change your name for the price shown (0: free); resolves with the
    * name the server kept. */
@@ -121,25 +123,43 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   const failure = (error: unknown) =>
     error instanceof Error ? error.message : t("players.failed");
 
-  async function wearAvatar(id: string) {
-    if (view.avatarBusy !== null) return;
-    const at = AVATAR_BY_ID.get(id)!.style;
-    view.avatarBusy = id;
-    view.avatarStatus = null;
+  /**
+   * Avatars and titles go on at the tap (hooks.data() has them at once) and
+   * to the server behind it, so the next tap never waits. `said` is where
+   * the card tells how it went; only the last tap's answer is told.
+   */
+  let taps = 0;
+  async function wearAtOnce(
+    save: () => Promise<void>,
+    said: (text: string) => void,
+    worn: string,
+  ) {
+    const tap = ++taps;
+    const saving = save();
+    said(worn);
     render();
     try {
-      await hooks.avatar(id);
-      view.avatarStatus = { at, text: t("players.avatar.on") };
+      await saving;
     } catch (error) {
-      view.avatarStatus = { at, text: failure(error) };
+      if (closed) hooks.missed?.(failure(error));
+      else if (tap === taps) {
+        said(failure(error));
+        render();
+      }
     }
-    view.avatarBusy = null;
-    render();
-    focusOn(`[data-profile-avatar="${id}"]`);
+  }
+  function wearAvatar(id: string) {
+    if (view.photoBusy) return;
+    const at = AVATAR_BY_ID.get(id)!.style;
+    void wearAtOnce(
+      () => hooks.avatar(id),
+      (text) => (view.avatarStatus = { at, text }),
+      t("players.avatar.on"),
+    );
   }
   async function wearPhoto(file: File) {
-    if (view.avatarBusy !== null) return;
-    view.avatarBusy = "photo";
+    if (view.photoBusy) return;
+    view.photoBusy = true;
     view.avatarStatus = { at: "photo", text: t("players.photo.making") };
     render();
     try {
@@ -148,25 +168,16 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     } catch (error) {
       view.avatarStatus = { at: "photo", text: failure(error) };
     }
-    view.avatarBusy = null;
+    view.photoBusy = false;
     render();
   }
-  async function equip(id: string) {
-    if (view.equipping !== null) return;
+  function equip(id: string) {
     if (id) hooks.looked?.(id);
-    view.equipping = id;
-    view.status = "";
-    render();
-    try {
-      await hooks.equip(id);
-      view.status = id ? t("players.titles.on") : t("players.titles.off");
-    } catch (error) {
-      view.status =
-        error instanceof Error ? error.message : t("players.failed");
-    }
-    view.equipping = null;
-    render();
-    focusOn(`[data-profile-title="${CSS.escape(id)}"]`);
+    void wearAtOnce(
+      () => hooks.equip(id),
+      (text) => (view.status = text),
+      id ? t("players.titles.on") : t("players.titles.off"),
+    );
   }
   async function share(button: HTMLButtonElement) {
     button.disabled = true;
@@ -320,12 +331,12 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
         text: friendAvatarLocked(avatar, hooks.data()),
       };
       render();
-    } else if (d.profileAvatar) void wearAvatar(d.profileAvatar);
+    } else if (d.profileAvatar) wearAvatar(d.profileAvatar);
     else if (d.profilePhoto !== undefined)
       root()
         .querySelector<HTMLInputElement>("[data-profile-photo-input]")
         ?.click();
-    else if (d.profileTitle !== undefined) void equip(d.profileTitle);
+    else if (d.profileTitle !== undefined) equip(d.profileTitle);
     else if (d.profileRename !== undefined) nameForm(true);
     else if (d.profileNameCancel !== undefined) nameForm(false);
     else if (d.profileDelete !== undefined) deleteForm(true);

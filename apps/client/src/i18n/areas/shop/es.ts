@@ -1364,6 +1364,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.spire-summit-victory.text":
     "Un faro de siete pisos se enciende uno por uno y barre el cielo con su luz. Supera el piso 70 de la Spire y es tuya",
   "shop.title.weekend-champion": "Campeón del Finde",
+  "shop.title.rule-bender": "Doblarreglas",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",
   "shop.title.specialist": "Especialista",
@@ -1397,7 +1398,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.pending":
     "Esperando aprobación. Llegará aquí en cuanto la aprueben.",
   "shop.founder.done":
-    "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
+    "¡Pack Fundador desbloqueado! Acaban de llegar [coins]{coins} monedas[/coins].",
   "shop.founder.restored": "Tu Pack Fundador ha vuelto.",
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
   "shop.store.failed":
@@ -1416,7 +1417,8 @@ const lines: Lines<typeof shop> = {
   "shop.coins.sum": "{base} monedas más {bonus} de regalo, {total} en total",
   "shop.coins.back": "Volver",
   "shop.coins.get": "Comprar monedas",
-  "shop.coins.landed": "¡Acaban de llegar {coins} monedas! ¡Clin, clin!",
+  "shop.coins.landed":
+    "¡Acaban de llegar [coins]{coins} monedas[/coins]! ¡Clin, clin!",
   "shop.coins.guest":
     "Primero guarda tu cuenta, así tus monedas nunca se pierden.",
   "shop.coins.pending":

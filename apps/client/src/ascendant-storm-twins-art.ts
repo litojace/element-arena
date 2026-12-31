@@ -491,10 +491,17 @@ export function ascendantStormTwinsCue(
     );
     const on = alive.filter((p) => onShortCircuit(short, p)).length;
     const left = Math.max(0, Math.ceil(short.at - state.time));
-    return t(
-      me && onShortCircuit(short, me) ? "raid.cue.shortHold" : "raid.cue.short",
-      { on, all: alive.length, n: left },
-    );
+    const holding = !!me && onShortCircuit(short, me);
+    // Nobody else is up: no word of sharing.
+    if (alive.length === 1)
+      return t(holding ? "raid.cue.shortHoldAlone" : "raid.cue.shortAlone", {
+        n: left,
+      });
+    return t(holding ? "raid.cue.shortHold" : "raid.cue.short", {
+      on,
+      all: alive.length,
+      n: left,
+    });
   }
   if (w?.kind === "chain-lightning" && r.partySize === 1)
     return t("raid.cue.chainAlone");

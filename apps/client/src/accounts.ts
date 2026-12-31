@@ -55,6 +55,7 @@ import type { RaidScreen } from "./screens/raid-hall";
 import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
+import type { SpireWeeklyProgress } from "../../../packages/shared/src/spire-weekly";
 import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
@@ -74,6 +75,7 @@ import { noteSeenRewards } from "./reward-reveal";
 import {
   bossClears,
   frameStars,
+  isWornSlot,
   raidLookOf,
   type RaidBossId,
   type RaidLoadout,
@@ -81,6 +83,9 @@ import {
   type RaidSlot,
 } from "../../../packages/shared/src/raid";
 import { focusForTyping } from "./screen-pin";
+import type { WearPiece } from "../../../packages/shared/src/wearing";
+import { AccountNews } from "./wearing/account-news";
+import { Wardrobe } from "./wearing/wardrobe";
 import { isQuietRefresh } from "./session-refresh";
 import { curtainCovers, waitForServer } from "./server-connection";
 import {
@@ -114,6 +119,8 @@ import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
+  PET_SKIN_BY_ID,
+  PET_SPECIES_IDS,
   petLook,
   petStateOf,
   type PetSpecies,
@@ -146,7 +153,7 @@ import {
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
 import { ApiProblem, isSuspended, problemLine } from "./net/api-problem";
-import { askApi } from "./net/api-request";
+import { askApi, type AskOptions } from "./net/api-request";
 import type { NewItems } from "./new-marks/new-items";
 import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
 import { hasWayMark, showWayMark } from "./new-marks/live-marks";
@@ -390,18 +397,65 @@ async function adoptCarried(client: NonNullable<AccountUI["client"]>) {
   // Still no answer: the token stays kept for the next visit.
 }
 
+/**
+ * The corner drawn again keeps the avatar it had: coins and XP arrive as a
+ * match's results open, when nothing should load or be decoded anew
+ * (results-opens.spec.ts). syncAvatar changes it when it is another one.
+ */
+function keepAvatar(corner: HTMLElement, worn: HTMLElement | null) {
+  const place = corner.querySelector<HTMLElement>(".account-avatar");
+  if (!place || !worn) return;
+  worn.dataset.champion = place.dataset.champion;
+  place.replaceWith(worn);
+}
+
+/** A choice the server hasn't answered for by now is asked again. */
+const WEAR_WAIT_MS = 12_000;
+/** Loading the same account again leaves the title tiers and announcements
+ *  alone for this long: they hardly change. */
+const NOTICES_MS = 5 * 60_000;
+
 export class AccountUI {
   /*
    * What the first screen shows is kept on this device as it changes
    * (profile-copy.ts): the setters below note each change, and the next
    * start draws the hub from that copy while the server's loads.
    */
-  #account: Account | null = null;
+  /**
+   * What you wear and your choices on the way to the server
+   * (wearing/wardrobe.ts): the six fields below show it.
+   */
+  readonly wardrobe = new Wardrobe({
+    ask: (path, body, leaving) =>
+      this.ask(path, body, false, { timeoutMs: WEAR_WAIT_MS, leaving }),
+    changed: () => this.wornChanged(),
+    progress: (progress) => {
+      this.raidProgress = this.fitProgress = progress;
+      this.raidLook = raidLookOf(progress);
+      this.raidClears = bossClears(progress);
+      this.copyStore.put(this.copyKey("/api/raids"), progress);
+    },
+    saved: () => {
+      this.news.own("worn");
+      // Other screens show you too (Ranks, Friends): they ask again.
+      this.forgetCopies();
+      const { saved } = this.wardrobe.economy;
+      if (saved) this.copyStore.put(this.copyKey("/api/economy"), saved);
+      this.rememberSoon();
+    },
+    say: (line) => this.hooks.notify(line, "error"),
+  });
+  /** The server says something of yours changed ("account-changed"). */
+  readonly news = new AccountNews({
+    refresh: (what) =>
+      what === "account" ? this.refreshAccount() : this.refresh(),
+    busy: () => this.wardrobe.busy,
+  });
   get account() {
-    return this.#account;
+    return this.wardrobe.account.shown;
   }
   set account(value: Account | null) {
-    this.#account = value;
+    this.wardrobe.account.saved = value;
     this.rememberSoon();
   }
   /**
@@ -415,13 +469,12 @@ export class AccountUI {
    * copy is still on its way (it replaces it, or is dropped on failure).
    */
   fromCopy = false;
-  #raidLook: RaidLoadout | undefined = undefined;
   /** Equipped raid look (undefined until loaded). */
   get raidLook() {
-    return this.#raidLook;
+    return this.wardrobe.look.shown;
   }
   set raidLook(value: RaidLoadout | undefined) {
-    this.#raidLook = value;
+    this.wardrobe.look.saved = value;
     this.rememberSoon();
   }
   #raidClears: Partial<Record<RaidBossId, number>> = {};
@@ -433,40 +486,38 @@ export class AccountUI {
     this.#raidClears = value;
     this.rememberSoon();
   }
-  #economy: Economy | undefined = undefined;
   /** Coins, owned items, missions (undefined until loaded or before migration 010). */
   get economy() {
-    return this.#economy;
+    return this.wardrobe.economy.shown;
   }
   set economy(value: Economy | undefined) {
-    this.#economy = value;
+    this.wardrobe.economy.saved = value;
     this.rememberSoon();
   }
+  /** Coins left after a purchase; nothing else of the economy changed. */
+  private balanceIs(balance: number) {
+    const { saved } = this.wardrobe.economy;
+    if (saved) this.economy = { ...saved, balance };
+  }
   session: Session | null = null;
-  #avatar: string | null = null;
   /** Your library avatar (avatars.ts); null: none chosen (the default). */
   get avatar() {
-    return this.#avatar;
+    return this.wardrobe.avatar.shown;
   }
   set avatar(value: string | null) {
-    this.#avatar = value;
+    this.wardrobe.avatar.saved = value;
     this.rememberSoon();
   }
   /**
    * Your dens (lobby-dens.ts): the one you stand in and those you bought.
    * Undefined until loaded (or before the dens' migration): the default.
    */
-  dens: DenState | undefined;
-  /**
-   * The den the server has: `dens.den` moves the moment you choose one
-   * (chooseDen shows it without waiting), this once the server has said
-   * yes. What your party is told follows this one (main.ts syncParty):
-   * the server reads your den from your account.
-   */
-  denSaved: DenId | undefined;
-  /** Den choices on their way to the server, in the order you made them. */
-  private denAsks: Promise<unknown> = Promise.resolve();
-  private denAsked = 0;
+  get dens() {
+    return this.wardrobe.dens.shown;
+  }
+  set dens(value: DenState | undefined) {
+    this.wardrobe.dens.saved = value;
+  }
   #savedFighter: string | null | undefined = undefined;
   /** The fighter the account has saved (undefined until asked, null: none). */
   private get savedFighter() {
@@ -489,7 +540,7 @@ export class AccountUI {
   private rememberProfile() {
     clearTimeout(this.rememberTimer);
     this.rememberTimer = undefined;
-    const account = this.#account;
+    const { account } = this;
     if (
       !account ||
       this.sessionLoad ||
@@ -499,11 +550,11 @@ export class AccountUI {
       return;
     keepProfileCopy({
       account,
-      economy: this.#economy,
-      raidLook: this.#raidLook,
+      economy: this.economy,
+      raidLook: this.raidLook,
       raidClears: this.#raidClears,
       spire: this.spireProgress,
-      avatar: this.#avatar,
+      avatar: this.avatar,
       fighter:
         this.#savedFighter === undefined
           ? undefined
@@ -515,12 +566,12 @@ export class AccountUI {
   /** Show this device's copy of the profile while the fresh one loads. */
   private showCopy(copy: ProfileCopy) {
     this.fromCopy = true;
-    this.#account = copy.account;
-    this.#economy = copy.economy;
-    this.#raidLook = copy.raidLook;
+    this.wardrobe.account.saved = copy.account;
+    this.wardrobe.economy.saved = copy.economy;
+    this.wardrobe.look.saved = copy.raidLook;
     this.#raidClears = copy.raidClears;
     this.spireProgress = copy.spire;
-    this.#avatar = copy.avatar;
+    this.wardrobe.avatar.saved = copy.avatar;
     this.#savedFighter = copy.fighter;
     this.checked = true;
     this.renderNav();
@@ -533,12 +584,13 @@ export class AccountUI {
   }
   private dropProfile() {
     this.fromCopy = false;
-    this.#account = null;
-    this.#economy = undefined;
-    this.#raidLook = undefined;
+    this.wardrobe.forget();
+    this.wardrobe.account.saved = null;
+    this.wardrobe.economy.saved = undefined;
+    this.wardrobe.look.saved = undefined;
     this.#raidClears = {};
     this.spireProgress = null;
-    this.#avatar = null;
+    this.wardrobe.avatar.saved = null;
     this.#savedFighter = undefined;
   }
   /** The server refused this account: it is suspended (suspended-gate.ts). */
@@ -554,6 +606,8 @@ export class AccountUI {
   generation = 0;
   /** The latest loadEconomy, by number. */
   private economyAsk = 0;
+  /** When the title tiers and announcements were last asked for. */
+  private noticesAt = 0;
   private sessionLoad:
     { accountId: string | null; promise: Promise<void> } | undefined;
   client = supabaseAuth(
@@ -682,7 +736,9 @@ export class AccountUI {
       this.ranksBoardRaw = undefined;
       this.friendsBoardRaw = undefined;
       this.fitProgress = null;
-      // Nor their pet (the Lobby's companion, the Shop's Pets tab).
+      // Nor what they were putting on, or their pet (the Lobby's companion,
+      // the Shop's Pets tab).
+      this.wardrobe.forget();
       this.pets = null;
       this.petsProblem = "";
       this.raidProgress = null;
@@ -697,7 +753,6 @@ export class AccountUI {
       this.economy = undefined;
       this.savedFighter = undefined;
       this.dens = undefined;
-      this.denSaved = undefined;
       this.avatar = null;
       this.blocked = [];
       this.fromCopy = false;
@@ -729,19 +784,24 @@ export class AccountUI {
         this.account = account;
         // The tiers administrators gave the titles they made (migration
         // 20261128060000): none before it, and never in the way.
-        void this.loadTitleTiers();
+        const again = samePlayer && Date.now() - this.noticesAt < NOTICES_MS;
+        if (!again) {
+          this.noticesAt = Date.now();
+          void this.loadTitleTiers();
+          // Announcements still running (migration 20261122120000); none
+          // before it, and never in the way of signing in. New ones come to
+          // an open game by themselves.
+          void this.api("/api/announcements").then(
+            (list) => this.hooks.announce?.(list),
+            () => {},
+          );
+        }
         // Every Lobby panel's data and code, while the loading screen is
         // up (owner, 28 Nov): a tap on any of them opens it complete.
         if (!samePlayer) {
           warming = true;
           void this.warmLobby(account.id, version).finally(lobbyReady);
         }
-        // Announcements still running (migration 20261122120000); none
-        // before it, and never in the way of signing in.
-        void this.api("/api/announcements").then(
-          (list) => this.hooks.announce?.(list),
-          () => {},
-        );
         // A new login: start on the fighter this account last picked, on
         // whatever device, wearing their avatar. Both are part of the first
         // screen (waited for below, briefly), so it never opens on the
@@ -954,6 +1014,29 @@ export class AccountUI {
   async refresh() {
     await this.setSession(this.session, true);
   }
+  /** Only the account itself (its name and titles), after a purchase whose
+   *  answer said the rest. */
+  private async refreshAccount() {
+    const version = this.generation;
+    try {
+      const account = accountSchema.parse(await this.api("/api/account"));
+      if (version !== this.generation) return;
+      this.account = account;
+      this.wornChanged();
+    } catch (error) {
+      // The next full load says it, if it still fails.
+      console.warn("Couldn't load the account after a purchase", error);
+    }
+  }
+  /** What you wear changed, here or on the server: every place shows it. */
+  private wornChanged() {
+    this.rememberSoon();
+    this.syncAvatar();
+    this.hooks.onChange();
+    this.fittingRoom?.refresh();
+    this.profileScreen?.refresh();
+    this.journeyScreen?.refresh();
+  }
   /**
    * The server's copies screens were shown, by account and path, with when
    * each was asked for (the request itself while it's on its way, so two
@@ -968,11 +1051,10 @@ export class AccountUI {
    * screen drawn from it draws nothing again.
    */
   fetchCopy(path: string, maxAge = COPY_MAX_AGE_MS): Promise<unknown> {
-    return this.copyStore.get(
-      `${this.account?.id ?? ""} ${path}`,
-      path,
-      maxAge,
-    );
+    return this.copyStore.get(this.copyKey(path), path, maxAge);
+  }
+  private copyKey(path: string) {
+    return `${this.account?.id ?? ""} ${path}`;
   }
   /** The next screen asks the server again (its copies may be old). */
   forgetCopies() {
@@ -1007,10 +1089,15 @@ export class AccountUI {
   }
   /** Ask the server as this player. `changes`: what the screens keep may be
    * old after it (api()); without it their copies stay. */
-  async ask(path: string, body?: unknown, changes = false): Promise<unknown> {
+  async ask(
+    path: string,
+    body?: unknown,
+    changes = false,
+    options?: AskOptions,
+  ): Promise<unknown> {
     await this.syncSharedSession();
     if (changes) this.forgetCopies();
-    return askApi(path, this.session?.access_token, body);
+    return askApi(path, this.session?.access_token, body, options);
   }
   /**
    * The fighter saved with the account: shown here unless this device
@@ -1083,7 +1170,6 @@ export class AccountUI {
       const dens = denStateOf(await this.api("/api/account/dens"));
       if (version !== this.generation) return;
       this.dens = dens;
-      this.denSaved = dens.den;
       this.hooks.onChange();
     } catch {
       // Before the dens' migration: the default den.
@@ -1092,44 +1178,12 @@ export class AccountUI {
   /**
    * Stand in a den you may use. It shows at once (owner, 9 Dec: switching
    * dens had a delay: the stage waited for the server's answer, a trip to
-   * the server and on to the database); the server checks and answers with
-   * your dens behind it. Refused or unreachable: back to the den the
-   * server has, and the error is yours to show. Quick choices go to the
-   * server in the order you made them, and only the last one's answer
-   * moves the stage.
+   * the server and on to the database). Refused or unreachable: back to
+   * the den the server has, and the error is yours to show.
    */
   async chooseDen(den: DenId) {
     this.hooks.newItems?.looked([denItem(den)]);
-    const account = this.account?.id;
-    const ask = ++this.denAsked;
-    if (this.dens && this.dens.den !== den) {
-      this.dens = { ...this.dens, den };
-      this.hooks.onChange();
-    }
-    const sent = this.denAsks.then(() => this.api("/api/account/den", { den }));
-    this.denAsks = sent.catch(() => {});
-    try {
-      const dens = denStateOf(await sent);
-      if (this.account?.id !== account) return dens;
-      this.denSaved = dens.den;
-      // A newer choice is on its way: its answer is the one that counts.
-      if (ask === this.denAsked) this.dens = dens;
-      // Also when nothing moved here: your party is told now (syncParty).
-      this.hooks.onChange();
-      return dens;
-    } catch (error) {
-      if (
-        this.account?.id === account &&
-        ask === this.denAsked &&
-        this.dens &&
-        this.denSaved &&
-        this.dens.den !== this.denSaved
-      ) {
-        this.dens = { ...this.dens, den: this.denSaved };
-        this.hooks.onChange();
-      }
-      throw error;
-    }
+    await this.wearOne({ kind: "den", den });
   }
   /** Buy a den for coins: the server sets the price and checks the balance. */
   async buyDen(den: DenId) {
@@ -1141,10 +1195,10 @@ export class AccountUI {
     if (this.account?.id !== account) return dens;
     // Bought from its own tile: they have looked at it.
     this.hooks.newItems?.looked([denItem(den)], true);
+    this.wardrobe.release("den");
     this.dens = dens;
-    this.denSaved = dens.den;
-    if (this.economy && typeof result.balance === "number")
-      this.economy = { ...this.economy, balance: result.balance };
+    this.news.own("bought");
+    if (typeof result.balance === "number") this.balanceIs(result.balance);
     this.hooks.bought?.();
     this.renderNav();
     this.hooks.onChange();
@@ -1174,6 +1228,8 @@ export class AccountUI {
   async uploadPhoto(file: File) {
     if (!this.canUsePhoto()) throw new Error(t("welcome.photo.needAccount"));
     const blob = await preparePhoto(file);
+    // An avatar tapped just before goes first, so the photo stays on.
+    await this.wardrobe.settle();
     await this.syncSharedSession();
     let avatar: unknown;
     try {
@@ -1189,7 +1245,9 @@ export class AccountUI {
       );
     }
     if (!isAvatar(avatar)) throw new Error(t("welcome.photo.saveFailed"));
+    this.wardrobe.release("avatar");
     this.avatar = avatar as string;
+    this.news.own("worn");
     this.syncAvatar();
     this.hooks.onChange();
   }
@@ -1202,10 +1260,17 @@ export class AccountUI {
   /** Wear a library avatar: saved on the account, seen everywhere at once. */
   async chooseAvatar(id: string) {
     if (!AVATAR_BY_ID.has(id)) throw new Error(t("welcome.avatar.pick"));
-    await this.api("/api/account/avatar", { avatar: id });
-    this.avatar = id;
-    this.syncAvatar();
-    this.hooks.onChange();
+    await this.wearOne({ kind: "avatar", avatar: id });
+  }
+  /**
+   * Put one thing on: it shows at once. Resolves once the server has it, or
+   * a newer choice took its place; rejects when the server refused, and
+   * what is truly worn shows again. `now`: a button that waits for the
+   * answer (a reward's Equip), not a tap in a row of them.
+   */
+  private async wearOne(piece: WearPiece, now = false) {
+    const [refused] = await this.wardrobe.wear([piece], { now });
+    if (refused) throw refused.error;
   }
   private async loadSavedFighter(version: number) {
     const picks = this.fighterPicks;
@@ -1298,10 +1363,12 @@ export class AccountUI {
     // The player card: picture, name, level and the bar to the next one. No
     // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
     // has the room.
-    const marked = hasWayMark(document.getElementById("account-profile"));
+    const marked = hasWayMark(document.getElementById("account-profile")),
+      worn = root.querySelector<HTMLElement>(".account-avatar");
     root.innerHTML = this.account
       ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
+    keepAvatar(root, worn);
     this.syncAvatar();
     this.markNewTitles(marked);
     if (this.account) {
@@ -1458,6 +1525,8 @@ export class AccountUI {
    * sign-out may complain; the session is forgotten either way.
    */
   private async signOutHere(afterDelete = false) {
+    // What was just put on is saved while this player can still ask.
+    await this.wardrobe.settle();
     await this.hooks.beforeSignOut();
     const result = await this.client?.auth.signOut({ scope: "local" });
     if (result?.error && !afterDelete) {
@@ -1844,6 +1913,18 @@ export class AccountUI {
   get spire() {
     return this.spireProgress;
   }
+  /** A climb's floor was saved: known here before the record is read again. */
+  noteSpireFloor(floor: number) {
+    const s = this.spireProgress;
+    if (!s || floor <= s.highestFloor) return;
+    this.spireProgress = { ...s, highestFloor: floor };
+    this.hooks.onChange();
+  }
+  /** The same for the weekly challenge's floors (spire/weekly/record.ts). */
+  noteSpireWeek(weekly: SpireWeeklyProgress) {
+    if (this.spireProgress)
+      this.spireProgress = { ...this.spireProgress, weekly };
+  }
   /** The Spire page is showing: its open zones are seen (spire-nudge.ts). */
   private noteSpireSeen() {
     if (markSpireSeen(this.account?.id, spireSeenKeys(this.spireProgress)))
@@ -1912,6 +1993,8 @@ export class AccountUI {
               me: {
                 name: this.account?.displayName ?? "You",
                 character: this.hooks.selectedCharacter?.() ?? "voltkit",
+                avatar: this.avatar,
+                pets: this.petsWoken,
               },
               party: room.party,
               leader: room.leader,
@@ -2044,7 +2127,12 @@ export class AccountUI {
   private fitProblem = "";
   private fitLoading = false;
   /** Your pets for the Shop's Pets tab (docs/pets.md), and when they came. */
-  private pets: PetState | null = null;
+  private get pets() {
+    return this.wardrobe.pets.shown;
+  }
+  private set pets(value: PetState | null) {
+    this.wardrobe.pets.saved = value;
+  }
   /**
    * The pet that follows you, in the skin it wears (null: none, or not
    * loaded yet). The companion is kept for good once woken, so it shows
@@ -2055,6 +2143,13 @@ export class AccountUI {
     if (!species || !this.pets?.pets[species]?.adopted) return null;
     return { species, skin: petLook(species, this.pets.wearing[species]).id };
   }
+  /** The pets you have woken, the one that follows you first. */
+  get petsWoken(): PetSpecies[] {
+    const { active, pets } = this.pets ?? {};
+    return PET_SPECIES_IDS.filter((s) => pets?.[s]?.adopted).sort(
+      (a, b) => Number(b === active) - Number(a === active),
+    );
+  }
   private petsAt = 0;
   private petsProblem = "";
   private fitRequest = 0;
@@ -2063,17 +2158,15 @@ export class AccountUI {
    * it now"); the server checks you own it.
    */
   async wearLook(slot: RaidSlot, item: string) {
-    const account = this.account?.id;
-    const result = (await this.api("/api/raids/equip", { slot, item })) as {
-      progress?: RaidProgress;
-    };
-    if (this.account?.id !== account) return;
+    if (!isWornSlot(slot)) return;
+    await this.wearOne({ kind: "look", slot, item }, true);
     this.hooks.newItems?.looked([item], true);
-    this.raidLook = result.progress
-      ? raidLookOf(result.progress)
-      : ({ ...(this.raidLook ?? {}), [slot]: item } as RaidLoadout);
-    this.syncAvatar();
-    this.hooks.onChange();
+  }
+  /** A pet's look goes on, and that pet comes along (the reward reveal). */
+  async wearPetLook(skin: string) {
+    const { species } = PET_SKIN_BY_ID[skin];
+    await this.wearOne({ kind: "pet", species, skin }, true);
+    this.hooks.newItems?.looked([skin], true);
   }
   /**
    * The Wardrobe, its own place on the Lobby rail (owner, 16 Dec): the
@@ -2243,7 +2336,7 @@ export class AccountUI {
       looked: (items: string[], sure?: boolean) =>
         this.hooks.newItems?.looked(items, sure),
       pets: async (
-        action: "try" | "rent" | "skin" | "choose",
+        action: "try" | "rent" | "skin",
         body: Record<string, string | null>,
       ) => {
         same();
@@ -2254,12 +2347,12 @@ export class AccountUI {
         same();
         this.pets = petStateOf(result.pets);
         this.petsAt = Date.now();
+        this.news.own("bought");
         // A pet adopted, or a skin bought: in the Wardrobe now.
-        if (action !== "choose") void this.hooks.newItems?.reload();
+        void this.hooks.newItems?.reload();
         // Coins spent on a plan or a skin.
-        if (this.economy)
-          this.economy = { ...this.economy, balance: this.pets.balance };
-        if (action === "rent" || action === "skin") this.hooks.bought?.();
+        if (this.pets) this.balanceIs(this.pets.balance);
+        if (action !== "try") this.hooks.bought?.();
         changed();
       },
       buy: async (item: string, price: number) => {
@@ -2278,39 +2371,21 @@ export class AccountUI {
         )) as { economy: Economy };
         same();
         this.economy = result.economy;
+        this.news.own("bought");
         this.hooks.bought?.();
         void this.hooks.newItems?.reload();
         changed();
       },
-      equipSkin: async (
-        champion: CharacterId,
-        skin: string | null,
-        stage?: number,
-      ) => {
-        same();
+      wear: async (pieces: readonly WearPiece[], how?: { now?: boolean }) => {
+        if (this.account?.id !== accountId) {
+          const error = new Error(t("welcome.session.shop"));
+          return pieces.map((piece) => ({ piece, error }));
+        }
+        // A load still on its way is older than this choice: drop it.
         this.fitRequest++;
-        const result = (await this.api("/api/shop/equip", {
-          champion,
-          skin,
-          ...(skin ? { stage: stage ?? 1 } : {}),
-        })) as { economy: Economy };
-        same();
-        this.economy = result.economy;
-        changed();
-      },
-      equipLook: async (slot: RaidSlot, item: string | null) => {
-        same();
-        this.fitRequest++;
-        const result = (await this.api("/api/raids/equip", { slot, item })) as {
-          progress?: RaidProgress;
-        };
-        same();
-        if (result.progress) {
-          this.fitProgress = result.progress;
-          this.raidLook = raidLookOf(result.progress);
-          this.raidClears = bossClears(result.progress);
-        } else this.raidLook = { ...this.raidLook, [slot]: item };
-        changed();
+        return how?.now
+          ? this.wardrobe.wear(pieces, how)
+          : this.wardrobe.tap(pieces);
       },
       playAs: (champion: CharacterId) => this.hooks.chooseFighter?.(champion),
       missions: () => {
@@ -2374,9 +2449,8 @@ export class AccountUI {
     if (!find()) await this.refresh();
     const title = find();
     if (!title) throw new Error(`wear title: "${name}" is not on the account`);
-    await this.api("/api/account/title", { titleId: title.id });
+    await this.wearOne({ kind: "title", titleId: title.id }, true);
     this.hooks.newItems?.looked([titleItem(title.id)], true);
-    await this.refresh();
   }
   /** The open Journey panel, if any (UI remodel step 4). */
   private journeyScreen?: JourneyScreen;
@@ -2418,16 +2492,7 @@ export class AccountUI {
             if (this.account?.id !== accountId)
               throw new Error(t("welcome.session.journey"));
             const item = JOURNEY_ITEM_BY_ID[id];
-            // The shared appearance route, as the Wardrobe uses.
-            const result = (await this.api("/api/raids/equip", {
-              slot: item.slot,
-              item: item.id,
-            })) as { progress: RaidProgress };
-            this.hooks.newItems?.looked([item.id], true);
-            this.raidLook = raidLookOf(result.progress);
-            this.raidClears = bossClears(result.progress);
-            this.syncAvatar();
-            this.hooks.onChange();
+            await this.wearLook(item.slot, item.id);
           },
           wardrobe: () => void this.showWardrobe(),
           play: (mode) => this.hooks.startAdventure?.(mode),
@@ -2620,13 +2685,12 @@ export class AccountUI {
             throw new Error(t("welcome.session.card"));
           await this.chooseAvatar(id);
         },
+        missed: (message) => this.hooks.notify(message, "error"),
         looked: (titleId) => this.hooks.newItems?.looked([titleItem(titleId)]),
         equip: async (titleId) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          await this.api("/api/account/title", { titleId: titleId || null });
-          // The account (and the HUD's nameplate) from the server.
-          await this.refresh();
+          await this.wearOne({ kind: "title", titleId: titleId || null });
         },
         nameTerms: () => this.loadNameTerms(accountId),
         rename: async (name, price) => {
@@ -2646,8 +2710,7 @@ export class AccountUI {
           );
           this.profileData = { ...this.profileData, nameStatus: status };
           // The coins in the top bar fall at once.
-          if (this.economy && balance !== undefined)
-            this.economy = { ...this.economy, balance };
+          if (balance !== undefined) this.balanceIs(balance);
           this.renderNav();
           // The account (the HUD, the card) from the server.
           await this.refresh();

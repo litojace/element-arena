@@ -107,7 +107,12 @@ async function atTheElitesGift() {
       for (const id of [nova, olly])
         if (s.offers[id]) {
           if (id === olly) expect(golden(s.offers[id])).toBe(0);
-          room.pickRite(id, s.offers[id][0]);
+          // Never a golden one: two taken early leave a climber without a
+          // heal or a pet fewer than the elite's three.
+          room.pickRite(
+            id,
+            s.offers[id].find((card) => !SPIRE_BLESSINGS[card].rare)!,
+          );
         }
     room.tick(1 / RULES.tick);
   }

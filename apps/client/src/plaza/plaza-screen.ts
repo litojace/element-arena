@@ -189,8 +189,10 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     say: (accountId, text, sticker) => scene.say(accountId, text, sticker),
     look(next, skin, aura, entrance, victory) {
       scene.look(next, skin, aura ?? null, entrance ?? null, victory ?? null);
+      // What you put on reaches the others once it is saved (the server
+      // looks again then); only another fighter is news from here.
+      if (next === character) return;
       character = next;
-      // The server reloads the saved skin and wardrobe itself.
       options.socket.emit("plaza-look", { character: next }, () => {});
     },
     hide() {

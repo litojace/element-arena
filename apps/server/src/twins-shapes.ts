@@ -94,10 +94,11 @@ export const onShort = (w: RaidWarning, p: Point) =>
 
 /**
  * The share of a Short Circuit's shock each of `on` raiders standing on it
- * takes when `alive` are up (0 on it: the arc each takes instead).
+ * takes when `alive` of the party are up (0 on it: the arc each takes instead).
  */
-export function shortShare(on: number, alive: number) {
+export function shortShare(on: number, alive: number, partySize = alive) {
   if (on <= 0) return A.short.arc;
+  if (partySize === 1) return A.short.alone;
   return Math.max(
     A.short.minShare,
     Math.min(A.short.maxShare, (A.short.perRaider * alive) / on),

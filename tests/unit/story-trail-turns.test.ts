@@ -4,7 +4,10 @@ import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-
 import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { freshStoryState } from "../../apps/client/src/story/world/world-model";
-import { trailPictureUrls } from "../../apps/client/src/story/world/trail/trail-pictures";
+import {
+  filesOf,
+  trailPictureUrls,
+} from "../../apps/client/src/story/world/trail/trail-pictures";
 import {
   TRAIL_TURNS,
   chapterTurned,
@@ -51,9 +54,12 @@ describe("a trail's place turning with its story", () => {
     (id) => {
       const before = trailPictureUrls(id, false)!;
       const after = trailPictureUrls(id, true)!;
-      expect(before.ground).toContain(`trail-${id}-ground-before`);
-      expect(after.ground).not.toContain("before");
-      expect(before.far).toBe(after.far);
+      const own = (url: string) => url.includes(`trail-${id}-ground-before`);
+      expect(filesOf(before.ground)).not.toEqual([]);
+      expect(filesOf(before.ground).filter((url) => !own(url))).toEqual([]);
+      expect(filesOf(after.ground)).not.toEqual([]);
+      expect(filesOf(after.ground).filter(own)).toEqual([]);
+      expect(before.far).toEqual(after.far);
     },
   );
 

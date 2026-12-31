@@ -28,14 +28,17 @@
 }
 :root[data-ui="poster"] .terms-page {
   justify-content: center;
+  /* A long name takes two lines, never "…", and the button grows with it
+     (the kit's height is fixed); its neighbor in the row grows too. */
+  height: auto;
   min-height: 44px;
-  padding: 4px 6px;
-  /* A long name takes two lines, never "…". */
+  padding: 10px 6px 12px;
   white-space: normal;
-  line-height: 1.25;
+  /* The first line's underline clears the marks below it (SỬ, RIÊNG). */
+  line-height: 1.5;
   text-align: center;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
 }
 @media (max-height: 560px) {
   :root[data-ui="poster"] .gate-terms {

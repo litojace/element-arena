@@ -235,9 +235,10 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.mirror-charge.tip":
     "Fizz 带 + 电，Crackle 带 − 电，每名队员也会被标为 + 或 −。只有相反符号的攻击才能让双子放电（同号会被弹开）。在充能结束前让两个都放电：分头行动，不然没放电的那个会过载。",
   "raid.attack.short-circuit": "短路",
-  "raid.attack.short-circuit.summary": "一起站在过载的光束上分摊电击。",
+  "raid.attack.short-circuit.summary":
+    "站到过载的光束上：电击由站在上面的人分摊。",
   "raid.attack.short-circuit.tip":
-    "双子让连线过载：一道跳不过去的粗光束。发射时站在上面的人分摊电击；没人站，电弧就会扫过整个场地。一起站上去。",
+    "双子让连线过载：一道跳不过去的粗光束。发射时站在上面的人分摊电击；没人站，电弧就会扫过整个场地。一起站上去。（一个人时：自己站上去，电击很小。）",
   "raid.attack.umbral-prism": "暗影棱镜",
   "raid.attack.umbral-prism.summary": "在棱镜碎裂前把光传给被标记的队员。",
   "raid.attack.umbral-prism.tip":
@@ -457,7 +458,7 @@ const lines: Lines<typeof raidData> = {
     "镜像充能给 Fizz 标 +、给 Crackle 标 −，每名队员也会被标为 + 或 −：只有相反符号才能让双子放电（同号会被弹开），所以要分头行动，在时间结束前让两个都放电，不然带电的那个会过载。一个人时，你的符号会在中途反转。跳起来躲连线光束，离开两条冲锋路线。",
   "raid.chapter.ascendant.storm-twins.2": "过载",
   "raid.chapter.ascendant.storm-twins.2.objective":
-    "一起分摊短路。小心会变招的冲锋。",
+    "短路时站到光束上。小心会变招的冲锋。",
   "raid.chapter.ascendant.storm-twins.2.detail":
     "短路会让连线过载：一道跳不过去的粗光束。一起站上去分摊电击，否则电弧会扫过整个场地；分摊过的地面会变成静电，所以要走开。两名队员在场时，镜像充能期间攻击不会停；三名时，每次连锁闪电和雷鸣都由双子一起放。双子冲锋可能中途变成连线光束：变招后会重新给出完整预警。它们会专盯正在复活队友的人。",
   "raid.chapter.ascendant.storm-twins.3": "升格风暴",

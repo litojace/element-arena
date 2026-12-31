@@ -205,7 +205,7 @@ export const plaza = {
   "plaza.folk.winger": "Winger",
   "plaza.folk.captain": "Captain",
   "plaza.folk.goalie": "Goalie",
-  "plaza.coins": "+{coins} coins",
+  "plaza.coins": "[coins]+{coins} coins[/coins]",
   "plaza.tripped": "Oops, tripped! Press Space to jump the hurdles.",
 
   // Plaza today: the round button and its list.
@@ -221,9 +221,9 @@ export const plaza = {
 
   // The feed (desktop) and toasts: coins, quests, catches, news.
   "plaza.feed.thanks": "Thanks for sharing your gifts · +{coins} {coin}",
-  "plaza.toast.thanks": "Thanks for sharing! +{coins} coins",
+  "plaza.toast.thanks": "Thanks for sharing! [coins]+{coins} coins[/coins]",
   "plaza.feed.lucky": "Lucky coin orb · +{coins} {coin}",
-  "plaza.toast.lucky": "Lucky coin! +{coins} coins",
+  "plaza.toast.lucky": "Lucky coin! [coins]+{coins} coins[/coins]",
   "plaza.feed.shower": "Orb Shower caught in full · {gift}",
   "plaza.feed.showerGift": "+1 gift box",
   "plaza.toast.shower": "You caught the whole Orb Shower! +1 gift box",
@@ -421,7 +421,7 @@ export const plaza = {
   "plaza.fish.goal.first-pond": "Catch the pond's {n} original fish",
   "plaza.fish.goal.thousand": "Catch {n} fish in all",
   "plaza.fish.goal.whole-book": "Catch all {n} fish in the book",
-  "plaza.fish.prize.coins": "Bonus: +{coins} coins",
+  "plaza.fish.prize.coins": "Bonus: [coins]+{coins} coins[/coins]",
   "plaza.fish.prize.xp": "Bonus: +{n} XP",
   "plaza.fish.prize.shard": "+{n} Void Shard!",
   "plaza.fish.prize.for": "for {fighter}",

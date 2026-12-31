@@ -55,7 +55,7 @@ export const results = {
 
   "results.coins.label": "Coins",
   "results.coins": "{n} coins",
-  "results.coins.gain": "+{n} coins",
+  "results.coins.gain": "[coins]+{n} coins[/coins]",
 
   "results.levelup.title": "Level {level}!",
   "results.levelup.unlocked": "Unlocked: {list}",
@@ -177,7 +177,7 @@ export const results = {
   "results.end.details": "Details",
   "results.end.close": "Close",
   "results.end.room": "Room",
-  "results.end.menu": "Menu",
+  "results.end.lobby": "Lobby",
   "results.end.waiting": "Waiting…",
   "results.end.ready": "{n}/{total} ready",
   "results.end.fromFloor": "From floor {floor}",

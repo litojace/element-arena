@@ -11,8 +11,8 @@ import {
   type PlazaFishPaid,
 } from "../../../../packages/shared/src/plaza";
 import { CHARACTERS, type CharacterId } from "../../../../packages/shared/src";
-import { hubIcon } from "../hub-art/icons";
 import { t } from "../i18n";
+import { coinWords } from "../ui/coin-words";
 import { esc } from "../ui/components";
 import { fishArt } from "./plaza-fish-art";
 import { fishElement, fishName, fishRarity } from "./plaza-words";
@@ -32,16 +32,12 @@ export function fishPrizeWords(p: PlazaFishPaid) {
 function prizeMarkup(p: PlazaFishPaid) {
   const fighter = p.champion && CHARACTERS[p.champion as CharacterId]?.name;
   const mark =
-    p.kind === "coins"
-      ? hubIcon("coin", "coin")
-      : p.kind === "shard"
-        ? '<i class="ui-shard" aria-hidden="true"></i>'
-        : "";
-  return `<span class="prize" data-kind="${p.kind}">${mark}<span><strong>${esc(fishPrizeWords(p))}</strong>${fighter ? `<small>${esc(t("plaza.fish.prize.for", { fighter }))}</small>` : ""}</span></span>`;
+    p.kind === "shard" ? '<i class="ui-shard" aria-hidden="true"></i>' : "";
+  return `<span class="prize" data-kind="${p.kind}">${mark}<span><strong>${coinWords(fishPrizeWords(p))}</strong>${fighter ? `<small>${esc(t("plaza.fish.prize.for", { fighter }))}</small>` : ""}</span></span>`;
 }
 function cardMarkup(f: PlazaFish, first: boolean) {
   const r = PLAZA_FISH_RARITY[f.rarity];
-  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? `<span class="badge">${t("plaza.fish.new")}</span>` : ""}${fishArt(f, true)}<small>${t(first ? "plaza.fish.firstCatch" : "plaza.fish.youCaught")}</small><b>${esc(fishName(f))}</b><span class="meta"><i>${fishRarity(f.rarity)}</i> · ${esc(fishElement(f))}</span>${first ? `<em>${t("plaza.coins", { coins: r.firstCoins })}</em>` : ""}</div>`;
+  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? `<span class="badge">${t("plaza.fish.new")}</span>` : ""}${fishArt(f, true)}<small>${t(first ? "plaza.fish.firstCatch" : "plaza.fish.youCaught")}</small><b>${esc(fishName(f))}</b><span class="meta"><i>${fishRarity(f.rarity)}</i> · ${esc(fishElement(f))}</span>${first ? `<em>${coinWords(t("plaza.coins", { coins: r.firstCoins }))}</em>` : ""}</div>`;
 }
 
 export function createCatchCard(

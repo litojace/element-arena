@@ -175,16 +175,18 @@ const lines: Lines<typeof welcome> = {
     "+1 Fragmento del Vacío · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} Fragmentos del Vacío · {fighter} {have}/{need}: Mítico listo para desbloquear",
-  "welcome.rival.beat": "¡Venciste a un rival! +{coins} monedas",
+  "welcome.rival.beat": "¡Venciste a un rival! [coins]+{coins} monedas[/coins]",
   "welcome.cup.points": "+{got} puntos de Copa · {points} este finde",
-  "welcome.cup.prize": "Copa del Finde: #{place} · +{coins} monedas",
+  "welcome.cup.prize":
+    "Copa del Finde: #{place} · [coins]+{coins} monedas[/coins]",
   "welcome.cup.prizeShards":
-    "Copa del Finde: #{place} · +{coins} monedas, +{shards} Fragmentos del Vacío",
+    "Copa del Finde: #{place} · [coins]+{coins} monedas[/coins], +{shards} Fragmentos del Vacío",
   "welcome.cup.prizeChampion":
-    "¡Ganaste la Copa del Finde! +{coins} monedas, +{shards} Fragmentos del Vacío y el marco de la Copa es tuyo",
-  "welcome.bounty.claimed": "Recompensa cobrada: +{coins} monedas",
+    "¡Ganaste la Copa del Finde! [coins]+{coins} monedas[/coins], +{shards} Fragmentos del Vacío y el marco de la Copa es tuyo",
+  "welcome.bounty.claimed":
+    "Recompensa cobrada: [coins]+{coins} monedas[/coins]",
   "welcome.bounty.onYou":
-    "¡{wins} victorias seguidas! Hay recompensa por ti: {coins} monedas",
+    "¡{wins} victorias seguidas! Hay recompensa por ti: [coins]{coins} monedas[/coins]",
   "welcome.guide.title": "Primeros pasos",
   "welcome.guide.kicker": "{count} de {total}",
   "welcome.guide.cardKicker": "Primeros pasos · {count} de {total}",

@@ -1,4 +1,5 @@
-// The website's build step on Render (its only one): writes config.js from
+// The website's build step on Render (its only one): puts the legal name on
+// the Terms and the privacy page (legal-name.mjs), and writes config.js from
 // the Static Site's environment, so the public Supabase address and anon key
 // (the same public values the game's build uses) are not in the repo.
 //
@@ -9,6 +10,7 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { fillLegalPages } from "./legal-name.mjs";
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const config = {
@@ -38,6 +40,9 @@ if (key && (key.startsWith("sb_secret_") || (role && role !== "anon")))
   throw new Error(
     "SITE_SUPABASE_ANON_KEY must be the public anon/publishable key, never a secret or service key",
   );
+// Only on Render: it publishes this folder as it is, and anywhere else the
+// folder is the repository itself.
+if (process.env.RENDER) fillLegalPages(site);
 writeFileSync(
   path.join(site, "config.js"),
   `window.EA_CONFIG = ${JSON.stringify(config)};\n`,

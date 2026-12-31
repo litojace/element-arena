@@ -63,8 +63,9 @@ Real-time PvP & co-op raids
 
 "Does your app contain, show, or access third-party content?" **No.** The
 fighters, courts, bosses and art are the game's own; the music was made
-with AI (Google Gemini), whose terms allow commercial use (owner
-confirmed, 8 Dec 2026). The fonts
+with AI (Google Gemini and ElevenLabs), whose terms allow commercial use
+(owner confirmed, 8 Dec 2026; ElevenLabs' music terms read 30 Dec 2026, see
+docs/music.md). The fonts
 (Anton, Barlow Condensed, Archivo, DM Sans) are under the SIL Open Font
 License, which allows this; their licenses ship in
 `apps/client/public/assets/fonts/`. **OWNER:** confirm no art or sound

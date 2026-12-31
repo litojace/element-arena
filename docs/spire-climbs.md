@@ -43,6 +43,11 @@ it (`apps/server/src/spire-runners.ts`: it now takes in most runners, as a perso
 does, and misses some). Read the falls by floor and by champion, not only the average,
 and look at what hit them (`scripts/balance/spire-climb-why.ts`).
 
+**Judge a boss by whole climbs.** Fighting the boss alone, over and over, is quick
+but flatters: such a test of zone 7 gave everyone the same strong blessings and a
+hand with no reaction time, and found half the close fighters' fights won
+where their climbs won 18%.
+
 ## Which number to turn
 
 1. **What has no fair answer, first.** Two of Snoozaku's Lullaby rings reaching
@@ -65,39 +70,45 @@ too.
 
 ## Where it stands (30 Dec 2026)
 
-One climb from a zone's first floor to its boss: boss beaten, %. Zone 7 is still
-as #2095 left it; its own change comes next.
+One climb from a zone's first floor to its boss: boss beaten, %. Zone 7 alone is
+432 climbs (±2).
 
 | Who climbs                       | 1   | 2   | 3   | 4   | 5   | 6   | 7   |
 | -------------------------------- | --- | --- | --- | --- | --- | --- | --- |
-| Human-like, alone (108, ±5)      | 69  | 55  | 53  | 50  | 38  | 34  | 39  |
-| the same, without Sunbara        | 67  | 52  | 50  | 47  | 34  | 30  | 36  |
-| Human-like, two (60 or 120, ±6)  | 68  | 65  | 55  | 59  | 43  | 43  | 45  |
-| Human-like, three (60, ±6)       | 78  | 58  | 55  | 52  | 48  | 37  | 35  |
-| Human-like, four (60 or 120, ±6) | 73  | 70  | 67  | 77  | 47  | 40  | 62  |
-| Hard, alone (54, ±7)             | 65  | 39  | 48  | 56  | 35  | 28  | 28  |
-| Expert, alone (54, ±7)           | 81  | 52  | 70  | 50  | 52  | 33  | 54  |
+| Human-like, alone (108, ±5)      | 69  | 55  | 53  | 50  | 38  | 34  | 33  |
+| the same, without Sunbara        | 67  | 52  | 50  | 47  | 34  | 30  | 29  |
+| Human-like, two (60 or 120, ±6)  | 68  | 65  | 55  | 59  | 43  | 43  | 44  |
+| Human-like, three (60, ±6)       | 78  | 58  | 55  | 52  | 48  | 37  | 40  |
+| Human-like, four (60 or 120, ±6) | 73  | 70  | 67  | 77  | 47  | 40  | 42  |
+| Hard, alone (54, ±7)             | 65  | 39  | 48  | 56  | 35  | 28  | 26  |
+| Expert, alone (54, ±7)           | 81  | 52  | 70  | 50  | 52  | 33  | 28  |
 
 Alone, with the human-like hand:
 
 |                                           | 1       | 2       | 3       | 4       | 5       | 6       | 7       |
 | ----------------------------------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
-| Gets as far as the boss, %                | 94      | 81      | 87      | 88      | 90      | 97      | 65      |
-| Lost to the boss with under 35% left, %   | 63      | 72      | 54      | 51      | 84      | 26      | 54      |
-| Boss's health left in the middle loss, %  | 30      | 17      | 30      | 33      | 26      | 51      | 34      |
-| Minutes of fighting in a won climb        | 9       | 12      | 9       | 9       | 9       | 9       | 9       |
-| Champions who fight close / from range, % | 65 / 72 | 40 / 67 | 48 / 57 | 50 / 50 | 42 / 35 | 35 / 33 | 25 / 50 |
+| Gets as far as the boss, %                | 94      | 81      | 87      | 88      | 90      | 97      | 88      |
+| Lost to the boss with under 35% left, %   | 63      | 72      | 54      | 51      | 84      | 26      | 23      |
+| Boss's health left in the middle loss, %  | 30      | 17      | 30      | 33      | 26      | 51      | 57      |
+| Minutes of fighting in a won climb        | 9       | 12      | 9       | 9       | 9       | 9       | 8       |
+| Champions who fight close / from range, % | 65 / 72 | 40 / 67 | 48 / 57 | 50 / 50 | 42 / 35 | 35 / 33 | 19 / 38 |
 
-A party's won climb takes 7 to 14 minutes of fighting, and none of those measured
-ran out of time. This bot takes a pair's missing half whenever it is offered,
+A party's won climb takes 7 to 14 minutes of fighting (four in zone 7: 13 in the
+middle, the longest 26), and none of those measured ran out of time. This bot takes a pair's missing half whenever it is offered,
 which people won't always do. Raw data: the branch `claude/spire-2-0-rules-data`.
 
 ## Open
 
-- **Zone 7** has its own change next. Alone, Short Circuit is a shock to share
-  with nobody to share it with: standing on its line, the right answer, still
-  costs about a quarter of a frail champion's health. Shadopus, Astrabun and
-  Coilemur win about one climb in twelve there, Sunbara nearly every one.
+- **Zone 7, accepted for 2.0.** Some weeks after 2.0, look at real clears
+  (aggregates only) and decide then on these four:
+  - Alone, the weakest win about one climb in ten (47 to 50 climbs each): Mystowl
+    8%, Shadopus 9, Astrabun 12, then Coilemur 14, Auralynx 15.
+  - Range does better than close (38 against 19). The boss's beam, chain and clap
+    mostly catch those who must stand next to it, so they hit softly alone, and
+    the rushes, which run at everyone, carry the difficulty.
+  - The middle loss leaves 57% of the boss's health: not a close fight yet.
+  - Four climbers take long: 13 minutes of fighting in the middle won climb, 26
+    in the longest.
 - **Sunbara clears nearly every climb alone, in every zone**: healing outlasts
   what the way up does. Nobody is shut out by it, so it stays for 2.0. Some weeks
   after 2.0, look at real clears by champion (aggregates only) and decide then.

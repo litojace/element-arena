@@ -75,7 +75,7 @@ ready).
 | ☑     | Rematch / Play again / Waiting                                      | main button                                           |
 | ☑     | Change fighter (bots)                                               | Details                                               |
 | ☑     | Share result                                                        | Details                                               |
-| ☑     | Back to menu / Return to lobby                                      | leave                                                 |
+| ☑     | Lobby / Room                                                        | leave                                                 |
 | ☑     | A cosmetic won: the reveal over the screen                          | unchanged                                             |
 
 ### Boss raids
@@ -114,7 +114,10 @@ ready).
 | ☑     | Saving, saved, some not saved                           | status                                                           |
 | ☑     | The tip under a climb that ended                        | note after a cleared floor; a loss's said no more than its title |
 | ☑     | "A new climb from floor 1", blessings owed, who's ready | over the main button; Details                                    |
-| ☑     | Climb again / Waiting, Change setup, Return to menu     | main, Details, leave                                             |
+| ☑     | Climb again / Waiting, Change setup, Lobby              | main, Details, leave                                             |
+| T     | (new) How much of the boss was left                     | the line under a loss; the climb time is in Details              |
+| T     | (new) The Spire's next prize; a tap shows it large      | its own row, always on the front (`EndView.prize`)               |
+| T     | (new) A prize won: the "It's yours!" popup, Equip now   | `spire/prize/reveal.ts`                                          |
 
 ### Story
 

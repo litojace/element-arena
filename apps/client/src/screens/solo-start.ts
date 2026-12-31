@@ -2,7 +2,14 @@ import { bossName } from "../raid-words";
 import type { RaidBossId } from "../../../../packages/shared/src/raid";
 import { bossBriefing } from "../raid-briefing";
 import { SOLO_NO_REVIVE, soloRevives } from "../raid-solo";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
+import { spireWeekly } from "../../../../packages/shared/src/spire-weekly";
 import { t } from "../i18n";
+import {
+  weeklyLevelName,
+  weeklyRuleLine,
+  weeklyRuleName,
+} from "../spire/weekly/words";
 import type { ConfirmOptions } from "../ui/components";
 
 /**
@@ -30,6 +37,19 @@ export function raidSoloConfirm(boss: RaidBossId): ConfirmOptions {
       .join(
         "",
       )}</ol><p class="solo-start-goal"><b>${t("raid.brief.alive")}</b> ${g.avoid}</p></div>${rule(revive ? t("raid.playHow.solo.revive") : SOLO_NO_REVIVE, !revive)}`,
+    confirm: t("raid.confirm.start"),
+    confirmIcon: "battle",
+  };
+}
+
+/** The week's challenge: its rule in place of the climb's tips. */
+export function weeklySoloConfirm(level: SpireSetDifficulty): ConfirmOptions {
+  const week = spireWeekly().rule;
+  return {
+    kicker: `${t("weekly.kicker")} · ${weeklyLevelName(level)}`,
+    title: weeklyRuleName(week),
+    lines: [],
+    extra: `<div class="solo-start" data-solo-start="weekly"><p>${weeklyRuleLine(week)}</p><ul class="solo-start-steps"><li>${t("spire.brief.blessingAfter", { blessing: `<b>${t("spire.brief.blessingWord")}</b>` })}</li><li>${t("spire.brief.reviveFloor")}</li><li>${t("spire.brief.secondTry")}</li></ul></div>${rule(t("weekly.loss"), false)}`,
     confirm: t("raid.confirm.start"),
     confirmIcon: "battle",
   };

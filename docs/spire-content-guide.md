@@ -96,7 +96,16 @@ to. One stays hidden and is not given until its art is in: draw it, set
 `drawn` there, and add a migration that calls
 `public.arena_spire_open_item('<id>')`, all in one pull request. The
 migration also gives it to everyone already past its floor.
-`nextSpirePrize(highestFloor)` answers which one comes next.
+`nextSpirePrize(highestFloor)` answers which one comes next. The client
+shows it by itself (`apps/client/src/spire/prize/`): beside the next floor on
+the Climb tab, under the blessing cards between floors and at the end of a
+climb, pictured on the player (a frame round their avatar, a look on their own
+pet); a tap on the first and the last shows it large. The Climb tab counts
+floors to go from the record; the end of a climb counts floors up from where it
+stood; the cards leave the count out (two lines fit under golden cards).
+The Floors tab has a tag on its floor. A
+prize won comes up on the "It's yours!" popup after the results, with Equip now (a
+pet's look for the pet you have). A new prize needs no screen of its own.
 
 All seven are out. They share the tower on the Spire's poster (cream and
 violet stone, gold rails, lit windows, clouds below) and grow with the climb:
@@ -119,6 +128,44 @@ played on their own, with a rule and a difficulty;
 a room plays one with `playFloorSet(set, rule)`. Floors cleared in a set wait
 in the room's `pendingSet` and never count as climb progress. Wave floors may
 come from any zone; an elite or a boss only from the room's own.
+
+## The weekly challenge
+
+Five floors of the climb with one rule, new every Monday at midnight Pacific.
+Everyone gets the same week: it is worked out from the date
+(`spireWeekly(day)`), with nothing to schedule.
+
+- **What a week is** (`packages/shared/src/spire-weekly.ts`): the rules
+  (`SPIRE_WEEKLY_RULES`, numbers only), the week's zone and floors, what each
+  floor pays (`SPIRE_WEEKLY_REWARDS`) and the prizes for weeks finished
+  (`SPIRE_WEEKLY_PRIZES`, never in a row).
+- **The room** (`apps/server/src/spire-weekly.ts`, `spire-start.ts`): opened
+  with `create { mode: "raid", weekly: "normal" | "hard" }`. Hard needs floor
+  30 from every climber. A room left open over Monday can't start last week's.
+- **The prizes** (`arena_record_spire_weekly`): each floor is saved as it
+  falls, and pays an account once a week, on either difficulty. Hard adds a
+  mark, never coins. The database checks the coins and shards against its own
+  numbers: change `SPIRE_WEEKLY_REWARDS` and a new migration together.
+- **The screens** (`apps/client/src/spire/weekly/`): the tab, the briefing
+  and what a room says of its challenge; the results are
+  `results/end/weekly-end.ts`, from `record.ts` (the account's week with the
+  floors this room just saved: what still pays, the weeks). Players see floors 1 to 5 (`shownFloor`), not
+  the climb's numbers.
+
+Still to come, after 2.0 is out: an avatar at 12 weeks and a pet look at 24.
+Two directions for each go to the owner before either is drawn. They then ship
+with their art, their entries in `SPIRE_WEEKLY_PRIZES` and a migration that
+adds their prize rows and calls `arena_spire_weekly_give_all()`, for whoever
+already has the weeks.
+
+To add a rule: its numbers in `SPIRE_WEEKLY_RULES`, its name and line in the
+six languages (`i18n/areas/weekly/`), then measure it with
+`scripts/balance/spire-weekly.ts` (`SPIRE_WEEKLY_PICKS=person`: the human-like
+bot alone finishes Normal 65 to 75 times in 100, Hard 35 to 45) and put what it
+needs in `packages/shared/src/spire-weekly-tuning.ts`, which holds every
+difficulty number of the challenge. Measure again after any change to the
+Spire's Echoes, floors or blessings. Adding one changes which rule later weeks
+get, so ship it on a Monday.
 
 ## The battle screen is shared
 
