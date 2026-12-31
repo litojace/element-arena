@@ -93,8 +93,9 @@ function sceneMarkup(screen: DeckScreen) {
       screen === "title" ||
       thing.signIn !== "never",
   );
-  const clouds = image("", pictureUrl("clouds"));
-  return `<div class="welcome-deck" data-deck="${screen}" aria-hidden="true">${image("deck-sky deck-moves", pictureUrl("sky"))}<div class="deck-clouds deck-moves">${clouds}${clouds}</div><div class="deck-ship deck-moves">${aboard.map((thing) => (typeof thing === "string" ? thingMarkup(thing) : crewMarkup(thing))).join("")}</div>${image("deck-balloon", pictureUrl("balloon"))}</div>`;
+  const strip = (name: "sea" | "clouds") =>
+    `<div class="deck-${name} deck-moves">${image("", pictureUrl(name)).repeat(2)}</div>`;
+  return `<div class="welcome-deck" data-deck="${screen}" aria-hidden="true">${image("deck-sky deck-moves", pictureUrl("sky"))}${strip("sea")}${strip("clouds")}<div class="deck-ship deck-moves">${aboard.map((thing) => (typeof thing === "string" ? thingMarkup(thing) : crewMarkup(thing))).join("")}</div>${image("deck-balloon", pictureUrl("balloon"))}</div>`;
 }
 
 const place = ({ x, up, w, h }: DeckBox) =>
