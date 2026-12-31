@@ -46,30 +46,34 @@ it is filmed once more before it is shown.
 | Scene | Shots  | State  | Hours | Rounds | Yes    |
 | ----- | ------ | ------ | ----- | ------ | ------ |
 | 1     | 1–7    | locked | 2.3   | 4      | 30 Dec |
-| 2     | 8–14   | waits  | 6     | 5      |        |
-| 3     | 15–20  | waits  | 2.4   | 4      |        |
-| 4     | 21–26  | waits  | 5.2   | 6      |        |
-| 5     | 27–31  | waits  | 4.3   | 5      |        |
-| 6     | 32–39  | waits  | 4.4   | 6      |        |
+| 2     | 8–14   | locked | 6     | 5      | 31 Dec |
+| 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
+| 4     | 21–26  | locked | 5.2   | 6      | 31 Dec |
+| 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
+| 6     | 32–39  | locked | 4.4   | 6      | 31 Dec |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
-| 9     | 48–52  | locked | 5.3   | 5      | 30 Dec |
-| 10    | 53–57  | again  | 5.5   | 7      |        |
-| 11    | 58–62  | waits  | 5     | 5      |        |
+| 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
+| 10    | 53–57  | locked | 5.5   | 7      | 31 Dec |
+| 11    | 58–62  | locked | 5     | 5      | 31 Dec |
 | 12    | 63–64  | waits  | 2.7   | 5      |        |
 
-What comes next (31 December, 7:45 AM): scenes 2 to 6 and 11 of the one take are
-in the vault, passed, and shown to the owner; so are 12 and the older 10. Mended
-since then, in the vault's folder `again/`: scene 1 (shot 6, Pyranda's ears),
-scene 9 (shot 52, Cindrake's tail) and scene 10 (54 and 55, Cindrake's tail on
-the floor; 56 and 57, the light of Voltkit's tail off Pyranda's head). In shot 6
-the frames are the locked ones with nothing but the box round the ears from the
-new take, so that nothing else moved. To look at:
-`scripts/series/renders/ep2-ends/`. The council has 1 and 10, then the lead, then
-the owner. The files in the vault itself stay the scenes until the owner's yes to
-the new ones. With each yes, and the lead's word with its day:
-`lock-scene.mts <scene> <vault> <day>`, for a mended scene after its two files
-have moved from `again/` into the vault.
+What comes next (31 December, 8 AM): the owner said yes to 2 to 6, 9 (with the
+new 52), 10 (with the new 54 to 57) and 11: locked, the videos they replaced are
+in the vault's folder `before/`. Open are:
+
+- Scene 12: no picture changes. The owner wants a sound for each lamp as it comes
+  back: two versions, A soft, B with clearer clunks, for the council, the lead and
+  then the owner.
+- Scene 1 with the ears of shot 6 mended, in `again/`: not yet seen by the owner;
+  the old one stays locked until then. (The frames of shot 6 are the locked ones
+  with only the box round the ears from the new take.)
+
+Then the film is joined, with the new dread music, when the lead says so.
+`check-vault.mts <vault> <vault>/again` tells whether each video has as many
+pictures as its shots add up to; making, locking and joining refuse one that has
+not. (On 31 December a scene 1 without its last two shots got as far as the lead:
+the frames of one shot were saved in another JPEG packing.)
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that

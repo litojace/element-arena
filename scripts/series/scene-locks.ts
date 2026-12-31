@@ -60,7 +60,9 @@ export const writeShown = (vault: string, shown: Omit<ShownScene, "sha256">) =>
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** Locks what was last shown of a scene; without a day it waits for the
- *  owner's yes, which a second call writes down. */
+ *  owner's yes, which a second call writes down. Where shots of it were
+ *  opened, the yes is for the video with the new ones, and takes the old
+ *  one's place. */
 export function addLock(
   file: string,
   vault: string,
@@ -68,8 +70,9 @@ export function addLock(
   yes?: string,
 ) {
   const locks = readLocks(file),
-    before = locks.find((it) => it.scene === scene);
-  if (before && (before.yes || !yes))
+    before = locks.find((it) => it.scene === scene),
+    reopened = Boolean(before?.opened?.length);
+  if (before && (!yes || (before.yes && !reopened)))
     throw new Error(`Scene ${scene} is written down already`);
   if (yes !== undefined && !DAY.test(yes))
     throw new Error(`"${yes}" is no day of a yes, as 2026-12-30`);
@@ -78,9 +81,11 @@ export function addLock(
     ),
     lock: SceneLock = { ...shown, ...(yes ? { yes } : {}) },
     faults = lockFaults(lock, vault, lock.plan);
-  if (before && before.sha256 !== lock.sha256)
+  if (before && (before.sha256 === lock.sha256) === reopened)
     faults.push(
-      `Scene ${scene}: the yes is for another video than the vault's`,
+      reopened
+        ? `Scene ${scene}: the vault still has the video from before its shots were opened`
+        : `Scene ${scene}: the yes is for another video than the vault's`,
     );
   if (faults.length) throw new Error(faults.join("\n"));
   writeFileSync(

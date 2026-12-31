@@ -77,4 +77,18 @@ describe("a locked scene", () => {
     expect(() => addLock(file, folder, 3, YES)).toThrow(/another video/);
     expect(readLocks(file)[0].yes).toBeUndefined();
   });
+  it("takes the video with new shots in the old one's place, after a yes", () => {
+    addLock(file, folder, 3, YES);
+    const [lock] = readLocks(file);
+    writeFileSync(file, JSON.stringify([{ ...lock, opened: [16] }]));
+    expect(() => addLock(file, folder, 3, "2026-12-31")).toThrow(/still has/);
+    writeFileSync(join(folder, SHOWN.video), "with new ears");
+    writeShown(folder, SHOWN);
+    expect(() => addLock(file, folder, 3)).toThrow(/already/);
+    addLock(file, folder, 3, "2026-12-31");
+    const [now] = readLocks(file);
+    expect(now).toMatchObject({ yes: "2026-12-31" });
+    expect(now.opened).toBeUndefined();
+    expect(now.sha256).not.toBe(lock.sha256);
+  });
 });
