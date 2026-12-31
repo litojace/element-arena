@@ -21,7 +21,7 @@ game server on Render and the same Supabase project.
 | `apps/client/android/`                                        | The Android Studio (Gradle) project. Commit changes to it; the built game (`app/src/main/assets/public`) and the generated config copies are ignored.                                                                                                     |
 | `apps/client/android/app/src/main/java/.../MainActivity.java` | Full screen (immersive), the game drawn beside the camera hole, the screen kept on.                                                                                                                                                                       |
 | `apps/client/android/app/src/main/AndroidManifest.xml`        | Landscape (`sensorLandscape`), a game (`appCategory`, so Android 16 keeps the landscape lock on tablets), no backup (the sign-in stays off Google's backup and the next phone: `res/xml/data_extraction_rules.xml`); the only permission is the internet. |
-| `apps/client/android/app/build.gradle`                        | `versionCode` (from CI), `versionName` (`1.2`), and release signing read from the environment only.                                                                                                                                                       |
+| `apps/client/android/app/build.gradle`                        | `versionCode` (from CI), `versionName` (`2.0`), and release signing read from the environment only.                                                                                                                                                       |
 | `apps/client/src/native-app/app-platform.ts`                  | What each build offers: only the iPhone app sells; the Android app has no Apple sign-in.                                                                                                                                                                  |
 | `apps/client/src/native-app/android-back.ts`                  | Android's Back.                                                                                                                                                                                                                                           |
 | `apps/server/src/api-cors.ts`                                 | The server accepts the Android app's origin, `https://localhost`, next to the iPhone app's `capacitor://localhost`.                                                                                                                                       |
@@ -231,9 +231,9 @@ assembleRelease`, the signed AAB for Play and a release APK (artifact
 6. On `main`: the APK replaces the `android-test` pre-release.
 
 `versionCode` is the workflow's run number, so each upload to Play is
-higher. `versionName` (`1.2` in `app/build.gradle`) is what players see:
-raise it for each store release, as `MARKETING_VERSION` on iOS. The first
-Google Play build starts at 1.2, the iPhone app's version on `main`.
+higher. `versionName` (`2.0` in `app/build.gradle`) is what players see:
+raise it for each store release, as `MARKETING_VERSION` on iOS. The two
+are the same (`tests/unit/store-version.test.ts`).
 
 ### On a computer (Android Studio)
 

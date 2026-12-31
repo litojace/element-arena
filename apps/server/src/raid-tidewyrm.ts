@@ -825,7 +825,7 @@ export class TidewyrmArena extends RaidArena {
         this.freeFromPrison(prison.playerId, false);
         continue;
       }
-      // Drift to the boss's mouth, arriving as time runs out (shared: the
+      // Drift to the boss, arriving as time runs out (shared: the
       // phone predicts the same drift, tidelotl-drift.ts).
       driftPrison(prison, boss, this.time, dt);
       p.x = prison.x;

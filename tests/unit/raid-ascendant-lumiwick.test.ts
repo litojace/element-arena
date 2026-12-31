@@ -62,7 +62,7 @@ import {
   type RaidWarning,
 } from "../../packages/shared/src/raid";
 import { ascendantLumiwickCue } from "../../apps/client/src/ascendant-lumiwick-art";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 
 const DT = 1 / 30;
 const EPS = 1e-6;
@@ -446,7 +446,8 @@ describe("Ascendant Lumiwick's kit", () => {
       expect.arrayContaining(["snuff-gale", "bound-wicks"]),
     );
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
   it("refuses to come down: it flies from chapter 1 and its braziers are slower to catch", () => {
     const a = arena(2, 1);
