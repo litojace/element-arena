@@ -3,7 +3,9 @@
 import { placeOf } from "../engine/arms";
 import { lay } from "../engine/lay-parts";
 import type { Placed } from "../engine/stage";
-import type { Studio } from "../engine/studio";
+import { ART_IN_RIG, type Studio } from "../engine/studio";
+import { mix } from "../engine/time";
+import { roundArtOf } from "./round-art";
 import { RIDES } from "./on-crown";
 import { earPlaces, type MovedEar } from "./ear-places";
 
@@ -34,7 +36,13 @@ function fromJoint(
   { x, up }: { x: number; up: number },
 ) {
   const facing = figures.facing(p.id),
-    ahead = facing === "left" ? 1 : facing === "right" ? -1 : 0,
+    ahead = p.round
+      ? -p.round.head
+      : facing === "left"
+        ? 1
+        : facing === "right"
+          ? -1
+          : 0,
     size = sizeOf(p);
   return {
     x: (x - JOINT.ahead * ahead) * size,
@@ -51,12 +59,18 @@ export function earsOf(studio: Studio, p: Placed): readonly MovedEar[] {
   const { figures } = studio,
     crowned = p.crowned === true ? { by: 1 } : p.crowned,
     leans = (figures.joint(p.id, "head").turn * 180) / Math.PI;
-  return earPlaces(figures.facing(p.id), {
-    ...crowned,
-    // (Seen from the head: that leans by all of it, the box by a part.)
-    tip:
-      crowned.tip === undefined ? undefined : crowned.tip - (1 - RIDES) * leans,
-  });
+  return earPlaces(
+    figures.facing(p.id),
+    {
+      ...crowned,
+      // (Seen from the head: that leans by all of it, the box by a part.)
+      tip:
+        crowned.tip === undefined
+          ? undefined
+          : crowned.tip - (1 - RIDES) * leans,
+    },
+    !!p.round,
+  );
 }
 /** Puts the pen at that ear's middle, leaning as it does, and calls `draw`. */
 export const atEar = (
@@ -73,7 +87,8 @@ export const atEar = (
     c.rotate(ear.lean);
     draw({ rx: ear.drawn.rx * size, ry: ear.drawn.ry * size });
   });
-export const drawEar = (studio: Studio, p: Placed, ear: MovedEar) =>
+export function drawEar(studio: Studio, p: Placed, ear: MovedEar) {
+  if (p.round) return drawRoundEar(studio, p, ear, p.round.head);
   atEar(studio, p, ear, ({ rx, ry }) => {
     const { c } = studio,
       from = fromJoint(studio, p, ear.drawn);
@@ -83,6 +98,25 @@ export const drawEar = (studio: Studio, p: Placed, ear: MovedEar) =>
     c.translate(-from.x, -from.y);
     lay(studio, p, ["earFar"], "earFar");
   });
+}
+/** Of a head that turns round: drawn from any way between its front and its
+ *  side, the far one smaller the more that is one. */
+function drawRoundEar(studio: Studio, p: Placed, ear: MovedEar, head: number) {
+  const { c } = studio,
+    { drawEar: draw, earsUnit, farEar } = roundArtOf(p.id),
+    look = { k: Math.abs(head), mirrored: head > 0 },
+    // (The one on the side it turns to is the far one.)
+    isFar = Math.sign(ear.at.x) === Math.sign(head),
+    unit =
+      studio.sizeOf(p) *
+      ART_IN_RIG *
+      earsUnit *
+      (isFar ? mix(1, farEar, look.k) : 1);
+  atEar(studio, p, ear, () => {
+    c.scale(unit * mix(1, 1.08, look.k) * (look.mirrored ? -1 : 1), unit);
+    draw(c, look);
+  });
+}
 /** Behind its head, the far one first. */
 export function drawEarsByBox(studio: Studio, p: Placed) {
   const ears = [...earsOf(studio, p)].sort(

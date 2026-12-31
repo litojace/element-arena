@@ -15,6 +15,7 @@ import { drawWithin, type Draw } from "../engine/within";
 import type { MovedEar } from "./ear-places";
 import { atEar, atJoint, drawEar, earsOf } from "./ears-by-box";
 import { restsOnHead } from "./rests-on";
+import { drawRoundGoggles, drawRoundHead } from "./round-figure";
 
 /** How the box is to be drawn: with what lies on it, and on which sheet. */
 export interface BoxDrawing {
@@ -29,7 +30,14 @@ const CONTACT = [
 const SHADE = "38,18,8";
 
 const drawHead = (studio: Studio, p: Placed) =>
-  atJoint(studio, p, "head", () => lay(studio, p, ["head"], "head"));
+  p.round
+    ? drawRoundHead(studio, p, p.round)
+    : atJoint(studio, p, "head", () => lay(studio, p, ["head"], "head"));
+function drawGoggles(studio: Studio, p: Placed) {
+  if (p.round) return drawRoundGoggles(studio, p, p.round);
+  studio.figures.drawOnly(["flame"], { asPosed: true });
+  studio.drawCell(p, 0, undefined, studio.c);
+}
 
 /** Thin and right under it: where the box meets the head. */
 function drawContact(
@@ -101,14 +109,7 @@ export function drawBoxOnHead(
       boxShape,
       (on) => drawEar({ ...studio, c: on }, p, near),
     );
-  drawWithin(
-    c,
-    (on) => {
-      figures.drawOnly(["flame"], { asPosed: true });
-      studio.drawCell(p, 0, undefined, on);
-    },
-    shadedToo,
-  );
+  drawWithin(c, (on) => drawGoggles({ ...studio, c: on }, p), shadedToo);
   studio.rests?.push({
     who: p.id,
     into: restsOnHead(studio, p, (on) => drawBox({ on })),

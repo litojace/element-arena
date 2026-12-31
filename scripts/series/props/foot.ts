@@ -7,6 +7,7 @@
  * Drawn in the body's own art units, from the ankle: `x` toward the toes, `y`
  * out of the sole.
  */
+import { mix } from "../engine/time";
 import type { LimbFur } from "./furs";
 
 /** How far the sole is from the ankle, and the foot's ends from its middle. */
@@ -24,8 +25,9 @@ export const lowestOf = (turn: number) =>
   (FOOT.half + FORWARD - ROUND) * Math.abs(Math.sin(turn));
 
 /** Which way a foot points: its toes, as the viewer sees them, 1 or -1 along
- *  the ground of a leg that stands; 0 toward us; "up" with its sole to us. */
-export type Toes = -1 | 0 | 1 | "up";
+ *  the ground of a leg that stands; 0 toward us, and between them on its way
+ *  round (engine/turn-round.ts); "up" with its sole to us. */
+export type Toes = number | "up";
 export type Standing = Exclude<Toes, "up">;
 
 /** `inset` smaller all round; always drawn clockwise, as the leg's own
@@ -44,11 +46,22 @@ function loaf(toes: Standing, inset: number) {
 }
 /** Its creases: up from the sole's edge toward us, or in from the toes. */
 const creases = (toes: Standing) => {
-  const { deep, half } = FOOT;
-  if (!toes) return new Path2D(`M-5 ${deep - 5}v4.5M5 ${deep - 5}v4.5`);
-  const tip = half + FORWARD;
+  const { deep, half } = FOOT,
+    tip = half + FORWARD,
+    k = Math.abs(toes),
+    toUs = [
+      [-5, deep - 5, -5, deep - 0.5],
+      [5, deep - 5, 5, deep - 0.5],
+    ],
+    aside = [
+      [tip - 6.4, deep - 12.6, tip - 0.8, deep - 12.6],
+      [tip - 6.4, deep - 6.4, tip - 1.4, deep - 6.4],
+    ];
   return new Path2D(
-    `M${tip - 6.4} ${deep - 12.6}h5.6M${tip - 6.4} ${deep - 6.4}h5`,
+    toUs
+      .map((crease, i) => crease.map((it, n) => mix(it, aside[1 - i][n], k)))
+      .map(([x1, y1, x2, y2]) => `M${x1} ${y1}L${x2} ${y2}`)
+      .join(""),
   );
 };
 

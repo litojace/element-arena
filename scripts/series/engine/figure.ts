@@ -7,6 +7,7 @@ import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
 import { part } from "../props/polyline";
 import { drawEarsByBox } from "../props/ears-by-box";
+import { drawRoundFigure } from "../props/round-figure";
 import {
   bendArm,
   placeOf,
@@ -323,6 +324,13 @@ export function drawFigure(
   // (From behind, it is what is nearest.)
   const tailIsNearest = studio.figures.facing(p.id) === "up";
   if (!tailIsNearest) drawBentTail(studio, p);
+  if (p.round) {
+    drawRoundFigure(studio, arms, p, p.round);
+    if (studio.subjects) markSubjects(studio, p);
+    c.restore();
+    studio.built?.push({ p, view: c.getTransform() });
+    return;
+  }
   if (p.crowned) drawEarsByBox(studio, p);
   else if (ears) drawEarsTurned(studio, p, ears);
   const turned: readonly Part[] = [

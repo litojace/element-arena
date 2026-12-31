@@ -6,6 +6,7 @@ import type { FigurePose } from "./figures";
 import type { Cling } from "../props/cling";
 import type { Crowned } from "../props/ear-places";
 import type { OverTheLid } from "../props/over-the-lid";
+import type { GoesRound } from "../props/round-figure";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
 import type { EarsTurned } from "./lay-parts";
@@ -70,6 +71,10 @@ export interface Placed {
   /** Something stands on its crown, between its ears (props/box-on-head.ts):
    *  they have moved out beside it, all the way or so far. */
   crowned?: boolean | Crowned;
+  /** It turns round in space, between two of the game's pictures of it
+   *  (props/round-figure.ts): it is posed as from the front, its `arms` are
+   *  those of the front, and its legs a gait's (`gaitRound`). */
+  round?: GoesRound;
   /** Its tail, bent by the scene in place of the rig's own (engine/tails.ts). */
   tail?: TailPose;
   /** Arms the scene bends itself: the rig's own stay out of sight. */

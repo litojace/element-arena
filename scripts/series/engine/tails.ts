@@ -19,6 +19,7 @@ import {
   bendsOf,
   GROUND_BEHIND_SEAT,
   posed,
+  seenAside,
   type Ground,
   type Station,
   type TailPose,
@@ -27,6 +28,13 @@ import {
 /** Which way a tail goes in the picture: 1 is to the viewer's right. */
 export const tailSide = (facing: Facing) =>
   facing === "down" || facing === "left" ? 1 : -1;
+
+/** Which of the game's pictures of a tail one is: its body's own way, but on its
+ *  way round behind that. */
+const seenFrom = (
+  facing: Facing,
+  { round }: Pick<TailPose, "round">,
+): Facing => (round === undefined ? facing : round > 0 ? "right" : "left");
 
 /** One whole tail as it was drawn, for check-tails.mts. */
 export interface DrawnTail {
@@ -148,18 +156,34 @@ export async function createTails(
     drawn: DrawnTail[] = [];
 
   /** Where it starts, in rig units from its figure's foot. */
-  function rootOf({ figures }: Studio, id: CharacterId): Point {
+  function rootOf(
+    { figures }: Studio,
+    id: CharacterId,
+    { round }: Pick<TailPose, "round">,
+  ): Point {
     const facing = figures.facing(id),
       joint = figures.joint(id, "tail"),
-      { fromJoint } = artOf(id, facing);
+      { fromJoint } = artOf(id, facing),
+      own = {
+        x: joint.x + fromJoint.x * BODY_ART_IN_RIG * tailSide(facing),
+        y: joint.y + fromJoint.y * BODY_ART_IN_RIG,
+      };
+    if (round === undefined) return own;
+    // It goes round its body's middle, however that leans.
+    const body = figures.joint(id, "body"),
+      middle = body.x - Math.tan(body.turn) * (own.y - body.y);
     return {
-      x: joint.x + fromJoint.x * BODY_ART_IN_RIG * tailSide(facing),
-      y: joint.y + fromJoint.y * BODY_ART_IN_RIG,
+      ...own,
+      x: middle - (own.x - middle) * tailSide(facing) * round,
     };
   }
   /** Where the rig has it on `p`, and what is under it. */
-  function onIts(studio: Studio, p: Placed): Rooted {
-    const root = rootOf(studio, p.id),
+  function onIts(
+    studio: Studio,
+    p: Placed,
+    pose: Pick<TailPose, "round">,
+  ): Rooted {
+    const root = rootOf(studio, p.id, pose),
       // (Turned over in the air, it has nothing under it.)
       upright = Math.cos(p.turn ?? 0) > UPRIGHT,
       toUs = studio.figures.facing(p.id) === "down",
@@ -172,7 +196,7 @@ export async function createTails(
   }
   /** Its links, in art units about its root. */
   function held({ figures }: Studio, on: Rooted, pose: TailPose) {
-    const facing = figures.facing(on.id),
+    const facing = seenFrom(figures.facing(on.id), pose),
       { rest, still } = artOf(on.id, facing),
       side = tailSide(facing),
       ground: Ground = {
@@ -182,7 +206,14 @@ export async function createTails(
             ? undefined
             : (pose.edge - on.out * side) / BODY_ART_IN_RIG,
       };
-    return { rest, side, ground, chain: posed(rest, pose, ground, still) };
+    const chain = posed(rest, pose, ground, still);
+    return {
+      ...{ rest, side, ground },
+      chain:
+        pose.round === undefined
+          ? chain
+          : seenAside(chain, Math.abs(pose.round)),
+    };
   }
   /** The pen at its root, in art units, the tail to the right. */
   function atRoot(
@@ -245,7 +276,7 @@ export async function createTails(
     c.restore();
   }
   function drawRooted(studio: Studio, on: Rooted, pose: TailPose) {
-    const facing = studio.figures.facing(on.id),
+    const facing = seenFrom(studio.figures.facing(on.id), pose),
       art = artOf(on.id, facing),
       { rest, chain, ground, side } = held(studio, on, pose);
     const asDrawn = (picture?: Picture) => {
@@ -285,7 +316,7 @@ export async function createTails(
     });
   }
   function tipOfRooted(studio: Studio, on: Rooted, pose: TailPose): Tip {
-    const { tip } = artOf(on.id, studio.figures.facing(on.id)),
+    const { tip } = artOf(on.id, seenFrom(studio.figures.facing(on.id), pose)),
       { rest, side, chain } = held(studio, on, pose),
       unit = on.size * BODY_ART_IN_RIG,
       is = chain[chain.length - 1],
@@ -304,7 +335,8 @@ export async function createTails(
   return {
     drawn,
     tipOfRooted,
-    tipAt: (studio, p, pose) => tipOfRooted(studio, onIts(studio, p), pose),
+    tipAt: (studio, p, pose) =>
+      tipOfRooted(studio, onIts(studio, p, pose), pose),
     drawTipAlone(studio, id, { at, turn, unit }, size = 1, which = "end") {
       const { c, figures } = studio,
         facing = figures.facing(id),
@@ -322,11 +354,11 @@ export async function createTails(
     },
     ownBends: (id: CharacterId, facing: Facing) =>
       bendsOf(artOf(id, facing).rest),
-    draw: (studio, p, pose) => drawRooted(studio, onIts(studio, p), pose),
+    draw: (studio, p, pose) => drawRooted(studio, onIts(studio, p, pose), pose),
     drawRooted,
     drawFire(studio, p, pose) {
-      const on = onIts(studio, p),
-        art = artOf(p.id, studio.figures.facing(p.id)),
+      const on = onIts(studio, p, pose),
+        art = artOf(p.id, seenFrom(studio.figures.facing(p.id), pose)),
         { chain, side } = held(studio, on, pose);
       atRoot(studio, on, side, () =>
         drawTip(
@@ -341,15 +373,15 @@ export async function createTails(
       return flame;
     },
     heldBy(studio, p, pose) {
-      const on = onIts(studio, p),
+      const on = onIts(studio, p, pose),
         { side, chain, ground } = held(studio, on, pose);
       if (side < 0 || on.turn)
         throw new Error(`${p.id}: only a tail to the right, upright, is laid`);
       return { root: on.at, unit: on.size * BODY_ART_IN_RIG, chain, ground };
     },
     tipOf(studio, p, pose) {
-      const root = rootOf(studio, p.id),
-        { side, chain } = held(studio, onIts(studio, p), pose),
+      const root = rootOf(studio, p.id, pose),
+        { side, chain } = held(studio, onIts(studio, p, pose), pose),
         { x, y } = chain[chain.length - 1];
       return {
         x: root.x + x * side * BODY_ART_IN_RIG,

@@ -26,6 +26,10 @@ export interface TailPose {
   edge?: number;
   /** Its flame's size against the game's: 0 is out. (A bead's is always 1.) */
   fire?: number;
+  /** Its body turns round in space, and it comes round behind that
+   *  (engine/turn-round.ts): it is where that body looks to so far, -1 to the
+   *  left as the game draws it, 0 straight behind, 1 to the right. */
+  round?: number;
   /** How much of its light a bead has, 1 if not told: it never goes out. */
   lit?: number;
   /** The way its tip goes, a second, whose fire is blown back by that: with
@@ -109,6 +113,20 @@ function laid(rest: readonly Station[], headings: readonly number[], up = 0) {
       y: at.y - step * Math.sin(heading / DEGREES),
     };
     return here;
+  });
+}
+/** That chain seen on its way round behind its body: so much of how far it goes
+ *  out to its side is left. It is as thick as ever. */
+export function seenAside(
+  chain: readonly Station[],
+  much: number,
+): readonly Station[] {
+  const at = chain.map((it) => ({ ...it, x: it.x * much }));
+  return at.map((it, i) => {
+    // (At its very tip nothing goes on: as just before.)
+    const a = at[Math.min(i, at.length - 2)],
+      b = at[Math.min(i, at.length - 2) + 1];
+    return { ...it, heading: Math.atan2(a.y - b.y, b.x - a.x) * DEGREES };
   });
 }
 /** How a tail gives way to what it lies on: so many times over, each time so

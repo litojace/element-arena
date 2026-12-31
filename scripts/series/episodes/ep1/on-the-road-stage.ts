@@ -16,6 +16,7 @@ import { onCrown } from "../../props/on-crown";
 import { cameraAt } from "../../engine/camera";
 import {
   gaitAt,
+  gaitRound,
   pushesOf,
   runOver,
   stepsOver,
@@ -27,7 +28,6 @@ import {
   legsBetween,
   sittingLegs,
   tuckedLegs,
-  type LegPose,
 } from "../../engine/legs";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -38,6 +38,7 @@ import { movedTail } from "../../engine/tail-moves";
 import { ON_THE_ROAD_TAILS } from "./tails";
 import { bounce, drawnOut, pressed } from "../../engine/give";
 import { bump, clamp, ease, mix, swings, unsure } from "../../engine/time";
+import { isTurning, turnedAt } from "../../engine/turn-round";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
 import { drawStaticTrail } from "../../props/skills";
@@ -49,6 +50,7 @@ import {
   ROAD,
   RUNS_LEANING,
   TOSSED,
+  TURNS,
 } from "./on-the-road";
 import { puddles, rootOver } from "./road-things";
 import { byPuddle } from "../../props/rain-puddle";
@@ -91,35 +93,22 @@ const lands = (t: number) => ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
 /** Which way Voltkit faces: back at the others while it runs backwards, and
  *  the way it came once it has turned over. */
 const facesLeft = (t: number) =>
-  t < ROAD.trip
-    ? shotAt(t) === "both" && t < ROAD.turned
-    : tumble(t) >= TWISTS.to;
-/** The box begins to go round so long before the head's drawing looks at us,
- *  and is round so long after: their turns are never far apart, in seconds. */
-const BOX_ROUND = 0.12;
-/** Which way it looks: -1 back at the others, 1 ahead, 0 at us. */
-const looksAhead = (t: number) =>
-  shotAt(t) === "both"
-    ? 1 -
-      2 *
-        ease(t, ROAD.backwards - BOX_ROUND, ROAD.turnedBack + BOX_ROUND) *
-        (1 - ease(t, ROAD.turns - BOX_ROUND, ROAD.turned + BOX_ROUND))
-    : 1;
-/** On its way round it is toward us. */
-const turnsRound = (t: number) =>
-  (t >= ROAD.backwards && t < ROAD.turnedBack) ||
-  (t >= ROAD.turns && t < ROAD.turned);
+  t < ROAD.trip ? looks(t).chest < 0 : tumble(t) >= TWISTS.to;
+/** Which way each part of it looks: -1 back at the others, 1 ahead. */
+const looks = (t: number) =>
+  turnedAt(t < TURNS.on.from ? TURNS.back : TURNS.on, t);
+/** The box is heavy: round with that head, it goes on a little and comes back,
+ *  in radians. */
+const wobbles = (t: number) =>
+  Object.values(TURNS).reduce(
+    (sum, { from, to, toward }) =>
+      sum + toward * 0.07 * swings(t, mix(from, to, 0.5), 15, 6),
+    0,
+  );
 /** On its head it twists round: from here to there it is toward us. */
 const TWISTS = { from: 0.38, to: 0.56 } as const;
 const twists = (t: number) =>
   t >= ROAD.trip && tumble(t) >= TWISTS.from && !facesLeft(t);
-/** Those legs under a body that is so high up. */
-const raised = (legs: readonly LegPose[], up: number) =>
-  legs.map((leg) => ({
-    ...leg,
-    hip: { ...leg.hip, y: leg.hip.y - up },
-    foot: { ...leg.foot, y: leg.foot.y - up },
-  }));
 /** Pyranda, on its last steps before the two of them stop dead. */
 const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 178 } as const;
 /** It turns round to the box over it by way of us. */
@@ -143,8 +132,8 @@ const PAST = runOver({
   ...{ ...BOUNDS, size: tallAt(NEAR_SIDE) / RIG_TALL, step: 110 },
 });
 const ALONG = runOver({ from: 1400, to: 2400, ...BOUNDS });
-/** Backwards; and from its last push that way it goes round in the air, and
- *  bounds on: its next foot but one comes down under the root. */
+/** Backwards; round over its left foot; and it bounds on: its next foot but one
+ *  comes down under the root. */
 const TURNS_X = glidesTo(ROAD.turns),
   REACH = BOUNDS.reach * SIZE,
   STEP = BOUNDS.step * SIZE;
@@ -152,11 +141,14 @@ const BACKWARDS = runOver({
   ...{ ...BOUNDS, from: AT_TURN - 600, backwards: true },
   to: TURNS_X - (2 * BOUNDS.reach + BOUNDS.step) * SIZE,
 });
+/** All of the way of the two of them. His far foot is told as he looks ahead:
+ *  backwards it is the near one. */
 const TO_THE_ROOT: Way = {
-  ...{ goes: 1, reach: REACH, rises: BOUNDS.rises, lifts: 3 },
+  ...BACKWARDS,
   prints: [
-    { at: TURNS_X - REACH - 40, far: true },
-    { at: TURNS_X - REACH, far: false },
+    ...BACKWARDS.prints.map((it) => ({ ...it, far: !it.far })),
+    // (Round past us as he turns, and down as the other one goes up.)
+    { at: TURNS_X + 1.45 * REACH, far: false },
     { at: CAUGHT_X + REACH - 1.9 * STEP, far: true },
     { at: CAUGHT_X + REACH - STEP, far: false },
     { at: CAUGHT_X + REACH, far: true },
@@ -166,14 +158,15 @@ const TO_THE_ROOT: Way = {
 function wayAt(t: number, shot = shotAt(t)): Way {
   if (shot === "steps") return PAST;
   if (shot === "glides") return ALONG;
-  return t < ROAD.turns ? BACKWARDS : TO_THE_ROOT;
+  return TO_THE_ROOT;
 }
 const gliderGait = (t: number): Gait => {
   const { x, y } = gliderAt(t);
-  return gaitAt(
+  return gaitRound(
     wayAt(t),
     { x, y, size: tallAt(y) / RIG_TALL },
-    t < ROAD.trip && facesLeft(t) ? "left" : "right",
+    t < ROAD.trip ? looks(t).hips : 1,
+    1,
   );
 };
 /** Pyranda after it: short legs, quick steps, shorter and shorter at the end. */
@@ -193,15 +186,30 @@ const mosslothX = (t: number) =>
 const mosslothGait = (t: number) =>
   gaitAt(ONE_STEP, { x: mosslothX(t), y: ROAD_Y, size: SIZE }, "right");
 
-function voltkitsArms(t: number, swing: number): ArmPose[] {
-  if (turnsRound(t)) return balancingToUs();
-  if (twists(t)) return flungToUs();
-  const sits = balancing(swing, {
+const fromTheSide = (t: number, swing: number) =>
+  balancing(swing, {
     wave: waves(t),
     waved: Math.sin(t * 13),
     flung: ease(t, ROAD.trip, ROAD.trip + 0.12),
     down: lands(t),
   });
+/** Its tail does so for longer. */
+const tailComesRound = (t: number) =>
+  t < ROAD.trip && (isTurning(looks(t)) || Math.abs(looks(t).tail) < 1);
+/** Between the game's own pictures of it, as it goes round. */
+function roundAt(t: number): Placed["round"] {
+  const looking = looks(t);
+  if (t >= ROAD.trip || !isTurning(looking)) return undefined;
+  const [far, near] = fromTheSide(t, gliderGait(t).swing);
+  return {
+    ...looking,
+    fromTheSide: { far: far.bones, near: near.bones },
+  };
+}
+function voltkitsArms(t: number, swing: number): ArmPose[] {
+  if (roundAt(t)) return balancingToUs();
+  if (twists(t)) return flungToUs();
+  const sits = fromTheSide(t, swing);
   return turning(sits, ASKS, ease(t, ROAD.asksWhere, ROAD.asksWhere + 0.2));
 }
 const VOLTKITS_TAIL = ON_THE_ROAD_TAILS.voltkit,
@@ -218,7 +226,7 @@ const hasBoxOn = (t: number) => t < TOSSED + PAST_THE_EARS;
 const crownedAt = (t: number): Placed["crowned"] =>
   hasBoxOn(t) && {
     by: 1 - ease(t, TOSSED, TOSSED + PAST_THE_EARS),
-    turn: turnOnHead(looksAhead(t)),
+    turn: turnOnHead(looks(t).worn),
   };
 function placedAt(t: number): Placed[] {
   const shot = shotAt(t);
@@ -229,15 +237,18 @@ function placedAt(t: number): Placed[] {
     ...glider,
     tall: tallAt(glider.y),
     shadow: true,
-    // (It turns round in the air.)
-    legs: turnsRound(t) ? raised(hangingLegs(0, 1), rise) : legs,
+    legs,
     rise,
+    round: roundAt(t),
     arms: voltkitsArms(t, swing),
     crowned: crownedAt(t),
-    tail: movedTail(VOLTKITS_TAIL, t, {
-      sway: voltkitsSway,
-      cuts: ON_THE_ROAD.cuts,
-    }),
+    tail: {
+      ...movedTail(VOLTKITS_TAIL, t, {
+        sway: voltkitsSway,
+        cuts: ON_THE_ROAD.cuts,
+      }),
+      ...(tailComesRound(t) && { round: looks(t).tail }),
+    },
   };
   if (shot === "steps")
     return [
@@ -348,11 +359,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
     { rise } = gliderGait(t);
   if (t < ROAD.trip)
     return {
-      facing: turnsRound(t) ? "down" : facesLeft(t) ? "left" : "right",
+      facing: roundAt(t) ? "down" : facesLeft(t) ? "left" : "right",
       mouth: speaks(t, "voltkit") ?? (shot === "steps" ? "open" : "own"),
       act(s) {
         alive(s, t, 4, 0.3);
-        s.spin(turnsRound(t) ? 0.03 : RUNS_LEANING);
+        s.spin(RUNS_LEANING);
         s.move(0, -rise);
         s.p.head.y -= says;
         // (Seen from the side, one eye shut is a wink.)
@@ -466,24 +477,17 @@ function boxAt(
     const { x, y } = gliderAt(t),
       tall = tallAt(y),
       { rise, swing } = gliderGait(t),
-      side = facesLeft(t)
-        ? mix(
-            1,
-            -1,
-            clamp((t - ROAD.backwards) / (ROAD.turnedBack - ROAD.backwards)) -
-              clamp((t - ROAD.turns) / (ROAD.turned - ROAD.turns)),
-          )
-        : 1;
+      { chest: leans, worn } = looks(t);
     const box = onCrown(
       { x, y: y - (rise * tall) / RIG_TALL, tall },
-      side * RUNS_LEANING,
+      leans * RUNS_LEANING,
     );
     return {
       ...still,
       ...box,
-      view: onHead(box, looksAhead(t)),
+      view: onHead(box, worn),
       depth: y + 1,
-      tip: side * (0.1 + 0.05 * swing),
+      tip: leans * (0.1 + 0.05 * swing) + wobbles(t),
       // (It hops a little as each foot takes the weight.)
       hop: 1.1 * Math.max(0, -rise / BOUNDS.rises),
     };

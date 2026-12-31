@@ -75,6 +75,9 @@ function slides(from: EarPlace, to: EarPlace, k: number): EarPlace {
 export function earPlaces(
   facing: Facing,
   { by, turn = HEAD_TURNS[facing], tip }: Crowned,
+  /** Its head turns round in space (engine/turn-round.ts): it is told as from
+   *  the front, and its ears go over into those from the side. */
+  goesRound = false,
 ): readonly MovedEar[] {
   // From behind it is all as from the front, the other way round.
   const seen = facing === "up" ? turn - 180 : turn,
@@ -88,7 +91,11 @@ export function earPlaces(
         ? DRAWN[isNear ? "near" : "far"]
         : DRAWN.front,
       // (Both of a drawing from the side lie toward the same side of it.)
-      drawn = { x: out * (fromTheSide ? Math.sign(seen) : side), up },
+      own = { x: out * (fromTheSide ? Math.sign(seen) : side), up },
+      ends = DRAWN[side === Math.sign(seen) ? "near" : "far"],
+      drawn = goesRound
+        ? slides(own, { x: ends.out * Math.sign(seen), up: ends.up }, aside)
+        : own,
       // (From the side the near ear is before the box, the far one behind it.)
       down = Math.max(0, tip === undefined ? ROCKS : side * tip) * (1 - aside),
       beside = {
@@ -105,7 +112,14 @@ export function earPlaces(
     return {
       drawn: { ...drawn, ...size },
       at: slides(drawn, beside, by),
-      lean: side * by * (fromTheSide ? LEANS.side : LEANS.front),
+      lean:
+        side *
+        by *
+        (goesRound
+          ? mix(LEANS.front, LEANS.side, aside)
+          : fromTheSide
+            ? LEANS.side
+            : LEANS.front),
       isNear,
     };
   });

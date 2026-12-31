@@ -13,6 +13,10 @@ interface Print {
   at: number;
   /** Whose: the far leg's, as the viewer sees it, or the near one's. */
   far: boolean;
+  /** Down from so far before its body, and to so far behind it, if not as
+   *  its way says: a quick step of a turn. In the place's units. */
+  before?: number;
+  after?: number;
 }
 export interface Way {
   prints: readonly Print[];
@@ -98,16 +102,18 @@ interface Foot {
   lands: number;
 }
 function footAt({ prints, reach }: Way, far: boolean, body: number): Foot {
-  const own = prints.filter((it) => it.far === far).map((it) => it.at);
+  const own = prints.filter((it) => it.far === far);
   if (!own.length) throw new Error("A way without a print of both feet");
-  const next = own.findIndex((at) => body < at - reach),
+  const landsOn = ({ at, before = reach }: Print) => at - before;
+  const next = own.findIndex((it) => body < landsOn(it)),
     last = next < 0 ? own.length - 1 : Math.max(0, next - 1),
-    from = own[last],
-    to = next < 0 ? from : (own[Math.max(next, 1)] ?? from);
-  const leaves = Math.min(from + reach, (from + to) / 2);
+    { at: from, after = reach } = own[last],
+    goesTo = next < 0 ? own[last] : (own[Math.max(next, 1)] ?? own[last]),
+    to = goesTo.at;
+  const leaves = Math.min(from + after, (from + to) / 2);
   if (to === from || body <= leaves)
     return { at: from, down: true, k: 0, left: leaves, lands: leaves };
-  const lands = to - reach,
+  const lands = landsOn(goesTo),
     k = clamp((body - leaves) / (lands - leaves || 1));
   return {
     ...{ at: mix(from, to, ease(k, 0, 1)), down: false, k },
@@ -144,18 +150,38 @@ export interface Gait {
 export const comesToStand = (legs: readonly LegPose[], k: number): LegPose[] =>
   legs.map((leg) => (leg.near ? { ...leg, sinks: k } : leg));
 /** One at `x`, its foot's line at `y`, on its way: seen from the side. */
-export function gaitAt(
+export const gaitAt = (
+  way: Way,
+  at: { x: number; y: number; size: number },
+  facing: "left" | "right",
+): Gait => gaitRound(way, at, facing === "right" ? 1 : -1);
+/** From the front each hip is so far out, in rig units. */
+const HIPS_OUT = 5.9;
+/** A leg comes out over its body between these two shares of a turn. */
+const COMES_NEAR = { from: 0, to: 0.6 } as const;
+/** So much deeper it goes into its knees as it is toward us, in rig units. */
+const DIPS = 1;
+/** The same of a body that turns round on its way (engine/turn-round.ts): its
+ *  hips look to the left at -1, at us at 0, to the right at 1. Its feet stay
+ *  whose they are: the way's far one is so for whoever looks to `told`'s side,
+ *  and the near one as it looks to the other. */
+export function gaitRound(
   way: Way,
   { x, y, size }: { x: number; y: number; size: number },
-  facing: "left" | "right",
+  hips: number,
+  told: -1 | 1 = hips > 0 ? 1 : -1,
 ): Gait {
   const { goes, reach, prints } = way,
-    ahead = facing === "right" ? 1 : -1,
+    ahead = hips > 0 ? 1 : -1,
+    aside = Math.abs(hips),
     body = goes * x,
     ground = way.ground ?? (() => y);
-  const feet = { far: footAt(way, true, body), near: footAt(way, false, body) };
+  const feet = {
+    far: footAt(way, told === ahead, body),
+    near: footAt(way, told !== ahead, body),
+  };
   const flies = !feet.far.down && !feet.near.down;
-  const rise = riseOf(way, body, feet, flies);
+  const rise = riseOf(way, body, feet, flies) - DIPS * (1 - aside ** 2);
   const first = prints[0].at,
     last = prints.at(-1)!.at;
   /** 1 where the way starts or ends: there it stands as the rig does. */
@@ -168,15 +194,21 @@ export function gaitAt(
       at = goes * foot.at,
       slopes = (ground(at) - y) / size,
       off = out(foot),
-      toes = onToes(off),
-      long = (at - x) / size;
+      toes = onToes(off) * aside,
+      long = (at - x) / size,
+      // (From the front the one that will be far is on the side it turns to.)
+      hipsOut = (which === "far" ? 1 : -1) * ahead * HIPS_OUT;
     return {
       leg: (which === "near") === ahead > 0 ? "legR" : "legL",
       hip: {
-        x: clamp(
-          long * mix(HIPS_GO, 1, still * (Math.abs(off) <= 1 ? 1 : 0)),
-          -HIPS_MOST,
-          HIPS_MOST,
+        x: mix(
+          hipsOut,
+          clamp(
+            long * mix(HIPS_GO, 1, still * (Math.abs(off) <= 1 ? 1 : 0)),
+            -HIPS_MOST,
+            HIPS_MOST,
+          ),
+          aside,
         ),
         y: HIPS.up - rise,
       },
@@ -191,9 +223,12 @@ export function gaitAt(
             : way.lifts * Math.sin(Math.PI * foot.k) + Math.max(0, rise)),
       },
       knee: ahead > 0 ? -1 : 1,
-      toes: ahead,
-      sole: ahead * (TOES.turn * toes - HEEL.turn * onHeel(off)),
+      toes: hips,
+      sole: ahead * (TOES.turn * toes - HEEL.turn * onHeel(off) * aside),
       near: which === "near",
+      ...(aside < 1 && {
+        sinks: 1 - ease(aside, COMES_NEAR.from, COMES_NEAR.to),
+      }),
       down: foot.down,
       slopes,
     };

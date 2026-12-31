@@ -1,6 +1,7 @@
 /** Episode 1, the road: one very slow step, and one very fast delivery. */
 import { cut } from "../../engine/camera";
 import type { SceneScript } from "../../engine/scene";
+import type { TurnRound } from "../../engine/turn-round";
 import { CAUGHT_X, LOOK, ROOT_X } from "./the-road";
 
 export const ROAD = {
@@ -11,15 +12,11 @@ export const ROAD = {
   /** Cuts: along with Voltkit, along with both. */
   glides: 2.6,
   backwards: 5.2,
-  /** He comes round to Pyranda, by way of us, as the two of them are in the
-   *  picture: until when. */
-  turnedBack: 5.37,
   sees: 7.45,
   warns: 7.6,
-  /** Voltkit turns round to where it is going, by way of us: well before the
-   *  root, and laughing. */
+  /** Voltkit looks where he is going (`TURNS.on`), well before the root and
+   *  laughing: from here on he goes faster. */
   turns: 8.55,
-  turned: 8.75,
   /** A toe goes in under the root, at full speed (the-trip.ts); a moment later
    *  the rest flies over it. */
   trip: 9.4,
@@ -38,6 +35,14 @@ export const ROAD = {
   faster: 240,
   seconds: 13.6,
 } as const;
+/** He goes round in space, by way of us (engine/turn-round.ts): back to Pyranda,
+ *  over the cut to the two of them; and on to where he is going. Each has its
+ *  middle as his left foot comes down that way, so he opens up over it and the
+ *  other one goes round past us. */
+export const TURNS = {
+  back: { from: 5.1, to: 5.6, toward: -1 },
+  on: { from: ROAD.turns - 0.5, to: ROAD.turns, toward: 1 },
+} as const satisfies Record<string, TurnRound>;
 /** His head throws the box so long after the toe is caught. */
 export const TOSSED = ROAD.trip + 0.1;
 /** How far Voltkit leans the way it goes, in radians. */

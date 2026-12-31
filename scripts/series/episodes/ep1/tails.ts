@@ -7,7 +7,7 @@ import { AT_DOOR } from "./at-the-door";
 import { COLD } from "./cold-open";
 import { BEATS } from "./first-knock";
 import { NINE } from "./nine";
-import { ROAD } from "./on-the-road";
+import { ROAD, TURNS } from "./on-the-road";
 import { SLOTH } from "./sloth-time";
 import { SLOW } from "./slow-day";
 import { EYE } from "./the-eye";
@@ -110,7 +110,14 @@ export const ON_THE_ROAD_TAILS = {
    *  is up. When he trips it comes after the rest of him, down last. */
   voltkit: [
     { at: 0, pose: volt("streams") },
-    { at: ROAD.backwards, pose: { bends: [2, 14, 34, 60, 84] }, over: 0 },
+    // (Close by his back until it has come round behind him: Pyranda's face is
+    // right there.)
+    { at: ROAD.backwards, pose: BOLT_UPRIGHT, over: 0 },
+    {
+      at: TURNS.back.to - 0.1,
+      pose: { bends: [2, 14, 34, 60, 84] },
+      over: 0.3,
+    },
     { at: ROAD.turns, pose: { bends: [4, 26, 62, 84, 96] }, whips: 10 },
     { at: ROAD.trip, pose: { bends: [16, 40, 66, 84, 96] }, over: 0.14 },
     { at: ROAD.flies + 0.3, pose: volt("streams"), over: 0.25 },
