@@ -42,6 +42,11 @@ export interface ArmPose {
   /** Or its paw stays on this spot of the place, whatever its body does: all of
    *  it at 1, and on the way there from `bones` below that. */
   rests?: { on: EdgePoint; much: number };
+  /** Its paw comes from this spot of the place, straight to where its bones have
+   *  it: so far it still is from there, 1 to 0. Meanwhile its forearm points
+   *  toward us, so it looks shorter; it can't look longer. (Its elbow stays
+   *  behind what its body is behind, whatever its layer.) */
+  comesFrom?: { spot: EdgePoint; still: number };
   layer?: ArmLayer;
   /** From this edge down (edge.ts), in the place's units, all of it also lies
    *  over what its body stands behind: a lid. (With an arm of its own body's
@@ -127,12 +132,27 @@ export type BentArm = ReturnType<typeof bend>;
 const reachOf = (who: Armed, size: number) =>
   (RESTING[who].long - RESTING[who].wide / 2) * size;
 
+/** Where a paw is that still comes from somewhere, to be held there. */
+function onItsWay(
+  held: Point,
+  elbow: Point,
+  fore: number,
+  { spot: [x, y], still }: NonNullable<ArmPose["comesFrom"]>,
+): Point {
+  const paw = { x: mix(held.x, x, still), y: mix(held.y, y, still) },
+    seen = Math.hypot(paw.x - elbow.x, paw.y - elbow.y);
+  if (seen > fore * 1.001)
+    throw new Error(
+      `A paw on its way from ${x}, ${y} is ${seen.toFixed(1)} from its elbow, and its forearm is ${fore.toFixed(1)} long`,
+    );
+  return paw;
+}
 /** An arm from its one shoulder, whatever the shot. */
 function builtArm(
   studio: Studio,
   p: Placed,
   id: Armed,
-  { arm, bones, rests, overEdge }: ArmPose,
+  { arm, bones, rests, overEdge, comesFrom }: ArmPose,
 ): BentArm {
   const { figures } = studio,
     from = placeOf(studio, p, shoulderOn(figures, id, arm)),
@@ -151,7 +171,8 @@ function builtArm(
     looks = there ? mix(1, there.looks, rests.much) : 1,
     drawn = { upper: whole.upper * looks, fore: whole.fore * looks },
     elbow = boneEnd(from, upper, drawn.upper, on),
-    paw = boneEnd(elbow, fore, drawn.fore, on);
+    held = boneEnd(elbow, fore, drawn.fore, on),
+    paw = comesFrom ? onItsWay(held, elbow, whole.fore, comesFrom) : held;
   return {
     ...{ who: id, from, elbow, paw, size },
     wide: 2 * half * unit,

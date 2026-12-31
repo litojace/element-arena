@@ -5,6 +5,7 @@ import { clipToBelow, clipToThing } from "./edge";
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { Arms } from "../props/arms";
+import { part } from "../props/polyline";
 import { drawEarsByBox } from "../props/ears-by-box";
 import {
   bendArm,
@@ -27,7 +28,7 @@ import {
   opensTorso,
 } from "./front-arms";
 import { markLimb, markRigPart, markTail, tailOf } from "./figure-ends";
-import { layArm, onItsTorso } from "./lay-arm";
+import { isLeftOut, layArm, onItsTorso } from "./lay-arm";
 import { EARS, layTurnedEars, type EarsTurned } from "./lay-parts";
 import { liesWhen, type DrawnLimb } from "./limb-roots";
 import { onTorso } from "./on-torso";
@@ -135,6 +136,30 @@ function drawPast(
       (on) => layArm(studio, arms, p, pose, { on }),
     );
   drawUnderScarf(studio, arms, p, pose);
+}
+/** So little of its way is left where it may be drawn as it will stay. */
+const NEARLY = 0.1;
+/** Of one whose paw comes over a table, its forearm and what that holds, whole:
+ *  its elbow stays behind that table until it is `NEARLY` there. */
+function drawComing(
+  studio: Studio,
+  arms: Arms,
+  p: Placed,
+  pose: ArmPose,
+  from: NonNullable<ArmPose["comesFrom"]>,
+) {
+  if (isLeftOut(studio, p.id, pose.arm)) return;
+  const bent = bendArm(studio, p, pose),
+    [x, y] = from.spot,
+    back = part(bent.elbow, { x, y }, from.still);
+  arms.draw(
+    studio.c,
+    { ...bent, elbow: back },
+    {
+      ...{ nut: pose.nut, only: "forearm", lies: "behind" },
+      ...{ at: bent.at, lean: bent.lean },
+    },
+  );
 }
 /** The same arm again over an upright thing it goes round, from that thing's
  *  edge on: with its whole line there. */
@@ -247,7 +272,10 @@ function drawLaidOver(
   layer: "over" | "round",
 ) {
   for (const pose of inLayer(p, layer)) {
-    if (pose.overAhead === undefined) drawPast(studio, arms, p, pose, true);
+    if (pose.comesFrom && pose.comesFrom.still > NEARLY)
+      drawComing(studio, arms, p, pose, pose.comesFrom);
+    else if (pose.overAhead === undefined)
+      drawPast(studio, arms, p, pose, true);
     else drawAhead(studio, arms, p, pose, pose.overAhead);
   }
 }

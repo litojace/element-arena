@@ -120,16 +120,17 @@ function pyrandasArm(t: number): ArmPose[] {
       FRONT.belly,
     );
   if (t >= SLOW.knock) return letsGo(t - SLOW.knock);
-  const up = ease(t, SLOW.offers, SLOW.offers + 0.38),
-    rests = ease(t, SLOW.offers + 0.28, SLOW.offers + 0.54);
-  const hangs = 2 * unsure(t),
-    { upper, fore } = between(between(TUCKED, OVER_EDGE, up), HELD_UP, rests);
+  if (t < COMES_OUT[0]) return both(TUCKED, FRONT.belly);
+  const { upper, fore } = HELD_UP,
+    out = ease(t, ...COMES_OUT);
   return [
     {
-      ...arm("armL", { upper, fore: fore + hangs }),
+      ...arm("armL", { upper, fore: fore + 2 * unsure(t) }),
+      ...(out < 1 && { comesFrom: { spot: BEHIND_BAG, still: 1 - out } }),
       nut: OFFERED_NUT,
-      // (Up from behind the table; then over its edge, beside the bag.)
-      ...(up > CLEARS_EDGE && { layer: "round" as const }),
+      // (Over the table from the start, while the bag hides all of it: seen,
+      // it never goes from behind a thing to before it.)
+      layer: "round",
     },
     arm("armR", FRONT.belly),
   ];
@@ -161,14 +162,15 @@ function letsGo(since: number): ArmPose[] {
     arm("armR", FRONT.belly),
   ];
 }
-/** That arm before it comes out: on its own belly, all of it behind the bag; up
- *  over the table's edge; and down on this side of it with the nut beside the
- *  bag, clear of that, of its own cheek and of Voltkit's wing. */
+/** That arm once he is down: on his own belly, its paw behind the bag; and out
+ *  past the bag with the nut, clear of that, of his cheek and of Voltkit's
+ *  wing. Its upper arm stays as it is. */
 const TUCKED = { upper: 20, fore: -60 } as const,
-  OVER_EDGE = { upper: 25, fore: 128 } as const,
   HELD_UP = { upper: 20, fore: 108 } as const;
-/** So far up, its paw comes over the table's edge. */
-const CLEARS_EDGE = 0.86;
+/** The bag hides all of that paw there, and the nut on it. */
+const BEHIND_BAG = [675, 556.5] as const;
+/** When it slides out, in one go. */
+const COMES_OUT = [SLOW.offers - 0.03, SLOW.offers + 0.42] as const;
 
 /** Voltkit's arms, folded over its belly: each paw past the middle. */
 const folds = (t: number) =>

@@ -21,7 +21,9 @@ import { drawWithin, type Draw } from "./within";
 /** Whether its torso is one of the open ones (film-torsos.ts), if it faces us. */
 export const opensTorso = (p: Placed) =>
   !!p.arms?.some(({ bones, layer }) => bones && layer !== "behind");
-export const foldsIn = ({ bones }: ArmPose) => !!bones && liesBefore(bones);
+/** (One whose paw still comes from its chest does, while it is before that.) */
+export const foldsIn = ({ bones, comesFrom }: ArmPose) =>
+  comesFrom ? comesFrom.still > 0.75 : !!bones && liesBefore(bones);
 
 /** Of the torso's side, from the armpit down, so much is thin: as the game's. */
 const THINS = 0.34;
