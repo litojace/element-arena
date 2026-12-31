@@ -5,9 +5,9 @@ from kit import hue
 
 from coilworks.palette import copper, hazard, iron, lit, plain, steel  # noqa: F401
 
-SLAB, SLAB_LIT, SLAB_DARK, SLAB_WARM = "#858780", "#9ea098", "#6c6f67", "#968b7c"
+SLAB, SLAB_LIT, SLAB_DARK, SLAB_WARM = "#818780", "#99a098", "#696f67", "#918b7c"
 JOINT, LIP, DAMP = "#43454a", "#b8b9b2", "#5a5d62"
-PATCH, PATCH_LIT = "#5c5f5d", "#6e716c"
+PATCH, PATCH_LIT = "#595f5d", "#6a716c"
 PAINT = "#d9b765"
 PUDDLE, PUDDLE_SKY, WET = "#1f2330", "#54566c", "#3f424a"
 LAMP, LAMP_LIT = "#e8544a", "#ffc4b4"
