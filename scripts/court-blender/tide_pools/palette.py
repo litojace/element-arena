@@ -39,3 +39,7 @@ STONE_CUT = "#4a4a3a"
 SHELL, SHELL_DARK = "#b98a56", "#7a5434"
 LAMPLIGHT = "#ffd98a"
 RIBBON = "#6f8f7a"
+# On the bank behind: forget-me-nots, marsh marigolds, and what flies there.
+BANK_FLOWERS, FLOWER_HEART = ("#8dbaf2", "#f7c92f"), "#fff3b4"
+DRAGONFLIES, WING = ("#37b3c9", "#dd6650"), "#cfe2e0"
+FIREFLY = "#fff2b0"

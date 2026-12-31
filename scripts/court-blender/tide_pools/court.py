@@ -2,7 +2,7 @@
 import courtkit  # noqa: F401
 from light import Light
 
-from . import afloat, beyond, finds, growth, ground, planks, water
+from . import afloat, bank_life, beyond, finds, growth, ground, planks, water
 from .bank import banks
 from .cover import cover  # noqa: F401
 from .land import ponds
@@ -32,9 +32,11 @@ def stand_round(layout, part):
         banks()
         growth.shore_grass()
         growth.bank_growth()
-    if part in ("court", "around"):
+    # The strips beside the court are the surround seen closer (sides.py).
+    if part.startswith("side") or part in ("court", "around"):
         water.lake((-860, 2460, -560, 1700))
         beyond.stood()
+        bank_life.lives()
         growth.islet_reeds()
         afloat.on_lake(flora)
 

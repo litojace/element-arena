@@ -2,7 +2,7 @@
 behind that thickens until water, trees and sky are one."""
 import courtkit  # noqa: F401
 import numpy as np
-from kinds import GROUND, WATER
+from kinds import FIRE, GROUND, WATER
 from noise import mix, rgb, smooth
 from paint import Air
 
@@ -13,6 +13,7 @@ MIST = (-120.0, -310.0, 0.66)
 SKYLINE = (-285.0, -430.0, 1.0)
 SKY = "#f6e3b4"
 GRAIN = 0.03
+FIREFLY = "#ffdc78"
 
 
 def air(layer, img):
@@ -22,4 +23,14 @@ def air(layer, img):
     veil = thick(*MIST) * low
     img = mix(img, rgb(AIR.haze), veil)
     beyond = thick(*SKYLINE)
-    return mix(img, rgb(SKY), beyond), np.maximum(veil, beyond)
+    return glows(layer, mix(img, rgb(SKY), beyond)), np.maximum(veil, beyond)
+
+
+def glows(layer, img):
+    """A small warm light round each firefly, soft to its edge."""
+    spark = (layer.kind == FIRE).astype(np.float32)
+    if not spark.any():
+        return img
+    halo = np.clip(layer.blur(spark, 4.2) * 11, 0, 0.66)[..., None]
+    img = 1 - (1 - img) * (1 - halo * rgb(FIREFLY))
+    return mix(img, rgb("#fff8d6"), np.clip(layer.blur(spark, 0.5) * 1.5, 0, 1))

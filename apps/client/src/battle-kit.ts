@@ -125,9 +125,7 @@ export {
   COURT_APRON,
   COURT_BEYOND,
   COURT_SURROUND,
-  surroundRect,
-  surroundStrips,
-  SURROUND_DENSITY,
+  courtSurroundPieces,
   STANDS,
 } from "./arena-courts";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";

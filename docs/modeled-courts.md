@@ -175,6 +175,7 @@ names; look at them at 3x before and after.
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
+| `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
 | `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
@@ -188,7 +189,17 @@ Lily Marsh's (`tide_pools/`) are `land.py` (where the meadow, trail, ponds and
 lake lie), `ground.py` (turf in cushions), `blades.py` (grass, reeds and leaves
 as strips), `water.py`, `afloat.py` (pads and lotuses), `bank.py` (the peat
 edge), `growth.py`, `planks.py`, `finds.py`, `logs.py`, `frogs.py`,
-`plants.py` and `beyond.py` (hut, boat, willows, the stone frog, the far wood).
+`plants.py`, `beyond.py` (hut, boat, willows, the stone frog, the far wood) and
+`bank_life.py` (flowers, dragonflies, fireflies).
+
+**Banks beside the court worth seeing up close** need crisp sides. The surround
+has half a px to a game px, so a bank or a hedge at the court's left and right
+looks soft beside the front. Name the court in `SHARP_SIDED`
+(`apps/client/src/court-frame.ts`): `side-0` and `side-1` are then rendered, and
+`sides.py` lays the 84 px beside the court, three times as sharp, in the middle
+of the surround's picture, which never shows. The memory stays the same, the
+file grows a little. `stand_round` must build for `side` what it builds for
+`around`.
 
 **What floats is one table.** Lily Marsh's water moves in the client, and a
 swell passes round each pad. So the pads' places are the client's own
