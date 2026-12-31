@@ -356,8 +356,9 @@ test("a profile that never answers cannot trap the player behind the curtain", a
 });
 
 /**
- * The account route answers after `sessionStorage["slow-account"]` ms (or
- * fails, for "fail"), and notes when it did: a reload keeps the setting.
+ * The account route, for `sessionStorage["slow-account"]` "held", answers
+ * once the test calls `__answerAccount()`; for "fail" it fails. A reload
+ * keeps the setting.
  */
 async function controlledAccount(page: Page) {
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
@@ -366,13 +367,13 @@ async function controlledAccount(page: Page) {
       response,
       body: `${await response.text()}
 const copyFetch = window.fetch.bind(window);
+const accountHeld = new Promise((resolve) => (window.__answerAccount = resolve));
 window.fetch = async (input, init) => {
   const path = new URL(String(input), location.href).pathname;
   const slow = sessionStorage.getItem("slow-account");
   if (path === "/api/account" && slow) {
     if (slow === "fail") return Response.json({ error: "Down for a moment." }, { status: 503 });
-    await new Promise((resolve) => setTimeout(resolve, Number(slow)));
-    window.__accountAnswered = true;
+    await accountHeld;
   }
   return copyFetch(input, init);
 };`,
@@ -422,24 +423,22 @@ test("a returning player's hub is drawn from this device's copy, not after the p
     await connectUntilUncovered(page);
     await expect.poll(() => savedCopy(page)).toContain('"cindrake"');
     expect(await savedCopy(page)).toContain("voltkit-stormcrown");
-    // Next start, with the profile slow to answer.
-    await page.evaluate(() => sessionStorage.setItem("slow-account", "6000"));
+    // Next start, with the profile not answering yet: held until the curtain
+    // has lifted, however slow this machine is (a 6 s wait ran out on CI, 29
+    // and 31 Dec 2026).
+    await page.evaluate(() => sessionStorage.setItem("slow-account", "held"));
     await watchUncoveredHub(page);
     await page.reload();
     await connectUntilUncovered(page);
-    // The curtain lifted on the saved copy before the profile answered.
-    expect(await page.evaluate(() => !!(window as any).__accountAnswered)).toBe(
-      false,
+    // The curtain lifted on the saved copy.
+    expect(await page.evaluate(() => (window as any).__account.fromCopy)).toBe(
+      true,
     );
     const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
     for (const frame of seen)
       expect(frame).toEqual({ name: "Cindrake", coins: true, signedIn: true });
     // The fresh profile replaces it, and is kept again.
-    await expect
-      .poll(() => page.evaluate(() => !!(window as any).__accountAnswered), {
-        timeout: 15_000,
-      })
-      .toBe(true);
+    await page.evaluate(() => (window as any).__answerAccount());
     await expect
       .poll(() => page.evaluate(() => (window as any).__account.fromCopy))
       .toBe(false);
