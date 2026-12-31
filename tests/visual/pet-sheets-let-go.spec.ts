@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { PetCast } from "../../apps/client/src/pet-redesign/in-use";
 
 // A pet's parts are cut out of a sheet per view, nearly all of it empty
 // (pets/pet-paint.ts). A part nobody showed kept its whole sheet in memory
@@ -60,22 +61,25 @@ async function leastHeld(browser: Browser, page: Page, ms: number, enough = 0) {
   return { mb: least, note: `${parts.join(", ")}; ${seconds} s` };
 }
 
-test("a painted pet keeps its parts, never the sheets they were cut from", async ({
-  playwright,
-  launchOptions,
-  baseURL,
-}, info) => {
-  test.skip(process.platform !== "linux", "reads /proc");
-  const browser = await playwright.chromium.launch({
-    ...launchOptions,
-    ignoreDefaultArgs: ["--disable-field-trial-config"],
-  });
+/**
+ * Paint two dozen pets of a cast in a browser of their own, and say what it
+ * holds after each. What the browser keeps once to draw with (a GPU's own
+ * store fills over the first dozen, for either cast) is not what is asked:
+ * sheets that were kept would come again with every dozen, so the second is
+ * the one that counts.
+ */
+async function paintTwoDozen(
+  cast: PetCast,
+  launch: () => Promise<Browser>,
+  baseURL: string | undefined,
+) {
+  const browser = await launch();
   const page = await browser.newPage({ baseURL });
+  await page.addInitScript(
+    (cast) => ((window as { __petCast?: PetCast }).__petCast = cast),
+    cast,
+  );
   await page.goto("/");
-  // Not what is measured: the painter's code, and what the browser keeps once
-  // to draw with (a GPU's own store fills over the first dozen pets, version
-  // 1's as much as 2.0's, and then stays about as it is). Sheets that were
-  // kept would come again with every dozen.
   const paint = (from: number, to: number) =>
     page.evaluate(
       async ({ paint, pets, from, to }) => {
@@ -96,17 +100,44 @@ test("a painted pet keeps its parts, never the sheets they were cut from", async
         to,
       },
     );
-  await paint(0, 14);
+  // (The painter's code and the first pets' leftovers aren't measured.)
+  await paint(0, 2);
+  const start = await leastHeld(browser, page, 0);
+  await paint(2, 14);
+  const first = await leastHeld(browser, page, 0);
   const before = await leastHeld(browser, page, 15_000);
   const parts = (await paint(14, 26)) / MB;
   // Their sheets are over 400 MB: far from what the parts and the noise take.
   const room = parts * 2 + 120;
   const after = await leastHeld(browser, page, 45_000, before.mb + room);
-  const line =
-    `12 pets: parts ${parts.toFixed(0)} MB, memory ${before.mb.toFixed(0)} → ` +
-    `${after.mb.toFixed(0)} MB (${before.note} → ${after.note})`;
-  info.annotations.push({ type: "memory", description: line });
-  console.log(line);
-  expect(after.mb - before.mb, line).toBeLessThan(room);
   await browser.close();
+  const line =
+    `${cast}, 12 pets: parts ${parts.toFixed(0)} MB, memory ` +
+    `${before.mb.toFixed(0)} → ${after.mb.toFixed(0)} MB ` +
+    `(${before.note} → ${after.note}); the 12 before them, read at once: ` +
+    `${start.mb.toFixed(0)} → ${first.mb.toFixed(0)} MB ` +
+    `(${start.note} → ${first.note})`;
+  console.log(line);
+  return { grew: after.mb - before.mb, room, line };
+}
+
+test("a painted pet keeps its parts, never the sheets they were cut from", async ({
+  playwright,
+  launchOptions,
+  baseURL,
+}, info) => {
+  test.skip(process.platform !== "linux", "reads /proc");
+  // Two browsers, each up to a minute of waiting beside its painting.
+  test.setTimeout(420_000);
+  const launch = () =>
+    playwright.chromium.launch({
+      ...launchOptions,
+      ignoreDefaultArgs: ["--disable-field-trial-config"],
+    });
+  // Version 1's pets first, to compare with on the same machine.
+  for (const cast of ["classic", "new"] as const) {
+    const { grew, room, line } = await paintTwoDozen(cast, launch, baseURL);
+    info.annotations.push({ type: "memory", description: line });
+    expect.soft(grew, line).toBeLessThan(room);
+  }
 });
