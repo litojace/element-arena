@@ -24,22 +24,29 @@ export function penAt(
   c.rotate((turn * Math.PI) / 180);
   c.scale(p.tall / CM, p.tall / CM);
 }
-/** On its head, wherever that is just now: from its neck, in rig units, to the
- *  picture's right and up. */
+/** The pen about its neck, wherever its head is just now, in rig units, y down. */
+export function penOnHead(
+  ...[{ c, studio, p }]: Parameters<DrawsOn>
+): CanvasRenderingContext2D {
+  const neck = studio.figures.joint(p.id, "head"),
+    unit = studio.sizeOf(p);
+  c.translate(p.x + neck.x * unit, p.y + neck.y * unit);
+  c.rotate(neck.turn + (p.turn ?? 0));
+  c.scale(unit, unit);
+  return c;
+}
+/** On its head: from its neck, in rig units, to the picture's right and up. */
 export const onItsHead =
   (
     art: Picture,
     { x, up, size = 1, turn = 0 }: OnSheet & { size?: number; turn?: number },
   ): DrawsOn =>
-  ({ c, studio, p }) => {
-    const neck = studio.figures.joint(p.id, "head"),
-      unit = studio.sizeOf(p);
-    c.save();
-    c.translate(p.x + neck.x * unit, p.y + neck.y * unit);
-    c.rotate(neck.turn + (p.turn ?? 0));
-    c.translate(x * unit, -up * unit);
+  (on) => {
+    on.c.save();
+    const c = penOnHead(on);
+    c.translate(x, -up);
     c.rotate((turn * Math.PI) / 180);
-    c.scale(unit * size, unit * size);
+    c.scale(size, size);
     put(c, art);
     c.restore();
   };

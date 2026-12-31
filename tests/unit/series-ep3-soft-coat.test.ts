@@ -18,17 +18,33 @@ const POSES: Record<string, Worn> = {
   "sits to us": { facing: "down", sits: 1 },
   "half sits": { facing: "left", sits: 0.5 },
 };
+/** How long each one's is against Pyranda's (cast/film-looks.ts). */
+const LONG = { pyranda: 1, voltkit: 0.92, mossloth: 1.05 } as const;
 const points = ({ first, hem, last }: CoatShape) => [...first, ...hem, ...last];
 
-describe("episode 3: Pyranda's soft coat", () => {
+describe("episode 3: a soft coat", () => {
   it.each(Object.entries(POSES))(
-    "%s: its hem is above the floor",
+    "%s: everybody's hem is above the floor",
     (_, worn) => {
-      // (As late as the hem can come.)
-      const shape = coatFor({ ...worn, hem: { ahead: 7, down: 3.5 } });
-      for (const [, y] of points(shape)) expect(y).toBeLessThan(FLOOR);
+      for (const [who, long] of Object.entries(LONG)) {
+        // (As late as the hem can come.)
+        const shape = coatFor({ ...worn, hem: { ahead: 7, down: 3.5 } }, long);
+        for (const [, y] of points(shape)) expect(y, who).toBeLessThan(FLOOR);
+      }
     },
   );
+  it("sitting: a longer one lies on the floor in its folds, no lower", () => {
+    const sits = { facing: "right", sits: 1 } as const;
+    expect(coatFor(sits, LONG.mossloth)).toEqual(coatFor(sits));
+  });
+  it("is as long as the look says, from the neck on", () => {
+    const [own, short] = [1, LONG.voltkit].map((long) =>
+      coatFor({ facing: "right" }, long),
+    );
+    expect(short.first[0]).toEqual(own.first[0]);
+    expect(short.hem[2][1]).toBeLessThan(own.hem[2][1] - 3);
+    expect(short.hem[2][0]).toBe(own.hem[2][0]);
+  });
   it("on all fours: it falls to the belly and not into the floor", () => {
     const shape = coatFor({ facing: "right", legs, tilt: 78 });
     for (const [x] of points(shape)) expect(x).toBeGreaterThan(FLOOR_AHEAD);

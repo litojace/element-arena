@@ -6,12 +6,12 @@
  */
 import { CHAMPION_OUTLINE } from "../../../../../apps/client/src/art-outline";
 import { mixHex } from "../../../../../apps/client/src/champion-markings";
-import { smooth } from "../../../../../apps/client/src/champion-redesign/kit";
 import type { Placed } from "../../../engine/stage";
 import type { Studio } from "../../../engine/studio";
 import type { Draw } from "../../../engine/within";
 import type { Cloth } from "../../../props/sleeve";
 import type { CoatShape } from "../cast/coat-shapes";
+import { drawFold, line, type At } from "./cloth-folds";
 import type { CoatCloth } from "./coat-cloth";
 import { drawButton, drawClosure } from "./coat-closures";
 import {
@@ -22,53 +22,11 @@ import {
 } from "./coat-neck";
 import { penOnTorso } from "./pen-on-torso";
 
-type At = readonly [number, number];
-/** How wide a fold is where it is deepest: its shade, its line, and the light
- *  on its upper side. */
-const FOLD = { soft: 6.5, line: 2, lit: 1.3 } as const,
-  /** The turned hem: how high, and where the flap is from the first edge to
-   *  the last, from the side and from us. */
-  TURNED = 2.6,
+/** The turned hem: how high, and where the flap is from the first edge to
+ *  the last, from the side and from us. */
+const TURNED = 2.6,
   FLAP = { side: 0.2, front: 0.6 } as const;
 
-const line = (points: readonly At[]) =>
-  smooth(
-    points.map(([x, y]) => [x, y]),
-    false,
-  );
-/** A fold: it comes in fast and runs out slowly, to nothing at both ends. */
-function tapered(points: readonly At[], wide: number) {
-  const STEPS = 14,
-    sides: [At[], At[]] = [[], []];
-  const at = (k: number): At => {
-    // (Three points: one bend.)
-    const [a, by, b] = points,
-      m = 1 - k,
-      mid = (i: 0 | 1) => 2 * by[i] - (a[i] + b[i]) / 2,
-      on = (i: 0 | 1) => m * m * a[i] + 2 * m * k * mid(i) + k * k * b[i];
-    return [on(0), on(1)];
-  };
-  for (let i = 0; i <= STEPS; i++) {
-    const k = i / STEPS,
-      [x, y] = at(k),
-      [nx, ny] = at(Math.min(1, k + 0.01)),
-      [px, py] = at(Math.max(0, k - 0.01)),
-      long = Math.hypot(nx - px, ny - py) || 1,
-      half = (wide / 2) * Math.sin(Math.PI * k ** 0.6);
-    sides[0].push([
-      x - ((ny - py) / long) * half,
-      y + ((nx - px) / long) * half,
-    ]);
-    sides[1].push([
-      x + ((ny - py) / long) * half,
-      y - ((nx - px) / long) * half,
-    ]);
-  }
-  const path = new Path2D();
-  for (const [x, y] of [...sides[0], ...sides[1].reverse()]) path.lineTo(x, y);
-  path.closePath();
-  return path;
-}
 /** Along a line of points, 0 at its first and 1 at its last. */
 function along(points: readonly At[], k: number): At {
   const at = Math.min(points.length - 1.001, k * (points.length - 1)),
@@ -130,19 +88,7 @@ function drawCloth(
   shade.addColorStop(1, `${deep}00`);
   c.fillStyle = shade;
   c.fillRect(0, 60, 200, 70);
-  for (const fold of shape.folds) {
-    const lit = fold.map(([x, y]): At => [x - 1.1, y - 1]);
-    for (const [path, color, strong] of [
-      [tapered(fold, FOLD.soft), deep, 0.35],
-      [tapered(fold, FOLD.line), deep, 0.95],
-      [tapered(lit, FOLD.lit), light, 0.45],
-    ] as const) {
-      c.globalAlpha = strong;
-      c.fillStyle = color;
-      c.fill(path);
-      c.globalAlpha = 1;
-    }
-  }
+  for (const fold of shape.folds) drawFold(c, fold, { light, deep });
   if (closed) {
     const u = fromUs ? FLAP.front : FLAP.side,
       flap = [0, 0.25, 0.5, 0.75, 1.02].map((v) => on(shape, u, v));

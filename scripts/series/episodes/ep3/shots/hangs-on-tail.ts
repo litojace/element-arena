@@ -8,7 +8,7 @@ import type { HungBox } from "../cast/the-box";
 import { bows, tilts } from "../../ep2/cast/leaning";
 import { coilTail, stuckOn, type CoilTail } from "../props/coil-tail";
 import type { RoofThings } from "../props/roof-things";
-import { onItsHead } from "../props/on-sheet";
+import { towelOnHead } from "../props/towel";
 import { slippedGoggles } from "../props/slipped-goggles";
 import { facing } from "../roof/views";
 import { BEFORE_COILEMUR, COILEMUR_AT, STUCK_AT } from "./before-coilemur";
@@ -255,7 +255,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
     shot: 27,
     // The cold open's own end: before the tank, under the cat.
     lens: facing(-0.2, 3.5, UNDER_THE_WORDS),
-    staged: ({ metal, towel }) => ({
+    staged: ({ metal }) => ({
       who: [
         coilemurPulls(metal, {
           ...{ facing: "left", at: { x: 0.62, y: 0.4, up: 0 } },
@@ -268,10 +268,7 @@ export const HANGS_ON_TAIL: readonly RoofShot[] = [
         voltkitStuck({
           ...{ at: { x: -0.2, y: 0.4, up: 0.32 }, mood: "normal" },
           ...{ mouth: "flat", gaze: undefined, plain: true },
-          before: [
-            slippedGoggles(0.34),
-            onItsHead(towel, { x: 0, up: 0, turn: -4 }),
-          ],
+          before: [slippedGoggles(0.34), towelOnHead()],
           // Up, clear of Coilemur's eye.
           tail: { bends: [34, 44, 40, 20, -10] },
         }),

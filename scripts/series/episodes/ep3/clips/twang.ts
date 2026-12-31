@@ -5,8 +5,8 @@ import { bump, ease, mix, swings } from "../../../engine/time";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import type { HeldBox } from "../cast/the-box";
-import { onItsHead } from "../props/on-sheet";
 import { slippedGoggles } from "../props/slipped-goggles";
+import { towelOnHead } from "../props/towel";
 import { STUCK_AT } from "../shots/before-coilemur";
 import { HUGGED } from "../shots/flies-backward";
 import { HANGS_ON_TAIL } from "../shots/hangs-on-tail";
@@ -83,12 +83,27 @@ const THUNK_AT = 0.3,
   YOURE_BACK = lineIn(27, "ep3-01-coilemur"),
   PATS_AT = [0.62, 1.3, 1.62, 1.94] as const,
   PAT = 0.26;
+/** How far down a pat is, and what each does to the towel: pressed, sent to one
+ *  side and then the other, its ends after it. */
+const patsAt = (t: number) =>
+    PATS_AT.reduce((sum, at) => sum + bump(t, at, at + PAT), 0),
+  sentAt = (t: number) =>
+    PATS_AT.reduce(
+      (sum, at, i) => sum + (i % 2 ? -1 : 1) * bump(t, at, at + PAT * 1.3),
+      0,
+    ),
+  ENDS_LATE = 0.09,
+  rubbedAt = (t: number) => ({
+    pressed: patsAt(t),
+    aside: 2.2 * sentAt(t),
+    ends: 3.4 * sentAt(t - ENDS_LATE),
+  });
 const DRIED: Clip = {
   shot: shotOf(HANGS_ON_TAIL, 27),
   seconds: 2.6,
-  moves(t, { who }, { metal, towel }) {
+  moves(t, { who }, { metal }) {
     const [coilemur, voltkit] = who,
-      pats = PATS_AT.reduce((sum, at) => sum + bump(t, at, at + PAT), 0),
+      pats = patsAt(t),
       swingAt = (at: number) => {
         const comes = 1 - ease(at, 0, THUNK_AT),
           past = swings(at, THUNK_AT, 13, 4);
@@ -120,10 +135,7 @@ const DRIED: Clip = {
       voltkit: {
         ...{ at: voltkit.at, mood: "normal", mouth: "flat" },
         ...{ gaze: undefined, plain: true, tail: voltkit.tail },
-        before: [
-          slippedGoggles(0.34),
-          onItsHead(towel, { x: 0.8 * pats, up: -1.4 * pats, turn: -4 }),
-        ],
+        before: [slippedGoggles(0.34), towelOnHead(rubbedAt(t))],
         act(s) {
           // Pressed down a little by each pat, and as flat in the face.
           bows(s, 5);

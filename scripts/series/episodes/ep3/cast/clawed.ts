@@ -23,16 +23,17 @@ export function armsClear({
   if (arms || box || id !== "mossloth" || facing !== "down") return arms;
   return both(between(HANGS, LAP, sits));
 }
-/** The end of a step's swing behind it, the paw further up than the rest have
- *  it. */
-const BEHIND = { upper: -40, fore: 46 };
+/** The end of a step's swing behind it, near and far, the paw further up than
+ *  the rest have it. */
+const BEHIND = { upper: -40, fore: 46 },
+  FAR_BEHIND = { upper: 14, fore: 62 };
 /** Its arms on its way, from the side (`strides` of engine/arm-poses.ts). */
 export function stridesClear(
   who: Parameters<typeof strides>[0],
   swing: number,
 ): ReturnType<typeof strides> {
   if (who !== "mossloth") return strides(who, swing);
-  const { ahead } = posesOf(who).side,
-    [far, near] = strides(who, swing);
-  return [far, { ...near, bones: between(ahead, BEHIND, 0.5 + 0.5 * swing) }];
+  const { ahead, farAhead } = posesOf(who).side,
+    k = 0.5 + 0.5 * swing;
+  return both(between(FAR_BEHIND, farAhead, k), between(ahead, BEHIND, k));
 }

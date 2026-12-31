@@ -9,24 +9,22 @@ import { paintHat } from "./hat-on";
 import { inCm, paintMetalThings } from "./metal-things";
 import { paintStaffThings } from "./staff-things";
 import { paintThickDrop } from "./thick-drop";
-import { paintTowel } from "./towel";
 
 /** Under the bag, in cm. */
 const BAG_SHADOW = [44, 24] as const;
 
 export async function createRoofThings() {
-  const [staff, metal, mug, bag, towel, drop, hat] = await Promise.all([
+  const [staff, metal, mug, bag, drop, hat] = await Promise.all([
     paintStaffThings(),
     paintMetalThings(),
     paintMug(),
     paintChestnuts(),
-    paintTowel(),
     paintThickDrop(),
     paintHat(),
   ]);
   const bagArt = inCm(bag);
   return {
-    ...{ staff, metal, mug, towel, drop, hat, bag },
+    ...{ staff, metal, mug, drop, hat, bag },
     /** The bag of chestnuts, on the floor or dragged over it. */
     bagOnFloor:
       (at: Place, turn = 0): Thing =>

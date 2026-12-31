@@ -1,17 +1,194 @@
-/** A striped towel laid over a wet head: from between the ears down one side.
- *  In rig units about the neck. */
-import { K } from "../../../../../apps/client/src/lobby-dens/kit";
-import { paintProp } from "../../../engine/paint";
+/**
+ * A towel laid over a wet head from the front: soft and thick, over the crown and
+ * the roots of both ears, an end down each side of the face. It is pressed and
+ * rubbed about, and its ends come after. In rig units about the neck, y down.
+ */
+import { mixHex } from "../../../../../apps/client/src/champion-markings";
+import { clamp } from "../../../engine/time";
+import type { DrawsOn } from "../cast/roof-actors";
+import { drawFold, line, type At } from "./cloth-folds";
+import { penOnHead } from "./on-sheet";
 
-const CLOTH =
-  "M-9 -34C-4 -41 12 -42 22 -34C31 -27 34 -17 34 -5Q30 -2 26 -5Q22 -8 18 -5C18 -15 15 -21 8 -25C2 -28 -5 -28 -9 -34Z";
-const TOWEL = `<path d="${CLOTH}" fill="#fff3da"/>
-<g clip-path="url(#towel)" fill="none" stroke-linecap="butt"><path d="M14 -10L38 -10M14 -15L38 -15" stroke="#4cc3c9" stroke-width="2.6"/><path d="M-10 -30C2 -24 14 -24 20 -4" stroke="#7a5a8c" stroke-opacity=".28" stroke-width="7"/><path d="M-4 -35C8 -40 20 -36 27 -24" stroke="#fff" stroke-width="2.4"/></g>
-<path d="${CLOTH}" fill="none" ${K} stroke-width="1.7" stroke-linejoin="round"/>`;
-export const paintTowel = () =>
-  paintProp(
-    "towel",
-    TOWEL,
-    16,
-    `<clipPath id="towel"><path d="${CLOTH}"/></clipPath>`,
-  );
+/** What hands do to it: how far pressed down, 0 to 1; how far sent aside on the
+ *  crown and how far its ends are out, in rig units to the picture's right. */
+export interface Rubbed {
+  pressed: number;
+  aside: number;
+  ends: number;
+}
+const LIES: Rubbed = { pressed: 0, aside: 0, ends: 0 };
+
+interface TowelShape {
+  /** Over the crown from the end on the picture's left to the other. */
+  outer: readonly At[];
+  /** The one end, back along the brow, and the other. */
+  right: readonly At[];
+  brow: readonly At[];
+  left: readonly At[];
+  stripes: readonly (readonly At[])[];
+  folds: readonly (readonly At[])[];
+}
+const AT_REST: TowelShape = {
+  outer: [
+    [-29, -8.5],
+    [-27.8, -17],
+    [-21.6, -25.6],
+    [-12.5, -31.6],
+    [-4, -31],
+    [4.5, -33],
+    [14, -30.8],
+    [22, -24.8],
+    [28.4, -14],
+    [30.4, 0.4],
+  ],
+  right: [
+    [30.4, 0.4],
+    [26.8, 2.4],
+    [23, 1.2],
+    [19.2, 3],
+  ],
+  brow: [
+    [19.2, 3],
+    [19.4, -8],
+    [17.2, -17.4],
+    [9.6, -23],
+    [0, -24.6],
+    [-10, -22.4],
+    [-17, -16.4],
+    [-18.6, -7],
+  ],
+  left: [
+    [-18.6, -7],
+    [-22, -8.8],
+    [-25.4, -7.2],
+    [-29, -8.5],
+  ],
+  stripes: [
+    [
+      [31.4, -3.8],
+      [26.6, -2],
+      [23, -3],
+      [18, -1.4],
+    ],
+    [
+      [31, -7.3],
+      [26.4, -5.5],
+      [22.8, -6.5],
+      [18, -4.9],
+    ],
+    [
+      [-18, -11.2],
+      [-22, -13],
+      [-25.4, -11.4],
+      [-30, -12.6],
+    ],
+    [
+      [-17, -14.6],
+      [-21.6, -16.4],
+      [-25, -14.8],
+      [-30, -16],
+    ],
+  ],
+  folds: [
+    [
+      [12.4, -28],
+      [21, -21],
+      [23.4, -9.4],
+    ],
+    [
+      [22.6, -22],
+      [27, -13],
+      [27.2, -2.6],
+    ],
+    [
+      [-13.4, -27.4],
+      [-21, -21],
+      [-22.4, -13],
+    ],
+    [
+      [-24, -20],
+      [-26, -15],
+      [-26, -9.6],
+    ],
+    [
+      [-4.6, -30.4],
+      [1, -27],
+      [9.6, -27.4],
+    ],
+    [
+      [-12, -28.6],
+      [-7, -26],
+      [-1, -26],
+    ],
+  ],
+};
+/** What is above here lies on the crown, what is below hangs. */
+const CROWN = -26,
+  END = 3,
+  /** Pressed, it is so much lower on the crown and wider at the sides. */
+  FLATTER = 2.4,
+  WIDER = 0.05;
+/** The towel as hands have it. */
+export function towelShape({ pressed, aside, ends }: Rubbed): TowelShape {
+  const at = ([x, y]: At): At => {
+      const hangs = clamp((y - CROWN) / (END - CROWN));
+      return [
+        x * (1 + WIDER * pressed) + aside * (1 - hangs) + ends * hangs ** 1.3,
+        y + FLATTER * pressed * (1 - hangs),
+      ];
+    },
+    all = (points: readonly At[]) => points.map(at);
+  const { outer, right, brow, left, stripes, folds } = AT_REST;
+  return {
+    ...{ outer: all(outer), right: all(right) },
+    ...{ brow: all(brow), left: all(left) },
+    ...{ stripes: stripes.map(all), folds: folds.map(all) },
+  };
+}
+
+const CLOTH = { base: "#fff0d6", light: "#fffdf6", deep: "#a98a7c" } as const,
+  STRIPE = "#4cc3c9",
+  INK = "#46301f",
+  /** Its line, a stripe and a fold, in rig units. */
+  WIDE = { line: 0.84, stripe: 1.9, shade: 3 } as const,
+  FOLD_SIZE = 0.46;
+export const towelOnHead =
+  (rubbed: Rubbed = LIES): DrawsOn =>
+  (on) => {
+    const shape = towelShape(rubbed),
+      follows = (points: readonly At[]) => line(points).replace("M", "L"),
+      all = new Path2D(
+        `${line(shape.outer)}${follows(shape.right)}${follows(shape.brow)}${follows(shape.left)}Z`,
+      );
+    on.c.save();
+    const c = penOnHead(on);
+    c.lineCap = c.lineJoin = "round";
+    const stroke = (d: Path2D, color: string, wide: number) => {
+      c.strokeStyle = color;
+      c.lineWidth = wide;
+      c.stroke(d);
+    };
+    // Its shade on the brow.
+    c.save();
+    c.translate(0, 1.1);
+    stroke(new Path2D(line(shape.brow)), "#3a1d2c44", WIDE.shade);
+    c.restore();
+    // (Its line first, as wide again: only what stands past the cloth shows.)
+    stroke(all, INK, WIDE.line * 2);
+    const { base, light, deep } = CLOTH,
+      fill = c.createLinearGradient(-8, -32, 12, 0);
+    fill.addColorStop(0, light);
+    fill.addColorStop(0.4, base);
+    fill.addColorStop(1, mixHex(base, deep, 0.42));
+    c.fillStyle = fill;
+    c.fill(all);
+    c.clip(all);
+    // It is thick: its edge turns under along the brow.
+    c.globalAlpha = 0.4;
+    stroke(new Path2D(line(shape.brow)), deep, 3.4);
+    c.globalAlpha = 1;
+    for (const it of shape.stripes)
+      stroke(new Path2D(line(it)), STRIPE, WIDE.stripe);
+    for (const it of shape.folds) drawFold(c, it, CLOTH, FOLD_SIZE);
+    c.restore();
+  };
