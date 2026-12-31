@@ -109,3 +109,33 @@ def rope_bridge(a, b, wide, sag, seed, rail=None, posts=((0, -1), (0, 1), (1, -1
             s.use(rope(P.BUTTER))
             wound(s, x, y, [z + rail - 0.05 * wide, z + rail, z + rail + 0.05 * wide], 0.074 * wide, 0.026 * wide)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def jetty(a, b, wide, bed, seed):
+    """A way of planks laid across, from a to b (x, y, z): a beam along each
+    side, three pairs of braced legs down to `bed`, two mooring posts."""
+    s = Shape("jetty", seed)
+    run, turn = math.dist(a, b), math.atan2(b[1] - a[1], b[0] - a[0])
+    c, k = math.cos(turn), math.sin(turn)
+
+    def at(t, side=0.0, up=0.0):
+        x, y, z = (p + (q - p) * t for p, q in zip(a, b))
+        return x - k * side * wide, y + c * side * wide, z + up * wide
+
+    n = round(run / (0.22 * wide))
+    for i in range(n):
+        s.use(BOARDS[s.rnd.randrange(4)]).box(at((i + 0.5) / n), (run / n * 0.93, wide * s.rnd.uniform(1.0, 1.10), 0.07 * wide), 0.010 * wide, (0, 0, turn + s.rnd.uniform(-0.02, 0.02)))
+    for side in (-0.44, 0.44):
+        s.use(wood(1))
+        beam(s, at(0, side, -0.03), at(1, side, -0.03), 0.10 * wide, 0.16 * wide)
+        for t in (0.30, 0.62, 0.95):
+            x, y, z = at(t, side)
+            s.use(wood(0)).tube([(x, y, bed), (x, y, z - 0.05 * wide)], [0.085 * wide, 0.070 * wide], 12)
+            s.use(wood(1))
+            beam(s, at(t, side, -0.75), at(t - 0.16, side, -0.14), 0.07 * wide, 0.07 * wide)
+    for t in (0.55, 0.90):
+        x, y, z = at(t, 0.40)
+        s.use(wood(0)).tube([(x, y, z), (x, y, z + 0.42 * wide), (x, y, z + 0.45 * wide)], [0.080 * wide, 0.072 * wide, 0.05 * wide], 14)
+        s.use(rope(P.BUTTER))
+        wound(s, x, y, [z + (0.20 + 0.05 * i) * wide for i in range(3)], 0.074 * wide, 0.026 * wide)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)

@@ -7,6 +7,7 @@ import argparse
 import importlib
 import os
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 SOFT_SIZE = (1440, 360)
@@ -26,6 +27,18 @@ def stacked(paths, size):
         for path in paths[1:]:
             out.alpha_composite(Image.open(path).convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA"))
     return out
+
+
+def rounded(im, inner, outer):
+    """A picture that thins out to nothing round its middle, from `inner` to
+    `outer` of half its width."""
+    w, h = im.size
+    y, x = np.mgrid[0:h, 0:w]
+    far = np.hypot(x - (w - 1) / 2, y - (h - 1) / 2) / (w / 2)
+    t = np.clip((outer - far) / (outer - inner), 0, 1)
+    out = np.asarray(im).copy()
+    out[..., 3] = out[..., 3] * t * t * (3 - 2 * t)
+    return Image.fromarray(out)
 
 
 def cut(im, x, y, w, h):
@@ -84,18 +97,21 @@ def main():
         if name in getattr(place, "CUT", {}):
             im = cut(im, *place.CUT[name])
         made[name] = (im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA") if im.size != size else im), quality
+    for name, (inner, outer) in getattr(place, "ROUND", {}).items():
+        if name in made:
+            made[name] = rounded(made[name][0], inner, outer), made[name][1]
     for name, shadow in getattr(place, "SHADOW", {}).items():
         if name in made:
             made[name] = on_its_shadow(made[name][0], *shadow), made[name][1]
     for name, shade in getattr(place, "UNDER", {}).items():
         if name in made:
             made[name] = in_the_shade(made[name][0], *shade), made[name][1]
-    for name, (source, units) in place.SOFT.items():
+    for name, (source, units) in getattr(place, "SOFT", {}).items():
         if source in made:
             made[name] = soften(made[source][0], units), 80
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
-        im = im.convert("RGB") if name in place.OPAQUE else im
+        im = im.convert("RGB") if name in getattr(place, "OPAQUE", ()) else im
         im.save(file, quality=quality, method=6, alpha_quality=60)  # its edges look the same as at 100, a tenth lighter
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
 

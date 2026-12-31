@@ -7,15 +7,16 @@ import math
 import trailkit  # noqa: F401
 import kit
 from floating_stones import stone, things, timber
+from floating_stones.steps import marble_step
 from floating_stones.stone import Stone
 from heights import palette as P
-from heights.props import marble, wood
+from heights.props import wood
 from heights_hours import NIGHT
 from kinds import THING
 from kit import Shape
 from ropes import wound
 from teahouse_row.lamps import amber
-from things import gold, rope
+from things import rope
 
 NEAR = Stone(1322, 700, 520, 74, 330, 131)
 FOOT = Stone(2790, 690, 560, 78, 330, 137)
@@ -26,17 +27,8 @@ WIDE = 0.50
 
 
 def steps(camera):
-    """Rounds of marble with a gold lip, each on its own hanging rock."""
     for i, (unit, row, wide) in enumerate(STEPS):
-        away = 15.0 - 0.6 * i
-        k = away / camera.focal
-        x, y = camera.spot(unit, away)
-        z, r = camera.eye + (camera.horizon - row) * k, wide / 2 * k
-        s = Shape("step", i)
-        s.use(marble(i)).lathe([(0.90 * r, -0.17 * r), (0.98 * r, -0.13 * r), (r, -0.03 * r), (0.975 * r, 0), (0.01, 0)], 56)
-        s.use(gold()).lathe([(0.99 * r, -0.075 * r), (1.02 * r, -0.05 * r), (0.99 * r, -0.025 * r)], 56, close=False)
-        kit.stand(s.mesh(), (x, y, z), index=THING)
-        stone.hang(f"step-rock-{i}", 180 + i, lambda u, v, x=x, y=y, r=r: (x + 0.9 * r * u, y + 0.9 * r * v), 1.05 * r, drop=0.16 * r, up=z)
+        marble_step(camera, unit, row, wide, 15.0 - 0.6 * i, 180 + i)
 
 
 def perch_post(camera):
