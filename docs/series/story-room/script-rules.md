@@ -436,4 +436,8 @@ Asked at 3x, contrast raised, on **every single picture** in which two things to
 3. On one surface, is what stands lower in the picture also in front? A foot whose sole is below a box's edge is never covered by that box.
 4. Does a small thing that begins (a flame, a spark, a drop) begin on what makes it?
 
-A yes to a mended scene says which seconds were seen picture by picture, and which were not.
+Also asked wherever a figure stands within a paw's width of a thing, touching or not.
+
+**How faint a fault can be:** Voltkit's shadow on the box in episode 2, scene 6, 3.0 to 4.7 s. It shows at 5x with contrast 1.4. What needs that to be seen still counts.
+
+Seconds not looked at closely are not checked. Before a yes there are none left.

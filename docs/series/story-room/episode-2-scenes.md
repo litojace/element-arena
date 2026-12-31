@@ -804,5 +804,17 @@ The owner found in single pictures what the council and the LEAD let through. We
 - **Scene 4, must (new):** as Cindrake pushes the box, 7.17, 7.27–7.33, 7.47–7.50 and 7.57–7.60: the box covers the toes, but the sole stands lower on the marble than the box's edge there, so the foot is nearer. It looks as if the box stands on the foot. Either the foot is drawn before the box, or the step ends short of it.
 - **Scene 4, could:** 7.27–7.33 and 7.57: a pale strip of belly shows inside the near leg.
 - **Scene 6, must (small):** about 6.95 and 6.98: the first flame hangs in the air beside the chestnut, touching nothing; from 7.02 it touches. Let it begin on the chestnut.
-- **Scene 6, the two questions: nothing found.** Every picture at 2.87–4.87, 6.65–6.95, 8.68–9.44, 9.84–11.17, 11.43–11.96, 13.17–14.53, and 1.10–1.67; about 15 pictures a second at 5.00–5.67 and 6.6–9.3; 6 a second at 0–2.8. Not looked at closely: 12.4–13.13 (the spoon in the beam) and 5.7–6.6.
+- **Scene 6, the two questions: our "nothing found" was wrong.** See the next section.
 - **Scene 4, how closely:** every picture at 1.10–1.70, 5.80–7.70 and 11.05–11.85; 5 a second in the rest.
+
+### Scenes 4 and 6 once more, at the LEAD's measure (`e197ec018`, contrast 1.4, 3x to 7x)
+
+The LEAD found what we had called clean: scene 6, 3.0 to about 4.7, Voltkit's shadow lies on the box (lower left corner, rope, plank up to the tag). Seen by us too in pictures 90, 104, 118, 130 and 139. With that measure, more came out:
+
+- **Scene 6, must (new):** 9.87 to 10.93: a dark oval shadow lies on the bench nearer to us than Voltkit's soles, with bright marble between. Voltkit seems to float. The old take has it too.
+- **Scene 6, must (new):** the same shadow jumps. 10.83: about twice as large for one picture. 10.87: a second shadow beside the first, and it darkens the foot itself. 10.90 and 10.93: one oval again. 10.97: it is under the foot. 11.00: gone.
+- **Scene 4, must (wider than we said):** the box covers the toes of a foot whose sole is lower also at 7.73–7.80, 8.27–8.37 and 8.67–8.80: once at every step. Mend the walk, not single pictures.
+- **Scene 4, the shadow on the box:** the LEAD's 6.33 is right, not our 6.23. The figure is gone from 6.27, the shadow stays on the box to about 6.37. Measured on the plank left of the rope: brightness about 137 before, 81–92 from 6.00.
+- **Looked at, no fault found by the fixed questions:** Cindrake's right side of the box in scene 6, 3.0–4.63; Voltkit's run and jump in scene 4, 7.67–9.13; Cindrake beside the box, 9.27–11.00; the chestnut's roll, 11.83–12.33.
+- **Every picture seen:** scene 4, 5.80–9.17 at the box's foot, and 11.05–12.33; scene 6, 1.10–1.67, 2.87–4.87, 6.65–6.95, 8.68–9.44, 9.84–11.17, 11.43–11.96, 13.17–14.53.
+- **Not every picture:** scene 4, 0–5.80 (about 3 a second, 1.10–1.70 all) and 9.20–11.03 (15 a second); scene 6, 0–2.8 (about 7 a second), 4.97–5.67 (15), 5.70–6.63 (15), 6.95–8.68 (15), 12.40–13.13 (15). So this is no yes.
