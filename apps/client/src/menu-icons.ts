@@ -133,8 +133,14 @@ const paths = {
   book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/>',
 } as const;
 export type IconName = keyof typeof paths;
+/**
+ * Marks an icon that draws its own rim, so no bare icon's edge or shadow goes
+ * round it as well (themes/poster/tokens.css, "Its own rim").
+ */
+export const ownRim = (name: string) =>
+  name === "coin" ? " data-own-rim" : "";
 export function menuIcon(name: IconName) {
-  return `<svg class="menu-option-icon" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
+  return `<svg class="menu-option-icon" data-icon="${name}"${ownRim(name)} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
 }
 /**
  * A small icon placed before a button's label. It takes the button's text
@@ -142,11 +148,11 @@ export function menuIcon(name: IconName) {
  * laid out as icon + label by CSS (button:has(> .button-icon)).
  */
 export function buttonIcon(name: IconName) {
-  return `<svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
+  return `<svg class="button-icon"${ownRim(name)} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
 }
 /** The coin on its own, sized by the class given (`.ui-coin`: 1em). */
 export const coinIcon = (cls = "ui-coin") =>
-  `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${COIN_ART}</svg>`;
+  `<svg class="${cls}"${ownRim("coin")} viewBox="0 0 24 24" aria-hidden="true" focusable="false">${COIN_ART}</svg>`;
 /** Icon + label, ready to drop inside a <button>. */
 export const iconLabel = (name: IconName, label: string) =>
   `${buttonIcon(name)}<span>${label}</span>`;
