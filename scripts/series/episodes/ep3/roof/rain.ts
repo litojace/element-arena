@@ -1,11 +1,22 @@
 /**
- * Steady rain: streaks at three depths and small rings where drops land. All
- * worked out from the time alone, so that any frame can be drawn by itself.
+ * Steady rain: streaks at three depths, before everything, and small rings
+ * where drops land, which are the floor's: under all that stands or lies on it
+ * (the owner, 30 Dec). All worked out from the time alone, so that any frame
+ * can be drawn by itself.
  */
 import { hash01 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { FRAME } from "../../../engine/camera";
 import { lands, type Lens } from "../../ep2/kitchen/lens";
-import { OPEN_FLOOR } from "../roof-map";
+import {
+  AIR_CONDITIONERS,
+  footprint,
+  HOUSE,
+  OPEN_FLOOR,
+  STAIRS,
+  TANK,
+  VENT_PIPE,
+  type Spot,
+} from "../roof-map";
 
 /** Far rain is fine and slow, near rain long, fast and rare. */
 const LAYERS = [
@@ -18,7 +29,7 @@ const SLANT = 0.12;
 const RINGS = 70,
   RING_LASTS = 0.42;
 
-/** The falling threads alone, for a picture without the roof's floor. */
+/** The falling threads: before all that is in the picture. */
 export function drawThreads(
   c: CanvasRenderingContext2D,
   t: number,
@@ -47,25 +58,34 @@ export function drawThreads(
   });
   c.restore();
 }
-export function drawRain(
+/** No drop lands on the floor there: something stands on it. */
+const COVERED = [
+  ...[HOUSE, STAIRS, ...Object.values(AIR_CONDITIONERS)],
+  ...[TANK, VENT_PIPE].map(footprint),
+];
+export const openToRain = ({ x, y }: Spot) =>
+  !COVERED.some((it) => x > it.x0 && x < it.x1 && y > it.back && y < it.front);
+/** The rings on the wet floor, before anything is drawn that stands on it. */
+export function drawRings(
   c: CanvasRenderingContext2D,
   lens: Lens,
   t: number,
   amount: number,
 ) {
   if (amount <= 0) return;
-  drawThreads(c, t, amount);
   c.save();
   for (let i = 0; i < RINGS * amount; i++) {
     const clock = t / RING_LASTS + hash01(i, 71),
       round = Math.floor(clock),
       k = clock - round;
-    const spread = OPEN_FLOOR.x1 - OPEN_FLOOR.x0,
-      at = lands(lens, {
-        x: OPEN_FLOOR.x0 + hash01(i, round * 3 + 72) * spread,
-        y: -1.6 + hash01(i, round * 3 + 73) * 6,
-        up: 0,
-      });
+    const spot = {
+      x:
+        OPEN_FLOOR.x0 +
+        hash01(i, round * 3 + 72) * (OPEN_FLOOR.x1 - OPEN_FLOOR.x0),
+      y: -1.6 + hash01(i, round * 3 + 73) * 6,
+    };
+    if (!openToRain(spot)) continue;
+    const at = lands(lens, { ...spot, up: 0 });
     if (at.far < 1 || at.x < 0 || at.x > FRAME.width) continue;
     const reach = at.size * 0.075 * k;
     c.strokeStyle = `rgba(214,222,255,${0.42 * (1 - k) * amount})`;

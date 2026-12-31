@@ -51,6 +51,11 @@ Drawn since, all in `proofs/pictures/`:
   the shins (`SITS`, `cast/coat-shapes.ts`; `coatOverLegs`): `sits-feet-4x.jpg`.
   Seen bare only, the near heel's line still has a small gap between two pulls
   (1.1 s): left, no shot shows it bare.
+  **The rain's rings** (the owner, 30 Dec) are the floor's: `roof.draw` lays them
+  before anything that stands there (`drawRings`, `roof/rain.ts`), and the
+  falling streaks last. Give it `rained`, never draw rain over its picture. The
+  guard: `clips/check-rings.mts`. A splash on a hat or a lid would need its own
+  drawing.
   Not mended: the light a tail's flame throws is placed as if the figure's sheet
   were not turned (`flameLights`, `../ep2/cast/flames.ts`), so beside a crawler.
 - Before any full render: `video-levels.ts` and its use in `record.mts`, from

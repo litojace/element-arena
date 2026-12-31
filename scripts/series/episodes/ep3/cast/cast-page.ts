@@ -6,7 +6,6 @@ import { newCanvas, put } from "../../../engine/paint";
 import { FRAME } from "../../../engine/camera";
 import { drawWatcher, type Smear } from "../../../props/ink-eye";
 import { THE_WALL_ALONE } from "../roof/night";
-import { drawRain } from "../roof/rain";
 import { createRoof } from "../roof/roof";
 import { THE_WALL } from "../roof/views";
 import { BOX, LOOKS, dressed, type Who } from "./dressed";
@@ -155,9 +154,8 @@ async function fiveShadows(): Promise<Drawn[]> {
       night: THE_WALL_ALONE,
       ...{ stairsDoor: 0, houseDoor: 0, cabDoors: 0, sunk: 0 },
     },
-    { on: [createShadowLayer()(onWall(0))] },
+    { on: [createShadowLayer()(onWall(0))], rained: 3.2 },
   );
-  drawRain(c, THE_WALL, 3.2, 1);
   return [
     { name: "five-shadows-300px", url: small.toDataURL("image/png") },
     jpeg("five-shadows-black", plain(black, 2000)),

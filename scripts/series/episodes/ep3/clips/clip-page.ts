@@ -7,13 +7,14 @@ import { newCanvas } from "../../../engine/paint";
 import { tailSeen } from "../../../engine/tail-faults";
 import { isLaidOver, type Actor } from "../cast/roof-actors";
 import { createRoofThings } from "../props/roof-things";
-import { createRoofStage } from "../roof-stage";
+import { createRoofStage, type Shown } from "../roof-stage";
 import { ALL_SHUT, facesOf, numberIn } from "../shots/shot";
 import { SCENERY } from "../scenery/all";
 import { CLIPS } from "./all";
 import { unnamedInClip } from "./named-faces";
 import { withLife } from "./lives";
 import { withPaces } from "./paces";
+import { ringsIn } from "./rings-in";
 
 /** What its still needs and what the clip adds. */
 const everyFace = (still: FaceTable, more: FaceTable): FaceTable =>
@@ -98,6 +99,13 @@ export async function openClip(fonts: FontUrls, number: number) {
       t,
     );
   };
+  const shownAt = (t: number, actors: readonly Actor[]): Shown => {
+    const { state, ...moved } = moves(t, still, ready);
+    return {
+      ...{ ...still, lens: shot.lens, ...moved, actors },
+      state: { ...ALL_SHUT, ...shot.state, ...state },
+    };
+  };
   return {
     seconds,
     /** Who is there at `t`, as the clip itself tells it. */
@@ -135,10 +143,25 @@ export async function openClip(fonts: FontUrls, number: number) {
       stage.actors.stand(who, since);
       stage.goesOn(since);
     },
+    /** What the rain's rings on the floor change in the picture at `t`. */
+    rings(t: number) {
+      const shown = shownAt(t, livingAt(t));
+      if (last === undefined) stage.actors.settle(shown.actors);
+      // (It comes to `t` once: what sways would go on between two pictures.)
+      stage.picture(shown, t - (last ?? t));
+      stage.goesOn(t - (last ?? t));
+      last = t;
+      const pixels = ({ c }: { c: CanvasRenderingContext2D }) =>
+        c.getImageData(0, 0, FRAME.width, FRAME.height).data;
+      return ringsIn(
+        pixels(stage.picture(shown)),
+        pixels(stage.picture({ ...shown, noRings: true })),
+        pixels(stage.standing()),
+      );
+    },
     /** The picture at `t`, and what is wrong in it. */
     frame(t: number) {
-      const { state, ...moved } = moves(t, still, ready),
-        who = livingAt(t),
+      const who = livingAt(t),
         { tails } = stage.actors.studio,
         // (Its tail is behind one who lies, never under its body.)
         lies = (id: CharacterId) =>
@@ -148,13 +171,7 @@ export async function openClip(fonts: FontUrls, number: number) {
       last = t;
       present = who;
       tails!.drawn.length = 0;
-      const { canvas } = stage.picture(
-        {
-          ...{ ...still, lens: shot.lens, ...moved, actors: who },
-          state: { ...ALL_SHUT, ...shot.state, ...state },
-        },
-        since,
-      );
+      const { canvas } = stage.picture(shownAt(t, who), since);
       stage.goesOn(since);
       return {
         url: canvas.toDataURL("image/jpeg", 0.92),

@@ -32,6 +32,7 @@ import {
   standingPieces,
 } from "./pieces";
 import { nearOf, type Piece } from "./near";
+import { drawRings, drawThreads } from "./rain";
 
 /** Below the floor, upside down: what the wet roof mirrors. */
 type Seen = Surface & Pick<Piece, "foot">;
@@ -54,6 +55,18 @@ const WATER = "rgba(30, 30, 60, 0.62)";
 /** Small waves, in pixels: bands so high, each a little to one side of the
  *  next, and so soft that no word is read upside down in them. */
 const RIPPLE = { band: 2, aside: 5, long: 34, soft: 4 } as const;
+/** What `draw` puts on the empty roof. */
+export interface OnRoof {
+  /** Who and what stands on the roof, and those in the cab. */
+  on?: readonly Piece[];
+  riding?: readonly Piece[];
+  /** Light that comes from them. */
+  carried?: readonly Lit[];
+  /** For so many seconds it has been raining; without it no rain is drawn. */
+  rained?: number;
+  /** Without the rings on the floor, to see what they change: for a check. */
+  noRings?: boolean;
+}
 /** The floor in front of the lens: a corner behind the eye lands nowhere. */
 const NEAREST = 0.16;
 function floorBefore({ eye, looks }: Lens): Corners {
@@ -155,22 +168,21 @@ export function createRoof() {
     }
     if (from < things.length) surfaces.lay(c, lens, things.slice(from), lit);
   }
+  let stood: { lens: Lens; things: readonly Piece[]; lit: RoomLight };
   return {
-    /** The roof with its cast: those `on` the roof, and those in the cab. */
+    /** All that stood on the roof in the picture drawn last, alone. */
+    standing() {
+      const { canvas, c } = newCanvas(FRAME.width, FRAME.height);
+      surfaces.lay(c, stood.lens, stood.things, stood.lit);
+      return { canvas, c };
+    },
+    /** The roof with its cast, and the rain before them. */
     draw(
       c: CanvasRenderingContext2D,
       lighting: ReturnType<typeof createLighting>,
       lens: Lens,
       state: RoofState,
-      {
-        on = [],
-        riding = [],
-        carried = [],
-      }: {
-        on?: readonly Piece[];
-        riding?: readonly Piece[];
-        carried?: readonly Lit[];
-      } = {},
+      { on = [], riding = [], carried = [], rained, noRings }: OnRoof = {},
     ) {
       if (lens.eye.x < ROOF.x0)
         throw new Error(`Roof: the eye is off the roof, at x ${lens.eye.x}`);
@@ -180,6 +192,8 @@ export function createRoof() {
           { doorOpen: state.houseDoor, sunk: state.sunk },
           carried,
         );
+      const threads = () =>
+        rained !== undefined && drawThreads(c, rained, night.rain);
       const byNear = (a: Piece, b: Piece) => a.near - b.near;
       const behind = [
         ...cityBehind(lens, art, night),
@@ -192,12 +206,16 @@ export function createRoof() {
       ];
       const parapet = parapetPieces(art, night);
       const things = [...standingPieces(lens, art, state), ...on].sort(byNear);
+      stood = { lens, things, lit };
       drawSky(c, art.sky, lens.middle, { dawn: night.dawn, lit: lit.bright });
       surfaces.lay(c, lens, behind, lit);
       if (!state.openSide)
         for (const glow of farGlows(night, state.sunk))
           drawGlow(c, lighting, lens, glow);
-      if (state.belowRoof) return;
+      if (state.belowRoof) {
+        threads();
+        return;
+      }
       drawMirror(c, lens, [...behind, ...parapet, ...things], lit, night.dawn);
       surfaces.lay(
         c,
@@ -216,6 +234,15 @@ export function createRoof() {
               ]
             : []),
           ...undersides(art),
+        ],
+        lit,
+      );
+      if (rained !== undefined && !noRings)
+        drawRings(c, lens, rained, night.rain);
+      surfaces.lay(
+        c,
+        lens,
+        [
           // Low, and at the very edge: whoever is on the roof covers them.
           ...art.curbs.flatMap((it) => blockPieces(lens, it, it.faces)),
           ...parapet,
@@ -231,6 +258,7 @@ export function createRoof() {
         state.openSide ? [] : roofGlows(night),
         lit,
       );
+      threads();
     },
   };
 }

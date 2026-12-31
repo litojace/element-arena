@@ -5,7 +5,6 @@ import { createLighting } from "../../../engine/light";
 import { newCanvas } from "../../../engine/paint";
 import { panned } from "../../ep2/kitchen/lens";
 import { drawMarks } from "./marks";
-import { drawRain } from "./rain";
 import { createRoof } from "./roof";
 import { VIEWS } from "./views";
 
@@ -27,8 +26,7 @@ export async function drawEmptyRoof(fonts: FontUrls, names: readonly string[]) {
     for (let i = 0; i < frames; i++) {
       const { canvas, c } = newCanvas(FRAME.width, FRAME.height),
         from = panned(lens, i);
-      roof.draw(c, lighting, from, state);
-      drawRain(c, from, MOMENT, state.night.rain);
+      roof.draw(c, lighting, from, state, { rained: MOMENT });
       if (marked) drawMarks(c, from);
       whole.c.drawImage(canvas, i * FRAME.width, 0);
     }

@@ -13,7 +13,6 @@ import type { Lens, Place } from "../ep2/kitchen/lens";
 import type { Lit } from "../ep2/kitchen/surfaces";
 import { createRoofActors, type Actor } from "./cast/roof-actors";
 import { BOX_SHADOW, boxPicture } from "./cast/the-box";
-import { drawRain } from "./roof/rain";
 import { createRoof } from "./roof/roof";
 import type { RoofState } from "./roof/pieces";
 import { onGround, type Ground } from "./roof/on-ground";
@@ -39,6 +38,8 @@ export interface Shown {
   lights?: readonly Lit[];
   /** What stands between us and the roof with its rain: a room we are in. */
   before?: (c: CanvasRenderingContext2D) => void;
+  /** Without the rain's rings on the floor: for a check. */
+  noRings?: boolean;
 }
 /** A moment in the rain; any will do. */
 const RAIN_FROM = 3.2;
@@ -73,6 +74,8 @@ export async function createRoofStage(
     },
     /** All that was on the floor in the picture drawn last. */
     grounds: () => grounds,
+    /** All that stood on the roof in the picture drawn last, alone. */
+    standing: () => roof.standing(),
     /** `since` seconds after it last settled or went on. */
     picture(
       {
@@ -83,6 +86,7 @@ export async function createRoofStage(
         lights = [],
         box,
         before,
+        noRings,
       }: Shown,
       since = 0,
     ) {
@@ -102,8 +106,8 @@ export async function createRoofStage(
         on: standing,
         riding: aboard,
         carried: [...carried, ...lights],
+        ...{ rained: rained + since, noRings },
       });
-      drawRain(c, lens, rained + since, state.night.rain);
       before?.(c);
       return { canvas, c };
     },
