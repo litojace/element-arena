@@ -45,6 +45,13 @@ class Box:
         self.y, self.x, self.z = (v.astype(F) for v in (ys[:, None, None], xs[None, :, None], zs[None, None, :]))
         self.shape = (len(ys), len(xs), len(zs))
 
+    def around(self, x, y, z, reach):
+        """The voxels within `reach` of a point, as slices down, across and out."""
+        def cut(v, at):
+            v = v.ravel()
+            return slice(*np.searchsorted(v, (at - reach, at + reach)))
+        return cut(self.y, y), cut(self.x, x), cut(self.z, z)
+
     def bulges(self, rng):
         """What rounds a puff's skin: great bulges, lesser ones, a little fray."""
         size = self.per
@@ -57,8 +64,10 @@ class Box:
         deep = np.full(self.shape, -1, F)
         for p in part.puffs:
             for x, y, z, r in ((p.x, p.y, p.z, p.r), *lesser(p, rng)):
-                d = np.sqrt((self.x - x) ** 2 + ((self.y - y) / p.flat) ** 2 + (self.z - z) ** 2)
-                deep = melt(deep, r - d, 0.035)
+                # Only as far round it as the fog's soft edge and fray reach.
+                j, i, k = near = self.around(x, y, z, r + 0.16)
+                d = np.sqrt((self.x[:, i] - x) ** 2 + ((self.y[j] - y) / p.flat) ** 2 + (self.z[..., k] - z) ** 2)
+                deep[near] = melt(deep[near], r - d, 0.035)
         return deep + bulges
 
     def wisps(self, part):

@@ -4,24 +4,12 @@ import { fogPicture, type CloudName } from "./storm-fog/sheet";
 import type { CloudLook } from "./thundercloud";
 
 /**
- * A storm cloud of fog: a few great parts, each a painted picture, that
- * gather, sway and thin each by itself and melt into one another. The
- * lightning inside it is a second picture of each part, seen through its fog.
+ * A storm cloud of fog: a heap and, before it, a dark sagging belly, two
+ * painted pictures that sway each by itself and melt into one another. They
+ * come and go together, or one would show through the other. The lightning
+ * inside is a second picture of each, seen through its fog.
  */
-interface Part {
-  name: string;
-  /** Which way it comes in and thins out, 1 the cloud's half width. */
-  out: { x: number; y: number };
-  /** Its turn: how soon it gathers and goes, 0 to 1. */
-  turn: number;
-}
-/** Back to front. */
-const PARTS: readonly Part[] = [
-  { name: "tower", out: { x: -0.06, y: -0.12 }, turn: 0.5 },
-  { name: "right", out: { x: 0.34, y: -0.03 }, turn: 0.75 },
-  { name: "left", out: { x: -0.34, y: -0.02 }, turn: 1 },
-  { name: "belly", out: { x: 0.05, y: 0.05 }, turn: 0 },
-];
+const PARTS = ["heap", "belly"] as const;
 /** Where in it a bolt leaves it, to either side of its middle. */
 export const ROOT = 0.36;
 /** One picture over the one before it at the same depth. */
@@ -42,29 +30,28 @@ export function stormCloud(
   { wide, heap, charge, apart, alpha, time, root = 0 }: Fog,
 ) {
   if (alpha <= 0.01 || heap <= 0) return;
-  const now = PARTS.map(({ out, turn }, i) => {
-    const come = smoothstep(turn * 0.25, 0.3 + turn * 0.25, heap),
-      gone = smoothstep(turn * 0.25, 0.75 + turn * 0.25, apart),
-      off = 0.5 * (1 - come) + 0.75 * gone,
-      size = (0.62 + 0.38 * heap) * (1 + 0.16 * gone);
-    return {
-      x: x + (out.x * off + Math.sin(time / 1100 + i * 2.3) * 0.012) * wide,
-      y: y + (out.y * off + Math.sin(time / 800 + i * 1.7) * 0.012) * wide,
-      wide: wide * size * (1 + Math.sin(time / 950 + i * 1.3) * 0.012),
-      tall: wide * size * (1 + Math.sin(time / 760 + i * 2.1) * 0.016),
-      show: alpha * come * (1 - gone),
-    };
-  });
+  const gone = smoothstep(0, 1, apart),
+    show = alpha * smoothstep(0, 0.45, heap) * (1 - gone),
+    // It swells as it gathers, and spreads and lifts as it thins.
+    size = 0.6 + 0.4 * heap,
+    across = size * (1 + 0.22 * gone),
+    tall = size * (1 - 0.12 * gone);
+  const now = PARTS.map((_, i) => ({
+    x: x + Math.sin(time / 1100 + i * 2.3) * 0.014 * wide,
+    y: y + (Math.sin(time / 800 + i * 1.7) * 0.012 - 0.06 * gone) * wide,
+    wide: wide * across * (1 + Math.sin(time / 950 + i * 1.9) * 0.012),
+    tall: wide * tall * (1 + Math.sin(time / 760 + i * 2.1) * 0.018),
+  }));
   const put = (i: number, suffix: string, strong: number) => {
     const at = now[i]!,
-      { across, down, ...picture } = fogPicture(cloud, PARTS[i]!.name + suffix);
+      { across, down, ...picture } = fogPicture(cloud, PARTS[i]! + suffix);
     fx.picture({
       ...picture,
       x: at.x,
       y: at.y,
       scaleX: at.wide * across,
       scaleY: at.tall * down,
-      alpha: at.show * strong,
+      alpha: show * strong,
       depth: depth + LATER * fx.picturesPlaced,
     });
   };

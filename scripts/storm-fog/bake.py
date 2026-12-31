@@ -61,7 +61,7 @@ def bake(cloud):
         pictures[part.name] = np.dstack([ramp(TONES, np.clip(body * 1.12, 0, 1)), cover * 255])
         for side, x in (("left", -ROOT), ("right", ROOT)):
             far = np.sqrt((box.x - x) ** 2 + ((box.y + 0.03) * 1.25) ** 2 + (box.z - 0.02) ** 2)
-            lamp, _ = fog.seen(d, np.exp(-far / 0.17) * 3.0, 10 * per)
+            lamp, _ = fog.seen(d, np.exp(-far / 0.2) * 3.0, 10 * per)
             # The puffs' own form stays in it, or it would be a plain ball of light.
             v = np.clip(lamp * (0.3 + 1.25 * body), 0, 1)
             pictures[f"{part.name}-{side}"] = np.dstack([ramp(FLASH, v), cover * 255 * fog.step(0.02, 0.5, v)])
