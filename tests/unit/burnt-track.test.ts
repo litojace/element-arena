@@ -105,6 +105,24 @@ describe("what Sunfire Pillar leaves in the floor", () => {
     ).toEqual([]);
   });
 
+  // Bed, edge and face on top of each other took frames half as long again.
+  it("paints no pixel of the floor more than about once", () => {
+    let slabs: Covered[] = [];
+    const { after } = walk((g, view) => {
+      slabs = [...view.slabs];
+      BROKEN_SLABS(g, { ...view, slabs });
+    });
+    for (const seconds of [0.05, 1.5]) {
+      const painted = after(seconds).reduce(
+          (sum, s) => sum + area(s.points),
+          0,
+        ),
+        covered = slabs.reduce((sum, c) => sum + area(c.slab.corners), 0);
+      expect(painted / covered).toBeLessThan(1.15);
+      expect(painted / covered).toBeGreaterThan(0.6);
+    }
+  });
+
   it("goes slab by slab, with a fade, and then lets go of the floor", () => {
     const last = new Map<number, number>();
     const { track, after } = walk((_g, { slabs }) => {
