@@ -13,8 +13,10 @@ A layout has the parts it needs (render.py): only a duel court has a match's
 own floor, walls and stands; a raid arena may have no cover at all.
 
 Each is as sharp as a phone or a desktop shows it, which for the calm ground
-is less than what it was painted at.
+is less than what it was painted at. A court whose pictures come out heavy
+names another WebP quality for some of them in its own quality.py.
 """
+import importlib.util
 import json
 import os
 import sys
@@ -112,12 +114,24 @@ def side_by_side(images):
     return sheet, places
 
 
+def qualities(folder):
+    """Each part's WebP quality: SHARP's, but where the court's own quality.py
+    says otherwise (`QUALITY = dict(floor=78)`)."""
+    usual = {part: quality for part, (_, quality) in SHARP.items()}
+    if not importlib.util.find_spec(f"{folder}.quality"):
+        return usual
+    own = importlib.import_module(f"{folder}.quality").QUALITY
+    if unknown := own.keys() - usual.keys():
+        raise SystemExit(f"cut.py: {folder}/quality.py names no picture of ours: {sorted(unknown)}")
+    return usual | own
+
+
 class Cutter:
-    def __init__(self, work, out, model):
-        self.work, self.out, self.model, self.total = work, out, model, 0
+    def __init__(self, work, out, model, quality):
+        self.work, self.out, self.model, self.quality, self.total = work, out, model, quality, 0
 
     def save(self, part, image, wide):
-        sharp, quality = SHARP[part]
+        sharp, quality = SHARP[part][0], self.quality[part]
         size = round(wide * sharp), round(image.height * wide * sharp / image.width)
         path = os.path.join(self.out, f"{self.model}-{part}.webp")
         if part not in ("dress", "cover", "shade"):
@@ -186,7 +200,7 @@ def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    parts, cutter = layout["windows"], Cutter(work, out, model)
+    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]))
     cutter.floor("dress" in parts)
     cutter.around()
     if layout["cover"]:
