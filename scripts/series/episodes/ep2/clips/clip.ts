@@ -61,8 +61,9 @@ export interface Ready {
   nut(at: InRoom["at"]): InRoom;
   /** That one pressed into the small cake's icing. */
   nutOnCake: NutOnCake;
-  /** Cindrake's spoon with no paw on it; one that goes down is `flat`. */
-  spoon(at: InRoom["at"], turn: number, flat?: number): InRoom;
+  /** Cindrake's spoon with no paw on it; one that comes down
+   *  goes over (`roll`) to its open side up. */
+  spoon(at: InRoom["at"], turn: number, roll?: number): InRoom;
   /** The same once it lies (cast/spoon-lying.ts). */
   spoonLying: SpoonLying;
 }

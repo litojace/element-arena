@@ -1,0 +1,72 @@
+/** Cindrake's spoon driven into a beam by its handle, and the hole it leaves. */
+import { newCanvas, put, rasterize } from "../../../engine/paint";
+import type { Place } from "../kitchen/lens";
+import type { InRoom } from "../kitchen/room";
+import { CM, standing } from "../kitchen/surfaces";
+import { MIDDLE } from "./spoon-in-air";
+import { spoonPicture } from "./spoon-picture";
+
+const DENSE = 10;
+/** Where its handle goes into a beam, from its grip, and how the wood split. */
+const STUCK_AT = -3,
+  SPLIT = `
+<path d="M-11 .6L-5 -.7L-2 -1.700L2 -1.700L5 -.3L12 1.200L5.500 1.300L2.600 2.600L-2.400 2.600L-5.500 1.100Z" fill="#3a2119"/>
+<path d="M-2.200 -1.500L-5.400 -4.200L-4.800 -.6ZM2.100 -1.500L4.600 -4.800L4.700 -.3Z" fill="#d3a676" stroke="#4a2a1c" stroke-width=".5" stroke-linejoin="round"/>`;
+/** Where the handle ends, from its grip; so much of it is in the wood. */
+const HANDLE_ENDS = 7;
+export const IN_THE_WOOD = HANDLE_ENDS - STUCK_AT;
+/** The slot itself, once nothing is in it any more: deep, and dark. */
+const SLOT = `<path d="M-2.300 -1.800L2.200 -1.900L2.700 1.900L.4 2.600L-2.500 1.900Z" fill="#150a08"/>`;
+
+/** Something small painted flat on the beam's side, `wide` cm each way. */
+const onTheBeam = (
+  at: Place,
+  wide: number,
+  paint: (c: CanvasRenderingContext2D) => void,
+): InRoom => {
+  const { canvas, c } = newCanvas(wide * DENSE, wide * DENSE);
+  c.scale(DENSE, DENSE);
+  c.translate(wide / 2, wide / 2);
+  paint(c);
+  const art = {
+    ...{ canvas, x: -wide / 2, y: -wide / 2, w: wide, h: wide },
+  };
+  return {
+    ...{ at, shadow: [0, 0], lights: [] },
+    surfaces: (lens) => [standing(lens, art, at)],
+  };
+};
+const splitRoom = { x: -20, y: -10, w: 40, h: 20 } as const;
+const paintSplit = (more = "") =>
+  rasterize("The split wood", SPLIT + more, splitRoom, DENSE);
+export async function paintHole() {
+  const hole = await paintSplit(SLOT);
+  return (at: Place) => onTheBeam(at, splitRoom.w, (c) => put(c, hole));
+}
+/** Hanging from the wood its handle is driven into, `turn` as below. */
+export async function paintStuckSpoon() {
+  const split = await paintSplit();
+  return (at: Place, turn: number, pulled = 0) =>
+    onTheBeam(at, 120, (c) => {
+      put(c, split);
+      c.rotate((turn * Math.PI) / 180);
+      c.beginPath();
+      c.rect(-60, -100, 120, 100);
+      c.clip();
+      c.translate(0, -STUCK_AT - pulled);
+      // (Its picture is turned already: its light stays above.)
+      c.rotate((-turn * Math.PI) / 180);
+      put(c, spoonPicture({ turn }));
+    });
+}
+/** Where the middle of a spoon is that hangs so from `hole`, `turn` as below,
+ *  for one who looks along the bench. */
+export function middleOfStuck(hole: Place, turn: number, pulled = 0): Place {
+  const away = STUCK_AT + pulled - MIDDLE,
+    way = (turn * Math.PI) / 180;
+  return {
+    ...hole,
+    y: hole.y - (Math.sin(way) * away) / CM,
+    up: hole.up + (Math.cos(way) * away) / CM,
+  };
+}

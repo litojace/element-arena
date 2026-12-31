@@ -83,8 +83,8 @@ export const spoonLies = (
   return falls
     ? spoon(
         { x, y: y + 0.1 * falls, up: up + 0.04 + 0.12 * falls },
-        -90,
-        0.5 + 0.5 * falls,
+        -87,
+        80 * (1 - falls),
       )
     : spoonLying(SPOON_BY_THE_CAKE, up, -1);
 };

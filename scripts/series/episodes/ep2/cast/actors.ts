@@ -49,7 +49,7 @@ import {
 import { holdingFaults } from "./holding-check";
 import { armSpots, measureLines } from "../../../engine/measure-tremble";
 import { onHeadFaults } from "./on-the-head-check";
-import { paintSpoon, type HeldSpoon } from "./spoon";
+import { holdSpoon, type HeldSpoon } from "./spoon";
 import { createWallShadow, type ThrownShadow } from "./wall-shadow";
 import { shadowOfBox } from "./box-shadow";
 import { shadowOfTail } from "./tail-shadow";
@@ -234,7 +234,6 @@ export async function createActors(
 ) {
   const studio = await createStudio(cast, faces),
     arms = await paintArms(),
-    holdSpoon = await paintSpoon(),
     sprig = await paintSprig(),
     chestnuts = await paintChestnuts(),
     burningNut = await paintBurningNut(),

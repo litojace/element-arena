@@ -1,7 +1,7 @@
 /** What the bang threw up comes down, and Mossloth's arm goes up: shots 38 to
  *  43. */
 import { IN_ITS_ARMS } from "../../cast/pyranda-poses";
-import { IN_THE_WOOD, middleOfStuck } from "../../cast/spoon";
+import { IN_THE_WOOD, middleOfStuck } from "../../cast/spoon-in-wood";
 import { both, FRONT, posesOf, SIDE } from "../../../../engine/arm-poses";
 import { bump, clamp, ease, jolt, mix } from "../../../../engine/time";
 import {
@@ -370,7 +370,7 @@ function spoonSinks(t: number): { at: Place; turn: number } {
  *  does, once it has hopped. */
 function spoonComesDown(t: number, { spoon, spoonLying }: Ready): InRoom {
   const { at, turn } = spoonSinks(t);
-  if (t < CLONK) return spoon(at, turn, mix(1, 0.4, ease(t, LETS_GO, CLONK)));
+  if (t < CLONK) return spoon(at, turn, -80 * ease(t, LETS_GO, CLONK));
   return spoonLying(
     { ...at, up: at.up - 0.05 },
     0,

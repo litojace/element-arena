@@ -70,7 +70,7 @@ export function eatsFromSpoon(
       turn: mix(now.turn, TO_ITS_MOUTH.turn, near),
       cake: now.cake,
       // (Its back to us from half way on, there and back.)
-      rolled: ease(near, 0.35, 0.95),
+      roll: 180 * ease(near, 0.35, 0.95),
     } satisfies HeldSpoon,
   };
 }
