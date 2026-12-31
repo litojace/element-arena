@@ -179,7 +179,8 @@ export function stormCloud(
     bumps(shape)[i]!.forEach((bump, j) => {
       if (j && !rich) return;
       // Its small ones sink into it as it goes.
-      const s = bump.r * size * (j ? 1 - 0.6 * n.gone : 1);
+      // Without its small ones it is a little rounder, or gaps would show.
+      const s = bump.r * size * (j ? 1 - 0.6 * n.gone : rich ? 1 : 1.07);
       g.fillEllipse(
         cx + bump.x * size * w,
         cy + bump.y * size * h,
@@ -219,7 +220,7 @@ export function stormCloud(
   });
 }
 
-/** Far rain hanging out of the belly in thin strands, slanting as it falls. */
+/** Far rain hanging out of the belly in thin strands, slanting as its drops do. */
 function strands(
   g: G,
   x: number,
@@ -231,12 +232,12 @@ function strands(
   const show =
     alpha * (1 - smoothstep(0, 0.4, apart)) * smoothstep(0.3, 0.9, heap);
   if (show <= 0.01) return;
-  const color = mixColour(toneAt(shape.tones, 0.3), HAZE, charge * 0.5);
+  const color = mixColour(toneAt(shape.tones, 0.62), HAZE, charge * 0.5);
   shape.strands.forEach((s, i) => {
     const long = s.long * wide * (0.85 + 0.15 * Math.sin(time / 500 + i * 2.7)),
       from = { x: x + s.x * wide * spread, y: y + s.y * wide },
       at = (down: number, side: number) => ({
-        x: from.x - 0.16 * long * down + side,
+        x: from.x + 0.12 * long * down + side,
         y: from.y + long * down,
       });
     // One in another: fainter towards its end.
@@ -246,7 +247,7 @@ function strands(
       [0.4, 1.8],
     ] as const)
       g.fillStyle(color, show * 0.3).fillPoints(
-        [at(-0.2, -half), at(down, 0), at(-0.2, half)],
+        [at(-0.3, 0), at(0.1, -half), at(down, 0), at(0.1, half)],
         true,
       );
   });
