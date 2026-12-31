@@ -14,6 +14,7 @@ import { MOVE_LIGHTS } from "../../apps/client/src/skill-light/move-lights";
 import type { Flash } from "../../apps/client/src/skill-light/move-light";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { setLightsOn } from "../../apps/client/src/skill-light/asked";
+import { pool, withLamp } from "../../apps/client/src/skill-light/lamp";
 import { lightTones } from "../../apps/client/src/skill-light/tones";
 import { fakeScene } from "./ultimate-scene";
 
@@ -202,6 +203,24 @@ describe("the light of moves", () => {
       expect(frames.at(-1), `${name}: last frame`).toBeLessThan(0.05);
       expect(most / peak, `${name}: one frame's change`).toBeLessThan(0.4);
     }
+  });
+
+  it("stays on Low and with Reduce motion, for fewer pixels", () => {
+    setLightsOn(true);
+    const layers = (lavish: boolean) => {
+      const { scene, fx, color } = lightOf("spark-dart");
+      Object.defineProperty(fx, "lavish", { value: lavish });
+      let glows = 0,
+        tints = 0;
+      fx.glow = () => void glows++;
+      fx.soft = () => void tints++;
+      withLamp(scene, "lightning", color, (lamp) =>
+        pool(lamp, { x: 100, y: 100 }, 60, 1),
+      );
+      return { glows, tints };
+    };
+    expect(layers(true)).toEqual({ glows: 1, tints: 1 });
+    expect(layers(false)).toEqual({ glows: 0, tints: 1 });
   });
 
   it("flashes for long enough to be a light, not a flicker", () => {

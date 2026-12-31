@@ -18,7 +18,7 @@ export const EARTH_LIGHTS: MoveLights = {
   aftershock: {
     source: "earth",
     cast: { r: 110, ms: 420, power: 0.5 },
-    zone: { share: 0.9, power: 0.3, breathes: 0.25 },
+    zone: { share: 0.8, power: 0.3, breathes: 0.25 },
   },
   "mountain-wake": {
     source: "earth",

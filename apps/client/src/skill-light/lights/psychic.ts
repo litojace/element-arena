@@ -48,6 +48,6 @@ export const PSYCHIC_LIGHTS: MoveLights = {
   "full-moon": {
     source: "moon",
     cast: { r: 110, ms: 420, power: 0.75 },
-    impact: { share: 2.2, ms: 900, power: 0.5 },
+    impact: { share: 1.75, ms: 900, power: 0.5 },
   },
 };

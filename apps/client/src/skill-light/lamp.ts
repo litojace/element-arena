@@ -47,11 +47,18 @@ const TINT_DEPTH = 0.24;
  * what shows on a light floor (added light only turns it white), and added. */
 const TINT = 0.31,
   ADDED = 0.37;
+/** A sprite's reach for a pool's: on Low and with Reduce motion a fifth
+ * shorter, with its colour alone, a little fuller. A third of the pixels for a
+ * weak phone, and none of its glow budget. */
+const FULL = { reach: 0.85, tint: TINT },
+  LIGHTER = { reach: 0.68, tint: 0.44 };
 /** Light on the floor round `at`, `r` across its half. */
 export function pool({ fx, tones }: Lamp, at: Pt, r: number, light: number) {
   if (light <= 0.01) return;
-  fx.soft(at.x, at.y, r * 0.85, tones.tint, TINT * light, 0.78, TINT_DEPTH);
-  fx.glow(at.x, at.y, r * 0.85, tones.light, ADDED * light, true);
+  const { reach, tint } = fx.lavish ? FULL : LIGHTER,
+    wide = r * reach;
+  fx.soft(at.x, at.y, wide, tones.tint, tint * light, 0.78, TINT_DEPTH);
+  if (fx.lavish) fx.glow(at.x, at.y, wide, tones.light, ADDED * light, true);
 }
 
 /** A pool shows to about half its size, so a lane's lie this share of it apart:

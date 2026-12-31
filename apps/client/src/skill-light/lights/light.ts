@@ -25,8 +25,8 @@ export const LIGHT_LIGHTS: MoveLights = {
   "radiant-flare": {
     source: "moth",
     cast: { r: 80, ms: 360, power: 0.6 },
-    zone: { share: 0.9, power: 0.65, breathes: 0.25 },
-    impact: { share: 1.2, ms: 640, power: 0.9 },
+    zone: { share: 0.75, power: 0.5, breathes: 0.25 },
+    impact: { share: 0.95, ms: 640, power: 0.7 },
   },
   sunseed: {
     source: "sun",
