@@ -635,8 +635,9 @@ const LAST_BITE = {
   ...{ right: 3.95, high: 4.18, stops: 4.42, still: 4.8 },
 } as const;
 const wayTooMany: Motion = {
-  // (Slowly nearer, until it has stopped chewing.)
-  nears: 0.09,
+  // (Slowly nearer, until it has stopped chewing; no more than leaves the
+  //  flame of its tail whole at the picture's edge.)
+  nears: 0.04,
   who(m, still) {
     const { t } = m,
       at = LAST_BITE,
