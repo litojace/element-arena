@@ -1630,26 +1630,30 @@ export function makeAnimals(K: AnimalKit) {
     s = 1,
     face = 1,
     moving = true,
+    /** Its rings and wake: off where the water draws them itself. */
+    stirs = true,
   ) {
     const drake = kind === "drake",
       dab = st === "dabble";
     g.save();
     g.translate(x, y);
     g.scale(face * s, s);
-    // Ripples.
-    const k = (t * 0.8) % 1;
-    g.strokeStyle = `rgba(255,255,255,${0.45 * riseThenThin(k)})`;
-    g.lineWidth = 1.2;
-    ell(g, 0, 1, (dab ? 9 : 14) + k * 16, 4 + k * 4);
-    g.stroke();
-    if (moving && !dab) {
-      g.strokeStyle = "rgba(255,255,255,.35)";
-      g.beginPath();
-      g.moveTo(-14, 1);
-      g.lineTo(-34, -3);
-      g.moveTo(-14, 2);
-      g.lineTo(-34, 6);
+    if (stirs) {
+      // Ripples.
+      const k = (t * 0.8) % 1;
+      g.strokeStyle = `rgba(255,255,255,${0.45 * riseThenThin(k)})`;
+      g.lineWidth = 1.2;
+      ell(g, 0, 1, (dab ? 9 : 14) + k * 16, 4 + k * 4);
       g.stroke();
+      if (moving && !dab) {
+        g.strokeStyle = "rgba(255,255,255,.35)";
+        g.beginPath();
+        g.moveTo(-14, 1);
+        g.lineTo(-34, -3);
+        g.moveTo(-14, 2);
+        g.lineTo(-34, 6);
+        g.stroke();
+      }
     }
     const bob = Math.sin(t * 2.2) * 1;
     g.save();

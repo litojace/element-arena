@@ -1,0 +1,43 @@
+/** Korean: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyquips } from "./en";
+
+const lines: Lines<typeof storyquips> = {
+  "storyquips.voltkit.one": "제 충전 명단에 올랐어요. 완전 VIP예요.",
+  "storyquips.voltkit.two": "정전기 포옹? 친구는 약하게 해줄게요.",
+  "storyquips.cindrake.one": "친구는 따뜻한 쪽이에요. 뜨거운 쪽 말고.",
+  "storyquips.cindrake.two": "마시멜로 구웠어요. 불은 한 번만 났어요.",
+  "storyquips.tidefin.one": "전 늘 먼저 가요. 근데 기다렸어요.",
+  "storyquips.tidefin.two": "강까지 경주해요! 진 쪽이 간식 담당.",
+  "storyquips.auralynx.one": "명상은 혼자 해요. 앉아도 돼요. 조용히요.",
+  "storyquips.auralynx.two": "발소리 들었어요. 방석 하나 맡아놨어요.",
+  "storyquips.lumoth.one": "제 최애 불빛이에요. 램프야, 미안해요.",
+  "storyquips.lumoth.two": "저 찾기 쉽게 불 켜놨어요.",
+  "storyquips.mystowl.one": "친구 될 줄 미리 봤어요. 좀 늦었네요.",
+  "storyquips.mystowl.two": "비밀 알아요. 눈은 셋, 입은 무거워요.",
+  "storyquips.terradon.one": "어제 보러 출발했는데… 도착했어요!",
+  "storyquips.terradon.two": "제 등껍질 옆에서 낮잠 자요. 명당이에요.",
+  "storyquips.duskveil.one": "좋아하는 사람만 따라다녀요. 또 안녕.",
+  "storyquips.duskveil.two": "등불 켜놨어요. 귀신은 없어요. 거의.",
+  "storyquips.coilemur.one": "이제 딱 붙었어요. 이게 우정이에요.",
+  "storyquips.coilemur.two": "간식 반 남겨놨어요. 꼬리에 있어요.",
+  "storyquips.pyranda.one": "도, 돌아왔네요! 인사 연습했어요!",
+  "storyquips.pyranda.two": "같이 있으면 덜 무서워요. 조금… 많이요.",
+  "storyquips.glacelle.one": "마음이 따뜻해졌어요. 조금 녹았어요.",
+  "storyquips.glacelle.two": "눈송이 만들었어요. 세상에 하나뿐이에요.",
+  "storyquips.halcyra.one": "가까이 와도 돼요. 무려 두 칸이나요.",
+  "storyquips.halcyra.two": "깃털 하나 줄게요. 원래 절대 안 줘요.",
+  "storyquips.sunbara.one": "온천에서 제일 따뜻한 자리 맡아놨어요.",
+  "storyquips.sunbara.two": "오리들이 안부 묻던데요. 합격이래요.",
+  "storyquips.astrabun.one": "마지막 떡 나눠줄게요. 반만요.",
+  "storyquips.astrabun.two": "달에 오면 들러요. 저 분화구가 집이에요.",
+  "storyquips.wombolder.one": "전 부탁 안 해요. 근데 했죠. 기억나요?",
+  "storyquips.wombolder.two": "굴에 방 하나 팠어요. 선반도 있어요.",
+  "storyquips.shadopus.one": "한 번에 여덟 번 안아줄게요. 준비됐죠?",
+  "storyquips.shadopus.two": "숨었는데 찾았네요. 친구만 할 수 있어요.",
+  "storyquips.pangrove.one": "제일 반짝이는 잎 줄게요. 끝 조심해요.",
+  "storyquips.pangrove.two": "친구 앞에서만 몸을 펴요. 아무나 안 돼요.",
+  "storyquips.mossloth.one": "우린… 친구예요… 지난주에… 정했어요…",
+  "storyquips.mossloth.two": "뭔가 심어놨어요. 봄에 또 와요.",
+};
+export default lines;

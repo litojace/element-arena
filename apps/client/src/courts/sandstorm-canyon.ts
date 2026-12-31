@@ -1,5 +1,6 @@
 import type { CourtLayout, Hazard } from "@arena/shared";
 import type { CourtArt, Draw, Prepare } from "./types";
+import { courtDrifts, type DriftLook } from "./edge-drifts";
 import {
   type Ctx,
   type Rect,
@@ -2533,7 +2534,14 @@ function floorProps(c: Ctx, blocks: readonly Rect[], bands: readonly Band[]) {
   }
 }
 
-// ── the court's edges: a low drift ridge with stones along it ──
+// ── the court's edges: drifts of sand with stones along them ──
+
+const DRIFTS: DriftLook = {
+  sun: hex("#f6d9ac"),
+  shade: hex("#4d2412"),
+  sunAlpha: 0.62,
+  shadeAlpha: 0.56,
+};
 
 /** Stones along the left, right and front edges (world px): x, y, size, seed. */
 const EDGE_STONES: [number, number, number, number][] = (() => {
@@ -2653,6 +2661,7 @@ function drawFloor(
     blob(c, f.x + f.w / 2, f.y + f.h - 1, f.w * 0.6, 4, [60, 24, 12], 0.4);
     blob(c, f.x + f.w / 2 + 6, f.y + f.h + 1, f.w * 0.7, 7, [60, 24, 12], 0.18);
   }
+  courtDrifts(c, DRIFTS, 2);
   edgeStones(c, 0, W, 0, H);
   wall(c, 0, W, 0, WALL_FOOT + 12);
   footDrifts(c, 0, W);
@@ -3527,6 +3536,7 @@ function apron(c: Ctx) {
   const y0 = H;
   sandField(c, -8, y0 - 6, W + 16, APRON_H + 12, 4, [], undefined, false, 2);
   grain(c, -8, y0, W + 16, APRON_H, 1);
+  courtDrifts(c, DRIFTS, 2);
   edgeStones(c, 0, W, y0 - 20, y0 + APRON_H);
   fieldDetails(c, 0, W, y0, y0 + APRON_H + 140, true);
   const r = rng(1801);
@@ -3599,6 +3609,7 @@ function surround(c: Ctx) {
   }
   footDrifts(c, SR.x, -4);
   footDrifts(c, W + 4, SR.x + SR.w);
+  courtDrifts(c, DRIFTS, 4);
   edgeStones(c, SR.x, SR.x + SR.w, 0, bottom);
   fieldDetails(c, SR.x, SR.x + SR.w, 0, bottom, false);
   for (const it of AROUND) aroundItem(c, it, dist(it.x, it.y));

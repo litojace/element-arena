@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 import { RAID_BOSS_PERKS } from "../../packages/shared/src/raid";
 import {
   FIGHTERS,
@@ -14,7 +15,8 @@ import {
   stepFighter,
   type RosterData,
 } from "../../apps/client/src/screens/roster-view";
-import { attackRange } from "../../apps/client/src/fighter-selection";
+import { attackRange } from "../../apps/client/src/screens/fighter-facts";
+import { setLocale } from "../../apps/client/src/i18n";
 
 // The roster (UI remodel step 3): filters, sort, mastery, looks, the
 // fighter detail's tabs and the main button.
@@ -27,6 +29,7 @@ const data = (extra: Partial<RosterData> = {}): RosterData => ({
   playing: "voltkit",
   matches: (c) => matches[c] ?? 0,
   owned: ["voltkit-midnight", "voltkit-stormcrown", "cindrake-ashen"],
+  prices: SHOP_PRICES,
   looks: { voltkit: { skin: "voltkit-stormcrown", stage: 2 } },
   keys: {
     skills: ["Q", "E", "R", "F"],
@@ -223,6 +226,19 @@ describe("the fighter detail", () => {
       looksOwned("voltkit", []).all,
     );
     expect(skins).toContain("Wearing");
+  });
+  it("names each skin in the player's language, as the Shop does", async () => {
+    await setLocale("es");
+    try {
+      const skins = rosterMarkup(
+        rosterView("cindrake", { mode: "detail", tab: "skins" }),
+        data(),
+      );
+      expect(skins).toContain("<b>Explorador Brasa</b>");
+      expect(skins).not.toContain("<b>Ember Scout</b>");
+    } finally {
+      await setLocale("en");
+    }
   });
   it("puts the fighter on the stage in its worn skin, still on Low graphics", () => {
     const high = rosterMarkup(

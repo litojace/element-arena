@@ -23,20 +23,19 @@ import {
   type RaidBossId,
   type RaidProgress,
 } from "../../../../packages/shared/src/raid";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
 import { raidGoals, type RaidGoal } from "../raid-presentation";
 import {
   RAID_PORTRAIT,
   RAID_SPLASH,
   raidPortraitImage,
-  raidSplashImage,
 } from "../raid-splash-art";
-import snoozakuMobile from "../art/raid-splash/somnara-mobile.webp";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { fighterPortrait } from "../fighter-art";
 import { itemPicture } from "../shop-ui";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { menuIcon } from "../menu-icons";
-import { bossAttackArt } from "../boss-attack-art";
+import { bossAttackTile } from "../skill-tiles";
 import {
   actionBar,
   actions,
@@ -55,7 +54,12 @@ import {
 } from "../ui/components";
 import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
 import type { SpireProgress } from "../../../../packages/shared/src/spire";
-import { spireCard, spireMarkup, type SpireTab } from "./spire-view";
+import {
+  spireCard,
+  spireMarkup,
+  type SpireData,
+  type SpireTab,
+} from "./spire-view";
 import { raidMasthead, type RaidLeave } from "./raid-masthead";
 import { BOSS_FRAMES } from "../boss-frames";
 import { t } from "../i18n";
@@ -73,6 +77,7 @@ import {
   raidPerk,
   rewardDescription,
   rewardGoal,
+  bossName,
 } from "../raid-words";
 
 export type RaidTab = "party" | "attacks" | "rewards" | "guide";
@@ -101,6 +106,8 @@ export interface RaidView {
   spireFloor?: number;
   /** The Spire zone picked to climb (default: the highest open to you). */
   spireZone?: number;
+  /** The weekly challenge's difficulty (default: Normal). */
+  weeklyLevel?: SpireSetDifficulty;
   boss: RaidBossId;
   tab: RaidTab;
   filter: RaidFilter;
@@ -131,7 +138,7 @@ export interface RaidData {
   spire?: SpireProgress | null;
   loading: boolean;
   problem: string;
-  me: { name: string; character: CharacterId };
+  me: SpireData["me"];
   /** Your Lobby party (you included), or empty when you play alone. */
   party: RaidSeat[];
   /** You lead your party, or have none: you can start. */
@@ -213,9 +220,9 @@ export function startState(view: RaidView, d: RaidData) {
   const size = Math.max(1, d.party.length);
   const play: RaidView["play"] = size > 1 ? "party" : view.play;
   const reason = !b.playable
-    ? t("raid.start.soon", { boss: b.name })
+    ? t("raid.start.soon", { boss: bossName(b.id) })
     : !raidUnlocked(d.progress, view.boss)
-      ? t("raid.start.locked", { boss: b.name })
+      ? t("raid.start.locked", { boss: bossName(b.id) })
       : d.inRoom
         ? t("raid.start.inRoom")
         : !d.leader
@@ -248,18 +255,18 @@ const lockIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const fighterChip = (c: CharacterId, size = 26) =>
   avatar(fighterPortrait(c), { element: CHARACTERS[c].element, size });
 
-/** The picture on a boss's card in the hall (Snoozaku's is wider). */
-const cardPicture = (id: RaidBossId) =>
-  id === "somnara" ? snoozakuMobile : RAID_PORTRAIT[id];
 /**
  * Every picture Raids shows, for warmRaidPictures (raid-hall.ts), in two
  * waves: `hall`, what opening Raids shows (the Spire's poster and each
  * boss's card, in the hall's order), then `more`, a tap further in (each
- * boss's painting on its page, a room's banner, the player card's
+ * boss's painting in the raid pick room, a room's banner, the player card's
  * trophies). About 1 MB and 2.3 MB.
  */
 export function raidPictures() {
-  const hall = [spirePoster, ...hallBosses("all", null).map(cardPicture)];
+  const hall = [
+    spirePoster,
+    ...hallBosses("all", null).map((id) => RAID_PORTRAIT[id]),
+  ];
   const more = RAID_BOSS_ORDER.flatMap((id) => [
     RAID_SPLASH[id].hero,
     RAID_PORTRAIT[id],
@@ -287,7 +294,7 @@ function bossCard(id: RaidBossId, d: RaidData) {
         : tag(t("raid.card.new"), "new");
   const tricks = bossTricks(id).slice(0, 3);
   const label = t("raid.card.label", {
-    boss: b.name,
+    boss: bossName(b.id),
     stars: t(b.stars === 1 ? "raid.stars.one" : "raid.stars.other", {
       n: b.stars,
     }),
@@ -300,14 +307,8 @@ function bossCard(id: RaidBossId, d: RaidData) {
           ? clearText
           : t("raid.card.state.new"),
   });
-  // Snoozaku's wider painting keeps its nightcap and body inside the gallery
-  // card at both sizes. Room banners still use their portrait assets.
-  const portrait = raidPortraitImage(id);
-  const art =
-    id === "somnara"
-      ? `<img class="raid-splash-image" src="${cardPicture(id)}" alt="" width="1536" height="1024" decoding="async" loading="lazy">`
-      : portrait;
-  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color}" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(b.name)}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
+  const art = raidPortraitImage(id);
+  return `<button type="button" class="rh-card${locked ? " is-locked" : ""}${b.playable ? "" : " is-soon"}" style="--boss:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%" data-raid-card="${id}" aria-label="${esc(label)}"><span class="rh-card-art">${art}</span><span class="rh-card-top">${corner}${stars(b.stars)}</span><span class="rh-card-text"><b class="rh-card-name">${esc(bossName(b.id))}</b><small class="ui-note rh-card-line">${esc(elementName(b.element))} · ${esc(bossSignature(id))}</small><span class="rh-card-foot"><span class="rh-tricks" title="${esc(t("raid.card.tricks"))}">${tricks.map((x) => fighterChip(x.character)).join("")}</span><span class="ui-note">${esc(p ? t("raid.card.rewardsOf", { earned, total }) : t("raid.card.rewards", { total }))}</span></span></span></button>`;
 }
 
 /* -------------------------------------------------------------- hall */
@@ -338,7 +339,7 @@ function hallMarkup(view: RaidView, d: RaidData) {
       ? `<p class="ui-note rh-note" role="status">${esc(t("raid.hall.loading"))}</p>`
       : "",
     d.problem
-      ? `<p class="ui-note rh-note is-problem" role="status">${esc(t("raid.hall.problem", { problem: d.problem }))}</p>`
+      ? `<p class="ui-note rh-note is-problem" role="status">${esc(d.problem)}</p>`
       : "",
     !p && !d.loading && !d.problem
       ? `<p class="ui-note rh-note">${esc(t("raid.hall.login"))}</p>`
@@ -375,17 +376,15 @@ function rewardTotal(p: RaidProgress) {
 
 /* -------------------------------------------------------- boss page */
 
-export { BOSS_FRAMES } from "../boss-frames";
 /**
- * The stage: the boss's painting framed vertically on the boss (a poster),
- * its name and how to win over the foot of it. The face stays safely inside the frame.
+ * The stage: the boss's vertical picture (a poster), its name and how to win
+ * over the foot of it.
  */
 function stage(id: RaidBossId) {
   const b = RAID_BOSSES[id];
-  const f = BOSS_FRAMES[id];
-  const art = raidSplashImage(id, true);
-  const vars = `--el:${b.color};--cx:${f.body[0]};--cy:${f.body[1]};--fx:${f.face[0]};--fy:${f.face[1]};--fz:${f.zoom}`;
-  return `<section class="ui-split-stage rh-stage" style="${vars}" aria-label="${esc(b.name)}"><span class="rh-poster">${art}</span><div class="rh-stage-info"><span class="rh-row">${elementTag(b.element)}${stars(b.stars)}</span><b class="rh-stage-name">${esc(b.name)}</b><small class="ui-note rh-stage-line">${esc(bossEpithet(id))}</small><p class="rh-win"><span class="ui-kicker">${esc(t("raid.stage.howToWin"))}</span><b>${esc(bossSignature(id))}</b></p></div></section>`;
+  const art = raidPortraitImage(id, true);
+  const vars = `--el:${b.color};--card-x:${BOSS_FRAMES[id].card * 100}%`;
+  return `<section class="ui-split-stage rh-stage" style="${vars}" aria-label="${esc(bossName(b.id))}"><span class="rh-poster">${art}</span><div class="rh-stage-info"><span class="rh-row">${elementTag(b.element)}${stars(b.stars)}</span><b class="rh-stage-name">${esc(bossName(b.id))}</b><small class="ui-note rh-stage-line">${esc(bossEpithet(id))}</small><p class="rh-win"><span class="ui-kicker">${esc(t("raid.stage.howToWin"))}</span><b>${esc(bossSignature(id))}</b></p></div></section>`;
 }
 function seat(s: RaidSeat, i: number) {
   const sub = s.me
@@ -438,7 +437,7 @@ export function raidRewardPreview(
       ? { title: r.name, champion: d.me.character, name: d.me.name }
       : { cosmetic: r.id, champion: d.me.character, stars },
     kicker: t("raid.preview.kicker", {
-      boss: r.boss ? b.name : t("raid.preview.everyBoss"),
+      boss: r.boss ? bossName(b.id) : t("raid.preview.everyBoss"),
     }),
     name: g.name,
     kind: title ? t("raid.preview.title") : facts!.kind,
@@ -482,7 +481,7 @@ export function playHow(view: RaidView, d: RaidData) {
       `<li${revive ? "" : ' class="is-warning"'}>${esc(t(revive ? "raid.playHow.solo.revive" : "raid.solo.noRevive"))}</li>`,
       `<li>${esc(t("raid.playHow.solo.pause"))}</li>`,
     ].join("");
-    return `<section class="rh-how is-solo" data-raid-how="solo"><span class="ui-kicker">${esc(t("raid.play.solo"))}</span><b class="rh-how-title">${esc(t("raid.playHow.solo.title", { boss: b.name }))}</b><ul class="rh-how-rules">${rules}</ul></section>`;
+    return `<section class="rh-how is-solo" data-raid-how="solo"><span class="ui-kicker">${esc(t("raid.play.solo"))}</span><b class="rh-how-title">${esc(t("raid.playHow.solo.title", { boss: bossName(b.id) }))}</b><ul class="rh-how-rules">${rules}</ul></section>`;
   }
   const seats = raidSeats(d);
   const rules = (
@@ -503,33 +502,31 @@ function partyTab(view: RaidView, d: RaidData) {
   const tricks = bossTricks(view.boss);
   return `${playHow(view, d)}
 <p class="ui-note rh-status" role="status">${esc(view.status)}</p>
-<div class="rh-section"><h3 class="ui-h">${esc(t("raid.picks.title"))}</h3><small class="ui-note">${esc(t("raid.picks.note", { boss: b.name }))}</small></div>
+<div class="rh-section"><h3 class="ui-h">${esc(t("raid.picks.title"))}</h3><small class="ui-note">${esc(t("raid.picks.note", { boss: bossName(b.id) }))}</small></div>
 <div class="rh-picks">${tricks.map((x) => `<div class="rh-pick">${fighterChip(x.character, 40)}<span><b>${esc(CHARACTERS[x.character].name)}</b><small class="ui-note">${esc(t("raid.picks.line", { skill: x.skill, text: x.text }))}</small></span></div>`).join("")}</div>
 <div class="rh-section rh-strip-head"><h3 class="ui-h">${esc(t("raid.attacks.title"))}</h3><small class="ui-note">${esc(t("raid.attacks.note"))}</small></div>
-<div class="rh-strip" role="group" aria-label="${esc(t("raid.attacks.label", { boss: b.name }))}">${raidAttacksOf(
+<div class="rh-strip" role="group" aria-label="${esc(t("raid.attacks.label", { boss: bossName(b.id) }))}">${raidAttacksOf(
     view.boss,
   )
     .map(
       (a) =>
-        `<button type="button" class="rh-attack is-mini" data-raid-attack-go="${a}" aria-label="${esc(t("raid.attacks.mini", { name: attackName(a), summary: attackSummary(a) }))}" title="${esc(attackSummary(a))}"><span class="rh-attack-icon" aria-hidden="true">${attackIcon(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b></span></button>`,
+        `<button type="button" class="rh-attack is-mini" data-raid-attack-go="${a}" aria-label="${esc(t("raid.attacks.mini", { name: attackName(a), summary: attackSummary(a) }))}" title="${esc(attackSummary(a))}"><span class="rh-attack-icon" aria-hidden="true">${bossAttackTile(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b></span></button>`,
     )
     .join("")}</div>`;
 }
-/** A boss attack's illustrated icon (every Hub attack has one). */
-const attackIcon = (a: RaidAttack) => bossAttackArt(a) ?? "";
 /** Attacks, like a champion's Skills tab: the picked one large, then a row each. */
 function attacksTab(view: RaidView) {
   const b = RAID_BOSSES[view.boss];
   const pick = shownAttack(view);
   const big = pick
-    ? `<div class="rh-attack-big" aria-live="polite"><span class="rh-attack-art">${attackIcon(pick)}</span><span class="rh-attack-big-text"><b class="ui-h">${esc(attackName(pick))}</b><p class="ui-note">${esc(attackSummary(pick))}</p><p class="rh-attack-tip"><span class="ui-kicker">${esc(t("raid.attacks.howTo"))}</span>${esc(attackTip(pick))}</p></span></div>`
+    ? `<div class="rh-attack-big" aria-live="polite"><span class="rh-attack-art">${bossAttackTile(pick)}</span><span class="rh-attack-big-text"><b class="ui-h">${esc(attackName(pick))}</b><p class="ui-note">${esc(attackSummary(pick))}</p><p class="rh-attack-tip"><span class="ui-kicker">${esc(t("raid.attacks.howTo"))}</span>${esc(attackTip(pick))}</p></span></div>`
     : "";
-  return `${big}<div class="rh-attacks" role="group" aria-label="${esc(t("raid.attacks.label", { boss: b.name }))}">${raidAttacksOf(
+  return `${big}<div class="rh-attacks" role="group" aria-label="${esc(t("raid.attacks.label", { boss: bossName(b.id) }))}">${raidAttacksOf(
     view.boss,
   )
     .map(
       (a) =>
-        `<button type="button" class="rh-attack" data-raid-attack="${a}" aria-pressed="${a === pick}"><span class="rh-attack-icon" aria-hidden="true">${attackIcon(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b><small>${esc(attackSummary(a))}</small></span></button>`,
+        `<button type="button" class="rh-attack" data-raid-attack="${a}" aria-pressed="${a === pick}"><span class="rh-attack-icon" aria-hidden="true">${bossAttackTile(a)}</span><span class="rh-attack-text"><b>${esc(attackName(a))}</b><small>${esc(attackSummary(a))}</small></span></button>`,
     )
     .join("")}</div>`;
 }
@@ -582,7 +579,7 @@ function bossMarkup(view: RaidView, d: RaidData) {
       label,
       selected: view.tab === id,
     })),
-    b.name,
+    bossName(b.id),
     "raid-tab",
   );
   const body = {
@@ -624,8 +621,8 @@ function bossMarkup(view: RaidView, d: RaidData) {
     ),
   );
   // The page's title is the boss's name: a narrow phone has no stage.
-  const head = raidMasthead(view, { title: b.name, middle: tabRow });
-  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(b.name)}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color};--rs:var(--boss)">${head}${stage(view.boss)}<div class="ui-split-main"><div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
+  const head = raidMasthead(view, { title: bossName(b.id), middle: tabRow });
+  return `<section class="ui-panel is-split rh-room" role="dialog" aria-label="${esc(bossName(b.id))}" data-raid-mode="boss" data-raid-boss="${view.boss}" style="--boss:${b.color};--rs:var(--boss)">${head}${stage(view.boss)}<div class="ui-split-main"><div class="ui-panel-body rh-body" data-raid-region="body" data-tab="${view.tab}">${view.tab === "guide" ? "" : `<p class="ui-note rh-lede">${esc(bossBlurb(view.boss))}</p>`}${body}</div>${foot}</div></section>`;
 }
 
 /** The whole screen: the hall, or one boss's page. */

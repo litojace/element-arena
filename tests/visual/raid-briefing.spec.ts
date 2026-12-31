@@ -1,3 +1,4 @@
+import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import { expect, test } from "@playwright/test";
 import {
   box,
@@ -64,8 +65,10 @@ for (const size of [
           .locator(".rc-card.is-briefing")
           .evaluate((el) => ((el as any).__firstDrawn = true));
         await expect(page.locator(".rc-goal")).toBeVisible();
+        // Held for as long as the game itself may hold it: on a slow machine
+        // the load was at 95% when the suite's 20 s ran out (30 Dec 2026).
         await expect(page.locator("#raid-instructions"))
-          .toBeEnabled()
+          .toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS })
           .catch(async (error: Error) => {
             // What still held Start (the ground on show, the load bar's
             // percent), for a failure seen only on CI's renderer.
@@ -111,13 +114,16 @@ for (const size of [
           ".raid-guide-scene image[data-guide-sprite]",
         );
         expect(await sprites.count()).toBeGreaterThan(0);
-        // The pictures are painted off the briefing's render and filled in a
-        // moment later (raid-guide-sprites.ts).
+        // A classic boss's pictures are painted off the briefing's render and
+        // filled in a moment later (raid-guide-sprites.ts); a redesigned one's
+        // ship with the game.
         await expect
           .poll(() =>
             sprites.evaluateAll((images) =>
               images.every((el) =>
-                el.getAttribute("href")?.startsWith("data:image/png"),
+                /^data:image\/png|\.webp(\?|$)/.test(
+                  el.getAttribute("href") ?? "",
+                ),
               ),
             ),
           )

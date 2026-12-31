@@ -1,7 +1,9 @@
+import { POPS_OVER } from "./boss-skills/inkpurr/bodies";
+import { drawnAnew } from "./boss-skills/switch";
+import type { HurtCue } from "./boss-life/hurt";
 import { paintInkpurr } from "./boss-inkpurr-rig";
 import {
   BEAM_SECONDS,
-  BLOB_STAGGER,
   BURST_SECONDS,
   FIZZLE_SECONDS,
   GRAB_SECONDS,
@@ -20,6 +22,7 @@ import {
   pulseWave,
   splitAppear,
   splitBlobs,
+  splitPaths,
   type InkStreak,
   type SplitBlob,
 } from "./raid-inkpurr-fx";
@@ -36,6 +39,7 @@ import {
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { fxFor } from "./fx-engine";
+import { drawDawn } from "./boss-skills/inkpurr/dawn";
 import { smoothstep } from "./animation/fade-curves";
 import { dropAtlas, pieceAtlas, stageOn } from "./raid-piece-stage";
 import {
@@ -53,6 +57,16 @@ import {
   snuffBlend,
   yardPieces,
 } from "./raid-yard-pieces";
+import { keeperHolding } from "./story/keeper-phase";
+import {
+  drawStoryLantern,
+  nightOver,
+} from "./story/keepers/inkpurr-lantern-art";
+import {
+  hidingLooks,
+  meltingCopies,
+  type HidingBody,
+} from "./story/keepers/inkpurr-bodies";
 import {
   drawAscendantInkWarning,
   drawMoonPools,
@@ -97,10 +111,9 @@ class GloomMotion {
   hp = 0;
   phase = 1;
   result: unknown = null;
-  copies = new Map<number, { x: number; y: number }>();
+  copies = new Map<number, { x: number; y: number; fade?: number }>();
   exposed = false;
   seen = new Set<number>();
-  hurtAt = -10;
   splitAt = -10;
   deathAt = -1;
   roarAt = -10;
@@ -207,8 +220,14 @@ export function drawLanternYard(
   paintYard(g, state, reduced, clock, (i) =>
     at ? at(`lantern-${i}`, lanterns[i].y + 30) : g,
   );
-  // Curses: ink wisps circle the raider, one per stack; Haunted glows.
   const low = fxFor(g.scene).density < 0.5;
+  // Chapter 3's Keeper stage: the empty posts, and the lantern to carry.
+  if (r.story && g.scene?.sys?.isActive?.()) {
+    const reach = lanternRadius(r.trait);
+    const yard = { atlas: yardAtlas(g.scene, reach), reach, low };
+    drawStoryLantern(g, state, reduced, clock, yard, at, drawnAt);
+  }
+  // Curses: ink wisps circle the raider, one per stack; Haunted glows.
   for (const raider of state.players) {
     const c = r.curses?.[raider.id];
     if (!c || raider.raidBoss || raider.hp <= 0) continue;
@@ -243,13 +262,6 @@ export function drawLanternYard(
         spin + (s * Math.PI * 2) / Math.max(1, stacks),
         reduced,
         low,
-      );
-    // Stack pips over the head: three makes Haunted.
-    for (let s = 0; s < GLOOMSHADE.curse.haunted; s++)
-      g.fillStyle(s < stacks ? CURSE : 0x0c1b32, 0.95).fillCircle(
-        p.x - 14 + s * 14,
-        p.y - 112,
-        5,
       );
     // How close is too close: the spread range, in a party.
     if (r.partySize > 1 && !haunted)
@@ -343,11 +355,17 @@ function paintYard(
   const na = nightAlpha(out, lanterns.length);
   const flickerT = reduced ? 0 : clock;
 
-  // Out lanterns leave a pool of dark where their light was.
-  for (const l of lanterns)
-    if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 });
-  // The night at the edges: eight frames of one texture, the middle empty.
-  for (const s of nightSlices()) floor.slice(A, s.name, s.x, s.y, s.w, s.h, na);
+  // A story's own night covers the whole yard: on Low it is the only one, a
+  // flat layer in place of this one's (docs/network-performance.md).
+  const own = low ? 1 - nightOver(g, clock) : 1;
+  if (own > 0) {
+    // Out lanterns leave a pool of dark where their light was.
+    for (const l of lanterns)
+      if (!l.lit) floor.put(A, `dark${reach}`, l.x, l.y, { alpha: 0.9 * own });
+    // The night at the edges: eight frames of one texture, the middle empty.
+    for (const s of nightSlices())
+      floor.slice(A, s.name, s.x, s.y, s.w, s.h, na * own);
+  }
   // Mist drifting along the hedges, thicker as lanterns go out.
   if (!low)
     for (const b of mistBanks(clock, reduced))
@@ -386,8 +404,9 @@ function paintYard(
   // Lightning Rod's patches of light: cool white, fading out.
   for (const b of r.lights ?? []) {
     const left = b.until - t;
-    // (Nightfall's lingering pools: ascendant-inkpurr-art.ts.)
-    if (left <= 0 || b.moon) continue;
+    // (Nightfall's lingering pools: ascendant-inkpurr-art.ts; the story's
+    // lantern: inkpurr-lantern-art.ts.)
+    if (left <= 0 || b.moon || b.carried) continue;
     const fade = Math.min(1, left / 0.6);
     const pop = reduced
       ? 1
@@ -444,6 +463,8 @@ function paintYard(
           sx: s.scale,
           rot: s.rot,
         });
+      // (In a story Keeper's phase they stay out: nothing to hit.)
+      if (keeperHolding(r)) continue;
       post.put(A, "plate", x, y - 84);
       for (let h = 0; h < GLOOMSHADE.relightHits; h++) {
         const spot = pipSpot(x, y, h);
@@ -601,16 +622,17 @@ export function drawGloomshadeWarning(
           h - 6,
         );
         // Ink hands rising out of the stone (raid-inkpurr-fx.ts).
-        handsOnTile(
-          g,
-          (c + 0.5) * tw,
-          (rr + 0.5) * th + 30,
-          Math.min(1, progress * 1.3),
-          t,
-          c * 3 + rr,
-          reduced,
-          low,
-        );
+        if (!drawnAnew(state.raid!))
+          handsOnTile(
+            g,
+            (c + 0.5) * tw,
+            (rr + 0.5) * th + 30,
+            Math.min(1, progress * 1.3),
+            t,
+            c * 3 + rr,
+            reduced,
+            low,
+          );
       }
     if (shifting) {
       // A turn-around arrow in the corner: this board will flip.
@@ -655,18 +677,20 @@ export function drawGloomshadeWarning(
       )
       .strokePath();
     // the little ink ghost coming down on them (beside the name tag)
-    inkGhost(
-      g,
-      x + 52,
-      y - 56 - (1 - progress) * 50,
-      1.4,
-      0.5 + progress * 0.5,
-      0,
-      low,
-    );
+    if (!drawnAnew(state.raid!))
+      inkGhost(
+        g,
+        x + 52,
+        y - 56 - (1 - progress) * 50,
+        1.4,
+        0.5 + progress * 0.5,
+        0,
+        low,
+      );
     return true;
   }
   if (w.kind === "split") {
+    if (drawnAnew(state.raid!)) return true;
     // It shivers apart: rings spinning out from it.
     for (let k = 0; k < 3; k++) {
       const a = (reduced ? 0 : t * 4) + (k * Math.PI * 2) / 3;
@@ -718,6 +742,8 @@ export function drawGloomshade(
   reduced: boolean,
   clock: number,
   at?: LayerAt,
+  /** Where the player's own fighter is drawn. */
+  me?: { x: number; y: number },
 ): RaidBossCue[] {
   const r = state.raid!;
   const boss = state.players.find((p) => p.raidBoss);
@@ -751,35 +777,36 @@ export function drawGloomshade(
       cues.push("roar");
     }
   if (m.seen.size > 200) m.seen = new Set(r.warnings.map((w) => w.id));
-  const low = fxFor(g.scene).density < 0.5;
+  const low = fxFor(g.scene).density < 0.5,
+    anew = drawnAnew(state.raid!);
   // New copies: a split. The ink of every body before it (all alike)
   // divides into glossy blobs that arc out to every spot, the real one's
   // included, and each body pops up where its blob lands. Blobs leave in
   // order across the yard, never in an order that singles the real one out.
-  const now = new Map((r.decoys ?? []).map((d) => [d.id, { x: d.x, y: d.y }]));
-  const fresh = [...now.keys()].filter((id) => !m!.copies.has(id));
+  // (A story phase's copy that fades in is no split, nor a pop as it fades out.)
+  const now = new Map(
+    (r.decoys ?? []).map((d) => [d.id, { x: d.x, y: d.y, fade: d.fade }]),
+  );
+  const fresh = [...now].filter(
+    ([id, d]) => d.fade === undefined && !m!.copies.has(id),
+  );
   const split = fresh.length > 0 && live;
   if (split) {
     m.splitAt = m.time;
     cues.push("slam");
-    const before = [m.last ?? { x: boss.x, y: boss.y }, ...m.copies.values()]
-      .map((b) => ({ x: b.x, y: b.y }))
-      .sort((a, b) => a.x - b.x);
-    const spots = [
-      { id: 0, x: boss.x, y: boss.y },
-      ...(r.decoys ?? []).map((d) => ({ id: d.id, x: d.x, y: d.y })),
-    ].sort((a, b) => a.x - b.x);
-    m.popDelay = new Map(spots.map((s, k) => [s.id, k * BLOB_STAGGER]));
-    m.blobs = spots.map((s, k) => {
-      const f = before[k % before.length];
-      return {
-        from: { x: f.x, y: f.y - 70 },
-        to: { x: s.x, y: s.y },
-        delay: k * BLOB_STAGGER,
-        arc: 120 + k * 20,
-      };
-    });
-    for (const f of before) m.puff(f.x, f.y - 30, low ? 8 : 14, CURSE, reduced);
+    const before = [m.last ?? { x: boss.x, y: boss.y }, ...m.copies.values()],
+      paths = splitPaths(before, [
+        { id: 0, x: boss.x, y: boss.y },
+        ...(r.decoys ?? []),
+      ]);
+    m.popDelay = new Map(paths.map((p) => [p.id, p.delay]));
+    m.blobs = paths.map((p) => ({
+      ...p,
+      from: { x: p.from.x, y: p.from.y - 70 },
+    }));
+    if (!anew)
+      for (const f of before)
+        m.puff(f.x, f.y - 30, low ? 8 : 14, CURSE, reduced);
   }
   // Found: the copies vanish in a gold burst. A copy popped by a hit (or a
   // split's old copies) bursts into violet motes.
@@ -788,40 +815,42 @@ export function drawGloomshade(
   const found = exposed && !m.exposed && live;
   if (found) {
     cues.push("crash");
-    m.bursts.push({ x: boss.x, y: boss.y - 60, t0: m.time, size: 1.4 });
+    if (!anew)
+      m.bursts.push({ x: boss.x, y: boss.y - 60, t0: m.time, size: 1.4 });
   }
   for (const [id, c] of m.copies)
-    if (!now.has(id) && live && !split)
+    if (!now.has(id) && live && !split && !anew)
       if (found) {
         m.bursts.push({ x: c.x, y: c.y - 40, t0: m.time, size: 1 });
         m.puff(c.x, c.y - 40, low ? 6 : 12, MOON, reduced);
-      } else m.puff(c.x, c.y - 30, 12, 0x9c7bff, reduced);
+      } else if ((c.fade ?? 1) > POPS_OVER)
+        m.puff(c.x, c.y - 30, 12, 0x9c7bff, reduced);
   m.copies = now;
   m.exposed = exposed;
   if (boss.hp < m.hp && boss.hp > 0) {
-    m.hurtAt = m.time;
     cues.push(exposed || r.staggerUntil > state.time ? "core" : "chip");
   }
   if (r.phase > m.phase && live) {
     cues.push("awaken");
     m.roarAt = m.time;
   }
-  const dead = r.result === "victory";
+  // A story's Keeper is never beaten down: it stays, curled up by its post.
+  const dead = r.result === "victory" && !keeperHolding(r);
   if (dead && m.deathAt < 0) {
     m.deathAt = m.time;
     cues.push("fall");
-    m.puff(boss.x, boss.y - 40, 30, LAMP_HOT, reduced, 120);
+    if (!anew) m.puff(boss.x, boss.y - 40, 30, LAMP_HOT, reduced, 120);
   }
   m.hp = boss.hp;
   m.phase = r.phase;
   m.result = r.result;
 
-  const life = bossLife(g, state, boss, clock, reduced);
+  const life = bossLife(g, state, boss, clock, reduced),
+    { hurt } = life;
   const t = m.time;
   const motion = reduced ? 0 : 1;
   const revealed = (r.revealUntil ?? 0) > state.time;
   const stagger = r.staggerUntil > state.time;
-  const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
   // dawn: it melts into its puddle, and the puddle fades (the pose times both)
   const fade = dead ? (reduced ? 1 : Math.min(1, (t - m.deathAt) / 3.4)) : 0;
   // The attack being wound up (its warning) and the last one cast: every
@@ -834,14 +863,16 @@ export function drawGloomshade(
   );
   const cast = life.action.casts[life.action.casts.length - 1];
   // Copies first, so the real one draws on top where they overlap.
-  const bodies = [
-    ...(r.decoys ?? []).map((d) => ({ x: d.x, y: d.y, real: false, id: d.id })),
+  const bodies: HidingBody[] = [
+    ...(r.decoys ?? []).map((d) => ({ ...d, real: false })),
+    ...meltingCopies(g, state, clock),
     { x: boss.x, y: boss.y, real: true, id: 0 },
   ];
+  const hiding = hidingLooks(g, state, bodies, clock, reduced, me);
   // Inkpurr's ink lunges (raid-inkpurr-fx.ts): each lane is followed while it
   // is warned; when it lands, an ink streak races down it and leaves a splat.
   const ids = new Set(r.warnings.map((w) => w.id));
-  for (const w of r.warnings)
+  for (const w of anew ? [] : r.warnings)
     if (w.kind === "lunge")
       m.lunges.set(w.id, {
         x: w.x,
@@ -919,12 +950,18 @@ export function drawGloomshade(
   const gems: { x: number; y: number }[] = [];
   for (const b of bodies) {
     const shake = b.real ? Math.sin(hurt * Math.PI * 3) * hurt * 6 * motion : 0;
+    const appear = splitAppear(
+      t - m.splitAt,
+      m.popDelay.get(b.id) ?? 0,
+      reduced,
+    );
+    const hides = hiding?.get(b.id);
     // Each body (the real one and every copy) sorts with the raiders.
     const placed = shade(at ? at(`shade-${b.id}`, b.y + 12) : g, {
       key: `shade-${b.id}`,
       x: b.x + shake,
       y: b.y,
-      angle: boss.angle,
+      angle: life.angle,
       clock: t + b.id * 0.37,
       phase: r.phase,
       reduced,
@@ -941,18 +978,20 @@ export function drawGloomshade(
       // Hollow trait: the real one's shadow is fainter.
       shadowAlpha: r.trait === "hollow" ? 0.22 : 0.4,
       flicker: b.real && !reduced,
-      alpha:
-        splitAppear(t - m.splitAt, m.popDelay.get(b.id) ?? 0, reduced) *
-        (b.real ? 1 : 1 - fade),
+      alpha: appear * (b.real ? 1 : 1 - fade),
       // a copy is drawn exactly alike, minus the idle drips
       cheap: !b.real,
+      crowd: bodies.length > 1,
       hurt: b.real ? hurt : 0,
+      hurtFace: b.real && life.hurtFace,
       gilded: !!r.gilded,
       ascendant: r.variant === "ascendant",
       stagger: b.real && stagger,
       exposed: b.real && exposed,
       dead: b.real && dead,
       deadAge: dead ? t - m.deathAt : 0,
+      ...hides,
+      ...(hides && { alpha: appear * hides.alpha! }),
     });
     if (b.real && placed) m.paw = placed.paw;
     if (placed) gems.push(placed.gem);
@@ -964,9 +1003,9 @@ export function drawGloomshade(
   // In the air, in front of everyone: the split's blobs, the curse's beam
   // from every body's gem alike, and the found bursts.
   const air = at ? at("ink-air", 1000) : g;
-  splitBlobs(air, m.blobs, t - m.splitAt, reduced, low);
+  if (!anew) splitBlobs(air, m.blobs, t - m.splitAt, reduced, low);
   for (const w of r.warnings) {
-    if (w.kind !== "curse") continue;
+    if (w.kind !== "curse" || anew) continue;
     const target = state.players.find((p) => p.id === w.targetId && p.hp > 0);
     const age = state.time - (w.startedAt ?? w.at - 1);
     if (!target || age < 0 || age > BEAM_SECONDS) continue;
@@ -1033,10 +1072,7 @@ export function drawGloomshade(
       d.size * (1 - d.age / d.life / 2),
     );
   }
-  if (dead) {
-    // Dawn: a warm glow rises where it faded.
-    g.fillStyle(LAMP, 0.18 * fade).fillCircle(boss.x, boss.y - 40, 90 * fade);
-  }
+  if (dead) drawDawn(fxFor(g.scene), boss.x, boss.y, t - m.deathAt);
   return cues;
 }
 
@@ -1053,7 +1089,7 @@ function nearestLight(state: Snapshot, x: number, y: number) {
   )[0];
 }
 
-interface ShadeLook {
+interface ShadeLook extends HurtCue {
   key: string;
   /** The floor under the body. */
   x: number;
@@ -1071,8 +1107,8 @@ interface ShadeLook {
   shadowAlpha: number;
   flicker: boolean;
   cheap?: boolean;
+  crowd?: boolean;
   alpha: number;
-  hurt: number;
   gilded: boolean;
   ascendant?: boolean;
   stagger: boolean;

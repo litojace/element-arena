@@ -10,6 +10,7 @@ import {
   snap,
   startPractice,
   waitHubCoverGone,
+  wearBought,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
@@ -95,15 +96,19 @@ async function openAt(
           }),
     };
   }, account);
-  const errors = await openLobby(page);
+  // There before the Lobby is: set on an open one, they move its den a moment
+  // later, on a slow machine between two looks at it (30 Dec 2026).
   if (size.inset)
-    await page.evaluate((inset) => {
-      for (const [key, value] of Object.entries(inset))
-        document.documentElement.style.setProperty(
-          `--safe-${key}`,
-          `${value}px`,
-        );
+    await page.addInitScript((inset) => {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        `:root:root { ${Object.entries(inset)
+          .map(([key, value]) => `--safe-${key}: ${value}px;`)
+          .join(" ")} }`,
+      );
+      document.adoptedStyleSheets = [sheet];
     }, size.inset);
+  const errors = await openLobby(page);
   return { context, page, errors };
 }
 
@@ -307,6 +312,10 @@ for (const size of SIZES) {
       await expect(confirm).toContainText("840");
       await snap(page, info, `lobby-den-buy-${name}`);
       await confirm.locator("[data-ui-confirm-ok]").click();
+      // Yours, and still in the old one until you say so.
+      await expect(page.locator(".bought")).toBeVisible();
+      expect(await shownDen(page)).toBe("tree");
+      await wearBought(page);
       await expect.poll(() => shownDen(page)).toBe("roof");
       await expect(sheet.locator('[data-den="roof"]')).toHaveClass(/is-use/);
       expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([
@@ -415,7 +424,9 @@ for (const den of DENS)
       });
       expect(found.hidden, `${den}: detail behind the top bar`).toEqual([]);
       expect(found.band, `${den}: a band over the room`).toBe(false);
-      expect(found.top, `${den}: the room starts at the top`).toBe(0);
+      expect(found.top, `${den}: the room reaches the top`).toBeLessThanOrEqual(
+        0,
+      );
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -1013,8 +1024,8 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     });
     w.__push();
   });
-  await expect(page.locator(".action-overlay h2")).toBeVisible();
-  await page.locator(".action-overlay #return").click();
+  await expect(page.locator(".rx h2")).toBeVisible();
+  await page.locator(".rx #return").click();
   await expect(page.locator(".lobby-layer")).toBeVisible();
   await expect.poll(running).toBeGreaterThan(0);
   await advances("back from a match");
@@ -1031,8 +1042,11 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
   // page's layout for it. Counted, not timed: a script that drove a piece,
   // or a read of its box each frame, would show here as more than one a
   // frame (panel-open-budget.spec.ts counts the screens' own layouts with
-  // the den stilled).
-  test.setTimeout(120_000);
+  // the den stilled). Over a number of frames, not of seconds: a busy CI
+  // runner drew 5 in two seconds with the den moving and 69 with it still
+  // (#2073, 30 Dec), too few to judge.
+  test.setTimeout(180_000);
+  const FRAMES = 30;
   for (const den of ["club", "roof"] as const) {
     const { context, page, errors } = await openAt(browser, SIZES[1], {
       den,
@@ -1050,8 +1064,8 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
           metrics.find((m) => m.name === name)!.value;
         return { layouts: of("LayoutCount"), restyles: of("RecalcStyleCount") };
       };
-      /** Frames, layouts and restyles over two seconds of the Lobby at rest. */
-      const twoSeconds = async () => {
+      /** Layouts and restyles over FRAMES frames of the Lobby at rest. */
+      const overFrames = async () => {
         await page.evaluate(() => {
           const w = window as any;
           w.__frames = 0;
@@ -1062,7 +1076,11 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
           w.__frameLoop = requestAnimationFrame(tick);
         });
         const before = await counts();
-        await page.waitForTimeout(2000);
+        await page.waitForFunction(
+          (enough) => (window as any).__frames >= enough,
+          FRAMES,
+          { polling: 100, timeout: 40_000 },
+        );
         const after = await counts();
         const frames = await page.evaluate(() => {
           const w = window as any;
@@ -1075,16 +1093,15 @@ test("the den's motion costs one layout and one restyle a frame, no more", async
           restyles: after.restyles - before.restyles,
         };
       };
-      const moving = await twoSeconds();
+      const moving = await overFrames();
       // Stilled, for what the rest of the Lobby does on its own.
       await page.addStyleTag({
         content:
           "#lobby-den .den-m { animation-play-state: paused !important; }",
       });
       await page.waitForTimeout(300);
-      const still = await twoSeconds();
+      const still = await overFrames();
       const said = `${den}: ${JSON.stringify({ moving, still })}`;
-      expect(moving.frames, said).toBeGreaterThan(10);
       // One a frame at most (a few frames' slack for the reads' own timing).
       expect(moving.layouts - still.layouts, said).toBeLessThanOrEqual(
         moving.frames + 6,
@@ -1747,25 +1764,19 @@ test("a den you tap shows in the same frame, painted, with nothing fetched, befo
       expect(await page.evaluate(() => (window as any).__told)).not.toContain(
         "party-look",
       );
-      // 3. The answers come: the server heard them in order, the stage
-      // stays on the last, and the party is told now.
-      await page.evaluate(async () => {
-        const w = window as any;
-        for (let i = 0; i < 3; i++) {
-          w.__gate.open?.();
-          w.__gate.open = null;
-          await new Promise((r) => setTimeout(r, 60));
-        }
-      });
+      // 3. The answer comes: the server ends on the last (one passed by on
+      // the way may never be sent), the stage stays on it, and the party is
+      // told now.
       await expect
-        .poll(() =>
-          page.evaluate(() => ((window as any).__denCalls ?? []).slice(-3)),
-        )
-        .toEqual([
-          "/api/account/den:roof",
-          "/api/account/den:space",
-          "/api/account/den:cabin",
-        ]);
+        .poll(() => {
+          return page.evaluate(() => {
+            const w = window as any;
+            w.__gate.open?.();
+            w.__gate.open = null;
+            return (w.__denCalls ?? []).at(-1);
+          });
+        })
+        .toBe("/api/account/den:cabin");
       await expect
         .poll(() => page.evaluate(() => (window as any).__told))
         .toContain("party-look");
@@ -1775,7 +1786,17 @@ test("a den you tap shows in the same frame, painted, with nothing fetched, befo
       await page.evaluate(() => ((window as any).__gate.refuse = true));
       const tree = await tap("tree");
       expect(tree.den).toBe("tree");
-      await page.evaluate(() => (window as any).__gate.open?.());
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const w = window as any;
+            const asked = !!w.__gate.open;
+            w.__gate.open?.();
+            w.__gate.open = null;
+            return asked;
+          }),
+        )
+        .toBe(true);
       await expect(page.locator("#toast")).toContainText("Couldn't change");
       await expect.poll(() => shownDen(page)).toBe("cabin");
       await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);

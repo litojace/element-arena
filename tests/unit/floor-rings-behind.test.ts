@@ -6,6 +6,7 @@ import {
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawCollectionAura } from "../../apps/client/src/skins/collection-fx";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 
@@ -40,10 +41,15 @@ function layer(which: Hit["layer"], who: string, hits: Hit[]) {
   return g;
 }
 
-describe("floor rings never cover the champion", () => {
-  it("no skin effect draws a whole floor ellipse in front", () => {
+const champions = Object.keys(CHARACTERS) as CharacterId[];
+
+describe("a whole floor ellipse in front of the champion", () => {
+  // A test for each champion: all in one took 6.8 of its 10 s on a slow
+  // runner (25 Dec), and grows with every scene.
+  it.each(champions)("no skin effect of %s does", (champion) => {
     const hits: Hit[] = [];
     for (const skin of CHAMPION_SKINS) {
+      if (skin.champion !== champion) continue;
       const art = SKIN_ART[skin.id];
       if (!art) continue;
       const front = layer("front", skin.id, hits),
@@ -87,8 +93,9 @@ describe("floor rings never cover the champion", () => {
     expect(hits.filter((h) => h.layer === "front")).toEqual([]);
   });
 
-  it("no Aura draws a whole floor ellipse in front", () => {
-    const hits: Hit[] = [];
+  it("no Aura draws one", () => {
+    const hits: Hit[] = [],
+      frames = 90;
     const auras = [...LOOK_ITEMS, ...REWARD_ITEMS].filter(
       (i) => i.slot === "aura",
     );
@@ -96,12 +103,15 @@ describe("floor rings never cover the champion", () => {
     for (const aura of auras) {
       const behind = layer("behind", aura.id, hits),
         front = layer("front", aura.id, hits);
-      for (let f = 0; f < 90; f++)
+      for (let f = 0; f < frames; f++)
         drawCollectionAura(behind, aura.id, 200, GROUND, f * 100, false, front);
     }
-    expect(hits.filter((h) => h.layer === "behind").length).toBeGreaterThan(
-      200,
-    );
+    // The audit sees the whole ones that are left: a dark disc under an aura
+    // in every frame. The rest are drawn in pieces, and shop-auras.test.ts
+    // holds that none of those hides the feet.
+    expect(
+      hits.filter((h) => h.layer === "behind").length,
+    ).toBeGreaterThanOrEqual(frames);
     expect(hits.filter((h) => h.layer === "front")).toEqual([]);
   });
 });

@@ -237,12 +237,34 @@ for (const { id: lang } of LOCALES)
             portrait: Math.round(
               sum.querySelector(".ui-avatar")!.getBoundingClientRect().left,
             ),
+            // The damage and KOs end before the rating they stand beside.
+            numbersOverRating: (() => {
+              const rating = sum.querySelector(".mh-delta > b");
+              if (!rating) return 0;
+              const range = document.createRange();
+              const ends = [...sum.querySelectorAll(".mh-kda > *")].map(
+                (el) => {
+                  range.selectNodeContents(el);
+                  return range.getBoundingClientRect().right;
+                },
+              );
+              return Math.max(
+                0,
+                Math.ceil(
+                  Math.max(...ends) - rating.getBoundingClientRect().left,
+                ),
+              );
+            })(),
           })),
         );
         expect(
           rows.flatMap((r) => r.cut),
           `${lang} at ${name}`,
         ).toEqual([]);
+        expect(
+          rows.map((r) => r.numbersOverRating),
+          `${lang} at ${name}: damage and KOs over the rating`,
+        ).toEqual(rows.map(() => 0));
         expect(
           new Set(rows.map((r) => r.portrait)).size,
           `${lang} at ${name}: columns of portraits`,

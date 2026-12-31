@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DRAWN_ENTRANCES,
   drawCollectionEntrance,
+  playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
@@ -11,6 +12,7 @@ import {
   LEVEL_ITEMS,
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
+import { drawnSpireItems } from "../../packages/shared/src/spire-items";
 import { recorder } from "./fx-recorder";
 import {
   drawWornBehind,
@@ -41,7 +43,7 @@ describe("entrances that draw", () => {
   it("are the Rainbow, every raid boss's, season's and signature entrance, and only they draw", () => {
     const entrances = [
       ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
-      ...[...LEVEL_ITEMS, ...STORY_ITEMS]
+      ...[...LEVEL_ITEMS, ...STORY_ITEMS, ...drawnSpireItems()]
         .filter((i) => i.slot === "entrance")
         .map((i) => i.id),
       ...raid,
@@ -84,6 +86,18 @@ describe("entrances that draw", () => {
     ).toBe(false);
     expect(r.calls).toEqual([]);
     expect(length).toBeLessThan(2.5);
+  });
+
+  it("Rainbow arrives with its own stars, no ring that others have too", () => {
+    const shapes: string[] = [];
+    playCollectionEntrance(
+      (p) => shapes.push(p.shape),
+      "rainbow-entrance",
+      0,
+      0,
+      1,
+    );
+    expect(shapes).toEqual(Array(12).fill("star"));
   });
 
   it("each draws through its greeting, shows at its still, then stops", () => {

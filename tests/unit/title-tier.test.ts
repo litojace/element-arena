@@ -10,6 +10,7 @@ import { SPIRE_REWARDS } from "../../packages/shared/src/spire";
 import {
   TITLE_TIER_ROWS,
   setStoredTitleTiers,
+  currentTitle,
   titleKnown,
   titleTier,
   titleTierRank,
@@ -122,6 +123,24 @@ it("Mythical is the top of a ladder of skill only: no level, count or lucky drop
   // Nothing the Journey gives (levels are time played) is Mythical.
   for (const r of TITLE_TIER_ROWS.filter((r) => r.source === "journey"))
     expect(r.tier, r.name).not.toBe("mythic");
+});
+
+it("a renamed title is one title, by either name", () => {
+  for (const [old, now] of [
+    ["Wingbreaker", "Wicksnuffer"],
+    ["Lone Phoenix", "Lone Wick"],
+  ]) {
+    expect(currentTitle(old)).toBe(now);
+    expect(currentTitle(now)).toBe(now);
+    expect(titleKnown(old)).toBe(true);
+    expect(titleTier(old), old).toBe(titleTier(now));
+    // One row: the old name isn't a second title.
+    const rows = TITLE_TIER_ROWS.map((r) => r.name);
+    expect(rows).toContain(now);
+    expect(rows).not.toContain(old);
+  }
+  // A hand-made title keeps its name, whatever it is called.
+  expect(currentTitle("constructor")).toBe("constructor");
 });
 
 it("no title, or one made by hand, is Common", () => {

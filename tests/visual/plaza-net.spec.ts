@@ -49,7 +49,7 @@ test("the ball you run into moves at once, ahead of you, on an 80 ms network", a
   for (let i = 0; runs.length < 4 && i < 10; i++) {
     await page.evaluate(() => {
       const w = window as any;
-      const c = [...w.__plazaWorld.copies.values()][0];
+      const c = [...w.__plazaWorld.copies.values()][0].pitch.match;
       w.__bots ??= c.bots.splice(0);
       Object.assign(c.ball, {
         x: 2280,
@@ -84,15 +84,15 @@ test("the ball you run into moves at once, ahead of you, on an 80 ms network", a
               d = Math.hypot(P.x - ball.x, P.y - ball.y);
             step = Math.max(step, Math.hypot(P.x - last.x, P.y - last.y));
             last = { x: P.x, y: P.y };
-            if (touchFrame < 0 && d < 43) {
+            const moved = Math.hypot(ball.x - start.x, ball.y - start.y) > 1;
+            // Contact is exact (BALL_CONTACT, 40 px): a frame drawn at it,
+            // or the frame the ball has already left with.
+            if (touchFrame < 0 && (d <= 40 || moved)) {
               touchAt = t;
               touchFrame = frame;
             }
             if (touchFrame >= 0) gap = Math.min(gap, d);
-            if (
-              touchFrame >= 0 &&
-              Math.hypot(ball.x - start.x, ball.y - start.y) > 6
-            )
+            if (moved)
               return done({
                 frames: frame - touchFrame,
                 ms: t - touchAt,

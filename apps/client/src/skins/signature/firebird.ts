@@ -2,6 +2,16 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { hash, mix, pop, span } from "../fx-timing";
+import { plumage } from "./firebird-body";
+import {
+  between,
+  CREST,
+  FIRE,
+  GOLD,
+  INK,
+  WING,
+  type Tones,
+} from "./firebird-tones";
 import { seasonLook } from "./season";
 import {
   curveAt,
@@ -29,41 +39,6 @@ import type { DrawnVictory } from "./victory";
  */
 const LENGTH = 3;
 const LOOK = seasonLook("ember");
-
-const INK = 0x4a1420;
-const FIRE = {
-  deep: 0xb3261c,
-  base: LOOK.hot,
-  lit: 0xffa02e,
-  core: LOOK.core,
-  white: 0xfff3c4,
-};
-/** Head and neck: gold, so they stand out from the wing behind them. */
-const GOLD = {
-  shade: 0xe58a25,
-  base: 0xffc548,
-  lit: 0xffe9a0,
-  beak: 0xfff3d2,
-  horn: 0xd9a45c,
-  stripe: 0xc93a22,
-};
-/** A feather's tones: its shaded half, the half toward the light, its tip. */
-interface Tones {
-  shade: number;
-  base: number;
-  tip: number;
-}
-/** Wings: deep red at the root of the wing, orange toward its end. */
-const WING = {
-  inner: { shade: 0x7c1420, base: 0xb3261c, tip: 0xf0641e },
-  outer: { shade: 0xa81f1e, base: 0xe2451c, tip: 0xffb63c },
-};
-const CREST: Tones = { shade: 0xe0701f, base: 0xffa02e, tip: 0xffe58a };
-const between = (a: Tones, b: Tones, k: number): Tones => ({
-  shade: mixColour(a.shade, b.shade, k),
-  base: mixColour(a.base, b.base, k),
-  tip: mixColour(a.tip, b.tip, k),
-});
 const COAL = { ink: 0x241722, shade: 0x3a2636, base: 0x5a3b4c, lit: 0x8a5f68 };
 /** The line it stands on, behind the feet. */
 const BACK = -12;
@@ -332,30 +307,34 @@ function head(
   const nod = 1.4 * Math.sin(t * 2.4),
     top = { x: mix(-16, -61, rise), y: mix(-40, -85, rise) + nod },
     neck = [
-      { x: 0, y: -34 },
-      { x: mix(-14, -34, rise), y: -36 },
+      { x: 3, y: -44 },
+      { x: mix(-12, -32, rise), y: -37 },
       { x: mix(-20, -53, rise), y: mix(-40, -49, rise) },
       { x: mix(-14, -48, rise), y: mix(-42, -68, rise) + nod * 0.4 },
       top,
     ],
-    half = (k: number) => mix(12, 5.2, smoothstep(0, 0.8, k)),
+    // Broad where it leaves the breast, slim under the head.
+    half = (k: number) => mix(23, 5.2, smoothstep(0, 0.56, k)),
     n = plain ? 9 : 18,
-    skin = (from: number, to: number) => {
-      // `from` and `to` across it: -1 its throat, 1 its nape.
-      const mid = (v: number, w: number) =>
+    // 0 where it lies level, out of the breast; 1 where it stands up.
+    upright = (k: number) => smoothstep(0.3, 0.6, k),
+    skin = (from: number, to: number, w = (_: number) => 1) => {
+      // `from` and `to` across it: -1 its throat, 1 its nape; `w` narrows the
+      // strip along the neck, toward `from`.
+      const mid = (v: number) =>
         Array.from({ length: n + 1 }, (_, i) => {
           const k = i / n,
             p = curveAt(neck, k),
             q = curveAt(neck, Math.min(1, k + 0.02)),
             b = curveAt(neck, Math.max(0, k - 0.02)),
             l = Math.hypot(q.x - b.x, q.y - b.y) || 1,
-            d = half(k) * v * w;
+            d = half(k) * mix(from, v, w(k));
           return s.at({
             x: p.x - ((q.y - b.y) / l) * d,
             y: p.y + ((q.x - b.x) / l) * d,
           });
         });
-      return [...mid(from, 1), ...mid(to, 1).reverse()];
+      return [...mid(from), ...mid(to).reverse()];
     },
     size = 1.16,
     h = (x: number, y: number) =>
@@ -379,8 +358,13 @@ function head(
     );
   }
   solidShape(g, skin(1, -1), GOLD.base, INK, 1.7 * s.u, a);
-  g.fillStyle(GOLD.shade, a).fillPoints(skin(1, 0.3), true);
-  g.fillStyle(GOLD.lit, a).fillPoints(skin(-0.35, -0.9), true);
+  // Light from above, on the left: its throat where it stands up, its nape
+  // where it lies.
+  const level = (k: number) => 1 - upright(k);
+  g.fillStyle(GOLD.shade, a).fillPoints(skin(1, 0.3, upright), true);
+  g.fillStyle(GOLD.shade, a).fillPoints(skin(-1, -0.3, level), true);
+  g.fillStyle(GOLD.lit, a).fillPoints(skin(-0.9, -0.35, upright), true);
+  g.fillStyle(GOLD.lit, a).fillPoints(skin(0.85, 0.45, level), true);
   // The beak first, slim and a little hooked, then the head over its root.
   solidShape(
     g,
@@ -553,10 +537,9 @@ export const FIREBIRD: DrawnVictory = {
       tail(under, from, Math.min(1, rise), t, solid, plain);
       wing(under, from, 1, open, beat, t, solid, plain);
       wing(under, from, -1, open, beat, t, solid, plain);
-      const chest = from.at({ x: 0, y: -42 });
-      disc(under.fillStyle(INK, solid), chest.x, chest.y, 30 * s.u);
-      disc(under.fillStyle(WING.outer.base, solid), chest.x, chest.y, 28 * s.u);
-      head(under, from, Math.min(1, rise), t, solid, plain);
+      plumage(under, from, t, solid, plain, () =>
+        head(under, from, Math.min(1, rise), t, solid, plain),
+      );
     }
     nest(under, s, t, pop(span(t, 0, 0.22)), a);
     sparks(under, s, t, a, plain);

@@ -26,13 +26,16 @@ import { cosmeticPicture } from "../cosmetic-picture";
 import { fighterAvatar } from "../fighter-art";
 import { framePortrait } from "../portraits";
 import { t } from "../i18n";
+import { licenseLine } from "../legal/terms-page";
 import { menuIcon } from "../menu-icons";
 import { coins } from "../shop-ui";
+import { coinWords } from "../ui/coin-words";
 import { button, esc } from "../ui/components";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { founderOffer, founderState } from "./founder-purchase";
 import { founderPieceDrawn, type FounderPiece } from "./founder-preview";
+import { saveAccountButton } from "./save-account";
 
 /** A piece's name, as the list and its preview button say it. */
 function pieceName(which: FounderPiece) {
@@ -103,11 +106,12 @@ function restoreButton() {
 function noteLine() {
   const { note } = founderState();
   return note
-    ? `<p class="ui-note founder-note" role="status">${esc(note)}</p>`
+    ? `<p class="ui-note founder-note" role="status">${coinWords(note)}</p>`
     : "";
 }
 
-/** Buy (or "Yours!", or why a guest can't yet) and Restore Purchases. */
+/** Buy (or "Yours!", or why a guest can't yet and the way to), and Restore
+ * Purchases. */
 function actions() {
   const s = founderState();
   const { owned, canBuy } = s.status!;
@@ -125,11 +129,15 @@ function actions() {
             attrs: { "data-founder-buy": true },
           },
         )
+      : saveAccountButton("today");
+  const why =
+    owned || canBuy
+      ? ""
       : `<p class="ui-note founder-guest">${esc(t("shop.founder.guest"))}</p>`;
   // Restore Purchases is for a pack bought but not here; once it is yours,
   // "Yours!" says it all (one button fewer).
   const restore = owned ? "" : restoreButton();
-  return `<div class="founder-actions">${restore}${buy}</div>`;
+  return `${why}<div class="founder-actions">${restore}${buy}</div>${canBuy ? licenseLine() : ""}`;
 }
 
 export function founderCard(champion: CharacterId) {

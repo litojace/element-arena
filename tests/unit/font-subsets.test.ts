@@ -25,8 +25,6 @@ const LATIN_ONLY: Record<string, string> = {
   "apps/site/legal.css": "anton archivo",
   // The site is English; a preload only (site.css loads both halves).
   "apps/site/index.html": "anton",
-  // A developer's preview page, not shipped to players.
-  "apps/client/boss-animation-preview.html": "barlow-condensed",
   // Draws only TUSSLE TAILS and CREATURE BATTLES, as paths.
   "scripts/wordmark/build.py": "anton barlow-condensed",
   // Pillow takes one file per font; its Checked font refuses a letter

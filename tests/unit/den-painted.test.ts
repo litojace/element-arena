@@ -22,7 +22,7 @@ describe("the dens' painted pictures", () => {
     ).inputs;
     expect(
       noted,
-      `A den's drawing or painter changed (lobby-dens/dens, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
+      `A den's drawing or painter changed (lobby-dens/dens, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts, tree-roof, ceilings): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
     ).toBe(inputsHash());
   });
 
@@ -58,7 +58,9 @@ describe("the dens' painted pictures", () => {
             e.name === "lobby-dens" ||
             `${dir}/${e.name}`.endsWith("story/comic/scenery/paint") ||
             // The Plaza's painters, build-time only too (plaza-painted.test.ts).
-            `${dir}/${e.name}`.endsWith("plaza/paint")
+            `${dir}/${e.name}`.endsWith("plaza/paint") ||
+            // The fishing close-up's, the same (fishing-scene.test.ts).
+            `${dir}/${e.name}`.endsWith("plaza/fight/paint")
             ? []
             : users(`${dir}/${e.name}`)
           : /\.ts$/.test(e.name) &&

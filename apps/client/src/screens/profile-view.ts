@@ -10,6 +10,8 @@
  * and raid rewards. A guest saves their account here. Share card draws the
  * card as a picture (screens/profile.ts). Every number is the server's.
  */
+import { bossName } from "../raid-words";
+import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
 import { founderState } from "../iap/founder-purchase";
 import {
   CHARACTERS,
@@ -18,7 +20,6 @@ import {
 } from "../../../../packages/shared/src/index";
 import {
   rankColor,
-  NAME_CHANGE_DAYS,
   type NameStatus,
   type Progress,
   type Title,
@@ -27,7 +28,7 @@ import {
   playerLevel,
   type Journey,
 } from "../../../../packages/shared/src/journey";
-import { RIVAL } from "../../../../packages/shared/src/shop";
+import { RIVAL, type Economy } from "../../../../packages/shared/src/shop";
 import {
   RAID_BOSSES,
   RAID_BOSS_ORDER,
@@ -37,39 +38,42 @@ import type {
   RaidLoadout,
   RaidProgress,
 } from "../../../../packages/shared/src/raid";
-import {
-  AVATARS,
-  AVATAR_STYLES,
-  DEFAULT_AVATAR,
-  photoIdOf,
-  type AvatarStyle,
-} from "../../../../packages/shared/src/avatars";
+import type { AvatarStyle } from "../../../../packages/shared/src/avatars";
 import { avatarImage, identityPortrait } from "../portraits";
-import { fighterPortrait } from "../fighter-art";
+import { avatarPicker } from "./avatar-picker";
 import { sortTitles } from "../player-nameplate";
 import { titleTag } from "../title-tag";
 import { raidSplashImage } from "../raid-splash-art";
 import { menuIcon } from "../menu-icons";
 import {
-  avatar,
   bar,
   button,
   emptyState,
   esc,
   panelHead,
   tabs,
-  ring,
   tag,
 } from "../ui/components";
+import { deleteAccountForm } from "./delete-account-form";
 import { mastery } from "./roster-view";
+import { masteryEntries } from "./mastery/mastery-model";
+import { masteryName, type MasteryData } from "./mastery/mastery-parts";
+import { masteryTab } from "./mastery/mastery-tab";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
+import { nameRule } from "./name-change";
 import { seasonState } from "./journey-view";
 import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
-import { t, translated } from "../i18n";
+import { t } from "../i18n";
+import { itemMark, quietMark, type NewMarks } from "../new-marks/marks";
+import { titleItem } from "../new-marks/item-place";
+import { spireBadge } from "../spire/badge";
+import { cardStamps } from "../story/chapter-stamp";
+import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
 
-export interface ProfileData {
+/** `fresh` and `led`: the titles' NEW marks (docs/new-marks.md). */
+export interface ProfileData extends NewMarks {
   name: string;
   /** The equipped title's name and colour (the account's). */
   title: string | null;
@@ -84,17 +88,28 @@ export interface ProfileData {
   /** Your avatar (null: the default), framed as you wear it: a library
    * id or your picture ("photo:<id>"). */
   avatar: string | null;
+  /** Your story friends' hearts by champion (story/friends-met.ts), once
+   * known: who the story has introduced, for the Comic avatars. */
+  friends?: ReadonlyMap<string, number>;
   /** You may use your own picture (an account, 13 and over). */
   canUsePhoto?: boolean;
   look?: RaidLoadout;
+  /** The skin each of your fighters wears (the Mastery tab's pictures). */
+  looks?: MasteryData["looks"];
   clears?: Partial<Record<RaidBossId, number>>;
   journey?: Journey;
   /** null while loading; problem when it couldn't load. */
   progress: Progress | null;
   progressProblem?: string;
   raids: RaidProgress | null;
+  /** Their highest Spire floor (spire/badge.ts); none or 0: no mark. */
+  spireFloor?: number;
+  /** Story mode's chapter stamps, once read (story/load-stamps.ts). */
+  stamps?: ChapterStamp[];
   /** When you can next change your name (null until loaded, or unknown). */
   nameStatus: NameStatus | null;
+  /** Your coins, for a name change's price (undefined until loaded). */
+  coins?: Pick<Economy, "balance" | "unlimitedCoins">;
   /** Players can delete their account here; administrators can't. */
   canDelete: boolean;
   /** Your match history (docs/match-history.md), when it can load. */
@@ -103,10 +118,10 @@ export interface ProfileData {
   canOpen?: (id: string) => boolean;
   /** An opened bot match offers to play that bot again. */
   replay?: boolean;
+  /** Whether a fighter's page can be opened from here (not in the Plaza). */
+  fighterPages?: boolean;
 }
 export interface ProfileView {
-  /** The title being equipped ("" for no title), while the server answers. */
-  equipping: string | null;
   /** The last answer ("Title on." or the server's reason). */
   status: string;
   /** The guest's save-account answer. */
@@ -125,12 +140,12 @@ export interface ProfileView {
   deleteMessage: string;
   /** The tab open (every screen size: one part at a time, no long scroll). */
   tab: ProfileTab;
-  /** The avatar library's style shown. */
-  avatarStyle: AvatarStyle;
-  /** The avatar being saved, while the server answers. */
-  avatarBusy: string | null;
-  /** The last avatar answer. */
-  avatarStatus: string;
+  /** The Mastery tab's fighter whose road is open. */
+  masteryOpen: CharacterId | null;
+  /** Your photo is on its way to the server. */
+  photoBusy: boolean;
+  /** The last avatar answer, said where you tapped. */
+  avatarStatus: { at: AvatarStyle | "photo"; text: string } | null;
 }
 export type ProfileTab =
   "overview" | "matches" | "avatar" | "titles" | "mastery" | "trophies";
@@ -143,7 +158,6 @@ const PROFILE_TABS: ProfileTab[] = [
   "trophies",
 ];
 export const profileView = (): ProfileView => ({
-  equipping: null,
   status: "",
   saveStatus: "",
   renaming: false,
@@ -153,13 +167,10 @@ export const profileView = (): ProfileView => ({
   deleteBusy: false,
   deleteMessage: "",
   tab: "overview",
-  avatarStyle: "soft-3d",
-  avatarBusy: null,
-  avatarStatus: "",
+  masteryOpen: null,
+  photoBusy: false,
+  avatarStatus: null,
 });
-
-/** What a player types to delete their account. */
-export const DELETE_WORD = "DELETE";
 
 /**
  * When you can next change your name: null when you can now (or before the
@@ -215,9 +226,6 @@ export function bestMastery(p: Progress | null) {
       }
     : null;
 }
-/** A mastery tier's name (Bronze…Crystal) in the player's language. */
-export const masteryName = (name: string) =>
-  translated(`players.mastery.tier.${name}`, name);
 /** "Spark II · 1,040", or Unranked with placement matches left. */
 export function rankLine(p: Progress | null) {
   const r = p?.rating;
@@ -293,39 +301,7 @@ export function rivalsMarkup(p: Progress | null) {
 
 /* ------------------------------------------------------------- pieces */
 
-/**
- * The avatar library: every avatar of one style (Soft 3D or Anime 2D), a
- * tap wears it, saved at once (as titles are).
- */
-function avatarPicker(d: ProfileData, view: ProfileView) {
-  const current = d.avatar ?? DEFAULT_AVATAR;
-  const styles = `<div class="ui-seg pf-avatar-styles" role="group" aria-label="${t("players.avatar.style")}">${AVATAR_STYLES.map(
-    (s) =>
-      `<button type="button" aria-pressed="${view.avatarStyle === s.id}" data-profile-avatar-style="${s.id}">${esc(translated(`players.avatar.style.${s.id}`, s.name))}</button>`,
-  ).join("")}</div>`;
-  const tiles = AVATARS.filter((a) => a.style === view.avatarStyle)
-    .map((a) => {
-      const on = a.id === current;
-      const busy = view.avatarBusy === a.id;
-      return `<button type="button" class="pf-avatar${on ? " is-on" : ""}" aria-pressed="${on}" aria-label="${esc(a.name)}" title="${esc(a.name)}" data-profile-avatar="${a.id}"${view.avatarBusy !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${avatarImage(a.id)}</button>`;
-    })
-    .join("");
-  return `${photoRow(d, view)}${styles}<div class="pf-avatars" role="group" aria-labelledby="pf-avatar-h">${tiles}</div><p class="ui-note pf-avatar-status" role="status">${esc(view.avatarStatus)}</p>`;
-}
-
-/**
- * Your own picture: a photo from your device (up to 10 MB, made small on
- * it), worn at once and seen by everyone, so the rules are said here.
- */
-function photoRow(d: ProfileData, view: ProfileView) {
-  const mine = photoIdOf(d.avatar);
-  if (!d.canUsePhoto)
-    return `<p class="ui-note pf-photo-note">${t("players.photo.needAccount")}</p>`;
-  const busy = view.avatarBusy === "photo";
-  return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note">${t("players.photo.note")}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "add-friend", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
-}
-
-/** The card other players see: your avatar, title, name and tags. */
+/** The card other players see: your avatar, title, name, tags and stamps. */
 export function playerCard(d: ProfileData, label = t("players.card.yours")) {
   const level = d.journey ? playerLevel(d.journey.xp).level : null;
   const rank = rankLine(d.progress);
@@ -336,9 +312,10 @@ export function playerCard(d: ProfileData, label = t("players.card.yours")) {
       ? `<span class="ui-tag pf-rank-tag" style="color:${rank.color}">${esc(rank.text)}</span>`
       : "",
     best ? tag(best.text) : "",
+    spireBadge(d.spireFloor),
     honorTag(d.progress),
   ].join("");
-  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}"><span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
+  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}">${cardStamps(d.stamps)}<span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
 }
 
 function tiles(d: ProfileData) {
@@ -361,42 +338,10 @@ function titleChips(d: ProfileData, view: ProfileView) {
   const chip = (t: Title | null) => {
     const id = t?.id ?? "";
     const on = id === current;
-    const busy = view.equipping === id;
     const color = t ? safeColor(t.color) : "var(--ui-dim)";
-    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}${view.equipping !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}</button>`;
+    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}${id ? itemMark(d, titleItem(id)) : ""}</button>`;
   };
   return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : `<p class="ui-note">${t("players.titles.empty")}</p>`}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
-}
-
-function masteryGrid(d: ProfileData) {
-  return `<ul class="pf-mastery">${FIGHTER_IDS.map((id) => {
-    const f = d.progress?.fighters[id];
-    const matches = f?.matches ?? 0;
-    const wins = f?.wins ?? 0;
-    // The tier counts the matches MASTERY_RULE counts (Easy bots don't).
-    const m = mastery(f?.mastery ?? matches);
-    const which = m.tier
-      ? t("players.mastery.of", { tier: masteryName(m.tier.name) })
-      : t("players.mastery.none");
-    const facts = {
-      fighter: CHARACTERS[id].name,
-      mastery: which,
-      played: matches,
-      won: wins,
-    };
-    const label = m.next
-      ? t("players.mastery.labelNext", {
-          ...facts,
-          left: m.next.left,
-          next: masteryName(m.next.name),
-        })
-      : t("players.mastery.label", facts);
-    const letter = m.tier
-      ? translated(`players.mastery.letter.${m.tier.name}`, m.tier.name[0])
-      : "–";
-    const ringLabel = m.tier ? which : t("players.mastery.noneRing");
-    return `<li class="pf-mastery-chip${m.tier ? "" : " is-none"}" style="--el:${elVar(id)}" title="${esc(label)}" aria-label="${esc(label)}">${avatar(fighterPortrait(id), { element: CHARACTERS[id].element, size: 36 })}${ring(m.progress, 100, `<b class="ui-num">${esc(letter)}</b>`, { label: ringLabel, color: m.tier?.color ?? "var(--ui-faint)", size: 26 })}</li>`;
-  }).join("")}</ul>`;
 }
 
 function summaries(d: ProfileData) {
@@ -413,7 +358,7 @@ function summaries(d: ProfileData) {
 function trophies(d: ProfileData) {
   return `<ul class="pf-trophies">${RAID_BOSS_ORDER.map((b: RaidBossId) => {
     const clears = d.raids?.bosses?.[b]?.clears ?? 0;
-    return `<li><button type="button" class="pf-trophy${clears ? "" : " is-none"}" style="--boss:${RAID_BOSSES[b].color}" data-profile-boss="${b}" aria-label="${esc(t(clears === 1 ? "players.trophy.label.one" : "players.trophy.label.other", { boss: RAID_BOSSES[b].name, n: clears }))}">${raidSplashImage(b)}<span class="pf-trophy-name">${esc(RAID_BOSSES[b].name)}</span><b class="ui-num">${num(clears)}</b></button></li>`;
+    return `<li><button type="button" class="pf-trophy${clears ? "" : " is-none"}" style="--boss:${RAID_BOSSES[b].color}" data-profile-boss="${b}" aria-label="${esc(t(clears === 1 ? "players.trophy.label.one" : "players.trophy.label.other", { boss: bossName(b), n: clears }))}">${raidSplashImage(b)}<span class="pf-trophy-name">${esc(bossName(b))}</span><b class="ui-num">${num(clears)}</b></button></li>`;
   }).join("")}</ul>`;
 }
 
@@ -424,7 +369,7 @@ function achievements(d: ProfileData) {
   return `${section(t("players.achievements"), t("players.achievements.note", { earned, total: list.length }), "pf-ach-h")}<ul class="pf-achievements" aria-labelledby="pf-ach-h">${list
     .map(
       (a) =>
-        `<li class="${a.earnedAt ? "is-earned" : ""}"><b>${esc(a.name)}</b><small>${esc(a.description)}</small></li>`,
+        `<li class="${a.earnedAt ? "is-earned" : ""}"><b>${esc(shownBossWords(a.name))}</b><small>${esc(shownBossWords(a.description))}</small></li>`,
     )
     .join("")}</ul>`;
 }
@@ -434,15 +379,15 @@ function saveAccount(view: ProfileView) {
   return `<form class="pf-save" data-profile-save><span class="pf-save-text"><b>${t("players.save.title")}</b><small class="ui-note">${t("players.save.note")}</small></span><span class="pf-save-row"><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="${t("players.save.email")}"><button type="submit" class="ui-btn is-s is-primary">${menuIcon("save")}<span>${t("players.save")}</span></button></span><small class="ui-note pf-save-status" role="status">${esc(view.saveStatus)}</small></form>`;
 }
 
-/** Your name: change it once every 14 days (the server keeps the count). */
+/** Your name: what a change costs and when the next one is (name-change.ts). */
 function nameRow(d: ProfileData, view: ProfileView) {
   const locked = nameLockedFor(d.nameStatus);
   const note = locked
     ? t("players.name.lockedFor", { time: countdownText(locked) })
-    : t("players.name.every", { days: NAME_CHANGE_DAYS });
+    : nameRule(d.nameStatus);
   // The form is always in the markup (hidden when closed), so opening it
   // changes attributes and focus and the typed text stay put.
-  const form = `<form class="pf-name-form" data-profile-name-form${view.renaming ? "" : " hidden"}><input name="name" maxlength="20" required autocomplete="nickname" spellcheck="false" aria-label="${t("players.name.new")}" value="${esc(d.name)}"${view.nameBusy ? " disabled" : ""}>${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.nameBusy, attrs: { "data-profile-name-cancel": true } })}<button type="submit" class="ui-btn is-s is-primary"${view.nameBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("save")}<span>${t("players.save")}</span></button></form>`;
+  const form = `<form class="pf-name-form" data-profile-name-form${view.renaming ? "" : " hidden"}><input name="name" maxlength="20" required autocomplete="nickname" spellcheck="false" aria-label="${t("players.name.new")}" value="${esc(d.name)}"${view.nameBusy ? " disabled" : ""}><div class="ui-actions pf-name-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.nameBusy, attrs: { "data-profile-name-cancel": true } })}<button type="submit" class="ui-btn is-s is-primary"${view.nameBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("save")}<span>${t("players.save")}</span></button></div></form>`;
   return `${section(t("players.name"), note, "pf-name-h")}<div class="pf-name" aria-labelledby="pf-name-h"><div class="pf-name-row"${view.renaming ? " hidden" : ""}><b class="pf-name-now">${esc(d.name)}</b><small class="ui-note pf-name-note" aria-hidden="true">${esc(note)}</small>${button(t("players.name.change"), { icon: "edit", size: "s", disabled: !!locked, attrs: { "data-profile-rename": true, title: locked ? note : undefined } })}</div>${form}<p class="ui-note pf-name-message" role="status">${esc(view.nameMessage)}</p></div>`;
 }
 
@@ -455,20 +400,27 @@ function deleteRow(d: ProfileData, view: ProfileView) {
   const what = d.guest
     ? t("players.delete.guest")
     : t("players.delete.account");
-  // A store purchase goes with the account: said before it is typed away.
-  const lost = founderState().status?.owned
-    ? `<p class="ui-note pf-delete-purchases" role="alert">${esc(t("players.delete.purchases"))}</p>`
-    : "";
-  const form = `<form class="pf-delete-form" data-profile-delete-form${view.deleting ? "" : " hidden"}><p class="ui-note">${esc(what)}</p>${lost}<label class="pf-delete-label"><span>${t("players.delete.type", { word: `<b>${DELETE_WORD}</b>` })}</span><input name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("players.delete.type", { word: DELETE_WORD })}"${view.deleteBusy ? " disabled" : ""}></label><span class="pf-delete-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.deleteBusy, attrs: { "data-profile-delete-cancel": true } })}<button type="submit" class="ui-btn is-s is-danger"${view.deleteBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("trash")}<span>${t("players.delete.forever")}</span></button></span></form>`;
+  const form = deleteAccountForm({
+    what,
+    purchases: !!founderState().status?.owned,
+    open: view.deleting,
+    busy: view.deleteBusy,
+  });
   return `${section(t("players.delete"), t("players.delete.note"), "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button(t("players.delete"), { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
 }
+
+const masteryData = (d: ProfileData, view: ProfileView): MasteryData => ({
+  entries: masteryEntries(d.progress),
+  lobbyFighter: d.fighter,
+  looks: d.looks,
+  open: view.masteryOpen,
+  pages: !!d.fighterPages,
+});
 
 function main(d: ProfileData, view: ProfileView) {
   if (!d.progress && d.progressProblem)
     return `${tiles(d)}${emptyState(t("players.records.problem"), d.progressProblem, button(t("players.retry"), { icon: "again", size: "s", attrs: { "data-profile-retry": true } }))}${deleteRow(d, view)}`;
   const titles = `${section(t("players.titles.title"), t("players.titles.note"), "pf-titles-h")}${titleChips(d, view)}`;
-  const avatars = `${section(t("players.avatar"), t("players.avatar.note"), "pf-avatar-h")}${avatarPicker(d, view)}`;
-  const mastery = `${section(t("players.mastery"), t("players.mastery.note"), "pf-mastery-h")}${masteryGrid(d)}`;
   const trophy = `${section(t("players.trophies"), t("players.trophies.note"), "pf-trophy-h")}${trophies(d)}${achievements(d)}`;
   const who = `<p class="ui-note pf-who">${esc(d.role)}${d.email ? ` · ${esc(d.email)}` : ""}</p>`;
   const overview = `${tiles(d)}${d.guest ? saveAccount(view) : ""}${nameRow(d, view)}`;
@@ -484,9 +436,9 @@ function main(d: ProfileData, view: ProfileView) {
     // Who you are and Delete account share one line.
     overview: `${overview}${summaries(d)}${rivalsMarkup(d.progress)}<div class="pf-account">${who}${deleteRow(d, view)}</div>`,
     matches,
-    avatar: avatars,
+    avatar: avatarPicker(d, view),
     titles,
-    mastery,
+    mastery: masteryTab(masteryData(d, view)),
     trophies: trophy,
   }[view.tab];
 }
@@ -506,6 +458,10 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
               id,
               label: t(`players.tab.${id}`),
               selected: view.tab === id,
+              mark:
+                id === "titles"
+                  ? quietMark(d, (p) => p.picker === "titles")
+                  : undefined,
             }),
           ),
           t("players.card"),
@@ -513,11 +469,13 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
         )
       : "";
   const body = main(d, view);
+  // The Mastery tab takes the whole panel: the card is on the other tabs.
+  const wide = !!d.progress && view.tab === "mastery";
   // A class, not `.pf-main:has(> .pf-account)`: that rule (with its `> *`)
   // made Chrome re-check it on every style change anywhere in the page,
   // battles included, where the Profile screen sits closed. It cost about
   // 40% of all style recalculation in a duel (25 Nov 2026,
   // docs/network-performance.md "Style recalculation and :has()").
   const account = body.includes('class="pf-account"') ? " has-account" : "";
-  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body">${playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
+  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body${wide ? " is-wide" : ""}">${wide ? "" : playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
 }

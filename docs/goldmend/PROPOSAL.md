@@ -201,7 +201,7 @@ Second batch (briefs only, to draw after the owner judges the direction):
 ### Colour: pastel at 70%, bold amber cracks off the face (owner's choice)
 
 The owner compared three colourings on Lumoth and Terradon
-([colour-abc.webp](redesign/colour-abc.webp)), first chose B (a light glaze,
+(that sheet is in git's history), first chose B (a light glaze,
 "làm đường nứt vàng đậm hơn"), then asked for it lighter ("Lợt hơn") and,
 after [colour-pastel.webp](redesign/colour-pastel.webp), chose the pastel
 (14 Dec, about 4:00 AM PT: "chọn C nhạt màu PASTEL 70% THẤY OK ĐÓ"). Each
@@ -336,8 +336,8 @@ champion bobs, leans, attacks and jumps (owner, 16 Dec: it used to stand
 still at the head's rest point, `headRestY`, #1326 to #1353). A guard keeps its lowest tip above
 the champion's drawn ground (`fx-ground.ts`); at 78% none of the 18 comes
 near it. Earlier places, for the record: 80% at the seal's place, then 88%
-centred on the middle of the head (#1339; sheets in
-[halo-options/](halo-options/)). Before and after:
+centred on the middle of the head (#1339; its sheet is in git's history,
+the 80% round in [halo-options/](halo-options/)). Before and after:
 [halo-options/seal-78/](halo-options/seal-78/).
 
 ## 1. The theme
@@ -358,8 +358,8 @@ set borrows the idea, not a look, and no piece is a figure of any culture.
 | Stage I              | Crest and gorget                                              | Cuirass, heart seal, circlet; no wings                                                                                                                                              |
 | Stage II             | Spiked pauldrons and a tattered cape                          | Feathered angel wings                                                                                                                                                               |
 | Stage III            | A rune seal turning behind the back, and a fan of rune swords | The wings' primaries lit, and a gilded halo turning behind the back (six gold fleurons with element gems, a clean inner band with gold diamonds, the element's light in its spokes) |
-| Entrance             | A void gate opens and seals                                   | Porcelain shards fly in and fit onto the body, the seams flash, the halo blooms behind the back                                                                                     |
-| Victory              | A rune sword falls and plants itself                          | The halo behind the back flares and spins up, with rays and a column of light; gold flakes fall                                                                                     |
+| Entrance             | A void gate rises and opens                                   | A moon jar closes round the champion in pieces, gold mends it, and it breaks open                                                                                                   |
+| Victory              | A greatsword drops and splits a slab                          | A great plate comes together behind the halo, and gold mends it                                                                                                                     |
 | Ultimate (Stage III) | The crest's strike                                            | The element's strike                                                                                                                                                                |
 
 It stays apart from what exists: light against dark, feathers against
@@ -496,8 +496,8 @@ Filmed from the game's own rig, 30 frames a second of game time, in
 | Moment                 | What plays                                                                                                                                                                                                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | At rest                | Stage I: motes of the element's light rise off the cracks. Stage II: a gold ring with the element's studs turns on the floor. Stage III: the gilded halo turns behind the back                                                                                                                                           |
-| Entrance (every stage) | Eight porcelain shards with gold edges fly in and fit onto the body; the seams flash with one shock ring across the floor; the halo blooms behind the back (and stays at Stage III)                                                                                                                                      |
-| Victory (every stage)  | The halo behind the back flares, spinning up, with rays and a column of light; gold flakes fall behind the fighter. The fighter stays solid                                                                                                                                                                              |
+| Entrance (every stage) | The pieces of a moon jar close round the champion, gold runs along the breaks, and it breaks open on a gold-veined moon, clouds and cranes (`mythic-moments/moon-jar.ts`); the halo blooms behind the back (and stays at Stage III)                                                                                      |
+| Victory (every stage)  | The pieces of a great plate come together behind the winner, gold mends them, and it opens like a flower (`mythic-moments/mended-plate.ts`); the halo stays the brightest. The fighter stays solid                                                                                                                       |
 | Ultimate (Stage III)   | A flash of the element on the floor and a thick ring, then the element's strike: Electric six thick bolts in two waves (the peak frame has three standing); Earth six porcelain monoliths bursting up with gold cracks running out; Shadow a crescent blade sweeping round the floor under an eclipse with a gold corona |
 
 Rules they follow:
@@ -713,12 +713,8 @@ III, and passes the same fit test (all 18 champions, both stages):
 | **E** Light         | Feathers of soft gold light, see-through, a glow baked under each (in the picture: no cost a frame) |
 | **F** Double        | Two pairs, the lower one smaller and reaching out under the first                                   |
 
-Pictures, drawn by the game's rig (Voltkit, Duskveil and Shadopus, the
-widest head; Stage II next to Stage III; front, side, back):
-[styles/overview.webp](styles/overview.webp) (every style at battle size),
-[styles/close-up.webp](styles/close-up.webp) (every style close), and one
-sheet per style, [styles/style-A.webp](styles/style-A.webp) to
-[styles/style-F.webp](styles/style-F.webp). Under a wide head the wing's arm
+The sheets of all six are in git's history: the redesign took the angel wings
+off (above), so none of them is in the game. Under a wide head the wing's arm
 now curves and wears a collar of down instead of a straight band (lead's
 review: it read as a ruler across the back). Whichever style the owner
 picks becomes the default (`selectWingStyle`).

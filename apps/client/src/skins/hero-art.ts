@@ -9,9 +9,9 @@ import "./modern-hero";
 
 /**
  * Hero Squad (Epic): each champion wears a body colour chosen
- * for its figure (collection-colours.ts); its hero suit and
- * gear carry the theme (modern-designs.ts, modern-hero.ts), and their glowing
- * pieces light up in play (lume layers). A short star trail on a dash.
+ * for its figure (collection-colours.ts); its hero suit and gear carry the
+ * theme (tailored/hero-squad/), one small steady light on each. A short star
+ * trail on a dash.
  */
 export const HERO_ART: Record<string, SkinArt> = Object.fromEntries(
   (Object.keys(HERO_SQUAD_NAMES) as CharacterId[]).map((id) => [
@@ -24,6 +24,8 @@ export const HERO_ART: Record<string, SkinArt> = Object.fromEntries(
       skill: 0xffd84a,
       // Moon Blink's moon staff replaces its mallet (epic-props.ts).
       ...(id === "astrabun" ? { heldOff: true } : {}),
+      // Tide Guardian's trident is its one weapon, on its back and in its paw.
+      ...(id === "tidefin" ? { heldOffRedesigned: true, onPole: true } : {}),
     } satisfies SkinArt,
   ]),
 );

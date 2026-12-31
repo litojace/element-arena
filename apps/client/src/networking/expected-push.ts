@@ -2,11 +2,11 @@ import {
   CHARACTERS,
   TEAMUP,
   move,
-  type Ability,
   type Fighter,
   type GameEvent,
   type Vec,
 } from "../../../../packages/shared/src/index";
+import { abilityNamed } from "./abilities";
 
 /**
  * The push a snapshot's hits on you were designed to give, so a correction
@@ -26,18 +26,6 @@ import {
  * longer in the snapshot.
  */
 
-const ABILITIES = new Map<string, Ability>(
-  Object.values(CHARACTERS).flatMap((c) =>
-    [c.basic, ...c.skills].map((a) => [a.id, a] as const),
-  ),
-);
-
-/** Does this ability push or pull (or might it: one with no kit here)? */
-export function abilityMoves(abilityId: string): boolean {
-  const ability = ABILITIES.get(abilityId);
-  return ability === undefined || ability.knockback !== 0;
-}
-
 /**
  * `me` is your fighter in the new snapshot, `was` in the one before,
  * `fresh` the events that snapshot brought and `players` everyone in it.
@@ -53,7 +41,7 @@ export function expectedPush(
   for (const e of fresh) {
     if (e.kind !== "hit" || e.target !== me.id || e.abilityId === undefined)
       continue;
-    const ability = ABILITIES.get(e.abilityId);
+    const ability = abilityNamed(e.abilityId);
     if (!ability) return undefined;
     if (ability.knockback === 0) continue;
     if (ability.knockback < 0 || ability.knockbackNear || e.combo)

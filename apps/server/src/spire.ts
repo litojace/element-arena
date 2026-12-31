@@ -48,10 +48,11 @@ import {
   RULES,
   SPARK_TRAIL,
   blocked,
-  maxHealth,
+  fullHealthOf,
   type Ability,
   type Fighter,
   type Input,
+  type Vec,
 } from "../../../packages/shared/src/index.js";
 import {
   ASCENDANT_LUMIWICK,
@@ -68,19 +69,21 @@ import {
 } from "../../../packages/shared/src/raid.js";
 import {
   SPIRE_BASTION_AT,
+  SPIRE_BLESSINGS,
   SPIRE_BUILT_TOP,
   SPIRE_CHOICE_SECONDS,
   SPIRE_ELITE_MECHANICS,
   SPIRE_FLOORS,
+  spireBossShare,
   SPIRE_PARTY,
   SPIRE_SEASON,
   SPIRE_ZONES,
-  spireBlessingOffer,
   spireBlessingValue,
   spireBorrowed,
   spireCatchUpPicks,
   spireCourtCap,
   spireResumeFloor,
+  floorsRoster,
   spireRoster,
   spireScale,
   spireStartCheckpoint,
@@ -101,6 +104,40 @@ import {
   spireEchoSpawnCandidate,
   spireRaiderSpawn,
 } from "../../../packages/shared/src/spire-court.js";
+import {
+  SPIRE_SECOND_TRY_COUNTDOWN,
+  useSecondTry,
+  type SpireFloorLoss,
+} from "../../../packages/shared/src/spire-second-try.js";
+import {
+  floorAfter,
+  floorBeforePlace,
+  floorPlace,
+  floorSetProblem,
+  setFloors,
+  setLimit,
+  setScale,
+  setWaves,
+  type SpireFloorSet,
+  type SpireSetReceipt,
+} from "../../../packages/shared/src/spire-floor-set.js";
+import {
+  kitHeals,
+  spireOffer,
+  spireRaresFor,
+} from "../../../packages/shared/src/spire-offers.js";
+import { PET_RULES } from "../../../packages/shared/src/pets.js";
+import type { SpireFloorRule } from "./spire-floor-rule.js";
+import { SpireRares } from "./spire-rares.js";
+import { raidShapeOf } from "./raid-ai.js";
+import { RunnersSeen, keptOffRunners, runnersOf } from "./spire-runners.js";
+import {
+  drawnDangers,
+  fightClose,
+  keptOutOfDanger,
+  type Danger,
+} from "./spire-stand-in.js";
+import { beamDanger, linkBeamLine } from "./twins-beam-side.js";
 import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
@@ -133,6 +170,8 @@ export interface SpireRun {
   seed: number;
   /** Cleared floors waiting for the server to save them (server.ts drains). */
   pending: SpireFloorReceipt[];
+  /** The same for a floor set's floors, which are no climb progress. */
+  pendingSet: SpireSetReceipt[];
   /** The server checked the party's checkpoints and unlocks. */
   validated: boolean;
 }
@@ -146,6 +185,11 @@ export function blessing(
   return spireBlessingValue(id, arena.spire.state.blessings[p.id]?.[id]);
 }
 
+/** Basic attacks up to this far are close range (px). */
+const CLOSE_RANGE = 300;
+/** Attacks answered by standing (or jumping) clear of what is drawn. */
+const STAND_CLEAR = new Set(["circle", "line", "cone", "ring"]);
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RaidClass = new (...args: any[]) => RaidArena;
 
@@ -158,6 +202,83 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * the play-tests are tuned on Normal stand-ins (raids use FILL_BOT_LEVEL).
      */
     override standInLevel: BotDifficulty = "normal";
+    /** What a stand-in never dashes, charges or leaps into (spire-stand-in.ts). */
+    protected standInDangers(): Danger[] {
+      return drawnDangers(this.raid.warnings);
+    }
+    override botInput(bot: Fighter, input: Input) {
+      const played = super.botInput(bot, input);
+      if (this.ownFloor || bot.echo) return played;
+      const running = this.runnersFor(bot),
+        dangers = [...this.standInDangers(), ...running],
+        step = this.closeStep(bot, dangers),
+        walked = step ? { ...played, dx: step.x, dy: step.y } : played;
+      return keptOutOfDanger(
+        bot,
+        keptOffRunners(
+          bot,
+          this.nearestBoss(bot) ?? bot,
+          this.kit(bot).basic.range * 0.8,
+          walked,
+          running,
+          dangers,
+        ),
+        this.kit(bot).skills,
+        dangers,
+      );
+    }
+    private readonly runnersSeen = new RunnersSeen();
+    /** What still runs after its warning, as far as this stand-in took it in. */
+    private runnersFor(bot: Fighter): Danger[] {
+      const brain = this.bots.get(bot.id);
+      if (!this.bossFloor() || !brain) return [];
+      return this.runnersSeen.by(
+        bot.id,
+        runnersOf(this.raid, this.charging, this.players),
+        () => brain.takesInRunner(this, this.raid.bossId),
+      );
+    }
+    /** The boss's body nearest to `p` (the Twins have two). */
+    private nearestBoss(p: Vec): Fighter | undefined {
+      const away = (q: Vec) => Math.hypot(q.x - p.x, q.y - p.y);
+      return this.players
+        .filter((q) => q.raidBoss && q.hp > 0)
+        .sort((a, b) => away(a) - away(b))[0];
+    }
+    /**
+     * Is every attack of this boss answered by leaving (or jumping) what is
+     * drawn? Then a close-range stand-in fights beside it. The others ask for
+     * more (a light, a rune, a safe pocket), and their own hints know what.
+     */
+    protected fightsBeside = false;
+    /**
+     * A close-range stand-in's own walk at the boss (fightClose), while
+     * nothing but drawn shapes is asked of it. A friend to pick up comes first.
+     */
+    protected closeStep(bot: Fighter, dangers: Danger[]): Vec | undefined {
+      const boss = this.boss(),
+        reach = this.kit(bot).basic.range,
+        live = this.raid.warnings;
+      if (
+        !this.fightsBeside ||
+        !this.bossFloor() ||
+        !boss ||
+        boss.hp <= 0 ||
+        reach > CLOSE_RANGE
+      )
+        return undefined;
+      if (this.heroes().some((p) => p.hp <= 0)) return undefined;
+      if (!live.every((w) => STAND_CLEAR.has(raidShapeOf(w.kind))))
+        return undefined;
+      const lands = Math.min(...live.map((w) => w.at)) - this.time;
+      return fightClose(
+        bot,
+        boss,
+        reach * 0.8,
+        dangers,
+        Math.max(0, lands) * CHARACTERS[bot.character].speed,
+      );
+    }
     private echoSerial = 0;
     /** The floor's waves (a big party has one more). */
     private waveList: SpireEcho[][] = [];
@@ -172,7 +293,16 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     private floorStarted = false;
     private escortsCalled = false;
     private bastionUsed = new Set<string>();
+    /** The rare blessings' effects (spire-rares.ts). */
+    private readonly rares = new SpireRares(
+      this,
+      (id) => this.spire.state.blessings[id],
+    );
+    /** Does the build in this seat know the rare blessings? (The server's to say.) */
+    raresKnown: (id: string) => boolean = () => true;
     private wasStaggered = false;
+    /** This floor is lost, and why: settled at the end of the tick (settleLoss). */
+    private lost?: SpireFloorLoss;
     /** The last floor whose blessing cards were dealt this climb. */
     private dealt = 0;
     /** The server started this climb at the checkpoint past the elite. */
@@ -197,7 +327,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         wave: 0,
         waves: 0,
         echoesLeft: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
         spawns: [],
         blessings: {},
         offers: {},
@@ -211,6 +341,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         runId: randomUUID(),
         seed: 1,
         pending: [],
+        pendingSet: [],
         validated: false,
       };
       this.raid.spire = state;
@@ -230,9 +361,21 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     /** The waves a party of this size fights on a floor of this room. */
     protected floorWaves(floor: number, partySize: number): SpireEcho[][] {
-      return this.ownFloor?.floor === floor
-        ? this.ownFloor.def.waves.map((w) => [...w])
+      if (this.ownFloor?.floor === floor)
+        return this.ownFloor.def.waves.map((w) => [...w]);
+      return this.floorSet
+        ? setWaves(this.floorSet, floor, partySize)
         : spireWaves(floor, partySize);
+    }
+    /**
+     * Every champion whose Echo may come in this room: clients load them
+     * all behind the loading screen (scene-draw.ts, `sceneLooks`).
+     */
+    private echoRoster(): SpireState["roster"] {
+      if (this.ownFloor) return floorsRoster([this.ownFloor.def]);
+      return this.floorSet
+        ? floorsRoster(setFloors(this.floorSet))
+        : spireRoster(this.zone);
     }
     /**
      * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
@@ -241,7 +384,46 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      */
     playOwnFloor(floor: number, def: SpireFloor) {
       this.ownFloor = { floor, def };
+      this.spire.state.roster = this.echoRoster();
       this.configureSpire({ startFloor: floor, ceiling: floor });
+    }
+    /** The floors this room plays instead of a climb, and their rule. */
+    private floorSet?: SpireFloorSet;
+    private floorRule?: SpireFloorRule;
+    /**
+     * Play a floor set (spire-floor-set.ts) with its rule's effects, instead
+     * of the zone's climb. Cleared floors wait in `spire.pendingSet`.
+     */
+    playFloorSet(set: SpireFloorSet, rule?: SpireFloorRule) {
+      const problem = floorSetProblem(set, this.zone);
+      if (problem) throw new Error(problem);
+      this.floorSet = set;
+      this.floorRule = rule;
+      const s = this.spire.state;
+      s.roster = this.echoRoster();
+      s.startFloor = s.floor = set.floors[0];
+      s.ceiling = set.floors[set.floors.length - 1];
+      s.set = this.freshSet();
+      s.problem = undefined;
+      this.spire.validated = true;
+    }
+    private freshSet(): SpireState["set"] {
+      const set = this.floorSet;
+      return (
+        set && {
+          id: set.id,
+          floors: [...set.floors],
+          rule: set.rule,
+          difficulty: set.difficulty,
+          extraWave: set.extraWave,
+          cleared: 0,
+          saves: [],
+        }
+      );
+    }
+    /** A floor's place in this room's run (its number, in a climb). */
+    private place(floor: number) {
+      return floorPlace(this.floorSet, floor);
     }
     /** The zone's boss floor (or the top that is built). */
     zoneTop() {
@@ -275,10 +457,11 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const s = this.spire.state;
       // A new climb starts from the checkpoint this party has reached (one
       // that is built: after zone 1's boss, floor 1 again).
-      s.startFloor = Math.min(
-        s.ceiling,
-        Math.max(s.startFloor, spireStartCheckpoint(s.best + 1, s.ceiling)),
-      );
+      if (!this.floorSet)
+        s.startFloor = Math.min(
+          s.ceiling,
+          Math.max(s.startFloor, spireStartCheckpoint(s.best + 1, s.ceiling)),
+        );
       s.kind = "wave";
       this.raid.variant = undefined;
       super.start();
@@ -289,11 +472,12 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.spire.runId = randomUUID();
       this.spire.seed = randomSeed();
       this.spire.pending = [];
+      this.spire.pendingSet = [];
       // A climb resumed past the elite picks the skipped floors' cards first.
       const catchUp = this.resumed
         ? spireCatchUpPicks(this.zone, s.startFloor)
         : 0;
-      this.dealt = s.startFloor - catchUp;
+      this.dealt = this.place(s.startFloor) - catchUp;
       Object.assign(s, {
         floor: s.startFloor,
         best: 0,
@@ -302,7 +486,11 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         offers: {},
         saves: [],
         climbSeconds: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
+        // A story stage has its own way to start over.
+        secondTry: this.ownFloor ? undefined : {},
+        set: this.freshSet(),
+        bossLeft: undefined,
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
@@ -350,9 +538,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     /** The captain is drawn bigger (SPIRE_PARTY.eliteScale): so is its hit area. */
     override hitRadius(p: Fighter) {
+      const size = p.echo ? (this.floorRule?.foeSize ?? 1) : 1;
       return p.elite
-        ? RULES.radius * SPIRE_PARTY.eliteScale
-        : super.hitRadius(p);
+        ? RULES.radius * SPIRE_PARTY.eliteScale * size
+        : super.hitRadius(p) * size;
     }
     /**
      * Wave and elite floors are fought on the Spire's court: its floor's
@@ -383,6 +572,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.spawning.clear();
       this.fallenAt.clear();
       this.bastionUsed.clear();
+      this.rares.reset();
+      s.rares = undefined;
       this.queue = [];
       this.waveList = this.floorWaves(floor, Math.max(1, r.partySize));
       this.waveIndex = -1;
@@ -391,6 +582,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.escortsCalled = false;
       this.wasStaggered = false;
       this.selfUsed = false;
+      this.lost = undefined;
       Object.assign(s, {
         floor,
         kind: def?.kind ?? "wave",
@@ -400,7 +592,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         spawns: [],
         clearedAt: undefined,
         eliteId: undefined,
-        limit: spireScale(floor, r.partySize).limit,
+        limit: setLimit(this.floorSet, floor, r.partySize),
       });
       r.elapsed = 0;
       r.bossId = "raid-boss";
@@ -426,7 +618,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       // Everyone stands again, at full health, at the stairs.
       this.heroes().forEach((p, i) => {
         Object.assign(p, {
-          hp: maxHealth(p.character, this.mode),
+          hp: fullHealthOf(p, this.mode),
           ...spireRaiderSpawn(i),
           vx: 0,
           vy: 0,
@@ -442,6 +634,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           immuneUntil: 0,
         });
         this.applyBlessings(p);
+        this.floorRule?.raider?.(p, this);
       });
       if (def?.kind === "boss") this.spawnAscendant();
     }
@@ -466,7 +659,9 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const r = this.raid,
         name = this.zoneDef().ascendant;
       r.gilded = false;
-      r.maxHp = this.bossMaxHp();
+      r.maxHp = Math.round(
+        this.bossMaxHp() * spireBossShare(this.zoneDef().id, r.partySize),
+      );
       super.spawnBoss();
       this.placeAscendant(name);
       r.message = `Floor ${this.spire.state.floor}: ${name} waits at the top.`;
@@ -478,6 +673,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     protected placeAscendant(name: string) {
       const boss = this.boss();
       if (boss) boss.name = name;
+    }
+    /** A floor may hold its first wave (or captain) back; the Spire's never does. */
+    protected floorWaits() {
+      return false;
     }
     /** The first live moment of a floor: the first wave (or the captain) comes. */
     private beginFloor() {
@@ -532,6 +731,16 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         character: echo.character,
       });
     }
+    /** One spot to try for an Echo (spireEchoSpawnCandidate). */
+    protected echoSpot(
+      ...tried: Parameters<typeof spireEchoSpawnCandidate>
+    ): ReturnType<typeof spireEchoSpawnCandidate> {
+      return spireEchoSpawnCandidate(...tried);
+    }
+    /** How bad a start here is beside the Echoes already there (0: fine). */
+    protected spotFault(_spot: Vec, _others: readonly Vec[]) {
+      return 0;
+    }
     /**
      * Where an Echo appears: on the far side by role (front-liners nearer,
      * casters at the back, skirmishers at the top or bottom edge), clear of
@@ -545,11 +754,18 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         ...this.spire.state.spawns,
       ];
       let best = { x: 1250, y: 450 },
-        bestScore = -Infinity;
-      for (let i = 0; i < 24; i++) {
+        bestScore = -Infinity,
+        bestFault = 0;
+      // A few tries; more only while the best still has a fault, every other
+      // one at the back (a caster's spots), whatever its role.
+      for (let i = 0; i < 24 || (bestFault > 0 && i < 240); i++) {
         const j = (k: number) =>
           raidJitter(this.spire.seed, this.serial * 31 + k, i);
-        const { x, y } = spireEchoSpawnCandidate(echo.role, elite, j);
+        const { x, y } = this.echoSpot(
+          i >= 24 && i % 2 ? "caster" : echo.role,
+          elite,
+          j,
+        );
         if (blocked(x, y, RULES.radius + 6)) continue;
         const fromHero = Math.min(
           9999,
@@ -559,13 +775,16 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           9999,
           ...busy.map((p) => Math.hypot(p.x - x, p.y - y)),
         );
+        const fault = this.spotFault({ x, y }, busy);
         const score =
           Math.min(fromHero, 600) +
           Math.min(fromOthers, 160) * 2 -
-          (fromHero < 380 ? 2000 : 0);
+          (fromHero < 380 ? 2000 : 0) -
+          fault;
         if (score > bestScore) {
           bestScore = score;
           best = { x, y };
+          bestFault = fault;
         }
       }
       return best;
@@ -595,11 +814,13 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         angle: Math.atan2(near.y - y, near.x - x),
         ...(echo.elite ? { elite: true } : {}),
       });
+      if (echo.health !== undefined) this.ownHealth(p, echo.health);
+      this.floorRule?.foe?.(p, this);
       this.bots.set(
         id,
         new BotBrain(
           id,
-          echo.level ?? scale.difficulty,
+          echo.level ?? this.floorSet?.level ?? scale.difficulty,
           ((this.spire.seed + this.echoSerial * 7919) % 999983) + 1,
         ),
       );
@@ -673,17 +894,22 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       const s = this.spire.state,
         r = this.raid;
       s.clearedAt = this.time;
-      s.best = Math.max(s.best, s.floor);
-      s.checkpoint = this.nextStart();
       r.warnings = [];
       this.clearAttacks();
+      r.message =
+        s.kind === "boss"
+          ? `${r.name} kneels! Floor ${s.floor} cleared.`
+          : `Floor ${s.floor} cleared! The stairs open.`;
+      if (this.floorSet) return this.setFloorCleared(this.floorSet);
+      s.best = Math.max(s.best, s.floor);
+      s.checkpoint = this.nextStart();
       this.spire.pending.push({
         runId: this.spire.runId,
         season: s.season,
         floor: s.floor,
         startFloor: s.startFloor,
         partySize: r.partySize,
-        seconds: Math.max(0.001, Math.round(s.climbSeconds * 1000) / 1000),
+        seconds: this.runSeconds(),
         blessings: structuredClone(s.blessings),
         // Accounts are filled in by the server (it knows who sits where).
         players: this.heroes().map((p) => ({
@@ -692,23 +918,63 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         })),
       });
       s.saves.push({ floor: s.floor, status: "saving" });
-      r.message =
-        s.kind === "boss"
-          ? `${r.name} kneels! Floor ${s.floor} cleared.`
-          : `Floor ${s.floor} cleared! The stairs open.`;
+    }
+    /** A set's floor is no climb progress: only the set hears of it. */
+    private setFloorCleared(set: SpireFloorSet) {
+      const s = this.spire.state,
+        place = this.place(s.floor);
+      if (s.set) s.set.cleared = place;
+      this.spire.pendingSet.push({
+        runId: this.spire.runId,
+        setId: set.id,
+        difficulty: set.difficulty,
+        place,
+        floor: s.floor,
+        partySize: this.raid.partySize,
+        seconds: this.runSeconds(),
+        players: this.heroes().map(({ id, character }) => ({ id, character })),
+      });
+      s.set?.saves?.push({ place, status: "saving" });
+    }
+    private runSeconds() {
+      return Math.max(
+        0.001,
+        Math.round(this.spire.state.climbSeconds * 1000) / 1000,
+      );
     }
     /** On up: the next floor in this room, or the end of what is built. */
     private nextFloor() {
       const s = this.spire.state;
-      const next = s.floor + 1;
+      const next = floorAfter(this.floorSet, s.floor);
+      // The end of a set. In a climb, the server decided how high this party
+      // may go (each member must have cleared a boss's raid for its floor):
+      // nothing above it.
+      if (next === undefined || (!this.floorSet && next > s.ceiling))
+        return this.finish(true);
       const def = this.floorDef(next);
-      // The server decided how high this party may climb (each member must
-      // have cleared a boss's raid for its floor): nothing above it.
-      if (next > s.ceiling || !def) return this.finish(true);
+      if (!def) return this.finish(true);
       this.setupFloor(next);
       if (def.kind === "boss") return this.briefBoss();
       this.raid.message = `Floor ${next}: ${def.name}`;
       this.offerRaidRites();
+    }
+    /** (A floor already cleared stays cleared: the next one stands everyone up.) */
+    protected override partyFell() {
+      if (this.spire.state.clearedAt === undefined) this.lost = "down";
+    }
+    /** A floor lost this tick: the climb's second try, or the end of it. */
+    private settleLoss() {
+      if (!this.lost || this.raid.result) return;
+      const s = this.spire.state,
+        after = useSecondTry(s.secondTry, s.floor, this.lost);
+      if (!after) return this.finish(false);
+      s.secondTry = after;
+      this.setupFloor(s.floor);
+      if (!this.bossFloor())
+        this.raid.message = `Floor ${s.floor}: ${this.floorDef(s.floor)?.name ?? ""}`;
+      // This floor's cards were dealt: straight to the countdown.
+      this.offerRaidRites();
+      this.deadline = this.time + SPIRE_SECOND_TRY_COUNTDOWN;
     }
     /**
      * Before a boss floor: its briefing (the boss, its new attacks), read
@@ -738,7 +1004,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.raid.offers = {};
       s.offers = {};
       this.clearAttacks();
-      if (this.dealt >= s.floor) {
+      if (this.dealt >= this.place(s.floor)) {
         this.phase = "countdown";
         this.deadline = this.time + RULES.countdown;
         return;
@@ -753,12 +1019,39 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       this.phase = "intermission";
       this.deadline = this.time + SPIRE_CHOICE_SECONDS;
       for (const [seat, p] of this.heroes().entries())
-        s.offers[p.id] = spireBlessingOffer(
-          this.spire.seed,
-          deal,
-          seat,
-          s.blessings[p.id],
-        );
+        s.offers[p.id] = this.dealCards(p, seat);
+    }
+    /** This choice's cards for one climber (spire-offers.ts). */
+    private dealCards(p: Fighter, seat: number) {
+      const owned = this.spire.state.blessings[p.id] ?? {},
+        before = floorBeforePlace(this.floorSet, this.dealt);
+      return spireOffer({
+        seed: this.spire.seed,
+        deal: this.dealt,
+        seat,
+        owned,
+        alone: this.heroes().length === 1,
+        rares: this.raresKnown(p.id)
+          ? spireRaresFor({
+              heal: kitHeals(this.kit(p)) || !!owned.harvest,
+              pet: this.petAwake(p),
+            })
+          : [],
+        allRare:
+          before !== undefined && this.floorDef(before)?.kind === "elite",
+      });
+    }
+    /** Someone is back, maybe on a build that can't show the cards on offer. */
+    dealAgain(id: string) {
+      const s = this.spire.state,
+        heroes = this.heroes(),
+        seat = heroes.findIndex((p) => p.id === id);
+      if (
+        seat >= 0 &&
+        s.offers[id]?.some((b) => SPIRE_BLESSINGS[b].rare) &&
+        !this.raresKnown(id)
+      )
+        s.offers[id] = this.dealCards(heroes[seat], seat);
     }
     override pickRite(id: string, blessingId: string) {
       const s = this.spire.state;
@@ -780,16 +1073,23 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     }
     /** Blessings that live on the fighter (the dash, which prediction reads). */
     private applyBlessings(p: Fighter) {
-      const fleet = blessing(this, p, "fleet");
-      p.dashCd = fleet ? RULES.dashCooldown * (1 - fleet) : undefined;
+      const share =
+        (1 - blessing(this, p, "fleet")) * (this.floorRule?.dash ?? 1);
+      p.dashCd = share === 1 ? undefined : RULES.dashCooldown * share;
     }
     protected override cooldownScale(p: Fighter) {
-      return isRaider(p) ? 1 - blessing(this, p, "focus") : 1;
+      return isRaider(p)
+        ? (1 - blessing(this, p, "focus")) * (this.floorRule?.cooldown ?? 1)
+        : 1;
     }
     override chargeUlt(p: Fighter, amount: number) {
       super.chargeUlt(
         p,
-        isRaider(p) ? amount * (1 + blessing(this, p, "surge")) : amount,
+        isRaider(p)
+          ? amount *
+              (1 + blessing(this, p, "surge")) *
+              (this.floorRule?.ult ?? 1)
+          : amount,
       );
     }
     protected override reviveRate(rescuers: Fighter[]) {
@@ -800,13 +1100,15 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     /** Static Wake: a dash lays a short crackling trail (Spark Trail's own). */
     private layWake(p: Fighter, damage: number) {
       if (this.zones.length >= RULES.maxZones) return;
+      const livewire = this.rares.trail(p),
+        fade = livewire?.fade ?? 1.2;
       const a: Ability = {
         ...SPARK_TRAIL,
         damage,
-        status: undefined,
-        statusDuration: undefined,
+        status: livewire && "slow",
+        statusDuration: livewire?.slow,
         duration: RULES.dashDuration + 0.05,
-        trail: { fade: 1.2 },
+        trail: { fade },
       };
       this.zones.push({
         id: ++this.serial,
@@ -814,13 +1116,30 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         x: p.x,
         y: p.y,
         radius: a.radius,
-        until: this.time + a.duration + 1.2,
+        until: this.time + a.duration + fade,
         nextTick: this.time,
         ability: a,
         color: CHARACTERS.coilemur.color,
         born: this.time,
         points: [{ x: p.x, y: p.y, t: this.time }],
       });
+    }
+
+    // -------------------------------------------------------- Rare blessings
+    override cast(p: Fighter, a: Ability, ex = false) {
+      super.cast(p, a, ex);
+      if (isRaider(p) && p.hp > 0) this.rares.cast(p, a);
+    }
+    override heal(p: Fighter, amount: number, abilityId?: string) {
+      const before = p.hp;
+      super.heal(p, amount, abilityId);
+      if (isRaider(p)) this.rares.spilled(p, amount - (p.hp - before));
+    }
+    protected override soak(target: Fighter, dealt: number) {
+      return isRaider(target) ? this.rares.soak(target, dealt) : dealt;
+    }
+    protected override petScale(p: Fighter) {
+      return this.rares.pet(p);
     }
 
     // ------------------------------------------------------------ Combat
@@ -832,19 +1151,26 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     ) {
       if (target.hp <= 0 || this.phase !== "playing") return;
       const source = this.players.find((p) => p.id === owner);
-      const scale = spireScale(
-        this.spire.state.floor,
-        Math.max(1, this.raid.partySize),
-      );
-      if (source?.echo && isRaider(target))
-        amount *= scale.power * (1 - blessing(this, target, "stoneskin"));
+      const partySize = Math.max(1, this.raid.partySize),
+        scale = spireScale(this.spire.state.floor, partySize),
+        set = setScale(this.floorSet, partySize);
+      if (source?.echo && (isRaider(target) || target.body))
+        amount *=
+          scale.power * set.power * (1 - blessing(this, target, "stoneskin"));
       if (target.echo && source && isRaider(source))
-        amount *= scale.armour * (1 + blessing(this, source, "keen"));
+        amount *=
+          scale.armour *
+          set.armour *
+          (1 + blessing(this, source, "keen")) *
+          this.rares.power(source, ability);
       // The boss floor: the boss's tier sets its numbers; blessings still count.
       if (source?.raidBoss && isRaider(target))
         amount *= 1 - blessing(this, target, "stoneskin");
       if (target.raidBoss && source && isRaider(source))
-        amount *= 1 + blessing(this, source, "keen");
+        amount *=
+          (1 + blessing(this, source, "keen")) *
+          this.rares.power(source, ability);
+      amount = this.floorRule?.damage?.({ target, source, amount }) ?? amount;
       const before = target.hp;
       super.damage(target, amount, owner, ability);
       const dealt = Math.max(0, before - Math.max(0, target.hp));
@@ -857,18 +1183,29 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         // (A raid counts damage to its boss itself.)
         const mine = this.raid.contributions?.[source.id];
         if (mine && target.echo) mine.damage += dealt;
-        const leech = blessing(this, source, "leech");
+        const leech = this.floorRule?.leech ?? 0;
         if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
-        if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
-          this.heal(source, maxHealth(source.character, this.mode) * harvest);
+        if (harvest && before > 0 && target.hp <= 0 && source.hp > 0) {
+          const healed = fullHealthOf(source, this.mode) * harvest;
+          this.heal(source, healed);
+          this.rares.harvested(source, healed);
+        }
+        this.rares.landed(source, target, ability, target.hp <= 0);
       }
+      if (
+        isRaider(target) &&
+        source &&
+        !isRaider(source) &&
+        dealt >= fullHealthOf(target, this.mode) * PET_RULES.minHit
+      )
+        this.rares.hurt(target);
       if (isRaider(target) && target.hp > 0 && dealt > 0) {
         const guard = blessing(this, target, "bastion");
         if (
           guard &&
           !this.bastionUsed.has(target.id) &&
-          target.hp < maxHealth(target.character, this.mode) * SPIRE_BASTION_AT
+          target.hp < fullHealthOf(target, this.mode) * SPIRE_BASTION_AT
         ) {
           this.bastionUsed.add(target.id);
           this.status(target, "shield", guard, target.id);
@@ -910,7 +1247,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       if (
         this.phase === "briefing" &&
         s.kind === "boss" &&
-        s.floor > s.startFloor
+        this.place(s.floor) > this.place(s.startFloor)
       ) {
         this.time += dt;
         if (this.time >= this.deadline) {
@@ -928,26 +1265,34 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       super.tick(dt);
       // One choice done and more owed (a climb resumed past the elite):
       // the next floor's cards instead of the countdown.
-      if (this.phase === "countdown" && this.dealt < s.floor)
+      if (this.phase === "countdown" && this.dealt < this.place(s.floor))
         this.offerRaidRites();
+      if (this.lost) return this.settleLoss();
       if (this.phase !== "playing" || this.raid.result) return;
       s.climbSeconds += dt;
       this.deadline = this.time + Math.max(0, s.limit - this.raid.elapsed);
       for (const p of this.heroes()) {
+        if (p.dashUntil <= (dashes.get(p.id) ?? 0)) continue;
+        this.rares.dash(p);
         const wake = blessing(this, p, "wake");
-        if (wake && p.dashUntil > (dashes.get(p.id) ?? 0))
-          this.layWake(p, wake);
+        if (wake) this.layWake(p, wake);
       }
+      this.rares.step();
+      s.rares = this.rares.shown();
     }
     protected override stepOutcome() {
       const s = this.spire.state,
         r = this.raid;
+      if (this.lost) return;
       // Everyone left: the climb ends (a raid's boss would have ended it).
       if (!this.heroes().length) return this.finish(false);
       if (s.kind === "boss") {
         if (s.clearedAt === undefined) {
           if (this.bossHealth() <= 0) this.floorCleared();
-          else if (r.elapsed >= s.limit) return this.finish(false);
+          else if (r.elapsed >= s.limit) {
+            this.lost = "time";
+            return;
+          }
           // Chapters, as in the raid (its win and loss are the floor's, above).
           else return super.stepOutcome();
         }
@@ -955,7 +1300,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           this.nextFloor();
         return;
       }
-      if (!this.floorStarted) this.beginFloor();
+      if (!this.floorStarted && !this.floorWaits()) this.beginFloor();
       this.stepEchoes();
       const elite = this.boss();
       const staggered = r.staggerUntil > this.time;
@@ -967,10 +1312,21 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       if (s.clearedAt === undefined && this.floorDone()) this.floorCleared();
       if (s.clearedAt !== undefined) {
         if (this.time >= s.clearedAt + SPIRE_PARTY.cleared) this.nextFloor();
-      } else if (r.elapsed >= s.limit) this.finish(false);
+      } else if (r.elapsed >= s.limit) this.lost = "time";
+    }
+    protected override finish(won: boolean) {
+      const s = this.spire.state;
+      if (!this.raid.result && !won && s.kind === "boss")
+        s.bossLeft =
+          Math.round((this.bossHealth() / this.raid.maxHp) * 1000) / 1000;
+      super.finish(won);
     }
     protected override finishMessage(won: boolean) {
       const s = this.spire.state;
+      if (s.set)
+        return won
+          ? `All ${s.set.floors.length} floors cleared!`
+          : `${s.set.cleared} of ${s.set.floors.length} floors cleared.`;
       const from = this.nextStart();
       if (!won)
         return s.kind === "boss"
@@ -991,6 +1347,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
 
 /** Zone 1's climb: Echo floors 1–9 and the Ascendant Cragmuff on floor 10. */
 export class SpireArena extends SpireRules(AscendantCragmuffRules(RaidArena)) {
+  protected override fightsBeside = true;
   constructor(code: string) {
     super(code, "grumblecrag");
   }
@@ -1019,6 +1376,7 @@ export class SpireTideArena extends SpireRules(
 export class SpireGloomArena extends SpireRules(
   AscendantInkpurrRules(GloomshadeArena),
 ) {
+  protected override fightsBeside = true;
   constructor(code: string) {
     super(code, "gloomshade");
   }
@@ -1367,6 +1725,8 @@ export const SPIRE_DIVE_MIN = 160;
 export const SPIRE_DIVE_OVERSHOOT = 150;
 /** A teaching dive (the first two) is shown this much longer (s). */
 export const SPIRE_DIVE_TEACH = 0.6;
+/** A hit on the captain this soon after its dive lands answers the dive (s). */
+const SPIRE_DIVE_ANSWER = 2;
 /** The captain's dive speed down its lane (px/s, Lumiwick's own). */
 export const SPIRE_DIVE_SPEED = 2400;
 /**
@@ -1392,8 +1752,31 @@ export class SpireEmberArena extends SpireRules(
     until: number;
     hit: Set<string>;
   };
+  /** The captain's last landing, and who has hit it since. */
+  private eliteLanding?: { at: number; by: Set<string> };
   constructor(code: string) {
     super(code, "emberwing");
+  }
+  /** A hit on the captain just after it lands answers its dive, once a raider. */
+  override damage(
+    target: Fighter,
+    amount: number,
+    owner: string,
+    ability?: Ability,
+  ) {
+    const before = target.hp;
+    super.damage(target, amount, owner, ability);
+    const landing = this.eliteLanding;
+    if (
+      !landing ||
+      !target.elite ||
+      target.hp >= before ||
+      this.time > landing.at + SPIRE_DIVE_ANSWER ||
+      landing.by.has(owner)
+    )
+      return;
+    landing.by.add(owner);
+    this.answered(owner);
   }
   protected override resetAscendantReads() {
     this.resetLumiReads();
@@ -1572,6 +1955,7 @@ export class SpireEmberArena extends SpireRules(
     this.hitBy = undefined;
     if (t >= 1) {
       this.eliteDive = undefined;
+      this.eliteLanding = { at: this.time, by: new Set() };
       this.event("raid-impact", boss, 0xffa56b, undefined, boss.id);
       this.events[this.events.length - 1].raidRadius = EMBERWING.dive.width;
     }
@@ -1913,6 +2297,11 @@ export class SpireStormArena extends SpireRules(
   protected override worldStep(dt: number, boss: Fighter) {
     if (this.bossFloor()) super.worldStep(dt, boss);
   }
+  /** The twins' burning beam as well: it is no warning any more. */
+  protected override standInDangers() {
+    const beam = beamDanger(linkBeamLine(this.raid, this.beamPosts()));
+    return beam ? [...super.standInDangers(), beam] : super.standInDangers();
+  }
   /**
    * A stand-in's twin-balancing and dodging are the twins' floor's; on the
    * Spire's court it plays like any raider, and answers the captain's mark
@@ -2066,6 +2455,8 @@ export class SpireStormArena extends SpireRules(
         for (const n of [m, ...by])
           if (!n.cancelled) {
             n.cancelled = true;
+            // Beside an ally is the move's own answer; the pad is the way out alone.
+            if (by.length) this.answered(n.playerId);
             this.event("heal", at(n)!, 0x8cead0, 0, n.playerId);
           }
       } else if (!partners.length && !(pad && pad.sign !== m.sign))

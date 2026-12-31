@@ -40,7 +40,8 @@ const SKYWARD = new Set(["wing-dust", "aura-quill", "focus-shot", "full-moon"]);
 const MOON_STAGGER = 20;
 export class EmberwingArena extends RaidArena {
   private floorAt = new Map<string, number>();
-  protected brazierTargets = new Map<string, number>();
+  /** Which brazier each bot lights; null: none, it fights on. */
+  protected brazierTargets = new Map<string, number | null>();
   private ringHits = new Map<number, Set<string>>();
   /** The dive under way turns and comes back at this raider when it ends. */
   private returnPass?: { targetId?: string };
@@ -327,7 +328,7 @@ export class EmberwingArena extends RaidArena {
           p.x,
           p.y,
           E.rain.radius,
-          E.rain.delay + i * 0.18,
+          this.rainDelay() + i * 0.18,
         ).teach = teach;
       }
     } else if (kind === "wing-gust")
@@ -416,7 +417,7 @@ export class EmberwingArena extends RaidArena {
           Math.max(100, Math.min(1500, p.x)),
           Math.max(100, Math.min(800, p.y)),
           E.rain.radius,
-          E.rain.delay + (i ? 0.18 * i : 0),
+          this.rainDelay() + (i ? 0.18 * i : 0),
         ),
         { teach: seen < 2, ...(lighter && !i ? { targetId: lighter.id } : {}) },
       ),
@@ -453,10 +454,14 @@ export class EmberwingArena extends RaidArena {
       { followUp: true, targetId: target.id },
     );
   }
+  /** Does this heat mark still follow whoever carries it? */
+  protected markFollows(_w: RaidWarning): boolean {
+    return true;
+  }
   protected override followWarnings(boss: Fighter) {
     super.followWarnings(boss);
     for (const w of this.raid.warnings)
-      if (w.kind === "heat-mark") {
+      if (w.kind === "heat-mark" && this.markFollows(w)) {
         const p = this.heroes().find((p) => p.id === w.targetId && p.hp > 0);
         if (p) {
           w.x = w.tx = p.x;
@@ -542,6 +547,10 @@ export class EmberwingArena extends RaidArena {
     this.hitBy = undefined;
     this.event("raid-impact", w, 0xffa56b, undefined, boss.id);
     this.events[this.events.length - 1].raidRadius = w.radius;
+  }
+  /** Seconds an ember is drawn before it lands. */
+  protected rainDelay(): number {
+    return E.rain.delay;
   }
   protected override bossStep(dt: number, boss: Fighter) {
     const r = this.raid;
@@ -752,6 +761,10 @@ export class EmberwingArena extends RaidArena {
       return false;
     });
   }
+  /** The story's allies light the braziers it gives them (null: none). */
+  claimBrazier(botId: string, index: number | null) {
+    this.brazierTargets.set(botId, index);
+  }
   protected override botHint(
     bot: Fighter,
     input: Input,
@@ -780,7 +793,7 @@ export class EmberwingArena extends RaidArena {
         Math.abs(Math.hypot(bot.x - ring.x, bot.y - ring.y) - ring.radius) < 100
       )
         input.jump = true;
-    if (r.airborne) {
+    if (r.airborne && this.brazierTargets.get(bot.id) !== null) {
       const unlit = (r.braziers ?? [])
         .map((b, i) => ({ ...b, index: i }))
         .filter((b) => b.litUntil <= this.time);
@@ -790,7 +803,7 @@ export class EmberwingArena extends RaidArena {
       for (const [id, index] of this.brazierTargets)
         if (
           !this.heroes().some((p) => p.id === id && p.hp > 0) ||
-          !unlit.some((b) => b.index === index)
+          (index !== null && !unlit.some((b) => b.index === index))
         )
           this.brazierTargets.delete(id);
       let target = unlit.find(

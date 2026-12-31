@@ -17,6 +17,8 @@ export const COIN_ART =
   `<path d="${COIN_MARK}" transform="translate(12 12) scale(.875) translate(-12 -12)" fill="none" stroke="#7a4a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
 const paths = {
   chat: '<path d="M4 5h16v11H10l-5 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  shield:
+    '<path d="M12 2.5 20 5.6v6.1c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.6Z"/>',
   star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -77,8 +79,14 @@ const paths = {
   "add-friend":
     '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/>',
   admin: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/>',
+  /** Your own photo. */
+  camera:
+    '<path d="M4 7h3.5L9 4.5h6L16.5 7H20a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V8.5A1.5 1.5 0 0 1 4 7Z"/><circle cx="12" cy="13" r="3.8"/>',
   save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  /** A portrait in its ring: a frame. */
+  frame:
+    '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.8" r="2.7"/><path d="M6.9 17.4a5.3 5.3 0 0 1 10.2 0"/>',
   /** A padlock: Lock in, and a room seat's Locked tag. */
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   /** A circle struck through: Block. */
@@ -119,12 +127,20 @@ const paths = {
   // A folded map with a dashed trail: the story mode (story/world/).
   trail:
     '<path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20Z"/><path d="M8.5 4v13.5M15.5 6.5V20" opacity=".45"/><path d="M5.5 15c1.5-2 3-2.5 5-2s3.5-.5 4.5-2.5 2-2.5 3.5-2.5" stroke-dasharray="1.6 2"/>',
+  // A tied box: a story prize still on its way (story/world/prize-tiles.ts).
+  gift: '<path d="M3.5 8h17v4h-17Z"/><path d="M5 12h14v8.5H5Z"/><path d="M12 8v12.5"/><path d="M12 8C9.5 8 7 7.2 7 5.2 7 3 10.8 2.8 12 8Zm0 0c2.5 0 5-.8 5-2.8C17 3 13.2 2.8 12 8Z"/>',
   // An open book: a story comic (story/world/).
   book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/>',
 } as const;
 export type IconName = keyof typeof paths;
+/**
+ * Marks an icon that draws its own rim, so no bare icon's edge or shadow goes
+ * round it as well (themes/poster/tokens.css, "Its own rim").
+ */
+export const ownRim = (name: string) =>
+  name === "coin" ? " data-own-rim" : "";
 export function menuIcon(name: IconName) {
-  return `<svg class="menu-option-icon" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
+  return `<svg class="menu-option-icon" data-icon="${name}"${ownRim(name)} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
 }
 /**
  * A small icon placed before a button's label. It takes the button's text
@@ -132,11 +148,11 @@ export function menuIcon(name: IconName) {
  * laid out as icon + label by CSS (button:has(> .button-icon)).
  */
 export function buttonIcon(name: IconName) {
-  return `<svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
+  return `<svg class="button-icon"${ownRim(name)} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
 }
 /** The coin on its own, sized by the class given (`.ui-coin`: 1em). */
 export const coinIcon = (cls = "ui-coin") =>
-  `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${COIN_ART}</svg>`;
+  `<svg class="${cls}"${ownRim("coin")} viewBox="0 0 24 24" aria-hidden="true" focusable="false">${COIN_ART}</svg>`;
 /** Icon + label, ready to drop inside a <button>. */
 export const iconLabel = (name: IconName, label: string) =>
   `${buttonIcon(name)}<span>${label}</span>`;

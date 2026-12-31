@@ -31,12 +31,15 @@ import {
  */
 export interface JourneyHooks {
   data(): JourneyData;
-  /** Wear a journey reward you own; resolves once the server answered. */
+  /** Wear a journey reward you own: data() has it at once. Resolves once
+   * the server has it, rejects if it refused. */
   equip(item: string): Promise<void>;
   /** The fitting room's Wardrobe. */
   wardrobe(): void;
   /** Start this week's arcade: "arcade-bot", "arcade-duel" or "arcade-teams". */
   play(mode: string): void;
+  /** Ask the server again, after it couldn't answer. */
+  retry(): void;
   onClose?(): void;
 }
 export interface JourneyScreen {
@@ -142,11 +145,9 @@ export function openJourney(
       p.action = {
         label: worn
           ? t("progress.journey.equipped")
-          : view.equipping === id
-            ? t("progress.journey.equipping")
-            : t("progress.journey.equip"),
+          : t("progress.journey.equip"),
         icon: "check",
-        disabled: worn || view.equipping !== null,
+        disabled: worn,
         run: () => equip(id),
       };
     if (view.status && view.selected === id)
@@ -166,20 +167,18 @@ export function openJourney(
       preview.update(itemPreview(previewItem));
   }
   async function equip(item: string) {
-    if (view.equipping) return;
-    view.equipping = item;
     view.status = "";
+    const saving = hooks.equip(item);
     render();
     syncPreview();
     try {
-      await hooks.equip(item);
+      await saving;
     } catch (error) {
       view.status =
         error instanceof Error
           ? error.message
           : t("progress.journey.equipFailed");
     }
-    view.equipping = null;
     render();
     syncPreview();
   }
@@ -202,6 +201,7 @@ export function openJourney(
         preview = openItemPreview(p);
       }
     } else if (d.journeyEquip) void equip(d.journeyEquip);
+    else if (d.journeyRetry !== undefined) hooks.retry();
     else if (d.journeyWardrobe !== undefined) {
       panel.close();
       hooks.wardrobe();

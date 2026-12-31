@@ -74,10 +74,11 @@ it("every boss frame's stars, tier label and thumbnail agree at each tier bounda
         `data-frame-stars="${stars}" data-tier="${expected}"`,
       );
       const tile = body.slice(body.indexOf(`data-ui-item="${item.id}"`));
-      expect(tile).toContain(
-        `${"★".repeat(stars)}${"☆".repeat(5 - stars)} · Boss reward`,
-      );
       expect(tile).toContain(`>${TIER_NAMES[expected]}</span>`);
+      // The stars, once: the row on the picture, not in the words too.
+      expect(tile.match(/★+☆*/g) ?? []).toEqual(
+        stars ? ["★".repeat(stars) + "☆".repeat(5 - stars)] : [],
+      );
     }
   }
 });
@@ -136,12 +137,12 @@ it("reviews your own avatar inside the chosen frame, as everyone sees you", () =
     fitView("wardrobe", "tidefin", { slot: "frame", selected: "conqueror" }),
     {
       ...data(progress(40), e, { skin: "candy-colours" }),
-      avatar: "ea-avatar-007",
+      avatar: "ea-avatar-059",
     },
   ).stage;
   expect(stage).toContain('data-portrait-frame="conqueror"');
   expect(stage).toContain('data-frame-stars="4"');
-  expect(stage).toContain('src="/assets/avatars/ea-avatar-007.webp"');
+  expect(stage).toContain('src="/assets/avatars/ea-avatar-059.webp"');
   // Not the fighter, its skin or its Colors: portraits are avatars now.
   expect(stage).not.toContain("data-fighter");
   expect(stage).not.toContain("tidefin-moontide");

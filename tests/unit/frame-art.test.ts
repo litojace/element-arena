@@ -85,3 +85,45 @@ it("signature-frames.css and its pictures are what its generator writes", () => 
   expect(css("signature-frames.css")).toBe(before);
   expect(pictures()).toEqual(drawn);
 }, 60_000);
+
+// ── The boss frames, star by star (scripts/boss-frames/) ──
+
+it("boss-frames.css and its pictures are what their generator writes", () => {
+  const pictures = () =>
+    readdirSync(FRAMES_DIR)
+      .filter((f) => f.startsWith("boss-"))
+      .map((f) => [f, picture(f)]);
+  const before = css("boss-frames.css");
+  const drawn = pictures();
+  execFileSync("node", ["scripts/boss-frame-art.mjs"]);
+  execFileSync("npx", [
+    "prettier",
+    "--write",
+    "apps/client/src/boss-frames.css",
+  ]);
+  expect(css("boss-frames.css")).toBe(before);
+  expect(pictures()).toEqual(drawn);
+}, 60_000);
+
+it("a frame gets as many part elements as its stylesheet may use", () => {
+  const made = /FRAME_PARTS = (\d+)/.exec(css("cosmetic-fx-preview.ts"))?.[1];
+  const used = /export const PARTS = (\d+)/.exec(
+    readFileSync("scripts/boss-frames/css.mjs", "utf8"),
+  )?.[1];
+  expect(made).toBeDefined();
+  expect(made).toBe(used);
+});
+
+// Small portraits move by the compositor alone, and never during a fight.
+it("boss frames move by transform and opacity only, never in a fight", () => {
+  const text = css("boss-frames.css");
+  const keyframes = [...text.matchAll(/@keyframes [\w-]+ \{(.*?)\n\}/gs)];
+  expect(keyframes.length).toBeGreaterThan(5);
+  for (const [, body] of keyframes)
+    for (const [, property] of body.matchAll(/^\s+([\w-]+):/gm))
+      expect(["transform", "opacity", "translate"]).toContain(property);
+  const moving = [...text.matchAll(/([^{}]+)\{[^{}]*\banimation: (?!none)/g)];
+  expect(moving.length).toBeGreaterThan(20);
+  for (const [, selector] of moving)
+    expect(selector).toContain("body:not(.battle-active)");
+});

@@ -1,8 +1,15 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { turnedRound } from "./one-side";
+import { fullHeadwear } from "./full-headwear";
+import { tiedRound } from "./head-stretch";
+import { betweenPaws, putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
   backUnder,
   onPole,
+  poleFoot,
+  poleSpot,
   overShoulder,
   putUnder,
   slungProp,
@@ -10,7 +17,8 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, poleInHand } from "./legend-details";
+import { lanternSpot, poleInHand } from "./legend-details";
+import { backLoop } from "./pole-loop";
 import {
   backdropBehindHead,
   browLine,
@@ -342,16 +350,15 @@ function chochin(k: Kit) {
 }
 /** The Taiyaki cook's chestnut becomes a fresh taiyaki, warm from the iron. */
 function taiyaki(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.path(
-      `M${x - 10} ${y + 1}Q${x - 4} ${y - 7} ${x + 5} ${y - 3}L${x + 11} ${y - 8}Q${x + 10} ${y + 1} ${x + 11} ${y + 9}L${x + 5} ${y + 4}Q${x - 4} ${y + 9} ${x - 10} ${y + 1}Z`,
-      "#d9953a",
-      WOOD_D,
-      0.9,
-    ) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.path(
+        `M${x - 10} ${y + 1}Q${x - 4} ${y - 7} ${x + 5} ${y - 3}L${x + 11} ${y - 8}Q${x + 10} ${y + 1} ${x + 11} ${y + 9}L${x + 5} ${y + 4}Q${x - 4} ${y + 9} ${x - 10} ${y + 1}Z`,
+        "#d9953a",
+        WOOD_D,
+        0.9,
+      ) +
       // Its scales, eye and fin from the iron, lit as if just cooked.
       k.line(
         `M${x - 2} ${y - 2}q2 2 0 4M${x + 1} ${y - 2.5}q2 2.5 0 5M${x - 5} ${y + 3}q4 1.6 8 0`,
@@ -383,6 +390,59 @@ function taiyaki(k: Kit) {
   );
 }
 
+/**
+ * Two stalks of pampas grass tucked by the ear, leaning clear of it: each
+ * plume is a fluffy tail that arches over at its tip, built of tufts over one
+ * edge of ink, so it reads at battle size.
+ */
+function pampas(k: Kit, x: number, y: number) {
+  const away = -k.side || 1;
+  const stalk = (foot: number, tall: number, arch: number) => {
+    const x0 = x + away * foot;
+    // Along the stalk (0 at its foot, 1 at the tip): it bows outward.
+    const at = (t: number): [number, number] => [
+      x0 + away * arch * t ** 2.4,
+      y + 5 - tall * (t - 0.12 * t ** 4),
+    ];
+    const through = (from: number, to: number) =>
+      `M${[0, 1, 2, 3, 4, 5]
+        .map((i) =>
+          at(from + ((to - from) * i) / 5)
+            .map(f)
+            .join(" "),
+        )
+        .join("L")}`;
+    const tufts = [0.42, 0.53, 0.64, 0.75, 0.86, 0.96].map((t, i) => {
+      const [tx, ty] = at(t),
+        [ax, ay] = at(t + 0.05),
+        turn = (Math.atan2(ay - ty, ax - tx) * 180) / Math.PI,
+        wide = [2.6, 3.8, 4.6, 4.6, 3.8, 2.6][i];
+      return `<ellipse cx="${f(tx)}" cy="${f(ty)}" rx="5.4" ry="${wide}" transform="rotate(${f(turn)} ${f(tx)} ${f(ty)})"/>`;
+    });
+    // Fine hairs that lie along the plume.
+    const hairs = [
+      [0.46, 0.66, 0],
+      [0.62, 0.86, 1.9],
+      [0.6, 0.82, -1.9],
+      [0.8, 0.98, 0.4],
+    ]
+      .map(([from, to, beside]) => {
+        const [ax, ay] = at(from),
+          [bx, by] = at(to);
+        return `M${f(ax + beside)} ${f(ay)}L${f(bx + beside * 0.6)} ${f(by)}`;
+      })
+      .join("");
+    return (
+      k.line(through(0, 0.5), k.ink, 2.8) +
+      k.line(through(0, 0.5), "#b89a4a", 1.5) +
+      `<g data-plume="1" fill="${k.ink}" stroke="${k.ink}" stroke-width="2">${tufts.join("")}</g>` +
+      `<g fill="#fbf3dc" stroke="none">${tufts.join("")}</g>` +
+      k.line(hairs, "#d9bf86", 0.9)
+    );
+  };
+  return stalk(4, 36, 22) + stalk(0, 48, 11);
+}
+
 export const WA: Record<CharacterId, Design> = {
   // Raiju, the thunder beast: a storm-indigo haori with a running
   // lightning fret that lights in a run, a storm-cloud headband with a gold
@@ -407,7 +467,7 @@ export const WA: Record<CharacterId, Design> = {
       backUnder(
         k,
         coat,
-        inazuma(k, k.B - 6, GOLD) +
+        inazuma(k, k.B + k.hem - 6, GOLD) +
           cloud(k.C, k.T + 18, 1.5, "#5a6ab8") +
           k.lume("pulse", bolt(k.C + 2, k.T + 26, 1.4), 1, "#fff36a"),
       );
@@ -418,7 +478,12 @@ export const WA: Record<CharacterId, Design> = {
           k,
           coat,
           eri(k, GOLD, "#3a4a9a") +
-            k.lume("chase", inazuma(k, k.B - 6, GOLD, 1.5), 0, "#fff36a") +
+            k.lume(
+              "chase",
+              inazuma(k, k.B + k.hem - 6, GOLD, 1.5),
+              0,
+              "#fff36a",
+            ) +
             // A thunder-orb on the haori's cord, crackling.
             (k.side
               ? ""
@@ -476,7 +541,9 @@ export const WA: Record<CharacterId, Design> = {
       k.put(
         "scarf",
         bachi(k.C - 22, k.B + 2, k.C + 18, k.T - 18, 0) +
-          bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1),
+          bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1) +
+          // Where they cross.
+          backLoop(k, [k.C, k.B + 2 - 0.55 * (k.B - k.T + 20)], 0, WHITE),
       );
     } else {
       k.put(
@@ -552,7 +619,8 @@ export const WA: Record<CharacterId, Design> = {
     // fluttering out behind (to the side from the front).
     const x = hx(k),
       y = k.ht + 6;
-    const d = k.side ? k.side : -1; // the way the carp's head points
+    // The way the carp's head points: seen from behind, the other way.
+    const d = k.side || (turnedRound(k) ? 1 : -1);
     const len = k.side ? 30 : 36;
     const head = x + d * len,
       tail = x - d * (len - 4);
@@ -596,7 +664,7 @@ export const WA: Record<CharacterId, Design> = {
       k.circle(head - d * 9.8, y - 3.8, 0.8, "#ffffff", "none", 0);
     k.put(
       "flame",
-      k.back
+      k.back && !turnedRound(k)
         ? k.path(
             `M${x - 26} ${y + 6}Q${x} ${y - 20} ${x + 26} ${y + 6}Q${x} ${y + 12} ${x - 26} ${y + 6}Z`,
             red,
@@ -617,18 +685,23 @@ export const WA: Record<CharacterId, Design> = {
         : carp,
     );
     // In the paw, where its fin-blade was (legend-details.ts poleInHand).
-    poleInHand(k, "pinwheel", (px, py) => {
-      const blades = [0, 1, 2, 3, 4, 5]
-        .map((i) => {
-          const a = (i / 6) * Math.PI * 2;
-          return `<path d="M${px} ${py}L${f(px + Math.cos(a) * 12)} ${f(py + Math.sin(a) * 12)}L${f(px + Math.cos(a + 0.6) * 9)} ${f(py + Math.sin(a + 0.6) * 9)}Z" fill="${["#ff5a4a", "#ffd84a", "#4aa0ff"][i % 3]}" stroke="${k.ink}" stroke-width="0.5"/>`;
-        })
-        .join("");
-      return (
-        k.lume("pulse", blades, 3, "#ffd84a") +
-        k.circle(px, py, 2.2, GOLD, k.ink, 0.5)
-      );
-    });
+    poleInHand(
+      k,
+      "pinwheel",
+      (px, py) => {
+        const blades = [0, 1, 2, 3, 4, 5]
+          .map((i) => {
+            const a = (i / 6) * Math.PI * 2;
+            return `<path d="M${px} ${py}L${f(px + Math.cos(a) * 12)} ${f(py + Math.sin(a) * 12)}L${f(px + Math.cos(a + 0.6) * 9)} ${f(py + Math.sin(a + 0.6) * 9)}Z" fill="${["#ff5a4a", "#ffd84a", "#4aa0ff"][i % 3]}" stroke="${k.ink}" stroke-width="0.5"/>`;
+          })
+          .join("");
+        return (
+          k.lume("pulse", blades, 3, "#ffd84a") +
+          k.circle(px, py, 2.2, GOLD, k.ink, 0.5)
+        );
+      },
+      INDIGO,
+    );
   },
   // Maneki Neko, the beckoning lucky cat: a red bib on a bell collar, the
   // big gold bell ringing with light, a gold koban coin on the chest that
@@ -901,37 +974,41 @@ export const WA: Record<CharacterId, Design> = {
           milky(k.T + 12) + eri(k, GOLD, WHITE) + obi(k, "#c8a0f0", VERM),
         ),
       );
-    onPole(k, (px, py) => {
-      const strips = ["#ff6a8a", "#ffd84a", "#6ad0ff", "#7ae07a", "#c890ff"]
-        .map((c, i) => {
-          const sx = px - 10 + i * 5,
-            sy = py + 2 + (i % 2) * 4;
-          return (
-            k.line(`M${sx} ${sy - 2}V${sy}`, "#7a9a5a", 0.5) +
-            k.lume(
-              "chase",
-              k.rect(sx - 1.6, sy, 3.2, 9, 0.4, c, k.ink, 0.4),
-              i,
-              c,
-            )
-          );
-        })
-        .join("");
-      return (
-        k.line(
-          `M${px - 12} ${py}Q${px} ${py - 4} ${px + 12} ${py + 1}`,
-          "#5a9a4a",
-          1.6,
-        ) +
-        k.path(
-          `M${px - 6} ${py - 1}l-3 -5l5 3ZM${px + 6} ${py - 1}l4 -5l-1 6Z`,
-          "#7ac05a",
-          k.ink,
-          0.4,
-        ) +
-        strips
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const strips = ["#ff6a8a", "#ffd84a", "#6ad0ff", "#7ae07a", "#c890ff"]
+          .map((c, i) => {
+            const sx = px - 10 + i * 5,
+              sy = py + 2 + (i % 2) * 4;
+            return (
+              k.line(`M${sx} ${sy - 2}V${sy}`, "#7a9a5a", 0.5) +
+              k.lume(
+                "chase",
+                k.rect(sx - 1.6, sy, 3.2, 9, 0.4, c, k.ink, 0.4),
+                i,
+                c,
+              )
+            );
+          })
+          .join("");
+        return (
+          k.line(
+            `M${px - 12} ${py}Q${px} ${py - 4} ${px + 12} ${py + 1}`,
+            "#5a9a4a",
+            1.6,
+          ) +
+          k.path(
+            `M${px - 6} ${py - 1}l-3 -5l5 3ZM${px + 6} ${py - 1}l4 -5l-1 6Z`,
+            "#7ac05a",
+            k.ink,
+            0.4,
+          ) +
+          strips
+        );
+      },
+      GOLD,
+    );
     const x = hx(k) + (k.side ? -k.side * 12 : -22),
       y = k.ht + 10;
     k.put(
@@ -1039,6 +1116,9 @@ export const WA: Record<CharacterId, Design> = {
     const x = hx(k),
       y = k.ht + 18,
       w = k.side ? 30 : 36;
+    // In profile the bowl covers as much of a redesigned skull as of today's.
+    const worn = (svg: string) =>
+      k.side ? tiedRound(k, y, [x - 36, x + 36]).fit(svg) : svg;
     const bowl = k.path(
       `M${x - w} ${y + 2}Q${x - w - 2} ${k.ht - 10} ${x} ${k.ht - 12}Q${x + w + 2} ${k.ht - 10} ${x + w} ${y + 2}Q${x} ${y - 6} ${x - w} ${y + 2}Z`,
       plate,
@@ -1079,20 +1159,22 @@ export const WA: Record<CharacterId, Design> = {
         })();
     k.put(
       "flame",
-      (k.side
-        ? flap(-k.side)
-        : k.back
-          ? flap(-1) + flap(1)
-          : flap(-1) + flap(1)) +
-        bowl +
-        ridges +
-        k.path(
-          `M${x - w - 1} ${y + 1}Q${x} ${y - 7} ${x + w + 1} ${y + 1}`,
-          "none",
-          GOLD,
-          1.6,
-        ) +
-        crest,
+      worn(
+        (k.side
+          ? flap(-k.side)
+          : k.back
+            ? flap(-1) + flap(1)
+            : flap(-1) + flap(1)) +
+          bowl +
+          ridges +
+          k.path(
+            `M${x - w - 1} ${y + 1}Q${x} ${y - 7} ${x + w + 1} ${y + 1}`,
+            "none",
+            GOLD,
+            1.6,
+          ) +
+          crest,
+      ),
     );
   },
   // Chochin Obake, the friendly lantern ghost: the hood folds in paper
@@ -1169,7 +1251,7 @@ export const WA: Record<CharacterId, Design> = {
       Array.from(
         { length: 7 },
         (_, i) =>
-          `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 6))} ${k.B - 12}V${k.B + 4}`,
+          `M${f(k.L + 3 + i * ((k.R - k.L - 6) / 6))} ${k.B - 12}V${k.B + k.hem + 4}`,
       ).join(""),
       "#2a2440",
       1.2,
@@ -1178,8 +1260,16 @@ export const WA: Record<CharacterId, Design> = {
       backUnder(
         k,
         coat,
-        k.rect(k.L - 2, k.B - 12, k.R - k.L + 4, 16, 0, "#8a8aa0", "none", 0) +
-          stripes,
+        k.rect(
+          k.L - 2,
+          k.B - 12,
+          k.R - k.L + 4,
+          16 + k.hem,
+          0,
+          "#8a8aa0",
+          "none",
+          0,
+        ) + stripes,
       );
       // The wind-up key, a gold bow on a stem, its glow pulsing.
       const y = k.T + 18;
@@ -1210,7 +1300,7 @@ export const WA: Record<CharacterId, Design> = {
             k.L - 2,
             k.B - 12,
             k.R - k.L + 4,
-            16,
+            16 + k.hem,
             0,
             "#8a8aa0",
             "none",
@@ -1281,7 +1371,7 @@ export const WA: Record<CharacterId, Design> = {
       Array.from(
         { length: 6 },
         (_, i) =>
-          `M${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.T}V${k.B + 4}`,
+          `M${f(k.L + 2 + i * ((k.R - k.L - 4) / 5))} ${k.T}V${k.B + k.hem + 4}`,
       ).join(""),
       "#d8a868",
       0.8,
@@ -1435,9 +1525,18 @@ export const WA: Record<CharacterId, Design> = {
     const top = WHITE,
       hakama = INDIGO_D;
     const hak =
-      k.rect(k.L - 2, k.B - 16, k.R - k.L + 4, 22, 0, hakama, "none", 0) +
+      k.rect(
+        k.L - 2,
+        k.B - 16,
+        k.R - k.L + 4,
+        22 + k.hem,
+        0,
+        hakama,
+        "none",
+        0,
+      ) +
       k.line(
-        `M${k.L + 6} ${k.B - 14}V${k.B + 4}M${k.R - 6} ${k.B - 14}V${k.B + 4}M${k.C} ${k.B - 14}V${k.B + 4}`,
+        `M${k.L + 6} ${k.B - 14}V${k.B + k.hem + 4}M${k.R - 6} ${k.B - 14}V${k.B + k.hem + 4}M${k.C} ${k.B - 14}V${k.B + k.hem + 4}`,
         "#2a3266",
         0.8,
       );
@@ -1489,7 +1588,13 @@ export const WA: Record<CharacterId, Design> = {
         .join("");
     if (k.back) {
       backUnder(k, top, hak);
-      k.put("scarf", bow(k.C - 16, 1) + arrows(k.C + 12, k.T + 6));
+      const bx = k.C - 16;
+      k.put(
+        "scarf",
+        bow(bx, 1) +
+          backLoop(k, [bx + 7, k.T + 8], 0, hakama) +
+          arrows(k.C + 12, k.T + 6),
+      );
     } else {
       k.put(
         "body",
@@ -1525,7 +1630,12 @@ export const WA: Record<CharacterId, Design> = {
       const bx = k.side
         ? clearOfHead(k, cx(k) - k.side * 20, browLine(k), s, 2)
         : k.L - 12;
-      k.put("body", slungProp("bow", bow(bx, s)), true);
+      // A redesigned one's leans in on the back, its tip clear of the head.
+      const lean = k.side && redesignOf(k.id) ? s * 10 : 0,
+        bent = lean
+          ? `<g transform="rotate(${lean} ${bx} ${k.T - 48})">${bow(bx, s)}</g>`
+          : bow(bx, s);
+      k.put("body", slungProp("bow", bent), true);
     }
   },
   // Yuzu Onsen, a hot-spring soak: a folded towel on the head with a yuzu
@@ -1559,8 +1669,10 @@ export const WA: Record<CharacterId, Design> = {
         ),
       );
       // The pail: wooden staves, two copper hoops and steam curling up.
-      const px = k.side ? cx(k) + k.side * 14 : k.R + 2,
-        py = k.B - 4;
+      const [px, py] = betweenPaws(k, { down: -1, ahead: 9 }, [
+        k.side ? cx(k) + k.side * 14 : k.R + 2,
+        k.B - 4,
+      ]);
       k.put(
         "body",
         k.path(
@@ -1672,7 +1784,8 @@ export const WA: Record<CharacterId, Design> = {
           ),
       );
     }
-    if (!k.back) {
+    // From behind it is the nearest thing of all, over a redesigned head.
+    if (!k.back || redesignOf(k.id)) {
       // Behind the head, past its back in profile (backdropBehindHead).
       const { x: mx, y: my, mark } = backdropBehindHead(k, k.ht - 18, 15);
       k.put(
@@ -1692,12 +1805,15 @@ export const WA: Record<CharacterId, Design> = {
     }
     const x = hx(k) + (k.side ? -k.side * 16 : 26),
       y = k.ht + 14;
-    k.put(
-      "flame",
-      `<g transform="translate(${x} ${y}) scale(1.6) translate(${-x} ${-y})">` +
-        grass(x - 4, y + 6) +
-        "</g>",
-    );
+    // In profile further forward, clear of the moon.
+    if (redesignOf(k.id)) k.put("flame", pampas(k, x + k.side * 14, y));
+    else
+      k.put(
+        "flame",
+        `<g transform="translate(${x} ${y}) scale(1.6) translate(${-x} ${-y})">` +
+          grass(x - 4, y + 6) +
+          "</g>",
+      );
   },
   // Daruma, the lucky roly-poly: a round crimson hood framing the face with
   // a gold border, gold cloud swirls on the chest where a daruma's beard
@@ -1756,6 +1872,8 @@ export const WA: Record<CharacterId, Design> = {
     // The opening stands straight up beside the face and arches over it
     // high on the head-top, so the hood never reaches the eyes.
     const o = w - 6;
+    // On a redesigned head, which is deeper, the profile covers the skull.
+    const full = fullHeadwear(k, { open: 5, nape: 0.62, thick: 3 });
     const hood = k.back
       ? k.path(
           `M${x - w} ${y + 30}Q${x - w - 4} ${k.ht - 14} ${x} ${k.ht - 16}Q${x + w + 4} ${k.ht - 14} ${x + w} ${y + 30}Z`,
@@ -1765,36 +1883,39 @@ export const WA: Record<CharacterId, Design> = {
         ) +
         swirl(x - 8, k.ht + 6, 5) +
         swirl(x + 4, k.ht + 2, 5)
-      : k.side
-        ? k.path(
-            `M${x + k.side * 18} ${y - 6}Q${x} ${k.ht - 18} ${x - k.side * w} ${y}L${x - k.side * (w - 2)} ${y + 34}L${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}Z`,
-            red,
-            k.ink,
-            0.9,
-          ) +
-          k.path(
-            `M${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}`,
-            "none",
-            GOLD,
-            2,
-          )
-        : k.path(
-            `M${x - w} ${y + 34}Q${x - w - 6} ${k.ht - 16} ${x} ${k.ht - 18}Q${x + w + 6} ${k.ht - 16} ${x + w} ${y + 34}L${x + o} ${y + 34}L${x + o} ${y}Q${x + o} ${y - 12} ${x} ${y - 12}Q${x - o} ${y - 12} ${x - o} ${y}L${x - o} ${y + 34}Z`,
-            red,
-            k.ink,
-            0.9,
-          ) +
-          k.path(
-            `M${x - o} ${y + 34}L${x - o} ${y}Q${x - o} ${y - 12} ${x} ${y - 12}Q${x + o} ${y - 12} ${x + o} ${y}L${x + o} ${y + 34}`,
-            "none",
-            GOLD,
-            2,
-          ) +
-          swirl(x - 12, k.ht - 6, 4) +
-          swirl(x + 4, k.ht - 8, 4);
+      : full && k.side
+        ? k.path(full.outline, red, k.ink, 0.9) +
+          k.path(full.round(0.03), "none", GOLD, 2)
+        : k.side
+          ? k.path(
+              `M${x + k.side * 18} ${y - 6}Q${x} ${k.ht - 18} ${x - k.side * w} ${y}L${x - k.side * (w - 2)} ${y + 34}L${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}Z`,
+              red,
+              k.ink,
+              0.9,
+            ) +
+            k.path(
+              `M${x - k.side * 12} ${y + 34}L${x - k.side * 12} ${y + 2}Q${x - k.side * 6} ${y - 8} ${x + k.side * 18} ${y - 6}`,
+              "none",
+              GOLD,
+              2,
+            )
+          : k.path(
+              `M${x - w} ${y + 34}Q${x - w - 6} ${k.ht - 16} ${x} ${k.ht - 18}Q${x + w + 6} ${k.ht - 16} ${x + w} ${y + 34}L${x + o} ${y + 34}L${x + o} ${y}Q${x + o} ${y - 12} ${x} ${y - 12}Q${x - o} ${y - 12} ${x - o} ${y}L${x - o} ${y + 34}Z`,
+              red,
+              k.ink,
+              0.9,
+            ) +
+            k.path(
+              `M${x - o} ${y + 34}L${x - o} ${y}Q${x - o} ${y - 12} ${x} ${y - 12}Q${x + o} ${y - 12} ${x + o} ${y}L${x + o} ${y + 34}`,
+              "none",
+              GOLD,
+              2,
+            ) +
+            swirl(x - 12, k.ht - 6, 4) +
+            swirl(x + 4, k.ht - 8, 4);
     k.put(
       "flame",
-      hood +
+      (full ? full.wrap(hood) : hood) +
         (k.back
           ? ""
           : glint(k, x + (k.side ? k.side * 4 : 0), k.ht - 8, 1.6, 2)),
@@ -1887,8 +2008,8 @@ export const WA: Record<CharacterId, Design> = {
       "flame",
       hood + hachimaki(k, y - 3, w + 2, "#5a4a8a", "#8a7ac8") + plate,
     );
-    // The long scarf trailing behind.
-    const s = k.side ? -k.side : 1;
+    // The long scarf trailing behind, off its left shoulder.
+    const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
     k.put(
       "body",
       k.path(
@@ -1943,26 +2064,39 @@ export const WA: Record<CharacterId, Design> = {
         ),
       );
     // The parasol: a red canopy, its ribs and a tip, on a pole over the shoulder.
-    onPole(k, (px, py) => {
-      const r = 26;
-      const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
-        .map(
-          (u) =>
-            `M${px} ${py - 6}L${f(px + u * r)} ${f(py + 4 - Math.abs(u) * 2)}`,
-        )
-        .join("");
-      return (
-        k.path(
-          `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
-          "#d8283e",
-          k.ink,
-          0.8,
-        ) +
-        k.lume("pulse", k.line(ribs, "#ffd0a0", 0.6), 2, "#ffd0a0") +
-        k.circle(px, py - 7, 1.6, GOLD, k.ink, 0.4) +
-        blossom(k, px + 8, py - 3, 3, SAKURA, GOLD)
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const r = 26;
+        // The pole goes on up to the canopy (onPole ends it at a hung thing).
+        const { s } = poleSpot(k);
+        const [ex, ey] = [px - s * 2, py + 9];
+        const [x0, y0] = poleFoot(k);
+        const slope = (ex - x0) / (ey - y0);
+        const neck = redesignOf(k.id)
+          ? k.line(`M${ex} ${ey}L${f(ex - slope * 9)} ${py}`, "#7a5a3a", 2.2)
+          : "";
+        const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
+          .map(
+            (u) =>
+              `M${px} ${py - 6}L${f(px + u * r)} ${f(py + 4 - Math.abs(u) * 2)}`,
+          )
+          .join("");
+        return (
+          neck +
+          k.path(
+            `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
+            "#d8283e",
+            k.ink,
+            0.8,
+          ) +
+          k.lume("pulse", k.line(ribs, "#ffd0a0", 0.6), 2, "#ffd0a0") +
+          k.circle(px, py - 7, 1.6, GOLD, k.ink, 0.4) +
+          blossom(k, px + 8, py - 3, 3, SAKURA, GOLD)
+        );
+      },
+      "#6ab04a",
+    );
     const x = hx(k) + (k.side ? -k.side * 12 : 20),
       y = k.ht + 14;
     k.put(

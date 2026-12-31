@@ -3,7 +3,7 @@
 
     npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts scripts/site-clips/plaza.spec.ts scripts/site-clips/extras.spec.ts
     python3 apps/site/tools/make-scenes.py             # from the repo root
-    python3 apps/site/tools/make-scenes.py raids       # (or extras) one kind
+    python3 apps/site/tools/make-scenes.py raids       # one kind: plaza, extras, raids, modes
 
 - Ways to play's modes: frames from scripts/site-clips/scenes.spec.ts (the
   real client and server simulation at four device pixels, every fighter's
@@ -29,10 +29,11 @@ SCENES = ROOT / "site-clips/scenes"
 OUT = ROOT / "apps/site/img/modes"
 # name: (source, frame, centre x, centre y, crop width), as shares of the capture.
 PICKS = {
-    "duels": ("duels", 8, 0.53, 0.45, 0.42),
-    "teams": ("teams", 8, 0.52, 0.36, 0.56),
-    "ffa": ("ffa", 16, 0.57, 0.36, 0.46),
-    "spire": ("spire", 16, 0.47, 0.61, 0.48),
+    # Picked again on 27 December for 2.0: its ultimates have a scene each.
+    "duels": ("duels", 6, 0.57, 0.46, 0.44),
+    "teams": ("teams", 14, 0.53, 0.38, 0.56),
+    "ffa": ("ffa", 5, 0.56, 0.37, 0.52),
+    "spire": ("spire", 22, 0.47, 0.61, 0.50),
 }
 # The Plaza's pictures (scripts/site-clips/plaza.spec.ts), scenes without
 # their buttons: one per place on the Plaza's map (owner, 29 Nov), each a
@@ -148,20 +149,18 @@ def extras():
 # skills going off, cut 3:2 round the fight. boss: (frame, cx, cy, share).
 RAIDS = {
     # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
-    # clearly, using a big skill"; the B pictures, picked from a sheet):
-    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack. Frames
-    # picked again on 7 Dec's main (the redesigned courts move the moment).
-    # 16 Dec: Cragmuff's and Inkpurr's cut wider so every name is whole;
-    # the Storm Twins at frame 64, raised clear of the static field.
-    "grumblecrag": ("boss-grumblecrag", 56, 0.565, 0.53, 0.44),
-    "tidewyrm": ("boss-tidewyrm", 59, 0.49, 0.47, 0.40),
-    "gloomshade": ("boss-gloomshade", 59, 0.53, 0.50, 0.44),
-    "emberwing": ("boss-emberwing", 35, 0.66, 0.42, 0.40),
-    "storm-twins": ("boss-storm-twins", 64, 0.565, 0.56, 0.44),
-    # Snoozaku's and Prismell's own attacks are quiet from above: their
-    # pictures stay the 4 climbers' ultimates going off (RAID_SCENES).
-    "somnara": ("raid-somnara", 6, 0.51, 0.54, 0.42),
-    "prismatail": ("raid-prismatail", 6, 0.53, 0.52, 0.42),
+    # clearly, using a big skill"): scene "boss-<id>" (BOSS_SKILL_SCENES), a
+    # frame of its attack. Picked again on 27 December for the 2.0 bosses,
+    # on the 28th Cragmuff, where his crown is clear of the names, Snoozaku,
+    # a moon now, Lumiwick, a balloon with a marshmallow, the Storm Twins,
+    # umbrellas now, and Inkpurr, a cat in an ink pot, its climbers before it.
+    "grumblecrag": ("boss-grumblecrag", 68, 0.52, 0.54, 0.44),
+    "tidewyrm": ("boss-tidewyrm", 68, 0.50, 0.56, 0.45),
+    "emberwing": ("boss-emberwing", 32, 0.50, 0.49, 0.44),
+    "storm-twins": ("boss-storm-twins", 18, 0.50, 0.55, 0.42),
+    "somnara": ("boss-somnara", 46, 0.50, 0.53, 0.43),
+    "prismatail": ("boss-prismatail", 48, 0.535, 0.48, 0.42),
+    "gloomshade": ("boss-gloomshade", 14, 0.555, 0.59, 0.38),
 }
 
 
@@ -180,22 +179,21 @@ def raids():
             small.save(out / f"{boss}-fight-{px}.avif", "AVIF", quality=58)
 
 
-def main():
-    if sys.argv[1:] == ["raids"]:
-        raids()
-        return
-    if sys.argv[1:] == ["extras"]:
-        extras()
-        return
-    plaza()
-    extras()
-    raids()
+def modes():
     if not SCENES.is_dir():
         print(f"kept the fights' pictures: {SCENES} missing", file=sys.stderr)
         return
     for name, (scene, frame, cx, cy, share) in PICKS.items():
         src = SCENES / scene / f"{frame:03d}.png"
         save(crop(Image.open(src).convert("RGB"), cx, cy, share), name)
+
+
+KINDS = {"plaza": plaza, "extras": extras, "raids": raids, "modes": modes}
+
+
+def main():
+    for kind in sys.argv[1:] or KINDS:
+        KINDS[kind]()
 
 
 if __name__ == "__main__":

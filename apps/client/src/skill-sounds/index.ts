@@ -1,5 +1,7 @@
 /**
- * Every champion's own cast sounds (docs/music.md, "Skill sounds"): one
+ * What a champion sounds like while its recordings (skill-audio/) can't be
+ * had: a failed download, or a browser without AAC, as CI's is. Every
+ * champion's own cast sounds (docs/music.md, "Skill sounds"): one
  * synthesized recipe per skill, by ability id, written for what the skill
  * does and who casts it. sfx-recipes.ts plays these first; a skill without
  * one (a new champion) falls back to its element and kind's sound.

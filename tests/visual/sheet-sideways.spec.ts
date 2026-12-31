@@ -11,8 +11,8 @@ import {
 import { finger, sideways } from "./scroll-sweep";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// The match's opening and closing sheets (the raid and Spire briefings,
-// every mode's results) scroll up and down only. A raid's results once
+// The match's opening and closing sheets (the raid and Spire briefings, the
+// results' Details) scroll up and down only. A raid's results once
 // dragged sideways under a finger on an iPhone (owner's screenshot,
 // 24 Nov 2026): Inkpurr's "Relights" header ran past its narrow column, two
 // pixels wider than the panel, and a touch battle lets panels pan both ways
@@ -34,6 +34,9 @@ const push = (page: Page, change: string) =>
     w.__push();
   }, change);
 
+/** The part of the sheet that scrolls: a briefing's, the Details'. */
+const BODY = "#arena-overlay :is(.rc-body, .rx-sheet-body)";
+
 /** The sheet's column headers that don't fit their column. */
 const tightHeaders = (page: Page) =>
   page.evaluate(() =>
@@ -46,16 +49,14 @@ const tightHeaders = (page: Page) =>
 
 /** Swipe the sheet's body left, then right: does anything in it move? */
 async function swipeSideways(page: Page) {
-  const body = page.locator("#arena-overlay :is(.rc-body, .panel-scroll)");
+  const body = page.locator(BODY);
   const b = (await body.first().boundingBox())!;
   const at = () =>
-    page.evaluate(() => {
-      const body = document.querySelector<HTMLElement>(
-        "#arena-overlay :is(.rc-body, .panel-scroll)",
-      )!;
+    page.evaluate((BODY) => {
+      const body = document.querySelector<HTMLElement>(BODY)!;
       const first = body.firstElementChild!.getBoundingClientRect();
       return { left: body.scrollLeft, x: Math.round(first.x) };
-    });
+    }, BODY);
   const before = await at();
   const y = Math.round(b.y + Math.min(b.height / 2, 120));
   await finger(page, Math.round(b.x + b.width * 0.8), y, -160, 0);
@@ -74,21 +75,28 @@ async function check(page: Page, what: string) {
   // Another phone's fonts can still run a word a little wide. The sheet
   // stays put under a sideways swipe even then: something 120 px too wide
   // put in its body (on the old CSS, the swipe dragged it 120 px).
-  await page.evaluate(() => {
-    const body = document.querySelector(
-      "#arena-overlay :is(.rc-body, .panel-scroll)",
-    )!;
+  await page.evaluate((BODY) => {
+    const body = document.querySelector(BODY)!;
     const wide = document.createElement("div");
     wide.dataset.testWide = "";
     wide.style.cssText = "flex:none;height:4px;width:calc(100% + 120px)";
     body.append(wide);
-  });
+  }, BODY);
   const s = await swipeSideways(page);
   await page.evaluate(() =>
     document.querySelector("[data-test-wide]")?.remove(),
   );
   expect(s.left, `${what}: swiped left`).toEqual(s.before);
   expect(s.right, `${what}: swiped right`).toEqual(s.before);
+}
+
+/** The results of a match that just ended, their Details open (opened anew
+ *  when the match before left them so). */
+async function openDetails(page: Page) {
+  const close = page.locator(".rx-sheet [data-ui-close]");
+  if (await close.count()) await close.click();
+  await page.locator("#result-details").click();
+  await expect(page.locator(".rx-sheet")).toBeVisible();
 }
 
 for (const size of SIZES)
@@ -131,7 +139,7 @@ for (const size of SIZES)
           page,
           `s.phase = "finished"; s.raid.result = "defeat"; s.raid.rewardStatus = "saved";`,
         );
-        await expect(page.locator(".rc-card.is-results")).toBeVisible();
+        await openDetails(page);
         await check(page, `${boss} results`);
         if (boss === "gloomshade")
           await snap(page, info, `gloomshade-results-${label(size)}`);
@@ -142,7 +150,7 @@ for (const size of SIZES)
     }
   });
 
-// The Spire's briefing and results, and PvP's results: the same sheet.
+// The Spire's briefing and results, and PvP's results.
 for (const size of SIZES)
   test(`the Spire's and PvP's sheets don't move sideways at ${label(size)}`, async ({
     browser,
@@ -171,7 +179,7 @@ for (const size of SIZES)
         w.__room("spire", { floor: 4, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results")).toBeVisible();
+      await openDetails(page);
       await check(page, "spire results");
       await page.goto("about:blank");
       await skipTour(page);
@@ -188,7 +196,7 @@ for (const size of SIZES)
         `s.phase = "finished"; s.winner = "p2"; s.matchId = "m2"; s.scores = { me: 1, p2: 3 };`,
       ]) {
         await push(page, change);
-        await expect(page.locator(".match-sheet")).toBeVisible();
+        await openDetails(page);
         await check(
           page,
           `pvp ${change.includes('"me"; s.matchId') ? "win" : "loss"}`,

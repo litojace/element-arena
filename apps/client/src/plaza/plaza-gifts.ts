@@ -122,6 +122,11 @@ export interface PlazaFx {
   /** A flash's radius. */
   r?: number;
   text?: string;
+  /** Words held at a point of the screen (CSS px) instead of the ground's
+   * (plaza-goal-sign.ts). */
+  screen?: { x: number; y: number };
+  /** Whose doing the words tell of, on a line of its own under them. */
+  by?: string;
   icon?: string;
   /** A burst's glyph. */
   g?: string;

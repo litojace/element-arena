@@ -5,7 +5,9 @@
  * (packages/shared) when a line is missing; tests/unit/i18n-raid.test.ts
  * holds every English line to its data.
  */
+import { shownBossWords } from "../../../packages/shared/src/boss-shown-names";
 import { t, translated } from "./i18n";
+import { shownSkillName } from "./skill-words";
 import {
   DREAM_RUNE_NAMES,
   RAID_ATTACKS,
@@ -35,6 +37,9 @@ export const attackSummary = (a: RaidAttack) =>
 export const attackTip = (a: RaidAttack) =>
   translated(`raid.attack.${a}.tip`, RAID_ATTACKS[a].tip);
 
+/** A boss's name as 2.0 shows it (a renamed one's: boss-shown-names.ts). */
+export const bossName = (id: RaidBossId) =>
+  shownBossWords(RAID_BOSSES[id].name);
 export const bossEpithet = (id: RaidBossId) =>
   translated(`raid.info.${id}.epithet`, RAID_BOSSES[id].epithet);
 export const bossSignature = (id: RaidBossId) =>
@@ -50,10 +55,10 @@ export const raidBossTitle = (
   r: Pick<RaidState, "boss" | "variant" | "name">,
 ) =>
   r.variant === "ascendant"
-    ? t("raid.brief.ascendant", { boss: RAID_BOSSES[r.boss].name })
+    ? t("raid.brief.ascendant", { boss: bossName(r.boss) })
     : r.variant
-      ? r.name
-      : RAID_BOSSES[r.boss].name;
+      ? shownBossWords(r.name)
+      : bossName(r.boss);
 
 /** A boss's three chapters, in the player's language. */
 export function raidChapterLines(boss: RaidBossId, variant?: RaidVariant) {
@@ -77,9 +82,13 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-/** A skill named in a raid trick (RAID_BOSS_PERKS), by its English name. */
+/**
+ * A skill named in a raid trick (RAID_BOSS_PERKS), by its English name: the
+ * skill button's own word. Only what isn't one skill (an element's nature, a
+ * pair of skills) has a line of its own, `raid.skill.*`.
+ */
 export const perkSkillName = (skill: string) =>
-  translated(`raid.skill.${slug(skill)}`, skill);
+  translated(`raid.skill.${slug(skill)}`, shownSkillName(skill));
 /** A fighter's trick against a boss, in the player's language. */
 export function raidPerk(boss: RaidBossId, fighter: CharacterId) {
   const perk = raidPerksOf(boss)[fighter];
@@ -137,6 +146,9 @@ export const riteName = (id: RaidRite) =>
   translated(`raid.rite.${id}`, RAID_RITES[id].name);
 export const riteText = (id: RaidRite) =>
   translated(`raid.rite.${id}.text`, RAID_RITES[id].text);
+/** What it does in one breath, for its card; the details have it in full. */
+export const riteShort = (id: RaidRite) =>
+  translated(`raid.rites.short.${id}`, RAID_RITES[id].text);
 
 /** A team signal's words (the third one is each boss's own). */
 export function raidPing(kind: RaidPingKind, boss: RaidBossId = "grumblecrag") {

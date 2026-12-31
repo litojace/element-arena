@@ -2,7 +2,11 @@ import { expandedSpire } from "../fixtures/spire-catalogue";
 import { spireModel } from "../../apps/client/src/screens/spire-model";
 import { describe, expect, it } from "vitest";
 import type { RaidProgress } from "../../packages/shared/src/raid";
-import type { SpireProgress } from "../../packages/shared/src/spire";
+import {
+  SPIRE_BLESSINGS,
+  type SpireProgress,
+} from "../../packages/shared/src/spire";
+import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import {
   raidMarkup,
   raidView,
@@ -12,12 +16,12 @@ import {
   spireStartState,
   spirePreview,
   spireMarkup,
-  spireUnlocked,
+  pastGate,
   spireZoneChoice,
 } from "../../apps/client/src/screens/spire-view";
 
-// The Spire in the Raid Hub: the last tile of the boss list, locked until
-// a Cragmuff clear, with your climb on it; its page and its Start button.
+// The Spire in the Raid Hub: the last tile of the boss list, open to
+// everyone, with your climb on it; its page and its Start button.
 const progress = (clears: number): RaidProgress => ({
   clears,
   highestPeril: 0,
@@ -74,22 +78,35 @@ describe("the Spire tile", () => {
     expect(html).toContain('aria-label="The Spire, floor 4, checkpoint 1"');
     expect(html).not.toMatch(/rh-spire-card is-locked/);
   });
-  it("is locked until a Cragmuff clear, and says so", () => {
+  it("marks the gate's line, which phones keep, until Cragmuff is cleared", () => {
+    const line = (clears: number) =>
+      spireMarkup(
+        { play: "solo", status: "" },
+        data({
+          progress: progress(clears),
+          spire: climb({ clears: {}, highestFloor: 0 }),
+        }),
+      ).match(/<small class="[^"]*rh-foot-note[^"]*"/)?.[0];
+    expect(line(0)).toContain("is-gate");
+    expect(line(1)).toBeDefined();
+    expect(line(1)).not.toContain("is-gate");
+  });
+  it("is open without a Cragmuff clear, and says which floors are", () => {
     for (const d of [
-      data({ progress: progress(0), spire: climb({ clears: {} }) }),
+      data({
+        progress: progress(0),
+        spire: climb({ clears: {}, highestFloor: 0 }),
+      }),
       data({ progress: null, spire: null }),
     ]) {
       const html = hall(d);
-      expect(html).toMatch(/rh-spire-card is-locked/);
-      expect(html).toContain("Clear Cragmuff first");
-      expect(html).toContain(
-        'aria-label="The Spire, locked: clear Cragmuff first"',
-      );
-      expect(spireUnlocked(d)).toBe(false);
+      expect(html).not.toMatch(/rh-spire-card[^"]*is-locked/);
+      expect(html).toContain("Floors 1–4 are open to everyone");
+      expect(pastGate(d)).toBe(false);
     }
-    // The server's own count of clears opens it too.
+    // The server's own count of clears opens the rest too.
     expect(
-      spireUnlocked(
+      pastGate(
         data({ progress: null, spire: climb({ clears: { grumblecrag: 1 } }) }),
       ),
     ).toBe(true);
@@ -102,6 +119,20 @@ describe("the Spire tile", () => {
 describe("the Spire page", () => {
   const page = (tab: "climb" | "floors" | "blessings", d = data()) =>
     raidMarkup(raidView("grumblecrag", { mode: "spire", spireTab: tab }), d);
+  it("starts a climb without a Cragmuff clear, floor 5 and up waiting for it", () => {
+    const d = data({
+      progress: progress(0),
+      spire: climb({ clears: {}, highestFloor: 4, claimed: [1, 2, 3, 4] }),
+    });
+    const html = page("climb", d);
+    expect(html).toMatch(/data-raid-start="solo"(?![^>]*disabled)/);
+    expect(html).toContain("clear Cragmuff to open floor 5");
+    const floors = page("floors", d);
+    expect(floors).toMatch(/sp-floor is-done" data-spire-floor="4"/);
+    expect(floors).toMatch(
+      /sp-floor is-locked" data-spire-floor="5"[^>]*Clear Cragmuff first/,
+    );
+  });
   it("has Climb, Floors and Blessings tabs, and starts a climb", () => {
     const html = page("climb");
     expect(html).toContain('data-raid-mode="spire"');
@@ -205,7 +236,7 @@ describe("the Spire page", () => {
     // Zone 2's floors are locked until then, Tidelotl's Ascendant at the top.
     const floors = page("floors");
     expect(floors).toMatch(/sp-floor is-locked" data-spire-floor="11"/);
-    expect(floors).toContain("Ascendant Tidelotl");
+    expect(floors).toContain("Ascendant Crabalot");
     expect(floors).toContain("Breaker Wall");
     expect(floors).toContain("Tidecaller of the Spire");
   });
@@ -397,25 +428,25 @@ describe("the Spire page", () => {
     expect(shown).toMatch(/sp-zone-info[\s\S]*Zone 5<\/span> Tidal Archives/);
   });
 
+  it("keeps the steps of a stacking blessing on one line", () => {
+    const steps = page("blessings").match(/[^·<]*→[^<]*/g) ?? [];
+    expect(steps.length).toBeGreaterThan(0);
+    for (const line of steps) expect(line.trim()).not.toContain(" ");
+    expect(page("blessings")).toContain("10%\u00a0→\u00a017%\u00a0→\u00a022%");
+  });
   it("shows every blessing in its codex", () => {
     expect(
       (page("blessings").match(/data-spire-blessing-info=/g) ?? []).length,
-    ).toBe(10);
+    ).toBe(Object.keys(SPIRE_BLESSINGS).length);
+    // And the three pairs of blessings that work together.
+    expect((page("blessings").match(/data-spire-pair=/g) ?? []).length).toBe(
+      SPIRE_PAIRS.length,
+    );
   });
-  it("can't start locked, from a room, or for someone who doesn't lead", () => {
+  it("can't start from a room, or for someone who doesn't lead", () => {
     const view = { play: "solo" as const, status: "" };
-    expect(
-      spireStartState(view, data({ progress: progress(0), spire: null })),
-    ).toMatchObject({
-      ok: false,
-      reason: "Clear Cragmuff once to open the Spire.",
-    });
     expect(spireStartState(view, data({ inRoom: true })).ok).toBe(false);
     expect(spireStartState(view, data({ leader: false })).ok).toBe(false);
-    const locked = page("climb", data({ progress: progress(0), spire: null }));
-    expect(locked).toMatch(
-      /data-raid-start="solo" disabled|disabled[^>]*data-raid-start/,
-    );
   });
 });
 
@@ -424,7 +455,7 @@ describe("Spire progress and floor previews", () => {
   it("opens the next uncleared floor while preserving the restart checkpoint", () => {
     expect(spirePreview(view, data()).selected.floor).toBe(5);
     const html = spireMarkup(view, data());
-    expect(html).toContain("Next uncleared · Floor 5");
+    expect(html).toContain("Up next · floor 5");
     expect(html).toContain("The Captain&#39;s Ring");
     expect(html).toContain("Echo Captain Wombolder");
     expect(html).toContain("Climb from floor 1");
@@ -460,7 +491,7 @@ describe("Spire progress and floor previews", () => {
     expect(html).toContain("The Spire is yours!");
     expect(html).toContain("All 7 zones and 70 floors conquered.");
     expect(html).toContain("Spire conquered");
-    expect(html).not.toContain("Next uncleared");
+    expect(html).not.toContain("Up next");
     expect(html).toContain("Climb from floor 61");
     // Every zone's chip says it is conquered.
     expect((html.match(/class="sp-zone[^"]*is-conquered/g) ?? []).length).toBe(

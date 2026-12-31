@@ -88,8 +88,8 @@ export function myHistory(): MatchHistoryEntry[] {
       delta: 16,
       hoursAgo: 0.2,
       players: [
-        who(ME, "tester", "voltkit", 0, 1840, 3, 2, "ea-avatar-001"),
-        who(KAI, "Kai", "cindrake", 1, 1320, 1, 1, "ea-avatar-030"),
+        who(ME, "tester", "voltkit", 0, 1840, 3, 2, "ea-avatar-053"),
+        who(KAI, "Kai", "cindrake", 1, 1320, 1, 1, "ea-avatar-056"),
       ],
     }),
     match(2, {
@@ -101,9 +101,9 @@ export function myHistory(): MatchHistoryEntry[] {
       arena: "tide-pools",
       hoursAgo: 1.5,
       players: [
-        who(ME, "tester", "voltkit", 0, 1210, 2, 1, "ea-avatar-001"),
-        who(WREN, "Wren", "tidefin", 0, 980, 1, 0, "ea-avatar-012"),
-        who(KAI, "Kai", "cindrake", 1, 1650, 3, 2, "ea-avatar-030"),
+        who(ME, "tester", "voltkit", 0, 1210, 2, 1, "ea-avatar-053"),
+        who(WREN, "Wren", "tidefin", 0, 980, 1, 0, "ea-avatar-064"),
+        who(KAI, "Kai", "cindrake", 1, 1650, 3, 2, "ea-avatar-056"),
         who(OSKAR, "Oskar the Unbreakable", "mystowl", 1, 1400, 2, 1),
       ],
     }),
@@ -114,7 +114,7 @@ export function myHistory(): MatchHistoryEntry[] {
       rounds: [W, W],
       hoursAgo: 3,
       players: [
-        who(ME, "tester", "cindrake", 0, 1500, 2, 3, "ea-avatar-001"),
+        who(ME, "tester", "cindrake", 0, 1500, 2, 3, "ea-avatar-053"),
         who(null, "Hard bot", "tidefin", 1, 700, 0, 0),
       ],
     }),
@@ -126,9 +126,9 @@ export function myHistory(): MatchHistoryEntry[] {
       delta: -9,
       hoursAgo: 20,
       players: [
-        who(ME, "tester", "voltkit", 0, 900, 1, 0, "ea-avatar-001"),
-        who(KAI, "Kai", "cindrake", 1, 1900, 4, 2, "ea-avatar-030"),
-        who(WREN, "Wren", "tidefin", 2, 1100, 1, 1, "ea-avatar-012"),
+        who(ME, "tester", "voltkit", 0, 900, 1, 0, "ea-avatar-053"),
+        who(KAI, "Kai", "cindrake", 1, 1900, 4, 2, "ea-avatar-056"),
+        who(WREN, "Wren", "tidefin", 2, 1100, 1, 1, "ea-avatar-064"),
         who(null, "Deleted player", "mystowl", 3, 600, 0, 0),
       ],
     }),
@@ -139,7 +139,7 @@ export function myHistory(): MatchHistoryEntry[] {
       delta: 0,
       hoursAgo: 30,
       players: [
-        who(ME, "tester", "tidefin", 0, 1200, 1, 1, "ea-avatar-001"),
+        who(ME, "tester", "tidefin", 0, 1200, 1, 1, "ea-avatar-053"),
         who(OSKAR, "Oskar the Unbreakable", "mystowl", 1, 1200, 1, 0),
       ],
     }),
@@ -164,7 +164,7 @@ export function myHistory(): MatchHistoryEntry[] {
             1000 + i * 20,
             2,
             1,
-            "ea-avatar-001",
+            "ea-avatar-053",
           ),
           i % 4 === 0
             ? who(null, "Normal bot", "tidefin", 1, 800, 1, 0)
@@ -176,7 +176,7 @@ export function myHistory(): MatchHistoryEntry[] {
                 900 + i * 10,
                 1,
                 0,
-                "ea-avatar-030",
+                "ea-avatar-056",
               ),
         ],
       }),
@@ -221,6 +221,6 @@ export const KAI_FRIEND = {
   titleColor: "#719aff",
   online: true,
   fighter: "cindrake",
-  avatar: "ea-avatar-030",
+  avatar: "ea-avatar-056",
   raidClears: { grumblecrag: 3, emberwing: 1 },
 };

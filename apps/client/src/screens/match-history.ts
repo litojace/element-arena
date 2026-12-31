@@ -10,6 +10,7 @@ import type {
 } from "../../../../packages/shared/src/accounts";
 import { historyState, type HistoryState } from "./match-history-view";
 import { t } from "../i18n";
+import { problemLine } from "../net/api-problem";
 
 export interface HistoryQuery {
   kind: MatchHistoryKind;
@@ -63,10 +64,11 @@ export function historyController(
       }
     } catch (error) {
       if (n !== ask) return;
-      state.problem =
-        error instanceof Error && error.message
-          ? error.message
-          : t("players.history.loadFailed");
+      state.problem = problemLine(
+        error,
+        "loading matches",
+        t("players.history.loadFailed"),
+      );
     }
     state.loading = false;
     render();

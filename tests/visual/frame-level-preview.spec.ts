@@ -134,9 +134,12 @@ window.fetch=async(input,init)=>{
       expect(circleBox.width).toBeGreaterThan(55);
       expect(Math.abs(circleBox.width - circleBox.height)).toBeLessThan(1);
       expect(inside(circleBox, stageBox)).toBe(true);
-      expect(
-        inside(await box(page, ".fit-frame-avatar .frame-stars"), stageBox),
-      ).toBe(true);
+      // Its stars: the buttons under the stage and the row on its tile,
+      // not a row on the stage or on the slot that shows what you wear.
+      await expect(page.locator(".fit-frame-avatar .frame-stars")).toHaveCount(
+        0,
+      );
+      await expect(page.locator(".fit-slot .frame-stars")).toHaveCount(0);
       const levels = await page.locator("[data-fit-stars]").evaluateAll((els) =>
         els.map((el) => ({
           y: el.getBoundingClientRect().y,
@@ -223,12 +226,17 @@ window.fetch=async(input,init)=>{
       await page.locator(".fit-room .ui-close").click();
       await page.evaluate(() => {
         (window as any).__clears = 50;
+        // A stored clear is always told to the app ("account-changed" with
+        // no `what`: server.ts, once recordRaid has saved), and only that
+        // makes it drop the copy it kept of the raids when the frame was
+        // saved a moment ago (wearing/account-news.ts).
+        (window as any).__account.news.heard();
         void (window as any).__account.showWardrobe();
       });
       await page.click(`${open} [data-fit-slot=frame]`);
       await expect(art).toHaveAttribute("data-tier", "mythic");
       const tile = page.locator(`${open} .fit-grid [data-ui-item=conqueror]`);
-      await expect(tile.locator(".ui-tile-sub")).toContainText("★★★★★");
+      await expect(tile.locator(".frame-stars")).toHaveText("★★★★★");
       await expect(tile.locator(".ui-rarity")).toHaveText("Mythical");
       await expect(tile.locator(".raid-cosmetic-preview")).toHaveAttribute(
         "data-tier",

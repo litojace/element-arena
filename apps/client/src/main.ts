@@ -1,6 +1,7 @@
 import "./zod-jitless";
 import "./gpu-check";
 import { BattleQualityGovernor } from "./battle-quality";
+import { challengeCooldown } from "./spire/weekly/challenge";
 import {
   BattlePerfMeter,
   NetMeter,
@@ -36,6 +37,7 @@ import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
 import { closeOnOutsideTap } from "./dialog";
 import "./menu-shell";
+import { wireTapSound } from "./app/tap-sound";
 import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
 import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
 import { allyToHeal, nearestEnemy, visibleEnemies } from "./battle/targeting";
@@ -152,6 +154,7 @@ import {
   type Reply,
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
+import { songOf } from "./music/song-turns";
 import { InterpolationBuffer } from "./networking/interpolation";
 import { socketAuth } from "./networking/client-caps";
 import {
@@ -172,6 +175,7 @@ import {
   startStartupCurtain,
   type StartupStage,
 } from "./startup-curtain";
+import { welcomeDeckPainted } from "./welcome-deck/deck";
 import "./ui/tokens.css";
 import "./style.css";
 import "./ui/components.css";
@@ -198,7 +202,6 @@ import "./quick-match";
 import "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
-import "./adventure-ui";
 // Its styles load here, as they always did (the room's fighter picker
 // moved to room/room-view.ts, step D2).
 import "./screens/roster";
@@ -216,7 +219,6 @@ import {
 import { captureInvite } from "./invite";
 import { lockScrollWhileOpen } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
-import "./result-rewards";
 import "./ui/components";
 import {
   partyRoomSchema,
@@ -314,7 +316,6 @@ import {
   pressAction,
   refreshControlLabels,
   releaseAction,
-  riteMarkup,
   setLabelState,
   skillsText,
   stopControls,
@@ -397,6 +398,7 @@ import { leaveButton } from "./settings/leave-button";
 import {
   bindChat,
   chatHooks,
+  stickersAtHand,
   chatMode,
   onChatConfig,
   onChatLine,
@@ -412,9 +414,11 @@ import {
 import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
 // (Last: everything these import is loaded above, so no stylesheet moves.)
-import { bindStoryResults } from "./story/story-results";
+import { bindStoryResults } from "./story/story-result-actions";
+import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
+import { bindStoryIntro, maybeShowPremiere } from "./app/story-intro-wiring";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -436,7 +440,7 @@ void applyUiTheme();
 const audio = new AudioManager();
 audio.start();
 // The Lobby opens to its song: the curtain over it waits for the decode.
-curtainWaitsForMusic(() => audio.prepared(["lobby"]));
+curtainWaitsForMusic(() => audio.prepared([songOf("lobby")]));
 // Which songs are decoded, for the visual tests (startup-curtain.spec.ts).
 (window as unknown as Record<string, unknown>).__arenaMusic = () =>
   audio.decoded();
@@ -534,7 +538,7 @@ const sessionDeps = {
 export type SessionDeps = typeof sessionDeps;
 bindIdentity(sessionDeps);
 bindLeave(sessionDeps);
-// A story stage's results (story/story-results.ts): its buttons and the
+// A story stage's results (story/story-result-actions.ts): its buttons and the
 // server's result for it.
 bindStoryResults({
   leave,
@@ -625,6 +629,8 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
 });
 const chat = mountChat(chatHooks(socket));
 chat.setMode(chatMode());
+// A finale sticker shows from the moment the finale is finished.
+onFinishedChapters(chat.redraw);
 /** The server learns the setting on every connection. */
 socket.on("connect", () => {
   const mode = chatMode();
@@ -632,7 +638,12 @@ socket.on("connect", () => {
 });
 /** Quick chat in a battle (chat/battle-chat.ts). */
 const battleChat = mountBattleChat({
-  send: (quick) => request("chat-send", { channel: "room", quick }),
+  send: (said) => request("chat-send", { channel: "room", ...said }),
+  stickers: stickersAtHand,
+  overHead: (fighter, sticker) => {
+    if (sticker) scene?.stickers.show(fighter, sticker);
+    else scene?.stickers.drop(fighter);
+  },
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
@@ -723,15 +734,8 @@ document.addEventListener(
   true,
 );
 
-document.addEventListener("pointerdown", (event) => {
-  notePointerDown();
-  const button = (event.target as Element).closest("button");
-  if (button) {
-    audio.unlock();
-    // A skill, dash or jump button sounds as its cast, not as a click.
-    if (!button.closest(".touch-buttons")) audio.cue("ui");
-  }
-});
+document.addEventListener("pointerdown", () => notePointerDown());
+wireTapSound(document, audio);
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
   () => !!scene?.canControl(),
@@ -1032,9 +1036,12 @@ const partyDeps = {
 export type PartyDeps = typeof partyDeps;
 bindParty(partyDeps);
 /** The side panel while watching a room's lobby. */
-/** Turbo (an arcade week's rule): skills recharge faster (cooldown displays). */
+/** Skills recharge faster under an arcade or a Spire week's rule (cooldown displays). */
 function cooldownScale() {
-  return state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1;
+  return (
+    (state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1) *
+    challengeCooldown(state?.raid?.spire)
+  );
 }
 /** An arcade week's rules on the briefing card, if any. */
 function partyRulesNote() {
@@ -1171,6 +1178,7 @@ const menuDeps = {
 };
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
+bindStoryIntro({ audio });
 /**
  * What the match's watch overlay, spectator bar and coach (battle/) use of
  * main.ts, handed over once, here, where their code was: after the coach
@@ -1420,13 +1428,17 @@ $<HTMLDialogElement>("dialog").addEventListener("keydown", (event) => {
 });
 // The guest warning answered (Got it, or Save account and its card closed):
 // the tour, if it is still due.
-window.addEventListener("guest-warning-done", () => maybeStartTour());
+window.addEventListener("guest-warning-done", () => {
+  maybeStartTour();
+  maybeShowPremiere();
+});
 // Save account opens the player card first: the tour once it closes.
 document.addEventListener(PANEL_EVENT, () => {
   if (hubScene === "lobby" && !myId) {
     maybeStartTour();
     maybeShowUnlocks();
     maybeShowGift();
+    maybeShowPremiere();
   }
 });
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {
@@ -1529,6 +1541,7 @@ const arenaSceneDeps = {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 };
 export type ArenaSceneDeps = typeof arenaSceneDeps;
 bindArenaScene(arenaSceneDeps);
@@ -1557,7 +1570,6 @@ const battleHudDeps = {
   toast,
   request,
   cooldownLeft,
-  riteMarkup,
   keyText,
   briefKeys,
   refreshControlLabels,
@@ -1613,7 +1625,9 @@ function startupStage(): StartupStage {
     const status = screen.split(":")[1];
     if (status === "loading")
       return accountsUI?.account ? "profile" : "account";
-    return status === "connecting" ? "connecting" : "gate";
+    if (status === "connecting") return "connecting";
+    // Never a front door with half its scene.
+    return welcomeDeckPainted() ? "gate" : "account";
   }
   if (screen || document.body.classList.contains("battle-active"))
     return accountsUI?.fromCopy ? "provisional" : "scene";
@@ -1626,6 +1640,7 @@ startStartupCurtain(startupStage);
  */
 const accountWiringDeps = {
   announcements,
+  audio,
   backgroundExit,
   chat,
   guide,

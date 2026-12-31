@@ -243,6 +243,17 @@ body.battle-active.touch-mode #battle #hud.hud-badge {
 .ally-bearing.is-leaving {
   opacity: 0;
 }
+/* On Android each arrow, toward the enemy, an ally or an attack's answer, is
+   a layer of its own (arena-scene.ts marks the frame). It moves every frame,
+   the enemy's from the fight's first, and the browser had drawn it into the
+   layer of whatever lay over it (the score badge, the menu button), painting
+   those again each time: about 50 paint tasks in a duel's first second, 16
+   with the layer, just where the owner's Moto froze
+   (docs/network-performance.md, section 33). Each has a transform already,
+   so nothing is placed differently. */
+.arrow-layers > :is(.enemy-bearing.is-orbit, .ally-bearing, .answer-bearing) {
+  will-change: transform;
+}
 @keyframes bearing-in {
   from {
     opacity: 0;

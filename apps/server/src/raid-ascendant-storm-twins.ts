@@ -1,5 +1,5 @@
 /**
- * Ascendant Storm Twins: the evolved thunder-jellies on the Spire's
+ * Ascendant Storm Twins: the evolved plug and outlet on the Spire's
  * seventieth floor, its summit (docs/spire: "Ascendant bosses"). The raid's
  * Fizz and Crackle pushed further through the same warning and honesty
  * machinery, built from their own rules: two bodies tied by a link beam,
@@ -50,11 +50,24 @@
  * "ascendant" }) (server code and tests only: clients can't ask for a variant).
  */
 import { raidJitter } from "./raid.js";
+import {
+  twinsUnderControls,
+  twinClear,
+  TWIN_SPATIAL,
+  twinShapeHits,
+  onShort,
+  shortShare,
+  twinReach,
+  mirrorNeed,
+  overloadDelay,
+  mirrorSignOf,
+} from "./twins-shapes.js";
+export * from "./twins-shapes.js";
+import { aloneHit } from "./ascendant-alone-hits.js";
+import { besideBeam, linkBeamLine } from "./twins-beam-side.js";
 import { StormTwinsArena, polaritySigns } from "./raid-storm-twins.js";
 import { rayToBox } from "./raid-boss-aim.js";
 import {
-  CHARACTERS,
-  FIGHTER_IDS,
   RULES,
   normalize,
   type Fighter,
@@ -63,12 +76,11 @@ import {
 import {
   ASCENDANT_STORM_TWINS as A,
   RAID,
-  RAID_TELEGRAPH_FLOOR,
-  RAID_TRAITS,
+  raidOpeningLine,
   STORM_TWINS as S,
+  ascendantStormTwinsLonePattern,
   ascendantStormTwinsPattern,
   isAscendant,
-  stormBeamPoints,
   stormSegmentDistance,
   type RaidAttack,
   type RaidWarning,
@@ -87,114 +99,6 @@ const W = RULES.width,
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const inCourt = (x: number, y: number, pad: number = RULES.radius) =>
   x > pad && x < W - pad && y > pad && y < H - pad;
-/** The slowest champion's basic attack interval (s): Mirror Charge fits it. */
-export const SLOWEST_BASIC = Math.max(
-  ...FIGHTER_IDS.map((id) => CHARACTERS[id].basic.interval ?? 0.5),
-);
-
-/**
- * Is a disc (centre, radius) within `margin` of a phone's touch controls
- * (ASCENDANT_STORM_TWINS.phoneControls)? A point is a disc of radius 0.
- */
-export function twinsUnderControls(
-  x: number,
-  y: number,
-  radius = 0,
-  margin: number = A.controlMargin,
-) {
-  return A.phoneControls.some(([x0, y0, x1, y1]) => {
-    const dx = Math.max(x0 - x, 0, x - x1),
-      dy = Math.max(y0 - y, 0, y - y1);
-    return (dx === 0 && dy === 0) || Math.hypot(dx, dy) < radius + margin;
-  });
-}
-/** Is a twin's body (its whole hit circle) clear of the controls? */
-export const twinClear = (p: Point) => !twinsUnderControls(p.x, p.y, S.radius);
-
-/** Warnings with a place on the floor a raider stands outside of. */
-export const TWIN_SPATIAL = new Set<RaidAttack>([
-  "twin-rush",
-  "link-beam",
-  "static-field",
-  "mirror-charge",
-]);
-
-/**
- * Would a raider standing at (x, y) be inside this warning's hit (`pad`:
- * the raider's radius plus any margin)? The landing's own tests: a rush
- * lane, a Link Beam (bent through its post; jumping also answers it), a
- * static field's circle, a Mirror Charge's overload ring. (A Short Circuit
- * is stood on, not avoided; claps are jumped; chains are spread from.)
- */
-export function twinShapeHits(
-  w: RaidWarning,
-  x: number,
-  y: number,
-  posts: readonly Point[] = A.posts,
-  pad: number = RULES.radius,
-) {
-  const p = { x, y };
-  if (w.kind === "twin-rush")
-    return stormSegmentDistance(p, w, { x: w.tx, y: w.ty }) < w.radius + pad;
-  if (w.kind === "link-beam") {
-    const pts = stormBeamPoints(w, { x: w.tx, y: w.ty }, w.beamPost, posts);
-    return pts
-      .slice(1)
-      .some((q, i) => stormSegmentDistance(p, pts[i], q) < w.radius + pad);
-  }
-  if (w.kind === "static-field" || (w.kind === "mirror-charge" && w.overload))
-    return Math.hypot(x - w.x, y - w.y) < w.radius + pad;
-  return false;
-}
-
-/** Is a raider at `p` standing on this Short Circuit (the landing's test)? */
-export const onShort = (w: RaidWarning, p: Point) =>
-  stormSegmentDistance(p, w, { x: w.tx, y: w.ty }) <= w.radius + RULES.radius;
-
-/**
- * The share of a Short Circuit's shock each of `on` raiders standing on it
- * takes when `alive` are up (0 on it: the arc each takes instead).
- */
-export function shortShare(on: number, alive: number) {
-  if (on <= 0) return A.short.arc;
-  return Math.max(
-    A.short.minShare,
-    Math.min(A.short.maxShare, (A.short.perRaider * alive) / on),
-  );
-}
-
-/** A raider's reach on a twin: its basic attack's range, short of the edge. */
-export const twinReach = (p: Fighter) =>
-  Math.max(60, CHARACTERS[p.character].basic.range * 0.8) + S.radius - 20;
-/**
- * Seconds a raider at distance `d` from a drifting twin needs to land
- * `hits` on it: a reaction, the walk into reach at the slowest speed less
- * the twin's drift, the hits at the slowest basic attack, and a spare.
- */
-export function mirrorNeed(d: number, reach: number, hits: number) {
-  return (
-    RAID_REACTION +
-    Math.max(0, d - reach) / (RAID_SLOWEST_SPEED - A.mirror.chase) +
-    hits * SLOWEST_BASIC +
-    A.mirror.spare
-  );
-}
-/** An overload ring's telegraph: at least walking out from its centre after a reaction. */
-export const overloadDelay = () =>
-  Math.max(
-    A.mirror.delay,
-    RAID_TELEGRAPH_FLOOR,
-    RAID_REACTION +
-      (A.mirror.radius + RULES.radius + 6) / RAID_SLOWEST_SPEED +
-      0.1,
-  );
-/** A raider's Mirror Charge sign right now (alone, it flips at flipAt). */
-export function mirrorSignOf(m: StormMirror, id: string, now: number) {
-  const s = m.signs.find((x) => x.playerId === id)?.sign;
-  if (s === undefined) return undefined;
-  return m.flipAt !== undefined && now >= m.flipAt ? (-s as 1 | -1) : s;
-}
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type TwinsClass = new (...args: any[]) => StormTwinsArena;
 
@@ -270,16 +174,19 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
     }
     protected override pattern() {
       if (!this.twinsAscendant()) return super.pattern();
-      return ascendantStormTwinsPattern(this.raid.phase);
+      return this.raid.partySize === 1
+        ? ascendantStormTwinsLonePattern(this.raid.phase)
+        : ascendantStormTwinsPattern(this.raid.phase);
     }
     /** Tighter rhythm by chapter, and per extra raider. */
     protected override cadence() {
       const base = super.cadence();
       if (!this.twinsAscendant() || !this.smart()) return base;
-      const extra = Math.max(0, this.raid.partySize - 1);
+      const extra = Math.max(0, this.raid.partySize - 1),
+        pace = extra ? A.cadence : A.aloneCadence;
       return (
         base *
-        A.cadence[Math.max(0, Math.min(2, this.raid.phase - 1))] *
+        pace[Math.max(0, Math.min(2, this.raid.phase - 1))] *
         (1 - A.partyCadence * extra)
       );
     }
@@ -288,14 +195,29 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       const base = super.bossDamage();
       if (!this.twinsAscendant() || !this.smart()) return base;
       const size = Math.max(1, Math.min(4, this.raid.partySize));
-      return base * A.damage[size - 1];
+      return (
+        base *
+        A.damage[size - 1] *
+        aloneHit(A.aloneHits, this.raid.partySize, this.hitBy)
+      );
     }
-    /** Mirror Charge and Short Circuit keep their fitted lengths. */
+    /**
+     * Mirror Charge and Short Circuit keep their fitted lengths; some others
+     * warn a raider who came alone for less (`aloneWindup`).
+     */
     protected override telegraph(kind: RaidAttack, seconds: number) {
-      return this.twinsAscendant() &&
-        (kind === "mirror-charge" || kind === "short-circuit")
-        ? seconds
-        : super.telegraph(kind, seconds);
+      if (!this.twinsAscendant()) return super.telegraph(kind, seconds);
+      if (kind === "mirror-charge" || kind === "short-circuit") return seconds;
+      return (
+        (this.raid.partySize === 1 && A.aloneWindup[kind]) ||
+        super.telegraph(kind, seconds)
+      );
+    }
+    /** A rush aims as far ahead as its own warning lasts. */
+    protected override rushLead() {
+      return this.twinsAscendant()
+        ? this.telegraph("twin-rush", S.rush.delay)
+        : super.rushLead();
     }
 
     // ---------------------------------------------------------- The court
@@ -378,7 +300,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
      * Circuit: both twins up, nothing of the sign rules live (Polarity,
      * Mirror Charge, an overload), no chain lightning, and a stretch of the
      * line to stand on. While a Mirror Charge runs: nothing else in chapter
-     * 1 or alone; from ASCENDANT_STORM_TWINS.overlap, anything but Polarity,
+     * 1 (alone, before the last); from ASCENDANT_STORM_TWINS.overlap, anything but Polarity,
      * Short Circuit and another charge.
      */
     protected override allows(kind: RaidAttack) {
@@ -386,12 +308,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       const r = this.raid;
       const alive = this.heroes().filter((p) => p.hp > 0).length;
       if (this.mirrorWarning()) {
-        if (
-          !this.smart() ||
-          r.phase < A.overlap.from ||
-          alive < A.overlap.raiders
-        )
-          return false;
+        if (!this.smart() || !this.together(A.overlap, alive)) return false;
         if (
           kind === "polarity" ||
           kind === "short-circuit" ||
@@ -462,8 +379,9 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
     protected twinLive(shapes: RaidWarning[]) {
       return shapes.filter(
         (w) =>
-          TWIN_SPATIAL.has(w.kind) &&
-          (w.kind !== "mirror-charge" || !!w.overload),
+          (TWIN_SPATIAL.has(w.kind) &&
+            (w.kind !== "mirror-charge" || !!w.overload)) ||
+          (w.kind === "chain-lightning" && this.chainCanBeLeft()),
       );
     }
     /**
@@ -541,8 +459,25 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       this.deck = [];
       return super.decide(alive, overlapping);
     }
+    /**
+     * Alone and standing off, a raider would get a free turn from every
+     * attack that only reaches who fights at arm's length: the twins run at
+     * them instead (ASCENDANT_STORM_TWINS.standOff).
+     */
+    private reachesNobody(kind: RaidAttack, target: Fighter) {
+      const reach = A.standOff[kind];
+      return (
+        reach !== undefined &&
+        this.smart() &&
+        this.raid.partySize === 1 &&
+        this.actors().length >= 2 &&
+        this.allows("twin-rush") &&
+        this.actors().every((twin) => dist(twin, target) > reach)
+      );
+    }
     protected override startAttack(kind: RaidAttack, target: Fighter): void {
       if (!this.twinsAscendant()) return super.startAttack(kind, target);
+      if (this.reachesNobody(kind, target)) kind = "twin-rush";
       const r = this.raid;
       this.noteTwinRead(kind, target);
       if (kind === "mirror-charge" || kind === "short-circuit") {
@@ -581,6 +516,37 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         });
       }
     }
+    /** Alone, its answer is to step out of it (ASCENDANT_STORM_TWINS.chainAlone). */
+    private chainCanBeLeft() {
+      return this.twinsAscendant() && this.raid.partySize === 1;
+    }
+    protected override chain() {
+      return this.chainCanBeLeft() ? A.chainAlone : super.chain();
+    }
+    protected override chainFollows(w: RaidWarning) {
+      return this.chainCanBeLeft()
+        ? w.at - this.time > A.chainAlone.settles
+        : super.chainFollows(w);
+    }
+    protected override chainStrikes(w: RaidWarning, marked: Fighter) {
+      return this.chainCanBeLeft()
+        ? dist(w, marked) < w.radius + RULES.radius
+        : super.chainStrikes(w, marked);
+    }
+    /**
+     * Do the twins do this together now? From its chapter for enough raiders,
+     * from a later one for a raider who came alone (never for the last one
+     * standing of a party).
+     */
+    private together(
+      rule: { from: number; raiders: number; alone: number },
+      alive: number,
+    ) {
+      const { phase, partySize } = this.raid;
+      return partySize === 1
+        ? phase >= rule.alone
+        : phase >= rule.from && alive >= rule.raiders;
+    }
     /**
      * A party meets both twins at once (ASCENDANT_STORM_TWINS.pair): from
      * its chapter, with enough raiders up, a chain or a clap cast by one
@@ -597,19 +563,15 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       if (
         !this.smart() ||
         r.trait === "in-sync" ||
-        r.phase < A.pair.from ||
-        alive.length < A.pair.raiders
+        !this.together(A.pair, alive.length)
       )
         return;
       const first = r.warnings.find((w) => w.kind === kind && !before.has(w));
       const other = this.actors().find((p) => p.id !== first?.casterId);
       if (!first || !other) return;
       if (kind === "chain-lightning") {
-        const ally = this.chooseTarget(
-          kind,
-          alive.filter((p) => p !== target),
-        );
-        if (!ally) return;
+        const others = alive.filter((p) => p !== target),
+          ally = others.length ? this.chooseTarget(kind, others) : target;
         other.angle = Math.atan2(ally.y - other.y, ally.x - other.x);
         Object.assign(
           this.warn(
@@ -618,8 +580,8 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
             ally.y,
             ally.x,
             ally.y,
-            S.chain.range,
-            S.chain.delay + A.pair.gap,
+            this.chain().radius,
+            this.chain().delay + A.pair.gap,
           ),
           {
             casterId: other.id,
@@ -996,7 +958,10 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         { casterId: a.id, teach, sharers: 0 },
       );
       this.twinReads.shorts++;
-      r.message = "Short Circuit! Stand on the thick beam together.";
+      r.message =
+        r.partySize === 1
+          ? "Short Circuit! Stand on the thick beam."
+          : "Short Circuit! Stand on the thick beam together.";
       return w;
     }
     /** It fires: those on it share the shock; nobody, and it arcs over the court. */
@@ -1006,7 +971,7 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       if (!a || !b) return;
       const alive = this.heroes().filter((p) => p.hp > 0);
       const on = alive.filter((p) => onShort(w, p));
-      const each = shortShare(on.length, alive.length);
+      const each = shortShare(on.length, alive.length, r.partySize);
       this.hitBy = "short-circuit";
       for (const p of on.length ? on : alive) this.damage(p, each, a.id);
       this.hitBy = undefined;
@@ -1038,7 +1003,11 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
           ? `${on.length} raiders share the Short Circuit!`
           : `${on[0].name} takes the Short Circuit alone!`;
       // A shared shock: a static field where its sharers stood.
-      if (this.smart() && r.phase >= A.combosFrom.short && on.length >= 2) {
+      if (
+        this.smart() &&
+        r.phase >= A.combosFrom.short &&
+        (on.length >= 2 || r.partySize === 1)
+      ) {
         const c = {
           x: on.reduce((s, p) => s + p.x, 0) / on.length,
           y: on.reduce((s, p) => s + p.y, 0) / on.length,
@@ -1376,6 +1345,18 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
         if (spot) return stay(spot.x, spot.y, 6);
         return go(ring.x, ring.y, true);
       }
+      const bolt = this.chainCanBeLeft()
+        ? r.warnings.find(
+            (w) =>
+              w.kind === "chain-lightning" &&
+              !this.chainFollows(w) &&
+              dist(w, bot) < w.radius + RULES.radius + 12,
+          )
+        : undefined;
+      if (bolt) {
+        const out = this.twinSpotNear([bolt], bot, bolt.radius * 2.5);
+        if (out) return go(out.x, out.y, false);
+      }
       const short = this.short();
       if (short) {
         const stretch = this.shortStretch(
@@ -1400,7 +1381,6 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
       }
       const hint = super.botHint(bot, input, go);
       const mine = this.mirrorTarget(bot);
-      if (!mine) return hint;
       // The raid's urgent answers stand (a mark, a lane, a field, a chain).
       const urgent =
         (r.polarities ?? []).some(
@@ -1414,11 +1394,28 @@ export function AscendantStormTwinsRules<B extends TwinsClass>(Base: B) {
             (w.kind === "static-field" &&
               Math.hypot(bot.x - w.x, bot.y - w.y) <
                 w.radius + RULES.radius + 20) ||
-            w.kind === "chain-lightning",
+            (w.kind === "chain-lightning" && !this.chainCanBeLeft()),
         ) ||
         (r.stormFields ?? []).some(
           (f) => Math.hypot(bot.x - f.x, bot.y - f.y) < f.radius + 50,
         );
+      const aside = urgent
+        ? undefined
+        : besideBeam(
+            bot,
+            linkBeamLine(r, this.beamPosts()),
+            mine ? [mine] : this.actors(),
+            twinReach(bot) - 20,
+            (p) => this.twinClearSpot([], p.x, p.y),
+          );
+      if (aside) {
+        const near =
+          mine ??
+          [...this.actors()].sort((p, q) => dist(bot, p) - dist(bot, q))[0];
+        if (near) Object.assign(input, { aimX: near.x, aimY: near.y });
+        return stay(aside.x, aside.y, 6);
+      }
+      if (!mine) return hint;
       input.aimX = mine.x;
       input.aimY = mine.y;
       if (urgent) return hint ?? input;
@@ -1464,7 +1461,7 @@ export class AscendantStormTwinsArena extends AscendantStormTwinsRules(
       }
     }
     this.resetTwinReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

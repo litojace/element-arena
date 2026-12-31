@@ -1,4 +1,4 @@
-import type { CharacterId } from "@arena/shared";
+import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { t, type MessageKey } from "./i18n";
 
 /**
@@ -8,9 +8,9 @@ import { t, type MessageKey } from "./i18n";
  * lines in its own voice; a shared pool keeps it fresh; tapping on and on
  * gets its own answers. Lines stay short so the bubble fits a phone.
  *
- * The words live in every language in i18n/areas/quips/, each line under
- * a key of its own; a quip reads its text in the player's language when it
- * is said.
+ * The words live in every language in i18n/areas/quips/ (a friend's in
+ * storyquips/), each line under a key of its own; a quip reads its text in
+ * the player's language when it is said.
  */
 export type QuipMove =
   | "wave"
@@ -22,8 +22,11 @@ export type QuipMove =
   | "skill1"
   | "skill2"
   | "skill3";
-/** A line's key in i18n/areas/quips/. */
-export type QuipKey = Extract<MessageKey, `quips.${string}`>;
+/** A line's key in i18n/areas/quips/ or storyquips/. */
+export type QuipKey = Extract<
+  MessageKey,
+  `quips.${string}` | `storyquips.${string}`
+>;
 export interface Quip {
   readonly key: QuipKey;
   /** The line in the player's language. */
@@ -449,14 +452,29 @@ export const CHAMPION_QUIPS: Record<CharacterId, readonly Quip[]> = {
   ],
 };
 
+/**
+ * Said, with its own lines, by a champion whose first heart you have: two
+ * each, one with a wave and one with its victory (i18n/areas/storyquips/).
+ */
+export const FRIEND_QUIPS = Object.fromEntries(
+  FIGHTER_IDS.map((id) => [
+    id,
+    [q("wave", `storyquips.${id}.one`), q("victory", `storyquips.${id}.two`)],
+  ]),
+) as unknown as Record<CharacterId, readonly Quip[]>;
+
 /** A line for this champion, never `last` again (index into its pool). */
 export function pickQuip(
   champion: CharacterId,
   last: string | undefined,
   poked: boolean,
   random: () => number = Math.random,
+  friend = false,
 ): Quip {
-  const own = CHAMPION_QUIPS[champion] ?? [];
+  const own = [
+    ...(CHAMPION_QUIPS[champion] ?? []),
+    ...(friend ? (FRIEND_QUIPS[champion] ?? []) : []),
+  ];
   // Poked again and again: those answers. Otherwise its own voice more
   // often than the shared pool (two in three).
   const pool = poked

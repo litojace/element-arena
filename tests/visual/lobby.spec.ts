@@ -298,11 +298,10 @@ for (const view of [
       );
       // The last choice is reachable (scrolled to, if the screen scrolls).
       // Rooms is on the Party tab (6 Dec 2026): Solo's last tile is the
-      // Story's, in this development build (story-flag.ts; production
-      // builds with the story off end on the Spire).
+      // Spire's.
       await expect(page.locator(".play-modes .pm-tile").last()).toHaveAttribute(
         "data-play",
-        "story",
+        "spire",
       );
       await page.click('.play-modes [data-play-tab="party"]');
       const last = page.locator(".play-modes .pm-tile").last();
@@ -562,7 +561,11 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     // The Journey's star keeps its corner (no cards to fold any more).
     await expect(page.locator("#lobby-journey")).toBeVisible();
     await expect(page.locator(".lobby-rail span").first()).toBeHidden();
-    // Everyone the same size, nobody covering another.
+    // Everyone the same size, nobody covering another. Where each stands:
+    // a friend whose live rig is still on its way bobs (lobby-idle, up to
+    // 1.6% of the seat, 3.6 px here) while your own box never does, so the
+    // bob is taken out (the issue #1682, 24 Dec 2026: a slow runner read the
+    // friend 1.9 and 2.3 px up, before its rig was ready).
     const row = () =>
       page.evaluate(() =>
         [
@@ -572,20 +575,23 @@ test("a party shows friends beside you, and a party invitation joins it", async 
           .map((s) => document.querySelector(s))
           .filter((e) => e && e.getBoundingClientRect().width > 0)
           .map((e) => {
-            const b = e!.getBoundingClientRect();
+            const b = e!.getBoundingClientRect(),
+              bob = new DOMMatrix(getComputedStyle(e!).transform).f;
             return {
               l: b.left,
               r: b.right,
               w: b.width,
-              t: b.top,
-              b: b.bottom,
+              t: b.top - bob,
+              b: b.bottom - bob,
             };
           })
           .sort((x, y) => x.l - y.l),
       );
     await settle(page);
-    for (const m of await row()) {
-      const first = (await row())[0];
+    const stood = await row(),
+      first = stood[0];
+    expect(stood).toHaveLength(2);
+    for (const m of stood) {
       expect(Math.abs(m.w - first.w)).toBeLessThanOrEqual(1);
       expect(Math.abs(m.b - first.b)).toBeLessThanOrEqual(1);
     }
@@ -1899,7 +1905,7 @@ test("a tap on the Lobby's background closes the open screen", async ({
 
 // The Spire's news (spire-nudge.ts): since 6 Dec 2026 the Lobby has no
 // Spire card and no Raids on the rail; raids and the Spire open from PLAY.
-// While something is new (here: the Spire just opened by a Cragmuff clear)
+// While something is new (here: a Spire nobody has climbed yet)
 // PLAY's Spire tile says New; opening the Spire's page puts the news out,
 // on this device and after a reload.
 const SPIRE_OPEN = {

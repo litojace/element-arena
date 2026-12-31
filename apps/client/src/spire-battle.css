@@ -39,7 +39,6 @@ body.battle-raid
 }
 .spire-waves {
   display: grid;
-  gap: 4px;
   margin: 8px 0;
   padding: 0;
   list-style: none;
@@ -47,18 +46,10 @@ body.battle-raid
 }
 .spire-waves li {
   display: grid;
-  grid-template-columns: 7.5em minmax(0, 1fr);
+  /* Room for a move's name in every language: narrower, CORTOCIRCUITO met
+     its description and ミラーチャージ broke before its last letters. */
+  grid-template-columns: 8em minmax(0, 1fr);
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid #a78bff33;
-  background: #1a1433b3;
-}
-.spire-waves b {
-  color: #d9ccff;
-}
-.spire-waves small {
-  color: #b4a8d8;
 }
 .spire-lead {
   margin: 0 0 6px;
@@ -84,87 +75,10 @@ body.battle-raid
   color: #c9b2ff;
 }
 
-/* Blessing cards: the rite cards (their layout), in the Spire's violet. */
-.raid-rite-options > button.spire-blessing-card {
-  --rite-color: #c9b2ff;
-  --rite-rgb: 167, 139, 255;
-}
-.spire-blessing-badge {
-  justify-self: center;
-}
-@media (max-width: 559px) {
-  .spire-blessing-badge {
-    justify-self: start;
-  }
-}
-.spire-blessing-badge > svg.spire-blessing-icon {
-  color: #e6dcff;
-  stroke-width: 1.6;
-}
-.spire-stack {
-  font-style: normal;
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #a78bff44;
-  color: #efe9ff;
-  font-size: calc(11px * var(--text-scale, 1));
-}
-.raid-rite-copy small.spire-blessing-tag {
-  color: #c9b2ff;
-  font-size: calc(11px * var(--text-scale, 1));
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
 .spire-team > div {
   display: flex;
   gap: 8px;
   justify-content: space-between;
-}
-
-/* Results. */
-.spire-summary {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-.spire-summary .rc-stats {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.spire-rewards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid #a78bff55;
-  background: #a78bff1a;
-}
-.spire-rewards .ui-tag svg {
-  width: 12px;
-  height: 12px;
-  margin-right: 4px;
-}
-.spire-held {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 10px 0 0;
-  color: #d6def0;
-}
-
-/* Phones sideways and short screens. */
-@media (max-height: 500px), (max-width: 700px) {
-  .raid-rite-copy small.spire-blessing-tag {
-    display: none;
-  }
-  .spire-waves li {
-    padding: 3px 8px;
-    grid-template-columns: 5.5em minmax(0, 1fr);
-  }
-  .spire-summary .rc-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 /* The Spire's room banner (room-view.ts): the tower in place of a boss. */
@@ -182,7 +96,7 @@ body.battle-raid
    The blessings do the same in screens/raid-rites.css. */
 body:has(.battle-chat:not([hidden]), #chat-button:not([hidden]))
   #arena-overlay
-  .rc-card:has(.spire-briefing, .spire-summary) {
+  .rc-card:has(.spire-briefing) {
   width: min(
     1040px,
     calc(100% - 2 * (max(16px, var(--safe-left, 0px) + 12px) + 52px))

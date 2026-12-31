@@ -13,7 +13,7 @@ import "./modern-han";
  * figure (collection-colours.ts) and its hanbok (modern-han.ts), whose
  * norigae, lanterns and props light up in play (lume layers). The
  * signature effects (epic-signature-fx.ts, the `han` table and its
- * HERITAGE moments) add a bojagi landing, a victory of sangmo ribbons, a
+ * HERITAGE moments) add a bojagi landing, a silk-knot victory, a
  * motif per champion and a trail in the five colours (obangsaek).
  */
 export const HAN_ART: Record<string, SkinArt> = Object.fromEntries(
@@ -34,9 +34,10 @@ export const HAN_ART: Record<string, SkinArt> = Object.fromEntries(
       // The Dokkaebi's lantern becomes blue dokkaebi fire (modern-han.ts);
       // the Gunbam seller keeps its chestnut, roasting.
       ...(id === "duskveil" || id === "tidefin" ? { heldOff: true } : {}),
+      ...(id === "tidefin" ? { onPole: true } : {}),
       // The Buchaechum dancer's mallet is the handle of a great peony fan.
       ...(id === "astrabun"
-        ? { weapon: { handle: "#c8a060", head: "#ffd0e0" } }
+        ? { weapon: { handle: "#c8a060", head: "#ffd0e0", covered: "all" } }
         : {}),
     } satisfies SkinArt,
   ]),

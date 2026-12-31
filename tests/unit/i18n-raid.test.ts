@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { shownBossWords } from "../../packages/shared/src/boss-shown-names";
+import { afterEach, describe, expect, it } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { raidData } from "../../apps/client/src/i18n/areas/raid/data-en";
 import {
@@ -12,8 +13,16 @@ import {
   raidChapters,
   raidPerksOf,
   raidPingLabel,
+  riteGrowth,
+  riteValue,
   type RaidPingKind,
 } from "../../packages/shared/src/raid";
+import { CHARACTERS, type CharacterId } from "../../packages/shared/src/index";
+import { EMBERWING } from "../../packages/shared/src/raid-emberwing";
+import { meters } from "../../packages/shared/src/units";
+import { setLocale } from "../../apps/client/src/i18n";
+import { raidGuideScene } from "../../apps/client/src/raid-guide-art";
+import { bossName, raidPerk } from "../../apps/client/src/raid-words";
 import {
   DREAM_RUNE_NAMES,
   SOMNARA,
@@ -65,9 +74,9 @@ describe("raid lines follow the shared data", () => {
     ]);
     expect(keys("raid.attack.").sort()).toEqual(want.sort());
     for (const [id, a] of Object.entries(RAID_ATTACKS)) {
-      expect(en[`raid.attack.${id}`]).toBe(a.name);
-      expect(en[`raid.attack.${id}.summary`]).toBe(a.summary);
-      expect(en[`raid.attack.${id}.tip`]).toBe(a.tip);
+      expect(en[`raid.attack.${id}`]).toBe(shownBossWords(a.name));
+      expect(en[`raid.attack.${id}.summary`]).toBe(shownBossWords(a.summary));
+      expect(en[`raid.attack.${id}.tip`]).toBe(shownBossWords(a.tip));
     }
   });
 
@@ -75,9 +84,9 @@ describe("raid lines follow the shared data", () => {
     expect(keys("raid.info.")).toHaveLength(RAID_BOSS_ORDER.length * 3);
     for (const id of RAID_BOSS_ORDER) {
       const b = RAID_BOSSES[id];
-      expect(en[`raid.info.${id}.epithet`]).toBe(b.epithet);
-      expect(en[`raid.info.${id}.signature`]).toBe(b.signature);
-      expect(en[`raid.info.${id}.blurb`]).toBe(b.blurb);
+      expect(en[`raid.info.${id}.epithet`]).toBe(shownBossWords(b.epithet));
+      expect(en[`raid.info.${id}.signature`]).toBe(shownBossWords(b.signature));
+      expect(en[`raid.info.${id}.blurb`]).toBe(shownBossWords(b.blurb));
     }
   });
 
@@ -91,9 +100,9 @@ describe("raid lines follow the shared data", () => {
         raidChapters(id, variant).forEach((c, i) => {
           const k = `${base}.${i + 1}`;
           want.push(k, `${k}.objective`, `${k}.detail`);
-          expect(en[k], k).toBe(c.name);
-          expect(en[`${k}.objective`], k).toBe(c.objective);
-          expect(en[`${k}.detail`], k).toBe(c.detail);
+          expect(en[k], k).toBe(shownBossWords(c.name));
+          expect(en[`${k}.objective`], k).toBe(shownBossWords(c.objective));
+          expect(en[`${k}.detail`], k).toBe(shownBossWords(c.detail));
         });
       }
     expect(keys("raid.chapter.").sort()).toEqual(want.sort());
@@ -106,12 +115,25 @@ describe("raid lines follow the shared data", () => {
       for (const [fighter, perk] of Object.entries(raidPerksOf(id))) {
         if (!perk) continue;
         perks.push(`raid.perk.${id}.${fighter}`);
-        expect(en[`raid.perk.${id}.${fighter}`]).toBe(perk.text);
+        expect(en[`raid.perk.${id}.${fighter}`]).toBe(
+          shownBossWords(perk.text),
+        );
         skills.add(perk.skill);
       }
     expect(keys("raid.perk.").sort()).toEqual(perks.sort());
-    for (const s of skills) expect(en[`raid.skill.${slug(s)}`], s).toBe(s);
-    expect(keys("raid.skill.")).toHaveLength(skills.size);
+    // A skill is called what its button calls it, never by a copy that can
+    // drift from it (15 did in Vietnamese). Only what isn't one skill (an
+    // element's nature, a pair of skills) has a line here.
+    const buttons = new Set(
+      Object.values(CHARACTERS).flatMap((c) =>
+        [c.basic, ...c.skills].map((a) => a.name),
+      ),
+    );
+    const others = [...skills].filter((s) => !buttons.has(s));
+    expect(keys("raid.skill.").sort()).toEqual(
+      others.map((s) => `raid.skill.${slug(s)}`).sort(),
+    );
+    for (const s of others) expect(en[`raid.skill.${slug(s)}`], s).toBe(s);
   });
 
   it("has every reward's name, description and goal", () => {
@@ -121,15 +143,19 @@ describe("raid lines follow the shared data", () => {
       expect(en[`raid.reward.${r.id}`]).toBe(r.name);
       if (r.slot !== "title") {
         want.push(`raid.reward.${r.id}.description`);
-        expect(en[`raid.reward.${r.id}.description`]).toBe(r.description);
+        expect(en[`raid.reward.${r.id}.description`]).toBe(
+          shownBossWords(r.description),
+        );
       }
       const shared = SHARED_GOALS.find(([shape]) => shape.test(r.goal));
       if (shared) {
         const m = shared[0].exec(r.goal)!;
-        expect(fill(en[shared[1]], { ...m.groups }), r.id).toBe(r.goal);
+        expect(fill(en[shared[1]], { ...m.groups }), r.id).toBe(
+          shownBossWords(r.goal),
+        );
       } else {
         want.push(`raid.reward.${r.id}.goal`);
-        expect(en[`raid.reward.${r.id}.goal`]).toBe(r.goal);
+        expect(en[`raid.reward.${r.id}.goal`]).toBe(shownBossWords(r.goal));
       }
     }
     expect(keys("raid.reward.").sort()).toEqual(want.sort());
@@ -186,9 +212,9 @@ describe("raid lines follow the shared data", () => {
       "storm-twins": ASCENDANT_STORM_TWINS,
     } as const;
     for (const id of RAID_BOSS_ORDER)
-      expect(
-        fill(en["raid.brief.ascendant"], { boss: RAID_BOSSES[id].name }),
-      ).toBe(forms[id].name);
+      expect(fill(en["raid.brief.ascendant"], { boss: bossName(id) })).toBe(
+        shownBossWords(forms[id].name),
+      );
   });
 
   it("tells a lone raider the dream's real seconds", () => {
@@ -214,6 +240,19 @@ describe("raid lines follow the shared data", () => {
     expect(lost).toEqual([]);
   });
 
+  // The server offers them before the fight (apps/server/src/raid.ts,
+  // offerRaidRites); at 67% and 33% a chapter starts and they grow.
+  it("never says rites are chosen as the boss loses health", () => {
+    const lines = Object.entries(MESSAGES.en).filter(
+      ([id, line]) => id.startsWith("raid.") && line.includes("67%"),
+    );
+    expect(lines.map(([id]) => id)).toContain("raid.hud.healthText");
+    for (const [id, line] of lines) {
+      expect(line, id).toMatch(/chapters? start/);
+      expect(line, id).not.toMatch(/opens? rites|rites? (choices )?open/i);
+    }
+  });
+
   it("keeps every boss's name in each language's boss lines", () => {
     // A boss is a name: each language's lines that name a boss in English
     // keep that name as it is (never translated or misspelt).
@@ -227,4 +266,66 @@ describe("raid lines follow the shared data", () => {
       }
     }
   });
+
+  it("says Lumiwick's own numbers: the brazier's seconds, three groundings", () => {
+    const { lightSeconds, permanentGround } = EMBERWING;
+    expect(raidGuideScene("braziers", "voltkit")).toContain(
+      `STAND INSIDE · ${lightSeconds}s`,
+    );
+    expect(permanentGround.after).toBe(3);
+    expect(raidChapters("emberwing")[2].objective).toContain("three times");
+  });
+
+  it("shows Polished's reach in meters, as its own words do", () => {
+    const reach = meters(riteValue("polished", 1));
+    expect(RAID_RITES.polished.text).toContain(reach);
+    expect(riteGrowth("polished")).toBe("1.2 m → 1.6 m → 2 m");
+    for (const lines of Object.values(MESSAGES))
+      expect(lines["raid.rites.short.polished"]).not.toMatch(/px/i);
+  });
+
+  it("gives each rite's card the same figures as its full words", () => {
+    const figures = (line: string) =>
+      (line.match(/\d+(?:[.,]\d+)?/g) ?? [])
+        .map((n) => Number(n.replace(",", ".")))
+        .sort((a, b) => a - b);
+    for (const [locale, lines] of Object.entries(MESSAGES))
+      for (const id of Object.keys(RAID_RITES)) {
+        const short = lines[`raid.rites.short.${id}`];
+        expect(short, `${locale} ${id}`).toBeTruthy();
+        expect(figures(short), `${locale} ${id}: ${short}`).toEqual(
+          figures(lines[`raid.rite.${id}.text`]),
+        );
+      }
+  });
+
+  it("tells players to wait for the words the fight shows", () => {
+    for (const [locale, lines] of Object.entries(MESSAGES))
+      expect(
+        lines["raid.how.prismatail.3.action"].toLocaleLowerCase(),
+        locale,
+      ).toContain(lines["raid.hud.heartExposed"].toLocaleLowerCase());
+  });
+});
+
+describe("a raid trick's skill", () => {
+  afterEach(() => setLocale("en"));
+  for (const [locale, lines] of Object.entries(MESSAGES))
+    it(`is called what its button calls it in ${locale}`, async () => {
+      await setLocale(locale as keyof typeof MESSAGES);
+      const names = lines as Record<string, string>;
+      const byName = new Map(
+        Object.values(CHARACTERS).flatMap((c) =>
+          [c.basic, ...c.skills].map((a) => [a.name, a.id] as const),
+        ),
+      );
+      for (const boss of RAID_BOSS_ORDER)
+        for (const [fighter, perk] of Object.entries(raidPerksOf(boss))) {
+          const id = perk && byName.get(perk.skill);
+          if (id)
+            expect(raidPerk(boss, fighter as CharacterId)!.skill).toBe(
+              names[`skills.name.${id}`],
+            );
+        }
+    });
 });

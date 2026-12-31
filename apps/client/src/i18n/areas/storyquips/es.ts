@@ -1,0 +1,43 @@
+/** Spanish: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storyquips } from "./en";
+
+const lines: Lines<typeof storyquips> = {
+  "storyquips.voltkit.one": "Estás en mi lista de carga. Súper VIP.",
+  "storyquips.voltkit.two": "¿Abrazo? A los amigos les doy modo suave.",
+  "storyquips.cindrake.one": "Para ti, el lado tibio. No el que quema.",
+  "storyquips.cindrake.two": "Te tosté un malvavisco. Solo un incendio.",
+  "storyquips.tidefin.one": "Siempre me voy primero. A ti te esperé.",
+  "storyquips.tidefin.two": "¡Carrera al río! Quien pierda trae snacks.",
+  "storyquips.auralynx.one": "Medito a solas. Tú puedes quedarte. Shh.",
+  "storyquips.auralynx.two": "Oí tus pasos. Te guardé un cojín.",
+  "storyquips.lumoth.one": "Eres mi luz favorita. Perdón, lámpara.",
+  "storyquips.lumoth.two": "Dejé la luz prendida para que me hallaras.",
+  "storyquips.mystowl.one": "Vi que seríamos amigos. Tardaste un poco.",
+  "storyquips.mystowl.two": "Sé tu secreto. Tres ojos, cero chismes.",
+  "storyquips.terradon.one": "Salí a verte ayer. ¡Ya llegué!",
+  "storyquips.terradon.two": "Duerme junto a mi caparazón. Es lo mejor.",
+  "storyquips.duskveil.one": "Solo asusto a quien quiero. Hola otra vez.",
+  "storyquips.duskveil.two": "Mi farol brilla por ti. Casi sin embrujo.",
+  "storyquips.coilemur.one": "Ya quedamos pegados. Se llama amistad.",
+  "storyquips.coilemur.two": "Te guardé medio snack. Está en mi cola.",
+  "storyquips.pyranda.one": "¡V-volviste! ¡Practiqué cómo saludar!",
+  "storyquips.pyranda.two": "Contigo me asusto menos. Poquito. Mucho.",
+  "storyquips.glacelle.one": "Me diste calorcito. Me derretí un poquito.",
+  "storyquips.glacelle.two": "Te hice un copo de nieve. Único, como tú.",
+  "storyquips.halcyra.one": "Puedes acercarte. Dos casillas enteras.",
+  "storyquips.halcyra.two": "Una pluma, para ti. Yo nunca hago esto.",
+  "storyquips.sunbara.one": "Te guardé el rincón más tibio del agua.",
+  "storyquips.sunbara.two": "Los patos preguntaron por ti. Te aprueban.",
+  "storyquips.astrabun.one": "Te doy mi último mochi. Bueno, la mitad.",
+  "storyquips.astrabun.two": "¿Vas a la luna? Mi casa es el cráter.",
+  "storyquips.wombolder.one": "No pido ayuda. A ti sí te pedí. ¿Recuerdas?",
+  "storyquips.wombolder.two": "Te cavé un cuarto en mi cueva. Con repisa.",
+  "storyquips.shadopus.one": "Puedo darte ocho abrazos a la vez. ¿Va?",
+  "storyquips.shadopus.two": "Me encontraste. Solo los amigos pueden.",
+  "storyquips.pangrove.one": "Te guardé mi hoja más brillante. Con filo.",
+  "storyquips.pangrove.two": "Por ti me desenrollo. No por cualquiera.",
+  "storyquips.mossloth.one": "Somos… amigos… lo decidí… la otra… semana…",
+  "storyquips.mossloth.two": "Te planté algo. Vuelve en primavera.",
+};
+export default lines;

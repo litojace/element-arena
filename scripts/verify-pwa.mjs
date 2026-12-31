@@ -1,6 +1,12 @@
 import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
+import { legalDraftsIn } from "./legal-drafts.mjs";
 const root = "apps/client/dist/";
+assert.deepEqual(
+  legalDraftsIn(root),
+  [],
+  "Legal drafts must not be in the build (apps/client/legal-drafts)",
+);
 const manifest = JSON.parse(
   readFileSync(root + "manifest.webmanifest", "utf8"),
 );
@@ -36,17 +42,9 @@ assert(
   "Only public static assets may be cached",
 );
 assert(urls.includes("offline.html"));
-for (const art of [
-  // Every raid boss is vector art, drawn by the client: no boss atlases.
-  "raid-spell-flipbook",
-])
-  assert(
-    urls.some((url) => new RegExp(`^assets/${art}-[\\w-]+\\.webp$`).test(url)),
-    `${art} must use a content-hashed URL and remain available offline`,
-  );
 assert(
-  !urls.some((url) => /^assets\/raid-(whole|directions)-/.test(url)),
-  "Boss atlases are gone (every boss is vector art) and must not be precached",
+  !urls.some((url) => /^assets\/raid-(whole|directions|spell)-/.test(url)),
+  "Every boss and its attacks are drawn by the client: no atlas is precached",
 );
 // Installed ahead of time: only what a first screen or any battle needs.
 // The startup paintings are downloaded one start ahead (loading-art.ts),
@@ -157,18 +155,18 @@ for (const url of urls.filter((url) => /^assets\/[^/]+\.js$/.test(url)))
 // The scripts the game starts with: boot.ts (index-*.js, with English)
 // and the game itself (main-*.js, which the page preloads). The service
 // worker installs nothing over its file cap (vite.config.ts
-// maximumFileSizeToCacheInBytes, 8 MiB): a startup script past it is left
+// maximumFileSizeToCacheInBytes, 12 MiB): a startup script past it is left
 // out silently, and installed games lose their entry. This check guards
 // that cap, failing 2 MB before it while there is room. The startup size
 // itself is not something to cut (owner, 6 Dec: the game is light, a
 // longer first load is fine if everything is ready after it): load what a
 // player needs up front, and when this fails, raise the cap and this budget
 // together rather than split code out.
-const PRECACHE_CAP = 8 * 1024 * 1024;
+const PRECACHE_CAP = 12 * 1024 * 1024;
 const STARTUP_BUDGET = PRECACHE_CAP - 2_000_000;
 const viteConfig = readFileSync("apps/client/vite.config.ts", "utf8");
 assert(
-  viteConfig.includes("maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,"),
+  viteConfig.includes("maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,"),
   "PRECACHE_CAP here must match maximumFileSizeToCacheInBytes in apps/client/vite.config.ts",
 );
 const startupScripts = [
@@ -224,5 +222,4 @@ assert(!existsSync(root + "safe-preview.html"));
 assert(!existsSync(root + "readiness-preview.html"));
 
 assert(!existsSync(root + "animation-preview.html"));
-assert(!existsSync(root + "boss-animation-preview.html"));
 assert(!existsSync(root + "mobile-layout-preview.html"));

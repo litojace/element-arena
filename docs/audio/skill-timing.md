@@ -1,0 +1,231 @@
+# What every skill does, and when
+
+Written by `npx tsx scripts/skill-sfx/skill-timing-table.ts`: don't edit it by hand. Every number comes from the real simulation, not from `characters.ts`: a champion presses the skill once in a 2v2 and every event and piece of state is logged until nothing of it is left (`scripts/skill-sfx/skill-timing.ts`). `tests/unit/skill-timing.test.ts` fails when a skill no longer does what is written here: run the script again, and look at that skill's sound.
+
+All times are seconds after the tick that acts on the press; the game runs 30 ticks a second, so a time can sit up to 0.03 after the one in `characters.ts`.
+
+- **Cast**: when the server casts it (a wind-up runs before that).
+- **Fires**: each shot, landing, pulse or burst after the cast. Two runs, one with an enemy where the skill reaches and one with nobody near, tell what happens always and what only on an enemy.
+- **Lasts**: each piece of the skill's state, from when to when.
+- **Cut short**: what a knockout or a stun of the caster 0.75 s after the press does to a skill that is still going.
+- **Sounds today (yours)**: what `battle-sounds.ts` plays for the caster, start to end, while a champion's recordings aren't there. Everyone else hears the cast at 42% or less and none of the bursts. The hit sound on whoever is struck is left out: it is the same for every skill of an element.
+
+**The round's end cuts everything**: `endRound` leaves the zones and shots in the snapshot, frozen, until the next round clears them, so a sound that follows them has to stop when the phase leaves "playing".
+
+**What sends no event.** A zone's landing or pulse (Chestnut Mortar's, every coal, a thunderbolt) sends an event only when it hits somebody. The client still knows: every snapshot (30 a second) carries each zone's `nextTick`, which moves on when the zone strikes, and its `until`. So do a wind-up (`charge`), a glide (`jumpUntil`), a breath (`channel`), a link (`tether`) and the statuses. Nothing needs adding to the server or `packages/shared`.
+
+## Voltkit
+
+| Skill                            | Kind       | Cast | Fires                                            | Lasts                                        | Cut short                                       | Sounds today (yours) | Where they disagree                                                                                             |
+| -------------------------------- | ---------- | ---- | ------------------------------------------------ | -------------------------------------------- | ----------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Spark Dart<br>`spark-dart`       | projectile | 0    | 1 shot, there 0.23 (300 px) to 0.7 (full range)  | shot 0–0.7                                   | –                                               | cast 0–0.09          | fits                                                                                                            |
+| Static Lance<br>`static-lance`   | projectile | 0    | 1 shot, there 0.13 (300 px) to 0.43 (full range) | shot 0–0.43                                  | –                                               | cast 0–0.37          | fits                                                                                                            |
+| Lightning Rod<br>`lightning-rod` | zone       | 0    | 7 × on an enemy in it: 0, 0.5, 1, 1.5, 2, 2.5, 3 | zone 0–3.03                                  | knocked out: goes on; stunned: goes on          | cast 0–0.55          | lasts to 3.03, its sound ends at 0.55; 6 of 6 later strikes have no sound of the skill's own                    |
+| Static Glide<br>`static-glide`   | buff       | 0    | 1 × on an enemy in it: 0                         | airborne 0–1.4; haste 0–1.4                  | knocked out: only haste stays; stunned: goes on | cast 0–0.54          | lasts to 1.4, its sound ends at 0.54                                                                            |
+| Thunderstorm<br>`thunderstorm`   | storm      | 0.4  | 4 × at 0.97, 1.63, 2.27, 2.93                    | wind-up 0–0.4; storm 0.4–2.4; 4 × zone 0.4–3 | knocked out: only storm stays; stunned: goes on | cast 0.4–1.74        | wind-up silent 0–0.4; lasts to 3, its sound ends at 1.74; 4 of 4 later strikes have no sound of the skill's own |
+
+Recorded: `apps/client/src/skill-audio/kits/voltkit.ts`.
+
+## Cindrake
+
+| Skill                              | Kind  | Cast | Fires                                           | Lasts                         | Cut short                              | Sounds today (yours)        | Where they disagree                                                                                                |
+| ---------------------------------- | ----- | ---- | ----------------------------------------------- | ----------------------------- | -------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Cinder Snap<br>`cinder-snap`       | melee | 0    | 1 × on an enemy in it: 0                        | instant                       | –                                      | cast 0–0.1                  | fits                                                                                                               |
+| Crest Flare<br>`crest-flare`       | cone  | 0    | 5 × on an enemy in it: 0.13, 0.2, 0.3, 0.4, 0.5 | breath 0–0.53                 | –                                      | cast 0–0.35                 | 5 of 5 later strikes have no sound of the skill's own                                                              |
+| Magma Leap<br>`magma-leap`         | leap  | 0    | 1 × at 0.33                                     | dash 0–0.33; airborne 0–0.33  | –                                      | cast 0–0.6, burst 0.33–0.48 | 1 play the element's generic burst; others' are silent                                                             |
+| Heat Cracks<br>`heat-cracks`       | zone  | 0    | 6 × at 0.2, 0.63, 1, 1.4, 1.8, 2.2              | zone 0–2.53                   | knocked out: goes on; stunned: goes on | cast 0–0.55                 | lasts to 2.53, its sound ends at 0.55; 6 of 6 later strikes have no sound of the skill's own                       |
+| Sunfire Pillar<br>`sunfire-pillar` | steer | 0.17 | 6 × at 0.43, 0.93, 1.43, 1.93, 2.43, 2.93       | wind-up 0–0.17; zone 0.17–3.2 | knocked out: goes on; stunned: goes on | cast 0.17–1.37              | wind-up silent 0–0.17; lasts to 3.2, its sound ends at 1.37; 6 of 6 later strikes have no sound of the skill's own |
+
+Recorded: `apps/client/src/skill-audio/kits/cindrake.ts`.
+
+## Tidefin
+
+| Skill                          | Kind       | Cast | Fires                                               | Lasts                             | Cut short                              | Sounds today (yours) | Where they disagree                                                                                                |
+| ------------------------------ | ---------- | ---- | --------------------------------------------------- | --------------------------------- | -------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tide Needle<br>`tide-needle`   | projectile | 0    | 1 shot, there 0.23 (300 px) to 0.67 (full range)    | shot 0–0.67                       | –                                      | cast 0–0.08          | fits                                                                                                               |
+| Gill Siphon<br>`gill-siphon`   | tether     | 0    | 6 × on an enemy in it: 0.3, 0.6, 0.9, 1.2, 1.5, 1.8 | link 0–2.1                        | knocked out: ends it; stunned: ends it | cast 0–0.5           | lasts to 2.1, its sound ends at 0.5; 6 of 6 later strikes have no sound of the skill's own                         |
+| River Dash<br>`river-dash`     | surf       | 0    | 1 × on an enemy in it: 0.27                         | dash 0–0.3                        | –                                      | cast 0–0.3           | 1 of 1 later strikes have no sound of the skill's own                                                              |
+| Tide Double<br>`tide-double`   | clone      | 0    | –                                                   | decoy 0–3.53; haste 0–2           | knocked out: goes on; stunned: goes on | cast 0–0.37          | lasts to 3.53, its sound ends at 0.37                                                                              |
+| Riptide Wave<br>`riptide-wave` | wave       | 0.37 | 2 × on an enemy in it: 0.8, 2.27                    | wind-up 0–0.37; 2 × zone 0.37–3.6 | knocked out: goes on; stunned: goes on | cast 0.37–1.57       | wind-up silent 0–0.37; lasts to 3.6, its sound ends at 1.57; 2 of 2 later strikes have no sound of the skill's own |
+
+Recorded: `apps/client/src/skill-audio/kits/tidefin.ts`.
+
+## Auralynx
+
+| Skill                          | Kind       | Cast | Fires                                            | Lasts                                       | Cut short                              | Sounds today (yours) | Where they disagree                                         |
+| ------------------------------ | ---------- | ---- | ------------------------------------------------ | ------------------------------------------- | -------------------------------------- | -------------------- | ----------------------------------------------------------- |
+| Prism Jab<br>`prism-jab`       | melee      | 0    | 1 × on an enemy in it: 0                         | instant                                     | –                                      | cast 0–0.1           | fits                                                        |
+| Prism Shot<br>`prism-shot`     | projectile | 0    | 1 shot, there 0.23 (300 px) to 0.77 (full range) | shot 0–0.77                                 | –                                      | cast 0–0.27          | fits                                                        |
+| Shatter Paw<br>`shatter-paw`   | melee      | 0    | 1 × on an enemy in it: 0                         | instant                                     | –                                      | cast 0–0.36          | fits                                                        |
+| Facet Guard<br>`facet-guard`   | counter    | 0    | –                                                | dash 0–0.27; counter 0–1.6                  | knocked out: goes on; stunned: goes on | cast 0–0.56          | lasts to 1.6, its sound ends at 0.56                        |
+| Crystal Cage<br>`crystal-cage` | cage       | 0.4  | 1 × on an enemy in it: 0.4                       | wind-up 0–0.4; zone 0.4–2.93; cage 0.4–2.93 | knocked out: goes on; stunned: goes on | cast 0.4–1.65        | wind-up silent 0–0.4; lasts to 2.93, its sound ends at 1.65 |
+
+Recorded: `apps/client/src/skill-audio/kits/auralynx.ts`.
+
+## Lumoth
+
+| Skill                            | Kind       | Cast | Fires                                             | Lasts                          | Cut short                              | Sounds today (yours)            | Where they disagree                                                                                                  |
+| -------------------------------- | ---------- | ---- | ------------------------------------------------- | ------------------------------ | -------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Glint<br>`glint`                 | projectile | 0    | 1 shot, there 0.27 (300 px) to 0.83 (full range)  | shot 0–0.83                    | –                                      | cast 0–0.11                     | fits                                                                                                                 |
+| Wing Dust<br>`wing-dust`         | barrage    | 0    | 5 shots, there 0.27 (300 px) to 0.77 (full range) | 5 × shot 0–0.77                | –                                      | cast 0–0.32                     | fits                                                                                                                 |
+| Eyespot Flash<br>`eyespot-flash` | gaze       | 0    | 1 × on an enemy in it: 0                          | instant                        | –                                      | cast 0–0.4                      | fits                                                                                                                 |
+| Kindle<br>`kindle`               | buff       | 0    | –                                                 | empower 0–5.03                 | knocked out: goes on; stunned: goes on | cast 0–0.63                     | lasts to 5.03, its sound ends at 0.63                                                                                |
+| Radiant Flare<br>`radiant-flare` | lure       | 0.37 | 1 × at 2.37                                       | wind-up 0–0.37; zone 0.37–2.37 | knocked out: goes on; stunned: goes on | cast 0.37–1.84, burst 2.37–2.52 | wind-up silent 0–0.37; lasts to 2.37, its sound ends at 1.84; 1 play the element's generic burst; others' are silent |
+
+Recorded: `apps/client/src/skill-audio/kits/lumoth.ts`.
+
+## Mystowl
+
+| Skill                            | Kind       | Cast | Fires                                          | Lasts                       | Cut short                              | Sounds today (yours)     | Where they disagree                                                         |
+| -------------------------------- | ---------- | ---- | ---------------------------------------------- | --------------------------- | -------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| Mind Dart<br>`mind-dart`         | projectile | 0    | 1 shot, there 0.3 (300 px) to 0.9 (full range) | shot 0–0.9                  | –                                      | cast 0–0.12              | fits                                                                        |
+| Third-Eye Ray<br>`third-eye-ray` | beam       | 0    | 1 × on an enemy in it: 0                       | instant                     | –                                      | cast 0–0.45              | fits                                                                        |
+| Hush<br>`hush`                   | nova       | 0    | 1 × at 0                                       | instant                     | –                                      | cast 0–0.4, burst 0–0.15 | fits                                                                        |
+| Wing Cloak<br>`wing-cloak`       | barrier    | 0    | –                                              | shield 0–3.03               | knocked out: goes on; stunned: goes on | cast 0–0.6               | lasts to 3.03, its sound ends at 0.6                                        |
+| Mind Maze<br>`mind-maze`         | zone       | 0.2  | 1 × at 0.57                                    | wind-up 0–0.2; zone 0.2–0.9 | –                                      | cast 0.2–1.3             | wind-up silent 0–0.2; 1 of 1 later strikes have no sound of the skill's own |
+
+Recorded: `apps/client/src/skill-audio/kits/mystowl.ts`.
+
+## Terradon
+
+| Skill                              | Kind  | Cast | Fires                              | Lasts                      | Cut short                              | Sounds today (yours)        | Where they disagree                                                                          |
+| ---------------------------------- | ----- | ---- | ---------------------------------- | -------------------------- | -------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| Boulder Swipe<br>`boulder-swipe`   | melee | 0    | 1 × on an enemy in it: 0           | instant                    | –                                      | cast 0–0.12                 | fits                                                                                         |
+| Shell Ricochet<br>`shell-ricochet` | surf  | 0    | 1 × on an enemy in it: 0.23        | dash 0–0.7; brace 0–0.7    | –                                      | cast 0–0.4                  | lasts to 0.7, its sound ends at 0.4; 1 of 1 later strikes have no sound of the skill's own   |
+| Shell Up<br>`shell-up`             | rest  | 0    | 1 × at 1.5                         | shell 0–1.5                | knocked out: goes on; stunned: goes on | cast 0–0.53, burst 1.5–1.65 | lasts to 1.5, its sound ends at 0.53; 1 play the element's generic burst; others' are silent |
+| Aftershock<br>`aftershock`         | zone  | 0    | 6 × at 0.53, 1, 1.5, 2, 2.53, 3.03 | zone 0–3.03                | knocked out: goes on; stunned: goes on | cast 0–0.6                  | lasts to 3.03, its sound ends at 0.6; 6 of 6 later strikes have no sound of the skill's own  |
+| Mountain Wake<br>`mountain-wake`   | buff  | 0    | 1 × on an enemy in it: 0           | giant 0–4.03; brace 0–4.03 | knocked out: goes on; stunned: goes on | cast 0–1.25                 | lasts to 4.03, its sound ends at 1.25                                                        |
+
+Recorded: `apps/client/src/skill-audio/kits/terradon.ts`.
+
+## Duskveil
+
+| Skill                                | Kind       | Cast | Fires                                             | Lasts                        | Cut short                              | Sounds today (yours) | Where they disagree                                                                                                |
+| ------------------------------------ | ---------- | ---- | ------------------------------------------------- | ---------------------------- | -------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Lantern Wisp<br>`lantern-wisp`       | projectile | 0    | 1 shot, there 0.3 (300 px) to 0.97 (full range)   | shot 0–0.97                  | knocked out: goes on; stunned: goes on | cast 0–0.12          | fits                                                                                                               |
+| Shade Crawl<br>`shade-crawl`         | projectile | 0    | 1 shot, there 0.23 (300 px) to 0.77 (full range)  | shot 0–0.77                  | –                                      | cast 0–0.36          | fits                                                                                                               |
+| Ghostfire<br>`ghostfire`             | barrage    | 0    | 3 shots, there 0.43 (300 px) to 1.33 (full range) | 3 × shot 0–1.33              | knocked out: goes on; stunned: goes on | cast 0–0.3           | fits                                                                                                               |
+| Haunted Lantern<br>`haunted-lantern` | zone       | 0    | 3 × at 0.4, 1.7, 3.03                             | zone 0–4.03                  | knocked out: goes on; stunned: goes on | cast 0–0.68          | lasts to 4.03, its sound ends at 0.68; 3 of 3 later strikes have no sound of the skill's own                       |
+| Wraith Hunt<br>`wraith-hunt`         | hunt       | 0.3  | 6 × at 0.6, 1.1, 1.6, 2.1, 2.63, 3.13             | wind-up 0–0.3; zone 0.3–3.33 | knocked out: ends it; stunned: goes on | cast 0.3–1.55        | wind-up silent 0–0.3; lasts to 3.33, its sound ends at 1.55; 6 of 6 later strikes have no sound of the skill's own |
+
+Recorded: `apps/client/src/skill-audio/kits/duskveil.ts`.
+
+## Coilemur
+
+| Skill                            | Kind       | Cast | Fires                                          | Lasts                          | Cut short                              | Sounds today (yours)        | Where they disagree                                                                                                |
+| -------------------------------- | ---------- | ---- | ---------------------------------------------- | ------------------------------ | -------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Coil Swipe<br>`coil-swipe`       | melee      | 0    | 1 × on an enemy in it: 0                       | instant                        | –                                      | cast 0–0.1                  | fits                                                                                                               |
+| Magnet Lash<br>`magnet-lash`     | projectile | 0.27 | 1 shot, there 0.5 (300 px) to 0.8 (full range) | wind-up 0–0.27; shot 0.27–0.8  | –                                      | cast 0.27–0.63              | wind-up silent 0–0.27                                                                                              |
+| Static Clamp<br>`static-clamp`   | clamp      | 0    | 2 × on an enemy in it: 0, 0.9                  | clamp 0–0.9                    | –                                      | cast 0–0.45, burst 0.9–1.05 | lasts to 0.9, its sound ends at 0.45; 1 play the element's generic burst; others' are silent                       |
+| Live Wire<br>`live-wire`         | tether     | 0.27 | 4 × on an enemy in it: 0.77, 1.27, 1.77, 2.27  | wind-up 0–0.27; haste 0.27–3.8 | knocked out: goes on; stunned: goes on | cast 0.27–0.77              | wind-up silent 0–0.27; lasts to 3.8, its sound ends at 0.77; 4 of 4 later strikes have no sound of the skill's own |
+| Electromagnet<br>`electromagnet` | zone       | 0    | 5 × at 0.2, 0.63, 1, 1.4, 1.8                  | zone 0–2                       | knocked out: goes on; stunned: goes on | cast 0–1.2                  | lasts to 2, its sound ends at 1.2; 5 of 5 later strikes have no sound of the skill's own                           |
+
+Recorded: `apps/client/src/skill-audio/kits/coilemur.ts`.
+
+## Pyranda
+
+| Skill                                | Kind       | Cast | Fires                                                 | Lasts                           | Cut short                              | Sounds today (yours) | Where they disagree                                                                          |
+| ------------------------------------ | ---------- | ---- | ----------------------------------------------------- | ------------------------------- | -------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------- |
+| Ember Lob<br>`ember-lob`             | projectile | 0    | 1 shot, there 0.3 (300 px) to 0.97 (full range)       | shot 0–0.97                     | knocked out: goes on; stunned: goes on | cast 0–0.11          | fits                                                                                         |
+| Chestnut Mortar<br>`chestnut-mortar` | zone       | 0    | 1 × at 0.6                                            | zone 0–0.67                     | –                                      | cast 0–0.46          | 1 of 1 later strikes have no sound of the skill's own                                        |
+| Hot Coals<br>`hot-coals`             | zone       | 0    | 8 × at 0.37, 0.87, 1.37, 1.87, 2.37, 2.87, 3.37, 3.87 | zone 0–4.03                     | knocked out: goes on; stunned: goes on | cast 0–0.48          | lasts to 4.03, its sound ends at 0.48; 8 of 8 later strikes have no sound of the skill's own |
+| Ember Curtain<br>`ember-curtain`     | screen     | 0    | 6 × at 0.13, 0.63, 1.1, 1.6, 2.1, 2.63                | zone 0–3.03                     | knocked out: goes on; stunned: goes on | cast 0–0.55          | lasts to 3.03, its sound ends at 0.55; 6 of 6 later strikes have no sound of the skill's own |
+| Chestnut Storm<br>`chestnut-storm`   | creep      | 0.3  | 5 × at 0.9, 1.07, 1.2, 1.37, 1.5                      | wind-up 0–0.3; 5 × zone 0.3–1.6 | knocked out: goes on; stunned: goes on | cast 0.3–1.48        | wind-up silent 0–0.3; 5 of 5 later strikes have no sound of the skill's own                  |
+
+Recorded: `apps/client/src/skill-audio/kits/pyranda.ts`.
+
+## Glacelle
+
+| Skill                          | Kind       | Cast | Fires                                             | Lasts                          | Cut short                              | Sounds today (yours) | Where they disagree                                                                                                 |
+| ------------------------------ | ---------- | ---- | ------------------------------------------------- | ------------------------------ | -------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Rime Shard<br>`rime-shard`     | projectile | 0    | 1 shot, there 0.27 (300 px) to 0.8 (full range)   | shot 0–0.8                     | –                                      | cast 0–0.12          | fits                                                                                                                |
+| Black Ice<br>`black-ice`       | zone       | 0.17 | 4 × at 0.53, 1.03, 1.53, 2.03                     | wind-up 0–0.17; zone 0.17–2.17 | knocked out: goes on; stunned: goes on | cast 0.17–0.62       | wind-up silent 0–0.17; lasts to 2.17, its sound ends at 0.62; 4 of 4 later strikes have no sound of the skill's own |
+| Frost Bloom<br>`frost-bloom`   | zone       | 0.2  | 1 × at 0.7                                        | wind-up 0–0.2; zone 0.2–0.8    | –                                      | cast 0.2–1.11        | wind-up silent 0–0.2; 1 of 1 later strikes have no sound of the skill's own                                         |
+| Frost Breath<br>`frost-breath` | cone       | 0    | 5 × on an enemy in it: 0.13, 0.33, 0.53, 0.7, 0.9 | breath 0–1                     | knocked out: ends it; stunned: ends it | cast 0–0.45          | lasts to 1, its sound ends at 0.45; 5 of 5 later strikes have no sound of the skill's own                           |
+| Whiteout<br>`whiteout`         | zone       | 0.37 | 6 × at 0.67, 1.13, 1.57, 2.03, 2.5, 2.93          | wind-up 0–0.37; zone 0.37–3    | knocked out: goes on; stunned: goes on | cast 0.37–1.67       | wind-up silent 0–0.37; lasts to 3, its sound ends at 1.67; 6 of 6 later strikes have no sound of the skill's own    |
+
+Recorded: `apps/client/src/skill-audio/kits/glacelle.ts`.
+
+## Halcyra
+
+| Skill                              | Kind       | Cast | Fires                                            | Lasts         | Cut short | Sounds today (yours)     | Where they disagree  |
+| ---------------------------------- | ---------- | ---- | ------------------------------------------------ | ------------- | --------- | ------------------------ | -------------------- |
+| Aura Quill<br>`aura-quill`         | projectile | 0    | 1 shot, there 0.23 (300 px) to 0.73 (full range) | shot 0–0.73   | –         | cast 0–0.08              | fits                 |
+| Pinning Quill<br>`pinning-quill`   | projectile | 0    | 1 shot, there 0.2 (300 px) to 0.63 (full range)  | shot 0–0.63   | –         | cast 0–0.38              | fits                 |
+| Focus Shot<br>`focus-shot`         | beam       | 0.4  | 1 × on an enemy in it: 0.4                       | wind-up 0–0.4 | –         | cast 0.4–0.95            | wind-up silent 0–0.4 |
+| Halcyon Rewind<br>`halcyon-rewind` | rewind     | 0    | 1 × at 0                                         | instant       | –         | cast 0–0.5, burst 0–0.15 | fits                 |
+| Skyline Lance<br>`skyline-lance`   | beam       | 0.6  | 1 × on an enemy in it: 0.6                       | wind-up 0–0.6 | –         | cast 0.6–1.9             | wind-up silent 0–0.6 |
+
+Recorded: `apps/client/src/skill-audio/kits/halcyra.ts`.
+
+## Sunbara
+
+| Skill                        | Kind       | Cast | Fires                                           | Lasts       | Cut short                              | Sounds today (yours)      | Where they disagree                                                                          |
+| ---------------------------- | ---------- | ---- | ----------------------------------------------- | ----------- | -------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| Sunseed<br>`sunseed`         | projectile | 0    | 1 shot, there 0.3 (300 px) to 0.8 (full range)  | shot 0–0.8  | –                                      | cast 0–0.12               | fits                                                                                         |
+| Yuzu Toss<br>`yuzu-toss`     | projectile | 0    | 1 shot, there 0.3 (300 px) to 0.9 (full range)  | shot 0–0.9  | –                                      | cast 0–0.38               | fits                                                                                         |
+| Warm Spring<br>`warm-spring` | zone       | 0    | 7 × at 0.27, 0.77, 1.27, 1.77, 2.27, 2.77, 3.27 | zone 0–3.53 | knocked out: goes on; stunned: goes on | cast 0–0.75               | lasts to 3.53, its sound ends at 0.75; 7 of 7 later strikes have no sound of the skill's own |
+| Daybreak<br>`daybreak`       | nova       | 0    | 1 × at 0                                        | instant     | –                                      | cast 0–0.65, burst 0–0.15 | fits                                                                                         |
+| Sunlink<br>`sunlink`         | tether     | 0    | –                                               | link 0–4.03 | knocked out: ends it; stunned: ends it | cast 0–1.3                | lasts to 4.03, its sound ends at 1.3                                                         |
+
+Recorded: `apps/client/src/skill-audio/kits/sunbara.ts`.
+
+## Astrabun
+
+| Skill                          | Kind       | Cast | Fires                                            | Lasts          | Cut short | Sounds today (yours)                                                                    | Where they disagree                                    |
+| ------------------------------ | ---------- | ---- | ------------------------------------------------ | -------------- | --------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Mallet Bop<br>`mallet-bop`     | melee      | 0    | 1 × on an enemy in it: 0                         | instant        | –         | cast 0–0.08                                                                             | fits                                                   |
+| Moon Hop<br>`moon-hop`         | blink      | 0    | 1 × at 0                                         | instant        | –         | cast 0–0.36, burst 0–0.15                                                               | fits                                                   |
+| Mochi Pound<br>`mochi-pound`   | pound      | 0    | 3 × at 0, 0.4, 0.8                               | instant        | –         | cast 0–0.12, burst 0–0.15, cast 0.4–0.52, burst 0.4–0.55, cast 0.8–0.92, burst 0.8–0.95 | 2 play the element's generic burst; others' are silent |
+| Sticky Mochi<br>`sticky-mochi` | projectile | 0    | 1 shot, there 0.27 (300 px) to 0.67 (full range) | shot 0–0.67    | –         | cast 0–0.15                                                                             | fits                                                   |
+| Full Moon<br>`full-moon`       | blink      | 0.37 | 1 × at 0.37                                      | wind-up 0–0.37 | –         | cast 0.37–1.52, burst 0.37–0.52                                                         | wind-up silent 0–0.37                                  |
+
+Recorded: `apps/client/src/skill-audio/kits/astrabun.ts`.
+
+## Wombolder
+
+| Skill                              | Kind       | Cast | Fires                              | Lasts                          | Cut short                              | Sounds today (yours) | Where they disagree                                                          |
+| ---------------------------------- | ---------- | ---- | ---------------------------------- | ------------------------------ | -------------------------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| Rump Bump<br>`rump-bump`           | melee      | 0    | 1 × on an enemy in it: 0           | instant                        | –                                      | cast 0–0.12          | fits                                                                         |
+| Burrow Rush<br>`burrow-rush`       | rush       | 0    | 1 × on an enemy in it: 0.23        | dash 0–0.37                    | –                                      | cast 0–0.52          | 1 of 1 later strikes have no sound of the skill's own                        |
+| Bush Boomerang<br>`bush-boomerang` | projectile | 0    | 1 boomerang, turns 0.53, home 1.17 | shot 0–1.17                    | knocked out: ends it; stunned: goes on | cast 0–0.6           | fits                                                                         |
+| Grudge Thump<br>`grudge-thump`     | taunt      | 0    | 1 × on an enemy in it: 0           | brace 0–1.5                    | knocked out: goes on; stunned: goes on | cast 0–0.6           | lasts to 1.5, its sound ends at 0.6                                          |
+| Landslide<br>`landslide`           | rush       | 0.27 | 1 × on an enemy in it: 0.47        | wind-up 0–0.27; dash 0.27–0.77 | –                                      | cast 0.27–1.72       | wind-up silent 0–0.27; 1 of 1 later strikes have no sound of the skill's own |
+
+Recorded: `apps/client/src/skill-audio/kits/wombolder.ts`.
+
+## Shadopus
+
+| Skill                            | Kind       | Cast | Fires                                            | Lasts                          | Cut short                              | Sounds today (yours)            | Where they disagree                                                           |
+| -------------------------------- | ---------- | ---- | ------------------------------------------------ | ------------------------------ | -------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------- |
+| Tentacle Lash<br>`tentacle-lash` | melee      | 0    | 1 × on an enemy in it: 0                         | instant                        | –                                      | cast 0–0.08                     | fits                                                                          |
+| Ink Jet<br>`ink-jet`             | projectile | 0    | 1 shot, there 0.23 (300 px) to 0.53 (full range) | shot 0–0.53                    | –                                      | cast 0–0.12                     | fits                                                                          |
+| Ink Strike<br>`ink-strike`       | melee      | 0    | 1 × on an enemy in it: 0                         | instant                        | –                                      | cast 0–0.15                     | fits                                                                          |
+| Ink Cloud<br>`ink-cloud`         | veil       | 0    | –                                                | stealth 0–2.53; haste 0–1.5    | knocked out: goes on; stunned: goes on | cast 0–0.4                      | lasts to 2.53, its sound ends at 0.4                                          |
+| Kraken Grasp<br>`kraken-grasp`   | throw      | 0.27 | 1 × on an enemy in it: 0.77                      | wind-up 0–0.27; hold 0.27–0.77 | –                                      | cast 0.27–1.37, burst 0.77–0.92 | wind-up silent 0–0.27; 1 play the element's generic burst; others' are silent |
+
+Recorded: `apps/client/src/skill-audio/kits/shadopus.ts`.
+
+## Pangrove
+
+| Skill                              | Kind     | Cast | Fires                                             | Lasts                       | Cut short                                       | Sounds today (yours)        | Where they disagree                                                                                                                                 |
+| ---------------------------------- | -------- | ---- | ------------------------------------------------- | --------------------------- | ----------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scale Swipe<br>`scale-swipe`       | melee    | 0    | 1 × on an enemy in it: 0                          | instant                     | –                                               | cast 0–0.12                 | fits                                                                                                                                                |
+| Tongue Grapple<br>`tongue-grapple` | grapple  | 0    | 1 × on an enemy in it: 0                          | dash 0–0.23                 | –                                               | cast 0–0.4                  | fits                                                                                                                                                |
+| Scale Shrapnel<br>`scale-shrapnel` | shrapnel | 0    | 12 shots, there 0.3 (300 px) to 0.37 (full range) | 12 × shot 0–0.37            | –                                               | cast 0–0.23                 | fits                                                                                                                                                |
+| Tunnel<br>`tunnel`                 | tunnel   | 0    | 1 × at 1                                          | underground 0–1             | knocked out: ends it; stunned: ends it          | cast 0–0.45, burst 1–1.15   | lasts to 1, its sound ends at 0.45; 1 play the element's generic burst; others' are silent                                                          |
+| Leaf Storm<br>`leaf-storm`         | cyclone  | 0    | 1 × at 2.53; 3 × on an enemy in it: 0, 0.37, 0.77 | blades 0–2.53; brace 0–2.53 | knocked out: only brace stays; stunned: goes on | cast 0–1.2, burst 2.53–2.68 | lasts to 2.53, its sound ends at 1.2; 2 of 3 later strikes have no sound of the skill's own; 1 play the element's generic burst; others' are silent |
+
+Recorded: `apps/client/src/skill-audio/kits/pangrove.ts`.
+
+## Mossloth
+
+| Skill                      | Kind       | Cast | Fires                                                                                              | Lasts                       | Cut short                              | Sounds today (yours)          | Where they disagree                                                                                                                                                       |
+| -------------------------- | ---------- | ---- | -------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Seed Spit<br>`seed-spit`   | projectile | 0    | 1 shot, there 0.3 (300 px) to 0.8 (full range)                                                     | shot 0–0.8                  | –                                      | cast 0–0.08                   | fits                                                                                                                                                                      |
+| Seedling<br>`seedling`     | seedling   | 0    | 1 × on an enemy in it: 0; grows at 1.5, 3.03; springs when stepped on (tested at 4: burst at 4.07) | zone 0–15.03                | knocked out: goes on; stunned: goes on | cast 0–0.38                   | lasts to 15.03, its sound ends at 0.38                                                                                                                                    |
+| Sloth Time<br>`sloth-time` | timewarp   | 0    | –                                                                                                  | zone 0–3.03                 | knocked out: goes on; stunned: goes on | cast 0–0.9                    | lasts to 3.03, its sound ends at 0.9                                                                                                                                      |
+| Lazy Swap<br>`lazy-swap`   | swap       | 0    | 1 × on an enemy in it: 0                                                                           | instant                     | –                                      | cast 0–0.6                    | fits                                                                                                                                                                      |
+| Overgrowth<br>`overgrowth` | garden     | 0.3  | 6 × at 0.6, 1.1, 1.6, 2.1, 2.63, 2.8                                                               | wind-up 0–0.3; zone 0.3–2.8 | knocked out: goes on; stunned: goes on | cast 0.3–1.55, burst 2.8–2.95 | wind-up silent 0–0.3; lasts to 2.8, its sound ends at 1.55; 5 of 6 later strikes have no sound of the skill's own; 1 play the element's generic burst; others' are silent |
+
+Recorded: `apps/client/src/skill-audio/kits/mossloth.ts`.

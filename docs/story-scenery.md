@@ -1,7 +1,8 @@
 # Story comic scenery
 
-The story comic's backdrops (Stonewool Vale, chapter 1) are painted
-pictures, made the way the Lobby dens are
+The story comic's backdrops are painted pictures. Chapter 2's places are
+modeled and lit in Blender ("Modeled in Blender", below); the others are made
+the way the Lobby dens are
 ([lobby-dens.md](lobby-dens.md), "Painted when the game is built") and to
 the owner's ask of 18 Dec: "design cảnh vật xung quanh đẹp, thực tế và chi
 tiết hơn như cách m design DEN và khung cảnh phía sau cửa sổ".
@@ -49,6 +50,29 @@ comic opens, and keeps them for the next opening ("Memory", below). Nothing is f
 it plays. A picture that fails to load leaves its panel's paper and names
 itself in the console.
 
+## Modeled in Blender
+
+Chapter 2's places (owner's approval, 31 Dec) are modeled, lit and
+painted over by scripts, in the look of the trail maps
+([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
+place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
+how to make or change one, and
+[story/blender-scene/CHAPTER-2.md](story/blender-scene/CHAPTER-2.md) what is
+particular to Pearlwater Shallows. They ship under the names and sizes the
+painters used, so the backdrops, panels and foot lines read them the same way.
+
+`ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
+each place was made from: its own scripts and those of other places it
+borrows. `tests/unit/story-scenery-modeled.test.ts` fails when one has changed
+since. The kit they share (`paint_scene.py`, `panel_camera.py`,
+`scripts/trail-blender/`…) isn't in the hash: give it new options with a
+default and never change a default, so one chapter's work never asks another's
+places to render again.
+
+What stays with the painters: things that move or glow over a place (chapter
+2's `shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`) and small things
+people handle.
+
 ## The pictures
 
 The painters draw in the frame's units (3600 × 900, `vale-frame.ts`); the
@@ -65,6 +89,70 @@ tall, a den's own 1 px a unit), the rest at 1.
 | `burst-near`   | 1600 × 720 | the KRUMP panel's clods in the air                                                     |
 | `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
 | `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
+
+Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
+`canyon`, `columns`, `gate`, `heights`, `hollow`, `spire`, `square`, `well` and
+so on). What two painters must agree on (the Coliseum's wall and seats, the
+square's houses) is in a plan of its own they both read (`arena-plan.ts`,
+`square-plan.ts`): a painter never imports another place's painter.
+
+| Picture                          | Saved at               | What                                                                                |
+| -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| `arena-day`, `-late`, `-night`   | 2880 × 720             | inside the Coliseum against its north wall, one drawing in three lights             |
+| `camp-far`, `camp-mid`           | 2880 × 720             | the canyon's mouth; the Gladiators' Camp and its ring                               |
+| `camp-dummy`, `camp-whistle`     | 336 × 496, 160²        | the practice dummy; Coach Cocoa's whistle                                           |
+| `columns-mid`                    | 2880 × 720, half       | the Old Columns (over `vale-far`)                                                   |
+| `hollow-far`, `-mid`, `-glow`    | 2880 × 720, half       | the Crystal Hollow: rock, crystals, their light                                     |
+| `square-far`, `square-mid`       | 2880 × 720             | Pillarfoot's square with the Coliseum's gate open behind                            |
+| `square-door`, `square-pillar`   | 416 × 720, 240×608     | the door it is seen from; the Humming Pillar                                        |
+| `well-dry`, `well-full` (`-lip`) | 2880 × 720             | the well from above, dry and brimming; the well apart, over who leans on its rim    |
+| `well-bubble`, `well-bucket`     | 512 × 448, 240×496     | the bubble with its blank scroll; the dripping bucket                               |
+| `arena-crowd`                    | 2880 × 720             | the village in the seats, over `arena-day` or `-late`                               |
+| `camp-board`, `acorn-card`       | 496 × 688, 640 × 520   | the camp's board of champions; the children's get-well card                         |
+| `canyon-deep`                    | 2880 × 720             | inside the canyon, the Coliseum at its end                                          |
+| `columns-holes`                  | 2880 × 720             | Pangrove's twelve holes among the Old Columns                                       |
+| `column-top`, `heights-far`      | 1520 × 512, 2880 × 720 | the top of a tall column (it tips); the Vale from up there                          |
+| `gate-wall`, `-inside`, `-slab`  | 2880 × 720, 496 × 480  | the Coliseum's gate from outside: the wall, the passage behind, the door that rises |
+| `square-gate-shut`, `-shutters`  | 186 × 117, 2880 × 720  | the gate shut and the houses asleep, over `square-mid`: each fades to open          |
+| `spire-view`                     | 2880 × 720             | the Echo Spire from the camp                                                        |
+| `dusk-well`                      | 2880 × 720             | the brimming well at dusk, water running down the road                              |
+| `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
+| `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
+| `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
+| `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
+| `tidelotl-shape`                 | 640 × 456              | Crabalot as one dark, solid figure, from the 2.0 raid drawing                       |
+
+Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
+`hearthhollow-woodpile`, `hearthhollow-sky`, `canyon`, `wish-wall`,
+`high-steps`, `sky-terrace`, `festival-things` and `storm-twins-shape`
+paint the pictures. They share `peaks-light` (colours and the dusk light,
+low from the left, with the lava's glow from below), `peaks-sky`,
+`peaks-rock`, `peaks-houses`, `peaks-props`, `peaks-wax` and
+`peaks-terrace`, with `hearthhollow-parts`, `sandstorm-rock`, `sandstorm-props`,
+`round-floor`, `teapot` and `sky-terrace-fire`. Houses, hearths and
+braziers are painted cold: a fire is a light picture of its own, laid over
+the place when the story lights it (docs/scenery-style.md, 3).
+
+| Picture                                           | Saved at              | What                                                                                                   |
+| ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `peaks-far`, `-mid`; `peaks-urn`                  | 2880 × 720; 336 × 720 | Candlewax Peaks from the road in: the slope, its cold houses, the Terrace; the offering urn            |
+| `hearthhollow-far`, `-mid`, `-hearth`             | 2880 × 720            | the square at dusk; the first house's fire                                                             |
+| `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
+| `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
+| `hearthhollow-kitchen`                            | 2880 × 720            | the soup kitchen, inside                                                                               |
+| `hearthhollow-teapot`, `-steam`                   | 496 × 720             | the big near teapot; its steam                                                                         |
+| `hearthhollow-dusk`, `-woodpile`, `-grove`        | 2880 × 720            | the sky behind both; the woodpile; the Chestnut Grove                                                  |
+| `hearthhollow-logs`, `-chestnuts`                 | 570 × 200, 700 × 220  | the pile's front row, over who hides in it; the counted chestnuts                                      |
+| `hearthhollow-sky-up`, `-sky-roofs`               | 2880 × 720            | the sky between the chimneys, looked up at                                                             |
+| `hearthhollow-storm`, `-fork-gold`, `-fork-blue`  | 2880 × 720            | the storm on the horizon; its two forks apart, each struck when the panel says                         |
+| `sandstorm-far`, `-mid`; `sandstorm-rock`         | 2880 × 720; 620 × 250 | Sandstorm Canyon at dusk; a near rock                                                                  |
+| `wish-wall-dawn`, `-night` (`-far` each)          | 2880 × 720            | the Wish Wall in two lights                                                                            |
+| `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
+| `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
+| `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
+| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
+| `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
 
 A wide picture is 4:1, wider than any panel: it is fitted to the panel's
 height and centred, its sides cropped, so its heights are the panel's
@@ -107,6 +195,33 @@ discardable: a memory-pressure signal drops them to nothing. Emptying their
 sources on close changed nothing measured, so it isn't done. At 844 × 390
 3× and 1440 × 900, 720 px looks the same as 900 px zoomed 3–4× (the gate,
 the signpost, the oak and the pines).
+
+Letting the pictures go when a comic closes was measured on 22 Dec and
+again on 23 Dec, and is no better. The whole browser (PSS of all its
+processes, MB), three comics of chapter 1 read twice each, 844 × 390 at 3×:
+
+| On close                | Lobby before | 30 s after the last | After a low-memory signal |
+| ----------------------- | ------------ | ------------------- | ------------------------- |
+| 22 Dec, kept (2 runs)   | 846 to 866   | 989, 988            | not measured              |
+| 22 Dec, let go (2 runs) | 846 to 866   | 1114, 1126          | not measured              |
+| 23 Dec, kept (4 runs)   | 936 to 947   | 1351 to 1368        | 879 to 893                |
+| 23 Dec, let go (2 runs) | 938, 941     | 1490, 1481          | 905, 883                  |
+
+Reopened, a comic that let go loads fresh copies beside the ones Chromium
+still keeps: about 125 MB more. Either way Chromium gives them back when
+memory runs short. So the pictures stay, as shipped. All the comics' together
+are about 1.5 GB decoded (width × height × 4), one comic's up to 145 MB; the
+53 comics of chapters 1 to 4 in a row took the browser from 722 to 1356 MB,
+and 737 after the signal.
+
+**No iPhone has been measured.** Safari may not give back a picture the page
+still holds, and iOS closes a web view that grows too large. Before
+`STORY_MODE_ON` is turned on, a whole chapter and then its Keeper's stage
+must be played on a real iPhone. If its memory is the trouble, the change is
+ready, with its test, on `claude/story-comic-lets-go` (ec030760f).
+
+The cast is another matter: its rig game is let go at every close
+(`story-comic-lets-go.spec.ts`).
 
 ## Motion
 

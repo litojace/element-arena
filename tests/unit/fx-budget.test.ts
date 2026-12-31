@@ -1,3 +1,4 @@
+import type { MarkView } from "../../apps/client/src/floor-marks/mark";
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
@@ -251,29 +252,13 @@ describe("particle lifetimes with Phaser's real clock", () => {
 
   it("retires a ground mark in wall time too", () => {
     const { s, frame } = scene();
-    let fills = 0;
-    s.add.graphics = () => {
-      const o: any = new Proxy(
-        {},
-        {
-          get: (_target, key) => () => {
-            if (key === "fillEllipse") fills++;
-            return o;
-          },
-        },
-      );
-      return o;
-    };
-    const fx = new Fx(s);
-    frame(
-      (fx) =>
-        fx.decal({ kind: "wet", x: 0, y: 0, r: 20, color: 0xffffff, life: 1 }),
-      fx,
-    );
-    expect(fills).toBeGreaterThan(0);
-    fills = 0;
+    const fx = new Fx(s),
+      seen: number[] = [],
+      look = { life: 1, paint: (_g: unknown, m: MarkView) => seen.push(m.k) };
+    frame((fx) => fx.mark({ look, x: 0, y: 0, r: 20 }), fx);
+    expect(seen).toEqual([0]);
     frame(() => {}, fx, 2000, 1000 / 60);
-    expect(fills).toBe(0);
+    expect(seen).toHaveLength(1);
   });
 });
 

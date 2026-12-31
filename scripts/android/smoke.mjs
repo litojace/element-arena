@@ -8,10 +8,12 @@
 // - the app isn't running a minute after launch, or crashed;
 // - the page isn't the built game at https://localhost on "android";
 // - the store plugin is in the app (it must sell nothing: native-app/app-platform.ts);
-// - the page isn't landscape;
+// - the page has no size a minute after it loaded, or isn't landscape;
 // - the match's Wi-Fi lock isn't held and released (MatchNetworkPlugin);
-// - Back closed or left the app (native-app/android-back.ts).
-// It saves screenshots, the facts it read (facts.json) and the log.
+// - Back closed or left the app (native-app/android-back.ts);
+// - adb or the app doesn't answer a call in its time (within, ADB_MS).
+// A failure also says which window was in front. It saves screenshots, the
+// facts it read (facts.json) and the log.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { _android } from "@playwright/test";
@@ -23,8 +25,26 @@ if (!apk || !out) {
 }
 const APP = "com.litojace.elementarena";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The longest an adb call may take: installing the app is the slowest. */
+const ADB_MS = 120_000;
 const adb = (...args) =>
-  execFileSync("adb", args, { encoding: "utf8", maxBuffer: 64 << 20 });
+  execFileSync("adb", args, {
+    encoding: "utf8",
+    maxBuffer: 64 << 20,
+    timeout: ADB_MS,
+  });
+/** A call into the app that must answer in `ms`. Without a limit, a page that
+ *  had no size kept the job until its own 40 minutes were up (26 Dec). */
+const within = (ms, what, call) => {
+  let timer;
+  const late = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`${what}: no answer in ${ms / 1000} s`)),
+      ms,
+    );
+  });
+  return Promise.race([call, late]).finally(() => clearTimeout(timer));
+};
 const fail = (message) => {
   console.error(`::error::Android smoke test: ${message}`);
   process.exitCode = 1;
@@ -47,8 +67,32 @@ const screenshot = (name) =>
     `${out}/${name}.png`,
     execFileSync("adb", ["exec-out", "screencap", "-p"], {
       maxBuffer: 64 << 20,
+      timeout: ADB_MS,
     }),
   );
+/** The window in front and the app it belongs to, as Android names them: a
+ *  system dialog over the game shows here. */
+const windowInFront = () =>
+  adb("shell", "dumpsys", "window")
+    .split("\n")
+    .filter((l) => /mCurrentFocus|mFocusedApp/.test(l))
+    .map((l) => l.trim())
+    .join("; ") || "not listed";
+/** Waits until the page has a size, and says whether it got one: twice the
+ *  emulator's page was still 0 x 0 well after it loaded (25 and 26 Dec). */
+async function hasSize(page) {
+  const until = Date.now() + 60_000;
+  while (Date.now() < until) {
+    const sized = await within(
+      10_000,
+      "the page's size",
+      page.evaluate(() => innerWidth > 0 && innerHeight > 0),
+    );
+    if (sized) return true;
+    await sleep(1000);
+  }
+  return false;
+}
 
 async function main() {
   adb("install", "-r", apk);
@@ -69,12 +113,14 @@ async function main() {
   await page.waitForLoadState("load");
   // The game's first screen: let its scripts and fonts settle.
   await sleep(15_000);
+  if (!(await hasSize(page)))
+    return fail("the page is still 0 wide or high a minute after it loaded");
 
   // Whether the app may call the game server (its CORS answer for
   // https://localhost). Only reported: the production server answers it
   // once the change that allows the Android app is deployed.
   const server = process.env.VITE_SERVER_URL ?? "";
-  const facts = await page.evaluate(async (server) => {
+  const readFacts = async (server) => {
     const cap = window.Capacitor;
     const style = getComputedStyle(document.documentElement);
     let serverAnswer = "not asked";
@@ -101,7 +147,12 @@ async function main() {
       bodyText: document.body.innerText.slice(0, 300),
       serverAnswer,
     };
-  }, server);
+  };
+  const facts = await within(
+    60_000,
+    "what the game sees",
+    page.evaluate(readFacts, server),
+  );
   writeFileSync(`${out}/facts.json`, JSON.stringify(facts, null, 2));
   console.log("What the game sees:", facts);
   // Also on the run's checks page (annotations), where it can be read
@@ -128,9 +179,13 @@ async function main() {
   // it while held, and not after release.
   const wifiLocks = () => adb("shell", "dumpsys", "wifi");
   const lockCall = (method) =>
-    page.evaluate(
-      (m) => window.Capacitor.nativePromise("MatchNetwork", m, {}),
-      method,
+    within(
+      15_000,
+      `the Wi-Fi lock's ${method}`,
+      page.evaluate(
+        (m) => window.Capacitor.nativePromise("MatchNetwork", m, {}),
+        method,
+      ),
     );
   await lockCall("hold");
   await sleep(500);
@@ -152,16 +207,28 @@ async function main() {
   screenshot("after-back");
   if (pidOf() !== pid) fail("Back closed the app");
   else if (!foreground()) fail("Back left the app");
-
-  await device.close().catch(() => {});
 }
 
-try {
-  await main();
-} catch (error) {
-  fail(error instanceof Error ? (error.stack ?? error.message) : String(error));
-} finally {
+/** The phone's log, and on a failure what was on its screen. */
+function saveEvidence() {
   const log = adb("logcat", "-d");
   writeFileSync(`${out}/logcat.txt`, log);
   if (/FATAL EXCEPTION/.test(log)) fail("the app crashed (logcat.txt)");
+  if (!process.exitCode) return;
+  console.error(
+    `::error::Android smoke test: the window in front: ${windowInFront()}`,
+  );
+  screenshot("failed");
 }
+
+const reason = (error) =>
+  error instanceof Error ? (error.stack ?? error.message) : String(error);
+await main().catch((error) => fail(reason(error)));
+try {
+  saveEvidence();
+} catch (error) {
+  fail(`the evidence couldn't be saved: ${reason(error)}`);
+}
+// The connection to the web view would keep Node alive after a call that
+// never answers.
+process.exit();

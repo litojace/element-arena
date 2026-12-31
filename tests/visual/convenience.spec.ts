@@ -96,12 +96,10 @@ for (const size of SIZES)
         w.__push();
       });
       await expect(page.locator("#rematch")).toBeVisible();
-      const coach = page.locator(".result-coach");
+      const coach = page.locator(".rx-note");
       await expect(coach).toContainText("3 losses in a row");
       await expect(page.locator("#coach-practice")).toContainText("Practice");
       await expect(page.locator("#coach-easier")).toContainText("Try Normal");
-      await expect(page.locator("#change-fighter")).toBeVisible();
-      await coach.scrollIntoViewIfNeeded();
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,
@@ -109,7 +107,8 @@ for (const size of SIZES)
         }),
       ).toEqual([]);
       await snap(page, info, `results-coach-${size.name}`);
-      // Change fighter: a pick is the rematch, with that fighter.
+      // Change fighter, in Details: a pick is the rematch, with that fighter.
+      await page.locator("#result-details").click();
       await page.locator("#change-fighter").click();
       const tiles = page.locator("#dialog .fp-tile");
       await expect(tiles).toHaveCount(Object.keys(CHARACTERS).length);
@@ -154,7 +153,7 @@ test("the losing-streak note's Practice leaves the bot room for Solo test", asyn
       w.__push();
     });
     // At Easy there is no easier bot: only Practice.
-    await expect(page.locator(".result-coach")).toContainText("6 losses");
+    await expect(page.locator(".rx-note")).toContainText("6 losses");
     await expect(page.locator("#coach-easier")).toHaveCount(0);
     await page.evaluate(() => ((window as any).__sent = []));
     await page.locator("#coach-practice").click();
@@ -186,6 +185,22 @@ for (const size of SIZES)
       await expect(rows).toHaveCount(5);
       await expect(rows.nth(1)).toContainText("cooldown");
       await expect(rows.nth(4)).toContainText("Ultimate");
+      // Each tile is whole: the lists' rounded square, with no circle round
+      // it that cuts its corners (owner, 31 Dec 2026).
+      const tiles = await page.locator("#dialog .sk-icon").evaluateAll((all) =>
+        all.map((box) => {
+          const tile = box.querySelector(".skill-art")!;
+          const [a, b] = [box, tile].map((e) => e.getBoundingClientRect());
+          return {
+            round: getComputedStyle(tile).borderTopLeftRadius,
+            fills: Math.abs(a.width - b.width) + Math.abs(a.height - b.height),
+            cut: getComputedStyle(box).borderTopLeftRadius,
+          };
+        }),
+      );
+      expect(tiles).toEqual(
+        Array(5).fill({ round: "24%", fills: 0, cut: "0px" }),
+      );
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,

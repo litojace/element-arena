@@ -8,16 +8,17 @@
  * the game finishes one only after the server has granted it.
  *
  * The visual harness stands in for the plugin (window.__storeFake), so the
- * Shop's Founder card can be seen without a phone.
+ * Shop's Founder card and coin packs can be seen without a phone.
  */
 import { Capacitor } from "@capacitor/core";
+import { isCoinPack } from "../../../../packages/shared/src/coin-packs";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
 import { storeSellsHere } from "../native-app/app-platform";
 
 /** What the server needs to check one purchase. */
-export type StoreReceipt =
-  | { store: "apple"; transactionId: string; jws: string }
-  | { store: "google"; transactionId: string; purchaseToken: string };
+export type StoreReceipt = { productId: string; transactionId: string } & (
+  { store: "apple"; jws: string } | { store: "google"; purchaseToken: string }
+);
 
 /** The outcome of tapping Buy. */
 export type BuyResult =
@@ -26,13 +27,18 @@ export type BuyResult =
   | { kind: "cancelled" };
 
 export interface StorePlugin {
-  /** The store's own localized price ("$9.99", "9,99 €"), or null. */
-  price(): Promise<string | null>;
-  buy(accountToken: string): Promise<BuyResult>;
-  /** Founder purchases the store says this store account owns. */
+  /**
+   * The store's own localized prices ("$9.99", "9,99 €") by product id. A
+   * product it doesn't sell (not approved yet) is left out.
+   */
+  prices(productIds: readonly string[]): Promise<Record<string, string>>;
+  buy(productId: string, accountToken: string): Promise<BuyResult>;
+  /** What the store says this store account owns: never a coin pack, which
+   * is used up once it is finished. */
   restore(): Promise<StoreReceipt[]>;
   /** Purchases bought but not yet finished (the app closed, no network). */
   unfinished(): Promise<StoreReceipt[]>;
+  /** Tell the store the server has dealt with the purchase. */
   finish(receipt: StoreReceipt): Promise<void>;
   /** A purchase that completes later (Ask to Buy approved). */
   onUpdate(listener: (receipt: StoreReceipt) => void): void;
@@ -58,10 +64,13 @@ function receiptOf(
   platform: string,
   tx: PluginTransaction,
 ): StoreReceipt | null {
-  if (tx.productIdentifier !== FOUNDER_PACK.productId) return null;
+  const productId = tx.productIdentifier;
+  if (productId !== FOUNDER_PACK.productId && !isCoinPack(productId))
+    return null;
   if (platform === "ios" && tx.jwsRepresentation)
     return {
       store: "apple",
+      productId,
       transactionId: tx.transactionId,
       jws: tx.jwsRepresentation,
     };
@@ -69,15 +78,20 @@ function receiptOf(
   if (platform === "android" && tx.purchaseToken && tx.purchaseState !== "2")
     return {
       store: "google",
+      productId,
       transactionId: tx.purchaseToken,
       purchaseToken: tx.purchaseToken,
     };
   return null;
 }
 
+const messageOf = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+/** Ask to Buy, or a payment that has yet to clear: the plugin rejects on
+ * iPhone ("Transaction pending"), and the purchase comes later (onUpdate). */
+const waiting = (error: unknown) => /pending/i.test(messageOf(error));
 /** Cancelling Apple's or Google's sheet is not an error worth a message. */
-const cancelled = (error: unknown) =>
-  /cancel/i.test(error instanceof Error ? error.message : String(error));
+const cancelled = (error: unknown) => /cancel/i.test(messageOf(error));
 
 let plugin: Promise<StorePlugin | null> | undefined;
 /** The store, or null where nothing can be bought. */
@@ -88,21 +102,24 @@ export function storePlugin(): Promise<StorePlugin | null> {
   return (plugin ??= import("@capgo/native-purchases")
     .then(({ NativePurchases, PURCHASE_TYPE }): StorePlugin => {
       const platform = Capacitor.getPlatform();
-      const productIdentifier = FOUNDER_PACK.productId;
       const productType = PURCHASE_TYPE.INAPP;
-      const founderOnly = (txs: PluginTransaction[]) =>
+      const ours = (txs: PluginTransaction[]) =>
         txs
           .map((tx) => receiptOf(platform, tx))
           .filter((r): r is StoreReceipt => !!r);
       return {
-        async price() {
-          const { product } = await NativePurchases.getProduct({
-            productIdentifier,
+        async prices(productIds) {
+          const { products } = await NativePurchases.getProducts({
+            productIdentifiers: [...productIds],
             productType,
           });
-          return product.priceString || null;
+          return Object.fromEntries(
+            products
+              .filter((p) => p.priceString)
+              .map((p) => [p.identifier, p.priceString]),
+          );
         },
-        async buy(appAccountToken) {
+        async buy(productIdentifier, appAccountToken) {
           try {
             const tx = await NativePurchases.purchaseProduct({
               productIdentifier,
@@ -115,6 +132,7 @@ export function storePlugin(): Promise<StorePlugin | null> {
             return receipt ? { kind: "bought", receipt } : { kind: "pending" };
           } catch (error) {
             if (cancelled(error)) return { kind: "cancelled" };
+            if (waiting(error)) return { kind: "pending" };
             throw error;
           }
         },
@@ -123,14 +141,17 @@ export function storePlugin(): Promise<StorePlugin | null> {
           const { purchases } = await NativePurchases.getPurchases({
             productType,
           });
-          return founderOnly(purchases);
+          return ours(purchases);
         },
         async unfinished() {
           const { transactions } =
             await NativePurchases.getUnfinishedTransactions();
-          return founderOnly(transactions);
+          return ours(transactions);
         },
         async finish(receipt) {
+          // The server consumed a coin pack at Google Play after the credit.
+          if (receipt.store === "google" && isCoinPack(receipt.productId))
+            return;
           await NativePurchases.finishTransaction({
             transactionId: receipt.transactionId,
           });

@@ -3,6 +3,7 @@ import { nextPacificDayAt } from "../../../packages/shared/src/raid-roster";
 import { serverNow } from "./server-clock";
 import { buttonIcon } from "./menu-icons";
 import { cosmeticPicture } from "./cosmetic-picture";
+import { petSvgById } from "./pets/pet-art";
 import { skinThumbnail, thumbSlot } from "./skin-thumbnails";
 import { t } from "./i18n";
 
@@ -47,10 +48,17 @@ export function picksCountdown(now = serverNow()) {
  */
 export { countdownText as countdownWords } from "./ui/countdown";
 
-/** A small picture of the actual item; only skins show a fighter. */
+/**
+ * A small picture of the actual item; only skins show a fighter, and a pet
+ * skin shows its pet. Nothing for an id this build doesn't know. `scope`
+ * keeps the art's gradient ids apart where a page draws an item twice.
+ */
 export function itemPicture(id: string, scope: string, stage = 1, stars = 0) {
   const skin = CHAMPION_SKIN_BY_ID[id];
   if (skin)
     return skinThumbnail(id, skin.champion, stage, thumbSlot(scope, id));
-  return cosmeticPicture(id, stars);
+  return (
+    petSvgById(id, { scope: `${scope}-${id}`, className: "item-pet" }) ||
+    cosmeticPicture(id, stars)
+  );
 }

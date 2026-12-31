@@ -4,7 +4,7 @@
  * screen besides its own art, the same for all 18 champions.
  *
  * - Its name over the caster, for every ultimate, yours and theirs
- *   (main.ts ultimateCallout). The owner chose it over a band at the
+ *   (battle/ult-name/show.ts). The owner chose it over a band at the
  *   screen's top edge (4 Dec 2026): it covers less, and stays where the
  *   player is already looking.
  * - A punch of the camera, in and back out within 0.3 s, for your own.

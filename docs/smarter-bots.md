@@ -439,6 +439,85 @@ rest, rounds ran 51% longer. In duels it moved "charged" only 0.7 points
 and Mystowl +11.8 (16 games a pairing). Free-for-all backing off needs
 `FFA_TUNING` re-tuned with it; that is its own change.
 
+## Fifth round: fighting from inside a healing zone (2026-12-27)
+
+The owner, watching a bot Sunbara: it opens its bath (Warm Spring) to heal
+and walks straight out of it, instead of staying in, dodging there and
+shooting back. The cause: `choosePath` scores twelve ways to step by range,
+sight, walls and danger, and knew nothing of a zone that heals its own
+side. A hurt bot was in its bath about half the time, by chance.
+
+**What a bot does now** (`apps/server/src/bot-healing-zone.ts`). It reads
+the zone's data (it heals, and it is on its side), never a champion, so a
+new healing zone needs nothing more.
+
+- **Hurt, it stays in.** A step out of the zone costs points. The pull
+  grows with the health it has lost (in full from 40%) and with the healing
+  left, and is none at full health. Inside, it keeps moving across the
+  circle, turns round before the rim, dodges and shoots; it leaves energy
+  orbs, and a brawler doesn't dash out after its target.
+- **It leaves when staying is worse:** a rival brawler on a shooter, enemy
+  zones over most of the circle, a target one or two hits from a knockout
+  just out of reach, or a healing orb about to appear (25% of full health,
+  more than a bath gives). Dodging a big hit always came first and still
+  does.
+- **A hurt teammate walks in** from up to 360 px away, when it sees the
+  zone and the healing left after the walk is worth it.
+- **It opens its own where it can stay:** a rival in sight or near, no
+  brawler on it, no enemy zones over the place, and not on the run.
+- **By level** (`Profile.healingZones`): Easy 0.2, Normal 0.6, Hard, the
+  expert and the human-like bot 1. Easy hardly knows it and still opens its
+  bath when pressed.
+
+Raids, the Spire and the story use the same profiles, so their bots
+(stand-ins and Echoes) do this too; bots with no healing zone on the court
+play as before.
+
+**What rivals do about it** (`apps/server/src/bot-answer-healing.ts`). With
+only the change above, a free-for-all let a hurt Sunbara heal in peace: it
+won 34.8% (Hard) and 31.8% (the human-like bot) of its four-player matches,
+where 25% is fair. That was a fault of the other three. Now, against a hurt
+rival healing in a zone of its side, by the same level setting: with
+several rivals a bot goes for that one sooner (160 px nearer), skills that
+land on an area count for up to 80% more, and in PvP they are aimed 40% of
+the way toward the middle of the circle. No strength factor was changed.
+
+**Inside its bath** (`scripts/balance/healing-zones.ts`; 170 duels a level,
+100 matches in 2v2; the same line-ups on main and here):
+
+|                               | Hurt, inside: main -> here | Healed a cast   | Knocked out in it |
+| ----------------------------- | -------------------------- | --------------- | ----------------- |
+| Easy duel                     | 50.7 -> 55.9%              | 9.0 -> 9.9 HP   | 3.3 -> 2.3%       |
+| Normal duel                   | 53.1 -> 83.8%              | 9.7 -> 15.5 HP  | 2.9 -> 1.3%       |
+| Hard duel                     | 53.6 -> 82.2%              | 10.5 -> 16.4 HP | 5.5 -> 3.7%       |
+| Human-like duel               | 52.3 -> 84.6%              | 10.3 -> 16.9 HP | 5.0 -> 3.2%       |
+| Hard 2v2, cast for itself     | 51.9 -> 80.0%              | 12.5 -> 19.6 HP | 15.6 -> 8.1%      |
+| Hard 2v2, cast for a teammate | 50.3 -> 64.1%              | 22.2 -> 30.5 HP | 12.5 -> 13.3%     |
+
+It crosses the rim less in a duel (Hard 1.41 -> 0.84 times a cast), so it
+doesn't dance on the edge, and stands still 4% of the time.
+
+**Sunbara's win rate** (main -> here, the same line-ups, players' courts):
+
+|                                           | Hard          | Human-like    | Expert        |
+| ----------------------------------------- | ------------- | ------------- | ------------- |
+| Duel                                      | 49.8 -> 57.6% | 50.0 -> 61.5% | 34.3 -> 33.8% |
+| 2v2 (fair 50%)                            | 50.3 -> 55.7% | 49.4 -> 55.0% | 49.5 -> 44.0% |
+| Four-player free-for-all, seed 4242 (25%) | 22.5 -> 26.7% | 21.2 -> 22.6% | 11.1 -> 11.1% |
+| The same, seed 9191                       | 29.7 -> 30.3% | 25.7 -> 21.3% |               |
+
+408 duels a cell (±2.5; Expert 68, ±5.8), 1,600 2v2 or free-for-all matches a
+cell (±2.7; Expert 400, ±5.2 and ±3.3). Expert's numbers are too few to show
+more than "no big change". Hard sits at the top of its 42 – 58% in duels. No
+target is written for the human-like bot; its 61.5% is inside Expert's 35 –
+65%. People's real free-for-alls were not read for this change.
+
+**Raids, the Spire, the story:** with a Sunbara in the party, 112 of 112
+solo raids won on both, 110 -> 108 of 112 with four. Spire floors with a
+Sunbara Echo: 657 -> 652 clears of 1,056 (the two that dipped most in an earlier version, 47 and 68, on fresh seeds: 209 -> 225 of 480). The story's stages (54 games each,
+Hard and human-like): no stage's wins moved by more than 3. Seventeen
+duels without a Sunbara play tick for tick as on main.
+
 ## Tools
 
 - `scripts/balance/difficulty-mirror.ts <games> [strong] [weak] [shard shards out.json]`:
@@ -450,3 +529,10 @@ and Mystowl +11.8 (16 games a pairing). Free-for-all backing off needs
   bots do when nearly out: each time a fighter falls under 30%, whether it
   won the round, was knocked out without getting clear, got clear and came
   back, or was healed; and the rounds' average length.
+- `scripts/balance/healing-zones.ts <duel|teams|ffa> <matches> <level>`:
+  how much of a healing zone's life the hurt fighter it was cast for spends
+  inside, the health each cast gives, and whether it trembles at the rim.
+- `scripts/balance/spire-floors.ts champion:<id> <seeds>`: how often a
+  stand-in clears the Spire floors where that champion is an Echo.
+- `RAID_SIM_WITH=<id>` (`scripts/balance/raid-sim.ts`): that champion in
+  every raid party.

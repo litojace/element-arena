@@ -24,7 +24,13 @@ import { welcome } from "./areas/welcome/en";
 import { plaza } from "./areas/plaza/en";
 import { chat } from "./areas/chat/en";
 import { story } from "./areas/story/en";
+import { party } from "./areas/party/en";
 import { storymap } from "./areas/storymap/en";
+import { storyintro } from "./areas/storyintro/en";
+import { storynotes } from "./areas/storynotes/en";
+import { storyquips } from "./areas/storyquips/en";
+import { storystickers } from "./areas/storystickers/en";
+import { weekly } from "./areas/weekly/en";
 import type { Lines, Locale } from "./define";
 
 /**
@@ -54,7 +60,13 @@ const AREAS = [
   raid,
   spire,
   story,
+  party,
   storymap,
+  storyintro,
+  storynotes,
+  storyquips,
+  storystickers,
+  weekly,
 ] as const;
 
 type Area = (typeof AREAS)[number];

@@ -27,7 +27,7 @@ import {
 import { menuIcon } from "../menu-icons";
 import { button, elementTag, esc, tag } from "../ui/components";
 import { t } from "../i18n";
-import { bossSignature } from "../raid-words";
+import { bossSignature, bossName } from "../raid-words";
 
 export type RoomMode = "raid" | "duel" | "teams" | "ffa";
 export interface RoomSeat {
@@ -64,7 +64,12 @@ export interface RoomData {
   code: string;
   boss?: RaidBossId;
   /** A Spire climb (a raid room): its zone, and why it could not start, if it couldn't. */
-  spire?: { problem?: string; zone?: number };
+  spire?: {
+    problem?: string;
+    zone?: number;
+    /** The weekly challenge's own words. */
+    challenge?: { kicker: string; name: string; line: string };
+  };
   /** Round wins needed (PvP). */
   rounds: number;
   seats: RoomSeat[];
@@ -123,6 +128,8 @@ export function roomSize(mode: RoomMode) {
 }
 /** The picker's kicker for this room ("Raid room · Grumblecrag"…). */
 export function roomKicker(d: RoomData) {
+  if (d.spire?.challenge)
+    return `${d.spire.challenge.kicker} · ${d.spire.challenge.name}`;
   if (d.spire) {
     const zone = d.spire.zone ?? 1;
     return zone > 1
@@ -130,7 +137,7 @@ export function roomKicker(d: RoomData) {
       : t("hub.room.kicker.spire");
   }
   return d.mode === "raid" && d.boss
-    ? t("hub.room.kicker.raid", { boss: RAID_BOSSES[d.boss].name })
+    ? t("hub.room.kicker.raid", { boss: bossName(d.boss) })
     : t("hub.room.kicker.private", {
         mode: MODE_NAMES[d.mode],
         rounds: firstTo(d.rounds),
@@ -210,11 +217,18 @@ export function openSeat(
     : `<button type="button" class="room-seat is-open" data-room-invite${o.first ? ' id="invite-friends"' : ""} aria-label="${t("hub.room.invite.aria", { note: esc(label) })}">${inner}</button>`;
 }
 function banner(d: RoomData) {
-  if (d.spire)
-    return `<div class="room-banner is-boss is-spire" style="--el:${SPIRE_COLOR}">${spireTowerArt(0, "room-spire")}<span class="room-banner-text"><span class="room-row">${elementTag((SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]).element)}</span><b class="room-banner-name">${t("spire.name")}</b><small class="ui-note room-banner-line">${esc(t("hub.room.spire.line", { zone: d.spire.zone ?? 1, name: spireZoneName(SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]) }))}</small></span></div>`;
+  if (d.spire) {
+    const zone = d.spire.zone ?? 1,
+      z = SPIRE_ZONES[zone] ?? SPIRE_ZONES[1],
+      { name, line } = d.spire.challenge ?? {
+        name: t("spire.name"),
+        line: t("hub.room.spire.line", { zone, name: spireZoneName(z) }),
+      };
+    return `<div class="room-banner is-boss is-spire" style="--el:${SPIRE_COLOR}">${spireTowerArt(0, "room-spire")}<span class="room-banner-text"><span class="room-row">${elementTag(z.element)}</span><b class="room-banner-name">${esc(name)}</b><small class="ui-note room-banner-line">${esc(line)}</small></span></div>`;
+  }
   if (d.mode === "raid" && d.boss) {
     const b = RAID_BOSSES[d.boss];
-    return `<div class="room-banner is-boss" style="--el:${b.color}">${raidPortraitImage(d.boss)}<span class="room-banner-text"><span class="room-row">${elementTag(b.element)}<span class="room-stars" aria-label="${t("hub.room.stars", { stars: b.stars })}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span></span><b class="room-banner-name">${esc(b.name)}</b><small class="ui-note room-banner-line">${esc(bossSignature(d.boss))}</small></span></div>`;
+    return `<div class="room-banner is-boss" style="--el:${b.color}">${raidPortraitImage(d.boss)}<span class="room-banner-text"><span class="room-row">${elementTag(b.element)}<span class="room-stars" aria-label="${t("hub.room.stars", { stars: b.stars })}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span></span><b class="room-banner-name">${esc(bossName(b.id))}</b><small class="ui-note room-banner-line">${esc(bossSignature(d.boss))}</small></span></div>`;
   }
   const line =
     d.mode === "duel"

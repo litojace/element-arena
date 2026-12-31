@@ -4,6 +4,7 @@ import { storyConfig } from "../../apps/server/src/story/config";
 import { STORY_RELEASES } from "../../apps/server/src/story/releases";
 import { storyReleaseProblems } from "../../packages/shared/src/story/releases";
 import type { StoryStore } from "../../apps/server/src/story/store";
+import { AccountError } from "../../apps/server/src/accounts";
 import { fakeAccounts } from "../helpers/accounts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { CHAPTER_1 } from "../../packages/shared/src/story/chapters/c1";
@@ -28,6 +29,24 @@ afterEach(async () => {
   server = undefined;
 });
 
+/** The one account the fake database calls a friend. */
+const FRIEND = "00000000-0000-4000-8000-0000000000f1";
+
+/** What the database answers for a player card's other parts. */
+const CARD_ROWS: Record<string, unknown> = {
+  arena_my_progress: { wins: 20, matches: 31 },
+  arena_my_rating: { rating: 1000 },
+  arena_raid_progress: { clears: 4, totalClears: 4 },
+  arena_name_status: { canChange: true, nextChangeAt: null },
+  arena_match_history: { matches: [], players: [], more: false, totals: null },
+  arena_friends: {
+    code: "ABCDEF12",
+    friends: [{ id: FRIEND, name: "Friend" }],
+    incoming: [],
+    outgoing: [],
+  },
+};
+
 /** A server with story mode as given, its database answers in memory. */
 async function start(
   story: { enabled?: boolean; released?: string[]; catalog?: StoryCatalog },
@@ -39,12 +58,22 @@ async function start(
   accounts.provider.rpc = async (_token, name) => {
     calls.push(name);
     if (name === "arena_story_state") return progress;
+    if (name in CARD_ROWS) return structuredClone(CARD_ROWS[name]);
     throw new Error(`unexpected ${name}`);
   };
   const store: StoryStore = {
     async progressOf() {
       calls.push("progressOf");
       return progress;
+    },
+    async claimed(viewer, player, refs) {
+      calls.push(`claimed ${viewer === player ? "own" : "other"}`);
+      if (viewer !== player && player !== FRIEND)
+        throw new AccountError(
+          403,
+          "Only friends can see each other's stamps.",
+        );
+      return progress.claims.filter((ref) => refs.includes(ref));
     },
     async recordStage(receipt) {
       receipts.push(receipt);
@@ -127,7 +156,7 @@ it("answers as if it weren't there while switched off", async () => {
     s.server.story.recordStage(won(s.account.id, "c1-t1")),
   ).rejects.toThrow(/isn't open yet/);
   await expect(
-    s.server.story.stageToStart(s.account.id, "c1-t1", 1),
+    s.server.story.stageToStart(s.account, "c1-t1", 1),
   ).rejects.toThrow(/isn't open yet/);
   expect(s.receipts).toEqual([]);
 });
@@ -174,6 +203,7 @@ it("shows nothing released, and an old app nothing it can't draw", async () => {
   expect((await json(await none.get("/api/story?content=1"))).body).toEqual({
     content: 1,
     chapters: [],
+    friends: [],
     needsUpdate: [],
     upcoming: [],
   });
@@ -189,6 +219,7 @@ it("shows nothing released, and an old app nothing it can't draw", async () => {
     expect((await json(await s.get(path))).body, path).toEqual({
       content: 0,
       chapters: [],
+      friends: [],
       needsUpdate: [{ order: 1 }],
       upcoming: [],
     });
@@ -228,13 +259,13 @@ it("cuts a released chapter to the stages the app knows", async () => {
   expect(fresh.chapters[1].open).toBe(false);
   // A stage start checks the app too.
   await expect(
-    s.server.story.stageToStart(s.account.id, "c1-s3", 1),
+    s.server.story.stageToStart(s.account, "c1-s3", 1),
   ).rejects.toThrow(/Update the app to play this story stage/);
   await expect(
-    s.server.story.stageToStart(s.account.id, "c2-t1", 1),
+    s.server.story.stageToStart(s.account, "c2-t1", 1),
   ).rejects.toThrow(/Update the app to play this story stage/);
   expect(
-    (await s.server.story.stageToStart(s.account.id, "c1-s3", 2)).stage.id,
+    (await s.server.story.stageToStart(s.account, "c1-s3", 2)).stage.id,
   ).toBe("c1-s3");
 });
 
@@ -333,12 +364,57 @@ it("announces a chapter not out yet by its number and day", async () => {
   expect(await r.json()).toEqual({
     content: 1,
     chapters: [],
+    friends: [],
     needsUpdate: [],
     upcoming: [{ order: 1, date: "2027-01-15" }],
   });
-  await expect(
-    server.story.stageToStart(account.id, "c1-t1", 1),
-  ).rejects.toThrow(/That story stage isn't out yet/);
+  await expect(server.story.stageToStart(account, "c1-t1", 1)).rejects.toThrow(
+    /That story stage isn't out yet/,
+  );
+});
+
+it("sends the friendship levels a win reaches, worked out from saved progress", async () => {
+  const at = (id: string, wonAs: string[]) => ({
+    id,
+    stars: 1,
+    bestSeconds: 60,
+    clears: 1,
+    encore: false,
+    wonAs,
+  });
+  const before = CHAPTER_1.stages
+    .filter((s) => s.id !== "c1-t8")
+    .map((s) => at(s.id, ["tidefin"]));
+  const keeperWin = { ...won("", "c1-t8"), champion: "terradon" as const };
+  const s = await start(
+    { enabled: true, released: ["c1"] },
+    { stages: before, claims: ["friend:wombolder:1"] },
+  );
+  // Told to the app as hearts.
+  const { friends } = (await json(await s.get("/api/story?content=1")))
+    .body as StoryState;
+  expect(friends).toEqual([
+    { champion: "wombolder", hearts: 0b010 },
+    { champion: "terradon", hearts: 0b010 },
+    { champion: "pangrove", hearts: 0b001 },
+  ]);
+  // The Keeper won: what it reaches, and what was reached and never paid.
+  await s.server.story.recordStage({ ...keeperWin, accountId: s.account.id });
+  const due = s.receipts[0].friends;
+  expect(due.map((f) => f.ref)).toEqual([
+    "friend:wombolder:2",
+    "friend:terradon:1",
+    "friend:terradon:2",
+    "friend:terradon:3",
+    "friend:pangrove:1",
+  ]);
+  expect(due.map((f) => [f.champion, f.shards])).toEqual([
+    ["wombolder", 0],
+    ["terradon", 0],
+    ["terradon", 0],
+    ["terradon", 30],
+    ["pangrove", 0],
+  ]);
 });
 
 it("opens a stage's Encore only after its three stars", async () => {
@@ -353,12 +429,12 @@ it("opens a stage's Encore only after its three stars", async () => {
     },
   );
   const story = s.server.story;
-  expect(
-    (await story.stageToStart(s.account.id, "c1-t1", 1, true)).stage.id,
-  ).toBe("c1-t1");
-  await expect(
-    story.stageToStart(s.account.id, "c1-t2", 1, true),
-  ).rejects.toThrow(/Win all three stars first to play the Encore/);
+  expect((await story.stageToStart(s.account, "c1-t1", 1, true)).stage.id).toBe(
+    "c1-t1",
+  );
+  await expect(story.stageToStart(s.account, "c1-t2", 1, true)).rejects.toThrow(
+    /Win all three stars first to play the Encore/,
+  );
   await expect(
     story.recordStage({ ...won(s.account.id, "c1-t2"), encore: true }),
   ).rejects.toThrow(/Win all three stars first/);
@@ -366,4 +442,96 @@ it("opens a stage's Encore only after its three stars", async () => {
   expect(s.receipts.map((r) => [r.stageId, r.encore])).toEqual([
     ["c1-t1", true],
   ]);
+});
+
+it("gives a card's chapter stamps to the player and their friends", async () => {
+  const keeper = { stages: [], claims: ["stage:c1-t1", "stage:c1-t8"] };
+  const s = await start({ enabled: true, released: ["c1"] }, keeper);
+  const mine = { status: 200, body: { stamps: [{ order: 1, gold: false }] } };
+  expect(await json(await s.get("/api/story/stamps"))).toEqual(mine);
+  expect(await json(await s.get(`/api/story/stamps?player=${FRIEND}`))).toEqual(
+    mine,
+  );
+  expect(
+    (
+      await s.get(
+        "/api/story/stamps?player=00000000-0000-4000-8000-0000000000f2",
+      )
+    ).status,
+  ).toBe(403);
+  expect((await s.get("/api/story/stamps?player=kai")).status).toBe(400);
+  expect((await s.get("/api/story/stamps", "nobody")).status).toBe(401);
+});
+
+it("has no stamps while switched off or before a chapter is out", async () => {
+  const done = { stages: [], claims: ["stage:c1-t8", "chest:c1:24"] };
+  const off = await start({ enabled: false, released: ["c1"] }, done);
+  expect((await off.get("/api/story/stamps")).status).toBe(404);
+  expect(off.calls).toEqual([]);
+  await server?.close();
+  const none = await start({ enabled: true }, done);
+  expect(await json(await none.get("/api/story/stamps"))).toEqual({
+    status: 200,
+    body: { stamps: [] },
+  });
+  expect(none.calls).toEqual([]);
+});
+
+// The App Store's version 1.0 (built from 1957671) knows no stamps and asks
+// no story route. Stamps have a route of their own, so everything its cards
+// read stays as it was.
+it("changes nothing an older app's player card reads", async () => {
+  const PATHS = [
+    "/api/progress",
+    "/api/raids",
+    "/api/account/name",
+    "/api/friends",
+    `/api/matches/history?player=${FRIEND}`,
+  ];
+  const cardOf = async (enabled: boolean) => {
+    const s = await start(
+      { enabled, released: ["c1"] },
+      { stages: [], claims: ["stage:c1-t8", "chest:c1:24"] },
+    );
+    const answers = [];
+    for (const path of PATHS) {
+      const answer = await json(await s.get(path));
+      expect(answer.status, path).toBe(200);
+      answers.push(answer.body);
+    }
+    expect(
+      s.calls.filter((c) => /^claimed|^arena_story|^progressOf/.test(c)),
+    ).toEqual([]);
+    await server?.close();
+    return answers;
+  };
+  expect(await cardOf(true)).toEqual(await cardOf(false));
+});
+
+it("never opens an Encore of a stage that has none, three stars or not", async () => {
+  const [c1] = STORY_CHAPTERS;
+  const stages = c1.stages.map((stage) =>
+    stage.id === "c1-t1" ? { ...stage, encore: null } : stage,
+  );
+  const s = await start(
+    { enabled: true, released: ["c1"], catalog: [{ ...c1, stages }] },
+    {
+      stages: [
+        { id: "c1-t1", stars: 7, bestSeconds: 60, clears: 3, encore: false },
+      ],
+      claims: ["stage:c1-t1"],
+    },
+  );
+  const { story } = s.server;
+  const { id } = s.account;
+  await expect(story.stageToStart(s.account, "c1-t1", 1, true)).rejects.toThrow(
+    /has no Encore/,
+  );
+  await expect(
+    story.recordStage({ ...won(id, "c1-t1"), encore: true }),
+  ).rejects.toThrow(/has no Encore/);
+  expect(s.receipts).toEqual([]);
+  expect((await story.stageToStart(s.account, "c1-t1", 1)).stage.id).toBe(
+    "c1-t1",
+  );
 });

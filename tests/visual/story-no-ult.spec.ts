@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import es from "../../apps/client/src/i18n/areas/story/es";
+import vi from "../../apps/client/src/i18n/areas/story/vi";
 import {
   createRoom,
   exposeBattleGame,
@@ -26,9 +28,10 @@ const SIZES = [
 ];
 
 /** The rule's words on the button (i18n/areas/story, story.rule.noUltimate). */
-const RULE: Record<string, string> = {
-  es: "Aquí no hay definitivas.",
-  vi: "Màn này không tuyệt chiêu.",
+/** What the ultimate button says of the rule, from the game's own words. */
+const RULE = {
+  es: es["story.rule.noUltimate"],
+  vi: vi["story.rule.noUltimate"],
 };
 
 /** A four-way fight, entered as the story stage `stageId`. */

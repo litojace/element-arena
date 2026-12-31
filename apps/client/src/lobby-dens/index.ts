@@ -11,17 +11,19 @@ import {
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
+import { pictureReady } from "../art/picture-ready";
 import { handAngles } from "./hand-angles";
 import {
   cameraTransform,
+  denCamera,
   denScale,
   denView,
   STILL_CAMERA,
   type DenCamera,
+  type DenStand,
   type DenView,
 } from "./camera";
-
-export { denCamera, type DenCamera } from "./camera";
+import { DEN_FLOOR } from "./floors";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
@@ -83,7 +85,7 @@ function pictureOf(url: string, whole: boolean): Promise<unknown> {
   }
   const held = picture;
   const ready = whole
-    ? held.decode()
+    ? pictureReady(held)
     : held.complete && held.naturalWidth
       ? Promise.resolve()
       : new Promise<void>((done, failed) => {
@@ -257,20 +259,21 @@ function paintIn(box: HTMLElement, id: DenId, art: string) {
   svg.replaceChildren(...Array.from(fresh.childNodes));
   box.querySelector(":scope > .den-plane")?.remove();
   if (plane?.classList.contains("den-plane")) box.append(plane);
-  aim(box, cameras.get(box) ?? STILL_CAMERA);
+  aim(box);
   see(box);
   delete box.dataset.gusts;
   placeGusts(box);
   setClocks(box);
 }
 
-/** Put a den's drawing in its box, where the camera already stands. */
+/** Put a den's drawing in its box, already where its camera stands. */
 function put(box: HTMLElement, id: DenId, art: string) {
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
   scaleWith(box);
-  // A new drawing stands where the camera already is, without a move.
-  aim(box, cameras.get(box) ?? STILL_CAMERA);
+  // The same party on another den's rug: its own camera, without a move.
+  point(box, false);
+  aim(box);
   see(box);
   delete box.dataset.gusts;
   placeGusts(box);
@@ -278,10 +281,12 @@ function put(box: HTMLElement, id: DenId, art: string) {
   keepClocks();
 }
 
+/** Who stands on each den's stage, as last measured (aimDen). */
+const stands = new WeakMap<HTMLElement, DenStand>();
 const cameras = new WeakMap<HTMLElement, DenCamera>();
 /** The camera on the drawing: its <svg> and its moving pieces' plane. */
-const aim = (box: HTMLElement, camera: DenCamera) => {
-  const at = cameraTransform(camera);
+const aim = (box: HTMLElement) => {
+  const at = cameraTransform(cameras.get(box) ?? STILL_CAMERA);
   for (const el of Array.from(
     box.querySelectorAll<HTMLElement | SVGSVGElement>(
       ":scope > :is(svg, .den-plane)",
@@ -334,33 +339,40 @@ function see(box: HTMLElement) {
     g.style.setProperty("--den-lane-r", String(v.laneRight));
   }
 }
+const same = <T extends object>(a: T | undefined, b: T) =>
+  !!a && (Object.keys(b) as (keyof T)[]).every((k) => a[k] === b[k]);
 /**
- * Point the den's camera (camera.ts): the drawing moves there with the
- * stage's glide (its transition in lobby-dens.css; none for Reduce motion).
- * Only the drawing's own transform changes: nothing in it restyles but
- * the petals' group, told what the stage now shows (`size`, the box's
- * size in px, measured with the camera: see()).
+ * Work out the camera for who stands on this den now (camera.ts), and move
+ * the drawing there if it changed. Only the drawing's own transform changes:
+ * nothing in it restyles but the petals' group, told what the stage now
+ * shows (see()).
  */
-export function aimDen(
-  box: HTMLElement,
-  camera: DenCamera,
-  size?: { w: number; h: number; party?: { l: number; r: number } | null },
-) {
-  const was = cameras.get(box) ?? STILL_CAMERA;
-  if (was.z !== camera.z || was.dy !== camera.dy) {
+function point(box: HTMLElement, glide: boolean) {
+  const stand = stands.get(box);
+  const id = box.dataset.den;
+  if (!stand || !isDenId(id)) return;
+  const camera = denCamera(stand, DEN_FLOOR[id]);
+  if (!same(cameras.get(box), camera)) {
     cameras.set(box, camera);
-    aim(box, camera);
+    // The move is the class's transition (lobby-dens.css).
+    box.classList.toggle("is-gliding", glide);
+    aim(box);
   }
-  if (!size) return;
-  const v = denView(size.w, size.h, camera, size.party),
-    seen = views.get(box);
-  if (
-    seen &&
-    (Object.keys(v) as (keyof DenView)[]).every((k) => seen[k] === v[k])
-  )
-    return;
-  views.set(box, v);
+  const view = denView(stand.w, stand.h, camera, stand.party);
+  if (same(views.get(box), view)) return;
+  views.set(box, view);
   see(box);
+}
+/**
+ * Point the den's camera at the party as measured. `glide`: the fighters are
+ * gliding to their new places, so the room moves with them; otherwise they
+ * stand there already (the Lobby opening, the phone turned) and so does the
+ * room, at once. The first measure never glides: nobody saw it before.
+ */
+export function aimDen(box: HTMLElement, stand: DenStand, glide: boolean) {
+  const moves = glide && stands.has(box);
+  stands.set(box, stand);
+  point(box, moves);
 }
 
 /** What a gust or a stir moves (lobby-dens.css). */

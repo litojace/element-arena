@@ -22,7 +22,6 @@ import {
   ellipse,
   poly,
   hull,
-  blob,
   drum,
   leaf,
   moss,
@@ -1045,101 +1044,6 @@ export function block(
     moss(c, r, mx + (r() - 0.5) * w * 0.3, my, Math.min(w, d) * 0.45, MOSS);
   }
   return tp;
-}
-
-/** A carved stone axolotl head, half buried in the sand: Tidelotl's idol. */
-export function idol(c: Ctx, r: () => number, x: number, y: number, s: number) {
-  const st = RUIN;
-  // Sand banked round its chin.
-  blob(c, x, y + 4, s * 1.5, s * 0.6, SAND_LT, 0.5);
-  // Gills: three frilly stalks each side, behind the head.
-  c.lineCap = "round";
-  for (const side of [-1, 1])
-    for (let i = 0; i < 3; i++) {
-      const a = side < 0 ? Math.PI + 0.55 - i * 0.45 : -0.55 + i * 0.45;
-      const bx = x + side * s * 0.7,
-        by = y - s * 0.75;
-      const ex = bx + Math.cos(a) * s * 0.75,
-        ey = by + Math.sin(a) * s * 0.6 - s * 0.15;
-      c.strokeStyle = css(ramp(st, 0.25));
-      c.lineWidth = s * 0.16;
-      c.beginPath();
-      c.moveTo(bx, by);
-      c.quadraticCurveTo((bx + ex) / 2, (by + ey) / 2 - s * 0.15, ex, ey);
-      c.stroke();
-      c.strokeStyle = css(ramp(st, 0.6));
-      c.lineWidth = s * 0.1;
-      c.stroke();
-      // Frills.
-      for (let k = 1; k <= 3; k++) {
-        const t = k / 4;
-        const fx = bx + (ex - bx) * t,
-          fy = by + (ey - by) * t - s * 0.08;
-        ellipse(c, fx, fy - s * 0.05, s * 0.07, s * 0.05);
-        c.fillStyle = css(ramp(st, 0.8));
-        c.fill();
-      }
-      ellipse(c, ex, ey, s * 0.09, s * 0.07);
-      c.fillStyle = css(ramp(st, 0.75));
-      c.fill();
-    }
-  // The head: a wide rounded dome.
-  ellipse(c, x, y - s * 0.45, s * 0.95, s * 0.62);
-  const g = c.createRadialGradient(
-    x - s * 0.35,
-    y - s * 0.8,
-    s * 0.1,
-    x,
-    y - s * 0.4,
-    s * 1.1,
-  );
-  g.addColorStop(0, css(ramp(st, 0.95)));
-  g.addColorStop(0.5, css(ramp(st, 0.62)));
-  g.addColorStop(1, css(ramp(st, 0.2)));
-  c.fillStyle = g;
-  c.fill();
-  c.strokeStyle = css(ramp(st, 0.1), 0.5);
-  c.lineWidth = 1.2;
-  c.stroke();
-  // Carved eyes and a smile.
-  for (const side of [-1, 1]) {
-    const ex = x + side * s * 0.42,
-      ey = y - s * 0.5;
-    ellipse(c, ex, ey, s * 0.13, s * 0.11);
-    c.fillStyle = css(ramp(st, 0.05));
-    c.fill();
-    ellipse(c, ex + 0.8, ey + 1.2, s * 0.13, s * 0.11);
-    c.strokeStyle = css(ramp(st, 0.9), 0.6);
-    c.lineWidth = 1;
-    c.stroke();
-    ellipse(c, ex - s * 0.04, ey - s * 0.04, s * 0.035, s * 0.03);
-    c.fillStyle = "rgba(200,240,235,0.55)";
-    c.fill();
-  }
-  c.strokeStyle = css(ramp(st, 0.1), 0.75);
-  c.lineWidth = 1.8;
-  c.beginPath();
-  c.moveTo(x - s * 0.3, y - s * 0.24);
-  c.quadraticCurveTo(x, y - s * 0.08, x + s * 0.3, y - s * 0.24);
-  c.stroke();
-  // Weathering: a crack, moss on the crown, a coral tuft, barnacles.
-  c.strokeStyle = css(ramp(st, 0.05), 0.5);
-  c.lineWidth = 1;
-  c.beginPath();
-  c.moveTo(x + s * 0.2, y - s * 1.02);
-  c.lineTo(x + s * 0.28, y - s * 0.8);
-  c.lineTo(x + s * 0.2, y - s * 0.68);
-  c.stroke();
-  moss(c, r, x - s * 0.25, y - s * 0.92, s * 0.5, MOSS);
-  moss(c, r, x + s * 0.55, y - s * 0.2, s * 0.3, MOSS);
-  staghorn(c, r, x + s * 0.35, y - s * 0.95, s * 0.35, CORALS[0]);
-  for (let i = 0; i < 6; i++)
-    barnacle(
-      c,
-      x - s * 0.7 + r() * s * 0.5,
-      y - s * 0.1 - r() * s * 0.3,
-      1.8 + r(),
-    );
 }
 
 /** Stone steps going down into deeper water, toward the right. */

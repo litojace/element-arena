@@ -1,9 +1,11 @@
 /** Pure Spire presentation data. No DOM, markup or screen-size rules here. */
+import { bossName } from "../raid-words";
 import type { CharacterId } from "@arena/shared";
+import type { RaidProgress } from "../../../../packages/shared/src/raid";
 import {
-  RAID_BOSSES,
-  type RaidProgress,
-} from "../../../../packages/shared/src/raid";
+  SPIRE_FREE_TOP,
+  SPIRE_GATE_BOSS,
+} from "../../../../packages/shared/src/spire-gate";
 import {
   SPIRE_BUILT_TOP,
   SPIRE_FLOORS,
@@ -21,7 +23,16 @@ import {
   type SpireZone,
   type SpireReward,
 } from "../../../../packages/shared/src/spire";
-import { t } from "../i18n";
+import {
+  drawnSpireItems,
+  spireItemsAt,
+  type SpireItem,
+} from "../../../../packages/shared/src/spire-items";
+import { nextPrize } from "../spire/prize/next";
+import type { SpireViewer } from "../spire/viewer";
+import { spirePrizes } from "../spire/prizes";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
+import { t, type MessageKey } from "../i18n";
 import {
   spireAscendantName,
   spireEliteName,
@@ -35,6 +46,8 @@ export interface SpireCatalogue {
   readonly rewards: readonly SpireReward[];
   readonly builtTop: number;
   readonly season: number;
+  /** The Spire's own prizes that are out (spire-items.ts). */
+  readonly items: readonly SpireItem[];
 }
 export const SPIRE_CATALOGUE: SpireCatalogue = {
   floors: SPIRE_FLOORS,
@@ -42,6 +55,7 @@ export const SPIRE_CATALOGUE: SpireCatalogue = {
   rewards: SPIRE_REWARDS,
   builtTop: SPIRE_BUILT_TOP,
   season: SPIRE_SEASON,
+  items: drawnSpireItems(),
 };
 export const builtFloors = (catalogue: SpireCatalogue = SPIRE_CATALOGUE) =>
   Object.values(catalogue.floors)
@@ -52,22 +66,23 @@ export const builtZones = (catalogue: SpireCatalogue = SPIRE_CATALOGUE) =>
   Object.values(catalogue.zones)
     .filter((z) => spireZoneTop(z.id) <= catalogue.builtTop)
     .sort((a, b) => a.id - b.id);
-export function spireEntryBoss(catalogue: SpireCatalogue = SPIRE_CATALOGUE) {
-  const first = builtFloors(catalogue)[0];
-  return RAID_BOSSES[catalogue.zones[first.zone].boss];
-}
-export type SpireTab = "climb" | "floors" | "blessings";
-export const SPIRE_TABS: [SpireTab, string][] = [
-  ["climb", "Climb"],
-  ["floors", "Floors"],
-  ["blessings", "Blessings"],
+export type SpireTab = "climb" | "weekly" | "floors" | "blessings";
+/** Each tab and its label's key, in order. */
+export const SPIRE_TABS: [SpireTab, MessageKey][] = [
+  ["climb", "spire.tab.climb"],
+  ["weekly", "weekly.tab"],
+  ["floors", "spire.tab.floors"],
+  ["blessings", "spire.tab.blessings"],
 ];
 /** What the Spire page needs from the Raid Hub's data. */
 export interface SpireData {
   progress: RaidProgress | null;
   spire?: SpireProgress | null;
   loading: boolean;
-  me: { name: string; character: CharacterId };
+  me: { name: string; character: CharacterId } & Pick<
+    SpireViewer,
+    "avatar" | "pets"
+  >;
   party: {
     id: string;
     name: string;
@@ -84,6 +99,8 @@ export interface SpireView {
   spireFloor?: number;
   /** The zone picked to climb (default: the highest open to you). */
   spireZone?: number;
+  /** The weekly challenge's difficulty (default: Normal). */
+  weeklyLevel?: SpireSetDifficulty;
   play: "solo" | "party";
   status: string;
   /** The boss list was shown on this visit (Back goes there). */
@@ -92,12 +109,9 @@ export interface SpireView {
   leave?: "play" | "lobby";
 }
 
-/** The Spire opens with any Cragmuff clear. */
-export function spireUnlocked(
-  d: Pick<SpireData, "progress" | "spire">,
-  catalogue: SpireCatalogue = SPIRE_CATALOGUE,
-) {
-  const boss = spireEntryBoss(catalogue).id;
+/** Are the floors above the gate open to you (a Cragmuff clear: spire-gate.ts)? */
+export function pastGate(d: Pick<SpireData, "progress" | "spire">) {
+  const boss = SPIRE_GATE_BOSS;
   return (
     (d.spire?.clears?.[boss] ??
       d.progress?.bosses?.[boss]?.clears ??
@@ -105,6 +119,12 @@ export function spireUnlocked(
       0) > 0
   );
 }
+/** What the gate's words need: its top floor, the next one and its raid. */
+export const gateWords = () => ({
+  top: SPIRE_FREE_TOP,
+  next: SPIRE_FREE_TOP + 1,
+  boss: bossName(SPIRE_GATE_BOSS),
+});
 /**
  * Your climb so far (nothing saved yet: floor 0, checkpoint 1). The
  * checkpoint is where a climb starts: the first floor of the highest zone
@@ -171,13 +191,11 @@ export function spireStartState(
   const size = Math.max(1, d.party.length);
   const play: SpireView["play"] = size > 1 ? "party" : view.play;
   const { zone, start } = spireZoneChoice(view, d, catalogue);
-  const reason = !spireUnlocked(d, catalogue)
-    ? t("spire.start.locked", { boss: spireEntryBoss(catalogue).name })
-    : d.inRoom
-      ? t("spire.start.inRoom")
-      : !d.leader
-        ? t("spire.start.notLeader")
-        : "";
+  const reason = d.inRoom
+    ? t("spire.start.inRoom")
+    : !d.leader
+      ? t("spire.start.notLeader")
+      : "";
   const from = start;
   const first = spireZoneStart(zone);
   // A party starts past the elite only if everyone has beaten it (the
@@ -187,20 +205,24 @@ export function spireStartState(
       ? t("spire.start.whereElite", { zone, floor: from, first })
       : t("spire.start.where", { zone, floor: from });
   const seats = SPIRE_SEATS;
+  const gated = !pastGate(d);
   const note = reason
     ? reason
-    : play === "solo"
-      ? t("spire.start.solo", { zone, floor: from })
-      : size > 1
-        ? from === first && first > 1
-          ? t("spire.start.partyNeeds", { size, seats, where, first })
-          : t("spire.start.partySeats", { size, seats, where })
-        : t("spire.start.room", { seats, where });
+    : gated
+      ? t("spire.start.gate", gateWords())
+      : play === "solo"
+        ? t("spire.start.solo", { zone, floor: from })
+        : size > 1
+          ? from === first && first > 1
+            ? t("spire.start.partyNeeds", { size, seats, where, first })
+            : t("spire.start.partySeats", { size, seats, where })
+          : t("spire.start.room", { seats, where });
   return {
     play,
     ok: !reason,
     reason,
     note,
+    gated,
     soloLocked: size > 1,
     zone,
     from,
@@ -251,6 +273,8 @@ export function floorState(
       key: "locked",
       label: t("spire.state.conquerFirst", { zone: f.zone - 1 }),
     };
+  if (f.floor > SPIRE_FREE_TOP && !pastGate(d))
+    return { key: "locked", label: t("spire.state.gate", gateWords()) };
   // A boss floor also needs that boss's raid cleared (the server checks too).
   const boss = f.kind === "boss" ? f.boss : undefined;
   if (
@@ -282,6 +306,8 @@ export interface SpireFloorModel {
   description: string;
   coins: number;
   title?: string;
+  /** The Spire's own prize on this floor, by name. */
+  prize?: string;
   claimed: boolean;
 }
 export function spireModel(
@@ -316,6 +342,10 @@ export function spireModel(
         .filter((r) => r.kind === "coins")
         .reduce((n, r) => n + r.amount, 0),
       title: rewards.find((r) => r.kind === "title")?.item,
+      prize: spirePrizes(
+        spireItemsAt(floor.floor, catalogue.items).map((i) => i.id),
+        catalogue.items,
+      )[0]?.name,
       claimed: standing.claimed.has(floor.floor),
     };
   });
@@ -330,6 +360,7 @@ export function spireModel(
   }));
   return {
     ...standing,
+    prize: nextPrize(standing.highest, d.me, catalogue.items),
     floors,
     next,
     selected,

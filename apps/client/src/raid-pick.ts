@@ -5,13 +5,15 @@ import {
   spireZoneStart,
 } from "../../../packages/shared/src/spire";
 import { t } from "./i18n";
+import { serverText } from "./i18n/server-text";
 import { RAID_SPLASH } from "./raid-splash-art";
 import { BOSS_FRAMES } from "./boss-frames";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
-import { bossSignature, raidPerk } from "./raid-words";
+import { bossSignature, raidPerk, bossName } from "./raid-words";
 import { SPIRE_COLOR } from "./spire-art";
 import spirePoster from "./art/spire/tower-portrait.webp";
 import { spireZoneName } from "./spire-words";
+import { challengeOf, challengeRoom } from "./spire/weekly/challenge";
 import { elementTag, esc } from "./ui/components";
 import type { RaidPick } from "./screens/pick-room-view";
 
@@ -26,6 +28,7 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
   if (r.spire) {
     const zone = r.spire.zone ?? 1;
     const z = SPIRE_ZONES[zone] ?? SPIRE_ZONES[1];
+    const challenge = challengeOf(r.spire);
     return {
       kicker:
         zone > 1
@@ -41,10 +44,11 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
       art: `<img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" />`,
       tags: elementTag(z.element),
       line: t("hub.room.spire.line", { zone, name: spireZoneName(z) }),
+      ...(challenge ? challengeRoom(challenge) : {}),
       // The Spire's floors are echoes of every kit: no one trick wins.
       tricks: {},
       notes: [
-        ...(r.spire.problem ? [r.spire.problem] : []),
+        ...(r.spire.problem ? [serverText(r.spire.problem)] : []),
         raiders === 1
           ? t("hub.room.note.spireSolo")
           : t("hub.room.note.revive"),
@@ -61,10 +65,10 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
   const stars = `<span class="room-stars" role="img" aria-label="${esc(t("hub.room.stars", { stars: b.stars }))}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span>`;
   return {
     kicker: t("hub.room.mode.raid"),
-    name: b.name,
+    name: bossName(b.id),
     color: b.color,
-    // The whole painting (the card portraits carry blurred bands), framed
-    // on the boss's body with its face inside (boss-frames.ts): pick-room.css
+    // The wide painting, framed on the boss's body with its face inside
+    // (boss-frames.ts): pick-room.css
     // cuts the ground first (owner, 7 Dec 2026).
     art: `<img class="pr-foe-paint" src="${RAID_SPLASH[r.boss].hero}" alt="" width="1536" height="1024" decoding="async">`,
     frame: `--cx:${BOSS_FRAMES[r.boss].body[0]};--cy:${BOSS_FRAMES[r.boss].body[1]};--fx:${BOSS_FRAMES[r.boss].face[0]};--fy:${BOSS_FRAMES[r.boss].face[1]}`,

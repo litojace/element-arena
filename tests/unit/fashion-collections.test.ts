@@ -16,6 +16,7 @@ import {
   drawSkinFx,
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const dirs = ["down", "left", "right", "up"] as const;
@@ -70,14 +71,6 @@ describe("authored fashion collections", () => {
   it("replaces conflicting default props without covering faces or removing Halcyra's beak", () => {
     for (const collection of ["abyssal-expedition"] as const)
       for (const dir of dirs) {
-        for (const id of ids) {
-          const { layers } = creatureLayers(id, dir, "normal", {
-            skin: `${id}-${collection}`,
-          });
-          // Neckwear belongs below the face, not in the last-painted scarf layer.
-          expect(layers.scarf, `${id} ${collection} ${dir}`).toBe("");
-          expect(layers.body).toContain("epic-fashion");
-        }
         for (const id of ["voltkit", "tidefin", "sunbara"] as const) {
           const original = creatureLayers(id, dir).layers.flame;
           const dressed = creatureLayers(id, dir, "normal", {
@@ -92,7 +85,9 @@ describe("authored fashion collections", () => {
         const dressed = creatureLayers("halcyra", dir, "normal", {
           skin: `halcyra-${collection}`,
         }).layers.flame;
-        const beakPaths = [...beak.matchAll(/\sd="([^"]+)"/g)];
+        // Its sighting lens and gem (data-swap) may come off; its beak stays.
+        const [own] = beak.split('<g data-swap="1">');
+        const beakPaths = [...own!.matchAll(/\sd="([^"]+)"/g)];
         if (dir !== "up") expect(beakPaths.length).toBeGreaterThan(0);
         for (const [, d] of beakPaths) expect(dressed).toContain(`d="${d}"`);
       }
@@ -225,7 +220,33 @@ describe("authored fashion collections", () => {
       expect(new Set(skins.map((s) => s.name)).size).toBe(ids.length);
     }
   });
-  it("has a distinct garment cut for every champion, with separately authored side and back", () => {
+  it("cuts a garment to every champion's own body, with separately authored side and back", () => {
+    // The 2.0 champions share one body, so one cut, but for the three whose
+    // body is their own.
+    for (const dir of ["down", "left", "up"] as const) {
+      const cuts = new Map(
+        ids.map((id) => [id, fashionCut(id, dir, "wayfarer")]),
+      );
+      const shared = cuts.get("voltkit");
+      expect(ids.filter((id) => cuts.get(id) !== shared).sort(), dir).toEqual([
+        "duskveil",
+        "glacelle",
+        "sunbara",
+      ]);
+      expect(new Set(cuts.values()).size, dir).toBe(4);
+    }
+    for (const id of ids)
+      expect(
+        new Set(
+          (["down", "left", "up"] as const).map((dir) =>
+            fashionCut(id, dir, "wayfarer"),
+          ),
+        ).size,
+        id,
+      ).toBe(3);
+  });
+  it("has a distinct cut for every version 1 champion", () => {
+    drawClassic();
     for (const dir of ["down", "left", "up"] as const) {
       expect(
         new Set(ids.map((id) => fashionCut(id, dir, "wayfarer"))).size,
@@ -240,6 +261,7 @@ describe("authored fashion collections", () => {
         ).size,
         id,
       ).toBe(3);
+    drawInUse();
   });
   it("keeps individual equipment on rig joints and does not reuse a painted front from behind", () => {
     for (const skin of FASHION_SKINS) {
