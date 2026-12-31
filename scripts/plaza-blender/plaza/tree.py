@@ -45,6 +45,7 @@ def canopy(key):
     at, size = (0, BACK / DOWN, -(tall - HOLD) / UP), (w * WIDE, w * WIDE, w * TALL)
     # The picture reaches 12 px past the crown's width on each side.
     within((tree.wood[0], tree.leaves), (w / 2 + 10) / UNIT / size[0])
+    lower((tree.wood[0], tree.leaves), size, w * 0.88 + 7 - at[1] * DOWN - at[2] * UP)
     low = join(tall) - OVER
     wood = above(tree.wood[0], low / UP / size[2])
     kit.stand(wood, at, size, index=THING)
@@ -53,16 +54,30 @@ def canopy(key):
         kit.stand(fruits(tree, fruit, 13, 0.036, int(seed), size[0] / size[2]), at, size, index=THING)
 
 
-def within(meshes, room):
-    """Draws in whatever reaches past `room` to either side, the outer fifth
-    of it only: a crown's picture has an edge, and its trunk stays put."""
+def eased(v, room):
+    """`v`, its part past four fifths of `room` drawn in, so none passes it."""
     keep = 0.8 * room
+    return np.where(v > keep, keep + (room - keep) * np.tanh((v - keep) / (room - keep)), v)
+
+
+def within(meshes, room):
+    """Draws in whatever reaches past `room` to either side: a crown's
+    picture has an edge, and its trunk stays put."""
     for mesh in meshes:
         at = np.empty(len(mesh.vertices) * 3, np.float32)
         mesh.vertices.foreach_get("co", at)
-        x = at[0::3]
-        far = np.abs(x) > keep
-        x[far] = np.sign(x[far]) * (keep + (room - keep) * np.tanh((np.abs(x[far]) - keep) / (room - keep)))
+        at[0::3] = np.sign(at[0::3]) * eased(np.abs(at[0::3]), room)
+        mesh.vertices.foreach_set("co", at)
+
+
+def lower(meshes, size, room):
+    """The same for a crown's top: what would be drawn more than `room` px
+    over its foot. Further back is higher up the picture."""
+    for mesh in meshes:
+        at = np.empty(len(mesh.vertices) * 3, np.float32)
+        mesh.vertices.foreach_get("co", at)
+        rise = at[2::3] * size[2] * UP + at[1::3] * size[1] * DOWN
+        at[2::3] += (eased(rise, room) - rise) / (size[2] * UP)
         mesh.vertices.foreach_set("co", at)
 
 

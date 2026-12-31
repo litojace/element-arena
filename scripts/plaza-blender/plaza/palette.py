@@ -51,12 +51,13 @@ GREENS = {
     "green": ("#4f9d57", "#8fcb5c", "#e2f58c"),
     "deep": ("#3f8f55", "#7fbf58", "#d3ee7e"),
     "fir": ("#4f9468", "#72b178", "#a5d28b"),
+    "pine": ("#2f7f58", "#4f9f68", "#8cc47e"),
     "lime": ("#7fb84c", "#bfe063", "#f4f9a4"),
     "willow": ("#a3cf78", "#c1e088", "#e4f3aa"),
     "mint": ("#3f9f86", "#86d6b0", "#dcfbdc"),
     "autumn": ("#f08a3c", "#ffc05c", "#ffeca4"),
     "blossom": ("#ffabb9", "#ffced3", "#fff4ef"),   # a cherry by the pond, where the sky's blue is on it
-    "cherry": ("#ff94b8", "#ffbcd2", "#ffeef3"),
+    "cherry": ("#ffa3c2", "#ffc8da", "#fff3f6"),
 }
 BARK, BARK_DARK, BIRCH = "#a5744c", "#573722", "#e3dccd"
 IRON, IRON_LIT = "#4a4e6e", "#6d7399"

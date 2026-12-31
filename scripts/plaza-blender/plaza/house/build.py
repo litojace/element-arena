@@ -158,13 +158,13 @@ def _chimney(s, x, back, top):
 def _green(wide, tall, windows, way_in, sd):
     """Ivy on one corner, flowers in the boxes and along the foot."""
     side = -1 if sd % 4 == 1 or len(windows) == 1 else 1
-    kit.stand(growing.ivy(side * (wide / 2 - 0.03), 0.02, tall - 0.12, 0.075, sd), (0, 0, 0), index=LITTLE)
+    kit.stand(growing.ivy(side * (wide / 2 - 0.07), 0.02, tall - 0.12, 0.075, sd), (0, 0, 0), index=LITTLE)
     parts = []
     for i, (x, z, w, h) in enumerate(windows):
         parts += growing.posy((x, -0.075, z - h / 2 - 0.06), (w + 0.10, 0.11, 0.115), BLOOMS[sd % 2], 60 + sd * 3 + i)
     # Clumps of uneven size along the wall, clear of the steps.
     r = np.random.default_rng(sd)
-    x = -wide / 2 + 0.06
+    x = -wide / 2 + 0.10
     while x < wide / 2 - 0.05:
         w = r.uniform(0.20, 0.30)
         if abs(x + w / 2 - way_in) > 0.30 + w / 2:

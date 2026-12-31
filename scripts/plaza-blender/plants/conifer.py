@@ -18,7 +18,7 @@ def _boughs(r, u, wide):
     reach = wide * ((1 - u) ** 0.82 * 0.93 + 0.07)
     z = FOOT + (TIP - FOOT) * u ** 0.94
     fall = 0.070 * (1 - 0.45 * u)
-    many = max(9, round(24 * (reach / wide) ** 0.8))
+    many = max(10, round(31 * (reach / wide) ** 0.8))
     turn = r.uniform(0, math.tau)
     for j in range(many):
         a = turn + (j + r.uniform(-0.25, 0.25)) * math.tau / many

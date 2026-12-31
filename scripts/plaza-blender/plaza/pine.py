@@ -16,8 +16,8 @@ def pine(key):
     """`pine:<width>:<seed>`, its foot at the anchor."""
     _, wide, seed = key.split(":")
     w = float(wide)
-    size = w * 0.90 / 2 / HALF / UNIT
-    wood, needles = conifer.pine(int(seed), HALF, P.GREENS["fir"])
+    size = w * 0.98 / 2 / HALF / UNIT
+    wood, needles = conifer.pine(int(seed), HALF, P.GREENS["pine"])
     at = (0, w * 0.07 / DOWN, 0)
     for mesh, index in ((above(wood, 0.0), THING), (needles, LITTLE)):
         kit.stand(mesh, at, (size, size * 0.80, w * TALL / UP), index=index)
