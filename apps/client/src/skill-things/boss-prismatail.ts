@@ -254,7 +254,7 @@ export const PRISMELL: AttackTiles = {
     "light",
     () => hall(14, 54),
     () => {
-      const string = "M5 5C9 27 20 35 32 35S55 27 59 5";
+      const string = "M3 -5C8 25 20 35 32 35S56 25 61 -5";
       return (
         stroke(string, GILT_EDGE, 4.2) +
         stroke(string, "#ffd768", 2.2) +

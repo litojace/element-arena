@@ -11,6 +11,7 @@ import {
   spot,
   streaks,
 } from "./boss-parts";
+import { egg } from "./emblems";
 import {
   at,
   band,
@@ -91,13 +92,30 @@ const tuft = () =>
     },
   );
 
-/** Its lowered head as a plain dark shape: a broad brow, a blunt nose. */
+/** Its lowered head: a broad brow, a blunt nose, its own stern eyes. */
 const brow = () =>
   solid(
-    "M20 20C24 16 40 16 44 20C46 30 43 38 41 46C40 54 37 58 32 58C27 58 24 54 23 46C21 38 18 30 20 20Z",
+    "M18 22C24 16 40 16 46 22C48 31 45 39 42.5 46C41 54 37 59 32 59C27 59 23 54 21.5 46C19 39 16 31 18 22Z",
     lin(["#8f6a5c", "#6b4a42", "#452c2a"]),
     { edge: "#22110d", w: 1.3 },
+  ) +
+  eye() +
+  `<g transform="translate(64 0) scale(-1 1)">${eye()}</g>`;
+/** The left one, under a heavy brow that slopes to the nose. */
+const eye = () => {
+  const lid =
+    "M21 36C24 35.5 28 37 30.5 39.5C31 45 29 48 26 48C22.5 48 20.5 43 21 36Z";
+  return (
+    solid(lid, "#fff8e4", {
+      edge: "#22110d",
+      w: 1,
+      on:
+        path(egg(27, 42.5, 3, 4.3), "#f2a02c") +
+        path(egg(27.3, 42.5, 1.7, 2.9), "#22110d") +
+        path(egg(26.4, 41, 0.9, 1.1), "#fff"),
+    }) + stroke("M20 34.5Q26 34.5 31 38.6", "#e6cda2", 3)
   );
+};
 
 /** A rough rock, 30 wide, about (0, 0). */
 const rock = () =>
@@ -291,9 +309,9 @@ export const CRAGMUFF: AttackTiles = {
     () =>
       contact(32, 59, 17, 3.4) +
       brow() +
-      at(35.5, 29, 0, 0.74, horn()) +
-      `<g transform="translate(28.5 29) scale(-.74 .74)">${horn()}</g>` +
-      at(32.3, 20, 0, 1, tuft()),
+      at(37.5, 25, 0, 0.7, horn()) +
+      `<g transform="translate(26.5 25) scale(-.7 .7)">${horn()}</g>` +
+      at(32.3, 17, 0, 0.94, tuft()),
   ),
   // Its hoof, and the court broken into a bowl round it.
   slam: attack(

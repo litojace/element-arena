@@ -166,11 +166,7 @@ const sleeper = (tones: readonly string[], edge: string, lash: string) =>
     lin(tones),
     { edge, w: 1.3 },
   ) +
-  stroke(
-    "M-11 1.5Q-8.5 5 -5.5 3M-1 7.5Q2 10.5 4.5 7.8",
-    lash,
-    1.5,
-  ) +
+  stroke("M-11 1.5Q-8.5 5 -5.5 3M-1 7.5Q2 10.5 4.5 7.8", lash, 1.5) +
   path(egg(-4.4, 10.4, 2.1, 1.7, 30), "#a34a4a");
 
 /** A bubble of night with something asleep in it. */

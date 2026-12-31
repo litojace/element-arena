@@ -340,11 +340,10 @@ export const LUMIWICK: AttackTiles = {
         glow(10, 31, 13, "#ffb03a", 0.9) +
         glow(54, 31, 13, "#ffb03a", 0.9) +
         wick() +
-        solid(
-          "M28 39.5H36V54.5H28Z",
-          lin(["#ff9a7a", "#dc3a52", "#8d1836"]),
-          { edge: SEAL.edge, w: 1.1 },
-        ) +
+        solid("M28 39.5H36V54.5H28Z", lin(["#ff9a7a", "#dc3a52", "#8d1836"]), {
+          edge: SEAL.edge,
+          w: 1.1,
+        }) +
         at(10, 43, 0, 1, flame(27, 2)) +
         at(54, 43, 0, 1, flame(27, -2))
       );
