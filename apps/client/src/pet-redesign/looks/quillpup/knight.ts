@@ -4,6 +4,7 @@ import { deep, f, fill, form, lit, oval, shade, stroke, url } from "../../kit";
 import { quillRows, type Row } from "../../quills";
 import { put } from "../around";
 import type { LookDraw, SkinLook } from "../look";
+import { DOME, HELM } from "./helm";
 
 const BLUE = "#3f7fe0";
 const BRASS = "#e8b04a";
@@ -12,11 +13,6 @@ const dyed = (p: BodyPaint): BodyPaint => ({
   ...p,
   c: { ...p.c, accent: BLUE, belly: "#dcebff" },
 });
-const HELM: Record<"front" | "front3q" | "side", { x: number; k: number }> = {
-  front: { x: 50, k: 1 },
-  front3q: { x: 47.6, k: 0.98 },
-  side: { x: 50, k: 0.88 },
-};
 /** The plume standing on the helm: quills swept back over its comb. */
 function plume(p: BodyPaint, view: "front" | "front3q" | "side") {
   const c = BLUE;
@@ -58,8 +54,6 @@ function helm(p: BodyPaint, view: "front" | "front3q" | "side") {
   const steel = p.c.trim;
   const { x, k } = HELM[view];
   const lean = view === "front" ? 0 : view === "front3q" ? -4 : -9;
-  const dome =
-    "M25 48.6C24 34 34 25 50 25C66 25 76 34 75 48.6Q50 41.6 25 48.6Z";
   const comb = `M${46 + lean * 0.3} 25.6Q${50 + lean} 20 ${54 + lean * 0.3} 25.6L${53 + lean} 45H${47 + lean}Z`;
   // The visor, thrown up over the brow: its slots, its breaths.
   const m = 50 + lean;
@@ -68,7 +62,7 @@ function helm(p: BodyPaint, view: "front" | "front3q" | "side") {
     form(
       p,
       `helm-${view}`,
-      dome,
+      DOME,
       url(p, "n-trim"),
       shade([42, 38, 30, 20], deep(steel), 0.5) +
         fill(comb, lit(steel, 0.4)) +

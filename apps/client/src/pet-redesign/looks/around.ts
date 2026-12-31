@@ -1,5 +1,5 @@
 import type { BodyView } from "../../pets/pet-bodies";
-import { f } from "../kit";
+import { f, oval } from "../kit";
 import { TURN } from "../sproutling-place";
 
 /**
@@ -59,3 +59,12 @@ export const put = (
   }: { turn?: number; sx?: number; sy?: number } = {},
 ) =>
   `<g transform="translate(${f(x)} ${f(y)})${turn ? ` rotate(${f(turn)})` : ""}${sx === 1 && sy === 1 ? "" : ` scale(${f(sx)} ${f(sy)})`}">${svg}</g>`;
+/** A cloud of leaves or fluff: round lobes under one outline. */
+export const cloud = (
+  lobes: readonly (readonly [x: number, y: number, r: number])[],
+  line: string,
+  paint: string,
+  w = 1.9,
+) =>
+  lobes.map(([x, y, r]) => oval(x, y, r + w, r * 0.94 + w, line)).join("") +
+  lobes.map(([x, y, r]) => oval(x, y, r, r * 0.94, paint)).join("");

@@ -4,6 +4,7 @@ import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { fan } from "../../quills";
 import { put } from "../around";
 import type { LookDraw, SkinLook } from "../look";
+import { HOOD } from "./hood";
 
 const GOLD = "#ffc83a";
 const BONE = "#fff1cf";
@@ -35,32 +36,6 @@ const horn = (p: BodyPaint, n: number) =>
       ),
     { w: 1.7 },
   );
-/**
- * The hood: a dragon's brow over its own, scaled, a ridge of plates up its
- * middle. Drawn about x 50 for each view: `edge`, round the face from the
- * near cheek to the far one, and `rest`, back over the head. From the side
- * it is open in front, as a hood is, not a flap before the eye.
- */
-const HOOD: Record<
-  "front" | "front3q" | "side",
-  { x: number; k: number; lean: number; edge: string; rest: string }
-> = {
-  front: {
-    ...{ x: 50, k: 1, lean: 0 },
-    edge: "M70.6 58C70 48.6 62 45.6 50 50.4C38 45.6 30 48.6 29.4 58",
-    rest: "C29.4 62 25.6 63 24.4 58C21 42 32 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
-  },
-  front3q: {
-    ...{ x: 47.4, k: 0.98, lean: -5 },
-    edge: "M70.6 58C70 47 61 43.6 44 48.4C36 43 28 45.4 27 55",
-    rest: "C26.6 59 23.8 59.6 23.4 55C21 41 32 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
-  },
-  side: {
-    ...{ x: 50, k: 0.9, lean: -10 },
-    edge: "M70.6 58C70 47.6 61 43.4 46 43.4C38 43.4 32 44 27.4 48",
-    rest: "C25.4 49.4 24.4 48 25 46C28 34 37 27.6 50 27.6C68 27.6 79 42 75.6 58C74.4 63 70.6 62 70.6 58Z",
-  },
-};
 /** The two horns, set on the hood; from behind they stand past its back. */
 const horns = (p: BodyPaint, view: BodyView) =>
   view === "side"
@@ -70,6 +45,7 @@ const horns = (p: BodyPaint, view: BodyView) =>
         sx: view === "front" || view === "back" ? -1 : -0.86,
         sy: 1,
       }) + put(horn(p, 2), 66.6, 35, { turn: 18 });
+/** The hood: a dragon's brow over its own, scaled, a ridge of plates up its middle. */
 function hood(p: BodyPaint, view: "front" | "front3q" | "side") {
   const { x, k, lean, edge, rest } = HOOD[view];
   const m = 50 + lean;

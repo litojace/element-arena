@@ -1,5 +1,5 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
-import { f, fill, oval } from "../../kit";
+import { f, fill } from "../../kit";
 import { ROUND, SIDE, TURN } from "../../sproutling-place";
 import { put, spotOn, type Ball } from "../around";
 
@@ -72,12 +72,3 @@ export function below(view: BodyView, lat: number, color: string) {
   });
   return fill(`M${line.join("L")}V96H10V60Z`, color);
 }
-/** A cloud of leaves or fluff: round lobes under one outline. */
-export const cloud = (
-  lobes: readonly (readonly [x: number, y: number, r: number])[],
-  line: string,
-  paint: string,
-  w = 1.9,
-) =>
-  lobes.map(([x, y, r]) => oval(x, y, r + w, r * 0.94 + w, line)).join("") +
-  lobes.map(([x, y, r]) => oval(x, y, r, r * 0.94, paint)).join("");

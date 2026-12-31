@@ -1,4 +1,4 @@
-import type { BodyPaint, BodyView } from "../pets/pet-bodies";
+import type { BodyPaint } from "../pets/pet-bodies";
 import { mix } from "../pets/pet-colour";
 import {
   cheek,
@@ -11,8 +11,6 @@ import {
   form,
   inkOf,
   mitt,
-  shoulder,
-  type MittAt,
   oval,
   shade,
   stroke,
@@ -23,6 +21,7 @@ import { QUILLPUP_MOTION } from "./moves/quillpup-moves";
 import { QUILLPUP_KEPT, quillpupKept } from "./quillpup-ball";
 import { button, ear, snout, tooth } from "./quillpup-face";
 import type { MossClump, PetDesign, SeenEyes } from "./registry";
+import { ARMS, shoulders } from "./quillpup-place";
 import { QUILLPUP_REFITS } from "./worn/quillpup-legend";
 import { QUILLPUP_LOOKS } from "./looks/quillpup";
 import { QUILLPUP_WORN } from "./worn/quillpup";
@@ -95,18 +94,6 @@ const BACK_MOSS: readonly MossClump[] = [
   [36.6, 53, 3],
   [61, 58, 2.8],
 ];
-/** Its arms in each view; each turns on its own shoulder. */
-const ARMS: Record<BodyView, { armL: MittAt; armR: MittAt }> = {
-  front: { armL: [37.4, 80.4, 12], armR: [62.6, 80.4, -12] },
-  front3q: { armL: [33.6, 80, 28], armR: [54, 80.8, -6] },
-  side: { armL: [47, 81, 24], armR: [37, 80.6, 34] },
-  back3q: { armL: [32.6, 80, 34], armR: [67.4, 80, -34] },
-  back: { armL: [32.6, 80, 34], armR: [67.4, 80, -34] },
-};
-const shoulders = (view: BodyView) => ({
-  armL: shoulder(ARMS[view].armL),
-  armR: shoulder(ARMS[view].armR),
-});
 const Y = 58.4;
 const EYES: SeenEyes = {
   front: [

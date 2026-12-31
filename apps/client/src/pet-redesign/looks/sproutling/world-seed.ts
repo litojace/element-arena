@@ -2,10 +2,10 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { HEAD_X } from "../../sproutling-place";
-import { put, spotOn } from "../around";
+import { cloud, put, spotOn } from "../around";
 import { star } from "../gems";
 import type { LookDraw, SkinLook } from "../look";
-import { cloud, scatter } from "./wrap";
+import { scatter } from "./wrap";
 
 /** The first map: lands glowing on the dark of its coat. */
 const LANDS = [

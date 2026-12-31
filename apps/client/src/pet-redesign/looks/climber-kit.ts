@@ -1,4 +1,5 @@
 import type { BodyPaint, BodyView } from "../../pets/pet-bodies";
+import { mix } from "../../pets/pet-colour";
 import { deep, f, fill, form, lit, shade, stroke } from "../kit";
 import { put } from "./around";
 
@@ -93,3 +94,63 @@ export const coil = (p: BodyPaint) => {
 export const buckle = (p: BodyPaint) =>
   `<rect x="-3.6" y="-3.2" width="7.2" height="6.4" rx="1.6" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1.6"/>` +
   stroke("M0 -1.4V1.6", p.line, 1.3);
+/** Where its pack is in each view, how wide, and where the coil hangs on it. */
+export interface Pack {
+  x: number;
+  half: number;
+  top: number;
+  foot: number;
+  coil: { x: number; y: number; sx: number };
+}
+/** A pack: a flap, straps, the mat on top, the coil bigger than it needs. */
+export function pack(
+  p: BodyPaint,
+  view: BodyView,
+  { x, half: h, top, foot, coil: at }: Pack,
+) {
+  const COIL = 1.42;
+  const c = mix(p.c.accent, "#2c8f8a", 0.55);
+  const bag = `M${-h + 3} ${top}H${h - 3}Q${h} ${top} ${h} ${top + 5}L${h + 1} ${foot - 7}Q${h + 1} ${foot} ${h - 6} ${foot}H${-h + 6}Q${-h - 1} ${foot} ${-h - 1} ${foot - 7}L${-h} ${top + 5}Q${-h} ${top} ${-h + 3} ${top}Z`;
+  const flap = `M${-h - 2} ${top - 2}H${h + 2}V${top + 14}Q${f(h * 0.5)} ${top + 20} 0 ${top + 19}Q${f(-h * 0.5)} ${top + 20} ${-h - 2} ${top + 14}Z`;
+  const strap = (k: number) => {
+    const d = `M${f(h * k)} ${top}V${foot}`;
+    return stroke(d, p.line, 5.4) + stroke(d, LEATHER, 3.2);
+  };
+  return put(
+    form(
+      p,
+      "pack",
+      bag,
+      c,
+      fill(
+        `M${f(h * 0.3)} ${top}H${h + 4}V${foot + 2}H${f(h * 0.5)}Z`,
+        deep(c),
+        0.45,
+      ) +
+        stroke(
+          `M${-h} ${foot - 9}Q0 ${foot - 5} ${h} ${foot - 9}`,
+          deep(c),
+          1.6,
+          0.7,
+        ) +
+        fill(flap, lit(c, 0.34)) +
+        stroke(flap, p.line, 1.8) +
+        stroke(
+          `M${-h} ${top + 11}Q${f(-h * 0.5)} ${top + 17} 0 ${top + 16}Q${f(h * 0.5)} ${top + 17} ${h} ${top + 11}`,
+          lit(c, 0.8),
+          1.1,
+          0.8,
+        ) +
+        strap(-0.56) +
+        strap(0.56),
+      { w: 2 },
+    ) +
+      [-0.56, 0.56]
+        .map((k) => put(buckle(p), h * k, top + 21, { sx: 0.86 }))
+        .join("") +
+      put(mat(p, view), 0, top - 1.4) +
+      put(coil(p), at.x - x, at.y, { sx: at.sx * COIL, sy: COIL }),
+    x,
+    0,
+  );
+}

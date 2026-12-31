@@ -2,9 +2,9 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { HEAD_X } from "../../sproutling-place";
-import { put, spotOn } from "../around";
+import { cloud, put, spotOn } from "../around";
 import type { LookDraw, SkinLook } from "../look";
-import { cloud, onBody, scatter } from "./wrap";
+import { onBody, scatter } from "./wrap";
 
 const BARK = "#93683f";
 const GLOW = "#ffe27a";
