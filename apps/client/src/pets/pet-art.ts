@@ -193,6 +193,8 @@ const shapeOf = (species: PetSpecies, view: PetView): Shape => ({
 interface Paint {
   /** Painted on a Shellkin's shell (`ON_SHELL`), set once it's known. */
   onShell?: string;
+  /** For a canvas that draws its Mythical sprites live (FormPaint). */
+  live?: boolean;
   id: (name: string) => string;
   c: PetColors;
   line: string;
@@ -2315,7 +2317,6 @@ function fittedLayers(
   p: Paint,
   view: PetView,
   design: PetDesign | undefined,
-  o: { live?: boolean },
 ): [PetLayerName, string][] {
   const { skin } = p;
   const shape = shapeOf(skin.species, view);
@@ -2448,10 +2449,7 @@ function fittedLayers(
   return skin.mythic
     ? withFormPieces(
         pieced,
-        refit(
-          skin.mythic.form,
-          mythicFormPieces(skin.mythic.form, { ...p, live: o.live }, view),
-        ),
+        refit(skin.mythic.form, mythicFormPieces(skin.mythic.form, p, view)),
       )
     : pieced;
 }
@@ -2475,13 +2473,21 @@ export function petLayers(
   const line =
     design?.line(c) ?? dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
   const ink = eyeInk(c);
-  const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
+  const p: Paint = {
+    id,
+    c,
+    line,
+    skin,
+    ink: ink.pupil,
+    iris: ink.iris,
+    live: o.live,
+  };
   // A look designed whole for the body it is on, else its fields' pieces.
   const look = design?.looks?.[skin.id];
   const dressed: [PetLayerName, string][] =
     design && look
       ? lookLayers(design, look, p, view)
-      : fittedLayers(p, view, design, o);
+      : fittedLayers(p, view, design);
   const formed: [PetLayerName, string][] =
     design && o.moves ? keepForMoves(design, look, p, view, dressed) : dressed;
   const body2 = c.body2 ?? dark(c.body, 0.16);

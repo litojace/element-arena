@@ -66,30 +66,30 @@ character with a signature piece; Mythical, a showpiece with a living effect.
 
 ## Shellkin: its shell is the canvas
 
-| Look              | Rarity    | Idea                                                                                                     | Behind                          |
-| ----------------- | --------- | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Shellkin          | Common    | The approved body.                                                                                       | Its plates                      |
-| Sandy             | Common    | The shell is ridged like a scallop, wave marks in the sand along the rim; a starfish holds on.           | The starfish                    |
-| Lagoon            | Common    | Clear water in every plate, light rippling in rings; a white foam line on the rim.                       | Ripple rings                    |
-| Coral             | Common    | Brain-coral mazes on the plates, a little branch at the crest.                                           | The maze                        |
-| Moss Stone ★      | Common    | A mossy boulder with a small fern and one mushroom, the plates only cracks in the stone.                 | The fern and mushroom           |
-| Plum              | Common    | One smooth, bloomed fruit with a cleft instead of plates; a stem and leaf on top.                        | The cleft and stem              |
-| Pebble            | Common    | A stack of flat river stones, a white quartz band through them.                                          | The quartz band                 |
-| Sailor ★          | Rare      | A navy shell with a white square collar over the front of it, a sailor's cap with two ribbons.           | A cream anchor, middle plate    |
-| Gentleman         | Rare      | A top hat, a monocle on a chain, a waistcoat's check over the shell.                                     | Gold piping round the plates    |
-| Deep Diver        | Rare      | A brass diving helmet, its window open on the face, rivets round the collar.                             | A yellow air tank               |
-| Captain           | Rare      | A cocked hat, a red sash round the shell, a brass button on each front plate.                            | The ship's wheel in gold        |
-| Pearl Belle       | Rare      | The shell is an oyster's: fluted, mother-of-pearl; one great pearl on a ribbon at its neck.              | Pearls along the rim            |
-| Lantern Keeper    | Epic      | The shell is a small stone lantern tower: a tiled roof, a lit window; a keeper's hood.                   | The lit window                  |
-| Reef Royal        | Epic      | A sandcastle court on the shell, coral towers, an anemone garden, a crown of shell.                      | The gate between two corals     |
-| Bubble Wizard ★   | Epic      | A bent, starry hat, a round glass bowl of a shell full of rising bubbles, a robe's trim on the rim.      | Bubbles inside the glass        |
-| Treasure Shell    | Epic      | A treasure chest: planks, iron bands, the lid ajar on a heap of coins and gems; a scarf.                 | The lid's hinges and band       |
-| Tiny Climber      | Epic      | A snowy peak on the shell with a flag, the rope running down it; the felt hat.                           | The flag and the rope           |
-| Abyssal Emperor   | Legendary | An anglerfish crown with three lures, a ribbed sail along the shell, lights in rows.                     | The sail and the rows of lights |
-| Golden Fortress ★ | Legendary | Four round towers, a gate and a banner on a wall of gold; gems for windows; a tower's crown with a ruby. | The banner over the gate        |
-| Moon Tide         | Legendary | A great crescent cradles the shell; a wave rolls off its rim; a silver diadem.                           | The full moon's face            |
-| Nebula Shell      | Mythical  | The shell is a glass dome on a spiral galaxy, its plates' lines are constellations; rings turn round it. | The spiral, turning             |
-| Ancient Leviathan | Mythical  | An island: cliffs, a jewel reef and a fin like a mountain ridge; a sea dragon's whiskers and horns.      | The ridge, a waterfall of light |
+| Look              | Rarity    | Idea                                                                                                                      | Behind                                |
+| ----------------- | --------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Shellkin          | Common    | The approved body.                                                                                                        | Its plates                            |
+| Sandy             | Common    | The shell is ridged like a scallop, wave marks in the sand along the rim; a starfish holds on.                            | The starfish                          |
+| Lagoon            | Common    | Clear water in every plate, light rippling in rings; a white foam line on the rim.                                        | Ripple rings                          |
+| Coral             | Common    | One brain coral's maze all over the shell, a small sea fan at the crest.                                                  | The maze                              |
+| Moss Stone ★      | Common    | A mossy boulder with a small fern and one mushroom, the plates only cracks in the stone.                                  | The fern and mushroom                 |
+| Plum              | Common    | One smooth, bloomed fruit with a cleft instead of plates; a stem and leaf on top.                                         | The cleft and stem                    |
+| Pebble            | Common    | A cairn of flat river stones, one of them white quartz, a little one balanced on top.                                     | The quartz stone                      |
+| Sailor ★          | Rare      | A navy shell with a white square collar over the front of it, a sailor's cap with two ribbons.                            | A cream anchor, middle plate          |
+| Gentleman         | Rare      | A top hat, a monocle on a chain, a bow tie; the shell is a checked waistcoat, a watch at its side.                        | The waistcoat's strap and gold buckle |
+| Deep Diver        | Rare      | A brass diving helmet, its window open on the face; the shell is its yellow air tank, a red tap on top.                   | The tank and its gauge                |
+| Captain           | Rare      | A cocked hat with a red plume, ship's planks for a shell, a red sash tied at its hip.                                     | The ship's wheel in gold              |
+| Pearl Belle       | Rare      | The shell is an oyster's: fluted, mother-of-pearl, pearls along its rim; one great pearl on a ribbon at its neck.         | A pearl in a scallop                  |
+| Lantern Keeper    | Epic      | The shell is a small stone lantern tower: a tiled roof, a lit window; a keeper's hood.                                    | The lit window                        |
+| Reef Royal        | Epic      | A court on the shell: branching coral, tube sponges and anemones round it, sand on the rim, a crown of scallops.          | The palace gate                       |
+| Bubble Wizard ★   | Epic      | A bent, starry hat, a round glass bowl of a shell full of rising bubbles, a robe's trim on the rim.                       | Bubbles inside the glass              |
+| Treasure Shell    | Epic      | A treasure chest: planks, gold straps, the lid ajar on coins and gems, crystals grown through it; a spotted kerchief.     | The lock, the hoard over it           |
+| Tiny Climber      | Epic      | The shell is its backpack: a flap, straps and buckles, the mat rolled on top, a coil of rope as big as it is; a felt hat. | The mat and the coil of rope          |
+| Abyssal Emperor   | Legendary | An anglerfish crown with three lures, a ribbed sail that sways along the shell, lights in rows.                           | The sail and the rows of lights       |
+| Golden Fortress ★ | Legendary | Four round towers, a gate and a banner on a wall of gold; gems for windows; a tower's crown with a ruby.                  | The banner over the gate              |
+| Moon Tide         | Legendary | Night on the shell and a wave coming up over its rim, the moon's month round it; the moon staff; a silver diadem.         | The full moon's face                  |
+| Nebula Shell      | Mythical  | The shell is a glass dome on a spiral galaxy; a glowing ring and two worlds go round it; a crown of stars.                | The spiral, the ring                  |
+| Ancient Leviathan | Mythical  | An island: cliffs, a jewel reef, a fin like a mountain ridge that sways; a sea dragon's whiskers and horns.               | The ridge, a waterfall of light       |
 
 ## Turned views: what is nearer
 
@@ -106,6 +106,9 @@ From far to near:
   under the crown's quills.
 - **On the shell**: towers and marks go round with the shell; one that would
   be half hidden behind the head or another tower is left out.
+- **What frames a face** (a helmet, a hood, a monocle) is drawn from the eyes'
+  own places (`EYES` in `shellkin.ts`), wide enough for an eye that opens or
+  squints; its dark inside shows past the cheek (`hoodInside`).
 - **Taller than its back** (a hat, horns, a curl, a crown): from behind, the
   part that rises over the shell or the coat still shows, drawn behind it
   (`pastShell` in `shellkin/dome.ts`, `behind: { quills }` on a Quillpup).

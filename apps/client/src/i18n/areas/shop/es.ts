@@ -1219,7 +1219,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "Sombrero de copa para un paseo muuuy lento.",
   "shop.pet.pet-shellkin-diver": "Buzo Profundo",
-  "shop.pet.pet-shellkin-diver.text": "Visor puesto, burbujas arriba.",
+  "shop.pet.pet-shellkin-diver.text": "Casco puesto, burbujas arriba.",
   "shop.pet.pet-shellkin-captain": "Capitán",
   "shop.pet.pet-shellkin-captain.text": "Comanda una flota de uno.",
   "shop.pet.pet-shellkin-pearl": "Bella Perla",

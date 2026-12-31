@@ -92,6 +92,10 @@ export interface PetDesign {
   motion?: PetMotion;
   /** A Shellkin's shadow, where its shell is another size. */
   shadow?: Record<BodyView, { cx: number; rx: number }>;
+  /** Nebula Shell's ring round its shell, where this body asks for another (mythic/nebula-rings.ts). */
+  ring?: Partial<
+    Record<BodyView, { cx: number; cy: number; rx: number; ry: number }>
+  >;
   /** First Note's coat of leaves, cut to this body. */
   leafCoat?: Record<BodyView, readonly LeafRow[]>;
   /** Tiny Climber's kit, where it hangs elsewhere on this body. */

@@ -1107,7 +1107,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman": "绅士",
   "shop.pet.pet-shellkin-gentleman.text": "戴着礼帽进行超慢速散步。",
   "shop.pet.pet-shellkin-diver": "深潜者",
-  "shop.pet.pet-shellkin-diver.text": "面罩戴好，泡泡上浮。",
+  "shop.pet.pet-shellkin-diver.text": "头盔戴好，泡泡上浮。",
   "shop.pet.pet-shellkin-captain": "船长",
   "shop.pet.pet-shellkin-captain.text": "指挥一支只有自己的舰队。",
   "shop.pet.pet-shellkin-pearl": "珍珠美人",

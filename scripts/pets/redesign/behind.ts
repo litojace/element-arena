@@ -74,6 +74,12 @@ export async function hiddenBehind(page: Page, skin: PetSkin) {
       page,
       FACING.map((view) => picture(design, view, top)),
     );
+    const bare = await heights(
+      page,
+      FACING.map((view) => picture(plain, view, top)),
+    );
+    // Nothing of its own stands up: only the pet, taller in some views.
+    if (!facing.some((y, i) => y - bare[i]! > HIGHER)) continue;
     const highest = Math.max(...facing);
     for (const view of BEHIND) {
       const [back, seen] = await heights(page, [

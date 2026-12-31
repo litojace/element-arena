@@ -1155,7 +1155,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman": "신사",
   "shop.pet.pet-shellkin-gentleman.text": "실크햇 쓰고 아주 천천히 산책.",
   "shop.pet.pet-shellkin-diver": "심해 다이버",
-  "shop.pet.pet-shellkin-diver.text": "마스크 쓰고 거품이 보글보글.",
+  "shop.pet.pet-shellkin-diver.text": "헬멧 쓰고 거품이 보글보글.",
   "shop.pet.pet-shellkin-captain": "캡틴",
   "shop.pet.pet-shellkin-captain.text": "1인 함대의 사령관.",
   "shop.pet.pet-shellkin-pearl": "진주 벨",

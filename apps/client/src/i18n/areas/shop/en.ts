@@ -1219,7 +1219,7 @@ export const shop = {
   "shop.pet.pet-shellkin-gentleman": "Gentleman",
   "shop.pet.pet-shellkin-gentleman.text": "A top hat for a very slow stroll.",
   "shop.pet.pet-shellkin-diver": "Deep Diver",
-  "shop.pet.pet-shellkin-diver.text": "Mask on, bubbles up.",
+  "shop.pet.pet-shellkin-diver.text": "Helmet on, bubbles up.",
   "shop.pet.pet-shellkin-captain": "Captain",
   "shop.pet.pet-shellkin-captain.text": "Commands a fleet of one.",
   "shop.pet.pet-shellkin-pearl": "Pearl Belle",

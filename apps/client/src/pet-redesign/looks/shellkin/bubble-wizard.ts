@@ -2,19 +2,12 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put } from "../around";
+import { star } from "../gems";
 import type { LookDraw, SkinLook } from "../look";
 import { CROWN, domeOf, onRim, HAT_AT, pastShell } from "./dome";
 
 const GOLD = "#ffd24a";
 const WATER = "#5fd0ec";
-const star = (r: number, color: string) => {
-  const pts = Array.from({ length: 10 }, (_, i) => {
-    const a = (-90 + i * 36) * (Math.PI / 180),
-      q = i % 2 ? r * 0.5 : r;
-    return `${f(Math.cos(a) * q)} ${f(Math.sin(a) * q)}`;
-  });
-  return `<path d="M${pts.join("L")}Z" fill="${color}" stroke="${color}" stroke-width="${f(r * 0.24)}" stroke-linejoin="round"/>`;
-};
 /** A soap bubble: clear, a colored edge, one light. */
 const bubble = (x: number, y: number, r: number) =>
   `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#ffffff" fill-opacity=".34" stroke="#ffffff" stroke-width="1.3"/>` +

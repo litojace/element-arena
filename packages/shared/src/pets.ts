@@ -1082,7 +1082,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Deep Diver",
         "diver",
-        "Mask on, bubbles up.",
+        "Helmet on, bubbles up.",
         {
           body: "#4fb6c2",
           belly: "#e6fbff",

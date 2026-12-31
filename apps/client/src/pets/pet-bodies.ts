@@ -39,6 +39,8 @@ export interface BodyPaint {
    * `ON_SHELL`), drawn inside the shell's outline, under its head's shade.
    */
   onShell?: string;
+  /** Painted for a canvas that draws its Mythical sprites live (mythic/kit.ts FormPaint). */
+  live?: boolean;
 }
 type P = BodyPaint;
 export type BodyView = "front" | "front3q" | "side" | "back3q" | "back";

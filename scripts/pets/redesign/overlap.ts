@@ -59,7 +59,7 @@ export interface Measured {
   name: string;
   /** How much of each eye, then of its mouth, is covered (0-1). */
   face: number[];
-  /** Each piece's hold on the body: how much of it lies over or under (0-1). */
+  /** Each piece's hold on the body and its hat: how much of it lies over or under (0-1). */
   hold: Record<string, number>;
 }
 
@@ -213,17 +213,25 @@ export async function measureLook(
           }
           covered.push(other / Math.max(1, all));
         }
+        const loose = new Set(
+          pieces.filter(({ name }) => name !== "hat").map(({ at }) => at),
+        );
         const hold: Record<string, number> = {};
         for (const piece of pieces) {
           const mine = look.filter(([at]) => at === piece.at);
           if (!mine.length) continue;
+          // What can hold it up: the rest of it that is no loose piece.
+          const firm = paint(
+            b,
+            look.filter(([at]) => at !== piece.at && !loose.has(at)),
+          );
           const alone = paint(one, mine);
           let all = 0,
             on = 0;
           for (let i = 3; i < alone.length; i += 4) {
             if (alone[i]! < 128) continue;
             all++;
-            if (naked[i]! >= 128) on++;
+            if (firm[i]! >= 128) on++;
           }
           hold[piece.name] = on / Math.max(1, all);
         }

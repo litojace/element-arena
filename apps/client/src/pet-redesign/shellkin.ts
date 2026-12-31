@@ -199,6 +199,8 @@ export const shellkinNew: PetDesign = {
   looks: SHELLKIN_LOOKS,
   refits: SHELLKIN_REFITS,
   motion: SHELLKIN_MOTION,
+  // From the side it clears the head: only the neck passes through it.
+  ring: { side: { cx: 64, cy: 65.5, rx: 38, ry: 7.4 } },
   climber: {
     front: { hat: { x: 50, y: 55.4, brim: 17, crown: 11.6, tall: 10.5 } },
     front3q: { hat: { x: 35, y: 55.6, brim: 16.4, crown: 11.2, tall: 10.5 } },

@@ -1,6 +1,6 @@
 import type { BodyView } from "../../../pets/pet-bodies";
 import { f } from "../../kit";
-import { onShell, SHELL, SHELL_SEEN } from "../../shellkin-place";
+import { BASE, DRAWN, onShell, SHELL, SHELL_SEEN } from "../../shellkin-place";
 import { put } from "../around";
 import type { SkinLook } from "../look";
 
@@ -20,6 +20,16 @@ export const onDome = (
   const [px, py] = onShell(view, x, y);
   return put(svg, px, py, { sx: size, turn });
 };
+/** What covers the whole shell, drawn on the drawn one, as this view shows it. */
+export const overDome = (view: BodyView, svg: string) => {
+  const { x, half, top } = domeOf(view);
+  const sx = half / DRAWN.half,
+    sy = (BASE - top) / (BASE - DRAWN.top);
+  return `<g transform="translate(${f(x - DRAWN.x * sx)} ${f(BASE * (1 - sy))}) scale(${sx.toFixed(3)} ${sy.toFixed(3)})">${svg}</g>`;
+};
+/** Seen from behind. */
+export const isBehind = (view: BodyView) =>
+  view === "back" || view === "back3q";
 /** A point of the drawn rim's middle line, `t` from -1 (left) to 1. */
 export const onRim = (view: BodyView, t: number) => {
   const { x, half } = domeOf(view);
@@ -46,6 +56,20 @@ export const pastShell = (view: BodyView, hat: string, turn = 0) => {
   const at = CROWN_BEHIND[view];
   return at ? { body: put(hat, at.x, at.y, { sx: at.k, turn }) } : {};
 };
+/** Its head's crown in any view, seen or hidden by the shell. */
+export const crownAt = (view: BodyView) => (CROWN[view] ?? CROWN_BEHIND[view])!;
+/** The top of the shell's outline: where what stands on it turns. */
+export const crest = (view: BodyView) => {
+  const { x, top } = domeOf(view);
+  return [x, top] as const;
+};
+export const byView = <T>(of: (view: BodyView) => T): Record<BodyView, T> => ({
+  front: of("front"),
+  front3q: of("front3q"),
+  side: of("side"),
+  back3q: of("back3q"),
+  back: of("back"),
+});
 /** Where a hat on its crown sits (`SkinLook.hatAt`). */
 export const HAT_AT: SkinLook["hatAt"] = Object.fromEntries(
   Object.entries(CROWN).map(([view, { x, y }]) => [view, [x, y]]),

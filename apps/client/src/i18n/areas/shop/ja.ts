@@ -1167,7 +1167,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "シルクハットでとってもゆっくりお散歩。",
   "shop.pet.pet-shellkin-diver": "深海ダイバー",
-  "shop.pet.pet-shellkin-diver.text": "マスクをつけて、泡がぷくぷく。",
+  "shop.pet.pet-shellkin-diver.text": "ヘルメットをかぶって、泡がぷくぷく。",
   "shop.pet.pet-shellkin-captain": "キャプテン",
   "shop.pet.pet-shellkin-captain.text": "ひとり艦隊の司令官。",
   "shop.pet.pet-shellkin-pearl": "パールベル",

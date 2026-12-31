@@ -1191,7 +1191,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "Mũ chóp cao cho buổi dạo bộ siêu chậm.",
   "shop.pet.pet-shellkin-diver": "Thợ Lặn Sâu",
-  "shop.pet.pet-shellkin-diver.text": "Đeo kính vào, bong bóng lên.",
+  "shop.pet.pet-shellkin-diver.text": "Đội mũ lặn vào, bong bóng lên.",
   "shop.pet.pet-shellkin-captain": "Thuyền Trưởng",
   "shop.pet.pet-shellkin-captain.text": "Chỉ huy hạm đội một thành viên.",
   "shop.pet.pet-shellkin-pearl": "Nàng Ngọc Trai",

@@ -2,24 +2,12 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, form, lit, oval, shade, stroke } from "../../kit";
 import { put, ring, spotOn } from "../around";
+import { gem } from "../gems";
 import type { LookDraw, SkinLook } from "../look";
-import { CROWN, domeOf, HAT_AT, pastShell } from "./dome";
+import { CROWN, domeOf, HAT_AT, pastShell, byView, crest } from "./dome";
 
 const DARK = "#7a4a12";
 const GEMS = ["#3fb8ff", "#5fe0a0", "#ff6f91", "#a98bff"] as const;
-/** A cut gem in its setting, (0, 0) its middle. */
-const gem = (p: BodyPaint, r: number, color: string) =>
-  `<path d="M0 ${f(-r * 1.25)}L${r} ${f(-r * 0.3)}V${f(r * 0.7)}L0 ${f(r * 1.25)}L${-r} ${f(r * 0.7)}V${f(-r * 0.3)}Z" fill="${color}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>` +
-  fill(
-    `M0 ${f(-r * 1.25)}L${r} ${f(-r * 0.3)}L0 0L${-r} ${f(-r * 0.3)}Z`,
-    lit(color, 0.7),
-    0.8,
-  ) +
-  fill(
-    `M0 ${f(r * 1.25)}L${r} ${f(r * 0.7)}V${f(-r * 0.3)}L0 0Z`,
-    deep(color),
-    0.45,
-  );
 /** Stones of the wall: courses, and the joints between them. */
 function masonry(view: BodyView, color: string) {
   const { x, half, top } = domeOf(view);
@@ -210,15 +198,8 @@ const draw: LookDraw = (p, view) => {
     topUnder: "body",
   };
 };
-const foot = (view: BodyView) => [domeOf(view).x, domeOf(view).top] as const;
 export const fortress: SkinLook = {
   draw,
   hatAt: HAT_AT,
-  pivot: {
-    front: foot("front"),
-    front3q: foot("front3q"),
-    side: foot("side"),
-    back3q: foot("back3q"),
-    back: foot("back"),
-  },
+  pivot: byView(crest),
 };
