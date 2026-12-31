@@ -171,3 +171,19 @@ before the next one starts.
   Playwright command.
 - **For account 1:** the comic pages where figures touch or hold something, and
   the 7 to adjust: [pets-2-0-comics.md](pets-2-0-comics.md).
+
+## Into the shell, into a ball
+
+Both face us all the way through (`moves/shellkin-moves.ts`,
+`moves/quillpup-moves.ts`), half a second in and half a second out.
+
+- **Tuck:** the head goes straight back into the opening
+  (`shellkin-opening.ts`), smaller and darker by as much, the dark being the
+  head's own outline; then two eyes blink in there. A hat waits outside.
+- **Curl:** the coat of its back, as its look has it from behind, comes down
+  over the crown and the eyes to the nose, and the quills of its belly come
+  up behind its chin (`quillpup-ball.ts`). Its edge runs from quill tip to
+  quill tip, drawn for each view.
+- **Kept parts** (`moves/kept.ts`) are painted with the pet and shown only by
+  a move. `Joint.shown` is how much of one shows (0-1), so it fades in and
+  out. A move cut short by a tap melts into the next (`pets/pose-ease.ts`).

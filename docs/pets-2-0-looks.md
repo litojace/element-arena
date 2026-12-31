@@ -39,54 +39,74 @@ character with a signature piece; Mythical, a showpiece with a living effect.
 
 ## Quillpup: its quills and quiff are the costume
 
-| Look            | Rarity    | Idea                                                                                                              | Behind                              |
-| --------------- | --------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Quillpup        | Common    | The approved body.                                                                                                | Cream quill tips                    |
-| Cocoa           | Common    | Dark chocolate quills dipped in milk chocolate, the dip running in drips over its brow; sugar flecks.             | The dripping line                   |
-| Snowball        | Common    | Quills like soft snow clumps, round instead of pointed; blue shade in between.                                    | Snowball bumps                      |
-| Ash ★           | Common    | Charcoal quills with embers still glowing at a few tips; a badger's pale stripe from nose to quiff.               | Scattered ember tips                |
-| Blueberry       | Common    | Round berries sit among its quills, each with its little crown; a leaf at the quiff.                              | The berries                         |
-| Cinnamon        | Common    | Quills curl into rolls: a spiral on each cheek of its coat, a line of icing across the quiff.                     | One big cinnamon swirl              |
-| Mossy           | Common    | Bark-brown quills with cushions of moss, clover and one tiny white flower.                                        | Moss patches and the flower         |
-| Desert Bandit   | Rare      | A wide, dusty hat with a bitten brim, a bandana loose at its neck.                                                | The hat's crease, bandana knot      |
-| Sky Pilot       | Rare      | A sheepskin flying cap, goggles pushed up on the brow, a white scarf.                                             | A buckled leather strap             |
-| Little Knight ★ | Rare      | A polished half helm, its visor up, a blue plume of real quills swept back, a small shield brooch.                | The plume down the middle           |
-| Party Pup       | Rare      | Its quills are party streamers in three colors, a striped cone hat with a pompom.                                 | A dotted ribbon tied in a bow       |
-| DJ Spike        | Rare      | Quills cut into the bars of an equalizer, tips lit; big headphones.                                               | The lit bars, the cups' rims        |
-| Superpup ★      | Epic      | An eye mask that leaves the eyes free, a high collar and a cape in the wind, a quiff swept into a lightning curl. | A star on the cape                  |
-| Rocket Pup      | Epic      | A round space collar, two boosters on its back, fins at its sides, orange stripes on a white suit.                | The boosters' nozzles               |
-| Frost Knight    | Epic      | A helm of ice with stag horns of icicle, pauldrons with snow on them; quills are icicles.                         | Icicle quills under a snow ridge    |
-| Rockstar        | Epic      | A towering red mohawk, a studded jacket with its collar up, an electric guitar slung behind.                      | The guitar                          |
-| Tiny Climber    | Epic      | The same kit as Sproutling's, cut for its back.                                                                   | The pack and the coil               |
-| Inferno Mane    | Legendary | Quills of living flame in three heats, cooled lava plates on its shoulders and paws.                              | Flame tongues over glowing cracks   |
-| Dragonling ★    | Legendary | A dragon's hood of scales with two horns, small wings, a spade-tipped tail, a hoard coin on a cord.               | Wings spread over a spine of plates |
-| Sky Paladin     | Legendary | A winged gold helm, a white and gold cape, a sun on its breastplate.                                              | The sun on the cape                 |
-| Comet King ★    | Mythical  | Its whole coat streams back as a comet's tail, star-white to blue; a crown of ice shards rides its head.          | The tail's two streams              |
-| Void Howler     | Mythical  | A wolf's mane of night with a crescent caught in it; its quills end in nothing, edged in violet light.            | The eclipsed moon                   |
+| Look            | Rarity    | Idea                                                                                                                  | Behind                              |
+| --------------- | --------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Quillpup        | Common    | The approved body.                                                                                                    | Cream quill tips                    |
+| Cocoa           | Common    | Dark chocolate quills dipped in milk chocolate, the dip running in drips over its brow; sugar flecks.                 | The dripping line                   |
+| Snowball        | Common    | Quills like soft snow clumps, round instead of pointed; blue shade in between.                                        | Snowball bumps                      |
+| Ash ★           | Common    | Charcoal quills with embers still glowing at a few tips; a badger's pale stripe from nose to quiff.                   | Scattered ember tips                |
+| Blueberry       | Common    | Round berries sit among its quills, each with its little crown; a leaf at the quiff.                                  | The berries                         |
+| Cinnamon        | Common    | Quills curl into rolls: a spiral on each cheek of its coat, a line of icing across the quiff.                         | One big cinnamon swirl              |
+| Mossy           | Common    | Bark-brown quills with cushions of moss, clover and one tiny white flower.                                            | Moss patches and the flower         |
+| Desert Bandit   | Rare      | A wide, dusty hat with a bitten brim, a bandana loose at its neck.                                                    | The hat's crease, bandana knot      |
+| Sky Pilot       | Rare      | A sheepskin flying cap, goggles pushed up on the brow, a white scarf.                                                 | A buckled leather strap             |
+| Little Knight ★ | Rare      | A polished half helm, its visor up, a blue plume of real quills swept back, a small shield on a strap at its chest.   | The plume down the middle           |
+| Party Pup       | Rare      | Its quills are party streamers in three colors, a striped cone hat with a pompom.                                     | A dotted ribbon tied in a bow       |
+| DJ Spike        | Rare      | Quills cut into the bars of an equalizer, tips lit; big headphones.                                                   | The lit bars, the cups' rims        |
+| Superpup ★      | Epic      | A blue eye mask that leaves the eyes free, a high collar and a cape in the wind, a quiff swept into a lightning curl. | A star on the cape                  |
+| Rocket Pup      | Epic      | A round space collar, two boosters on its back, fins at its sides, orange stripes on a white suit.                    | The boosters' nozzles               |
+| Frost Knight    | Epic      | A helm of ice with stag horns of icicle, pauldrons with snow on them; quills are icicles.                             | Icicle quills under a snow ridge    |
+| Rockstar        | Epic      | A towering red mohawk, a studded jacket with its collar up, an electric guitar slung behind.                          | The guitar                          |
+| Tiny Climber    | Epic      | The same kit as Sproutling's, cut for its back.                                                                       | The pack and the coil               |
+| Inferno Mane    | Legendary | Quills of living flame in three heats, cooled lava plates on its shoulders and paws.                                  | Flame tongues over glowing cracks   |
+| Dragonling ★    | Legendary | A dragon's hood of scales with two horns, small wings, a spade-tipped tail, a hoard coin on a cord.                   | Wings spread over a spine of plates |
+| Sky Paladin     | Legendary | A winged gold helm, a white and gold cape, a sun on its breastplate.                                                  | The sun on the cape                 |
+| Comet King ★    | Mythical  | Its whole coat streams back as a comet's tail, star-white to blue; a crown of ice shards rides its head.              | The tail's two streams              |
+| Void Howler     | Mythical  | A wolf's mane of night with a crescent caught in it; its quills end in nothing, edged in violet light.                | The eclipsed moon                   |
 
 ## Shellkin: its shell is the canvas
 
-| Look              | Rarity    | Idea                                                                                                        | Behind                          |
-| ----------------- | --------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Shellkin          | Common    | The approved body.                                                                                          | Its plates                      |
-| Sandy             | Common    | The shell is ridged like a scallop, wave marks in the sand along the rim; a starfish holds on.              | The starfish                    |
-| Lagoon            | Common    | Clear water in every plate, light rippling in rings; a white foam line on the rim.                          | Ripple rings                    |
-| Coral             | Common    | Brain-coral mazes on the plates, a little branch at the crest.                                              | The maze                        |
-| Moss Stone ★      | Common    | A mossy boulder with a tuft of fern and two mushrooms, the plates only cracks in the stone.                 | The fern and mushrooms          |
-| Plum              | Common    | One smooth, bloomed fruit with a cleft instead of plates; a stem and leaf on top.                           | The cleft and stem              |
-| Pebble            | Common    | A stack of flat river stones, a white quartz band through them.                                             | The quartz band                 |
-| Sailor ★          | Rare      | A navy shell with a white square collar over the front of it, a sailor's cap with two ribbons.              | A cream anchor, middle plate    |
-| Gentleman         | Rare      | A top hat, a monocle on a chain, a waistcoat's check over the shell.                                        | Gold piping round the plates    |
-| Deep Diver        | Rare      | A brass diving helmet, its window open on the face, rivets round the collar.                                | A yellow air tank               |
-| Captain           | Rare      | A cocked hat, a red sash round the shell, a brass button on each front plate.                               | The ship's wheel in gold        |
-| Pearl Belle       | Rare      | The shell is an oyster's: fluted, mother-of-pearl; one great pearl on a ribbon at its neck.                 | Pearls along the rim            |
-| Lantern Keeper    | Epic      | The shell is a small stone lantern tower: a tiled roof, a lit window; a keeper's hood.                      | The lit window                  |
-| Reef Royal        | Epic      | A sandcastle court on the shell, coral towers, an anemone garden, a crown of shell.                         | The gate between two corals     |
-| Bubble Wizard ★   | Epic      | A bent, starry hat, a round glass bowl of a shell full of rising bubbles, a robe's trim on the rim.         | Bubbles inside the glass        |
-| Treasure Shell    | Epic      | A treasure chest: planks, iron bands, the lid ajar on a heap of coins and gems; a scarf.                    | The lid's hinges and band       |
-| Tiny Climber      | Epic      | A snowy peak on the shell with a flag, the rope running down it; the felt hat.                              | The flag and the rope           |
-| Abyssal Emperor   | Legendary | An anglerfish crown with three lures, a ribbed sail along the shell, lights in rows.                        | The sail and the rows of lights |
-| Golden Fortress ★ | Legendary | Four round towers, a gate and a banner on a wall of gold; gems for windows; a helm with a drawbridge visor. | The banner over the gate        |
-| Moon Tide         | Legendary | A great crescent cradles the shell; a wave rolls off its rim; a silver diadem.                              | The full moon's face            |
-| Nebula Shell      | Mythical  | The shell is a glass dome on a spiral galaxy, its plates' lines are constellations; rings turn round it.    | The spiral, turning             |
-| Ancient Leviathan | Mythical  | An island: cliffs, a jewel reef and a fin like a mountain ridge; a sea dragon's whiskers and horns.         | The ridge, a waterfall of light |
+| Look              | Rarity    | Idea                                                                                                     | Behind                          |
+| ----------------- | --------- | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Shellkin          | Common    | The approved body.                                                                                       | Its plates                      |
+| Sandy             | Common    | The shell is ridged like a scallop, wave marks in the sand along the rim; a starfish holds on.           | The starfish                    |
+| Lagoon            | Common    | Clear water in every plate, light rippling in rings; a white foam line on the rim.                       | Ripple rings                    |
+| Coral             | Common    | Brain-coral mazes on the plates, a little branch at the crest.                                           | The maze                        |
+| Moss Stone ★      | Common    | A mossy boulder with a small fern and one mushroom, the plates only cracks in the stone.                 | The fern and mushroom           |
+| Plum              | Common    | One smooth, bloomed fruit with a cleft instead of plates; a stem and leaf on top.                        | The cleft and stem              |
+| Pebble            | Common    | A stack of flat river stones, a white quartz band through them.                                          | The quartz band                 |
+| Sailor ★          | Rare      | A navy shell with a white square collar over the front of it, a sailor's cap with two ribbons.           | A cream anchor, middle plate    |
+| Gentleman         | Rare      | A top hat, a monocle on a chain, a waistcoat's check over the shell.                                     | Gold piping round the plates    |
+| Deep Diver        | Rare      | A brass diving helmet, its window open on the face, rivets round the collar.                             | A yellow air tank               |
+| Captain           | Rare      | A cocked hat, a red sash round the shell, a brass button on each front plate.                            | The ship's wheel in gold        |
+| Pearl Belle       | Rare      | The shell is an oyster's: fluted, mother-of-pearl; one great pearl on a ribbon at its neck.              | Pearls along the rim            |
+| Lantern Keeper    | Epic      | The shell is a small stone lantern tower: a tiled roof, a lit window; a keeper's hood.                   | The lit window                  |
+| Reef Royal        | Epic      | A sandcastle court on the shell, coral towers, an anemone garden, a crown of shell.                      | The gate between two corals     |
+| Bubble Wizard ★   | Epic      | A bent, starry hat, a round glass bowl of a shell full of rising bubbles, a robe's trim on the rim.      | Bubbles inside the glass        |
+| Treasure Shell    | Epic      | A treasure chest: planks, iron bands, the lid ajar on a heap of coins and gems; a scarf.                 | The lid's hinges and band       |
+| Tiny Climber      | Epic      | A snowy peak on the shell with a flag, the rope running down it; the felt hat.                           | The flag and the rope           |
+| Abyssal Emperor   | Legendary | An anglerfish crown with three lures, a ribbed sail along the shell, lights in rows.                     | The sail and the rows of lights |
+| Golden Fortress ★ | Legendary | Four round towers, a gate and a banner on a wall of gold; gems for windows; a tower's crown with a ruby. | The banner over the gate        |
+| Moon Tide         | Legendary | A great crescent cradles the shell; a wave rolls off its rim; a silver diadem.                           | The full moon's face            |
+| Nebula Shell      | Mythical  | The shell is a glass dome on a spiral galaxy, its plates' lines are constellations; rings turn round it. | The spiral, turning             |
+| Ancient Leviathan | Mythical  | An island: cliffs, a jewel reef and a fin like a mountain ridge; a sea dragon's whiskers and horns.      | The ridge, a waterfall of light |
+
+## Turned views: what is nearer
+
+Every piece is drawn for its view, never a front drawing squeezed or slid.
+From far to near:
+
+- **On the back** (a cape, wings, a bow): under the body in front and front
+  3/4, over the body, its near arm and its feet in back 3/4 and back
+  (`backOver`, `NEAR_ARM` in `sproutling-place.ts`).
+- **Round the body** (a skirt, a ruff): its far half behind the body, its near
+  half over the near foot and under the near arm.
+- **On the head** (a hood, a helm, a crown): from the side it is open in
+  front, with nothing before the eye; from behind a cape is tied at the nape,
+  under the crown's quills.
+- **On the shell**: towers and marks go round with the shell; one that would
+  be half hidden behind the head or another tower is left out.
+
+`tests/visual/pet-look-overlap.spec.ts` holds every look to it: no piece over
+an eye, a brow or the mouth, none off its place, in five views and nine moves
+(`npx tsx scripts/pets/redesign/overlap-report.ts <skin id>` prints where).
