@@ -35,6 +35,10 @@ Drawn since, all in `proofs/pictures/`:
      take its commit, don't write another.
   2. A paw or a held thing never changes from behind a table, box or bench to in
      front of it while it is seen: only hidden, or clear above the edge.
+- **Episode 2's `kitchen/surfaces.ts` has changed** (this film imports it; first in
+  9872dfbcf, the LEAD tells the final commit): long surfaces are cut to about the
+  picture, so their far end no longer trembles. Names and arguments are the same.
+  When taking it, compare a still of a shot with a long surface.
 - **Clips for the owner go only through the LEAD.** An answer that comes to this
   session goes to the LEAD in its exact words.
 - **Which shot takes which model** of the Blender desk
