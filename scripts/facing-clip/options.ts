@@ -6,13 +6,14 @@ const env = process.env,
 
 /**
  * bots: all are bots, and you watch. person: you walk to and fro past a foe,
- * the attack held. flee: you run from a foe and tap the attack, or hold it
+ * the attack held. run: the same, and you attack nobody. flee: you run from a foe and tap the attack, or hold it
  * (TAP=0). cast: you run and cast your skills and ultimate in turn. circle: you go round a foe, the attack held. parade: all walk left
  * and attack to the right, and you watch.
  */
-export type Who = "bots" | "person" | "flee" | "cast" | "circle" | "parade";
+export type Who =
+  "bots" | "person" | "run" | "flee" | "cast" | "circle" | "parade";
 
-export const FPS = 30;
+export const FPS = Number(env.FPS ?? 30);
 export const VIEW = { width: 844, height: 390 };
 export const OPTIONS = {
   out: resolve(env.OUT ?? "facing-clip"),
