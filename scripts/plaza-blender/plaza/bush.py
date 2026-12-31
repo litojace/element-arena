@@ -32,16 +32,18 @@ def bush(key):
     # Its near side stands on the foot line: the sprite's box ends just under it.
     mesh = bush_mesh(kind, seed, w)
     xs = [v.co.x for v in mesh.vertices]
-    on_the_ground(mesh, w * 0.27, -(min(xs) + max(xs)) / 2)
+    on_the_ground(mesh, w * 0.29, -(min(xs) + max(xs)) / 2)
 
 
 def bush_mesh(kind, seed, w):
     s = Shape("bush", seed)
     leaf = leaves.tones("deep" if kind in ("flower", "rose") else kind)
-    half = (w * 0.52, w * 0.30, w * 0.37)
-    lobes = leaves.crown(s, half, w * 0.235, leaf, 11, (0.050, 0.075), 0.47, 4600)
+    half = (w * 0.52, w * 0.30, w * 0.47)
+    lobes = leaves.crown(s, half, w * 0.13, leaf, 17, (0.055, 0.080), 0.47, 6200)
     if kind in ("flower", "rose"):
         colors = P.ROSES if kind == "rose" else P.FLOWER_MIX
-        for i, (at, out) in enumerate(leaves.on_top(s, lobes, 12, 0.125, -0.1)):
+        spots = leaves.on_top(s, lobes, 14, 0.125, -0.1)
+        # None so low that the ground would cut it.
+        for i, (at, out) in enumerate(spot for spot in spots if spot[0][2] > 0.07):
             bloom(s, at, out, colors[i % len(colors)], 0.050)
     return s.mesh()

@@ -84,10 +84,10 @@ def still_shades(layout, ground):
     for t in layout["trees"]:
         rx = 45 if t["kind"] == "pine" else 64
         under(t["x"], t["y"] + 2, rx, rx * 18 / 48, 12)
-        under(t["x"], t["y"] + 3, 19, 9, 7, 0.7)
+        under(t["x"], t["y"] - 2, 19, 9, 7, 0.7)
     for things, rx, ry in ((layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13)):
         for o in things:
-            under(o["x"], o["y"] + 2, rx, ry, 5)
+            under(o["x"], o["y"] - ry / 2, rx, ry, 5)
     return dark
 
 
