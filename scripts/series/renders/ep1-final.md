@@ -5,7 +5,9 @@ two mends. The rain's rings on the step lay over the box: mended, and that
 stretch is approved too. The chestnut in the paw was bigger than those in the
 bag: mended, one nut and one size. The owner did not approve that clip: at 0:19.5
 the paw came over the table from one picture to the next. In this file it slides
-out from behind the bag with the nut in it, and waits for the owner's yes.
+out from behind the bag with the nut in it. The owner approved that on 31
+December 2026, about 2:10 AM PT (told by the coordinator): the film is done and
+locked.
 Posted nowhere; when and where is the owner's call.
 
 |                     |                                                                                                                                                                                                                                                                    |

@@ -1059,8 +1059,7 @@ Push each finished part at once. Shot numbers are those of
   stand by the coordinator, and no check asks about them: the box at the door
   (0:51.1–0:52.4), whose shadow goes up a little with its lifted back edge, and
   the soft shade under the letters, which runs a little past the table's rim.
-- **Next** (30 December, 10 PM PT): the full film with the paw that slides out
-  from behind the bag is made and checked by the coordinator
-  (`renders/ep1-final.md`). The owner has its clip
-  (`renders/ep1-paw-clip.mp4`); on their yes the coordinator moves
-  `claude/series-ep1-final`. Nothing else is open or running.
+- **Done** (31 December, about 2:10 AM PT): the owner approved the chestnut, the
+  last open thing. The film in `renders/ep1-final.md` is episode 1, and the
+  coordinator moves `claude/series-ep1-final` to it. Never change it again
+  without the owner's word. It is posted nowhere until they say so.
