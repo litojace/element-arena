@@ -16,10 +16,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trailkit  # noqa: E402,F401
 import cv2  # noqa: E402
 import keeper_bands  # noqa: E402
+import fog_brush  # noqa: E402
+import halos  # noqa: E402
 import numpy as np  # noqa: E402
 import paint as trail  # noqa: E402
 import smoke  # noqa: E402
 import star_river  # noqa: E402
+import thinning  # noqa: E402
 from noise import mix, rgb  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -145,9 +148,10 @@ def shining(layer, air, img, name, place):
     return trail.bloom(layer, air, img) if name in getattr(place, "BLOOM", ()) else img
 
 
-def painted(layer, name, place, other=None):
+def painted(layer, name, place, other=None, fogged=None):
     """One layer's picture. `other` is the layer that stands in front of it
-    in places (its place's BEHIND)."""
+    in places (its place's BEHIND); `fogged`: its clouds of fog
+    (fog_brush.py)."""
     air, sky, settle = place.AIR.get(name), getattr(place, "SKIES", {}).get(name, place.SKY), place.SETTLE
     seen = before(layer, other) if other else 1.0
     if name == "clouds":
@@ -160,6 +164,8 @@ def painted(layer, name, place, other=None):
     img = mix(img, rgb(air.haze), away)
     if name in getattr(place, "BLAZE", {}):
         img = blazing(layer, img, place.BLAZE[name])
+    if name in getattr(place, "THIN", {}):
+        img = thinning.thinned(layer, img, place.THIN[name])
     ink = trail.pen(layer, air.pen) * (1 - np.clip(away * 1.1, 0, 0.8))
     solid = trail.melted(layer, air, trail.covered(layer, np.zeros(layer.shape, F)) * seen)  # as it was, unless the air says `melt`
     ink = ink * seen
@@ -183,6 +189,9 @@ def painted(layer, name, place, other=None):
         return np.dstack([trail.finish(layer, air, img, ink), np.maximum(shown, ink * (solid > 0))])
     if name in settle:
         solid, ink = solid * settled(layer, settle[name]), ink * settled(layer, settle[name])
+    if fogged:
+        img, solid = fogged.over(air, img, solid)
+        ink = ink * (1 - fogged.cover)
     out = np.dstack([trail.finish(layer, air, img, ink), np.maximum(solid, ink * (solid > 0))])
     return smoked(layer, out, place.SMOKE[name]) if name in getattr(place, "SMOKE", {}) else out
 
@@ -219,11 +228,15 @@ def main():
         layer = PanelLayer(o.work, f"{o.camera}-{of}")
         front = getattr(place, "BEHIND", {}).get(name)
         other = PanelLayer(o.work, f"{o.camera}-{front}") if front else None
-        out, under = painted(layer, of, place, other), getattr(place, "CHANGED", {}).get(name)
+        lies = None if of in getattr(place, "UPRIGHT", ()) else importlib.import_module(o.place + ".views").VIEWS[o.camera]
+        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, getattr(place, "SHINE", {}).get(of))
+        out, under = painted(layer, of, place, other, fogged), getattr(place, "CHANGED", {}).get(name)
         if under:
             out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)
         if kinds:
             out = only(layer, out, kinds)
+        if name in getattr(place, "HALOS", {}):
+            out = halos.shone(layer, out, place.HALOS[name])
         save(out, os.path.join(o.work, f"{o.camera}-{name}.png"))
         print("painted", name, layer.shape, flush=True)
 

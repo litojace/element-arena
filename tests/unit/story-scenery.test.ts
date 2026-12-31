@@ -240,13 +240,12 @@ describe("the story comic's painted scenery", () => {
         if (e.isDirectory())
           // The painters (the comic's, and those that borrow them: the
           // trails', the stickers', the friends' portraits', the Spire's far
-          // towers', the welcome airship's).
+          // towers').
           return path.endsWith("story/comic/scenery/paint") ||
             path.endsWith("story/world/trail/paint") ||
             path.endsWith("story/stickers/paint") ||
             path.endsWith("story/friend-portraits") ||
-            path.endsWith("results/stage/towers/paint") ||
-            path.endsWith("welcome-deck/paint")
+            path.endsWith("results/stage/towers/paint")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's
@@ -293,7 +292,8 @@ describe("the garden's lanterns across the water", () => {
 // A recap's lines lie over the sky (owner, 25 Dec), and half a moon stood at
 // the edge of chapter 3's "Previously" on a wide phone.
 describe("a night without its moon", () => {
-  /** Where shallows-night.ts paints it, and how far it reaches round that. */
+  /** Where scripts/comic-blender/shallows_moon.py hangs it, and how far it
+   *  reaches round that. */
   const MOON = { x: 0.335 * FRAME.w, reach: 60 };
   /** A little past the widest panel (vale-frame.ts, SAFE). */
   const WIDEST = 3.3 * FRAME.h;
