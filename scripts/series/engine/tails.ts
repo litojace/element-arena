@@ -8,6 +8,7 @@ import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import type { FlameArt } from "./flame-art";
+import { type DrawFlame, drawAgain } from "./flame-light";
 import { drawFlame, type Burning } from "./living-flame";
 import { put, type Picture } from "./paint";
 import { mix } from "./time";
@@ -266,7 +267,8 @@ export async function createTails(
     { reach }: ReturnType<typeof artOf>,
     chain: readonly Station[],
   ): TailEnd => ({ heading: chain[chain.length - 1].heading, reach });
-  /** What is at its tip: fire upright, a bead turned with it. */
+  /** What is at its tip: fire upright, a bead turned with it. A flame can be
+   *  drawn again as it is here. */
   function drawTip(
     studio: Studio,
     art: ReturnType<typeof artOf>,
@@ -274,13 +276,14 @@ export async function createTails(
     pose: TailPose,
     which: "glow" | "end",
     air?: Burning["air"],
-  ) {
+  ): DrawFlame | undefined {
     const { c, now } = studio,
       { rest, end, glow, root, tip, flame } = art,
       was = rest[rest.length - 1],
       is = chain[chain.length - 1],
       fire = tip === "fire" ? (pose.fire ?? 1) : 1;
     if (!fire) return;
+    let again: DrawFlame | undefined;
     c.save();
     c.translate(is.x, is.y);
     toSeat(studio, art, endOf(art, chain), fire);
@@ -291,12 +294,14 @@ export async function createTails(
     if (which === "glow") {
       c.globalAlpha *= lit;
       put(c, glow);
-    } else if (flame) drawFlame(c, flame, { t: now, air });
+    } else if (flame)
+      again = drawAgain(c, (on) => drawFlame(on, flame, { t: now, air }));
     else {
       if (lit < 1) c.filter = dulled(lit);
       put(c, end);
     }
     c.restore();
+    return again;
   }
   function drawRooted(studio: Studio, on: Rooted, pose: TailPose) {
     const facing = seenFrom(studio.figures.facing(on.id), pose),
@@ -330,14 +335,15 @@ export async function createTails(
         ...([rest.slice(from), chain.slice(from)] as const),
       );
       asDrawn(art.join?.over);
-      drawTip(studio, art, chain, pose, "end", airOn(on, side, rest, pose));
+      const air = airOn(on, side, rest, pose),
+        draw = drawTip(studio, art, chain, pose, "end", air);
       if (facing !== "up") {
         const { fire = 1, lit = 1 } = pose,
           size = art.flame ? fire : 1;
         if (size)
           markTip(
             ...([studio, on.id, chain[chain.length - 1], size] as const),
-            art.flame && { shines: lit, small: Math.max(0, 1 - fire) },
+            draw && { shines: lit, small: Math.max(0, 1 - fire), draw },
           );
       }
     });

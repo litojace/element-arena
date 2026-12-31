@@ -13,6 +13,7 @@ import {
   ribbonEdge,
 } from "../../../apps/client/src/champion-redesign/kit";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
+import { drawAgain } from "../engine/flame-light";
 import { ASLEEP, drawFlame } from "../engine/living-flame";
 import { markTip } from "../engine/tip-lights";
 import type { Placed } from "../engine/stage";
@@ -181,13 +182,18 @@ function drawAlong(
   const size = mix(1, SPARK, out);
   c.translate(tipX, tipY);
   c.rotate(-turned);
-  drawItsFire(c, studio, p, { heading, reach: reachOf(spine) }, size);
-  markTip(studio, p.id, { x: 0, y: 0 }, size, { shines: 1, small: 1 - size });
+  const end = { heading, reach: reachOf(spine) },
+    draw = drawItsFire(c, studio, p, end, size);
+  markTip(
+    ...([studio, p.id, { x: 0, y: 0 }, size] as const),
+    ...([{ shines: 1, small: 1 - size, draw }] as const),
+  );
   c.restore();
 }
 /** The weight of the line round that fire, at its full size. */
 const FLAME_PEN = 1.7;
-/** Its fire, the tail's end where the pen is, pointing along `heading`: quieter round one who lies in it. */
+/** Its fire, the tail's end where the pen is, pointing along `heading`: quieter round one who lies in it. It can be drawn
+ *  again as it is here. */
 function drawItsFire(
   c: CanvasRenderingContext2D,
   studio: Studio,
@@ -210,8 +216,11 @@ function drawItsFire(
   c.translate(sits.x, sits.y);
   c.scale(size, size);
   c.translate(-at.x, -at.y);
-  drawFlame(c, flame, burning, { pen: FLAME_PEN / size ** 0.5 });
+  const draw = drawAgain(c, (on) =>
+    drawFlame(on, flame, burning, { pen: FLAME_PEN / size ** 0.5 }),
+  );
   c.restore();
+  return draw;
 }
 /** By the cheek of one who sleeps toward us it leans away from it. */
 const FROM_HIS_CHEEK = -0.28;

@@ -3,6 +3,7 @@
  * the finished scene. Lights add up; where none reach, it is dark.
  */
 import { FRAME, lookThrough, type View } from "./camera";
+import type { FlameLight, LitFlame } from "./flame-light";
 import { newCanvas } from "./paint";
 
 export type Rgb = readonly [number, number, number];
@@ -41,27 +42,44 @@ function pool(c: CanvasRenderingContext2D, l: Light, power = l.power) {
   c.restore();
 }
 
+/** A flame's own light on that map: `c` is at the picture's own pixels. */
+function poolOfFlame(c: CanvasRenderingContext2D, light: FlameLight) {
+  const { piece } = light,
+    own = newCanvas(piece.w / SMALL, piece.h / SMALL);
+  own.c.scale(1 / SMALL, 1 / SMALL);
+  own.c.translate(-piece.x, -piece.y);
+  pool(own.c, light);
+  light.cutTo(own.c);
+  c.drawImage(own.canvas, piece.x, piece.y, piece.w, piece.h);
+}
+
 export function createLighting() {
   const { canvas, c } = newCanvas(FRAME.width / SMALL, FRAME.height / SMALL);
-  /** The map so far, and the flames that shine by themselves on it (in the
-   *  picture's own pixels), over the finished scene. */
-  function multiply(over: CanvasRenderingContext2D, flames: readonly Light[]) {
+  /** The map so far, and the light of the flames on it, over the finished
+   *  scene; and over that the flames, which shine by themselves. */
+  function multiply(
+    over: CanvasRenderingContext2D,
+    flames: readonly LitFlame[],
+  ) {
     c.globalCompositeOperation = "lighter";
     c.setTransform(1 / SMALL, 0, 0, 1 / SMALL, 0, 0);
-    for (const l of flames) pool(c, l);
+    for (const { lights } of flames)
+      for (const light of lights) poolOfFlame(c, light);
+    const lifted = flames.map((flame) => flame.lift());
     over.save();
     over.setTransform(1, 0, 0, 1, 0, 0);
     over.globalCompositeOperation = "multiply";
     over.imageSmoothingQuality = "high";
     over.drawImage(canvas, 0, 0, FRAME.width, FRAME.height);
     over.restore();
+    for (const shine of lifted) shine(over);
   }
   return {
     /** A shade over the whole picture, painted in its own pixels. */
     shade(
       over: CanvasRenderingContext2D,
       shade: CanvasGradient,
-      flames: readonly Light[],
+      flames: readonly LitFlame[],
     ) {
       c.setTransform(1 / SMALL, 0, 0, 1 / SMALL, 0, 0);
       c.globalCompositeOperation = "source-over";
@@ -75,7 +93,7 @@ export function createLighting() {
       view: View,
       night: Rgb,
       lights: readonly Light[],
-      flames: readonly Light[],
+      flames: readonly LitFlame[],
     ) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = "source-over";

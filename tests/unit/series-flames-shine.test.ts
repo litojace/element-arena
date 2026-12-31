@@ -1,62 +1,86 @@
-/** A flame lights itself, whatever shade is laid over the picture; a bead, or a
- *  flame that ducks in the dark, does not (scripts/series/engine/tip-lights.ts). */
+/** A tail's flame shines by itself, whatever shade is laid over the picture, and
+ *  its light doesn't fall on who is before it (scripts/series/engine/
+ *  flame-light.ts, still-seen.ts); a bead lights nothing. */
 import { expect, it, vi } from "vitest";
 import type { Studio } from "../../scripts/series/engine/studio";
+import { stillSeen } from "../../scripts/series/engine/still-seen";
 import { flamesOf, markTip } from "../../scripts/series/engine/tip-lights";
 
 vi.mock("../../scripts/series/engine/figures", () => ({}));
-
-/** A studio whose pen is twice as large, 100 to the right and 50 down, over a
- *  picture that is all of one color until somebody is drawn over it. */
-function studio() {
-  let color = 200;
-  const its = {
+/** Canvases that hold a size and no picture. */
+vi.mock("../../scripts/series/engine/paint", () => ({
+  newCanvas: (width: number, height: number) => ({
+    canvas: { width, height },
     c: {
+      clearRect: () => {},
+      drawImage: () => {},
+      getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+    },
+  }),
+}));
+
+/** A studio whose pen is twice as large, 100 to the right and 50 down. */
+const studio = () =>
+  ({
+    c: {
+      canvas: {},
       getTransform: () => ({ a: 2, b: 0, c: 0, d: 2, e: 100, f: 50 }),
-      getImageData: (_x: number, _y: number, wide: number, tall: number) => ({
-        data: new Uint8ClampedArray(4 * wide * tall).fill(color),
-      }),
     },
     tips: [],
-  } as unknown as Studio;
-  return { its, coverIt: () => void (color = 90) };
-}
-const FULL = { shines: 1, small: 0 } as const;
+  }) as unknown as Studio;
+const flame = (shines: number, small: number) => ({
+  ...{ shines, small, draw: () => {} },
+});
+const lightsOf = (its: Studio) => flamesOf(its).flatMap((it) => it.lights);
 
-it("a flame that shines is a light over all of itself, where it burns", () => {
-  const { its } = studio();
-  markTip(its, "pyranda", { x: 10, y: 20 }, 1, FULL);
-  const [light] = flamesOf(its),
+it("a flame that shines lights what is about it, faintly and warm", () => {
+  const its = studio();
+  markTip(its, "pyranda", { x: 10, y: 20 }, 1, flame(1, 0));
+  const [light, ...more] = lightsOf(its),
     [{ x, y, half }] = its.tips;
-  expect(light.power).toBe(1);
-  expect(light.x).toBe(x);
-  expect(light.y).toBeLessThan(y);
-  // (Half of a light's reach is still half as bright.)
+  expect(more).toEqual([]);
+  expect(light).toMatchObject({ x, y });
   expect(light.reach).toBeGreaterThan(4 * half);
+  expect(light.color[0]).toBeGreaterThan(2 * light.color[2]);
+  expect(light.power).toBeGreaterThan(0.1);
+  // (More would take the night off the ground there, and leave it gray.)
+  expect(light.power).toBeLessThan(0.5);
 });
-it("a bead lights nothing, nor does a flame lit after the shade itself", () => {
-  const { its } = studio();
+it("a bead lights nothing", () => {
+  const its = studio();
   markTip(its, "voltkit", { x: 0, y: 0 }, 0.9);
-  markTip(its, "pyranda", { x: 0, y: 0 }, 0.42, { shines: 0, small: 0.58 });
-  expect(its.tips).toHaveLength(2);
-  const [{ y }] = its.tips.slice(1),
-    lights = flamesOf(its);
-  expect(lights).toHaveLength(1);
-  expect(lights[0].y).toBeGreaterThan(y);
-});
-it("one that has drawn in lights the end of its tail too, warm", () => {
-  const { its } = studio();
-  markTip(its, "pyranda", { x: 10, y: 20 }, 0.42, { shines: 1, small: 0.58 });
-  const [{ y }] = its.tips,
-    [, under] = flamesOf(its);
-  expect(under.y).toBeGreaterThan(y);
-  expect(under.power).toBeGreaterThan(0.1);
-  expect(under.color[0]).toBeGreaterThan(2 * under.color[2]);
-});
-it("one behind somebody doesn't shine through", () => {
-  const { its, coverIt } = studio();
-  markTip(its, "pyranda", { x: 10, y: 20 }, 0.42, { shines: 1, small: 0.58 });
-  expect(flamesOf(its)).toHaveLength(2);
-  coverIt();
+  expect(its.tips).toHaveLength(1);
   expect(flamesOf(its)).toEqual([]);
+});
+it("one that has drawn in lights the pale end of its tail too", () => {
+  const its = studio();
+  markTip(its, "pyranda", { x: 10, y: 20 }, 0.42, flame(0, 0.58));
+  const [under, ...more] = lightsOf(its);
+  expect(more).toEqual([]);
+  expect(under.y).toBeGreaterThan(its.tips[0].y);
+  expect(under.power).toBeGreaterThan(0.1);
+});
+
+const pixels = (...all: number[][]) =>
+  new Uint8ClampedArray(all.flatMap((rgb) => [...rgb, 255]));
+const WHOLE = new Uint8ClampedArray([255, 255]);
+const CREAM = [255, 250, 224],
+  CHEEK = [255, 243, 226],
+  FIRE = [255, 209, 84];
+it("a spot of the flame is seen whole until something is laid over it", () => {
+  const seen = stillSeen(
+    WHOLE,
+    pixels(CREAM, FIRE),
+    pixels(CREAM, [90, 30, 20]),
+  );
+  expect([...seen]).toEqual([255, 0]);
+});
+it("a pale cheek before a pale flame hides it", () => {
+  const seen = stillSeen(WHOLE, pixels(CREAM, FIRE), pixels(CHEEK, FIRE));
+  expect([...seen]).toEqual([0, 255]);
+});
+it("what was hidden before a shade stays hidden after it", () => {
+  const gone = new Uint8ClampedArray([0, 255]),
+    shaded = pixels([80, 70, 60], [90, 60, 20]);
+  expect([...stillSeen(gone, shaded, shaded)]).toEqual([0, 255]);
 });
