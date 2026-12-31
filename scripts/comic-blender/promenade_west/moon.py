@@ -1,4 +1,4 @@
-"""The moon of that first night, thin, over the west arch."""
+"""The moon of that first night, thin, framed by the west gate."""
 import trailkit  # noqa: F401
 import kit
 from heights.crescent import crescent
@@ -7,7 +7,7 @@ from kit import Shape, hue
 
 from .views import PANEL
 
-ACROSS, ROW, WIDE, AWAY = 1814, 317, 30, 94
+ACROSS, ROW, WIDE, AWAY = 1762, 406, 22, 94  # in the gate, under the last rib
 
 
 def stand():
