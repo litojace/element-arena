@@ -202,7 +202,7 @@ test("the Notebook's tab calls the flight off", async ({ page }) => {
 test("Reduce motion only fades, through the same clouds", async ({ page }) => {
   await openMap(page, true);
   await press(page, "[data-wm-trail]");
-  await expect(page.locator(".wm-clouds > img").first()).toBeAttached();
+  await expect(page.locator(".wm-banks > img").first()).toBeAttached();
   await landed(page, "trail");
   await press(page, "[data-wm-back]");
   await landed(page, "world");

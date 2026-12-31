@@ -22,6 +22,7 @@ import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
 import {
+  firstRegion,
   freshStoryState,
   nextStop,
   regionCards,
@@ -33,18 +34,27 @@ import {
   type WorldTab,
   type WorldView,
 } from "./world-model";
-import { landStates, worldMarkup, type WorldLeave } from "./world-map-view";
-import { repickWorld, veiledLands } from "./world-painting";
-import { flyThroughClouds, type Flight } from "./world-flight";
-import { loadFlightPictures, loadWorldPictures } from "./world-pictures";
+import { comingMarkup, worldMarkup, type WorldLeave } from "./world-map-view";
+import { repickWorld } from "./world-painting";
+import {
+  flyThroughClouds,
+  tooLong,
+  type Flight,
+  type FlightPlan,
+} from "./world-flight";
+import { downloadTrails } from "./map-ahead";
+import {
+  loadPictures,
+  picturesIn,
+  picturesLoaded,
+  picturesShow,
+} from "./picture-loads";
 import { comicsRead, markComicRead } from "./comics-read";
 import { chapterLabel } from "./chapter-label";
 import { chestPick } from "./chest-bar";
 import { prizePreview, prizeSource } from "./reward-view";
 import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
-import { loadTrailPictures } from "./trail/trail-pictures";
-import { chapterTurned } from "./trail/trail-turns";
 import { mountBookList, type BookList } from "./book-list";
 import { comicWait } from "./comic-wait";
 import type { ComicOpening } from "../comic/comic-screen";
@@ -110,15 +120,6 @@ function cardCover(view: HTMLElement) {
   return v.right - c.left + 12;
 }
 
-/** The region to start on: the first open chapter not yet done, else the first. */
-function firstRegion(cards: readonly RegionCard[]) {
-  const open = cards.filter((c) => c.status.kind === "open");
-  const todo = open.find(
-    (c) => c.status.kind === "open" && !c.status.state.done,
-  );
-  return (todo ?? open[0] ?? cards[0]).region.order;
-}
-
 export function openWorldMap(
   hooks: WorldMapHooks,
   o: {
@@ -154,8 +155,10 @@ export function openWorldMap(
   let trail: TrailMount | undefined;
   /** Under way between the world and a trail. */
   let flight: Flight | undefined;
+  /** Behind the clouds the story opens from: no page of it yet. */
+  let arriving = true;
   /** The open chapters' trail pictures are in, before any comic's. */
-  let trailsPainted: Promise<unknown> = Promise.resolve();
+  let trailsIn: Promise<void> | undefined;
   /** A comic is open over the map. */
   let reading = false;
 
@@ -166,18 +169,20 @@ export function openWorldMap(
     const key = target && FOCUS_KEYS.find((k) => target.hasAttribute(k));
     return key ? `[${key}="${CSS.escape(target.getAttribute(key)!)}"]` : "";
   };
-  function render() {
-    if (!isOpen || !state) return;
-    const key = focusKey();
-    cards = regionCards(state, catalog);
-    const markup = worldMarkup(view, cards, {
+  const pageMarkup = (story: StoryState) =>
+    worldMarkup(view, cards, {
       leave,
       offline,
-      state,
+      state: story,
       catalog,
       champion: hooks.champion?.(),
       read: comicsRead(),
     });
+  function render() {
+    if (!isOpen || !state) return;
+    const key = focusKey();
+    cards = regionCards(state, catalog);
+    const markup = pageMarkup(state);
     if (!repick(markup) && !repickWorld(layer, markup)) {
       trail?.destroy();
       trail = undefined;
@@ -202,7 +207,10 @@ export function openWorldMap(
    */
   async function readyNext() {
     const drawn = trail?.drawn;
-    await Promise.all([trailsPainted, drawn]);
+    // (What is on show first: its flight has landed.)
+    await flight?.landed;
+    trailsIn ??= downloadTrails(cards, view.region, () => isOpen);
+    await Promise.all([trailsIn, drawn]);
     if (!isOpen || reading || trail?.drawn !== drawn) return;
     const stops = view.tab === "map" ? stopsOfPicked() : [];
     const stop =
@@ -333,26 +341,75 @@ export function openWorldMap(
     }
     render();
   };
+  const fly = (plan: Omit<FlightPlan, "layer" | "pin">) => {
+    const mine = (flight = flyThroughClouds({
+      layer,
+      pin: `[data-wm-region="${view.region}"]`,
+      ...plan,
+    }));
+    void mine.landed.then(() => {
+      if (flight === mine) flight = undefined;
+    });
+    return mine;
+  };
+  /** Resolves once the page now on can be seen whole (a trail sees to its own
+   *  painting: trail-mount.ts). */
+  const pageShows = () => trail?.drawn ?? picturesShow(layer);
   /** Between the world and the picked region's trail, through the clouds. */
   const travel = (place: WorldView["place"]) => {
     if (flight?.leaving) return;
-    const mine = (flight = flyThroughClouds({
-      layer,
+    fly({
       down: place === "trail",
-      pin: `[data-wm-region="${view.region}"]`,
       turning: flight,
       swap() {
         view.place = place;
         view.stop = null;
         render();
-        return place === "trail"
-          ? trail?.drawn
-          : loadWorldPictures(veiledLands(landStates(cards)));
+        return pageShows();
       },
-    }));
-    void mine.landed.then(() => {
-      if (flight === mine) flight = undefined;
     });
+  };
+  /** The page `view` asks for, out of the clouds once its pictures are in. */
+  const arrive = (before?: Promise<unknown>) => {
+    arriving = true;
+    const limit = tooLong();
+    layer.innerHTML = comingMarkup(view.tab, leave);
+    const pictures = async () => {
+      await before;
+      // (The other tab may be asked for meanwhile.)
+      for (let markup = ""; isOpen && state;) {
+        const now = pageMarkup(state);
+        if (now === markup) return;
+        markup = now;
+        await loadPictures(picturesIn(markup));
+      }
+    };
+    return fly({
+      down: view.tab === "map" && view.place === "trail",
+      limit,
+      arriving: () => Promise.race([pictures(), limit]),
+      swap() {
+        arriving = false;
+        if (!state) take(undefined);
+        render();
+        return pageShows();
+      },
+    });
+  };
+  /** A tab whose pictures aren't in yet comes out of the clouds too. */
+  const showTab = (tab: WorldTab) => {
+    view.tab = tab;
+    if (arriving) {
+      for (const b of Array.from(layer.querySelectorAll("[data-wm-tab]")))
+        b.setAttribute(
+          "aria-pressed",
+          `${b.getAttribute("data-wm-tab") === tab}`,
+        );
+      return;
+    }
+    callOffFlight();
+    if (state && !picturesLoaded(picturesIn(pageMarkup(state)))) arrive();
+    else render();
   };
   const callOffFlight = () => {
     flight?.cancel();
@@ -361,7 +418,8 @@ export function openWorldMap(
   /** Back inside the screen (the trail to the world), else out. */
   const goBack = () => {
     wait.callOff();
-    if (view.tab === "map" && view.place === "trail") travel("world");
+    if (!arriving && view.tab === "map" && view.place === "trail")
+      travel("world");
     else close(leave);
   };
 
@@ -407,12 +465,10 @@ export function openWorldMap(
     const tab = hit("data-wm-tab");
     if (tab) {
       wait.callOff();
-      callOffFlight();
-      view.tab = tab as WorldTab;
-      return render();
+      return showTab(tab as WorldTab);
     }
-    // The page under the clouds is on its way out.
-    if (flight?.leaving) return;
+    // Nothing under the clouds can be meant.
+    if (flight?.blind) return;
     if (hit("data-wm-sofar") !== null) {
       view.book = "sofar";
       return render();
@@ -462,9 +518,9 @@ export function openWorldMap(
 
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
-  void loadWorldPictures(); // on its way while the server answers
-  void loadFlightPictures();
-  const ready = loadStoryState(hooks.api).then(async (loaded) => {
+  /** The server's answer, or none: a fresh story then, which says so. */
+  function take(loaded: StoryState | undefined) {
+    const first = !state;
     state = loaded ?? freshStoryState(catalog);
     offline = !loaded;
     if (loaded) {
@@ -475,20 +531,19 @@ export function openWorldMap(
     setOpenChapters(
       cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),
     );
+    if (!first) return;
     view.region = firstRegion(cards);
-    // Each open chapter's trail pictures, decoded while the world shows.
-    trailsPainted = Promise.all(
-      cards.flatMap(({ status }) =>
-        status.kind === "open"
-          ? [loadTrailPictures(status.chapter.id, chapterTurned(status.state))]
-          : [],
-      ),
-    );
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
-    if (view.tab === "map" && view.place === "world")
-      await loadWorldPictures(veiledLands(landStates(cards)));
-    render();
-  });
+  }
+  const ready = arrive(
+    loadStoryState(hooks.api).then((loaded) => {
+      // Too late for the clouds: it takes the place of the fresh one.
+      const late = !!state;
+      if (!isOpen || (late && !loaded)) return;
+      take(loaded);
+      if (late && !arriving) render();
+    }),
+  ).landed;
   const handle: WorldMapHandle = {
     close: () => close(),
     get open() {

@@ -8,6 +8,13 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* The new page while the clouds hide it: laid out, not there to press. */
+:root[data-ui="poster"]
+  .wm-screen.is-behind-clouds
+  .wm-page
+  > :not(.wm-head) {
+  visibility: hidden;
+}
 /* Whole when the page changes behind it: the shade between the banks, in
    their own painted blue-white (scripts/world-map-paint/flight.py). */
 :root[data-ui="poster"] .wm-haze {
@@ -17,7 +24,17 @@
   opacity: 0;
   will-change: opacity;
 }
-:root[data-ui="poster"] .wm-clouds > img {
+/* On a first visit the clouds' pictures come a moment after the haze. */
+:root[data-ui="poster"] .wm-banks {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+:root[data-ui="poster"] .wm-banks.is-in {
+  opacity: 1;
+}
+:root[data-ui="poster"] .wm-banks > img {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -25,4 +42,20 @@
   translate: -50% -50%;
   opacity: 0;
   will-change: transform, opacity;
+}
+/* A long wait, said in ink on the pale clouds. */
+:root[data-ui="poster"] .wm-coming {
+  position: absolute;
+  inset: 50% calc(var(--safe-right, 0px) + 24px) auto
+    calc(var(--safe-left, 0px) + 24px);
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ink);
+  font: 800 calc(20px * var(--text-scale, 1)) / 1.35 var(--font-body);
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+:root[data-ui="poster"] .wm-coming.is-shown {
+  opacity: 1;
 }

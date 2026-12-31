@@ -41,10 +41,9 @@ pitch and the running track.
 
 `apps/client/src/story/world/`:
 
-- `world-pictures.ts`: the pictures and places (`painted/world.json`), and
-  `loadWorldPictures`: the map waits for them, 2.5 s at most, so it never
-  comes up in pieces. Two sizes, by `srcset`: 2,640 px wide for phones and a
-  plain desktop, 3,960 px for a large sharp screen.
+- `world-pictures.ts`: the pictures and places (`painted/world.json`). Two
+  sizes, by `srcset`: 2,640 px wide for phones and a plain desktop, 3,960 px
+  for a large sharp screen.
 - `world-painting.ts`: the painting's markup, the pins' places and
   `repickWorld` (picking a region changes only the pins and the card).
 - `world-life.ts`: what moves. Clouds drift over the sea and only their
@@ -58,6 +57,37 @@ under the masthead and the card, and the sea goes on in its edge color.
 
 `world-regions.ts` still holds the first map's places: the comic's night map
 draws from them.
+
+## Never before its pictures are in
+
+On a first visit the story used to open on an empty sea with black rings on
+it, and a trail's title and card over a dark ground (30 Dec 2026). Now it
+opens inside the clouds, with the masthead: Back leaves at once, and the
+Notebook can be asked for.
+
+- `arrive` in world-map.ts: once the server has answered, what the page
+  draws is read off its own markup (`picturesIn`), so the land, the veils, the
+  Keepers' faces, a trail's far and ground pieces and whatever is added later
+  are all waited for. They are fetched first (`fetchPriority: high`) and
+  decoded (`loadPictures`, `picture-loads.ts`); then the clouds part.
+- The flight to a trail and back waits the same way. A wait longer than about
+  a second says so (`storymap.coming`); after 12 s, or when a picture can't
+  be loaded, the page opens as it is (`WAIT` in world-flight.ts).
+- Until they part the page behind them is laid out but `visibility: hidden`
+  (`.is-behind-clouds`): no tap, key or screen reader reaches what nobody
+  sees.
+- **From the Lobby** (`story/story-ahead.ts`): once the story is open to this
+  player and the hub has been up for 4 s, the clouds, the world and the
+  trail Continue leads to are downloaded, one picture at a time and last in
+  the browser's queue. Never during a match, nor when the browser asks to
+  save data. They are not decoded until their page is wanted.
+- **From the map** (`downloadTrails`, `map-ahead.ts`): once it shows, every
+  other open chapter's trail, the same quiet way, before the next comic's
+  pictures.
+
+Tests: `tests/visual/story-map-wait.spec.ts` (pictures held back: at no frame
+is a page with a missing picture seen through the clouds),
+`tests/unit/story-ahead.test.ts`.
 
 ## Into a land and back out
 
@@ -78,8 +108,7 @@ của CÁC MÀN cho mượt và ngầu luôn").
 - The page it leaves takes no more taps; the Notebook tab calls the flight
   off, and Back while landing turns it round where it is.
 - It knows nothing of the pictures: a repainted world or trail needs no
-  change here. If a trail's pictures are still loading, the clouds stay
-  closed until they are in (3 s at most).
+  change here. The clouds stay closed until its pictures are in (above).
 - Only transform, translate and opacity. **Reduce motion:** the same clouds,
   still, fade in and out. **Low graphics:** half as many clouds.
 - The clouds are painted by `scripts/world-map-paint/flight.py` (no render

@@ -15,6 +15,7 @@ import {
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import {
   openHub,
@@ -165,6 +166,8 @@ for (const lang of LANGUAGES) {
         },
         { state: TRAIL_STATE, lang },
       );
+      // (None opens itself over the chest.)
+      await comicsRead(page);
       const errors = await openHub(page);
       await openPlayModes(page);
       await page.locator('.play-modes [data-play="story"]').click();
