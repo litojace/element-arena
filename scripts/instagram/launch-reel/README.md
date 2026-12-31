@@ -55,3 +55,33 @@ the cropped picture, the camera steered. On the cards, what the test account
 owns and has chosen is hidden.
 
 No Apple logo, badge or device picture: the words "App Store" only.
+
+## Again on 2.0
+
+The Reel is not posted again as it is (owner, 31 Dec: "Thôi khỏi đăng reel
+app store đi. Chừng nào có 2.0 đăng lại luôn"). Once 2.0 is final, the same
+film is shot again on it, in two cuts, and the owner approves both:
+
+- **the main cut**, with the store's news, as here;
+- **TikTok's cut**, no advertisement: "Cute creatures. Zero chill." and the
+  small logo over the opening, "1v1. No mercy." over the duel, the logo alone
+  at the end. Its scripts (`editions.ts`, `REEL_EDITION=tiktok`) and its first
+  version, with its caption, are in commit 8338c9f29, folder
+  `docs/tiktok/review-launch-reel/`. That commit is only in the history of
+  `claude/reel-app-store-launch`: keep the branch. From the repo's root:
+  `git show 8338c9f29:docs/tiktok/review-launch-reel/recipe.patch | git apply --exclude='*README.md'`.
+
+The shots (`plan.ts`, `hits.ts`), on the song's beats:
+
+| Seconds      | Shot     | Its sign, and what lands                                           |
+| ------------ | -------- | ------------------------------------------------------------------ |
+| 0 to 5.1     | hook     | the opening's words; Full Moon at 0.6, Sunfire Pillar at 3.6       |
+| 4.8 to 11.1  | duel     | "1v1. Zero chill."; Kraken Grasp into WALL SLAM! at 7.5            |
+| 10.8 to 16.2 | raid     | "7 giant raid bosses"; three braziers at 12.2, Chestnut Storm 13.5 |
+| 15.9 to 21.4 | spire    | "The Spire: 70 floors"; Electromagnet at 18.4                      |
+| 21.1 to 26.9 | fighters | "18 fighters. Pick your main"; the cards scroll by                 |
+| 26.6 to 30.8 | end      | the logo at 26.8                                                   |
+
+Everything the film shows is cast and filmed anew in a checkout of 2.0
+(courts, bosses, pets, the fighters' cards): `picked.ts` names the old
+fights, and the numbers are the game's of that day (`words-check.ts`).
