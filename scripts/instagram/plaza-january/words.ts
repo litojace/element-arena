@@ -25,8 +25,8 @@ const HOLDS = 2;
 export const GONE = 2.5;
 /** Seconds a line takes to come and to go: nothing blinks. */
 const FADE = 0.2;
-const WINDOW = { x: 96, y: 480, width: 888, height: 900, tilt: -2.2 };
-const LOGO_TOP = 275;
+const WINDOW = { x: 96, y: 512, width: 888, height: 900, tilt: -2.2 };
+const LOGO_TOP = 272;
 const LOGO_WIDTH = 300;
 
 const lettering = (size: number) =>
@@ -53,7 +53,7 @@ export const overlayPage = (reel: Reel, store: Store) =>
 ${SUNBURST}
 <div id="window" style="position:absolute;overflow:hidden;box-shadow:0 0 0 12px ${PAPER}, 0 0 0 19px ${INK}, 12px 34px 0 12px ${INK}80"><img id="shot" style="position:absolute;width:${REEL.width}px;height:${REEL.height}px;transform-origin:0 0"></div>
 ${logo(LOGO_TOP, LOGO_WIDTH, 'id="logo"')}
-${rows(reel.opening.text, WINDOW.y + WINDOW.height + 50, 88, 'id="says"')}
+${rows(reel.opening.text, WINDOW.y + WINDOW.height + 44, 78, 'id="says"')}
 </div>
 ${reel.lines.map((l) => rows(l.text, l.top, 96, 'class="line"')).join("\n")}
 ${endCard(store)}`);

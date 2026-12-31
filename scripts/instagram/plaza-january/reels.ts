@@ -29,13 +29,13 @@ const LIGHTS = ["slowpoke just wants his", "name up there. once."];
 const PHOTO = ["group photo.", "party of 1."];
 const picture = (at: number, text: string[], top: number): Picture => ({
   at,
-  lines: text.map((t, i) => ({ text: t, top: top + i * 108, size: 88 })),
+  lines: text.map((t, i) => ({ text: t, top: top + i * 96, size: 78 })),
 });
 
 export const REELS: Record<string, Reel> = {
   lights: {
     seconds: 27,
-    opening: { text: LIGHTS, focus: 660 },
+    opening: { text: LIGHTS, focus: 760 },
     lines: [],
     card: 24,
     // Its 21st bar, a new part of the song, as the wall turns (15.95 s).
@@ -45,7 +45,7 @@ export const REELS: Record<string, Reel> = {
   },
   photo: {
     seconds: 27,
-    opening: { text: PHOTO, focus: 850 },
+    opening: { text: PHOTO, focus: 830 },
     lines: [{ text: ["party of 4."], at: 17.9, until: 21, top: 1470 }],
     card: 23.4,
     // The full band comes in (36.57 s of it) as the ghost runs back (14.5 s).

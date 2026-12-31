@@ -31,7 +31,7 @@ export const lights: Scene = {
         { at: 3, emote: "💃" },
         { at: 7.4, emote: "😎" },
         { at: 12.4, emote: "👏" },
-        { at: 15, walk: [1515, 520], pace: 0.55 },
+        { at: 15.2, walk: [1165, 545], pace: 0.55 },
         { at: 19.6, emote: "👏" },
         { at: 22.4, emote: "👏" },
         { at: 25.1, emote: "💃" },
@@ -56,7 +56,7 @@ export const lights: Scene = {
     {
       name: "bigbun",
       character: "astrabun",
-      from: [1232, 560],
+      from: [1230, 565],
       deeds: [
         { at: 20, emote: "👏" },
         { at: 22.7, emote: "💃" },
@@ -65,7 +65,7 @@ export const lights: Scene = {
     {
       name: "boo_radley",
       character: "duskveil",
-      from: [1455, 570],
+      from: [1476, 570],
       deeds: [
         { at: 20.4, emote: "👏" },
         { at: 23.1, emote: "💃" },
@@ -74,7 +74,7 @@ export const lights: Scene = {
   ],
   camera: [
     { at: -9, over: 0, ...WALL },
-    { at: 5.8, over: 1.7, middle: [1365, 395], scale: 2.9 },
+    { at: 5.8, over: 1.7, middle: [1350, 405], scale: 2.45 },
     { at: 9.7, over: 2.2, ...WALL },
     // Up the picture, clear of the end card.
     { at: 22.4, over: 1.8, middle: [1350, 520], scale: 2.25 },
