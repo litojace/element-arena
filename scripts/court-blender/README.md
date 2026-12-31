@@ -20,7 +20,7 @@ game's code, so nobody types them again.
 | Solid cover        | two pillars 80 × 100 at (480, 380) and (1040, 420); two rocks 70 × 60 at (700, 110) and (830, 730)                                  | each piece runs from its footprint's front edge on the ground to its back edge, where its top is drawn: what is seen is what stops a fighter |
 | What moves         | two bands of wind 760 × 90 at y 200 and 610 (live dust over the floor), orbs, spawns                                                | paler, rippled sand exactly on the bands, its crests across the wind; nothing under spawns and orbs                                          |
 | What is on top     | floor, stands and apron under everyone; cover sorts with the fighters by its front edge; nothing else covers a fighter              | the cover is rendered apart, the sand cut out of it; in the floor's picture it only throws its shadow                                        |
-| How sharp          | the floor is baked at 1–2 pixels per world px, the far side at 1, the surround at half                                              | rendered at 2, 1 and a half                                                                                                                 |
+| How sharp          | the floor is baked at 1–2 pixels per world px, the far side at 1, the surround at half                                              | rendered at 2, 1 and a half                                                                                                                  |
 | How light and calm | the middle of today's floor averages rgb(179, 137, 104)                                                                             | the same, so fighters, bars and marks tuned to it still read                                                                                 |
 
 No duel court's cover breaks today: only the pillars of Cragmuff's raid
@@ -60,3 +60,32 @@ behind the loading screen and draws the usual pieces from them (floor,
 stands, apron, far side, surround, cover). The arena's textures keep their
 size and number, so a fight costs the same to draw; the pictures themselves
 are let go once the court stands.
+
+## Numbers
+
+Side by side: `docs/courts-look/blender-trial/`. The cracked and crumbled
+cover there is a demo: no duel court breaks its cover today.
+
+The same seeded fight of six at 844 × 390, measured in the cloud container
+(`look/numbers.spec.ts`, `look/numbers.jsonl`). **No real phone was
+measured.** Measured just before the wind bands and the court's edge were
+made plainer, a change inside the same pictures.
+
+|                                                   | Today               | New             |
+| ------------------------------------------------- | ------------------- | --------------- |
+| Draws a frame, High / Low                         | 95 / 93             | 95 / 93         |
+| Triangles, High / Low                             | 15,610 / 13,160     | 15,590 / 13,150 |
+| Screens filled, High / Low                        | 2.38 / 2.29         | 2.38 / 2.29     |
+| Frame, High / Medium / Low (ms, mean of two runs) | 60 / 58 / 26        | 58 / 56 / 25    |
+| Ground's textures in a fight, High / Low          | 34.9 / 18.2 MB      | the same        |
+| Ground stands (three runs)                        | 1.1 to 1.2 s        | 0.5 to 0.6 s    |
+| Ground stands, CPU slowed 4x                      | 4.2 to 5.0 s        | 1.3 to 1.4 s    |
+| Pictures to download                              | none, drawn by code | 0.65 MB         |
+| Pictures decoded while it loads, then let go      | none                | 35 MB           |
+
+The download comes on top of the loading time, and these pictures are not in
+the service worker's precache. The loading screen lets go after 4 s with no
+progress (`GROUND_STALL_MS`), so on a slow network pictures still coming must
+count as progress, or be fetched ahead.
+
+Not done: a clip of a match, and `match-nothing-loads` on the new court.

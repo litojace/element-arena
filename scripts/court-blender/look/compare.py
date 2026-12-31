@@ -66,7 +66,7 @@ def main(shots, out):
                 save(f"{scene}-{size}-{level}", [both(rest, f"{name} · {screen} · cùng khoảnh khắc {i + 1}") for i, rest in enumerate(rests)])
     save("soi-gan", [both(f"ground-844-high-{part}.jpg", name) for part, name in CROPS])
     states = (("whole", "Nguyên"), ("cracked", "Nứt"), ("crumbled", "Vỡ"))
-    save("vat-che-ba-trang-thai", [[label(opened(f"new-ground-844-high-cover{i}-{state}.jpg"), f"Bản mới · {name} · {words}") for state, words in states] for i, name in ((0, "Cột đá"), (2, "Tảng đá thấp"))])
+    save("vat-che-ba-trang-thai", [[label(opened(f"new-ground-844-high-cover{i}-{state}.jpg"), f"Bản mới · {name} · {words} (minh họa)") for state, words in states] for i, name in ((0, "Cột đá"), (2, "Tảng đá thấp"))])
 
 
 if __name__ == "__main__":
