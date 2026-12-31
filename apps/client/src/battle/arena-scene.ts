@@ -676,7 +676,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       img.setVisible(standsOn && cid === court);
     if (standsOn && court && !this.courtSurrounds.has(court)) {
       // Plain and mostly off screen: baked at half density.
-      const r = kit.SURROUND_RECT,
+      const r = kit.surroundRect(court),
         d = kit.SURROUND_DENSITY,
         key = `court-surround-${court}`;
       // Only round the court, never under its own pictures (a phone's
@@ -684,7 +684,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // as cropped strips.
       this.courtSurrounds.set(
         court,
-        kit.SURROUND_STRIPS.map((s) =>
+        kit.surroundStrips(r).map((s) =>
           this.add
             .image(r.x, r.y, key)
             .setOrigin(0)

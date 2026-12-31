@@ -3,6 +3,8 @@
  * one place for what paints them (arena-courts.ts, courts/), shows them
  * (battle/arena-scene.ts) and models them (scripts/court-blender).
  */
+import type { Rect } from "@arena/shared";
+
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
 export const BLOCK_PAD = 14;
 /** How much of the world above the court (y < 0) the match view shows on a court. */
@@ -26,10 +28,50 @@ export const COURT_SURROUND = 800;
 export const COURT_APRON = 96;
 /** The surround's picture: world px per canvas px is 1 / SURROUND_DENSITY. */
 export const SURROUND_DENSITY = 0.5;
-/** The surround's world rect (its picture's top-left and size). */
+/** The surround's world rect (its picture's top-left and size), for a court
+ * painted by code. */
 export const SURROUND_RECT = {
   x: -COURT_SURROUND,
   y: -(STANDS + COURT_BEYOND),
   w: 1600 + 2 * COURT_SURROUND,
   h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
 };
+/**
+ * How much further up than the camera's limit a modeled court is painted
+ * (owner, 31 Dec 2026: "mở rộng khúc phía trên bản đồ xíu phòng hờ camera").
+ * The view ends at most STANDS + COURT_BEYOND above the court; a hit's push
+ * adds 14 (CAMERA_PUSH.strong of the view's width). What is painted goes on
+ * for at least 150 more, and a quarter of all that
+ * (tests/unit/court-reach.test.ts).
+ */
+export const COURT_SPARE = 168;
+/**
+ * A modeled court's surround: the same size, so the same memory, moved up by
+ * the spare. Below the apron it still reaches far past what a camera sees.
+ */
+export const MODELED_SURROUND_RECT = {
+  ...SURROUND_RECT,
+  y: SURROUND_RECT.y - COURT_SPARE,
+};
+/** Where a court's own pictures lie, all in one column: beyond, stands, floor, apron. */
+const COLUMN = {
+  top: -(STANDS + COURT_BEYOND),
+  bottom: 900 + COURT_APRON,
+  width: 1600,
+};
+/**
+ * The parts of a surround drawn (world px): left and right of the court the
+ * whole height, below its apron, and above the world beyond the stands where
+ * it reaches further up. Not under the court's own pictures, which cover it:
+ * there it would fill a phone's whole screen once more every frame
+ * (tests/unit/court-surround.test.ts).
+ */
+export function surroundStrips(r: Rect): Rect[] {
+  const { top, bottom, width } = COLUMN;
+  return [
+    { x: r.x, y: r.y, w: -r.x, h: r.h },
+    { x: width, y: r.y, w: r.x + r.w - width, h: r.h },
+    { x: 0, y: bottom, w: width, h: r.y + r.h - bottom },
+    { x: 0, y: r.y, w: width, h: top - r.y },
+  ].filter((s) => s.h > 0);
+}

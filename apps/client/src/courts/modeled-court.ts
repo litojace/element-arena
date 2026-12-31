@@ -9,7 +9,7 @@ import {
   COURT_APRON,
   COURT_BEYOND,
   STANDS,
-  SURROUND_RECT,
+  MODELED_SURROUND_RECT,
 } from "../court-frame";
 import { RULES, type Rect } from "@arena/shared";
 import { modeledPictures } from "./modeled-pictures";
@@ -103,11 +103,12 @@ export function modeledCourt(
         { x: 0, y: 0, w: RULES.width, h: COURT_APRON },
         { plain: plain.wall },
       ),
+    surroundRect: MODELED_SURROUND_RECT,
     surround: (c) =>
       draw(
         c,
         "around",
-        { x: 0, y: 0, w: SURROUND_RECT.w, h: SURROUND_RECT.h },
+        { ...MODELED_SURROUND_RECT, x: 0, y: 0 },
         { plain: plain.wall },
       ),
   };

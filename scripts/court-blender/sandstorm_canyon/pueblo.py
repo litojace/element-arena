@@ -10,7 +10,7 @@ from . import palette as P
 # Where they stand (px across the ledge, and down it), and each house: its
 # place in the row (units), how far back, how wide, how deep, how tall, and
 # what it stands on.
-AT = (548, -44)
+AT = (392, -58)
 HOUSES = ((-0.92, 0.22, 0.74, 0.50, 0.56, 0.0), (-0.16, 0.10, 0.80, 0.62, 0.72, 0.0), (0.66, 0.24, 0.72, 0.48, 0.52, 0.0), (0.16, 0.42, 0.62, 0.42, 0.50, 0.70), (-0.80, 0.44, 0.46, 0.34, 0.40, 0.54))
 
 

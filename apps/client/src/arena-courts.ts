@@ -1,5 +1,5 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
-import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
+import { ARENAS, RULES, type CourtLayout, type Rect } from "@arena/shared";
 import { COURT_ART } from "./courts";
 import { modeledPictures } from "./courts/modeled-pictures";
 import type { Prepare } from "./courts/types";
@@ -11,6 +11,7 @@ import {
   COURT_BEYOND,
   COURT_SURROUND,
   STANDS,
+  surroundStrips,
 } from "./court-frame";
 export {
   BLOCK_PAD,
@@ -20,6 +21,7 @@ export {
   COURT_BEYOND,
   COURT_SURROUND,
   STANDS,
+  surroundStrips,
 };
 
 /**
@@ -36,7 +38,6 @@ export {
  *    (light from the upper left).
  */
 type Ctx = CanvasRenderingContext2D;
-type Rect = { x: number; y: number; w: number; h: number };
 const W = RULES.width,
   H = RULES.height;
 /** How tall the stone blocks stand (px). */
@@ -450,31 +451,12 @@ export function paintCourtStands(c: Ctx, id: CourtId) {
   COURT_ART[id].stands(c);
 }
 
-/**
- * The parts of SURROUND_RECT drawn (world px): left and right of the court
- * the whole height, and below its apron. Not under the world beyond the
- * stands, the stands, the floor or the apron, which cover it: there it would
- * fill a phone's whole screen once more every frame
- * (tests/unit/court-surround.test.ts).
- */
-export const SURROUND_STRIPS = [
-  {
-    x: SURROUND_RECT.x,
-    y: SURROUND_RECT.y,
-    w: COURT_SURROUND,
-    h: SURROUND_RECT.h,
-  },
-  { x: 1600, y: SURROUND_RECT.y, w: COURT_SURROUND, h: SURROUND_RECT.h },
-  {
-    x: 0,
-    y: 900 + COURT_APRON,
-    w: 1600,
-    h: SURROUND_RECT.y + SURROUND_RECT.h - (900 + COURT_APRON),
-  },
-] as const;
+/** Where this court's surround lies, in world px. */
+export const surroundRect = (id: CourtId): Rect =>
+  COURT_ART[id].surroundRect ?? SURROUND_RECT;
 /**
  * Everything past a court's left and right walls and below its apron, in
- * world px from SURROUND_RECT's corner: the court's own ground, plain and
+ * world px from surroundRect's corner: the court's own ground, plain and
  * darker away from the court, so a phone camera that looks past the walls
  * (follow-camera.ts) never shows the empty background. The stands, the
  * apron and the world beyond the stands are drawn over it.

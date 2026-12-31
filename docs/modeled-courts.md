@@ -76,12 +76,41 @@ front of and behind each piece as before. The pictures load behind the loading
 screen and are let go once drawn
 ([match-preload.md](match-preload.md), "The court is painted across frames").
 
+## Room for the camera
+
+The view may look 288 px above the court (`STANDS` + `COURT_BEYOND`, the
+limit `FollowCamera` clamps to), and the hardest push (`CAMERA_PUSH.strong`)
+moves it 14 more. Zooms only come closer. A modeled court is painted
+`COURT_SPARE` (168 px) past the limit, to 456: at least 150 px, and a quarter,
+more than any view reaches (owner, 31 Dec 2026). The far part is in the
+half-sharp surround picture, which kept its size and moved up
+(`MODELED_SURROUND_RECT`), so it costs no memory. The setting is one for all
+modeled courts, and `tests/unit/court-reach.test.ts` fails when a court's
+picture ends sooner. Fill the room with the same scene, further and further
+off, ending in haze or sky: never a stretched or mirrored picture.
+
+Measured in the client (`look/reach.spec.ts`, the push added; px past each
+edge, the furthest of play, a round's end, the match's end, practice and
+watching):
+
+| Screen    | Top | Left | Right | Bottom |
+| --------- | --- | ---- | ----- | ------ |
+| 568×320   | 277 | 410  | 699   | 228    |
+| 667×375   | 253 | 481  | 654   | 228    |
+| 844×390   | 222 | 446  | 578   | 228    |
+| 1024×768  | 221 | 454  | 487   | 225    |
+| 1440×900  | 261 | 12   | 12    | 108    |
+| _Painted_ | 456 | 800  | 800   | 728    |
+
 ## Rules for the model
 
 - **Solid things fill their footprint.** A piece's foot runs along its
   rectangle's front edge, its top along the back one, and its sides reach both
   sides. Nothing else on the floor looks solid: only flat pebbles, tufts and
   marks, near the edges.
+- **Each piece of cover is a shape of its own**, told from the others by its
+  outline alone (`sandstorm_canyon/cover.py`: a table of beds, not a branch
+  for each).
 - **Calm where people fight.** Low, wide forms in the sand; the detail is in
   the walls, the cover and beyond. Measure it: `look/contrast.py`.
 - **A hazard's ground shows where it is** and never looks like its warning.

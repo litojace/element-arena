@@ -125,8 +125,8 @@ export {
   COURT_APRON,
   COURT_BEYOND,
   COURT_SURROUND,
-  SURROUND_RECT,
-  SURROUND_STRIPS,
+  surroundRect,
+  surroundStrips,
   SURROUND_DENSITY,
   STANDS,
 } from "./arena-courts";

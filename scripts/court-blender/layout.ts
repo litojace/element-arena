@@ -7,7 +7,7 @@ import {
   COURT_APRON,
   COURT_BEYOND,
   STANDS,
-  SURROUND_RECT,
+  MODELED_SURROUND_RECT,
 } from "../../apps/client/src/court-frame";
 
 /** x0, x1, y0, y1 in the game's px. */
@@ -21,7 +21,7 @@ const FINE = { court: 2, dress: 2, around: 1, cover: 4 } as const;
 /** What render.py builds a court from. */
 export function layoutOf(court: CourtId) {
   const { obstacles: cover, hazards } = ARENAS[court];
-  const r = SURROUND_RECT;
+  const r = MODELED_SURROUND_RECT;
   const windows: Record<string, Window> = {
     court: [0, WIDTH, -(STANDS + COURT_BEYOND), HEIGHT + COURT_APRON],
     dress: [0, WIDTH, 0, HEIGHT],

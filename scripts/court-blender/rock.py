@@ -65,6 +65,7 @@ class Cut:
     dust: float = 0.10     # how far up the dust has blown (units)
     round: float = 0.05    # how much of its top edge is worn off (units)
     fine: float = 0.022    # how far its points lie apart
+    broken: float = 0.0    # how deep pieces have broken out of its top edge (units)
 
 
 def closed(points, fine):
@@ -146,8 +147,16 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
     inset = np.interp(up, *zip(*cut.profile))
     worn = np.maximum(0, cut.round - (hi - z)) ** 2 / max(cut.round, 1e-3)
     bank = cut.skirt * np.clip(1 - (z - lo) / max(cut.skirt * 1.4, 1e-3), 0, 1) ** 2
-    d = (lump - 0.5) * 2 * cut.lumps + proud * cut.beds - crack * cut.cracks + (chip - 0.5) * 2 * cut.chips - inset - worn + bank
-    px, py = xy[:, 0] + d * out[:, 0], xy[:, 1] + d * out[:, 1]
+    d = (lump - 0.5) * 2 * cut.lumps + proud * cut.beds - crack * cut.cracks + (chip - 0.5) * 2 * cut.chips - worn + bank
+    if cut.broken:
+        # Square bites out of the rim: a piece is gone or it isn't.
+        gone = wn.at(((s + seed * 31.7) / 0.42).astype(F)[None], np.zeros((1, len(s)), F), 1.0, stone.seed * 100 + 13, 2)[0]
+        gone = cut.broken * (smooth(0.50, 0.54, gone) * 0.55 + smooth(0.60, 0.64, gone) * 0.45)
+        z = z - gone * smooth(hi - 2.6 * cut.broken, hi, z)
+    # It narrows toward its middle as a whole: point by point, its corners would fold.
+    (cx, cy), (hx, hy) = (xy.max(0) + xy.min(0)) / 2, np.ptp(xy, axis=0) / 2
+    px = cx + (xy[:, 0] - cx) * (1 - inset / hx) + d * out[:, 0]
+    py = cy + (xy[:, 1] - cy) * (1 - np.minimum(inset / hy, 0.8)) + d * out[:, 1]
     colour = colour * (0.90 + 0.20 * chip[..., None]) * (1 - 0.42 * crack[..., None]) + rgb(stone.crack) * 0.42 * crack[..., None]
     blown = smooth(cut.dust * 1.3, cut.dust * 0.2, (z - lo) + (lump - 0.5) * cut.dust * 1.2) if cut.dust else np.zeros_like(z)
     colour = mix(colour, rgb(stone.dust), np.maximum(blown, smooth(0.2, 0.9, bank / max(cut.skirt, 1e-3))) * 0.85)
@@ -163,7 +172,8 @@ def block(name, outline, top, stone, beds, cut=Cut(), foot=0.0, seed=1):
         tx, ty = even(mx + (x - mx) * q, q), even(my + (y - my) * q, q)
         bump = wn.at((tx / 0.5).astype(F)[None], (ty / 0.5).astype(F)[None], 1.0, stone.seed * 100 + 9, 3)[0]
         rows_x.append(tx[None]), rows_y.append(ty[None])
-        rows_z.append((hi + (bump - 0.42) * 0.07 * smooth(1.0, 0.7, q))[None])
+        low = (hi - z[-1]) * smooth(0.86, 0.95, q)
+        rows_z.append((hi - low + (bump - 0.42) * 0.07 * smooth(1.0, 0.7, q))[None])
         rows_c.append(mix(rgb(stone.top), rgb(stone.dust), (smooth(0.45, 0.62, bump) * smooth(1.0, 0.8, q))[None]))
     return sheet(name, *(np.concatenate(v) for v in (rows_x, rows_y, rows_z, rows_c)), around=True)
 
@@ -177,6 +187,7 @@ class Wall:
     step: float = 14
     rise: float = 12
     cut: Cut = field(default_factory=Cut)
+    square: float = 0.36   # how sharp its blocks' corners are: less is sharper
 
 
 def cliff(name, line, top, stone, beds, wall=Wall(), foot=0.0, seed=1):
@@ -195,7 +206,7 @@ def cliff(name, line, top, stone, beds, wall=Wall(), foot=0.0, seed=1):
         left = np.array([way[1], -way[0]])
         out = float(r.uniform(-1, 1)) * wall.step
         middle, half = (a + b) / 2 + left * (wall.deep / 2 + out), (np.hypot(*(b - a)) / 2 + 12, wall.deep / 2)
-        ring = [tuple(middle + way * u * half[0] + left * v * half[1]) for u, v in rounded(-1, -1, 1, 1, 0.36)]
+        ring = [tuple(middle + way * u * half[0] + left * v * half[1]) for u, v in rounded(-1, -1, 1, 1, wall.square)]
         high = (top(s + w / 2) if callable(top) else top) + float(r.uniform(-1, 1)) * wall.rise
         block(f"{name}-{k}", ring, high, stone, beds, wall.cut, foot, seed * 50 + k)
         s, k = s + w * 0.97, k + 1

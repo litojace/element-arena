@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   COURT_APRON,
+  COURT_BEYOND,
+  MODELED_SURROUND_RECT,
+  STANDS,
   SURROUND_RECT,
-  SURROUND_STRIPS,
-} from "../../apps/client/src/arena-courts";
+  surroundStrips,
+} from "../../apps/client/src/court-frame";
 
 /*
  * The ground round a PvP court (arena-courts.ts) is drawn only where the
@@ -20,23 +23,27 @@ const overlap = (
   Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-describe("the ground round a court", () => {
+describe.each([
+  ["painted by code", SURROUND_RECT],
+  ["modeled in Blender", MODELED_SURROUND_RECT],
+])("the ground round a court %s", (_, rect) => {
+  const strips = surroundStrips(rect),
+    top = STANDS + COURT_BEYOND;
   const band = {
     x: 0,
-    y: SURROUND_RECT.y,
+    y: -top,
     w: 1600,
-    h: -SURROUND_RECT.y + 900 + COURT_APRON,
+    h: top + 900 + COURT_APRON,
   };
   it("never lies under the court's own pictures", () => {
-    for (const s of SURROUND_STRIPS) expect(overlap(s, band)).toBe(0);
+    for (const s of strips) expect(overlap(s, band)).toBe(0);
   });
   it("covers everything else round the court, once", () => {
-    for (const s of SURROUND_STRIPS)
-      expect(overlap(s, SURROUND_RECT)).toBe(area(s));
-    for (let i = 0; i < SURROUND_STRIPS.length; i++)
-      for (let j = i + 1; j < SURROUND_STRIPS.length; j++)
-        expect(overlap(SURROUND_STRIPS[i], SURROUND_STRIPS[j])).toBe(0);
-    const covered = SURROUND_STRIPS.reduce((n, s) => n + area(s), 0);
-    expect(covered).toBe(area(SURROUND_RECT) - area(band));
+    for (const s of strips) expect(overlap(s, rect)).toBe(area(s));
+    for (let i = 0; i < strips.length; i++)
+      for (let j = i + 1; j < strips.length; j++)
+        expect(overlap(strips[i], strips[j])).toBe(0);
+    const covered = strips.reduce((n, s) => n + area(s), 0);
+    expect(covered).toBe(area(rect) - area(band));
   });
 });

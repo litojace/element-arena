@@ -43,7 +43,9 @@ export interface CourtArt {
   apron(c: Ctx): void;
   /** Above the stands: COURT_BEYOND tall, ending at world y -STANDS. */
   beyond(c: Ctx): void;
-  /** Round everything (SURROUND_RECT, from its corner). */
+  /** Where its surround lies, if not at SURROUND_RECT (the same size). */
+  surroundRect?: Rect;
+  /** Round everything (surroundRect, from its corner). */
   surround(c: Ctx): void;
   /** The surround's pure work over frames, when it is big (Prepare). */
   prepareSurround?(): Prepare;

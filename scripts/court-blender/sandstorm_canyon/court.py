@@ -11,7 +11,7 @@ from noise import mix, rgb, smooth
 import world_noise as wn
 from game_view import UP, place
 from light import Light
-from rock import Beds, Cut, Wall, arch, cliff
+from rock import Beds, Cut, Wall, arch, block, cliff, rounded
 from sand import cracked, ripples
 
 from . import palette as P
@@ -25,7 +25,8 @@ BACK = 17          # where the back cliff's foot stands
 LEDGE = 62         # how high the ledge above it lies
 UPPER = 172        # and the land above the second cliff
 SECOND = -74       # where that one stands
-RIM = 42           # how high the rims to the sides are
+RIM = 28           # how high the rims to the sides are
+FAR = -138         # where the last mesas stand
 FRONT = 938        # where the shelf breaks off
 STREAM = -104      # how low the dry stream lies
 
@@ -45,16 +46,19 @@ def level(x, y):
 
 
 def wind(x, y, hazards):
-    """How much of each point lies in the loose sand the wind blows over, and
-    which way it blows there."""
-    into, way = np.zeros_like(x), np.ones_like(x)
+    """How far each point lies inside the loose sand the wind blows over (px;
+    outside: below 0), and which way it blows there."""
+    into, way = np.full_like(x, -99), np.ones_like(x)
     for h in hazards:
         r = h["rect"]
         fray = (noise(x, y, 70, 3) - 0.5) * 60
         inside = np.minimum.reduce([x - r["x"], r["x"] + r["w"] - x, (y - r["y"]) * 1.4, (r["y"] + r["h"] - y) * 1.4])
-        here = smooth(-9, 17, inside + fray * smooth(40, 0, inside) * 0.6)
-        way = np.where(here > into, np.sign(h["push"]["x"]), way)
-        into = np.maximum(into, here)
+        # Its corners are blown round, so it ends in a tongue of sand, not in a cut.
+        corner = np.hypot(np.maximum(0, 34 - (x - r["x"])) + np.maximum(0, 34 - (r["x"] + r["w"] - x)),
+                          np.maximum(0, 34 - (y - r["y"]) * 1.4) + np.maximum(0, 34 - (r["y"] + r["h"] - y) * 1.4))
+        edge = np.where(corner > 0, np.minimum(inside, 34 - corner), inside) + fray * smooth(40, 0, inside) * 0.22
+        way = np.where(edge > into, np.sign(h["push"]["x"]), way)
+        into = np.maximum(into, edge)
     return into, way
 
 
@@ -100,13 +104,17 @@ def lie(x, y, layout, dressed):
     bed = np.abs(y - 1180 - 90 * np.sin(x / 420) - (broad - 0.5) * 160)
     colour = mix(colour, mix(mix(rgb(P.WASH), rgb(P.WASH_DEEP), 0.55 * smooth(90, 260, bed)), rgb(P.WASH_LIT), smooth(0.3, 0.7, mid) * smooth(130, 40, bed)), low)
     if dressed:
-        into, way = wind(x, y, layout["hazards"])
-        wave = ripples(blown(x, y, way, 30), 17)
+        edge, way = wind(x, y, layout["hazards"])
+        into = smooth(-3, 7, edge)
+        # The sand lies banked along its edge: lit on the bank, dark at its foot.
+        bank = smooth(-2, 5, edge) * smooth(17, 7, edge)
+        colour = colour * (1 - 0.13 * smooth(-15, -3, edge) * smooth(4, -2, edge))[..., None]
+        wave = ripples(blown(x, y, way, 30), 17) * smooth(6, 34, edge)
         streak = smooth(0.52, 0.74, wn.at(x / 7, y, 11, 455, 3))
         loose = mix(rgb(P.LOOSE), rgb(P.LOOSE_LIT), np.clip(wave * 0.75 + streak * 0.35, 0, 1))
         loose = mix(loose, rgb(P.LOOSE_DEEP), smooth(0.35, 0.0, wave) * 0.18)
-        colour = mix(colour, loose, into * 0.85)
-        up += into * (1.6 + 1.3 * wave)
+        colour = mix(colour, mix(loose, rgb(P.LOOSE_LIT), bank * 0.8), into * 0.88)
+        up += into * (1.6 + 1.3 * wave) + bank * 2.4
     return up.astype(F), (colour * (0.97 + 0.06 * fine[..., None])).astype(F)
 
 
@@ -116,20 +124,35 @@ def on(x, y):
     return tuple(float(v) for v in place(x, y, float(level(a, b)[0, 0])))
 
 
+# How high the back cliff's blocks stand (px across, px up): low before the
+# houses and under the arch, tall between.
+SKYLINE = (-830, 70), (-300, 58), (-40, 84), (130, 80), (215, 54), (560, 52), (640, 88), (820, 64), (960, 86), (1040, 52), (1290, 54), (1400, 90), (1560, 62), (1640, 84), (2000, 56), (2430, 76)
+# The mesas past the second cliff: px across from and to, and how high.
+MESAS = (-760, -420, 74), (-330, -190, 92), (-60, 210, 62), (300, 420, 88), (470, 560, 58), (760, 1010, 76), (1085, 1175, 96), (1310, 1620, 70), (1730, 1850, 90), (1960, 2300, 80)
+
+
+def mesas(beds):
+    """What stands furthest off: flat-topped, alone, half gone in the haze."""
+    cut = Cut(profile=((0, -0.16), (0.42, 0.0), (0.5, 0.10), (1, 0.16)), lumps=0.12, cracks=0.10, apart=0.7, round=0.03, dust=0.16, fine=0.034, broken=0.05)
+    for k, (x0, x1, up) in enumerate(MESAS):
+        block(f"mesa-{k}", rounded(x0, FAR - 34, x1, FAR, 0.5, uneven=0.12, seed=k), UPPER + up, P.RED, beds, cut, foot=UPPER - 10, seed=70 + k)
+
+
 def cliffs():
     beds = Beds(P.RED)
-    face = Cut(profile=((0, 0), (0.45, 0.04), (0.52, 0.12), (1, 0.17)), lumps=0.13, skirt=0.07, cracks=0.11)
-    tall = Cut(profile=((0, 0), (0.28, 0.05), (0.34, 0.17), (0.68, 0.23), (0.74, 0.36), (1, 0.42)), lumps=0.20, cracks=0.15, apart=0.8, skirt=0.10, fine=0.028)
-    low = Cut(profile=((0, 0), (1, 0.05)), lumps=0.10, cracks=0.10, round=0.06, dust=0.06)
+    face = Cut(profile=((0, 0), (0.45, 0.04), (0.52, 0.12), (1, 0.17)), lumps=0.11, skirt=0.07, cracks=0.13, round=0.02, broken=0.09)
+    tall = Cut(profile=((0, 0), (0.28, 0.05), (0.34, 0.17), (0.68, 0.23), (0.74, 0.36), (1, 0.42)), lumps=0.20, cracks=0.15, apart=0.8, skirt=0.10, round=0.03, fine=0.028, broken=0.12)
+    low = Cut(profile=((0, 0), (1, 0.05)), lumps=0.07, cracks=0.10, round=0.03, dust=0.06, broken=0.05)
     front = Cut(profile=((0, -0.10), (0.4, 0.0), (0.46, 0.06), (1, 0.10)), lumps=0.12, cracks=0.13, round=0.03, skirt=0.10, fine=0.024)
-    cliff("back", [(-830, BACK), (2430, BACK)], lambda s: LEDGE + 7 * np.sin(s / 170), P.RED, beds, Wall((100, 260), 74, 7, 8, face), seed=3)
-    cliff("second", [(-830, SECOND), (2430, SECOND)], lambda s: UPPER + 16 * np.sin(s / 310 + 1), P.RED, beds, Wall((190, 430), 110, 20, 15, tall), foot=LEDGE - 8, seed=5)
+    cliff("back", [(-830, BACK), (2430, BACK)], lambda s: np.interp(s - 830, *zip(*SKYLINE)), P.RED, beds, Wall((80, 210), 74, 9, 5, face, 0.24), seed=3)
+    cliff("second", [(-830, SECOND), (2430, SECOND)], lambda s: UPPER + 16 * np.sin(s / 310 + 1), P.RED, beds, Wall((170, 400), 110, 22, 20, tall, 0.28), foot=LEDGE - 8, seed=5)
+    mesas(beds)
     cliff("west", [(-14, 936), (-14, 6)], RIM + 7, P.RED, beds, Wall((90, 210), 66, 9, 6, low), foot=-6, seed=8)
     cliff("east", [(1614, 6), (1614, 936)], RIM + 7, P.RED, beds, Wall((90, 210), 66, 9, 6, low), foot=-6, seed=9)
     cliff("front", [(-20, FRONT), (1620, FRONT)], -1, P.RED, beds, Wall((90, 240), 46, 5, 2, front), foot=STREAM - 6, seed=11)
     for name, x0, x1, seed in (("front-west", -830, -16, 12), ("front-east", 1616, 2430, 13)):
         cliff(name, [(x0, FRONT), (x1, FRONT)], RIM + 8, P.RED, beds, Wall((130, 260), 70, 12, 10, front), foot=STREAM - 6, seed=seed)
-    arch("arch", ((1262, -40), (1430, -36)), LEDGE, 78, (0.24, 0.15), P.SMALL, Beds(P.SMALL), seed=2)
+    arch("arch", ((1080, -46), (1262, -42)), LEDGE, 92, (0.27, 0.17), P.SMALL, Beds(P.SMALL), seed=2)
 
 
 def upon(x, y):
@@ -144,17 +167,17 @@ def grown():
     r = np.random.default_rng(17)
     big = [plants.saguaro(1), plants.saguaro(2, 1.0, ((-1, 0.45, 0.24, 0.40),)), plants.saguaro(3, 1.45, ((1, 0.5, 0.25, 0.42), (-1, 0.38, 0.28, 0.6)))]
     small = [plants.barrel(1), plants.prickly_pear(1), plants.prickly_pear(2), plants.dry_grass(1), plants.dry_grass(2)]
-    tall = ((96, -34), (262, -48), (322, -40), (760, -46), (930, -36), (1120, -44), (1512, -36), (-120, 210), (-150, 640), (1752, 330), (1746, 760), (-330, 420), (1960, 520), (-420, 820), (2080, 130))
+    tall = ((60, -40), (176, -50), (618, -46), (780, -50), (935, -40), (1382, -44), (1540, -40), (-120, 210), (-150, 640), (1752, 330), (1746, 760), (-330, 420), (1960, 520), (-420, 820), (2080, 130))
     # Every spot first, with room of its own, and its height on the bare rock.
     spots = list(tall)
 
     def room(x, y):
-        return not (y > -70 and y < 0 and (1240 < x < 1450 or 380 < x < 720)) and all(abs(x - a) > 46 or abs(y - b) > 30 for a, b in spots)
+        return not (y > -70 and y < 0 and (1030 < x < 1310 or 230 < x < 560)) and all(abs(x - a) > 46 or abs(y - b) > 30 for a, b in spots)
 
     ledge = [(100 * k + float(r.uniform(-40, 40)), float(r.uniform(-54, -34))) for k in range(-7, 24)]
     sides = [(float(r.choice((-1, 1)) * r.uniform(850, 1500) + 800), float(r.uniform(20, 900))) for _ in range(30)]
-    beyond = [(float(r.uniform(-780, 2380)), float(r.uniform(a, b))) for a, b in ((980, 1500), (-330, -180)) for _ in range(30)]
-    for x, y in ledge + sides + beyond:
+    wash = [(float(r.uniform(-780, 2380)), float(r.uniform(980, 1320))) for _ in range(26)]
+    for x, y in ledge + sides + wash:
         if room(x, y):
             spots.append((x, y))
     feet = [upon(x, y) for x, y in spots]
