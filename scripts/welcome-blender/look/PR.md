@@ -42,4 +42,5 @@ The front door's airship is now chapter 4's: modeled, lit and painted over with 
 - Unit: 22,341 pass, 1 skipped. Typecheck and build pass.
 - A slow line (1.6 Mbit/s, 150 ms): the pictures take 2.1 s, 2.9 s before; the curtain's patience is 4 s.
 - New test: the sea shows over the rail at six sizes and its strip never runs out. It found the horizon hidden on a 32:9 monitor, fixed here.
-- TODO when it opens: the merge lane.
+- Lane: the lead merges it into the 2.0 branch after its full run.
+- As before this change: on a 32:9 monitor the balloon covers Lumoth's face.
