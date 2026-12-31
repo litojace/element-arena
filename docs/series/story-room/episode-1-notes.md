@@ -153,3 +153,31 @@ First and last picture of all 41 pictures; the doubtful stretches at 2 to 30 pic
 By the new way of working, this is the council's last word on episode 1, unless somebody who hears it finds a fault in the sound. New wishes go to later episodes.
 
 **Correction, the same night.** The owner found two faults in 8f that this pass had missed: at 0:50 Voltkit's arm lines on the lid end in the open and the scarf's end melts into the shoulder; from 1:05 to 1:20 it hangs from the rod with all four limbs drawn in front of it, holding nothing. Both were to be seen in our own sheets; at 4x we had looked at faces only. "No must" above was wrong in these two places. The rule that comes of it: [script-rules.md](script-rules.md), "Holding and hanging".
+
+## The whole film searched again (Dec 31): what blinks, what pops, what comes off
+
+What was checked: both programs (`tools/blink.py`, `tools/pop.py`) over all 5,250 pictures of the
+approved cut, their strongest finds (up to 7 and 6 for each 12 s) looked at one by one; every
+champion's ears, limbs, tail and neck by eye, the whole film at about 1 picture/s, closer at the
+listen on the box, the ball, the rod, the run, the tumble (10/s) and the nut's fall (14/s). The cut
+was `957e6214c`'s; the take now being made was not seen. Nobody here can hear.
+
+**No part comes off the body anywhere. Nothing appears for only a few pictures.** The programs' other
+finds are rain, drips, sparks, blinks, mouths and moves of the camera.
+
+**One must**
+
+- **2:22.0–2:23.9 and 2:25.0–2:26.5, a green leaf at Pyranda's hip.** It is the stump behind them:
+  its root, its moss and its pale fungus stick out left of the body, under the held-out arm, and the
+  rest is hidden. Nobody can tell it is a stump, so it reads as a leaf that grows on or hides behind
+  Pyranda, in the film that ends by asking what we saw. From 2:18 a gray point of it already shows.
+  Mend: in these two shots the stump stands further right, so that it shows on one side only
+  (`stumpBy` in `road-things.ts` still describes an `aside` for this, but no longer takes one).
+
+**Coulds**
+
+- 1:18.53–1:18.67, the ball's eye blinks: a hair-thin broken pale line runs round the closing lid.
+  Five pictures, seen only enlarged.
+- 0:42.77–0:42.80, Pyranda stops running in one picture: a raised foot, then both flat.
+- 0:02.77–0:02.80 and 1:03.37–1:03.40, Voltkit's startle: the paws leave the box in one picture. It
+  reads as a start; one picture between would be softer.
