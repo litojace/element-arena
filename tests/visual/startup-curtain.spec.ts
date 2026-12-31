@@ -58,6 +58,31 @@ async function watchUncoveredHub(page: Page, now = false) {
   else await page.addInitScript(sampleUncoveredHub);
 }
 
+/** What an uncovered hub showed in one frame (sampleUncoveredHub). */
+interface HubFrame {
+  name: string;
+  coins: boolean;
+  signedIn: boolean;
+}
+
+/**
+ * What the page has noted in `list` for each uncovered frame, once there is
+ * one. The curtain goes by its own clock: on a busy renderer it can fade, be
+ * gone and be read as gone from here before the page draws its next frame
+ * (CI, 31 Dec 2026).
+ */
+async function uncoveredFrames<T>(page: Page, list: string) {
+  const frames = await page.waitForFunction(
+    (name) => {
+      const seen = (window as any)[name] as unknown[];
+      return seen.length > 0 && [...seen];
+    },
+    list,
+    { timeout: 10_000 },
+  );
+  return (await frames.jsonValue()) as T[];
+}
+
 /**
  * Whether the curtain's percentage has yet read its bar's own value. Watched
  * in the page, at every change of either: the bar moves on in steps, so on a
@@ -144,12 +169,7 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
     await page.evaluate(() => document.fonts.ready);
     await snap(page, info, "startup-curtain-loading-844x390");
     await connectUntilUncovered(page);
-    const seen = (await page.evaluate(() => (window as any).__uncovered)) as {
-      name: string;
-      coins: boolean;
-      signedIn: boolean;
-    }[];
-    expect(seen.length).toBeGreaterThan(0);
+    const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
     for (const frame of seen)
       expect(frame).toEqual({ name: "Cindrake", coins: true, signedIn: true });
     await snap(page, info, "startup-curtain-lifted-844x390");
@@ -229,10 +249,7 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
     });
     await page.goto("/");
     await connectUntilUncovered(page);
-    const seen = (await page.evaluate(
-      () => (window as any).__uncoveredMusic,
-    )) as boolean[];
-    expect(seen.length).toBeGreaterThan(0);
+    const seen = await uncoveredFrames<boolean>(page, "__uncoveredMusic");
     expect(seen.every(Boolean)).toBe(true);
     // A duel's song and the endings decode after it, in the background;
     // the raid's and the Spire's wait for their rooms.
@@ -414,12 +431,7 @@ test("a returning player's hub is drawn from this device's copy, not after the p
     expect(await page.evaluate(() => !!(window as any).__accountAnswered)).toBe(
       false,
     );
-    const seen = (await page.evaluate(() => (window as any).__uncovered)) as {
-      name: string;
-      coins: boolean;
-      signedIn: boolean;
-    }[];
-    expect(seen.length).toBeGreaterThan(0);
+    const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
     for (const frame of seen)
       expect(frame).toEqual({ name: "Cindrake", coins: true, signedIn: true });
     // The fresh profile replaces it, and is kept again.
@@ -907,10 +919,7 @@ test("logging in from the front door is covered until the Lobby is complete", as
   await snap(page, info, "curtain-login-844x390");
   await connectUntilUncovered(page);
   await expect(page.locator("#lobby-play")).toBeVisible();
-  const seen = (await page.evaluate(() => (window as any).__uncovered)) as {
-    signedIn: boolean;
-  }[];
-  expect(seen.length).toBeGreaterThan(0);
+  const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
   for (const frame of seen) expect(frame.signedIn).toBe(true);
   expect(errors).toEqual([]);
 });
