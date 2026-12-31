@@ -249,7 +249,8 @@ export const INK_SHOTS = [
   }),
   posed(61, {
     ...{ ...ONE_LAMP, covers: inked(true), things: boxAtTheEnd(8) },
-    lens: seenAt(1.85, 5000, { feet: 1370 }),
+    // (So far right that Pyranda's tail flame stays whole as we come nearer.)
+    lens: seenAt(1.85, 5000, { feet: 1370, x: 575 }),
     who: [
       {
         ...{ id: "pyranda", at: AT_THE_END.pyranda },
