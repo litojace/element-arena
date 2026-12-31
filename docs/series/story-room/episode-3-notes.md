@@ -316,3 +316,11 @@ The still sheets enlarged, six poses each; `coats-of-two-5s.mp4` at 4 pictures a
 - **The towel is cloth now:** folds, wavy stripes, two hanging ends of different length. It covers about half of the goggle on the left and only the outer rim of the eyes; both eyes and their stars read, open and shut. No more than this, also when it is rubbed.
 
 **For the staging of 27, not for today:** the towel lies still while no paw touches it. There Coilemur's mitts lie on the cloth, it moves with them and not by itself, and the ears bend under it. Every hand-over at 30 pictures a second.
+
+### Round 2 (`3b036ed47d`): one must left
+
+The stills at 3x and enlarged again, `soft-clothes-8s.mp4` at 3 pictures a second. Not heard.
+
+- **Done: Voltkit from behind.** The tail comes out of a slit with its own blue edge, its root is closed, hem and back strap read.
+- **Done:** sitting in profile Mossloth's buttons no longer cover each other; running, the far paw stands clear of the far foot. The towel's dip between the goggles is good, both eyes read.
+- **Still a must, not touched yet: the moss's spike in profile,** lower corner by the sleeve, in all three poses (standing, sitting, running). One round lobe there, tucked behind the sleeve. A smaller notch of the same kind stands a little higher, where the moss meets the sleeve; it goes with it.
