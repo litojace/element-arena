@@ -233,6 +233,7 @@ Settled by the owner and the LEAD (December 30, 2026, PT): a prop library in Ble
 4. **The council's look:** lay the drawing beside the model at the first picture, at each change of angle and at rest.
 5. **Twins have one size** (found by the LEAD in episode 2, scene 8, missed by us): hold a thing in a paw against its twins in the same picture, and against itself before it is taken and after it is put down.
 6. **Every hand-over at 30 pictures a second** (found by the LEAD in episode 2, scene 8): paw to table, paw to paw, paw to mouth, and back. The paw reaches the thing, closes on it, and only then does it move; it is carried all the way, set down, let go, and only then does the paw leave. No jump between two pictures. What is eaten goes into the mouth, and the bite is on the mouth's side.
+7. **Behind stays behind while we see it** (found by the owner in episode 1, 19.53 to 19.57: a paw rises behind the table top and stands in front of it one picture later, as if the arm popped up). Watch every limb and every held thing that passes a table, bag, bench, box or the body itself. It changes from behind to in front, or back, only where it is hidden or clear of the edge, never in one picture while it is seen.
 
 ## Marks grow with what makes them
 

@@ -525,3 +525,10 @@ Only 45 and 47, as asked. 4.9 to 15.4 at 5 to 6 pictures a second; every hand-ov
 - **Could, and only if 45 is opened again for another reason:** between 6.50 and 6.60 the nut turns in the paw by about a quarter, faster than the arm. Two more pictures for it. Nobody sees it at speed; not worth a round.
 
 Ready for the owner's look.
+
+### Scene 8, round 6 against the new question (behind or in front): one must, our pass taken back
+
+The owner's find in episode 1 made a new fixed question ([script-rules.md](script-rules.md), "Things have models", point 7). Held against round 6 at 30 pictures a second: 5.03 to 5.72, 8.37 to 8.87, 11.73 to 12.4.
+
+- **Must, 45, the spoon let go (5.43 to 5.46):** at 5.43 the far paw lies in front of the belly, its cuff only half drawn, with a stub of the handle sticking out over the belly; at 5.46 the same paw is behind the belly and the whole handle is in front. Mend: the far paw stays on one side of the belly's edge all the way. Simplest: it holds the handle left of the belly, clear of it, opens there, and only then draws back behind the body; the cuff whole or hidden in every picture. It was so in round 5 already, and we called it good.
+- **In order:** the paw at the cake (8.37 to 8.70) stays behind the cake's rim, and behind nut and cake as Cindrake turns; Cindrake lands in front of the cake and steps back behind it only when clear beside it (5.36 to 5.63); Voltkit passes in front of table and bag all the way.
