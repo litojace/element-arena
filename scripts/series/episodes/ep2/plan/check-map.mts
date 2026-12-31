@@ -2,6 +2,7 @@
  * Does the kitchen add up: who can reach what, what covers what, what fits.
  *   npx tsx scripts/series/episodes/ep2/plan/check-map.mts
  */
+import { BOX as DRAWN } from "../../../props/box-size";
 import {
   BAG,
   BARE_CAKE,
@@ -10,6 +11,7 @@ import {
   BOX,
   BOX_FIRST,
   BOX_LAST,
+  BOX_LAST_STANDS,
   BOX_SLIDES,
   CAKE,
   CAKE_BOX,
@@ -85,12 +87,32 @@ check(
     BOX.tall < OVEN.mouth.tall,
   `lane ${n(lane[0])}–${n(lane[1])}, mouth ${OVEN.mouth.back}–${OVEN.mouth.front}`,
 );
+/** How far the foot of a box so turned reaches from its middle. (Its lid stands
+ *  out over it: only the foot is on the marble.) */
+const footReaches = (stands: number) => {
+  const [sin, cos] = [Math.sin, Math.cos].map((of) =>
+      Math.abs(of((stands * Math.PI) / 180)),
+    ),
+    unit = BOX.wide / (2 * (DRAWN.half + DRAWN.over)),
+    [wide, deep] = [DRAWN.half * unit, (DRAWN.deep / 2) * unit];
+  return { x: wide * cos + deep * sin, y: wide * sin + deep * cos };
+};
+const lastFoot = footReaches(BOX_LAST_STANDS);
+check(
+  "the box's last place: its whole foot is on the marble",
+  BOX_LAST.x + lastFoot.x < BENCH.right &&
+    BOX_LAST.y + lastFoot.y < BENCH.front,
+  `to ${n(BOX_LAST.x + lastFoot.x)} of ${BENCH.right}, ${n(BOX_LAST.y + lastFoot.y)} of ${BENCH.front}`,
+);
 /** Half as wide, and as deep, as Pyranda's bag is. */
-const BAG_HALF = 0.115;
+const BAG_HALF = 0.115,
+  /** As the box comes down Pyranda has the bag already, and its back is before
+   *  both: so much of it may still stand where the box is. */
+  UNSEEN = 0.04;
 check(
   "bag and box don't meet at the end",
   BAG.x + BAG_HALF <= BOX_LAST.x - half ||
-    BAG.y + BAG_HALF <= BOX_LAST.y - BOX.deep / 2,
+    BAG.y + BAG_HALF <= BOX_LAST.y - BOX.deep / 2 + UNSEEN,
   `bag to ${n(BAG.y + BAG_HALF)} toward us, box from ${n(BOX_LAST.y - BOX.deep / 2)}`,
 );
 

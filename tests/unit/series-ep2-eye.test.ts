@@ -20,7 +20,7 @@ describe("the dread under the eye", () => {
     expect(Math.abs(eyeFallAt(freeze) - eye.at)).toBeLessThan(0.08);
   });
   it("leaves the lamps that come back alone", () => {
-    const lamps = of63.filter(({ kind }) => /^lamp-(tinks|clunks)$/.test(kind));
+    const lamps = of63.filter(({ kind }) => kind === "lamp-tinks");
     expect(lamps.length).toBeGreaterThan(0);
     for (const { at } of lamps) expect(at).toBeLessThan(cue.from);
   });

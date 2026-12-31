@@ -401,7 +401,8 @@ const FETCH = {
   CARRIES = { x: 40, up: 6, lifts: 28 } as const,
   /** Where along the room it stands as it turns, the box ahead of it; then right
    *  before the box, and before the bag. */
-  TURNS_AT = BOX_LAST.y + CARRIES.x / CM,
+  /** It comes and stands in the lane; the box goes down a little behind it. */
+  TURNS_AT = BENCH.lane + CARRIES.x / CM,
   BAG_SIDE = BAG.y,
   LIFTED = { upper: 84, fore: 100 },
   /** From behind: still on the box at its side as it turns. Before it, its paws
@@ -414,7 +415,7 @@ const boxGoesDown = (t: number) => {
     clears = BENCH.tall + 0.1;
   return {
     x: mix(NEAR_BENCH, BOX_LAST.x, ease(t, turns, round + 0.06)),
-    y: BOX_LAST.y,
+    y: mix(BENCH.lane, BOX_LAST.y, ease(t, turns, round + 0.06)),
     up: mix(
       mix(CARRIES.lifts / CM, clears, ease(t, turns - 0.05, turns + 0.1)),
       BENCH.tall,
@@ -506,7 +507,7 @@ const setsItThere: Motion = {
           ...{ anew: true, bag: undefined, facing: "up", mood: "normal" },
           at: floor(
             NEAR_BENCH,
-            mix(mix(TURNS_AT, BOX_LAST.y, comes), BAG_SIDE, aside),
+            mix(mix(TURNS_AT, BENCH.lane, comes), BAG_SIDE, aside),
           ),
           tail: TAILS.low,
           arms: [
