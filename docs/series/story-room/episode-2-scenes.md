@@ -741,3 +741,16 @@ Picture: `pictures/ep2-locked-scenes-ends.jpg`, cells counted from the top left.
 **Decided by the LEAD:** scene 9's last shot (10.3 to the end) is filmed again, the tail and its shadow only. Scenes 1,
 7, 8 and the rest of 9 stay locked. Pyranda's ear edge and Voltkit's band corner stay: they are the approved drawings.
 Don't raise those two again.
+
+## The one take: scenes 2–6, 11 and shot 52 (Dec 31, `a1d5b78df`, `ep2-ends`): yes, one open point
+
+- **Shot 9 and shot 61, every picture:** no dot, nothing blinks. 9: the star eyes go out once, 0.30–1.03, tail and light
+  whole. 61: the ears fold about their roots, no gap; the tail flame is whole in the frame.
+- **Tail ends at 3–4x** (shots 8, 14, 16, 20, 21, 24, 35, 52, 62, at 3–12 moments each): round, the flame on the middle, no
+  corner. Closed.
+- **Shot 35:** the tail lifts with the throw (8.8–9.2), its shadow shrinks, goes and comes back; the nut's flame starts
+  as a spark (6.97). **30, 31, 26, 36, 39:** heap, bag and nut, blast, falls: right.
+- **Tools:** blink and pop on 2–6 and 11. The top finds we looked at were blinks, mouths, cuts and quick props. Scenes 2–6
+  and 11 otherwise at two pictures a second, not every picture. Sound not judged.
+- **Open, shot 52 (scene 9, 10.35 to the end):** the LEAD ordered "the tail and its shadow"; only the tail's end is new. The
+  body's shadow still stops under the first part of the tail, the rest lies on the flour with nothing under it.
