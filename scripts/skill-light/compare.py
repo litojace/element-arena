@@ -5,7 +5,7 @@
   compare.py clip OUT.mp4 --part "Voltkit=<folder>[:first-last]@x,y,w,h" ...
 
 <folder> holds one film's frames for each strength, `{}` in its path standing
-for today, calm and rich. x,y,w,h is the part of the screen shown, in a phone's
+for today (off) and with light (on). x,y,w,h is the part of the screen shown, in a phone's
 own pixels.
 """
 import argparse
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-STRENGTHS = [("off", "TODAY"), ("calm", "A · CALM"), ("rich", "B · RICH")]
+STRENGTHS = [("off", "TODAY"), ("on", "WITH LIGHT")]
 FPS = 30
 PHONE = 844  # a film's width, in the phone's own pixels
 GAP = 8
@@ -24,6 +24,10 @@ NAME = 40
 ZOOM = 3
 CLIP_WIDTH = 640  # one side of a clip
 INK, CREAM = (24, 18, 16), (255, 246, 226)
+
+
+def across(width):
+    return len(STRENGTHS) * (width + GAP) - GAP
 
 
 def font(size):
@@ -64,11 +68,11 @@ def heads(page, width, titles=STRENGTHS):
 
 
 def still(out, rows):
-    """A row a court: three at real size above the same three enlarged."""
+    """A row a court: each at real size above the same enlarged."""
     rows = [parse(r) for r in rows]
     width = max(box[2] for *_, box in rows) * ZOOM
     high = [NAME + box[3] + GAP + box[3] * ZOOM + GAP for *_, box in rows]
-    page = Image.new("RGB", (3 * width + 2 * GAP, BAR + sum(high)), INK)
+    page = Image.new("RGB", (across(width), BAR + sum(high)), INK)
     heads(page, width)
     y = BAR
     for (title, folder, frame, box), h in zip(rows, high):
@@ -89,7 +93,7 @@ def clip(out, parts):
             first, last = (int(v) for v in span.split("-")) if span else (0, min(map(len, films)))
             zoom = CLIP_WIDTH / box[2]
             for f in range(first, last):
-                page = Image.new("RGB", (3 * CLIP_WIDTH + 2 * GAP, BAR + round(box[3] * zoom / 2) * 2), INK)
+                page = Image.new("RGB", (across(CLIP_WIDTH), BAR + round(box[3] * zoom / 2) * 2), INK)
                 heads(page, CLIP_WIDTH)
                 ImageDraw.Draw(page).text((12, BAR / 2), title, CREAM, font(20), anchor="lm")
                 for i, film in enumerate(films):

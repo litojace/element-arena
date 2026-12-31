@@ -35,7 +35,7 @@
  * through them all), and SCALE=1 draws at the screen's own size: many times
  * faster, for looking a kit over rather than showing it.
  *
- * DUMMY=890,440 stands the dummy elsewhere. LIGHT=calm|rich films skills with
+ * DUMMY=890,440 stands the dummy elsewhere. LIGHT=1 films skills with
  * their light (apps/client/src/skill-light). SEED=7 throws the same dice every
  * run, so two clips show the same fight, spark for spark.
  *
@@ -83,7 +83,7 @@ const WALKS: Record<string, readonly [number, number]> = {
 const START = (process.env.START ?? "640,470").split(",").map(Number);
 /** Where its dummy stands. */
 const DUMMY = (process.env.DUMMY ?? "940,430").split(",").map(Number);
-/** How strong the light of skills is; none: as the game has it. */
+/** Set: skills with their light. */
 const LIGHT = process.env.LIGHT;
 const SEED = Number(process.env.SEED) || 0;
 /** The court to film on, by id (COURT=frostbite-lake); the game's own if unset. */
@@ -137,7 +137,7 @@ test("ultimate clips", async ({ browser }) => {
   await page.addInitScript(
     ([light, seed]) => {
       try {
-        if (light) localStorage.setItem("ea-skill-light", light as string);
+        if (light) localStorage.setItem("ea-skill-light", "on");
       } catch {}
       let state = seed as number;
       if (state)

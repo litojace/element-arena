@@ -34,7 +34,12 @@ const FILES = [
     .filter((f) => f.endsWith(".ts"))
     .map((f) => `skill-fx/${f}`),
   // The light of their moves.
-  ...readdirSync(join(SRC, "skill-light")).map((f) => `skill-light/${f}`),
+  ...readdirSync(join(SRC, "skill-light"), {
+    recursive: true,
+    encoding: "utf8",
+  })
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => `skill-light/${f}`),
 ];
 const OWN_OBJECTS =
   /\.add\.(graphics|image|sprite|text|circle|rectangle|ellipse|particles|container|line|polygon|arc|star|triangle|zone)\s*\(|new\s+Phaser\./;

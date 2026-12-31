@@ -50,9 +50,9 @@ const MEASURE = !!process.env.EFFECT_BUDGET_MEASURE;
  * (docs/fashion-collections.md, "Legendary signature effects"). None by default: the kits alone.
  */
 const SKIN = process.env.EFFECT_BUDGET_SKIN ?? null;
-/** The light their moves are drawn with ("calm" or "rich",
- * apps/client/src/skill-light). None by default: as the game has them. */
-const LIGHT = process.env.EFFECT_BUDGET_LIGHT ?? null;
+/** Moves are drawn with their light (apps/client/src/skill-light), which the
+ * game has off. */
+const LIGHT = !!process.env.EFFECT_BUDGET_LIGHT;
 /** Only these champions, their ids by commas, while working on one. */
 const ONLY = process.env.EFFECT_BUDGET_CHAMPIONS?.split(",");
 const CHAMPIONS = (Object.keys(CHARACTERS) as CharacterId[]).filter(
@@ -96,7 +96,7 @@ async function instrument(page: Page) {
   await exposeBattleGame(page, "__perfGame");
   await page.addInitScript((light) => {
     localStorage.setItem("ea-perf", "1");
-    if (light) localStorage.setItem("ea-skill-light", light);
+    if (light) localStorage.setItem("ea-skill-light", "on");
     // The same particles every run (mulberry32).
     let seed = 0x5eed;
     Math.random = () => {

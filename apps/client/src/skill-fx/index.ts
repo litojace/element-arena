@@ -9,8 +9,8 @@
 import type { Ability, CharacterId } from "@arena/shared";
 import type Phaser from "phaser";
 import { mergeKits, type FxKit } from "../fx-kits";
-import { lit } from "../skill-light/lit";
-import type { ChampionFx, HitFx, Lasting, LastingFx, MoveFx } from "./move";
+import { lit, litLasting } from "../skill-light/lit";
+import type { ChampionFx, HitFx, Lasting, MoveFx } from "./move";
 import { astrabunFx } from "./astrabun";
 import { auralynxFx } from "./auralynx";
 import { cindrakeFx } from "./cindrake";
@@ -62,8 +62,10 @@ export const moveHits: Readonly<Record<string, HitFx>> = Object.fromEntries(
   MOVES.flatMap(([id, { hit }]) => (hit ? [[id, hit]] : [])),
 );
 
-const lastings: Readonly<Record<string, LastingFx>> = Object.fromEntries(
-  MOVES.flatMap(([id, { lasting }]) => (lasting ? [[id, lasting]] : [])),
+const lastings = litLasting(
+  Object.fromEntries(
+    MOVES.flatMap(([id, { lasting }]) => (lasting ? [[id, lasting]] : [])),
+  ),
 );
 /** Draws a move that lasts on its caster. False: it has no drawing of its own. */
 export function drawLasting(

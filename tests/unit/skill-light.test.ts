@@ -1,14 +1,19 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CHARACTERS, type Ability, type Zone } from "@arena/shared";
+import {
+  CHARACTERS,
+  type Ability,
+  type Projectile,
+  type Zone,
+} from "@arena/shared";
+import { CHAMPION_FX } from "../../apps/client/src/skill-fx";
+import { elementKit } from "../../apps/client/src/skill-effects";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { mergeKits, type Shot } from "../../apps/client/src/fx-kits";
-import { lit } from "../../apps/client/src/skill-light/lit";
-import {
-  MOVE_LIGHTS,
-  type Flash,
-} from "../../apps/client/src/skill-light/move-lights";
+import { lit, litLasting } from "../../apps/client/src/skill-light/lit";
+import { MOVE_LIGHTS } from "../../apps/client/src/skill-light/move-lights";
+import type { Flash } from "../../apps/client/src/skill-light/move-light";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
-import { setLightStrength } from "../../apps/client/src/skill-light/strength";
+import { setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { lightTones } from "../../apps/client/src/skill-light/tones";
 import { fakeScene } from "./ultimate-scene";
 
@@ -17,7 +22,7 @@ const MOVES = new Map<string, { ability: Ability; color: number }>(
     [basic, ...skills].map((ability) => [ability.id, { ability, color }]),
   ),
 );
-afterEach(() => setLightStrength(null));
+afterEach(() => setLightsOn(undefined));
 
 const FRAME = 1000 / 60;
 /**
@@ -44,6 +49,9 @@ function lightOf(id: string) {
           cast: { [id]: none },
           impact: { [id]: none },
           zone: { [id]: none },
+          projectile: { [id]: none },
+          channel: { [id]: none },
+          beam: { [id]: none },
         },
       ]),
     ),
@@ -54,8 +62,8 @@ function lightOf(id: string) {
     },
   };
 }
-/** Each frame's strongest light as `id`'s cast or impact plays. */
-function flashLight(id: string, moment: "cast" | "impact") {
+/** Each frame's strongest light as `id`'s cast, impact or beam plays. */
+function flashLight(id: string, moment: "cast" | "impact" | "beam") {
   const { kit, scene, ability, color, frame } = lightOf(id),
     frames: number[] = [],
     shot: Shot = (ms, draw) => {
@@ -63,7 +71,9 @@ function flashLight(id: string, moment: "cast" | "impact") {
         frames.push(frame(() => draw(Math.min(1, t / ms))));
     };
   if (moment === "cast") kit.cast[id](scene, ability, 100, 100, 0, color, shot);
-  else kit.impact[id](scene, ability, 100, 100, color, shot);
+  else if (moment === "impact")
+    kit.impact[id](scene, ability, 100, 100, color, shot);
+  else kit.beam[id](scene, ability, 100, 100, 500, 100, color, shot);
   return frames;
 }
 /** The same for a zone kept for `share` of its life, then let go. */
@@ -86,51 +96,101 @@ function zoneLight(id: string, share: number) {
   }
   return frames;
 }
+/** What the server keeps for a second and then lets go: a shot, a channel, a
+ * move that lasts. */
+function keptLight(id: string, moment: "projectile" | "channel" | "lasting") {
+  const { kit, scene, fx, g, ability, color, frame } = lightOf(id),
+    at = Object.assign(() => ({ x: 100, y: 100 }), { id: "me" }),
+    last = litLasting({ [id]: () => undefined })[id],
+    began = fx.time,
+    draw = (t: number) => {
+      if (moment === "channel")
+        kit.channel[id](g, ability, 100, 100, 0, color, t, at);
+      else if (moment === "lasting")
+        last(scene, {
+          ...{ id: "me", x: 100, y: 100, other: { x: 300, y: 100 } },
+          ...{ color, at },
+        });
+      else
+        kit.projectile[id](
+          g,
+          {
+            ...{ id: 7, x: 100 + t * 500, y: 100, ability, color },
+            remaining: ability.range - t * 500,
+          } as Projectile,
+          t,
+        );
+    },
+    frames: number[] = [];
+  for (let t = 0; t < 1.6; t += FRAME / 1000) {
+    fx.time = began + t * 1000;
+    frames.push(
+      frame(() => {
+        if (t < 1) draw(t);
+        drawLetGo(scene);
+      }),
+    );
+  }
+  return frames;
+}
 /** Every light there is, frame by frame. */
 const everyLight = () =>
-  Object.entries(MOVE_LIGHTS).flatMap(([id, l]) => {
-    const zones =
-      l.zone ||
-      l.strike ||
-      (l.glints && MOVES.get(id)!.ability.kind === "zone");
-    return [
-      ...(l.cast ? [[`${id} cast`, flashLight(id, "cast")] as const] : []),
-      ...(l.impact
-        ? [[`${id} impact`, flashLight(id, "impact")] as const]
-        : []),
-      ...(zones
-        ? [
-            [`${id} zone`, zoneLight(id, 1)] as const,
-            [`${id} zone cut short`, zoneLight(id, 0.6)] as const,
-          ]
-        : []),
-    ];
-  });
+  Object.entries(MOVE_LIGHTS).flatMap(([id, l]): [string, number[]][] => [
+    ...(["cast", "impact", "beam"] as const)
+      .filter((moment) => l[moment])
+      .map((moment): [string, number[]] => [
+        `${id} ${moment}`,
+        flashLight(id, moment),
+      ]),
+    ...(l.flight
+      ? [[`${id} flight`, keptLight(id, "projectile")] as [string, number[]]]
+      : []),
+    ...(["channel", "lasting"] as const)
+      .filter((moment) => l[moment])
+      .map((moment): [string, number[]] => [
+        `${id} ${moment}`,
+        keptLight(id, moment),
+      ]),
+    ...(l.zone || l.strike || l.glints
+      ? [1, 0.6].map((share): [string, number[]] => [
+          `${id} zone${share < 1 ? " cut short" : ""}`,
+          zoneLight(id, share),
+        ])
+      : []),
+  ]);
 
 describe("the light of moves", () => {
-  it("names only moves the game has", () => {
-    expect(Object.keys(MOVE_LIGHTS).filter((id) => !MOVES.has(id))).toEqual([]);
+  it("is on every move of every champion, and on nothing else", () => {
+    expect(Object.keys(MOVE_LIGHTS).sort()).toEqual([...MOVES.keys()].sort());
+  });
+
+  it("shines only at moments its move is drawn at", () => {
+    const own = Object.assign({}, ...Object.values(CHAMPION_FX)),
+      drawn = (id: string, moment: string) =>
+        !!own[id]?.[moment] || !!(elementKit as any)[moment]?.[id];
+    const never = Object.entries(MOVE_LIGHTS).flatMap(([id, l]) =>
+      [
+        ...(["cast", "impact", "beam", "channel", "lasting"] as const).filter(
+          (moment) => l[moment] && !drawn(id, moment),
+        ),
+        ...(l.flight && !drawn(id, "projectile") ? ["flight"] : []),
+        ...((l.zone || l.strike || l.glints) && !drawn(id, "zone")
+          ? ["zone"]
+          : []),
+      ].map((moment) => `${id} ${moment}`),
+    );
+    expect(never).toEqual([]);
   });
 
   it("is off unless asked for", () => {
     expect(flashLight("spark-dart", "impact")).toEqual([]);
-    setLightStrength("calm");
+    setLightsOn(true);
     expect(Math.max(...flashLight("spark-dart", "impact"))).toBeGreaterThan(0);
   });
 
-  it("is stronger when rich than when calm", () => {
-    const peak = (strength: string) => {
-      setLightStrength(strength);
-      return Math.max(...flashLight("static-lance", "impact"));
-    };
-    expect(peak("rich")).toBeGreaterThan(peak("calm"));
-  });
-
   it("comes and goes over a few frames, never a blink", () => {
-    setLightStrength("rich");
-    const lights = everyLight();
-    expect(lights.length).toBeGreaterThan(20);
-    for (const [name, frames] of lights) {
+    setLightsOn(true);
+    for (const [name, frames] of everyLight()) {
       const peak = Math.max(...frames),
         most = Math.max(
           ...frames.slice(1).map((now, i) => Math.abs(now - frames[i])),
