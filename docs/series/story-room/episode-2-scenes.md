@@ -638,3 +638,11 @@ The LEAD held both back for two things we passed: in 63 the arm is not seen on t
 ## Episode 1, the full film with the mended paw, `957e6214c`: no must
 
 18.9 to 19.87 s looked at at every picture; 19.0 to 20.5 s compared with the approved proof by a program: the same pictures, only encoded anew. The rest is the LEAD's measurement (only pictures 581 to 593 differ, the sound is the same), not ours. Not heard.
+
+## Scenes 10 round 6, 11 round 4 and 12 round 5, `8bed50de9`: no must
+
+A program compared each scene with its last round, picture by picture: apart from specks, only the hole in the beam (56, 57) and the arm at the counter's edge (62, 63) have changed. Those places looked at in the short clips and enlarged. Not heard.
+
+- **62 and 63:** the arm lies on the counter's top with its full thickness, comes out from behind the bread basket and goes over the edge in a round shoulder. It no longer starts at the edge.
+- **56 and 57:** the hole isn't seen from this side any more, and no longer reaches past the beam.
+- **55 and 63, could:** the hole is whole and inside the beam's side, but still pressed flat, as if it lay on the underside; with its two splinters it looks a little like a small bat. On a side that faces us it would be rounder. It is about 35 of 720 points wide and dark, so not worth a new take by itself.
