@@ -18,11 +18,14 @@ Drawn since, all in `proofs/pictures/`:
 - **What comes next** (31 Dec): scene 1 starts when episode 2 is locked, on the
   LEAD's word. Checks over the film as it stands: `check-far-legs` 499 looked at,
   0 over a tail; `check-breath` 311 rests, 0 not still; `check-flames` none that
-  does not burn upward. `check-ground` is being run at 3b036ed47d: run it again if
-  no result stands here. One check at a time beside other work: their pages die
-  for lack of memory. Then, for the scenes, the next part.
-- **To mend with their scenes:** shot 14, frame 15: Coilemur is 2.3 px off the
-  floor's line (`check-ground`). Mossloth running, at 5x: a soft dark smudge at
+  does not burn upward. `check-ground` 958 looks, one in 15 frames, off in 3: the shots
+  below. It counted nobody on the floor in 35, 38 and 56: look at those by eye.
+  One check at a time beside other work: their pages die for lack of memory. Then, for the scenes, the next part.
+- **To mend with their scenes:** Coilemur hovers for a moment in three shots
+  (`check-ground --every 3`, in hundredths of a champion's height, not pixels;
+  0.5 is allowed): shot 14 up to 2.3, frames 15, 18, 27; shot 57 up to 1.3,
+  frames 12, 15; shot 60 up to 1.8, frames 60, 72. Why is not looked into yet.
+  Mossloth running, at 5x: a soft dark smudge at
   the top of the near sleeve, where it fades into the shoulder and the moss's
   line (`props/back-piece.ts`) passes under it.
 - **Two rules from the owner for every scene** (30 Dec PT, through the LEAD):
