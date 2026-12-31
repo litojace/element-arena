@@ -2,40 +2,28 @@
 import type { Fighter, Snapshot } from "@arena/shared";
 import { briefingCast } from "./cast";
 import { bindGuide, briefingPage, type BriefingDetail } from "./page";
-import type { BriefingDesign } from "./panels";
 import { BriefingScene } from "./scene";
 import { briefingWords } from "./words";
-
-/** Which design is being looked at; none: today's page. */
-export const briefingDesign = () =>
-  (globalThis.localStorage?.getItem("ea-briefing") ??
-    null) as BriefingDesign | null;
 
 let shown: { key: string; scene: BriefingScene } | undefined;
 
 export function briefingMarkup(
   s: Snapshot,
   me: Fighter,
-  design: BriefingDesign,
   detail: BriefingDetail,
 ) {
-  return briefingPage(briefingWords(s, me), design, detail);
+  return briefingPage(briefingWords(s, me), detail);
 }
 /** Puts the pictures in the page, made once for this cast and screen. */
-export function showBriefingScene(
-  root: HTMLElement,
-  s: Snapshot,
-  me: Fighter,
-  design: BriefingDesign,
-) {
+export function showBriefingScene(root: HTMLElement, s: Snapshot, me: Fighter) {
   const slot = root.querySelector<HTMLElement>(".bf-scene");
   if (!slot) return;
   bindGuide(root);
   const cast = briefingCast(s, me);
-  const key = JSON.stringify([s.code, design, cast, innerWidth, innerHeight]);
+  const key = JSON.stringify([s.code, cast, innerWidth, innerHeight]);
   if (shown?.key !== key) {
     shown?.scene.close();
-    shown = { key, scene: new BriefingScene(s, cast, design) };
+    shown = { key, scene: new BriefingScene(s, cast) };
     slot.replaceChildren(shown.scene.element);
     void shown.scene.draw();
   } else if (shown.scene.element.parentElement !== slot)

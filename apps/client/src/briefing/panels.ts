@@ -1,12 +1,11 @@
-/** The pictures of each design, as a comic's page of panels. */
+/** A briefing's picture: both sides in their place, as a comic's panel. */
 import type { ComicActor, ComicPanel } from "../story/comic/comic-types";
-import { BACKDROPS, type ComicBackdrop } from "../story/comic/backdrops";
+import { BACKDROPS } from "../story/comic/backdrops";
 import type { Backdrop } from "../story/comic/backdrops/backdrop";
 import type { Place } from "./place";
 import type { BriefingCast, Foe } from "./cast";
-import { standRows, type LineUp, type Stretch } from "./line-up";
+import { standRows, WIDE, type LineUp, type Stretch } from "./line-up";
 
-export type BriefingDesign = "a" | "b";
 type Lens = Pick<LineUp, "shape" | "front" | "tall">;
 
 /** The eye line of a place that says nothing of its floor. */
@@ -51,7 +50,7 @@ const KEEPER_WIDE = 0.98;
 const CAPTAIN = 1.25;
 /** A captain stands this far ahead of its helpers, in its own heights:
  *  their faces are seen past it. */
-const AHEAD = 0.42;
+const AHEAD = 0.15;
 function foes(
   waves: Foe[][],
   place: Place,
@@ -70,8 +69,11 @@ function foes(
   const room = (at.to - at.from) * lens.shape * 100;
   const keeper = Math.min(
     most,
-    room / (KEEPER_WIDE * Math.max(1, waves[0]?.length ?? 1)),
+    room / (KEEPER_WIDE * Math.max(1, waves[0].length)),
   );
+  // The row was laid for figures of one size: what a big one takes beyond
+  // that, those after it move along by.
+  let along = 0;
   return waves
     .flatMap((wave, r) =>
       wave.map((f, i): ComicActor => {
@@ -80,6 +82,11 @@ function foes(
           f.big === "keeper"
             ? keeper
             : Math.min(most, spot.height * (f.big ? CAPTAIN : 1));
+        const more =
+          (f.big === "keeper" ? KEEPER_WIDE : WIDE) * height -
+          WIDE * spot.height;
+        const x = spot.x + (along + more / 2) / lens.shape;
+        along += more + (f.big === "captain" ? AHEAD * height : 0);
         return {
           who: f.who,
           pose: "idle",
@@ -87,84 +94,68 @@ function foes(
           ...(f.echo
             ? { echo: "dense" as const, mood: "focus" as const }
             : { light: 1 }),
-          spot: {
-            ...spot,
-            x:
-              spot.x -
-              (f.big === "captain" && waves.length > 1
-                ? (AHEAD * height) / lens.shape
-                : 0),
-            height,
-          },
+          spot: { ...spot, x, height },
         };
       }),
     )
     .reverse();
 }
 
-const settle = {
-  from: { x: 0, y: 0, zoom: 1.07 },
-  to: { x: 0, y: 0, zoom: 1 },
-  ms: 1800,
-};
-const panel = (
-  backdrop: ComicBackdrop,
-  width: number,
-  actors: ComicActor[],
-): ComicPanel => ({ backdrop, width, ms: 2000, camera: settle, actors });
-
-/** A: one wide picture `shape` wide over high; every wave comes in line,
- *  the last ones far off, over the button. */
-export function panelsA(cast: BriefingCast, place: Place, shape: number) {
-  const lens = { shape, front: 11, tall: 44 };
-  const keeper = cast.waves[0]?.[0]?.big === "keeper";
-  const captain = cast.waves[0]?.[0]?.big === "captain";
-  const party = cast.heroes.length > 1;
-  return [
-    panel(place.backdrop, 1, [
-      ...foes(
-        cast.waves,
-        place,
-        {
-          from: party ? 0.37 : 0.29,
-          to: keeper ? 0.62 : captain ? 0.84 : 0.97,
-        },
-        { ...lens, tall: 34 },
-        58,
-      ),
-      ...heroes(cast, place, { from: 0.03, to: party ? 0.35 : 0.26 }, lens),
-    ]),
-  ];
+/** What the page lays over the picture's right, in percent of its size. */
+export interface Covered {
+  /** Where the goals and the buttons begin, from the left. */
+  from: number;
+  /** The goals' foot and the buttons' top, from the picture's foot. */
+  goals: number;
+  buttons: number;
+}
+/** Air between a figure and what is over it, percent of the height. */
+const AIR = 1.5;
+/** Whether nothing on the page covers `actor`. */
+function clear({ spot }: ComicActor, over: Covered, shape: number) {
+  if (spot.x + (WIDE * spot.height) / shape / 2 <= over.from) return true;
+  return (
+    spot.bottom >= over.buttons && spot.bottom + spot.height + AIR <= over.goals
+  );
 }
 
-/** B's two panels: how much of the page's width each takes. */
-export const widthsB = ({ heroes }: BriefingCast) =>
-  heroes.length > 1 ? [1, 1] : [3, 4];
-/** B: you close up, then who is first to come. `shapes`: each panel's. */
-export const panelsB = (
+/** The front row's feet, percent of the height, where no button is higher. */
+const FRONT = 11;
+const FOES_TALL = 34;
+const FOES_LEAST = 14;
+
+/** One picture `shape` wide over high: you, and every wave in line, as tall
+ *  as they can stand whole beside what the page says. */
+export function briefingPanel(
   cast: BriefingCast,
   place: Place,
-  shapes: readonly number[],
-) => [
-  panel(
-    place.backdrop,
-    widthsB(cast)[0],
-    heroes(
-      cast,
-      place,
-      { from: 0.05, to: 0.95 },
-      { shape: shapes[0], front: 8, tall: 74 },
-    ),
-  ),
-  panel(
-    place.backdrop,
-    widthsB(cast)[1],
-    foes(
-      cast.waves.slice(0, 1),
-      place,
-      { from: 0.05, to: 0.95 },
-      { shape: shapes[1], front: 8, tall: 74 },
-      86,
-    ),
-  ),
-];
+  shape: number,
+  over: Covered,
+): ComicPanel {
+  const front = Math.min(place.back, Math.max(FRONT, over.buttons + AIR));
+  const lens = { shape, front, tall: 44 };
+  const first = cast.waves[0]?.[0]?.big;
+  const party = cast.heroes.length > 1;
+  const at = {
+    from: party ? 0.37 : 0.29,
+    to: first === "keeper" ? over.from / 100 - 0.02 : 0.97,
+  };
+  const sent = (tall: number) =>
+    foes(cast.waves, place, at, { ...lens, tall }, 58);
+  let coming = sent(FOES_TALL);
+  for (
+    let tall = FOES_TALL - 1;
+    tall >= FOES_LEAST && !coming.every((foe) => clear(foe, over, shape));
+    tall--
+  )
+    coming = sent(tall);
+  return {
+    backdrop: place.backdrop,
+    width: 1,
+    ms: 2000,
+    actors: [
+      ...coming,
+      ...heroes(cast, place, { from: 0.03, to: party ? 0.35 : 0.26 }, lens),
+    ],
+  };
+}

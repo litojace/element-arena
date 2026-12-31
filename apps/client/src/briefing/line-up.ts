@@ -26,7 +26,7 @@ export interface LineUp {
 }
 
 /** A figure's width over its height, ears and gear counted in. */
-const WIDE = 0.86;
+export const WIDE = 0.86;
 /** How far each row is behind the one before, percent of the height. */
 const STEP = 6.5;
 /** Neighbours in a row stand this near, in shares of their width. */
@@ -61,8 +61,11 @@ export function standRows(
   const long = middles[last].at(-1)! + (WIDE * scale[last]) / 2;
   const room = (stretch.to - stretch.from) * shape * 100;
   const height = Math.min(tall, room / long);
+  // They come from the right: the nearest stands at its stretch's start.
   const start =
-    ((stretch.from + stretch.to) / 2) * shape * 100 - (long * height) / 2;
+    back === "right"
+      ? stretch.from * shape * 100
+      : ((stretch.from + stretch.to) / 2) * shape * 100 - (long * height) / 2;
   return middles.map((row, r) => {
     const spots = row.map((m) => ({
       x: (start + (back === "right" ? m : long - m) * height) / shape,

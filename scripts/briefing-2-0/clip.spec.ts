@@ -1,6 +1,6 @@
 /**
- * A clip of each design opening, standing and leaving on its gold button:
- * DESIGN=a|b, OUT=<folder>, CLIP=wave (none: no clip). Frames and their times come from the
+ * A clip of a briefing opening, standing and leaving on its gold button:
+ * OUT=<folder>, CLIP=wave (none: no clip). Frames and their times come from the
  * page itself; frames.txt is ffmpeg's list (-f concat).
  */
 import { test } from "@playwright/test";
@@ -9,22 +9,15 @@ import { resolve } from "node:path";
 import { BRIEFINGS, openBriefing } from "./briefings";
 
 const OUT = resolve(process.env.OUT ?? "briefing-2-0-shots");
-const design = process.env.DESIGN ?? "a";
 const name = process.env.CLIP;
 const SIZE = { name: "844x390", width: 844, height: 390, phone: true };
 
 if (name)
-  test(`${name} ${design} clip`, async ({ browser }) => {
-    const dir = `${OUT}/clip-${name}-${design}`;
+  test(`${name} clip`, async ({ browser }) => {
+    const dir = `${OUT}/clip-${name}`;
     mkdirSync(dir, { recursive: true });
     const briefing = BRIEFINGS.find((b) => b.name === name)!;
-    const { page } = await openBriefing(browser, briefing, SIZE, "vi", {
-      ready: (page) =>
-        page.addInitScript(
-          (id) => localStorage.setItem("ea-briefing", id),
-          design,
-        ),
-    });
+    const { page } = await openBriefing(browser, briefing, SIZE, "vi");
     await page.locator(".bf-comic.is-drawn").waitFor({ timeout: 60_000 });
     const phase = (change: object) =>
       page.evaluate((change) => {
@@ -65,6 +58,6 @@ if (name)
         )
         .join("\n"),
     );
-    console.log(name, design, frames.length, "frames");
+    console.log(name, frames.length, "frames");
     await page.close();
   });

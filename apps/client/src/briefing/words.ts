@@ -1,6 +1,6 @@
 /**
  * What a briefing says, short: where it is, why, what comes, what wins and
- * its stars. Both designs draw the same words.
+ * its stars.
  */
 import type { Fighter, Snapshot } from "@arena/shared";
 import {
@@ -12,7 +12,7 @@ import type { StoryStage } from "../../../../packages/shared/src/story/types";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import { t, translated } from "../i18n";
 import { bossBriefing } from "../raid-briefing";
-import { bossName, raidBossTitle } from "../raid-words";
+import { bossName, raidBossTitle, traitName } from "../raid-words";
 import { ascendantOf, floorName, zoneOf } from "../spire-climb";
 import { challengeFloor } from "../spire/weekly/briefing";
 import { challengeOf } from "../spire/weekly/challenge";
@@ -92,9 +92,19 @@ function stageWords(s: Snapshot, me: Fighter, stage: StoryStage) {
   };
 }
 
-function climbWords(
-  spire: NonNullable<NonNullable<Snapshot["raid"]>["spire"]>,
-): BriefingWords {
+type Climb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
+
+/** What this climb gives after a floor (or, catching up, before it). */
+const blessingLine = ({ catchUp }: Climb) =>
+  catchUp
+    ? t("spire.brief.catchUp", {
+        picks: t("spire.brief.catchUpPicks", { n: catchUp.of }),
+      })
+    : t("spire.brief.blessingAfter", {
+        blessing: t("spire.brief.blessingWord"),
+      });
+
+function climbWords(spire: Climb): BriefingWords {
   const challenge = challengeOf(spire);
   const own = SPIRE_FLOORS[spire.floor];
   const floor = challenge ? challengeFloor(challenge, own) : own;
@@ -111,19 +121,28 @@ function climbWords(
     why: challenge ? weeklyRuleLine(challenge.rule) : "",
     aim: boss ? spireBossReads(zoneOf(floor)) : t("story.hud.beat"),
     told: boss,
-    notes: floor?.elite
-      ? [captainLine(spireEliteName(floor.elite), floor.elite.mechanic)]
-      : [],
+    notes: [
+      ...(floor?.elite
+        ? [captainLine(spireEliteName(floor.elite), floor.elite.mechanic)]
+        : []),
+      ...(boss || challenge ? [] : [blessingLine(spire)]),
+    ],
     stars: [],
     waves: floor?.kind === "wave" ? floor.waves.map((w) => w.length) : [],
   };
 }
 
-/** An ordinary raid's: its boss, and how to beat it. */
+/** An ordinary raid's: its boss, with the run's trait ("Ancient Cragmuff"),
+ *  and how to beat it. */
 function raidWords(r: NonNullable<Snapshot["raid"]>): BriefingWords {
   return {
     kicker: t("raid.brief.kicker"),
-    title: raidBossTitle(r),
+    title: r.trait
+      ? t("raid.brief.name", {
+          trait: traitName(r.trait),
+          boss: raidBossTitle(r),
+        })
+      : raidBossTitle(r),
     why: "",
     aim: bossBriefing(r.boss, r.partySize === 1).goal,
     told: true,

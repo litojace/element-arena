@@ -1,7 +1,6 @@
 /* A fight's briefing (briefing/page.ts): the place with both sides in it,
-   and few words. A: one wide picture, words over it. B: a comic page, a
-   panel for each side, the words on its black. Words that are only read
-   stand bare; gold is the button; an Echo's marks are its violet. */
+   and few words over it. Words that are only read stand bare; gold is the
+   button; an Echo's marks are its violet. */
 :root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf {
   position: fixed;
   inset: 0;
@@ -9,7 +8,7 @@
   --l: max(20px, var(--safe-left, 0px));
   --r: max(20px, var(--safe-right, 0px));
   --t: max(14px, var(--safe-top, 0px));
-  --b: max(12px, var(--safe-bottom, 0px));
+  --b: max(8px, var(--safe-bottom, 0px));
   max-width: none;
   width: auto;
   background: var(--ink);
@@ -44,16 +43,19 @@
   opacity: 0;
   transition: opacity 260ms ease-out;
 }
-:root[data-ui="poster"] .bf-comic.is-placed > .sc-panel:not(.bf-cast),
+:root[data-ui="poster"] .bf-comic.is-placed > .bf-place,
 :root[data-ui="poster"] .bf-comic.is-drawn > .sc-panel {
   opacity: 1;
 }
-:root[data-ui="poster"]
-  :is(#arena-overlay, .bf-leaving)
-  .bf-comic.is-a
-  .sc-panel {
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf-comic .sc-panel {
   border: 0;
   outline: 0;
+}
+:root[data-ui="poster"] .bf-comic > .sc-panel {
+  grid-area: 1 / 1;
+}
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf-comic > .bf-cast {
+  background: none;
 }
 :root[data-ui="poster"] .bf-court {
   position: absolute;
@@ -158,7 +160,10 @@
   display: flex;
   gap: 10px;
 }
-:root[data-ui="poster"] .bf-foot .briefing-ready {
+:root[data-ui="poster"] .bf-foot .ui-actions {
+  display: contents;
+}
+:root[data-ui="poster"] .bf-foot :is(.briefing-ready, #raid-solo-start) {
   display: grid;
   flex: 1;
 }
@@ -166,7 +171,7 @@
   :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
   .bf
   .ui-btn {
-  min-height: 48px;
+  min-height: calc(46px * var(--bf, 1));
   font-size: calc(17px * var(--text-scale, 1) * var(--bf, 1));
   white-space: nowrap;
 }
@@ -201,6 +206,12 @@
   color: var(--paper);
   font: 700 calc(12.5px * var(--text-scale, 1) * var(--bf, 1)) / 1.35
     var(--font-body);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .bf-meta
+  .rc-meta {
+  display: block;
 }
 /* The guide: the steps and rules over the page, on its ink. */
 :root[data-ui="poster"] #arena-overlay .bf .bf-guide:not([hidden]) {
@@ -246,18 +257,17 @@
   min-height: 0;
   overflow-y: auto;
 }
-/* ── A ── */
-:root[data-ui="poster"] .bf.is-a .bf-head {
+:root[data-ui="poster"] .bf .bf-head {
   position: absolute;
   left: var(--l);
   right: 40%;
   top: var(--t);
   text-shadow: var(--bare-word-halo);
 }
-:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf.is-a .bf-why {
+:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-why {
   margin-top: 6px;
 }
-:root[data-ui="poster"] .bf.is-a .bf-goal {
+:root[data-ui="poster"] .bf .bf-goal {
   position: absolute;
   top: var(--t);
   right: var(--r);
@@ -265,58 +275,13 @@
   padding: 13px 15px;
   background: var(--ink);
 }
-:root[data-ui="poster"] .bf.is-a .bf-foot {
+:root[data-ui="poster"] .bf .bf-foot {
   position: absolute;
   right: var(--r);
   bottom: var(--b);
   width: 35%;
 }
 
-/* ── B ── */
-:root[data-ui="poster"] .bf.is-b {
-  display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 66fr) minmax(0, 34fr);
-  gap: 10px 16px;
-  padding: var(--t) var(--r) var(--b) var(--l);
-}
-:root[data-ui="poster"] .bf.is-b .bf-head {
-  display: flex;
-  flex-wrap: wrap;
-  grid-area: 1 / 1 / 2 / 3;
-  align-items: baseline;
-  gap: 0 14px;
-}
-:root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf.is-b .bf-title {
-  margin: 0;
-  font-size: calc(28px * var(--text-scale, 1) * var(--bf, 1));
-}
-:root[data-ui="poster"] .bf.is-b .bf-scene {
-  position: relative;
-  inset: auto;
-  grid-area: 2 / 1 / 4 / 2;
-}
-:root[data-ui="poster"]
-  :is(#arena-overlay, .bf-leaving)
-  .bf-comic.is-b.story-comic {
-  grid-template-rows: minmax(0, 1fr);
-  gap: 10px;
-}
-:root[data-ui="poster"]
-  :is(#arena-overlay, .bf-leaving)
-  .bf-comic.is-b
-  .sc-panel {
-  border: 3px solid var(--paper);
-  outline: 0;
-}
-:root[data-ui="poster"] .bf.is-b .bf-words {
-  display: grid;
-  grid-area: 2 / 2;
-  gap: 10px;
-  align-content: center;
-}
-:root[data-ui="poster"] .bf.is-b .bf-foot {
-  grid-area: 3 / 2;
-}
 /* A small phone: one line for the title, less room round the goals. */
 @media (max-width: 740px) {
   :root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-title {
@@ -331,7 +296,7 @@
   :root[data-ui="poster"] .bf-goal {
     gap: 7px;
   }
-  :root[data-ui="poster"] .bf.is-a .bf-goal {
+  :root[data-ui="poster"] .bf .bf-goal {
     padding: 10px 12px;
   }
   :root[data-ui="poster"]
@@ -360,7 +325,7 @@
 /* A big screen reads from further off. */
 @media (min-width: 1000px) and (min-height: 600px) {
   :root[data-ui="poster"] .bf {
-    --bf: 1.5;
+    --bf: 1.75;
   }
   :root[data-ui="poster"] .bf-goal {
     gap: 14px;

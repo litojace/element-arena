@@ -31,7 +31,6 @@ import { menuIcon } from "./menu-icons";
 import { actions as uiActions, button as uiButton } from "./ui/components";
 import { fillReadyButton, readyButton, type ArenaLoad } from "./briefing-ready";
 import {
-  briefingDesign,
   briefingMarkup,
   closeBriefingScene,
   showBriefingScene,
@@ -60,14 +59,12 @@ import {
   RAID_PINGS,
   isRaider,
   type RaidPingKind,
-  type RaidState,
   type RaidProgress,
 } from "../../../packages/shared/src/raid";
 import { t } from "./i18n";
 import {
   attackName,
   attackTip,
-  raidBossTitle,
   raidChapterLine,
   raidPerk,
   raidPing,
@@ -126,17 +123,6 @@ function paintBattleHud(hud: HTMLElement, state: Snapshot, me: Fighter) {
   if (showsFloorHud(state)) paintFloorHud(hud, state);
   else if (paintRaidHud(hud, raidHudView(state, me))) watchCallout(hud);
 }
-/**
- * The boss's name over its briefing, with the run's trait ("Ancient
- * Cragmuff"). A story stage's Keeper has none, but in an Encore.
- */
-const briefingTitle = (r: RaidState) =>
-  r.trait
-    ? t("raid.brief.name", {
-        trait: traitName(r.trait),
-        boss: raidBossTitle(r),
-      })
-    : raidBossTitle(r);
 /** The briefing's closed notes: the trait, each fighter's trick, the signals. */
 function briefingExtra(s: Snapshot, myId: string, signals: string) {
   const { trait, partySize } = s.raid!;
@@ -240,8 +226,7 @@ export function renderRaidUI(
   if (state.phase === "briefing" && arena?.auto) {
     // A solo start, its tips already read in the start's confirm: only the
     // arena loading, then straight into the fight.
-    title = spire ? spire.title : briefingTitle(r);
-    body = `<p class="rc-solo-start">${escape(t("raid.brief.soloStart"))}</p>`;
+    note = `<p class="ui-note">${escape(t("raid.brief.soloStart"))}</p>`;
     actions = uiActions(
       uiButton(
         arena.loading
@@ -254,7 +239,6 @@ export function renderRaidUI(
     );
   } else if (spire) ({ title, body, note, actions } = spire);
   else if (state.phase === "briefing") {
-    title = briefingTitle(r);
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");
@@ -291,8 +275,7 @@ export function renderRaidUI(
   // The briefing uses the hub's shared panel, tags and buttons (UI remodel
   // step 5); the rites, countdown and pause keep the match's own card.
   const shared = state.phase === "briefing";
-  const design = shared && !arena?.auto ? briefingDesign() : null;
-  if (!design) closeBriefingScene();
+  if (!shared) closeBriefingScene();
   // The rites take the whole screen, as the countdown does
   // (screens/raid-rites.css); so do the Spire's blessings (spire-ui.ts).
   const rites =
@@ -314,20 +297,19 @@ export function renderRaidUI(
     overlay,
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
-      : design
-        ? briefingMarkup(state, me, design, {
-            // A story floor's page says all its card does.
+      : shared
+        ? briefingMarkup(state, me, {
+            // A story floor's page says all there is.
             guide: state.story && r.spire ? "" : body,
             note,
+            ready: actions,
           })
-        : shared
-          ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : state.raid?.spire?.set ? " is-challenge" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${note}${actions}</footer></div>`
-          : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}">${kicker ? `<span class="eyebrow">${escape(kicker)}</span>` : ""}<h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
+        : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}">${kicker ? `<span class="eyebrow">${escape(kicker)}</span>` : ""}<h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.
     `raid:${state.phase}`,
   );
-  if (design) showBriefingScene(overlay, state, me, design);
+  if (shared) showBriefingScene(overlay, state, me);
   overlay.dataset.raidPhase = state.phase;
   const card = overlay.querySelector<HTMLElement>(
     ".raid-overlay, .rc-card, .rites-screen",
