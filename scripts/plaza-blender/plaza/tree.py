@@ -11,37 +11,37 @@ from kinds import LITTLE, THING
 from plants.grove import fruits
 from plants.species import HABITS, Tree
 
+from . import crowns
 from . import palette as P
 from .cutting import above, below
 from .seam import BACK, HOLD, OVER, join
 
-# The game knows two trunks (hub-art/gfx.ts tree()): 1 is under cherries and
-# limes, 0 under the rest. Crowns that share one share its bark and its bend.
-BARE = dict(fork=0.40, lean=0.0)
-STEMS = {"0": dataclasses.replace(HABITS["oak"], **BARE), "1": dataclasses.replace(HABITS["cherry"], **BARE)}
-CROWNS = {"cherry": ("cherry", "1"), "lime": ("cherry", "1"), "autumn": ("oak", "0"), "green": ("oak", "0"), "mint": ("oak", "0"), "deep": ("fruit", "0")}
+# The game knows three trunks (hub-art/gfx.ts tree()): 1 is a birch's, under
+# limes, 2 a cherry's, 0 under the rest. Crowns that share one share its bark and its bend.
+STEMS = {"0": ("oak", 0.040), "1": ("birch", 0.030), "2": ("cherry", 0.036)}
+CROWNS = {   # which leaves, which crown, which stem
+    "green": ("oak", crowns.broad, "0"), "mint": ("oak", crowns.broad, "0"), "autumn": ("oak", crowns.broad, "0"),
+    "deep": ("fruit", crowns.round_, "0"), "lime": ("birch", crowns.slim, "1"), "cherry": ("cherry", crowns.spread, "2"),
+}
 WIDE, TALL = 1.02 / UNIT, 1.05 / UP   # a crown's px of width to the tree's size
 
 
-def lifted(crown):
-    """The same crown for eyes that look down on it: drawn in and up, or its
-    near half would hide the limbs and hang below its picture."""
-    def parts(r):
-        return [(x * 0.80, y * 0.72, 0.62 + (z - 0.42) * 0.70, a * 1.02, b * 1.02, c * 1.02) for x, y, z, a, b, c in crown(r)]
-    return parts
+def grown(stem, tall, seed, leaves="oak", crown=crowns.broad, greens="green"):
+    """The tree on this stem: the trunk goes by the stem and its height alone
+    (it leans one way or the other), the rest by the seed."""
+    bark, thick = STEMS[stem]
+    how = dataclasses.replace(HABITS[leaves], crown=crown, trunk=thick, bark=HABITS[bark].bark, twigs=430, fork=0.40, lean=0.13, limb=0.62,
+                              hand=1 if tall % 2 else -1, roots=5, light=(0.40, 0.34, 0.30))
+    return Tree(how, seed, P.GREENS[greens])
 
 
 def canopy(key):
     """`can:<leaves>:<width>:<seed>:<fruit color>`, its foot at the anchor."""
     _, kind, wide, seed, fruit = key.split(":")
-    look, stem = CROWNS[kind]
-    if fruit != "undefined":
-        look = "fruit"
+    leaves, crown, stem = CROWNS["deep" if fruit != "undefined" else kind]
     w = int(wide)
     tall = round(w * 58 / 150)
-    # What it bears and how it grows are its kind's; its trunk is the stem's.
-    how = dataclasses.replace(HABITS[look], crown=lifted(HABITS[look].crown), trunk=STEMS[stem].trunk, twigs=440, bark=STEMS[stem].bark, **BARE)
-    tree = Tree(how, int(seed) + len(kind) * 100, P.GREENS[kind])
+    tree = grown(stem, tall, int(seed) + len(kind) * 100, leaves, crown, kind)
     at, size = (0, BACK / DOWN, -(tall - HOLD) / UP), (w * WIDE, w * WIDE, w * TALL)
     # The picture reaches 12 px past the crown's width on each side.
     within((tree.wood[0], tree.leaves), (w / 2 + 10) / UNIT / size[0])
@@ -71,7 +71,7 @@ def trunk(key):
     _, tall, stem = key.split(":")
     tall = int(tall)
     w = tall * 150 / 58
-    tree = Tree(STEMS[stem], 1, P.GREENS["green"])
+    tree = grown(stem, tall, 1)
     size = (w * WIDE, w * WIDE, w * TALL)
     for i, mesh in enumerate(tree.wood):
         mesh = above(mesh, 0.0)

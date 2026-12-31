@@ -1,5 +1,6 @@
 """A lamp post of cast iron: a stepped foot, a fluted post and a lantern of
-warm glass. Its light by night is live (its `glow` in the manifest)."""
+pale glass, unlit by day. Its light by night is live (its `glow` in the
+manifest)."""
 import math
 
 import plazakit  # noqa: F401
@@ -33,7 +34,7 @@ def lamp_mesh():
     for side in (-1, 1):
         s.tube([(side * x / UNIT, -0.01, up / UP) for x, up in ((2.2, 62), (4.6, 62.8), (6.6, 65.4), (7.0, 69.6), (6.0, 74.5))], 0.0065, 7)
     # The lantern: panes that lean out, their bars, a hipped roof, a ball on it.
-    s.use(kit.hue("#ffe08f", second="#ffc65e", rough=0.3, mottle=0.10, grain=4, bump=0.0, worn=0, vary=0, glow=0.55))
+    s.use(kit.hue("#eef0ea", second="#d3dee6", rough=0.25, mottle=0.10, grain=4, bump=0.0, worn=0, vary=0, glow=0.10))
     round_((6.0, 79), (8.9, 104), (0.1, 104.2), flat=LANTERN)
     s.use(iron)
     for a in (-math.pi / 2, 0.06, math.pi - 0.06):

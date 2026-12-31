@@ -9,6 +9,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as map from "../../packages/shared/src/plaza";
+import { PLAZA_SCALE } from "../../apps/client/src/plaza/plaza-surround";
+import { houseShadows } from "../../apps/client/src/plaza/plaza-still-shadows";
 
 const work = process.argv[2];
 if (!work) throw new Error("layout.mts: say which work folder to write to");
@@ -21,6 +23,39 @@ const manifest = JSON.parse(
     "utf8",
   ),
 );
+
+/** A cherry's own trunks, beside the birch's it shares today. */
+const cherryTrunks = Object.fromEntries(
+  Object.entries(manifest.sprites)
+    .filter(([key]) => /^trunk:\d+:1$/.test(key))
+    .map(([key, box]) => [
+      key.replace(/1$/, "2"),
+      { ...(box as object), file: undefined },
+    ]),
+);
+
+/** The hurdles, painted by the scene itself today: each one's box, its
+ * first foot at the anchor (plaza-scene.ts drawHurdle). */
+const hurdles = Object.fromEntries(
+  map.PLAZA_HURDLE_SEGMENTS.map(([a, b], i) => {
+    const pad = 26,
+      tall = PLAZA_SCALE.hurdle,
+      x0 = Math.min(a.x, b.x) - pad,
+      y0 = Math.min(a.y, b.y) - tall - pad;
+    return [
+      `hurdle:${i}`,
+      {
+        w: Math.ceil(Math.max(a.x, b.x) + pad - x0),
+        h: Math.ceil(Math.max(a.y, b.y) + pad - y0),
+        ax: a.x - x0,
+        ay: a.y - y0,
+        across: [b.x - a.x, b.y - a.y],
+        tall,
+      },
+    ];
+  }),
+);
+
 mkdirSync(work, { recursive: true });
 writeFileSync(
   join(work, "layout.json"),
@@ -43,10 +78,13 @@ writeFileSync(
     benches: map.PLAZA_BENCHES,
     board: map.PLAZA_BOARD,
     floodlights: map.PLAZA_FLOODLIGHTS,
+    houseShadows: houseShadows(),
     // The map board is put together in the scene (plaza-scene.ts mapBoard);
     // its box is written there.
     sprites: {
       "map-board": { w: 168, h: 190, ax: 84, ay: 182 },
+      ...cherryTrunks,
+      ...hurdles,
       ...manifest.sprites,
     },
   }),

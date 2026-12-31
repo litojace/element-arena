@@ -3,7 +3,9 @@ itself in the box the game draws it in."""
 import plazakit  # noqa: F401
 import sand
 
-from . import bench, board, bush, flowers, fountain, ground, lamp, pads, paths, pond, rock, square, track, tree
+from . import bench, board, bush, flowers, fountain, ground, lamp, pads, paths, pine, pond, rock, square, track, tree
+from .house.build import house
+from .hurdle import hurdle
 from .where import Map
 
 
@@ -25,14 +27,18 @@ def the_ground(layout, window, step):
 
 # What builds each kind of sprite, by the first word of its key.
 BUILD = {
-    "can": tree.canopy, "trunk": tree.trunk, "bush": bush.bush, "rock": rock.rock, "lamp": lamp.lamp, "bench": bench.bench,
+    "can": tree.canopy, "trunk": tree.trunk, "bush": bush.bush, "rock": rock.rock, "pine": pine.pine, "lamp": lamp.lamp, "bench": bench.bench,
     "map-board": board.board, "fountain-basin": fountain.basin, "fountain-tiers": fountain.tiers,
 }
 
 
-def one_thing(key):
+def one_thing(key, layout):
     """A thing alone, its anchor at the origin."""
     kind = key.split(":")[0]
+    if kind == "house":   # its windows are where the game lights them
+        return house(key, layout["sprites"][key])
+    if kind == "hurdle":
+        return hurdle(layout["sprites"][key])
     if kind not in BUILD:
-        raise SystemExit(f"scene.py: nothing here builds the sprite {key!r}; known: {', '.join(sorted(BUILD))}")
+        raise SystemExit(f"scene.py: nothing here builds the sprite {key!r}; known: house, hurdle, {', '.join(sorted(BUILD))}")
     BUILD[kind](key)

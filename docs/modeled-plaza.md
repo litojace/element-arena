@@ -47,16 +47,40 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
 
 ## Greens
 
-- **A crown is a few uneven masses round a heart** (`plaza/leaves.py`), not a
-  ball of leaves: big light on top, shade between them, single leaves along
-  the rim and in drifts. Its seed gives each tree a shape of its own. It fills
-  its box down to the trunk: check that no sky shows between the two.
+- **A tree is grown** (`plants/`): a trunk that leans and forks, limbs that
+  reach for the parts of its crown, twigs, and sprays of single leaves that
+  let the sun through. `species.py` holds each kind's habit, so a new kind is
+  a row there. Never the same picture twice in one view.
+- **On the Plaza, masses first, leaves second** (`plaza/crowns.py`): we look
+  down on small trees, so each crown is three to six masses, lit on top and
+  dark underneath, with a gap or two that shows a limb. At a phone's size, in
+  one glance, it must say which tree it is and stand clear of the lawn. A bush
+  is dark at its foot and light on top.
+- **Crown and trunk are two pictures**, and the crown sways. They meet inside
+  the leaves (`plaza/seam.py`): look at them in motion, never apart. A trunk's
+  shape goes by its key alone, so every crown on it fits.
 - **The lawn is as bright as the one before it** (mean luminance 145 of 255).
   Blades shade one another, so the palette's greens are paler than they look
   in the picture. Its dark patches stay soft: a deep one reads as the shadow
   of something that isn't there.
 - **Far things pale with distance** (`fishing/air.py`, `DEPTHS`): the bank
-  keeps its color, the trees behind lose a third, the hills most.
+  and its first trees keep their color, those behind lose a sixth, the last
+  ones a third, the hills most.
+- **The pond's clouds are fog** (`cloud_strip.py`, `fishing/clouds.py`): the
+  story's soft clouds, a few great puffs on one level foot, their edges thin.
+  They are a strip that drifts, by day and by night. What lies below its
+  middle is behind the hills.
+
+## Stone, houses, the track
+
+- **Cobbles are laid big ones first**, smaller ones fitted between
+  (`plaza/cobbles.py`), once for the whole map: any window shows the same
+  stones. A few are missing along the edge, and grass comes up there.
+- **A house is built from its key** (`plaza/house/`): its colors, its width,
+  one window or two. Its windows and lantern stand where the game lights them
+  (`meta` in the manifest). Built things stay straight: the brush doesn't
+  wander (`wander=0` in `plaza/air.py`).
+- **A lamp's glass is pale and unlit**: its light is the game's, from dusk on.
 
 ## Judge it
 

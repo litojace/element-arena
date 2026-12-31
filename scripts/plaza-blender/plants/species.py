@@ -30,6 +30,9 @@ class Habit:
     sag: float = 0.12
     bark: tuple = ("#8d6a4d", "#5a4231")
     roots: int = 5
+    hand: int = 0          # which side it leans to: 0, its seed says
+    limb: float = 0.44     # how thick a limb is where it leaves the trunk, to the trunk
+    light: tuple = (0.50, 0.26, 0.0)   # its leaves' tone, how much lighter each part's top is, and the crown's own top
 
 
 def ring(r, many, out, high, size, flat):
@@ -73,8 +76,9 @@ def fruit_crown(r):
 
 def willow_crown(r):
     """A dome high up, from which its twigs hang."""
-    parts = [(r.uniform(-0.06, 0.06), 0, 0.84, 0.24, 0.22, 0.13)]
-    return parts + ring(r, 7, (0.28, 0.38), (0.62, 0.74), (0.14, 0.19), 0.62)
+    parts = [(r.uniform(-0.05, 0.05), 0, 0.88, 0.21, 0.19, 0.11)] + ring(r, 5, (0.17, 0.23), (0.76, 0.83), (0.12, 0.15), 0.62)
+    # Its strands hang in bundles, long and short, and part between them.
+    return parts + ring(r, 8, (0.31, 0.40), (0.50, 0.72), (0.055, 0.10), 0.95)
 
 
 def fir_crown(r):
@@ -93,7 +97,7 @@ def shrub_crown(r):
 
 
 HABITS = {
-    "willow": Habit(willow_crown, Leaf((0.034, 0.050), 56, 0.34, lean=0.40, slim=0.34, droop=2.2, flat=0.10), 0.042, fork=0.30, lean=0.08, twigs=300, down=-0.2, sag=0.2, bark=("#8f7a5c", "#5c4c38")),
+    "willow": Habit(willow_crown, Leaf((0.034, 0.050), 56, 0.34, lean=0.40, slim=0.34, droop=2.2, flat=0.10), 0.042, fork=0.30, lean=0.08, twigs=420, down=-0.1, sag=0.25, bark=("#8f7a5c", "#5c4c38")),
     "fir": Habit(fir_crown, Leaf((0.020, 0.032), 30, 0.105, lean=0.75, slim=0.20, droop=0.45, flat=0.55), 0.020, fork=0.97, lean=0.0, twigs=700, down=-0.4, sag=0.0, bark=("#7d5b43", "#4d382b"), roots=4),
     "shrub": Habit(shrub_crown, Leaf((0.075, 0.115), 18, 0.20, slim=0.50, flat=0.45), 0.030, fork=0.05, lean=0.0, twigs=105, down=-0.6, sag=0.05, roots=0),
     "oak": Habit(oak_crown, Leaf((0.030, 0.045), 26, 0.115), 0.040),
@@ -137,7 +141,7 @@ def trunk(bones, r, how, parts):
     """The trunk to its fork and a limb to the middle of each part; gives the
     number of the first point twigs may leave from, and the limbs' points with
     how thick each is at least (1 is the trunk)."""
-    way = r.choice((-1, 1)) * how.lean
+    way = (how.hand or r.choice((-1, 1))) * how.lean
     curve = lambda u: np.array([way * math.sin(u * 2.2) + 0.012 * math.sin(u * 9), 0.02 * math.sin(u * 5), u])
     here = bones.path(-1, [curve(u) for u in np.linspace(0, how.fork, 9)])
     trunk_points, limbs = list(range(len(bones.at))), []
@@ -151,7 +155,7 @@ def trunk(bones, r, how, parts):
         knee = a + (b - a) * (0.55, 0.55, 0.40) + r.normal(0, 0.012, 3)
         first = len(bones.at)
         bones.path(start, a * (1 - k) ** 2 + knee * 2 * k * (1 - k) + b * k ** 2)
-        limbs += [(first + i, 0.44 - 0.28 * i / 6) for i in range(7)]
+        limbs += [(first + i, how.limb * (1 - 0.64 * i / 6)) for i in range(7)]
     return here, np.array(limbs)
 
 
@@ -159,6 +163,8 @@ def ends(r, parts, how):
     """Where twigs end: over the sides of every part that no other part
     covers, more of them on top; how each looks out, and how light it is."""
     at, out, tone = [], [], []
+    base, top, high = how.light
+    low, tall = (parts[:, 2] - parts[:, 5]).min(), (parts[:, 2] + parts[:, 5]).max()
     for i, p in enumerate(parts):
         middle, half = p[:3], p[3:]
         n = int(how.twigs * 4 * math.pi * half[0] * half[1])
@@ -174,7 +180,7 @@ def ends(r, parts, how):
         out.append(foliage.unit(way[free] / half * half.mean() + (0, 0, 0.25)))
         # A part, a drift in it, and up is lighter: each tree has several greens.
         own = r.uniform(-0.12, 0.12)
-        tone.append(0.50 + own + 0.26 * way[free][:, 2] + 0.10 * np.sin(q[free] @ (31.0, 17.0, 23.0) + i))
+        tone.append(base + own + top * way[free][:, 2] + high * ((q[free][:, 2] - low) / (tall - low) - 0.5) + 0.10 * np.sin(q[free] @ (31.0, 17.0, 23.0) + i))
     return np.concatenate(at), np.concatenate(out), np.concatenate(tone)
 
 

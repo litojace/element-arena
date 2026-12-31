@@ -1,4 +1,17 @@
 """The Plaza's colors: one place, so the grass by the pond is the grass by the square."""
+import plazakit  # noqa: F401
+import numpy as np
+from noise import mix, rgb
+
+
+def to_hex(c):
+    return "#" + "".join(f"{round(float(v) * 255):02x}" for v in np.clip(c, 0, 1))
+
+
+def between(a, b, t):
+    """The color `t` of the way from one to another."""
+    return to_hex(mix(rgb(a), rgb(b), t))
+
 
 # Paler than the lawn looks: blades shade one another, and the picture comes
 # out as bright as the lawn painted before it.
@@ -8,8 +21,8 @@ SOIL = "#7d6a44"
 MOWN_DARK, MOWN_LIT = "#72ad4c", "#92c65c"
 
 # Sand between the stones, and the paths' own stones.
-SAND, SAND_DEEP = "#c4b28e", "#ab986f"
-COBBLES = ("#d8cfbc", "#cbc3b1", "#dfd6c4", "#bfb9ae", "#d4c9b0", "#c9bca2")
+SAND, SAND_DEEP = "#c9b996", "#b5a37c"
+COBBLES = ("#d6ccb8", "#cfc6b3", "#dcd2bf", "#c9c2b4", "#d4c9b2", "#cec2ac")
 
 # Paler and grayer than Voltkit and Mossloth, the two champions closest to it
 # (plaza-look/stand_out.py).
@@ -24,6 +37,8 @@ BRASS = "#c79a4a"
 ELEMENTS = ("#ffd84a", "#ff7a45", "#4fb3ff", "#7fe7ff", "#fff1a8", "#c47dff", "#c8955a", "#8a6bff")
 
 RUBBER, RUBBER_DEEP = "#cc654d", "#b85741"
+RUBBER_RUN = "#d67760"   # where feet run
+START_DARK = "#33303a"
 # The track's edge, and the quieter lines between its lanes.
 LINE, LANE = "#f3e6d8", "#e6ae98"
 CONCRETE = "#cfcabc"
@@ -33,14 +48,15 @@ MOSS = "#7f9a4c"
 # What grows, leaf by leaf (plants/): paler than it looks, for leaves shade
 # one another. Shade, body, light.
 GREENS = {
-    "green": ("#80bd5b", "#a9da69", "#dcf490"),
-    "deep": ("#74b75f", "#98cd66", "#cbea82"),
+    "green": ("#4f9d57", "#8fcb5c", "#e2f58c"),
+    "deep": ("#3f8f55", "#7fbf58", "#d3ee7e"),
     "fir": ("#4f9468", "#72b178", "#a5d28b"),
-    "lime": ("#9cc652", "#bddb62", "#e6f198"),
+    "lime": ("#7fb84c", "#bfe063", "#f4f9a4"),
     "willow": ("#a3cf78", "#c1e088", "#e4f3aa"),
-    "mint": ("#7ccda6", "#a6e6c0", "#dbf9da"),
-    "autumn": ("#ffa04c", "#ffc261", "#ffe89c"),
-    "cherry": ("#ffb6d3", "#ffd6e7", "#fff6fa"),
+    "mint": ("#3f9f86", "#86d6b0", "#dcfbdc"),
+    "autumn": ("#f08a3c", "#ffc05c", "#ffeca4"),
+    "blossom": ("#ff9fb0", "#ffc6cc", "#fff1ec"),   # a cherry by the pond, where the sky's blue is on it
+    "cherry": ("#ff94b8", "#ffbcd2", "#ffeef3"),
 }
 BARK, BARK_DARK, BIRCH = "#a5744c", "#573722", "#e3dccd"
 IRON, IRON_LIT = "#4a4e6e", "#6d7399"

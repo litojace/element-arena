@@ -1,9 +1,7 @@
-"""Stones laid in the Plaza's ground: cut pavers with worn edges, and rounded
-ones fitted together. A stone's outline is given in the game's px."""
+"""A stone laid in the Plaza's ground, its edges worn. Its outline is given in the game's px."""
 import plazakit  # noqa: F401
 import numpy as np
 from game_view import UP, place
-from scipy.spatial import Voronoi
 
 
 def lay(shape, ring, up, *, edge=2.2, worn=1.3, tilt=(0.0, 0.0), deep=5.0, dome=0.0):
@@ -30,24 +28,3 @@ def rounded(ring, cut=0.24):
     """An outline with each corner cut off."""
     nxt = np.roll(ring, -1, 0)
     return np.stack([ring * (1 - cut) + nxt * cut, ring * cut + nxt * (1 - cut)], 1).reshape(-1, 2)
-
-
-def fitted(window, size, seed, keep, jitter=0.30):
-    """Outlines of stones that fit together, wider than deep, over a window:
-    those whose middle `keep(x, y)` likes."""
-    r = np.random.default_rng(seed)
-    x0, x1, y0, y1 = window
-    deep = size * 0.74
-    spots = [(x + (j % 2) * size / 2 + r.uniform(-jitter, jitter) * size, y + r.uniform(-jitter, jitter) * deep)
-             for j, y in enumerate(np.arange(y0 - deep, y1 + deep, deep)) for x in np.arange(x0 - size, x1 + size, size)]
-    spots = np.array(spots)
-    cells = Voronoi(spots)
-    good = keep(spots[:, 0], spots[:, 1])
-    for k in np.nonzero(good)[0]:
-        corners = cells.regions[cells.point_region[k]]
-        if -1 in corners or len(corners) < 3:
-            continue
-        ring = cells.vertices[corners]
-        if np.abs(ring - spots[k]).max() > size * 1.6:
-            continue
-        yield ring

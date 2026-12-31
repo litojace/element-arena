@@ -1,0 +1,61 @@
+diff --git a/apps/client/src/hub-art/gfx.ts b/apps/client/src/hub-art/gfx.ts
+index ac224182..7ff38314 100644
+--- a/apps/client/src/hub-art/gfx.ts
++++ b/apps/client/src/hub-art/gfx.ts
+@@ -103,6 +103,11 @@ const GFX = (() => {
+    * Make these keys from their painted pictures from now on. A key already
+    * built keeps what it has until the cache is released.
+    */
++  /** A picture only the painters make (a hurdle), or null before it loads. */
++  function paintedSprite(k: string): Sprite | null {
++    const make = painted.get(k);
++    return make ? memo(k, make) : null;
++  }
+   function usePainted(makers: ReadonlyMap<string, () => Sprite>) {
+     for (const [k, make] of makers) painted.set(k, make);
+   }
+@@ -389,8 +394,9 @@ const GFX = (() => {
+       ),
+     );
+   }
+-  function trunk(h: number, birch: number) {
+-    return memo(`trunk:${h}:${birch}`, () =>
++  function trunk(h: number, bark: number) {
++    const birch = bark === 1;
++    return memo(`trunk:${h}:${bark}`, () =>
+       sprite(60, h + 16, 30, h + 6, (g: CanvasRenderingContext2D) => {
+         const c = birch ? "#efe9dc" : "#9a6436",
+           d = birch ? "#b9b0a0" : "#5e3a1f";
+@@ -487,7 +493,7 @@ const GFX = (() => {
+       round: ["green", 0],
+       mint: ["mint", 0],
+       autumn: ["autumn", 0],
+-      cherry: ["cherry", 1],
++      cherry: ["cherry", 2],
+       apple: ["green", 0, "#e8413a"],
+       orange: ["deep", 0, "#ffa31a"],
+       lime: ["lime", 1],
+@@ -2386,6 +2392,7 @@ const GFX = (() => {
+     treeShadow,
+     release,
+     usePainted,
++    paintedSprite,
+     cached,
+     ball,
+     tree,
+diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
+index 6d54bd8f..84306e2c 100644
+--- a/apps/client/src/plaza/plaza-scene.ts
++++ b/apps/client/src/plaza/plaza-scene.ts
+@@ -3846,6 +3846,11 @@ export function openPlaza(options: PlazaScreenOptions) {
+   function drawHurdle(g: CanvasRenderingContext2D, i: number) {
+     const seg = HSEG[i];
+     const [p0, p1] = seg;
++    const made = GFX.paintedSprite(`hurdle:${i}`);
++    if (made) {
++      GFX.blit(g, made, p0.x, p0.y);
++      return;
++    }
+     let pic = hurdlePics.get(i);
+     if (!pic) {
+       const pad = 12,

@@ -18,13 +18,13 @@ from .view import WIDE, on_lawn
 TREES = (
     # the near corner on the left: an oak, birches behind it, a cherry over the water
     (70, 14, "oak", "green", 262, 0), (-40, 34, "fir", "fir", 250, 1), (232, 40, "fir", "fir", 214, 2), (300, 30, "birch", "lime", 226, 0),
-    (362, 24, "birch", "lime", 188, 4), (455, 32, "oak", "deep", 180, 1), (610, -8, "cherry", "cherry", 196, 0), (740, 26, "fruit", "autumn", 132, 1),
+    (362, 24, "birch", "lime", 188, 4), (455, 32, "oak", "deep", 180, 1), (610, -8, "cherry", "blossom", 196, 0), (740, 26, "fruit", "autumn", 132, 1),
     (690, 42, "fir", "fir", 176, 0),
     # one old oak by itself at the edge of the clearing
-    (890, 40, "oak", "lime", 150, 2), (1330, 42, "cherry", "cherry", 122, 1), (1392, 46, "birch", "lime", 140, 2),
+    (890, 40, "oak", "lime", 150, 2), (1330, 42, "cherry", "blossom", 122, 1), (1392, 46, "birch", "lime", 140, 2),
     # the far group: a willow at the water, firs, an oak turned gold
     (1585, 30, "oak", "deep", 200, 3), (1690, 38, "fir", "fir", 232, 4), (1760, 40, "fir", "fir", 184, 0), (1790, -6, "willow", "willow", 214, 0),
-    (1985, 22, "oak", "autumn", 208, 1), (2100, 36, "birch", "lime", 210, 1), (2165, 30, "cherry", "cherry", 156, 2),
+    (1985, 22, "oak", "autumn", 208, 1), (2100, 36, "birch", "lime", 210, 1), (2165, 30, "cherry", "blossom", 156, 2),
     (2290, 38, "fir", "fir", 226, 5), (2380, 12, "oak", "green", 250, 2), (2560, 28, "oak", "deep", 236, 4),
 )
 BUSHES = (

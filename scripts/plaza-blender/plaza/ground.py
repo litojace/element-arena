@@ -61,6 +61,24 @@ def lie(x, y, where):
     return np.where(inner > 0, 0.0, up), mix(sand(x, y), grown, smooth(-5, 3, gap))
 
 
+def in_joints(x, y, gap, where, r):
+    """Where grass has come up between a path's stones: thick at its edge,
+    gone where feet pass, more of it in some places than in others."""
+    from PIL import Image, ImageDraw
+
+    from .cobbles import laid
+    x0, y0 = int(x.min()) - 2, int(y.min()) - 2
+    stone = Image.new("L", (int(x.max()) - x0 + 3, int(y.max()) - y0 + 3))
+    pen = ImageDraw.Draw(stone)
+    for ring, _ in laid(where):
+        mid = ring.mean(0)
+        pen.polygon([tuple(p) for p in mid + (ring - mid) * 0.90 - (x0, y0)], fill=1)
+    free = np.asarray(stone)[(y - y0).astype(int), (x - x0).astype(int)] == 0
+    wild = smooth(0.42, 0.66, noise(x[None], y[None], 90, 12, 3)[0])
+    reach = 8 + 22 * wild
+    return free & (where.path(x, y) < 0) & (where.square(x, y) > where.layout["square"]["rx"] + 14) & (gap > -reach) & (r.random(len(x)) < 0.75 * np.clip(1 + gap / reach, 0, 1))
+
+
 def blades(where, window, seed=5):
     """Grass over the window, longer in some tufts than in others, short on
     the infield, and leaning over the edge of a path."""
@@ -71,11 +89,11 @@ def blades(where, window, seed=5):
     gap = where.meadow(x, y) + (noise(x[None], y[None], 30, 7, 3)[0] - 0.5) * RAGGED
     mown = where.track(x, y)[1] > 0
     tuft = noise(x[None], y[None], 44, 9, 3)[0]
-    keep = (gap > -2.5) & (where.pitch(x, y) > 0)
+    keep = ((gap > -2.5) | in_joints(x, y, gap, where, r)) & (where.pitch(x, y) > 0)
     x, y, gap, mown, tuft = (v[keep] for v in (x, y, gap, mown, tuft))
     up, _ = lie(x[None], y[None], where)
     long = kept(x[None], y[None])[0]
-    tall = (3.6 + 1.6 * long + (2.4 + 2.6 * long) * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * smooth(-9, 6, gap)
+    tall = (3.6 + 1.6 * long + (2.4 + 2.6 * long) * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * (0.45 + 0.55 * smooth(-9, 6, gap))
     tall = np.where(mown, 3.6, tall)
     color = np.where(mown[:, None], infield(x, y, where.layout["track"]), meadow(x[None], y[None])[0])
     px, py, pz = place(x, y, up[0])

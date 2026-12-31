@@ -40,12 +40,19 @@ def limestone(colors):
     return [kit.hue(c, second=colors[(i + 2) % len(colors)], mottle=0.055, grain=7, bump=0.10, worn=0.16, vary=0) for i, c in enumerate(colors)]
 
 
+def uneven(r, n):
+    """A ring's cuts: some stones longer than others, as they came."""
+    long = r.uniform(0.72, 1.30, n)
+    cuts = r.random() * TAU + np.concatenate([[0], np.cumsum(long)]) / long.sum() * TAU
+    return zip(cuts, cuts[1:])
+
+
 def pavers(sq, r):
     s = kit.Shape("pavers", 5)
     field, border, kerb = limestone(P.PAVERS), limestone(P.BORDER), limestone(P.KERB)
     ring = lambda r0, r1, long, stones, up, **how: [
-        lay(s.use(stones[int(r.integers(len(stones)))]), sq.segment(r0, r1, a0, a0 + TAU / n), up + r.uniform(-0.35, 0.35), **how)
-        for n in [round(TAU * r1 / long)] for a0 in (np.arange(n) + r.random()) * TAU / n]
+        lay(s.use(stones[int(r.integers(len(stones)))]), sq.segment(r0, r1, a0, a1), up + r.uniform(-0.35, 0.35), **how)
+        for a0, a1 in uneven(r, round(TAU * r1 / long))]
     edge = sq.r - BORDER
     turns = round((edge - FIRST) / RING)
     for j in range(turns):
@@ -65,16 +72,12 @@ def bed(sq):
     return kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 
-def to_hex(c):
-    return "#" + "".join(f"{round(float(v) * 255):02x}" for v in np.clip(c, 0, 1))
-
-
 def star(sq):
     """Eight rays in small tiles, each half in light and half in shade, set
     between fine strips of brass: a tint of the stone, not a color on it."""
     s = kit.Shape("star", 6)
     r0, r1, half = STAR
-    brass = kit.hue(to_hex(mix(rgb(P.BRASS), rgb(P.PAVERS[0]), 0.40)), rough=0.5, metal=0.0, mottle=0.06, worn=0.2, vary=0)
+    brass = kit.hue(P.between(P.BRASS, P.PAVERS[0], 0.40), rough=0.5, metal=0.0, mottle=0.06, worn=0.2, vary=0)
     tiles = 6
     for i, color in enumerate(P.ELEMENTS):
         a = i * TAU / 8 - TAU / 4
@@ -87,7 +90,7 @@ def star(sq):
             # The light comes from the upper left: a ray's side that turns to it is paler.
             lit = -(side * hand).sum() > 0
             calm = mix(rgb(color), rgb(P.PAVERS[0]), 0.66) * (1.01 if lit else 0.90)
-            s.use(kit.hue(to_hex(calm), rough=0.6, mottle=0.06, grain=6, bump=0.06, worn=0.1, vary=0))
+            s.use(kit.hue(P.to_hex(calm), rough=0.6, mottle=0.06, grain=6, bump=0.06, worn=0.1, vary=0))
             cuts = np.linspace(r0, r1, tiles + 1)
             for q0, q1 in zip(cuts, cuts[1:]):
                 q1 = q1 - 1.1

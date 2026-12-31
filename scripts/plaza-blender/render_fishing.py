@@ -15,7 +15,7 @@ import kit
 import model
 import numpy as np
 
-from fishing import far_bank, near_side, sky, view, water
+from fishing import far_bank, near_side, view, water
 
 SUN_WAY = (-0.52, 0.46, -0.72)  # from the upper right, a little from our side
 
@@ -29,7 +29,7 @@ def main():
     o = a.parse_args()
     began = time.time()
     kit.start()
-    for part in (far_bank, near_side, sky, water):
+    for part in (far_bank, near_side, water):
         part.build()
     model.sun(SUN_WAY, 3.4, "#fff0cf", 0.12)
     model.sky("#c3daf2", 1.15)

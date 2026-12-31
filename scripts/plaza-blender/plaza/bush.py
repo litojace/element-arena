@@ -12,7 +12,7 @@ from plants.species import HABITS, Tree
 from . import palette as P
 from .cutting import above
 
-THICK = dataclasses.replace(HABITS["shrub"], twigs=190)   # none sees the ground through it
+THICK = dataclasses.replace(HABITS["shrub"], twigs=190, light=(0.42, 0.26, 0.62))   # none sees the ground through it; dark at its foot
 
 
 def bush(key):

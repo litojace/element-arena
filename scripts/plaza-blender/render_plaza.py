@@ -63,7 +63,7 @@ def main():
         scene.the_ground(layout, window, 3.2 / o.scale)
     else:
         window = box(layout, o.thing)
-        scene.one_thing(o.thing)
+        scene.one_thing(o.thing, layout)
     lights(o.thing != "ground")
     stem = os.path.join(o.work, o.name or file_name(o.thing))
     print(f"{o.thing}: built in {time.time() - began:.0f} s", flush=True)

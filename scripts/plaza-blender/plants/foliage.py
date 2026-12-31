@@ -9,7 +9,7 @@ import numpy as np
 from noise import rgb, to_linear
 
 
-GOLD, ROSE = (1.08, 1.05, 0.72), (1.06, 0.98, 1.02)   # what light takes on through a leaf, through a petal
+GOLD, ROSE = (1.08, 1.05, 0.72), (1.10, 0.96, 0.96)   # what light takes on through a leaf, through a petal
 
 
 def leaf_stuff(name, through, gold):
@@ -67,18 +67,19 @@ def sprays(r, tips, ways, outs, tones, how):
     out = outs[:, None]
     # Turned so that its face looks the way the crown does there.
     flip = (up * out).sum(-1) < 0
-    lit = unit(out * 0.72 + np.where(flip[..., None], -up, up) * 0.28)
+    lit = unit(out * 0.80 + np.where(flip[..., None], -up, up) * 0.20)
     first = np.arange(len(tips) * n)[:, None, None] * 5
     tri = np.array([(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)])
     faces = np.where(flip.reshape(-1)[:, None, None], tri[None, :, ::-1], tri[None])
-    tone = np.clip(tones[:, None] + r.normal(0, 0.10, t.shape) + 0.16 * (t - 0.5), 0, 1)
+    tone = np.clip(tones[:, None] + r.normal(0, 0.07, t.shape) + 0.16 * (t - 0.5), 0, 1)
     return points.reshape(-1, 3), (first + faces).reshape(-1, 3), np.repeat(lit.reshape(-1, 3), 5, 0), np.repeat(tone.reshape(-1), 5)
 
 
-def mesh(name, points, faces, lit, tone, greens, through=0.42):
+def mesh(name, points, faces, lit, tone, greens):
     """The leaves as a mesh; `greens` are the kind's shade, body and light."""
     stops = np.stack([to_linear(rgb(c)) for c in greens])
     petal = stops[1][2] > stops[1][1]
+    through = 0.55 if petal else 0.42
     color = np.stack([np.interp(tone, (0, 0.5, 1), stops[:, i]) for i in range(3)], -1)
     me = kit.raw_mesh(name, points, faces, leaf_stuff(f"{'petal' if petal else 'leaf'}{through}", through, ROSE if petal else GOLD), color)
     me.normals_split_custom_set_from_vertices(lit.astype(np.float32).tolist())

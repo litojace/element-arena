@@ -13,7 +13,7 @@ import sys
 
 import plazakit  # noqa: F401
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from render_plaza import file_name
 from scipy import ndimage as nd
 
@@ -86,6 +86,13 @@ def sprite(layout, work, out, key):
     print(f"{key}: {name} {size} {os.path.getsize(os.path.join(out, name)) / 1024:.0f} KB" + (f"  CUT AT ITS BOX ({edge:.2f})" if edge > 0.1 else ""))
 
 
+def plan_shade(shape, corners, soft):
+    """The same for a thing whose plan has corners (px of the map)."""
+    big = Image.new("L", (shape[1], shape[0]))
+    ImageDraw.Draw(big).polygon([(x + MARGIN, y + MARGIN) for x, y in corners], fill=255)
+    return nd.gaussian_filter(np.asarray(big, np.float32) / 255, soft / 2)
+
+
 def still_shades(layout, ground):
     """The shade of everything that stands still, straight under it
     (plaza-still-shadows.ts), as an overhead sun leaves it: soft at its rim,
@@ -104,6 +111,8 @@ def still_shades(layout, ground):
         rx = 45 if t["kind"] == "pine" else 64
         under(t["x"], t["y"] + 2, rx, rx * 18 / 48, 12)
         under(t["x"], t["y"] - 2, 19, 9, 7, 0.7)
+    for plan in layout["houseShadows"]:
+        dark = 1 - (1 - dark) * (1 - SHADE * plan_shade(dark.shape, plan, 6))
     for things, rx, ry in ((layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13)):
         for o in things:
             under(o["x"], o["y"] - ry / 2, rx, ry, 5)
