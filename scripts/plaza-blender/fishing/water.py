@@ -6,8 +6,10 @@ from kinds import WATER
 
 from .view import BANK, away
 
-# The body's color by the row of the picture it lies on.
-BODY = ((345, "#3f8fae"), (430, "#2b7fae"), (560, "#1f6fa6"), (720, "#1f7dae"), (860, "#2f9db4"), (980, "#58b9b4"), (1067, "#86c9b2"))
+# The body's color by the row of the picture it lies on. The line is drawn
+# over it: any paler near the jetty and the line is lost
+# (tests/visual/plaza-fight-contrast.spec.ts).
+BODY = ((345, "#3f8fae"), (430, "#2b7fae"), (560, "#1f6fa6"), (720, "#1a72a4"), (860, "#258ba8"), (980, "#4aaaad"), (1067, "#86c9b2"))
 
 
 def material():

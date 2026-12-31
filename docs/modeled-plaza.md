@@ -45,6 +45,19 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
 - **The ground is calmer than the champions**: no pen on it, few flowers, and
   `calmed` in `cut.py` holds the joints between stones down.
 
+## Greens
+
+- **A crown is a few uneven masses round a heart** (`plaza/leaves.py`), not a
+  ball of leaves: big light on top, shade between them, single leaves along
+  the rim and in drifts. Its seed gives each tree a shape of its own. It fills
+  its box down to the trunk: check that no sky shows between the two.
+- **The lawn is as bright as the one before it** (mean luminance 145 of 255).
+  Blades shade one another, so the palette's greens are paler than they look
+  in the picture. Its dark patches stay soft: a deep one reads as the shadow
+  of something that isn't there.
+- **Far things pale with distance** (`fishing/air.py`, `DEPTHS`): the bank
+  keeps its color, the trees behind lose a third, the hills most.
+
 ## Judge it
 
 `scripts/plaza-look/corner.spec.ts` shows one corner with six champions
@@ -52,3 +65,8 @@ walking, by day, at night, on Low and with Reduce motion (`LOOK=corner`),
 films it (`corner-clip`) and lays over it what the game holds solid and where
 a tap acts (`solid`). `PERF_CROWD=24 LOOK=perf` measures a busy Plaza on a
 slowed CPU: compare two runs from the same machine, never with a phone.
+
+`scripts/plaza-look/stand_out.py` measures how far the ground's colors are
+from the champion closest to them, for grass, path, square and track (the
+courts' measure): never lower than before. The pond has
+`tests/visual/plaza-fight-contrast.spec.ts` for the fish and the line.

@@ -21,6 +21,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "court-blender", "look"), os.path.join(
 from contrast import FIGHTER, bodies, lab  # noqa: E402
 
 BORDER = 300   # px of the picture round the map
+FOUNTAIN = 130 # px along the square's long side: the basin hides what is under it
 IN = 60        # px inside the window: past where the new ground melts into today's
 
 
@@ -35,7 +36,7 @@ def grounds(work):
     out, inner = where.track(x, y)
     square = where.layout["square"]
     masks = {"grass": (where.meadow(x, y) > 14) & (inner < 0) & (where.pitch(x, y) > 40), "path": where.path(x, y) < -8,
-             "square": where.square(x, y) < square["rx"] - 20, "track": (out < -4) & (inner < -4)}
+             "square": (where.square(x, y) < square["rx"] - 20) & (where.square(x, y) > FOUNTAIN), "track": (out < -4) & (inner < -4)}
     masks["path"] &= ~(where.square(x, y) < square["rx"] + 14)
     return (x + BORDER).astype(int), (y + BORDER).astype(int), masks
 

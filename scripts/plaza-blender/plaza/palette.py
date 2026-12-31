@@ -8,12 +8,14 @@ SOIL = "#7d6a44"
 MOWN_DARK, MOWN_LIT = "#72ad4c", "#92c65c"
 
 # Sand between the stones, and the paths' own stones.
-SAND, SAND_DEEP = "#b8a276", "#9c855b"
-COBBLES = ("#cdbfa3", "#bfb298", "#d6c9ae", "#b3aa99", "#c8b792", "#b9a785")
+SAND, SAND_DEEP = "#c4b28e", "#ab986f"
+COBBLES = ("#d8cfbc", "#cbc3b1", "#dfd6c4", "#bfb9ae", "#d4c9b0", "#c9bca2")
 
+# Paler and grayer than Voltkit and Mossloth, the two champions closest to it
+# (plaza-look/stand_out.py).
 # The square: limestone, a darker border and kerb, the grout.
-PAVERS = ("#dccdae", "#d1bf9c", "#e0d2b7", "#cab894", "#d7c6a3", "#cfc1a8")
-BORDER = ("#c9b792", "#bfac87", "#d0bf9c")
+PAVERS = ("#ded5c2", "#d3c9b4", "#e3dac8", "#ccc1aa", "#d9cfb9", "#d2c9b8")
+BORDER = ("#cabea5", "#c0b49a", "#d1c6ae")
 KERB = ("#d8cbb0", "#cfc1a4")
 GROUT = "#94825f"
 BRASS = "#c79a4a"
