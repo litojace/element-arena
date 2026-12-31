@@ -13,7 +13,7 @@ yes.
 | Order | Place             | Pictures                                                              | Backdrops that use them                                              | Panels | State |
 | ----- | ----------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----- |
 | 1     | The Wreck         | shallows-wreck, -far-wreck, -clouds                                   | wreck (-clouds: every daytime place)                                 | 10     | ready |
-| 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                           | marsh, seedlings                                                     | 10     | next  |
+| 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                           | marsh, seedlings                                                     | 10     | ready |
 | 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat          | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | todo  |
 | 4     | The dock's end    | shallows-dock-end                                                     | dock-end, flats (-ebb alone)                                         | 5      | todo  |
 | 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell, -glow | wide, evening                                                        | 2      | todo  |
@@ -62,3 +62,27 @@ today's, behind the cast (across 1100 to 3300): lightness 0.75 against 0.72 at
 body height and 0.76 against 0.74 at the feet; fine detail 0.068 against 0.055
 and 0.039 against 0.036. The picture for approval:
 `ch2-wreck-truoc-sau.jpg`, made by `scripts/comic-blender/look/beside.mjs`.
+
+## The Marsh
+
+| What                    | Across                     | Foot       |
+| ----------------------- | -------------------------- | ---------- |
+| The sand's far edge     | all                        | 35         |
+| Reeds, west: two clumps | 400 to 560, 725 to 900     | 17, 25     |
+| Reeds, east: two clumps | 2760 to 2910, 3060 to 3200 | 27, 17     |
+| Seedling pots, near     | 2168 to 2240, 2480 to 2560 | 14.2, 13.3 |
+| Seedling pots, far      | 2279 to 2336, 2590 to 2652 | 22.8, 23   |
+| Where the cast stands   | all                        | 13         |
+
+Made by `shallows_marsh/` (sand, pool, reeds, pots, the big pot in front) under
+the evening bay of `shallows_evening/`, in the light of `shallows_dusk.py`. The
+water is rose and gold: a violet pool swallowed the violet Echoes.
+
+Checked in the real panels (new pictures, English) at 667x375, 844x390, 852x393
+and 1280x800 through ch2.reeds, ch2.came, ch2.stuck and ch2.marsh: feet on
+sand or in the shallow pool's edge as today, the pots in the water, both
+Echoes clear of the reeds. Measured with `look/measure.py 500,3100
+shallows-dusk,shallows-marsh`: lightness 0.59 against today's 0.54 at body
+height and 0.62 against 0.51 at the feet; fine detail 0.052 against 0.033 and
+0.020 against 0.018 (the reeds are darker than today's). The picture for
+approval: `ch2-marsh-truoc-sau.jpg`.

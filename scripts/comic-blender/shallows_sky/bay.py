@@ -28,12 +28,12 @@ SMALL = 0.1
 @dataclass(frozen=True)
 class Bay:
     """What shows on the sea, each at the row its foot shows on. The idol:
-    across, row, how wide. Islets: across, row, half as wide, how tall, what
+    across, row, how wide (none: it is not out there). Islets: across, row, half as wide, how tall, what
     stands on it (palms, lighthouse or none). Rocks: across, row, half as
-    wide. Sails: across, row, how tall. All in the picture's units. The hour:
+    wide, and how tall when it is not by the same rule. Sails: across, row, how tall. All in the picture's units. The hour:
     its light, the water's colours by depth and far out, and across which place
     a low sun lays its road of light."""
-    idol: tuple
+    idol: tuple | None
     islets: tuple = ((330, 518, 118, 62, "palms"), (2475, 514, 66, 34, "palms"), (3440, 517, 78, 40, "lighthouse"))
     rocks: tuple = ()
     sails: tuple = ((1270, 516, 34), (3010, 514, 26))
@@ -65,8 +65,9 @@ def sea_to_the_horizon(camera, bay):
 
 def shores(bay):
     """Where the sea breaks: across, row, how far to each side."""
-    u, row, wide = bay.idol
-    yield u, row, wide * 0.60
+    if bay.idol:
+        u, row, wide = bay.idol
+        yield u, row, wide * 0.60
     for u, row, half, *_ in bay.islets + bay.rocks:
         yield u, row, half * 1.12
 
@@ -78,11 +79,9 @@ def rock(half, tall, seed):
     return s.mesh()
 
 
-def put_out(camera, bay):
-    """Everything that stands in the sea."""
-    at = lambda u, row: camera.spot(u, camera.away_at(row))
-    big = lambda units, row: units * camera.away_at(row) / camera.focal
-    u, row, wide = bay.idol
+def put_idol(at, big, idol_at):
+    """The idol on its steps, a reef round them."""
+    u, row, wide = idol_at
     x, y = at(u, row)
     k = big(wide, row) / IDOL_WIDE
     kit.stand(idol(), (x, y + 1.4 * k, -0.02 * k), k, index=THING)
@@ -91,6 +90,14 @@ def put_out(camera, bay):
         a = math.pi * (0.94 + 1.12 * i / 14)
         q = float(r.uniform(0.16, 0.34)) * k
         kit.stand(rock(q * 1.5, q, 60 + i), (x + math.cos(a) * 2.62 * k, y + 1.4 * k + math.sin(a) * 1.95 * k, -0.03 * k), index=THING)
+
+
+def put_out(camera, bay):
+    """Everything that stands in the sea."""
+    at = lambda u, row: camera.spot(u, camera.away_at(row))
+    big = lambda units, row: units * camera.away_at(row) / camera.focal
+    if bay.idol:
+        put_idol(at, big, bay.idol)
     for i, (u, row, half, tall, what) in enumerate(bay.islets):
         x, y = at(u, row)
         half, tall = big(half, row), big(tall, row)
@@ -99,9 +106,9 @@ def put_out(camera, bay):
             trail_far.lighthouse(x, y, tall * 0.88)
         elif what == "palms":
             trail_far.palms(i, x, y, half, tall)
-    for i, (u, row, half) in enumerate(bay.rocks):
+    for i, (u, row, half, *tall) in enumerate(bay.rocks):
         x, y = at(u, row)
-        kit.stand(rock(big(half, row), big(half * 0.42, row), i), (x, y, -0.01), index=THING)
+        kit.stand(rock(big(half, row), big(tall[0] if tall else half * 0.42, row), i), (x, y, -0.01), index=THING)
     for i, (u, row, tall) in enumerate(bay.sails):
         trail_far.sail(i, *at(u, row), big(tall, row) / 0.44)
 

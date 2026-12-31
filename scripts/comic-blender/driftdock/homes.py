@@ -28,7 +28,7 @@ LIFT = (FLOOR - SAND) / K
 UNIT = PANEL.focal / FRONT * K  # one of a house's own measures, in the picture's units
 BAKERY, BAKERY_AT = Size(1.385, 0.80, 0.73, 0.478, LIFT, 0.05), 2451
 NEXT, NEXT_AT = Size(1.35, 0.80, 0.665, 0.42, LIFT, 0.05), 3072
-BOAT_AT = 2377
+BOAT_AT = 2424  # all of her inside the box her own picture has (2244 to 2644)
 
 
 GLASS = dict(col="#2f86a8", second="#7cc6da", rough=0.15, mottle=0.12)
@@ -106,7 +106,7 @@ def boat_on_roof(size=BAKERY, across=None, band=P.BLUE, oar=True):
     for dx in (-0.21, 0.19):
         s.slab([(x + dx - 0.055, top - 0.02), (x + dx - 0.036, top + 0.075), (x + dx + 0.036, top + 0.075), (x + dx + 0.055, top - 0.02)][::-1], -0.10, 0.10)
     s.move((x, 0, top + 0.045), (0, 0.03, 0))
-    kinds_of.hull(s, 1.02, 0.40, 0.170, band)
+    kinds_of.hull(s, 0.98, 0.40, 0.170, band)
     if oar:
         s.use(timber("#d3a772", vary=0)).tube([(-0.16, -0.02, 0.255), (0.24, -0.235, 0.105)], 0.013, 8)
         s.use(timber("#e6cfa4", "#b99463", vary=0)).box((0.30, -0.262, 0.080), (0.155, 0.012, 0.062), 0.005, (0, math.atan2(0.15, 0.40), -0.49))
@@ -134,7 +134,7 @@ def bakery(lit=False):
     arched_door(s, size, u, 0.31, 0.63, m.door, lit)
     steps(s, size, u, 0.42)
     shell_sign(s, size)
-    weeds(s, size, [0.36 + 0.018 * i for i in range(14)])
+    weeds(s, size, [0.45 + 0.015 * i for i in range(14)])
     return s.mesh()
 
 
@@ -162,12 +162,13 @@ def cottage(name, colours, door, window, shutters, lit=False):
 def place(mesh, unit, front=FRONT, down=SAND):
     """Its middle across, how far its front is, where its stilts' feet are."""
     x, y = PANEL.spot(unit, front)
-    kit.stand(mesh, (x, y + BAKERY.deep / 2 * K, down), K, index=THING)
+    return kit.stand(mesh, (x, y + BAKERY.deep / 2 * K, down), K, index=THING)
 
 
 def build(only_boat=False):
     place(boat_on_roof(), BAKERY_AT)
+    house = place(bakery(), BAKERY_AT)
     if only_boat:
+        house.visible_camera = False  # its roof still throws its light up at her
         return
-    place(bakery(), BAKERY_AT)
     place(neighbour(), NEXT_AT)
