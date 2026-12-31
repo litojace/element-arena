@@ -87,16 +87,21 @@ function inFilm(scene: SceneScript, t: number) {
 const FLASHES = [
   inFilm(THE_BOX_ALONE, BOX_ALONE.lightning),
   inFilm(FIRST_KNOCK, BEATS.flash),
+  inFilm(FIRST_KNOCK, BEATS.strikes),
 ];
 /** From a flash to its clap, in seconds: a near strike is heard with its light
- *  (the owner, 30 Dec). */
-const LAG = { least: 0.1, most: 0.3 } as const;
+ *  (the owner, 30 Dec), and the nearest almost at once (31 Dec). */
+const LAG = { least: 0.05, most: 0.3 } as const;
 /** A clap's loudest against the voices, in dB on a phone: it came down with the
  *  beds (28 Dec), and is still a moment of the story. */
 const CLAP = { least: -9, most: -1 } as const;
-/** But for the one at the door, which the owner wants to be a roar (30 Dec). */
-const ROAR = {
-  at: inFilm(THE_BOX_ALONE, BOX_ALONE.thunder),
+/** But for the one at the door, which the owner wants to be a roar (30 Dec), and
+ *  the one that puts the lamp out (31 Dec). */
+const ROARS = {
+  at: [
+    inFilm(THE_BOX_ALONE, BOX_ALONE.thunder),
+    inFilm(FIRST_KNOCK, BEATS.cracks),
+  ],
   most: CLAP.most + ROARS_DB,
 };
 /** How long the clap itself lasts, before it rolls away. */
@@ -131,14 +136,20 @@ const alone = (at: number): Stereo => {
   layBeds(ears, { ...script, sounds: [...sounds, ...knocks] }, words);
   return ears;
 };
-for (const { kind, at } of script.sounds.filter((s) =>
-  s.kind.startsWith("thunder"),
-)) {
+// (A clap made of two sounds, a crack and its roll, is heard as one.)
+const claps = new Map(
+  script.sounds
+    .filter((s) => s.kind.startsWith("thunder"))
+    .map((s) => [s.at, s.kind]),
+);
+for (const [at, kind] of claps) {
   const heard = windows(phone(alone(at)), at, Math.min(at + 7, script.seconds));
   const top =
     Math.max(...heard.map((w) => w.db)) + toDb(BEDS_LEVEL) + raised - voices;
   const near = kind === "thunder-near";
-  const most = Math.abs(at - ROAR.at) < 0.001 ? ROAR.most : CLAP.most;
+  const most = ROARS.at.some((roar) => Math.abs(at - roar) < 0.001)
+    ? ROARS.most
+    : CLAP.most;
   const lag = Math.min(...FLASHES.map((f) => at - f).filter((s) => s >= 0));
   const onWord = words.some((w) => at < w.to && at + CLAPS_S > w.from);
   report(
