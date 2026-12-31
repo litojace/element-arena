@@ -36,7 +36,9 @@ export function comicWait(
       sign.className = "wm-wait";
       sign.classList.toggle("is-book", from === "notebook");
       sign.setAttribute("role", "status");
-      layer.append(sign);
+      // (A line of its own under the Notebook's list: it lies on nothing.)
+      const column = layer.querySelector(".wm-book-col");
+      ((from === "notebook" && column) || layer).append(sign);
       const timer = setTimeout(() => {
         sign.textContent = t("storymap.comic.opening");
         sign.classList.add("is-shown");

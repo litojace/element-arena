@@ -7,7 +7,7 @@ import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 // On a wide phone the note's page opened with the moon's edge in its corner,
 // gone again as the camera came nearer (25 Dec).
 describe("the note's page has no moon", () => {
-  /** Where shallows-night.ts paints it: its middle and half its width. */
+  /** Where scripts/comic-blender/shallows_moon.py hangs it: its middle and half its width. */
   const MOON = { x: 0.335 * FRAME.w, r: 45 };
   /** A 21:9 phone's panel, the widest: what it shows to each side. */
   const HALF = (3.3 * FRAME.h) / 2;

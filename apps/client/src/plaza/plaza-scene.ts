@@ -870,12 +870,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   let flock: { birds: { x: number; y: number; o: number }[] } | null = null;
   const CAT = { b: BENCHES[2], awake: 0 };
   // The corgi has no owner here: it trots between spots round the square.
-  const PET: Wanderer & { breed: string; bark: number } = {
+  const PET: Wanderer & { bark: number } = {
     x: SQ.x,
     y: SQ.y + 100,
     face: 1,
     st: "idle",
-    breed: "corgi",
     bark: 0,
     tx: null,
     ty: null,
@@ -4668,6 +4667,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.face,
         true,
         false,
+        d,
       ),
     );
   }
@@ -5326,6 +5326,7 @@ export function openPlaza(options: PlazaScreenOptions) {
                 b.y,
                 1.05,
                 b.face,
+                b,
               );
           },
           { z: b.z > 2 ? b.z : 0, name: "pigeon" },
@@ -5340,20 +5341,11 @@ export function openPlaza(options: PlazaScreenOptions) {
               14,
               50,
               () => {
-                GFX.dog(
-                  g,
-                  PET.breed,
-                  PET.st,
-                  time,
-                  PET.x,
-                  PET.y,
-                  0.8,
-                  PET.face,
-                  {
-                    collar: "#4fb3ff",
-                    pant: PET.st === "idle",
-                  },
-                );
+                GFX.dog(g, PET.st, time, PET.x, PET.y, 0.8, PET.face, {
+                  collar: "#4fb3ff",
+                  pant: PET.st === "idle",
+                  who: PET,
+                });
               },
               { name: "pet" },
             ),

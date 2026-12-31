@@ -81,12 +81,16 @@ Notebook can be asked for.
   trail Continue leads to are downloaded, one picture at a time and last in
   the browser's queue. Never during a match, nor when the browser asks to
   save data. They are not decoded until their page is wanted.
-- **From the map** (`downloadTrails`, `map-ahead.ts`): once it shows, every
-  other open chapter's trail, the same quiet way, before the next comic's
-  pictures.
+- **From the map** (`downloadChapters`, `map-ahead.ts`): once it shows, every
+  open chapter's prizes (small pictures, all at once), then its trail, the
+  same quiet way, before the next comic's pictures.
+- **A prize's tile** (`prize-tiles.ts`) whose picture isn't in yet shows a dim
+  gift, then the picture whole. A frame's art is in its stylesheet, so what a
+  tile draws is read off the tile, not only its markup.
 
 Tests: `tests/visual/story-map-wait.spec.ts` (pictures held back: at no frame
 is a page with a missing picture seen through the clouds),
+`tests/visual/story-prizes.spec.ts` (each chapter's prizes, held back),
 `tests/unit/story-ahead.test.ts`.
 
 ## Into a land and back out
