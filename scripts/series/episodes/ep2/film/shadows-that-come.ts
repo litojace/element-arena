@@ -34,4 +34,24 @@ export const SHADOWS_THAT_COME: readonly (QuickMove & { shot: number })[] = [
     ...{ shot: 28, who: "chestnut", from: 0.5, to: 0.6 },
     why: "the picture is white with flour",
   },
+  {
+    ...{ shot: 37, who: "chestnut", from: 0, to: 0.05 },
+    why: "goes up in the oven's blast",
+  },
+  {
+    ...{ shot: 37, who: "box", from: 0.08, to: 0.12 },
+    why: "is thrown up by the oven's blast",
+  },
+  {
+    ...{ shot: 37, who: "voltkit's tail", from: 0.1, to: 0.15 },
+    why: "is thrown up by the oven's blast",
+  },
+  {
+    ...{ shot: 37, who: "box", from: 0.95, to: 1 },
+    why: "is so high up that what is left of its shadow is faint",
+  },
+  {
+    ...{ shot: 39, who: "voltkit's tail", from: 0.45, to: 0.55 },
+    why: "falls on its seat: the shadow is there as it lands",
+  },
 ];
