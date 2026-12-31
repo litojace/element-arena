@@ -513,11 +513,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     return blocks.ensureBlocks.call(this, id, layout);
   }
-  /** Duels play on the painted courts; raids keep their own floors. */
   /**
-   * The ground a battle in this arena shows: its id (floorArena once on
-   * show), the court it is (a duel court, or the Coliseum under
-   * Grumblecrag's raid) and that court as laid out.
+   * The ground a battle in this arena shows: its id (floorArena once on show),
+   * the court it is (a duel court, or the Coliseum under Grumblecrag's raid;
+   * other raids keep their own floors) and that court as laid out.
    */
   groundOf(
     arena: ArenaId,
