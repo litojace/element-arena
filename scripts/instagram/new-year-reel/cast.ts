@@ -166,6 +166,31 @@ export function auralynx(t: number): Actor {
   };
 }
 
+/** Lumoth's wingbeats a second: hovering, and chasing the rocket. */
+const HOVER = 2.6,
+  CHASE = 4;
+/** How many beats it has made by `t`, so its pace changes without a jump. */
+function beats(t: number) {
+  const from = LAUNCH + 0.15,
+    to = LAUNCH + 0.9,
+    calm = BURST + 0.2,
+    slow = BURST + 1.2;
+  let extra = 0;
+  const STEP = 1 / 120;
+  for (let s = from; s < t; s += STEP)
+    extra += Math.min(STEP, t - s) * (ease(s, from, to) - ease(s, calm, slow));
+  return HOVER * t + (CHASE - HOVER) * extra;
+}
+/** The beat at `t`: `up` 1 at the top and -1 at the bottom, quicker down than
+ *  up; `wide`, full at mid-stroke; `sink`, the body pushed up by each
+ *  downstroke and settling on the way back. */
+function beatAt(t: number) {
+  const a = beats(t) * Math.PI * 2;
+  const w = a - 0.3 * Math.cos(a);
+  const up = Math.cos(w);
+  return { up, wide: 1 - 0.16 * up * up, sink: Math.sin(w) };
+}
+
 /** Lumoth: round and round the sparkler, after the rocket, and back. */
 export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   const p = filmPose();
@@ -201,8 +226,11 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
     y = lerp(lerp(orbit.y, 1100, up), follow.y, k);
   // Its feet's height above the ground, in its own units (the rig's y).
   p.y = -((ground - y - size * 0.55) / size) * 100;
-  p.wings = Math.sin(t * (16 + 10 * k)) * (0.18 + 0.12 * k);
-  p.flap = 0.22 * Math.sin(t * (24 + 12 * k));
+  // Both wings beat together (owner, 31 Dec: "lumoth đập cánh chưa tự
+  // nhiên": they rocked like a seesaw), the body rising on each downstroke.
+  const beat = beatAt(t);
+  p.beat = { up: beat.up * (0.3 + 0.08 * k) - 0.02, wide: beat.wide };
+  p.y += beat.sink * (1.3 + 0.7 * k);
   p.tilt = 0.06 * Math.sin(t * 2.1) + 0.1 * k * Math.sign(follow.x - orbit.x);
   p.head = 0.05 * Math.sin(t * 2.1 + 1);
   p.armL = 0.6 + 0.3 * k;
@@ -291,7 +319,7 @@ export function mystowl(t: number): Actor {
   p.armL = 1.6 * joy;
   p.armR = -1.4 * joy;
   hop(p, t, [BURST + 0.15], 6, 0.36);
-  p.wings = 0.15 * joy * Math.sin(t * 14);
+  p.beat = { up: 0.15 * joy * Math.sin(t * 14), wide: 1 };
   breathe(p, t, 2.2);
   p.mood =
     joy > 0.3 || t > TITLE

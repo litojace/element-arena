@@ -86,6 +86,11 @@ export interface FilmPose extends EmotePose {
   tailSize: number;
   /** Paws drawn over the head (hands on the ears): a front view only. */
   armsFront: boolean;
+  /** Each wing's own beat about its root at the back, the two mirrored: how
+   *  far both are up (radians; under 0 they are down), and how much of its
+   *  width a wing shows (it turns away from us at each end of a beat). Unset:
+   *  the wings are one picture, turned whole. */
+  beat?: { up: number; wide: number };
 }
 export const filmPose = (p: Partial<FilmPose> = {}): FilmPose => ({
   ...restPose(),
@@ -272,6 +277,33 @@ function partMatrix(rig: FilmRig, p: Drawn, pose: FilmPose, at: Stand) {
   return m.scaleSelf(A, A).translateSelf(-p.jx, -p.jy);
 }
 
+/** Where a wing joins the back (art units from the middle, and down). */
+const ROOT = { x: 13, y: 118 };
+/** A front view's two wings, each turned about its own root. */
+function beatWings(
+  g: CanvasRenderingContext2D,
+  m: DOMMatrix,
+  im: HTMLCanvasElement,
+  box: readonly number[],
+  beat: { up: number; wide: number },
+) {
+  const [x, y, w, h] = box;
+  for (const side of [-1, 1]) {
+    const root = 100 + side * ROOT.x;
+    g.save();
+    g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+    g.translate(root, ROOT.y);
+    g.rotate(-side * beat.up);
+    g.scale(beat.wide, 1);
+    g.translate(-root, -ROOT.y);
+    g.beginPath();
+    g.rect(side < 0 ? x : 100, y, side < 0 ? 100 - x : x + w - 100, h);
+    g.clip();
+    g.drawImage(im, x, y, w, h);
+    g.restore();
+  }
+}
+
 export function drawFilmRig(
   g: CanvasRenderingContext2D,
   rig: FilmRig,
@@ -285,6 +317,10 @@ export function drawFilmRig(
   for (const p of order) {
     const im = p.pictures.get(pose.mood) ?? p.pictures.get("normal");
     if (!im) continue;
+    if (p.part === "wings" && pose.beat) {
+      beatWings(g, partMatrix(rig, p, pose, at), im, p.box, pose.beat);
+      continue;
+    }
     const m = partMatrix(rig, p, pose, at);
     g.save();
     g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
