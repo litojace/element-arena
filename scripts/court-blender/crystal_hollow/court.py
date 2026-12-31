@@ -20,6 +20,7 @@ def stand_round(layout, part):
     water.fill()
     hall.walls()
     hall.wall_top()
+    hall.wall_foot()
     hall.curtains()
     hall.isles()
     hall.far_shore()
@@ -29,4 +30,4 @@ def stand_round(layout, part):
     geode.along_the_ledge()
     finds.lamps()
     finds.boat()
-    finds.strewn()
+    finds.strewn(layout["cover"])

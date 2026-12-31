@@ -12,12 +12,12 @@ from game_view import place
 
 from . import palette as P
 from .crystals import Cluster
-from .ground import LEDGE, UPPER_LAKE, on, pools
+from .ground import LAMPS, LEDGE, UPPER_LAKE, on, pools
 
 # Shells turned to stone in the floor: x, y, how wide (px), which way round.
 FOSSILS = (330, 836, 34, 0.4), (1262, 96, 28, 2.2)
 PICKAXE = (74, 560, 0.5)
-LAMPS = (-560, -58), (318, -52), (1290, -54), (1960, -52)
+LAMP_SIZE = 1.1
 BOAT = (244, -140, 0.16)
 SPROUTS = (44, 160), (64, 716), (228, 868), (716, 868), (1376, 862), (1552, 742), (1548, 236), (664, 52), (212, 50), (1204, 48), (930, 866), (1558, 420)
 MUSHROOMS = (40, 440), (470, 872), (1050, 46), (1560, 640), (820, 44)
@@ -71,9 +71,9 @@ def lamps():
         s, f = kit.Shape(f"lamp-{k}"), kit.Shape(f"flame-{k}")
         lamp(s)
         at = [float(v) for v in place(x, y, LEDGE)]
-        kit.stand(s.mesh(), at, 0.86, index=THING)
-        f.use(kit.hue(P.FLAME, worn=0, mottle=0, vary=0, glow=1.6)).ball((0.15, 0, 0.42), 0.036, (1, 1, 1.5), 2)
-        kit.stand(f.mesh(), at, 0.86, index=LAMP)
+        kit.stand(s.mesh(), at, LAMP_SIZE, index=THING)
+        f.use(kit.hue(P.FLAME, worn=0, mottle=0, vary=0, glow=2.6)).ball((0.15, 0, 0.42), 0.050, (1, 1, 1.5), 2)
+        kit.stand(f.mesh(), at, LAMP_SIZE, index=LAMP)
 
 
 def boat():
@@ -106,6 +106,19 @@ def sprouts():
     c.stand(0.0)
 
 
+def chips(cover):
+    """What broke off the crystals: splinters lying round each piece of cover,
+    and a few that rolled further."""
+    r = np.random.default_rng(83)
+    c = Cluster("chips", 83)
+    lying = [(o["x"] + o["w"] / 2 + side * o["w"] * float(r.uniform(0.62, 1.05)), o["y"] + o["h"] * float(r.uniform(0.62, 1.12)), hue) for o, hue in zip(cover, P.PAIRS) for side in (-1, 1, -1, 1)]
+    lying += [(float(r.uniform(140, 1460)), float(r.uniform(130, 800)), P.PAIRS[k % 6]) for k in range(14)]
+    for x, y, hue in lying:
+        if pools(np.array([[x]], np.float32), np.array([[y]], np.float32))[0, 0] < -10:
+            c.add(x, y, 1.0, float(r.uniform(2.6, 4.2)), float(r.uniform(8, 13)), hue, (float(r.choice((-1, 1))) * float(r.uniform(1.2, 1.4)), float(r.uniform(-0.5, 0.5))))
+    c.stand(0.25)
+
+
 def grit():
     r = np.random.default_rng(41)
     s = kit.Shape("grit", 41)
@@ -122,7 +135,7 @@ def grit():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def strewn():
+def strewn(cover):
     r = np.random.default_rng(9)
     for k, (x, y, wide, turn) in enumerate(FOSSILS):
         s = kit.Shape(f"fossil-{k}")
@@ -136,4 +149,5 @@ def strewn():
         mushrooms(s, r)
         kit.stand(s.mesh(), _put(x, y), 0.9, index=THING)
     sprouts()
+    chips(cover)
     grit()

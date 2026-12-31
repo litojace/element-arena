@@ -11,7 +11,7 @@ FLOOR_DEEP = "#5e5d78"   # toward the walls
 LIP, FOOT = "#a2a3c0", "#403e58"      # a ledge's lit edge, and the shade at its foot
 AGATE, AGATE_DARK = "#aaacc8", "#5c5b78"   # the fine lines that run along a ledge
 STAIN = "#68868f"        # copper in the rock
-VEIN = "#a9cdd2"         # cracks that crystal has healed
+VEIN = "#8ed3da"         # cracks that crystal has healed
 RIM = "#a9c4cc"          # what still water left round its edge
 BED = "#1f2b40"          # under the water
 
@@ -43,6 +43,6 @@ LIGHT_OF = {VIOLET: None, AMBER: "#c99a5c", TEAL: "#5fb7bd", BLUE: None}
 PAIRS = VIOLET, VIOLET, AMBER, AMBER, TEAL, TEAL
 
 WOOD, WOOD_DARK, IRON = "#8a6248", "#4a3230", "#4b4860"
-FLAME = "#ffc873"
+FLAME, LAMPLIGHT = "#ffd27a", "#c08a58"
 FOSSIL, FOSSIL_DARK = "#c9c0dc", "#7a7196"
 CAP, CAP_LIT = "#4fb3b0", "#a6efe2"

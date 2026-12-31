@@ -102,14 +102,14 @@ class Cluster:
             body = np.stack([low[k], low[j]])[None] * (1 - t) + np.stack([shoulder[k], shoulder[j]])[None] * t
             clear = np.broadcast_to(t[..., 0] ** 0.8, (ROWS, 2))
             colour = mix(mix(tones[0], tones[1], smooth(0.0, 0.42, clear + 0.35 * bright)), tones[2], smooth(0.25, 1.15, clear * 0.62 + bright * 0.62))
-            colour = mix(colour, tones[3], 0.40 * smooth(0.95, 1.5, clear * 0.7 + bright * 0.9))
+            colour = mix(colour, tones[3], 0.55 * smooth(0.90, 1.45, clear * 0.7 + bright * 0.9))
             grown = np.max([smooth(0.035, 0.0, np.abs(clear - b)) for b in bands], 0)
             self._face(body, mix(colour, tones[3], 0.16 * grown))
             s = np.linspace(0, 1, 5)[:, None, None]
             cap = np.stack([shoulder[k], shoulder[j]])[None] * (1 - s) + np.stack([tip[k], tip[j]])[None] * s
             out = np.cross(shoulder[j] - shoulder[k], tip[k] - shoulder[k])
             bright = float(np.clip(0.55 + 0.6 * (out / max(np.linalg.norm(out), 1e-9)) @ LIGHTEST, 0, 1)) * (1 - shade)
-            top = mix(mix(tones[1], tones[2], smooth(0.1, 0.6, np.float32(bright))), tones[3], 0.6 * smooth(0.60, 1.0, np.float32(bright)))
+            top = mix(mix(tones[1], tones[2], smooth(0.1, 0.6, np.float32(bright))), tones[3], 0.85 * smooth(0.55, 0.92, np.float32(bright)))
             self._face(cap, np.broadcast_to(top, (5, 2, 3)))
         return self
 

@@ -25,14 +25,14 @@ BED = 22             # how deep the lakes are
 
 # Where the rock split, and how wide (px): bare cracks, and healed ones.
 CRACKS = (420, 330, 640, 250, 2.2), (980, 380, 1230, 330, 2.2), (700, 640, 960, 700, 2.4), (250, 520, 420, 470, 2.0), (1240, 560, 1400, 640, 2.2), (150, 240, 300, 180, 2.0)
-HEALED = (150, 640, 400, 760, 3.0), (1190, 150, 1450, 210, 3.0), (590, 130, 790, 200, 2.6), (850, 740, 1060, 800, 2.8)
+HEALED = (150, 640, 400, 760, 3.6), (1190, 150, 1450, 210, 3.6), (590, 130, 790, 200, 3.4), (850, 740, 1060, 800, 3.5), (560, 470, 700, 540, 3.4), (930, 300, 1050, 380, 3.4), (1330, 400, 1480, 330, 3.5), (200, 420, 330, 370, 3.4)
 
 # Still water on the shelf: x, y, how far it reaches (px). Where today's lies.
 POOLS = (118, 812, 50), (560, 812, 38), (1010, 116, 42), (1500, 100, 36), (1180, 812, 44), (360, 104, 34), (1494, 560, 30), (92, 330, 28)
 POOL_DEEP = 5.0
 WATER = -1.6         # how far under the floor its surface lies
-# By the cover's place in the layout: what light each throws (cover.py, SHAPES).
-SHINES = tuple(P.LIGHT_OF[hue] for hue in P.PAIRS)
+# The miners' lamps on the ledge: x, y (finds.py stands them there).
+LAMPS = (-560, -58), (318, -52), (1290, -54), (1960, -52)
 STEP = 3.0           # how high a ledge stands (drawn px)
 
 
@@ -128,7 +128,7 @@ def shelf(x, y, layout, up):
     # Old cracks, some of them healed with pale crystal.
     crack, healed = (np.maximum.reduce([fissure(x, y, line, seed + 4 * k) for k, line in enumerate(lines)]) for lines, seed in ((CRACKS, 60), (HEALED, 90)))
     colour = mix(colour, rgb(P.FOOT), 0.50 * crack)
-    colour = mix(colour, rgb(P.VEIN), 0.50 * healed)
+    colour = mix(colour, rgb(P.VEIN), 0.72 * healed)
     # A ledge's edge catches the light; the one under it lies in its shade.
     colour = mix(colour, rgb(P.FOOT), bold * (0.62 * smooth(1.0, 3.0, foot) * smooth(7.5, 3.5, foot) + 0.34 * smooth(26, 3, foot)))
     colour = mix(colour, rgb(P.LIP), 0.72 * bold * np.maximum(smooth(4.2, 1.0, edge), smooth(2.8, 0.8, foot)))
@@ -150,13 +150,21 @@ def hollowed(x, y, fine, colour, up):
     return colour, up * (1 - damp) + 1.5 * rim - POOL_DEEP * smooth(-1.0, 7, inside)
 
 
-def shone_on(x, y, cover, colour):
-    """The soft light that crystals throw on the floor at their feet."""
-    for o, tone in zip(cover, SHINES):
-        if tone:
-            away = np.hypot(x - o["x"] - o["w"] / 2, (y - o["y"] - o["h"] * 0.86) / SQUASH) / o["w"]
-            near = np.exp(-((away / 0.95) ** 2)) * (0.85 + 0.3 * noise(x, y, 60, 70, 3))
-            colour = mix(colour, rgb(tone), 0.52 * near)
+def crystal_lights(cover):
+    """What the cover throws on the floor at its feet: x, y, reach (px), color, how much."""
+    return [(o["x"] + o["w"] / 2, o["y"] + o["h"] * 0.86, o["w"] * 0.95, P.LIGHT_OF[hue], 0.52) for o, hue in zip(cover, P.PAIRS) if P.LIGHT_OF[hue]]
+
+
+def ledge_lights():
+    """The lamps' warm rounds on the ledge behind."""
+    return [(x + 14, y + 4, 105, P.LAMPLIGHT, 0.80) for x, y in LAMPS]
+
+
+def shone_on(x, y, lights, colour):
+    """The soft light that things throw on the ground at their feet."""
+    for a, b, reach, tone, much in lights:
+        away = np.hypot(x - a, (y - b) / SQUASH) / reach
+        colour = mix(colour, rgb(tone), much * np.exp(-(away ** 2)) * (0.85 + 0.3 * noise(x, y, 60, 70, 3)))
     return colour
 
 
@@ -165,8 +173,8 @@ def lie(x, y, layout, dressed):
     ground = level(x, y)
     colour, up = shelf(x, y, layout, ground)
     if dressed:
-        colour = shone_on(x, y, layout["cover"], colour)
+        colour = shone_on(x, y, crystal_lights(layout["cover"]), colour)
     outside = np.maximum(smooth(-6, -20, ground), smooth(BACK - 40, BACK - 50, y))
     rock = mix(rgb(P.SLATE.top), rgb(P.SLATE.dust), smooth(0.35, 0.65, noise(x, y, 80, 14)))
-    colour = mix(colour, rock * 0.86, outside)
+    colour = mix(colour, shone_on(x, y, ledge_lights(), rock * 0.86), outside)
     return mix(up[..., None], ground[..., None], outside)[..., 0].astype(F), (colour * (0.97 + 0.06 * noise(x, y, 22, 12)[..., None])).astype(F)

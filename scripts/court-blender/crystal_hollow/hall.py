@@ -106,6 +106,15 @@ def wall_top():
         bunch(f"wall-{k}", x, y, up, tall, hue, 400 + k, 7)
 
 
+def wall_foot():
+    """Small ones that grow where the back wall meets the floor, unevenly spaced."""
+    r = np.random.default_rng(61)
+    x = -380.0
+    for k in range(26):
+        bunch(f"foot-{k}", x, BACK + float(r.uniform(5, 9)), 0, float(r.uniform(15, 25)), (P.TEAL, P.BLUE, P.VIOLET, P.TEAL, P.AMBER)[k % 5], 440 + k, 5)
+        x += float(r.uniform(48, 140))
+
+
 def footing():
     """Stones that the ledge's crystals broke out of."""
     r = np.random.default_rng(31)
