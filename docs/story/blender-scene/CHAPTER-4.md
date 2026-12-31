@@ -36,5 +36,13 @@ parts, the lamps' glow and what flies stay as the game draws them.
   stars, the whirl's cloud thinning into its dark (`thinning.py`), and the
   Observatory's telescope turned so that its length shows. Looked at in the
   panels at 844x390 only.
+- The clouds are fog (`fog.py`, how to use it at its top; `fog_sea.py`), no
+  longer balls: the owner's choice of 31 Dec. A sky takes 4 to 6 minutes at
+  2880 wide. The night's sea and the one seen from above are `fine`, or their
+  grid shows close up. No cotton lies at a stone's or the ship's foot
+  (`floating_stones/things.py`). All 35 moments looked at in English at 844x390
+  and Spanish at 667x375, then Vietnamese at 852x393, and the whirl turning.
+  The night and the sea from above were painted once more after that and looked
+  at in English at 844x390 only.
 - Not looked at yet: Low, Reduce motion, a slowed device, a real phone and the
   other languages. That comes when the chapter goes into the game.
