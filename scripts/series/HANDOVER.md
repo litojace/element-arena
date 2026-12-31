@@ -1054,11 +1054,10 @@ Push each finished part at once. Shot numbers are those of
   change `RECORDED`, render the sound, run `check-nature.mts`
   (the clap 0.5–1 s after its flash, on no word, at most 6 dB over the voices)
   and `check-mix.mts`. Then take the unused recordings out.
-- **Next** (30 December, 9 PM PT): the owner did not approve the nut clip: at
-  0:19.5 the paw came over the table from one picture to the next. Mended: it
-  slides out from behind the bag (`pyrandasArm`, `comesFrom`), and
-  `renders/ep1-nut-slide-proof.mp4` shows 19.0–20.5 s. The council, the
-  coordinator, then the owner look at that. After the coordinator's yes: film
-  pictures 573–600 once more, splice them into the film of `ep1-final.md`,
-  check that all the others are the same, encode with the same sound, and give
-  its new SHA-256 there. The approved film is untouched until then.
+- **Next** (30 December, 9:45 PM PT): the full film with the paw that slides out
+  from behind the bag is made (`renders/ep1-final.md`; the stretch alone is
+  `renders/ep1-paw-clip.mp4`). The council and the coordinator look at it, then
+  the owner; after the owner's yes the coordinator moves
+  `claude/series-ep1-final` to it. `check-layers.mts` still names 12 changes
+  elsewhere, all looked at: mend or name them as exceptions once the coordinator
+  says which. Nothing else is open or running.
