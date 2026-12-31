@@ -40,8 +40,8 @@ def sea_to_the_horizon(camera, bay):
     def paint(x, y, unit, away):
         row = 504 + 2900 * camera.eye / away
         bank = wn.at(unit / 420, row / 17, 1.0, 431, 5)
-        col = water.depths(np.clip(0.06 + 0.30 * smooth(600, 514, row) + (bank - 0.5) * 0.26, 0, 1), P.SEA)
-        col = mix(col, rgb(P.DEEP), smooth(532, 508, row) * 0.7)
+        col = water.depths(np.clip(0.05 + 0.22 * smooth(600, 514, row) + (bank - 0.5) * 0.26, 0, 1), P.SEA)
+        col = mix(col, rgb(P.DEEP), smooth(526, 506, row) * 0.6)
         size = 0.25 + smooth(505, 600, row)
         crest = wn.at(unit / 150, row / 5.0, 1.0, 432, 3)
         foam = smooth(0.62, 0.70, crest) * 0.62 * smooth(505, 516, row) * np.clip(size, 0, 1)

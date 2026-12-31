@@ -33,7 +33,7 @@ class Flats:
     stands on, level and dry. `heaps`: banks of sand (x, y, half as wide, half
     as deep, how high)."""
 
-    def __init__(self, front=None, shore=27.0, firm=(6.3, 9.2), heaps=(), pools=1.0, seed=0):
+    def __init__(self, front=None, shore=27.0, firm=(6.3, 8.7), heaps=(), pools=1.0, seed=0):
         self.front, self.shore, self.firm, self.heaps, self.pools, self.seed = front, shore, firm, heaps, pools, seed
 
     def Lie(self, x, y):  # noqa: N802 (a ground's noise goes by this name)
@@ -44,7 +44,7 @@ class Flats:
         x, y = k.x, k.y
         rough = 0.18 + 0.82 * smooth(self.firm[1], self.firm[1] + 3.0, y)
         z = rough * ((k.bank - 0.5) * 0.045 + (k.mid - 0.5) * 0.030) + 0.004
-        z = z - self.pools * 0.085 * self.hollow(k) * smooth(self.firm[1] - 0.9, self.firm[1] + 0.7, y)
+        z = z - self.pools * 0.105 * self.hollow(k) * smooth(self.firm[1] - 0.8, self.firm[1] + 0.5, y)
         out = y + (k.wide - 0.5) * 5 + (k.bank - 0.5) * 3
         z = z - 0.30 * smooth(self.shore - 2.5, self.shore + 7, out)
         if self.front:
@@ -58,7 +58,7 @@ class Flats:
     @staticmethod
     def hollow(k):
         """Where pools lie, 0 to 1: long and low, drawn out along the shore."""
-        return smooth(0.505, 0.60, wn.at(k.x / 2.7, k.y, 1.0, 405, 4) * 0.8 + k.wide * 0.2)
+        return smooth(0.50, 0.565, wn.at(k.x / 2.1, k.y, 0.95, 405, 4) * 0.85 + k.wide * 0.15)
 
     @staticmethod
     def ripple(k):
@@ -75,7 +75,7 @@ class Flats:
         col = mix(col, rgb(P.SAND_DRY), smooth(0.050, 0.095, high + (k.bank - 0.5) * 0.05))
         damp = smooth(0.40, 0.62, wn.at(k.x / 2.6, k.y, 1.5, 411, 4))  # it dries in patches
         col = mix(col, rgb(P.SAND_WET), 0.34 + damp * 0.60)
-        col = mix(col, rgb(P.SAND_DEEP), smooth(0.50, 0.70, wn.at(k.x / 3.0, k.y, 0.8, 412, 4)) * 0.50)
+        col = mix(col, rgb(P.SAND_DEEP), smooth(0.46, 0.64, wn.at(k.x / 3.0, k.y, 0.55, 412, 4)) * 0.62)
         col = col * (0.88 + 0.20 * self.ripple(k)[..., None]) * (0.88 + 0.24 * grain[..., None])
         return np.clip(col, 0, 1).astype(F), np.ones(k.x.shape, F)
 

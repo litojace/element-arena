@@ -51,11 +51,11 @@ def skin(u, v, side=-1, out=0.0):
 
 # ---- what she is made of
 def plank(n):
-    return timber(("#b8926a", "#a9835c", "#c39d74", "#9f7a56")[n % 4], "#6f5038", vary=0, worn=0.45)
+    return timber(("#d0a87c", "#c0986e", "#dab387", "#b48c65")[n % 4], "#6f5038", vary=0, worn=0.45)
 
 
 def green(n):
-    return hue(("#86b0a2", "#94bcab")[n % 2], second="#a59a78", mottle=0.16, grain=24, bump=0.4, worn=0.55, vary=0)
+    return hue(("#93c4b3", "#a3cfbc")[n % 2], second="#a59a78", mottle=0.16, grain=24, bump=0.4, worn=0.55, vary=0)
 
 
 def oak(n=0):
