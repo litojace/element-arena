@@ -42,7 +42,7 @@ def crook(s, top, side):
                         [0.019, 0.017, 0.0145, *(0.014 - 0.0005 * i for i in range(13))], 8)
     s.use(iron()).tube([(0, 0, top - 0.030), (0, 0, top - 0.004)], 0.005, 5)
     # Where it stands, the road is trodden dark round its foot.
-    s.use(kit.painted("trodden-earth", "#2a2230", rough=1.0, worn=0.0)).lathe([(0.105, -0.004), (0.070, 0.006), (0.030, 0.012), (0.004, 0.013)], 18, (side * 0.15 + lean, 0, 0))
+    s.use(kit.painted("trodden-earth", "#6e5a58", rough=1.0, worn=0.0)).lathe([(0.066, -0.004), (0.044, 0.008), (0.024, 0.016), (0.004, 0.018)], 18, (side * 0.15 + lean, 0, 0))
 
 
 def hold_up():
