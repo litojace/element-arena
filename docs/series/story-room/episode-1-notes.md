@@ -223,3 +223,20 @@ Every picture 63.30–64.87, every second one to 66.03, light measured in each p
   shade. Draw it warm through the whole shot, as it is from 64.17.
 - **Could:** in the dark Voltkit's eyes leap up (65.2–65.45) while its body stays faintly on the box to 65.77; the
   ear at the window shows most. Before it was the same, but shorter. Let the body go dark with the eyes' leap.
+
+### Voltkit's turn before the root, draft (Dec 31, `ep1-turn-draft.mp4`, `9bfb79c9c`): the move yes, two musts in the drawing
+
+Every picture 101.77–102.37 and 104.67–105.27, body and head enlarged. ![](pictures/ep1-turn-near-leg.jpg)
+(numbers in the picture are clip times)
+
+- **Right:** it goes round in space, both times. Far eye and far ear go behind the edge and come out again; the
+  scarf's bolt narrows, turns over and opens; the tail passes behind it, last; the box follows a touch after the
+  head; the shadow stays under it. The paper flip of the old take is gone.
+- **Must, the near thigh, second turn, 104.93–105.07:** the leg's top ends in a straight cut on the cream belly, with
+  no outline (104.97: a square corner beside the foot; 105.00–105.03: a loose end of line). The foot looks stuck
+  on. The same straight cut, smaller, at 102.03 and 104.90. Let the thigh melt into the side as at 102.10 and 104.77,
+  or give it its line all the way.
+- **Must, a mint patch on the white of the face, 101.90–101.97 and 104.87–104.93:** three pictures each time, on one
+  side of the mouth, not there before or after. Nothing blinks.
+- **Could:** the near arm at 104.87 (a little at 102.10): its two lines start in the middle of the chest, so the paw
+  floats for one picture.
