@@ -39,11 +39,17 @@ function twigFork(p: BodyPaint) {
     bud(16.6, -20.6, 52, 0.8)
   );
 }
-/** The tune in its head, humming between the fork's two ends. */
+/** The tune in its head, in bloom: it grows on a stalk from the fork's crotch. */
 const note = (p: BodyPaint) => {
   const gold = "#ffcf4a";
   const d = "M3 0V-13C6 -11 9 -10 7.4 -5.4";
+  const stalk = "M1 13C-1.6 10 1.6 7 -0.4 3";
+  const sprig = "M0.4 8.6C3 5.4 6 5.4 7.6 6.6C6 9.6 3 10.4 0.4 8.6Z";
   return (
+    stroke(stalk, p.line, 4) +
+    stroke(stalk, p.c.trim, 2) +
+    fill(sprig, p.c.trim) +
+    stroke(sprig, p.line, 1.3) +
     stroke(d, p.line, 4.4) +
     `<ellipse cx="-0.4" cy="0.6" rx="5" ry="4" transform="rotate(-18)" fill="${gold}" stroke="${p.line}" stroke-width="1.6"/>` +
     stroke(d, gold, 2) +

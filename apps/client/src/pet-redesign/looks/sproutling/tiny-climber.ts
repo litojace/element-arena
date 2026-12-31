@@ -1,7 +1,7 @@
 import type { BodyView } from "../../../pets/pet-bodies";
 import { oval, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
-import { HEAD_X, NEAR_ARM } from "../../sproutling-place";
+import { HEAD_X } from "../../sproutling-place";
 import { put } from "../around";
 import { buckle, felt, LEATHER, pack, type Pack } from "../climber-kit";
 import type { LookDraw, SkinLook } from "../look";
@@ -11,32 +11,32 @@ const PACK: Record<BodyView, Pack> = {
   front: {
     x: 50,
     half: 26,
-    top: 33,
+    top: 39,
     foot: 86,
-    coil: { x: 81, y: 62, sx: 0.5 },
+    coil: { x: 81, y: 65, sx: 0.5 },
   },
   front3q: {
     x: 62,
     half: 21,
-    top: 33,
+    top: 39,
     foot: 86,
-    coil: { x: 84, y: 62, sx: 0.66 },
+    coil: { x: 84, y: 65, sx: 0.66 },
   },
   side: {
     x: 77,
     half: 13.4,
-    top: 33,
+    top: 39,
     foot: 86,
-    coil: { x: 78, y: 62, sx: 0.8 },
+    coil: { x: 78, y: 65, sx: 0.8 },
   },
   back3q: {
     x: 58,
     half: 22,
-    top: 33,
+    top: 39,
     foot: 86,
-    coil: { x: 56, y: 62, sx: 0.86 },
+    coil: { x: 56, y: 65, sx: 0.86 },
   },
-  back: { x: 50, half: 24, top: 33, foot: 86, coil: { x: 50, y: 62, sx: 1 } },
+  back: { x: 50, half: 24, top: 39, foot: 86, coil: { x: 50, y: 65, sx: 1 } },
 };
 /** The straps over its shoulders, clear of its face, and the one across. */
 const STRAPS: Partial<Record<BodyView, { d: string; at?: [number, number] }>> =
@@ -61,7 +61,8 @@ const draw: LookDraw = (p, view) => {
     leaf(p, x, 27, { long, half: 6.4, up: 42, dir, arch: 4, w: 1.7 });
   return {
     back: pack(p, view, PACK[view]),
-    backOver: behind ? (NEAR_ARM[view] ?? "body") : undefined,
+    // From behind it covers the hat: only its crown, leaves and feather look over.
+    backOver: behind ? "top" : undefined,
     body: { marks: " ", tail: behind ? "" : undefined },
     on: {
       body: strap

@@ -97,6 +97,8 @@ const fullMoon = (p: BodyPaint) =>
     p.line,
     1.5,
   );
+/** It lies closer to the brow than a crown does. */
+const DIADEM = { ...HEADBAND, rx: 10.4, y: 0, thick: 3.6 };
 /** A silver diadem, a crescent on its brow with a star held in it. */
 const diadem = (p: BodyPaint, view: BodyView) => {
   const night = `<circle r="1.7" fill="${p.c.body}" stroke="${p.line}" stroke-width=".9"/>`;
@@ -113,14 +115,14 @@ const diadem = (p: BodyPaint, view: BodyView) => {
     circlet(
       p,
       view,
-      { ...HEADBAND, color: SILVER },
-      all([-58, 58, 95, 130], night, { flat: true }),
+      { ...DIADEM, color: SILVER },
+      all([-52, 52, 84, 124], night, { flat: true }),
     ) + put(moon, ...browOf(view), { turn: -24, sx: view === "side" ? 0.8 : 1 })
   );
 };
 /** Where the middle of its brow is, a crescent's height over its band. */
 const browOf = (view: BodyView) => {
-  const { x, y } = spotOn(view, { ...HEADBAND, x: 0, ry: 0 })(0);
+  const { x, y } = spotOn(view, { ...DIADEM, x: 0, ry: 0 })(0);
   return [x * 0.86, y - 8.4] as const;
 };
 

@@ -26,10 +26,14 @@ export interface Setting {
   /** Set flat on the band (a gem), not standing on it: seen on the near side only. */
   flat?: boolean;
 }
-/** A band's near half: a little narrower where it turns out of sight. */
+/** A band's near half: its ends lower, going round behind the head. */
 const arc = ({ rx, y, tip, thick }: Band) => {
-  const [up, down] = [f(y - thick * 0.26), f(y + thick * 0.5)];
-  return `M${-rx} ${up}A${rx} ${f(tip - thick * 0.24)} 0 0 0 ${rx} ${up}L${f(rx * 0.96)} ${down}A${rx} ${tip} 0 0 1 ${f(-rx * 0.96)} ${down}Z`;
+  const [top, foot] = [y + thick * 0.16, y + thick * 0.68];
+  const mid = y + tip;
+  const up = 2 * (mid - thick * 0.5) - top;
+  const low = 2 * (mid + thick * 0.5) - foot;
+  const side = (k: 1 | -1) => `${f(k * rx * 1.02)} ${f(top + thick * 0.4)}`;
+  return `M${-rx} ${f(top)}Q0 ${f(up)} ${rx} ${f(top)}Q${side(1)} ${f(rx * 0.95)} ${f(foot)}Q0 ${f(low)} ${f(-rx * 0.95)} ${f(foot)}Q${side(-1)} ${-rx} ${f(top)}Z`;
 };
 export function circlet(
   p: BodyPaint,
@@ -64,7 +68,7 @@ export function circlet(
       arc(band),
       color,
       stroke(
-        `M${-rx} ${f(y - thick * 0.16)}A${rx} ${tip} 0 0 0 ${rx} ${f(y - thick * 0.16)}`,
+        `M${f(-rx * 0.9)} ${f(y + thick * 0.42)}Q0 ${f(y + tip)} ${f(rx * 0.9)} ${f(y + thick * 0.42)}`,
         lit(color, 0.8),
         1.2,
         0.85,

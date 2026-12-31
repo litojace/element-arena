@@ -109,7 +109,7 @@ function fairyRing(p: BodyPaint, view: BodyView, near: boolean) {
   );
 }
 /** A bluebell for a slipper, over a foot at (0, 0): its bell's edge the cuff. */
-const slipper = (p: BodyPaint) => {
+const slipper = (p: BodyPaint, behind: boolean) => {
   const c = "#7f9cf5";
   const d =
     "M-6.4 -6.4C-8.6 -2 -8 3.4 -3.4 3.8H3.4C8 3.4 8.6 -2 6.4 -6.4L4.2 -4.4L2 -7L0 -4.6L-2 -7L-4.2 -4.4Z";
@@ -122,7 +122,10 @@ const slipper = (p: BodyPaint) => {
     ) +
     stroke("M-5 -2.8Q-5.6 -1 -5.2 0.2", lit(c, 0.9), 1.4) +
     stroke(d, p.line, 1.6) +
-    `<circle cy="0" r="1.7" fill="#ffe07a" stroke="${p.line}" stroke-width=".9"/>`
+    // A daisy on its toe, out of sight from behind.
+    (behind
+      ? ""
+      : `<circle cy="0" r="1.7" fill="#ffe07a" stroke="${p.line}" stroke-width=".9"/>`)
   );
 };
 /** Its feet as each view draws them (sproutling.ts): their middles. */
@@ -149,8 +152,8 @@ const draw: LookDraw = (p, view) => {
     behind: { body: fairyRing(p, view, false) },
     on: {
       body: fairyRing(p, view, true),
-      footL: put(slipper(p), feet.footL, feet.y),
-      footR: put(slipper(p), feet.footR, feet.y),
+      footL: put(slipper(p, behind), feet.footL, feet.y),
+      footR: put(slipper(p, behind), feet.footR, feet.y),
     },
   };
 };

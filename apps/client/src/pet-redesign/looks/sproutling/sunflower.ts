@@ -2,65 +2,74 @@ import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { mix } from "../../../pets/pet-colour";
 import { deep, f, fill, lit, oval, stroke } from "../../kit";
 import { CROWN, leaf } from "../../leaf";
-import { HEAD_X, NEAR_ARM, TURN } from "../../sproutling-place";
+import { HEAD_X, NEAR_ARM } from "../../sproutling-place";
 import { put } from "../around";
 import { all, circlet } from "../circlet";
 import type { LookDraw, SkinLook } from "../look";
 
 const RAD = Math.PI / 180;
-/**
- * A place on the flower that frames its face, by the way round it (degrees,
- * 0 its left, 90 up), how far out and how far forward.
- */
-const placed = (view: BodyView) => {
-  const [s, c] = [Math.sin(TURN[view] * RAD), Math.cos(TURN[view] * RAD)];
-  return (deg: number, out: number, fore: number) => {
-    const u = out * Math.cos(deg * RAD),
-      v = out * 0.95 * Math.sin(deg * RAD);
-    return { x: 50 + u * c + fore * s, y: 62 - v, z: fore * c - u * s };
-  };
+/** The flower as a view shows it: an oval its petals grow from, one they reach. */
+interface Flower {
+  root: { x: number; y?: number; rx: number };
+  tip: { x: number; rx: number };
+  /** Which way the petals at 0 degrees lie; from the back it is mirrored. */
+  dir: 1 | -1;
+  /** Petals from this cosine on lie over its body, the others behind it. */
+  near: number;
+}
+const FLOWER: Record<BodyView, Flower> = {
+  front: { root: { x: 50, rx: 22 }, tip: { x: 50, rx: 40 }, dir: 1, near: 2 },
+  front3q: {
+    ...{ root: { x: 48, rx: 16.4 }, tip: { x: 57, rx: 30 } },
+    ...{ dir: 1, near: 0.2 },
+  },
+  // A mane in profile: up, back and down round its cheek.
+  side: {
+    ...{ root: { x: 35, y: 65, rx: 15 }, tip: { x: 43, rx: 31 } },
+    ...{ dir: 1, near: -0.3 },
+  },
+  back3q: {
+    ...{ root: { x: 47, rx: 16 }, tip: { x: 52, rx: 35 } },
+    ...{ dir: -1, near: 0.2 },
+  },
+  back: { root: { x: 50, rx: 22 }, tip: { x: 50, rx: 40 }, dir: -1, near: 2 },
 };
 /** Its two rings of petals: the back one longer and darker. */
 const RINGS = [
-  { first: -30, n: 15, step: 17.2, tip: 40, wide: 5.6, fore: 1, dark: true },
-  { first: -38, n: 16, step: 17.2, tip: 36, wide: 5.4, fore: 4, dark: false },
+  { first: -30, n: 15, long: 1, wide: 5.6, dark: true },
+  { first: -38, n: 16, long: 0.9, wide: 5.4, dark: false },
 ];
+const STEP = 17.2;
 /** Its petals, those over its body (`near`) or behind it. */
 function petals(p: BodyPaint, view: BodyView, near: boolean) {
-  const at = placed(view);
+  const { root, tip, dir, near: from } = FLOWER[view];
   const behind = view === "back" || view === "back3q";
   const rings = behind ? [...RINGS].reverse() : RINGS;
   return rings
-    .flatMap(({ first, n, step, tip, wide, fore, dark }) =>
-      Array.from({ length: n }, (_, i) => {
-        const deg = first + i * step;
-        const a = at(deg, 22, fore),
-          // Swept back a little, as a mane is.
-          b = at(deg, tip * (Math.sin(deg * RAD) < 0 ? 0.92 : 1), fore - 13);
-        // Each lies a little open, so its face shows from the side too.
-        const open = behind ? 0 : wide * 0.8;
-        const l = at(deg + (wide * 57) / 30, 30, fore - 4 + open),
-          r = at(deg - (wide * 57) / 30, 30, fore - 4 - open);
-        const base = dark ? (p.c.body2 ?? deep(p.c.body)) : p.c.body;
-        const c = behind ? mix(base, deep(base), 0.35) : base;
-        const d = `M${f(a.x)} ${f(a.y)}Q${f(l.x * 1.5 - (a.x + b.x) / 4)} ${f(l.y * 1.5 - (a.y + b.y) / 4)} ${f(b.x)} ${f(b.y)}Q${f(r.x * 1.5 - (a.x + b.x) / 4)} ${f(r.y * 1.5 - (a.y + b.y) / 4)} ${f(a.x)} ${f(a.y)}Z`;
-        return {
-          near: a.z > 6,
-          z: a.z,
-          svg:
+    .flatMap(({ first, n, long, wide, dark }) => {
+      const base = dark ? (p.c.body2 ?? deep(p.c.body)) : p.c.body;
+      const c = behind ? mix(base, deep(base), 0.35) : base;
+      return Array.from({ length: n }, (_, i) => (first + i * STEP) * RAD)
+        .filter((a) => Math.cos(a) >= from === near)
+        .map((a) => {
+          const [cos, sin] = [Math.cos(a) * dir, Math.sin(a)];
+          const x = root.x + root.rx * cos,
+            y = (root.y ?? 62) - 20.9 * sin;
+          const dx = tip.x + tip.rx * long * cos - x,
+            dy = 62 - 38 * long * (sin < 0 ? 0.92 : 1) * sin - y;
+          const l = Math.hypot(dx, dy);
+          const w = 1.5 * wide * Math.min(1, l / 14);
+          const d = `M0 0Q${f(-w)} ${f(-l / 2)} 0 ${f(-l)}Q${f(w)} ${f(-l / 2)} 0 0Z`;
+          return put(
             fill(d, lit(c, dark ? 0.05 : 0.2)) +
-            stroke(
-              `M${f(a.x + (b.x - a.x) * 0.3)} ${f(a.y + (b.y - a.y) * 0.3)}L${f(a.x + (b.x - a.x) * 0.8)} ${f(a.y + (b.y - a.y) * 0.8)}`,
-              deep(c),
-              1.1,
-              0.6,
-            ) +
-            stroke(d, p.line, 1.6),
-        };
-      }),
-    )
-    .filter((s) => s.near === near)
-    .map((s) => s.svg)
+              stroke(`M0 ${f(-l * 0.3)}V${f(-l * 0.8)}`, deep(c), 1.1, 0.6) +
+              stroke(d, p.line, 1.6),
+            x,
+            y,
+            { turn: Math.atan2(dx, -dy) / RAD },
+          );
+        });
+    })
     .join("");
 }
 /** The flower's disc round its face: rings of seeds. */
@@ -204,7 +213,11 @@ const draw: LookDraw = (p, view) => {
     });
   return {
     body: { marks: disc(p, view) || " ", tail: "" },
-    behind: { body: petals(p, view, false) + (behind ? "" : wrap) },
+    behind: {
+      body:
+        // In profile the near half hides the far one.
+        (view === "side" ? "" : petals(p, view, false)) + (behind ? "" : wrap),
+    },
     on: { body: behind ? "" : petals(p, view, true) },
     ...(behind && {
       back: petals(p, view, true) + wrap,
