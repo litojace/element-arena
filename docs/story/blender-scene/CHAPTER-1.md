@@ -18,7 +18,7 @@ until the new ones are approved.
 | 7     | Pillarfoot         | square-far, -mid, -shutters, -gate-shut, -door         | square and its four states                  | ready   |
 | 8     | The well           | well-dry, -full, -night and their lips                 | well-dry, -full, -night                     | ready   |
 | 9     | Dusk well          | dusk-well                                              | dusk-well                                   | ready   |
-| 10    | Crystal Hollow     | hollow-far, hollow-mid, hollow-glow                    | hollow                                      | painted |
+| 10    | Crystal Hollow     | hollow-far, hollow-mid, hollow-glow                    | hollow                                      | ready   |
 | 11    | The tallest column | heights-far (from its top, plan C)                     | heights                                     | ready   |
 
 For every place, before it is called done: in the real panel at 844x390 and
