@@ -446,7 +446,7 @@
     ]
   },
   "shallows_sky": {
-    "inputs": "1bb55b5e85ca7d2315316b5e7f7638f429088d549cc01b81292889801401f976",
+    "inputs": "3884c836cacaaa692b3b08172f70337ac3134f09b80845a85d8360f12bf66530",
     "scripts": [
       "scripts/comic-blender/shallows_sky/__init__.py",
       "scripts/comic-blender/shallows_sky/air.py",
@@ -570,10 +570,11 @@
     ]
   },
   "trails_end": {
-    "inputs": "d0b6ca4af01b2c1b46a27aec7c94aef27fc3a3fef0839986f04b2b345196ad3a",
+    "inputs": "9a4b5f5389785e83abac3b4d7e0c959d1b5542cf6b8a6c51b6ce16d16b879d35",
     "scripts": [
       "scripts/comic-blender/trails_end/__init__.py",
       "scripts/comic-blender/trails_end/air.py",
+      "scripts/comic-blender/trails_end/clouds.py",
       "scripts/comic-blender/trails_end/cumulus.py",
       "scripts/comic-blender/trails_end/far.py",
       "scripts/comic-blender/trails_end/ground.py",
