@@ -36,6 +36,11 @@ export class PagesInTurn {
     return page < this.made;
   }
 
+  /** Whether every page is made. */
+  get whole() {
+    return this.ready(this.count - 1);
+  }
+
   /** Resolves once `page` can be shown, all speed until then; throws
    *  ComicDropped if the comic is dropped first. */
   async until(page: number) {

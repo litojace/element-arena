@@ -19,18 +19,33 @@ export class ComicDropped extends Error {
   }
 }
 
-/** The page's next idle moment; where a browser doesn't tell (Safari), just
- *  after its next frame. */
+/** A page that is always busy has no idle moments: work behind it takes a
+ *  slice after this long all the same, ms. */
+const NO_ROOM_MS = 250;
+/** …of this length, ms: with so few of them, each may hold up a frame. */
+const NO_ROOM_SLICE_MS = 16;
+/** …and is a slow phone's after this many of those in a row: one is a hitch. */
+const CROWDED_AFTER = 2;
+
+/** The page's next idle moment, or false if it had none; where a browser
+ *  doesn't tell (Safari), just after its next frame. */
 const idle = () =>
-  new Promise<void>((go) => {
+  new Promise<boolean>((go) => {
     if (typeof requestIdleCallback === "function")
-      requestIdleCallback(() => go());
-    else requestAnimationFrame(() => setTimeout(go, 0));
+      requestIdleCallback(({ didTimeout }) => go(!didTimeout), {
+        timeout: NO_ROOM_MS,
+      });
+    else requestAnimationFrame(() => setTimeout(() => go(true), 0));
   });
 const nextTask = () => new Promise<void>((go) => setTimeout(go, 0));
 
 export class Pace {
   private dropped = false;
+  /** Slices taken in a row for want of an idle moment. */
+  private unasked = 0;
+  /** Whether the page once had no idle moments for the work: a slow phone.
+   *  It stays so: the room it is then given would hide it. */
+  private crowded = false;
   /** When this slice of work ends. */
   private until = 0;
   /** Work done side by side takes turns, or its slices would add up. */
@@ -85,6 +100,11 @@ export class Pace {
   get waitedFor() {
     return this.hurried;
   }
+  /** Whether it wants what plays to leave it more room: somebody waits, or
+   *  the page has no idle moments. */
+  get wantsRoom() {
+    return this.hurried || this.crowded;
+  }
   /** The same for work others may be waiting for too: never throws. */
   readonly rest = () => (this.turn = this.turn.then(() => this.breathe()));
 
@@ -102,11 +122,22 @@ export class Pace {
     return job;
   };
 
+  /** Whether the page had an idle moment (`room`), when it was waited for. */
+  private found(room: boolean | void) {
+    this.unasked = room === false ? this.unasked + 1 : 0;
+    if (this.unasked >= CROWDED_AFTER) this.crowded = true;
+  }
+
+  /** How long the work goes on before it asks again, ms. */
+  private slice() {
+    if (this.hurried) return HURRIED_SLICE_MS;
+    return this.unasked ? NO_ROOM_SLICE_MS : QUIET_SLICE_MS;
+  }
+
   private async breathe() {
     if (performance.now() < this.until) return;
     if (this.hurried) await nextTask();
-    else await Promise.race([idle(), this.woken]);
-    this.until =
-      performance.now() + (this.hurried ? HURRIED_SLICE_MS : QUIET_SLICE_MS);
+    else this.found(await Promise.race([idle(), this.woken]));
+    this.until = performance.now() + this.slice();
   }
 }

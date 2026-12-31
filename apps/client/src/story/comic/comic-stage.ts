@@ -42,6 +42,7 @@ import {
   finalMood,
   asleepAt,
   finalPose,
+  motionEnds,
   opensAt,
 } from "./comic-timing";
 import { settleTouch } from "./comic-touch";
@@ -357,9 +358,21 @@ export class ComicStage {
       cast,
       how.still ? to.zoom : Math.max(from.zoom, to.zoom),
       () => node.classList.add("is-live"),
-      { ...how, lanterns: BACKDROPS[panel.backdrop].light === "lanterns" },
+      {
+        ...how,
+        lanterns: BACKDROPS[panel.backdrop].light === "lanterns",
+        eases: this.easesIn(panel),
+      },
     );
     return true;
+  }
+
+  /** Whether the cast of `panel` makes room for the pages still to be made:
+   *  it has played out, and only breathes. */
+  private easesIn(panel: ComicPanel) {
+    const ends = motionEnds(panel);
+    return (ms: number) =>
+      ms > ends && !this.pages.whole && this.pace.wantsRoom;
   }
 
   /** Finish the playing panel's motion at once. */

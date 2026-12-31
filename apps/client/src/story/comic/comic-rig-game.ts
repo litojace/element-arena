@@ -16,7 +16,7 @@ import {
   keepRigPartsAsPixels,
   type RigPixels,
 } from "../../animation/rig-raster";
-import { capGameFrames, FrameCap } from "../../frame-cap";
+import { capGameFrames } from "../../frame-cap";
 import {
   TRIGGER_MS,
   heldMove,
@@ -37,6 +37,7 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
 import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
+import { LiveFrames } from "./live-frames";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
 
@@ -93,6 +94,8 @@ interface Playing {
   still: boolean;
   /** The lamps' light on its cast, in a scene that has them. */
   light?: CastLight;
+  /** Whether its cast may be drawn less often, this far into it (ms). */
+  eases?: (ms: number) => boolean;
 }
 
 /** How a panel plays (ComicRigGame.play). */
@@ -103,6 +106,9 @@ interface PlayHow {
   from?: number;
   /** Its cast is lit by the scene's lanterns (cast-light.ts). */
   lanterns?: boolean;
+  /** Whether its cast may be drawn less often, this far into it (ms):
+   *  live-frames.ts. */
+  eases?: (ms: number) => boolean;
 }
 
 /** Room for a move past the box of its pose, in shares of its height. */
@@ -166,7 +172,7 @@ export class ComicRigGame {
     private readonly Phaser: typeof PhaserLib,
     private readonly game: PhaserLib.Game,
     /** Holds a playing panel to about 60 frames a second. */
-    private readonly cap: FrameCap,
+    private readonly cap: LiveFrames,
     private readonly scene: PhaserLib.Scene,
     private readonly art: CastArt,
     private readonly parking: HTMLElement,
@@ -201,7 +207,7 @@ export class ComicRigGame {
         game?.frame(time);
       }
     }
-    const cap = new FrameCap();
+    const cap = new LiveFrames(() => game?.eased() ?? false);
     const parking = document.createElement("div");
     parking.style.cssText =
       "position:fixed;left:-99999px;top:0;pointer-events:none";
@@ -287,7 +293,7 @@ export class ComicRigGame {
     cast: LiveActor[],
     closest: number,
     shown: () => void,
-    { still = false, from = 0, lanterns = false }: PlayHow = {},
+    { still = false, from = 0, lanterns = false, eases }: PlayHow = {},
   ) {
     this.stop();
     const { game } = this;
@@ -311,6 +317,7 @@ export class ComicRigGame {
       watch: new ResizeObserver(() => this.refit()),
       still,
       light: lanterns ? new CastLight() : undefined,
+      eases,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
@@ -401,6 +408,12 @@ export class ComicRigGame {
       part.setShare(share);
       this.altered.add(key);
     }
+  }
+
+  /** Whether the playing panel's cast is drawn less often now. */
+  private eased() {
+    const p = this.playing;
+    return p?.eases?.(p.now - p.start) ?? false;
   }
 
   /** One frame of the playing panel (the scene's update). */

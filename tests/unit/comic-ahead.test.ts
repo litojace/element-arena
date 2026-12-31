@@ -34,7 +34,9 @@ let idle: (() => void)[] = [];
 
 beforeEach(() => {
   vi.stubGlobal("window", { innerWidth: 667, innerHeight: 375 });
-  vi.stubGlobal("requestIdleCallback", (go: () => void) => idle.push(go));
+  vi.stubGlobal("requestIdleCallback", (go: IdleRequestCallback) =>
+    idle.push(() => go({ didTimeout: false, timeRemaining: () => 0 })),
+  );
   vi.spyOn(ComicStage, "open").mockImplementation(async (comic, _you, pace) => {
     let done!: () => void;
     const finished = new Promise<void>((go) => (done = go));
