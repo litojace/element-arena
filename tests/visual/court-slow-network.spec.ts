@@ -143,4 +143,32 @@ test("no picture to be had: a plain floor, and every stone in sight", async ({
   expect(colors.floor).toMatch(/,255$/);
   expect(colors.stone).not.toBe(colors.floor);
   await snap(page, info, "court-plain");
+
+  // The network is back in the middle of the fight: the court stays as it
+  // is. Nothing is asked for again, and no picture pops in under the fighters.
+  const asked: string[] = [];
+  await page.unroute(PICTURES);
+  page.on("request", (request) => {
+    if (PICTURES.test(request.url())) asked.push(request.url());
+  });
+  const painted = () =>
+    page.evaluate(() => {
+      const scene = (window as any).__slowGame.scene.getScene("arena");
+      const { textures } = scene.sys.game;
+      return textures
+        .getTextureKeys()
+        .filter((key: string) => key.includes("sandstorm-canyon"))
+        .map((key: string) => {
+          const source = textures.get(key).getSourceImage();
+          const c = document.createElement("canvas");
+          c.width = c.height = 24;
+          c.getContext("2d")!.drawImage(source, 0, 0, 24, 24);
+          return `${key} ${c.toDataURL()}`;
+        });
+    });
+  const before = await painted();
+  expect(before.length).toBeGreaterThan(1);
+  await page.waitForTimeout(8_000);
+  expect(await painted()).toEqual(before);
+  expect(asked).toEqual([]);
 });

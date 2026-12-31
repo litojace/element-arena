@@ -658,7 +658,7 @@ export function renderMenu(revealSelection = false) {
   // A room's match music downloads while it fills, not in the fight.
   if (state && (isRoom || watchingRoom)) {
     audio.prepare(matchMusic(state));
-    // And the pictures of the court it is fought on.
+    // And the pictures of the ground it is fought on.
     void courtsAhead(state);
   }
   // Everyone plays from the shared hub, so the game needs an account.

@@ -75,6 +75,10 @@ into looking and changing: Sandstorm Canyon took three rounds.
    today's megabytes; `scripts/perf/battle-pace` compares the frames of the
    same seeded fight on both builds.
 
+The hub fetches every duel court ahead (`courts/court-ahead.ts`), so a
+court's pictures stay under about 850 KB in all. `look/ahead.spec.ts` counts
+the Lobby's frames on Low while eight courts come.
+
 Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 `results-ground`, `round-end-camera` and `match-nothing-loads` from
 `tests/visual`, and all unit tests.
@@ -105,6 +109,9 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   files fetched in the fight. Run it again alone before you look for a cause.
 - **Don't edit a script while `make.mts` runs:** it stops at the end, since
   the pictures would not match.
+- **The ground's own drop slants.** Where a court ends at a wall that goes
+  down, let `lie` drop a few px behind that wall, or the slant shows in front
+  of it.
 - **Code that asks for a court's ground now loads pictures.** A unit test that
   does so needs a stand-in for `Image` (`results-ground.test.ts`).
 
@@ -113,7 +120,9 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 `scripts/court-blender/` is shared; `scripts/court-blender/<court_id>/` is one
 court's own, so several courts can be made side by side without touching the
 same files. A new option in the kit gets a default that leaves every other
-court's pictures as they were.
+court's pictures as they were. Pictures too heavy? `quality.py` in the court's
+folder (`QUALITY = dict(floor=78, back=78)`) sets the WebP quality of those it
+names; look at them at 3x before and after.
 
 | File                | Its one job                                                        |
 | ------------------- | ------------------------------------------------------------------ |

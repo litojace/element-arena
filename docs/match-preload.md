@@ -166,9 +166,11 @@ Now (`apps/client/src/court-paint/`):
   Drawn into the ground's textures, the pictures are let go: a phone never
   holds both. `court-slow-network.spec.ts` plays both on a throttled line.
 - **And they are fetched before they are needed** (`courts/court-ahead.ts`):
-  a room's own ground as soon as the room is known, the duel courts quietly
-  from the Lobby, one at a time, never in a fight nor for a player who saves
-  data. The service worker keeps them in a cache of their own
+  a raid's ground as soon as its room is known, the duel courts quietly from
+  the Lobby or a private room, one at a time, in no special order (the server
+  draws a match's court at random as it begins). Everything stops, a download
+  under way too, the moment a match is found or begins, and nothing is fetched
+  for a player who saves data. The service worker keeps them in a cache of their own
   (`arena-courts-v1`, up to 200 files), so a court seen once is there at once.
 - **A part never draws on the picture.** A first version (#1412) drew the
   picture in stages, a stage a frame. Chromium draws a canvas's queued work
