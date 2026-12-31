@@ -93,13 +93,12 @@ function aboutInk(source: HTMLCanvasElement, cell: PixelBox) {
 /**
  * The figure cut out of its cell, trimmed to its drawing. Most of a cell is
  * empty and reading pixels is slow: only about the drawing are they read at
- * full size. `air` rig units under it are its own: it floats that high.
+ * full size.
  */
 export function cutOut(
   source: HTMLCanvasElement,
   cell: SheetCell,
   zoom: number,
-  air = 0,
 ): PaintedPose {
   const whole = {
     left: cell.x * zoom,
@@ -123,11 +122,10 @@ export function cutOut(
     top: (b.top - whole.top) / zoom - cell.top,
     bottom: (b.bottom - whole.top) / zoom - cell.top,
   });
-  const figure = roundAnchor(movedBy(body, about));
   return {
     canvas: copyOf(source, picture).canvas,
     picture: roundAnchor(picture),
-    figure: { ...figure, bottom: figure.bottom + air },
+    figure: roundAnchor(movedBy(body, about)),
     stance: {
       left: across(stance.left),
       right: across(stance.right),

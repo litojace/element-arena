@@ -29,7 +29,8 @@ import {
 import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
-import { airUnder, type PaintedPose } from "./comic-actors";
+import type { PaintedPose } from "./comic-actors";
+import { airUnder } from "./figure-size";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
 import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";

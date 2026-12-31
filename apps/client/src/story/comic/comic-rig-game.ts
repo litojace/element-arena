@@ -23,7 +23,6 @@ import {
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   TRIGGER_MS,
-  airUnder,
   heldMove,
   holdStill,
   hasMoreOn,
@@ -54,6 +53,7 @@ import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
 import { paintedSizes } from "./painted-size";
 import { cutOut } from "./cut-out";
+import { sizedBox } from "./figure-size";
 import { layOutStills, splitSheets } from "./still-sheet";
 import { Pace } from "./pace";
 
@@ -441,10 +441,8 @@ export class ComicRigGame {
       for (const [i, o] of unique.entries()) {
         await pace.pause();
         try {
-          into.set(
-            poseKey(o),
-            cutOut(game.canvas, cells[i], zoom, airUnder(o)),
-          );
+          const cut = cutOut(game.canvas, cells[i], zoom);
+          into.set(poseKey(o), { ...cut, figure: sizedBox(cut.figure, o) });
         } catch (error) {
           throw new PoseUnpainted(poseKey(o), error);
         }

@@ -142,8 +142,8 @@ const soPretty: ComicPanel = {
 };
 
 /** Far off from the bank, and close. */
-const FAR = sunbaraAfloat(50, 22, 19.3);
-const CLOSE = sunbaraAfloat(38, 16.5, 29);
+const FAR = sunbaraAfloat(50, 22, 17.3);
+const CLOSE = sunbaraAfloat(38, 16.5, 26);
 
 /** From the bank: somebody afloat, an Echo wading in from each side. */
 const someoneInThePond: ComicPanel = {
