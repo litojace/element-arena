@@ -73,3 +73,5 @@ DOORS = replace(GLARE, near=replace(GLARE.near, most=0.0, sun=(0.06, 0.05, 0.02)
 # Looking east on that evening: night comes up over the Atrium, the last gold falls on it from behind us.
 EAST_DUSK = replace(SUNSET, sky=replace(SUNSET.sky, colours=("#1a2150", "#2f3268", "#5a4684", "#8f5e90", "#cf8088", "#eba585"), glow_at=(1800, 520, 700), glow="#f0a48e", stars=260),
                     near=replace(SUNSET.near, most=0.25), fill=("#9088d8", 0.50), sun=((-0.22, 0.92, -0.32), 1.7, "#ffb27c", 0.08))
+# The Lancer's Court: the Glare comes low out of the northeast, from the Atrium.
+COURT = replace(GLARE, sky=replace(GLARE.sky, glow_at=(2455, 430, 820)), near=replace(GLARE.near, sun=(0.05, 0.04, 0.02), warm="#fffaf0"), fill=("#e4e6f0", 0.80), sun=((-0.36, -0.86, -0.36), 3.1, "#fff6e6", 0.07))

@@ -2,8 +2,8 @@
 ones, and the floor it stands on."""
 import trailkit  # noqa: F401
 import kit
-from glass_town import flowers
 from glass_town.stone import _seam, polished, veined
+from glass_town.urn import urn
 from kinds import LITTLE, THING
 from kit import Shape
 from promenade.props import gilt
@@ -21,11 +21,6 @@ def balusters(s, x0, x1, y):
         x = x0 + (i + 0.5) * (x1 - x0) / n
         low, h = 0.045, HIGH - 0.115
         s.use(polished(i % 3)).lathe([(0.050, low), (0.050, low + 0.02), (0.022, low + 0.035), (0.050, low + 0.30 * h), (0.044, low + 0.42 * h), (0.018, low + 0.72 * h), (0.020, low + 0.86 * h), (0.040, h - 0.02), (0.044, h + 0.01)], 20, (x, y, 0), close=False)
-
-
-def urn(s, x, y, z):
-    s.use(polished(2)).lathe([(0.075, 0.0), (0.078, 0.018), (0.030, 0.035), (0.034, 0.055), (0.105, 0.105), (0.140, 0.165), (0.146, 0.180), (0.120, 0.180)], 36, (x, y, z), close=False)
-    flowers.heap(s, ((x - 0.14, x + 0.14), (y - 0.10, y + 0.08), (z + 0.17, z + 0.31)), 24, 0.040, leaves=1.2)
 
 
 def stand():

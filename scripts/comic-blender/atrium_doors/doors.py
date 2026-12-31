@@ -4,10 +4,9 @@ import math
 import trailkit  # noqa: F401
 import bpy
 import kit
-import marblework
 from glass_town import potted
 from glass_town.bronze_door import bronze, panel
-from glass_town.stone import bands, cream, polished, rose, slabs, _seam
+from glass_town.stone import bands, cream, pillar, polished, rose, slabs, _seam
 from kinds import LAMP, LITTLE, THING
 from kit import Shape, hue
 from lantern_yard.lamps import glow
@@ -105,10 +104,7 @@ def court():
 def furnish():
     for i, off in enumerate(COLUMNS):
         x, y, k = foot(off, 806)
-        s = Shape("column", i)
-        marblework.column(s, 0, 0, 0, 70 * k, 770 * k, polished, flutes=20)
-        s.use(gilt()).lathe([(1.10 * 70 * k, 0.150), (1.16 * 70 * k, 0.170), (1.10 * 70 * k, 0.195)], 40, close=False)
-        kit.stand(s.mesh(), (x, y, 0), index=THING)
+        pillar((x, y, 0), 70 * k, 770 * k, i, 20)
     for i, off in enumerate(PALMS):
         x, y, k = foot(off, 830)
         potted.stand((x, y, 0), 800 * k, 0 if off < 0 else 3.1416, 371 + i)

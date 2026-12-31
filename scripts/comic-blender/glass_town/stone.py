@@ -97,13 +97,19 @@ def polished(n=0):
 
 
 def column(x, d, tall=plan.TALL, r=62, seed=1):
-    s = Shape("column", seed)
-    r, tall = r / plan.UNIT, tall / plan.UNIT
-    marblework.column(s, 0, 0, 0, r, tall, polished, flutes=18)
-    s.use(gilt()).lathe([(1.10 * r, 0.115), (1.16 * r, 0.130), (1.10 * r, 0.150)], 32, close=False)
-    s.lathe([(0.90 * r, tall - 0.175), (0.96 * r, tall - 0.165), (0.90 * r, tall - 0.150)], 32, close=False)
     px, py, _ = plan.at(x, d)
-    return kit.stand(s.mesh(), (px, py, 0), index=THING)
+    return pillar((px, py, 0), r / plan.UNIT, tall / plan.UNIT, seed)
+
+
+def pillar(at, r, tall, seed=1, flutes=18):
+    """A fluted column with its gilt rings, wherever it stands."""
+    s = Shape("column", seed)
+    marblework.column(s, 0, 0, 0, r, tall, polished, flutes=flutes)
+    s.use(polished(0)).box((0, 0, tall - 0.085), (2.3 * r, 2.3 * r, 0.05), 0.004)   # its neck, up to the slab on its head
+    s.use(gilt())
+    for wide, up in ((1.10, 0.115), (0.90, tall - 0.175)):
+        s.lathe([(wide * r, up), ((wide + 0.06) * r, up + 0.015), (wide * r, up + 0.035)], 48, close=False)
+    return kit.stand(s.mesh(), at, index=THING)
 
 
 def avenue(ends=plan.COLONNADE, d0=700):
