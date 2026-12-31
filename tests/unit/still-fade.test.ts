@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   CHARACTERS,
   ULT_SLOT,
@@ -20,7 +20,10 @@ import {
   comesIn,
   givesWay,
 } from "../../apps/client/src/ultimate-fx/still-fade";
+import { setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { fakeScene } from "./ultimate-scene";
+
+afterEach(() => setLightsOn(undefined));
 
 /*
  * Reduce motion: what would grow, fly or climb stands still. It may not blink
@@ -159,6 +162,8 @@ describe("with Reduce motion", () => {
   });
 
   it("Kraken Grasp's pool lies there from the first, and fades in", () => {
+    // The pool itself: its light reaches further as it comes.
+    setLightsOn(false);
     const { move, color } = ultimate("shadopus"),
       wide = (moment: number) => {
         const made = stillScene({ moments: [moment] }),

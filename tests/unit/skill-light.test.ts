@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CHARACTERS,
   type Ability,
@@ -13,7 +13,7 @@ import { lit, litLasting } from "../../apps/client/src/skill-light/lit";
 import { MOVE_LIGHTS } from "../../apps/client/src/skill-light/move-lights";
 import type { Flash } from "../../apps/client/src/skill-light/move-light";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
-import { setLightsOn } from "../../apps/client/src/skill-light/asked";
+import { lightsOn, setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { pool, withLamp } from "../../apps/client/src/skill-light/lamp";
 import { lightTones } from "../../apps/client/src/skill-light/tones";
 import { fakeScene } from "./ultimate-scene";
@@ -23,7 +23,10 @@ const MOVES = new Map<string, { ability: Ability; color: number }>(
     [basic, ...skills].map((ability) => [ability.id, { ability, color }]),
   ),
 );
-afterEach(() => setLightsOn(undefined));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setLightsOn(undefined);
+});
 
 const FRAME = 1000 / 60;
 const PHONE = {
@@ -190,7 +193,34 @@ describe("the light of moves", () => {
     expect(never).toEqual([]);
   });
 
-  it("is off unless asked for", () => {
+  it("is on for every player, and can be left out to compare", () => {
+    const page = (search: string, saved: string | null = null) => {
+      vi.stubGlobal("location", { search });
+      vi.stubGlobal("localStorage", { getItem: () => saved });
+      setLightsOn(undefined);
+      return lightsOn();
+    };
+    expect(page("")).toBe(true);
+    expect(page("?light=0")).toBe(false);
+    expect(page("", "off")).toBe(false);
+    expect(page("?light=1", "off")).toBe(true);
+    // Saved by those who tried it before it was on for all.
+    expect(page("", "on")).toBe(true);
+  });
+
+  it("is on where storage is blocked", () => {
+    vi.stubGlobal("location", { search: "" });
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    });
+    setLightsOn(undefined);
+    expect(lightsOn()).toBe(true);
+  });
+
+  it("draws nothing of its own when left out", () => {
+    setLightsOn(false);
     expect(flashLight("spark-dart", "impact")).toEqual([]);
     setLightsOn(true);
     expect(Math.max(...flashLight("spark-dart", "impact"))).toBeGreaterThan(0);

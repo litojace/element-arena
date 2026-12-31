@@ -1,15 +1,15 @@
 # The light of skills, side by side
 
 What a move looks like with its light (`apps/client/src/skill-light/`), beside
-the same fight without it. The light is off in the game until
-the owner has tried it on a phone (`?light=1` in the address); `LIGHT=1` turns
-it on for a film.
+the same fight without it. The light is on for every player (2.0; the owner
+tried it on an iPhone 17 Pro Max on Dec 31 and found it smooth). `?light=0` in
+the address leaves it out, `LIGHT=0` does for a film.
 
 1. Film the same fight without and with it. `SEED` makes the sparks alike:
 
    ```bash
-   for light in "" 1; do
-     LIGHT=$light SEED=7 OUT=/tmp/light/$([ $light ] && echo on || echo off) CHAMPIONS=voltkit \
+   for light in 0 1; do
+     LIGHT=$light SEED=7 OUT=/tmp/light/$([ $light = 1 ] && echo on || echo off) CHAMPIONS=voltkit \
        SEQUENCE=basic,0,1,2,ult COURT=lantern-yard START=600,450 DUMMY=820,440 \
        npx playwright test --config scripts/ult-video/playwright.config.ts --trace off
    done
@@ -18,8 +18,8 @@ it on for a film.
 2. Lay them side by side with `compare.py`, as a picture of one frame at a
    phone's own size and enlarged, or as a clip.
 
-`EFFECT_BUDGET_LIGHT=1 EFFECT_BUDGET_MEASURE=1` on
-`tests/visual/effect-budget.spec.ts` prints what the light costs, and
+`tests/visual/effect-budget.spec.ts` judges moves with their light; with
+`EFFECT_BUDGET_LIGHT=0 EFFECT_BUDGET_MEASURE=1` it prints them without, and
 `frame-cost.spec.ts` here times the frames.
 
 ## What it costs a frame

@@ -51,6 +51,7 @@ const REPORT = {
   setting: "auto",
   density: 1.5,
   os: "android",
+  skillLight: true,
 };
 const until = async (check: () => boolean) => {
   for (let i = 0; i < 100 && !check(); i++)
