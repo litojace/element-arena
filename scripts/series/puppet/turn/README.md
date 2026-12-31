@@ -38,7 +38,7 @@ Measured in art units at 32°, the champion being 170 tall:
   mirrored in the right one. `trails` lets it swing: behind it at both ends, still
   on the right at 90°, over to the left between 90° and 148°. Its tip is 7 further
   out at 32° than drawn.
-- **Mouth:** drawn on the near cheek, about 10 nearer to us than on the solid.
+- **Mouth:** drawn on the near cheek, about 12 nearer the middle than on the solid.
 - **Legs:** a stride in the side drawings, side by side here.
 
 ## The files
