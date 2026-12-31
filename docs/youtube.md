@@ -57,6 +57,7 @@ before any request.
 | `test`                                       | `true` for a test: only ever private                                                                                                                                                                                  |
 | `shows2_0`                                   | Required: whether it shows anything of 2.0. `true` waits for the plan's `release2_0`, the day 2.0 is out                                                                                                              |
 | `replaces`                                   | Optional: the plan id of an uploaded, still private video this new cut takes the place of ("A new cut")                                                                                                               |
+| `md5`                                        | Optional: the approved cut's checksum. Another file under that name is never sent                                                                                                                                     |
 | `videoId`                                    | YouTube's id, written here after the upload                                                                                                                                                                           |
 
 - **Never twice.** Before it sends, `upload` reads every video on the channel
@@ -78,7 +79,9 @@ before any request.
   old one. `upload` first clears the old video's publish time and reads it
   back as private, and only then sends the new cut, so the two are never both
   public. If anything stops it in between, neither goes public. It refuses
-  when the old video is public already: that is the owner's call.
+  when the old video is public already: that is the owner's call. With `md5`
+  set, `upload` may run before the new cut is on main: it holds the old video
+  back, then stops, and a second run sends the film.
 - **The logs are public.** They hold no code, token, upload address or
   Google's error text. Comments are printed without names, e-mail addresses or
   phone numbers, and `check` leaves out the title and id of a video that

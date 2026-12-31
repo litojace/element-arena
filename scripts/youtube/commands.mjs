@@ -1,5 +1,6 @@
 // What scripts/youtube/publish.mjs can do, one function per command. Each
 // takes the run's context: { fetch, env, log, plan, readFile, now, wait }.
+import { createHash } from "node:crypto";
 import { signIn } from "./api.mjs";
 import {
   channelVideos,
@@ -151,6 +152,16 @@ function fileOf(ctx, entry) {
   return bytes;
 }
 
+/** Stops if the file isn't the cut the owner approved (`md5` in the plan). */
+function theApprovedCut(entry, bytes) {
+  if (!entry.md5) return;
+  const found = createHash("md5").update(bytes).digest("hex");
+  if (found !== entry.md5)
+    throw new Stop(
+      `${entry.id}: ${entry.file} is not the approved cut (md5 ${found}, not ${entry.md5}). The film was not sent`,
+    );
+}
+
 /**
  * Stops if this entry went up before, or if the owner may have posted the
  * film by hand. A private test may repeat such a film; it only says so.
@@ -240,6 +251,9 @@ async function upload(ctx, id) {
     videos.filter((v) => v !== replaced),
   );
   if (replaced) await keepPrivate(ctx, api, older, replaced);
+  // After the older one is held back, so that may be done before the new
+  // cut has reached main.
+  theApprovedCut(entry, bytes);
   const session = await openSession({
     ...ctx,
     headers: api.headers,

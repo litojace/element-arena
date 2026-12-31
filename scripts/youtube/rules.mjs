@@ -19,6 +19,7 @@ const FIELDS = new Set([
   "videoId",
   "notThese",
   "replaces",
+  "md5",
 ]);
 
 /** An API time: a day, a time and an offset, so no machine's zone is guessed. */
@@ -146,6 +147,8 @@ export function refusals(entry, plan, { now, action }) {
     (!filled(entry.replaces) || entry.replaces === entry.id)
   )
     why.push("replaces: the id of another entry in the plan");
+  if (entry.md5 !== undefined && !/^[0-9a-f]{32}$/.test(entry.md5))
+    why.push("md5: the approved film's checksum, 32 small hex digits");
   if (action === "publish" && entry.test)
     why.push("a test video is never made public");
   // Once uploaded, a scheduled time that has passed is no reason to refuse.

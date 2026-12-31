@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { main } from "../../../scripts/youtube/publish.mjs";
 import { createLog } from "../../../scripts/youtube/safe-log.mjs";
@@ -9,6 +10,7 @@ import {
   SESSION,
   entry,
   fakeYouTube,
+  film,
   no,
   plan,
   publicYes,
@@ -365,6 +367,23 @@ describe("a new cut that replaces a scheduled video", () => {
     const [old, fresh] = youtube.videos.map((v) => v.status);
     expect(old.publishAt).toBeUndefined();
     expect(fresh).toMatchObject({ privacyStatus: "private", publishAt: time });
+  });
+
+  it("holds the old one back before the approved cut is on main", async () => {
+    const youtube = fakeYouTube([onChannel({}, { publishAt: time })]);
+    const md5 = createHash("md5").update(film()).digest("hex");
+    const pinned = (sum: string) =>
+      plan(newCut, { videos: [twoCuts.videos[0], { ...newCut, md5: sum }] });
+    const early = await send(youtube, pinned("0".repeat(32)));
+    expect(early.code).toBe(1);
+    expect(early.out).toMatch(/not the approved cut/);
+    expect(youtube.videos[0].status.publishAt).toBeUndefined();
+    expect(youtube.inserts()).toHaveLength(0);
+
+    const later = await send(youtube, pinned(md5));
+    expect(later.code, later.out).toBe(0);
+    expect(youtube.updates()).toHaveLength(1);
+    expect(youtube.inserts()).toHaveLength(1);
   });
 
   it("changes nothing on an old one the owner made private by hand", async () => {
