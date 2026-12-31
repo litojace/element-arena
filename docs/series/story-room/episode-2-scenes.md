@@ -795,3 +795,14 @@ Compared picture by picture with the approved takes of `34dc8725f`; the sound is
 - **Scene 6, 10.97–12.36.** Every picture of 11.10–11.40: no straight side, no second shadow; the shadow leaves the bench and comes on the floor over about four pictures, then darkens as Cindrake comes down.
 - **Scene 6, 13.17–14.57.** The falling box's shadow comes from about 14.0, deepens picture by picture and is under the box when it lands at 14.37.
 - **Could:** at 14.30–14.33 that shadow has a hard edge, at 14.37 a soft one. Two pictures; not worth a new take.
+
+### Our yes to scene 4 taken back: what touches what
+
+The owner found in single pictures what the council and the LEAD let through. We had compared the mended places with the old takes, and had not asked what the shadow falls on. Both scenes gone through again, contrast raised.
+
+- **Scene 4, must (the owner's):** 5.97 to 6.00: Cindrake's foot and belly go from behind the box to before it in one picture. 6.00 to about 6.23 (seen; the LEAD says 6.33): the body's soft shadow lies on the box's front.
+- **Scene 4, must (new):** as Cindrake pushes the box, 7.17, 7.27–7.33, 7.47–7.50 and 7.57–7.60: the box covers the toes, but the sole stands lower on the marble than the box's edge there, so the foot is nearer. It looks as if the box stands on the foot. Either the foot is drawn before the box, or the step ends short of it.
+- **Scene 4, could:** 7.27–7.33 and 7.57: a pale strip of belly shows inside the near leg.
+- **Scene 6, must (small):** about 6.95 and 6.98: the first flame hangs in the air beside the chestnut, touching nothing; from 7.02 it touches. Let it begin on the chestnut.
+- **Scene 6, the two questions: nothing found.** Every picture at 2.87–4.87, 6.65–6.95, 8.68–9.44, 9.84–11.17, 11.43–11.96, 13.17–14.53, and 1.10–1.67; about 15 pictures a second at 5.00–5.67 and 6.6–9.3; 6 a second at 0–2.8. Not looked at closely: 12.4–13.13 (the spoon in the beam) and 5.7–6.6.
+- **Scene 4, how closely:** every picture at 1.10–1.70, 5.80–7.70 and 11.05–11.85; 5 a second in the rest.

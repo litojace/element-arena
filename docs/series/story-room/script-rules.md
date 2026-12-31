@@ -426,3 +426,14 @@ From the owner's question about Cindrake's shadow in episode 2 (Dec 31), which a
 2. Does everything that stands on a table or bench **end above the table's front edge line**? Nothing hangs over the front board.
 3. Does a soft shadow have a **straight side** with nothing there to cut it?
 4. Does any shadow, or any pale or dark patch, **appear or leave in one picture**?
+
+## What touches what (fixed questions at every scene, from the owner's find in episode 2, scene 4)
+
+Asked at 3x, contrast raised, on **every single picture** in which two things touch or overlap. A clip that is right in motion is not yet right picture by picture: the owner looks at single pictures.
+
+1. Does a shadow lie on something that stands on the surface, instead of on the surface?
+2. Does what is in front change while both are seen?
+3. On one surface, is what stands lower in the picture also in front? A foot whose sole is below a box's edge is never covered by that box.
+4. Does a small thing that begins (a flame, a spark, a drop) begin on what makes it?
+
+A yes to a mended scene says which seconds were seen picture by picture, and which were not.
