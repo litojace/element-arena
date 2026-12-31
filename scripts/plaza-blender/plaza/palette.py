@@ -1,9 +1,11 @@
 """The Plaza's colors: one place, so the grass by the pond is the grass by the square."""
 
+# Paler than the lawn looks: blades shade one another, and the picture comes
+# out as bright as the lawn painted before it.
 # Grass from its shade to its light, and where it dries a little.
-GRASS_DEEP, GRASS, GRASS_LIT, GRASS_DRY = "#62983f", "#82b14a", "#a2c659", "#b6c062"
+GRASS_DEEP, GRASS, GRASS_LIT, GRASS_DRY = "#5fa351", "#90cd69", "#bbe67c", "#c9de7e"
 SOIL = "#7d6a44"
-MOWN_DARK, MOWN_LIT = "#5f9a40", "#79ae4c"
+MOWN_DARK, MOWN_LIT = "#72ad4c", "#92c65c"
 
 # Sand between the stones, and the paths' own stones.
 SAND, SAND_DEEP = "#b8a276", "#9c855b"

@@ -3,6 +3,7 @@ import math
 
 import plazakit  # noqa: F401
 import kit
+import numpy as np
 from game_view import UNIT
 from kit import TAU, Shape
 
@@ -29,21 +30,25 @@ def bush(key):
     """`bush:<kind>:<seed>:<width>`, its foot at the anchor."""
     _, kind, seed, wide = key.split(":")
     w = float(wide) / UNIT
+    meshes = bush_meshes(kind, seed, w)
+    xs = [v.co.x for v in meshes[0].vertices]
     # Its near side stands on the foot line: the sprite's box ends just under it.
-    mesh = bush_mesh(kind, seed, w)
-    xs = [v.co.x for v in mesh.vertices]
-    on_the_ground(mesh, w * 0.29, -(min(xs) + max(xs)) / 2)
+    for mesh in meshes:
+        on_the_ground(mesh, w * 0.29, -(min(xs) + max(xs)) / 2)
 
 
-def bush_mesh(kind, seed, w):
-    s = Shape("bush", seed)
-    leaf = leaves.tones("deep" if kind in ("flower", "rose") else kind)
-    half = (w * 0.52, w * 0.30, w * 0.47)
-    lobes = leaves.crown(s, half, w * 0.13, leaf, 17, (0.055, 0.080), 0.47, 6200)
-    if kind in ("flower", "rose"):
-        colors = P.ROSES if kind == "rose" else P.FLOWER_MIX
-        spots = leaves.on_top(s, lobes, 14, 0.125, -0.1)
-        # None so low that the ground would cut it.
-        for i, (at, out) in enumerate(spot for spot in spots if spot[0][2] > 0.07):
-            bloom(s, at, out, colors[i % len(colors)], 0.050)
+def bush_meshes(kind, seed, w):
+    """The bush, and its flowers when it is in bloom."""
+    leaf = "deep" if kind in ("flower", "rose") else kind
+    half = (w * 0.51, w * 0.27, w * 0.46)
+    green, masses = leaves.crown("bush", f"{kind}{seed}", leaf, half, w * 0.12, 7 + int(seed) % 2, 9000, level=True)
+    return [green, blooms(masses, P.ROSES if kind == "rose" else P.FLOWER_MIX, seed)] if kind in ("flower", "rose") else [green]
+
+
+def blooms(masses, colors, seed):
+    s = Shape("blooms", seed)
+    spots = leaves.on_top(np.random.default_rng(int(seed)), masses, 13, 0.105, -0.1)
+    # None so low that the ground would cut it.
+    for i, (at, out) in enumerate(spot for spot in spots if spot[0][2] > 0.07):
+        bloom(s, [float(v) for v in at], [float(v) for v in out], colors[i % len(colors)], 0.050)
     return s.mesh()

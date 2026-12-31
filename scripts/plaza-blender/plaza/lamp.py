@@ -16,7 +16,7 @@ LANTERN = 0.42  # its depth to its width: shallow, so the roof leaves the glass 
 
 
 def lamp(_key):
-    on_the_ground(lamp_mesh(), 0.012)
+    on_the_ground(lamp_mesh(), 0.022)
 
 
 def lamp_mesh():
@@ -24,13 +24,14 @@ def lamp_mesh():
     round_ = lambda *rows, flat=FLAT, **how: turned(s, [(r, r * flat, up) for r, up in rows], n=40, **how)
     iron = kit.hue(P.IRON, second=P.IRON_LIT, rough=0.35, mottle=0.05, grain=20, bump=0.08, worn=0.5, vary=0)
     s.use(iron)
-    round_((0.1, 0), (9.8, 0), (9.8, 5), (9.2, 6), (7.4, 6.6), (7.0, 9), (6.6, 15), (4.8, 20), (3.8, 24), (5.4, 26), (5.4, 28), (3.6, 30))
-    round_((3.5, 29), (3.0, 72), flutes=(7, 0.22, 30, 71))
-    round_((3, 50), (4.6, 51.5), (4.6, 53.5), (3, 55))
-    round_((3, 64), (4.8, 66.5), (4.8, 68), (3.2, 70), (3.2, 73), (6.6, 75.5), (7.4, 77), (7.4, 79), (0.1, 79.4), flat=LANTERN)
+    # As slim as ever: a post 6 px across with its line, for players pass behind it.
+    round_((0.1, 0), (9.6, 0), (9.6, 3.4), (8.9, 4.2), (6.2, 5.2), (5.4, 8), (4.4, 13), (3.4, 18), (2.9, 21), (4.0, 22.5), (4.0, 24), (2.6, 25.5))
+    round_((2.5, 25), (2.3, 72), flutes=(6, 0.22, 26, 71))
+    round_((2.4, 48), (4.1, 49.2), (4.1, 51), (2.4, 52.2))
+    round_((2.4, 66), (3.6, 67.5), (3.6, 69), (2.6, 70.5), (2.8, 73), (6.0, 75.5), (7.2, 77), (7.2, 79), (0.1, 79.4), flat=LANTERN)
     # Two scrolls carry the lantern's floor.
     for side in (-1, 1):
-        s.tube([(side * x / UNIT, -0.01, up / UP) for x, up in ((3, 60), (6.2, 61.5), (8.4, 65), (8.2, 70), (6.6, 74.5))], 0.0095, 7)
+        s.tube([(side * x / UNIT, -0.01, up / UP) for x, up in ((2.2, 62), (4.6, 62.8), (6.6, 65.4), (7.0, 69.6), (6.0, 74.5))], 0.0065, 7)
     # The lantern: panes that lean out, their bars, a hipped roof, a ball on it.
     s.use(kit.hue("#ffe08f", second="#ffc65e", rough=0.3, mottle=0.10, grain=4, bump=0.0, worn=0, vary=0, glow=0.55))
     round_((6.0, 79), (8.9, 104), (0.1, 104.2), flat=LANTERN)

@@ -26,9 +26,15 @@ def meadow(x, y):
     """The grass's color: broad patches in sun and shade, drier here and there."""
     broad, mid, fine = noise(x, y, 460, 1, 3), noise(x, y, 130, 2, 3), noise(x, y, 34, 3, 3)
     c = mix(rgb(P.GRASS), rgb(P.GRASS_LIT), smooth(0.42, 0.68, broad * 0.6 + mid * 0.4) * 0.75)
-    c = mix(c, rgb(P.GRASS_DEEP), smooth(0.52, 0.30, broad * 0.45 + mid * 0.55) * 0.75)
+    c = mix(c, rgb(P.GRASS_DEEP), smooth(0.55, 0.34, broad * 0.35 + mid * 0.65) * 0.85)
     c = mix(c, rgb(P.GRASS_DRY), smooth(0.60, 0.74, noise(x, y, 210, 4, 3)) * 0.40)
+    c = mix(c, rgb(P.GRASS_LIT), (1 - kept(x, y)) * 0.38)
     return c * (0.94 + 0.12 * fine)[..., None]
+
+
+def kept(x, y):
+    """How long the grass is left: 0 where it is mown, 1 where it grows."""
+    return smooth(0.40, 0.62, noise(x, y, 330, 11, 2))
 
 
 def infield(x, y, track):
@@ -68,7 +74,8 @@ def blades(where, window, seed=5):
     keep = (gap > -2.5) & (where.pitch(x, y) > 0)
     x, y, gap, mown, tuft = (v[keep] for v in (x, y, gap, mown, tuft))
     up, _ = lie(x[None], y[None], where)
-    tall = (4.6 + 4.2 * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * smooth(-9, 6, gap)
+    long = kept(x[None], y[None])[0]
+    tall = (3.6 + 1.6 * long + (2.4 + 2.6 * long) * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * smooth(-9, 6, gap)
     tall = np.where(mown, 3.6, tall)
     color = np.where(mown[:, None], infield(x, y, where.layout["track"]), meadow(x[None], y[None])[0])
     px, py, pz = place(x, y, up[0])

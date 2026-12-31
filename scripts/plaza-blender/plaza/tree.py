@@ -4,6 +4,7 @@ import math
 
 import plazakit  # noqa: F401
 import kit
+import numpy as np
 from game_view import UP, UNIT
 from kinds import THING
 from kit import TAU, Shape
@@ -16,19 +17,26 @@ from .standing import on_the_ground
 def canopy(key):
     """`can:<leaves>:<width>:<seed>:<fruit color>`, its foot at the anchor."""
     _, kind, wide, seed, fruit = key.split(":")
-    kit.stand(crown_mesh(kind, int(wide), seed, fruit), (0, 0, 0), index=THING)
+    for mesh in crown_meshes(kind, int(wide), seed, fruit):
+        kit.stand(mesh, (0, 0, 0), index=THING)
 
 
-def crown_mesh(kind, w, seed, fruit="undefined"):
-    s = Shape("crown", seed)
-    half = (0.52 * w / UNIT, 0.40 * w / UNIT, 0.475 * w / UNIT)
-    lobes = leaves.crown(s, half, 0.44 * w / UP, leaves.tones(kind), 15, (0.070, 0.105), 0.52)
-    if fruit != "undefined":
-        skin = kit.hue(fruit, rough=0.3, mottle=0.06, bump=0.02, worn=0, vary=0)
-        stalk = kit.hue(P.BARK_DARK, worn=0, vary=0)
-        for at, _ in leaves.on_top(s, lobes, 13, 0.27):
-            s.use(skin).ball(at, 0.062, (1, 1, 0.94), 3)
-            s.use(stalk).tube([(at[0], at[1], at[2] + 0.05), (at[0] + 0.012, at[1], at[2] + 0.088)], 0.007, 5)
+def crown_meshes(kind, w, seed, fruit="undefined", **how):
+    """The crown, and its fruit when it bears any."""
+    half = (0.52 * w / UNIT, 0.36 * w / UNIT, 0.475 * w / UNIT)
+    many = 7 + int(seed) % 2
+    crown, masses = leaves.crown("crown", f"{kind}{seed}", kind, half, 0.44 * w / UP, many, **how)
+    return [crown] if fruit == "undefined" else [crown, fruits(masses, fruit, seed)]
+
+
+def fruits(masses, color, seed):
+    s = Shape("fruit", seed)
+    skin = kit.hue(color, rough=0.3, mottle=0.06, bump=0.02, worn=0, vary=0)
+    stalk = kit.hue(P.BARK_DARK, worn=0, vary=0)
+    for at, _ in leaves.on_top(np.random.default_rng(int(seed)), masses, 12, 0.27):
+        at = [float(v) for v in at]
+        s.use(skin).ball(at, 0.062, (1, 1, 0.94), 3)
+        s.use(stalk).tube([(at[0], at[1], at[2] + 0.05), (at[0] + 0.012, at[1], at[2] + 0.088)], 0.007, 5)
     return s.mesh()
 
 

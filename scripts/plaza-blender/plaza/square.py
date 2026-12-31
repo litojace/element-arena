@@ -71,10 +71,10 @@ def to_hex(c):
 
 def star(sq):
     """Eight rays in small tiles, each half in light and half in shade, set
-    between fine strips of brass."""
+    between fine strips of brass: a tint of the stone, not a color on it."""
     s = kit.Shape("star", 6)
     r0, r1, half = STAR
-    brass = kit.hue(P.BRASS, rough=0.5, metal=0.0, mottle=0.06, worn=0.2, vary=0)
+    brass = kit.hue(to_hex(mix(rgb(P.BRASS), rgb(P.PAVERS[0]), 0.40)), rough=0.5, metal=0.0, mottle=0.06, worn=0.2, vary=0)
     tiles = 6
     for i, color in enumerate(P.ELEMENTS):
         a = i * TAU / 8 - TAU / 4
@@ -86,7 +86,7 @@ def star(sq):
         for hand in (-1, 1):
             # The light comes from the upper left: a ray's side that turns to it is paler.
             lit = -(side * hand).sum() > 0
-            calm = mix(rgb(color), rgb("#d9c7a0"), 0.34) * (1.02 if lit else 0.80)
+            calm = mix(rgb(color), rgb(P.PAVERS[0]), 0.66) * (1.01 if lit else 0.90)
             s.use(kit.hue(to_hex(calm), rough=0.6, mottle=0.06, grain=6, bump=0.06, worn=0.1, vary=0))
             cuts = np.linspace(r0, r1, tiles + 1)
             for q0, q1 in zip(cuts, cuts[1:]):

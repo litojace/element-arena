@@ -22,4 +22,4 @@ def scatter(where, window, seed=71):
             px, py = x + r.normal(0, 24), y + r.normal(0, 13)
             free = float(where.meadow(np.array([px]), np.array([py]))[0]) > 14 and (np.hypot(feet[:, 0] - px, (feet[:, 1] - py) * 1.5) > feet[:, 2] + 12).all()
             if free and where.track(np.array([px]), np.array([py]))[1][0] < 0 and where.pitch(px, py) > 20:
-                kit.stand(kind[int(r.integers(4))], [float(v) for v in place(px, py, 1)], r.uniform(0.60, 0.82), r.uniform(-0.6, 0.6), index=LITTLE)
+                kit.stand(kind[int(r.integers(4))], [float(v) for v in place(px, py, 1)], r.uniform(0.86, 1.12), r.uniform(-0.6, 0.6), index=LITTLE)
