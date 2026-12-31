@@ -23,7 +23,6 @@ import { fitLettering } from "./comic-lettering";
 import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
-import { buildPanel } from "./comic-panel";
 import type { ComicStage, ComicYou } from "./comic-stage";
 import { takeStage } from "./comic-ahead";
 import { ComicDropped } from "./pace";
@@ -104,27 +103,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   /** Fill a page's place, if it is ready and still empty. */
   const build = (i: number) => {
     if (!stage.ready(i) || pages[i].hasChildNodes()) return;
-    const page = comic.pages[i];
-    pages[i].append(
-      ...page.panels.map((panel, p) => {
-        const built = () =>
-          buildPanel(
-            panel,
-            {
-              pose: (a) => stage.still(a, panel),
-              prop: (thing) => stage.prop(thing, panel),
-            },
-            p,
-          );
-        try {
-          return built();
-        } catch (error) {
-          // (Its words, then: a phone short of memory gives no canvas.)
-          stage.leaveOut(panel, page, error);
-          return built();
-        }
-      }),
-    );
+    pages[i].append(...stage.panelNodes(i));
     // (Every page is there: what looks at them all waits for it.)
     layer.toggleAttribute(
       "data-whole",
