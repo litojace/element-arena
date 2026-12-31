@@ -7,6 +7,7 @@ import { FPS } from "../../../engine/scene";
 import { moduleUrl, withFilmPage, withServer } from "../../../page";
 import { labelOf } from "../plan/shots";
 import { timedShots } from "../plan/timed";
+import { nutHanded } from "./nut-handed";
 import { stagedIn } from "./staged";
 
 const PLACE = "the kitchen";
@@ -66,6 +67,15 @@ export async function readFrames(from: number, to: number): Promise<ByFrame[]> {
       staged: stagedIn(it),
       view: viewThrough(it.lens, PLACE),
     })),
+  }));
+}
+/** The chestnut in every frame of them (nut-handed.ts). */
+export async function readNut(from: number, to: number) {
+  const asked = shotsFrom(from, to),
+    frames = await drawnIn(asked, framesOf);
+  return asked.map(({ number }, i) => ({
+    shot: labelOf(number),
+    frames: frames[i].map(nutHanded),
   }));
 }
 /** By their numbers, both included. A shot outside the kitchen lets time pass,

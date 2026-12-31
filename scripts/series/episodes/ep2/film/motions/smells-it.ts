@@ -1,13 +1,7 @@
 /** Cindrake rages, until it smells what its fire has done to one chestnut: out
  *  of the bag, a bite, and onto the cake with it. Shots 44 and 45. */
-import {
-  fromItsFeet,
-  minus,
-  pawAt,
-  plus,
-  type Aside,
-} from "../../cast/paw-onto";
-import { MIDDLE_UP, ON_THE_ICING } from "../../cast/nut-on-cake";
+import { fromItsFeet, minus, pawAt, type Aside } from "../../cast/paw-onto";
+import { DEEP, overTheIcing } from "../../cast/on-the-icing";
 import type { ArmPose } from "../../../../engine/arms";
 import { arm, both, FRONT, SIDE } from "../../../../engine/arm-poses";
 import { TAILS } from "../../../../engine/tail-poses";
@@ -286,12 +280,13 @@ function carries(pose: ArmPose, t: number): ArmPose {
       minus(AT_ITS_MOUTH, holds),
       ease(t, opens, bites - 0.05) * (1 - ease(t, gone, gone + 0.22)),
     );
-  const cake = fromItsFeet(BITES_FROM, BY_THE_CAKE, ON_THE_ICING),
-    pressed = 0.02 * ease(t, touches, lands),
-    middle = plus(plus(cake, carriedAt(t)), {
-      right: 0,
-      up: MIDDLE_UP - pressed,
-    });
+  const pressed = DEEP * ease(t, touches, lands),
+    { right, up } = carriedAt(t),
+    middle = fromItsFeet(
+      BITES_FROM,
+      BY_THE_CAKE,
+      overTheIcing({ right, up: up - pressed }),
+    );
   return pawAt(
     pose,
     minus(middle, holds),
@@ -406,7 +401,7 @@ const oneBite: Motion = {
                 ease(t, EATS.touches, EATS.lands) +
                   0.3 * bump(t, EATS.lands, EATS.lands + 0.2),
                 false,
-                t < EATS.touches ? carriedAt(t) : undefined,
+                t < EATS.touches ? overTheIcing(carriedAt(t)) : undefined,
               ),
             ]),
       ],

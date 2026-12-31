@@ -3,6 +3,7 @@
  * a sheet of its own, then stands in the room as one of its surfaces, so the
  * room's lamps light it and the room's things hide it like anything else.
  */
+import { SHEET } from "./sheet";
 import { mix } from "../../../engine/time";
 import type { CharacterId } from "@arena/shared";
 import { paintsAlone } from "../../../engine/alone";
@@ -62,9 +63,7 @@ import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
 import { FLOUR_ON_FUR } from "../kitchen/flour";
 
-/** A sheet, in champion's heights, where its foot is on it, and pixels a
- *  height: as fine as the rigs' own pictures. */
-export const SHEET = { wide: 2.4, high: 2.1, foot: 1.7, dense: 900 } as const;
+export { SHEET };
 const FOOT = {
   x: (SHEET.wide / 2) * SHEET.dense,
   y: SHEET.foot * SHEET.dense,

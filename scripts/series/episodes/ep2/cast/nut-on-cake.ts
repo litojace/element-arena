@@ -1,34 +1,27 @@
 /** The chestnut on the small cake, one bite of it gone: pressed into the icing, which has swelled up
  *  round its foot. */
-import { ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { newCanvas, put, rasterize } from "../../../engine/paint";
 import { mix } from "../../../engine/time";
 import { paintOneNut } from "../../../props/chestnuts";
-import { BARE_CAKE, BENCH } from "../kitchen-map";
 import type { Lens, Place } from "../kitchen/lens";
-import type { Aside } from "./paw-onto";
+import {
+  DEEP,
+  fromTheIcing,
+  NUT_FOOT,
+  NUT_UNIT,
+  ON_THE_ICING,
+} from "./on-the-icing";
 import type { Pen } from "../kitchen/materials";
 import type { InRoom } from "../kitchen/room";
 import { CM, standing } from "../kitchen/surfaces";
 
-/** One of the nut's units in cm, and its foot below its middle in its units. */
-const UNIT = (ART_IN_RIG / RIG_TALL) * CM,
-  FOOT = 7;
+/** One of the nut's units in cm. */
+const UNIT = NUT_UNIT * CM;
 /** Its picture, in cm round where it is pressed in. */
 const ART = { x: -16, y: -16, w: 32, h: 34 } as const,
   DENSE = 12;
-/** Where it lands: the middle of the cake's top as it is drawn, whose foot is
- *  what stands on the bench. */
-export const ON_THE_ICING: Place = {
-  ...{ x: BARE_CAKE.x, y: BARE_CAKE.y },
-  up: BENCH.tall + BARE_CAKE.tall - 0.012,
-};
-/** How deep it goes in, in cm. */
-const DEEP = 2.1;
-/** Its middle over its foot, in meters. */
-export const MIDDLE_UP = (FOOT * UNIT) / CM;
 /** In a paw, from so many meters off it throws its shade on the icing. */
-const SHADE_FROM = 0.16;
+const SHADE_FROM = 0.04;
 const lipArt = `
 <path d="M-6.300 -.5C-6.500 1.500 -3 2.900 .2 2.800C3.500 2.800 6.500 1.500 6.200 -.4C5.600 -1.500 4.900 -.8 4.300 0C2.800 1.300 -2.700 1.400 -4.300 -.1C-4.900 -.9 -5.800 -1.500 -6.300 -.5Z" fill="#fffaf0" stroke="#8f7466" stroke-width=".45" stroke-linejoin="round"/>
 <path d="M-5 1.200C-2.500 2.500 2.600 2.500 5 1.100" fill="none" stroke="#dccabd" stroke-width=".55" stroke-linecap="round"/>`;
@@ -47,19 +40,20 @@ export async function paintNutOnCake() {
     hole = await rasterize("where a spoon went in", holeArt, ART, DENSE);
   const nutAt = (c: Pen, up: number) => {
     c.save();
-    c.translate(0, up - FOOT * UNIT);
+    c.translate(0, up - NUT_FOOT * UNIT);
     c.scale(UNIT, UNIT);
     put(c, nut);
     c.restore();
   };
   /** `sunk` of the way in, 0 to 1; `scooped`: Cindrake has had some of it;
-   *  `carried`: still in a paw, its foot so far from where it goes in. */
-  return (sunk = 1, scooped = false, carried?: Aside): InRoom => {
+   *  `carried`: still in a paw, its middle there. */
+  return (sunk = 1, scooped = false, carried?: Place): InRoom => {
     const { canvas, c } = newCanvas(ART.w * DENSE, ART.h * DENSE);
     c.scale(DENSE, DENSE);
     c.translate(-ART.x, -ART.y);
-    const near = carried
-        ? 1 - Math.min(1, Math.hypot(carried.right, carried.up) / SHADE_FROM)
+    const off = carried && fromTheIcing(carried),
+      near = off
+        ? 1 - Math.min(1, Math.hypot(off.right, off.up) / SHADE_FROM)
         : 1,
       shade = c.createRadialGradient(0, 0, 1, 0, 0, 8);
     shade.addColorStop(0, "rgba(96,60,84,.6)");
@@ -72,24 +66,27 @@ export async function paintNutOnCake() {
     c.fillStyle = shade;
     c.fillRect(-9, -9, 18, 18);
     c.restore();
-    if (!carried) {
+    if (!off) {
       // What is under the icing isn't seen.
       c.save();
       c.beginPath();
       c.rect(ART.x, ART.y, ART.w, -ART.y);
       c.ellipse(0, 0, 5.6, 1.5, 0, 0, Math.PI);
       c.clip();
-      nutAt(c, mix(0, DEEP, sunk));
+      nutAt(c, mix(0, DEEP * CM, sunk));
       c.restore();
     }
     if (scooped) put(c, hole);
-    if (!carried && sunk > 0) {
+    if (!off && sunk > 0) {
       // (It swells out from under the nut as that goes in.)
       const out = Math.min(1, sunk);
       c.scale(mix(0.8, 1, out), out);
       put(c, lip);
     }
-    const inPaw = (lens: Lens, { right, up }: Aside) => {
+    const inPaw = (
+      lens: Lens,
+      { right, up }: ReturnType<typeof fromTheIcing>,
+    ) => {
       const sheet = newCanvas(ART.w * DENSE, ART.h * DENSE);
       sheet.c.scale(DENSE, DENSE);
       sheet.c.translate(-ART.x, -ART.y);
@@ -113,7 +110,7 @@ export async function paintNutOnCake() {
           ...standing(lens, { canvas, ...ART }, ON_THE_ICING),
           moves: true,
         },
-        ...(carried ? [inPaw(lens, carried)] : []),
+        ...(off ? [inPaw(lens, off)] : []),
       ],
     };
   };
