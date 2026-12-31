@@ -631,6 +631,11 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   each scene who changes to which pose, and when. `movedTail`
   (`engine/tail-moves.ts`) turns one into the next, with a step's or a mood's
   sway, the tip late.
+- A tail that bears fire ends in a round tip, whole with no flame at all, and
+  the flame sits on the middle of it (`engine/tail-end.ts`, the owner, 31 Dec):
+  on top of an end that points up, round one that lies, out at the very tip
+  when it is small. Look at every size and way at once with
+  `npx tsx tail-ends-sheet.mts <picture.png>`.
 
 ### Asleep (28 Dec, every episode)
 
