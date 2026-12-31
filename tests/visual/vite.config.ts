@@ -37,6 +37,10 @@ export default defineConfig({
     "import.meta.env.VITE_VISUAL_PET_CAST": JSON.stringify(
       process.env.VISUAL_PET_CAST ?? "",
     ),
+    // Only a page standing in for the Android app shows Google's button.
+    "import.meta.env.VITE_GOOGLE_CLIENT_ID": JSON.stringify(
+      "test.apps.googleusercontent.com",
+    ),
   },
   server: {
     port: Number(process.env.VISUAL_PORT) || 4179,
