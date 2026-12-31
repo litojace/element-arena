@@ -4,6 +4,7 @@ import type { CharacterId } from "@arena/shared";
 import { FRAME } from "./camera";
 import type { Light } from "./light";
 import type { Studio } from "./studio";
+import { ease } from "./time";
 
 /** Where one was drawn, in the picture's own pixels, and how large. */
 export interface MarkedTip {
@@ -11,33 +12,70 @@ export interface MarkedTip {
   x: number;
   y: number;
   half: number;
-  /** How far it shines by itself, 0 to 1: a flame does, whatever the room's
-   *  light is. */
+  /** Nothing for a bead: it lights nothing. */
+  flame?: Flame;
+}
+interface Flame {
+  /** How far it shines by itself, 0 to 1: it does, whatever the room's light
+   *  is. */
   shines: number;
   /** How far it has drawn in, 0 to 1. */
   small: number;
+  /** Its middle as it was drawn: what is laid over that later hides it. */
+  drawn: Uint8ClampedArray;
 }
 /** A flame's or a bead's middle over its foot, and half as wide as it is, in
  *  art units. */
 const MIDDLE_UP = 5,
   HALF = 7;
 
-/** That one burns at (x, y) as `c` is set now, `unit` an art unit there: a flame
- *  that `shines` lights itself (`flamesOf`). */
+/** The picture as it is now where one's middle is, half as wide as it is. */
+function middleOf(
+  { c }: Studio,
+  { x, y, half }: Pick<MarkedTip, "x" | "y" | "half">,
+) {
+  const size = Math.max(1, Math.round(half));
+  return c.getImageData(
+    ...([Math.round(x - half / 2), Math.round(y - half / 2)] as const),
+    ...([size, size] as const),
+  ).data;
+}
+/** So much a pixel's three colors change, together, once something is over it. */
+const COVERED = 24;
+/** How much of a flame is to be seen in the picture by now: 1 all of it, 0 when
+ *  somebody is before it. */
+function showing(studio: Studio, tip: MarkedTip, { drawn }: Flame) {
+  const now = middleOf(studio, tip);
+  let same = 0;
+  for (let i = 0; i < now.length; i += 4)
+    if (
+      Math.abs(now[i] - drawn[i]) +
+        Math.abs(now[i + 1] - drawn[i + 1]) +
+        Math.abs(now[i + 2] - drawn[i + 2]) <
+      COVERED
+    )
+      same++;
+  return ease((4 * same) / now.length, 0.1, 0.8);
+}
+
+/** That one was just drawn at (x, y) as `c` is set now, `unit` an art unit there;
+ *  a flame lights itself (`flamesOf`). */
 export function markTip(
-  { c, tips }: Studio,
+  studio: Studio,
   who: CharacterId,
   { x, y }: { x: number; y: number },
   unit: number,
-  shines = 0,
+  flame?: Omit<Flame, "drawn">,
 ) {
-  const m = c.getTransform(),
+  const m = studio.c.getTransform(),
     up = y - MIDDLE_UP * unit;
-  tips.push({
+  const tip = {
     ...{ who, x: m.a * x + m.c * up + m.e, y: m.b * x + m.d * up + m.f },
     half: HALF * unit * Math.hypot(m.a, m.b),
-    shines,
-    small: Math.max(0, 1 - unit),
+  };
+  studio.tips.push({
+    ...tip,
+    flame: flame && { ...flame, drawn: middleOf(studio, tip) },
   });
 }
 /** So far a flame lights what is by it, in halves of its own width: itself all
@@ -55,26 +93,32 @@ const LIGHTS_UNDER = {
   power: 0.3,
 } as const;
 /** The flames that shine in this frame so far, as lights in the picture's own
- *  pixels: no shade that is laid over the picture makes them gray. */
-export const flamesOf = ({ tips }: Studio): Light[] =>
-  tips
-    .flatMap(({ x, y, half, shines, small }) => [
-      {
-        ...{ x, y: y - NEAR.up * half, reach: NEAR.reach * half },
-        ...{ color: NEAR.color, power: shines },
-      },
-      {
-        ...{
-          x,
-          y: y + LIGHTS_UNDER.down * half,
-          reach: LIGHTS_UNDER.reach * half,
+ *  pixels: no shade that is laid over the picture makes them gray. One behind
+ *  somebody doesn't shine through. To be asked before that shade is laid. */
+export const flamesOf = (studio: Studio): Light[] =>
+  studio.tips
+    .flatMap((tip) => {
+      const { x, y, half, flame } = tip;
+      if (!flame) return [];
+      const shown = showing(studio, tip, flame);
+      return [
+        {
+          ...{ x, y: y - NEAR.up * half, reach: NEAR.reach * half },
+          ...{ color: NEAR.color, power: flame.shines * shown },
         },
-        ...{
-          color: LIGHTS_UNDER.color,
-          power: LIGHTS_UNDER.power * small,
+        {
+          ...{
+            x,
+            y: y + LIGHTS_UNDER.down * half,
+            reach: LIGHTS_UNDER.reach * half,
+          },
+          ...{
+            color: LIGHTS_UNDER.color,
+            power: LIGHTS_UNDER.power * flame.small * shown,
+          },
         },
-      },
-    ])
+      ];
+    })
     .filter(({ power }) => power > 0);
 
 export interface SeenTip {

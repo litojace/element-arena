@@ -337,7 +337,7 @@ export async function createTails(
         if (size)
           markTip(
             ...([studio, on.id, chain[chain.length - 1], size] as const),
-            art.flame ? lit : 0,
+            art.flame && { shines: lit, small: Math.max(0, 1 - fire) },
           );
       }
     });
