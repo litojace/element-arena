@@ -220,13 +220,13 @@ const TOP_A = hex("#e8d8bf"),
 const FRONT_A = hex("#a89c90"),
   FRONT_B = hex("#7a706c");
 const FRESH = hex("#ddd3c2");
-/** The heap a pillar leaves: the pale limestone of the modeled ones. */
+/** The heap a pillar leaves: the pale limestone of the modeled ones, a tone up for the shade and grain laid over it. */
 const HEAP = {
-  fresh: hex("#efe6d2"),
-  top: hex("#e2d7be"),
-  worn: hex("#cfc3a8"),
-  side: hex("#c3b699"),
-  shade: hex("#93866d"),
+  fresh: hex("#fff2d2"),
+  top: hex("#f6e6c0"),
+  worn: hex("#e8d6ac"),
+  side: hex("#dcc89c"),
+  shade: hex("#ac9870"),
 };
 const AMBER = {
   lit: hex("#ffe08a"),
@@ -1085,7 +1085,7 @@ export const frameRubble = (o: Rect): Rect => ({
   h: o.h - 18 + 40,
 });
 /** Rubble stones take on the cave's warm dust. */
-const warmT = (t: RGB) => mixA(t, [176, 146, 112], 0.22);
+const warmT = (t: RGB) => mixA(t, [176, 146, 112], 0.12);
 function rubble(c: Ctx, k: number, o: Rect, i: number) {
   c.save();
   c.scale(k, k);
@@ -1251,7 +1251,7 @@ function rubble(c: Ctx, k: number, o: Rect, i: number) {
         cc = grid[r + 1][q + 1],
         d = grid[r + 1][q];
       const tilt = (R() - 0.5) * 2;
-      const col = mixA(HEAP.fresh, [176, 160, 136], 0.25 + R() * 0.35);
+      const col = mixA(HEAP.fresh, HEAP.side, 0.25 + R() * 0.35);
       c.fillStyle = rgb(shade(col, 0.82 + 0.18 * tilt));
       poly(c, [a, b, cc, d]);
       c.fill();

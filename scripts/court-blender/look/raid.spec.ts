@@ -47,7 +47,7 @@ const place = (view: RaidView) => {
   if (view.still) a.nextAttack = a.time + 1e6;
   if (view.chapter) {
     a.raid.phase = view.chapter;
-    boss.hp = boss.maxHp * (view.chapter === 2 ? 0.6 : 0.28);
+    boss.hp = a.raid.maxHp * (view.chapter === 2 ? 0.6 : 0.28);
   }
   if (view.closing !== undefined) {
     Object.assign(a.raid, { peril: 3, phase: 3 });
