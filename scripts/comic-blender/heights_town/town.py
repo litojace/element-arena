@@ -65,7 +65,7 @@ def port(camera, look_only):
         things.lamp(camera, (unit, row), tall, faces=faces)
     broom(camera)
     (x0, y0), (x1, y1) = (camera.spot(unit, camera.away_at(row)) for unit, row in JETTY)
-    timber.jetty((x0, y0, 0.02), (x1, y1, 0.02), 0.42, -0.70, 8)
+    timber.jetty((x0, y0, 0.02), (x1, y1, 0.02), 0.42, -0.60, 8)
     things.crystals(camera, PORT, 0.27, 0.17, 0.34, 0)
 
 
