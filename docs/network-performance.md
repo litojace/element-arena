@@ -3312,9 +3312,8 @@ In the headless shell undoing `finishDrawing` changes nothing, even with
 canvases in memory: a test there can't see the fault, and what grows is the
 GPU's own store. So the reading that is judged runs in the whole Chromium with
 canvases in memory, after a first dozen pets and once memory has fallen, at
-the same limit as before. The log also has version 1's pets, both casts in the
-usual browser, and a reading with the sheets kept on purpose, which says
-whether that machine's browser would show the fault at all.
+the same limit as before. (The table's other readings were taken once and are
+not in the test.)
 
 ## Fine pictures of pets: only the last few are kept (31 Dec 2026)
 
