@@ -25,6 +25,13 @@ Drawn since, all in `proofs/pictures/`:
   floor's line (`check-ground`). Mossloth running, at 5x: a soft dark smudge at
   the top of the near sleeve, where it fades into the shoulder and the moss's
   line (`props/back-piece.ts`) passes under it.
+- **Two rules from the owner for every scene** (30 Dec PT, through the LEAD):
+  1. A contact shadow lies on the surface below a figure, never glued to its
+     feet. In the air it stays down on the floor, paler and softer the higher the
+     feet are, and tightens at the landing. Episode 2's session mends the engine:
+     take its commit, don't write another.
+  2. A paw or a held thing never changes from behind a table, box or bench to in
+     front of it while it is seen: only hidden, or clear above the edge.
 - **Clips for the owner go only through the LEAD.** An answer that comes to this
   session goes to the LEAD in its exact words.
 - **Which shot takes which model** of the Blender desk
@@ -60,7 +67,9 @@ Drawn since, all in `proofs/pictures/`:
   has seen. `sits` and `crawls` of `proofs/film-coat.mts` show them; a change to
   shared code must leave their frames the same to the pixel.
 - **The other soft clothes** (31 Dec): Voltkit's and Mossloth's raincoats and
-  the towel of shot 27, not seen by the owner yet: `soft-clothes-10s.mp4` has all
+  the towel of shot 27. **Approved by the owner** (30 Dec PT, through the LEAD:
+  "Duyệt áo mưa và khăn", at 5d8fa76d4f), so in the action library and locked like
+  the crawl and the sit: `soft-clothes-10s.mp4` has all
   of it; `coats-of-two-3x.jpg` (six poses each), `towel-before-now.jpg`.
   - One cut serves all three (`cast/coat-shapes.ts`, longer or shorter by
     `long`). What a coat is sewn of is data: `SOFT_COATS`, `cast/film-looks.ts`.
