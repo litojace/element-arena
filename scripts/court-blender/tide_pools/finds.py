@@ -42,7 +42,7 @@ def clover(hazards, cover, on):
     x, y = r.uniform(16, 1584, n), r.uniform(40, 886, n)
     edge = np.maximum(np.abs(x - 800) / 800, np.abs(y - 450) / 450)
     drift = noise(x, y, 120, 95, 3)
-    keep = (drift + 0.12 * edge > 0.685) & (np.abs(on_trail(x, y)) > 60)
+    keep = (drift + 0.20 * edge > 0.76) & (np.abs(on_trail(x, y)) > 60)
     if hazards:
         keep &= from_pond(x.astype(F), y.astype(F), hazards) > 34
     for o in cover:

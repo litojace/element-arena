@@ -120,6 +120,12 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   files fetched in the fight. Run it again alone before you look for a cause.
 - **Don't edit a script while `make.mts` runs:** it stops at the end, since
   the pictures would not match.
+- **Press the turf flat under cover** (`from_cover` in `tide_pools/ground.py`).
+  A low base on grown turf sinks into it and comes out black.
+- **Cover rounder than its solid box needs a base out to the box,** so that
+  what stops a fighter is there to see (`flagstone` in `tide_pools/frogs.py`).
+- **To judge marks on water,** `VIEWS=pond` holds an enemy in Lily Marsh's left
+  pond while the others fight on (`held` in `look/views.ts`).
 - **The ground's own drop slants.** Where a court ends at a wall that goes
   down, let `lie` drop a few px behind that wall, or the slant shows in front
   of it.

@@ -95,6 +95,24 @@ def frog(at, size=1.0, turn=0.0, asleep=True, mossy=0.80):
     return [kit.stand(m, at, size, turn, THING) for m in (me, lines)]
 
 
+def flagstone(at, half, deep, high, seed=1):
+    """The squared, mossy slab a frog sits on: it fills the ground that is
+    solid, so that what stops you is there to see. `half` its width, `deep`
+    from front to back; `at` is the middle of its front edge."""
+    s = Shape("flagstone", seed).use(stone(0.72))
+    n = 96
+    worn = [s.rnd.uniform(-0.007, 0.0) for _ in range(12)]
+
+    def at_(k, q, z):
+        a = k * math.tau / n
+        c, d = math.cos(a), math.sin(a)
+        r = (abs(c) ** 9 + abs(d) ** 9) ** (-1 / 9)      # a square with its corners rubbed round
+        r = r * q + worn[(k * 12 // n) % 12] * q
+        return half * r * c, deep / 2 * (1 + r * d), z
+    s.sheet([[at_(k, q, z) for k in range(n + 1)] for q, z in ((0.02, 0.0), (0.985, 0.0), (1.0, high * 0.5), (0.99, high * 0.9), (0.96, high), (0.5, high), (0.02, high))])
+    return [kit.stand(s.mesh(), at, index=THING)]
+
+
 def lily_base(at, radius, high, seed=1):
     """A stone lily pad: a thick round slab with its slit and its veins."""
     s = Shape("lily-base", seed).use(stone(0.66))

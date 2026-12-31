@@ -5,10 +5,10 @@ import numpy as np
 from noise import mix, rgb, smooth
 
 from . import palette as P
-from .land import BACK, BOARDWALKS, F, LAKE, from_pond, islets, level, noise, on_trail, outside
+from .land import BACK, BOARDWALKS, DEEP, F, LAKE, WIDE, from_pond, islets, level, noise, on_trail, outside
 
 # The cushions of lush turf: how wide (px), and how high they stand (drawn px).
-CUSHION, CUSHION_HIGH = 330, 5.0
+CUSHION, CUSHION_HIGH = 330, 4.0
 # Where it is lush for certain (px, and how wide): ground that lay too bare.
 LUSH_AT = (1296, 742, 150),
 TUFT = 17, 8.5      # a painted tuft: px across, and px down to the next row
@@ -39,12 +39,19 @@ def tufts(x, y):
     return out
 
 
+def rim(x, y):
+    """How near the meadow's rim a point is: 0 all over the middle, where
+    fights are read and the ground stays quiet, to 1 at the edge."""
+    return smooth(0.70, 0.95, np.maximum(np.abs(x - WIDE / 2) / (WIDE / 2), np.abs(y - DEEP / 2) / (DEEP / 2)))
+
+
 def cushions(x, y, hazards, fan):
     """Where the turf is lush and stands higher: 0 to 1, soft at its edge. It
     keeps off the trail, which wore it down. Its edge runs along the tufts (`fan`)."""
     field = noise(x, y, CUSHION, 23, 3) + sum(0.10 * np.exp(-((x - a) / wide) ** 2 - ((y - b) / (0.55 * wide)) ** 2) for a, b, wide in LUSH_AT) + 0.10 * (noise(x, y, 60, 24, 2) - 0.5)
     field = field - 0.16 * smooth(105, 40, np.abs(on_trail(x, y))) - 0.05 * smooth(60, 10, from_pond(x, y, hazards))
-    return smooth(0.498, 0.516, field + 0.010 * fan)
+    soft = 0.020 - 0.011 * rim(x, y)
+    return smooth(0.507 - soft, 0.507 + soft, field + 0.010 * fan)
 
 
 def trodden(x, y):
@@ -67,17 +74,18 @@ def turf(x, y, hazards):
     fan = tufts(x, y)
     lush = cushions(x, y, hazards, fan)
     deep = mix(rgb(P.LUSH), rgb(P.LUSH_LIT), 0.75 * smooth(0.40, 0.62, mid))
-    colour = mix(colour, deep, lush * 0.85)
+    edge = rim(x, y)
+    colour = mix(colour, deep, lush * (0.72 + 0.13 * edge))
     # The sun stands to the left: a cushion's left rim is lit, and its shade
     # falls off its right one, over the shorter turf.
     lit = np.clip(lush - cushions(x - 9, y - 4, hazards, fan), 0, 1)
     shade = np.clip(cushions(x - 8, y - 5, hazards, fan) - lush, 0, 1)
-    colour = mix(colour, rgb(P.LUSH_RIM), lit * 0.42)
-    colour = mix(colour, rgb(P.TURF_DEEP), shade * 0.52)
+    colour = mix(colour, rgb(P.LUSH_RIM), lit * (0.26 + 0.16 * edge))
+    colour = mix(colour, rgb(P.TURF_DEEP), shade * (0.32 + 0.20 * edge))
     how = 0.35 + 0.65 * smooth(0.40, 0.60, noise(x, y, 150, 28, 2))
     worn = trodden(x, y)
     grown = how * (1 - 0.9 * worn)
-    colour = colour * (1 + 0.095 * fan * grown)[..., None]
+    colour = colour * (1 + 0.078 * fan * grown)[..., None]
     straw = mix(rgb(P.TRAIL), rgb(P.TRAIL_LIT), smooth(0.35, 0.65, mid))
     straw = mix(straw, rgb(P.TRAIL_DEEP), 0.5 * smooth(0.56, 0.66, fine))
     colour = mix(colour, straw, worn * 0.72)
@@ -116,6 +124,11 @@ def pond_side(x, y, hazards, colour, up):
     return mix(colour, np.where((off < -3)[..., None], bottom, rgb(P.PEAT)), inside), up + (bed - up) * inside
 
 
+def from_cover(x, y, cover):
+    """How far a point lies past the nearest cover's solid box (px; in it: 0)."""
+    return np.minimum.reduce([np.hypot(np.maximum(np.maximum(o["x"] - x, x - o["x"] - o["w"]), 0), np.maximum(np.maximum(o["y"] - y, y - o["y"] - o["h"]), 0)) for o in cover])
+
+
 def lie(x, y, layout, dressed):
     """Height and color of the whole land at these points."""
     hazards = layout["hazards"] if dressed else []
@@ -124,6 +137,9 @@ def lie(x, y, layout, dressed):
     dry = smooth(LAKE + 4, LAKE + 16, land)
     if hazards:
         colour, small = pond_side(x, y, hazards, colour, small)
+    if dressed:
+        # Pressed flat under the cover, or the turf would swallow its base.
+        small = small * smooth(2, 26, from_cover(x, y, layout["cover"]))
     # The bank behind is wilder: deeper greens, no trail.
     wild = mix(rgb(P.LUSH), rgb(P.TURF), smooth(0.4, 0.65, noise(x, y, 90, 51)))
     wild = wild * (1 + 0.10 * tufts(x, y))[..., None]

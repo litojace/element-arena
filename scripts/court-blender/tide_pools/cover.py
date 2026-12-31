@@ -18,21 +18,23 @@ def _joined(parts):
     return parts[0]
 
 
-# How wide its pad is, in units, how high it stands, and how big the frog is.
-PAD, PAD_HIGH, FROG = 0.385, 0.080, 0.885
+# Its slab, out to the solid box (units: half its width, front to back, high);
+# then the pad's radius and height, and how big the frog is.
+SLAB, SLAB_DEEP, SLAB_HIGH = 0.385, 0.965, 0.035
+PAD, PAD_HIGH, FROG = 0.345, 0.060, 0.860
 
 
 def stone_frog(foot, second):
     """One asleep; the other awake, a little one on its back."""
     x, y, w, h = foot
     a, front, _ = (float(v) for v in place(x + w / 2, y + h - 1.5))
-    at = (a, front + PAD, 0.0)
-    out = frogs.lily_base(at, PAD, PAD_HIGH, 2 if second else 1)
-    seat = (a, at[1] + 0.03, PAD_HIGH * 0.9)
+    at = (a, front + PAD + 0.045, SLAB_HIGH)
+    out = frogs.flagstone((a, front, 0.0), SLAB, SLAB_DEEP, SLAB_HIGH, 4 if second else 3) + frogs.lily_base(at, PAD, PAD_HIGH, 2 if second else 1)
+    seat = (a, at[1] + 0.03, SLAB_HIGH + PAD_HIGH * 0.9)
     if not second:
         return out + frogs.frog(seat, FROG, 0.10)
-    small = (a - 0.015, seat[1] - 0.02, seat[2] + 0.335)
-    return out + frogs.frog(seat, FROG * 0.86, -0.22, asleep=False) + frogs.frog(small, 0.30, 0.25, asleep=True, mossy=0.3)
+    small = (a - 0.015, seat[1] - 0.02, seat[2] + 0.305)
+    return out + frogs.frog(seat, FROG * 0.83, -0.22, asleep=False) + frogs.frog(small, 0.30, 0.25, asleep=True, mossy=0.3)
 
 
 def cover(layout):

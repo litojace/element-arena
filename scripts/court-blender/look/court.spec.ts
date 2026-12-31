@@ -60,11 +60,20 @@ const place = (view: View) => {
   });
 };
 
+/** Plays on; a held view's fighters are put back after every tick. */
+async function play(page: Page, view: View, ticks: number) {
+  if (!view.held) return stepFight(page, ticks);
+  for (let tick = 0; tick < ticks; tick++) {
+    await stepFight(page, 1);
+    await page.evaluate(place, view);
+  }
+}
+
 /** The fight goes on, a picture a tick. */
-async function film(page: Page, folder: string) {
+async function film(page: Page, view: View, folder: string) {
   mkdirSync(folder, { recursive: true });
   for (let tick = 0; tick < CLIP_TICKS; tick++) {
-    await stepFight(page, 1);
+    await play(page, view, 1);
     const path = join(folder, `${String(tick).padStart(4, "0")}.jpg`);
     await page.screenshot({ path, type: "jpeg", quality: 88, scale: "css" });
   }
@@ -96,11 +105,11 @@ for (const size of SIZES)
       });
       await page.evaluate(place, view);
       await settleFight(page);
-      await stepFight(page, view.ticks);
+      await play(page, view, view.ticks);
       const file = `${COURT}-${size}-${LEVEL}-${name}.png`;
       await page.screenshot({ path: join(OUT, file) });
       if (CLIP_TICKS)
-        await film(page, join(OUT, file.replace(".png", "-clip")));
+        await film(page, view, join(OUT, file.replace(".png", "-clip")));
       await page.context().close();
       console.log(file);
     }

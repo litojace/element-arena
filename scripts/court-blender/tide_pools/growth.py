@@ -24,7 +24,7 @@ def pond_fringe(hazards):
     side. On the near side it stays short: it never hides the pond's edge."""
     r = np.random.default_rng(301)
     for k, (a, b, big) in enumerate(ponds(hazards)):
-        n = 1500
+        n = 1150
         t, far = r.uniform(0, math.tau, n), r.random(n)
         # In clumps, with gaps where feet have been.
         clump = noise(np.cos(t) * 260 + 900 * k, np.sin(t) * 260 * SQUASH, 60, 90, 2)
