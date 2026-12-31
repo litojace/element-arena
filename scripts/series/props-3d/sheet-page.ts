@@ -75,6 +75,7 @@ export async function sheetOf(rows: Row[], cm: number, cell: number) {
       placed(i + 1, cm, () => {
         // (What stands on its foot has its middle there.)
         if (!rest) c.translate(-art.x - art.w / 2, -art.y - art.h / 2);
+        else c.translate(0, -art.y - art.h / 2);
         if (rest) drawShadow(c, rest);
         c.drawImage(art.canvas, art.x, art.y, art.w, art.h);
       });

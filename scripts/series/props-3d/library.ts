@@ -20,6 +20,9 @@ import { stairsHouse } from "./things/stairs-house";
 import { ventPipe } from "./things/vent-pipe";
 import { waterTank } from "./things/water-tank";
 import { nutBag } from "./things/nut-bag";
+import { duckCap, duckCapWorn } from "./things/duck-cap";
+import { goggles } from "./things/goggles";
+import { leafCap, leafCapWorn } from "./things/leaf-cap";
 
 export const THINGS = {
   ...{ chestnut, "chestnut-bitten": chestnutBitten },
@@ -45,6 +48,13 @@ export const THINGS = {
   "stairs-open": stairsHouse(1),
   "water-tank": waterTank,
   "vent-pipe": ventPipe,
+  // (Worn: 0 is the middle of the skull, things/head.ts.)
+  ...{ "duck-cap": duckCap, "leaf-cap": leafCap },
+  ...{ "duck-cap-worn": duckCapWorn(), "leaf-cap-worn": leafCapWorn() },
+  "duck-cap-slid": duckCapWorn({ z: 22, x: 12 }),
+  ...{ goggles: goggles() },
+  "goggles-slid": goggles({ down: 8 }),
+  "goggles-askew": goggles({ down: 3, askew: 14 }),
 } as const satisfies Record<string, Thing>;
 export type ThingName = keyof typeof THINGS;
 export const thingNamed = (name: string): Thing => {

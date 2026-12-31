@@ -1,0 +1,29 @@
+{
+  "Pyranda's duck cap": {
+    "thing": "duck-cap-worn",
+    "who": "pyranda",
+    "skin": "pyranda-rainy-day"
+  },
+  "slid over one eye": {
+    "thing": "duck-cap-slid",
+    "who": "pyranda",
+    "skin": "pyranda-rainy-day"
+  },
+  "Mossloth's leaf cap": {
+    "thing": "leaf-cap-worn",
+    "who": "mossloth",
+    "skin": "mossloth-rainy-day"
+  },
+  "Voltkit's goggles": {
+    "thing": "goggles",
+    "who": "voltkit"
+  },
+  "crept down": {
+    "thing": "goggles-slid",
+    "who": "voltkit"
+  },
+  "slipped askew": {
+    "thing": "goggles-askew",
+    "who": "voltkit"
+  }
+}

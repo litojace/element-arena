@@ -93,5 +93,11 @@
     "on its side": {
       "turn": 95
     }
+  },
+  "duck-cap": {
+    "on its foot": {}
+  },
+  "leaf-cap": {
+    "on its foot": {}
   }
 }

@@ -28,16 +28,21 @@ approved: it only makes the turns and the rests right.
 | Birthday hat, in the air or a paw      | ep 3, 4 | 20 × 39 × 20       | `"birthday-hat"`                                                                                                                                     | –                                                         | d09a48507        |
 | The same set down, or fallen           | ep 3, 4 | the same           | `"birthday-hat-standing"`, `"birthday-hat-lying"`                                                                                                    | standing; on its side                                     | d09a48507        |
 | The same, crumpled                     | ep 3, 4 | 27 × 22 × 21       | `"birthday-hat-crumpled"`                                                                                                                            | as it fell                                                | d09a48507        |
-| Glass elevator, 1.8 wide               | ep 3    | 180 × 210 × 125    | `"elevator-shut"`, `"elevator-open"`; any `elevator(open)`; who rides in it stands between `elevator(open, "behind")` and `elevator(open, "before")` | fixed                                                     | this commit      |
-| Coilemur's iron door in its frame      | ep 3    | 122 × 181, 17 deep | `"iron-door-shut"`, `"-ajar"`, `"-open"`; any `ironDoor(SET.houseDoor, open)`                                                                        | fixed                                                     | this commit      |
-| The stairs' house, its door, the steps | ep 3    | 190 × 235 × 150    | `"stairs-shut"`, `"stairs-open"`; any `stairsHouse(open)`                                                                                            | fixed                                                     | this commit      |
-| Water tank on its legs                 | ep 3    | 188 × 223 × 188    | `"water-tank"`                                                                                                                                       | fixed                                                     | this commit      |
-| Vent pipe: 38 round where the arms go  | ep 3    | 57 × 114 × 57      | `"vent-pipe"`, its grip `waist`                                                                                                                      | fixed                                                     | this commit      |
+| Glass elevator, 1.8 wide               | ep 3    | 180 × 210 × 125    | `"elevator-shut"`, `"elevator-open"`; any `elevator(open)`; who rides in it stands between `elevator(open, "behind")` and `elevator(open, "before")` | fixed                                                     | 6570bec2c        |
+| Coilemur's iron door in its frame      | ep 3    | 122 × 181, 17 deep | `"iron-door-shut"`, `"-ajar"`, `"-open"`; any `ironDoor(SET.houseDoor, open)`                                                                        | fixed                                                     | 6570bec2c        |
+| The stairs' house, its door, the steps | ep 3    | 190 × 235 × 150    | `"stairs-shut"`, `"stairs-open"`; any `stairsHouse(open)`                                                                                            | fixed                                                     | 6570bec2c        |
+| Water tank on its legs                 | ep 3    | 188 × 223 × 188    | `"water-tank"`                                                                                                                                       | fixed                                                     | 6570bec2c        |
+| Vent pipe: 38 round where the arms go  | ep 3    | 57 × 114 × 57      | `"vent-pipe"`, its grip `waist`                                                                                                                      | fixed                                                     | 6570bec2c        |
+| Pyranda's duck cap                     | ep 3    | 53 × 31 × 64       | `"duck-cap"` (off, inside to be seen), `"duck-cap-worn"`, `"duck-cap-slid"`; any `duckCapWorn({ z, x })`                                             | on its foot                                               | this commit      |
+| Mossloth's leaf cap                    | ep 3    | 55 × 36 × 53       | `"leaf-cap"`, `"leaf-cap-worn"`; any `leafCapWorn({ z, x })`                                                                                         | on its foot                                               | this commit      |
+| Voltkit's goggles on their band        | ep 3    | 60 × 18 × 62       | `"goggles"`, `"goggles-slid"`, `"goggles-askew"`; any `goggles({ down, askew })`: the band stays on the skull                                        | worn                                                      | this commit      |
 
 Each has a sheet in [renders/props-3d](../renders/props-3d): its drawing until now
 first, then the model at the same turns, then at rest with its shadow. For the
 fixed ones, `fixed-in-place.jpg` has the film's own picture, the model through
-the same lens, and the one over the other.
+the same lens, and the one over the other. For what is worn,
+`caps-goggles-on-heads.jpg` has the game's drawing beside the model on the same head
+(`draw-on-heads.mts`).
 
 ## In a film
 
@@ -73,6 +78,14 @@ c.drawImage(art.canvas, art.x, art.y, art.w, art.h);
 
 Its colors are those of plain day: the film's night, neon and dawn go over it as
 over the rest of the set.
+
+What is worn has its 0 in the middle of the skull, 5.85 rig units above the neck
+joint (`things/head.ts`), and is as large as the head the game draws. Who wears
+it hides its far side, so nothing of the band behind the head or of a cap's
+inside shows; the near ear goes over it in profile, as in the game. Seen straight
+from the side, the game draws both of Voltkit's glasses and the duck's eye
+turned toward us; the model shows what is truly seen from there. Keep the game's
+own drawing for a still profile, the model for turns and slips.
 
 - **A view** (`engine/view.ts`), in degrees: `roll` about its upright (its front
   goes to the right, 180 is its back), `tip` its top toward us (what a camera
