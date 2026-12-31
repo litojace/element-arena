@@ -2,15 +2,17 @@
 
 For the session that owns the comics (account 1). All 153 pages with a villager
 (61 comics) were shot with version 1's pets and the new ones, side by side, at
-844×390 with Reduce motion on, and looked at one by one. Nothing in the comics
-has been changed. The game still draws version 1's pets.
+844×390 with Reduce motion on, and looked at one by one. On the 2.0 branch the
+game draws the new pets, and the pages below are adjusted (account 1 agreed on
+the issue #320 and reviews them). All 153 were shot again with every skin
+redrawn (31 Dec): nothing new to change.
 
 A villager is sized by its own box to its spot's height, so heights and feet
 stay where they are. What moves is the face: heads are bigger and sit lower.
 
-## To adjust when the new pets go in: 7 pages
+## Adjusted for the new pets: 7 pages
 
-| Page (id)                      | What touches or is held               | With the new body                           | Suggested                                     |
+| Page (id)                      | What touches or is held               | With the new body                           | Done                                          |
 | ------------------------------ | ------------------------------------- | ------------------------------------------- | --------------------------------------------- |
 | `c8.evening` 12 (its-manners)  | The newcomer and Fawnfare touch heads | The newcomer's mouth meets Fawnfare's cheek | Move the touch (`reach`, `deep`) to the brows |
 | `c8.evening` 13 (hm)           | Stars round the newcomer's head       | Two stars lie on its forehead               | Raise and widen `dizzy-stars`                 |
@@ -21,8 +23,8 @@ stay where they are. What moves is the face: heads are bigger and sit lower.
 ## Could be better, not wrong: 4 pages
 
 - `ch5.photo` 1, 2: Gilt's pen is in its mouth, its far end over the neck and shell,
-  as before. A little further forward would read better.
-- `ch1.oneNight` 7 and `ch2.opening` 2: the well's rim cuts Mayor Plod's smile, a
+  as before. Moved a little further forward (done).
+- `ch1.oneNight` 7 and `ch2.opening` 2 (left as they are): the well's rim cuts Mayor Plod's smile, a
   little more than before.
 
 ## Touching or holding, and right as they are
@@ -45,13 +47,13 @@ Compared up close, nothing to change:
 
 ## Not checked
 
-Pages in motion (walks, bumps, beats), other screen sizes and languages, and the
-comics' own tests (`story-comic-feet-down`, `story-comic-bubbles`) with the new
-pets. Several bubbles moved a little to follow the new heads.
+Pages in motion beyond the adjusted ones, and other screen sizes and languages
+page by page: the comics' own tests
+(`story-comic-feet-down`, `story-comic-bubbles`) cover those. Several bubbles
+moved a little to follow the new heads.
 
 ## See it again
 
 `npx tsx scripts/pets/redesign/comic-pages.ts` lists the pages.
 `scripts/pets/comic-pages.spec.ts` takes the pictures (`PETS_CAST=new` or
-`classic`). Skins above Common still wear version 1's pieces: look again at
-Gilt, Trinket, Sir Prickle and the others who wear one when theirs are done.
+`classic`).

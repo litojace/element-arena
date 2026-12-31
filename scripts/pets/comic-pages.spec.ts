@@ -15,14 +15,18 @@ import { VILLAGER_PAGES } from "./redesign/villager-pages";
  *   PETS_CAST=new PETS_OUT=<folder> npx playwright test \
  *     --config scripts/pets/playwright.config.ts -g "comic pages of ch3"
  *
- * Pictures: <folder>/<comic>-<page number>.png. PETS_CAST=classic: version 1's.
+ * Pictures: <folder>/<comic>-<page number>.png. PETS_CAST=classic: version 1's;
+ * the new ones otherwise.
  */
 const OUT =
   process.env.PETS_OUT ?? join(process.cwd(), "test-results/pets-comics");
 /** Run in the page before the game's own code (harness/pet-redesign.ts). */
-const inNewDrawing = () => {
-  (window as { __petCast?: string }).__petCast = "new";
+const IN_DRAWING = {
+  new: () => void ((window as { __petCast?: string }).__petCast = "new"),
+  classic: () =>
+    void ((window as { __petCast?: string }).__petCast = "classic"),
 };
+const CAST = process.env.PETS_CAST === "classic" ? "classic" : "new";
 const PHONE = { width: 844, height: 390, phone: true };
 
 for (const comic of new Set(VILLAGER_PAGES.map((p) => p.comic)))
@@ -40,7 +44,7 @@ for (const comic of new Set(VILLAGER_PAGES.map((p) => p.comic)))
     const { page, context } = await openComic(browser, shown, "en", PHONE, {
       musicOff: true,
       saved: { "ea-reduce-motion": "on" },
-      before: process.env.PETS_CAST === "new" ? inNewDrawing : undefined,
+      before: IN_DRAWING[CAST],
     });
     mkdirSync(OUT, { recursive: true });
     for (const [i, { number }] of pages.entries()) {
