@@ -59,6 +59,11 @@ import { seatRows } from "../../../engine/on-its-seat";
 import { seatFaults } from "../../../engine/seat-rules";
 import { boxViewOf } from "./box-where";
 import { airShadow } from "../kitchen/air-shadow";
+import { underItsSoles } from "../kitchen/under-the-soles";
+import type { SeenShadow } from "../kitchen/shadows-seen";
+import { overTheEdge, raisedOntoMarble } from "./box-on-marble";
+import { shadowBefore, type Footing } from "./footing";
+import { standsOn } from "../kitchen/ground-under";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
@@ -284,7 +289,9 @@ export async function createActors(
   const wallShadow = createWallShadow(SHEET);
   const tailShadows = createTailShadows(studio);
   /** How the last `stand` saw each one's box. */
-  const boxViews = new Map<CharacterId, BoxView>();
+  const boxViews = new Map<CharacterId, BoxView>(),
+    /** So much higher than its foot's line the last `stand` drew each. */
+    raisedBy = new Map<CharacterId, number>();
   const absent = (id: CharacterId): Actor => ({
     ...{ id, facing: "down", at: { x: 0, y: 0, up: 0 } },
   });
@@ -363,6 +370,38 @@ export async function createActors(
         .map((it) => ({ p: placed(it), view: viewOf(it, lens) }));
       return [...measureLines(studio, built), ...armSpots(built, studio)];
     },
+    /** How they stand on what is under them, as the last `stand` drew them. */
+    footing: (
+      actors: readonly Actor[],
+      lens: Lens,
+      shadows: readonly SeenShadow[],
+    ): Footing[] =>
+      actors
+        .filter((it) => !it.onWall)
+        .map((it) => {
+          const foot = footOf(it.at, it),
+            raised = raisedBy.get(it.id) ?? 0,
+            own = shadows.filter(({ whose }) => whose === it.id),
+            stands =
+              standsOn(foot) && !it.shadowOff && !it.sits && own.length === 1,
+            held = it.box && !it.box.onHead ? it.box : undefined;
+          return {
+            who: it.id,
+            shadowBefore: stands
+              ? shadowBefore(lens, { ...foot, up: foot.up + raised }, own[0])
+              : undefined,
+            boxOver: held
+              ? Math.max(
+                  -99,
+                  overTheEdge(
+                    ...([lens, placed(it), foot, held] as const),
+                    boxViews.get(it.id)!,
+                  ) -
+                    raised * CM,
+                )
+              : undefined,
+          };
+        }),
     /** Its picture, drawn by the last `stand`. */
     pictureOf: (id: CharacterId) => sheetsOf.get(id)!.figure.canvas,
     /** It and its flames, as the last `stand` drew them. */
@@ -457,6 +496,8 @@ export async function createActors(
                 sprig.draw(c, t, studio, p, side, 1);
           };
         keep(figure, () => {
+          // (Behind the box: over it, it bleached its lower edge.)
+          if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
           drawsSprig(true);
           drawFigure(
             studio,
@@ -476,7 +517,6 @@ export async function createActors(
           }
           drawArmsOver(studio, arms, p);
           drawsSprig(false);
-          if (box && !box.onHead && box.on === "far") drawsScrape(p, box)(c);
           if (view && box.onHead) boxOnItsHead(studio, painted, p, box, view);
           if (it.spoon) holdSpoon(studio, arms, p, it.spoon);
         });
@@ -527,7 +567,16 @@ export async function createActors(
           // (Cut out as one picture: drawn here, the paw would stay, and shine.)
           cutOut(c, before.canvas);
         });
-        const flies = airShadow(footOf(shadowOf(it), it), SHADOW),
+        const raised =
+            box && !box.onHead && view && from
+              ? raisedOntoMarble(from, p, footOf(it.at, it), box, view)
+              : 0,
+          // (Under who sits it is told where; nobody sees those soles.)
+          soled = (lens: Lens, at: Place) =>
+            it.shadowOff || it.sits
+              ? at
+              : underItsSoles(lens, at, SHADOW[1], raised),
+          flies = airShadow(footOf(shadowOf(it), it), SHADOW, soled),
           lying = it.shadowOff
             ? []
             : tailShadows.under(p, footOf(it.at, it), t);
@@ -556,7 +605,9 @@ export async function createActors(
         });
         if (it.onWall)
           return [wallShadow([figure.canvas, flame.canvas], it.at, it.onWall)];
-        const up = footOf(it.at, it);
+        raisedBy.set(it.id, raised);
+        const foot = footOf(it.at, it),
+          up = { ...foot, up: foot.up + raised };
         const eyesOf = (lens: Lens) => ({
           ...standing(lens, art(eyes.canvas), up),
           ...{ own: 1, moves: true },
@@ -564,6 +615,7 @@ export async function createActors(
         const figureInRoom: InRoom = {
           whose: it.id,
           ...{ at: shadowOf(it), shadow: SHADOW },
+          shadowAt: (lens) => soled(lens, shadowOf(it)),
           throws: flies,
           lights: shines(it)
             ? flameLights(studio, p, up, it.flame, it.glows)

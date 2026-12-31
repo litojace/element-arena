@@ -19,6 +19,9 @@ const overTheBench = ({ x, y }: Place) =>
 export const groundUnder = (at: Place) =>
   at.up >= BENCH.tall - STANDS && overTheBench(at) ? BENCH.tall : 0;
 
+/** Whether feet there stand on it, not over it. */
+export const standsOn = (foot: Place) => foot.up - groundUnder(foot) <= STANDS;
+
 /** How far something `across` the picture and `deep` about a place on the
  *  bench reaches past its edges, in units; none on the floor. Its back edge
  *  hides what is behind it, but from its end that edge is seen too. */
@@ -39,7 +42,7 @@ export function pastTheBench(
 const SOLES = { across: 0.38, deep: 0.12 } as const;
 /** How much of the soles of one who stands at `at` has nothing under it. */
 export const solesPastTheBench = (at: Place, looks: Lens["looks"]) =>
-  at.up - groundUnder(at) > STANDS ? 0 : pastTheBench(at, looks, SOLES);
+  standsOn(at) ? pastTheBench(at, looks, SOLES) : 0;
 
 /** So high, in units, a figure's shadow is as wide, soft and pale as it gets. */
 const HIGH = 0.9,
@@ -61,17 +64,20 @@ export interface FallenShadow {
  *  goes over from the bench's top to the floor. */
 const GOES_OVER = [-0.1, 0.25] as const;
 /** How much of it is on the floor already, 0 to 1. */
-function pastTheEdge({ x, y, up }: Place) {
+export function onTheFloor(
+  { x, y, up }: Place,
+  goesOver: readonly [number, number] = GOES_OVER,
+) {
   if (up < BENCH.tall - STANDS) return 1;
   const past = Math.max(x - BENCH.right, BENCH.left - x, y - BENCH.front);
-  return ease(past, ...GOES_OVER);
+  return ease(past, ...goesOver);
 }
 /** The shadows of one whose feet are at `foot`, in the air: one straight below
  *  them, or as they pass the bench's edge one that goes and one that comes.
  *  None for who stands. */
 export function shadowsInAir(foot: Place): FallenShadow[] {
-  if (foot.up - groundUnder(foot) <= STANDS) return [];
-  const past = pastTheEdge(foot);
+  if (standsOn(foot)) return [];
+  const past = onTheFloor(foot);
   return (
     [
       ["floor", 0, past],

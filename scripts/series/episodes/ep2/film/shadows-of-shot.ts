@@ -3,6 +3,7 @@
 import type { FontUrls } from "../../../engine/fonts";
 import type { SeenShadow } from "../kitchen/shadows-seen";
 import { theOpenShot } from "./open-shots";
+import type { Footing } from "../cast/footing";
 import { thingCalled } from "./staged";
 
 export async function shadowsAt(
@@ -18,4 +19,13 @@ export async function shadowsAt(
       whose: thingCalled(it.whose),
     })),
   );
+}
+/** And how everybody stands on the ground in them. */
+export async function footingAt(
+  fonts: FontUrls,
+  number: number,
+  times: readonly number[],
+): Promise<Footing[][]> {
+  const scene = await theOpenShot(fonts, number);
+  return times.map((t) => scene?.footing(t) ?? []);
 }

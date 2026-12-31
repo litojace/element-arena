@@ -30,7 +30,7 @@ export function spoonInAir(at: Place, turn: number, roll = 0): InRoom {
   return {
     ...{ at, shadow: [0, 0], lights: [] },
     surfaces: (lens) => [standing(lens, art, at)],
-    throws: (lens) => [shapeShadow(lens, at, spoonFromAbove(turn, roll))],
+    throws: (lens) => shapeShadow(lens, at, spoonFromAbove(turn, roll)),
   };
 }
 /** Where its bowl begins, from its grip. */

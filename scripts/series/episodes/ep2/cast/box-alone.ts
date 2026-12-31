@@ -97,9 +97,8 @@ export const boxInTheAir = (
       roll,
     ),
   ),
-  throws: (lens) => [
+  throws: (lens) =>
     shapeShadow(lens, at, [
       boxOutline({ roll, tilt, stands: turnedFor(lens, stands) }),
     ]),
-  ],
 });

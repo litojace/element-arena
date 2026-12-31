@@ -101,6 +101,11 @@ export async function openScene(fonts: FontUrls, clip: Clip) {
     },
     /** Every shadow in the picture at `t`. */
     shadows: (t: number) => stands(t, stage.shadows).made,
+    /** How everybody stands on the ground at `t`. */
+    footing(t: number) {
+      const { made, shown } = stands(t, stage.shadows);
+      return actors.footing(shown.actors, shown.lens, made);
+    },
     /** The ears and horns off their heads at `t`. */
     ears(t: number) {
       const { shown } = stands(t, stage.shadows);
