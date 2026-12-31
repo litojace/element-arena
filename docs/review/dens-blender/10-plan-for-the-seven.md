@@ -30,7 +30,7 @@ The menu covers the left up to about x 390 at 1440x900, 475 at 1180x820 and
 - Between them, behind the head, stays calm: wall only, or a low contrast
   thing above y 180.
 - What stands on the floor stays left of 180 or right of 1440, as today.
-- Each room's wall ends where the Clubhouse's does (y 62) unless it says
+- Each room's wall ends where the Clubhouse's does (y 70) unless it says
   otherwise below. With four on a tablet the view goes up to y -167, so the
   ceiling is about a quarter of the picture.
 
