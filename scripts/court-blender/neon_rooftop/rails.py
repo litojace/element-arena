@@ -17,6 +17,15 @@ HOLDER = 50          # from one insulator to the next
 PLATE = 26           # how long the plate at each end is
 
 
+def lamped(steel, across, down):
+    """The little red lamp in the middle of an end plate, in its dark socket."""
+    out = np.hypot(across, down)
+    steel = mix(steel, rgb(P.LAMP), 0.35 * smooth(11, 5, out))
+    steel = mix(steel, rgb(P.RUBBER), smooth(6.6, 5.8, out))
+    steel = mix(steel, rgb(P.LAMP), smooth(5.0, 4.2, out))
+    return mix(steel, rgb(P.LAMP_LIT), 0.9 * smooth(2.6, 1.2, np.hypot(across, down + 1.4)))
+
+
 def rail(x, y, r, colour, up):
     long, wide = x - r["x"], y - r["y"]
     side = np.minimum(wide, r["h"] - wide)
@@ -51,7 +60,7 @@ def rail(x, y, r, colour, up):
     steel = mix(steel, rgb(P.RUBBER), 0.7 * smooth(2.8, 1.8, bolt))
     steel = mix(steel, rgb(P.LIP), 0.8 * smooth(1.5, 0.7, np.hypot(np.abs(end - PLATE / 2) - PLATE * 0.30 + 0.5, np.abs(wide - r["h"] / 2) - r["h"] * 0.31 + 0.5)))
     steel = mix(steel, rgb(P.RUBBER), 0.6 * smooth(1.6, 0.6, PLATE - end))
-    body = mix(body, steel, plate)
+    body = mix(body, lamped(steel, end - PLATE / 2, wide - r["h"] / 2), plate)
     sunk = -2.4 * smooth(LIP, LIP + 1.6, side) * (1 - plate) + 0.8 * lip
     return mix(colour, body, here), np.where(inside > 0, sunk, up)
 

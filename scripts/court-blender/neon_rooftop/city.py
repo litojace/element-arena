@@ -94,27 +94,75 @@ def lifted(o, up):
     return o
 
 
+def roofing(name, x0, x1, high, skies):
+    """A tarred roof, darker than ours: sheets lapped over one another, gravel
+    in the tar, patches, still water, the skylights' glow, and the shade of its
+    rims. All in the game's px, from where the point lies."""
+    m = bpy.data.materials.new(f"roofing-{name}")
+    n = kit.Nodes(m)
+    where = n.add("TexCoord").outputs["Object"]
+    p = n.add("SeparateXYZ", {0: where})
+    x, y = n.math("MULTIPLY", p.outputs[0], 100.0), n.math("MULTIPLY", p.outputs[1], -at(0, 1)[1] ** -2 * abs(at(0, 1)[1]))
+
+    def cloud(scale, detail=3, seed=0.0):
+        return n.add("TexNoise", {"Vector": where, "W": seed, "Scale": scale, "Detail": detail}, noise_dimensions="4D").outputs[0]
+
+    def dyed(colour, tone, much):
+        return n.blend(colour, kit.linear(tone), much)
+
+    def times(a, b):
+        return n.math("MULTIPLY", a, b)
+    row = n.math("DIVIDE", n.math("ADD", y, n.math("MULTIPLY", n.math("SUBTRACT", cloud(0.9), 0.5), 9)), 86.0)
+    along = n.math("FRACT", row)
+    sheet = n.add("TexWhiteNoise", {"W": n.math("FLOOR", row)}, noise_dimensions="1D").outputs["Value"]
+    colour = dyed(kit.linear("#434150"), "#35343f", sheet)
+    colour = dyed(colour, "#56525f", times(n.ramp(cloud(0.7), 0.48, 0.68, 0, 1), 0.7))
+    # Gravel, thicker in some places than in others.
+    grit = times(n.ramp(cloud(34, 1), 0.54, 0.62, 0, 1), n.ramp(cloud(1.3, 2, 3.0), 0.42, 0.60, 0.10, 1))
+    colour = dyed(colour, "#7d7886", times(grit, 0.55))
+    colour = dyed(colour, "#26262f", times(n.ramp(cloud(30, 1, 5.0), 0.58, 0.66, 0, 1), 0.45))
+    # Tar patches where it once leaked, square to the sheets.
+    spot = n.add("TexVoronoi", {"Vector": n.add("CombineXYZ", {0: times(x, 0.0034), 1: times(y, 0.0056)}).outputs[0], "Randomness": 0.75}, distance="CHEBYCHEV", feature="F1", voronoi_dimensions="2D")
+    chosen = n.math("GREATER_THAN", n.add("SeparateColor", {0: spot.outputs["Color"]}).outputs[0], 0.80)
+    colour = dyed(colour, "#2b2a34", times(times(n.ramp(spot.outputs["Distance"], 0.31, 0.30, 0, 1), chosen), 0.85))
+    # Each sheet's lap: a light edge, and its shade on the sheet below.
+    colour = dyed(colour, "#1d1d27", times(n.ramp(along, 0.0, 0.10, 1, 0), 0.60))
+    colour = dyed(colour, "#8b8794", times(n.math("GREATER_THAN", along, 0.965), 0.55))
+    # Water in the hollows: the hazy sky in it.
+    wet = n.ramp(cloud(0.62, 3, 9.0), 0.615, 0.625, 0, 1)
+    colour = dyed(colour, "#22222c", times(n.ramp(cloud(0.62, 3, 9.0), 0.58, 0.62, 0, 1), 0.55))
+    colour = dyed(colour, "#4d4668", times(wet, 0.85))
+    # The rims' shade, and what comes up through the skylights.
+    for d in (n.math("SUBTRACT", x, float(x0 + 9)), n.math("SUBTRACT", float(x1 - 9), x), n.math("SUBTRACT", y, 48.0)):
+        colour = dyed(colour, "#191922", times(n.ramp(d, 0, 34, 1, 0), 0.60))
+    glow = 0.0
+    for a, b in skies:
+        dx, dy = times(n.math("SUBTRACT", x, a + 48.0), 0.0105), times(n.math("SUBTRACT", y, b - 31.0), 0.0165)
+        glow = n.math("MAXIMUM", n.ramp(n.math("SQRT", n.math("ADD", times(dx, dx), times(dy, dy))), 0.5, 1.7, 1, 0), glow)
+    n.set("Base Color", colour)
+    n.set("Emission Color", kit.linear("#ffa55c"))
+    n.set("Emission Strength", times(times(glow, glow), 0.16))
+    n.set("Roughness", 0.8)
+    return m
+
+
 def neighbor(name, x0, x1, high, seed):
     """A roof across the alley, lower than ours, with its own things on it."""
+    roll = np.random.default_rng(seed)
+    inner, side = (x1 - 150, -1) if x0 < 0 else (x0 + 40, 1)
+    skies = [(inner + side * (180 + 170 * k), 560 + 40 * float(roll.uniform(-1, 1))) for k in range(3)]
     s = Built(name, seed)
     s.use(windows(WALLS[seed % 6], 1.5, 300 + seed, 0.36)).block(x0, x1, 40, FRONT + 8, STREET, high, 0.004)
-    s.use(P.plain("#4f5272", second="#434665", mottle=0.18, grain=9)).block(x0 + 2, x1 - 2, 42, FRONT + 6, high - 1, high + 0.8, 0.002)
+    s.use(roofing(name, x0, x1, high, skies)).block(x0 + 2, x1 - 2, 42, FRONT + 6, high - 1, high + 0.8, 0.002)
     s.use(P.plain("#8b8da6", worn=0.35))
     for a, b, c, d in ((x0 - 2, x1 + 2, FRONT - 3, FRONT + 10), (x0 - 2, x1 + 2, 38, 48), (x0 - 2, x0 + 9, 48.2, FRONT - 3.2), (x1 - 9, x1 + 2, 48.2, FRONT - 3.2)):
         s.block(a, b, c, d, high - 2, high + 8, 0.008)
-    # Seams of the tarred sheet, and pipes.
-    s.use(P.plain("#7b7f98"))
-    for y in range(120, FRONT, 118):
-        s.block(x0 + 9, x1 - 9, y, y + 3, high, high + 1.6, 0.002)
     s.done()
-    roll = np.random.default_rng(seed)
-    inner = x1 - 150 if x0 < 0 else x0 + 40
     for k, (dx, y, w, h) in enumerate(((0, 180, 110, 70), (-10, 430, 80, 110), (6, 700, 110, 70))):
         lifted(cooler(f"{name}-cooler-{k}", dict(x=inner + dx, y=y, w=w, h=h), seed + k), high)
-    side = -1 if x0 < 0 else 1
     lifted(tank(f"{name}-tank", dict(x=inner + side * 210, y=300, w=110, h=110), seed), high)
-    for k in range(3):
-        skylight(f"{name}-sky-{k}", inner + side * (180 + 170 * k), 560 + 40 * float(roll.uniform(-1, 1)), high)
+    for k, (x, y) in enumerate(skies):
+        skylight(f"{name}-sky-{k}", x, y, high)
 
 
 def skylight(name, x, y, high):
