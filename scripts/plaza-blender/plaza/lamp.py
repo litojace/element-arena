@@ -16,7 +16,7 @@ LANTERN = 0.42  # its depth to its width: shallow, so the roof leaves the glass 
 
 
 def lamp(_key):
-    on_the_ground(lamp_mesh(), 0.024)
+    on_the_ground(lamp_mesh(), 0.012)
 
 
 def lamp_mesh():
@@ -39,5 +39,5 @@ def lamp_mesh():
         bar = lambda r, up: tuple(float(v) for v in place(r * math.cos(a), -r * LANTERN * math.sin(a), up))
         s.tube([bar(6.4, 78.5), bar(9.3, 104.5)], 0.0085, 6)
     round_((0.1, 103.6), (11.2, 103.6), (11.6, 104.6), (11.2, 105.6), (9.4, 106.6), (7.6, 109.4), (4.6, 111.6), (2.0, 112.4), (1.6, 113.2), (0.1, 113.3), flat=LANTERN)
-    s.ball((0, 0, 114.6 / UP), 0.024, (1, 1, 1), 3)
+    s.ball((0, 0, 113.9 / UP), 0.022, (1, 1, 1), 3)
     return s.mesh()
