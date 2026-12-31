@@ -677,3 +677,12 @@ Locked film left, new film right; the larger changes the program found are only 
 - **27, 29b, 31, the spoon:** the new one, one size, closed in the paw; white with flour in 29b like Cindrake, wood again once the flour is burned off in 30.
 - **30, the leap (10.0 to 10.9, every picture):** the shadow stays on the floor in the hollow (10.07), grows paler as Cindrake rises and is gone by 10.27, where it stayed dark to 10.30 before. On the bench the shadow is under its feet from the landing on.
 - **Borders:** 4 to 5 (another place, then back to box and Cindrake, the spoon still in the paw at the box, first half covered by Voltkit) and 5 to 6 (Mossloth in front of the bench, white with flour, box and bag behind it) in order.
+
+## The owner's find in scene 2, shot 9, and a search through all twelve scenes
+
+**Must, 9, clip 7.53 to 7.60: a dark blot under Voltkit's tail, three pictures.** Seen again and confirmed; at 7.50 and at 7.63 there is nothing. Our "no must" for scene 2 was wrong there: we had looked at the changed places only, and in the rounds before not at the strip under the tail. It is being mended at its root.
+
+Two programs (`tools/`) then went through the latest clip of each scene we hold: 2 to 6 the new halves, 1 round 3, 7 round 5, 8 round 8, 9 round 4, 10 round 6, 11 round 4, 12 round 5. Both find the blot in shot 9 on their own. We looked at the first 8 finds of each clip from one and the first 7 from the other, not at the whole of every picture:
+
+- **No second blinking shadow** among them; the rest are blinks, mouths, flames, splinters and the moving camera. In scene 8 at 5.46 the shadow comes when the spoon leaves the paw: right.
+- **Could, scene 5, shot 30, 10.53:** at the left foot of the box a small heap of flour is there whole from one picture to the next, then a bit lies over the bench's edge from 10.60, and both stay. Growing over three or four pictures it would look pushed up by the box. Small, beside the big landing; no new take for it alone.

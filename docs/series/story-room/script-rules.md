@@ -390,3 +390,10 @@ does it believe? And does the picture show why it reacts, or why it doesn't?
 6. The timing script's line at each cut carries it: "hears ..., looks at ...".
 
 Cheapest mend first: a look, an ear, a turn of the head. A new line only when a belief can't be drawn.
+
+## Nothing blinks (fixed question at every scene)
+
+**Does anything, however small, exist for only a few pictures?** Follow the strip under each foot, tail and held thing at 30 a second, enlarged, from the first picture to the last. The owner found what we all missed: episode 2, shot 9, a dark blot under Voltkit's tail for three pictures (7.53, 7.57, 7.60), a contact shadow at full strength from one picture to the next.
+
+- A contact shadow comes and goes with the distance to the ground, over several pictures. It never switches.
+- Programs help the eye, they don't replace it (they need numpy, scipy, Pillow and ffmpeg): `tools/blink.py clip.mp4 > finds.txt` looks for what is there for 1 to 6 pictures, `tools/pop.py clip.mp4 > pops.txt` for flat patches that switch on or off and stay; `tools/look.py finds.txt sheet 8` shows each find before, during and after. `half` after the clip reads the right half of a before-after clip. Most finds are blinks, mouths and flames; one looks at them all. Things under about 20 by 5 pixels at 540 wide, or in fast motion, can slip through.
