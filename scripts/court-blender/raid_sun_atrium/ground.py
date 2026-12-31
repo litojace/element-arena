@@ -15,7 +15,9 @@ SLAB = 160         # px across a slab; as deep as it is wide
 AISLE = 262        # how far past the floor the house reaches on each side (px)
 YARD = -58         # how low the garden toward us lies (drawn px)
 POOL = 800, 1050, 330, 46  # its middle, half its width and half its depth
-CALM = 0.8
+CALM = 0.85
+ROWS, TESSERA = 5, 8.4
+BAND = 36, 36 + ROWS * TESSERA  # the mosaic, px in from the floor's edge
 
 
 def noise(x, y, wide, seed, octaves=4):
@@ -44,7 +46,7 @@ def marble(x, y):
     # Each slab's veins run its own way, soft as smoke.
     turn = roll(i, j, 2) * np.pi
     way = dx * np.sin(turn) + dy * np.cos(turn) + (noise(x, y, 90, 3) - 0.5) * 120 + 60 * (roll(i, j, 3) - 0.5)
-    colour = mix(colour, rgb(P.VEIN), 0.34 * smooth(5, 0, np.abs(way)) * smooth(0.40, 0.62, mid))
+    colour = mix(colour, rgb(P.VEIN), 0.30 * smooth(4, 0, np.abs(way)) * smooth(0.40, 0.62, mid))
     colour = mix(colour, rgb(P.LIT), 0.30 * smooth(0.50, 0.72, noise(x, y, 300, 4)))
     joint = smooth(2.4, 0.8, edge)
     colour = mix(colour, rgb(P.JOINT), 0.50 * joint)
@@ -55,14 +57,42 @@ def marble(x, y):
     return colour * (0.985 + 0.03 * fine)[..., None], -1.1 * joint * (1 - inset)
 
 
+def mosaic(along, across):
+    """Small cut stones, five rows of them: an ivory wave between sage and teal,
+    a row's end at the band's own edge."""
+    i, j, edge, _, _ = tiles(along, across, TESSERA)
+    wave = np.abs(np.mod(i, 2 * (ROWS - 1)) - (ROWS - 1))
+    colour = np.where((j < wave)[..., None], rgb(P.TEAL), rgb(P.SAGE))
+    colour = np.where((np.abs(j - wave) < 0.5)[..., None], rgb(P.IVORY), colour)
+    colour = np.where((np.mod(i, 2 * (ROWS - 1)) == 0)[..., None] & (j == 0)[..., None], rgb(P.HONEY), colour)
+    colour = colour * (0.94 + 0.12 * roll(i, j, 9))[..., None]
+    return mix(colour, rgb(P.JOINT), 0.45 * smooth(1.3, 0.4, edge))
+
+
 def border(x, y, colour, up):
-    """A honey band along all four sides, a thin bronze line on both its edges."""
-    off = np.minimum(np.minimum(x, 1600 - x), np.minimum(y, 900 - y) / SQUASH)
-    band = smooth(33, 35, off) * smooth(77, 75, off)
-    colour = mix(colour, rgb(P.BORDER) * (0.95 + 0.1 * noise(x, y, 40, 6))[..., None], 0.62 * band)
-    for at in (34, 76):
-        colour = mix(colour, rgb(P.BORDER_DARK), 0.62 * smooth(2.4, 1.2, np.abs(off - at)))
-    return colour, up * (1 - band)
+    """An inlaid band along all four sides, flat: mosaic between two honey lines."""
+    side, end = np.minimum(x, 1600 - x), np.minimum(y, 900 - y) / SQUASH
+    off = np.minimum(side, end)
+    first, last = BAND
+    along = np.where(side < end, y / SQUASH, x)
+    laid = smooth(first - 0.5, first + 0.5, off) * smooth(last + 0.5, last - 0.5, off)
+    colour = mix(colour, mosaic(along, off - first), 0.58 * laid)
+    line = np.maximum(smooth(4.6, 3.6, np.abs(off - first + 4)), smooth(4.6, 3.6, np.abs(off - last - 4)))
+    colour = mix(colour, rgb(P.HONEY), 0.62 * line)
+    for at in (first - 8.5, first, last, last + 8.5):
+        colour = mix(colour, rgb(P.BORDER_DARK), 0.42 * smooth(1.8, 0.7, np.abs(off - at)))
+    whole = np.maximum(laid, line)
+    return colour, up * (1 - whole)
+
+
+def cast(x, y):
+    """Colored light the side glass throws on its aisle, soft at the edges."""
+    k = np.floor((y - 60) / 206)
+    down = y - 60 - 206 * k
+    out = np.where(x < 0, -x, x - 1600)
+    spot = lambda at: smooth(34, 12, np.abs(out - at - 0.3 * down)) * smooth(110, 125, down) * smooth(190, 165, down)
+    tone = np.stack([rgb(c) for c in P.CAST]).astype(F)
+    return [(spot(at), tone[np.mod(k + n, 3).astype(int)]) for n, at in enumerate((95, 175))]
 
 
 def roof_shade(x, y):
@@ -85,6 +115,8 @@ def aisle(x, y):
     colour = mix(rgb(P.TILE), rgb(P.TILE_ROSE), ((i + j) % 2) * 0.5)
     colour = colour * (0.93 + 0.14 * roll(i, j, 5))[..., None]
     joint = smooth(2.0, 0.7, edge)
+    for much, tone in cast(x, y):
+        colour = mix(colour, tone, 0.34 * much)
     return mix(colour, rgb(P.JOINT), 0.5 * joint), -0.8 * joint
 
 

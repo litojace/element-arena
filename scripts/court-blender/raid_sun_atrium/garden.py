@@ -1,11 +1,9 @@
 """Round the house: the terrace's own wall toward us with green hanging over
-it, the pool below, clipped hedges and cypresses, and the posts of the aisles'
-glass on both sides."""
+it, the pool below, clipped hedges and cypresses."""
 import courtkit  # noqa: F401
 import kit
 import numpy as np
 from kinds import GRASS
-from marblework import column
 from nature import hedge
 from promenade.props import fountain
 
@@ -14,7 +12,7 @@ from game_view import place
 from . import palette as P
 from .greenery import clipped_ball, cypress, flower_tuft, orange_tree
 from .ground import AISLE, POOL, YARD, level
-from .stone import bronze, iron, marble, shaded, slab, stand
+from .stone import bronze, marble, shaded, slab, stand
 
 
 def low(x, y):
@@ -28,26 +26,10 @@ def terrace():
     ends = -AISLE - 12.0, 1600 + AISLE + 12.0
     cuts = np.linspace(*ends, 14)
     for x, w in zip(cuts, np.diff(cuts)):
-        slab(s, marble(1), (x + 0.5, x + w - 0.5), (890, 903), (-7, -1.2), 0.012)
-        slab(s, shaded(), (x + 0.6, x + w - 0.6), (892, 901), (YARD * 0.55, -6), 0.010)
+        slab(s, marble(2), (x + 0.2, x + w - 0.2), (888, 904), (-12, -1.2), 0.016)
+        slab(s, shaded(), (x + 0.6, x + w - 0.6), (892, 901), (YARD * 0.55, -11), 0.010)
         slab(s, shaded(deep=True), (x + 0.6, x + w - 0.6), (892, 903), (YARD, YARD * 0.53), 0.010)
-    slab(s, bronze(), ends, (900, 903.5), (-12, -9.5), 0.004)
-    stand(s)
-
-
-def posts():
-    """The aisles' glass stands on slim columns, an iron rail from one to the
-    next; what they carry has been left off, or it would hide the garden."""
-    s = kit.Shape("posts")
-    for way in (-1, 1):
-        x = 800 + way * (800 + AISLE - 10)
-        rows = [70 + 200 * k for k in range(5)]
-        for y in rows:
-            column(s, *place(x, y, 0), 0.10, 1.45, marble)
-            s.use(bronze()).ball(place(x, y, 124), 0.085, n=3)
-        for a, b in zip(rows, rows[1:]):
-            for up in (16, 34):
-                s.use(iron()).tube([place(x, a, up), place(x, b, up)], 0.028, 6)
+    slab(s, bronze(), ends, (900, 903.5), (-16, -13.5), 0.004)
     stand(s)
 
 
@@ -63,7 +45,6 @@ def hedges():
 
 def build(nursery, all_round):
     terrace()
-    posts()
     r = np.random.default_rng(3)
     for x in np.arange(-240, 1850, 118.0):
         x += float(r.uniform(-30, 30))
