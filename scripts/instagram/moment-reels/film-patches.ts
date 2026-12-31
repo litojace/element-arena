@@ -3,7 +3,7 @@
  * battles.ts): how the fight is shown, never what happens in it.
  */
 import type { Patches } from "../../app-store/preview/battles";
-import type { Reel } from "./reel";
+import type { GameWords, Reel } from "./reel";
 
 /** In a duel nobody watching is in, both health bars are a rival's red. The one
  * the story is about gets a friend's color, as in a 2v2, so a stranger sees
@@ -18,17 +18,25 @@ const heroBar: Patches = {
   ],
 };
 
-const noComboWords: Patches = {
-  "battle/scene-events.ts": [
-    [
-      'if (event.combo && (event.kind === "burst" || event.kind === "hit"))',
-      "if (false)",
-      "the combo words",
-    ],
+/** The game's own words, by what a Reel calls them in `without`. */
+const WORDS = {
+  combo: [
+    'if (event.combo && (event.kind === "burst" || event.kind === "hit"))',
+    "if (false)",
+    "the combo words",
   ],
-};
+  "ultimate's name": [
+    "this.ultimateCallout(owner, skillName(ult), color);",
+    "",
+    "an ultimate's name",
+  ],
+} satisfies Record<GameWords, Patches[string][number]>;
 
-export const filmPatches = (reel: Reel): Patches => ({
+export const filmPatches = ({
+  without = [],
+}: Pick<Reel, "without">): Patches => ({
   ...heroBar,
-  ...(reel.noComboWords && noComboWords),
+  ...(without.length && {
+    "battle/scene-events.ts": without.map((words) => WORDS[words]),
+  }),
 });

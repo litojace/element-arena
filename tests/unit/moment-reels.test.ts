@@ -169,7 +169,9 @@ describe("the camera", () => {
       inPicture(where[f][0], shots[f], WHOLE).y;
     const low = camera.map((shot) => ({ ...shot, y: 450 }));
     const ends = underEndCard(low, 100, WHOLE);
-    expect(ends[100]).toEqual(low[100]);
+    expect(ends[76]).toEqual(low[76]);
+    // All the way down as the card comes.
+    expect(y(ends, 100) - y(low, 100)).toBeCloseTo(230);
     expect(y(ends, 159) - y(low, 159)).toBeCloseTo(230);
     const top = { x: 0, y: -280 };
     for (const [f, shot] of underEndCard(camera, 100, WHOLE).entries())
@@ -194,17 +196,21 @@ describe("the client's patches for a film", () => {
   // As Vite serves it: the types gone, its own line breaks.
   const served = async (file: string) =>
     (await transformWithEsbuild(readFileSync(file, "utf8"), file)).code;
-  it("find their line in the client, and drop combo words only when asked", async () => {
-    const patches = filmPatches({ ...reel, noComboWords: true });
+  it("find their line in the client", async () => {
+    const patches = filmPatches({ without: ["combo", "ultimate's name"] });
     for (const [file, edits] of Object.entries(patches)) {
       const code = await served(`apps/client/src/${file}`);
       for (const [from, , what] of edits)
         expect(code.split(from), what).toHaveLength(2);
     }
-    const { noComboWords: _, ...plain } = reel;
-    expect(Object.keys(filmPatches(plain))).toHaveLength(
-      Object.keys(patches).length - 1,
-    );
+  });
+  it("leave out the game's words only when asked", () => {
+    const words = ({ without }: Pick<Reel, "without">) =>
+      (filmPatches({ without })["battle/scene-events.ts"] ?? []).map(
+        (e) => e[2],
+      );
+    expect(words({})).toEqual([]);
+    expect(words({ without: ["combo"] })).toEqual(["the combo words"]);
   });
 });
 

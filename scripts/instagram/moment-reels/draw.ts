@@ -35,7 +35,7 @@ if (storeArg !== "instagram" && storeArg !== "tiktok")
   throw new Error(`draw: "${storeArg}" is not instagram or tiktok`);
 const store: Store = storeArg;
 const reel = reelOf(name);
-const stills = process.env.STILLS?.split(",").map(Number);
+const stills = (process.env.STILLS || undefined)?.split(",").map(Number);
 const read = <T>(file: string): T =>
   JSON.parse(readFileSync(`${OUT}/${file}`, "utf8"));
 const filmed = read<Filmed>(`raw/${name}-camera.json`);

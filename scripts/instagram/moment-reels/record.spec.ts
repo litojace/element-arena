@@ -24,7 +24,7 @@ import { ownWidth, turnUpright } from "./upright";
 
 const name = process.env.REEL ?? "";
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
-const stills = process.env.STILLS?.split(",").map(Number);
+const stills = (process.env.STILLS || undefined)?.split(",").map(Number);
 
 test(`film ${name} ${part}/${parts}`, async ({ browser }) => {
   test.setTimeout(3_600_000);

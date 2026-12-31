@@ -68,6 +68,7 @@ says what the picture and its words don't, and never the result early.
 
 A held frame and a rewind are silent but for the song, which never breaks.
 
-`noComboWords` leaves the game's own combo words ("TIMELOCKED COMBO!") out of the
-picture where they lie across the moment a Reel tells ("How did the sloth win?").
+`without` leaves the game's own words out of the picture: the combo words where
+they lie across the moment a Reel tells ("How did the sloth win?"), an
+ultimate's name where it lies over its fighter's face ("Goodbye").
 The match, its damage and its result stay as played.

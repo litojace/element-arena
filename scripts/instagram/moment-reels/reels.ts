@@ -37,7 +37,7 @@ export const REELS: Record<string, Reel> = {
     ],
     logoUntil: 1.4,
     endCard: 20.3,
-    noComboWords: true,
+    without: ["combo"],
     camera: { wide: 330, close: 270 },
     voice: {
       take: "hank-sloth",
@@ -86,6 +86,7 @@ export const REELS: Record<string, Reel> = {
     counter: { label: "Goodbyes", ticks: [222, 514] },
     logoUntil: 1.4,
     logoSide: "right",
+    without: ["ultimate's name"],
     endCard: 20.5,
     camera: { wide: 380, close: 290, middle: 1080 },
     voice: {

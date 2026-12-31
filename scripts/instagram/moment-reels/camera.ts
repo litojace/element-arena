@@ -136,9 +136,10 @@ const eased = (t: number) => {
   return k * k * (3 - 2 * k);
 };
 
-/** The same camera, its fighters let down under the end card, which starts at
- * frame `from`: as far as the painted world goes. */
-export function underEndCard(shots: Shot[], from: number, whole: number) {
+/** The same camera, its fighters let down before the end card comes at frame
+ * `card`, so nothing of it lies over a face: as far as the painted world goes. */
+export function underEndCard(shots: Shot[], card: number, whole: number) {
+  const from = card - END_MOVES * FPS;
   return shots.map((shot, f): Shot => {
     const scale = whole / shot.z / PICTURE.width;
     const highest = WORLD.top + (PICTURE.height * scale) / 2;
