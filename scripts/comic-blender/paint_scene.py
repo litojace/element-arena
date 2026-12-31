@@ -17,6 +17,7 @@ import trailkit  # noqa: E402,F401
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import paint as trail  # noqa: E402
+import star_river  # noqa: E402
 from noise import mix, rgb  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -155,6 +156,8 @@ def painted(layer, name, place, other=None):
     ink = ink * seen
     if name == "far":
         behind = trail.paint_sky(layer, sky)
+        if getattr(place, "RIVER", None):
+            behind = star_river.flow(layer, behind, place.RIVER)
         if getattr(place, "SUN", None):
             behind = with_sun(layer, behind, place.SUN)
         if name in getattr(place, "BLAZE", {}):

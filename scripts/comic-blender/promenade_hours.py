@@ -41,6 +41,8 @@ GLARE = Hour(
     near=_NEAR, far=_FAR, fill=("#ece8ea", 0.66),
     # the Keeper's light, down the road from the Atrium's doors: every shade runs toward us
     sun=((0.0, -0.965, -0.262), 5.2, "#fff3dc", 0.07))
+# At a front door the Glare comes over the roofs, high and soft.
+DOORSTEP = replace(GLARE, near=replace(GLARE.near, sun=(0.05, 0.04, 0.02), warm="#fffaf0"), fill=("#e6e8f4", 0.70), sun=((0.52, 0.55, -0.66), 1.45, "#fff0d8", 0.16))
 
 _NEAR, _FAR = _airs("#cf8f96", 0.46, lift="#0b0512", warm="#fff1ec", sun=(0.12, 0.07, 0.03), shade=(0.02, 0.02, 0.07), rich=1.02, ink=(0.095, 0.050, 0.100), bloom=0.8)
 SUNSET = Hour(
@@ -55,3 +57,5 @@ NIGHT = Hour(
     sky=Sky(colours=("#121a3c", "#18224a", "#222e5c", "#2f3c6e", "#3d4a7c"), bottom=HORIZON + 30, glow="#5a68a8", glow_at=(1814, 316, 420),
             cloud=("#27325f", "#3c487c", "#5c6aa0"), veil="#2c386a", stars=330),
     near=_NEAR, far=_FAR, fill=("#6f7cc8", 0.30), sun=((-0.45, 0.35, -0.82), 0.60, "#c0ccff", 0.05), lit=True)
+# From the Atrium's terrace, over the lit roof: starlight, no moon in sight.
+TERRACE = replace(NIGHT, sky=replace(NIGHT.sky, bottom=HORIZON, glow="#38447e", glow_at=(1800, 470, 700), stars=420), fill=("#5c70c8", 0.24), sun=((0.80, 0.32, -0.50), 0.70, "#c4d0ff", 0.05))

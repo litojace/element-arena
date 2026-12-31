@@ -20,14 +20,13 @@ def lamps(lit, spots=plan.LAMPS):
         o.visible_shadow = not on  # its own light comes from inside it
 
 
-def lamp(on, seed):
+def lamp(on, seed, bright=1.0, warm="#ffe8b8"):
     """The map's gilt lamp; out, its globe is only pale glass."""
-    if on:
-        return gilt_lamp(False, seed)
     from promenade import props
-    kept, props.glow = props.glow, lambda *_: kit.hue("#e9e4ee", second="#ffffff", rough=0.15, mottle=0.08, worn=0, vary=0)
+    globe = dict(col=warm, second="#fff8e6", glow=bright) if on else dict(col="#e9e4ee", second="#ffffff")
+    kept, props.glow = props.glow, lambda *_: kit.hue(rough=0.15, mottle=0.08, worn=0, vary=0, **globe)
     try:
-        return gilt_lamp(False, seed + 50)
+        return gilt_lamp(False, seed)
     finally:
         props.glow = kept
 

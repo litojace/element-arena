@@ -37,6 +37,11 @@ def stand(at, tall, turn, seed, fronds=19):
     lean = 0.05 * tall
     line = [(lean * u ** 1.8, 0, 0.22 + (trunk - 0.22) * u) for u in [i / 10 for i in range(11)]]
     s.tube(line, [0.075 - 0.028 * i / 10 for i in range(11)], 14)
+    ring = hue("#8d6b4a", second="#a98660", worn=0.2, vary=0)
+    for i in range(2, 30):  # where each old frond stood
+        u = i / 30
+        x, z, r0 = lean * u ** 1.8, 0.22 + (trunk - 0.22) * u, 0.075 - 0.028 * u
+        s.use(ring).lathe([(r0 - 0.004, 0.0), (r0 + 0.005, 0.010), (r0 - 0.002, 0.024)], 14, (x, 0, z), close=False)
     top = (line[-1][0], 0, trunk + 0.02)
     greens = [hue(c, worn=0, mottle=0.10, bump=0.05, vary=0.03) for c in GREENS]
     for i in range(fronds):
