@@ -16,7 +16,7 @@ export const QUICK_MOVES: readonly QuickMove[] = [
     who: "pyranda",
     from: 19.1,
     to: 19.7,
-    why: "brings a nut up, over an edge",
+    why: "slides a nut out from behind the bag",
   },
   { who: "pyranda", from: 23.1, to: 23.6, why: "lets go, and is down at once" },
   { who: "voltkit", from: 32.7, to: 33.3, why: "springs up behind the box" },
