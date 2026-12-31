@@ -1,26 +1,13 @@
 import type { BodyPaint, BodyView } from "../../../pets/pet-bodies";
 import { deep, f, fill, form, lit, oval, stroke } from "../../kit";
 import { CROWN } from "../../leaf";
-import { NEAR_ARM, TURN } from "../../sproutling-place";
+import { NEAR_ARM } from "../../sproutling-place";
 import { put, ring, spotOn } from "../around";
 import type { LookDraw, SkinLook } from "../look";
-import { onBody } from "./wrap";
+import { band } from "./wrap";
 
 const POLLEN = "#ffb21f";
 
-/** A band round its body between two heights (degrees up). */
-function band(view: BodyView, low: number, high: number, color: string) {
-  const at = onBody(view);
-  const edge = (lat: number) =>
-    Array.from({ length: 13 }, (_, i) => at(-TURN[view] - 96 + i * 16, lat));
-  // Seen a little from above: it dips in the middle.
-  const line = (lat: number) =>
-    edge(lat).map((s) => `${f(50 + (s.x - 50) * 1.2)} ${f(s.y + s.z * 4)}`);
-  return fill(
-    `M${line(high).join("L")}L${line(low).reverse().join("L")}Z`,
-    color,
-  );
-}
 /** A glassy wing from its root at (0, 0), up and out along x. */
 function wing(p: BodyPaint, long: number, wide: number) {
   const d = `M0 0C${f(long * 0.18)} ${-wide} ${f(long * 0.72)} ${f(-wide * 1.25)} ${long} ${f(-wide * 0.4)}C${f(long * 1.08)} ${f(wide * 0.3)} ${f(long * 0.62)} ${f(wide * 0.8)} 0 0Z`;

@@ -1057,7 +1057,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "雪の下で育った。",
   "shop.pet.pet-sproutling-tea": "茶畑",
   "shop.pet.pet-sproutling-tea.text":
-    "抹茶グリーン。長い茶摘みの日のための帽子つき。",
+    "抹茶グリーン。帽子はティーカップ、しかも一滴もこぼさない。",
   "shop.pet.pet-sproutling-acorn": "どんぐり斥候",
   "shop.pet.pet-sproutling-acorn.text": "帽子なしで巣から出たことがない。",
   "shop.pet.pet-sproutling-toadstool": "毒きのこ",

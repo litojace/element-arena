@@ -123,7 +123,7 @@ export const shade = (
   color: string,
   op = 0.32,
 ) =>
-  `<path fill-rule="evenodd" d="M-20 -20H120V120H-20Z M${f(x - rx)} ${y} a${rx} ${ry} 0 1 0 ${f(rx * 2)} 0 a${rx} ${ry} 0 1 0 ${f(-rx * 2)} 0Z" fill="${color}" opacity="${op}"/>`;
+  `<path fill-rule="evenodd" d="M-60 -60H160V160H-60Z M${f(x - rx)} ${y} a${rx} ${ry} 0 1 0 ${f(rx * 2)} 0 a${rx} ${ry} 0 1 0 ${f(-rx * 2)} 0Z" fill="${color}" opacity="${op}"/>`;
 export const sheen = (
   p: BodyPaint,
   x: number,

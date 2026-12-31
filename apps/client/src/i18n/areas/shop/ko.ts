@@ -1052,7 +1052,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "눈 밑에서 자랐어요.",
   "shop.pet.pet-sproutling-tea": "차밭",
   "shop.pet.pet-sproutling-tea.text":
-    "말차 그린. 긴 찻잎 따는 날을 위한 모자 포함.",
+    "말차 그린. 모자는 찻잔인데 한 방울도 안 흘려요.",
   "shop.pet.pet-sproutling-acorn": "도토리 정찰병",
   "shop.pet.pet-sproutling-acorn.text": "모자 없이는 둥지 밖에 안 나가요.",
   "shop.pet.pet-sproutling-toadstool": "독버섯",

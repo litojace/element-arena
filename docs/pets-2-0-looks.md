@@ -11,31 +11,31 @@ character with a signature piece; Mythical, a showpiece with a living effect.
 
 ## Sproutling: its leaves and bud are the costume
 
-| Look                | Rarity    | Idea                                                                                                          | Behind                          |
-| ------------------- | --------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| Sproutling          | Common    | The approved body.                                                                                            | Its two leaves                  |
-| Mint Bud            | Common    | Four crinkled, toothed mint leaves in a cross; pale stripes run down it like a peppermint.                    | The stripes                     |
-| Sakura Bud ★        | Common    | The two leaves are a pair of notched cherry petals round a small open blossom; petal blush spots.             | The blossom, spots on its back  |
-| Lemon Zest          | Common    | A lemon: dimpled peel, a pointed nub underneath, one glossy leaf and a slice of lemon for the other.          | The peel's dimples              |
-| Lavender Puff       | Common    | Three lavender spikes of little florets instead of leaves; a fluffy chest.                                    | The three spikes                |
-| Autumn Maple        | Common    | Two five-pointed maple leaves, orange at the heart and red at the tips; veins fade down its sides.            | The leaf points                 |
-| Frost Sprout        | Common    | Leaves of clear ice with a white core; a cap of snow has settled on its head; frost ferns on its flanks.      | The snow cap and a frost fern   |
-| Tea Garden          | Rare      | A teacup sits on its head, its leaves growing out of the tea; a wisp of steam curls.                          | The cup's handle and its stripe |
-| Acorn Scout         | Rare      | A big scaled acorn cap pulled low, the stem bent; an oak leaf stands up like a scout's feather.               | The scales and the leaf         |
-| Toadstool           | Rare      | Its leaves have become one wide, soft mushroom cap with raised spots; pale gills show under the brim.         | Spots of different sizes        |
-| Rose Waltz ★        | Rare      | It is the bud: whorled rose petals open round its head, more petals flare at its waist like a ball skirt.     | The skirt's layered petals      |
-| Morning Dew         | Rare      | One great drop of dew rests between two cupped leaves, a tiny rainbow in it; small drops bead on its skin.    | A trail of beads down its back  |
-| Honeybee ★          | Epic      | Banded fluff, a ruff, two feelers with balls of pollen, glassy wings and a round stinger.                     | Wings with veins, the stripes   |
-| Lotus Dream         | Epic      | It sits in an open lotus, petals up to its waist, a seed pod for a crown and a lily pad behind its head.      | The lily pad with its notch     |
-| Fairy Ring          | Epic      | Butterfly wings of leaf skin, a ring of tiny mushrooms round its head, bluebell slippers.                     | The leaf wings                  |
-| Firefly Night       | Epic      | Dark wing cases half open over folded wings, a lamp of a belly that shines, two short feelers.                | The wing cases and the lamp     |
-| First Note          | Epic      | Its leaves curl into two notes joined by a beam; a coat of new leaves with a stave's lines; a tuning fork.    | A clef on the coat's back       |
-| Tiny Climber        | Epic      | A felt hat, a pack taller than itself with a rolled mat, a coil of rope across it.                            | The pack and the coil           |
-| Ancient Grove       | Legendary | It is an old tree: bark skin with a knot-hole smile, a round crown of leaves, roots for feet, a small shrine. | The shrine's lit window         |
-| Spring Festival ★   | Legendary | A paper parasol of petals opens over it; a festival coat tied with a great bow; two bells.                    | The bow and the parasol's ribs  |
-| Sunflower Sovereign | Legendary | A full sunflower frames its face like a mane; a cape of leaves; a seed-studded collar.                        | The flower's green back, cape   |
-| World Seed          | Mythical  | A seed split open: a small green world glows in the gap, and a tree with stars for fruit grows out of it.     | A map of continents, glowing    |
-| Aurora Bloom        | Mythical  | A crystal flower whose long petals trail down as veils of northern light.                                     | The veils, moving               |
+| Look                | Rarity    | Idea                                                                                                                  | Behind                          |
+| ------------------- | --------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Sproutling          | Common    | The approved body.                                                                                                    | Its two leaves                  |
+| Mint Bud            | Common    | Four crinkled, toothed mint leaves in a cross; pale stripes run down it like a peppermint.                            | The stripes                     |
+| Sakura Bud ★        | Common    | The two leaves are a pair of notched cherry petals round a small open blossom; petal blush spots.                     | The blossom, spots on its back  |
+| Lemon Zest          | Common    | A lemon: dimpled peel, a pointed nub underneath, one glossy leaf and a slice of lemon for the other.                  | The peel's dimples              |
+| Lavender Puff       | Common    | Three lavender spikes of little florets instead of leaves; fallen florets on its coat; a puff for a tail.             | The puff and the florets        |
+| Autumn Maple        | Common    | Two five-pointed maple leaves, orange at the heart and red at the tips; veins fade down its sides.                    | The leaf points                 |
+| Frost Sprout        | Common    | Leaves of clear ice with a white core; a cap of snow has settled on its head; frost ferns on its flanks.              | The snow cap and a frost fern   |
+| Tea Garden          | Rare      | A teacup sits on its head, its leaves growing out of the tea; a wisp of steam; tea hedges in rows round its body.     | The cup's handle and its stripe |
+| Acorn Scout         | Rare      | A big scaled acorn cap pulled low, the stem bent; an oak leaf stands up like a scout's feather.                       | The scales and the leaf         |
+| Toadstool           | Rare      | Its leaves have become one wide, soft mushroom cap with raised spots; pale gills show under the brim.                 | Spots of different sizes        |
+| Rose Waltz ★        | Rare      | It is the bud: whorled rose petals open round its head, more petals flare at its waist like a ball skirt.             | The skirt's layered petals      |
+| Morning Dew         | Rare      | One great drop of dew rests between two cupped leaves, a tiny rainbow in it; small drops bead on its skin.            | A trail of beads down its back  |
+| Honeybee ★          | Epic      | Banded fluff, a ruff, two feelers with balls of pollen, glassy wings and a round stinger.                             | Wings with veins, the stripes   |
+| Lotus Dream         | Epic      | It sits in an open lotus, petals up to its waist, a seed pod for a crown and a lily pad behind its head.              | The lily pad with its notch     |
+| Fairy Ring          | Epic      | Butterfly wings of leaf skin, a ring of tiny mushrooms and daisies round its head, bluebell slippers.                 | The leaf wings                  |
+| Firefly Night       | Epic      | Dark, spotted wing cases half open over folded wings, a lamp of a belly that shines, two feelers with a spark each.   | The wing cases and the lamp     |
+| First Note          | Epic      | A tuning fork of twigs, budding, a gold note humming in it; a coat of new leaves, open at its face.                   | A treble clef on a stave        |
+| Tiny Climber        | Epic      | A felt hat with its leaves out through the crown, a pack taller than itself with a rolled mat, a coil of rope.        | The pack and the coil           |
+| Ancient Grove       | Legendary | It is an old tree: furrowed bark, moss, roots for feet, a round crown hung with vines and gold fruit, a small shrine. | The shrine's lit window         |
+| Spring Festival ★   | Legendary | A paper parasol of petals opens over it; a festival coat tied with a great bow; two bells.                            | The bow and the parasol's ribs  |
+| Sunflower Sovereign | Legendary | A full sunflower frames its face like a mane, a disc of seeds round it; a gold crown; a cape of leaves.               | The petals' backs, the cape     |
+| World Seed          | Mythical  | A seed split on a small green world; a tree grows out of it with stars for fruit, a ring of light round it.           | A map of continents, glowing    |
+| Aurora Bloom        | Mythical  | A crystal flower whose petals trail down its back as veils of northern light.                                         | The veils, green to violet      |
 
 ## Quillpup: its quills and quiff are the costume
 

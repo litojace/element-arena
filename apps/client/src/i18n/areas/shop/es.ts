@@ -1098,7 +1098,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "Creció bajo la nieve.",
   "shop.pet.pet-sproutling-tea": "Jardín de Té",
   "shop.pet.pet-sproutling-tea.text":
-    "Verde matcha, con sombrero para las largas cosechas.",
+    "Verde matcha. Su sombrero es una taza y nunca se derrama.",
   "shop.pet.pet-sproutling-acorn": "Explorador Bellota",
   "shop.pet.pet-sproutling-acorn.text":
     "Nunca sale de su madriguera sin gorro.",

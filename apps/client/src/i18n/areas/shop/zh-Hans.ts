@@ -1010,7 +1010,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost": "霜芽",
   "shop.pet.pet-sproutling-frost.text": "在雪下长大。",
   "shop.pet.pet-sproutling-tea": "茶园",
-  "shop.pet.pet-sproutling-tea.text": "抹茶绿，戴着帽子度过漫长采茶日。",
+  "shop.pet.pet-sproutling-tea.text": "抹茶绿。帽子是只茶杯，一滴都没洒过。",
   "shop.pet.pet-sproutling-acorn": "橡果斥候",
   "shop.pet.pet-sproutling-acorn.text": "出窝必戴帽。",
   "shop.pet.pet-sproutling-toadstool": "毒蘑菇",

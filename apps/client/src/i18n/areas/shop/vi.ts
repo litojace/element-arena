@@ -1078,7 +1078,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "Lớn lên dưới lớp tuyết.",
   "shop.pet.pet-sproutling-tea": "Đồi Trà",
   "shop.pet.pet-sproutling-tea.text":
-    "Xanh matcha, có nón cho những ngày hái trà dài.",
+    "Xanh matcha. Nón là tách trà, mà chưa đổ giọt nào.",
   "shop.pet.pet-sproutling-acorn": "Trinh Sát Quả Sồi",
   "shop.pet.pet-sproutling-acorn.text": "Ra khỏi hang là phải đội mũ.",
   "shop.pet.pet-sproutling-toadstool": "Nấm Độc",

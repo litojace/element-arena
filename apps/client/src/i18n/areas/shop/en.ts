@@ -1106,7 +1106,7 @@ export const shop = {
   "shop.pet.pet-sproutling-frost.text": "Grew up under the snow.",
   "shop.pet.pet-sproutling-tea": "Tea Garden",
   "shop.pet.pet-sproutling-tea.text":
-    "Matcha green, with a hat for long harvest days.",
+    "Matcha green. The hat is a teacup, and it never spills.",
   "shop.pet.pet-sproutling-acorn": "Acorn Scout",
   "shop.pet.pet-sproutling-acorn.text": "Never leaves the den without its cap.",
   "shop.pet.pet-sproutling-toadstool": "Toadstool",

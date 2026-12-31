@@ -483,7 +483,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Tea Garden",
         "tea",
-        "Matcha green, with a hat for long harvest days.",
+        "Matcha green. The hat is a teacup, and it never spills.",
         {
           body: "#a7c95a",
           belly: "#f3f6dc",
