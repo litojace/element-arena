@@ -73,6 +73,9 @@ Notebook can be asked for.
 - The flight to a trail and back waits the same way. A wait longer than about
   a second says so (`storymap.coming`); after 12 s, or when a picture can't
   be loaded, the page opens as it is (`WAIT` in world-flight.ts).
+- Until they part the page behind them is laid out but `visibility: hidden`
+  (`.is-behind-clouds`): no tap, key or screen reader reaches what nobody
+  sees. Then its main button takes the focus.
 - **From the Lobby** (`story/story-ahead.ts`): once the story is open to this
   player and the hub has been up for 4 s, the clouds, the world and the
   trail Continue leads to are downloaded, one picture at a time and last in
