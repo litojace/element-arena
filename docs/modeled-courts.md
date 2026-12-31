@@ -120,7 +120,9 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 `scripts/court-blender/` is shared; `scripts/court-blender/<court_id>/` is one
 court's own, so several courts can be made side by side without touching the
 same files. A new option in the kit gets a default that leaves every other
-court's pictures as they were.
+court's pictures as they were. Pictures too heavy? `quality.py` in the court's
+folder (`QUALITY = dict(floor=78, back=78)`) sets the WebP quality of those it
+names; look at them at 3x before and after.
 
 | File                | Its one job                                                        |
 | ------------------- | ------------------------------------------------------------------ |
