@@ -1,12 +1,20 @@
 # Match reports
 
-Newest report: 2026-12-28 20:51 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-31 05:20 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-31 05:20**, cindrake against sunbara (bot, easy) (match `i2fff0`):
+  - drawing slow: 10.1 fps, 97.4% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
+  - 40 freezes over 250 ms (loading mid-fight, or the phone too busy).
+  - Wi-Fi held the phone's inputs 222.6 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-31 05:17**, voltkit against sunbara (bot, easy) (match `6b1itv`):
+  - slow connection: ping 114 ms, slowest 5% 169 ms. The player's network: compare other players at the same time before changing the game.
+  - drawing slow: 10 fps, 97.1% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
+  - 11 freezes over 250 ms (loading mid-fight, or the phone too busy).
+  - Wi-Fi held the phone's inputs 135.4 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-28 20:51**, voltkit against cindrake (bot, easy) (match `77p7ju`):
   - Wi-Fi held the phone's inputs 15.4 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build cfb6c90 (the newest is 2e6ad54): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-26 09:16**, pyranda against glacelle (bot, easy) (match `ljilp8`):
   - Wi-Fi held the phone's inputs 93.5 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-26 00:32**, pyranda against cindrake, glacelle, pyranda (bot, hard) (match `vthy3u`):
@@ -156,19 +164,13 @@ Newest report: 2026-12-28 20:51 UTC. From the game server's log (`scripts/perf/e
   - the phone sent 31.88 inputs a second, not 30: its input clock (the scene's accumulator in main.ts) drifted or lost time.
   - 31 of the player's inputs were folded into another's step (steps lost, each a jump): more inputs than ticks. See Arena.drainInputs and docs/network-performance.md, section 16.
   - Wi-Fi held the phone's inputs 198 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-21 10:33**, pyranda against grumblecrag (raid boss) (match `hr2f40`):
-  - slow connection: ping 134 ms, slowest 5% 258 ms. The player's network: compare other players at the same time before changing the game.
-  - Wi-Fi held the phone's inputs 184.3 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-21 10:31**, pyranda against wombolder (bot, normal) (match `v0et2b`):
-  - slow connection: ping 119 ms, slowest 5% 175 ms. The player's network: compare other players at the same time before changing the game.
-  - 21.6 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 60 pyranda wombolder`.
-  - 4 hit(s) landed while you were drawn over 24 px away (largest 151 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 183.5 times a minute (up to 6 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 05:20 | `i2fff0` | duel vs bot | cindrake | sunbara (bot, easy) | 113 ms 🟡 (136) | 116 ms | 0.5% | 45.7/min (max 65 px) | 0 | 108 ms | 10.1 | 97.4% | low (auto) | android, 4 cores, 4 GB, 30 Hz | d8a124c |
+| 2026-12-31 05:17 | `6b1itv` | duel vs bot | voltkit | sunbara (bot, easy) | 114 ms 🟡 (169) | 124 ms | 1.0% | 33.8/min (max 65 px) | 0 | 0 ms | 10 | 97.1% | low (auto) | android, 4 cores, 4 GB, 30 Hz | d8a124c |
 | 2026-12-28 20:51 | `77p7ju` | duel vs bot | voltkit | cindrake (bot, easy) | 107 ms 🟡 (116) | 122 ms | 0.0% | 23.1/min (max 80 px) | 0 | 131 ms | 58.8 | 0.2% | high (auto) | ios, 8 cores, 63 Hz | cfb6c90 |
 | 2026-12-26 09:16 | `ljilp8` | duel vs bot | pyranda | glacelle (bot, easy) | 54 ms 🟢 (65) | 58 ms | 0.0% | 16.7/min (max 28 px) | 0 | 65 ms | 58.8 | 0.0% | high (high) | ios, 8 cores, 63 Hz | 2e6ad54 |
 | 2026-12-26 00:32 | `vthy3u` | teams vs bot | pyranda | cindrake, glacelle, pyranda (bot, hard) | 55 ms 🟢 (59) | 52 ms | 0.0% | 25.2/min (max 80 px) | ⚠️ 2 (max 31 px) | 65 ms | 58.8 | 0.0% | high (high) | ios, 8 cores, 63 Hz | 3b6a3e2 |
@@ -217,13 +219,12 @@ Newest report: 2026-12-28 20:51 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-21 11:31 | `unlgyq` | duel vs bot | voltkit | shadopus (bot, easy) | 90 ms 🟡 (149) | 116 ms | 0.9% | 49.1/min (max 335 px), ⚠️ 28.4 unexplained | ⚠️ 2 (max 349 px) | 149 ms | 59.9 | 2.2% | medium (auto) | android, 8 cores, 8 GB, 60 Hz | 7740617 |
 | 2026-12-21 11:30 | `qs0o15` | duel vs bot | voltkit | shadopus (bot, easy) | 113 ms 🟡 (158) | 131 ms | 2.6% | 23/min (max 10 px) | ⚠️ 1 (max 96 px) | 145 ms | 59.9 | 6.3% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 7740617 |
 | 2026-12-21 10:58 | `3hgxco` | duel vs bot | pyranda | mystowl (bot, normal) | 165 ms 🔴 (271) | 179 ms | 3.4% | 33.9/min (max 172 px), ⚠️ 7.3 unexplained | ⚠️ 15 (max 124 px) | 187 ms | 82.6 | 0.9% | high (auto) | android, 8 cores, 8 GB, 89 Hz | 54b059d |
-| 2026-12-21 10:33 | `hr2f40` | raid | pyranda | grumblecrag (raid boss) | 134 ms 🟡 (258) | 122 ms | 1.4% | 2.3/min (max 31 px), ⚠️ 2.3 unexplained | 0 | 147 ms | 58.8 | 4.6% | high (auto) | android, 8 cores, 8 GB, 60 Hz | 54b059d |
-| 2026-12-21 10:31 | `v0et2b` | duel vs bot | pyranda | wombolder (bot, normal) | 119 ms 🟡 (175) | 121 ms | 1.2% | 51.6/min (max 192 px), ⚠️ 21.6 unexplained | ⚠️ 4 (max 151 px) | 131 ms | 59.9 | 0.7% | high (auto) | android, 8 cores, 8 GB, 60 Hz | 54b059d |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 | 2 | 2 | 113 ms | 114 ms | 116 ms | 33.8 | 0 ms | 10 | 97.1% | 1 ping timeout |
 | 2026-12-30 | 0 | 0 | – | – | – | – | – | – | – | 1 client namespace disconnect |
 | 2026-12-28 | 1 | 1 | 107 ms | 107 ms | 122 ms | 23.1 | 131 ms | 58.8 | 0.2% | 0 |
 | 2026-12-26 | 2 | 2 | 54 ms | 55 ms | 52 ms | 16.7 | 65 ms | 58.8 | 0.0% | 0 |
