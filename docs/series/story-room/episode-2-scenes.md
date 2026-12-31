@@ -464,3 +464,13 @@ Whole clip at 2 pictures a second, the spoon at 9 to 30 and enlarged, Cindrake e
 - **43's end:** Voltkit's head, ears, goggles and face still lean together. The second patch beside Cindrake's head from 10.57 is the left sack's own.
 
 **Could:** at 7.50 and 7.53 the bubble is still smaller than the spoon, and handle and bowl stick out through its rim. Two pictures; the bubble could start wider, or the rim lie in front.
+
+## Scene 8, round 4, `015f9c31e`: no must left
+
+Whole clip at 2 pictures a second; 4.7 to 5.9, 8.3 to 9.3 and 12.2 to 13.5 at 15; 5.2 to 5.9, 12.33 to 12.62 and 12.8 to 13.15 every picture, enlarged; 46 enlarged at 4 a second. The spoon held against `turns.jpg`. Not heard.
+
+- **The owner's find is mended.** 8.4 to 12.4 the feet stand behind the spoon with white marble between, about 20 pixels of 720 in 45 and about 8 in the wide 46 (read off the enlarged pictures, not measured in the scene). The feet have their own shadow, the spoon its own; it rests on belly and handle's end. Cindrake turns to us with a small hop (8.6 to 8.8, the shadow stays on the table) and lands on the same place; 45, 46 and 47 agree.
+- **Taking the spoon:** the near paw goes down (12.25 to 12.40), closes round the handle near its end (12.43), the bowl leaves the table last. One piece, one length. It jumps down in front of the table and stands on the floor from 13.07.
+- **The leap, 4.95 to 5.35:** over the small cake, lands beside it; the spoon stays on our side of the cake all the way.
+
+**Could:** 5.53 to 5.60, three pictures. The paw lets go and the spoon jumps to the right and from behind the belly to before it, then comes down across the feet; the feet step back only at 5.63. If the step back began three pictures earlier, the spoon would come down on free marble.
