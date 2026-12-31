@@ -31,6 +31,17 @@ def raised(build, by):
         o.location.z += by
 
 
+PERCH = 0.010  # metres the back rail grows, so that its top meets the toes on it (layout.ts FLOOR.rail)
+
+
+def taller(build, by):
+    """What `build` stands on the deck, its rail's top `by` higher."""
+    before = set(bpy.data.objects)
+    build()
+    for o in set(bpy.data.objects) - before:
+        o.scale.z *= 1 + by / joinery.UP
+
+
 def side(s):
     """-1 to 0 along the back, 0 to 1 round the bow."""
     if s <= 0:
@@ -47,7 +58,7 @@ def outline(y):
 def main_deck():
     along = lambda x: (x - BOW) / (BOW - STERN)
     joinery.planks(outline, 1.62 * DEEP, BACK * DEEP, 0.31 * DEEP, 3.4, 11)
-    joinery.rail(side, (-1, 1), [along(x) for x in steps(-2.4, BOW - 0.05, 0.225)] + steps(0.05, 0.98, 0.055), [along(x) for x in (-0.95, 0.35, 1.65, 4.6)] + [0.25, 0.75])
+    taller(lambda: joinery.rail(side, (-1, 1), [along(x) for x in steps(-2.4, BOW - 0.05, 0.225)] + steps(0.05, 0.98, 0.055), [along(x) for x in (-0.95, 0.35, 1.65, 4.6)] + [0.25, 0.75]), PERCH)
     cargo.crate(-0.41, 6.3 * DEEP, 0.62, 0.40, 0.42 * DEEP, 3)
     coil = Place(66, 92)
     cargo.coil(coil.x, coil.y, 20 * coil.unit, 20 * coil.unit * DEEP * 0.9)

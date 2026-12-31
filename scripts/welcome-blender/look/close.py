@@ -15,7 +15,7 @@ PARTS = {
     "Terradon · boong trên": (-422, -292, 148, 270),
     "Tidefin · bánh lái": (-340, -225, 148, 262),
     "Voltkit · la bàn": (-415, -285, 5, 148),
-    "Kindlejack · bếp": (-290, -150, 5, 160),
+    "Pyranda · bếp": (-290, -150, 5, 160),
     "Mystowl · bàn hải đồ": (-185, -65, 68, 205),
     "Halcyra · lan can, đèn lồng": (115, 225, 115, 245),
     "Lumoth · chòi canh": (185, 300, 190, 325),
