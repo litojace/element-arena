@@ -12,3 +12,7 @@ is the spare).
   on that seat: it is earned with wins on 15 days.
 - The bots play at the human-like level with no health floors and no cued
   ultimates (their turns are steadied, as in the App Store preview).
+- Film it with `BELOW=245,33.7` from 32.0 s: Kairo's old scorch marks are
+  still fading at the top of the court then.
+- After the win everyone stands still and cheers (`afterWin`): the server's
+  last snapshot still has them running.

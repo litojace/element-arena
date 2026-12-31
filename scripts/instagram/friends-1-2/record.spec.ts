@@ -6,9 +6,10 @@
  *   TAKE=<dir>/<id> OUT=<dir> FROM=<s> TO=<s> [STILLS=1.5,6,14] [SWAP=1] \
  *   npx playwright test --config scripts/instagram/friends-1-2/playwright.config.ts --trace off
  *
- * Seconds are the take's own. TO may pass the take's end: its last snapshot
- * is held while the winners' victory plays. STILLS takes PNGs only. SWAP=1
- * films it as the other friend.
+ * Seconds are the take's own. TO may pass the take's end: the winners
+ * then stand and their victory plays. STILLS takes PNGs only. SWAP=1
+ * films it as the other friend. BELOW=<y>,<s> keeps the picture's top edge
+ * under that height until then.
  */
 import { test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -27,10 +28,11 @@ import type { Spot } from "../../app-store/preview/battle-sim";
 import { camera } from "./camera";
 
 const { TAKE = "", OUT = "", STILLS, SWAP } = process.env;
+const BELOW = process.env.BELOW?.split(",");
 const FROM = Number(process.env.FROM ?? 0),
   TO = Number(process.env.TO ?? 5);
 /** Seconds of play shown before FROM, so effects and glides are under way. */
-const WARM = 3;
+const WARM = 6;
 /** What a player's thumbs and the match's panels take, hidden in the film
  * only; the names, health and damage over the fighters stay. */
 const FILM_CSS = `
@@ -57,6 +59,25 @@ const read = (path: string) => {
   );
 };
 
+/**
+ * The seconds after the win: the server sends nothing new, but its last
+ * snapshot still has the winners running and shots in the air. Everyone
+ * stops where they stand, so they cheer instead of running on the spot, and
+ * the clock goes on, so a fire burns out when it would.
+ */
+function afterWin(last: any, frames: number) {
+  return Array.from({ length: frames + 1 }, (_, i) => {
+    const time = last.time + i / FPS;
+    return {
+      ...last,
+      time,
+      players: last.players.map((p: any) => ({ ...p, vx: 0, vy: 0 })),
+      projectiles: [],
+      zones: last.zones.filter((z: any) => z.until > time),
+    };
+  });
+}
+
 test("film", async ({ browser }) => {
   const snaps: any[] = read(`${TAKE}.json`);
   const where: Spot[][] = read(`${TAKE}-spots.json`);
@@ -65,12 +86,17 @@ test("film", async ({ browser }) => {
     for (const p of s.players)
       if (p.id === "me")
         p.raidLook = { ...p.raidLook, victory: "high-five-finale" };
-  // Shots and fires still going when the climb was won would hang there.
-  Object.assign(snaps[snaps.length - 1], { projectiles: [], zones: [] });
   // The last snapshot is held for the victory: so is where everyone stands.
   const won = where.length - 1;
-  const held = Array.from({ length: 6 * FPS }, () => where[won]);
-  const cams = camera([...where, ...held], won);
+  const held = Array.from({ length: 12 * FPS }, () => where[won]);
+  const cams = camera(
+    [...where, ...held],
+    won,
+    BELOW
+      ? { top: Number(BELOW[0]), frame: Number(BELOW[1]) * FPS }
+      : undefined,
+  );
+  snaps.splice(-1, 1, ...afterWin(snaps[snaps.length - 1], held.length));
   const context = await browser.newContext({
     viewport: { width: 960, height: 443 },
     deviceScaleFactor: 2,
@@ -95,7 +121,13 @@ test("film", async ({ browser }) => {
   const first = Math.max(0, Math.round((FROM - WARM) * FPS)),
     last = Math.round(TO * FPS);
   await page.evaluate(() => ((window as any).__previewSnaps = []));
-  const part = snaps.slice(first, last + 1);
+  // A snapshot lists the last 80 events. The client would draw all the first
+  // one's at once: seconds of scorch marks in one heap.
+  const old = new Set(snaps[first].events.map((e: any) => e.id));
+  const part = snaps.slice(first, last + 1).map((s) => ({
+    ...s,
+    events: s.events.filter((e: any) => !old.has(e.id)),
+  }));
   for (let i = 0; i < part.length; i += 100)
     await page.evaluate(
       (p) => (window as any).__previewSnaps.push(...p),

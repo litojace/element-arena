@@ -49,8 +49,12 @@ function smooth(list: number[]) {
   });
 }
 
-/** `won`: the frame the climb is won on; the winners' victory plays from it. */
-export function camera(frames: Spot[][], won: number): Cam[] {
+/** Keeps the picture's top edge below `top` (world units) until `frame`. */
+export type Below = { top: number; frame: number };
+
+/** `won`: the frame the climb is won on; the winners' victory plays from it.
+ * `below`: what the opening looks under (old scorch marks on the court). */
+export function camera(frames: Spot[][], won: number, below?: Below): Cam[] {
   const raw = frames.map((spots, i) => {
     const friends = spots.filter((s) => FRIENDS.includes(s.id));
     const me = friends.find((s) => s.id === "me")!;
@@ -72,11 +76,9 @@ export function camera(frames: Spot[][], won: number): Cam[] {
       const [a, b] = [Math.min(x0, f.x - SIDE), Math.max(x1, f.x + SIDE)];
       if (b - a <= FOES) [x0, x1] = [a, b];
     }
-    return {
-      x: (x0 + x1) / 2,
-      y,
-      w: Math.max(CLOSE, Math.min(WIDEST, x1 - x0)),
-    };
+    const w = Math.max(CLOSE, Math.min(WIDEST, x1 - x0));
+    const under = below && i < below.frame ? below.top + (w * TALL) / 2 : 0;
+    return { x: (x0 + x1) / 2, y: Math.max(y, under), w };
   });
   const x = smooth(raw.map((r) => r.x));
   const y = smooth(raw.map((r) => r.y));
