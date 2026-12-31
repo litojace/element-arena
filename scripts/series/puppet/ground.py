@@ -46,6 +46,24 @@ CALLED = {
 }
 
 
+def undersides(solid: Solid, unit: float, step: float = STEP) -> dict[tuple[float, float], float]:
+    """How high its underside is, over each spot under it, in such units."""
+    out = {}
+    low, high = solid.low / unit, solid.high / unit
+    for x in np.arange(np.floor(low[0]), high[0], step):
+        for y in np.arange(np.floor(low[1]), high[1], step):
+            under = Vector((float(x), float(y), low[2] - 1)) * unit
+            hit = solid.tree.ray_cast(under, Vector((0, 0, 1)))[0]
+            if hit is not None:
+                out[float(x), float(y)] = hit.z / unit
+    return out
+
+
+def darkness(up: float) -> float:
+    """Of the shadow under what is so many rig units over the floor: 1 is darkest."""
+    return float(np.clip((FADES - up) / (FADES - DARKEST), 0, 1)) ** 1.5
+
+
 class Ground:
     """One figure over the floor, and the light it keeps from it."""
 
@@ -86,15 +104,7 @@ class Ground:
 
     def gaps(self, name: str) -> dict[tuple[float, float], float]:
         """How far over the floor its underside is, over each spot under it."""
-        solid, unit, out = self.solids[name], self.view.true, {}
-        low, high = solid.low / unit, solid.high / unit
-        for x in np.arange(np.floor(low[0]), high[0], STEP):
-            for y in np.arange(np.floor(low[1]), high[1], STEP):
-                under = Vector((float(x), float(y), low[2] - 1)) * unit
-                hit = solid.tree.ray_cast(under, Vector((0, 0, 1)))[0]
-                if hit is not None:
-                    out[float(x), float(y)] = hit.z / unit
-        return out
+        return undersides(self.solids[name], self.view.true)
 
     def along(self, spots: np.ndarray) -> list[float]:
         """From where to where they go, ahead of its spot."""
@@ -131,8 +141,7 @@ class Ground:
         dark = {}
         for name in self.solids:
             for at, up in self.gaps(name).items():
-                share = float(np.clip((FADES - up) / (FADES - DARKEST), 0, 1)) ** 1.5
-                dark[at] = max(dark.get(at, 0), share)
+                dark[at] = max(dark.get(at, 0), darkness(up))
         return dark
 
     def joints(self) -> dict:

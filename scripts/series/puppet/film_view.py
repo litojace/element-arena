@@ -69,7 +69,11 @@ class FilmView:
         )
 
     def pixel(self, at: Vector) -> tuple[float, float]:
-        x, y = self.film(at)
+        return self.pixel_of(self.film(at))
+
+    def pixel_of(self, drawn) -> tuple[float, float]:
+        """Of a spot in the place's own drawing units."""
+        x, y = drawn
         return (
             FRAME[0] / 2 + (x - self.x) * self.zoom,
             FRAME[1] / 2 + (y - self.y) * self.zoom,
@@ -80,14 +84,20 @@ class FilmView:
         return (self.focal + depth) / self.focal
 
     def camera(self):
-        data = bpy.data.cameras.new("film")
-        data.sensor_fit, data.sensor_width = "HORIZONTAL", 36
-        data.lens = 36 * self.focal * self.zoom / FRAME[0]
-        data.shift_x = (self.x - self.eye[0]) * self.zoom / FRAME[0]
-        data.shift_y = (self.eye[1] - self.y) * self.zoom / FRAME[0]
-        data.clip_end = 1e5
         at = Vector((self.eye[0], -self.focal, self.high))
-        return _placed(data, at, Vector((0, 1, 0)), Vector((0, 0, 1)))
+        return lens_camera(at, self.focal * self.zoom, self.pixel_of(self.eye), FRAME)
+
+
+def lens_camera(at: Vector, focal: float, middle, size):
+    """Level, from `at` straight away from us: `focal` pixels to a unit, one unit
+    off, with its own height and side at `middle` in a picture of that size."""
+    data = bpy.data.cameras.new("film")
+    data.sensor_fit, data.sensor_width = "HORIZONTAL", 36
+    data.lens = 36 * focal / size[0]
+    data.shift_x = (size[0] / 2 - middle[0]) / size[0]
+    data.shift_y = (middle[1] - size[1] / 2) / size[0]
+    data.clip_end = 1e5
+    return _placed(data, at, Vector((0, 1, 0)), Vector((0, 0, 1)))
 
 
 def flat_camera(middle: Vector, wide: float, toward: str):

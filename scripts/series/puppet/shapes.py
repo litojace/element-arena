@@ -35,7 +35,7 @@ class Part:
         return f"{self.whose}.{self.name}"
 
 
-def _lathe(rings) -> tuple[np.ndarray, list]:
+def lofted(rings) -> tuple[np.ndarray, list]:
     """Rings of AROUND points from one end to the other, closed at both."""
     points = np.concatenate(rings)
     faces = [
@@ -60,7 +60,7 @@ def ellipsoid(middle: Vector, half, turned: Matrix):
     rings = []
     for k in np.linspace(-np.pi / 2 + 0.05, np.pi / 2 - 0.05, ALONG):
         rings.append(_ring((0, 0, np.sin(k)), (1, 0, 0), (0, 1, 0), np.cos(k)) * half)
-    points, faces = _lathe(rings)
+    points, faces = lofted(rings)
     return points @ np.array(turned).T + np.array(middle), faces
 
 
@@ -85,7 +85,7 @@ def tube(line: list[Vector], wide):
     for middle, along, half in rings:
         side = (side - along * side.dot(along)).normalized()
         made.append(_ring(middle, side, along.cross(side), half))
-    return _lathe(made)
+    return lofted(made)
 
 
 def block(low, high):
@@ -102,4 +102,4 @@ def block(low, high):
 def drum(middle, wide, low, high):
     """A standing round thing with flat ends."""
     x, y = middle
-    return _lathe([_ring((x, y, z), (1, 0, 0), (0, 1, 0), wide) for z in (low, high)])
+    return lofted([_ring((x, y, z), (1, 0, 0), (0, 1, 0), wide) for z in (low, high)])
