@@ -16,7 +16,7 @@ import { MOSS, type OldOne } from "./finale-old-ones";
  * grows with it. Its two pictures lie where they were rendered
  * (scripts/comic-blender/vale_night/pictures.py, HOLE and EARTH).
  */
-const HOLE = { x: 56, lip: 16.5 };
+const HOLE = { x: 56, lip: 18.1 };
 /** The road beside it, where Cindrake waits. */
 const ROAD = 20;
 const OPENS = { at: 380, ms: 1150 };

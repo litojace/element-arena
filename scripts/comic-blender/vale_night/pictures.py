@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from .lanterns import HELD
 
 HOLE, EARTH = (1675, 2357, 610, 826), (1579, 2453, 530, 836)
-PICTURES = {"vale-night-far": ("far", (2880, 720), 68), "vale-night-mid": ("mid", (2880, 720), 68), "vale-night-lamps": ("lamps", (2880, 720), 72),
+PICTURES = {"vale-night-far": ("far", (2880, 720), 68), "vale-night-mid": ("mid", (2880, 720), 68), "vale-night-lamps": ("lamps", (2880, 720), 60),
             "vale-night-near": ("near", (640, 720), 82), "vale-night-hole": ("hole", (960, 304), 84), "vale-night-earth": ("earth", (960, 336), 84)}
 LIT = {"lamps": ("lit", "mid")}
 SOFT = {"vale-night-far-soft": ("vale-night-far", 14), "vale-night-mid-soft": ("vale-night-mid", 9), "vale-night-lamps-soft": ("vale-night-lamps", 9)}

@@ -27,7 +27,7 @@ def lantern(s, at):
     s.lathe([(0.072, 0.138), (0.066, 0.150), (0.036, 0.176), (0.020, 0.182), (0.018, 0.196), (0.004, 0.198)], 14, at)
     for i in range(4):
         a = math.pi / 4 + i * math.pi / 2
-        s.tube([(x + 0.056 * math.cos(a), y + 0.056 * math.sin(a), z + 0.010), (x + 0.060 * math.cos(a), y + 0.060 * math.sin(a), z + 0.142)], 0.0055, 5)
+        s.tube([(x + 0.056 * math.cos(a), y + 0.056 * math.sin(a), z + 0.010), (x + 0.060 * math.cos(a), y + 0.060 * math.sin(a), z + 0.142)], 0.0085, 6)
     s.tube([(x + 0.016 * math.cos(t * kit.TAU / 10), y, z + 0.208 + 0.016 * math.sin(t * kit.TAU / 10)) for t in range(11)], 0.004, 5)
     s.use(things.lantern_glass("#ffc868", 1.25)).lathe([(0.004, 0.018), (0.040, 0.020), (0.050, 0.060), (0.050, 0.105), (0.038, 0.138), (0.004, 0.139)], 14, at)
 
@@ -36,9 +36,10 @@ def crook(s, top, side):
     """A bent staff, thick at the hand, from the ground to over the lamp."""
     r = s.rnd
     lean = r.uniform(-0.03, 0.03)
-    s.use(wood(2)).tube([(side * 0.15 + lean, 0, -0.05), (side * 0.14 + lean * 0.4, 0, top * 0.45), (side * 0.125, 0, top - 0.10), (side * 0.095, 0, top - 0.01), (side * 0.045, 0, top + 0.022), (0, 0, top)],
-                        [0.019, 0.017, 0.014, 0.013, 0.011, 0.008], 8)
-    s.use(iron()).tube([(0, 0, top + 0.004), (0, 0, top - 0.022)], 0.005, 5)
+    bend = [(side * 0.062 * (1 + math.cos(a)), 0, top - 0.055 + 0.070 * math.sin(a)) for a in (i * math.pi / 14 for i in range(13))]
+    s.use(wood(2)).tube([(side * 0.15 + lean, 0, -0.05), (side * 0.14 + lean * 0.4, 0, top * 0.45), (side * 0.126, 0, top - 0.14), *bend],
+                        [0.019, 0.017, 0.0145, *(0.014 - 0.0005 * i for i in range(13))], 8)
+    s.use(iron()).tube([(0, 0, top - 0.030), (0, 0, top - 0.004)], 0.005, 5)
 
 
 def hold_up():
