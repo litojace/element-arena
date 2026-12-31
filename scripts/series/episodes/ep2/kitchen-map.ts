@@ -131,8 +131,9 @@ export const INK_TO_THE_BOX = { x: 3.72, ends: 1.05 } as const;
 /** Cindrake at work behind the cake, and where it comes out beside it. */
 export const CINDRAKE_WORKS: Spot = { x: -0.2, y: -0.3 };
 /** Beside the big cake, on the bench, from the moment it has marched out: its
- *  tail's end is past the cake. */
-export const CINDRAKE_STANDS = onBench(1);
+ *  tail's end is past the cake. (Behind the lane: seen from low down, marble
+ *  shows before its soles, and its shadow has room on it.) */
+export const CINDRAKE_STANDS = onBench(1, 1.08);
 export const CINDRAKE_OUT: Spot = { x: 0.9, y: -1.2 };
 /** How many times its own size its shadow on the back wall is, and where. */
 export function shadowOnWall({ x, y }: Spot) {

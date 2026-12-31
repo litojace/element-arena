@@ -63,7 +63,7 @@ import { underItsSoles } from "../kitchen/under-the-soles";
 import type { SeenShadow } from "../kitchen/shadows-seen";
 import { overTheEdge, raisedOntoMarble } from "./box-on-marble";
 import { shadowBefore, type Footing } from "./footing";
-import { standsOn } from "../kitchen/ground-under";
+import { standsOn, type GoesOver } from "../kitchen/ground-under";
 import { lands, type Lens, type Place } from "../kitchen/lens";
 import type { InRoom } from "../kitchen/room";
 import { CM, ON_THE_BENCH, standing } from "../kitchen/surfaces";
@@ -112,6 +112,9 @@ export interface Actor
   box?: HeldBox | BoxOnHead;
   /** Off the ground by so much: its shadow stays at `at`. */
   lifted?: number;
+  /** From where to where, about the bench's edge, its shadow goes over from the
+   *  bench to the floor: longer for one so fast that it would be at once. */
+  shadowGoesOver?: GoesOver;
   /** It is in something as far as this, in units over the ground: lower than
    *  that nothing of it shows. */
   within?: number;
@@ -576,7 +579,12 @@ export async function createActors(
             it.shadowOff || it.sits
               ? at
               : underItsSoles(lens, at, SHADOW[1], raised),
-          flies = airShadow(footOf(shadowOf(it), it), SHADOW, soled),
+          flies = airShadow(
+            footOf(shadowOf(it), it),
+            SHADOW,
+            soled,
+            it.shadowGoesOver,
+          ),
           lying = it.shadowOff
             ? []
             : tailShadows.under(p, footOf(it.at, it), t);

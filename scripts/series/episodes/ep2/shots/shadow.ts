@@ -8,7 +8,13 @@ import { MOSSLOTH_LINES } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import type { Ready } from "../clips/clip";
 import { fromFront, lookingDown, skimming } from "../clips/lenses";
-import { BENCH, CINDRAKE_STANDS, CINDRAKE_WORKS, floor } from "../kitchen-map";
+import {
+  BENCH,
+  CINDRAKE_STANDS,
+  CINDRAKE_WORKS,
+  floor,
+  onBench,
+} from "../kitchen-map";
 import { ALL_LIT, dimmed, lampsOut } from "../kitchen/evening";
 import type { Lens, Place } from "../kitchen/lens";
 import { LINKED } from "./linked";
@@ -126,10 +132,10 @@ export const SHADOW = [
     ],
   }),
   posed(14, {
-    lens: fromFront(
-      { ...CINDRAKE_STANDS, x: CINDRAKE_STANDS.x - 0.05 },
-      { focal: 7600, on: { x: 560, y: 1420 } },
-    ),
+    lens: fromFront(onBench(CINDRAKE_STANDS.x - 0.05), {
+      focal: 7600,
+      on: { x: 560, y: 1420 },
+    }),
     who: [
       {
         ...{ id: "cindrake", at: CINDRAKE_STANDS },

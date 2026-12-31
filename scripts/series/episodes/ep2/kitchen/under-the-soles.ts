@@ -16,14 +16,19 @@ const BEFORE_THEM = 0.012,
 /** How high the eye is over the ground there, against how far off. Camera A sees
  *  under the soles as it is; from as low as the other, all of it is to come. */
 const SLOPES = { seen: 0.165, low: 0.145 } as const;
+/** So many of the picture's pixels to a unit there. From far off nobody misses
+ *  the sliver before the soles; from this near all of it is to come, from camera
+ *  A's height too. */
+const CLOSE = { far: 580, near: 610 } as const;
 /** How far before its middle a shadow so deep, in cm, is seen; in units. */
 export const seenBefore = (deep: number) => (SEEN_TO * deep) / CM / 2;
 
-/** So far toward the lens, in units; none from camera A or from higher up.
+/** So far toward the lens, in units; none from camera A's height or higher up,
+ *  but near by.
  *  `deep`: the shadow, toward the lens, in cm; `raised`: so much higher than
  *  its foot's line the figure is drawn, in units. */
 export function shadowComes(
-  { eye, looks }: Lens,
+  { eye, looks, focal }: Lens,
   { x, y, up }: Place,
   deep: number,
   raised = 0,
@@ -37,7 +42,10 @@ export function shadowComes(
     before = (BEFORE_THEM * away) / high;
   return (
     Math.max(0, soles + before - seenBefore(deep)) *
-    ease(-high / away, -SLOPES.seen, -SLOPES.low)
+    Math.max(
+      ease(-high / away, -SLOPES.seen, -SLOPES.low),
+      ease(focal / away, CLOSE.far, CLOSE.near),
+    )
   );
 }
 export const underItsSoles = (

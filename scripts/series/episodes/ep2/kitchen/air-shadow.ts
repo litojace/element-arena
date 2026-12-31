@@ -1,7 +1,12 @@
 /** The shadow of a figure in the air, laid on what is below it
  *  (ground-under.ts) and cut where the bench ends or hides it. */
 import { mix } from "../../../engine/time";
-import { pastTheBench, shadowsInAir, type FallenShadow } from "./ground-under";
+import {
+  pastTheBench,
+  shadowsInAir,
+  type FallenShadow,
+  type GoesOver,
+} from "./ground-under";
 import type { Lens, Place } from "./lens";
 import { onlyWhereSeen } from "./shadow-edges";
 import { CM, lying, painted, type Surface } from "./surfaces";
@@ -58,8 +63,9 @@ export function airShadow(
   size: readonly [wide: number, deep: number],
   /** Where the view has it, if not straight below. */
   seenAt = (_: Lens, at: Place) => at,
+  goesOver?: GoesOver,
 ): ((lens: Lens) => Surface[]) | undefined {
-  const falls = shadowsInAir(foot);
+  const falls = shadowsInAir(foot, goesOver);
   return falls.length
     ? (lens) =>
         falls.map((it) =>

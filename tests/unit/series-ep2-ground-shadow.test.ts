@@ -34,6 +34,14 @@ describe("a shadow under who stands", () => {
       expect(ends.y).toBeGreaterThan(soles.y);
     }
   });
+  it("shows under them from camera A's height too, near by", () => {
+    const near = { ...CAMERA_A, focal: 6400 },
+      by = shadowComes(near, onBench(0), DEEP),
+      reach = onBench(0, BENCH.lane + by + seenBefore(DEEP));
+    expect(lands(near, reach).y).toBeGreaterThan(
+      lands(near, { ...onBench(0), up: BENCH.tall - SOLES }).y + 5,
+    );
+  });
   it("comes less for one who is drawn higher", () => {
     const low = seenFrom(8, 0.85);
     expect(shadowComes(low, onBench(0), DEEP, 0.02)).toBeLessThan(

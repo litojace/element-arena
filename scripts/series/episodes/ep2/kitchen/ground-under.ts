@@ -62,11 +62,12 @@ export interface FallenShadow {
 }
 /** From so far inside the bench's edge to so far past it, in units, a shadow
  *  goes over from the bench's top to the floor. */
-const GOES_OVER = [-0.1, 0.25] as const;
+export type GoesOver = readonly [inside: number, past: number];
+const GOES_OVER: GoesOver = [-0.1, 0.25];
 /** How much of it is on the floor already, 0 to 1. */
 export function onTheFloor(
   { x, y, up }: Place,
-  goesOver: readonly [number, number] = GOES_OVER,
+  goesOver: GoesOver = GOES_OVER,
 ) {
   if (up < BENCH.tall - STANDS) return 1;
   const past = Math.max(x - BENCH.right, BENCH.left - x, y - BENCH.front);
@@ -75,9 +76,9 @@ export function onTheFloor(
 /** The shadows of one whose feet are at `foot`, in the air: one straight below
  *  them, or as they pass the bench's edge one that goes and one that comes.
  *  None for who stands. */
-export function shadowsInAir(foot: Place): FallenShadow[] {
+export function shadowsInAir(foot: Place, goesOver?: GoesOver): FallenShadow[] {
   if (standsOn(foot)) return [];
-  const past = onTheFloor(foot);
+  const past = onTheFloor(foot, goesOver);
   return (
     [
       ["floor", 0, past],
