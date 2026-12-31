@@ -125,8 +125,28 @@ describe("the pets' 2.0 drawings", () => {
     },
   );
 
+  const legends = Object.values(PET_SKIN_BY_ID).filter((skin) => skin.legend);
+  it.each(legends.map((s) => s.id))(
+    "%s: more than a new crown, from the front and from behind",
+    (id) => {
+      const skin = PET_SKIN_BY_ID[id]!;
+      const design = designOf(skin.species, "new")!;
+      const bare = { ...design, worn: undefined, refits: undefined };
+      for (const view of VIEWS) {
+        usePetDesign(skin.species, design);
+        const own = petLayers(skin, "t", view).layers;
+        usePetDesign(skin.species, bare);
+        expect(own, `${id} ${view}`).not.toEqual(
+          petLayers(skin, "t", view).layers,
+        );
+      }
+    },
+  );
+
   it.each([
     ["pet-quillpup-super", "tail"],
+    ["pet-quillpup-paladin", "tail"],
+    ["pet-sproutling-grove", "body"],
     ["pet-sproutling-honeybee", "body"],
   ])("%s: what grows from its back covers it from behind", (id, under) => {
     const { species } = PET_SKIN_BY_ID[id]!;

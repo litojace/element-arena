@@ -14,6 +14,7 @@ import {
 } from "../kit";
 import { leaf } from "../leaf";
 import { HEAD_X, TURN } from "../sproutling-place";
+import { leafCloak } from "./sproutling-legend";
 import { fireflyLight, SPROUTLING_EPIC } from "./sproutling-epic";
 import { richer, type WornPieces } from "./worn";
 
@@ -352,6 +353,8 @@ function petalScarf(p: BodyPaint, view: BodyView) {
   const low = (left + right) / 2 + 2 * dip;
   const roll = `M${f(x - half)} ${left}Q${x} ${f(low)} ${f(x + half)} ${right}V${f(right + 2.6)}Q${x} ${f(low + 3)} ${f(x - half)} ${f(left + 2.6)}Z`;
   const knot = loop.rose === undefined ? undefined : along(loop, loop.rose);
+  // Its tails end over the ground (y 89.5 here), however low the rose sits.
+  const hang = knot ? Math.min(10.4, 85.4 - knot.y) : 0;
   return {
     under: view === "side" ? ("armL" as const) : undefined,
     front:
@@ -361,10 +364,10 @@ function petalScarf(p: BodyPaint, view: BodyView) {
             knot.x - 2.4,
             knot.y + 3.4,
             5.6,
-            9,
+            hang - 1.4,
             16,
             mix(c, deep(c), 0.35),
-          ) + petal(p, knot.x + 3, knot.y + 3.4, 5.6, 10.4, -14, c)
+          ) + petal(p, knot.x + 3, knot.y + 3.4, 5.6, hang, -14, c)
         : "") +
       ring +
       form(p, "roll", roll, url(p, "n-trim"), "", { w: 1.2 }) +
@@ -459,4 +462,5 @@ export const SPROUTLING_WORN: WornPieces = {
   "petal-scarf": petalScarf,
   "dew-pendant": richer(dewdrop, fireflyLight),
   ...SPROUTLING_EPIC,
+  "vine-cape": leafCloak,
 };

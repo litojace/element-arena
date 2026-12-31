@@ -21,6 +21,7 @@ import type { LeafRow } from "../pets/first-note";
 import { leaf, rootCurl, rootTail, stem } from "./leaf";
 import type { PetDesign } from "./registry";
 import { ROUND, SIDE } from "./sproutling-place";
+import { SPROUTLING_REFITS } from "./worn/sproutling-legend";
 import { SPROUTLING_WORN } from "./worn/sproutling";
 
 /** Where its leaves grow, and each one's cut (left as seen, right). */
@@ -123,6 +124,7 @@ const HAT_ROOM = { x: 50, y: 40, w: 42 };
  */
 export const sproutlingNew: PetDesign = {
   worn: SPROUTLING_WORN,
+  refits: SPROUTLING_REFITS,
   leafCoat: LEAF_COAT,
   line: (c) => inkOf(mix(c.body, c.accent, 0.35)),
   defs: (c, id) => familyDefs(c, id, c.accent),

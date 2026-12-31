@@ -12,6 +12,7 @@ import {
   stroke,
   url,
 } from "../kit";
+import { cometCrown, fireMane, paladin, skyPlume } from "./quillpup-legend";
 import {
   guitar,
   iceCrest,
@@ -242,8 +243,13 @@ const plume = (p: BodyPaint, x: number, y: number) => {
     `</g>`
   );
 };
-function knightHelm(p: WornPaint, view: BodyView) {
-  const crest = isRich(p) ? iceCrest : plume;
+const knightHelm = (p: WornPaint, view: BodyView) =>
+  helm(p, view, isRich(p) ? iceCrest : plume);
+function helm(
+  p: BodyPaint,
+  view: BodyView,
+  crest: (p: BodyPaint, x: number, y: number) => string,
+) {
   // From behind, only the plume stands up over its quills.
   if (view === "back") return { back: crest(p, 50, 25.6) };
   if (view === "back3q") return { back: crest(p, 50.4, 25.6) };
@@ -399,4 +405,7 @@ export const QUILLPUP_WORN: WornPieces = {
   "bow-tie": bowTie,
   headphones: richer(headphones, guitar),
   ...QUILLPUP_EPIC,
+  "paladin-helm": (p, view) => paladin(p, view, helm(p, view, skyPlume)),
+  "flame-mane": fireMane,
+  "comet-crown": cometCrown,
 };

@@ -271,8 +271,15 @@ function captainScarf(p: BodyPaint, view: BodyView) {
           ),
         { w: 1.8 },
       ) +
-      scarfTail(p, x, y, -58, 9.4, mix(c, deep(c), 0.4)) +
-      scarfTail(p, x, y, 6, seen === "side" ? 11 : 5.4, lit(c, 0.12)) +
+      scarfTail(
+        p,
+        x,
+        y,
+        seen === "side" ? -58 : -72,
+        9.4,
+        mix(c, deep(c), 0.4),
+      ) +
+      scarfTail(p, x, y, 6, seen === "side" ? 11 : 3.4, lit(c, 0.12)) +
       `<ellipse cx="${x}" cy="${y}" rx="3.4" ry="3" fill="${lit(c, 0.26)}" stroke="${p.line}" stroke-width="1.5" transform="rotate(-24 ${x} ${y})"/>` +
       oval(x - 0.9, y - 1, 1.1, 0.6, "#fff", 0.7, -24),
   };

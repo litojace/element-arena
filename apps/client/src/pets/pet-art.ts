@@ -15,8 +15,14 @@ import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
 export { colorNumber } from "./pet-colour";
 import { legendBox, legendPieces } from "./legend";
-import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
+  mythicFormPieces,
+  withFormPieces,
+  type FormPieces,
+} from "./pet-mythic-forms";
+import {
+  type PetLegendPiece,
+  type PetMythicForm,
   PETS,
   PET_SKIN_BY_ID,
   type PetAccessory,
@@ -2428,16 +2434,24 @@ export function petLayers(
       : layers;
   // A Legendary's own piece (pets/legend/), and a Mythical's own parts
   // (pet-mythic-forms.ts), on the layers they grow from.
+  const refit = (name: PetLegendPiece | PetMythicForm, own: FormPieces) =>
+    design?.refits?.[name]?.(p, view, own) ?? own;
   const pieced = skin.legend
     ? withFormPieces(
         dressed,
-        legendPieces(skin.legend.piece, p, view, shape.head),
+        refit(
+          skin.legend.piece,
+          legendPieces(skin.legend.piece, p, view, shape.head),
+        ),
       )
     : dressed;
   const formed = skin.mythic
     ? withFormPieces(
         pieced,
-        mythicFormPieces(skin.mythic.form, { ...p, live: o.live }, view),
+        refit(
+          skin.mythic.form,
+          mythicFormPieces(skin.mythic.form, { ...p, live: o.live }, view),
+        ),
       )
     : pieced;
   const body2 = c.body2 ?? dark(c.body, 0.16);

@@ -1,8 +1,11 @@
 import type {
   PetColors,
+  PetLegendPiece,
+  PetMythicForm,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import type { BodyLayers, BodyPaint, BodyView } from "../pets/pet-bodies";
+import type { FormPieces } from "../pets/mythic/kit";
 import type { LeafRow } from "../pets/first-note";
 import type { ClimberFit } from "../pets/tiny-climber";
 import { designInUse } from "./in-use";
@@ -34,6 +37,13 @@ export interface PetShape {
   crown?: PetAnchor;
 }
 type Pivot = [number, number];
+/** A Legendary's or a Mythical's own pieces, as this body wears them. */
+export type Refit = (
+  p: BodyPaint,
+  view: BodyView,
+  own: FormPieces,
+) => FormPieces;
+export type Refits = Partial<Record<PetLegendPiece | PetMythicForm, Refit>>;
 
 export interface PetDesign {
   /** The line round every part. */
@@ -43,6 +53,8 @@ export interface PetDesign {
   draw: (p: BodyPaint, view: BodyView, worn: PetWorn) => BodyLayers;
   /** What it wears, drawn for this body. */
   worn?: WornPieces;
+  /** What a Legendary or a Mythical grows of its own, refitted. */
+  refits?: Refits;
   /** Anchors that moved. */
   shape?: Partial<Record<BodyView, Partial<PetShape>>>;
   /** Joints that moved (art units, before PET_STAND_DROP). */

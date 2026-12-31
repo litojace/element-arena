@@ -77,19 +77,30 @@ const CLASP: Partial<Record<BodyView, { band: string; at: [number, number] }>> =
     front3q: { band: "M34.6 76Q44 83.6 66 74", at: [42, 80.4] },
     side: { band: "M35 77.4Q44 81.6 60 72.6", at: [37.4, 79.6] },
   };
-const heroCape: WornDraw = (p, view) => {
+export interface CapeMake {
+  color: string;
+  paint: string;
+  badge: (x: number, y: number, r: number) => string;
+  /** Cut narrower than Superpup's: its share of the width. */
+  wide?: number;
+}
+export const cape = (p: BodyPaint, view: BodyView, make: CapeMake) => {
   const { d, hem, folds } = CAPE[view];
-  const c = p.c.trim;
+  const { color: c, paint, badge, wide = 1 } = make;
   const behind = view === "back" || view === "back3q";
   const clasp = CLASP[view];
   const x = view === "back" ? 50 : 52.6;
+  const cut = (svg: string) =>
+    wide === 1
+      ? svg
+      : `<g transform="translate(${x} 0) scale(${wide} 1) translate(${-x} 0)">${svg}</g>`;
   return {
-    back:
+    back: cut(
       form(
         p,
         "cape",
         d,
-        url(p, "n-trim"),
+        paint,
         shade([44, 68, 34, 24], deep(c), 0.4) +
           stroke(folds, deep(c), 2.4, 0.6) +
           `<g transform="translate(-1.6 -.4)">${stroke(folds, lit(c, 0.6), 1.1, 0.7)}</g>` +
@@ -97,29 +108,41 @@ const heroCape: WornDraw = (p, view) => {
           stroke(hem, lit(GOLD, 0.7), 1, 0.9),
         { w: 1.9 },
       ) +
-      (behind
-        ? // Its collar stands up round its neck; its star is on its back.
-          form(
-            p,
-            "collar",
-            view === "back"
-              ? "M35.6 42.6Q42 48 50 48.4Q58 48 64.4 42.6L63.4 50.6Q50 57 36.6 50.6Z"
-              : "M38.6 42.8Q45 48.2 52.8 48.4Q60 48 66 42.4L65.2 50.4Q53 57 39.8 50.6Z",
-            lit(c, 0.2),
-            "",
-            { w: 1.6 },
-          ) + star(x, 69, 9.4, p.line)
-        : ""),
-    backOver: behind ? "tail" : view === "side" ? "quills" : undefined,
+        (behind
+          ? // Its collar stands up round its neck; its star is on its back.
+            form(
+              p,
+              "collar",
+              view === "back"
+                ? "M35.6 42.6Q42 48 50 48.4Q58 48 64.4 42.6L63.4 50.6Q50 57 36.6 50.6Z"
+                : "M38.6 42.8Q45 48.2 52.8 48.4Q60 48 66 42.4L65.2 50.4Q53 57 39.8 50.6Z",
+              lit(c, 0.2),
+              "",
+              { w: 1.6 },
+            ) + badge(x, 69, 9.4)
+          : ""),
+    ),
+    backOver: behind
+      ? ("tail" as const)
+      : view === "side"
+        ? ("quills" as const)
+        : undefined,
     on: clasp && {
       body:
         stroke(clasp.band, p.line, 6.4) +
         stroke(clasp.band, c, 4.2) +
         `<g transform="translate(0 -1)">${stroke(clasp.band, lit(c, 0.6), 0.9, 0.8)}</g>` +
-        star(...clasp.at, 5.2, p.line),
+        badge(...clasp.at, 5.2),
     },
   };
 };
+
+const heroCape: WornDraw = (p, view) =>
+  cape(p, view, {
+    color: p.c.trim,
+    paint: url(p, "n-trim"),
+    badge: (x, y, r) => star(x, y, r, p.line),
+  });
 
 /* ---------------------------------------------------------- rocket pack */
 
