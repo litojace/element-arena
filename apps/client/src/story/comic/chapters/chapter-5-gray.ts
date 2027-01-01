@@ -57,7 +57,7 @@ const dontLook: ComicPanel = {
       facing: "left",
       mood: "normal",
       begins: { x: 16 },
-      legs: [{ at: 2700, ms: 2100, to: { x: 0 }, gait: "walk" }],
+      legs: [{ at: 2200, ms: 2100, to: { x: 0 }, gait: "walk" }],
       spot: { x: 59, bottom: 14, height: 33 },
     },
     {
