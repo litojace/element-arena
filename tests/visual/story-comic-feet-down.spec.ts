@@ -34,7 +34,7 @@ interface Performer {
 interface LiveGame {
   playing?: { start: number; cast: Performer[] };
   frame(now: number): void;
-  rig(order: unknown, index: number): Rig;
+  art: { rig(order: unknown, index: number): Rig };
   stop(): void;
 }
 
@@ -64,6 +64,7 @@ async function inTheAir([src, id, drift, readOn, step]: readonly [
     champion: "tidefin",
     skin: null,
   });
+  await stage.whole();
   const { rigs } = stage as { rigs?: LiveGame };
   if (!rigs) throw new Error(`${id}: the comic's cast didn't paint`);
   const frame = rigs.frame.bind(rigs);
@@ -71,7 +72,7 @@ async function inTheAir([src, id, drift, readOn, step]: readonly [
   rigs.frame = () => {};
   /** How high its still is held, for one whose pose is itself off the floor. */
   const stillLift = (order: unknown) => {
-    const rig = rigs.rig(order, 0);
+    const rig = rigs.art.rig(order, 0);
     holdStill(rig, order, 0, 0);
     const lift = rig.lift ?? 0;
     rig.destroy();

@@ -4,6 +4,7 @@ import {
   loadRigTextures,
   setRigTextureScale,
   showTexture,
+  turnLike,
   textureResolution,
 } from "../../apps/client/src/animation/rig-textures";
 
@@ -107,21 +108,34 @@ describe("sharper rig textures for the previews", () => {
 
 describe("a mirrored part (a raised left arm is the right one mirrored)", () => {
   const ART = 114;
-  /** The part's left and right edge from its joint, as Phaser draws it. */
-  const edges = (resolution: number, origin: number, flipX: boolean) => {
+  /** An image of it from a texture `resolution` times its art's size. */
+  const imageAt = (resolution: number) => {
     const image = {
       originX: 0,
+      originY: 0,
       flipX: false,
       frame: { realWidth: ART * resolution, source: { resolution } },
       setTexture: () => image,
       setFlipX: (on: boolean) => ((image.flipX = on), image),
-      setOrigin: (x: number) => ((image.originX = x), image),
+      setOrigin: (x: number, y: number) => (
+        (image.originX = x),
+        (image.originY = y),
+        image
+      ),
     };
-    showTexture(image as never, "arm", [origin, 0.7], flipX);
+    return image;
+  };
+  /** Its left and right edge from its joint, as Phaser draws it. */
+  const edgesOf = (image: ReturnType<typeof imageAt>) => {
     // CanvasRenderer.batchSprite: the frame drawn from x, flipped about 0.
     const joint = image.originX * ART;
     const x = -joint + (image.flipX ? -image.frame.realWidth + joint * 2 : 0);
     return image.flipX ? [-(x + ART), -x] : [x, x + ART];
+  };
+  const edges = (resolution: number, origin: number, flipX: boolean) => {
+    const image = imageAt(resolution);
+    showTexture(image as never, "arm", [origin, 0.7], flipX);
+    return edgesOf(image);
   };
 
   it.each([1, 1.5, 3])(
@@ -131,6 +145,23 @@ describe("a mirrored part (a raised left arm is the right one mirrored)", () => 
       const mirrored = edges(resolution, 0.44, true);
       expect(mirrored[0]).toBeCloseTo(plain[0]);
       expect(mirrored[1]).toBeCloseTo(plain[1]);
+    },
+  );
+
+  // Owner, 31 Dec: in a comic the glow of a costume's spear lay over an
+  // empty field. The comic had shrunk the arm's texture, not its light's.
+  it.each([true, false])(
+    "keeps its light on it, each at its own sharpness (mirrored: %s)",
+    (flipX) => {
+      const part = imageAt(1.75),
+        light = imageAt(6);
+      showTexture(part as never, "arm", [0.09, 0.7], flipX);
+      turnLike(light as never, part as never);
+      expect(light.flipX).toBe(flipX);
+      expect(light.originY).toBe(part.originY);
+      const [left, right] = edgesOf(part);
+      expect(edgesOf(light)[0]).toBeCloseTo(left);
+      expect(edgesOf(light)[1]).toBeCloseTo(right);
     },
   );
 });

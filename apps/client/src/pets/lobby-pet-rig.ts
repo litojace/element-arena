@@ -55,7 +55,7 @@ import { FrameCap } from "../frame-cap";
 import { lowGraphics } from "../graphics-quality";
 import {
   petMoves,
-  PET_TRICK_SECONDS,
+  trickSeconds,
   PetAnimator,
   partsInOrder,
   trickPose,
@@ -170,7 +170,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     const entering = live && enteredAt >= 0 ? clock - enteredAt : null;
     const pose = withEntrance(
       live && trick
-        ? trickPose(trick, 1 - trickT / trickLen, clock)
+        ? trickPose(trick, 1 - trickT / trickLen, clock, skin.species)
         : { lift: 0, tilt: 0, sx: 1, sy: 1 },
       skin.mythic?.entrance,
       entering,
@@ -228,7 +228,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
         sprites,
         clock,
         { accTop: m.accTop, body: m.body },
-        (after) => drawRigParts(c, partsInOrder(rig, a, order), m, after),
+        (after) =>
+          drawRigParts(c, partsInOrder(rig, a, order), m, a.pose, after),
         stand,
       );
     } else if (still) {
@@ -272,7 +273,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       // Its own species' moves, and a Mythical's signature (pet-rig.ts petMoves).
       const show = petMoves(skin).show;
       trick = show[Math.floor(rnd() * show.length)]!;
-      trickT = trickLen = PET_TRICK_SECONDS[trick];
+      trickT = trickLen = trickSeconds(trick, skin.species);
     }
     // It faces straight ahead, at you, like its champion (owner, 5 Dec:
     // "pet sẽ nhìn hướng thẳng phía trước ... chứ ko phải 3/4"); its eyes
@@ -280,7 +281,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     const view: PetView = "front";
     gait?.step(false, dt);
     const lift = trick
-      ? trickPose(trick, 1 - trickT / trickLen, clock).lift
+      ? trickPose(trick, 1 - trickT / trickLen, clock, skin.species).lift
       : 0;
     anim.step({
       dt,
@@ -428,7 +429,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       if (kind === "hop") kind = own.tap[taps++ % own.tap.length]!;
       else if (kind === "cheer") kind = own.power;
       trick = kind;
-      trickT = trickLen = PET_TRICK_SECONDS[kind];
+      trickT = trickLen = trickSeconds(kind, skin.species);
       trickIn = between(TRICK_EVERY);
     },
     suspend(value) {
