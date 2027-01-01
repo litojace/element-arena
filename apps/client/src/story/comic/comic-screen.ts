@@ -280,7 +280,8 @@ function showComic(
   /** Next: finish the playing panel's motion first, then step on, unless a
    *  reply is waiting to be picked. */
   const onward = () => {
-    if (wait.on || !counts()) return;
+    // (A press with nothing to do isn't one: it holds up no reply after it.)
+    if (wait.on || foot.answering || !counts()) return;
     if (!finishPlaying() && !waitsForReply(comic, state))
       go(stepOn(comic, state));
   };

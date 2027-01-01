@@ -24,7 +24,8 @@ const place = (page: Page) =>
   comic(page).evaluate(
     (e: HTMLElement) => `${e.dataset.page}/${e.dataset.shown}`,
   );
-/** The newest panel still plays (its own motion, not what loops). */
+/** The newest panel still plays (its own motion, not what loops nor the
+ *  sky behind it). */
 const playing = (page: Page) =>
   page
     .locator(".sc-panel.is-playing")
@@ -35,7 +36,8 @@ const playing = (page: Page) =>
         .some(
           (a) =>
             a.playState === "running" &&
-            a.effect!.getTiming().iterations !== Infinity,
+            a.effect!.getTiming().iterations !== Infinity &&
+            !(a as CSSAnimation).animationName?.startsWith("sc-scene-"),
         ),
     );
 /** How much of Skip's block is cream, 0 to 1. */

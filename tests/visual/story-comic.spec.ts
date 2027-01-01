@@ -178,6 +178,7 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     ).toHaveAttribute("aria-pressed", "true");
     // The other reply skips the extra page and ends the comic, which fades
     // off the Lobby under it (never a cut), taking no more taps.
+    await expect(page.locator(".sc-replies")).not.toHaveAttribute("inert");
     const closing = await page.evaluate(() => {
       document
         .querySelector<HTMLElement>('.sc-reply[data-reply="bringIt"]')!
