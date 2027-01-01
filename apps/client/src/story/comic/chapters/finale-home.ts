@@ -65,7 +65,7 @@ export const GOING_HOME: readonly ComicPage[] = [
     7600,
     [
       ...STAYING,
-      keeper("tidelotl", { x: 17, bottom: 18, height: 50 }, "right", {
+      keeper("tidelotl", { x: 17, bottom: 20, height: 46 }, "right", {
         mood: "happy",
       }),
       keeper("lumiwick", { x: 84, bottom: 42, height: 38 }, "left", {
@@ -100,10 +100,10 @@ export const GOING_HOME: readonly ComicPage[] = [
     8200,
     [
       ...STAYING,
-      keeper("snoozaku", { x: 17, bottom: 18, height: 50 }, "right", {
+      keeper("snoozaku", { x: 17, bottom: 20, height: 46 }, "right", {
         pose: "sit",
       }),
-      keeper("cragmuff", { x: 82, bottom: 18, height: 48 }, "left"),
+      keeper("cragmuff", { x: 82, bottom: 20, height: 44 }, "left"),
     ],
     [
       {
@@ -130,11 +130,11 @@ export const GOING_HOME: readonly ComicPage[] = [
     [
       ...STAYING,
       // Two of it. The right one goes.
-      keeper("inkpurr", { x: 12, bottom: 18, height: 36 }, "right"),
-      keeper("inkpurr", { x: 29, bottom: 18, height: 36 }, "right", {
+      keeper("inkpurr", { x: 12, bottom: 20, height: 33 }, "right"),
+      keeper("inkpurr", { x: 29, bottom: 20, height: 33 }, "right", {
         mood: "happy",
       }),
-      keeper("prismell", { x: 79.5, bottom: 18, height: 52 }, "right", {
+      keeper("prismell", { x: 79.5, bottom: 20, height: 48 }, "right", {
         // It slides off, and says so.
         begins: { x: -2.5 },
         legs: [{ at: 2200, ms: 1800, to: { x: 0 } }],
