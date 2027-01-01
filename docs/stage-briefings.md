@@ -42,9 +42,11 @@ for two sides (a bridge, a stair) stays on its court.
   (`tests/unit/briefing-cast.test.ts`).
 - **Cover a face.** The rows stop under the goal panel and over the buttons,
   measured on the page as it is laid out.
-- **Hold up a fight.** The pictures are made while the arena loads; the ready
-  button waits for both. One that can't be drawn leaves the plain page, and
-  the button still comes.
+- **Hold up a fight.** The gold button is ready when the arena is, whether the
+  picture is or not (`tests/visual/briefing-pictures.spec.ts`). The place comes
+  first; the cast is drawn once the arena has loaded and fades in over a button
+  that already works. Whoever taps early goes, and the drawing stops. Measure
+  with `scripts/stage-briefings/opening.spec.ts`.
 
 ## What the gold button says
 

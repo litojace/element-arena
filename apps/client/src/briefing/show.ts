@@ -15,8 +15,9 @@ export function briefingMarkup(
   return briefingPage(briefingWords(s, me), detail);
 }
 /**
- * Puts the pictures in the page, made once for this cast and screen; the cast
- * breathes once the arena isn't `loading`.
+ * Puts the pictures in the page, made once for this cast and screen. Nothing
+ * waits for them: the cast is drawn, and breathes, once the arena isn't
+ * `loading`.
  */
 export function showBriefingScene(
   root: HTMLElement,
@@ -38,8 +39,6 @@ export function showBriefingScene(
     slot.replaceChildren(shown.scene.element);
   if (!loading) shown.scene.wake();
 }
-/** Whether its pictures are done (or none are up): the ready button waits. */
-export const briefingDrawn = () => !shown || shown.scene.settled;
 
 /** How long the page takes to fade off (briefing.css, .bf-leaving). */
 const LEAVE_MS = 240;

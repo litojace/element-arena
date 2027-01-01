@@ -2,8 +2,8 @@
  * A briefing's picture on the page, drawn with the story comic's own kit
  * (story/comic/): its painted places, the cast from the game's rigs, an
  * Echo's violet and everybody's shadow. The place comes first and is painted
- * once; the cast fades in over it. Made while the arena loads, and let go
- * when the fight begins.
+ * once; the cast fades in over it. Made beside the arena's own loading, which
+ * never waits for it, and let go when the fight begins.
  */
 import type { Snapshot } from "@arena/shared";
 import { groundName } from "../results/screen/stage-plan";
@@ -27,8 +27,6 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 export class BriefingScene {
   readonly element = document.createElement("div");
-  /** Whether nothing more is coming: drawn, or it couldn't be. */
-  settled = false;
   private stage?: ComicStage;
   private court?: HTMLCanvasElement;
   private readonly pace = Pace.hurried();
@@ -36,6 +34,8 @@ export class BriefingScene {
   /** The cast on the page, once it is drawn. */
   private standing?: HTMLElement;
   private awake = false;
+  private arenaReady!: () => void;
+  private readonly arena = new Promise<void>((go) => (this.arenaReady = go));
 
   constructor(
     private readonly s: Snapshot,
@@ -58,14 +58,14 @@ export class BriefingScene {
         this.covered(),
       );
       await this.showPlace(panel);
-      await this.showCast(panel);
+      // (Drawn beside the arena's loading, the cast would hold up the button.)
+      await this.arena;
+      if (!this.gone) await this.showCast(panel);
     } catch (error) {
       if (!this.gone)
         console.error(
           `briefing of ${this.s.story?.stageId ?? this.s.raid?.boss}: its picture didn't draw: ${error instanceof Error ? error.message : String(error)}`,
         );
-    } finally {
-      this.settled = true;
     }
   }
 
@@ -171,6 +171,7 @@ export class BriefingScene {
   wake() {
     if (this.awake) return;
     this.awake = true;
+    this.arenaReady();
     this.breathe();
   }
   private breathe() {
@@ -188,6 +189,7 @@ export class BriefingScene {
 
   close() {
     this.gone = true;
+    this.arenaReady();
     this.pace.drop();
     this.stage?.close();
     if (this.court) takeGroundBack(this.court);

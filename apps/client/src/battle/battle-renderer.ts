@@ -10,7 +10,6 @@ import {
 } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
 import { pictureBytes } from "../art/picture-download";
-import { briefingDrawn } from "../briefing/show";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
   appShell,
@@ -282,8 +281,6 @@ function matchWarm(s: Snapshot) {
   if (!stageReady()) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
-  // The briefing's own pictures: asked last, so nothing above waits to begin.
-  if (!briefingDrawn()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
