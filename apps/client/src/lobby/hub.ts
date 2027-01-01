@@ -177,6 +177,7 @@ import { courtsAhead } from "../courts/court-ahead";
 import { GUIDE_NEW_LEVEL } from "../getting-started";
 import {
   fighterLater,
+  firstBattleAhead,
   learnTrainingDue,
   tellFighterLater,
 } from "../training/training-entry";
@@ -1060,7 +1061,8 @@ export function screenInFront() {
 }
 /**
  * Something is in front of the Lobby, or about to be: the tour, a dialog,
- * another screen, a reward being revealed, the premiere. What comes up on
+ * another screen, a reward being revealed, the premiere, a new player's
+ * training match and the fighter they choose after it. What comes up on
  * its own (the unlock sheet, today's gift, the premiere) waits.
  */
 export const lobbyBusy = () =>
@@ -1072,6 +1074,7 @@ export const lobbyBusy = () =>
     document.querySelector("[data-ui-confirm]") ||
     document.getElementById("reward-reveal") ||
     accountsUI()?.guestWarningPending ||
+    firstBattleAhead() ||
     premiereUp()
   );
 /** The unlock sheet or today's gift is up, or the gift isn't known yet. */

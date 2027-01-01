@@ -74,13 +74,16 @@ export function learnTrainingDue(isNew: boolean) {
       mine.due = true;
       // Not a choice of theirs: nothing is remembered.
       if (!myId) setSelected(TRAINING_FIGHTER);
-      deps!.changed();
     })
     // No answer: they play as everyone does.
     .catch((error: unknown) =>
       console.warn("training: the account didn't say if it is due", error),
     )
-    .finally(() => (mine.asking = false));
+    .finally(() => {
+      mine.asking = false;
+      // What waited for the answer (firstBattleAhead) may come now.
+      if (known === mine) deps!.changed();
+    });
 }
 /** It is, or the account hasn't said yet. */
 export const trainingMayBeDue = () =>
@@ -110,6 +113,12 @@ export function trainingOver() {
   if (trainingDue()) known!.due = false;
 }
 
+/** On the way from the training's room to choosing a fighter. */
+let choosing = false;
+/** The training comes first, and then choosing a fighter: what comes up on
+ *  the Lobby by itself (a thank-you, a premiere, a gift) waits for both. */
+export const firstBattleAhead = () => choosing || trainingMayBeDue();
+
 let starting = false;
 export async function startTraining(replay = false) {
   if (starting || !deps?.accountsUI()?.ensurePlayer()) return;
@@ -135,7 +144,12 @@ async function leaveTraining(learned = false) {
   if (!replay) trainingOver();
   // The one fighter they know is theirs until they pick another.
   if (learned && !replay) rememberHomeFighter(TRAINING_FIGHTER);
-  if ((await leave(false)) && !replay) deps?.openFighters();
+  choosing = !replay;
+  try {
+    if ((await leave(false)) && !replay) deps?.openFighters();
+  } finally {
+    choosing = false;
+  }
 }
 async function skipTraining() {
   const reply = await request("training-skip", {});

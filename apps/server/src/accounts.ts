@@ -151,7 +151,7 @@ export interface AccountProvider {
   spireStart?(accountIds: string[]): Promise<SpireMember[]>;
   /** Coins, missions and Mythic progress after a real match or raid. */
   recordActivity?(receipt: ActivityReceipt): Promise<void>;
-  /** How a training match ended (migration 20270101120000): the coins it paid. */
+  /** How a training match ended (migration 20270101160000): the coins it paid. */
   recordTraining?(receipt: TrainingReceipt): Promise<number>;
   /** Something the game server saw in the Plaza (quests, orbs, laps); returns the player's progress. */
   recordPlaza?(event: PlazaRecord): Promise<PlazaProgress | null>;
@@ -994,7 +994,7 @@ export function installAccountRoutes(
     }),
   );
   // Whether your first battle should be the training match, and how yours
-  // ended (migration 20270101120000). The game server saves the ending.
+  // ended (migration 20270101160000). The game server saves the ending.
   app.get(
     "/api/account/training",
     route(false, async (_req, res, token) => {

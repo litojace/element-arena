@@ -41,6 +41,9 @@ const PAW_SIZE = { small: 84, large: 104 };
 /** Where on a button's edge the paw touches it: this far below its side, so
  *  neither its picture nor the word along its foot is covered (radians). */
 const PAW_AT = 0.45;
+/** Where the button wears a wide word along its foot (the ultimate's READY):
+ *  right at its side. */
+const PAW_AT_WORD = 0;
 /** How far the finger end reaches over that edge (CSS px). */
 const PAW_OVER = 3;
 /** Words this close to a button under them would mix with its own. */
@@ -143,14 +146,15 @@ export class GuideView {
       size = innerHeight < 500 ? PAW_SIZE.small : PAW_SIZE.large,
       middle = { x: target.x + target.w / 2, y: target.y + target.h / 2 },
       slides = this.shown?.paw === "slide",
+      angle = this.footWord() ? PAW_AT_WORD : PAW_AT,
       reach = slides ? 0 : target.w / 2 + RING_GAP - PAW_OVER;
     const edge = (left: boolean) =>
-      middle.x + Math.cos(PAW_AT) * reach * (left ? -1 : 1);
+      middle.x + Math.cos(angle) * reach * (left ? -1 : 1);
     const hand = size * PAW_LENGTH,
       near = middle.x < innerWidth / 2,
       whole = near ? edge(near) > hand : edge(near) + hand < innerWidth,
       left = whole || slides ? near : !near;
-    const at = { x: edge(left), y: middle.y + Math.sin(PAW_AT) * reach };
+    const at = { x: edge(left), y: middle.y + Math.sin(angle) * reach };
     paw.classList.toggle("is-left", left);
     paw.style.width = paw.style.height = `${size}px`;
     paw.style.setProperty(
@@ -163,6 +167,10 @@ export class GuideView {
     // (Its arm fades out, and may lie under the line.)
     return { x: left ? at.x - hand : at.x, y: at.y, w: hand, h: hand };
   }
+
+  /** A word is showing along the lit button's foot. */
+  private footWord = () =>
+    !!this.shown?.control?.querySelector(".touch-cooldown")?.textContent;
 
   private placeWords(ring: Rect | null, paw: Rect | undefined) {
     const words = this.part("words"),

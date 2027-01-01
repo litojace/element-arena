@@ -303,3 +303,30 @@ test("a new player with a friend's invite goes straight to the friend", async ({
     .toMatchObject({ code: "ABC123" });
   expect((await asked()).map(([event]) => event)).not.toContain("training");
 });
+
+test("what comes up on the Lobby by itself waits for the training and the fighter after it", async ({
+  browser,
+}) => {
+  const page = await phone(browser, PHONES[0]);
+  // The Founder pack's thank-you, due: it goes by the same rule as the
+  // story's premiere (app/lobby-free.ts).
+  await page.addInitScript(() => ((window as any).__founderGift = 5200));
+  await newPlayer(page);
+  await hostTraining(page);
+  const thanks = page.locator("#reward-reveal");
+  await page.waitForTimeout(1500);
+  await expect(thanks).toHaveCount(0);
+  await page.locator("#lobby-play").tap();
+  await startTraining(page);
+  await page.locator("[data-training-skip]").tap();
+  await expect(page.locator("[data-ui-confirm]")).toBeVisible();
+  await expect(thanks).toHaveCount(0);
+  await page.locator("[data-ui-confirm-ok]").tap();
+  await expect(page.locator(".roster-room")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(thanks).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".roster-room")).toHaveCount(0);
+  await expect(thanks).toBeVisible();
+  await page.context().close();
+});

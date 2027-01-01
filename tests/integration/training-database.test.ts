@@ -2,7 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readdir, readFile } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-// Migration 20270101120000: how a training match ended, kept with the
+// Migration 20270101160000: how a training match ended, kept with the
 // account, and its 100 coins, paid once and never to someone who has played.
 let db: PGlite;
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
