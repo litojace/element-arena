@@ -144,6 +144,7 @@ import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
+import { logEarlyAccounts } from "./story/early-accounts.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
@@ -1432,6 +1433,7 @@ export function createArenaServer(
       : (options.story.store ?? undefined),
     connectionLog,
   );
+  logEarlyAccounts(connectionLog);
   installStoryRoutes(app, accounts, story);
   const notes = plazaNotes(story, connectionLog);
   const storyFinish = {

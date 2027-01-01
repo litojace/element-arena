@@ -48,4 +48,5 @@ export const storyStateSchema = z.object({
       date: z.string().max(32).nullable(),
     }),
   ),
+  anyLevel: z.boolean().optional(),
 }) satisfies z.ZodType<StoryState>;
