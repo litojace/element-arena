@@ -25,7 +25,7 @@ def dry(n, dull=0):
     """Mostly brown and gold, a few still green; `dull`: 0 in the glow, 2 far out
     of it, grayer and darker."""
     c, d = (("#a88b4c", "#80683a"), ("#bb9c58", "#8d7340"), ("#94783f", "#6d5733"), ("#b08d56", "#85683f"), ("#a99355", "#7f7040"), ("#8a9a5c", "#68794a"))[n]
-    c, d = (to_hex(mix(rgb(x), rgb("#6b6058"), 0.10 + 0.27 * dull) * (1.0 - 0.17 * dull)) for x in (c, d))
+    c, d = (to_hex(mix(rgb(x), rgb("#6b6058"), 0.22 + 0.24 * dull) * (1.0 - 0.17 * dull)) for x in (c, d))
     return hue(c, second=d, mottle=0.24, grain=16, bump=0.3, rough=0.75, worn=0.2, vary=0.05)
 
 
