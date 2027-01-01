@@ -19,8 +19,7 @@ The owner posts by hand on TikTok, Instagram, Facebook and Threads: give them
 the files, covers and texts for those four. LEAD uploads to YouTube: send LEAD
 the YouTube title, description and tags, not the owner.
 
-## Music (31 Dec 2026)
+## Music
 
-The owner wants music that is not made by AI in Reels from now on (#2188). When
-a new film arrives, ask for its tune's name and source, and credit it in the
-texts if its license asks for that.
+Any music is fine, the game's own songs too (owner, 31 Dec 2026; #2190). If a
+tune's license asks for credit, give it in the texts.
