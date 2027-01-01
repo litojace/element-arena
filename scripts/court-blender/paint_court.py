@@ -22,6 +22,8 @@ from scipy import ndimage as nd
 import world_noise as wn
 
 F = np.float32
+# The seeds of the two sheets paint.finish moves the picture by.
+BRUSH = 31, 32
 
 
 class CourtLayer(paint.Layer):
@@ -29,6 +31,7 @@ class CourtLayer(paint.Layer):
 
     def __init__(self, work, name):
         super().__init__(work, name)
+        self.wander = 1
         # Where a thing hardly covers a pixel its color there is only grain:
         # the pen along its edge draws on the color next to it.
         solid = self.alpha > 0.7
@@ -37,6 +40,11 @@ class CourtLayer(paint.Layer):
             self.colour = self.colour[tuple(near)]
 
     def cloudy(self, units, seed, octaves=4):
+        if seed in BRUSH and self.wander != 1:
+            return 0.5 + (self.sheet(units, seed, octaves) - 0.5) * F(self.wander)
+        return self.sheet(units, seed, octaves)
+
+    def sheet(self, units, seed, octaves):
         x0, _, y0, _ = self.meta["window"]
         h, w = self.shape
         x = np.arange(w, dtype=F)[None] / self.scale + x0
@@ -73,6 +81,8 @@ def main(work, part, name=""):
     name = name or part
     layer = CourtLayer(work, name)
     look = importlib.import_module(layer.meta["folder"] + ".air")
+    # How far the brush wanders (WANDER): 0 where things are built straight.
+    layer.wander = getattr(look, "WANDER", 1)
     img = paint.light(layer, look.AIR)
     img, veil = look.air(layer, img)
     ink = paint.pen(layer, look.AIR.pen) * (1 - np.clip(veil, 0, 0.85))

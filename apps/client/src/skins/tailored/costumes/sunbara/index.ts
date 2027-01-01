@@ -1,6 +1,6 @@
 import { holding } from "../../holding";
 import type { TailoredCostume } from "../../types";
-import { envelope, envelopeInProfile } from "./envelope";
+import { envelope } from "./envelope";
 import { headwear } from "./headwear";
 import { robe, ROBE } from "./robe";
 import { sleeves } from "./sleeves";
@@ -16,8 +16,7 @@ export const SUNBARA: TailoredCostume = {
     body: {
       // The tufts of fur at its hips stay under the robe.
       keep: ROBE[view.dir === "left" ? "side" : "front"],
-      over: (k) =>
-        robe[view.dir](k) + (view.dir === "left" ? envelopeInProfile(k) : ""),
+      over: robe[view.dir],
     },
   }),
 };

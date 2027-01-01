@@ -1,8 +1,7 @@
 /**
  * The small sounds of what a story's comics show (steps, somebody sitting
- * down, a card turned), and of what is heard now and then in a place (a
- * bird, a far gull, a frog), several takes of each
- * (story/comic/cues/foley.ts says which cue plays which).
+ * down, a card turned), several takes of each (story/comic/cues/foley.ts says
+ * which cue plays which).
  */
 import type { SoundFile } from "./sound-file";
 import stepGround1Url from "../story-step-ground-1.m4a";
@@ -30,15 +29,6 @@ import paddle1Url from "../story-paddle-1.m4a";
 import paddle2Url from "../story-paddle-2.m4a";
 import rustle1Url from "../story-rustle-1.m4a";
 import rustle2Url from "../story-rustle-2.m4a";
-import bird1Url from "../story-bird-1.m4a";
-import bird2Url from "../story-bird-2.m4a";
-import bird3Url from "../story-bird-3.m4a";
-import farGull1Url from "../story-far-gull-1.m4a";
-import farGull2Url from "../story-far-gull-2.m4a";
-import farGull3Url from "../story-far-gull-3.m4a";
-import reedFrog1Url from "../story-reed-frog-1.m4a";
-import reedFrog2Url from "../story-reed-frog-2.m4a";
-import reedFrog3Url from "../story-reed-frog-3.m4a";
 
 export const STORY_FOLEY_SOUNDS = {
   "story-step-ground-1": { url: stepGround1Url, gain: 0.158 },
@@ -66,13 +56,4 @@ export const STORY_FOLEY_SOUNDS = {
   "story-paddle-2": { url: paddle2Url, gain: 0.263 },
   "story-rustle-1": { url: rustle1Url, gain: 0.251 },
   "story-rustle-2": { url: rustle2Url, gain: 0.203 },
-  "story-bird-1": { url: bird1Url, gain: 0.07 },
-  "story-bird-2": { url: bird2Url, gain: 0.098 },
-  "story-bird-3": { url: bird3Url, gain: 0.07 },
-  "story-far-gull-1": { url: farGull1Url, gain: 0.078 },
-  "story-far-gull-2": { url: farGull2Url, gain: 0.078 },
-  "story-far-gull-3": { url: farGull3Url, gain: 0.066 },
-  "story-reed-frog-1": { url: reedFrog1Url, gain: 0.089 },
-  "story-reed-frog-2": { url: reedFrog2Url, gain: 0.082 },
-  "story-reed-frog-3": { url: reedFrog3Url, gain: 0.11 },
 } satisfies Record<string, SoundFile>;

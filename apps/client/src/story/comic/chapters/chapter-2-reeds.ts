@@ -60,10 +60,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         backdrop: "shallows-seedlings",
         width: 1,
         ms: 4200,
-        cues: [
-          { at: 100, cue: "reeds" },
-          { at: 800, cue: "snore", volume: 0.45 },
-        ],
+        cues: [{ at: 800, cue: "snore", semitones: -4 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: -4, y: -6, zoom: 1.2 },
@@ -119,10 +116,6 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         backdrop: "shallows-seedlings",
         width: 1,
         ms: 5200,
-        cues: [
-          { at: 100, cue: "reeds" },
-          { at: 1500, cue: "snore", volume: 0.35 },
-        ],
         camera: {
           from: { x: 0, y: -4, zoom: 1.16 },
           to: { x: 0, y: -1, zoom: 1.1 },
@@ -170,7 +163,6 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         backdrop: "shallows-seedlings",
         width: 1,
         ms: 4400,
-        cues: [{ at: 100, cue: "reeds" }],
         camera: {
           from: { x: 0, y: -4, zoom: 1.16 },
           to: { x: 0, y: -1, zoom: 1.1 },
@@ -221,10 +213,6 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         backdrop: "shallows-seedlings",
         width: 1,
         ms: 4400,
-        cues: [
-          { at: 200, cue: "reeds", volume: 0.8 },
-          { at: 2600, cue: "snore", volume: 0.35 },
-        ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: -6, y: -3, zoom: 1.14 },
@@ -267,7 +255,6 @@ export const CHAPTER_2_CAME = chapter2("came", { after: "c2-s1" }, [
         backdrop: "shallows-seedlings",
         width: 1,
         ms: 3800,
-        cues: [{ at: 100, cue: "reeds" }],
         camera: {
           from: { x: 0, y: -1, zoom: 1.1 },
           to: { x: 0, y: -2, zoom: 1.12 },

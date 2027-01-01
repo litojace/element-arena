@@ -10,15 +10,6 @@ export const CHAPTER_4_SHEETS = {
     previously: {
       silent: "A memory: only its words are heard.",
     },
-    "thats-skye": {
-      cues: [
-        {
-          at: 100,
-          cue: "sitDown",
-          volume: 0.7,
-        },
-      ],
-    },
     "last-word": {
       soft: 0.5,
     },
@@ -26,20 +17,6 @@ export const CHAPTER_4_SHEETS = {
   "ch4.bridge": {
     "didnt-see": {
       soft: 0.7,
-    },
-    home: {
-      cues: [
-        {
-          at: 150,
-          cue: "stepPlanks",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 3,
-            every: 320,
-          },
-        },
-      ],
     },
     "sit-still": {
       soft: 0.6,
@@ -64,15 +41,6 @@ export const CHAPTER_4_SHEETS = {
     },
     "it-hid": {
       silent: "What hid is still out there: nothing covers the line.",
-    },
-    "smelled-mochi": {
-      cues: [
-        {
-          at: 750,
-          cue: "touchDown",
-          volume: 0.8,
-        },
-      ],
     },
   },
   "ch4.evening": {

@@ -1,6 +1,7 @@
 import { STAR_SOUNDS } from "./files/stars";
 import { STORY_BED_SOUNDS } from "./files/story-beds";
 import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
+import { STORY_QUAKE_SOUNDS } from "./files/story-quakes";
 import { STORY_COILWORKS_SOUNDS } from "./files/story-coilworks";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
 import { STORY_FINALE_SOUNDS } from "./files/story-finale";
@@ -32,6 +33,7 @@ import type { CueId } from "../sfx-recipes";
 const ALL = {
   ...STORY_COMIC_SOUNDS,
   ...STORY_CHAPTER_1_SOUNDS,
+  ...STORY_QUAKE_SOUNDS,
   ...STAR_SOUNDS,
   ...STORY_SHALLOWS_SOUNDS,
   ...STORY_NOTE_SOUNDS,
@@ -58,6 +60,7 @@ export const SOUND_SETS = [
   STORY_PROMENADE_SOUNDS,
   STORY_PEAKS_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,
+  STORY_QUAKE_SOUNDS,
   STORY_FOLEY_SOUNDS,
   STORY_BED_SOUNDS,
   STORY_COILWORKS_SOUNDS,

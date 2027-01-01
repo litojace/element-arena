@@ -1,5 +1,5 @@
 /**
- * Stonewool Vale by day (chapter 1; painted by scenery/paint/vale.ts):
+ * Stonewool Vale by day (chapter 1; scripts/comic-blender/trails_end):
  *
  * - far: the morning sky, the far range, the red mesas with their amber
  *   seams, the Coliseum small on the horizon with its gate shut; over it
@@ -65,7 +65,7 @@ export const VALE_BACKDROPS = {
         ...SKY,
         {
           picture: "vale-gates-lit",
-          box: { x: 1816, y: 384, w: 220, h: 170 },
+          box: { x: 1822, y: 340, w: 240, h: 190 },
         },
       ],
       mid: [{ picture: "vale-mid" }],
