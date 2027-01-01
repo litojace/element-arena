@@ -262,7 +262,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               ...bramble,
               mood: "normal",
               moods: [{ at: 2300, mood: "hurt" }],
-              spot: { x: 46, bottom: 13, height: 38.5 },
+              spot: { x: 48, bottom: 13, height: 38.5 },
             },
             {
               who: "you",
