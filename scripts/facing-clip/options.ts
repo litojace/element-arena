@@ -9,10 +9,11 @@ const env = process.env,
  * the attack held. run: the same, and you attack nobody. flee: you run from a
  * foe and tap the attack, or hold it (TAP=0). cast: you run and cast your
  * skills and ultimate in turn. circle: you go round a foe, the attack held.
- * parade: all walk left and attack to the right, and you watch.
+ * parade: all walk left and attack to the right, and you watch. posed: one at a
+ * time does what the page's `__does` says, and you watch.
  */
 export type Who =
-  "bots" | "person" | "run" | "flee" | "cast" | "circle" | "parade";
+  "bots" | "person" | "run" | "flee" | "cast" | "circle" | "parade" | "posed";
 
 export const FPS = Number(env.FPS ?? 30);
 export const VIEW = { width: 844, height: 390 };

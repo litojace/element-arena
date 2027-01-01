@@ -144,6 +144,9 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
+  /** How far all of it leans, radians: its tail stays on the ground (a story
+   *  comic; the First Tussle's bump). */
+  lean?: number;
   /** Side on, its arms hang: what it holds points at the ground, not ahead
    *  (a story comic's close-up). */
   armsLow?: boolean;
