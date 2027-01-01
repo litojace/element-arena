@@ -14,3 +14,4 @@ SKIED = {name: None for name in AIR}
 AIR |= {"bolts": _UNDER, "bolts_near": _UNDER}   # alone: no sky behind them
 SETTLE = {}
 UPRIGHT = tuple(AIR)
+SOFT_RIM = True

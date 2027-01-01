@@ -4,8 +4,16 @@ colors are the trail map's (trail-blender/coilworks) and the comic's
 (scenery/paint/coilworks-sky.ts)."""
 from dataclasses import replace
 
-from hour import HORIZON, Hour, airs
+import hour
+from hour import HORIZON, Hour
 from paint import Sky
+
+
+def airs(haze, most, **tint):
+    """An hour's airs (hour.py) for a town of rails, plates and walls: the
+    brush keeps to their lines."""
+    return hour.airs(haze, most, wander=0.0, **tint)
+
 
 # The ground's own light: cool, from high on the left, as in every place here.
 _MOON = ((0.52, 0.52, -0.72), 1.25, "#c6cdf2", 0.05)
@@ -36,6 +44,6 @@ _NEAR, _FAR = airs("#e9b9ae", 0.34, lift="#150a18", warm="#fff2e2", sun=(0.12, 0
 DAWN = Hour(
     sky=Sky(colours=("#aba3d6", "#c3aed6", "#dfb8cb", "#f2c0b6", "#ffd0a4"), bottom=HORIZON + 10, glow="#ffe6b4", glow_at=(3500, 470, 1100),
             cloud=("#a892ba", "#cfa3b8", "#ffe2b8"), veil="#f0b99c", stars=0),
-    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#a9a4e0", 0.62), sun=((-0.86, 0.10, -0.40), 3.4, "#ffcf98", 0.05))
+    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, wander=1.0, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#a9a4e0", 0.62), sun=((-0.86, 0.10, -0.40), 3.4, "#ffcf98", 0.05))
 
 WEST_LIGHT, EAST_LIGHT = "#6f9cff", "#ffc04e"

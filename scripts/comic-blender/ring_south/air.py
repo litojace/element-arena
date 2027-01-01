@@ -5,3 +5,4 @@ SKY = DAWN.sky
 AIR = {"far": DAWN.far, "deck": DAWN.near, "deck_close": DAWN.near}
 SETTLE = {}
 UPRIGHT = ("far",)
+SOFT_RIM = True
