@@ -39,7 +39,7 @@ _NEAR, _FAR = airs("#e8a884", 0.40, lift="#1a0c18", warm="#fff0dc", sun=(0.10, 0
 EVENING = Hour(
     sky=Sky(colours=("#5d6fae", "#8f82b6", "#cf929e", "#f2ac80", "#ffcf7c", "#ffe6a4"), bottom=HORIZON + 10, glow="#ffeab2", glow_at=(*EVENING_SUN, 560),
             cloud=("#a883a8", "#e3a196", "#ffe6bd"), veil="#e8b094", stars=0),
-    near=_NEAR, far=replace(_FAR, most=0.55), fill=("#d8c8c2", 1.05), sun=((0.066, -0.92, -0.34), 7.5, "#ffb868", 0.04), lit=True)
+    near=_NEAR, far=replace(_FAR, most=0.55), fill=("#d0c2cc", 0.70), sun=((0.066, -0.92, -0.25), 44, "#ffb868", 0.04), lit=True)
 
 # The morning after, looking south: the sun low on the right, every shade
 # falls to the left.
@@ -47,6 +47,6 @@ _NEAR, _FAR = airs("#e9b9ae", 0.34, lift="#150a18", warm="#fff2e2", sun=(0.12, 0
 DAWN = Hour(
     sky=Sky(colours=("#aba3d6", "#c3aed6", "#dfb8cb", "#f2c0b6", "#ffd0a4"), bottom=HORIZON + 10, glow="#ffe6b4", glow_at=(3500, 470, 1100),
             cloud=("#a892ba", "#cfa3b8", "#ffe2b8"), veil="#f0b99c", stars=0),
-    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, wander=1.0, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#b6b6d0", 0.66), sun=((-0.86, 0.10, -0.40), 3.4, "#ffcf98", 0.05))
+    near=_NEAR, far=replace(_FAR, near=9.0, far=40.0, least=0.0, most=0.52, wander=1.0, sea=("#a78cc0", "#dba6bb", "#fff0cf")), fill=("#b6b6d0", 0.54), sun=((-0.86, 0.10, -0.50), 8, "#ffcf98", 0.05))
 
 WEST_LIGHT, EAST_LIGHT = "#6f9cff", "#ffc04e"

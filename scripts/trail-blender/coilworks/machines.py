@@ -8,29 +8,31 @@ from . import palette as P
 from .town import insulator
 
 
-def torus(s, r, thick, z, at=(0, 0), n=34):
+def torus(s, r, thick, z, at=(0, 0), n=34, round=10):  # noqa: A002
     """Closed at the back, its ends run past each other so that no gap shows."""
-    s.tube([(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z) for a in [TAU / 4 + i * TAU / n for i in range(-1, n + 2)]], thick, 10, about=(0, 0, 1))
+    s.tube([(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z) for a in [TAU / 4 + i * TAU / n for i in range(-1, n + 2)]], thick, round, about=(0, 0, 1))
 
 
-def coil(seed=0, core=False, live=True):
+def coil(seed=0, core=False, live=True, polished=False):
     """A great coil two units tall: plinth, porcelain, copper, a steel crown;
-    the ball on it shines while it is `live`."""
+    the ball on it shines while it is `live`. `polished`: for one seen close,
+    its crown and copper bright, and rounder."""
     s = Shape("coil", seed)
+    wire, metal, n = (P.copper_wire(), P.chrome(), 72) if polished else (P.copper(), P.steel(1), 34)
     s.use(P.steel(0)).box((0, 0, 0.13), (0.64, 0.50, 0.30), 0.02)
     s.use(P.steel(1)).box((0, 0, 0.29), (0.70, 0.56, 0.05), 0.012)
     P.hazard(s, -0.30, 0.30, -0.262, 0.03, 0.085, 0.10)
     insulator(s, 0, 0, 0.32, 0.17, 2, core)
     s.use(P.iron()).lathe([(0.20, 0.0), (0.20, 0.06), (0.17, 0.09)], 28, (0, 0, 0.64))
     s.use(P.copper(True)).lathe([(0.125, 0.70), (0.125, 1.64)], 28)
-    s.use(P.copper())
+    s.use(wire)
     for i in range(24):
-        torus(s, 0.133, 0.017, 0.725 + i * 0.038)
-    s.use(P.steel(1)).lathe([(0.05, 1.64), (0.16, 1.66), (0.16, 1.70), (0.05, 1.72)], 28)
-    torus(s, 0.23, 0.085, 1.78)
+        torus(s, 0.133, 0.017, 0.725 + i * 0.038, n=n)
+    s.use(metal).lathe([(0.05, 1.64), (0.16, 1.66), (0.16, 1.70), (0.05, 1.72)], 28)
+    torus(s, 0.23, 0.085, 1.78, n=n, round=28 if polished else 10)
     s.lathe([(0.24, 1.76), (0.24, 1.80)], 28)
     s.use(P.lit("#d8ecff", 1.1) if live else P.dark_glass()).ball((0, 0, 1.92), 0.055, n=3)
-    s.use(P.steel(1)).tube([(0, 0, 1.78), (0, 0, 1.88)], 0.03, 8)
+    s.use(metal).tube([(0, 0, 1.78), (0, 0, 1.88)], 0.03, 8)
     return s.mesh()
 
 

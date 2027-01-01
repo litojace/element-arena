@@ -8,7 +8,7 @@ from coilworks.town import town_house
 from kinds import THING
 from kit import Shape, hue
 
-RING = (1872, 386, 330, 46.0)
+RING = (1872, 378, 420, 46.0)
 AWAY = (40.0, 34.0)                  # the two rows they stand in, by turns
 FLOORS, ROOFS, WALLS = (1, 2, 1, 2, 1), ("gable", "vault", "flat", "gable", "vault", "spool"), ("slate", "plum", "teal", "rust")
 STREET = "#3a3b5e"

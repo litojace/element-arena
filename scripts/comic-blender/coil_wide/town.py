@@ -12,7 +12,7 @@ from lantern_yard.lamps import glow
 from . import yard
 from .views import PANEL
 
-RING = (2130, 362, 470, 53.0)
+RING = (2130, 322, 600, 53.0)
 # Rows of houses, from the rise's foot to the tram line: the row, how wide one is.
 ROWS = ((498, 62), (530, 76), (572, 94), (626, 118), (696, 146), (782, 182))
 FLOORS, WALLS = (1, 2, 2, 1, 3, 2), ("slate", "plum", "rust", "teal")

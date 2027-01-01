@@ -7,7 +7,7 @@ from kinds import THING
 
 from .views import PANEL
 
-UNIT, ROW, TALL = 236, 890, 440
+UNIT, ROW, TALL = 262, 890, 420
 
 
 def build(camera, look_only=False):

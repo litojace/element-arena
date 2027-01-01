@@ -2,6 +2,7 @@
 posts, pipes and crane beam, and a floor of worn plates."""
 import trailkit  # noqa: F401
 import kit
+from coil_town.decking import GAP, LONG_GAP, SEAM, SUNK
 from coilworks import palette as P
 from kinds import PAVING, THING
 from kit import Shape, hue
@@ -15,7 +16,7 @@ up = lambda row: PANEL.eye + (PANEL.horizon - row) * UNIT
 
 def plates():
     s = Shape("shed-floor", 1)
-    s.use(P.plain("#2b2d42")).box((0, 14, -0.10), (40, 24, 0.06), 0.0)       # what the joints show
+    s.use(P.plain(SEAM)).box((0, 14, -SUNK - 0.03), (40, 24, 0.06), 0.0)       # what the joints show
     y, j = 5.6, 0
     while y < WALL + 0.3:
         deep = 1.25
@@ -24,7 +25,7 @@ def plates():
             if abs(x) > y * 0.62 + 2.4:
                 continue
             s.use(hue(("#757d98", "#6c7490", "#7e86a2")[s.rnd.randrange(3)], second="#949cb6", rough=0.32, metal=0.25, mottle=0.22, grain=9, bump=0.2, worn=0.5, vary=0))
-            s.box((x, y + deep / 2, -0.03 + s.rnd.uniform(-0.003, 0.003)), (1.535, deep - 0.015, 0.06), 0.008)
+            s.box((x, y + deep / 2, -0.03 + s.rnd.uniform(-0.001, 0.001)), (1.55 - GAP, deep - LONG_GAP, 0.06), 0.004)
             s.use(P.steel(1))
             for u in (-1, 1):
                 for v in (-1, 1):

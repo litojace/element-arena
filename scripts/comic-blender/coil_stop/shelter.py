@@ -30,7 +30,7 @@ def roof(s):
 
 def back(s):
     y = DEEP / 2 - 0.03
-    s.use(hue("#27305a", second="#3a477c", rough=0.08, mottle=0.12, worn=0, vary=0)).box((0, y, 0.60), (W * 0.90, 0.014, 0.80), 0.004)
+    s.use(hue("#2b2f4c", second="#383e5f", rough=0.42, mottle=0.12, worn=0, vary=0)).box((0, y, 0.60), (W * 0.90, 0.014, 0.80), 0.004)
     s.use(P.iron())
     for x in (-0.33, 0.33):
         s.box((x, y - 0.012, 0.60), (0.034, 0.034, 0.82), 0.005)

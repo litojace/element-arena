@@ -10,6 +10,7 @@ from kit import Shape, hue
 from paved import courses
 
 SLABS = (("#6e7088", "#83859e"), ("#62647b", "#777990"), ("#7a7c95", "#9092aa"), ("#686a81", "#7e8098"))
+JOINT = ("#5a5d78", "#6c6f8a")     # near the slabs' own: a line, not a bar
 SETTS = ("#62647c", "#56586e", "#6e7088", "#5c5e74")
 
 DEEP = 1.15                 # a pool from front to back, of its width
@@ -17,7 +18,7 @@ LIES = 0.005                # how high: over the slabs' tops, no more
 
 
 def slabs(area, keep, seed=71, course=0.78, long=0.95):
-    flags.lay(area, course, long, seed, keep, SLABS)
+    flags.lay(area, course, long, seed, keep, SLABS, JOINT)
 
 
 def setts(x0, x1, y0, y1, seed=72):

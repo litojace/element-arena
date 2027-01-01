@@ -7,6 +7,9 @@ from kit import Shape, hue
 from paved import lengths
 
 COURSE, LONG = 0.95, 1.7
+# A seam: its width between plates end to end, and, seen so low, between courses; its floor lies just under them: a line, never a black slot.
+GAP, LONG_GAP, SUNK = 0.008, 0.024, 0.006
+SEAM = "#5d6684"
 WET, DRY = 0.36, 0.72       # how rough
 # Wet with rain, so lighter than a wall's: each plate's two tones.
 PLATES = (("#a2acc4", "#b8c2d6"), ("#949eb8", "#abb5cb"), ("#b2bbd0", "#c8d0e0"))
@@ -26,14 +29,14 @@ def lay(area, seed=91, keep=None, end=None, rough=WET):
     for j in range(count):
         y = y0 + (j + 0.5) * deep
         stop = end(y - deep / 2) if end else x1
-        s.use(P.plain("#2b2d42")).box(((x0 + stop) / 2, y, -0.06), (stop - x0, deep, 0.06), 0)      # what the joints show
+        s.use(P.plain(SEAM)).box(((x0 + stop) / 2, y, -SUNK - 0.03), (stop - x0, deep, 0.06), 0)      # what the joints show
         for a, b in lengths(s.rnd, x0, x1, LONG, (0.8, 1.25)):
             a, b = max(a, x0), min(b, stop)                   # sawn off at the deck's edge
             if b - a < 0.2:
                 continue
             if keep and not (keep(a, y) or keep(b, y)):
                 continue
-            s.use(plate(*s.rnd.choice(PLATES), rough)).box(((a + b) / 2, y, -0.02 + s.rnd.uniform(-0.002, 0.002)), (b - a - 0.016, deep - 0.016, 0.04), 0.008)
+            s.use(plate(*s.rnd.choice(PLATES), rough)).box(((a + b) / 2, y, -0.02 + s.rnd.uniform(-0.001, 0.001)), (b - a - GAP, deep - LONG_GAP, 0.04), 0.004)
             s.use(P.steel(1))
             for x in (a + 0.07, b - 0.07):
                 for v in (y - deep / 2 + 0.07, y + deep / 2 - 0.07):
