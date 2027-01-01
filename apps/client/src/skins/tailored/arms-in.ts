@@ -36,7 +36,7 @@ export function armsIn(
   const isRaised = arms === "raised",
     { front, side, reach, size } =
       "raised" in poses
-        ? { size: 1, ...poses.raised, reach: 0 }
+        ? { size: 1, ...poses.raised }
         : {
             front: UNDER_SHOULDER,
             side: [105, 126] as const,

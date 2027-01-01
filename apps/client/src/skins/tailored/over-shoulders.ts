@@ -194,15 +194,35 @@ export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
     "wayfarer",
   ],
 };
-const covered = new Set(
-  Object.entries(COVERED).flatMap(([id, skins]) =>
+/**
+ * From behind only: a collar, a sash or a pack that lies over the shoulders
+ * there, while in front the sleeve runs on into the bodice.
+ */
+export const COVERED_BEHIND: typeof COVERED = {
+  astrabun: ["hero-squad", "hon-viet", "sun-dynasty"],
+  auralynx: ["nova-vanguard"],
+  coilemur: ["grand-prix", "starlight-idol"],
+  pyranda: ["fireside-knit", "hon-viet", "sun-dynasty", "wayfarer"],
+  sunbara: ["hero-squad", "wayfarer"],
+  tidefin: ["sky-pirates"],
+  voltkit: ["starlight-idol"],
+};
+const costumesOf = (table: typeof COVERED) =>
+  Object.entries(table).flatMap(([id, skins]) =>
     skins.map((skin) => `${id}-${skin}`),
-  ),
-);
+  );
+const both = costumesOf(COVERED),
+  covered = {
+    down: new Set(both),
+    up: new Set([...both, ...costumesOf(COVERED_BEHIND)]),
+  };
 /** For a review: every costume at once as if it did, or did not. */
 let asIf: boolean | undefined;
 export const previewOverShoulders = (all: boolean | undefined) => {
   asIf = all;
 };
-export const liesOverShoulders = (skin: string | null | undefined) =>
-  !!skin && (asIf ?? covered.has(skin));
+/** Whether it does, from the front (`down`) or from behind (`up`). */
+export const liesOverShoulders = (
+  skin: string | null | undefined,
+  dir: "down" | "up",
+) => !!skin && (asIf ?? covered[dir].has(skin));

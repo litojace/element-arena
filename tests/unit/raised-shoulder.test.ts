@@ -15,6 +15,7 @@ import {
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   COVERED,
+  COVERED_BEHIND,
   liesOverShoulders,
 } from "../../apps/client/src/skins/tailored/over-shoulders";
 
@@ -28,12 +29,17 @@ const IDS = Object.keys(POLISHED) as CharacterId[];
 afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
 
 describe("the order of a raised arm and the torso", () => {
-  const order = (raised: typeof BOTH, skin?: string) => {
+  const order = (
+    raised: typeof BOTH,
+    skin?: string,
+    dir: "down" | "up" = "down",
+  ) => {
     useRedesign("voltkit", POLISHED.voltkit!);
     return raisedOverTorso(
       frontPartOrder("voltkit"),
       raised,
       (part) => part,
+      dir,
       skin,
     );
   };
@@ -55,19 +61,36 @@ describe("the order of a raised arm and the torso", () => {
     expect(cape.indexOf("armR")).toBeLessThan(cape.indexOf("body"));
     expect(kimono.indexOf("armR")).toBeGreaterThan(kimono.indexOf("body"));
   });
+  it("comes out from under a sash that lies there from behind alone", () => {
+    const [front, back] = (["down", "up"] as const).map((dir) =>
+      order(BOTH, "voltkit-starlight-idol", dir),
+    );
+    expect(front.indexOf("armR")).toBeGreaterThan(front.indexOf("body"));
+    expect(back.indexOf("armR")).toBeLessThan(back.indexOf("body"));
+  });
 });
 
 describe("costumes over the shoulders", () => {
   it("are all costumes of the game", () => {
-    const named = Object.entries(COVERED).flatMap(([id, skins]) =>
-      skins.map((skin) => `${id}-${skin}`),
+    const named = (table: typeof COVERED) =>
+      Object.entries(table).flatMap(([id, skins]) =>
+        skins.map((skin) => `${id}-${skin}`),
+      );
+    const both = named(COVERED),
+      behind = named(COVERED_BEHIND);
+    expect(both.length).toBeGreaterThan(100);
+    expect([...both, ...behind].filter((skin) => !(skin in SKIN_ART))).toEqual(
+      [],
     );
-    expect(named.length).toBeGreaterThan(100);
-    expect(named.filter((skin) => !(skin in SKIN_ART))).toEqual([]);
-    expect(named.every(liesOverShoulders)).toBe(true);
+    for (const skin of both)
+      expect(liesOverShoulders(skin, "down"), skin).toBe(true);
+    for (const skin of behind)
+      expect(liesOverShoulders(skin, "down"), skin).toBe(false);
+    for (const skin of [...both, ...behind])
+      expect(liesOverShoulders(skin, "up"), skin).toBe(true);
   });
   it("are none of a champion without one", () => {
-    expect(liesOverShoulders(null)).toBe(false);
+    expect(liesOverShoulders(null, "up")).toBe(false);
   });
 });
 

@@ -35,6 +35,8 @@ type Arm = "armL" | "armR";
 const ARMS: readonly Arm[] = ["armL", "armR"];
 /** A move held by the pose itself, not by a trigger. */
 const HELD = new Set<AnimationState>(["wave", "victory", "sit"]);
+/** Black from white, in RGB. */
+const FAR_APART = Math.hypot(255, 255, 255);
 const FPS = 60;
 const START = 5000;
 const CAST_MS = 700;
@@ -50,6 +52,11 @@ const HIDDEN = 70;
  *  arm, before and after its joint, on tracks beside its middle (rig units). */
 const ALONG = [-4, 6] as const,
   TRACKS = [-2, 0, 2] as const;
+
+/** How far round a raised arm's joint it may not be see-through (rig units), and
+ *  how wide a see-through place is at least: an edge is softer, but thin. */
+const ROUND_JOINT = 11,
+  SEE_THROUGH = 0.5;
 
 /** What is told of each arm in one frame. */
 export interface ArmFrame {
@@ -268,6 +275,49 @@ export function raisedArms(
               count++;
         return +(count / scale ** 2).toFixed(1);
       });
+    },
+    /**
+     * How much of each raised shoulder the background shows through, for each
+     * scene (square rig units): a root that fades out past the torso.
+     */
+    seeThrough() {
+      const { main } = game.scene.scenes[0].cameras;
+      const on = (color: string) => {
+        main.setBackgroundColor(color);
+        return pixels();
+      };
+      const told = scenes.map((_, i) => {
+        rigs.forEach((rig, j) => rig.setVisible(i === j));
+        const [black, white] = [on("#000000"), on("#ffffff")],
+          { width, height } = cell,
+          r = Math.max(2, Math.round(SEE_THROUGH * scale));
+        const shows = (x: number, y: number) => {
+          const through = apart(black, white, y * width + x) / FAR_APART;
+          return through > 0.1 && through < 0.9;
+        };
+        const { raised } = rigs[i] as unknown as Pick<ArmFrame, "raised">,
+          joints = ARMS.filter((arm) => raised[arm]).map((arm) =>
+            rigs[i]["images"].get(arm)!.getWorldTransformMatrix(),
+          );
+        let count = 0;
+        for (let y = r; y < height - r; y++)
+          for (let x = r; x < width - r; x++)
+            if (
+              joints.some(
+                ({ tx, ty }) =>
+                  Math.hypot(x - tx, y - ty) < ROUND_JOINT * scale,
+              ) &&
+              shows(x, y) &&
+              shows(x - r, y) &&
+              shows(x + r, y) &&
+              shows(x, y - r) &&
+              shows(x, y + r)
+            )
+              count++;
+        return +(count / scale ** 2).toFixed(1);
+      });
+      main.setBackgroundColor(background);
+      return told;
     },
     /** A picture of each in turn, side by side. */
     picture() {

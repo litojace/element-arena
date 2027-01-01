@@ -91,7 +91,7 @@ export function crewPicture(id: CharacterId, pose: Pose): string {
   // From the front a raised arm lies over the torso, if what it wears there
   // does not cover the shoulder (raisedOverTorso).
   const farOver =
-    facing === "down" && farLift !== 0 && !liesOverShoulders(look.skin);
+    facing === "down" && farLift !== 0 && !liesOverShoulders(look.skin, "down");
   const drawn = [
     farOver ? "" : arm("armL", farLift),
     layer(

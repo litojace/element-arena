@@ -219,7 +219,11 @@ class BentArm {
     // From the front a raised arm lies over the torso, whose line its open
     // shoulder leaves out, but for a costume's that covers the shoulder
     // (raisedOverTorso).
-    if (now.dir === "down" && drawing.isRaised && !liesOverShoulders(now.skin))
+    if (
+      now.dir === "down" &&
+      drawing.isRaised &&
+      !liesOverShoulders(now.skin, "down")
+    )
       this.order.seat(this.under.picture, now.posed.body);
     else this.order.seat(this.under.picture, own);
     lay(this.under.picture, 1);

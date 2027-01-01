@@ -876,6 +876,7 @@ export class FighterRig {
               atRest,
               this.raised,
               (part) => part,
+              dir,
               skinOfSuffix(this.suffix),
             )
       ).filter((part) => this.images.has(part));

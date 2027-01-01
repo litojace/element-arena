@@ -95,6 +95,7 @@ export function raisedOverTorso<Part>(
   order: readonly Part[],
   raised: Readonly<Record<"armL" | "armR", boolean>>,
   nameOf: (part: Part) => CreaturePart,
+  dir: "down" | "up",
   skin?: string | null,
 ): readonly Part[] {
   if (!raised.armL && !raised.armR) return order;
@@ -103,7 +104,7 @@ export function raisedOverTorso<Part>(
       return (name === "armL" || name === "armR") && raised[name];
     },
     up = order.filter(isUp),
-    under = liesOverShoulders(skin);
+    under = liesOverShoulders(skin, dir);
   return order
     .filter((part) => !isUp(part))
     .flatMap((part) =>
