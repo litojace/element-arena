@@ -59,6 +59,8 @@ export interface PoseOrder {
   crest?: number;
   /** Its crest is bent over double (ComicActor.crest). */
   crestBent?: boolean;
+  /** How far its head is bowed, degrees (ComicActor.nod). */
+  nod?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
@@ -139,6 +141,7 @@ export const poseKey = (p: PoseOrder) =>
     p.edged ? "edged" : "",
     p.crest ?? "",
     p.crestBent ? "bent" : "",
+    p.nod ? `nod${p.nod}` : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
     p.glasses

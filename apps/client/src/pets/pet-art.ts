@@ -15,8 +15,14 @@ import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
 export { colorNumber } from "./pet-colour";
 import { legendBox, legendPieces } from "./legend";
-import { mythicFormPieces, withFormPieces } from "./pet-mythic-forms";
 import {
+  mythicFormPieces,
+  withFormPieces,
+  type FormPieces,
+} from "./pet-mythic-forms";
+import {
+  type PetLegendPiece,
+  type PetMythicForm,
   PETS,
   PET_SKIN_BY_ID,
   type PetAccessory,
@@ -27,6 +33,15 @@ import {
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
 import { climberKit } from "./tiny-climber";
+import { keepForMoves } from "../pet-redesign/kept-parts";
+import type { KeptLayer } from "../pet-redesign/moves/kept";
+import { lookLayers } from "../pet-redesign/looks/look";
+import {
+  petDesign,
+  type MossClump,
+  type PetDesign,
+} from "../pet-redesign/registry";
+import { dress } from "../pet-redesign/worn/worn";
 import {
   bodyDefs,
   SHELL_CROWN,
@@ -167,11 +182,19 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   },
 };
 
+/** A species' anchors in a view, on the body it is drawn with. */
+const shapeOf = (species: PetSpecies, view: PetView): Shape => ({
+  ...SHAPES[species][view],
+  ...petDesign(species)?.shape?.[view],
+});
+
 /* ------------------------------------------------------------ the bodies */
 
 interface Paint {
   /** Painted on a Shellkin's shell (`ON_SHELL`), set once it's known. */
   onShell?: string;
+  /** For a canvas that draws its Mythical sprites live (FormPaint). */
+  live?: boolean;
   id: (name: string) => string;
   c: PetColors;
   line: string;
@@ -256,7 +279,10 @@ export type PetLayerName =
   | "eyes"
   | "top"
   | "accFront"
-  | "accTop";
+  | "accTop"
+  /** Of a 2.0 look alone: a hat on a joint of its own, and what a move keeps. */
+  | "hat"
+  | KeptLayer;
 type Layers = [PetLayerName, string][];
 
 /* ------------------------------------------------------------ accessories */
@@ -1652,10 +1678,10 @@ export function petKeepClear(skin: PetSkin, view: PetView) {
   const drop = PET_STAND_DROP[skin.species];
   const piece =
     skin.legend &&
-    legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
+    legendBox(skin.legend.piece, view, shapeOf(skin.species, view).head);
   const twigs =
     skin.accessory === "twig-fork"
-      ? firstNoteBoxes(SHAPES[skin.species][view].head)
+      ? firstNoteBoxes(shapeOf(skin.species, view).head)
       : [];
   for (const box of [piece, ...twigs])
     if (box) boxes.push({ ...box, y0: box.y0 + drop, y1: box.y1 + drop });
@@ -2099,7 +2125,8 @@ function mossCoat(p: Paint, view: PetView) {
     `<ellipse cx="${n1(x - 1.3)}" cy="${n1(y - 3.6)}" rx=".95" ry="1.7" transform="rotate(-55 ${n1(x)} ${n1(y - 3.2)})"/>` +
     `<ellipse cx="${n1(x + 1.2)}" cy="${n1(y - 3.6)}" rx=".85" ry="1.5" transform="rotate(55 ${n1(x)} ${n1(y - 3.2)})"/>` +
     `</g>`;
-  const at: Record<PetView, [number, number, number][]> = {
+  const at: Record<PetView, readonly MossClump[]> = petDesign("quillpup")
+    ?.moss ?? {
     front: [
       [44, 32, 4.6],
       [58.5, 32.5, 3.5],
@@ -2198,7 +2225,10 @@ const ON_TOP: Partial<
 > = {
   sproutling: {
     stars: (p, view) => ["top", leafStars(p, view)],
-    "leaf-coat": (p, view) => ["body", leafCoat(p, view)],
+    "leaf-coat": (p, view) => [
+      "body",
+      leafCoat(p, view, petDesign("sproutling")?.leafCoat),
+    ],
   },
   shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
   quillpup: {
@@ -2245,7 +2275,7 @@ function withClimberKit(
   species: PetSpecies,
   view: PetView,
 ): Layers {
-  const kit = climberKit(species, view);
+  const kit = climberKit(species, view, petDesign(species)?.climber);
   const behind = view === "back" || view === "back3q";
   const out: Layers = kit.back ? [["accBack", kit.back]] : [];
   // From behind a Quillpup's quills are over its hat, as they are its back.
@@ -2281,26 +2311,19 @@ export interface PetSvgOptions {
   view?: PetView;
 }
 
-/**
- * A skin's parts, back to front, and the gradients they paint with (ids
- * made unique by `scope`). `petSvg` puts them together; the Plaza paints
- * each on its own to move it (pets/pet-rig.ts).
- */
-export function petLayers(
-  skin: PetSkin,
-  scope: string,
-  view: PetView = "front",
-  /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
-  o: { live?: boolean } = {},
-) {
-  const c = skin.colors;
-  const id = (name: string) => `pet-${scope}-${name}`;
-  const line = dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
-  const ink = eyeInk(c);
-  const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
-  const shape = SHAPES[skin.species][view];
+/** A pet's parts with what its skin's fields put on them (accessory, motif, its
+ *  Legendary or Mythical pieces), back to front. */
+function fittedLayers(
+  p: Paint,
+  view: PetView,
+  design: PetDesign | undefined,
+): [PetLayerName, string][] {
+  const { skin } = p;
+  const shape = shapeOf(skin.species, view);
   const acc = skin.accessory;
-  const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
+  // Drawn for the body it is on, else version 1's piece at its anchors.
+  const worn = acc && design?.worn?.[acc]?.(p, view);
+  const drawn: AccParts = acc && !worn ? accessoryIn(p, acc, shape, view) : {};
   if (skin.species === "shellkin" && skin.motif)
     p.onShell = ON_SHELL[skin.motif]?.(p, view);
   // Shellkin's head is the smallest: what it wears on it is drawn larger.
@@ -2327,11 +2350,13 @@ export function petLayers(
       "flower-crown",
       "climbing-kit",
     ].includes(acc);
-  const parts: Layers =
-    skin.species === "sproutling"
+  const helmed = !!acc && HELMS.has(acc);
+  const parts: Layers = design
+    ? design.draw(p, view, { hat: hatted || helmed })
+    : skin.species === "sproutling"
       ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpupBody(p, view, !!acc && HELMS.has(acc))
+        ? quillpupBody(p, view, helmed)
         : shellkinBody(p, view);
   const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
   if (top) {
@@ -2403,24 +2428,68 @@ export function petLayers(
     layers.push(["accFront", front]);
   const ornament = hideTop ? undefined : scaled(drawn.top);
   if (ornament) layers.push(["accTop", ornament]);
-  const dressed =
-    acc === "climbing-kit"
+  const dressed = worn
+    ? dress(layers, worn)
+    : acc === "climbing-kit"
       ? withClimberKit(layers, skin.species, view)
       : layers;
   // A Legendary's own piece (pets/legend/), and a Mythical's own parts
   // (pet-mythic-forms.ts), on the layers they grow from.
+  const refit = (name: PetLegendPiece | PetMythicForm, own: FormPieces) =>
+    design?.refits?.[name]?.(p, view, own) ?? own;
   const pieced = skin.legend
     ? withFormPieces(
         dressed,
-        legendPieces(skin.legend.piece, p, view, shape.head),
+        refit(
+          skin.legend.piece,
+          legendPieces(skin.legend.piece, p, view, shape.head),
+        ),
       )
     : dressed;
-  const formed = skin.mythic
+  return skin.mythic
     ? withFormPieces(
         pieced,
-        mythicFormPieces(skin.mythic.form, { ...p, live: o.live }, view),
+        refit(skin.mythic.form, mythicFormPieces(skin.mythic.form, p, view)),
       )
     : pieced;
+}
+
+/**
+ * A skin's parts, back to front, and the gradients they paint with (ids
+ * made unique by `scope`). `petSvg` puts them together; the Plaza paints
+ * each on its own to move it (pets/pet-rig.ts).
+ */
+export function petLayers(
+  skin: PetSkin,
+  scope: string,
+  view: PetView = "front",
+  /** `live`: for a canvas drawing its Mythical sprites live (FormPaint). */
+  /** `moves`: with what it keeps for its moves (pet-redesign/moves/kept.ts), for a rig. */
+  o: { live?: boolean; moves?: boolean } = {},
+) {
+  const c = skin.colors;
+  const id = (name: string) => `pet-${scope}-${name}`;
+  const design = petDesign(skin.species);
+  const line =
+    design?.line(c) ?? dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
+  const ink = eyeInk(c);
+  const p: Paint = {
+    id,
+    c,
+    line,
+    skin,
+    ink: ink.pupil,
+    iris: ink.iris,
+    live: o.live,
+  };
+  // A look designed whole for the body it is on, else its fields' pieces.
+  const look = design?.looks?.[skin.id];
+  const dressed: [PetLayerName, string][] =
+    design && look
+      ? lookLayers(design, look, p, view)
+      : fittedLayers(p, view, design);
+  const formed: [PetLayerName, string][] =
+    design && o.moves ? keepForMoves(design, look, p, view, dressed) : dressed;
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -2430,7 +2499,7 @@ export function petLayers(
 <radialGradient id="${id("glass")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="${light(c.trim, 0.55)}"/><stop offset="1" stop-color="${mix(c.trim, "#2b6fa8", 0.45)}"/></radialGradient>
 <linearGradient id="${id("eye")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ink.pupil}"/><stop offset=".45" stop-color="${ink.pupil}"/><stop offset="1" stop-color="${ink.iris}"/></linearGradient>
 <radialGradient id="${id("pearl")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${mix(c.trim, "#d8cfe8", 0.5)}"/></radialGradient>
-${bodyDefs(c, id)}
+${bodyDefs(c, id)}${design?.defs(c, id) ?? ""}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
   // Its feet on the ground (y 92), whatever its drawing's own feet say.
@@ -2443,7 +2512,7 @@ ${bodyDefs(c, id)}
       return [
         name,
         drop ? `<g transform="translate(0 ${drop})">${lined}</g>` : lined,
-      ] as (typeof layers)[number];
+      ] as [PetLayerName, string];
     }),
   };
 }
@@ -2491,7 +2560,7 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
 };
 /** Its head's anchor in a view (drawing units: its crown's middle, and width). */
 export function petHead(species: PetSpecies, view: PetView) {
-  return SHAPES[species][view].head;
+  return shapeOf(species, view).head;
 }
 
 /**
@@ -2501,7 +2570,7 @@ export function petHead(species: PetSpecies, view: PetView) {
  */
 export function petFaceBox(species: PetSpecies, view: PetView) {
   if (view === "back" || view === "back3q") return null;
-  const e = SHAPES[species][view].eyes;
+  const e = shapeOf(species, view).eyes;
   const y = e.y + PET_STAND_DROP[species];
   return {
     x0: e.x - e.w / 2 - 8,
@@ -2517,11 +2586,12 @@ export function petFaceBox(species: PetSpecies, view: PetView) {
  * for the others, whose shadow each picture draws as always.
  */
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
+  const own = (petDesign("shellkin")?.shadow ?? SHELLKIN_SHADOW)[view];
   return skin.species === "shellkin"
     ? {
-        ...SHELLKIN_SHADOW[view],
+        ...own,
         /** Its half depth (art units). */
-        ry: (SHELLKIN_SHADOW[view].rx * 2) / SHELLKIN_SHADOW_ASPECT / 2,
+        ry: (own.rx * 2) / SHELLKIN_SHADOW_ASPECT / 2,
         front: SHELLKIN_SHADOW_FRONT,
       }
     : null;
