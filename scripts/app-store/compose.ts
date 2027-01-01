@@ -1417,7 +1417,7 @@ export const SUBJECTS: Shot[] = [
           z: 6,
         }),
         petActor(c, "pet-shellkin-classic", {
-          x: c.ipad ? 0.94 : 0.95,
+          x: c.ipad ? 0.952 : 0.95,
           y: 0.985,
           h: c.ipad ? 14 : 18,
           z: 6,

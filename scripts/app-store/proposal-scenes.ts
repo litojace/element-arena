@@ -2,7 +2,6 @@
 import { expect } from "@playwright/test";
 import {
   openHub,
-  openLobby,
   openRaidHall,
   settle,
 } from "../../tests/visual/helpers";
