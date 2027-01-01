@@ -120,6 +120,18 @@ describe("the fade of a still (comic-timing.ts fadeInStills)", () => {
     expect(both).toEqual([]);
   });
 
+  it("nobody in a lantern's light has one: the shadow they throw would stay", () => {
+    const fading = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap(({ actors }) =>
+          actors
+            .filter((a) => a.lamp !== undefined && fadeInStills(a))
+            .map((a) => `${c.id}/${p.id}: ${a.who}`),
+        ),
+      ),
+    );
+    expect(fading).toEqual([]);
+  });
   it("with Reduce motion a live figure shows by the same fade, and never blinks", () => {
     const still = (a: ComicActor, ms: number) =>
       actorFrame(a, ms, ms - 16, () => true, true).alpha;

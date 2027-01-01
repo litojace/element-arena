@@ -399,7 +399,7 @@ export class ComicStage {
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
     const shades = panel.actors.map((_, i) =>
-      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
+      shot.querySelector<HTMLCanvasElement>(`.sc-shade[data-actor="${i}"]`),
     );
     // Who stands in the scenery keeps its still (ComicActor.layer).
     const cast = panel.actors.flatMap((actor, i) => {
@@ -407,10 +407,7 @@ export class ComicStage {
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
       if (!painted) return [];
-      const shade = shades[i] ?? undefined;
-      const thrown =
-        shade?.querySelector<HTMLElement>(".sc-thrown") ?? undefined;
-      return [{ actor, order, painted, shade, thrown }];
+      return [{ actor, order, painted, shade: shades[i] ?? undefined }];
     });
     node.classList.remove("is-live", "is-resting");
     const { from, to } = cameraOf(panel);
