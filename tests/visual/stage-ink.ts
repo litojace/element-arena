@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { COMING_IN } from "../../scripts/effect-spread/measure";
 
 /**
  * Where the Shop's and the Wardrobe's stage has ink while an entrance or a
@@ -34,115 +35,179 @@ export interface StageInk {
 /** Watches from here on, whichever scene plays; `readInk` tells and starts
  *  anew. The first moments count only for the edges: the camera is on its way. */
 export const watchInk = (page: Page) =>
-  page.evaluate((seen) => {
-    const w = window as any,
-      fresh = () => ({
-        ink: { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 },
-        free: undefined as any,
-        cut: { left: 0, right: 0, top: 0, bottom: 0 } as any,
-        unit: [1e9, -1e9],
-        frames: 0,
-        wide: false,
-      });
-    w.__stageInk = fresh();
-    w.__freshInk = fresh;
-    const grow = (a: any, b: any) => {
-      a.left = Math.min(a.left, b.left);
-      a.top = Math.min(a.top, b.top);
-      a.right = Math.max(a.right, b.right);
-      a.bottom = Math.max(a.bottom, b.bottom);
-    };
-    /** The stage less its rows of buttons and words, where they show. */
-    const freeRoom = (stage: HTMLElement) => {
-      const { left, right, top, bottom } = stage.getBoundingClientRect(),
-        room = { left, right, top, bottom },
-        shown = (s: string) =>
-          [...stage.parentElement!.querySelectorAll<HTMLElement>(s)].filter(
-            (el) =>
-              el.offsetWidth &&
-              el.closest<HTMLElement>(".fit-stage > *")! &&
-              getComputedStyle(el.closest(".fit-stage > *")!).opacity !== "0",
-          );
-      for (const el of shown(".fit-plays .ui-btn"))
-        room.top = Math.max(room.top, el.getBoundingClientRect().bottom);
-      // (A Mythical's awakening stages stand in a rail on the right.)
-      if (innerHeight <= 500)
-        for (const el of shown(".has-tall-rail .fit-awaken .ui-btn"))
-          room.right = Math.min(room.right, el.getBoundingClientRect().left);
-      for (const el of shown(".fit-stage-info"))
-        room.bottom = Math.min(room.bottom, el.getBoundingClientRect().top);
-      return room;
-    };
-    const watch = () => {
-      requestAnimationFrame(watch);
-      const live = document.querySelector<HTMLElement>(
-          ".fit-room .shop-live-stage",
-        ),
-        canvas = live?.querySelector("canvas"),
-        phase = live?.closest<HTMLElement>(".fit-room")!.dataset.wideStage,
-        t = Number(live?.dataset.animationTime);
-      if (!live || !canvas?.width || phase === "closing") return;
-      if (live.dataset.previewAction === "idle" || !(t < 3400)) return;
-      const { width, height } = canvas,
-        { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
-      let left = width,
-        right = -1,
-        top = height,
-        bottom = -1;
-      for (let i = 3, p = 0; i < data.length; i += 4, p++)
-        if (data[i] > seen) {
-          const x = p % width,
-            y = (p / width) | 0;
-          if (x < left) left = x;
-          if (x > right) right = x;
-          if (y < top) top = y;
-          if (y > bottom) bottom = y;
-        }
-      if (right < 0) return;
-      const now = w.__stageInk;
-      // In its own stage the camera is on its way to a scene at first.
-      if (phase !== "open" && t < 350) return;
-      /** The longest run of ink on an edge, from pixel `from` in steps. */
-      const run = (from: number, step: number, length: number) => {
-        let most = 0,
-          now = 0;
-        for (let n = 0; n < length; n++) {
-          now = data[(from + n * step) * 4 + 3] > seen ? now + 1 : 0;
-          most = Math.max(most, now);
-        }
-        return most / length;
+  page.evaluate(
+    ({ seen, comingIn }) => {
+      const w = window as any,
+        fresh = () => ({
+          ink: { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 },
+          free: undefined as any,
+          cut: { left: 0, right: 0, top: 0, bottom: 0 } as any,
+          unit: [1e9, -1e9],
+          frames: 0,
+          wide: false,
+        });
+      w.__stageInk = fresh();
+      w.__freshInk = fresh;
+      const grow = (a: any, b: any) => {
+        a.left = Math.min(a.left, b.left);
+        a.top = Math.min(a.top, b.top);
+        a.right = Math.max(a.right, b.right);
+        a.bottom = Math.max(a.bottom, b.bottom);
       };
-      for (const [edge, from, step, length] of [
-        ["left", 0, width, height],
-        ["right", width - 1, width, height],
-        ["top", 0, 1, width],
-        ["bottom", (height - 1) * width, 1, width],
-      ] as const)
-        now.cut[edge] = Math.max(now.cut[edge], run(from, step, length));
-      if (t < 350) return;
-      const box = canvas.getBoundingClientRect(),
-        px = box.width / width,
-        light = live.querySelector(".stage-light")!,
-        unit =
-          live.offsetWidth /
-          Number(light.getAttribute("viewBox")!.split(" ")[2]);
-      grow(now.ink, {
-        left: box.left + left * px,
-        right: box.left + (right + 1) * px,
-        top: box.top + top * px,
-        bottom: box.top + (bottom + 1) * px,
-      });
-      grow(
-        now.ink,
-        light.querySelector(".stage-light-outer")!.getBoundingClientRect(),
-      );
-      now.free = freeRoom(live.closest<HTMLElement>(".fit-stage")!);
-      now.unit = [Math.min(now.unit[0], unit), Math.max(now.unit[1], unit)];
-      now.wide = phase === "open";
-      now.frames++;
-    };
-    watch();
-  }, SEEN);
+      /** The stage less its rows of buttons and words, where they show. */
+      const freeRoom = (stage: HTMLElement) => {
+        const { left, right, top, bottom } = stage.getBoundingClientRect(),
+          room = { left, right, top, bottom },
+          shown = (s: string) =>
+            [...stage.parentElement!.querySelectorAll<HTMLElement>(s)].filter(
+              (el) =>
+                el.offsetWidth &&
+                el.closest<HTMLElement>(".fit-stage > *")! &&
+                getComputedStyle(el.closest(".fit-stage > *")!).opacity !== "0",
+            );
+        for (const el of shown(".fit-plays .ui-btn"))
+          room.top = Math.max(room.top, el.getBoundingClientRect().bottom);
+        // (A Mythical's awakening stages stand in a rail on the right.)
+        if (innerHeight <= 500)
+          for (const el of shown(".has-tall-rail .fit-awaken .ui-btn"))
+            room.right = Math.min(room.right, el.getBoundingClientRect().left);
+        for (const el of shown(".fit-stage-info"))
+          room.bottom = Math.min(room.bottom, el.getBoundingClientRect().top);
+        return room;
+      };
+      /** Notes what shows on the stage now, and the room and size it has. */
+      const note = (live: HTMLElement, phase: string | undefined, ink: Box) => {
+        const now = w.__stageInk,
+          light = live.querySelector(".stage-light")!,
+          unit =
+            live.offsetWidth /
+            Number(light.getAttribute("viewBox")!.split(" ")[2]);
+        grow(now.ink, ink);
+        grow(
+          now.ink,
+          light.querySelector(".stage-light-outer")!.getBoundingClientRect(),
+        );
+        now.free = freeRoom(live.closest<HTMLElement>(".fit-stage")!);
+        now.unit = [Math.min(now.unit[0], unit), Math.max(now.unit[1], unit)];
+        now.wide = phase === "open";
+        now.frames++;
+      };
+      /** The box round the ink of a picture (its own pixels), and the longest
+       *  run of ink on each of its edges. */
+      const inkOf = (from: CanvasRenderingContext2D) => {
+        const { width, height } = from.canvas,
+          { data } = from.getImageData(0, 0, width, height);
+        let left = width,
+          right = -1,
+          top = height,
+          bottom = -1;
+        for (let i = 3, p = 0; i < data.length; i += 4, p++)
+          if (data[i] > seen) {
+            const x = p % width,
+              y = (p / width) | 0;
+            if (x < left) left = x;
+            if (x > right) right = x;
+            if (y < top) top = y;
+            if (y > bottom) bottom = y;
+          }
+        const run = (from: number, step: number, length: number) => {
+          let most = 0,
+            now = 0;
+          for (let n = 0; n < length; n++) {
+            now = data[(from + n * step) * 4 + 3] > seen ? now + 1 : 0;
+            most = Math.max(most, now);
+          }
+          return most / length;
+        };
+        return {
+          box: { left, right: right + 1, top, bottom: bottom + 1 },
+          cut: {
+            left: run(0, width, height),
+            right: run(width - 1, width, height),
+            top: run(0, 1, width),
+            bottom: run((height - 1) * width, 1, width),
+          },
+        };
+      };
+      /** Where `box` of a picture is on the screen, the picture shown at `at`. */
+      const onScreen = (box: Box, at: DOMRect, width: number): Box => {
+        const px = at.width / width;
+        return {
+          left: at.left + box.left * px,
+          right: at.left + box.right * px,
+          top: at.top + box.top * px,
+          bottom: at.top + box.bottom * px,
+        };
+      };
+      const noteCut = (cut: Record<string, number>) => {
+        for (const edge in cut)
+          w.__stageInk.cut[edge] = Math.max(w.__stageInk.cut[edge], cut[edge]);
+      };
+      /** Low's still picture: its layers, painted once to be read. */
+      const painted = new WeakSet<Element>();
+      const noteStill = async (live: HTMLElement, phase?: string) => {
+        const svg = live.querySelector<SVGSVGElement>(
+          ".shop-preview-fallback:not([hidden]) > svg",
+        );
+        if (!svg || painted.has(svg) || live.getAnimations().length) return;
+        const layers = [...svg.querySelectorAll("image")];
+        // (They are made a moment after the markup.)
+        if (!layers.length || layers.some((l) => !l.href.baseVal)) return;
+        painted.add(svg);
+        const at = svg.getBoundingClientRect(),
+          canvas = document.createElement("canvas"),
+          context = canvas.getContext("2d")!;
+        canvas.width = Math.round(at.width);
+        canvas.height = Math.round(at.height);
+        for (const layer of layers) {
+          const picture = new Image(),
+            { left, top, width, height } = layer.getBoundingClientRect();
+          picture.src = layer.href.baseVal;
+          await picture.decode();
+          context.drawImage(
+            picture,
+            left - at.left,
+            top - at.top,
+            width,
+            height,
+          );
+        }
+        const { box, cut } = inkOf(context);
+        noteCut(cut);
+        note(live, phase, onScreen(box, at, canvas.width));
+      };
+      const watch = () => {
+        requestAnimationFrame(watch);
+        const live = document.querySelector<HTMLElement>(
+            ".fit-room .shop-live-stage",
+          ),
+          canvas = live?.querySelector("canvas"),
+          phase = live?.closest<HTMLElement>(".fit-room")!.dataset.wideStage,
+          // Reduce motion holds one moment of the scene: its clock stands still.
+          calm = document.documentElement.dataset.motion === "reduced",
+          t = calm ? 1000 : Number(live?.dataset.animationTime);
+        if (!live || phase === "closing") return;
+        if (live.dataset.previewAction === "idle") return;
+        if (live.classList.contains("is-still"))
+          return void noteStill(live, phase);
+        if (!canvas?.width || !(t < 3400)) return;
+        // In its own stage the camera is on its way to a scene at first, and on
+        // any stage a thing that falls in comes over the edge.
+        if (t < (phase === "open" ? comingIn : 350)) return;
+        const { box, cut } = inkOf(canvas.getContext("2d")!);
+        if (box.right <= 0) return;
+        noteCut(cut);
+        if (t >= 350)
+          note(
+            live,
+            phase,
+            onScreen(box, canvas.getBoundingClientRect(), canvas.width),
+          );
+      };
+      watch();
+    },
+    { seen: SEEN, comingIn: COMING_IN * 1000 },
+  );
 
 /** What was seen since it was last read. */
 export const readInk = (page: Page): Promise<StageInk> =>

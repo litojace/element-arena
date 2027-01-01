@@ -29,6 +29,9 @@ const SIZES = [
   { width: 844, height: 390 },
   { width: 852, height: 393, island: true },
   { width: 1440, height: 900 },
+  // Low's and Reduce motion's one still moment.
+  { width: 844, height: 390, level: "low" },
+  { width: 844, height: 390, level: "calm" },
 ] as const;
 type Slot = "entrance" | "victory";
 
@@ -47,12 +50,18 @@ function extremes(ids: readonly string[]) {
   ]);
 }
 
-function problems(id: string, rest: number, seen: StageInk, touch: boolean) {
+function problems(
+  id: string,
+  rest: number,
+  seen: StageInk,
+  touch: boolean,
+  still: boolean,
+) {
   const { ink, free, unit, frames } = seen,
     cut = cutEdges(seen, LOOSE),
     least = LEAST_FIGHTER[touch ? "phone" : "desktop"],
     wrong: string[] = [];
-  if (frames < 10) return [`${id}: only ${frames} frames seen`];
+  if (frames < (still ? 1 : 10)) return [`${id}: only ${frames} frames seen`];
   const wide = free.right - free.left,
     tall = free.bottom - free.top,
     dx = (ink.left + ink.right - free.left - free.right) / 2,
@@ -66,7 +75,11 @@ function problems(id: string, rest: number, seen: StageInk, touch: boolean) {
     wrong.push(`${Math.round(ink.bottom - free.bottom)} px under the foot`);
   if (ink.top < free.top)
     wrong.push(`${Math.round(free.top - ink.top)} px over the top`);
-  if (Math.abs(dx) > wide * OFF_CENTER || Math.abs(dy) > tall * OFF_CENTER)
+  // (One moment of a scene isn't all of it: its middle is elsewhere.)
+  if (
+    !still &&
+    (Math.abs(dx) > wide * OFF_CENTER || Math.abs(dy) > tall * OFF_CENTER)
+  )
     wrong.push(`${Math.round(dx)}, ${Math.round(dy)} px off the middle`);
   if (unit[1] - unit[0] > 0.005 * unit[0])
     wrong.push(`the camera moved: ${unit}`);
@@ -95,8 +108,9 @@ const unitNow = (page: Page) =>
 for (const size of SIZES)
   for (const slot of ["entrance", "victory"] as Slot[]) {
     const touch = size.height <= 500,
-      all = "all" in size || !!process.env.SWEEP_ALL;
-    test.describe(`${size.width}×${size.height}`, () => {
+      level = "level" in size ? size.level : undefined,
+      all = "all" in size || (!level && !!process.env.SWEEP_ALL);
+    test.describe(`${size.width}×${size.height}${level ? ` ${level}` : ""}`, () => {
       test.use({
         viewport: { width: size.width, height: size.height },
         isMobile: touch,
@@ -130,12 +144,21 @@ for (const size of SIZES)
           raids: { cosmetics: items },
           loadout: {},
         } as never);
+        if (level === "calm")
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        if (level === "low")
+          await page.addInitScript(() =>
+            localStorage.setItem("ea-graphics", "low"),
+          );
         await openLobby(page);
         if ("island" in size)
           await setInsets(page, { top: 0, right: 59, bottom: 21, left: 59 });
         await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
         const live = page.locator(".fit-stage .shop-live-stage");
-        await expect(live).toHaveClass(/is-ready/, { timeout: 40_000 });
+        // (Low shows a still picture.)
+        await expect(live).toHaveClass(/is-ready|is-still/, {
+          timeout: 40_000,
+        });
         await settle(page);
         const rest = await unitNow(page),
           wrong: string[] = [];
@@ -152,7 +175,9 @@ for (const size of SIZES)
               Number(live.dataset.animationTime) > 3300
             );
           });
-          wrong.push(...problems(id, rest, await readInk(page), touch));
+          wrong.push(
+            ...problems(id, rest, await readInk(page), touch, !!level),
+          );
           await expect(page.locator(".fit-room")).not.toHaveAttribute(
             "data-wide-stage",
             /./,
@@ -173,7 +198,7 @@ for (const size of SIZES)
             if (!skins.includes(skin)) continue;
             await tap('[data-fit-slot="champion"]');
             await tap(`.fit-room [data-ui-item="${skin}"]`);
-            await expect(live).toHaveClass(/is-ready/);
+            await expect(live).toHaveClass(/is-ready|is-still/);
             await expect(live).not.toHaveAttribute("aria-busy", "true");
             await readInk(page);
             await tap(`[data-fit-play="${slot}"]`);
