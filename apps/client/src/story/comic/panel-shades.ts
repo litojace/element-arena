@@ -1,6 +1,6 @@
 /**
  * The shadows a dark place's one light throws from its cast (panel-lamp.ts;
- * the place's own are painted, scenery/paint/roots-shadows.ts): out from
+ * the place's own are a picture, backdrops/roots.ts `lamplit`): out from
  * the feet, away from the light, as strong as it burns (story-lamp.css).
  * Which way that is depends on the panel's shape, so each is aimed when the
  * panel has its size (comic-bubbles.ts keepFitted), and as its figure moves

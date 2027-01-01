@@ -1,6 +1,6 @@
 /**
- * The Roots, under the Raid Coliseum (the finale; painted by
- * scenery/paint/roots.ts): the hall round the Spire's foot, dark but for
+ * The Roots, under the Raid Coliseum (the finale; modeled by
+ * scripts/comic-blender/root_hall): the hall round the Spire's foot, dark but for
  * one light on its floor, which a panel turns down and up
  * (ComicPanel.lamp), and the shadows that light throws. One picture, three
  * shots:
@@ -13,12 +13,12 @@
  * `root-landing` is the hall as the seven Keepers come down into it: its roof
  * open, and Snoozaku's cloud, which is part of the place as its rider is.
  *
- * And the tunnel that leads there (scenery/paint/roots-tunnel.ts), by the
+ * And the tunnel that leads there (root_tunnel), by the
  * light the hunt carries: `root-tunnel`, the two old Echoes on their moss.
- * And its end (scenery/paint/roots-ridge.ts): `root-ridge`, the top of the
+ * And its end (root_ridge): `root-ridge`, the top of the
  * Long Root from the dark below it, the hunt's lamps behind them. And
- * `root-hollow` (roots-hollow.ts), where Fawnfare hides, seen close; and
- * `root-above` (roots-above.ts), the hall looked down on.
+ * `root-hollow` (root_hollow), where Fawnfare hides, seen close; and
+ * `root-above` (scenery/paint/roots-above.ts), the hall looked down on.
  */
 import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop, Floor } from "./backdrop";

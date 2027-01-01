@@ -4,15 +4,12 @@
  * (`<id>.ts`) and one line here (docs/story-comics.md). Never loaded by the
  * game: it shows the pictures.
  */
-import { ROOTS_SET } from "./roots";
 import { ROOTS_COURT_SET } from "./roots-court";
 import { ROOTS_ABOVE_SET } from "./roots-above";
-import { ROOTS_HOLLOW_SET } from "./roots-hollow";
-import { ROOTS_RIDGE_SET } from "./roots-ridge";
+import { ROOTS_FAR_LIGHT_SET } from "./roots-far-light";
 import { ROOTS_SEVEN_SET } from "./roots-seven";
-import { ROOTS_THEN_SET } from "./roots-then";
 import { ROOTS_THINGS_SET } from "./roots-things";
-import { ROOTS_TUNNEL_SET } from "./roots-tunnel";
+import { OLD_MOSS_SET } from "./old-moss";
 import type { ScenerySet } from "./scene-picture";
 import { HUM_SET } from "./hum-lights";
 import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
@@ -103,14 +100,11 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HOLLOW_SET,
   HUM_SET,
   WELL_SET,
-  ROOTS_SET,
   ROOTS_COURT_SET,
-  ROOTS_TUNNEL_SET,
-  ROOTS_RIDGE_SET,
+  OLD_MOSS_SET,
+  ROOTS_FAR_LIGHT_SET,
   ROOTS_ABOVE_SET,
-  ROOTS_HOLLOW_SET,
   ROOTS_SEVEN_SET,
-  ROOTS_THEN_SET,
   ROOTS_THINGS_SET,
   PLAZA_SET,
   DOZY_HEIGHTS_SET,
