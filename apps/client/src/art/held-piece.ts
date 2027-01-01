@@ -13,6 +13,8 @@ const HELD = {
 const HEADED = /<g data-held="head">/;
 /** Whether an arm's drawing holds a mallet (a costume may have swapped it). */
 export const holdsMallet = (arm: string) => HEADED.test(arm);
+/** Whether a drawing has a held piece of the champion's own in it. */
+export const holdsPiece = (svg: string) => svg.includes('<g data-held="');
 /** That drawing with the mallet put away: the arm alone, sleeve and all. */
 export const withoutHeld = (arm: string) => arm.replace(HELD.all, "");
 /** What a skin takes off of it, from a redesigned champion or today's. */
@@ -25,6 +27,16 @@ export const pieceTakenOff = (
     : redesigned
       ? weapon?.covered
       : undefined;
+/** The one held on that layer, taken off it; "" if none is there. */
+export function takeHeld<Part extends string>(
+  layers: Partial<Record<Part, string>>,
+  part: Part,
+) {
+  const layer = layers[part] ?? "",
+    [held = ""] = layer.match(HELD.all) ?? [];
+  if (held) layers[part] = layer.replace(HELD.all, "");
+  return held;
+}
 /** The layers without it, for a skin that hands its champion something else. */
 export function takeOffHeld<Part extends string>(
   layers: Record<Part, string>,
