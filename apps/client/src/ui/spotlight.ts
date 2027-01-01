@@ -42,6 +42,8 @@ export function placeBubble(
   view: { w: number; h: number },
   safe: Insets,
   avoid: Rect[] = [],
+  /** Kept clear too, where that covers no more of `avoid`. */
+  rather: Rect[] = [],
 ): { x: number; y: number; side: Side } {
   const minX = safe.left + EDGE,
     maxX = view.w - safe.right - EDGE - bubble.w,
@@ -89,18 +91,21 @@ export function placeBubble(
     return { side, x: clamp(at.x, minX, maxX), y: clamp(at.y, minY, maxY) };
   };
   if (high && below) return spotOf("below");
+  const covered = (rects: Rect[], at: { x: number; y: number }) =>
+    rects.reduce((sum, r) => sum + overlap(r, { ...at, ...bubble }), 0);
   const covers = (at: { x: number; y: number }) =>
-    avoid.reduce((sum, r) => sum + overlap(r, { ...at, ...bubble }), 0);
-  // Still on something: a little further along, if that clears it.
+    covered(avoid, at) * 1000 + covered(rather, at);
+  // Still on something: a little further along, where it covers the least.
   const slid = (side: Side) => {
     const at = spotOf(side),
       ways = side === "above" ? [-1] : side === "below" ? [1] : [1, -1];
+    let best = at;
     for (let by = 0; by <= SLIDE; by += SLIDE_STEP)
       for (const way of ways) {
         const y = clamp(at.y + way * by, minY, maxY);
-        if (!covers({ x: at.x, y })) return { ...at, y };
+        if (covers({ x: at.x, y }) < covers(best)) best = { ...at, y };
       }
-    return at;
+    return best;
   };
   // (Sorting keeps the order of equals: the most room first.)
   const [best] = (fits.length ? fits : sides.slice(0, 1))

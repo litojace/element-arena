@@ -179,10 +179,14 @@ export class GuideView {
       box = { w: words.offsetWidth, h: words.offsetHeight };
     // With no control to stand beside: under the bar, over the fighters.
     const at = ring
-      ? placeBubble(ring, box, view, safe, [
-          ...(this.shown?.avoid ?? []),
-          ...(paw && this.shown?.paw ? [paw] : []),
-        ])
+      ? placeBubble(
+          ring,
+          box,
+          view,
+          safe,
+          this.shown?.avoid,
+          paw && this.shown?.paw ? [paw] : [],
+        )
       : {
           x: (view.w - box.w) / 2,
           y: safe.top + view.h * TOP_LINE,
