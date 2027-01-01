@@ -144,6 +144,32 @@ export const coveredUp = (page: Page) =>
     return problems.join("; ");
   }, GAME);
 
+/** Keep the height of every line in each frame from now on, by its place
+ *  (beside a control, or under the bar). */
+export const watchWraps = (page: Page) =>
+  page.evaluate(() => {
+    const seen: Record<string, number[]> = ((window as any).__wraps = {});
+    const look = () => {
+      const guide = document.querySelector(".training-guide"),
+        line = guide?.querySelector<HTMLElement>(".tg-words p");
+      if (line?.textContent) {
+        const beside = guide!.classList.contains("has-target"),
+          at = (seen[`${line.textContent} (${beside ? "beside" : "bar"})`] ??=
+            []);
+        if (!at.includes(line.offsetHeight)) at.push(line.offsetHeight);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+/** The lines that took another number of rows while they showed or faded. */
+export const wrappedAnew = (page: Page) =>
+  page.evaluate(() =>
+    Object.entries((window as any).__wraps as Record<string, number[]>)
+      .filter(([, heights]) => heights.length > 1)
+      .map(([line, heights]) => `${line}: ${heights.join(", ")}`),
+  );
+
 /** What the room says of the lesson now. */
 export const lesson = (page: Page) =>
   page.evaluate(() => {

@@ -17,6 +17,8 @@ import {
   startTraining,
   untilStop,
   walkToTheSpot,
+  watchWraps,
+  wrappedAnew,
 } from "./training-play";
 
 /*
@@ -99,6 +101,7 @@ for (const size of PHONES)
     await expect(page.locator(".lobby-step").first()).toBeDisabled();
     await page.locator("#lobby-play").tap();
     await startTraining(page);
+    await watchWraps(page);
     await expectGuideOn(page, "#mobile-controls .joystick");
     await expect.poll(() => coveredUp(page)).toBe("");
     await snap(page, info, `training-${size.width}-${size.lang}-0`);
@@ -126,6 +129,7 @@ for (const size of PHONES)
     // The finish, Attack held to the last: lifting that finger presses
     // nothing of what has come up under it.
     await expect.poll(() => stepNow(page)).toBe(LAST);
+    expect(await wrappedAnew(page)).toEqual([]);
     await expect(page.locator(".training-guide.is-on")).toBeVisible();
     await expect.poll(() => coveredUp(page)).toBe("");
     await snap(page, info, `training-${size.width}-${size.lang}-${LAST}`);

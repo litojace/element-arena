@@ -82,6 +82,8 @@ export class GuideView {
     words.querySelector("p")!.innerHTML = scene.line;
     words.querySelector("small")!.innerHTML = scene.hint ?? "";
     this.part("paw").dataset.move = scene.paw ?? "";
+    // (Not by the dimming: a line that fades out would wrap anew.)
+    this.root.classList.toggle("is-slide", scene.paw === "slide");
     this.place();
   }
 

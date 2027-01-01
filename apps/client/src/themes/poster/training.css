@@ -161,15 +161,13 @@
   }
 }
 
-/* While time runs every button is in use: the line keeps to the middle. */
-:root[data-ui="poster"] .training-guide:not(.is-dim) .tg-words {
+/* Beside the joystick: clear of the skill buttons across the screen. */
+:root[data-ui="poster"] .training-guide.is-slide .tg-words {
   max-width: min(360px, 39vw);
 }
 /* With no control beside it, one or two lines under the bar: three reach
    the fighters' names. */
-:root[data-ui="poster"]
-  .training-guide:not(.is-dim):not(.has-target)
-  .tg-words {
+:root[data-ui="poster"] .training-guide:not(.has-target) .tg-words {
   max-width: min(560px, 74vw);
 }
 /* A sentence stays in one piece where it fits. */
