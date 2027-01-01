@@ -33,3 +33,9 @@ two falling layers of the comic's own.
 
 What is only light (lightning, live wires, the tram roof's power) stays the
 game's own, and so does the storm twins' shape in the clouds.
+
+**The tram is part of the street, not of the cast.** Its picture stands in the
+middle layer (`TRAM` in `chapter-7-tram.ts`), and the platform, with its lamps
+and its shelter, is drawn in front of it (`front` in `backdrops/coilworks.ts`).
+Its size comes from the wire: the wheels on the track's row, the pole's end on
+the wire's (`coil_stop/tram.py`, `RAIL` and `WIRE`). Move either and it follows.
