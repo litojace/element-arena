@@ -13,7 +13,7 @@ import type {
 } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import type { PictureTiming } from "../timed-picture";
-import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 
 /** The three of them on the roof of the idol's keep, looking over the water (16). */
 const LOOKING_EAST: ComicActor[] = [
@@ -149,8 +149,7 @@ export const NIGHT: ComicPage[] = [
           { at: 500, cue: "teaBell" },
           {
             at: 1000,
-            cue: "keeperNote",
-            semitones: KEEPER_NOTES.re,
+            cue: "givesRe",
           },
         ],
         camera: {
@@ -206,21 +205,17 @@ export const NIGHT: ComicPage[] = [
         cues: [
           {
             at: 300,
-            cue: "keeperNote",
-            semitones: KEEPER_NOTES.re,
+            cue: "givesRe",
             volume: 0.3,
           },
           {
             at: 1600,
-            cue: "mm",
-            semitones: -0.5,
-            cutAfter: 300,
+            cue: "fawnStarts",
             volume: HUM_IN_THE_DARK,
           },
           {
             at: 3400,
-            cue: "mm",
-            semitones: -0.15,
+            cue: "fawnStartsAgain",
             volume: HUM_IN_THE_DARK,
           },
         ],

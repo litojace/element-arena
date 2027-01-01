@@ -6,7 +6,6 @@
  * heard before; then the village, asking for quiet, and what an Echo is.
  */
 import type { Comic } from "../comic-types";
-import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_PLAN_A: Comic = {
   id: "ch1.planA",
@@ -293,7 +292,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           ms: 4600,
           cues: [
             { at: 1740, cue: "bonk" },
-            { at: 2150, cue: "keeperNote", semitones: KEEPER_NOTES.do },
+            { at: 2150, cue: "givesDo" },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },

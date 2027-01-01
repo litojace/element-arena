@@ -5,9 +5,21 @@
     "recipePhone": -27.2,
     "recipeFull": -30.1
   },
-  "story-mm": {
-    "phone": -7,
-    "full": -10.4,
+  "story-sprout-1": {
+    "phone": -7.2,
+    "full": -10.5,
+    "recipePhone": -45,
+    "recipeFull": -48.4
+  },
+  "story-sprout-2": {
+    "phone": -7.4,
+    "full": -10.6,
+    "recipePhone": -45,
+    "recipeFull": -48.4
+  },
+  "story-sprout-3": {
+    "phone": -6.2,
+    "full": -9.5,
     "recipePhone": -45,
     "recipeFull": -48.4
   }

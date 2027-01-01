@@ -142,7 +142,7 @@ export const CHAPTER_4_NEST: Comic = {
           width: 1,
           ms: 7000,
           cues: [
-            { at: 600, cue: "mm", volume: 0.5 },
+            { at: 600, cue: "fawnBehindTheNest", volume: 0.5 },
             { at: 2300, cue: "greatSnore" },
           ],
           camera: {
