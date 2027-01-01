@@ -22,11 +22,12 @@ async function readTo(page: Page, id: string) {
 }
 const toTheWave = (page: Page) => readTo(page, "the-wave");
 
-/** What is drawn on the panel's one wave now, and how much of it shows. */
+/** What is drawn on the panel's one wave now, and how much of it shows. (Not
+ *  the thin water at its foot, which is drawn once and only carried.) */
 const drawn = (page: Page) =>
   page.evaluate(() => {
     const node = document.querySelector<HTMLElement>(
-      ".sc-page.is-current .sc-water",
+      ".sc-page.is-current .sc-water:not(.is-ground)",
     )!;
     const canvas = node.querySelector("canvas")!;
     let shows = 1;

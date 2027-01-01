@@ -4,7 +4,7 @@ Every comic of chapters 1 to 7, the finale and the "previously" pages, read
 from their data (each panel's props, puffs and backdrop layers) on 1 Jan 2027.
 Seventeen of the panels below were also looked at as the game plays them,
 marked ●; the others are judged from the data and the pictures. Costs are
-estimates, measured against the one sheet made so far (29 drawings: 816 KB,
+estimates, measured against the one sheet made so far (29 drawings: 821 KB,
 21 MB decoded).
 
 - **A** the same treatment as the great wave: its own drawings.
@@ -15,11 +15,11 @@ estimates, measured against the one sheet made so far (29 drawings: 816 KB,
 
 | Where                                    | What                                    | Today                                           | Do  | How, and the cost                                                                            |
 | ---------------------------------------- | --------------------------------------- | ----------------------------------------------- | --- | -------------------------------------------------------------------------------------------- |
-| `ch2.wreck/the-wave` ●                   | the great wave                          | the sample                                      | A   | done: 816 KB, 21 MB                                                                          |
+| `ch2.wreck/the-wave` ●                   | the great wave                          | the sample                                      | A   | done: 821 KB, 21 MB                                                                          |
 | `ch2.slide/made-a-slide` ●               | a wave that freezes to ice              | slides in, then another picture takes its place | A   | done: the swell, held as it freezes; the ice modeled from the same wave                      |
-| `ch2.wreck/riding-it` ●                  | a wave carrying two Echoes              | slides in from the right                        | A   | done: the swell (252 KB, 8.5 MB, shared by these three)                                      |
-| `ch2.idol/my-waves` ●                    | two waves rise as a threat              | each grows upward from its foot                 | A   | done: the swell twice, one mirrored, with the dusk laid over it                              |
-| `ch2.idol/halt` ●                        | a column of water bursts up             | grows, then slides down                         | A   | done: one splash of 17 drawings, 374 KB, 7.5 MB                                              |
+| `ch2.wreck/riding-it` ●                  | a wave carrying two Echoes              | slides in from the right                        | A   | done: the swell (271 KB, 9.3 MB, shared by these three)                                      |
+| `ch2.idol/my-waves` ●                    | two waves rise as a threat              | each grows upward from its foot                 | A   | done: the swell twice, with the dusk laid over it                                            |
+| `ch2.idol/halt` ●                        | a column of water bursts up             | grows, then slides down                         | A   | done: one splash of 19 drawings, 394 KB, 8.6 MB                                              |
 | `ch2.ending/one-more-go` ●               | splash at the foot of a slide           | the same picture, small                         | A   | done: the same splash sheet                                                                  |
 | `ch2.opening/tidefin`                    | splash as Tidefin lands                 | grows, gone after half a second                 | A   | done: the same splash sheet                                                                  |
 | `ch2.opening/decree` ●                   | the sea comes in over the town          | a wide strip grows upward from its foot         | A   | done: 8 drawings in a loop, 343 KB, 11.5 MB                                                  |
