@@ -1,10 +1,11 @@
 /**
  * The Wish Wall on Candlewax Peaks' east side (chapter 6, panels 7 and 7a;
- * painted by scenery/paint/wish-wall.ts): by night, at first light, and the
+ * modeled in scripts/comic-blender): by night, at first light, and the
  * one turning into the other; and at dawn once more, its lanterns taken down
- * into the festival's kiosk (scenery/paint/festival-kiosk.ts).
+ * into the festival's kiosk.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { DAWN_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
 /** The bench, up to the foot of the Wall. */
 const FLOOR: Floor = {
@@ -34,7 +35,7 @@ const DAYBREAK = { at: 200, over: 1000 } as const;
 export const WISH_WALL_BACKDROPS = {
   "wish-wall-night": {
     layers: {
-      far: [{ picture: "wish-wall-night-far" }],
+      far: [{ picture: "wish-wall-night-far" }, NIGHT_CLOUDS],
       mid: [{ picture: "wish-wall-night" }],
     },
     ground: "painted",
@@ -43,7 +44,7 @@ export const WISH_WALL_BACKDROPS = {
   },
   "wish-wall-dawn": {
     layers: {
-      far: [{ picture: "wish-wall-dawn-far" }],
+      far: [{ picture: "wish-wall-dawn-far" }, DAWN_CLOUDS],
       mid: [{ picture: "wish-wall-dawn" }],
     },
     ground: "painted",
@@ -51,7 +52,7 @@ export const WISH_WALL_BACKDROPS = {
   },
   "wish-wall-cleared": {
     layers: {
-      far: [{ picture: "wish-wall-dawn-far" }],
+      far: [{ picture: "wish-wall-dawn-far" }, DAWN_CLOUDS],
       mid: [
         { picture: "wish-wall-bare" },
         { picture: "festival-kiosk", box: { x: 2060, y: 90, w: 900, h: 760 } },
@@ -64,7 +65,9 @@ export const WISH_WALL_BACKDROPS = {
     layers: {
       far: [
         { picture: "wish-wall-night-far" },
+        NIGHT_CLOUDS,
         { picture: "wish-wall-dawn-far", ...DAYBREAK },
+        { ...DAWN_CLOUDS, ...DAYBREAK },
       ],
       mid: [
         { picture: "wish-wall-night" },
