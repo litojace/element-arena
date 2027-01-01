@@ -936,3 +936,12 @@ Sound not listened to.
 - **Scene 7: yes for the picture.** Pyranda's far foot now ends higher than the near one in 40 and 41, the line of the tail between them as it was, the shadow under both soles, no jump at the cut (3.80–3.83). Only 0.00–6.23 differs; from 42 on nothing. Faces, box, flame and Mossloth at every eighth picture: the same. The 1 px at ears and flames can't be seen at 2x. `one_picture.py`: 7.033 as in the approved take.
 
 **Scene 12 again (`36bdd1a1e`): yes for the picture, nothing open.** The box stands a little farther right; at the three widest breaths (5.5, 8.7, 10.3) clear marble stays between the ear and the box. The bottom ends above the front edge's line, the bow stays clear of the paper box in 63, too. Against the last take only the box and its shadow differ; `one_picture.py`: no find. For 9, 10 and 11: the very same place.
+
+## Scenes 11 and 9 with the box in its new place (Dec 31, PT; `e0b88f4a8`): 11 yes, 9 one must
+
+Beside their approved takes. Sound not listened to.
+
+- **Scene 11: yes for the picture, nothing open.** In 59 the word and the dust go with the box, a finger's breadth to the right, clear of all eyes. In 60 and 61 the box is whole on the marble, Mossloth's ear clearly over it, the chalk 8 free; the light comes on as before. Nothing else differs (6.20–8.70 and 9.60–13.27); `one_picture.py`: no find.
+- **Scene 9, must, 50 and 51, clip 6.43 to 8.67: Pyranda's paws are now IN FRONT of the box.** In the approved take the box covers them: one sees them come out from under it. Now they lie over its lower edge from the first picture (6.43–6.80), and in 51 they slide across its front as it comes down (8.47–8.67): at 8.57–8.67 two paws without arms lie on "to the last door" and on the foot of the 9. At 8.70, in the turn, the right order is back. Order as approved: box before the paws, 6.43–8.67.
+- **Scene 9, the box's shadow while it is lifted (shot 51, 0.60–0.85; clip 9.07–9.32): yes.** It stays on the floor under the box, and fades behind Pyranda from 9.13 to 9.23 as the box comes over the bench. Before, it was gone in one picture (9.07 to 9.10); that fault of our shadow list is mended.
+- **Scene 9, 9.4–10.53:** the box ends above the front edge's line; ear, bag and tail as approved. `one_picture.py`: only the finds of the approved take (10.667, 11.133).
