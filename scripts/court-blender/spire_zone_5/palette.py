@@ -6,7 +6,7 @@ from spire.palette import Palette
 P = Palette(
     slab="#bfa67c", slab_lit="#d2bb92", slab_dark="#a58c64", slab_warm="#c4a577",
     outer="#b0976f", outer_lit="#c4ab82",
-    trim="#cdb68c", trim_lit="#e0cca6",
+    trim="#c8b189", trim_lit="#dac7a2",
     joint="#6f5233", lip="#e6d3ae",
     seat="#6b4d33", seat_lit="#7d5d3f",
     rune="#ffd65c",

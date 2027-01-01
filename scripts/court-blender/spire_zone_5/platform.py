@@ -34,5 +34,5 @@ def marble(x, y, colour):
     return mix(colour, rgb(PALE), 0.26 * smooth(0.022, 0.0, np.abs(bent - 0.5)) * smooth(0.45, 0.65, noise(x, y, 260, 63, 2)))
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (1.0, 1.0, 1.0, 1.0, 1.0)), inlay=lambda x, y, colour: suns(x, y, marble(x, y, colour)))
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.94, 0.93, 0.88, 0.82)), inlay=lambda x, y, colour: suns(x, y, marble(x, y, colour)))
 lie = over_land(FLOOR, DEEP)

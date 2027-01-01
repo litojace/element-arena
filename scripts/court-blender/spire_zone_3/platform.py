@@ -42,5 +42,5 @@ def yard(x, y, colour):
     return lamplight(P, x, y, leaves(x, y, mossy(x, y, damp(x, y, colour, WET), MOSS)))
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.82, 0.74, 0.76, 0.80, 0.84)), inlay=yard)
+FLOOR = Floor(P, light=((110, 200, 360, 560, 700, 960), (0.70, 0.66, 0.68, 0.71, 0.76, 0.83)), inlay=yard)
 lie = over_land(FLOOR, DEEP)
