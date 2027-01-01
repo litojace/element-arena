@@ -129,13 +129,13 @@ it("gives each signed-in player one stable token, and none to a guest", async ()
   await expect(tokenOf(ids.guest)).rejects.toThrow(/Save your account/);
 });
 
-it("grants once: 10,000 coins, the frame, the aura and the title", async () => {
+it("grants once: 12,000 coins, the frame, the aura and the title", async () => {
   const before = await balance(ids.ana);
   const r = await grant(await tokenOf(ids.ana), "tx-ana-1");
   expect(r).toEqual({
     owned: true,
     duplicate: false,
-    balance: before + 10000,
+    balance: before + 12000,
   });
   expect(await owns(ids.ana)).toEqual({
     items: ["founder-aura", "founder-frame"],
@@ -148,7 +148,7 @@ it("grants once: 10,000 coins, the frame, the aura and the title", async () => {
       [ids.ana],
     )
   ).rows;
-  expect(ledger).toEqual([{ amount: 10000, reason: IAP_LEDGER.grant }]);
+  expect(ledger).toEqual([{ amount: 12000, reason: IAP_LEDGER.grant }]);
 });
 
 it("doesn't grant a resent receipt again", async () => {
@@ -188,7 +188,7 @@ it("a purchase carrying another account's token: never granted to the caller, an
   expect(await grant(eli, "tx-eli-1", { caller: ids.eli })).toEqual({
     owned: true,
     duplicate: false,
-    balance: 10000,
+    balance: 12000,
   });
   // Fay sends Eli's old transaction (Buy or Restore on her account).
   expect(await grant(eli, "tx-eli-1", { caller: ids.fay })).toEqual({
@@ -199,12 +199,12 @@ it("a purchase carrying another account's token: never granted to the caller, an
   });
   expect(await balance(ids.fay)).toBe(0);
   expect(await owns(ids.fay)).toEqual({ items: [], title: false });
-  expect(await balance(ids.eli)).toBe(10000);
+  expect(await balance(ids.eli)).toBe(12000);
   // Eli sending it again (a restore on his own account): as before.
   expect(await grant(eli, "tx-eli-1", { caller: ids.eli })).toEqual({
     owned: true,
     duplicate: true,
-    balance: 10000,
+    balance: 12000,
   });
 });
 
@@ -219,7 +219,7 @@ it("a new purchase sent while another account is signed in goes to its buyer, ne
     balance: 0,
     otherAccount: true,
   });
-  expect(await balance(ids.gus)).toBe(10000);
+  expect(await balance(ids.gus)).toBe(12000);
   expect(await owns(ids.gus)).toEqual({
     items: ["founder-aura", "founder-frame"],
     title: true,
@@ -230,12 +230,12 @@ it("a new purchase sent while another account is signed in goes to its buyer, ne
   expect(await grant(await tokenOf(ids.gus), "tx-gus-1")).toEqual({
     owned: true,
     duplicate: true,
-    balance: 10000,
+    balance: 12000,
   });
   // A refund still finds it and takes it back from Gus.
   expect(await revoke("tx-gus-1")).toMatchObject({
     found: true,
-    takenBack: 10000,
+    takenBack: 12000,
   });
   expect(await balance(ids.gus)).toBe(0);
   expect(await balance(ids.fay)).toBe(0);
@@ -254,7 +254,7 @@ it("refuses an unknown token and another product", async () => {
 it("a refund takes back the cosmetics and the coins, once", async () => {
   const token = await tokenOf(ids.ben);
   await grant(token, "tx-ben-1");
-  expect(await balance(ids.ben)).toBe(10000);
+  expect(await balance(ids.ben)).toBe(12000);
   // Ben wears the frame and the title.
   await owner();
   await db.exec(
@@ -265,7 +265,7 @@ it("a refund takes back the cosmetics and the coins, once", async () => {
   expect(await revoke("tx-ben-1")).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 10000,
+    takenBack: 12000,
     clawbackDue: 0,
   });
   expect(await balance(ids.ben)).toBe(0);
@@ -297,7 +297,7 @@ it("a refund after the coins are spent takes what is left and keeps the rest due
   );
   expect(await revoke("tx-cleo-1")).toMatchObject({
     takenBack: 1200,
-    clawbackDue: 8800,
+    clawbackDue: 10800,
   });
   expect(await balance(ids.cleo)).toBe(0);
   // After a refund the player can buy the pack again.
@@ -309,8 +309,8 @@ it("a refund after the coins are spent takes what is left and keeps the rest due
 
 it("a refund takes back what that purchase was granted, not today's amount", async () => {
   await grant(await tokenOf(ids.dana), "tx-dana-1");
-  expect(await balance(ids.dana)).toBe(10000);
-  // As if granted before the pack went from 6,000 to 10,000 coins (1 Jan).
+  expect(await balance(ids.dana)).toBe(12000);
+  // As if granted before the pack went from 6,000 to 12,000 coins (1 Jan).
   await owner();
   await db.exec(
     `update public.arena_iap_purchases set coins=6000 where transaction_id='tx-dana-1'`,
@@ -319,7 +319,7 @@ it("a refund takes back what that purchase was granted, not today's amount", asy
     takenBack: 6000,
     clawbackDue: 0,
   });
-  expect(await balance(ids.dana)).toBe(4000);
+  expect(await balance(ids.dana)).toBe(6000);
 });
 
 // Migration 20261224210000: Apple's notification can grant before the app's
@@ -335,7 +335,7 @@ it("tells a purchase's buyer once, whoever granted it, and nobody else", async (
   // A second purchase that granted nothing is no news.
   await grant(await tokenOf(ids.hal), "tx-hal-2");
   expect(await tell("tx-hal-2", ids.hal)).toBe(false);
-  expect(await balance(ids.hal)).toBe(10000);
+  expect(await balance(ids.hal)).toBe(12000);
 });
 
 it("has nothing to tell of a refunded purchase", async () => {

@@ -1,6 +1,6 @@
 /**
- * The thank-you for a buyer from before the Founder pack gave 10,000 coins
- * (FOUNDER_TOP_UP; docs/founder-pack.md, "From 6,000 to 10,000 coins"): the
+ * The thank-you for a buyer from before the Founder pack gave 12,000 coins
+ * (FOUNDER_TOP_UP; docs/founder-pack.md, "From 6,000 to 12,000 coins"): the
  * coins are in the wallet already, and this says so, once. The game server
  * knows who is owed one and who saw it, so it doesn't come again on another
  * phone. When it may come up: app/founder-gift-wiring.ts.

@@ -8,14 +8,14 @@ import {
 } from "../../packages/shared/src/founder-pack";
 import { openDatabase, signUp, type Player } from "./player-trail";
 
-// Migration 20270101130000: the Founder pack gives 10,000 coins, and a real
-// purchase that was granted 6,000 gets the other 4,000, once
-// (docs/founder-pack.md, "From 6,000 to 10,000 coins").
-const NEW = "supabase/migrations/20270101130000_founder_10000_coins.sql";
+// Migration 20270101130000: the Founder pack gives 12,000 coins, and a real
+// purchase that was granted 6,000 gets the other 6,000, once
+// (docs/founder-pack.md, "From 6,000 to 12,000 coins").
+const NEW = "supabase/migrations/20270101130000_founder_12000_coins.sql";
 /** The grant as it was in production until then: 6,000 coins. */
 const OLD = "supabase/migrations/20261218180000_founder_grant_caller.sql";
 const OLD_COINS = 6000;
-const TOP_UP = 4000;
+const TOP_UP = 6000;
 
 let db: PGlite;
 const ana: Player = { id: "a2a2a2a2-0000-4000-8000-00000000ac01", name: "Ana" };
@@ -116,36 +116,36 @@ beforeEach(async () => {
   await run(OLD);
 });
 
-it("the numbers are the owner's: 6,000 + 4,000 = 10,000", () => {
+it("the numbers are the owner's: 6,000 + 6,000 = 12,000", () => {
   expect(FOUNDER_TOP_UP).toEqual({ granted: OLD_COINS, coins: TOP_UP });
   expect(FOUNDER_PACK.coins).toBe(OLD_COINS + TOP_UP);
 });
 
-it("an old real purchase gets the 4,000, on the ledger and on the purchase", async () => {
+it("an old real purchase gets the other 6,000, on the ledger and on the purchase", async () => {
   await buy(ana, "tx-old");
   expect(await balance(ana)).toBe(6000);
   await run(NEW);
-  expect(await balance(ana)).toBe(10000);
+  expect(await balance(ana)).toBe(12000);
   expect(await ledger(ana)).toEqual([
     [IAP_LEDGER.grant, 6000, "apple:tx-old"],
-    [IAP_LEDGER.topUp, 4000, "apple:tx-old"],
+    [IAP_LEDGER.topUp, 6000, "apple:tx-old"],
   ]);
   expect(await purchase("tx-old")).toEqual({
-    coins: 10000,
-    topUp: 4000,
+    coins: 12000,
+    topUp: 6000,
     at: true,
   });
-  expect(await bought(ana)).toBe(10000);
+  expect(await bought(ana)).toBe(12000);
 });
 
-it("a new purchase gives 10,000 and no top-up, however often the migration runs", async () => {
+it("a new purchase gives 12,000 and no top-up, however often the migration runs", async () => {
   await run(NEW);
-  expect(await buy(ana, "tx-new")).toMatchObject({ balance: 10000 });
+  expect(await buy(ana, "tx-new")).toMatchObject({ balance: 12000 });
   await run(NEW);
   expect(await gift(ana)).toBe(0);
-  expect(await balance(ana)).toBe(10000);
+  expect(await balance(ana)).toBe(12000);
   expect(await purchase("tx-new")).toEqual({
-    coins: 10000,
+    coins: 12000,
     topUp: 0,
     at: false,
   });
@@ -157,7 +157,7 @@ it("run twice, and asked for again, it pays once", async () => {
   await run(NEW);
   await gift(ana);
   await owner("select public.arena_iap_founder_top_up() as r");
-  expect(await balance(ana)).toBe(10000);
+  expect(await balance(ana)).toBe(12000);
   expect(await ledger(ana)).toHaveLength(2);
 });
 
@@ -169,24 +169,24 @@ it("a sandbox purchase gets none", async () => {
   expect(await purchase("tx-test")).toMatchObject({ coins: 6000, topUp: 0 });
 });
 
-it("a purchase refunded before gets none, and the one bought after it gives 10,000", async () => {
+it("a purchase refunded before gets none, and the one bought after it gives 12,000", async () => {
   await buy(ana, "tx-old");
   await refund("tx-old");
   await run(NEW);
   expect(await gift(ana)).toBe(0);
   expect(await balance(ana)).toBe(0);
-  expect(await buy(ana, "tx-again")).toMatchObject({ balance: 10000 });
+  expect(await buy(ana, "tx-again")).toMatchObject({ balance: 12000 });
   expect(await gift(ana)).toBe(0);
 });
 
-it("refunded after the top-up: all 10,000 go back, never the earned coins", async () => {
+it("refunded after the top-up: all 12,000 go back, never the earned coins", async () => {
   await move(ana, 700);
   await buy(ana, "tx-old");
   await run(NEW);
   expect(await refund("tx-old")).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 10000,
+    takenBack: 12000,
     clawbackDue: 0,
   });
   expect(await balance(ana)).toBe(700);
@@ -202,7 +202,7 @@ it("refunded after the top-up was partly spent: takes what is left, records the 
   await move(ana, -7000);
   await move(ana, 250);
   expect(await refund("tx-old")).toMatchObject({
-    takenBack: 3000,
+    takenBack: 5000,
     clawbackDue: 7000,
   });
   expect(await balance(ana)).toBe(250);
@@ -216,7 +216,28 @@ it("a purchase still paid 6,000 while the migration ran is topped up when its pl
   await welcomed(ana, "tx-late");
   expect(await balance(ana)).toBe(6000);
   expect(await gift(ana)).toBe(TOP_UP);
-  expect(await balance(ana)).toBe(10000);
+  expect(await balance(ana)).toBe(12000);
+});
+
+it("a top-up on the ledger that the purchase doesn't show stops nobody, and pays nobody twice", async () => {
+  await buy(ana, "tx-odd");
+  await buy(ben, "tx-good");
+  await welcomed(ana, "tx-odd");
+  // Both are written at once, so this state needs a hand in the database.
+  await owner("select public.arena_grant($1,$2,$3,$4,current_date) r", [
+    ana.id,
+    TOP_UP,
+    IAP_LEDGER.topUp,
+    "apple:tx-odd",
+  ]);
+  const paid = await balance(ana);
+  await run(NEW);
+  expect(await balance(ben)).toBe(FOUNDER_PACK.coins);
+  expect(await balance(ana)).toBe(paid);
+  // Her next start is answered: no thank-you, no error.
+  expect(await gift(ana)).toBe(0);
+  expect(await balance(ana)).toBe(paid);
+  expect(await purchase("tx-odd")).toMatchObject({ coins: 6000, topUp: 0 });
 });
 
 it("the thank-you: for the buyer alone, until it was seen, then never again", async () => {
@@ -232,13 +253,13 @@ it("the thank-you: for the buyer alone, until it was seen, then never again", as
   expect(await gift(ana)).toBe(0);
   await run(NEW);
   expect(await gift(ana)).toBe(0);
-  expect(await balance(ana)).toBe(10000);
+  expect(await balance(ana)).toBe(12000);
 });
 
-it("a buyer not yet welcomed gets the one welcome, which says 10,000: no second thank-you", async () => {
+it("a buyer not yet welcomed gets the one welcome, which says 12,000: no second thank-you", async () => {
   await buy(ana, "tx-old");
   await run(NEW);
-  expect(await balance(ana)).toBe(10000);
+  expect(await balance(ana)).toBe(12000);
   expect(await gift(ana)).toBe(0);
   expect(await welcomed(ana, "tx-old")).toBe(true);
   expect(await gift(ana)).toBe(0);

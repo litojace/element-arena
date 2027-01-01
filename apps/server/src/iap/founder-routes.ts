@@ -29,7 +29,7 @@ import { refundDetails } from "./refund.js";
  *   or one left unfinished);
  * - POST /api/founder/google: a Play purchase token (the same);
  * - GET  /api/founder/gift, POST /api/founder/gift/seen: the thank-you of a
- *   buyer from before the pack gave 10,000 coins (FOUNDER_TOP_UP), whether
+ *   buyer from before the pack gave 12,000 coins (FOUNDER_TOP_UP), whether
  *   or not the pack is on sale now.
  * Apple's notifications about it come through notifications.ts.
  * The client finishes a store transaction only after a 200 here, so a

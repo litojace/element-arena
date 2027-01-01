@@ -87,16 +87,16 @@ countdown, no first-purchase bonus. `COIN_PACKS` in
 
 | Product id                          | US price |   Base |   Bonus |  Coins | Coins a dollar |
 | ----------------------------------- | -------: | -----: | ------: | -----: | -------------: |
-| `com.litojace.elementarena.coins.1` |    $1.99 |  1,800 |       – |  1,800 |            900 |
-| `com.litojace.elementarena.coins.2` |    $4.99 |  4,500 |    +300 |  4,800 |            960 |
-| `com.litojace.elementarena.coins.3` |    $9.99 |  9,000 |  +1,000 | 10,000 |          1,000 |
-| `com.litojace.elementarena.coins.4` |   $19.99 | 18,000 |  +5,000 | 23,000 |          1,150 |
-| `com.litojace.elementarena.coins.5` |   $49.99 | 45,000 | +21,000 | 66,000 |          1,320 |
+| `com.litojace.elementarena.coins.1` |    $1.99 |  2,200 |       – |  2,200 |          1,100 |
+| `com.litojace.elementarena.coins.2` |    $4.99 |  5,500 |    +300 |  5,800 |          1,160 |
+| `com.litojace.elementarena.coins.3` |    $9.99 | 11,000 |  +1,000 | 12,000 |          1,200 |
+| `com.litojace.elementarena.coins.4` |   $19.99 | 22,000 |  +6,000 | 28,000 |          1,400 |
+| `com.litojace.elementarena.coins.5` |   $49.99 | 55,000 | +25,000 | 80,000 |          1,600 |
 
-The base is what the same money buys at the smallest pack's rate, 900 coins a
+The base is what the same money buys at the smallest pack's rate, 1,100 coins a
 dollar on whole dollars; the bonus is what the bigger pack adds. It is always
 there, not a sale (`tests/unit/coin-packs.test.ts`). The owner set these
-amounts on 1 January 2027 (migration `20270101120000`), with $9.99 at 10,000
+amounts on 1 January 2027 (migration `20270101120000`), with $9.99 at 12,000
 coins like the Founder pack; the prices stayed. No pack had ever been on sale,
 so the product ids stayed too.
 

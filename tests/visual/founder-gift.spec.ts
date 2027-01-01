@@ -54,12 +54,12 @@ for (const { lang, width, height, island } of RUNS) {
       await expect(pack.locator(".reveal-heading")).toHaveText(
         MESSAGES[lang]["shop.founder.gift"],
       );
-      await expect(pack.locator(".reveal-line")).toContainText("10,000");
+      await expect(pack.locator(".reveal-line")).toContainText("12,000");
       await expect(pack.locator(".reveal-line")).toContainText("6,000");
       const card = pack.locator(".reveal-card");
       await expect(card).toHaveCount(1);
       await expect(card).toHaveClass(/is-flipped/);
-      await expect(card.locator(".reveal-name")).toContainText("4,000");
+      await expect(card.locator(".reveal-name")).toContainText("6,000");
       await page.waitForTimeout(1200);
       await settle(page);
 

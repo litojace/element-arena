@@ -25,38 +25,38 @@ export interface CoinPack {
    * 25 Dec 2026). */
   bonus: number;
 }
-/** The smallest pack: 1,800 coins for $1.99, so 900 a dollar. */
-export const COIN_BASE_RATE = 900;
+/** The smallest pack: 2,200 coins for $1.99, so 1,100 a dollar. */
+export const COIN_BASE_RATE = 1100;
 export const COIN_PACKS: readonly CoinPack[] = [
   {
     productId: "com.litojace.elementarena.coins.1",
-    coins: 1800,
-    base: 1800,
+    coins: 2200,
+    base: 2200,
     bonus: 0,
   },
   {
     productId: "com.litojace.elementarena.coins.2",
-    coins: 4800,
-    base: 4500,
+    coins: 5800,
+    base: 5500,
     bonus: 300,
   },
   {
     productId: "com.litojace.elementarena.coins.3",
-    coins: 10000,
-    base: 9000,
+    coins: 12000,
+    base: 11000,
     bonus: 1000,
   },
   {
     productId: "com.litojace.elementarena.coins.4",
-    coins: 23000,
-    base: 18000,
-    bonus: 5000,
+    coins: 28000,
+    base: 22000,
+    bonus: 6000,
   },
   {
     productId: "com.litojace.elementarena.coins.5",
-    coins: 66000,
-    base: 45000,
-    bonus: 21000,
+    coins: 80000,
+    base: 55000,
+    bonus: 25000,
   },
 ];
 export const isCoinPack = (productId: string) =>

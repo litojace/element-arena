@@ -28,10 +28,10 @@ it("says what the pack gives now, what theirs gave, and the coins that came", as
   expect(await m.askFounderGift("ana", api)).toBe(true);
   await m.showFounderGift("ana", api, "voltkit");
   expect(shown).toHaveLength(1);
-  expect(shown[0].line).toContain("10,000");
+  expect(shown[0].line).toContain("12,000");
   expect(shown[0].line).toContain("6,000");
   expect(shown[0].items.map((i) => [i.slot, i.name])).toEqual([
-    ["coins", "4,000 coins"],
+    ["coins", "6,000 coins"],
   ]);
   expect(FOUNDER_TOP_UP.granted + FOUNDER_TOP_UP.coins).toBe(
     FOUNDER_PACK.coins,

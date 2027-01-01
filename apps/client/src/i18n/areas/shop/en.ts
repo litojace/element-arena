@@ -1407,7 +1407,7 @@ export const shop = {
   "shop.founder.welcome": "Welcome, Founder!",
   "shop.founder.thanks":
     "Thanks for backing the game this early. Here's your loot!",
-  // Buyers from before it gave 10,000 coins (iap/founder-gift.ts).
+  // Buyers from before it gave 12,000 coins (iap/founder-gift.ts).
   "shop.founder.gift": "A thank-you, Founder!",
   "shop.founder.giftLine":
     "The Founder pack now gives {total} coins. Yours gave {before}, so here's the rest. Thanks for backing the game this early!",

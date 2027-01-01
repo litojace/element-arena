@@ -41,7 +41,7 @@ function deps(duplicate: boolean) {
   const api = vi.fn(async (path: string) =>
     path === FOUNDER_STATUS_PATH
       ? { enabled: true, owned: false, canBuy: true, accountToken: token }
-      : { owned: true, duplicate, balance: 10000 },
+      : { owned: true, duplicate, balance: 12000 },
   );
   return { api, granted, celebrate };
 }
@@ -73,7 +73,7 @@ describe("the Founder pack's thank-you", () => {
       // it, the card says the pack is in.
       expect(m.founderState().note).toBe(
         duplicate
-          ? "Founder pack unlocked! [coins]10,000 coins[/coins] just landed."
+          ? "Founder pack unlocked! [coins]12,000 coins[/coins] just landed."
           : "",
       );
       // Either way the store's transaction is finished.

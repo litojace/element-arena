@@ -1282,7 +1282,7 @@ const lines: Lines<typeof shop> = {
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "欢迎你，创始元老！",
   "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",
-  // Buyers from before it gave 10,000 coins (iap/founder-gift.ts).
+  // Buyers from before it gave 12,000 coins (iap/founder-gift.ts).
   "shop.founder.gift": "一份小小的谢礼！",
   "shop.founder.giftLine":
     "创始礼包现在有 {total} 金币。你买的时候是 {before} 金币，剩下的这就补给你。谢谢你这么早就来支持游戏！",

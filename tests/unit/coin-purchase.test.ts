@@ -143,7 +143,7 @@ describe("buying one", () => {
     expect(d.api).toHaveBeenLastCalledWith(`${COIN_PACKS_API}/apple`, {
       jws: "header.payload.signature",
     });
-    expect(order).toEqual(["server", "finish", "landed 1800"]);
+    expect(order).toEqual(["server", "finish", "landed 2200"]);
     expect(d.credited).toHaveBeenCalledTimes(1);
     expect(m.coinPacksState()).toMatchObject({ busy: null, note: "" });
   });

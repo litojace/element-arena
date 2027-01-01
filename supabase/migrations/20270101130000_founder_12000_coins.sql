@@ -1,21 +1,23 @@
--- The Founder pack gives 10,000 coins, up from 6,000, at the same price
--- (owner, 1 Jan 2027; docs/founder-pack.md, "From 6,000 to 10,000 coins").
--- Everybody who bought it for real money at 6,000 gets the other 4,000, once.
+-- The Founder pack gives 12,000 coins, up from 6,000, at the same price
+-- (owner, 1 Jan 2027; docs/founder-pack.md, "From 6,000 to 12,000 coins").
+-- Everybody who bought it for real money at 6,000 gets the other 6,000, once.
 -- Safe to run again: it pays nobody twice.
 --
 -- 1. The grant: the same function as 20261218180000_founder_grant_caller
---    with `coins integer = 10000` (FOUNDER_PACK.coins in
+--    with `coins integer = 12000` (FOUNDER_PACK.coins in
 --    packages/shared/src/founder-pack.ts; tests/unit/founder-pack.test.ts
 --    fails if the two differ). Its answer keeps its shape, so a game server
 --    and an app from before this go on reading it.
 -- 2. The top-up (arena_iap_founder_top_up): a purchase that is granted, in
---    Production, not refunded and was paid 6,000 gets 4,000 more, on the
+--    Production, not refunded and was paid 6,000 gets 6,000 more, on the
 --    ledger ('iap-founder-topup', the purchase's own ref) and on the
---    purchase: `coins` becomes all it was paid, 10,000, which is what
+--    purchase: `coins` becomes all it was paid, 12,000, which is what
 --    arena_iap_founder_revoke takes back, and `top_up` says how much of it
 --    came later. Sandbox purchases (TestFlight, App Review) get none: they
---    cost nothing. Having 10,000 on its record, no purchase fits twice; the
---    ledger's one line a reason and ref is the second lock.
+--    cost nothing. Having 12,000 on its record, no purchase fits twice; the
+--    ledger's one line a reason and ref is the second lock: should the line be
+--    there while the record still says 6,000, that purchase is left as it is
+--    and named in a warning, and every other one is paid.
 -- 3. The thank-you (arena_iap_founder_gift): the game server asks when a
 --    player opens the game, until the app says it was seen.
 --
@@ -24,17 +26,49 @@
 -- old one, and only then tops up. One that still slipped through is topped up
 -- when its player next opens the game, by the same function.
 --
+-- No purchase waits long for this: new grants queue behind whoever waits for
+-- a whole table, so every step that does takes short tries (pg_temp.in_tries).
+--
 -- Tested by tests/integration/founder-top-up.test.ts.
+
+-- Run one statement, waiting 3 seconds at most for its locks; after that let
+-- everybody else go first for a second and try again. False when no try got
+-- them: then the statement did nothing. Gone with this connection.
+create or replace function pg_temp.in_tries(step text, tries integer, statement text)
+returns boolean language plpgsql as $$
+begin
+  perform set_config('lock_timeout', '3s', true);
+  for n in 1..tries loop
+    begin
+      execute statement;
+      return true;
+    exception when lock_not_available or deadlock_detected then
+      raise warning 'Founder top-up, %: still locked after try % of %', step, n, tries;
+      perform pg_sleep(1);
+    end;
+  end loop;
+  return false;
+end; $$;
+
 begin;
 
-alter table public.arena_iap_purchases
-  add column if not exists top_up integer not null default 0 check (top_up >= 0),
-  add column if not exists top_up_at timestamptz,
-  add column if not exists top_up_told_at timestamptz;
+-- Nothing works without these columns, so this step has the most tries, and
+-- stops the file if none succeeds: nothing has changed then, run it again.
+do $$
+begin
+  if not pg_temp.in_tries('new columns', 20, $sql$
+    alter table public.arena_iap_purchases
+      add column if not exists top_up integer not null default 0 check (top_up >= 0),
+      add column if not exists top_up_at timestamptz,
+      add column if not exists top_up_told_at timestamptz
+  $sql$) then
+    raise exception 'Founder top-up: arena_iap_purchases stayed locked, nothing was changed';
+  end if;
+end $$;
 comment on column public.arena_iap_purchases.coins is
   'All the coins this purchase was paid, its top_up included: what a refund takes back.';
 comment on column public.arena_iap_purchases.top_up is
-  'The part of coins paid later, when the pack went from 6,000 to 10,000 coins.';
+  'The part of coins paid later, when the pack went from 6,000 to 12,000 coins.';
 comment on column public.arena_iap_purchases.top_up_told_at is
   'When the buyer was thanked for the top-up (arena_iap_founder_gift).';
 
@@ -46,7 +80,7 @@ comment on column public.arena_iap_purchases.top_up_told_at is
 create or replace function public.arena_iap_founder_grant(p jsonb) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare pid uuid; st text = p->>'store'; tx text = p->>'transactionId'; prev arena_iap_purchases;
-  give boolean; coins integer = 10000; bal integer;
+  give boolean; coins integer = 12000; bal integer;
   caller uuid = nullif(p->>'caller', '')::uuid; who uuid;
 begin
   if p->>'productId' is distinct from 'com.litojace.elementarena.founder' then
@@ -83,7 +117,7 @@ begin
          then jsonb_build_object('otherAccount', true) else '{}'::jsonb end;
 end; $$;
 
--- Pay the 4,000 to each purchase that is owed them: one player's, or
+-- Pay the other 6,000 to each purchase that is owed them: one player's, or
 -- everybody's without a player. Returns how many purchases it paid. Locks in
 -- arena_iap_founder_revoke's order (the purchase, then the player), and reads
 -- each purchase again under its lock, so a refund or a second run at the same
@@ -91,7 +125,7 @@ end; $$;
 create or replace function public.arena_iap_founder_top_up(p_player uuid default null)
 returns integer language plpgsql security definer set search_path = public as $$
 declare owed record; pur arena_iap_purchases; paid integer = 0;
-  was constant integer = 6000; more constant integer = 4000;
+  was constant integer = 6000; more constant integer = 6000;
 begin
   for owed in select store, transaction_id from arena_iap_purchases
       where player_id is not null and (p_player is null or player_id = p_player)
@@ -104,10 +138,15 @@ begin
     perform 1 from arena_profiles where id = pur.player_id for update;
     if not public.arena_grant(pur.player_id, more, 'iap-founder-topup',
         pur.store || ':' || pur.transaction_id, public.arena_today()) then
-      raise exception 'Founder purchase %:% already has its top-up', pur.store, pur.transaction_id;
+      -- The ledger has this top-up and the purchase doesn't say so: both are
+      -- written at once, so a person has to look. Nobody is paid twice, and
+      -- neither the migration nor the player's next start stops here.
+      raise warning 'Founder top-up: %:% is on the ledger but not on the purchase, left as it is',
+        pur.store, pur.transaction_id;
+      continue;
     end if;
     -- A buyer whose app hasn't welcomed them yet (told_at) will be told of
-    -- 10,000 coins by the welcome: no second thank-you for a part of them.
+    -- 12,000 coins by the welcome: no second thank-you for a part of them.
     update arena_iap_purchases set coins = was + more, top_up = more, top_up_at = now(),
         top_up_told_at = case when told_at is null then now() end
      where store = pur.store and transaction_id = pur.transaction_id;
@@ -146,12 +185,15 @@ commit;
 
 -- Wait for the grants that began with the old function: each reads
 -- arena_iap_accounts first and keeps that lock to its end. Nothing else is
--- held meanwhile, so nobody can be waiting for this in turn.
+-- held meanwhile, so nobody can be waiting for this in turn. Without the lock
+-- the file goes on: a purchase missed here is topped up when its player opens
+-- the game, and so is everybody if the top-up itself meets a lock each time.
 begin;
-lock table public.arena_iap_accounts in access exclusive mode;
+select pg_temp.in_tries('open grants', 5,
+  'lock table public.arena_iap_accounts in access exclusive mode');
 commit;
 
 begin;
-select public.arena_iap_founder_top_up();
+select pg_temp.in_tries('paying', 5, 'select public.arena_iap_founder_top_up()');
 commit;
 notify pgrst, 'reload schema';

@@ -1346,7 +1346,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.welcome": "ようこそ、創設メンバー！",
   "shop.founder.thanks":
     "こんなに早くから応援してくれてありがとう。ごほうびをどうぞ！",
-  // Buyers from before it gave 10,000 coins (iap/founder-gift.ts).
+  // Buyers from before it gave 12,000 coins (iap/founder-gift.ts).
   "shop.founder.gift": "ありがとうの贈り物！",
   "shop.founder.giftLine":
     "創設パックのコインが{total}に増えました。{before}コインのときに買ってくれたあなたへ、残りの分をお届けします。早くからの応援、本当にありがとう！",

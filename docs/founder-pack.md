@@ -18,7 +18,7 @@ shows no Founder card, only Restore Purchases (`founder-card.ts`).
 | Price        | $9.99 USD. The game shows the store's own localized price string.      |
 | Type         | Non-consumable, once per account                                       |
 | Product id   | `com.litojace.elementarena.founder` (the same in both stores)          |
-| Contents     | 10,000 coins, the Founder frame, the Founder aura, the "Founder" title |
+| Contents     | 12,000 coins, the Founder frame, the Founder aura, the "Founder" title |
 | Where to buy | The iPhone and iPad app. The Android app, the website and the PWA: no. |
 
 The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
@@ -36,7 +36,7 @@ title name "Founder". Each piece in the card opens the item preview
    is on and the app has a store: what is inside, a gold **Buy** with the
    store's price, and **Restore Purchases**. Its layout is "A · Spotlight"
    (owner's pick, 15 Dec): your fighter in the Founder frame on the Founder
-   aura with the title's plate, 10,000 coins as one big gold number, the card
+   aura with the title's plate, 12,000 coins as one big gold number, the card
    in the Founder colour, and one slow platinum shine across it as it shows
    (none with Reduce motion); the options and the pictures as built are in
    [founder/card-redesign/](founder/card-redesign/). Guests see why they must save
@@ -76,7 +76,7 @@ title name "Founder". Each piece in the card opens the item preview
    to you", not "granted by this request": the server answers it once per
    purchase, to its buyer, however the pack was granted
    (`arena_iap_purchases.told_at`, `arena_iap_founder_tell`, migration
-   `20261224210000_founder_told.sql`). It is kept in the database, so an Ask
+   `20261224212000_founder_told.sql`). It is kept in the database, so an Ask
    to Buy approved hours later and a redeploy work too. The grant itself is
    unchanged. Purchases from before that migration count as told. The
    `arena-iap` log line has both: `duplicate`, what the grant did, and
@@ -104,7 +104,7 @@ title name "Founder". Each piece in the card opens the item preview
    so a server not yet updated still reads it.
 5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
    Google Play's voided purchases list (read every hour) take the frame, aura
-   and title back, and the coins that purchase was granted (10,000, or
+   and title back, and the coins that purchase was granted (12,000, or
    what it had got by then: `arena_iap_purchases.coins`), but only bought coins that are still
    there, never earned ones ([coin-packs.md](coin-packs.md), "Refunds"); the
    rest is kept as `clawback_due` on the purchase. Wallets never go below 0.
@@ -122,39 +122,45 @@ list), `apps/client/src/iap/` (the store plugin, the purchase flow, the
 card), `supabase/migrations/20261215120000_founder_pack.sql` and
 `20261215160000_founder_pack_6000_coins.sql` (the grant at 6,000),
 `20261218180000_founder_grant_caller.sql` (the answer to the signed-in
-player) and `20270101130000_founder_10000_coins.sql` (the grant at 10,000). Tests:
+player) and `20270101130000_founder_12000_coins.sql` (the grant at 12,000). Tests:
 `tests/integration/founder-pack.test.ts` (the database),
 `tests/integration/founder-routes.test.ts` (the routes),
 `tests/unit/founder-pack.test.ts`, `tests/unit/founder-price.test.ts`
 (no price, one that comes later), `tests/visual/founder-pack.spec.ts`.
 
-## From 6,000 to 10,000 coins
+## From 6,000 to 12,000 coins
 
 The owner raised the pack's coins on 1 January 2027, to start with version 2.0.
 The price, the product id and the three cosmetics stayed. Everybody who bought
-it at 6,000 gets the other 4,000 (`FOUNDER_TOP_UP`).
+it at 6,000 gets the other 6,000 (`FOUNDER_TOP_UP`).
 
 - **Who:** each real (`Production`) purchase that was granted 6,000 coins and
   isn't refunded. Sandbox purchases get none. One that arrives while the change
-  goes live gets either 10,000 at once or 6,000 and the top-up, never neither
-  and never both (migration `20270101130000`).
+  goes live gets either 12,000 at once or 6,000 and the top-up, never neither
+  and never both (migration `20270101130000`). New purchases queue behind the
+  migration for about 3 seconds at most: each step that needs a whole table
+  takes short tries.
 - **Once:** the purchase itself holds it (`top_up`, `top_up_at`), and its
-  `coins` become 10,000, so running it again finds nothing to pay. Its ledger
-  line is `iap-founder-topup`, with the store's transaction.
+  `coins` become 12,000, so running it again finds nothing to pay. Its ledger
+  line is `iap-founder-topup`, with the store's transaction. Should that line be
+  there while the purchase still says 6,000, the purchase is left as it is and
+  named in a database warning: nobody is paid twice, and nothing stops.
 - **Refunds:** they read `coins`, so a refund after the top-up takes back up to
-  10,000 bought coins, one before it up to 6,000, and a refunded purchase gets
+  12,000 bought coins, one before it up to 6,000, and a refunded purchase gets
   no top-up.
 - **The thank-you:** one card of coins over the Lobby when nothing else is in
   front (`iap/founder-gift.ts`, `app/founder-gift-wiring.ts`), once per account:
   `GET /api/founder/gift` says what is still to show, `POST` to its `/seen`
-  ends it (`top_up_told_at`). Somebody who never saw the pack's own welcome
-  reads 10,000 there and gets no second panel.
+  ends it (`top_up_told_at`). An answer that fails means no thank-you that day
+  and nothing else: the game's start never waits for it. Somebody
+  who never saw the pack's own welcome reads 12,000 there and gets no second
+  panel.
 - **Apps 1.0 to 1.2 work as before.** They draw the card from their own
   numbers, so it says 6,000 until the app is updated, and the buyer receives
-  10,000: more than the card says, never less. The answers they read have not
+  12,000: more than the card says, never less. The answers they read have not
   changed shape, and they never ask for the thank-you; it waits for 2.0.
 - **The store's description** has the amount in it. The owner changes it after
-  2.0 is on the server, never before, so nobody reads 10,000 and gets 6,000:
+  2.0 is on the server, never before, so nobody reads 12,000 and gets 6,000:
   [coin-packs-owner-steps.md](coin-packs-owner-steps.md), part 3.
 
 Tests: `tests/integration/founder-top-up.test.ts` (old and new purchases,
@@ -332,9 +338,9 @@ before it is entered.
 
 - **Display Name** (Apple: 2–30 characters): `Founder Pack`
 - **Description** (Apple: up to 45 characters):
-  `10,000 coins, a Founder frame, aura and title`
+  `12,000 coins, a Founder frame, aura and title`
 - **Google title**: `Founder Pack`
-- **Google description**: `Back TussleTails early: 10,000 coins plus the
+- **Google description**: `Back TussleTails early: 12,000 coins plus the
 Founder frame, the Founder aura and the Founder title. One per account.`
 
 **The first real purchase went through** on 24 Dec 2026, 12:52 PM PT, in 1.1
@@ -351,7 +357,7 @@ checked: its log line from the app should say `firstTold: true`.
 
 ## Testing checklist (sandbox)
 
-- [ ] Sandbox purchase on an iPhone build: coins +10,000, frame, aura and
+- [ ] Sandbox purchase on an iPhone build: coins +12,000, frame, aura and
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
 - [x] Buy again with the same Apple ID while signed in to another game

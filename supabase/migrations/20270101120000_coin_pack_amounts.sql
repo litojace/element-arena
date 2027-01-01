@@ -1,5 +1,5 @@
 -- The coin packs' amounts before their first sale (owner, 1 Jan 2027;
--- docs/coin-packs.md, "The packs"): $9.99 gives 10,000 coins and the other
+-- docs/coin-packs.md, "The packs"): $9.99 gives 12,000 coins and the other
 -- packs follow from it. The prices don't change. Safe to run again.
 --
 -- The same numbers as COIN_PACKS in packages/shared/src/coin-packs.ts
@@ -14,11 +14,11 @@
 begin;
 
 insert into public.arena_iap_coin_packs(product_id, coins) values
-  ('com.litojace.elementarena.coins.1', 1800),
-  ('com.litojace.elementarena.coins.2', 4800),
-  ('com.litojace.elementarena.coins.3', 10000),
-  ('com.litojace.elementarena.coins.4', 23000),
-  ('com.litojace.elementarena.coins.5', 66000)
+  ('com.litojace.elementarena.coins.1', 2200),
+  ('com.litojace.elementarena.coins.2', 5800),
+  ('com.litojace.elementarena.coins.3', 12000),
+  ('com.litojace.elementarena.coins.4', 28000),
+  ('com.litojace.elementarena.coins.5', 80000)
 on conflict (product_id) do update set coins = excluded.coins;
 
 commit;

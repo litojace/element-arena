@@ -16,7 +16,7 @@ const ana: Player = {
   id: "a2a2a2a2-0000-4000-8000-00000000ab01",
   name: "Anazul",
 };
-const PACK = COIN_PACKS[2]; // 10,000 coins
+const PACK = COIN_PACKS[2]; // 12,000 coins
 
 beforeAll(async () => {
   db = await openDatabase();
@@ -88,12 +88,12 @@ it("spends earned coins first, and a refund leaves the earned ones", async () =>
   await buy("tx-1");
   await move(-4000);
   await move(500);
-  expect(await balance()).toBe(9500);
-  expect(await bought()).toBe(9000);
+  expect(await balance()).toBe(11500);
+  expect(await bought()).toBe(11000);
   expect(await refund("tx-1")).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 9000,
+    takenBack: 11000,
     clawbackDue: 1000,
   });
   expect(await balance()).toBe(500);
@@ -102,11 +102,11 @@ it("spends earned coins first, and a refund leaves the earned ones", async () =>
 
 it("a pack spent whole takes nothing: what is there was earned since", async () => {
   await buy("tx-1");
-  await move(-10000);
+  await move(-12000);
   await move(2500);
   expect(await refund("tx-1")).toMatchObject({
     takenBack: 0,
-    clawbackDue: 10000,
+    clawbackDue: 12000,
   });
   expect(await balance()).toBe(2500);
 });
@@ -115,7 +115,7 @@ it("an unspent pack goes back whole, and nothing more", async () => {
   await move(700);
   await buy("tx-1");
   expect(await refund("tx-1")).toMatchObject({
-    takenBack: 10000,
+    takenBack: 12000,
     clawbackDue: 0,
   });
   expect(await balance()).toBe(700);
@@ -125,10 +125,10 @@ it("one refunded pack never takes more than its own size", async () => {
   await buy("tx-1");
   await buy("tx-2");
   await move(-3000);
-  expect(await refund("tx-1")).toMatchObject({ takenBack: 10000 });
-  expect(await balance()).toBe(7000);
+  expect(await refund("tx-1")).toMatchObject({ takenBack: 12000 });
+  expect(await balance()).toBe(9000);
   expect(await refund("tx-2")).toMatchObject({
-    takenBack: 7000,
+    takenBack: 9000,
     clawbackDue: 3000,
   });
   expect(await balance()).toBe(0);
@@ -142,8 +142,8 @@ it("a reversed refund's coins count as bought again", async () => {
     purchase("tx-1", PACK.productId),
   ]);
   await move(400);
-  expect(await bought()).toBe(9000);
-  expect(await refund("tx-1")).toMatchObject({ takenBack: 9000 });
+  expect(await bought()).toBe(11000);
+  expect(await refund("tx-1")).toMatchObject({ takenBack: 11000 });
   expect(await balance()).toBe(400);
 });
 
@@ -155,7 +155,7 @@ it("the Founder pack follows the same rule, and keeps its other steps", async ()
   expect(await refundFounder("tx-f")).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 8500,
+    takenBack: 10500,
     clawbackDue: 1500,
   });
   expect(await balance()).toBe(300);
@@ -173,8 +173,8 @@ it("coins an administrator gives or takes count as earned", async () => {
   await buy("tx-1");
   await move(800, "admin");
   await move(-500, "admin");
-  expect(await bought()).toBe(10000);
-  expect(await refund("tx-1")).toMatchObject({ takenBack: 10000 });
+  expect(await bought()).toBe(12000);
+  expect(await refund("tx-1")).toMatchObject({ takenBack: 12000 });
   expect(await balance()).toBe(300);
 });
 
@@ -190,13 +190,13 @@ it("a ledger that doesn't add up: the balance decides, and the answer says so", 
   expect(await refund("tx-1")).toEqual({
     found: true,
     duplicate: false,
-    takenBack: 10000,
+    takenBack: 12000,
     clawbackDue: 0,
     ledgerOff: true,
   });
-  expect(await balance()).toBe(6000);
+  expect(await balance()).toBe(8000);
   expect(await refundFounder("tx-f")).toMatchObject({
-    takenBack: 6000,
+    takenBack: 8000,
     clawbackDue: 4000,
     ledgerOff: true,
   });
@@ -231,7 +231,7 @@ it("changes no player's data, and is safe to run again", async () => {
   await db.exec("reset role");
   await db.exec(await readFile(FILE, "utf8"));
   expect(await all()).toEqual(before);
-  expect(await refund("tx-1")).toMatchObject({ takenBack: 9000 });
+  expect(await refund("tx-1")).toMatchObject({ takenBack: 11000 });
 });
 
 it("no migration ever deletes lines of the coin ledger", async () => {

@@ -309,7 +309,7 @@ for (const [lang, size] of RUNS)
       await expect(pack.locator(".reveal-card.is-flipped")).toHaveCount(4);
       await expect(cards.nth(0)).toHaveAttribute("data-slot", "coins");
       await expect(cards.nth(0).locator(".reveal-name")).toContainText(
-        "10,000",
+        "12,000",
       );
       for (const [i, slot] of ["frame", "aura", "title"].entries())
         await expect(cards.nth(i + 1)).toHaveAttribute("data-slot", slot);
