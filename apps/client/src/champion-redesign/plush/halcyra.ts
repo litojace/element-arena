@@ -13,7 +13,7 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { feather, talons } from "./feathers";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { blush, type Kit } from "./soft";
+import { comingOut, blush, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { WINGS } from "./limb-motion";
 
@@ -277,6 +277,27 @@ export const wing = (
       ),
     { kind: "lobe" },
   );
+/** A spread wing opens at the shoulder: its top edge, where it leaves the
+ *  body, comes out of the coat (on the viewer's right). */
+const ROOT = { from: [119, 121.5], to: [121.5, 133] } as const;
+const spread = (
+  k: Kit,
+  t: Pick<Tones, "p" | "fur" | "azure">,
+  name: string,
+  mirror = false,
+) => {
+  const at = ([x, y]: readonly [number, number]): [number, number] => [
+    mirror ? 200 - x : x,
+    y,
+  ];
+  return comingOut(
+    k,
+    `${name}root`,
+    wing(k, t, "front", name, mirror),
+    at(ROOT.from),
+    at(ROOT.to),
+  );
+};
 /** Over a costume: swung out from the shoulder, and back in profile. */
 const OPEN = {
   left: "translate(-8 0) rotate(12 82 124)",
@@ -312,6 +333,8 @@ export const halcyraPolished: Redesign = {
     accent: "#ff9a4a",
   },
   ...WINGS,
+  raisedArms: ["down"],
+  raisedAsResting: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   pivots: jointsOf({
@@ -331,7 +354,7 @@ export const halcyraPolished: Redesign = {
     up: { part: "wings", at: [131, 163] },
   },
   groundDrop: 5.7,
-  draw({ dir, eye, prefix, palette, replaced, crowned, leftNear }) {
+  draw({ dir, arms, eye, prefix, palette, replaced, crowned, leftNear }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -369,20 +392,21 @@ export const halcyraPolished: Redesign = {
     const apart = dressed ? 9 : 0;
     const swung = (art: string, turn: string) =>
       dressed ? group(art, turn) : art;
+    const inFront = (name: string, mirror = false) =>
+      arms === "raised" && !dressed
+        ? spread(k, t, name, mirror)
+        : wing(k, t, "front", name, mirror);
     return {
       layers: {
         body,
         legL: talons(toe, side ? 90 : 87),
         legR: talons(toe, side ? 109 : 113),
-        armL:
-          back || side
-            ? ""
-            : swung(wing(k, t, "front", "wingL", true), OPEN.left),
+        armL: back || side ? "" : swung(inFront("wingL", true), OPEN.left),
         armR: back
           ? ""
           : side
             ? swung(wing(k, t, "side", "wingR"), OPEN.side)
-            : swung(wing(k, t, "front", "wingR"), OPEN.right),
+            : swung(inFront("wingR"), OPEN.right),
         wings: back
           ? group(wing(k, t, "back", "wingL", true), `translate(${-apart} 0)`) +
             group(wing(k, t, "back", "wingR"), `translate(${apart} 0)`)

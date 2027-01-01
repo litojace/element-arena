@@ -20,7 +20,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
-import { skinSuffix } from "../animation/assets";
+import { skinOfSuffix, skinSuffix } from "../animation/assets";
 import { raisedOverTorso } from "../art/creature-part-order";
 import { huggedPose, type HuggedGrip } from "../animation/hugged-pose";
 import type { Redesign } from "../champion-redesign/registry";
@@ -407,7 +407,7 @@ export function poseOffGround(pose: EmotePose, face: number) {
 
 /** Its parts from back to front, a raised arm over the torso as in battle. */
 const partsInOrder = (
-  { parts, view }: PlazaRig,
+  { parts, view, suffix }: PlazaRig,
   { armL, armR }: ReturnType<typeof rigArms>,
 ) =>
   view === "left"
@@ -416,6 +416,7 @@ const partsInOrder = (
         parts,
         { armL: armL.raised, armR: armR.raised },
         ({ part }) => part,
+        skinOfSuffix(suffix),
       );
 
 /**

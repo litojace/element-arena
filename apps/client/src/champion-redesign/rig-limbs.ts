@@ -111,7 +111,7 @@ export type RaisedArms = Record<"armL" | "armR", boolean>;
  * which arms are now raised.
  */
 export function reachLimbs(
-  { armReach }: Redesign,
+  { armReach, raisedAsResting }: Redesign,
   arms: Arms,
   dir: Facing,
   was: RaisedArms,
@@ -134,10 +134,11 @@ export function reachLimbs(
     const eased = k * k * (3 - 2 * k);
     now[name] = drawn[name] && turn > (was[name] ? LOWERED_AT : RAISED_AT);
     if (!lateral) limb.x += out * armReach.slide * eased;
-    limb.scaleY *= now[name]
-      ? RAISED_FROM +
-        (RAISED_TO[lateral ? "side" : "front"] - RAISED_FROM) * eased
-      : 1 + (armReach.length - 1) * eased;
+    limb.scaleY *=
+      now[name] && !raisedAsResting
+        ? RAISED_FROM +
+          (RAISED_TO[lateral ? "side" : "front"] - RAISED_FROM) * eased
+        : 1 + (armReach.length - 1) * eased;
   }
   return now;
 }
@@ -258,8 +259,10 @@ export function lieOnShoulder(
   { shoulderPiece }: Redesign,
   piece: { x: number; y: number; rotation: number } | undefined,
   arm: { x: number; y: number; rotation: number },
+  dir: Facing,
 ) {
-  if (!shoulderPiece || !piece) return;
+  // From the front and from behind it lies on the torso, which the arm leaves.
+  if (!shoulderPiece || !piece || !isLateral(dir)) return;
   piece.x = arm.x;
   piece.y = arm.y;
   piece.rotation = arm.rotation * shoulderPiece.share;

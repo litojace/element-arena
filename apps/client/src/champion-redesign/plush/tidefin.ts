@@ -14,6 +14,7 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { laidAlong } from "../back-weapon";
 import { unframed } from "../frame";
+import { OVER_ARMS } from "../over-clothes";
 import { TIDEFIN_WEAPON } from "./back-weapons";
 import { belted, bodyOf, furOf, headOf } from "./base";
 import { matte, metal } from "./materials";
@@ -409,11 +410,11 @@ const buckle = (k: Kit, t: Tones) =>
   ) + line("M99.7 131L102.3 135", t.p.dark, 1.8);
 /** It goes with the blade when a skin takes that off. */
 const strap = (k: Kit, t: Tones, dir: RedesignView) =>
-  `<g data-held="1">${
+  `<g ${OVER_ARMS}><g data-held="1">${
     line(STRAP[dir], t.p.dark, 8.6) +
     line(STRAP[dir], t.p.accent, 5) +
     (dir === "down" ? buckle(k, t) : "")
-  }</g>`;
+  }</g></g>`;
 /**
  * The blade on the back, in the body's own units, its handle rising. From
  * behind it is the front's picture mirrored, which the rig then shows for

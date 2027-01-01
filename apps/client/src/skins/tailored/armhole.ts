@@ -1,5 +1,6 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { flat, smooth, swelling, type Pt } from "../../champion-redesign/kit";
+import { comingOut } from "../../champion-redesign/plush/soft";
 import type { ArmPose } from "../../champion-redesign/registry";
 import type { Kit } from "./types";
 import { sampled } from "./folds";
@@ -144,19 +145,8 @@ export function outOfBodice(
   sewn: Exclude<Sewn, "under">,
   along: (t: number) => Pt,
 ) {
-  const [[x1, y1], [x2, y2]] = COMES_OUT[sewn].map(along),
-    n = (v: number) => +v.toFixed(1),
-    id = `${name}root`;
-  const shown = k.linear(
-    `${id}s`,
-    [n(x1), n(y1), n(x2), n(y2)],
-    [
-      [0, "#ffffff", 0],
-      [1, "#ffffff", 1],
-    ],
-  );
-  const mask = k.url(id);
-  return `<mask id="${mask.slice(5, -1)}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="400">${flat("M-100 -100H300V300H-100Z", shown)}</mask><g mask="${mask}">${art}</g>`;
+  const [from, to] = COMES_OUT[sewn].map(along);
+  return comingOut(k, `${name}root`, art, from, to);
 }
 /** Runs a path on along more points, from where it stands. */
 export const along = (points: readonly Pt[]) =>

@@ -669,6 +669,7 @@ export class FighterRig {
     return {
       id: this.character,
       dir,
+      skin: skinOfSuffix(this.suffix),
       posed,
       carried: this.carriedRotation + (acting ? leanOf(acting, dir) : 0),
       shoulder: (arm) => this.layer(dir, arm)!,
@@ -845,7 +846,12 @@ export class FighterRig {
       order = (
         dir === "left" || dir === "right"
           ? atRest
-          : raisedOverTorso(atRest, this.raised, (part) => part)
+          : raisedOverTorso(
+              atRest,
+              this.raised,
+              (part) => part,
+              skinOfSuffix(this.suffix),
+            )
       ).filter((part) => this.images.has(part));
     if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
     order.forEach((part, index) =>
@@ -1789,7 +1795,7 @@ export class FighterRig {
         ] as const)
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, dir, out, 0.5));
-      lieOnShoulder(redesign, this.images.get("shoulder"), armR);
+      lieOnShoulder(redesign, this.images.get("shoulder"), armR, dir);
     }
     // Held out side on, the arm keeps its length and its shoulder goes along.
     if (pose.reach && profile) {

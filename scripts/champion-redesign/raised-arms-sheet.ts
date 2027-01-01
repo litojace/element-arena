@@ -1,8 +1,12 @@
 // Close-ups of champions at the moment of each move when an arm is highest, on
-// the game's own rig, and a table of how every arm went (<out>.json).
+// the game's own rig, and a table of how every arm went and how much of
+// what lies on the torso they hide, and whether a line crosses their shoulders
+// (<out>.json).
 //   npx tsx scripts/champion-redesign/raised-arms-sheet.ts <out.png> <champion,…|all> [dirs] [moves] [skin,…|all]
 // skins: of those champions, each in a cell of its own; "all" is every one.
 // dirs: down,left,right,up. SCALE: px a rig unit (6 is 3x a battle's).
+// OVER: yes or no, as if every costume lay over the shoulders, or none did
+// (skins/tailored/over-shoulders.ts).
 // MIDDLE, CELL: what part of the body a cell shows.
 import { writeFileSync } from "node:fs";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -26,6 +30,7 @@ const {
   CELL = "340x330",
   AT,
   COLUMNS,
+  OVER,
 } = process.env;
 const [width, height] = CELL.split("x").map(Number);
 /** What a champion wears in the cells: its own look, or each skin asked for. */
@@ -62,6 +67,7 @@ const sheet: ArmsSheet = {
   background: "#a9bacb",
   middle: Number(MIDDLE),
   seconds: 2.4,
+  ...(OVER && { overShoulders: OVER === "yes" }),
 };
 await withHarness(() =>
   withRigPage("polished", async (page) => {
@@ -71,7 +77,16 @@ await withHarness(() =>
         const arms = m.raisedArms(scenes, sheet);
         await arms.loaded;
         const told = arms.draw();
-        return { url: arms.picture() as string, told };
+        const hidden = arms.hidden() as number[],
+          ink = arms.inkAcross() as object[];
+        return {
+          url: arms.picture() as string,
+          told: told.map((t: object, i: number) => ({
+            hidden: hidden[i],
+            ink: ink[i],
+            ...t,
+          })),
+        };
       },
       [scenes, sheet] as const,
     );

@@ -767,7 +767,10 @@ export const raisedArmFits = (
   svg: string,
 ) =>
   !WORN.test(svg) ||
-  (!isHeldUp(svg) && (svg.includes(TAILORED) || !!armSeat(id, dir, arm)));
+  (!isHeldUp(svg) &&
+    (svg.includes(TAILORED)
+      ? !redesignOf(id)?.raisedAsResting
+      : !!armSeat(id, dir, arm)));
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(

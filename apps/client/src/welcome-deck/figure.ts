@@ -13,6 +13,7 @@ import {
   type CreaturePart,
   creatureSvgRenderer,
 } from "../creature-design";
+import { liesOverShoulders } from "../skins/tailored/over-shoulders";
 import { FEET, FIGURE_BOX } from "./figure-box";
 import { type MarkName, markSvg } from "./marks";
 import { type ToolName, toolSvg } from "./tools";
@@ -87,8 +88,10 @@ export function crewPicture(id: CharacterId, pose: Pose): string {
   };
   const isArm = (part: CreaturePart) => part === "armL" || part === "armR";
   const { lean = 0, lying = 0 } = pose;
-  // From the front a raised arm lies over the torso (raisedOverTorso).
-  const farOver = facing === "down" && farLift !== 0;
+  // From the front a raised arm lies over the torso, if what it wears there
+  // does not cover the shoulder (raisedOverTorso).
+  const farOver =
+    facing === "down" && farLift !== 0 && !liesOverShoulders(look.skin);
   const drawn = [
     farOver ? "" : arm("armL", farLift),
     layer(

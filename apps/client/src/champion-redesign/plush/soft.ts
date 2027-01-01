@@ -69,6 +69,30 @@ export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
   ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
 
 /**
+ * A piece that comes softly out of what it lies on: nothing of it shows at
+ * `from`, and all of it at `to`.
+ */
+export function comingOut(
+  k: Pick<Kit, "linear" | "url">,
+  name: string,
+  art: string,
+  [x1, y1]: Pt,
+  [x2, y2]: Pt,
+) {
+  const n = (v: number) => +v.toFixed(1),
+    shown = k.linear(
+      `${name}s`,
+      [n(x1), n(y1), n(x2), n(y2)],
+      [
+        [0, "#ffffff", 0],
+        [1, "#ffffff", 1],
+      ],
+    ),
+    mask = k.url(name);
+  return `<mask id="${mask.slice(5, -1)}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="400" height="400">${flat("M-100 -100H300V300H-100Z", shown)}</mask><g mask="${mask}">${art}</g>`;
+}
+
+/**
  * The body's color where an arm leaves it from the front and from behind: the
  * turn of its coat there, under the head's shade (underHead).
  */

@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart, AnyMood } from "../creature-design";
+import { liesOverShoulders } from "../skins/tailored/over-shoulders";
 
 /** A champion's parts, from back to front in the front view. The side and
  * back views' order is `profilePartOrder` (../creature-profile.ts). */
@@ -86,20 +87,26 @@ function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
 /**
  * The same with a raised arm over the torso, from the front and from behind:
  * its shoulder is open there, and the torso's line would cross it. What lies on
- * the shoulder (`shoulder`, a scarf, a ruff) stays over the arm.
+ * the shoulder (`shoulder`, a scarf, a ruff) stays over the arm. Out of a
+ * costume that covers the shoulders (`liesOverShoulders`) it comes from under
+ * the torso instead.
  */
 export function raisedOverTorso<Part>(
   order: readonly Part[],
   raised: Readonly<Record<"armL" | "armR", boolean>>,
   nameOf: (part: Part) => CreaturePart,
+  skin?: string | null,
 ): readonly Part[] {
   if (!raised.armL && !raised.armR) return order;
   const isUp = (part: Part) => {
       const name = nameOf(part);
       return (name === "armL" || name === "armR") && raised[name];
     },
-    up = order.filter(isUp);
+    up = order.filter(isUp),
+    under = liesOverShoulders(skin);
   return order
     .filter((part) => !isUp(part))
-    .flatMap((part) => (nameOf(part) === "body" ? [part, ...up] : [part]));
+    .flatMap((part) =>
+      nameOf(part) !== "body" ? [part] : under ? [...up, part] : [part, ...up],
+    );
 }

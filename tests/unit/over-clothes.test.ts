@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import { OVER_CLOTHES } from "../../apps/client/src/champion-redesign/over-clothes";
+import {
+  OVER_ARMS,
+  OVER_CLOTHES,
+} from "../../apps/client/src/champion-redesign/over-clothes";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
@@ -42,8 +45,12 @@ describe("the stones on Terradon's shoulders", () => {
   it.each(skins.map((s) => s.id))(
     "sit in %s where its own look has them",
     (skin) => {
-      expect(placed("body", "down")).toHaveLength(1);
-      expect(placed("body", "down", skin)).toEqual(placed("body", "down"));
+      expect(placed("shoulder", "down")).toHaveLength(1);
+      expect(placed("shoulder", "down", skin)).toEqual(
+        placed("shoulder", "down"),
+      );
+      // On the torso a raised arm would cover them.
+      expect(placed("body", "down", skin)).toBeNull();
     },
   );
   it("sit so in profile too, over the Astral Court's mantle", () => {
@@ -51,5 +58,23 @@ describe("the stones on Terradon's shoulders", () => {
     expect(placed("shoulder", "left", "terradon-astral-court")).toEqual(
       placed("shoulder", "left"),
     );
+  });
+});
+
+// A strap crosses the shoulder: on the torso, a raised arm cut it in two.
+describe.each(["tidefin", "pyranda"] as const)("the strap of %s", (id) => {
+  beforeEach(() => useRedesign(id, POLISHED[id]!));
+  afterEach(() => useRedesign(id, null));
+  const strapOn = (part: CreaturePart, skin?: string) =>
+    creatureLayers(id, "down", "normal", skin ? { skin } : undefined).layers[
+      part
+    ].includes(OVER_ARMS);
+
+  it("lies over its arms from the front", () => {
+    expect(strapOn("shoulder")).toBe(true);
+    expect(strapOn("body")).toBe(false);
+  });
+  it("stays under what it wears", () => {
+    expect(strapOn("shoulder", `${id}-moonlit-tea`)).toBe(false);
   });
 });

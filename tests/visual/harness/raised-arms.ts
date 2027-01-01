@@ -7,6 +7,7 @@ import { rigAssets } from "../../../apps/client/src/animation/assets";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
+import { previewOverShoulders } from "../../../apps/client/src/skins/tailored/over-shoulders";
 import { ANGLE } from "./champion-moves";
 
 export interface ArmScene {
@@ -27,6 +28,8 @@ export interface ArmsSheet {
   middle: number;
   /** Seconds of a move that are looked through for "highest". */
   seconds: number;
+  /** To compare: every costume as if it lay over the shoulders, or did not. */
+  overShoulders?: boolean;
 }
 type Arm = "armL" | "armR";
 const ARMS: readonly Arm[] = ["armL", "armR"];
@@ -35,6 +38,18 @@ const HELD = new Set<AnimationState>(["wave", "victory", "sit"]);
 const FPS = 60;
 const START = 5000;
 const CAST_MS = 700;
+
+/** How far inside the torso's edge a raised arm may hide nothing (rig units):
+ *  its outline there is open, and the arm's cloth runs over it. */
+const EDGE = 3;
+/** How far a color has to go (0 to 441) before something is hidden, and not
+ *  only shaded a little differently. */
+const HIDDEN = 70;
+
+/** Where a line would cross a raised arm at its shoulder: this far along the
+ *  arm, before and after its joint, on tracks beside its middle (rig units). */
+const ALONG = [-4, 6] as const,
+  TRACKS = [-2, 0, 2] as const;
 
 /** What is told of each arm in one frame. */
 export interface ArmFrame {
@@ -47,8 +62,17 @@ export interface ArmFrame {
 
 export function raisedArms(
   scenes: ArmScene[],
-  { cell, columns, scale, background, middle, seconds }: ArmsSheet,
+  {
+    cell,
+    columns,
+    scale,
+    background,
+    middle,
+    seconds,
+    overShoulders,
+  }: ArmsSheet,
 ) {
+  previewOverShoulders(overShoulders);
   const rows = Math.ceil(scenes.length / columns);
   const rigs: FighterRig[] = [];
   let ready!: () => void;
@@ -121,6 +145,17 @@ export function raisedArms(
       }
     }
   };
+  /** The stage as it is now, pixel by pixel. */
+  const pixels = () => {
+    game.step(START, 0);
+    const copy = document.createElement("canvas");
+    Object.assign(copy, cell);
+    const c = copy.getContext("2d", { willReadFrequently: true })!;
+    c.drawImage(game.canvas, 0, 0);
+    return c.getImageData(0, 0, cell.width, cell.height).data;
+  };
+  const apart = (a: Uint8ClampedArray, b: Uint8ClampedArray, i: number) =>
+    Math.hypot(...[0, 1, 2].map((c) => a[i * 4 + c] - b[i * 4 + c]));
   return {
     loaded,
     /** Plays every scene to its moment, and tells of each how its arms went. */
@@ -146,6 +181,92 @@ export function raisedArms(
         );
         play(i, best.t);
         return { at: best.t, frames };
+      });
+    },
+    /**
+     * Whether ink crosses the shoulders of its raised arms, for each scene:
+     * how much darker the darkest line there is than the fur beside it (0 to
+     * 255). Only the torso and its arms are looked at.
+     */
+    inkAcross() {
+      return scenes.map((_, i) => {
+        rigs.forEach((rig, j) => rig.setVisible(i === j));
+        const images = rigs[i]["images"],
+          shown = [...images].filter(([, im]) => im.visible);
+        for (const [part, image] of shown)
+          image.setVisible(
+            part === "body" || part === "armL" || part === "armR",
+          );
+        const stage = pixels();
+        for (const [, image] of shown) image.setVisible(true);
+        const light = (x: number, y: number) => {
+          const at = (Math.round(y) * cell.width + Math.round(x)) * 4;
+          return 0.3 * stage[at] + 0.59 * stage[at + 1] + 0.11 * stage[at + 2];
+        };
+        const { raised } = rigs[i] as unknown as Pick<ArmFrame, "raised">;
+        return Object.fromEntries(
+          ARMS.filter((arm) => raised[arm]).map((arm) => {
+            const to = images.get(arm)!.getWorldTransformMatrix(),
+              down = [-Math.sin(to.rotation), Math.cos(to.rotation)];
+            const dips = TRACKS.map((beside) => {
+              const lights: number[] = [];
+              for (let at = ALONG[0] * scale; at <= ALONG[1] * scale; at++)
+                lights.push(
+                  light(
+                    to.tx + down[0] * at + down[1] * beside * scale,
+                    to.ty + down[1] * at - down[0] * beside * scale,
+                  ),
+                );
+              return Math.max(
+                ...lights.map(
+                  (l, n) =>
+                    Math.min(
+                      Math.max(...lights.slice(0, n + 1)),
+                      Math.max(...lights.slice(n)),
+                    ) - l,
+                ),
+              );
+            });
+            // A line runs over every track; a mark on the fur does not.
+            return [arm, Math.round(Math.min(...dips))];
+          }),
+        ) as Partial<Record<Arm, number>>;
+      });
+    },
+    /**
+     * How much of what lies on the torso its raised arms hide, for each scene
+     * (square rig units): a collar, a strap, a vest's edge.
+     */
+    hidden() {
+      return scenes.map((_, i) => {
+        rigs.forEach((rig, j) => rig.setVisible(i === j));
+        const images = [...rigs[i]["images"]].filter(([, im]) => im.visible);
+        const seen = (show: (part: string) => boolean) => {
+          for (const [part, image] of images) image.setVisible(show(part));
+          return pixels();
+        };
+        const { raised } = rigs[i] as unknown as Pick<ArmFrame, "raised">;
+        const isUp = (part: string) =>
+          (part === "armL" || part === "armR") && raised[part];
+        const none = seen(() => false),
+          torso = seen((part) => part === "body"),
+          armless = seen((part) => !isUp(part)),
+          whole = seen(() => true);
+        const { width, height } = cell,
+          r = Math.round(EDGE * scale),
+          on = (x: number, y: number) => apart(torso, none, y * width + x) > 12;
+        let count = 0;
+        for (let y = r; y < height - r; y++)
+          for (let x = r; x < width - r; x++)
+            if (
+              apart(whole, armless, y * width + x) > HIDDEN &&
+              on(x - r, y) &&
+              on(x + r, y) &&
+              on(x, y - r) &&
+              on(x, y + r)
+            )
+              count++;
+        return +(count / scale ** 2).toFixed(1);
       });
     },
     /** A picture of each in turn, side by side. */
