@@ -6,9 +6,9 @@ export const RAID_SKY_TERRACE: ModeledPieces = {
   name: "raid-sky-terrace",
   cover: [],
   plain: {
-    ground: "#464852",
-    wall: "#4a4c57",
+    ground: "#313642",
+    wall: "#3a424b",
     cover: "#d9ab74",
-    coverEdge: "#23242c",
+    coverEdge: "#11161d",
   },
 };
