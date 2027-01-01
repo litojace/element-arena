@@ -38,7 +38,8 @@ export interface HeldBox {
   on?: "near" | "far";
   /** The arms that hold it, where the other does something else. */
   by?: readonly ArmPart[];
-  /** From the front, held up before its face: only its paws are before it. */
+  /** From the front, held up before its face: it covers the paws that bear it
+   *  from below, and they come out from under it. */
   before?: boolean;
   /** What is in chalk on it: 9, later 8. */
   number?: ChalkNumber;
