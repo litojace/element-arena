@@ -227,7 +227,7 @@ def rush_floor():
             y0, top = y1 - long, min(y1, WALL + 0.02)
             mid, deep = (y0 + top) / 2, top - y0 - 0.008
             s.move(((i + 0.5) * wide, mid, -0.01), (0, 0, math.pi / 2))
-            s.use(P.rush(int(r.integers(3)))).box((0, 0, 0), (deep, wide - 2 * hem, 0.02), 0.002)
+            s.use(P.rush(int(r.integers(2)))).box((0, 0, 0), (deep, wide - 2 * hem, 0.02), 0.002)
             s.use(P.border())
             for side in (-1, 1):
                 s.box((0, side * (wide / 2 - hem / 2 - 0.002), 0.0008), (deep, hem - 0.004, 0.02), 0.002)

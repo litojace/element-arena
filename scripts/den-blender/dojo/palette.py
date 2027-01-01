@@ -42,26 +42,27 @@ def lacquer():
 
 def shoji():
     """Paper with the day behind it."""
-    return hue("#f8eeda", second="#f2e4c8", rough=1.0, glow=0.22, mottle=0.03, grain=40, bump=0.05, worn=0, vary=0)
+    return hue("#fff8e8", second="#fbefd6", rough=1.0, glow=0.42, mottle=0.03, grain=40, bump=0.05, worn=0, vary=0)
 
 
 def shadow_on_paper():
-    return hue("#dccdab", second="#d4c39c", rough=1.0, glow=0.20, mottle=0.03, grain=40, bump=0, worn=0, vary=0)
+    return hue("#d9c99c", second="#d0be8c", rough=1.0, glow=0.30, mottle=0.03, grain=40, bump=0, worn=0, vary=0)
 
 
 def clay():
     """The alcove's plaster."""
-    return hue("#d9c394", second="#cdb482", rough=1.0, mottle=0.07, grain=60, bump=0.35, worn=0, vary=0)
+    return hue("#e6d6ab", second="#dbc896", rough=1.0, mottle=0.07, grain=60, bump=0.35, worn=0, vary=0)
 
 
 def rush(i=0):
-    """A mat's weave, along it."""
-    colour, deep = (("#cbc38f", "#b9b07a"), ("#c4bd89", "#b1a974"), ("#d1c896", "#bfb581"))[i % 3]
+    """A mat's weave, along it: the floor's two, then the training mat's two,
+    fresher."""
+    colour, deep = (("#ccd49c", "#bac385"), ("#c5cd94", "#b3bc7d"), ("#e6ebbb", "#d8dea4"), ("#dfe5b1", "#d0d79a"))[i]
     return hue(colour, second=deep, wood=True, rough=0.95, mottle=0.06, bump=0.35, worn=0, vary=0)
 
 
 def border():
-    return cloth("#3c4c3d", "#314032")
+    return cloth("#46604a", "#3a503e")
 
 
 def straw(i=0):

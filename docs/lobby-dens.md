@@ -501,6 +501,18 @@ Locker Room, the Treehouse and the Dojo.
   the wall lie about 13% under the room's own light, so the top bar's cream
   words, coins and gear read on every den. Measure a new one against the
   Clubhouse's strip.
+- **Built things are straight** (owner, 31 Dec, on the Locker Room: "nét của
+  phòng thay đồ mới cũng bị cong cong quằng quện"): a den's air paints with
+  `wander=0.0`, so walls, posts, boards, tiles, screens and furniture keep
+  the render's own edges. Leaves, bark, rope and cloth get their bends from
+  the model. Lay a ruler line on a post, a beam and a seam at 3x before a
+  new den goes out. The Clubhouse was approved with the brush's wander and
+  keeps it until the owner chooses.
+- **As fresh as the drawing it replaces:** put the two side by side at
+  844x390. The floor and the wall behind the party are no browner and no
+  darker than before (`through_the_window(…, bright=)` is the room's own
+  light), and the rug or mat reads as one: its edge shows on both sides
+  even with one fighter.
 - **Weather and light through a window:** `daylight.py`
   (`through_the_window`) lights a room by the sun in its own window; the
   patch on the floor is the window's shape.

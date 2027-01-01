@@ -107,7 +107,7 @@ function flatHall() {
 <rect x="${garden.x0}" y="${garden.y0}" width="${garden.x1 - garden.x0}" height="${garden.y1 - garden.y0}" fill="${SKY}"/><rect x="${garden.x0}" y="380" width="${garden.x1 - garden.x0}" height="66" fill="#8fbd6a"/><circle cx="1070" cy="290" r="44" fill="#f4b3c8"/>
 ${posts}<rect ${WIDE} y="460" height="${Y1 - 460}" fill="#c4bd89"/><path d="M${X0} 460H${X1}" ${K} stroke-width="4"/>
 <rect class="wo2" x="-56" y="324" width="236" height="154" ${K} stroke-width="4"/><circle cx="1820" cy="380" r="74" fill="${HOT}" ${K} stroke-width="4"/><rect x="1454" y="340" width="88" height="146" fill="#fff0c8" ${K} stroke-width="4"/>
-<path d="${MAT}" fill="#d1c896" stroke="#3b4c80" stroke-width="16" stroke-linejoin="round"/>`;
+<path d="${MAT}" fill="#dfd99f" stroke="#3b4c80" stroke-width="20" stroke-linejoin="round"/>`;
 }
 
 export default function dojo() {

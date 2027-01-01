@@ -15,5 +15,5 @@ def build():
     for name in ("petal", "petal-pale"):
         things[name] = keeping.kept(lambda: hanging.petal(name))
     things["room"] = keeping.kept(shell.build, garden.build, alcove.build, hanging.hooks, furniture.build)
-    daylight.through_the_window("#fff1d2", "#fff3e4", "#efe4d2", "#efecea")
+    daylight.through_the_window("#fff1d2", "#fff3e4", "#efe4d2", "#efecea", bright=1.25)
     return things

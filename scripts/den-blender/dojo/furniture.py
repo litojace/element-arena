@@ -131,7 +131,7 @@ def paper_lamp():
         for y in (-1, 1):
             s.box((x * w / 2, y * w / 2, 0.07 + h / 2), (0.030, 0.030, h), 0.004)
     for y in (-w / 2,):
-        s.box((0, y, 0.07 + h / 2), (0.016, 0.016, h), 0.002)
+        s.box((0, y, 0.07 + h / 2), (0.016, 0.010, h), 0.002)  # behind the two across it
         for z in (0.33, 0.62):
             s.box((0, y, 0.07 + h * z), (w, 0.016, 0.016), 0.002)
     s.use(P.dark()).box((0, 0, 0.07 + h + 0.018), (w + 0.07, w + 0.07, 0.036), 0.008)
@@ -151,7 +151,7 @@ def drum():
     s.move((0, 0, 0.62), (lean, 0, 0))
     body = [(0.300, -0.30), (0.345, -0.20), (0.366, 0.0), (0.345, 0.20), (0.300, 0.30)]
     s.use(P.plain("#b9303d", second="#9c2533", rough=0.35, worn=0.1)).lathe(body, 56, close=False)
-    s.use(P.plain("#f4e9cf", second="#eadbb9", worn=0)).lathe([(0.312, 0.262), (0.318, 0.300), (0.306, 0.312), (0.004, 0.318)], 56, close=False)
+    s.use(P.plain("#f4e9cf", second="#eadbb9", worn=0)).lathe([(0.312, 0.262), (0.318, 0.300), (0.306, 0.312), (0.0, 0.318)], 56, close=False)
     s.use(P.plain("#e3d2ab", worn=0)).lathe([(0.205, 0.3165), (0.190, 0.3190), (0.175, 0.3190), (0.160, 0.3165)], 48, close=False)
     s.use(P.iron())
     for i in range(26):
@@ -220,24 +220,27 @@ def tea():
 
 
 def mat():
-    """Fresh rush inside an indigo cloth border with a gold thread."""
+    """Fresh rush inside a broad indigo cloth border with a gold thread."""
     m = Mat(MAT)
+    band, thick, thread = 0.24, 0.040, 0.105  # the thread runs this far out from the rush
     s = Shape("mat", 9)
-    m.layer(s.use(P.cloth(P.INDIGO, P.INDIGO_DEEP)), 0.0, 0.001, 0.020, round_=0.03)
+    m.layer(s.use(P.cloth(P.INDIGO, P.INDIGO_DEEP)), 0.0, 0.001, thick, round_=0.03)
     n = 6
-    x0, x1, y0, y1 = -m.half + 0.17, m.half - 0.17, m.front + 0.17, m.back - 0.17
+    x0, x1, y0, y1 = -m.half + band, m.half - band, m.front + band, m.back - band
+    wide = (x1 - x0) / n
     for i in range(n):
-        wide = (x1 - x0) / n
-        s.use(P.rush(2 if i % 2 else 0))
-        s.move((x0 + (i + 0.5) * wide, m.middle, 0.020), (0, 0, math.pi / 2)).box((0, 0, 0), (y1 - y0, wide - 0.010, 0.012), 0.003)
+        s.use(P.rush(2 + i % 2))
+        s.move((x0 + (i + 0.5) * wide, m.middle, thick), (0, 0, math.pi / 2)).box((0, 0, 0), (y1 - y0, wide - 0.010, 0.012), 0.003)
     s.move()
     s.use(P.cloth(P.GOLD))
-    long = 0.075
-    for a, b, k in ((x0 - 0.08, x1 + 0.08, 0), (y0 - 0.08, y1 + 0.08, 1)):
-        for q in np.arange(a, b - long / 2, long * 1.6):
-            for side in ((y0 - 0.08, y1 + 0.08) if k == 0 else (x0 - 0.08, x1 + 0.08)):
-                at, size = ((q + long / 2, side, 0.021), (long, 0.014, 0.004)) if k == 0 else ((side, q + long / 2, 0.021), (0.014, long, 0.004))
-                s.box(at, size, 0.001)
+    long, fine, top = 0.075, 0.016, thick + 0.001
+    left, right, near, far = x0 - thread, x1 + thread, y0 - thread, y1 + thread
+    for q in np.arange(left, right - long / 2, long * 1.6):
+        for y in (near, far):
+            s.box((q + long / 2, y, top), (long, fine, 0.004), 0.001)
+    for q in np.arange(near, far - long / 2, long * 1.6):
+        for x in (left, right):
+            s.box((x, q + long / 2, top), (fine, long, 0.004), 0.001)
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 
