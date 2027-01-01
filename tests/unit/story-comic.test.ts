@@ -662,13 +662,16 @@ describe("the comic's sounds", () => {
     expect(energy("hum")).toBeLessThan(energy("burst") / 2);
     expect(energy("breeze")).toBeLessThan(energy("burst") / 2);
   });
-  it("a panel plays its own cues and nothing else: no page turn, no pop", async () => {
+  it("a panel plays its own cues and a pop a bubble, and no page turn", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
     const burst = pageOf("burst").panels[0];
     const cues = panelCues(burst);
     expect(burst.bubbles?.length).toBeGreaterThan(0);
-    expect(cues).toEqual([[300, "burst", 1]]);
+    expect(cues).toEqual([
+      [300, "burst", 1],
+      ...burst.bubbles!.map((bubble) => [bubble.at, "pop", 1]),
+    ]);
   });
   it("Reduce motion drops only the sound of a motion it doesn't show", async () => {
     const { panelCues } =

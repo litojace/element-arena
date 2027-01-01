@@ -1,7 +1,7 @@
 /**
- * The soft pop of something small coming in, which the Octave plays
- * (octave/move-sounds.ts). A comic's bubbles and pages come in without a
- * sound (owner, 31 Dec: "âm thanh tùm lum quá rối"; docs/story-audio/).
+ * The soft pop of something small coming in: a comic's speech bubble, where
+ * it covers no sound of the page (comic-cues.ts), and the Octave's
+ * (octave/move-sounds.ts).
  */
 import { fromDb } from "../../../sfx-recipes";
 import type { CueSpec } from "./cue";

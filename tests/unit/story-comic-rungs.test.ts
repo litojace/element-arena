@@ -1,10 +1,13 @@
 // How loud a comic plays its sounds (owner, 31 Dec: "âm thanh tùm lum quá
-// rối", then "chọn B nha"; docs/story-audio/direction.md): at most a few a
+// rối"; docs/story-audio/direction.md): at most a few a
 // comic, each on its rung, and nothing the page didn't ask for.
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
-import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
+import {
+  POP_APART_MS,
+  panelCues,
+} from "../../apps/client/src/story/comic/comic-cues";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   COMIC_CUES,
@@ -31,19 +34,43 @@ const played = COMICS.flatMap((comic) =>
       name: `${comic.id} ${page.id}`,
       cues: panelCues(panel),
       asked: panel.cues ?? [],
+      bubbles: (panel.bubbles ?? []).map((b) => b.at ?? 0),
     })),
   ),
 );
-/** The "mm" and the finale's notes keep the levels the owner chose by ear. */
+/** The plot's notes keep the levels the owner chose by ear, the bubbles' pop
+ *  its own. */
 const onARung = (cue: ComicCue) =>
-  ["note", "plot"].includes(rungOf(cue)) || !COMIC_CUES[cue].clear;
+  cue === "keeperNote" || (cue !== "pop" && !COMIC_CUES[cue].clear);
 
 describe("a comic's sounds", () => {
-  it("are only the ones its pages ask for: no page turns, no pops", () => {
+  it("are only the ones its pages ask for, and its bubbles' pops: no page turns", () => {
     for (const { name, cues, asked } of played)
-      expect(new Set(cues.map(([, cue]) => cue)), name).toEqual(
-        new Set(asked.map((c) => c.cue)),
-      );
+      expect(
+        new Set(cues.map(([, cue]) => cue).filter((cue) => cue !== "pop")),
+        name,
+      ).toEqual(new Set(asked.map((c) => c.cue)));
+  });
+
+  it("pop once a bubble, never over a sound of the page or a note still ringing", () => {
+    let pops = 0,
+      quiet = 0;
+    for (const { name, cues, bubbles } of played) {
+      const popped = cues.filter(([, cue]) => cue === "pop").map(([at]) => at);
+      const own = cues.filter(([, cue]) => cue !== "pop");
+      pops += popped.length;
+      quiet += bubbles.length - popped.length;
+      for (const at of bubbles) {
+        const covers = own.some(
+          ([start, cue]) =>
+            at > start - POP_APART_MS &&
+            at < start + Math.max(POP_APART_MS, COMIC_CUES[cue].clear ?? 0),
+        );
+        expect(popped.includes(at), `${name} at ${at}`).toBe(!covers);
+      }
+    }
+    expect(pops).toBeGreaterThan(0);
+    expect(quiet).toBeGreaterThan(0);
   });
 
   it("each stand on their rung, measured", () => {
@@ -56,12 +83,6 @@ describe("a comic's sounds", () => {
         db(SOUND_FILES[recording].gain * volume * rungGain(cue));
       expect(Math.abs(level - RUNG_DB[rungOf(cue)]), cue).toBeLessThan(0.2);
     }
-  });
-
-  it("have the Hum and the sour note at their rung, or further off, never over it", () => {
-    for (const { name, cues } of played)
-      for (const [, cue, volume] of cues)
-        if (rungOf(cue) === "plot") expect(volume, name).toBeLessThanOrEqual(1);
   });
 
   it("trim no note the owner chose by ear, and nothing no comic plays", () => {

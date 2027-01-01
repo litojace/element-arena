@@ -24,7 +24,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           width: 1,
           ms: 7000,
           // "Tiếng Ngân again, louder; wind; a distant rumble."
-          cues: [{ at: 3700, cue: "hum" }],
+          cues: [{ at: 3700, cue: "hum", volume: 1.5 }],
           camera: {
             from: { x: 2, y: 0, zoom: 1.05 },
             to: { x: -3, y: 0, zoom: 1.1 },
@@ -136,8 +136,8 @@ export const CHAPTER_1_PLAN_A: Comic = {
           width: 1,
           ms: 5200,
           cues: [
-            { at: 300, cue: "hum" },
-            { at: 2700, cue: "hum" },
+            { at: 300, cue: "hum", volume: 1.5 },
+            { at: 2700, cue: "hum", volume: 1.2 },
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },

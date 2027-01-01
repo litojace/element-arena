@@ -1,7 +1,7 @@
 /**
  * When the playing panel's sounds play (comic-sounds.ts): its own cues at
- * their times, and nothing else: no page turn, no pop as a bubble comes in
- * (docs/story-audio/direction.md). One panel's at a time: playing the next,
+ * their times, and a small pop as a bubble comes in where none of them would
+ * be covered; no page turn (docs/story-audio/direction.md). One panel's at a time: playing the next,
  * finishing its motion at once (a tap) or closing the comic drops what was
  * still to come. A sound already playing ends on its own envelope, never cut
  * off.
@@ -12,7 +12,7 @@ import type { SoundId } from "../../sounds/sound-files";
 import type { Comic, ComicPanel } from "./comic-types";
 import { comicBeds } from "./comic-recordings";
 import { comicCall, type ComicAudio } from "./comic-sounds";
-import type { ComicCue } from "./cues";
+import { COMIC_CUES, type ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import { rungGain } from "./cues/rungs";
 import { CueTakes, cueRecordings } from "./cues/takes";
@@ -29,6 +29,24 @@ export interface CueHow {
   carried?: boolean;
   /** Something in it moves (no Reduce motion). */
   moving?: boolean;
+}
+
+/** A bubble this near a sound of the page comes in without its pop (ms). */
+export const POP_APART_MS = 400;
+
+/** The pops of a panel's bubbles: each gives way to the page's own sounds,
+ *  and to a note of the plot until it has rung out. */
+function bubblePops(panel: ComicPanel, own: readonly PanelCue[]): PanelCue[] {
+  const covers = (pop: number) =>
+    own.some(
+      ([at, cue]) =>
+        pop > at - POP_APART_MS &&
+        pop < at + Math.max(POP_APART_MS, COMIC_CUES[cue].clear ?? 0),
+    );
+  return (panel.bubbles ?? [])
+    .map((bubble) => bubble.at ?? 0)
+    .filter((at) => !covers(at))
+    .map((at) => [at, "pop", 1]);
 }
 
 /** Everything a panel plays, in order: less with nothing `moving`. */
@@ -56,7 +74,7 @@ export function panelCues(
       );
     }
   }
-  return out.sort((a, b) => a[0] - b[0]);
+  return [...out, ...bubblePops(panel, out)].sort((a, b) => a[0] - b[0]);
 }
 
 /** The recordings a comic's cues play, each once: all, and only those. */

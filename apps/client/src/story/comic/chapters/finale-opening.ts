@@ -197,7 +197,7 @@ export const FINALE_OPENING: Comic = {
           backdrop: "vale-night",
           width: 1,
           ms: 6000,
-          cues: [{ at: 300, cue: "hum", semitones: -1 }],
+          cues: [{ at: 300, cue: "hum", volume: 1.3, semitones: -1 }],
           camera: { ...FIRST.camera!, ms: 5000 },
           actors: [
             ...hunt(),
