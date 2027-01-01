@@ -53,7 +53,7 @@ itself in the console.
 
 ## Modeled in Blender
 
-Chapter 1's places by day and those of chapters 2 to 5 (owner's approvals,
+Chapter 1's places by day and those of chapters 2 to 6 (owner's approvals,
 31 Dec and 1 Jan) are modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
 place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
@@ -83,7 +83,8 @@ What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
 `shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
-glares, lanes of light, rainbows and the lamp's glow) and small things people handle.
+glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
+lightning, steam and the ring's warm spot) and small things people handle.
 
 The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
 valley by moonlight. The hunt's lamps are a picture of their own
@@ -139,20 +140,21 @@ file of its own they both read.
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
 | `tidelotl-shape`                 | 640 × 456              | Crabalot as one dark, solid figure, from the 2.0 raid drawing                       |
 
-Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
-`hearthhollow-woodpile`, `hearthhollow-sky`, `canyon`, `wish-wall`,
-`high-steps`, `sky-terrace`, `festival-things` and `storm-twins-shape`
-paint the pictures. They share `peaks-light` (colours and the dusk light,
-low from the left, with the lava's glow from below), `peaks-sky`,
-`peaks-rock`, `peaks-houses`, `peaks-props`, `peaks-wax` and
-`peaks-terrace`, with `hearthhollow-parts`, `sandstorm-rock`, `sandstorm-props`,
-`round-floor`, `teapot` and `sky-terrace-fire`. Houses, hearths and
-braziers are painted cold: a fire is a light picture of its own, laid over
-the place when the story lights it (docs/scenery-style.md, 3).
+Chapter 6's places are modeled (`scripts/comic-blender/`: `peaks_wide`,
+`hearthhollow`, `hearth_kitchen`, `hearth_skies`, `sandstorm`, `high_steps`,
+`wish_wall`, `sky_terrace`; what stands where:
+[story/blender-scene/CHAPTER-6.md](story/blender-scene/CHAPTER-6.md)). Every
+sky of the chapter has the same soft clouds of its hour drifting over it
+(`backdrops/peaks-clouds.ts`). Houses, hearths and braziers are cold: a fire
+is a light picture of its own, laid over the place when the story lights it
+(docs/scenery-style.md, 3), its flames over their glow. The props stay with
+the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
+`hearthhollow-sky`, `high-steps`, `festival-things` and `storm-twins-shape`.
 
 | Picture                                           | Saved at              | What                                                                                                   |
 | ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
 | `peaks-far`, `-mid`; `peaks-urn`                  | 2880 × 720; 336 × 720 | Candlewax Peaks from the road in: the slope, its cold houses, the Terrace; the offering urn            |
+| `peaks-clouds-dusk`, `-night`, `-dawn`            | 2880 × 360            | the soft clouds of each hour, over the sky; drift                                                      |
 | `hearthhollow-far`, `-mid`, `-hearth`             | 2880 × 720            | the square at dusk; the first house's fire                                                             |
 | `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
 | `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
