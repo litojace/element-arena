@@ -155,6 +155,20 @@ it("credits once: sent twice, and from the store and the app at the same moment"
   ]);
 });
 
+it("nothing caps the biggest pack: not the ledger, not the wallet, not a day", async () => {
+  const big = COIN_PACKS[4];
+  // A hundred at once is the most a store can send, and then one more.
+  const many = buy(ana, "tx-big", { productId: big.productId, quantity: 100 });
+  const one = buy(ana, "tx-one", { productId: big.productId });
+  for (const p of [many, one]) await credit(p, ids.ana);
+  expect(await balance(ids.ana)).toBe(101 * big.coins);
+  expect(await revoke(many)).toMatchObject({
+    takenBack: 100 * big.coins,
+    clawbackDue: 0,
+  });
+  expect(await balance(ids.ana)).toBe(big.coins);
+});
+
 it("the same pack bought again pays again; a quantity pays once for all of it", async () => {
   await credit(buy(ana, "tx-1"), ids.ana);
   await credit(buy(ana, "tx-2"), ids.ana);
