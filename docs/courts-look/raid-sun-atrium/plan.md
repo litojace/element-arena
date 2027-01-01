@@ -26,8 +26,11 @@ are: nothing on this floor is solid, and nothing on it looks solid.
 
 ## Where it stands (31 Dec 2026)
 
-Second draft made in full and shot in the game, for the coordinator to look at
-(`4` to `8`, today's arena beside it). All their notes on the first look and on
+**Approved by the owner, 31 Dec 2026, 8:47 PM PT: "Duyệt sân Prismell"** (shots
+`4` and `5` of fe50073c7). The look is final; a change a player could see goes
+to the coordinator first, with a picture.
+
+Shot in the game with today's arena beside it (`4` to `8`). All their notes on the first look and on
 1ecde4ef4 are in: screens and beds each in their place, a curb for the outer
 rail, piers of colored glass, a mosaic that turns its corners, straight lines
 (`WANDER = 0`).
@@ -37,6 +40,9 @@ rail, piers of colored glass, a mosaic that turns its corners, straight lines
   `paint_court.py` came here ahead of #2176 (the straight-line setting), so the
   notes of Sandstorm Canyon, Crystal Hollow and the coliseum are of the file
   before it. The first two come right with #2176, the coliseum with its next make.
-- Not checked yet: Low, Medium, Reduce motion, the later chapters, the
-  champions' contrast, textures, frames, the visual specs, the Spire's boss
-  floor, a real phone.
+- Looked at beside today's: Low at 667x375, Medium, Reduce motion, chapters 2
+  and 3. The colored light stays on the aisles, clear of the relay's beams.
+- Textures, as today: High 62.36 MB, Medium 58.18, Low 41.81.
+- Contrast (`contrast.py`, today → new): danger 73.7 → 74.8, closest champion
+  10.2 → 11.3 (Mossloth), white shot 31.7 → 29.7, busy 4.5 → 4.2.
+- Not checked yet: frames, the visual specs, the Spire's boss floor, a real phone.
