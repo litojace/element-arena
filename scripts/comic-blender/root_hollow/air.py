@@ -1,6 +1,8 @@
-"""The air there: the dark under the ground."""
+"""The air there: the dark under the ground, darkest behind the one who hides."""
+from dataclasses import replace
+
 from roots_hours import DARK
 
 SKY = DARK.sky
-AIR = {"back": DARK.near, "front": DARK.near}
+AIR = {"back": replace(DARK.near, haze="#2c2129", most=0.80), "front": DARK.near}
 SETTLE = {}

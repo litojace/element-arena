@@ -34,7 +34,7 @@ def one_light(x, y, z, power, throws=False, spares=()):
     a panel that turns the light down; with them (`throws`) it says what those
     shadows darken (lamplight.py SHADE). `spares`: see spared."""
     lamp = bpy.data.lights.new("floor-light", "POINT")
-    lamp.energy, lamp.color, lamp.shadow_soft_size, lamp.use_shadow = power, kit.linear("#ffe9cc")[:3], 0.10, throws
+    lamp.energy, lamp.color, lamp.shadow_soft_size, lamp.use_shadow = power, kit.linear("#ffe2bb")[:3], 0.10, throws
     even(lamp)
     o = bpy.data.objects.new("floor-light", lamp)
     o.location = (x, y, z)

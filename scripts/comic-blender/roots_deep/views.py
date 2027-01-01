@@ -6,7 +6,7 @@ from panel_camera import PanelCamera
 PANEL = PanelCamera(eye=0.83, horizon=432.0)
 VIEWS = {"panel": PANEL}
 ROOF = 2.04          # how high the slabs overhead lie
-LAMP = (0.0, 12.2)   # the one light on the hall's floor (HALL.light)
+LAMP = (0.0, 10.0, 0.55)   # the one light low over the hall's floor (HALL.light), before the Spire
 
 
 def world(unit, row, away):

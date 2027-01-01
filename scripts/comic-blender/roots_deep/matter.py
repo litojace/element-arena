@@ -9,6 +9,11 @@ green = lambda n=0: hue(("#7d9a50", "#93ad5c", "#688545")[n % 3], second=("#5f7c
 rootlet = lambda n=0: hue(("#b89c7c", "#a58a6c")[n % 2], second="#8a705a", mottle=0.15, worn=0, vary=0)
 
 
+def overhead(n=0):
+    """The same stone where no lamp reaches it."""
+    return hue(("#7d6d62", "#73645c", "#867569")[n % 3], second=("#5d5050", "#65574f", "#6a5b55")[n % 3], mottle=0.22, grain=13, bump=0.55, worn=0.22, vary=0)
+
+
 def slab_stone(n=0):
     """The Coliseum's floor from underneath, and its oldest blocks: sand stone."""
     return hue(("#b09a7c", "#a38e72", "#bba688")[n % 3], second=("#85725c", "#907c64", "#958268")[n % 3], mottle=0.22, grain=13, bump=0.55, worn=0.30, vary=0)

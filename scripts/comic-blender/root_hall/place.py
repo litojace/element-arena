@@ -38,4 +38,5 @@ def build(throws=False, now=True):
         wood.pillar(unit, row, lean, 601 + i)
     wood.from_the_roof(711)
     night_in_the_arches()
-    one_light(LAMP[0], LAMP[1] - 1.2, 0.72, 9, throws)
+    spire.clear_of(*LAMP)
+    one_light(*LAMP, 11.5, throws)

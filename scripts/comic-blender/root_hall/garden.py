@@ -86,7 +86,7 @@ def watering_can(rusted):
 def seat():
     """A dressed stone fallen flat, one across: a corner off, moss in its crack."""
     s = Shape("sitting-stone", 7)
-    s.use(slab_stone(2)).box((-0.02, 0.0, 0.145), (0.96, 0.42, 0.31), 0.035, (0, 0.012, 0.03))
+    s.use(slab_stone(2)).box((-0.02, 0.0, 0.145), (0.96, 0.42, 0.31), 0.035)
     s.use(slab_stone(0)).ball((0.45, -0.20, 0.27), 0.085, (1.2, 0.9, 0.8), 2, 0.4)
     s.use(hue("#2e2024", worn=0, vary=0)).tube([(-0.17, 0.18, 0.301), (-0.15, 0.02, 0.303), (-0.18, -0.205, 0.300), (-0.14, -0.214, 0.17), (-0.17, -0.214, 0.06)], [0.004, 0.009, 0.010, 0.008, 0.003], 6)
     for i in range(34):

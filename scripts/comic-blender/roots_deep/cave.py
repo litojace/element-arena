@@ -14,7 +14,7 @@ from roots import palette as P
 import world_noise as wn
 from standing import earth, faces_of
 
-from .matter import gem, pebble, slab_stone
+from .matter import gem, overhead, pebble
 from .views import PANEL, ROOF, lying
 
 F = np.float32
@@ -174,7 +174,7 @@ def ceiling(gone=lambda x, y: False, seed=841):
             if not gone(*middle):
                 if r.random() < 0.05:
                     up += 0.30                                    # its face has broken off
-                s.use(slab_stone(r.randrange(3))).box((*middle, up + 0.25), (wide - 0.03, deep - 0.03, 0.50), 0.020, (r.uniform(-0.012, 0.012), r.uniform(-0.012, 0.012), 0))
+                s.use(overhead(r.randrange(3))).box((*middle, up + 0.25), (wide - 0.03, deep - 0.03, 0.50), 0.020)
             x += wide
         y, j = y + deep, j + 1
     s.use(kit.painted("over-the-slabs", P.EARTH_DARK, mottle=0.2, worn=0, vary=0)).box((0, 10, ROOF + 1.9), (22, 18, 0.1), 0.01)

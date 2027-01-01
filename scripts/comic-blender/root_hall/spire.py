@@ -10,7 +10,7 @@ from kinds import THING
 from kit import Shape, hue
 from roots import palette as P
 from roots_deep.cave import ceiling
-from roots_deep.matter import slab_stone
+from roots_deep.matter import overhead
 from roots_deep.views import ROOF, lying
 from roots_deep.wood import grown
 
@@ -18,6 +18,14 @@ X, Y, END = 0.0, 11.0, 0.74          # its middle, and how high its end hangs
 BAND = (1.50, 1.68)                  # the gold band
 HOLE = 1.50                          # how far round it the roof has broken
 half = lambda z: 0.28 + 0.60 * max(0.0, (z - END) / 1.25) ** 0.92
+
+
+def clear_of(x, y, z, room=0.35):
+    """Stops a build whose lamp is under the stone or in it: its shadow would
+    take the whole floor."""
+    gap = math.hypot(x - X, y - Y) - half(max(z, END))
+    if gap < room:
+        raise SystemExit(f"root_hall: the lamp at ({x}, {y}, {z}) is {gap:.2f} from the Spire's foot, it needs {room}")
 
 
 def ring(z, out=0.0):
@@ -74,7 +82,7 @@ def broken_roof():
     for i in range(26):
         a = i * math.tau / 26 + r.uniform(-0.1, 0.1)
         d = HOLE * r.uniform(0.90, 1.18)
-        s.use(slab_stone(i)).box((X + d * math.cos(a), Y + d * math.sin(a) / 1.1, ROOF + 0.17 + r.uniform(-0.03, 0.05)), (r.uniform(0.35, 0.62), r.uniform(0.30, 0.55), 0.36), 0.03, (r.uniform(-0.22, 0.22), r.uniform(-0.22, 0.22), a))
+        s.use(overhead(i)).box((X + d * math.cos(a), Y + d * math.sin(a) / 1.1, ROOF + 0.17 + r.uniform(-0.03, 0.05)), (r.uniform(0.35, 0.62), r.uniform(0.30, 0.55), 0.36), 0.03, (r.uniform(-0.22, 0.22), r.uniform(-0.22, 0.22), a))
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

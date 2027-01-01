@@ -33,5 +33,5 @@ def stand():
     for unit, half, spring, missing, filled, slope, seed in ARCHES:
         x, y, _ = on_wall(unit, 500, 0.10)
         turn = faces_us(unit)
-        kit.stand(stone_arch("old-arch", half, spring, pier=0.30, deep=0.42, course=0.25, missing=missing, seed=seed, made=slab_stone).mesh(), (x, y, -0.02), 1, turn, THING)
+        kit.stand(stone_arch("old-arch", half, spring, pier=0.30, deep=0.42, course=0.25, missing=missing, seed=seed, made=slab_stone, loose=0).mesh(), (x, y, -0.02), 1, turn, THING)
         kit.stand(slump(half, (spring + half) * filled, slope, seed), (x - 0.22 * math.sin(turn), y + 0.22 * math.cos(turn), 0), 1, turn, THING)

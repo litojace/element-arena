@@ -5,4 +5,4 @@ PICTURES = {"roots-hall": ("hall", FULL, 74), "roots-hall-then": ("then", FULL, 
 SHADE = {"shade": ("hall", "cast")}
 OPAQUE = ("roots-hall", "roots-hall-then")
 # An old picture's colors, dark to light (scenery/paint/roots-then.ts FADED).
-FADED = {"roots-hall-then": ((0.0, (30, 34, 24)), (0.24, (74, 78, 48)), (0.48, (158, 132, 84)), (0.85, (244, 224, 176)))}
+FADED = {"roots-hall-then": ((0.0, (30, 34, 24)), (0.24, (74, 78, 48)), (0.52, (158, 132, 84)), (1.0, (244, 224, 176)))}

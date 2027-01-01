@@ -12,7 +12,7 @@ from roots_deep.matter import green
 from roots_deep.views import PANEL, lying
 
 SEATS = (0.643 * 3600, 0.703 * 3600)
-MIDDLE, ROW, WIDE, HIGH = 2423, 706, 560, 92
+MIDDLE, ROW, WIDE, HIGH = 2432, 718, 690, 132
 
 
 def stand():
@@ -23,7 +23,7 @@ def stand():
     seats = [(unit - MIDDLE) * k for unit in SEATS]
     s = Shape("moss-bed", 113)
     r = s.rnd
-    for i in range(1500):
+    for i in range(2300):
         a, d = r.uniform(0, math.tau), r.random() ** 0.5
         u, v = d * half * math.cos(a) * r.uniform(0.92, 1.06), d * deep * math.sin(a)
         sunk = max(0.0, *(1 - math.hypot((u - q) / (half * 0.34), v / (deep * 0.62)) for q in seats))
