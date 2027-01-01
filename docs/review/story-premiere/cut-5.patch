@@ -1,3 +1,193 @@
+diff --git a/apps/client/src/app/story-intro-wiring.ts b/apps/client/src/app/story-intro-wiring.ts
+index 14f8d44a3..0f8b97b51 100644
+--- a/apps/client/src/app/story-intro-wiring.ts
++++ b/apps/client/src/app/story-intro-wiring.ts
+@@ -9,12 +9,12 @@ import { STORY_CHAPTERS } from "../../../../packages/shared/src/story/catalog";
+ import { refreshLobby } from "../lobby/hub";
+ import { openStoryFromLobby } from "../lobby/menu";
+ import { noteStoryVisit, premiereDue } from "../story/intro/my-moment";
+-import type { ComicAudio } from "../story/comic/comic-sounds";
++import type { FilmAudio } from "../story/premiere/film-player";
+ import { onMyStory, onStoryVisit } from "../story/my-story";
+ import { lobbyFree } from "./lobby-free";
+ 
+-let audio: ComicAudio | undefined;
+-export function bindStoryIntro(deps: { audio: ComicAudio }) {
++let audio: FilmAudio | undefined;
++export function bindStoryIntro(deps: { audio: FilmAudio }) {
+   audio = deps.audio;
+   onMyStory(() => {
+     refreshLobby();
+diff --git a/apps/client/src/audio.ts b/apps/client/src/audio.ts
+index fc8d29538..ec53233b8 100644
+--- a/apps/client/src/audio.ts
++++ b/apps/client/src/audio.ts
+@@ -36,6 +36,7 @@ import {
+   SOUND_FILES,
+   type SoundId,
+ } from "./sounds/sound-files";
++import { FilmSong } from "./music/film-song";
+ import { SoundBeds } from "./sounds/sound-beds";
+ import type { CueId } from "./sfx-recipes";
+ import {
+@@ -183,6 +184,14 @@ export class AudioManager {
+     },
+     (bed) => this.sounds.ready(bed),
+   );
++  /** The song of the story's film, past the scene's held one (holdMusic). */
++  readonly filmSong = new FilmSong(
++    () => this.context,
++    () =>
++      this.music > 0 && this.context?.state === "running"
++        ? this.musicBus
++        : undefined,
++  );
+   /** The champions' recorded skill sounds, a match's at a time. */
+   skills = new SkillAudio({
+     effects: () => this.audible(),
+diff --git a/apps/client/src/music-files.ts b/apps/client/src/music-files.ts
+index 1f2b7d7ed..449e36634 100644
+--- a/apps/client/src/music-files.ts
++++ b/apps/client/src/music-files.ts
+@@ -258,7 +258,7 @@ function decoder(context: BaseAudioContext): BaseAudioContext {
+  * Decode at 32 kHz; where that fails, at the context's own rate (a copy of
+  * the bytes is kept for it, since a decode detaches them).
+  */
+-async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
++export async function decodeSong(context: BaseAudioContext, data: ArrayBuffer) {
+   const small = decoder(context);
+   if (small === context) return decode(context, data);
+   const spare = data.slice(0);
+diff --git a/apps/client/src/music/film-song.ts b/apps/client/src/music/film-song.ts
+new file mode 100644
+index 000000000..4d4c9fe95
+--- /dev/null
++++ b/apps/client/src/music/film-song.ts
+@@ -0,0 +1,124 @@
++/**
++ * A film's own song: one recording cut to its pictures, its voices' room
++ * already in it, played once through on the music's bus (so the music slider
++ * and Sound off are obeyed), and never a scene's song (music-files.ts).
++ *
++ * The film says where it is as each picture comes (`follow`). A song that is
++ * there goes on untouched; one that fell behind (the game was away, the
++ * sound came on late) joins the film where it is now.
++ */
++import { decodeSong, readSong } from "../music-files";
++
++export interface FilmTrack {
++  url: string;
++  /** The file's level in the mix. */
++  gain: number;
++}
++
++/** What a film plays its song through. */
++export interface SongPlayer {
++  /** Fetch and decode it; resolves once it is ready or isn't coming. */
++  prepare(track: FilmTrack): Promise<void>;
++  /** The film is `at` seconds into itself. */
++  follow(at: number): void;
++  /** Gone within about `seconds`. */
++  fade(seconds: number): void;
++  /** The film is over: the recording is let go. */
++  release(): void;
++}
++
++/** Further than this from its film, a song joins it again (s). */
++const OFF = 0.12;
++/** What comes in or gives way mid-song does so over this long (s). */
++const JOIN = 0.08;
++/** What is left of it as the film closes (s). */
++const LEAVE = 0.25;
++
++interface Voice {
++  ctx: BaseAudioContext;
++  source: AudioBufferSourceNode;
++  gain: GainNode;
++  /** When on the context's clock the song began, or would have. */
++  zero: number;
++}
++
++const loadSong = async (context: BaseAudioContext, url: string) =>
++  decodeSong(context, await readSong(await fetch(url)));
++
++export class FilmSong implements SongPlayer {
++  private track?: FilmTrack;
++  private buffer?: AudioBuffer;
++  private loading?: Promise<void>;
++  private voice?: Voice;
++
++  /**
++   * `context`: the game's, running or not. `bus`: where to play, or none
++   * while no music can be heard.
++   */
++  constructor(
++    private readonly context: () => BaseAudioContext | undefined,
++    private readonly bus: () => AudioNode | undefined,
++    private readonly load = loadSong,
++  ) {}
++
++  prepare(track: FilmTrack) {
++    this.release();
++    this.track = track;
++    return this.fetch();
++  }
++
++  /** (Asked for again where there was no context to decode with.) */
++  private fetch(): Promise<void> {
++    const { track } = this;
++    const context = this.context();
++    if (!track || !context || this.buffer) return Promise.resolve();
++    this.loading ??= this.load(context, track.url)
++      .then((buffer) => {
++        if (this.track === track) this.buffer = buffer;
++      })
++      .catch((error) => {
++        console.warn(`Film song: ${track.url} not loaded`, error);
++      })
++      .finally(() => (this.loading = undefined));
++    return this.loading;
++  }
++
++  follow(at: number) {
++    const ctx = this.context();
++    const bus = this.bus();
++    if (!ctx || !bus || !this.track) return;
++    if (!this.buffer) return void this.fetch();
++    const now = ctx.currentTime;
++    const { voice } = this;
++    if (voice?.ctx === ctx && Math.abs(now - voice.zero - at) < OFF) return;
++    this.fade(JOIN);
++    if (at >= this.buffer.duration) return;
++    const source = ctx.createBufferSource(),
++      gain = ctx.createGain();
++    source.buffer = this.buffer;
++    gain.gain.setValueAtTime(0, now);
++    gain.gain.linearRampToValueAtTime(this.track.gain, now + JOIN);
++    source.connect(gain).connect(bus);
++    source.onended = () => {
++      for (const node of [source, gain]) node.disconnect();
++    };
++    source.start(now, at);
++    this.voice = { ctx, source, gain, zero: now - at };
++  }
++
++  fade(seconds: number) {
++    const { voice } = this;
++    this.voice = undefined;
++    if (!voice) return;
++    const now = voice.ctx.currentTime;
++    voice.gain.gain.cancelScheduledValues(now);
++    voice.gain.gain.setTargetAtTime(0, now, seconds / 3);
++    // (Three times the fade: the curve is 80 dB down, so no click.)
++    voice.source.stop(now + seconds * 3);
++  }
++
++  release() {
++    this.fade(LEAVE);
++    this.track = this.buffer = this.loading = undefined;
++  }
++}
 diff --git a/apps/client/src/sounds/CREDITS.md b/apps/client/src/sounds/CREDITS.md
 index f25f2669a..63d3299ca 100644
 --- a/apps/client/src/sounds/CREDITS.md
@@ -2239,6 +2429,36 @@ index 83602df9b..2e801a50c 100644
  /** Where the sheets of its steam and its fire (water/, "hearth-steam" and
   *  "hearth-fire") count from: the picture's middle, and its foot. */
  export const HEARTH = { x: 50, bottom: 0 };
+diff --git a/apps/client/src/story/comic/comic-cues.ts b/apps/client/src/story/comic/comic-cues.ts
+index 478814c48..f00469b5b 100644
+--- a/apps/client/src/story/comic/comic-cues.ts
++++ b/apps/client/src/story/comic/comic-cues.ts
+@@ -88,17 +88,21 @@ export const SOUND_WAIT_MS = 3000;
+  * so its first sound is neither late nor missing: it shows once both are
+  * in. The sounds are asked for first and are far the smaller, so on a slow
+  * network they have all the time the pictures take, and SOUND_WAIT_MS more.
++ * `song`: a film's own, on its way; it is waited for as they are.
+  */
+ export async function withRecordings<T>(
+   comic: Comic,
+   audio: ComicAudio | undefined,
+   stage: () => Promise<T>,
++  song?: Promise<void>,
+ ): Promise<T> {
+   // (The long beds last: a slow phone has the sounds that are on time first.)
+-  const sounds = audio?.prepareSounds([
+-    ...comicRecordings(comic),
+-    ...comicBeds(comic),
+-  ]);
++  const sounds =
++    audio &&
++    Promise.all([
++      audio.prepareSounds([...comicRecordings(comic), ...comicBeds(comic)]),
++      song,
++    ]);
+   const opened = await stage();
+   if (!sounds) return opened;
+   let timer: ReturnType<typeof setTimeout> | undefined;
 diff --git a/apps/client/src/story/comic/comic-soundscape.ts b/apps/client/src/story/comic/comic-soundscape.ts
 index af6928ebc..077e24fd6 100644
 --- a/apps/client/src/story/comic/comic-soundscape.ts
@@ -77049,6 +77269,137 @@ index 0069478c0..121eacfdb 100644
  }
  
  /** One more sound of what a panel shows (ComicPanel.cues has the same). */
+diff --git a/apps/client/src/story/premiere/film-player.ts b/apps/client/src/story/premiere/film-player.ts
+index 350e0fc29..f6dde3200 100644
+--- a/apps/client/src/story/premiere/film-player.ts
++++ b/apps/client/src/story/premiere/film-player.ts
+@@ -11,10 +11,31 @@ import { fitLettering } from "../comic/comic-lettering";
+ import { keepFitted } from "../comic/comic-fit";
+ import type { ComicAudio } from "../comic/comic-sounds";
+ import { ComicStage, type ComicYou } from "../comic/comic-stage";
++import type { FilmTrack, SongPlayer } from "../../music/film-song";
+ import type { Comic, ComicPanel } from "../comic/comic-types";
+ 
+-/** Under the title: nothing but its own notes. */
++/** Under the title: no place, only its own notes and how the song ends. */
+ const TITLE_SOUND = { silent: "The title: only its three notes are heard." };
++/** Skipped, the song is gone within this long (s). */
++const SKIP_FADE = 0.8;
++/** A picture's timer this late was held up (the game was away): the film goes
++ *  on from there, and doesn't hurry after its clock (ms). */
++const HELD_UP_MS = 250;
++
++/** What a film is made of. */
++export interface FilmScript {
++  comic: Comic;
++  /** Played under the title, with the film's own recordings. */
++  titleCues: ComicPanel["cues"];
++  /** Its song, cut to the film and its title; without one it has none. */
++  song?: FilmTrack;
++}
++
++/** What a film plays through. It may have a song of its own; a comic never
++ *  has (a tap on Next would cut it about). */
++export interface FilmAudio extends ComicAudio {
++  readonly filmSong?: SongPlayer;
++}
+ 
+ export interface Film {
+   /** The film's panels, to put in the layer that shows it. */
+@@ -35,17 +56,14 @@ export interface Film {
+ export const filmWalks = ({ moving }: Pick<ComicStage, "moving">) =>
+   moving && !lowGraphics();
+ 
+-/**
+- * Make the film's pictures and load its sounds: nothing shows yet.
+- * `titleCues`, played under the title, use the film's own recordings.
+- */
++/** Make the film's pictures and load its sounds: nothing shows yet. */
+ export async function makeFilm(
+-  comic: Comic,
++  { comic, titleCues, song: track }: FilmScript,
+   you: ComicYou,
+-  audio?: ComicAudio,
+-  titleCues: ComicPanel["cues"] = [],
++  audio?: FilmAudio,
+ ): Promise<Film> {
+-  const stage = await withRecordings(comic, audio, async () => {
++  const song = track && audio?.filmSong;
++  const open = async () => {
+     // (On Low graphics too: a film that showed how each picture ends would
+     //  tell before it happens.)
+     const opened = await ComicStage.open(comic, you, undefined, {
+@@ -54,7 +72,13 @@ export async function makeFilm(
+     // (Every page of it: nothing waits, once it runs.)
+     await opened.whole();
+     return opened;
+-  });
++  };
++  const stage = await withRecordings(
++    comic,
++    audio,
++    open,
++    track && song?.prepare(track),
++  );
+   const panels = stage.comic.pages.flatMap((page) => page.panels);
+   const pages = document.createElement("div");
+   pages.className = "sc-pages";
+@@ -70,8 +94,11 @@ export async function makeFilm(
+   let cues: ComicCues | undefined;
+   let soundscape: ComicSoundscape | undefined;
+   let timer: ReturnType<typeof setTimeout> | undefined;
++  /** It played to its end: its song goes on to its own. */
++  let over = false;
+   let stopFitting: (() => void) | undefined;
+-  const show = (i: number, ended: () => void) => {
++  /** Show picture `i`, which the film's clock wants at `due`, `at` ms into it. */
++  const show = (i: number, due: number, at: number, ended: () => void) => {
+     nodes.forEach(({ page, node }, n) => {
+       page.classList.toggle("is-current", n === i);
+       node.classList.toggle("is-shown", n === i);
+@@ -88,9 +115,16 @@ export async function makeFilm(
+     );
+     cues?.play(panels[i], { moving: walks });
+     soundscape?.play(panels[i]);
++    song?.follow(at / 1000);
++    const now = performance.now();
++    const began = now - due > HELD_UP_MS ? now : due;
++    const ms = panels[i].ms!;
+     timer = setTimeout(
+-      () => (i + 1 < panels.length ? show(i + 1, ended) : ended()),
+-      panels[i].ms,
++      () =>
++        i + 1 < panels.length
++          ? show(i + 1, began + ms, at + ms, ended)
++          : ended(),
++      began + ms - now,
+     );
+   };
+   return {
+@@ -101,10 +135,14 @@ export async function makeFilm(
+       soundscape = new ComicSoundscape(audio);
+       stage.paintBackdrops(layer);
+       stopFitting = keepFitted(layer, () => fitLettering(layer));
+-      show(0, ended);
++      show(0, performance.now(), 0, () => {
++        over = true;
++        ended();
++      });
+     },
+     toTitle() {
+       clearTimeout(timer);
++      if (!over) song?.fade(SKIP_FADE);
+       // (Skipped to, it has no place: where the film was is not where it is.)
+       const title = { ...panels.at(-1)!, cues: titleCues, sound: TITLE_SOUND };
+       cues?.play(title, { moving: walks });
+@@ -114,6 +152,7 @@ export async function makeFilm(
+       clearTimeout(timer);
+       cues?.close();
+       soundscape?.close();
++      song?.release();
+       stopFitting?.();
+       stage.close();
+     },
 diff --git a/apps/client/src/story/premiere/film.ts b/apps/client/src/story/premiere/film.ts
 index 70eb01dac..ae097d6cc 100644
 --- a/apps/client/src/story/premiere/film.ts
@@ -77345,6 +77696,67 @@ index 70eb01dac..ae097d6cc 100644
 +  { at: TIMES.title.mi, cue: "givesMi", volume: LOUD.note * 0.55 },
 +  { at: TIMES.title.do, cue: "givesDo", volume: LOUD.note * 0.9 },
  ];
+diff --git a/apps/client/src/story/premiere/premiere.ts b/apps/client/src/story/premiere/premiere.ts
+index d41cebce1..a6071b272 100644
+--- a/apps/client/src/story/premiere/premiere.ts
++++ b/apps/client/src/story/premiere/premiere.ts
+@@ -11,11 +11,11 @@ import { selected } from "../../app/app-state";
+ import { wornSkin } from "../../fighter-selection";
+ import { locale, t } from "../../i18n";
+ import { CLOSE_MS } from "../comic/comic-screen";
+-import type { ComicAudio } from "../comic/comic-sounds";
+ import { loadPictures } from "../comic/scenery/pictures";
+ import { holdSkip } from "../hold-skip";
+ import { PREMIERE_FILM, TITLE_CUES } from "./film";
+-import { makeFilm, type Film } from "./film-player";
++import { makeFilm, type Film, type FilmAudio } from "./film-player";
++import { PREMIERE_SONG } from "./song";
+ import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
+ 
+ /** The film, made and waiting: nothing of it shows before `show`. */
+@@ -37,15 +37,14 @@ const starring = () => ({
+ 
+ /** Make the film and its title: their pictures, rigs and sounds. */
+ export async function makePremiere(
+-  audio: ComicAudio | undefined,
++  audio: FilmAudio | undefined,
+ ): Promise<Premiere> {
+   const made = starring();
+   const [film] = await Promise.all([
+     makeFilm(
+-      PREMIERE_FILM,
++      { comic: PREMIERE_FILM, titleCues: TITLE_CUES, song: PREMIERE_SONG },
+       { champion: made.champion, skin: made.skin },
+       audio,
+-      TITLE_CUES,
+     ),
+     loadPictures(TITLE_PICTURES),
+   ]);
+@@ -58,7 +57,7 @@ export async function makePremiere(
+ 
+ function showFilm(
+   film: Film,
+-  audio: ComicAudio | undefined,
++  audio: FilmAudio | undefined,
+ ): Promise<PremiereChoice> {
+   const back = document.activeElement as HTMLElement | null;
+   const layer = document.createElement("section");
+diff --git a/apps/client/src/story/premiere/song.ts b/apps/client/src/story/premiere/song.ts
+new file mode 100644
+index 000000000..3f5c4b90c
+--- /dev/null
++++ b/apps/client/src/story/premiere/song.ts
+@@ -0,0 +1,10 @@
++/**
++ * The premiere's song, cut to its pictures and its title (timing.ts): soft
++ * under every voice, silent from the wrong note till the sheep has been
++ * looked at, and home on its last chord with the title's DO. How it was cut:
++ * docs/music.md, "The premiere's".
++ */
++import type { FilmTrack } from "../../music/film-song";
++import url from "../../music/premiere.m4a";
++
++export const PREMIERE_SONG: FilmTrack = { url, gain: 0.138 };
 diff --git a/apps/client/src/story/premiere/timing.ts b/apps/client/src/story/premiere/timing.ts
 new file mode 100644
 index 000000000..823ba7a6b
@@ -77826,6 +78238,150 @@ index 000000000..4a31082ce
 +    said |= {f"song-{n}-2": y for n, y in player(1).items()}
 +    said |= {f"song-{n}-by-two": y for n, y in two_of_them().items()}
 +    return said | {"song-sheep": sheep(), "song-wrong": wrong()}
+diff --git a/tests/unit/film-song.test.ts b/tests/unit/film-song.test.ts
+new file mode 100644
+index 000000000..c44f2e90e
+--- /dev/null
++++ b/tests/unit/film-song.test.ts
+@@ -0,0 +1,138 @@
++// The song of the story's film (music/film-song.ts) on a stand-in audio
++// context: it starts where the film is, goes on untouched, and catches up
++// only where it was held up.
++import { beforeEach, expect, it, vi } from "vitest";
++import { FilmSong } from "../../apps/client/src/music/film-song";
++
++const TRACK = { url: "a-song.m4a", gain: 0.2 };
++
++class Param {
++  ramps: [string, number, number][] = [];
++  setValueAtTime(to: number, at: number) {
++    this.ramps.push(["jump", to, at]);
++  }
++  linearRampToValueAtTime(to: number, at: number) {
++    this.ramps.push(["line", to, at]);
++  }
++  setTargetAtTime(to: number, at: number) {
++    this.ramps.push(["curve", to, at]);
++  }
++  cancelScheduledValues() {}
++}
++class Node {
++  gain = new Param();
++  starts: [at: number, from: number][] = [];
++  stops: number[] = [];
++  connect = (to: Node) => to;
++  disconnect() {}
++  start(at: number, from: number) {
++    this.starts.push([at, from]);
++  }
++  stop(at: number) {
++    this.stops.push(at);
++  }
++}
++class Context {
++  currentTime = 0;
++  sources: Node[] = [];
++  gains: Node[] = [];
++  createGain() {
++    this.gains.push(new Node());
++    return this.gains.at(-1)!;
++  }
++  createBufferSource() {
++    this.sources.push(new Node());
++    return this.sources.at(-1)!;
++  }
++}
++
++let ctx: Context | undefined;
++let heard: boolean;
++const load = vi.fn(async () => ({ duration: 42 }) as AudioBuffer);
++const song = () =>
++  new FilmSong(
++    () => ctx as unknown as BaseAudioContext,
++    () => (heard ? (new Node() as unknown as AudioNode) : undefined),
++    load,
++  );
++beforeEach(() => {
++  ctx = new Context();
++  heard = true;
++  load.mockClear();
++});
++
++it("plays once from the top, and each picture finds it where it should be", async () => {
++  const music = song();
++  await music.prepare(TRACK);
++  ctx!.currentTime = 100;
++  music.follow(0);
++  for (const [clock, at] of [
++    [106.02, 6],
++    [109.99, 10],
++    [136.05, 36],
++  ]) {
++    ctx!.currentTime = clock;
++    music.follow(at);
++  }
++  expect(ctx!.sources.map(({ starts }) => starts)).toEqual([[[100, 0]]]);
++  // It comes in and goes at its own level, never at a click.
++  const [jump, line] = ctx!.gains[0].gain.ramps;
++  expect(jump).toEqual(["jump", 0, 100]);
++  expect(line.slice(0, 2)).toEqual(["line", TRACK.gain]);
++  expect(line[2]).toBeGreaterThan(100);
++});
++
++it("joins the film where it is after the game was away", async () => {
++  const music = song();
++  await music.prepare(TRACK);
++  music.follow(0);
++  // (Its context slept for 4 s of the film.)
++  ctx!.currentTime = 6;
++  music.follow(10);
++  expect(ctx!.sources).toHaveLength(2);
++  expect(ctx!.sources[0].stops[0]).toBeGreaterThan(6);
++  expect(ctx!.sources[1].starts).toEqual([[6, 10]]);
++});
++
++it("comes in late where the first tap, or its download, was", async () => {
++  const music = song();
++  const context = ctx;
++  ctx = undefined;
++  await music.prepare(TRACK);
++  music.follow(0);
++  expect(load).not.toHaveBeenCalled();
++  ctx = context;
++  music.follow(6);
++  await vi.waitFor(() => expect(load).toHaveBeenCalledOnce());
++  await Promise.resolve();
++  ctx!.currentTime = 9;
++  await vi.waitFor(() => {
++    music.follow(10);
++    expect(ctx!.sources.map(({ starts }) => starts)).toEqual([[[9, 10]]]);
++  });
++});
++
++it("is silent with the music off, and once it has been let go", async () => {
++  const music = song();
++  await music.prepare(TRACK);
++  heard = false;
++  music.follow(0);
++  expect(ctx!.sources).toHaveLength(0);
++  heard = true;
++  music.follow(4);
++  music.fade(0.8);
++  expect(ctx!.gains[0].gain.ramps.at(-1)).toEqual(["curve", 0, 0]);
++  expect(ctx!.sources[0].stops).toHaveLength(1);
++  music.release();
++  music.follow(5);
++  expect(ctx!.sources).toHaveLength(1);
++});
++
++it("lets the film play on without a song that doesn't load", async () => {
++  const told = vi.spyOn(console, "warn").mockImplementation(() => {});
++  load.mockRejectedValueOnce(new Error("HTTP 404"));
++  const music = song();
++  await music.prepare(TRACK);
++  expect(told.mock.calls[0][0]).toContain(TRACK.url);
++  told.mockRestore();
++});
 diff --git a/tests/unit/story-premiere-film.test.ts b/tests/unit/story-premiere-film.test.ts
 index 66215b754..7f92d866f 100644
 --- a/tests/unit/story-premiere-film.test.ts
