@@ -1,8 +1,8 @@
 # App Store Connect: version 2.0
 
-**DRAFT, 1 Jan 2027 (PT): waits for the owner's yes.** The owner approved these words without the story that day ("Duyệt chữ 2.0"), then decided the story opens with 2.0 ("truyện cùng 2.0 dĩ nhiên rồi"), so its lines were added. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
+**APPROVED by the owner, 1 Jan 2027 (PT): "Duyệt chữ có truyện".** The story opens with 2.0, every chapter on the first day ("Mở hết một lượt"). The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
 
-Read again on the commit that goes to Apple, above all: the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraphs (the build must hold the story's content, `STORY_MODE_ON` true, and the server's `STORY_ENABLED` on before the review), the path to each screen.
+Read again on the commit that goes to Apple, above all: the guided first match (a new account or guest meets it before the Lobby's modes, so the reviewer's steps must name it or the demo account must be past it), the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraphs (the build must hold the story's content, `STORY_MODE_ON` true, and the server's `STORY_ENABLED` on before the review), the path to each screen.
 
 ## Promotional text (159 / 170 bytes)
 
@@ -10,7 +10,7 @@ Read again on the commit that goes to Apple, above all: the line on courts, raid
 2.0 is here, and it brings a story! One note in the world's song came out wrong. Find out why, with every fighter, pet and raid boss redrawn from ears to tail.
 ```
 
-## Description (2,797 / 4,000 bytes)
+## Description (2,793 / 4,000 bytes)
 
 ```text
 Cute fighters. Real-time chaos. Your squad.
@@ -66,7 +66,7 @@ Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Ko
 Questions or feedback: tussletails.com/support
 ```
 
-## What's New (1,931 / 4,000 bytes)
+## What's New (1,936 / 4,000 bytes)
 
 ```text
 The big one. TussleTails got a glow-up from ears to tail!
@@ -103,7 +103,7 @@ Good to know:
 See you on the court!
 ```
 
-## Notes for the reviewer (2,879 / 4,000 bytes)
+## Notes for the reviewer (2,776 / 4,000 bytes)
 
 ```text
 What changed in 2.0: a story mode; new artwork for the fighters, raid bosses, pets, courts and Lobby dens; a reworked Spire (co-op tower) with a weekly challenge; new music; five coin packs; and a Terms of Use panel. Chat and moderation work as in 1.2, and the app collects the same types of data.
