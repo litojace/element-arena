@@ -17,18 +17,18 @@ PILLOWS = (
 # at the sides and in the middle.
 HEAD = dict(x0=-58, x1=1658, front=-92, deep=26, panel=(20, 128), side=142, mid=176)
 POST = dict(wide=30, knob=17)
-# Soft rolls down both sides, each tied at its ends: middle (out from the floor), radius.
-ROLLS = dict(out=28, r=21, cuts=(-14, 214, 440, 668, 896))
+# Long cushions down both sides: middle (out from the floor), half as wide, how high.
+CUSHIONS = dict(out=30, half=23, high=24, gap=2, cuts=(-14, 214, 440, 668, 896))
 RAIL = dict(out=58, wide=18, high=10)
 # The blanket hangs down toward us, over the bed's foot.
-HANG = dict(y=913, top=5, hem=-112, fold=7)
+HANG = dict(y=932, top=2, hem=-104, fold=13)
 FOOT = dict(front=908, top=-96, low=-400)
 # The clouds: how low their foot lies (drawn px up), and banks that hide what the
 # bed stands on: x, y, half as wide and deep, how high (cloud lengths).
 LEVEL = -270
 BANKS = (
     (120, 1000, 330, 62, 1.10), (560, 1018, 300, 56, 0.95), (1000, 1010, 340, 60, 1.08), (1460, 1000, 330, 62, 0.98),
-    (-330, 470, 250, 96, 1.10), (-700, 250, 260, 90, 1.2), (1930, 470, 270, 100, 1.05), (2330, 220, 260, 92, 1.2),
+    (-300, 560, 270, 110, 1.22), (-700, 250, 260, 90, 1.2), (1880, 560, 250, 110, 1.22), (2330, 220, 260, 92, 1.2),
     (-520, 820, 260, 80, 0.9), (2120, 830, 280, 80, 0.95), (-200, 120, 130, 60, 0.7), (1800, 90, 140, 60, 0.75),
 )
 # On the clouds beside it: his slippers, and a stool with what he keeps by the bed.

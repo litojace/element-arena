@@ -1,4 +1,4 @@
-"""Soft things: pillows, the sheet's fold, the rolls down both sides and the
+"""Soft things: pillows, the sheet's fold, the cushions down both sides and the
 blanket that hangs over the bed's foot."""
 import math
 
@@ -26,7 +26,7 @@ def pillow(n, x, foot, half, high, tone):
     def body(front):
         def point(u, v):
             # Its sides draw in between the corners.
-            w = half * u * (1 - 0.09 * (1 - v * v) * abs(u)) 
+            w = half * u * (1 - 0.09 * (1 - v * v) * abs(u))
             h = high / 2 * (1 + v * (1 - 0.13 * (1 - u * u) * abs(v)))
             fat = thick * (max(0.0, (1 - u ** 4) * (1 - v ** 4)) ** 0.5)
             fat *= 1 - 0.10 * math.exp(-((u * 2.2) ** 2 + ((v - 0.95) * 2.6) ** 2))   # where a head's been
@@ -56,25 +56,32 @@ def fold():
     s.done()
 
 
-def roll(name, x, back, front, tone):
-    """A long soft roll, drawn in and tied near both its ends."""
-    s, r = Built(name), plan.ROLLS["r"]
-    ys = np.linspace(back + 3, front - 3, 46)
-    far = np.minimum(ys - ys[0], ys[-1] - ys) / 0.65
-    wide = r * (0.30 + 0.70 * np.sqrt(np.clip(far / 26, 0, 1))) * (1 + 0.02 * np.sin(ys / 17))
-    s.use(P.linen(tone)).tube([at(x, y, 13) for y in ys], [float(w) / 100 for w in wide], 22)
-    s.use(P.piping(tone))
-    for y in (back + 20, front - 20):
-        ring = [at(x + r * 1.02 * math.cos(t), y, 13 + r * 0.76 * 1.02 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 26)]
-        s.tube(ring, 0.020, 6)
+def cushion(name, x, back, front, tone, turn):
+    """A long cushion lying along the bed's side, as plump as the pillows."""
+    c, (half, high) = plan.CUSHIONS, (plan.CUSHIONS["half"], plan.CUSHIONS["high"])
+    y, long = (back + front) / 2, (front - back) / 2 - c["gap"]
+    s = Built(name)
+
+    def body(full):
+        def point(u, v):
+            # Its long sides draw in between the corners; `v` runs away from us.
+            a = half * u * (1 - 0.13 * (1 - v ** 6) * abs(u))
+            b = long * v * (1 - 0.03 * (1 - u * u) * abs(v))
+            fat = max(0.0, (1 - abs(u) ** 2.6) * (1 - v ** 8)) ** 0.5
+            return x + a + turn * b, y - b, 5 + full * (high - 5) * fat
+        return point
+    s.use(P.linen(tone))
+    spread(s, 21, 61, body(1))
+    rim = [(u, -1) for u in np.linspace(-1, 1, 7)] + [(1, v) for v in np.linspace(-1, 1, 31)[1:]] + [(u, 1) for u in np.linspace(1, -1, 7)[1:]] + [(-1, v) for v in np.linspace(1, -1, 31)[1:]]
+    s.use(P.piping(tone)).rod([body(0)(u, v) for u, v in rim], 1.9, 6)
     s.done()
 
 
-def rolls():
-    cuts = plan.ROLLS["cuts"]
-    for side, x in enumerate((-plan.ROLLS["out"], 1600 + plan.ROLLS["out"])):
+def cushions():
+    cuts = plan.CUSHIONS["cuts"]
+    for side, x in enumerate((-plan.CUSHIONS["out"], 1600 + plan.CUSHIONS["out"])):
         for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
-            roll(f"roll-{side}-{k}", x, a, b, (k + side) % 2)
+            cushion(f"cushion-{side}-{k}", x, a, b, (k + side) % 2, 0.012 * (-1) ** (k + side))
 
 
 def hanging():
@@ -86,12 +93,12 @@ def hanging():
         x = 800 + 842 * u
         down = (1 - v) / 2
         hem = h["hem"] + 9 * abs(math.sin(x / 1684 * 11 * math.pi))
-        wave = math.sin(x / 31 + 1.4 * math.sin(x / 140)) * 0.6 + math.sin(x / 74 + 2) * 0.4
-        return x, h["y"] + h["fold"] * wave * smooth(0.05, 0.9, down) + 5 * math.sin(min(down * 6, math.pi / 2)), h["top"] + (hem - h["top"]) * down
+        wave = math.sin(x / 15 + 1.8 * math.sin(x / 140)) * 0.65 + math.sin(x / 41 + 2) * 0.35
+        return x, 898 + (h["y"] - 898) * math.sin(min(down * 9, math.pi / 2)) + h["fold"] * wave * smooth(0.05, 0.9, down), h["top"] + (hem - h["top"]) * down
 
     s.use(P.blanket())
-    spread(s, 420, 18, point)
+    spread(s, 760, 18, point)
     s.use(P.hem())
     for down, thick in ((0.84, 2.0), (1.0, 3.4)):
-        s.rod([tuple(np.add(point(u, 1 - 2 * down), (0, 2, 0))) for u in np.linspace(-1, 1, 420)], thick, 6)
+        s.rod([tuple(np.add(point(u, 1 - 2 * down), (0, 2, 0))) for u in np.linspace(-1, 1, 760)], thick, 6)
     s.done()

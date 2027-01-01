@@ -4,10 +4,10 @@ of them. Warm wood, cream linen and rose velvet round it."""
 import courtkit  # noqa: F401
 import kit
 
-QUILT = "#575276", "#534e71", "#5a5579"     # hardly apart: no patch may look lit
-ROUND = "#555078", "#595379"
-SEAM, THREAD, STITCHED = "#37314f", "#8d86ad", "#7a739b"
-BAND = "#4e4769"
+QUILT = "#3e4d5e", "#3b495a", "#405061"     # hardly apart: no patch may look lit
+ROUND = "#3c4b60", "#3f4e61"
+SEAM, THREAD, STITCHED = "#262e3e", "#677e8b", "#586c7c"
+BAND = "#374254"
 LINEN, LINEN_LOW = "#efe6dc", "#cfc4d4"
 DEEP, DEEP_LOW = "#4a5aa0", "#6d74b8"       # the evening under the clouds
 SKY_LOW, SKY_HIGH = "#c9a0c8", "#4c5298"
@@ -15,7 +15,7 @@ SKY_LOW, SKY_HIGH = "#c9a0c8", "#4c5298"
 
 def linen(n=0):
     """Pillowcases: cream, pale blue, rose, butter."""
-    a, b = (("#efe4d8", "#dfd2cf"), ("#c3cdea", "#aebadf"), ("#d79aa9", "#c68799"), ("#ecce92", "#dcba7c"))[n]
+    a, b = (("#fff2dc", "#f3e2cf"), ("#c6d6e8", "#b2c6dd"), ("#d79aa9", "#c68799"), ("#ecce92", "#dcba7c"))[n]
     return kit.hue(a, second=b, mottle=0.05, worn=0.10, rough=0.95, vary=0.02, bump=0.12)
 
 
@@ -36,7 +36,7 @@ def brass():
 
 
 def blanket():
-    return kit.hue("#575276", second="#4f4a6e", mottle=0.06, worn=0.12, rough=0.95, vary=0, bump=0.12)
+    return kit.hue("#4c5f75", second="#46566d", mottle=0.06, worn=0.12, rough=0.95, vary=0, bump=0.12)
 
 
 def hem():

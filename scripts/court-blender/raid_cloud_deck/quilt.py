@@ -88,15 +88,17 @@ def bed(x, y):
     colour = colour * shade[..., None]
     colour = mix(colour, rgb(P.SEAM), 0.42 * smooth(2.4, 0.6, edge))
     colour = mix(colour, rgb(P.THREAD), sewn(edge, along, 0.36))
-    colour = mix(colour, rgb(P.STITCHED), 0.50 * moons(x, y, inside))
+    colour = mix(colour, rgb(P.STITCHED), 0.62 * moons(x, y, inside))
     # The bed's own edge turns down.
     colour = colour * (1 - 0.16 * smooth(12, 1, inside))[..., None]
     up = PUFF * puff + 1.6 * (mid - 0.5) + 2.2 * (broad - 0.5) * smooth(0, 60, inside) - 2.5 * smooth(9, 0, inside)
-    return up, colour
+    # Behind the floor, and under the cushions, lies the sheet.
+    sheet = smooth(2, 9, np.maximum(-y - 12, np.maximum(-x, x - 1600) - 12))
+    return up, mix(colour, rgb(P.LINEN_LOW) * (0.96 + 0.08 * mid)[..., None], sheet)
 
 
 def lie(x, y, layout, dressed):
     up, colour = bed(x, y)
-    off = np.maximum.reduce([-58 - x, x - 1658, -130 - y, y - 912])
+    off = np.maximum.reduce([-58 - x, x - 1658, -130 - y, y - 901])
     far = smooth(0, 4, off)
     return (up * (1 - far) + BELOW * far).astype(F), mix(colour, rgb(P.DEEP), far).astype(F)

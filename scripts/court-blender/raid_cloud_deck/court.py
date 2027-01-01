@@ -1,6 +1,6 @@
 """Snoozaku's Cloud Deck: a giant bed above the clouds on a clear evening. People
-fight on its bedspread; pillows and a padded headboard behind, soft rolls down
-both sides, the blanket hanging over its foot toward us."""
+fight on its bedspread; pillows and a padded headboard behind, long cushions
+down both sides, the blanket hanging over its foot toward us."""
 import courtkit  # noqa: F401
 from light import Light
 
@@ -18,7 +18,7 @@ def stand_round(layout, part):
     frame.build()
     linen.pillows()
     linen.fold()
-    linen.rolls()
+    linen.cushions()
     linen.hanging()
     if part == "around":
         beside.build()
