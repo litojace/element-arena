@@ -63,8 +63,8 @@ def touched(layer, img, cloud):
         img = mix(img, rgb(AIR.sea[2]), 0.55 * cloud * pool(layer, x + 4, y + low + 50, 60, 18))
         img = mix(img, rgb(DENT), 0.85 * cloud * pool(layer, x + 6, y + low + 8, 54, 46))
     x, y = plan.STOOL
-    img = mix(img, rgb(DENT), 0.60 * cloud * pool(layer, x + 8, y + low + 22, 104, 44))
-    img = mix(img, rgb(LAMP), 0.72 * cloud * pool(layer, x - 96, y + low - 20, 80, 46))
+    img = mix(img, rgb(LAMP), 0.66 * cloud * pool(layer, x - 14, y + low + 16, 150, 84))
+    img = mix(img, rgb(DENT), 0.50 * cloud * pool(layer, x + 14, y + low + 24, 78, 30))
     for side in (-58, 58):
         img = mix(img, rgb(DENT), 0.80 * cloud * pool(layer, x + side + 3, y + 24 + 112, 24, 11))
     # The bed's own shade on the bank that rises at its foot.

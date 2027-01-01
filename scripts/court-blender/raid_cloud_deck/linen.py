@@ -65,7 +65,7 @@ def bolster(name, x, back, front, tone):
     ys = back + (front - back) * t
     far = np.minimum(ys - ys[0], ys[-1] - ys) / 0.65
     wide = r * np.sqrt(np.clip(1 - (1 - np.clip(far / 40, 0, 1)) ** 2.4, 0.004, 1)) * (0.93 + 0.07 * np.sin(math.pi * t)) * (1 + 0.016 * np.sin(ys / 23 + tone))
-    sag = 5 * np.exp(-far / 46)
+    sag = 8 * np.exp(-far / 58)
     s.use(P.linen(tone)).tube([at(x + 1.6 * math.sin(y / 90 + 2 * tone), y, 17 - d) for y, d in zip(ys, sag)], [float(w) / 100 for w in wide], 30)
     s.use(P.piping(tone))
     for y in (back + 44, back + 52, front - 52, front - 44):
