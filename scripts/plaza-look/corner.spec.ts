@@ -5,7 +5,8 @@
 //                      golden hour, on Low and with Reduce motion
 //   LOOK=corner-words  by day in Vietnamese and Spanish, on a small phone
 //                      and a desktop: the boards' and the ground's words
-//   LOOK=corner-clip   8 seconds of it, for film (record.ts)
+//   LOOK=corner-clip   8 seconds of it by day, at the golden hour and at
+//                      night, for film (record.ts)
 //   LOOK=corner-solid  what the game holds solid and where a tap acts, laid
 //                      over the picture (solid.ts)
 import { expect, test, type Browser, type Page } from "@playwright/test";
@@ -20,6 +21,8 @@ import { drawSolid } from "./solid";
 const OUT = process.env.LOOK_OUT ?? "test-results/plaza-look/shots";
 const SETS = process.env.LOOK?.split(",") ?? [];
 const PHONE = { width: 844, height: 390, scale: 2 };
+/** The time of day, as the Plaza counts it. */
+const HOURS = { day: 0.42, golden: 0.73, night: 0.02 };
 const SIZES = [
   { width: 667, height: 375, scale: 2 },
   PHONE,
@@ -67,7 +70,7 @@ async function open(
   return page;
 }
 
-async function shot(page: Page, place: Place, name: string, tod = 0.42) {
+async function shot(page: Page, place: Place, name: string, tod = HOURS.day) {
   await page.evaluate((t) => (window as any).__plaza.setTod(t), tod);
   await page.waitForTimeout(1000);
   await page.screenshot({ path: `${OUT}/${place}/${name}.png` });
@@ -86,8 +89,8 @@ for (const place of Object.keys(PLACES) as Place[]) {
         name = `${size.width}x${size.height}`;
       await shot(page, place, `day-${name}`);
       if (size === PHONE) {
-        await shot(page, place, `golden-${name}`, 0.73);
-        await shot(page, place, `night-${name}`, 0.02);
+        await shot(page, place, `golden-${name}`, HOURS.golden);
+        await shot(page, place, `night-${name}`, HOURS.night);
       }
       await page.context().close();
     });
@@ -125,15 +128,18 @@ for (const place of Object.keys(PLACES) as Place[]) {
     await page.context().close();
   });
 
-  test(`${place} clip`, async ({ browser }) => {
-    test.skip(!SETS.includes(`${place}-clip`));
-    const page = await open(browser, place, PHONE);
-    await record(
-      page,
-      `${OUT}/${place}/clip`,
-      { width: 1688, height: 780 },
-      () => page.waitForTimeout(8000),
-    );
-    await page.context().close();
-  });
+  for (const [hour, tod] of Object.entries(HOURS))
+    test(`${place} clip ${hour}`, async ({ browser }) => {
+      test.skip(!SETS.includes(`${place}-clip`));
+      const page = await open(browser, place, PHONE);
+      await page.evaluate((t) => (window as any).__plaza.setTod(t), tod);
+      await page.waitForTimeout(1000);
+      await record(
+        page,
+        `${OUT}/${place}/clip-${hour}`,
+        { width: 1688, height: 780 },
+        () => page.waitForTimeout(8000),
+      );
+      await page.context().close();
+    });
 }
