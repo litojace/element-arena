@@ -122,12 +122,28 @@ describe("the App Store pictures", () => {
     }
   });
 
-  it("lean the duel's two to each other", () => {
-    for (const { at, figures } of LAID.filter((l) => l.at.startsWith("duel"))) {
-      const [left, right] = [...figures].sort((a, b) => a.x - b.x);
-      const tilt = (f?: Figure) => POSED[f!.cut]![1].pose!.head;
-      expect(tilt(left), at).toBeGreaterThan(0);
-      expect(tilt(right), at).toBeLessThan(0);
+  // The owner, 1 Jan 2027: "đừng cho dàn tướng nghiêng đầu nhiều quá".
+  it("hold heads and bodies upright: one a little tipped at most", () => {
+    for (const { at, figures } of LAID) {
+      const tilts = figures
+        .filter((f) => POSED[f.cut])
+        .map(({ cut }) => {
+          const { rot = 0, pose } = POSED[cut]![1];
+          const head = pose?.head;
+          const neck = typeof head === "number" ? head : (head?.r ?? 0);
+          return {
+            cut,
+            tilt: Math.max(Math.abs(rot), Math.abs(neck), Math.abs(rot + neck)),
+          };
+        });
+      expect(
+        tilts.filter((t) => t.tilt > 6),
+        `${at}: over 6 degrees`,
+      ).toEqual([]);
+      expect(
+        tilts.filter((t) => t.tilt > 3).length,
+        `${at}: how many over 3 degrees`,
+      ).toBeLessThanOrEqual(1);
     }
   });
 

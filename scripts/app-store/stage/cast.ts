@@ -6,6 +6,32 @@ import { ACTS, mirrored, type actor } from "../figures";
 type Act = Omit<Partial<Parameters<typeof actor>[2]>, "x" | "y" | "h">;
 const worn = (skin: string) => ({ skin, stage: 3 });
 
+/**
+ * Who tips, in degrees: everybody else holds head and body upright, whatever
+ * the act in ../figures.ts does with them (owner, 1 Jan 2027: "đừng cho dàn
+ * tướng nghiêng đầu nhiều quá"). One in a picture at most, never over 6.
+ */
+const TIPPED: Record<string, { head?: number; rot?: number }> = {
+  "wombolder-shrug": { head: 5 },
+  "hellforge-leap": { rot: 4 },
+  "bake-club": { rot: -4 },
+  "deck-hand": { rot: -5 },
+  "r-terradon": { head: 5 },
+};
+/** An act with its head and body upright but for what TIPPED gives it. */
+function upright(key: string, act: Act): Act {
+  const { head = 0, rot = 0 } = TIPPED[key] ?? {};
+  const was = act.pose?.head;
+  return {
+    ...act,
+    rot,
+    pose: {
+      ...act.pose,
+      head: typeof was === "object" ? { ...was, r: head } : head,
+    },
+  };
+}
+
 /** The class photo: each champion its own act, and no neighbors alike. */
 const PHOTO: Record<CharacterId, Act> = {
   // The front row, left to right.
@@ -31,16 +57,12 @@ const PHOTO: Record<CharacterId, Act> = {
   lumoth: { pose: ACTS.stretch, mood: "listening" },
 };
 
-/**
- * The champions, by key: who, and how. Nobody is in more than two pictures
- * besides the class photo, nobody wears one look twice, and no act comes back
- * (owner, 1 Jan 2027; tests/unit/app-store-stage.test.ts).
- */
-export const POSED: Record<string, [CharacterId, Act]> = {
+/** What each does, by key, before it is held upright. */
+const CAST: Record<string, [CharacterId, Act]> = {
   // The raid: the squad as players first meet them.
   "cindrake-stomp": ["cindrake", { pose: ACTS.stomp, mood: "determined" }],
   "tidefin-point": ["tidefin", { pose: ACTS.point, mood: "focus" }],
-  "lumoth-flutter": ["lumoth", { pose: ACTS.leap, rot: 6, air: 6 }],
+  "lumoth-flutter": ["lumoth", { pose: ACTS.leap, air: 6 }],
   "mystowl-salute": ["mystowl", { pose: ACTS.salute }],
   // The story: its own four, as chapter 1 draws them.
   "pyranda-listen": [
@@ -50,8 +72,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
   "pangrove-wave": ["pangrove", { pose: ACTS.wave }],
   "terradon-chill": ["terradon", { pose: ACTS.chill }],
   "wombolder-shrug": ["wombolder", { pose: ACTS.shrug, mood: "focus" }],
-  // The duel: one leaps in with its hammer up, the other floats and giggles,
-  // each leaning to its rival.
+  // The duel: one leaps in with its hammer up, the other floats and giggles.
   "hellforge-leap": [
     "cindrake",
     {
@@ -61,9 +82,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
         armR: { r: -95 },
         legL: -30,
         legR: 20,
-        head: 10,
       },
-      rot: 10,
       air: 6,
       mood: "focus",
     },
@@ -72,8 +91,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "glacelle",
     {
       look: worn("glacelle-goldmend"),
-      pose: { armL: { r: -60 }, armR: { r: 60 }, head: -8 },
-      rot: -4,
+      pose: { armL: { r: -60 }, armR: { r: 60 } },
       air: 6,
     },
   ],
@@ -82,8 +100,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "voltkit",
     {
       look: worn("voltkit-wa-no-kokoro"),
-      pose: { armL: 95, armR: 20, legL: -35, legR: 30, head: 9, tail: -20 },
-      rot: 9,
+      pose: { armL: 95, armR: 20, legL: -35, legR: 30, tail: -20 },
       air: 6,
       mood: "focus",
     },
@@ -100,8 +117,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "auralynx",
     {
       look: worn("auralynx-arirang"),
-      pose: { armL: 65, armR: -30, legR: -60, legL: 6, head: -9 },
-      rot: -7,
+      pose: { armL: 65, armR: -30, legR: -60, legL: 6 },
       mood: "determined",
     },
   ],
@@ -111,8 +127,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     {
       look: worn("pyranda-neon-campus"),
       dir: "left",
-      pose: { legL: -38, legR: 34, armL: -20, head: -5 },
-      rot: -9,
+      pose: { legL: -38, legR: 34, armL: -20 },
       mood: "determined",
     },
   ],
@@ -139,7 +154,6 @@ export const POSED: Record<string, [CharacterId, Act]> = {
       look: worn("voltkit-sky-pirates"),
       dir: "left",
       pose: { legL: -40, legR: 36, armL: -45, armR: 35, tail: 10 },
-      rot: -16,
       air: 8,
       mood: "focus",
     },
@@ -148,7 +162,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "terradon",
     {
       look: worn("terradon-wa-no-kokoro"),
-      pose: { armL: 62, armR: -20, legL: 16, legR: -16, head: -4 },
+      pose: { armL: 62, armR: -20, legL: 16, legR: -16 },
       mood: "determined",
     },
   ],
@@ -158,8 +172,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     {
       look: worn("tidefin-stars-stripes"),
       dir: "left",
-      pose: { legL: -25, legR: 28, armL: -35, armR: 40, head: -4 },
-      rot: 6,
+      pose: { legL: -25, legR: 28, armL: -35, armR: 40 },
     },
   ],
   monarca: [
@@ -167,7 +180,6 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     {
       look: worn("lumoth-alma-mexicana"),
       pose: ACTS.cheer,
-      rot: -5,
       air: 7,
     },
   ],
@@ -175,8 +187,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "wombolder",
     {
       look: worn("wombolder-hua-yun"),
-      pose: { armL: 50, armR: -62, legL: -48, legR: 4, head: -7 },
-      rot: -4,
+      pose: { armL: 50, armR: -62, legL: -48, legR: 4 },
     },
   ],
   "chochin-obake": [
@@ -184,8 +195,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     {
       look: worn("duskveil-wa-no-kokoro"),
       dir: "left",
-      pose: { head: -4 },
-      rot: -8,
+      pose: {},
       air: 7,
     },
   ],
@@ -195,8 +205,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     {
       look: worn("mystowl-goldmend"),
       dir: "left",
-      pose: { legL: 10, head: -8 },
-      rot: -5,
+      pose: { legL: 10 },
       air: 6,
     },
   ],
@@ -204,7 +213,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "pangrove",
     {
       look: worn("pangrove-evergrove"),
-      pose: { armL: 62, armR: 0, legL: 12, legR: -12, head: 6 },
+      pose: { armL: 62, armR: 0, legL: 12, legR: -12 },
       mood: "focus",
     },
   ],
@@ -212,7 +221,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     "halcyra",
     {
       look: worn("halcyra-starfletch"),
-      pose: { armL: 20, armR: -64, legL: 8, head: -8 },
+      pose: { armL: 20, armR: -64, legL: 8 },
       mood: "focus",
     },
   ],
@@ -227,7 +236,7 @@ export const POSED: Record<string, [CharacterId, Act]> = {
   ],
   paletero: [
     "glacelle",
-    { look: worn("glacelle-alma-mexicana"), pose: ACTS.dance },
+    { look: worn("glacelle-alma-mexicana"), dir: "left", pose: { armR: 20 } },
   ],
   // Everybody, for the class photo.
   ...Object.fromEntries(
@@ -237,6 +246,17 @@ export const POSED: Record<string, [CharacterId, Act]> = {
     ]),
   ),
 };
+/**
+ * The champions, by key: who, and how. Nobody is in more than two pictures
+ * besides the class photo, nobody wears one look twice, and no act comes back
+ * (owner, 1 Jan 2027; tests/unit/app-store-stage.test.ts).
+ */
+export const POSED: Record<string, [CharacterId, Act]> = Object.fromEntries(
+  Object.entries(CAST).map(([key, [id, act]]) => [
+    key,
+    [id, upright(key, act)],
+  ]),
+);
 /** A pet, by its skin's id. */
 export const PETS: Record<string, string> = {
   quillpup: "pet-quillpup-cometking",

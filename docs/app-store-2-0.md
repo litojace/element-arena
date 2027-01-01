@@ -25,7 +25,7 @@ Every picture with champions round the device (all ten) also waits for the champ
 
 **The ten iPad pictures are APPROVED too, 1 Jan 2027 (PT): "Duyệt ảnh iPad".** One change since, asked for by the coordinating session: pictures 7 and 8 get a device about 10% larger on the iPad (already in the layout), so the owner sees those two beside the approved ones with that in mind.
 
-**New champions round the device, 1 Jan 2027: waiting for the owner's yes.** The owner asked for more variety ("nhớ chọn tướng đứng đại diện trong hình được đa dạng và dáng đướng phong phú unique"). Besides the roster, which shows everybody, a champion is in one or two pictures, never twice in one look, and no act comes back (`tests/unit/app-store-stage.test.ts`). The screens show the same champions in the same outfits:
+**New champions round the device, 1 Jan 2027: waiting for the owner's yes.** The owner asked for more variety ("nhớ chọn tướng đứng đại diện trong hình được đa dạng và dáng đướng phong phú unique"). Besides the roster, which shows everybody, a champion is in one or two pictures, never twice in one look, and no act comes back (`tests/unit/app-store-stage.test.ts`). Heads and bodies stand upright ("đừng cho dàn tướng nghiêng đầu nhiều quá"): at most one champion in a picture tips, by 5 degrees or less (`TIPPED` in `scripts/app-store/stage/cast.ts`; the test allows 6). The screens show the same champions in the same outfits:
 
 | #   | Who stands outside                                                                              |
 | --- | ----------------------------------------------------------------------------------------------- |
