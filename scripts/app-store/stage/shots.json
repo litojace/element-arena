@@ -62,16 +62,16 @@
           "align": "left"
         },
         "device": {
-          "x": 0.46,
+          "x": 0.44,
           "foot": 0.905,
-          "wide": 0.62
+          "wide": 0.6
         },
         "figures": [
           {
             "cut": "cragmuff",
-            "x": 0.843,
-            "foot": 0.74,
-            "tall": 4.5
+            "x": 0.84,
+            "foot": 0.84,
+            "tall": 2.05
           },
           {
             "cut": "cindrake-stomp",
@@ -582,27 +582,27 @@
         "figures": [
           {
             "cut": "voltkit-leap",
-            "x": 0.089,
+            "x": 0.085,
             "foot": 0.83,
-            "tall": 0.458
+            "tall": 0.437
           },
           {
             "cut": "pangrove-dare",
             "x": 0.215,
             "foot": 0.965,
-            "tall": 0.453
+            "tall": 0.433
           },
           {
             "cut": "halcyra-guard",
-            "x": 0.924,
-            "foot": 0.83,
-            "tall": 0.531
+            "x": 0.935,
+            "foot": 0.785,
+            "tall": 0.508
           },
           {
             "cut": "mystowl-point",
             "x": 0.828,
             "foot": 0.965,
-            "tall": 0.479,
+            "tall": 0.458,
             "flip": true
           }
         ]
@@ -687,8 +687,8 @@
           },
           {
             "cut": "sunbara-cheer",
-            "x": 0.926,
-            "foot": 0.885,
+            "x": 0.942,
+            "foot": 0.825,
             "tall": 0.664
           }
         ]
