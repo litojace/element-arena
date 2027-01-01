@@ -23,7 +23,10 @@ TONES = (6, 52, 98)
 # as a cloud, so it is pale on its shaded side too, over the stretch where the
 # stone goes out of sight (px drawn up), and some way round it.
 BANK = replace(AIR, sea=("#c6cfee", "#ebebf6", "#fff8ea"))
-HIDES, ROUND = (-222, -246, -262, -345), 20
+# A leg thinner than `THIN` gets `WIDE` more on each side, or the cloud at its foot
+# would be a wisp. `EVEN`: how far a cloud in a thing's own shadow comes up to
+# those in the sun (1: all the way).
+HIDES, ROUND, THIN, WIDE, EVEN = (-222, -246, -262, -345), 20, 40, 12, 0.8
 # Far off, behind the platform, the clouds sink into the blue (rows from, to, how
 # much): the fight's title and its clock lie there and have to read.
 FAR, HAZE = (40.0, -70.0, 0.74), "#6f92cb"
@@ -41,6 +44,12 @@ def depth(layer):
     return mix(rgb(P.DEEP), rgb(P.DEEP_LOW), smooth(0.35, 0.75, hills) * 0.8)
 
 
+def widened(layer, shape, px):
+    """A shape grown by so many px on every side."""
+    side = 2 * round(px * layer.scale) + 1
+    return cv2.dilate(shape.astype(np.float32), np.ones((side, side), np.uint8))
+
+
 def sink(layer, img, clouded):
     """Rocks and piers thin out downward into what lies round them (`clouded`:
     the picture with its clouds), so that none ends in the air; and how much of
@@ -51,11 +60,7 @@ def sink(layer, img, clouded):
     behind = np.stack([layer.blur(clouded[..., i] * round_it, 34) for i in range(3)], -1)
     behind = behind / np.maximum(layer.blur(round_it, 34), 1e-3)[..., None]
     # A thing's edge is half something else, and the pen's line lies outside that.
-    def wider(px):
-        side = 2 * round(px * layer.scale) + 1
-        return cv2.dilate(gone, np.ones((side, side), np.uint8))
-
-    return mix(img, behind, layer.blur(wider(1.5), 0.8)), wider(3)
+    return mix(img, behind, layer.blur(widened(layer, gone, 1.5), 0.8)), widened(layer, gone, 3)
 
 
 def evened(layer, clouds):
@@ -65,7 +70,7 @@ def evened(layer, clouds):
     flat = copy(clouds)
     near = layer.blur(clouds.lum * clouds.cover, 46) / np.maximum(layer.blur(clouds.cover, 46), 0.05)
     near = np.maximum(near, 0.02)
-    flat.lum = clouds.lum / near ** 0.5
+    flat.lum = clouds.lum / near ** EVEN
     return flat, clouds.lum / near
 
 
@@ -73,8 +78,11 @@ def bank(layer, form):
     """How much of each point lies where a cloud hides a foot. It ends where
     the cloud's own shape (`form`) does, not in an oval round the stone."""
     up, (a, b, c, d) = layer.up(), HIDES
-    foot = (layer.kind == THING) * smooth(a, b, up) * smooth(d, c, up)
-    near = np.clip(layer.blur(foot.astype(np.float32), ROUND) * 2.6, 0, 1.3)
+    thing = (layer.kind == THING).astype(np.float32)
+    foot = thing * smooth(a, b, up) * smooth(d, c, up)
+    across = np.ones((1, round(THIN * layer.scale)), np.uint8)
+    thin = foot * (1 - cv2.morphologyEx(thing, cv2.MORPH_OPEN, across))
+    near = np.clip(layer.blur(np.maximum(foot, widened(layer, thin, WIDE)), ROUND) * 2.6, 0, 1.3)
     return np.clip(near, 0, 1) * smooth(0.10, 0.90, near + np.clip(form, 0.5, 1.5) - 1)
 
 
