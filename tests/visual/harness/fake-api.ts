@@ -1,4 +1,10 @@
 // Canned answers for the account REST API (see apps/server/src/accounts.ts).
+import {
+  ACCOUNT_PURCHASES_API,
+  NO_PURCHASES,
+  purchasesCode,
+  type AccountPurchases,
+} from "../../../packages/shared/src/account-purchases";
 import { rankAt } from "../../../packages/shared/src/accounts";
 import { MYTHIC_SHARDS } from "../../../packages/shared/src/shop";
 import { routeFor } from "../../../apps/client/src/wearing/send-pieces";
@@ -376,10 +382,11 @@ window.fetch = async (input, init) => {
     if (url.pathname === "/api/wear")
       return Response.json(await wearAll(JSON.parse(String(init?.body))));
     // A suspended account (window.__suspended): every request is refused, but
-    // for its deletion, which asks first when the account owns a purchase
-    // (`owns`) and is pushed to `deletes` (apps/server/src/accounts.ts).
+    // for its deletion, which asks first when the account bought something
+    // the form didn't name (`owns`) and is pushed to `deletes`
+    // (apps/server/src/iap/account-purchases.ts).
     const suspended = (window as any).__suspended as
-      { owns?: boolean; deletes: unknown[] } | undefined;
+      { owns?: AccountPurchases; deletes: unknown[] } | undefined;
     if (suspended) {
       const refuse = (status: number, error: string, code?: string) =>
         Response.json({ error, code }, { status });
@@ -387,11 +394,12 @@ window.fetch = async (input, init) => {
         return refuse(403, "This game account is suspended.", "suspended");
       const asked = JSON.parse(String(init?.body ?? "{}"));
       suspended.deletes.push(asked);
-      if (suspended.owns && !asked.purchasesLost)
-        return refuse(
-          409,
-          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
-        );
+      const { owns } = suspended;
+      if (
+        (owns?.founder && !asked.purchasesLost) ||
+        (owns?.coins && asked.coinsLost === false)
+      )
+        return refuse(409, "Not told of a purchase.", purchasesCode(owns));
       return Response.json({ ok: true, appleRevoked: false });
     }
     // Your dens (docs/lobby-dens.md, migration 20261205120000):
@@ -543,6 +551,13 @@ window.fetch = async (input, init) => {
       "Content-Type": "application/json",
     };
     if (w.__serverTime) headers["X-Server-Time"] = String(w.__serverTime);
+    // What the account bought for real money (window.__purchases); nothing
+    // unless a spec says so.
+    if (url.pathname === ACCOUNT_PURCHASES_API)
+      return new Response(
+        JSON.stringify((window as any).__purchases ?? NO_PURCHASES),
+        { status: 200, headers },
+      );
     // The Founder pack (window.__founder: what GET /api/founder answers; a
     // receipt sent to /api/founder/apple|google grants it, or gets
     // window.__founderReply when a spec sets one: { status, body }, such as

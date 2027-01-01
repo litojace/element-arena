@@ -150,6 +150,8 @@ const lines: Lines<typeof players> = {
     "Đăng nhập, thành tích, danh hiệu, xu, skin và bạn bè sẽ bị xoá vĩnh viễn. Các trận và raid bạn đã chơi vẫn còn cho người chơi khác, dưới tên “Người chơi đã xoá”. Không hoàn tác được đâu.",
   "players.delete.purchases":
     "Gói Sáng Lập cũng mất theo: không cửa hàng nào khôi phục được sang tài khoản khác.",
+  "players.delete.boughtCoins":
+    "Xu bạn đã mua sẽ bị xoá cùng tài khoản, không khôi phục hay chuyển sang tài khoản khác được. Xoá tài khoản không hoàn lại tiền đã mua: muốn hoàn tiền thì yêu cầu qua Apple.",
   "players.delete.type": "Gõ {word} để xác nhận",
   "players.delete.forever": "Xoá vĩnh viễn",
   "players.delete.typeToDelete": "Gõ {word} để xoá tài khoản.",

@@ -13,7 +13,7 @@ stay in English in every language of the game.
 | [Privacy policy](#privacy-policy)   |       5 | with the Terms                                           |
 | [Support](#support)                 |       5 | two with 2.0's server, three before coin packs switch on |
 | [Google sign-in](#google-sign-in)   |       3 | with the Google button of the Android app, its own day   |
-| [Deleting an account](#in-the-game) |       1 | in the game; not built, waits for a yes                  |
+| [Deleting an account](#in-the-game) |       1 | in the game with 2.0, once these words have a yes        |
 
 ## Terms of Use
 
@@ -183,8 +183,9 @@ Why: Google sign-in is back, so "was removed" would be wrong.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | (nothing)  | Coins you bought are deleted with your account and can't be restored or moved to another one. Deleting your account doesn't refund a purchase: refunds go through Apple. |
 
-Why: a buyer should read it before typing DELETE, as a Founder does today. **It
-isn't built yet:** with a yes it has to be in the app before it goes to Apple.
+Why: a buyer should read it before typing DELETE, as a Founder does today. Only
+accounts that bought coins see it. It is built, in the game's six languages like
+the Founder's line beside it; a change to these words changes all six.
 
 ## For whoever publishes it
 

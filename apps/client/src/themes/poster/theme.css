@@ -99,6 +99,7 @@
 @import "./story-battle.css";
 @import "./story-notes.css";
 @import "./story-last-note.css";
+@import "./story-water.css";
 @import "./story-lettering.css";
 @import "./story-opening.css";
 @import "./story-stamp.css";
@@ -118,6 +119,7 @@
 @import "./mastery.css";
 @import "./new-marks.css";
 @import "./keeper-notes.css";
+@import "./star-orbs.css";
 @import "./bought.css";
 @import "./training.css";
 @import "./vietnamese.css";

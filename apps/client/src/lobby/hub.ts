@@ -9,6 +9,7 @@ import {
   loadFriendsMet,
 } from "../story/friends-met";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
+import type { AccountPurchases } from "../../../../packages/shared/src/account-purchases";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { stickersAtHand } from "../app/chat-wiring";
@@ -310,8 +311,7 @@ function askForTerms(card: HTMLElement) {
 /** What a panel on the front door needs to delete the account. */
 const gateDeletion = () => ({
   guest: accountsUI().guestSession,
-  deleteAccount: (purchasesLost: boolean) =>
-    accountsUI().deleteAccount(purchasesLost),
+  deleteAccount: (told: AccountPurchases) => accountsUI().deleteAccount(told),
 });
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
