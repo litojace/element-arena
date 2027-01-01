@@ -13,8 +13,8 @@ export const DEN_FLOOR: Record<DenId, Point> = {
   locker: { x: 800, y: 605 },
   tree: { x: 800, y: 600 },
   dojo: { x: 800, y: 605 },
-  beach: { x: 800, y: 601 },
+  beach: { x: 800, y: 605 },
   cabin: { x: 800, y: 600 },
-  roof: { x: 800, y: 600 },
+  roof: { x: 800, y: 605 },
   space: { x: 800, y: 600 },
 };
