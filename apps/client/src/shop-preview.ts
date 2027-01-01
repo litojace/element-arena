@@ -1,3 +1,4 @@
+import { LiveShade } from "./stage-shade";
 import { onVisibilityChange } from "./app/lifecycle";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import Phaser from "phaser";
@@ -182,6 +183,8 @@ export function mountShopPreview(
   /** On the Lobby's stage: the room its canvas holds around the fighter,
    *  whether a tap moves it, and the edges of that canvas and of its worn
    *  entrance's (rig.fadeBounds, rig.worn), in the rig's world. */
+  /** The page's shadow under the Lobby's or the results' fighter. */
+  let shade: LiveShade | undefined;
   let lobby:
     | {
         held: LobbyPad;
@@ -672,7 +675,15 @@ export function mountShopPreview(
     // to match (lobby.css reads the pad). The size observer, observing the
     // new host, resizes the canvas.
     lobby = undefined;
+    shade = undefined;
     if (placement === "lobby") {
+      shade = ending
+        ? new LiveShade(panel, "results", champion)
+        : new LiveShade(
+            panel.querySelector<HTMLElement>(".lobby-floor, .lobby-podium")!,
+            "lobby",
+            champion,
+          );
       const moves = host.dataset.previewMoves !== undefined,
         stage = lobbyFraming(moves);
       framing = stage;
@@ -1091,6 +1102,7 @@ export function mountShopPreview(
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
       if (ending) this.carryGround(rig);
+      shade?.follow(rig, delta / 1000);
       this.showWornScene();
       if (!drawn) {
         drawn = true;

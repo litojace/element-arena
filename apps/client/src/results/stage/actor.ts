@@ -15,6 +15,7 @@ import { previewLook, RIG_FRAME } from "../../fighter-selection";
 import { lowGraphics } from "../../graphics-quality";
 import { LOBBY_FLOOR_Y, lobbyGround } from "../../ground";
 import { reducedMotion } from "../../reduced-motion";
+import { setStillShade } from "../../stage-shade";
 import { mountShopPreview, type ShopPreviewHandle } from "../../shop-preview";
 import { SELECTION_PREVIEW } from "../../shop-preview-layout";
 import { SIGNATURE_VICTORIES } from "../../skins/signature";
@@ -84,11 +85,12 @@ const bringsScene = ({ look, skin }: Actor) =>
   !!(look.victory || ownScene("victory", skin?.skin, look.victory));
 
 /** One ground point for the feet, the shadow and the aura: the Lobby's. */
-function standOnGround(element: HTMLElement, { champion }: Actor) {
+function standOnGround(element: HTMLElement, { champion, skin }: Actor) {
   const { line, wide, deep } = lobbyGround(champion);
   element.style.setProperty("--ground", line.toFixed(4));
   element.style.setProperty("--shade-wide", wide.toFixed(4));
   element.style.setProperty("--shade-deep", deep.toFixed(4));
+  setStillShade(element, "results", champion, skin);
 }
 
 /** Nothing moves: its stills stand there, not its rig. */
