@@ -185,6 +185,7 @@ class PetGuest implements ComicRig {
       mood,
       ms,
       asleep = false,
+      lids = 1,
       aloft = 0,
       lean = 0,
     }: Parameters<ComicRig["render"]>[0],
@@ -228,7 +229,8 @@ class PetGuest implements ComicRig {
       waveOnItsFeet(this.anim.pose, this.species, p);
     if (held === "sit" && !this.floats) sitDown(this.anim.pose, this.species);
     this.closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
-    if (this.closed) this.anim.pose.eyes.sy = 1;
+    const { eyes } = this.anim.pose;
+    eyes.sy = this.closed ? 1 : Math.min(eyes.sy, Math.max(0.1, lids));
     // (The art looks left: its nose goes down as the head turns back.)
     if (order.nod) this.anim.pose.head.r -= (order.nod * Math.PI) / 180;
     if (this.floats)

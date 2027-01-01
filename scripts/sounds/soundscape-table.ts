@@ -16,7 +16,6 @@ import type {
 import {
   SOUND_SHEETS,
   placeOf,
-  sheetKey,
   silenceOf,
 } from "../../apps/client/src/story/comic/soundscapes";
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";

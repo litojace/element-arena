@@ -4,6 +4,7 @@ import type { CharacterId } from "@arena/shared";
 import {
   litPartOf,
   partLayout,
+  raisedArt,
   rigAssets,
   toldFaceAssets,
   type RigAsset,
@@ -79,9 +80,12 @@ export const facingAssets = (
   const starts = [...facings].map((f) => facingKey(champion, f)),
     seen = (key: string) => starts.some((start) => key.startsWith(start)),
     lent = borrowedBy(seen),
-    borrowed = new Set(
-      [...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
-    );
+    // (A costume's right view raises the left one's arm, turned over.)
+    raised = [...raisedArt].flatMap(([own, { key }]) => (seen(own) ? key : [])),
+    borrowed = new Set([
+      ...raised,
+      ...[...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
+    ]);
   // (A light layer goes with its part: drawn from another size than the
   // part's, and left out where nothing else loads it.)
   return assets.filter(({ key }) => seen(key) || borrowed.has(litPartOf(key)));
@@ -149,6 +153,7 @@ export const championRig =
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
+      leadsLeft: () => rig.leadsLeft(),
       glassesOn() {
         const on = worn.get(facing);
         const over = on && rig.picture(on.part);

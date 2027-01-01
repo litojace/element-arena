@@ -389,6 +389,90 @@ opening out of that fight (`carried`) opens on the second (`opensAt`,
 **`heading`** on a panel letters a title in its middle, large, from `at` on: the
 story's own name on its last page.
 
+## Acting
+
+A champion who talks or listens acts: `acts: [{ does: "worry", at: 500 }]`
+names a gesture (`acting/gestures.ts`), and its arms, body, head, ears, tail
+and face go into it together and out again. `until` ends it; without one it
+passes into the next, or stays to the panel's end and its still. `paw` says
+which paw leads from the front. The gestures are the same for every champion
+and skin; how big and how slow each makes them is its manner
+(`acting/manners.ts`).
+
+The story's acting is written in sheets, one a chapter
+(`acting/sheets/chapter-3.ts`, registered in `acting/sheets/index.ts`), not in
+the chapters: words, places, walks and cameras stay in one file, and who feels
+what in another. A sheet names a comic, a panel and a figure, and gives its
+cues: `["b0", "explain", { until: 2300, mood: "gentle" }]` starts as the first
+bubble does, `"b1+300"` 300 ms after the second, `"open"` with the panel.
+
+- Every champion who speaks has cues, or `{ still: "why" }`. Who speaks no word
+  acts where they have a reason to. Echoes don't act; guests (bosses, villagers)
+  have faces only, in their own panel.
+- `front: true` turns somebody side on to the reader for that cue, where they
+  stand, their eyes on whom they faced, and back to them at its `until`
+  (`acting/sheets/turned-in-place.ts`). It is for who tells, explains, boasts or says
+  an aside: side on, a phone shows little of what the arms say. About every
+  second such line, not each. A line thrown straight at somebody, a look or a
+  paw on a thing, a walk and a seat stay side on.
+- `faces: "left"` turns somebody who has their back to us side on for that
+  cue, and back again: from behind, a champion's head hides its paws.
+- `instead: true` puts a cue in the place of the page's own move at that moment
+  (a `basic` swing on an angry word).
+- Somebody standing in the scenery (`layer`) is one still picture all page: one
+  cue, at `"open"`.
+- Acting never holds a page up, and a sheet that names a panel, figure or
+  bubble that isn't there fails (`tests/unit/story-acting-sheets.test.ts`).
+- Who sits keeps bottom, thighs and heels where they are; head, shoulders and
+  arms act (`tests/unit/rig-acting.test.ts`).
+
+Choosing them:
+
+- **From the words, and to whom they are said.** Write down for each bubble who
+  speaks, what they feel and why they move, then pick the gesture. No reason,
+  no gesture.
+- **One at a time.** The speaker acts; a listener answers small (`listen`,
+  `nod`, `think`), a little later, never everybody at once. About 0.4 s of rest
+  comes before the next.
+- **Look, act, rest.** The face goes first by itself, then head, body, upper
+  arm and forearm, and the tail last.
+  Once there it holds about 0.4 s, eases to a softer pose, and the weight
+  shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
+  show the softer one. So a gesture's numbers are its biggest moment: on a
+  phone a paw has to come out past the body to be seen at all.
+- **A tail on the ground stays on it.** It swings on for half a second after
+  the body and rests, and no gesture has it lower than it hangs as the champion
+  stands (`animation/tail-act.ts`).
+- **Pride smiles.** `proud` and `hips` bring the `proud` face (brows up, a
+  closed smile), a dare the `keen` one (brows down, a smile on one side).
+  `determined` is for stern words only: give the actor that mood itself.
+- **Paws stay clear** of faces, bubbles and each other. A paw that holds
+  something stays as it is, and the other one acts. Somebody with a thing under
+  their near arm talks facing `down`, `gaze` to the other one: side on, the
+  free paw is hidden. Say `paw: "left"` there, so that the body leans along. (A paw
+  that is full of its own thing, as Astrabun's, is found by itself.)
+- **A head turns behind shut eyes.** Who acts shuts them for every turn of its
+  panel by itself (`acting/turn-lids.ts`), and a change of face or gaze near
+  the turn goes into that same blink: nothing to write.
+- **Laughing eyes are shut already.** They open straight, and open eyes close
+  straight into them, with no lid between (`animation/face-change.ts`).
+- **Not while its legs walk.**
+
+Arms keep their length and bend at the elbow (`animation/arm-bend.ts`): the
+rig's own picture of the arm is laid along the bent line, so every skin's
+sleeve comes along. Raised in a sleeve, the elbow folds little and the whole arm
+goes up instead (`raisedInSleeve`): folded more, the hem is pulled to a spike.
+A thing in a paw that reaches past any sleeve (a staff, a
+sword, a fan) is found by its pixels (`ArmStrip.whole`), and that arm stays as
+it is. Who has no arm to bend (tentacles, wings, fins, paws folded
+under a cloth) acts with body, head, ears and tail.
+
+Look at a gesture on any champion and skin, with the harness server running:
+`npx tsx scripts/story-acting/pose-sheet.ts out.png down tidefin,voltkit:moonlit-tea rest,explain,hips`
+(each eased, as its still has it; `PEAK=1` at its biggest moment).
+`tests/unit/story-acting.test.ts` reads every comic for turns with open eyes,
+two blinks in a row and gestures on the walk.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
