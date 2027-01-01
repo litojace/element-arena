@@ -15,9 +15,9 @@ import { COMIC_CUES } from "./cues";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
 
-/** A place's level in a comic, of its beds' own: well under the page's sounds,
- *  which matter more (docs/story-audio/direction.md). */
-const PLACE_LEVEL = 0.65;
+/** A place's level in a comic, of its beds' own: a page is quiet, with the
+ *  bubbles and what happens on top (docs/story-audio/direction.md). */
+const PLACE_LEVEL = 0.325;
 /** The beds behind a page in this place, as a comic plays them. */
 export const bedsOf = (place: PlaceId | undefined): readonly BedLayer[] =>
   place

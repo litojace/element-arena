@@ -58,8 +58,6 @@ save("story-great-splash", mix(
 # Wet feet on planks, four steps.
 steps = [fade(load(f"{SFX2}_footstep_wet_0{n}.ogg"), 0.0, 0.05) for n in (3, 2, 3, 1)]
 save("story-wet-steps", mix(*[(y, i * 0.27, g) for i, (y, g) in enumerate(zip(steps, (1, 0.9, 0.95, 1)))]))
-# A gull, once.
-save("story-gull", fade(highpass(load("Seagull%20Ambient%202.wav", 0.0, 1.2), 600), 0.05, 0.25))
 # Planks creaking under a boat.
 save("story-creak", fade(highpass(load("tree_creak.flac", 0.42, 2.0), 160), 0.03, 0.4))
 # Reeds, brushed by the wind.

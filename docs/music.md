@@ -94,7 +94,7 @@ A recorded background starts at full level at its first note: its own soft intro
 
 ### The story has no music of its own
 
-A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays its sounds over its place instead: the sea, wind, night insects ([audio/story-soundscapes.md](audio/story-soundscapes.md)). Only a comic does; no court and no story stage. It has no music (owner, 31 Dec: the sounds matter more, and a tap on Next would cut it about; [story-audio/direction.md](story-audio/direction.md)). The map has the Lobby's song, a story stage a fight's.
+A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays its sounds over its place instead: the sea, wind, rain ([audio/story-soundscapes.md](audio/story-soundscapes.md)). Only a comic does; no court and no story stage. It has no music (owner, 31 Dec: the sounds matter more, and a tap on Next would cut it about; [story-audio/direction.md](story-audio/direction.md)). The map has the Lobby's song, a story stage a fight's.
 
 ### Before the first tap
 

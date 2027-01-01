@@ -7,16 +7,19 @@ So nobody speaks in the story. Each page sounds like its place, more of what it 
 **Approved by the owner, by ear, on 27 Dec 2026** ("Duyệt âm thanh truyện"), as they stand in 2.0 (#1946).
 Later chapters follow the same levels and style without a new approval.
 
-**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns without a sound, and a bubble pops only where it covers nothing; a place has no birds, gulls, frogs or drips of its own any more, and plays 4 dB softer than approved, under the page's sounds. No comic has music. What stays and why: [docs/story-audio](../story-audio/README.md).
+**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns without a sound, and a bubble pops only where it covers nothing; a place has no birds, gulls, frogs or drips of its own any more. No comic has music. What stays and why: [docs/story-audio](../story-audio/README.md).
+
+**A page is quiet since 31 Dec 2026** (owner, of a clip with the meadow's birds and the night's insects behind it: "Sao tiếng gì giống chim kêu ở background vậy. Ồn và nhức đầu"): both recordings are gone, every place plays about 10 dB under the approved level, and nothing in one is left above 3 kHz.
 
 ## The rules
 
-1. **One or two beds that loop,** and nothing now and then.
-2. **It follows the story.** Pages in one place share one sound that never starts again. Another place, or another hour, fades in over 1.2 s. A bed two places share goes on through the change.
-3. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 24 dB from 0.5 s before each until it has rung out (`clear` on the cue), stays down when another follows within 2.5 s, and comes back over 2.4 s, so it is never heard to pump. The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
-4. **Silence is written down,** with its reason: a hurt pause, a held breath, the moment before the Hum.
-5. **It gives nothing away.** No place sounds different because of who is in it, so nothing points at the wrong note's owner or the eighth note before its page.
-6. **One clear sound a panel,** at its frame, on its level: a hit −29, a Keeper's note −30, any other −36, what goes on and on −40 (`story/comic/cues/rungs.ts`; loudest 50 ms in a phone's range). Quiet pages stay quiet.
+1. **One or two beds that loop,** and nothing now and then. Weather, water, a fire, people: **never an animal**. One is heard only on a page that shows it making the sound, once and softly (the sheep that bleats in chapter 4's field).
+2. **Nothing shrill goes on and on.** A bed fades out from 2 kHz to nothing at 3 (`TOP` in `scripts/sounds/cut-story-beds.py`).
+3. **It follows the story.** Pages in one place share one sound that never starts again. Another place, or another hour, fades in over 1.2 s. A bed two places share goes on through the change.
+4. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 24 dB from 0.5 s before each until it has rung out (`clear` on the cue), stays down when another follows within 2.5 s, and comes back over 2.4 s, so it is never heard to pump. The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
+5. **Silence is written down,** with its reason: a hurt pause, a held breath, the moment before the Hum.
+6. **It gives nothing away.** No place sounds different because of who is in it, so nothing points at the wrong note's owner or the eighth note before its page.
+7. **One clear sound a panel,** at its frame, on its level: a hit −29, a Keeper's note −30, any other −36, what goes on and on −40 (`story/comic/cues/rungs.ts`; loudest 50 ms in a phone's range). Quiet pages stay quiet.
 
 ## In the code
 
@@ -39,58 +42,58 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 | Place                | Hour    | Beds                                      | Level, dB     |
 | -------------------- | ------- | ----------------------------------------- | ------------- |
-| vale-day             | day     | meadow 117%                               | -40.6 / -32.7 |
-| village-asleep       | morning | leaves 80% <3000 Hz                       | -41.9 / -39.1 |
-| vale-evening         | evening | leaves 75%<br>night 44%                   | -41.2 / -38.4 |
-| vale-night           | night   | night 106%<br>leaves 37% <1500 Hz         | -39.4 / -34.3 |
+| vale-day             | day     | leaves 90% <1500 Hz                       | -40.7 / -38   |
+| village-asleep       | morning | leaves 85% <1100 Hz                       | -41 / -38.2   |
+| vale-evening         | evening | leaves 85% <1200 Hz                       | -41.1 / -38.3 |
+| vale-night           | night   | wind 80% <700 Hz<br>leaves 45% <1000 Hz   | -42.2 / -35.8 |
 | under-the-vale       | day     | wind 109% <500 Hz                         | -42.3 / -34.2 |
-| high-stone           | day     | wind 133%                                 | -40.3 / -32.8 |
-| among-columns        | day     | wind 110% <2500 Hz                        | -41.7 / -34.3 |
-| canyon               | day     | wind 113% <1800 Hz                        | -41.4 / -33.8 |
-| camp                 | day     | meadow 90%<br>wind 51% <1500 Hz           | -41.5 / -34.6 |
-| coliseum-day         | day     | wind 110% <1500 Hz                        | -41.7 / -34   |
-| coliseum-evening     | evening | wind 82% <1200 Hz<br>night 41%            | -42.3 / -36   |
-| coliseum-night       | night   | night 93%<br>wind 41% <900 Hz             | -40.6 / -35.4 |
+| high-stone           | day     | wind 133%                                 | -40.6 / -33   |
+| among-columns        | day     | wind 110% <2500 Hz                        | -41.8 / -34.3 |
+| canyon               | day     | wind 113% <1800 Hz                        | -41.4 / -33.9 |
+| camp                 | day     | wind 110% <1500 Hz                        | -41.6 / -34   |
+| coliseum-day         | day     | wind 110% <1500 Hz                        | -41.6 / -34   |
+| coliseum-evening     | evening | wind 105% <1200 Hz                        | -41.9 / -34.2 |
+| coliseum-night       | night   | wind 103% <900 Hz                         | -42.2 / -34.1 |
 | coliseum-full        | day     | crowd 104%                                | -39.4 / -35.5 |
-| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.1 / -35.1 |
-| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -39.3 / -31.5 |
-| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -41.6 / -37   |
-| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.2 / -34   |
-| under-water          | day     | surf 120% <400 Hz                         | -42.2 / -32.1 |
-| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -39.7 / -32.5 |
-| sea-night            | night   | surf 94% <1600 Hz<br>night 41%            | -40.7 / -32.8 |
-| gardens-night        | night   | leaves 74%<br>night 49%                   | -41.2 / -37.9 |
-| gardens-landing      | night   | lap 89%<br>night 55%                      | -40 / -35.2   |
-| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -43.1 / -32.1 |
-| workshop             | night   | leaves 82% <1100 Hz                       | -41.6 / -38.6 |
-| lantern-yard         | night   | leaves 75% <1500 Hz                       | -42.5 / -39.6 |
-| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.1 / -34.5 |
-| heights-night        | night   | wind 106% <700 Hz                         | -42 / -33.9   |
-| heights-morning      | morning | wind 106% <1200 Hz                        | -41.9 / -34.2 |
-| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -40.8 / -36   |
-| plaza-night          | night   | night 78%<br>lap 60% >700 Hz              | -40.7 / -36   |
-| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.3 / -37.7 |
-| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.5 / -36.4 |
-| promenade-shade      | night   | leaves 87%                                | -41.4 / -38.5 |
-| sun-atrium           | night   | wind 107% <600 Hz                         | -42.2 / -33.9 |
-| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -41.6 / -38.3 |
-| promenade-night      | night   | night 88%<br>leaves 41% <1500 Hz          | -40.9 / -35.7 |
-| peaks-cold           | day     | wind 122%                                 | -41.1 / -33.6 |
-| peaks-indoors        | day     | wind 111% <600 Hz                         | -41.8 / -33.6 |
-| sandstorm            | day     | wind 131% >400 Hz                         | -40.1 / -32.3 |
-| peaks-night          | night   | wind 87% <1000 Hz<br>night 40%            | -42 / -35.7   |
+| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.2 / -34.2 |
+| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -39.8 / -31.7 |
+| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -42.1 / -36.9 |
+| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.4 / -34.4 |
+| under-water          | day     | surf 120% <400 Hz                         | -42.3 / -32   |
+| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -39.7 / -33   |
+| sea-night            | night   | surf 103% <1600 Hz                        | -40.7 / -32.2 |
+| gardens-night        | night   | leaves 85%                                | -41.8 / -39.1 |
+| gardens-landing      | night   | lap 100%                                  | -41.4 / -33.9 |
+| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -42.8 / -33.4 |
+| workshop             | night   | leaves 82% <1100 Hz                       | -41.2 / -38.6 |
+| lantern-yard         | night   | leaves 75% <1500 Hz                       | -42.1 / -39.6 |
+| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.1 / -34.4 |
+| heights-night        | night   | wind 106% <700 Hz                         | -42 / -33.7   |
+| heights-morning      | morning | wind 106% <1200 Hz                        | -41.8 / -34.2 |
+| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -41 / -36     |
+| plaza-night          | night   | lap 110% >500 Hz                          | -39.8 / -33.8 |
+| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.5 / -37.8 |
+| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.7 / -35.5 |
+| promenade-shade      | night   | leaves 87%                                | -41.6 / -38.9 |
+| sun-atrium           | night   | wind 107% <600 Hz                         | -42.1 / -33.8 |
+| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -41.7 / -38.3 |
+| promenade-night      | night   | leaves 85% <1500 Hz                       | -41.1 / -38.5 |
+| peaks-cold           | day     | wind 122%                                 | -41.3 / -33.7 |
+| peaks-indoors        | day     | wind 111% <600 Hz                         | -41.8 / -33.4 |
+| sandstorm            | day     | wind 131% >400 Hz                         | -40.2 / -32.1 |
+| peaks-night          | night   | wind 103% <1000 Hz                        | -42.2 / -34.2 |
 | peaks-morning        | morning | wind 106% <1300 Hz                        | -41.9 / -34.2 |
-| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42.2 / -32.2 |
-| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -41.2 / -37.2 |
-| sky-terrace          | evening | wind 124% <2500 Hz                        | -40.7 / -33.2 |
-| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -41.6 / -32.3 |
-| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.6 / -33.2 |
-| coilworks-rain       | night   | rain 116%                                 | -39.8 / -34.7 |
-| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -40.9 / -37.1 |
-| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -39.5 / -35.3 |
-| coilworks-clear      | night   | wind 89% <900 Hz<br>night 34%             | -42.3 / -35.2 |
-| magnet-yard-long-ago | evening | wind 102% <1300 Hz                        | -42.3 / -34.6 |
-| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -41.6 / -35.6 |
+| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42 / -33.6   |
+| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -41.3 / -37.3 |
+| sky-terrace          | evening | wind 124% <2500 Hz                        | -40.8 / -33.3 |
+| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -41.4 / -33.3 |
+| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.5 / -34.2 |
+| coilworks-rain       | night   | rain 116%                                 | -40.3 / -37.5 |
+| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -40.8 / -37.6 |
+| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -39.8 / -35   |
+| coilworks-clear      | night   | wind 103% <900 Hz                         | -42.1 / -34.1 |
+| magnet-yard-long-ago | evening | wind 102% <1300 Hz                        | -42.2 / -34.6 |
+| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -41.6 / -35.5 |
 | roots                | night   | wind 107% <450 Hz                         | -42.8 / -34.8 |
 
 <!-- end places -->
@@ -99,54 +102,38 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 The sessions that made this can't hear it, so these are measurements, in Chromium, rendered offline through the game's own bed player and effects bus at the default slider (`scripts/sounds/measure-places.spec.ts`, which writes `places.levels.json`; `tests/unit/story-soundscapes.test.ts` holds them), through a phone's range.
 
-| What                                                                                                              | dBFS               |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------ |
-| The game's songs, on average, and at their loudest 50 ms                                                          | −36, −30 to −24    |
-| A place, most of the time: the sea in, insects, rain and a crowd at the loud end, wind and quiet rooms at the low | −43 to −39         |
-| A place at its loudest 50 ms                                                                                      | −40 to −32         |
-| A place's highest peak, full range                                                                                | −18                |
-| A panel's sound, loudest 50 ms: a hit, a Keeper's note, any other, what goes on                                   | −29, −30, −36, −40 |
-| "mm" (its level is the owner's, by ear, 22 Dec)                                                                   | −45                |
-| The place under a note, at its loudest                                                                            | −56                |
+| What                                                                                                     | dBFS               |
+| -------------------------------------------------------------------------------------------------------- | ------------------ |
+| The game's songs, on average, and at their loudest 50 ms                                                 | −36, −30 to −24    |
+| A place, most of the time: the sea in, rain and a crowd at the loud end, wind and quiet rooms at the low | −43 to −39         |
+| What of it is above 3 kHz                                                                                | −61 and less       |
+| A place at its loudest 50 ms                                                                             | −40 to −32         |
+| A place's highest peak, full range                                                                       | −18                |
+| A panel's sound, loudest 50 ms: a hit, a Keeper's note, any other, what goes on                          | −29, −30, −34, −40 |
+| "mm" (its level is the owner's, by ear, 22 Dec)                                                          | −45                |
+| The place under a note, at its loudest                                                                   | −56                |
 
-A comic plays its places 4 dB under these (`PLACE_LEVEL` in `comic-soundscape.ts`), so that an effect stands over their loudest moments. The first pass (−52 to −45) was too quiet on a phone (27 Dec).
+A comic plays its places 10 dB under these (`PLACE_LEVEL` in `comic-soundscape.ts`): a page is quiet, with its bubbles and what happens on top. (Until 31 Dec it was 4 dB.)
 
 So the notes stand 10 dB or more over the loudest moment of any place, and nothing clips. The beds follow the Effects slider and mute, and stop with the comic, a skip, and the app going to the background. Reduce motion keeps the sound; only the sound of a motion nobody is shown is left out.
 
 ### The seams
 
-Each bed holds its last 3 s faded into its first, and loops from where its two ends agree best (`meeting_point` in `scripts/sounds/sound_cut.py`: AAC writes the same sound a little differently at each end). The change in spectrum from one 10 ms to the next at the seam, against every other moment of the loop:
+Each bed holds its last 3 s faded into its first, and loops from where its two ends agree best (`meeting_point` in `scripts/sounds/sound_cut.py`: AAC writes the same sound a little differently at each end). The change in spectrum from one 10 ms to the next at the seam, against every other moment of the loop (mean dB, 180 Hz to 2.5 kHz):
 
 | Bed    | Loop | Seam | Median | Most |
 | ------ | ---- | ---- | ------ | ---- |
-| surf   | 28 s | 3.1  | 3.2    | 4.6  |
-| lap    | 24 s | 2.7  | 3.2    | 5.5  |
-| night  | 24 s | 3.3  | 3.4    | 5.4  |
-| leaves | 24 s | 3.0  | 3.1    | 7.1  |
-| rain   | 24 s | 3.6  | 3.3    | 8.4  |
-| wind   | 28 s | 3.5  | 3.4    | 8.8  |
-| meadow | 28 s | 3.5  | 3.5    | 5.3  |
-| hearth | 24 s | 8.0  | 4.1    | 14.2 |
-| crowd  | 22 s | 3.3  | 3.2    | 17.0 |
-
-The hearth's is one of its crackles, which falls there. In the spectrograms below the white line is the seam.
-
-![The nine beds' spectrograms, each looped once](../art/story-soundscapes/beds-spectrograms.png)
-
-### In the player
-
-[story-soundscapes-en.mp4](../art/story-soundscapes/story-soundscapes-en.mp4) (78 s, English, filmed from the game with `scripts/comic-clip/`, which stayed some seconds longer on four pages so that each place is heard alone; [its frames](../art/story-soundscapes/story-soundscapes-en-sheet.jpg)):
-
-- 0:00, chapter 1's "A Good While": the wind, a silence, then the evening's insects.
-- 0:24, chapter 2's "Who Stays": no sea, then the sea coming back.
-- 0:49, the same comic's dock at night: the sea lower, insects, planks.
-- 1:05, chapter 1's "For One Day": the night, Acorn's "mm", and the Hum answering in the space made for it.
-
-It measures −37.5 LUFS, silences included (the first film was −44), with its highest peak at −16 dBFS. Its bubbles' pops start within a film frame (33 ms) of their moment in the page's data. Through a phone's range the sea has a mean of −36 to −38 dB and the night dock −37 to −40.
+| surf   | 28 s | 6.0  | 6.1    | 11.1 |
+| lap    | 24 s | 5.1  | 6.0    | 11.3 |
+| leaves | 24 s | 6.0  | 6.0    | 11.1 |
+| rain   | 24 s | 5.1  | 6.0    | 10.7 |
+| wind   | 28 s | 5.4  | 6.0    | 11.3 |
+| hearth | 24 s | 6.0  | 6.2    | 20.9 |
+| crowd  | 22 s | 6.6  | 5.5    | 10.5 |
 
 ### Memory and loading
 
-The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once decoded. A comic loads only its own, after its effects, behind its cover, and the wait has the cap it had (3 s after the pictures). Most hold two (about 6 MB); the most is `ch1.oneNight`, five (16 MB). They are let go when the comic closes. Nothing is fetched or decoded when due: a bed that isn't ready comes in when it is.
+The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once decoded. A comic loads only its own, after its effects, behind its cover, and the wait has the cap it had (3 s after the pictures). Most hold two (about 6 MB); the most is `ch1.oneNight`, five (16 MB). They are let go when the comic closes. Nothing is fetched or decoded when due: a bed that isn't ready comes in when it is.
 
 ## The pages
 
@@ -164,7 +151,7 @@ The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once de
 | ch1.opening `burst`             | vale-day               | day     |                                                                         |                   |
 | ch1.opening `reply`             | vale-day               | day     |                                                                         |                   |
 | ch1.opening `rock`              | vale-day               | day     |                                                                         |                   |
-| ch1.planA `feel-that`           | vale-day               | day     | 2.9–3.7: “Feel that?”: the Vale holds still for the Hum.                |                   |
+| ch1.planA `feel-that`           | vale-day               | day     | 2.9–3.7: “Feel that?”: the Vale holds still for the Hum.                | `quakeFar` 3.75   |
 | ch1.planA `the-hum`             | vale-day               | day     |                                                                         |                   |
 | ch1.planA `it-naps`             | vale-day               | day     |                                                                         |                   |
 | ch1.planA `every-morning`       | village-asleep (60%)   | morning |                                                                         |                   |
@@ -197,7 +184,7 @@ The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once de
 | ch1.rump `champion`             | camp                   | day     |                                                                         |                   |
 | ch1.rump `the-other-me`         | camp                   | day     |                                                                         |                   |
 | ch1.rumpWon `new-champion`      | camp                   | day     |                                                                         |                   |
-| ch1.canyon `plan-c`             | canyon                 | day     |                                                                         |                   |
+| ch1.canyon `plan-c`             | canyon                 | day     |                                                                         | `patter` 2.2      |
 | ch1.canyon `you-and-i`          | canyon                 | day     |                                                                         |                   |
 | ch1.askWhy `gate-wins`          | canyon                 | day     |                                                                         |                   |
 | ch1.askWhy `three-plans`        | canyon                 | day     |                                                                         |                   |
@@ -207,12 +194,12 @@ The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once de
 | ch1.askWhy `planted-what`       | canyon                 | day     |                                                                         |                   |
 | ch1.knock `halt`                | canyon                 | day     |                                                                         |                   |
 | ch1.knock `they-want-in`        | canyon                 | day     |                                                                         |                   |
-| ch1.knockWon `gate-opens`       | canyon                 | day     |                                                                         |                   |
-| ch1.goAway `alone`              | coliseum-day           | day     |                                                                         |                   |
+| ch1.knockWon `gate-opens`       | canyon                 | day     |                                                                         | `quake` 1         |
+| ch1.goAway `alone`              | coliseum-day           | day     |                                                                         | `quake` 2.35      |
 | ch1.goAway `no`                 | coliseum-day           | day     | 2–3.4: “Go away.” …“No.”                                                |                   |
 | ch1.goAway `hmph`               | coliseum-day           | day     |                                                                         |                   |
 | ch1.goodWhile `holding-it`      | coliseum-day           | day     |                                                                         |                   |
-| ch1.goodWhile `kept-away`       | coliseum-day           | day     |                                                                         |                   |
+| ch1.goodWhile `kept-away`       | coliseum-day           | day     |                                                                         | `patter` 2        |
 | ch1.goodWhile `with-your-face`  | coliseum-day           | day     |                                                                         |                   |
 | ch1.goodWhile `did-not-ask`     | coliseum-day           | day     | 1.7 on: “A mountain doesn't ask.” Nothing else is said, or heard.       |                   |
 | ch1.goodWhile `then-dont`       | coliseum-day (60%)     | day     |                                                                         |                   |
@@ -227,7 +214,7 @@ The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once de
 | ch1.oneNight `everybody`        | coliseum-full          | day     |                                                                         |                   |
 | ch1.oneNight `all-day-long`     | coliseum-full          | day     |                                                                         |                   |
 | ch1.oneNight `all-day-long/1`   | coliseum-evening       | evening |                                                                         |                   |
-| ch1.oneNight `slipped`          | coliseum-evening       | evening |                                                                         |                   |
+| ch1.oneNight `slipped`          | coliseum-evening       | evening |                                                                         | `quakeBig` 1.3    |
 | ch1.oneNight `royal-order`      | vale-day               | day     |                                                                         |                   |
 | ch1.oneNight `not-only-ours`    | vale-evening           | evening |                                                                         |                   |
 | ch1.oneNight `pop-up`           | vale-evening           | evening |                                                                         |                   |
@@ -484,102 +471,102 @@ The nine beds are 1.4 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once de
 
 <!-- pages ch5 -->
 
-| Page                              | Heard                  | Hour    | Silent, and why (s)                                                                         | New effects (s)                      |
-| --------------------------------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------- | ------------------------------------ |
-| ch5.opening `hum-so-far`          | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.                     |                                      |
-| ch5.opening `previously`          | —                      | —       | **All of it.** A memory: only its words are heard.                                          |                                      |
-| ch5.opening `midnight`            | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `welcome`             | promenade-bright       | night   |                                                                                             | `stepStone` 0.15 ×5                  |
-| ch5.opening `sunglasses`          | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `ask-the-light`       | promenade-bright (80%) | night   |                                                                                             |                                      |
-| ch5.opening `at-your-speed`       | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `madame-sunny`        | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `nobody-knows-why`    | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `a-lamp`              | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `your-reply`          | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `shiny-too`           | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.opening `a-tussle-first`      | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.dojo `fly-with-me`            | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.dojo `night-light`            | promenade-garden (60%) | night   |                                                                                             |                                      |
-| ch5.dojo `so-pretty`              | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.dojo `someone-in-the-pond`    | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.dojo `not-worried`            | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.pond `friend`                 | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.pond `lonely`                 | promenade-garden (60%) | night   |                                                                                             |                                      |
-| ch5.pond `the-plan`               | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.pond `wall-of-light`          | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.pond `your-question`          | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.pond `ooh-a-mirror`           | promenade-garden       | night   |                                                                                             | `stepStone` 0.75 ×3                  |
-| ch5.mirrors `rainbow`             | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.mirrors `hush`                | promenade-garden (70%) | night   |                                                                                             |                                      |
-| ch5.mirrors `being-kind`          | promenade-garden       | night   | 4.4 on: Everybody saw, and nobody said a word.                                              |                                      |
-| ch5.mirrors `street-is-full`      | promenade-bright       | night   |                                                                                             | `stepStone` 0.15 ×4                  |
-| ch5.photo `autograph`             | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.photo `ta-daa`                | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.photo `one-photo`             | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.photo `the-flash`             | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.photo `last-one-standing`     | promenade-bright       | night   |                                                                                             | `stepPlanks` 0.15 ×3                 |
-| ch5.picture `all-white`           | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.picture `thats-once`          | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.picture `doing-you`           | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.picture `an-echo-of-me`       | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.picture `they-pick-things-up` | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.court `yuzu`                  | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.court `twice-now`             | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.court `main-character`        | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.court `me-a-bit`              | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.court `duel-me`               | promenade-garden       | night   |                                                                                             |                                      |
-| ch5.shade `bench`                 | promenade-shade        | night   |                                                                                             |                                      |
-| ch5.shade `polished-daily`        | promenade-shade        | night   |                                                                                             |                                      |
-| ch5.shade `a-smudge`              | promenade-shade (60%)  | night   |                                                                                             |                                      |
-| ch5.shade `you-saw-it`            | promenade-shade        | night   |                                                                                             |                                      |
-| ch5.shade `a-gray-one`            | promenade-shade        | night   |                                                                                             |                                      |
-| ch5.shade `come-on`               | promenade-shade        | night   |                                                                                             | `touchDown` 1.92, `stepStone` 3.6 ×3 |
-| ch5.doorstep `my-lens`            | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.doorstep `a-show`             | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.doorstep `how-many`           | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.window `a-deal`               | promenade-bright       | night   |                                                                                             |                                      |
-| ch5.window `the-kingfisher`       | —                      | —       | **All of it.** The camera's own page: one clear lens, and only its sound.                   |                                      |
-| ch5.window `obviously`            | promenade-bright (40%) | night   |                                                                                             |                                      |
-| ch5.atrium `sir-gleam`            | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.atrium `it-sounded-sad`       | sun-atrium             | night   |                                                                                             | `stepStone` 1 ×9                     |
-| ch5.atrium `no-shadows`           | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.atrium `very-warm`            | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.atrium `no-photos`            | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.atrium `turn-it-down`         | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.atrium `see-what`             | sun-atrium             | night   | 2.5–3.9: “…Nothing.” It is asked, and does not say.                                         | `stepStone` 0.25 ×3                  |
-| ch5.atrium `focus`                | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.gray `dont-look`              | —                      | —       | **All of it.** The light goes down for the first time in weeks, and it asks nobody to look. |                                      |
-| ch5.gray `if-anyone-saw`          | —                      | —       | **All of it.** It tells what it has hidden. Nobody moves.                                   |                                      |
-| ch5.gray `turned-it-up`           | sun-atrium (50%)       | night   |                                                                                             |                                      |
-| ch5.gray `favorite-rock`          | sun-atrium (60%)       | night   |                                                                                             |                                      |
-| ch5.gray `still-here`             | sun-atrium             | night   | 0–4: It waits for them to leave.                                                            |                                      |
-| ch5.gray `no-refunds`             | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.gray `something-sang`         | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.gray `up-to-no-good`          | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.gray `you-hid-too`            | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.gray `find-it`                | sun-atrium             | night   |                                                                                             |                                      |
-| ch5.dusk `bedtime`                | promenade-dusk         | evening |                                                                                             |                                      |
-| ch5.dusk `we-saw`                 | promenade-dusk (60%)   | evening |                                                                                             |                                      |
-| ch5.dusk `ive-got-you`            | promenade-night (80%)  | night   |                                                                                             |                                      |
-| ch5.dusk `same-polish`            | promenade-dusk         | evening |                                                                                             |                                      |
-| ch5.dusk `thank-you`              | promenade-dusk (50%)   | evening |                                                                                             |                                      |
-| ch5.dusk `one-photo-please`       | promenade-dusk         | evening |                                                                                             |                                      |
-| ch5.dusk `the-photo`              | promenade-dusk         | evening |                                                                                             |                                      |
-| ch5.dusk `note`                   | promenade-dusk         | evening |                                                                                             |                                      |
-| ch5.dusk `note-back`              | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.                     |                                      |
-| ch5.dusk `in-the-dark`            | —                      | —       | **All of it.** In the dark there is only the small hum, for whoever listens.                |                                      |
-| ch5.night `didnt-see`             | promenade-night        | night   |                                                                                             |                                      |
-| ch5.night `up-there`              | promenade-night        | night   |                                                                                             |                                      |
-| ch5.night `go-to-bed`             | promenade-night        | night   |                                                                                             |                                      |
-| ch5.night `see-you`               | promenade-night        | night   |                                                                                             |                                      |
-| ch5.night `call-me`               | promenade-night        | night   |                                                                                             | `stepStone` 0.35 ×4                  |
-| ch5.night `all-by-itself`         | promenade-night (70%)  | night   |                                                                                             |                                      |
-| ch5.night `home`                  | plaza-night            | night   |                                                                                             | `stepStone` 0.15 ×7                  |
-| ch5.night `your-face`             | plaza-night            | night   | 2.7–4.4: It has your face. Then it is gone.                                                 |                                      |
-| ch5.night `listening`             | plaza-night            | night   | 5.9 on: “To what?” So everybody listens.                                                    |                                      |
-| ch5.night `looked-sad`            | plaza-night            | night   |                                                                                             |                                      |
-| ch5.night `next`                  | —                      | —       | **All of it.** A shape in the dark: what comes next has no place yet.                       |                                      |
+| Page                              | Heard                  | Hour    | Silent, and why (s)                                                                         | New effects (s) |
+| --------------------------------- | ---------------------- | ------- | ------------------------------------------------------------------------------------------- | --------------- |
+| ch5.opening `hum-so-far`          | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.                     |                 |
+| ch5.opening `previously`          | —                      | —       | **All of it.** A memory: only its words are heard.                                          |                 |
+| ch5.opening `midnight`            | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `welcome`             | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `sunglasses`          | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `ask-the-light`       | promenade-bright (80%) | night   |                                                                                             |                 |
+| ch5.opening `at-your-speed`       | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `madame-sunny`        | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `nobody-knows-why`    | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `a-lamp`              | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `your-reply`          | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `shiny-too`           | promenade-bright       | night   |                                                                                             |                 |
+| ch5.opening `a-tussle-first`      | promenade-bright       | night   |                                                                                             |                 |
+| ch5.dojo `fly-with-me`            | promenade-garden       | night   |                                                                                             |                 |
+| ch5.dojo `night-light`            | promenade-garden (60%) | night   |                                                                                             |                 |
+| ch5.dojo `so-pretty`              | promenade-garden       | night   |                                                                                             |                 |
+| ch5.dojo `someone-in-the-pond`    | promenade-garden       | night   |                                                                                             |                 |
+| ch5.dojo `not-worried`            | promenade-garden       | night   |                                                                                             |                 |
+| ch5.pond `friend`                 | promenade-garden       | night   |                                                                                             |                 |
+| ch5.pond `lonely`                 | promenade-garden (60%) | night   |                                                                                             |                 |
+| ch5.pond `the-plan`               | promenade-garden       | night   |                                                                                             |                 |
+| ch5.pond `wall-of-light`          | promenade-garden       | night   |                                                                                             |                 |
+| ch5.pond `your-question`          | promenade-garden       | night   |                                                                                             |                 |
+| ch5.pond `ooh-a-mirror`           | promenade-garden       | night   |                                                                                             |                 |
+| ch5.mirrors `rainbow`             | promenade-garden       | night   |                                                                                             |                 |
+| ch5.mirrors `hush`                | promenade-garden (70%) | night   |                                                                                             |                 |
+| ch5.mirrors `being-kind`          | promenade-garden       | night   | 4.4 on: Everybody saw, and nobody said a word.                                              |                 |
+| ch5.mirrors `street-is-full`      | promenade-bright       | night   |                                                                                             |                 |
+| ch5.photo `autograph`             | promenade-bright       | night   |                                                                                             |                 |
+| ch5.photo `ta-daa`                | promenade-bright       | night   |                                                                                             |                 |
+| ch5.photo `one-photo`             | promenade-bright       | night   |                                                                                             |                 |
+| ch5.photo `the-flash`             | promenade-bright       | night   |                                                                                             |                 |
+| ch5.photo `last-one-standing`     | promenade-bright       | night   |                                                                                             |                 |
+| ch5.picture `all-white`           | promenade-bright       | night   |                                                                                             |                 |
+| ch5.picture `thats-once`          | promenade-bright       | night   |                                                                                             |                 |
+| ch5.picture `doing-you`           | promenade-bright       | night   |                                                                                             |                 |
+| ch5.picture `an-echo-of-me`       | promenade-bright       | night   |                                                                                             |                 |
+| ch5.picture `they-pick-things-up` | promenade-garden       | night   |                                                                                             |                 |
+| ch5.court `yuzu`                  | promenade-garden       | night   |                                                                                             |                 |
+| ch5.court `twice-now`             | promenade-garden       | night   |                                                                                             |                 |
+| ch5.court `main-character`        | promenade-garden       | night   |                                                                                             |                 |
+| ch5.court `me-a-bit`              | promenade-garden       | night   |                                                                                             |                 |
+| ch5.court `duel-me`               | promenade-garden       | night   |                                                                                             |                 |
+| ch5.shade `bench`                 | promenade-shade        | night   |                                                                                             |                 |
+| ch5.shade `polished-daily`        | promenade-shade        | night   |                                                                                             |                 |
+| ch5.shade `a-smudge`              | promenade-shade (60%)  | night   |                                                                                             |                 |
+| ch5.shade `you-saw-it`            | promenade-shade        | night   |                                                                                             |                 |
+| ch5.shade `a-gray-one`            | promenade-shade        | night   |                                                                                             |                 |
+| ch5.shade `come-on`               | promenade-shade        | night   |                                                                                             |                 |
+| ch5.doorstep `my-lens`            | promenade-bright       | night   |                                                                                             |                 |
+| ch5.doorstep `a-show`             | promenade-bright       | night   |                                                                                             |                 |
+| ch5.doorstep `how-many`           | promenade-bright       | night   |                                                                                             |                 |
+| ch5.window `a-deal`               | promenade-bright       | night   |                                                                                             |                 |
+| ch5.window `the-kingfisher`       | —                      | —       | **All of it.** The camera's own page: one clear lens, and only its sound.                   |                 |
+| ch5.window `obviously`            | promenade-bright (40%) | night   |                                                                                             |                 |
+| ch5.atrium `sir-gleam`            | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `it-sounded-sad`       | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `no-shadows`           | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `very-warm`            | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `no-photos`            | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `turn-it-down`         | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `see-what`             | sun-atrium             | night   | 2.5–3.9: “…Nothing.” It is asked, and does not say.                                         |                 |
+| ch5.atrium `focus`                | sun-atrium             | night   |                                                                                             |                 |
+| ch5.gray `dont-look`              | —                      | —       | **All of it.** The light goes down for the first time in weeks, and it asks nobody to look. |                 |
+| ch5.gray `if-anyone-saw`          | —                      | —       | **All of it.** It tells what it has hidden. Nobody moves.                                   |                 |
+| ch5.gray `turned-it-up`           | sun-atrium (50%)       | night   |                                                                                             |                 |
+| ch5.gray `favorite-rock`          | sun-atrium (60%)       | night   |                                                                                             |                 |
+| ch5.gray `still-here`             | sun-atrium             | night   | 0–4: It waits for them to leave.                                                            |                 |
+| ch5.gray `no-refunds`             | sun-atrium             | night   |                                                                                             |                 |
+| ch5.gray `something-sang`         | sun-atrium             | night   |                                                                                             |                 |
+| ch5.gray `up-to-no-good`          | sun-atrium             | night   |                                                                                             |                 |
+| ch5.gray `you-hid-too`            | sun-atrium             | night   |                                                                                             |                 |
+| ch5.gray `find-it`                | sun-atrium             | night   |                                                                                             |                 |
+| ch5.dusk `bedtime`                | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.dusk `we-saw`                 | promenade-dusk (60%)   | evening |                                                                                             |                 |
+| ch5.dusk `ive-got-you`            | promenade-night (80%)  | night   |                                                                                             |                 |
+| ch5.dusk `same-polish`            | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.dusk `thank-you`              | promenade-dusk (50%)   | evening |                                                                                             |                 |
+| ch5.dusk `one-photo-please`       | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.dusk `the-photo`              | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.dusk `note`                   | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.dusk `note-back`              | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.                     |                 |
+| ch5.dusk `in-the-dark`            | —                      | —       | **All of it.** In the dark there is only the small hum, for whoever listens.                |                 |
+| ch5.night `didnt-see`             | promenade-night        | night   |                                                                                             |                 |
+| ch5.night `up-there`              | promenade-night        | night   |                                                                                             |                 |
+| ch5.night `go-to-bed`             | promenade-night        | night   |                                                                                             |                 |
+| ch5.night `see-you`               | promenade-night        | night   |                                                                                             |                 |
+| ch5.night `call-me`               | promenade-night        | night   |                                                                                             |                 |
+| ch5.night `all-by-itself`         | promenade-night (70%)  | night   |                                                                                             |                 |
+| ch5.night `home`                  | plaza-night            | night   |                                                                                             |                 |
+| ch5.night `your-face`             | plaza-night            | night   | 2.7–4.4: It has your face. Then it is gone.                                                 |                 |
+| ch5.night `listening`             | plaza-night            | night   | 5.9 on: “To what?” So everybody listens.                                                    |                 |
+| ch5.night `looked-sad`            | plaza-night            | night   |                                                                                             |                 |
+| ch5.night `next`                  | —                      | —       | **All of it.** A shape in the dark: what comes next has no place yet.                       |                 |
 
 <!-- end ch5 -->
 

@@ -73,7 +73,6 @@ const friend: ComicPanel = {
   ...pond,
   ms: 4600,
   props: [...WATER, ring(25, 30, 300), ring(75, 24, 900)],
-  cues: [{ at: 1000, cue: "frog" }],
   bubbles: [
     {
       who: "sunbara",

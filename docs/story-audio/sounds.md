@@ -1,6 +1,6 @@
 # The short sounds the direction keeps
 
-309 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+308 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
 By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`.
 
@@ -189,7 +189,6 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch5.opening` a-lamp              | glassTink    | Lumoth bumping the lamp's glass, lettered bonk                   | its source fits                                                                  |
 | `ch5.dojo` so-pretty              | shimmer      | The big light glowing over the roofs, tempting Lumoth            | its source fits                                                                  |
 | `ch5.dojo` someone-in-the-pond    | wetSteps     | Two Echoes wading into the pond toward the sleeper               | Unsure: CREDITS: wet feet on planks; the paddle cue is feet in shallow water     |
-| `ch5.pond` friend                 | frog         | The lily pond's frog, beside a very relaxed Sunbara              | its source fits                                                                  |
 | `ch5.pond` the-plan               | trickle      | Pond water running off Sunbara as it finally gets up             | its source fits                                                                  |
 | `ch5.pond` wall-of-light          | shimmer      | The wall of light that blocks the garden gate                    | its source fits                                                                  |
 | `ch5.pond` ooh-a-mirror           | glassTink    | Lumoth meeting the mirror's glass                                | its source fits                                                                  |

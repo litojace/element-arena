@@ -1,12 +1,11 @@
 /**
  * Sounds of what a panel shows, small and close: steps, somebody sitting
- * down, a card turned over. And of what a place sounds now and then
- * (soundscapes/places.ts): a bird, a far gull, a frog. Any comic may play
- * them. Each has several takes and plays a little different every time, so
- * a walk is not a machine. Their recipes' gains set their level: about the
- * words' pops, clear of the place behind them.
+ * down, a card turned over. Any comic may play them. Each has several takes
+ * and plays a little different every time, so a walk is not a machine. Their
+ * recipes' gains set their level: about the words' pops, clear of the place
+ * behind them.
  */
-import type { NoiseLayer, SfxRecipe, ToneLayer } from "../../../sfx";
+import type { NoiseLayer, SfxRecipe } from "../../../sfx";
 import { fromDb } from "../../../sfx-recipes";
 import type { CueSpec } from "./cue";
 
@@ -22,23 +21,6 @@ const touch = (
   attack: 0.006,
   level: 0.2,
   filter: { type: "bandpass", from, to, q: 0.9 },
-  ...more,
-});
-/** A creature's note, bending. */
-const call = (
-  at: number,
-  from: number,
-  to: number,
-  length: number,
-  more: Partial<ToneLayer> = {},
-): ToneLayer => ({
-  tone: "sine",
-  at,
-  from,
-  to,
-  length,
-  attack: 0.02,
-  level: 0.1,
   ...more,
 });
 const recipe = (db: number, ...layers: SfxRecipe["layers"]): SfxRecipe => ({
@@ -122,42 +104,6 @@ export const FOLEY_CUES = {
     recording: "story-rustle-1",
     takes: ["story-rustle-2"],
     recipe: recipe(1, touch(3200, 4200, 0.35, { attack: 0.1 })),
-    vary: true,
-  },
-  // A small bird, near enough to pick out.
-  birdCall: {
-    recording: "story-bird-1",
-    takes: ["story-bird-2", "story-bird-3"],
-    recipe: recipe(
-      0.4,
-      call(0, 3400, 4200, 0.12),
-      call(0.2, 3900, 3300, 0.14),
-      call(0.42, 3500, 4300, 0.12),
-    ),
-    vary: true,
-  },
-  // A gull, a long way out.
-  farGull: {
-    recording: "story-far-gull-1",
-    takes: ["story-far-gull-2", "story-far-gull-3"],
-    recipe: recipe(
-      0.2,
-      call(0, 1700, 1250, 0.35, { tone: "triangle", attack: 0.09 }),
-      call(0.45, 1650, 1200, 0.35, { tone: "triangle", attack: 0.09 }),
-    ),
-    vary: true,
-  },
-  // A frog in the reeds.
-  reedFrog: {
-    recording: "story-reed-frog-1",
-    takes: ["story-reed-frog-2", "story-reed-frog-3"],
-    recipe: recipe(
-      -1,
-      call(0, 520, 420, 0.2, {
-        tone: "triangle",
-        wobble: { rate: 28, depth: 0.1 },
-      }),
-    ),
     vary: true,
   },
 } satisfies Record<string, CueSpec>;

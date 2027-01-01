@@ -96,7 +96,6 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   flutter: 14.8,
   fountain: 8.6,
   fray: 8.1,
-  frog: 14.1,
   gasp: 16.2,
   gateBonk: 12.0,
   glassChime: 11.1,

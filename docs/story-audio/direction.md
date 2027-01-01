@@ -35,10 +35,17 @@ Loudest 50 ms in a phone's range at the default sliders; a place's is its median
 | An effect              | −34 dB                 | Goes on                    |
 | What goes on and on    | −40 dB                 | Goes on                    |
 | A bubble's pop         | −28 dB, for 0.04 s     | Goes on                    |
-| A place                | −47 to −43 dB          |                            |
+| A place                | −53 to −49 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
-- **A place** is 4 dB under the level the owner approved on 27 Dec, so that an effect stands over its loudest moments.
+- **A place** is 10 dB under the level the owner approved on 27 Dec, holds no animal and has nothing above 3 kHz ("The place behind a page", below).
+
+## The place behind a page
+
+The owner, 31 Dec: "Sao tiếng gì giống chim kêu ở background vậy. Ồn và nhức đầu". It was the meadow's birds by day and the insects by night, which went on under every line.
+
+- **No animal behind a page.** One is heard only where the picture shows it making the sound.
+- **Quiet, and nothing shrill:** wind, leaves, water, rain, a fire or people, 6 dB lower than before, with nothing left above 3 kHz. `tests/unit/story-soundscapes.test.ts` holds both.
 
 ## The bubbles' pop
 

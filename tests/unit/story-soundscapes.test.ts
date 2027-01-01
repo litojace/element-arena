@@ -1,5 +1,6 @@
 // What is heard behind a story comic's pages (owner, 27 Dec: "cảnh có biển
-// thì có tiếng biển ào ạc, cảnh đêm khuya thì có tiếng côn trùng"):
+// thì có tiếng biển ào ạc"; 31 Dec, of the birds and insects that went on
+// behind them: "Ồn và nhức đầu"):
 // story/comic/soundscapes/ says it, comic-soundscape.ts plays it,
 // docs/audio/story-soundscapes.md has the table and how it was measured.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,7 @@ import {
   ComicSoundscape,
   NOTE_LEAD_MS,
   UNDER_NOTE,
+  bedsOf,
   levelAt,
   quietStretches,
 } from "../../apps/client/src/story/comic/comic-soundscape";
@@ -96,15 +98,14 @@ describe("where a comic's pages are heard", () => {
       }
     }
   });
-  it("the sea is where there is a sea, the insects are at night", () => {
+  it("the sea is where there is a sea", () => {
     const beds = (comic: string, page: string) =>
       PLACES[placeOf(panelOf(comic, page))!].beds.map((b) => b.bed);
     expect(beds("ch2.opening", "tidefin")).toContain("story-bed-surf");
     expect(beds("ch2.ending", "on-time")).toContain("story-bed-surf");
-    expect(beds("ch1.oneNight", "down-the-well")).toContain("story-bed-night");
-    for (const [id, place] of Object.entries(PLACES))
-      if (place.beds.some((b) => b.bed === "story-bed-night"))
-        expect(["evening", "night"], id).toContain(place.hour);
+    expect(beds("ch1.oneNight", "down-the-well")).not.toContain(
+      "story-bed-surf",
+    );
   });
   it("the tide's sound goes with it, and comes back when it does", () => {
     expect(silenceOf(panelOf("ch2.ending", "everybody-leaves"))).toBeDefined();
@@ -120,6 +121,36 @@ describe("the beds", () => {
       expect(new Set(beds.map((b) => b.bed)).size, id).toBe(beds.length);
       expect(Object.keys(rest), id).toEqual(["hour"]);
     }
+  });
+  it("none is of animals: weather, water, a fire or people", () => {
+    // (A new bed is added here once somebody has checked that no bird, frog
+    // or insect is in the recording.)
+    expect([...BED_IDS].sort()).toEqual([
+      "story-bed-crowd",
+      "story-bed-hearth",
+      "story-bed-lap",
+      "story-bed-leaves",
+      "story-bed-rain",
+      "story-bed-surf",
+      "story-bed-wind",
+    ]);
+  });
+  it("nothing shrill goes on behind a page", () => {
+    // Over 3 kHz, where birds and insects were at -45 to -40: nothing there
+    // that is not 20 dB under the place itself.
+    for (const [id, level] of Object.entries(LEVELS)) {
+      expect(level.shrill, id).toBeLessThan(-60);
+      expect(level.phone - level.shrill, id).toBeGreaterThan(18);
+    }
+  });
+  it("a comic plays its places well under what happens on the page", () => {
+    for (const id of Object.keys(PLACES) as (keyof typeof PLACES)[])
+      bedsOf(id).forEach((bed, i) =>
+        expect(
+          db(bed.volume! / (PLACES[id].beds[i].volume ?? 1)),
+          id,
+        ).toBeLessThan(-9),
+      );
   });
   it("each loops for 20 to 40 s, inside its file", () => {
     for (const id of BED_IDS) {
@@ -239,7 +270,6 @@ describe("following the reader", () => {
     expect(asked.play).toHaveLength(1);
     s.play(at("ch1.goodWhile", "quiet"));
     expect(asked.play).toHaveLength(2);
-    expect(asked.play[1][0]).toContain("story-bed-night");
     expect(asked.play[1][1]).toBeGreaterThanOrEqual(0.8);
     expect(asked.play[1][1]).toBeLessThanOrEqual(1.5);
   });
@@ -285,7 +315,7 @@ describe("following the reader", () => {
   it("asks for all a comic's places need before it opens", () => {
     const comic = comicById("ch2.ending")!;
     expect(comicBeds(comic)).toContain("story-bed-surf");
-    expect(comicBeds(comic)).toContain("story-bed-night");
+    expect(comicBeds(comic)).toContain("story-bed-lap");
   });
 });
 
