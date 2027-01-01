@@ -26,6 +26,8 @@ import {
 import { modeledPictures } from "./modeled-pictures";
 import coverOf1 from "./painted/spire-zone-1-cover.json";
 import nearOf1 from "./painted/spire-zone-1-near.json";
+import coverOf2 from "./painted/spire-zone-2-cover.json";
+import nearOf2 from "./painted/spire-zone-2-near.json";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -80,6 +82,27 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
         { x: 2092, y: 722 },
         { x: -426, y: 778 },
       ],
+    },
+  },
+  2: {
+    name: spireModelId(2),
+    cover: coverOf2,
+    near: nearOf2,
+    plain: {
+      ground: "#93aca7",
+      wall: "#3a97b0",
+      cover: "#c9d6d0",
+      coverEdge: "#2f5560",
+    },
+    glow: { x: 52, y: 415 },
+    // The sea: day, a rosy evening, night. All of it is water from up here, and
+    // stars belong in a sky: none.
+    sky: {
+      lights: [
+        [236, 176, 208],
+        [58, 84, 150],
+      ],
+      stars: [],
     },
   },
 };
