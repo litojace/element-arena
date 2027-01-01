@@ -39,10 +39,11 @@ const GILT: ComicActor = {
 /** In its mouth, the nib out in front. */
 const PEN: ComicActor["has"] = {
   picture: "photo-pen",
-  x: 27,
+  x: 39,
   up: 24,
   width: 32,
   tilt: -14,
+  points: true,
 };
 /** On the steps, in the middle of the gilt frame. */
 const HALCYRA: ComicActor = {
