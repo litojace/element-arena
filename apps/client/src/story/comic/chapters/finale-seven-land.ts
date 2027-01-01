@@ -281,7 +281,13 @@ export const SEVEN_LAND: readonly ComicPage[] = [
         ms: 5600,
         lamp: { from: 0.85, to: 1, at: lands(0), ms: lands(6) - lands(0) },
         shake: { at: lands(0), strength: "light" },
-        cues: [{ at: lands(0), cue: "settle" }],
+        // The stones are still again before the splash. (The others come
+        // down without a knock.)
+        cues: [
+          { at: lands(0), cue: "settle", cutAfter: 500 },
+          { at: lands(1), cue: "splash", cutAfter: 900 },
+          { at: lands(6), cue: "touchDown" },
+        ],
         props: [
           {
             picture: "landing-puddle",

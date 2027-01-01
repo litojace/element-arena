@@ -4,6 +4,7 @@ import awwUrl from "../story-aww.m4a";
 import booUrl from "../story-boo.m4a";
 import breathUrl from "../story-breath.m4a";
 import copyGiggleUrl from "../story-copy-giggle.m4a";
+import farCrowUrl from "../story-far-crow.m4a";
 import flameUrl from "../story-flame.m4a";
 import kettleUrl from "../story-kettle.m4a";
 import knockLeavesUrl from "../story-knock-leaves.m4a";
@@ -23,6 +24,7 @@ export const STORY_GARDENS_SOUNDS = {
   "story-boo": { url: booUrl, gain: 0.063 },
   "story-breath": { url: breathUrl, gain: 0.047 },
   "story-copy-giggle": { url: copyGiggleUrl, gain: 0.046 },
+  "story-far-crow": { url: farCrowUrl, gain: 0.068 },
   "story-flame": { url: flameUrl, gain: 0.072 },
   "story-kettle": { url: kettleUrl, gain: 0.038 },
   "story-knock-leaves": { url: knockLeavesUrl, gain: 0.078 },
@@ -34,6 +36,6 @@ export const STORY_GARDENS_SOUNDS = {
   "story-purrs": { url: purrsUrl, gain: 0.119 },
   "story-swallow": { url: swallowUrl, gain: 0.095 },
   "story-tiny-bump": { url: tinyBumpUrl, gain: 0.077 },
-  "story-wet-pop": { url: wetPopUrl, gain: 0.060 },
+  "story-wet-pop": { url: wetPopUrl, gain: 0.06 },
   "story-whoosh": { url: whooshUrl, gain: 0.081 },
 } satisfies Record<string, SoundFile>;

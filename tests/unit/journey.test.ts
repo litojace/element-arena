@@ -51,7 +51,7 @@ describe("player levels", () => {
       percent: 100,
     });
     expect(levelThreshold(50)).toBe(34300);
-    expect(levelThreshold(100)).toBe(431625);
+    expect(levelThreshold(100)).toBe(524250);
     expect(xpToNextLevel(100)).toBe(0);
   });
   it("keeps levels 1–50 exactly as they were before levels went to 100", () => {
@@ -59,6 +59,22 @@ describe("player levels", () => {
       const n = level - 1;
       expect(levelThreshold(level)).toBe(n * 100 + (n * (n - 1) * 25) / 2);
     }
+  });
+  it("asks for a quarter more from Lv 60 on, and nothing more before it", () => {
+    // Each step from Lv 50 to 99 before 2.0 (migration 035).
+    const before = [
+      1450, 1650, 1900, 2200, 2500, 2800, 3150, 3500, 3850, 4250, 4600, 5000,
+      5450, 5850, 6250, 6700, 7150, 7600, 8050, 8550, 9075, 9150, 9225, 9300,
+      9375, 9450, 9525, 9600, 9675, 9750, 9825, 9900, 9975, 10050, 10125, 10200,
+      10275, 10350, 10425, 10500, 10575, 10650, 10725, 10800, 10875, 10950,
+      11025, 11100, 11175, 11250,
+    ];
+    before.forEach((step, i) => {
+      const level = 50 + i;
+      expect(xpToNextLevel(level), `level ${level}`).toBe(
+        level < 60 ? step : Math.round((step * 1.25) / 50) * 50,
+      );
+    });
   });
   it("never asks for less XP than the level before", () => {
     for (let level = 2; level < MAX_PLAYER_LEVEL; level++)
@@ -76,13 +92,14 @@ describe("player levels", () => {
       [49, 1300, 33000],
       [50, 1450, 34300],
       [55, 2800, 44000],
-      [60, 4600, 61550],
-      [65, 6700, 88700],
-      [69, 8550, 118200],
-      [70, 9075, 126750],
-      [80, 9825, 220875],
-      [90, 10575, 322500],
-      [99, 11250, 420375],
+      [59, 4250, 57300],
+      [60, 5750, 61550],
+      [65, 8400, 95450],
+      [69, 10700, 132350],
+      [70, 11350, 143050],
+      [80, 12300, 260750],
+      [90, 13200, 387850],
+      [99, 14050, 510200],
     ];
     for (const [level, next, total] of rows) {
       expect(xpToNextLevel(level)).toBe(next);

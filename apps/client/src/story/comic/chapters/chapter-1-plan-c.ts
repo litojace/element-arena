@@ -75,6 +75,8 @@ export const CHAPTER_1_PLAN_C: Comic = {
           backdrop: "heights",
           width: 1,
           ms: 4000,
+          // It grinds for as long as it tips.
+          cues: [{ at: 1000, cue: "columnTips" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.05 },

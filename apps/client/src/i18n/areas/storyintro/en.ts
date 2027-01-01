@@ -8,7 +8,6 @@
  */
 export const storyintro = {
   // The Lobby's card and PLAY's (story/intro/): short, for small boxes.
-  "storyintro.card.chapter": "Ch. {n}",
   // One short line in a box 48 px wide: Japanese and Korean, whose word
   // for it is longer, write it in English, as their games do.
   "storyintro.card.stage": "Stage {n}",

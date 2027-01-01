@@ -19,6 +19,7 @@ import kit  # noqa: E402
 import model  # noqa: E402
 import numpy as np  # noqa: E402
 
+import cloud_floor  # noqa: E402
 import fog  # noqa: E402
 import fog_brush  # noqa: E402
 from panel_camera import TALL, WIDE  # noqa: E402
@@ -34,7 +35,9 @@ def main():
     a.add_argument("--window", default="")
     a.add_argument("--camera", default="panel")
     a.add_argument("--quick", action="store_true", help="less grass and no pen passes: a look at the light")
+    a.add_argument("--clouds", choices=("balls", "fog"), default="fog", help="what clouds are made of; those not yet drawn as fog stay balls")
     o = a.parse_args()
+    cloud_floor.OF_FOG = o.clouds == "fog"
     began = time.time()
     os.makedirs(o.work, exist_ok=True)
     kit.start()

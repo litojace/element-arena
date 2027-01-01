@@ -154,7 +154,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.readyLabel": "我准备好了，开始团本",
   "raid.brief.waiting": "等待队友…",
   "raid.brief.waitingLabel": "等待队友",
-  "raid.brief.loading": "正在加载竞技场 · {percent}%",
+  "raid.brief.loading": "加载中 · {percent}%",
   "raid.brief.loadingLabel": "正在加载竞技场",
   "raid.brief.goal": "你的目标",
   "raid.brief.alive": "保命要紧",

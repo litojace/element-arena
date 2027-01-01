@@ -108,29 +108,34 @@ export function dragonflies() {
         face = d.tx >= d.x ? 1 : -1;
       GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
       // Eyes, a ringed body and four veined wings (gfx-animals.ts).
-      GFX.dragonfly(g, time, hx, hy, face, d.c);
+      GFX.dragonfly(g, time, hx, hy, face, d.c, d);
     }
   };
   return Object.assign(draw, { flies });
 }
 
-/** The daytime's small plain butterflies, fluttering about the trees. */
+/** The daytime's small butterflies, and how big they are beside the ones
+ * over the flower beds (1.3). */
+const TREE_BUTTERFLIES = Array.from({ length: 10 }, (_, i) => ({
+  c: ["#ffd65b", "#ffb3d1", "#bfe3ff"][i % 3],
+  ph: i * 1.3,
+}));
+const TREE_BUTTERFLY = 0.9;
+
+/** Small butterflies round the trees' feet, low over the grass their shadow
+ * falls on: higher up they hung in the air beside a narrow crown. */
 export function drawTreeButterflies(
   g: CanvasRenderingContext2D,
   trees: readonly Pt[],
   time: number,
   seen: SeenBox,
 ) {
-  for (let i = 0; i < 10; i++) {
-    const t = trees[(i * 5) % trees.length],
+  TREE_BUTTERFLIES.forEach((b, i) => {
+    // Each by a tree of its own.
+    const t = trees[Math.floor((i * trees.length) / TREE_BUTTERFLIES.length)],
       x = t.x + Math.sin(time * 0.8 + i) * 60,
-      y = t.y - 40 + Math.sin(time * 1.3 + i * 2) * 30,
-      f = Math.abs(Math.sin(time * 14 + i));
-    if (!inSeen(seen, x, y, REACH.smallButterfly)) continue;
-    g.fillStyle = ["#fff6b8", "#ffb3d1", "#bfe3ff"][i % 3];
-    g.beginPath();
-    g.ellipse(x - 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
-    g.ellipse(x + 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
-    g.fill();
-  }
+      y = t.y - 8 + Math.sin(time * 1.3 + i * 2) * 14;
+    if (inSeen(seen, x, y, REACH.butterfly))
+      GFX.butterfly(g, time + b.ph, x, y, b.c, TREE_BUTTERFLY, b);
+  });
 }
