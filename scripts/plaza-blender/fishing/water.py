@@ -10,7 +10,7 @@ from .view import BANK, away
 # over it: any paler where it crosses (rows 510 to 620) and the line is lost, any
 # darker over and under that and the fish's shape is
 # (tests/visual/plaza-fight-contrast.spec.ts).
-BODY = ((345, "#3f8fae"), (430, "#297aa9"), (470, "#378cbb"), (515, "#2273a8"), (600, "#1f6fa6"), (665, "#2d82b8"), (770, "#1d78a6"),
+BODY = ((345, "#3f8fae"), (430, "#2472a1"), (470, "#2676a5"), (515, "#1f70a4"), (600, "#1f6fa6"), (665, "#2d82b8"), (770, "#1d78a6"),
         (860, "#258ba8"), (980, "#4aaaad"), (1067, "#86c9b2"))
 
 

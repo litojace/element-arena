@@ -1,4 +1,4 @@
-# The Plaza and the pond in Blender: the trial, round 3
+# The Plaza and the pond in Blender: the trial, round 3, mended
 
 To look at before the whole map is made. This folder leaves before the PR.
 Every picture is the game itself in the visual harness, today's above (or left
@@ -21,9 +21,15 @@ hurdles and the track; the pond's far bank, water, reeds, dock and clouds.
 
 Still today's: the ball pitch, the stage, the flower arch, the Photo Spot, the
 scoreboard, the finish sign, the floodlight, the pots by the doors, the pond
-seen from the Plaza with its dock and boat, the fence, the trees at the map's
-very edge (they are part of today's ground) and the tiny plain butterflies
-round the trees.
+seen from the Plaza with its dock and boat, the fence and the trees at the
+map's very edge (they are part of today's ground).
+
+Mended since round 3 first went out: the loose dashes by the trees are real
+little butterflies, low over the grass; curbs, paving, windows, shutters and
+siding run clean; warm brown doors with four panels and a round knob; lane
+numbers and arrows in today's size and contrast; amber lamps; bigger, brighter
+flowers; lamplight falling out of the windows at night; calmer water behind the
+line's far end.
 
 The fishing backdrop is one still by day: its sky, water and plants move again,
 and get their sunset and night, when it is cut into layers.

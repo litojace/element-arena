@@ -78,9 +78,16 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
   stones. A few are missing along the edge, and grass comes up there.
 - **A house is built from its key** (`plaza/house/`): its colors, its width,
   one window or two. Its windows and lantern stand where the game lights them
-  (`meta` in the manifest). Built things stay straight: the brush doesn't
-  wander (`wander=0` in `plaza/air.py`).
-- **A lamp's glass is pale and unlit**: its light is the game's, from dusk on.
+  (`meta` in the manifest).
+- **Built things run clean**: straight, or one even curve. The brush doesn't
+  wander and the pen presses evenly (`wander=0, press=0` in `plaza/air.py`),
+  planks, paint and concrete have no worn edges (`worn=0`), and grass is kept
+  short and off every curb (`TRIMMED`, `wild` in `plaza/ground.py`): a ragged
+  lawn makes a true curve look bent. Roof tiles, cobbles and field stones vary.
+- **A lamp's glass is amber**, by day too, as it was. The light it throws is
+  the game's, from dusk on.
+- **Flowers are there to cheer**: big enough to read on a phone, lifted in the
+  shade (`CHEER` in `plaza/bush.py`), none on a plant's lowest ends.
 
 ## Judge it
 

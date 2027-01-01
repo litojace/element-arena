@@ -67,8 +67,9 @@ def lie(x, y, where):
     out, inner = where.track(x, y)
     green = np.where((inner > 0)[..., None], infield(x, y, where.layout["track"]), meadow(x, y))
     # Grass hides the soil it stands in; along a stone's edge a little shows,
-    # along a curb hardly any.
-    grown = mix(rgb(P.SOIL), green * 0.86, smooth(-3, 2 + 7 * wild(x, y, where), gap))
+    # along a curb hardly any, and none in the turf of the infield.
+    soil = np.where((inner > 0)[..., None], green * 0.70, rgb(P.SOIL))
+    grown = mix(soil, green * 0.86, smooth(-3, 2 + 7 * wild(x, y, where), gap))
     swell = (noise(x, y, 300, 8, 2) - 0.5) * 7 * smooth(0, 60, gap) * smooth(20, 90, where.pitch(x, y))
     up = swell + 2.2 * smooth(-2, 8, gap)
     return np.where(inner > 0, 0.0, up), mix(sand(x, y), grown, smooth(-5, 3, gap))
