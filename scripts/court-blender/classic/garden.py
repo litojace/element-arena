@@ -17,19 +17,23 @@ LANTERNS = (-74, 1052), (1674, 1052)
 STEP = 800, 942                                     # the stone to step down on, before the deck's middle
 PAVED = tuple((800, y) for y in range(974, 1400, 27))   # the way on from it
 
+# The deck's feet: one at each corner, the rest clear of the court's sides, where
+# a sharper picture meets a softer one (cut.py).
+FEET = -15, *range(50, 1551, 100), 1615
+
 
 def deck_edge():
     from .ground import BACK, EDGE, FRONT, GARDEN
     left, right = -EDGE, 1600 + EDGE
     s = Built("deck-edge", 1).use(P.plain("#3a261b", worn=0)).block(left + 6, right - 6, FRONT - 16, FRONT - 12, GARDEN - 2, -4, 0)
     s.use(P.dark())
-    for x in range(0, 1601, 100):
+    for x in FEET:
         s.block(x - 6, x + 6, FRONT - 13, FRONT - 5, GARDEN - 2, -8, 0.012)
         s.use(P.granite(1)).block(x - 10, x + 10, FRONT - 14, FRONT - 1, GARDEN - 2, GARDEN + 4, 0.02)
         s.use(P.dark())
     s.use(P.cedar(2)).block(left - 4, right + 4, FRONT - 9, FRONT + 3, -11, 1.4, 0.018)
     s.use(P.brass())
-    for x in range(0, 1601, 200):
+    for x in range(100, 1501, 200):
         s.ball(at(x, FRONT + 3, -5), 0.030, (1, 0.45, 1), 2)
     s.use(P.cedar(2))
     for x0, x1 in ((left - 4, left + 11), (right - 11, right + 4)):

@@ -96,7 +96,8 @@ def posts():
 
 def beams():
     """The sill below, the lintel and the head beam above, a brass nail cover
-    where each crosses a post."""
+    where each crosses a post. The two end posts go without: a sharper picture
+    meets a softer one on them (cut.py)."""
     left, right = ENDS
     s = Built("hall-beams", 4).use(P.dark())
     s.block(left - 6, right + 6, WALL - 8, BACK, -2, SILL - 3, 0.02)
@@ -106,7 +107,7 @@ def beams():
     s.use(P.cedar(1))
     for x0, x1 in ((left, ALCOVE[0]), (ALCOVE[1], right)):
         beam(s, x0, x1, PAPER, LINTEL, 9, 0.014)
-    for x in POSTS:
+    for x in POSTS[1:-1]:
         for r, colour in ((3.4, P.brass()), (1.6, P.plain("#b9822f", metal=0.4, rough=0.35, worn=0))):
             for up in (PAPER + 4.5, WAVES + 7):
                 if up < WAVES and ALCOVE[0] < x < ALCOVE[1]:
