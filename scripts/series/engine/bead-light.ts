@@ -1,16 +1,22 @@
 /**
  * A bead at a tail's tip that shines by itself: a shade that comes over the
  * finished picture leaves it, and the soft glow round it, the colors they had
- * in daylight. It lights nothing else, and what is before it stays before it.
+ * in daylight. It lights nothing else: not its tail, not the cap that holds it.
+ * What is before it stays before it.
  */
 import type { DrawFlame, LitFlame } from "./flame-light";
 import { newCanvas } from "./paint";
-import { type Piece, type Watch, watchPiece } from "./still-seen";
+import { type Piece, watchPiece } from "./still-seen";
 
-/** A bead's glow, or the bead, as it was just drawn. */
-export interface Shining {
-  draw: DrawFlame;
-  watch: Pick<Watch, "cutTo">;
+/** What of a picture of its own is still seen of what was drawn. */
+type SeenOf = () => HTMLCanvasElement;
+export interface ShiningBead {
+  /** Its glow, but where its tail is before that. */
+  glow: HTMLCanvasElement;
+  /** Draws it again, alone. */
+  ball: DrawFlame;
+  /** Draws its cap again: what is before it, and doesn't shine. */
+  cap: DrawFlame;
 }
 export interface LitBead extends LitFlame {
   /** To be told once everybody is drawn, before any light: what is over it then
@@ -18,41 +24,55 @@ export interface LitBead extends LitFlame {
   settle(): void;
 }
 
-/** `draw` was just drawn on `over`, inside `piece`: to be asked before anything
- *  is drawn over it. */
-export const shining = (
+/** A canvas of `piece`, its pen where the picture has it. */
+function canvasOf({ x, y, w, h }: Piece) {
+  const own = newCanvas(w, h);
+  own.c.translate(-x, -y);
+  return own;
+}
+/** `glow` was just drawn on `over`, inside `piece`: says what is left of it once
+ *  something was drawn over that. */
+export function watchGlow(
   over: CanvasRenderingContext2D,
   piece: Piece,
-  draw: DrawFlame,
-): Shining => ({ draw, watch: watchPiece(over, piece, 1) });
+  glow: DrawFlame,
+): SeenOf {
+  const watch = watchPiece(over, piece, 1);
+  return () => {
+    const { canvas, c } = canvasOf(piece);
+    glow(c);
+    watch.cutTo(c);
+    return canvas;
+  };
+}
 
-/** All that shines of one, inside `piece` of `over`. */
+/** One that was just drawn, cap and all, inside `piece` of `over`. */
 export function lightBead(
   over: CanvasRenderingContext2D,
-  { x, y, w, h }: Piece,
-  parts: readonly Shining[],
+  piece: Piece,
+  { glow, ball, cap }: ShiningBead,
 ): LitBead {
-  const mask = newCanvas(w, h);
+  const { x, y, w, h } = piece,
+    watch = watchPiece(over, piece, 1),
+    shines = canvasOf(piece);
+  shines.c.drawImage(glow, x, y);
+  ball(shines.c);
+  shines.c.globalCompositeOperation = "destination-out";
+  cap(shines.c);
   let settled = false;
   return {
     lights: [],
     settle() {
-      for (const { draw, watch } of parts) {
-        const own = newCanvas(w, h);
-        own.c.translate(-x, -y);
-        draw(own.c);
-        watch.cutTo(own.c);
-        mask.c.drawImage(own.canvas, 0, 0);
-      }
+      watch.cutTo(shines.c);
       settled = true;
     },
     lift() {
       if (!settled)
         throw new Error("A bead that shines: nobody asked what is before it");
-      const kept = newCanvas(w, h);
-      kept.c.drawImage(over.canvas, x, y, w, h, 0, 0, w, h);
+      const kept = canvasOf(piece);
+      kept.c.drawImage(over.canvas, x, y, w, h, x, y, w, h);
       kept.c.globalCompositeOperation = "destination-in";
-      kept.c.drawImage(mask.canvas, 0, 0);
+      kept.c.drawImage(shines.canvas, x, y);
       return (to) => {
         to.save();
         to.setTransform(1, 0, 0, 1, 0, 0);

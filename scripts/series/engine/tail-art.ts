@@ -65,6 +65,8 @@ export interface TailArt {
   length: Picture;
   glow: Picture;
   end: Picture;
+  /** Its bead alone, and the cap that holds it. */
+  bead?: { ball: Picture; cap: Picture };
   /** How far its round end goes past its spine's last point. */
   reach: number;
   /** Fire at its tip, which burns: in place of `end`. (The game draws its
@@ -125,6 +127,8 @@ function takenApart(key: string, drawing: string, joins: boolean) {
     length: only(length),
     glow: only(others.filter(isLight)),
     end: only(end),
+    ball: only(end.slice(0, 1)),
+    cap: only(end.slice(1)),
     /** The outlines of the end: its fire, if that is what it bears. */
     flame: () =>
       flameFrom(
@@ -179,6 +183,13 @@ async function paintTail(
     length: await paint("length", parts.length),
     glow: await paint("glow", parts.glow),
     end: await paint("tip", parts.end),
+    bead:
+      tip === "bead"
+        ? {
+            ball: await paint("bead", parts.ball),
+            cap: await paint("bead's cap", parts.cap),
+          }
+        : undefined,
     flame: tip === "fire" ? parts.flame() : undefined,
   };
 }

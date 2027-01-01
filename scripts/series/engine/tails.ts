@@ -9,8 +9,8 @@ import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import type { FlameArt } from "./flame-art";
-import { shining } from "./bead-light";
-import { type DrawFlame, drawAgain } from "./flame-light";
+import { watchGlow } from "./bead-light";
+import { asHere, type DrawFlame, drawAgain } from "./flame-light";
 import { drawFlame, type Burning } from "./living-flame";
 import { put, type Picture } from "./paint";
 import { mix } from "./time";
@@ -252,8 +252,30 @@ export async function createTails(
     { reach }: ReturnType<typeof artOf>,
     chain: readonly Station[],
   ): TailEnd => ({ heading: chain[chain.length - 1].heading, reach });
-  /** What is at its tip: fire upright, a bead turned with it. A flame can be
-   *  drawn again as it is here. */
+  /** `draw` with the pen where what is at its tip is drawn, `size` against the
+   *  game's: fire upright, a bead turned with it. */
+  function atTip<T>(
+    studio: Studio,
+    art: ReturnType<typeof artOf>,
+    chain: readonly Station[],
+    size: number,
+    draw: () => T,
+  ): T {
+    const { c } = studio,
+      { rest, root, tip } = art,
+      was = rest[rest.length - 1],
+      is = chain[chain.length - 1];
+    c.save();
+    c.translate(is.x, is.y);
+    toSeat(studio, art, endOf(art, chain), size);
+    if (tip === "bead") c.rotate(((was.heading - is.heading) * Math.PI) / 180);
+    c.scale(size, size);
+    c.translate(-was.x - root.x, -was.y - root.y);
+    const drew = draw();
+    c.restore();
+    return drew;
+  }
+  /** What is at its tip. A flame can be drawn again as it is here. */
   function drawTip(
     studio: Studio,
     art: ReturnType<typeof artOf>,
@@ -263,30 +285,21 @@ export async function createTails(
     air?: Burning["air"],
   ): DrawFlame | undefined {
     const { c, now } = studio,
-      { rest, end, glow, root, tip, flame } = art,
-      was = rest[rest.length - 1],
-      is = chain[chain.length - 1],
-      fire = tip === "fire" ? (pose.fire ?? 1) : 1;
+      { end, glow, tip, flame } = art,
+      fire = tip === "fire" ? (pose.fire ?? 1) : 1,
+      lit = tip === "bead" ? (pose.lit ?? 1) : 1;
     if (!fire) return;
-    let again: DrawFlame;
-    c.save();
-    c.translate(is.x, is.y);
-    toSeat(studio, art, endOf(art, chain), fire);
-    if (tip === "bead") c.rotate(((was.heading - is.heading) * Math.PI) / 180);
-    c.scale(fire, fire);
-    c.translate(-was.x - root.x, -was.y - root.y);
-    const lit = tip === "bead" ? (pose.lit ?? 1) : 1;
-    if (which === "glow") {
-      c.globalAlpha *= lit;
-      again = drawAgain(c, (on) => put(on, glow));
-    } else if (flame)
-      again = drawAgain(c, (on) => drawFlame(on, flame, { t: now, air }));
-    else {
-      if (lit < 1) c.filter = dulled(lit);
-      again = drawAgain(c, (on) => put(on, end));
-    }
-    c.restore();
-    return again;
+    return atTip(studio, art, chain, fire, () => {
+      if (which === "glow") {
+        c.globalAlpha *= lit;
+        put(c, glow);
+      } else if (flame)
+        return drawAgain(c, (on) => drawFlame(on, flame, { t: now, air }));
+      else {
+        if (lit < 1) c.filter = dulled(lit);
+        put(c, end);
+      }
+    });
   }
   function drawRooted(studio: Studio, on: Rooted, pose: TailPose) {
     const facing = seenFrom(studio.figures.facing(on.id), pose),
@@ -305,12 +318,16 @@ export async function createTails(
       drawContact(studio.c, chain, ground);
       // (A light round a bead is behind it, one round a flame before the
       //  tail: over it, both would only pale it a little.)
-      const glow = drawTip(studio, art, chain, pose, "glow"),
+      drawTip(studio, art, chain, pose, "glow");
+      const { c } = studio,
         tip = chain[chain.length - 1],
-        ownLight = art.tip === "bead" && pose.shines,
-        shinesAs = (draw?: DrawFlame) =>
-          draw ? [shining(studio.c, pieceOfTip(studio, tip, 1), draw)] : [],
-        halo = ownLight ? shinesAs(glow) : [];
+        bead = pose.shines ? art.bead : undefined,
+        again = (picture: Picture) =>
+          atTip(studio, art, chain, 1, () =>
+            asHere(c, (on) => put(on, picture)),
+          ),
+        glowLeft =
+          bead && watchGlow(c, pieceOfTip(studio, tip, 1), again(art.glow));
       // (What stays as drawn turns too tight for a strip: it is laid down as
       //  it is, and the strip goes on from there.)
       const from = Math.round(art.still * (chain.length - 1));
@@ -325,18 +342,21 @@ export async function createTails(
         ...([rest.slice(from), chain.slice(from)] as const),
       );
       asDrawn(art.join?.over);
-      const air = airOn(on, side, rest, pose),
+      const glow = glowLeft?.(),
+        air = airOn(on, side, rest, pose),
         draw = drawTip(studio, art, chain, pose, "end", air);
       if (facing !== "up") {
         const { fire = 1, lit = 1 } = pose,
           size = art.flame ? fire : 1;
         if (size)
           markTip(...([studio, on.id, tip, size] as const), {
-            flame:
-              art.flame && draw
-                ? { shines: lit, small: Math.max(0, 1 - fire), draw }
-                : undefined,
-            bead: ownLight ? [...halo, ...shinesAs(draw)] : undefined,
+            flame: draw && {
+              shines: lit,
+              small: Math.max(0, 1 - fire),
+              draw,
+            },
+            bead: bead &&
+              glow && { glow, ball: again(bead.ball), cap: again(bead.cap) },
           });
       }
     });

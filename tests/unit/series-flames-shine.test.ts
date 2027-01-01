@@ -4,13 +4,11 @@
 import { expect, it, vi } from "vitest";
 import type { Studio } from "../../scripts/series/engine/studio";
 import { stillSeen } from "../../scripts/series/engine/still-seen";
-import { shining } from "../../scripts/series/engine/bead-light";
 import { movedTail } from "../../scripts/series/engine/tail-moves";
 import {
   beadsOf,
   flamesOf,
   markTip,
-  pieceOfTip,
 } from "../../scripts/series/engine/tip-lights";
 import { THE_EYE_TAILS } from "../../scripts/series/episodes/ep1/tails";
 
@@ -20,9 +18,16 @@ vi.mock("../../scripts/series/engine/paint", () => ({
   newCanvas: (width: number, height: number) => ({
     canvas: { width, height },
     c: {
+      canvas: { width, height },
       clearRect: () => {},
       drawImage: () => {},
       getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+      createImageData: () => ({ data: new Uint8ClampedArray(4) }),
+      ...Object.fromEntries(
+        ["putImageData", "save", "restore", "setTransform", "translate"].map(
+          (name) => [name, () => {}],
+        ),
+      ),
     },
   }),
 }));
@@ -60,17 +65,18 @@ it("a bead lights nothing", () => {
   expect(its.tips).toHaveLength(1);
   expect(flamesOf(its)).toEqual([]);
 });
+const shiningBead = () => ({
+  ...{ glow: {} as HTMLCanvasElement, ball: () => {}, cap: () => {} },
+});
 it("a bead that shines by itself lights nothing either", () => {
-  const its = studio(),
-    at = { x: 0, y: 0 },
-    glow = shining(its.c, pieceOfTip(its, at, 1), () => {});
-  markTip(its, "voltkit", at, 1, { bead: [glow] });
+  const its = studio();
+  markTip(its, "voltkit", { x: 0, y: 0 }, 1, { bead: shiningBead() });
   expect(flamesOf(its)).toEqual([]);
   expect(beadsOf(its).map(({ lights }) => lights)).toEqual([[]]);
 });
 it("what is before a bead is asked before a shade goes over the picture", () => {
   const its = studio();
-  markTip(its, "voltkit", { x: 0, y: 0 }, 1, { bead: [] });
+  markTip(its, "voltkit", { x: 0, y: 0 }, 1, { bead: shiningBead() });
   const [bead] = beadsOf(its);
   expect(() => bead.lift()).toThrow(/what is before it/);
   bead.settle();

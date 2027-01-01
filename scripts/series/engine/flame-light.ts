@@ -16,14 +16,13 @@ export interface Flame {
   small: number;
   draw: DrawFlame;
 }
-/** Draws one with `c` as it is, and knows how to do so again elsewhere. */
-export function drawAgain(
+/** `draw` with the pen as `c` has it now, wherever it is drawn. */
+export function asHere(
   c: CanvasRenderingContext2D,
   draw: DrawFlame,
 ): DrawFlame {
   const { a, b, c: skew, d, e, f } = c.getTransform(),
     alpha = c.globalAlpha;
-  draw(c);
   return (to) => {
     to.save();
     to.transform(a, b, skew, d, e, f);
@@ -31,6 +30,14 @@ export function drawAgain(
     draw(to);
     to.restore();
   };
+}
+/** Draws one with `c` as it is, and knows how to do so again elsewhere. */
+export function drawAgain(
+  c: CanvasRenderingContext2D,
+  draw: DrawFlame,
+): DrawFlame {
+  draw(c);
+  return asHere(c, draw);
 }
 
 /** A light on the picture that falls only on what `cutTo` leaves of it. */

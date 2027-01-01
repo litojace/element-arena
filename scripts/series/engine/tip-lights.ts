@@ -1,7 +1,7 @@
 /** What burns at the tails' tips in a frame, and how bright each is in the
  *  finished picture: for check-lights.mts. */
 import type { CharacterId } from "@arena/shared";
-import { lightBead, type LitBead, type Shining } from "./bead-light";
+import { lightBead, type LitBead, type ShiningBead } from "./bead-light";
 import { FRAME } from "./camera";
 import {
   type Flame,
@@ -57,7 +57,7 @@ export function markTip(
   who: CharacterId,
   at: { x: number; y: number },
   unit: number,
-  { flame, bead }: { flame?: Flame; bead?: readonly Shining[] } = {},
+  { flame, bead }: { flame?: Flame; bead?: ShiningBead } = {},
 ) {
   const tip = inPicture(studio, at, unit);
   studio.tips.push({
