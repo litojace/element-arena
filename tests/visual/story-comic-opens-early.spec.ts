@@ -37,6 +37,10 @@ const heldAt = (wanted: (page: ComicPage) => boolean) => {
   for (const comic of COMICS)
     for (const [i, page] of comic.pages.entries()) {
       if (!i || !wanted(comic.pages[i - 1])) continue;
+      // (`onward` gives the first reply: a page another one leads to is never
+      // read.)
+      if (page.after && page.after !== comic.pages[i - 1].replies?.[0].id)
+        continue;
       const before = new Set(comic.pages.slice(0, i).flatMap(picturesOf));
       const own = picturesOf(page).filter((name) => !before.has(name));
       if (own.length) return { id: comic.id, at: i, held: new Set(own) };

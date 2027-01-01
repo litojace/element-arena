@@ -249,14 +249,15 @@ function showComic(
     finished = false;
     node.classList.add("is-playing");
     if (carried) node.classList.add("is-carried");
-    node.classList.toggle(
-      "is-rigged",
-      stage.play(panel, node, { still: !stage.moving, from: opened }),
-    );
+    const live = stage.play(panel, node, {
+      still: !stage.moving,
+      from: opened,
+    });
+    node.classList.toggle("is-rigged", live);
     if (opened)
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
-    cues.play(panel, { carried, from: opened, moving: stage.moving });
+    cues.play(panel, { carried, from: opened, moving: stage.moving, live });
     soundscape.play(panel);
     carried = false;
     return true;

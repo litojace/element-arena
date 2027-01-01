@@ -5,6 +5,7 @@ import {
   DAILY_SPARK_XP,
   JOURNEY_ITEMS,
   LEVEL_MILESTONES,
+  MAX_PLAYER_LEVEL,
   levelThreshold,
   playerLevel,
   seasonTheme,
@@ -172,7 +173,9 @@ it("crosses level and season boundaries atomically and unlocks the correct slot"
   expect((await journey()).xp).toBe(levelThreshold(10));
 });
 it("caps the level at 100 while retaining XP, and grants every milestone and level coin exactly once", async () => {
-  for (let i = 0; i < 45; i++) await grant(10000, "cap-" + i);
+  // One result gives 10,000 XP at most: enough of them to pass Lv 100.
+  const results = Math.ceil(levelThreshold(MAX_PLAYER_LEVEL) / 10000) + 1;
+  for (let i = 0; i < results; i++) await grant(10000, "cap-" + i);
   await login(other);
   const j = await journey();
   expect(j.xp).toBeGreaterThan(levelThreshold(100));
@@ -268,13 +271,14 @@ it("does not let admins mint earned levels, and preserves progress when the migr
     ),
   ).rejects.toThrow("permission");
   // Reapplying 022 restores its older functions; 035 then brings back levels
-  // 1–100, 051 the Lv 55–100 cosmetics and 20261217130000 the rewards that
-  // replaced Colors.
+  // 1–100, 051 the Lv 55–100 cosmetics, 20261217130000 the rewards that
+  // replaced Colors and 20270101090000 the curve from Lv 60.
   for (const f of [
     "022_player_journey.sql",
     "035_level_100_daily_spark.sql",
     "051_level_cosmetics.sql",
     "20261217130000_colors_rewards.sql",
+    "20270101090000_levels_60_to_100.sql",
   ])
     await db.exec(
       "reset role;" + (await readFile("supabase/migrations/" + f, "utf8")),

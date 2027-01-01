@@ -85,6 +85,8 @@ export interface ComicRig {
   glassesOn?(): readonly GlassesPlace[];
   /** The top of its head, just rendered, in the container it draws in. */
   crownOn?(): CrownPlace | undefined;
+  /** What grows on its head, just rendered, if anything does. */
+  crestOn?(): Phaser.GameObjects.Image | undefined;
   /**
    * How far its move has it off the ground just now, rig units (a cheer's
    * bounce): its shadow draws in with it. A figure that never hops has none.

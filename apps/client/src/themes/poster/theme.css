@@ -5,6 +5,7 @@
 @import "./tokens.css";
 @import "./kit.css";
 @import "./lobby.css";
+@import "./golden-tag.css";
 @import "./lobby-dens.css";
 @import "./lobby-stage-aside.css";
 @import "./screens.css";
@@ -86,6 +87,7 @@
 @import "./head-marks.css";
 @import "./story-card.css";
 @import "./story-hold-skip.css";
+@import "./story-lobby-card.css";
 @import "./story.css";
 @import "./story-premiere.css";
 @import "./story-scenery.css";

@@ -3,6 +3,10 @@ import { createArenaServer } from "../../apps/server/src/server";
 import { AccountError } from "../../apps/server/src/accounts";
 import { storyDoor } from "../../apps/server/src/story/access";
 import {
+  logEarlyAccounts,
+  readEarlyAccounts,
+} from "../../apps/server/src/story/early-accounts";
+import {
   storyConfig,
   type StoryConfig,
 } from "../../apps/server/src/story/config";
@@ -19,7 +23,8 @@ import type { StoryStageReceipt } from "../../packages/shared/src/story/rewards"
 import { fakeAccounts } from "../helpers/accounts";
 
 // The story before it opens to players (apps/server/src/story/access.ts):
-// an admin account plays all of it, and nobody else can tell it is there.
+// an admin account plays all of it, so does one the server's setting names,
+// and nobody else can tell it is there.
 // (Starting a stage over the game connection: story-stages.test.ts.)
 let server: ReturnType<typeof createArenaServer> | undefined;
 afterEach(async () => {
@@ -174,6 +179,130 @@ describe("before the story opens to players", () => {
     await expect(s.story.recordStage(won(account.id, true))).rejects.toThrow(
       /isn't open yet/,
     );
+  });
+});
+
+describe("an account the server's setting names", () => {
+  // The first account the fake provider makes.
+  const NAMED = "00000000-0000-4000-8000-000000000001";
+  const named = { earlyAccounts: new Set([NAMED]) };
+
+  it("gets every chapter early, and the player beside it nothing", async () => {
+    const s = await start(named);
+    const { token, account } = s.accounts.add(false);
+    expect(account.id).toBe(NAMED);
+    const other = s.accounts.add(false);
+    const { status, body } = await s.get(PATHS[0], token);
+    expect(status).toBe(200);
+    expect(body.chapters.map((c: { id: string }) => c.id)).toEqual(
+      STORY_CHAPTERS.map((c) => c.id),
+    );
+    for (const path of PATHS) {
+      expect(await s.get(path, other.token)).toEqual(NOWHERE);
+      expect(await s.get(path)).toEqual(NOWHERE);
+    }
+  });
+
+  it("starts a stage and saves it, with admins let in or not", async () => {
+    for (const openToAdmins of [true, false]) {
+      const s = await start({ ...named, openToAdmins });
+      const { account } = s.accounts.add(false);
+      const begun = await s.story.stageToStart(account, "c1-t1", STORY_CONTENT);
+      expect(begun.early).toBe(true);
+      await s.story.recordStage(won(account.id, begun.early));
+      expect(s.receipts.map((r) => r.stageId)).toEqual(["c1-t1"]);
+      // The setting lets in whom it names, not the admins.
+      const admin = s.accounts.add(true);
+      expect((await s.get(PATHS[0], admin.token)).status).toBe(
+        openToAdmins ? 200 : 404,
+      );
+      await server!.close();
+    }
+  });
+
+  it("may begin at any chapter and level, and saves what it wins there", async () => {
+    const s = await start(named);
+    const { token, account } = s.accounts.add(false);
+    const admin = s.accounts.add(true);
+    type Chapter = { id: string; open: boolean; stages: { open: boolean }[] };
+    const stateFor = async (who: string) => (await s.get(PATHS[0], who)).body;
+    const mine = await stateFor(token);
+    expect(mine.anyLevel).toBe(true);
+    expect(mine.chapters.every((c: Chapter) => c.open)).toBe(true);
+    // (Within a chapter the road is still walked in order.)
+    for (const c of mine.chapters as Chapter[])
+      expect([c.stages[0].open, c.stages[1].open]).toEqual([true, false]);
+    const last = STORY_CHAPTERS.at(-1)!.stages[0].id;
+    const begun = await s.story.stageToStart(account, last, STORY_CONTENT);
+    await s.story.recordStage({
+      ...won(account.id, begun.early),
+      stageId: last,
+    });
+    expect(s.receipts.map((r) => r.stageId)).toEqual([last]);
+
+    // An admin tries the story as players will: in order, from its level.
+    const admins = await stateFor(admin.token);
+    expect(admins).not.toHaveProperty("anyLevel");
+    expect(admins.chapters.map((c: Chapter) => c.open)).toEqual(
+      STORY_CHAPTERS.map((_, i) => i === 0),
+    );
+    await expect(
+      s.story.stageToStart(admin.account, last, STORY_CONTENT),
+    ).rejects.toThrow(/before this one/);
+  });
+
+  it("gets nothing else: the admin routes refuse it", async () => {
+    const s = await start(named);
+    const { token } = s.accounts.add(false);
+    const admin = s.accounts.add(true);
+    const path = "/api/admin/reports";
+    expect(await s.get(path, token)).toEqual({
+      status: 403,
+      body: { error: "Admin access is required." },
+    });
+    // (The same path lets an admin past that check.)
+    expect((await s.get(path, admin.token)).status).not.toBe(403);
+  });
+
+  it("gets nothing as a guest or while suspended", async () => {
+    for (const change of [{ guest: true }, { suspended: true }]) {
+      const s = await start(named);
+      const { token, account } = s.accounts.add(false);
+      Object.assign(account, change);
+      for (const path of PATHS)
+        expect(await s.get(path, token)).toEqual(NOWHERE);
+      await server!.close();
+    }
+  });
+
+  it("is nobody by default", () => {
+    for (const setting of [undefined, "", " , "])
+      expect(readEarlyAccounts(setting)).toEqual({ ids: new Set(), notIds: 0 });
+  });
+
+  it("is an account id, never an email, a name or a wildcard", () => {
+    expect(
+      readEarlyAccounts(`${NAMED}, someone@example.com *\n${NAMED}0 on`),
+    ).toEqual({ ids: new Set([NAMED]), notIds: 4 });
+  });
+
+  it("is never written in the log: counts only", () => {
+    const lines: unknown[] = [];
+    const log = (...line: unknown[]) => void lines.push(line);
+    logEarlyAccounts(log, {});
+    expect(lines).toEqual([]);
+    logEarlyAccounts(log, {
+      STORY_EARLY_ACCOUNTS: `${NAMED} someone@example.com`,
+    });
+    expect(lines).toEqual([
+      [
+        "story-early-accounts",
+        {
+          accounts: 1,
+          problem: "1 of STORY_EARLY_ACCOUNTS' entries are not account ids",
+        },
+      ],
+    ]);
   });
 });
 

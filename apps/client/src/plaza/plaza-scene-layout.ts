@@ -2,7 +2,7 @@
  * The Plaza's shared layout under the names the scene's drawing code uses
  * (the prototype's: W, SQ, STAGE…), plus the ground picture's margin and
  * the stage's and catwalk's bulb spots. All fixed: read by the scene
- * (plaza-scene.ts) and the ground painter (plaza-ground-paint.ts).
+ * (plaza-scene.ts) and the ground's own picture (plaza-painted.ts).
  */
 import {
   PLAZA,

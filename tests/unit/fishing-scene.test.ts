@@ -1,60 +1,63 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import {
-  FIGHT_DIR,
-  PAINTED_DIR,
-  inputsHash,
-} from "../../scripts/fishing-scene/inputs.mjs";
 import {
   createFishPose,
   mouthOf,
 } from "../../apps/client/src/plaza/fight/fish-pose";
 import { PIECES } from "../../apps/client/src/plaza/fight/pieces";
+import {
+  HY,
+  LAMPS,
+  LAND_FOOT,
+  VIEW,
+} from "../../apps/client/src/plaza/fight/scene-frame";
 import type { Scene } from "../../apps/client/src/plaza/fight/scene";
 import { clipAtWater } from "../../apps/client/src/plaza/fight/splash";
 import type { FightView } from "../../apps/client/src/plaza/plaza-fishing";
+import { webpSize } from "./webp-size";
 
-// The fishing close-up's scene is painted once, by scripts/fishing-scene,
-// and shipped as pictures (docs/fishing-scene.md).
-const RUN =
-  "npx playwright test --config scripts/fishing-scene/paint.config.ts";
+// The fishing close-up's scene is modeled and lit in Blender, once, by
+// scripts/plaza-blender, and shipped as pictures (docs/modeled-plaza.md).
+const PICTURES = fileURLToPath(
+    new URL("../../apps/client/src/plaza/fight/painted/", import.meta.url),
+  ),
+  SCRIPTS = fileURLToPath(
+    new URL("../../scripts/plaza-blender/", import.meta.url),
+  );
 
-describe("the fishing close-up's painted pictures", () => {
-  it("are of the painters as they are now", () => {
-    const noted = JSON.parse(
-      readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
-    ).inputs;
+describe("the fishing close-up's pictures", () => {
+  it("are each there by day and by night, as big as the game draws by, and no other", () => {
+    const want: Record<string, { w: number; h: number }> = {
+      // The sky is soft: half its size is enough.
+      sky: { w: VIEW.w / 2, h: HY / 2 },
+      land: { w: VIEW.w, h: HY + LAND_FOOT },
+      water: { w: VIEW.w, h: VIEW.h - HY },
+      ...PIECES,
+    };
+    const onDisk = readdirSync(PICTURES).filter((f) => f.endsWith(".webp"));
     expect(
-      noted,
-      `A painter of the close-up or a brush it borrows changed (scripts/fishing-scene/inputs.mjs lists them): paint again with \`${RUN}\` and commit plaza/fight/painted/`,
-    ).toBe(inputsHash());
+      Object.fromEntries(onDisk.map((f) => [f, webpSize(PICTURES + f)])),
+    ).toEqual(
+      Object.fromEntries(
+        Object.entries(want).flatMap(([name, { w, h }]) =>
+          ["day", "night"].map((t) => [
+            `plaza-fight-${name}-${t}.webp`,
+            { width: w, height: h },
+          ]),
+        ),
+      ),
+    );
   });
 
-  it("has each picture by day and by night, and no other", () => {
-    const want = ["sky", "land", "water", ...Object.keys(PIECES)]
-      .flatMap((p) => ["day", "night"].map((t) => `plaza-fight-${p}-${t}.webp`))
-      .sort();
-    const onDisk = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".webp"));
-    expect(onDisk.sort()).toEqual(want);
-  });
-
-  it("the game never paints it itself", () => {
-    // Only the script loads the painters: no other client file imports them.
-    const PAINTERS = FIGHT_DIR + "paint",
-      client = join(FIGHT_DIR, "../../"),
-      importers = readdirSync(client, { recursive: true, encoding: "utf8" })
-        .filter((f) => f.endsWith(".ts"))
-        .map((f) => join(client, f))
-        .filter((f) => dirname(f) !== PAINTERS)
-        .filter((f) =>
-          [
-            ...readFileSync(f, "utf8").matchAll(
-              /(?:from|import\()\s*["'](\.[^"']+)["']/g,
-            ),
-          ].some(([, to]) => dirname(join(dirname(f), to)) === PAINTERS),
-        );
-    expect(importers).toEqual([]);
+  it("are modeled in the game's own frame: its horizon, its lamps", () => {
+    const script = (file: string) => readFileSync(SCRIPTS + file, "utf8");
+    expect(script("fishing/view.py")).toContain(
+      `WIDE, TALL, HY = ${VIEW.w}, ${VIEW.h}, ${HY}\n`,
+    );
+    expect(script("fishing/park.py")).toContain(
+      `LAMPS = (${LAMPS.map((l) => l.x).join(", ")})`,
+    );
   });
 });
 
