@@ -191,7 +191,8 @@
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-scene.is-flicker {
-  animation: sc-scene-flicker 2s ease-in-out infinite;
+  animation: sc-scene-flicker 2s ease-in-out;
+  animation-iteration-count: infinite;
 }
 @keyframes sc-scene-flicker {
   18% {

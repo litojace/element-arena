@@ -4,7 +4,8 @@
  * writes it, and which drawing shows when. Nothing here touches the page.
  *
  * Lengths are the picture's units, a panel's height being 900 of them, from
- * the point where the water lands; moments are ms from when it does.
+ * the water's spot (where a wave lands); moments are ms from its moment 0
+ * (when it does).
  */
 
 /** A panel's height in the picture's units. */
@@ -30,11 +31,28 @@ export interface WaterClip {
   until: number | null;
   /** Each drawing is carried and stretched to where the next lies. */
   glides: boolean;
-  /** From then on each drawing fades into the next. */
+  /** From then on each drawing fades into the next, the last away. */
   meltsFrom: number | null;
   /** At `until` it is as it was then, and goes on from there, for ever. */
-  loopsFrom?: number;
+  loopsFrom: number | null;
   drawings: readonly WaterDrawing[];
+}
+
+/** Water lying on the ground: one picture that is carried whole, always
+ *  behind the cast. */
+export interface WaterStrip {
+  /** Its first row on the sheet, where it begins on the left edge, and its
+   *  size, px; `scale` is its own. */
+  sy: number;
+  w: number;
+  h: number;
+  scale: number;
+  /** Its upper edge, and its way: [ms, its left end, how much of it shows,
+   *  how wide it has spread from its middle]. */
+  top: number;
+  way: readonly (readonly [number, number, number, number])[];
+  /** At the end of its way it is as it was then, and goes on, for ever. */
+  loopsFrom: number | null;
 }
 
 export interface WaterMap {
@@ -47,23 +65,52 @@ export interface WaterMap {
   across: number;
   /** The moment of the drawing Reduce motion holds. */
   still: number;
+  /** From the lowest up. */
+  ground: readonly WaterStrip[];
   clips: readonly WaterClip[];
 }
 
-/** When its first drawing comes and its last: never, if it loops. */
-export function spanOf({ clips }: WaterMap) {
-  const moments = clips.flatMap((clip) => clip.drawings.map(({ at }) => at));
-  const loops = clips.some(({ loopsFrom }) => loopsFrom !== undefined);
+/** When a clip begins, and when its last drawing is there or gone: never,
+ *  if it loops. */
+export function spanOfClip({ drawings, until, loopsFrom }: WaterClip) {
+  const to = loopsFrom === null ? (until ?? drawings.at(-1)!.at) : Infinity;
+  return { from: drawings[0].at, to };
+}
+
+/** When a strip sets out and when it stops: never, if it loops. */
+export function spanOfStrip({ way, loopsFrom }: WaterStrip) {
+  return { from: way[0][0], to: loopsFrom === null ? endOf(way) : Infinity };
+}
+
+const endOf = (way: WaterStrip["way"]) => way.at(-1)![0];
+
+/** When the first of a water begins and the last ends. */
+export function spanOf({ clips, ground }: WaterMap) {
+  const spans = [...clips.map(spanOfClip), ...ground.map(spanOfStrip)];
   return {
-    from: Math.min(...moments),
-    to: loops ? Infinity : Math.max(...moments),
+    from: Math.min(...spans.map(({ from }) => from)),
+    to: Math.max(...spans.map(({ to }) => to)),
   };
 }
 
-/** The moment of its first round that a clip which loops is at again. */
-function inFirstRound({ until, loopsFrom }: WaterClip, ms: number) {
-  if (loopsFrom === undefined || until === null || ms < until) return ms;
-  return loopsFrom + ((ms - loopsFrom) % (until - loopsFrom));
+const between = (from: number, to: number, on: number) =>
+  from + on * (to - from);
+
+/** Where a strip's left end is at a moment, how much of it shows and how wide
+ *  it has spread. */
+export function stripAt({ way, loopsFrom }: WaterStrip, played: number) {
+  const ms = inFirstRound({ until: endOf(way), loopsFrom }, played);
+  const after = way.findIndex(([at]) => at > ms);
+  if (after === 0) return { left: way[0][1], share: 0, spread: way[0][3] };
+  const [at, left, share, spread] = way[(after < 0 ? way.length : after) - 1];
+  if (after < 0) return { left, share, spread };
+  const [nextAt, nextLeft, nextShare, nextSpread] = way[after];
+  const on = (ms - at) / (nextAt - at);
+  return {
+    left: between(left, nextLeft, on),
+    share: between(share, nextShare, on),
+    spread: between(spread, nextSpread, on),
+  };
 }
 
 /** Which drawing of a clip shows at `ms`, how far on to the next that is
@@ -73,6 +120,15 @@ export interface WaterMoment {
   next?: WaterDrawing;
   on: number;
   melted: number;
+}
+
+/** The moment of its first round that what loops is at again at `ms`. */
+function inFirstRound(
+  { until, loopsFrom }: Pick<WaterClip, "until" | "loopsFrom">,
+  ms: number,
+) {
+  if (loopsFrom === null || until === null || ms < until) return ms;
+  return loopsFrom + ((ms - loopsFrom) % (until - loopsFrom));
 }
 
 /** What of `clip` shows at `ms`: nothing before it begins or once it is gone. */
@@ -92,7 +148,7 @@ export function momentOf(
     : drawings[i + 1];
   const ends = (last ? until : next?.at) ?? undefined;
   const on = ends === undefined ? 0 : (ms - drawing.at) / (ends - drawing.at);
-  const melts = next && meltsFrom !== null && drawing.at >= meltsFrom;
+  const melts = meltsFrom !== null && drawing.at >= meltsFrom;
   return { drawing, next, on, melted: melts ? on : 0 };
 }
 
@@ -110,12 +166,11 @@ export function placeOf(
     const { left, top } = clip.glides ? drawing : roomOf(clip);
     return { left, top, wide: 1, high: 1 };
   }
-  const between = (from: number, to: number) => from + on * (to - from);
   return {
-    left: between(drawing.left, next.left),
-    top: between(drawing.top, next.top),
-    wide: between(1, next.w / drawing.w),
-    high: between(1, next.h / drawing.h),
+    left: between(drawing.left, next.left, on),
+    top: between(drawing.top, next.top, on),
+    wide: between(1, next.w / drawing.w, on),
+    high: between(1, next.h / drawing.h, on),
   };
 }
 

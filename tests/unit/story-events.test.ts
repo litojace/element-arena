@@ -16,11 +16,9 @@ import {
   type ComicCue,
 } from "../../apps/client/src/story/comic/cues";
 import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
-import {
-  spanOf,
-  type WaterMap,
-} from "../../apps/client/src/story/comic/water/water-clip";
 import { MOMENT_MS } from "../../apps/client/src/story/comic/cues/moments";
+import { spanOfClip } from "../../apps/client/src/story/comic/water/water-clip";
+import { waterMap } from "../../apps/client/src/story/comic/water/water-sheets";
 
 /** When something happens, and when it is over if it takes a while (ms). */
 type Motion = [from: number, until?: number];
@@ -53,6 +51,13 @@ const lettering =
 const beat =
   (who: string, nth = 0) =>
   (panel: ComicPanel): Motion => [actor(panel, who).beats![nth].at];
+/** A wave, from its first drawing (the thin water at its foot runs earlier)
+ *  to its moment: when it stands or breaks. */
+const waterRises = (panel: ComicPanel): Motion => {
+  const { of, lands } = panel.waters![0];
+  const begins = waterMap(of).clips.map((clip) => spanOfClip(clip).from);
+  return [lands + Math.min(...begins), lands];
+};
 const fixed =
   (...motion: Motion) =>
   () =>
@@ -99,10 +104,7 @@ const EVENTS: {
   {
     page: ["ch2.wreck", "the-wave"],
     cue: "wave",
-    motion: ({ waters }) => [
-      waters![0].lands + spanOf(waterMap(waters![0].of)).from,
-      waters![0].lands,
-    ],
+    motion: waterRises,
   },
   {
     page: ["ch2.ice", "the-way-down"],
@@ -120,7 +122,7 @@ const EVENTS: {
   {
     page: ["ch2.idol", "my-waves"],
     cue: "wave",
-    motion: (p) => [prop(p, "shallows-wave").at!],
+    motion: (p) => [waterRises(p)[0]],
   },
   {
     page: ["ch3.opening", "boo"],

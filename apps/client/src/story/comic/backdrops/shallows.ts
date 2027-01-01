@@ -37,23 +37,13 @@ const EVENING_AT_COURT: ScenePiece[] = [{ picture: "shallows-dusk-court" }];
 const NIGHTFALL: ScenePiece[] = [{ picture: "shallows-nightfall" }];
 const NIGHT: ScenePiece[] = [{ picture: "shallows-night" }];
 
-/** The tide comes in (panel 2): the long wave nears from the horizon, and
- *  the Flats lie under water behind it. */
-const TIDE_ROLLS_IN: ScenePiece[] = [
-  { picture: "shallows-flood", at: 1100, over: 900 },
-  {
-    picture: "shallows-surge",
-    box: { x: 0, y: 452, w: 3600, h: 330 },
-    at: 100,
-    over: 300,
-    grow: {
-      from: { x: 1, y: 0.06 },
-      about: { x: 50, y: HORIZON * 100 },
-      at: 200,
-      ms: 1700,
-    },
-  },
-];
+/** The tide comes in (panel 2): the Flats lie under water behind the long
+ *  wave (chapters/chapter-2-opening.ts). */
+const TIDE_COVERS: ScenePiece = {
+  picture: "shallows-flood",
+  at: 1100,
+  over: 900,
+};
 /** Over the idol, Tidelotl's column of water and the bubble it swells into,
  *  which pops. */
 const KINGS_COLUMN: ScenePiece = {
@@ -159,7 +149,7 @@ export const SHALLOWS_BACKDROPS = {
   },
   "shallows-surging": {
     ...place(
-      [...DAY, { picture: "shallows-ebb" }, KINGS_COLUMN, ...TIDE_ROLLS_IN],
+      [...DAY, { picture: "shallows-ebb" }, KINGS_COLUMN, TIDE_COVERS],
       "shallows-dock",
       FLOOR.dockClose,
     ),

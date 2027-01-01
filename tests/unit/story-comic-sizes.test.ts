@@ -32,7 +32,11 @@ describe("a champion's size in the comics", () => {
     let compared = 0;
     for (const { where, panel } of panels) {
       const standing = panel.actors.filter(
-        (a) => isChampion(a.who) && !a.noShadow && !a.on && a.spot.bottom >= 0,
+        (a) =>
+          isChampion(a.who) &&
+          (!a.noShadow || a.noShadow === "an Echo") &&
+          !a.on &&
+          a.spot.bottom >= 0,
       );
       for (const one of standing) {
         const row = standing

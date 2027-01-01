@@ -11,6 +11,7 @@
 @import "./screens.css";
 @import "./lobby-party.css";
 @import "./lobby-pet.css";
+@import "./stage-shade.css";
 @import "./party-bar.css";
 @import "./plaza-party.css";
 @import "./shop-stage.css";
@@ -118,5 +119,6 @@
 @import "./mastery.css";
 @import "./new-marks.css";
 @import "./keeper-notes.css";
+@import "./star-orbs.css";
 @import "./bought.css";
 @import "./vietnamese.css";

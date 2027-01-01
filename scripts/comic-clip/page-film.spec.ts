@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import {
   call,
   FPS,
@@ -46,7 +47,8 @@ async function turnTo(page: import("@playwright/test").Page) {
     await page
       .locator('.story-comic [data-comic="next"]')
       .evaluate((b: HTMLButtonElement) => b.click());
-    await page.clock.runFor(60);
+    // (Sooner, the next press would count as the same one.)
+    await page.clock.runFor(DOUBLE_TAP_MS);
   }
   throw new Error(`page-film: ${COMIC} never came to the page "${PAGE}"`);
 }
@@ -59,7 +61,8 @@ test(`${COMIC}/${PAGE}`, async ({ browser }) => {
     reduced: process.env.MOTION === "reduced",
   });
   page.on("pageerror", (e) => console.log(`[${COMIC}] ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && console.log(m.text()));
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   if (process.env.LOW)
     await page.evaluate(() => localStorage.setItem("ea-graphics", "low"));
   await openStepped(page, COMIC);
@@ -97,6 +100,9 @@ test(`${COMIC}/${PAGE}`, async ({ browser }) => {
       });
     await step(page, frame);
   }
+  // (A page whose cast didn't paint has its words and nobody: never a film of
+  // that by mistake.)
+  expect(errors, `${COMIC}/${PAGE}: the page's own errors`).toEqual([]);
   if (CLIP) {
     const sound =
       process.env.SOUND === "0"

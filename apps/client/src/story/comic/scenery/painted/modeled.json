@@ -974,6 +974,17 @@
       "shallows-dusk"
     ]
   },
+  "shallows_ice": {
+    "inputs": "ac851b8eadc9f65595930f829468507dc8bc498e0a66428bef9b7de19b81877b",
+    "scripts": [
+      "scripts/comic-blender/shallows_ice/__init__.py",
+      "scripts/comic-blender/shallows_ice/model.py",
+      "scripts/comic-blender/shallows_ice/pictures.py"
+    ],
+    "pictures": [
+      "shallows-slide"
+    ]
+  },
   "shallows_marsh": {
     "inputs": "c023af68037bd7e2313ba18ccc01c26e07601c829603dcdb16fc89a675f75e69",
     "scripts": [
@@ -1078,22 +1089,20 @@
     ]
   },
   "shallows_tide": {
-    "inputs": "99a3d3ee267dfd94fc22434a326a78e6fd28ec76472bed98576d2d87acc9f382",
+    "inputs": "4701e86fa8186f99fda91913372673bbc772643aed41b5c7313029f3428e9764",
     "scripts": [
       "scripts/comic-blender/shallows_tide/__init__.py",
       "scripts/comic-blender/shallows_tide/air.py",
       "scripts/comic-blender/shallows_tide/ebb.py",
       "scripts/comic-blender/shallows_tide/flood.py",
       "scripts/comic-blender/shallows_tide/pictures.py",
-      "scripts/comic-blender/shallows_tide/surge.py",
       "scripts/comic-blender/shallows_tide/views.py",
       "scripts/comic-blender/shallows_wreck/things.py"
     ],
     "pictures": [
       "shallows-ebb",
       "shallows-flood",
-      "shallows-flood-soft",
-      "shallows-surge"
+      "shallows-flood-soft"
     ]
   },
   "shallows_wreck": {
@@ -1170,7 +1179,7 @@
     ]
   },
   "soup_hearth": {
-    "inputs": "548c2dea80f83c2b77799cbae160c79484829d05b07a66453733c7e6040fcde7",
+    "inputs": "44655d81c836b6e962c71100b022dcaafe01f069d589c2c68ff11ae417753162",
     "scripts": [
       "scripts/comic-blender/soup_hearth/__init__.py",
       "scripts/comic-blender/soup_hearth/air.py",

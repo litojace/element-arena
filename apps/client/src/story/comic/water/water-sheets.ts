@@ -23,10 +23,16 @@ const MAPS = import.meta.glob<WaterMap>("../scenery/drawn/*.json", {
   import: "default",
 });
 
-/** Chapter 2's great wave; the premiere's four small ones, and its hearth's
- *  fire and steam, which are drawn by moments just as water is. */
+/** Chapter 2's waves and splash; the premiere's four small waves, and its
+ *  hearth's fire and steam, which are drawn by moments just as water is. */
 export type WaterName =
-  "shallows-breaker" | "song-wash" | "hearth-fire" | "hearth-steam";
+  | "shallows-breaker"
+  | "shallows-swell"
+  | "shallows-fountain"
+  | "shallows-tide"
+  | "song-wash"
+  | "hearth-fire"
+  | "hearth-steam";
 
 export interface WaterSheet {
   map: WaterMap;
@@ -42,7 +48,7 @@ export function waterMap(water: WaterName): WaterMap {
   const map = MAPS[`${fileOf(water)}.json`];
   if (!map)
     throw new Error(
-      `water-sheets: no map ${fileOf(water)}.json (have: ${Object.keys(MAPS).join(", ")}); run its sheet.py (scripts/comic-blender)`,
+      `water-sheets: no map ${fileOf(water)}.json (have: ${Object.keys(MAPS).join(", ")}); run scripts/comic-blender/shallows_water/sheet.py`,
     );
   return map;
 }

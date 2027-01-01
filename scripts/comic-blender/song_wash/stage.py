@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 import trailkit  # noqa: F401
 from shallows_song.views import PANEL
+from shallows_water.drawings import Clip
 
 APART = 430      # from one note to the next, ms
 MIDDLE = 1800    # the map counts from here: the middle of the picture, ...
@@ -37,6 +38,7 @@ WASHES = (
 WINDOW = (940, 3160, 560, 850)
 # When each drawing shows: close together while the water is quick.
 TIMES = (*range(-880, 2200, 80), *range(2200, 3400, 120))
-LOW = TIMES[::2]
-MELTS_FROM = 1680
+CLIPS = (Clip(at=TIMES, low=TIMES[::2], melts_from=1680),)
 STILL = 1840  # with Reduce motion this one: the last, as far up as it comes
+# Px for each of the picture's units (900 to a panel's height), and on Low.
+SCALE, LOW_SCALE = 0.56, 0.44

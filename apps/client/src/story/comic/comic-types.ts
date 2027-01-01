@@ -22,6 +22,7 @@ import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
+import type { Wash } from "./figure-wash";
 import type { WaterName } from "./water/water-sheets";
 
 /**
@@ -161,6 +162,8 @@ export type NoShadow =
   | "in the water"
   /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
   | "behind a thing"
+  /** What an old tussle left, where a shadow tells who is there. */
+  | "an Echo"
   /** Inside a dream's bubble, or a vision. */
   | "in a dream"
   /** It hangs from something, or holds on up a wall. */
@@ -345,14 +348,14 @@ export interface ComicActor {
   onDeep?: true;
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
+  /** Only the soft shadow under it, where the place's light throws everybody's
+   *  shape (Backdrop.throws): another chapter's page, in chapter 3's street. */
+  onlySoft?: true;
   /**
-   * A lamp behind it, `lamp` percent across the panel, on a page that is about
-   * a shadow (Inkpurr's: only the real one has one): besides the soft one at
-   * its feet, its own shape lies along the ground, away from the lamp
-   * (cast-shadow.ts). So for everybody in that lamp's light, and only for one
-   * that stays where it stands.
+   * Its thrown shape (Backdrop.throws) is put on crooked: it falls this many
+   * degrees nearer toward us than everybody else's.
    */
-  lamp?: number;
+  crooked?: number;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.
@@ -688,17 +691,30 @@ export interface PictureProp extends PropPlace, PictureTiming {
 export type ComicProp = PictureProp;
 
 /**
- * Something drawn moment by moment: a wave that runs in and breaks, a fire
- * that burns, the steam over a pot. Its sheet says what of it is behind the
- * cast and what before.
+ * Something drawn moment by moment: a wave that runs in and breaks, a swell
+ * that rises and stands, its water climbing all the while, a fire that burns,
+ * the steam over a pot. It may come, slide and go as a picture does.
  */
-export interface MovingWater {
+export interface MovingWater extends PictureTiming {
   of: WaterName;
-  /** Its own moment 0, ms of the panel: a wave lands then. */
+  /** Its own moment 0, ms: a wave lands, a swell stands at its full height. */
   lands: number;
-  /** Its spot, percent of the panel: where a wave lands. */
+  /** It stops as it is at this ms of the panel (it freezes). */
+  stops?: number;
+  /** Its spot, percent of the panel: where a wave lands, the middle of a
+   *  swell's foot. */
   x: number;
   bottom: number;
+  /** Of the size it is drawn at. */
+  size?: number;
+  /** In front of the cast, all of it: if not, as its sheet says (a wave
+   *  behind till it lands, its splash in front). */
+  front?: true;
+  /** The hour's colour over it: its sheet is in daylight. */
+  wash?: Wash;
+  /** Part of the scenery, its spot in that layer's picture (ComicActor.layer):
+   *  what stands nearer hides it. */
+  layer?: SceneryLayer;
 }
 
 /** A soft puff of steam or dust, there and gone. */

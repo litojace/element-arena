@@ -9,15 +9,10 @@ import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { HUM_IN_THE_DARK } from "../cues/notes";
 
-/** Where the hung lantern is, percent of the panel: everybody in its light
- *  throws their own shape away from it. A copy has none. */
-const LANTERN = 32;
-
 /** The real one, in that light: the only cat with a shadow. */
 const inkpurr = {
   who: "inkpurr",
   pose: "sit",
-  lamp: LANTERN,
 } satisfies Partial<ComicActor>;
 
 /** The two rows of panel 12: the friends round the real one, about level with the
@@ -72,14 +67,12 @@ const FRIENDS: ComicActor[] = [
   },
   {
     who: "shadopus",
-    lamp: LANTERN,
     pose: "idle",
     facing: "right",
     spot: { x: 24.5, bottom: FRONT, height: 32 },
   },
   {
     who: "duskveil",
-    lamp: LANTERN,
     pose: "idle",
     facing: "left",
     emptyHands: true,
@@ -88,7 +81,6 @@ const FRIENDS: ComicActor[] = [
   },
   {
     who: "you",
-    lamp: LANTERN,
     pose: "idle",
     facing: "left",
     tag: true,
@@ -126,7 +118,6 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               emptyHands: true,
@@ -134,7 +125,6 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "you",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,
@@ -142,7 +132,6 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "shadopus",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               spot: { x: 72.5, bottom: 18, height: 32 },
@@ -242,7 +231,6 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
-              lamp: LANTERN,
               pose: "sit",
               facing: "right",
               emptyHands: true,
@@ -250,7 +238,6 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "you",
-              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,

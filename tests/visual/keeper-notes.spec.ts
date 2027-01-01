@@ -8,10 +8,12 @@ import {
 } from "../../apps/client/src/plaza/notes/note-places";
 import {
   NOTE_IDS,
+  NOTE_PACE,
   type KeeperNoteId,
 } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 import { openPlaza, settle, skipTour, snap } from "./helpers";
+import { PARTY_OF_THREE, sayParty } from "./plaza-party-fake";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // The Keepers' notes (docs/keeper-notes.md): the keys by the Plaza's
@@ -396,6 +398,9 @@ for (const size of [
         clipped: false,
       });
       // The whole scale's, by three friends with the longest names.
+      // In a party, whose chip stands beside Today: the words leave it room.
+      await sayParty(page, PARTY_OF_THREE);
+      await expect(page.locator("#plaza-party-bar")).toBeVisible();
       const names = ["W".repeat(20), "Nguyễn Hoàng Phương", "M".repeat(20)];
       await toast.evaluate(
         (el, text) => (el.textContent = text),
@@ -584,3 +589,59 @@ test("Reduce motion: the show lights the marks, nothing leaps", async ({
     await context.close();
   }
 });
+
+for (const look of ["high", "low", "reduced"] as const)
+  test(`a key shows who plays it, and when yours rest (${look})`, async ({
+    browser,
+  }, info) => {
+    const size = look === "high" ? SIZES[0] : SIZES[2];
+    const { context, page, errors } = await opened(
+      browser,
+      size,
+      ["do", "re"],
+      {
+        reduced: look === "reduced",
+        graphics: look === "low" ? "low" : "high",
+      },
+    );
+    try {
+      await page.locator('#pz-interact[data-id="notes"]').click();
+      const bar = page.locator(".pz-notes");
+      await expect(bar).toBeVisible();
+      await settle(page);
+      const part = (id: KeeperNoteId, name: string) =>
+        bar.locator(`[data-note="${id}"] ${name}`).first();
+
+      // Yours throws rays; a friend's has the ring, even on a locked orb.
+      await sounds(page, "do");
+      await expect(part("do", ".or-rays")).toHaveCSS("opacity", "1");
+      await expect(part("do", ".or-orbit")).toHaveCSS("opacity", "0");
+      await friendPlays(page, ["re", "sol"]);
+      for (const id of ["re", "sol"] as const)
+        await expect(part(id, ".or-orbit")).toHaveCSS("opacity", "1");
+      await expect(part("re", ".or-rays")).toHaveCSS("opacity", "0");
+      await snap(page, info, `notes-keys-${look}-${label(size)}`);
+      // The sky is there at every level; its stars stand still on two.
+      const stars = bar.locator(".sk-twinkle");
+      await expect(stars).toHaveCount(3);
+      const moves = await stars.evaluateAll((all) =>
+        all.map((e) => getComputedStyle(e).animationName),
+      );
+      expect(new Set(moves)).toEqual(
+        new Set([look === "high" ? "sky-twinkle" : "none"]),
+      );
+
+      // As many as the Plaza lets through: the orbs rest, then wake.
+      for (let i = 1; i < NOTE_PACE.plaza.most; i++) {
+        await page.waitForTimeout(NOTE_PACE.plaza.gapMs + 60);
+        await press(page, "do");
+      }
+      await expect(bar).toHaveClass(/is-resting/);
+      await settle(page);
+      await snap(page, info, `notes-keys-rest-${look}-${label(size)}`);
+      await expect(bar).not.toHaveClass(/is-resting/, { timeout: 12_000 });
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

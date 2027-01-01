@@ -48,6 +48,7 @@ export const CHAPTER_3_MAZE: Comic = {
             },
             {
               who: "shadopus",
+              noShadow: "cut off",
               pose: "idle",
               facing: "left",
               mood: "focus",
@@ -148,7 +149,7 @@ export const CHAPTER_3_MAZE: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 10, bottom: 18, height: 37 },
+              spot: { x: 12, bottom: 18, height: 37 },
             },
             {
               who: "shadopus",
@@ -156,7 +157,7 @@ export const CHAPTER_3_MAZE: Comic = {
               facing: "right",
               mood: "focus",
               // Left of the garden's copy, whose tail would else pass for Shadopus's.
-              spot: { x: 23.5, bottom: 18, height: 36 },
+              spot: { x: 25.5, bottom: 18, height: 36 },
             },
             {
               who: "mystowl",
@@ -164,6 +165,7 @@ export const CHAPTER_3_MAZE: Comic = {
               facing: "left",
               mood: "focus",
               echo: "dense",
+              noShadow: "an Echo",
               comes: { at: 300, ms: 500 },
               begins: { up: 16 },
               legs: [{ at: 300, ms: 900, to: { up: 0 } }],
@@ -175,6 +177,7 @@ export const CHAPTER_3_MAZE: Comic = {
               facing: "left",
               mood: "focus",
               echo: "dense",
+              noShadow: "an Echo",
               comes: { at: 600, ms: 500 },
               begins: { up: 16 },
               legs: [{ at: 600, ms: 900, to: { up: 0 } }],

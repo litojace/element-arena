@@ -3,6 +3,7 @@ import { wearing } from "./wearing";
 import { onSandPastDock, ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, ComicPanel, ComicProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
+import { swellAt } from "./chapter-2-waters";
 
 /** Far out on the Flats: Tidefin's run, and what stands up behind it. */
 const FAR_OUT = 27;
@@ -63,8 +64,8 @@ const BACK_ALREADY: ComicActor = {
 const RIDE_IN = 26;
 const RIDERS: ComicActor[] = (
   [
-    ["tidefin", 77, 58],
-    ["mossloth", 87, 43],
+    ["tidefin", 75.5, 52],
+    ["mossloth", 86.7, 43],
   ] as const
 ).map(([who, x, bottom]) => ({
   who,
@@ -78,7 +79,7 @@ const RIDERS: ComicActor[] = (
   stillComes: { at: 4200, ms: 500, lowOnly: true },
   begins: { x: RIDE_IN },
   legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],
-  spot: { x, bottom, height: 24 },
+  spot: { x, bottom, height: 27 },
 }));
 
 export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
@@ -213,6 +214,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             tilt: -7,
             size: "loud",
             at: SPLASH_AT,
+            // It goes as the splash falls.
+            until: SPLASH_AT + 1000,
           },
         ],
       },
@@ -334,21 +337,24 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           to: { x: -2, y: 0, zoom: 1.06 },
           ms: 3600,
         },
-        props: [
-          pearlsAt(55.5),
-          {
-            picture: "shallows-wave",
-            front: true,
-            spot: { x: 83, bottom: 32, height: 34 },
-            at: 2000,
-            over: 500,
-            slide: {
-              from: { x: RIDE_IN, y: 0 },
+        props: [pearlsAt(55.5)],
+        waters: [
+          swellAt(
+            // (Nearer than the posts, whose feet are on row 25: it hides them.)
+            { x: 85, bottom: 21, size: 0.78 },
+            {
+              lands: 2000,
+              front: true,
               at: 2000,
-              ms: 3000,
-              asLeg: true,
+              over: 500,
+              slide: {
+                from: { x: RIDE_IN, y: 0 },
+                at: 2000,
+                ms: 3000,
+                asLeg: true,
+              },
             },
-          },
+          ),
         ],
         actors: [
           ...RIDERS,

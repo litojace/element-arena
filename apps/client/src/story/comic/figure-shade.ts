@@ -26,14 +26,15 @@ const FLAT = 0.28;
 /** Flatter up on a thing: a bench's seat or a step is a narrow strip. */
 const FLAT_UP = 0.15;
 /** A page's shape, wide over tall (story.css: 2.4 to 2.6 on every screen). */
-const PAGE_SHAPE = 2.5;
+export const PAGE_SHAPE = 2.5;
 /** From what stands there to its rim, where it is nothing: so many times as
  *  far from its middle. Up on a thing only its faint rim is past the body. */
 const SOFT_EDGE = 1.3,
   SOFT_EDGE_UP = 1.18;
 /** The least it is from its middle to its rim, in figure heights. */
 const NARROWEST = 0.12;
-/** Its rim is this far past a tail's end, in figure heights. */
+/** Its rim is this far past a tail's end, in figure heights. (The Lobby's and
+ *  the results' shadow reaches about as far: animation/tail-shade.ts.) */
 const PAST_TAIL = 0.12;
 /** How much of it lies nearer than the feet's line: they stand on it. */
 const BELOW_FEET = 0.42;
@@ -70,7 +71,7 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
 });
 
 /** How far right of the picture's middle, in the panel's heights. */
-const across = ({ spot, share, inPicture }: Stand) =>
+export const across = ({ spot, share, inPicture }: Stand) =>
   ((spot.x - 50) / 100) * (inPicture ? FRAME.w / FRAME.h : PAGE_SHAPE * share) +
   ((spot.aside ?? 0) * spot.height) / 100;
 

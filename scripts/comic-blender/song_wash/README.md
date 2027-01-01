@@ -22,7 +22,7 @@ outside the repo (about 5 minutes on four cores):
 python3 -m song_wash.render $W --part 0/2 & python3 -m song_wash.render $W --part 1/2
 python3 -m song_wash.look $W $W/some.jpg 600 1120 1440 1840
 python3 -m song_wash.sheet $W                      # song-wash.webp and .json
-python3 -m song_wash.sheet $W --low --scale .44    # the one for Low graphics
+python3 -m song_wash.sheet $W --low    # the one for Low graphics
 ```
 
 Its moments are the notes' (`WAVES_BREAK` in `backdrops/premiere-places.ts`,

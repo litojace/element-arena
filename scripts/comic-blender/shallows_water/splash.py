@@ -94,8 +94,10 @@ def body(at, speed, size, tone):
     return whole, white, low
 
 
-def sheets(t, place):
-    at, speed, size, tone = parcels().when(t)
+def sheets(thrown, t, place, ground=-np.inf):
+    """The water thrown up as one body, torn where it runs thin. `ground`: how
+    high the ground is that it stands on, if none of it may sink in."""
+    at, speed, size, tone = thrown.when(t)
     if len(at) < 30:
         return
     whole, white, low = body(at, speed, size, tone)
@@ -107,6 +109,7 @@ def sheets(t, place):
     thick = read(whole, 1.5)
     white = read(white, 1.5) / np.maximum(thick, 1e-3)
     p = p * CELL + low
+    p[:, 2] = np.maximum(p[:, 2], ground)
     x, y = place(p[:, 0], p[:, 1])
     thin = blend(rgb(BODY), rgb(THIN), smooth(0.0, 1.2, p[:, 2]))
     col = blend(thin, rgb(WHITE), np.clip(0.30 + smooth(0.22, 0.60, white) * 0.75, 0, 1))
@@ -148,7 +151,12 @@ def build(t, high, place):
     drops("torn", at, speed, size)
     if t <= 0:
         return
-    sheets(t, place)
-    at, speed, size, _ = loose().when(t)
+    sheets(parcels(), t, place)
+    flying(loose(), t, place)
+
+
+def flying(thrown, t, place):
+    """Single drops, each along its own way."""
+    at, speed, size, _ = thrown.when(t)
     there, here = (np.stack(place(*(speed * k)[:, :2].T), -1) for k in (1, 0))
     drops("drops", np.column_stack([*place(at[:, 0], at[:, 1]), at[:, 2]]), np.column_stack([there - here, speed[:, 2]]), size)

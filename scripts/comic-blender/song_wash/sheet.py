@@ -16,16 +16,16 @@ from song_wash import stage  # noqa: E402
 
 def main():
     o, meta = sheet.options()
+    scale = stage.LOW_SCALE if o.low else stage.SCALE
     x0, _, r0, _ = meta["window"]
 
-    def picture_of(t):
+    def picture_of(_, t):
         render = np.load(os.path.join(o.work, sheet.name_of(t) + "-light.npy"))
         # No pen: white foam on blue water and on sand needs no line.
-        return sheet.small(brush.painted(render, meta["scale"], pen=0), o.scale / meta["scale"])
+        return sheet.small(brush.painted(render, meta["scale"], pen=0), scale / meta["scale"])
 
-    sheet.packed("song-wash" + ("-low" if o.low else ""),
-                 [(False, None, False, stage.MELTS_FROM, stage.LOW if o.low else stage.TIMES)],
-                 picture_of, (x0 - stage.MIDDLE, r0 - stage.EDGE_ROW), o.scale, stage.STILL, o.quality)
+    sheet.packed("song-wash" + ("-low" if o.low else ""), stage.CLIPS, picture_of,
+                 (x0 - stage.MIDDLE, r0 - stage.EDGE_ROW), scale, stage.STILL, o.quality)
 
 
 if __name__ == "__main__":

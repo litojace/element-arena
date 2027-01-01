@@ -12,7 +12,10 @@
  */
 import { bossName } from "../raid-words";
 import { shownBossWords } from "../../../../packages/shared/src/boss-shown-names";
-import { founderState } from "../iap/founder-purchase";
+import {
+  NO_PURCHASES,
+  type AccountPurchases,
+} from "../../../../packages/shared/src/account-purchases";
 import {
   CHARACTERS,
   FIGHTER_IDS,
@@ -106,6 +109,8 @@ export interface ProfileData extends NewMarks {
   spireFloor?: number;
   /** Story mode's chapter stamps, once read (story/load-stamps.ts). */
   stamps?: ChapterStamp[];
+  /** What the account bought for real money, once known (the delete form). */
+  purchases?: AccountPurchases;
   /** When you can next change your name (null until loaded, or unknown). */
   nameStatus: NameStatus | null;
   /** Your coins, for a name change's price (undefined until loaded). */
@@ -402,7 +407,7 @@ function deleteRow(d: ProfileData, view: ProfileView) {
     : t("players.delete.account");
   const form = deleteAccountForm({
     what,
-    purchases: !!founderState().status?.owned,
+    purchases: d.purchases ?? NO_PURCHASES,
     open: view.deleting,
     busy: view.deleteBusy,
   });

@@ -3,7 +3,6 @@
    canvas in it is carried by its own transform. */
 :root[data-ui="poster"] .story-comic .sc-water {
   position: absolute;
-  height: 100%;
   aspect-ratio: 1;
   pointer-events: none;
 }
@@ -15,17 +14,34 @@
   will-change: transform;
 }
 /* The water reads its clock off this one (water-nodes.ts). It comes up out
-   of the horizon, never all at once. */
+   of the horizon, never all at once; what takes over from a wave that stood
+   behind the cast does so with no gap. */
+:root[data-ui="poster"] .story-comic .sc-water.takes-over {
+  --comes-up: 1;
+}
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-water {
   animation: sc-water-clock var(--ms) linear var(--at) both;
 }
-/* A fire goes on for as long as its panel is read: its clock has no end. */
+/* A swell goes on for as long as its panel is read: its clock has no end, and
+   its picture comes up by an animation of its own. */
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-water.is-endless {
   animation: sc-water-run 10s linear var(--at) both;
   animation-iteration-count: infinite;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-water.is-endless
+  > .sc-water-art {
+  animation: sc-water-rise 180ms linear var(--at) both;
+}
+@keyframes sc-water-rise {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes sc-water-run {
   from {
@@ -37,7 +53,7 @@
 }
 @keyframes sc-water-clock {
   from {
-    opacity: 0;
+    opacity: var(--comes-up, 0);
   }
   6%,
   to {
@@ -49,9 +65,9 @@
   .story-comic:not(.is-moving)
   .sc-panel.is-shown
   .sc-water {
-  animation: sc-water-still var(--still-ms) ease-in-out var(--at) both;
+  animation: sc-water-still var(--still-ms) ease-in-out var(--still-at) both;
 }
-/* (One that is there all the time stays, as its one drawing.) */
+/* (One that stands there stays.) */
 :root[data-ui="poster"]
   .story-comic:not(.is-moving)
   .sc-panel.is-shown

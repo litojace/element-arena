@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import trailkit  # noqa: E402,F401
 
 from shallows_water import sheet  # noqa: E402
+from shallows_water.drawings import Clip  # noqa: E402
 from soup_hearth import flames, steam  # noqa: E402
 
 MIDDLE = 1800  # of the frame: a panel's own middle, so the map counts from there, and up from its foot
@@ -29,9 +30,9 @@ def main():
         if sys.argv[1:] and name.removeprefix("hearth-") not in sys.argv[1:]:
             continue
         place = painter.BOX[0] - MIDDLE, painter.BOX[1] - FOOT
+        clip = Clip(at=painter.MOMENTS, low=painter.MOMENTS, until=ends, melts_from=0 if melts else None, loops_from=begins)
         for low, scale in zip(("", "-low"), scales):
-            sheet.packed(name + low, [(False, ends, False, 0 if melts else None, painter.MOMENTS, begins)],
-                         lambda t: painter.picture(t, scale), place, scale, still, 78)
+            sheet.packed(name + low, (clip,), lambda _, t: painter.picture(t, scale), place, scale, still, 78)
 
 
 if __name__ == "__main__":
