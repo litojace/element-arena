@@ -91,7 +91,7 @@ export interface Stance {
   /** How much its ground counts: 0 for one in the air or fallen over. */
   stands: number;
 }
-interface Picture {
+export interface Picture {
   x: number;
   y: number;
   rotation: number;

@@ -400,7 +400,7 @@ And "What happens to my coins after a refund?":
 > the bought coins you still have. If you've spent some, we don't take earned
 > coins to make up the rest. You can go on playing and buying as usual.
 
-### Deleting the account (in the game, English only)
+### Deleting the account (in the game)
 
 The dialog already says that coins go with the account. For a player who ever
 bought a coin pack, one more line, shown the way the Founder pack's is:
@@ -409,7 +409,8 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 > to another one. Deleting your account doesn't refund a purchase: refunds go
 > through Apple.
 
-**Not in the game yet:** it waits for the owner's yes.
+Built for 2.0, in six languages ([coin-packs.md](coin-packs.md), "Deleting an
+account"); the words wait for the owner's yes.
 
 These go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
 server ([coin-packs-launch-day.md](coin-packs-launch-day.md), step 2). Every

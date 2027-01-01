@@ -113,6 +113,12 @@ export function restShade(node: HTMLCanvasElement, a: ComicActor) {
   node.style.removeProperty("transform");
   // (None once it is down in the ground.)
   leaveShade(node, upAtRest(a), a.into ? 0 : stillAlpha(a));
+  fadeShadow(node, a, upAtRest(a));
+}
+
+/** A shadow of `a`, this far `up`, comes and goes with it where the cast are
+ *  stills: the soft one here, and its shape on the ground (cast-shadow.ts). */
+export function fadeShadow(node: HTMLCanvasElement, a: ComicActor, up: number) {
   const fade = fadeInStills(a);
-  if (fade) fadeStill(node, fade, shadeLeft(upAtRest(a), fade.there).dark);
+  if (fade) fadeStill(node, fade, shadeLeft(up, fade.there).dark);
 }
