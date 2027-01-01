@@ -106,7 +106,7 @@ def glare(layer, blaze):
     cols = (np.arange(layer.shape[1]) / layer.scale + left - unit)[None]
     off = np.hypot(cols / wide, rows / high)
     lit = 0.62 * np.exp(-(off ** 2) * 2.2) + 0.38 * np.exp(-off * 9.0)
-    return rgb(colour), (strong * lit).astype(F)
+    return rgb(colour), np.minimum(strong * lit, 1).astype(F)
 
 
 def blazing(layer, img, blaze):
