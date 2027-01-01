@@ -372,6 +372,11 @@ export interface Covers {
   /** Before the bench's front, on the floor. */
   beforeBench?: readonly Surface[];
 }
+/** What is swept up against the bench's front shows where that is seen; along
+ *  the bench, from hardly before it, that would be edge on. */
+const FRONT_SEEN_FROM = BENCH.front + 2;
+const seesBenchFront = ({ looks, eye }: Lens) =>
+  looks === "wall" || eye.y > FRONT_SEEN_FROM;
 /** Hit and swelling, burst already while the rest is still clean, or left out
  *  where no more than a scrap of it would show. */
 export type SackState = Swelling | "burst" | "unseen";
@@ -566,8 +571,7 @@ export async function paintKitchen(look = SWEET) {
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
         : []),
-      // (Swept up against its front: from along the bench, seen edge on.)
-      ...(lens.looks === "wall" ? (covers?.beforeBench ?? []) : []),
+      ...(seesBenchFront(lens) ? (covers?.beforeBench ?? []) : []),
     ];
   }
   function cakeBox(lens: Lens): Surface[] {
