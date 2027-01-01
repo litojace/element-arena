@@ -122,5 +122,12 @@ COURT=ember-forge ONLY=pyranda:0,astrabun:1 WAYS=onto,down OUT=/tmp/cover \
   $RUN cover.spec
 ```
 
+`cover-film.spec.ts` films such casts on a phone's whole screen:
+
+```bash
+MOVES=ember-forge:pyranda:0:onto:1.6 WIDTH=852 HEIGHT=393 OUT=/tmp/film \
+  $RUN cover-film.spec
+```
+
 How high each block is comes from `scripts/block-heights/`, measured from the
 courts' models. Measure again when a court's model changes.

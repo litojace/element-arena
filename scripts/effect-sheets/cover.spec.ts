@@ -9,18 +9,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CHARACTERS, type ArenaId, type CharacterId } from "@arena/shared";
 import { installProbe, probe, type Covered } from "./cover-probe";
-import { blockOf, spots, WAYS, type Way } from "./cover-spots";
-import {
-  aimAtSpot,
-  cast,
-  castSeats,
-  FPS,
-  moveOf,
-  openMatch,
-  seat,
-  step,
-  type Slot,
-} from "./stage";
+import { castRound } from "./cover-cast";
+import { blockOf, WAYS, type Way } from "./cover-spots";
+import { FPS, moveOf, openMatch, step, type Slot } from "./stage";
 
 const OUT = resolve(process.env.OUT ?? "effect-cover");
 const COURT = (process.env.COURT ?? "ember-forge") as ArenaId;
@@ -53,18 +44,8 @@ for (const id of champions)
     await installProbe(page);
     for (const slot of MOVES.filter(([c]) => c === id).map(([, s]) => s))
       for (const way of ways) {
-        const { from, to } = spots(block, way),
-          move = moveOf(id, slot),
-          [caster, target] = castSeats(id, 0),
-          // Nobody stands in a block: on top of it, only the aim.
-          foe = way === "onto" ? { x: to.x, y: block.y - 30 } : to;
-        await seat(
-          page,
-          [caster!, { ...target!, dx: foe.x - from.x, dy: foe.y - from.y }],
-          { court: COURT, at: [from.x, from.y] },
-        );
-        await aimAtSpot(page, to);
-        await cast(page, slot);
+        const move = moveOf(id, slot);
+        await castRound(page, { court: COURT, who: id, slot, way });
         const lasts = Math.min(
           WATCH.most,
           move.cast + (move.duration || 0.4) + WATCH.past,

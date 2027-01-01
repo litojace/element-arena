@@ -1,21 +1,10 @@
 import { expect, test } from "@playwright/test";
-import type { CharacterId } from "@arena/shared";
+import {
+  castRound,
+  type RoundBlock,
+} from "../../scripts/effect-sheets/cover-cast";
 import { installProbe, probe } from "../../scripts/effect-sheets/cover-probe";
-import {
-  blockOf,
-  spots,
-  type Way,
-} from "../../scripts/effect-sheets/cover-spots";
-import {
-  aimAtSpot,
-  cast,
-  castSeats,
-  FPS,
-  openMatch,
-  seat,
-  step,
-  type Slot,
-} from "../../scripts/effect-sheets/stage";
+import { FPS, openMatch, step } from "../../scripts/effect-sheets/stage";
 
 /**
  * What a block hides of a move, and what of it lies over the block, by where
@@ -25,16 +14,13 @@ import {
 const COURT = "ember-forge";
 /** A look at every third frame. */
 const EVERY = 3;
-const CASES: {
+const CASES: (Omit<RoundBlock, "court"> & {
   name: string;
-  who: CharacterId;
-  slot: Slot;
-  way: Way;
   /** How long it is watched (s), and what the most of each share may be. */
   seconds: number;
   over?: { least?: number; most?: number };
   hidden?: { least?: number; most?: number };
-}[] = [
+})[] = [
   {
     name: "a burr that lands on a block bursts on top of it",
     ...{ who: "pyranda", slot: 0, way: "onto", seconds: 1.5 },
@@ -64,20 +50,9 @@ for (const { name, who, slot, way, seconds, over, hidden } of CASES)
   test(name, async ({ browser }) => {
     test.setTimeout(180_000);
     const page = await openMatch(browser),
-      block = blockOf(COURT),
-      { from, to } = spots(block, way),
-      [caster, target] = castSeats(who, 0),
-      // Nobody stands in a block: on top of it, only the aim.
-      foe = way === "onto" ? { x: to.x, y: block.y - 30 } : to,
       most = { over: 0, hidden: 0 };
     await installProbe(page);
-    await seat(
-      page,
-      [caster!, { ...target!, dx: foe.x - from.x, dy: foe.y - from.y }],
-      { court: COURT, at: [from.x, from.y] },
-    );
-    await aimAtSpot(page, to);
-    await cast(page, slot);
+    const block = await castRound(page, { court: COURT, who, slot, way });
     for (let frame = 0; frame < seconds * FPS; frame += EVERY) {
       await step(page, EVERY);
       const look = await probe(page, block, false);
