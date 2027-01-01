@@ -188,7 +188,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               who: "wick",
               pose: "idle",
               facing: "down",
-              leaves: { at: 900, ms: 700 },
+              leaves: { at: 900, ms: 700, inStills: true },
               on: "the doorstep",
               spot: { x: 50, bottom: 18.5, height: 41 },
             },

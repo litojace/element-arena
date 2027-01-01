@@ -39,7 +39,12 @@ const old = (who: OldOne, x: number, looks: "left" | "down"): ComicActor[] => {
     spot: { x, bottom: 15, height: 34 },
   } as const;
   return [
-    { ...seat, facing: "up", has: MOSS[who].back, leaves: TURNS },
+    {
+      ...seat,
+      facing: "up",
+      has: MOSS[who].back,
+      leaves: { ...TURNS, inStills: true },
+    },
     { ...seat, facing: looks, has: MOSS[who].side, comes: TURNS },
   ];
 };
