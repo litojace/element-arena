@@ -42,7 +42,7 @@ export function petStance(
     };
   }
   if (seconds >= PET_TRICK_SECONDS[trick]) return STANDING;
-  const pose = trickPose(trick, p, seconds);
+  const pose = trickPose(trick, p, seconds, species);
   return { ...pose, lift: pose.lift * spring };
 }
 

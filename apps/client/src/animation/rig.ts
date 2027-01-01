@@ -18,6 +18,7 @@ import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { beatenMove } from "./beaten-move";
+import { calmEnding, endingAt, type Waver } from "./calm-ending";
 import { expressionFor, squashFor } from "./expression";
 import {
   ENTRANCES,
@@ -43,7 +44,12 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
-import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showTexture,
+  sizeByResolution,
+  turnLike,
+} from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
   type BackWeapon,
@@ -150,6 +156,7 @@ import {
 } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
+import { SIGNATURE_VICTORIES } from "../skins/signature";
 import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
@@ -575,6 +582,31 @@ export class FighterRig {
   private holdsUp(dir: Facing, arm: "armL" | "armR") {
     return holdsUp.has(rigKey(this.character, dir, arm, this.suffix));
   }
+  /** What it waves with: an arm that holds nothing up, better one that is
+   *  drawn raised; its wings, if it has no arms. */
+  private wavesWith(dir: Facing): Waver {
+    if (this.empty.has("armL") && this.empty.has("armR"))
+      return { part: "wings" };
+    const drawn = this.raisedDrawn(dir),
+      free = (["armR", "armL"] as const).filter(
+        (arm) =>
+          !(arm === "armR" && this.propHold() !== undefined) &&
+          !this.holdsUp(dir, arm),
+      );
+    const redesign = redesignOf(this.character);
+    return {
+      part: free.find((arm) => drawn[arm]) ?? free[0] ?? "armR",
+      beats: !!redesign && !redesign.armReach,
+    };
+  }
+  /** How long the victory scene lasts that it wears or its skin brings (s). */
+  private sceneSeconds({ look, skin }: AnimationPose) {
+    const worn = look?.victory;
+    return (
+      (worn ? SIGNATURE_VICTORIES[worn] : ownScene("victory", skin?.skin, worn))
+        ?.length ?? 0
+    );
+  }
   private raisedArt(dir: Facing, arm: "armL" | "armR") {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
@@ -984,11 +1016,18 @@ export class FighterRig {
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
     // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
-    const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
+    const ending =
+      pose.settles && !reduced
+        ? endingAt(state, t, this.sceneSeconds(pose), pose.settles)
+        : undefined;
+    const mood = pose.asleep
+      ? "normal"
+      : (ending?.mood ?? expressionFor(dir, state, pose));
     const wanted = { mood, gaze: pose.asleep ? undefined : pose.gaze };
-    const { face, open } = pose.easesFace
-      ? this.faceChange.at(wanted, now)
-      : { face: wanted, open: 1 };
+    const { face, open } =
+      pose.easesFace || ending
+        ? this.faceChange.at(wanted, now)
+        : { face: wanted, open: 1 };
     this.showFace(dir, face, { eyes, head });
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
@@ -1343,7 +1382,7 @@ export class FighterRig {
     // ---- Entrances (the round's greeting) and victories, one for each
     // champion (champion-moves.ts). An equipped Victory reward that brings
     // its own action (Rockslide Flex) replaces the champion's victory move.
-    const ownMove =
+    const played =
       state === "wave"
         ? pose.noEffects
           ? plainWave
@@ -1353,6 +1392,9 @@ export class FighterRig {
           : state === "beaten"
             ? beatenMove
             : undefined;
+    const ownMove = ending
+      ? calmEnding(played, ending, this.wavesWith(dir))
+      : played;
     const accents: [MoveAccent, number][] = [];
     if (ownMove || seated) {
       const at = reduced ? SETTLED : t;
@@ -1928,12 +1970,11 @@ export class FighterRig {
           }
           this.twins.seat(twin, image);
           shown.add(l.key);
+          turnLike(twin, image);
           twin
-            .setOrigin(image.originX, image.originY)
             .setPosition(image.x, image.y)
             .setScale(image.scaleX, image.scaleY)
             .setRotation(image.rotation)
-            .setFlip(image.flipX, image.flipY)
             .setVisible(image.visible)
             .setAlpha(
               image.alpha *
@@ -2379,7 +2420,7 @@ export class FighterRig {
         flat: this.groundFlat,
         drop: this.drop,
         groundY: ground,
-        noGround: pose.skinGround === false,
+        wornOnly: pose.wornOnly,
         scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
         showPlate: (seen) => (this.plateSeen = seen),
@@ -2498,8 +2539,10 @@ export class FighterRig {
       );
     }
     // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
-    // dizzy stars circle a fainted head.
-    if (this.character === "duskveil" && state !== "defeat") {
+    // dizzy stars circle a fainted head. (A skin worn without its aura, in a
+    // comic, has no dots circling it either.)
+    const bareSkin = !!pose.wornOnly && !!pose.skin;
+    if (this.character === "duskveil" && state !== "defeat" && !bareSkin) {
       // A beaten head hangs: they circle under its chin, off its mouth.
       const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
         strength = this.root.alpha;
@@ -2628,6 +2671,7 @@ function skinMomentAsked(
   pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
+  if (pose.wornOnly) return undefined;
   const slot = MOMENT_OF[state],
     skin = pose.skin?.skin,
     piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));

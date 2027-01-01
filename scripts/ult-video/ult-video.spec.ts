@@ -39,7 +39,7 @@
  * seconds each (default 1), from the cast on: a steered ultimate goes round
  * the bend. After the last it stays there.
  *
- * DUMMY=890,440 stands the dummy elsewhere. LIGHT=1 films skills with
+ * DUMMY=890,440 stands the dummy elsewhere. LIGHT=0 films skills without
  * their light (apps/client/src/skill-light). SEED=7 throws the same dice every
  * run, so two clips show the same fight, spark for spark.
  *
@@ -93,8 +93,8 @@ const AIMS = (process.env.AIMS ?? "")
   .filter(Boolean)
   .map((at) => at.split(",").map(Number));
 const AIM_FOR = Number(process.env.AIM_FOR) || 1;
-/** Set: skills with their light. */
-const LIGHT = process.env.LIGHT;
+/** LIGHT=0: skills without their light. */
+const UNLIT = process.env.LIGHT === "0";
 const SEED = Number(process.env.SEED) || 0;
 /** The court to film on, by id (COURT=frostbite-lake); the game's own if unset. */
 const COURT = process.env.COURT;
@@ -145,9 +145,9 @@ test("ultimate clips", async ({ browser }) => {
     [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
   await page.addInitScript(
-    ([light, seed]) => {
+    ([unlit, seed]) => {
       try {
-        if (light) localStorage.setItem("ea-skill-light", "on");
+        if (unlit) localStorage.setItem("ea-skill-light", "off");
       } catch {}
       let state = seed as number;
       if (state)
@@ -159,7 +159,7 @@ test("ultimate clips", async ({ browser }) => {
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
     },
-    [LIGHT, SEED] as const,
+    [UNLIT, SEED] as const,
   );
   // While `__skipped` is set the page draws nothing: a frame nobody keeps.
   await page.addInitScript(() => {

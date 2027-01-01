@@ -1,10 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { inBackOf } from "../../apps/client/src/fx-bits/around";
 import { fxFor, STAND_STEP } from "../../apps/client/src/fx-engine";
 import { drawZone } from "../../apps/client/src/skill-effects";
+import { setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { fakeScene } from "./ultimate-scene";
+
+afterEach(() => setLightsOn(undefined));
 
 /*
  * Just past a stone block's front edge all that stands is raised to that edge,
@@ -26,6 +29,8 @@ describe("two Chestnut Storms past a block's front edge", () => {
   it.each(EDGES)(
     "keep each burr's fire over the burr behind it (%i)",
     (edge) => {
+      // The burr's own smoke: its light lies on the floor, under every row.
+      setLightsOn(false);
       const { scene, graphics } = fakeScene({ held: true }),
         fx = fxFor(scene),
         picture = vi.spyOn(fx, "picture"),

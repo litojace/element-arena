@@ -355,7 +355,8 @@ from players' phones:
   median fps, 95th percentile frame time, share of time in frames that
   missed 30 fps, frames over 250 ms (stalls), graphics level and setting,
   canvas density, device memory and cores, plus the mode, players, bots,
-  raid boss and champion. No account or name. Slow frames are kept (only
+  raid boss and champion, and whether skills had their light (`skillLight`;
+  an older app sends none). No account or name. Slow frames are kept (only
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),
@@ -3324,6 +3325,48 @@ which of them have this one, and what Safari does, is not known. So this
 guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
+
+**Read again for the 2.0 pets (31 Dec 2026).** CI's Chromium (141, the
+headless shell) read 667 → 861 and 670 → 847 MB for them, where nine earlier
+runs of version 1's grew 34 to 110 MB. Why it read more is not known. In
+Chromium 159 here the two casts hold the same, the second dozen pets grew by:
+
+| Chromium 159                                 | Version 1's   | 2.0's         |
+| -------------------------------------------- | ------------- | ------------- |
+| whole Chromium, canvases in memory           | 99 to 139 MB  | 112 to 138 MB |
+| the same, `finishDrawing` undone             | 641 to 655 MB | 650 to 691 MB |
+| headless shell, canvases on its emulated GPU | 211 to 268 MB | 241 to 277 MB |
+
+In the headless shell undoing `finishDrawing` changes nothing, even with
+canvases in memory: a test there can't see the fault, and what grows is the
+GPU's own store. So the reading that is judged runs in the whole Chromium with
+canvases in memory, after a first dozen pets and once memory has fallen, at
+the same limit as before. (The table's other readings were taken once and are
+not in the test.)
+
+## Fine pictures of pets: only the last few are kept (31 Dec 2026)
+
+A pet's pictures are painted when it is first shown, never all 67 ahead, and
+used to stay until the game was closed. The 2.0 pets' parts are bigger than
+version 1's. It is their art, not empty room (they draw on 69% of their boxes,
+version 1's on 71%): the coats, hats and what is on their backs are larger.
+All five views of a pet's parts:
+
+| Where                          | Paint, px a unit | All 67, v1 → 2.0 | Heaviest pet |
+| ------------------------------ | ---------------- | ---------------- | ------------ |
+| A match, every graphics level  | 1.6              | 23 → 34 MB       | 0.7 → 0.9 MB |
+| The Shop's stage, on any phone | 6.4              | 341 → 498 MB     | 10 → 13 MB   |
+
+A match holds only its own fighters' pets. But a player who looked at every
+pet in the Shop held them all, 498 MB, until closing the game. Now paints
+finer than 3.2 px a unit are kept for the last four pets looked at
+(`pets/latest-kept.ts`, used by `pets/pet-paint.ts`): about 30 MB, at most
+some 50. An older pet is painted again when picked again. A match's, the
+Plaza's and the story's pictures stay as before, so nothing is painted twice
+in a fight. `tests/visual/pet-fine-kept.spec.ts` holds it.
+
+At Low the Lobby, the Shop and the Plaza paint no parts, only still pictures.
+A match paints its pets' parts at Low too; only Reduce motion shows a still.
 
 ## The same fight on two builds (25 Dec 2026)
 
