@@ -79,7 +79,7 @@ const hush: ComicPanel = {
   actors: [
     { ...WALTZ, turns: [{ at: 500, facing: "right" }] },
     // To the Atrium, away from the hedge.
-    { ...MADAME_SUNNY, turns: [{ at: 900, facing: "right" }], tilt: 5 },
+    { ...MADAME_SUNNY, turns: [{ at: 900, facing: "right" }], lean: 5 },
     YOU,
   ],
   cues: [{ at: 0, cue: "shimmer" }],
@@ -129,7 +129,7 @@ const beingKind: ComicPanel = {
   actors: [
     {
       ...MADAME_SUNNY,
-      tilt: 5,
+      lean: 5,
       facing: "down",
       glasses: { pair: "lilac", slipped: 0.35 },
       spot: { x: 37, bottom: 10, height: 27 },

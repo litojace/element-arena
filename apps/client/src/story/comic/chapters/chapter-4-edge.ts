@@ -22,11 +22,11 @@ const lost: PictureProp[] = LOST.map(([of, x, bottom, height, at]) => ({
 
 const dew: ComicActor = {
   // Asleep on its feet, its bell in its paw.
-  who: "dew",
+  who: "dewWithBell",
   pose: "idle",
   asleep: true,
   layer: "mid",
-  tilt: 7,
+  lean: 7,
   on: "the edge",
   spot: { x: 35, bottom: 33.2, height: 17.5 },
 };
@@ -51,12 +51,6 @@ const youBeside = (facing: ComicActor["facing"]): ComicActor => ({
   layer: "mid",
   spot: { x: 42.6, bottom: leaningOut.spot.bottom, height: 22.5 },
 });
-const itsBell: PictureProp = {
-  picture: "heights-hand-bell",
-  layer: "mid",
-  front: true,
-  spot: { x: 33.45, bottom: 35.2, height: 6.4 },
-};
 const whirl: PictureProp = {
   picture: "heights-whirl",
   layer: "mid",
@@ -114,12 +108,12 @@ export const CHAPTER_4_EDGE: Comic = {
             ms: 1900,
           },
           actors: [dew, youBeside("right"), leaningOut],
-          props: [whirl, ...lost, itsBell],
+          props: [whirl, ...lost],
           caption: "story.ch4.edge.dew",
           captionAt: 200,
           bubbles: [
             {
-              who: "dew",
+              who: "dewWithBell",
               line: "story.ch4.edge.goodDreams",
               left: 3,
               right: 62,
@@ -127,7 +121,7 @@ export const CHAPTER_4_EDGE: Comic = {
               at: 1700,
             },
             {
-              who: "dew",
+              who: "dewWithBell",
               line: "story.ch4.edge.gettingAway",
               left: 14,
               right: 50,
@@ -170,11 +164,10 @@ export const CHAPTER_4_EDGE: Comic = {
                 height: height * 0.55,
               },
             })),
-            itsBell,
           ],
           bubbles: [
             {
-              who: "dew",
+              who: "dewWithBell",
               line: "story.ch4.edge.echoesToo",
               left: 2,
               right: 58,
@@ -182,7 +175,7 @@ export const CHAPTER_4_EDGE: Comic = {
               at: 1500,
             },
             {
-              who: "dew",
+              who: "dewWithBell",
               line: "story.ch4.edge.bringBack",
               left: 4,
               right: 64,
@@ -250,11 +243,10 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
               afloat: true,
               spot: { x, bottom, height },
             })),
-            itsBell,
           ],
           bubbles: [
             {
-              who: "dew",
+              who: "dewWithBell",
               line: "story.ch4.edge.allFive",
               left: 6,
               right: 26,

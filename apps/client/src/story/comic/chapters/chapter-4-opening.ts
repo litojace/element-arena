@@ -17,7 +17,7 @@ const SKYE: ComicActor = {
   asleep: true,
   facing: "right",
   layer: "mid",
-  tilt: 11,
+  lean: 11,
   spot: { x: 31.4, bottom: HEIGHTS_GROUND.deck, height: 21 },
 };
 /** Its logbook, open on the barrel behind it, and a pencil at work. */
@@ -82,7 +82,7 @@ export const CHAPTER_4_OPENING: Comic = {
               at: 0.3,
               asleep: true,
               layer: "mid",
-              tilt: -15,
+              lean: -15,
               spot: { x: 35, bottom: 24.6, height: 11.5 },
             },
             {
@@ -91,7 +91,7 @@ export const CHAPTER_4_OPENING: Comic = {
               pose: "idle",
               asleep: true,
               layer: "mid",
-              tilt: 17,
+              lean: 17,
               spot: { x: 41.8, bottom: 24.6, height: 11 },
             },
             {
@@ -101,7 +101,6 @@ export const CHAPTER_4_OPENING: Comic = {
               asleep: true,
               facing: "left",
               layer: "mid",
-              tilt: -14,
               spot: { x: 70.2, bottom: 30.6, height: 10 },
             },
             {
@@ -109,7 +108,7 @@ export const CHAPTER_4_OPENING: Comic = {
               pose: "idle",
               asleep: true,
               layer: "near",
-              tilt: 15,
+              lean: 15,
               on: "the crate",
               onDeep: true,
               spot: { x: 33, bottom: 17.1, height: 14 },

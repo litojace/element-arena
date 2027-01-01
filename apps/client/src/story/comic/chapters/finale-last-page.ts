@@ -167,7 +167,7 @@ const itsManners: ComicPanel = {
 /** The ring of stars, over its brow. */
 const STARS = {
   motion: { kind: "bob", at: 0 },
-  spot: { x: 40.6, bottom: 33.4, height: 9 },
+  spot: { x: 40.6, bottom: 28.4, height: 9 },
 } as const;
 
 /** F12 · close: dizzy, its suitcase burst open. */
@@ -200,7 +200,8 @@ const hm: ComicPanel = {
       pose: "sit",
       facing: "right",
       mood: "normal",
-      spot: { x: 34, bottom: 8, height: 33 },
+      // (Sat down, its shell on the ground: as big as it stood.)
+      spot: { x: 34, bottom: 8, height: 27.8 },
     },
     {
       who: "fawnfare",

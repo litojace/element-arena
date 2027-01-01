@@ -233,8 +233,8 @@ export interface ComicActor {
    */
   layer?: SceneryLayer;
   /**
-   * Turned about its own middle, in degrees clockwise: leaning asleep on
-   * its feet, lying down (90), upside down (180). Its spot is then the
+   * Turned about its own middle, in degrees clockwise: lying down (90),
+   * upside down (180), leaning in the air; one on its feet has `lean`. Its spot is then the
    * turned figure's: its lowest point, and its height as it lies. Champions
    * and pets.
    */
@@ -353,7 +353,10 @@ export interface ComicActor {
    * instead of playing it once. Only guests with one to hold.
    */
   stays?: boolean;
-  /** Leaning, in degrees (its head to the right: over 0), as it stands. */
+  /**
+   * Leaning, in degrees (its head to the right: over 0), as it stands: a
+   * villager's feet stay flat on the floor.
+   */
   lean?: number;
   /**
    * Its head leans on its neck, in degrees (clockwise: over 0), and its body
