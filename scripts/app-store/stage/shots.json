@@ -865,16 +865,16 @@
       },
       {
         "cut": "emberkiln",
-        "x": 0.222,
+        "x": 0.196,
         "foot": 0.962,
         "tall": 0.46
       },
       {
         "cut": "frostglaze",
-        "x": 0.79,
+        "x": 0.806,
         "foot": 0.962,
         "tall": 0.46,
-        "air": 0.05
+        "air": 0.015
       },
       {
         "cut": "thunderglaze",

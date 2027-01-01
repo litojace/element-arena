@@ -25,6 +25,8 @@ Every picture with champions round the device (all ten) also waits for the champ
 
 **The ten iPad pictures are APPROVED too, 1 Jan 2027 (PT): "Duyệt ảnh iPad".** One change since, asked for by the coordinating session: pictures 7 and 8 get a device about 10% larger on the iPad (already in the layout), so the owner sees those two beside the approved ones with that in mind.
 
+Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (Emberkiln and Frostglaze stand further out, clear of the menu's words and of EQUIP). At the retake, look at every glow in all twenty pictures at 3x.
+
 ## Promotional text (159 / 170 bytes)
 
 ```text
