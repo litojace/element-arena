@@ -138,6 +138,27 @@
       "shallows-reed"
     ]
   },
+  "gardens_north": {
+    "inputs": "b944c6716477da079da3eeb9f05b8ee53360f08c7331e6ba7f13c6ab13da019a",
+    "scripts": [
+      "scripts/comic-blender/gardens_north/__init__.py",
+      "scripts/comic-blender/gardens_north/air.py",
+      "scripts/comic-blender/gardens_north/bank.py",
+      "scripts/comic-blender/gardens_north/pictures.py",
+      "scripts/comic-blender/gardens_north/views.py",
+      "scripts/comic-blender/gardens_wide/garden.py",
+      "scripts/comic-blender/gardens_wide/gate_shut.py",
+      "scripts/comic-blender/gardens_wide/hill.py",
+      "scripts/comic-blender/gardens_wide/planting.py",
+      "scripts/comic-blender/gardens_wide/shore.py",
+      "scripts/comic-blender/gardens_wide/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "gardens-dusk"
+    ]
+  },
   "gardens_props": {
     "inputs": "7f283608b71c3e750c44092a8fbff8e7c449a4aa9999685db53ce5cd77dee8f8",
     "scripts": [
