@@ -403,6 +403,18 @@ export interface ComicActor {
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
   /**
+   * It walks away from us down a road, from its spot to `to` on the same
+   * ground, at one pace: smaller with every step, as its place's perspective
+   * has it (`eye`: its floor's eye line). With Reduce motion, and in a still,
+   * it stands at its spot.
+   */
+  goesFar?: {
+    at: number;
+    ms: number;
+    to: { x: number; bottom: number };
+    eye: number;
+  };
+  /**
    * It goes down into the ground there: from `at` ms on (0), what of it is
    * lower than `bottom` (percent of the panel, the hole's near lip) isn't
    * seen. The still is cut there too.

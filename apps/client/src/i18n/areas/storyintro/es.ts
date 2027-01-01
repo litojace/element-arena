@@ -20,7 +20,6 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.film.wrong": "Y entonces una nota salió mal.",
   "storyintro.film.sheep": "No fue la oveja. Esta vez no.",
   "storyintro.film.off": "Y con la merienda lista, fuiste a ver.",
-  "storyintro.skip": "Toca para saltar",
   "storyintro.kicker": "Nuevo modo historia",
   "storyintro.first": "Capítulo 1 · {title}",
   "storyintro.start": "Empezar capítulo 1",

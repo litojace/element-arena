@@ -20,7 +20,6 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.film.wrong": "ある時、一音だけ外れた。",
   "storyintro.film.sheep": "ヒツジじゃない。今回だけは。",
   "storyintro.film.off": "おやつを包んで、見に行った。",
-  "storyintro.skip": "タップでスキップ",
   "storyintro.kicker": "新ストーリーモード",
   "storyintro.first": "第1章 · {title}",
   "storyintro.start": "第1章をはじめる",

@@ -1,18 +1,19 @@
 /**
  * The story mode's premiere (owner, 26 Dec 2026: players must be told it is
- * there): about eight seconds of film (film.ts), then the title with its
- * two buttons (title.ts). A tap anywhere, or Space, Enter or Esc, goes to
- * the title at once. When it may play is the app's to say
- * (app/story-intro-wiring.ts); this file is loaded only then.
+ * there): about half a minute of film (film.ts), then the title with its
+ * two buttons (title.ts). Skip, held (hold-skip.ts), or Esc, goes to the
+ * title; a tap on the film does nothing, as in every story screen. When it
+ * may play is the app's to say (app/story-intro-wiring.ts); this file is
+ * loaded only then.
  * Styles: themes/poster/story-premiere.css.
  */
 import { selected } from "../../app/app-state";
 import { wornSkin } from "../../fighter-selection";
 import { t } from "../../i18n";
-import { esc } from "../../ui/components";
 import { CLOSE_MS } from "../comic/comic-screen";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { loadPictures } from "../comic/scenery/pictures";
+import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
 import { makeFilm } from "./film-player";
 import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
@@ -48,8 +49,7 @@ export async function openPremiere(
   layer.tabIndex = -1;
   layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${PREMIERE_FILM.element})`);
-  layer.innerHTML = `<button type="button" class="sp-skip">${esc(t("storyintro.skip"))}</button>`;
-  layer.prepend(film.pages);
+  layer.append(film.pages);
   document.body.append(layer);
 
   return new Promise((resolve) => {
@@ -58,6 +58,7 @@ export async function openPremiere(
     const showTitle = () => {
       if (titled) return;
       titled = true;
+      skip.close();
       film.toTitle();
       const title = document.createElement("div");
       title.className = "sp-title";
@@ -68,6 +69,8 @@ export async function openPremiere(
       title.tabIndex = -1;
       title.focus({ preventScroll: true });
     };
+    const skip = holdSkip({ leave: showTitle });
+    layer.append(skip.node);
     const close = (choice: PremiereChoice) => {
       if (closed) return;
       closed = true;
@@ -85,10 +88,13 @@ export async function openPremiere(
       setTimeout(gone, CLOSE_MS);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Tab" && !titled) event.preventDefault();
-      if (!["Escape", "Enter", " "].includes(event.key)) return;
-      // On the title, Enter and Space press the button that has the focus.
-      if (titled && event.key !== "Escape") return;
+      // The film's one button: Tab goes to it, never to the Lobby under it.
+      if (event.key === "Tab" && !titled) {
+        event.preventDefault();
+        skip.node.querySelector("button")?.focus({ preventScroll: true });
+      }
+      // (Enter and Space press the button that has the focus.)
+      if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
       if (titled) close("lobby");
@@ -99,7 +105,6 @@ export async function openPremiere(
         "[data-premiere]",
       )?.dataset.premiere as PremiereChoice | undefined;
       if (choice) close(choice);
-      else showTitle();
     });
     layer.addEventListener("pointerdown", () => audio?.unlock());
     document.addEventListener("keydown", onKey, true);

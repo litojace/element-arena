@@ -30,7 +30,6 @@ export const storyintro = {
   "storyintro.film.wrong": "Then one note came out wrong.",
   "storyintro.film.sheep": "It wasn't the sheep. Not this time.",
   "storyintro.film.off": "You packed a snack and went to see.",
-  "storyintro.skip": "Tap to skip",
   "storyintro.kicker": "New story mode",
   "storyintro.first": "Chapter 1 · {title}",
   "storyintro.start": "Start chapter 1",

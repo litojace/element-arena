@@ -161,10 +161,11 @@ function castBox(
 function followShade(
   shade: HTMLElement,
   f: ActorFrame,
-  moved: number,
+  { x, y }: { x: number; y: number },
   hop: number,
 ) {
-  shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
+  const far = f.size === 1 ? "" : ` scale(${f.size.toFixed(3)})`;
+  shade.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${far}`;
   // None once it goes into the ground.
   leaveShade(shade, f.aloft, f.ground === undefined ? f.alpha : 0, hop);
 }
@@ -445,9 +446,9 @@ export class ComicRigGame {
       if (f.trigger) c.rig.trigger(f.trigger, now, TRIGGER_MS);
       const { figure } = c.painted;
       const { spot } = c.actor;
-      const tall = (spot.height / 100) * p.height;
-      const scale = this.scaleOf(c, p.height);
-      const wide = this.wideOf(c, scale, p);
+      const tall = (spot.height / 100) * p.height * f.size;
+      const scale = this.scaleOf(c, p.height) * f.size;
+      const wide = this.wideOf(c, scale / f.size, p);
       const moved = f.dx * p.width + f.aside * tall;
       const x =
         (spot.x / 100) * p.width +
@@ -455,9 +456,7 @@ export class ComicRigGame {
         (scale * wide * (figure.left + figure.right)) / 2 +
         moved;
       const y =
-        p.height * (1 - spot.bottom / 100) -
-        scale * figure.bottom +
-        f.dy * tall;
+        p.height * (1 - f.bottom / 100) - scale * figure.bottom + f.dy * tall;
       const order =
         f.facing === c.order.facing
           ? c.order
@@ -513,7 +512,7 @@ export class ComicRigGame {
         followShade(
           c.shade,
           f,
-          moved,
+          { x: moved, y: ((spot.bottom - f.bottom) / 100) * p.height },
           (c.rig.lift ?? 0) / (figure.bottom - figure.top),
         );
       if (c.thrown && moved !== c.moved) aimShade(c.thrown, p, moved);

@@ -20,7 +20,6 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.film.wrong": "그런데 음 하나가 틀렸어요.",
   "storyintro.film.sheep": "양은 아니에요. 이번만큼은요.",
   "storyintro.film.off": "간식을 싸 들고 보러 나섰어요.",
-  "storyintro.skip": "탭해서 건너뛰기",
   "storyintro.kicker": "새로운 스토리 모드",
   "storyintro.first": "1장 · {title}",
   "storyintro.start": "1장 시작하기",

@@ -20,7 +20,6 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.film.wrong": "Rồi một nốt vang lên sai tông.",
   "storyintro.film.sheep": "Lần này không phải tại con cừu.",
   "storyintro.film.off": "Thế là bạn gói ít đồ ăn rồi đi xem.",
-  "storyintro.skip": "Chạm để bỏ qua",
   "storyintro.kicker": "Chế độ cốt truyện mới",
   "storyintro.first": "Chương 1 · {title}",
   "storyintro.start": "Vào chương 1",

@@ -20,7 +20,6 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.film.wrong": "后来，有一个音错了。",
   "storyintro.film.sheep": "不是那只羊。这次真不是。",
   "storyintro.film.off": "于是你包好点心，出发去看看。",
-  "storyintro.skip": "点一下跳过",
   "storyintro.kicker": "全新剧情模式",
   "storyintro.first": "第1章 · {title}",
   "storyintro.start": "开始第1章",

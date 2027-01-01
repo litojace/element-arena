@@ -213,6 +213,10 @@ export interface ActorFrame {
   /** Offset from where it stands, in parts of the panel's width / its own height. */
   dx: number;
   dy: number;
+  /** Where its feet stand, in percent of the panel, and its size there beside
+   *  its spot's (ComicActor.goesFar). */
+  bottom: number;
+  size: number;
   /** How high off the ground it is on its way, in percent of the panel. */
   aloft: number;
   /** How much there is of its own drawing's shadow (ownShadeAt). */
@@ -511,11 +515,34 @@ const goesOn = (leg?: ActorLeg, next?: ActorLeg) =>
 /** How far an actor leans at `ms`, in degrees. */
 export const leanAt = ({ lean = 0, leans }: ComicActor, ms: number) =>
   leans ? lean * eased(leans, ms) : lean;
+/**
+ * How far down a road an actor has gone by `ms` (ComicActor.goesFar): its
+ * size there, 1 where it set off, and its feet, in percent of the panel. Its
+ * steps are all as long, so on the picture each is shorter than the last.
+ */
+export function farAt({ goesFar, spot }: ComicActor, ms: number) {
+  if (!goesFar || ms <= goesFar.at)
+    return { size: 1, x: spot.x, bottom: spot.bottom };
+  const { to, eye } = goesFar;
+  const gone = strolled(ms - goesFar.at, goesFar.ms, {
+    starts: true,
+    stops: false,
+  });
+  const from = eye - spot.bottom,
+    last = (eye - to.bottom) / from;
+  // How far away it is, in its distance at the start.
+  const size = 1 / (1 + gone * (1 / last - 1));
+  const bottom = eye - from * size,
+    along = (1 - size) / (1 - last);
+  return { size, bottom, x: spot.x + (to.x - spot.x) * along };
+}
+
 /** When an actor is where it stays, ms: it has walked in, its legs are done. */
 export const arrivesAt = (a: ComicActor) =>
   Math.max(
     (a.walkIn?.at ?? 0) + (a.walkIn?.ms ?? 0),
     ...(a.legs ?? []).map((l) => l.at + l.ms),
+    a.goesFar ? a.goesFar.at + a.goesFar.ms : 0,
   );
 
 /** An actor's pose once its panel has played (what its still shows). */
@@ -566,6 +593,8 @@ export function actorFrame(
     held: base,
     dx: 0,
     dy: 0,
+    bottom: a.spot.bottom,
+    size: 1,
     aloft: a.floats ?? 0,
     ownShade: ownShadeAt(a, still ? Infinity : ms),
     alpha: alphaAt(a, ms),
@@ -610,6 +639,17 @@ export function actorFrame(
     if (k >= 0 && k < 1 && how !== "pulled") {
       frame.held = how;
       frame.speed = how === "run" ? DASH_SPEED : SPEED.walk;
+    }
+  }
+  if (a.goesFar) {
+    const { at, ms: lasts } = a.goesFar;
+    const far = farAt(a, ms);
+    frame.size = far.size;
+    frame.bottom = far.bottom;
+    frame.dx += (far.x - a.spot.x) / 100;
+    if (ms >= at && ms < at + lasts) {
+      frame.held = "walk";
+      frame.speed = SPEED.walk;
     }
   }
   if (a.legs || a.begins) {
