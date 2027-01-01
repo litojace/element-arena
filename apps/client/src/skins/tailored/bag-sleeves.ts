@@ -107,10 +107,13 @@ const folded = (dir: RedesignView, made: BagSleeves): TailoredLayers => {
       armR: {
         keep: near.paw,
         over: (k) =>
-          outOfBodice(k, "near", bag(k, "near", dir, near, made), (t) => [
-            112,
-            122 + t * 42,
-          ]) + inked(near, made.raised.ink),
+          outOfBodice(
+            k,
+            "near",
+            bag(k, "near", dir, near, made),
+            "across",
+            (t) => [112, 122 + t * 42],
+          ) + inked(near, made.raised.ink),
       },
       armL: worn("far", dir, far, made),
     };

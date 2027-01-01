@@ -20,8 +20,8 @@ export type Sewn =
   | "across"
   /**
    * A raised arm from the front or from behind, which lies over the torso
-   * (raisedOverTorso): the cloth rounds over its shoulder, its line running
-   * out on the inner side.
+   * (raisedOverTorso): the cloth rounds over its shoulder and comes out of the
+   * bodice's own there, its line running out on the inner side.
    */
   | "shoulder";
 
@@ -104,7 +104,7 @@ function rounded({ upper, lower }: Sides): Sides {
 /** How far down the sleeve each line has its full weight (0 to 1). */
 const OPENS = {
   across: { upper: 0.48, lower: 0.54 },
-  shoulder: { upper: 0.22, lower: 0.6 },
+  shoulder: { upper: 0.44, lower: 0.62 },
 };
 
 export function armhole(
@@ -134,16 +134,17 @@ export function armhole(
   };
 }
 
-/** Where a sleeve that lies across begins to show, and is all there (0 to 1). */
-const COMES_OUT = [0.12, 0.44] as const;
+/** Where a sleeve over its bodice begins to show, and is all there (0 to 1). */
+const COMES_OUT = { across: [0.12, 0.44], shoulder: [0.24, 0.42] } as const;
 /** Its cloth, coming softly out of the bodice's between two heights of the arm. */
 export function outOfBodice(
   k: Kit,
   name: string,
   art: string,
+  sewn: Exclude<Sewn, "under">,
   along: (t: number) => Pt,
 ) {
-  const [[x1, y1], [x2, y2]] = COMES_OUT.map(along),
+  const [[x1, y1], [x2, y2]] = COMES_OUT[sewn].map(along),
     n = (v: number) => +v.toFixed(1),
     id = `${name}root`;
   const shown = k.linear(
