@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { AVATARS } from "../../packages/shared/src/avatars";
 import { buy, KINDS, openRich } from "./bought-kinds";
+import { hastySaves, tapFast } from "./fast-taps";
 import {
   openLobby,
   openWardrobe,
@@ -8,7 +9,7 @@ import {
   skipTour,
   wearBought,
 } from "./helpers";
-import { asked, askedSoFar, netServer } from "./net-server";
+import { asked, askedSoFar, changedAt, netServer } from "./net-server";
 import { exposeAccount, shopServer } from "./shop-server";
 
 // How much one tap asks of the server, and what the player sees while it
@@ -22,6 +23,11 @@ const SKINS = ["voltkit-hon-viet", "voltkit-neon-arcade"];
 const QUIET = 2600;
 const quiet = (page: Page) => page.waitForTimeout(QUIET);
 const errors = (page: Page) => page.locator('#toast.show[data-kind="error"]');
+/** The Lobby asks for the day's gift again 30 s after no answer
+ *  (GIFT_RETRY_MS in lobby/hub.ts): on a slow runner, during the taps. */
+const LOBBY_RETRY = "GET /api/gift";
+const askedByTaps = async (page: Page, from: number) =>
+  (await asked(page, from)).filter((r) => r !== LOBBY_RETRY);
 const saves = async (page: Page, from: number) =>
   (await asked(page, from)).filter((r) => r.startsWith("POST"));
 
@@ -67,24 +73,22 @@ for (const old of [false, true])
     await lobby(page, { old });
     await openAvatars(page);
     const from = await askedSoFar(page);
-    // As fast as a thumb can: 40 taps on the tiles themselves.
-    await page.evaluate(
-      async (ids) => {
-        for (let i = 0; i < 40; i++) {
-          const id = ids[i % ids.length];
-          const tile = () =>
-            document.querySelector<HTMLButtonElement>(
-              `[data-profile-avatar="${id}"]`,
-            )!;
-          if (tile().disabled) throw new Error(`tap ${i}: the tile is locked`);
-          tile().click();
-          // On at the tap, before any answer.
-          if (tile().getAttribute("aria-pressed") !== "true")
-            throw new Error(`tap ${i}: the avatar isn't on yet`);
-          await new Promise((r) => setTimeout(r, 60));
-        }
-      },
+    // On the tiles themselves, each on at the tap, before any answer.
+    const tap = await page.evaluateHandle(() => (id: string) => {
+      const tile = () =>
+        document.querySelector<HTMLButtonElement>(
+          `[data-profile-avatar="${id}"]`,
+        )!;
+      if (tile().disabled) throw new Error("the tile is locked");
+      tile().click();
+      if (tile().getAttribute("aria-pressed") !== "true")
+        throw new Error("the avatar isn't on yet");
+    });
+    const taps = await tapFast(
+      page,
+      tap,
       library.map((a) => a.id),
+      40,
     );
     await quiet(page);
     await expect(page.locator(tile(library[1].id))).toHaveAttribute(
@@ -95,26 +99,46 @@ for (const old of [false, true])
       library[1].id,
     );
     await expect(errors(page)).toHaveCount(0);
-    // 2.4 s of tapping: one request on its way, one at the end. A 1.x
-    // server is told each piece by itself, and loaded from once after.
-    expect((await asked(page, from)).length).toBeLessThanOrEqual(old ? 12 : 3);
+    const all = await askedByTaps(page, from);
+    const saved = all.filter((r) => r.startsWith("POST"));
+    const loaded = all.filter((r) => r.startsWith("GET"));
+    const at = await changedAt(page, from);
+    if (old) {
+      // A 1.x server is asked once whether it knows /api/wear, then told each
+      // piece by itself, and loaded from once after.
+      expect(saved[0]).toBe("POST /api/wear");
+      expect(new Set(saved.slice(1))).toEqual(
+        new Set(["POST /api/account/avatar"]),
+      );
+      // (That question and the first piece are one save.)
+      expect(hastySaves(taps, [at[0], ...at.slice(2)])).toEqual([]);
+      expect(loaded).toEqual([...new Set(loaded)]);
+    } else {
+      expect(new Set(all)).toEqual(new Set(["POST /api/wear"]));
+      expect(hastySaves(taps, at)).toEqual([]);
+    }
   });
 
 test("40 fast taps on skins end on the last one", async ({ page }) => {
   await lobby(page);
   await openWardrobe(page);
   const from = await askedSoFar(page);
-  for (let i = 0; i < 40; i++) {
-    await wear(page, SKINS[i % 2]);
-    expect((await shown(page)).skin).toBe(SKINS[i % 2]);
-  }
+  const tap = await page.evaluateHandle(() => (skin: string) => {
+    const account = (window as any).__account;
+    void account.wardrobe.tap([
+      { kind: "skin", champion: "voltkit", skin, stage: 1 },
+    ]);
+    const on = account.economy.looks.voltkit?.skin;
+    if (on !== skin) throw new Error(`${on} shows, not ${skin}`);
+  });
+  const taps = await tapFast(page, tap, SKINS, 40);
   await quiet(page);
   expect(await worn(page)).toBe(SKINS[1]);
   expect((await shown(page)).busy).toBe(false);
   await expect(errors(page)).toHaveCount(0);
-  const all = await asked(page, from);
+  const all = await askedByTaps(page, from);
   expect(new Set(all)).toEqual(new Set(["POST /api/wear"]));
-  expect(all.length).toBeLessThanOrEqual(6);
+  expect(hastySaves(taps, await changedAt(page, from))).toEqual([]);
 });
 
 test("18 skins go on in one request", async ({ page }) => {
