@@ -200,9 +200,7 @@ function sleeve(
   return (
     // The shade the sleeve throws on the paw.
     line(shade, fabric.deep, 3.4, 0.4) +
-    (sewn === "under"
-      ? cloth
-      : outOfBodice(k, name, cloth, sewn, placeAt, outer)) +
+    (sewn === "under" ? cloth : outOfBodice(k, name, cloth, sewn, placeAt)) +
     edged(round(inked)) +
     ends
   );

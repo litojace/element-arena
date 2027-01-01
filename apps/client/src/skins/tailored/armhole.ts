@@ -137,29 +137,16 @@ export function armhole(
 
 /** Where a sleeve over its bodice begins to show, and is all there (0 to 1). */
 const COMES_OUT = { across: [0.12, 0.44], shoulder: [0.24, 0.42] } as const;
-/**
- * How far the line where a raised one shows is turned, so that its upper side,
- * which can lie past the bodice, is solid up to the neck, and its underside
- * comes out at the armpit (as the bare arm's, plush/raised-arm.ts).
- */
-const SLANTS = Math.PI / 5;
-/** Its cloth, coming softly out of the bodice's between two heights of the arm;
- *  `outer`: the way round to a raised one's upper side. */
+/** Its cloth, coming softly out of the bodice's between two heights of the arm. */
 export function outOfBodice(
   k: Kit,
   name: string,
   art: string,
   sewn: Exclude<Sewn, "under">,
   along: (t: number) => Pt,
-  outer: 1 | -1 = 1,
 ) {
-  const [from, to] = COMES_OUT[sewn].map(along),
-    turn = sewn === "shoulder" ? SLANTS * outer : 0,
-    [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-  return comingOut(k, `${name}root`, art, from, [
-    from[0] + dx * Math.cos(turn) - dy * Math.sin(turn),
-    from[1] + dx * Math.sin(turn) + dy * Math.cos(turn),
-  ]);
+  const [from, to] = COMES_OUT[sewn].map(along);
+  return comingOut(k, `${name}root`, art, from, to);
 }
 /** Runs a path on along more points, from where it stands. */
 export const along = (points: readonly Pt[]) =>

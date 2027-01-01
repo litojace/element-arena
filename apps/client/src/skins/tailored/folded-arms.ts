@@ -75,5 +75,5 @@ export const SUNBARA_ARMS: FoldedArms = {
     ],
     wrist: 0.6,
   },
-  raised: { front: [134, 124], side: [109, 127], size: 1.12, reach: 14 },
+  raised: { front: [134, 124], side: [109, 127], size: 1.12, reach: 19 },
 };

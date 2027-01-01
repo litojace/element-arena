@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FIGHTER_IDS, type CharacterId } from "../../packages/shared/src/index";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import type { ArmScene } from "./harness/raised-arms";
 
 /**
@@ -20,6 +21,14 @@ const CROSSED_BY: Partial<Record<CharacterId, string>> = {
 /** How much of what lies on the torso a raised arm may hide (rig units²): the
  *  fur's own shading. A cape's edge or a strap is ten and more. */
 const HIDES = 8;
+/** The costumes' sleeves have folds and seams of their own on the torso. */
+const HIDES_DRESSED = 6;
+/** Sunbara's sleeves are wide and long: theirs are all over its torso. */
+const WIDE_SLEEVES = new Set<CharacterId>(["sunbara"]);
+/** How much of a shoulder the background may show through (rig units²). */
+const THROUGH = 0.5;
+/** What is see-through beside a raised shoulder, and is no hole in it. */
+const GLOWS = /^(halcyra-|auralynx-|tidefin-nova-vanguard$)/;
 const SHEET = {
   cell: { width: 340, height: 330 },
   columns: 1,
@@ -44,14 +53,22 @@ async function measure(page: Page, scenes: ArmScene[]) {
       const arms = raisedArms(scenes, sheet);
       await arms.loaded;
       arms.draw();
-      return { ink: arms.inkAcross(), hidden: arms.hidden() };
+      return {
+        ink: arms.inkAcross(),
+        hidden: arms.hidden(),
+        through: arms.seeThrough(),
+      };
     },
     { scenes, sheet: SHEET },
   );
 }
-const scenesOf = (id: CharacterId, skin: ArmScene["skin"]) =>
+const scenesOf = (
+  id: CharacterId,
+  skin: ArmScene["skin"],
+  moves: readonly ArmScene["move"][] = MOVES,
+) =>
   VIEWS.flatMap((dir) =>
-    MOVES.map((move): ArmScene => ({ id, move, dir, skin, at: "highest" })),
+    moves.map((move): ArmScene => ({ id, move, dir, skin, at: "highest" })),
   );
 
 for (const id of FIGHTER_IDS)
@@ -67,6 +84,27 @@ for (const id of FIGHTER_IDS)
             .filter(([, dark]) => dark > INK)
             .map(([arm, dark]) => `${move} ${dir}: ink ${dark} across ${arm}`)),
       ...(hidden[i] > HIDES ? [`${move} ${dir}: hides ${hidden[i]}`] : []),
+    ]);
+    expect(wrong).toEqual([]);
+  });
+
+for (const id of FIGHTER_IDS)
+  test(`${id}: no costume is cut by a raised arm, or open at its shoulder`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    const scenes = Object.keys(SKIN_ART)
+        .filter((skin) => skin.startsWith(`${id}-`))
+        .flatMap((skin) => scenesOf(id, { skin, stage: 3 }, ["victory"])),
+      { hidden, through } = await measure(page, scenes);
+    // One that is cut belongs in skins/tailored/over-shoulders.ts.
+    const wrong = scenes.flatMap(({ dir, skin }, i) => [
+      ...(hidden[i] > HIDES_DRESSED && !WIDE_SLEEVES.has(id)
+        ? [`${skin!.skin} ${dir}: hides ${hidden[i]}`]
+        : []),
+      ...(through[i] > THROUGH && !GLOWS.test(skin!.skin!)
+        ? [`${skin!.skin} ${dir}: see-through ${through[i]}`]
+        : []),
     ]);
     expect(wrong).toEqual([]);
   });
