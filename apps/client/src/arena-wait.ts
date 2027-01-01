@@ -16,7 +16,10 @@
  *
  * Now the wait ends when nothing new has loaded for `ARENA_WAIT_MAX_MS`
  * (art that never loads must not hold a match for good), and at
- * `ARENA_WAIT_TOTAL_MAX_MS` whatever is still coming in.
+ * `ARENA_WAIT_TOTAL_MAX_MS` whatever is still coming in, but never before
+ * there is a court to stand on: that ends by itself, its pictures' download
+ * after PICTURE_TOTAL_MS at the latest (art/picture-download.ts; the ground is
+ * then its plain colors) and its painting when it stalls (GROUND_STALL_MS).
  */
 export const ARENA_WAIT_MAX_MS = 20_000;
 export const ARENA_WAIT_TOTAL_MAX_MS = 60_000;
@@ -40,9 +43,10 @@ export class ArenaWait {
    * Something is still to come: whether the loading screen still holds.
    * `mark` says how far the load is (any text that changes whenever
    * something more is in). Once it has let go it stays so until `done`:
-   * "I'm ready" never closes again under a finger.
+   * "I'm ready" never closes again under a finger. Without a `ground` it
+   * doesn't let go.
    */
-  holds(now: number, mark: string) {
+  holds(now: number, mark: string, ground = true) {
     if (!this.began) {
       this.began = this.moved = now;
       this.mark = mark;
@@ -51,8 +55,9 @@ export class ArenaWait {
       this.mark = mark;
     }
     if (
-      now - this.moved >= ARENA_WAIT_MAX_MS ||
-      now - this.began >= ARENA_WAIT_TOTAL_MAX_MS
+      ground &&
+      (now - this.moved >= ARENA_WAIT_MAX_MS ||
+        now - this.began >= ARENA_WAIT_TOTAL_MAX_MS)
     )
       this.over = true;
     return !this.over;

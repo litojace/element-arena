@@ -514,11 +514,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     return blocks.ensureBlocks.call(this, id, layout);
   }
-  /** Duels play on the painted courts; raids keep their own floors. */
   /**
-   * The ground a battle in this arena shows: its id (floorArena once on
-   * show), the court it is (a duel court, or the Coliseum under
-   * Grumblecrag's raid) and that court as laid out.
+   * The ground a battle in this arena shows: its id (floorArena once on show),
+   * the court it is (a duel court, or the Coliseum under Grumblecrag's raid;
+   * other raids keep their own floors) and that court as laid out.
    */
   groundOf(
     arena: ArenaId,
@@ -574,7 +573,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const world = kit.worldRound(shown);
     const look = spireCourt?.look;
     // A story court is a painting: its pictures load first (story/court/).
-    if (look && !kit.storyCourtLoaded(look)) return;
+    if (look && !kit.storyCourtLoaded(look)) return this.ground.waits();
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
@@ -582,7 +581,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       floorId,
       court ? (layout ?? ARENAS[court]) : undefined,
     );
-    const jobs: PaintJob[] = floorJob ? [floorJob] : [];
+    const jobs: PaintJob[] = kit.sheetJobs(shown, spire);
+    if (floorJob) jobs.push(floorJob);
     if (world && !this.raidWorld.shows(world)) jobs.push(world);
     if (standsOn && court)
       for (const kind of ["stands", "apron"] as const)
@@ -598,7 +598,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ? kit.waterJob(court, laid, layout ?? ARENAS[court])
         : undefined;
     if (water) jobs.push(water);
-    if (!this.ground.ready(jobs)) return;
+    if (!this.ground.ready(jobs, kit.groundFrom(shown, spire))) return;
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;
@@ -677,7 +677,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       img.setVisible(standsOn && cid === court);
     if (standsOn && court && !this.courtSurrounds.has(court)) {
       // Plain and mostly off screen: baked at half density.
-      const r = kit.SURROUND_RECT,
+      const r = kit.surroundRect(court),
         d = kit.SURROUND_DENSITY,
         key = `court-surround-${court}`;
       // Only round the court, never under its own pictures (a phone's
@@ -685,7 +685,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // as cropped strips.
       this.courtSurrounds.set(
         court,
-        kit.SURROUND_STRIPS.map((s) =>
+        kit.surroundStrips(r).map((s) =>
           this.add
             .image(r.x, r.y, key)
             .setOrigin(0)
@@ -699,8 +699,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       for (const img of imgs) img.setVisible(standsOn && cid === court);
     this.courtWater?.show(water?.water, water ? kit.paintJobKey(water) : "");
 
-    if (this.courtRaid)
-      this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
+    if (this.courtRaid) this.pillarRig ??= kit.raisePillars(this, fighterDepth);
     this.pillarRig?.setVisible(this.courtRaid);
     // Which ground shows, on the game's frame: the visual tests wait for it
     // (helpers.ts pushUntilBattle), and the inspector shows it.
