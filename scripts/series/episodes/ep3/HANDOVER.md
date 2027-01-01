@@ -58,6 +58,10 @@ Drawn since, all in `proofs/pictures/`:
   `docs/series/story-room/episode-2-what-they-hear.md` on
   `claude/series-story-room`. The story room and the composer check the drafts
   against it.
+- **Sounds we already have come first** (the owner, through the story room): use
+  the music and sounds already bought; new ones only if a scene really needs
+  them. Whatever costs money or credits is asked of the owner first, through the
+  LEAD.
 - **Clips for the owner go only through the LEAD.** An answer that comes to this
   session goes to the LEAD in its exact words.
 - **Which shot takes which model** of the Blender desk
