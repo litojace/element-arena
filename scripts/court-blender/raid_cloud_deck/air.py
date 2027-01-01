@@ -57,13 +57,13 @@ def sunk(layer):
 
 def touched(layer, img, cloud):
     """Where things press into the clouds: their shade, the lit lip in front of
-    the dent, and the lamp's warm light beside the stool."""
+    the dent, and the lamp's warm round under and beside the stool."""
     low = -plan.CLOUD_TOP
     for x, y in plan.SLIPPERS:
         img = mix(img, rgb(AIR.sea[2]), 0.55 * cloud * pool(layer, x + 4, y + low + 50, 60, 18))
         img = mix(img, rgb(DENT), 0.85 * cloud * pool(layer, x + 6, y + low + 8, 54, 46))
     x, y = plan.STOOL
-    img = mix(img, rgb(LAMP), 0.66 * cloud * pool(layer, x - 14, y + low + 16, 150, 84))
+    img = mix(img, rgb(LAMP), 0.70 * cloud * pool(layer, x - 4, y + low + 10, 128, 88))
     img = mix(img, rgb(DENT), 0.50 * cloud * pool(layer, x + 14, y + low + 24, 78, 30))
     for side in (-58, 58):
         img = mix(img, rgb(DENT), 0.80 * cloud * pool(layer, x + side + 3, y + 24 + 112, 24, 11))
