@@ -18,12 +18,12 @@ const R = 11,
   TOP = -2.6,
   SKY = 7.6,
   SHADOW = 14.5;
-/** How far it reaches from its middle (px), its shadow aside. */
-export const STAND_REACH = {
-  side: R + 0.5,
-  up: R * FLAT - TOP + 0.5,
-  down: R * FLAT + 0.5,
-};
+/** The room it takes round its middle (px), its shadow aside: round, so its
+ * corners are free. */
+export const STAND_BOXES = [
+  { x0: -11.5, x1: 11.5, y0: TOP - 5.4, y1: 5.4 },
+  { x0: -8, x1: 8, y0: TOP - 7.5, y1: 7.5 },
+] as const;
 
 const night = disc(0, TOP, SKY, SKY * FLAT);
 export const NOTE_STAND: readonly Part[] = [

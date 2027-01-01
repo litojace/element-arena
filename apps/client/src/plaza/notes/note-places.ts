@@ -8,8 +8,9 @@ import {
   type KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
 import { waterOf } from "../plaza-fountain-art";
-import { NOTE_REACH } from "./note-mark";
-import { STAND_REACH } from "./note-stand";
+import type { CoverRect } from "../plaza-hud-cover";
+import { NOTE_BOXES } from "./note-mark";
+import { STAND_BOXES } from "./note-stand";
 
 export type Basin = {
   x: number;
@@ -25,7 +26,7 @@ export type Basin = {
  * and TI, so far along that no note's star touches the foot of the one
  * beside it, which stands higher up the screen.
  */
-const ENDS = { do: 0.02, next: 0.7 };
+const ENDS = { do: 0.02, next: 0.74 };
 
 /** `n` angles along an ellipse from `from` to `to`, the same walk apart. */
 export function evenAngles(
@@ -179,18 +180,27 @@ const JETS = { across: 0.88, near: 0.74, tip: Math.cos(0.12) };
 /** How far a note and its name reach under its head's middle, and its star
  * over it (px). */
 export const NOTE_FOOT = 27;
-export const NOTE_HEAD = NOTE_REACH.up;
-/** A note's shape in boxes, round its head's middle: left, right and top. Its
- * head, its flag and star, its name; on the rim, the foot it stands on. */
-const HEAD_BOX = { from: -NOTE_REACH.left, to: 12.2, top: -12.2 },
-  FLAG_BOX = { from: 5.6, to: NOTE_REACH.right, top: -NOTE_HEAD },
-  NAME = { from: -17, to: 17 },
-  STAND_BOX = {
-    from: -STAND_REACH.side,
-    to: STAND_REACH.side,
-    top: RIM_HEAD - STAND_REACH.up,
-  };
-const RIM_BOXES = [HEAD_BOX, FLAG_BOX, STAND_BOX];
+export const NOTE_HEAD = -Math.min(...NOTE_BOXES.map((b) => b.y0));
+/** …and to each side: its head or its name, its flag. */
+const SIDES = { left: 17, right: Math.max(...NOTE_BOXES.map((b) => b.x1)) };
+
+/** The room a ringing note takes on the rim, through all its bob: itself,
+ * its stand and its name. */
+export function rimBoxes(F: Basin, id: KeeperNoteId): CoverRect[] {
+  const { x, y } = notePlace(F, id, RIM),
+    head = y - RIM_HEAD - RIM_FLOAT.up,
+    at = (b: Readonly<CoverRect>, middle: number, bob = 0) => ({
+      x0: x + b.x0,
+      x1: x + b.x1,
+      y0: middle + b.y0 - bob,
+      y1: middle + b.y1 + bob,
+    });
+  return [
+    ...NOTE_BOXES.map((b) => at(b, head, RIM_FLOAT.bob)),
+    ...STAND_BOXES.map((b) => at(b, y)),
+    rimNameBox(F, id),
+  ];
+}
 /** How far a jet's crest swings to each side, at most. */
 const SWING = 5;
 
@@ -198,25 +208,13 @@ const SWING = 5;
  * lie on none of the rim's notes. */
 export function rimClear(F: Basin, id: KeeperNoteId) {
   const jet = jetPlace(F, id),
-    from = Math.min(HEAD_BOX.from, NAME.from) - SWING,
-    to = Math.max(FLAG_BOX.to, NAME.to) + SWING;
+    from = jet.x - SIDES.left - SWING,
+    to = jet.x + SIDES.right + SWING;
   return Math.max(
     0,
-    ...NOTE_IDS.flatMap((other) => {
-      const at = notePlace(F, other, RIM),
-        middle = at.y - RIM_HEAD - RIM_FLOAT.up - RIM_FLOAT.bob,
-        name = rimNameBox(F, other);
-      return [
-        ...RIM_BOXES.map((b) => ({
-          from: at.x + b.from,
-          to: at.x + b.to,
-          top: middle + b.top,
-        })),
-        { from: name.x0, to: name.x1, top: name.y0 },
-      ]
-        .filter((b) => b.from < jet.x + to && b.to > jet.x + from)
-        .map((b) => jet.y - b.top);
-    }),
+    ...NOTE_IDS.flatMap((other) => rimBoxes(F, other))
+      .filter((b) => b.x0 < to && b.x1 > from)
+      .map((b) => jet.y - b.y0),
   );
 }
 

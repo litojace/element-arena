@@ -16,8 +16,14 @@ import { disc, partsMarkup, type Part } from "./picture-parts";
 const BALL = 11.6,
   STEM = { x: 10, foot: -3, top: -26 },
   STAR = { y: -27, r: 4.2 };
-/** How far its ink reaches from the ball's middle (px). */
-export const NOTE_REACH = { left: 12.2, right: 20.2, up: 31.6, down: 12.2 };
+/** The room its ink takes, in boxes round the ball's middle (px): the ball,
+ * the stem with its star, and the flag, which leans out as it comes down. */
+export const NOTE_BOXES = [
+  { x0: -12.2, x1: 12.2, y0: -12.2, y1: 12.2 },
+  { x0: 5.6, x1: 14.6, y0: -31.6, y1: 0 },
+  { x0: 10, x1: 15.4, y0: -22, y1: -5 },
+  { x0: 14.4, x1: 18.4, y0: -18.8, y1: -5 },
+] as const;
 
 /** The element's picture was drawn for a ball this large. */
 const MAGIC = BALL / 15.4;
@@ -37,7 +43,7 @@ const at = (x: number, y: number) => `${BALL * x} ${BALL * y}`;
 const ball = disc(0, 0, BALL),
   stem = `M${STEM.x} ${STEM.foot}V${STEM.top}`,
   /** It swells from the stem's top, curls in and ends in a point. */
-  flag = `M10 -26C11.4 -20 21.6 -18 19 -6C18.6 -12.6 14 -14.6 10 -15.4Z`,
+  flag = `M10 -26C11.4 -20 19.6 -18 17.2 -6C16.8 -12.6 13.4 -14.6 10 -15.4Z`,
   star = `M0 -1L.26 -.26L1 0L.26 .26L0 1L-.26 .26L-1 0L-.26 -.26Z`,
   starAt = { x: STEM.x, y: STAR.y, size: STAR.r },
   /** The light along the ball's upper left, and back from under it. */
@@ -75,7 +81,7 @@ export function litNote(id: KeeperNoteId): Part[] {
       width: 1.1,
     },
     {
-      d: "M11 -21.6C13 -18 18.4 -17 18.2 -12",
+      d: "M11 -21.6C12.8 -18 16.8 -17 16.5 -12",
       ink: "#fff",
       width: 0.9,
       alpha: 0.8,
@@ -159,7 +165,7 @@ export function mistyNote(id: KeeperNoteId): Part[] {
 }
 
 /** A cream edge round all of it, laid first: it reads on any floor or panel. */
-export const noteEdge = (width = 4.4): Part[] => [
+export const noteEdge = (width = 2.8): Part[] => [
   ...[ball, flag].map((d) => ({ d, fill: PAPER, ink: PAPER, width })),
   { d: stem, ink: PAPER, width: width + 2 },
   { d: star, at: starAt, fill: PAPER, ink: PAPER, width: width / STAR.r },
@@ -167,4 +173,4 @@ export const noteEdge = (width = 4.4): Part[] => [
 
 /** The ringing note as markup, in its cream edge. */
 export const noteMarkSvg = (id: KeeperNoteId) =>
-  `<svg viewBox="-15 -35 39 50" aria-hidden="true">${partsMarkup([...noteEdge(), ...litNote(id)])}</svg>`;
+  `<svg viewBox="-15 -34.5 35.5 49.5" aria-hidden="true">${partsMarkup([...noteEdge(), ...litNote(id)])}</svg>`;
