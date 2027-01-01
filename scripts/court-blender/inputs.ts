@@ -42,16 +42,28 @@ const hashWith = ({ layout }: Model, files: string[]) =>
     .update(JSON.stringify(layout))
     .digest("hex");
 
+/** What renders the clouds of a model that has some (sky_clouds.py). */
+const cloudFiles = (model: Model) => {
+  const list = own(model, ["clouds.py"]);
+  return list.length ? [pathOf("sky_clouds.py"), ...list] : [];
+};
+
 /** Every script a model's pictures are made by. */
 export const modelFiles = (model: Model) =>
   reached([
     ...["render.py", "paint_court.py", "cut.py"].map(pathOf),
+    ...cloudFiles(model),
     ...own(model, []),
   ]);
 export const modelHash = (model: Model) => hashWith(model, modelFiles(model));
 /** What its renders are made from: not what paints over them. */
 export const renderHash = (model: Model) =>
   hashWith(model, reached([pathOf("render.py"), ...own(model, ["court.py"])]));
+/** What its clouds are made from, or nothing for a model with none. */
+export const cloudHash = (model: Model) => {
+  const files = cloudFiles(model);
+  return files.length ? hashWith(model, reached(files)) : undefined;
+};
 
 /** The hash each model's pictures were made with. */
 export const HASHES = PAINTED_DIR + "modeled.json";

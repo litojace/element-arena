@@ -1,9 +1,12 @@
 """How the coliseum is painted over: warm light, a thin pen, and evening haze
 that takes the plain and each range of mountains a little more than the last."""
+from dataclasses import replace
+
 import courtkit  # noqa: F401
+import fog_brush
 import numpy as np
 from kinds import GROUND, SOFT
-from noise import fbm, mix, rgb, smooth
+from noise import mix, rgb, smooth
 from paint import Air
 
 AIR = Air(haze="#f3d9bb", near=0, far=1, least=0, most=0, lift="#0a0400", warm="#fff3df",
@@ -14,15 +17,23 @@ PLAIN = (-60.0, -262.0)
 RANGES = 0.26, 0.74
 SKY_LOW, SKY_HIGH = "#f8e4c6", "#bcd3dc"
 GRAIN = 0.035
+# The day's clouds (docs/scenery-style.md): shade, half tone, light.
+CLOUDED = replace(AIR, sea=("#b7b7d4", "#f0e8e8", "#fffbf2"))
+
+
+def clouded(layer, sky):
+    """The sky with its clouds of fog (clouds.py). The floor's own picture
+    shows no sky."""
+    if layer.meta["part"] != "around":
+        return sky
+    fogged = fog_brush.read(layer, layer.meta["clouds"], None)
+    return fogged.over(CLOUDED, sky, np.ones(layer.shape, np.float32))[0]
 
 
 def air(layer, img):
     rows = np.broadcast_to(layer.rows(), layer.shape)
     sky = mix(rgb(SKY_LOW), rgb(SKY_HIGH), smooth(-235, -430, rows + (layer.cloudy(170, 7, 4) - 0.5) * 110))
-    # Long low banks, four times as wide as they are high.
-    high, wide = (n / layer.scale for n in layer.shape)
-    cloud = smooth(0.50, 0.66, fbm(layer.shape, (high / 45, wide / 180), 9, 4)) * smooth(-262, -310, rows)
-    sky = mix(sky, rgb("#fff4e2"), 0.7 * cloud)
+    sky = clouded(layer, sky)
     veil = np.where(layer.kind == GROUND, smooth(*PLAIN, rows), 0).astype(np.float32)
     hills = layer.kind == SOFT
     if hills.any():
