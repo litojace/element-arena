@@ -27,7 +27,7 @@ const RULES: {
     act: { x: 0.68, y: 0.975, h: 46, mood: "happy", pose: ACTS.stomp },
     ipad: { x: 0.665, h: 29 },
     tag: { x: 0.68, y: 0.44, rot: -5 },
-    ipadTag: { x: 0.7, y: 0.5 },
+    ipadTag: { x: 0.7, y: 0.48 },
   },
   {
     name: WORDS["weekly.rule.zoomies.name"],
@@ -43,7 +43,7 @@ const RULES: {
     },
     ipad: { x: 0.885, h: 22, air: 6 },
     tag: { x: 0.885, y: 0.47, rot: 5 },
-    ipadTag: { x: 0.885, y: 0.62 },
+    ipadTag: { x: 0.897, y: 0.59 },
   },
 ];
 

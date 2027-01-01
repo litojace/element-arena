@@ -1,13 +1,9 @@
 /** The real screens behind the proposed shots (proposals.ts). */
 import { expect } from "@playwright/test";
-import {
-  openHub,
-  openRaidHall,
-  settle,
-} from "../../tests/visual/helpers";
+import { openHub, openRaidHall, settle } from "../../tests/visual/helpers";
 import { phone, type Scene } from "./scenes";
 
-/** The Spire's weekly challenge, a week of Zoomies to come and three floors done. */
+/** The Spire's weekly challenge, a week of Snack Attack with three floors done. */
 export const weekly: Scene = {
   name: "weekly",
   caption: "",
