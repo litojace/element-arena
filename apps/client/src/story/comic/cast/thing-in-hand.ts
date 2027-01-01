@@ -62,9 +62,7 @@ export const withThing =
       .setSize(picture.width, picture.height)
       // One that grows does it from its foot, the picture's lower left.
       .setOrigin(thing.grows ? 0 : 0.5, thing.grows ? 1 : 0.5)
-      .setDepth(
-        depth + (thing.tucked || thing.behind ? BEHIND_FIGURE : OVER_FIGURE),
-      );
+      .setDepth(depth + (thing.tucked ? BEHIND_FIGURE : OVER_FIGURE));
     if (thing.clings) image.setBlendMode(SOURCE_ATOP);
     const full = {
       image: picture,

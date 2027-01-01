@@ -80,10 +80,13 @@ the fifth picture the wrong note comes where its "WHITE" would, and takes the
 meadow with it: nothing is heard until you walk off, and then the bird is
 back. Keep that silence empty.
 
-**Your snack is seen from behind**, where a hand is hidden for most of the 18:
-the stick is drawn behind you (`behind`), so it comes out past your head with
-the bundle on its end, and swings with your steps (`swings`, in
-`comic/cast/thing-in-hand.ts`). Look at all 18 after moving it.
+**Your snack is seen from behind**, so it is nearer than you: the stick lies
+over your head's side, gills and ears too, from the shoulder out to the bundle,
+and swings with your steps (`swings`, in `comic/cast/thing-in-hand.ts`). You go
+through the gate without touching either post: its leaf stands open past a
+right angle (`ajar` in `scripts/comic-blender/sheep_road/mid.py`), or it would
+stand nearer than you and be drawn under you. Look at all 18 after moving any
+of it.
 
 **Only buttons answer** (owner, 31 Dec: "chỉ bấm nút được thôi"). A tap on
 the film does nothing. Skip, held until its ring is full (`hold-skip.ts`, the

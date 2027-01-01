@@ -129,8 +129,6 @@ export interface ThingInHand {
   points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
-  /** Behind all of it: what it carries before it, seen from its back. */
-  behind?: true;
   /** It swings as its figure walks, a step each way: this many degrees to
    *  each side, about this point (as `x` and `up`), a step every `every` ms. */
   swings?: { degrees: number; about: { x: number; up: number }; every: number };

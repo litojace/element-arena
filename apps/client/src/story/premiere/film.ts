@@ -447,15 +447,15 @@ const SUSPECT: ComicPanel = {
  *  smaller and smaller, to the mountains chapter 1 begins under. */
 const LEAVES_AT = 800,
   STEP_MS = 430;
-/** Your snack on a stick over your shoulder: seen from behind, you hold it
- *  before you, whoever you are, and the bundle hangs out past your head. */
+/** Your snack on a stick over your shoulder. Seen from behind it is nearer
+ *  than you, so it lies over your head's side, whatever grows there; its butt
+ *  goes over the shoulder, and the bundle hangs out past your head. */
 const SNACK: ComicActor["has"] = {
   picture: "snack-on-stick",
-  x: 38,
-  up: 24,
-  width: 64,
-  behind: true,
-  swings: { degrees: 2.6, about: { x: 8, up: 4 }, every: STEP_MS },
+  x: 35,
+  up: 19,
+  width: 50,
+  swings: { degrees: 2.6, about: { x: 11, up: 4 }, every: STEP_MS },
 };
 const OFF_YOU_GO: ComicPanel = {
   backdrop: "sheep-road",
@@ -493,10 +493,10 @@ const OFF_YOU_GO: ComicPanel = {
       goesFar: {
         at: LEAVES_AT,
         ms: 5000 + DRIFT_ON - LEAVES_AT,
-        to: { x: 49.5, bottom: 31.5 },
+        to: { x: 50.5, bottom: 31.5 },
         eye: 44,
       },
-      spot: { x: 51.5, bottom: 7, height: 44 },
+      spot: { x: 49, bottom: 7, height: 44 },
     },
   ],
   caption: "storyintro.film.off",
