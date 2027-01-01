@@ -17,7 +17,7 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 from scipy.interpolate import PchipInterpolator  # noqa: E402
 
-from shallows_water import breaker, brush, ground, stage  # noqa: E402
+from shallows_water import breaker, brush, footing, ground, stage  # noqa: E402
 from shallows_water.drawings import WATERS  # noqa: E402
 
 F = np.float32
@@ -28,6 +28,9 @@ TILE = 32  # px; a drawing is kept as the tiles that hold any of it, so the air 
 MARGIN = 4  # px of what lies over and under a tile, kept with it: WebP smears colour across a tile's edge into whatever the sheet has there
 PITCH = TILE + 2 * MARGIN  # from one row of tiles to the next
 SEEN = 3 / 255  # paler than this is nothing
+# The pictures of the ground: who paints each, and its first row.
+STRIPS = {**{name: (paint, ground.ROWS[0]) for name, paint in ground.PAINTED.items()},
+          "swell_foot": (footing.swell, footing.SWELL[1][0]), "puddle": (footing.puddle, footing.PUDDLE[1][0])}
 STEP = 60  # ms from one written place of a strip to the next
 
 
@@ -77,12 +80,13 @@ def laid(tiles):
 
 
 def way_of(strip):
-    """Where a strip is and how much of it shows, [ms, left, share] every
-    STEP ms, its speed never jumping."""
-    at, left, share = np.array(strip.way, float).T
-    moments = np.append(np.arange(at[0], at[-1], STEP), at[-1])
-    return [[round(float(t)), round(float(x), 1), round(float(k), 3)]
-            for t, x, k in zip(moments, PchipInterpolator(at, left)(moments), np.interp(moments, at, share))]
+    """Where a strip is, how much of it shows and how wide it has spread,
+    [ms, left, share, spread] every STEP ms, its speed never jumping."""
+    at, left, share, spread = np.array([(*w, 1)[:4] for w in strip.way], float).T
+    # (Where a loop begins again is a moment of its own.)
+    moments = np.unique([*np.arange(at[0], at[-1], STEP), at[-1], *([] if strip.loops_from is None else [strip.loops_from])])
+    return [[round(float(t)), round(float(x), 1), round(float(k), 3), round(float(w), 3)]
+            for t, x, k, w in zip(moments, PchipInterpolator(at, left)(moments), np.interp(moments, at, share), PchipInterpolator(at, spread)(moments))]
 
 
 def strips(all_, scale, first_row):
@@ -90,11 +94,12 @@ def strips(all_, scale, first_row):
     first at `first_row` of the sheet."""
     pictures, notes = [np.zeros((0, WIDE, 4), F)], []
     for strip in all_:
-        picture = ground.PAINTED[strip.name](scale)
+        paint, top = STRIPS[strip.name]
+        picture = paint(scale)
         h, w = picture.shape[:2]
         whole = np.zeros((h + 2 * MARGIN, WIDE, 4), F)
         whole[MARGIN:MARGIN + h, :w] = picture
-        notes.append(dict(sy=first_row + sum(map(len, pictures)) + MARGIN, w=w, h=h, scale=scale, top=ground.ROWS[0], way=way_of(strip)))
+        notes.append(dict(sy=first_row + sum(map(len, pictures)) + MARGIN, w=w, h=h, scale=scale, top=top, loopsFrom=strip.loops_from, way=way_of(strip)))
         pictures.append(whole)
     return np.concatenate(pictures), notes
 

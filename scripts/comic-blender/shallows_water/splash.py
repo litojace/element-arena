@@ -94,8 +94,9 @@ def body(at, speed, size, tone):
     return whole, white, low
 
 
-def sheets(thrown, t, place):
-    """The water thrown up as one body, torn where it runs thin."""
+def sheets(thrown, t, place, ground=-np.inf):
+    """The water thrown up as one body, torn where it runs thin. `ground`: how
+    high the ground is that it stands on, if none of it may sink in."""
     at, speed, size, tone = thrown.when(t)
     if len(at) < 30:
         return
@@ -108,6 +109,7 @@ def sheets(thrown, t, place):
     thick = read(whole, 1.5)
     white = read(white, 1.5) / np.maximum(thick, 1e-3)
     p = p * CELL + low
+    p[:, 2] = np.maximum(p[:, 2], ground)
     x, y = place(p[:, 0], p[:, 1])
     thin = blend(rgb(BODY), rgb(THIN), smooth(0.0, 1.2, p[:, 2]))
     col = blend(thin, rgb(WHITE), np.clip(0.30 + smooth(0.22, 0.60, white) * 0.75, 0, 1))

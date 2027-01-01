@@ -64,8 +64,8 @@ const BACK_ALREADY: ComicActor = {
 const RIDE_IN = 26;
 const RIDERS: ComicActor[] = (
   [
-    ["tidefin", 74.5, 61],
-    ["mossloth", 84.5, 53],
+    ["tidefin", 75.5, 52],
+    ["mossloth", 86.7, 43],
   ] as const
 ).map(([who, x, bottom]) => ({
   who,
@@ -77,7 +77,7 @@ const RIDERS: ComicActor[] = (
   comes: { at: 2000, ms: 500 },
   begins: { x: RIDE_IN },
   legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],
-  spot: { x, bottom, height: 24 },
+  spot: { x, bottom, height: 27 },
 }));
 
 export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
@@ -334,7 +334,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         props: [pearlsAt(55.5)],
         waters: [
           swellAt(
-            { x: 83, bottom: 33, size: 0.7 },
+            // (Nearer than the posts, whose feet are on row 25: it hides them.)
+            { x: 85, bottom: 21, size: 0.78 },
             {
               lands: 2000,
               front: true,

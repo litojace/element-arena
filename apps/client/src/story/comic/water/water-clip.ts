@@ -47,9 +47,12 @@ export interface WaterStrip {
   w: number;
   h: number;
   scale: number;
-  /** Its upper edge, and its way: [ms, its left end, how much of it shows]. */
+  /** Its upper edge, and its way: [ms, its left end, how much of it shows,
+   *  how wide it has spread from its middle]. */
   top: number;
-  way: readonly (readonly [number, number, number])[];
+  way: readonly (readonly [number, number, number, number])[];
+  /** At the end of its way it is as it was then, and goes on, for ever. */
+  loopsFrom: number | null;
 }
 
 export interface WaterMap {
@@ -74,10 +77,12 @@ export function spanOfClip({ drawings, until, loopsFrom }: WaterClip) {
   return { from: drawings[0].at, to };
 }
 
-/** When a strip sets out and when it stops. */
-export function spanOfStrip({ way }: WaterStrip) {
-  return { from: way[0][0], to: way.at(-1)![0] };
+/** When a strip sets out and when it stops: never, if it loops. */
+export function spanOfStrip({ way, loopsFrom }: WaterStrip) {
+  return { from: way[0][0], to: loopsFrom === null ? endOf(way) : Infinity };
 }
+
+const endOf = (way: WaterStrip["way"]) => way.at(-1)![0];
 
 /** When the first of a water begins and the last ends. */
 export function spanOf({ clips, ground }: WaterMap) {
@@ -91,17 +96,20 @@ export function spanOf({ clips, ground }: WaterMap) {
 const between = (from: number, to: number, on: number) =>
   from + on * (to - from);
 
-/** Where a strip's left end is at `ms`, and how much of it shows. */
-export function stripAt({ way }: WaterStrip, ms: number) {
+/** Where a strip's left end is at a moment, how much of it shows and how wide
+ *  it has spread. */
+export function stripAt({ way, loopsFrom }: WaterStrip, played: number) {
+  const ms = inFirstRound({ until: endOf(way), loopsFrom }, played);
   const after = way.findIndex(([at]) => at > ms);
-  if (after === 0) return { left: way[0][1], share: 0 };
-  const [at, left, share] = way[(after < 0 ? way.length : after) - 1];
-  if (after < 0) return { left, share };
-  const [nextAt, nextLeft, nextShare] = way[after];
+  if (after === 0) return { left: way[0][1], share: 0, spread: way[0][3] };
+  const [at, left, share, spread] = way[(after < 0 ? way.length : after) - 1];
+  if (after < 0) return { left, share, spread };
+  const [nextAt, nextLeft, nextShare, nextSpread] = way[after];
   const on = (ms - at) / (nextAt - at);
   return {
     left: between(left, nextLeft, on),
     share: between(share, nextShare, on),
+    spread: between(spread, nextSpread, on),
   };
 }
 
@@ -114,8 +122,11 @@ export interface WaterMoment {
   melted: number;
 }
 
-/** The moment of its first round a looping clip is at again at `ms`. */
-function inFirstRound({ until, loopsFrom }: WaterClip, ms: number) {
+/** The moment of its first round that what loops is at again at `ms`. */
+function inFirstRound(
+  { until, loopsFrom }: Pick<WaterClip, "until" | "loopsFrom">,
+  ms: number,
+) {
   if (loopsFrom === null || until === null || ms < until) return ms;
   return loopsFrom + ((ms - loopsFrom) % (until - loopsFrom));
 }

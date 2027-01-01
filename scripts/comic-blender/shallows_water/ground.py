@@ -62,11 +62,16 @@ def toward_sea(r):
     return smooth(SEA + 14, SEA, r)
 
 
-def foam_line(u, r, deep, wide):
-    """The white edge, ragged. (Seen so flat, its front is wide by itself.)"""
+def foam_edge(u, r, deep, thick):
+    """A white edge so many rows thick, ragged."""
     rag = wn.at(u / 5, r, 4.5, 821, 3) - 0.5
+    return smooth(-0.6, 0.8, deep) * smooth(thick + 2.2, thick - 1.2, deep + rag * 7)
+
+
+def foam_line(u, r, deep, wide):
+    """The sheet's own. (Seen so flat, its front is wide by itself.)"""
     thick = wide * (1 + 0.5 * smooth(900, 500, u) * smooth(200, 450, u)) * (1 - 0.45 * smooth(450, 250, u)) * (0.45 + 1.1 * wn.at(u, u * 0, 70, 822, 2))
-    return smooth(-0.6, 0.8, deep) * smooth(thick + 2.2, thick - 1.2, deep + rag * 7) * (1 - toward_sea(r))
+    return foam_edge(u, r, deep, thick) * (1 - toward_sea(r))
 
 
 def lace(u, r, deep):
@@ -77,19 +82,25 @@ def lace(u, r, deep):
     return threads * smooth(2, 7, deep) * smooth(46, 12, deep) * smooth(0.30, 0.62, wn.at(u / 4, r, 30, 833, 2))
 
 
-def sheet(scale):
-    """Thin clear water: the sand shows at its edge, the sea's colour behind."""
-    u, r = grid(scale)
-    deep = inside(u, r)
-    body = smooth(0, 30, deep) * (0.35 + 0.65 * smooth(60, 700, u))
+def thin_water(u, r, deep, body, white):
+    """Clear water lying thin: what is under it shows at its edge, the sea's
+    colour where there is more of it (`body`), foam where it is `white`. Its
+    colour, and how much it hides."""
     streak = wn.at(u / 13, r, 4.2, 841, 3)
     col = mix(rgb(CLEAR), rgb(BODY), body)
     col = mix(col, rgb(SKY), smooth(0.60, 0.72, streak) * 0.75)
     col = mix(col, rgb(UNDER), smooth(0.38, 0.26, streak) * 0.22 * body)
     hides = smooth(-0.3, 1.6, deep) * (0.34 + 0.52 * body + 0.10 * smooth(0.60, 0.72, streak))
+    return mix(col, rgb(WHITE), white), np.maximum(hides, white * 0.97)
+
+
+def sheet(scale):
+    """What runs up the sand."""
+    u, r = grid(scale)
+    deep = inside(u, r)
+    body = smooth(0, 30, deep) * (0.35 + 0.65 * smooth(60, 700, u))
     white = np.maximum(foam_line(u, r, deep, 3.4), lace(u, r, deep) * 0.85)
-    col = mix(col, rgb(WHITE), white)
-    hides = np.maximum(hides, white * 0.97)
+    col, hides = thin_water(u, r, deep, body, white)
     # the edge's own small shade on the sand before it
     shade = smooth(-2.6, -0.6, deep) * smooth(0.6, -0.4, deep) * (r > TIP) * smooth(350, 550, u) * 0.30
     col = np.where((shade > hides)[..., None], rgb("#5c4526"), col)

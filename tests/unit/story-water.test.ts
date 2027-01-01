@@ -275,4 +275,25 @@ describe("the comics' moving water", () => {
     const comes = king.comes as { at: number; ms: number };
     expect(Math.abs(full - (comes.at + comes.ms / 2))).toBeLessThan(120);
   });
+
+  it("gives what stands or falls ground to stand on, as long as it is there", () => {
+    const lies = (water: string, ms: number) =>
+      Math.max(...mapOf(water).ground.map((s) => stripAt(s, ms).share));
+    // A swell stands in thin water for as long as it stands; its end is its
+    // beginning again.
+    const [foot] = mapOf("shallows-swell").ground;
+    for (const ms of [0, 700, 1599, 1601, 30_000])
+      expect(lies("shallows-swell", ms), `swell, ${ms} ms`).toBe(1);
+    expect(spanOfStrip(foot).to).toBe(Infinity);
+    expect(stripAt(foot, 1600 * 5 + 400)).toEqual(stripAt(foot, 400));
+    // A splash comes down in a puddle, which drains after its last drop.
+    const [splash] = mapOf("shallows-fountain").clips;
+    for (const { at } of splash.drawings.filter((d) => d.at >= 480))
+      expect(lies("shallows-fountain", at), `splash, ${at} ms`).toBeGreaterThan(
+        0.85,
+      );
+    const [puddle] = mapOf("shallows-fountain").ground;
+    expect(spanOfStrip(puddle).to).toBeGreaterThan(splash.until!);
+    expect(stripAt(puddle, 1e6).share).toBe(0);
+  });
 });

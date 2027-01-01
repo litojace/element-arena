@@ -16,9 +16,11 @@ export interface SwellSpot {
   size: number;
 }
 
-/** How high the ice's picture is at size 1, percent of the panel: 440 of the
- *  picture's 900 units (scripts/comic-blender/shallows_ice/model.py TALL). */
+/** How far the ice's picture goes up and down from the swell's spot at size
+ *  1, percent of the panel (900 units): TALL and UNDER in
+ *  scripts/comic-blender/shallows_ice/model.py. */
 const ICE_TALL = (100 * 440) / 900;
+const ICE_UNDER = (100 * 50) / 900;
 
 /** The swell, at its full height at `lands` ms. */
 export const swellAt = (
@@ -29,7 +31,11 @@ export const swellAt = (
 /** The ice it leaves where it stood. */
 export const iceAt = ({ x, bottom, size }: SwellSpot): PictureProp => ({
   picture: "shallows-slide",
-  spot: { x, bottom, height: ICE_TALL * size },
+  spot: {
+    x,
+    bottom: bottom - ICE_UNDER * size,
+    height: (ICE_TALL + ICE_UNDER) * size,
+  },
 });
 
 /** Water that shoots up in front of all from `at` ms on, stands full for a

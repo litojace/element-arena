@@ -259,7 +259,7 @@ slides (`ComicPanel.waters`, `story/comic/water/`). Chapter 2 has four:
   (`layer: "far"`).
 
 `chapters/chapter-2-waters.ts` places them. One sheet serves several panels: a
-water has its own spot and `size`, may be `mirrored` or stand in `front`, and
+water has its own spot and `size`, may stand in `front`, and
 takes the hour's color (`wash`), since every sheet is in daylight.
 
 - **The drawings** are made before the game is built, by
@@ -268,10 +268,14 @@ takes the hour's color (`wash`), since every sheet is in daylight.
   costs nothing. A sheet is at most 4096 px a side.
 - **Nothing is fetched or decoded while it plays.** The sheet is loaded with
   its page (`water-sheets.ts`) and closed with the comic.
-- **Water on the ground** is three strips on the same sheet: wet sand, the
-  sheet of water that runs ahead of the wave and lies behind it to the sea,
-  and the line of foam it leaves. Each is drawn on its canvas once, then only
-  moved and faded: the wave comes out of the sea, and drains back into it.
+- **Water stands on something and lands on something.** On the ground, on the
+  same sheet, lie strips: for the great wave wet sand, the sheet of water that
+  runs ahead of it and lies behind it to the sea, and the line of foam it
+  leaves; for a swell the thin water round its foot, which laps to and fro;
+  for a splash the puddle it falls into, which spreads and drains after the
+  last drop. Each is drawn on its canvas once, then only moved, spread and
+  faded. Place a wave by its foot: posts and figures whose feet are lower in
+  the picture are nearer, and stand in front of it.
 - **The wave has two canvases:** one behind the cast until the water lands,
   one in front from then on. Each is drawn on only when its drawing changes. Between two
   drawings of the wave running in, the canvas is moved and stretched to where
@@ -289,10 +293,10 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 | ----------------------- | -------- | ----------- | ------- | ------- |
 | `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
 | `shallows-breaker-low`  | 17       | 2048 × 951  | 285 KB  | 7.8 MB  |
-| `shallows-fountain`     | 17       | 2048 × 920  | 374 KB  | 7.5 MB  |
-| `shallows-fountain-low` | 9        | 2048 × 320  | 124 KB  | 2.6 MB  |
-| `shallows-swell`        | 17       | 2048 × 1040 | 252 KB  | 8.5 MB  |
-| `shallows-swell-low`    | 9        | 2048 × 360  | 82 KB   | 2.9 MB  |
+| `shallows-fountain`     | 19       | 2048 × 1044 | 394 KB  | 8.6 MB  |
+| `shallows-fountain-low` | 10       | 2048 × 438  | 134 KB  | 3.6 MB  |
+| `shallows-swell`        | 17       | 2048 × 1131 | 271 KB  | 9.3 MB  |
+| `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
 

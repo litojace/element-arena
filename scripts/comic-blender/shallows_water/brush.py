@@ -20,9 +20,10 @@ def blur(a, units, scale):
     return cv2.GaussianBlur(a.astype(F), (0, 0), max(0.3, units * scale))
 
 
-def painted(light, scale, film=0.0):
+def painted(light, scale, film=0.0, pen=1.0):
     """A render (rows, columns, RGBA, linear, see-through) as it is shown.
-    `film`: how far the water has thinned out (breaker.film)."""
+    `film`: how far the water has thinned out (breaker.film); `pen`: how
+    strong the line where it ends is."""
     light = light.astype(F)
     alpha = np.clip(light[..., 3], 0, 1)
     img = np.clip(to_screen(light[..., :3] / np.maximum(alpha, 1e-3)[..., None]), 0, 1).astype(F)
@@ -45,7 +46,7 @@ def painted(light, scale, film=0.0):
     stray = lambda seed: (wn.at(u / scale, v / scale, 26, seed, 2) - 0.5) * 2.2 * scale
     img = cv2.remap(img, u + stray(31), v + stray(32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     img = np.clip(img + (img - cv2.GaussianBlur(img, (0, 0), 1.2 * scale)) * 0.45, 0, 1)
-    return np.dstack([lined(img, alpha, scale, 1 - film), alpha])
+    return np.dstack([lined(img, alpha, scale, pen * (1 - film)), alpha])
 
 
 def lined(img, alpha, scale, strength):

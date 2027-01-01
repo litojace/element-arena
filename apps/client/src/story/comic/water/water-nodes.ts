@@ -87,14 +87,20 @@ interface Shown {
   show(ms: number): void;
 }
 
-/** A strip's canvas: drawn on once, then only carried and faded. */
-function stripCanvas(strip: WaterStrip, { picture }: WaterSheet): Shown {
+/** A strip's canvas: drawn on once, then only carried, spread and faded. */
+function stripCanvas(
+  strip: WaterStrip,
+  { picture }: WaterSheet,
+  wash?: Wash,
+): Shown {
   const { sy, w, h, scale, top } = strip;
   const { canvas, g } = waterCanvas({ width: w, height: h }, scale);
   g.drawImage(picture, 0, sy, w, h, 0, 0, w, h);
+  if (wash) layOver(g, wash);
+  canvas.style.transformOrigin = "50% 50%";
   const show = (ms: number) => {
-    const { left, share } = stripAt(strip, ms);
-    canvas.style.transform = carriedTo(canvas, scale, left, top);
+    const { left, share, spread } = stripAt(strip, ms);
+    canvas.style.transform = `${carriedTo(canvas, scale, left, top)} scale(${spread.toFixed(4)})`;
     canvas.style.opacity = share.toFixed(3);
   };
   return { canvas, show };
@@ -166,7 +172,7 @@ export function waterNodes(
   );
   const nodes = [
     ...strips.map((strip) => ({
-      ...stripCanvas(strip, sheet),
+      ...stripCanvas(strip, sheet, water.wash),
       ...spanOfStrip(strip),
       layer: " is-ground",
     })),
