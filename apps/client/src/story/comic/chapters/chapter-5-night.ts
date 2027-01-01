@@ -285,7 +285,7 @@ const home: ComicPanel = {
       pose: "idle",
       facing: "left",
       tag: true,
-      walkIn: { from: 34, ms: 2900 },
+      walkIn: { from: 34, ms: 3100 },
       spot: { x: 75.5, bottom: 14, height: 36 },
     },
   ],
@@ -339,7 +339,7 @@ const yourFace: ComicPanel = {
       who: "wombolder",
       pose: "idle",
       facing: "right",
-      walkIn: { from: -40, ms: 4300 },
+      walkIn: { from: -40, ms: 4500 },
       spot: { x: 28, bottom: 14, height: 34 },
     },
     {

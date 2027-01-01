@@ -274,7 +274,7 @@ const lastOneStanding: ComicPanel = {
       echo: true,
       pose: "idle",
       facing: "right",
-      walkIn: { from: -12, ms: 1100 },
+      walkIn: { from: -12, ms: 1550 },
       on: "the stand",
       spot: { x: 50.5, bottom: 21, height: 32 },
     },

@@ -254,7 +254,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               facing: "right",
               mood: "hurt",
               moods: [{ at: 900, mood: "focus" }],
-              begins: { x: -16 },
+              begins: { x: -10 },
               legs: [{ at: 100, ms: 900, to: { x: 0 }, gait: "walk" }],
               spot: { x: 38, bottom: 13, height: 42 },
             },

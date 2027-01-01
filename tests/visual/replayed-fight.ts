@@ -1,4 +1,9 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  type Browser,
+  type BrowserContextOptions,
+  type Page,
+} from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
@@ -43,23 +48,26 @@ export const REPLAY_HEROES = {
   raid: ["pyranda", "mystowl", "astrabun", "pangrove"],
 };
 
+/** A 6.7-inch Android phone's browser. */
+const ANDROID: BrowserContextOptions = {
+  viewport: { width: 965, height: 434 },
+  deviceScaleFactor: 2.81,
+  isMobile: true,
+  hasTouch: true,
+  userAgent:
+    "Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+};
+
 /**
- * A 6.7-inch Android phone's browser (965x434 at 2.81), its chance seeded.
+ * A phone's browser (or another `screen`), its chance seeded.
  * `perf` shows the battle's own numbers over it, and lets a test read them.
  */
 export async function replayPage(
   browser: Browser,
   level: ReplayedFight["level"],
-  { perf = false } = {},
+  { perf = false, screen = ANDROID } = {},
 ) {
-  const context = await browser.newContext({
-    viewport: { width: 965, height: 434 },
-    deviceScaleFactor: 2.81,
-    isMobile: true,
-    hasTouch: true,
-    userAgent:
-      "Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
-  });
+  const context = await browser.newContext(screen);
   await context.addInitScript(
     ({ level, perf }) => {
       const w = window as any;

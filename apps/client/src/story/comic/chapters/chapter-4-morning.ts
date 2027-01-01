@@ -414,8 +414,8 @@ const smelledMochi: ComicPanel = {
       facing: "right",
       mood: "focus",
       spot: landed.wombolder,
-      walkIn: { from: -6, ms: 700 },
-      beats: [{ at: 750, pose: "land" }],
+      walkIn: { from: -6, ms: 1050 },
+      beats: [{ at: 1080, pose: "land" }],
     },
   ],
   sounds: [
@@ -436,7 +436,7 @@ const smelledMochi: ComicPanel = {
       left: 34,
       right: 2,
       top: 5,
-      at: 1000,
+      at: 1200,
     },
   ],
 };

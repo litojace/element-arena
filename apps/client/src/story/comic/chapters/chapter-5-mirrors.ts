@@ -206,7 +206,7 @@ const streetIsFull: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "happy",
-      walkIn: { from: -16, ms: 1200 },
+      walkIn: { from: -16, ms: 1900 },
       spot: { x: 9, bottom: 14, height: 34 },
     },
     {
@@ -215,7 +215,7 @@ const streetIsFull: ComicPanel = {
       facing: "right",
       tag: true,
       glasses: { pair: "coral" },
-      walkIn: { from: -16, ms: 1200 },
+      walkIn: { from: -16, ms: 1500 },
       spot: { x: 22, bottom: 14, height: 37 },
     },
     // (In front of you, so what it says stands over it, not over you.)
@@ -236,7 +236,7 @@ const streetIsFull: ComicPanel = {
       // (Narrow, so Lumoth's stands over Lumoth.)
       right: 77,
       top: 2,
-      at: 1300,
+      at: 1800,
     },
     {
       who: "lumoth",
@@ -244,7 +244,7 @@ const streetIsFull: ComicPanel = {
       left: 20,
       right: 50,
       top: 18,
-      at: 3100,
+      at: 3400,
     },
   ],
 };
