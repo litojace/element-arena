@@ -174,7 +174,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.iExit": "我从不说再见，亲爱的。我只谢幕。",
   "story.finale.wereOff": "我们走了。",
   "story.finale.notOffKey": "是走了！不是走调！",
-  "story.finale.roadsOpen": "路通了。斗技场全归你了。",
+  "story.finale.roadsOpen": "路通了。竞技场全归你了。",
   "story.finale.stillOneMatch": "Cragmuff说了，还是只能打一场。",
   "story.finale.wholeVillage": "上次可是全村都上了。",
   "story.finale.raceYou": "看谁先到！",

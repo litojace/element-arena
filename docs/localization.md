@@ -418,6 +418,7 @@ two names. Use these, on every screen:
 | Echo                   | 回响     | 回声                                       |
 | Bot                    | 人机     | 机器人, AI                                 |
 | Boss                   | 首领     | Boss                                       |
+| Coliseum               | 竞技场   | 斗技场 (the Spire's 团本竞技场 is it too)  |
 | Void Shard             | 虚空碎片 | Void Shards                                |
 | Golden Hour            | 黄金时段 | Golden Hour                                |
 | Entrance (cosmetic)    | 登场特效 | 入场                                       |

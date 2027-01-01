@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-s2": "不败的屁股",
   "story.ch1.opening.place": "岩绒谷。",
   "story.ch1.opening.came":
-    "你是冲着斗技场来的，那是全谷最大的擂台。连零食都带好了。",
+    "你是冲着竞技场来的，那是全谷最大的擂台。连零食都带好了。",
   "story.ch1.opening.blocked": "可是一块大石头堵住了路。而且，石头在打呼噜。",
   "story.ch1.opening.newOnes": "新来的呀。新来的都要先切磋一场。这是礼貌。",
   "story.ch1.opening.premise": "每个人身体里都有一个音，站在外头可听不见。",
@@ -40,7 +40,7 @@ const lines: Lines<typeof storyC1> = {
     "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山就不跑调，全村也跟着醒。",
   "story.ch1.planA.thisWeek":
     "可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。",
-  "story.ch1.planA.wonky": "共鸣跑调了，Cragmuff还把自己关在斗技场里。",
+  "story.ch1.planA.wonky": "共鸣跑调了，Cragmuff还把自己关在竞技场里。",
   "story.ch1.planA.bulldoze": "谁靠近，它就撞谁。所以A计划是：我直接撞进去。",
   "story.ch1.planA.everyPlan": "……你的计划，哪一次不是这样……",
   "story.ch1.planA.goal": "得让Cragmuff再去撞那根柱子才行。你跟我一起去吗？",
@@ -73,7 +73,7 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 3.
   "story.ch1.planC.title": "四秒",
-  "story.ch1.planC.see": "看到没？斗技场就在那儿！B计划成功！",
+  "story.ch1.planC.see": "看到没？竞技场就在那儿！B计划成功！",
   "story.ch1.planC.fourSeconds": "爬上去花了一上午。下来花了四秒。",
   "story.ch1.planC.planC": "……好吧，C计划。",
   "story.ch1.planC.scout": "我先去峡谷探探路，你们随后跟上！",
