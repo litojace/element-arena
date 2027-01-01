@@ -263,7 +263,6 @@ export default defineConfig(({ mode }) => ({
           // the first paint; installed here, they still show offline.
           "assets/*.{js,css,webp,svg}",
           "assets/fonts/*.woff2",
-          "assets/backgrounds/*.webp",
           "assets/fighters/**/*.{svg,png,webp,json}",
         ],
         globIgnores: ["assets/fighters/**/portrait-showcase-v1.webp"],
@@ -275,7 +274,7 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         // Only a name with Vite's content hash needs no revision. The
         // plugin's default is everything under assets/, which also holds
-        // the public files that keep their names (backgrounds,
+        // the public files that keep their names (fighters,
         // fonts): with no revision, a phone that had one never fetched it
         // again after it changed.
         dontCacheBustURLsMatching: /^assets\/[^/]+-[\w-]{8}\.\w+$/,
