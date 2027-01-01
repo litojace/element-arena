@@ -998,3 +998,5 @@ The owner saw that the box's track in the flour is gone from the wide shot after
 - **Missing in the list, and right in the film:** the spoon's hole in the beam, from 92.4. There at 93, 94, 103 to 105, 145 and 168.
 - **To look at in the takes:** the track is clean at 92 and dusted at 93.8. The flour that dusts it has to be seen coming down in 39. And 92.9 to 93.2, where the wave takes the prints and the pit.
 - **For later episodes:** who sits down hard in flour or snow and walks off leaves a dent; who walks leaves steps, or nobody does.
+- **The look of the track changed after that** (`track-a-and-b.jpg`, B): clear lanes and prints under a thin even veil, no spots, fading out by the cake. Better than the first: it reads as the same track as at 90 and 92. The far edge, the prints, the grooves and the ink over it are right in all four stills.
+- **Seen in two more shots** (`7d7ebc63f`; the list is `1cbe37c43`): 47 from about 117.9, and all of 49, a corner at the left edge beside the cake. Right in both stills. Our own list had missed them too. The beam's hole has its row now.
