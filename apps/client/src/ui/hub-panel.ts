@@ -117,7 +117,8 @@ const uncover = (el: HTMLElement) => {
 };
 
 export const openHubPanelNow = () => current?.panel;
-/** Fired on document when a hub screen opens or closes (the PWA updater waits for none). */
+/** Fired on document when a hub screen opens or closes, and once more when one
+ *  the player dismissed has left (the PWA updater waits for none). */
 export const PANEL_EVENT = "ui-panel-change";
 
 export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
@@ -278,6 +279,10 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     }).then(() => {
       if (o.park && wrap.isConnected && o.park(wrap)) park(wrap, root);
       else wrap.remove();
+      // Back on a bare Lobby: what waits for one (an unlock, today's gift)
+      // was told just now, with this screen still in front. Not when it
+      // closed to go somewhere (PLAY's modes, a room): that isn't the Lobby.
+      if (byPlayer) document.dispatchEvent(new Event(PANEL_EVENT));
     });
     if (current?.panel === panel) current = undefined;
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
