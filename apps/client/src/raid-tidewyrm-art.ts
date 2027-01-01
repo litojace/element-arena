@@ -64,7 +64,8 @@ const DEEP = 0x13606b,
   FIN = 0xffa8c8,
   DANGER = 0xff4059,
   WATER = 0x7fe9ff,
-  LOW_WAVE = 0xffd982;
+  LOW_WAVE = 0xffd982,
+  FOAM = 0xfff6dc;
 
 interface Drop {
   x: number;
@@ -395,9 +396,8 @@ function drawHighTideWarning(
   if (!L) return;
   const low = raidMapLow();
   const t = state.time;
-  const glow = 10 + progress * 30;
-  const ga = (0.4 + 0.6 * (glow / 40)) * pulse;
-  // Glow strips grow inward with progress, like the flat band did.
+  // The glow along the walls and round the corners, one depth and one strength.
+  const ga = (0.55 + 0.45 * progress) * pulse;
   const x0 = 36,
     y0 = 36,
     x1 = 1564,
@@ -405,28 +405,25 @@ function drawHighTideWarning(
     c = 40;
   const hw = (x1 - x0 - 2 * c) / 64,
     vh = (y1 - y0 - 2 * c) / 64;
-  L.put("rimGlow", x0 + c, y0, { sx: hw, sy: glow / 40, a: ga });
-  L.put("rimGlow", x1 - c, y1, { rot: Math.PI, sx: hw, sy: glow / 40, a: ga });
-  L.put("rimGlow", x0, y1 - c, {
-    rot: -Math.PI / 2,
-    sx: vh,
-    sy: glow / 40,
-    a: ga,
-  });
-  L.put("rimGlow", x1, y0 + c, {
-    rot: Math.PI / 2,
-    sx: vh,
-    sy: glow / 40,
-    a: ga,
-  });
-  L.put("rimLine", x0 + c, y0, { sx: hw });
-  L.put("rimLine", x1 - c, y1, { rot: Math.PI, sx: hw });
-  L.put("rimLine", x0, y1 - c, { rot: -Math.PI / 2, sx: vh });
-  L.put("rimLine", x1, y0 + c, { rot: Math.PI / 2, sx: vh });
-  L.put("rimCorner", x0 + c, y0 + c);
-  L.put("rimCorner", x1 - c, y0 + c, { rot: Math.PI / 2 });
-  L.put("rimCorner", x1 - c, y1 - c, { rot: Math.PI });
-  L.put("rimCorner", x0 + c, y1 - c, { rot: -Math.PI / 2 });
+  const turn = Math.PI / 2;
+  for (const [x, y, rot, sx] of [
+    [x0 + c, y0, 0, hw],
+    [x1, y0 + c, turn, vh],
+    [x1 - c, y1, 2 * turn, hw],
+    [x0, y1 - c, -turn, vh],
+  ]) {
+    L.put("rimGlow", x, y, { rot, sx, a: ga });
+    L.put("rimLine", x, y, { rot, sx });
+  }
+  for (const [x, y, rot] of [
+    [x0 + c, y0 + c, 0],
+    [x1 - c, y0 + c, turn],
+    [x1 - c, y1 - c, 2 * turn],
+    [x0 + c, y1 - c, -turn],
+  ]) {
+    L.put("rimCornerGlow", x, y, { rot, a: ga });
+    L.put("rimCorner", x, y, { rot });
+  }
   for (const island of state.raid!.islands ?? [])
     if (!island.sunk && !island.gone) {
       const R = island.radius;
@@ -578,8 +575,8 @@ export function drawTidewyrmWarning(
 
 /**
  * A wave on its way in: a strip of dark water along the wall it comes from,
- * foam on its front, and arrows over the floor the way it will travel. Gold is
- * the low wave, red the high one. The dark water lies under every color, which
+ * foam on its front, and arrows over the floor the way it will travel. Gold and
+ * cream are the low wave, red the high one. The dark water lies under every color, which
  * alone is lost on sand.
  */
 function drawWaveWarning(
@@ -591,7 +588,8 @@ function drawWaveWarning(
 ) {
   const horizontal = w.tx !== w.x;
   const dir = horizontal ? Math.sign(w.tx - w.x) : Math.sign(w.ty - w.y);
-  const color = w.high ? DANGER : LOW_WAVE;
+  const color = w.high ? DANGER : LOW_WAVE,
+    arrows = w.high ? DANGER : FOAM;
   const [reach, len] = horizontal ? [1600, 900] : [900, 1600];
   // How far along its way, and where along its front, to a spot on the floor.
   const from = (off: number) => (dir > 0 ? off : reach - off);
@@ -606,10 +604,10 @@ function drawWaveWarning(
   };
   for (let k = 0; k < 6; k++) {
     const off = 70 + ((time * 120) % 140) + k * 140;
-    const fade = 1 - k / 6;
+    const fade = 1 - k / 9;
     for (const [wide, tone, alpha] of [
-      [9, DEEP, 0.7],
-      [5, color, 1],
+      [11, DEEP, 0.9],
+      [5.5, arrows, 1],
     ] as const) {
       g.lineStyle(wide, tone, alpha * fade).fillStyle(tone, alpha * fade);
       for (let s = -2; s <= 2; s++) arrow(off, len / 2 + s * (len / 5), wide);

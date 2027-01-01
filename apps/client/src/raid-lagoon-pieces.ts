@@ -953,7 +953,8 @@ function drawChevron(c: Ctx) {
   c.lineTo(7, -12.6);
   c.stroke();
 }
-/** Rim pieces for the High Tide warning: glow strip, crisp line strip, a corner. */
+/** Rim pieces for the High Tide warning: a glow and a crisp line, each as a
+ * strip along a wall and as the corner that joins two strips. */
 function drawRimGlow(c: Ctx) {
   const g = c.createLinearGradient(0, 0, 0, 40);
   g.addColorStop(0, "rgba(150,240,255,0.62)");
@@ -970,7 +971,8 @@ function drawRimLine(c: Ctx) {
   c.fillStyle = "rgba(235,252,255,0.8)";
   c.fillRect(0, -1.6, 64, 1);
 }
-function drawRimCorner(c: Ctx) {
+/** The strip's glow (drawRimGlow) bent round: as deep, and laid as strongly. */
+function drawRimCornerGlow(c: Ctx) {
   c.save();
   c.beginPath();
   c.moveTo(0, 0);
@@ -985,6 +987,8 @@ function drawRimCorner(c: Ctx) {
   circ(c, 0, 0, 40);
   c.fill();
   c.restore();
+}
+function drawRimCorner(c: Ctx) {
   c.lineCap = "butt";
   c.strokeStyle = "rgba(4,40,60,0.35)";
   c.lineWidth = 3.5;
@@ -1126,6 +1130,7 @@ export function lagoonPieces(R: number): MapPiece[] {
   add("rimGlow", 64, 40, drawRimGlow, { ax: 0, ay: 0 });
   add("rimLine", 64, 8, drawRimLine, { ax: 0, ay: 3 });
   add("rimCorner", 44, 44, drawRimCorner, { ax: 42, ay: 42 });
+  add("rimCornerGlow", 42, 42, drawRimCornerGlow, { ax: 42, ay: 42 });
   add("swell", 1660, 110, drawSwell, { ax: 22, ay: 0, res: 0.5 });
   add("flood", FLOOD.w, FLOOD.h, drawFlood, { ax: 0, ay: 0, res: 0.25 });
   return P;

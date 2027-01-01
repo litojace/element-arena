@@ -328,6 +328,8 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   expect(count(p.frames, "rimGlow")).toBe(4);
   expect(count(p.frames, "rimLine")).toBe(4);
   expect(count(p.frames, "rimCorner")).toBe(4);
+  // A corner glows as the walls it joins do, or a square patch shows in it.
+  expect(count(p.frames, "rimCornerGlow")).toBe(4);
   expect(count(p.frames, `gold${R}`)).toBe(3);
   expect(count(p.frames, `goldGlow${R}`)).toBe(3);
   expect(count(p.frames, "chevron")).toBe(3);
