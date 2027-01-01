@@ -1,5 +1,5 @@
-// The pop a speech bubble comes in with (owner, 31 Dec: "Cần rõ hơn nữa",
-// "Chọn mức 3"): clear, and never in the way of the story's sounds.
+// The tok a speech bubble pops in with (owner, "Chọn số 2", "Chọn mức 3"):
+// clear, and never in the way of the story's sounds.
 import { describe, expect, it } from "vitest";
 import {
   BUBBLE_POP,
@@ -13,6 +13,9 @@ import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import { cueRecordings } from "../../apps/client/src/story/comic/cues/takes";
+import LEVELS from "../../apps/client/src/sounds/files/story-comic.levels.json";
+import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
 import { stoneSounds } from "../../apps/client/src/story/comic/stone-sounds";
 
 const bubblesAt = (...times: number[]) =>
@@ -59,6 +62,25 @@ describe("a speech bubble's pop", () => {
       expect(popTimes(bubblesAt(until - 1), own), cue).toEqual([]);
       expect(popTimes(bubblesAt(until), own), cue).toEqual([until]);
     }
+  });
+
+  it("is never one knock more, after a knock on the same wood", () => {
+    const { panel } = PANELS.find(({ name }) => name === "ch3.row/wrong-door")!;
+    const cues = panelCues(panel);
+    const knock = cues.find(([, cue]) => cue === "knockLeaves")![0];
+    const after = cues.find(([at]) => at > knock)![0];
+    expect(after - knock).toBeGreaterThanOrEqual(900);
+  });
+
+  it("has takes of its own, each as loud as the others", () => {
+    const takes = cueRecordings("bubblePop");
+    expect(takes.length).toBe(3);
+    const levels = takes.map(
+      (id) =>
+        LEVELS[id as keyof typeof LEVELS].phone +
+        20 * Math.log10(SOUND_FILES[id].gain),
+    );
+    expect(Math.max(...levels) - Math.min(...levels)).toBeLessThan(0.5);
   });
 
   it("is softer where the page behind it is quiet", () => {

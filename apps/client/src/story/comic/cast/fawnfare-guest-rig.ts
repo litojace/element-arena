@@ -9,7 +9,7 @@ import { paintFawnfare } from "../../fawnfare/fawnfare-rig";
 import { HEADBUTT_SECONDS, type FawnMove } from "../../fawnfare/poses";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
 import { EasedMoves } from "./fawnfare-moves";
-import type { ComicRig, RigMaker } from "./guest";
+import { shutToTurn, type ComicRig, type RigMaker } from "./guest";
 import { LastingNote } from "./lasting-note";
 import { TriggeredMove } from "./triggered-move";
 
@@ -51,7 +51,14 @@ export async function prepareFawnfare(): Promise<RigMaker> {
     const note = new LastingNote();
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood, asleep, changed }, x, y, now, scale, alpha) {
+      render(
+        { order, held, mood, asleep, changed, lids },
+        x,
+        y,
+        now,
+        scale,
+        alpha,
+      ) {
         const doing = move.at(now, held);
         // A headbutt it holds is one that landed: it stays leaning in.
         const landed = held === "basic" && !doing.k;
@@ -74,7 +81,7 @@ export async function prepareFawnfare(): Promise<RigMaker> {
           from: from && { ...from, t: time },
           t: own === "headbutt" ? doing.k * HEADBUTT_SECONDS : time,
           time,
-          eyesShut: blinks || asleep,
+          eyesShut: blinks || asleep || shutToTurn({ lids }),
           facing: order.facing,
           noShadow: true,
           ...(mood && { expression: FACES[everydayMood(mood)] }),

@@ -68,11 +68,20 @@ one WebP in `painted/crew/`, 5 pixels to a deck unit: the sharpest phones show
 one of the ten champions or its Sky Pirates skin, look at the title, and commit
 what it writes. A unit test hashes each drawing and names whose picture is old.
 
-The page used to hold the drawings themselves, ten SVG images of 75 to 134 KB.
-With them in the scene the Android emulator (API 35, software graphics) went
-down in 6 of 15 launches; with painted pictures, in 1 of 36 (31 Dec 2026 and 1
-Jan 2027). So they make it rare, not impossible. It was not short of memory, and
-what fails inside it isn't known.
+The page used to hold the drawings themselves, ten SVG images of 75 to 134 KB,
+and the Android emulator (API 35, software graphics) went down with them far
+more often (31 Dec 2026 and 1 Jan 2027, the sign-in's eight of the ten):
+
+| The crew                             | Its process gone | Launches |
+| ------------------------------------ | ---------------- | -------- |
+| drawn in the game                    | 6                | 15       |
+| painted pictures, put in by the test | 1                | 36       |
+| painted pictures, built in           | 1                | 4        |
+| no picture on the screen at all      | 1                | 30       |
+
+A clear gain, not a cure: with pictures it still went in 2 of 40, and it went
+once with no picture at all. It was not short of memory, and what fails inside
+it isn't known. No real phone has been tried.
 
 ## Modeled in Blender
 

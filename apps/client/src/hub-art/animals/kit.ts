@@ -41,8 +41,10 @@ export interface AnimalKit {
   rgba: (c: string, a: number) => string;
 }
 
-/** Baked animal parts are painted at 3x: they are small and seen up close. */
-const RES = 3;
+/** Baked animal parts are painted at this many pixels a world pixel, as GFX's
+ *  sprites are. At 3 a phone drew them well under their own size, and each
+ *  needed shrunk copies made (plaza/kept-shrinks.ts). */
+const RES = 2;
 /** The animals' outline: the ducks' thin pen (tree-line.ts). */
 export const PEN = rim(1.3);
 

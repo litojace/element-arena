@@ -43,7 +43,7 @@ describe("the bump's panel", () => {
 
 describe("the bump's panel, in order", () => {
   it('knocks and says "bonk." at the touch, then holds a beat', () => {
-    expect(panel.cues![0]).toMatchObject({ at: touch, cue: "bonk" });
+    expect(panel.cues![0]).toMatchObject({ at: touch, cue: "softBump" });
     expect(panel.sounds![0]).toMatchObject({ at: touch, text: "bonk." });
     expect(note - touch).toBeGreaterThanOrEqual(500);
   });

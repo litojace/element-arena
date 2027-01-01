@@ -45,6 +45,9 @@ export function challengeBriefing(
     kicker: `${t("weekly.kicker")} · ${weeklyLevelName(c.level)}`,
     title: esc(weeklyRuleName(c.rule)),
     body: `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${esc(t("weekly.brief.label"))}"><p class="spire-lead">${esc(weeklyRuleLine(c.rule))}</p><span class="ui-kicker">${first}</span>${o.plan}<ul class="spire-rules">${rules}</ul></div>`,
-    actions: `<p class="ui-note rc-meta">${o.who}</p>${actions(readyButton(t("spire.brief.ready"), t("weekly.brief.ready")))}`,
+    note: `<p class="ui-note rc-meta">${o.who}</p>`,
+    actions: actions(
+      readyButton(t("spire.brief.ready"), t("weekly.brief.ready")),
+    ),
   };
 }

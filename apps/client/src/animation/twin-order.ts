@@ -44,7 +44,7 @@ export class TwinOrder {
     moveRightOver(this.body, twin, part);
   }
 
-  /** The same, right under it. */
+  /** Puts a twin right under a part, unless only twins lie between them. */
   seatUnder(twin: Picture, part: Picture) {
     const { list } = this.body;
     const at = list.indexOf(part);

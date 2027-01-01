@@ -74,7 +74,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
   /** The curled body: the round of the back, the haunch and the chest. */
   const loaf = () =>
     memo("cat-loaf3", () =>
-      bake(46, 28, 24, 22, (g) => {
+      bake(38, 23, 21, 20, (g) => {
         const shape = outline([
           [-18.4, -4],
           [-17.4, -11],
@@ -292,7 +292,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
   /** The nose, the smile and the whiskers, over an open mouth. */
   const snout = () =>
     memo("cat-snout3", () =>
-      bake(32, 14, 15, 5, (g) => {
+      bake(28, 9, 15, 3, (g) => {
         // Whiskers first: white, with a thin shade so they show on white.
         for (const [c, w] of [
           [rgba(LINE, 0.35), 0.75],

@@ -511,3 +511,23 @@ describe("the wash over a figure", () => {
     expect(washOf({ who: "wombolder" })).toBeUndefined();
   });
 });
+
+describe("the ember Pyranda's tail keeps warm (chapter 6, still-warm)", () => {
+  // It came to rest on an ear while the words said the tail (31 Dec).
+  it("lifts off the ground and stays by the tail's tip", () => {
+    const page = COMICS.find((c) => c.id === "ch6.wall")!.pages.find(
+      (p) => p.id === "still-warm",
+    )!;
+    const [panel] = page.panels;
+    const pyranda = panel!.actors.find((a) => a.who === "pyranda")!.spot;
+    const ember = panel!.props!.find((p) => p.picture === "festival-ember")!;
+    // Pyranda looks left: the tail is at the right, its flame at a third to
+    // half of the height, under the head.
+    const up = (ember.spot.bottom - pyranda.bottom) / pyranda.height;
+    expect(ember.spot.x).toBeGreaterThan(pyranda.x + 5);
+    expect(up).toBeGreaterThan(0.3);
+    expect(up).toBeLessThan(0.5);
+    const ground = ember.spot.bottom - ember.slide!.from.y!;
+    expect(ground).toBeLessThan(pyranda.bottom);
+  });
+});

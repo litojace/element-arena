@@ -45,6 +45,10 @@ Every place, path, collision and spot is where it always was.
   sheet once filled between the streams is gone too: the streams alone
   read as falling water (`tests/unit/plaza-fountain.test.ts`).
 
+- **The animals stay drawn by the game** (`hub-art/animals/`, one file each;
+  `ANIMAL_KEY`): their parts melt into one another and move, so they are baked
+  from code while the Plaza opens (`warmPoses`), with the trees' pen.
+
 The close-up of the pond while a fish fights: [fishing-scene.md](fishing-scene.md).
 The pond's moving water is the game's: [water.md](water.md).
 
