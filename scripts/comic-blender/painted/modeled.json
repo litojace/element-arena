@@ -21,7 +21,7 @@
     ]
   },
   "hearth_kitchen": {
-    "inputs": "3e981fadbf3d1d43add0dee4d992ba409f29c58c29d3c10a6f19aef21288f36b",
+    "inputs": "4acdada3eff3309e3f0eae1a35d45f51ea085da61eae9f94ef1e82a82085964c",
     "scripts": [
       "scripts/comic-blender/hearth_kitchen/__init__.py",
       "scripts/comic-blender/hearth_kitchen/air.py",
@@ -64,7 +64,7 @@
     ]
   },
   "hearthhollow": {
-    "inputs": "32340aa24e1bb25fa3197b08652ab34c290c9f8810140ee93b98094f323fa434",
+    "inputs": "3231a9e30bd8a23d4134dcfecdf9d9bc5e7a63a6352091eed8c2ee0fdf665128",
     "scripts": [
       "scripts/comic-blender/hearthhollow/__init__.py",
       "scripts/comic-blender/hearthhollow/air.py",
@@ -161,7 +161,7 @@
     ]
   },
   "peaks_wide": {
-    "inputs": "042e9f6d7c65218bc12f8be3636c833434ccf7f94e24ac87a126bbc64cb50f0d",
+    "inputs": "a1f020340ae94bfd3427a11a9381d64e5dabe5c1ba6efccf63e05bdd9697bcb8",
     "scripts": [
       "scripts/comic-blender/peaks_wide/__init__.py",
       "scripts/comic-blender/peaks_wide/air.py",
@@ -207,6 +207,38 @@
       "sky-terrace-night",
       "sky-terrace-night-far",
       "sky-terrace-pier"
+    ]
+  },
+  "wish_wall": {
+    "inputs": "89e699fa2ba8d90d0a5fd2ee58376ceff4b2d17dfccf77a092260ff1939f927c",
+    "scripts": [
+      "scripts/comic-blender/wish_wall/__init__.py",
+      "scripts/comic-blender/wish_wall/air.py",
+      "scripts/comic-blender/wish_wall/bare.py",
+      "scripts/comic-blender/wish_wall/chair.py",
+      "scripts/comic-blender/wish_wall/chair_near.py",
+      "scripts/comic-blender/wish_wall/chair_right.py",
+      "scripts/comic-blender/wish_wall/chair_right_near.py",
+      "scripts/comic-blender/wish_wall/dawn.py",
+      "scripts/comic-blender/wish_wall/dawn_far.py",
+      "scripts/comic-blender/wish_wall/kiosk.py",
+      "scripts/comic-blender/wish_wall/night.py",
+      "scripts/comic-blender/wish_wall/night_far.py",
+      "scripts/comic-blender/wish_wall/pictures.py",
+      "scripts/comic-blender/wish_wall/views.py",
+      "scripts/comic-blender/wish_wall/wall.py"
+    ],
+    "pictures": [
+      "festival-kiosk",
+      "wish-wall-bare",
+      "wish-wall-chair",
+      "wish-wall-chair-near",
+      "wish-wall-chair-right",
+      "wish-wall-chair-right-near",
+      "wish-wall-dawn",
+      "wish-wall-dawn-far",
+      "wish-wall-night",
+      "wish-wall-night-far"
     ]
   }
 }
