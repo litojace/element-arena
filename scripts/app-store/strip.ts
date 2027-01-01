@@ -23,14 +23,14 @@ const INK = token("ink");
 const ORDER = [
   "raid",
   "story",
-  "roster",
   "duel",
+  "roster",
+  "teams",
   "ffa",
   "spire",
   "plaza",
   "shop",
   "pets",
-  "teams",
 ];
 
 /** The set, in upload order. */

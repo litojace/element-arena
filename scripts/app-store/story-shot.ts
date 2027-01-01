@@ -68,7 +68,7 @@ const IPAD: Layout = {
   screen: { x: 0.645, y: 0.495, w: 0.335 },
   headline: { x: 0.5, y: 0.04, size: 9.5 },
   count: { x: 0.81, y: 0.49 },
-  fresh: { x: 0.9, y: 0.2 },
+  fresh: { x: 0.885, y: 0.31 },
 };
 
 /** Chapter 1's three friends, each with an act of its own. */

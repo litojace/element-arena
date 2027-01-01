@@ -545,13 +545,17 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   );
 }
 
-/** The gold medallion on seam k (between shot k and k + 1), in the strip's px. */
+/**
+ * The gold medallion on seam k (between shot k and k + 1), in the strip's px:
+ * at the top on both sides of the story (seams 0 and 1), then low and high
+ * in turn, so each later shot keeps the corners it was laid out for.
+ */
 export const seamMedallion = (
   c: Pick<Ctx, "width" | "height" | "u">,
   k: number,
 ) => ({
   x: (k + 1) * c.width,
-  y: k % 2 ? c.height * 0.9 : c.height * 0.08,
+  y: k === 0 || k % 2 ? c.height * 0.08 : c.height * 0.9,
   r: 15 * c.u,
 });
 /** A box in this shot's px. */
