@@ -1,7 +1,7 @@
 import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
 import { maybeShowQuietNews } from "../app/founder-gift-wiring";
-import { premiereUp } from "../app/story-intro-wiring";
+import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import {
   askFriendsAgain,
