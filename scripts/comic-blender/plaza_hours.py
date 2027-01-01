@@ -1,6 +1,6 @@
 """The Plaza's two hours in the story: the evening that ends chapter 4 and the
 finale, and chapter 5's dead of night. Colors are the comic's own
-(scenery/paint/heights-light.ts DUSK, paint/plaza-night.ts)."""
+(scenery/paint/heights-light.ts DUSK)."""
 from dataclasses import replace
 
 from hour import HORIZON, Hour, airs

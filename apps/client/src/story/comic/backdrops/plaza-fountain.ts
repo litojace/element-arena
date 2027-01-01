@@ -1,6 +1,6 @@
 /**
  * The Plaza by its wishing fountain, for the chapters that end at home (4,
- * 5, 7 and the finale): the painting (scenery/paint/plaza.ts) and the
+ * 5, 7 and the finale): the picture (modeled, scripts/comic-blender/plaza_square) and the
  * fountain's water as props, so a panel says which jets play, how high, and
  * when they falter.
  */
@@ -8,7 +8,7 @@ import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop, Floor, FloorThing } from "./backdrop";
 
-/** The square (scenery/paint/plaza-view.ts): the houses stand at its end. */
+/** The square: the houses stand at its end. */
 const square = (...things: FloorThing[]): Floor => ({
   eye: 44,
   wall: 28,
@@ -63,10 +63,9 @@ export const PLAZA_BACKDROPS = {
       far: [{ picture: "fountain-sky" }],
       mid: [
         { picture: "fountain-square" },
-        { picture: "plaza-pond", box: { x: 2640, y: 640, w: 520, h: 150 } },
         {
           picture: "plaza-ice-slide",
-          box: { x: 2530, y: 318, w: 490, h: 478 },
+          box: { x: 2560, y: 260, w: 660, h: 550 },
         },
       ],
     },
@@ -94,10 +93,10 @@ export type JetColour =
   | "plain";
 
 /** The pool's middle and the box its tiers stand in, in the painting's units. */
-const POOL = { x: 1800, y: 692, rx: 332, ry: 54 } as const;
+const POOL = { x: 1800, y: 692, rx: 332, ry: 36 } as const;
 const TIERS = { foot: POOL.y + 52, h: 560 } as const;
 /** The jet out of the top bowl springs here. */
-const TOP_FOOT = TIERS.foot - 308;
+const TOP_FOOT = TIERS.foot - 313;
 /**
  * Where the ring's jets spring, in degrees round the pool (90 is nearest to
  * us): the first four in full view, the rest behind the bowls.

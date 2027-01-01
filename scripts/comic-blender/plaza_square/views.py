@@ -2,7 +2,7 @@
 eye level, the wishing fountain in the middle (the world's origin).
 
 The lens is wider than the comic's usual one: what stands here keeps the place
-and the size it had in the game's own painting (paint/plaza-view.ts), and the
+and the size it had in the painting before it, and the
 cast's feet and the fountain's live water with it.
 """
 from panel_camera import PanelCamera

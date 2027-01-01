@@ -52,7 +52,7 @@ const FEET = {
 } as const;
 
 /** How tall one stands with their feet `bottom` up the painting: as they
- *  would on its floor (scenery/paint/plaza-view.ts). */
+ *  would on its floor. */
 const tall = (bottom: number) => Math.round(((44 - bottom) / 28.4) * 225) / 10;
 /** Somebody of the crowd, in their row on the square. */
 const round = (
