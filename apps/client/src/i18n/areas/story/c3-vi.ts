@@ -229,7 +229,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3RealOne": "Shadopus: Suỵt. Đứa thật đó.",
   "story.line.c3Another": "Duskveil: Mình còn cây đèn khác. Lúc nào cũng còn.",
   "story.line.c3StepsIn": "Inkpurr bước vào vùng sáng.",
-  "story.encore.c3-t8": "Inkpurr đánh đau hơn 60%.",
   "story.name.c3-t1": "Hù!",
   "story.name.c3-t2": "Mình Là Đứa Nào?",
   "story.name.c3-t4": "Trốn Tìm",

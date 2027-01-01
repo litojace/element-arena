@@ -87,20 +87,21 @@ countdown, no first-purchase bonus. `COIN_PACKS` in
 
 | Product id                          | US price |   Base |   Bonus |  Coins | Coins a dollar |
 | ----------------------------------- | -------: | -----: | ------: | -----: | -------------: |
-| `com.litojace.elementarena.coins.1` |    $1.99 |  1,100 |       – |  1,100 |            550 |
-| `com.litojace.elementarena.coins.2` |    $4.99 |  2,750 |    +150 |  2,900 |            580 |
-| `com.litojace.elementarena.coins.3` |    $9.99 |  5,500 |    +500 |  6,000 |            600 |
-| `com.litojace.elementarena.coins.4` |   $19.99 | 11,000 |  +3,000 | 14,000 |            700 |
-| `com.litojace.elementarena.coins.5` |   $49.99 | 27,500 | +12,500 | 40,000 |            800 |
+| `com.litojace.elementarena.coins.1` |    $1.99 |  2,200 |       – |  2,200 |          1,100 |
+| `com.litojace.elementarena.coins.2` |    $4.99 |  5,500 |    +300 |  5,800 |          1,160 |
+| `com.litojace.elementarena.coins.3` |    $9.99 | 11,000 |  +1,000 | 12,000 |          1,200 |
+| `com.litojace.elementarena.coins.4` |   $19.99 | 22,000 |  +6,000 | 28,000 |          1,400 |
+| `com.litojace.elementarena.coins.5` |   $49.99 | 55,000 | +25,000 | 80,000 |          1,600 |
 
-The base is what the same money buys at the smallest pack's rate, 550 coins a
+The base is what the same money buys at the smallest pack's rate, 1,100 coins a
 dollar on whole dollars; the bonus is what the bigger pack adds. It is always
-there, not a sale (`tests/unit/coin-packs.test.ts`). The owner set the two
-biggest at 700 and 800 coins a dollar on 25 December 2026, up from the 12,500
-and 36,000 coins decided earlier that day. Neither had ever been on sale.
+there, not a sale (`tests/unit/coin-packs.test.ts`). The owner set these
+amounts on 1 January 2027 (migration `20270101120000`), with $9.99 at 12,000
+coins like the Founder pack; the prices stayed. No pack had ever been on sale,
+so the product ids stayed too.
 
-To change what a pack pays, sell a new product id: a purchase on its way then
-still pays what its buyer saw.
+Once a pack has been sold, a new amount needs a new product id: a purchase on
+its way then still pays what its buyer saw.
 
 ### How a purchase is credited
 
@@ -134,7 +135,7 @@ expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
 - `REFUND` / `REVOKE` (and Google's voided purchases, read every hour) take
   back **bought coins only**, up to the size of the pack. Coins earned by
   playing always stay. A wallet never goes below zero; the rest is kept as
-  `clawback_due`. The Founder pack's 6,000 coins follow the same rule.
+  `clawback_due`. The Founder pack's coins follow the same rule.
 - **Bought or earned** is read from `arena_coin_ledger` at the moment of the
   refund (`arena_bought_coins`, migration `20261227140000`), line by line, with
   earned coins spent first. Reasons that start with `iap-` are bought; every

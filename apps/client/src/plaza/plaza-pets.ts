@@ -145,8 +145,13 @@ export function petTrickForPair(kind: string): PetTrick {
 }
 /** Seconds a name tag shows after a tap. */
 export const PET_TAG_SECONDS = 2.4;
-/** Two pets this close (Plaza px) say hello, once in this long (s). */
-export const PET_MEET = { reach: 56, every: 25 } as const;
+/**
+ * Two pets this close (Plaza px) say hello, once in this long (s), when
+ * both their people have stood this long (s). A hello begun while one still
+ * walked, or while the server's correction still slid them into place, was
+ * dropped a frame later as they "set off", and the next was 25 s away.
+ */
+export const PET_MEET = { reach: 56, every: 25, stood: 0.4 } as const;
 
 let petCount = 0;
 
@@ -178,6 +183,8 @@ export class PlazaPet {
   tagT = 0;
   /** Seconds until it may greet another pet again. */
   greetCd = 0;
+  /** Its person stands long enough for a hello to play to its end. */
+  private settled = false;
   /** Its picture in each view, as each is painted. */
   private art: Partial<Record<PetView, HTMLCanvasElement>> = {};
   /** Which way it shows itself (plaza-view.ts: as its person does). */
@@ -241,6 +248,19 @@ export class PlazaPet {
   get busy() {
     return this.trickT > 0;
   }
+  /** Free to say hello to a pet it meets (PET_MEET). */
+  get sociable() {
+    return this.ready && !this.busy && this.greetCd <= 0 && this.settled;
+  }
+  /** Say hello to `o` if they meet: both turn to each other with a heart. */
+  greet(o: PlazaPet): boolean {
+    if (!this.sociable || !o.sociable) return false;
+    if (Math.hypot(o.x - this.x, o.y - this.y) > PET_MEET.reach) return false;
+    this.play("love", undefined, o.x);
+    o.play("love", undefined, this.x);
+    this.greetCd = o.greetCd = PET_MEET.every;
+    return true;
+  }
   /** Follow its person one frame (`dt` seconds, `time` seconds). */
   step(o: PetOwner, dt: number, time: number, reduced: boolean) {
     if (o.face) {
@@ -282,6 +302,8 @@ export class PlazaPet {
           this.trickT > 0,
           plazaGround,
         );
+    // (With Reduce motion nothing cuts a trick short: pet-roam.ts rests.)
+    this.settled = reduced || this.roam.stillT >= PET_MEET.stood;
     // Its person set off (roam's still time starts again): a trick of its
     // own ends there and it trots after them. Left to run (a dance is 3 s),
     // it kept its face to you while they walked away, all the longer on a

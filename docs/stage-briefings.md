@@ -40,6 +40,24 @@ Then measure its colors, which the page opens on while the picture loads:
 scripts/stage-briefings/playwright.config.ts light` (a new court or Spire zone
 too; `tests/unit/briefing-light.test.ts`).
 
+## A place painted anew
+
+Whoever repaints a backdrop a briefing stands on (`STAGE_PLACES`), a court or
+a Spire zone does three things in the same pull request:
+
+1. **Measure its colors again**, only that one:
+   `LIGHT=1 npx playwright test --config
+scripts/stage-briefings/playwright.config.ts light -g "sky-terrace"` (the
+   place's name; `"raid somnara"` or `"spire 2"` for a court). The others keep
+   theirs. Commit `briefing/place-light.json`.
+2. **Write its `floor` from the new picture:** the foot of its wall, and each
+   thing that stands on it.
+3. **Look at its briefing** at 667×375 and 1440×900
+   (`scripts/stage-briefings/shots.spec.ts`): every foot on the open floor,
+   nobody inside or behind a thing. Where a step or a deck's edge lies in
+   front of the floor the two sides share, give `floor.near`, or
+   `STANDS_FROM` if the comics stand on both.
+
 ## What it never does
 
 - **Guess a face.** The server picks the Echoes and sends them while the

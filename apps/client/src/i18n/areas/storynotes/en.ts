@@ -9,6 +9,13 @@ export const storynotes = {
   "storynotes.button": "Play notes",
   "storynotes.close": "Put the notes away",
   "storynotes.aria": "The Keepers' notes",
+  "storynotes.hearers": "Who hears",
+  "storynotes.hearers.party": "Party",
+  "storynotes.hearers.plaza": "Whole Plaza",
+  "storynotes.hearers.solo":
+    "No party yet, so only you hear this. Perfect for practicing!",
+  "storynotes.setting": "Other players' notes",
+  "storynotes.setting.note": "Hear what others play at the Plaza's fountain",
   "storynotes.locked":
     "{note} belongs to {name}. Win the last stage of their chapter to borrow it.",
   "storynotes.locked.finale":

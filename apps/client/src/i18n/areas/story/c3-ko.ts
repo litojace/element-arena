@@ -217,7 +217,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s2": "그림자를 두고 왔어요. 가서 찾아와요.",
   "story.why.c3-t7": "에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요.",
   "story.why.c3-t8": "고양이 수십 마리. 그림자는 하나. 빛을 가져가요.",
-  "story.encore.c3-t8": "Inkpurr의 공격이 60% 더 아파요.",
   "story.name.c3-t1": "왁!",
   "story.name.c3-t2": "나는 어느 쪽?",
   "story.name.c3-t4": "숨바꼭질",
