@@ -213,6 +213,9 @@ describe("the beds", () => {
       expect(POP.phoneMost - phoneMost, id).toBeGreaterThanOrEqual(12);
     }
   });
+  it("nor does a gesture's sound come within 3 dB of it", () => {
+    expect(POP.phoneMost - RUNG_DB.light).toBeGreaterThanOrEqual(3);
+  });
   it("is 20 dB under each bubble's pop by the time it plays, on every page", () => {
     // (The pop is soft, owner, 1 Jan: the place makes the room for it.)
     for (const { name, panel } of PANELS) {
