@@ -3,21 +3,10 @@
  * out from where you poked it, and its pieces let go one after another, drop,
  * and break up where they land, into the rubble round its feet.
  */
-import {
-  GROUND,
-  eased,
-  through,
-  type OnLayer,
-  type Point,
-  type StoneArt,
-} from "./frame";
+import { eased, through, type OnLayer, type StoneArt } from "./frame";
 import { BREAKS, PIECES, trace } from "./pieces";
+import { GRAVITY, crackReach, falls, flight, lands, letsGo } from "./times";
 
-/** When things happen, ms from the poke. */
-export const CRUMBLES = { cracks: 620, falls: 1180, every: 72, ends: 2800 };
-/** How fast a crack runs, and a piece drops (pixels a second, and more). */
-const CRACK_RUNS = 1500,
-  GRAVITY = 1900;
 /** How thick the stone is, seen at a break. */
 const THICK = { x: 9, y: 12 };
 const INSIDE = "#8b7357",
@@ -31,21 +20,6 @@ const RUBBLE: readonly { box: readonly number[]; by: number }[] = [
   { box: [0, 440, 200, 160], by: 3 },
   { box: [600, 440, 200, 160], by: 12 },
 ];
-
-/** How a piece goes: which way, and how it turns. */
-const flight = ({ x, y }: Point, i: number) => ({
-  vx: (x < 400 ? -1 : 1) * (70 + ((i * 47) % 60)) - (x < 250 ? 20 : 0),
-  vy: -60 - ((i * 61) % 90) - (y < 200 ? 40 : 0),
-  turns: (x < 400 ? -1 : 1) * (0.7 + ((i * 29) % 10) / 9),
-});
-const letsGo = (i: number) => CRUMBLES.falls + i * CRUMBLES.every;
-/** How long it is on its way down, s. */
-function falls(i: number) {
-  const { middle } = PIECES[i],
-    { vy } = flight(middle, i);
-  const down = Math.max(20, GROUND - 62 - middle.y);
-  return (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * down)) / GRAVITY;
-}
 
 /** One piece's share of the stone's own picture. */
 function drawPiece(g: CanvasRenderingContext2D, art: StoneArt, i: number) {
@@ -113,7 +87,7 @@ function drawCracks(g: CanvasRenderingContext2D, reach: number) {
 /** The rubble as far as it has come: each side as its last pieces land. */
 function drawRubble(g: CanvasRenderingContext2D, art: StoneArt, t: number) {
   for (const { box, by } of RUBBLE) {
-    const at = letsGo(by) + falls(by) * 1000 - 60;
+    const at = lands(by) - 60;
     const k = through(t, at, at + 260);
     if (!k) continue;
     const [x, y, w, h] = box;
@@ -138,7 +112,7 @@ export function drawCrumbling(
   if (on.length)
     onLayer((l) => {
       drawLeft(l, art, on);
-      drawCracks(l, ((t - CRUMBLES.cracks) / 1000) * CRACK_RUNS);
+      drawCracks(l, crackReach(t));
     }, g);
   if (still) return;
   PIECES.forEach(({ middle }, i) => {

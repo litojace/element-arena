@@ -11,7 +11,7 @@ import { addCanvasTexture } from "../../../../canvas-texture";
 import { reducedMotion } from "../../../../reduced-motion";
 import type { WornStone } from "../../comic-types";
 import type { ComicRig, RigMaker } from "../guest";
-import { CRUMBLES, drawCrumbling } from "./crumbles";
+import { drawCrumbling } from "./crumbles";
 import {
   ANCHOR,
   GROUND,
@@ -27,6 +27,7 @@ import {
 } from "./frame";
 import { drawPebbles } from "./pebbles";
 import { drawSprout } from "./sprout";
+import { CRUMBLES } from "./times";
 
 const FULL = {
   w: ROOM.left + WIDE + ROOM.right,

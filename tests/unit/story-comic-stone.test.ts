@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  CRUMBLES,
-  drawCrumbling,
-} from "../../apps/client/src/story/comic/cast/stone-coat/crumbles";
+import { drawCrumbling } from "../../apps/client/src/story/comic/cast/stone-coat/crumbles";
 import {
   GROUND,
   WIDE,
@@ -12,6 +9,7 @@ import {
   PIECES,
   type Piece,
 } from "../../apps/client/src/story/comic/cast/stone-coat/pieces";
+import { CRUMBLES } from "../../apps/client/src/story/comic/cast/stone-coat/times";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 import {
   hasMoreOn,

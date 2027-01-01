@@ -172,8 +172,12 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-meeting",
           width: 1,
           ms: 7400,
-          // "A long, comfortable snore."
-          cues: [{ at: 500, cue: "snore" }],
+          // "A long, comfortable snore", and again once its stone is off
+          // (whose own sound goes with it: stone-sounds.ts).
+          cues: [
+            { at: 500, cue: "snore" },
+            { at: 5700, cue: "snore" },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: -2, y: -1, zoom: 1.1 },

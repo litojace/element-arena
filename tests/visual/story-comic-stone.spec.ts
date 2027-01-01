@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { CRUMBLES } from "../../apps/client/src/story/comic/cast/stone-coat/crumbles";
+import { CRUMBLES } from "../../apps/client/src/story/comic/cast/stone-coat/times";
 
 // Terradon's stone (cast/stone-coat) as its first pieces leave it. Its
 // thickness, seen where a piece was, also showed under its foot: the stone

@@ -22,7 +22,7 @@ import type {
   Facing,
   ThingInHand,
 } from "./comic-types";
-import { CRUMBLES } from "./cast/stone-coat/crumbles";
+import { CRUMBLES } from "./cast/stone-coat/times";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
 /** A panel with no camera of its own pushes in slowly. */

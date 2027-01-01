@@ -639,7 +639,10 @@ that the rock is somebody, on the page, never swapped off it (owner, 31 Dec).
 Give it `pose: "sit"`, `facing: "left"`, `at: 2` and `asleep`: the stone is
 modeled round that pose (`scripts/comic-blender/sleeping_rock`). With Reduce
 motion it is three stills that fade into each other (whole, halfway, off); on
-Low the whole stone's still fades into Terradon's.
+Low the whole stone's still fades into Terradon's. When each thing happens to
+it is in `cast/stone-coat/times.ts`, which its sound reads too
+([story-audio/direction.md](story-audio/direction.md), "The stone that
+breaks"): a page needs no cue for it.
 
 A place with a low sun says which side it is on (`sun: "left"` in its
 backdrop): the cast's shades then reach away from it, as the painted ones
