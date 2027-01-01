@@ -12,6 +12,7 @@
  * keeps it. Styles: themes/poster/story-hold-skip.css.
  */
 import { t } from "../i18n";
+import { liftPressesNothing } from "./press-guard";
 
 /** How long it is held to leave. */
 export const HOLD_MS = 1000;
@@ -69,7 +70,12 @@ export function holdSkip({ leave, hinting }: HoldSkipHow): HoldSkip {
       { clipPath: ["inset(0 100% 0 0)", "inset(0 0 0 0)"] },
       over,
     );
-    clock.onfinish = () => (held ? out() : empty());
+    clock.onfinish = () => {
+      if (!held) return empty();
+      // The finger is still down, and the screen about to go from under it.
+      liftPressesNothing();
+      out();
+    };
     const turns = Array.from(node.querySelectorAll(".hs-turn"), (ring) =>
       ring.animate({ strokeDashoffset: [1, 0] }, over),
     );
