@@ -50,12 +50,12 @@ def lotus(s, at, r, colour):
     s.m = kept
 
 
-def drifts(pool, groups, size, keep=0.90, seed=470, flat=1.0):
+def drifts(pool, groups, size, keep=0.90, seed=470, flat=1.0, taken=()):
     """Pads in drifts of (across, row, how many, how far across, how far up the
     picture); none lies on another or past `keep` of the water. `size(row, r)`:
     a pad's radius in picture units; `flat`: how much flatter than round a pad
-    shows."""
-    r, laid = np.random.default_rng(seed), []
+    shows; `taken`: where others lie already (across, row, radius)."""
+    r, laid = np.random.default_rng(seed), list(taken)
     for cx, cy, many, wide, high in groups:
         got = tries = 0
         while got < many and tries < 400:
@@ -69,7 +69,7 @@ def drifts(pool, groups, size, keep=0.90, seed=470, flat=1.0):
             laid.append((u, row, q))
             got += 1
     level = pool.level * pool.size
-    for i, (u, row, q) in enumerate(laid):
+    for i, (u, row, q) in enumerate(laid[len(taken):]):
         away = pool.camera.away_at(row, level)
         k, (x, y) = away / pool.camera.focal, pool.camera.spot(u, away)
         s = Shape("pad", i)

@@ -58,4 +58,4 @@ GARDEN = replace(GLARE, sky=replace(GLARE.sky, glow_at=(2860, 360, 760)), near=r
 # The Dojo lies west of it all: the same light, over its fence.
 DOJO = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2650, 360, 760)))
 # At its gate the light is a wall behind the piers: only what comes round them falls on this side.
-GARDEN_GATE = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2290, 330, 620)), fill=("#dfe4f0", 0.86), sun=((0.0, -0.90, -0.43), 1.5, "#fff6e4", 0.18))
+GARDEN_GATE = replace(GARDEN, sky=replace(GARDEN.sky, glow_at=(2290, 330, 620)), fill=("#dfe4f0", 0.86), sun=((0.0, -0.975, -0.22), 9.0, "#fff6e4", 0.10))

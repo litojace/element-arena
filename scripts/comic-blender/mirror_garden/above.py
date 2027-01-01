@@ -18,6 +18,9 @@ from .views import ABOVE
 POOL = Pool(ABOVE, 1800, 640, 1560, 296, rim=46, slant=1.0)
 WALK = 96                                    # how wide the gravel runs round it
 PADS = ((640, 560, 9, 250, 78), (900, 790, 8, 230, 71), (2760, 540, 9, 260, 80), (2900, 760, 9, 240, 74), (1620, 440, 5, 200, 62))
+# The pads nearest the eye, a picture of their own (pads.py), short of the lip:
+# across, the row, the radius (picture units), a flower on it or not.
+NEAR = ((650, 818, 56, False), (812, 840, 58, True), (1000, 858, 62, False), (1164, 878, 44, True), (2436, 876, 48, False), (2596, 856, 64, True), (2780, 842, 58, False), (2946, 816, 54, True))
 BEDS = (250, 620, 1010, 2620, 3010, 3380)
 
 
@@ -53,7 +56,7 @@ def build(camera, look_only=False):
         hedges.bed(ABOVE, unit - 125, unit + 125, 226, 44, 46, r=10, seed=20 + i)
     POOL.water(body="#4fa6b6", light="#f2fffb", most=0.30, waves=0.10)
     POOL.lip()
-    lilies.drifts(POOL, PADS, lambda row, r: 34 + r * 38, flat=1.5)
+    lilies.drifts(POOL, PADS, lambda row, r: 34 + r * 38, flat=1.5, taken=[pad[:3] for pad in NEAR])
     GARDEN.light()
     still_water.reflect_sky(ABOVE, GARDEN.sky, 1.0, band=(0.55, 1.0))
     return camera

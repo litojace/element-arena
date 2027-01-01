@@ -8,11 +8,8 @@ from kit import Shape
 from promenade_hours import GARDEN
 
 from . import lilies
-from .above import POOL
+from .above import NEAR, POOL
 from .views import ABOVE, Spot
-
-# Across, the row, the radius (picture units), a flower on it or not.
-NEAR = ((560, 850, 74, True), (720, 884, 58, False), (1000, 872, 66, False), (1160, 890, 44, True), (2440, 888, 50, False), (2600, 866, 70, True), (2890, 880, 60, False), (3040, 850, 76, True))
 
 
 def build(camera, look_only=False):

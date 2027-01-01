@@ -92,7 +92,7 @@ def wall_of_light():
         at, s = Spot(PANEL, MID, row), Shape("glare", row)
         w, k = (X1 - X0) / 2 + 30, at.k
         s.use(_veil(cover, 190 * k, 420 * k, strong)).sheet([[(at.x - w * k, at.y, z * k), (at.x + w * k, at.y, z * k)] for z in (0, 440)], smooth=False)
-        kit.stand(s.mesh(), (0, 0, 0), index=GLASS)
+        kit.stand(s.mesh(), (0, 0, 0), index=GLASS).visible_shadow = False   # the light behind it falls through, on to the road
     for x, tall, turn, seed in ((-130, 297, 0.14, 1), (160, 244, -0.14, 2)):
         mirrors.stand(PANEL, MID + x, FOOT - 3, tall, turn, seed).pass_index = LITTLE
 

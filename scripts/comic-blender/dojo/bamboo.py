@@ -11,7 +11,7 @@ from mathutils import Vector
 
 from .views import FENCE, garden
 
-LEAVES = ("#5b8f4a", "#8fb85c", "#b6d27a", "#b9a05a")   # the last has faced the Glare for weeks
+LEAVES = ("#5b8f4a", "#8fb85c", "#b6d27a", "#ccd083")   # the last has paled in weeks of Glare
 
 
 def green(n=0):
@@ -20,7 +20,7 @@ def green(n=0):
 
 def split(n=0):
     """Cut bamboo, tanned by the sun."""
-    return hue(("#dcb878", "#cfa764", "#e4c68c", "#c2a560")[n % 4], second="#a9814a", mottle=0.18, grain=16, bump=0.12, rough=0.5, worn=0.15, vary=0.02)
+    return hue(("#ecd09a", "#e2c184", "#f0dbab", "#d8c084")[n % 4], second="#c49c60", mottle=0.18, grain=16, bump=0.12, rough=0.5, worn=0.15, vary=0.02)
 
 
 def leaf(s, root, way, long):
