@@ -84,10 +84,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               until: 1600,
             },
           ],
-          cues: [
-            { at: 100, cue: "hotAir" },
-            { at: 1500, cue: "cackle" },
-          ],
+          cues: [{ at: 1500, cue: "cackle" }],
           bubbles: [
             {
               who: "lumiwick",
@@ -159,7 +156,6 @@ export const CHAPTER_6_TERRACE: Comic = {
               spot: { x: 90, bottom: 13, height: 42 },
             },
           ],
-          cues: [{ at: 100, cue: "flameFlutters" }],
           bubbles: [
             {
               who: "lumiwick",
@@ -258,15 +254,12 @@ export const CHAPTER_6_TERRACE: Comic = {
               facing: "right",
               mood: "hurt",
               moods: [{ at: 900, mood: "focus" }],
-              begins: { x: -16 },
+              begins: { x: -10 },
               legs: [{ at: 100, ms: 900, to: { x: 0 }, gait: "walk" }],
               spot: { x: 38, bottom: 13, height: 42 },
             },
           ],
-          cues: [
-            { at: 100, cue: "flameFlutters" },
-            { at: 3300, cue: "cackle", volume: 0.6 },
-          ],
+          cues: [{ at: 3300, cue: "cackle", volume: 0.5 }],
           bubbles: [
             {
               who: "pyranda",
@@ -319,10 +312,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               spot: { x: 36, bottom: 13, height: 36 },
             },
           ],
-          cues: [
-            { at: 100, cue: "flameFlutters", volume: 0.6 },
-            { at: 4600, cue: "flameFlutters", volume: 0.4 },
-          ],
+          cues: [{ at: 100, cue: "flameFlutters" }],
           bubbles: [
             {
               who: "pyranda",
@@ -401,10 +391,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               spot: { x: 88, bottom: 13, height: 35 },
             },
           ],
-          cues: [
-            { at: 1700, cue: "hotAir", volume: 0.6 },
-            { at: 2700, cue: "cackle", volume: 0.7 },
-          ],
+          cues: [{ at: 1700, cue: "hotAir" }],
           bubbles: [
             {
               who: "pyranda",
@@ -509,7 +496,6 @@ export const CHAPTER_6_TERRACE: Comic = {
               spot: { x: 62, bottom: 13, height: 27 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.6 }],
           bubbles: [
             {
               who: "pyranda",

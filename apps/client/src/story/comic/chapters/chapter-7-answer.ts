@@ -114,7 +114,7 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "ring-clear-close",
           width: 1,
           ms: 5200,
-          cues: [{ at: 200, cue: "rainEnds", volume: 0.6 }],
+          cues: [{ at: 200, cue: "rainEnds" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -168,7 +168,6 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "ring-clear",
           width: 1,
           ms: 6000,
-          cues: [{ at: 200, cue: "rainEnds", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -225,10 +224,6 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "ring-clear-close",
           width: 0.64,
           ms: 2700,
-          cues: [
-            { at: 300, cue: "muffled", volume: 0.6 },
-            { at: 1500, cue: "grumble", volume: 0.3 },
-          ],
           actors: [
             ...tiedTwins(
               { mood: "happy" },
@@ -269,7 +264,6 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "ring-clear-close",
           width: 0.36,
           ms: 1800,
-          cues: [{ at: 200, cue: "muffled", volume: 0.8 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -306,7 +300,6 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "ring-clear-close",
           width: 1,
           ms: 5600,
-          cues: [{ at: 300, cue: "powerDown", volume: 0.4 }],
           actors: [
             {
               who: "coilemur",
@@ -361,10 +354,7 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "ring-clear",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 700, cue: "sparkThrow" },
-            { at: 1450, cue: "sparkCatch" },
-          ],
+          cues: [{ at: 1450, cue: "sparkCatch" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -468,10 +458,6 @@ export const CHAPTER_7_ANSWER: Comic = {
           backdrop: "coilworks-street-clear",
           width: 1,
           ms: 5600,
-          cues: [
-            { at: 200, cue: "tramBell", volume: 0.4 },
-            { at: 700, cue: "static", volume: 0.3 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 1, y: 0, zoom: 1.08 },
