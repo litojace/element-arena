@@ -21,6 +21,7 @@ export const CHAPTER_7_LISTEN: Comic = {
           backdrop: "coilworks-wide-out",
           width: 1,
           ms: 3400,
+          cues: [{ at: 500, cue: "powerDown", cutAfter: 1300 }],
           shake: { at: 500, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.1 },

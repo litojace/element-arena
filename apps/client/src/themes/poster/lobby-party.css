@@ -65,9 +65,7 @@
      it: the drawing, which starts 11.2% down its frame (the frame's empty
      top band), starts under the star and its 4 px drop
      (--corner-h: with the story's card under the star, under that). So a party of two
-     on a wide phone keeps the height it had, and a row of four that
-     Golden Hour's band lifts (below) gets a little smaller, not a head
-     behind the star. */
+     on a wide phone keeps the height it had. */
   --beside-star: calc(
     (
         50cqw + var(--stage-side) - var(--lobby-cards-r) -
@@ -87,7 +85,7 @@
       0.888
   );
   /* One size for all: as tall as the row over the names (the party bar
-     sits under the stage, lobby-party-bar.css), as wide as the row shares
+     sits under the stage, party-bar.css), as wide as the row shares
      out, clear of the star, never past what the rig draws sharply. */
   --member: max(
     72px,
@@ -253,25 +251,14 @@
   --stage-side: calc(var(--slab-x) + 72px + 14px);
   /* PLAY stands under the row here, not beside it. */
   --stage-right-min: 0px;
-  bottom: calc(
-    var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px +
-      var(--golden-room, 0px)
-  );
-}
-/* Golden Hour's sticker, in a party: the party ticket stands beside PLAY
-   on its row, so the sticker sits over PLAY, right-aligned, and the stage
-   gives up a band for it. The row stands 30 px higher while it shows, and
-   the fighters a little smaller where that would lift one into the
-   Journey's star (--under-star, above). */
-:root[data-ui="poster"] .lobby-layer.is-folded.has-golden {
-  --golden-room: 30px;
+  bottom: calc(var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px);
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-nameplate {
   display: none;
 }
 /* PLAY alone under the stage (its modes are PLAY's mode screen); its
    width a variable, for what stands beside it on that row (the party
-   ticket ends short of it: lobby-party-bar.css). */
+   ticket ends short of it: party-bar.css). */
 :root[data-ui="poster"] .lobby-layer.is-folded {
   --fold-play-w: clamp(180px, 26vw, 240px);
 }
@@ -279,13 +266,6 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   width: var(--fold-play-w);
-}
-/* Golden Hour over PLAY, right-aligned, in the band the stage gives up for
-   it (--golden-room, above): beside PLAY stands the party ticket. */
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-golden {
-  right: 0;
-  bottom: calc(100% + 6px);
-  max-width: 44vw;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play-button {
   height: var(--fold-play-h, 56px);
@@ -321,6 +301,6 @@
 }
 /* The party bar's caret stays readable on a phone (0.85em of its 10 px
    came to 8.5 px, under the 10 px the game allows). */
-:root[data-ui="poster"] .lobby-layer .lobby-party-more {
+:root[data-ui="poster"] :is(.lobby-layer, .plaza-layer) .lobby-party-more {
   font-size: max(10px, 0.85em);
 }

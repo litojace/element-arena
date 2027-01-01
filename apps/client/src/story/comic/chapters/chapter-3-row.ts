@@ -105,7 +105,6 @@ export const CHAPTER_3_ROW: Comic = {
               spot: { x: 13, bottom: 14, height: 36 },
             },
           ],
-          cues: [{ at: 700, cue: "copyGiggle" }],
           bubbles: [
             {
               who: "duskveil",
@@ -219,7 +218,10 @@ export const CHAPTER_3_ROW: Comic = {
               until: 4800,
             },
           ],
-          cues: [{ at: SPROING, cue: "wetPop" }],
+          cues: [
+            { at: 1800, cue: "knockLeaves" },
+            { at: SPROING, cue: "wetPop" },
+          ],
           bubbles: [
             {
               who: "duskveil",

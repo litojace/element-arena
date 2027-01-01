@@ -58,16 +58,16 @@ Three or four fighters, last one standing takes the round. Or Roulette: a random
 1 to 4 players against seven giant bosses, each in its own hand-painted arena, with attacks to read and dodge (on a phone, a green arrow points the way to safety when it's off screen) and cosmetics to win.
 </td>
 <td valign="top">
-<img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Heart exposed: unleash your ultimates!' at the top.">
+<img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Glare: aim away from the boss or hold Look away!' at the top.">
 <br><b>The Spire</b><br>
 A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and an Ascendant raid boss at the top. The first four floors are open to everyone, and every climb gets one second try. Between floors you pick a blessing, golden ones after each elite, and three pairs that work together. Each Monday a new weekly challenge plays five of its floors under one silly rule. Every tenth floor gives a prize nobody can buy, from a stone stairwell frame on floor 10 to a seven-story lighthouse behind your win on floor 70.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons around the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
+<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons around the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, the Invite button beside Today, and the Emote, gifts, Album, Dash and Jump buttons.">
 <br><b>The Plaza</b><br>
-A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests.
+A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests. Your party comes along from the Lobby and always lands in the same Plaza, and the notes you win in the story play on the fountain: just for your party, or for the whole Plaza.
 </td>
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 6,000 coins each, and a Buy button.">

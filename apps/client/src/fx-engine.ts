@@ -129,8 +129,22 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
-function makeTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists("fx-glow")) return;
+/** How bright each of the two lights is from its middle (0) to its edge (1). */
+const GLOW_FALLS = [
+    [0, 1],
+    [0.18, 0.75],
+    [0.45, 0.22],
+    [1, 0],
+  ],
+  /** Nearly even for half its size: seen round what stands in its middle. */
+  BROAD_FALLS = [
+    [0, 1],
+    [0.3, 0.9],
+    [0.6, 0.5],
+    [0.85, 0.12],
+    [1, 0],
+  ];
+function makeLight(scene: Phaser.Scene, key: string, falls: number[][]) {
   const size = 128;
   // Plain canvases added as images: no pixel read-back (see canvas-texture).
   const canvas = document.createElement("canvas");
@@ -144,13 +158,16 @@ function makeTextures(scene: Phaser.Scene) {
     size / 2,
     size / 2,
   );
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.18, "rgba(255,255,255,0.75)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.22)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
+  for (const [at, alpha] of falls)
+    grad.addColorStop(at, `rgba(255,255,255,${alpha})`);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-  addCanvasTexture(scene.textures, "fx-glow", canvas);
+  addCanvasTexture(scene.textures, key, canvas);
+}
+function makeTextures(scene: Phaser.Scene) {
+  if (scene.textures.exists("fx-glow")) return;
+  makeLight(scene, "fx-glow", GLOW_FALLS);
+  makeLight(scene, "fx-broad", BROAD_FALLS);
   makeVeil(scene);
 }
 
@@ -269,6 +286,8 @@ export class Fx {
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
+  private readonly broadGlows: Phaser.GameObjects.Image[] = [];
+  private usedBroad = 0;
   /** Layers for things standing among the fighters, one a row (see stand). */
   private readonly stands: Phaser.GameObjects.Graphics[];
   /** Those drawn on this frame. */
@@ -390,6 +409,7 @@ export class Fx {
     this.late = [];
     this.used = 0;
     this.usedFloor = 0;
+    this.usedBroad = 0;
     this.usedSoft = 0;
     this.pictures.begin();
     this.strips.begin();
@@ -597,6 +617,8 @@ export class Fx {
       this.glows[i].setVisible(false);
     for (let i = this.usedFloor; i < this.floorGlows.length; i++)
       this.floorGlows[i].setVisible(false);
+    for (let i = this.usedBroad; i < this.broadGlows.length; i++)
+      this.broadGlows[i].setVisible(false);
     for (let i = this.usedSoft; i < this.softs.length; i++)
       this.softs[i].setVisible(false);
     this.pictures.end();
@@ -625,6 +647,7 @@ export class Fx {
     return [
       ...this.glows,
       ...this.floorGlows,
+      ...this.broadGlows,
       ...this.softs,
       ...this.pictures.images,
       ...this.strips.strips,
@@ -699,6 +722,7 @@ export class Fx {
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
+      ...this.broadGlows,
       ...this.softs,
     ])
       o.destroy();
@@ -719,25 +743,42 @@ export class Fx {
     stretchY = 1,
   ) {
     if (radius <= 0 || alpha <= 0) return;
-    const stretch = onFloor ? 0.78 : stretchY,
-      area = 4 * radius * radius * stretch,
+    const pool = onFloor ? this.floorGlows : this.glows,
+      index = onFloor ? this.usedFloor++ : this.used++,
+      depth = onFloor ? 0.25 : this.current.glowDepth,
+      img = (pool[index] ??= this.lightSprite("fx-glow"));
+    img.setDepth(depth).setPosition(x, y).setTint(color);
+    this.shine(img, radius, alpha, onFloor ? 0.78 : stretchY);
+  }
+  /**
+   * A wide light on the floor this frame, nearly even for half its size: over
+   * the floor's lines (`floorSolid`), under all that stands.
+   */
+  broadGlow(x: number, y: number, radius: number, color: number, alpha = 1) {
+    if (radius <= 0 || alpha <= 0) return;
+    const img = (this.broadGlows[this.usedBroad++] ??=
+      this.lightSprite("fx-broad"));
+    img.setDepth(0.29).setPosition(x, y).setTint(color);
+    this.shine(img, radius, alpha, 0.78);
+  }
+  private lightSprite(texture: string) {
+    return this.scene.add.image(0, 0, texture).setBlendMode(ADD);
+  }
+  /** Shows a light's sprite, its size held to the glow budget. */
+  private shine(
+    img: Phaser.GameObjects.Image,
+    radius: number,
+    alpha: number,
+    stretch: number,
+  ) {
+    const area = 4 * radius * radius * stretch,
       essential = this.essentialDepth > 0;
     if (essential) this.work.essentialCover += area;
     else this.decorArea += area;
     this.work.glows++;
-    const pool = onFloor ? this.floorGlows : this.glows;
-    const index = onFloor ? this.usedFloor++ : this.used++;
-    let img = pool[index];
-    if (!img) {
-      img = this.scene.add.image(0, 0, "fx-glow").setBlendMode(ADD);
-      pool.push(img);
-    }
     img
-      .setDepth(onFloor ? 0.25 : this.current.glowDepth)
       .setVisible(true)
-      .setPosition(x, y)
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretch)
-      .setTint(color)
       .setAlpha(Math.min(1, alpha));
     // Its final size is set at the frame's end, within the glow budget.
     if (!essential)

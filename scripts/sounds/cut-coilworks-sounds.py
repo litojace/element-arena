@@ -8,7 +8,6 @@ x-<its name without the ending>, and run:
 """
 import sys
 
-import librosa
 import numpy as np
 from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, speed
 
@@ -16,13 +15,6 @@ cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 WOOD = "x-100-CC0-wood-metal-SFX"
 DRUMS = "x-52_cc0_drums_and_synths_"
-HUMMING = "ghostly_humming.ogg"
-# The Keepers' seventh note, TI, an octave apart (keeperNote, 11 semitones up).
-TI = 261.63 * 2 ** (11 / 12)
-# The next one, that nobody has sung yet: the DO over it.
-HIGH_DO = 523.25
-# The bell's own note, measured (cut-story-sounds.py): ding.1.ogg.
-BELL_HZ = 266.35
 
 
 def peak(y):
@@ -34,19 +26,6 @@ def loop(y, times, cross=0.06):
     """A short loop run on, each turn crossfaded into the next."""
     step = len(y) / SR - cross
     return mix(*[(fade(y, cross, cross), i * step, 1.0) for i in range(times)])
-
-
-def sing(y, hz):
-    """A hummed note led along `hz`: one pitch, or a curve over its length."""
-    hop = 512
-    pitch, voiced, _ = librosa.pyin(y, fmin=90, fmax=500, sr=SR, hop_length=hop)
-    known = np.flatnonzero(voiced)
-    if not len(known):
-        raise ValueError("sing: no hummed pitch found in the recording")
-    own = np.interp(np.arange(len(y)) / hop, known, pitch[known])
-    curve = np.interp(np.linspace(0, 1, len(y)), np.linspace(0, 1, np.size(hz)), np.atleast_1d(hz))
-    turns = np.cumsum(own / curve)
-    return np.interp(np.arange(int(turns[-1])), turns, y)
 
 
 # Fizz's thunder: one sharp clap, near. Crackle's: a low roll, after it.
@@ -130,42 +109,3 @@ def drum(name, end):
 # The same chord with the drums under it: everybody on one beat.
 save("story-band-chord", mix((chord, 0.0, 1.0), (drum("kick0", 0.35), 0.0, 0.7),
                              (drum("snare0", 0.3), 0.0, 0.3), (drum("cymbal0", 0.65), 0.0, 0.25)))
-
-
-def even(y, window=0.12):
-    """A voice held at one level: its own swells and dips evened out."""
-    k = np.hanning(int(window * SR))
-    level = np.sqrt(np.convolve(y**2, k / k.sum(), "same"))
-    return y / np.maximum(level, 0.15 * level.max())
-
-
-def held(start, end, hz, seconds):
-    """A voice from the humming, held at `hz` for about `seconds`."""
-    y = load(HUMMING, start, end)
-    stretched = librosa.effects.time_stretch(y, rate=(end - start) / (seconds * hz / 200))
-    return even(sing(stretched, hz)) * 0.2
-
-
-# One note, from two throats: TI, each twin's own voice, and one bell.
-bell = fade(speed(load("x-ding_-_starninjas/ding.1.ogg", 0.12, 2.8), 2 * TI / BELL_HZ), 0.0, 0.4)
-fizz = fade(held(5.85, 7.03, TI, 2.4), 0.06, 1.2)
-crackle = fade(held(35.05, 36.2, TI, 2.4), 0.06, 1.2)
-save("story-two-throats", mix((bell, 0.0, 0.8), (fizz, 0.0, 0.7), (crackle, 0.0, 0.7)))
-
-
-def answer():
-    """The small hum's voice tries the next note: it climbs, cracks, and
-    holds a third of a semitone flat."""
-    y = load(HUMMING, 1.1, 2.9)
-    flat = HIGH_DO * 2 ** (-35 / 1200)
-    climb = np.concatenate([np.linspace(440, flat * 0.99, 30), [flat * 1.12, flat * 0.93], np.full(68, flat)])
-    sung = sing(librosa.effects.time_stretch(y, rate=0.4), climb)
-    # The crack: its breath gives out for a moment, where the pitch slips.
-    t = np.linspace(0, 1, len(sung))
-    return even(sung) * np.linspace(0.45, 1, len(sung)) * (1 - 0.8 * np.exp(-(((t - 0.31) / 0.018) ** 2)))
-
-
-small = answer()
-save("story-answer", fade(small, 0.08, 0.12))
-# Its end, arriving thin and far, over the Ring.
-save("story-answer-far", fade(highpass(small[-int(0.9 * SR):], 700), 0.1, 0.5))

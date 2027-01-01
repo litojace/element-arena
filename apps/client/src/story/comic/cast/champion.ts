@@ -4,6 +4,7 @@ import type { CharacterId } from "@arena/shared";
 import {
   litPartOf,
   partLayout,
+  raisedArt,
   rigAssets,
   toldFaceAssets,
   type RigAsset,
@@ -79,9 +80,12 @@ export const facingAssets = (
   const starts = [...facings].map((f) => facingKey(champion, f)),
     seen = (key: string) => starts.some((start) => key.startsWith(start)),
     lent = borrowedBy(seen),
-    borrowed = new Set(
-      [...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
-    );
+    // (A costume's right view raises the left one's arm, turned over.)
+    raised = [...raisedArt].flatMap(([own, { key }]) => (seen(own) ? key : [])),
+    borrowed = new Set([
+      ...raised,
+      ...[...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
+    ]);
   // (A light layer goes with its part: drawn from another size than the
   // part's, and left out where nothing else loads it.)
   return assets.filter(({ key }) => seen(key) || borrowed.has(litPartOf(key)));
@@ -144,11 +148,16 @@ export const championRig =
         drawn = true;
         ({ facing } = order);
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
-        rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+        // Not come in yet: what would fly off it would fly off nobody
+        // (Wombolder's cheer sparkled over its hole before it leapt out).
+        const noSparks = frame.noSparks || alpha === 0;
+        const pose = poseFor(order, held, speed, { ...frame, noSparks });
+        rig.render(pose, x, y, now, alpha, false);
         if (lean) rig.root.rotation += (lean * Math.PI) / 180;
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
+      leadsLeft: () => rig.leadsLeft(),
       glassesOn() {
         const on = worn.get(facing);
         const over = on && rig.picture(on.part);
@@ -174,6 +183,7 @@ export const championRig =
           y: head.y - Math.cos(turn) * crown,
         };
       },
+      crestOn: () => rig.picture("flame"),
       underArm(image) {
         const { list } = rig.root;
         const isArm = (part: Phaser.GameObjects.GameObject) =>

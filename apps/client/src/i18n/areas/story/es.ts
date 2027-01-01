@@ -21,10 +21,13 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "Historia",
-  "story.comic.skip": "Saltar",
+  "story.comic.skip": "Mantén para saltar",
+  "story.comic.holdOn": "Mantén un poquito más",
+  "story.comic.skipKey": "Esc salta al instante",
   "story.comic.auto": "Auto",
   "story.comic.back": "Atrás",
   "story.comic.next": "Seguir",
+  "story.comic.earlier": "Antes, en el {chapter}",
   "story.comic.you": "Tú",
 
   "story.title.ally": "Aliado",
@@ -39,11 +42,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "¡Vence a todos los Ecos!",
   "story.hud.escort.mortar": "¡Protege el mortero!",
   "story.hud.escort.fawnfare": "¡Que no le pase nada!",
-  "story.brief.label": "Info de la etapa",
-  "story.brief.waves.one":
-    "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
-  "story.brief.waves.other":
-    "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
   "story.rule.turbo": "Las habilidades vuelven el doble de rápido.",
   "story.rule.glass": "Cada golpe duele un 50% más.",
   "story.rule.orbs": "Caen el doble de orbes.",

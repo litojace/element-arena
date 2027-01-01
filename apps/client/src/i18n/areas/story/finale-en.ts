@@ -158,7 +158,7 @@ export const storyFinale = {
   "story.finale.oneEach": "WE ALL PLAY! ONE EACH!",
   "story.finale.leaveAGap": "…And we leave a gap.",
   "story.finale.walkItThrough":
-    "You. You've danced with all of us. Walk it through.",
+    "You. You've tussled with all of us. Walk it through.",
   "story.finale.itsShy": "…It's shy.",
   "story.finale.nobodyLook": "NOBODY LOOK! By royal order!",
   "story.finale.stageFright": "Stage fright, darling. We've all had it.",
@@ -192,6 +192,7 @@ export const storyFinale = {
   "story.finale.howBig": "HOW BIG DOES IT GET?!",
   "story.finale.wakeMeForThat": "…Wake me up for that one.",
   // The morning after: the Keepers go home.
+  "story.finale.nextMorning": "The next morning, everybody headed home.",
   "story.finale.byRoyalOrder":
     "By royal order: everybody visits everybody. …I mean, please.",
   "story.finale.tuesdays": "I'll drop by. Tuesdays. HAH.",
@@ -210,6 +211,7 @@ export const storyFinale = {
   "story.finale.goodAtWaiting":
     "Took you long enough. I'll wait. …I'm good at it now.",
   // The last page.
+  "story.finale.somebodyNew": "One evening, somebody new came to town.",
   "story.finale.itsManners": "It's manners.",
   // The stages' names.
   "story.name.finale-t1": "The Hunt",

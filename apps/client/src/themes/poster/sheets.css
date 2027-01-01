@@ -278,12 +278,7 @@
 
 /* Solo against a ★★★ boss: the warning an ink block with a red edge, its
    words white (C41: a see-through brown pill, dark words on the sheet). */
-/* (In a sheet's foot, over the foot's ink words for its notes.) */
-:root[data-ui="poster"] .raid-solo-warning,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .rc-foot
-  > p.raid-solo-warning {
+:root[data-ui="poster"] .raid-solo-warning {
   border: 0;
   border-left: 6px solid #ff2e4d;
   border-radius: 0;

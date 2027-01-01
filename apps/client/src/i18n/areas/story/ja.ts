@@ -21,10 +21,13 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "ストーリー",
-  "story.comic.skip": "スキップ",
+  "story.comic.skip": "長押しでスキップ",
+  "story.comic.holdOn": "もうちょっと長押し！",
+  "story.comic.skipKey": "Escキーですぐスキップ",
   "story.comic.auto": "オート",
   "story.comic.back": "戻る",
   "story.comic.next": "次へ",
+  "story.comic.earlier": "{chapter} · 少し前の話",
   "story.comic.you": "あなた",
 
   "story.title.ally": "味方",
@@ -39,11 +42,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "エコーを全部倒そう！",
   "story.hud.escort.mortar": "臼を守ろう！",
   "story.hud.escort.fawnfare": "あの子を守ろう！",
-  "story.brief.label": "ステージの説明",
-  "story.brief.waves.one":
-    "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
-  "story.brief.waves.other":
-    "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.rule.turbo": "スキルのクールダウンが半分。",
   "story.rule.glass": "どの攻撃もダメージ50%アップ。",
   "story.rule.orbs": "オーブが2倍出る。",

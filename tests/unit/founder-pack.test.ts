@@ -41,11 +41,11 @@ const latestGrantSql = () => {
   return readFileSync(join(migrations, file), "utf8");
 };
 
-it("is one store product: 6,000 coins, a frame, an aura and a title", () => {
+it("is one store product: 12,000 coins, a frame, an aura and a title", () => {
   // Apple and Google both allow letters, digits, dots and underscores; Apple
   // up to 100 characters. The id can never be changed or reused once made.
   expect(FOUNDER_PACK.productId).toMatch(/^[a-z0-9._]{1,100}$/);
-  expect(FOUNDER_PACK.coins).toBe(6000); // owner, 15 Dec (was 5,000)
+  expect(FOUNDER_PACK.coins).toBe(12000); // owner, 1 Jan 2027 (was 6,000)
   expect(FOUNDER_ITEM_IDS).toEqual(["founder-frame", "founder-aura"]);
   expect(FOUNDER_PACK.title).toBe("Founder");
 });
@@ -76,6 +76,7 @@ it("grants the shared number of coins in the newest grant migration", () => {
 it("keeps purchases out of the coins-earned reasons", () => {
   expect(isIapLedgerReason(IAP_LEDGER.grant)).toBe(true);
   expect(isIapLedgerReason(IAP_LEDGER.refund)).toBe(true);
+  expect(isIapLedgerReason(IAP_LEDGER.topUp)).toBe(true);
   for (const earned of ["pvp", "raid", "golden", "bounty", "mission"])
     expect(isIapLedgerReason(earned)).toBe(false);
 });

@@ -1,6 +1,8 @@
 # The short sounds the direction keeps
 
-308 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+As the comics stood on 31 Dec, before what a picture shows happening came back ([events.md](events.md)).
+
+309 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
 By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`.
 
@@ -11,6 +13,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.opening` road           | ★ hum        | The Hum under the empty road, first heard: low and slightly flat | its source fits                                                                               |
 | `ch1.opening` road           | ★ sour       | The Hum slips off pitch: something in the song is wrong          | its source fits                                                                               |
 | `ch1.opening` wake           | ★ snore      | The rock blocking the road is snoring: Terradon                  | its source fits                                                                               |
+| `ch1.opening` wake           | ★ stone      | Its stone cracks, crumbles and lands, piece by piece             | its source fits                                                                               |
 | `ch1.opening` burst          | ★ burst      | Wombolder bursts out of the ground just to say hi                | its source fits                                                                               |
 | `ch1.opening` reply          | quakeFar     | The mountain grumbles far away and pebbles hop                   | its source fits                                                                               |
 | `ch1.planA` feel-that        | hum          | You feel the Hum through your feet for the first time            | its source fits                                                                               |
@@ -18,7 +21,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.planA` the-hum          | hum          | The Hum named: the song the whole world keeps time to            | its source fits                                                                               |
 | `ch1.planA` the-hum          | hum          | The Hum swells again as Terradon names the seven notes           | its source fits                                                                               |
 | `ch1.planA` every-morning    | ★ bonk       | Cragmuff's morning headbutt lands on the Humming Pillar          | its source fits                                                                               |
-| `ch1.planA` every-morning    | keeperNote   | The pillar rings DO, clean, and wakes the village                | its source fits                                                                               |
+| `ch1.planA` every-morning    | givesDo      | The pillar rings DO, clean, and wakes the village                | its source fits                                                                               |
 | `ch1.planA` this-week        | quake        | No headbutt this week, so loose rocks fall into the square       | its source fits                                                                               |
 | `ch1.planA` echoes           | crystalChime | The tunnel opens into a cave of glowing amber crystals           | its source fits                                                                               |
 | `ch1.planB` roof             | burst        | The tunnel roof comes down on both of you                        | Unsure: Same explosion as Wombolder popping up; its rock-breaking layer does suit a cave-in   |
@@ -39,7 +42,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.askWhy` gate-wins       | bonk         | Wombolder charges the Coliseum gate and the gate wins            | **Misses:** Stone on stone, the pillar's own hit; this gate is timber and iron                |
 | `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: From a dinosaur pack made of horse snorts; Cragmuff is a ram                          |
 | `ch1.askWhy` planted-what    | snore        | Terradon falls asleep right before the answer                    | its source fits                                                                               |
-| `ch1.knockWon` gate-opens    | keeperNote   | The old pillar sings DO, and the gate opens                      | its source fits                                                                               |
+| `ch1.knockWon` gate-opens    | givesDo      | The old pillar sings DO, and the gate opens                      | its source fits                                                                               |
 | `ch1.knockWon` gate-opens    | quake        | GRRRND: the gate grinds up, and the floor shakes                 | its source fits                                                                               |
 | `ch1.goAway` alone           | hum          | The sick Hum in the arena where Cragmuff holds the mountain      | its source fits                                                                               |
 | `ch1.goAway` alone           | quake        | The mountain shakes under the one holding it still               | its source fits                                                                               |
@@ -48,15 +51,15 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.goodWhile` horns        | cardTurn     | Cragmuff turns over the children's get-well card                 | its source fits                                                                               |
 | `ch1.goodWhile` never-me     | hum          | Cragmuff lets go, and the Hum is still wrong                     | its source fits                                                                               |
 | `ch1.oneNight` bonk          | bonk         | The headbutt is back, and every shutter flies open               | its source fits                                                                               |
-| `ch1.oneNight` bonk          | ★ keeperNote | DO rings true over the village: chapter 1's reward               | its source fits                                                                               |
+| `ch1.oneNight` bonk          | ★ givesDo    | DO rings true over the village: chapter 1's reward               | its source fits                                                                               |
 | `ch1.oneNight` bonk          | mm           | Acorn hums along with the healed note                            | its source fits                                                                               |
-| `ch1.oneNight` in-tune       | keeperNote   | DO holds over the whole Vale, in tune                            | its source fits                                                                               |
+| `ch1.oneNight` in-tune       | givesDo      | DO holds over the whole Vale, in tune                            | its source fits                                                                               |
 | `ch1.oneNight` in-tune       | mm           | Acorn hums along out on the road                                 | its source fits                                                                               |
 | `ch1.oneNight` all-day-long  | bonk         | Cragmuff and Pangrove trade a friendly blow at noon              | **Misses:** Same stone-on-stone hit as the pillar; here horns meet a friend                   |
 | `ch1.oneNight` slipped       | hum          | Bedtime: the Hum slips again and the mountain shakes             | its source fits                                                                               |
 | `ch1.oneNight` slipped       | quakeBig     | The mountain shakes                                              | its source fits                                                                               |
 | `ch1.oneNight` royal-order   | ★ water      | Sea water laps in a well dry for a hundred years                 | its source fits                                                                               |
-| `ch1.oneNight` note-back     | keeperNote   | DO again as the first Keeper's light catches                     | its source fits                                                                               |
+| `ch1.oneNight` note-back     | givesDo      | DO again as the first Keeper's light catches                     | its source fits                                                                               |
 | `ch1.oneNight` down-the-well | mm           | Acorn hums down the well once more, at night                     | its source fits                                                                               |
 | `ch1.oneNight` down-the-well | hum          | This time something down there hums back                         | its source fits                                                                               |
 | `ch1.oneNight` hummed-back   | hum          | The same hum rises under Cragmuff, asleep in the arena           | its source fits                                                                               |
@@ -66,7 +69,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                   | Sound       | What it is meant to be                                       | Today's recording, by its source                                                                 |
 | ----------------------------- | ----------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `ch2.opening` hum-so-far      | keeperNote  | Recap: one Keeper's note is back in tune                     | its source fits                                                                                  |
+| `ch2.opening` hum-so-far      | givesDo     | Recap: one Keeper's note is back in tune                     | its source fits                                                                                  |
 | `ch2.opening` wobbling        | wobble      | A big bubble shivers: the sea keeps wobbling                 | its source fits                                                                                  |
 | `ch2.opening` decree          | wave        | The whole tide comes in at once, on a royal order            | its source fits                                                                                  |
 | `ch2.opening` tidefin         | splash      | Tidefin leaps out of the water and grabs the order           | its source fits                                                                                  |
@@ -95,9 +98,9 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch2.ending` sorry            | wobble      | Nobody is tussling, and the sea still wobbles: the clue      | its source fits                                                                                  |
 | `ch2.ending` one-more-go      | splash      | The king lands in the water off its new slide                | its source fits                                                                                  |
 | `ch2.ending` on-time          | teaBell     | The tea bell rings and the tide is on time                   | its source fits                                                                                  |
-| `ch2.ending` on-time          | keeperNote  | RE rings true over the harbor                                | its source fits                                                                                  |
-| `ch2.ending` note-back        | keeperNote  | RE again as the second Keeper's light catches                | its source fits                                                                                  |
-| `ch2.ending` in-the-dark      | keeperNote  | RE, heard by someone in the dark                             | its source fits                                                                                  |
+| `ch2.ending` on-time          | givesRe     | RE rings true over the harbor                                | its source fits                                                                                  |
+| `ch2.ending` note-back        | givesRe     | RE again as the second Keeper's light catches                | its source fits                                                                                  |
+| `ch2.ending` in-the-dark      | givesRe     | RE, heard by someone in the dark                             | its source fits                                                                                  |
 | `ch2.ending` in-the-dark      | mm          | A small unseen voice tries the note                          | its source fits                                                                                  |
 | `ch2.ending` in-the-dark      | mm          | The small voice tries again, nearly right                    | its source fits                                                                                  |
 | `ch2.ending` bottle           | cork        | The cork comes out of the washed-up bottle                   | its source fits                                                                                  |
@@ -107,7 +110,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                    | Sound        | What it is meant to be                                  | Today's recording, by its source                                                |
 | ------------------------------ | ------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `ch3.opening` hum-so-far       | keeperNote   | Recap: two Keepers' notes are back in tune              | its source fits                                                                 |
+| `ch3.opening` hum-so-far       | givesRe      | Recap: two Keepers' notes are back in tune              | its source fits                                                                 |
 | `ch3.opening` gardens          | oars         | Tidefin rows up to the dark gardens, two last strokes   | its source fits                                                                 |
 | `ch3.opening` last-flame       | puff         | A copy of Inkpurr blows out the last lantern            | its source fits                                                                 |
 | `ch3.opening` boo              | boo          | Duskveil's best scare: a small, hopeful boo             | its source fits                                                                 |
@@ -130,9 +133,9 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch3.yard` boo                 | aww          | Every copy finds Duskveil's boo adorable                | **Misses:** Source is battlecry1.ogg slowed to about half: a war shout, not aww |
 | `ch3.shadow` which-one         | breath       | The real Inkpurr breathes out, lost among its copies    | its source fits                                                                 |
 | `ch3.shadow` one-inkpurr       | pops         | The spare Inkpurrs slip home, one by one                | its source fits                                                                 |
-| `ch3.shadow` mi                | keeperNote   | MI rings true as every lantern burns again              | its source fits                                                                 |
-| `ch3.shadow` note-back         | keeperNote   | MI again as the third Keeper's light catches            | its source fits                                                                 |
-| `ch3.shadow` in-the-dark       | keeperNote   | MI, heard by someone in the dark                        | its source fits                                                                 |
+| `ch3.shadow` mi                | givesMi      | MI rings true as every lantern burns again              | its source fits                                                                 |
+| `ch3.shadow` note-back         | givesMi      | MI again as the third Keeper's light catches            | its source fits                                                                 |
+| `ch3.shadow` in-the-dark       | givesMi      | MI, heard by someone in the dark                        | its source fits                                                                 |
 | `ch3.shadow` in-the-dark       | mm           | The small unseen voice tries MI                         | its source fits                                                                 |
 | `ch3.shadow` in-the-dark       | mm           | It tries again                                          | its source fits                                                                 |
 | `ch3.shadow` in-the-dark       | mm           | It tries a third time, louder and prouder               | its source fits                                                                 |
@@ -146,7 +149,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                   | Sound        | What it is meant to be                                  | Today's recording, by its source                                                    |
 | ----------------------------- | ------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ch4.opening` hum-so-far      | keeperNote   | Recap: three Keepers' notes are back in tune            | its source fits                                                                     |
+| `ch4.opening` hum-so-far      | givesMi      | Recap: three Keepers' notes are back in tune            | its source fits                                                                     |
 | `ch4.opening` arrival         | mm           | A small sleeper on the airship hums in its sleep        | its source fits                                                                     |
 | `ch4.opening` deck            | boing        | Astrabun drops out of the sky, right onto you           | its source fits                                                                     |
 | `ch4.opening` thats-skye      | snore        | Skye snores at the wheel and steers perfectly           | **Misses:** Terradon's own snore, same file and pitch, for another sleeper          |
@@ -166,8 +169,8 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch4.morning` just-nice       | chew         | It chews mochi, its first meal that isn't a nightmare   | its source fits                                                                     |
 | `ch4.morning` smelled-mochi   | bump         | The airship bumps the balcony, and old friends arrive   | its source fits                                                                     |
 | `ch4.morning` the-note        | handBell     | Dew's hand bell: the whole town wakes at once           | its source fits                                                                     |
-| `ch4.morning` the-note        | keeperNote   | FA rings true over the clouds                           | its source fits                                                                     |
-| `ch4.morning` note-back       | keeperNote   | FA again as the fourth Keeper's light catches           | its source fits                                                                     |
+| `ch4.morning` the-note        | givesFa      | FA rings true over the clouds                           | its source fits                                                                     |
+| `ch4.morning` note-back       | givesFa      | FA again as the fourth Keeper's light catches           | its source fits                                                                     |
 | `ch4.evening` the-wrong-note  | cup          | Mystowl's cup goes down: it knows, and doesn't cheer    | its source fits                                                                     |
 | `ch4.evening` in-the-dark     | mm           | The small unseen voice practices its new note           | its source fits                                                                     |
 | `ch4.evening` in-the-dark     | mm           | It tries the note again                                 | its source fits                                                                     |
@@ -181,7 +184,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                       | Sound        | What it is meant to be                                           | Today's recording, by its source                                                 |
 | --------------------------------- | ------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `ch5.opening` hum-so-far          | keeperNote   | A Keeper's note: the song holding the world together             | its source fits                                                                  |
+| `ch5.opening` hum-so-far          | givesFa      | A Keeper's note: the song holding the world together             | its source fits                                                                  |
 | `ch5.opening` previously          | fountain     | The Plaza fountain running, the one that skipped a beat          | its source fits                                                                  |
 | `ch5.opening` midnight            | shimmer      | Prismell's light, turned all the way up at midnight              | its source fits                                                                  |
 | `ch5.opening` at-your-speed       | stepsAway    | Tidefin and Wombolder walking home, slowly, side by side         | its source fits                                                                  |
@@ -211,9 +214,9 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch5.dusk` bedtime                | creak        | Madame Sunny's stem turning left, first time in weeks            | Unsure: Source is a tree; same file is boat planks, bridge ropes and a telescope |
 | `ch5.dusk` same-polish            | polish       | Two cloths polishing, first apart, then in time                  | Unsure: Source is a squeaky toy, not cloth on crystal                            |
 | `ch5.dusk` the-photo              | shutters     | The one photo Prismell agrees to                                 | its source fits                                                                  |
-| `ch5.dusk` note                   | keeperNote   | Prismell giving back its note, SOL, over the town                | its source fits                                                                  |
-| `ch5.dusk` note-back              | keeperNote   | SOL is back in the song                                          | its source fits                                                                  |
-| `ch5.dusk` in-the-dark            | keeperNote   | SOL heard from far off, in the dark                              | its source fits                                                                  |
+| `ch5.dusk` note                   | givesSol     | Prismell giving back its note, SOL, over the town                | its source fits                                                                  |
+| `ch5.dusk` note-back              | givesSol     | SOL is back in the song                                          | its source fits                                                                  |
+| `ch5.dusk` in-the-dark            | givesSol     | SOL heard from far off, in the dark                              | its source fits                                                                  |
 | `ch5.dusk` in-the-dark            | mm           | The hidden newborn trying the note                               | its source fits                                                                  |
 | `ch5.dusk` in-the-dark            | mm           | The hidden newborn trying the note again                         | its source fits                                                                  |
 | `ch5.night` home                  | fountain     | Home at the Plaza, the fountain running                          | its source fits                                                                  |
@@ -225,7 +228,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                   | Sound         | What it is meant to be                                         | Today's recording, by its source                                                 |
 | ----------------------------- | ------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `ch6.opening` hum-so-far      | keeperNote    | A Keeper's note: the song, five back in tune                   | its source fits                                                                  |
+| `ch6.opening` hum-so-far      | givesSol      | A Keeper's note: the song, five back in tune                   | its source fits                                                                  |
 | `ch6.opening` soup-kitchen    | kettleSings   | Cindrake reheating the tea until the kettle starts to sing     | its source fits                                                                  |
 | `ch6.opening` you-cant        | cackle        | Lumiwick laughing down at everyone from the sky                | its source fits                                                                  |
 | `ch6.opening` woodpile        | logs          | Logs shifting as Pyranda hides behind them                     | its source fits                                                                  |
@@ -260,8 +263,8 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch6.festival` it-is-now      | softCheer     | The village welcoming Lumiwick home                            | its source fits                                                                  |
 | `ch6.festival` forty-eight    | pyrandaSqueak | Pyranda's happiest squeak: nobody had to tell it               | **Misses:** Source is a mouse (mouse-2.wav); Pyranda is a red panda              |
 | `ch6.festival` oldest-wish    | paper         | Pyranda's old wish lantern lifting off                         | its source fits                                                                  |
-| `ch6.promise` ride-home       | keeperNote    | Lumiwick giving back its note, LA, with the wishes             | its source fits                                                                  |
-| `ch6.promise` note-back       | keeperNote    | LA is back in the song                                         | its source fits                                                                  |
+| `ch6.promise` ride-home       | givesLa       | Lumiwick giving back its note, LA, with the wishes             | its source fits                                                                  |
+| `ch6.promise` note-back       | givesLa       | LA is back in the song                                         | its source fits                                                                  |
 | `ch6.promise` in-the-dark     | gasp          | Something small in the dark, holding its breath                | its source fits                                                                  |
 | `ch6.promise` argument        | thunder       | The Twins' storm breaking out in the north                     | its source fits                                                                  |
 | `ch6.promise` next            | grumble       | Next chapter's tease: thunder still arguing                    | its source fits                                                                  |
@@ -270,7 +273,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                     | Sound      | What it is meant to be                                  | Today's recording, by its source |
 | ------------------------------- | ---------- | ------------------------------------------------------- | -------------------------------- |
-| `ch7.opening` hum-so-far        | keeperNote | A Keeper's note: the song, six back in tune             | its source fits                  |
+| `ch7.opening` hum-so-far        | givesLa    | A Keeper's note: the song, six back in tune             | its source fits                  |
 | `ch7.opening` sky-fight         | grumble    | The northern sky picking a fight                        | its source fits                  |
 | `ch7.opening` town              | thunder    | Fizz's thunder shouting over Coilworks                  | its source fits                  |
 | `ch7.opening` change-sides      | powerDown  | Half the town going dark as the power switches sides    | its source fits                  |
@@ -284,6 +287,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch7.tram` back-on-the-wire     | onTheWire  | The tram's pole snapping onto its wire, power returning | its source fits                  |
 | `ch7.tram` arrives              | mm         | The hidden newborn humming in the tram rail             | its source fits                  |
 | `ch7.tram` find-it              | mm         | The newborn's hum cut short: it heard "we stop it"      | its source fits                  |
+| `ch7.tram` rail                 | mm         | The rail's hum dying away, in time with its letters     | its source fits                  |
 | `ch7.marks` end-of-the-line     | tramBell   | The tram's bell at the last stop                        | its source fits                  |
 | `ch7.marks` the-marks           | clang      | A plus bucket and a minus bucket snapping together      | its source fits                  |
 | `ch7.marks` sproing             | sproing    | Voltkit springing free off the tail                     | its source fits                  |
@@ -301,9 +305,9 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch7.answer` heard-you          | rainEnds   | The rain stopping                                       | its source fits                  |
 | `ch7.answer` play-catch         | sparkCatch | Crackle catching the lightning ball: friends again      | its source fits                  |
 | `ch7.answer` town-lit           | band       | The band finding its beat as the town lights up         | its source fits                  |
-| `ch7.lastNote` note             | keeperNote | The Twins giving back the seventh note, TI              | its source fits                  |
-| `ch7.lastNote` note-back        | keeperNote | TI is back: all seven in tune                           | its source fits                  |
-| `ch7.lastNote` in-the-dark      | keeperNote | TI heard from far off, in the dark                      | its source fits                  |
+| `ch7.lastNote` note             | givesTi    | The Twins giving back the seventh note, TI              | its source fits                  |
+| `ch7.lastNote` note-back        | givesTi    | TI is back: all seven in tune                           | its source fits                  |
+| `ch7.lastNote` in-the-dark      | givesTi    | TI heard from far off, in the dark                      | its source fits                  |
 | `ch7.lastNote` in-the-dark      | mm         | The hidden newborn, a tiny start                        | its source fits                  |
 | `ch7.lastNote` in-the-dark      | mm         | The hidden newborn trying again                         | its source fits                  |
 | `ch7.lastNote` in-the-dark      | answer     | The newborn bravely trying the next note, a little flat | its source fits                  |
@@ -314,7 +318,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 | Comic, page                    | Sound        | What it is meant to be                                       | Today's recording, by its source                                                 |
 | ------------------------------ | ------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `c8.opening` hum-so-far        | keeperNote   | A Keeper's note: all seven in tune, still wrong              | its source fits                                                                  |
+| `c8.opening` hum-so-far        | givesTi      | A Keeper's note: all seven in tune, still wrong              | its source fits                                                                  |
 | `c8.opening` where-you-started | hum          | The Hum, coming from where you started                       | its source fits                                                                  |
 | `c8.opening` road              | hum          | The Hum under the night road, louder now                     | its source fits                                                                  |
 | `c8.opening` boulder           | snore        | Terradon asleep in the road, again                           | its source fits                                                                  |

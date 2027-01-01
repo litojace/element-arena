@@ -17,10 +17,10 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-s2": "不败的屁股",
   "story.ch1.opening.place": "岩绒谷。",
   "story.ch1.opening.came":
-    "你是冲着斗技场来的，那是全谷最大的擂台。连零食都带好了。",
+    "你是冲着竞技场来的，那是全谷最大的擂台。连零食都带好了。",
   "story.ch1.opening.blocked": "可是一块大石头堵住了路。而且，石头在打呼噜。",
   "story.ch1.opening.newOnes": "新来的呀。新来的都要先切磋一场。这是礼貌。",
-  "story.ch1.opening.premise": "每个人身体里都有一个音，光在外面听是听不见的。",
+  "story.ch1.opening.premise": "每个人身体里都有一个音，站在外头可听不见。",
   "story.ch1.opening.premiseBump":
     "所以才要切磋。你来撞我一下，我就能听见你的音。放心，不会受伤的。",
   "story.ch1.opening.bringIt": "来吧！",
@@ -40,7 +40,7 @@ const lines: Lines<typeof storyC1> = {
     "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山就不跑调，全村也跟着醒。",
   "story.ch1.planA.thisWeek":
     "可这周它一次都没撞。全村天天睡过头，接着又开始掉石头。",
-  "story.ch1.planA.wonky": "共鸣跑调了，Cragmuff还把自己关在斗技场里。",
+  "story.ch1.planA.wonky": "共鸣跑调了，Cragmuff还把自己关在竞技场里。",
   "story.ch1.planA.bulldoze": "谁靠近，它就撞谁。所以A计划是：我直接撞进去。",
   "story.ch1.planA.everyPlan": "……你的计划，哪一次不是这样……",
   "story.ch1.planA.goal": "得让Cragmuff再去撞那根柱子才行。你跟我一起去吗？",
@@ -73,10 +73,10 @@ const lines: Lines<typeof storyC1> = {
 
   // After stage 3.
   "story.ch1.planC.title": "四秒",
-  "story.ch1.planC.see": "看到没？斗技场就在那儿！B计划成功！",
+  "story.ch1.planC.see": "看到没？竞技场就在那儿！B计划成功！",
   "story.ch1.planC.fourSeconds": "爬上去花了一上午。下来花了四秒。",
   "story.ch1.planC.planC": "……好吧，C计划。",
-  "story.ch1.planC.scout": "我先去探路。营地见！",
+  "story.ch1.planC.scout": "我先去峡谷探探路，你们随后跟上！",
   "story.ch1.planC.fillHoles": "我先把那些洞填上。峡谷见！",
 
   // Before stage 4.
@@ -90,11 +90,10 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.takeIt": "我去送。",
   "story.ch1.acorn.bite": "……它咬人吗？",
   "story.ch1.acorn.headbutts": "不咬，不咬。它只撞人。",
-  "story.ch1.acorn.forThem":
-    "那就拜托你替孩子们送去，要亲自交到Cragmuff的蹄子里。",
-  "story.ch1.rule.stop": "慢着！这峡谷专吃爱逞能的。谁都不许单独进去。",
+  "story.ch1.acorn.forThem": "请亲手交到它蹄子里。那对角，孩子们画得可认真了。",
+  "story.ch1.rule.stop": "慢着！这峡谷最爱吃逞能的。可别一个人进去。",
   "story.ch1.rule.show":
-    "找个搭档，让我瞧瞧你们会不会打配合。会，就放你们过去。",
+    "找个搭档，让我瞧瞧你们的配合。配合得好，就放你们过去。",
   "story.ch1.rule.imHere": "我到了。昨天就出发了。……没错过什么吧？",
 
   // After stage 4.
@@ -218,6 +217,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t5": "和Pangrove一起冲过峡谷。小心落石。",
   "story.why.c1-t7": "守住圆圈，直到柱子响起来。这儿就是这么敲门的。",
   "story.why.c1-t8": "Cragmuff独自待在里面。去看看吧。",
+  "story.encore.c1-t8": "Cragmuff造成的伤害提高 33%。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "引Cragmuff撞上石柱，消耗它的体力。等它停手，就走进它的圆圈。",

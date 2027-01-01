@@ -226,9 +226,8 @@ for (const size of SIZES)
       }
     });
 
-// Golden Hour's sticker, in a party: the ticket stands beside PLAY on its
-// row, so the sticker sits over PLAY in a band the stage gives up for it,
-// clear of the ticket, the names, PLAY and the star.
+// Golden Hour's tag, in a party: by the coins (lobby/golden-tag.ts), clear of
+// the ticket, the names, PLAY and the star.
 for (const size of SIZES.filter((s) => s.width < 1000))
   test(`Golden Hour's sticker clears the party ticket and the names (${size.width}x${size.height}${size.island ? " island" : ""})`, async ({
     browser,
@@ -329,7 +328,7 @@ for (const lang of ["es", "vi"] as const)
         const sticker = page.locator("#lobby-golden");
         await expect(sticker).toBeVisible();
         await expect(sticker).toHaveText(
-          MESSAGES[lang][golden === "on" ? "hub.golden.on" : "hub.golden.soon"]
+          `${MESSAGES[lang]["hub.golden.name"]} ${MESSAGES[lang][golden === "on" ? "hub.golden.now" : "hub.golden.in"]}`
             .replace("{times}", String(GOLDEN_HOUR.coins))
             .replace("{time}", golden === "on" ? "1:50" : "1:30"),
         );
@@ -339,7 +338,9 @@ for (const lang of ["es", "vi"] as const)
         await settle(page);
         // No "…": the words fit their strip.
         expect(
-          await sticker.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+          await sticker
+            .locator(".lobby-golden-words")
+            .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
         ).toBe(true);
         const r = await page.evaluate(() => {
           const box = (e: Element | null) => {
@@ -390,7 +391,7 @@ for (const lang of ["es", "vi"] as const)
 
 // The Journey's star stands in the top-right corner, over the stage's right
 // end. No one's drawing reaches it, whatever the party's size and with or
-// without Golden Hour's band (which lifts the row 30 px): a fighter stands
+// without Golden Hour's tag: a fighter stands
 // beside the star, or under it below the frame's empty top band (11%), and
 // the INVITE keeps clear of it (lobby-party.css, "The Journey's star").
 // The clock is fixed: the sticker follows the real one (golden-clock.ts).

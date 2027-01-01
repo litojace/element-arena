@@ -151,9 +151,8 @@ Now (`apps/client/src/court-paint/`):
   between its parts, and returns the picture's drawing. The battle runs a
   part a frame, then draws the picture in one step: the same canvas calls
   in the same order as painting it in one go (`finish`, which every other
-  caller uses), so the picture is the one painted in one go. Done so far:
-  the Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel
-  and shade).
+  caller uses), so the picture is the one painted in one go. Only the Bamboo
+  Dojo had one, until it was modeled in Blender.
 - **A court modeled in Blender waits for its pictures first**
   ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
   (`paintedFrom`) before it asks for any painting; while they come the ground
@@ -302,6 +301,25 @@ Now (`apps/client/src/arena-wait.ts`):
   seconds again. Nothing new for 20 seconds, or a minute in all, ends the
   wait. Once it has ended it stays ended until everything is in: "I'm
   ready" never closes again under a finger.
+
+### Where a slowed device's wait goes
+
+Measured 1 Jan 2027 on the first raid of a session (Tidelotl's lagoon,
+844×390), from creating the room until "I'm ready" opens. One run each, in
+desktop Chromium with its processor slowed down, not on a phone:
+
+| Until the button says                                | CPU 4× slower | CPU 8× slower |
+| ---------------------------------------------------- | ------------- | ------------- |
+| past 5%: the engine has started, the scene is made   | 9.0 s         | 16.2 s        |
+| 95%: the fighters, the ground and the effects are in | 9.9 s         | 23.9 s        |
+| I'm ready: the rest of `matchWarm`                   | 12.4 s        | 30.6 s        |
+
+The largest costs the profile names are `texImage2D` (handing pictures to the
+graphics card: 1.7 s of the 4× run) and the court's painting
+(`world-art/lagoon.ts` and `world-art/kit.ts`, with their `getImageData`,
+`drawImage` and `stroke`: about 2.5 s). A court shipped as pictures skips most
+of the painting. The briefing's own picture is not waited for
+([docs/stage-briefings.md](stage-briefings.md)).
 
 ## What is still made in a fight, on purpose
 

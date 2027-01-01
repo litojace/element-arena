@@ -132,11 +132,6 @@ export const PROMENADE_CUES = {
       ...[0.22, 0.6, 0.88, 1.24].map((at) => rub(at, 1780, 0.08)),
     ),
   },
-  // Somebody sits down in Prismell's light, and says it's nice.
-  shellHum: {
-    recording: "story-shell-hum",
-    recipe: recipe(-13, voice(0, 350, 350, 0.35), voice(0.28, 440, 450, 0.28)),
-  },
   // Prismell rises, light and all.
   glassRise: {
     recording: "story-glass-rise",

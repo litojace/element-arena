@@ -16,6 +16,7 @@ import {
   rungGain,
   rungOf,
 } from "../../apps/client/src/story/comic/cues/rungs";
+import { STONE_CUES } from "../../apps/client/src/story/comic/cues/stone";
 
 const FILES = "apps/client/src/sounds/files";
 const MEASURED: Record<string, { phone: number }> = Object.assign(
@@ -37,14 +38,16 @@ const played = COMICS.flatMap((comic) =>
 /** The plot's notes keep the levels the owner chose by ear, the bubbles' pop
  *  its own. */
 const onARung = (cue: ComicCue) =>
-  cue === "keeperNote" || (cue !== "bubblePop" && !COMIC_CUES[cue].clear);
+  rungOf(cue) === "note" || (cue !== "bubblePop" && !COMIC_CUES[cue].clear);
 
 describe("a comic's sounds", () => {
-  it("are only the ones its pages ask for, and its bubbles' pops: no page turns", () => {
+  it("are only the ones its pages ask for, and its bubbles' pops and its breaking stone: no page turns", () => {
     for (const { name, cues, asked } of played)
       expect(
         new Set(
-          cues.map(([, cue]) => cue).filter((cue) => cue !== "bubblePop"),
+          cues
+            .map(([, cue]) => cue)
+            .filter((cue) => cue !== "bubblePop" && !(cue in STONE_CUES)),
         ),
         name,
       ).toEqual(new Set(asked.map((c) => c.cue)));

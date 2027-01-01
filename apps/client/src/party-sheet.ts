@@ -28,7 +28,10 @@ export function readyOf(party: Party, id: string): boolean | null | undefined {
   return check.done ? false : null;
 }
 /** What a member's row says under their name. */
-function memberStatus(party: Party, id: string, away?: boolean) {
+function memberStatus(
+  party: Party,
+  { id, away, plaza }: Party["members"][number],
+) {
   const ready = readyOf(party, id);
   const lead = id === party.leader ? t("lobby.party.leader") : "";
   const state = away
@@ -39,7 +42,9 @@ function memberStatus(party: Party, id: string, away?: boolean) {
         ? t("lobby.party.notReady")
         : ready === null
           ? t("lobby.party.waiting")
-          : "";
+          : plaza
+            ? t("lobby.party.atPlaza")
+            : "";
   return [lead, state].filter(Boolean).join(" · ") || t("lobby.party.member");
 }
 function readyTag(ready: boolean | null | undefined) {
@@ -56,7 +61,7 @@ export function partySheetMarkup(party: Party, me: string) {
   const rows = party.members
     .map((m) => {
       const ready = readyOf(party, m.id);
-      return `<li class="ui-row${m.away ? " is-away" : ""}" data-party-member="${esc(m.id)}">${avatar(avatarImage(m.avatar ?? null), { size: 34 })}<span class="ui-row-main"><b title="${esc(m.name)}">${m.id === party.leader ? hostCrown({ cls: "party-crown" }) : ""}${esc(m.id === me ? t("lobby.party.you", { name: m.name }) : m.name)}</b><small>${esc(memberStatus(party, m.id, m.away))}</small></span><span class="ui-row-acts">${readyTag(ready)}</span></li>`;
+      return `<li class="ui-row${m.away ? " is-away" : ""}" data-party-member="${esc(m.id)}">${avatar(avatarImage(m.avatar ?? null), { size: 34 })}<span class="ui-row-main"><b title="${esc(m.name)}">${m.id === party.leader ? hostCrown({ cls: "party-crown" }) : ""}${esc(m.id === me ? t("lobby.party.you", { name: m.name }) : m.name)}</b><small>${esc(memberStatus(party, m))}</small></span><span class="ui-row-acts">${readyTag(ready)}</span></li>`;
     })
     .join("");
   const hint = t(`lobby.party.${privacy}.hint`);

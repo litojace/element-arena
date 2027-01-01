@@ -30,7 +30,7 @@ test("a closed comic's drawings leave the page", async ({ browser }) => {
   };
   const close = async () => {
     // Skip is held; from the keyboard it is one press.
-    await page.locator(".story-comic .sc-skip").press("Enter");
+    await page.locator(".story-comic .hs-button").press("Enter");
     await expect(page.locator(".story-comic")).toHaveCount(0);
   };
   await close();
