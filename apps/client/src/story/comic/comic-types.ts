@@ -334,10 +334,11 @@ export interface ComicActor {
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
   /**
-   * A lamp behind it, `lamp` percent across the panel, and the panel is about
-   * its shadow (Inkpurr's: only the real one has one): in place of the soft
-   * one at its feet, its own shape lies along the ground, away from the lamp
-   * (cast-shadow.ts). Only for one that stays where it stands.
+   * A lamp behind it, `lamp` percent across the panel, on a page that is about
+   * a shadow (Inkpurr's: only the real one has one): besides the soft one at
+   * its feet, its own shape lies along the ground, away from the lamp
+   * (cast-shadow.ts). So for everybody in that lamp's light, and only for one
+   * that stays where it stands.
    */
   lamp?: number;
   /**

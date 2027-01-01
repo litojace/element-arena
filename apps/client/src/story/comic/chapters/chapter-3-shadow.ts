@@ -9,21 +9,21 @@ import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
 import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
 
-/** Where the hung lantern is, percent of the panel: the real Inkpurr's shadow
- *  falls away from it. A copy has none. */
+/** Where the hung lantern is, percent of the panel: everybody in its light
+ *  throws their own shape away from it. A copy has none. */
 const LANTERN = 32;
 
-/** The real one, in that light: the only cat with a shadow, and one that the
- *  pages speak of. */
+/** The real one, in that light: the only cat with a shadow. */
 const inkpurr = {
   who: "inkpurr",
   pose: "sit",
   lamp: LANTERN,
 } satisfies Partial<ComicActor>;
 
-/** The two rows of panel 12: the friends round the real one, and the copies
- *  behind them, before the back post's foot. */
-const FRONT = 15;
+/** The two rows of panel 12: the friends round the real one, level with the
+ *  front posts' feet, so that no shadow climbs one; and the copies behind
+ *  them, before the back post's foot. */
+const FRONT = 12.5;
 const BACK = 24;
 /** Where the real one stands in it. */
 const HOME = 40;
@@ -72,25 +72,28 @@ const FRIENDS: ComicActor[] = [
   },
   {
     who: "shadopus",
+    lamp: LANTERN,
     pose: "idle",
     facing: "right",
-    spot: { x: 20, bottom: FRONT, height: 32 },
+    spot: { x: 24.5, bottom: FRONT, height: 32 },
   },
   {
     who: "duskveil",
+    lamp: LANTERN,
     pose: "idle",
     facing: "left",
     emptyHands: true,
-    // (Clear of the yard's right post on every phone.)
-    spot: { x: 81, bottom: FRONT, height: 34 },
+    // (Its shadow too is clear of the yard's right post.)
+    spot: { x: 77.5, bottom: FRONT, height: 34 },
   },
   {
     who: "you",
+    lamp: LANTERN,
     pose: "idle",
     facing: "left",
     tag: true,
     // (Room for the third copy's tail, whatever the language.)
-    spot: { x: 73, bottom: FRONT, height: 33 },
+    spot: { x: 70, bottom: FRONT, height: 33 },
   },
 ];
 
@@ -123,23 +126,26 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               emptyHands: true,
-              spot: { x: 57, bottom: 18, height: 34 },
+              spot: { x: 52, bottom: 18, height: 34 },
             },
             {
               who: "you",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 18, height: 33 },
+              spot: { x: 61.5, bottom: 18, height: 33 },
             },
             {
               who: "shadopus",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
-              spot: { x: 80, bottom: 18, height: 32 },
+              spot: { x: 72.5, bottom: 18, height: 32 },
             },
           ],
           cues: [{ at: 1400, cue: "breath" }],
@@ -236,6 +242,7 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "duskveil",
+              lamp: LANTERN,
               pose: "sit",
               facing: "right",
               emptyHands: true,
@@ -243,10 +250,11 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
             {
               who: "you",
+              lamp: LANTERN,
               pose: "idle",
               facing: "left",
               tag: true,
-              spot: { x: 68, bottom: 18, height: 33 },
+              spot: { x: 59.5, bottom: 18, height: 33 },
             },
           ],
           bubbles: [
