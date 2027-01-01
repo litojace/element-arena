@@ -488,7 +488,7 @@ const inPaws = (
 const NUT_SIDE = [74, 141] as const;
 
 const pyrandaIn = (b: Build): Redesign => ({
-  hugsHeld: true,
+  hugsHeld: "grips",
   palette: {
     light: "#ffe3c2",
     mid: "#e2602f",

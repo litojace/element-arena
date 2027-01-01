@@ -27,6 +27,8 @@ export interface RanksHooks {
   friends(): void;
   /** Report another player's own picture (asks first). */
   reportPhoto?(photo: string, name: string): void;
+  /** The tab it opens on (the road otherwise). */
+  scope?: RanksScope;
   onClose?(): void;
 }
 export interface RanksScreen {
@@ -138,6 +140,7 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
   });
   root().addEventListener("click", onClick);
   root().addEventListener("keydown", onKey);
+  if (hooks.scope) pick(hooks.scope);
   root()
     .querySelector<HTMLElement>('.ui-seg > [aria-pressed="true"]')
     ?.focus({ preventScroll: true });

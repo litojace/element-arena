@@ -11,8 +11,9 @@ export interface ComicWait {
   /**
    * Open the comic `id` from the map or the Notebook; resolves once it is
    * closed or called off: whether it showed (one that failed to counts).
+   * `earlier`: it tells what is over by now (ComicOpening.earlier).
    */
-  open(id: string, from: WorldTab): Promise<boolean>;
+  open(id: string, from: WorldTab, earlier: boolean): Promise<boolean>;
   /**
    * The player goes elsewhere: a comic not on the screen yet won't show
    * (unless it is `picked`, the very stop the player went to).
@@ -26,7 +27,7 @@ export function comicWait(
 ): ComicWait {
   let waiting: { id: string; stop: AbortController } | undefined;
   return {
-    async open(id, from) {
+    async open(id, from, earlier) {
       const stop = new AbortController();
       const wait = (waiting = { id, stop });
       const sign = document.createElement("p");
@@ -48,7 +49,7 @@ export function comicWait(
       );
       try {
         await Promise.race([
-          read(id, { signal: stop.signal, opened: over }),
+          read(id, { signal: stop.signal, opened: over, earlier }),
           calledOff,
         ]);
         return !stop.signal.aborted;

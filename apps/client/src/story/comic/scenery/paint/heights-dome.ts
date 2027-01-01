@@ -1,21 +1,11 @@
 /**
- * The Observatory from outside (chapter 4): a round tower of the Cloud
- * Deck's marble with gold courses, under a plum dome that stands open to
- * the stars, its great telescope turned on the moon.
+ * The Observatory from outside, on chapter 4's trail: a round tower of the Cloud
+ * Deck's marble with gold courses, under a plum dome that stands open to the
+ * stars, its great telescope turned on the moon.
  */
 import { css, hash01, ink, mix, pen, type Ctx } from "./brush";
-import { form, groundShade, lampLight, solid } from "./heights-form";
+import { form, lampLight, solid } from "./heights-form";
 import { HEIGHTS, type HeightsLight } from "./heights-light";
-
-export function observatoryShade(
-  s: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  light: HeightsLight,
-) {
-  groundShade(s, x, y, w * 1.1, w * 0.7, light);
-}
 
 /** Its front foot at (x, y), `w` across the tower. It looks up to the left. */
 export function observatory(

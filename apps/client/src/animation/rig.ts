@@ -34,8 +34,16 @@ import {
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
 import { AuralynxFloat } from "./auralynx-float";
-import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
+import {
+  clothTucked,
+  floatOf,
+  rising,
+  seatPose,
+  sinking,
+} from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
+import { SeatedLegs } from "./seated-legs";
+import { HuggingArms } from "./hugging-arms";
 import {
   AnimationController,
   facing,
@@ -48,6 +56,7 @@ import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
 import {
   loadRigTextures,
+  showCopy,
   showTexture,
   sizeByResolution,
   turnLike,
@@ -63,10 +72,13 @@ import {
   weaponInImage,
 } from "./drawn-weapon";
 import { HeldMallet } from "./held-mallet";
+import { huggingArm } from "./hugged-pose";
+import { HuggedThing } from "./hugged-thing";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   headKey,
   moodKey,
+  huggedArt,
   raisedArt,
   wornLayers,
   hungOverTail,
@@ -193,6 +205,9 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** How far ahead of the chest's middle a shoulder goes along with an arm held
+ *  out side on (rig units). */
+const SHOULDER_GOES = 7;
 /** How far the arms turn down to hang, side on, radians (armsLow). */
 const ARM_HANGS = 1.1;
 /**
@@ -362,6 +377,9 @@ export class FighterRig {
   private fightingFor = 0;
   /** Keeps each wash and light right over its part. */
   private readonly twins: TwinOrder;
+  /** What it sits on, where its scene has them. */
+  private readonly seatedLegs: SeatedLegs;
+  private readonly huggingArms: HuggingArms;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -370,8 +388,9 @@ export class FighterRig {
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
   /** How far a part is turned past its pose: a raised arm to start from its
-   *  resting paw, one that hangs (armsLow), a flap its tail nudged. The next
-   *  frame carries on from the pose alone, or the turn would add up. */
+   *  resting paw, one that hangs (armsLow), a flap its tail nudged, what a
+   *  story comic leans or bends (headLean, crest). The next frame carries on
+   *  from the pose alone, or the turn would add up. */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -402,7 +421,7 @@ export class FighterRig {
   /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
   private tucked = false;
   /** How far down it was when it last sat, and when that was (`now`). */
-  private seat = { depth: 0, at: 0 };
+  private seat = { depth: 0, at: 0, inAir: false };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
@@ -438,11 +457,16 @@ export class FighterRig {
   /** The state skin effects last saw (to fire one-off bursts once). */
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
-  private washes?: Map<Part, Phaser.GameObjects.Image>;
+  private readonly washes = new Map<
+    Phaser.GameObjects.Image,
+    Phaser.GameObjects.Image
+  >();
   /** The weapon on its back, which its paw takes for a strike. */
   private weapon = new DrawnWeapon();
   /** The mallet in its paw, put away while a move swings a bigger one. */
   private mallet: HeldMallet;
+  /** What a costume has it hug, where that has an up. */
+  private hugged: HuggedThing;
   /** The change from one of a story comic's faces to the next. */
   private readonly faceChange = new FaceChange();
   /** Light layers over glowing costume pieces, by texture key. */
@@ -550,6 +574,9 @@ export class FighterRig {
       this.root.add(image);
       if (this.isEmpty("down", part)) this.empty.add(part);
     }
+    this.hugged = new HuggedThing(scene, this.twins);
+    this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.huggingArms = new HuggingArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
@@ -590,6 +617,29 @@ export class FighterRig {
           : (artOrigins.get(key) ?? ([image.originX, image.originY] as const)));
       showTexture(image, key, origin, flipX);
     }
+  }
+  /** What a costume has it hug, upright in its paw. */
+  private showHugged(dir: Facing) {
+    const arm = huggingArm(dir),
+      image = arm && this.images.get(arm),
+      leans = this.carriedRotation;
+    if (!arm || !image) return this.hugged.hide();
+    this.hugged.show(
+      huggedArt.get(rigKey(this.character, dir, arm, this.suffix)),
+      image,
+      {
+        raised: this.raised[arm],
+        turn: image.rotation - leans - (this.met.get(arm) ?? 0),
+      },
+      leans,
+    );
+  }
+  /** Every picture it shows: its parts, and what it hugs apart from its arm. */
+  private get pictures() {
+    const { pictures } = this.hugged;
+    return pictures.length
+      ? [...this.images.values(), ...pictures]
+      : this.images.values();
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
   private raisedDrawn(dir: Facing): RaisedArms {
@@ -832,7 +882,10 @@ export class FighterRig {
   }
   /** How far down it sits now: sinking, seated, or getting up again. */
   private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
-    if (sits) this.seat = { depth: reduced ? 1 : sinking(t), at: now };
+    if (sits) {
+      this.seat.depth = reduced ? 1 : sinking(t);
+      this.seat.at = now;
+    }
     const { depth, at } = this.seat;
     if (sits || !depth) return depth;
     const left = reduced ? 0 : rising(depth, (now - at) / 1000);
@@ -843,11 +896,12 @@ export class FighterRig {
   private tuckCloth(seated: boolean) {
     const body = this.images.get("body")!;
     const own = rigKey(this.character, this.dir, "body", this.suffix);
-    const copy = seatedKey(own);
+    const lent = this.lentFor(own);
+    const copy = seatedKey(lent?.key ?? own);
     const key = seated && this.scene.textures.exists(copy) ? copy : own;
     if (body.texture.key !== key) {
       if (key === own) this.show(body, this.dir, "body");
-      else body.setTexture(key);
+      else showCopy(body, key, !!lent);
     }
     this.tucked = seated;
   }
@@ -964,7 +1018,10 @@ export class FighterRig {
       }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
-    const seated = this.seatDepth(state === "sit", t, now, reduced);
+    // (It gets up from the seat it had: in the air, or on the ground.)
+    if (state === "sit") this.seat.inAir = !!pose.meditates;
+    const seated = this.seatDepth(state === "sit", t, now, reduced),
+      { inAir } = this.seat;
     if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
@@ -1104,7 +1161,8 @@ export class FighterRig {
       : this.walk.step(dt, {
           ...went,
           walks: pose.speed > 12,
-          onFeet: ON_FEET.has(state) || attack,
+          // (Up off its seat first: two hands on one leg would jerk it.)
+          onFeet: !seated && (ON_FEET.has(state) || attack),
           stands: [this.layer(dir, "legL")!.x, this.layer(dir, "legR")!.x],
           lateral: isLateral(dir),
         });
@@ -1462,7 +1520,14 @@ export class FighterRig {
       const neck = head.y;
       ownMove?.(stage);
       if (seated)
-        seatPose(this.character, stage, seated, skinOfSuffix(this.suffix));
+        seatPose(
+          this.character,
+          stage,
+          seated,
+          !inAir && this.seatedLegs.has([legL, legR]),
+          inAir ? floatOf(this.character) : 0,
+          skinOfSuffix(this.suffix),
+        );
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.
@@ -1566,8 +1631,9 @@ export class FighterRig {
       // Out from its side it would leave the body: its shoulder goes in and
       // up under the cheek with it, and stays covered.
       const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
-      armL.x += 5 * out;
-      armL.y -= 2 * out;
+      armL.x += (profile ? 5 : 2) * out;
+      armL.y -= (profile ? 2 : 1) * out;
+      armL.scaleY = Math.max(armL.scaleY, 0.5);
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
@@ -1625,6 +1691,13 @@ export class FighterRig {
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
       lieOnShoulder(redesign, this.images.get("shoulder"), armR);
+    }
+    // Held out side on, the arm keeps its length and its shoulder goes along.
+    if (pose.reach && profile) {
+      armR.scaleY = Math.max(armR.scaleY, 0.5);
+      const ahead = dir === "left" ? -1 : 1,
+        goes = SHOULDER_GOES * Math.abs(Math.sin(pose.reach)) - armR.x * ahead;
+      if (goes > 0) armR.x += goes * ahead;
     }
     // (After reachLimbs, which takes a turned arm for a raised one.)
     if (pose.armsLow && profile) {
@@ -1686,6 +1759,12 @@ export class FighterRig {
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
+    const headLean = pose.headLean ?? 0;
+    head.rotation += headLean;
+    // (The ears and the crest turn with the head, just below.)
+    this.met.set("head", headLean);
+    this.met.set("ears", headLean);
+    this.met.set("flame", headLean + (pose.crest ?? 0));
     eyes.rotation = head.rotation;
     eyes.setPosition(
       Math.sin(head.rotation) * rigAnchors.eyesLift,
@@ -1806,6 +1885,15 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
+    const onLegs = inAir ? 0 : seated;
+    if (onLegs || this.seatedLegs.shown)
+      this.seatedLegs.show(
+        dir,
+        onLegs,
+        { legL, legR, body },
+        { sx, sy, lowered: offsetY },
+      );
+    this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {
       for (const [part, image] of this.images)
@@ -1823,6 +1911,7 @@ export class FighterRig {
         dt * 1000,
       );
     }
+    this.showHugged(dir);
     this.syncWash(pose.wash);
     this.syncGlow(now, pose, reduced);
     this.effects.clear();
@@ -1930,22 +2019,16 @@ export class FighterRig {
    */
   private syncWash(wash: AnimationPose["wash"]) {
     if (!wash) {
-      if (this.washes)
-        for (const w of this.washes.values()) w.setVisible(false);
+      for (const w of this.washes.values()) w.setVisible(false);
       return;
     }
-    if (!this.washes) {
-      this.washes = new Map();
-      for (const [part, image] of this.images) {
-        const twin = sizeByResolution(
-          this.scene.add.image(0, 0, image.texture.key),
-        );
-        this.washes.set(part, twin);
+    for (const image of this.pictures) {
+      let twin = this.washes.get(image);
+      if (!twin) {
+        twin = sizeByResolution(this.scene.add.image(0, 0, image.texture.key));
+        this.washes.set(image, twin);
         this.twins.add(twin);
       }
-    }
-    for (const [part, twin] of this.washes) {
-      const image = this.images.get(part)!;
       this.twins.seat(twin, image);
       if (twin.texture.key !== image.texture.key)
         twin.setTexture(image.texture.key);
@@ -1977,7 +2060,7 @@ export class FighterRig {
     if (!this.glows && (!this.suffix || !ambient)) return;
     const shown = new Set<string>();
     if (ambient && this.suffix)
-      for (const image of this.images.values()) {
+      for (const image of this.pictures) {
         const layers = lumeLayers.get(image.texture.key);
         if (!layers) continue;
         for (const l of layers) {

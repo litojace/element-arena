@@ -77,7 +77,7 @@ export const withThing =
         const size = (thing.width / picture.width) * grown;
         // By its scale, not setFlipX: that one shifts a smaller copy (setShare).
         const turned = thing.points ? side : 1;
-        if (thing.tucked && rig.underArm?.(image))
+        if ((thing.tucked || thing.hugged) && rig.underArm?.(image))
           image
             .setPosition(side * thing.x, -thing.up)
             .setScale(turned * size, size);

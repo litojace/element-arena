@@ -1,10 +1,20 @@
 // A villager's tricks in a comic, whose page stays up as long as it is read.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   STANDING,
+  leanOnFeet,
   petStance,
+  sitDown,
 } from "../../apps/client/src/story/comic/cast/pet-stance";
-import { PET_TRICK_SECONDS } from "../../apps/client/src/pets/pet-rig";
+import {
+  IDENTITY,
+  PET_TRICK_SECONDS,
+  type PetAnimator,
+} from "../../apps/client/src/pets/pet-rig";
+import { GUESTS, isGuest } from "../../apps/client/src/story/comic/cast";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+
+vi.mock("phaser", () => ({ default: {} }));
 
 const FRAME = 1 / 60;
 /** A held trick's stances, frame by frame, for ten seconds. */
@@ -48,4 +58,49 @@ describe("a villager's held move", () => {
   it("stands once a trick is over", () => {
     expect(petStance("quillpup", "hop", 0.9, 0)).toEqual(STANDING);
   });
+});
+
+// 31 Dec: one asleep on its feet was turned whole, a foot in the air.
+describe("a villager that leans on its feet", () => {
+  const parts = [
+    { layer: "footL", x: 38, y: 86, w: 8 },
+    { layer: "footR", x: 54, y: 86, w: 8 },
+    { layer: "body", x: 30, y: 40, w: 40 },
+  ] as const;
+
+  it("keeps its feet flat, and turns the rest about its hips", () => {
+    const lean = leanOnFeet(parts, 0.2)!;
+    expect(lean("footL")).toEqual(IDENTITY);
+    expect(lean("footR")).toEqual(IDENTITY);
+    const [a, b, c, d, e, f] = lean("body");
+    const at = (x: number, y: number) => [a * x + c * y + e, b * x + d * y + f];
+    const [hipX, hipY] = at(50, 86);
+    expect(hipX).toBeCloseTo(50);
+    expect(hipY).toBeCloseTo(86);
+    // Its crown goes to the right, for a lean over 0.
+    expect(at(50, 40)[0]).toBeGreaterThan(55);
+  });
+  it("is upright without a lean", () => {
+    expect(leanOnFeet(parts, 0)).toBeUndefined();
+  });
+  it("is never tilted whole instead, in any comic, unless it floats", () => {
+    for (const comic of COMICS)
+      for (const page of comic.pages)
+        for (const panel of page.panels)
+          for (const { who, tilt = 0, afloat, floats } of panel.actors ?? [])
+            if (isGuest(who) && "carries" in GUESTS[who] && !afloat && !floats)
+              expect(
+                tilt === 0 || Math.abs(tilt) >= 45,
+                `${comic.id}: ${who} tilted ${tilt}`,
+              ).toBe(true);
+  });
+});
+
+it("a turtle sits with its shell let down, its feet where they were", () => {
+  const body = { y: 0 },
+    footL = { y: 0 };
+  const bones = { body, footL } as unknown as PetAnimator["pose"];
+  sitDown(bones, "shellkin");
+  expect(body.y).toBeGreaterThan(5);
+  expect(footL.y).toBe(0);
 });

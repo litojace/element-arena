@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { storyquips } from "./en";
 
 const lines: Lines<typeof storyquips> = {
-  "storyquips.voltkit.one": "充電リストに入れといたよ。超VIP枠。",
+  "storyquips.voltkit.one": "充電リストに入れといたよ。特別にね。",
   "storyquips.voltkit.two": "静電気ハグする？友だちは「弱」だよ。",
   "storyquips.cindrake.one": "友だちはあったかい側。熱い側じゃなくて。",
   "storyquips.cindrake.two": "マシュマロ焼いといた。燃えたのは1回だけ。",
@@ -15,8 +15,8 @@ const lines: Lines<typeof storyquips> = {
   "storyquips.lumoth.two": "見つけやすいように、光っておいたよ。",
   "storyquips.mystowl.one": "友だちになる未来は見えてた。遅かったね。",
   "storyquips.mystowl.two": "秘密は知ってる。目は3つ、口はかたい。",
-  "storyquips.terradon.one": "昨日出発して会いに来たよ。着いた！",
-  "storyquips.terradon.two": "甲羅のとなりで昼寝しな。特等席だよ。",
+  "storyquips.terradon.one": "昨日出発して会いに来たんじゃ。着いたぞ！",
+  "storyquips.terradon.two": "甲羅のとなりで昼寝はどうじゃ。特等席じゃ。",
   "storyquips.duskveil.one": "好きな子にだけ取り憑くの。で、また来た。",
   "storyquips.duskveil.two": "この灯り、キミ用。呪いはないよ。ほぼ。",
   "storyquips.coilemur.one": "もうくっついちゃったね。これが友情。",

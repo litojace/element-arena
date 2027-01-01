@@ -129,6 +129,7 @@ export interface ShoulderSeat {
   turn: number;
 }
 export type Layers = Partial<Record<CreaturePart, string>>;
+export type RestingHold = "grips" | "on-top";
 export interface Redesign {
   palette: Palette;
   draw: (ctx: RedesignContext) => { layers: Layers; defs: string };
@@ -217,8 +218,11 @@ export interface Redesign {
    * It hugs what it holds before its body, drawn on the body's own layer from
    * the front: that goes to a paw, over what is worn (hugged.ts). Tidefin's
    * sword belt is marked as held on that layer too, and stays under the coat.
+   * How a resting paw has a costume's thing as its arm starts to rise
+   * (animation/hugged-pose.ts): "grips" it from in front, or, where a wide
+   * sleeve would hide it, has it "on-top".
    */
-  hugsHeld?: true;
+  hugsHeld?: RestingHold;
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
   /**

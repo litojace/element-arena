@@ -31,7 +31,6 @@ function humWith(tuned: number): Backdrop {
   return {
     layers: { far: [{ picture: "hum-sky" }], mid: lights.flat() },
     ground: "none",
-    darkSky: true,
   };
 }
 
@@ -77,7 +76,6 @@ const FALTERING: Backdrop = {
     }).flat(),
   },
   ground: "none",
-  darkSky: true,
 };
 
 export const HUM_BACKDROPS = {
@@ -95,6 +93,5 @@ export const HUM_BACKDROPS = {
       mid: [{ picture: "hum-sky" }, { picture: "seven-cards", box: CARDS_BOX }],
     },
     ground: "none",
-    darkSky: true,
   },
 } satisfies Record<string, Backdrop>;

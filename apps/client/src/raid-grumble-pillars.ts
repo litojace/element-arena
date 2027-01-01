@@ -220,6 +220,14 @@ const TOP_A = hex("#e8d8bf"),
 const FRONT_A = hex("#a89c90"),
   FRONT_B = hex("#7a706c");
 const FRESH = hex("#ddd3c2");
+/** The heap a pillar leaves: the pale limestone of the modeled ones, a tone up for the shade and grain laid over it. */
+const HEAP = {
+  fresh: hex("#fff2d2"),
+  top: hex("#f6e6c0"),
+  worn: hex("#e8d6ac"),
+  side: hex("#dcc89c"),
+  shade: hex("#ac9870"),
+};
 const AMBER = {
   lit: hex("#ffe08a"),
   mid: hex("#f3a93a"),
@@ -1077,7 +1085,7 @@ export const frameRubble = (o: Rect): Rect => ({
   h: o.h - 18 + 40,
 });
 /** Rubble stones take on the cave's warm dust. */
-const warmT = (t: RGB) => mixA(t, [176, 146, 112], 0.22);
+const warmT = (t: RGB) => mixA(t, [176, 146, 112], 0.12);
 function rubble(c: Ctx, k: number, o: Rect, i: number) {
   c.save();
   c.scale(k, k);
@@ -1108,7 +1116,9 @@ function rubble(c: Ctx, k: number, o: Rect, i: number) {
       (big ? 7 : 3.5) + R() * (big ? 6 : 5),
       2 + R() * (big ? 5 : 3.5),
       warmT(
-        fresh ? mixA(FRESH, TOP_B, R() * 0.5) : mixA(FRONT_A, TOP_B, R() * 0.6),
+        fresh
+          ? mixA(HEAP.fresh, HEAP.worn, R() * 0.5)
+          : mixA(HEAP.side, HEAP.worn, R() * 0.6),
       ),
       s0 + q * 13,
       0,
@@ -1130,8 +1140,8 @@ function rubble(c: Ctx, k: number, o: Rect, i: number) {
       2 + R() * 4,
       warmT(
         fresh
-          ? mixA(FRESH, TOP_B, R() * 0.55)
-          : mixA(FRONT_A, TOP_A, R() * 0.5),
+          ? mixA(HEAP.fresh, HEAP.worn, R() * 0.55)
+          : mixA(HEAP.side, HEAP.top, R() * 0.5),
       ),
       s0 + 500 + q * 17,
       z,
@@ -1199,8 +1209,8 @@ function rubble(c: Ctx, k: number, o: Rect, i: number) {
   poly(c, lip);
   c.clip();
   const fg = c.createLinearGradient(0, sF - 5, 0, B);
-  fg.addColorStop(0, rgb(FRONT_A));
-  fg.addColorStop(1, rgb(mixA(FRONT_B, [200, 150, 80], 0.2)));
+  fg.addColorStop(0, rgb(HEAP.side));
+  fg.addColorStop(1, rgb(mixA(HEAP.shade, [200, 150, 80], 0.2)));
   c.fillStyle = fg;
   c.fillRect(L, sF - 6, o.w, stH + 6);
   c.fillStyle = "rgba(28,18,10,0.3)";
@@ -1241,7 +1251,7 @@ function rubble(c: Ctx, k: number, o: Rect, i: number) {
         cc = grid[r + 1][q + 1],
         d = grid[r + 1][q];
       const tilt = (R() - 0.5) * 2;
-      const col = mixA(FRESH, [176, 160, 136], 0.25 + R() * 0.35);
+      const col = mixA(HEAP.fresh, HEAP.side, 0.25 + R() * 0.35);
       c.fillStyle = rgb(shade(col, 0.82 + 0.18 * tilt));
       poly(c, [a, b, cc, d]);
       c.fill();
@@ -1306,7 +1316,7 @@ function rubble(c: Ctx, k: number, o: Rect, i: number) {
     c.fillStyle = "rgba(30,20,10,0.3)";
     ell(c, x + r * 0.5, y + r * 0.4, r, r * 0.6);
     c.fill();
-    c.fillStyle = rgb(mixA(FRESH, FRONT_B, R() * 0.6));
+    c.fillStyle = rgb(mixA(HEAP.fresh, HEAP.shade, R() * 0.6));
     ell(c, x, y, r, r * 0.68);
     c.fill();
     c.fillStyle = "rgba(255,250,236,0.45)";
@@ -1342,10 +1352,10 @@ function chunk(c: Ctx, k: number, v: number) {
   c.save();
   c.scale(k, k);
   const tone = [
-    FRESH,
-    mixA(FRONT_A, TOP_B, 0.5),
-    mixA(TOP_A, TOP_B, 0.6),
-    FRONT_A,
+    HEAP.fresh,
+    mixA(HEAP.side, HEAP.worn, 0.5),
+    mixA(HEAP.top, HEAP.worn, 0.6),
+    HEAP.side,
   ][v];
   rock(c, 10, 13, 5.5 + (v % 2), 3.5, tone, 300 + v * 41);
   speckle(c, 0, 0, 20, 20, 60, 400 + v);
@@ -1442,9 +1452,14 @@ export interface Spot {
   w: number;
   h: number;
 }
-/** Shelf-pack the pieces at k atlas pixels per world unit (1 px gutter each side). */
-export function packPillars(k: number, width = 1024) {
-  const list = pillarPieces()
+/** The pieces a modeled arena brings its own pictures of (courts/raise-pillars.ts). */
+const MODELED_PIECE = /^(block|shadow)\d$/;
+/** What the atlas holds: never a piece that a modeled picture takes the place of. */
+export const atlasPieces = (modeled: boolean) =>
+  pillarPieces().filter(({ name }) => !modeled || !MODELED_PIECE.test(name));
+/** Shelf-pack pieces at k atlas pixels per world unit (1 px gutter each side). */
+export function packPillars(k: number, modeled = false, width = 1024) {
+  const list = atlasPieces(modeled)
     .map((p) => ({
       p,
       w: Math.ceil(p.w * k * p.res) + 2,

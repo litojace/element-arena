@@ -151,9 +151,8 @@ Now (`apps/client/src/court-paint/`):
   between its parts, and returns the picture's drawing. The battle runs a
   part a frame, then draws the picture in one step: the same canvas calls
   in the same order as painting it in one go (`finish`, which every other
-  caller uses), so the picture is the one painted in one go. Done so far:
-  the Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel
-  and shade).
+  caller uses), so the picture is the one painted in one go. Only the Bamboo
+  Dojo had one, until it was modeled in Blender.
 - **A court modeled in Blender waits for its pictures first**
   ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
   (`paintedFrom`) before it asks for any painting; while they come the ground
