@@ -59,6 +59,16 @@ function rakedOut(z: Zone): Coal[] {
   }).sort((a, b) => a.y - b.y);
 }
 
+/** Where a coal lies, and its layer: on top of a block it fell on, or part of
+ * the floor people walk on. */
+function laid(fx: Fx, c: Coal) {
+  const lies = fx.resting(c, c.r);
+  return {
+    lump: { ...c, x: lies.x, y: lies.y },
+    layer: lies.up ? fx.restLayer(lies) : fx.ground,
+  };
+}
+
 /** The floor under them: ash with the rake's furrows in it. */
 function bed(fx: Fx, z: Zone, tones: FireTones, warm: number, alpha: number) {
   const g = fx.ground,
@@ -100,7 +110,10 @@ const beds = drawnMemory<Zone, Coal[]>(
       const heat = edgeLeft((k * GOES) / 1000),
         left = 1 - smoothstep(0.3, 1, k);
       bed(fx, z, tones, heat, left);
-      for (const c of coals) charcoal(fx.ground, c, 0.6 * heat, 1, tones, left);
+      for (const c of coals) {
+        const { lump, layer } = laid(fx, c);
+        charcoal(layer, lump, 0.6 * heat, 1, tones, left);
+      }
       edge(fx, z, tones, heat);
       fx.glow(z.x, z.y, z.radius * 0.75, tones.body, 0.2 * heat, true);
     });
@@ -126,13 +139,17 @@ function burning(g: G, z: Zone, progress: number) {
       if (falls <= 0) continue;
       const down = falls >= 1,
         grey = smoothstep(c.greys - 0.12, c.greys + 0.12, progress),
-        breath = fx.reduced ? 0 : 0.15 * Math.sin(age * 3 + c.seed);
+        breath = fx.reduced ? 0 : 0.15 * Math.sin(age * 3 + c.seed),
+        { lump, layer } = laid(fx, c);
       charcoal(
-        // Down, it is part of the floor people walk on.
-        down ? fx.ground : fx.solid,
+        down ? layer : fx.solid,
         down
-          ? c
-          : { ...c, y: c.y - 130 * (1 - falls), turn: c.turn + falls * 3 },
+          ? lump
+          : {
+              ...lump,
+              y: lump.y - 130 * (1 - falls),
+              turn: c.turn + falls * 3,
+            },
         (0.95 + breath) * (1 - 0.45 * grey) + 0.8 * swell,
         0.8 * grey,
         tones,
@@ -144,11 +161,12 @@ function burning(g: G, z: Zone, progress: number) {
   const { tall, alpha } = flare(beat, 0.09, 0.2, 0.46);
   if (alpha > 0 && age > THROWN)
     for (let i = 0; i < (fx.lavish ? 8 : 4); i++) {
-      const c = coals[(turn * 5 + i * 7) % coals.length];
+      const c = coals[(turn * 5 + i * 7) % coals.length],
+        lies = fx.resting(c, c.r);
       flameTongue(
-        fx.stand(c.y),
-        c.x,
-        c.y + 2,
+        fx.restLayer(lies),
+        lies.x,
+        lies.y + 2,
         7,
         (24 + 12 * hash(turn + i)) * tall,
         fx.reduced ? i : beat * 11 + i * 2,

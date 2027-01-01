@@ -7,6 +7,8 @@ import measured from "../../apps/client/src/battle/block-heights.json";
 import {
   behindCover,
   coverAt,
+  restBetween,
+  restOn,
   sortLine,
   type Cover,
 } from "../../apps/client/src/battle/cover-order";
@@ -279,15 +281,106 @@ describe("a move by where it happens", () => {
   });
 });
 
-describe("the blocks' heights", () => {
-  const COURTS: [string, readonly Rect[]][] = Object.entries(ARENAS)
-    .filter(([id]) => id in measured)
-    .map(([id, { obstacles, shifting }]) => [
-      id,
-      shifting ? [...obstacles, shifting.rect] : obstacles,
-    ]);
-  COURTS.push(["raid-coliseum", OBSTACLES]);
+/** Every court with modeled blocks, and the raid that has some. */
+const COURTS: [string, readonly Rect[]][] = Object.entries(ARENAS)
+  .filter(([id]) => id in measured)
+  .map(([id, { obstacles, shifting }]) => [
+    id,
+    shifting ? [...obstacles, shifting.rect] : obstacles,
+  ]);
+COURTS.push(["raid-coliseum", OBSTACLES]);
 
+describe("what comes to rest", () => {
+  const blocks = COURTS.flatMap(([id, rects]) =>
+      rects.map((rect) => coverOf(id, rect, 0)),
+    ),
+    /** Spots all over a block's footprint, its edges and corners too. */
+    spots = (c: Cover): Vec[] =>
+      [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1].flatMap((u) =>
+        [0, 0.1, 0.3, 0.5, 0.7, 0.9, 1].map((v) => ({
+          x: c.x + c.w * u,
+          y: c.y + c.h * v,
+        })),
+      );
+
+  it("in the middle of a block is in the middle of its top", () => {
+    expect(restOn([BOWL], MIDDLE, 20)).toEqual({
+      x: 800,
+      y: 385 + (130 - 55) / 2,
+      ground: 450,
+      up: 55,
+    });
+  });
+
+  it("lies inside the top, clear of the block's front, on every court", () => {
+    expect(blocks.length).toBeGreaterThan(20);
+    for (const c of blocks)
+      for (const spot of spots(c)) {
+        const { x, y } = restOn([c], spot),
+          wide = c.w / 2,
+          deep = Math.max(c.h - c.high, c.h * 0.35) / 2,
+          out = Math.hypot((x - c.x - wide) / wide, (y - c.y - deep) / deep);
+        expect(out, JSON.stringify({ c, spot })).toBeLessThanOrEqual(1.001);
+      }
+  });
+
+  it("stays where it came down beside a block", () => {
+    for (const spot of [
+      { x: 734, y: 450 },
+      { x: 800, y: 384 },
+      { x: 800, y: 516 },
+    ])
+      expect(restOn([BOWL], spot, 20)).toEqual({
+        ...spot,
+        ground: spot.y,
+        up: 0,
+      });
+  });
+
+  it("gets there without a jump, off the block and over it", () => {
+    for (const to of [
+      { x: 690, y: 450 },
+      { x: 800, y: 340 },
+      { x: 800, y: 560 },
+      { x: 840, y: 470 },
+    ]) {
+      const at = (k: number) => restBetween([BOWL], MIDDLE, to, k, 12),
+        ends = [restOn([BOWL], MIDDLE, 12), restOn([BOWL], to, 12)];
+      expect([at(0), at(1)]).toEqual(ends);
+      const far = Math.hypot(ends[1].x - ends[0].x, ends[1].y - ends[0].y);
+      for (let k = 0; k < 1; k += 0.02)
+        expect(
+          Math.hypot(at(k + 0.02).x - at(k).x, at(k + 0.02).y - at(k).y),
+        ).toBeLessThanOrEqual(far * 0.021);
+    }
+  });
+
+  it("is seen on the block and in front of it, and hidden behind it", () => {
+    const { fx } = stage(),
+      bowl = fighterDepth(FRONT);
+    fx.from(
+      () => MIDDLE,
+      () => {
+        const over = (spot: Vec) =>
+          depthOf(fx.restLayer(fx.resting(spot, 12))) > bowl;
+        expect(over(MIDDLE)).toBe(true);
+        expect(over({ x: 800, y: 530 })).toBe(true);
+        expect(over({ x: 800, y: 370 })).toBe(false);
+        // Its shade lies on the same top, and on the floor beside it.
+        expect(depthOf(fx.shadeLayer(fx.resting(MIDDLE)))).toBeGreaterThan(
+          bowl,
+        );
+        expect(fx.shadeLayer(fx.resting({ x: 800, y: 530 }))).toBe(
+          fx.floorSolid,
+        );
+        // Asking for a place beside the block changes nothing for the next.
+        expect(over(MIDDLE)).toBe(true);
+      },
+    );
+  });
+});
+
+describe("the blocks' heights", () => {
   it("are measured for every block a modeled court lays out", () => {
     expect(COURTS.length).toBeGreaterThan(8);
     for (const [id, blocks] of COURTS)

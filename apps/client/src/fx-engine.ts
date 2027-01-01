@@ -22,6 +22,9 @@ import {
   struckCover,
   type Aloft,
   type Cover,
+  restBetween,
+  restOn,
+  type Rest,
 } from "./battle/cover-order";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
@@ -647,6 +650,39 @@ export class Fx {
     // The first row is a step over the block's own cracks (a tick over it).
     const past = row - Math.round(edge / STAND_STEP) + 1;
     return Math.max(depth, this.depthOf(edge) + 1e-6 + past * RAISED_STEP);
+  }
+
+  /**
+   * Where something that comes down at a spot of the ground, reaching `r` to
+   * each side, comes to rest: on top of the block there, or on the floor. Draw
+   * it at its x and y, in the layer restLayer gives. The marks of a move (its
+   * edge, a scorch, a puddle) lie on the floor and don't ask.
+   */
+  resting(at: Vec, r = 0): Rest {
+    return restOn(this.covers, at, r);
+  }
+  /** The same on its way from one spot to another, `k` 0 to 1. */
+  restingBetween(from: Vec, to: Vec, k: number, r = 0): Rest {
+    return restBetween(this.covers, from, to, k, r);
+  }
+  /** The layer for what stands or lies there, or is `above` it in the air. */
+  restLayer({ x, ground, up }: Rest, above = 0, r = 0) {
+    const { spot } = this;
+    // Off the block its move happens on, it is not on top of it.
+    if (!up) this.spot = undefined;
+    const layer = this.stand(ground, { x, up: up + above, r });
+    this.spot = spot;
+    return layer;
+  }
+  /** The depth of restLayer's layer, for a picture of its own. */
+  restDepth(rest: Rest) {
+    return rest.up
+      ? this.standDepth(rest.ground, { x: rest.x, up: rest.up })
+      : this.standDepth(rest.ground);
+  }
+  /** The layer for the shade right under it: on the block, or the floor's. */
+  shadeLayer(rest: Rest) {
+    return rest.up ? this.restLayer(rest) : this.floorSolid;
   }
 
   /** What waits for this frame's fighters to be moved; none between frames. */
