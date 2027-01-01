@@ -1,6 +1,6 @@
-# App Store Connect: version 2.0 (draft texts)
+# App Store Connect: version 2.0
 
-**DRAFT, 1 Jan 2027 (PT).** Waits for the owner's yes. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
+Approved by the owner on 1 Jan 2027 (PT, "Duyệt chữ 2.0"). A change to these words needs the owner's yes again. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
 
 Read again on the commit that goes to Apple, above all: the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraph (what the build really holds), the path to each screen.
 
