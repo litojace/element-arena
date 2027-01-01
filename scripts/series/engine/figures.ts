@@ -40,6 +40,7 @@ import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { withPlainSide } from "./plain-side";
 import { withRootedWings } from "./film-wings";
+import { bareKey, bareTorsos } from "./bare-torsos";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { sideEars } from "./side-ears";
 import { turnOf } from "./turned";
@@ -186,7 +187,7 @@ export async function createFigures(
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
         speakers.set(id, speakingHeads(talking.bare));
-        const torsos = filmTorsos(own);
+        const torsos = [...filmTorsos(own), ...bareTorsos(own)];
         const told = VIEWS.flatMap((view) =>
           toldFaceAssets(id, null, view, facesOf(faces, id)),
         );
@@ -485,6 +486,19 @@ export async function createFigures(
         shown,
         0,
       );
+    },
+    /** Draw every torso alone; `bare` without its belly, of those seen from the
+     *  side. */
+    drawTorsos({ bare = false } = {}) {
+      const own = cast.flatMap((id) => {
+        const image = imagesOf(id).get("body")!,
+          { key } = image.texture;
+        if (!bare || !textures().exists(bareKey(key))) return [];
+        image.setTexture(bareKey(key));
+        return [{ image, key }];
+      });
+      this.drawOnly(["body"], { asPosed: true });
+      for (const { image, key } of own) image.setTexture(key);
     },
     /** Take off what hangs round every neck, or put it on again: no root of an
      *  arm may need it (HANDOVER.md, "Under the scarf"). */

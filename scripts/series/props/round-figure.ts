@@ -30,7 +30,9 @@ import { torsoSide } from "../engine/torso-side";
 import { drawWithin, type Draw } from "../engine/within";
 import type { Arms } from "./arms";
 import { drawEarsByBox } from "./ears-by-box";
-import { drawBentLeg, drawGrownLeg } from "./leg";
+import { drawGrownLeg } from "./grown-leg";
+import { drawBentLeg } from "./leg";
+import { drawSoftLeg, lineOf } from "./soft-leg";
 import { roundArtOf, type Look } from "./round-art";
 
 /** How it is turned, and how it holds its arms where the turn begins or ends:
@@ -309,13 +311,15 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose, drawsTorso: Draw) {
     lies = liesWhen(overBody),
     toes = pose.toes === "up" ? 0 : pose.toes,
     { c } = studio;
-  if (overBody)
-    drawGrownLeg(
-      c,
-      { ...towardUs(bent, pose.sinks), lies, ahead: Math.sign(toes) },
-      drawsTorso,
-    );
-  else drawBentLeg(c, { ...bent, lies, ahead: toes });
+  if (overBody) {
+    const ahead = Math.sign(toes),
+      grown = { ...towardUs(bent, pose.sinks), lies, ahead };
+    if (studio.softLegs && ahead) {
+      const soft = { ...grown, soft: true };
+      drawSoftLeg(c, soft, { draw: drawsTorso });
+      studio.legLines.push({ who: bent.who, leg: pose.leg, ...lineOf(soft) });
+    } else drawGrownLeg(c, grown, drawsTorso);
+  } else drawBentLeg(c, { ...bent, lies, ahead: toes });
   const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],

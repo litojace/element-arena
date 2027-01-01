@@ -15,6 +15,9 @@ export interface Part {
   /** So many seconds of it were put in later: whoever comes after breathes as
    *  if they were not there, so that a picture agreed on stays that picture. */
   putIn?: number;
+  /** From the side, the near leg has one soft line, and no belly shows behind
+   *  its thigh (props/soft-leg.ts). Without it a shot stays as it was. */
+  softLegs?: boolean;
   /** The shot before goes on: there is no cut to the eye, so whoever is in the
    *  picture comes out of that scene as it leaves them (check-seams.mts). */
   goesOn?: boolean;

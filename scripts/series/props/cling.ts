@@ -36,7 +36,8 @@ import { BODY_ART_IN_RIG, RIG_TALL, type Studio } from "../engine/studio";
 import { FOOT } from "./foot";
 import { POLE } from "./furniture";
 import { drawTipsOver, drawTouch, drawTipsTouch, type Rod } from "./grip";
-import { drawBentLeg, drawGrownLeg } from "./leg";
+import { drawGrownLeg } from "./grown-leg";
+import { drawBentLeg } from "./leg";
 import { drawStaticFur } from "./static-fur";
 
 /** How it holds on, at one moment. */

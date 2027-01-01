@@ -15,7 +15,8 @@ import type { LaidLimb } from "./limb-layers";
 import { asLayer } from "./watched-layers";
 import { noteShade, type LaidShade } from "./laid-shades";
 import type { SeenEars } from "./ear-roots";
-import type { DrawnLimb } from "./limb-roots";
+import type { LegLine } from "../props/leg-line";
+import type { DrawnLimb, LegPart } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
 import { markBox, type MarkedSubject } from "./subjects";
 import { FRAME } from "./camera";
@@ -144,6 +145,10 @@ export async function createStudio(
     lidsDrawn: [] as number[],
     /** How each arm and leg a scene bent leaves its body, for the same. */
     limbsDrawn: [] as DrawnLimb[],
+    /** Whether the shot on now asks for soft legs (episode.ts). */
+    softLegs: false,
+    /** The line round each soft leg in this frame, for check-leg-lines.mts. */
+    legLines: [] as (LegLine & { who: string; leg: LegPart })[],
     /** Whoever this frame drew, once somebody asks to see how they are built
      *  (engine/construction.ts). */
     built: undefined as Built[] | undefined,

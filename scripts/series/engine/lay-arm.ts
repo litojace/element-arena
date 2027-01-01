@@ -15,10 +15,12 @@ export function onItsTorso({ figures }: Studio, p: Placed, pose: ArmPose) {
   if (figures.facing(p.id) === "down") return !!pose.overEdge;
   return pose.arm === "armR";
 }
-/** Its body alone, for the root of a limb that grows out of it. */
+/** Its body alone, for the root of a limb that grows out of it; `bare` without
+ *  its belly. */
 export const drawsTorso =
-  (studio: Studio, p: Placed) => (on: CanvasRenderingContext2D) => {
-    studio.figures.drawOnly(["body"], { asPosed: true });
+  (studio: Studio, p: Placed, how?: { bare: boolean }) =>
+  (on: CanvasRenderingContext2D) => {
+    studio.figures.drawTorsos(how);
     studio.drawCell(p, 0, undefined, on);
     studio.figures.drawAgain();
   };

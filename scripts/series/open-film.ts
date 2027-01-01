@@ -97,6 +97,14 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push(await film.layers(t));
         return seen;
       }, times),
+    /** The line round each soft leg, at each of `times`. */
+    legLines: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: Awaited<ReturnType<Film["legLines"]>>[] = [];
+        for (const t of times) seen.push(await film.legLines(t));
+        return seen;
+      }, times),
     /** How many points of the picture change at `t` if a limb is laid so. */
     changesIfLaid: (t: number, asked: LaidLimb) =>
       page.evaluate(

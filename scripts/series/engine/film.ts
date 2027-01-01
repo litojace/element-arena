@@ -118,12 +118,14 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   }
   /** Draws the frame at `t` seconds. */
   async function draw(t: number) {
-    const { scene, at, breath, poseAt } = await comeTo(t);
+    const { index, scene, at, breath, poseAt } = await comeTo(t);
+    studio.softLegs = !!parts[index].softLegs;
     figures.draw(breath, poseAt);
     studio.armsDrawn.length = 0;
     if (studio.tails) studio.tails.drawn.length = 0;
     studio.limbsDrawn.length = 0;
     studio.limbsLaid.length = 0;
+    studio.legLines.length = 0;
     studio.goggles.length = 0;
     studio.lidsDrawn.length = 0;
     studio.stacked.length = 0;
@@ -210,6 +212,11 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   async function layers(t: number) {
     await draw(t);
     return [...studio.limbsLaid];
+  }
+  /** The line round each soft leg in the frame at `t`. */
+  async function legLines(t: number) {
+    await draw(t);
+    return [...studio.legLines];
   }
   /** How many points of the frame at `t` change if one is laid as asked. */
   const layChanges = (t: number, asked: LaidLimb) =>
@@ -332,6 +339,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       arms,
       order,
       layers,
+      legLines,
       changesIfLaid: layChanges,
       roots,
       ends,
