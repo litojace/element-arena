@@ -244,6 +244,21 @@ leaves, and fades. `tests/unit/story-comic-calm.test.ts` lists what each comic
 leaves out, falling stones and the like; a new one goes on its list only if no
 line speaks of it.
 
+**Nobody is there before they come, in any setting.** A still of somebody who
+`comes`, `rise`s or `fall`s into the panel isn't there until the moment its
+live figure would be, and then fades in where it will stand, its shadow with
+it (`fadeInStills` in `comic-timing.ts`): nothing moves, and no surprise is
+given away. With Reduce motion it is the same fade. Nothing needs setting for
+it, except where one figure takes the place of another (its next face, its
+older self): the one that goes takes `leaves.inStills`, or there is nobody
+there till the other comes (`story-comic-calm.test.ts`, "leaves no gap"). Who
+comes in from outside the picture (`walkIn`, `begins`) is there as its live
+figure gets to its spot; who can be seen where it starts is there all along.
+Where that moment is wrong for a still, the page gives its own, `stillComes`:
+with a line it says on its way in (Voltkit's first), or once the wave is under
+it. Add `lowOnly` if what brings it moves on Low graphics but is at rest with
+Reduce motion (a boat, the camera).
+
 **Every comic in the list is read by a test**, in six languages at 667×375,
 in Vietnamese and Spanish at 844×390, and on an island phone and a desktop
 (`tests/visual/story-comics-every.spec.ts`):
@@ -571,7 +586,7 @@ where it ends up, at once.
   while its shadow stays on the ground. `begins` is where it starts.
 - `turns` change the way it looks. Every way it looks is painted before the
   comic opens (`facingsOf`), so a new way to change it goes through there.
-- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `comes` and `leaves` fade it, on Low graphics too for `comes` (above); `echo` makes it see-through as one figure.
 - `floats` lifts it off its shadow for the whole panel.
 - `has` puts a painted thing in its hand or under its arm (`tucked`). Two
   figures hand it over with the same time: `until` on one, `from` on the

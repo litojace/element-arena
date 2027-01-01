@@ -19,8 +19,8 @@ import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
 import {
-  alphaAt,
   arrivesAt,
+  fadeInStills,
   cameraOf,
   finalPose,
   stillAlpha,
@@ -196,8 +196,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
       figure.dataset.feet = String(feetShare(painted));
     if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(stillAlpha(a));
-    if (a.leaves?.inStills)
-      fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
+    const fade = fadeInStills(a);
+    if (fade) fadeStill(figure, fade, fade.there);
     out.push(figure, ...wakingStill(figure, a, cast));
   }
   if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
@@ -230,7 +230,8 @@ const timingOf = ({
   at: comes?.at,
   until: leaves?.at,
   over: (comes ?? leaves)?.ms,
-  always: leaves?.always,
+  // (As a live figure's: with Reduce motion too.)
+  always: !!(comes ?? leaves),
   grow: looms && {
     from: { x: looms.from, y: looms.from },
     about: looms.about,

@@ -458,6 +458,70 @@ export const stillAlpha = (a: ComicActor): number =>
     Infinity,
   );
 
+/** How long a still takes to show, there as its figure lands from a fall, or
+ *  gets to its spot from outside the picture, ms. */
+const LANDS_IN_STILLS_MS = 200;
+const ARRIVES_IN_STILLS_MS = 300;
+
+/** A fade that is over at `end`. */
+const fadeTo = (end: number, ms: number) => ({ at: end - ms, ms });
+
+/** How much of a panel a resting camera (1.04 and up) keeps out of sight at
+ *  each side, percent. */
+const OUT_OF_SIGHT = 2;
+
+/** Whether it starts where nobody sees it: its middle is past a side of the
+ *  picture, all of it is over it, or it is down behind a thing. */
+function startsUnseen({ spot, walkIn, begins, noShadow }: ComicActor) {
+  if (!walkIn && !begins) return false;
+  const { x = 0, up = 0 } = begins ?? {};
+  const middle = spot.x + x + (walkIn?.from ?? 0);
+  return (
+    middle <= OUT_OF_SIGHT ||
+    middle >= 100 - OUT_OF_SIGHT ||
+    spot.bottom + up >= 100 ||
+    (noShadow === "behind a thing" && up <= -spot.height)
+  );
+}
+
+/** When somebody who wasn't there at first is, if it can't walk, climb or drop
+ *  in: it fades in where it will stand. */
+function showsInPlace(a: ComicActor): { at: number; ms: number } | undefined {
+  const { comes, rise, fall } = a;
+  if (comes) return comes;
+  if (rise) return { at: rise.at, ms: rise.ms / 2 };
+  if (fall)
+    return fadeTo(fall.at + fall.ms, Math.min(LANDS_IN_STILLS_MS, fall.ms));
+  return startsUnseen(a)
+    ? fadeTo(arrivesAt(a), ARRIVES_IN_STILLS_MS)
+    : undefined;
+}
+
+/** When a live figure shows with Reduce motion, if not from the start. */
+function showsCalmly(a: ComicActor) {
+  const { comes, stillComes } = a;
+  if (comes || !stillComes) return showsInPlace(a);
+  return stillComes.lowOnly ? undefined : stillComes;
+}
+
+/**
+ * The one fade a figure's still has while its panel plays in stills (Low
+ * graphics), from `there` of it at `at` to how it ends: it comes when its
+ * figure would, or goes. (Somebody of a layer fades with its picture.)
+ */
+export function fadeInStills(
+  a: ComicActor,
+): { at: number; ms: number; there: number } | undefined {
+  if (a.layer) return undefined;
+  if (a.leaves?.inStills) {
+    const { at, ms } =
+      a.leaves.inStills === true ? a.leaves : a.leaves.inStills;
+    return { at, ms, there: alphaAt(a, a.leaves.at) };
+  }
+  const shows = a.stillComes ?? showsInPlace(a);
+  return shows && { at: shows.at, ms: shows.ms, there: 0 };
+}
+
 /** How long someone takes to walk at its own pace, or to stop: a step. */
 const STEP_MS = 260;
 /**
@@ -563,8 +627,8 @@ const BLINK_MS = 1500;
  * An actor's frame at `ms`, given the frame before at `last` (so each beat
  * triggers once). Before its first beat a triggered pose stands idle.
  * With Reduce motion (`still`) it still changes pose, as the stages' rigs
- * do, but walks, rises and falls in no steps: it stands at its place, and a
- * rise or a fall is a cut.
+ * do, but walks, rises and falls in no steps: it stands at its place, and who
+ * comes in from outside, rises or falls fades in there.
  */
 export function actorFrame(
   a: ComicActor,
@@ -608,8 +672,10 @@ export function actorFrame(
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   frame.aside = (a.leans?.about ?? 0) * (sine(a.lean ?? 0) - sine(frame.lean));
   if (still) {
-    const enters = a.rise?.at ?? (a.fall ? a.fall.at + a.fall.ms : 0);
-    if (enters && ms < enters) frame.alpha = 0;
+    // (`comes` is in its alpha already.)
+    const shows = a.comes ? undefined : showsCalmly(a);
+    if (shows)
+      frame.alpha *= Math.min(1, Math.max(0, (ms - shows.at) / shows.ms));
     return frame;
   }
   if (a.walkIn) {
