@@ -45,7 +45,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.forgets":
     "あの庭師は、何か植えては、どこに植えたか忘れちゃうんだよ。",
   "story.ch3.gardener.favorite":
-    "この猫たちは、Inkpurrのため。もう、どれがお気に入りかもわからないみたい。",
+    "この猫たちは、Inkpurrのため。どれがお気に入りか、もうわからないみたい。",
   "story.ch3.gardener.meAgain": "ふう、元の自分だ。",
   "story.ch3.gardener.oneInTheMaze":
     "庭師を探してるの？迷路にひとりいるよ。行こう！",
