@@ -56,11 +56,12 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
             agree: async () => w.__asked.push("agree"),
             logOut: () => w.__asked.push("leave"),
             guest: false,
-            // The server asks once more: the account owns a purchase.
-            deleteAccount: async (purchasesLost: boolean) => {
-              w.__asked.push(["delete", purchasesLost]);
-              throw Object.assign(new Error("Owns a purchase"), {
+            // The server asks once more: the account bought things.
+            deleteAccount: async (told: unknown) => {
+              w.__asked.push(["delete", told]);
+              throw Object.assign(new Error("Owns purchases"), {
                 status: 409,
+                code: "purchases:founder+coins",
               });
             },
           });
@@ -121,7 +122,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
         await card.locator("[data-gate-delete]").click();
         await card.locator("form input").fill("DELETE");
         await page.keyboard.press("Enter");
-        await expect(card.locator(".pf-delete-purchases")).toBeVisible();
+        await expect(card.locator(".pf-delete-purchases")).toHaveCount(2);
         await check("delete");
         const submit = card.locator('button[type="submit"]');
         await submit.scrollIntoViewIfNeeded();
@@ -130,7 +131,7 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
         await agree.click();
         await expect(agree).toBeDisabled();
         expect(await page.evaluate(() => (window as any).__asked)).toEqual([
-          ["delete", false],
+          ["delete", { founder: false, coins: false }],
           "agree",
         ]);
       } finally {
