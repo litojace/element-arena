@@ -94,7 +94,6 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     __cast: { pyranda: "mystowl", glacelle: "halcyra", mystowl: "voltkit" },
     // The Bamboo Dojo, modeled for 2.0; TEAMS_COURT tries another (an id of
     // ARENAS).
-    __looks: { voltkit: "voltkit-goldmend" },
     // Clear of the lanterns, screens and planters (DOJO).
     __hold: true,
     __places: [
@@ -106,8 +105,6 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     __court: process.env.TEAMS_COURT ?? "classic",
   },
   ffa: {
-    // Not Ink's (Shadopus's Kraken Grasp): it drags Blaze onto Ink.
-    __looks: { pyranda: "pyranda-goldmend" },
     // Round the mixing bowl, clear of the cakes (KITCHEN).
     __hold: true,
     __places: [
@@ -116,13 +113,15 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [680, 420],
       [880, 700],
     ],
+    // Not Ink's (Shadopus's Kraken Grasp): it drags Blaze onto Ink.
     __casts: [
       [1, 2],
       [3, 4],
       [0, 6],
     ],
   },
-  spire: { __spireUlts: true },
+  // The boss hurt but still in his first phase, a minute and a half in.
+  spire: { __spireUlts: true, __underWay: { bossHp: 0.74, seconds: 90 } },
   // Townsfolk on fixed spots near the player, clear of the game's banner,
   // its Orb Shower line and the shot's stickers (the Plaza's walkers
   // otherwise follow the clock), and its pigeons seeded.

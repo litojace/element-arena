@@ -4,6 +4,23 @@
 
 Read again on the commit that goes to Apple, above all: the guided first match (a new account or guest meets it before the Lobby's modes, so the reviewer's steps must name it or the demo account must be past it), the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraphs (the build must hold the story's content, `STORY_MODE_ON` true, and the server's `STORY_ENABLED` on before the review), the path to each screen.
 
+## The pictures
+
+**The ten iPhone pictures are APPROVED by the owner, 1 Jan 2027 (PT): "Duyệt 10 ảnh, nhớ chụp lại khi sửa xong nha".** The layout stays as approved; once the last change is in 2.0 the screens are taken again with one command ([app-store-screenshots.md](app-store-screenshots.md), "The final take"), and each new picture goes to the owner beside the approved one.
+
+| #   | Picture                  | Taken again when this is in 2.0                                                                                                   |
+| --- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Squad up. Boss down.     | The seven new raid arenas (Crabalot's, Inkpurr's and Snoozaku's are still coming); any change to Cragmuff's Coliseum or its marks |
+| 2   | The world's off-key.     | Nothing known; look at chapter 1's first pages again                                                                              |
+| 3   | 1v1 me, bestie           | Skills and blocks in the right order (`claude/skills-and-blocks-order-2-0`)                                                       |
+| 4   | 18 fighters. 9 elements. | Nothing known                                                                                                                     |
+| 5   | Bring your duo           | Skills and blocks in the right order; Voltkit in the same look on both sides (already in the scene)                               |
+| 6   | Everyone vs. everyone    | Skills and blocks in the right order (a bowl covers a falling chestnut); Pyranda in one look (already in the scene)               |
+| 7   | Climb 70 floors          | The Spire's new zones, zone 5 above all (the picture is floor 50); the fight further in (already in the scene)                    |
+| 8   | The Plaza is the vibe    | The corgi and the cat (#2246)                                                                                                     |
+| 9   | Fits for days            | The preview's new framing (#2242, in 2.0)                                                                                         |
+| 10  | Pets that tag along      | The preview's new framing (#2242, in 2.0)                                                                                         |
+
 ## Promotional text (159 / 170 bytes)
 
 ```text

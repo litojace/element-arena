@@ -17,26 +17,32 @@ The files land in `app-store-screenshots/` (not committed).
 
 ## The final take
 
-One command remakes everything App Store Connect gets, from the game as it is
-in the checkout: the ten screenshots for the iPhone and the iPad, the seams'
-check, the cast sheets, a contact sheet per device and the in-app purchase
-review picture at both sizes (`docs/coin-packs/iap-review/`).
+One command takes the pictures again from the game as it is in the checkout, in
+the layout the owner approved: the ten screens for the iPhone and the iPad, the
+ten pictures of each ("The stage", below), a sheet of each set, every picture
+beside the approved one, and the in-app purchase review picture at both sizes
+(`docs/coin-packs/iap-review/`).
 
 ```bash
 PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome scripts/app-store/retake.sh
 ```
 
-It takes about 6 minutes on 4 CPUs, stops when a shot fails, and keeps its logs
-in `app-store-screenshots/logs/`. `RAID_BOSS`, `TEAMS_COURT` and `SWAP` (below)
-go in front of it when the owner has picked another choice. Then look at every
-picture ("Checking the cast"); nothing is uploaded by the script.
+`SHOTS=ffa,spire` and `DEVICES=ipad-13` in front of it take some of them. All
+twenty take about 40 minutes on 4 CPUs. It makes its own Python the first time
+(or uses `PYTHON=<venv>/bin/python`), stops when a screen fails, and uploads
+nothing. In `app-store-screenshots/`:
 
-| Choice                                       | What it renders                                                                                                                                    |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RAID_BOSS=grumblecrag`                      | Shot 1 with Cragmuff in his coliseum, instead of Lumiwick (`raid-choice.ts`)                                                                       |
-| `TEAMS_COURT=shifting-ruins`                 | Shot 5 on the Toy Box instead of the Bamboo Dojo (any court's id)                                                                                  |
-| `SWAP=plaza:den`                             | Shot 8: a party in its den instead of the Plaza                                                                                                    |
-| `APP_STORE_OUT=app-store-screenshots/<name>` | Puts the pictures in that folder, so a choice sits beside the set. Only for the spec and the sheets, not `retake.sh`, whose logs stay with the set |
+- `iphone-medium/`, `ipad-13/`: the pictures to upload, in order;
+- `sheet-<device>.jpg`: the set on one sheet, with a row at a search result's size;
+- `beside/<device>/`: the approved picture on the left, the new one on the right.
+  The approved ones come from the branch `claude/app-store-shots-2-0-pictures`
+  (`APPROVED=<folder>` for others);
+- `logs/`.
+
+Only what the game draws may change at a retake: the layout (`stage/shots.json`)
+stays as approved. Look at every picture whole and at 3x, then show the owner
+each one beside the approved one. Which picture waits for what:
+[app-store-2-0.md](app-store-2-0.md), "The pictures".
 
 ## The files
 
@@ -67,8 +73,8 @@ rules: [Screenshot specifications](https://developer.apple.com/help/app-store-co
 
 ## The stage: the new style for 2.0
 
-Waiting for the owner's approval; until then the set below ("The screenshots"
-and on) stays as it is, with its own code.
+The iPhone set was approved by the owner on 1 Jan 2027 (PT). "The screenshots"
+and everything after it below is the style before this one, with its own code.
 
 Each picture is a little set of its own: the game's own screen in a device that
 stands on the floor, its champions round it, in one of 2.0's own painted

@@ -69,25 +69,25 @@
         "figures": [
           {
             "cut": "cragmuff",
-            "x": 0.85,
+            "x": 0.843,
             "foot": 0.74,
             "tall": 4.5
           },
           {
             "cut": "cindrake-stomp",
-            "x": 0.075,
+            "x": 0.078,
             "foot": 0.87,
-            "tall": 0.72
+            "tall": 0.68
           },
           {
             "cut": "tidefin-point",
-            "x": 0.21,
+            "x": 0.235,
             "foot": 0.965,
-            "tall": 0.64
+            "tall": 0.6
           },
           {
             "cut": "lumoth-wave",
-            "x": 0.905,
+            "x": 0.898,
             "foot": 0.962,
             "tall": 0.62
           },
@@ -171,7 +171,7 @@
           },
           {
             "cut": "pangrove-wave",
-            "x": 0.065,
+            "x": 0.072,
             "foot": 0.87,
             "tall": 0.45
           },
@@ -183,7 +183,7 @@
           },
           {
             "cut": "wombolder-stomp",
-            "x": 0.926,
+            "x": 0.919,
             "foot": 0.87,
             "tall": 0.48
           }
@@ -232,21 +232,21 @@
           "align": "center"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.45,
           "foot": 0.905,
-          "wide": 0.66
+          "wide": 0.61
         },
         "figures": [
           {
             "cut": "hellforge-leap",
-            "x": 0.145,
+            "x": 0.143,
             "foot": 0.965,
             "tall": 0.6,
             "air": 0.06
           },
           {
             "cut": "frostglaze-giggle",
-            "x": 0.857,
+            "x": 0.85,
             "foot": 0.95,
             "tall": 0.58,
             "air": 0.05
@@ -428,13 +428,13 @@
           {
             "cut": "r-shadopus",
             "x": 0.82,
-            "foot": 0.8,
+            "foot": 0.765,
             "tall": 0.6
           },
           {
             "cut": "r-sunbara",
             "x": 0.925,
-            "foot": 0.8,
+            "foot": 0.765,
             "tall": 0.6
           },
           {
@@ -460,7 +460,7 @@
           },
           {
             "cut": "r-tidefin",
-            "x": 0.081,
+            "x": 0.088,
             "foot": 0.965,
             "tall": 0.55
           },
@@ -514,7 +514,7 @@
           },
           {
             "cut": "r-glacelle",
-            "x": 0.943,
+            "x": 0.936,
             "foot": 0.965,
             "tall": 0.55,
             "air": 0.04
@@ -575,34 +575,34 @@
           "align": "center"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.45,
           "foot": 0.905,
-          "wide": 0.66
+          "wide": 0.61
         },
         "figures": [
           {
             "cut": "voltkit-leap",
-            "x": 0.092,
-            "foot": 0.875,
+            "x": 0.089,
+            "foot": 0.83,
             "tall": 0.458
           },
           {
             "cut": "pangrove-dare",
-            "x": 0.225,
+            "x": 0.215,
             "foot": 0.965,
-            "tall": 0.477
+            "tall": 0.453
           },
           {
             "cut": "halcyra-guard",
-            "x": 0.922,
-            "foot": 0.875,
+            "x": 0.924,
+            "foot": 0.83,
             "tall": 0.531
           },
           {
             "cut": "mystowl-point",
-            "x": 0.775,
+            "x": 0.828,
             "foot": 0.965,
-            "tall": 0.504,
+            "tall": 0.479,
             "flip": true
           }
         ]
@@ -661,34 +661,34 @@
           "align": "center"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.45,
           "foot": 0.905,
-          "wide": 0.66
+          "wide": 0.61
         },
         "figures": [
           {
             "cut": "pyranda-charge",
-            "x": 0.225,
+            "x": 0.215,
             "foot": 0.965,
-            "tall": 0.72
+            "tall": 0.684
           },
           {
             "cut": "coilemur-sway",
-            "x": 0.075,
-            "foot": 0.875,
+            "x": 0.085,
+            "foot": 0.885,
             "tall": 0.627
           },
           {
             "cut": "shadopus-dare",
-            "x": 0.775,
+            "x": 0.828,
             "foot": 0.965,
-            "tall": 0.675,
+            "tall": 0.641,
             "flip": true
           },
           {
             "cut": "sunbara-cheer",
-            "x": 0.93,
-            "foot": 0.875,
+            "x": 0.926,
+            "foot": 0.885,
             "tall": 0.664
           }
         ]
@@ -742,7 +742,7 @@
         "figures": [
           {
             "cut": "voltkit-leap",
-            "x": 0.12,
+            "x": 0.127,
             "foot": 0.962,
             "tall": 0.72
           },
@@ -808,34 +808,34 @@
           "align": "center"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.45,
           "foot": 0.9,
           "wide": 0.6
         },
         "figures": [
           {
             "cut": "pyranda-dance",
-            "x": 0.225,
+            "x": 0.215,
             "foot": 0.965,
-            "tall": 0.855
+            "tall": 0.767
           },
           {
             "cut": "sunbara-cheer",
-            "x": 0.07,
-            "foot": 0.875,
-            "tall": 0.849
+            "x": 0.06,
+            "foot": 0.85,
+            "tall": 0.802
           },
           {
             "cut": "coilemur-dance",
-            "x": 0.775,
+            "x": 0.828,
             "foot": 0.965,
-            "tall": 0.9
+            "tall": 0.807
           },
           {
             "cut": "duskveil-chill",
-            "x": 0.93,
-            "foot": 0.875,
-            "tall": 0.775
+            "x": 0.943,
+            "foot": 0.85,
+            "tall": 0.732
           }
         ]
       }
@@ -893,35 +893,35 @@
           "align": "center"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.45,
           "foot": 0.905,
-          "wide": 0.66
+          "wide": 0.61
         },
         "figures": [
           {
             "cut": "hellforge",
-            "x": 0.1,
-            "foot": 0.84,
-            "tall": 0.5
+            "x": 0.079,
+            "foot": 0.8,
+            "tall": 0.44
           },
           {
             "cut": "emberkiln",
-            "x": 0.22,
-            "foot": 0.98,
-            "tall": 0.48
+            "x": 0.16,
+            "foot": 0.965,
+            "tall": 0.37
           },
           {
             "cut": "frostglaze",
-            "x": 0.78,
-            "foot": 0.96,
-            "tall": 0.48,
+            "x": 0.845,
+            "foot": 0.965,
+            "tall": 0.37,
             "air": 0.05
           },
           {
             "cut": "thunderglaze",
-            "x": 0.9,
-            "foot": 0.84,
-            "tall": 0.52
+            "x": 0.909,
+            "foot": 0.8,
+            "tall": 0.5
           }
         ]
       }
@@ -997,7 +997,7 @@
         "figures": [
           {
             "cut": "mossloth-wave",
-            "x": 0.102,
+            "x": 0.109,
             "foot": 0.87,
             "tall": 0.62
           },
@@ -1015,7 +1015,7 @@
           },
           {
             "cut": "auralynx-wave",
-            "x": 0.909,
+            "x": 0.902,
             "foot": 0.845,
             "tall": 0.66
           },
