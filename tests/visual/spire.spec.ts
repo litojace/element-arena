@@ -2,6 +2,7 @@ import { SPIRE_BLESSINGS } from "../../packages/shared/src/spire";
 import { SPIRE_PAIRS } from "../../packages/shared/src/spire-rares";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { BRIEFING, GUIDE } from "./briefing-page";
 import {
   box,
   inside,
@@ -568,9 +569,7 @@ test("the elite floor and the results", async ({ browser }, info) => {
       w.__room("spire", { floor: 1, stage: "briefing" });
       w.__push();
     });
-    await expect(
-      page.locator(".rc-card.is-briefing .spire-waves li"),
-    ).toHaveCount(2);
+    await expect(page.locator(`${GUIDE} .spire-waves li`)).toHaveCount(2);
     await expect(page.locator("#raid-instructions")).toBeEnabled();
     await snap(page, info, "spire-briefing-phone");
     expect(errors).toEqual([]);
@@ -634,10 +633,8 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
       w.__room("spire", { floor: 10, stage: "briefing" });
       w.__push();
     });
-    const brief = page.locator(".rc-card.is-briefing");
-    await expect(brief.locator("h2")).toHaveText(
-      "Floor 10 · Ascendant Cragmuff",
-    );
+    const brief = page.locator(BRIEFING);
+    await expect(brief.locator(".bf-title")).toHaveText("Ascendant Cragmuff");
     await expect(brief.locator(".spire-new-attacks li")).toHaveCount(3);
     await expect(brief.locator(".spire-new-attacks")).toContainText(
       "Avalanche Charge",
@@ -653,7 +650,7 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
     await snap(page, info, "spire-boss-briefing-desktop");
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(400);
-    const card = await box(page, ".rc-card.is-briefing");
+    const card = await box(page, BRIEFING);
     expect(card.y).toBeGreaterThanOrEqual(0);
     expect(card.y + card.height).toBeLessThanOrEqual(391);
     await expect(page.locator("#raid-instructions")).toBeInViewport();
@@ -914,10 +911,8 @@ for (const size of ZONE2_SIZES)
         w.__room("spire", { floor: 20, stage: "briefing" });
         w.__push();
       });
-      const brief = page.locator(".rc-card.is-briefing");
-      await expect(brief.locator("h2")).toHaveText(
-        "Floor 20 · Ascendant Crabalot",
-      );
+      const brief = page.locator(BRIEFING);
+      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Crabalot");
       await expect(brief.locator(".spire-new-attacks li")).toHaveCount(2);
       await expect(brief.locator(".spire-new-attacks")).toContainText(
         "Breaker Wall",
@@ -1142,10 +1137,8 @@ for (const size of ZONE3_SIZES)
         w.__room("spire", { floor: 30, stage: "briefing" });
         w.__push();
       });
-      const brief = page.locator(".rc-card.is-briefing");
-      await expect(brief.locator("h2")).toHaveText(
-        "Floor 30 · Ascendant Inkpurr",
-      );
+      const brief = page.locator(BRIEFING);
+      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Inkpurr");
       const moves = brief.locator(".spire-new-attacks li");
       await expect(moves).toHaveCount(2);
       await expect(moves.nth(0)).toContainText("Nightfall");
@@ -1370,10 +1363,8 @@ for (const size of ZONE4_SIZES)
         w.__room("spire", { floor: 40, stage: "briefing" });
         w.__push();
       });
-      const brief = page.locator(".rc-card.is-briefing");
-      await expect(brief.locator("h2")).toHaveText(
-        "Floor 40 · Ascendant Snoozaku",
-      );
+      const brief = page.locator(BRIEFING);
+      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Snoozaku");
       const moves = brief.locator(".spire-new-attacks li");
       await expect(moves).toHaveCount(2);
       await expect(moves.nth(0)).toContainText("Twin Dream");
@@ -1631,10 +1622,8 @@ for (const size of ZONE5_SIZES)
         w.__room("spire", { floor: 50, stage: "briefing" });
         w.__push();
       });
-      const brief = page.locator(".rc-card.is-briefing");
-      await expect(brief.locator("h2")).toHaveText(
-        "Floor 50 · Ascendant Prismell",
-      );
+      const brief = page.locator(BRIEFING);
+      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Prismell");
       const moves = brief.locator(".spire-new-attacks li");
       await expect(moves).toHaveCount(2);
       await expect(moves.nth(0)).toContainText("Eclipse");
@@ -1889,10 +1878,8 @@ for (const size of ZONE5_SIZES)
         w.__room("spire", { floor: 60, stage: "briefing" });
         w.__push();
       });
-      const brief = page.locator(".rc-card.is-briefing");
-      await expect(brief.locator("h2")).toHaveText(
-        "Floor 60 · Ascendant Lumiwick",
-      );
+      const brief = page.locator(BRIEFING);
+      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Lumiwick");
       await expect(brief).toContainText("Lumiwick, evolved");
       await expect(brief).toContainText("Lumiwick's raid, step by step");
       await expect(page.locator("#raid-instructions")).toBeInViewport();
@@ -2207,9 +2194,9 @@ for (const size of ZONE5_SIZES)
         w.__room("spire", { floor: 70, stage: "briefing" });
         w.__push();
       });
-      const brief = page.locator(".rc-card.is-briefing");
-      await expect(brief.locator("h2")).toHaveText(
-        "Floor 70 · Ascendant Storm Twins",
+      const brief = page.locator(BRIEFING);
+      await expect(brief.locator(".bf-title")).toHaveText(
+        "Ascendant Storm Twins",
       );
       await expect(brief).toContainText("Fizz and Crackle, evolved");
       await expect(brief).toContainText("The Storm Twins' raid, step by step");

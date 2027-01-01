@@ -30,6 +30,7 @@ import {
 import { menuIcon } from "./menu-icons";
 import { actions as uiActions, button as uiButton } from "./ui/components";
 import { fillReadyButton, readyButton, type ArenaLoad } from "./briefing-ready";
+import { guideOpen, showGuide } from "./briefing/page";
 import {
   briefingMarkup,
   closeBriefingScene,
@@ -49,7 +50,6 @@ import { renderRaidEnd } from "./battle/raid-match-end";
 import type { SpireViewer } from "./spire/viewer";
 import { renderStoryEnd } from "./battle/story-match-end";
 import { briefingKicker } from "./story/stage-label";
-import { stageWhy } from "./story/stage-why";
 import { stageWin } from "./story/stage-win";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
@@ -242,7 +242,7 @@ export function renderRaidUI(
     const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
       .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
       .join(" · ");
-    body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${stageWhy(state.story?.stageId)}${raidBriefingGuide(r.boss, me.character, r.partySize === 1, stageWin(state.story?.stageId))}${briefingExtra(state, me.id, signals)}</div>`;
+    body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${raidBriefingGuide(r.boss, me.character, r.partySize === 1, stageWin(state.story?.stageId))}${briefingExtra(state, me.id, signals)}</div>`;
     const knockout = knockoutNote(state);
     note = `<p class="ui-note rc-meta">${escape(t(knockout.meta))}</p>${knockout.warn ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}`;
     actions = uiActions(
@@ -256,8 +256,9 @@ export function renderRaidUI(
     body = `<p>${escape(t("raid.paused.text"))}</p>`;
   }
   const previousCard = overlay.querySelector<HTMLElement>(
-    ".raid-overlay, .rc-card, .rites-screen",
+    ".raid-overlay, .bf, .rites-screen",
   );
+  const guideUp = guideOpen(overlay);
   const guideExpanded =
     overlay.querySelector<HTMLDetailsElement>("#raid-briefing-extra")?.open ??
     false;
@@ -299,8 +300,7 @@ export function renderRaidUI(
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
         ? briefingMarkup(state, me, {
-            // A story floor's page says all there is.
-            guide: state.story && r.spire ? "" : body,
+            guide: body,
             note,
             ready: actions,
           })
@@ -312,7 +312,7 @@ export function renderRaidUI(
   if (shared) showBriefingScene(overlay, state, me, !!arena?.loading);
   overlay.dataset.raidPhase = state.phase;
   const card = overlay.querySelector<HTMLElement>(
-    ".raid-overlay, .rc-card, .rites-screen",
+    ".raid-overlay, .bf, .rites-screen",
   );
   // Leave native touch scrolling alone while snapshots keep the same DOM.
   const scroller =
@@ -320,6 +320,7 @@ export function renderRaidUI(
     overlay.querySelector<HTMLElement>(".panel-scroll") ??
     overlay.querySelector<HTMLElement>(".rites-screen > .choice-cards") ??
     card;
+  if (replaced && guideUp) showGuide(overlay, true);
   if (replaced && guideExpanded) {
     const extra = overlay.querySelector<HTMLDetailsElement>(
       "#raid-briefing-extra",

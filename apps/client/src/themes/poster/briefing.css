@@ -242,23 +242,6 @@
   align-items: center;
   justify-content: space-between;
 }
-/* (The sheet's words are ink on its colour; here they stand on ink.) */
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .bf-guide
-  :is(
-    .spire-lead,
-    .spire-waves li,
-    .spire-waves b,
-    .spire-waves small,
-    .spire-rules li,
-    .spire-rules svg,
-    .spire-briefing > .ui-kicker,
-    summary
-  ) {
-  border-color: color-mix(in srgb, var(--paper) 30%, transparent);
-  color: var(--paper);
-}
 :root[data-ui="poster"] .bf-guide-head .ui-icon-btn.ui-close {
   position: static;
 }
@@ -319,9 +302,7 @@
 }
 /* A party's chat button has the top left corner, lower with a mouse
    (chat/chat.css): the words start right of it. */
-:root[data-ui="poster"]
-  body.chat-corner
-  :is(.bf-head, .bf-guide-head) {
+:root[data-ui="poster"] body.chat-corner :is(.bf-head, .bf-guide-head) {
   padding-left: 50px;
 }
 /* There the two buttons share a narrow column: the words stay, whole. */

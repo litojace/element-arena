@@ -67,7 +67,6 @@ const reads = (page: Page, selectors: string[]) =>
         const v = rgba(c);
         if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent" && v[3] > 230)
           bg = v.slice(0, 3);
-        if (e.classList.contains("rc-card")) bg ??= rgba(el).slice(0, 3);
       }
       return {
         sel,
@@ -106,7 +105,7 @@ for (const mode of ["raid", "spire"] as const)
       );
       const overlay = page.locator("#arena-overlay");
       if (mode === "raid") await push(page, `s.phase = "briefing";`);
-      await expect(overlay.locator(".rc-card.is-briefing")).toBeVisible();
+      await expect(overlay.locator(".bf")).toBeVisible();
       await expect(page.locator("#raid-instructions")).toBeEnabled({
         timeout: 45_000,
       });

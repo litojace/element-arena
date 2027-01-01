@@ -13,8 +13,7 @@ import { layoutProblems } from "./ui-measure";
  * and the Keeper's says what wins it.
  */
 const STAGES = STORY_CHAPTERS.find((c) => c.id === "c6")!.stages;
-const FIRST_LINE =
-  "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)";
+const FIRST_LINE = "#arena-overlay :is(.match-reveal > .eyebrow, .bf-kicker)";
 
 for (const { id: lang } of LOCALES)
   for (const stage of STAGES)
@@ -28,9 +27,9 @@ for (const { id: lang } of LOCALES)
         hasTouch: true,
       });
       const errors = await openStageRoom(page, stage.id, lang);
-      await expect(page.locator("#arena-overlay .story-why")).toHaveText(
-        words[`story.why.${stage.id}`]!,
-      );
+      await expect(
+        page.locator("#arena-overlay :is(.story-why, .bf-why)"),
+      ).toHaveText(words[`story.why.${stage.id}`]!);
       await expect(
         page.locator("#instructions-ready, #raid-instructions"),
       ).toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000 });
@@ -61,7 +60,7 @@ for (const { id: lang } of LOCALES)
       );
       expect(rows, `${stage.id}: ${name}`).toEqual({ plain: 1, encore: 1 });
       if (stage.kind === "keeper")
-        await expect(page.locator(".rc-goal p")).toHaveText(
+        await expect(page.locator(".bf-aim")).toHaveText(
           words[`story.win.${stage.id}`]!,
         );
       expect(await layoutProblems(page, { phone: true }), stage.id).toEqual([]);

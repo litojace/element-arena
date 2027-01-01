@@ -290,7 +290,7 @@ for (const size of SIZES)
       const overlay = page.locator("#arena-overlay");
 
       await push(page, `s.phase = "briefing";`);
-      await expect(overlay.locator(".rc-card.is-briefing")).toBeVisible();
+      await expect(overlay.locator(".bf")).toBeVisible();
       await expect(overlay).toHaveClass(/\bis-sheet\b/);
       const briefing = await aToast(page, SHEET_CONTROLS);
       await snap(page, info, `update-notes-raid-briefing-${label(size)}`);

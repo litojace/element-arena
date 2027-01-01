@@ -32,25 +32,35 @@ export interface BriefingDetail {
   ready: string;
 }
 const guideSheet = (guide: string) =>
-  `<section class="rc-card is-briefing bf-guide" id="briefing-guide" aria-label="${esc(t("spire.how.title"))}" hidden><header class="bf-guide-head"><h2 class="bf-title">${esc(t("spire.how.title"))}</h2>${iconButton("cancel", t("lobby.ui.back"), { id: "briefing-guide-close", class: "ui-close" })}</header>${guide}</section>`;
+  `<section class="bf-guide" id="briefing-guide" aria-label="${esc(t("spire.how.title"))}" hidden><header class="bf-guide-head"><h2 class="bf-title">${esc(t("spire.how.title"))}</h2>${iconButton("cancel", t("lobby.ui.back"), { id: "briefing-guide-close", class: "ui-close" })}</header>${guide}</section>`;
 
-/** The guide opens over the page and closes back to it. */
+const guideOf = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>("#briefing-guide");
+/** Whether the player has the guide open. */
+export const guideOpen = (root: HTMLElement) => guideOf(root)?.hidden === false;
+/** Opens the guide over the page, or closes it back to the page. */
+export function showGuide(root: HTMLElement, on: boolean) {
+  const guide = guideOf(root);
+  const more = root.querySelector<HTMLElement>("#briefing-more");
+  if (!guide || !more) return;
+  guide.hidden = !on;
+  more.setAttribute("aria-expanded", String(on));
+  const next = on
+    ? guide.querySelector<HTMLElement>("#briefing-guide-close")
+    : more;
+  next?.focus({ preventScroll: true });
+}
 export function bindGuide(root: HTMLElement) {
-  const guide = root.querySelector<HTMLElement>("#briefing-guide");
-  const open = root.querySelector<HTMLButtonElement>("#briefing-more");
-  const close = root.querySelector<HTMLButtonElement>("#briefing-guide-close");
-  if (!guide || !open || !close) return;
-  const show = (on: boolean) => {
-    guide.hidden = !on;
-    open.setAttribute("aria-expanded", String(on));
-    (on ? close : open).focus({ preventScroll: true });
-  };
-  open.onclick = () => show(true);
-  close.onclick = () => show(false);
+  const guide = guideOf(root);
+  const more = root.querySelector<HTMLElement>("#briefing-more");
+  const close = root.querySelector<HTMLElement>("#briefing-guide-close");
+  if (!guide || !more || !close) return;
+  more.onclick = () => showGuide(root, true);
+  close.onclick = () => showGuide(root, false);
   guide.onkeydown = (e) => {
     if (e.key !== "Escape") return;
     e.stopPropagation();
-    show(false);
+    showGuide(root, false);
   };
 }
 

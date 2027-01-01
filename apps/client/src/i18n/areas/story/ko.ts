@@ -39,11 +39,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "에코를 전부 쓰러뜨려요!",
   "story.hud.escort.mortar": "절구를 지켜요!",
   "story.hud.escort.fawnfare": "그 아이를 지켜요!",
-  "story.brief.label": "스테이지 안내",
-  "story.brief.waves.one":
-    "에코 한 무리: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
-  "story.brief.waves.other":
-    "에코 {n}웨이브: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
   "story.rule.turbo": "쿨타임이 두 배 빨리 돌아요.",
   "story.rule.glass": "모든 공격이 50% 더 아파요.",
   "story.rule.orbs": "오브가 두 배 자주 나와요.",

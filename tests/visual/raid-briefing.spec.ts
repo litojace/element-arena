@@ -1,5 +1,6 @@
 import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import { expect, test } from "@playwright/test";
+import { BRIEFING, GUIDE, closeGuide, openGuide } from "./briefing-page";
 import {
   box,
   inside,
@@ -59,10 +60,12 @@ for (const size of [
           w.__snap.phase = "briefing";
           w.__push();
         }, boss);
+        // (Open, it stays open while the page changes under it.)
+        await openGuide(page);
         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
         // The card as first drawn, before its pictures are painted.
         await page
-          .locator(".rc-card.is-briefing")
+          .locator(BRIEFING)
           .evaluate((el) => ((el as any).__firstDrawn = true));
         await expect(page.locator(".rc-goal")).toBeVisible();
         // Held for as long as the game itself may hold it: on a slow machine
@@ -138,7 +141,7 @@ for (const size of [
         }
         expect(
           await page
-            .locator(".rc-card.is-briefing")
+            .locator(BRIEFING)
             .evaluate((el) => !!(el as any).__firstDrawn),
           `${boss}: the briefing card was built again after its pictures came`,
         ).toBe(true);
@@ -154,7 +157,7 @@ for (const size of [
             ),
           );
         });
-        const card = await box(page, ".rc-card.is-briefing"),
+        const card = await box(page, BRIEFING),
           start = await box(page, "#raid-instructions");
         expect(inside(start, card)).toBe(true);
         expect(start.y + start.height).toBeLessThanOrEqual(size.height + 1);
@@ -163,7 +166,7 @@ for (const size of [
           .allTextContents())
           expect(title.length).toBeGreaterThan(5);
         if (size.height === 900 || ["prismatail", "emberwing"].includes(boss)) {
-          await page.locator(".rc-card.is-briefing").evaluate(async (el) => {
+          await page.locator(GUIDE).evaluate(async (el) => {
             await Promise.all(
               el.getAnimations().map((a) => a.finished.catch(() => {})),
             );
@@ -177,7 +180,7 @@ for (const size of [
       }
       await page.locator("#raid-briefing-extra summary").click();
       await page
-        .locator(".rc-card.is-briefing .rc-body")
+        .locator(`${GUIDE} .rc-body`)
         .evaluate((e) => (e.scrollTop = e.scrollHeight));
       await page.evaluate(() => {
         const w = window as any;
@@ -188,11 +191,12 @@ for (const size of [
         "open",
         "",
       );
+      await closeGuide(page);
       await expect(page.locator("#raid-instructions")).toBeDisabled();
       expect(
         inside(
           await box(page, "#raid-instructions"),
-          await box(page, ".rc-card.is-briefing"),
+          await box(page, BRIEFING),
         ),
       ).toBe(true);
       // "Waiting for the team…" is longer than the button's least width:

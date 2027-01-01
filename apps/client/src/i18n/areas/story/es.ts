@@ -39,11 +39,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "¡Vence a todos los Ecos!",
   "story.hud.escort.mortar": "¡Protege el mortero!",
   "story.hud.escort.fawnfare": "¡Que no le pase nada!",
-  "story.brief.label": "Info de la etapa",
-  "story.brief.waves.one":
-    "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
-  "story.brief.waves.other":
-    "{n} oleadas de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",
   "story.rule.turbo": "Las habilidades vuelven el doble de rápido.",
   "story.rule.glass": "Cada golpe duele un 50% más.",
   "story.rule.orbs": "Caen el doble de orbes.",

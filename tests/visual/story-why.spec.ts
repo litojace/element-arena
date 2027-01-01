@@ -85,7 +85,7 @@ const linesOf = (of: Locator) =>
 /** The briefing's first line, and on how many lines it stands. */
 const firstLine = async (page: Page) => {
   const line = page.locator(
-    "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
+    "#arena-overlay :is(.match-reveal > .eyebrow, .bf-kicker)",
   );
   return { said: await line.textContent(), lines: await linesOf(line) };
 };
@@ -337,32 +337,34 @@ for (const size of SIZES)
           sayWhy(page, LONGEST[lang]!),
         );
         if (size.inset) await setInsets(page, size.inset);
-        const why = page.locator("#arena-overlay .story-why");
+        const why = page.locator("#arena-overlay :is(.story-why, .bf-why)");
         await expect(why).toHaveText(LONGEST[lang]!);
         await briefingReady(page);
         await settle(page);
         const name = `why-${stageId}-${lang}-${size.name}`;
         await snap(page, info, name);
         expect(await revealCut(page)).toEqual([]);
-        // The same first line in every kind of room, ending in its name.
+        // The same first line in every kind of room; a match's ends in the
+        // stage's name, which is a briefing's page's title.
         const { said, lines } = await firstLine(page);
         const words = MESSAGES[lang];
         expect(said).toContain(words["story.result.kicker"].split(" · ")[0]!);
         const stageName = words[`story.name.${stageId}` as "story.name.c1-t1"];
-        expect(said!.endsWith(` · ${stageName}`), said!).toBe(true);
+        if (REVEALS.includes(stageId))
+          expect(said!.endsWith(` · ${stageName}`), said!).toBe(true);
+        else
+          await expect(page.locator(".bf-head .bf-title")).toHaveText(
+            stageName,
+          );
         expect(lines).toBe(1);
         if (REVEALS.includes(stageId)) {
           await expect(page.locator(".story-stars li")).toHaveCount(3);
           expect(await cardFaults(page)).toEqual([]);
         }
-        // A story room has no rating, and its Keeper goes by its name.
+        // A story room has no rating.
         await expect(page.locator("#arena-overlay")).not.toContainText(
           NO_RATING[lang],
         );
-        if (stageId === "c1-t8")
-          await expect(page.locator("#arena-overlay h2")).toHaveText(
-            "Cragmuff",
-          );
         expect(
           await layoutProblems(page, {
             phone,
@@ -459,8 +461,7 @@ for (const { id: lang } of LOCALES)
 
 /**
  * The stages that say what wins them (stage-win.ts): a Keeper's, in each
- * chapter the game has, on its goal; a floor game's, as its card's heading
- * (story-floor-card.ts).
+ * chapter the game has, and a floor game's.
  */
 const WINS = storyWordIds(MESSAGES.en, "story.win.").inGame;
 const isFloorGame = (stageId: string) =>
@@ -482,16 +483,17 @@ for (const stageId of WINS)
         });
         await openStageRoom(page, stageId, lang);
         if (size.inset) await setInsets(page, size.inset);
-        const goal = page.locator(
-          isFloorGame(stageId) ? "#arena-overlay h2" : ".rc-goal p",
-        );
+        const goal = page.locator(".bf-aim");
         await expect(goal).toHaveText(
           MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
         );
         await settle(page);
         const name = `win-${stageId}-${lang}-${size.name}`;
         await snap(page, info, name);
-        expect(await linesOf(goal), "the goal is one line").toBe(1);
+        // A floor game's is a call, a Keeper's a sentence or two.
+        expect(await linesOf(goal)).toBeLessThanOrEqual(
+          isFloorGame(stageId) ? 2 : 4,
+        );
         expect(
           await layoutProblems(page, {
             phone,
