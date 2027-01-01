@@ -54,7 +54,7 @@ def sea_worn(x, y, colour):
 
 FLOOR = Floor(
     P, light=((120, 220, 360, 560, 700, 960), (1.0, 0.97, 1.0, 0.99, 0.94, 0.86)),
-    warmth=(1.015, 0.975, 0.995), inlay=sea_worn,
+    warmth=(1.015, 0.975, 0.995), inlay=sea_worn, joint=0.94,
 )
 
 
