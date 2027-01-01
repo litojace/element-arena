@@ -94,7 +94,7 @@ def coil(p, name, x, y, w, h, seed):
 
 
 def points(*those):
-    return outcrop(*those, tip=TIP, wide=0.78)
+    return outcrop(*those, tip=TIP, wide=0.60)
 
 
 def cover(p, layout):
