@@ -80,7 +80,11 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm",
           width: 1,
           ms: 4800,
-          cues: [{ at: 1500, cue: "thunder" }],
+          // The ribbon sparks, and the storm answers.
+          cues: [
+            { at: 800, cue: "fray", cutAfter: 1000 },
+            { at: 1800, cue: "thunder" },
+          ],
           shake: { at: 800, strength: "light" },
           camera: {
             from: { x: 0, y: -8, zoom: 1.2 },
