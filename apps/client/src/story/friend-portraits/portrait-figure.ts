@@ -110,6 +110,9 @@ export function portraitFigure(id: CharacterId, friend: FriendFace): string {
   };
 
   one(".fighter-shadow").remove();
+  // Raised arms lie over the torso, as in the game (raisedOverTorso).
+  if (friend.pawsUp)
+    one(".fighter-body").after(one(".fighter-armL"), one(".fighter-armR"));
   if (friend.noMarks)
     one(`.fighter-head [${HEAD_MARK.split("=")[0]}]`).remove();
   if (friend.eyes) {

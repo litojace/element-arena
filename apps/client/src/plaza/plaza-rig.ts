@@ -21,6 +21,7 @@
 import type { CharacterId } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
 import { skinSuffix } from "../animation/assets";
+import { raisedOverTorso } from "../art/creature-part-order";
 import { huggedPose, type HuggedGrip } from "../animation/hugged-pose";
 import type { Redesign } from "../champion-redesign/registry";
 import type { CreaturePart, Mood, SkinLook } from "../creature-design";
@@ -404,6 +405,19 @@ export function poseOffGround(pose: EmotePose, face: number) {
   };
 }
 
+/** Its parts from back to front, a raised arm over the torso as in battle. */
+const partsInOrder = (
+  { parts, view }: PlazaRig,
+  { armL, armR }: ReturnType<typeof rigArms>,
+) =>
+  view === "left"
+    ? parts
+    : raisedOverTorso(
+        parts,
+        { armL: armL.raised, armR: armR.raised },
+        ({ part }) => part,
+      );
+
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
@@ -438,7 +452,7 @@ export function drawPlazaRig(
     g.translate(0, -mid);
   }
   const arms = rigArms(rig, pose);
-  for (const p of rig.parts) {
+  for (const p of partsInOrder(rig, arms)) {
     if (only && p.arm !== only) continue;
     if (putAway(rig, pose, p)) continue;
     const arm = p.arm ? arms[p.arm] : null,

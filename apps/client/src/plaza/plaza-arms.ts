@@ -12,7 +12,8 @@ import { PAWS, softly } from "../champion-redesign/plush/limb-motion";
 import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
   keepLow,
-  RAISED_AT,
+  meetRestingPaw,
+  pawsFrom,
   reachLimbs,
   swingLimbs,
   type RaisedArms,
@@ -163,39 +164,24 @@ export interface ArmsOf {
   mirrored: boolean;
 }
 
-/** By this raise (radians) the raised drawing is wholly itself. */
-const RAISED_FULLY = 1.5;
-/** The most the raised drawing is stretched to meet the resting paw. */
-const MOST_STRETCH = 1.25;
-/** From the shoulder to the palm of the raised drawing, which hangs straight
- *  down (art units; raised-arm.ts). */
-const RAISED_PALM = 30;
-/** The right shoulder from the front, and its resting paw from there: how far
- *  out and down (art units). */
-function restingPaw({ castHand, armSeat, pivots }: Redesign, id?: CharacterId) {
-  const paw = castHand?.down.at ?? armSeat?.down?.rest,
-    shoulder = (id && WING_SHOULDER[id]) ?? pivots?.down?.armR;
-  return (
-    paw &&
-    shoulder && {
-      shoulder,
-      out: paw[0] - shoulder[0],
-      down: paw[1] - shoulder[1],
-    }
-  );
-}
 /** Where the free (left) paw of `arm` is from the front (art units). */
 export function freePaw(id: CharacterId, redesign: Redesign, arm: ArmPose) {
-  const rest = restingPaw(redesign, id);
-  if (!rest) return null;
-  const out = arm.raised ? 0 : rest.out,
-    down = (arm.raised ? RAISED_PALM : rest.down) * arm.scaleY,
+  const paws = pawsFrom(redesign);
+  if (!paws) return null;
+  const [x0, y0] = WING_SHOULDER[id] ?? paws.shoulder,
+    [x, y] = arm.raised
+      ? paws.raised
+      : [
+          paws.rest[0] + paws.shoulder[0] - x0,
+          paws.rest[1] + paws.shoulder[1] - y0,
+        ],
+    down = y * arm.scaleY,
     cos = Math.cos(arm.rotation),
     sin = Math.sin(arm.rotation);
   return {
     // (Its slide is in rig units: two art units each.)
-    x: 2 * MIDDLE - rest.shoulder[0] + 2 * arm.x - (out * cos + down * sin),
-    y: rest.shoulder[1] + down * cos - out * sin,
+    x: 2 * MIDDLE - x0 + 2 * arm.x - (x * cos + down * sin),
+    y: y0 + down * cos - x * sin,
   };
 }
 /** An arm as the other side's would be, mirrored: `freePaw` then finds the right
@@ -205,29 +191,6 @@ export const mirroredArm = (arm: ArmPose): ArmPose => ({
   x: -arm.x,
   rotation: -arm.rotation,
 });
-/** The raised drawing takes over with its paw where the resting one was, and
- *  straightens as it rises: without this, a paw that rests out to the side
- *  jumps in to the belly for a frame and back out. */
-function meetRestingPaw(redesign: Redesign, arm: ArmPose, up: 1 | -1) {
-  const rest = arm.raised && restingPaw(redesign);
-  if (!rest) return;
-  const raise = arm.rotation * up,
-    left =
-      1 -
-      Math.min(
-        1,
-        Math.max(0, (raise - RAISED_AT) / (RAISED_FULLY - RAISED_AT)),
-      );
-  // The raised drawing hangs straight down.
-  const angle = Math.atan2(rest.out, rest.down),
-    length = Math.min(
-      MOST_STRETCH,
-      Math.hypot(rest.out, rest.down) / RAISED_PALM,
-    );
-  arm.rotation = up * (raise + angle * left);
-  arm.scaleY = 1 + (length - 1) * left;
-}
-
 /** The other paw's share of the free paw's raise: out past the cheek, below the
  *  gills, ears and hair that a full raise ends up behind. */
 const OTHER_PAW_RAISE = 0.65;
@@ -327,9 +290,9 @@ export function plazaArms(
     });
     armL.raised = pose.raised.armL;
     armR.raised = pose.raised.armR;
-    if (view === "down") {
-      meetRestingPaw(redesign, armL, 1);
-      meetRestingPaw(redesign, armR, -1);
+    if (view !== "left") {
+      if (armL.raised) meetRestingPaw(redesign, armL, view, -1, 1);
+      if (armR.raised) meetRestingPaw(redesign, armR, view, 1, 1);
     }
   }
   if (flip < 0 !== mirrored)

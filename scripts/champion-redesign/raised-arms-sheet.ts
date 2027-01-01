@@ -1,10 +1,12 @@
 // Close-ups of champions at the moment of each move when an arm is highest, on
 // the game's own rig, and a table of how every arm went (<out>.json).
-//   npx tsx scripts/champion-redesign/raised-arms-sheet.ts <out.png> <champion,…|all> [dirs] [moves] [skin]
+//   npx tsx scripts/champion-redesign/raised-arms-sheet.ts <out.png> <champion,…|all> [dirs] [moves] [skin,…|all]
+// skins: of those champions, each in a cell of its own; "all" is every one.
 // dirs: down,left,right,up. SCALE: px a rig unit (6 is 3x a battle's).
 // MIDDLE, CELL: what part of the body a cell shows.
 import { writeFileSync } from "node:fs";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import type {
   ArmScene,
   ArmsSheet,
@@ -26,18 +28,30 @@ const {
   COLUMNS,
 } = process.env;
 const [width, height] = CELL.split("x").map(Number);
+/** What a champion wears in the cells: its own look, or each skin asked for. */
+function looksOf(id: CharacterId): ArmScene["skin"][] {
+  if (!skin) return [null];
+  const own = Object.keys(SKIN_ART).filter((s) => s.startsWith(`${id}-`)),
+    asked = skin.split(",");
+  return own
+    .filter((s) => skin === "all" || asked.includes(s))
+    .map((s) => ({
+      skin: s,
+      stage: Number(process.env.STAGE ?? 3) as 1 | 2 | 3,
+    }));
+}
 const scenes: ArmScene[] = ids.flatMap((id) =>
-  dirs.split(",").flatMap((dir) =>
-    moves.split(",").flatMap((move) =>
-      (AT ? AT.split(",").map(Number) : ["highest" as const]).map((at) => ({
-        id,
-        move: move as ArmScene["move"],
-        dir: dir as ArmScene["dir"],
-        skin: skin
-          ? { skin, stage: Number(process.env.STAGE ?? 3) as 1 | 2 | 3 }
-          : null,
-        at,
-      })),
+  looksOf(id).flatMap((worn) =>
+    dirs.split(",").flatMap((dir) =>
+      moves.split(",").flatMap((move) =>
+        (AT ? AT.split(",").map(Number) : ["highest" as const]).map((at) => ({
+          id,
+          move: move as ArmScene["move"],
+          dir: dir as ArmScene["dir"],
+          skin: worn,
+          at,
+        })),
+      ),
     ),
   ),
 );

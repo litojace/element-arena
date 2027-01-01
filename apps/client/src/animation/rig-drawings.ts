@@ -1,5 +1,6 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { MOODS, creatureSvgRenderer, type SkinLook } from "../creature-design";
+import { isHeldUp } from "../skins/free-paw";
 import { SKIN_ART } from "../skins/skin-art";
 import type { Facing } from "./controller";
 import {
@@ -91,7 +92,12 @@ export function lookDrawings({ id, look }: RigLook): PartDrawings[] {
         for (const render of moods)
           draw.push((viewBox) => render(part, viewBox));
       const arm = lifted.find((a) => a === part);
-      if (raised && arm && raisedArmFits(id, dir, arm, raised(arm)))
+      if (
+        raised &&
+        arm &&
+        !isHeldUp(own("0 0 1 1")) &&
+        raisedArmFits(id, dir, arm, raised(arm))
+      )
         draw.push((viewBox) => raised(arm, viewBox));
       return { dir, part, draw };
     });

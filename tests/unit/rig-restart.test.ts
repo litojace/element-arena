@@ -63,6 +63,9 @@ class Image {
   add() {
     return this;
   }
+  moveTo() {
+    return this;
+  }
 }
 
 function stage(entrance: string, flags: Partial<AnimationPose> = {}) {

@@ -14,11 +14,38 @@ import { shoulderTone, type Fur, type Kit } from "./soft";
  *
  * Drawn from the shoulder at (0, 0) down to the toes.
  */
-const EDGE =
-  "M4 -7Q10 -3 8.6 6Q7.8 12 9.4 17Q13.6 22 12.4 28Q10.6 33.4 6 31.6Q4 37 0 36.8Q-4 37 -6 31.6Q-10.6 33.4 -12.4 28Q-13.6 22 -9.4 17Q-7.8 12 -8.6 6Q-10 -3 -4 -7";
+const WHOLE: ArmEdge = { from: "M4 -7Q10 -3 8.6 6", to: "-8.6 6Q-10 -3 -4 -7" };
+/** An arm's line: down its upper side, round the paw and back to the root. */
+interface ArmEdge {
+  from: string;
+  to: string;
+  /** The bow of each side into the wrist. */
+  bows?: readonly [upper: string, under: string];
+}
+/** That line on an arm `longer` than the shared build's. */
+const edgeOf = (
+  { from, to, bows = ["7.8 12", "-7.8 12"] }: ArmEdge,
+  longer = 0,
+) => {
+  const y = (at: number) => round(at + longer),
+    bow = (at: string) => {
+      const [x, height] = at.split(" ").map(Number);
+      return `${x} ${round(height + longer / 2)}`;
+    };
+  return (
+    `${from}Q${bow(bows[0])} 9.4 ${y(17)}Q13.6 ${y(22)} 12.4 ${y(28)}Q10.6 ${y(33.4)} 6 ${y(31.6)}` +
+    `Q4 ${y(37)} 0 ${y(36.8)}Q-4 ${y(37)} -6 ${y(31.6)}Q-10.6 ${y(33.4)} -12.4 ${y(28)}Q-13.6 ${y(22)} -9.4 ${y(17)}Q${bow(bows[1])} ${to}`
+  );
+};
+const round = (n: number) => +n.toFixed(2);
+/** How an arm leaves the body: its line, and what swells out of its ends. */
+interface Shoulder {
+  edge: ArmEdge;
+  swells: readonly (readonly Pt[])[];
+}
 /** In profile the shoulder is open, as at rest (arm-shape.ts, `open`). */
-const OPEN = {
-  edge: "M8.6 6Q7.8 12 9.4 17Q13.6 22 12.4 28Q10.6 33.4 6 31.6Q4 37 0 36.8Q-4 37 -6 31.6Q-10.6 33.4 -12.4 28Q-13.6 22 -9.4 17Q-7.8 12 -8.6 6",
+const OPEN: Shoulder = {
+  edge: { from: "M8.6 6", to: "-8.6 6" },
   swells: [1, -1].map((way) =>
     (
       [
@@ -36,8 +63,8 @@ const OPEN = {
  * (Redesign.strikeOut): its shoulder is over the body's front edge by then, so
  * the line along its underside begins there, not on the belly.
  */
-const TUCKED: typeof OPEN = {
-  edge: OPEN.edge.replace("M8.6 6Q7.8 12 9.4 17", "M8.4 11.7Q8.6 14.5 9.4 17"),
+const TUCKED: Shoulder = {
+  edge: { ...OPEN.edge, from: "M8.4 11.7", bows: ["8.6 14.5", "-7.8 12"] },
   swells: [
     [
       [8.6, 14.2],
@@ -55,8 +82,8 @@ const TUCKED: typeof OPEN = {
  * armpit, from nothing, where the torso's own line ends under the arm. Between
  * the two there is no line: the fur runs on (the owner, 1 Jan).
  */
-const OVER: typeof OPEN = {
-  edge: OPEN.edge.replace("Q-7.8 12 -8.6 6", "Q-8 11.5 -8.2 8"),
+const OVER: Shoulder = {
+  edge: { ...OPEN.edge, to: "-8.2 8", bows: ["7.8 12", "-8 11.5"] },
   swells: [
     [
       [8.3, 8.6],
@@ -101,7 +128,6 @@ export const HUG = {
   down: { seat: IN_PAWS.down!, lies: LIES.down },
   left: { seat: IN_PAWS.left!, lies: LIES.left },
 };
-const round = (n: number) => +n.toFixed(2);
 /**
  * A thing drawn between the resting paws, in the body's art units, as it lies
  * on the open palm of the raised arm that has it (the viewer's left one from
@@ -126,12 +152,12 @@ export function onPalm(view: "down" | "left", art: string, lift = 0) {
  */
 const ROOT_FADES = [-2, -4.3, 0.1, 0.2] as const;
 /** The arm's own light over the color of its shoulder, out to the paw. */
-const lightFrom = (k: Kit, fur: Fur) =>
+const lightFrom = (k: Kit, fur: Fur, longer: number) =>
   flat(
-    "M-20 -14H20V44H-20Z",
+    `M-20 -14H20V${44 + longer}H-20Z`,
     k.linear(
       "raisedLight",
-      [0, 0, 0, 36],
+      [0, 0, 0, 36 + longer],
       [
         [0, fur.coat, 0],
         [0.5, fur.coat, 1],
@@ -144,9 +170,8 @@ interface RaisedArm {
   fur: Fur;
   /** The body's, for an arm that darkens to its paw: its shoulder is that. */
   body?: Fur;
-  root?: string;
-  /** The soft pad in the palm. */
-  pad: string;
+  /** The soft pad in the palm; none where long claws fold over it. */
+  pad?: string;
   /** Worn or grown on the arm, in its own space: the shoulder at (0, 0). */
   worn?: string;
   /** A costume's sleeve, under what is worn on it. */
@@ -162,6 +187,8 @@ interface RaisedArm {
   };
   /** How big, beside the shared build's. */
   size?: number;
+  /** How much longer than the shared build's (Redesign.raisedLonger). */
+  longer?: number;
   /**
    * Its shoulder has a line in profile too: Sunbara's, whose arms the owner
    * approved as they are.
@@ -180,7 +207,6 @@ export function raisedArms(
   {
     fur,
     body = fur,
-    root = body.coat,
     pad,
     worn = "",
     sleeve,
@@ -188,11 +214,13 @@ export function raisedArms(
     under = "",
     shoulder = { front: UNDER_SHOULDER, side: [105, 126] },
     size = 1,
+    longer = 0,
     lined = false,
     tucked = false,
   }: RaisedArm,
 ): Layers {
-  const isOpen = !lined,
+  const root = body.coat,
+    isOpen = !lined,
     isOver = dir !== "left";
   // Out of a garment it is whole up to the armhole: only on its own body does
   // its root fade out.
@@ -205,7 +233,7 @@ export function raisedArms(
         ])
       : k.linear(
           "raised",
-          [0, -8, 0, 36],
+          [0, -8, 0, 36 + longer],
           melts
             ? [
                 [0.1, root, 0],
@@ -220,24 +248,31 @@ export function raisedArms(
               ],
         );
   // Over the torso, the light begins past the shoulder.
-  const light = melts && isOver ? lightFrom(k, fur) : "";
+  const light = melts && isOver ? lightFrom(k, fur, longer) : "";
   // The palm faces the viewer from the front only.
   const palm =
-    dir !== "down"
+    dir !== "down" || !pad
       ? ""
       : dot(0, 25.4, 4.8, 3.9, pad, 0.95) +
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
   const across = isOver ? OVER : tucked ? TUCKED : OPEN;
   // Under a sleeve there is only the paw: no fur shows at the shoulder.
-  const shape = sleeve ? OPEN.edge : EDGE;
+  const shape = edgeOf(sleeve ? OPEN.edge : WHOLE, longer);
   const arm =
     under +
     k.form(
       `${shape}Z`,
       coat,
-      light + palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
-      { outline: isOpen && !sleeve ? across.edge : shape },
+      light +
+        palm +
+        line(
+          `M-5 ${31.4 + longer}v-2.8M5 ${31.4 + longer}v-2.8`,
+          fur.ink,
+          1.7,
+          0.55,
+        ),
+      { outline: isOpen && !sleeve ? edgeOf(across.edge, longer) : shape },
     ) +
     (isOpen && !sleeve
       ? across.swells

@@ -14,8 +14,6 @@ const FACING = { front: Math.PI / 2, back: -Math.PI / 2 };
 const CASTS = ["basic", "skill0", "skill1", "skill2", "skill3"] as const;
 /** What a lean or a breath may move a shoulder besides (rig pixels). */
 const GIVE = 1;
-/** How far a thrust may move a shoulder that a ruff hides (Redesign.strikeOut). */
-const UNDER_RUFF = 5;
 
 /** The furthest a shoulder goes from its rest during a move. */
 function shoulderTravel(
@@ -43,15 +41,13 @@ function shoulderTravel(
 
 // Tidefin's first skill still moved its shoulder out as version 1's did, on
 // top of the redesigned arm's own reach: the whole arm hung in the air beside
-// the body, from the front and from behind (25 Dec 2026).
+// the body, from the front and from behind (25 Dec 2026). Auralynx's punch did
+// the same under its ruff until the raised arm's shoulder was open (1 Jan 2027).
 describe("a redesigned champion's shoulder as it casts", () => {
   it.each(IDS)("goes no further than its arm's reach: %s", (id) => {
     const design = POLISHED[id]!;
     useRedesign(id, design);
-    const reach =
-      (design.armReach?.slide ?? 0) +
-      GIVE +
-      (design.strikeOut ? UNDER_RUFF : 0);
+    const reach = (design.armReach?.slide ?? 0) + GIVE;
     for (const [side, angle] of Object.entries(FACING))
       for (const move of CASTS)
         expect(

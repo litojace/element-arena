@@ -797,7 +797,11 @@ function raisedArmAssets(
     const render = handsFree(
       creatureSvgRenderer(id, dir, "normal", look, false, "raised", small),
     );
-    const free = arms.flatMap((arm) => {
+    // (A paw that holds a thing up at rest stays low: noteLayer has seen it.)
+    const rising = arms.filter(
+      (arm) => !holdsUp.has(rigKey(id, dir, arm, suffix)),
+    );
+    const free = rising.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);
       const worn = WORN.test(lastSvg) || holdsPiece(lastSvg);
       return raisedArmFits(id, dir, arm, lastSvg)

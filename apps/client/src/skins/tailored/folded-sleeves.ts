@@ -89,7 +89,6 @@ export const foldedSleeves = (made: FoldedSleeves) => {
       front,
       near: { spine: NEAR, wrist: made.wrist },
       raised: RAISED,
-      overTorso: true,
     });
   return (view: TailorView): TailoredLayers =>
     // From the front the folded arms lie over the gown, not beside it.

@@ -142,29 +142,70 @@ export function reachLimbs(
   return now;
 }
 
+/** From the shoulder to the palm of the shared raised arm, which hangs straight
+ *  down (raised-arm.ts). */
+const RAISED_PALM = 27.4;
+/** A shoulder, and its paw from there: how far out and down. */
+export interface PawsFrom {
+  shoulder: readonly [x: number, y: number];
+  rest: readonly [out: number, down: number];
+  raised: readonly [out: number, down: number];
+}
+/**
+ * Where the paw of a free arm is from the front, in its resting drawing and in
+ * its raised one, on the viewer's right (the body's own art units).
+ */
+export function pawsFrom({
+  armSeat,
+  freePaw,
+  castHand,
+  pivots,
+  raisedLonger = 0,
+}: Redesign): PawsFrom | null {
+  const shoulder = pivots?.down?.armR,
+    seat = armSeat?.down,
+    // The right paw of one without a seat holds something: the left is free.
+    free = freePaw && unframed(freePaw.down),
+    rest = seat
+      ? unframed(seat.rest)
+      : free
+        ? ([200 - free[0], free[1]] as const)
+        : castHand?.down.at;
+  if (!shoulder || !rest) return null;
+  const from = ([x, y]: readonly [number, number]) =>
+    [x - shoulder[0], y - shoulder[1]] as const;
+  return {
+    shoulder,
+    rest: from(rest),
+    raised: seat
+      ? from(unframed(seat.raised))
+      : [0, RAISED_PALM + raisedLonger],
+  };
+}
+
 /** By this turn the raised drawing is wholly itself. */
 const RAISED_FULLY = 1.5;
 /**
  * The raised drawing hangs straight down from the shoulder, and a paw at rest
- * hangs out to the side: without this it would jump in behind the belly as the
- * drawings change over (from the front, where the torso covers the arms'
- * roots), and what it hugs with it. It starts where the resting paw was and straightens as it rises.
- * `out` is the arm's side, 1 for armR. Answers how far this turned it.
+ * hangs out to the side: without this it would jump in over the belly as the
+ * drawings change over, and what it hugs with it. It starts where the resting
+ * paw was and straightens as it rises. Paws folded on the belly are out of
+ * sight from behind, and are not met there. `out` is the arm's side, 1 for
+ * armR. Answers how far this turned it.
  */
 export function meetRestingPaw(
-  { armsUnder, armSeat, pivots, hugsHeld }: Redesign,
+  design: Redesign,
   arm: Limb,
+  dir: Facing,
   out: 1 | -1,
   /** The size the arm is drawn at. */
   size: number,
 ): number {
-  const seat = armSeat?.down,
-    shoulder = pivots?.down?.armR;
-  if ((armsUnder !== true && !hugsHeld) || !seat || !shoulder) return 0;
-  const [rest, raised] = [seat.rest, seat.raised].map((at) => {
-    const [x, y] = unframed(at);
-    return [x - shoulder[0], y - shoulder[1]] as const;
-  });
+  const meets =
+      design.armsUnder === true || (design.hugsHeld && dir === "down"),
+    paws = meets && pawsFrom(design);
+  if (!paws) return 0;
+  const { rest, raised } = paws;
   const left =
     1 -
     Math.min(

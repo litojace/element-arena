@@ -55,11 +55,10 @@ const acted = (raise: number) =>
 /**
  * Arms that hang down at rest. A brace that folded the paws on the belly would
  * cross these low over the feet, so it lifts them out to the sides instead;
- * they are as long as they get. From behind they only swing out: a raised palm
- * would be hidden by what is on the back.
+ * they are as long as they get.
  */
 export const HANGING: Motion = {
-  raisedArms: ["down", "left"],
+  raisedArms: ["down", "left", "up"],
   limbSwing(turn, pose) {
     const { up, casting, lateral, raise } = pose;
     if (raise !== undefined) return acted(raise);
@@ -97,7 +96,7 @@ export const HANGING_UNDER: Motion = {
 export const ONE_HANGS: Motion = {
   ...PAWS,
   armReach: FOLDED_REACH,
-  raisedArms: ["down"],
+  raisedArms: ["down", "up"],
   limbSwing: (turn, pose) =>
     (pose.lateral || pose.up < 0 ? PAWS : HANGING).limbSwing!(turn, pose),
 };

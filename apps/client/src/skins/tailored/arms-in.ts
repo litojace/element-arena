@@ -28,7 +28,7 @@ export interface PlacedArm {
  * profile, where the other doesn't show. The rig turns it and never raises it.
  */
 export function armsIn(
-  { armsDir: dir, arms }: TailorView,
+  { armsDir: dir, arms, raisedLonger }: TailorView,
   poses: ArmRest | FoldedArms,
 ): { free?: PlacedArm; holding?: PlacedArm } {
   const { hold, holdSide }: Pick<ArmRest, "hold" | "holdSide"> =
@@ -48,7 +48,9 @@ export function armsIn(
       holding: { part: "armR", name: "near", arm: holdSide, sewn: "across" },
     };
   if (dir === "left") {
-    const near = isRaised ? raisedArm(side, 38, 1, 0, size) : armIn(poses, dir);
+    const near = isRaised
+      ? raisedArm(side, 38, 1, 0, size, raisedLonger)
+      : armIn(poses, dir);
     return {
       free: { part: "armR", name: "near", arm: near, sewn: "across" },
       ...(!isRaised &&
@@ -57,20 +59,26 @@ export function armsIn(
         }),
     };
   }
-  const shown = isRaised && "raised" in poses;
   const raised = (way: 1 | -1) =>
-    raisedArm([100 + way * (front[0] - 100), front[1]], 0, way, reach, size);
+    raisedArm(
+      [100 + way * (front[0] - 100), front[1]],
+      0,
+      way,
+      reach,
+      size,
+      raisedLonger,
+    );
   const right: PlacedArm = {
       part: "armR",
       name: "r",
       arm: hold ?? (isRaised ? raised(1) : armIn(poses, dir)),
-      sewn: sewnBeside(dir, shown && !hold),
+      sewn: sewnBeside(hold ? "rest" : arms),
     },
     left: PlacedArm = {
       part: "armL",
       name: "l",
       arm: isRaised ? raised(-1) : armIn(poses, dir, true),
-      sewn: sewnBeside(dir, shown),
+      sewn: sewnBeside(arms),
     };
   // From behind, the paw that holds is on the other side of the picture.
   return dir === "up" || hold

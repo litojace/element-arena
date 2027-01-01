@@ -102,7 +102,7 @@ const SIZE = 0.5;
 const pawOf = (design: Redesign, turn: number, drawing: "rest" | "raised") => {
   const [x0, y0] = design.pivots!.down!.armR!;
   const arm = { x: 0, rotation: -turn, scaleY: SIZE };
-  if (drawing === "raised") meetRestingPaw(design, arm, 1, SIZE);
+  if (drawing === "raised") meetRestingPaw(design, arm, "down", 1, SIZE);
   const [px, py] = design.armSeat!.down![drawing],
     // The seats are in the finished picture's units (FRAME).
     x = 100 + (px - 100) / 0.86 - x0,

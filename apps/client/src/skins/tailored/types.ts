@@ -39,6 +39,9 @@ export interface TailorView {
   armsDir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
+  /** How much longer its raised arms are than the shared build's
+   *  (Redesign.raisedLonger). */
+  raisedLonger?: number;
   /** The Awakening stage of a Mythical, 1 to 3; 1 for every other costume. */
   stage: number;
   /**

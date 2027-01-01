@@ -1,6 +1,6 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { flat, smooth, swelling, type Pt } from "../../champion-redesign/kit";
-import type { RedesignView } from "../../champion-redesign/registry";
+import type { ArmPose } from "../../champion-redesign/registry";
 import type { Kit } from "./types";
 import { sampled } from "./folds";
 
@@ -19,18 +19,15 @@ export type Sewn =
    */
   | "across"
   /**
-   * A raised arm from the front, whose shoulder shows once the arm hangs low:
-   * the cloth rounds over it, its line running out on the inner side.
+   * A raised arm from the front or from behind, which lies over the torso
+   * (raisedOverTorso): the cloth rounds over its shoulder, its line running
+   * out on the inner side.
    */
   | "shoulder";
 
-/**
- * How the sleeves beside a body are sewn, from the front or behind. `shown`:
- * the arm is raised and lies over the torso, as those of the two who fold
- * their paws on the belly do (folded-arms.ts).
- */
-export const sewnBeside = (dir: RedesignView, shown: boolean): Sewn =>
-  shown && dir === "down" ? "shoulder" : "under";
+/** How the sleeves beside a body are sewn, from the front or behind. */
+export const sewnBeside = (arms: ArmPose): Sewn =>
+  arms === "raised" ? "shoulder" : "under";
 
 /** A sleeve's two sides, each from the shoulder down to the hem. */
 export interface Sides {

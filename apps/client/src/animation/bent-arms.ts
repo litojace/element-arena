@@ -213,10 +213,10 @@ class BentArm {
         )
         .setAlpha(alpha)
         .setVisible(own.visible);
-    // From the front a raised arm comes out from under the torso, whoever
-    // folds its own over it.
+    // From the front a raised arm lies over the torso, whose line its open
+    // shoulder leaves out (raisedOverTorso).
     if (now.dir === "down" && drawing.isRaised)
-      this.order.seatUnder(this.under.picture, now.posed.body);
+      this.order.seat(this.under.picture, now.posed.body);
     else this.order.seat(this.under.picture, own);
     lay(this.under.picture, 1);
     if (this.over && lies) {

@@ -401,6 +401,8 @@ export class FighterRig {
   /** The chin lies over the scarf (frontPartOrder). */
   private chinOver = false;
   private previousRotations = new Map<Part, number>();
+  /** Its arms were turned over in the last frame (REAR_ARMS_MIRRORED). */
+  private armsTurnedOver = false;
   private carriedRotation = 0;
   /** How far a part is turned past its pose: a raised arm to start from its
    *  resting paw, one that hangs (armsLow), a flap its tail nudged, what a
@@ -643,6 +645,13 @@ export class FighterRig {
   private meets(part: Part, by: number) {
     this.met.set(part, (this.met.get(part) ?? 0) + by);
   }
+  /** The turn its pose gave a part that was drawn at `shown`: that alone is
+   *  carried on from, not what the frame put on top of it. */
+  private posedTurn(part: Part, shown: number) {
+    const turn = shown - (part === "body" ? 0 : this.carriedRotation),
+      over = this.armsTurnedOver && (part === "armL" || part === "armR");
+    return (over ? -turn : turn) - (this.met.get(part) ?? 0);
+  }
   /** What its bent arms are made from (bent-arms.ts). */
   private armsNow(
     dir: Facing,
@@ -836,7 +845,7 @@ export class FighterRig {
       order = (
         dir === "left" || dir === "right"
           ? atRest
-          : raisedOverTorso(atRest, this.raised)
+          : raisedOverTorso(atRest, this.raised, (part) => part)
       ).filter((part) => this.images.has(part));
     if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
     order.forEach((part, index) =>
@@ -1044,12 +1053,7 @@ export class FighterRig {
     groundY?: number,
   ) {
     for (const [part, image] of this.images)
-      this.previousRotations.set(
-        part,
-        image.rotation -
-          (part === "body" ? 0 : this.carriedRotation) -
-          (this.met.get(part) ?? 0),
-      );
+      this.previousRotations.set(part, this.posedTurn(part, image.rotation));
     this.wear(pose.skin);
     this.noSparks = !!pose.noSparks;
     const dt = this.lastRender
@@ -1392,10 +1396,10 @@ export class FighterRig {
           armR.rotation = -armL.rotation;
         }
       } else if (this.character === "auralynx") {
-        // Side on, a redesigned champion's near arm reaches by itself
-        // (strikeOutOf): moving its shoulder too would take it off the body,
-        // and paws brought together would pull it back from the target.
-        const reaches = !!redesignOf(this.character) && isLateral(dir);
+        // A redesigned champion's arms reach by themselves (reachLimbs,
+        // strikeOutOf): moving a shoulder too would take it off the body, and
+        // paws brought together would pull it back from the target.
+        const reaches = !!redesignOf(this.character);
         if (state === "basic") {
           legR.rotation = punch * 0.8;
           if (!reaches) armR.x += punch * 5;
@@ -1778,13 +1782,13 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
-      if (dir === "down")
+      if (!isLateral(dir))
         for (const [name, arm, out] of [
           ["armL", armL, -1],
           ["armR", armR, 1],
         ] as const)
           if (this.raised[name])
-            this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
+            this.met.set(name, meetRestingPaw(redesign, arm, dir, out, 0.5));
       lieOnShoulder(redesign, this.images.get("shoulder"), armR);
     }
     // Held out side on, the arm keeps its length and its shoulder goes along.
@@ -1928,7 +1932,9 @@ export class FighterRig {
     // Seen from behind, a champion whose near paw holds something has its
     // arms mirrored (REAR_ARMS_MIRRORED): mirror their poses too, so a swing
     // or a held prop moves the same way it does from the front.
-    if (dir === "up" && REAR_ARMS_MIRRORED.has(this.character))
+    this.armsTurnedOver =
+      dir === "up" && REAR_ARMS_MIRRORED.has(this.character);
+    if (this.armsTurnedOver)
       for (const part of ["armL", "armR"] as const) {
         const image = this.images.get(part);
         const asset = this.layer(dir, part);

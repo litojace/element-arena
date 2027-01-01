@@ -87,12 +87,15 @@ export function crewPicture(id: CharacterId, pose: Pose): string {
   };
   const isArm = (part: CreaturePart) => part === "armL" || part === "armR";
   const { lean = 0, lying = 0 } = pose;
+  // From the front a raised arm lies over the torso (raisedOverTorso).
+  const farOver = facing === "down" && farLift !== 0;
   const drawn = [
-    arm("armL", farLift),
+    farOver ? "" : arm("armL", farLift),
     layer(
       false,
       (part) => !isArm(part) && !FACE.includes(part) && !(lean && isLeg(part)),
     ),
+    farOver ? arm("armL", farLift) : "",
     nearLift ? "" : arm("armR", 0),
     layer(false, (part) => FACE.includes(part) && !(asleep && part === "eyes")),
     asleep ? closedEye(id, facing) : "",

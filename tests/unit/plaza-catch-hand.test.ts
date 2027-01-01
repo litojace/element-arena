@@ -11,7 +11,7 @@ import {
   LEAP_SECONDS,
   leapPose,
 } from "../../apps/client/src/plaza/plaza-leap";
-import { pawAt } from "../../apps/client/src/plaza/plaza-paw";
+import { pawAt, ROD_SIDE } from "../../apps/client/src/plaza/plaza-paw";
 import { drawPlazaRig, rigArms } from "../../apps/client/src/plaza/plaza-rig";
 import { fistOf } from "../../apps/client/src/plaza/plaza-rod-hand";
 import { hasPaw } from "../../apps/client/src/skins/tailored/hand-size";
@@ -67,10 +67,11 @@ function leaping() {
 
 describe("the paw that holds a caught fish", () => {
   it.each(IDS)("%s holds it clear of the rod's paw and the face", (id) => {
-    for (const face of [1, -1]) {
-      const look = lookOf(id, face),
+    // Mirrored to face the water, or a robe that is never mirrored.
+    for (const oneWay of [false, true]) {
+      const look = lookOf(id, oneWay ? -ROD_SIDE : ROD_SIDE, { oneWay }),
         to = cradleOf(look),
-        from = { x: look.x + face * 120, y: look.feet },
+        from = { x: look.x + ROD_SIDE * 120, y: look.feet },
         p = leapPose(LEAP_SECONDS, from, to, false),
         { g, calls } = recorder();
       drawLeapFish(g, FISH, from, p);
@@ -79,9 +80,10 @@ describe("the paw that holds a caught fish", () => {
         // Its corners, less the picture's empty rim.
         a = on(m, x + (w * (1 - WIDEST)) / 2, y + (h * (1 - TALLEST)) / 2),
         b = on(m, -x - (w * (1 - WIDEST)) / 2, -y - (h * (1 - TALLEST)) / 2),
-        rodSide = Math.max((a.x - look.x) * face, (b.x - look.x) * face),
+        toRod = ({ x }: { x: number }) => (x - look.x) * ROD_SIDE,
+        rodSide = Math.max(toRod(a), toRod(b)),
         top = look.feet - Math.min(a.y, b.y);
-      const rodPaw = (fistOf(id, look, face).x - look.x) * face - PAW;
+      const rodPaw = toRod(fistOf(id, look, ROD_SIDE)) - PAW;
       expect(rodSide).toBeLessThan(rodPaw + 1);
       expect(top).toBeLessThan(CHIN + 1);
       expect(b.y).toBeLessThan(look.feet + 2);

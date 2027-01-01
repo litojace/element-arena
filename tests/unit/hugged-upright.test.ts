@@ -70,7 +70,7 @@ function armAt(
     { armL: wasRaised, armR: wasRaised },
     { drawn: { armL: true, armR: true } },
   )[name];
-  if (raised && view === "down") meetRestingPaw(design, arm, -1, 1);
+  if (raised && view === "down") meetRestingPaw(design, arm, view, -1, 1);
   return {
     rotation: arm.rotation,
     scaleX: 1,

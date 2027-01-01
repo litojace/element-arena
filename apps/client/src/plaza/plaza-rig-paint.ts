@@ -163,7 +163,7 @@ export function emptyParts(
     jy,
   }));
 }
-/** Where a raised arm starts from the front (plaza-arms.ts, `restingPaw`). */
+/** Where the paw that hugs a thing rests, from the front. */
 const restsAt = ({ castHand, armSeat }: Redesign) =>
   castHand?.down.at ?? armSeat?.down?.rest;
 /** A part's box, as an SVG's viewBox. */
@@ -293,6 +293,7 @@ export async function* paintRig(
         yield;
       }
       if (!raisedSvg || !isArm(name) || !rising.includes(name)) continue;
+      if (rig.low[name]) continue;
       const up = withoutHugged(raisedSvg(name, boxOf(part)));
       if (!raisedArmFits(id, view, name, up)) continue;
       one.raised = (await paint(part, up))?.trimmed;

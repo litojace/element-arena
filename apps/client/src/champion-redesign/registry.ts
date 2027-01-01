@@ -162,6 +162,12 @@ export interface Redesign {
    */
   raisedArms?: readonly RedesignView[];
   /**
+   * How much longer that drawing is than the shared build's, from the shoulder
+   * to the wrist, for one with long arms (art units): a costume's sleeve on it
+   * is cut as much longer (skins/tailored, `TailorView`).
+   */
+  raisedLonger?: number;
+  /**
    * The most a tail turns down toward the floor (radians), for a fat tail that
    * lies low and would sink into it.
    */
