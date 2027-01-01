@@ -64,7 +64,7 @@ for (const id of wanted)
         const pictures: string[] = [];
         const numberOf = new Map<string, number>();
         let markup = art;
-        // A modeled den's pictures are saved already, under their own names.
+        // The modeled pictures are saved already, under their own names.
         for (const [name, url] of Object.entries(models))
           markup = markup.split(`"${url}"`).join(`"{{${name}}}"`);
         for (const url of urls) {
@@ -148,20 +148,13 @@ for (const id of wanted)
       },
       { png: shot.toString("base64"), ...THUMB },
     );
-    // A modeled den's pictures are counted by name, below.
-    if (!made.models.length)
-      expect(made.pictures.length, `${id}: nothing painted`).toBeGreaterThan(5);
     // Every picture modeled for it is shown (a renamed slot would be bare).
     for (const name of made.models)
       expect(made.markup).toContain(`{{${name}}}`);
     expect(made.markup).not.toContain("blob:");
-    // Every prop marked to be painted was (a failed one stays in ink).
-    expect(made.markup).not.toMatch(
-      /<g data-bake="[\w-]+" data-dense="[\d.]+">(?!<image )/,
-    );
     expect(made.markup).not.toContain("data-fallback=");
     mkdirSync(PAINTED_DIR + id, { recursive: true });
-    // Only what this script made before: a modeled den's pictures stay.
+    // Only what this script made before: the modeled pictures stay.
     for (const file of readdirSync(PAINTED_DIR + id))
       if (/-(\d\d|thumb)\.webp$/.test(file))
         rmSync(`${PAINTED_DIR}${id}/${file}`);

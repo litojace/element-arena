@@ -41,7 +41,7 @@ private match room (`party.room`, the `party-room` event).
 | `locker` | Locker Room | free        | lamps hum, the clock, the open door swings, the jersey sways           |
 | `tree`   | Treehouse   | free        | leaves sway, fireflies in their jars, the string lights                |
 | `dojo`   | Dojo        | Lv 8        | lanterns, a wind chime, shoji glow, incense, tea steam, falling petals |
-| `beach`  | Beach Hut   | Lv 15       | waves, clouds, gulls, a crab, a palm, chimes, a tiki torch             |
+| `beach`  | Beach Hut   | Lv 15       | waves, a boat, clouds, a crab, a palm, chimes, a tiki torch            |
 | `cabin`  | Snow Cabin  | Lv 15       | a fire in three layers with sparks, snow, steam, a sleeping cat        |
 | `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
 | `space`  | Space Deck  | 3,500 coins | star streams, a planet's moon, a comet, a hovering robot, a hologram   |
@@ -268,23 +268,21 @@ never paints one (8 Dec 2026).
   the Plaza's tab hung for 10 s, and the tests that open all eight dens
   ran past their 90 s.
 - **How:** `npx playwright test --config scripts/den-paint/playwright.config.ts`
-  (about 30 s; `DENS=club,roof` for some while you work) opens the visual
-  harness's page and runs `lobby-dens/paint-build.ts` there: the same
-  painters as below (`paint-kit.ts`, `paint/<id>.ts`, `scenery.ts`), at one
-  device pixel per drawing unit, what a phone needs. It saves each picture
-  as WebP (quality 0.9) in `lobby-dens/painted/<id>/` and the den's markup
-  in `lobby-dens/painted/<id>.ts`, where Vite fills in each picture's
-  address (the small ones inline). All eight dens come to about 3.6 MB,
-  190 to 800 KB a den.
-- **After changing a den**, its painter or the brushes (`dens/`, `paint/`,
-  `kit.ts`, `motion-layers.ts`, `paint-kit.ts`, `paint-build.ts`,
-  `scenery.ts`, `tree-roof/`, `ceilings/`): run the
-  script for every den and commit `lobby-dens/painted/` in the same PR.
-  The script notes a hash of those files in `painted/inputs.json`, and
-  `tests/unit/den-painted.test.ts` fails when they have changed since. The
-  courts' brushes it borrows (`courts/kit.ts`, `world-art/kit.ts`) are not
-  in the hash: after changing `texture`, `shadowLayer` or `blob` there,
-  paint the dens again if they should follow.
+  (under a minute; `DENS=club,roof` for some while you work) opens the visual
+  harness's page and runs `lobby-dens/paint-build.ts` there: the den's
+  drawing (`dens/<id>.ts`) with its modeled pictures in their places, and
+  what it still paints itself (`paint/`). It saves the den's markup in
+  `lobby-dens/painted/<id>.ts`, where Vite fills in each picture's address
+  (the small ones inline), and its thumbnail. All eight dens come to about
+  3 MB, 220 to 720 KB a den.
+- **After changing a den**, or what puts it together (`dens/`, `modeled/`,
+  `paint/`, `kit.ts`, `motion-layers.ts`, `paint-kit.ts`, `paint-build.ts`,
+  `scenery.ts`): run the script for every den and commit
+  `lobby-dens/painted/` in the same PR. The script notes a hash of those
+  files in `painted/inputs.json`, and `tests/unit/den-painted.test.ts` fails
+  when they have changed since. `kit.ts`, `paint-kit.ts` and `scenery.ts`
+  are the brushes of the story's, the Plaza's and the fishing scene's
+  pictures too: changing one asks for all of those again.
 - **In the game** (`lobby-dens/index.ts`): `denArt(id)` loads the den's
   painted markup and downloads every picture before the den shows, so it
   appears whole. A den whose pictures can't load (offline) shows its ink
@@ -332,124 +330,34 @@ never paints one (8 Dec 2026).
 
 ## Painted layers
 
-The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
-courts. Clubhouse was the pilot, painted by hand; the owner approved it and
-asked for the rest at once ("quá đẹp luôn, triển khai liền cho những DEN còn
-lại"), so the other seven are painted on their own. The Clubhouse is modeled
-in Blender since ("Dens modeled in Blender", below); the rest of this section
-is about the seven.
+A den's drawing is a few big pictures with what moves laid over them. The
+pictures are modeled ("Dens modeled in Blender", below); until 2.0 they were
+painted in 2D, the Clubhouse by hand and the other seven on their own.
 
-- **Every other den, painted on its own** (`autoPaint` in `paint-kit.ts`,
-  called by `paint-build.ts` for a den with no `bake()` marks):
-  the drawing is laid out once in a hidden box; its still pieces are
-  found and repainted as props (below), neighbours together as one
-  picture (no bigger than 760 × 440), the insides of a swaying group
-  painted within it so it still sways. Whatever the Lobby moves or reads
-  by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
-  too big (a whole wall, a floor) or too small (stars, a lit window) stay
-  drawn too, their ink thinned to the same warm line. Light stays drawn
-  too (a glow, a fire's warmth, a lamp's beam, a hologram: `url(#den-glow)`,
-  `den-fire`, `den-beam`, `den-holo`): painted, it took a prop's shade
-  inside its soft edge and cast a shadow on the wall, so the Treehouse's
-  string lights wore dark halos (owner, 8 Dec, "ánh sáng đen"). A clip
-  drawn beside the piece it clips goes with it into the picture (the owl
-  stood out of its knot hole when its clip was left behind). Then a soft picture
-  on the wall (mottle, the room's falloff, each piece's shadow; none on the
-  Rooftop's open sky) and one on the floor (mottle, the wall's foot in
-  shade, each standing piece's cast shadow).
-- **Every window's view, painted** (owner, 8 Dec: like the Clubhouse's):
-  `paint/<den>.ts` paints what each den looks out on with the shared
-  brushes in `lobby-dens/scenery.ts` (sky, sun or moon, cotton clouds,
-  ridges paling with distance, pines, leafy trees): the Treehouse's hills,
-  the Beach Hut's sea under a low sun, the
-  Snow Cabin's wood at dusk, the Space Deck's nebulae and its two planets,
-  the Rooftop's night sky (the Locker Room has no window). The view's old
-  ink scenery is wrapped in `fallback(name, …)` (`kit.ts`), shown until
-  the picture is baked and then taken out; what moves in a view (the
-  boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
-  it, and drifting clouds are painted cotton inside their moving groups.
-- **See-through light stays drawn** (`LIT` in `kit.ts`, class `den-lit`):
-  a glare on glass, the sun's patch on a floor, frost on a pane, a plane's
-  lights, a comet's tail. Repainted, such a piece takes a prop's shade and
-  turns into a grey blot (9 Dec: a dark bar across the Treehouse's sun, a
-  dark ellipse where its sunlight fell). Put `LIT` on the shape itself.
-- **Light agrees with itself** (owner, 9 Dec: nothing against physics):
-  the sun or moon in a view stands on the side its light falls from in
-  the room (the Clubhouse's sun is upper left, as its floor patch and
-  shadows say); what hangs, hangs plumb from a fixing you can see; what
-  stands, rests on something; a trail lies behind what moves.
-- **The start loads every den's pictures:** behind the loading screen,
-  `preloadDens(den)` loads every den's drawing (small), then the pictures
-  of the den the Lobby opens in, decoded, then every other den's pictures
-  (downloaded and held, decoded when first drawn) and the picker's eight
-  thumbnails ("Every den is in before you can tap one", above). A den
-  shown before its pictures are in (a slow connection, past the loading
-  screen's cap) shows in ink and becomes painted the moment they are; a
-  picker tile whose thumbnail can't load shows the den's ink drawing
-  (`denThumb`, `denInk`).
-
-- **What is painted:** a den's still surfaces, with the courts' brush
-  (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
-  shadows down and to the right, the light from the upper left).
-- **Painted props** (owner, 8 Dec: the props still looked drawn with a
-  thick, stiff pen; paint everything): every still prop is wrapped in
-  `bake(name, markup)` (`kit.ts`). The painting script (above) measures
-  each one in a hidden drawing and
-  `bakeMarkups` (`paint-kit.ts`) repaints it into a picture: the same
-  shapes, their ink thinned to a warm brown hairline, a soft shade inside
-  the edges facing away from the light and a soft light inside those facing
-  it, a gentle fall of light across it and a faint grain. The ink markup is what shows until the den's pictures have loaded.
-- **What still moves:** a swaying curtain, flag or leaf is its picture
-  inside its moving group, so it sways as before; the clock's hands, the
-  arcade's blinking screen and coin slot, the dust and the drifting cloud
-  (painted like the window's clouds) stay over the pictures. Never put a
-  moving piece inside `bake()`: it would freeze (`paint-build.ts` skips one that
-  holds a `.den-m`). The rug keeps an empty `.den-rug` ellipse for the
-  camera's tests.
-- **Quiet behind the stage:** the paper and planks vary by a few percent
-  where the party stands, and the light is warm and wide, never a spot on
-  a fighter.
-- **How it is put in:** the den's markup marks each picture's place with
-  `paintSlot(name, rect)` (`kit.ts`; `WALL_RECT` and `FLOOR_RECT` cover the
-  whole drawing the camera can show, `X0`–`X1`, `Y0`–`Y1`). The
-  painting script loads the den's painter (`paint/<id>.ts`) with its
-  drawing, bakes the pictures (`bakePaint` in `paint-kit.ts`) and fills
-  each slot with its picture. The ink drawing, shown until the pictures
-  have loaded, keeps the empty slots and the den's flat colours.
-- **Baked once, at a phone's density:** one device px per drawing unit
-  (`paintScale()`; 844×390 at 3× asks for 1.6, and every edge that has to
-  be sharp stays drawn in the SVG). Soft layers (`soft`) bake at half
-  that, a small close-up one (`dense`) at more. What painting costs, and why it is not done in the game: "Painted when the game is
-  built", above.
+- **How a picture is put in:** the drawing marks its place with
+  `paintSlot(name, rect)` (`kit.ts`), and the painting script (above) fills
+  the slot with the den's picture of that name.
+- **What a den still paints itself:** the Beach Hut's swell, four pictures of
+  the game's own water (`paint/beach.ts`, `bakePaint` in `paint-kit.ts`).
+- **What shows if the pictures can't load** (offline): what is wrapped in
+  `fallback(name, …)` (`kit.ts`), a plain wall and floor in the den's
+  colours, taken out once the pictures are in.
+- **What moves:** a swaying curtain, flag or leaf is its own picture inside
+  its moving group. A clock's hands, a flame, steam, dust and light are drawn
+  over the pictures.
+- **Light agrees with itself** (owner, 9 Dec: nothing against physics): the
+  sun or moon in a view stands on the side its light falls from in the room;
+  what hangs, hangs plumb from a fixing you can see; what stands, rests on
+  something; a trail lies behind what moves.
+- **Quiet behind the stage:** the wall and the floor vary little where the
+  party stands, and the light is warm and wide, never a spot on a fighter.
+- **The start loads every den's pictures:** "Every den is in before you can
+  tap one", above. A picker tile whose thumbnail can't load shows the den's
+  ink drawing (`denThumb`, `denInk`).
 - **In a battle it costs nothing:** the pictures are static images inside
   the den, which leaves the page during a match; no CSS rule was added.
 - `scripts/den-render.mts` renders a den's ink markup, without its
   pictures.
-
-## The ceilings
-
-The camera shows what is over the wall with a party, and on a tablet or a
-desktop even with two (up to y -193). The Snow Cabin, the Space
-Deck and the Beach hut had flat bands there (owner, 26 Dec: "check lại xem
-DEN thiếu chỗ gì thì vẽ thêm cho đủ"). Each has a painted one now, in
-`lobby-dens/ceilings/`, seen from the floor's own eye, (800, 369), and drawn
-with one pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
-
-- **`geometry.ts` holds the numbers:** where each ceiling meets its wall and
-  its picture's rect. A den's drawing reads only this; the painters stay with
-  the script. A new ceiling: a row in `CEILING`, a painter
-  `ceilings/<den>.ts`, a `ceiling` layer in `paint/<den>.ts` and a
-  `paintSlot("ceiling", ceilingRect("<den>"))` in the drawing.
-- **What holds each up:** cabin, boards pegged to two round log crossbeams,
-  over the wall's top log; the chimney stands in front of that log and stops
-  at the boards. Space, hull plates between ribs and frames,
-  two dim light strips. Beach, thatch tied to thin battens over bamboo
-  rafters, each crossing lashed.
-- **Quiet under the top bar:** each darkens the nearer it comes.
-- The Clubhouse's, the Locker Room's, the Treehouse's and the Dojo's are
-  modeled with their rooms (below); the Rooftop has its sky.
-  `tests/unit/den-ceilings.test.ts` holds each painted one to all the camera
-  can show.
 
 ## Dens modeled in Blender
 

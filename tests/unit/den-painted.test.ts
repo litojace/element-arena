@@ -6,7 +6,6 @@ import {
   PAINTED_DIR,
   inputsHash,
 } from "../../scripts/den-paint/inputs.mjs";
-import { MODELED } from "../../scripts/den-blender/inputs";
 
 // The dens are painted once, by scripts/den-paint, and shipped as pictures
 // (docs/lobby-dens.md, "Painted when the game is built"). Painting them in
@@ -23,7 +22,7 @@ describe("the dens' painted pictures", () => {
     ).inputs;
     expect(
       noted,
-      `A den's drawing or painter changed (lobby-dens/dens, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts, tree-roof, ceilings): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
+      `A den's drawing or painter changed (lobby-dens/dens, modeled, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
     ).toBe(inputsHash());
   });
 
@@ -34,10 +33,7 @@ describe("the dens' painted pictures", () => {
         (m) => `den-${id}-${m[1]}.webp`,
       ),
     );
-    // A modeled den shows a few big pictures; den-modeled.test.ts holds each
-    // of them by name.
-    if (!MODELED.includes(id)) expect(named.size).toBeGreaterThan(5);
-    // …and its thumbnail, made in the same run (the den picker's tiles show
+    // Its thumbnail too, made in the same run (the den picker's tiles show
     // it, never the den's whole drawing: lobby-dens/index.ts denThumb).
     expect([...named, `den-${id}-thumb.webp`].sort()).toEqual(
       readdirSync(PAINTED_DIR + id).sort(),

@@ -28,8 +28,6 @@ export function inputFiles() {
     "../water/waves.ts",
     ...inDir("dens"),
     ...inDir("paint"),
-    ...inDir("tree-roof"),
-    ...inDir("ceilings"),
     // Where the modeled dens' pictures lie (scripts/den-blender), and their
     // own pieces.
     ...inDir("modeled", ".json"),

@@ -23,8 +23,11 @@ import {
 // Dens modeled and lit in Blender, their pictures shipped as painted ones are
 // (docs/lobby-dens.md, "Dens modeled in Blender").
 describe("the dens modeled in Blender", () => {
+  it("are all of them", () => {
+    expect([...MODELED].sort()).toEqual([...DEN_IDS].sort());
+  });
+
   it("follows their scripts to the kits' and the shared places", () => {
-    expect(MODELED).toContain("club");
     const files = modelFiles("club");
     for (const file of [
       "scripts/den-blender/room.py",

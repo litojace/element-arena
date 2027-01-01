@@ -1,5 +1,5 @@
 /**
- * Snow Cabin (level 25): modeled and lit in Blender (scripts/den-blender/cabin,
+ * Snow Cabin (level 15): modeled and lit in Blender (scripts/den-blender/cabin,
  * docs/lobby-dens.md "Dens modeled in Blender"). Its pictures hold the still
  * room: walls of round logs under a roof of boards on cross logs; a fieldstone
  * fireplace with a wreath, a garland, stockings, a photo and a snow globe; a
