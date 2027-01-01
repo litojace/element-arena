@@ -72,10 +72,13 @@ import {
   weaponInImage,
 } from "./drawn-weapon";
 import { HeldMallet } from "./held-mallet";
+import { huggingArm } from "./hugged-pose";
+import { HuggedThing } from "./hugged-thing";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   headKey,
   moodKey,
+  huggedArt,
   raisedArt,
   wornLayers,
   hungOverTail,
@@ -454,11 +457,16 @@ export class FighterRig {
   /** The state skin effects last saw (to fire one-off bursts once). */
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
-  private washes?: Map<Part, Phaser.GameObjects.Image>;
+  private readonly washes = new Map<
+    Phaser.GameObjects.Image,
+    Phaser.GameObjects.Image
+  >();
   /** The weapon on its back, which its paw takes for a strike. */
   private weapon = new DrawnWeapon();
   /** The mallet in its paw, put away while a move swings a bigger one. */
   private mallet: HeldMallet;
+  /** What a costume has it hug, where that has an up. */
+  private hugged: HuggedThing;
   /** The change from one of a story comic's faces to the next. */
   private readonly faceChange = new FaceChange();
   /** Light layers over glowing costume pieces, by texture key. */
@@ -566,6 +574,7 @@ export class FighterRig {
       this.root.add(image);
       if (this.isEmpty("down", part)) this.empty.add(part);
     }
+    this.hugged = new HuggedThing(scene, this.twins);
     this.seatedLegs = new SeatedLegs(scene, this.twins);
     this.huggingArms = new HuggingArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
@@ -608,6 +617,29 @@ export class FighterRig {
           : (artOrigins.get(key) ?? ([image.originX, image.originY] as const)));
       showTexture(image, key, origin, flipX);
     }
+  }
+  /** What a costume has it hug, upright in its paw. */
+  private showHugged(dir: Facing) {
+    const arm = huggingArm(dir),
+      image = arm && this.images.get(arm),
+      leans = this.carriedRotation;
+    if (!arm || !image) return this.hugged.hide();
+    this.hugged.show(
+      huggedArt.get(rigKey(this.character, dir, arm, this.suffix)),
+      image,
+      {
+        raised: this.raised[arm],
+        turn: image.rotation - leans - (this.met.get(arm) ?? 0),
+      },
+      leans,
+    );
+  }
+  /** Every picture it shows: its parts, and what it hugs apart from its arm. */
+  private get pictures() {
+    const { pictures } = this.hugged;
+    return pictures.length
+      ? [...this.images.values(), ...pictures]
+      : this.images.values();
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
   private raisedDrawn(dir: Facing): RaisedArms {
@@ -1879,6 +1911,7 @@ export class FighterRig {
         dt * 1000,
       );
     }
+    this.showHugged(dir);
     this.syncWash(pose.wash);
     this.syncGlow(now, pose, reduced);
     this.effects.clear();
@@ -1986,22 +2019,16 @@ export class FighterRig {
    */
   private syncWash(wash: AnimationPose["wash"]) {
     if (!wash) {
-      if (this.washes)
-        for (const w of this.washes.values()) w.setVisible(false);
+      for (const w of this.washes.values()) w.setVisible(false);
       return;
     }
-    if (!this.washes) {
-      this.washes = new Map();
-      for (const [part, image] of this.images) {
-        const twin = sizeByResolution(
-          this.scene.add.image(0, 0, image.texture.key),
-        );
-        this.washes.set(part, twin);
+    for (const image of this.pictures) {
+      let twin = this.washes.get(image);
+      if (!twin) {
+        twin = sizeByResolution(this.scene.add.image(0, 0, image.texture.key));
+        this.washes.set(image, twin);
         this.twins.add(twin);
       }
-    }
-    for (const [part, twin] of this.washes) {
-      const image = this.images.get(part)!;
       this.twins.seat(twin, image);
       if (twin.texture.key !== image.texture.key)
         twin.setTexture(image.texture.key);
@@ -2033,7 +2060,7 @@ export class FighterRig {
     if (!this.glows && (!this.suffix || !ambient)) return;
     const shown = new Set<string>();
     if (ambient && this.suffix)
-      for (const image of this.images.values()) {
+      for (const image of this.pictures) {
         const layers = lumeLayers.get(image.texture.key);
         if (!layers) continue;
         for (const l of layers) {

@@ -142,7 +142,6 @@ const lines: Lines<typeof server> = {
   "server.story.noEncore": "这一关没有返场。",
   "server.story.again": "从剧情里重新进入这一关吧。",
   "server.story.choose": "请选择剧情关卡、英雄和昵称。",
-  "server.story.signIn": "登录后才能玩剧情：星星会帮你存好。",
   "server.story.unchecked": "暂时无法检查剧情进度，请再试一次。",
   "server.story.notReady": "这个剧情关卡还不能玩哦。",
 

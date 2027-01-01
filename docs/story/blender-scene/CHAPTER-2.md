@@ -53,7 +53,7 @@ Read before placing anything (percent up from the bottom; across, 0 to 3600):
 | The water's edge      | all          | 7                                |
 | The idol, out at sea  | 1926, middle | 39 (468 wide)                    |
 
-Made by `shallows_sky/` (sea, idol, islets, clouds), `shallows_wreck/` (hull,
+Made by `shallows_sky/` (sea, idol, islets, and the drifting clouds, which are fog: `cumulus.py`), `shallows_wreck/` (hull,
 anchor, posts) and the shared `tidal_flats.py`, `sea.py`, `shallows_light.py`.
 
 Checked in the real panels (new pictures, English) at 667x375, 844x390, 852x393

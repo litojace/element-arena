@@ -102,9 +102,12 @@ export function fadeStill(
   node.style.setProperty("--over", `${ms}ms`);
 }
 
-/** How far down a pose's picture its body ends, as a share of it. */
-export const feetShare = ({ picture, figure }: PaintedPose) =>
-  (figure.bottom - picture.top) / (picture.bottom - picture.top);
+/** How far down a pose's picture its body ends, as a share of it; or its
+ *  `ground`, rig units under its anchor, where it stands on something else. */
+export const feetShare = (
+  { picture, figure }: PaintedPose,
+  ground = figure.bottom,
+) => (ground - picture.top) / (picture.bottom - picture.top);
 
 /**
  * A painted pose placed by its figure: the body is `spot.height` tall and

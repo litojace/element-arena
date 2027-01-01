@@ -37,6 +37,12 @@ export interface ModelLayout {
    * it stood alone, and its shade is a picture of its own, not the floor's.
    */
   alone?: true;
+  /**
+   * The one piece of a duel court's cover that rises and sinks, by its place in
+   * `cover`. The floor (`dress`) shows what it comes out of, not the piece or
+   * its shade: that lies in the piece's own picture, shown and hidden with it.
+   */
+  comes?: number;
   /** The crisp strips beside the court, packed into the surround's picture
    * (sides.py): which part each is cut from, and the game's own places. */
   sides?: readonly (SurroundPiece & { part: string; bleed: number })[];

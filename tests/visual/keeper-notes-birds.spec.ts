@@ -57,8 +57,16 @@ test("a bird on the wing passes behind the ringing notes, whole elsewhere", asyn
         marks = alone.out as unknown as { x: number; y: number }[],
         notes = picture((g) => marks.forEach((m) => drawMark(g, m))).px;
       // (A layer laid on the canvas rounds a soft edge by a few levels.)
-      const differs = (a: Uint8ClampedArray, b: Uint8ClampedArray, i: number) =>
-        [0, 1, 2].some((k) => Math.abs(a[i + k]! - b[i + k]!) > 6);
+      const differs = (
+        a: Uint8ClampedArray,
+        b: Uint8ClampedArray,
+        i: number,
+        by = 6,
+      ) => [0, 1, 2].some((k) => Math.abs(a[i + k]! - b[i + k]!) > by);
+      // A note's rim, laid a hair aside on the layer, covers a pixel it only
+      // touches one step more or less: the canvas smooths edges in 16 steps.
+      // (A bird in front of a note is some 150 levels off.)
+      const RIM_STEP = 16;
       const out = { noteCovered: 0, birdCut: 0, birdSeen: 0, over: 0 };
       // Over every note, its head and its name; its shadow under it too.
       for (const m of marks)
@@ -83,10 +91,10 @@ test("a bird on the wing passes behind the ringing notes, whole elsewhere", asyn
             const flew = differs(before, alone.px, i);
             if (notes[i + 3] === 255) {
               if (flew) out.over++;
-              if (differs(behind, alone.px, i)) out.noteCovered++;
+              if (differs(behind, alone.px, i, RIM_STEP)) out.noteCovered++;
             } else if (!notes[i + 3] && flew) {
               out.birdSeen++;
-              if (differs(behind, before, i)) out.birdCut++;
+              if (differs(behind, before, i, RIM_STEP)) out.birdCut++;
             }
           }
         }

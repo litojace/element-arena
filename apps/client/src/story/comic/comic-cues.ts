@@ -1,6 +1,7 @@
 /**
  * When the playing panel's sounds play (comic-sounds.ts): its own cues at
- * their times, and its bubbles' pops (bubble-pops.ts); no page turn
+ * their times, its stone's as it breaks (stone-sounds.ts), and its bubbles'
+ * pops (bubble-pops.ts); no page turn
  * (docs/story-audio/direction.md). One panel's at a time: playing the next,
  * finishing its motion at once (a tap) or closing the comic drops what was
  * still to come. A sound already playing ends on its own envelope, never cut
@@ -17,6 +18,7 @@ import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import { rungGain } from "./cues/rungs";
 import { CueTakes, cueRecordings } from "./cues/takes";
+import { stoneSounds } from "./stone-sounds";
 
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
 type PanelCue = [number, ComicCue, number, CueTuning?];
@@ -30,12 +32,14 @@ export interface CueHow {
   carried?: boolean;
   /** Something in it moves (no Reduce motion). */
   moving?: boolean;
+  /** Its cast is drawn live (not Low graphics' stills). */
+  live?: boolean;
 }
 
-/** Everything a panel plays, in order: less with nothing `moving`. */
+/** Everything a panel plays, in order: less with nothing `moving` or `live`. */
 export function panelCues(
   panel: ComicPanel,
-  { carried = false, moving = true }: CueHow = {},
+  { carried = false, moving = true, live = true }: CueHow = {},
 ): PanelCue[] {
   const out: PanelCue[] = [];
   for (const {
@@ -57,6 +61,10 @@ export function panelCues(
       );
     }
   }
+  // (A stone that fades off in stills doesn't break.)
+  if (moving && live)
+    for (const { at, cue, volume, tuning } of stoneSounds(panel))
+      out.push([at, cue, volume, tuning]);
   const own = out.map(([at, cue]) => [at, cue] as const);
   for (const { at, volume } of bubblePops(panel, own))
     out.push([at, "bubblePop", volume]);

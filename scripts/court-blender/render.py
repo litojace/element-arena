@@ -8,7 +8,8 @@ the pictures' sizes, all in the game's px. Leaves <work>/<part>-*.npy and
 <part>-meta.json, which paint.py paints over.
 
   court   the floor with nothing on it, and all we see round it
-  dress   the floor again with its hazards and the shade of its cover
+  dress   the floor again with its hazards and the shade of its cover, but
+          for the piece that `comes` and goes (windows.ts)
   cover-n one piece of cover alone, lit where it stands
   shade-n the bare floor again, with the shade of that one piece
   lit-n   the piece as its court's `light_up(piece, layout)` leaves it
@@ -84,7 +85,9 @@ def main():
     # A piece's shade lies on the bare floor: all else is as it is there.
     court.stand_round(layout, "court" if part == "shade" else part)
     covers = court.cover(layout) if dressed or part == "shade" else []
-    if layout.get("alone") and one is not None:
+    if part == "dress" and "comes" in layout:
+        take_away([covers.pop(layout["comes"])])
+    if (layout.get("alone") or part == "shade") and one is not None:
         take_away([c for i, c in enumerate(covers) if i != one])
         covers = [covers[one]]
         one = 0

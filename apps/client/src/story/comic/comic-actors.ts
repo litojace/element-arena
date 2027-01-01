@@ -16,10 +16,12 @@ import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
 import type {
+  ComicActor,
   Facing,
   RibbonTie,
   ThingInHand,
   WornGlasses,
+  WornStone,
 } from "./comic-types";
 import type { Stance } from "./figure-box";
 
@@ -35,6 +37,8 @@ export interface PoseOrder {
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
+  /** In the stone it sleeps in (ComicActor.stone). */
+  stone?: WornStone;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
   /** Its arms hang, side on (ComicActor.armsLow). */
@@ -104,12 +108,17 @@ export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
+  stone: undefined,
   headLean: undefined,
   light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || !!order.stars || !!order.headLean || inItsLight(order);
+  !!order.skin ||
+  !!order.stars ||
+  !!order.stone ||
+  !!order.headLean ||
+  inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -127,6 +136,7 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.stone ? JSON.stringify(p.stone) : "",
     p.emptyHands ? "empty-handed" : "",
     p.armsLow ? "arms-low" : "",
     p.bareHead ? "bare-headed" : "",
@@ -338,6 +348,13 @@ function heldFor({ who, at, pose }: PoseOrder) {
   const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }
+
+/**
+ * Somebody who wakes in its panel (WornStone.wakes) as it is till then:
+ * asleep in its whole stone. Undefined for anyone else.
+ */
+export const inItsStone = (a: ComicActor): ComicActor | undefined =>
+  a.stone?.wakes === undefined ? undefined : { ...a, stone: {} };
 
 /**
  * Hold each rig still `at` seconds into its pose, as its own frames would. In
