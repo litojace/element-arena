@@ -70,12 +70,6 @@ Every Reel has its own song, never the last one's: `song` says which bar opens o
 which tick, best a bar where the band comes back, on the knockout. The recording
 is the game's own (`apps/client/src/music/`).
 
-**To replace before the next filming:** the songs in `reels.ts` are the game's
-own, and a new Reel doesn't play them any more (owner, 31 Dec: "Reel sau này
-dùng nhạc riêng không phải AI đi"; docs/instagram.md on main, "New Reels carry
-music of their own"). Each Reel gets its own music, two or three versions for
-the owner to choose from, with its strongest beat on the knockout (`on`).
-
 The fight never just stands: a still picture reads as a lagging video (owner,
 30 Dec), even with a slow push-in. To stress a blow, `punches` has the camera
 jump in and ease back while play runs, best with the count going up on the same
