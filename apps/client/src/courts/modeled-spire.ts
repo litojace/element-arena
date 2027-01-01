@@ -99,7 +99,7 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
     // stars belong in a sky: none.
     sky: {
       lights: [
-        [222, 200, 196],
+        [236, 176, 208],
         [58, 84, 150],
       ],
       stars: [],
