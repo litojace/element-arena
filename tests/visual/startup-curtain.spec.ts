@@ -584,12 +584,12 @@ for (const size of [
 
 /**
  * The paintings in the game for this test, instead of the repository's:
- * stand-ins drawn from the game's own backgrounds, in the given scenes.
+ * stand-ins from the pictures the game serves, in the given scenes.
  */
 async function withPaintings(page: Page, ids: string[]) {
   const stand = [
-    "/assets/backgrounds/plaza-lobby-f340a3b8.webp",
-    "/assets/backgrounds/lobby-backdrop-d99b61e6.webp?next-art",
+    "/icons/arena-512.png",
+    "/icons/arena-maskable-512.png?next-art",
   ];
   await page.route(/\/loading-art\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
@@ -734,7 +734,7 @@ for (const size of [
       await expect(curtain).toHaveClass(/has-painting/);
       await expect(curtain.locator(".server-startup-painting")).toHaveAttribute(
         "src",
-        /plaza-lobby/,
+        /arena-512/,
       );
       // Nothing over the painting but the name, the bar and its runner:
       // no tip (the owner, 27 Nov 2026).
@@ -838,7 +838,7 @@ test("the next start's painting is chosen and downloaded once the game is up", a
   await expect(page.locator("#server-startup")).toHaveClass(/has-art/);
   await expect(page.locator(".server-startup-painting")).toHaveAttribute(
     "src",
-    /lobby-backdrop-d99b61e6\.webp\?next-art/,
+    /arena-maskable-512\.png\?next-art/,
   );
 });
 
