@@ -228,10 +228,24 @@ rune's own color is about as light as the lit face of a blade
 **In the Shop and the Wardrobe** a phone's stage is about 200 px wide. A scene
 wider than it (a Legendary's too) plays on the whole panel: the stage grows
 over the list in 0.2 s and goes back as the scene ends, or at once on a tap or
-Escape (`screens/wide-stage.ts`), so the fighter keeps at least four fifths of
-its size. With Reduce motion the wide stage fades in. A new scene needs
-nothing for it: its `reach` says how wide it is
-(`tests/visual/wide-stage.spec.ts`).
+Escape (`screens/wide-stage.ts`). With Reduce motion the wide stage fades in.
+
+In every stage, narrow, wide or a desktop's, the camera frames the fighter with
+all of its scene, in the middle of the room the stage's buttons and words leave
+free, as large as that room allows (owner, 1 Jan 2027: the fighter stood on the
+panel's bottom edge, under an empty sky). It is one framing for the whole
+scene: the camera eases to it in 0.2 s and back (`shop-stage/camera.ts`). What
+it frames is the box round the fighter through its whole move, the rings it
+stands on, the scene, and the motif a skin summons with both (Nova Vanguard),
+measured from the drawings (`skins/scene-box.ts`, `skins/effect-boxes.ts`).
+What shows for more than 0.3 s in all stands in the middle; a shorter moment (a
+leap, a crest) may come nearer the edge, never over it
+(`shop-stage/held-box.ts`). What a scene throws loose (confetti, sparks) may
+leave the picture. The widest scene shows the fighter at about two thirds of
+its size at rest on a phone, and about half in a desktop's own stage. A new
+scene needs nothing but its row in the table (below).
+`tests/visual/stage-framing.spec.ts` plays every one
+(`SWEEP_ALL=1` at every size).
 
 **Taller than the name.** The gate, the sword, the jar's moon and the plate stand past the
 height a scene may have (`CEILING`), so their wearer's own name and bar fade
@@ -462,16 +476,28 @@ An effect that plays over many frames remembers its start by
 Mythical's ring pictures move a stage's frame on to other layers.
 
 How far each scene reaches, to each side, at three heights, every tenth of a
-second, is measured from the drawings, so no frame reads the canvas or the
+second (the Lobby's `effect-spreads.ts`), and the box round its whole run (the
+Shop's `effect-boxes.ts`), is measured from the drawings, so no frame reads the canvas or the
 layout. After drawing or redrawing an entrance or victory:
 
 ```bash
-npx tsx scripts/effect-spread/write.ts && npx prettier --write apps/client/src/skins/effect-spreads.ts
+npx tsx scripts/effect-spread/write.ts && npx prettier --write apps/client/src/skins/effect-{spreads,boxes}.ts
 ```
 
-`tests/unit/effect-spread.test.ts` fails while the table is behind, and
+`write.ts boxes` (about a minute and a half) or `write.ts spreads` writes one
+of the two. `tests/unit/effect-spread.test.ts` and `effect-box.test.ts` fail
+while a table is behind, and
 `STAGE_ASIDE_ALL=1` with `tests/visual/lobby-stage-aside.spec.ts` plays every
 one against the real menu and INVITE.
+
+The Shop's camera also holds the fighter through its own move: every part its
+rig shows, in every look (`animation/fighter-boxes.data.ts`). After changing a
+champion's or a skin's drawing, or a move, measure again (a bit over a
+minute); `tests/unit/fighter-measured.test.ts` fails while it is behind:
+
+```bash
+node scripts/effect-spread/write-fighters.mjs
+```
 
 The fighter's line waits until its jump has landed
 (`animation/move-rise.ts` works it out from the champion's own move), so it
