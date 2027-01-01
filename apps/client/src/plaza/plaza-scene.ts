@@ -3721,7 +3721,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     rodrack: { spr: () => GFX.rodRack(), foot: 26, h: 90, shadow: [26, 5] },
     bucket: { spr: () => GFX.bucket(), foot: 14, h: 50, shadow: [14, 5] },
     tackle: { spr: () => GFX.tackleBox(), foot: 14, h: 50, shadow: [14, 5] },
-    rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [58, 9] },
+    rowboat: { spr: () => GFX.rowboat(), foot: 56, h: 50, shadow: [64, 16] },
     reeds: { spr: (seed: number) => GFX.reeds(seed), foot: 14, h: 70 },
     chalkboard: {
       spr: () => GFX.chalkboard(),

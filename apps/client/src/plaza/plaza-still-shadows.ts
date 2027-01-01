@@ -76,6 +76,15 @@ const SCOREBOARD = {
   y: PLAZA_PITCH.y0 - 6,
 };
 
+/** A lamp's head is straight over its foot: a small round shade, deeper where
+ * the post meets the ground. */
+function lampShadows({ x, y }: { x: number; y: number }): StillShadow[] {
+  return [
+    { x, y, rx: 18, ry: 11, soft: 5 },
+    { x, y: y + 1, rx: 16, ry: 9, soft: 4, deep: 0.7 },
+  ];
+}
+
 /** A tree's: as wide as its crown, and deeper where the trunk meets the grass. */
 function treeShadows(t: { x: number; y: number; kind: string }): StillShadow[] {
   const crown = GFX.treeShadow(t.kind === "pine");
@@ -100,8 +109,7 @@ export function stillShadows(): StillShadow[] {
     ...PLAZA_TREES.flatMap(treeShadows),
     ...PLAZA_BUSHES.map(under(38, 12)),
     ...PLAZA_ROCKS.map(under(24, 9)),
-    // A lamp's head is straight over its foot: a small round shade.
-    ...PLAZA_LAMPS.map(under(18, 11)),
+    ...PLAZA_LAMPS.flatMap(lampShadows),
     ...PLAZA_BENCHES.map(under(44, 11)),
     ...PLAZA_FLOODLIGHTS.map(under(18, 7)),
     ...[PLAZA_BOARD].map(under(78, 13)),
