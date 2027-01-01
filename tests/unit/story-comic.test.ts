@@ -470,8 +470,9 @@ describe("a panel playing (motion comic)", () => {
     expect(second).toBeGreaterThan(first * 2);
     expect(at(1400).dy).toBeCloseTo(0);
     expect(at(5000).dy).toBeCloseTo(0);
-    // Reduce motion: it is there from its landing on, never on its way.
-    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    // Reduce motion: it fades in where it lands, never on its way.
+    expect(at(1200, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1300, true)).toMatchObject({ alpha: 0.5, dy: 0 });
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
