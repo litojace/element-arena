@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
-import { skinSuffix } from "../../apps/client/src/animation/assets";
+import {
+  rigAssets,
+  rigKey,
+  skinSuffix,
+} from "../../apps/client/src/animation/assets";
 import {
   FAR_SOLE,
   SOLES,
@@ -150,6 +154,23 @@ describe("a tail and the ground", () => {
         }
     },
   );
+
+  // Its root is cut blunt, and came out under its shell in every step. (How
+  // much of it the body covers: tests/visual/champion-animation.spec.ts.)
+  it("Terradon's short tail keeps its root in the body, from the side", () => {
+    const joint = rigAssets("terradon").find(
+        ({ key }) => key === rigKey("terradon", "left", "tail"),
+      )!,
+      stands = (way: Way): number => {
+        const { rig } = fakeRig("terradon"),
+          angle = WAYS[way],
+          pose = { hp: 100, speed: 0, angle, dash: false, jump: false };
+        rig.render(pose, 0, 0, 5000, 1, false, 0);
+        return (rig as any).images.get("tail").x;
+      };
+    expect(stands("left")).toBeLessThan(joint.x - 2);
+    expect(stands("right")).toBeCloseTo(-stands("left"), 6);
+  });
 
   it.each(ON_FOOT)("%s: far leg, tail, near leg", (id) => {
     for (const way of ["left", "right"] as const) {

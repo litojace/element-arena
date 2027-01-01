@@ -465,7 +465,9 @@ export function drawPlazaRig(
           ? [pose.stepL, pose.liftL]
           : p.part === "legR"
             ? [pose.stepR, pose.liftR]
-            : [arm?.x ?? 0, (p.part === "tail" && pose.tailUp) || 0];
+            : p.part === "tail"
+              ? [pose.tailAside ?? 0, pose.tailUp ?? 0]
+              : [arm?.x ?? 0, 0];
       g.translate(tx(p.jx) + aside * R, ty(p.jy) - lift * R);
       if (hugs?.light) drawHugged(g, p, { ...hugs, ...hugs.light }, A, Ay);
       if (hugs?.at.over) joint = g.getTransform();

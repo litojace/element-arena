@@ -51,6 +51,11 @@ describe("standing in the Plaza", () => {
         expect(under(id, view, time).under, view).toBeLessThan(0.001);
   });
 
+  it("Terradon's short tail keeps its root in the body, side on", () => {
+    expect(under("terradon", "left", 0).pose.tailAside).toBeLessThan(-2);
+    expect(under("terradon", "down", 0).pose.tailAside).toBe(0);
+  });
+
   it("the far foot stands a little further off, side on", () => {
     expect(under("cindrake", "left", 0).pose.liftL).toBe(FAR_SOLE);
     expect(under("cindrake", "down", 0).pose.liftL).toBe(0);

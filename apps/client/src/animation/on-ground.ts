@@ -5,6 +5,7 @@
  * between the two. The last thing a pose does, whatever moved the body.
  */
 import type { CharacterId } from "@arena/shared";
+import { isLateral } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
 import { UNDERSIDES } from "./tail-undersides.data";
 
@@ -54,6 +55,11 @@ const COMES_DOWN = {
   seen: { turns: 0.12, slides: 0 },
   hidden: { turns: 0.2, slides: 1 },
 } as const;
+
+/** How much further into the body a short tail's joint goes while it lies, from
+ *  the side (rig units): Terradon's blunt root came out under its shell as the
+ *  near leg swung off it. */
+const TUCKS: Partial<Record<CharacterId, number>> = { terradon: 3 };
 
 /** A body's place over its floor. */
 export interface Stance {
@@ -119,8 +125,9 @@ export function layTail(tail: Picture, stance: Stance) {
     points = undersideOf(id, suffix, dir);
   if (!points.length || !stands) return;
   // The right view is the left one turned over, and so is each turn in it.
-  const way = dir === "right" ? -1 : 1,
-    line = floor - TAIL_LINE[dir],
+  const way = dir === "right" ? -1 : 1;
+  if (isLateral(dir)) tail.x -= (TUCKS[id] ?? 0) * way * stands;
+  const line = floor - TAIL_LINE[dir],
     joint = tail.x * Math.sin(turn) + tail.y * Math.cos(turn),
     lies = LIES.has(id),
     most = COMES_DOWN[dir === "up" ? "seen" : "hidden"];

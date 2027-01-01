@@ -16,7 +16,7 @@ export function standOnGround(rig: PlazaRig, pose: EmotePose, ground = 1) {
     stands = ground * groundHolds(Math.max(0, -pose.y));
   if (view === "left" && !HOVERING.includes(id))
     pose.liftL += FAR_SOLE * stands;
-  pose.tailUp = 0;
+  pose.tailUp = pose.tailAside = 0;
   if (!joint) return pose;
   // (Rig units from the body's middle: an art unit is half of one.)
   const x = (joint.jx - 100) / 2,
@@ -27,5 +27,6 @@ export function standOnGround(rig: PlazaRig, pose: EmotePose, ground = 1) {
   layTail(tail, { id, suffix, dir: view, floor, turn: pose.tilt, stands });
   pose.tail = tail.rotation;
   pose.tailUp = y - tail.y;
+  pose.tailAside = tail.x - x;
   return pose;
 }
