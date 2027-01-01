@@ -1,6 +1,6 @@
 # The short sounds the direction keeps
 
-303 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+307 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
 By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`.
 
@@ -12,13 +12,14 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.opening` road           | ★ sour       | The Hum slips off pitch: something in the song is wrong          | its source fits                                                                               |
 | `ch1.opening` wake           | ★ snore      | The rock blocking the road is snoring: Terradon                  | its source fits                                                                               |
 | `ch1.opening` burst          | ★ burst      | Wombolder bursts out of the ground just to say hi                | its source fits                                                                               |
-| `ch1.opening` reply          | rumble       | The mountain grumbles far away and pebbles hop                   | its source fits                                                                               |
+| `ch1.opening` reply          | quakeFar     | The mountain grumbles far away and pebbles hop                   | its source fits                                                                               |
 | `ch1.planA` feel-that        | hum          | You feel the Hum through your feet for the first time            | its source fits                                                                               |
+| `ch1.planA` feel-that        | quakeFar     | The ground trembles with the Hum, and after it                   | its source fits                                                                               |
 | `ch1.planA` the-hum          | hum          | The Hum named: the song the whole world keeps time to            | its source fits                                                                               |
 | `ch1.planA` the-hum          | hum          | The Hum swells again as Terradon names the seven notes           | its source fits                                                                               |
 | `ch1.planA` every-morning    | ★ bonk       | Cragmuff's morning headbutt lands on the Humming Pillar          | its source fits                                                                               |
 | `ch1.planA` every-morning    | keeperNote   | The pillar rings DO, clean, and wakes the village                | its source fits                                                                               |
-| `ch1.planA` this-week        | patter       | No headbutt this week, so loose rocks fall into the square       | its source fits                                                                               |
+| `ch1.planA` this-week        | quake        | No headbutt this week, so loose rocks fall into the square       | its source fits                                                                               |
 | `ch1.planA` echoes           | crystalChime | The tunnel opens into a cave of glowing amber crystals           | its source fits                                                                               |
 | `ch1.planB` roof             | burst        | The tunnel roof comes down on both of you                        | Unsure: Same explosion as Wombolder popping up; its rock-breaking layer does suit a cave-in   |
 | `ch1.sprout` twelve-holes    | burst        | Pangrove pops up out of one of its twelve holes                  | its source fits                                                                               |
@@ -38,7 +39,9 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: From a dinosaur pack made of horse snorts; Cragmuff is a ram                          |
 | `ch1.askWhy` planted-what    | snore        | Terradon falls asleep right before the answer                    | its source fits                                                                               |
 | `ch1.knockWon` gate-opens    | keeperNote   | The old pillar sings DO, and the gate opens                      | its source fits                                                                               |
+| `ch1.knockWon` gate-opens    | quake        | GRRRND: the gate grinds up, and the floor shakes                 | its source fits                                                                               |
 | `ch1.goAway` alone           | hum          | The sick Hum in the arena where Cragmuff holds the mountain      | its source fits                                                                               |
+| `ch1.goAway` alone           | quake        | The mountain shakes under the one holding it still               | its source fits                                                                               |
 | `ch1.goodWhile` quiet        | sitDown      | Terradon sits down heavily beside Cragmuff; nobody says a word   | Unsure: Mostly a footstep in sand slowed to 0.72; may read as a step                          |
 | `ch1.goodWhile` horns        | cardTurn     | Cragmuff turns over the children's get-well card                 | its source fits                                                                               |
 | `ch1.goodWhile` never-me     | hum          | Cragmuff lets go, and the Hum is still wrong                     | its source fits                                                                               |
@@ -49,6 +52,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.oneNight` in-tune       | mm           | Acorn hums along out on the road                                 | its source fits                                                                               |
 | `ch1.oneNight` all-day-long  | bonk         | Cragmuff and Pangrove trade a friendly blow at noon              | **Misses:** Same stone-on-stone hit as the pillar; here horns meet a friend                   |
 | `ch1.oneNight` slipped       | hum          | Bedtime: the Hum slips again and the mountain shakes             | its source fits                                                                               |
+| `ch1.oneNight` slipped       | quakeBig     | The mountain shakes                                              | its source fits                                                                               |
 | `ch1.oneNight` royal-order   | ★ water      | Sea water laps in a well dry for a hundred years                 | its source fits                                                                               |
 | `ch1.oneNight` note-back     | keeperNote   | DO again as the first Keeper's light catches                     | its source fits                                                                               |
 | `ch1.oneNight` down-the-well | mm           | Acorn hums down the well once more, at night                     | its source fits                                                                               |
@@ -329,7 +333,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `c8.seed` seven-names          | heldLa       | Lumiwick's note, LA                                          | its source fits                                                                  |
 | `c8.seed` seven-names          | heldTi       | The Twins' note, TI, one step short                          | its source fits                                                                  |
 | `c8.seed` seven-land           | settle       | Cragmuff setting down first of the seven Keepers             | its source fits                                                                  |
-| `c8.seed` was-kicking          | rumble       | The old mountain rumble: the newborn kicking                 | its source fits                                                                  |
+| `c8.seed` was-kicking          | quake        | The old mountain rumble: the newborn kicking                 | its source fits                                                                  |
 | `c8.shy` deep-breath           | sevenHeld    | Seven notes held, waiting for the eighth                     | its source fits                                                                  |
 | `c8.shy` ting                  | crystalChime | Halcyra's beak touching the newborn's antler, one clear note | its source fits                                                                  |
 | `c8.bump` note                 | bonk         | The newborn's brow bumping yours, gently                     | **Misses:** Stone impact, slowed; CREDITS: Cragmuff's head on the Humming Pillar |

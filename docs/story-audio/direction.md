@@ -15,7 +15,7 @@ The owner, 31 Dec 2026, after hearing chapter 1 with a tune of its own: "t nghĩ
 The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 
 - **Every page turn and stray** (birds, gusts, drips nobody asked for). With the pops they were about two thirds of all sounds.
-- **A speech bubble's pop,** where it would cover something: within 0.4 s of a sound of the page, or while a plot note rings; and bubbles in quick turns share one pop a second. Elsewhere a bubble pops, 3.5 dB clearer than in 2.0 (owner, 31 Dec: "Có tiếng bong bóng nhưng rõ hơn xíu"; `bubble-pops.ts`).
+- **A speech bubble's pop,** where it would cover something: within 0.4 s of a sound of the page, while a plot note rings, or on the part of a sound that is heard late (a snore's breath out); and bubbles in quick turns share one pop a second. Elsewhere a bubble pops ("The bubbles' pop", below).
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
@@ -31,10 +31,27 @@ Loudest 50 ms in a phone's range at the default sliders; a place's is its median
 | A Keeper's note        | −30 dB                 | Down 24 dB                 |
 | The Hum, the sour note | The owner's, about −42 | Down 24 dB                 |
 | The "mm"               | The owner's, about −49 | Down 24 dB                 |
-| An effect              | −36 dB                 | Goes on                    |
+| The ground underfoot   | −32 dB                 | Goes on                    |
+| An effect              | −34 dB                 | Goes on                    |
 | What goes on and on    | −40 dB                 | Goes on                    |
-| A bubble's pop         | −35 dB                 | Goes on                    |
+| A bubble's pop         | −28 dB, for 0.04 s     | Goes on                    |
 | A place                | −47 to −43 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
 - **A place** is 4 dB under the level the owner approved on 27 Dec, so that an effect stands over its loudest moments.
+
+## The bubbles' pop
+
+The owner, 31 Dec: "Có tiếng bong bóng nhưng rõ hơn xíu", then of a clip 3.5 dB louder "Cần rõ hơn nữa", and of three levels "Chọn mức 3".
+
+- **Why louder was not enough:** the recorded plop is over in 2 ms, too short to hear well at any level. The one they chose has a round bubble of our own under it, which lasts 36 ms (`scripts/sounds/bubble_pop.py`).
+- **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
+- **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
+
+## The ground shaking
+
+The owner, 31 Dec: "những lúc động đất thấy có đất cát rung rinh mà tiếng nghe ko giống động đất". It was a fall of gravel on two pages, and on the others nothing.
+
+- **Three sizes** (`cues/quakes.ts`): far off, underfoot, the whole mountain. Each is a growl from 80 to 500 Hz, with overtones a phone's speaker plays, over which pebbles rattle and sand trickles; far off, only the growl.
+- **With the picture:** it swells up to the jolt and dies with the dust. `tests/unit/story-quakes.test.ts` fails where pebbles hop in silence.
+- **Only when the ground moves.** A blow that lands, a wave, thunder or a shout shakes the camera too, and has a sound of its own.

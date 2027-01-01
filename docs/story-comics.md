@@ -120,7 +120,8 @@ author and licence in the credits. Use a cue another chapter already has
 before adding one: `NOTE_CUES` (the hidden "mm~" and a Keeper's clean note,
 which every chapter plays), `VALE_CUES` (hum, sour note, breeze, snore,
 burst, dirt) and `CHAPTER_1_CUES` (rumble, whistle, crystals, snort, stone
-settling, pebbles, bonk, water, a bubble).
+settling, pebbles, bonk, water, a bubble), `QUAKE_CUES` (the ground shaking,
+in three sizes).
 
 Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
 tools are in `sound_cut.py`), then measure the set and copy the gains it

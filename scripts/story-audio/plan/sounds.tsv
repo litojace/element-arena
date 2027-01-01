@@ -3,13 +3,14 @@ ch1.opening	road	hum@300	The Hum under the empty road, first heard: low and slig
 ch1.opening	road	sour@1100	The Hum slips off pitch: something in the song is wrong *	ok	
 ch1.opening	wake	snore@1000	The rock blocking the road is snoring: Terradon *	ok	
 ch1.opening	burst	burst@300	Wombolder bursts out of the ground just to say hi *	ok	
-ch1.opening	reply	rumble@2050	The mountain grumbles far away and pebbles hop	ok	
+ch1.opening	reply	quakeFar@1400	The mountain grumbles far away and pebbles hop	ok	
 ch1.planA	feel-that	hum@3700	You feel the Hum through your feet for the first time	ok	
+ch1.planA	feel-that	quakeFar@3750	The ground trembles with the Hum, and after it	ok	
 ch1.planA	the-hum	hum@300	The Hum named: the song the whole world keeps time to	ok	
 ch1.planA	the-hum	hum@2700	The Hum swells again as Terradon names the seven notes	ok	
 ch1.planA	every-morning	bonk@1740	Cragmuff's morning headbutt lands on the Humming Pillar *	ok	
 ch1.planA	every-morning	keeperNote@2150	The pillar rings DO, clean, and wakes the village	ok	
-ch1.planA	this-week	patter@2900	No headbutt this week, so loose rocks fall into the square	ok	
+ch1.planA	this-week	quake@2550	No headbutt this week, so loose rocks fall into the square	ok	
 ch1.planA	echoes	crystalChime@300	The tunnel opens into a cave of glowing amber crystals	ok	
 ch1.planB	roof	burst@1900	The tunnel roof comes down on both of you	unsure	Same explosion as Wombolder popping up; its rock-breaking layer does suit a cave-in
 ch1.sprout	twelve-holes	burst@300	Pangrove pops up out of one of its twelve holes	ok	
@@ -29,7 +30,9 @@ ch1.askWhy	gate-wins	bonk@1840	Wombolder charges the Coliseum gate and the gate 
 ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	From a dinosaur pack made of horse snorts; Cragmuff is a ram
 ch1.askWhy	planted-what	snore@1300	Terradon falls asleep right before the answer	ok	
 ch1.knockWon	gate-opens	keeperNote@300	The old pillar sings DO, and the gate opens	ok	
+ch1.knockWon	gate-opens	quake@1000	GRRRND: the gate grinds up, and the floor shakes	ok	
 ch1.goAway	alone	hum@200	The sick Hum in the arena where Cragmuff holds the mountain	ok	
+ch1.goAway	alone	quake@2350	The mountain shakes under the one holding it still	ok	
 ch1.goodWhile	quiet	sitDown@2150	Terradon sits down heavily beside Cragmuff; nobody says a word	unsure	Mostly a footstep in sand slowed to 0.72; may read as a step
 ch1.goodWhile	horns	cardTurn@300	Cragmuff turns over the children's get-well card	ok	
 ch1.goodWhile	never-me	hum@1000	Cragmuff lets go, and the Hum is still wrong	ok	
@@ -40,6 +43,7 @@ ch1.oneNight	in-tune	keeperNote@400	DO holds over the whole Vale, in tune	ok
 ch1.oneNight	in-tune	mm@1300	Acorn hums along out on the road	ok	
 ch1.oneNight	all-day-long	bonk@1260	Cragmuff and Pangrove trade a friendly blow at noon	off	Same stone-on-stone hit as the pillar; here horns meet a friend
 ch1.oneNight	slipped	hum@300	Bedtime: the Hum slips again and the mountain shakes	ok	
+ch1.oneNight	slipped	quakeBig@1300	The mountain shakes	ok	
 ch1.oneNight	royal-order	water@100	Sea water laps in a well dry for a hundred years *	ok	
 ch1.oneNight	note-back	keeperNote@1500	DO again as the first Keeper's light catches	ok	
 ch1.oneNight	down-the-well	mm@700	Acorn hums down the well once more, at night	ok	
@@ -285,7 +289,7 @@ c8.seed	seven-names	heldSol@2840	Prismell's note, SOL	ok
 c8.seed	seven-names	heldLa@3400	Lumiwick's note, LA	ok	
 c8.seed	seven-names	heldTi@3960	The Twins' note, TI, one step short	ok	
 c8.seed	seven-land	settle@400	Cragmuff setting down first of the seven Keepers	ok	
-c8.seed	was-kicking	rumble@700	The old mountain rumble: the newborn kicking	ok	
+c8.seed	was-kicking	quake@350	The old mountain rumble: the newborn kicking	ok	
 c8.shy	deep-breath	sevenHeld@0	Seven notes held, waiting for the eighth	ok	
 c8.shy	ting	crystalChime@1800	Halcyra's beak touching the newborn's antler, one clear note	ok	
 c8.bump	note	bonk@1950	The newborn's brow bumping yours, gently	off	Stone impact, slowed; CREDITS: Cragmuff's head on the Humming Pillar
