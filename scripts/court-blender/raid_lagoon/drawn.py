@@ -12,7 +12,8 @@ F = np.float32
 SQUASH = 0.65
 WIDE, DEEP = 1600.0, 900 / SQUASH
 # The nautilus: where it begins and ends from its middle, and how fast it opens.
-COIL = dict(first=13.0, last=345.0, opens=0.165)
+# It stays clear of the islands and the rings round them (104 px from each middle).
+COIL = dict(first=13.0, last=300.0, opens=0.165)
 LINE = 92        # how far from the walls the wavy line runs
 BORDER = 6, 32   # the band of pebbles; the tide comes up to px 36
 PEBBLE = 17.0    # from one to the next
