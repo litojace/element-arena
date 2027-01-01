@@ -15,6 +15,11 @@ import {
   inputsHash,
   PAINTED_DIR,
 } from "../../scripts/welcome-blender/inputs";
+import {
+  CREW_DIR,
+  crewDrawings,
+  drawingHashes,
+} from "../../scripts/welcome-crew/drawings";
 import { webpSize } from "./webp-size";
 
 const crew = SCENE.filter(
@@ -84,6 +89,37 @@ describe("the welcome deck's painted pictures", () => {
     for (const file of readdirSync(DECK_DIR).filter((f) => f.endsWith(".ts")))
       expect(readFileSync(DECK_DIR + file, "utf8"), file).not.toMatch(
         /getContext|createElement\("canvas"\)/,
+      );
+  });
+});
+
+// Drawn in the game as SVG images, the crew brought the Android emulator down
+// within a few launches; as painted pictures it stayed up (1 Jan 2027,
+// docs/welcome-deck.md, "The crew's pictures").
+describe("the crew's pictures", () => {
+  it("are of the drawings as they are now", () => {
+    const noted = JSON.parse(readFileSync(`${CREW_DIR}drawings.json`, "utf8"));
+    expect(
+      noted,
+      "a pose, a champion or its Sky Pirates skin changed: run npx tsx scripts/welcome-crew/paint.mts, look at the title, and commit painted/crew/",
+    ).toEqual(drawingHashes());
+  });
+  it("are one file each, at the size they were painted", () => {
+    const drawings = crewDrawings();
+    expect(readdirSync(CREW_DIR).sort()).toEqual(
+      [...drawings.map(({ id }) => `crew-${id}.webp`), "drawings.json"].sort(),
+    );
+    for (const { id, width, height } of drawings)
+      expect(webpSize(`${CREW_DIR}crew-${id}.webp`), id).toEqual({
+        width,
+        height,
+      });
+  });
+  it("are never drawn in the game", () => {
+    // What the page loads may take the poses' types, not the drawing itself.
+    for (const file of ["deck.ts", "crew.ts", "layout.ts", "figure-box.ts"])
+      expect(readFileSync(DECK_DIR + file, "utf8"), file).not.toMatch(
+        /import (?!type )[^;]*"\.\/(figure|marks|tools)"|data:image\/svg/,
       );
   });
 });
