@@ -58,10 +58,8 @@ import {
   yardPieces,
 } from "./raid-yard-pieces";
 import { keeperHolding } from "./story/keeper-phase";
-import {
-  drawStoryLantern,
-  nightOver,
-} from "./story/keepers/inkpurr-lantern-art";
+import { drawStoryLantern } from "./story/keepers/inkpurr-lantern-art";
+import { nightOver } from "./story/keepers/inkpurr-night";
 import {
   hidingLooks,
   meltingCopies,
@@ -357,7 +355,7 @@ function paintYard(
 
   // A story's own night covers the whole yard: on Low it is the only one, a
   // flat layer in place of this one's (docs/network-performance.md).
-  const own = low ? 1 - nightOver(g, clock) : 1;
+  const own = low ? 1 - nightOver(g) : 1;
   if (own > 0) {
     // Out lanterns leave a pool of dark where their light was.
     for (const l of lanterns)
