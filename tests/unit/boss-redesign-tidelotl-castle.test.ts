@@ -343,4 +343,19 @@ describe("the moat", () => {
           expect(out, `${name}${side} in view ${view.index}`).toBeLessThan(1);
         }
   });
+  it("is all that makes his feet follow the floor: a comic's crab stands level", () => {
+    const cue: LotlCue = { ...AT_REST, clock: 1, lavish: true },
+      pose = tidelotlPose(cue);
+    TIDELOTL_CASTLE.build.temper!.settle(pose, cue);
+    const legs = (wet: boolean) =>
+      tidelotlPlacements(pose, 1, 1, wet, false, "raid", TIDELOTL_CASTLE.build)
+        .placements.filter((p) =>
+          LEG_NAMES.some((n) => p.key === `${n}L` || p.key === `${n}R`),
+        )
+        .map((p) => ({ key: p.key, long: Math.abs(p.sy) }));
+    const [dry, afloat] = [legs(false), legs(true)];
+    expect(dry.length).toBeGreaterThan(1);
+    expect(dry.map((l) => l.key)).toEqual(afloat.map((l) => l.key));
+    expect(dry.some((l, i) => l.long < afloat[i].long - 0.02)).toBe(true);
+  });
 });

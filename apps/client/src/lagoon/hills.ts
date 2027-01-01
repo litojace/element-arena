@@ -68,7 +68,7 @@ export const HILLS: readonly Hill[] = [
         ],
         high: 25,
         sunny: 40,
-        shady: 24,
+        shady: 46,
       },
     ],
     wind: -0.5,
@@ -92,11 +92,11 @@ export const HILLS: readonly Hill[] = [
           [-62, 10],
           [-44, -12],
           [-24, -18],
-          [-8, -6],
+          [-4, -22],
         ],
         high: 23,
         sunny: 26,
-        shady: 22,
+        shady: 40,
       },
       {
         crest: [
@@ -107,7 +107,7 @@ export const HILLS: readonly Hill[] = [
         ],
         high: 27,
         sunny: 24,
-        shady: 24,
+        shady: 42,
       },
     ],
     wind: 0.35,
@@ -134,7 +134,7 @@ export const HILLS: readonly Hill[] = [
         ],
         high: 12,
         sunny: 30,
-        shady: 34,
+        shady: 44,
       },
     ],
     wind: -0.15,
@@ -163,7 +163,7 @@ export const HILLS: readonly Hill[] = [
         ],
         high: 24,
         sunny: 26,
-        shady: 20,
+        shady: 42,
       },
     ],
     wind: 0.7,
@@ -248,12 +248,15 @@ function duneAt(dune: Dune, x: number, y: number) {
     side = dx * py - dy * px;
   }
   const near = Math.sqrt(least);
-  const ends = between(0, 0.38, along) * (1 - between(0.62, 1, along)),
-    // Its crest is a wind-blown edge: round into the sun, sharp into shade.
+  // It runs out thin at both ends: lower, and its shaded flank narrower.
+  const ends = between(0, 0.45, along) * (1 - between(0.55, 1, along)),
+    shady = dune.shady * (0.65 + 0.35 * ends),
+    // A wind-blown edge: round into the sun; down the other side steepest just
+    // under the crest, easing out to nothing at its foot.
     flank =
       side < 0
         ? 1 - between(0, dune.sunny, near)
-        : Math.max(0, 1 - near / dune.shady) ** 1.6;
+        : Math.max(0, 1 - near / shady) ** 2;
   return dune.high * ends * flank;
 }
 /** How high the sand is over the floor at a point of the floor. */
@@ -279,6 +282,8 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
+/** The light left on a slope turned right away from the sun: never a pit. */
+const DARKEST = -0.38;
 const SUN = { x: -0.5, y: -0.5, up: 0.707 };
 /** Lets heights run into their neighbors along a row (1) or a column (n). */
 function settle(high: Float32Array, step: number) {
@@ -328,14 +333,18 @@ function sandPicture(hill: Hill, R: number, k: number) {
         Math.sin(v * 0.92 + Math.sin(u * 0.07 + 1) * 1.6) *
         between(8, 20, inland),
       grain = (((Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1) + 1) % 1;
-    const lit =
-      (-dx * SUN.x - dy * SUN.y + SUN.up) / long -
-      0.2 * shaded(i, j) +
-      0.03 * ripple +
-      0.05 * (grain - 0.5);
+    // A crest stands over the sand both up and down the sun's way.
+    const crest = h(i, j) - (h(i - 4, j - 4) + h(i + 4, j + 4)) / 2,
+      slope = (-dx * SUN.x - dy * SUN.y + SUN.up) / long,
+      lit =
+        slope -
+        0.1 * shaded(i, j) +
+        0.12 * Math.max(0, Math.min(1, crest)) +
+        (0.03 + 0.05 * Math.max(0, 0.6 - slope)) * ripple +
+        0.05 * (grain - 0.5);
     const dry =
       lit < 0.68
-        ? mix(SHADE, MID, Math.max(0, (lit - 0.12) / 0.56))
+        ? mix(SHADE, MID, Math.max(0, (lit - DARKEST) / (0.68 - DARKEST)))
         : mix(MID, LIGHT, Math.min(1, (lit - 0.68) / 0.26));
     return mix(mix(dry, WET, 0.5), dry, between(0, 7, inland));
   };

@@ -167,8 +167,12 @@ function layOut(
     gone = ruin === "dry" ? act.dried : act.fallen,
     before =
       gone >= 1 ? undefined : ruin === "dry" ? chapterOf(phase) : BEFORE[ruin],
-    /** How far it has sunk down on its legs, beaten or stranded. */
-    slumped = ruin === "dry" || ruin === "down" ? gone : 0,
+    /**
+     * How level its feet stand: 0 in its moat, which lies as the battle's floor
+     * does, 1 once it has slumped, beaten or stranded. Out of the water it is
+     * drawn from its own height (a comic, the briefing, a raid's results).
+     */
+    level = !wet ? 1 : ruin === "dry" || ruin === "down" ? gone : 0,
     under = Math.min(0, P.h - AT_REST + BOB),
     rise = Math.min(
       TIPTOE,
@@ -317,10 +321,10 @@ function layOut(
         `${name}_${v}`,
         mul(
           mul(on(onSide(LEGS[name].hip, side), rise + lift), spun(swing)),
-          // Its foot stays where it stands; slumped, its legs fold under it.
+          // Its foot stays where it stands.
           scaled(
             -signOf(side),
-            1 + (rise - lower * slumped) / (LEGS[name].hip.y + lower),
+            1 + (rise - lower * level) / (LEGS[name].hip.y + lower),
           ),
         ),
       );

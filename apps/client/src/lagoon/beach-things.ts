@@ -172,18 +172,11 @@ export function driftwood(c: Ctx, [x, y]: Pt, size: number, turn: number) {
   }
   c.restore();
 }
-/** What a child's bucket left: a little tower, and the ring of one that fell. */
+/** What a child's bucket left: a little tower. */
 export function bucketPrint(c: Ctx, [x, y]: Pt, size: number) {
   c.save();
   c.translate(x, y);
   c.scale(size, size);
-  c.strokeStyle = "rgba(122,80,40,0.55)";
-  c.lineWidth = 1.6;
-  c.beginPath();
-  c.ellipse(-22, 4, 8.5, 5.5, 0, 0, TAU);
-  c.stroke();
-  c.fillStyle = "rgba(122,80,40,0.2)";
-  c.fill();
   shade(c, 6, 1, 13, 5);
   const g = c.createLinearGradient(-9, 0, 9, 0);
   g.addColorStop(0, "#f6dfae");
