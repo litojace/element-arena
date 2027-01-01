@@ -18,7 +18,7 @@ import {
   scopeIds,
   svgBackdrop,
 } from "../fighter-art";
-import { setHudHidden } from "../hud-dom";
+import { setHudHidden, setHudText } from "../hud-dom";
 import { t } from "../i18n";
 import { menuIcon } from "../menu-icons";
 import { fullscreenLandscape } from "../orientation";
@@ -43,7 +43,9 @@ import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
 import { bindMatchEnd, renderMatchEnd } from "./match-end";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
-import { sayReady } from "./say-ready";
+import { othersNotReady, readyState } from "./kept-ready";
+import { pressReady, tellKeptReady } from "./press-ready";
+import { markReadyButton } from "../briefing-ready";
 import type { BattleHudDeps as Deps } from "../main";
 
 /*
@@ -222,7 +224,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // A kicker only where it says something (the mode, the round): the
       // game's own name over the countdown said nothing (owner, 20 Dec 2026).
       eyebrow = "",
-      reveal = false;
+      reveal = false,
+      // The ready button only keeps a tap for now (kept-ready.ts).
+      readyHeld = false;
     if (state.phase === "briefing") {
       // The Reveal (docs/hidden-picks.md, "The Reveal"): the picks were
       // hidden in the room, so each player's card starts face down (a "?"
@@ -352,6 +356,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // you see who you face before you can start. Lights up when the last
       // card lands (scheduleRevealEnd draws the Reveal again then).
       const flipping = !!flips && !loading;
+      readyHeld = loading || flipping;
       if (flipping && !decoding) scheduleRevealEnd(state.players.length);
       const readyCount = state.instructionsReady.length;
       // While loading, the bar's number and width are filled in place.
@@ -365,7 +370,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
           : flipping
             ? t("match.brief.revealing")
             : t("match.brief.loaded");
-      actions = `<div class="rv-foot">${loadBarMarkup(loading, status)}<button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
+      actions = `<div class="rv-foot">${loadBarMarkup(loading, status)}<button class="primary btn-primary" id="instructions-ready"></button></div>`;
     }
     if (state.phase === "countdown") {
       heading = LIVE_COUNTDOWN;
@@ -406,18 +411,39 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       panelKey,
     );
     if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
-    if (state.phase === "briefing") fillLoadBar(overlay, arenaProgress(state));
+    if (state.phase === "briefing") {
+      const ready = readyState(readyHeld);
+      fillLoadBar(
+        overlay,
+        arenaProgress(state),
+        ready !== "kept"
+          ? "match.loading"
+          : othersNotReady()
+            ? "match.brief.keptOthers"
+            : "match.brief.kept",
+      );
+      const button = $<HTMLButtonElement>("instructions-ready");
+      setHudText(
+        button,
+        ready === "kept" || ready === "sent"
+          ? t("match.brief.readyDone")
+          : t("match.brief.ready"),
+      );
+      markReadyButton(button, ready);
+      const held = readyHeld;
+      button.onclick = () => {
+        // Phones: go fullscreen and turn sideways where the browser allows it.
+        if (touch.enabled) void fullscreenLandscape();
+        pressReady(held);
+        renderBattle();
+      };
+    }
     fillLiveSeconds(
       overlay,
       state.phase === "paused" ? state.pauseRemaining : state.remaining,
     );
     if (state.phase === "countdown")
       fillLiveCountdown(overlay, state.remaining);
-    if (state.phase === "briefing")
-      $("instructions-ready").onclick = () => {
-        // Phones: go fullscreen and turn sideways where the browser allows it.
-        if (touch.enabled) void fullscreenLandscape();
-        void sayReady();
-      };
+    if (state.phase === "briefing") tellKeptReady(readyHeld);
   }
 }

@@ -24,7 +24,15 @@ export function standOnGround(rig: PlazaRig, pose: EmotePose, ground = 1) {
     tail = { x, y, rotation: pose.tail };
   // (Squashed about its feet, the line over its soles.)
   const floor = SOLES - pose.y / pose.sy;
-  layTail(tail, { id, suffix, dir: view, floor, turn: pose.tilt, stands });
+  layTail(tail, {
+    id,
+    suffix,
+    dir: view,
+    floor,
+    turn: pose.tilt,
+    stands,
+    seated: 0,
+  });
   pose.tail = tail.rotation;
   pose.tailUp = y - tail.y;
   pose.tailAside = tail.x - x;
