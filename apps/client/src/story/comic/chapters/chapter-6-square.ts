@@ -92,7 +92,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               until: 1700,
             },
           ],
-          cues: [{ at: 2600, cue: "cheer" }],
+          cues: [{ at: 300, cue: "fireCatch", cutAfter: 2200 }],
           bubbles: [
             {
               who: "cindrake",
@@ -184,12 +184,13 @@ export const CHAPTER_6_SQUARE: Comic = {
               front: true,
             },
           ],
+          // Zip, for as long as it runs.
           cues: [
             {
-              at: 2400,
+              at: 1700,
               cue: "stepStone",
               semitones: 4,
-              repeat: { times: 6, every: 120 },
+              repeat: { times: 6, every: 150 },
             },
           ],
           bubbles: [

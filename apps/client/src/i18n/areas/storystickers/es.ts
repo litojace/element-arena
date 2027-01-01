@@ -49,7 +49,7 @@ const lines: Lines<typeof storystickers> = {
     "Cuatro caras del cómic del capítulo 1, para el chat, los combates y la Plaza. El hmpf va de regalo",
   "storystickers.pack.stickers-c2": "Stickers de Marea Baja",
   "storystickers.pack.stickers-c2.text":
-    "Cuatro caras del cómic del capítulo 2, para el chat, los combates y la Plaza. Por orden real, más o menos",
+    "Cuatro caras del cómic del capítulo 2, para el chat, los combates y la Plaza. Por orden de la Corona, más o menos",
   "storystickers.pack.stickers-c3": "Stickers del Patio de Faroles",
   "storystickers.pack.stickers-c3.text":
     "Cuatro caras del cómic del capítulo 3, para el chat, los combates y la Plaza. Una de ellas no es adorable. Lo dijo ella",

@@ -17,7 +17,10 @@ import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
 import {
   ComicSoundscape,
   NOTE_LEAD_MS,
+  PLACE_LEVEL,
+  SOUND_LEAD_MS,
   UNDER_NOTE,
+  UNDER_SOUND,
   bedsOf,
   levelAt,
   quietStretches,
@@ -25,6 +28,7 @@ import {
 import { comicBeds } from "../../apps/client/src/story/comic/comic-recordings";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import { RUNG_DB } from "../../apps/client/src/story/comic/cues/rungs";
 import {
   CueTakes,
   cueRecordings,
@@ -36,6 +40,10 @@ import {
 } from "../../apps/client/src/story/comic/soundscapes";
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
 import LEVELS from "../../apps/client/src/story/comic/soundscapes/places.levels.json";
+import POP from "../../apps/client/src/story/comic/soundscapes/pop.levels.json";
+import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
+import { HEARD_MS } from "../../apps/client/src/story/comic/cues/heard-for";
+import { m4aSeconds } from "../../scripts/sounds/m4a-seconds";
 
 const PANELS = COMICS.flatMap((comic) =>
   comic.pages.flatMap((page) =>
@@ -56,6 +64,13 @@ const SHORT_LEVELS: Record<string, { phone: number }> = Object.assign(
     .map((f) => JSON.parse(readFileSync(`${FILES}/${f}`, "utf8"))),
 );
 const db = (gain: number) => 20 * Math.log10(gain);
+/** Every place as a comic plays it: measured at its beds' own level. */
+const IN_A_COMIC = Object.entries(LEVELS).map(([id, level]) => ({
+  id,
+  phoneMost: level.phoneMost + db(PLACE_LEVEL),
+  middleMost: level.middleMost + db(PLACE_LEVEL),
+  busy: level.busy,
+}));
 /** The cues that carry the plot. */
 const PLOT = ["hum", "sour", "mm", "keeperNote"] as const;
 
@@ -103,9 +118,13 @@ describe("where a comic's pages are heard", () => {
       PLACES[placeOf(panelOf(comic, page))!].beds.map((b) => b.bed);
     expect(beds("ch2.opening", "tidefin")).toContain("story-bed-surf");
     expect(beds("ch2.ending", "on-time")).toContain("story-bed-surf");
-    expect(beds("ch1.oneNight", "down-the-well")).not.toContain(
-      "story-bed-surf",
-    );
+    // (A lake, and a well, are not the sea.)
+    expect(beds("ch3.shadow", "mi")).toContain("story-bed-lap");
+    for (const [comic, page] of [
+      ["ch1.oneNight", "down-the-well"],
+      ["ch3.shadow", "mi"],
+    ])
+      expect(beds(comic, page)).not.toContain("story-bed-surf");
   });
   it("the tide's sound goes with it, and comes back when it does", () => {
     expect(silenceOf(panelOf("ch2.ending", "everybody-leaves"))).toBeDefined();
@@ -115,61 +134,103 @@ describe("where a comic's pages are heard", () => {
 });
 
 describe("the beds", () => {
-  it("each place has one or two, and nothing now and then", () => {
+  it("each place has two at most", () => {
     for (const [id, { beds, ...rest }] of Object.entries(PLACES)) {
-      expect([1, 2], id).toContain(beds.length);
+      expect(beds.length, id).toBeLessThanOrEqual(2);
       expect(new Set(beds.map((b) => b.bed)).size, id).toBe(beds.length);
       expect(Object.keys(rest), id).toEqual(["hour"]);
     }
   });
-  it("none is of animals: weather, water, a fire or people", () => {
+  it("none is of animals but the crickets: weather, water, a fire or people", () => {
     // (A new bed is added here once somebody has checked that no bird, frog
     // or insect is in the recording.)
     expect([...BED_IDS].sort()).toEqual([
+      "story-bed-crickets",
       "story-bed-crowd",
+      "story-bed-drips",
       "story-bed-hearth",
       "story-bed-lap",
       "story-bed-leaves",
       "story-bed-rain",
+      "story-bed-storm",
       "story-bed-surf",
+      "story-bed-trickle",
       "story-bed-wind",
     ]);
   });
-  it("nothing shrill goes on behind a page", () => {
-    // Over 3 kHz, where birds and insects were at -45 to -40: nothing there
-    // that is not 20 dB under the place itself.
-    for (const [id, level] of Object.entries(LEVELS)) {
-      expect(level.shrill, id).toBeLessThan(-60);
-      expect(level.phone - level.shrill, id).toBeGreaterThan(18);
+  it("crickets are few, late at night, among trees, with nothing under them", () => {
+    // (Owner, 31 Dec: "tiếng dế kêu ... nhỏ nhỏ trong background là hay được
+    // dùng cho đêm khuya mà khung cảnh có cây cối". Which of its pictures
+    // have trees is checked by eye: docs/audio/story-soundscapes.md.)
+    const heard = Object.entries(PLACES).filter(([, { beds }]) =>
+      beds.some((b) => b.bed === "story-bed-crickets"),
+    );
+    expect(heard.map(([id]) => id).sort()).toEqual([
+      "gardens-trees",
+      "vale-night",
+    ]);
+    for (const [id, { hour, beds }] of heard) {
+      expect(hour, id).toBe("night");
+      expect(beds, id).toHaveLength(1);
+      // 23 dB under the clear sound of a panel.
+      const { phoneMost } = IN_A_COMIC.find((l) => l.id === id)!;
+      expect(RUNG_DB.effect - phoneMost, id).toBeGreaterThan(20);
+    }
+  });
+  it("a far crow calls on one page, and nothing else with it", () => {
+    const crows = PANELS.filter(({ panel }) =>
+      panelCues(panel).some(([, cue]) => cue === "farCrow"),
+    );
+    expect(crows.map((c) => c.name)).toEqual([
+      "ch3.gardener stay-in-my-light/0",
+    ]);
+    expect(PLACES[placeOf(crows[0].panel)!].beds).toEqual([]);
+  });
+  it("nothing goes on and on: most of the time a place is silent", () => {
+    // (Owner, 31 Dec, of the wind, leaves and sea that never rested: "tiếng
+    // gì nữa ồ ồ á là tiếng gì, nó kiểu lấn át tiếng chính".) `busy` is the
+    // share of the time it is over -55 dBFS from 200 Hz to 2 kHz.
+    for (const { id, busy } of IN_A_COMIC)
+      expect(busy, id).toBeLessThanOrEqual(0.5);
+    // Wind and leaves: a gust of 2 to 4 s, and 8 s of rest or more.
+    for (const id of ["high-stone", "vale-day"])
+      expect(IN_A_COMIC.find((l) => l.id === id)!.busy, id).toBeLessThan(0.25);
+  });
+  it("its loudest moment is 15 dB under a bubble's pop, in the middle too", () => {
+    for (const { id, phoneMost, middleMost } of IN_A_COMIC) {
+      expect(POP.middleMost - middleMost, id).toBeGreaterThanOrEqual(15);
+      expect(POP.phoneMost - phoneMost, id).toBeGreaterThanOrEqual(14);
     }
   });
   it("a comic plays its places well under what happens on the page", () => {
     for (const id of Object.keys(PLACES) as (keyof typeof PLACES)[])
       bedsOf(id).forEach((bed, i) =>
-        expect(
-          db(bed.volume! / (PLACES[id].beds[i].volume ?? 1)),
-          id,
-        ).toBeLessThan(-9),
+        expect(bed.volume, id).toBeCloseTo(
+          (PLACES[id].beds[i].volume ?? 1) * PLACE_LEVEL,
+        ),
       );
   });
   it("each loops for 20 to 40 s, inside its file", () => {
     for (const id of BED_IDS) {
-      const { from, to } = SOUND_FILES[id].loop;
+      const {
+        loop: { from, to },
+        starts,
+      } = SOUND_FILES[id];
       expect(to - from, id).toBeGreaterThanOrEqual(20);
       expect(to - from, id).toBeLessThanOrEqual(40);
       expect(from, id).toBeGreaterThan(0);
-      expect(fileSeconds(id), id).toBeGreaterThan(to);
+      expect(m4aSeconds(id), id).toBeGreaterThan(to);
+      expect(starts.length, id).toBeGreaterThan(1);
+      for (const at of starts) expect(at, id).toBeLessThan(to);
     }
   });
-  it("every place is in range: heard on a phone, well under the game's songs", () => {
+  it("every place is measured, and heard on a phone if it sounds at all", () => {
     expect(Object.keys(LEVELS).sort()).toEqual(Object.keys(PLACES).sort());
-    for (const [id, level] of Object.entries(LEVELS)) {
-      expect(level.phone, id).toBeGreaterThan(-43.5);
-      expect(level.phone, id).toBeLessThan(-38.5);
-      // (The songs: -36.4 on average, -29 to -24 at their loudest;
-      // docs/music.md.)
-      expect(level.phoneMost, id).toBeLessThan(-31);
-      expect(level.peak, id).toBeLessThan(-15);
+    for (const [id, { beds }] of Object.entries(PLACES)) {
+      const { phoneMost, peak } = LEVELS[id as keyof typeof LEVELS];
+      if (beds.length) expect(phoneMost, id).toBeGreaterThan(-45);
+      else expect(phoneMost, id).toBeLessThan(-100);
+      expect(peak, id).toBeLessThan(-15);
     }
   });
   it("never more than five in one comic's memory", () => {
@@ -214,11 +275,43 @@ describe("the Hum stays clear", () => {
       );
   });
   it("each is 10 dB or more over any place at its loudest", () => {
-    const loudest = Math.max(...Object.values(LEVELS).map((l) => l.phoneMost));
+    const loudest = Math.max(...IN_A_COMIC.map((l) => l.phoneMost));
     for (const cue of PLOT) {
       const id = COMIC_CUES[cue].recording;
       const note = SHORT_LEVELS[id].phone + db(SOUND_FILES[id].gain);
       expect(note - (loudest + db(UNDER_NOTE)), cue).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe("a page's own sounds lead", () => {
+  it("the place is down under every pop, step and event, until it is over", () => {
+    for (const { name, panel } of PANELS) {
+      const stretches = quietStretches(panel);
+      for (const [at, cue, , tuning] of panelCues(panel)) {
+        const heard = Math.min(HEARD_MS[cue], stopsAfter(tuning));
+        for (const ms of [at - SOUND_LEAD_MS, at, at + heard - 1])
+          expect(levelAt(stretches, ms), `${name} ${cue}`).toBeLessThanOrEqual(
+            UNDER_SOUND,
+          );
+      }
+    }
+    // 6 to 9 dB.
+    expect(db(UNDER_SOUND)).toBeLessThan(-6);
+    expect(db(UNDER_SOUND)).toBeGreaterThan(-9);
+  });
+  it("a sound somebody stops is heard until its fade is over", () => {
+    expect(stopsAfter()).toBe(Infinity);
+    expect(stopsAfter({ cutAfter: 300 })).toBe(300);
+    expect(stopsAfter({ cutAfter: 700, fadeOut: 400 })).toBe(1100);
+  });
+
+  it("each cue is heard as long as its recording", () => {
+    // (Out of step? npx tsx scripts/sounds/cue-lengths.ts, as it says.)
+    for (const [cue, ms] of Object.entries(HEARD_MS)) {
+      const files = cueRecordings(cue as keyof typeof COMIC_CUES);
+      const longest = Math.max(...files.map(m4aSeconds)) * 1000;
+      expect(Math.abs(ms - longest), cue).toBeLessThanOrEqual(5);
     }
   });
 });
@@ -237,7 +330,7 @@ describe("a cue with several takes", () => {
       ([, cue]) => cue === "stepStone",
     );
     expect(steps.map(([at]) => at)).toEqual([
-      2400, 2520, 2640, 2760, 2880, 3000,
+      1700, 1850, 2000, 2150, 2300, 2450,
     ]);
   });
 });
@@ -273,6 +366,19 @@ describe("following the reader", () => {
     expect(asked.play[1][1]).toBeGreaterThanOrEqual(0.8);
     expect(asked.play[1][1]).toBeLessThanOrEqual(1.5);
   });
+  it("makes room for a sound at once, and comes back soon after", () => {
+    const panel = {
+      sound: { place: "shore-tide-in" },
+      backdrop: "-",
+      ms: 9000,
+    };
+    const s = scape();
+    s.play({ ...panel, cues: [{ at: 1000, cue: "bump" }] } as ComicPanel);
+    vi.advanceTimersByTime(1000 - SOUND_LEAD_MS);
+    expect(asked.level).toEqual([[UNDER_SOUND, 0.08]]);
+    vi.advanceTimersByTime(SOUND_LEAD_MS + HEARD_MS.bump);
+    expect(asked.level.at(-1)).toEqual([1, 0.6]);
+  });
   it("goes quiet for a written hush, and comes back on the next page", () => {
     const s = scape();
     s.play(at("ch1.goodWhile", "did-not-ask"));
@@ -289,6 +395,8 @@ describe("following the reader", () => {
     vi.advanceTimersByTime(2200);
     expect(asked.level.at(-1)![0]).toBeCloseTo(UNDER_NOTE);
     vi.advanceTimersByTime(200);
+    expect(asked.level.at(-1)![0]).toBe(UNDER_SOUND); // (a pop at 2400)
+    vi.advanceTimersByTime(3000);
     expect(asked.level.at(-1)![0]).toBe(1);
   });
   it("a tap that finishes a panel keeps a hush for good, drops one to come", () => {
@@ -313,15 +421,8 @@ describe("following the reader", () => {
     expect(released).toEqual(BED_IDS);
   });
   it("asks for all a comic's places need before it opens", () => {
-    const comic = comicById("ch2.ending")!;
-    expect(comicBeds(comic)).toContain("story-bed-surf");
-    expect(comicBeds(comic)).toContain("story-bed-lap");
+    const comic = comicById("ch6.square")!;
+    expect(comicBeds(comic)).toContain("story-bed-wind");
+    expect(comicBeds(comic)).toContain("story-bed-hearth");
   });
 });
-
-/** How long an .m4a says it is: its `mvhd` box, version 0. */
-function fileSeconds(id: SoundId) {
-  const bytes = readFileSync(`apps/client/src/sounds/${id}.m4a`);
-  const at = bytes.indexOf("mvhd") + 4;
-  return bytes.readUInt32BE(at + 16) / bytes.readUInt32BE(at + 12);
-}

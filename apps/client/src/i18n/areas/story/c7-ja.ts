@@ -32,12 +32,13 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.onYourNose": "鼻にくつ下がついてるよ。",
   "story.ch7.opening.theSky": "空、どうしちゃったの？",
   "story.ch7.opening.onEverything": "ここじゃ、何にでもくつ下がついてるのよ。",
-  "story.ch7.opening.notWeather": "あれはお天気じゃないの。FizzとCrackleよ。",
+  "story.ch7.opening.notWeather":
+    "あの嵐、お天気のせいじゃないのよ。FizzとCrackleのせい。",
   "story.ch7.opening.oneEndEach":
     "双子で、最後の音のキーパー。ひとつの音を、両はしから持ってるの。",
   "story.ch7.opening.arguing": "ひびきがずれてから、ずっとけんかしてるのよ。",
   "story.ch7.opening.settleThem":
-    "だれかが町の上のリングまで行って、仲直りさせてあげないとね。",
+    "誰かが町の上のリングまで行って、仲直りさせてあげないとね。",
   "story.ch7.opening.acrossTheRoof":
     "電車は止まってるから、車庫の屋根を通ってね。くつ下、なくさないように。",
   "story.ch7.opening.letGoBestie": "ちょっと！離してよ、親友！",
@@ -54,7 +55,7 @@ const lines: Lines<typeof storyC7> = {
     "わざとじゃないよ。嵐でしっぽに電気がたまって、離せないんだ。",
   "story.ch7.roof.whenTheyDo":
     "じゃあ、嵐がやめば離れる。嵐は、双子がけんかをやめればやむ。",
-  "story.ch7.roof.together": "しょうがない。いっしょに行こう。三人で。急いで！",
+  "story.ch7.roof.together": "しょうがない。一緒に行こう。三人で。急いで！",
   "story.ch7.roof.myFur": "毛が逆立ってる。いやな予感。",
   "story.ch7.roof.wakesEchoes":
     "電気の波だ！エコーが起きちゃう。手合わせのあとに残る、コピーたちだよ。",
@@ -109,7 +110,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.tram.twinsFirst": "…先に双子を助けよう。",
   "story.ch7.tram.lookATram": "あ、電車だ！",
   "story.ch7.tram.beingWeird":
-    "なんか変だよ、きみ。…まあいいや。先に双子だね。",
+    "なんか変だよ、きみ。…まあいいや。先に双子だね。電車は見とくよ。",
   "story.ch7.marks.title": "プラスとマイナス",
   "story.ch7.marks.endOfLine": "終点！磁石置き場をぬければ、リングはすぐそこ。",
   "story.ch7.marks.stuckTogether":
@@ -157,7 +158,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.yard.rightHere":
     "ここで待ってるよ。どうせ、しっぽから離れられないし。",
   "story.ch7.beat.title": "ひとつの拍",
-  "story.ch7.beat.movedTogether": "通れたのは、いっしょに動いたからだね。",
+  "story.ch7.beat.movedTogether": "通れたのは、一緒に動いたからだね。",
   "story.ch7.beat.twinsNeed": "双子に足りないのは、それなんだ。",
   "story.ch7.beat.notAWinner": "勝ち負けじゃなくて、ひとつの拍。",
   "story.ch7.beat.sameBeat":
@@ -183,7 +184,7 @@ const lines: Lines<typeof storyC7> = {
     "話してもだめだね。手合わせしよう。相手の音は、そうやって聞くんだ。",
   "story.ch7.ring.takeFizz": "Fizzはまかせた。Crackleはこっちで引き受ける。",
   "story.ch7.ring.illCount":
-    "じゃあ、拍を数えるよ！…ここからできるの、それだけだし。",
+    "じゃあ、数えるのはまかせて！…誰かが拍をとらないとね。",
   "story.ch7.answer.title": "次の音",
   "story.ch7.answer.heardYou": "…Crackle？聞こえたよ！ずれてなんかなかった！",
   "story.ch7.answer.neitherWereYou": "…Fizzも、ずれてなかった。",
@@ -215,7 +216,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.noteBack":
     "「シ」のキーパーが元の音に戻った。これで七つ。もう残りはない。",
   "story.ch7.lastNote.wasntIt":
-    "だれもが次の音を待っていた。でも、来たのはちがう音だった。",
+    "誰もが次の音を待っていた。でも、来たのはちがう音だった。",
   "story.ch7.lastNote.whatWasThat": "今の、何？！",
   "story.ch7.lastNote.thatsIt": "…あれだ。まちがった音。",
   "story.ch7.lastNote.shareASky":
@@ -253,7 +254,7 @@ const lines: Lines<typeof storyC7> = {
   "story.line.c7Count": "Voltkit：3、2、1、ビリッ！",
   "story.line.c7TooSoon":
     "Voltkit：早すぎ！このVoltkitが言うんだから、相当だよ！",
-  "story.line.c7Missed": "Coilemur：…次だよ。いっしょに。",
+  "story.line.c7Missed": "Coilemur：…次だよ。一緒に。",
   "story.line.c7Again": "Voltkit：ビリッ！もう一回！",
   "story.line.c7RingTogether": "双子の音がひとつになった。",
   "story.line.c7GroupHug": "Coilemur：電磁石！みんな、まとめてハグ！",

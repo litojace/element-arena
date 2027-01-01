@@ -27,6 +27,7 @@ const lines: Lines<typeof story> = {
   "story.comic.auto": "Tự chạy",
   "story.comic.back": "Lùi lại",
   "story.comic.next": "Tiếp",
+  "story.comic.earlier": "Trước đó, trong {chapter}",
   "story.comic.you": "Bạn",
 
   "story.title.ally": "Đồng đội",

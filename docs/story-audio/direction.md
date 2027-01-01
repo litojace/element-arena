@@ -1,4 +1,4 @@
-# The direction: no music, one sound a panel
+# The direction: no music, and what happens is heard
 
 **In one line:** the sounds matter more than music, so let each be heard.
 
@@ -19,39 +19,60 @@ The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
-What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down. One page is more, on the owner's word: Terradon's stone breaking off it ("The stone that breaks", below).
+Two sounds want the same second: the one that matters more stays, the other is deleted, not turned down.
+
+## What a picture shows happening
+
+The owner, 31 Dec, about 9:26 PM PT, of a stone that breaks: "lúc rùa rả đá xuống hiện ra có âm thanh rã đất đá nữa, đó ý t là chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra". This replaces "one sound a panel or none" from earlier that day.
+
+- **A thing that plainly happens is heard,** from its first frame to its last: a gate that rises for 2.6 s grinds for 2.6 s, four lamps come on with four clacks. Small moves stay silent, and so do the written silences.
+- **As like the real thing as can be,** from a real recording. Each rock knocks as it lands. Where there is no good one, the picture stays silent: a wrong sound is worse than none.
+- **At most two on a panel, one after the other,** unless the picture counts them itself (three pairs of glasses), or a note is given back.
+- **Tied to the motion:** `tests/unit/story-events.test.ts` reads when each thing happens from the panel's own data, and fails when its sound drifts away from it. What was found on every page, and what was done: [events.md](events.md). The recordings cut for it: `cues/moments.ts`.
+- **One page is more,** on the owner's word: Terradon's stone breaking off it ("The stone that breaks", below).
 
 ## The mix
 
-Loudest 50 ms in a phone's range at the default sliders; a place's is its median:
+Loudest 50 ms in a phone's range at the default sliders; a place's too:
 
 | Sound                  | Level                  | What the place behind does |
 | ---------------------- | ---------------------- | -------------------------- |
-| The one big hit        | −29 dB                 | Goes on                    |
+| The one big hit        | −29 dB                 | Down 8 dB                  |
 | A Keeper's note        | −30 dB                 | Down 24 dB                 |
 | The Hum, the sour note | The owner's, about −42 | Down 24 dB                 |
 | The "mm"               | The owner's, about −49 | Down 24 dB                 |
-| The ground underfoot   | −32 dB                 | Goes on                    |
-| An effect              | −34 dB                 | Goes on                    |
-| What goes on and on    | −40 dB                 | Goes on                    |
-| A bubble's pop         | −28 dB, for 0.04 s     | Goes on                    |
-| A place                | −53 to −49 dB          |                            |
+| The ground underfoot   | −32 dB                 | Down 8 dB                  |
+| An effect              | −34 dB                 | Down 8 dB                  |
+| What goes on and on    | −40 dB                 | Down 8 dB                  |
+| A bubble's pop         | −26 dB, for 0.04 s     | Down 8 dB                  |
+| A place                | −49 to −41 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
-- **A place** is 10 dB under the level the owner approved on 27 Dec, holds no animal and has nothing above 3 kHz ("The place behind a page", below).
+- **A place** holds no animal but the crickets, and is silent most of the time ("The place behind a page", below). Its level is one number, `PLACE_LEVEL` in `comic-soundscape.ts`.
 
 ## The place behind a page
 
 The owner, 31 Dec: "Sao tiếng gì giống chim kêu ở background vậy. Ồn và nhức đầu". It was the meadow's birds by day and the insects by night, which went on under every line.
 
-- **No animal behind a page.** One is heard only where the picture shows it making the sound.
-- **Quiet, and nothing shrill:** wind, leaves, water, rain, a fire or people, 6 dB lower than before, with nothing left above 3 kHz. `tests/unit/story-soundscapes.test.ts` holds both.
+Then, about 9:11 PM PT: "nếu ko làm nhạc nền cho truyện, thì làm nhẹ nhàng âm thanh thiên nhiên khung cảnh xung quanh mô phỏng đi ... nếu ở tập có biển thì có tiếng sóng ào ạt nhỏ ở background cho sống động".
+
+The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh truyện nó còn cái tiếng gì nữa ồ ồ á là tiếng gì, nó kiểu lấn át tiếng chính". It was the wind, the leaves and the surf, which never rested, with their tops cut off: what was left from 200 Hz to 1 kHz was a roar.
+
+- **Nothing runs on under a page.** One soft wave comes, hisses and leaves; a gust or a rustle of 2 to 4 s, then 8 s of rest or more; drops of rain; the fire's crackles; a fountain's trickle. Where the picture shows nothing that sounds, nothing is heard.
+- **With its air, without its roar:** cut below 450 to 600 Hz, not muffled from above.
+- **The page's own sounds lead.** At its loudest a place is 15 dB under a bubble's pop, from 200 Hz to 2 kHz too, and goes down 8 dB more under every pop, step and event (80 ms down, 600 ms back).
+- **No animal goes on and on:** crickets late at night among trees, a few chirps and a rest, 23 dB under a clear sound, with nothing under them; a bird or a crow two or three times on an eerie page.
+- **No giggles, and no small voice made higher than it was:** they sound eerie (the owner, 31 Dec: "cười ghê quá"). Lumiwick's laugh, a boss's, stays.
+- `tests/unit/story-soundscapes.test.ts` holds all of it.
 
 ## The bubbles' pop
 
-The owner, 31 Dec: "Có tiếng bong bóng nhưng rõ hơn xíu", then of a clip 3.5 dB louder "Cần rõ hơn nữa", and of three levels "Chọn mức 3".
+**A tok on wood** (the owner, 1 Jan, of six sounds of different kinds: "Tiếng bong bóng: Chọn số 2"), at the level they chose on 31 Dec ("Chọn mức 3").
 
-- **Why louder was not enough:** the recorded plop is over in 2 ms, too short to hear well at any level. The one they chose has a round bubble of our own under it, which lasts 36 ms (`scripts/sounds/bubble_pop.py`).
+- **Dry and short:** heard for 60 ms, gone in 120, most of it from 300 Hz to 1 kHz, nothing shrill and no thump. It is no note, so it is never taken for a Keeper's (`scripts/sounds/cut-story-sounds.py`).
+- **Three takes,** a little apart in pitch and as loud as each other, never the same one twice running.
+- **Never a rattle:** two on a panel are at least 1 s apart. After a knock on the same wood it waits, or it would be one knock more.
+- **Not the button's tick:** that one is half as long (32 ms), lower, about 4 dB softer, and always first.
 - **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
 - **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
 

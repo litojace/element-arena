@@ -16,14 +16,14 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.before.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch3.before.count":
-    "今は、ずれている。二人は元の音に戻った。残りは五人。",
+    "その歌が今、ずれている。元の音に戻ったのは二人。残りは五人。",
   "story.ch3.previously":
     "前回：潮が帰ってきた。古いメモには、昔、庭師が「ひびき」を直したとあった。",
   "story.ch3.before.rowed":
     "向こう岸のガーデンが暗くなった。庭師を探しに、舟をこぎ出した。",
   "story.ch3.opening.place":
     "インク壺ガーデン。灯りは全部消えている。そして、猫が多すぎる。",
-  "story.ch3.opening.wait": "庭師探しは任せた。ボートで待ってるね。",
+  "story.ch3.opening.wait": "庭師探しは任せた。舟で待ってるね。",
   "story.ch3.row.okay":
     "わかった。きみのほうがこわい。わたし、Duskveil。よろしくね。",
   "story.ch3.row.oneCat":
@@ -41,11 +41,11 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.hedges":
     "庭師は庭師だよ！生け垣を刈るの。だいたい、猫の形に。",
   "story.ch3.gardener.wheelbarrow":
-    "ひびきを直す？手押し車も直せないのに。それ、年寄りの庭師のほうだね。",
+    "ひびきを直す？手押し車も直せないのに。それ、昔からいる庭師のほうだね。",
   "story.ch3.gardener.forgets":
-    "年寄りの庭師は、何か植えては、どこに植えたか忘れちゃうんだよ。",
+    "あの庭師は、何か植えては、どこに植えたか忘れちゃうんだよ。",
   "story.ch3.gardener.favorite":
-    "この猫たちは、Inkpurrのため。もう、どれがお気に入りかもわからないみたい。",
+    "この猫たちは、Inkpurrのため。どれがお気に入りか、もうわからないみたい。",
   "story.ch3.gardener.meAgain": "ふう、元の自分だ。",
   "story.ch3.gardener.oneInTheMaze":
     "庭師を探してるの？迷路にひとりいるよ。行こう！",
@@ -60,7 +60,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.lostOnes":
     "自分が見るためじゃないの。迷子が、ここを見つけられるように灯すの。",
   "story.ch3.wick.huh": "…そっか。",
-  "story.ch3.teahouse.nope": "だめ。みんな、にやにやしてる。ひとり残らず。",
+  "story.ch3.teahouse.nope": "だめ。みんな、にやにやしてる。一匹残らず。",
   "story.ch3.teahouse.owl":
     "何でも知ってるフクロウがいるよ。教えてはくれないけど。",
   "story.ch3.teahouse.ask":
@@ -73,7 +73,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "静かでいいね。じゃあ、ヒントをひとつ。灯りを持って、影のある子を探して。",
   "story.ch3.workshop.yours": "あれ、きみの影？ここに忘れてったよ。",
   "story.ch3.workshop.wantsATussle":
-    "手合わせしたいって。まあ、そうだよね。きみなんだから。",
+    "友だち連れで、手合わせに来たって。さすが、きみの影だね。",
   "story.ch3.workshop.backOn":
     "はい、元どおり。…ちょっと曲がってる。似合ってるよ。",
   "story.ch3.roof.properly":
@@ -106,7 +106,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.didYouFind": "…庭師は見つかった？",
   "story.ch3.boat.aGardener":
     "庭師はいた。「あの」庭師じゃなかったけど。猫はとってもよかったよ。",
-  "story.ch3.boat.keepLooking": "じゃあ、探しつづけよう。ボートは任せて。",
+  "story.ch3.boat.keepLooking": "じゃあ、探しつづけよう。舟は任せて。",
   "story.ch3.yawn.thereYouAre": "…ああ。そこにいたんだね。",
   "story.ch3.kicker": "第3章",
   "story.ch3.title": "影があるのは、一匹だけ",
@@ -118,10 +118,11 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.opening.boo": "ばあっ！",
   "story.ch3.opening.terrifying": "こわすぎ。",
   "story.ch3.opening.aww": "かわいい〜。",
-  "story.ch3.opening.notAww": "かわいくない！闇にひそむアレなんだから！",
+  "story.ch3.opening.notAww":
+    "かわいくない！わたしは、闇にひそむ者なんだから！",
   "story.ch3.opening.beingNice": "ほんとに？…気をつかってるでしょ。",
   "story.ch3.opening.tussle":
-    "手合わせしよう。こわいってどういうことか、見せてあげる。",
+    "手合わせしよう。本当のこわさってものを、見せてあげる。",
   "story.ch3.row.title": "ドアちがい",
   "story.ch3.row.moved":
     "分身が全部動かしちゃった。みんな、自分の家のドアが見つからないの。",
@@ -147,8 +148,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.workshop.goodSide":
     "失礼しちゃうよね。きみより、かっこよく決まってる。",
   "story.ch3.roof.title": "迷子のほう",
-  "story.ch3.roof.never": "誰もこわがってくれたことないの。一度も。",
-  "story.ch3.roof.lost": "闇にひそむアレになりたかった。迷子じゃなくて。",
+  "story.ch3.roof.never": "こわがってもらえたこと、ないの。一度も。",
+  "story.ch3.roof.lost": "闇にひそむ者になりたかった。迷子じゃなくて。",
   "story.ch3.roof.foundMe": "きみの灯りが、先に見つけてくれたんだよ。",
   "story.ch3.roof.bitScary": "ちょっとこわかったよ。",
   "story.ch3.roof.oh": "…あ。",
@@ -201,7 +202,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.twin.duskveil": "ばあ。…あ、わたしだ。",
   "story.ch3.twin.shadopus": "腕が8本、16本。目撃者はゼロ。",
   "story.rule.random.c3": "分身たちがキャラを選ぶよ。毎ラウンド交代！",
-  "story.rule.noUltimate.c3": "茶屋のルール：必殺技は禁止。しーっ！",
+  "story.rule.noUltimate.c3": "茶屋のルール：必殺技はなし。しーっ！",
   "story.line.c3LanternUp": "Duskveil：ランタン、吊るしたよ。影を探して。",
   "story.line.c3Gone": "Shadopus：見えた？はい、消えた。",
   "story.line.c3WhichOne": "Inkpurr：どれが—",
@@ -220,7 +221,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s1": "Wickが灯りをともす間、窓を守ろう。",
   "story.why.c3-t4": "屋根にエコーが！倒したら、笑っていない猫を探そう。",
   "story.why.c3-t5":
-    "うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は禁止。",
+    "うるさいエコーがふたり。静かな茶屋がひとつ。必殺技は、なしで。",
   "story.why.c3-s2": "影を忘れてきちゃった。取り戻しに行こう。",
   "story.why.c3-t7":
     "エコーがランタン広場の門をふさいでる。明るいマスに立とう。",

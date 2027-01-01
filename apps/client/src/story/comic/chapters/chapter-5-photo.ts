@@ -98,7 +98,11 @@ const taDaa: ComicPanel = {
     ms: 1500,
   },
   shake: { at: 620, strength: "light" },
-  cues: [{ at: 700, cue: "crowdGasp" }],
+  // Halcyra lands, and the stand gasps.
+  cues: [
+    { at: 620, cue: "touchDown" },
+    { at: 700, cue: "crowdGasp" },
+  ],
   actors: [
     {
       ...HALCYRA,
