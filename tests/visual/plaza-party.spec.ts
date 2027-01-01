@@ -28,13 +28,19 @@ const label = (s: Size) =>
 const BY_FOUNTAIN = { x: 1350, y: 1030 };
 /** The test account's id (harness/accounts). */
 const ME = "11111111-1111-4111-8111-111111111111";
-const member = (n: number, name: string, character: string, here = true) => ({
+const member = (
+  n: number,
+  name: string,
+  character: string,
+  avatar: string,
+  here = true,
+) => ({
   id: n ? `22222222-2222-4222-8222-22222222222${n}` : ME,
   name,
   character,
   skin: null,
   look: {},
-  avatar: character,
+  avatar: `ea-avatar-${avatar}`,
   ...(here ? { plaza: true } : {}),
 });
 /** Your party of three: Miko beside you, Bo still in the Lobby. */
@@ -42,9 +48,9 @@ const PARTY = {
   code: "ABC234",
   leader: ME,
   members: [
-    member(0, "tester", "voltkit"),
-    member(1, "Miko", "lumoth"),
-    member(2, "Bo", "tidefin", false),
+    member(0, "tester", "voltkit", "053"),
+    member(1, "Miko", "auralynx", "056"),
+    member(2, "Bo", "tidefin", "055", false),
   ],
   room: null,
   invites: [],
@@ -80,13 +86,13 @@ for (const size of SIZES)
       hasTouch: size.width < 1300,
       deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
     });
-    test("the party's bar and the keys' choice", async ({ page }) => {
+    test("the party's bar and the keys' choice", async ({ page }, info) => {
       const errors = await opened(page, size);
       const invite = page.locator("#plaza-party-invite"),
         bar = page.locator("#plaza-party-bar");
       await expect(invite).toBeVisible();
       await expect(bar).toBeHidden();
-      await snap(page, `plaza-party-none-${label(size)}`);
+      await snap(page, info, `plaza-party-none-${label(size)}`);
 
       await party(page, PARTY);
       await expect(bar).toBeVisible();
@@ -95,12 +101,12 @@ for (const size of SIZES)
         page.locator("#plaza-party-chip-faces .is-elsewhere"),
       ).toHaveCount(1);
       await settle(page);
-      await snap(page, `plaza-party-chip-${label(size)}`);
+      await snap(page, info, `plaza-party-chip-${label(size)}`);
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
 
       await page.locator("#plaza-party-chip").click();
       await settle(page);
-      await snap(page, `plaza-party-open-${label(size)}`);
+      await snap(page, info, `plaza-party-open-${label(size)}`);
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await page.keyboard.press("Escape");
       await expect(bar).not.toHaveClass(/is-open/);
@@ -109,7 +115,7 @@ for (const size of SIZES)
       await expect(page.locator(".pz-notes")).toBeVisible();
       await page.waitForTimeout(900);
       await settle(page);
-      await snap(page, `plaza-party-keys-${label(size)}`);
+      await snap(page, info, `plaza-party-keys-${label(size)}`);
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       const choice = (who: string) =>
         page.locator(`.pz-hearers [data-ui-hearers="${who}"]`);
@@ -124,7 +130,7 @@ for (const size of SIZES)
       await expect
         .poll(() => page.evaluate(() => (window as any).__notesFor))
         .toBe("plaza");
-      await snap(page, `plaza-party-keys-plaza-${label(size)}`);
+      await snap(page, info, `plaza-party-keys-plaza-${label(size)}`);
       expect(errors).toEqual([]);
     });
   });

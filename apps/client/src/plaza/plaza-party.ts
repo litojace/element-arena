@@ -47,15 +47,17 @@ export function plazaParty(o: {
   };
   // The server took you to another copy of the Plaza, where your party is.
   const onMoved = () => o.toast(t("plaza.party.moved"));
-  let host: Element | undefined;
+  const parts = () =>
+    ["plaza-party-bar", "plaza-party-invite"].flatMap(
+      (id) => document.getElementById(id) ?? [],
+    );
   return {
+    /** Before the rest of the HUD: on a phone the open ticket takes the
+     * event's place in the row (plaza-party.css). */
     mount(hud: Element) {
-      host = document.createElement("div");
-      host.className = "pz-party";
-      host.innerHTML = MARKUP();
-      hud.append(host);
+      hud.insertAdjacentHTML("afterbegin", MARKUP());
       bar = partyBar("plaza");
-      host.addEventListener("click", onClick);
+      for (const part of parts()) part.addEventListener("click", onClick);
       addEventListener("keydown", onKey, true);
       o.socket.on("plaza-moved", onMoved);
       draw();
@@ -70,7 +72,7 @@ export function plazaParty(o: {
       bar = undefined;
       removeEventListener("keydown", onKey, true);
       o.socket.off("plaza-moved", onMoved);
-      host?.remove();
+      for (const part of parts()) part.remove();
     },
   };
 }

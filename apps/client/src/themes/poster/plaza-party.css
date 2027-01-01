@@ -3,26 +3,29 @@
    the player card on a computer and a tablet; on a phone Today has that
    corner (plaza/plaza.css), so right beside it, above the walk stick's half
    of the screen. */
-:root[data-ui="poster"] .plaza-layer .pz-party {
-  --party-x: var(--hud-x-l);
+:root[data-ui="poster"] .plaza-layer :is(.lobby-party-bar, .pz-party-invite) {
   position: absolute;
-  left: var(--party-x);
+  left: var(--party-x, var(--hud-x-l));
   top: var(--hud-row2);
   z-index: 4;
 }
-:root[data-ui="poster"] .plaza-layer.phone .pz-party {
+:root[data-ui="poster"] .plaza-layer.phone {
   /* Today's button: at least 52 px, as wide as its word. */
   --party-x: calc(var(--hud-x-l) + 62px);
 }
 :root[data-ui="poster"] .plaza-layer .lobby-party-bar {
-  position: relative;
-  inset: auto;
   transform: none;
-  width: max-content;
   height: 48px;
 }
 :root[data-ui="poster"] .plaza-layer.phone .lobby-party-bar {
   height: 44px;
+}
+/* Unfolded it reaches into the event's place: a moment's work. */
+:root[data-ui="poster"]
+  .plaza-layer.phone
+  .lobby-party-bar.is-open
+  ~ :is(.pz-event, .pz-timer, .pz-banner) {
+  visibility: hidden;
 }
 /* A small chip on a phone: the row's middle is the event's. */
 :root[data-ui="poster"] .plaza-layer.phone .lobby-party-chip {
@@ -59,8 +62,8 @@
   display: none;
 }
 :root[data-ui="poster"] .plaza-layer .pz-party-invite > svg {
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   filter: var(--bare-icon-edge);
 }
 :root[data-ui="poster"] .plaza-layer .pz-party-invite > small {

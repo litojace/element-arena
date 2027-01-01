@@ -224,8 +224,9 @@
   .lobby-party-faces {
   display: none;
 }
-/* On the Plaza's bar, a member who isn't there: their face waits, dim. (The
-   Party sheet says it in words.) */
+/* On the Plaza's bar, a member who isn't there: their face waits, gray and
+   dim, but solid, since the faces overlap. (The Party sheet says it in
+   words.) */
 :root[data-ui="poster"] .plaza-layer .lobby-party-face.is-elsewhere {
-  opacity: 0.45;
+  filter: grayscale(1) brightness(0.5);
 }
