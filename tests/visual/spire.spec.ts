@@ -570,7 +570,10 @@ test("the elite floor and the results", async ({ browser }, info) => {
       w.__push();
     });
     await expect(page.locator(`${GUIDE} .spire-waves li`)).toHaveCount(2);
-    await expect(page.locator("#raid-instructions")).toBeEnabled();
+    await expect(page.locator("#raid-instructions")).toHaveAttribute(
+      "data-ready-state",
+      "ready",
+    );
     await snap(page, info, "spire-briefing-phone");
     expect(errors).toEqual([]);
   } finally {
@@ -647,7 +650,10 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
     await expect(brief.locator(".spire-briefing-timer")).toHaveText(
       /^\d+ seconds?$/,
     );
-    await expect(page.locator("#raid-instructions")).toBeEnabled();
+    await expect(page.locator("#raid-instructions")).toHaveAttribute(
+      "data-ready-state",
+      "ready",
+    );
     expect(await layoutProblems(page, { phone: false })).toEqual([]);
     await snap(page, info, "spire-boss-briefing-desktop");
     await page.setViewportSize({ width: 844, height: 390 });
