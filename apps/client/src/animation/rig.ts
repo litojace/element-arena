@@ -33,6 +33,7 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
+import { FAR_SOLE, layTail, SOLES } from "./on-ground";
 import { AuralynxFloat } from "./auralynx-float";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
@@ -1792,6 +1793,18 @@ export class FighterRig {
             legOf(this.character),
           ),
         );
+    if (!floats) {
+      const stands = state === "defeat" ? stillAloft(t) : 1;
+      if (dir === "left" || dir === "right") legL.y -= FAR_SOLE * stands;
+      layTail(tail, {
+        id: this.character,
+        dir,
+        // (Squashed about its feet, the line over its soles.)
+        floor: SOLES - offsetY / sy,
+        turn: this.root.rotation,
+        stands,
+      });
+    }
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch

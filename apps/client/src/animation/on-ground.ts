@@ -1,0 +1,119 @@
+/**
+ * How a champion's feet and tail meet the floor it stands on, which is seen
+ * from above (docs/figures-on-ground.md): from the side its far sole ends a
+ * little higher in the picture than its near one, and its tail comes down
+ * between the two. The last thing a pose does, whatever moved the body.
+ */
+import type { CharacterId } from "@arena/shared";
+import type { Facing } from "./controller";
+import { UNDERSIDES } from "./tail-undersides.data";
+
+type Point = readonly [x: number, y: number];
+/** Look → view → the points of its tail's outline that can be its lowest, rig
+ *  units from its joint, as the drawing faces. */
+export type Undersides = Record<
+  string,
+  Partial<Record<Facing, readonly Point[]>>
+>;
+
+/** Where the soles are under a standing body's middle (rig units). */
+export const SOLES = 23.5;
+/** How much higher the far sole ends, from the side (rig units). */
+export const FAR_SOLE = 2;
+/** How far over the near sole's line a tail lies. It grows behind the body: in
+ *  front view it is further off than the feet, from behind nearer to us, and
+ *  there level with them (never under: owner, 31 Dec). */
+const TAIL_LINE: Record<Facing, number> = {
+  left: FAR_SOLE / 2,
+  right: FAR_SOLE / 2,
+  down: FAR_SOLE / 2,
+  up: 0.2,
+};
+/** Those whose tail lies on the floor. Any other's is held up, and is only
+ *  kept from going under. */
+const LIES: ReadonlySet<CharacterId> = new Set<CharacterId>([
+  "voltkit",
+  "cindrake",
+  "tidefin",
+  "terradon",
+  "coilemur",
+  "pyranda",
+  "pangrove",
+]);
+/** It comes down to the floor by turning on its joint, so that stays on the
+ *  body, and then with its joint, which the body hides: how far at most
+ *  (radians, rig units). From behind the joint is in sight: it stays. */
+const COMES_DOWN = {
+  seen: { turns: 0.12, slides: 0 },
+  hidden: { turns: 0.2, slides: 1 },
+} as const;
+
+/** A body's place over its floor. */
+export interface Stance {
+  id: CharacterId;
+  dir: Facing;
+  /** Where the floor is under its middle, in its own units, and its turn. */
+  floor: number;
+  turn: number;
+  /** How much its ground counts: 0 for one in the air or fallen over. */
+  stands: number;
+}
+interface Picture {
+  x: number;
+  y: number;
+  rotation: number;
+  flipX: boolean;
+}
+
+/** The point of a tail that is lowest, turned by `turn`: how low under its
+ *  joint, and how much lower a turn of 1 more would have it. */
+function lowest(points: readonly Point[], turn: number) {
+  const sin = Math.sin(turn),
+    cos = Math.cos(turn);
+  let low = -Infinity,
+    turns = 0;
+  for (const [x, y] of points) {
+    const at = x * sin + y * cos;
+    if (at > low) [low, turns] = [at, x * cos - y * sin];
+  }
+  return { low, turns };
+}
+/** A point nearer its joint than this (rig units) hardly comes lower by a
+ *  turn: it turns on until one further out does. */
+const LEVER = 4;
+/** How far to turn a tail from `turn` to have it reach `wanted` under its
+ *  joint: as far as it goes. */
+function reach(
+  points: readonly Point[],
+  turn: number,
+  wanted: number,
+  most: number,
+) {
+  const side = points.reduce((sum, [x]) => sum + x, 0) < 0 ? -1 : 1;
+  let by = 0;
+  for (let i = 0; i < 4; i++) {
+    const { low, turns } = lowest(points, turn + by);
+    by += ((wanted - low) * side) / Math.max(LEVER, turns * side);
+    by = Math.max(-most, Math.min(most, by));
+  }
+  return by;
+}
+
+/** Sets a tail on the floor, or keeps it from going under. */
+export function layTail(tail: Picture, stance: Stance) {
+  const { id, dir, floor, turn, stands } = stance,
+    points = UNDERSIDES[id]?.[dir === "right" ? "left" : dir];
+  if (!points || !stands) return;
+  // As the drawing faces: turned over, a turn goes the other way.
+  const way = tail.flipX ? -1 : 1,
+    line = floor - TAIL_LINE[dir],
+    joint = tail.x * Math.sin(turn) + tail.y * Math.cos(turn),
+    lies = LIES.has(id),
+    most = COMES_DOWN[dir === "up" ? "seen" : "hidden"];
+  let to = tail.rotation * way;
+  // Its own sway goes on, about the turn that has it on the floor.
+  if (lies) to += reach(points, turn * way, line - joint, most.turns) * stands;
+  tail.rotation = to * way;
+  const over = line - joint - lowest(points, to + turn * way).low;
+  tail.y += Math.min(lies ? most.slides : 0, over) * stands;
+}
