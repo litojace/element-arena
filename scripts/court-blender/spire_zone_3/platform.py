@@ -13,7 +13,7 @@ from spire.weather import damp, mossy
 from .palette import P
 
 DEEP = "#141a34", "#1f2846"
-WET, MOSS = "#2c333e", "#56694f"
+WET, MOSS = "#2c333e", "#3f5650"
 # Ginkgo leaves: x, y, px across, which way they lie (of a turn), how old.
 LEAVES = (
     (104, 96, 15, 0.12, 0.2), (128, 116, 11, 0.64, 0.7), (1492, 104, 14, 0.35, 0.4), (1466, 90, 10, 0.86, 0.9),
@@ -39,10 +39,8 @@ def leaves(x, y, colour):
     return colour
 
 
-
-
 def yard(x, y, colour):
-    return leaves(x, y, lamplight(P, x, y, mossy(x, y, damp(x, y, colour, WET), MOSS), strong=1.6, inward=60, reach=124, hung=HUNG))
+    return leaves(x, y, lamplight(P, x, y, mossy(x, y, damp(x, y, colour, WET), MOSS, 0.20), strong=1.6, inward=60, reach=124, hung=HUNG))
 
 
 FLOOR = Floor(P, light=((110, 200, 360, 560, 700, 960), (0.70, 0.65, 0.68, 0.70, 0.70, 0.67)), inlay=yard, joint=0.96)

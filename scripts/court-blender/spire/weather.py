@@ -16,8 +16,9 @@ def damp(x, y, colour, wet_stone):
     return mix(colour, rgb(wet_stone), 0.34 * wet * smooth(1, 16, rim + 26 * (noise(x, y, 46, 46, 3) - 0.5)))
 
 
-def mossy(x, y, colour, moss):
-    """Moss along the big slabs outside the border, thickest at the corners."""
+def mossy(x, y, colour, moss, strong=0.30):
+    """Moss along the big slabs outside the border, thickest at the corners. Under
+    warm lamps a strong one turns to yellow blots."""
     corner = np.hypot(800 - np.abs(x - 800), (450 - np.abs(y - 450)) / SQUASH)
     much = smooth(470, 90, corner) * smooth(6, -8, to_border(x, y)) * smooth(20, 30, edge_of(x, y))
-    return mix(colour, rgb(moss), 0.30 * much * smooth(0.54, 0.68, noise(x, y, 34, 47, 4)))
+    return mix(colour, rgb(moss), strong * much * smooth(0.54, 0.68, noise(x, y, 34, 47, 4)))

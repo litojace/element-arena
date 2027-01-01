@@ -14,6 +14,7 @@ import type { SpireCourtView } from "../spire-court-rig";
 import type { SpirePiece } from "../spire-court-art";
 import { MODELED_SPIRE_RECT } from "../spire-court-frame";
 import { spireModelId } from "./model-ids";
+import type { SkyLamp } from "./modeled-lamps";
 import {
   PIECE_DENSITY,
   coverPieces,
@@ -54,6 +55,8 @@ export interface ModeledZone extends ModeledPieces {
     /** How many of them glint from the first floor on: for a zone that is
      * night all the way up. None by default. */
     starsAtFirst?: number;
+    /** Lanterns and lit windows, which the dusk would put out. */
+    lamps?: readonly SkyLamp[];
   };
 }
 
@@ -131,6 +134,18 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
       lights: [
         [196, 184, 214],
         [84, 84, 128],
+      ],
+      // The lanterns on their posts; the two halls' windows and lanterns; the
+      // pagoda's highest windows.
+      lamps: [
+        ...[98, 420, 1180, 1502].map((x) => ({ x, y: -46, r: 11 })),
+        ...[-300, -286, -261].map((x) => ({ x, y: 167, r: 6 })),
+        ...[-210, -195, -169, -143, -117, -101].map((x) => ({
+          x,
+          y: 632,
+          r: 7,
+        })),
+        ...[1802, 1826, 1850].map((x) => ({ x, y: 30, r: 5 })),
       ],
       stars: [
         { x: 298, y: -101 },

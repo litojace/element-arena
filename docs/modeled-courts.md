@@ -385,6 +385,11 @@ before as they are.
   with `SHADES = dict(trim=True)` cuts the clear room off the cover's shades,
   which halves the area they lie on; on zone 4 that gave nothing one could
   measure, so a zone that is approved without it needs no change.
+- **Lanterns and lit windows in the sky** go out with the dusk, which is a tint on
+  the whole picture. `lamps` in the zone's row (`modeled-spire.ts`: middle and
+  size of each) gives back as light what the tint takes (`modeled-lamps.ts`).
+- **Moss under warm lamps** turns to yellow blots: keep it faint and cool
+  (`mossy(…, strong=0.20)`).
 - **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a
   small one under a shorter neighbor, so the sheet stays within its memory.
 

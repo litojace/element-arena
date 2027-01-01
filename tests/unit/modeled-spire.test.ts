@@ -16,6 +16,7 @@ import {
   standingOn,
   type ModeledZone,
 } from "../../apps/client/src/courts/modeled-spire";
+import { lampLight } from "../../apps/client/src/courts/modeled-lamps";
 import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import { modeledPictures } from "../../apps/client/src/courts/modeled-pictures";
 import {
@@ -309,7 +310,7 @@ function fakeScene(made: Iterable<string>) {
     img.setName = (name: string) => Object.assign(img, { name });
     img.setTint = (tint: number) => Object.assign(img, { tint });
     img.setFrame = (f: string) => Object.assign(img, { frame: f });
-    img.setPosition = () => img;
+    img.setPosition = (x: number, y: number) => Object.assign(img, { x, y });
     img.destroy = () => placed.delete(img);
     placed.add(img);
     return img;
@@ -335,7 +336,8 @@ describe("the rig on a modeled zone", () => {
     const keys = spireSheetJobs(view(1)).map(paintJobKey);
     const made = fakeScene([...keys, ...own]);
     for (const key of own)
-      for (const name of ["number", "star"]) made.frames.get(key)!.add(name);
+      for (const name of ["number", "star", "lamp"])
+        made.frames.get(key)!.add(name);
     // The boss floor has no number: a star at most.
     made.frames.set("spire-court-1-10", new Set(["star"]));
     return {
@@ -396,6 +398,40 @@ describe("the rig on a modeled zone", () => {
     // A zone that is night all the way up: a few from its first floor.
     expect(starGlints(1, stars, 3)).toHaveLength(3);
     expect(starGlints(9, stars, 3)).toHaveLength(7);
+  });
+
+  it("keeps its lanterns lit as the sky round them goes dark", () => {
+    const lights = [
+      [200, 100, 0],
+      [100, 50, 0],
+    ] as const;
+    const lamps = [
+      { x: 98, y: -46, r: 11 },
+      { x: -210, y: 632, r: 7 },
+    ];
+    MODELED_ZONES[1] = {
+      ...zoneOf(1),
+      sky: { ...zoneOf(1).sky, lights, lamps },
+    };
+    const lit = (floor: number) => {
+      const { rig, placed } = climb();
+      rig.show(view(floor));
+      return [...placed].filter((p) => p.name === "spire-lamp");
+    };
+    expect(lit(1)).toHaveLength(0);
+    expect(lit(9).map(({ x, y }) => ({ x, y }))).toEqual(
+      lamps.map(({ x, y }) => ({ x, y })),
+    );
+    // What the dusk takes from a candle and what its lamp gives make a candle.
+    const channels = (rgb: number) => [rgb >> 16, (rgb >> 8) & 255, rgb & 255];
+    const candle = channels(lampLight(0));
+    for (const tint of [0xffffff, 0xc4b8d6, 0x545480])
+      channels(lampLight(tint)).forEach((light, i) =>
+        expect(
+          Math.abs(light + (candle[i] * channels(tint)[i]) / 255 - candle[i]),
+        ).toBeLessThanOrEqual(0.5),
+      );
+    expect(lit(9)[0].tint).toBe(lampLight(tintAtHeight(9, ...lights)));
   });
 
   it("takes the light of each hour on the way up", () => {

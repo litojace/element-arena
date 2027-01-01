@@ -57,6 +57,7 @@ import {
   standingOn,
   MODELED_ZONES,
 } from "./courts/modeled-spire";
+import { LAMP_PIECE, lampLight, lampScale } from "./courts/modeled-lamps";
 import type { PieceSheet } from "./courts/modeled-pieces";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
@@ -90,10 +91,15 @@ const ADD = 1;
 /** What code paints on every zone, modeled or not. */
 const ALWAYS_PAINTED = ["number", "star"];
 /** What a view shows of its floor's painted pieces. */
-const piecesOf = (v: SpireCourtView) =>
-  spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open)
-    .filter((p) => p.name !== "number" || !v.story)
-    .filter((p) => !modeledZoneOf(v) || ALWAYS_PAINTED.includes(p.name));
+const piecesOf = (v: SpireCourtView) => {
+  const zone = modeledZoneOf(v);
+  return [
+    ...spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open)
+      .filter((p) => p.name !== "number" || !v.story)
+      .filter((p) => !zone || ALWAYS_PAINTED.includes(p.name)),
+    ...(zone?.sky.lamps ? [LAMP_PIECE] : []),
+  ];
+};
 /** A stone's (or the stairs') frames on a view's court, by its footprint:
  * `painted` where code paints the zone. */
 function framesOf(
@@ -164,7 +170,7 @@ export function prewarmSpireCourt(
 export class SpireCourtRig {
   private sky: Img[] = [];
   private blocks: { stone: Img; shadow: Img; front: number }[] = [];
-  /** A story court's lights, one for each note sung on it. */
+  /** A story court's lights, one for each note sung on it; a modeled zone's lanterns. */
   private lights: Img[] = [];
   private stairs?: Img;
   /** Its frames, before and after the floor is cleared. */
@@ -250,6 +256,18 @@ export class SpireCourtRig {
             .setDepth(-13)
             .setName(`spire-sky-${name}`),
         );
+    if (zone?.sky.lamps) {
+      const light = lampLight(tintAtHeight(v.floor, ...zone.sky.lights));
+      for (const lamp of light ? zone.sky.lamps : [])
+        this.lights.push(
+          place("lamp", -12.6)
+            .setPosition(lamp.x, lamp.y)
+            .setOrigin(0.5)
+            .setScale(lampScale(lamp) / SPIRE_ATLAS_K)
+            .setTint(light)
+            .setBlendMode(ADD),
+        );
+    }
     const stars = zone
       ? starGlints(v.floor, zone.sky.stars, zone.sky.starsAtFirst)
       : spireStarSpots(v.floor);
