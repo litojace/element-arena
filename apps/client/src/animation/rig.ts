@@ -1704,11 +1704,14 @@ export class FighterRig {
     // pivots remain independent, including the hidden overlap at each joint.
     if (dir !== "down") {
       const cos = Math.cos(body.rotation),
-        sin = Math.sin(body.rotation);
+        sin = Math.sin(body.rotation),
+        // Standing or walking, a breath fills the chest: the feet stay put.
+        stands = !floats && (state === "idle" || moving);
       for (const [part, image] of this.images) {
         if (part === "body") continue;
-        const dx = ((image.x - body.x) * body.scaleX) / 0.5;
-        const dy = ((image.y - body.y) * body.scaleY) / 0.5;
+        const still = stands && (part === "legL" || part === "legR"),
+          dx = ((image.x - body.x) * (still ? 0.5 : body.scaleX)) / 0.5,
+          dy = ((image.y - body.y) * (still ? 0.5 : body.scaleY)) / 0.5;
         image.setPosition(
           body.x + dx * cos - dy * sin,
           body.y + dx * sin + dy * cos,
