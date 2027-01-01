@@ -5,7 +5,7 @@ import courtkit  # noqa: F401
 from fogsea import lay
 from light import Light
 
-from . import hall, music, plan
+from . import hall, left_behind, music, plan
 from .deck import lie  # noqa: F401
 
 LIGHT = Light(sun=1.7, sun_colour="#ffe6c8", soft=0.14, sky=0.85, sky_colour="#a9bde0", front=0.80, front_colour="#dfe2ee")
@@ -21,6 +21,7 @@ BEHIND = 560
 def stand_round(layout, part):
     hall.build()
     music.build()
+    left_behind.build()
     if part == "around":
         lay((-1000, 2600, -470, 1330), plan.LEVEL, plan.BANKS, long=1.6, across=700, much=0.8,
             puffs=((3.0, 90, 0.95), (1.8, 200, 0.66), (1.0, 420, 0.34)), calm=0.30, most=1.0, low=-0.20, cells=(8, 11))

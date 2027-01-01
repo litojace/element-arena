@@ -19,14 +19,16 @@ from . import plan
 AIR = Air(haze="#b9c0d6", near=0, far=1, least=0, most=0, lift="#060a10", warm="#fff2e0",
           pen=0.72, sun=(0.026, 0.024, 0.014), shade=(0.004, 0.012, 0.030), rich=1.02, under=0.30,
           sea=("#8f8ca6", "#e3c9ae", "#fff1d2"))
-STORM = replace(AIR, sea=("#3c4864", "#65748f", "#a3b1c6"))
+STORM = replace(AIR, sea=("#2e3a56", "#5f6f8c", "#b4c1d4"))
 # How much of the clouds lies in the shade, the body's own color and the light.
-TONES = 8, 52, 97
+TONES = 5, 50, 96
 GRAIN = 0.020
 # Plates, stands and stone are built: the brush holds still.
 WANDER = 0
-# Curtains of rain: their color, how much at most, how far they lean (px per px down).
-RAIN = "#8797b4", 0.34, -0.22
+# Rain over the clouds: its color, how much at most, how far it leans (px per px down).
+RAIN = "#a9b7cf", 0.30, -0.22
+# What the rain washed off the copper gutter, down the hall's stone: color, how much.
+RUNS = "#6f9f8c", 0.42
 
 
 def clearing(layer):
@@ -53,16 +55,27 @@ def in_the_open(layer, clouds):
 
 
 def rain(layer, clear):
-    """Broad soft curtains that hang over the rain clouds, never over the hall."""
+    """Soft streaks in broad curtains over the rain clouds, never over the hall."""
     cols, rows = layer.cols(), layer.rows()
     lean = cols - RAIN[2] * rows
     curtains = 0.5 + 0.25 * np.sin(lean / 37 + 2 * np.sin(lean / 113)) + 0.25 * np.sin(lean / 83 + 1.3)
+    streaks = smooth(0.15, 0.95, 0.5 + 0.3 * np.sin(lean / 4.1 + 3 * np.sin(lean / 29)) + 0.2 * np.sin(lean / 2.6 + 1.7 * np.sin(rows / 90)))
+    curtains = curtains * (0.45 + 0.55 * streaks)
     off = smooth(0, 190, -plan.LEDGE["side"] - 30 - cols)
     return (RAIN[1] * curtains * off * (1 - clear)).astype(np.float32)
 
 
+def runs(layer):
+    """Green runs down the stone under the gutter, each from the same foot up."""
+    cols, down = layer.cols(), layer.rows() - 914
+    where = smooth(0.1, 0.9, 0.5 + 0.3 * np.sin(cols / 7.3 + 2 * np.sin(cols / 61)) + 0.3 * np.sin(cols / 19 + 1.1))
+    far = 26 + 60 * (0.5 + 0.5 * np.sin(cols / 23 + np.sin(cols / 9)))
+    return (RUNS[1] * where * smooth(0, 4, down) * smooth(1, 0.1, down / far) * (layer.kind == THING)).astype(np.float32)
+
+
 def air(layer, img):
     clear = clearing(layer)
+    img = mix(img, rgb(RUNS[0]), runs(layer))
     veil = (0.75 * smooth(-200, -430, layer.up())).astype(np.float32)
     img = mix(img, deep(layer, clear), np.maximum(veil, 1 - layer.alpha))
     under = 0.0

@@ -38,6 +38,10 @@ def tops(x, y):
     shade = 1 + 0.07 * (broad - 0.5) + 0.10 * (mid - 0.5) + 0.05 * (fine - 0.5) + 0.05 * (roll(i, j, 7) - 0.5)
     colour = mix(colour * shade[..., None], rgb(P.BARE), 0.08 * smooth(0.60, 0.80, broad))
     colour = mix(colour, rgb(P.SEAM), np.maximum(0.55 * smooth(5.5, 4.0, fold) * smooth(1.5, 3.0, fold), 0.5 * smooth(1.8, 0.4, joint)))
+    # Old green has crept out of the folds, most toward the floor's rim.
+    rim = smooth(260, 40, np.minimum.reduce([x, 1600 - x, y, 900 - y]))
+    crept = smooth(16, 3, fold) * smooth(0.45, 0.75, noise(x, y, 60, 4)) * (0.25 + 0.75 * rim)
+    colour = mix(colour, rgb(P.VERDIGRIS), 0.16 * crept)
     return 2.2 * smooth(4.0, 2.0, fold) - 0.9 * smooth(2.0, 0.4, joint), colour
 
 
