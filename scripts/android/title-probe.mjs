@@ -114,7 +114,10 @@ const look = () => ({
   frames: window.__probe?.frames,
   gaps: window.__probe?.gaps,
   curtain: !!document.querySelector("#server-startup"),
-  title: !!document.querySelector(".welcome-deck[data-whole]"),
+  // main has no deck: its sign-in card up is its screen whole.
+  title: document.querySelector(".welcome-deck")
+    ? !!document.querySelector(".welcome-deck[data-whole]")
+    : !!document.querySelector(".welcome-gate"),
   crew: document.querySelectorAll(".deck-crew img").length,
   swapped: window.__swapped ?? 0,
   effects: document.documentElement.dataset.uiEffects,
