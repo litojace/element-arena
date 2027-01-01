@@ -32,7 +32,7 @@ from scipy import ndimage as nd
 # Picture px to a game px, and the WebP quality.
 SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84))
 CRISP = ImageFilter.UnsharpMask(radius=1.0, percent=70, threshold=0)  # what making it smaller took
-FADE = 10  # px of the game over which a shade in a piece's own picture ends at its edge
+SHADE_FADE = 10  # px of the game over which a shade in a piece's own picture ends at its edge
 SPILL = dict(above=1.5, left=1.5, right=1.5)  # px of the game a piece's ink may reach past its footprint
 APART = 4  # px between two pieces of cover in their picture
 
@@ -119,7 +119,7 @@ def on_its_shade(piece, piece_at, shade, lies):
     shade = shade.resize((round(lies["w"] * sharp), round(lies["h"] * sharp)), Image.LANCZOS)
     under.paste(shade, (round((lies["x"] - piece_at[0]) * sharp), round((lies["y"] - piece_at[2]) * sharp)))
     down, across = (np.minimum(k := np.arange(n) + 0.5, n - k) / sharp for n in (piece.height, piece.width))
-    ends = smooth(0, FADE, down)[:, None] * smooth(0, FADE, across)[None]
+    ends = smooth(0, SHADE_FADE, down)[:, None] * smooth(0, SHADE_FADE, across)[None]
     alpha = np.asarray(under)[..., 3] * ends
     under.putalpha(Image.fromarray((alpha + 0.5).astype(np.uint8)))
     return Image.alpha_composite(under, piece)
