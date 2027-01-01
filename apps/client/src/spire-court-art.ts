@@ -29,6 +29,7 @@ import {
   type SpireFloorKind,
 } from "../../../packages/shared/src/spire";
 import { BLOCK_H, paintKit, stoneBase } from "./arena-courts";
+import { SPIRE_RIM, SPIRE_SKY } from "./spire-court-frame";
 
 type Ctx = CanvasRenderingContext2D;
 const W = RULES.width,
@@ -465,8 +466,6 @@ export const spireHeight = (floor: number) =>
 
 // ───────────────────────────── Floor ─────────────────────────────
 
-/** How wide the platform's coping band is along each edge (walkable). */
-export const SPIRE_RIM = 26;
 /** The chamfered inner border that gives the platform its octagon. */
 const OCT = { inset: 64, chamfer: 170 };
 function octagon(c: Ctx, inset: number, chamfer: number) {
@@ -2022,10 +2021,6 @@ export function paintSpireFloor(
 
 // ───────────────────────────── Sky ─────────────────────────────
 
-/** The world rectangle the sky covers (the court sits in the middle). */
-export const SPIRE_SKY = { x: -520, y: -340, w: 2640, h: 1580 };
-/** Sky pixels per world px: soft, so small (it never follows the device scale). */
-export const SPIRE_SKY_K = 0.42;
 /** How far down the cloud sea starts, seen from this floor (world y). */
 export function spireCloudTop(t: SpireZoneTheme, floor: number) {
   const h = spireHeight(floor);

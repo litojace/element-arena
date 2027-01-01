@@ -128,28 +128,24 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     light: "moon",
   },
-  /** Its lanterns catching, group by group, from the jetty to the Yard. */
+  /** Those by the jetty lit already (gardens-wide-few), and the rest catching,
+   *  group by group, up to the Yard. */
   "gardens-wide-catch": {
     layers: {
       far: SKY,
       mid: [
         { picture: "gardens-wide" },
-        {
-          picture: "gardens-wide-near",
-          box: WIDE_LIGHTS.near,
-          at: 400,
-          over: 500,
-        },
+        { picture: "gardens-wide-near", box: WIDE_LIGHTS.near },
         {
           picture: "gardens-wide-middle",
           box: WIDE_LIGHTS.middle,
-          at: 950,
+          at: 600,
           over: 500,
         },
         {
           picture: "gardens-wide-last",
           box: WIDE_LIGHTS.far,
-          at: 1500,
+          at: 1400,
           over: 500,
         },
       ],

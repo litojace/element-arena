@@ -13,6 +13,7 @@ import {
   SURROUND_RECT,
   courtBlockFrame,
   isCourt,
+  paintedFrom,
   paintCourtApron,
   paintCourtBeyond,
   paintCourtBlock,
@@ -22,6 +23,19 @@ import {
   type CourtId,
 } from "../arena-courts";
 import { finish } from "../courts/kit";
+import { paintSheet, sheetSize } from "../courts/modeled-pieces";
+import {
+  raidPaintedFrom,
+  raidSheet,
+  raidSheetJobs,
+  type RaidSheetJob,
+} from "../courts/modeled-raid";
+import {
+  spirePaintedFrom,
+  spireSheet,
+  spireSheetJobs,
+  type SpireSheetJob,
+} from "../courts/modeled-spire";
 import type { Prepare } from "../courts/types";
 import { COURT_ART } from "../courts";
 import {
@@ -32,6 +46,9 @@ import {
 import {
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
+  paintIllustratedRaidWorld,
+  raidWorldEdge,
+  raidWorldRect,
 } from "../raid-arena-art";
 import {
   hasSpireSummitArena,
@@ -49,12 +66,7 @@ import {
   storyCourtOfFloor,
   type StoryCourtId,
 } from "../story/court/story-courts";
-import {
-  RAID_WORLDS,
-  WORLD,
-  WORLD_DENSITY,
-  paintRaidWorld,
-} from "../world-art";
+import { WORLD, WORLD_DENSITY } from "../world-art";
 import type { RaidWorldId } from "../world-art";
 
 /**
@@ -92,6 +104,10 @@ export type PaintJob =
       water: CourtWater;
     }
   | { kind: "raid-world"; world: RaidWorldId }
+  /** A Spire zone modeled in Blender: its stones, their shade, its sky. */
+  | SpireSheetJob
+  /** A raid arena's modeled pillars, or their shade. */
+  | RaidSheetJob
   /** Round a story court: a painted picture (story/court/). */
   | { kind: "story-world"; court: StoryCourtId };
 /** The painted world round a court, out to WORLD's edges. */
@@ -132,11 +148,57 @@ export function worldRound(on: ShownGround): WorldJob | undefined {
     ? { kind: "raid-world", world: arena }
     : undefined;
 }
+/** Its modeled cover that comes and goes, piece by piece. A boss floor of the
+ * climb keeps its raid's court under the zone's sky. */
+export const sheetJobs = (
+  on: ShownGround,
+  spire?: SpireCourtView,
+): (SpireSheetJob | RaidSheetJob)[] => [
+  ...spireSheetJobs(spire),
+  ...(on.courtRaid ? raidSheetJobs("raid-coliseum") : []),
+];
+const sheetOf = (job: SpireSheetJob | RaidSheetJob) =>
+  job.kind === "spire-sheet" ? spireSheet(job) : raidSheet(job);
+
+/** The raid arena a floor is a picture of, a summit's under its grade. */
+const raidUnder = (floor: string) =>
+  isIllustratedRaidFloor(floor)
+    ? floor
+    : isSpireSummitFloorId(floor)
+      ? spireSummitArt(floor)?.picture
+      : undefined;
+/** The pictures the battle's ground is painted from, where its court, its
+ * Spire zone or its raid arena is modeled in Blender (GroundTextures.ready):
+ * all of them, on a boss floor. */
+export function groundFrom(on: ShownGround, spire?: SpireCourtView) {
+  const arena = raidUnder(floorIdOf(on));
+  const all = [
+    paintedFrom(on.laid && isCourt(on.arena) ? on.arena : undefined, "battle"),
+    spirePaintedFrom(spire, "battle"),
+    arena &&
+      raidPaintedFrom(
+        arena,
+        { world: !!worldRound(on), pillars: on.courtRaid },
+        "battle",
+      ),
+  ].filter((from) => !!from);
+  if (!all.length) return undefined;
+  return {
+    // Every one is asked for at once, whichever is here first.
+    here: () => all.map((from) => from.here()).every(Boolean),
+    drop: () => all.forEach((from) => from.drop()),
+  };
+}
 /** The colour a world ends in: the camera's background past it. */
 export const worldEdge = (job: WorldJob) =>
   job.kind === "raid-world"
-    ? RAID_WORLDS[job.world].edge
+    ? raidWorldEdge(job.world)
     : STORY_COURTS[job.court].edge;
+/** How far a world is painted (world px). */
+export const worldRect = (job: WorldJob): Rect =>
+  job.kind === "raid-world"
+    ? raidWorldRect(job.world)
+    : { x: WORLD.x, y: WORLD.y, w: WORLD.width, h: WORLD.height };
 
 /** A court's moving water, painted once per layout (courts/court-water.ts);
  * undefined for a court without any. */
@@ -166,6 +228,9 @@ export function paintJobKey(job: PaintJob) {
       return `court-water-${job.layoutKey}`;
     case "raid-world":
       return `raid-world-${job.world}`;
+    case "spire-sheet":
+    case "raid-sheet":
+      return sheetOf(job).key;
     case "story-world":
       return `story-world-${job.court}`;
     case "block":
@@ -188,6 +253,9 @@ export function paintJobDensity(job: PaintJob) {
       return SURROUND_DENSITY;
     case "raid-world":
       return WORLD_DENSITY;
+    case "spire-sheet":
+    case "raid-sheet":
+      return sheetOf(job).k;
     case "story-world":
       return STORY_COURTS[job.court].worldDensity;
   }
@@ -212,12 +280,14 @@ export function paintJobSize(job: PaintJob) {
       };
     case "water":
       return waterPictureSize(job.water);
+    case "spire-sheet":
+    case "raid-sheet":
+      return sheetSize(sheetOf(job));
     case "raid-world":
-    case "story-world":
-      return {
-        width: Math.round(WORLD.width * d),
-        height: Math.round(WORLD.height * d),
-      };
+    case "story-world": {
+      const { w, h } = worldRect(job);
+      return { width: Math.round(w * d), height: Math.round(h * d) };
+    }
     case "block": {
       const frame = courtBlockFrame(job.foot);
       return { width: Math.ceil(frame.w * d), height: Math.ceil(frame.h * d) };
@@ -268,9 +338,13 @@ export function* paintJobStages(
 ): Generator<void, void, undefined> {
   const draw = yield* prepareJob(job);
   const d = paintJobDensity(job);
-  if (job.kind === "raid-world" || job.kind === "story-world")
-    ctx.setTransform(d, 0, 0, d, -WORLD.x * d, -WORLD.y * d);
-  else ctx.scale(d, d);
+  if (job.kind === "raid-world" || job.kind === "story-world") {
+    const { x, y } = worldRect(job);
+    ctx.setTransform(d, 0, 0, d, -x * d, -y * d);
+  }
+  // A sheet sets each piece at its own place and scale (paintSpireAtlas).
+  else if (job.kind !== "spire-sheet" && job.kind !== "raid-sheet")
+    ctx.scale(d, d);
   draw(ctx);
 }
 
@@ -278,11 +352,14 @@ export function* paintJobStages(
 function* prepareJob(job: PaintJob): Prepare {
   switch (job.kind) {
     case "raid-world":
-      return (c) => paintRaidWorld(c, job.world, "all");
+      return (c) => paintIllustratedRaidWorld(c, job.world);
+    case "spire-sheet":
+    case "raid-sheet":
+      return (c) => paintSheet(c, sheetOf(job));
     case "story-world": {
       const { world, edge } = STORY_COURTS[job.court];
-      const { x, y, width: w, height: h } = WORLD;
-      return (c) => drawCourtPicture(c, world, { x, y, w, h }, edge);
+      const all = worldRect(job);
+      return (c) => drawCourtPicture(c, world, all, edge);
     }
     case "stands":
       return (c) => paintCourtStands(c, job.court);
