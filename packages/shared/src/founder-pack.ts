@@ -80,6 +80,17 @@ export const founderStatusSchema = z
   .strict();
 export type FounderStatus = z.infer<typeof founderStatusSchema>;
 
+/**
+ * GET: FOUNDER_TOP_UP's thank-you still to show. POST to `/seen`: it is on
+ * the player's screen, so it never comes again.
+ */
+export const FOUNDER_GIFT_API = "/api/founder/gift";
+// Apps read this for years: a field a later server adds is ignored.
+export const founderGiftSchema = z.object({
+  /** The coins to thank the player for; 0 when there is nothing to show. */
+  coins: z.number().int().nonnegative(),
+});
+
 /** POST /api/founder/apple: a StoreKit 2 signed transaction (JWS). */
 export const appleReceiptSchema = z
   .object({ jws: z.string().min(20).max(60_000) })

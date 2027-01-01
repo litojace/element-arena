@@ -1337,6 +1337,10 @@ const lines: Lines<typeof shop> = {
   "shop.founder.welcome": "창립 멤버가 된 걸 환영해요!",
   "shop.founder.thanks":
     "이렇게 일찍 게임을 응원해 줘서 고마워요. 보상 받아 가세요!",
+  // Buyers from before it gave 10,000 coins (iap/founder-gift.ts).
+  "shop.founder.gift": "고마운 마음을 담은 선물!",
+  "shop.founder.giftLine":
+    "이제 창립 팩에는 코인 {total}개가 들어 있어요. {before}개일 때 사 주셨으니 나머지를 드릴게요. 일찍부터 응원해 줘서 고마워요!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.tab": "코인",
   "shop.license":

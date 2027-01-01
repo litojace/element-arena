@@ -418,7 +418,8 @@ import { bindStoryResults } from "./story/story-result-actions";
 import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
-import { bindStoryIntro, maybeShowPremiere } from "./app/story-intro-wiring";
+import { maybeShowQuietNews } from "./app/founder-gift-wiring";
+import { bindStoryIntro } from "./app/story-intro-wiring";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.
@@ -1430,7 +1431,7 @@ $<HTMLDialogElement>("dialog").addEventListener("keydown", (event) => {
 // the tour, if it is still due.
 window.addEventListener("guest-warning-done", () => {
   maybeStartTour();
-  maybeShowPremiere();
+  maybeShowQuietNews();
 });
 // Save account opens the player card first: the tour once it closes.
 document.addEventListener(PANEL_EVENT, () => {
@@ -1438,7 +1439,7 @@ document.addEventListener(PANEL_EVENT, () => {
     maybeStartTour();
     maybeShowUnlocks();
     maybeShowGift();
-    maybeShowPremiere();
+    maybeShowQuietNews();
   }
 });
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {

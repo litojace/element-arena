@@ -1,5 +1,6 @@
 import type { Express, Request } from "express";
 import {
+  FOUNDER_GIFT_API,
   FOUNDER_HIDES_UNPRICED,
   FOUNDER_PACK,
   appleReceiptSchema,
@@ -26,7 +27,10 @@ import { refundDetails } from "./refund.js";
  * - GET  /api/founder: on sale? owned? and the purchase's account token;
  * - POST /api/founder/apple: a StoreKit 2 signed transaction (buy, restore,
  *   or one left unfinished);
- * - POST /api/founder/google: a Play purchase token (the same).
+ * - POST /api/founder/google: a Play purchase token (the same);
+ * - GET  /api/founder/gift, POST /api/founder/gift/seen: the thank-you of a
+ *   buyer from before the pack gave 10,000 coins (FOUNDER_TOP_UP), whether
+ *   or not the pack is on sale now.
  * Apple's notifications about it come through notifications.ts.
  * The client finishes a store transaction only after a 200 here, so a
  * failure the player can retry is a 5xx and a receipt that will never be
@@ -146,6 +150,21 @@ export function installFounderRoutes(
           : null,
       };
       res.json(status);
+    }),
+  );
+
+  app.get(
+    FOUNDER_GIFT_API,
+    player(async (_req, res, account) => {
+      res.json({ coins: await need(store).gift(account.id) });
+    }),
+  );
+  app.post(
+    `${FOUNDER_GIFT_API}/seen`,
+    player(async (_req, res, account) => {
+      await need(store).giftSeen(account.id);
+      log("arena-iap", { step: "founder-gift-seen" });
+      res.json({ ok: true });
     }),
   );
 

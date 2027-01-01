@@ -1,6 +1,7 @@
 import { songOf } from "../music/song-turns";
 import { dismissToast, toastBox } from "../app/toast";
-import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
+import { maybeShowQuietNews } from "../app/founder-gift-wiring";
+import { premiereUp } from "../app/story-intro-wiring";
 import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import {
   askFriendsAgain,
@@ -1081,7 +1082,7 @@ export function maybeShowUnlocks() {
     if (open && !myId && hubOpen()) openFeature(first);
     else {
       maybeShowGift();
-      maybeShowPremiere();
+      maybeShowQuietNews();
     }
   });
 }
@@ -1111,7 +1112,7 @@ function loadGift({ asked = false } = {}) {
       gift = { account, state: dailyGiftStateSchema.parse(value) };
       giftChanged();
       maybeShowGift();
-      maybeShowPremiere();
+      maybeShowQuietNews();
       if (state?.phase === "finished") renderBattle();
     })
     .catch(() => {
@@ -1119,7 +1120,7 @@ function loadGift({ asked = false } = {}) {
       // dialog; the Lobby asks again later.
       giftLoading = "";
       giftRetryAt = performance.now() + GIFT_RETRY_MS;
-      maybeShowPremiere();
+      maybeShowQuietNews();
     });
 }
 /** The gift's state changed: Missions' card and its rail dot follow. */
@@ -1185,7 +1186,7 @@ export function showGift(claimNow = false) {
           /* No storage: it may show once more. */
         }
       maybeShowUnlocks();
-      maybeShowPremiere();
+      maybeShowQuietNews();
     },
   });
 }
@@ -1278,7 +1279,7 @@ export function syncLobby(want: boolean, park = false) {
   loadGift();
   loadFriends();
   maybeShowGift();
-  maybeShowPremiere();
+  maybeShowQuietNews();
 }
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.
