@@ -177,6 +177,19 @@ What cost it rounds, and what to do from the first day instead:
   and [the list in words](../../docs/series/episode-2-traces.md). Look for a
   mark by its sides too, not only its middle: a corner of it was in two shots
   the list had left out.
+- **Everybody in a shot knows the same place** (the owner, 1 January: Voltkit
+  offered the box away from its customer, and a paw pointed from the oven at
+  "the oven"). Whoever faces, looks, reaches or goes to a side gets a row that
+  names what it means by it, with the place on the map. Copy
+  [`plan/ways.ts`](episodes/ep2/plan/ways.ts), `film/ways-of-shot.ts` and
+  `film/check-ways.mts`; the rule itself is [`continuity/ways.ts`](continuity/ways.ts).
+  It tells of a wrong side, of anybody turned to a side without a row, of who
+  faces one way and goes the other, and of two that change sides over a cut.
+  A paw without a row and a turn nearly straight at us it can't judge: look.
+- **Nothing floats, and a fire hides nothing** (the owner, 1 January, on the
+  oven's logs). Each log lies on the floor or on two others, in every camera
+  the same pile; flames begin on logs and embers. Look at 4x with the fire
+  drawn and with it hidden ([`kitchen/oven-logs.ts`](episodes/ep2/kitchen/oven-logs.ts)).
 - **A state is told once and carried on.** The track vanished because the shots
   after the blast began from a room of their own. What a shot changes in the
   room is the next shot's beginning, by code and not by memory.
