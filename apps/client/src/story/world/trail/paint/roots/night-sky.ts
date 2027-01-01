@@ -1,21 +1,14 @@
 /**
- * Stonewool Vale at night (the finale's panels 1 and 2): chapter 1's own
- * painting, thing for thing, under a moon where its sun stood (in the west,
- * out of the frame, so every shade still falls the right way), with the
- * Coliseum's gate open and lamps lit in it and in Pillarfoot. In the sky
- * hang the seven Keepers' colours, seven bands that don't quite meet.
- *
- * - `vale-night-far`: the sky, the range, the mesas, the Coliseum, opaque;
- * - `vale-night-mid`: the hills, the road, the pines, where the cast stands;
- * - `vale-night-near`: the opening's tuft of grass, bottom left;
- * - `vale-night-hole`, `vale-night-earth`: the hole the hunt goes down by, and
- *   the earth out of it, props (hole.ts, dug-earth.ts);
- * - `vale-night-lamps`: the lamps the hunt carries (hand-lamps.ts);
- * - `…-soft`: far, middle and lamps out of focus, for a close panel.
+ * The night over the Vale behind the finale's road, painted in the comic's
+ * frame (far.ts brings it down to the trail's): a moon where chapter 1's sun
+ * stood (in the west, out of the frame, so every shade still falls the right
+ * way), the Coliseum's gate open with lamps lit in it, and in the sky the
+ * seven Keepers' colors, seven bands that don't quite meet. The comic's own
+ * night is modeled (scripts/comic-blender/vale_night).
  */
-import { RAID_BOSSES } from "../../../../../../../packages/shared/src/raid-roster";
-import { OCTAVE_NOTES } from "../../../../../../../packages/shared/src/story/octave";
-import { FRAME, HORIZON } from "../vale-frame";
+import { RAID_BOSSES } from "../../../../../../../../packages/shared/src/raid-roster";
+import { OCTAVE_NOTES } from "../../../../../../../../packages/shared/src/story/octave";
+import { FRAME, HORIZON } from "../../../../comic/scenery/vale-frame";
 import {
   blob,
   bloom,
@@ -28,15 +21,18 @@ import {
   texture,
   type Ctx,
   type RGB,
-} from "./brush";
-import { crowdLamps } from "./hand-lamps";
-import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { lit, onLayer, relight, rimLight } from "./shallows-light";
-import { NEAR_SIZE } from "./vale-ground";
-import { coliseum, farPlain, farRange, mesa } from "./vale-land";
-import { VALE_BY_DAY } from "./vale";
-import { DUG_EARTH_SIZE, dugEarth } from "./dug-earth";
-import { HOLE_SIZE, hole } from "./hole";
+} from "../../../../comic/scenery/paint/brush";
+import {
+  lit,
+  onLayer,
+  relight,
+} from "../../../../comic/scenery/paint/shallows-light";
+import {
+  coliseum,
+  farPlain,
+  farRange,
+  mesa,
+} from "../../../../comic/scenery/paint/vale-land";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -47,10 +43,9 @@ const NIGHT = {
   low: hex("#4a5482"),
   haze: hex("#8088ad"),
   moon: hex("#e6ecff"),
-  /** What the moon leaves of a colour: far off, then at our feet. */
+  /** What the moon leaves of a color: far off, then nearer. */
   far: [104, 116, 176] as RGB,
   ground: [92, 100, 152] as RGB,
-  foot: [70, 76, 124] as RGB,
 };
 
 /** Where the Coliseum stands (vale.ts), as a part of the width. */
@@ -167,7 +162,7 @@ function bands(c: Ctx) {
   );
 }
 
-function far(c: Ctx) {
+export function nightSky(c: Ctx) {
   sky(c);
   bands(c);
   onLayer(c, (s) => {
@@ -181,59 +176,3 @@ function far(c: Ctx) {
   // Lamps inside the open gate.
   lit(c, COLISEUM_X * W, HY - 14, 13);
 }
-
-/** Something drawn by day, by moonlight. */
-const moonlit = (paint: (c: Ctx) => void) => (c: Ctx) =>
-  onLayer(c, (s) => {
-    paint(s);
-    relight(s, HY, H, NIGHT.ground, NIGHT.foot);
-    rimLight(s, { dx: 2.5, dy: 1.5, col: NIGHT.moon, a: 0.1 });
-  });
-
-/** A picture of the day's Vale, by moonlight. */
-const byMoon = (name: keyof typeof VALE_BY_DAY) => moonlit(VALE_BY_DAY[name]);
-
-function mid(c: Ctx) {
-  byMoon("vale-mid")(c);
-  for (const [k, y] of COTTAGE_WINDOWS) lit(c, W * k, HY + y, 3.5);
-}
-/** Pillarfoot's windows (vale.ts): the well hides its middle cottage's. */
-const COTTAGE_WINDOWS = [
-  [0.7037, 54],
-  [0.7558, 38],
-] as const;
-
-export const VALE_NIGHT_SET = {
-  id: "vale-night",
-  pictures: {
-    "vale-night-far": {
-      w: W,
-      h: H,
-      opaque: true,
-      scale: DEN_SCALE,
-      paint: far,
-    },
-    "vale-night-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
-    "vale-night-near": {
-      ...NEAR_SIZE,
-      scale: DEN_SCALE,
-      paint: byMoon("vale-near"),
-    },
-    "vale-night-hole": {
-      ...HOLE_SIZE,
-      scale: DEN_SCALE,
-      paint: moonlit(hole),
-    },
-    "vale-night-earth": {
-      ...DUG_EARTH_SIZE,
-      scale: DEN_SCALE,
-      paint: moonlit(dugEarth),
-    },
-    "vale-night-lamps": { w: W, h: H, scale: DEN_SCALE, paint: crowdLamps },
-  },
-  soft: {
-    "vale-night-far-soft": { from: "vale-night-far", blur: 14 },
-    "vale-night-mid-soft": { from: "vale-night-mid", blur: 9 },
-    "vale-night-lamps-soft": { from: "vale-night-lamps", blur: 9 },
-  },
-} satisfies ScenerySet;

@@ -474,6 +474,11 @@ export interface ComicBubble {
   /** How it is said. Without it: speech, or grand for a Keeper. */
   voice?: BubbleVoice;
   /**
+   * Its letters are a size smaller, where the page is short of room: a bubble
+   * gives way, never a champion's size (CLAUDE.md, "Comics").
+   */
+  tight?: true;
+  /**
    * Its speaker is outside the panel, past this edge: its tail leaves by it.
    * (Without it, someone who isn't in the panel is past the nearer side.)
    */
