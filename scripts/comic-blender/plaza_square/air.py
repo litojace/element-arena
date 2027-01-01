@@ -8,12 +8,12 @@ from plaza_hours import EVENING, NIGHT
 SKY = EVENING.sky
 SKIES = {name: NIGHT.sky for name in ("night_far", "night", "night_tiers", "night_clouds")}
 SKIED = {"far": None, "night_far": None}
-BACKED = {"far": "clouds", "night_far": "night_clouds"}
+BACKED = {"far": "evening_clouds", "night_far": "night_clouds"}
 _drift = lambda hour: replace(hour.far, least=0.0, most=0.0, pen=0.0, sea=hour.sky.cloud)
-AIR = {"far": EVENING.far, "evening": EVENING.near, "tiers": EVENING.near, "gate": EVENING.near, "pond": EVENING.near, "slide": EVENING.near, "bench": EVENING.near, "clouds": _drift(EVENING),
+AIR = {"far": EVENING.far, "evening": EVENING.near, "tiers": EVENING.near, "gate": EVENING.near, "pond": EVENING.near, "slide": EVENING.near, "bench": EVENING.near, "evening_clouds": _drift(EVENING),
        "night_far": NIGHT.far, "night": NIGHT.near, "night_tiers": NIGHT.near, "night_clouds": _drift(NIGHT)}
 CHANGED = {"pond": "evening", "slide": "pond"}
-UPRIGHT = ("clouds", "night_clouds")
+UPRIGHT = ("evening_clouds", "night_clouds")
 SOFT_RIM = True
 SETTLE = {}
 _LAMPS = Halo("#ffd08a", 2.2, 0.40, moon=None, kinds=(LAMP,))

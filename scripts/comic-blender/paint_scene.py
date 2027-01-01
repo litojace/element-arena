@@ -64,11 +64,13 @@ def settled(layer, wide):
     return np.where(layer.kind == trail.THING, 1.0, trail.smooth(0.0, 0.9, ground)).astype(F)
 
 
-def skied(layer, sky, img, solid, box, sun=None):
+def skied(layer, sky, img, solid, box, sun=None, bank=None):
     """The sky behind a layer, all of it or but for a `box` (across from, to,
-    rows from, to) left open; `sun`: its disc, as `with_sun` takes it. Gives
-    the picture and what shows of it."""
+    rows from, to) left open; `sun`: its disc, as `with_sun` takes it; `bank`:
+    the clouds before that sky. Gives the picture and what shows of it."""
     behind = trail.paint_sky(layer, sky)
+    if bank is not None:
+        behind = before_sky(starless(layer, sky, behind, bank), bank)
     whole = mix(with_sun(layer, behind, sun) if sun else behind, img, solid)
     if box is None:
         return whole, np.ones_like(solid)
@@ -221,7 +223,7 @@ def painted(layer, name, place, other=None, fogged=None, bank=None):
         return trail.finish(layer, air, whole, ink)
     img = shining(layer, air, img, name, place)
     if name in getattr(place, "SKIED", {}):
-        img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name))
+        img, shown = skied(layer, sky, img, solid, place.SKIED[name], getattr(place, "SUNS", {}).get(name), bank)
         if fogged:
             img, shown = fogged.over(air, img, shown)
             ink = ink * (1 - fogged.cover)
