@@ -846,7 +846,8 @@ leave.
   (the Notebook keeps the comic); red beside a gold Next would say "quit".
 - **A longer title or a longer word for Skip** has to fit one line beside the
   buttons at 667×375: `story-comic-buttons.spec.ts` tries every comic's title in
-  the six languages.
+  the six languages. On a phone a side story's "Earlier in Chapter 4" stands
+  over its title (`is-earlier`), since beside it some titles broke in two.
 
 ## Rules the owner set for every comic
 
