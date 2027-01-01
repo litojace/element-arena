@@ -337,3 +337,5 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 4. **104.73, Voltkit's second turn** starts about 0.4 s sooner (approved 105.13), so the run facing Pyranda is that much shorter; and in both turns the moment with both arms wide open to us (101.83–101.97, 105.17–105.33) is gone. It follows from turning by the root; the one thing the owner could miss.
 
 **Light, not a body:** Pyranda's flame is bright yellow where the approved one was dull (7.0–18.3, 35.2–63.5, 130.5–134).
+
+**The LEAD's decision (Dec 31, PT):** the film stays as it is, 1 to 4 kept, 4 named to the owner. The feet stay as in the approved film; the pier is named to the owner. The council agrees: **the yes for the picture of `4592b9e06` stands.**
