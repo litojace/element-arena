@@ -380,9 +380,11 @@ before as they are.
   (`stars` in `modeled-spire.ts`). `starsAtFirst` lights some from a zone's first
   floor, for one where it is night all the way up.
 - **What costs frames:** `HIDE=<part of a name> … look/spire-pace` leaves pictures
-  out, one kind at a time. In zone 2 the near pictures cost nothing one can
-  measure; the shades of the cover cost about 3 of 37 fps, half of their area
-  clear. A `shades.py` with `SHADES = dict(trim=True)` cuts that off.
+  out, one kind at a time. Single runs of one build differ by 5 fps and more, so
+  take six pairs. In zone 2 no one picture was clearly the reason. A `shades.py`
+  with `SHADES = dict(trim=True)` cuts the clear room off the cover's shades,
+  which halves the area they lie on; on zone 4 that gave nothing one could
+  measure, so a zone that is approved without it needs no change.
 - **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a
   small one under a shorter neighbor, so the sheet stays within its memory.
 

@@ -183,7 +183,7 @@ def tone(folder):
 
 def shades(folder):
     """How a court's shades are cut; its shades.py: `SHADES = dict(trim=True)` leaves
-    out the clear room round each, which costs frames and shows nothing."""
+    out the clear room round each, which shows nothing."""
     return own(folder, "shades", "SHADES", dict(trim=False))
 
 
