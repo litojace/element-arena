@@ -1,3 +1,4 @@
+import type { Acting } from "./acting";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import type { Gaze } from "../art/story-faces";
 import type { AnyMood } from "../creature-design";
@@ -147,6 +148,8 @@ export interface AnimationPose {
   /** Radians its head leans on its neck, clockwise, its body still (a story
    *  comic). */
   headLean?: number;
+  /** What its arms and body do as it talks (a story comic). */
+  acting?: Acting;
   /** Its seat is in the air, not on the ground: who floats (champion-sits.ts,
    *  floatOf) meditates on its hanging legs (a story comic). */
   meditates?: boolean;

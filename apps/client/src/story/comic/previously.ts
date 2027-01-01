@@ -13,6 +13,7 @@ import type {
   ComicPanel,
   ComicProp,
 } from "./comic-types";
+import { actsAtRest } from "./acting/acts";
 import type { ComicCue } from "./cues";
 import {
   alphaAt,
@@ -67,6 +68,7 @@ function ended(actor: ComicActor): ComicActor {
     tag,
     crest,
     bears,
+    acts,
     ...rest
   } = actor;
   const { has, begins, legs, turns, comes, leaves, asleep, ...stays } = rest;
@@ -83,6 +85,7 @@ function ended(actor: ComicActor): ComicActor {
     asleep: asleep && true,
     crest: crest && { lean: crest.lean },
     bears: bears && {},
+    acts: actsAtRest(acts),
   };
 }
 

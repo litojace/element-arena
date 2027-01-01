@@ -4,6 +4,7 @@
  * where the figure goes and stands in its still picture too.
  */
 import type Phaser from "phaser";
+import { leant } from "../../../animation/acting";
 import { addCanvasTexture } from "../../../canvas-texture";
 import { drawAtShare } from "../../../animation/shrunk-texture";
 import { inHand } from "../comic-timing";
@@ -75,9 +76,15 @@ export const withThing =
         image.setVisible(inHand(thing, frame.ms));
         const grown = thing.grows ? frame.changed : 1;
         const size = (thing.width / picture.width) * grown;
-        if ((thing.tucked || thing.hugged) && rig.underArm?.(image))
-          image.setPosition(side * thing.x, -thing.up).setScale(size);
-        else
+        if ((thing.tucked || thing.hugged) && rig.underArm?.(image)) {
+          const at = { x: side * thing.x, y: -thing.up },
+            { acting, order } = frame,
+            held = acting
+              ? leant(acting, order.facing, at)
+              : { ...at, turned: 0 };
+          image.setPosition(held.x, held.y).setScale(size);
+          image.rotation += held.turned;
+        } else
           image
             .setPosition(x + side * thing.x * scale, y - thing.up * scale)
             .setScale(size * scale)

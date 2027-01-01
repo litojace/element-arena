@@ -13,6 +13,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Gaze } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
+import type { Act } from "./acting/acts";
 import type { ComicBackdrop } from "./backdrops";
 import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
@@ -274,6 +275,13 @@ export interface ComicActor {
   gazes?: { at: number; gaze?: Gaze }[];
   /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
   afloat?: boolean;
+  /**
+   * What it does with its body as it talks or listens, each a gesture by name
+   * (acting/gestures.ts) from `at` ms on: arms, head, ears, tail and face in
+   * its own character. It stands still for it. The still and Reduce motion
+   * show the last that goes on. Champions, in any skin.
+   */
+  acts?: readonly Act[];
   /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's

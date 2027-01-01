@@ -12,6 +12,7 @@ import {
   type ToldFace,
 } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
+import { actsEnd, moodsOf } from "./acting/acts";
 import { BACKDROPS } from "./backdrops";
 import { panelCaption } from "./comic-caption";
 import type {
@@ -133,6 +134,7 @@ export function motionEnds(panel: ComicPanel) {
       ...(a.legs ?? []),
     ])
       if (s) ends.push(s.at + s.ms);
+    ends.push(actsEnd(a.acts));
     if (a.blinkOff) ends.push(a.blinkOff.at + BLINK_MS);
     for (const t of a.turns ?? []) ends.push(t.at);
     if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
@@ -354,7 +356,7 @@ export function poundAt(
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
 export function moodAt(a: ComicActor, ms: number): AnyMood | undefined {
   let mood = a.mood;
-  for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
+  for (const m of moodsOf(a)) if (m.at <= ms) mood = m.mood;
   return mood;
 }
 
@@ -367,7 +369,7 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
 
 /** Every face an actor has in its panel that not every rig has loaded. */
 export function toldFaces(a: ComicActor): ToldFace[] {
-  const changes = [...(a.moods ?? []), ...(a.gazes ?? [])].map(({ at }) => at);
+  const changes = [...moodsOf(a), ...(a.gazes ?? [])].map(({ at }) => at);
   const faces = [-1, ...changes]
     .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
     .filter((face) => !isEverydayFace(face));

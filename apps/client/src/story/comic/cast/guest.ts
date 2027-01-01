@@ -8,6 +8,7 @@
  * way to look, a face, and how brightly its lights burn.
  */
 import type Phaser from "phaser";
+import type { Acting } from "../../../animation/acting";
 import type { AnimationState } from "../../../animation/controller";
 import type { Gaze } from "../../../art/story-faces";
 import type { AnyMood } from "../../../creature-design";
@@ -38,6 +39,8 @@ export interface RigFrame {
   crest?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
+  /** What its gestures have its body do (champions). */
+  acting?: Acting;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
   /** How far the sunglasses it wears have come into view, 0 to 1 (all). */

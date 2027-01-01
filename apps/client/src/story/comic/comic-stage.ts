@@ -48,6 +48,7 @@ import {
   toldFaces,
   opensAt,
 } from "./comic-timing";
+import { actsAtRest } from "./acting/acts";
 import { settleTouch } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
@@ -130,6 +131,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     crest: a.crest?.lean,
     crestBent: a.crest?.bent,
     arms: armsAtRest(a),
+    acts: actsAtRest(a.acts),
     bears: !!a.bears,
     glasses: a.glasses,
     stars: a.stars,

@@ -26,6 +26,7 @@ import {
   uniquePoses,
   type PaintedPose,
   type PoseOrder,
+  actingOf,
 } from "./comic-actors";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigPart } from "./cast/guest";
@@ -457,12 +458,13 @@ export class ComicRigGame {
         p.height * (1 - spot.bottom / 100) -
         scale * figure.bottom +
         f.dy * tall;
+      const order =
+        f.facing === c.order.facing
+          ? c.order
+          : { ...c.order, facing: f.facing };
       c.rig.render(
         {
-          order:
-            f.facing === c.order.facing
-              ? c.order
-              : { ...c.order, facing: f.facing },
+          order,
           held: f.held,
           speed: f.speed,
           mood: f.mood,
@@ -472,6 +474,7 @@ export class ComicRigGame {
           lean: f.lean,
           crest: f.crest,
           arms: f.arms,
+          acting: actingOf(order, c.actor.acts, ms, p.still),
           ms,
           wide,
           bears: f.bears,

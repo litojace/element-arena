@@ -1,0 +1,254 @@
+/**
+ * What an actor's gestures (ComicActor.acts) make its body do at a moment of
+ * its panel: pure, from the data, for the playing panel and its still alike.
+ * The face goes first, then the head, the body, the upper arm and last the
+ * forearm; one gesture passes into the next without going back between.
+ */
+import type { CharacterId } from "@arena/shared";
+import type { ActedArm, Acting, BodyActing } from "../../../animation/acting";
+import { ease } from "../../../animation/arm-bend";
+import type { AnyMood } from "../../../creature-design";
+import type { ComicActor, Facing } from "../comic-types";
+import {
+  gestureOf,
+  type ArmAngles,
+  type BodyAngles,
+  type Gesture,
+  type GestureName,
+} from "./gestures";
+import { mannerOf, type Manner } from "./manners";
+
+/** One gesture of an actor. */
+export interface Act {
+  does: GestureName;
+  /** From this ms on; none: as the panel opens it does it already. */
+  at?: number;
+  /** It is back by then, ms; none: it goes on, or into the next. */
+  until?: number;
+  /** From the front, the paw on this side of the reader's screen leads (the
+   *  right one, if it isn't said). */
+  paw?: "left" | "right";
+}
+
+/** How long the body takes into a gesture, and out of one, ms. */
+const INTO_MS = 520;
+const OUT_MS = 620;
+/** What sets off when, ms after the face. */
+const AFTER = { head: 60, body: 110, upper: 150, fore: 220 } as const;
+type Limb = keyof typeof AFTER;
+/** The start of one with no `at`: it has been so all along. */
+const ALWAYS = -1e6;
+
+const startOf = ({ at = ALWAYS }: Act) => at;
+const rad = (degrees = 0) => (degrees * Math.PI) / 180;
+
+/** How long until every part is there, ms. */
+const wayIn = (gesture: Gesture, { slow }: Manner) =>
+  (gesture.ms ?? INTO_MS) * slow;
+
+/** What is left of an act that goes back by its `until`, 0 to 1. */
+function leftOf({ until }: Act, { slow }: Manner, ms: number, still: boolean) {
+  if (until === undefined) return 1;
+  if (still) return ms < until ? 1 : 0;
+  const out = OUT_MS * slow;
+  return 1 - ease((ms - until + out) / out);
+}
+
+/**
+ * How far each act has the body, at `ms`: they add up to at most 1. An act
+ * goes as the next one comes. With Reduce motion (`still`) it is there, or
+ * it isn't.
+ */
+function shares(
+  acts: readonly Act[],
+  manner: Manner,
+  limb: Limb,
+  ms: number,
+  still: boolean,
+): number[] {
+  const after = AFTER[limb] * manner.slow;
+  const comes = acts.map((act) => {
+    const since = ms - startOf(act);
+    if (still) return since >= 0 ? 1 : 0;
+    return ease((since - after) / wayIn(gestureOf(act.does), manner));
+  });
+  return acts.map((act, i) => {
+    // What came later lies over it.
+    const under = comes.slice(i + 1).reduce((k, c) => k * (1 - c), 1);
+    return comes[i] * leftOf(act, manner, ms, still) * under;
+  });
+}
+
+/** How far a pulse is out just now, 0 to 1. */
+function pulseAt(act: Act, ms: number, slow: number) {
+  const { pulse } = gestureOf(act.does);
+  if (!pulse || act.at === undefined) return 0;
+  const beat = (ms - act.at - AFTER.fore * slow) / (pulse.every * slow);
+  if (beat <= 0 || beat >= pulse.times) return 0;
+  // Each a little less than the one before.
+  return Math.sin(beat * Math.PI) ** 2 * (1 - (0.5 * beat) / pulse.times);
+}
+
+const HEAD: ReadonlySet<keyof BodyAngles> = new Set([
+  "nod",
+  "cock",
+  "tuck",
+  "ears",
+]);
+const BODY_KEYS = [
+  "ahead",
+  "aside",
+  "nod",
+  "cock",
+  "shoulders",
+  "sink",
+  "tuck",
+  "ears",
+  "tail",
+] as const satisfies readonly (keyof BodyAngles)[];
+
+/** The angles as the rig takes them, seen from `facing`. */
+function asSeen(b: Required<BodyAngles>, facing: Facing): BodyActing {
+  const profile = facing === "left" || facing === "right";
+  return {
+    lean: rad(profile ? b.ahead : b.aside),
+    nod: rad(profile ? b.nod : b.cock),
+    // From the front a face goes down by coming lower.
+    tuck: b.tuck + (profile ? 0 : NOD_LOWERS * b.nod),
+    shoulders: b.shoulders,
+    sink: b.sink,
+    ears: b.ears,
+    tail: rad(b.tail),
+  };
+}
+/** Rig units a degree. */
+const NOD_LOWERS = 0.12;
+
+/** One arm of all the acts together, or none if none of them has it. */
+function blended(
+  arms: readonly (ArmAngles | undefined)[],
+  upper: readonly number[],
+  fore: readonly number[],
+): ActedArm | undefined {
+  const sum = (weights: readonly number[], of?: "upper" | "fore") =>
+    arms.reduce(
+      (all, a, i) => all + (a ? weights[i] * (of ? a[of] : 1) : 0),
+      0,
+    );
+  const came = { upper: sum(upper), fore: sum(fore) };
+  if (came.upper <= 0) return undefined;
+  const most = Math.max(...arms.map((a, i) => (a ? upper[i] : 0))),
+    strongest = arms.find((a, i) => a && upper[i] === most);
+  const leads = rad(sum(upper, "upper") / came.upper);
+  return {
+    upper: leads,
+    fore: came.fore > 0 ? rad(sum(fore, "fore") / came.fore) : leads,
+    came,
+    palm: strongest?.palm,
+  };
+}
+
+/** Who acts, and how it is seen just now. */
+interface Actor {
+  who: CharacterId;
+  facing: Facing;
+  /** Its near paw holds something, and stays where it is. */
+  nearFull: boolean;
+}
+
+/** What `acts` make its body do at `ms`, or undefined for nothing. */
+export function actingAt(
+  acts: readonly Act[] | undefined,
+  { who: id, facing, nearFull }: Actor,
+  ms: number,
+  still: boolean,
+): Acting | undefined {
+  if (!acts?.length) return undefined;
+  const manner = mannerOf(id),
+    at = (limb: Limb) => shares(acts, manner, limb, ms, still),
+    [head, body, upper, fore] = [
+      at("head"),
+      at("body"),
+      at("upper"),
+      at("fore"),
+    ];
+  if (![head, body, upper].some((s) => s.some((k) => k > 0))) return undefined;
+  const lefts = acts.map(({ paw }) => paw === "left");
+  const total = {} as Required<BodyAngles>;
+  for (const key of BODY_KEYS) {
+    const weights = HEAD.has(key) ? head : body;
+    total[key] = acts.reduce((all, act, i) => {
+      const { body: angles, pulse } = gestureOf(act.does) as Gesture,
+        mirrored = lefts[i] && (key === "cock" || key === "aside") ? -1 : 1,
+        beats = still ? 0 : pulseAt(act, ms, manner.slow),
+        angle = (angles[key] ?? 0) + (pulse?.adds[key] ?? 0) * beats;
+      return all + weights[i] * angle * mirrored * manner.big;
+    }, 0);
+  }
+  const poses = acts.map(({ does }) => ({
+    ...gestureOf(does),
+    ...manner.arms?.[does],
+  }));
+  const profile = facing === "left" || facing === "right",
+    one = (pick: (g: Gesture) => ArmAngles | undefined) =>
+      blended(poses.map(pick), upper, fore);
+  // The paw that leads is the last act's that is on its way or there.
+  const last = upper.reduce((at, k, i) => (k > 0 ? i : at), 0);
+  return {
+    ...asSeen(total, facing),
+    ...(profile
+      ? {
+          lead: one((g) => g.side?.near),
+          other: one((g) => g.side?.far),
+          reach: one((g) => g.side?.reach),
+        }
+      : { lead: one((g) => g.front?.lead), other: one((g) => g.front?.other) }),
+    swapped: lefts[last] ?? false,
+    nearFull,
+  };
+}
+
+/** The acts as the panel's end leaves them: only what goes on. */
+export function actsAtRest(
+  acts: readonly Act[] | undefined,
+): readonly Act[] | undefined {
+  const last = acts?.at(-1);
+  if (!last || last.until !== undefined) return undefined;
+  return [{ does: last.does, paw: last.paw }];
+}
+
+/** When the last of them is there, or back, ms. */
+export const actsEnd = (acts: readonly Act[] = [], id?: CharacterId) =>
+  Math.max(
+    0,
+    ...acts.map((act) => {
+      const manner = id ? mannerOf(id) : { big: 1, slow: 1 },
+        { pulse } = gestureOf(act.does),
+        there = AFTER.fore + INTO_MS + (pulse ? pulse.every * pulse.times : 0);
+      return Math.max((act.at ?? 0) + there * manner.slow, act.until ?? 0);
+    }),
+  );
+
+/** Every change of an actor's face, in order: its own, and those its gestures
+ *  bring; its own goes where both have one. */
+export function moodsOf({
+  mood,
+  moods = [],
+  acts = [],
+}: Pick<ComicActor, "mood" | "moods" | "acts">): {
+  at: number;
+  mood: AnyMood;
+}[] {
+  const brought = acts.flatMap(({ does, at = ALWAYS }) => {
+    const { face } = gestureOf(does),
+      told = mood && at === ALWAYS;
+    return face &&
+      !told &&
+      !moods.some((m) => Math.abs(m.at - at) < OWN_FACE_MS)
+      ? [{ at, mood: face as AnyMood }]
+      : [];
+  });
+  return [...moods, ...brought].sort((a, b) => a.at - b.at);
+}
+/** An actor's own face this near a gesture's start is the gesture's. */
+const OWN_FACE_MS = 600;

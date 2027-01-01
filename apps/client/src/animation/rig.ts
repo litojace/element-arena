@@ -1,3 +1,12 @@
+import {
+  actBody,
+  actEars,
+  actHead,
+  leanOf,
+  type Acting,
+  type Arm,
+} from "./acting";
+import { BentArms, type ArmsNow } from "./bent-arms";
 import { battleCurves } from "../battle-curves";
 import {
   groundHeight,
@@ -348,6 +357,7 @@ export class FighterRig {
   /** What it sits on, where its scene has them. */
   private readonly seatedLegs: SeatedLegs;
   private readonly huggingArms: HuggingArms;
+  private readonly bentArms: BentArms;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -536,6 +546,7 @@ export class FighterRig {
     }
     this.seatedLegs = new SeatedLegs(scene, this.twins);
     this.huggingArms = new HuggingArms(scene, this.twins);
+    this.bentArms = new BentArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
@@ -576,6 +587,39 @@ export class FighterRig {
           : (artOrigins.get(key) ?? ([image.originX, image.originY] as const)));
       showTexture(image, key, origin, flipX);
     }
+  }
+  /** A part turned further, over its own easing: the next frame eases on from
+   *  where it was without it. */
+  private meets(part: Part, by: number) {
+    this.met.set(part, (this.met.get(part) ?? 0) + by);
+  }
+  /** What its bent arms are made from (bent-arms.ts). */
+  private armsNow(
+    dir: Facing,
+    acting: Acting | undefined,
+    posed: ArmsNow["posed"],
+  ): ArmsNow {
+    const asDrawn = (arm: Arm) => {
+      const own = rigKey(this.character, dir, arm, this.suffix),
+        lent = this.lentFor(own),
+        origin = lent
+          ? ([lent.originX, lent.originY] as const)
+          : artOrigins.get(own)!;
+      return { key: lent?.key ?? own, flipX: !!lent, origin };
+    };
+    return {
+      id: this.character,
+      dir,
+      posed,
+      carried: this.carriedRotation + (acting ? leanOf(acting, dir) : 0),
+      shoulder: (arm) => this.layer(dir, arm)!,
+      resting: asDrawn,
+      raised: (arm) => this.raisedArt(dir, arm),
+      holds: (arm) =>
+        this.holdsUp(dir, arm) ||
+        this.empty.has(arm) ||
+        (arm === "armR" && this.propHold() !== undefined),
+    };
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
   private raisedDrawn(dir: Facing): RaisedArms {
@@ -736,6 +780,7 @@ export class FighterRig {
     this.rings?.turn(pivot, angle);
   }
   destroy() {
+    this.bentArms.destroy();
     this.root.destroy(true);
     this.effects.destroy();
     this.under.destroy();
@@ -1674,6 +1719,7 @@ export class FighterRig {
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
     head.rotation += pose.headLean ?? 0;
+    if (pose.acting) this.meets("head", actHead(pose.acting, dir, head));
     eyes.rotation = head.rotation;
     eyes.setPosition(
       Math.sin(head.rotation) * rigAnchors.eyesLift,
@@ -1686,6 +1732,7 @@ export class FighterRig {
       Math.sin(head.rotation) * rigAnchors.earsLift,
       head.y - Math.cos(head.rotation) * rigAnchors.earsLift,
     );
+    if (pose.acting) actEars(pose.acting, dir, ears);
     const earFar = this.images.get("earFar")!;
     earFar
       .setPosition(ears.x, ears.y)
@@ -1764,6 +1811,9 @@ export class FighterRig {
       }
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
+    if (pose.acting)
+      for (const [part, turned] of actBody(pose.acting, dir, this.images))
+        this.meets(part, turned);
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
@@ -1787,6 +1837,9 @@ export class FighterRig {
         { sx, sy, lowered: offsetY },
       );
     this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
+    this.bentArms.show(pose.hugs ? undefined : pose.acting, () =>
+      this.armsNow(dir, pose.acting, { armL, armR, body }),
+    );
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {
       for (const [part, image] of this.images)
@@ -1958,7 +2011,7 @@ export class FighterRig {
     if (!this.glows && (!this.suffix || !ambient)) return;
     const shown = new Set<string>();
     if (ambient && this.suffix)
-      for (const image of this.images.values()) {
+      for (const [part, image] of this.images) {
         const layers = lumeLayers.get(image.texture.key);
         if (!layers) continue;
         for (const l of layers) {
@@ -1983,7 +2036,7 @@ export class FighterRig {
             .setFlip(image.flipX, image.flipY)
             .setVisible(image.visible)
             .setAlpha(
-              image.alpha *
+              (this.bentArms.lights(part) ?? image.alpha) *
                 (reduced ? 0.5 : lumeStrength(l.kind, l.phase, now / 1000)),
             );
         }

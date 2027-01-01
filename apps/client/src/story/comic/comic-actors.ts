@@ -14,7 +14,8 @@ import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
 import type { AnyMood, SkinLook } from "../../creature-design";
 import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
-import type { Arms } from "./comic-timing";
+import { actingAt, type Act } from "./acting/acts";
+import { inHand, type Arms } from "./comic-timing";
 import type {
   Facing,
   RibbonTie,
@@ -61,6 +62,8 @@ export interface PoseOrder {
   crestBent?: boolean;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
+  /** What it does with its body at the panel's end (ComicActor.acts). */
+  acts?: readonly Act[];
   /** It bears something up at the panel's end (ComicActor.bears). */
   bears?: boolean;
   /** The sunglasses it wears (ComicActor.glasses). */
@@ -97,19 +100,24 @@ const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
 
 /**
  * `order` with nothing but its body: what it is sized by. A champion in its
- * own look, not a skin's, its head up, and no stars over it; a guest without the light that
- * gives it a shadow.
+ * own look, not a skin's, its head up, standing plain, and no stars over it; a
+ * guest without the light that gives it a shadow.
  */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
   headLean: undefined,
+  acts: undefined,
   light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || !!order.stars || !!order.headLean || inItsLight(order);
+  !!order.skin ||
+  !!order.stars ||
+  !!order.headLean ||
+  !!order.acts ||
+  inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -140,6 +148,7 @@ export const poseKey = (p: PoseOrder) =>
     p.crest ?? "",
     p.crestBent ? "bent" : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
+    p.acts ? JSON.stringify(p.acts) : "",
     p.bears ? "bears" : "",
     p.glasses
       ? `${p.glasses.pair}-glasses:${p.glasses.slipped ?? 0},${p.glasses.crooked ?? 0}`
@@ -295,8 +304,12 @@ export function poseFor(
     crest,
     asleep,
     arms,
+    acting,
     noSparks,
-  }: Pick<RigFrame, "mood" | "gaze" | "crest" | "asleep" | "arms" | "noSparks">,
+  }: Pick<
+    RigFrame,
+    "mood" | "gaze" | "crest" | "asleep" | "arms" | "acting" | "noSparks"
+  >,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -311,6 +324,7 @@ export function poseFor(
     crest,
     reach: arms?.near,
     offer: arms?.free,
+    acting,
     shell: order.shell,
     armsLow: order.armsLow,
     hugs: order.has?.hugged,
@@ -328,6 +342,23 @@ export function poseFor(
     softPuffs: true,
   };
 }
+
+/** What `acts` have an order's figure do at `ms`: a champion; a guest has no
+ *  such arms. */
+export const actingOf = (
+  { who, facing, has }: PoseOrder,
+  acts: PoseOrder["acts"],
+  ms: number,
+  still: boolean,
+) =>
+  isGuest(who)
+    ? undefined
+    : actingAt(
+        acts,
+        { who, facing, nearFull: !!has && !has.hugged && inHand(has, ms) },
+        ms,
+        still,
+      );
 
 /** When a still shows a pose that comes back round to itself, `at` s into it. */
 export const stillAt = (at: number) => 5000 + at * 1000;
@@ -366,6 +397,7 @@ export function holdStill(
         lean: order.lean,
         crest: order.crest,
         arms: order.arms,
+        acting: actingOf(order, order.acts, Infinity, true),
         bears: order.bears ? 1 : undefined,
         noSparks: !order.skin,
       },
