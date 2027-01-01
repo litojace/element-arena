@@ -47,10 +47,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.back": "← ログインに戻る",
   "welcome.auth.appleReveal": "Appleで登録した？",
   "welcome.auth.apple": "Appleで続ける",
+  "welcome.auth.google": "Googleで続ける",
   "welcome.auth.unavailable":
     "今はログインできないよ。少しあとでまた試してね。",
   "welcome.auth.signingIn": "ログイン中…",
   "welcome.auth.appleFailed": "Appleでのサインインに失敗したよ。",
+  "welcome.auth.googleFailed": "Googleでのサインインに失敗したよ。",
   "welcome.auth.guest.wait": "ゲストパスを準備中…",
   "welcome.auth.guest.off":
     "ゲストプレイはまだオフだよ。登録かログインしてね。",

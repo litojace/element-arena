@@ -1,43 +1,31 @@
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { hash, type G } from "../fx-kits";
+import { BILLOWS, STRANDS } from "./thundercloud-shape";
 
 /**
- * Thunderstorm's cloud: heaped billows lit from the upper left, a flat dark
- * base, and its own lightning showing through from inside.
+ * Thunderstorm's cloud: billows that carry smaller ones on their lit side,
+ * lit from the upper left, over a belly of hanging pouches of every size, and
+ * its own lightning showing through from inside, by the bolt it sends down.
  */
-const TONE = {
-  ink: 0x14122b,
-  base: 0x292750,
-  shade: 0x3c3a6c,
-  body: 0x5f5f9a,
-  lit: 0x9295c8,
-};
-/** Lightning seen through cloud: violet first, then nearly white. */
+
+/** From its deepest shade to full light. */
+const TONES = [0x1f1d42, 0x33315f, 0x4b4a82, 0x6a6ba6, 0x9296c9, 0xc0c7ea];
+/** The dark round it, and how many px of it. */
+const INK = 0x14122b,
+  EDGE = 2.2;
+/** How far a billow's own light and shade part, in shares of the tones. */
+const DEPTH = 0.17;
+/** A billow's height for its width. */
+const TALL = 0.9;
+/** Lightning seen through cloud: violet where it is thick, then nearly white. */
 const HAZE = 0xa98bf2,
   LIGHT = 0xfff0b8;
-
-/** Its billows, back to front, 1 the half width: where and how big. */
-const PUFFS = [
-  { x: 0.02, y: -0.42, r: 0.27 },
-  { x: -0.3, y: -0.33, r: 0.25 },
-  { x: 0.33, y: -0.3, r: 0.24 },
-  { x: -0.56, y: -0.2, r: 0.23 },
-  { x: 0.6, y: -0.17, r: 0.22 },
-  { x: 0.12, y: -0.24, r: 0.27 },
-  { x: -0.14, y: -0.2, r: 0.26 },
-  { x: -0.8, y: -0.06, r: 0.16 },
-  { x: 0.82, y: -0.04, r: 0.15 },
-  { x: -0.4, y: -0.12, r: 0.24 },
-  { x: 0.4, y: -0.11, r: 0.23 },
-  { x: 0.02, y: -0.13, r: 0.25 },
-];
-
-/**
- * Half how high its flat base is: under every billow's belly, however little
- * is heaped up yet or however far it has thinned.
- */
-const LOW = 0.13;
+/** Where along it a bolt leaves, left or right, 1 its half width. */
+export const ROOT = 0.36;
+/** From where in the cloud its lightning shines, and how far. */
+const HEART = -0.02,
+  SHINES = 0.6;
 
 export interface CloudLook {
   /** Half its width. */
@@ -46,94 +34,164 @@ export interface CloudLook {
   heap: number;
   /** 0..1: how much lightning shows inside it. */
   charge: number;
-  /** How far it has thinned out: its base first, then billow by billow. */
+  /** How far it has thinned out, billow by billow. */
   apart: number;
   alpha: number;
   time: number;
+  /** Every small billow and strand of rain, or only the large ones (Low). */
+  rich?: boolean;
+  /** Where along it its lightning is, 1 its half width. */
+  root?: number;
 }
 
-/** The cloud with the middle of its flat base at (x, y). */
+const toneAt = (light: number) => {
+  const at = Math.min(0.9999, Math.max(0, light)) * (TONES.length - 1),
+    i = Math.floor(at);
+  return mixColour(TONES[i]!, TONES[i + 1]!, at - i);
+};
+
+/** One round of a billow, from the billow's middle, 1 its radius. */
+interface Bump {
+  x: number;
+  y: number;
+  r: number;
+}
+/** What each billow is rounded out of: itself and its small ones. */
+const BUMPS: readonly Bump[][] = BILLOWS.map(({ knobs = 0, faces = 0 }, of) => [
+  { x: 0, y: 0, r: 1 },
+  ...Array.from({ length: knobs }, (_, i) => {
+    const seed = of * 17 + i,
+      share = knobs > 1 ? i / (knobs - 1) - 0.5 : 0,
+      a = faces + share * 2.9 + (hash(seed) - 0.5) * 0.4,
+      r = 0.3 + 0.24 * hash(seed + 0.4),
+      out = 1.1 - r * 0.62;
+    return { x: Math.cos(a) * out, y: Math.sin(a) * out, r };
+  }),
+]);
+
+/** The cloud with the middle of its belly at (x, y). */
 export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
-  const { wide, heap, charge, apart, alpha, time } = look;
+  const {
+    wide,
+    heap,
+    charge,
+    apart,
+    alpha,
+    time,
+    rich = true,
+    root = 0,
+  } = look;
   if (alpha <= 0.01 || heap <= 0) return;
   const spread = 0.55 + 0.45 * heap;
-  // Its flat base goes before the billows it carries.
-  const base = 1 - smoothstep(0, 0.4, apart);
-  const puffs = PUFFS.map((p, i) => {
-    const roll = Math.sin(time / 700 + i * 2.1) * 0.018,
-      // Each in its own time, and drifting its own way: up, and outward.
-      gone = smoothstep(0.4 * hash(i * 3 + 1), 0.6 + 0.4 * hash(i * 5), apart),
-      out = 1 + gone * (0.1 + 0.4 * hash(i));
+  /** Where a billow is now, and how much of it is left. */
+  const now = BILLOWS.map((_, i) => {
+    // Each in its own time, and drifting its own way: up, and outward.
+    const gone = smoothstep(
+      0.4 * hash(i * 3 + 1),
+      0.6 + 0.4 * hash(i * 5),
+      apart,
+    );
     return {
-      x: x + p.x * wide * out * spread,
-      y: y + (p.y * heap + roll - gone * (0.05 + 0.3 * hash(i + 4))) * wide,
-      r: p.r * wide * spread * (1 - 0.3 * gone),
-      // It draws out into a flat wisp: small round ones would be beads.
-      tall: 0.93 * (1 - 0.72 * gone),
-      // The last of them go together: one alone would hang there like a plate.
+      gone,
+      roll: Math.sin(time / 700 + i * 2.1) * 0.014,
+      swell: 1 + Math.sin(time / 900 + i * 1.3) * 0.02,
+      out: 1 + gone * (0.1 + 0.4 * hash(i)),
+      up: gone * (0.05 + 0.3 * hash(i + 4)),
+      // It shrinks as the whole small puff it is, and fades once it is small.
+      size: 1 - 0.62 * gone,
+      // The last of them go together: none is left hanging there alone.
       show:
         alpha *
-        (1 - smoothstep(0.2, 0.95, gone)) *
-        (1 - smoothstep(0.45, 0.85, apart)),
-      // Low billows are in the shade of the ones above, high ones in light.
-      high: Math.min(1, -p.y / 0.42),
-      // How near the lightning it stands: it shines out from the middle.
-      near: Math.max(0, 1 - Math.hypot(p.x, (p.y + 0.06) * 1.6) / 0.62),
+        (1 - smoothstep(0.3, 1, gone)) *
+        (1 - smoothstep(0.42, 0.82, apart)),
     };
   });
-  type Puff = (typeof puffs)[number];
-  /** One round of a billow: `off` from its middle, `size` of it, `grow` px. */
-  const disc = (
+  /** All of billow `i` in one colour: its bumps are one mass, not balls. */
+  const mass = (
+    i: number,
     color: number,
-    p: Puff,
-    { dx = 0, dy = 0, size = 1, grow = 0 } = {},
+    show: number,
+    { size = 1, grow = 0 } = {},
   ) => {
-    if (p.show <= 0.01) return;
-    g.fillStyle(color, p.show).fillEllipse(
-      p.x + dx * p.r,
-      p.y + dy * p.r * p.tall,
-      (p.r * size + grow) * 2,
-      (p.r * size * p.tall + grow) * 2,
-      26,
-    );
-  };
-  const slab = (color: number, grow: number) =>
-    base > 0.01 &&
-    g
-      .fillStyle(color, alpha * base)
-      .fillEllipse(
-        x,
-        y + 0.03 * wide,
-        (wide * 0.86 * spread * (0.6 + 0.4 * base) + grow) * 2,
-        (wide * LOW + grow) * 2,
-        30,
+    const b = BILLOWS[i]!,
+      n = now[i]!;
+    if (n.show <= 0.01) return;
+    const w = b.r * wide * spread * n.swell * n.size,
+      h = w * TALL,
+      // Smaller, it draws to its upper left, where the light comes from.
+      cx = x + b.x * wide * n.out * spread - (1 - size) * 0.5 * w,
+      cy =
+        y +
+        (b.y * (b.y < 0 ? heap : 1) + n.roll - n.up) * wide -
+        (1 - size) * 0.72 * h;
+    g.fillStyle(color, show);
+    BUMPS[i]!.forEach((bump, j) => {
+      if (j && !rich) return;
+      // Without its small ones it is a little rounder, or gaps would show.
+      const s = bump.r * size * (j || rich ? 1 : 1.07);
+      g.fillEllipse(
+        cx + bump.x * size * w,
+        cy + bump.y * size * h,
+        (s * w + grow) * 2,
+        (s * h + grow) * 2,
+        s * w > 16 ? 24 : s * w > 6 ? 14 : 10,
       );
-  slab(TONE.ink, 3);
-  for (const p of puffs) disc(TONE.ink, p, { grow: 3 });
-  slab(TONE.base, 0);
-  // Each billow is lit along its top and falls into one common shade below,
-  // so they read as one heap and not as balls.
-  for (const p of puffs) {
-    const lamp = charge * p.near,
-      lit = (color: number, k: number) =>
-        mixColour(
-          mixColour(color, HAZE, Math.min(1, lamp * k * 1.6)),
-          LIGHT,
-          lamp * lamp * k,
-        ),
-      top = mixColour(TONE.body, TONE.lit, p.high);
-    disc(lit(top, 0.6), p);
-    disc(lit(mixColour(TONE.shade, TONE.body, 0.35 + 0.65 * p.high), 0.75), p, {
-      dx: 0.05,
-      dy: 0.13,
-      size: 0.9,
     });
-    disc(lit(mixColour(TONE.base, TONE.shade, 0.4 + 0.6 * p.high), 0.95), p, {
-      dx: 0.06,
-      dy: 0.34,
-      size: 0.76,
-    });
-  }
-  // Its flat underside, in full shade.
-  slab(mixColour(TONE.base, HAZE, charge * 0.35), -0.02 * wide);
+  };
+  const lit = (light: number, lamp: number) =>
+    mixColour(
+      mixColour(toneAt(light), HAZE, Math.min(1, lamp * 1.3)),
+      LIGHT,
+      lamp ** 1.5,
+    );
+  if (rich) strands(g, x, y, look, spread);
+  // Its edge goes before it does, or it would show through as it thins.
+  now.forEach((n, i) => mass(i, INK, n.show ** 2 / alpha, { grow: EDGE }));
+  now.forEach((n, i) => {
+    const { x: bx, y: by, light } = BILLOWS[i]!,
+      far = Math.hypot(bx - root, (by - HEART) * 1.35),
+      // Thick and thin: neighbours never light up alike.
+      lamp =
+        charge *
+        Math.sqrt(Math.max(0, 1 - far / SHINES)) *
+        (0.8 + 0.2 * hash(i * 7 + 2));
+    // Its shaded side, its body, its light from the upper left. Lightning
+    // shines out of its thick middle and leaves its rim dark.
+    mass(i, lit(light - DEPTH, lamp * 0.3), n.show);
+    mass(i, lit(light - DEPTH * 0.35, lamp * 0.65), n.show, { size: 0.9 });
+    mass(i, lit(light + DEPTH * 0.3, lamp * 0.9), n.show, { size: 0.74 });
+    if (rich) mass(i, lit(light + DEPTH, lamp), n.show, { size: 0.5 });
+  });
+}
+
+/** Far rain hanging out of the belly in thin strands, slanting as its drops do. */
+function strands(
+  g: G,
+  x: number,
+  y: number,
+  { wide, charge, apart, alpha, heap, time }: CloudLook,
+  spread: number,
+) {
+  const show =
+    alpha * (1 - smoothstep(0, 0.4, apart)) * smoothstep(0.3, 0.9, heap);
+  if (show <= 0.01) return;
+  const color = mixColour(toneAt(0.62), HAZE, charge * 0.5);
+  STRANDS.forEach((s, i) => {
+    const long = s.long * wide * (0.85 + 0.15 * Math.sin(time / 500 + i * 2.7)),
+      from = { x: x + s.x * wide * spread, y: y + s.y * wide },
+      at = (down: number, side: number) => ({
+        x: from.x + 0.12 * long * down + side,
+        y: from.y + long * down,
+      });
+    // One in another: fainter towards its end.
+    for (const [down, half] of [
+      [1, 0.9],
+      [0.7, 1.4],
+      [0.4, 1.8],
+    ] as const)
+      g.fillStyle(color, show * 0.3).fillPoints(
+        [at(-0.3, 0), at(0.1, -half), at(down, 0), at(0.1, half)],
+        true,
+      );
+  });
 }
