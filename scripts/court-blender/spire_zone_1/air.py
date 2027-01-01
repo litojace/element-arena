@@ -23,7 +23,7 @@ TONES = (6, 52, 98)
 # as a cloud, so it is pale on its shaded side too, over the stretch where the
 # stone goes out of sight (px drawn up), and some way round it.
 BANK = replace(AIR, sea=("#c6cfee", "#ebebf6", "#fff8ea"))
-HIDES, ROUND = (-226, -252, -330, -420), 26
+HIDES, ROUND = (-222, -246, -262, -345), 20
 # Far off, behind the platform, the clouds sink into the blue (rows from, to, how
 # much): the fight's title and its clock lie there and have to read.
 FAR, HAZE = (40.0, -70.0, 0.74), "#6f92cb"
@@ -74,8 +74,8 @@ def bank(layer, form):
     the cloud's own shape (`form`) does, not in an oval round the stone."""
     up, (a, b, c, d) = layer.up(), HIDES
     foot = (layer.kind == THING) * smooth(a, b, up) * smooth(d, c, up)
-    near = np.clip(layer.blur(foot.astype(np.float32), ROUND) * 3.2, 0, 1.6)
-    return np.clip(near * 3, 0, 1) * smooth(0.25, 0.85, near + np.clip(form, 0.5, 1.5) - 1)
+    near = np.clip(layer.blur(foot.astype(np.float32), ROUND) * 2.6, 0, 1.3)
+    return np.clip(near, 0, 1) * smooth(0.10, 0.90, near + np.clip(form, 0.5, 1.5) - 1)
 
 
 def air(layer, img):

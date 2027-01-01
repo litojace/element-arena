@@ -29,17 +29,22 @@ COVERS, CLOUD = -240, 122   # that line (drawn px up); a cloud length (px)
 PILE = (0.02, 0.42, 1.15, 0.52, 0), (-0.55, 0.34, 0.50, 0.32, 9), (0.52, 0.38, 0.46, 0.30, 6)
 
 
+def covering(foot, x, y, rx, ry, more):
+    """A bank before a thing whose face stands at `foot`: as high as it takes to
+    cover it from that line on, however far before it the bank lies."""
+    return x, y, rx, ry, (COVERS - LEVEL + (y - ry / 2 - foot) + more) / CLOUD
+
+
 def heaped(x, y, w):
-    """A bank round a foot `w` px wide, most of it in front: as high as it takes
-    to cover the stone from there, whatever the rock's size."""
-    def tall(b, ry, more):
-        return (COVERS - LEVEL + w * (b - ry / 2) + more) / CLOUD
-
-    return tuple((x + w * a, y + w * b, w * rx, w * ry, tall(b, ry, more)) for a, b, rx, ry, more in PILE)
+    """The banks round a rock `w` px wide, most of them in front."""
+    return tuple(covering(y, x + w * a, y + w * b, w * rx, w * ry, more) for a, b, rx, ry, more in PILE)
 
 
-# The one across all four of the ruin's legs.
-LONG_BANK = (1815, 2, 250, 84, 0.98), (1690, -26, 62, 36, 1.08), (1786, -18, 70, 38, 1.03), (1880, -28, 66, 36, 1.09), (1962, -14, 60, 36, 1.02)
+# The one across all four of the ruin's legs, and its lumps.
+LEGS = -84
+LONG_BANK = tuple(covering(LEGS, *bank) for bank in (
+    (1815, -14, 250, 84, 0), (1690, -50, 62, 36, 10), (1786, -42, 70, 38, 4), (1880, -52, 66, 36, 11), (1962, -44, 60, 36, 7),
+))
 BANKS = (
     *(puff for x, y, w, *_ in ROCKS for puff in heaped(x, y, w)), *LONG_BANK,
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
