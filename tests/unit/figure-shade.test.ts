@@ -228,6 +228,23 @@ describe("where a shadow lies", () => {
     expect(wide(turtle, { up: true })).toBeGreaterThan(64 / 85);
     expect(wide(turtle, { up: true, onWide: 0.3 })).toBeCloseTo(0.3);
   });
+  it("lies under the legs of who sits up on a thing, whatever trails behind", () => {
+    // Up on the frozen wave, its cape out behind it: the dark went with the
+    // cape, away from the feet (chapter 2, "together").
+    const caped = {
+      left: 20,
+      right: 30,
+      middle: 10,
+      breadth: 40,
+      low: { left: -40, right: 12 },
+    };
+    const sits = { up: true, sits: true };
+    const middle = aside(caped, sits) * 85,
+      half = shapeOf(caped, sits).half * 85;
+    expect(middle).toBeCloseTo(-5);
+    expect(middle + half).toBeGreaterThan(30);
+    expect(middle - half).toBeLessThan(-40);
+  });
   it("is as wide as the body with one foot lifted", () => {
     // Halcyra, hopping on the photo stand: a dot lay under it.
     const oneFoot = {
