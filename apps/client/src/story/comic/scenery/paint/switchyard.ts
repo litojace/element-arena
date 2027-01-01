@@ -8,7 +8,7 @@ import {
   transformer,
 } from "../../../../world-art/conductor-ring-parts";
 import { FRAME, HORIZON, ROAD_TOP } from "../vale-frame";
-import { bloom, css, ink, mix, pen, rng, type Ctx, type RGB } from "./brush";
+import { bloom, css, ink, mix, pen, type Ctx, type RGB } from "./brush";
 import {
   footprint,
   plate,
@@ -239,33 +239,12 @@ function switchyard(c: Ctx) {
   }
 }
 
-/** Rain close to the eye, thin and leaning, over any storm scene. */
-function rain(c: Ctx) {
-  const r = rng(417);
-  c.lineCap = "round";
-  for (let i = 0; i < 620; i++) {
-    const x = r() * (W + 200) - 100,
-      y = r() * H,
-      l = 26 + r() * 62;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(x - l * 0.2, y + l);
-    c.lineWidth = pen(1.6 + r() * 2.1);
-    c.strokeStyle = css(
-      x < W / 2 ? COIL.westCore : COIL.steelLit,
-      0.14 + r() * 0.22,
-    );
-    c.stroke();
-  }
-}
-
 export const SWITCHYARD_SET = {
   id: "switchyard",
   pictures: {
     switchyard: layer(switchyard),
     "magnet-yard": layer(magnetYard),
     "magnet-bucket": leftPiece(610, 500, nearBucket),
-    "coilworks-rain": layer(rain),
   },
   soft: { "switchyard-soft": { from: "switchyard", blur: 9 } },
 } satisfies ScenerySet;

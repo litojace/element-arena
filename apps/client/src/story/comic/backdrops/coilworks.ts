@@ -14,6 +14,7 @@
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { SCREEN_BARS } from "../scenery/coilworks-places";
+import { RAIN_FAR, rainLands, rainNear } from "./rain";
 
 const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
 
@@ -168,13 +169,14 @@ export const COILWORKS_BACKDROPS = {
   /** On the tram's roof, by its trolley pole; its power comes on. */
   "coilworks-tram-roof": {
     layers: {
-      far: STORM,
+      far: [...STORM, RAIN_FAR],
       mid: [
         { picture: "coilworks-stop" },
         { picture: "tram-roof" },
         { picture: "tram-roof-power", at: 1200, over: 160 },
+        rainLands({ floor: TRAM_ROOF, across: [660, 2940] }),
       ],
-      near: [{ picture: "coilworks-rain" }],
+      near: [rainNear()],
     },
     ground: "painted",
     floor: TRAM_ROOF,

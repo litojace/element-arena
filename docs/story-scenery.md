@@ -81,7 +81,7 @@ made with `stage_props/parts.py`.
 
 What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
-`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`; chapter 3's copies
+`shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
 glares, lanes of light, rainbows and the lamp's glow) and small things people handle.
 
@@ -166,7 +166,8 @@ the place when the story lights it (docs/scenery-style.md, 3).
 | `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
 | `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
 | `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
-| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `sky-terrace-glow`, `-edge`; `-pier`              | 2880 × 720; 560 × 900 | its three fires' glow, its edge; a pier                                                                |
+| `fire-loop`                                       | 2400 × 368            | one great fire in 16 drawings, side by side, for every fire that burns                                 |
 | `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
 | `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
 
@@ -245,6 +246,106 @@ Clouds drift (40 s), birds glide across once with a fade in and out
 (14 s), the near tuft sways three times: each runs once while its panel
 shows, never for ever, and only on composited `transform` and `opacity`.
 Nothing moves with Reduce motion (the comic's `.is-moving`).
+
+## Water that moves
+
+A wave or a splash is played drawing by drawing in place of one picture that
+slides (`ComicPanel.waters`, `story/comic/water/`). Chapter 2 has four:
+
+- `shallows-breaker`, the great wave of `ch2.wreck/the-wave`: it runs in,
+  breaks over somebody and drains away;
+- `shallows-swell`, a wave that rises and stands, its water climbing in a loop
+  with no seam: the one the Echoes ride, the two at dusk, and the one that
+  turns to ice (`stops` holds it; the ice, `shallows-slide`, is modeled from
+  the same wave by `shallows_ice`, so they match);
+- `shallows-fountain`, one splash for everybody who comes out of the water;
+- `shallows-tide`, the long wave behind the town, in the far scenery
+  (`layer: "far"`).
+
+`chapters/chapter-2-waters.ts` places them. One sheet serves several panels: a
+water has its own spot and `size`, may stand in `front`, and
+takes the hour's color (`wash`), since every sheet is in daylight.
+
+- **The drawings** are made before the game is built, by
+  `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
+  in `scenery/drawn/`, cut in tiles of 32 px so that the air between drops
+  costs nothing. A sheet is at most 4096 px a side.
+- **Nothing is fetched or decoded while it plays.** The sheet is loaded with
+  its page (`water-sheets.ts`) and closed with the comic.
+- **Water stands on something and lands on something.** On the ground, on the
+  same sheet, lie strips: for the great wave wet sand, the sheet of water that
+  runs ahead of it and lies behind it to the sea, and the line of foam it
+  leaves; for a swell the thin water round its foot, which laps to and fro;
+  for a splash the puddle it falls into, which spreads and drains after the
+  last drop. Each is drawn on its canvas once, then only moved, spread and
+  faded. Place a wave by its foot: posts and figures whose feet are lower in
+  the picture are nearer, and stand in front of it.
+- **The wave has two canvases:** one behind the cast until the water lands,
+  one in front from then on. Each is drawn on only when its drawing changes. Between two
+  drawings of the wave running in, the canvas is moved and stretched to where
+  the next one lies.
+- **Its clock is a CSS animation** (`themes/poster/story-water.css`), so a tap
+  that finishes the panel and a comic opened part-way reach it too.
+- **`lands`** is the sheet's moment 0. The great wave comes down then: the
+  panel's shake and cue share it, and whoever stands there `leaves` just after.
+  A swell stands at its full height, and a splash begins
+  (`tests/unit/story-water.test.ts`).
+- **Low graphics** gets a smaller sheet with about half the drawings, of the
+  same wave. **Reduce motion** gets one drawing that fades in and out.
+
+**Current runs the same way.** `street-surge` (`ch7.roof/surge-coming`) is a
+sheet like the waters': its head runs up the wet street in 0.64 s, then it
+crackles on in a loop of six drawings that melt into each other, so that
+nothing flashes. `scripts/comic-blender/street_surge` draws it and
+`drawn_sheet.py` packs it, as it does the waters.
+
+| Sheet                   | Drawings | Size        | On disk | Decoded |
+| ----------------------- | -------- | ----------- | ------- | ------- |
+| `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
+| `shallows-breaker-low`  | 17       | 2048 × 951  | 285 KB  | 7.8 MB  |
+| `shallows-fountain`     | 19       | 2048 × 1044 | 394 KB  | 8.6 MB  |
+| `shallows-fountain-low` | 10       | 2048 × 438  | 134 KB  | 3.6 MB  |
+| `shallows-swell`        | 17       | 2048 × 1131 | 271 KB  | 9.3 MB  |
+| `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
+| `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
+| `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
+
+## Fires
+
+A great fire (`backdrops/fire.ts`, `fire-nodes.ts`) is one picture of 16
+drawings side by side (`scenery/paint/fire-loop.ts`), 12 a second, for every
+fire in a place. A window one drawing wide steps along it
+(`themes/poster/story-fire.css`): only the compositor moves it.
+
+- A place says where each burns: `fires([{ x, y, tall }])`, `y` the row of its
+  coals. Give two fires another `from` (where in the loop it starts), and turn
+  one round with `mirrored`, so that they never burn in step.
+- It goes last, before the picture of its light: nothing there is brighter.
+- Every rhythm in it fits the loop a whole number of times. Change one, and
+  keep it a whole number, or the fire jumps once a loop.
+- Low graphics plays every second drawing; with Reduce motion it is one still
+  drawing.
+
+## Rain
+
+Coilworks' rain (`backdrops/rain.ts`, `rain-nodes.ts`) is two tiles of streaks
+that fall, over and over, and small splashes where they land. Nothing is drawn
+while it plays: the compositor moves it (`themes/poster/story-rain.css`).
+
+- **Two depths:** `RAIN_FAR`, fine and slow, goes last in the far layer, before
+  the sky; `rainNear(lights)`, long and fast, in the near layer, over everyone.
+  Both lean left by a fifth of their fall. The streaks are strong against a dark
+  wall and clouds, and few enough that no face is hidden.
+- **Lamps light it:** a place lists its lamps and signs (`RainLight`: where, how
+  far, which color). Before them the streaks are there twice, and a splash takes
+  the color of the nearest.
+- **It lands where the floor is:** `rainLands` takes the place's own `floor`
+  (the one its cast stands on), so nothing splashes on a wall, or under or
+  behind a thing that stands on it (`rain-places.ts`). Crowns and short ticks
+  on the floor, ticks on `ledges` (a parapet, a lid), rings in `puddles`. Each
+  opens and is gone in 0.3 s.
+- **Low graphics** has the streaks once and a third of the splashes. **Reduce
+  motion** has the streaks and the rings, still.
 
 ## Adding a place
 

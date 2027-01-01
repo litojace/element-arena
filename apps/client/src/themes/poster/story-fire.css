@@ -1,0 +1,37 @@
+/* Fires in a comic's backdrop (story/comic/fire-nodes.ts): a window one
+   drawing wide, and the picture of them all stepping along behind it. Only
+   the compositor moves it. Still, it is one drawing of the fire. */
+:root[data-ui="poster"] .story-comic .sc-fire {
+  position: absolute;
+  overflow: hidden;
+  translate: -50% 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-fire.is-mirrored {
+  scale: -1 1;
+}
+:root[data-ui="poster"] .story-comic .sc-fire > img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  transform: translateX(var(--still));
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-fire
+  > img {
+  animation: sc-burns var(--fire-ms) steps(var(--drawings)) var(--fire-from)
+    both;
+  animation-iteration-count: infinite;
+}
+@keyframes sc-burns {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}

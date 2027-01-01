@@ -17,7 +17,6 @@ import type { ScenerySet } from "./scene-picture";
 import { HUM_SET } from "./hum-lights";
 import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
-import { SHALLOWS_DOCK_SET } from "./shallows-dock";
 import { SHALLOWS_EVENING_SET } from "./shallows-evening";
 import { SHALLOWS_NIGHT_SET } from "./shallows-night";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
@@ -74,6 +73,8 @@ import { WORN_GLASSES_SET } from "./worn-glasses";
 import { WISH_WALL_SET } from "./wish-wall";
 import { COILWORKS_SET } from "./coilworks";
 import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
+import { COILWORKS_RAIN_SET } from "./coilworks-rain";
+import { FIRE_LOOP_SET } from "./fire-loop";
 import { COILWORKS_SCREEN_SET } from "./coilworks-screen";
 import { COILWORKS_STOP_SET } from "./coilworks-stop";
 import { COILWORKS_STREET_SET } from "./coilworks-street";
@@ -92,7 +93,6 @@ import { YARD_GATE_SET } from "./yard-gate";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
-  SHALLOWS_DOCK_SET,
   SHALLOWS_WRECK_SET,
   SHALLOWS_EVENING_SET,
   SHALLOWS_COURT_SET,
@@ -160,6 +160,8 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   WORN_GLASSES_SET,
   COILWORKS_SET,
   COILWORKS_STREET_SET,
+  COILWORKS_RAIN_SET,
+  FIRE_LOOP_SET,
   COILWORKS_SCREEN_SET,
   COILWORKS_STOP_SET,
   COILWORKS_THINGS_SET,

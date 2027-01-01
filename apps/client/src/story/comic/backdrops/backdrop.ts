@@ -10,6 +10,8 @@
  * first.
  */
 import type { PictureTiming } from "../timed-picture";
+import type { Fire } from "./fire";
+import type { RainFall, RainLands } from "./rain";
 
 /** How deep each layer is: how much of the camera's pan it follows. */
 export const LAYER_DEPTH = { far: 0.2, mid: 1, near: 1.6 } as const;
@@ -37,6 +39,12 @@ export interface ScenePiece extends PictureTiming {
    * rises and falls, firelight dips and burns up again (story-scenery.css).
    */
   motion?: "drift" | "glide" | "sway" | "breathe" | "burn";
+  /** The picture is a tile of rain that falls over the whole layer. */
+  falls?: RainFall;
+  /** The picture holds the splashes rain makes where it lands. */
+  lands?: RainLands;
+  /** The picture holds a fire's drawings: it burns at each of these. */
+  burns?: readonly Fire[];
   /** What a dark place's light throws: as strong as it burns (story-lamp.css). */
   lamplit?: true;
   /**

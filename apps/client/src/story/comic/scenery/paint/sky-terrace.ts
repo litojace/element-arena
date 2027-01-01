@@ -39,7 +39,7 @@ import { farCone, lavaField, peaksDome, smokeBanks } from "./peaks-sky";
 import { brazier, brazierShade } from "./peaks-terrace";
 import { candleGroup } from "./peaks-wax";
 import { roundJoints, stoneAt, type RoundFloor } from "./round-floor";
-import { FIRE_SHAPES, fireColumn, fireGlow } from "./sky-terrace-fire";
+import { fireGlow } from "./sky-terrace-fire";
 import { DEN_SCALE, type ScenePicture, type ScenerySet } from "./scene-picture";
 
 const { w: W, h: H } = FRAME;
@@ -278,21 +278,18 @@ function mid(c: Ctx, light: PeaksLight) {
   veil(c, 0, W, 810, H, light.shade, 0, 0.4);
 }
 
-/** The three columns of fire: where each stands in its bowl, and its size. */
-const COLUMNS = FIRES.map((f, i) => {
+/** The three great fires (backdrops/fire.ts burns them): where each stands in
+ *  its bowl, and its size. */
+const COLUMNS = FIRES.map((f) => {
   const { x, y, h } = standing(f);
   return {
     x,
     y: y - h * 0.9,
     w: h * 0.54,
     h: h * 2.6,
-    shape: FIRE_SHAPES[i],
     floor: y,
-    seed: 751 + i * 7,
   };
 });
-const fires = (c: Ctx) =>
-  COLUMNS.forEach((f) => fireColumn(c, f.x, f.y, f.w, f.h, f.shape, f.seed));
 /** Their light: round them, and in pools on the floor. */
 const fireLight = (c: Ctx) =>
   COLUMNS.forEach((f) => {
@@ -382,7 +379,6 @@ export const SKY_TERRACE_SET = {
     "sky-terrace-mid": big((c) => mid(c, DUSK)),
     "sky-terrace-night-far": big((c) => far(c, NIGHT), true),
     "sky-terrace-night": big((c) => mid(c, NIGHT)),
-    "sky-terrace-fires": big(fires),
     "sky-terrace-glow": big(fireLight),
     "sky-terrace-edge": big((c) => edge(c, NIGHT)),
     "sky-terrace-pier": { ...PIER, paint: (c) => nearPier(c, DUSK) },
