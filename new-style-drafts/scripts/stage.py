@@ -175,3 +175,19 @@ def group(at,turn,tilt,objs,scale=1):
     e=D.objects.new("g",None); bpy.context.collection.objects.link(e)
     for o in objs: o.parent=e
     e.location=at; e.rotation_euler=(math.radians(tilt),0,math.radians(turn)); e.scale=(scale,)*3; return e
+
+def raised(path,tilt,scale,y=-1.6,z=-.05):
+    """The phone propped up toward us, standing on its near edge, a stone behind it."""
+    before=set(bpy.context.scene.objects); d=phone(path,10); new=[o for o in bpy.context.scene.objects if o not in before]
+    for o in new: o.location.y+=d/2
+    return group((0,y,z),0,tilt,new,scale)
+
+def contact(x,y,r,z=-.385,dark=.75):
+    """The soft dark patch right under a pair of feet."""
+    def b(n):
+        g=node(n,"ShaderNodeTexGradient"); g.gradient_type="SPHERICAL"; tc=node(n,"ShaderNodeTexCoord"); put(n,tc.outputs["Object"],g.inputs[0]); mu=node(n,"ShaderNodeMath",operation="MULTIPLY"); mu.inputs[1].default_value=dark*1.6; mu.use_clamp=True; put(n,g.outputs[1],mu.inputs[0])
+        t=node(n,"ShaderNodeBsdfTransparent"); e=node(n,"ShaderNodeEmission"); e.inputs[0].default_value=(.02,.01,.03,1); m=node(n,"ShaderNodeMixShader"); put(n,mu.outputs[0],m.inputs[0]); put(n,t.outputs[0],m.inputs[1]); put(n,e.outputs[0],m.inputs[2]); return m.outputs[0]
+    o=plane("contact",[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],mat("contact",b)); o.location=(x,y,z); o.scale=(r,r*.55,1); o.visible_shadow=False
+def standing(name,x,y,h,**k):
+    """A figure on the ground (z -.4), its patch of shade under it."""
+    contact(x,y-.02,h*.33); return figure(name,x,y,h,z=-.44,**k)
