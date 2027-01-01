@@ -24,14 +24,7 @@ import {
 import { SHALLOWS } from "./shallows-palette";
 import { lapping } from "./shallows-tide";
 import { contact, flat } from "./shallows-flats";
-import {
-  boards,
-  post,
-  ropeStroke,
-  slackRope,
-  type Pt,
-  type Pts,
-} from "./shallows-wood";
+import { boards, post, slackRope, type Pt, type Pts } from "./shallows-wood";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -486,27 +479,6 @@ export function lantern(c: Ctx, x: number, y: number, s: number) {
   ink(c, 1.8, 0.85);
 }
 
-/** Where a house's lamp and windows are, and how big: what an evening lights. */
-export function lightsOf(o: House) {
-  const w = o.x1 - o.x0,
-    wall = o.floor - o.eave;
-  return {
-    /** Where an awning's hem ends: it hides the windows' tops above it. */
-    hem: o.awning
-      ? o.eave + AWNING.under + wall * AWNING.size * (AWNING.cloth + AWNING.hem)
-      : o.eave,
-    windows: (o.windows ?? []).map((u) => ({
-      x: o.x0 + w * u,
-      y: o.eave + wall * 0.45,
-      s: wall * 0.36,
-    })),
-    lamp:
-      o.lamp === undefined
-        ? undefined
-        : { x: o.x0 + w * o.lamp, y: o.eave + 16 + wall * 0.2, s: wall * 0.24 },
-  };
-}
-
 /** Its ridge, end to end: over the middle of the house's depth. */
 const ridgeOf = ({ x0, x1, ridge, deep }: House) =>
   [back([x0, ridge], deep / 2), back([x1, ridge], deep / 2)] as const;
@@ -516,14 +488,6 @@ const keelOf = (o: House, at: number): readonly [number, number] => {
   const [x, y] = lerp(...ridgeOf(o), at);
   return [x, y - 6];
 };
-
-/** The boat on a house's roof alone, just as `stiltHouse` leaves it there:
- *  to lay over who sits in it. */
-export function boatOnRoof(c: Ctx, o: House) {
-  if (!o.boat) return;
-  const [x, y] = keelOf(o, o.boat.at);
-  rowboat(c, x, y - 1, o.boat.size, o.boat);
-}
 
 /** One house on its stilts, whole: legs, end wall, front, roof, fittings. */
 export function stiltHouse(c: Ctx, o: House) {
@@ -886,66 +850,4 @@ export function hangingWeed(
     );
     c.fill();
   }
-}
-
-/** The near ladder's picture size (anchored to the panel's left foot). */
-export const LADDER_SIZE = { w: 760, h: 900 } as const;
-
-/**
- * Near: the head of the ladder you came down (panel 1, "from the ladder's
- * top"): two stout posts out of the frame's foot, a rung between them, a
- * coil of rope hung over the nearer one. Big and a little dark, so close.
- */
-export function ladderHead(c: Ctx) {
-  const foot = LADDER_SIZE.h + 10;
-  const a = 170,
-    b = 420;
-  for (const [y, k] of [
-    [748, 1],
-    [868, 2],
-  ] as const)
-    boards(
-      c,
-      [
-        [a - 20, y],
-        [b + 20, y],
-        [b + 20, y + 34],
-        [a - 20, y + 34],
-      ],
-      { seed: 140 + k, width: 17, light: -0.08, line: 3 },
-    );
-  post(c, a, 560, foot, 66, { seed: 141 });
-  post(c, b, 600, foot, 66, { seed: 142 });
-  // The coil, hung on the nearer post: turns that fall plumb under it.
-  for (let i = 0; i < 6; i++) {
-    const dx = (i - 2.5) * 6,
-      drop = 178 + (i % 3) * 16 - Math.abs(i - 2.5) * 5;
-    ropeStroke(c, 12, () => {
-      c.beginPath();
-      c.moveTo(a - 40 + dx * 0.4, 640 + i * 3);
-      c.bezierCurveTo(
-        a - 86 + dx,
-        640 + drop * 0.5,
-        a - 56 + dx,
-        650 + drop,
-        a + dx * 0.8,
-        652 + drop,
-      );
-      c.bezierCurveTo(
-        a + 58 + dx,
-        650 + drop,
-        a + 88 + dx,
-        640 + drop * 0.5,
-        a + 40 + dx * 0.4,
-        640 + i * 3,
-      );
-    });
-  }
-  // The turns over the front of the post that hold it.
-  for (let i = 0; i < 3; i++)
-    ropeStroke(c, 12, () => {
-      c.beginPath();
-      c.moveTo(a - 42, 636 + i * 13);
-      c.quadraticCurveTo(a, 650 + i * 13, a + 42, 636 + i * 13);
-    });
 }

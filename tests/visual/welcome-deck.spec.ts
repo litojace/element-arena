@@ -226,6 +226,40 @@ test("the ship reaches both sides of a very wide screen", async ({ page }) => {
   }
 });
 
+test("the sea of cloud shows over the rail and never runs out", async ({
+  page,
+}) => {
+  await open(page, "title");
+  await askReducedMotion(page, true);
+  for (const [width, height] of [
+    [667, 375],
+    [844, 390],
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+    [2560, 720],
+  ] as const) {
+    await resize(page, width, height);
+    const at = `${width}x${height}`;
+    const [one, next] = await Promise.all(
+      [0, 1].map((i) =>
+        page.locator(".deck-sea img").nth(i).boundingBox({ timeout: 5_000 }),
+      ),
+    );
+    // It drifts by one picture's width, then starts again: the second has to
+    // join on to the first, and cover the screen by itself.
+    expect(next!.x, at).toBeCloseTo(one!.x + one!.width, 0);
+    expect(one!.width, at).toBeGreaterThanOrEqual(width);
+    // Halcyra's feet are on the rail.
+    const rail = await page
+      .locator('[data-crew="halcyra"]')
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    // The horizon's row in the picture (scripts/welcome-blender/aloft/sea.py).
+    const horizon = one!.y + (one!.height * (504 - 404)) / (820 - 404);
+    expect(rail - horizon, at).toBeGreaterThan(height * 0.04);
+  }
+});
+
 test("the ship moves, the crew doesn't, and all holds still when asked", async ({
   page,
 }) => {
@@ -234,7 +268,7 @@ test("the ship moves, the crew doesn't, and all holds still when asked", async (
   expect(new Set(await names(page))).toEqual(
     new Set([
       "deck-sky",
-      "deck-clouds",
+      "deck-strip",
       "deck-ship",
       "deck-lantern",
       "deck-pennant",

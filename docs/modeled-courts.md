@@ -142,6 +142,11 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   Stand them at the wall's foot or on its top.
 - **Distances have round corners.** Water or damp colored by the larger of an x
   and a y distance gets a square corner; use the length of the two.
+- **What moves stays the client's.** The only life that moves on a duel court
+  is Lily Marsh's pond water (`water` in its `CourtArt`,
+  [water.md](water.md), "On a court"): a modeled court hands it on beside its
+  pictures, on High and Medium as before. Fireflies, dragonflies, birds and
+  rain have always been still, painted in the picture: paint them there.
 - **`modeled.json` conflicts at every merge of two courts.** Keep each court's
   line from its own branch, and both if both cut again.
 - **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
@@ -396,5 +401,13 @@ watching):
   `Cut.facets` keeps a side straight between its breaks; `Cut.slope` and
   `Cut.split` give the tops a lean, cracks and drifted sand.
 - **A hazard's ground shows where it is** and never looks like its warning.
+- **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
+  này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
+  their edges thin and melting, never a pile of balls. By day #b7b7d4 in the
+  shade, #f0e8e8 for the body and #fffbf2 in the light; at another hour, in
+  that hour's own light. `scripts/comic-blender/fog.py` models them (its head
+  says how) and `fog_brush.py` paints them. It goes for every new court, raid
+  arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
+  were approved before it and stay as they are.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.
