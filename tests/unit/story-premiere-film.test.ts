@@ -112,6 +112,14 @@ describe("the song", () => {
         );
   });
 
+  it("is broken twice over: both of it are heard, and grate on each other", () => {
+    const [first, second] = wrong();
+    expect(second.at - first.at).toBeGreaterThan(100);
+    const apart = second.semitones! - first.semitones!;
+    expect(apart).toBeGreaterThan(0.4);
+    expect(apart).toBeLessThan(1);
+  });
+
   it("is hummed to its end first; after the wrong note nobody makes a sound", () => {
     const cues = at("wrong").cues!;
     const hum = cues.filter((c) => c.cue === "mm");

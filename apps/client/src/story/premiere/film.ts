@@ -23,12 +23,12 @@ import { KEEPER_NOTES } from "../comic/cues/notes";
  * from a phone's speaker. Measured, in docs/story-introduction.md.
  */
 const LOUD = {
-  yours: 3,
+  yours: 4,
   kettle: 1.4,
   note: 1,
   wrong: 2.6,
   sheep: 1.6,
-  wave: 1.5,
+  wave: 0.7,
   steps: 1.4,
   cloth: 1.3,
 } as const;
@@ -78,7 +78,8 @@ const steps = (
 export const WRONG_APART = [-0.2, 0.3] as const;
 const wrongNote = (at: number, share = 1): PanelCueData[] =>
   WRONG_APART.map((semitones, i) => ({
-    at: at + i * 90,
+    // (Its own gap would swallow a second sooner.)
+    at: at + i * 130,
     cue: "sour",
     volume: LOUD.wrong * share * (1 - i * 0.2),
     semitones,
