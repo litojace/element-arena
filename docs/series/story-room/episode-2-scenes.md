@@ -1010,3 +1010,12 @@ The owner saw that the box's track in the flour is gone from the wide shot after
 - **Scene 11: yes too** (`cb2f6d895`). 58 and 59 are black but for the eyes and unchanged. In 60 the track comes up with the light from 160.23, smoothly, with the table; in 60 and 61 it lies under the ink, same place, same look. Nothing else differs.
 - **The joined film: yes** (`4177f0768`, sha256 `78cd196e…`, 5368 pictures, 178.93 s). Every picture measured: up to 79.77 it is the approved film, from there the seven scenes we passed, in order, none missing or doubled. The seven borders looked at, two pictures on each side. The sound is the approved film's, byte for byte.
 - **Question 12, one place from two sides:** the bakery's door has its knob on the right from outside (105.5) and on the left from inside (147): right. No must is open in episode 2.
+
+### The stills of 17 to 19, the oven and the goggles (`270b98bb4`, January 1, 2027)
+
+Looked at before filming; the owner hasn't said yes yet. Only stills seen, no movement.
+
+- **Right:** Voltkit offers the box to Cindrake and the oven (17); all backs toward us in 18; Pyranda's paw and eyes go to the oven's side, and it is the same arm in 18 and 19. The logs: each on the floor or on two others, one pile from all four cameras, with the fire hidden too.
+- **Before filming, 1:** Mossloth now faces the box in 17 and 18, a body away from it, and in 21 (from 52.7) it sits with its back against it. Nobody sees it turn and move. Shot 17 was there to show whose back is at the box. Let it turn in sight: at the end of 18, or behind Pyranda in 19 after Voltkit has trotted past.
+- **Before filming, 2:** in 18 Voltkit hides the box but for one dark corner under its cape. Move it, or the camera, until an end of the box is plainly seen.
+- **Every shot that shows them:** the new pile wherever the oven's mouth is open (the approved film shows the old fire at 91.6 too), the new goggles in every shot with Voltkit, or they change over a cut. Episode 1 is locked with the old goggles: for the LEAD to say to the owner.
