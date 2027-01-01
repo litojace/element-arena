@@ -417,15 +417,20 @@ the corner while the tail moved and called it a could; it stayed for the whole s
 - **Look first where a flame is small or a tail lies down:** a big flame hides the tail's end, a small one
   uncovers it. The flame sits on the very end of the tail, in the middle of it, and the tail narrows into it.
 - **A fault seen in one picture of a move is looked for in the rest that follows** before it is weighed.
+- **The inner line of a thigh or a heel** (the owner on episode 1, 1:37, December 31, 2026, PT) doesn't double the arm's edge, doesn't float with a blunt end, and doesn't swing and vanish within a few pictures. Look at it in every sitting pose and through every change of pose.
 
 ## Shadows touch what makes them (fixed question at every scene)
 
-From the owner's question about Cindrake's shadow in episode 2 (Dec 31), which all of us had missed. Asked at every scene, enlarged, at rest and at every step, jump and change of pose:
+**The owner's measure (December 31, 2026, PT): a shadow need not be as strict as in real life.** It is right when
 
-1. Is the shadow **under each sole**, not only behind it?
-2. Does everything that stands on a table or bench **end above the table's front edge line**? Nothing hangs over the front board.
-3. Does a soft shadow have a **straight side** with nothing there to cut it?
-4. Does any shadow, or any pale or dark patch, **appear or leave in one picture**?
+1. it sits **where the thing touches**: under the soles, the seat, the tail, not only behind them;
+2. it has **the right size**;
+3. it **doesn't lie over a thing it shouldn't cover**;
+4. it **doesn't blink or jump**: it never comes, goes or changes from one picture to the next.
+
+Only these four are a must. How dark, how soft, which exact shape or slant, a straight side nobody notices: a could at most, and no reason to film an approved shot again. This measure stands over every stricter word on shadows elsewhere in these rules.
+
+Asked with it, at every scene: does everything that stands on a table or bench **end above the table's front edge line**? Nothing hangs over the front board.
 
 ## What touches what (fixed questions at every scene, from the owner's find in episode 2, scene 4)
 
@@ -438,7 +443,7 @@ Asked at 3x, contrast raised, on **every single picture** in which two things to
 
 Also asked wherever a figure stands within a paw's width of a thing, touching or not.
 
-**How faint a fault can be:** Voltkit's shadow on the box in episode 2, scene 6, 3.0 to 4.7 s. It shows at 5x with contrast 1.4. What needs that to be seen still counts.
+**How faint a fault can be:** Voltkit's shadow on the box in episode 2, scene 6, 3.0 to 4.7 s. It shows at 5x with contrast 1.4. It is still named, but since the owner's measure for shadows what shows only with the contrast raised is a could, not a must.
 
 Seconds not looked at closely are not checked. Before a yes there are none left.
 
