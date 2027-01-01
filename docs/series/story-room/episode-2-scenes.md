@@ -957,3 +957,11 @@ Beside the approved take; sound not listened to. Differs at 0.00–2.00 and 7.03
 - `one_picture.py`: only the finds of the approved take (5.167, 6.767).
 
 **Scene 9 again (`226b74404`): yes for the picture, nothing open.** The box covers the paws again, every picture of 8.33–9.47 and every second to sixth of 6.43–8.10 seen beside the approved take; the shadow of the lifted box still fades behind Pyranda (9.13–9.23). Against the last take only the paws at the box's edge differ (6.43–7.67, 8.47–8.67). `one_picture.py`: only the finds of the approved take. So 7, 9, 10, 11 and 12 have our yes; 5, 3, 2 and 1 are still to come.
+
+## Scene 8 with the new shadows and the line at knee and heel (Dec 31, PT; `f72f8aefa`): one must
+
+Beside the approved take, 463 pictures each. Sound not listened to.
+
+- **Must: the tail's own small shadow in the three hops.** A narrow, hard, dark oval that the approved take doesn't have. 8.60–8.80 (seven pictures): alone on the marble right of the paper box, as dark at the top of the hop as near the table. 11.87–12.03: the same. 13.00–13.07: a dark stroke that comes from one picture to the next beside the round shadow and is gone at 13.10. It is the same kind of spot as the owner's find under Voltkit's tail in shot 9. In the air there is one soft shadow under the whole figure, as approved; the tail gets its own again only where it lies on the table or the floor.
+- Good: Cindrake's shadow no longer on the front of the box (8.60–8.83), the spoon's no longer on the bench's front edge; the feet's shadow in 44 under the soles; the table-to-floor jump (4.97–5.30, 12.77–12.97) as approved; one soft line at knee and heel (4.40–4.53).
+- Steps, turns, faces, spoon, cake and Voltkit are as in the approved take. `one_picture.py`: only the approved take's find (4.967, the cut).
