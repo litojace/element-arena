@@ -1,8 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import type {
   Comic,
   ComicActor,
 } from "../../apps/client/src/story/comic/comic-types";
+import { comicById } from "../../apps/client/src/story/comic/comics";
+import { CHAPTER_5_NIGHT } from "../../apps/client/src/story/comic/chapters/chapter-5-night";
+import { CHAPTER_7_ROOF } from "../../apps/client/src/story/comic/chapters/chapter-7-roof";
 import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
 import { previously } from "../../apps/client/src/story/comic/previously";
 import { openComic } from "./comic-reading";
@@ -217,39 +220,93 @@ test("a far Lumiwick's still has a dark edge if it asks for one", async ({
   await context.close();
 });
 
+/** A comic on Low graphics, whose cast are stills, its open panel's fades held
+ *  at a moment of the panel, whatever the machine's pace. */
+async function openStills(browser: Browser, comic: string | Comic) {
+  const { context, page } = await openComic(
+    browser,
+    comic,
+    "en",
+    { width: 667, height: 375, phone: true },
+    { before: () => localStorage.setItem("ea-graphics", "low") },
+  );
+  const fading = (what: string) =>
+    page.locator(`.sc-panel.is-playing ${what}.is-fading`);
+  await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
+  return {
+    context,
+    holdAt: (ms: number) =>
+      fading("").evaluateAll((all, ms) => {
+        for (const a of all.flatMap((e) => e.getAnimations())) {
+          a.pause();
+          a.currentTime = ms;
+        }
+      }, ms),
+    /** How much is there of each that fades, in the cast's order. */
+    seen: (what: string) =>
+      fading(what).evaluateAll((all) =>
+        all.map((e) => Number(getComputedStyle(e).opacity)),
+      ),
+  };
+}
+
 // "Any words for the old one?" was asked of nobody there: on Low graphics the
 // cast are stills of how the panel ends, and by then the old champion has left.
 test("on Low graphics a figure a line speaks of is there until it leaves", async ({
   browser,
 }) => {
-  const { context, page } = await openComic(
-    browser,
-    "ch1.rumpWon",
-    "en",
-    { width: 667, height: 375, phone: true },
-    { before: () => localStorage.setItem("ea-graphics", "low") },
-  );
-  const seen = (what: string) =>
-    page
-      .locator(`.sc-panel.is-playing ${what}.is-leaving`)
-      .evaluate((e) => Number(getComputedStyle(e).opacity));
-  await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
-  // Held at a moment of the panel, whatever the machine's pace.
-  const holdAt = (ms: number) =>
-    page.locator(".sc-panel.is-playing .is-leaving").evaluateAll((all, ms) => {
-      for (const a of all.flatMap((e) => e.getAnimations())) {
-        a.pause();
-        a.currentTime = ms;
-      }
-    }, ms);
+  const { context, holdAt, seen } = await openStills(browser, "ch1.rumpWon");
   await holdAt(3000);
-  expect(await seen(".sc-actor")).toBeCloseTo(ECHO_ALPHA, 2);
-  expect(await seen(".sc-shade")).toBeGreaterThan(0.5);
+  expect((await seen(".sc-actor"))[0]).toBeCloseTo(ECHO_ALPHA, 2);
+  expect((await seen(".sc-shade"))[0]).toBeGreaterThan(0.5);
   await holdAt(3800);
-  expect(await seen(".sc-actor")).toBeCloseTo(ECHO_ALPHA / 2, 2);
+  expect((await seen(".sc-actor"))[0]).toBeCloseTo(ECHO_ALPHA / 2, 2);
   await holdAt(4300);
-  expect(await seen(".sc-actor")).toBe(0);
-  expect(await seen(".sc-shade")).toBe(0);
+  expect(await seen(".sc-actor")).toEqual([0]);
+  expect(await seen(".sc-shade")).toEqual([0]);
+  await context.close();
+});
+
+// The surge wakes three Echoes, one after another (2300, 2600 and 2900 ms, half
+// a second each), and on Low graphics they stood there before it came.
+test("on Low graphics nobody is there before they come", async ({
+  browser,
+}) => {
+  const pages = CHAPTER_7_ROOF.pages.filter((p) => p.id === "surge-coming");
+  const { context, holdAt, seen } = await openStills(browser, {
+    ...CHAPTER_7_ROOF,
+    pages,
+  });
+  await holdAt(2200);
+  expect(await seen(".sc-actor")).toEqual([0, 0, 0]);
+  expect(await seen(".sc-shade")).toEqual([0, 0, 0]);
+  await holdAt(2850);
+  const [first, second, third] = await seen(".sc-actor");
+  expect(first).toBeCloseTo(ECHO_ALPHA, 2);
+  expect(second).toBeCloseTo(ECHO_ALPHA / 2, 2);
+  expect(third).toBe(0);
+  await holdAt(3500);
+  for (const there of await seen(".sc-actor"))
+    expect(there).toBeCloseTo(ECHO_ALPHA, 2);
+  for (const dark of await seen(".sc-shade")) expect(dark).toBeGreaterThan(0.5);
+  await context.close();
+});
+
+// You walk into the square from outside the picture, 3.1 s in all, and on Low
+// graphics you stood by the fountain before you came home.
+test("on Low graphics nobody is at their spot before they walk in", async ({
+  browser,
+}) => {
+  const pages = CHAPTER_5_NIGHT.pages.filter((p) => p.id === "home");
+  const { context, holdAt, seen } = await openStills(browser, {
+    ...CHAPTER_5_NIGHT,
+    pages,
+  });
+  const you = '.sc-actor[data-who="you"]';
+  await holdAt(2700);
+  expect(await seen(you)).toEqual([0]);
+  await holdAt(3200);
+  expect(await seen(you)).toEqual([1]);
   await context.close();
 });
 
@@ -411,3 +468,40 @@ test("Inkpurr is as big in any light, its shadow dark on the ground", async ({
     ).toBeGreaterThan(10);
   }
 });
+
+// Its shape on the ground (cast-shadow.ts) lay at the wrong door before
+// Shadopus came through it, and was gone in the yard before it leapt away.
+for (const { comic, page: id, before, after, there } of [
+  {
+    comic: "ch3.row",
+    page: "wrong-door",
+    before: 3900,
+    after: 4100,
+    there: [false, true],
+  },
+  {
+    comic: "ch3.yard",
+    page: "boo",
+    before: 2500,
+    after: 3400,
+    there: [true, false],
+  },
+] as const)
+  test(`on Low graphics a thrown shadow comes and goes with its figure: ${comic} ${id}`, async ({
+    browser,
+  }) => {
+    const whole = comicById(comic)!;
+    const pages = whole.pages.filter((p) => p.id === id);
+    const { context, holdAt, seen } = await openStills(browser, {
+      ...whole,
+      pages,
+    });
+    for (const [i, ms] of [before, after].entries()) {
+      await holdAt(ms);
+      const [shape, ...others] = await seen(".sc-cast");
+      expect(others).toEqual([]);
+      if (there[i]) expect(shape).toBeGreaterThan(0.5);
+      else expect(shape).toBe(0);
+    }
+    await context.close();
+  });

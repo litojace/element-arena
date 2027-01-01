@@ -35,13 +35,21 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
-import { FAR_SOLE, groundHolds, layTail, SOLES } from "./on-ground";
+import {
+  FAR_SOLE,
+  floorUnder,
+  groundHolds,
+  layTail,
+  type Stance,
+} from "./on-ground";
+import { tailShade } from "./tail-shade";
 import { tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
   clothTucked,
   floatOf,
   rising,
+  backpieceUp,
   seatPose,
   sinking,
 } from "./champion-sits";
@@ -91,6 +99,7 @@ import {
   putAwayKey,
   raisedKey,
   partsFor,
+  HEAD_TOP_ART,
   rigAnchorsFor,
   rigKey,
   rigAssets,
@@ -223,8 +232,6 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
   pangrove: 13,
 };
 
-/** The head top in art units, where skin effects take the head's place. */
-const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
 const HOVER_LIFT = 6;
 /** How much lower Duskveil's wisps circle while it is beaten, rig units. */
@@ -1004,6 +1011,14 @@ export class FighterRig {
     this.castLight?.prepare(this.skillColor(skinOfSuffix(this.suffix)));
     for (const [part, image] of this.images) this.show(image, this.dir, part);
   }
+  /** Its body over the floor as it was last drawn. */
+  private stance?: Stance;
+  /** How far past its rim, `rim` from its middle, its shadow goes on under its
+   *  tail (rig units), as it was last drawn, from the front. */
+  tailShade(rim: number) {
+    const tail = this.images.get("tail");
+    return tail && this.stance ? tailShade({ ...this.stance, tail }, rim) : 0;
+  }
   /**
    * Pose and draw the fighter standing at (x, y), its feet line's origin.
    * `groundY` is the screen y of its ground point (its shadow's centre)
@@ -1088,7 +1103,9 @@ export class FighterRig {
     // (It gets up from the seat it had: in the air, or on the ground.)
     if (state === "sit") this.seat.inAir = !!pose.meditates;
     const seated = this.seatDepth(state === "sit", t, now, reduced),
-      { inAir } = this.seat;
+      { inAir } = this.seat,
+      // (Its ground counts for it then.)
+      onSeat = inAir ? 0 : seated;
     if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
@@ -1901,7 +1918,11 @@ export class FighterRig {
     // with the torso, on the torso's joint, and never turns with a ring. (Side and rear views get the lean below.)
     this.images
       .get("backpiece")
-      ?.setPosition(body.x, body.y)
+      ?.setPosition(
+        body.x,
+        body.y -
+          backpieceUp(this.character, dir, skinOfSuffix(this.suffix)) * onSeat,
+      )
       .setScale(body.scaleX, body.scaleY)
       .setRotation(dir === "down" ? body.rotation : 0);
     // Seen from behind, a champion whose near paw holds something has its
@@ -1961,20 +1982,21 @@ export class FighterRig {
     const lifted = Math.max(0, (ground - this.groundPointY(y)) / this.baseY),
       stands =
         (state === "defeat" ? stillAloft(t) : 1) *
-        (1 - seated) *
+        (inAir ? 1 - seated : 1) *
         groundHolds(lifted);
-    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands;
-    const laid = layTail(tail, {
+    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands * (1 - onSeat);
+    this.stance = {
       id: this.character,
       suffix: this.suffix,
       dir,
       // (Squashed about its feet, the line over its soles; who hovers has it
       // where its feet are.)
-      floor: SOLES - (offsetY + hovered) / sy,
+      floor: floorUnder(onSeat) - (offsetY + hovered) / sy,
       turn: this.root.rotation,
       stands,
-    });
-    this.meets("tail", laid);
+      seated: onSeat,
+    };
+    this.meets("tail", layTail(tail, this.stance));
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
@@ -1989,11 +2011,10 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
-    const onLegs = inAir ? 0 : seated;
-    if (onLegs || this.seatedLegs.shown)
+    if (onSeat || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,
-        onLegs,
+        onSeat,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
       );

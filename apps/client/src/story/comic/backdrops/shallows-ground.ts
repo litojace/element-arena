@@ -16,7 +16,7 @@
  * roof of the idol's keep, its far parapet standing on 24, those at its sides
  * from there down and outward (scripts/comic-blender/idol_roof).
  */
-import type { Floor, FloorThing, GroundEnds, GroundLight } from "./backdrop";
+import type { Floor, FloorThing, GroundEnds } from "./backdrop";
 
 /** Where the lines of every ground here meet (HORIZON, scenery/vale-frame.ts). */
 const EYE_LINE = 44;
@@ -88,27 +88,6 @@ export const FLOOR = {
   ]),
   idolTop: floor(24),
 } as const satisfies Record<string, Floor>;
-
-/** The afternoon's sun, well off the frame's upper left: wherever a post
- *  stands, its shade falls to the right, a little toward us. (From a point in
- *  the frame, whoever stood under it had theirs straight below their feet, as
- *  if in the air.) */
-export const DAY_SUN: GroundLight = {
-  from: { x: -2000, up: EYE_LINE },
-  reach: 0.7,
-  dark: 0.45,
-};
-/** The evening's, low ahead of us (scripts/comic-blender/shallows_dusk.py), and
- *  from the court (COURT_DUSK): the shades of the reeds lie toward us. */
-export const DUSK_SUN: GroundLight = {
-  from: { x: 1685, up: EYE_LINE },
-  reach: 0.8,
-  dark: 0.45,
-};
-export const COURT_SUN: GroundLight = {
-  ...DUSK_SUN,
-  from: { x: 1505, up: EYE_LINE },
-};
 
 /** Where each ground ends, if the frame shows it. */
 export const ENDS = {

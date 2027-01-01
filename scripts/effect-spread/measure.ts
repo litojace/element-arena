@@ -5,6 +5,7 @@ import {
   drawCollectionEntrance,
   drawCollectionVictory,
   playCollectionEntrance,
+  sceneSeconds,
 } from "../../apps/client/src/skins/collection-fx";
 import {
   SPREAD_ROWS,
@@ -21,6 +22,12 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
+import {
+  roundAll,
+  sceneBoxOf,
+  type SceneBox,
+  type StageBox,
+} from "../../apps/client/src/shop-stage/held-box";
 import { outlineRecorder } from "./outline";
 
 export type EffectSlot = "entrance" | "victory";
@@ -29,7 +36,7 @@ type Particle = FxParticle & { age: number };
 /** Paint fainter than this isn't seen on the menu's black. */
 const FAINTEST = 0.08;
 /** Frames as a phone draws them, in seconds. */
-const FRAME = 1 / 50;
+export const FRAME = 1 / 50;
 /** Random bursts are played this often; the widest play counts. */
 const PLAYS = 6;
 /** What a burst leaves in the air after the move is followed this long. */
@@ -168,4 +175,70 @@ function inWholeUnits(widest: Spread): Spread {
       steps.forEach((reach, step) => (steps[step] = Math.ceil(reach)));
     }
   return widest;
+}
+
+/** What a box still counts (fainter than for the spreads: a floor's glow is
+ *  laid in several faint ellipses, which show together). */
+const FAINTEST_LAID = 0.05;
+/** How long a scene may take to come in (seconds). */
+export const COMING_IN = 0.25;
+
+/**
+ * The box round all an effect's drawing shows over its whole run, in rig units
+ * from its fighter's middle, on the menus' stages: what the Shop's camera fits
+ * (skins/scene-box.ts). What it throws loose (an entrance's particles) is left
+ * out: those may fly out of the picture. So is where a thing is while it still
+ * falls in from the sky, before the stage has grown (wide-stage.ts): it comes
+ * in over the edge, and the camera doesn't keep an empty sky for it.
+ */
+export function drawnBox(
+  seconds: number,
+  draw: (r: ReturnType<typeof outlineRecorder>, t: number) => void,
+): SceneBox {
+  const frames: StageBox[] = [];
+  for (let t = COMING_IN; t < seconds; t += FRAME) {
+    const r = outlineRecorder(FAINTEST_LAID);
+    draw(r, t);
+    frames.push(r.box());
+  }
+  return sceneBoxOf(frames, FRAME);
+}
+const inWhole = ({ left, right, up, down }: StageBox): StageBox => ({
+  left: Math.ceil(left),
+  right: Math.ceil(right),
+  up: Math.ceil(up),
+  down: Math.ceil(down),
+});
+export const wholeBox = (box: SceneBox): SceneBox => ({
+  ...inWhole(box),
+  held: inWhole(box.held),
+});
+export const measureBox = (slot: EffectSlot, id: string) =>
+  wholeBox(
+    drawnBox(sceneSeconds(id), ({ g }, t) =>
+      slot === "entrance"
+        ? drawCollectionEntrance(
+            g as never,
+            id,
+            0,
+            0,
+            1,
+            t,
+            g as never,
+            MENU_GROUND_FLAT,
+          )
+        : drawCollectionVictory(g as never, id, 0, 0, 1, t, MENU_GROUND_FLAT),
+    ),
+  );
+/** The same for a scene skins bring of their own: the widest of theirs. */
+export function measureOwnBox(slot: EffectSlot, id: string): SceneBox {
+  const boxes = (ownScenes(slot).get(id) ?? []).map(({ length, draw }) =>
+    drawnBox(length, ({ g }, t) =>
+      draw(g as never, g as never, t, MENU_GROUND_FLAT, false),
+    ),
+  );
+  return wholeBox({
+    ...roundAll(boxes),
+    held: roundAll(boxes.map((b) => b.held)),
+  });
 }

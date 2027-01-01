@@ -573,8 +573,12 @@ export function shadowProblems(page: Page) {
       const spans = !!shade.dataset.on && !shade.dataset.onWide;
       if (spans && isPast)
         out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
+      // (Its darkest spot: it reaches farther on a tail's side.)
+      const darkest =
+        s.x +
+        (s.width * parseFloat(shade.style.getPropertyValue("--feet"))) / 100;
       const [dx] = body.feet
-        .map((feet) => s.x + s.width / 2 - feet)
+        .map((feet) => darkest - feet)
         .sort((a, b) => Math.abs(a) - Math.abs(b));
       // (Up on a thing it ends at the feet's line: figure-shade.ts.)
       const middle = shade.dataset.on ? s.bottom : s.y + s.height / 2;
@@ -629,6 +633,18 @@ export const pageProblems = async (page: Page, size: Size) => [
   ...(await layoutProblems(page, { inset: size.inset, phone: size.phone })),
 ];
 
+/** On from a whole page (`at`, for an error's words). A page that asks is
+ *  answered with `reply` where it is one of its own, else with its first. */
+export async function readOn(page: Page, at: string, reply?: string) {
+  const next = page.locator(".story-comic .sc-next"),
+    replies = page.locator(".story-comic .sc-reply"),
+    named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
+  if (await replies.count())
+    await ((await named.count()) ? named : replies.first()).click();
+  else if (await next.isVisible()) await stepOnce(page, () => next.click());
+  else throw new Error(`${at}: the page has no way on`);
+}
+
 /**
  * Every page of the comic, whole, checked. A page that asks is answered with
  * `reply` where it is one of its own, else with its first. Returns the pages
@@ -674,13 +690,7 @@ export async function checkEveryPage(
       ),
       `${name} ${id}: stills only`,
     ).toHaveCount(0);
-    const replies = page.locator(".story-comic .sc-reply");
-    const named = page.locator(`.story-comic .sc-reply[data-reply="${reply}"]`);
-    if (await replies.count())
-      await ((await named.count()) ? named : replies.first()).click();
-    else if (await page.locator(".story-comic .sc-next").isVisible())
-      await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
-    else throw new Error(`${name}: page ${id} has no way on`);
+    await readOn(page, `${name} ${id}`, reply);
     if (!(await page.locator(".story-comic:not(.is-closing)").count())) break;
   }
   return pages;

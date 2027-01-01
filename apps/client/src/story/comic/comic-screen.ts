@@ -22,7 +22,6 @@
 import { ComicBubbles } from "./comic-bubbles";
 import { keepFitted } from "./comic-fit";
 import { fitLettering } from "./comic-lettering";
-import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import type { ComicStage, ComicYou } from "./comic-stage";
@@ -429,7 +428,6 @@ function showComic(
   const stopFitting = keepFitted(layer, (why) => {
     fitLettering(layer);
     bubbles.refit(why);
-    aimShades(layer);
   });
   draw();
   stage.onPage((i) => {
@@ -438,7 +436,6 @@ function showComic(
     stage.paintBackdrops(pages[i]);
     fitLettering(pages[i]);
     bubbles.built(i);
-    aimShades(pages[i]);
   });
   next.focus({ preventScroll: true });
   return ended;

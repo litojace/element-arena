@@ -1,0 +1,340 @@
+/* The Keepers' keys (plaza/notes/star-orbs.ts): orbs of magic on bronze
+   stands, under a night sky. A note's own color is --note; the bronze is
+   Earth's, the night Shadow's and Psychic's. Their places: keeper-notes.css. */
+:root[data-ui="poster"] .plaza-layer .pz-notes {
+  --bronze: color-mix(in oklab, var(--el-earth) 86%, var(--ink));
+  --bronze-lit: color-mix(in oklab, var(--bronze) 50%, var(--paper));
+  --bronze-low: color-mix(in oklab, var(--bronze) 44%, var(--ink));
+  --night: color-mix(in oklab, var(--el-shadow) 24%, var(--ink));
+
+  /* ---- The sky and its frame ---- */
+  .pz-notes-tray {
+    filter: drop-shadow(0 3px 5px rgb(0 0 0 / 38%));
+  }
+  .bronze-lit {
+    stop-color: var(--bronze-lit);
+  }
+  .bronze-mid {
+    stop-color: var(--bronze);
+  }
+  .bronze-low {
+    stop-color: var(--bronze-low);
+  }
+  .night-far {
+    stop-color: var(--night);
+  }
+  .night-near {
+    stop-color: color-mix(in oklab, var(--el-shadow) 46%, var(--ink));
+  }
+  .sk-frame {
+    fill: url("#sky-bronze");
+    stroke: var(--ink);
+  }
+  .sk-night {
+    fill: url("#sky-night");
+  }
+  :is(.sk-lip, .sk-edge, .sk-link, .sk-cloud) {
+    fill: none;
+  }
+  .sk-lip {
+    stroke: rgb(255 255 255 / 55%);
+    stroke-width: 0.9;
+  }
+  .sk-edge {
+    stroke: var(--ink);
+  }
+  .sk-cloud {
+    filter: url("#sky-cloud");
+    stroke: color-mix(in srgb, var(--el-psychic) 46%, transparent);
+    stroke-width: 24;
+  }
+  .sk-cloud.is-thin {
+    stroke: color-mix(in srgb, var(--el-aura) 30%, transparent);
+    stroke-width: 12;
+  }
+  .sk-stars {
+    fill: rgb(255 255 255 / 62%);
+  }
+  .sk-twinkle {
+    fill: white;
+    pointer-events: none;
+    /* A few slow breaths as the keys open, then still: what never stops needs
+       the owner's leave (tests/unit/ui-theme.test.ts). */
+    animation: sky-twinkle 4.2s ease-in-out 4;
+  }
+  .sk-twinkle + .sk-twinkle {
+    animation-duration: 5.4s;
+    animation-delay: -2s;
+  }
+  .sk-twinkle + .sk-twinkle + .sk-twinkle {
+    animation-duration: 6.6s;
+    animation-delay: -4s;
+  }
+  .sk-link {
+    stroke: rgb(255 255 255 / 32%);
+    stroke-width: 0.9;
+    stroke-dasharray: 1.5 3;
+  }
+  .sk-link.is-joined {
+    stroke: color-mix(in srgb, var(--el-aura) 70%, white);
+    stroke-width: 1.1;
+    stroke-dasharray: none;
+  }
+  .sk-stud {
+    fill: color-mix(in oklab, var(--bronze) 34%, var(--paper));
+    stroke: var(--ink);
+    stroke-width: 0.7;
+  }
+
+  /* ---- An orb ---- */
+  .or {
+    position: absolute;
+    left: 0;
+    top: -8px;
+    width: 44px;
+    height: 56px;
+    overflow: visible;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .or-ball {
+    fill: color-mix(in oklab, var(--note) 92%, var(--ink));
+  }
+  .or-core {
+    fill: url("#orb-core");
+  }
+  .core-in {
+    stop-color: rgb(255 255 255 / 62%);
+  }
+  .core-out {
+    stop-color: rgb(255 255 255 / 0%);
+  }
+  .or-shade {
+    fill: url("#orb-shade");
+    opacity: 0.9;
+    transition: opacity 0.35s;
+  }
+  .shade-in {
+    stop-color: transparent;
+  }
+  .shade-out {
+    stop-color: color-mix(in srgb, var(--ink) 58%, transparent);
+  }
+  :is(
+    .or-bounce,
+    .or-shine,
+    .or-spot,
+    .or-dust,
+    .or-line,
+    .or-fog,
+    .or-stand-light,
+    .or-orbit path:not(.or-spark)
+  ) {
+    fill: none;
+  }
+  .or-bounce {
+    stroke: color-mix(in oklab, var(--note) 40%, white);
+    stroke-width: 1.5;
+    opacity: 0.8;
+  }
+  .or-shine {
+    stroke: rgb(255 255 255 / 92%);
+    stroke-width: 2.4;
+  }
+  .or-spot {
+    stroke: white;
+    stroke-width: 2.2;
+  }
+  .or-dust {
+    stroke: rgb(255 255 255 / 80%);
+    stroke-width: 1.6;
+  }
+  .or-line {
+    stroke: color-mix(in oklab, var(--note) 34%, var(--ink));
+  }
+  .or-stand {
+    fill: url("#sky-bronze");
+    stroke: var(--ink);
+    stroke-width: 0.9;
+  }
+  .or-stand-light {
+    stroke: rgb(255 255 255 / 60%);
+  }
+  .or-plate {
+    fill: var(--ink);
+  }
+
+  /* What it holds (orb-magic.ts). */
+  .mg-b {
+    fill: color-mix(in oklab, var(--note) 82%, white);
+    stroke: color-mix(in oklab, var(--note) 38%, var(--ink));
+    stroke-width: 0.8;
+  }
+  .mg-l {
+    fill: color-mix(in oklab, var(--note) 26%, white);
+  }
+  .mg-s {
+    fill: color-mix(in srgb, var(--note) 60%, var(--ink));
+    opacity: 0.55;
+  }
+  :is(.mg-f, .mg-swirl, .mg-stem) {
+    fill: none;
+    stroke: color-mix(in oklab, var(--note) 20%, white);
+    stroke-width: 1.1;
+  }
+  .mg-swirl {
+    stroke-width: 2.2;
+  }
+  .mg-stem {
+    stroke-width: 1.8;
+  }
+
+  /* ---- Its name, on the stand's plate ---- */
+  .pz-note b {
+    position: absolute;
+    inset: auto 0 2px;
+    font: 700 calc(11.5px * var(--text-scale, 1)) / 14px var(--font-body);
+    text-align: center;
+  }
+  /* The high DO: a dot over it, as sheet music writes an octave up; beside
+     it here, clear of the marks on ĐÔ. */
+  b.is-high::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    width: 3px;
+    height: 3px;
+    margin-left: 1px;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  /* ---- Struck, or ringing at the fountain: it lights up ---- */
+  .or-rays {
+    fill: white;
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .or-orbit {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .or-orbit-edge {
+    stroke: var(--ink);
+    stroke-width: 3.2;
+  }
+  .or-orbit-line {
+    stroke: color-mix(in oklab, var(--note) 30%, white);
+    stroke-width: 1.5;
+  }
+  .or-spark {
+    fill: white;
+    stroke: var(--ink);
+    stroke-width: 0.6;
+  }
+  .pz-note::before {
+    content: "";
+    position: absolute;
+    inset: -15px -10px 3px;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--note) 80%, white),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .pz-note:is(.is-ringing, :active):not(.is-locked) {
+    &::before {
+      opacity: 0.85;
+    }
+    .or-ball {
+      fill: var(--note);
+    }
+    .or-shade {
+      opacity: 0.4;
+    }
+    .or-magic {
+      transform: scale(1.14);
+    }
+  }
+  /* Yours: rays. Someone else's: a ring round it. */
+  .pz-note:is(.is-ringing:not(.is-others), :active) .or-rays,
+  .pz-note.is-others .or-orbit {
+    opacity: 1;
+  }
+
+  /* ---- Not won yet: a clouded orb, its color only in its edge ---- */
+  .is-locked {
+    .or-ball {
+      fill: color-mix(
+        in oklab,
+        var(--note) 14%,
+        color-mix(in oklab, var(--paper) 30%, var(--ink))
+      );
+    }
+    .or-core {
+      opacity: 0.2;
+    }
+    .or-fog {
+      stroke: rgb(255 255 255 / 15%);
+      stroke-width: 4.5;
+    }
+    :is(.or-shine, .or-spot, .or-bounce) {
+      opacity: 0.35;
+    }
+    .or-line {
+      stroke: color-mix(in srgb, var(--note) 62%, var(--ink));
+      stroke-width: 1.3;
+    }
+    .menu-option-icon {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      filter: drop-shadow(0 1px 1px var(--ink));
+    }
+  }
+
+  /* ---- You played all there is room for: the orbs catch their breath ---- */
+  :is(.or-ball, .or-core, .or-magic, .or-shine) {
+    transition:
+      opacity 0.4s,
+      fill 0.35s,
+      transform 0.35s;
+  }
+  &.is-resting .pz-note:not(.is-locked) {
+    &::before,
+    .or-rays {
+      opacity: 0;
+    }
+    :is(.or-core, .or-magic, .or-shine) {
+      opacity: 0.5;
+    }
+    .or-ball {
+      fill: color-mix(in oklab, var(--note) 58%, var(--ink));
+    }
+  }
+}
+@keyframes sky-twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+/* Still stars: Low spares the work, Reduce motion the eyes. */
+:root[data-ui="poster"] .plaza-layer[data-graphics="low"] .sk-twinkle,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .plaza-layer
+  .pz-notes
+  .sk-twinkle {
+  animation: none;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .plaza-layer
+  .pz-notes
+  .or-magic {
+  transition: none;
+}
