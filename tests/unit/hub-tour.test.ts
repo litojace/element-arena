@@ -3,12 +3,12 @@ import {
   TOUR_NEW_LEVEL,
   TOUR_STEPS,
   loadTour,
-  placeBubble,
   saveTour,
   tourDue,
   tourFromServer,
   tourMarkup,
 } from "../../apps/client/src/hub-tour";
+import { placeBubble } from "../../apps/client/src/ui/spotlight";
 
 // The Lobby tour: a short, skippable first look at the hub (hub-tour.ts).
 const store = new Map<string, string>();
