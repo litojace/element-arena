@@ -8,7 +8,8 @@ const IDS = ["1", "3", "4", "6"].map(
   (d) =>
     `${d.repeat(8)}-${d.repeat(4)}-4${d.repeat(3)}-8${d.repeat(3)}-${d.repeat(12)}`,
 );
-async function party(page: Page, cast: readonly string[]) {
+/** `still`: on Low, where no rig comes. */
+async function party(page: Page, cast: readonly string[], still = false) {
   await openLobby(page);
   await page.evaluate(
     ([ids, cast]) => {
@@ -28,8 +29,9 @@ async function party(page: Page, cast: readonly string[]) {
     },
     [IDS, cast] as const,
   );
+  const ready = still ? ":has(svg, img)" : ".is-ready";
   await expect(
-    page.locator(".lobby-party .fighter-rig-stage.is-ready"),
+    page.locator(`.lobby-party .fighter-rig-stage${ready}`),
   ).toHaveCount(cast.length, { timeout: 40_000 });
   await settle(page);
 }
@@ -143,9 +145,10 @@ test("it goes back in a hop and out again", async ({ page }) => {
 test("the stills of Low have it too", async ({ page }) => {
   await page.setViewportSize({ width: 852, height: 393 });
   await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
-  await openLobby(page);
-  await settle(page);
-  const [you] = await shades(page, FLOORS);
-  expect(you!.who).toBe("voltkit");
-  expect(you!.reach).toBeGreaterThan(0.5);
+  await party(page, ["cindrake", "voltkit", "pyranda", "lumoth"], true);
+  const all = await shades(page, FLOORS);
+  expect(all).toHaveLength(4);
+  for (const { who, reach } of all)
+    if (who === "lumoth") expect(reach).toBe(0);
+    else expect(reach, who).toBeGreaterThan(0.5);
 });
