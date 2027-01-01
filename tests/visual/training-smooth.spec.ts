@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { TRAINING_STEPS } from "../../packages/shared/src/training";
 import {
+  artLooksOver,
   cacheAsPlayersHave,
   countTextures,
   instrument,
@@ -54,6 +55,7 @@ test("nothing is made or fetched during the training, and a stopped step rests",
   await hostTraining(page);
   await page.locator("#lobby-play").tap();
   await startTraining(page);
+  await artLooksOver(page);
   await cacheAsPlayersHave(page);
   await countTextures(page);
 

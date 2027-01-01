@@ -56,7 +56,8 @@ const GUIDE: Record<TrainingStepId, GuideStep> = {
     control: button('data-action="attack"', ".basic-hint"),
     key: "basic",
     line: { touch: "training.attack.touch", keys: "training.attack.keys" },
-    idle: IDLE,
+    // (A button to hold, where the others are tapped.)
+    idle: { touch: "training.finish.idle", keys: "training.finish.idle" },
     before: "training.attack.before",
     stays: true,
     watch: "rival",
