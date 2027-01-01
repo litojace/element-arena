@@ -20,7 +20,7 @@ MOUTH, HIGH = 0.155, 0.40   # half its fireplace's width, how tall
 def room(s, h):
     d, half, tall = h.door
     openings.ring(s, d, 0.0, half, tall, 0.085, 11, 0.045)
-    reveal(s, d, 0.0, half, tall, THICK + 0.06, stuff.dressed()[1])
+    reveal(s, d, 0.0, half - 0.004, tall - 0.004, THICK + 0.06, stuff.dressed()[1])  # (just proud of the wall's own cut edge)
     x0, x1, y0 = d - half - 0.25, d + half + 0.25, THICK + 0.04
     n = 11
     for i in range(n):  # the floor's boards run in from the step

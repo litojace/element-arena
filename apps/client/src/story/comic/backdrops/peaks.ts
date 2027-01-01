@@ -9,6 +9,7 @@
  */
 import type { Backdrop, Floor } from "./backdrop";
 import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS } from "./peaks-clouds";
 
 /** The lava field, up to the slope's first cliff. */
 const FLOOR: Floor = {
@@ -26,7 +27,7 @@ const FLOOR: Floor = {
 export const PEAKS_BACKDROPS = {
   "peaks-wide": {
     layers: {
-      far: [{ picture: "peaks-far" }],
+      far: [{ picture: "peaks-far" }, DUSK_CLOUDS],
       mid: [{ picture: "peaks-mid" }],
       near: [{ picture: "peaks-urn", anchor: "left" }],
     },

@@ -6,6 +6,7 @@
  */
 import type { Backdrop, Floor } from "./backdrop";
 import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS } from "./peaks-clouds";
 
 /** The sand, up to the canyon's walls. */
 const FLOOR: Floor = {
@@ -24,7 +25,7 @@ const FLOOR: Floor = {
 export const SANDSTORM_BACKDROPS = {
   sandstorm: {
     layers: {
-      far: [{ picture: "sandstorm-far" }],
+      far: [{ picture: "sandstorm-far" }, DUSK_CLOUDS],
       mid: [{ picture: "sandstorm-mid" }],
     },
     ground: "painted",

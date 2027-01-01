@@ -20,6 +20,35 @@
       "dojo-far"
     ]
   },
+  "high_steps": {
+    "inputs": "81d3a0401e80ff2dba55a4121df84dbbc3ff574829be4aacc23ae31a2d394de0",
+    "scripts": [
+      "scripts/comic-blender/high_steps/__init__.py",
+      "scripts/comic-blender/high_steps/air.py",
+      "scripts/comic-blender/high_steps/broad.py",
+      "scripts/comic-blender/high_steps/climb.py",
+      "scripts/comic-blender/high_steps/drape.py",
+      "scripts/comic-blender/high_steps/far.py",
+      "scripts/comic-blender/high_steps/pictures.py",
+      "scripts/comic-blender/high_steps/plug.py",
+      "scripts/comic-blender/high_steps/props.py",
+      "scripts/comic-blender/high_steps/ring.py",
+      "scripts/comic-blender/high_steps/running.py",
+      "scripts/comic-blender/high_steps/shut.py",
+      "scripts/comic-blender/high_steps/stair.py",
+      "scripts/comic-blender/high_steps/terrace.py",
+      "scripts/comic-blender/high_steps/views.py"
+    ],
+    "pictures": [
+      "climb-foot",
+      "climb-wax",
+      "climb-wax-running",
+      "high-steps-far",
+      "high-steps-ring",
+      "high-steps-stair",
+      "high-steps-wax"
+    ]
+  },
   "mirror_garden": {
     "inputs": "1fdbca65e1ded88097e6952dd879bb199867e5a65241eb890cfabcb28ecb6b07",
     "scripts": [

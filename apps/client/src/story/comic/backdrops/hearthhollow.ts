@@ -10,9 +10,10 @@
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
-const SKY = [{ picture: "hearthhollow-far" }] as const;
-const DUSK = [{ picture: "hearthhollow-dusk" }] as const;
+const SKY = [{ picture: "hearthhollow-far" }, DUSK_CLOUDS] as const;
+const DUSK = [{ picture: "hearthhollow-dusk" }, DUSK_CLOUDS] as const;
 
 /** The paving, up to the houses' doorsteps. */
 const SQUARE: Floor = {
@@ -63,7 +64,7 @@ const GROVE: Floor = {
 /** The festival by night: every window and lantern alight. */
 const FESTIVAL: Backdrop = {
   layers: {
-    far: [{ picture: "hearthhollow-night-far" }],
+    far: [{ picture: "hearthhollow-night-far" }, NIGHT_CLOUDS],
     mid: [
       { picture: "hearthhollow-night-mid" },
       { picture: "hearthhollow-lanterns" },
@@ -144,7 +145,7 @@ export const HEARTHHOLLOW_BACKDROPS = {
   },
   "hearthhollow-chimneys": {
     layers: {
-      far: [{ picture: "hearthhollow-sky-up" }],
+      far: [{ picture: "hearthhollow-sky-up" }, DUSK_CLOUDS],
       mid: [{ picture: "hearthhollow-sky-roofs" }],
     },
     ground: "painted",

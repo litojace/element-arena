@@ -126,5 +126,5 @@ def stand():
     s = Shape("kitchen-counter", 22)
     a, b, y, top = counter(s)
     for i, colour in enumerate(TEAPOTS):
-        teapot(s, a + (b - a) * (i + 0.5) / len(TEAPOTS), y + 0.48, top, 0.150, colour)
+        teapot(s, a + (b - a) * (i + 0.5) / len(TEAPOTS), y + 0.48, top, 0.130, colour)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)

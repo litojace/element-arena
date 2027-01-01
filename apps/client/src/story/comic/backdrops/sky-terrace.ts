@@ -6,8 +6,9 @@
  */
 import type { Backdrop, Floor } from "./backdrop";
 import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
-const NIGHT = [{ picture: "sky-terrace-night-far" }] as const;
+const NIGHT = [{ picture: "sky-terrace-night-far" }, NIGHT_CLOUDS] as const;
 
 /** The Terrace's flags, up to its low wall. */
 const TERRACE: Floor = {
@@ -32,7 +33,7 @@ const EDGE: Floor = {
 export const SKY_TERRACE_BACKDROPS = {
   "sky-terrace": {
     layers: {
-      far: [{ picture: "sky-terrace-far" }],
+      far: [{ picture: "sky-terrace-far" }, DUSK_CLOUDS],
       mid: [{ picture: "sky-terrace-mid" }],
     },
     ground: "painted",

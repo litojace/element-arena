@@ -9,8 +9,9 @@
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { HIGH_LEFT } from "./ground-lights";
+import { DUSK_CLOUDS } from "./peaks-clouds";
 
-const SKY = [{ picture: "high-steps-far" }] as const;
+const SKY = [{ picture: "high-steps-far" }, DUSK_CLOUDS] as const;
 /** Where the climb's wax lies (climb.ts WAX), shut or running. */
 const CLIMB_WAX = { x: 1590, y: 236, w: 1110, h: 600 } as const;
 const RING_WAXED: readonly ScenePiece[] = [

@@ -32,7 +32,7 @@ def down_the_slope(s, x, on, long, r=0.026, spread=0.055):
         runs(s, [(px + 0.006 * math.sin(i + k), *on(end * i / 7)) for i in range(8)], r * (1.0, 0.8, 0.9)[k])
 
 
-def group(x, y, tall, seed, k=1.0, crowd=False):
+def group(x, y, tall, seed, k=1.0, crowd=False, z=0.0):
     """Two great candles melted together on the paving, their wax round them;
     `crowd`: two small ones more."""
     s = Shape("great-candles", seed)
@@ -45,4 +45,4 @@ def group(x, y, tall, seed, k=1.0, crowd=False):
         s.use(wax(0)).ball((0, -0.02, 0.0), 1, (r * 3.6, r * 1.9, 0.024), 3, 0.18)
         candle(s, -side * r * 2.35, -0.03, r * 0.66, tall * 0.44)
         candle(s, side * r * 2.45, 0.03, r * 0.70, tall * 0.34)
-    kit.stand(s.mesh(), (x, y, 0), k, index=THING)
+    kit.stand(s.mesh(), (x, y, z), k, index=THING)
