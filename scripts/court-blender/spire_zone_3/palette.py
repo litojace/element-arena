@@ -23,8 +23,8 @@ P = Palette(
     hollow="#1b1730",
     door="#1c1734", door_lit="#ffe6a8",
 )
-TILE, TILE_LIT, TILE_EDGE = "#3c4657", "#586577", "#8f9aaa"   # blue glaze, its light
-PLASTER, PLASTER_LOW = "#a5a2a4", "#7d7a82"                  # an old white wall, where rain runs down it
+TILE, TILE_LIT, TILE_EDGE = "#4c5b72", "#70819a", "#a9b6c8"   # blue glaze, its light
+PLASTER, PLASTER_LOW = "#d2cdc8", "#a29da2"                  # an old white wall, where rain runs down it
 LIMESTONE, LIMESTONE_LOW = "#b3b4b2", "#868a8c"              # the scholars' rocks
 WOOD, WOOD_DARK = "#5b4038", "#3b2a2b"
 BRASS = "#b08d55"
