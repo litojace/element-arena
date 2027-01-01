@@ -50,8 +50,8 @@ def uneven(r, n):
 def pavers(sq, r):
     s = kit.Shape("pavers", 5)
     field, border, kerb = limestone(P.PAVERS), limestone(P.BORDER), limestone(P.KERB)
-    ring = lambda r0, r1, long, stones, up, **how: [
-        lay(s.use(stones[int(r.integers(len(stones)))]), sq.segment(r0, r1, a0, a1), up + r.uniform(-0.35, 0.35), **how)
+    ring = lambda r0, r1, long, stones, up, rough=0.35, joint=1.5, **how: [
+        lay(s.use(stones[int(r.integers(len(stones)))]), sq.segment(r0, r1, a0, a1, joint), up + r.uniform(-rough, rough), **how)
         for a0, a1 in uneven(r, round(TAU * r1 / long))]
     edge = sq.r - BORDER
     turns = round((edge - FIRST) / RING)
@@ -59,7 +59,7 @@ def pavers(sq, r):
         r0, r1 = (FIRST + (edge - FIRST) * k / turns for k in (j, j + 1))
         ring(r0, r1, STONE, field, 2.0)
     ring(edge, sq.r, 38, border, 2.0)
-    ring(sq.r, sq.r + 12, 58, kerb, 4.6, edge=3.0, worn=2.2, deep=8)
+    ring(sq.r, sq.r + 12, 58, kerb, 4.6, rough=0, joint=0.7, edge=1.8, worn=1.1, deep=8)
     return kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
 
 

@@ -21,8 +21,8 @@ def z(py):
 
 def board(_key):
     s = Shape("board")
-    post = kit.timber("#8e5d36", P.BARK_DARK, bump=0.7, vary=0)
-    frame = kit.timber("#c98d55", P.WOOD_DARK, vary=0)
+    post = kit.timber("#8e5d36", P.BARK_DARK, bump=0.2, worn=0, vary=0)
+    frame = kit.timber("#c98d55", P.WOOD_DARK, bump=0.2, worn=0, vary=0)
     s.use(post)
     for x in (-0.62, 0.62):
         s.box((x, 0.03, z(-140) / 2), (0.092, 0.092, z(-140)), 0.014)
@@ -32,7 +32,7 @@ def board(_key):
     s.use(frame)
     for h in (top + rim / 2, low - rim / 2):
         s.box((0, -0.055, h), (x1 - x0 + 2 * rim, 0.085, rim), 0.014)
-    s.use(kit.timber("#bf824b", P.WOOD_DARK, vary=0, bump=0.4))
+    s.use(kit.timber("#bf824b", P.WOOD_DARK, bump=0.2, worn=0, vary=0))
     for x in (x0 - rim / 2, x1 + rim / 2):
         s.box((x, -0.058, (top + low) / 2), (rim, 0.095, top - low + rim * 2.0), 0.014)
     s.use(kit.hue("#d9b26a", rough=0.4, worn=0.2, vary=0))
@@ -47,7 +47,7 @@ def roof(s):
     """A gable that faces us: a plain field for the sign's words between two
     bargeboards, shingles on its slopes behind."""
     half, eaves, ridge = ROOF["half"] / UNIT, z(ROOF["eaves"]), z(ROOF["ridge"])
-    s.use(kit.timber("#2f827c", "#1f625f", bump=0.35, worn=0.2, vary=0))
+    s.use(kit.timber("#2f827c", "#1f625f", bump=0.2, worn=0, vary=0))
     s.slab([(-half + 0.05, eaves), (half - 0.05, eaves), (0, ridge - 0.02)], -0.13, 0.10)
     tiles = [kit.hue(c, mottle=0.10, bump=0.3, worn=0.12, vary=0) for c in ("#33877f", "#2c7a74", "#3b938a")]
     rows, n = 10, 2

@@ -8,7 +8,7 @@ from plants.grove import flowers
 from plants.species import Tree
 
 from .. import palette as P
-from ..bush import THICK
+from ..bush import CHEER, THICK
 
 IVY = Leaf((0.030, 0.050), 7, 0.075, lean=0.9, slim=0.80, droop=0.5, flat=0.10)
 
@@ -32,4 +32,5 @@ def posy(at, size, colors, seed, many=9, bloom=0.20):
     x = np.array([v.co[0] for v in shrub.leaves.vertices])
     z = np.array([v.co[2] for v in shrub.leaves.vertices]).max()
     scale = size[0] / (x.max() - x.min()), size[1], size[2] / z
-    return [(m, at, scale) for m in (shrub.wood[0], shrub.leaves, flowers("posy", shrub, colors, many, bloom, seed))]
+    blooms = flowers("posy", shrub, colors, many, bloom, seed, CHEER, squash=scale[0] / scale[2])
+    return [(m, at, scale) for m in (shrub.wood[0], shrub.leaves, blooms)]

@@ -40,7 +40,7 @@ RUBBER, RUBBER_DEEP = "#cc654d", "#b85741"
 RUBBER_RUN = "#d67760"   # where feet run
 START_DARK = "#33303a"
 # The track's edge, and the quieter lines between its lanes.
-LINE, LANE = "#f3e6d8", "#e6ae98"
+LINE, LANE, MARK = "#fbf4ec", "#f0bda8", "#fff0e2"
 CONCRETE = "#cfcabc"
 BANK = ("#cdc8ba", "#bcb7a8", "#d8d2c3", "#c4bfac")
 MOSS = "#7f9a4c"

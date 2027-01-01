@@ -45,6 +45,7 @@ class Air:
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
     melt: tuple = ()  # the rows over which the ground's far edge melts away
     wander: float = 2.0  # how far the brush strays, in painting units: less on small things
+    press: float = 0.5  # how unevenly the pen presses: 0 draws a built thing's edge as one even line
 
 
 @dataclass(frozen=True)
@@ -120,7 +121,7 @@ def strokes(lines, shortest):
     return long[name]
 
 
-def pen(layer, weight):
+def pen(layer, weight, uneven=0.5):
     """Where the pen goes: round every thing where it stands before something
     else, thinner inside it, thinnest along its folds, and lightly along the
     crest of a hill. Never on grass, clouds or the sky."""
@@ -148,7 +149,7 @@ def pen(layer, weight):
     outline, inner, fold = outline & drawn, inner & drawn, fold & drawn
     s = lambda mask, width: np.clip(width * weight * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
     # a hand presses harder here and lighter there
-    press = 0.75 + 0.5 * layer.cloudy(60, 61, 3)
+    press = 1 - uneven / 2 + uneven * layer.cloudy(60, 61, 3)
     return np.clip(np.maximum.reduce([s(outline, 1.7) * 0.86, s(inner, 1.0) * 0.46, s(fold, 0.8) * 0.30, s(crest, 1.1) * 0.40]) * press * weight ** 0.5, 0, 1)
 
 

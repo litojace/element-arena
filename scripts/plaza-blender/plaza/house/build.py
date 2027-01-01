@@ -37,7 +37,7 @@ def house(key, place):
         for side in (-1, 1):
             joinery.shutter(s, x + side * (w / 2 + 0.088), z, 0.105, h + 0.05, look["shutters"])
         _box(s, x, z - h / 2 - 0.075, w + 0.08)
-    joinery.door(s, way_in, 0.34, look["doorH"] / UP, FOOT, "#7f4e2e")
+    joinery.door(s, way_in, 0.34, look["doorH"] / UP, FOOT, "#94592f")
     joinery.lantern(s, spots["lamp"][0] / UNIT, -spots["lamp"][1] / UP + 0.01)
     skin = tiles.colors(look["roof"])
     _roof(s, wide, tall, skin)

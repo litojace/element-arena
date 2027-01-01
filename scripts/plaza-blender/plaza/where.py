@@ -56,10 +56,18 @@ class Map:
     def meadow(self, x, y):
         """Px from the nearest thing that is not grass; below 0 where none grows."""
         out, inner = self.track(x, y)
-        lane = np.maximum(out - 9, inner - 1)
+        lane = np.maximum(out, inner) - 9   # the curb on either side is 8 wide
         s = self.layout["square"]
         kerb = (self.square(x, y) - s["rx"] - 12) * s["ry"] / s["rx"]
         return np.minimum.reduce([self.path(x, y), lane, kerb, self.pond(x, y) - 14])
+
+    def built(self, x, y):
+        """Px of ground to the nearest built edge that must read as one clean
+        line: the track's two curbs and the square's kerb."""
+        out, inner = self.track(x, y)
+        s = self.layout["square"]
+        kerb = (self.square(x, y) - s["rx"] - 12) * s["ry"] / s["rx"]
+        return np.minimum(np.where(inner > 0, inner - 8, np.abs(out - 8)), np.abs(kerb))
 
     def feet(self):
         """Everything that stands still, as (x, y, how far its foot reaches)."""

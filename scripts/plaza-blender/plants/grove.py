@@ -46,10 +46,19 @@ def in_sight(tree, many, apart, rnd, viewer=-0.15):
     return spots
 
 
-def flowers(name, tree, colors, many, size, seed):
+def over_the_skirt(tree, spots, share):
+    """The spots that are not on the lowest `share` % of the plant's ends: what
+    hangs there shows under the leaves, cut or come loose."""
+    low = np.percentile(np.asarray(tree.ends[0])[:, 2], share)
+    return [(at, out) for at, out in spots if at[2] >= low]
+
+
+def flowers(name, tree, colors, many, size, seed, glow=0.0, squash=1.0, apart=2.4):
+    """Blossoms on the ends that look our way, `apart` of their own size from
+    each other; `glow` lifts those in the shade, `squash` undoes a plant made lower than it is wide."""
     s = kit.Shape(name, seed)
-    for i, (at, out) in enumerate(in_sight(tree, many, size * 2.4, s.rnd)):
-        blossom(s, at + out * size * 1.2, out, colors[i % len(colors)], size)
+    for i, (at, out) in enumerate(over_the_skirt(tree, in_sight(tree, many, size * apart, s.rnd), 22)):
+        blossom(s, at + out * size * 1.2, out, colors[i % len(colors)], size, glow, squash)
     return s.mesh()
 
 
@@ -58,25 +67,23 @@ def fruits(tree, color, many, size, seed, squash=1.0):
     a crown made taller than it is wide. None hangs from the lowest ends: under
     the leaves it would seem to float."""
     s = kit.Shape("fruit", seed)
-    low = np.percentile(np.asarray(tree.ends[0])[:, 2], 14)
     skin, stalk = kit.hue(color, rough=0.3, mottle=0.06, bump=0.02, worn=0, vary=0), kit.hue(P.BARK_DARK, worn=0, vary=0)
-    for at, out in in_sight(tree, many, size * 3.2, s.rnd, -0.5):
-        if at[2] < low:
-            continue
+    for at, out in over_the_skirt(tree, in_sight(tree, many, size * 3.2, s.rnd, -0.5), 14):
         x, y, z = (float(v) for v in at + out * size * 1.3)
         s.use(skin).ball((x, y, z - size * squash), size, (1, 1, 0.94 * squash), 3)
         s.use(stalk).tube([(x, y, z - size * 0.2), (x + size * 0.2, y, z + size * 0.6)], size * 0.11, 5)
     return s.mesh()
 
 
-def blossom(s, at, out, color, size):
+def blossom(s, at, out, color, size, glow=0.0, squash=1.0):
     """Five round petals and a golden heart, opened the way it grows and up."""
     from mathutils import Vector
     way = (Vector(out) + Vector((0, -0.45, 0.35))).normalized()
     side = way.cross(Vector((0, 0, 1))).normalized()
     up, at = side.cross(way), Vector(at)
-    s.use(kit.hue(color, rough=0.8, mottle=0.05, bump=0.0, worn=0, vary=0.03))
+    tall = lambda v: Vector((v.x, v.y, v.z * squash))
+    s.use(kit.hue(color, rough=0.8, mottle=0.05, bump=0.0, worn=0, vary=0.03, glow=glow))
     for i in range(5):
         a = i * math.tau / 5 + s.rnd.uniform(-0.1, 0.1)
-        s.ball(at + (side * math.cos(a) + up * math.sin(a)) * size * 0.55, size * 0.46, (1, 0.75, 1), 2)
-    s.use(kit.hue("#ffcf4a", worn=0, vary=0)).ball(at + way * size * 0.3, size * 0.26, (1, 1, 1), 2)
+        s.ball(at + tall(side * math.cos(a) + up * math.sin(a)) * size * 0.55, size * 0.46, (1, 0.75, squash), 2)
+    s.use(kit.hue("#ffcf4a", worn=0, vary=0)).ball(at + tall(way) * size * 0.3, size * 0.26, (1, 1, squash), 2)

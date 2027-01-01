@@ -20,9 +20,9 @@ def curl(cx, cz, r, start, turns, n=14):
 def bench(_key):
     s = Shape("bench")
     u = 1 / UP
-    iron = kit.hue(P.IRON, second=P.IRON_LIT, rough=0.45, mottle=0.08, bump=0.08, worn=0.5, vary=0)
-    slats = [kit.hue(c, second=P.WOOD_DARK, wood=True, mottle=0.10, bump=0.5, worn=0.45, vary=0) for c in (P.WOOD, "#c28d59", "#ae7946")]
-    worn = kit.hue("#dcaa72", second="#c28d59", wood=True, mottle=0.10, bump=0.5, worn=0.5, vary=0)
+    iron = kit.hue(P.IRON, second=P.IRON_LIT, rough=0.45, mottle=0.08, bump=0.05, worn=0.2, vary=0)
+    slats = [kit.hue(c, second=P.WOOD_DARK, wood=True, mottle=0.10, bump=0.18, worn=0, vary=0) for c in (P.WOOD, "#c28d59", "#ae7946")]
+    worn = kit.hue("#dcaa72", second="#c28d59", wood=True, mottle=0.10, bump=0.18, worn=0, vary=0)
     seat, front, back = 16 * u, -0.075, 0.155
     s.use(iron)
     for x in (-HALF + 0.035, HALF - 0.035):

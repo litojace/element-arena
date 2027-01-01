@@ -75,7 +75,7 @@ def main(work, part, name=""):
     look = importlib.import_module(layer.meta["folder"] + ".air")
     img = paint.light(layer, look.AIR)
     img, veil = look.air(layer, img)
-    ink = paint.pen(layer, look.AIR.pen) * (1 - np.clip(veil, 0, 0.85))
+    ink = paint.pen(layer, look.AIR.pen, look.AIR.press) * (1 - np.clip(veil, 0, 0.85))
     done = paint.finish(layer, look.AIR, img, ink)
     # A court's air may say how grainy its ground is (GRAIN).
     if getattr(look, "GRAIN", 0):

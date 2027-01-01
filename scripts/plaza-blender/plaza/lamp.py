@@ -1,6 +1,6 @@
 """A lamp post of cast iron: a stepped foot, a fluted post and a lantern of
-pale glass, unlit by day. Its light by night is live (its `glow` in the
-manifest)."""
+amber glass with its flame inside, by day too. The light it throws by night
+is live (plaza-scene.ts)."""
 import math
 
 import plazakit  # noqa: F401
@@ -34,8 +34,11 @@ def lamp_mesh():
     for side in (-1, 1):
         s.tube([(side * x / UNIT, -0.01, up / UP) for x, up in ((2.2, 62), (4.6, 62.8), (6.6, 65.4), (7.0, 69.6), (6.0, 74.5))], 0.0065, 7)
     # The lantern: panes that lean out, their bars, a hipped roof, a ball on it.
-    s.use(kit.hue("#eef0ea", second="#d3dee6", rough=0.25, mottle=0.10, grain=4, bump=0.0, worn=0, vary=0, glow=0.10))
+    glass = lambda color, glow: s.use(kit.hue(color, rough=0.3, mottle=0.04, grain=4, bump=0.0, worn=0, vary=0, glow=glow))
+    glass("#ffc766", 0.35)
     round_((6.0, 79), (8.9, 104), (0.1, 104.2), flat=LANTERN)
+    glass("#ffdf96", 0.55).ball((0, -0.030, 90 / UP), 0.062, (0.78, 0.34, 1.55), 3)
+    glass("#fff6d2", 0.90).ball((0, -0.042, 89 / UP), 0.036, (0.70, 0.34, 1.60), 3)
     s.use(iron)
     for a in (-math.pi / 2, 0.06, math.pi - 0.06):
         bar = lambda r, up: tuple(float(v) for v in place(r * math.cos(a), -r * LANTERN * math.sin(a), up))
