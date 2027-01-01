@@ -205,6 +205,8 @@ describe("a champion who sits and acts", () => {
       other: undefined,
       reach: undefined,
     };
+  /** To a millionth: adding in another order is a hair off. */
+  const even = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
   /** Body and legs once it is there, on its seat; a part its view lacks is left out. */
   function seated(
     who: (typeof FIGHTER_IDS)[number],
@@ -225,7 +227,14 @@ describe("a champion who sits and acts", () => {
       });
     return ["body", "legL", "legR"].map((part) => {
       const at = r.part(new RegExp(`-${part}$`));
-      return at && { part, x: at.x, y: at.y, turned: at.rotation };
+      return (
+        at && {
+          part,
+          x: even(at.x),
+          y: even(at.y),
+          turned: even(at.rotation),
+        }
+      );
     });
   }
   it.each(FIGHTER_IDS)("%s keeps its seat and its feet on the floor", (who) => {
