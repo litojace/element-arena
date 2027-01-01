@@ -4,18 +4,32 @@ import type { RaidSlot } from "./raid.js";
 
 export const MAX_PLAYER_LEVEL = 100;
 /**
- * XP needed to go from `level` to the next one (0 at the cap).
- * Lv 1–49 keep the original curve, 100 + 25·(L−1). Lv 50–69 climb to about
- * 9,000 XP a level; from Lv 70 each level adds 75 more, so the top levels take
- * a regular player about a week each. Migration 035 stores the same steps.
+ * The curve as migration 035 first stored it. Lv 1–49 keep the original steps,
+ * 100 + 25·(L−1). Lv 50–69 climb to about 9,000 XP a level; from Lv 70 each
+ * level adds 75 more.
+ */
+function firstCurveStep(level: number) {
+  if (level < 50) return 100 + 25 * (level - 1);
+  if (level < 70)
+    return Math.round((1300 + 7700 * ((level - 49) / 21) ** 1.3) / 50) * 50;
+  return 9000 + 75 * (level - 69);
+}
+/** From this level on, each step asks LONG_ROAD_FACTOR times the first curve's. */
+export const LONG_ROAD_LEVEL = 60;
+const LONG_ROAD_FACTOR = 1.25;
+/**
+ * XP needed to go from `level` to the next one (0 at the cap): the first curve
+ * up to Lv 60, then a quarter more, rounded to 50 (2.0, owner, 1 Jan 2027).
+ * The database keeps the same steps in arena_level_steps (migration
+ * 20270101090000); tests/integration/level-curve.test.ts holds the two equal.
  */
 export function xpToNextLevel(level: number) {
   const l = Math.floor(level);
   if (!(l >= 1) || l >= MAX_PLAYER_LEVEL) return 0;
-  if (l < 50) return 100 + 25 * (l - 1);
-  if (l < 70)
-    return Math.round((1300 + 7700 * ((l - 49) / 21) ** 1.3) / 50) * 50;
-  return 9000 + 75 * (l - 69);
+  const step = firstCurveStep(l);
+  return l < LONG_ROAD_LEVEL
+    ? step
+    : Math.round((step * LONG_ROAD_FACTOR) / 50) * 50;
 }
 /** LEVEL_THRESHOLDS[L] is the total XP needed to enter level L (index 0 unused). */
 const LEVEL_THRESHOLDS = Array.from({ length: MAX_PLAYER_LEVEL }).reduce<

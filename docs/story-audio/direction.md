@@ -27,9 +27,8 @@ The owner, 31 Dec, about 9:26 PM PT, of a stone that breaks: "lúc rùa rả đ�
 
 - **A thing that plainly happens is heard,** from its first frame to its last: a gate that rises for 2.6 s grinds for 2.6 s, four lamps come on with four clacks. Small moves stay silent, and so do the written silences.
 - **As like the real thing as can be,** from a real recording. Each rock knocks as it lands. Where there is no good one, the picture stays silent: a wrong sound is worse than none.
-- **At most two on a panel, one after the other,** unless the picture counts them itself (three pairs of glasses), or a note is given back.
+- **At most two on a panel, one after the other,** unless the picture counts them itself (three pairs of glasses), or a note is given back. One page has more, on the owner's word: Terradon's stone breaking off it ("The stone that breaks", below).
 - **Tied to the motion:** `tests/unit/story-events.test.ts` reads when each thing happens from the panel's own data, and fails when its sound drifts away from it. What was found on every page, and what was done: [events.md](events.md). The recordings cut for it: `cues/moments.ts`.
-- **One page is more,** on the owner's word: Terradon's stone breaking off it ("The stone that breaks", below).
 
 ## The mix
 

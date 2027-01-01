@@ -46,7 +46,7 @@ export function ringHolder(state: Snapshot, champion: CharacterId) {
 function ringToHold(raid: RaidState, from: Spot): Spot | undefined {
   const landing = landingState(raid);
   if (!landing || landing.wonAt !== undefined) return undefined;
-  const at = landingRingAt(from);
+  const at = landingRingAt(from, landing.yours);
   if (landing.yours !== undefined)
     return at === landing.yours ? undefined : P.rings[landing.yours];
   if (at >= 0) return undefined;

@@ -4,12 +4,12 @@ Players must be told the story is there (owner, 26 Dec 2026: only a small
 tile in PLAY's corner "thì ko ổn"). Four things tell them, and none of them
 interrupts a fight, repeats or blocks play:
 
-| What                                          | Where                                                       | How often                                       |
-| --------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| The premiere: 35 s of film, then its title    | `story/premiere/`, played by `app/story-intro-wiring.ts`    | once an account                                 |
-| The card under the Journey's star             | `story/intro/lobby-card.ts`, `themes/poster/story-card.css` | always                                          |
-| The story's card on PLAY, first of five equal | `story/intro/play-card.ts`                                  | always                                          |
-| The fighter's line, the results' line         | `story/intro/my-moment.ts`                                  | once each, only before the first stage or visit |
+| What                                          | Where                                                                                | How often                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| The premiere: 35 s of film, then its title    | `story/premiere/`, played by `app/story-intro-wiring.ts`                             | once an account                                 |
+| The poster over the Journey's star            | `story/intro/lobby-card.ts`, `lobby-poster.ts`, `themes/poster/story-lobby-card.css` | always                                          |
+| The story's card on PLAY, first of five equal | `story/intro/play-card.ts`                                                           | always                                          |
+| The fighter's line, the results' line         | `story/intro/my-moment.ts`                                                           | once each, only before the first stage or visit |
 
 ## Who sees it
 
@@ -21,19 +21,28 @@ show to this player, below `STORY_OPENS_AT_LEVEL`, for a guest, and until
 the server has sent the story's state. With the story off nothing is drawn,
 asked for or fetched (`tests/unit/story-intro-off.test.ts`).
 
-## The card's size
+## The Lobby's card: the chapter's poster
 
-It is the Journey card's, at every screen size and in every state (owner,
-27 Dec: "kích cỡ bằng journey đi cho gọn đẹp"): the Lobby measures the star
-(`watchStar` in `lobby-screen.ts`, `--star-box-w` and `--star-box-h`) and the
-card takes that size, 12 px under it. A party's row stands clear of both
-(`--corner-h`, `lobby-party.css`).
+The owner chose it of three designs (31 Dec 2026: "chọn B, đặt lên trên tab
+journey"): the chapter's place, its two leads, its title, and a foot that
+says where you are (`lobby-poster.ts`). Before the first stage it says
+"Start chapter 1", in a chapter its next stage and your stars, for a new
+chapter that it is open, and with all of it done the whole island and the
+stars still out there. Nothing on it moves by itself.
 
-It is the premiere's night (owner, 27 Dec: "uh làm theo C đi"): seven lamps
-on a string, one a chapter (`night-lamps.ts`), lit for each chapter finished.
-The next one fades in and out; with Reduce motion or on Low it stays lit. Under them,
-the story's name, then where you are and your stars. The NEW mark grows
-outward from its top left corner, clear of the first lamp.
+**The largest card stands first in the corner** (owner, 31 Dec 2026): a new
+player's guide, the poster, the star. Where the poster has no room, in a party
+or under the guide, the small card stands in: the Journey card's own size
+(`watchStar` in `lobby-screen.ts`, `--star-box-w` and `--star-box-h`) with the
+place, the faces and the story's name. A party's row stands clear of both
+cards (`--corner-h`, `lobby-party.css`).
+
+The poster's width is `--panel-w` (124 px, 160 from 800 px wide, 196 on a
+desktop) and everything on it is drawn in units of that width. Golden Hour's
+tag hangs by the coins, not over PLAY, so the corner is the cards' alone
+(`lobby/golden-tag.ts`). `tests/visual/story-lobby-card.spec.ts` checks it:
+every state, six languages, every chapter's title, contrast, a party, the
+guide, Golden Hour, and a dark and a bright den.
 
 The Lobby's card is the short way: it opens the trail of the next stage.
 PLAY's opens the world map.
@@ -140,11 +149,13 @@ It gives nothing away: never who the wrong note is, or why.
 ## A new chapter
 
 PLAY's card shows the chapter's own leads (`leads` in the shared catalog) over
-its own scenery. Paint that picture from the comic's:
+its own scenery, painted from the comic's; the Lobby's poster shows its place,
+cut from its trail:
 
 ```bash
 python3 scripts/story-windows/paint.py
+python3 scripts/story-windows/places.py
 ```
 
 then commit `story/intro/painted/`. `tests/unit/story-now.test.ts` fails for
-a chapter without it.
+a chapter without them.

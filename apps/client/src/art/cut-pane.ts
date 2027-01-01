@@ -1,8 +1,7 @@
 /**
  * One pane of the Sun Atrium's sunburst window, cut like a gem: a bevel all
- * round, and diamonds inside it. Geometry only, so the fight's window
- * (story/keepers/prismell-window.ts) and the comic's painted hall
- * (story/comic/scenery/paint/sun-atrium-window.ts) are the same glass.
+ * round, and diamonds inside it. Geometry only, for the fight's window
+ * (story/keepers/prismell-window.ts).
  */
 import { type Point, type Quad, facingSun } from "./cut-facets";
 

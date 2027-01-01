@@ -9,6 +9,10 @@ import {
 } from "./helpers";
 import { shopServer } from "./shop-server";
 import { setGoldenClock } from "./golden-clock";
+import {
+  MAX_PLAYER_LEVEL,
+  levelThreshold,
+} from "../../packages/shared/src/journey";
 
 // Hub redesign phase 2: the Lobby is the first screen after login. The UI
 // rules from the handoff: HUD boxes keep a fixed size, text is centred in its
@@ -204,7 +208,7 @@ for (const viewport of VIEWPORTS) {
 
       // HUD boxes keep their size when the numbers grow.
       const before = await hudSizes(page);
-      await page.evaluate(() => {
+      await page.evaluate((topXp) => {
         const fetch = window.fetch.bind(window);
         window.fetch = async (input, init) => {
           const response = await fetch(input, init);
@@ -214,12 +218,12 @@ for (const viewport of VIEWPORTS) {
             JSON.stringify({
               ...body,
               balance: 9999999,
-              journey: { ...body.journey, xp: 431625 },
+              journey: { ...body.journey, xp: topXp },
             }),
             { headers: { "Content-Type": "application/json" } },
           );
         };
-      });
+      }, levelThreshold(MAX_PLAYER_LEVEL));
       await page.click('[data-lobby-action="missions"]');
       await expect(page.locator("#account-coins")).toContainText("10M");
       await expect(page.locator("#account-coins")).toHaveAttribute(
@@ -507,8 +511,8 @@ test("a party shows friends beside you, and a party invitation joins it", async 
   });
   try {
     const page = await context.newPage();
-    // The stage is measured against the star below: no Golden Hour band,
-    // whatever the day (golden-clock.ts; with the band,
+    // The stage is measured against the star below: no Golden Hour,
+    // whatever the day (golden-clock.ts; with it,
     // lobby-party-corner.spec.ts).
     await setGoldenClock(page, "off");
     const errors = await openLobby(page);
@@ -935,10 +939,10 @@ for (const [width, height] of [
   [844, 390],
   [932, 430],
 ] as const)
-  // With and without Golden Hour's sticker, by a fixed clock (golden-clock.ts):
-  // in a party the sticker takes a band over PLAY, and the stage gives it up.
+  // With and without Golden Hour's tag, by a fixed clock (golden-clock.ts): it
+  // takes nothing from the stage.
   for (const golden of ["off", "on"] as const)
-    test(`the party stage grows into the room a ${width}x${height} phone has, leaving the Plaza around it${golden === "on" ? ", Golden Hour's sticker over PLAY" : ""}`, async ({
+    test(`the party stage grows into the room a ${width}x${height} phone has, leaving the Plaza around it${golden === "on" ? ", in Golden Hour" : ""}`, async ({
       browser,
     }, info) => {
       const context = await browser.newContext({

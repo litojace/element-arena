@@ -11,6 +11,12 @@ const RISES = 90;
 const swell = (ms: number, k: number) =>
   smoothstep(0, Math.min(0.5, RISES / ms), k) * (1 - k) ** 1.3;
 
+/** How strong a flash is at `k` of its life, and how far it has run out. */
+export const flashNow = (f: Flash, k: number, still: boolean) => ({
+  light: f.power * swell(f.ms, k),
+  out: f.runs && !still ? 0.35 + 0.65 * ease(Math.min(1, k * 2)) : 1,
+});
+
 /** One flash's light on the floor round `at`, at `k` of its life. `lies`: its
  * glints lie there too, those beyond a fighter behind them. */
 export function flashAt(
@@ -22,9 +28,7 @@ export function flashAt(
   lies = false,
 ) {
   const r = f.r ?? radius * (f.share ?? 1),
-    light = f.power * swell(f.ms, k),
-    out =
-      f.runs && !lamp.fx.reduced ? 0.35 + 0.65 * ease(Math.min(1, k * 2)) : 1;
+    { light, out } = flashNow(f, k, lamp.fx.reduced);
   if (f.glints)
     thrownOff(
       lamp,
