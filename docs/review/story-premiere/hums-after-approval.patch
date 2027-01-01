@@ -1,8 +1,8 @@
 diff --git a/apps/client/src/sounds/CREDITS.md b/apps/client/src/sounds/CREDITS.md
-index 46514a8f7..e6d89cd2c 100644
+index f25f2669a..370eab7fb 100644
 --- a/apps/client/src/sounds/CREDITS.md
 +++ b/apps/client/src/sounds/CREDITS.md
-@@ -188,6 +188,7 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
+@@ -160,6 +160,7 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
  | `story-stone-loose-1.m4a`, `story-stone-loose-2.m4a`, `story-stone-loose-3.m4a`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A piece of it lets go                                                                                             | `cave_in_-_starninjas_0.ogg`, 0.4 s each from 0.75, 1.7 and 2.6 s, with `stones_03.ogg` (from `80-CC0-RPG-SFX_0.zip`), slowed to 0.8, over it                                                          | StarNinjas (earth); rubberduck (stones)                                                                   | <https://opengameart.org/content/cave-in>, <https://opengameart.org/content/80-cc0-rpg-sfx>                                                                                                | CC0     |
  | `story-stone-knock-1.m4a`, `story-stone-knock-2.m4a`, `story-stone-knock-3.m4a`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A piece of it lands                                                                                               | `Fantozzi-StoneL1`, `-R2` and `-L3.ogg` (from `Fantozzi-footsteps.7z`), slowed to 0.55, with `bfh1_rock_falling_02`, `_04` and `_08.ogg`, slowed to 0.4 to 0.46, and `stones_03.ogg` for its grit      | Fantozzi; qubodup (page); rubberduck                                                                      | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone>, <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>, <https://opengameart.org/content/80-cc0-rpg-sfx> | CC0     |
  | `story-stone-dust.m4a`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | The dust after its last piece                                                                                     | `cave_in_-_starninjas_0.ogg`, 3.1–3.75 s, its top taken off above 1.5 kHz                                                                                                                              | StarNinjas                                                                                                | <https://opengameart.org/content/cave-in>                                                                                                                                                  | CC0     |
@@ -2050,41 +2050,6 @@ index af6928ebc..077e24fd6 100644
          pace: SLOWLY,
        });
      else
-diff --git a/apps/client/src/story/comic/cues/heard-for.ts b/apps/client/src/story/comic/cues/heard-for.ts
-index 046614a5a..b3cebe235 100644
---- a/apps/client/src/story/comic/cues/heard-for.ts
-+++ b/apps/client/src/story/comic/cues/heard-for.ts
-@@ -167,6 +167,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
-   scuffle: 750,
-   settle: 1900,
-   sevenHeld: 8000,
-+  sheepSings: 1290,
-   shellScrape: 770,
-   shimmer: 2160,
-   shutters: 880,
-@@ -182,6 +183,14 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
-   softBump: 280,
-   softCheer: 2600,
-   softLanding: 970,
-+  songDo: 390,
-+  songDoByTwo: 560,
-+  songMi: 390,
-+  songMiByTwo: 560,
-+  songRe: 390,
-+  songReByTwo: 560,
-+  songSol: 750,
-+  songSolByTwo: 960,
-   sour: 1020,
-   sparkCatch: 250,
-   sparkThrow: 360,
-@@ -217,6 +226,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
-   whistle: 470,
-   whoosh: 940,
-   wobble: 380,
-+  wrongHum: 1960,
-   yawn: 2400,
-   yawnNear: 1470,
- };
 diff --git a/apps/client/src/story/comic/cues/index.ts b/apps/client/src/story/comic/cues/index.ts
 index 87582b04b..c4bf8b8cc 100644
 --- a/apps/client/src/story/comic/cues/index.ts
@@ -2191,7 +2156,7 @@ index 0069478c0..121eacfdb 100644
  
  /** One more sound of what a panel shows (ComicPanel.cues has the same). */
 diff --git a/apps/client/src/story/premiere/film.ts b/apps/client/src/story/premiere/film.ts
-index 66f95dd2b..db5feb29c 100644
+index 03e4f95ac..7cf8675c0 100644
 --- a/apps/client/src/story/premiere/film.ts
 +++ b/apps/client/src/story/premiere/film.ts
 @@ -30,12 +30,12 @@ import { KEEPER_NOTES } from "../comic/cues/notes";
@@ -2300,7 +2265,7 @@ index 66f95dd2b..db5feb29c 100644
      ...SONG.map((note, i) => ({
        at: WAVES_BREAK.first + i * WAVES_BREAK.every,
        cue: "wave" as const,
-@@ -374,11 +354,11 @@ const WRONG_NOTE: ComicPanel = {
+@@ -376,11 +356,11 @@ const WRONG_NOTE: ComicPanel = {
        volume: LOUD.bird,
        cutAfter: BOBWHITE.bob,
      },
@@ -2314,7 +2279,7 @@ index 66f95dd2b..db5feb29c 100644
      hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
    },
    actors: [
-@@ -417,7 +397,7 @@ const WRONG_NOTE: ComicPanel = {
+@@ -419,7 +399,7 @@ const WRONG_NOTE: ComicPanel = {
        tilt: 9,
        size: "loud",
        at: WRONG.at,
@@ -2457,10 +2422,10 @@ index 000000000..4a31082ce
 +    said |= {f"song-{n}-by-two": y for n, y in two_of_them().items()}
 +    return said | {"song-sheep": sheep(), "song-wrong": wrong()}
 diff --git a/tests/unit/story-premiere-film.test.ts b/tests/unit/story-premiere-film.test.ts
-index 44271f360..0ab671231 100644
+index e6b5a7fa2..eca574f9d 100644
 --- a/tests/unit/story-premiere-film.test.ts
 +++ b/tests/unit/story-premiere-film.test.ts
-@@ -14,6 +14,7 @@ import {
+@@ -15,6 +15,7 @@ import { filmWalks } from "../../apps/client/src/story/premiere/film-player";
  import { LIGHTS_CATCH } from "../../apps/client/src/story/comic/backdrops/hum";
  import { WAVES_BREAK } from "../../apps/client/src/story/comic/backdrops/premiere-places";
  import {
@@ -2468,7 +2433,7 @@ index 44271f360..0ab671231 100644
    levelAt,
    quietStretches,
  } from "../../apps/client/src/story/comic/comic-soundscape";
-@@ -40,8 +41,8 @@ const at = (line: string): ComicPanel => {
+@@ -49,8 +50,8 @@ const at = (line: string): ComicPanel => {
    if (!panel) throw new Error(`no picture of the premiere says "${line}"`);
    return panel;
  };
@@ -2479,7 +2444,7 @@ index 44271f360..0ab671231 100644
  const TONGUES = import.meta.glob<Record<string, Record<string, string>>>(
    "../../apps/client/src/i18n/areas/storyintro/*.ts",
    { eager: true },
-@@ -116,36 +117,32 @@ describe("the song", () => {
+@@ -125,36 +126,32 @@ describe("the song", () => {
        expect(c.at + stopsAfter(c), c.cue).toBeLessThan(at("seven").ms!);
    });
  
@@ -2535,7 +2500,7 @@ index 44271f360..0ab671231 100644
      expect(after.map((c) => c.cue)).toEqual(["leavesPass"]);
    });
  
-@@ -213,10 +210,9 @@ describe("the places behind it", () => {
+@@ -222,10 +219,9 @@ describe("the places behind it", () => {
    it("stay under the song in the meadow, well under it", () => {
      for (const line of ["world", "wrong"]) {
        const quiet = quietStretches(at(line));
