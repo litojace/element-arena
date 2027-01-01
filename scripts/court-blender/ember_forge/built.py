@@ -1,35 +1,27 @@
-"""Building in the game's px: a `Shape` whose boxes, rounds and rods are given
-as they are drawn (x across, y down the ground, `up` px higher)."""
+"""What the kitchen's things need past the kit's builder: rounder rounds, rods
+that taper, balls, skins and outlines with round corners."""
 import math
 
 import courtkit  # noqa: F401
-import kit
-from kinds import THING
-from kit import TAU, Shape
+import built
+from built import at
+from kit import TAU
 
-from game_view import GROUND_Y, place
-
-
-def at(x, y, up=0.0):
-    return tuple(float(v) for v in place(x, y, up))
+from game_view import GROUND_Y
 
 
-class Built(Shape):
-    def block(self, x0, x1, back, front, low, high, chamfer=0.008):
-        """A box from x0 to x1 that stands from `front` to `back` on the ground."""
-        a, b = at(x0, front, low), at(x1, back, high)
-        return self.box([(p + q) / 2 for p, q in zip(a, b)], [abs(q - p) for p, q in zip(a, b)], chamfer)
-
+class Built(built.Built):
     def round(self, x, y, profile, n=48, smooth=True, close=True):
-        """(px out, px up) turned about a spot."""
-        return self.lathe([(r / 100, at(0, 0, up)[2]) for r, up in profile], n, at(x, y), smooth, close=close)
+        return super().round(x, y, profile, n, smooth, close)
 
     def rod(self, points, r, n=7):
-        """A rod through (x, y, up), `r` px thick from its middle, or one
-        such number for each point."""
-        return self.tube([at(*p) for p in points], [v / 100 for v in r] if hasattr(r, "__len__") else r / 100, n)
+        """As the kit's, and `r` may be one number for each point."""
+        if not hasattr(r, "__len__"):
+            return super().rod(points, r, n)
+        return self.tube([at(*p) for p in points], [v / 100 for v in r], n)
 
     def ring(self, x, y, up, r, thick, n=48):
+        """A level ring, as round in section as it is about its middle."""
         a, b, c = at(x, y, up)
         return self.tube([(a + r / 100 * math.cos(t), b + r / 100 * math.sin(t), c) for t in (i * TAU / n for i in range(n + 1))], thick / 100, 8, about=(0, 0, 1))
 
@@ -45,9 +37,6 @@ class Built(Shape):
         last = at(*(sum(p[a] for p in rings[-1]) / n for a in range(3)))
         k = (len(rings) - 1) * n
         return self.add([v[k + i] for i in range(n)] + [last], [(i, (i + 1) % n, n) for i in range(n)], smooth)
-
-    def done(self, index=THING):
-        return kit.stand(self.mesh(), (0, 0, 0), index=index)
 
 
 def rounded(x0, x1, back, front, corner, each=7, side=12):

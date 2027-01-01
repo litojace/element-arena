@@ -89,13 +89,16 @@ export interface SurroundPiece {
   density: number;
 }
 /** The courts that have them, by id: the game and their models read it here. */
-export const SHARP_SIDED: ReadonlySet<string> = new Set(["tide-pools"]);
+export const SHARP_SIDED: ReadonlySet<string> = new Set([
+  "tide-pools",
+  "ember-forge",
+]);
 /**
  * The strips right beside a modeled court's long edges, for a court with
- * something to see there (Lily Marsh's banks). The surround is half as sharp
- * as the court, but its middle never shows (surroundStrips): the strips lie
- * there finer, cut in pieces, in the same picture and the same memory
- * (scripts/court-blender/sides.py).
+ * something to see there (Lily Marsh's banks, Sweet Kitchen's oak boards). The
+ * surround is half as sharp as the court, but its middle never shows
+ * (surroundStrips): the strips lie there finer, cut in pieces, in the same
+ * picture and the same memory (scripts/court-blender/sides.py).
  */
 export const SHARP_SIDE = {
   /** How far out from the court each strip goes (world px). */
