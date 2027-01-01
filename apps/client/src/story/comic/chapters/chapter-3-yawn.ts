@@ -78,7 +78,6 @@ export const CHAPTER_3_YAWN: Comic = {
               spot: { x: 46, bottom: 20, height: 45 },
             },
           ],
-          cues: [{ at: 900, cue: "cup", volume: 0.6 }],
         },
       ],
     },
@@ -123,10 +122,7 @@ export const CHAPTER_3_YAWN: Comic = {
           width: 1,
           ms: 1600,
           actors: [],
-          cues: [
-            { at: 400, cue: "cup", semitones: -3 },
-            { at: 1100, cue: "drip" },
-          ],
+          cues: [{ at: 1100, cue: "drip" }],
         },
         {
           // Its eyes, wide open now.
@@ -139,7 +135,6 @@ export const CHAPTER_3_YAWN: Comic = {
             ms: 1500,
           },
           actors: [mystowl],
-          cues: [{ at: 300, cue: "drip", volume: 0.7, semitones: -2 }],
           bubbles: [
             {
               who: "mystowl",
@@ -211,10 +206,7 @@ export const CHAPTER_3_YAWN: Comic = {
               until: 3200,
             },
           ],
-          cues: [
-            { at: 500, cue: "yawn" },
-            { at: 3500, cue: "snore", volume: 0.7 },
-          ],
+          cues: [{ at: 500, cue: "yawn" }],
           bubbles: [
             {
               who: "matcha",
@@ -241,7 +233,7 @@ export const CHAPTER_3_YAWN: Comic = {
     // What comes next: chapter 4's Keeper, only its shape.
     nextChapterPage(4, {
       element: "psychic",
-      cues: [{ at: 200, cue: "snore", volume: 0.7 }],
+      cues: [{ at: 200, cue: "greatSnore", volume: 0.5 }],
       props: [
         {
           picture: "snoozaku-shape",

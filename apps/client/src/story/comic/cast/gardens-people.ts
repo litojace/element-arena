@@ -7,10 +7,10 @@ import type { Carried } from "./carried";
 import type { Guest } from "./guest";
 import { villager } from "./villagers";
 
-/** On its belly, where a gardener keeps them. */
+/** On its belly, under its chin, where a gardener keeps them. */
 const SHEARS: Carried = {
   picture: "gardens-shears",
-  at: { front: { x: 37, y: 66, w: 26 } },
+  at: { front: { x: 40, y: 73.5, w: 20 } },
 };
 /** What the hedges have left in its quills today. */
 const LEAVES: Carried = {

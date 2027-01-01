@@ -23,7 +23,8 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
   folder. The game never paints a scene: dens painted at start cost 2 to
   9 s and turned main red (8 Dec). The story's world map is modelled in
   Blender by scripts first, then painted over the same way
-  ([story-world-map.md](story-world-map.md)).
+  ([story-world-map.md](story-world-map.md)), and so are duel courts
+  ([modeled-courts.md](modeled-courts.md)).
 - The script notes a hash of its inputs, and a unit test fails when the
   pictures are older than the painters (`tests/unit/den-painted.test.ts`).
   After changing a painter or a brush, paint again and commit the pictures

@@ -49,7 +49,6 @@ export const CHAPTER_6_GROVE: Comic = {
               spot: { x: 48, bottom: 13, height: 37 },
             },
           ],
-          cues: [{ at: 300, cue: "nut", volume: 0.6 }],
           bubbles: [
             {
               who: "pyranda",
@@ -193,7 +192,6 @@ export const CHAPTER_6_GROVE: Comic = {
               drift: true,
             },
           ],
-          cues: [{ at: 1900, cue: "puff" }],
           bubbles: [
             {
               who: "puff",
@@ -279,10 +277,7 @@ export const CHAPTER_6_GROVE: Comic = {
               spot: { x: 15, bottom: 13, height: 24 },
             },
           ],
-          cues: [
-            { at: 400, cue: "copyGiggle", volume: 0.5 },
-            { at: 1800, cue: "nut", volume: 0.6 },
-          ],
+          cues: [{ at: 400, cue: "copyGiggle" }],
           bubbles: [
             {
               who: "puff",

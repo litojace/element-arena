@@ -19,7 +19,6 @@ import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
-import type { BackgroundTheme } from "../../music-files";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
 
@@ -111,6 +110,9 @@ export interface ThingInHand {
   width: number;
   /** Degrees. */
   tilt?: number;
+  /** It points somewhere (a pen's nib): its picture turns with the figure's
+   *  face. Without it, only its place and tilt do. */
+  points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
   /** Grown on it: drawn only where the figure is. For a figure drawn as one
@@ -278,6 +280,8 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /** Its head bowed, brow first: degrees, side on. A villager's only. */
+  nod?: number;
   /**
    * It holds out what is in its near paw: that arm swings `by` radians from
    * `at` ms on, and back by `until`; without one it stays out, in the still
@@ -424,8 +428,6 @@ export interface ComicActor {
    * see-through, in its own colours.
    */
   copy?: boolean;
-  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
-  noEffects?: boolean;
 }
 
 /**
@@ -760,23 +762,6 @@ export interface ComicPage {
   replies?: ComicReply[];
   /** Only read after this reply was picked (its id). */
   after?: string;
-  /** A song comes in on this page (comic-music.ts). */
-  song?: ComicSong;
-}
-
-/**
- * A song under the comic, from a moment on (chapter 1's KRUMP): one of the
- * owner's recordings (music-files.ts), never a new one. It comes in `at`
- * ms into its page's first panel and plays on until a reply is picked,
- * reading goes back before its page, or the comic closes.
- */
-export interface ComicSong {
-  theme: BackgroundTheme;
-  /** Where in the recording it starts (s): a downbeat that lands on `at`. */
-  from: number;
-  at: number;
-  /** Of the song's level in the mix (MUSIC_TRACKS gain): under the words. */
-  volume: number;
 }
 
 /**

@@ -120,7 +120,8 @@ author and licence in the credits. Use a cue another chapter already has
 before adding one: `NOTE_CUES` (the hidden "mm~" and a Keeper's clean note,
 which every chapter plays), `VALE_CUES` (hum, sour note, breeze, snore,
 burst, dirt) and `CHAPTER_1_CUES` (rumble, whistle, crystals, snort, stone
-settling, pebbles, bonk, water, a bubble).
+settling, pebbles, bonk, water, a bubble), `QUAKE_CUES` (the ground shaking,
+in three sizes).
 
 Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
 tools are in `sound_cut.py`), then measure the set and copy the gains it
@@ -341,6 +342,17 @@ it is drawn on top. Nobody stands inside a thing.
   their stone at every panel shape. Without it a spot is in percent of the
   panel, and the scenery behind it shifts from a phone to a desktop.
 
+### From page to page
+
+Read each page right after the one before it. Whoever was in the place is
+still there, or is seen leaving; whoever is new comes in (`legs`, `rise`); a
+thing somebody needs is brought, not found lying there (Puff and the
+festival's string); a lamp once lit stays lit; and somebody in the air starts
+from where the last page left them. When a page needs the room, the others
+stand further off or half behind, as the big Echo does in the Magnet Yard. A
+close-up may leave the rest out. `tests/unit/story-comic-page-to-page.test.ts`
+holds the ones that once jumped.
+
 ## More of what a figure can do
 
 | Field                | What it does                                                              |
@@ -544,7 +556,7 @@ COMICS=ch1.planA LANGS=en,vi STRIP=1 OUT=<folder> npx playwright test \
 ```
 
 writes sheets of frames 0.2 s apart. Without `STRIP` it writes a clip with
-its sounds (not its song), for LEAD. Time is stepped a frame at a time, so a
+its sounds, for LEAD. Time is stepped a frame at a time, so a
 slow machine films what a phone shows. Look at the sheets whole, then crop
 the small marks from the clip at 3 to 4×.
 

@@ -2,12 +2,8 @@ import { group } from "../../../../champion-redesign/kit";
 import { slungProp } from "../../../modern-designs";
 import { foldedSleeves } from "../../folded-sleeves";
 import { holding } from "../../holding";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import { hugged } from "../../hugged";
+import type { Kit, TailoredCostume } from "../../types";
 import { boots, robotSleeve } from "../props/limbs";
 import { HEAT_SHIELD, mechanicBody } from "./boosters";
 import { CREAM, RUST } from "./cloth";
@@ -20,14 +16,12 @@ const sleeves = foldedSleeves({
   span: [70, 122, 132, 148],
   shade: [112, 130],
 });
-const hugged = (place: string) => (k: Kit) =>
+const bell = (place: string) => (k: Kit) =>
   slungProp("engine-bell", group(engineBell(k), place));
-/** From the front it goes with its paws: put down as they lift. */
-const inPaws = ({ dir, arms }: TailorView): TailoredLayers =>
-  dir === "down" && arms === "rest"
-    ? { armL: { under: hugged("translate(100 142)") } }
-    : {};
-const beside = hugged("translate(76 142) rotate(-6) scale(.88 .94)");
+const BELL = {
+  down: bell("translate(100 142)"),
+  left: bell("translate(76 142) rotate(-6) scale(.88 .94)"),
+};
 
 /**
  * Pyranda "Afterburner": a rocket's mechanic under its own nose cone, warming
@@ -43,9 +37,9 @@ export const PYRANDA: TailoredCostume = {
     const { dir } = view;
     return {
       ...boots(dir, CREAM),
-      ...holding(sleeves(view), inPaws(view)),
+      ...holding(sleeves(view), hugged(view, BELL)),
       body: {
-        over: (k) => mechanicBody(k, dir) + (dir === "left" ? beside(k) : ""),
+        over: (k) => mechanicBody(k, dir),
       },
       flame: { keep: "", over: (k) => noseCone(k, dir) },
     };

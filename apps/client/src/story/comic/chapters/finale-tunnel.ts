@@ -116,10 +116,7 @@ export const FINALE_TUNNEL: Comic = {
           backdrop: "vale-night",
           width: 1,
           ms: 5700,
-          cues: [
-            { at: 400, cue: "burst" },
-            { at: 850, cue: "patter" },
-          ],
+          cues: [{ at: 400, cue: "burst" }],
           shake: { at: 400, strength: "strong" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
@@ -272,7 +269,6 @@ export const FINALE_TUNNEL: Comic = {
           backdrop: "root-tunnel",
           width: 1,
           ms: 5400,
-          cues: [{ at: 900, cue: "drip" }],
           lamp: { from: 0.55, to: 0.9, at: 0, ms: 1100 },
           camera: {
             from: { x: 0, y: -16, zoom: 1.34 },

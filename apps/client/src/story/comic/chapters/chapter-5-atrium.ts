@@ -149,8 +149,6 @@ const SUNBARA: ComicActor = {
 const YOU: ComicActor = {
   who: "you",
   pose: "idle",
-  // (A dark skin's smoke is two gray smudges on all this white.)
-  noEffects: true,
   facing: "right",
   tag: true,
   spot: { x: 43, bottom: 14, height: 40 },
@@ -212,10 +210,7 @@ const veryWarm: ComicPanel = {
     },
     { ...YUZU, spot: { x: 46, bottom: 8, height: 15 } },
   ],
-  cues: [
-    { at: 200, cue: "shellHum", volume: 0.6 },
-    { at: 5400, cue: "breathOut", volume: 0.8 },
-  ],
+  cues: [{ at: 5400, cue: "breathOut" }],
   actors: [
     {
       ...SUNBARA,
@@ -283,10 +278,6 @@ const noPhotos: ComicPanel = {
       until: 2000,
     },
   ],
-  cues: [
-    { at: 100, cue: "glassRise" },
-    { at: 500, cue: "crystalChime", volume: 0.7 },
-  ],
   actors: [
     {
       ...PRISMELL,
@@ -341,7 +332,6 @@ const turnItDown: ComicPanel = {
     ms: 2600,
   },
   props: [{ ...YUZU, spot: { x: 44, bottom: 9, height: 14 } }],
-  cues: [{ at: 4300, cue: "glassTink", volume: 0.7 }],
   actors: [
     {
       ...SUNBARA,
@@ -388,7 +378,7 @@ const seeWhat: ComicPanel = {
     at: 400,
     ms: 6800,
   },
-  cues: [{ at: 3400, cue: "shellScrape", volume: 0.5 }],
+  cues: [{ at: 3400, cue: "shellScrape" }],
   actors: [
     {
       ...HALCYRA,
@@ -436,7 +426,6 @@ const focus: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 3200,
   },
-  cues: [{ at: 0, cue: "shimmer", cutAfter: 2600, volume: 0.7 }],
   actors: [
     {
       ...PRISMELL,

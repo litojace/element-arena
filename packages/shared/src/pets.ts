@@ -483,7 +483,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Tea Garden",
         "tea",
-        "Matcha green, with a hat for long harvest days.",
+        "Matcha green. The hat is a teacup, and it never spills.",
         {
           body: "#a7c95a",
           belly: "#f3f6dc",
@@ -520,7 +520,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Rose Waltz",
         "rose",
-        "Twirls a petal scarf on every turn.",
+        "Twirls its petal skirt on every turn.",
         {
           body: "#ff8fa3",
           belly: "#fff0f3",
@@ -1082,7 +1082,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
       R(
         "Deep Diver",
         "diver",
-        "Mask on, bubbles up.",
+        "Helmet on, bubbles up.",
         {
           body: "#4fb6c2",
           belly: "#e6fbff",

@@ -1,0 +1,238 @@
+{
+  "classic": [
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 1.5,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 3.0,
+      "left": 0.0,
+      "right": 0.0
+    }
+  ],
+  "crystal-hollow": [
+    {
+      "above": 5.0,
+      "left": 4.5,
+      "right": 3.5
+    },
+    {
+      "above": 5.0,
+      "left": 8.5,
+      "right": 7.0
+    },
+    {
+      "above": 5.0,
+      "left": 5.0,
+      "right": 3.0
+    },
+    {
+      "above": 5.0,
+      "left": 5.0,
+      "right": 4.5
+    },
+    {
+      "above": 5.0,
+      "left": 9.0,
+      "right": 10.5
+    },
+    {
+      "above": 5.0,
+      "left": 11.5,
+      "right": 12.5
+    }
+  ],
+  "ember-forge": [
+    {
+      "above": 0.0,
+      "left": -0.5,
+      "right": 4.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 4.5,
+      "left": -0.5,
+      "right": -0.5
+    },
+    {
+      "above": 4.5,
+      "left": -0.5,
+      "right": -0.5
+    }
+  ],
+  "frostbite-lake": [
+    {
+      "above": -1.0,
+      "left": 1.5,
+      "right": -1.5
+    },
+    {
+      "above": -1.0,
+      "left": 0.0,
+      "right": 0.5
+    },
+    {
+      "above": -2.5,
+      "left": 0.5,
+      "right": -0.5
+    },
+    {
+      "above": -2.5,
+      "left": 0.0,
+      "right": 0.5
+    },
+    {
+      "above": 13.5,
+      "left": -3.0,
+      "right": -3.0
+    },
+    {
+      "above": 13.5,
+      "left": -3.0,
+      "right": -3.0
+    }
+  ],
+  "neon-rooftop": [
+    {
+      "above": -0.5,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    }
+  ],
+  "sandstorm-canyon": [
+    {
+      "above": 9.0,
+      "left": -2.0,
+      "right": 0.5
+    },
+    {
+      "above": 8.5,
+      "left": -1.5,
+      "right": -3.5
+    },
+    {
+      "above": -10.5,
+      "left": -2.0,
+      "right": 0.5
+    },
+    {
+      "above": -11.5,
+      "left": 0.0,
+      "right": -3.0
+    }
+  ],
+  "shifting-ruins": [
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 0.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 10.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 10.0,
+      "left": 0.0,
+      "right": 0.0
+    },
+    {
+      "above": 2.0,
+      "left": 0.5,
+      "right": 9.0
+    }
+  ],
+  "tide-pools": [
+    {
+      "above": 9.0,
+      "left": 0.0,
+      "right": 0.5
+    },
+    {
+      "above": 9.0,
+      "left": 0.0,
+      "right": 0.5
+    },
+    {
+      "above": 0.0,
+      "left": 4.5,
+      "right": 4.0
+    },
+    {
+      "above": 0.0,
+      "left": 4.5,
+      "right": 4.0
+    }
+  ]
+}

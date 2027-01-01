@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CHARACTERS,
   type Ability,
@@ -13,7 +13,7 @@ import { lit, litLasting } from "../../apps/client/src/skill-light/lit";
 import { MOVE_LIGHTS } from "../../apps/client/src/skill-light/move-lights";
 import type { Flash } from "../../apps/client/src/skill-light/move-light";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
-import { setLightsOn } from "../../apps/client/src/skill-light/asked";
+import { lightsOn, setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { pool, withLamp } from "../../apps/client/src/skill-light/lamp";
 import { lightTones } from "../../apps/client/src/skill-light/tones";
 import { fakeScene } from "./ultimate-scene";
@@ -23,7 +23,10 @@ const MOVES = new Map<string, { ability: Ability; color: number }>(
     [basic, ...skills].map((ability) => [ability.id, { ability, color }]),
   ),
 );
-afterEach(() => setLightsOn(undefined));
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setLightsOn(undefined);
+});
 
 const FRAME = 1000 / 60;
 const PHONE = {
@@ -141,6 +144,18 @@ function keptLight(id: string, moment: "projectile" | "channel" | "lasting") {
   }
   return frames;
 }
+/** How much of the floor a move lights at its brightest: area by strength. */
+function onFloor({ id, radius }: Ability) {
+  const { cast, flight, impact, beam, channel, lasting, zone, strike } =
+    MOVE_LIGHTS[id];
+  return Math.max(
+    ...[cast, flight, impact, beam, channel, lasting, zone, strike].map(
+      (l) =>
+        ((l?.r ?? radius * ((l as Flash)?.share ?? 1)) ** 2 || 0) *
+        (l?.power ?? 0),
+    ),
+  );
+}
 /** Every light there is, frame by frame. */
 const everyLight = () =>
   Object.entries(MOVE_LIGHTS).flatMap(([id, l]): [string, number[]][] => [
@@ -172,6 +187,55 @@ describe("the light of moves", () => {
     expect(Object.keys(MOVE_LIGHTS).sort()).toEqual([...MOVES.keys()].sort());
   });
 
+  it("is least on a basic attack, a small and brief touch", () => {
+    for (const [champion, { basic, skills }] of Object.entries(CHARACTERS)) {
+      const { cast, flight, impact } = MOVE_LIGHTS[basic.id],
+        // Some skills only catch a glint: there is no less than that.
+        others = skills.map(onFloor).filter((light) => light > 0);
+      expect(onFloor(basic), champion).toBeLessThanOrEqual(
+        Math.min(Infinity, ...others),
+      );
+      for (const l of [cast, flight, impact]) {
+        expect(l?.r ?? 0, champion).toBeLessThanOrEqual(58);
+        expect(l?.power ?? 0, champion).toBeLessThanOrEqual(0.35);
+      }
+      for (const l of [cast, impact])
+        expect(l?.ms ?? 0, champion).toBeLessThanOrEqual(340);
+    }
+  });
+
+  it("stays under Voltkit's cloud, which has light of its own", () => {
+    setLightsOn(true);
+    const { kit, scene, fx, ability, color } = lightOf("thunderstorm"),
+      // How low its base ever hangs over a mark (thunderstorm.ts, LOW).
+      cloud = 100 - 165;
+    let top = Infinity;
+    fx.glow = (_x, y, r, _color, _alpha, onFloor, stretchY = 1) => {
+      if (!onFloor) top = Math.min(top, y - r * stretchY);
+    };
+    const shot: Shot = (_ms, draw) => {
+      for (let k = 0; k <= 1; k += 0.05) draw(k);
+    };
+    kit.cast.thunderstorm(scene, ability, 100, 100, 0, color, shot);
+    const born = fx.time / 1000,
+      zone: Zone = {
+        ...{ id: 7, owner: "me", x: 100, y: 100, radius: 90, born },
+        ...{ until: born + ability.duration, nextTick: 0, ability, color },
+      };
+    for (let t = 0; t < ability.duration; t += FRAME / 1000) {
+      fx.time = (born + t) * 1000;
+      kit.zone.thunderstorm(
+        { scene } as never,
+        zone,
+        t / ability.duration,
+        born + t,
+      );
+      drawLetGo(scene);
+    }
+    expect(top).toBeLessThan(100);
+    expect(top).toBeGreaterThan(cloud);
+  });
+
   it("shines only at moments its move is drawn at", () => {
     const own = Object.assign({}, ...Object.values(CHAMPION_FX)),
       drawn = (id: string, moment: string) =>
@@ -190,7 +254,34 @@ describe("the light of moves", () => {
     expect(never).toEqual([]);
   });
 
-  it("is off unless asked for", () => {
+  it("is on for every player, and can be left out to compare", () => {
+    const page = (search: string, saved: string | null = null) => {
+      vi.stubGlobal("location", { search });
+      vi.stubGlobal("localStorage", { getItem: () => saved });
+      setLightsOn(undefined);
+      return lightsOn();
+    };
+    expect(page("")).toBe(true);
+    expect(page("?light=0")).toBe(false);
+    expect(page("", "off")).toBe(false);
+    expect(page("?light=1", "off")).toBe(true);
+    // Saved by those who tried it before it was on for all.
+    expect(page("", "on")).toBe(true);
+  });
+
+  it("is on where storage is blocked", () => {
+    vi.stubGlobal("location", { search: "" });
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    });
+    setLightsOn(undefined);
+    expect(lightsOn()).toBe(true);
+  });
+
+  it("draws nothing of its own when left out", () => {
+    setLightsOn(false);
     expect(flashLight("spark-dart", "impact")).toEqual([]);
     setLightsOn(true);
     expect(Math.max(...flashLight("spark-dart", "impact"))).toBeGreaterThan(0);

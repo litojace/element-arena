@@ -24,7 +24,13 @@ interface Drawn {
 }
 /** The rig game while it plays a panel, its clock in the test's hands. */
 interface LiveGame {
-  playing: { start: number };
+  playing: {
+    start: number;
+    cast: {
+      at: { x: number; y: number; scale: number };
+      painted: { picture: Record<"left" | "right" | "top" | "bottom", number> };
+    }[];
+  };
   game: {
     canvas: HTMLCanvasElement;
     step(time: number, delta: number): void;
@@ -237,6 +243,105 @@ for (const { id } of COMICS)
     );
     expect(moved).toEqual([]);
   });
+// What a figure is made of stays on it, from every side. The light of a lit
+// costume is a picture of its own over its part, and it lay far off the
+// figure once the comic drew the part from a smaller copy: a spear's outline
+// moved over the empty field (chapter 1's opening, owner, 31 Dec).
+const LIT: ComicYou[] = [
+  { champion: "voltkit", skin: null },
+  ...([1, 2, 3] as const).map((stage) => ({
+    champion: "voltkit" as const,
+    skin: { skin: "voltkit-stormcrown", stage },
+  })),
+];
+for (const you of LIT)
+  test(`nothing of ${you.skin ? `${you.skin.skin}, stage ${you.skin.stage}` : you.champion} is drawn away from it`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const strays = await page.evaluate(
+      async ({ src, you }) => {
+        const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
+          import(/* @vite-ignore */ `/@fs${src}chapters/chapter-1-opening.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+        ]);
+        // The sides that borrow another's pictures mirrored come first
+        // (mirrored-art.ts): once the other has played, all are small copies.
+        const pages = (["right", "up", "left", "down"] as const).map(
+          (facing) => ({
+            id: facing,
+            panels: [
+              {
+                ...CHAPTER_1_OPENING.pages[0].panels[0],
+                actors: [
+                  {
+                    who: "you",
+                    pose: "idle",
+                    facing,
+                    spot: { x: 50, bottom: 10, height: 40 },
+                  },
+                ],
+              },
+            ],
+          }),
+        );
+        const stage = await ComicStage.open(
+          { ...CHAPTER_1_OPENING, pages },
+          you,
+        );
+        await stage.whole();
+        const { rigs } = stage as unknown as { rigs?: LiveGame };
+        if (!rigs) throw new Error(`${you.champion}: its cast didn't paint`);
+        // (Wide enough to show a piece that lies many of its widths off.)
+        const WIDE = 2000;
+        const node = document.createElement("div");
+        node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:${WIDE}px;height:245px"></div>`;
+        document.body.append(node);
+        const BEGINS = 60_000,
+          FRAME = 40;
+        let clock = BEGINS;
+        performance.now = () => clock;
+        const found: string[] = [];
+        for (const { id, panels } of pages) {
+          clock = BEGINS;
+          if (!stage.play(panels[0], node, { still: false, from: 0 }))
+            throw new Error(`${id}: nobody plays`);
+          const { canvas } = rigs.game;
+          const density = canvas.width / WIDE;
+          for (let ms = FRAME; ms <= 2400; ms += FRAME) {
+            clock = BEGINS + ms;
+            rigs.game.step(clock, FRAME);
+            const { at, painted } = rigs.playing.cast[0];
+            const box = painted.picture,
+              room = (box.bottom - box.top) * 0.4,
+              px = at.scale * density;
+            const { width, height } = canvas;
+            const d = canvas
+              .getContext("2d")!
+              .getImageData(0, 0, width, height).data;
+            let left = width,
+              right = 0;
+            for (let i = 3; i < d.length; i += 4)
+              if (d[i] > 4) {
+                const x = ((i - 3) / 4) % width;
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+              }
+            if (
+              left < at.x * density + (box.left - room) * px ||
+              right > at.x * density + (box.right + room) * px
+            )
+              found.push(`${id}, ${ms} ms: ${left} to ${right} px`);
+          }
+        }
+        stage.close();
+        return found;
+      },
+      { src: SRC, you },
+    );
+    expect(strays).toEqual([]);
+  });
+
 // Waking the game draws a frame at once, and the browser stamps the frame
 // after it with a moment earlier: a panel's clock ran back as it opened, and
 // Halcyra's head, looking about from before its cheer began, stayed in the

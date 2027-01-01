@@ -49,7 +49,6 @@ const close = (
           ...face,
         },
       ],
-      cues: [{ at: 200, cue: "lanternCreak", volume: 0.8 }],
       bubbles: [
         { who: "duskveil", line: answer, left: 50, right: 3, top: 6, at: 400 },
         {
@@ -153,7 +152,6 @@ export const CHAPTER_3_OPENING: Comic = {
           cues: [
             // Its last strokes, done just before it stops.
             { at: 900, cue: "oars", ofMotion: true },
-            { at: 3400, cue: "copyGiggle", volume: 0.6 },
           ],
           bubbles: [
             {
@@ -256,12 +254,7 @@ export const CHAPTER_3_OPENING: Comic = {
               until: 2100,
             },
           ],
-          cues: [
-            { at: PHFF.at, cue: "puff" },
-            { at: 1800, cue: "copyGiggle", volume: 0.8 },
-            { at: 2500, cue: "copyGiggle", volume: 0.6, semitones: 3 },
-            { at: 3200, cue: "copyGiggle", volume: 0.7, semitones: -3 },
-          ],
+          cues: [{ at: PHFF.at, cue: "puff" }],
           bubbles: [
             {
               who: "inkpurrCopy",
@@ -370,10 +363,7 @@ export const CHAPTER_3_OPENING: Comic = {
               at: 1400,
             },
           ],
-          cues: [
-            { at: 550, cue: "whoosh" },
-            { at: 1400, cue: "boo" },
-          ],
+          cues: [{ at: 1400, cue: "boo" }],
           bubbles: [
             {
               who: "duskveil",

@@ -1,0 +1,379 @@
+# Courts modeled in Blender
+
+A duel court can be a scene modeled and lit in Blender, painted over in the
+game's look, and drawn by the game from pictures. Sandstorm Canyon was the
+first (31 Dec 2026), Crystal Hollow the second. What a match plays on doesn't
+change: the layout, the cover's solid footprints, the camera and every rule
+come from `packages/shared`, and the model is built from those numbers.
+
+## Making one
+
+```bash
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts sandstorm-canyon
+```
+
+The Python is 3.13 with `bpy numpy scipy pillow opencv-python-headless` from
+PyPI (no Blender to install, CPU only). `WORK=<folder>` keeps the renders: a
+part whose models haven't changed is only painted again, in seconds. Commit
+`apps/client/src/courts/painted/`; `tests/unit/court-modeled.test.ts` fails
+when a script or the layout changed after the pictures were made.
+
+To look at one thing while modeling it, render a window of it (px of the
+game: x0,x1,y0,y1), then paint it:
+
+```bash
+python scripts/court-blender/render.py $WORK --part dress --scale 2 --name look --window=0,420,560,900
+python scripts/court-blender/paint_court.py $WORK look
+```
+
+## A new court, step by step
+
+One session can make a court alone. These steps are for a duel
+court; "Raid arenas and Spire zones" below says how those differ.
+
+1. **Keep today's court to compare with.** `git worktree add <old> <the commit
+before yours>`, `npm ci` there, copy `scripts/court-blender/look/` and
+   `tests/visual/replayed-fight.ts` into it, and give it
+   `VISUAL_PORT=4180`. Take its pictures (`court.spec.ts`), its textures
+   (`textures.spec.ts`) and the champions (`champions.spec.ts`) once.
+2. **Read the court as it is:** its layout in `packages/shared`, its hazards,
+   its name and theme. They all stay.
+3. **Start the folder** `scripts/court-blender/<court_id>/` from Sandstorm
+   Canyon's `court.py`, `air.py` and `palette.py`, with its own things in
+   files of their own.
+4. **The ground first.** Render windows of `dress` and look at them at the
+   size a phone shows. Go on only when the middle alone, no wall in view, is
+   better than today's.
+5. **The cover,** each piece alone (`--part cover-0`).
+6. **The walls, then what lies beyond,** then the wide surround.
+7. **Place it in the client.** `apps/client/src/courts/<court-id>.ts` becomes
+   one call of `modeledCourt(…)` with four plain colors; the old painter goes.
+8. **Make it whole** (`make.mts`) and commit the model and the pictures
+   together: from the moment `court.py` exists, `court-modeled.test.ts` asks
+   for pictures of exactly that model.
+9. **Measure, then show** (below).
+
+How long it takes on a 4-CPU cloud container: a window 5 to 45 seconds, a
+whole make 7 and a half minutes, painting and cutting again half a minute. The
+pictures of a round (five sizes, High and Low) take about 5 minutes and a 10
+second clip of two builds a minute and a half. Most of a court's time goes
+into looking and changing: Sandstorm Canyon took three rounds.
+
+### What to judge, in this order
+
+1. **The middle, with the edges out of view:** players look at it nine tenths
+   of the time. A court that is only beautiful at its walls isn't done.
+2. **The champion closest to the ground** (`contrast.py`, "closest champion"):
+   no lower than today's. Move the ground's hue and lightness, never the
+   champion. The two team rings, danger and a white shot come next, then
+   "busy", which should stay within half a point of today's.
+3. **Cover:** `cut.py` stops when a piece is drawn outside its footprint.
+4. **The camera's spare room:** the picture goes on to its top edge
+   (`court-reach.test.ts`, "Room for the camera" below).
+5. **Every small mark at 3x,** along the whole of each wall.
+6. **Memory, files, frames:** `textures.spec.ts` at High and Low must give
+   today's megabytes; `scripts/perf/battle-pace` compares the frames of the
+   same seeded fight on both builds.
+
+The hub fetches every duel court ahead (`courts/court-ahead.ts`), so a
+court's pictures stay under about 850 KB in all. `look/ahead.spec.ts` counts
+the Lobby's frames on Low while eight courts come.
+
+Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
+`results-ground`, `round-end-camera` and `match-nothing-loads` from
+`tests/visual`, and all unit tests.
+
+### Traps
+
+- **A px down the ground is not a px of the model's depth.** Footprints are in
+  the game's px, drawn one to one; Blender's depth is squashed. Always go
+  through `place(x, y, up)`. A fighter's feet come no nearer than about 9 px
+  above a piece's back edge, so only what is drawn above that edge hides
+  anyone.
+- **Marks deeper than a corner is wide fold over** and show as black
+  splinters. `rock.py` holds them back where an outline bends; a very small
+  block still needs smaller marks (`CUTS` in `cover.py`).
+- **A leaning top can break through the ground in front.** Use `slope` on the
+  far walls, not on the front edge.
+- **`mix()` in `scripts/trail-blender/noise.py`** spreads its weight over the
+  colors only for a two-dimensional weight: work on rows shaped `(1, n)`.
+- **Noise lies on the world's px,** so windows and parts meet. Don't seed it
+  from a window's own corner.
+- **More picture px don't sharpen a wall.** The game's texture has 2 px to a
+  game px at most, and rendering at 4 and shrinking only smooths the pen line.
+  Crispness comes from forms: level bands, straight breaks, hard shade.
+- **The colors come out redder and darker than the palette says,** by the sun,
+  the haze and the paint. Judge them in the client.
+- **Don't edit any file of the repo while a visual spec runs,** docs included:
+  the harness can reload its styles, and `match-nothing-loads` then reports
+  files fetched in the fight. Run it again alone before you look for a cause.
+- **Don't edit a script while `make.mts` runs:** it stops at the end, since
+  the pictures would not match.
+- **The ground's own drop slants.** Where a court ends at a wall that goes
+  down, let `lie` drop a few px behind that wall, or the slant shows in front
+  of it.
+- **Code that asks for a court's ground now loads pictures.** A unit test that
+  does so needs a stand-in for `Image` (`results-ground.test.ts`).
+
+- **Cut the cover before the full make.** `cut.py` refuses a piece past its
+  footprint only at the end of a make. Render, paint and cut the pieces alone
+  first (`render.py --part cover-0`): two minutes instead of eight.
+- **`contrast.py` scores the texture captures**, not the views: run
+  `look/textures.spec.ts` again after each repaint. Its "busy" also counts the
+  shade under the cover, which nobody sees; say so when that is what differs.
+- **Growths that lean out of a wall** point at the camera and read as beads.
+  Stand them at the wall's foot or on its top.
+- **Distances have round corners.** Water or damp colored by the larger of an x
+  and a y distance gets a square corner; use the length of the two.
+- **What moves stays the client's.** The only life that moves on a duel court
+  is Lily Marsh's pond water (`water` in its `CourtArt`,
+  [water.md](water.md), "On a court"): a modeled court hands it on beside its
+  pictures, on High and Medium as before. Fireflies, dragonflies, birds and
+  rain have always been still, painted in the picture: paint them there.
+- **`modeled.json` conflicts at every merge of two courts.** Keep each court's
+  line from its own branch, and both if both cut again.
+- **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
+  duel's `layout.ts` doesn't hand it to the model yet.
+
+## The kit and a court's own folder
+
+`scripts/court-blender/` is shared; `scripts/court-blender/<court_id>/` is one
+court's own, so several courts can be made side by side without touching the
+same files. A new option in the kit gets a default that leaves every other
+court's pictures as they were. Pictures too heavy? `quality.py` in the court's
+folder (`QUALITY = dict(floor=78, back=78)`) sets the WebP quality of those it
+names; look at them at 3x before and after.
+
+| File                | Its one job                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `make.mts`          | layout, renders, painting, cutting, the hash, for any model        |
+| `models.ts`         | every model by its id, its layout, its parts and their sharpness   |
+| `layout.ts`         | a duel court's numbers and each part's window, read from the game  |
+| `raid-layout.ts`    | the same for a raid arena; its zones and its boss's places apart   |
+| `spire-layout.ts`   | the same for a Spire zone, and for each of its courts              |
+| `boss-places.ts`    | where a boss starts and rests, watched in the server's own room    |
+| `camera-room.ts`    | the screens to look at, what a raid's camera shows, the spare room |
+| `windows.ts`        | what every layout has: cover, hazards, the parts' windows          |
+| `grey.mts`, `grey/` | any model as plain grey solids                                     |
+| `inputs.ts`         | which scripts a model's pictures are made by, and their hash       |
+| `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
+| `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
+| `rock.py`           | banded stone: blocks, cliffs, arches                               |
+| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
+| `light.py`          | how strong sun, sky and the painter's light are                    |
+| `render.py`         | one part of one court                                              |
+| `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
+| `cut.py`            | the painted parts into the game's pictures                         |
+| `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
+| `look/`             | the court in the real client: screenshots, textures, contrast      |
+
+A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
+the ground's height and color, `stand_round(layout, part)` for all that stands
+round it, `cover(layout)`), `air.py` (`AIR`, `air(layer, img)`), and files of
+its own things: Sandstorm Canyon's are `palette.py`, `ground.py` (dunes and
+dry pans), `wind.py` (the two lanes), `finds.py` (the skeleton, tufts, chips),
+`cover.py`, `plants.py` and `pueblo.py`.
+
+## Raid arenas and Spire zones
+
+Their layouts are read as a duel court's is, from what the game plays by, and
+`court-raid-layout.test.ts` and `court-spire-layout.test.ts` hold them against
+the server's own rooms. To see one as plain grey solids, with its numbers drawn
+over it (under a minute, no art):
+
+```bash
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/grey.mts lagoon ascendant
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/grey.mts 1 gates
+```
+
+**A raid arena** (`raidLayoutOf(arena)`):
+
+- `cover`: what is solid. Only Cragmuff's coliseum has any, the five pillars,
+  and Cragmuff can break them. A lantern, brazier, mirror, post or island is
+  walked through, so its picture must not look like a wall.
+- `fights.raid` and `fights.ascendant`: the arena is also a Spire boss floor,
+  where rune pads, braziers and posts stand elsewhere. Paint neither set into
+  the floor; both are drawn by the fight.
+- `zones`: each with its reach `r`, and `most` where a trait or a chapter
+  makes it wider. Rings and stars painted on today's floors that no rule reads
+  are decoration and not listed.
+- `starts`, `rests`, `body`: where the boss stands at first, the box it stays in
+  while it attacks nobody, and its size. An attack can take it further.
+- `board`: the Lantern Yard's 8 by 5 tiles, which the fight counts by.
+
+**A Spire zone** (`spireLayoutOf(zone, layout)`) has five courts (`gates`,
+`walls`, `crystals`, `pylons`, `captain`), each with the floors it is used on,
+its stones, the stairs (solid as well), orbs, the rune ring and where Echoes
+appear. `open` is a story stage's floor with the stairs alone. The tenth floor
+is the boss's raid arena (`summit`).
+
+**What the camera shows.** `seen` is measured with the raid camera itself
+(`camera-room.ts`), a hit's push included: 990 px past each side, 319 above
+and 212 below, on a very wide, low window. With the spare room above (150 px
+or a quarter) a new picture has to reach 469 px up, so every modeled ground,
+a duel court's too, reaches 470 (`MODELED_TOP`):
+
+| Picture                                   | Sides | Top | Bottom |
+| ----------------------------------------- | ----- | --- | ------ |
+| Raid world painted by code                | 1000  | 450 | 450    |
+| Spire's sky painted by code               | 520   | 340 | 340    |
+| Modeled raid arena (`MODELED_RAID_RECT`)  | 1000  | 470 | 430    |
+| Modeled Spire zone (`MODELED_SPIRE_RECT`) | 1000  | 470 | 340    |
+
+### Making one
+
+Their ids are `raid-<arena>` and `spire-zone-<n>`, their folders the same with
+`_` (`lagoon` alone could be a duel court's name). `make.mts` takes either:
+
+```bash
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts spire-zone-1
+PYTHON=<venv>/bin/python npx tsx scripts/court-blender/make.mts raid-coliseum --grey
+```
+
+`--grey` puts grey solids in place of the model and takes them the whole way to
+cut pieces, in the work folder only: a check of the pipeline, not art. On a
+4-CPU container the coliseum takes 4 minutes and a Spire zone 7.
+
+A model sees fewer numbers than the design does (`raidModelOf`,
+`spireModelOf`): the cover and the windows, not the zones or the boss's places,
+so a change of balance doesn't ask for new pictures. Read those with `grey.mts`.
+
+What differs from a duel court:
+
+- **Each piece of cover is modeled alone** (`alone` in the layout), since a
+  pillar breaks and a Spire court uses 3 to 5 of its zone's 19 stones. So the
+  floor holds no shade: each piece's own is a picture (`-shade`), laid on the
+  floor under it and taken away with it. There is no `-dress`.
+- **Two looks.** A part `lit-<n>` is piece `n` again with its light on: the
+  Spire's stairs once a floor is cleared. The folder's `court.py` then has
+  `light_up(piece, layout)`. A lamp must not throw light past the footprint.
+- **The surround is one picture** (`-around`), sharp to half a px like today's
+  world. No `-back` or `-front`: nothing stands close round these courts.
+- **The sky is the same on every floor of a zone.** The dusk that falls with
+  the height is a tint on the sky, the stones and the floor alike.
+
+`-cover.json` lists each piece as `{ foot, from, lit?, shade: { at, from } }`:
+its footprint, its place in the cover picture, its lit look, and where its
+shade lies on the floor and in the shade picture.
+
+### Placing one in the client
+
+**A Spire zone:** add a row to `MODELED_ZONES` in
+`apps/client/src/courts/modeled-spire.ts`: its name, its `-cover.json`, four
+plain colors and where the lit stairs glow. A zone without a row is painted by
+code, as all seven are now. The zone's stones, shades and sky become four
+textures, made with the ground behind the loading screen and kept for the whole
+climb: going up paints only the floor's number. Together they hold no more px
+than a painted zone's sky and stones (`modeled-spire.test.ts`), and the results'
+stage draws the same pictures. A story stage on a zone's court gets it too; a
+story court's own look (`story/court/`) stays its own.
+
+**A raid arena:** add a row to `MODELED_ARENAS` in
+`apps/client/src/courts/modeled-raid.ts`: its name, its `-cover.json` (empty for
+every arena but the Coliseum) and four plain colors; `wall` is also what the
+camera shows past the picture. An arena without a row is painted by code, and
+`modeled-raid.test.ts` holds each to every canvas call it made before.
+`raid-arena-art.ts` still draws on top what the fight reads off the floor
+(rings, the Lantern Yard's tiles, tracks, the rim), so leave those out of the
+model. It does not lay today's veil and grain over the pictures: the model's own
+floor has to be a calm mid-tone. The same pictures serve the raid, the Spire's
+boss floor under its summit grade, and the results' stage.
+
+The Coliseum's five pillars wear the model's stone and shade
+(`courts/raise-pillars.ts`). Their cracks, crystal light and glint, the rubble,
+dust and flying stones stay the pillar rig's, drawn where they are today: put
+the model's crystals there, or change the rig along with it.
+
+Nothing else to wire up: a room fetches its ground's pictures as soon as it is
+known (`courts/court-ahead.ts` finds them by the model's id).
+
+## One scene, cut into pictures
+
+Everything is one scene seen by one camera, and the brush, the pen and the
+paper lie on the world's own px. So pictures rendered apart meet without a
+seam. The camera looks down so that ground is squashed to 0.65 and height is
+drawn at 0.76 ([world-art-perspective.md](world-art-perspective.md)), and
+the sun throws the same shadows as the fighters'.
+
+| Picture   | Holds                                              | Px to a game px |
+| --------- | -------------------------------------------------- | --------------- |
+| `-floor`  | the bare floor (the results' stage shows it alone) | 1.5             |
+| `-dress`  | what a match adds: hazards' ground, cover's shade  | 1.5             |
+| `-back`   | behind the back wall                               | 2               |
+| `-front`  | below the front edge                               | 2               |
+| `-around` | the wide surround                                  | 0.5             |
+| `-cover`  | each piece of cover, with `-cover.json`            | 2               |
+| `-shade`  | each piece's shade, where cover is modeled alone   | 1               |
+
+`apps/client/src/courts/modeled-court.ts` draws them into the canvases a
+painted court uses, at the same sizes. So the textures a phone holds are the
+same as before, the graphics levels work as before, and a fighter passes in
+front of and behind each piece as before. The pictures load behind the loading
+screen and are let go once drawn
+([match-preload.md](match-preload.md), "The court is painted across frames").
+
+## Room for the camera
+
+The view may look 288 px above the court (`STANDS` + `COURT_BEYOND`, the
+limit `FollowCamera` clamps to), and the hardest push (`CAMERA_PUSH.strong`)
+moves it 14 more. Zooms only come closer. A modeled court is painted 470 px up
+(`MODELED_TOP`, the same for raid arenas and the Spire, whose camera goes
+higher): at least 150 px, and a quarter, more than any view reaches (owner,
+31 Dec 2026). The far part is in the
+half-sharp surround picture, which kept its size and moved up
+(`MODELED_SURROUND_RECT`), so it costs no memory. The setting is one for all
+modeled courts, and `tests/unit/court-reach.test.ts` fails when a court's
+picture ends sooner. Fill the room with the same scene, further and further
+off, ending in haze or sky: never a stretched or mirrored picture.
+
+Measured in the client (`look/reach.spec.ts`, the push added; px past each
+edge, the furthest of play, a round's end, the match's end, practice and
+watching):
+
+| Screen    | Top | Left | Right | Bottom |
+| --------- | --- | ---- | ----- | ------ |
+| 568×320   | 277 | 410  | 699   | 228    |
+| 667×375   | 253 | 481  | 654   | 228    |
+| 844×390   | 222 | 446  | 578   | 228    |
+| 1024×768  | 221 | 454  | 487   | 225    |
+| 1440×900  | 261 | 12   | 12    | 108    |
+| _Painted_ | 470 | 800  | 800   | 714    |
+
+## Rules for the model
+
+- **Solid things fill their footprint.** A piece's foot runs along its
+  rectangle's front edge, its top along the back one, and its sides reach both
+  sides. Nothing else on the floor looks solid: only flat pebbles, tufts and
+  marks, near the edges.
+- **Each piece of cover is a shape of its own**, told from the others by its
+  outline alone (`sandstorm_canyon/cover.py`: a table of beds, not a branch
+  for each).
+- **Cover hides nobody.** Nothing of a piece is drawn above its footprint's
+  back edge or past its sides, but for 1.5 px of ink. `cut.py` checks it.
+  Where a court's cover already reached further before its remake, its own
+  `spill.py` may ask for as much, piece by piece
+  (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
+  `today_spill.json` has what each piece had, `court-spill.test.ts` holds the
+  two together.
+- **Calm where people fight, not empty.** The middle is what players look at,
+  so it carries the court: a few broad forms (a lit slope, a cooler lee) that
+  curve round the stones and the hazards, nothing smaller than a fighter with
+  a strong contrast, and four to six small finds where nobody fights. Measure
+  it: `look/contrast.py`.
+- **Rock is split, not melted.** `Stone.bands` run level through every block;
+  `Cut.facets` keeps a side straight between its breaks; `Cut.slope` and
+  `Cut.split` give the tops a lean, cracks and drifted sand.
+- **A hazard's ground shows where it is** and never looks like its warning.
+- **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
+  này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
+  their edges thin and melting, never a pile of balls. By day #b7b7d4 in the
+  shade, #f0e8e8 for the body and #fffbf2 in the light; at another hour, in
+  that hour's own light. `scripts/comic-blender/fog.py` models them (its head
+  says how) and `fog_brush.py` paints them. It goes for every new court, raid
+  arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
+  were approved before it and stay as they are.
+- **A wall with an arch is one face**, its outline drawn round the opening
+  (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
+  stripes.
+- Shared stone, sand and light go in the kit; one court's things stay in its
+  folder.

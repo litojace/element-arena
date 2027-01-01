@@ -98,10 +98,6 @@ export const CHAPTER_4_FIELD: Comic = {
         {
           ...atTheCrossing,
           ms: 5000,
-          cues: [
-            { at: 200, cue: "pop", volume: 0.7 },
-            { at: 2800, cue: "snore", volume: 0.35 },
-          ],
           camera: {
             from: { x: 4, y: 2, zoom: 1.2 },
             to: { x: 30, y: -20, zoom: 1.7 },
@@ -207,7 +203,6 @@ export const CHAPTER_4_FIELD: Comic = {
           backdrop: "heights-field",
           width: 1,
           ms: 5000,
-          cues: [{ at: 3600, cue: "wobble", volume: 0.5 }],
           engulf: { at: 3600 },
           camera: {
             from: NEARER,

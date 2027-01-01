@@ -66,6 +66,8 @@ interface Fit {
   buckle?: readonly [number, number];
 }
 
+/** Where the kit differs on another drawing of the same pet. */
+export type ClimberFit = Partial<Record<BodyView, Partial<Fit>>>;
 const FIT: Record<PetSpecies, Record<BodyView, Fit>> = {
   sproutling: {
     front: {
@@ -384,8 +386,12 @@ export interface ClimberKit {
   hat?: string;
 }
 /** The kit as a species wears it in a view. */
-export function climberKit(species: PetSpecies, view: BodyView): ClimberKit {
-  const fit = FIT[species][view];
+export function climberKit(
+  species: PetSpecies,
+  view: BodyView,
+  moved?: ClimberFit,
+): ClimberKit {
+  const fit: Fit = { ...FIT[species][view], ...moved?.[view] };
   const behind = view === "back" || view === "back3q";
   // From behind the coil hangs on the pack; from the side it is beyond it.
   const load = fit.pack

@@ -39,7 +39,7 @@ ultimates, Sunfire Pillar and Chestnut Storm, keep their fire whatever is worn.
 
 ## Drawing one
 
-Everything goes through the effects engine (`fx.picture`), so the graphics
+Everything goes through the effects engine (`fx.picture`, `fx.strip`), so the graphics
 levels, the budgets and Reduce motion see it.
 
 | Use                                  | For                                                                |
@@ -48,7 +48,7 @@ levels, the budgets and Reduce motion see it.
 | `flamesTogether` (`fire/burning.ts`) | flames that are one body, wherever you put them                    |
 | `flameTrail`                         | what flies: a round head with its fire streaming back              |
 | `flameAlone`                         | one flame by itself                                                |
-| `fireColumn`                         | a pillar, as tall as you like                                      |
+| `fireWound` (`fire/wound.ts`)        | fire that winds up round a funnel (Sunfire Pillar's tornado)       |
 | `fireBreath`                         | fire breathed out over the floor (Crest Flare)                     |
 | `fireBed`                            | burning coals lying on the floor                                   |
 
@@ -61,14 +61,15 @@ ways to them for a skill. Lumiwick's rings go through `lanternRing`
 - Low draws fewer flames, lower ones, and no dark edge. Reduce motion stands
   still on one picture and fades. Neither is ever without its fire.
 
-## A column, and its two ends
+## Fire wound round a funnel
 
-`fireColumn` stands on the floor with a painted foot. Whenever it is off the
-floor (coming down, drawn back up) pass `loose: true`: its end is then torn into
-tongues, where a foot in the air shows a flat cut. Keep it whole until it is
-nearly out of the picture: it is laid in lengths that lie over each other, and
-seen through, each overlap is a pale line. What falls out of the sky starts at
-`viewTop` (`ultimate-fx/view-top.ts`), over the picture on any screen.
+`fireWound` bends one stretch of painted fire (`wound` in the sheet) to a
+funnel's shape: give it the middle and half the width at each height. It is one
+strip (`fx.strip`, `battle/fx-strips.ts`), so one draw call however tall it is,
+with no overlaps. It climbs by itself, picture after picture. Its foot melts into
+the lava it stands on (`melts`); in the air the funnel's own shape draws its end
+out to a point. What falls out of the sky starts at `viewTop`
+(`ultimate-fx/view-top.ts`), over the picture on any screen.
 
 ## Its smoke
 

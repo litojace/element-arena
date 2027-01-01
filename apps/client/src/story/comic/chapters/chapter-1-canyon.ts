@@ -19,7 +19,6 @@ export const CHAPTER_1_CANYON: Comic = {
           backdrop: "canyon",
           width: 1,
           ms: 4600,
-          cues: [{ at: 1700, cue: "pebbles", volume: 0.7 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 1, zoom: 1.1 },
@@ -87,10 +86,7 @@ export const CHAPTER_1_CANYON: Comic = {
           backdrop: "canyon",
           width: 1,
           ms: 4000,
-          cues: [
-            { at: 2200, cue: "pebbles", volume: 0.8 },
-            { at: 2600, cue: "patter", volume: 0.6 },
-          ],
+          cues: [{ at: 2600, cue: "patter" }],
           camera: {
             from: { x: -2, y: 0, zoom: 1.1 },
             to: { x: 2, y: 0, zoom: 1.14 },

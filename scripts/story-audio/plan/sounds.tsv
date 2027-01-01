@@ -1,0 +1,309 @@
+comic	page	cue	meaning	fit	why
+ch1.opening	road	hum@300	The Hum under the empty road, first heard: low and slightly flat *	ok	
+ch1.opening	road	sour@1100	The Hum slips off pitch: something in the song is wrong *	ok	
+ch1.opening	wake	snore@1000	The rock blocking the road is snoring: Terradon *	ok	
+ch1.opening	burst	burst@300	Wombolder bursts out of the ground just to say hi *	ok	
+ch1.opening	reply	quakeFar@1400	The mountain grumbles far away and pebbles hop	ok	
+ch1.planA	feel-that	hum@3700	You feel the Hum through your feet for the first time	ok	
+ch1.planA	feel-that	quakeFar@3750	The ground trembles with the Hum, and after it	ok	
+ch1.planA	the-hum	hum@300	The Hum named: the song the whole world keeps time to	ok	
+ch1.planA	the-hum	hum@2700	The Hum swells again as Terradon names the seven notes	ok	
+ch1.planA	every-morning	bonk@1740	Cragmuff's morning headbutt lands on the Humming Pillar *	ok	
+ch1.planA	every-morning	keeperNote@2150	The pillar rings DO, clean, and wakes the village	ok	
+ch1.planA	this-week	quake@2550	No headbutt this week, so loose rocks fall into the square	ok	
+ch1.planA	echoes	crystalChime@300	The tunnel opens into a cave of glowing amber crystals	ok	
+ch1.planB	roof	burst@1900	The tunnel roof comes down on both of you	unsure	Same explosion as Wombolder popping up; its rock-breaking layer does suit a cave-in
+ch1.sprout	twelve-holes	burst@300	Pangrove pops up out of one of its twelve holes	ok	
+ch1.sprout	pointing	leavesStir@450	The sprout on Pangrove's head turns and points: the first clue	ok	
+ch1.planC	bottom	burst@100	Three friends hit the ground after falling off the columns	off	Same ground-bursting explosion as Wombolder's entrance; here it is bodies landing
+ch1.acorn	one-note	mm@700	Little Acorn hums its one note, very small *	ok	
+ch1.acorn	one-note	mm@2700	Little Acorn hums the same note again	ok	
+ch1.acorn	dry-well	mm@600	Acorn hums down the dry well and nothing answers	ok	
+ch1.acorn	card	mm@600	Acorn keeps humming behind the mayor's talk	ok	
+ch1.acorn	for-them	mm@500	Acorn hums on as you take the get-well card	ok	
+ch1.acorn	stop	whistle@250	Coach Cocoa's whistle stops you dead at the canyon camp *	off	Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle
+ch1.acorn	i-am-here	settle@300	Terradon, a boulder, scrapes slowly into camp a day late	ok	
+ch1.coach	still-ringing	crystalChime@900	A great old tussle still ringing in the Spire: an Echo	unsure	Same small bell as the cave's crystals; here it means an Echo ringing
+ch1.rumpWon	new-champion	whistle@250	Cocoa whistles in the new camp champion	off	Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle
+ch1.canyon	plan-c	patter@2200	A loose stone drops from the canyon wall	ok	
+ch1.canyon	you-and-i	patter@2600	Loose rock drops from the canyon wall as Pangrove warns you	ok	
+ch1.askWhy	gate-wins	bonk@1840	Wombolder charges the Coliseum gate and the gate wins	off	Stone on stone, the pillar's own hit; this gate is timber and iron
+ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	From a dinosaur pack made of horse snorts; Cragmuff is a ram
+ch1.askWhy	planted-what	snore@1300	Terradon falls asleep right before the answer	ok	
+ch1.knockWon	gate-opens	keeperNote@300	The old pillar sings DO, and the gate opens	ok	
+ch1.knockWon	gate-opens	quake@1000	GRRRND: the gate grinds up, and the floor shakes	ok	
+ch1.goAway	alone	hum@200	The sick Hum in the arena where Cragmuff holds the mountain	ok	
+ch1.goAway	alone	quake@2350	The mountain shakes under the one holding it still	ok	
+ch1.goodWhile	kept-away	patter@2000	Rocks fall near Cragmuff: one does	ok	
+ch1.goodWhile	quiet	sitDown@2150	Terradon sits down heavily beside Cragmuff; nobody says a word	unsure	Mostly a footstep in sand slowed to 0.72; may read as a step
+ch1.goodWhile	horns	cardTurn@300	Cragmuff turns over the children's get-well card	ok	
+ch1.goodWhile	never-me	hum@1000	Cragmuff lets go, and the Hum is still wrong	ok	
+ch1.oneNight	bonk	bonk@500	The headbutt is back, and every shutter flies open	ok	
+ch1.oneNight	bonk	keeperNote@1000	DO rings true over the village: chapter 1's reward *	ok	
+ch1.oneNight	bonk	mm@4600	Acorn hums along with the healed note	ok	
+ch1.oneNight	in-tune	keeperNote@400	DO holds over the whole Vale, in tune	ok	
+ch1.oneNight	in-tune	mm@1300	Acorn hums along out on the road	ok	
+ch1.oneNight	all-day-long	bonk@1260	Cragmuff and Pangrove trade a friendly blow at noon	off	Same stone-on-stone hit as the pillar; here horns meet a friend
+ch1.oneNight	slipped	hum@300	Bedtime: the Hum slips again and the mountain shakes	ok	
+ch1.oneNight	slipped	quakeBig@1300	The mountain shakes	ok	
+ch1.oneNight	royal-order	water@100	Sea water laps in a well dry for a hundred years *	ok	
+ch1.oneNight	note-back	keeperNote@1500	DO again as the first Keeper's light catches	ok	
+ch1.oneNight	down-the-well	mm@700	Acorn hums down the well once more, at night	ok	
+ch1.oneNight	down-the-well	hum@2900	This time something down there hums back	ok	
+ch1.oneNight	hummed-back	hum@900	The same hum rises under Cragmuff, asleep in the arena	ok	
+ch1.oneNight	next	water@200	The next chapter's card: the sea is calling	ok	
+ch2.opening	hum-so-far	keeperNote@1500	Recap: one Keeper's note is back in tune	ok	
+ch2.opening	wobbling	wobble@300	A big bubble shivers: the sea keeps wobbling	ok	
+ch2.opening	decree	wave@200	The whole tide comes in at once, on a royal order	ok	
+ch2.opening	tidefin	splash@50	Tidefin leaps out of the water and grabs the order	ok	
+ch2.pearls	land-creature	chime@2900	Glacelle says hi, with its own little ice chime	ok	
+ch2.pearls	marbles	blip@900	Echoes shoot Coral's pearls like marbles, one clicks another	off	Source is pop1.ogg, this chapter's bursting bubble; pearls are hard and should click
+ch2.wreck	the-wave	greatSplash@3100	The wave Tidefin never saw comes down on it	ok	
+ch2.wreck	riding-it	wave@2200	The next wave rolls in, with Echoes riding it	ok	
+ch2.roof	fleet	creak@700	Barnacle's whole fleet, one boat, creaks on a bakery roof	ok	
+ch2.roof	stowaways	creak@200	Somebody is moving about in the boat up there	ok	
+ch2.slide	made-a-slide	iceCrack@1100	Glacelle freezes the wave solid by accident: a slide	unsure	Source is an IceShatters file: ice breaking, while here water freezes
+ch2.slide	again	cheer@750	Flurry shouts for another ride	unsure	A group giggling, raised; on this page one kid shouts
+ch2.ice	the-way-down	slide@700	Everyone slides down the ice, all the way to the reeds	off	Source is a beach wave played 2.4 times faster, not ice
+ch2.reeds	snoring	snore@800	The moss is snoring: it is Mossloth	off	Terradon's own snore, same file and pitch, for another sleeper
+ch2.reeds	the-note	cardTurn@450	Tidefin unfolds Terradon's letter pinned to the moss	ok	
+ch2.stuck	my-face	longBubble@300	A rude Echo of Glacelle slowly blows a royal bubble	ok	
+ch2.stuck	little-help	wobble@100	Tidefin is stuck inside the bubble it said it could dodge	ok	
+ch2.marsh	thanks	blip@700	The last drifting bubble bursts, before a rare thank-you	ok	
+ch2.marsh	half-right	blip@700	You hit an Echo, it pops, and two come back	unsure	Same bubble burst as the page before; an Echo splitting is the plot
+ch2.practice	the-road	iceCrack@1450	Glacelle freezes a road across the gaps to the temple	unsure	Source is an IceShatters file: ice breaking, while here water freezes
+ch2.practice	deeper	blip@500	The king practices its HALT under water, in bubbles	ok	
+ch2.idol	halt	greatSplash@600	Tidelotl surges up out of its court, enormous	ok	
+ch2.idol	familiar	longBubble@300	One awkward bubble while the king waits for a bow	ok	
+ch2.idol	my-waves	fanfare@3300	The king's bubble fanfare as its waves rise behind it	ok	
+ch2.ending	everybody-leaves	trickle@200	The last water drains away; the king is left dry	ok	
+ch2.ending	nobody-left	lap@5000	The water comes back slowly, as if asking	ok	
+ch2.ending	sorry	wobble@1000	Nobody is tussling, and the sea still wobbles: the clue	ok	
+ch2.ending	one-more-go	splash@2350	The king lands in the water off its new slide	ok	
+ch2.ending	on-time	teaBell@500	The tea bell rings and the tide is on time	ok	
+ch2.ending	on-time	keeperNote@1000	RE rings true over the harbor	ok	
+ch2.ending	note-back	keeperNote@1500	RE again as the second Keeper's light catches	ok	
+ch2.ending	in-the-dark	keeperNote@300	RE, heard by someone in the dark	ok	
+ch2.ending	in-the-dark	mm@1600	A small unseen voice tries the note	ok	
+ch2.ending	in-the-dark	mm@3400	The small voice tries again, nearly right	ok	
+ch2.ending	bottle	cork@1900	The cork comes out of the washed-up bottle	ok	
+ch2.ending	went-dark	hum@4300	The Hum, as the gardens go dark across the water	ok	
+ch3.opening	hum-so-far	keeperNote@1500	Recap: two Keepers' notes are back in tune	ok	
+ch3.opening	gardens	oars@900	Tidefin rows up to the dark gardens, two last strokes	ok	
+ch3.opening	last-flame	puff@1000	A copy of Inkpurr blows out the last lantern	ok	
+ch3.opening	boo	boo@1400	Duskveil's best scare: a small, hopeful boo	ok	
+ch3.row	just-one-cat	copyGiggle@700	A row of grinning cat copies giggles in the dark	unsure	People giggling, raised; the same recording is the beach kids' cheer
+ch3.row	wrong-door	wetPop@4000	The rock peels off and was Shadopus all along	ok	
+ch3.row	win-them-back	pops@300	The copies pop up wearing your three faces	unsure	Same pops later mean copies vanishing for good
+ch3.gardener	under-a-cat	snore@300	Bramble the gardener sleeps under a cat-shaped hedge	off	Terradon's own snore, same file and pitch, for another sleeper
+ch3.maze	smudging	drip@700	Ink drips off a copy smudging at its edges	ok	
+ch3.wick	lamplighter	swallow@3200	The lamplighter gulps: it is scared of the dark	ok	
+ch3.wick-lit	catches	lanternCatch@800	Wick's lantern catches at last	ok	
+ch3.teahouse	hush	sour@300	Two Echoes sing off key at the teahouse door	off	The Hum's own sour note, reused here for a comic singer
+ch3.teahouse	hush	sour@2300	The second Echo joins in, higher and just as wrong	off	The Hum's own sour note, reused here for a comic singer
+ch3.workshop	a-tussle	whoosh@550	Your own shadow throws a punch from the wall	unsure	Ghost-breath sweep made for Duskveil's leap; here a shadow boxes
+ch3.back-on	a-little-crooked	wetPop@1300	Your shadow snaps back under your feet, a bit crooked	off	Slime recording made for Shadopus's suckers; a shadow is not wet
+ch3.roof	its-best-boo	boo@700	Duskveil's boo again, with everything it has	ok	
+ch3.roof	lost-once	lanternCatch@400	Below, another of Wick's lanterns comes back on	ok	
+ch3.gate	it-is-scary	whoosh@200	Duskveil's Echo fills the gate, huge and truly scary	ok	
+ch3.gate	it-grew-hands	puff@700	The light goes out of the floor, square by square	ok	
+ch3.yard	welcome	purrs@900	All of Inkpurr purrs at once from every side	ok	
+ch3.yard	boo	aww@1900	Every copy finds Duskveil's boo adorable	off	Source is battlecry1.ogg slowed to about half: a war shout, not aww
+ch3.shadow	which-one	breath@1400	The real Inkpurr breathes out, lost among its copies	ok	
+ch3.shadow	one-inkpurr	pops@600	The spare Inkpurrs slip home, one by one	ok	
+ch3.shadow	mi	keeperNote@2800	MI rings true as every lantern burns again	ok	
+ch3.shadow	note-back	keeperNote@1500	MI again as the third Keeper's light catches	ok	
+ch3.shadow	in-the-dark	keeperNote@0	MI, heard by someone in the dark	ok	
+ch3.shadow	in-the-dark	mm@1200	The small unseen voice tries MI	ok	
+ch3.shadow	in-the-dark	mm@2000	It tries again	ok	
+ch3.shadow	in-the-dark	mm@2600	It tries a third time, louder and prouder	ok	
+ch3.shadow	in-the-dark	tinyBump@3000	It bumps into something hard: it is small, and real	ok	
+ch3.boat	the-other-oar	wetPop@700	Shadopus unpeels: it was the boat's other oar	ok	
+ch3.yawn	not-yet	drip@1100	One drop falls in Mystowl's tea, where it saw something	ok	
+ch3.yawn	nobody-finished	yawn@500	A giant yawn from the clouds cuts everyone off	ok	
+ch3.yawn	next	snore@200	The next chapter's card: Snoozaku's shape, asleep	off	Terradon's snore; Snoozaku has its own recording, greatSnore
+ch4.opening	hum-so-far	keeperNote@1500	Recap: three Keepers' notes are back in tune	ok	
+ch4.opening	arrival	mm@3200	A small sleeper on the airship hums in its sleep	ok	
+ch4.opening	deck	boing@1600	Astrabun drops out of the sky, right onto you	ok	
+ch4.opening	thats-skye	snore@200	Skye snores at the wheel and steers perfectly	off	Terradon's own snore, same file and pitch, for another sleeper
+ch4.opening	go-up	snore@1200	Snoozaku's snore, from far above the town	off	Terradon's snore; Snoozaku has its own recording, greatSnore
+ch4.opening	catch-me	hop@4500	Astrabun is gone mid-grin: catch me	ok	
+ch4.roof	it-leaked	snore@4800	Mystowl falls asleep in the middle of its prophecy	off	Terradon's own snore, same file and pitch, for a small owl
+ch4.roof	its-dream	wobble@300	Zest's giant dream settles, wobbling, onto the bridge	unsure	Source is a bubble in water, chapter 2's wobble; a dream floats in air
+ch4.field	lost-count	bleat@250	A sleepy sheep cloud makes Lavender lose count	ok	
+ch4.captain	on-you-in-three	chime@1500	A star is about to fall on you	off	Glacelle's ice chime, same file and pitch, for a falling star
+ch4.dome	nice-view	creak@300	The telescope creaks round to the moon, Astrabun's home	off	Source is tree_creak.flac, chapter 2's boat planks; this is a telescope
+ch4.dome	anyway	hop@1700	Astrabun hops away from what it nearly told you	ok	
+ch4.bridge	zzz	snore@500	Mystowl fakes a snore to dodge your question	off	Terradon's own snore, same file and pitch, for a faking owl
+ch4.bridge	guard-my-mortar	pound@2900	Astrabun starts pounding mochi, sitting still at last	ok	
+ch4.nest	one-more	mm@600	A faint hum near the sleeping Keeper stops at your step	ok	
+ch4.nest	one-more	greatSnore@2300	Snoozaku's enormous snore, the first time you see it	ok	
+ch4.morning	first-light	yawn@300	Snoozaku wakes up at last, with one long yawn	ok	
+ch4.morning	just-nice	chew@2000	It chews mochi, its first meal that isn't a nightmare	ok	
+ch4.morning	smelled-mochi	bump@300	The airship bumps the balcony, and old friends arrive	ok	
+ch4.morning	the-note	handBell@300	Dew's hand bell: the whole town wakes at once	ok	
+ch4.morning	the-note	keeperNote@1100	FA rings true over the clouds	ok	
+ch4.morning	note-back	keeperNote@1500	FA again as the fourth Keeper's light catches	ok	
+ch4.evening	the-wrong-note	cup@2900	Mystowl's cup goes down: it knows, and doesn't cheer	ok	
+ch4.evening	in-the-dark	mm@400	The small unseen voice practices its new note	ok	
+ch4.evening	in-the-dark	mm@1400	It tries the note again	ok	
+ch4.evening	in-the-dark	muffled@2000	It overhears voices far off, talking about it	unsure	Source is a crowd shouting, muffled; the scene is six friends talking low
+ch4.evening	in-the-dark	mm@2400	The hum breaks off in the middle	ok	
+ch4.evening	missed-a-beat	fountain@0	Home: the Plaza's fountain runs, then stops for a beat	ok	
+ch4.evening	missed-a-beat	fountain@3050	The fountain starts again, as if nothing happened	ok	
+ch4.evening	next	crystalChime@200	The next chapter's card: Prismell, a crystal shape	unsure	Same small bell as chapter 1's cave crystals and the Spire's Echo
+ch5.opening	hum-so-far	keeperNote@1500	A Keeper's note: the song holding the world together	ok	
+ch5.opening	previously	fountain@800	The Plaza fountain running, the one that skipped a beat	ok	
+ch5.opening	midnight	shimmer@600	Prismell's light, turned all the way up at midnight	ok	
+ch5.opening	at-your-speed	stepsAway@300	Tidefin and Wombolder walking home, slowly, side by side	ok	
+ch5.opening	madame-sunny	creak@300	A sunflower's stem creaking as Madame Sunny greets you	unsure	Source is a tree; same file is boat planks, bridge ropes and a telescope
+ch5.opening	a-lamp	glassTink@1400	Lumoth bumping the lamp's glass, lettered bonk	ok	
+ch5.dojo	so-pretty	shimmer@300	The big light glowing over the roofs, tempting Lumoth	ok	
+ch5.dojo	someone-in-the-pond	wetSteps@1300	Two Echoes wading into the pond toward the sleeper	unsure	CREDITS: wet feet on planks; the paddle cue is feet in shallow water
+ch5.pond	the-plan	trickle@200	Pond water running off Sunbara as it finally gets up	ok	
+ch5.pond	wall-of-light	shimmer@300	The wall of light that blocks the garden gate	ok	
+ch5.pond	ooh-a-mirror	glassTink@500	Lumoth meeting the mirror's glass	ok	
+ch5.mirrors	rainbow	glassChime@1900	The rainbow appearing on the hedge, one stripe gray	ok	
+ch5.mirrors	hush	shimmer@0	The glare swelling up and swallowing the rainbow	ok	
+ch5.photo	ta-daa	crowdGasp@700	The whole boulevard gasping at Halcyra's entrance	ok	
+ch5.photo	the-flash	flutter@500	Lumoth's wings rushing to the camera's flash bulb	ok	
+ch5.picture	doing-you	glassRise@500	The Echo's beams of borrowed light sweeping over the roofs	ok	
+ch5.picture	they-pick-things-up	glassRise@500	A lance of light gathering at the Echo Captain's beak	ok	
+ch5.court	yuzu	sizzle@150	Sunbara's yuzu, still smoking from the light lance	ok	
+ch5.shade	bench	mm@300	The hidden newborn humming under the bench	ok	
+ch5.shade	polished-daily	squeak@1300	Halcyra's cloth squeaking on its crystal beak	unsure	Source is a squeaky toy, not cloth on crystal
+ch5.doorstep	a-show	chime@2900	Trinket's treasures sparkling as the costume parade is announced	unsure	CREDITS: Glacelle's chime; the same bell is her voice in chapters 2, 4
+ch5.window	the-kingfisher	crystalChime@700	Light catching the stained glass kingfisher	unsure	A bell cut for chapter 1's crystal hollow; no glass in it
+ch5.atrium	no-shadows	shimmer@0	Pure white light, so strong nobody can see	ok	
+ch5.atrium	very-warm	breathOut@5400	The light dipping, surprised by a kind word	ok	
+ch5.atrium	see-what	shellScrape@3400	Prismell's shell turning away on the marble	ok	
+ch5.gray	dont-look	breathOut@700	Prismell's light going out at last, a long breath	ok	
+ch5.gray	no-refunds	glassChime@2600	Prismell's colors coming back around the gray one	ok	
+ch5.dusk	bedtime	creak@4000	Madame Sunny's stem turning left, first time in weeks	unsure	Source is a tree; same file is boat planks, bridge ropes and a telescope
+ch5.dusk	same-polish	polish@200	Two cloths polishing, first apart, then in time	unsure	Source is a squeaky toy, not cloth on crystal
+ch5.dusk	the-photo	shutters@0	The one photo Prismell agrees to	ok	
+ch5.dusk	note	keeperNote@700	Prismell giving back its note, SOL, over the town	ok	
+ch5.dusk	note-back	keeperNote@1500	SOL is back in the song	ok	
+ch5.dusk	in-the-dark	keeperNote@300	SOL heard from far off, in the dark	ok	
+ch5.dusk	in-the-dark	mm@1600	The hidden newborn trying the note	ok	
+ch5.dusk	in-the-dark	mm@3200	The hidden newborn trying the note again	ok	
+ch5.night	home	fountain@0	Home at the Plaza, the fountain running	ok	
+ch5.night	your-face	blip@3000	The Echo with your face popping, and the fountain stopping	ok	
+ch5.night	looked-sad	fountain@0	The fountain, back but weaker	ok	
+ch5.night	next	flame@200	Next chapter's tease: one small flame alone	ok	
+ch6.opening	hum-so-far	keeperNote@1500	A Keeper's note: the song, five back in tune	ok	
+ch6.opening	soup-kitchen	kettleSings@600	Cindrake reheating the tea until the kettle starts to sing	ok	
+ch6.opening	you-cant	cackle@200	Lumiwick laughing down at everyone from the sky	ok	
+ch6.opening	woodpile	logs@900	Logs shifting as Pyranda hides behind them	ok	
+ch6.canyon	brave	pyrandaSqueak@1050	Pyranda's happy squeak: was I brave?	off	Source is a mouse (mouse-2.wav); Pyranda is a red panda
+ch6.canyon	ember-rain	sizzle@1500	Lumiwick's dropped embers hissing out in the canyon	ok	
+ch6.wall	nice-dodging	cackle@600	Lumiwick enjoying the show from above	ok	
+ch6.wall	say-that	sizzle@2400	Lumiwick's answer: another ember dropped, hissing out	ok	
+ch6.wall	still-warm	pyrandaSqueak@2600	Pyranda's pleased squeak: this ember stays warm	off	Source is a mouse (mouse-2.wav); Pyranda is a red panda
+ch6.wall	company	mm@500	The hidden newborn, faint in the village at night	ok	
+ch6.wall	so-i-came	smallYawn@700	Lumoth yawning after a night awake	ok	
+ch6.wishes	every-year	paper@200	Paper wish lanterns rustling on the wall	ok	
+ch6.wishes	granny-maple	chair@100	Granny Maple's rocking chair	ok	
+ch6.wishesSafe	all-safe	paper@200	The wish lanterns, down and safe	ok	
+ch6.square	first-hearth	cheer@2600	The village celebrating its first lit hearth	unsure	Script asks for a cheer; source is group_giggling, sped up
+ch6.square	first-bowl	slide@2400	Zip racing off with the news	off	Source is an ocean wave; CREDITS: down an ice slide
+ch6.square	wax-melts	trickle@500	The wax over the road melting and running down	unsure	Source is draining water; same file is water in chapters 2, 5
+ch6.grove	forty-six	nut@1500	The missing chestnut rolling away	ok	
+ch6.grove	playing-catch	copyGiggle@400	Three Pyranda Echoes giggling, playing catch with the chestnut	unsure	CREDITS: a copy of Inkpurr; its voice in chapter 3, now Pyranda's Echoes
+ch6.fortySeven	the-last-one	nut@1100	The forty-seventh chestnut put back with the others	unsure	Recording is a chestnut rolling away; here one comes home
+ch6.oldRing	not-it	pyrandaSqueak@1900	Pyranda's nervous squeak: not it!	off	Source is a mouse (mouse-2.wav); Pyranda is a red panda
+ch6.ring	did-nine	pyrandaSqueak@150	Pyranda bolting out of the ring after nine seconds	off	Source is a mouse (mouse-2.wav); Pyranda is a red panda
+ch6.steps	proper-tussle	blip@300	The last of the Echo Captain popping	ok	
+ch6.terrace	all-the-way-up	cackle@1500	Lumiwick laughing right overhead at last	ok	
+ch6.terrace	hide-in-the-sky	cackle@3300	Lumiwick's laugh, late and smaller, because Pyranda is right	ok	
+ch6.terrace	your-flame	flameFlutters@100	Lumiwick's flame shaking: it is scared	ok	
+ch6.terrace	somewhere-warm	hotAir@1700	Lumiwick fleeing back up on a rush of hot air	unsure	Source is a dragon's wing flap; Lumiwick is a paper sky lantern
+ch6.landing	t-twelve	fires@0	Three braziers burning: a warm place to land	ok	
+ch6.landing	its-shaking	flameFlutters@0	Lumiwick's bare flame trembling while nobody strikes	ok	
+ch6.landing	comes-down	softLanding@4200	Lumiwick touching down, at last, softly	ok	
+ch6.landing	didnt-go-out	fires@0	Only the fires: the flame did not go out	ok	
+ch6.landing	the-string	knot@300	The festival string knotted tight, so it can always come back	ok	
+ch6.festival	it-is-now	softCheer@1500	The village welcoming Lumiwick home	ok	
+ch6.festival	forty-eight	pyrandaSqueak@4600	Pyranda's happiest squeak: nobody had to tell it	off	Source is a mouse (mouse-2.wav); Pyranda is a red panda
+ch6.festival	oldest-wish	paper@200	Pyranda's old wish lantern lifting off	ok	
+ch6.promise	ride-home	keeperNote@5400	Lumiwick giving back its note, LA, with the wishes	ok	
+ch6.promise	note-back	keeperNote@1500	LA is back in the song	ok	
+ch6.promise	in-the-dark	gasp@3600	Something small in the dark, holding its breath	ok	
+ch6.promise	argument	thunder@3700	The Twins' storm breaking out in the north	ok	
+ch6.promise	next	grumble@200	Next chapter's tease: thunder still arguing	ok	
+ch7.opening	hum-so-far	keeperNote@1500	A Keeper's note: the song, six back in tune	ok	
+ch7.opening	sky-fight	grumble@800	The northern sky picking a fight	ok	
+ch7.opening	town	thunder@3000	Fizz's thunder shouting over Coilworks	ok	
+ch7.opening	change-sides	powerDown@2000	Half the town going dark as the power switches sides	ok	
+ch7.opening	rinse-hello	static@500	Static snapping off a sock on your nose	ok	
+ch7.opening	thwack	clang@950	Voltkit slammed onto Coilemur's magnet tail	ok	
+ch7.roof	surge-coming	surge@1500	The surge swelling along the street, waking the Echoes	ok	
+ch7.listen	tug	grumble@1900	Crackle's tired answer, as low thunder	ok	
+ch7.listen	on-the-transformer	current@100	The transformer humming under Auralynx	ok	
+ch7.listen	last-of-seven	thunder@1200	Fizz's clap, first of two that never match	ok	
+ch7.listen	last-of-seven	grumble@1900	Crackle's clap, too late: together the clue	ok	
+ch7.tram	back-on-the-wire	onTheWire@1150	The tram's pole snapping onto its wire, power returning	ok	
+ch7.tram	arrives	mm@300	The hidden newborn humming in the tram rail	ok	
+ch7.tram	find-it	mm@300	The newborn's hum cut short: it heard "we stop it"	ok	
+ch7.marks	end-of-the-line	tramBell@200	The tram's bell at the last stop	ok	
+ch7.marks	the-marks	clang@1500	A plus bucket and a minus bucket snapping together	ok	
+ch7.marks	sproing	sproing@700	Voltkit springing free off the tail	ok	
+ch7.band	off-beat	strum@500	Amp's chord	ok	
+ch7.band	off-beat	strum@1500	The same chord again, a second late: the band's problem	ok	
+ch7.bandAfter	one-chord	bandChord@300	The whole band landing one clean chord together	ok	
+ch7.yard	two-minutes	clang@1200	Voltkit stuck to the tail again	ok	
+ch7.yard	catch	sparkThrow@900	The Twins' old game: a ball of lightning thrown	ok	
+ch7.beat	a-beat	lever@200	The stair's lever thrown home	ok	
+ch7.beat	the-climb	breaker@400	The first flight of stair lamps switching on	ok	
+ch7.ring	visitors	thunder@1500	Fizz shouting at Crackle, up close	ok	
+ch7.ring	we-know	fray@300	The Twins' ribbon fraying: it could snap	ok	
+ch7.ring	they-turn	thunder@200	Both Twins turning on you, no words	ok	
+ch7.answer	same-moment	twoThroats@300	The Twins' one note, finally rung together	ok	
+ch7.answer	heard-you	rainEnds@200	The rain stopping	ok	
+ch7.answer	play-catch	sparkCatch@1450	Crackle catching the lightning ball: friends again	ok	
+ch7.answer	town-lit	band@600	The band finding its beat as the town lights up	ok	
+ch7.lastNote	note	keeperNote@900	The Twins giving back the seventh note, TI	ok	
+ch7.lastNote	note-back	keeperNote@1500	TI is back: all seven in tune	ok	
+ch7.lastNote	in-the-dark	keeperNote@300	TI heard from far off, in the dark	ok	
+ch7.lastNote	in-the-dark	mm@2800	The hidden newborn, a tiny start	ok	
+ch7.lastNote	in-the-dark	mm@4200	The hidden newborn trying again	ok	
+ch7.lastNote	in-the-dark	answer@5400	The newborn bravely trying the next note, a little flat	ok	
+ch7.lastNote	wasnt-it	answerFar@500	The answer reaching everyone at the Ring, thin and far	ok	
+ch7.lastNote	all-started	hum@3000	The Hum calling from Stonewool Vale	ok	
+c8.opening	hum-so-far	keeperNote@1500	A Keeper's note: all seven in tune, still wrong	ok	
+c8.opening	where-you-started	hum@3000	The Hum, coming from where you started	ok	
+c8.opening	road	hum@300	The Hum under the night road, louder now	ok	
+c8.opening	boulder	snore@200	Terradon asleep in the road, again	ok	
+c8.opening	sprout-down	mm@4300	The newborn, right under Pangrove's sprout	ok	
+c8.tunnel	dig	burst@400	The road bursting open as Pangrove digs	ok	
+c8.reveal	baby	mm@3400	The newborn's frightened little hum	ok	
+c8.reveal	baby	mm@6000	The newborn's hiccup, lettered hic	unsure	No hiccup recorded: the hum's first 160 ms, pitched up
+c8.reveal	wrong-note	mm@700	The newborn's hiccup: that is the wrong note	unsure	No hiccup recorded: the hum's first 160 ms, pitched up
+c8.reveal	one-hoof	mm@1500	The newborn asking, hm?	ok	
+c8.seed	sat-down	fawnHum@400	The newborn humming as the Echoes sit down	ok	
+c8.seed	sat-down	fawnHum@2600	The newborn humming again, and everyone listening	ok	
+c8.seed	seven-names	heldDo@600	Cragmuff's note, DO	ok	
+c8.seed	seven-names	heldRe@1160	Crabalot's note, RE	ok	
+c8.seed	seven-names	heldMi@1720	Inkpurr's note, MI	ok	
+c8.seed	seven-names	heldFa@2280	Snoozaku's note, FA	ok	
+c8.seed	seven-names	heldSol@2840	Prismell's note, SOL	ok	
+c8.seed	seven-names	heldLa@3400	Lumiwick's note, LA	ok	
+c8.seed	seven-names	heldTi@3960	The Twins' note, TI, one step short	ok	
+c8.seed	seven-land	settle@400	Cragmuff setting down first of the seven Keepers	ok	
+c8.seed	was-kicking	quake@350	The old mountain rumble: the newborn kicking	ok	
+c8.shy	deep-breath	sevenHeld@0	Seven notes held, waiting for the eighth	ok	
+c8.shy	ting	crystalChime@1800	Halcyra's beak touching the newborn's antler, one clear note	ok	
+c8.bump	note	bonk@1950	The newborn's brow bumping yours, gently	off	Stone impact, slowed; CREDITS: Cragmuff's head on the Humming Pillar
+c8.bump	note	eighthNote@2600	The eighth note, high DO: the song complete	ok	
+c8.bump	what-do-we-call-it	mm@400	The newborn chiming in about its name	ok	
+c8.bump	fan-fawn-fawnfare	mm@5200	Fawnfare's big happy hum: yes, that name	ok	
+c8.bump	stopped-wincing	eighthNote@300	High DO reaching the world	ok	
+c8.bump	stopped-wincing/1	eighthNote@300	High DO reaching the band and its eighth chair	ok	
+c8.bump	a-draw	eighthNote@300	High DO reaching the shore	ok	
+c8.bump	a-draw/1	eighthNote@300	High DO back in the hall, still ringing	ok	
+c8.evening	eight-jets	eighthNote@300	High DO, with all eight fountain jets running	ok	
+c8.evening	its-manners	bonk@3600	The first hello bump, passed on to a newcomer	off	Stone impact, slowed; CREDITS: Cragmuff's head on the Humming Pillar
+c8.evening	its-manners	eighthNote@4200	High DO from Fawnfare's bump	ok	
+c8.evening	its-manners	keeperNote@4700	The newcomer's own first note, SOL	ok	
+c8.evening	hm	mm@1500	Fawnfare asking, hm?	ok	
+c8.evening	the-title	eighthNote@1500	High DO under the title: the whole song	ok	
