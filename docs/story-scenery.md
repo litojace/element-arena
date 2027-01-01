@@ -303,6 +303,27 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
 
+## Rain
+
+Coilworks' rain (`backdrops/rain.ts`, `rain-nodes.ts`) is two tiles of streaks
+that fall, over and over, and small splashes where they land. Nothing is drawn
+while it plays: the compositor moves it (`themes/poster/story-rain.css`).
+
+- **Two depths:** `RAIN_FAR`, fine and slow, goes last in the far layer, before
+  the sky; `rainNear(lights)`, long and fast, in the near layer, over everyone.
+  Both lean left by a fifth of their fall. The streaks are strong against a dark
+  wall and clouds, and few enough that no face is hidden.
+- **Lamps light it:** a place lists its lamps and signs (`RainLight`: where, how
+  far, which color). Before them the streaks are there twice, and a splash takes
+  the color of the nearest.
+- **It lands where the floor is:** `rainLands` takes the place's own `floor`
+  (the one its cast stands on), so nothing splashes on a wall, or under or
+  behind a thing that stands on it (`rain-places.ts`). Crowns and short ticks
+  on the floor, ticks on `ledges` (a parapet, a lid), rings in `puddles`. Each
+  opens and is gone in 0.3 s.
+- **Low graphics** has the streaks once and a third of the splashes. **Reduce
+  motion** has the streaks and the rings, still.
+
 ## Adding a place
 
 A new backdrop (the Amber Dig, Pillarfoot's square, inside the Coliseum)

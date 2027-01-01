@@ -73,6 +73,7 @@ import { WORN_GLASSES_SET } from "./worn-glasses";
 import { WISH_WALL_SET } from "./wish-wall";
 import { COILWORKS_SET } from "./coilworks";
 import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
+import { COILWORKS_RAIN_SET } from "./coilworks-rain";
 import { COILWORKS_SCREEN_SET } from "./coilworks-screen";
 import { COILWORKS_STOP_SET } from "./coilworks-stop";
 import { COILWORKS_STREET_SET } from "./coilworks-street";
@@ -158,6 +159,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   WORN_GLASSES_SET,
   COILWORKS_SET,
   COILWORKS_STREET_SET,
+  COILWORKS_RAIN_SET,
   COILWORKS_SCREEN_SET,
   COILWORKS_STOP_SET,
   COILWORKS_THINGS_SET,

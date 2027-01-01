@@ -38,15 +38,15 @@ estimates, measured against the one sheet made so far (29 drawings: 821 KB,
 
 ## Rain and storm
 
-| Where                                             | What                        | Today                            | Do  | How, and the cost                                                                                                                               |
-| ------------------------------------------------- | --------------------------- | -------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 22 panels of chapter 7 ●                          | rain                        | **one still picture of streaks** | B   | the same picture twice, sliding down its own slant and repeating: no new drawings, moved by the compositor. The biggest gain for the least work |
-| chapter 7's sky ●                                 | lightning bolts             | painted into the sky, always lit | B   | take the bolts out into pictures of their own that flare and fade, never more than once a second or two: about 60 KB                            |
-| `ch7.roof/surge-coming` ●                         | sparks racing up the street | one strip widens                 | A   | 8 to 10 drawings of crackling sparks, small: about 150 KB, 4 MB                                                                                 |
-| `ch6.promise/argument`, `ch7.opening/sky-fight` ● | storm front                 | slides in; two bolts flash       | B   | two layers of cloud at different speeds: cut from today's picture                                                                               |
-| `ch4.edge`, `ch4.back-again` (3 panels) ●         | the whirl of cloud          | the whole picture turns          | B   | three rings of it turning at their own speeds, the middle fastest: same picture, cut in three                                                   |
-| chapter 4's clouds round the islands ●            | sea of cloud                | still                            | B   | a slow drift, as chapter 1's clouds have                                                                                                        |
-| `ch3.yawn/nobody-finished`                        | a yawn as mist              | slides across                    | –   | soft enough                                                                                                                                     |
+| Where                                             | What                        | Today                            | Do  | How, and the cost                                                                                                                  |
+| ------------------------------------------------- | --------------------------- | -------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 22 panels of chapter 7 ●                          | rain                        | **one still picture of streaks** | B   | done: two tiles of streaks that fall, far and near, with splashes: 58 KB and 3.5 MB, where the still picture was 139 KB and 8.3 MB |
+| chapter 7's sky ●                                 | lightning bolts             | painted into the sky, always lit | B   | take the bolts out into pictures of their own that flare and fade, never more than once a second or two: about 60 KB               |
+| `ch7.roof/surge-coming` ●                         | sparks racing up the street | one strip widens                 | A   | 8 to 10 drawings of crackling sparks, small: about 150 KB, 4 MB                                                                    |
+| `ch6.promise/argument`, `ch7.opening/sky-fight` ● | storm front                 | slides in; two bolts flash       | B   | two layers of cloud at different speeds: cut from today's picture                                                                  |
+| `ch4.edge`, `ch4.back-again` (3 panels) ●         | the whirl of cloud          | the whole picture turns          | B   | three rings of it turning at their own speeds, the middle fastest: same picture, cut in three                                      |
+| chapter 4's clouds round the islands ●            | sea of cloud                | still                            | B   | a slow drift, as chapter 1's clouds have                                                                                           |
+| `ch3.yawn/nobody-finished`                        | a yawn as mist              | slides across                    | –   | soft enough                                                                                                                        |
 
 ## Fire, smoke and steam
 

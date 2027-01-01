@@ -18,6 +18,7 @@ import {
 } from "./backdrops/backdrop";
 import type { Pace } from "./pace";
 import type { Comic } from "./comic-types";
+import { fallingRain, rainLanding } from "./rain-nodes";
 import { loadPictures } from "./scenery/pictures";
 import { FRAME } from "./scenery/vale-frame";
 import { timed } from "./timed-picture";
@@ -89,6 +90,8 @@ export function layerPieces(
   return (BACKDROPS[backdrop].layers[layer] ?? []).flatMap((piece) => {
     const source = pictures.get(piece.picture);
     if (!source) return [];
+    if (piece.falls) return timed(piece, fallingRain(piece.falls, source.src));
+    if (piece.lands) return timed(piece, rainLanding(piece.lands, source));
     const img = source.cloneNode() as HTMLImageElement;
     img.alt = "";
     img.setAttribute("aria-hidden", "true");

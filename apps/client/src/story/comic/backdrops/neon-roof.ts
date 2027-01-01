@@ -6,6 +6,7 @@
  * any depth: from 7, the near kerb, to where the `floor` ends.
  */
 import type { Backdrop, Floor } from "./backdrop";
+import { RAIN_FAR, rainLands, rainNear, type RainLight } from "./rain";
 
 /** The court, up to its far kerb. */
 const ROOF: Floor = {
@@ -17,12 +18,32 @@ const ROOF: Floor = {
   ],
 };
 
+/** Its four signs. */
+const SIGNS: RainLight[] = [
+  { x: 655, y: 330, r: 400, color: "#ff4fa3" },
+  { x: 1420, y: 350, r: 260, color: "#ffc04e" },
+  { x: 2450, y: 340, r: 340, color: "#3fd8e8" },
+  { x: 2905, y: 335, r: 300, color: "#a878ff" },
+];
+
 export const NEON_ROOF_BACKDROPS = {
   "neon-roof": {
     layers: {
-      far: [{ picture: "coilworks-sky" }],
-      mid: [{ picture: "neon-roof" }],
-      near: [{ picture: "coilworks-rain" }],
+      far: [{ picture: "coilworks-sky" }, RAIN_FAR],
+      mid: [
+        { picture: "neon-roof" },
+        rainLands({
+          lights: SIGNS,
+          floor: ROOF,
+          ledges: [{ y: 464, from: 420, to: 3600 }],
+          puddles: [
+            { x: 970, y: 718, w: 220 },
+            { x: 2070, y: 824, w: 180 },
+            { x: 2890, y: 722, w: 230 },
+          ],
+        }),
+      ],
+      near: [rainNear(SIGNS)],
     },
     ground: "painted",
     floor: ROOF,
