@@ -13,6 +13,11 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
 - From the side its line lies between the two soles. It grows from the middle
   of the body, so from near to far: near leg, tail, far leg.
 - At rest it is a curve and stays a little alive; its root stays in the body.
+- Each figure sways on a beat of its own, from who it is and where it first
+  stood, so a row of friends never wags in time. It keeps that beat through
+  every pose.
+- Whatever leans or turns the body comes first; laying the tail is the last
+  step of a pose.
 - A tail that is held up (Shadopus, Astrabun, Halcyra) may be anywhere over the
   floor, never under it.
 
@@ -31,34 +36,49 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
   it, and it lies on the ground, not on what stands there.
 - It fades as the foot lifts and comes back as it lands, over several frames.
   It never switches on or off.
+- It needn't match real life: the right place where it touches, the right size,
+  and never over a thing it shouldn't cover (owner, 31 Dec).
 
 ## Joins, ends and fire
 
 - A limb, ear, horn or tail turns about its root, and the root stays inside the
   body at the largest turn too.
+- The line inside a thigh or heel starts and ends in a point. It never doubles
+  the arm's edge, floats with a blunt end, or swings in and out within a few
+  pictures. Look at it at 3x, in the walk.
 - No cut corner, nib or gap at the end of a tail, ear or flame while it rests.
 - A flame stands on the very end of what burns and rises; going somewhere, it
   leans back.
 - Nothing is there for only a few frames.
 
+## Mending what is approved
+
+A mend never changes how anybody moves or stands in something the owner
+approved. Compare the two side by side, and ask first if it can't be helped.
+
 ## Who is not held to it
 
 Whoever floats (Auralynx, Lumoth, Mystowl, Duskveil, Glacelle), swims, hangs,
-jumps or has fallen over. They come under it again as they land.
+jumps or has fallen over. They come under it again as they land. One
+who floats still has no tail under its own feet.
 
 ## Where it is
 
 | File                                       | Its job                                                                    |
 | ------------------------------------------ | -------------------------------------------------------------------------- |
 | `animation/on-ground.ts`                   | How high the far sole and a tail lie, and turning a tail down to the floor |
-| `animation/tail-undersides.data.ts`        | The underside of each tail, measured from the painted art                  |
+| `animation/tail-undersides.data.ts`        | The underside of each look's tail, measured from its drawing               |
+| `animation/tail-sway.ts`                   | Each figure's own beat                                                     |
 | `animation/rig.ts`                         | Does it last, after everything else that moved the body                    |
+| `plaza/plaza-stand.ts`                     | The same for the Plaza, which poses its own fighters                       |
 | `creature-profile.ts` (`profilePartOrder`) | Near leg, tail, far leg                                                    |
 | `scripts/ground-line/`                     | Measures tails and soles, of champions and pets, and takes stills          |
-| `tests/unit/on-ground.test.ts`             | Holds every tail against its soles, standing and walking, every way        |
+| `tests/unit/on-ground.test.ts`             | Holds every tail, skins too, against its soles: standing, walking, leaning |
+| `tests/unit/plaza-stand.test.ts`           | The same in the Plaza                                                      |
+| `tests/unit/tail-undersides-fresh.test.ts` | Fails when a tail was drawn anew and not measured                          |
 
-After changing a tail's drawing, run `scripts/ground-line` (`-g undersides`) and
-commit the data with it.
+After changing a tail's drawing, run `scripts/ground-line` (`undersides`, under a
+minute) and commit both files it writes.
 
 ## Looking at it
 

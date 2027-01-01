@@ -288,7 +288,11 @@ export function poseFor(
     asleep,
     arms,
     noSparks,
-  }: Pick<RigFrame, "mood" | "gaze" | "crest" | "asleep" | "arms" | "noSparks">,
+    lean,
+  }: Pick<
+    RigFrame,
+    "mood" | "gaze" | "crest" | "asleep" | "arms" | "noSparks" | "lean"
+  >,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -300,6 +304,7 @@ export function poseFor(
     greet: move === "wave",
     victory: move === "victory",
     sit: move === "sit",
+    lean: lean && (lean * Math.PI) / 180,
     crest,
     reach: arms?.near,
     offer: arms?.free,

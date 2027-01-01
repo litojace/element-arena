@@ -55,28 +55,3 @@ test("heights: each look standing 5 s and walking 3 s, every way", async ({
     writeFileSync(`${OUT}/heights.json`, JSON.stringify(all));
   }
 });
-
-test("undersides: what the game keeps of each tail", async ({ page }) => {
-  const views: Way[] = ["left", "down", "up"],
-    some = OWN.flatMap(({ id }) => views.map((way) => ({ id, way })));
-  await blank(page);
-  const seen: [number, number][][] = await page.evaluate(
-    async ([module, walkers]) =>
-      (await import(/* @vite-ignore */ module as string)).undersides(walkers),
-    [PAGE, some.map(({ id, way }) => walker({ id }, way, 1, 0))] as const,
-  );
-  expect(seen).toHaveLength(some.length);
-  const data: Record<string, Record<string, [number, number][]>> = {};
-  some.forEach(({ id, way }, i) => {
-    if (seen[i].length) (data[id] ??= {})[way] = seen[i];
-  });
-  writeFileSync(
-    DATA,
-    `// Measured by scripts/ground-line. Don't edit.
-import type { Undersides } from "./on-ground";
-export const UNDERSIDES: Undersides = JSON.parse(
-  '${JSON.stringify(data)}',
-);
-`,
-  );
-});

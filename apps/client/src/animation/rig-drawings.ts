@@ -143,9 +143,9 @@ const PRINT_BOX = "-200 -200 600 600";
 /**
  * A short fingerprint of everything a look's textures draw: a change to any
  * of its drawings changes it. cyrb53 (a 53-bit string hash) as 14 hex
- * digits, the same in Node and the browser.
+ * digits, the same in Node and the browser. `only` one part's, if asked.
  */
-export function lookFingerprint(look: RigLook): string {
+export function lookFingerprint(look: RigLook, only?: Part): string {
   let h1 = 0xdeadbeef,
     h2 = 0x41c6ce57;
   const add = (text: string) => {
@@ -156,6 +156,7 @@ export function lookFingerprint(look: RigLook): string {
     }
   };
   for (const { dir, part, draw } of lookDrawings(look)) {
+    if (only && part !== only) continue;
     add(`${dir}/${part}\0`);
     for (const d of draw)
       add(roundedNumbers(canonicalIds(withoutLumeCut(d(PRINT_BOX)))) + "\0");

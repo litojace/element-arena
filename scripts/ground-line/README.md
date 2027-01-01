@@ -9,7 +9,7 @@ export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
 run="npx playwright test --config scripts/ground-line/playwright.config.ts --trace off"
 OUT=ground-line $run -g heights          # the 18's own looks (SKINS=1: every skin, 25 min)
 OUT=ground-line $run pets                # every pet look, which the story's friends wear
-$run -g undersides                       # writes animation/tail-undersides.data.ts
+$run undersides                          # writes animation/tail-undersides.data.ts and tail-undersides.inputs.json
 OUT=ground-line LOOKS=cindrake,voltkit~voltkit-stormcrown WAYS=left,up AT=1.2,2.5 $run -g stills
 ```
 

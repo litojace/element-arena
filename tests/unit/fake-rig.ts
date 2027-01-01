@@ -63,6 +63,7 @@ function fakeObject(calls?: Drawn[]) {
         calls?.push([name, args, own.depth as number]);
         if (name === "setPosition") [own.x, own.y] = args;
         if (name === "setRotation") own.rotation = args[0];
+        if (name === "setAngle") own.rotation = (args[0] * Math.PI) / 180;
         if (name === "setAlpha") own.alpha = args[0];
         if (name === "setDepth") own.depth = args[0];
         if (name === "setVisible") own.visible = args[0];

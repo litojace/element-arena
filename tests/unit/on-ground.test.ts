@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
-import { FAR_SOLE, SOLES } from "../../apps/client/src/animation/on-ground";
+import { skinSuffix } from "../../apps/client/src/animation/assets";
+import {
+  FAR_SOLE,
+  SOLES,
+  undersideOf,
+} from "../../apps/client/src/animation/on-ground";
+import { rigLooks } from "../../apps/client/src/animation/rig-drawings";
 import { UNDERSIDES } from "../../apps/client/src/animation/tail-undersides.data";
+import type { SkinLook } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { fakeRig } from "./fake-rig";
 
@@ -31,19 +38,43 @@ type Way = keyof typeof WAYS;
 const ON_FOOT = (Object.keys(CHARACTERS) as CharacterId[]).filter(
   (id) => !FLOATS.includes(id),
 );
-const TAILS = ON_FOOT.flatMap((id) =>
+/** One who stands there: a champion in a look, seen some way. */
+interface Seen {
+  id: CharacterId;
+  skin?: SkinLook;
+  way: Way;
+}
+const pointsOf = ({ id, skin, way }: Seen) =>
+  undersideOf(id, skinSuffix(id, skin), way);
+const hasTail = (seen: Seen) => pointsOf(seen).length > 0;
+const everyWay = (id: CharacterId, skin?: SkinLook) =>
   (Object.keys(WAYS) as Way[])
-    .filter((way) => UNDERSIDES[id]?.[way === "right" ? "left" : way])
-    .map((way) => [id, way] as const),
-);
+    .map((way): Seen => ({ id, skin, way }))
+    .filter(hasTail);
+const TAILS = ON_FOOT.flatMap((id) => everyWay(id));
+/** Every skin whose tail isn't its champion's own. */
+const SKIN_TAILS = rigLooks()
+  .filter(
+    ({ id, key, look }) => look && ON_FOOT.includes(id) && UNDERSIDES[key],
+  )
+  .map(({ id, key, look }) => [key, everyWay(id, look!)] as const)
+  .filter(([, seen]) => seen.length);
+const named = (seen: Seen[]) =>
+  seen.map((one) => [one.id, one.way, one] as const);
 
 /** How far under the near sole's line (+) or over it the tail reaches, frame
- *  by frame, standing for 5 s or walking for 3. */
-function tailHeights(id: CharacterId, way: Way, walks: boolean) {
-  const { rig } = fakeRig(id),
+ *  by frame for `seconds`. */
+function tailHeights(
+  seen: Seen,
+  does: Partial<AnimationPose> & { walks?: boolean; lift?: number } = {},
+  seconds = does.walks ? 3 : 5,
+) {
+  const { id, skin, way } = seen,
+    { walks, lift = 0, ...posed } = does,
+    { rig } = fakeRig(id, skin),
     { root, images } = rig as any,
     tail = images.get("tail"),
-    points = UNDERSIDES[id]![way === "right" ? "left" : way]!,
+    points = pointsOf(seen),
     mirror = way === "right" ? -1 : 1,
     pose: AnimationPose = {
       hp: 100,
@@ -51,16 +82,18 @@ function tailHeights(id: CharacterId, way: Way, walks: boolean) {
       angle: WAYS[way],
       dash: false,
       jump: false,
+      skin,
+      ...posed,
     },
     heights: number[] = [];
   let x = 0,
     y = 0;
-  for (let f = 1; f <= (walks ? 180 : 300); f++) {
+  for (let f = 1; f <= seconds * 60; f++) {
     if (walks) {
       x += Math.cos(pose.angle);
       y += Math.sin(pose.angle);
     }
-    rig.render(pose, x, y, 5000 + (f * 1000) / 60, 1, false);
+    rig.render(pose, x, y, 5000 + (f * 1000) / 60, 1, false, y + lift);
     const c = Math.cos(tail.rotation),
       s = Math.sin(tail.rotation),
       rc = Math.cos(root.rotation),
@@ -78,16 +111,40 @@ function tailHeights(id: CharacterId, way: Way, walks: boolean) {
 }
 
 describe("a tail and the ground", () => {
-  it.each(TAILS)("%s, %s: never under its feet", (id, way) => {
+  it.each(named(TAILS))("%s, %s: never under its feet", (_id, _way, seen) => {
     for (const walks of [false, true])
-      expect(Math.max(...tailHeights(id, way, walks))).toBeLessThan(0);
+      expect(Math.max(...tailHeights(seen, { walks }))).toBeLessThan(0);
+  });
+
+  it.each(SKIN_TAILS)("%s: never under its feet", (_key, all) => {
+    for (const seen of all)
+      expect(Math.max(...tailHeights(seen, {}, 2.2)), seen.way).toBeLessThan(0);
+  });
+
+  it.each(named(TAILS))("%s, %s: on the ground as it leans", (_i, _w, seen) => {
+    for (const lean of [-0.12, 0.12])
+      expect(Math.max(...tailHeights(seen, { lean }, 2.2))).toBeLessThan(0);
+  });
+
+  it("Mystowl's, from behind, is never under the feet it hovers on", () => {
+    const seen: Seen = { id: "mystowl", way: "up" };
+    expect(Math.max(...tailHeights(seen, { landed: true }))).toBeLessThan(0);
+  });
+
+  it("is not pulled to the ground in the air, nor by one who sits", () => {
+    const seen: Seen = { id: "pyranda", way: "left" };
+    const turn = (does: Parameters<typeof tailHeights>[1]) =>
+      Math.min(...tailHeights(seen, does, 2.2));
+    // Standing it lies there; let go, it sways up from it.
+    expect(turn({})).toBeGreaterThan(-FAR_SOLE);
+    expect(turn({ jump: true, lift: 60 })).toBeLessThan(-FAR_SOLE);
   });
 
   it.each(["cindrake", "voltkit", "pyranda", "coilemur"] as const)(
     "%s's lies between its two soles from the side",
     (id) => {
       for (const way of ["left", "right"] as const)
-        for (const height of tailHeights(id, way, false)) {
+        for (const height of tailHeights({ id, way })) {
           expect(height).toBeLessThan(0);
           expect(height).toBeGreaterThan(-FAR_SOLE);
         }

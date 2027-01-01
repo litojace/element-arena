@@ -5,7 +5,7 @@
 import type { FighterRig } from "../../apps/client/src/animation/rig";
 import type Phaser from "phaser";
 
-type Point = readonly [x: number, y: number];
+export type Point = readonly [x: number, y: number];
 /** What is at least this opaque counts as drawn. */
 const DRAWN = 128;
 const outlines = new Map<string, Point[]>();
@@ -38,7 +38,7 @@ export function outlineOfPicture(
   canvas.width = width;
   canvas.height = height;
   const g = canvas.getContext("2d", { willReadFrequently: true })!;
-  g.drawImage(picture, 0, 0);
+  g.drawImage(picture, 0, 0, width, height);
   const { data } = g.getImageData(0, 0, width, height);
   const ends: Point[] = [];
   for (let x = 0; x < width; x++) {
@@ -109,30 +109,4 @@ export function standing(rig: FighterRig, y: number): Standing {
       .map((part) => names[part])
       .join(" "),
   };
-}
-
-/** How far a tail is turned by what moves it, at most (radians). */
-const TURNS = 0.7;
-/** The points of a tail's outline that can be its lowest, from its joint, rig
- *  units, as seen. */
-export function underside(rig: FighterRig): [number, number][] {
-  const image = (rig as any).images.get("tail") as Phaser.GameObjects.Image,
-    unit = image.scaleX,
-    points = outlineOf(image).map(([x, y]): [number, number] => {
-      const across =
-        (image.flipX ? image.frame.width - x : x) - image.displayOriginX;
-      return [
-        +(across * unit).toFixed(1),
-        +((y - image.displayOriginY) * unit).toFixed(1),
-      ];
-    });
-  const low: [number, number][] = [];
-  for (let a = -TURNS; a <= TURNS; a += 0.02) {
-    const height = ([x, y]: Point) => x * Math.sin(a) + y * Math.cos(a),
-      most = Math.max(...points.map(height));
-    // What is there already is near enough.
-    if (low.some((p) => height(p) > most - 0.1)) continue;
-    low.push(points.find((p) => height(p) === most)!);
-  }
-  return low;
 }

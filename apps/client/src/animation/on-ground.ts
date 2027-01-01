@@ -9,12 +9,19 @@ import type { Facing } from "./controller";
 import { UNDERSIDES } from "./tail-undersides.data";
 
 type Point = readonly [x: number, y: number];
-/** Look → view → the points of its tail's outline that can be its lowest, rig
- *  units from its joint, as seen; the right view is the left one's mirror. */
-export type Undersides = Record<
-  string,
-  Partial<Record<Facing, readonly Point[]>>
->;
+/** A view a tail is measured in: the right one is the left one's mirror. */
+export type UndersideView = Exclude<Facing, "right">;
+type Views = Partial<Record<UndersideView, readonly Point[]>>;
+/** Look (a champion, and its textures' skin suffix) → view → the points of
+ *  its tail's outline that can be its lowest, rig units from its joint, as
+ *  seen; none where it has no tail. A skin has only the views its tail is
+ *  another one in than its champion's own. */
+export type Undersides = Record<string, Views>;
+/** The underside of a look's tail as it faces. */
+export function undersideOf(id: CharacterId, suffix: string, dir: Facing) {
+  const view = dir === "right" ? "left" : dir;
+  return UNDERSIDES[id + suffix]?.[view] ?? UNDERSIDES[id]?.[view] ?? [];
+}
 
 /** Where the soles are under a standing body's middle (rig units). */
 export const SOLES = 23.5;
@@ -51,6 +58,8 @@ const COMES_DOWN = {
 /** A body's place over its floor. */
 export interface Stance {
   id: CharacterId;
+  /** Its textures' skin suffix. */
+  suffix: string;
   dir: Facing;
   /** Where the floor is under its middle, in its own units, and its turn. */
   floor: number;
@@ -98,11 +107,17 @@ function reach(
   return by;
 }
 
+/** How high it jumps (rig units) to have let go of the ground. */
+const LETS_GO = 6;
+/** How much the ground still counts for one `lifted` off it (rig units). */
+export const groundHolds = (lifted: number) =>
+  Math.max(0, 1 - lifted / LETS_GO);
+
 /** Sets a tail on the floor, or keeps it from going under. */
 export function layTail(tail: Picture, stance: Stance) {
-  const { id, dir, floor, turn, stands } = stance,
-    points = UNDERSIDES[id]?.[dir === "right" ? "left" : dir];
-  if (!points || !stands) return;
+  const { id, suffix, dir, floor, turn, stands } = stance,
+    points = undersideOf(id, suffix, dir);
+  if (!points.length || !stands) return;
   // The right view is the left one turned over, and so is each turn in it.
   const way = dir === "right" ? -1 : 1,
     line = floor - TAIL_LINE[dir],

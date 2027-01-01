@@ -1,6 +1,6 @@
 import { watchRigs } from "../walk-clip/feet";
 import { openLab, type Walker } from "../walk-clip/lab";
-import { standing, underside, type Standing } from "./outline";
+import { standing, type Standing } from "./outline";
 
 /** What each of `walkers` has on the ground, frame by frame for `frames`. */
 export async function onGround(walkers: Walker[], frames: number) {
@@ -19,20 +19,5 @@ export async function onGround(walkers: Walker[], frames: number) {
     numbers: true,
   });
   lab.numbers(frames);
-  return [...seen.values()];
-}
-
-/** The underside of each of `walkers`' tails. */
-export async function undersides(walkers: Walker[]) {
-  const seen = new Map<object, [number, number][]>();
-  watchRigs((rig) => seen.set(rig, underside(rig)));
-  const lab = await openLab(walkers, {
-    cell: { width: 20, height: 20 },
-    across: 9,
-    scale: 1,
-    fps: 60,
-    numbers: true,
-  });
-  lab.numbers(1);
   return [...seen.values()];
 }
