@@ -154,7 +154,13 @@ export function fakeScene({
     },
     add: deep({ graphics, image }),
     cameras: {
-      main: { width: 1280, height: 720, zoom: 1, shake: () => undefined },
+      main: {
+        width: 1280,
+        height: 720,
+        zoom: 1,
+        midPoint: { x: 640, y: 360 },
+        shake: () => undefined,
+      },
     },
     tweens: {
       addCounter: (cfg: Counter) => {

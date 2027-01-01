@@ -56,9 +56,15 @@ export function lit(kit: Required<FxKit>): Required<FxKit> {
           light.source,
           c,
           (lamp) =>
-            flash(lamp, light.cast, shot, a.radius, way, () =>
+            flash(
+              lamp,
+              light.cast,
+              shot,
+              a.radius,
+              way,
               // What runs out stays where it began; the rest goes with its caster.
-              light.cast?.runs ? { x, y } : (at?.() ?? { x, y }),
+              () => (light.cast?.runs ? { x, y } : (at?.() ?? { x, y })),
+              true,
             ),
           at?.id,
         );
