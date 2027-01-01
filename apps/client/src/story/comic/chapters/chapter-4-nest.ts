@@ -86,10 +86,6 @@ export const CHAPTER_4_NEST: Comic = {
           backdrop: "heights-bridge-first-light",
           width: 1,
           ms: 4000,
-          cues: [
-            { at: 100, cue: "breeze", volume: 0.5 },
-            { at: 500, cue: "giggle" },
-          ],
           camera: {
             from: { x: -26, y: -8, zoom: 1.56 },
             to: { x: -28, y: -10, zoom: 1.66 },
@@ -147,8 +143,6 @@ export const CHAPTER_4_NEST: Comic = {
           ms: 7000,
           cues: [
             { at: 600, cue: "mm", volume: 0.5 },
-            // Your foot, on the first step.
-            { at: 1400, cue: "hop", volume: 0.35 },
             { at: 2300, cue: "greatSnore" },
           ],
           camera: {
@@ -248,7 +242,6 @@ export const CHAPTER_4_NEST: Comic = {
           backdrop: "heights-nest",
           width: 1,
           ms: 4600,
-          cues: [{ at: 300, cue: "greatSnore", volume: 0.3 }],
           camera: {
             from: { x: 0, y: 13, zoom: 1.7 },
             to: { x: 0, y: 17, zoom: 1.9 },
@@ -278,7 +271,6 @@ export const CHAPTER_4_NEST: Comic = {
           backdrop: "heights-nest",
           width: 1,
           ms: 4000,
-          cues: [{ at: 600, cue: "greatSnore", volume: 0.35 }],
           camera: {
             from: OVER_ITS_SHOULDER,
             to: OVER_ITS_SHOULDER,

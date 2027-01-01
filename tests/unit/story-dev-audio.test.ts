@@ -24,9 +24,6 @@ describe("story-dev", () => {
       prepareSounds: async () => {},
       releaseSounds() {},
       beds: { play() {}, level() {} },
-      prepare() {},
-      cueSong: () => true,
-      endSong() {},
     };
     await openStoryComic("ch1.opening", audio);
     expect(openComic).toHaveBeenCalledTimes(1);

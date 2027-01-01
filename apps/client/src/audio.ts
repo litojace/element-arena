@@ -30,7 +30,6 @@ import {
   turnSong,
   type SongPlace,
 } from "./music/song-turns";
-import { cueSong, type CuedSong } from "./music/song-cue";
 import {
   CUE_SOUNDS,
   SoundLibrary,
@@ -157,7 +156,7 @@ export class AudioManager {
   private musicBus?: GainNode;
   /**
    * The scene's song on its way to the music bus: held down under a story
-   * comic (holdMusic) while a song the comic cues plays on the bus itself.
+   * comic, which has no music (holdMusic).
    */
   private sceneBus?: GainNode;
   private scoreBus?: GainNode;
@@ -362,8 +361,7 @@ export class AudioManager {
   /**
    * Fade the scene's song out under a screen that plays without it (a
    * story comic, docs/story/04-systems.md), over about a second, and back
-   * in when it closes. Only the scene's bus: a song the screen cues
-   * (cueSong) plays on the music bus, the slider's level kept for both.
+   * in when it closes. Only the scene's bus: the slider's level is kept.
    */
   holdMusic(held: boolean) {
     if (this.musicHeld === held) return;
@@ -374,33 +372,6 @@ export class AudioManager {
         this.context.currentTime,
         0.3,
       );
-  }
-  /** The song a screen cued over the held scene song (music/song-cue.ts). */
-  private cued?: CuedSong;
-  /**
-   * Play a decoded recording from `from` seconds into it, `volume` of its
-   * level in the mix, over the held scene song (a story comic's KRUMP).
-   * Only one already decoded: nothing is fetched or decoded here, so it
-   * starts on time or not at all (false).
-   */
-  cueSong(theme: MusicTheme, from: number, volume: number) {
-    const ctx = this.context,
-      buffer = this.tracks.ready(theme);
-    if (!ctx || !this.musicBus || !buffer || this.music <= 0) return false;
-    this.cued?.end(0.05);
-    this.cued = cueSong(
-      ctx,
-      this.musicBus,
-      buffer,
-      from,
-      MUSIC_TRACKS[theme].gain * volume,
-    );
-    return true;
-  }
-  /** The cued song fades out (music/song-cue.ts, SONG_FALL_S). */
-  endSong() {
-    this.cued?.end();
-    this.cued = undefined;
   }
   /** Out of a scene, or onto a new context: nothing of it goes on. */
   private quietScene() {
@@ -606,7 +577,6 @@ export class AudioManager {
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.mix = undefined;
-    this.cued = undefined;
     this.recording = undefined;
     this.noise = undefined;
     this.sfxVoices = 0;

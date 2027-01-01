@@ -23,14 +23,14 @@ ICE = "x-IceShatters_0/IceShatters"
 save("story-lap", fade(highpass(load("wave_02_cc0-11505__transitking__wavesound.flac", 0.1, 2.7), 220), 0.35, 0.9))
 save("story-wave", fade(highpass(load("wave_02_cc0-18363__jasinski__alkaibeach.flac"), 120), 0.5, 0.7))
 save("story-trickle", fade(highpass(load(f"{SFX2}_loop_water_03.ogg", 2.0, 4.0), 250), 0.3, 0.7))
-# One drop off a roof boat: a drop's note is the bubble it traps, so this is
-# a small bubble run fast, with a little of the pool answering.
+# One drop into water.
+save("story-drip", fade(load("x-tinysized/sfx-cc0/water-drop-01.wav", 0.0, 0.35), 0.0, 0.1))
+# Drops off wet glass: a drop's note is the bubble it traps, so each is a
+# small bubble run fast, with a little of the pool answering, over a glass tick.
 bubble = load("pop8.ogg")
 def drop(factor):
     y = fade(speed(bubble, factor), 0.0, 0.015)
     return mix((y, 0.0, 1.0), (speed(y, 1.12), 0.075, 0.22), (y, 0.15, 0.08))
-save("story-drip", drop(1.7))
-# Drops off wet glass: the same drop, higher and quicker, over a glass tick.
 tick = fade(load(f"{SFX2}_glass_04.ogg"), 0.0, 0.1)
 save("story-glass-drip", mix(
     (drop(2.3), 0.0, 1.0), (tick, 0.0, 0.12),
@@ -58,8 +58,6 @@ save("story-great-splash", mix(
 # Wet feet on planks, four steps.
 steps = [fade(load(f"{SFX2}_footstep_wet_0{n}.ogg"), 0.0, 0.05) for n in (3, 2, 3, 1)]
 save("story-wet-steps", mix(*[(y, i * 0.27, g) for i, (y, g) in enumerate(zip(steps, (1, 0.9, 0.95, 1)))]))
-# A gull, once.
-save("story-gull", fade(highpass(load("Seagull%20Ambient%202.wav", 0.0, 1.2), 600), 0.05, 0.25))
 # Planks creaking under a boat.
 save("story-creak", fade(highpass(load("tree_creak.flac", 0.42, 2.0), 160), 0.03, 0.4))
 # Reeds, brushed by the wind.

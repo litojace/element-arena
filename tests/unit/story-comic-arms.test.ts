@@ -107,15 +107,15 @@ describe("a mallet brought down", () => {
     ).toBeGreaterThan(1750);
   });
 
-  it("sounds, and dents what it strikes, on the beat in every comic", () => {
+  it("dents what it strikes on the beat in every comic, and sounds there or not at all", () => {
     const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
     const pounded = panels.filter((p) => p.actors.some((a) => a.pounds));
     expect(pounded.length).toBeGreaterThan(0);
     for (const panel of pounded) {
       const hits = panel.actors.flatMap((a) => a.pounds ?? []);
-      expect(
-        panel.cues?.filter((c) => c.cue === "pound").map((c) => c.at),
-      ).toEqual(hits);
+      // (One sound a panel: a strike under words may go unheard.)
+      const heard = (panel.cues ?? []).filter((c) => c.cue === "pound");
+      if (heard.length) expect(heard.map((c) => c.at)).toEqual(hits);
       const dents = (panel.props ?? []).flatMap((p) =>
         "struck" in p && p.struck ? [p.struck.at] : [],
       );
