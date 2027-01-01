@@ -8,7 +8,10 @@ import {
   settle,
   exposeBattleGame,
 } from "./helpers";
-import { surroundStrips } from "../../apps/client/src/court-frame";
+import {
+  SURROUND_DENSITY,
+  surroundStrips,
+} from "../../apps/client/src/court-frame";
 
 // Every PvP court, each visited in one page: switching courts is part of what
 // these tests check (a court's cached strips hide when another shows).
@@ -87,7 +90,7 @@ for (const size of [
             }),
           )
           .toBeGreaterThan(990);
-        const geometry = await page.evaluate(() => {
+        const geometry = await page.evaluate((soft) => {
           const s = (window as any).__edgeGame.scene.getScene("arena"),
             c = s.cameras.main;
           const v = c.worldView,
@@ -95,7 +98,10 @@ for (const size of [
             // picture's frame is the surround's extent.
             around = [...s.courtSurrounds]
               .filter(([, list]: any) => list.every((i: any) => i.visible))
-              .map(([, list]: any) => list);
+              // Not the crisp ones beside the court, which show it finer.
+              .map(([, list]: any) =>
+                list.filter((i: any) => i.scaleX === soft),
+              );
           return {
             bottom: v.bottom,
             aprons: [...s.courtAprons]
@@ -113,7 +119,7 @@ for (const size of [
               },
             })),
           };
-        });
+        }, 1 / SURROUND_DENSITY);
         // The camera may look past the apron as far as a raid's (RAID_OVERSCROLL),
         // over the court's painted surround.
         expect(geometry.bottom).toBeLessThanOrEqual(996.1 + 120);
