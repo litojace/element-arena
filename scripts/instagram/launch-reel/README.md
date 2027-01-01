@@ -71,17 +71,7 @@ film is shot again on it, in two cuts, and the owner approves both:
   `claude/reel-app-store-launch`: keep the branch. From the repo's root:
   `git show 8338c9f29:docs/tiktok/review-launch-reel/recipe.patch | git apply --exclude='*README.md'`.
 
-**Both cuts get new music, not made by AI** (owner, 31 Dec: "Reel sau này
-dùng nhạc riêng không phải AI đi", "Nhưng m phải cố gắng làm nhạc cho thật
-hay"), so not the match song here, nor any of the game's songs. It is a tune in
-the public domain played by recorded instruments, or a recording by people
-whose license allows it, noted beside the film. The owner chooses from two or
-three versions under the film before anything else is finished
-(docs/instagram.md on main, "New Reels carry music of their own"). `song.ts`
-then holds the new tune's tempo and where its band comes in, and the cuts
-below move to its beats.
-
-The shots as they are now (`plan.ts`, `hits.ts`), on the match song's beats:
+The shots (`plan.ts`, `hits.ts`), on the song's beats:
 
 | Seconds      | Shot     | Its sign, and what lands                                           |
 | ------------ | -------- | ------------------------------------------------------------------ |
