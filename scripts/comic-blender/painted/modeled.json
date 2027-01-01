@@ -64,11 +64,12 @@
     ]
   },
   "hearthhollow": {
-    "inputs": "f843bc7647dc0ab7fb4eaa2aeb90251f3751d300a9b42432ea457549ec31a773",
+    "inputs": "b4177ebc46313e32794cd26519200dc25e56b8baf4775a8b8a08a4753ceb25ee",
     "scripts": [
       "scripts/comic-blender/hearthhollow/__init__.py",
       "scripts/comic-blender/hearthhollow/air.py",
       "scripts/comic-blender/hearthhollow/caught.py",
+      "scripts/comic-blender/hearthhollow/coals.py",
       "scripts/comic-blender/hearthhollow/far.py",
       "scripts/comic-blender/hearthhollow/festival.py",
       "scripts/comic-blender/hearthhollow/grove.py",
