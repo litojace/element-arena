@@ -13,6 +13,7 @@ import type { Locale } from "../../apps/client/src/i18n/all";
 import { motionEnds } from "../../apps/client/src/story/comic/comic-timing";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -176,8 +177,9 @@ export const shownPanels = (page: Page) =>
   page.locator(".story-comic .sc-page.is-current .sc-panel.is-shown");
 
 /**
- * One step on: `act` again until the panel shown changes (a first tap on
- * a panel still playing only finishes its motion).
+ * One step on: `act` again until the panel shown changes (a first press on
+ * a panel still playing only finishes its motion, and one right after
+ * another counts for nothing).
  */
 export async function stepOnce(page: Page, act: () => Promise<unknown>) {
   // A comic fading out after its close counts as closed.
@@ -187,9 +189,10 @@ export async function stepOnce(page: Page, act: () => Promise<unknown>) {
       ? `${await comic.getAttribute("data-page")}/${await comic.getAttribute("data-shown")}`
       : "closed";
   const before = await where();
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     await act();
     if ((await where()) !== before) return;
+    await page.waitForTimeout(DOUBLE_TAP_MS);
   }
   throw new Error(`the comic didn't step on from ${before}`);
 }

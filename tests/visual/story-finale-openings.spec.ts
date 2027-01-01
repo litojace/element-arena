@@ -4,6 +4,7 @@ import { STAGE_OPENINGS } from "../../apps/client/src/story/openings/openings";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import { openStageRoom } from "./story-stage-open";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -74,7 +75,8 @@ for (const lang of ["es", "vi"] as Locale[])
           await expectNoFontFallback(page, name, { root: ".story-opening" });
           await expectMarksWhole(page, name);
           await snap(page, info, name);
-          await strip.locator(".so-line").click();
+          await page.waitForTimeout(DOUBLE_TAP_MS);
+          await strip.locator("[data-opening]").click();
         }
         await expect(strip).toHaveCount(0);
       }
