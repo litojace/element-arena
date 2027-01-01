@@ -136,7 +136,11 @@ export const championRig =
         drawn = true;
         ({ facing } = order);
         rig.root.setScale(order.mirrored ? -scale : scale, scale);
-        rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+        // Not come in yet: what would fly off it would fly off nobody
+        // (Wombolder's cheer sparkled over its hole before it leapt out).
+        const noSparks = frame.noSparks || alpha === 0;
+        const pose = poseFor(order, held, speed, { ...frame, noSparks });
+        rig.render(pose, x, y, now, alpha, false);
         if (lean) rig.root.rotation += (lean * Math.PI) / 180;
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
