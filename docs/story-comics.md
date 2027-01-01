@@ -288,8 +288,18 @@ draws each from a copy shrunk once to the size the figure stands at
 under half its size, and a small figure's outlines come out in steps
 (`tests/visual/story-comic-figures.spec.ts`).
 
-Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
-pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
+Every champion can `sit` (`animation/champion-sits.ts`): bottom, thigh and
+heel on the line its feet stood on, on legs drawn for sitting from its own
+standing ones (`animation/seated-leg-art.ts`), so every costume has them. The
+birds settle onto their toes, Shadopus among its arms, Glacelle on its curled
+tail. Auralynx floats a little over the ground on its own hanging legs,
+standing, moving and with `meditates` in its `sit`; a plain `sit` is flat on
+the ground like everybody's (owner, 31 Dec). A thing with `hugged` (`has`) lies between the two arms
+(`animation/hugging-arms.ts`). `headLean` turns a champion's head on its neck
+and leaves the body where it is: use it for one who looks up, looks down or is
+sorry. `tilt` turns all of it and lifts its feet or its seat off the floor
+(`tests/unit/story-comic-head-lean.test.ts`). `holds` changes a pose on the
+way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it, `bears` puts Cragmuff's forehead
 to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
@@ -592,8 +602,11 @@ They keep their still, breathe slowly, and move with the layer. A painted thing 
 
 ## Lying down, upside down, dropping in
 
-`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
-asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+`tilt` turns a figure about its own middle, in degrees clockwise: 90 lies on
+its side, 180 hangs upside down. One who leans as it stands, a villager asleep
+on its feet, takes `lean` instead: its feet stay flat on the floor and the rest
+of it leans over them (`cast/pet-stance.ts`, `leanOnFeet`). A turtle in the
+pose `sit` lets its shell down on the ground. A skin's
 effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
 turned figure's: its lowest point, and its height as it lies. Give one in
 the air or on a thing `noShadow`. A bubble points at an upside-down
