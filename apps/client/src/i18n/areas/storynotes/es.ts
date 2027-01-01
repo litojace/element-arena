@@ -6,6 +6,12 @@ const lines: Lines<typeof storynotes> = {
   "storynotes.button": "Tocar notas",
   "storynotes.close": "Guardar las notas",
   "storynotes.aria": "Las notas de los Guardianes",
+  "storynotes.hearers": "Te oye",
+  "storynotes.hearers.party": "Tu grupo",
+  "storynotes.hearers.plaza": "Toda la Plaza",
+  "storynotes.hearers.solo": "Sin grupo, solo te oyes tú. ¡Ideal para ensayar!",
+  "storynotes.setting": "Notas de otros jugadores",
+  "storynotes.setting.note": "Oye lo que otros tocan en la fuente de la Plaza",
   "storynotes.locked":
     "El {note} es de {name}. Gana la última etapa de su capítulo para tomarlo prestado.",
   "storynotes.locked.finale": "El {note} agudo espera al final de la historia.",

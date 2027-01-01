@@ -226,7 +226,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t7":
     "エコーがランタン広場の門をふさいでる。明るいマスに立とう。",
   "story.why.c3-t8": "猫が何十匹。影はひとつ。灯りを持って行こう。",
-  "story.encore.c3-t8": "Inkpurrの攻撃が60%強くなる。",
   "story.name.c3-t1": "ばあっ！",
   "story.name.c3-t2": "わたしはどれ？",
   "story.name.c3-t4": "かくれんぼ",

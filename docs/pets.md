@@ -980,7 +980,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     else a hop.
 - **Pets meet:** when your pet comes within 56 px of another pet, the two
   turn to each other with a heart. Each does this at most once every
-  25 s.
+  25 s, and only once both people have stood still for 0.4 s. Begun on
+  the way past, the hello ended a frame later as its person walked on, and
+  the 25 s were spent all the same.
 - **A catch:** your pet cheers when you land a fish.
 - **Photos:** the Photo Spot's caption names your pet with you ("Ann &
   Comet King at the Photo Spot").

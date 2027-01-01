@@ -1374,6 +1374,10 @@ const lines: Lines<typeof shop> = {
   "shop.founder.welcome": "Chào mừng Thành Viên Sáng Lập!",
   "shop.founder.thanks":
     "Cảm ơn bạn đã ủng hộ game từ sớm nha. Quà của bạn đây!",
+  // Buyers from before it gave 12,000 coins (iap/founder-gift.ts).
+  "shop.founder.gift": "Quà cảm ơn bạn nè!",
+  "shop.founder.giftLine":
+    "Gói Sáng Lập giờ có {total} xu. Hồi bạn mua mới có {before} xu, nên phần còn lại gửi bạn đây. Cảm ơn bạn đã ủng hộ game từ sớm nha!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.tab": "Nạp xu",
   "shop.license":

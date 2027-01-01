@@ -403,14 +403,26 @@ for (const size of SIZES.filter((s) => s.name !== "852x393-island"))
         )
         .toBe(true);
 
-      // Tap it: a trick and its name, and no card opens.
+      // Tap it: a trick and its name, and no card opens. (The view eases
+      // after a teleport, and a click that misses the pet walks you there:
+      // aim once it holds still.)
       const card = page.locator("#pz-card");
-      await expect(async () => {
-        const at = await page.evaluate(() => {
+      const aim = () =>
+        page.evaluate(() => {
           const p = (window as any).__plaza,
             pet = p.P.pet;
-          return p.worldClient(pet.x, pet.y - 18);
+          return p.worldClient(pet.x, pet.y - 18) as { x: number; y: number };
         });
+      let at = await aim();
+      await expect
+        .poll(async () => {
+          const was = at;
+          at = await aim();
+          return Math.hypot(at.x - was.x, at.y - was.y) < 1;
+        })
+        .toBe(true);
+      await expect(async () => {
+        at = await aim();
         if (size.phone) await page.touchscreen.tap(at.x, at.y);
         else await page.mouse.click(at.x, at.y);
         expect(
@@ -446,6 +458,10 @@ for (const size of SIZES.filter((s) => s.name !== "852x393-island"))
         const w = window as any,
           me = w.__plazaWorld.bodyOf("local");
         w.__plaza.P.pet.trickT = 0.01;
+        // At heel: you have stood here for seconds, and a pet off on an
+        // errand of its own (pet-roam.ts) says hello once it is back, up to
+        // 15 s later.
+        w.__plaza.P.pet.roam.reset();
         w.__plazaWorld.join("other", "acct-other", {
           name: "Rin",
           title: null,

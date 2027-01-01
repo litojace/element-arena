@@ -127,6 +127,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.sign.orbBall": "오브볼",
   "plaza.sign.plazaCup": "광장컵",
   "plaza.sign.dash": "대시",
+  "plaza.party.moved": "파티는 여기 있어요! 같은 광장으로 옮겨 왔어요.",
   "plaza.aria": "광장",
   "plaza.busy": "광장이 붐벼요. 잠시 후 다시 와 주세요.",
   "plaza.clock.title": "낮과 밤 미리 보기",
