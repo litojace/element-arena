@@ -462,6 +462,8 @@ Choosing them:
   their near arm talks facing `down`, `gaze` to the other one: side on, the
   free paw is hidden. Say `paw: "left"` there, so that the body leans along. (A paw
   that is full of its own thing, as Astrabun's, is found by itself.)
+  An arm that hugs a costume's thing (a pie, a cake) stays round it, and the
+  other one acts.
 - **A head turns behind shut eyes.** Who acts shuts them for every turn of its
   panel by itself (`acting/turn-lids.ts`), and a change of face or gaze near
   the turn goes into that same blink: nothing to write.
