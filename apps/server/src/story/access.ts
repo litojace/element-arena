@@ -6,10 +6,13 @@
  * - Before that, an admin account (the database's own word, `isAdmin`), to
  *   try the story before players do: every chapter the server has. The
  *   constant STORY_OPEN_TO_ADMINS (config.ts) turns that off.
+ * - Before that too, the accounts a server setting names, none unless it is
+ *   set (early-accounts.ts): the same early story, and nothing else an admin
+ *   has.
  *
- * Anyone else is answered as if the story weren't there. What an admin wins
- * early is saved and paid as anyone's: on opening day those stages are
- * won, and pay nothing again.
+ * Anyone else is answered as if the story weren't there. What is won early
+ * is saved and paid as anyone's: on opening day those stages are won, and
+ * pay nothing again.
  */
 import type { Account } from "../../../../packages/shared/src/accounts.js";
 import type { StoryRelease } from "../../../../packages/shared/src/story/releases.js";
@@ -42,23 +45,25 @@ export function storyDoor(config: StoryConfig): StoryDoor {
   const everyone: StoryAccess | undefined = config.enabled
     ? { releases: config.releases, early: false }
     : undefined;
-  const admins: StoryAccess | undefined = config.openToAdmins
-    ? {
-        releases: config.catalog.map((chapter) => ({
-          ...config.releases.find((r) => r.chapter === chapter.id),
-          chapter: chapter.id,
-          released: true,
-        })),
-        early: true,
-      }
-    : undefined;
+  const early: StoryAccess | undefined =
+    config.openToAdmins || config.earlyAccounts.size
+      ? {
+          releases: config.catalog.map((chapter) => ({
+            ...config.releases.find((r) => r.chapter === chapter.id),
+            chapter: chapter.id,
+            released: true,
+          })),
+          early: true,
+        }
+      : undefined;
+  const isEarly = ({ id, isAdmin, guest, suspended }: StoryPlayer) =>
+    !guest &&
+    !suspended &&
+    ((config.openToAdmins && isAdmin) || config.earlyAccounts.has(id));
   return {
-    open: !!(everyone ?? admins),
+    open: !!(everyone ?? early),
     openToAll: !!everyone,
-    forPlayer: (player) =>
-      admins && player?.isAdmin && !player.guest && !player.suspended
-        ? admins
-        : everyone,
-    forStage: (early) => (early ? admins : everyone),
+    forPlayer: (player) => (player && isEarly(player) ? early : everyone),
+    forStage: (wonEarly) => (wonEarly ? early : everyone),
   };
 }

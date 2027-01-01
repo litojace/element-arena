@@ -8,10 +8,11 @@ production, and no chapter is released.
 
 ## The switches
 
-| Switch                                        | Where                               | On production |
-| --------------------------------------------- | ----------------------------------- | ------------- |
-| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off  |
-| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty         |
+| Switch                                        | Where                               | On production   |
+| --------------------------------------------- | ----------------------------------- | --------------- |
+| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off    |
+| `STORY_EARLY_ACCOUNTS`, read once at start    | the game server's environment       | not set: nobody |
+| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty           |
 
 Off, `GET /api/story` answers 404 like an unknown endpoint, before it
 looks at the login, and no stage starts or is saved. Turning it on in
@@ -30,6 +31,15 @@ calls an admin (`isAdmin`) gets all of it while the switches above are off:
 every chapter in the catalog, released or not. Who gets which chapters is
 decided in one place, `apps/server/src/story/access.ts`, and
 `STORY_OPEN_TO_ADMINS` (`config.ts`) turns it off.
+
+**Named accounts.** `STORY_EARLY_ACCOUNTS` on the game server lists account
+ids, with commas or spaces between them, that get that same early story
+(`early-accounts.ts`). It gives nothing else: the admin routes refuse them
+like any player. Empty, as it is unless the owner sets it, it lets nobody in.
+An email, a name or anything that isn't an id lets nobody in either; the
+server's log says at the start how many accounts it read and how many
+entries it didn't understand, never which. What it is for, and when it is
+emptied again: [story-opening.md](story-opening.md), "The order of the day".
 
 - **Everyone else** (a guest, a player, a suspended account, no login, a bad
   one, or one that can't be checked just then) gets the same 404 as before,
