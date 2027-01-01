@@ -257,10 +257,6 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
-  /** Upside down on its head, it rocks on it from `at` ms on (0: at once):
-   *  `by` degrees to each side at first, and less each time, `times` there
-   *  and back, `every` ms each. */
-  rocks?: { at?: number; by: number; every: number; times: number };
   /** Its picture left for right: what it holds is in its other hand. Champions. */
   mirrored?: boolean;
   /** Sunglasses it wears: champions and pets. */
@@ -313,13 +309,9 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
-  /** Its tail is held by something, and doesn't sway: this many degrees over
-   *  where it rests. Champions. */
-  tailHeld?: number;
-  /** Its tail is a magnet, and pulls from `at` to `until` (ms), or `holds` what
-   *  hangs on it all page long: it glows, less while it only holds
+  /** Its tail is a magnet, and at work from `at` to `until` (ms): it glows
    *  (Coilemur; animation/tail-charge.ts). */
-  charged?: { at: number; until: number } | "holds";
+  charged?: { at: number; until: number };
   /** Its head bowed, brow first: degrees, side on. A villager's only. */
   nod?: number;
   /**
@@ -711,9 +703,8 @@ export interface MovingWater extends PictureTiming {
 export interface ComicPuff {
   /** `spray`: water off heels that skid (wet-spray.ts); its `blow` under 0
    *  for a skid to the left. `charge`: a magnet's light behind who pulls, for
-   *  the pictures of Low graphics, whose tails don't glow (`charged`).
-   *  `hold`: that of one who only holds, weaker and all page long. */
-  of: "steam" | "dust" | "spray" | "charge" | "hold";
+   *  the pictures of Low graphics, whose tails don't glow (`charged`). */
+  of: "steam" | "dust" | "spray" | "charge";
   /** Its middle, percent of the panel's width; its foot, of its height. */
   x: number;
   bottom: number;

@@ -404,27 +404,22 @@ export const CHAPTER_7_OPENING: Comic = {
           },
           actors: [
             {
+              who: "voltkit",
+              pose: "idle",
+              mood: "dizzy",
+              tilt: 168,
+              noShadow: "hanging",
+              spot: { x: 49, bottom: 6, height: 50 },
+            },
+            {
               who: "coilemur",
               pose: "idle",
               facing: "left",
               mood: "focus",
-              charged: "holds",
-              tailHeld: 8,
-              spot: { x: 24, bottom: 5, height: 62 },
-            },
-            {
-              // (Over Coilemur: its tail's orb sits on the magnet's tip.)
-              who: "voltkit",
-              pose: "idle",
-              mood: "dizzy",
-              tilt: 149,
-              tailHeld: 0,
-              rocks: { by: 1.2, every: 1100, times: 3 },
-              spot: { x: 50.2, bottom: 5, height: 53 },
+              noShadow: "cut off",
+              spot: { x: 17, bottom: -14, height: 84 },
             },
           ],
-          // The magnet's light on Low graphics, whose tails don't glow.
-          puffs: [{ of: "hold", x: 33, bottom: 4, size: 38, at: 0, ms: 0 }],
           bubbles: [
             {
               who: "voltkit",
@@ -453,13 +448,9 @@ export const CHAPTER_7_OPENING: Comic = {
               facing: "left",
               mood: "focus",
               noShadow: "cut off",
-              charged: "holds",
-              tailHeld: 8,
               spot: { x: 50, bottom: -9, height: 60 },
             },
           ],
-          // The magnet's light on Low graphics, whose tails don't glow.
-          puffs: [{ of: "hold", x: 84, bottom: -10, size: 38, at: 0, ms: 0 }],
           bubbles: [
             {
               who: "coilemur",
@@ -488,28 +479,22 @@ export const CHAPTER_7_OPENING: Comic = {
           },
           actors: [
             {
-              who: "coilemur",
-              pose: "idle",
-              facing: "left",
-              mood: "normal",
-              charged: "holds",
-              tailHeld: 8,
-              spot: { x: 46.5, bottom: 5, height: 60 },
-            },
-            {
-              // (Over Coilemur: its tail's orb sits on the magnet's tip.)
               who: "voltkit",
               pose: "idle",
               mood: "normal",
               moods: [{ at: 500, mood: "hurt" }],
-              tilt: 149,
-              tailHeld: 0,
-              rocks: { by: 1.2, every: 1100, times: 3 },
-              spot: { x: 60.6, bottom: 5, height: 51.5 },
+              tilt: 168,
+              floats: 12,
+              spot: { x: 60, bottom: 17, height: 36 },
+            },
+            {
+              who: "coilemur",
+              pose: "idle",
+              facing: "left",
+              mood: "normal",
+              spot: { x: 46.5, bottom: 5, height: 60 },
             },
           ],
-          // The magnet's light on Low graphics, whose tails don't glow.
-          puffs: [{ of: "hold", x: 51.4, bottom: 4, size: 37, at: 0, ms: 0 }],
           bubbles: [
             {
               who: "voltkit",

@@ -144,9 +144,6 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
-  /** Its tail is held by something and doesn't sway: this many radians over
-   *  where it rests (a story comic's two stuck by their tails). */
-  tailHeld?: number;
   /** How strongly its tail glows, 0 to 1: a magnet at work (a story comic's
    *  Coilemur; tail-charge.ts). */
   tailCharge?: number;

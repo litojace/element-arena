@@ -127,7 +127,6 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     stone: a.stone,
     emptyHands: a.emptyHands || putsAway(a),
     armsLow: a.armsLow,
-    tailHeld: a.tailHeld,
     bareHead: a.bareHead,
     silhouette: a.silhouette,
     singed: a.singed,

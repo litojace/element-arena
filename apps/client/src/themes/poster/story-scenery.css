@@ -931,7 +931,7 @@
 }
 /* A magnet's light: it only comes and goes, so Reduce motion has it too. A
    live cast's tail glows by itself (animation/tail-charge.ts). */
-:root[data-ui="poster"] .story-comic .sc-puff:is(.is-charge, .is-hold) {
+:root[data-ui="poster"] .story-comic .sc-puff.is-charge {
   aspect-ratio: 1;
   background: radial-gradient(
     closest-side,
@@ -942,13 +942,7 @@
 :root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-puff.is-charge {
   animation: sc-charge var(--ms) ease-in-out var(--at) both;
 }
-:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-puff.is-hold {
-  animation: none;
-  opacity: 0.55;
-}
-:root[data-ui="poster"]
-  .story-comic.has-live-cast
-  .sc-puff:is(.is-charge, .is-hold) {
+:root[data-ui="poster"] .story-comic.has-live-cast .sc-puff.is-charge {
   display: none;
 }
 @keyframes sc-charge {

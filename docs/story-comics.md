@@ -746,25 +746,6 @@ turned figure's: its lowest point, and its height as it lies. Give one in
 the air or on a thing `noShadow`. A bubble points at an upside-down
 speaker's cheek, on the bubble's own side.
 
-**A turned figure needs a reason to stay up**, or it reads as a cut-out put in
-upside down. Ask what holds it: its feet on a bar (Mystowl asleep), its head or
-ears on the floor (Voltkit, Astrabun), water (Sunbara). Then:
-
-- It keeps its own size: a turned figure's `height` is what it measures as it
-  lies, in step with whoever stands beside it.
-- What hangs, falls toward the ground, not toward its feet: the act `upended`
-  lets the arms and tail go. A glider's wings are stiff and stay spread.
-- It is never quite still: `rocks: { at, by, every, times }` rocks it on the
-  point it stands on, less each time, until it rests. A few degrees do.
-- It has its shadow where it touches the ground.
-
-Two **stuck by their tails** (ch7.opening "let-go", "stuck") show it where the
-tails meet: what is held lies in the open on the magnet's tip, over it, so its
-owner comes later in the list of `actors`, and leans the way it is pulled.
-`tailHeld: <degrees up>` keeps both tails from swaying, so they don't drift
-apart. The magnet glows, weaker than in a pull: `charged: "holds"`, and a puff
-`of: "hold"` for Low graphics.
-
 `fall: { at, ms }` drops an actor in from over the panel, faster and
 faster, landing at `at + ms`: put the landing's sound, lettering and shake
 there. With Reduce motion it is simply there from the landing on.

@@ -159,9 +159,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
-    if (a.rocks) ends.push((a.rocks.at ?? 0) + a.rocks.every * a.rocks.times);
-    if (a.charged && a.charged !== "holds")
-      ends.push(a.charged.until + CHARGE.goes);
+    if (a.charged) ends.push(a.charged.until + CHARGE.goes);
     for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
     for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
@@ -260,8 +258,6 @@ export interface ActorFrame {
   crest?: number;
   /** How strongly its tail glows now, 0 to 1 (ComicActor.charged). */
   tailCharge?: number;
-  /** How far it rocks on the ground now, degrees (ComicActor.rocks). */
-  rocks: number;
   /** How far its arms are held out now, if the data says so. */
   arms?: Arms;
   /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
@@ -301,12 +297,11 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
 
 /** How long a tail's glow takes to come and to go, ms, and how much of it is
  *  there at first: it is at its strongest as what it pulls arrives. */
-const CHARGE = { comes: 420, goes: 650, from: 0.7, holds: 0.55 } as const;
+const CHARGE = { comes: 420, goes: 650, from: 0.7 } as const;
 
 /** How strongly an actor's tail glows at `ms`, 0 to 1. */
 export function chargeAt({ charged }: ComicActor, ms: number) {
   if (!charged) return undefined;
-  if (charged === "holds") return CHARGE.holds;
   const { at, until } = charged,
     part = (k: number) => smooth(Math.min(1, Math.max(0, k)));
   return (
@@ -316,14 +311,6 @@ export function chargeAt({ charged }: ComicActor, ms: number) {
   );
 }
 const smooth = (k: number) => k * k * (3 - 2 * k);
-
-/** How far an actor rocks at `ms`, degrees: it comes to rest upright. */
-export function rocksAt({ rocks }: ComicActor, ms: number) {
-  if (!rocks) return 0;
-  const beat = (ms - (rocks.at ?? 0)) / rocks.every;
-  if (beat <= 0 || beat >= rocks.times) return 0;
-  return rocks.by * Math.sin(beat * 2 * Math.PI) * (1 - beat / rocks.times);
-}
 
 /** How far each arm swings out over its pose, radians (AnimationPose). */
 export interface Arms {
@@ -695,7 +682,6 @@ export function actorFrame(
     ground: a.into && ms >= (a.into.at ?? 0) ? a.into.bottom : undefined,
     crest: still ? a.crest?.lean : crestAt(a, ms),
     tailCharge: chargeAt(a, ms),
-    rocks: still ? 0 : rocksAt(a, ms),
     arms: armsAt(a, ms, still),
     worn: wornAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),

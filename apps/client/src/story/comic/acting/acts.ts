@@ -158,7 +158,7 @@ function asSeen(b: Required<BodyAngles>, facing: Facing): BodyActing {
     ears: b.ears,
     tail: rad(b.tail),
     streams: rad(b.streams),
-    trails: rad(profile ? b.trails : -b.trails),
+    trails: rad(profile ? b.trails : 0),
     squeeze: b.squeeze,
   };
 }
