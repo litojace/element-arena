@@ -574,10 +574,13 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
         };
         try {
           const stage = await ComicStage.open(comic, you);
-          await stage.whole();
-          const cast = comic.pages
-            .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+          // The first page's as it is made: a later page may paint the same
+          // pose again.
+          await stage.until(0);
+          const cast = comic.pages[0].panels
+            .flatMap(({ actors }) => actors)
             .every((a) => stage.still(a)?.canvas.width);
+          await stage.whole();
           stage.close();
           return { paintings, leftOver, cast };
         } finally {
@@ -587,9 +590,11 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
       { src: SRC, comic: COMICS[0], you: YOU, empty },
     );
   const first = COMICS[0].pages[0].id;
+  // The log names the pose that came out empty: the page's first figure.
+  const [{ who }] = COMICS[0].pages[0].panels[0].actors;
   const paintings = COMICS[0].pages.length + 1;
   const again = new RegExp(
-    `^warning comic ${COMICS[0].id}: page ${first} didn't paint.*halcyra`,
+    `^warning comic ${COMICS[0].id}: page ${first} didn't paint.*${who === "you" ? YOU.champion : who}`,
   );
   expect(await open(1)).toEqual({ paintings, leftOver: 0, cast: true });
   expect(said).toEqual([expect.stringMatching(again)]);

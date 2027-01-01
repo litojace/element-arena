@@ -12,7 +12,7 @@ import { paintSnoozaku, readyAtlas } from "../../../boss-snoozaku-rig";
 import { ANGLE } from "../comic-actors";
 import { easeInOut } from "../comic-timing";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
-import type { ComicRig, RigMaker } from "./guest";
+import { shutToTurn, type ComicRig, type RigMaker } from "./guest";
 import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
@@ -101,7 +101,7 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
     let last = 0;
     const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, LASTS[state] ?? ms),
-      render({ order, held, mood }, x, y, now, scale, alpha) {
+      render({ order, held, mood, lids }, x, y, now, scale, alpha) {
         const time = now / 1000;
         const doing = move.at(now, held);
         // Asleep from the start, or curls up and sits up when told to.
@@ -115,8 +115,9 @@ export async function prepareSnoozaku(): Promise<RigMaker> {
         const breath =
           BREATH.deep * nap * Math.sin((time * Math.PI * 2) / BREATH.seconds);
         const blinking =
-          everydayMood(mood) === "normal" &&
-          time % BLINK.every > BLINK.every - BLINK.seconds;
+          shutToTurn({ lids }) ||
+          (everydayMood(mood) === "normal" &&
+            time % BLINK.every > BLINK.every - BLINK.seconds);
         layer
           .setPosition(x, y)
           .setScale(
