@@ -179,7 +179,8 @@ export const CHAPTER_3_BACK_ON: Comic = {
               who: "you",
               pose: "idle",
               facing: "down",
-              lamp: 72,
+              // (Its shadow is the page's: toward the room there is, all of it seen.)
+              lamp: 20,
               spot: { x: 30, bottom: 16, height: 48 },
             },
             {

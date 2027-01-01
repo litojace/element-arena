@@ -1,8 +1,11 @@
 // The dev opener hands the game's audio to the comic: without it the comic
 // plays silent and the Lobby's song keeps going under it (18 Dec).
 import { describe, expect, it, vi } from "vitest";
+// (Up here, not in the test: it brings every comic there is, and reading them
+// all is no part of the test's own time.)
+import { openStoryComic } from "../../apps/client/src/story/story-dev";
 
-const openComic = vi.fn(async () => ({ picked: [] }));
+const openComic = vi.hoisted(() => vi.fn(async () => ({ picked: [] })));
 vi.mock("../../apps/client/src/story/comic/comic-screen", () => ({
   openComic,
 }));
@@ -15,8 +18,6 @@ vi.mock("../../apps/client/src/fighter-selection", () => ({
 
 describe("story-dev", () => {
   it("passes the game's audio to the comic it opens", async () => {
-    const { openStoryComic } =
-      await import("../../apps/client/src/story/story-dev");
     const audio = {
       unlock() {},
       sfx() {},
