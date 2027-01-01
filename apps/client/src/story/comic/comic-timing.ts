@@ -146,7 +146,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
-    if (a.rocks) ends.push(a.rocks.every * a.rocks.times);
+    if (a.rocks) ends.push((a.rocks.at ?? 0) + a.rocks.every * a.rocks.times);
     if (a.charged) ends.push(a.charged.until + CHARGE.goes);
     for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
     for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
@@ -305,7 +305,7 @@ const smooth = (k: number) => k * k * (3 - 2 * k);
 /** How far an actor rocks at `ms`, degrees: it comes to rest upright. */
 export function rocksAt({ rocks }: ComicActor, ms: number) {
   if (!rocks) return 0;
-  const beat = ms / rocks.every;
+  const beat = (ms - (rocks.at ?? 0)) / rocks.every;
   if (beat <= 0 || beat >= rocks.times) return 0;
   return rocks.by * Math.sin(beat * 2 * Math.PI) * (1 - beat / rocks.times);
 }

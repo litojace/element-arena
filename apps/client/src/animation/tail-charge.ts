@@ -4,6 +4,7 @@
  * the tail's outline and a little over it, and goes wherever the tail does.
  */
 import type Phaser from "phaser";
+import { addCanvasTexture } from "../canvas-texture";
 import { artOrigins, artWidths } from "./assets";
 import {
   pivotOf,
@@ -96,7 +97,7 @@ export class TailCharge {
       (x * across + REACH) / (across + 2 * REACH),
       (y * down + REACH) / (down + 2 * REACH),
     ]);
-    this.scene.textures.addCanvas(key, canvas);
+    addCanvasTexture(this.scene.textures, key, canvas);
     return key;
   }
 }

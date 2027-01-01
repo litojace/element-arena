@@ -21,6 +21,11 @@ describe("one who rocks on its head", () => {
     expect(rocksAt(actor, 9000)).toBe(0);
     expect(rocksAt({} as ComicActor, 500)).toBe(0);
   });
+  it("waits until it is down", () => {
+    const later = { rocks: { ...rocks, at: 1600 } } as ComicActor;
+    expect(rocksAt(later, 1500)).toBe(0);
+    expect(rocksAt(later, 1875)).toBe(rocksAt(actor, 275));
+  });
   it("goes to both sides, less each time", () => {
     expect(rocksAt(actor, 275)).toBeGreaterThan(0);
     expect(rocksAt(actor, 825)).toBeLessThan(0);

@@ -253,9 +253,10 @@ export interface ComicActor {
    * and pets.
    */
   tilt?: number;
-  /** Upside down on its head, it rocks on it: `by` degrees to each side at
-   *  first, and less each time, `times` there and back, `every` ms each. */
-  rocks?: { by: number; every: number; times: number };
+  /** Upside down on its head, it rocks on it from `at` ms on (0: at once):
+   *  `by` degrees to each side at first, and less each time, `times` there
+   *  and back, `every` ms each. */
+  rocks?: { at?: number; by: number; every: number; times: number };
   /** Its picture left for right: what it holds is in its other hand. Champions. */
   mirrored?: boolean;
   /** Sunglasses it wears: champions and pets. */
