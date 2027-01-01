@@ -5,10 +5,10 @@ import courtkit  # noqa: F401
 from kit import hue, timber
 
 # The deck's boards, from the deepest to the palest, and what lies between them.
-BOARDS = "#a27d5a", "#ae8963", "#b8946e", "#c3a07a"
-GRAIN, GRAIN_LIT = "#8d684a", "#d0b08a"
+BOARDS = "#ab7d48", "#b88a53", "#c4985f", "#cfa66d"
+GRAIN, GRAIN_LIT = "#94683c", "#dfba80"
 KNOT = "#7a5236"
-SEAM, LIP = "#4f3222", "#dcb88c"
+SEAM, LIP = "#4f3222", "#e6c088"
 EDGE_BOARD, EDGE_GRAIN = "#8a5f41", "#6f4a32"
 PEG = "#6b4730"
 INK = "#33251f"
@@ -85,7 +85,7 @@ def red_paper():
 
 
 def tile(n=0):
-    return hue(("#64727f", "#6f7e8b", "#596672")[n % 3], second="#4f5b68", rough=0.45, mottle=0.12, worn=0.35, vary=0)
+    return hue(("#6d8093", "#788c9f", "#617385")[n % 3], second="#566779", rough=0.45, mottle=0.12, worn=0.35, vary=0)
 
 
 def cloth(colour, deep=None):

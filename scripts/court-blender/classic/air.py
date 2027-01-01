@@ -9,7 +9,7 @@ AIR = Air(haze="#dfe9cf", near=0, far=1, least=0, most=0, lift="#080402", warm="
           pen=0.95, sun=(0.06, 0.05, 0.02), shade=(0.03, 0.02, 0.03), rich=1.02,
           ink=(0.150, 0.085, 0.060), under=0.28)
 # The rows over which the mist behind the hall thickens, and how thick it gets.
-MIST = (-215.0, -430.0, 0.72)
+MIST = (-300.0, -425.0, 0.66)
 GRAIN = 0.03
 # Boards, posts, tiles and paper are built straight: the brush holds still.
 WANDER = 0

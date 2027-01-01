@@ -58,14 +58,18 @@ def stem(s, x, y, low, high, r, lean=0.0, tone=0, gap=17.0):
     return joints
 
 
-def plant(s, x, y, low, high, r, tones, lean=0.0, tone=0, gap=17.0, first=0.35, long=24, keep=None, many=4):
-    """A whole stem with its twigs and leaves, from `first` of its height up."""
+def plant(s, x, y, low, high, r, tones, lean=0.0, tone=0, gap=17.0, first=0.35, long=24, keep=None, many=4, arch=0.0):
+    """A whole stem with its twigs and leaves, from `first` of its height up;
+    `arch`: how far (px) a thin tip bends over at its top."""
     made = stem(s, x, y, low, high, r, lean, tone, gap)
     side = s.rnd.choice((-1, 1))
     for jx, up in [*made, (x + lean, high)]:
         if (up - low) / (high - low) < first:
             continue
-        for way in ((side,) if up < high else (-1, 1)):
+        if arch and up >= high:
+            tip_over(s, jx, y, high, r, math.copysign(arch, lean or 1), tones, long, tone)
+            continue
+        for way in ((side,) if up < high and not arch else (-1, 1)):
             reach = long * s.rnd.uniform(0.25, 0.7)
             rise = s.rnd.uniform(0.15, 0.7)
             a = at(jx, y, up)
@@ -77,6 +81,17 @@ def plant(s, x, y, low, high, r, tones, lean=0.0, tone=0, gap=17.0, first=0.35, 
                 fan(s, base, -0.25 if way > 0 else math.pi + 0.25, long * out / 100, tones, many, keep)
         side = -side
     return s
+
+
+def tip_over(s, x, y, high, r, arch, tones, long, tone):
+    """The thin top of a grown stem: it bends over, a small fan at each joint."""
+    way = math.copysign(1, arch)
+    points = [at(x + arch * t ** 1.5, y, high + abs(arch) * 1.1 * (t - 0.42 * t * t)) for t in (0, 0.25, 0.5, 0.75, 1)]
+    s.use(P.culm(tone)).tube(points, [r * k / 100 for k in (0.55, 0.42, 0.30, 0.20, 0.10)], 8)
+    for n, foot in enumerate(points[1:]):
+        out = way if n % 2 else -way
+        fan(s, foot, (0 if out > 0 else math.pi) - out * 0.55, long * (0.72 - 0.08 * n) / 100, tones, 3)
+    fan(s, points[-1], (0 if way > 0 else math.pi) - way * 0.75, long * 0.62 / 100, tones, 3)
 
 
 def clump(s, x, y, up, wide, tall, tones, many, keep=None):

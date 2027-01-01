@@ -206,7 +206,7 @@ def moss(x, y):
     lit = broad * 0.5 + mid * 0.35 + fine * 0.15
     colour = mix(mix(rgb(P.MOSS_DEEP), rgb(P.MOSS), smooth(0.34, 0.50, lit)), rgb(P.MOSS_LIT), smooth(0.50, 0.68, lit))
     litter = smooth(0.58, 0.72, noise(x, y, 90, 34)) * smooth(0.42, 0.60, fine)
-    return mix(colour, rgb(P.LITTER), 0.6 * litter), 7 * mid + 2.5 * fine
+    return mix(colour, rgb(P.LITTER), 0.6 * litter), (7 * mid + 2.5 * fine) * smooth(44, 100, np.abs(x - MIDDLE[0]))
 
 
 def kerb(x, y):
@@ -226,7 +226,7 @@ def lie(x, y, layout, dressed):
     green, hump = moss(x, y)
     out = kerb(x, y)
     raked = (out < 0) & (y > BACK - 30)
-    low = up < GARDEN / 2
+    low = (off_deck(x, y) >= -8) | (y <= BACK - 30)
     colour = np.where(raked[..., None], stone, green)
     colour = np.where(low[..., None], colour, floor)
     up = up + np.where(low, np.where(raked, ridge, hump), dip)
