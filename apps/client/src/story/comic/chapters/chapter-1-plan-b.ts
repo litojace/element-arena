@@ -19,12 +19,7 @@ export const CHAPTER_1_PLAN_B: Comic = {
           backdrop: "hollow",
           width: 1,
           ms: 3600,
-          cues: [
-            { at: 400, cue: "pebbles" },
-            { at: 1100, cue: "rumble" },
-            { at: 1900, cue: "burst" },
-            { at: 2300, cue: "patter" },
-          ],
+          cues: [{ at: 1900, cue: "burst" }],
           camera: {
             from: { x: 0, y: -1, zoom: 1.06 },
             to: { x: 0, y: 2, zoom: 1.1 },
@@ -130,7 +125,6 @@ export const CHAPTER_1_PLAN_B: Comic = {
           backdrop: "square-asleep",
           width: 1,
           ms: 4400,
-          cues: [{ at: 200, cue: "pebbles" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.09 },

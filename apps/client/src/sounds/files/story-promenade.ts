@@ -4,7 +4,6 @@ import breathOutUrl from "../story-breath-out.m4a";
 import crowdGaspUrl from "../story-crowd-gasp.m4a";
 import flapUrl from "../story-flap.m4a";
 import flutterUrl from "../story-flutter.m4a";
-import frogUrl from "../story-frog.m4a";
 import glassChimeUrl from "../story-glass-chime.m4a";
 import glassRiseUrl from "../story-glass-rise.m4a";
 import glassTinkUrl from "../story-glass-tink.m4a";
@@ -24,7 +23,6 @@ export const STORY_PROMENADE_SOUNDS = {
   "story-crowd-gasp": { url: crowdGaspUrl, gain: 0.095 },
   "story-flap": { url: flapUrl, gain: 0.05 },
   "story-flutter": { url: flutterUrl, gain: 0.033 },
-  "story-frog": { url: frogUrl, gain: 0.027 },
   "story-glass-chime": { url: glassChimeUrl, gain: 0.072 },
   "story-glass-rise": { url: glassRiseUrl, gain: 0.075 },
   "story-glass-tink": { url: glassTinkUrl, gain: 0.037 },
