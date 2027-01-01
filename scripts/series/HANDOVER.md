@@ -1154,7 +1154,8 @@ Push each finished part at once. Shot numbers are those of
   (`props/grown-leg.ts`). All of episode 1 has it. `check-leg-lines.mts` looks
   for cut ends, corners, and lines that are there all at once. The owner
   approved the lines at 97 to 102 s ("Đầu gối mượt rồi"); the whole film with them
-  is `renders/ep1-full-draft.mp4` (9b2e6469b), its sound as it was. One place is
+  is `renders/ep1-full-draft.mp4`, its sound as it was; in it, too, the door from
+  the road has its knob on the side away from its hinges. One place is
   left as it is: 106.13 s, where a leg's line goes in one picture as Voltkit trips.
   Next: the coordinator, the council, then the owner for the whole film.
 - **Single sound files** (voices, effects, music) are not in this repository
