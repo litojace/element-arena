@@ -55,5 +55,6 @@ are kept as a picture (`rest-picture.ts`) painted again 24 times a second, 12
 on Low. On the emulated slow phone (`LOOK=perf`, standing in the square, four
 pairs, 1 Jan) the Plaza drew 9.75 frames a second on High against 9.85 before
 this work, and 27.6 against 28.1 on Low, where the corgi used to be left out.
-Without the pictures it lost about a tenth on Low. The baked parts of all the
+Without the pictures (seven pairs) it
+lost about 5% on High and 6% on Low; single runs differ by more than that. The baked parts of all the
 Plaza's animals take 1.63 MB, against 1.28.

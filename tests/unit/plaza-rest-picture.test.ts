@@ -3,8 +3,8 @@ import { RestPicture } from "../../apps/client/src/plaza/animals/rest-picture";
 
 /*
  * The Plaza's corgi and cat at rest are kept as one picture, painted again a
- * few times a second: drawn whole every frame, the two of them took about a
- * tenth of a slow phone's frames on Low (1 Jan).
+ * few times a second: drawn whole every frame, the two of them cost a
+ * slow phone about one frame in twenty (1 Jan, docs/plaza-animals.md).
  */
 const realDocument = (globalThis as any).document;
 const view = (m: { a: number; d: number; e: number; f: number }) => {
