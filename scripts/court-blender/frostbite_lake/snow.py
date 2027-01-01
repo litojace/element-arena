@@ -15,8 +15,9 @@ from game_view import UP, place
 from . import skins
 
 F = np.float32
-# How softly the rim of lying snow runs (units), and the least patch (units²).
-SMOOTH, SCRAP = 0.022, 0.014
+# How softly the rim of lying snow runs (units), and the least patch
+# beside the largest on the same thing.
+SMOOTH, SCRAP = 0.022, 0.25
 
 
 def solid(objects):
@@ -39,12 +40,16 @@ def fallen(tree, x, y):
     return high, flat
 
 
-def _whole(lies, fine):
+def _whole(lies):
     """Without its scraps and pinholes: no patch of snow, nor gap in it,
-    smaller than SCRAP."""
+    smaller than SCRAP of its largest patch."""
+    patch, many = nd.label(lies)
+    if not many:
+        return lies
+    least = SCRAP * nd.sum(lies, patch, range(1, many + 1)).max()
     for lot in (lies, ~lies):
         patch, many = nd.label(lot)
-        small = np.flatnonzero(nd.sum(lot, patch, range(many + 1)) * fine * fine < SCRAP)
+        small = np.flatnonzero(nd.sum(lot, patch, range(many + 1)) < least)
         lies = lies ^ np.isin(patch, small[small > 0])
     return lies
 
@@ -64,7 +69,7 @@ def cap(name, objects, thick, fine=0.010, level=0.52, from_up=0.0, seed=1, drip=
     ragged = 0.34 * (wn.at((x / 0.11 + seed * 9).astype(F), (y / 0.11).astype(F), 1.0, 790 + seed % 7, 3) - 0.5)
     # Where it lies is a soft field, so its rim is a smooth line on the thing.
     lies = soft(there & (flat > level) & (high > from_up / UP), SMOOTH / fine) + ragged * there
-    lies = np.where(_whole(lies > 0.5, fine), np.maximum(lies, 0.51), np.minimum(lies, 0.49))
+    lies = np.where(_whole(lies > 0.5), np.maximum(lies, 0.51), np.minimum(lies, 0.49))
     if lies.max() < 0.55:
         return []
     inside = nd.distance_transform_edt(lies > 0.5) * fine
