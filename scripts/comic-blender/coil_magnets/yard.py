@@ -47,7 +47,7 @@ def magnets():
 
 def carts(spots):
     """`spots`: across, how far back, how high, how tipped, which paint."""
-    meshes = [cart(850 + i, hue(p[0], second=p[1], mottle=0.2, worn=0.4) if p else P.steel(0)) for i, p in enumerate(PAINTS)]
+    meshes = [cart(850 + i, hue(p[0], second=p[1], mottle=0.2, worn=0.4) if p else P.steel(0), closed=True) for i, p in enumerate(PAINTS)]
     for unit, back, up, tip, paint in spots:
         away = PANEL.away_at(720) + 0.26 * CART + back
         o = kit.stand(meshes[paint], (PANEL.spot(unit, away)[0], away, up * CART), CART, 0, THING)

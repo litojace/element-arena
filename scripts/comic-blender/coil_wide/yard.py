@@ -44,7 +44,7 @@ def stage(live):
 def left():
     for i, (make, unit, row, k, cable) in enumerate(LEFT):
         away = PANEL.away_at(row)
-        mesh = make(cable, i) if cable else make(i)
+        mesh = make(cable, i, closed=True) if cable else make(i)
         kit.stand(mesh, (*PANEL.spot(unit, away), 0), k, index=THING)
 
 
@@ -59,7 +59,7 @@ def line(lit):
         track.wire(s, a, b, 0.02, 0.005)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     x = PANEL.spot(TRAM, y)[0]
-    kit.stand(tram(lit), (x, y, 0.05), 0.62, index=THING)
+    kit.stand(tram(lit, closed=True), (x, y, 0.05), 0.62, index=THING)
     if lit:
         for at in (-0.4, 0.4):
             glow((x + at, y - 0.5, 0.30), 1.6, "#ffbe68", 0.15)

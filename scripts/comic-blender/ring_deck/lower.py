@@ -77,7 +77,7 @@ def build(camera, look_only=False):
     put(cap_bank(5), 2685, 640, 1.85)
     put(gear.rack(3), 3097, 640, 1.06)
     put(gear.stool(1), 3085, 690, 0.66)
-    put(spool(cable("#ffc53d"), 4), 3370, 700, 0.78)
+    put(spool(cable("#ffc53d"), 4, closed=True), 3370, 700, 0.78)
     glow((*PANEL.spot(3097, 12.9), 1.0), 1.6, gear.WAVE, 0.2)
     sheen.under(STORM, PANEL)
     return camera

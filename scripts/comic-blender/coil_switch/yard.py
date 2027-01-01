@@ -3,7 +3,7 @@ import trailkit  # noqa: F401
 import kit
 from coil_hours import STORM
 from coil_sky import roofs
-from coil_town import cinders, sheen, track
+from coil_town import cinders, sheen, switch_lever, track
 from coil_town.power import NONE
 from coil_works.machines import transformer
 from coilworks import palette as P
@@ -90,7 +90,7 @@ def build(camera, look_only=False):
         track.wire(s, a, b, sag, 0.012)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     put(props.cap_bank(4), 2300, 640, 1.05)
-    lever = props.lever(6)
+    lever = switch_lever.lever(6)
     for unit, thrown in ((780, False), (2700, True)):
         put(lever, unit, 682, 130 * PANEL.away_at(682) / PANEL.focal / 0.85, mirror=thrown)
     sheen.mirrored(lambda: roofs.town(PANEL, NONE))

@@ -8,9 +8,12 @@ from . import palette as P
 from .town import hoop, insulator
 
 
-def torus(s, r, thick, z, at=(0, 0), n=34, round=10):  # noqa: A002
-    """Closed at the back, its ends run past each other so that no gap shows."""
-    s.tube([(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z) for a in [TAU / 4 + i * TAU / n for i in range(-1, n + 2)]], thick, round, about=(0, 0, 1))
+def torus(s, r, thick, z, at=(0, 0), n=34, round=10, closed=False):  # noqa: A002
+    """`closed`: for one seen close, its ends at the back and run past each
+    other, so that no gap shows."""
+    turns = [TAU / 4 + i * TAU / n for i in range(-1, n + 2)] if closed else [i * TAU / n for i in range(n + 1)]
+    line = [(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z) for a in turns]
+    s.tube(line, thick, round, **({"about": (0, 0, 1)} if closed else {}))
 
 
 def coil(seed=0, core=False, live=True, polished=False):
@@ -27,9 +30,9 @@ def coil(seed=0, core=False, live=True, polished=False):
     s.use(P.copper(True)).lathe([(0.125, 0.70), (0.125, 1.64)], 28)
     s.use(wire)
     for i in range(24):
-        torus(s, 0.133, 0.017, 0.725 + i * 0.038, n=n)
+        torus(s, 0.133, 0.017, 0.725 + i * 0.038, n=n, closed=polished)
     s.use(metal).lathe([(0.05, 1.64), (0.16, 1.66), (0.16, 1.70), (0.05, 1.72)], 28)
-    torus(s, 0.23, 0.085, 1.78, n=n, round=28 if polished else 10)
+    torus(s, 0.23, 0.085, 1.78, n=n, round=28 if polished else 10, closed=polished)
     s.lathe([(0.24, 1.76), (0.24, 1.80)], 28)
     s.use(P.lit("#d8ecff", 1.1) if live else P.dark_glass()).ball((0, 0, 1.92), 0.055, n=3)
     s.use(metal).tube([(0, 0, 1.78), (0, 0, 1.88)], 0.03, 8)
@@ -53,17 +56,23 @@ def barrier(s, x0, x1, y, z, k=1.0, step=0.75, core=False):
         s.use(P.iron()).box((x, y - 0.004, z + 0.255 * k), (0.045, 0.135 * k, 0.13 * k), 0.008)
 
 
-def wheel(s, x, y, z, r, material=None):
+def wheel(s, x, y, z, r, material=None, closed=False):
+    """`closed`: its rim without a seam, for one seen close."""
     s.use(material or P.iron())
-    hoop(s, lambda a: (x + r * math.cos(a), y, z + r * math.sin(a)), r * 0.16, 18, 7)
+    rim = lambda a: (x + r * math.cos(a), y, z + r * math.sin(a))
+    if closed:
+        hoop(s, rim, r * 0.16, 18, 7)
+    else:
+        s.tube([rim(i * TAU / 18) for i in range(19)], r * 0.16, 7)
     for i in range(3):
         a = i * TAU / 6 + 0.3
         s.tube([(x - r * math.cos(a), y, z - r * math.sin(a)), (x + r * math.cos(a), y, z + r * math.sin(a))], r * 0.09, 5)
     s.ball((x, y - 0.01, z), r * 0.24, (1, 0.6, 1), 2)
 
 
-def cart(seed, material):
-    """A yard cart, half a unit long."""
+def cart(seed, material, closed=False):
+    """A yard cart, half a unit long. `closed`: for one seen close, its rim
+    four straight rods with a round corner between two, its wheels seamless."""
     s = Shape("cart", seed)
     top, foot, z0, z1 = 0.27, 0.19, 0.12, 0.37
     s.use(material)
@@ -73,12 +82,15 @@ def cart(seed, material):
         s.tube([(side * foot, -0.13, z0), (side * foot, 0.13, z0)], 0.015, 5)
         s.sheet([[(side * foot, -0.14, z0), (side * foot, 0.14, z0)], [(side * top, -0.14, z1), (side * top, 0.14, z1)]], both=True)
     s.box((0, 0, z0 + 0.01), (2 * foot, 0.28, 0.025), 0.004)
-    s.use(P.steel(1))                                        # its rim: four straight rods, a round corner between two
+    s.use(P.steel(1))
     corners = [(-top, -0.14, z1), (top, -0.14, z1), (top, 0.14, z1), (-top, 0.14, z1)]
-    for i, corner in enumerate(corners):
-        s.tube([corner, corners[i - 1]], 0.014, 8)
-        s.ball(corner, 0.0155, n=2)
+    if closed:
+        for i, corner in enumerate(corners):
+            s.tube([corner, corners[i - 1]], 0.014, 8)
+            s.ball(corner, 0.0155, n=2)
+    else:
+        s.tube([*corners, corners[0]], 0.014, 6)
     for x in (-0.13, 0.13):
         for y in (-0.17, 0.17):
-            wheel(s, x, y, 0.085, 0.085, P.steel(1) if y < 0 else None)
+            wheel(s, x, y, 0.085, 0.085, P.steel(1) if y < 0 else None, closed)
     return s.mesh()

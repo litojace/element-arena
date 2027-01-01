@@ -4,7 +4,8 @@ import trailkit  # noqa: F401
 import kit
 from coil_hours import STORM
 from coil_town import cinders, sheen
-from coilworks.props import lever, magnet
+from coil_town.switch_lever import lever
+from coilworks.props import magnet
 from kinds import THING
 from lantern_yard.lamps import glow
 

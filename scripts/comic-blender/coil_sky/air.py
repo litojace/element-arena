@@ -11,13 +11,14 @@ SKIES = {"clear": CLEAR.sky, "evening": EVENING.sky}
 SUNS = {"evening": (*EVENING_SUN, 52, "#fff6d4")}
 _CLOUD = replace(STORM.far, least=0.0, most=0.0, pen=0.0)
 AIR = {
-    "ceiling": replace(_CLOUD, sea=("#191c3a", "#2f3459", "#7f86ae"), hued=0.40),
+    "ceiling": replace(_CLOUD, sea=("#191c3a", "#2f3459", "#7f86ae")),
     "last_clouds": replace(_CLOUD, sea=("#2b3164", "#535a92", "#a3a6d2")),
     "storm": STORM.far, "town": STORM.far, "town_out": STORM.far, "clear": CLEAR.far, "evening": EVENING.far,
     "bolts": STORM.far, "bolts_near": STORM.far,             # alone: no sky behind them
 }
 BACKED = {"storm": "ceiling", "town": "ceiling", "town_out": "ceiling", "clear": "last_clouds"}
 SKIED = {name: None for name in ("storm", "town", "town_out", "clear", "evening")}
+HUED = {"ceiling": 0.40}
 SETTLE = {}
 UPRIGHT = ("ceiling", "last_clouds")
 SOFT_RIM = "inside"

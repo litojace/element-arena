@@ -124,7 +124,7 @@
     ]
   },
   "coil_magnets": {
-    "inputs": "a0442dec110dbd2c84ffa54f93f980302fde2a0b3087e88b70958e98a61f05d4",
+    "inputs": "df9da33ac004e0bc70d7647d4b7b14c622c3decb685934e75ecd1e6ca01d40db",
     "scripts": [
       "scripts/comic-blender/coil_magnets/__init__.py",
       "scripts/comic-blender/coil_magnets/air.py",
@@ -204,7 +204,7 @@
     ]
   },
   "coil_sky": {
-    "inputs": "549c37aca0d9279d48e95c17c50f52611711b18a970667c410953cd0adf76e3a",
+    "inputs": "29223e4ad892e9e9c97452c39e61747442a9d43825379554679abdcc1175d87d",
     "scripts": [
       "scripts/comic-blender/coil_sky/__init__.py",
       "scripts/comic-blender/coil_sky/air.py",
@@ -288,7 +288,7 @@
     ]
   },
   "coil_switch": {
-    "inputs": "97745f344223156d3652b531c11e9bcae9a4eeb99aeeb0e770da443511753764",
+    "inputs": "0c87852cd682415b2e4984afc9414b7c4dcd2e62440c5db66808d010fe98ddf2",
     "scripts": [
       "scripts/comic-blender/coil_sky/roofs.py",
       "scripts/comic-blender/coil_switch/__init__.py",
@@ -309,7 +309,7 @@
     ]
   },
   "coil_wide": {
-    "inputs": "c647e7c6a1e99d79afc110b45da87c0ee6cc16e69c31496348f7b2322b041e76",
+    "inputs": "715dc850d51dc5353543d9e4522fca4bfb6a98196da6a95f74c2517321225ccf",
     "scripts": [
       "scripts/comic-blender/coil_wide/__init__.py",
       "scripts/comic-blender/coil_wide/air.py",
@@ -334,7 +334,7 @@
     ]
   },
   "coil_works": {
-    "inputs": "07b77099e628ff6e39aae4bdcb2c11a876d3683e1352f920b90c6238e9862efa",
+    "inputs": "c35be627f8d2bb1bc7449129abad5282954192f65fc7d475747050a5daeb7bbf",
     "scripts": [
       "scripts/comic-blender/coil_works/__init__.py",
       "scripts/comic-blender/coil_works/air.py",
@@ -1195,7 +1195,7 @@
     ]
   },
   "ring_climb": {
-    "inputs": "08082dca80d74c6aa4a7702d3b5783bd63e1322385f51312a5d014d37dee1570",
+    "inputs": "1259ed81c9754a1ba79f78e8de4e632c4e18bb705eccdd362eeac47ca7996c2f",
     "scripts": [
       "scripts/comic-blender/lantern_yard/lamps.py",
       "scripts/comic-blender/lantern_yard/views.py",
@@ -1222,7 +1222,7 @@
     ]
   },
   "ring_deck": {
-    "inputs": "a2ee36a7a9b73b18febfe5cc721b5618b8182627d8deb4d7a8cadbd10c767ce1",
+    "inputs": "d168e42e1bccda7e42177a7e0a81d170ef008837feba2f8fd829df23034ec82e",
     "scripts": [
       "scripts/comic-blender/coil_sky/roofs.py",
       "scripts/comic-blender/lantern_yard/lamps.py",

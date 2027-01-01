@@ -2,7 +2,7 @@
 import trailkit  # noqa: F401
 import kit
 from coil_hours import STORM
-from coilworks.props import lever
+from coil_town.switch_lever import lever
 from kinds import THING
 
 from .views import PANEL

@@ -99,4 +99,4 @@ def stand():
     for i, (make, *where) in enumerate(ALONG):
         put(make(i), *where)
     for i, (cable, *where) in enumerate(SPOOLS):
-        put(props.spool(cable, 40 + i), *where, 0.48)
+        put(props.spool(cable, 40 + i, closed=True), *where, 0.48)

@@ -265,17 +265,18 @@ def main():
     o = a.parse_args()
     place = importlib.import_module(o.place + ".air")
     rim = getattr(place, "SOFT_RIM", False)  # its clouds of fog take the light of what is behind their thin edge
+    hued = lambda clouds: getattr(place, "HUED", {}).get(clouds, 0.0)  # how much of their light's own hue they keep
     for name in o.layers.split(","):
         of, kinds = getattr(place, "PART", {}).get(name, (name, None))
         layer, bank = PanelLayer(o.work, f"{o.camera}-{of}"), None
         backed = getattr(place, "BACKED", {}).get(of)
         if backed:
             far_off = PanelLayer(o.work, f"{o.camera}-{backed}")
-            bank = painted(far_off, backed, place, fogged=fog_brush.read(far_off, os.path.join(o.work, f"{o.camera}-{backed}"), None, rim=rim))
+            bank = painted(far_off, backed, place, fogged=fog_brush.read(far_off, os.path.join(o.work, f"{o.camera}-{backed}"), None, rim=rim, hued=hued(backed)))
         front = getattr(place, "BEHIND", {}).get(name)
         other = PanelLayer(o.work, f"{o.camera}-{front}") if front else None
         lies = None if of in getattr(place, "UPRIGHT", ()) else importlib.import_module(o.place + ".views").VIEWS[o.camera]
-        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, shine=getattr(place, "SHINE", {}).get(of), rim=rim)
+        fogged = fog_brush.read(layer, os.path.join(o.work, f"{o.camera}-{of}"), lies, shine=getattr(place, "SHINE", {}).get(of), rim=rim, hued=hued(of))
         out, under = painted(layer, of, place, other, fogged, bank), getattr(place, "CHANGED", {}).get(name)
         if under:
             out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)

@@ -30,10 +30,10 @@ class Fog:
     tops round a place across: (unit, how wide, color, how strong). `rim`: its
     thin edge takes the light of what is behind it, and not its own few
     grains'; "inside": that of the whole cloud next to it, for clouds rendered
-    alone."""
+    alone. `hued`: how much of its light's own hue it keeps."""
 
-    def __init__(self, layer, light, camera, shine=None, rim=False):
-        self.layer, self.camera, self.shine = layer, camera, shine
+    def __init__(self, layer, light, camera, shine=None, rim=False, hued=0.0):
+        self.layer, self.camera, self.shine, self.hued = layer, camera, shine, hued
         light = light.astype(F)
         alpha = np.clip(light[..., 3], 0, 1)
         self.cover = cv2.GaussianBlur(cv2.medianBlur(alpha, 5), (0, 0), 1.3 * layer.scale)
@@ -78,8 +78,8 @@ class Fog:
         hid. `tones`: more in the shade gives the clouds more form."""
         tones = np.percentile(self.lum[self.cover > 0.9], tones)
         body = np.stack([np.interp(self.lum, tones, [rgb(c)[i] for c in air.sea]) for i in range(3)], -1).astype(F)
-        if air.hued:
-            body = np.clip(body * self._hue() ** air.hued, 0, 1).astype(F)
+        if self.hued:
+            body = np.clip(body * self._hue() ** self.hued, 0, 1).astype(F)
         if self.shine:
             body = self._shone(body, tones)
         if self.camera:

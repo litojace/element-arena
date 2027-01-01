@@ -71,10 +71,11 @@ def hoop(s, at, thick, n, round=8):  # noqa: A002
     s.tube([at(i * math.tau / n) for i in range(-1, n + 2)], [thick * 0.8, *[thick] * (n + 1), thick * 0.8], round)
 
 
-def town_house(seed, floors, roof, wall, lights, metal="copper", door=("#4a6ec0", "#6c8cd8"), stripe=None, glass=None):
+def town_house(seed, floors, roof, wall, lights, metal="copper", door=("#4a6ec0", "#6c8cd8"), stripe=None, glass=None, closed=False):
     """One house a unit wide, its door and windows to the road. `door`: its two
     tones; `stripe`: the awning's color, or one of the town's two by its seed;
-    `glass`: its lit windows, when not the town's own."""
+    `glass`: its lit windows, when not the town's own; `closed`: its round
+    window's frame without a seam, for one seen close."""
     s = Shape("townHouse", seed)
     r = s.rnd
     m = make(wall, "iron" if roof in ("flat", "spool") else metal, lights, door, glass)
@@ -94,9 +95,14 @@ def town_house(seed, floors, roof, wall, lights, metal="copper", door=("#4a6ec0"
             houses.window(s, size, dark if lights and r.random() < 0.2 else m, u, 0.23 + 0.36 * floor, 0.17, 0.19)
     if roof == "vault":  # its round window
         z = size.wall + 0.13
-        hoop(s.use(P.copper()), lambda a: (0.10 * math.cos(a), f - 0.012, z + 0.10 * math.sin(a)), 0.016, 24, 6)
+        frame = lambda a: (0.10 * math.cos(a), f - 0.012, z + 0.10 * math.sin(a))
+        s.use(P.copper())
+        if closed:
+            hoop(s, frame, 0.016, 24, 6)
+        else:
+            s.tube([frame(i * math.tau / 24) for i in range(25)], 0.016, 6)
         s.use(m.glass).slab([(0.095 * math.cos(a), z + 0.095 * math.sin(a)) for a in [i * math.tau / 24 for i in range(24)]], f - 0.010, f + 0.004)
-        s.use(m.trim).box((0, f - 0.014, z), (0.012, 0.014, 0.19), 0.002).box((0, f - 0.014, z), (0.19, 0.012, 0.012), 0.002)
+        s.use(m.trim).box((0, f - 0.014, z), (0.012, 0.014 if closed else 0.012, 0.19), 0.002).box((0, f - 0.014, z), (0.19, 0.012, 0.012), 0.002)
     if roof == "gable":
         houses.chimney(s, -side * 0.28, 0.08, size.wall + 0.10, 0.26, m.wall, m.trim, 0.10)
         insulator(s, -side * 0.28, 0.08, size.wall + 0.42)

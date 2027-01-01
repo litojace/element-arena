@@ -35,6 +35,6 @@ def stand(h, camera, power, light=True):
     k = h.s * away / camera.focal / WIDE
     x, y = camera.spot(h.unit, away)
     lit = h.side in power
-    kit.stand(town_house(h.seed, h.floors, h.roof, h.wall, lit, h.metal, DOORS[h.side], STRIPES[h.side], GLASS), (x, y + FRONT * k, 0), k, index=THING)
+    kit.stand(town_house(h.seed, h.floors, h.roof, h.wall, lit, h.metal, DOORS[h.side], STRIPES[h.side], GLASS, closed=True), (x, y + FRONT * k, 0), k, index=THING)
     if lit and light:
         glow((x, y - 0.42 * k, 0.36 * k), 5.5 * k * k, "#ffb066", 0.22 * k)

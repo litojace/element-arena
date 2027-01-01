@@ -70,7 +70,7 @@ def trucks(s):
     s.use(P.iron()).box((0, 0, 0.145), (LONG * 0.86, DEEP * 0.8, 0.07), 0.012)
     for x in DOORS:
         for u in (-0.135, 0.135):
-            wheel(s, x + u, FRONT + 0.02, 0.085, 0.085, P.steel(2))
+            wheel(s, x + u, FRONT + 0.02, 0.085, 0.085, P.steel(2), closed=True)
         s.use(P.iron()).box((x, FRONT - 0.004, 0.092), (0.40, 0.022, 0.034), 0.008)
         for u in (-0.135, 0.135):
             s.use(P.steel(1)).ball((x + u, FRONT - 0.018, 0.088), 0.017, (1, 0.7, 1), 2)

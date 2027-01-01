@@ -84,14 +84,15 @@ def roof_edge(stop):
 
 
 # ---- the track
-def tram(live=True):
-    """The town's tram, 2.3 long, lit from within; or dark, its pole down."""
+def tram(live=True, closed=False):
+    """The town's tram, 2.3 long, lit from within; or dark, its pole down.
+    `closed`: its wheels seamless, for one seen close."""
     s = Shape("tram", 1)
     long, deep = 2.26, 0.46
     f = -deep / 2
     s.use(P.iron()).box((0, 0, 0.13), (long * 0.9, deep * 0.9, 0.10), 0.012)
     for x in (-0.76, -0.50, 0.50, 0.76):
-        wheel(s, x, f + 0.03, 0.085, 0.085)
+        wheel(s, x, f + 0.03, 0.085, 0.085, closed=closed)
     red, cream = hue(P.TRAM, second="#ea7a64", rough=0.35, mottle=0.12, worn=0.25, vary=0), hue(P.CREAM, second="#fff6e0", rough=0.4, mottle=0.08, worn=0.2, vary=0)
 
     def shell(z0, z1, mat, out=0.0):  # round at both ends

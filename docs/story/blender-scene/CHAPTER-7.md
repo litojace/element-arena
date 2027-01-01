@@ -1,9 +1,8 @@
-# Chapter 7's backdrops in Blender: the plan
+# Chapter 7's backdrops in Blender
 
 Coilworks and the Conductor Ring: a wet works town under a split storm. Made the same way as
 [chapter 1](CHAPTER-1.md) to [chapter 3](CHAPTER-3.md). Each picture keeps its
-name, size, box and foot lines, so it drops in as it is. Nothing goes into the
-game until the owner has seen the whole chapter and said yes.
+name, size, box and foot lines, so it drops in as it is.
 
 Percent (foot) is up from the panel's bottom; across and rows are the
 picture's units, 3600 by 900. The eye line is row 504 unless said.
@@ -27,7 +26,10 @@ painted into a backdrop. Each of the storm's forks is a see-through picture of
 its own, to flare by turns (`coil_sky/bolts.py`, `bolts_near.py`): over the far
 storm `coilworks-fork-west` and `-east`, over the town's storm
 `coilworks-sky-fork-west` and `-east`; their boxes in the frame are `CUT` in
-`coil_sky/pictures.py`. Each grows out of a cloud and ends on the hills' ridge
+`coil_sky/pictures.py`. `backdrops/split-storm.ts` is the one place that puts
+a storm's sky and its two forks together, each a piece of its own, with soft
+copies for close-ups; every storm place takes its `far` from there
+(`tests/unit/comic-split-storm.test.ts`). Each grows out of a cloud and ends on the hills' ridge
 or the far roofs. The coils' small still sparks stay in the pictures. Rain is
 two falling layers of the comic's own.
 
@@ -44,3 +46,9 @@ the wire's (`coil_stop/tram.py`, `RAIL` and `WIRE`). Move either and it follows.
 ring shows a notch where its ends meet: let the sides of a box butt instead of
 overlap, and close a ring with `hoop` (`trail-blender/coilworks/town.py`), whose
 ends taper inside each other. Look for both at 3x.
+
+**The world trail shares these models** (`scripts/trail-blender/coilworks/`),
+and its pictures are of them as they are. What only a close look needs (seamless
+rings, dark lamps, polished coils) is an option there that is off by default:
+`closed`, `live`, `polished`, `core`. The lever seen close is the comic's own
+(`coil_town/switch_lever.py`).
