@@ -955,3 +955,5 @@ Beside the approved take; sound not listened to. Differs at 0.00–2.00 and 7.03
 - **56, 57:** from behind one now sees the box almost straight on. It stands before the paper box, on the marble, its shadow beside it, and goes dark with the lamps like all the rest.
 - **Small could, 56 and 57, left edge of the box:** the ropes of the near and the far corner lie almost on each other, so the edge has small steps of about 3 px (at 1080 wide). It is true to the lens, and nobody sees it at real size. Not worth a take of its own.
 - `one_picture.py`: only the finds of the approved take (5.167, 6.767).
+
+**Scene 9 again (`226b74404`): yes for the picture, nothing open.** The box covers the paws again, every picture of 8.33–9.47 and every second to sixth of 6.43–8.10 seen beside the approved take; the shadow of the lifted box still fades behind Pyranda (9.13–9.23). Against the last take only the paws at the box's edge differ (6.43–7.67, 8.47–8.67). `one_picture.py`: only the finds of the approved take. So 7, 9, 10, 11 and 12 have our yes; 5, 3, 2 and 1 are still to come.
