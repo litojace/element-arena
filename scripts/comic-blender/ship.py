@@ -22,9 +22,11 @@ SOFT_SIZE = (1440, 360)
 CLEAR, LIT_CLEAR = 90, 60
 
 
-def soften(im, units):
-    """Blurred with its see-through part, so that no dark rim comes in."""
-    small = im.convert("RGBa").resize(SOFT_SIZE, Image.LANCZOS)
+def soften(im, units, box=None):
+    """Blurred with its see-through part, so that no dark rim comes in; `box`:
+    the part of the frame it is cut to, if not the whole."""
+    size = tuple(round(side * SOFT_SIZE[0] / 3600) for side in box[2:]) if box else SOFT_SIZE
+    small = im.convert("RGBa").resize(size, Image.LANCZOS)
     return small.filter(ImageFilter.GaussianBlur(units * SOFT_SIZE[0] / 3600)).convert("RGBA")
 
 
@@ -168,7 +170,7 @@ def main():
             made[name] = Image.alpha_composite(under(made[name][0].size), made[name][0]), made[name][1]
     for name, (source, units) in getattr(place, "SOFT", {}).items():
         if source in made:
-            made[name] = soften(made[source][0], units), 80
+            made[name] = soften(made[source][0], units, getattr(place, "CUT", {}).get(source)), 80
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
         im = im.convert("RGB") if name in getattr(place, "OPAQUE", ()) else im

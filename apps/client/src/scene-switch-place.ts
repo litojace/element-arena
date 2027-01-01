@@ -10,6 +10,10 @@
 
 import { PANEL_EVENT } from "./ui/hub-panel";
 
+/** Told on the document when something of the hub's own comes into the top
+ *  bar or leaves it (lobby/golden-tag.ts). */
+export const HUB_BAR_EVENT = "ea-hub-bar";
+
 /** The least room between the switch and its neighbours (px). */
 export const SWITCH_CLEARANCE = 8;
 
@@ -128,11 +132,14 @@ const safeBottom = () =>
  * stands on the same axis as the switch, whatever the safe areas. Written
  * only when it changes: a style on <html> restyles the whole page.
  */
-function setSwitchX(x: string | null) {
+const setSwitchX = (x: string | null) => setOnRoot("--hub-scenes-x", x);
+/** Where the coins (or, without them, the gear) start. */
+const setPillsX = (x: string | null) => setOnRoot("--hub-pills-x", x);
+function setOnRoot(name: string, x: string | null) {
   const root = document.documentElement.style;
-  if ((root.getPropertyValue("--hub-scenes-x") || null) === x) return;
-  if (x === null) root.removeProperty("--hub-scenes-x");
-  else root.setProperty("--hub-scenes-x", x);
+  if ((root.getPropertyValue(name) || null) === x) return;
+  if (x === null) root.removeProperty(name);
+  else root.setProperty(name, x);
 }
 
 /** Keeps the switch placed as the screen and the pills change. */
@@ -149,10 +156,17 @@ export function watchSceneSwitch(nav: HTMLElement) {
     const cardBox = card?.getBoundingClientRect();
     if (!cardBox?.width || !pills.length) {
       setSwitchX(null);
+      setPillsX(null);
       nav.classList.remove("is-tight");
       return;
     }
-    const right = Math.min(...pills.map((r) => r.left));
+    const pillsX = Math.min(...pills.map((r) => r.left));
+    setPillsX(`${Math.round(pillsX)}px`);
+    // Golden Hour's tag hangs left of them, on the Lobby.
+    const tag = document
+      .getElementById("lobby-golden")
+      ?.getBoundingClientRect();
+    const right = tag?.width ? tag.left : pillsX;
     // The tabs narrow; the den icon beside them (hub-scene.ts) keeps its size.
     const tabs = nav.querySelectorAll("[data-hub-scene]").length;
     nav.classList.remove("is-tight");
@@ -189,6 +203,7 @@ export function watchSceneSwitch(nav: HTMLElement) {
     if (!frame) frame = requestAnimationFrame(place);
   };
   addEventListener("resize", schedule);
+  document.addEventListener(HUB_BAR_EVENT, schedule);
   // A hub screen opening or closing changes what the chat button must
   // avoid, only where it sits under the card (nothing else here depends on
   // the screens). Measured on every open, it laid out each new screen in

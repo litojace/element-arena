@@ -63,6 +63,7 @@ function fakeObject(calls?: Drawn[]) {
         calls?.push([name, args, own.depth as number]);
         if (name === "setPosition") [own.x, own.y] = args;
         if (name === "setRotation") own.rotation = args[0];
+        if (name === "setAngle") own.rotation = (args[0] * Math.PI) / 180;
         if (name === "setAlpha") own.alpha = args[0];
         if (name === "setDepth") own.depth = args[0];
         if (name === "setVisible") own.visible = args[0];
@@ -76,6 +77,27 @@ function fakeObject(calls?: Drawn[]) {
     },
   });
   return object;
+}
+
+/** A Phaser scene that only remembers what a rig asks of it. */
+export function fakeScene(loaded: (key: string) => boolean = () => true) {
+  const images: any[] = [],
+    drawn: Drawn[] = [],
+    body = fakeObject();
+  const scene: any = {
+    time: { now: 0 },
+    textures: { exists: loaded },
+    add: {
+      container: () => body,
+      graphics: () => fakeObject(drawn),
+      image: (x: number, y: number, key: string) => {
+        const image = fakeObject().setPosition(x, y).setTexture(key);
+        images.push(image);
+        return image;
+      },
+    },
+  };
+  return { scene, images, drawn, body };
 }
 
 const REST: AnimationPose = {
@@ -94,24 +116,11 @@ export function fakeRig(id: CharacterId, skin?: SkinLook) {
   const assets = rigAssets(id, null, ["up", "down", "left", "right"]),
     worn = skin ? rigAssets(id, skin) : [],
     loaded = new Set([...assets, ...worn].map(({ key }) => key));
-  const images: any[] = [],
-    drawn: Drawn[] = [],
-    body = fakeObject();
-  const scene = {
-    time: { now: 0 },
+  const { scene, images, drawn, body } = fakeScene(
     // A light's pictures are painted with the rig: there is no canvas here.
-    textures: { exists: (key: string) => loaded.has(key) || LIGHT.test(key) },
-    add: {
-      container: () => body,
-      graphics: () => fakeObject(drawn),
-      image: (x: number, y: number, key: string) => {
-        const image = fakeObject().setPosition(x, y).setTexture(key);
-        images.push(image);
-        return image;
-      },
-    },
-  };
-  const rig = new FighterRig(scene as any, id, assets);
+    (key) => loaded.has(key) || LIGHT.test(key),
+  );
+  const rig = new FighterRig(scene, id, assets);
   return {
     rig,
     /** The depth its body is drawn at: effects under it are behind it. */

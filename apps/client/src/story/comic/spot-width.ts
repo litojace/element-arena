@@ -1,4 +1,6 @@
 /**
+ * Where a spot's own measures fall in a panel of any shape.
+ *
  * How wide a thing with a width of its own is drawn (PanelSpot.width): so
  * much of the panel's width, less what the two that hold it reach in from
  * each side. Their arms grow with the panel's height, so no share of its
@@ -33,5 +35,17 @@ export function spotWidthCss(
   return [
     `${share}%`,
     ...(inset ? [`calc(${width * stretch}% - ${2 * inset * stretch}cqh)`] : []),
+  ];
+}
+
+/**
+ * Where a spot stands across its panel, in CSS, the best last likewise: its
+ * `aside` is in shares of its own height, so in the panel's height.
+ */
+export function spotLeftCss({ x, height, aside = 0 }: PanelSpot): string[] {
+  const up = aside * height;
+  return [
+    `${x + up / USUAL_SHAPE}%`,
+    ...(aside ? [`calc(${x}% + ${up}cqh)`] : []),
   ];
 }

@@ -352,6 +352,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
           backdrop: "heights-bridge",
           width: 1,
           ms: 5000,
+          cues: [{ at: 700, cue: "pound" }],
           camera: {
             from: { x: -20, y: 5, zoom: 1.4 },
             to: OVER_THE_BRIDGE,

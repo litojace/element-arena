@@ -43,13 +43,6 @@ export const FOLEY_CUES = {
     recipe: recipe(9, touch(1900, 1100, 0.09)),
     vary: true,
   },
-  // A paw on planks.
-  stepPlanks: {
-    recording: "story-step-planks-1",
-    takes: ["story-step-planks-2", "story-step-planks-3"],
-    recipe: recipe(11, touch(700, 400, 0.1)),
-    vary: true,
-  },
   // Somebody sits down: the ground gives, fur settles.
   sitDown: {
     recording: "story-sit-1",
@@ -69,13 +62,6 @@ export const FOLEY_CUES = {
     recording: "story-stone-lands-1",
     takes: ["story-stone-lands-2"],
     recipe: recipe(10, touch(1300, 600, 0.18)),
-    vary: true,
-  },
-  // A paw set on wood.
-  pawOnWood: {
-    recording: "story-paw-on-wood-1",
-    takes: ["story-paw-on-wood-2"],
-    recipe: recipe(11.5, touch(800, 500, 0.08)),
     vary: true,
   },
   // A card or a letter turned over.

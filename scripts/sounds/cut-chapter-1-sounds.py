@@ -10,18 +10,10 @@ Then set their levels with scripts/sounds/measure.spec.ts."""
 import sys
 
 import numpy as np
-from sound_cut import SR, Cutter, fade, mix, speed
+from sound_cut import SR, Cutter, fade, far_off, mix, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
-
-
-def far_off(y, hz):
-    """A gentle roll-off above `hz`, as distance and walls take the top off."""
-    spectrum = np.fft.rfft(y)
-    f = np.fft.rfftfreq(len(y), 1 / SR)
-    return np.fft.irfft(spectrum / np.sqrt(1 + (f / hz) ** 4), len(y))
-
 
 # Panel 4: the mountain, far off. A low rumble, and the stones it stirs.
 rumble = load("rumble.wav", 4.0, 6.4)
@@ -53,10 +45,6 @@ save("story-snort", mix((fade(horse, 0.03, 0.25), 0, 1), (fade(again, 0.03, 0.3)
 
 # Panel 11: stone settling after the fight's dust.
 save("story-settle", fade(far_off(load("cave_in_-_starninjas_0.ogg", 2.1, 4.0), 2600), 0.1, 1.0))
-
-# Panel 12: a few pebbles trickling down the wall.
-one, two = load("x-80-CC0-RPG-SFX_0/stones_01.ogg"), load("x-80-CC0-RPG-SFX_0/stones_02.ogg")
-save("story-pebbles", mix((fade(one, 0, 0.1), 0, 0.8), (fade(two, 0, 0.1), 0.45, 0.6), (fade(one, 0, 0.1), 1.0, 0.4)))
 
 # Panel 15: Cragmuff's head on the pillar. Stone on stone, with weight.
 stone = load("x-qubodupImpact/qubodupImpact/qubodupImpactStone.flac")

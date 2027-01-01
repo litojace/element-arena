@@ -1,6 +1,5 @@
 /** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
-import { alphaAt, shadeLeft, stillAlpha } from "./comic-timing";
 import type { ComicActor, PanelSpot } from "./comic-types";
 import { spotWidthCss } from "./spot-width";
 
@@ -61,29 +60,6 @@ export function setAfloat(
   node.style.setProperty("--rise", `${(-100 * FLOAT) / height}%`);
 }
 
-/** Its shadow's size and darkness, with it `aloft`, `alpha` of it showing and
- *  so far into a `hop` (comic-timing.ts shadeLeft). */
-export function leaveShade(
-  shade: HTMLElement,
-  aloft: number,
-  alpha: number,
-  hop = 0,
-) {
-  const { size, dark } = shadeLeft(aloft, alpha, hop);
-  shade.style.scale = size.toFixed(3);
-  shade.style.opacity = dark.toFixed(3);
-}
-
-/** A figure's shadow as its still has it: where it stands in the end. */
-export function restShade(shade: HTMLElement, a: ComicActor) {
-  shade.style.removeProperty("transform");
-  // (None once it is down in the ground.)
-  leaveShade(shade, a.floats ?? 0, a.into ? 0 : stillAlpha(a));
-  if (!a.leaves?.inStills) return;
-  const { dark } = shadeLeft(a.floats ?? 0, alphaAt(a, a.leaves.at));
-  fadeStill(shade, a.leaves, dark);
-}
-
 /**
  * `node`, a figure's still or its shadow, is `there` this much until the
  * figure leaves, and then fades to what its still has in the end
@@ -102,9 +78,12 @@ export function fadeStill(
   node.style.setProperty("--over", `${ms}ms`);
 }
 
-/** How far down a pose's picture its body ends, as a share of it. */
-export const feetShare = ({ picture, figure }: PaintedPose) =>
-  (figure.bottom - picture.top) / (picture.bottom - picture.top);
+/** How far down a pose's picture its body ends, as a share of it; or its
+ *  `ground`, rig units under its anchor, where it stands on something else. */
+export const feetShare = (
+  { picture, figure }: PaintedPose,
+  ground = figure.bottom,
+) => (ground - picture.top) / (picture.bottom - picture.top);
 
 /**
  * A painted pose placed by its figure: the body is `spot.height` tall and

@@ -127,6 +127,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.sign.orbBall": "宝珠球",
   "plaza.sign.plazaCup": "广场杯",
   "plaza.sign.dash": "冲刺",
+  "plaza.party.moved": "队友都在这边！已带你来到同一个广场。",
   "plaza.aria": "广场",
   "plaza.busy": "广场人太多啦，稍后再试吧。",
   "plaza.clock.title": "预览白天或夜晚",

@@ -87,7 +87,7 @@ const itsManners: ComicPanel = {
   ],
   ms: 7000,
   cues: [
-    { at: BONK, cue: "bonk" },
+    { at: BONK, cue: "softBump" },
     { at: SUNG, cue: "eighthNote", volume: 0.6 },
     { at: SUNG + 500, cue: "keeperNote", semitones: 7, volume: 0.4 },
   ],
@@ -175,7 +175,7 @@ const STARS = {
 const hm: ComicPanel = {
   ...GATE_SHOT,
   ms: 4600,
-  cues: [{ at: 1500, cue: "mm", volume: 0.5 }],
+  cues: [{ at: 1500, cue: "fawnTipsItsHead", volume: 0.5 }],
   camera: {
     from: { x: 20, y: -26, zoom: 1.6 },
     to: { x: 22, y: -29, zoom: 1.7 },

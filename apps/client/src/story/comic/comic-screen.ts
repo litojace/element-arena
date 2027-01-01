@@ -1,11 +1,13 @@
 /**
  * The comic screen: a story comic read page by page over whatever screen
- * opened it, as a motion comic. Tap the page (or Next, Space, Enter, →) for
- * the next panel, and a tap while a panel still plays finishes its motion
- * at once; Back (or ←) takes a step back; replies come once the last bubble
- * is up, and wait for a pick; Auto
- * turns panels by itself once each has played and been read; hold Skip to
- * leave (Esc, or Skip pressed from the keyboard, leaves at once).
+ * opened it, as a motion comic. Only its buttons act, never a tap on the
+ * story itself (owner, 31 Dec 2026: "chỉ bấm nút được thôi"). Next (or
+ * Space, Enter, →) brings the next panel, and while a panel still plays it
+ * finishes its motion first; Back (or ←) takes a step back; replies come
+ * once the last bubble is up, and wait for a pick (foot-turn.ts); Auto
+ * turns panels by itself once each has played and been read; Skip is held
+ * to leave (hold-skip.ts; Esc leaves at once). A quick double tap is one
+ * press (press-guard.ts): nobody passes a line they haven't seen.
  *
  * The newest panel plays: its rigs move, its camera drifts, its words pop
  * in (comic-stage.ts, story.css). Panels fade in; with Reduce motion they
@@ -20,7 +22,6 @@
 import { ComicBubbles } from "./comic-bubbles";
 import { keepFitted } from "./comic-fit";
 import { fitLettering } from "./comic-lettering";
-import { aimShades } from "./panel-shades";
 import { t } from "../../i18n";
 import type { Comic, ComicPage } from "./comic-types";
 import type { ComicStage, ComicYou } from "./comic-stage";
@@ -30,6 +31,9 @@ import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
 import { ComicSoundscape } from "./comic-soundscape";
 import { pageWait } from "./page-wait";
+import { footTurn } from "./foot-turn";
+import { holdSkip } from "../hold-skip";
+import { pressGuard } from "../press-guard";
 import type { ComicAudio } from "./comic-sounds";
 import {
   canStepBack,
@@ -62,8 +66,6 @@ export interface ComicOpening {
   earlier?: boolean;
 }
 
-/** How long Skip is held to leave (story.css fills it over the same time). */
-export const SKIP_HOLD_MS = 600;
 /**
  * How long the comic takes to fade off what is under it when it closes
  * (story.css reads it as --close-ms): never a cut (CLAUDE.md, "Effects fade
@@ -95,7 +97,7 @@ function buildLayer(comic: Comic, stage: ComicStage, earlier: boolean) {
   layer.dataset.comic = comic.id;
   layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
-  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${kickerLine(comic, earlier)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}${button("sc-skip", t("story.comic.skip"), "skip")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
+  layer.innerHTML = `<header class="sc-head"><div class="sc-heading${earlier ? " is-earlier" : ""}"><span class="sc-kicker">${kickerLine(comic, earlier)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
   const pages = comic.pages.map((page) => {
     const node = document.createElement("div");
@@ -204,11 +206,11 @@ function showComic(
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
   const soundscape = new ComicSoundscape(audio);
-  const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
   const next = layer.querySelector<HTMLButtonElement>(".sc-next")!;
-  const replies = layer.querySelector<HTMLElement>(".sc-replies")!;
+  const foot = footTurn(layer.querySelector<HTMLElement>(".sc-go")!);
+  const counts = pressGuard();
   const wait = pageWait(layer.querySelector<HTMLElement>(".sc-wait")!);
 
   let state: ReaderState = startReading();
@@ -220,7 +222,6 @@ function showComic(
   /** How far into itself it opened, ms. */
   let opened = 0;
   let finished = false;
-  let holdTimer: ReturnType<typeof setTimeout> | undefined;
   let finish!: (result: ComicResult) => void;
   const ended = new Promise<ComicResult>((resolve) => (finish = resolve));
 
@@ -247,14 +248,15 @@ function showComic(
     finished = false;
     node.classList.add("is-playing");
     if (carried) node.classList.add("is-carried");
-    node.classList.toggle(
-      "is-rigged",
-      stage.play(panel, node, { still: !stage.moving, from: opened }),
-    );
+    const live = stage.play(panel, node, {
+      still: !stage.moving,
+      from: opened,
+    });
+    node.classList.toggle("is-rigged", live);
     if (opened)
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
-    cues.play(panel, { carried, from: opened, moving: stage.moving });
+    cues.play(panel, { carried, from: opened, moving: stage.moving, live });
     soundscape.play(panel);
     carried = false;
     return true;
@@ -269,7 +271,7 @@ function showComic(
       panelMs(panel, (key) => t(key as never)) - opened,
     );
   };
-  /** A tap while the newest panel still plays finishes its motion at once. */
+  /** Next while the newest panel still plays finishes its motion at once. */
   const finishPlaying = () => {
     const panel = comic.pages[state.page].panels[state.shown - 1];
     if (
@@ -279,9 +281,9 @@ function showComic(
     )
       return false;
     finished = true;
-    for (const node of [playing, replies])
-      for (const a of node.getAnimations({ subtree: true }))
-        if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    for (const a of playing.getAnimations({ subtree: true }))
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    foot.hurry();
     stage.finish();
     cues.stop();
     soundscape.hurry();
@@ -290,14 +292,15 @@ function showComic(
   /** Next: finish the playing panel's motion first, then step on, unless a
    *  reply is waiting to be picked. */
   const onward = () => {
-    if (wait.on) return;
+    // (A press with nothing to do isn't one: it holds up no reply after it.)
+    if (wait.on || foot.answering || !counts()) return;
     if (!finishPlaying() && !waitsForReply(comic, state))
       go(stepOn(comic, state));
   };
   /**
    * When the page's replies come, ms into its newest panel: once all has been
    * said (with Reduce motion too), or at once to someone who has answered
-   * before. Till then their room is kept (story.css).
+   * before.
    */
   const repliesAt = ({ id, panels }: ComicPage) =>
     state.picked[id] ? 0 : bubblesUp(panels[state.shown - 1]);
@@ -314,21 +317,17 @@ function showComic(
     // The page left shows beside a panel narrower than it: it fades there.
     layer.classList.toggle("is-part-shown", state.shown < page.panels.length);
     back.disabled = !canStepBack(state);
-    const asking = showsReplies(comic, state);
-    next.hidden = asking;
-    replies.hidden = !asking;
-    replies.style.setProperty(
-      "--replies-at",
-      `${asking ? repliesAt(page) : 0}ms`,
-    );
-    replies.innerHTML = asking
-      ? page
+    if (showsReplies(comic, state))
+      foot.replies(
+        page
           .replies!.map(
             (r) =>
               `<button type="button" class="ui-btn sc-reply" data-comic="reply" data-reply="${r.id}" aria-pressed="${state.picked[page.id] === r.id}"><span>${t(r.line)}</span></button>`,
           )
-          .join("")
-      : "";
+          .join(""),
+        repliesAt(page),
+      );
+    else foot.next();
     layer.dataset.page = page.id;
     // A page that is the title says it once: the head's words leave.
     layer.classList.toggle(
@@ -346,7 +345,8 @@ function showComic(
     stage.enough();
     wait.over();
     clearTimeout(autoTimer);
-    clearTimeout(holdTimer);
+    foot.close();
+    skip.close();
     document.removeEventListener("keydown", onKey, true);
     cues.close();
     soundscape.close();
@@ -376,6 +376,11 @@ function showComic(
     draw();
     if (state.page !== from) turned?.(state.page);
   };
+  const skip = holdSkip({
+    leave: () => close(true),
+    hinting: (on) => layer.classList.toggle("is-hinting", on),
+  });
+  layer.querySelector(".sc-tools")!.append(skip.node);
   const onKey = (event: KeyboardEvent) => {
     const keys: Record<string, () => void> = {
       ArrowRight: onward,
@@ -394,15 +399,14 @@ function showComic(
     event.stopPropagation();
     act();
   };
-  // A tap anywhere on the comic may start the game's audio.
+  // A tap anywhere on the comic may start the game's audio; only its buttons
+  // do more.
   layer.addEventListener("pointerdown", () => cues.unlock());
   layer.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
       "[data-comic]",
     );
     const action = target?.dataset.comic;
-    // Skip leaves on a hold (below); pressed from the keyboard, at once.
-    if (action === "skip") return event.detail === 0 ? close(true) : undefined;
     if (action === "auto") {
       autoOn = !autoOn;
       auto.setAttribute("aria-pressed", String(autoOn));
@@ -410,23 +414,9 @@ function showComic(
     }
     if (action === "back") return go(stepBack(comic, state));
     if (action === "reply")
-      return go(pick(comic, state, target!.dataset.reply!));
+      return counts() && go(pick(comic, state, target!.dataset.reply!));
     if (action === "next") return onward();
-    if ((event.target as HTMLElement).closest(".sc-pages")) onward();
   });
-  // Hold Skip to leave: its block fills with cream while held (story.css);
-  // let go before it fills and nothing happens.
-  const letGo = () => {
-    clearTimeout(holdTimer);
-    skip.classList.remove("is-holding");
-  };
-  skip.addEventListener("pointerdown", (event) => {
-    if (event.button > 0) return;
-    skip.classList.add("is-holding");
-    holdTimer = setTimeout(() => close(true), SKIP_HOLD_MS);
-  });
-  for (const type of ["pointerup", "pointerleave", "pointercancel"])
-    skip.addEventListener(type, letGo);
   auto.setAttribute("aria-pressed", "false");
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
@@ -438,7 +428,6 @@ function showComic(
   const stopFitting = keepFitted(layer, (why) => {
     fitLettering(layer);
     bubbles.refit(why);
-    aimShades(layer);
   });
   draw();
   stage.onPage((i) => {
@@ -447,7 +436,6 @@ function showComic(
     stage.paintBackdrops(pages[i]);
     fitLettering(pages[i]);
     bubbles.built(i);
-    aimShades(pages[i]);
   });
   next.focus({ preventScroll: true });
   return ended;

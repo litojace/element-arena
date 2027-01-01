@@ -34,8 +34,9 @@ const PROG = (() => {
   // season tiers: 50 coins each; the four seasonal cosmetics sit at tiers 5 / 12 / 20 / 30
   const COSM = { 5: ["crest", "Aurora frame"], 12: ["aura", "Aurora aura"], 20: ["decor", "Aurora colors"], 30: ["spark", "Aurora finale"] };
   const reward = t => COSM[t] ? [COSM[t], true] : [["coin", "50 coins"], false];
-  // account level: Lv 1–50 exactly as today, then a climb to 9,000 XP per level by Lv 70 and ~1 level a week after
-  const xpNext = L => L < 50 ? 100 + 25 * (L - 1) : L < 70 ? Math.round((1300 + 7700 * ((L - 49) / 21) ** 1.3) / 50) * 50 : 9000 + 75 * (L - 69);
+  // account level: Lv 1–50 exactly as today, then a climb to 9,000 XP per level by Lv 70; a quarter more from Lv 60 (2.0)
+  const firstStep = L => L < 50 ? 100 + 25 * (L - 1) : L < 70 ? Math.round((1300 + 7700 * ((L - 49) / 21) ** 1.3) / 50) * 50 : 9000 + 75 * (L - 69);
+  const xpNext = L => L < 60 ? firstStep(L) : Math.round(firstStep(L) * 1.25 / 50) * 50;
   const LV_REWARD = { 15: "Comet arrival", 20: "Trailblazer aura", 25: "Aurora colors", 30: "Title: Arena Vanguard", 35: "Meteor finale", 40: "Champion laurel", 45: "Astral aura", 50: "Title: Elemental Legend", 55: "Prism frame", 60: "Title: Arena Veteran", 65: "Nova entrance", 70: "Starlit colors", 75: "Title: Mythic Champion", 80: "Solar aura", 85: "Eclipse finale", 90: "Title: Ascendant", 95: "Prismatic laurel", 100: "Title: Element Master + prismatic frame" };
   const lvCoins = L => L < 50 ? 30 : 100;
   // Daily Spark: the first 500 XP each day count double (catch-up for people who play less)
@@ -102,7 +103,7 @@ const PROG = (() => {
       <h5 class="jr-h">This week <span>250 season XP each · resets in ${dur(toMonday())}</span></h5>${weekly}
       <h5 class="jr-h">Level ${J.lv} / ${J.MAX} <span>${J.into}/${xpNext(J.lv)} XP</span></h5>
       <div class="jr-lvroad">${Object.entries(LV_REWARD).filter(([L]) => +L > J.lv).slice(0, 4).map(([L, n]) => `<div><b>Lv ${L}</b><span>${n}</span></div>`).join("")}</div>
-      <p class="note-demo">Every level gives coins (30 up to Lv 50, then 100). Lv 1–50 are unchanged; 51–100 take about a week each at the top. XP never changes fighter stats.</p>`];
+      <p class="note-demo">Every level gives coins (30 up to Lv 50, then 100). Lv 1–50 are unchanged; 51–100 take longer and longer. XP never changes fighter stats.</p>`];
   }
 
   function bind(el, kind) {

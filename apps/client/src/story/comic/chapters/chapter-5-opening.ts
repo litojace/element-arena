@@ -118,6 +118,8 @@ const sunglasses: ComicPanel = {
   backdrop: "promenade-arch",
   width: 1,
   ms: 4600,
+  // Three pairs go on, one after another.
+  cues: [{ at: 2400, cue: "glassTink", repeat: { times: 3, every: 200 } }],
   camera: {
     from: { x: 0, y: 0, zoom: 1.02 },
     to: { x: 0, y: 0, zoom: 1.07 },
@@ -513,7 +515,7 @@ const shinyToo: ComicPanel = {
           ...a,
           begins: { up: 9 },
           legs: [{ at: 100, ms: 700, to: { up: 0 } }],
-          spot: { x: 43, bottom: 14, height: 46 },
+          spot: { x: 43, bottom: 14, height: 36 },
           floats: 3,
         }
       : { ...a, spot: { x: 80, bottom: 14, height: 50 } },
@@ -545,7 +547,7 @@ const aTussleFirst: ComicPanel = {
           // (It hovers where it ended: no way left to go.)
           begins: undefined,
           legs: undefined,
-          spot: { x: 43, bottom: 21, height: 46 },
+          spot: { x: 43, bottom: 23, height: 36 },
           floats: 12,
         }
       : a,
