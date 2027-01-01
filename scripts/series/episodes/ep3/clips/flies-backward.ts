@@ -122,7 +122,8 @@ function voltkit(t: number): Actor {
   return {
     ...onThePost(COILEMUR, {
       ...{ swing, legs: legsAt(t), box: boxAt(t), off: GETS.off * offAt(t) },
-      goggles: 0.5 * ease(t, ...CLICK) + 0.05 * swings(t, CLICK[1], 22, 9),
+      // (A little: further, the band's end would leave the back of its head.)
+      goggles: 0.13 * ease(t, ...CLICK) + 0.03 * swings(t, CLICK[1], 22, 9),
     }),
     mood: runs > 0.5 ? "determined" : flat ? "normal" : "worried",
     mouth: t < CLICK[1] ? "agape" : runs > 0.5 ? "strained" : "flat",
