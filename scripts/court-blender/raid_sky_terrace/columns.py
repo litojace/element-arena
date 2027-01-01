@@ -9,6 +9,8 @@ from . import plan
 
 SQUASH = 0.65
 ROW = plan.COLUMN * np.sqrt(3) / 2
+# How many places away a column can still touch this one.
+REACH = (-2, -1, 0, 1, 2)
 
 
 def roll(i, j, k):
@@ -21,15 +23,20 @@ def middle(i, j):
     return (i + 0.5 * np.mod(j, 2)) * plan.COLUMN + far * np.cos(way), j * ROW + far * np.sin(way)
 
 
+def push(i, j):
+    """How much bigger than its neighbors column (i, j) grew (px2): a seam lies nearer the smaller one."""
+    return 2 * plan.COLUMN * plan.PUSH * (roll(i, j, 4) - 0.5)
+
+
 def cells(x, y):
     """Px to the nearest seam, and the number of the column each spot is on."""
     v = y / SQUASH
     j0 = np.floor(v / ROW + 0.5)
-    near = [(j0 + dj, np.floor(x / plan.COLUMN - 0.5 * np.mod(j0 + dj, 2) + 0.5) + di) for dj in (-1, 0, 1) for di in (-1, 0, 1)]
+    near = [(j0 + dj, np.floor(x / plan.COLUMN - 0.5 * np.mod(j0 + dj, 2) + 0.5) + di) for dj in REACH for di in REACH]
     best, bi, bj = np.full(x.shape, np.inf), 0 * x, 0 * x
     for j, i in near:
         a, b = middle(i, j)
-        d = (x - a) ** 2 + (v - b) ** 2
+        d = (x - a) ** 2 + (v - b) ** 2 - push(i, j)
         closer = d < best
         best, bi, bj = np.where(closer, d, best), np.where(closer, i, bi), np.where(closer, j, bj)
     a0, b0 = middle(bi, bj)
@@ -37,7 +44,7 @@ def cells(x, y):
     for j, i in near:
         a, b = middle(i, j)
         wide = np.hypot(a - a0, b - b0)
-        gap = ((x - a) ** 2 + (v - b) ** 2 - best) / (2 * np.maximum(wide, 1))
+        gap = ((x - a) ** 2 + (v - b) ** 2 - push(i, j) - best) / (2 * np.maximum(wide, 1))
         edge = np.where(wide > 1, np.minimum(edge, gap), edge)
     return edge, bi, bj
 
@@ -59,11 +66,12 @@ def outline(i, j):
     """A column's corners (px across, px of true ground)."""
     a, b = middle(i, j)
     points = [(a - 200, b - 200), (a + 200, b - 200), (a + 200, b + 200), (a - 200, b + 200)]
-    for dj in (-2, -1, 0, 1, 2):
-        for di in (-2, -1, 0, 1, 2):
+    for dj in REACH:
+        for di in REACH:
             if di or dj:
                 c, d = middle(i + di, j + dj)
-                points = cut(points, (a + c) / 2, (b + d) / 2, c - a, d - b)
+                t = 0.5 + (push(i, j) - push(i + di, j + dj)) / (2 * ((c - a) ** 2 + (d - b) ** 2))
+                points = cut(points, a + (c - a) * t, b + (d - b) * t, c - a, d - b)
     return points
 
 
@@ -78,15 +86,18 @@ def beyond(points):
 
 def height(side, x, y, chance):
     """How high a column stands, drawn px up; None where there is none."""
-    s = plan.SHELF
+    s, out = plan.SHELF, max(-x, x - 1600, 0)
+    def sinking(past):
+        """Down and down until the clouds close over them."""
+        return None if past > plan.SINKS else -40 - 0.95 * past - 46 * chance
     if side == "front":
         # It rounds off toward both sides, as a rim does.
         far = y - 900 + 0.55 * max(-x - 60, x - 1660, 0)
-        for out, up in plan.STEPS:
-            if far < out * (0.73 + 0.24 * chance):
-                return up - 16 * chance
+        for reach, up in plan.STEPS:
+            if far < reach * (0.73 + 0.24 * chance):
+                down = sinking(out - s["side"]) if out > s["side"] else up
+                return None if down is None else min(up - 16 * chance, down)
         return None
-    out = max(-x, x - 1600, 0)
     if out < s["side"] * (0.9 + 0.2 * chance) and y > plan.LIP * (0.94 + 0.12 * chance):
         return s["low"] + s["more"] * chance
     c = plan.CRATER
@@ -95,10 +106,10 @@ def height(side, x, y, chance):
     past = max(out - s["side"], 0.45 * (plan.LIP - y))
     if y < plan.LIP and out < s["side"]:
         return max(-50 - 0.9 * past, c["up"] + 62) - 40 * chance   # the crater's wall, over its lake
-    return None if past > 190 else -50 - 0.9 * past - 40 * chance
+    return sinking(past)
 
 
-def column(s, points, up, foot):
+def column(s, sides, top, points, up, foot):
     """One column: straight sides, its top's edge worn round."""
     area = sum(a * d - c * b for (a, b), (c, d) in zip(points, points[1:] + points[:1]))
     if abs(area) < 240:
@@ -114,24 +125,29 @@ def column(s, points, up, foot):
             out.append((mx + (a - mx) * k, (my + (b - my) * k) * SQUASH, h))
         return out
     rings = [ring(1.2, foot), ring(1.2, up - 5), ring(2.4, up - 1.8), ring(6.0, up)]
-    faces = [(r * n + k, r * n + (k + 1) % n, (r + 1) * n + (k + 1) % n, (r + 1) * n + k) for r in range(3) for k in range(n)]
-    s.add([at(*p) for one in rings for p in one], [*faces, tuple(range(3 * n, 4 * n))])
+    def band(a, b):
+        return [at(*p) for p in (*a, *b)], [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
+    s.use(sides).add(*band(rings[0], rings[1]))
+    s.use(top)
+    for a, b in zip(rings[1:], rings[2:]):
+        s.add(*band(a, b))
+    s.add([at(*p) for p in rings[3]], [tuple(range(n))])
 
 
 def stand():
     """Every column past the floor's edge."""
-    shapes = [Built(f"columns-{k}") for k in range(3)]
-    for k, s in enumerate(shapes):
-        s.use(P.basalt(k))
+    shapes, rock, earth = [Built(f"columns-{k}") for k in range(3)], [P.basalt(k) for k in range(3)], [P.earth(k) for k in range(3)]
     for j in range(-8, 24):
         for i in range(-6, 20):
-            tone, chance = shapes[int(roll(i, j, 5) * 2.999)], float(roll(i, j, 3))
+            tone, chance = int(roll(i, j, 5) * 2.999), float(roll(i, j, 3))
             for side, points in beyond(outline(i, j)).items():
                 if len(points) < 3:
                     continue
                 a, b = middle(i, j)
                 up = height(side, float(a), float(b) * SQUASH, chance)
                 if up is not None:
-                    column(tone, points, float(up), plan.BELOW)
+                    # Up where the camp is, earth and ash are trodden over their tops.
+                    top = earth if up > 0 else rock
+                    column(shapes[tone], rock[tone], top[tone], points, float(up), plan.BELOW)
     for s in shapes:
         s.done()

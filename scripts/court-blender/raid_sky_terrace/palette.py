@@ -4,14 +4,24 @@ clear of it. Warm wood and canvas round it; the glow is only in the crater."""
 import courtkit  # noqa: F401
 import kit
 
-FLOOR, SEAM = ("#464852", "#444650", "#484a54"), "#23242c"
+FLOOR, SEAM = ("#253139", "#232e36", "#28343c"), "#11161d"
+ASH = "#8a8078"
+GRASS = ("#8c8560", "#6f7458", "#a39468")
+PETALS = ("#e2d6c4", "#b9a7cf", "#d9b878")
+PRINT = "#1e2833"
 DEEP, DEEP_LOW = "#6a4c66", "#94637a"      # the evening under the clouds
 SKY_LOW, SKY_HIGH = "#e9b9a0", "#8a6a94"
 
 
 def basalt(n=0):
-    a, b = (("#4b4d58", "#41434d"), ("#50515b", "#454650"), ("#474a56", "#3d404b"))[n]
+    a, b = (("#303b43", "#273139"), ("#343f47", "#2b353d"), ("#2d373f", "#242d35"))[n]
     return kit.hue(a, second=b, mottle=0.10, worn=0.30, rough=0.95, vary=0.03, bump=0.25)
+
+
+def earth(n=0):
+    """Trodden earth and ash, where the camp is: paler and warmer than the floor."""
+    a, b = (("#7a6f60", "#665d52"), ("#817565", "#6d6357"), ("#74695b", "#61584e"))[n]
+    return kit.hue(a, second=b, mottle=0.16, worn=0.15, rough=1.0, vary=0.03, bump=0.3)
 
 
 def stone():
@@ -48,11 +58,11 @@ def copper():
 
 def fire():
     """The lake in the crater."""
-    return kit.hue("#ff8a34", second="#e8502a", mottle=0.5, glow=0.9, worn=0, vary=0)
+    return kit.hue("#ff8a34", second="#d8481f", mottle=0.5, glow=0.8, worn=0, vary=0)
 
 
 def crust():
-    return kit.hue("#4a3440", second="#3a2936", mottle=0.15, worn=0.3, rough=1.0, vary=0.05, bump=0.3)
+    return kit.hue("#43303a", second="#2f222d", mottle=0.25, worn=0.3, rough=1.0, vary=0.05, bump=0.3)
 
 
 def rope():
@@ -64,4 +74,4 @@ def sweet():
 
 
 def coal():
-    return kit.hue("#ff9a4a", second="#c9482a", mottle=0.3, glow=0.6, worn=0, vary=0)
+    return kit.hue("#e8803c", second="#8f3a28", mottle=0.45, glow=0.35, worn=0, vary=0)

@@ -116,7 +116,7 @@ def main():
     x0, x1, y0, y1 = window
     step = getattr(court, "STEP", STEP) * max(1, 2 / o.scale)
     # What lies high shows further up than it is, what lies low further down.
-    ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - getattr(court, "BEHIND", BEHIND), y1 + 260), step)
+    ground = sand.lay(lambda x, y: court.lie(x, y, layout, dressed), (x0 - 60, x1 + 60, y0 - getattr(court, "BEHIND", BEHIND), y1 + 260), step, getattr(court, "CREVICE", sand.CREVICE))
     # A piece's shade lies on the bare floor: all else is as it is there.
     court.stand_round(layout, "court" if part == "shade" else part)
     covers = court.cover(layout) if dressed or part == "shade" else []

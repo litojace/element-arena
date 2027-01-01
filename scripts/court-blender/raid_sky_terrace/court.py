@@ -13,6 +13,8 @@ LIGHT = Light(sun=1.9, sun_colour="#ffe0c4", soft=0.10, sky=0.75, sky_colour="#b
 FOG_LIGHT = Light(sun=3.2, sun_colour="#ffdcb4", sky=0.40), (0.62, -0.50, -0.48)
 # Seams run every way: the ground's sheet is finer than most (px).
 STEP = 1.1
+# What lies deep in a seam: cool, for red on a floor is a warning's.
+CREVICE = "#20262f"
 # The ground under the clouds is drawn that much lower than its spot.
 BEHIND = 560
 
