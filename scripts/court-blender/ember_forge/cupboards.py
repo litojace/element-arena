@@ -7,8 +7,10 @@ from .built import Built
 from .pantry import plates
 
 # The wall cupboards (drawn px up), how far they stand out (px of ground), and
-# how wide one is. The window's gap lies between them, its middle the court's.
-LOW, HIGH, OUT, WIDE = 150, 356, 44, 150
+# how wide one is: four from the window to each end of the court, so that a gap,
+# not a knob, falls where two pictures meet. The window's gap lies between them,
+# its middle the court's.
+LOW, HIGH, OUT, WIDE = 150, 356, 44, 147.5
 GAP = 590, 1010
 
 

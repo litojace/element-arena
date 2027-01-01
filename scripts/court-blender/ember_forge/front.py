@@ -13,8 +13,9 @@ from .cloth import gingham, hang
 from .cupboards import door, knob
 from .marble import FLOOR, FRONT
 
-WIDE = 200                 # one bay; the oven's is the one round the middle
-OVEN = 700, 900
+OVEN = 700, 900            # round the court's middle
+WIDE = 175                 # one bay: four from the oven to each end of the slab, so
+                           # that a gap, not a handle, falls where two pictures meet
 LIP, DRAWER, KICK = -15, -56, FLOOR + 20
 FACE = FRONT - 5           # the cupboards stand a little back under the edge
 
@@ -89,11 +90,9 @@ def towel(x, wide, y, up):
 
 def stand():
     edge()
-    k = 0
-    for x in range(WEST - 70, EAST, WIDE):
-        if x != OVEN[0]:
-            bay(k, x, x + WIDE)
-            k += 1
+    for k in range(9):
+        bay(f"west-{k}", OVEN[0] - WIDE * (k + 1), OVEN[0] - WIDE * k)
+        bay(f"east-{k}", OVEN[1] + WIDE * k, OVEN[1] + WIDE * (k + 1))
     oven()
     s = Built("kick")
     s.use(P.plain("#8a5f68")).block(WEST, EAST, FACE - 22, FACE - 14, FLOOR - 2, KICK + 2, 0.004)

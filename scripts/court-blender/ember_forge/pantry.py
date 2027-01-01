@@ -96,8 +96,9 @@ def shelf(name, x0, x1, seed):
     s, up, out = Built(name, seed), 62, 30
     s.use(P.oak(0)).block(x0, x1, 8, out, up - 6, up, 0.012)
     for x in (x0 + 34, x1 - 34):
-        s.use(P.oak(2)).block(x - 3, x + 3, 8, 12, up - 30, up - 5, 0.008)
-        s.rod([(x, 11, up - 27), (x, 16, up - 15), (x, 26, up - 7)], 2.6, 8)
+        # Broad and long enough to be seen for what it is under the board.
+        s.use(P.oak(0)).block(x - 5, x + 5, 8, 14, up - 46, up - 5, 0.02)
+        s.block(x - 3.5, x + 3.5, 10, 26, up - 16, up - 5, 0.02)
     jars(s, x0 + 12, x1 - 12, 19, up, seed)
     s.use(P.brass()).rod([(x0 + 60, 20, up - 10), (x1 - 60, 20, up - 10)], 1.0, 8)
     n = round((x1 - x0 - 190) / 54)
