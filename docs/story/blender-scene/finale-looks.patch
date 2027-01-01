@@ -1,4 +1,4 @@
-From 4e0c0eebebcbaa0085946ad2cba87cad0a3238c6 Mon Sep 17 00:00:00 2001
+From 2e5c8cf967d2beb5f7e6caef041b144f4c25effb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 22:14:50 +0000
 Subject: [PATCH 1/2] Story: everybody who finds Fawnfare looks at it [skip ci]
@@ -221,10 +221,10 @@ index 00cc7a17b..065a3237c 100644
 + *  phone's size this shows where it looks more than its eyes do. */
 +export const bentTo = (x: number, at: number) => sideOf(x, at) * 7;
 diff --git a/apps/client/src/story/comic/comic-stage.ts b/apps/client/src/story/comic/comic-stage.ts
-index f00e7d0ff..c8515c3c6 100644
+index a17c7cc13..4dbe29dd4 100644
 --- a/apps/client/src/story/comic/comic-stage.ts
 +++ b/apps/client/src/story/comic/comic-stage.ts
-@@ -41,7 +41,7 @@ import {
+@@ -46,7 +46,7 @@ import {
    facingAt,
    finalFacing,
    asleepAt,
@@ -233,7 +233,7 @@ index f00e7d0ff..c8515c3c6 100644
    finalMood,
    finalPose,
    motionEnds,
-@@ -128,7 +128,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -133,7 +133,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      light: a.light,
      // One of a layer that leans in its panel leans as a picture (comic-panel.ts).
      lean: a.layer && a.leans ? undefined : a.lean,
@@ -243,7 +243,7 @@ index f00e7d0ff..c8515c3c6 100644
      meditates: a.meditates,
      changed: !!a.changes,
      tilt: a.tilt,
-@@ -145,7 +146,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
+@@ -150,7 +151,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
      glasses: a.glasses,
      stars: a.stars,
      mood: finalMood(a),
@@ -253,7 +253,7 @@ index f00e7d0ff..c8515c3c6 100644
      asleep: asleepAt(a, Infinity),
      onFloor: isGuest(a.who) && !a.noShadow && !a.floats && !a.silhouette,
 diff --git a/apps/client/src/story/comic/comic-timing.ts b/apps/client/src/story/comic/comic-timing.ts
-index c09a7d22f..2036b997b 100644
+index 3f4c8b35c..99e840d79 100644
 --- a/apps/client/src/story/comic/comic-timing.ts
 +++ b/apps/client/src/story/comic/comic-timing.ts
 @@ -8,6 +8,7 @@ import type { AnimationState } from "../../animation/controller";
@@ -264,7 +264,7 @@ index c09a7d22f..2036b997b 100644
    type Gaze,
    type ToldFace,
  } from "../../art/story-faces";
-@@ -373,11 +374,19 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
+@@ -386,11 +387,19 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
    return gaze;
  }
  
@@ -285,7 +285,7 @@ index c09a7d22f..2036b997b 100644
      .filter((face) => !isEverydayFace(face));
    return facesOnce(faces);
  }
-@@ -639,7 +648,7 @@ export function actorFrame(
+@@ -652,7 +661,7 @@ export function actorFrame(
      facing: facingAt(a, ms),
      speed: 0,
      mood: moodAt(a, ms),
@@ -295,10 +295,10 @@ index c09a7d22f..2036b997b 100644
      asleep: asleepAt(a, ms),
      changed: changedAt(a, ms),
 diff --git a/apps/client/src/story/comic/comic-types.ts b/apps/client/src/story/comic/comic-types.ts
-index 5e6ed6811..9303da200 100644
+index 9ab55cc8e..a6643181f 100644
 --- a/apps/client/src/story/comic/comic-types.ts
 +++ b/apps/client/src/story/comic/comic-types.ts
-@@ -253,7 +253,8 @@ export interface ComicActor {
+@@ -257,7 +257,8 @@ export interface ComicActor {
     * and pets.
     */
    tilt?: number;
@@ -405,41 +405,82 @@ index 000000000..58c7062c3
 2.43.0
 
 
-From cf36246d8b751f36e1bac68f6fdc9490703425cd Mon Sep 17 00:00:00 2001
+From c1fefd4cbd3748f1dbcd426371d2e2f2b789c3a7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 1 Jan 2027 22:41:34 +0000
-Subject: [PATCH 2/2] Story: five more pages of the finale look at the one they
+Date: Fri, 1 Jan 2027 23:05:35 +0000
+Subject: [PATCH 2/2] Story: four more pages of the finale look at the one they
  are about [skip ci]
 
 The same fault as on "everybody": those on the hall's farther rows stood in
 profile and looked along their own row, past Fawnfare before them.
 
-- sat-down, seven-names, deep-breath, sniper-rule: the farther row is seen
-  from the front, eyes and head down to it (watchesNearer, bentTo).
+- sat-down, seven-names, deep-breath: the farther row is seen from the
+  front, its eyes as far down to Fawnfare as they go (the new "far" looks:
+  they are small in the picture) and its heads bent to it (allEyesOn).
 - seven-names: Coilemur sat with its back to it, and faces it now.
-- dont-snuff: Cindrake says its line to Fawnfare, not to us.
-- No one's place or size changes.
+- dont-snuff: Cindrake turns to Fawnfare to answer, not to us.
+- deep-breath: Astrabun stands 2% to the right and Duskveil half a percent
+  to the left, so that Crackle's words fit between them, close to it.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DkYiJqaQGcAxNvN8drZ2eC
 ---
- .../comic/chapters/finale-nobody-look.ts      | 23 ++++++++++-----
- .../src/story/comic/chapters/finale-reveal.ts |  3 +-
- .../src/story/comic/chapters/finale-seed.ts   | 18 +++++++-----
- .../src/story/comic/chapters/finale-shy.ts    |  8 ++++--
- tests/unit/story-finale-looks.test.ts         | 28 ++++++++++++++++---
- 5 files changed, 58 insertions(+), 22 deletions(-)
+ apps/client/src/art/story-faces.ts            | 11 +++++--
+ .../comic/chapters/finale-nobody-look.ts      | 30 ++++++++++-------
+ .../src/story/comic/chapters/finale-reveal.ts |  8 +++--
+ .../src/story/comic/chapters/finale-seed.ts   | 16 ++++++----
+ .../src/story/comic/chapters/hall-rows.ts     | 11 +++++++
+ tests/unit/story-finale-looks.test.ts         | 32 +++++++++++++++----
+ 6 files changed, 78 insertions(+), 30 deletions(-)
 
+diff --git a/apps/client/src/art/story-faces.ts b/apps/client/src/art/story-faces.ts
+index a0b5228a7..25a46da21 100644
+--- a/apps/client/src/art/story-faces.ts
++++ b/apps/client/src/art/story-faces.ts
+@@ -31,7 +31,10 @@ export type Gaze =
+   | "up-left"
+   | "up-right"
+   | "down-left"
+-  | "down-right";
++  | "down-right"
++  // As far as the eyes go: who is small in the picture, so that it is seen.
++  | "far-down-left"
++  | "far-down-right";
+ 
+ /** A face's mouth, in place of the champion's own smile. */
+ export type StoryMouth =
+@@ -131,6 +134,7 @@ export const isStoryMood = (mood: string): mood is ToldMood =>
+ 
+ /** How far a look moves the iris, of the eye's half width and half height. */
+ const LOOKS = { across: 0.26, up: 0.24, down: 0.18 };
++const LOOKS_FAR = { across: 0.44, up: 0.24, down: 0.3 };
+ 
+ /**
+  * How far the inside of an eye moves to look `gaze`, of its half width and
+@@ -139,10 +143,11 @@ const LOOKS = { across: 0.26, up: 0.24, down: 0.18 };
+ export function gazeShift(gaze: Gaze | undefined, mirrored = false) {
+   if (!gaze) return undefined;
+   const has = (way: string) => gaze.split("-").includes(way);
++  const looks = has("far") ? LOOKS_FAR : LOOKS;
+   const across = has("left") ? -1 : has("right") ? 1 : 0;
+   return {
+-    x: across * LOOKS.across * (mirrored ? -1 : 1),
+-    y: has("up") ? -LOOKS.up : has("down") ? LOOKS.down : 0,
++    x: across * looks.across * (mirrored ? -1 : 1),
++    y: has("up") ? -looks.up : has("down") ? looks.down : 0,
+   };
+ }
+ 
 diff --git a/apps/client/src/story/comic/chapters/finale-nobody-look.ts b/apps/client/src/story/comic/chapters/finale-nobody-look.ts
-index 8c8edab89..f7afa5d22 100644
+index 8c8edab89..b78352536 100644
 --- a/apps/client/src/story/comic/chapters/finale-nobody-look.ts
 +++ b/apps/client/src/story/comic/chapters/finale-nobody-look.ts
-@@ -5,27 +5,36 @@
+@@ -5,27 +5,35 @@
   */
  import type { CharacterId } from "@arena/shared";
  import type { ComicActor, ComicPage, Facing } from "../comic-types";
 -import { HALL_ROW, JUST_OFF } from "./hall-rows";
-+import { HALL_ROW, JUST_OFF, watchesNearer, bentTo } from "./hall-rows";
++import { HALL_ROW, JUST_OFF, allEyesOn } from "./hall-rows";
  
  /**
   * Those who hold the notes down, two to a pool of light where there is room
@@ -456,9 +497,11 @@ index 8c8edab89..f7afa5d22 100644
 +  ["glacelle", 35],
 +  ["cindrake", 31],
    ["sunbara", 58.5],
-   ["duskveil", 63],
+-  ["duskveil", 63],
++  ["duskveil", 62.5],
    ["tidefin", 67.5],
-   ["astrabun", 72],
+-  ["astrabun", 72],
++  ["astrabun", 74],
  ];
 +/** Where Fawnfare goes once it finds no breath: behind you. */
 +const HIDES_AT = 59;
@@ -470,14 +513,13 @@ index 8c8edab89..f7afa5d22 100644
 +    ...(looks
 +      ? { facing: looks }
 +      : {
-+          ...watchesNearer(x, HIDES_AT),
-+          headLean: bentTo(x, HIDES_AT),
++          ...allEyesOn(x, HIDES_AT),
 +          mood: "gentle",
 +        }),
      layer: "mid",
      spot: { x, bottom: HALL_ROW.far, height: 25 },
    }));
-@@ -122,7 +131,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
+@@ -122,7 +130,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
              turns: [{ at: 3800, facing: "right" }],
              begins: { x: -14 },
              legs: [{ at: 3800, ms: 700, to: { x: 0 }, gait: "run" }],
@@ -486,23 +528,39 @@ index 8c8edab89..f7afa5d22 100644
            },
            {
              who: "you",
+@@ -136,8 +144,8 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
+             who: "crackle",
+             line: "story.finale.itsShy",
+             left: 66,
+-            right: 14,
+-            top: 20,
++            right: 22,
++            top: 40,
+             at: 5400,
+           },
+         ],
 diff --git a/apps/client/src/story/comic/chapters/finale-reveal.ts b/apps/client/src/story/comic/chapters/finale-reveal.ts
-index ab4039418..af5b2c3a2 100644
+index ab4039418..884b5b322 100644
 --- a/apps/client/src/story/comic/chapters/finale-reveal.ts
 +++ b/apps/client/src/story/comic/chapters/finale-reveal.ts
-@@ -697,8 +697,9 @@ export const FINALE_REVEAL: Comic = {
+@@ -695,10 +695,12 @@ export const FINALE_REVEAL: Comic = {
+             {
+               who: "cindrake",
                pose: "idle",
-               facing: "left",
+-              facing: "left",
++              facing: "down",
++              gaze: "down-right",
                spot: { x: 80, bottom: HALL_ROW.near, height: 46 },
 -              // It looks at its own flame, then away from it.
+-              turns: [{ at: 3300, facing: "down" }],
 +              // It looks at its own flame, then away from it, to the small one.
-               turns: [{ at: 3300, facing: "down" }],
-+              gazes: [{ at: 3300, gaze: "down-left" }],
++              turns: [{ at: 3300, facing: "left" }],
++              gazes: [{ at: 3300 }],
              },
            ],
            bubbles: [
 diff --git a/apps/client/src/story/comic/chapters/finale-seed.ts b/apps/client/src/story/comic/chapters/finale-seed.ts
-index 21173395f..8b6227e56 100644
+index 21173395f..ece82be06 100644
 --- a/apps/client/src/story/comic/chapters/finale-seed.ts
 +++ b/apps/client/src/story/comic/chapters/finale-seed.ts
 @@ -8,12 +8,11 @@ import type { CharacterId } from "@arena/shared";
@@ -510,7 +568,7 @@ index 21173395f..8b6227e56 100644
  import { arrived } from "./arrived";
  import { LEANED_IN, SEVEN_LAND } from "./finale-seven-land";
 -import { HALL_ROW } from "./hall-rows";
-+import { HALL_ROW, watchesNearer, bentTo } from "./hall-rows";
++import { HALL_ROW, allEyesOn } from "./hall-rows";
  import type {
    Comic,
    ComicActor,
@@ -519,18 +577,17 @@ index 21173395f..8b6227e56 100644
    PanelSpot,
    ThingInHand,
    ComicPanel,
-@@ -38,7 +37,9 @@ const sitsToListen = ([who, x, bottom, at]: (typeof RING)[number]): [
+@@ -38,7 +37,8 @@ const sitsToListen = ([who, x, bottom, at]: (typeof RING)[number]): [
  ] => {
    const it = {
      who,
 -    facing: x < 44 ? "right" : x > 56 ? "left" : "down",
-+    ...watchesNearer(x, 56),
-+    headLean: bentTo(x, 56),
++    ...allEyesOn(x, 56),
 +    mood: "gentle",
      layer: "mid",
      echo: true,
      spot: { x, bottom, height: 26 },
-@@ -124,7 +125,8 @@ const names = (): ComicSound[] =>
+@@ -124,7 +124,8 @@ const names = (): ComicSound[] =>
  /** They all lean in for the one that doesn't come. */
  const LEANS_IN = { at: sungAt(6) + 250, ms: 600 };
  
@@ -540,18 +597,17 @@ index 21173395f..8b6227e56 100644
  const FAR_HALF: readonly (readonly [CharacterId, number, number])[] = [
    ["tidefin", 34, HALL_ROW.far],
    ["halcyra", 58.5, HALL_ROW.far],
-@@ -135,7 +137,9 @@ const farHalf = (): ComicActor[] =>
+@@ -135,7 +136,8 @@ const farHalf = (): ComicActor[] =>
    FAR_HALF.map(([who, x, bottom]) => ({
      who,
      pose: "sit",
 -    facing: x < 44 ? "right" : x > 56 ? "left" : ("down" as Facing),
-+    ...watchesNearer(x, 53),
-+    headLean: bentTo(x, 53),
++    ...allEyesOn(x, 53),
 +    mood: "listening",
      layer: "mid",
      spot: { x, bottom, height: 23 },
    }));
-@@ -581,8 +585,8 @@ export const FINALE_SEED: Comic = {
+@@ -581,8 +583,8 @@ export const FINALE_SEED: Comic = {
              {
                who: "coilemur",
                pose: "sit",
@@ -562,40 +618,30 @@ index 21173395f..8b6227e56 100644
                leans: LEANS_IN,
                spot: { x: 66, bottom: HALL_ROW.near, height: 38 },
              },
-diff --git a/apps/client/src/story/comic/chapters/finale-shy.ts b/apps/client/src/story/comic/chapters/finale-shy.ts
-index baf36281b..893020d33 100644
---- a/apps/client/src/story/comic/chapters/finale-shy.ts
-+++ b/apps/client/src/story/comic/chapters/finale-shy.ts
-@@ -5,7 +5,7 @@
-  * notes and a gap, somebody too shy to fill it, and your line.
-  */
- import { NOBODY_LOOK } from "./finale-nobody-look";
--import { HALL_ROW } from "./hall-rows";
-+import { HALL_ROW, watchesNearer, bentTo } from "./hall-rows";
- import type { Comic, ComicActor } from "../comic-types";
- 
- /** Chapter 1's panel 3a: the camera, and where each of them stands in it. */
-@@ -29,11 +29,13 @@ const MEETING = 66;
- /** Then, close: beak to fork, this far into its panel. */
- const TING = 1800;
- 
--/** The others, watching from the pools of light: stills. */
-+/** The others, watching the two from the pools of light: stills. */
- const onlooker = (who: ComicActor["who"], x: number): ComicActor => ({
-   who,
-   pose: "idle",
--  facing: x < 50 ? "right" : "left",
-+  ...watchesNearer(x, MEETING),
-+  headLean: bentTo(x, MEETING),
-+  mood: "gentle",
-   layer: "mid",
-   spot: { x, bottom: HALL_ROW.far, height: 25 },
- });
+diff --git a/apps/client/src/story/comic/chapters/hall-rows.ts b/apps/client/src/story/comic/chapters/hall-rows.ts
+index 065a3237c..203eaeece 100644
+--- a/apps/client/src/story/comic/chapters/hall-rows.ts
++++ b/apps/client/src/story/comic/chapters/hall-rows.ts
+@@ -37,3 +37,14 @@ export const watchesNearer = (x: number, at: number) => {
+ /** Its head bent to that side as well, degrees (ComicActor.headLean): at a
+  *  phone's size this shows where it looks more than its eyes do. */
+ export const bentTo = (x: number, at: number) => sideOf(x, at) * 7;
++
++/** The same of one drawn small, on a page where it is the far row's whole
++ *  part: its eyes go as far as they can, and its head with them. */
++export const allEyesOn = (x: number, at: number) => {
++  const { facing, gaze } = watchesNearer(x, at);
++  return {
++    facing,
++    gaze: gaze === "down" ? gaze : (`far-${gaze}` as const),
++    headLean: sideOf(x, at) * 12,
++  } as const;
++};
 diff --git a/tests/unit/story-finale-looks.test.ts b/tests/unit/story-finale-looks.test.ts
-index 58c7062c3..f380a8099 100644
+index 58c7062c3..a7a63fc98 100644
 --- a/tests/unit/story-finale-looks.test.ts
 +++ b/tests/unit/story-finale-looks.test.ts
-@@ -10,13 +10,20 @@ import {
+@@ -10,13 +10,19 @@ import {
  vi.mock("phaser", () => ({ default: {} }));
  
  /** Pages with a crowd on the hall's farther rows, and whom it watches. */
@@ -605,7 +651,6 @@ index 58c7062c3..f380a8099 100644
 +  ["c8.seed", "sat-down", "fawnfare"],
 +  ["c8.seed", "seven-names", "fawnfare"],
 +  ["c8.shy", "deep-breath", "fawnfare"],
-+  ["c8.shy", "sniper-rule", "fawnfare"],
 +] as const;
 +const panelOf = (comic: string, page: string) =>
 +  COMICS.find(({ id }) => id === comic)!.pages.find(({ id }) => id === page)!
@@ -620,8 +665,15 @@ index 58c7062c3..f380a8099 100644
      const at = actors.find(({ who }) => who === whom)!.spot;
      const crowd = actors.filter(
        (a) => a.layer === "mid" && a.spot.bottom > at.bottom,
-@@ -31,4 +38,17 @@ describe("the crowd in the Roots' hall", () => {
-         expect(gaze, a.who).toBe(side > 0 ? "down-right" : "down-left");
+@@ -26,9 +32,23 @@ describe("the crowd in the Roots' hall", () => {
+       const gaze = finalGaze(a),
+         side = at.x - a.spot.x;
+       expect(finalFacing(a), a.who).toBe("down");
+-      expect(gaze, a.who).toMatch(/^down/);
++      expect(gaze, a.who).toMatch(/^(far-)?down/);
+       if (Math.abs(side) > 3)
+-        expect(gaze, a.who).toBe(side > 0 ? "down-right" : "down-left");
++        expect(gaze, a.who).toMatch(side > 0 ? /right$/ : /left$/);
      }
    });
 +  it("nobody near turns from Fawnfare while its note is missing", () => {
@@ -635,7 +687,8 @@ index 58c7062c3..f380a8099 100644
 +    const cindrake = panelOf("c8.reveal", "dont-snuff").actors.find(
 +      ({ who }) => who === "cindrake",
 +    )!;
-+    expect(finalGaze(cindrake)).toBe("down-left");
++    expect(finalFacing(cindrake)).toBe("left");
++    expect(finalGaze(cindrake)).toBeUndefined();
 +  });
  });
 -- 
