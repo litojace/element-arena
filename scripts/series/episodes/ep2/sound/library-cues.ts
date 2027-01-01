@@ -70,24 +70,31 @@ export const LIBRARY_CUES: readonly LibraryCue[] = [
  *  the series' tune in E minor), and without the lows, which pluck every
  *  second, like a clock. */
 const DREAD = { theme: "dread", tuned: -3, above: 480 } as const;
-/** Under the ink tune, from its first note on: one high violin, out of nothing.
- *  It holds C while the tune's four notes pass, and falls to B by itself when
- *  the third lamp has taken the tune. Each lamp that goes takes some of it; the
- *  last one dips twice, and it with it: then nothing. */
+/** It is there so long before the ink tune's first note, in seconds. */
+const BEFORE_INK_S = 1.3;
+/** Under the ink tune: one high violin, out of nothing, already held where it
+ *  comes in. It stays well below the tune's first notes, falls a half step, C
+ *  to B, as the third one sounds, and is fullest as the first lamp goes. Each
+ *  lamp then takes more than a third of what is left; the last one dips twice, and it
+ *  with it: then nothing. */
 export const dreadUnder = (inkStarts: number): LibraryCue => ({
-  ...{ ...DREAD, from: inkStarts, to: inkStarts + 5.9, starts: 16 },
-  levels: [[0, 4.2]],
+  ...{ ...DREAD, from: inkStarts - BEFORE_INK_S, to: inkStarts + 5.9 },
+  ...{ starts: 17.1, levels: [[0, 4.2]] },
   swells: [
     [0, 0],
-    [1.6, 1],
-    [3.62, 1],
-    [4.02, 0.8],
-    [4.27, 0.8],
-    [4.67, 0.62],
-    [5.25, 0.5],
-    [5.45, 0.18],
-    [5.65, 0.4],
-    [5.9, 0],
+    [0.85, 0.45],
+    [2.55, 0.45],
+    [4.45, 1],
+    [4.92, 1],
+    [5.32, 0.4],
+    [5.57, 0.4],
+    [5.92, 0.22],
+    [5.97, 0.22],
+    [6.37, 0.13],
+    [6.55, 0.13],
+    [6.75, 0.05],
+    [6.95, 0.1],
+    [7.2, 0],
   ],
 });
 

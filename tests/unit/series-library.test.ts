@@ -36,20 +36,44 @@ describe("episode 2's cues from the library", () => {
 });
 
 describe("the dread under the ink tune", () => {
-  const [ear] = playLibrary([dreadUnder(1)], 8);
+  const INK = 2,
+    cue = dreadUnder(INK),
+    [ear] = playLibrary([cue], 9);
+  /** In dB, between two seconds after the ink tune's first note. */
   const loud = (from: number, to: number) => {
-    const cut = ear.subarray(from * RATE, to * RATE);
+    const cut = ear.subarray((INK + from) * RATE, (INK + to) * RATE);
     return 10 * Math.log10(cut.reduce((s, v) => s + v * v, 0) / cut.length);
   };
   it("comes out of nothing and leaves nothing", () => {
-    expect(loud(1, 1.2)).toBeLessThan(loud(3, 4) - 20);
-    expect(ear.subarray(6.9 * RATE + 1).every((v) => v === 0)).toBe(true);
+    expect(loud(-1.3, -1.25)).toBeLessThan(loud(0, 1) - 20);
+    expect(ear.subarray(cue.to * RATE + 1).every((v) => v === 0)).toBe(true);
+  });
+  it("is heard for more than six seconds", () => {
+    expect(cue.to - cue.from).toBeGreaterThan(7);
+    for (let t = -0.9; t < 5.3; t += 0.2)
+      expect(loud(t, t + 0.2)).toBeGreaterThan(-50);
+  });
+  it("gets plainly thinner with each lamp that goes", () => {
+    // (Between two lamps each time: shot 57, 0.3 to 2.6 s.)
+    const left = [
+      [3.3, 3.6],
+      [4.0, 4.25],
+      [4.6, 4.7],
+      [5.07, 5.25],
+    ].map(([from, to]) => loud(from, to));
+    // (The violin itself grows by 4 dB just as the first lamp goes.)
+    expect(left[1]).toBeLessThan(left[0] - 2);
+    expect(left[2]).toBeLessThan(left[1] - 4);
+    expect(left[3]).toBeLessThan(left[2] - 4);
   });
   it("has no pulse: a beat is hardly louder than what follows it", () => {
-    // (Its seconds are 1.19 s here: three semitones slower.)
-    for (const beat of [2, 3].map((n) => 1 + n * 2 ** (3 / 12)))
+    // (The theme's whole seconds, 1.19 s apart: three semitones slower.)
+    const second = 2 ** (3 / 12);
+    for (const n of [19, 20]) {
+      const beat = cue.from - INK + (n - cue.starts) * second;
       expect(
         loud(beat, beat + 0.15) - loud(beat + 0.6, beat + 0.9),
       ).toBeLessThan(6);
+    }
   });
 });
