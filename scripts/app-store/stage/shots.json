@@ -541,15 +541,15 @@
     "figures": [
       {
         "cut": "voltkit-leap",
-        "x": 0.106,
+        "x": 0.095,
         "foot": 0.87,
-        "tall": 0.7
+        "tall": 0.62
       },
       {
         "cut": "pangrove-dare",
-        "x": 0.205,
+        "x": 0.222,
         "foot": 0.962,
-        "tall": 0.56
+        "tall": 0.53
       },
       {
         "cut": "halcyra-guard",
@@ -582,15 +582,15 @@
         "figures": [
           {
             "cut": "voltkit-leap",
-            "x": 0.103,
+            "x": 0.092,
             "foot": 0.875,
-            "tall": 0.517
+            "tall": 0.458
           },
           {
             "cut": "pangrove-dare",
             "x": 0.225,
             "foot": 0.965,
-            "tall": 0.504
+            "tall": 0.477
           },
           {
             "cut": "halcyra-guard",
@@ -646,9 +646,9 @@
       },
       {
         "cut": "sunbara-cheer",
-        "x": 0.928,
+        "x": 0.922,
         "foot": 0.87,
-        "tall": 0.95
+        "tall": 0.9
       }
     ],
     "air": "confetti",
@@ -689,7 +689,7 @@
             "cut": "sunbara-cheer",
             "x": 0.93,
             "foot": 0.875,
-            "tall": 0.701
+            "tall": 0.664
           }
         ]
       }
@@ -762,9 +762,9 @@
     "capture": "8-plaza.png",
     "headline": "The Plaza\nis the vibe",
     "words": {
-      "x": 0.045,
+      "x": 0.04,
       "top": 0.05,
-      "tall": 0.125,
+      "tall": 0.115,
       "align": "left"
     },
     "device": {
@@ -859,21 +859,21 @@
     "figures": [
       {
         "cut": "hellforge",
-        "x": 0.09,
+        "x": 0.084,
         "foot": 0.87,
-        "tall": 0.58
+        "tall": 0.54
       },
       {
         "cut": "emberkiln",
-        "x": 0.237,
+        "x": 0.222,
         "foot": 0.962,
-        "tall": 0.5
+        "tall": 0.46
       },
       {
         "cut": "frostglaze",
-        "x": 0.772,
+        "x": 0.79,
         "foot": 0.962,
-        "tall": 0.5,
+        "tall": 0.46,
         "air": 0.05
       },
       {
