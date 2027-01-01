@@ -1,35 +1,16 @@
 /**
- * The story's card in the Lobby's corner, right under the Journey's star
- * and exactly its size (owner, 27 Dec 2026: "nhưng kích cỡ bằng journey đi
- * cho gọn đẹp"; then, of four designs, C: "uh làm theo C đi"): the premiere's
- * night, a lamp a chapter on its string, the story's name, and where you are
- * with your stars. Styles: themes/poster/story-card.css.
+ * The story's card in the Lobby's corner, over the Journey's
+ * star (owner, 31 Dec 2026): a poster of the chapter you are in
+ * (lobby-poster.ts). Styles: themes/poster/story-lobby-card.css.
  */
 import { t } from "../../i18n";
-import { menuIcon } from "../../menu-icons";
-import { newTag } from "../../new-marks/marks";
-import { esc } from "../../ui/components";
 import { setInner } from "../../ui/patch";
 import { chapterTitle } from "../world/region-words";
-import { nightPicture, readyChapterScene } from "./chapter-window";
-import { nightLamps } from "./night-lamps";
+import { readyChapterScene } from "./chapter-window";
+import { storyPoster } from "./lobby-poster";
 import type { StoryNow } from "./story-now";
 
-/** Where you are, in the two short words there is room for, and your stars;
- *  nothing before the first stage. */
-const at = (now: StoryNow) => {
-  if (now.moment === "before") return "";
-  const place =
-    now.moment === "stage"
-      ? t("storyintro.card.stage", { n: now.stage!.n })
-      : t("storyintro.card.chapter", { n: now.chapter.order });
-  return `<span class="story-card-at"><em>${esc(place)}</em>${menuIcon("star")}<i>${now.stars.won}</i></span>`;
-};
-/** Chapters finished: a lamp each. */
-const lit = ({ moment, chapter }: StoryNow) =>
-  moment === "done" ? chapter.order : chapter.order - 1;
-
-/** The whole of it in words: what the small card leaves out. */
+/** The whole of it in words: what the poster leaves out. */
 export function storyCardLabel(now: StoryNow) {
   const { order } = now.chapter;
   const at =
@@ -48,9 +29,6 @@ export function storyCardLabel(now: StoryNow) {
     .filter(Boolean)
     .join(" · ");
 }
-
-export const storyCardMarkup = (now: StoryNow) =>
-  `<span class="story-card-night">${nightPicture()}</span>${nightLamps(lit(now), now.moment !== "done")}<span class="story-card-words"><b>${esc(t("storymap.kicker"))}</b>${at(now)}</span>${now.isNew ? newTag() : ""}`;
 
 /**
  * Show, change or take away the card in the corner's column. With no story
@@ -78,7 +56,9 @@ export function syncStoryCard(
     card.addEventListener("animationend", () =>
       card?.classList.remove("is-arriving"),
     );
-    column.append(card);
+    // The largest card first: a new player's guide, the poster, the star
+    // (owner, 31 Dec 2026).
+    column.querySelector(".lobby-star")!.before(card);
   }
   readyChapterScene(now.chapter);
   const label = storyCardLabel(now);
@@ -86,7 +66,6 @@ export function syncStoryCard(
     card.setAttribute("aria-label", label);
     card.title = label;
   }
-  card.dataset.moment = now.moment;
-  setInner(card, storyCardMarkup(now));
+  setInner(card, storyPoster(now));
   return changed;
 }
