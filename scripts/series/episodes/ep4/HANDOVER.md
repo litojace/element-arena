@@ -108,6 +108,15 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   times and then be quiet, never on and on; this script has none. Crickets or
   other night insects, very soft, belong only to late night where there are
   trees and plants: so none here, on the snow and the frozen lake.
+- **More care with sound and music from here on** (the owner, 31 Dec PT; episode
+  2's music is fine). To check at every draft, from the last section of
+  `docs/series/story-room/episode-2-what-they-hear.md` on
+  `claude/series-story-room`:
+  - dark, suspended music from the turn on, and quiet before the fright;
+  - no constant drone;
+  - words on the screen have a sound;
+  - the tune stays above what lies under it, on a phone too;
+  - birds and night insects as above.
 - **In every clip:** no mouth speaks without a line; a shadow moves with whoever
   it belongs to.
 
