@@ -100,7 +100,7 @@ the server covers them:
   screens. Keep what matters inside x 300–1300.
 - **A thin pen** (owner, 5 Dec: the dens looked drawn with too thick a
   pen; shown 100%, 70% and 50%, they chose 60%). Draw at the old widths
-  (outlines 2–5, the wall's foot 8): `svg()` in `kit.ts` draws every ink
+  (outlines 2–5): `svg()` in `kit.ts` draws every ink
   line at `INK_LINE` (0.6) of the width it names. An ink line under a
   coloured line of the same shape (a rope, a band, a neon tube, a wreath)
   is its outline, and only the ink showing past the colour thins, so the
@@ -123,8 +123,7 @@ the server covers them:
   below), so every den is drawn from x −400 to 2000 and from y −300 to 1000
   (`X0`, `X1`, `Y0`, `Y1` and `WIDE` in `kit.ts`): the wall, its bands and
   the ceiling up to `Y0`, the floor and its seams down to `Y1`, each side
-  with a piece or two of its own. `woodFloor`, `floorShade` and
-  `wallShade` already are. Inside 0–1600 × 0–720 a den looks as before,
+  with a piece or two of its own. Inside 0–1600 × 0–720 a den looks as before,
   and the picker's thumbnails still show only that box. Check a den with
   `PW_CHROMIUM=<chrome> npx tsx scripts/den-render.mts <folder> <den>`: the whole drawing with
   its guides; and as the Lobby shows it with `scripts/den-views/`.
@@ -133,16 +132,14 @@ the server covers them:
   sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
   feet at about y 500 on a phone. So a beanbag, a crate, a chair or a toy
   stands back by the wall, its foot at or above y 500 (the wall meets the
-  floor at 460): behind the party, never in front of it. Draw it where it
-  reads best and put it there with `placed(markup, from, to, scale)`
-  (`kit.ts`), a little smaller for the distance. What lies flat (planks,
+  floor at 460): behind the party, never in front of it. What lies flat (planks,
   tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. The
   corners too: an arcade or a pot in the far corner stands by the wall
   like the rest (owner, 5 Dec: the Clubhouse's arcade still stood out on
   the floor). `lobby-dens.spec.ts` holds every den to this, across the
   whole drawing. Since the camera (6 Dec), a party of four stands from x
   180 to 1440 of the pulled-back den, with their feet at y 600, so what
-  stands on the floor (`placed()` with its foot at 470 or lower marks it
+  stands on the floor (`standsIn()` in `modeled/pieces.ts` marks it
   `.den-prop`) stands wholly left of 180 or right of 1440, the right side
   first: the left lies under the menu. `lobby-floor-camera.spec.ts` checks
   that no fighter covers one.
@@ -281,8 +278,9 @@ never paints one (8 Dec 2026).
   `lobby-dens/painted/` in the same PR. The script notes a hash of those
   files in `painted/inputs.json`, and `tests/unit/den-painted.test.ts` fails
   when they have changed since. `kit.ts`, `paint-kit.ts` and `scenery.ts`
-  are the brushes of the story's, the Plaza's and the fishing scene's
-  pictures too: changing one asks for all of those again.
+  are brushes of the story's places and trails and the Spire's far towers
+  too: changing one asks for those again (`scripts/story-paint`,
+  `scripts/trail-paint`, `scripts/spire-towers-paint`).
 - **In the game** (`lobby-dens/index.ts`): `denArt(id)` loads the den's
   painted markup and downloads every picture before the den shows, so it
   appears whole. A den whose pictures can't load (offline) shows its ink

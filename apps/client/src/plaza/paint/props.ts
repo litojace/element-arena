@@ -1,8 +1,7 @@
 /**
  * A drawn prop repainted in the dens' look, for the story comic's Plaza
  * (story/comic/scenery/paint/plaza.ts, plaza-town.ts): it is taken as drawn
- * and given what the dens' props got
- * (lobby-dens/paint-kit.ts bakeMarkups): its dark ink warmed to the dens'
+ * and given what the dens' painted props had: its dark ink warmed to the dens'
  * brown, a soft shade inside the edges facing away from the light, a soft
  * light inside those facing it, a gentle fall of light and a faint grain.
  * The shapes and their lines' widths stay as drawn.
@@ -10,7 +9,7 @@
 import { volume } from "../../lobby-dens/paint-kit";
 import type { Sprite } from "../../hub-art/gfx";
 
-/** The dens' warm ink (paint-kit.ts bakeMarkups: #4a2e1c), as RGB. */
+/** The dens' warm ink (#4a2e1c), as RGB. */
 const WARM = [74, 46, 28] as const;
 
 /**
