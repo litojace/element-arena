@@ -53,6 +53,13 @@ Drawn since, all in `proofs/pictures/`:
      story room); the composer sets the level. The rule, from this
      film on: `docs/series/music-library.md`, "Birds and insects", on
      `claude/series-music-score` (fb544d7f9).
+  3. Follow every mark (the LEAD; `script-rules.md`, "What touches what", no. 11
+     and 12): a print, stain or spill stays until the story takes it away, and one
+     place seen from two sides is the same place. Take `film/traces.ts` and
+     `film/check-traces.mts` from `claude/series-do-not-open-ep2` (1cbe37c43)
+     with the shared mends, list this film's marks (rain, puddles, wet prints,
+     ink, the towel's water) and run the check before the first scene goes to the
+     story room.
 - **More care with the sound from this film on** (the owner, through the story
   room). Before drafting any sound read the owner's list: the last section of
   `docs/series/story-room/episode-2-what-they-hear.md` on
