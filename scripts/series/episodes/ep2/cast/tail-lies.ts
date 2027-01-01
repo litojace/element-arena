@@ -33,8 +33,11 @@ const DEEP = 15,
 /** With this much on the ground, in cm, a tail lies there: its shadow is as
  *  dark as any. With less it only brushes the ground. */
 const AT_REST = 5;
-/** This high over the ground, in cm, its shadow is gone. */
-const HIGH = 30;
+/** Its champion so many cm over the ground, in a hop or a fall, it has no
+ *  shadow of its own: there is one only, soft, under the whole figure. */
+const IN_THE_AIR = 12;
+/** How much of its own shadow it has, its champion `up` cm over the ground. */
+const onTheGround = (up: number) => 1 - ease(up, 0, IN_THE_AIR);
 
 /** What of a tail is seen to lie: a flick lifts it or lays it down within a
  *  picture or two, its shadow takes a little longer. */
@@ -54,13 +57,10 @@ const COMES_IN = 0.2,
 const toward = (from: number, to: number, most: number) =>
   from + Math.min(most, Math.max(-most, to - from));
 
-/** Its champion so many cm over the ground, in a hop or a fall, none of its
- *  tail lies there: its shadow comes once the feet are down. */
-const IN_THE_AIR = 12;
 /** With `long` cm of it on the ground, its middle `along` from the foot, its
- *  champion `up` cm over that ground. */
+ *  champion `up` cm over that ground: it comes once the feet are down. */
 export const lyingNow = (long: number, along: number, up = 0): Lying => {
-  const lies = ease(long, 0, AT_REST) * (1 - ease(up, 0, IN_THE_AIR));
+  const lies = ease(long, 0, AT_REST) * onTheGround(up);
   return { lies, grown: lies, long, along };
 };
 /** So many seconds after `was`, on its way to `now`. */
@@ -85,7 +85,7 @@ const SPREADS = 0.6;
 export const shadowOfLying = ({ lies, grown, long }: Lying, up = 0) => {
   const softer = 1 + SPREADS * (grown - lies);
   return {
-    dark: lies * (1 - ease(up, 0, HIGH)),
+    dark: lies * onTheGround(up),
     size: [(long + PAST * grown) * softer, DEEP * grown * softer] as const,
   };
 };
