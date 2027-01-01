@@ -5,11 +5,11 @@ import bpy
 import courtkit  # noqa: F401
 from light import Light
 
-from . import finds, stove
+from . import backsplash, beside, cupboards, finds, front, room_light, stove, window
 from .treats import cover  # noqa: F401
 from .marble import lie  # noqa: F401
 
-LIGHT = Light(sun=1.95, sun_colour="#fff3dd", sky=0.74, sky_colour="#d0d6ee", front=0.80, front_colour="#ffeedd")
+LIGHT = Light(sun=1.95, sun_colour="#fff3dd", sky=0.80, sky_colour="#d9d9ea", front=0.80, front_colour="#ffeedd")
 
 
 def polished():
@@ -23,6 +23,12 @@ def stand_round(layout, part):
     polished()
     if part != "cover":
         finds.strewn()
+        room_light.shine()
+        backsplash.stand()
+        cupboards.stand()
+        window.stand()
+        front.stand()
+        beside.stand()
     if part in ("dress", "cover"):
         stove.stand(layout["hazards"])
 

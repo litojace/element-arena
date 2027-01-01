@@ -62,3 +62,25 @@ def sponge():
 
 def fruit(tone, second):
     return hue(tone, second=second, rough=0.25, mottle=0.06, grain=20, bump=0.04, worn=0.05, vary=0)
+
+# The room: mint tiles, rose cupboards, the sky outside.
+TILES = "#a9d9ca", "#b4dfd1", "#9fd1c1", "#bce4d8"
+GROUT, ROSE, ROSE_LIT, ROSE_DEEP = "#e4ece4", "#eeb0c2", "#f4c3d0", "#c98398"
+WALL, PORCELAIN = "#f6e6cf", "#f6efe4"
+
+
+def lacquer(tone=0):
+    """The cupboards' paint."""
+    return hue((ROSE, ROSE_LIT, ROSE_DEEP)[tone], second=("#e8a5b8", "#f0b9c8", "#bd768c")[tone], rough=0.45, mottle=0.04, grain=20, bump=0.04, worn=0.35, vary=0)
+
+
+def china(tone=PORCELAIN):
+    return hue(tone, rough=0.22, mottle=0.03, grain=20, bump=0.02, worn=0.15, vary=0)
+
+
+def plain(tone, **how):
+    return hue(tone, **{"rough": 0.8, "mottle": 0.06, "grain": 24, "bump": 0.06, "worn": 0.2, "vary": 0, **how})
+
+
+def lacquer_white():
+    return hue("#f5efe6", second="#ece4d9", rough=0.4, mottle=0.03, grain=20, bump=0.03, worn=0.3, vary=0)
