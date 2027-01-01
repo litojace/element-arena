@@ -890,3 +890,9 @@ What held in the first look:
 - **Nothing else moved:** all 437 pictures against `0c99db173`, by program. Only 420 and 424 changed in drawing (the eye); from 412 on there are scattered compression pixels. The sound is the same, bit for bit; not listened to.
 - **One-picture check:** 8.667 (the arm), 12.467 and 12.500 (the spoon), all known. 14.000 is gone.
 - **Episode 2's fires and lines checks are done** (Jan 1 UTC): three flame steps (clip 8.80, 10.03, 10.70) and two line steps of 0.3 px (1.17, 4.27). Looked at the throw at every picture, the nut's flight at every second one, the two line places at every picture: no must. The flame grows with the throw and leaves with the nut. **The scene's picture is closed.**
+
+## Scene 4 sent back by the owner; the yes is taken back (Dec 31, PT)
+
+- **What we missed:** the shadow mend also shortened Cindrake's run (reach 6.8 to 3.9) and added a skip back. We had compared take with take, never with the approved scene. The difference is plain: 5.63–7.63 up to 23 % of the picture, 9.27–11.03 about 9 %, where the figure stands elsewhere.
+- **For the next take:** the approved `scene-04.mp4` beside it, every picture at the legs. Question 9 in script-rules.md, tool `tools/moved.py`.
+- **Scene 6 (`5d566365d`) checked the same way, beside the approved `scene-06.mp4`:** the yes stands. Everybody stands and moves as approved. What differs is what was asked: the flame and the throwing arm (8.63–9.17), the glow and the paler shadows of nut and box (9.87–11.43), the shadow on the box's foot (2.90–4.87), the eye and the box's shadow (14.00–14.33). The throw seen at every picture, 9.87–11.47 at 16 pictures, the rest by program.

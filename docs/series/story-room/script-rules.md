@@ -447,6 +447,7 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
 6. At every hand-over (held to thrown, one drawing to the next), does a flame or a glow keep its size, color and layer from one picture to the next? (The LEAD's find in episode 2, scene 6, 8.83 s.) And is a paw inside a flame still joined to its arm?
 7. In a turn, does every mark on the head (sweat drop, blush, brow, far eye) stay inside the head's outline, and the far eye behind the nose, in every picture? (The LEAD's find in episode 1, 106.87–107.00 s.) Look at every picture of every turn, the head alone.
 8. Between two poses, does a face hold its drawing (eye, mouth, brow) in every picture? A blink on an eye that is already shut turns it into another drawing for one picture. (The LEAD's find in episode 2, scene 6, 14.00 and 14.13 s.) Run `tools/one_picture.py` on every clip before a yes, then look at every face in every picture, enlarged: the tool is silent where something else moves.
+9. **A mend changes only what was asked: does everybody still move and stand as in the approved take?** (The owner sent episode 2's scene 4 back, December 31: with the shadow mend, Cindrake's run had been shortened and a skip back added. The LEAD and we had both passed it.) Run `tools/moved.py approved.mp4 mended.mp4`, then look at every stretch it names side by side with the approved take, picture by picture at the legs. Comparing with the last take isn't enough: what moved one take earlier doesn't show.
 
 ## The voice of every new line (the owner, December 31)
 
