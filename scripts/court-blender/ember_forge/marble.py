@@ -29,23 +29,22 @@ def stone(x, y):
     broad, mid = noise(x, y, 520, 30), noise(x, y, 150, 31)
     cloud = broad * 0.62 + mid * 0.38
     colour = np.broadcast_to(rgb(P.MARBLE), (*x.shape, 3)).astype(F)
-    colour = mix(colour, rgb(P.MARBLE_LIT), 0.85 * smooth(0.50, 0.66, cloud))
-    colour = mix(colour, rgb(P.MARBLE_COOL), 0.60 * smooth(0.50, 0.34, cloud))
-    colour = mix(colour, rgb(P.MARBLE_WARM), 0.50 * smooth(0.54, 0.72, noise(x, y, 380, 32)))
+    colour = mix(colour, rgb(P.MARBLE_LIT), 0.45 * smooth(0.50, 0.66, cloud))
+    colour = mix(colour, rgb(P.MARBLE_COOL), 0.34 * smooth(0.50, 0.34, cloud))
+    colour = mix(colour, rgb(P.MARBLE_WARM), 0.22 * smooth(0.54, 0.72, noise(x, y, 380, 32)))
     return veins(x, y, colour, noise)
 
 
-# The window in the left wall throws its panes over the counter, as long as
-# the sun makes every shade here: the way the shades lie, and no other.
-PANES, LEAN = ((240, 590), (625, 975), (1010, 1360)), 0.08 / 0.42
-ROWS = (150, 372), (396, 618)
+# One window in the left wall throws its light round the middle: two panes by
+# two, every bar straight, leaning the way the sun makes every shade here lie.
+PANES, ROWS, LEAN = ((400, 787), (813, 1200)), ((262, 438), (462, 638)), 0.08 / 0.42
+SOFT = 8             # px over which each edge fades
 
 
 def sunlit(x, y):
     """How much of the window's sun falls on each point."""
-    down = y - (x - 220) * LEAN
-    soft = 5 + 0.008 * np.maximum(x, 0)
-    edge = lambda lo, hi, v: smooth(lo - soft, lo + soft, v) * smooth(hi + soft, hi - soft, v)
+    down = y - (x - 800) * LEAN
+    edge = lambda lo, hi, v: smooth(lo - SOFT, lo + SOFT, v) * smooth(hi + SOFT, hi - SOFT, v)
     return sum(edge(a, b, x) for a, b in PANES) * sum(edge(a, b, down) for a, b in ROWS)
 
 
@@ -85,10 +84,10 @@ def tiled(x, y):
 
 def heat(x, y, hazards, colour, up):
     """Round each burner the stone is a little toasted, as far as its flames
-    reach (stove.py lays a brass thread along that line); the pan is sunk in."""
+    reach (stove.py lays a hairline along that edge); the pan is sunk in."""
     for h in hazards:
         out = np.hypot(x - h["x"], y - h["y"])
-        colour = mix(colour, rgb(P.HEAT), (0.20 + 0.22 * smooth(0.55, 1, out / h["radius"])) * smooth(h["radius"], h["radius"] - 2, out))
+        colour = mix(colour, rgb(P.HEAT), 0.30 * smooth(h["radius"], h["radius"] - 3, out))
         pan = np.hypot(x - h["x"], (y - h["y"]) / GROUND_Y)
         up = np.where(pan < h["radius"] - 7, -9.0, up)
     return colour, up
@@ -102,7 +101,7 @@ def lie(x, y, layout, dressed):
         colour = doily(x, y, colour)
         colour, up = heat(x, y, layout["hazards"], colour, up)
     sun = sunlit(x, y)[..., None]
-    colour = colour * (1 + sun * (np.array((0.060, 0.050, 0.020), F)) - (1 - sun) * np.array((0.012, 0.014, 0.008), F))
+    colour = colour * (1 + sun * (np.array((0.062, 0.050, 0.028), F)) - (1 - sun) * np.array((0.012, 0.014, 0.008), F))
     for edge, side in ((0, -1), (1600, 1)):
         beside = (x - edge) * side
         colour = np.where((beside > 0)[..., None], boards(x, y), colour)

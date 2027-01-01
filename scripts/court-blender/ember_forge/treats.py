@@ -65,7 +65,7 @@ def batter(s, cx, cy, r, up):
 
 def whisk(s, cx, cy, rim):
     """Its wires in the batter, its handle on the bowl's edge."""
-    a, b = (cx - 30, cy + 7, rim - 5.0), (cx + 15, cy - 1, rim + 1.5)
+    a, b = (cx - 31, cy + 7, rim - 5.0), (cx + 10, cy - 1, rim + 1.0)
     along = [q - p for p, q in zip(a, b)]
     size = math.hypot(along[0], along[1] / GROUND_Y)
     side = (-along[1] / GROUND_Y / size, along[0] / size * GROUND_Y)
@@ -81,7 +81,7 @@ def whisk(s, cx, cy, rim):
             wire.append((spot[0] + side[0] * wide * math.cos(t), spot[1] + side[1] * wide * math.cos(t), spot[2] + wide * math.sin(t) * 0.76))
         s.rod(wire, 0.62, 6)
     end = [q + 0.50 * d for q, d in zip(b, along)]
-    far = [q + 1.05 * d for q, d in zip(b, along)]
+    far = [q + 1.06 * d for q, d in zip(b, along)]
     s.rod([b, end], [2.2, 2.0], 12)
     s.use(P.glaze("#f08aa8", "#e67c9c")).rod([end, [p + 0.05 * (q - p) for p, q in zip(end, far)], far], [2.4, 3.2, 3.0], 14)
     s.orb(*far, 3.0, (1, 1, 1), 2)

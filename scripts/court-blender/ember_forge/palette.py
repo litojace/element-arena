@@ -7,7 +7,7 @@ MARBLE, MARBLE_LIT, MARBLE_COOL, MARBLE_WARM = "#d8d3cf", "#e1dcd7", "#cbc6c6", 
 VEIN, VEIN_SOFT = "#a2969a", "#b9b0b2"
 BRASS, BRASS_LIT, BRASS_DARK = "#c99b4a", "#f0d389", "#8e6528"
 FLOUR, LACE = "#f3efea", "#efe8e0"
-HEAT = "#cf9a7c"     # the stone round a burner, a little toasted
+HEAT, HEAT_EDGE = "#cdb294", "#a98a6c"     # the stone round a burner, a little toasted
 OAK, OAK_LIT, OAK_DARK = "#c8955c", "#e2b67e", "#96683a"
 
 

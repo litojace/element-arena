@@ -16,8 +16,8 @@ from .built import Built, drawn_in, raised
 # Each cookie: where (px), how big, which way round, and what it is.
 COOKIES = (
     (142, 318, 19, 0.3, "chips"), (106, 346, 17, 1.4, "star"),
-    (1476, 604, 19, 2.1, "chips"), (1514, 576, 17, 0.7, "heart"),
-    (408, 838, 17, 0.5, "star"), (1176, 74, 17, 1.0, "heart"),
+    (1476, 604, 19, 2.1, "chips"), (1514, 576, 17, 0.7, "iced"),
+    (408, 838, 17, 0.5, "star"), (1176, 74, 17, 1.0, "iced"),
 )
 # Where sprinkles were spilled (px), how far they rolled, and how many.
 SPILLS = (214, 74, 62, 20), (1384, 836, 66, 20), (80, 690, 46, 13), (1536, 196, 46, 13), (636, 858, 54, 11), (982, 46, 50, 11)
@@ -30,9 +30,8 @@ def outline(shape, n=60):
         t = TAU * i / n
         if shape == "star":
             yield 0.80 + 0.20 * math.cos(5 * t), t
-        elif shape == "heart":
-            u = math.atan2(math.sin(t), math.cos(t))
-            yield 0.62 + 0.38 * abs(math.cos(u / 2)) ** 1.5 - 0.50 * math.exp(-((math.pi - abs(u)) / 0.42) ** 2), t
+        elif shape == "iced":
+            yield 1, t
         else:
             bite = math.exp(-(((t - 5.4) / 0.42) ** 4)) * 0.42
             yield 1 - bite * (1 + 0.12 * math.cos(22 * t)), t
@@ -51,7 +50,7 @@ def cookie(name, x, y, r, turn, shape, seed):
                 s.orb(x + out * math.cos(t + turn), y + out * math.sin(t + turn) * GROUND_Y, 3.5, 1.7, (1, 1, 0.7), 2)
     else:
         top = drawn_in(ring, 3.4)
-        s.use(P.glaze("#f9efe2" if shape == "star" else "#f6a9bf"))
+        s.use(P.glaze("#f9efe2" if shape == "star" else "#cdbcf3"))
         s.loft([raised(top, 3.1), raised(drawn_in(top, 0.3), 4.0), raised(drawn_in(top, 1.4), 4.5), raised(drawn_in(top, 3), 4.5)])
         for k in range(9):
             t, out = k * 2.4 + seed, r * 0.17 * math.sqrt(k + 0.3)

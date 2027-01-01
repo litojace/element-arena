@@ -15,8 +15,9 @@ ARMS, JETS = 4, 24
 
 def burner(name, x, y, r):
     s = Built(name)
-    # How far its flames reach: a round of the game's px, as the game measures it.
-    s.use(P.brass()).rod([(x + (r - 1.3) * math.cos(t), y + (r - 1.3) * math.sin(t), 0) for t in (TAU * i / 96 for i in range(97))], 0.9, 6)
+    # How far its flames reach: a round of the game's px, as the game measures
+    # it. A dull hairline, so that nobody takes it for a fighter's ring.
+    s.use(P.plain(P.HEAT_EDGE, worn=0)).rod([(x + (r - 1) * math.cos(t), y + (r - 1) * math.sin(t), 0) for t in (TAU * i / 96 for i in range(97))], 0.7, 6)
     s.use(P.steel()).round(x, y, [(r, 0), (r, 1.4), (r - 1.6, 2.6), (r - 5, 2.6), (r - 7.5, 0.6), (r - 9, -3)], 72, close=False)
     s.use(P.enamel("#5d5761", "#524c57", rough=0.35, worn=0)).round(x, y, [(r - 8, -2), (r - 12, -5.5), (r * 0.55, -6.5), (r * 0.36, -5), (r * 0.34, -4), (0.1, -4)], 72, close=False)
     # The burner: its brass crown, the dark cap on it.
