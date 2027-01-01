@@ -463,7 +463,7 @@
 }
 @keyframes sc-prop-arrive {
   from {
-    transform: translateX(160%);
+    transform: translateX(220%);
   }
 }
 /* Pebbles on a road that hums: three hops, each lower. */

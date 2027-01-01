@@ -154,11 +154,15 @@ export const COILWORKS_BACKDROPS = {
     ground: "none",
     light: "moon",
   },
-  /** The tram stop, its near rail across the foot of the frame. */
+  /** The tram stop, its near rail across the foot of the frame. The platform,
+   *  its lamps and its shelter stand in front of the tram. */
   "coilworks-stop": {
     layers: {
       far: STORM,
-      mid: [{ picture: "coilworks-stop" }, { picture: "coilworks-platform" }],
+      mid: [
+        { picture: "coilworks-stop" },
+        { picture: "coilworks-platform", front: true },
+      ],
       near: [{ picture: "coilworks-rail" }],
     },
     ground: "painted",
