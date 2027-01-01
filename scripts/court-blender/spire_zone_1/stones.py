@@ -62,7 +62,7 @@ def gate(name, x, y, w, h, seed):
     grown out of its top."""
     s, front, deep = Built(name), y + h - 1, 19
     back, middle = front - deep, x + w / 2
-    high = h - deep - 2 - 25      # the cap's top; the crystal stands on it
+    high = h - deep - 2 - 27      # the cap's top; the crystal stands on it
     inner = w * 0.27
     spring = high - 19 - inner
     courses(s, x + 0.5, x + w - 0.5, back, front, 0, 10, 1, w / 3, seed)
@@ -81,7 +81,7 @@ def gate(name, x, y, w, h, seed):
         ring = [(middle + r * np.cos(t), spring + 3 + r * np.sin(t)) for r, t in ((inner - 1, p), (inner + 6, p), (inner + 6, q), (inner - 1, q))]
         s.solid(*([(a, d, u) for a, u in ring] for d in (front - 1.4, front - 6)))
     s.use(cap()).block(x + 0.5, x + w - 0.5, back, front, high - 9, high)
-    cluster(s, middle, front - 9, high, w * 0.66, 28, seed, 5)
+    cluster(s, middle, front - 12, high, w * 0.78, 29, seed, 5, 5)
     return s.done()
 
 
@@ -141,7 +141,7 @@ def pylon(name, x, y, w, h, seed):
     s.use(kit.hue(P.AMBER_LIT, glow=0.35, worn=0, vary=0, mottle=0.05))
     for dx, low, high, half_wide in ((0, 23, 53, 1.5), (5.2, 43, 46, 5.2), (-5.2, 32, 35, 5.2)):
         s.block(middle + dx - half_wide, middle + dx + half_wide, near(low) - 6, near(low) + 0.5, low, high, 0.002)
-    cluster(s, middle, deep + 1, top + 4, w * 0.62, h - 20 - top - 6, seed, 3, 2)
+    cluster(s, middle, deep + 1, top + 5, w * 0.48, h - 20 - top - 2, seed, 3, 2)
     return s.done()
 
 

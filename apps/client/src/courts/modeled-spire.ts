@@ -52,8 +52,9 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
       coverEdge: "#5a3b2c",
     },
     glow: { x: 52, y: 415 },
-    // Clouds seen from above, by moonlight.
-    sky: { top: [104, 112, 178], stars: false },
+    // Clouds seen from above. At night a cloud is dark, near the sky's own
+    // color, and never white (owner, 31 Dec).
+    sky: { top: [60, 72, 136], stars: false },
   },
 };
 

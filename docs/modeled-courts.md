@@ -371,7 +371,10 @@ watching):
   này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
   their edges thin and melting, never a pile of balls. By day #b7b7d4 in the
   shade, #f0e8e8 for the body and #fffbf2 in the light; at another hour, in
-  that hour's own light. `scripts/comic-blender/fog.py` models them (its head
+  that hour's own light. At night a cloud is dark, its body close to the
+  sky's color, and only its top takes a little moonlight (about #303c7a /
+  #4c5a9c / #8794cf); never white unless the moon is beside it in the picture
+  (owner, 31 Dec: "Chọn mây A"). `scripts/comic-blender/fog.py` models them (its head
   says how) and `fog_brush.py` paints them. It goes for every new court, raid
   arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
   were approved before it and stay as they are.
