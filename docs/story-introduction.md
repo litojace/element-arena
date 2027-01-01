@@ -52,6 +52,11 @@ before it goes in.
 It is a comic with seven pictures (`story/premiere/film.ts`, about 35 s)
 played by the comic's own engine; `film-player.ts` only turns them by itself:
 
+With Reduce motion and on Low graphics nobody walks, and faces and poses still
+change in their time (`castActs` in `comic/comic-stage.ts`). A comic on Low
+shows each panel as it ends; in a film that had you startled before the wrong
+note came.
+
 Making it takes a few seconds (its pictures, rigs and sounds). Where
 something else is read just before, `makePremiereReady()`
 (`app/story-intro-wiring.ts`) makes it then, `maybeShowPremiere()` shows it at

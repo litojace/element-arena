@@ -177,7 +177,9 @@ export class ComicStage {
     private readonly you: ComicYou,
     private rigs: ComicRigGame | undefined,
     private readonly pace: Pace,
+    castActs: boolean,
   ) {
+    this.live = castActs || !lowGraphics();
     const pages = [...script.pages];
     this.comic = { ...script, pages };
     const make = async (page: number) => {
@@ -204,7 +206,7 @@ export class ComicStage {
    * Whether the cast is live. Unless on Low graphics: with Reduce motion it
    * still changes pose, as the stages' rigs do (comic-timing.ts, actorFrame).
    */
-  private readonly live = !lowGraphics();
+  private readonly live: boolean;
 
   /** Whether the cast changes pose: without it (Low graphics) it holds its last. */
   get castLive() {
@@ -215,8 +217,14 @@ export class ComicStage {
    * Boot the rig game and make the first page; the others follow in their
    * turn. `pace`: at once, or behind what plays; one dropped before the
    * first page is made throws ComicDropped, all it had made let go.
+   * `castActs`: the cast is live on Low graphics too (the premiere's film).
    */
-  static async open(comic: Comic, you: ComicYou, pace = Pace.hurried()) {
+  static async open(
+    comic: Comic,
+    you: ComicYou,
+    pace = Pace.hurried(),
+    { castActs = false } = {},
+  ) {
     let rigs: ComicRigGame | undefined;
     try {
       rigs = await ComicRigGame.boot(ordersOf(comic, you), comicZoom(), pace);
@@ -224,7 +232,7 @@ export class ComicStage {
       if (error instanceof ComicDropped) throw error;
       castFailed(comic, you, error);
     }
-    const stage = new ComicStage(comic, you, rigs, pace);
+    const stage = new ComicStage(comic, you, rigs, pace, castActs);
     try {
       await stage.pages.start();
     } catch (error) {

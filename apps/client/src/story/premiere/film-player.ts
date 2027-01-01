@@ -4,6 +4,7 @@
  * comic's own parts (its stage, panels, cues and places); what is its own is
  * only the clock.
  */
+import { lowGraphics } from "../../graphics-quality";
 import { ComicCues, withRecordings } from "../comic/comic-cues";
 import { ComicSoundscape } from "../comic/comic-soundscape";
 import { fitLettering } from "../comic/comic-lettering";
@@ -40,7 +41,11 @@ export async function makeFilm(
   titleCues: ComicPanel["cues"] = [],
 ): Promise<Film> {
   const stage = await withRecordings(comic, audio, async () => {
-    const opened = await ComicStage.open(comic, you);
+    // (On Low graphics too: a film that showed how each picture ends would
+    //  tell before it happens.)
+    const opened = await ComicStage.open(comic, you, undefined, {
+      castActs: true,
+    });
     // (Every page of it: nothing waits, once it runs.)
     await opened.whole();
     return opened;
@@ -70,7 +75,11 @@ export async function makeFilm(
     const { node } = nodes[i];
     node.classList.toggle(
       "is-rigged",
-      stage.play(panels[i], node, { still: !stage.moving, from: 0 }),
+      stage.play(panels[i], node, {
+        // Faces and poses change in their time; nobody walks.
+        still: !stage.moving || lowGraphics(),
+        from: 0,
+      }),
     );
     cues?.play(panels[i], { moving: stage.moving });
     soundscape?.play(panels[i]);

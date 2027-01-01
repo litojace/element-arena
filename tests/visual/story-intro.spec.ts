@@ -509,6 +509,19 @@ test.describe("a phone", () => {
     await expect(film).toHaveCount(0);
   });
 
+  // A comic on Low graphics shows each panel as it ends. A film that did
+  // would have you startled before there is anything to be startled by.
+  test("on Low graphics the film's cast still acts in its time", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+    await lobby(page, BEFORE, { told: {} });
+    await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+    await expect(
+      page.locator(".is-premiere .sc-page.is-current .is-rigged.is-live"),
+    ).toBeVisible({ timeout: 15_000 });
+  });
+
   for (const size of SIZES)
     for (const lang of ["es", "vi", "ja"] as const)
       test(`the film's words are centered on one line, clear of Skip (${size.name}, ${lang})`, async ({
