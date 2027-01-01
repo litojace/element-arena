@@ -62,7 +62,7 @@ const withoutScene = (look: RaidLoadout): RaidLoadout => ({
   ...look,
   victory: undefined,
 });
-function groundName(s: Snapshot) {
+export function groundName(s: Snapshot) {
   const climb = s.raid?.spire;
   if (climb) return `spire ${climb.zone ?? ""} ${climb.floor} ${climb.kind}`;
   return s.raid ? `raid ${s.raid.boss}` : `court ${s.arena ?? ""}`;

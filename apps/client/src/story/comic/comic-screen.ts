@@ -97,7 +97,7 @@ function buildLayer(comic: Comic, stage: ComicStage, earlier: boolean) {
   layer.dataset.comic = comic.id;
   layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
-  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${kickerLine(comic, earlier)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
+  layer.innerHTML = `<header class="sc-head"><div class="sc-heading${earlier ? " is-earlier" : ""}"><span class="sc-kicker">${kickerLine(comic, earlier)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
   const pages = comic.pages.map((page) => {
     const node = document.createElement("div");
@@ -292,7 +292,8 @@ function showComic(
   /** Next: finish the playing panel's motion first, then step on, unless a
    *  reply is waiting to be picked. */
   const onward = () => {
-    if (wait.on || !counts()) return;
+    // (A press with nothing to do isn't one: it holds up no reply after it.)
+    if (wait.on || foot.answering || !counts()) return;
     if (!finishPlaying() && !waitsForReply(comic, state))
       go(stepOn(comic, state));
   };

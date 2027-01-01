@@ -628,6 +628,15 @@
   :root[data-ui="poster"] .story-comic .sc-title {
     font-size: 19px;
   }
+  /* "Earlier in Chapter 4" is long: over the title, not beside it, in the
+     buttons' height, so the title keeps one line. */
+  :root[data-ui="poster"] .story-comic .sc-heading.is-earlier {
+    flex-direction: column;
+    gap: 1px;
+  }
+  :root[data-ui="poster"] .story-comic .is-earlier .sc-kicker {
+    font-size: 12px;
+  }
   /* Auto no wider than its word needs: the longest titles (Spanish) keep
      one line beside Skip's words. */
   :root[data-ui="poster"] .story-comic .sc-auto {

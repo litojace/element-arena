@@ -34,6 +34,7 @@ import { CastLight, type Within } from "./cast-light";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
+import { farther } from "./figure-shade";
 import { leaveShade, restShade } from "./shade-node";
 import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";

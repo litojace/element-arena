@@ -16,6 +16,8 @@ export interface FootTurn {
   replies(markup: string, at: number): void;
   /** They come now, if they are still to come. */
   hurry(): void;
+  /** The replies are up: Next has nothing left to do here. */
+  readonly answering: boolean;
   close(): void;
 }
 
@@ -48,6 +50,9 @@ export function footTurn(go: HTMLElement): FootTurn {
     hurry() {
       for (const a of replies.getAnimations({ subtree: true })) a.finish();
       come();
+    },
+    get answering() {
+      return !replies.hidden && !coming;
     },
     close: () => clearTimeout(answerable),
   };

@@ -42,11 +42,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "Hạ hết Echo!",
   "story.hud.escort.mortar": "Bảo vệ cái cối nha!",
   "story.hud.escort.fawnfare": "Che chở cho bé nha!",
-  "story.brief.label": "Giới thiệu màn",
-  "story.brief.waves.one":
-    "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
-  "story.brief.waves.other":
-    "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
   "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
   "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",

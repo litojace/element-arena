@@ -7,6 +7,7 @@ import {
   type ActedArm,
 } from "../../apps/client/src/animation/acting";
 import { FIGHTER_IDS, type CharacterId } from "../../packages/shared/src/index";
+import { BentArms } from "../../apps/client/src/animation/bent-arms";
 import { actingAt } from "../../apps/client/src/story/comic/acting/acts";
 import {
   GESTURES,
@@ -120,7 +121,39 @@ describe("a paw that holds something", () => {
   it("from the side, the far paw reaches, or the near one for it", () => {
     const reaches: Acting = { ...STILL, reach: ARM };
     expect(armsOf(reaches, "left", () => false).armL).toBe(ARM);
-    expect(armsOf(reaches, "left", (a) => a === "armL").armR).toBe(ARM);
+    expect(armsOf(reaches, "left", (a) => a === "armL").armR).toEqual(ARM);
+  });
+  it("holds the near paw out under the head, never up behind it", () => {
+    const up = { upper: 1.8, fore: 2.5, came: ARM.came },
+      far = (arm: string) => arm === "armL",
+      { armR } = armsOf({ ...acting, reach: up }, "left", far);
+    expect(armR!.upper).toBeLessThan(1.2);
+    expect(armR!.fore).toBeLessThan(1.7);
+    expect(armsOf({ ...acting, reach: up }, "left", () => false).armL).toBe(up);
+  });
+});
+
+describe("an arm that hugs a costume's thing", () => {
+  // The thing is a picture apart from its arm (hugged-thing.ts): bent, that
+  // arm left it, and Pyranda's cake was gone for a whole shrug.
+  const held = (angle: number, skin?: string) => {
+    let holds: string[] = [];
+    vi.spyOn(BentArms.prototype, "show").mockImplementation((_, now) => {
+      holds = ["armL", "armR"].filter((arm) =>
+        now().holds(arm as "armL" | "armR"),
+      );
+    });
+    const look = skin ? { skin, stage: 1 } : undefined;
+    fakeRig("pyranda", look).frame(20, {
+      angle,
+      acting: STILL,
+      ...(look ? { skin: look } : {}),
+    });
+    return holds;
+  };
+  it("never acts, and the other still may", () => {
+    expect(held(Math.PI / 2, "pyranda-neon-campus")).toEqual(["armL"]);
+    expect(held(Math.PI, "pyranda-neon-campus")).toContain("armR");
   });
 });
 

@@ -51,7 +51,7 @@ for (const [frame] of CHOSEN) {
     await expect
       .poll(async () => {
         await page.evaluate(() => (window as any).__push());
-        return page.locator("#arena-overlay .rc-card.is-briefing").count();
+        return page.locator("#arena-overlay .bf").count();
       })
       .toBe(1);
     await expect(page.locator("#raid-instructions")).toBeEnabled({

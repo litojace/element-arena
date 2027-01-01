@@ -9,8 +9,9 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "./controller";
 import { backTurn, tailTurn } from "./tail-act";
 
-/** A bent arm; `palm`: its open palm to the reader, where it has one drawn. */
-export type ActedArm = ArmBend & { palm?: boolean };
+/** A bent arm; `palm`: its open palm to the reader, where it has one drawn;
+ *  `stretched`: from the side its shoulder goes ahead with it, 0 to 1. */
+export type ActedArm = ArmBend & { palm?: boolean; stretched?: number };
 
 /** What the body does besides its arms: 0 is as its pose has it. */
 export interface BodyActing {
@@ -49,6 +50,15 @@ export interface Acting extends BodyActing {
 export type Arm = "armL" | "armR";
 type Picture = Phaser.GameObjects.Image;
 
+/** The near paw held out side on goes no higher than this, radians: its arm
+ *  lies under the head, which would cover it. */
+const NEAR_UP = { upper: 1.16, fore: 1.68 } as const;
+const underHead = (arm: ActedArm): ActedArm => ({
+  ...arm,
+  upper: Math.min(arm.upper, NEAR_UP.upper),
+  fore: Math.min(arm.fore, NEAR_UP.fore),
+});
+
 /** Which arm does what: an arm that holds something stays as it is. */
 export function armsOf(
   acting: Acting,
@@ -61,10 +71,12 @@ export function armsOf(
     second: Arm = first === "armR" ? "armL" : "armR",
     free = (arm: Arm) => !(arm === "armR" && acting.nearFull) && !holds(arm),
     told = { [first]: acting.lead, [second]: acting.other };
-  if (profile && acting.reach)
-    told[free(second) ? second : first] = acting.reach;
+  if (profile && acting.reach) {
+    if (free(second)) told[second] = acting.reach;
+    else told[first] = underHead(acting.reach);
+  }
   // From the front either paw can lead.
-  else if (!profile && !free(first)) told[second] = acting.lead ?? acting.other;
+  if (!profile && !free(first)) told[second] = acting.lead ?? acting.other;
   return {
     armL: free("armL") ? told.armL : undefined,
     armR: free("armR") ? told.armR : undefined,

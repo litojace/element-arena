@@ -64,11 +64,6 @@ export const story = {
   "story.hud.beat": "Beat every Echo!",
   "story.hud.escort.mortar": "Keep the mortar safe!",
   "story.hud.escort.fawnfare": "Keep it safe!",
-  "story.brief.label": "Stage briefing",
-  "story.brief.waves.one":
-    "One pack of Echoes: copies of the champions, whole kits included. Send them all packing.",
-  "story.brief.waves.other":
-    "{n} waves of Echoes: copies of the champions, whole kits included. Send them all packing.",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
   "story.rule.turbo": "Skills come back twice as fast.",

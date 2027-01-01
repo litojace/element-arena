@@ -174,9 +174,7 @@ test("the step that waited is taken by itself, once, when the page is there", as
     "en",
     PHONE,
   );
-  await page.keyboard.press("ArrowRight");
-  if (!(await waiting(page).count())) await page.keyboard.press("ArrowRight");
-  await expect(waiting(page)).toBeVisible();
+  await intoTheWait(page);
   go();
   await expect(comic(page)).toHaveAttribute("data-page", next);
   await expect(comic(page)).toHaveAttribute("data-shown", "1");

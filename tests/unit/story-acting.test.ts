@@ -64,6 +64,19 @@ describe("an actor's gestures", () => {
     expect(turns).toHaveLength(GESTURES.wave.pulse.times);
     expect(fore.every(({ other }) => other === undefined)).toBe(true);
   });
+  it("wave side on with the paw up, out and up again, and keep it up", () => {
+    const acts: Act[] = [{ does: "wave", at: 0 }],
+      seen = Array.from({ length: 400 }, (_, i) =>
+        actingAt(acts, { ...SEEN, facing: "left" }, 10 * i, false)!,
+      ).filter((acting) => acting?.reach?.came.fore === 1),
+      up = (acting: (typeof seen)[number]) =>
+        acting.reach!.fore * (180 / Math.PI) > 120,
+      goesOut = seen.filter((a, i) => i && !up(a) && up(seen[i - 1]!));
+    expect(goesOut).toHaveLength(GESTURES.wave.pulse.times);
+    expect(up(seen.at(-1)!)).toBe(true);
+    // The head is back all the while, or the paw would be behind it.
+    for (const { nod } of seen) expect(nod).toBeLessThan(-0.2);
+  });
   it("pass into each other without a jump, in every view", () => {
     for (const facing of ["down", "left"] as const)
       for (const from of names)

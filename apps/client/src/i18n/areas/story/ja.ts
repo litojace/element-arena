@@ -42,11 +42,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "エコーを全部倒そう！",
   "story.hud.escort.mortar": "臼を守ろう！",
   "story.hud.escort.fawnfare": "あの子を守ろう！",
-  "story.brief.label": "ステージの説明",
-  "story.brief.waves.one":
-    "エコーが1組。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
-  "story.brief.waves.other":
-    "エコーが{n}ウェーブ。キャラのコピーで、スキルも全部使うよ。まとめてお帰りいただこう。",
   "story.rule.turbo": "スキルのクールダウンが半分。",
   "story.rule.glass": "どの攻撃もダメージ50%アップ。",
   "story.rule.orbs": "オーブが2倍出る。",

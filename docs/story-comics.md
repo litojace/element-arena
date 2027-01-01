@@ -449,6 +449,11 @@ Choosing them:
   shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
   show the softer one. So a gesture's numbers are its biggest moment: on a
   phone a paw has to come out past the body to be seen at all.
+- **A wave has the paw up.** From the side the head is far wider than an arm
+  is long, so a raised paw would be behind it: the body leans back with its
+  chin up, the far shoulder goes ahead, and the paw swings out and up again
+  three times before the face, clear of it. A near paw (the far one holds
+  something) goes no higher than the chest: it lies under the head.
 - **A tail on the ground stays on it.** It swings on for half a second after
   the body and rests, and no gesture has it lower than it hangs as the champion
   stands (`animation/tail-act.ts`).
@@ -460,6 +465,8 @@ Choosing them:
   their near arm talks facing `down`, `gaze` to the other one: side on, the
   free paw is hidden. Say `paw: "left"` there, so that the body leans along. (A paw
   that is full of its own thing, as Astrabun's, is found by itself.)
+  An arm that hugs a costume's thing (a pie, a cake) stays round it, and the
+  other one acts.
 - **A head turns behind shut eyes.** Who acts shuts them for every turn of its
   panel by itself (`acting/turn-lids.ts`), and a change of face or gaze near
   the turn goes into that same blink: nothing to write.
@@ -960,7 +967,8 @@ leave.
   (the Notebook keeps the comic); red beside a gold Next would say "quit".
 - **A longer title or a longer word for Skip** has to fit one line beside the
   buttons at 667×375: `story-comic-buttons.spec.ts` tries every comic's title in
-  the six languages.
+  the six languages. On a phone a side story's "Earlier in Chapter 4" stands
+  over its title (`is-earlier`), since beside it some titles broke in two.
 
 ## Rules the owner set for every comic
 

@@ -5,6 +5,7 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { BRIEFING, openGuide } from "./briefing-page";
 import {
   createRoom,
   openHub,
@@ -239,11 +240,16 @@ for (const size of [SIZES[0], SMALL])
         stage: "briefing",
         weekly: { rule: "big-friends" },
       });
-      await expect(overlay.locator(".rc-head")).toHaveText(
-        "Weekly challenge · NormalBig Friends",
+      await expect(overlay.locator(".bf-kicker")).toHaveText(
+        "Weekly challenge · Normal",
+      );
+      await expect(overlay.locator(".bf-head .bf-title")).toHaveText(
+        "Big Friends",
       );
       await expect(overlay).toContainText("Floor 1/5");
       await settle(page);
+      await snap(page, info, `weekly-page-${size.name}`);
+      await openGuide(page);
       // Every rule whole, with nothing to scroll.
       expect(await briefingHidden(page)).toBeLessThanOrEqual(1);
       await snap(page, info, `weekly-briefing-${size.name}`);
@@ -331,8 +337,10 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"]) {
     const weekly = { rule: "bubble-wrap", difficulty: "hard" };
     try {
       await fight(page, { stage: "briefing", weekly });
-      await expect(page.locator("#arena-overlay .rc-body")).toBeVisible();
+      await expect(page.locator(BRIEFING)).toBeVisible();
       await look(page, info, "briefing");
+      await openGuide(page);
+      await look(page, info, "briefing-guide");
       // Every rule, alone and with friends (their revive line is the longer).
       const hidden: string[] = [];
       for (const seats of [1, 4])
