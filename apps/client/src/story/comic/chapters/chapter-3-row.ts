@@ -105,10 +105,7 @@ export const CHAPTER_3_ROW: Comic = {
               spot: { x: 13, bottom: 14, height: 36 },
             },
           ],
-          cues: [
-            { at: 700, cue: "copyGiggle", volume: 0.6 },
-            { at: 3900, cue: "copyGiggle", volume: 0.5, semitones: 3 },
-          ],
+          cues: [{ at: 700, cue: "copyGiggle" }],
           bubbles: [
             {
               who: "duskveil",
@@ -222,10 +219,7 @@ export const CHAPTER_3_ROW: Comic = {
               until: 4800,
             },
           ],
-          cues: [
-            { at: 1800, cue: "knockLeaves" },
-            { at: SPROING, cue: "wetPop" },
-          ],
+          cues: [{ at: SPROING, cue: "wetPop" }],
           bubbles: [
             {
               who: "duskveil",
@@ -299,7 +293,6 @@ export const CHAPTER_3_ROW: Comic = {
               spot: { x: 68, bottom: 14, height: 48 },
             },
           ],
-          cues: [{ at: 2500, cue: "copyGiggle", volume: 0.7 }],
           bubbles: [
             {
               who: "shadopus",
@@ -361,10 +354,7 @@ export const CHAPTER_3_ROW: Comic = {
               spot: { x, bottom: 14, height },
             })),
           ],
-          cues: [
-            { at: 300, cue: "pops", volume: 0.7 },
-            { at: 1000, cue: "copyGiggle", volume: 0.6 },
-          ],
+          cues: [{ at: 300, cue: "pops" }],
           bubbles: [
             {
               // The real one.

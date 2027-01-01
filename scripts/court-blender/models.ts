@@ -43,6 +43,7 @@ const FINE: Record<string, number> = {
   dress: 2,
   shade: 2,
   around: 1,
+  side: 3,
   cover: 4,
   lit: 4,
 };

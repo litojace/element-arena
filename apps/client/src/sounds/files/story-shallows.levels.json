@@ -36,8 +36,8 @@
     "recipeFull": -46.6
   },
   "story-drip": {
-    "phone": -17.6,
-    "full": -18.3,
+    "phone": -16.8,
+    "full": -17.7,
     "recipePhone": -43,
     "recipeFull": -43.7
   },
@@ -58,12 +58,6 @@
     "full": -19.5,
     "recipePhone": -33.9,
     "recipeFull": -24.6
-  },
-  "story-gull": {
-    "phone": -15.2,
-    "full": -16,
-    "recipePhone": -42.3,
-    "recipeFull": -42.9
   },
   "story-ice-crack": {
     "phone": -15.9,

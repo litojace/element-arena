@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openOver } from "./comic-reading";
 import { openLobby, skipTour, snap } from "./helpers";
 import { decodesRefused, refuseDecodes } from "./refuse-decodes";
 
@@ -25,12 +26,7 @@ test("the Lobby's den and a comic's panel keep pictures whose decode was refused
     ).toBeAttached();
     await snap(page, info, "refused-decode-lobby");
 
-    await page.evaluate(() => {
-      const w = window as unknown as {
-        __storyComic: { open(id: string): Promise<unknown> };
-      };
-      void w.__storyComic.open("ch1.opening");
-    });
+    await openOver(page, "ch1.opening");
     const panel = page.locator(".story-comic .sc-panel.is-shown").first();
     await expect(panel).toBeVisible({ timeout: 30_000 });
     // The vale behind the road, and the road itself.
