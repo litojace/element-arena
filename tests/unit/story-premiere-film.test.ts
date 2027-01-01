@@ -224,7 +224,7 @@ describe("the places behind it", () => {
 
   it("send one little wind after the wrong note, once it has been missed", () => {
     const winds = panels.flatMap((p) =>
-      p.cues!.filter((c) => c.cue === "leavesPass"),
+      (p.cues ?? []).filter((c) => c.cue === "leavesPass"),
     );
     expect(winds).toHaveLength(1);
     expect(at("wrong").cues).toContain(winds[0]);
@@ -232,8 +232,14 @@ describe("the places behind it", () => {
     const ends = Math.max(...wrong().map((c) => c.at + HEARD_MS[c.cue]));
     expect(winds[0].at - ends).toBeGreaterThan(900);
     expect(winds[0].at - ends).toBeLessThan(2500);
-    const nextIn = at("wrong").ms! + at("sheep").cues![0].at;
-    expect(nextIn - winds[0].at - HEARD_MS.leavesPass).toBeLessThan(2000);
+    // It blows on into the next picture, where the song comes back.
+    expect(winds[0].at + HEARD_MS.leavesPass).toBeGreaterThan(at("wrong").ms!);
+  });
+
+  // (Cloth rustled as you turned: most of it under 120 Hz, a thump out of
+  // nowhere. Owner, 1 Jan 2027: "một tiếng bụp lớn".)
+  it("leave the look at the sheep to the song alone", () => {
+    expect(at("sheep").cues ?? []).toEqual([]);
   });
 
   it("stay under the song in the meadow, well under it", () => {

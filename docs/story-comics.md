@@ -397,17 +397,17 @@ holds the ones that once jumped.
 
 ## More of what a figure can do
 
-| Field                | What it does                                                                                                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `asleep`             | eyes closed on its feet, or nodding off from `at` on                                                                                                                          |
-| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`                                                                                                           |
-| `goesFar`            | goes off down a road, away from us, smaller by the place's perspective (`eye`: its eye line), slower to the eye the further it is; with Reduce motion it stands at its `spot` |
-| `sways`              | sways on its feet to a song, `by` degrees each way, a side every `every` ms                                                                                                   |
-| `into`               | goes down a hole: nothing of it shows under the near lip                                                                                                                      |
-| `looms`              | a crowd as tall as it looks to someone small, then its own size                                                                                                               |
-| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does                                                                                                     |
-| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills                                                                                                                |
-| `silhouette`, `haze` | only its shape, with that much night air before it                                                                                                                            |
+| Field                | What it does                                                                                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `asleep`             | eyes closed on its feet, or nodding off from `at` on                                                                                                                                                                                         |
+| `legs`, `begins`     | goes about the panel, in real time; the last leg ends at its `spot`                                                                                                                                                                          |
+| `goesFar`            | goes off down a road, away from us, at `pace` of its own heights a second, a step every `stepMs`; its feet tread that ground, and the place's perspective (`eye`: its eye line) makes it smaller; with Reduce motion it stands at its `spot` |
+| `sways`              | sways on its feet to a song, `by` degrees each way, a side every `every` ms                                                                                                                                                                  |
+| `into`               | goes down a hole: nothing of it shows under the near lip                                                                                                                                                                                     |
+| `looms`              | a crowd as tall as it looks to someone small, then its own size                                                                                                                                                                              |
+| `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does                                                                                                                                                                    |
+| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills                                                                                                                                                                               |
+| `silhouette`, `haze` | only its shape, with that much night air before it                                                                                                                                                                                           |
 
 A backdrop's `lamp` is the one light of a dark place, drawn live over everybody
 (`panel-lamp.ts`); its `glow` is how much of its warmth falls on them (all of it

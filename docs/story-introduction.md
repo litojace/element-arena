@@ -109,6 +109,13 @@ or the silence would sound like a fault; the bird is back as you walk off. Put
 nothing else there. (It is a cue, not the place's bed: that is single stirs with
 ten seconds between them, and the film would often fall in a rest.)
 
+**Your walk is the road's** (owner, 1 Jan 2027: "bước đi chưa match với đường
+và vận tốc"). One pace in `OFF_YOU_GO` (`goesFar`: your own heights a second,
+and how long a step takes) says how far you have gone over the ground; your
+size, your place on the lane, your feet and the sound of each step
+(`FOOTFALLS`) all follow from it. `tests/unit/story-premiere-walk.test.ts`
+walks it with every champion's own gait.
+
 **Your snack is seen from behind**, so it is nearer than you: the stick lies
 over your head's side, gills and ears too, from the shoulder out to the bundle,
 and swings with your steps (`swings`, in `comic/cast/thing-in-hand.ts`). You go
@@ -128,6 +135,12 @@ checks, as it begins, that whoever stands in a picture is in it.
 
 **You are in four of them**: the champion you play, in the costume they wear
 (no aura, no skin effect).
+
+**Everybody is as sharp as the screen** (owner, 1 Jan 2027: "make sure là các
+nhân vật được vẽ rõ nét"). A film's figures are few and near, so each is
+painted for the size it stands at, villagers and sheep too, and the picture
+that plays has every pixel of a 3× phone (`FILM_SHARPNESS` in
+`comic/sharpness.ts`). Low graphics keeps a comic's.
 
 **The words** stand in the middle at the top, on one line in every
 language, cream with an even black outline. Skip is at the foot on the
@@ -157,6 +170,12 @@ began on a link. It asks again right before it shows, as its pictures take a
 moment. The game remembers what it told in the browser's storage, per account
 (`story/intro/told.ts`); another phone may play it again, unless the player
 has begun the story.
+
+**To see it again** there is a small button on the world map's masthead
+(`filmButton` in `world/world-map-view.ts`, `premiere/replay.ts`). It plays the
+same film and comes back to the map as it was: its title has one button, back
+to the map. Without the net a toast says it didn't work, and the map stays
+(`tests/visual/story-film-again.spec.ts`).
 
 It gives nothing away: never who the wrong note is, or why.
 

@@ -211,50 +211,6 @@ const HELD: readonly AnimationState[] = [
   "run",
 ];
 
-/** Most pixels per rig unit. */
-export const MAX_ZOOM = 6;
-
-/**
- * Pixels per rig unit: sharp at the size a panel shows a figure on this
- * screen. A page is at most the screen's height, and about 2.4 times
- * wider than tall (story.css); a figure about 100 rig units tall fills it.
- */
-export function comicZoom(
-  dpr = window.devicePixelRatio || 1,
-  width = window.innerWidth,
-  height = window.innerHeight,
-) {
-  const page = Math.min(height, width / 2.4);
-  return Math.min(MAX_ZOOM, Math.max(3, Math.ceil((dpr * page) / 100)));
-}
-
-/**
- * Canvas px a CSS px, at most, for a panel that plays: as sharp as the
- * stills. With each part drawn from a copy near its size, a frame costs
- * what 1.5 did from the full parts (four figures, CPU slowed 4×: 29 ms
- * against 28).
- */
-const LIVE_DENSITY = 2;
-/** Most pixels the playing panel's canvas has: all are cleared and drawn
- *  to the screen each frame. A 2× phone's panel is about 0.8 million. */
-const LIVE_PIXELS = 2_000_000;
-
-/**
- * Canvas px a CSS px for a playing panel `width` by `height` CSS px whose
- * camera comes as close as `zoom`: the camera scales the canvas (story.css),
- * so a close-up is drawn that much bigger, within LIVE_PIXELS.
- */
-export const liveDensity = (
-  width: number,
-  height: number,
-  zoom: number,
-  dpr: number,
-) =>
-  Math.min(
-    Math.max(1, Math.min(LIVE_DENSITY, dpr)) * Math.max(1, zoom),
-    Math.sqrt(LIVE_PIXELS / Math.max(1, width * height)),
-  );
-
 /** A part is drawn from this many times the pixels it fills: crisp as it
  *  turns and stretches, and under the 2 past which a canvas skips pixels
  *  (shrunk-texture.ts). */
@@ -314,6 +270,7 @@ export function poseFor(
     acting,
     noSparks,
     lean,
+    treads,
   }: Pick<
     RigFrame,
     | "mood"
@@ -325,9 +282,11 @@ export function poseFor(
     | "acting"
     | "noSparks"
     | "lean"
+    | "treads"
   >,
 ): AnimationPose {
   return {
+    treads,
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
     speed,
     angle: ANGLE[order.facing],

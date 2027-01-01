@@ -10,7 +10,8 @@ import type { Guest } from "./guest";
 const sheep = (chest: "left" | "right"): Guest => ({
   name: "Baa",
   element: "earth",
-  prepare: async () => (await import("./sheep-rig")).prepareSheep(chest),
+  prepare: async (_seen, _rest, sharp) =>
+    (await import("./sheep-rig")).prepareSheep(chest, sharp),
 });
 
 export const SHEEP = {

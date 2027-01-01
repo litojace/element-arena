@@ -19,7 +19,6 @@ import {
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   heldMove,
-  liveDensity,
   partShare,
   poseKey,
   uniquePoses,
@@ -41,6 +40,7 @@ import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
 import { TRIGGER_MS } from "./move-ms";
+import { COMIC_SHARPNESS, liveDensity, type Sharpness } from "./sharpness";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light, .sc-dark";
@@ -187,6 +187,7 @@ export class ComicRigGame {
     private readonly scene: PhaserLib.Scene,
     private readonly art: CastArt,
     private readonly parking: HTMLElement,
+    private readonly sharpness: Sharpness,
   ) {
     const { atFullSize } = this;
     this.painter = new StillPainter(Phaser, game, scene, art, atFullSize);
@@ -194,12 +195,13 @@ export class ComicRigGame {
 
   /**
    * Boot, for a comic that shows `orders`, its figures painted at most
-   * `zoom` px a rig unit. Nothing is loaded or painted yet (paintStills).
+   * `zoom` px a rig unit, as `sharpness` has it. Nothing is loaded or painted yet (paintStills).
    */
   static async boot(
     orders: readonly PoseOrder[],
     zoom: number,
     pace = Pace.hurried(),
+    sharpness = COMIC_SHARPNESS,
   ) {
     const Phaser: typeof PhaserLib = await loadPhaser();
     await pace.pause();
@@ -241,8 +243,16 @@ export class ComicRigGame {
     const scene = await loaded;
     phaserGame.loop.sleep();
     phaserGame.events.on(Phaser.Core.Events.POST_RENDER, () => game?.lit());
-    const art = new CastArt(scene, pixels, orders, zoom);
-    game = new ComicRigGame(Phaser, phaserGame, cap, scene, art, parking);
+    const art = new CastArt(scene, pixels, orders, zoom, sharpness.guests);
+    game = new ComicRigGame(
+      Phaser,
+      phaserGame,
+      cap,
+      scene,
+      art,
+      parking,
+      sharpness,
+    );
     return game;
   }
 
@@ -370,6 +380,7 @@ export class ComicRigGame {
     p.width = p.host.offsetWidth || rect.width;
     p.height = p.host.offsetHeight || rect.height;
     this.density = liveDensity(
+      this.sharpness,
       p.width,
       p.height,
       p.closest,
@@ -466,6 +477,10 @@ export class ComicRigGame {
           order,
           held: f.held,
           speed: f.speed,
+          treads: f.treads && {
+            gone: f.treads.gone * (figure.bottom - figure.top),
+            every: f.treads.stepMs / 1000,
+          },
           mood: f.mood,
           gaze: f.gaze,
           asleep: f.asleep,

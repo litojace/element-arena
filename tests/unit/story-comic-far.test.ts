@@ -13,7 +13,7 @@ const WALKER: ComicActor = {
   who: "you",
   pose: "idle",
   facing: "up",
-  goesFar: { at: 800, ms: 4000, to: { x: 50, bottom: 32 }, eye: 44 },
+  goesFar: { at: 800, ms: 4000, pace: 0.6, stepMs: 320, x: 50, eye: 44 },
   spot: { x: 56, bottom: 8, height: 40 },
 };
 const DANCER: ComicActor = {
@@ -29,16 +29,26 @@ const eachMs = Array.from({ length: 360 }, (_, i) => i * 16);
 
 describe("a figure that goes off down a road", () => {
   it("stands at its spot until it sets off, and ends where it was sent", () => {
-    expect(farAt(WALKER, 800)).toEqual({ size: 1, x: 56, bottom: 8 });
+    expect(farAt(WALKER, 800)).toEqual({ gone: 0, size: 1, x: 56, bottom: 8 });
     const end = farAt(WALKER, 4800);
     expect(end.x).toBeCloseTo(50, 1);
-    expect(end.bottom).toBeCloseTo(32, 1);
+    // (It takes its first step at half its pace.)
+    expect(end.gone).toBeCloseTo(0.6 * 3.87, 2);
   });
 
   it("shrinks as its feet near the eye line, as the place's perspective has it", () => {
     for (const ms of eachMs) {
       const { size, bottom } = farAt(WALKER, ms);
       expect(size).toBeCloseTo((44 - bottom) / (44 - 8), 5);
+    }
+  });
+
+  // A panel is 900 units tall and its camera 2900 long (panel_camera.py): what
+  // is 40 % of it tall is 8.06 of its own heights away.
+  it("is as far off as the place's camera has a figure of its size", () => {
+    for (const ms of [800, 2500, 4800]) {
+      const { size, gone } = farAt(WALKER, ms);
+      expect(2900 / (8.0556 + gone)).toBeCloseTo(360 * size, 0);
     }
   });
 

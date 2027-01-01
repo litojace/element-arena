@@ -13,6 +13,7 @@ import type { ComicAudio } from "../comic/comic-sounds";
 import { ComicStage, type ComicYou } from "../comic/comic-stage";
 import type { FilmTrack, SongPlayer } from "../../music/film-song";
 import type { Comic, ComicPanel } from "../comic/comic-types";
+import { COMIC_SHARPNESS, FILM_SHARPNESS } from "../comic/sharpness";
 
 /** Under the title: no place, only its own notes and how the song ends. */
 const TITLE_SOUND = { silent: "The title: only its three notes are heard." };
@@ -68,6 +69,7 @@ export async function makeFilm(
     //  tell before it happens.)
     const opened = await ComicStage.open(comic, you, undefined, {
       castActs: true,
+      sharpness: lowGraphics() ? COMIC_SHARPNESS : FILM_SHARPNESS,
     });
     // (Every page of it: nothing waits, once it runs.)
     await opened.whole();

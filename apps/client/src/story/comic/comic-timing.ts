@@ -245,6 +245,9 @@ export interface ActorFrame {
   aside: number;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
+  /** The ground it has walked away over, its own heights, and its step
+   *  (ComicActor.goesFar). */
+  treads?: { gone: number; stepMs: number };
   /** The ground it sinks into, percent of the panel (ComicActor.into). */
   ground?: number;
   /** Its face now, if the data gives one (else its pose's own). */
@@ -603,26 +606,35 @@ export function swayAt({ sways }: ComicActor, ms: number) {
   return sways.by * begun * Math.sin((Math.PI * since) / sways.every);
 }
 
+/** How tall, in percent of the panel, a thing is as far off as it is tall:
+ *  the painted places' camera (scripts/comic-blender/common/panel_camera.py,
+ *  FOCAL over TALL). */
+const PANEL_FOCAL = (100 * 2900) / 900;
+
 /**
- * How far down a road an actor has gone by `ms` (ComicActor.goesFar): its
- * size there, 1 where it set off, and its feet, in percent of the panel. Its
- * steps are all as long, so on the picture each is shorter than the last.
+ * How far down a road an actor has gone by `ms` (ComicActor.goesFar): `gone`
+ * over the ground, in its own heights, which makes its size (1 where it set
+ * off) and its feet, in percent of the panel. Its steps are all as long, so
+ * on the picture each is shorter than the last.
  */
 export function farAt({ goesFar, spot }: ComicActor, ms: number) {
   if (!goesFar || ms <= goesFar.at)
-    return { size: 1, x: spot.x, bottom: spot.bottom };
-  const { to, eye } = goesFar;
-  const gone = strolled(ms - goesFar.at, goesFar.ms, {
-    starts: true,
-    stops: false,
-  });
-  const from = eye - spot.bottom,
-    last = (eye - to.bottom) / from;
-  // How far away it is, in its distance at the start.
-  const size = 1 / (1 + gone * (1 / last - 1));
-  const bottom = eye - from * size,
+    return { gone: 0, size: 1, x: spot.x, bottom: spot.bottom };
+  const { at, ms: lasts, pace, eye } = goesFar;
+  const ends = { starts: true, stops: false };
+  // (Its first step is half as quick: strolled.)
+  const all = pace * ((lasts - Math.min(STEP_MS, lasts / 2) / 2) / 1000),
+    gone = all * strolled(ms - at, lasts, ends);
+  const off = PANEL_FOCAL / spot.height,
+    size = off / (off + gone),
+    last = off / (off + all),
     along = (1 - size) / (1 - last);
-  return { size, bottom, x: spot.x + (to.x - spot.x) * along };
+  return {
+    gone,
+    size,
+    bottom: eye - (eye - spot.bottom) * size,
+    x: spot.x + (goesFar.x - spot.x) * along,
+  };
 }
 
 /** When an actor is where it stays, ms: it has walked in, its legs are done. */
@@ -741,6 +753,7 @@ export function actorFrame(
     if (ms >= at && ms < at + lasts) {
       frame.held = "walk";
       frame.speed = SPEED.walk;
+      frame.treads = { gone: far.gone, stepMs: a.goesFar.stepMs };
     }
   }
   if (a.legs || a.begins) {

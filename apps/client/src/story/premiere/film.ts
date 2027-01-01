@@ -33,14 +33,13 @@ import { TIMES } from "./timing";
  */
 const LOUD = {
   yours: 6,
-  villagers: 3.2,
-  pot: 2,
+  villagers: 3.9,
+  pot: 2.4,
   note: 1,
   wrong: 3.1,
   sheep: 2.8,
   wave: 0.7,
   steps: 1.4,
-  cloth: 0.8,
   bird: 2.2,
   leaves: 0.8,
 } as const;
@@ -185,6 +184,9 @@ const MEADOW: ComicPanel = {
 /** Four small waves break on the four notes, each further up the sand than the
  *  last, till the foam comes to the feet of two villagers who hum along. */
 const SWAYS = { at: 250, every: WAVES_BREAK.every * 2, by: 3.5 };
+/** Each wave a little bigger than the last, but the one that is heard to its
+ *  end: that one comes in softly, under the last note. */
+const WAVES_SWELL = [0.6, 0.66, 0.72, 0.5];
 const SEA: ComicPanel = {
   backdrop: "song-beach",
   width: 1,
@@ -195,7 +197,7 @@ const SEA: ComicPanel = {
     ...SONG.map((note, i) => ({
       at: WAVES_BREAK.first + i * WAVES_BREAK.every,
       cue: "wave" as const,
-      volume: LOUD.wave * (0.6 + i * 0.13),
+      volume: LOUD.wave * WAVES_SWELL[i],
       semitones: note - 4,
       cutAfter: i < SONG.length - 1 ? 520 : 1300,
     })),
@@ -427,8 +429,7 @@ const SUSPECT: ComicPanel = {
   width: 1,
   ms: TIMES.suspect.ms,
   camera: camera(TIMES.suspect.ms, [0, 0, 1.02], [-1, 0, 1.08]),
-  cues: [{ at: LOOKS.away, cue: "clothStir", volume: LOUD.cloth }],
-  sound: { silent: "Everybody listens; the leaves it has left are a cue." },
+  sound: { silent: "Everybody listens, and nobody makes a sound." },
   actors: [
     {
       who: "sheep-right",
@@ -467,8 +468,14 @@ const SUSPECT: ComicPanel = {
 
 /** Your snack is packed; the gate stands open, and you go off down the road,
  *  smaller and smaller, to the mountains chapter 1 begins under. */
-const LEAVES_AT = 800,
-  STEP_MS = 430;
+const LEAVES_AT = 300,
+  STEP_MS = 320;
+/** When a foot of yours comes down: the first is off the ground already as
+ *  you set off (animation/walk.ts; tests/unit/story-premiere-walk.test.ts). */
+export const FOOTFALLS = Array.from(
+  { length: 14 },
+  (_, i) => LEAVES_AT + 195 + i * STEP_MS,
+);
 /** Your snack on a stick over your shoulder. Seen from behind it is nearer
  *  than you, so it lies over your head's side, whatever grows there; its butt
  *  goes over the shoulder, and the bundle hangs out past your head. */
@@ -479,16 +486,16 @@ const SNACK: ComicActor["has"] = {
   width: 50,
   swings: { degrees: 2.6, about: { x: 11, up: 4 }, every: STEP_MS },
 };
-const OFF_YOU_GO: ComicPanel = {
+export const OFF_YOU_GO: ComicPanel = {
   backdrop: "sheep-road",
   width: 1,
   ms: TIMES.off.ms,
   camera: camera(TIMES.off.ms, [0, -3, 1.1], [0, -3, 1.07]),
   cues: [
-    ...Array.from({ length: 9 }, (_, i) => ({
-      at: LEAVES_AT + i * STEP_MS,
+    ...FOOTFALLS.map((at, i) => ({
+      at,
       cue: "stepGround" as const,
-      volume: LOUD.steps / (1 + i * 0.35),
+      volume: LOUD.steps / (1 + i * 0.2),
       // (With Reduce motion and on Low graphics you stand at the gate.)
       ofMotion: true as const,
     })),
@@ -514,13 +521,17 @@ const OFF_YOU_GO: ComicPanel = {
       pose: "idle",
       facing: "up",
       has: SNACK,
+      // (Through the gate after three seconds, and on down the lane.)
       goesFar: {
         at: LEAVES_AT,
         ms: TIMES.off.ms + DRIFT_ON - LEAVES_AT,
-        to: { x: 50.5, bottom: 31.5 },
+        pace: 0.6,
+        stepMs: STEP_MS,
+        x: 50.2,
         eye: 44,
       },
-      spot: { x: 49, bottom: 7, height: 44 },
+      // (You and your bundle in the middle of the lane, clear of both posts.)
+      spot: { x: 50.6, bottom: 14.6, height: 35 },
     },
   ],
   caption: "storyintro.film.off",

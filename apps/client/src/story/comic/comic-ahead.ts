@@ -7,10 +7,10 @@
  * stills and rigs are its cast's whole art.
  */
 import { lowGraphics } from "../../graphics-quality";
-import { comicZoom } from "./comic-actors";
 import { ComicStage, type ComicYou } from "./comic-stage";
 import type { Comic } from "./comic-types";
 import { Pace } from "./pace";
+import { comicZoom } from "./sharpness";
 
 interface Ahead {
   /** What it was painted for: another comic, look or screen paints anew. */

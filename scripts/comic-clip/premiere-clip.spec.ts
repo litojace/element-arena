@@ -9,7 +9,7 @@
  * each dressed if you say so (tidefin:sky-pirates);
  * STRIP=0.5 for the sheets alone, a frame every that many seconds, without a
  * clip; TITLE=4 for how long it stays on the title, s; MOTION=reduced;
- * GRAPHICS=low.
+ * GRAPHICS=low; SCALE=3 as sharp as a phone.
  * PICTURES=1,5 films only those, each by itself and at the same time. SOUND=1
  * films nothing: it puts the sound as it is now under the clip already in OUT.
  * Time is stepped, never real, as in comic-clip.spec.ts.
@@ -30,6 +30,8 @@ const OUT = resolve(process.env.OUT ?? "comic-clips");
 const PICTURES = process.env.PICTURES?.split(",").map(Number) ?? [undefined];
 /** Settings → Graphics; the phone's own if none is named. */
 const GRAPHICS = process.env.GRAPHICS as "low" | "medium" | "high" | undefined;
+/** Its px a CSS px: 3 as a phone has it, for a clip somebody is to judge. */
+const SCALE = Number(process.env.SCALE ?? 2);
 const SOUND = process.env.SOUND === "1";
 const REDUCED = process.env.MOTION === "reduced";
 /** A premiere longer than this is stuck. */
@@ -45,7 +47,7 @@ for (const you of PLAYERS)
       const { context, page } = await openAsAPhone(browser, {
         size: { width: WIDTH, height: HEIGHT },
         lang,
-        scale: STRIP ? 1 : 2,
+        scale: STRIP ? 1 : SCALE,
         reduced: REDUCED,
         graphics: GRAPHICS,
       });

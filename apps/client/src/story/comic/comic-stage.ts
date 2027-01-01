@@ -17,7 +17,6 @@ import { lowGraphics } from "../../graphics-quality";
 import type { SkinLook } from "../../creature-design";
 import { PoseUnpainted } from "./still-painter";
 import {
-  comicZoom,
   inItsStone,
   poseKey,
   type PaintedPose,
@@ -57,6 +56,7 @@ import { actsAtRest, actsCalm } from "./acting/acts";
 import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
+import { COMIC_SHARPNESS, comicZoom } from "./sharpness";
 import { PagesInTurn } from "./pages-in-turn";
 import type {
   Comic,
@@ -218,16 +218,22 @@ export class ComicStage {
    * turn. `pace`: at once, or behind what plays; one dropped before the
    * first page is made throws ComicDropped, all it had made let go.
    * `castActs`: the cast is live on Low graphics too (the premiere's film).
+   * `sharpness`: how sharp the cast is drawn.
    */
   static async open(
     comic: Comic,
     you: ComicYou,
     pace = Pace.hurried(),
-    { castActs = false } = {},
+    { castActs = false, sharpness = COMIC_SHARPNESS } = {},
   ) {
     let rigs: ComicRigGame | undefined;
     try {
-      rigs = await ComicRigGame.boot(ordersOf(comic, you), comicZoom(), pace);
+      rigs = await ComicRigGame.boot(
+        ordersOf(comic, you),
+        comicZoom(sharpness),
+        pace,
+        sharpness,
+      );
     } catch (error) {
       if (error instanceof ComicDropped) throw error;
       castFailed(comic, you, error);

@@ -430,15 +430,19 @@ export interface ComicActor {
    */
   sways?: { at: number; every: number; by: number };
   /**
-   * It walks away from us down a road, from its spot to `to` on the same
-   * ground, at one pace: smaller with every step, as its place's perspective
-   * has it (`eye`: its floor's eye line). With Reduce motion, and in a still,
-   * it stands at its spot.
+   * It walks away from us down a road, on the ground its spot is on, for
+   * `ms`: `pace` of its own heights a second, a step every `stepMs`. How much
+   * smaller and higher up that makes it is the place's perspective (`eye`:
+   * its floor's eye line; comic-timing.ts farAt), and its feet tread just that
+   * ground. `x`: where the road has it in the end. With Reduce motion, and in
+   * a still, it stands at its spot.
    */
   goesFar?: {
     at: number;
     ms: number;
-    to: { x: number; bottom: number };
+    pace: number;
+    stepMs: number;
+    x: number;
     eye: number;
   };
   /**

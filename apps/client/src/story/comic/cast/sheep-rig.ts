@@ -22,7 +22,8 @@ import {
 import { faceFor, headFor, towards, type HeadPose } from "./sheep-pose";
 import { TriggeredMove } from "./triggered-move";
 
-/** Px a unit it is painted at: near us it is about a third of the panel. */
+/** Px a unit it is painted at, unless its comic asks for more (sharpness.ts):
+ *  near us it is about a third of the panel. */
 const PAINT = 4;
 /** How far its wool swells as it breathes, and how long a breath is. */
 const BREATH = { by: 0.012, ms: 3400 };
@@ -32,14 +33,15 @@ const CHEW = { by: 1.1, ms: 620 },
 /** How high it starts (a "hurt" or "jump" trigger), units. */
 const START = 5;
 
-type Painted = Record<
-  PieceName,
-  { piece: SheepPiece; canvas: HTMLCanvasElement }
->;
+interface Painted {
+  /** Px a unit. */
+  res: number;
+  pieces: Record<PieceName, { piece: SheepPiece; canvas: HTMLCanvasElement }>;
+}
 
-async function paint(name: PieceName, piece: SheepPiece) {
+async function paint(name: PieceName, piece: SheepPiece, res: number) {
   const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pieceSvg(piece, PAINT))}`;
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pieceSvg(piece, res))}`;
   try {
     await pictureReady(image);
   } catch (cause) {
@@ -47,15 +49,21 @@ async function paint(name: PieceName, piece: SheepPiece) {
   }
   return { piece, canvas: canvasOf(image) };
 }
-let painting: Promise<Painted> | undefined;
+let painting: { res: number; done: Promise<Painted> } | undefined;
 /** (Both sheep are one drawing: painted once.) */
-const paintAll = () =>
-  (painting ??= Promise.all(
+function paintAll(res: number) {
+  if (painting?.res !== res) painting = { res, done: paintPieces(res) };
+  return painting.done;
+}
+async function paintPieces(res: number): Promise<Painted> {
+  const pieces = await Promise.all(
     Object.entries(sheepPieces()).map(
       async ([name, piece]) =>
-        [name, await paint(name as PieceName, piece)] as const,
+        [name, await paint(name as PieceName, piece, res)] as const,
     ),
-  ).then((all) => Object.fromEntries(all) as Painted));
+  );
+  return { res, pieces: Object.fromEntries(pieces) as Painted["pieces"] };
+}
 
 class SheepRig implements ComicRig {
   readonly parts: RigPart[] = [];
@@ -73,19 +81,20 @@ class SheepRig implements ComicRig {
     scene: Phaser.Scene,
     depth: number,
     private readonly chest: "left" | "right",
-    painted: Painted,
+    private readonly painted: Painted,
   ) {
+    const { res, pieces } = painted;
     this.root = scene.add.container(0, 0).setDepth(depth);
     this.phase = depth * 97;
     this.head = scene.add.container(0, 0);
     const image = (name: PieceName) => {
-      const { piece, canvas } = painted[name];
-      const key = `comic-sheep-${name}`;
+      const { piece, canvas } = pieces[name];
+      const key = `comic-sheep-${name}@${res}`;
       if (!scene.textures.exists(key))
         addCanvasTexture(scene.textures, key, canvas);
       this.parts.push({
         key,
-        painted: PAINT,
+        painted: res,
         setShare: (share) =>
           drawAtShare(
             scene.textures.get(key),
@@ -96,7 +105,7 @@ class SheepRig implements ComicRig {
       return (this.images[name] = scene.add
         .image(piece.x, piece.y, key)
         .setOrigin(0, 0)
-        .setScale(1 / PAINT));
+        .setScale(1 / res));
     };
     this.root.add([image("legs"), image("neck"), image("body"), this.head]);
     for (const view of HEAD_VIEWS) {
@@ -127,7 +136,10 @@ class SheepRig implements ComicRig {
     this.placeHead(this.pose, held, still ? 0 : now);
     const breath = Math.sin((now / BREATH.ms) * Math.PI * 2) * BREATH.by;
     const { body } = this.images;
-    body.setScale((1 - breath / 2) / PAINT, (1 + breath) / PAINT);
+    body.setScale(
+      (1 - breath / 2) / this.painted.res,
+      (1 + breath) / this.painted.res,
+    );
     const face = faceFor(held, mood, asleep, now + this.phase);
     this.showFace(face, gazeShift(gaze), side);
     this.root
@@ -184,7 +196,10 @@ const PIECES_AT = (({ x, y }) => ({ x, y }))(sheepPieces()["side-calm"]);
 /** A champion's look (about a quarter of its eye) as all the way of ours. */
 const clampShare = (v: number) => Math.max(-1, Math.min(1, v / 0.24));
 
-export async function prepareSheep(chest: "left" | "right"): Promise<RigMaker> {
-  const painted = await paintAll();
+export async function prepareSheep(
+  chest: "left" | "right",
+  sharp = PAINT,
+): Promise<RigMaker> {
+  const painted = await paintAll(Math.max(PAINT, sharp));
   return (scene, depth) => new SheepRig(scene, depth, chest, painted);
 }
