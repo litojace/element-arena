@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { CLASSIC } from "./cast";
 import {
   createRoom,
@@ -6,8 +6,8 @@ import {
   openPlayPanel,
   pushUntilBattle,
   snap,
-  exposeBattleGame,
 } from "./helpers";
+import { climb, courtContext, hookGame, raiseFloors } from "./spire-climb";
 import {
   SPIRE_STAIRS,
   spireCourtLayout,
@@ -64,40 +64,6 @@ const KINDS: Record<number, "wave" | "elite" | "boss"> = {
   10: "boss",
 };
 
-/**
- * A context whose raids show the whole court ("Whole court in raids"): these
- * checks read the court's art and every fighter on it. The floor tests below
- * keep the phone's follow camera.
- */
-async function courtContext(
-  browser: Browser,
-  options: Parameters<Browser["newContext"]>[0],
-) {
-  const context = await browser.newContext(options);
-  await context.addInitScript(() =>
-    localStorage.setItem("arena-controls", JSON.stringify({ raidCourt: true })),
-  );
-  return context;
-}
-
-/** Expose the battle's game (after the arena prewarm line in main.ts). */
-async function hookGame(page: Page) {
-  await exposeBattleGame(
-    page,
-    "__spireGame",
-    "window.__paintCourt=kit.paintIllustratedRaidFloor;",
-  );
-}
-async function climb(page: Page, floor: number, ceiling?: number) {
-  await page.evaluate(
-    ({ floor, ceiling }) =>
-      (window as any).__room("spire", { stage: "playing", floor, ceiling }),
-    { floor, ceiling },
-  );
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-}
 /** What the scene shows of the Spire's court, once its floor is drawn. */
 async function court(page: Page) {
   // The court is painted off the frame (court-paint/) and shows once every
@@ -536,36 +502,6 @@ test("high floors keep amber crystals and a readable floor number", async ({
 // page and each snapshot is shown ten floors higher (same place in the
 // zone, so the same layout): the client reads floor 11–19, zone 2.
 
-/** Show every pushed snapshot `by` floors higher (a copy: the room is untouched). */
-async function raiseFloors(page: Page, by: number) {
-  await page.evaluate((by) => {
-    const w = window as any;
-    w.__push = () => {
-      const s = w.__snap,
-        spire = s?.raid?.spire;
-      w.__sock.fire(
-        "state",
-        spire
-          ? {
-              ...s,
-              raid: {
-                ...s.raid,
-                spire: {
-                  ...spire,
-                  floor: spire.floor + by,
-                  ceiling: (spire.ceiling ?? 0) + by,
-                  // The climb's zone (the snapshot names it), raised too.
-                  ...(spire.zone === undefined
-                    ? {}
-                    : { zone: spire.zone + Math.round(by / 10) }),
-                },
-              },
-            }
-          : s,
-      );
-    };
-  }, by);
-}
 const ZONE2_SIZES = [
   { ...DESKTOP, floors: [11, 15, 19] },
   {
