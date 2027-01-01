@@ -17,7 +17,7 @@ import { CHAPTER_6_ACTING } from "./chapter-6";
 import { CHAPTER_7_ACTING } from "./chapter-7";
 import { FINALE_ACTING } from "./finale";
 import type { ActingSheet, Cue, PanelActing, When } from "./sheet";
-import { toTheFront } from "./to-front";
+import { turnedInPlace } from "./turned-in-place";
 
 /** Every chapter's sheet, by comic id. */
 export const ACTING_SHEETS: Readonly<Record<string, ActingSheet>> = {
@@ -113,7 +113,7 @@ function acted(
       until: until === undefined ? undefined : msOf(until, panel, where),
     };
   });
-  const actor = toTheFront(as, told, where);
+  const actor = turnedInPlace(as, told, where);
   const acts = told.flatMap(({ does, at, until, paw }): Act[] =>
     does === "face" ? [] : [{ does, at, until, paw }],
   );

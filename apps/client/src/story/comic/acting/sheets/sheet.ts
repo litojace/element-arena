@@ -43,6 +43,9 @@ export interface How {
   /** It turns to the reader's side for this, where it stands, its eyes on whom
    *  it faced; and back by `until`, or stays so if its panel ends on it. */
   front?: true;
+  /** It stands with its back to us, and turns side on, this way, for this; and
+   *  back as with `front`. */
+  faces?: "left" | "right";
   /** Where its eyes look from then on; "ahead": where its face does. */
   gaze?: Gaze | "ahead";
 }

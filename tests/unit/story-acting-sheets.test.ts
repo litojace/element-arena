@@ -8,7 +8,7 @@ import {
   partNames,
   withActing,
 } from "../../apps/client/src/story/comic/acting/sheets";
-import { toTheFront } from "../../apps/client/src/story/comic/acting/sheets/to-front";
+import { turnedInPlace } from "../../apps/client/src/story/comic/acting/sheets/turned-in-place";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import {
   asleepAt,
@@ -194,7 +194,7 @@ describe("turning to the front for a line", () => {
   ];
 
   it("keeps its eyes on whom it faced, and goes back to them", () => {
-    const actor = toTheFront(
+    const actor = turnedInPlace(
       TO_YOU,
       [{ at: 500, until: 2000, front: true }, { at: 2100 }],
       "here",
@@ -205,7 +205,7 @@ describe("turning to the front for a line", () => {
     expect(actor.spot).toEqual(TO_YOU.spot);
   });
   it("turns once for cues that follow each other, and stays to the end", () => {
-    const actor = toTheFront(
+    const actor = turnedInPlace(
       TO_YOU,
       [
         { at: 500, until: 1400, front: true },
@@ -216,21 +216,32 @@ describe("turning to the front for a line", () => {
     expect(actor.turns).toEqual([{ at: 500, facing: "down" }]);
   });
   it("opens the panel so, for a cue from its start", () => {
-    const actor = toTheFront(TO_YOU, [{ front: true }], "here");
+    const actor = turnedInPlace(TO_YOU, [{ front: true }], "here");
     expect(actor.turns).toEqual([]);
     expect(seen(actor, 0)).toEqual(["down", "right"]);
   });
   it("says which cue can't be told there", () => {
     const front = { at: 500, front: true } as const;
-    expect(() => toTheFront(TO_YOU, [front, { at: 900 }], "a page")).toThrow(
-      /a page is still to the front at 900/,
+    expect(() => turnedInPlace(TO_YOU, [front, { at: 900 }], "a page")).toThrow(
+      /a page is still turned down at 900/,
     );
     expect(() =>
-      toTheFront({ ...TO_YOU, facing: "down" }, [front], "a page"),
+      turnedInPlace({ ...TO_YOU, facing: "down" }, [front], "a page"),
     ).toThrow(/a page isn't side on at 500/);
     const turns = [{ at: 800, facing: "left" as const }];
-    expect(() => toTheFront({ ...TO_YOU, turns }, [front], "a page")).toThrow(
-      /a page turns by itself after 500/,
+    expect(() =>
+      turnedInPlace({ ...TO_YOU, turns }, [front], "a page"),
+    ).toThrow(/a page turns by itself after 500/);
+  });
+  it("turns side on who has its back to us, and back again", () => {
+    const behind = { ...TO_YOU, facing: "up" } as const,
+      wave = { at: 500, until: 2000, faces: "left" } as const,
+      actor = turnedInPlace(behind, [wave], "here");
+    expect(seen(actor, 499)).toEqual(["up", undefined]);
+    expect(seen(actor, 500)).toEqual(["left", undefined]);
+    expect(seen(actor, 2000)).toEqual(["up", undefined]);
+    expect(() => turnedInPlace(TO_YOU, [wave], "a page")).toThrow(
+      /a page has no back to us at 500/,
     );
   });
   it("is never for who sits, walks or reaches just then", () => {
@@ -238,7 +249,7 @@ describe("turning to the front for a line", () => {
       panel.actors.flatMap((actor, i) => {
         const part = parts[names[i]!];
         if (!part || "still" in part) return [];
-        if (!part.some(([, , how]) => how?.front)) return [];
+        if (!part.some(([, , how]) => how?.front || how?.faces)) return [];
         const { reach, layer, seat } = { seat: undefined, ...actor };
         return actor.pose === "sit" || seat || reach || layer
           ? [`${where}: ${names[i]}`]

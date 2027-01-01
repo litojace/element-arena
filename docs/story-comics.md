@@ -409,10 +409,12 @@ bubble does, `"b1+300"` 300 ms after the second, `"open"` with the panel.
   have faces only, in their own panel.
 - `front: true` turns somebody side on to the reader for that cue, where they
   stand, their eyes on whom they faced, and back to them at its `until`
-  (`acting/sheets/to-front.ts`). It is for who tells, explains, boasts or says
+  (`acting/sheets/turned-in-place.ts`). It is for who tells, explains, boasts or says
   an aside: side on, a phone shows little of what the arms say. About every
   second such line, not each. A line thrown straight at somebody, a look or a
   paw on a thing, a walk and a seat stay side on.
+- `faces: "left"` turns somebody who has their back to us side on for that
+  cue, and back again: from behind, a champion's head hides its paws.
 - `instead: true` puts a cue in the place of the page's own move at that moment
   (a `basic` swing on an angry word).
 - Somebody standing in the scenery (`layer`) is one still picture all page: one

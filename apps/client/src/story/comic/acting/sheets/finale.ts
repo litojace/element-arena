@@ -308,9 +308,13 @@ export const FINALE_ACTING: Readonly<Record<string, ActingSheet>> = {
       terradon: [["open", "laugh", { mood: "gentle" }]],
     },
     "wake-me": { mossloth: [["open", "think", { mood: "gentle" }]] },
-    "everybody-visits": { you: [["b1+900", "wave"]] },
+    // Its friends leave on both sides: it turns to the one it waves off, and
+    // has its back to us again.
+    "everybody-visits": {
+      you: [["b0+900", "wave", { faces: "left", until: "b1-300" }]],
+    },
     "dont-knock": { you: [["b1+900", "nod"]] },
-    "just-off": { you: [["b1+700", "wave"]] },
+    "just-off": { you: [["b0+500", "wave", { faces: "left", until: 4600 }]] },
     "roads-open": {
       wombolder: [
         ["b0", "offer", { mood: "happy", until: 3000 }],
