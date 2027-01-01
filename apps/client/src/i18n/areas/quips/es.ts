@@ -13,7 +13,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.tickles": "¡Oye! ¡Cosquillas! Otra vez. No, espera.",
   "quips.common.boop": "Toque recibido. Toque devuelto. Empate.",
   "quips.common.isItTime": "¿Ya es hora? ¿Ya? ¿Y ahora?",
-  "quips.common.pickMe": "¡Elígeme! Ah, ya lo hiciste. Icónico.",
+  "quips.common.pickMe": "¡Elígeme! Ah, ya lo hiciste. Te felicito.",
   "quips.common.bestTeam": "¿Tú y yo? El mejor dúo de la arena.",
   "quips.common.hiYah": "¡Jia! Califica mi técnica. Con cariño.",
   "quips.common.snackBreak": "¿Merienda después? Yo llevo papitas.",
