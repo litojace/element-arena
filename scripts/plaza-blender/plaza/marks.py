@@ -7,7 +7,7 @@ from noise import mix, rgb
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-# The Photo Spot's ring, as plaza-ground-paint.ts ("photo spot pad") has it.
+# The Photo Spot's ring.
 RING = dict(down=30, rx=74, ry=40, wide=2.6, dashes=23)
 OCHRE = "#96703a"
 FINE = 4            # drawn so many times larger, then made small

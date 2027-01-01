@@ -80,8 +80,8 @@ describe("the Plaza's pictures", () => {
   });
 
   it("the game never paints the Plaza itself", () => {
-    // Only the script loads the painters (plaza/paint/) and the ground's
-    // painter (plaza-ground-paint.ts): nothing the game loads imports them.
+    // Only scripts load the painters (plaza/paint/): nothing the game loads
+    // imports them.
     // The story comics' painters borrow them to show the same Plaza, and only
     // a script loads those too (story-scenery.test.ts holds them to it).
     const paintedByScript = [
@@ -93,15 +93,9 @@ describe("the Plaza's pictures", () => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
           return paintedByScript.includes(path) ? [] : importers(path);
-        if (
-          !/\.ts$/.test(e.name) ||
-          path === PLAZA_DIR + "plaza-ground-paint.ts"
-        )
-          return [];
+        if (!/\.ts$/.test(e.name)) return [];
         const text = readFileSync(path, "utf8");
-        return /(from|import\()\s*["'][^"']*(plaza\/paint\/|plaza-ground-paint)/.test(
-          text,
-        ) ||
+        return /(from|import\()\s*["'][^"']*(plaza\/paint\/)/.test(text) ||
           (path.startsWith(PLAZA_DIR) &&
             /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]

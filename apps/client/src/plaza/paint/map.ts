@@ -29,6 +29,7 @@ import {
   PLAZA_TREES,
 } from "../../../../../packages/shared/src/plaza";
 import { canvas2d } from "../../app/canvas2d";
+import { pictureReady } from "../../art/picture-ready";
 import { GFX, type Sprite } from "../../hub-art/gfx";
 import { GOAL_SLICES, drawGoalSlice } from "../plaza-goal-art";
 import { fountainBasin, fountainTiers } from "../plaza-fountain-art";
@@ -133,7 +134,7 @@ function everything(): Standing[] {
 export async function paintMaps(groundUrl: string) {
   const img = new Image();
   img.src = groundUrl;
-  await img.decode();
+  await pictureReady(img);
   const whole = document.createElement("canvas");
   whole.width = GW;
   whole.height = GH;
