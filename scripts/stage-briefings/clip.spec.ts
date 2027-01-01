@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BRIEFINGS, openBriefing } from "./briefings";
 
-const OUT = resolve(process.env.OUT ?? "briefing-2-0-shots");
+const OUT = resolve(process.env.OUT ?? "test-results/stage-briefings-shots");
 const name = process.env.CLIP;
 const SIZE = { name: "844x390", width: 844, height: 390, phone: true };
 

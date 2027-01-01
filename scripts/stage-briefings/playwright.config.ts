@@ -11,6 +11,6 @@ export default defineConfig({
   workers: Number(process.env.WORKERS) || 2,
   retries: 0,
   reporter: "line",
-  outputDir: "../../test-results/briefing-2-0",
+  outputDir: "../../test-results/stage-briefings",
   webServer: { ...visual.webServer!, cwd: "../.." } as any,
 });

@@ -187,7 +187,7 @@
   :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
   .bf
   .ui-btn.is-primary:disabled {
-  font-size: calc(14px * var(--text-scale, 1) * var(--bf, 1));
+  font-size: calc(13px * var(--text-scale, 1) * var(--bf, 1));
 }
 :root[data-ui="poster"]
   :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)

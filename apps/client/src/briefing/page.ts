@@ -8,7 +8,7 @@ const star = (won: boolean) =>
 /** Each wave as so many violet marks, one an Echo. */
 const waves = (sizes: number[]) =>
   sizes.length
-    ? `<ol class="bf-waves">${sizes.map((n, i) => `<li><b aria-label="${esc(t("spire.plan.wave", { n: i + 1 }))}">${i + 1}</b><span role="img" aria-label="${n} Echo">${'<i class="bf-echo" aria-hidden="true"></i>'.repeat(n)}</span></li>`).join("")}</ol>`
+    ? `<ol class="bf-waves">${sizes.map((n, i) => `<li><b aria-label="${esc(t("spire.plan.wave", { n: i + 1 }))}">${i + 1}</b><span role="img" aria-label="${esc(t(n === 1 ? "story.hud.echoes.one" : "story.hud.echoes.other", { n }))}">${'<i class="bf-echo" aria-hidden="true"></i>'.repeat(n)}</span></li>`).join("")}</ol>`
     : "";
 const stars = (list: BriefingWords["stars"]) =>
   list.length

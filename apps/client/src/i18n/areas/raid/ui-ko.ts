@@ -155,7 +155,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.readyLabel": "준비 완료, 레이드 시작",
   "raid.brief.waiting": "기다리는 중…",
   "raid.brief.waitingLabel": "팀원 기다리는 중",
-  "raid.brief.loading": "불러오는 중 · {percent}%",
+  "raid.brief.loading": "로딩 중 · {percent}%",
   "raid.brief.loadingLabel": "아레나 불러오는 중",
   "raid.brief.goal": "목표",
   "raid.brief.alive": "살아남기",

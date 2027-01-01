@@ -18,7 +18,7 @@ const SIZES: readonly Size[] = [
 ];
 const list = (name: string, all: string) =>
   (process.env[name] ?? all).split(",").filter(Boolean);
-const OUT = resolve(process.env.OUT ?? "briefing-2-0-shots");
+const OUT = resolve(process.env.OUT ?? "test-results/stage-briefings-shots");
 const lang = (process.env.LANG_SHOWN ?? "vi") as Locale;
 const sizes = list("SIZE", "844x390");
 const only = list("ONLY", "");
