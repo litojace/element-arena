@@ -76,7 +76,11 @@ def trucks(s):
             s.use(P.steel(1)).ball((x + u, FRONT - 0.018, 0.088), 0.017, (1, 0.7, 1), 2)
 
 
-def car(live=True):
+AT_WIRE, LOOSE = (0.60, 1.52), (0.60, 1.34)        # where its pole's end is: along it, and how high
+
+
+def car(live=True, tip=None):
+    """`tip`: where its pole's end is, for a wire that hangs lower."""
     s = Shape("tram-car", 1)
     red, cream = hue(P.TRAM, second="#e06a56", rough=0.32, mottle=0.14, grain=5, worn=0.3, vary=0), hue(P.CREAM, second="#fff6e0", rough=0.38, mottle=0.10, grain=5, worn=0.25, vary=0)
     glass = P.lit("#ffc468", 0.62) if live else P.dark_glass()
@@ -96,14 +100,14 @@ def car(live=True):
         s.use(P.steel(1)).ball((x, -0.10, 0.34), 0.055, (0.45, 1, 1), 3)
         s.use(P.lit(P.BULB, 1.05) if live else P.dark_glass()).ball((x + side * 0.012, -0.10, 0.34), 0.040, (0.6, 1, 1), 3)
         s.use(P.iron()).box((x, 0, 0.17), (0.07, DEEP * 0.72, 0.045), 0.012)      # its bumper
-    pole(s, live)
+    pole(s, tip or (AT_WIRE if live else LOOSE))
     return s.mesh()
 
 
-def pole(s, live):
+def pole(s, tip):
     """From the swivel on its roof up to the wire; sprung loose without power."""
     x, z = 0.14, EAVE + 0.24
-    end = (0.60, 0, 1.52 if live else 1.34)
+    end = (tip[0], 0, tip[1])
     s.use(P.iron()).box((x, 0, z), (0.24, 0.14, 0.04), 0.008)
     s.use(P.steel(1)).tube([(x, 0, z + 0.03), end], [0.015, 0.009], 8)
     for i in range(7):

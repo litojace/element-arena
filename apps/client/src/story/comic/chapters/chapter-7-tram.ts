@@ -6,8 +6,8 @@
 import type { Comic, ComicActor } from "../comic-types";
 
 /** The tram at the picture's own size, so that its wheels are on the track
- *  behind the platform (scripts/comic-blender/coil_stop/tram.py, BOX). */
-const ON_ITS_TRACK = { bottom: 25, height: 66.7 } as const;
+ *  behind the platform and its pole is on the wire (scripts/comic-blender/coil_stop/tram.py, BOX). */
+const ON_ITS_TRACK = { bottom: 25.1, height: 57.8 } as const;
 
 /** Down from the roof with you, and behind you as long as the tram stands
  *  whole in the picture. */

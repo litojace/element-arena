@@ -12,6 +12,7 @@ from kit import Shape, hue
 from .views import PANEL, RAIL
 
 POLES, FOOT, TOP, REACH = (150, 1130, 2110, 3090), 600, 132, 150
+WIRE = 211                    # the row of the wire, halfway between an arm and its sag
 FLOORS, ROOFS, WALLS = (2, 1, 2, 1), ("gable", "vault", "flat", "gable", "spool"), ("plum", "slate", "teal", "rust")
 
 
