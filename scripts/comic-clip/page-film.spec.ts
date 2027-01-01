@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import {
   call,
   FPS,
@@ -46,7 +47,8 @@ async function turnTo(page: import("@playwright/test").Page) {
     await page
       .locator('.story-comic [data-comic="next"]')
       .evaluate((b: HTMLButtonElement) => b.click());
-    await page.clock.runFor(60);
+    // (Sooner, the next press would count as the same one.)
+    await page.clock.runFor(DOUBLE_TAP_MS);
   }
   throw new Error(`page-film: ${COMIC} never came to the page "${PAGE}"`);
 }
