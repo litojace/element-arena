@@ -178,30 +178,31 @@ decides, merges and coordinates on its own, without waiting to be asked:
   outside the game: real-money prices and in-app purchases, store listings
   and legal text, deleting or exposing player data, secrets and accounts,
   and production settings outside this repo.
-- **Model and effort for a new session** (owner, 8 Dec; 15 Dec). By
-  default a session you start with `create_session` runs model `opus`,
-  effort `medium`. Fixing main red runs model `fable`, effort `medium`,
-  raised to `high` on the signs in "A fresh session fixes main", below.
-  The coordinator picks the model and effort of each session it starts,
-  and raises a task by starting a new session at a higher level, without
-  asking (owner, 15 Dec: "usage limit còn nhiều nên khi m thấy cần thiết
-  thì cứ tự pick model và effort hợp lý cho công việc được trót lọt nhá
-  ko cần hỏi t"). It names its choice and the reason in its summary.
-  When to raise:
-  - model `fable` for a bug whose root cause a session on the default
-    model has already tried and failed to find;
-  - effort `high` for a security fix, a migration that touches player
-    data, a large change across several systems (the game server's match
-    handling, the economy and rewards), or a session that keeps getting
-    the same thing wrong or analyses shallowly.
+- **Model and effort for a new session** (owner, 8 Dec; 15 Dec; 1 Jan).
+  Every session runs model `opus`: Opus 5.6 beats Fable 5.2 on every
+  benchmark Anthropic published for both, at half the price, so nothing
+  starts on `fable` any more (owner, 1 Jan). Only the effort changes, and
+  the default is `medium`.
+  The coordinator picks the effort of each session it starts, and raises a
+  task by starting a new session at a higher level, without asking (owner,
+  15 Dec: "usage limit còn nhiều nên khi m thấy cần thiết thì cứ tự pick
+  model và effort hợp lý cho công việc được trót lọt nhá ko cần hỏi t").
+  It names its choice and the reason in its summary. When to raise:
+  - `high` for a security fix, a migration that touches player data, a
+    large change across several systems (the game server's match handling,
+    the economy and rewards), or a session that keeps getting the same
+    thing wrong or analyses shallowly;
+  - `xhigh` for fixing main red, and for a bug whose root cause a session
+    at a lower effort has already tried and failed to find;
+  - `max` only when `xhigh` has failed too: it can cost far more for a
+    small gain.
 
   The cost rule still holds (owner, 7 Dec): if a session's
   `rate_limit_info` reads `allowed_warning` or worse, pick lower and tell
-  the owner. A worker session never raises its own model or effort: it
-  asks the coordinator. A session on model `fable` or effort `high`
-  starts its title with "🟣 " and its model and effort in capitals
-  ("🟣 FABLE HIGH · <task>"), and keeps that prefix when it renames
-  itself, so the owner spots it.
+  the owner. A worker session never raises its own effort: it asks the
+  coordinator. A session above `medium` shows it in its title, in the
+  place the next rule gives: HIGH, EXTRA (`xhigh`) or MAX, never the
+  model's name.
 
 - **A session's title says what it is doing now** (owner, 29 Dec: "từ giờ
   tự động đổi tên session nhé"). Without being asked, a session renames
@@ -210,9 +211,11 @@ decides, merges and coordinates on its own, without waiting to be asked:
   Vietnamese, short, the state first, then the task, with its PR or issue
   number: ĐANG LÀM (working), CHỜ BẠN DUYỆT or CHỜ BẠN THỬ (the owner must
   answer), ĐÃ HẸN GIỜ (scheduled), CHỜ LƯỢT (waiting for its turn), CHỜ
-  2.0, HOÃN or TẠM DỪNG (parked), ĐANG RẢNH (free). The 🟣
-  and 🔴 prefixes stay in front: "🟣 OPUS HIGH · CHỜ LƯỢT GỘP · Đòn kết
-  liễu theo boss (#1667)". A session whose work is finished and merged
+  2.0, HOÃN or TẠM DỪNG (parked), ĐANG RẢNH (free). The order is icon,
+  state, effort, name (owner, 1 Jan: "thứ tự sẽ là icon - status - effort -
+  tên"): "🟣 CHỜ LƯỢT GỘP · HIGH · Đòn kết liễu theo boss (#1667)". The 🟣
+  goes with HIGH, EXTRA and MAX; at `medium` leave out both the 🟣 and the
+  effort. A session whose work is finished and merged
   starts its title with a green ✅ DONE (owner, 29 Dec: "session nào xong
   thì m cho có icon DONE màu xanh lá cho t biết nha"), in place of any 🟣
   or 🔴: "✅ DONE · Đổi tên 1.000 xu (#2085)". Never while a PR of its own
@@ -1163,24 +1166,24 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   a line saying why, if it closes before that (6 Dec).
   **The session fixing main says so in its title** (owner, 6 Dec): while
   it owns the fix, rename it with `set_session_title` to
-  "🔴🟣 SỬA MAIN ĐỎ (#<issue> → PR #<fix>) · <its own task>", so the owner
+  "🔴🟣 SỬA MAIN ĐỎ · EXTRA · #<issue> → PR #<fix>", so the owner
   sees at a glance who is on it. Once the issue is closed after that
   green run, rename it back to its own task.
   **A fresh session fixes main** (owner, 7 Dec): when the issue opens,
-  the coordinator (or the first session that sees it, if none) starts a
-  new session for it with `create_session`, model `fable`, effort
-  `medium` (owner, 15 Dec), whose one task is to find the cause and fix it
-  at the root (a test loosened or rerun only when the record shows the
-  game is right). It takes the 🔴🟣 title, says on the issue that it owns the fix,
-  and talks with the sessions whose PRs are suspects: they answer its
-  questions and measure on request, but don't open competing fixes.
-  **Raise it to effort `high`** (owner, 15 Dec) when the cause is still
-  not found after about 1–2 hours, the first hypothesis is disproved, or
-  the failure happens only on CI and can't be reproduced locally (a
-  timing or ordering race). The coordinator then starts a new session
-  (`create_session`, model `fable`, effort `high`) with the 🔴 title. The
-  first session hands it everything it found (runs, logs, hypotheses
-  ruled out) and stops, so two sessions never work the same fix.
+  account 1's coordinator (owner, 1 Jan: "main có đỏ thì để m sửa nhé")
+  starts a new session for it with `create_session`, model `opus`, effort
+  `xhigh`, whose one task is to find the cause and fix it at the root (a
+  test loosened or rerun only when the record shows the game is right). It
+  takes the 🔴🟣 title, says on the issue that it owns the fix, and talks
+  with the sessions whose PRs are suspects: they answer its questions and
+  measure on request, but don't open competing fixes.
+  **Raise it to effort `max`** when the cause is still not found after
+  about 1–2 hours and the first hypothesis is disproved, or the failure
+  happens only on CI and can't be reproduced locally (a timing or ordering
+  race). The coordinator then starts a new session (`create_session`, model
+  `opus`, effort `max`, MAX in its 🔴🟣 title). The first session hands it
+  everything it found (runs, logs, hypotheses ruled out) and stops, so two
+  sessions never work the same fix.
   Judge the cost before you start (owner, 7 Dec): if the fix would
   likely bring this account near its usage limit, or a session's
   `rate_limit_info` already reads `allowed_warning` or worse, start no
