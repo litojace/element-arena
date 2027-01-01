@@ -15,7 +15,7 @@ import {
 import { ENTRANCE_SECONDS } from "../../apps/client/src/pets/mythic-entrance";
 import { SWEEP_HALF } from "../../apps/client/src/pets/mythic/arrival-light";
 import { ringPoint } from "../../apps/client/src/pets/mythic/nebula-rings";
-import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
+import { voidHowler } from "../../apps/client/src/pet-redesign/looks/quillpup/void-howler";
 
 // Owner, 15 Dec: "như có một hình chữ nhật limit vậy đó. các hiệu ứng đều
 // bị cắt lẹm mất chứ ko được unlimited như tướng". A pet's canvas reaches
@@ -137,7 +137,7 @@ describe("a pet's room on its canvas", () => {
         expect(y + 3).toBeLessThanOrEqual(100 + PET_PART_PAD);
       }
       // The moon's glow is 12 round it.
-      const [mx, my] = VOID_MOON[view];
+      const [mx, my] = voidHowler.pivot![view]!;
       expect(my - 12).toBeGreaterThanOrEqual(-PET_PART_PAD);
       expect(mx + 12).toBeLessThanOrEqual(100 + PET_PART_PAD);
     }

@@ -193,17 +193,22 @@ const HIDE: RGB = hex("#a8653f"),
   LINING: RGB = hex("#f0cfa0");
 
 const STARS = { w: 260, h: 90 } as const;
-/** Six stars going round a bumped head. */
-function dizzyStars(c: Ctx) {
-  for (let i = 0; i < 6; i++) {
-    const turn = (i / 6) * Math.PI * 2 + 0.3;
+/**
+ * Where the stars going round a bumped head are, in degrees: the near ones
+ * to each side of its brow, the far ones behind its crown.
+ */
+const NEAR_STARS = [25, 155],
+  FAR_STARS = [215, 250, 290, 325];
+const stars = (at: readonly number[]) => (c: Ctx) => {
+  for (const degrees of at) {
+    const turn = (degrees * Math.PI) / 180;
     // The far side's are smaller.
     const size = 15 + Math.sin(turn) * 5;
-    const x = STARS.w / 2 + Math.cos(turn) * 102,
-      y = STARS.h / 2 + Math.sin(turn) * 22;
+    const x = STARS.w / 2 + Math.cos(turn) * 104,
+      y = STARS.h / 2 + Math.sin(turn) * 27;
     c.beginPath();
     for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * Math.PI * 2 - Math.PI / 2 + i,
+      const a = (k / 10) * Math.PI * 2 - Math.PI / 2 + turn,
         r = k % 2 ? size * 0.5 : size;
       c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
     }
@@ -212,7 +217,7 @@ function dizzyStars(c: Ctx) {
     c.fill();
     ink(c, 2.6, 0.85);
   }
-}
+};
 
 /** Packed for a first day: shut, its two straps done up. */
 function suitcaseShut(c: Ctx) {
@@ -327,7 +332,8 @@ export const FINALE_GOODBYES_SET = {
   pictures: {
     "vale-gates-lit": { w: LIT.w, h: LIT.h, paint: gatesLit },
     "plaza-gate": { w: GATE.w, h: GATE.h, scale: 1.2, paint: plazaGate },
-    "dizzy-stars": { ...STARS, paint: dizzyStars },
+    "dizzy-stars": { ...STARS, paint: stars(NEAR_STARS) },
+    "dizzy-stars-far": { ...STARS, paint: stars(FAR_STARS) },
     suitcase: { w: 240, h: 176, paint: suitcaseShut },
     "suitcase-open": { ...CASE, paint: suitcase },
     cream: {

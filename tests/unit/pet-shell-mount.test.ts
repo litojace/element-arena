@@ -6,6 +6,7 @@ import {
   type PetLayerName,
   type PetView,
 } from "../../apps/client/src/pets/pet-art";
+import { allAsVersion1Draws } from "./pet-cast";
 
 // A piece that stands on a Shellkin's shell stands on its centre scute in
 // every view (owner, 14 Dec: "sao cái tháp trên mai rùa vẫn còn lệch vậy,
@@ -62,6 +63,7 @@ function bigGemX(svg: string) {
 }
 
 describe("a piece on a Shellkin's shell", () => {
+  allAsVersion1Draws();
   it.each(PET_VIEWS)(
     "Ancient Leviathan's sea fan stands on the centre scute (%s)",
     (view) => {
