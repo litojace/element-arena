@@ -393,6 +393,9 @@ describe("the rig on a modeled zone", () => {
     expect(starsOn(5)).toBe(0);
     expect(starsOn(9)).toBe(7);
     expect(starGlints(9, stars)[3]).toMatchObject(stars[3]);
+    // A zone that is night all the way up: a few from its first floor.
+    expect(starGlints(1, stars, 3)).toHaveLength(3);
+    expect(starGlints(9, stars, 3)).toHaveLength(7);
   });
 
   it("takes the light of each hour on the way up", () => {

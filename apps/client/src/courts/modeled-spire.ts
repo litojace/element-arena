@@ -45,6 +45,9 @@ export interface ModeledZone extends ModeledPieces {
     /** Where stars glint once it is dark (world px): in what the clouds leave
      * open. */
     stars: readonly Vec[];
+    /** How many of them glint from the first floor on: for a zone that is
+     * night all the way up. None by default. */
+    starsAtFirst?: number;
   };
 }
 

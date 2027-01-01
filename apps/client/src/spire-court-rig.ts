@@ -251,7 +251,7 @@ export class SpireCourtRig {
             .setName(`spire-sky-${name}`),
         );
     const stars = zone
-      ? starGlints(v.floor, zone.sky.stars)
+      ? starGlints(v.floor, zone.sky.stars, zone.sky.starsAtFirst)
       : spireStarSpots(v.floor);
     for (const [i, spot] of stars.entries()) {
       const img = place("star", -12.5)

@@ -4260,11 +4260,12 @@ export function spireStarSpots(floor: number) {
 // ───────────────────────── The summit (floor 10) ─────────────────────────
 
 /** Where stars glint at a floor's height, out of the `places` a modeled zone
- * has for them: none before its sky darkens, all of them at its top. */
-export function starGlints(floor: number, places: readonly Vec[]) {
+ * has for them: `first` of them until its sky darkens (a zone that is night
+ * from its first floor), all of them at its top. */
+export function starGlints(floor: number, places: readonly Vec[], first = 0) {
   const dark = Math.max(0, spireHeight(floor) * 2 - 1);
   return places
-    .slice(0, Math.round(places.length * dark))
+    .slice(0, Math.max(first, Math.round(places.length * dark)))
     .map((at, i) => ({ ...at, phase: i * 2.4, size: 0.9 + (i % 3) * 0.35 }));
 }
 
