@@ -425,6 +425,107 @@ describe("a new cut that replaces a scheduled video", () => {
   });
 });
 
+describe("hold and schedule", () => {
+  const time = "2027-01-06T01:40:00Z";
+  const later = "2027-01-08T01:40:00Z";
+  const kept = {
+    privacyStatus: "private",
+    selfDeclaredMadeForKids: false,
+    embeddable: true,
+    license: "youtube",
+  };
+  const planned = entry({ publishAt: later, ...yesFor("scheduled") });
+  const go = (
+    command: string,
+    video: any,
+    p: object = plan(planned),
+  ): Promise<[Awaited<ReturnType<typeof run>>, any]> => {
+    const youtube = fakeYouTube(video ? [video] : []);
+    return run([command, "film"], youtube, { plan: p }).then((r) => [
+      r,
+      youtube,
+    ]);
+  };
+
+  it("hold takes the publish time off and keeps the rest", async () => {
+    const [r, youtube] = await go("hold", onChannel({}, { publishAt: time }));
+    expect(r.code, r.out).toBe(0);
+    expect(youtube.updates()).toHaveLength(1);
+    expect(youtube.updates()[0].body).toEqual({ id: "old1", status: kept });
+  });
+
+  it("hold needs no approval, and works once the plan's time has passed", async () => {
+    const past = entry({
+      approved: undefined,
+      publishAt: "2027-01-05T01:40:00Z",
+    });
+    const video = onChannel({}, { publishAt: time });
+    const [r, youtube] = await go("hold", video, plan(past));
+    expect(r.code, r.out).toBe(0);
+    expect(youtube.videos[0].status.publishAt).toBeUndefined();
+  });
+
+  it("hold sends nothing when there is no time to take off", async () => {
+    const [r, youtube] = await go("hold", onChannel());
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/already private/);
+    expect(youtube.updates()).toHaveLength(0);
+  });
+
+  it("schedule sets the plan's time on a held video, or moves it", async () => {
+    for (const publishAt of [undefined, time]) {
+      const [r, youtube] = await go("schedule", onChannel({}, { publishAt }));
+      expect(r.code, r.out).toBe(0);
+      expect(youtube.updates()[0].body).toEqual({
+        id: "old1",
+        status: { ...kept, publishAt: later },
+      });
+    }
+  });
+
+  it.each([
+    ["hold", "a public video", "public", undefined, /is public already/],
+    ["schedule", "a public video", "public", undefined, /is public already/],
+    ["schedule", "no time", "private", entry(), /publishAt is missing/],
+    [
+      "schedule",
+      "a time that has passed",
+      "private",
+      { ...planned, publishAt: "2027-01-05T01:40:00Z" },
+      /has passed/,
+    ],
+    [
+      "schedule",
+      "a yes for something else",
+      "private",
+      { ...planned, ...yesFor("private") },
+      /must name it/,
+    ],
+  ])("%s refuses %s", async (command, _, privacyStatus, e, why) => {
+    const video = onChannel({}, { privacyStatus });
+    const [r, youtube] = await go(command, video, plan(e ?? planned));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(why);
+    expect(youtube.updates()).toHaveLength(0);
+  });
+
+  it("schedule refuses a video that a new cut replaces", async () => {
+    const newCut = entry({ id: "film-2", replaces: "film" });
+    const p = plan(planned, { videos: [planned, newCut] });
+    const [r, youtube] = await go("schedule", onChannel(), p);
+    expect(r.out).toMatch(/new cut replaces it/);
+    expect(youtube.updates()).toHaveLength(0);
+  });
+
+  it("both refuse a video that isn't on the channel", async () => {
+    for (const command of ["hold", "schedule"]) {
+      const [r, youtube] = await go(command, null);
+      expect(r.out).toMatch(/not on the channel/);
+      expect(youtube.updates()).toHaveLength(0);
+    }
+  });
+});
+
 describe("publish", () => {
   const ready = entry({ ...publicYes });
 

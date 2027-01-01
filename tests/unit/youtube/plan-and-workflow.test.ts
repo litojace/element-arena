@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { COMMANDS } from "../../../scripts/youtube/commands.mjs";
 import { filmSeconds } from "../../../scripts/youtube/film-length.mjs";
 import { refusals } from "../../../scripts/youtube/rules.mjs";
 
@@ -79,6 +80,15 @@ describe("the YouTube workflow", () => {
 
   it("starts by hand only", () => {
     expect(keys(under("on"))).toEqual(["workflow_dispatch:"]);
+  });
+
+  it("offers every command the script has, and no other", () => {
+    const list = /options:\s*\[([^\]]+)\]/.exec(text)![1];
+    const offered = list
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
+    expect(offered).toEqual(Object.keys(COMMANDS));
   });
 
   it("refuses any ref but main before anything else", () => {

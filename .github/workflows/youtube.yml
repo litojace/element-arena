@@ -13,7 +13,18 @@ on:
       command:
         description: "What to do (check only reads)"
         type: choice
-        options: [check, list, status, upload, publish, comments, reply]
+        options:
+          [
+            check,
+            list,
+            status,
+            upload,
+            hold,
+            schedule,
+            publish,
+            comments,
+            reply,
+          ]
         default: check
       id:
         description: "The video's id in plan.json, or the comment's id for reply"

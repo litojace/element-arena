@@ -127,7 +127,8 @@ function badConsent(entry, now, action) {
 
 /**
  * Every reason not to send this entry, or an empty list.
- * `action` is "upload", or "publish" (a private video made public).
+ * `action` is "upload", "schedule" (an uploaded one gets the plan's time) or
+ * "publish" (a private video made public).
  */
 export function refusals(entry, plan, { now, action }) {
   const why = Object.keys(entry)
@@ -149,6 +150,13 @@ export function refusals(entry, plan, { now, action }) {
     why.push("replaces: the id of another entry in the plan");
   if (entry.md5 !== undefined && !/^[0-9a-f]{32}$/.test(entry.md5))
     why.push("md5: the approved film's checksum, 32 small hex digits");
+  if (action === "schedule" && entry.publishAt === undefined)
+    why.push("publishAt is missing: the time to give it");
+  if (
+    action === "schedule" &&
+    plan.videos.some((v) => v.replaces !== undefined && v.replaces === entry.id)
+  )
+    why.push("a new cut replaces it: it stays private");
   if (action === "publish" && entry.test)
     why.push("a test video is never made public");
   // Once uploaded, a scheduled time that has passed is no reason to refuse.
