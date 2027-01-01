@@ -117,12 +117,15 @@ export const coveredUp = (page: Page) =>
         problems.push(`${el.textContent} shows behind the line`);
     const paw = document.querySelector<HTMLElement>(".tg-paw")!,
       lit = document.querySelector(".is-taught");
-    if (lit && paw.dataset.move) {
+    if (paw.dataset.move) {
       // The hand itself, without its arm: round, this far into the picture.
       const at = paw.style.transform.match(/-?[\d.]+/g)!.map(Number),
         size = paw.offsetWidth,
         across = paw.classList.contains("is-left") ? 0.7 : 0.3,
-        hand = { x: at[0] + size * across, y: at[1] + size * 0.3 },
+        slide = parseFloat(paw.style.getPropertyValue("--slide")) || 0,
+        // The joystick's, at the end of its slide.
+        moved = paw.dataset.move === "slide" ? slide : 0,
+        hand = { x: at[0] + size * across + moved, y: at[1] + size * 0.3 },
         r = size * 0.22;
       if (
         hand.x - r < 0 ||
@@ -130,15 +133,19 @@ export const coveredUp = (page: Page) =>
         hand.y + r > innerHeight + 2
       )
         problems.push("the paw's hand leaves the screen");
-      for (const label of lit.querySelectorAll("span, b, small"))
+      // (Nothing is lit beside the joystick: time runs, and the paw lies on
+      // the joystick itself.)
+      for (const label of lit?.querySelectorAll("span, b, small") ?? [])
         if (
           shown(label) &&
           label.textContent!.trim() &&
           away(hand.x, hand.y, label) < r
         )
           problems.push(`the paw covers ${label.textContent}`);
-      const wide = box(lit).right - box(lit).left;
-      if (away(hand.x, hand.y, lit) < r - wide * 0.1)
+      if (
+        lit &&
+        away(hand.x, hand.y, lit) < r - (box(lit).right - box(lit).left) * 0.1
+      )
         problems.push("the paw covers the picture");
     }
     return problems.join("; ");

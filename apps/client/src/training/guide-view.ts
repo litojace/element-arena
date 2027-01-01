@@ -44,6 +44,9 @@ const PAW_AT = 0.45;
 /** Where the button wears a wide word along its foot (the ultimate's READY):
  *  right at its side. */
 const PAW_AT_WORD = 0;
+/** How far it slides the joystick, of the joystick's width: the hand stays
+ *  whole on the screen. */
+const PAW_SLIDE = 0.18;
 /** How far the finger end reaches over that edge (CSS px). */
 const PAW_OVER = 3;
 /** Words this close to a button under them would mix with its own. */
@@ -160,7 +163,7 @@ export class GuideView {
     paw.style.width = paw.style.height = `${size}px`;
     paw.style.setProperty(
       "--slide",
-      `${Math.round(target.w * 0.3) * (this.shown?.slide ?? 1)}px`,
+      `${Math.round(target.w * PAW_SLIDE) * (this.shown?.slide ?? 1)}px`,
     );
     const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
       y = at.y - size * PAW_TIP.y;
