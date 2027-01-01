@@ -1,6 +1,6 @@
 # The short sounds the direction keeps
 
-308 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+309 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
 By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`.
 
@@ -284,6 +284,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch7.tram` back-on-the-wire     | onTheWire  | The tram's pole snapping onto its wire, power returning | its source fits                  |
 | `ch7.tram` arrives              | mm         | The hidden newborn humming in the tram rail             | its source fits                  |
 | `ch7.tram` find-it              | mm         | The newborn's hum cut short: it heard "we stop it"      | its source fits                  |
+| `ch7.tram` rail                 | mm         | The rail's hum dying away, in time with its letters     | its source fits                  |
 | `ch7.marks` end-of-the-line     | tramBell   | The tram's bell at the last stop                        | its source fits                  |
 | `ch7.marks` the-marks           | clang      | A plus bucket and a minus bucket snapping together      | its source fits                  |
 | `ch7.marks` sproing             | sproing    | Voltkit springing free off the tail                     | its source fits                  |

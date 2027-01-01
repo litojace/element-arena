@@ -43,4 +43,13 @@ export class TwinOrder {
       if (list[i] === twin) return;
     moveRightOver(this.body, twin, part);
   }
+
+  /** The same, right under it. */
+  seatUnder(twin: Picture, part: Picture) {
+    const { list } = this.body;
+    const at = list.indexOf(part);
+    for (let i = at - 1; this.twins.has(list[i]); i--)
+      if (list[i] === twin) return;
+    this.body.moveTo(twin, list.indexOf(twin) < at ? at - 1 : at);
+  }
 }

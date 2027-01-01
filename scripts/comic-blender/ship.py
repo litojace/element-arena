@@ -17,6 +17,9 @@ from PIL import Image, ImageDraw, ImageFilter
 import made_from
 
 SOFT_SIZE = (1440, 360)
+# How finely the see-through part is kept: at 60 a lamp's glow on the sky goes
+# in rings. A lamp's light on stone and wood hides its steps, and weighs most.
+CLEAR, LIT_CLEAR = 90, 60
 
 
 def soften(im, units):
@@ -166,8 +169,8 @@ def main():
     for name, (im, quality) in made.items():
         file = os.path.join(o.out, name + ".webp")
         im = im.convert("RGB") if name in getattr(place, "OPAQUE", ()) else im
-        smooth = name in getattr(place, "SMOOTH", ())  # a wide glow bands where an edge does not
-        im.save(file, quality=quality, method=6, alpha_quality=100 if smooth else 60)  # edges look the same as at 100, a tenth lighter
+        lit = place.PICTURES.get(name, ("",))[0] in getattr(place, "LIT", {}) and name not in getattr(place, "SMOOTH", ())  # (a glow on the air itself)
+        im.save(file, quality=quality, method=6, alpha_quality=LIT_CLEAR if lit else CLEAR)
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
     made_from.note(o.place, o.out)
 

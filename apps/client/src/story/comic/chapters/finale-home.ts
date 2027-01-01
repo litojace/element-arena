@@ -53,9 +53,10 @@ const setOff = (
   ms: number,
   actors: readonly ComicActor[],
   bubbles: ComicBubble[],
+  caption?: ComicPanel["caption"],
 ): ComicPage => ({
   id,
-  panels: [{ ...MORNING, ms, actors: [...actors], bubbles }],
+  panels: [{ ...MORNING, ms, actors: [...actors], bubbles, caption }],
 });
 
 export const GOING_HOME: readonly ComicPage[] = [
@@ -81,7 +82,7 @@ export const GOING_HOME: readonly ComicPage[] = [
         line: "story.finale.byRoyalOrder",
         left: 6,
         right: 58,
-        top: 5,
+        top: 14,
         at: 600,
       },
       {
@@ -89,10 +90,12 @@ export const GOING_HOME: readonly ComicPage[] = [
         line: "story.finale.tuesdays",
         left: 58,
         right: 4,
-        top: 8,
+        top: 14,
         at: 4200,
       },
     ],
+    // The page before was the evening's party.
+    "story.finale.nextMorning",
   ),
   setOff(
     "dont-knock",

@@ -37,11 +37,12 @@ describe("the comic's places modeled in Blender", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("stay light: no picture over 250 KB", () => {
+  // A light laid over a whole place is soft and see-through: it packs worse.
+  it("stay light: no picture over 400 KB", () => {
     for (const name of modeledPictures())
       expect(
         statSync(`${PAINTED_DIR}${name}.webp`).size,
         name,
-      ).toBeLessThanOrEqual(250 * 1024);
+      ).toBeLessThanOrEqual(400 * 1024);
   });
 });
