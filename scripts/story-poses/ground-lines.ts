@@ -30,6 +30,7 @@ export const POSES: Record<
   "stands, focused": () => ["idle", { mood: "focus" }],
   "stands, worried": () => ["idle", { mood: "worried" }],
   "stands, leans": () => ["idle", { lean: 6 }],
+  "stands, head leans": () => ["idle", { headLean: 8 }],
   "sits, holds": (who) => [
     "sit",
     {
@@ -90,11 +91,13 @@ await withPage({ width: 1200, height: 800 }, async (page) => {
             }),
           ),
           painted = await paintPoses(page, looks);
-        const all: Low[][] = await page.evaluate(
+        const kept: Low[][] = await page.evaluate(
           async (side) =>
             (await import(/* @vite-ignore */ side)).kept.splice(0),
           PAGE_SIDE,
         );
+        // (First come the looks a figure is only sized by: still-painter.ts.)
+        const all = kept.slice(-looks.length);
         const lowestIn = (part: string) =>
           all
             .flatMap((parts) => parts.filter((p) => p.part === part))
