@@ -842,8 +842,8 @@ export const DOCK_POSTS = POSTS_AT.map((x) => ({
  * The fishing dock (PLAZA_DOCK): planks across its length from the bank's
  * stones out over the water, a darker edge facing the viewer and posts
  * into the water under it. Fish walks you out a little past its middle.
- * Baked once into a sprite (the painted Plaza repaints it by its key,
- * plaza/paint/props.ts dock), anchored at the deck's top-left corner.
+ * Baked once into a sprite (the modeled Plaza's picture of it stands in,
+ * by its key: plaza-painted.ts), anchored at the deck's top-left corner.
  */
 export function dockSprite() {
   const { x0, x1, y0, y1 } = PLAZA_DOCK,

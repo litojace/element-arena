@@ -1,5 +1,5 @@
 /**
- * The close-up's painted pictures (docs/fishing-scene.md), loaded with the
+ * The close-up's pictures, modeled in Blender (docs/fishing-scene.md), loaded with the
  * Plaza's own (hub-worlds.ts waits for both), so a fight never fetches one.
  */
 import { pictureLoader } from "../picture-loader";
