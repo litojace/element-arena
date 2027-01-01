@@ -152,9 +152,26 @@ Now (`apps/client/src/court-paint/`):
   part a frame, then draws the picture in one step: the same canvas calls
   in the same order as painting it in one go (`finish`, which every other
   caller uses), so the picture is the one painted in one go. Done so far:
-  Sandstorm Canyon's floor (its sand's texels, about half its time) and the
-  Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel and
-  shade).
+  the Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel
+  and shade).
+- **A court modeled in Blender waits for its pictures first**
+  ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
+  (`paintedFrom`) before it asks for any painting; while they come the ground
+  isn't stalled (`GroundTextures.ready`; `waits` for a story court's).
+  `downloadPicture` (`art/picture-download.ts`) counts every byte as progress
+  for the loading screen, asks again when the connection breaks off, and gives
+  a picture up only after 15 s with nothing at all or 45 s in all. One given
+  up gives way to the court's plain colors, its cover still in sight, and the
+  loading screen never lets go before there is a ground (`ArenaWait.holds`).
+  Drawn into the ground's textures, the pictures are let go: a phone never
+  holds both. `court-slow-network.spec.ts` plays both on a throttled line.
+- **And they are fetched before they are needed** (`courts/court-ahead.ts`):
+  a raid's ground as soon as its room is known, the duel courts quietly from
+  the Lobby or a private room, one at a time, in no special order (the server
+  draws a match's court at random as it begins). Everything stops, a download
+  under way too, the moment a match is found or begins, and nothing is fetched
+  for a player who saves data. The service worker keeps them in a cache of their own
+  (`arena-courts-v1`, up to 200 files), so a court seen once is there at once.
 - **A part never draws on the picture.** A first version (#1412) drew the
   picture in stages, a stage a frame. Chromium draws a canvas's queued work
   later, and drawing it part way through gave a few different pixels: none
