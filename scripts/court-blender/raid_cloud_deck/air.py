@@ -25,7 +25,7 @@ WANDER = 0
 # Far off, behind the headboard, the clouds sink into the evening (rows from, to, how much).
 FAR = 40.0, -230.0, 0.62
 # In the clouds: what lies in a thing's shade, what the lamp warms, their mist.
-DENT, LAMP, MIST = "#7d78b8", "#ffd49a", "#b4aed8"
+DENT, LAMP, MIST = "#7d78b8", "#ffe3b0", "#b4aed8"
 
 
 def depth(layer):
@@ -36,6 +36,12 @@ def depth(layer):
 def pool(layer, x, y, wide, deep):
     """A soft oval on the picture, 1 in its middle."""
     return np.exp(-(((layer.cols() - x) / wide) ** 2 + ((layer.rows() - y) / deep) ** 2) ** 1.5).astype(np.float32)
+
+
+def foot(layer, soft):
+    """Where the bank lies that the bed's foot sinks into, `soft` px at its ends."""
+    cols = layer.cols()
+    return smooth(1016, 1016 + soft, layer.rows()) * smooth(-60 - 2 * soft, -60, cols) * smooth(1660 + 2 * soft, 1660, cols)
 
 
 def sunk(layer):
@@ -58,13 +64,11 @@ def touched(layer, img, cloud):
         img = mix(img, rgb(DENT), 0.85 * cloud * pool(layer, x + 6, y + low + 8, 54, 46))
     x, y = plan.STOOL
     img = mix(img, rgb(DENT), 0.60 * cloud * pool(layer, x + 8, y + low + 22, 104, 44))
-    # Light only ever adds: it must not muddy the blue.
-    warm = 0.75 * cloud * pool(layer, x - 92, y + low - 22, 84, 50)
-    img = 1 - (1 - img) * (1 - rgb(LAMP) * warm[..., None] * np.array((0.75, 0.50, 0.12), np.float32))
+    img = mix(img, rgb(LAMP), 0.72 * cloud * pool(layer, x - 96, y + low - 20, 80, 46))
     for side in (-58, 58):
         img = mix(img, rgb(DENT), 0.80 * cloud * pool(layer, x + side + 3, y + 24 + 112, 24, 11))
     # The bed's own shade on the bank that rises at its foot.
-    under = smooth(1016, 1060, layer.rows()) * smooth(1200, 1090, layer.rows()) * smooth(-150, -60, layer.cols()) * smooth(1750, 1660, layer.cols())
+    under = foot(layer, 45) * smooth(1200, 1090, layer.rows())
     return mix(img, rgb(DENT), 0.45 * cloud * under)
 
 
@@ -81,12 +85,15 @@ def air(layer, img):
     img = rounded(layer, img)
     if not os.path.exists(fog_brush.path(layer.stem)):
         return img, veil
-    clouds, _ = evened(layer, fog_brush.read(layer, layer.stem, None))
+    clouds = fog_brush.read(layer, layer.stem, None)
     low = smooth(-150, -210, layer.up()) * (layer.kind != THING)
     img = mix(img, depth(layer), np.maximum(low, 1 - layer.alpha))
     gone = sunk(layer)
     img = mix(img, rgb(MIST), gone)
-    img, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
+    sea, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
+    # The bank at its foot lies in the bed's shadow: there its tops need light too.
+    lit, _ = evened(layer, clouds)[0].over(AIR, img, 1 - clouds.cover, TONES)
+    img = mix(sea, lit, 0.8 * foot(layer, 90))
     img = touched(layer, img, np.maximum(clouds.cover, gone))
     layer.hidden = np.maximum(smooth(0.05, 0.6, clouds.cover), smooth(0.05, 0.5, gone))
     far = FAR[2] * smooth(FAR[0], FAR[1], layer.rows()) * np.maximum(clouds.cover, 1 - layer.alpha)
