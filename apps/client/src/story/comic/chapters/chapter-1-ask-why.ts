@@ -21,7 +21,11 @@ export const CHAPTER_1_ASK_WHY: Comic = {
           backdrop: "gate-shut",
           width: 1,
           ms: 5000,
-          cues: [{ at: 1840, cue: "gateBonk" }],
+          // The gate, and Wombolder back on its bottom.
+          cues: [
+            { at: 1840, cue: "gateBonk" },
+            { at: 2360, cue: "touchDown", semitones: -4 },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.1 },

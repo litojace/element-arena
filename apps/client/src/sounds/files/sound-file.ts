@@ -24,4 +24,6 @@ export interface SoundFile {
 export interface BedFile extends SoundFile {
   /** What repeats, in seconds into the file. */
   loop: { from: number; to: number };
+  /** Just before each of its moments (s into the file): a wave, a gust. */
+  starts: readonly number[];
 }

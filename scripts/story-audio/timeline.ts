@@ -83,8 +83,6 @@ function read(comic: Comic) {
             (l.volume ?? 1) *
             base *
             levelAt(quiet, turns[i]),
-          above: l.above ?? 20,
-          below: l.below ?? 16000,
         })),
       });
     }
