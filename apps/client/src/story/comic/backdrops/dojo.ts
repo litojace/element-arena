@@ -5,10 +5,7 @@
  */
 import { DOJO_BOXES } from "../scenery/dojo-places";
 import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
-import type { Backdrop, GroundLight } from "./backdrop";
-
-/** The Glare over the fence, from the right: the screen's falls to the left. */
-const SHADOWS: GroundLight = { from: "right", reach: 0.7, dark: 0.5 };
+import type { Backdrop } from "./backdrop";
 
 export const DOJO_BACKDROPS = {
   dojo: {
@@ -21,7 +18,6 @@ export const DOJO_BACKDROPS = {
       near: [{ picture: "mirror-garden-lantern", box: GARDEN_BOXES.lantern }],
     },
     ground: "painted",
-    shadows: SHADOWS,
     floor: {
       eye: 44,
       wall: 25,

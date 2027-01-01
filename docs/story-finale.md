@@ -152,9 +152,6 @@ coat on the same frame.
 - **DO!'s level.** The recording was recut on 22 Dec and peaks higher in its
   file, so its gain went from 0.335 to 0.243: in the game it plays at -27.3
   LUFS (whole file, gain applied) where the one before played at -26.4.
-- **A thrown shadow** (`story/comic/panel-shades.ts`) starts under the feet,
-  darkest there, and leans away from the place's lamp. A pose whose feet
-  are not under its middle says so with `shade.aside`.
 
 ## A secret until the reveal
 

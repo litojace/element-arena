@@ -18,6 +18,18 @@ import { STAGE_FLOOR_Y } from "./ground";
  * shadow's centre: creature-design draws it at y ≈ 171–177). */
 const FEET = { x: 100, y: STAGE_FLOOR_Y } as const;
 
+/** The rings on the floor: half their width and height (art units). */
+const OUTER = { rx: 104, ry: 17 },
+  INNER = { rx: 78, ry: 13 };
+/** The room the rings take, in rig units from the fighter's middle (the rig
+ *  draws an art unit at half its scale, anchored at y 130). */
+export const STAGE_RINGS = {
+  left: OUTER.rx / 2,
+  right: OUTER.rx / 2,
+  up: (130 - FEET.y + OUTER.ry) / 2,
+  down: (FEET.y + OUTER.ry - 130) / 2,
+} as const;
+
 /**
  * A Legendary's halo (the fitting room's stage, fitting-room.css "the stage
  * by rarity"): gold light behind the fighter's head and a pool of gold at
@@ -44,5 +56,5 @@ export function stageLight(viewBox: string, scope: string) {
   const stop = (offset: number, opacity: number) =>
     `<stop offset="${offset}" style="stop-color:var(--el);stop-opacity:${opacity}"/>`;
   const { x, y } = FEET;
-  return `<svg class="stage-light" aria-hidden="true" focusable="false" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="${glow}">${stop(0, 0.5)}${stop(0.5, 0.17)}${stop(1, 0)}</radialGradient><radialGradient id="${disc}">${stop(0, 0.5)}${stop(0.68, 0.14)}${stop(1, 0)}</radialGradient>${gold.def}</defs><circle class="stage-light-glow" cx="${x}" cy="${y - 80}" r="112" fill="url(#${glow})"/>${gold.art}<ellipse class="stage-light-outer" cx="${x}" cy="${y}" rx="104" ry="17" fill="none" style="stroke:var(--el)" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/><ellipse class="stage-light-disc" cx="${x}" cy="${y}" rx="78" ry="13" fill="url(#${disc})"/><ellipse class="stage-light-ring" cx="${x}" cy="${y}" rx="78" ry="13" fill="none" style="stroke:var(--el)" stroke-opacity=".75" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<svg class="stage-light" aria-hidden="true" focusable="false" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="${glow}">${stop(0, 0.5)}${stop(0.5, 0.17)}${stop(1, 0)}</radialGradient><radialGradient id="${disc}">${stop(0, 0.5)}${stop(0.68, 0.14)}${stop(1, 0)}</radialGradient>${gold.def}</defs><circle class="stage-light-glow" cx="${x}" cy="${y - 80}" r="112" fill="url(#${glow})"/>${gold.art}<ellipse class="stage-light-outer" cx="${x}" cy="${y}" rx="${OUTER.rx}" ry="${OUTER.ry}" fill="none" style="stroke:var(--el)" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/><ellipse class="stage-light-disc" cx="${x}" cy="${y}" rx="${INNER.rx}" ry="${INNER.ry}" fill="url(#${disc})"/><ellipse class="stage-light-ring" cx="${x}" cy="${y}" rx="${INNER.rx}" ry="${INNER.ry}" fill="none" style="stroke:var(--el)" stroke-opacity=".75" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
 }

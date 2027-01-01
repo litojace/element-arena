@@ -174,8 +174,8 @@ async function shadowsWith(browser: Browser, before: () => void) {
           "height",
           "--aside",
           "--down",
-          "--cast-size",
-          "--cast",
+          "aspect-ratio",
+          "--feet",
         ]
           .map((name) => `${name} ${style.getPropertyValue(name)}`)
           .join("; "),

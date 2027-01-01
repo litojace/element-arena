@@ -102,7 +102,7 @@ const longAgo = (who: "terradon" | "mossloth", x: number): ComicActor => ({
   layer: "mid",
   faded: true,
   spot: { x, bottom: HALL_ROW.mid, height: 30 },
-  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over, always: true },
+  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over },
 });
 
 /** Panel 12: the seven names, one after another, and then nothing. */
