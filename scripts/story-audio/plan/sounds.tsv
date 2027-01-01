@@ -232,7 +232,6 @@ ch7.opening	town	thunder@3000	Fizz's thunder shouting over Coilworks	ok
 ch7.opening	change-sides	powerDown@2000	Half the town going dark as the power switches sides	ok	
 ch7.opening	rinse-hello	static@500	Static snapping off a sock on your nose	ok	
 ch7.opening	thwack	clang@950	Voltkit slammed onto Coilemur's magnet tail	ok	
-ch7.roof	good-tussle	tailSlide@1000	Voltkit reeled in over the roof by Coilemur's tail	off	Source is a saw (saw.ogg), slowed down
 ch7.roof	surge-coming	surge@1500	The surge swelling along the street, waking the Echoes	ok	
 ch7.listen	tug	grumble@1900	Crackle's tired answer, as low thunder	ok	
 ch7.listen	on-the-transformer	current@100	The transformer humming under Auralynx	ok	
@@ -256,7 +255,6 @@ ch7.ring	we-know	fray@300	The Twins' ribbon fraying: it could snap	ok
 ch7.ring	they-turn	thunder@200	Both Twins turning on you, no words	ok	
 ch7.answer	same-moment	twoThroats@300	The Twins' one note, finally rung together	ok	
 ch7.answer	heard-you	rainEnds@200	The rain stopping	ok	
-ch7.answer	good-here	powerDown@300	The charge leaving Coilemur's tail, a small hum dying	off	Same file is half the town blacking out in this chapter
 ch7.answer	play-catch	sparkCatch@1450	Crackle catching the lightning ball: friends again	ok	
 ch7.answer	town-lit	band@600	The band finding its beat as the town lights up	ok	
 ch7.lastNote	note	keeperNote@900	The Twins giving back the seventh note, TI	ok	
@@ -266,7 +264,6 @@ ch7.lastNote	in-the-dark	mm@2800	The hidden newborn, a tiny start	ok
 ch7.lastNote	in-the-dark	mm@4200	The hidden newborn trying again	ok	
 ch7.lastNote	in-the-dark	answer@5400	The newborn bravely trying the next note, a little flat	ok	
 ch7.lastNote	wasnt-it	answerFar@500	The answer reaching everyone at the Ring, thin and far	ok	
-ch7.lastNote	by-dawn	patter@500	The whole hunt's feet arriving on the steel stair	off	Source is falling rocks; CREDITS: dirt pattering down after the KRUMP
 ch7.lastNote	all-started	hum@3000	The Hum calling from Stonewool Vale	ok	
 c8.opening	hum-so-far	keeperNote@1500	A Keeper's note: all seven in tune, still wrong	ok	
 c8.opening	where-you-started	hum@3000	The Hum, coming from where you started	ok	

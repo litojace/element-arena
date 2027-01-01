@@ -1,8 +1,8 @@
 # The short sounds the direction keeps
 
-306 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+303 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
-By that measure 32 miss, from 16 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`, `shutters`, `tailSlide`, `powerDown`, `patter`.
+By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`.
 
 ## Chapter 1
 
@@ -173,48 +173,48 @@ By that measure 32 miss, from 16 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 ## Chapter 5
 
-| Comic, page                       | Sound        | What it is meant to be                                           | Today's recording, by its source                                                    |
-| --------------------------------- | ------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `ch5.opening` hum-so-far          | keeperNote   | A Keeper's note: the song holding the world together             | its source fits                                                                     |
-| `ch5.opening` previously          | fountain     | The Plaza fountain running, the one that skipped a beat          | its source fits                                                                     |
-| `ch5.opening` midnight            | shimmer      | Prismell's light, turned all the way up at midnight              | its source fits                                                                     |
-| `ch5.opening` at-your-speed       | stepsAway    | Tidefin and Wombolder walking home, slowly, side by side         | its source fits                                                                     |
-| `ch5.opening` madame-sunny        | creak        | A sunflower's stem creaking as Madame Sunny greets you           | Unsure: Source is a tree; same file is boat planks, bridge ropes and a telescope    |
-| `ch5.opening` a-lamp              | glassTink    | Lumoth bumping the lamp's glass, lettered bonk                   | its source fits                                                                     |
-| `ch5.dojo` so-pretty              | shimmer      | The big light glowing over the roofs, tempting Lumoth            | its source fits                                                                     |
-| `ch5.dojo` someone-in-the-pond    | wetSteps     | Two Echoes wading into the pond toward the sleeper               | Unsure: CREDITS: wet feet on planks; the paddle cue is feet in shallow water        |
-| `ch5.pond` friend                 | frog         | The lily pond's frog, beside a very relaxed Sunbara              | its source fits                                                                     |
-| `ch5.pond` the-plan               | trickle      | Pond water running off Sunbara as it finally gets up             | its source fits                                                                     |
-| `ch5.pond` wall-of-light          | shimmer      | The wall of light that blocks the garden gate                    | its source fits                                                                     |
-| `ch5.pond` ooh-a-mirror           | glassTink    | Lumoth meeting the mirror's glass                                | its source fits                                                                     |
-| `ch5.mirrors` rainbow             | glassChime   | The rainbow appearing on the hedge, one stripe gray              | its source fits                                                                     |
-| `ch5.mirrors` hush                | shimmer      | The glare swelling up and swallowing the rainbow                 | its source fits                                                                     |
-| `ch5.photo` ta-daa                | crowdGasp    | The whole boulevard gasping at Halcyra's entrance                | its source fits                                                                     |
-| `ch5.photo` the-flash             | flutter      | Lumoth's wings rushing to the camera's flash bulb                | its source fits                                                                     |
-| `ch5.picture` doing-you           | glassRise    | The Echo's beams of borrowed light sweeping over the roofs       | its source fits                                                                     |
-| `ch5.picture` they-pick-things-up | glassRise    | A lance of light gathering at the Echo Captain's beak            | its source fits                                                                     |
-| `ch5.court` yuzu                  | sizzle       | Sunbara's yuzu, still smoking from the light lance               | its source fits                                                                     |
-| `ch5.shade` bench                 | mm           | The hidden newborn humming under the bench                       | its source fits                                                                     |
-| `ch5.shade` polished-daily        | squeak       | Halcyra's cloth squeaking on its crystal beak                    | Unsure: Source is a squeaky toy, not cloth on crystal                               |
-| `ch5.doorstep` a-show             | chime        | Trinket's treasures sparkling as the costume parade is announced | Unsure: CREDITS: Glacelle's chime; the same bell is her voice in chapters 2, 4      |
-| `ch5.window` the-kingfisher       | crystalChime | Light catching the stained glass kingfisher                      | Unsure: A bell cut for chapter 1's crystal hollow; no glass in it                   |
-| `ch5.atrium` no-shadows           | shimmer      | Pure white light, so strong nobody can see                       | its source fits                                                                     |
-| `ch5.atrium` very-warm            | breathOut    | The light dipping, surprised by a kind word                      | its source fits                                                                     |
-| `ch5.atrium` see-what             | shellScrape  | Prismell's shell turning away on the marble                      | its source fits                                                                     |
-| `ch5.gray` dont-look              | breathOut    | Prismell's light going out at last, a long breath                | its source fits                                                                     |
-| `ch5.gray` no-refunds             | glassChime   | Prismell's colors coming back around the gray one                | its source fits                                                                     |
-| `ch5.dusk` bedtime                | creak        | Madame Sunny's stem turning left, first time in weeks            | Unsure: Source is a tree; same file is boat planks, bridge ropes and a telescope    |
-| `ch5.dusk` same-polish            | polish       | Two cloths polishing, first apart, then in time                  | Unsure: Source is a squeaky toy, not cloth on crystal                               |
-| `ch5.dusk` the-photo              | shutters     | The one photo Prismell agrees to                                 | **Misses:** Recording is three shutter clicks; Prismell allowed exactly "ONE photo" |
-| `ch5.dusk` note                   | keeperNote   | Prismell giving back its note, SOL, over the town                | its source fits                                                                     |
-| `ch5.dusk` note-back              | keeperNote   | SOL is back in the song                                          | its source fits                                                                     |
-| `ch5.dusk` in-the-dark            | keeperNote   | SOL heard from far off, in the dark                              | its source fits                                                                     |
-| `ch5.dusk` in-the-dark            | mm           | The hidden newborn trying the note                               | its source fits                                                                     |
-| `ch5.dusk` in-the-dark            | mm           | The hidden newborn trying the note again                         | its source fits                                                                     |
-| `ch5.night` home                  | fountain     | Home at the Plaza, the fountain running                          | its source fits                                                                     |
-| `ch5.night` your-face             | blip         | The Echo with your face popping, and the fountain stopping       | its source fits                                                                     |
-| `ch5.night` looked-sad            | fountain     | The fountain, back but weaker                                    | its source fits                                                                     |
-| `ch5.night` next                  | flame        | Next chapter's tease: one small flame alone                      | its source fits                                                                     |
+| Comic, page                       | Sound        | What it is meant to be                                           | Today's recording, by its source                                                 |
+| --------------------------------- | ------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `ch5.opening` hum-so-far          | keeperNote   | A Keeper's note: the song holding the world together             | its source fits                                                                  |
+| `ch5.opening` previously          | fountain     | The Plaza fountain running, the one that skipped a beat          | its source fits                                                                  |
+| `ch5.opening` midnight            | shimmer      | Prismell's light, turned all the way up at midnight              | its source fits                                                                  |
+| `ch5.opening` at-your-speed       | stepsAway    | Tidefin and Wombolder walking home, slowly, side by side         | its source fits                                                                  |
+| `ch5.opening` madame-sunny        | creak        | A sunflower's stem creaking as Madame Sunny greets you           | Unsure: Source is a tree; same file is boat planks, bridge ropes and a telescope |
+| `ch5.opening` a-lamp              | glassTink    | Lumoth bumping the lamp's glass, lettered bonk                   | its source fits                                                                  |
+| `ch5.dojo` so-pretty              | shimmer      | The big light glowing over the roofs, tempting Lumoth            | its source fits                                                                  |
+| `ch5.dojo` someone-in-the-pond    | wetSteps     | Two Echoes wading into the pond toward the sleeper               | Unsure: CREDITS: wet feet on planks; the paddle cue is feet in shallow water     |
+| `ch5.pond` friend                 | frog         | The lily pond's frog, beside a very relaxed Sunbara              | its source fits                                                                  |
+| `ch5.pond` the-plan               | trickle      | Pond water running off Sunbara as it finally gets up             | its source fits                                                                  |
+| `ch5.pond` wall-of-light          | shimmer      | The wall of light that blocks the garden gate                    | its source fits                                                                  |
+| `ch5.pond` ooh-a-mirror           | glassTink    | Lumoth meeting the mirror's glass                                | its source fits                                                                  |
+| `ch5.mirrors` rainbow             | glassChime   | The rainbow appearing on the hedge, one stripe gray              | its source fits                                                                  |
+| `ch5.mirrors` hush                | shimmer      | The glare swelling up and swallowing the rainbow                 | its source fits                                                                  |
+| `ch5.photo` ta-daa                | crowdGasp    | The whole boulevard gasping at Halcyra's entrance                | its source fits                                                                  |
+| `ch5.photo` the-flash             | flutter      | Lumoth's wings rushing to the camera's flash bulb                | its source fits                                                                  |
+| `ch5.picture` doing-you           | glassRise    | The Echo's beams of borrowed light sweeping over the roofs       | its source fits                                                                  |
+| `ch5.picture` they-pick-things-up | glassRise    | A lance of light gathering at the Echo Captain's beak            | its source fits                                                                  |
+| `ch5.court` yuzu                  | sizzle       | Sunbara's yuzu, still smoking from the light lance               | its source fits                                                                  |
+| `ch5.shade` bench                 | mm           | The hidden newborn humming under the bench                       | its source fits                                                                  |
+| `ch5.shade` polished-daily        | squeak       | Halcyra's cloth squeaking on its crystal beak                    | Unsure: Source is a squeaky toy, not cloth on crystal                            |
+| `ch5.doorstep` a-show             | chime        | Trinket's treasures sparkling as the costume parade is announced | Unsure: CREDITS: Glacelle's chime; the same bell is her voice in chapters 2, 4   |
+| `ch5.window` the-kingfisher       | crystalChime | Light catching the stained glass kingfisher                      | Unsure: A bell cut for chapter 1's crystal hollow; no glass in it                |
+| `ch5.atrium` no-shadows           | shimmer      | Pure white light, so strong nobody can see                       | its source fits                                                                  |
+| `ch5.atrium` very-warm            | breathOut    | The light dipping, surprised by a kind word                      | its source fits                                                                  |
+| `ch5.atrium` see-what             | shellScrape  | Prismell's shell turning away on the marble                      | its source fits                                                                  |
+| `ch5.gray` dont-look              | breathOut    | Prismell's light going out at last, a long breath                | its source fits                                                                  |
+| `ch5.gray` no-refunds             | glassChime   | Prismell's colors coming back around the gray one                | its source fits                                                                  |
+| `ch5.dusk` bedtime                | creak        | Madame Sunny's stem turning left, first time in weeks            | Unsure: Source is a tree; same file is boat planks, bridge ropes and a telescope |
+| `ch5.dusk` same-polish            | polish       | Two cloths polishing, first apart, then in time                  | Unsure: Source is a squeaky toy, not cloth on crystal                            |
+| `ch5.dusk` the-photo              | shutters     | The one photo Prismell agrees to                                 | its source fits                                                                  |
+| `ch5.dusk` note                   | keeperNote   | Prismell giving back its note, SOL, over the town                | its source fits                                                                  |
+| `ch5.dusk` note-back              | keeperNote   | SOL is back in the song                                          | its source fits                                                                  |
+| `ch5.dusk` in-the-dark            | keeperNote   | SOL heard from far off, in the dark                              | its source fits                                                                  |
+| `ch5.dusk` in-the-dark            | mm           | The hidden newborn trying the note                               | its source fits                                                                  |
+| `ch5.dusk` in-the-dark            | mm           | The hidden newborn trying the note again                         | its source fits                                                                  |
+| `ch5.night` home                  | fountain     | Home at the Plaza, the fountain running                          | its source fits                                                                  |
+| `ch5.night` your-face             | blip         | The Echo with your face popping, and the fountain stopping       | its source fits                                                                  |
+| `ch5.night` looked-sad            | fountain     | The fountain, back but weaker                                    | its source fits                                                                  |
+| `ch5.night` next                  | flame        | Next chapter's tease: one small flame alone                      | its source fits                                                                  |
 
 ## Chapter 6
 
@@ -263,50 +263,47 @@ By that measure 32 miss, from 16 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 
 ## Chapter 7
 
-| Comic, page                     | Sound      | What it is meant to be                                  | Today's recording, by its source                                                  |
-| ------------------------------- | ---------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ch7.opening` hum-so-far        | keeperNote | A Keeper's note: the song, six back in tune             | its source fits                                                                   |
-| `ch7.opening` sky-fight         | grumble    | The northern sky picking a fight                        | its source fits                                                                   |
-| `ch7.opening` town              | thunder    | Fizz's thunder shouting over Coilworks                  | its source fits                                                                   |
-| `ch7.opening` change-sides      | powerDown  | Half the town going dark as the power switches sides    | its source fits                                                                   |
-| `ch7.opening` rinse-hello       | static     | Static snapping off a sock on your nose                 | its source fits                                                                   |
-| `ch7.opening` thwack            | clang      | Voltkit slammed onto Coilemur's magnet tail             | its source fits                                                                   |
-| `ch7.roof` good-tussle          | tailSlide  | Voltkit reeled in over the roof by Coilemur's tail      | **Misses:** Source is a saw (saw.ogg), slowed down                                |
-| `ch7.roof` surge-coming         | surge      | The surge swelling along the street, waking the Echoes  | its source fits                                                                   |
-| `ch7.listen` tug                | grumble    | Crackle's tired answer, as low thunder                  | its source fits                                                                   |
-| `ch7.listen` on-the-transformer | current    | The transformer humming under Auralynx                  | its source fits                                                                   |
-| `ch7.listen` last-of-seven      | thunder    | Fizz's clap, first of two that never match              | its source fits                                                                   |
-| `ch7.listen` last-of-seven      | grumble    | Crackle's clap, too late: together the clue             | its source fits                                                                   |
-| `ch7.tram` back-on-the-wire     | onTheWire  | The tram's pole snapping onto its wire, power returning | its source fits                                                                   |
-| `ch7.tram` arrives              | mm         | The hidden newborn humming in the tram rail             | its source fits                                                                   |
-| `ch7.tram` find-it              | mm         | The newborn's hum cut short: it heard "we stop it"      | its source fits                                                                   |
-| `ch7.marks` end-of-the-line     | tramBell   | The tram's bell at the last stop                        | its source fits                                                                   |
-| `ch7.marks` the-marks           | clang      | A plus bucket and a minus bucket snapping together      | its source fits                                                                   |
-| `ch7.marks` sproing             | sproing    | Voltkit springing free off the tail                     | its source fits                                                                   |
-| `ch7.band` off-beat             | strum      | Amp's chord                                             | its source fits                                                                   |
-| `ch7.band` off-beat             | strum      | The same chord again, a second late: the band's problem | its source fits                                                                   |
-| `ch7.bandAfter` one-chord       | bandChord  | The whole band landing one clean chord together         | its source fits                                                                   |
-| `ch7.yard` two-minutes          | clang      | Voltkit stuck to the tail again                         | its source fits                                                                   |
-| `ch7.yard` catch                | sparkThrow | The Twins' old game: a ball of lightning thrown         | its source fits                                                                   |
-| `ch7.beat` a-beat               | lever      | The stair's lever thrown home                           | its source fits                                                                   |
-| `ch7.beat` the-climb            | breaker    | The first flight of stair lamps switching on            | its source fits                                                                   |
-| `ch7.ring` visitors             | thunder    | Fizz shouting at Crackle, up close                      | its source fits                                                                   |
-| `ch7.ring` we-know              | fray       | The Twins' ribbon fraying: it could snap                | its source fits                                                                   |
-| `ch7.ring` they-turn            | thunder    | Both Twins turning on you, no words                     | its source fits                                                                   |
-| `ch7.answer` same-moment        | twoThroats | The Twins' one note, finally rung together              | its source fits                                                                   |
-| `ch7.answer` heard-you          | rainEnds   | The rain stopping                                       | its source fits                                                                   |
-| `ch7.answer` good-here          | powerDown  | The charge leaving Coilemur's tail, a small hum dying   | **Misses:** Same file is half the town blacking out in this chapter               |
-| `ch7.answer` play-catch         | sparkCatch | Crackle catching the lightning ball: friends again      | its source fits                                                                   |
-| `ch7.answer` town-lit           | band       | The band finding its beat as the town lights up         | its source fits                                                                   |
-| `ch7.lastNote` note             | keeperNote | The Twins giving back the seventh note, TI              | its source fits                                                                   |
-| `ch7.lastNote` note-back        | keeperNote | TI is back: all seven in tune                           | its source fits                                                                   |
-| `ch7.lastNote` in-the-dark      | keeperNote | TI heard from far off, in the dark                      | its source fits                                                                   |
-| `ch7.lastNote` in-the-dark      | mm         | The hidden newborn, a tiny start                        | its source fits                                                                   |
-| `ch7.lastNote` in-the-dark      | mm         | The hidden newborn trying again                         | its source fits                                                                   |
-| `ch7.lastNote` in-the-dark      | answer     | The newborn bravely trying the next note, a little flat | its source fits                                                                   |
-| `ch7.lastNote` wasnt-it         | answerFar  | The answer reaching everyone at the Ring, thin and far  | its source fits                                                                   |
-| `ch7.lastNote` by-dawn          | patter     | The whole hunt's feet arriving on the steel stair       | **Misses:** Source is falling rocks; CREDITS: dirt pattering down after the KRUMP |
-| `ch7.lastNote` all-started      | hum        | The Hum calling from Stonewool Vale                     | its source fits                                                                   |
+| Comic, page                     | Sound      | What it is meant to be                                  | Today's recording, by its source |
+| ------------------------------- | ---------- | ------------------------------------------------------- | -------------------------------- |
+| `ch7.opening` hum-so-far        | keeperNote | A Keeper's note: the song, six back in tune             | its source fits                  |
+| `ch7.opening` sky-fight         | grumble    | The northern sky picking a fight                        | its source fits                  |
+| `ch7.opening` town              | thunder    | Fizz's thunder shouting over Coilworks                  | its source fits                  |
+| `ch7.opening` change-sides      | powerDown  | Half the town going dark as the power switches sides    | its source fits                  |
+| `ch7.opening` rinse-hello       | static     | Static snapping off a sock on your nose                 | its source fits                  |
+| `ch7.opening` thwack            | clang      | Voltkit slammed onto Coilemur's magnet tail             | its source fits                  |
+| `ch7.roof` surge-coming         | surge      | The surge swelling along the street, waking the Echoes  | its source fits                  |
+| `ch7.listen` tug                | grumble    | Crackle's tired answer, as low thunder                  | its source fits                  |
+| `ch7.listen` on-the-transformer | current    | The transformer humming under Auralynx                  | its source fits                  |
+| `ch7.listen` last-of-seven      | thunder    | Fizz's clap, first of two that never match              | its source fits                  |
+| `ch7.listen` last-of-seven      | grumble    | Crackle's clap, too late: together the clue             | its source fits                  |
+| `ch7.tram` back-on-the-wire     | onTheWire  | The tram's pole snapping onto its wire, power returning | its source fits                  |
+| `ch7.tram` arrives              | mm         | The hidden newborn humming in the tram rail             | its source fits                  |
+| `ch7.tram` find-it              | mm         | The newborn's hum cut short: it heard "we stop it"      | its source fits                  |
+| `ch7.marks` end-of-the-line     | tramBell   | The tram's bell at the last stop                        | its source fits                  |
+| `ch7.marks` the-marks           | clang      | A plus bucket and a minus bucket snapping together      | its source fits                  |
+| `ch7.marks` sproing             | sproing    | Voltkit springing free off the tail                     | its source fits                  |
+| `ch7.band` off-beat             | strum      | Amp's chord                                             | its source fits                  |
+| `ch7.band` off-beat             | strum      | The same chord again, a second late: the band's problem | its source fits                  |
+| `ch7.bandAfter` one-chord       | bandChord  | The whole band landing one clean chord together         | its source fits                  |
+| `ch7.yard` two-minutes          | clang      | Voltkit stuck to the tail again                         | its source fits                  |
+| `ch7.yard` catch                | sparkThrow | The Twins' old game: a ball of lightning thrown         | its source fits                  |
+| `ch7.beat` a-beat               | lever      | The stair's lever thrown home                           | its source fits                  |
+| `ch7.beat` the-climb            | breaker    | The first flight of stair lamps switching on            | its source fits                  |
+| `ch7.ring` visitors             | thunder    | Fizz shouting at Crackle, up close                      | its source fits                  |
+| `ch7.ring` we-know              | fray       | The Twins' ribbon fraying: it could snap                | its source fits                  |
+| `ch7.ring` they-turn            | thunder    | Both Twins turning on you, no words                     | its source fits                  |
+| `ch7.answer` same-moment        | twoThroats | The Twins' one note, finally rung together              | its source fits                  |
+| `ch7.answer` heard-you          | rainEnds   | The rain stopping                                       | its source fits                  |
+| `ch7.answer` play-catch         | sparkCatch | Crackle catching the lightning ball: friends again      | its source fits                  |
+| `ch7.answer` town-lit           | band       | The band finding its beat as the town lights up         | its source fits                  |
+| `ch7.lastNote` note             | keeperNote | The Twins giving back the seventh note, TI              | its source fits                  |
+| `ch7.lastNote` note-back        | keeperNote | TI is back: all seven in tune                           | its source fits                  |
+| `ch7.lastNote` in-the-dark      | keeperNote | TI heard from far off, in the dark                      | its source fits                  |
+| `ch7.lastNote` in-the-dark      | mm         | The hidden newborn, a tiny start                        | its source fits                  |
+| `ch7.lastNote` in-the-dark      | mm         | The hidden newborn trying again                         | its source fits                  |
+| `ch7.lastNote` in-the-dark      | answer     | The newborn bravely trying the next note, a little flat | its source fits                  |
+| `ch7.lastNote` wasnt-it         | answerFar  | The answer reaching everyone at the Ring, thin and far  | its source fits                  |
+| `ch7.lastNote` all-started      | hum        | The Hum calling from Stonewool Vale                     | its source fits                  |
 
 ## Finale
 
