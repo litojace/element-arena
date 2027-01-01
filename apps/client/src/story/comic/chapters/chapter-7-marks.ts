@@ -11,7 +11,7 @@ const BIG_ECHO_FAR_OFF: ComicActor = {
   facing: "left",
   mood: "focus",
   echo: true,
-  spot: { x: 79, bottom: 27, height: 28 },
+  spot: { x: 79, bottom: 23.5, height: 28 },
 };
 
 export const CHAPTER_7_MARKS: Comic = {
