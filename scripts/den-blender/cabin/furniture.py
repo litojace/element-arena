@@ -7,12 +7,13 @@ import comickit  # noqa: F401
 import cats
 import kit
 import numpy as np
+from curves import cane
 from kinds import LAMP, THING
 from kit import TAU, Shape
 from mathutils import Euler, Matrix, Vector
 from outlines import heart
 from pictures import places
-from room import FOCAL, HORIZON, WALL, floor, up
+from room import FOCAL, HORIZON, WALL, facing, floor, up
 
 from . import palette as P
 from .on_the_wall import FLAME_UP, lantern
@@ -71,14 +72,14 @@ def basket():
     n = 44
     for j in range(12):  # woven: every row over and under the stakes in turn
         k, z = ring(2 + 4 * j)
-        s.use(P.wicker(j)).tube([((wide * k + 1.7 * (1 if (i + j) % 2 else -1)) * math.cos(i * TAU / n), (deep * k + 1.7 * (1 if (i + j) % 2 else -1)) * math.sin(i * TAU / n), z) for i in range(n + 1)], 2.3, 7)
+        cane(s.use(P.wicker(j)), [((wide * k + 1.7 * (1 if (i + j) % 2 else -1)) * math.cos(i * TAU / n), (deep * k + 1.7 * (1 if (i + j) % 2 else -1)) * math.sin(i * TAU / n), z) for i in range(n + 1)], 2.3, (0, 0, 1))
     s.use(P.wicker(1)).lathe([(0.94, 0), (1.12, 44)], 40, close=False)  # its lining
     s.v[-80:] = [Vector((p.x * wide, p.y * deep, p.z)) for p in s.v[-80:]]
     k = ring(49)[0]
     for way in (0, math.pi):
-        s.use(P.wicker(2)).tube([(wide * k * math.cos(a), deep * k * math.sin(a), 49 + 1.6 * math.sin(a * 16 + way)) for a in np.linspace(0, TAU, 97)], 2.4, 7)
+        cane(s.use(P.wicker(2)), [(wide * k * math.cos(a), deep * k * math.sin(a), 49 + 1.6 * math.sin(a * 16 + way)) for a in np.linspace(0, TAU, 97)], 2.4, (0, 0, 1))
     for side in (-1, 1):
-        s.tube([(side * wide * k + side * 3 * math.sin(a), 13 * math.cos(a), 49 + 15 * math.sin(a)) for a in np.linspace(0, math.pi, 16)], 2.6, 8)
+        cane(s, [(side * wide * k + side * 3 * math.sin(a), 13 * math.cos(a), 49 + 15 * math.sin(a)) for a in np.linspace(0, math.pi, 16)], 2.6, (1, 0, 0))
     for x, y, z, r, tilt in ((-30, -8, 42, 12, 0.06), (0, -12, 44, 13, -0.05), (30, -8, 42, 12, 0.04), (-16, 4, 60, 12, -0.08), (15, 2, 61, 12.5, 0.07)):
         a, b = Vector((x, y - 24, z)), Vector((x + 40 * tilt, y + 26, z + 2))
         s.use(P.bark()).tube([a, b], r, 18)
@@ -108,7 +109,7 @@ def side_table():
         s.box((0, -d / 2 + 0.6, 0), (w, 1.4, 7.6), 0.4)
     _stand(s, TABLE)
     unit = _unit(TABLE)
-    s = Shape("table-lantern", 6).move((LANTERN["x"] - TABLE[0] + 18, -4, top), (0, 0, 0.2), 0.86)
+    s = Shape("table-lantern", 6).move((LANTERN["x"] - TABLE[0], -4, top), (0, 0, facing(LANTERN["x"])), 0.86)
     lantern(s)
     kit.stand(s.mesh(), (*floor(*TABLE), 0), unit, index=LAMP)
     shown = HORIZON + (TABLE[1] - HORIZON) - (top + 0.86 * FLAME_UP)

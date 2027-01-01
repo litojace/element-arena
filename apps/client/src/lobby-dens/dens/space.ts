@@ -113,7 +113,7 @@ const pipeLight = () => {
 const lamp = (x: number, y: number, r: number, color: string, delay: number) =>
   `<g ${moves("den-blink", delay)}><circle cx="${x}" cy="${y}" r="${r * 2.6}" fill="${color}" opacity=".28"/><circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/></g>`;
 const wallLights = () =>
-  `<rect ${moves("den-glow")} ${WIDE} y="${strip.y - 24}" height="48" fill="url(#den-tint)" opacity=".3"/><rect ${moves("den-blink", -0.2)} x="${door.x - 23}" y="${door.lamp - 5}" width="46" height="10" rx="4" fill="${MINT}"/>${lamp(alarm.x, alarm.y, 6, GOLD, -0.9)}`;
+  `<rect ${moves("den-glow")} ${WIDE} y="${strip.y - 24}" height="48" fill="url(#den-tint)" opacity=".3"/><rect ${moves("den-blink", -0.2)} x="${door.sign.x - 21}" y="${door.sign.y - 5}" width="42" height="10" rx="4" fill="${MINT}"/>${lamp(alarm.x, alarm.y, 6, GOLD, -0.9)}`;
 
 // ---- the console
 /** A sine wave, 60 px a wave, 7 px either side of the screen's middle, longer

@@ -11,6 +11,7 @@ from kinds import LAMP, LITTLE, THING
 from mathutils import Matrix
 from outlines import disc, heart, rect, star
 from pictures import places
+from room import light_sits
 
 from . import palette as P
 from .ground import on_deck
@@ -18,7 +19,8 @@ from .ground import on_deck
 _PLACES = places("roof")
 AT = 130.0, 482.0          # the middle of its front, at its foot
 HALF, TALL, DEEP = 100.0, 238.0, 150.0
-LAMP_AT, VENT, LANTERN, FAN = _PLACES["hutLamp"], _PLACES["vent"], _PLACES["lantern"], _PLACES["pictures"]["fan"]
+FAN = _PLACES["pictures"]["fan"]
+VENT, CRATE = -68.0, 46.0  # on its roof, from its middle
 AC = -20.0, 484.0          # the air-conditioner's foot, left of the hut
 
 
@@ -60,7 +62,8 @@ def door():
 def caged_lamp():
     """Its glow in the air is the Lobby's own; its light on the door, ours."""
     s = _here("hut-lamp", 3)
-    x, z = LAMP_AT["x"] - AT[0], AT[1] - LAMP_AT["y"]
+    x, z = 0, 166
+    light_sits(s, (x, -18, z), _PLACES["hutLamp"], "hut lamp")
     s.use(P.dark_steel()).box((x, -4, z + 24), (26, 10, 7), 1.5).tube([(x, -4, z + 21), (x, -17, z + 21), (x, -18, z + 12)], 2.6, 10)
     s.lathe([(4, 14), (13, 10), (14, 7)], 24, (x, -18, z))
     s.use(P.plain("#ffe2a0", glow=2.4, worn=0)).ball((x, -18, z), 9.5, (1, 1, 1.1), 3)
@@ -73,7 +76,8 @@ def caged_lamp():
 
 def on_the_roof():
     s = _here("vent", 4)
-    x, top = VENT["x"] - AT[0], AT[1] - VENT["y"] - 6
+    x, top = VENT, 316
+    light_sits(s, (x, 40, top), _PLACES["vent"], "vent")
     s.use(P.steel()).lathe([(13, TALL + 14), (13, top - 12)], 28, (x, 40, 0))
     s.lathe([(18, top - 16), (20, top - 13), (20, top - 7), (3, top)], 28, (x, 40, 0))
     s.use(P.dark_steel())
@@ -82,7 +86,7 @@ def on_the_roof():
         s.box((x + 14 * math.cos(a), 40 + 14 * math.sin(a), top - 20), (2, 2, 10), 0.3)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     s = _here("roof-crate", 5)
-    x, z = LANTERN["x"] - AT[0], TALL + 16
+    x, z = CRATE, TALL + 16
     s.use(P.oak())
     for k in range(3):
         s.box((x, 8, z + 5 + 11 * k), (56, 2.4, 9), 0.7)
@@ -91,6 +95,7 @@ def on_the_roof():
         s.box((x + q, 6, z + 16), (6, 3, 32), 0.7)
     s.box((x, 24, z + 16), (54, 30, 30), 1)
     lantern_foot = z + 32
+    light_sits(s, (x, 22, lantern_foot + 16), _PLACES["lantern"], "lantern")
     s.use(P.dark_steel()).lathe([(13, 0), (13, 4), (11, 5)], 24, (x, 22, lantern_foot)).lathe([(11, 30), (14, 31), (6, 41), (1, 42)], 24, (x, 22, lantern_foot))
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2

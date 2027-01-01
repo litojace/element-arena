@@ -514,6 +514,12 @@ its moving pieces stay live in the Lobby. All eight dens are modeled.
   Room's door behind its post, a planet's clouds that turn inside a porthole)
   names that side in its `Picture(reaches=…)`. Nothing meant to be whole goes
   on that list: give it a wider place in `modeled/<den>.json`.
+- **A live light sits on its thing:** a flame, a lit button, steam or a glow
+  is the Lobby's own, drawn where `modeled/<den>.json` says. What stands off
+  the wall shows off its wall place (the Space Deck's radar 15 units, beside
+  its dark screen), so its model calls `room.light_sits(…)`, which stops the
+  render and prints the place when the two part. Then look at the whole den
+  as the game draws it (`WHOLE=1`, `scripts/den-views/`), box by box.
 - **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
   này cho toàn bộ truyện và chính game"): `fair_weather.cloud(…)` heaps a few
   great puffs on one level foot with thin, melting edges, painted by the
@@ -556,7 +562,8 @@ dollies back as friends join, so the room shrinks with the fighters
 (owner, 6 Dec; `lobby-dens/camera.ts`):
 
 - **Each den names its floor's middle** (`lobby-dens/floors.ts`): the middle
-  of its `.den-rug`. A rug redrawn elsewhere says so there.
+  of its `.den-rug`. A rug redrawn elsewhere says so there
+  (`den-modeled.test.ts` holds it to `modeled/<den>.json`).
 - **How far back it stands:** the drawing at its own size alone, 0.92, 0.85
   and 0.8 for two, three and four, on a tablet or a desktop. Alone on a phone, where the feet stand
   high over the name plate, raising the rug to them would slide the wall's

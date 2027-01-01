@@ -9,6 +9,8 @@ import space from "../../apps/client/src/lobby-dens/modeled/space.json";
 import tree from "../../apps/client/src/lobby-dens/modeled/tree.json";
 import { describe, expect, it } from "vitest";
 import { DEN_BOUNDS } from "../../apps/client/src/lobby-dens/camera";
+import { DEN_FLOOR } from "../../apps/client/src/lobby-dens/floors";
+import { DEN_IDS, type DenId } from "../../packages/shared/src/lobby-dens";
 import {
   MODELED,
   PAINTED_DIR,
@@ -67,10 +69,25 @@ describe("the dens modeled in Blender", () => {
 
   // The owner, 31 Dec: "bức tranh treo ở võ đường … chưa nằm giữa".
   const AXIS = 800;
-  it("every party stands on a rug about the room's axis", () => {
-    for (const { rug } of [club, tree, cabin, roof, space])
-      expect(rug.x).toBe(AXIS);
-    for (const { mat } of [locker, dojo, beach]) expect(mat.x).toBe(AXIS);
+  const UNDERFOOT: Record<DenId, { x: number; y: number }> = {
+    club: club.rug,
+    locker: locker.mat,
+    tree: tree.rug,
+    dojo: dojo.mat,
+    beach: beach.mat,
+    cabin: cabin.rug,
+    roof: roof.rug,
+    space: space.rug,
+  };
+  it.each(DEN_IDS)("%s: the party stands on a rug about the axis", (den) => {
+    expect(UNDERFOOT[den].x).toBe(AXIS);
+  });
+
+  // The Beach Hut's and the Rooftop's cameras kept aiming at the old rugs'
+  // middles: the party stood 4 px too far back.
+  it.each(DEN_IDS)("%s: the camera aims at its rug's middle", (den) => {
+    const { x, y } = UNDERFOOT[den];
+    expect(DEN_FLOOR[den]).toEqual({ x, y });
   });
 
   it("what hangs or stands over the party is on that axis too", () => {

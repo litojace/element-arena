@@ -10,6 +10,7 @@ from kinds import LAMP, THING
 from mathutils import Matrix, Vector
 from outlines import frame
 from pictures import places
+from room import light_sits
 
 from . import palette as P
 from .city import block, there, windows
@@ -139,13 +140,22 @@ def lines(lit):
             "neon-cat": [(blue if what == "face" else pink, line, 2.4 if k == 0 else 1.9) for k, (what, line) in enumerate(_cat_lines())]}
 
 
+def _bulbs(across=7, down=7, in_=7):
+    """The billboard's bulbs, in the middle of its frame, clockwise from its
+    upper left corner."""
+    x0, x1, y0, y1 = BOARD["x0"] + in_, BOARD["x1"] - in_, BOARD["y0"] + in_, BOARD["y1"] - in_
+    xs, ys = np.linspace(x0, x1, across), np.linspace(y0, y1, down)
+    return [*((x, y0) for x in xs[:-1]), *((x1, y) for y in ys[:-1]), *((x, y1) for x in xs[:0:-1]), *((x0, y) for y in ys[:0:-1])]
+
+
 def signs():
     for name, place in (("bolt", BOARD), ("neon-cat", CAT)):
         s = board(name + "-board", place)
         _tubes(s, lines(False)[name])
         kit.stand(s.mesh(), (0, 0, 0), index=THING)
     s = there("marquee", 0, 0, AWAY, 5)
-    for x, y in MARQUEE:  # its bulbs, which the Lobby lights by turns
+    for (x, y), (u, row) in zip(_bulbs(), MARQUEE, strict=True):  # the Lobby lights them by turns
+        light_sits(s, (x, BACK - 4.6, -y), {"x": u, "y": row}, "marquee", 0.6)
         s.use(P.plain("#c9a45c", worn=0, rough=0.3)).ball((x, BACK - 4.6, -y), 3.9, n=3)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 

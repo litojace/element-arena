@@ -79,7 +79,7 @@ const cloudsAndBoat = () =>
  * rustles, gently, about the trunk's top (owner, 8 Dec: "rung rinh tán cây
  * nhẹ thôi"). A moving piece turns about its box's middle (.den-m), so an
  * unpainted square centered on that point sets the box. */
-export const PALM_TOP = { x: palm.x + 20, y: palm.top + 5 } as const;
+const PALM_TOP = { x: palm.x + 20, y: palm.top + 5 } as const;
 const crown = () => {
   const half = 112;
   return `<g ${moves("den-rustle", -0.8)}><rect x="${PALM_TOP.x - half}" y="${PALM_TOP.y - half}" width="${2 * half}" height="${2 * half}" fill="none"/>${slot("crown")}</g>`;

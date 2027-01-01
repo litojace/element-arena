@@ -7,6 +7,7 @@ import math
 import comickit  # noqa: F401
 import kit
 import numpy as np
+from curves import through
 from kinds import FIRE, LITTLE, THING
 from kit import TAU, Shape, hue
 from mathutils import Matrix, Vector
@@ -147,9 +148,10 @@ def crab():
             y = 3 - 4 * k
             s.tube([(side * 10, y, 9), (side * (17 + k), y - 1, 11.5 - k), (side * (20 + k * 0.6), y - 2, 0.6)], [2.0, 1.8, 0.8], 8)
         s.use(red).tube([(side * 11, -5, 11), (side * 18, -8, 12), (side * 20, -9, 18)], [2.4, 2.4, 2.8], 10)
-        for a0, a1, r in ((-0.5, 1.35, 3.6), (2.9, 1.75, 3.0)):
-            arc = np.linspace(a0, a1, 9)
-            s.tube([(side * (20 + 5.6 * math.cos(a)), -9.5, 23 + 6.2 * math.sin(a)) for a in arc], [r * (1 - (i / 8) ** 2.4) + 0.5 for i in range(9)], 12)
+        s.ball((side * 20, -9.3, 20.6), 1, (4.3, 3.6, 4.0), 3)  # the palm, which both pincers grow from
+        for bend, thick in ((((20, 20), (24.6, 22.6), (25.4, 27), (21.6, 31)), 3.3), (((20, 20), (16.8, 23.2), (16.9, 26.4), (19, 29.4)), 2.4)):
+            line = through([(side * x, -9.5, z) for x, z in bend], 5)
+            s.tube(line, [thick * (1 - (i / (len(line) - 1)) ** 2.6) + 0.5 for i in range(len(line))], 12)
         s.use(deep).tube([(side * 5, -5, 18), (side * 5.6, -6, 24)], 1.2, 8)
         s.use(P.plain("#ffffff", worn=0, rough=0.2)).ball((side * 5.6, -6.4, 26), 3.7, n=3)
         s.use(P.plain("#2c1e1c", worn=0, rough=0.2)).ball((side * 5.2, -9.0, 26), 2.0, (1, 0.7, 1.1), 3)

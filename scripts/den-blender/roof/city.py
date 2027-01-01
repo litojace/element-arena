@@ -95,7 +95,9 @@ def _roof_gear(s, x, top, wide, kind):
         s.use(P.dark_oak()).lathe([(13, -top + 13), (13, -top + 36)], 20, (m, 20, 0))
         s.use(P.tower(1)).lathe([(15, -top + 36), (0.5, -top + 47)], 20, (m, 20, 0))
     elif kind == 4:
-        s.use(P.dark_steel()).tube([(x + 16, 20, -top), (x + 16, 20, -top + 32)], 1.2, 6).tube([(x + 10, 20, -top + 21), (x + 22, 20, -top + 21)], 0.9, 6)
+        s.use(P.dark_steel()).tube([(x + 16, 20, -top), (x + 16, 20, -top + 32)], 1.2, 6)
+        for up, half in ((14, 10), (21, 7.5), (28, 5)):  # a comb of bars: one alone reads as a cross
+            s.tube([(x + 16 - half, 20, -top + up), (x + 16 + half, 20, -top + up)], 0.9, 6)
         s.tube([(x + wide - 20, 20, -top), (x + wide - 20, 20, -top + 19)], 1.2, 6)
 
 

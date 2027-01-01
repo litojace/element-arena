@@ -8,21 +8,26 @@ import comickit  # noqa: F401
 import kit
 import numpy as np
 from kinds import GLASS, LAMP, THING
+from mathutils import Matrix
 from outlines import disc, heart, rect, side_panel
 from pictures import places
-from room import on_wall
+from room import light_sits, on_wall
 
 from . import palette as P
 
 _PLACES = places("space")
-RADAR, GRAPH, BUTTONS, MUG, SPROUT = (_PLACES[k] for k in ("radar", "graph", "buttons", "mug", "sprout"))
+RADAR, GRAPH, BUTTONS = (_PLACES[k] for k in ("radar", "graph", "buttons"))
+MUG_X, SPROUT_X = 325.0, 527.0    # on its top
 FOOT = 462.0                      # where the floor shows at its front
 DEEP = 34.0                       # how far it stands out from the wall
 TOP = 384.0
+FRONT = DEEP + 4                  # its screens and buttons, which the Lobby lights, show where they are built
 
 
 def _here(name, seed=1):
-    return on_wall(name, 0, FOOT, seed)
+    s = on_wall(name, 0, FOOT, seed, out=FRONT)
+    s.m = s.m @ Matrix.Translation((0, FRONT, 0))
+    return s
 
 
 def _z(row):
@@ -52,6 +57,7 @@ def radar():
     s.use(P.steel()).box((x, -DEEP / 2, z + 35), (64, DEEP + 2, 5), 1.5)
     s.use(P.steel()).tube([(x + (r + 2.5) * math.cos(a), -DEEP - 1, z + (r + 2.5) * math.sin(a)) for a in np.linspace(0, math.tau, 49)], 2.6, 10)
     s.use(P.black_glass("#0d3b33")).slab(disc(r + 1, x, z, 48), -DEEP - 1.5, -DEEP + 1)
+    light_sits(s, (x, -DEEP - 1.5, z), RADAR, "radar")
     s.use(P.black_glass("#20244a")).box((x, -DEEP - 0.4, z - 45), (42, 3, 22), 0.5)
     s.use(P.steel())
     for k in range(4):
@@ -68,6 +74,7 @@ def controls():
     y = -DEEP - 4.5
     for colour, places_ in (("#a8323f", BUTTONS["hot"]), ("#b58c3a", BUTTONS["gold"]), ("#4f9d84", BUTTONS["mint"])):
         for u, row in places_:
+            light_sits(s, (u, y - 3, _z(row)), {"x": u, "y": row}, "button")
             s.use(P.steel()).tube([(u, y + 1.5, _z(row)), (u, y - 0.6, _z(row))], 5.8, 20)
             s.use(P.plain(colour, rough=0.3, worn=0)).ball((u, y - 0.5, _z(row)), 4.4, (1, 0.6, 1), 3)
     for k, at in enumerate((0.30, 0.66, 0.45)):  # the sliders
@@ -89,7 +96,8 @@ def controls():
 def left_on_it():
     s = _here("left-on-it", 4)
     top, y = _z(TOP) + 4.5, -DEEP / 2 + 6
-    x = MUG["x"]
+    x = MUG_X
+    light_sits(s, (x, y, top + 22), _PLACES["mug"], "mug")
     s.use(P.enamel()).lathe([(9, 0), (10.5, 2), (10.5, 20), (9.4, 20), (9.0, 15)], 32, (x, y, top), close=False)
     s.tube([(x + 10, y, top + 16), (x + 17, y, top + 15), (x + 17, y, top + 7), (x + 10, y, top + 5)], 1.7, 10)
     s.use(P.plain(P.GOLD, worn=0)).lathe([(10.7, 12), (10.8, 12.2), (10.8, 15.8), (10.7, 16)], 32, (x, y, top), close=False)
@@ -102,8 +110,9 @@ def left_on_it():
 
 def _sprout(top, y):
     """Under its dome, on a lit foot."""
-    x = SPROUT["x"]
+    x = SPROUT_X
     s = _here("sprout", 5)
+    light_sits(s, (x, y, top + 26), _PLACES["sprout"], "sprout", 4)
     s.use(P.dark_steel()).lathe([(22, 0), (22, 4), (20, 6)], 40, (x, y, top))
     s.use(P.shining("#ffd98c", 0.9)).lathe([(20.5, 4.4), (22.3, 4.0), (22.3, 2.6), (20.5, 2.2)], 40, (x, y, top), close=False)
     s.use(P.plain("#c9744e", second="#b3623f")).lathe([(7, 6), (9, 15), (9.6, 15), (9.6, 17), (8, 17)], 24, (x, y, top))

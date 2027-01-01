@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import comickit  # noqa: F401
 import bpy
 from kit import Shape
+from mathutils import Vector
 
 MIDDLE, HORIZON = 800.0, 369.0
 FOCAL = 1365.0   # drawing units one Blender unit takes, one unit away
@@ -50,6 +51,21 @@ def pin(shape, u, row, out=0.0, turn=0.0):
     away = WALL - out * UNIT
     unit = away / FOCAL
     return shape.move(((u - MIDDLE) * unit, away, EYE - (row - HORIZON) * unit), (0, -turn, 0), unit)
+
+
+def light_sits(shape, point, place, what, slack=1.5):
+    """Stops the render where the Lobby's own light `what`, drawn at `place`
+    (modeled/<den>.json), would not lie on its thing: at `point`, in the units
+    `shape` is built in. A thing off the plane it is pinned to shows off its
+    number, further the further it is from the room's axis."""
+    u, row = seen(*(shape.m @ Vector(point)))
+    if math.hypot(u - place["x"], row - place["y"]) > slack:
+        raise ValueError(f"{what}: modeled/*.json has it at ({place['x']}, {place['y']}), its thing shows at ({u:.0f}, {row:.0f})")
+
+
+def facing(u):
+    """The turn about its own upright that squares a thing at u to our eye."""
+    return -math.atan((u - MIDDLE) / FOCAL)
 
 
 def on_wall(name, u, row, seed=1, out=0.0):

@@ -15,7 +15,6 @@ import {
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { PALM_TOP } from "../../apps/client/src/lobby-dens/dens/beach";
 import { levelThreshold } from "../../packages/shared/src/journey";
 
 // Dens (docs/lobby-dens.md): the room behind the Lobby's stage, the Den
@@ -1290,44 +1289,42 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its
     ).toEqual(["16s"]);
     // Each frame: the crown's animation set to a moment, the rest paused.
     const frame = (ms: number) =>
-      page.evaluate(
-        ({ ms, x, y }) => {
-          const img = document.querySelector(
-            '#lobby-den [data-paint="crown"]',
-          )!;
-          const group = img.closest(".den-m")!;
-          for (const a of document.getAnimations()) {
-            a.pause();
-            if ((a.effect as KeyframeEffect).target === group)
-              a.currentTime = ms;
-          }
-          const name = getComputedStyle(group).animationName;
-          // Where the trunk's top is on screen, and where the crown's box has
-          // put that same point. The crown moves as a box of its own
-          // (docs/lobby-dens.md, "Moving pieces, composited"): its drawing, in
-          // the den's units, sits in the box's <svg>.
-          const palm = document.querySelector('#lobby-den [data-paint="isle"]')!
-            .parentElement as unknown as SVGGraphicsElement;
-          const held = img.parentElement as unknown as SVGGraphicsElement;
-          const at = (m: DOMMatrix) => new DOMPoint(x, y).matrixTransform(m);
-          const top = at(palm.getScreenCTM()!);
-          const crownAt = held.getScreenCTM()!;
-          const turn = palm.getScreenCTM()!.inverse().multiply(crownAt);
-          const t = (
-            document.querySelector(
-              '#lobby-den [data-paint="isle"]',
-            ) as SVGGraphicsElement
-          ).getBoundingClientRect();
-          const moved = at(crownAt);
-          return {
-            name,
-            drift: Math.hypot(top.x - moved.x, top.y - moved.y),
-            angle: (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
-            trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
-          };
-        },
-        { ms, ...PALM_TOP },
-      );
+      page.evaluate((ms) => {
+        const img = document.querySelector('#lobby-den [data-paint="crown"]')!;
+        const group = img.closest(".den-m")!;
+        for (const a of document.getAnimations()) {
+          a.pause();
+          if ((a.effect as KeyframeEffect).target === group) a.currentTime = ms;
+        }
+        const name = getComputedStyle(group).animationName;
+        // Where the trunk's top is on screen, and where the crown's box has
+        // put that same point. The crown moves as a box of its own
+        // (docs/lobby-dens.md, "Moving pieces, composited"): its drawing, in
+        // the den's units, sits in the box's <svg>.
+        const palm = document.querySelector('#lobby-den [data-paint="isle"]')!
+          .parentElement as unknown as SVGGraphicsElement;
+        const held = img.parentElement as unknown as SVGGraphicsElement;
+        // The crown turns about its unpainted box's middle, which lies on
+        // the trunk's top (dens/beach.ts, PALM_TOP).
+        const box = held.querySelector("rect")!.getBBox();
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        const at = (m: DOMMatrix) => new DOMPoint(x, y).matrixTransform(m);
+        const top = at(palm.getScreenCTM()!);
+        const crownAt = held.getScreenCTM()!;
+        const turn = palm.getScreenCTM()!.inverse().multiply(crownAt);
+        const t = (
+          document.querySelector(
+            '#lobby-den [data-paint="isle"]',
+          ) as SVGGraphicsElement
+        ).getBoundingClientRect();
+        const moved = at(crownAt);
+        return {
+          name,
+          drift: Math.hypot(top.x - moved.x, top.y - moved.y),
+          angle: (Math.atan2(turn.b, turn.a) * 180) / Math.PI,
+          trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
+        };
+      }, ms);
     const trunks: string[] = [];
     const crowns: Buffer[] = [];
     const angles: number[] = [];

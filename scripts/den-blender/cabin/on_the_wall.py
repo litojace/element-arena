@@ -10,7 +10,7 @@ from kit import TAU, Shape
 from mathutils import Matrix, Vector
 from outlines import frame, heart, soft_rect
 from pictures import places
-from room import EYE, FOCAL, HORIZON, UNIT, WALL, on_wall, up
+from room import EYE, FOCAL, HORIZON, UNIT, WALL, facing, on_wall, up
 from room import MIDDLE as ROOM_MIDDLE
 from shelves import shelf
 
@@ -211,6 +211,7 @@ def jar_shelf():
         s.use(P.plain(jam, worn=0)).slab(heart(4.6, 0, tall * 0.46), -r - 1.0, -r - 0.1)
         kit.stand(s.mesh(), (0, 0, 0), index=THING)
     s = on_wall("shelf-lantern", LANTERNS[0]["x"], row, 12, out=17)
+    s.m = s.m @ Matrix.Rotation(facing(LANTERNS[0]["x"]), 4, "Z")
     lantern(s)
     kit.stand(s.mesh(), (0, 0, 0), index=LAMP)
     assert row - FLAME_UP == LANTERNS[0]["y"], "the shelf's lantern stands under its flame (cabin.json, lanterns)"

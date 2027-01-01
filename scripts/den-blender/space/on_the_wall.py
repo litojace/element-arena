@@ -9,14 +9,15 @@ import numpy as np
 from kinds import THING
 from outlines import disc, frame, heart, rect, star, turned
 from pictures import places
-from room import on_wall
+from room import light_sits, on_wall
 
 from . import palette as P
 from .shapes import hazard, pillow
 
 _PLACES = places("space")
 CREST, DOOR, MAP, ALARM = (_PLACES[k] for k in ("crest", "door", "map", "alarm"))
-DOOR_HEAD, DOOR_FOOT = 146.0, 460.0
+DOOR_HEAD, DOOR_FOOT, SIGN = 146.0, 460.0, 167.0
+AID_LOCKER = -278.0, 238.0
 HELMET, TANKS = (1342.0, 306.0), (1452.0, 1504.0)
 RACK = (-119.0, 250.0)
 
@@ -65,8 +66,9 @@ def door():
     s = on_wall("stickers", x, DOOR_FOOT, 4)
     s.use(P.plain(P.GOLD, worn=0)).slab(star(12, -44, 96), -9.8, -8.8)
     s.use(P.plain(P.PINK, worn=0)).slab(heart(9, 42, 98), -9.8, -8.8)
-    s.use(P.dark_steel()).box((0, -16, DOOR_FOOT - DOOR["lamp"]), (52, 14, 15), 3)
-    s.use(P.plain("#3f8f78", rough=0.3, worn=0)).box((0, -24, DOOR_FOOT - DOOR["lamp"]), (40, 5, 8), 2)
+    s.use(P.dark_steel()).box((0, -16, DOOR_FOOT - SIGN), (52, 14, 15), 3)
+    s.use(P.plain("#3f8f78", rough=0.3, worn=0)).box((0, -24, DOOR_FOOT - SIGN), (40, 5, 8), 2)
+    light_sits(s, (0, -26.5, DOOR_FOOT - SIGN), DOOR["sign"], "door sign")
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -164,7 +166,7 @@ def tanks():
 
 
 def aid_locker():
-    s = on_wall("aid-locker", ALARM["x"], 238, 13)
+    s = on_wall("aid-locker", *AID_LOCKER, 13)
     s.use(P.plain("#b92a3c", worn=0.2)).box((0, -9, 0), (104, 18, 112), 3)
     s.use(P.plain(P.HOT, second="#c9303f", worn=0.25)).box((0, -19, 0), (92, 4, 100), 3)
     s.use(P.enamel())
@@ -174,6 +176,7 @@ def aid_locker():
         s.box((-46, -19, z), (7, 8, 16), 1.5)
     s.use(P.dark_steel()).lathe([(9, 56), (9, 61), (6, 62)], 28, (0, -9, 0))
     s.use(P.plain("#a07a30", rough=0.3, worn=0)).lathe([(6, 62), (6.5, 66), (5, 71), (0.5, 73.5)], 28, (0, -9, 0))
+    light_sits(s, (0, -9, 67), ALARM, "alarm")
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

@@ -144,7 +144,7 @@ const benchLife = () =>
 const FLIES = [
   [1776, 330],
   [1946, 296],
-  [1800, 244],
+  [1850, 312],
 ] as const;
 
 /**
@@ -188,7 +188,7 @@ ${slot("sky")}${slot("wall")}
 ${each(STARS, "den-twinkle", 0.47, ([x, y, s]) => star(x, y, s))}${SHOOTING}<g ${moves("den-glow")}>${glow(moon.x, moon.y, 92)}</g>${PLANE}
 ${windows()}${beacons()}${neon()}${marquee()}
 ${ground(`${slot("floor")}<path class="den-rug" d="${RUG}" fill="none"/>`)}
-${standsIn(-400, 340, 154, 160)}${standsIn(-284, 434, 76, 56)}${standsIn(-240, 340, 176, 158)}${standsIn(-66, 394, 92, 90)}${standsIn(30, 222, 200, 260)}${standsIn(1472, 390, 30, 108)}${standsIn(1518, 364, 196, 132)}${standsIn(1736, 396, 188, 102)}${standsIn(1914, 456, 64, 46)}
+${standsIn(-400, 340, 154, 160)}${standsIn(-284, 434, 76, 56)}${standsIn(-240, 340, 176, 158)}${standsIn(-66, 394, 92, 90)}${standsIn(1472, 390, 30, 108)}${standsIn(1518, 364, 196, 132)}${standsIn(1736, 396, 188, 102)}${standsIn(1914, 456, 64, 46)}
 ${hutLife()}${benchLife()}<g ${moves(sways, -0.8)}>${slot("tomatoes")}</g><g ${moves(sways, -2.3)}>${slot("monstera")}</g>
 ${each(bulbs, "den-twinkle", 0.43, ([x, y]) => glow(x, y, 27))}${each(FLIES, "den-mote", 2.4, ([x, y]) => `${glow(x, y, 15)}<circle cx="${x}" cy="${y}" r="3" fill="${GOLD}"/>`)}`,
     {
