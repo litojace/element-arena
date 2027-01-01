@@ -174,22 +174,24 @@ test.describe("a phone", () => {
     await expect(page.locator(".is-premiere")).toHaveCount(0);
   };
 
-  for (const [name, state] of [
-    ["the next chapter waits", NEXT],
-    ["all of it done", DONE],
+  for (const [name, state, lang] of [
+    ["the next chapter waits", NEXT, "en"],
+    ["all of it done", DONE, "en"],
+    ["all of it done, es", DONE, "es"],
+    ["all of it done, vi", DONE, "vi"],
   ] as const) {
     // Chapter 2 opened since the last visit (SEEN: chapter 1); with all of
     // it played nothing is.
     const marks = state === NEXT ? 1 : 0;
     test(`PLAY: ${name}`, async ({ page }, info) => {
-      await lobby(page, state);
+      await lobby(page, state, { lang });
       await openPlayModes(page);
       await settle(page);
       await expect(page.locator(".pm-card.is-story .item-new")).toHaveCount(
         marks,
       );
       await expectMarksWhole(page, name);
-      await snap(page, info, `story-play-${name.replaceAll(" ", "-")}`);
+      await snap(page, info, `story-play-${name.replaceAll(/[ ,]+/g, "-")}`);
     });
   }
 
