@@ -1,6 +1,6 @@
 # The short sounds the direction keeps
 
-307 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+309 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
 By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`.
 
@@ -34,6 +34,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.acorn` i-am-here        | settle       | Terradon, a boulder, scrapes slowly into camp a day late         | its source fits                                                                               |
 | `ch1.coach` still-ringing    | crystalChime | A great old tussle still ringing in the Spire: an Echo           | Unsure: Same small bell as the cave's crystals; here it means an Echo ringing                 |
 | `ch1.rumpWon` new-champion   | whistle      | Cocoa whistles in the new camp champion                          | **Misses:** Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle          |
+| `ch1.canyon` plan-c          | patter       | A loose stone drops from the canyon wall                         | its source fits                                                                               |
 | `ch1.canyon` you-and-i       | patter       | Loose rock drops from the canyon wall as Pangrove warns you      | its source fits                                                                               |
 | `ch1.askWhy` gate-wins       | bonk         | Wombolder charges the Coliseum gate and the gate wins            | **Misses:** Stone on stone, the pillar's own hit; this gate is timber and iron                |
 | `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: From a dinosaur pack made of horse snorts; Cragmuff is a ram                          |
@@ -42,6 +43,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.knockWon` gate-opens    | quake        | GRRRND: the gate grinds up, and the floor shakes                 | its source fits                                                                               |
 | `ch1.goAway` alone           | hum          | The sick Hum in the arena where Cragmuff holds the mountain      | its source fits                                                                               |
 | `ch1.goAway` alone           | quake        | The mountain shakes under the one holding it still               | its source fits                                                                               |
+| `ch1.goodWhile` kept-away    | patter       | Rocks fall near Cragmuff: one does                               | its source fits                                                                               |
 | `ch1.goodWhile` quiet        | sitDown      | Terradon sits down heavily beside Cragmuff; nobody says a word   | Unsure: Mostly a footstep in sand slowed to 0.72; may read as a step                          |
 | `ch1.goodWhile` horns        | cardTurn     | Cragmuff turns over the children's get-well card                 | its source fits                                                                               |
 | `ch1.goodWhile` never-me     | hum          | Cragmuff lets go, and the Hum is still wrong                     | its source fits                                                                               |

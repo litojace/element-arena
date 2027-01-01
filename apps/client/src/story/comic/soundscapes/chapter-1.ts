@@ -37,6 +37,10 @@ export const CHAPTER_1_SHEETS = {
       ],
     },
   },
+  "ch1.canyon": {
+    // A loose stone drops from the canyon's wall, and lands.
+    "plan-c": { cues: [{ at: 2200, cue: "patter", volume: 0.6 }] },
+  },
   "ch1.askWhy": {
     holding: { soft: 0.5 },
     "once-before": { soft: 0.7 },
@@ -55,6 +59,8 @@ export const CHAPTER_1_SHEETS = {
     no: { hush: [{ at: 2000, until: 3400, why: "“Go away.” …“No.”" }] },
   },
   "ch1.goodWhile": {
+    // "Rocks fall near me": one does.
+    "kept-away": { cues: [{ at: 2000, cue: "patter", volume: 0.6 }] },
     "did-not-ask": {
       hush: [
         {

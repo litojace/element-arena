@@ -25,6 +25,7 @@ ch1.acorn	stop	whistle@250	Coach Cocoa's whistle stops you dead at the canyon ca
 ch1.acorn	i-am-here	settle@300	Terradon, a boulder, scrapes slowly into camp a day late	ok	
 ch1.coach	still-ringing	crystalChime@900	A great old tussle still ringing in the Spire: an Echo	unsure	Same small bell as the cave's crystals; here it means an Echo ringing
 ch1.rumpWon	new-champion	whistle@250	Cocoa whistles in the new camp champion	off	Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle
+ch1.canyon	plan-c	patter@2200	A loose stone drops from the canyon wall	ok	
 ch1.canyon	you-and-i	patter@2600	Loose rock drops from the canyon wall as Pangrove warns you	ok	
 ch1.askWhy	gate-wins	bonk@1840	Wombolder charges the Coliseum gate and the gate wins	off	Stone on stone, the pillar's own hit; this gate is timber and iron
 ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	From a dinosaur pack made of horse snorts; Cragmuff is a ram
@@ -33,6 +34,7 @@ ch1.knockWon	gate-opens	keeperNote@300	The old pillar sings DO, and the gate ope
 ch1.knockWon	gate-opens	quake@1000	GRRRND: the gate grinds up, and the floor shakes	ok	
 ch1.goAway	alone	hum@200	The sick Hum in the arena where Cragmuff holds the mountain	ok	
 ch1.goAway	alone	quake@2350	The mountain shakes under the one holding it still	ok	
+ch1.goodWhile	kept-away	patter@2000	Rocks fall near Cragmuff: one does	ok	
 ch1.goodWhile	quiet	sitDown@2150	Terradon sits down heavily beside Cragmuff; nobody says a word	unsure	Mostly a footstep in sand slowed to 0.72; may read as a step
 ch1.goodWhile	horns	cardTurn@300	Cragmuff turns over the children's get-well card	ok	
 ch1.goodWhile	never-me	hum@1000	Cragmuff lets go, and the Hum is still wrong	ok	

@@ -17,6 +17,23 @@ const quakeOf = (panel: ComicPanel) =>
 const pebblesHop = ({ props = [] }: ComicPanel) =>
   props.some((p) => /^pebbles/.test(p.picture) && p.motion?.kind === "hop");
 
+describe("a stone that falls", () => {
+  it("is heard as it lands", () => {
+    let fallen = 0;
+    for (const { name, panel } of PANELS)
+      for (const { picture, slide } of panel.props ?? []) {
+        if (!/^pebbles/.test(picture) || !slide?.falls) continue;
+        fallen++;
+        const lands = slide.at + slide.ms;
+        const near = panel.cues?.some(
+          ({ at, cue }) => cue === "patter" && Math.abs(at - lands) < 400,
+        );
+        expect(near, name).toBe(true);
+      }
+    expect(fallen).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe("the ground shaking", () => {
   it("is heard wherever pebbles hop with the picture's jolt", () => {
     const shaking = PANELS.filter(
