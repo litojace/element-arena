@@ -199,10 +199,10 @@ for (const size of [
           await box(page, BRIEFING),
         ),
       ).toBe(true);
-      // "Waiting for the team…" is longer than the button's least width:
+      // What it says while it waits is longer than "I'm ready":
       // the button grows to fit it, never letting it spill past both edges.
       await expect(page.locator("#raid-instructions")).toContainText(
-        "Waiting for the team",
+        "Waiting…",
       );
       const label = await box(page, "#raid-instructions > span");
       const button = await box(page, "#raid-instructions");

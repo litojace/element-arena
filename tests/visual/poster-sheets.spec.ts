@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openGuide } from "./briefing-page";
 import {
   createRoom,
   openHub,
@@ -90,7 +91,8 @@ for (const mode of ["raid", "spire"] as const)
   test(`Poster: the ${mode} briefing reads`, async ({ browser }) => {
     test.setTimeout(150_000);
     const context = await browser.newContext({
-      viewport: SIZE,
+      // (The smallest phone: a step's title takes two lines there.)
+      viewport: { width: 667, height: 375 },
       isMobile: true,
       hasTouch: true,
     });
@@ -110,6 +112,7 @@ for (const mode of ["raid", "spire"] as const)
         timeout: 45_000,
       });
       if (mode === "raid") {
+        await openGuide(page);
         await readable(
           page,
           [".rc-safety > b", ".rc-safety > p", "#battle-chat"],

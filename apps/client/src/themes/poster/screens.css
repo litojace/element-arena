@@ -405,11 +405,11 @@
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   :is(.rc-goal, .rc-steps > *, .rc-extra, .rc-safety) {
-  background: var(--ink);
+  background: var(--ink-2);
   color: var(--paper);
   border: 0;
   border-radius: 0;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-step-n {
   background: var(--el);

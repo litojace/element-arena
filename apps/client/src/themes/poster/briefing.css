@@ -73,7 +73,7 @@
   text-transform: uppercase;
 }
 :root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-title {
-  margin-top: 6px;
+  margin-top: calc(8px * var(--bf, 1));
   color: var(--paper);
   font: 400 calc(38px * var(--text-scale, 1) * var(--bf, 1)) / 1.12
     var(--font-display);
@@ -182,6 +182,13 @@
   .ui-btn.is-primary {
   color: var(--ink);
 }
+/* What it says while it waits (loading, the others) is longer. */
+:root[data-ui="poster"]
+  :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+  .bf
+  .ui-btn.is-primary:disabled {
+  font-size: calc(14px * var(--text-scale, 1) * var(--bf, 1));
+}
 :root[data-ui="poster"]
   :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
   .bf
@@ -243,7 +250,10 @@
   justify-content: space-between;
 }
 :root[data-ui="poster"] .bf-guide-head .ui-icon-btn.ui-close {
-  position: static;
+  /* (Never static: its 44 px finger area, phone-fit.css, would then lie over
+     the whole guide.) */
+  position: relative;
+  inset: auto;
 }
 :root[data-ui="poster"] .bf-guide .rc-body {
   flex: 1;
@@ -253,7 +263,7 @@
 :root[data-ui="poster"] .bf .bf-head {
   position: absolute;
   left: var(--l);
-  right: 40%;
+  right: calc(35% + var(--r) + 20px);
   top: var(--t);
   text-shadow: var(--bare-word-halo);
 }
