@@ -15,7 +15,7 @@ A place that helps now holds a raider whose middle **or** feet are inside
 - Storm Twins: the dock that takes a charge away, and the Spire's pad that does
   the same on zone 7's elite floor.
 
-Four of these places have a ring drawn a little outside of their own circle.
+Five of these places have a ring drawn a little outside of their own circle.
 What is drawn as safe is safe: while the ring is there, the place holds out to
 the outer edge of its line. `SAFE_RING` in the same file has one number a ring,
 read by the rules and by the drawing, so the two can't drift apart:
@@ -26,6 +26,7 @@ read by the rules and by the drawing, so the two can't drift apart:
 | The ring round the flame a Snuffing Gale is at | 12.5 px               | the gale's warning, that brazier |
 | Bound Wicks' gold rings                        | 8 px                  | the wick burns, the bound two    |
 | The line round the Storm Twins' dock           | 5 px                  | always (it is the dock)          |
+| The cream line round your ring in chapter 6    | 13 px                 | while you hold that ring         |
 
 The Quiet Zone's rim on Low ends at the zone's own edge: nothing is added there.
 
@@ -75,3 +76,8 @@ slide, and be put back.
 
 The Spire's boss floors play the Ascendant bosses, so they follow all of this.
 So does the Polarity pad of zone 7's elite floor, whose ring is its copper lip.
+
+The story's Keeper phases do the same: your landing ring in chapter 6 ("A Place
+to Land", `inLandingRing`) and the light of chapter 3's hung lantern ("Lights
+On"). The cream line breathes inward only, so its outer edge never moves. Allies
+still stand well inside their own rings, by the middle.
