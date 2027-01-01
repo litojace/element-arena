@@ -131,10 +131,7 @@ export class ComicCues {
    * The scene's song fades out while the comic is open: a comic has no
    * music, so its sounds are heard (comic-sounds.ts).
    */
-  constructor(
-    private readonly audio: ComicAudio | undefined,
-    private readonly you?: CharacterId,
-  ) {
+  constructor(private readonly audio: ComicAudio | undefined) {
     audio?.holdMusic(true);
   }
 
@@ -148,10 +145,7 @@ export class ComicCues {
   ) {
     this.stop();
     if (!this.audio) return;
-    for (const [at, cue, volume, tuning] of panelCues(panel, {
-      you: this.you,
-      ...how,
-    })) {
+    for (const [at, cue, volume, tuning] of panelCues(panel, how)) {
       const play = () =>
         this.audio?.sfx(
           comicCall(cue, volume * rungGain(cue), tuning),

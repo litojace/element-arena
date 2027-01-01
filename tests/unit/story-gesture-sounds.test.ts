@@ -8,6 +8,10 @@ import { mannerOf } from "../../apps/client/src/story/comic/acting/manners";
 import { momentsOf } from "../../apps/client/src/story/comic/acting/moments";
 import { moodsOf } from "../../apps/client/src/story/comic/acting/acts";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
+import {
+  levelAt,
+  quietStretches,
+} from "../../apps/client/src/story/comic/comic-soundscape";
 import type {
   ComicActor,
   ComicPanel,
@@ -200,5 +204,17 @@ describe("the comics' gestures", () => {
           panelCues(panel, how).filter(([, cue]) => isGesture(cue)),
           name,
         ).toEqual([]);
+  });
+
+  it("have the place give way only when they are heard", () => {
+    const still = { moving: false } as const;
+    for (const { name, panel, light } of SOUNDING)
+      for (const [at] of light) {
+        expect(levelAt(quietStretches(panel), at), name).toBeLessThan(1);
+        // In a still, only what else the page plays holds it down.
+        const held = quietStretches(panel, still);
+        const asked = quietStretches({ ...panel, actors: [] }, still);
+        expect(levelAt(held, at), name).toBe(levelAt(asked, at));
+      }
   });
 });

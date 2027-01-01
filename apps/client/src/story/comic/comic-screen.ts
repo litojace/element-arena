@@ -205,7 +205,7 @@ function showComic(
   you: ComicYou,
   { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
-  const cues = new ComicCues(audio, you.champion);
+  const cues = new ComicCues(audio);
   const soundscape = new ComicSoundscape(audio);
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
@@ -257,8 +257,9 @@ function showComic(
     if (opened)
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
-    cues.play(panel, { carried, from: opened, moving: stage.moving, live });
-    soundscape.play(panel);
+    const how = { carried, moving: stage.moving, live, you: you.champion };
+    cues.play(panel, { ...how, from: opened });
+    soundscape.play(panel, how);
     carried = false;
     return true;
   };
