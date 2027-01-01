@@ -44,12 +44,42 @@ const HAND = { x: 32, y: 40 };
 const NIGHT = 0x04061a;
 const DARK = 0.58;
 const DARK_IN = 1.2;
-const darkSince = new WeakMap<G, number>();
+/** When it fell over the yard `g` draws, and when it began to lift. */
+const nights = new WeakMap<G, { fell: number; lifts?: number }>();
 /** How much of that night is over the yard `g` draws (0 to 1). */
 export function nightOver(g: G, clock: number) {
-  const since = darkSince.get(g);
-  return since === undefined ? 0 : smoothstep(0, DARK_IN, clock - since);
+  const night = nights.get(g);
+  if (!night) return 0;
+  const { fell, lifts } = night,
+    risen = (until: number) => smoothstep(0, DARK_IN, until - fell);
+  return lifts === undefined
+    ? risen(clock)
+    : risen(lifts) * (1 - smoothstep(0, DARK_IN, clock - lifts));
 }
+/**
+ * The same night past the floor: the whole of what a camera can show round
+ * it, each strip (x, y, width, height) and its share of the dark. The paper
+ * screens stay lit (raid_lantern_yard/plan.py, SCREENS and HOUSE).
+ */
+const SCREENS = { top: -122, foot: -48 };
+/** Its pale gravel and walls take more of the dark than the slate does. */
+const OUTSIDE = 1.35;
+const PAPER = 0.5;
+const ROUND_THE_FLOOR: readonly (readonly [
+  ...box: [number, number, number, number],
+  share: number,
+])[] = [
+  [-1000, -700, 3600, 700 + SCREENS.top, OUTSIDE],
+  [-1000, SCREENS.top, 938, SCREENS.foot - SCREENS.top, OUTSIDE],
+  [-62, SCREENS.top, 732, SCREENS.foot - SCREENS.top, PAPER],
+  [670, SCREENS.top, 260, SCREENS.foot - SCREENS.top, OUTSIDE],
+  [930, SCREENS.top, 732, SCREENS.foot - SCREENS.top, PAPER],
+  [1662, SCREENS.top, 938, SCREENS.foot - SCREENS.top, OUTSIDE],
+  [-1000, SCREENS.foot, 3600, -SCREENS.foot, OUTSIDE],
+  [-1000, 0, 1000, 900, OUTSIDE],
+  [1600, 0, 1000, 900, OUTSIDE],
+  [-1000, 900, 3600, 700, OUTSIDE],
+];
 
 const ATLAS = "yard-lantern-atlas";
 const atlas = (scene: Phaser.Scene) => pieceAtlas(scene, ATLAS, lanternPieces);
@@ -241,14 +271,23 @@ function drawTell(
 
 /** The yard goes dark as its lanterns die: the one light is the one carried. */
 function drawNight(g: G, holding: boolean, clock: number) {
-  if (!holding) {
-    darkSince.delete(g);
+  let night = nights.get(g);
+  if (holding) {
+    if (!night || night.lifts !== undefined)
+      nights.set(g, (night = { fell: clock }));
+  } else {
+    if (!night) return;
+    night.lifts ??= clock;
+  }
+  const over = DARK * nightOver(g, clock);
+  if (!holding && over <= 0) {
+    nights.delete(g);
     return;
   }
-  if (!darkSince.has(g)) darkSince.set(g, clock);
-  stageOn(g, "arena-pieces:story-night", g.depth - 0.0008)
-    ?.lines.fillStyle(NIGHT, DARK * nightOver(g, clock))
-    .fillRect(0, 0, 1600, 900);
+  const dark = stageOn(g, "arena-pieces:story-night", g.depth - 0.0008)?.lines;
+  dark?.fillStyle(NIGHT, over).fillRect(0, 0, 1600, 900);
+  for (const [x, y, wide, tall, share] of ROUND_THE_FLOOR)
+    dark?.fillStyle(NIGHT, over * share).fillRect(x, y, wide, tall);
 }
 
 /** Where it is on its way from the last place to this one. */
