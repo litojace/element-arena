@@ -1,4 +1,4 @@
-import { isModeledZone } from "./spire-climb";
+import { isModeledZone } from "./spire-pieces";
 import { expect, test, type Page } from "@playwright/test";
 import {
   CHARACTERS,

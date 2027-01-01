@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import { exposeBattleGame } from "./helpers";
-import { stairsName } from "./spire-climb";
+import { stairsName } from "./spire-pieces";
 import { openStageRoom } from "./story-stage-open";
 
 /*

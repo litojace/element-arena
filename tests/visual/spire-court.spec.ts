@@ -7,13 +7,8 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import {
-  climb,
-  courtContext,
-  hookGame,
-  raiseFloors,
-  skyPieces,
-} from "./spire-climb";
+import { climb, courtContext, hookGame, raiseFloors } from "./spire-climb";
+import { skyPieces } from "./spire-pieces";
 import {
   SPIRE_STAIRS,
   spireCourtLayout,
