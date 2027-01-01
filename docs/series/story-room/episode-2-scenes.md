@@ -924,3 +924,5 @@ What held in the first look:
 - **Against the last take** only 6.97–7.00 and 8.63–9.17 differ. Every picture of 8.57–9.03 and 6.97–7.03 seen beside the approved take: the throw, the flame and its lean are the approved ones again; the far foot stays mended and still, the shadow under both feet.
 - **By the LEAD's word** the arm seen through the flame and the flame that stays big in the flight went back too: the owner approved the throw as it is and asked for neither. So at 8.83 the flame is small for one picture again. Known, accepted, not to be raised again.
 - `one_picture.py`: only 12.467 and 12.500, the same as in the approved take. Sound not listened to.
+
+**Scenes 4 and 6 are locked on the owner's yes (Dec 31, PT).** New wishes go to the next episode's notes. Next: 12, 7 (the far foot in 40 and 41 only), 11, 10, 9.

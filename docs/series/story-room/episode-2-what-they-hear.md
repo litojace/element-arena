@@ -115,3 +115,13 @@ Clip times (the clip starts at 2:16). Measured, not heard.
 ## Scene 12, the lamps: settled (Dec 31)
 
 The owner chose A2, the soft one (`f9bc6448f`). Not to be opened again.
+
+## The ending's last mix, the dread at the wall (Dec 31, PT; `8879e1db4` on the composer's branch): yes, with one check
+
+Clip times (the clip starts at 2:16). **Measured against the last mix, not heard.**
+
+- **The quiet stays:** nothing new from 6.25 to 7.0, so the gulp is still alone. The violin comes out of nothing with the cut to the whole kitchen, about 7.2.
+- **Longer, and it falls:** its C is there from 7.3 on, the B from about 10.7.
+- **Plainer with each lamp, now measurable:** its B stands at -29, -34, -43, -51 dB (12.1, 12.4, 12.7, 13.0), before -39, -44, -45, -46. After the last lamp (13.9) only the room, as before. This was our open point.
+- **Everything from 14 s on is the same** but for the lamps, which are the owner's A2.
+- **To check by the composer:** "stays below the tune's first two notes" does not show in our numbers. From 8.5 to 9.4 the violin's C stands at -38 to -40, the tune's own notes (G, E) at -39 to -46. If the music alone says the same, the violin goes about 5 dB lower until the third note; the ink's tune is the one the viewer should learn.
