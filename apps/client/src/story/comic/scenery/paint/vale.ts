@@ -1,34 +1,16 @@
 /**
- * Stonewool Vale's pictures (docs/story-scenery.md), each painted whole by
- * scripts/story-paint and shipped as WebP in scenery/painted/:
- *
- * - `vale-far`: the sky, the far range, the mesas, the Coliseum, opaque;
- * - `vale-clouds`: the near cotton clouds, drifting over the far layer;
- * - `vale-birds`: a few birds that glide across it;
- * - `vale-mid`: the hills, the plain, the road, the pines, the signpost,
- *   the well, the walls, the sheep: where the cast stands;
- * - `vale-near`: the tuft that frames the opening shot, bottom left;
- * - `burst-near`: the KRUMP panel's clods in the air;
- * - `vale-boulder`: the boulder across the road (Terradon asleep), a
- *   prop the panels place by its spot;
- * - `vale-far-soft`, `vale-mid-soft`: far and middle out of focus, for
- *   close panels (painted from the sharp ones by build.ts).
+ * Stonewool Vale's small things, painted whole by scripts/story-paint
+ * (docs/story-scenery.md): `vale-birds`, a few birds that glide across the
+ * sky, and `burst-near`, the KRUMP panel's clods in the air. The Vale by day
+ * is modeled (scripts/comic-blender/trails_end); its old painting stays for
+ * the finale's night, which relights it (VALE_BY_DAY).
  *
  * Composition (parts of the width): tall pieces stand outside the cast's
  * span (vale-frame.ts CAST); behind the cast only what lies low and far.
  */
-import {
-  BIRDS_SIZE,
-  birds,
-  cottonClouds,
-  horizonBank,
-  skyDome,
-  wisps,
-} from "./vale-sky";
-import { coliseum, farPlain, farRange, mesa } from "./vale-land";
+import { BIRDS_SIZE, birds } from "./vale-sky";
 import {
   CLODS_SIZE,
-  NEAR_SIZE,
   RB,
   RT,
   clods,
@@ -60,22 +42,9 @@ import {
 import { CAST, FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
-import { HOLE_SIZE, hole } from "./hole";
-import { BOULDER_SIZE, boulder } from "./vale-boulder";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
-
-function far(c: Ctx) {
-  skyDome(c);
-  wisps(c);
-  horizonBank(c);
-  farRange(c);
-  mesa(c, -60, W * 0.34, HY - 190, 3);
-  mesa(c, W * 0.66, W + 80, HY - 215, 8);
-  coliseum(c, COLISEUM_X * W);
-  farPlain(c);
-}
 
 /** Where the Coliseum stands on the horizon, as a part of the width. */
 const COLISEUM_X = 0.535;
@@ -211,25 +180,14 @@ function mid(c: Ctx) {
   verge(c);
 }
 
+/** The day's pictures that the Vale's night relights (vale-night.ts); the
+ *  day itself is modeled (scripts/comic-blender/trails_end). */
+export const VALE_BY_DAY = { "vale-mid": mid, "vale-near": nearTuft } as const;
+
 export const VALE_SET = {
   id: "vale",
   pictures: {
-    "vale-far": { w: W, h: H, opaque: true, scale: DEN_SCALE, paint: far },
-    "vale-clouds": {
-      w: W,
-      h: Math.round(H * 0.5),
-      scale: DEN_SCALE,
-      paint: cottonClouds,
-    },
     "vale-birds": { ...BIRDS_SIZE, paint: birds },
-    "vale-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
-    "vale-near": { ...NEAR_SIZE, scale: DEN_SCALE, paint: nearTuft },
     "burst-near": { ...CLODS_SIZE, scale: DEN_SCALE, paint: clods },
-    "vale-hole": { ...HOLE_SIZE, scale: DEN_SCALE, paint: hole },
-    "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
-  },
-  soft: {
-    "vale-far-soft": { from: "vale-far", blur: 14 },
-    "vale-mid-soft": { from: "vale-mid", blur: 9 },
   },
 } satisfies ScenerySet;
