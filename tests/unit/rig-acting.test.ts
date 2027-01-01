@@ -83,22 +83,7 @@ describe("what a figure acts", () => {
     const sulks = tail({ tail: -0.3, lean: -0.1, sink: 2 });
     expect(sulks.up).toBeGreaterThan(-1e-6);
     expect(sulks.y).toBeLessThan(1e-6);
-    for (const does of Object.keys(GESTURES) as GestureName[]) {
-      const acting = actingAt(
-        [{ does }],
-        {
-          who: "pyranda",
-          facing: way === 0 ? "right" : way === Math.PI ? "left" : "down",
-          nearFull: false,
-        },
-        Infinity,
-        true,
-      )!;
-      // (Its arms aside: bending one takes a real texture.)
-      const { lean, sink, tail: lifts } = acting;
-      const { up: turned } = tail({ lean, sink, tail: lifts });
-      expect(turned, does).toBeGreaterThan(-1e-6);
-    }
+    // (Every gesture against the soles: on-ground.test.ts.)
   });
 });
 

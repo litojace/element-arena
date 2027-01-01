@@ -145,15 +145,22 @@ def at_its_foot(name, x0, x1, front, seed):
     blades.grass(name, x[keep], np.full(n, front - 1.5) - 3 * r.random(n), np.zeros(n), 9 * r.uniform(0.6, 1.2, n), P.GRASS, seed, 0.6, 2.2, (0.8, 1.0, 1.12, 1.28))
 
 
-# Two logs that are not each other turned round.
-SAWN = dict(cut=0.62, jag=0.09, bits=(("shelf", 0.42, 1.02, 1.0), ("cap", -0.20, 0.72, 0.95), ("cap", -0.11, 0.86, 0.68), ("stub", 0.72, 0.80, 0.9)))
-BROKEN = dict(cut=0.40, jag=0.17, bits=(("stub", -0.28, 0.62, 1.15), ("shelf", 0.02, 1.12, 1.15), ("shelf", 0.52, 0.86, 0.8), ("cap", 0.66, 0.60, 0.8)))
+# Two logs that are not each other turned round. `inked`: whether the pen goes
+# round the log's outline.
+SAWN = dict(cut=0.62, jag=0.09, inked=False, bits=(("shelf", 0.42, 1.02, 1.0), ("cap", -0.20, 0.72, 0.95), ("cap", -0.11, 0.86, 0.68), ("stub", 0.72, 0.80, 0.9)))
+BROKEN = dict(cut=0.40, jag=0.17, inked=True, bits=(("stub", -0.28, 0.62, 1.15), ("shelf", 0.02, 1.12, 1.15), ("shelf", 0.52, 0.86, 0.8), ("cap", 0.66, 0.60, 0.8)))
 
 
 def log(name, foot, make, turned, seed):
     """A log on its footprint (px). `turned`: its open end on the right."""
     import bpy
     before = set(bpy.data.objects)
+
+    def made():
+        """What this log is of so far, never in a set's order: that is another on
+        every run."""
+        return [o for o in bpy.data.objects if o not in before]
+
     x, _, w, h = foot
     a, front, _ = (float(v) for v in place(x + w / 2, foot[1] + h - 1.2))
     # A round thing's lowest seen edge lies this far in front of its middle line.
@@ -161,7 +168,8 @@ def log(name, foot, make, turned, seed):
     half = w / 200 - 0.008
     trunk(name, -half, half, 0.0, seed, make["cut"], make["jag"])
     on_it(name + "-bits", 0.0, 0.0, 1, seed, make["bits"])
-    for o in set(bpy.data.objects) - before:
+    for o in made():
         o.location, o.scale = (a, y, 0), (-1 if turned else 1, 1, 1)
     at_its_foot(name + "-foot", x, x + w, foot[1] + h - 1, seed)
-    return list(set(bpy.data.objects) - before)
+    # The first one gives the joined log its kind; the pen leaves grass alone.
+    return sorted(made(), key=lambda o: o.name.endswith("-foot") == make["inked"])

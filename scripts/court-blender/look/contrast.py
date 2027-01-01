@@ -2,6 +2,8 @@
 
   python contrast.py <folder> <today's folder> <new folder> <court id>
 
+A Spire zone's or a raid's floor goes by its texture's key (arena-floor-spire).
+
 <folder> holds the champions' pictures (champions.spec.ts), the other two the
 court's textures (textures.spec.ts, High). Printed for each floor, over the
 part people fight on:
@@ -45,7 +47,8 @@ def bodies(folder):
 
 
 def floor(folder, court):
-    image = Image.open(os.path.join(folder, f"arena-floor-court-{court}-high.png")).convert("RGB")
+    key = court if court.startswith("arena-floor-") else f"arena-floor-court-{court}"
+    image = Image.open(os.path.join(folder, f"{key}-high.png")).convert("RGB")
     k = image.width / 1600
     x0, x1, y0, y1 = (round(v * k) for v in FIELD)
     ground = lab(np.asarray(image, float)[y0:y1, x0:x1] / 255)
