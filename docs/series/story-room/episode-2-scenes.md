@@ -1008,4 +1008,5 @@ The owner saw that the box's track in the flour is gone from the wide shot after
 - **40, 41, 42b, 43, 44, 47, 49, 50, 51, 53, 55, 63, 64,** every 4th to 16th picture, the track enlarged: one place, one look, both rows of prints, both grooves. Mossloth's leaves, the cake, the chestnuts, Cindrake and the box cover it rightly; in 43 it is seen through the plate's glass; in 63 and 64 the ink lies over it and it darkens with the room.
 - **42b, 43 and 49,** where only the track was set in: no edge to see.
 - **Scene 11: yes too** (`cb2f6d895`). 58 and 59 are black but for the eyes and unchanged. In 60 the track comes up with the light from 160.23, smoothly, with the table; in 60 and 61 it lies under the ink, same place, same look. Nothing else differs.
-- **Open:** the joined film.
+- **The joined film: yes** (`4177f0768`, sha256 `78cd196e…`, 5368 pictures, 178.93 s). Every picture measured: up to 79.77 it is the approved film, from there the seven scenes we passed, in order, none missing or doubled. The seven borders looked at, two pictures on each side. The sound is the approved film's, byte for byte.
+- **Question 12, one place from two sides:** the bakery's door has its knob on the right from outside (105.5) and on the left from inside (147): right. No must is open in episode 2.
