@@ -14,7 +14,9 @@ import type { SkinLook } from "../../apps/client/src/creature-design";
 import { stageLift } from "../../apps/client/src/fighter-art";
 import { STAGE_FLOOR_Y } from "../../apps/client/src/ground";
 import {
+  roundAll,
   sceneBoxOf,
+  type SceneBox,
   type StageBox,
 } from "../../apps/client/src/shop-stage/held-box";
 import { SIGNATURE_VICTORIES } from "../../apps/client/src/skins/signature/index";
@@ -33,8 +35,10 @@ const PLAYED = 3.5;
 const STEP = 1 / 30;
 /** The air the measured crops hold round the ink (art units). */
 const CROP_MARGIN = 2;
-/** Any moment: what turns on the game's clock turns many times in a move. */
-const STARTS = 5000;
+/** When a stage's clock starts the move (ms): at once, and again each time it
+ *  plays on. What keeps the clock's time (a hover's bob, 3.3 s long) is
+ *  elsewhere each time; these three spread over it evenly. */
+const STARTS = [0, 4400, 8800];
 
 export const CHAMPIONS = Object.keys(CHARACTERS) as CharacterId[];
 /** What a fighter plays: its own two moves, and one for each victory that
@@ -102,13 +106,16 @@ function shownBox(
   return box;
 }
 
-function measureFighter(
+/** One play of `move`, begun at `start` on the stage's clock. */
+function played(
   champion: CharacterId,
   look: SkinLook | null,
   move: string,
-): FighterRow {
+  start: number,
+): SceneBox {
   const { rig } = posedRig(champion, rigAssets(champion, look)),
     y = -stageLift(champion, STAGE_FLOOR_Y) / 2,
+    own = move === "entrance" || move === "victory",
     frames: StageBox[] = [];
   for (let t = 0; t < PLAYED; t += STEP) {
     rig.render(
@@ -119,22 +126,32 @@ function measureFighter(
         dash: false,
         jump: false,
         skin: look,
-        look:
-          move === "entrance" || move === "victory" ? {} : { victory: move },
+        look: own ? {} : { victory: move },
         ambient: true,
         greet: move === "entrance",
         victory: move !== "entrance",
       },
       0,
       y,
-      STARTS + t * 1000,
+      start + t * 1000,
     );
     frames.push(shownBox(rig as never, champion, look));
   }
-  const box = sceneBoxOf(frames, STEP),
+  return sceneBoxOf(frames, STEP);
+}
+
+function measureFighter(
+  champion: CharacterId,
+  look: SkinLook | null,
+  move: string,
+): FighterRow {
+  const plays = STARTS.map((start) => played(champion, look, move, start)),
     sides = ({ left, right, up, down }: StageBox) =>
       [left, right, up, down].map(Math.ceil);
-  return [...sides(box), ...sides(box.held)] as unknown as FighterRow;
+  return [
+    ...sides(roundAll(plays)),
+    ...sides(roundAll(plays.map(({ held }) => held))),
+  ] as unknown as FighterRow;
 }
 
 /** A champion's rows of the table (animation/fighter-boxes.data.ts): a skin's

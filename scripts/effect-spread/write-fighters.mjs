@@ -1,7 +1,7 @@
 /**
  * Measures the room every look of every champion takes through its entrance
  * and its victory (fighter.ts), and writes the table the Shop's camera reads
- * (apps/client/src/animation/fighter-boxes.data.ts). About a minute:
+ * (apps/client/src/animation/fighter-boxes.data.ts). About two minutes:
  *
  *   node scripts/effect-spread/write-fighters.mjs
  *
