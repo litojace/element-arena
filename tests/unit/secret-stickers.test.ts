@@ -162,12 +162,23 @@ describe("whose chapters they are", () => {
     await signIn(null);
   });
 
-  it("knows nothing when the story can't be read", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    app.accountsUI.api.mockRejectedValueOnce(new Error("offline"));
-    await signIn("cy");
-    expect(chapterFinished("finale")).toBe(false);
-    await signIn(null);
+  it("knows nothing while the story can't be read, and asks again", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      app.accountsUI.api
+        .mockRejectedValueOnce(new Error("offline"))
+        .mockResolvedValueOnce(stateWith("finale", true));
+      const asked = signIn("cy");
+      await vi.advanceTimersByTimeAsync(4_900);
+      expect(chapterFinished("finale")).toBe(false);
+      await vi.advanceTimersByTimeAsync(200);
+      await asked;
+      expect(chapterFinished("finale")).toBe(true);
+      await signIn(null);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
