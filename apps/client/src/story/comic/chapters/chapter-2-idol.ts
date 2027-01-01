@@ -48,7 +48,8 @@ const wave = (x: number, size: number) =>
  * is there when the water falls.
  */
 const SPLASH = splashAt(
-  { x: TIDELOTL_AT.x, bottom: TIDELOTL_AT.bottom + 1, size: 1.2 },
+  // (Its foam lies before his feet, over his shadow.)
+  { x: TIDELOTL_AT.x, bottom: TIDELOTL_AT.bottom - 3, size: 1.2 },
   560,
   { front: true, wash: DUSK },
 );
