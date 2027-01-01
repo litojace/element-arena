@@ -85,7 +85,7 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    from the oven's blast on; its look approved 2:40 AM PT): 36, 37, 39 to 41,
    42b, 43, 44, 47, 49 to 51, 53, 55, 58 to 61, 63 and 64 filmed anew, all else
    the same to the picture (`episode-2-traces.md`). Shown whole; 6 to 12 are locked anew on the owner's yes to the film, picture
-   and sound (1 January). It is the vault's `film/ep2-film.mp4`. About
+   and sound (1 January). It is the vault's `film/do-not-open-ep02-the-wrong-door.mp4`. About
    2.5 hours, two rounds of the look (A, B). In 42b, 43 and 49 the approved
    pictures stay, with only the track's place from the new take: they had been
    filmed by older code than their scenes' locks name.
@@ -168,7 +168,7 @@ The rules, and where the engine keeps them (paths under
 | On a floor seen from above the far foot is the higher | `engine/feet-apart.ts`, `film/check-feet.mts` (not by itself) |
 
 All twelve scenes are locked (1 January 2027; 1, 2 and 5 at 1:27 AM PT, 1 with
-today's ears). The film is joined from them: `film/ep2-film.mp4` in the vault.
+today's ears). The film is joined from them: `film/do-not-open-ep02-the-wrong-door.mp4` in the vault.
 Its sound comes from `sound/with-library.mts`, which has the approved music;
 `render-sound.mts` alone makes the old draft's.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many

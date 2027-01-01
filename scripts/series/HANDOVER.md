@@ -144,6 +144,19 @@ engine. Episode 2 is the first made so: steps, tools, log and the actions
 there are in [docs/series/episode-2-scenes.md](../../docs/series/episode-2-scenes.md);
 locks in `scene-locks.ts`.
 
+## The name of an episode's final film (the owner, 1 January 2027)
+
+Every episode's final film, the one the owner approved and downloads, is named
+the same way: `do-not-open-epNN-<title>.mp4`, the number with two digits, the
+title in small letters with hyphens:
+
+- `do-not-open-ep01-the-box.mp4`
+- `do-not-open-ep02-the-wrong-door.mp4`
+- `do-not-open-ep03-stuck-on-you.mp4`
+
+Only the approved film has this name. What is still to be looked at ends in
+`-draft`, and a renamed film keeps its bytes, so its sha256 stays.
+
 ## What episode 2 taught (for episodes 3 and 4 on)
 
 Episode 2 is approved whole, picture and sound (the owner, 1 January 2027).
