@@ -34,6 +34,7 @@ import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
 import { plazaNotes } from "./handlers/plaza-notes.js";
+import { plazaSeats } from "./handlers/plaza-seats.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
@@ -653,6 +654,11 @@ export function createArenaServer(
   const chatModes = new Map<string, ChatMode>();
   /** Each online account's friends (id → name), for friends' messages. */
   const chatFriends = new Map<string, Map<string, string>>();
+  const seats = plazaSeats({ io, plaza, parties, chatFriends });
+  plaza.onVisit = (id) => {
+    const party = parties.of(id);
+    if (party) emitParty(party);
+  };
   /**
    * Quick Match (matchmaking.ts): who is searching, and how each searching
    * socket is told it was paired (set by that socket's connection).
@@ -1034,9 +1040,10 @@ export function createArenaServer(
     });
   };
   const emitParty = (party: Party, ended = false) => {
+    if (!ended) seats.gather(party);
     for (const member of party.members)
       for (const s of accountSockets(member.id))
-        s.emit("party", ended ? null : partyView(party, parties));
+        s.emit("party", ended ? null : partyView(party, parties, plaza));
     // Invitations nobody can take any more (the party filled up or ended):
     // their notices go away instead of failing on Join.
     for (const gone of parties.takeWithdrawn())
@@ -3089,6 +3096,8 @@ export function createArenaServer(
       playOfDay,
       portraitChoice,
       chat,
+      parties,
+      seats,
       accounts,
       notes,
     });

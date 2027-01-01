@@ -1,13 +1,22 @@
 import type { Parties, Party } from "./party.js";
+import type { PlazaWorld } from "./plaza.js";
 
 // Each member stands on the others' Lobby stage in their saved look: the
 // skin worn on the champion they picked, and their raid look (aura...).
-export const partyView = (party: Party, parties: Parties) => ({
+export const partyView = (
+  party: Party,
+  parties: Parties,
+  plaza: Pick<PlazaWorld, "hosts">,
+) => ({
   code: party.code,
   leader: party.leader,
   members: party.members.map((m) => {
     const saved = parties.appearanceOf(m.id);
-    const away = parties.isAway(m.id) ? { away: true } : {};
+    const now = {
+      ...(parties.isAway(m.id) ? { away: true } : {}),
+      // At the Plaza: the others' bars show who is there with them.
+      ...(plaza.hosts(m.id) ? { plaza: true } : {}),
+    };
     return saved
       ? {
           ...m,
@@ -17,9 +26,9 @@ export const partyView = (party: Party, parties: Parties) => ({
           ...(saved.den ? { den: saved.den } : {}),
           // The pet they take along stands beside them (docs/pets.md).
           ...(saved.pet ? { pet: saved.pet } : {}),
-          ...away,
+          ...now,
         }
-      : { ...m, ...away };
+      : { ...m, ...now };
   }),
   // The room the party plays in (the leader's), and who was invited.
   room: party.room ?? null,

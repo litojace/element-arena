@@ -75,19 +75,45 @@ export function notesWon(
   return KEEPER_NOTES.filter((n) => done.has(n.chapter)).map((n) => n.id);
 }
 
+/** Who hears the notes you play: your party (without one, only you), or
+ * everyone near. You choose on the keys; the server sends the sound. */
+export const NOTE_AUDIENCES = ["party", "plaza"] as const;
+export type NoteAudience = (typeof NOTE_AUDIENCES)[number];
+/** An app from before the choice names none: everyone near, as it was. */
+export const noteAudience = (v: unknown): NoteAudience =>
+  v === "party" ? "party" : "plaza";
+
+/** One player's notes: this long between two, and at most `most` in `within`. */
+export interface NotePaceRule {
+  gapMs: number;
+  most: number;
+  withinMs: number;
+}
+/**
+ * For everyone near, slow: nobody there asked for a concert. For your party,
+ * as fast as two thumbs play a tune: no gap (the two notes of a chord arrive
+ * together), and the most that real tunes and a shaky phone network ask for
+ * (docs/keeper-notes.md, "How fast"; tests/unit/note-pace.test.ts plays them).
+ */
+export const NOTE_PACE: Record<NoteAudience, NotePaceRule> = {
+  plaza: { gapMs: 300, most: 8, withinMs: 8000 },
+  party: { gapMs: 0, most: 40, withinMs: 3000 },
+};
+
 export const NOTE_RULES = {
   /** How near the fountain you play (px from its middle; y counts 1.3). */
   reach: 240,
-  /** One player: this long between two notes, and at most `most` in `within`. */
-  gapMs: 300,
-  most: 8,
-  withinMs: 8000,
   /** A note rings on at the fountain this long, waiting for the others. */
   ringMs: 20_000,
   /** How many notes ringing at once the fountain answers. */
   answers: [3, 5, 8],
   /** After the whole scale, how long until notes ring on again: its show. */
   restMs: 18_000,
+  /** The fountain lets a party finish its tune: it answers once they have
+   * played nothing for this long. */
+  tuneEndsMs: 2000,
+  /** Those who only see a party's tune get one of its notes this often. */
+  seenEveryMs: 330,
 } as const;
 export type NoteAnswer = (typeof NOTE_RULES.answers)[number];
 
@@ -95,11 +121,18 @@ export const nearFountain = (p: { x: number; y: number }) =>
   Math.hypot(p.x - PLAZA_FOUNTAIN.x, (p.y - PLAZA_FOUNTAIN.y) * 1.3) <
   NOTE_RULES.reach;
 
-/** What the server tells everyone in the Plaza about one note (`plaza-note`). */
+/**
+ * What the server tells those in the Plaza about one note: who should hear it
+ * gets `plaza-note`, everybody else `plaza-note-seen`, which an app shows
+ * without a sound (one from before the choice doesn't know it).
+ */
 export interface PlazaNoteHeard {
   /** Who sounded it (their walker id). */
   by: number;
   note: KeeperNoteId;
+  /** Played for a party: the Plaza's song steps back for those who hear it,
+   * and the fountain's answer waits for the tune to end. */
+  party?: true;
   /** The notes ringing at the fountain now, and for how long still (ms). */
   ringing: [KeeperNoteId, number][];
   /** The fountain answers: how many notes woke it, and whose they were
