@@ -5,7 +5,7 @@ import math
 from kit import TAU, Shape
 
 from . import palette as P
-from .town import insulator
+from .town import hoop, insulator
 
 
 def torus(s, r, thick, z, at=(0, 0), n=34, round=10):  # noqa: A002
@@ -51,9 +51,8 @@ def barrier(s, x0, x1, y, z, k=1.0, step=0.75, core=False):
 
 
 def wheel(s, x, y, z, r, material=None):
-    """Its rim's ends run past each other so that no seam shows."""
     s.use(material or P.iron())
-    s.tube([(x + r * math.cos(a), y, z + r * math.sin(a)) for a in [i * TAU / 18 for i in range(-1, 20)]], r * 0.16, 7)
+    hoop(s, lambda a: (x + r * math.cos(a), y, z + r * math.sin(a)), r * 0.16, 18, 7)
     for i in range(3):
         a = i * TAU / 6 + 0.3
         s.tube([(x - r * math.cos(a), y, z - r * math.sin(a)), (x + r * math.cos(a), y, z + r * math.sin(a))], r * 0.09, 5)

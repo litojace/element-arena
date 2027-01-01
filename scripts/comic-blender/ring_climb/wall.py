@@ -22,7 +22,7 @@ def terrace(s, start, step, low, high):
     clear = (HALF + 0.02) * METER
     spans = ((-REACH, -clear), (clear, REACH))
     _, y, z0 = at(0, low, step * GOING, start)
-    z1 = high * METER
+    y, z1 = y + 0.012, high * METER                          # a little behind the stair's cheek: no two faces share a plane
     plating.plates(s, spans, y, z0, z1)
     plating.edge(s, spans, y, z1)
     for m in LAMPS:                                          # out

@@ -6,7 +6,7 @@ import trailkit  # noqa: F401
 import houses
 import kit
 from coilworks import palette as P
-from coilworks.town import insulator
+from coilworks.town import hoop, insulator
 from houses import Make, Size
 from kinds import THING
 from kit import Shape, hue
@@ -19,19 +19,19 @@ SIZE = Size(1.90, 1.0, 1.02, 0.52, vault=True)
 DRUMS, DRUM_UP, DRUM = (-0.61, -0.15, 0.30), 0.44, 0.185
 DOOR = 0.70
 WASH = ("#5f8ae0", "#efbf45", "#f1ede4", "#d9594c", "#5f8ae0")
-CIRCLE = [math.tau * i / 40 for i in range(41)]
+CIRCLE = [math.tau * i / 40 for i in range(40)]
 
 
 def drum(s, x, front, lit, seed):
     """Its steel ring, the washing heaped wet at its foot, the glass's gleam."""
-    ring = lambda r, y: [(x + r * math.cos(a), y, DRUM_UP + r * math.sin(a)) for a in CIRCLE]
-    s.use(P.steel(1)).tube(ring(DRUM * 1.10, front - 0.045), 0.030, 10)
-    s.use(P.steel(2)).tube(ring(DRUM * 0.97, front - 0.055), 0.010, 6)
+    ring = lambda r, y: lambda a: (x + r * math.cos(a), y, DRUM_UP + r * math.sin(a))
+    hoop(s.use(P.steel(1)), ring(DRUM * 1.10, front - 0.045), 0.030, 40, 10)
+    hoop(s.use(P.steel(2)), ring(DRUM * 0.97, front - 0.055), 0.010, 40, 6)
     for i in range(8):
         a = math.tau * (i + 0.5) / 8
         s.use(P.copper()).ball((x + DRUM * 1.10 * math.cos(a), front - 0.076, DRUM_UP + DRUM * 1.10 * math.sin(a)), 0.012, (1, 0.6, 1), 1)
     back = P.lit("#ffb65a", 0.60) if lit else hue("#1f2750", second="#2c3666", rough=0.2, worn=0, vary=0)
-    s.use(back).slab([(p[0], p[2]) for p in ring(DRUM, 0)[:-1]], front - 0.030, front - 0.018)
+    s.use(back).slab([(x + DRUM * math.cos(a), DRUM_UP + DRUM * math.sin(a)) for a in CIRCLE], front - 0.030, front - 0.018)
     for k in range(11):
         a = math.pi * (1.10 + 0.80 * (k % 6) / 5)
         r = DRUM * (0.70 if k < 6 else 0.42)
@@ -42,8 +42,8 @@ def drum(s, x, front, lit, seed):
 def vent(s, front):
     """The big round louver the steam goes out by, over the awning."""
     up, r = SIZE.wall + 0.20, 0.17
-    s.use(P.copper()).tube([(r * math.cos(a), front - 0.02, up + r * math.sin(a)) for a in CIRCLE], 0.022, 10)
-    s.use(P.steel(2)).slab([(r * math.cos(a), up + r * math.sin(a)) for a in CIRCLE[:-1]], front - 0.012, front + 0.004)
+    hoop(s.use(P.copper()), lambda a: (r * math.cos(a), front - 0.02, up + r * math.sin(a)), 0.022, 40, 10)
+    s.use(P.steel(2)).slab([(r * math.cos(a), up + r * math.sin(a)) for a in CIRCLE], front - 0.012, front + 0.004)
     s.use(P.steel(1))
     for i in range(5):
         z = (i - 2) * 0.062
