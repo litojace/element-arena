@@ -261,12 +261,12 @@ const SOUP: ComicPanel = {
       facing: "left",
       mood: "happy",
       sways: { at: 300, every: POT_SINGS.every * 2, by: 3 },
-      // (Its hind foot clear of Skip, its nose at the pot.)
-      spot: { x: 55.5, bottom: 8, height: 43 },
+      // (Its hind foot clear of Skip, its nose clear of the flames.)
+      spot: { x: 57.5, bottom: 8, height: 43 },
     },
   ],
   sounds: steps("toot", POT_SINGS.first, POT_SINGS.every, {
-    x: 40,
+    x: 31,
     bottom: 60,
     across: 6,
   }),

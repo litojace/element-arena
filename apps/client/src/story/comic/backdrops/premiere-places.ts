@@ -18,7 +18,7 @@ export const SEA_EDGE = { x: 50, bottom: (100 * (900 - 715)) / 900 };
 /** The pot lets out a puff on each note, each higher than the last. */
 export const POT_SINGS = { first: 900, every: 430 };
 /** The middle of its mouth, and its steam at its fullest, in the frame. */
-const MOUTH = { x: 1507, y: 478 };
+const MOUTH = { x: 1337, y: 478 };
 const STEAM = { w: 240, h: 400, of: [0.55, 0.7, 0.85, 1] };
 /** How long a puff rises, and how long it takes to come and to go, ms. */
 const RISES = 820,
@@ -60,7 +60,7 @@ export const PREMIERE_PLACES_BACKDROPS = {
         { picture: "soup-hearth" },
         {
           picture: "soup-hearth-fire",
-          box: { x: 1270, y: 560, w: 480, h: 240 },
+          box: { x: 1100, y: 560, w: 480, h: 240 },
           motion: "burn",
         },
         ...puffs(),

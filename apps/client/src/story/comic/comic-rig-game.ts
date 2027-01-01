@@ -159,8 +159,7 @@ function followShade(
   { x, y }: { x: number; y: number },
   up: number,
 ) {
-  const far = f.size === 1 ? "" : ` scale(${f.size.toFixed(3)})`;
-  shade.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${far}`;
+  shade.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${farther(f.size)}`;
   // None once it goes into the ground.
   leaveShade(shade, up, f.ground === undefined ? f.alpha : 0);
 }

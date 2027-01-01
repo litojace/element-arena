@@ -28,6 +28,7 @@ CAST = (1000, 2540)
 GATE = (2010, 2330)  # its two posts, across
 WALL = 11.2          # how far away
 OAK = (1010, 15.2)
+HUNG = 0.26          # it hangs before the wall: it opens past its end
 GATE_X = float(PANEL.spot(sum(GATE) / 2, WALL)[0])
 
 
@@ -53,8 +54,8 @@ def wall_line(p, u0, u1, n):
 
 
 def build_up(p, ajar):
-    """The wall, and the gate its leaf turned `ajar` radians on its left post,
-    away from us."""
+    """The wall, and the gate its leaf turned `ajar` radians on its left post:
+    away from us, or toward us under nothing."""
     for i, (u0, u1, n) in enumerate(((-250, GATE[0], 20), (GATE[1], 3850, 15))):
         kit.stand(things.wall(f"gate-wall-{i}", wall_line(p, u0, u1, n), 0.42, size=0.15, seed=i + 3), (0, 0, 0), index=THING)
     a, b = p.at(GATE[0], WALL), p.at(GATE[1], WALL)
@@ -62,7 +63,7 @@ def build_up(p, ajar):
 
     def hang(part, turned):
         """Half of the gate's width from its left post, which it turns on."""
-        x, y = a[0] + 0.02 * math.cos(shut), a[1] + 0.02 * math.sin(shut)
+        x, y = a[0] + 0.02 * math.cos(shut), a[1] - HUNG + 0.02 * math.sin(shut)
         half, way = wide / 2, shut + turned
         kit.stand(part, (x + half * math.cos(way), y + half * math.sin(way), (a[2] + b[2]) / 2), 1.0, way, THING)
 
@@ -70,7 +71,8 @@ def build_up(p, ajar):
     hang(things.field_gate(wide, posts=False), ajar)
 
 
-def plant(p):
+def plant(p, ajar):
+    """What grows and lies there; no rock where the open gate went."""
     r = p.r
     p.stand(things.oak, 4, *OAK, 0.86, 0.6)
     pines = ((160, 17.0, 1.1), (430, 20.0, 1.15), (3230, 18.0, 1.1), (3480, 15.5, 1.15))
@@ -79,8 +81,10 @@ def plant(p):
     small_woods(p, [(OAK[0], 300)] + [(u, pine_half(PANEL, a, k)) for u, a, k in pines], CAST)
     for i, (u, away, k) in enumerate(((1480, 12.6, 0.7), (2620, 12.4, 0.8), (3010, 12.8, 0.9), (620, 12.3, 0.9), (1720, 27, 1.4), (2200, 33, 1.7))):
         p.stand(props.bush, i % 3 + 1, u, away, k, i * 1.4)
-    for i, (u, away, k) in enumerate(((1905, 10.7, 0.34), (2450, 10.6, 0.40), (1180, 10.5, 0.46), (2890, 5.2, 0.34), (600, 5.3, 0.36))):
-        p.stand(props.rock, i % 5 + 1, u, away, k, i * 0.8)
+    rocks = ((1905, 10.7, 0.34), (2450, 10.6, 0.40), (1180, 10.5, 0.46), (2890, 5.2, 0.34), (600, 5.3, 0.36))
+    for i, (u, away, k) in enumerate(rocks):
+        if i or not ajar:
+            p.stand(props.rock, i % 5 + 1, u, away, k, i * 0.8)
     for i in range(230):  # flowers in drifts
         if i % 9 == 0:
             cu, ca = float(r.uniform(0, 3600)), float(r.choice((r.uniform(4.9, 5.4), r.uniform(9.6, 10.9), r.uniform(12, 17))))
@@ -103,7 +107,7 @@ def build(camera, look_only=False, ajar=0.0):
     sow(camera, GROUND, count=120_000 if look_only else 420_000, placed=PANEL)
     pebbles(p, grit())
     build_up(p, ajar)
-    plant(p)
+    plant(p, ajar)
     model.sun()
     model.sky()
     return camera

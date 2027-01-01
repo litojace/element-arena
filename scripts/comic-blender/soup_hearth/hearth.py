@@ -8,7 +8,7 @@ from kit import TAU, Shape, hue, timber
 
 from .views import WALL, across
 
-MIDDLE = across(1510)
+MIDDLE = across(1340)
 HALF, BODY, DEEP = 0.80, 1.28, 0.34  # the opening's half, the stone's half, how far it stands out
 SPRING, RISE = 0.66, 0.42            # where the arch begins and how high it goes
 MANTEL = 1.36

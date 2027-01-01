@@ -53,7 +53,7 @@ def wall():
     for a, b in zip(xs, xs[1:]):
         s.slab([(w + a, head(a)), (w + b, head(b)), (w + b, top), (w + a, top)], WALL, WALL + 0.25)
     # where the plaster has come off, the stones show
-    for cx, cz, wide, tall in ((across(700), 1.35, 0.75, 0.45), (across(880), 0.38, 0.5, 0.3), (across(2760), 0.55, 0.6, 0.34), (across(3060), 1.45, 0.8, 0.42), (across(1990), 1.62, 0.34, 0.2)):
+    for cx, cz, wide, tall in ((across(530), 1.35, 0.75, 0.45), (across(710), 0.38, 0.5, 0.3), (across(2760), 0.55, 0.6, 0.34), (across(3060), 1.45, 0.8, 0.42), (across(1990), 1.62, 0.34, 0.2)):
         z, row = cz - tall, 0
         while z < cz + tall:
             half = wide * math.sqrt(max(0.0, 1 - ((z + 0.06 - cz) / tall) ** 2)) * s.rnd.uniform(0.75, 1.0)
@@ -117,7 +117,7 @@ def shelves():
         jar(s, (MIDDLE + u, FRONT - 0.02, beam), 0.20 + 0.03 * (k % 3), 0.085, k)
     for u, k in ((0.68, 2), (1.04, 3)):  # low: the film's line is read above them
         bowls(s, (MIDDLE + u, FRONT - 0.02, beam), 1, k)
-    for x, z in ((across(760), 1.02), (across(480), 1.38), (across(2950), 1.18), (across(3300), 0.92)):
+    for x, z in ((across(590), 1.02), (across(310), 1.38), (across(2950), 1.18), (across(3300), 0.92)):
         shelf(s, x, z, 0.95)
         for j, u in enumerate((-0.34, -0.10, 0.14, 0.35)):
             if j % 2:
@@ -130,10 +130,10 @@ def shelves():
 def beams():
     """The ceiling's, toward us, and what hangs from a pole along the wall."""
     s = Shape("beams", 3)
-    for u in (560, 1120, 2030, 2720, 3260):
+    for u in (390, 950, 2030, 2720, 3260):
         s.use(oak(u % 3)).box((across(u), WALL - 1.2, 1.99), (0.19, 2.6, 0.19), 0.02)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
-    for i, (u, kind) in enumerate(((2655, "onions"), (2780, "herbs"), (3050, "garlic"), (850, "garlic"), (1000, "herbs"), (330, "onions"))):
+    for i, (u, kind) in enumerate(((2655, "onions"), (2780, "herbs"), (3050, "garlic"), (680, "garlic"), (830, "herbs"), (160, "onions"))):
         bunch(across(u, WALL - 0.16), kind, i)
 
 
