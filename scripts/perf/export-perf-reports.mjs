@@ -131,6 +131,7 @@ export const KEEP = {
     "near",
     "workSlow",
     "reducedMotion",
+    "skillLight",
     "sessionMatch",
   ],
   "arena-disconnect": [

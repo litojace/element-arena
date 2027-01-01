@@ -45,8 +45,6 @@ export interface PoseOrder {
   silhouette?: boolean;
   /** Its yuzu has a stripe burned across it (ComicActor.singed). */
   singed?: boolean;
-  /** Without its skin's effects (ComicActor.noEffects). */
-  noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
@@ -129,7 +127,6 @@ export const poseKey = (p: PoseOrder) =>
     p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
     p.singed ? "singed" : "",
-    p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
@@ -312,11 +309,11 @@ export function poseFor(
     gaze,
     easesFace: true,
     asleep,
-    // No skin ring on the painted road: at the fight's perspective it sat
-    // too wide on the ground (owner, 18 Dec).
-    skinGround: false,
-    noEffects: order.silhouette || order.noEffects,
-    noSparks,
+    // No aura of its skin's, at its feet or round it: drawn for a fight's
+    // ground, it lay wrong on a painted one (owner, 31 Dec).
+    wornOnly: true,
+    noEffects: order.silhouette,
+    noSparks: noSparks || !!order.skin,
     softPuffs: true,
   };
 }
@@ -359,7 +356,7 @@ export function holdStill(
         crest: order.crest,
         arms: order.arms,
         bears: order.bears ? 1 : undefined,
-        noSparks: !order.skin,
+        noSparks: true,
       },
       x,
       y,

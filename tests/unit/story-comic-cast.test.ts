@@ -330,7 +330,13 @@ describe("a champion with nothing in its hands", () => {
     const hidden = new Set<object>();
     /** Whatever Phaser object the rig asks for: it takes every call. */
     const thing = (key = ""): any => {
-      const own: Record<string, unknown> = { x: 0, y: 0, rotation: 0 };
+      const own: Record<string, unknown> = {
+        x: 0,
+        y: 0,
+        rotation: 0,
+        flipX: false,
+        frame: { source: { resolution: 1 } },
+      };
       const it: any = new Proxy(own, {
         get: (o, name: string) =>
           name in o

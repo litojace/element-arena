@@ -137,7 +137,6 @@ describe("a beaten champion's face", () => {
         angle: Math.PI / 2,
         facing: "down",
         groundY: 0,
-        noGround: true,
         chinDown,
       } as any as FxContext;
       // A tailored costume (Sunbara's Hồn Việt) has no collar light: judged in
