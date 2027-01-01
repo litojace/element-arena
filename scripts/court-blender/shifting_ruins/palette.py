@@ -38,6 +38,12 @@ def coat(tone, **how):
     return hue(tone, **{"rough": 0.4, "mottle": 0.05, "grain": 18, "bump": 0.06, "worn": 0.4, "vary": 0, **how})
 
 
+def facing(tone=CREAM, **how):
+    """A pale mark on a side that faces us: the sun from above hardly reaches
+    it, so a little light of its own keeps it cream, not tan."""
+    return coat(tone, **{"glow": 0.30, **how})
+
+
 def maple(tone=MAPLE, dark=MAPLE_DARK, **how):
     return timber(tone, dark, **{"rough": 0.55, "vary": 0, "bump": 0.15, "mottle": 0.06, **how})
 
@@ -54,4 +60,4 @@ def on_wall(tone, second=None, glow=0.30, **how):
 
 def white_wood(**how):
     """The room's white joinery: shelf, windows, rails."""
-    return coat("#e9e0d0", **{"second": "#dfd4c2", "mottle": 0.03, "glow": 0.18, **how})
+    return coat("#e9e0d0", **{"second": "#dfd4c2", "mottle": 0.03, "glow": 0.25, **how})

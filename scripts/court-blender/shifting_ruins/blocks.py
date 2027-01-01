@@ -54,7 +54,7 @@ def _marked(t, x0, x1, y0, y1, up0, up1, paint, mark):
     t.use(P.maple()).box(x0, x1, y0, y1, up0, up1, 0.022)
     t.use(P.paint(paint)).box(x0 + edge, x1 - edge, y1 - 1, y1 + 0.5, up0 + edge * 0.76, up1 - edge * 0.76, 0.006)
     mid = (x0 + x1) / 2
-    t.use(P.coat(P.CREAM)).front(mark, mid, y1 + 0.9, (up0 + up1) / 2, wide * 0.24, 1.0)
+    t.use(P.facing()).front(mark, mid, y1 + 0.9, (up0 + up1) / 2, wide * 0.24, 1.0)
     t.use(P.paint(paint)).box(x0 + edge, x1 - edge, y0 + edge * 0.65, y1 - edge * 0.65, up1 - 1, up1 + 0.45, 0.006)
     t.use(P.coat(P.CREAM)).top(f.put(mark, mid, (y0 + y1) / 2, wide * 0.24), up1 + 0.3, 0.6, 0)
 
@@ -63,9 +63,9 @@ def _brick(t, x0, x1, y0, y1, up0, up1, paint):
     """Two cubes long, painted whole, a cream line and pegs along its face."""
     t.use(P.paint(paint)).box(x0, x1, y0, y1, up0, up1, 0.03)
     mid = (up0 + up1) / 2
-    t.use(P.coat(P.CREAM)).box(x0 + 5, x1 - 5, y1 - 1, y1 + 0.35, mid - 1.1, mid + 1.1, 0.004)
+    t.use(P.facing()).box(x0 + 5, x1 - 5, y1 - 1, y1 + 0.35, mid - 1.1, mid + 1.1, 0.004)
     for k in range(3):
-        t.use(P.coat(P.CREAM)).disc(x0 + (x1 - x0) * (k + 1) / 4, y1 + 0.8, mid, 3.4, 1.2, 20)
+        t.use(P.facing()).disc(x0 + (x1 - x0) * (k + 1) / 4, y1 + 0.8, mid, 3.4, 1.2, 20)
         t.use(P.paint(paint, True)).disc(x0 + (x1 - x0) * (k + 1) / 4, y1 + 1.0, mid, 1.6, 1.0, 14)
 
 
@@ -86,13 +86,13 @@ def _arch(t, x0, x1, y0, y1, up0, up1, paint):
     right = [(wide / 2, tall), (wide / 2, r * 0.76), *[(u, v) for u, v in hole[::-1][9:]], (wide - 0.4, 0), (wide - 0.4, tall)]
     for half in (left, right):
         _cut(t, half, x0, y0, y1, up0, paint)
-    t.use(P.coat(P.CREAM)).rod([(x0 + u, y1 + 0.2, up0 + v) for u, v in ((wide / 2 + (r + 3.4) * np.cos(v), (r + 3.4) * 0.76 * np.sin(v)) for v in np.linspace(np.pi - 0.14, 0.14, 18))], 1.0, 8)
+    t.use(P.facing()).rod([(x0 + u, y1 + 0.2, up0 + v) for u, v in ((wide / 2 + (r + 3.4) * np.cos(v), (r + 3.4) * 0.76 * np.sin(v)) for v in np.linspace(np.pi - 0.14, 0.14, 18))], 1.0, 8)
 
 
 def _roof(t, x0, x1, y0, y1, up0, up1, paint):
     wide, tall = x1 - x0, up1 - up0
     _cut(t, [(0.5, 0), (wide - 0.5, 0), (wide - 0.5, 2.5), (wide / 2 + 2, tall), (wide / 2 - 2, tall), (0.5, 2.5)], x0, y0, y1, up0, paint)
-    t.use(P.coat(P.CREAM)).disc(x0 + wide / 2, y1 + 0.6, up0 + tall * 0.42, 5.2, 1.2)
+    t.use(P.facing()).disc(x0 + wide / 2, y1 + 0.6, up0 + tall * 0.42, 5.2, 1.2)
     t.use(P.paint(paint, True)).disc(x0 + wide / 2, y1 + 0.9, up0 + tall * 0.42, 3.4, 1.2)
 
 

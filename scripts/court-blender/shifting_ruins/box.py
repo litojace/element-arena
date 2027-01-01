@@ -15,10 +15,10 @@ LID, RAIL, POST = 12.0, 8.0, 9.0
 def _rosette(t, x, y, up, r):
     """A star on a cream plate in a gold ring, facing us."""
     t.use(P.brass()).disc(x, y, up, r, 2.0, 44)
-    t.use(P.coat("#fbf0d8")).disc(x, y + 0.5, up, r * 0.87, 2.0, 44)
+    t.use(P.facing("#fbf0d8")).disc(x, y + 0.5, up, r * 0.87, 2.0, 44)
     t.use(P.paint(P.CORAL)).disc(x, y + 0.7, up, r * 0.78, 2.0, 44)
-    t.use(P.coat("#fbf0d8")).disc(x, y + 0.9, up, r * 0.71, 2.0, 44)
-    t.use(P.paint(P.BUTTER)).front("star", x, y + 1.9, up - 0.3, r * 0.60, 2.2)
+    t.use(P.facing("#fbf0d8")).disc(x, y + 0.9, up, r * 0.71, 2.0, 44)
+    t.use(P.paint(P.BUTTER, glow=0.25)).front("star", x, y + 1.9, up - 0.3, r * 0.60, 2.2)
 
 
 def _flat_rosette(t, x, y, up, r):
@@ -42,7 +42,7 @@ def chest(name, foot):
         # Brass corners at the foot.
         t.use(P.brass()).box(a - 0.3, a + POST + 0.3, near - 7, near + 0.2, 0, 6.2, 0.016)
     # Dots on the paint, in even rows about its middle.
-    t.use(P.coat("#f6cdb9"))
+    t.use(P.facing("#f6cdb9", glow=0.20))
     for row, up in enumerate((16, 26.5, 37, 47.5)):
         for k in range(-4, 5):
             a = mid + (k + (row % 2) / 2) * 11.5
