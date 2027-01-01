@@ -35,7 +35,7 @@ export const SAFE_RING = {
   heldFlame: 12.5,
   /** The gold ring round each brazier of a Bound Wicks. */
   boundWick: 8,
-  /** The copper bezel of the Storm Twins' polarity pad. */
+  /** The line round the Storm Twins' polarity dock. */
   polarityPad: 5,
 } as const;
 /** Where the middle of a line `width` px wide goes, for its outer edge at `edge`. */

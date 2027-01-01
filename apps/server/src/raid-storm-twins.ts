@@ -8,6 +8,10 @@ import {
   type Point,
 } from "./raid-boss-aim.js";
 import {
+  SAFE_RING,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place.js";
+import {
   normalize,
   RULES,
   blankInput,
@@ -659,8 +663,11 @@ export class StormTwinsArena extends RaidArena {
       if (
         r.polarityPad &&
         r.polarityPad.sign !== m.sign &&
-        Math.hypot(p.x - r.polarityPad.x, p.y - r.polarityPad.y) <=
-          S.polarity.padRadius
+        standsInRing(
+          p,
+          r.polarityPad,
+          S.polarity.padRadius + SAFE_RING.polarityPad,
+        )
       )
         cancel.add(p.id);
       for (const n of marks) {

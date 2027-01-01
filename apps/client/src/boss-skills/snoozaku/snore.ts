@@ -6,6 +6,7 @@ import {
   SOMNARA,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
+import { ringLine } from "../../../../../packages/shared/src/raid-safe-place";
 import type { Landing } from "../kit/landings";
 import { easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -100,9 +101,11 @@ function bolt(
     fx.solid.strokePath();
   }
 }
+/** How wide the Quiet Zone's rim is on Low (px). */
+const RIM = 5;
 /**
  * On Low no dark sets the Quiet Zone off, and its pale teal is lost on the
- * pale court: there its water is deeper, inside a deep rim just past its edge.
+ * pale court: there its water is deeper, in a deep rim that ends at its edge.
  */
 function deepenEye(stage: Stage, eye: Round, show: number) {
   if (!stage.low) return;
@@ -111,8 +114,8 @@ function deepenEye(stage: Stage, eye: Round, show: number) {
     stage.fx.floorSolid
       .fillStyle(water, 0.24 * show)
       .fillCircle(eye.x, eye.y, eye.radius)
-      .lineStyle(5, deep, 0.9 * show)
-      .strokeCircle(eye.x, eye.y, eye.radius + 4.5),
+      .lineStyle(RIM, deep, 0.9 * show)
+      .strokeCircle(eye.x, eye.y, eye.radius + ringLine(0, RIM)),
   );
 }
 export function snoreWarning(stage: Stage, w: RaidWarning) {
