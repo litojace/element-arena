@@ -1,5 +1,6 @@
 import {
   doing,
+  faceAs,
   hold,
   swell,
   turned,
@@ -57,14 +58,29 @@ export interface CatLook {
   heading?: Heading;
   /** Its head tipped to a side (radians). */
   tip?: number;
+  /** 0 to 1: a slow blink, at somebody it trusts. */
+  slow?: number;
   /** Reduce motion: its stances without the fidgeting. */
   calm?: boolean;
+  /** Filled as it is drawn: where its open eyes are, for their shine at
+   *  night (`catShine`). */
+  eyes?: EyesSeen;
+}
+/** Eyes as last drawn: the canvas's transform there, where each is, and how
+ *  far they are open (0: none to see). */
+export interface EyesSeen {
+  at: DOMMatrix | null;
+  xs: readonly number[];
+  y: number;
+  open: number;
 }
 
 export function makeCat(K: AnimalKit, B: Brushes) {
   const { memo, blit, shadow, lt, dk, rgba } = K;
   const { bake, ell, dot, soft, within, fur, melt, shut, fillLine } = B;
   const walkerOf = walkers();
+  /** Who wants to know where the eyes of the cat being drawn are. */
+  let eyesSeen: EyesSeen | undefined;
 
   /* ------------------------------------------------- the loaf on the bench */
 
@@ -395,6 +411,26 @@ export function makeCat(K: AnimalKit, B: Brushes) {
       }),
     );
 
+  function note(g: Ctx, xs: readonly number[], y: number, lid: number) {
+    if (!eyesSeen) return;
+    eyesSeen.at = g.getTransform();
+    eyesSeen.xs = xs;
+    eyesSeen.y = y;
+    eyesSeen.open = lid > 0.72 ? 0 : 1 - lid;
+  }
+  /** At night its eyes catch the light: over the dark, on top of the cat. */
+  function shine(g: Ctx, seen: EyesSeen, night: number) {
+    if (!seen.at || seen.open <= 0 || night <= 0) return;
+    g.save();
+    g.setTransform(seen.at);
+    g.globalCompositeOperation = "lighter";
+    for (const x of seen.xs) {
+      soft(g, x, seen.y, 4.6, 4.2 * seen.open, "#8dff9e", 0.42 * night);
+      soft(g, x, seen.y, 2, 2.4 * seen.open, "#e8ffd0", 0.8 * night);
+    }
+    g.restore();
+  }
+
   /** The head at (x, y): the lids at `lid` (1 shut), a yawn, its ears. */
   function head(
     g: Ctx,
@@ -430,6 +466,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
       g.restore();
     }
     blit(g, snout(), 1.5, 2 - yawn * 0.5);
+    note(g, [-2.6, 4.4], -1.4, lid);
     if (lid > 0.72) blit(g, eyes(false), -2.6, -1.2);
     else {
       g.save();
@@ -671,6 +708,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     t: number,
     s: Stance,
     home: GaitSpec["home"],
+    slow: number,
   ) {
     const beat = w.stride * Math.PI * 2,
       go = w.go * (1 - s.air),
@@ -765,7 +803,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
       at[1],
       s.nod,
       t,
-      Math.max(0.1, s.lid, swell(t % 4.4, 0, 0.22, 0.09)),
+      Math.max(0.1, s.lid, slow, swell(t % 4.4, 0, 0.22, 0.09)),
       s.open,
       1 - s.back * 4,
     );
@@ -835,6 +873,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     ear,
     yawnMouth,
     rope: (g, p) => tail(g, p),
+    eyesAt: note,
     cornerHead: (g, p) => head(g, 0, 0, 0, p.at, p.lid, p.open, 1),
   });
 
@@ -862,7 +901,11 @@ export function makeCat(K: AnimalKit, B: Brushes) {
             ? standing(GAIT, to)
             : GAIT
           : TURNED[heading][to?.flat ? "sat" : "up"],
-      dt = walkOn(w, spec, t, x, y, face, s);
+      slow = o.slow ?? 0;
+    eyesSeen = o.eyes;
+    if (eyesSeen) eyesSeen.open = 0;
+    if (o.heading && onIts) faceAs(w, heading, face, spec);
+    const dt = walkOn(w, spec, t, x, y, face, s);
     if (onIts) {
       const [long, deep] = shadowAt(heading, 20, 5);
       shadow(g, x, y, long * s, deep * s, 0.28);
@@ -874,7 +917,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     g.lineJoin = "round";
     if (!to) rest(g, w, t, dt, st === "awake");
     else if (heading === "side")
-      onFeet(g, w, t, easeStance(held, w, to, since), spec.home);
+      onFeet(g, w, t, easeStance(held, w, to, since), spec.home, slow);
     else
       views.draw(g, heading, w.feet, {
         sit: hold(w, "sit", to.flat, dt, 8),
@@ -886,7 +929,7 @@ export function makeCat(K: AnimalKit, B: Brushes) {
         low: hold(w, "low", Math.max(0, to.head[1]) / 12, dt),
         open: to.open,
         flick: swell(t % 4.7, 0, 0.22, 0.09) * 0.34,
-        lid: Math.max(0.1, to.lid, swell(t % 4.4, 0, 0.22, 0.09)),
+        lid: Math.max(0.1, to.lid, slow, swell(t % 4.4, 0, 0.22, 0.09)),
         at: t,
       });
     g.restore();
@@ -905,5 +948,5 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     }
     views.warm();
   }
-  return { cat, warm };
+  return { cat, shine, warm };
 }

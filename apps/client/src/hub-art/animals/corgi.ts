@@ -1,6 +1,7 @@
 import {
   hold,
   doing,
+  faceAs,
   swell,
   turned,
   walkers,
@@ -581,19 +582,14 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
         since,
         !!o.calm,
       ),
-      dt = walkOn(
-        w,
+      spec =
         heading === "side"
           ? st === "sit"
             ? SAT
             : standing(GAIT, to)
-          : TURNED[heading][st === "sit" || to.flat ? "sat" : "up"],
-        t,
-        x,
-        y,
-        face,
-        s,
-      ),
+          : TURNED[heading][st === "sit" || to.flat ? "sat" : "up"];
+    if (o.heading) faceAs(w, heading, face, spec);
+    const dt = walkOn(w, spec, t, x, y, face, s),
       hs = easeStance(held, w, to, since),
       sit = hold(w, "sit", st === "sit" ? 1 : 0, dt, 8),
       go = w.go,

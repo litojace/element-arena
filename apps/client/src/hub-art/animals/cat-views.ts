@@ -42,6 +42,8 @@ export interface CatParts extends Pick<BodyParts, "leg" | "neck" | "haunch"> {
   ear: (far: boolean) => Sprite;
   yawnMouth: () => Sprite;
   cornerHead: (g: Ctx, p: BodyPose) => void;
+  /** Told where the eyes are, and their lids. */
+  eyesAt: (g: Ctx, xs: readonly number[], y: number, lid: number) => void;
   /** The tail as a rope through four points. */
   rope: (g: Ctx, p: Pt[]) => void;
 }
@@ -65,6 +67,7 @@ export function makeCatViews(K: AnimalKit, T: CatTurned, P: CatParts) {
           p.open * 0.72,
         );
       stamp(K, g, T.snout(), [0, 2 - p.open * 0.5]);
+      P.eyesAt(g, [-4.3, 4.3], -1.4, p.lid);
       if (p.lid > 0.72) stamp(K, g, T.eyes(false), [0, -1.2]);
       else stamp(K, g, T.eyes(true), [0, -1.4 + p.lid * 1.1], 0, 1, 1 - p.lid);
       return;
