@@ -56,9 +56,6 @@ const boxAt = (t: number): BoxOnHead => ({
 export const BURSTS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 3),
   seconds: 2,
-  faces: {
-    voltkit: [{ from: LOOKS, mood: "normal", plain: true }],
-  },
   moves(t, { who: [voltkit] }) {
     const k = flownAt(t),
       up = upAt(t),
@@ -76,7 +73,6 @@ export const BURSTS_OUT: Clip = {
         up,
       },
       legs: legsAt(up),
-      plain: looks,
       mood: looks ? "normal" : "happy",
       mouth: saying(WE_MADE_IT, t, t < LANDS ? "agape" : "open", "happy"),
       tail: swaying(TAILS.pleased, t * 2.2, 8),

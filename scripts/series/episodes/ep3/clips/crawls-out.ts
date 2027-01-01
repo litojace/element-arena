@@ -70,10 +70,10 @@ function crawler(pyranda: Actor, t: number): Actor {
   };
 }
 
-/** Two steps out of its way, from where shot 3 left it; it turns, waits, and
- *  taps a foot. */
-const STEPS = { from: -4.12, until: 0.7 } as const,
-  TURNS_AT = 0.8,
+/** From where shot 3 left it, still looking at the door: it sees Pyranda, backs
+ *  two steps out of its way, waits, and taps a foot. */
+const STEPS = { from: { x: -4.12, y: -1.5 }, until: 0.7 } as const,
+  SEES_AT = 0.2,
   TAPS = { from: 1.3, a: 2.1 } as const,
   /** At "floors" it smiles less. */
   SORRY_AT = LINE.at + 3.73;
@@ -91,22 +91,25 @@ function tapping(t: number, taps: number): TailPose {
 }
 function waiting(voltkit: Actor, t: number): Actor {
   const size = 1 / RIG_TALL,
+    sees = t >= SEES_AT,
+    sorry = t >= SORRY_AT,
     k = clamp(t / STEPS.until),
-    x = mix(STEPS.from, voltkit.at.x, k),
+    x = mix(STEPS.from.x, voltkit.at.x, k),
+    y = mix(STEPS.from.y, voltkit.at.y, k),
     walks = k < 1,
-    way = stepsOver({ from: STEPS.from, to: voltkit.at.x, size }),
-    gait = gaitAt(way, { x, y: 0, size }, "right"),
+    way = stepsOver({ from: STEPS.from.x, to: voltkit.at.x, size }),
+    gait = gaitAt(way, { x, y: 0, size }, "left"),
     taps =
-      t > TAPS.from && t < SORRY_AT
+      t > TAPS.from && !sorry
         ? bump(((t - TAPS.from) * TAPS.a) % 1, 0, 0.6)
         : 0;
   return {
-    ...{ ...voltkit, facing: t < TURNS_AT ? "right" : "left" },
-    at: { ...voltkit.at, x, up: 0 },
+    ...{ ...voltkit, facing: "left" },
+    at: { x, y, up: 0 },
     tail: tapping(t, taps),
-    plain: t >= SORRY_AT,
-    mood: t < SORRY_AT ? "happy" : "worried",
-    mouth: t < SORRY_AT ? "open" : "small",
+    plain: sorry,
+    mood: sorry ? "worried" : sees ? "happy" : "normal",
+    mouth: sorry ? "small" : "open",
     legs: walks ? gait.legs : undefined,
     arms: walks
       ? strides("voltkit", gait.swing)
@@ -124,7 +127,10 @@ export const CRAWLS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 4),
   seconds: 5,
   faces: {
-    voltkit: [{ from: SORRY_AT, mood: "worried", plain: true, dims: 0.2 }],
+    voltkit: [
+      { from: SEES_AT, mood: "happy" },
+      { from: SORRY_AT, mood: "worried", plain: true, dims: 0.2 },
+    ],
   },
   moves: (t, { who: [pyranda, voltkit] }, { bagOnFloor }) => {
     const late = t - BAG_LATE,
