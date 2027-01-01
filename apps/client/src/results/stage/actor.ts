@@ -15,7 +15,7 @@ import { previewLook, RIG_FRAME } from "../../fighter-selection";
 import { lowGraphics } from "../../graphics-quality";
 import { LOBBY_FLOOR_Y, lobbyGround } from "../../ground";
 import { reducedMotion } from "../../reduced-motion";
-import { setStillShade } from "../../stage-shade";
+import { setStillShade } from "../../art/stage-shade";
 import { mountShopPreview, type ShopPreviewHandle } from "../../shop-preview";
 import { SELECTION_PREVIEW } from "../../shop-preview-layout";
 import { SIGNATURE_VICTORIES } from "../../skins/signature";

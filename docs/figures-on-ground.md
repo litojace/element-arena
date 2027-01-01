@@ -58,7 +58,7 @@ was. It belongs to the shadow only: the aura keeps the ground's ellipse
 - `animation/tail-shade.ts`: how far it goes, from the tail's measured
   underside in the pose being drawn. So a new look needs no number here. It is
   0 for who floats, for a tail held up, and in a hop.
-- `stage-shade.ts`: writes that to the page, as `--tail-reach` (shares of the
+- `art/stage-shade.ts`: writes that to the page, as `--tail-reach` (shares of the
   shadow's rim), when it has changed by half a unit, and at most 120 units a
   second. Low's and Reduce motion's stills have it from their resting tail.
 - `themes/poster/stage-shade.css`: draws it.

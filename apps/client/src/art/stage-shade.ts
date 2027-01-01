@@ -4,9 +4,9 @@
  * a tail near the floor (animation/tail-shade.ts says how far).
  */
 import type { CharacterId } from "@arena/shared";
-import { stillTailShade } from "./animation/tail-shade";
-import type { SkinLook } from "./creature-design";
-import { menuFootprint } from "./ground";
+import { stillTailShade } from "../animation/tail-shade";
+import type { SkinLook } from "../creature-design";
+import { menuFootprint } from "../ground";
 
 /** From its middle to its rim, in rig units: in the Lobby every shadow is one
  *  size, on the results' stage its champion's own. */

@@ -1,5 +1,5 @@
 // The shadow under a fighter goes on under a tail that lies near the floor,
-// in the Lobby and on the results' stage (stage-shade.ts, stage-shade.css).
+// in the Lobby and on the results' stage (art/stage-shade.ts, stage-shade.css).
 import { expect, test, type Page } from "@playwright/test";
 import { ENDS, PHONE, playOut } from "../../scripts/results-2-0/ends";
 import { openLobby, settle, snap } from "./helpers";

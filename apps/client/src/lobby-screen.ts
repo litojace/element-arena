@@ -60,7 +60,7 @@ import { mountStillStage, stageIsStill } from "./lobby/still-stage";
 import { ownScene } from "./skins/own-scene";
 import { viewportSize } from "./viewport-size";
 import { STILL_PIECE_S } from "./skins/still-piece";
-import { setStillShade, stillShadeStyle } from "./stage-shade";
+import { setStillShade, stillShadeStyle } from "./art/stage-shade";
 import {
   lobbyPetSkin,
   mountLobbyPet,

@@ -1,5 +1,5 @@
-import { LiveShade } from "./stage-shade";
 import { onVisibilityChange } from "./app/lifecycle";
+import { LiveShade } from "./art/stage-shade";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -677,13 +677,12 @@ export function mountShopPreview(
     lobby = undefined;
     shade = undefined;
     if (placement === "lobby") {
-      shade = ending
-        ? new LiveShade(panel, "results", champion)
-        : new LiveShade(
-            panel.querySelector<HTMLElement>(".lobby-floor, .lobby-podium")!,
-            "lobby",
-            champion,
-          );
+      // (A stage elsewhere may have no shadow of the page's under it.)
+      const floor = ending
+        ? panel
+        : panel.querySelector<HTMLElement>(".lobby-floor, .lobby-podium");
+      if (floor)
+        shade = new LiveShade(floor, ending ? "results" : "lobby", champion);
       const moves = host.dataset.previewMoves !== undefined,
         stage = lobbyFraming(moves);
       framing = stage;

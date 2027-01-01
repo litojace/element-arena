@@ -7,7 +7,7 @@ import {
   type TailPlace,
 } from "../../apps/client/src/animation/tail-shade";
 import { HOVERING } from "../../apps/client/src/creature-design";
-import { LiveShade, shadeRim } from "../../apps/client/src/stage-shade";
+import { LiveShade, shadeRim } from "../../apps/client/src/art/stage-shade";
 import { fakeRig } from "./fake-rig";
 
 const RIM = 21.5;

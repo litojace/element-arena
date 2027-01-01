@@ -1,5 +1,5 @@
 /* The one shadow under a fighter on the menus' stages: the Lobby's floors
-   and podiums, and the results' (stage-shade.ts). It is two halves of an
+   and podiums, and the results' (art/stage-shade.ts). It is two halves of an
    ellipse in one shape: `--rim` from its middle on the near side, and longer
    by --tail-reach (shares of the rim) on the side of a tail near the floor,
    where it pales to nothing. At 0 it is round and even. */
