@@ -130,8 +130,12 @@ for (const size of PHONES)
       .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
       .toBe("finished");
     await expect(page.locator(".rx")).toBeVisible();
-    await page.waitForTimeout(600);
     await hand.up();
+    // Nor do the taps of a player who has not seen it end yet.
+    for (let tap = 0; tap < 4; tap++) {
+      await hand.down(await middle(page, ".rx-foot .is-primary"));
+      await hand.up();
+    }
     await page.waitForTimeout(400);
     await expect(page.locator(".rx")).toBeVisible();
     await expect(page.locator(".rx-rewards")).toContainText("100");

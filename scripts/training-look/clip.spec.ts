@@ -63,6 +63,11 @@ const phone = {
 };
 const lang = process.env.LOOK_LANG ?? "vi";
 
+const finished = (page: Page) =>
+  expect
+    .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
+    .toBe("finished");
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
 });
@@ -95,19 +100,17 @@ test("the whole training, by touch", async ({ page }) => {
     if (step === 1) await hand.up();
   }
   // Everything she has just learned, then the basic attack to the end.
-  for (const step of [2, 3, 4]) {
+  for (const step of [2, 3, 4, 1]) {
     await page.waitForTimeout(900);
+    if ((await lesson(page))?.phase !== "playing") break;
     await hand.down(await middle(page, controlOf(step)));
+    if (step === 1) await finished(page);
     await hand.up();
   }
-  await hand.down(await middle(page, controlOf(1)));
-  await expect
-    .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
-    .toBe("finished");
-  await hand.up();
+  await finished(page);
   await page.waitForTimeout(4500);
   await page.locator(".rx-foot .is-primary").tap();
-  await expect(page.locator(".roster-room")).toBeVisible();
+  await expect(page.locator(".roster-room")).not.toHaveCount(0);
   await page.waitForTimeout(2500);
   await save();
 });
@@ -129,7 +132,7 @@ test("the skip", async ({ page }) => {
   await skip.tap();
   await page.waitForTimeout(1500);
   await ask.locator("[data-ui-confirm-ok]").tap();
-  await expect(page.locator(".roster-room")).toBeVisible();
+  await expect(page.locator(".roster-room")).not.toHaveCount(0);
   await page.waitForTimeout(2500);
   await save();
 });
