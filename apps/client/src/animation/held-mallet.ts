@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { putAwayKey } from "./assets";
 import { approach, eased } from "./presence-fade";
-import { sizeByResolution } from "./rig-textures";
+import { pivotOf, sizeByResolution, turnAbout } from "./rig-textures";
 import type { TwinOrder } from "./twin-order";
 
 /** How long the mallet takes to go from the paw, and to come back (ms). */
@@ -65,8 +65,10 @@ export class HeldMallet {
 function wear(
   image: Phaser.GameObjects.Image,
   key: string,
-  { originX, originY, flipX }: Phaser.GameObjects.Image,
+  arm: Phaser.GameObjects.Image,
 ) {
+  // Before its texture changes: it may be the arm's own image.
+  const pivot = pivotOf(arm);
   if (image.texture.key !== key) image.setTexture(key);
-  image.setFlipX(flipX).setOrigin(originX, originY);
+  turnAbout(image, pivot, arm.flipX);
 }

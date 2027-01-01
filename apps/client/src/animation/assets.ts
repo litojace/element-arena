@@ -507,6 +507,8 @@ export function lumeDrawings(
     return { layer, svg: lumeLayerSvg(marked, viewBox, cut, lean) };
   });
 }
+/** The part a light layer lies on, by their keys; any other key, itself. */
+export const litPartOf = (key: string) => key.split("~lume-")[0];
 /** What wear.ts marks a tailored costume's pieces with. */
 const TAILORED = "skin-tailored";
 /** A part's light layers as textures; a tailored costume's, which draws more, lean. */
