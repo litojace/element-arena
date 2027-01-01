@@ -105,6 +105,7 @@ def shade_of(bare, shaded, scale):
 # The faintest shade one sees (of 255), and the faintest that is no mistake at a
 # picture's edge: there it fades out over so many px.
 SEEN, FAINT, FADES = 12, 24, 10
+CLEAR = 2  # and what nobody can see, in the middle of a floor or at an edge
 
 
 def ended(shade, floor_window, name, scale):
@@ -127,6 +128,16 @@ def ended(shade, floor_window, name, scale):
         shade = shade.copy()
         shade.putalpha(Image.fromarray((alpha + 0.5).astype(np.uint8)))
     return shade
+
+
+def trimmed(shade, lies):
+    """A shade without the clear room round it: every px of it is laid on the floor
+    each frame, seen or not. Its own px are the world's (`SHARP`)."""
+    seen = np.asarray(shade)[..., 3] > CLEAR
+    rows, columns = (np.flatnonzero(seen.any(axis)) for axis in (1, 0))
+    y0, x0 = max(0, rows[0] - 1), max(0, columns[0] - 1)
+    y1, x1 = min(shade.height, rows[-1] + 2), min(shade.width, columns[-1] + 2)
+    return shade.crop((x0, y0, x1, y1)), dict(x=lies["x"] + int(x0), y=lies["y"] + int(y0), w=int(x1 - x0), h=int(y1 - y0))
 
 
 def side_by_side(images, tuck=False):
@@ -161,6 +172,12 @@ def own(folder, module, name, usual):
     return usual | changed
 
 
+def shades(folder):
+    """How a court's shades are cut; its shades.py: `SHADES = dict(trim=True)` leaves
+    out the clear room round each, which costs frames and shows nothing."""
+    return own(folder, "shades", "SHADES", dict(trim=False))
+
+
 def qualities(folder):
     """Each part's WebP quality; a court's quality.py: `QUALITY = dict(floor=78)`."""
     return own(folder, "quality", "QUALITY", {part: quality for part, (_, quality) in SHARP.items()})
@@ -174,9 +191,9 @@ def spills(folder, pieces):
 
 
 class Cutter:
-    def __init__(self, work, out, model, quality, spill):
+    def __init__(self, work, out, model, quality, spill, shades):
         self.work, self.out, self.model, self.total = work, out, model, 0
-        self.quality, self.spill = quality, spill
+        self.quality, self.spill, self.shades = quality, spill, shades
 
     def save(self, part, image, wide):
         sharp, quality = SHARP[part][0], self.quality[part]
@@ -242,7 +259,8 @@ class Cutter:
         x0, x1, y0, y1 = at
         shade = ended(shade_of(window(whole, floor_at, floor_scale, x0, x1, y0, y1), shaded, scale), at, part, scale)
         sharp = SHARP["shade"][0]
-        return shade.resize((round((x1 - x0) * sharp), round((y1 - y0) * sharp)), Image.LANCZOS), dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+        shade, lies = shade.resize((round((x1 - x0) * sharp), round((y1 - y0) * sharp)), Image.LANCZOS), dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0)
+        return trimmed(shade, lies) if self.shades["trim"] else (shade, lies)
 
     def cover(self, feet, parts):
         """Every piece in one picture; its lit look and its shade where it has them."""
@@ -266,7 +284,7 @@ def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])))
+    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])), shades(layout["folder"]))
     cutter.floor("dress" in parts)
     cutter.around()
     if importlib.util.find_spec(f"{layout['folder']}.near"):

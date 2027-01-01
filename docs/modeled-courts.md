@@ -375,6 +375,10 @@ before as they are.
 - **Stars** lie in open sky only, never on a cloud, a roof or water
   (`stars` in `modeled-spire.ts`). `starsAtFirst` lights some from a zone's first
   floor, for one where it is night all the way up.
+- **What costs frames:** `HIDE=<part of a name> … look/spire-pace` leaves pictures
+  out, one kind at a time. In zone 2 the near pictures cost nothing one can
+  measure; the shades of the cover cost about 3 of 37 fps, half of their area
+  clear. A `shades.py` with `SHADES = dict(trim=True)` cuts that off.
 - **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a
   small one under a shorter neighbor, so the sheet stays within its memory.
 
