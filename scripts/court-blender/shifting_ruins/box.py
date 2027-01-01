@@ -10,6 +10,7 @@ from .build import Toy
 
 TALL, DEEP = 77.0, 44.5   # px up to the top of its lid, px down the floor
 LID, RAIL, POST = 12.0, 8.0, 9.0
+FRAME = 2.6               # px the hatch's frame stands over the wool
 
 
 def _rosette(t, x, y, up, r):
@@ -75,20 +76,26 @@ def chest(name, foot):
 
 def hatch(rect, low):
     """The lid of the well the box stands in, level with the rug: a maple frame
-    let into the wool, a teal board in it and the same star."""
-    x, y, w, h = (rect[k] for k in ("x", "y", "w", "h"))
+    let into the wool, a teal board in it and the same star. Round it runs a
+    dark groove, right on the solid edge: the client's gold line that warns of
+    the box rising lies there (drawArenaLive), and gold shows on dark."""
+    x, w, h = (rect[k] for k in "xwh")
+    board = low + FRAME
+    # What lies this high is seen so much higher: laid lower by as much, the
+    # hatch is seen right on the box's footprint.
+    y = rect["y"] + board - 1
     mid, near = (x + w / 2, y + h / 2), y + h
     t = Toy("hatch")
     frame = lambda d, r: f.rounded(x + d, y + d * 0.65, x + w - d, near - d * 0.65, r, 6)
-    t.use(P.coat(P.SEAM, worn=0)).top(frame(-3.5, 12), low, 1.0, 0.5)
-    t.use(P.maple()).top(frame(0, 10), low, 3.4, 1.8)
-    t.use(P.coat(P.SEAM, worn=0)).top(frame(10.5, 6), low + 2.9, 0.7, 0.2)
-    t.use(P.coat(P.TEAL)).top(frame(12, 5), low + 2.9, 1.7, 1.8)
-    t.use(P.coat(P.TEAL_LIT)).top(frame(19, 3), low + 4.3, 0.9, 1.2)
-    _flat_rosette(t, *mid, low + 4.8, 38)
-    for sx in (x + 5.5, x + w - 5.5):
-        for sy in (y + 4.2, near - 4.2):
-            t.use(P.brass()).top(f.oval(sx, sy, 2.6, n=16), low + 3.2, 0.8, 0.8)
+    t.use(P.coat(P.WELL, worn=0)).top(frame(-3, 13), low, 1.7, 0.5)
+    t.use(P.maple()).top(frame(3, 10), low, FRAME, 1.2)
+    t.use(P.coat(P.SEAM, worn=0)).top(frame(12.5, 6), board - 0.5, 0.7, 0.2)
+    t.use(P.coat(P.TEAL)).top(frame(14, 5), board - 0.5, 1.7, 1.8)
+    t.use(P.coat(P.TEAL_LIT)).top(frame(21, 3), board + 0.9, 0.9, 1.2)
+    _flat_rosette(t, *mid, board + 1.4, 36)
+    for sx in (x + 8, x + w - 8):
+        for sy in (y + 5.6, near - 5.6):
+            t.use(P.brass()).top(f.oval(sx, sy, 2.6, n=16), board - 0.2, 0.8, 0.8)
     # The notch a finger lifts it by.
-    t.use(P.coat("#3f6f73", worn=0)).top(f.oval(mid[0], near - 10.5, 9, 2.6, 24), low + 4.4, 0.9, 0.2)
+    t.use(P.coat("#3f6f73", worn=0)).top(f.oval(mid[0], near - 12, 9, 2.6, 24), board + 1.0, 0.9, 0.2)
     t.stand(GROUND)
