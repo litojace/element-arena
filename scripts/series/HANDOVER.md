@@ -144,6 +144,54 @@ engine. Episode 2 is the first made so: steps, tools, log and the actions
 there are in [docs/series/episode-2-scenes.md](../../docs/series/episode-2-scenes.md);
 locks in `scene-locks.ts`.
 
+## What episode 2 taught (for episodes 3 and 4 on)
+
+Episode 2 is approved whole, picture and sound (the owner, 1 January 2027).
+What cost it rounds, and what to do from the first day instead:
+
+- **One scene at a time.** Finish it, check it, council, lead, owner; then it is
+  locked ([`film/lock-scene.mts`](episodes/ep2/film/lock-scene.mts)) and nobody
+  touches it. Scenes 4 and 6 took 12 and 13 rounds, most of them for faults of
+  one kind found one shot after the other. Find a fault once: sweep the whole
+  film for its kind the same day.
+- **A mark stays until the story takes it away** (the owner, 1 January: the
+  track the box scraped in the flour was gone from the oven's blast on, and
+  nobody else had seen it). Every mark (track, print, dent, spill, stain, hole)
+  is one drawing in the room's own measures, placed by each shot's camera.
+  List it the day it is drawn: the second it begins, every later shot that shows
+  its place, what takes it away on screen. Copy
+  [`film/traces.ts`](episodes/ep2/film/traces.ts) and `film/check-traces.mts`,
+  and [the list in words](../../docs/series/episode-2-traces.md). Look for a
+  mark by its sides too, not only its middle: a corner of it was in two shots
+  the list had left out.
+- **A state is told once and carried on.** The track vanished because the shots
+  after the blast began from a room of their own. What a shot changes in the
+  room is the next shot's beginning, by code and not by memory.
+- **A mend of a shadow or an edge never changes how anybody moves or stands.**
+  If it can't be done without, ask first, with a strip of before and after.
+- **Shadows, the owner's measure:** in the right place where the thing touches,
+  the right size, and not over what it should not cover. No stricter. The
+  shadow under the feet reaches a little toward the tail; a tail has none of its
+  own. One pass of feet and layers on what is new, every second picture.
+- **Show a look before filming it.** One strip, old above new, about six places.
+  The track's first look (blotches) was turned down on a still and cost minutes,
+  not hours. Put a locked picture of the same thing in the strip as the measure.
+- **A new take of an approved scene uses the code it was locked with** plus the
+  mend alone, and each shot from its first picture: springs and fire have a run-up,
+  so a start in the middle gives other poses. Today's code changes other things
+  too. Lock a scene only when all its shots are by one code: three shots of
+  episode 2 were older than their locks say, and came out a little different.
+  There the approved pictures stayed, with only the mended place set in.
+- **Prove that the rest is the same.** Every new picture against the approved
+  film, and the place of each difference told. The approved sound is copied into
+  the new film, not made again. When nearly everything differs, first ask whether
+  the comparison is one picture off (ffmpeg repeats a picture after a seek;
+  `-fps_mode passthrough` stops that).
+- **Code that a lock names is pushed**, or nobody can film that scene again.
+- **Long runs:** two at a time on one machine; a third one brought it down. Push
+  each finished shot at once. Give `check-over.mts` ten shots at a time: on more
+  it runs into its time limit and its answer is lost.
+
 ## State
 
 **27 Dec 2026, 2:44 PM PT: the script and the voices are approved. The film is
