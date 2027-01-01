@@ -74,7 +74,7 @@ places to render again.
 
 What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
-`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`; chapter 3's copies
+`shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare) and small things people handle.
 
 The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
@@ -241,9 +241,22 @@ Nothing moves with Reduce motion (the comic's `.is-moving`).
 
 ## Water that moves
 
-A wave or a splash can be played drawing by drawing in place of one picture
-that slides (`ComicPanel.water`, `story/comic/water/`; first used in
-`ch2.wreck/the-wave`):
+A wave or a splash is played drawing by drawing in place of one picture that
+slides (`ComicPanel.waters`, `story/comic/water/`). Chapter 2 has four:
+
+- `shallows-breaker`, the great wave of `ch2.wreck/the-wave`: it runs in,
+  breaks over somebody and drains away;
+- `shallows-swell`, a wave that rises and stands, its water climbing in a loop
+  with no seam: the one the Echoes ride, the two at dusk, and the one that
+  turns to ice (`stops` holds it; the ice, `shallows-slide`, is modeled from
+  the same wave by `shallows_ice`, so they match);
+- `shallows-fountain`, one splash for everybody who comes out of the water;
+- `shallows-tide`, the long wave behind the town, in the far scenery
+  (`layer: "far"`).
+
+`chapters/chapter-2-waters.ts` places them. One sheet serves several panels: a
+water has its own spot and `size`, may be `mirrored` or stand in `front`, and
+takes the hour's color (`wash`), since every sheet is in daylight.
 
 - **The drawings** are made before the game is built, by
   `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
@@ -261,16 +274,23 @@ that slides (`ComicPanel.water`, `story/comic/water/`; first used in
   the next one lies.
 - **Its clock is a CSS animation** (`themes/poster/story-water.css`), so a tap
   that finishes the panel and a comic opened part-way reach it too.
-- **`lands`** is the moment it comes down: the panel's shake and cue share it,
-  and whoever stands there `leaves` just after
+- **`lands`** is the sheet's moment 0. The great wave comes down then: the
+  panel's shake and cue share it, and whoever stands there `leaves` just after.
+  A swell stands at its full height, and a splash begins
   (`tests/unit/story-water.test.ts`).
 - **Low graphics** gets a smaller sheet with about half the drawings, of the
   same wave. **Reduce motion** gets one drawing that fades in and out.
 
-| Sheet                  | Drawings | Size        | On disk | Decoded |
-| ---------------------- | -------- | ----------- | ------- | ------- |
-| `shallows-breaker`     | 29       | 2048 × 2529 | 816 KB  | 20.7 MB |
-| `shallows-breaker-low` | 17       | 2048 × 951  | 283 KB  | 7.8 MB  |
+| Sheet                   | Drawings | Size        | On disk | Decoded |
+| ----------------------- | -------- | ----------- | ------- | ------- |
+| `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
+| `shallows-breaker-low`  | 17       | 2048 × 951  | 285 KB  | 7.8 MB  |
+| `shallows-fountain`     | 17       | 2048 × 920  | 374 KB  | 7.5 MB  |
+| `shallows-fountain-low` | 9        | 2048 × 320  | 124 KB  | 2.6 MB  |
+| `shallows-swell`        | 17       | 2048 × 1040 | 252 KB  | 8.5 MB  |
+| `shallows-swell-low`    | 9        | 2048 × 360  | 82 KB   | 2.9 MB  |
+| `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
+| `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
 
 ## Adding a place
 

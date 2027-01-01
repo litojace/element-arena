@@ -27,16 +27,34 @@ def grid(scale):
     return np.meshgrid(u, r)
 
 
+# The sheet's front on flat sand: round tongues, each (how far behind the
+# foremost its end lies, its middle row, half its width in rows, how far back
+# it rounds out to that width).
+TONGUES = ((0, -10, 25, 150), (95, 32, 24, 210), (190, -46, 19, 170))
+
+
 def inside(u, r):
     """How far within the sheet's edge a point lies, in units up and down the
     picture (lengths there look six times as long side to side). Its front is
-    a round tongue; far off it runs into the sea."""
+    a few round tongues, no two as long; far off it runs into the sea."""
     lobes = (wn.at(u, u * 0, 170, 811, 2) - 0.5) * 22 + (wn.at(u, u * 0, 52, 812, 2) - 0.5) * 8
-    grown = smooth(0, 260, u)
-    tongue = 9 * np.sqrt(np.clip(u / 90, 0, 1))
-    near = TIP + tongue + 74 * (1 - np.exp(-u / 470)) + lobes * grown
-    far = TIP - tongue - 62 * (1 - np.exp(-u / 420)) - lobes * 0.3 * grown
-    return np.minimum(near - r, r - far)
+    grown = smooth(160, 520, u)
+    back = np.clip(u - 190, 0, None)
+    spread = np.where(u > 190, 1 - np.exp(-back / 300), -1)
+    near = TIP + 9 + 74 * spread + lobes * grown
+    far = TIP - 9 - 62 * spread - lobes * 0.3 * grown
+    parts = [np.minimum(near - r, r - far)]
+    for tip, row, half, round_ in TONGUES:
+        ahead = np.clip((tip + round_ - u) / round_, 0, None)
+        sway = (wn.at(u, u * 0 + row, 120, 813, 2) - 0.5) * 7
+        parts.append(half * (1 - np.hypot(ahead, (r - row - sway) / half)))
+    return rounded_together(parts, 3.0)
+
+
+def rounded_together(parts, soft):
+    """The most of `parts`, the corners between them rounded off."""
+    most = np.maximum.reduce(parts)
+    return most + soft * np.log(sum(np.exp((part - most) / soft) for part in parts))
 
 
 def toward_sea(r):
@@ -45,9 +63,9 @@ def toward_sea(r):
 
 
 def foam_line(u, r, deep, wide):
-    """The white edge, ragged, thickest at its tip."""
+    """The white edge, ragged. (Seen so flat, its front is wide by itself.)"""
     rag = wn.at(u / 5, r, 4.5, 821, 3) - 0.5
-    thick = wide * (1 + 1.1 * smooth(700, 0, u)) * (0.45 + 1.1 * wn.at(u, u * 0, 70, 822, 2))
+    thick = wide * (1 + 0.5 * smooth(900, 500, u) * smooth(200, 450, u)) * (1 - 0.45 * smooth(450, 250, u)) * (0.45 + 1.1 * wn.at(u, u * 0, 70, 822, 2))
     return smooth(-0.6, 0.8, deep) * smooth(thick + 2.2, thick - 1.2, deep + rag * 7) * (1 - toward_sea(r))
 
 
@@ -73,7 +91,7 @@ def sheet(scale):
     col = mix(col, rgb(WHITE), white)
     hides = np.maximum(hides, white * 0.97)
     # the edge's own small shade on the sand before it
-    shade = smooth(-2.6, -0.6, deep) * smooth(0.6, -0.4, deep) * (r > TIP) * 0.30
+    shade = smooth(-2.6, -0.6, deep) * smooth(0.6, -0.4, deep) * (r > TIP) * smooth(350, 550, u) * 0.30
     col = np.where((shade > hides)[..., None], rgb("#5c4526"), col)
     return finished(u, r, col, np.maximum(hides, shade))
 

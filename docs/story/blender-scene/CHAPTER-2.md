@@ -14,7 +14,7 @@ replaced.
 | ----- | ----------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- | ------ | ----- |
 | 1     | The Wreck         | shallows-wreck, -far-wreck, -clouds                                 | wreck (-clouds: every daytime place)                                 | 10     | ready |
 | 2     | Marsh, seedlings  | shallows-marsh, -pot, -dusk                                         | marsh, seedlings                                                     | 10     | ready |
-| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -surge, -sill, -roof-boat        | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | ready |
+| 3     | Driftdock, close  | shallows-dock, -far, -ebb, -flood, -sill, -roof-boat                | low-tide, stowaways, surging, bakery, flooded (+1 in the finale)     | 12     | ready |
 | 4     | The dock's end    | shallows-dock-end                                                   | dock-end, flats (-ebb alone)                                         | 5      | ready |
 | 5     | Driftdock, wide   | shallows-wide, -ladder, -evening, -nightfall, -bell-arm, -bell      | wide, evening                                                        | 2      | ready |
 | 6     | The idol's foot   | shallows-throne, -dusk-open                                         | throne                                                               | 4      | ready |
@@ -24,8 +24,7 @@ replaced.
 | 10    | The idol by night | shallows-idol-steps, -idol-top, -night                              | idol-steps, -note, -top, -top-lit, -top-moonless (ch. 3), night-boat | 7      | ready |
 | 11    | Soft copies       | shallows-far-soft, -flood-soft, -dock-soft, -dusk-soft, -court-soft | flooded-close, court-close, rim                                      | 3      | ready |
 
-Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,
-`-column`, `-boat`, `-afloat`, `-pearls` and so on) are still the painters'
+Things the panels lay over a backdrop (`shallows-column`, `-boat`, `-afloat`, `-pearls` and so on) are still the painters'
 (`scenery/paint/shallows-*.ts`); each place's check says how they sit on it.
 
 ## What every place shares
