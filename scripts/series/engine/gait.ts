@@ -24,9 +24,6 @@ export interface Way {
   rises: number;
   /** How high a foot comes on its way forward, in rig units. */
   lifts: number;
-  /** On its way through the air a foot swings out past where it comes down;
-   *  with this it doesn't: something is just ahead. */
-  keepsBehind?: boolean;
   /** How high in the picture the ground is there; level if left out. */
   ground?: (x: number) => number;
 }
@@ -46,7 +43,6 @@ interface Asked {
   backwards?: boolean;
   rises?: number;
   lifts?: number;
-  keepsBehind?: boolean;
   ground?: Way["ground"];
 }
 const HARDLY = 1.08;
@@ -90,7 +86,6 @@ export function runOver({ stops, ...asked }: Asked & { stops?: boolean }): Way {
   return {
     ...{ goes, prints, ground: asked.ground, reach: reach * size },
     ...{ rises: asked.rises ?? 2.2, lifts: asked.lifts ?? 2.6 },
-    keepsBehind: asked.keepsBehind,
   };
 }
 
@@ -102,11 +97,7 @@ interface Foot {
   left: number;
   lands: number;
 }
-function footAt(
-  { prints, reach, keepsBehind }: Way,
-  far: boolean,
-  body: number,
-): Foot {
+function footAt({ prints, reach }: Way, far: boolean, body: number): Foot {
   const own = prints.filter((it) => it.far === far).map((it) => it.at);
   if (!own.length) throw new Error("A way without a print of both feet");
   const next = own.findIndex((at) => body < at - reach),
@@ -117,11 +108,9 @@ function footAt(
   if (to === from || body <= leaves)
     return { at: from, down: true, k: 0, left: leaves, lands: leaves };
   const lands = to - reach,
-    k = clamp((body - leaves) / (lands - leaves || 1)),
-    swings = mix(from, to, ease(k, 0, 1));
+    k = clamp((body - leaves) / (lands - leaves || 1));
   return {
-    at: keepsBehind ? Math.min(swings, body + reach) : swings,
-    ...{ down: false, k },
+    ...{ at: mix(from, to, ease(k, 0, 1)), down: false, k },
     ...{ left: leaves, lands },
   };
 }

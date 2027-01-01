@@ -394,8 +394,6 @@ const FETCH = {
     beside: 1.17,
     has: 1.23,
     leaves: 1.5,
-    /** Clear of Voltkit, its tail too. */
-    past: 1.78,
     home: 2.1,
   } as const,
   NEAR_BENCH = 4.42,
@@ -547,11 +545,7 @@ const setsItThere: Motion = {
       pyranda: {
         ...{ anew: true, mood: "worried", tail: TAILS.low, legs: way.legs },
         ...{ facing: "left", bag: true, arms: [arm("armL", SIDE.farHangs)] },
-        // (Nearer us than Voltkit until it is past it.)
-        at: floor(
-          mix(NEAR_BENCH, it.at.x, ease(t, FETCH.past, FETCH.home)),
-          -way.along,
-        ),
+        at: floor(mix(NEAR_BENCH, it.at.x, way.goes), -way.along),
         act(s) {
           way.act?.(s);
           s.shut(lids);
