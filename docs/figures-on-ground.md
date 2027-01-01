@@ -31,7 +31,14 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
 - From the side the far sole ends a little higher than the near one.
 - Breath moves the chest, the shoulders and the head. Feet, and the seat of
   one who sits, stay where they are.
-- Whoever sits rests on the ground with seat, feet and tail alike.
+- Whoever sits rests on the ground with seat, feet and tail alike: on one line,
+  within a pen stroke, from every side. A tail that hangs while its champion
+  floats (Auralynx) lies down once it sits.
+- What a champion wears or holds low (a lantern, keys, a staff, a wing's tip,
+  Auralynx's ring) comes up while it sits, or it would go into the ground:
+  `lifts` in `champion-sits.ts` for its own look, `SEAT_LIFTS` in
+  `seat-lifts.ts` for a costume, per view. Its look standing doesn't change.
+  Cloth may lie on the ground, up to 2.5 rig units under the line.
 - Of two things on one ground, the one that stands lower in the picture is in
   front.
 
@@ -96,6 +103,8 @@ who floats still has no tail under its own feet.
 | ------------------------------------------ | -------------------------------------------------------------------------- |
 | `animation/on-ground.ts`                   | How high the far sole and a tail lie, and turning a tail down to the floor |
 | `animation/tail-undersides.data.ts`        | The underside of each look's tail, measured from its drawing               |
+| `animation/champion-sits.ts`               | Each seat: how far down, on which legs, and what comes up clear of it      |
+| `animation/seat-lifts.ts`                  | What a costume holds or wears low, lifted while it sits                    |
 | `animation/tail-sway.ts`                   | Each figure's own beat                                                     |
 | `animation/rig.ts`                         | Does it last, after everything else that moved the body                    |
 | `plaza/plaza-stand.ts`                     | The same for the Plaza, which poses its own fighters                       |
@@ -113,3 +122,8 @@ minute) and commit both files it writes.
 Draw a level line under the near sole at 3x or more, from the side, front and
 back, standing and at six moments of a step. Look at the tail's line, both
 soles, the tail's root and each shadow.
+
+Seats: `scripts/story-poses/ground-lines.ts` measures every part of everybody in
+every pose, over a whole swing of the tail (`COSTUMES=all` for the costumes), and
+`tests/visual/seat-ground.spec.ts` holds the seats to it. Before and after, on
+the line: `docs/story/body-poses/ngoi-truoc-sau-1.webp`, `-2` and `-3`.
