@@ -167,6 +167,8 @@ function layOut(
     gone = ruin === "dry" ? act.dried : act.fallen,
     before =
       gone >= 1 ? undefined : ruin === "dry" ? chapterOf(phase) : BEFORE[ruin],
+    /** How far it has sunk down on its legs, beaten or stranded. */
+    slumped = ruin === "dry" || ruin === "down" ? gone : 0,
     under = Math.min(0, P.h - AT_REST + BOB),
     rise = Math.min(
       TIPTOE,
@@ -315,8 +317,11 @@ function layOut(
         `${name}_${v}`,
         mul(
           mul(on(onSide(LEGS[name].hip, side), rise + lift), spun(swing)),
-          // Its foot stays where it stands.
-          scaled(-signOf(side), 1 + rise / (LEGS[name].hip.y + lower)),
+          // Its foot stays where it stands; slumped, its legs fold under it.
+          scaled(
+            -signOf(side),
+            1 + (rise - lower * slumped) / (LEGS[name].hip.y + lower),
+          ),
         ),
       );
     },
