@@ -5,6 +5,8 @@
 //                                game's own clock, and where the animal is on
 //                                each (`where.json`), to cut a close-up
 //
+//   PET_GRAPHICS=low, PET_CALM=1  on Low, with Reduce motion on
+//
 // Nothing is posed: each scene waits for the moment the timetable
 // (plaza/animals/timetable.ts) brings the animal there, and puts people by it.
 import { test, type Page } from "@playwright/test";
@@ -229,8 +231,13 @@ for (const s of SCENES)
       await browser.newContext({
         viewport: { width: 852, height: 393 },
         deviceScaleFactor: 2,
+        reducedMotion: process.env.PET_CALM ? "reduce" : null,
       })
     ).newPage();
+    await page.addInitScript(
+      (g) => g && localStorage.setItem("ea-graphics", g),
+      process.env.PET_GRAPHICS,
+    );
     await openPlaza(page);
     const place = DAY[s.pet](momentOf(s, Date.now())).place,
       [x, y] = [place.x + s.you[0], place.y + s.you[1]],

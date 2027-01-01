@@ -9,8 +9,9 @@ import {
   CORGI_TURN_S,
   corgiMind,
 } from "./corgi-mind";
-import { nearest, type World } from "./mind";
+import { nearest, type Mood, type World } from "./mind";
 import { peopleWatcher, type Seen } from "./people";
+import { RestPicture } from "./rest-picture";
 import { makeTimetable, type Plan, type Spot } from "./timetable";
 
 /** The sizes they are drawn at: the cat's, on the ground and on its bench
@@ -20,11 +21,32 @@ const DOG = 0.8,
 /** The bench's seat, from where the bench stands. */
 const SEAT = { x: -14, y: -18 };
 
+/** Poses they rest in, painted again so many times a second (fewer on Low):
+ *  they only breathe, blink, wag or wash in them. */
+const RESTS = new Set([
+  "stand",
+  "sit",
+  "lie",
+  "sleep",
+  "alert",
+  "lookUp",
+  "lookDown",
+  "wash",
+]);
+const REST_HZ = { full: 24, few: 12 };
+/** What of a mood its picture changes with; "" on the move. */
+const poseOf = (m: Mood) =>
+  RESTS.has(m.st)
+    ? [m.st, m.heading, m.face, m.glad, Math.round(m.tip * 20)].join()
+    : "";
+
 /** What the scene says is round them. */
 type Around = Omit<World, "other" | "people" | "stir"> & {
   people: readonly Seen[];
   /** The Orb Shower's orbs. */
   orbs: readonly Spot[];
+  /** Low graphics: fewer bits, and painted less often at rest. */
+  few: boolean;
 };
 
 /** A straight walk over ground a body could stand on. */
@@ -70,9 +92,12 @@ export function makePlazaAnimals(o: {
     catPlan: Plan | null = null,
     /** Somebody by the bench keeps it awake (1), then it dozes off. */
     awake = 0,
-    calm = false;
+    calm = false,
+    few = false;
   /** Where the cat's eyes were last drawn. */
   const eyes: EyesSeen = { at: null, xs: [], y: 0, open: 0 };
+  /** The same, in its picture. */
+  const catEyes: EyesSeen = { at: null, xs: [], y: 0, open: 0 };
   let covered = false;
   /** Tests and pictures: the corgi sent somewhere, where it stays. */
   let sent: { points: Spot[]; at: Spot } | null = null;
@@ -113,6 +138,7 @@ export function makePlazaAnimals(o: {
   function step(dt: number, now: number, around: Around) {
     const world = { ...around, people: watch(around.people, dt) };
     calm = world.calm;
+    few = around.few;
     cheer.s = Math.max(0, cheer.s - dt);
     const stirFor = (me: Spot) =>
       cheer.s > 0 ? cheer : nearest(around.orbs, me, Infinity);
@@ -137,7 +163,31 @@ export function makePlazaAnimals(o: {
     awake = near ? 1 : Math.max(0, awake - dt * 0.5);
   }
 
-  function drawDog(g: Ctx, t: number, few: boolean) {
+  const still = { corgi: new RestPicture(), cat: new RestPicture() };
+  const restHz = () => (few ? REST_HZ.few : REST_HZ.full);
+  /** The cat through its picture, its eyes told where they are on `g`. */
+  function showCat(
+    g: Ctx,
+    at: Spot,
+    t: number,
+    pose: string,
+    draw: (g: Ctx) => void,
+  ) {
+    const lies = still.cat.show(g, at, t, pose, restHz(), (to) => {
+      draw(to);
+      Object.assign(catEyes, eyes);
+    });
+    if (!lies || !catEyes.at) return;
+    Object.assign(eyes, catEyes, {
+      at: new DOMMatrix().translate(lies.x, lies.y).multiply(catEyes.at),
+    });
+  }
+
+  function drawDog(g: Ctx, t: number) {
+    const m = mind.corgi.mood;
+    still.corgi.show(g, m, t, poseOf(m), restHz(), (to) => dogOn(to, t));
+  }
+  function dogOn(g: Ctx, t: number) {
     const m = mind.corgi.mood;
     art.dog(g, m.st, t, m.x, m.y, DOG, m.face, {
       collar: "#4fb3ff",
@@ -154,32 +204,28 @@ export function makePlazaAnimals(o: {
   function drawCat(g: Ctx, t: number) {
     const m = mind.cat.mood,
       up = catPlan?.seated ?? 0,
-      lift = m.y - (bench.y + SEAT.y);
-    art.cat(
-      g,
-      m.st,
-      t,
-      m.x,
-      m.y - lift * up,
-      CAT.ground + (CAT.bench - CAT.ground) * up,
-      m.face,
-      who.cat,
-      { heading: m.heading, tip: m.tip, slow: m.slow, calm, eyes },
+      at = { x: m.x, y: m.y - (m.y - (bench.y + SEAT.y)) * up };
+    showCat(g, at, t, up ? "" : poseOf(m), (to) =>
+      art.cat(
+        to,
+        m.st,
+        t,
+        at.x,
+        at.y,
+        CAT.ground + (CAT.bench - CAT.ground) * up,
+        m.face,
+        who.cat,
+        { heading: m.heading, tip: m.tip, slow: m.slow, calm, eyes },
+      ),
     );
   }
   /** The cat on its bench, with the bench. */
   function drawOnBench(g: Ctx, t: number) {
     if (catPlan?.seated !== 1) return;
-    art.cat(
-      g,
-      awake > 0 ? "awake" : "sleep",
-      t,
-      bench.x + SEAT.x,
-      bench.y + SEAT.y,
-      CAT.bench,
-      1,
-      who.loaf,
-      { eyes },
+    const st = awake > 0 ? "awake" : "sleep",
+      at = { x: bench.x + SEAT.x, y: bench.y + SEAT.y };
+    showCat(g, at, t, `bench ${st}`, (to) =>
+      art.cat(to, st, t, at.x, at.y, CAT.bench, 1, who.loaf, { eyes }),
     );
   }
   /** The butterfly it is after: down to the grass, then up and away. */

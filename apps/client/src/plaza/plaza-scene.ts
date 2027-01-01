@@ -5189,7 +5189,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         animals.corgi.y,
         14,
         50,
-        () => animals.drawDog(g, time, low),
+        () => animals.drawDog(g, time),
         { name: "pet" },
       ),
       ...(animals.catOnBench
@@ -6021,6 +6021,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ball,
         night: night(),
         orbs: ev.on ? ev.orbs : [],
+        few: low,
         calm: reduced,
       });
       near =

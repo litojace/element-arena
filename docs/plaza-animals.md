@@ -47,3 +47,13 @@ keeps the poses without the fidgeting: no flying earth or drops.
 
 `LOOK=pets-film` in `scripts/plaza-look/` films each scene in the real Plaza,
 waiting for the animal to come there by itself.
+
+## What they cost
+
+Drawn whole, either takes 0.35 to 0.5 ms on a desktop's canvas. At rest they
+are kept as a picture (`rest-picture.ts`) painted again 24 times a second, 12
+on Low. On the emulated slow phone (`LOOK=perf`, standing in the square, four
+pairs, 1 Jan) the Plaza drew 9.75 frames a second on High against 9.85 before
+this work, and 27.6 against 28.1 on Low, where the corgi used to be left out.
+Without the pictures it lost about a tenth on Low. The baked parts of all the
+Plaza's animals take 1.63 MB, against 1.28.
