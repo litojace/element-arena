@@ -8,6 +8,7 @@ import { PAWS_BESIDE } from "../cast/getting-up";
 import { poseIn } from "../cast/line-pose";
 import { MOSSLOTH_LINES, STILL_DUSTED } from "../cast/mossloth-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import { plantedSeen } from "../cast/strides";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
 import type { Clip, Ready } from "../clips/clip";
 import { alongBench } from "../clips/lenses";
@@ -86,6 +87,11 @@ const byTheBox = (gaze: Actor["gaze"]): Actor => ({
   ...{ ...poseIn(PYRANDA_LINES, 42.5), gaze },
 });
 
+const THE_BOX_FALLS = seenAt(1.5, 2400, { feet: 1330 });
+const catchesTheBox: Actor = {
+  ...withTheBox(39),
+  legs: plantedSeen(THE_BOX_FALLS, { ...PYRANDA_ALONE, up: 0 }),
+};
 export const STILL_COUNTS = [
   posed(38, {
     ...atTheBeam,
@@ -94,9 +100,9 @@ export const STILL_COUNTS = [
   posed(39, {
     ...SHUT,
     // (The beam and the floor: the spoon hangs over them.)
-    lens: seenAt(1.5, 2400, { feet: 1330 }),
+    lens: THE_BOX_FALLS,
     things: bagStays,
-    who: [inTheDrift(), withTheBox(39), oneStepAway, byTheSacks("up-right")],
+    who: [inTheDrift(), catchesTheBox, oneStepAway, byTheSacks("up-right")],
   }),
   posed(40, {
     ...SHUT,

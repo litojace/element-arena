@@ -16,6 +16,7 @@ import {
   snortsAt,
 } from "../cast/push-poses";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
+import { plantedSeen } from "../cast/strides";
 import { VOLTKIT_LINES, WHITE } from "../cast/voltkit-poses";
 import { fromFront, lookingDown, overThem, skimming } from "../clips/lenses";
 import {
@@ -58,6 +59,9 @@ export const BOX_HALTS = PUSHED[27],
 
 /** The nut at the top of its way, right before the lens. */
 export const IN_THE_AIR = 0.5;
+const DOWN_ON_IT = lookingDown(floor(PYRANDA_ALONE.x, PYRANDA_ALONE.y), {
+  ...{ focal: 3500, on: { x: 540, y: 1300 } },
+});
 export const TOWARD_OVEN = [
   ...SPARK,
   posed(1, {
@@ -185,11 +189,13 @@ export const TOWARD_OVEN = [
   }),
   posed(35, {
     ...overFlour(),
-    lens: lookingDown(floor(PYRANDA_ALONE.x, PYRANDA_ALONE.y), {
-      focal: 3500,
-      on: { x: 540, y: 1300 },
-    }),
-    who: [pyranda(35, { ...PYRANDA_ALONE, up: 0 })],
+    lens: DOWN_ON_IT,
+    who: [
+      {
+        ...pyranda(35, { ...PYRANDA_ALONE, up: 0 }),
+        legs: plantedSeen(DOWN_ON_IT, { ...PYRANDA_ALONE, up: 0 }),
+      },
+    ],
   }),
   posed(36, {
     ...overFlour({ box: PUSHED[33] }),

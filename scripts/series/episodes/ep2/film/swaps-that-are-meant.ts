@@ -11,11 +11,7 @@ export const SWAPS_THAT_ARE_MEANT: readonly (QuickMove & {
   past: string;
 })[] = [
   {
-    ...{ shot: 23, who: "cindrake", past: "box", from: 2.28, to: 2.33 },
-    why: "only the tip of its snout is over the box, and that is before it all along",
-  },
-  {
-    ...{ shot: 24, who: "box", past: "cindrake", from: 0.35, to: 0.4 },
+    ...{ shot: 24, who: "box", past: "cindrake", from: 0.44, to: 0.5 },
     why: "only its snout and its spoon are over the box, and they are before it all along",
   },
   {
