@@ -8,6 +8,10 @@ import {
   type Point,
 } from "./raid-boss-aim.js";
 import {
+  SAFE_RING,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place.js";
+import {
   normalize,
   RULES,
   blankInput,
@@ -33,6 +37,9 @@ const TRICKS = {
   /** Wombolder, Braced by Grudge Thump, stopping a Twin Rush. */
   blockStagger: 15,
 };
+/** Does a polarity pad hold a raider? As far as its ring is drawn, in the twins' raid and the Spire. */
+export const onPolarityPad = (raider: Point, pad: Point) =>
+  standsInRing(raider, pad, S.polarity.padRadius + SAFE_RING.polarityPad);
 /**
  * Smart Polarity: the signs that keep each raider farthest from an
  * opposite sign (raiders standing together share a sign), while everyone
@@ -659,8 +666,7 @@ export class StormTwinsArena extends RaidArena {
       if (
         r.polarityPad &&
         r.polarityPad.sign !== m.sign &&
-        Math.hypot(p.x - r.polarityPad.x, p.y - r.polarityPad.y) <=
-          S.polarity.padRadius
+        onPolarityPad(p, r.polarityPad)
       )
         cancel.add(p.id);
       for (const n of marks) {

@@ -1,5 +1,6 @@
 /**
- * Prism Promenade (chapter 5; painted by scenery/paint/promenade.ts):
+ * Prism Promenade (chapter 5; modeled in scripts/comic-blender,
+ * the light over it painted by scenery/paint/promenade.ts):
  *
  * - far: the washed-out midnight sky, the Sun Atrium at the road's end;
  * - middle: the glass-roofed boulevard, where the cast stands;

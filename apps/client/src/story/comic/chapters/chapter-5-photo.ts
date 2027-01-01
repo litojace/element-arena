@@ -45,12 +45,14 @@ const PEN: ComicActor["has"] = {
   tilt: -14,
   points: true,
 };
+/** The stand's top, where feet go (the modeled one shows a thin strip). */
+const ON_STAND = 20.2;
 /** On the steps, in the middle of the gilt frame. */
 const HALCYRA: ComicActor = {
   who: "halcyra",
   pose: "idle",
   on: "the stand",
-  spot: { x: 57.3, bottom: 21, height: 35 },
+  spot: { x: 57.3, bottom: ON_STAND, height: 35 },
 };
 
 const autograph: ComicPanel = {
@@ -103,7 +105,7 @@ const taDaa: ComicPanel = {
     {
       ...HALCYRA,
       pose: "victory",
-      spot: { x: 57.3, bottom: 21, height: 32 },
+      spot: { x: 57.3, bottom: ON_STAND, height: 32 },
       fall: { at: 300, ms: 320 },
     },
     { ...LUMOTH, spot: { x: 14, bottom: 14, height: 35 } },
@@ -276,7 +278,7 @@ const lastOneStanding: ComicPanel = {
       facing: "right",
       walkIn: { from: -12, ms: 1550 },
       on: "the stand",
-      spot: { x: 50.5, bottom: 21, height: 32 },
+      spot: { x: 50.5, bottom: ON_STAND, height: 32 },
     },
     {
       ...HALCYRA,
@@ -285,7 +287,7 @@ const lastOneStanding: ComicPanel = {
         { at: 1200, facing: "left" },
         { at: 4400, facing: "down" },
       ],
-      spot: { x: 63.5, bottom: 21, height: 35 },
+      spot: { x: 63.5, bottom: ON_STAND, height: 35 },
     },
     {
       ...LUMOTH,
