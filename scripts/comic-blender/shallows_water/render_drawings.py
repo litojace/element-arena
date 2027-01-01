@@ -20,7 +20,7 @@ from shallows_light import daylight  # noqa: E402
 from shallows_water import breaker, splash, stage  # noqa: E402
 from shallows_water.drawings import every  # noqa: E402
 
-WINDOW = (900, 3250, 120, 780)
+WINDOW = (620, 3250, 30, 780)  # what of the picture a drawing may reach: columns, rows
 
 
 def draw(t, scale, samples):
@@ -30,6 +30,7 @@ def draw(t, scale, samples):
     daylight()
     stage.PANEL.set_up(WINDOW, scale)
     model.engine(samples)
+    bpy.context.scene.cycles.transparent_max_bounces = 48  # the thin film lies folded on itself
 
 
 def main():
@@ -43,7 +44,7 @@ def main():
     os.makedirs(o.work, exist_ok=True)
     with open(os.path.join(o.work, "meta.json"), "w") as f:
         json.dump(dict(window=WINDOW, scale=o.scale), f)
-    for ms in [int(t) for t in o.times.split(",")] if o.times else [t for _, t in every()]:
+    for ms in [int(t) for t in o.times.split(",")] if o.times else every():
         began = time.time()
         if o.go_on and os.path.exists(os.path.join(o.work, f"t{ms:+05d}-light.npy")):
             continue

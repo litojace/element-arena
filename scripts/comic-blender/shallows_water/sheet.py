@@ -15,13 +15,15 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from shallows_water import breaker, brush, stage  # noqa: E402
-from shallows_water.drawings import CLIPS, LOW, STILL  # noqa: E402
+from shallows_water.drawings import CLIPS, STILL  # noqa: E402
 
 F = np.float32
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "..", "apps", "client", "src", "story", "comic", "scenery", "drawn")
 WIDE = 2048  # the sheet's width, px
-GAP = 2
+TILE = 32  # px; a drawing is kept as the tiles that hold any of it, so the air between its drops costs nothing
+MARGIN = 4  # px of what lies over and under a tile, kept with it: WebP smears colour across a tile's edge into whatever the sheet has there
+PITCH = TILE + 2 * MARGIN  # from one row of tiles to the next
 SEEN = 3 / 255  # paler than this is nothing
 
 
@@ -29,11 +31,13 @@ def name_of(t):
     return f"t{t:+05d}"
 
 
-def small(light, k):
-    """A render shrunk to the sheet's scale: its colours are already weighed
-    by how much they hide."""
-    size = round(light.shape[1] * k), round(light.shape[0] * k)
-    return cv2.resize(light.astype(F), size, interpolation=cv2.INTER_AREA) if k < 1 else light.astype(F)
+def small(picture, k):
+    """A painted picture shrunk to the sheet's scale, each pixel's colour
+    weighed by how much it hides."""
+    weighed = np.dstack([picture[..., :3] * picture[..., 3:], picture[..., 3]]).astype(F)
+    size = round(picture.shape[1] * k), round(picture.shape[0] * k)
+    shrunk = cv2.resize(weighed, size, interpolation=cv2.INTER_AREA)
+    return np.dstack([shrunk[..., :3] / np.maximum(shrunk[..., 3:], 1e-4), shrunk[..., 3]])
 
 
 def trimmed(picture):
@@ -44,61 +48,66 @@ def trimmed(picture):
     return picture[r, c], (int(c.start), int(r.start))
 
 
-def packed(sizes):
-    """Where each (w, h) goes on shelves, tallest first, and how high it all is."""
-    spots, x, y, shelf = {}, 0, 0, 0
-    for i in sorted(range(len(sizes)), key=lambda i: -sizes[i][1]):
-        w, h = sizes[i]
-        if x + w > WIDE:
-            x, y, shelf = 0, y + shelf + GAP, 0
-        spots[i] = x, y
-        x, shelf = x + w + GAP, max(shelf, h)
-    return [spots[i] for i in range(len(sizes))], y + shelf
+def tiled(picture):
+    """The tiles of a picture that hold anything: their pixels (MARGIN more
+    above and below), and runs of them as [first cell, how many, ...], cells counted along its rows."""
+    h, w = picture.shape[:2]
+    down, across = -(-h // TILE), -(-w // TILE)
+    whole = np.zeros((down * TILE + 2 * MARGIN, across * TILE, 4), F)
+    whole[MARGIN:MARGIN + h, :w] = picture
+    bands = np.stack([whole[r * TILE:(r + 1) * TILE + 2 * MARGIN] for r in range(down)])
+    cells = bands.reshape(down, PITCH, across, TILE, 4).swapaxes(1, 2).reshape(-1, PITCH, TILE, 4)
+    held = np.flatnonzero((cells[:, MARGIN:-MARGIN, :, 3] > SEEN).any((1, 2)))
+    begins = np.flatnonzero(np.diff(held, prepend=-2) != 1)
+    lengths = np.diff(begins, append=len(held))
+    return cells[held], [int(n) for pair in zip(held[begins], lengths) for n in pair]
 
 
-def way(t):
-    """Where the wave's middle stands at t ms, in the picture's units, and how
-    large a champion shows there: what a drawing is carried along by."""
-    x, y = stage.place(np.zeros(1), np.array([float(breaker.RUN(t / 1000)) - 0.3]))
-    unit, row, away = stage.PANEL.seen(x[0], y[0], 0.0)
-    return [round(float(v), 2) for v in (unit, row, stage.PANEL.focal / away)]
+def laid(tiles):
+    """Every tile on one sheet, in rows."""
+    across = WIDE // TILE
+    down = -(-len(tiles) // across)
+    sheet = np.zeros((down * across, PITCH, TILE, 4), F)
+    sheet[:len(tiles)] = tiles
+    return sheet.reshape(down, across, PITCH, TILE, 4).swapaxes(1, 2).reshape(down * PITCH, WIDE, 4)
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
-    a.add_argument("--scale", type=float, default=0.64, help="px for each of the picture's units (900 to a panel's height)")
+    a.add_argument("--scale", type=float, default=0.56, help="px for each of the picture's units (900 to a panel's height)")
     a.add_argument("--low", action="store_true", help="the sheet of a phone on Low graphics")
-    a.add_argument("--quality", type=int, default=80)
+    a.add_argument("--quality", type=int, default=74)
     o = a.parse_args()
     with open(os.path.join(o.work, "meta.json")) as f:
         meta = json.load(f)
     x0, _, r0, _ = meta["window"]
     hit_unit, hit_row, _ = stage.PANEL.seen(*stage.HIT, 0.0)
-    cels, clips = [], {}
-    for clip, it in CLIPS.items():
-        times = LOW[clip] if o.low else it.at
-        clips[clip] = {"first": len(cels), "count": len(times), "glides": it.glides}
-        for t in times:
-            picture = brush.painted(small(np.load(os.path.join(o.work, name_of(t) + "-light.npy")), o.scale / meta["scale"]), o.scale)
+    tiles, clips = [], []
+    for it in CLIPS:
+        drawings = []
+        for t in it.low if o.low else it.at:
+            render = np.load(os.path.join(o.work, name_of(t) + "-light.npy"))
+            picture = small(brush.painted(render, meta["scale"], float(breaker.film(t / 1000))), o.scale / meta["scale"])
             cut, (left, top) = trimmed(picture)
-            unit, row, big = way(t)
-            cels.append(dict(at=t, cut=cut, left=round(left / o.scale + x0 - hit_unit, 2), top=round(top / o.scale + r0 - hit_row, 2),
-                             way=[round(unit - hit_unit, 2), round(row - hit_row, 2), big], melts=t >= it.melts_from))
-    spots, tall = packed([(c["cut"].shape[1], c["cut"].shape[0]) for c in cels])
-    sheet = np.zeros((tall, WIDE, 4), F)
-    notes = []
-    for c, (x, y) in zip(cels, spots):
-        h, w = c["cut"].shape[:2]
-        sheet[y:y + h, x:x + w] = c["cut"]
-        notes.append(dict(at=c["at"], x=x, y=y, w=w, h=h, left=c["left"], top=c["top"], way=c["way"], **({"melts": True} if c["melts"] else {})))
+            held, runs = tiled(cut)
+            drawings.append(dict(at=t, left=round(left / o.scale + x0 - hit_unit, 2), top=round(top / o.scale + r0 - hit_row, 2),
+                                 w=cut.shape[1], h=cut.shape[0],
+                                 tile=sum(map(len, tiles)), runs=runs))
+            tiles.append(held)
+        clips.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, drawings=drawings))
+    sheet = laid(np.concatenate(tiles))
+    tall = sheet.shape[0]
+    if tall > 4096:
+        raise SystemExit(f"sheet: {WIDE} x {tall} px is more than a phone's canvas takes; fewer drawings or a smaller --scale")
     os.makedirs(OUT, exist_ok=True)
     name = "shallows-breaker" + ("-low" if o.low else "")
     path = os.path.join(OUT, name + ".webp")
     Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path, quality=o.quality, method=6, alpha_quality=90)
     with open(os.path.join(OUT, name + ".json"), "w") as f:
-        json.dump(dict(scale=o.scale, still=[n["at"] for n in notes].index(STILL), clips=clips, drawings=notes), f, indent=1)
+        json.dump(dict(scale=o.scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=STILL, clips=clips), f, separators=(",", ":"))
         f.write("\n")
+    notes = [d for c in clips for d in c["drawings"]]
     print(f"{name}: {len(notes)} drawings, {WIDE} x {tall}, {os.path.getsize(path) / 1024:.0f} KB, {WIDE * tall * 4 / 1e6:.1f} MB decoded")
 
 

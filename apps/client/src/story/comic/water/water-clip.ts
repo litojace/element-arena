@@ -1,0 +1,149 @@
+/**
+ * Water drawn moment by moment (docs/story-scenery.md, "Water that moves"):
+ * the map of a sheet of drawings, as scripts/comic-blender/shallows_water
+ * writes it, and which drawing shows when. Nothing here touches the page.
+ *
+ * Lengths are the picture's units, a panel's height being 900 of them, from
+ * the point where the water lands; moments are ms from when it does.
+ */
+
+/** A panel's height in the picture's units. */
+export const PANEL_UNITS = 900;
+
+export interface WaterDrawing {
+  at: number;
+  /** Its corner, and its size in the sheet's pixels. */
+  left: number;
+  top: number;
+  w: number;
+  h: number;
+  /** Its first tile on the sheet, and which of its own cells its tiles fill:
+   *  [first cell, how many, …], counted along its rows. */
+  tile: number;
+  runs: readonly number[];
+}
+
+/** One stretch of the water, all behind the cast or all in front of it. */
+export interface WaterClip {
+  front: boolean;
+  /** It is gone from then on. */
+  until: number | null;
+  /** Each drawing is carried and stretched to where the next lies. */
+  glides: boolean;
+  /** From then on each drawing fades into the next. */
+  meltsFrom: number | null;
+  drawings: readonly WaterDrawing[];
+}
+
+export interface WaterMap {
+  /** The sheet's pixels for each unit. */
+  scale: number;
+  /** A tile's side, px, what is kept over and under it, and how many stand
+   *  in a row of the sheet. */
+  tile: number;
+  margin: number;
+  across: number;
+  /** The moment of the drawing Reduce motion holds. */
+  still: number;
+  clips: readonly WaterClip[];
+}
+
+/** When its first drawing comes and its last. */
+export function spanOf({ clips }: WaterMap) {
+  const moments = clips.flatMap((clip) => clip.drawings.map(({ at }) => at));
+  return { from: Math.min(...moments), to: Math.max(...moments) };
+}
+
+/** Which drawing of a clip shows at `ms`, how far on to the next that is
+ *  (0 to 1), and how much of the next shows through already. */
+export interface WaterMoment {
+  drawing: WaterDrawing;
+  next?: WaterDrawing;
+  on: number;
+  melted: number;
+}
+
+/** What of `clip` shows at `ms`: nothing before it begins or once it is gone. */
+export function momentOf(clip: WaterClip, ms: number): WaterMoment | undefined {
+  const { drawings, until, meltsFrom } = clip;
+  if (ms < drawings[0].at || (until !== null && ms >= until)) return undefined;
+  const after = drawings.findIndex(({ at }) => at > ms);
+  const i = (after < 0 ? drawings.length : after) - 1;
+  const drawing = drawings[i];
+  const next = drawings[i + 1];
+  const ends = next?.at ?? until ?? undefined;
+  const on = ends === undefined ? 0 : (ms - drawing.at) / (ends - drawing.at);
+  const melts = next && meltsFrom !== null && drawing.at >= meltsFrom;
+  return { drawing, next, on, melted: melts ? on : 0 };
+}
+
+/**
+ * Where a clip's canvas lies for a moment of it: its corner, and how much it
+ * is stretched each way. A gliding clip's box goes from its drawing's to the
+ * next one's, so its front and its crest never jump as the drawings change;
+ * any other keeps to the room all its drawings need.
+ */
+export function placeOf(
+  clip: WaterClip,
+  { drawing, next, on }: Pick<WaterMoment, "drawing" | "next" | "on">,
+) {
+  if (!clip.glides || !next) {
+    const { left, top } = clip.glides ? drawing : roomOf(clip);
+    return { left, top, wide: 1, high: 1 };
+  }
+  const between = (from: number, to: number) => from + on * (to - from);
+  return {
+    left: between(drawing.left, next.left),
+    top: between(drawing.top, next.top),
+    wide: between(1, next.w / drawing.w),
+    high: between(1, next.h / drawing.h),
+  };
+}
+
+/** The corner every drawing of a clip lies right of and below. */
+const roomOf = ({ drawings }: WaterClip) => ({
+  left: Math.min(...drawings.map((d) => d.left)),
+  top: Math.min(...drawings.map((d) => d.top)),
+});
+
+/** Where a drawing begins on its clip's canvas, in whole pixels. */
+export function cornerOf(clip: WaterClip, d: WaterDrawing, scale: number) {
+  if (clip.glides) return { x: 0, y: 0 };
+  const { left, top } = roomOf(clip);
+  return {
+    x: Math.round((d.left - left) * scale),
+    y: Math.round((d.top - top) * scale),
+  };
+}
+
+/** How large a clip's canvas is: each of its drawings fits. */
+export function canvasSize(clip: WaterClip, scale: number) {
+  const ends = clip.drawings.map((d) => {
+    const { x, y } = cornerOf(clip, d, scale);
+    return [x + d.w, y + d.h] as const;
+  });
+  return {
+    width: Math.max(...ends.map(([right]) => right)),
+    height: Math.max(...ends.map(([, foot]) => foot)),
+  };
+}
+
+/** Where each tile of a drawing lies on the sheet and in the drawing, px. */
+export function tilesOf(
+  { tile: side, margin, across }: Pick<WaterMap, "tile" | "margin" | "across">,
+  { w, tile, runs }: WaterDrawing,
+) {
+  const cellsAcross = Math.ceil(w / side);
+  const tiles: { sx: number; sy: number; x: number; y: number }[] = [];
+  for (let r = 0; r < runs.length; r += 2)
+    for (let cell = runs[r]; cell < runs[r] + runs[r + 1]; cell++) {
+      const nth = tile + tiles.length;
+      tiles.push({
+        sx: (nth % across) * side,
+        sy: Math.floor(nth / across) * (side + 2 * margin) + margin,
+        x: (cell % cellsAcross) * side,
+        y: Math.floor(cell / cellsAcross) * side,
+      });
+    }
+  return tiles;
+}

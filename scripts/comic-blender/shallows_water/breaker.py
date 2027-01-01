@@ -89,13 +89,23 @@ def whiteness(s, v, w, age, t):
     return np.clip(np.maximum.reduce([lip, down, foot, heel, all_]), 0, 1).astype(F)
 
 
+def film(t):
+    """How far it has thinned out into a film, 0 to 1."""
+    return smooth(0.75, 1.45, t)
+
+
 def cover(s, v, white, t):
     """How much of the sand it hides: all, until it is a thin film that runs
     off and leaves the sand wet, its foam last."""
-    spent = smooth(0.9, 1.9, t)
-    film = 1 - 0.80 * spent - 0.20 * smooth(1.6, 2.4, t)
-    edge = smooth(0.0, 0.05 + 0.10 * spent, v) * smooth(1.0, 0.95 - 0.25 * spent, v) * smooth(0, 0.25 * spent + 0.001, 1 - np.abs(s) / HALF)
-    return np.where(spent > 0, np.maximum(film, white * (1 - 0.45 * smooth(1.5, 2.4, t))) * edge, 1.0).astype(F)
+    spent, gone = film(t), smooth(1.3, 2.2, t)
+    # (the film is two layers deep, so each hides less than what is seen)
+    hides = np.maximum(1 - 0.70 * spent - 0.17 * gone, white * (1 - 0.15 * gone))
+    # its edge lies in tongues, and draws back
+    tongues = (wn.at(s, s * 0, 0.55, 651, 3) - 0.25) * 0.55 * spent
+    front = smooth(0.0, 0.05 + 0.10 * spent, v - np.maximum(tongues, 0))
+    back = smooth(1.0, 0.95 - 0.25 * spent, v + np.maximum(tongues, 0) * 0.6)
+    sides = smooth(0, 0.30 * spent + 0.001, 1 - np.abs(s) / HALF)
+    return np.where(spent > 0, hides * front * back * sides, 1.0).astype(F)
 
 
 def normals(x, y, z):
@@ -117,5 +127,6 @@ def build(t, place, high):
     ripple = (wn.at(s + 0.35 * v, w * 0.55, 0.16, 621, 2) - 0.5) * 0.030 * size * (1 - white)
     p = np.stack([x, y, up], -1) + n * (thick + ripple)[..., None]
     p[..., 2] = np.maximum(p[..., 2], -0.02)
+    col = mix(col, mix(rgb(THIN), rgb(GLOW), 0.5), film(t) * 0.75)
     col = mix(col, rgb(WHITE), white)
     water.stand("breaker", p.reshape(-1, 3), faces_of(s.shape), col.reshape(-1, 3), cover(s, v, white, t).ravel())

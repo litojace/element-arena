@@ -1,0 +1,47 @@
+/* Water that moves in a comic's panel (story/comic/water/). The box is as
+   large as the panel is high and stands on the point the water lands on; the
+   canvas in it is carried by its own transform. */
+:root[data-ui="poster"] .story-comic .sc-water {
+  position: absolute;
+  height: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-comic .sc-water-art {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* The water reads its clock off this one (water-nodes.ts). It comes up out
+   of the horizon, never all at once. */
+:root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-water {
+  animation: sc-water-clock var(--ms) linear var(--at) both;
+}
+@keyframes sc-water-clock {
+  from {
+    opacity: 0;
+  }
+  6%,
+  to {
+    opacity: 1;
+  }
+}
+/* Reduce motion: one drawing, about to come down, that fades in and away. */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-water {
+  animation: sc-water-still var(--still-ms) ease-in-out var(--at) both;
+}
+@keyframes sc-water-still {
+  from,
+  to {
+    opacity: 0;
+  }
+  35%,
+  72% {
+    opacity: 1;
+  }
+}

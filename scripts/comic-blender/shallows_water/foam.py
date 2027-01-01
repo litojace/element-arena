@@ -7,7 +7,7 @@ import world_noise as wn
 from noise import mix, rgb, smooth
 
 DEEP, BODY, THIN, GLOW = "#1c86a4", "#33a8b3", "#6fd6c6", "#c2f2df"
-WHITE, SHADED = "#fbfffa", "#bfe6e0"
+WHITE = "#fbfffa"
 
 
 def billow(x, y, size, seed):

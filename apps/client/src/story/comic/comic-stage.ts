@@ -34,6 +34,11 @@ import {
   paintedProp,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
+import {
+  loadWater,
+  type WaterName,
+  type WaterSheet,
+} from "./water/water-sheets";
 import { buildPanel } from "./comic-panel";
 import {
   armsAtRest,
@@ -150,6 +155,8 @@ export class ComicStage {
   private readonly scenery = new Map<string, HTMLImageElement>();
   /** Painted props drawn as canvases for the panels, by picture (prop()). */
   private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
+  /** The sheets of moving water, one of each for the whole comic. */
+  private readonly water = new Map<WaterName, WaterSheet>();
   /** The panels whose cast didn't paint or couldn't be put in: they have
    *  their words, and nobody. */
   private readonly castless = new Set<ComicPanel>();
@@ -226,6 +233,7 @@ export class ComicStage {
     const [scenery, painted] = await Promise.all([
       loadScenery({ pages: [page] }, this.pace),
       this.paintCast(page),
+      loadWater(page, this.water, this.pace.fetch),
     ]);
     // (One dropped meanwhile leaves its pictures out, and says nothing.)
     await this.pace.pause();
@@ -311,6 +319,7 @@ export class ComicStage {
           {
             pose: (a) => this.still(a, panel),
             prop: (thing) => this.prop(thing, panel),
+            water: (water) => this.water.get(water),
           },
           p,
         );
@@ -453,5 +462,7 @@ export class ComicStage {
     this.stills.clear();
     for (const c of this.props.values()) c.width = c.height = 0;
     this.props.clear();
+    for (const { picture } of this.water.values()) picture.close();
+    this.water.clear();
   }
 }
