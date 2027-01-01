@@ -563,16 +563,19 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   run), `hangs` (over an edge: say where with `edge`).
 - **At ease** each has its own: ask `tailOf(id, "rests")`. Voltkit's stands up
   in the game's curl, Pyranda's is a little more upright than Cindrake's.
-- **On things:** it lies along the ground by itself, with its contact shadow.
+- **On things:** it lies along the ground by itself, in its figure's one shadow.
   Past `edge` it hangs. Round a box, a cake or a friend, bend it yourself and
   give `tailFaults` the thing.
-- **Its contact shadow never blinks** (owner, 31 Dec: a dark dot was there for
-  three pictures while Voltkit's tail brushed the floor). It grows with how much
-  of the tail touches and comes and goes over 0.2 s, never by a yes or no:
-  `episodes/ep2/cast/tail-lies.ts` and `tail-shadow.ts`; what appears or goes at
-  once is found by `continuity/shadow-pops.ts` (episode 2 asks it in
-  `check-footing.mts`, for tails, figures and things). An episode that draws
-  tail shadows takes these three, not a copy.
+- **It has no shadow of its own** (owner, 31 Dec, for every episode: a round
+  dark spot under a tail is wrong; the new look is "đúng ý rồi"). The one shadow
+  at the feet reaches out softly past the tail's end on that side, while the
+  tail lies or hangs low. It draws in over some pictures as the tail or the feet
+  go up, and is round in a hop. Since commit 53f983add:
+  `episodes/ep2/cast/shadow-reach.ts` (how far, and how quickly),
+  `cast/tail-shadow.ts` and `kitchen/air-shadow.ts`; `roundShadow` on an actor
+  turns it off. What appears or goes at once is found by
+  `continuity/shadow-pops.ts` (episode 2 asks it in `check-footing.mts`, for
+  figures and things). Take these, not a copy.
 - **Late:** `following(told, t)` lets it come after the body, the tip last, three
   frames behind. `swaying` is its slow sway at rest.
 - **As thick as the game draws it**, at the root too, from every side (owner,
