@@ -30,6 +30,11 @@ export interface Film {
   close(): void;
 }
 
+/** Whether anybody walks in it, and is heard to: not with Reduce motion, nor
+ *  on Low graphics, where faces and poses still change in their time. */
+export const filmWalks = ({ moving }: Pick<ComicStage, "moving">) =>
+  moving && !lowGraphics();
+
 /**
  * Make the film's pictures and load its sounds: nothing shows yet.
  * `titleCues`, played under the title, use the film's own recordings.
@@ -61,6 +66,7 @@ export async function makeFilm(
     pages.append(page);
     return { page, node };
   });
+  const walks = filmWalks(stage);
   let cues: ComicCues | undefined;
   let soundscape: ComicSoundscape | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -76,12 +82,11 @@ export async function makeFilm(
     node.classList.toggle(
       "is-rigged",
       stage.play(panels[i], node, {
-        // Faces and poses change in their time; nobody walks.
-        still: !stage.moving || lowGraphics(),
+        still: !walks,
         from: 0,
       }),
     );
-    cues?.play(panels[i], { moving: stage.moving });
+    cues?.play(panels[i], { moving: walks });
     soundscape?.play(panels[i]);
     timer = setTimeout(
       () => (i + 1 < panels.length ? show(i + 1, ended) : ended()),
@@ -102,7 +107,7 @@ export async function makeFilm(
       clearTimeout(timer);
       // (Skipped to, it has no place: where the film was is not where it is.)
       const title = { ...panels.at(-1)!, cues: titleCues, sound: TITLE_SOUND };
-      cues?.play(title, { moving: stage.moving });
+      cues?.play(title, { moving: walks });
       soundscape?.play(title);
     },
     close() {

@@ -11,6 +11,7 @@ import {
   TITLE_CUES,
   WRONG,
 } from "../../apps/client/src/story/premiere/film";
+import { filmWalks } from "../../apps/client/src/story/premiere/film-player";
 import { LIGHTS_CATCH } from "../../apps/client/src/story/comic/backdrops/hum";
 import { WAVES_BREAK } from "../../apps/client/src/story/comic/backdrops/premiere-places";
 import {
@@ -18,7 +19,10 @@ import {
   quietStretches,
 } from "../../apps/client/src/story/comic/comic-soundscape";
 import { placeOf } from "../../apps/client/src/story/comic/soundscapes";
-import { comicRecordings } from "../../apps/client/src/story/comic/comic-cues";
+import {
+  comicRecordings,
+  panelCues,
+} from "../../apps/client/src/story/comic/comic-cues";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import {
   facingAt,
@@ -33,6 +37,11 @@ import { storyintro as EN } from "../../apps/client/src/i18n/areas/storyintro/en
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
+const low = vi.hoisted(() => vi.fn(() => false));
+vi.mock("../../apps/client/src/graphics-quality", async (real) => ({
+  ...(await real<object>()),
+  lowGraphics: low,
+}));
 
 const panels = PREMIERE_FILM.pages.map((page) => page.panels[0]);
 const at = (line: string): ComicPanel => {
@@ -226,6 +235,41 @@ describe("the places behind it", () => {
     const [cut, ...more] = birds("wrong");
     expect(more).toEqual([]);
     expect(cut.at + cut.cutAfter!).toBeLessThan(WRONG.at);
+  });
+});
+
+describe("the walk down the road", () => {
+  const stepsHeard = (moving: boolean) =>
+    panelCues(at("off"), { moving }).filter(([, cue]) => cue === "stepGround");
+
+  it("is heard only where it is seen: not with Reduce motion, nor on Low", () => {
+    expect(stepsHeard(true).length).toBeGreaterThan(5);
+    expect(stepsHeard(false)).toEqual([]);
+    low.mockReturnValue(false);
+    expect(filmWalks({ moving: true })).toBe(true);
+    expect(filmWalks({ moving: false })).toBe(false);
+    low.mockReturnValue(true);
+    expect(filmWalks({ moving: true })).toBe(false);
+  });
+});
+
+describe("the two by the sea", () => {
+  // In panel heights, at 28 and 31 % tall: half of each, measured in the film.
+  const HALF = { puddle: 0.2, coral: 0.22 };
+  /** Where a villager's middle is, in heights of a panel `shape` times as
+   *  wide as high. */
+  const middle = (who: string, shape: number) => {
+    const { spot } = at("sea").actors.find((a) => a.who === who)!;
+    return (spot.x * shape + (spot.aside ?? 0) * spot.height) / 100;
+  };
+  it("are whole and apart on every screen, a desktop's too", () => {
+    for (const shape of [1.6, 667 / 375, 852 / 393, 2.4]) {
+      const first = middle("puddle", shape);
+      expect(first, `${shape}`).toBeGreaterThan(HALF.puddle);
+      expect(middle("coral", shape) - first, `${shape}`).toBeGreaterThan(
+        HALF.puddle + HALF.coral - 0.03,
+      );
+    }
   });
 });
 

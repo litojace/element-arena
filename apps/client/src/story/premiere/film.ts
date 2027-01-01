@@ -218,7 +218,9 @@ const SEA: ComicPanel = {
       facing: "right",
       mood: "happy",
       sways: SWAYS,
-      spot: { x: 11.5, bottom: 10.5, height: 28 },
+      // (Both by their own height from the left edge, so that on a narrow
+      // screen neither is cut off there nor stands over the other's face.)
+      spot: { x: 1, aside: 0.96, bottom: 10.5, height: 28 },
     },
     {
       who: "coral",
@@ -226,7 +228,7 @@ const SEA: ComicPanel = {
       facing: "right",
       mood: "happy",
       sways: SWAYS,
-      spot: { x: 32, bottom: 9, height: 31 },
+      spot: { x: 1, aside: 2.2, bottom: 9, height: 31 },
     },
   ],
   sounds: SONG.map((_, i) => ({
@@ -494,6 +496,8 @@ const OFF_YOU_GO: ComicPanel = {
       at: LEAVES_AT + i * STEP_MS,
       cue: "stepGround" as const,
       volume: LOUD.steps / (1 + i * 0.35),
+      // (With Reduce motion and on Low graphics you stand at the gate.)
+      ofMotion: true as const,
     })),
     // (And there it is again, once you are through the gate.)
     { at: 3000, cue: "bobwhite", volume: LOUD.bird },

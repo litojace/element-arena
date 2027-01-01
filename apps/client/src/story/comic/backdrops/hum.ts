@@ -39,9 +39,9 @@ function humWith(tuned: number): Backdrop {
  *  unhurried, and they all burn on. */
 export const LIGHTS_CATCH = { first: 550, every: 480, over: 420 };
 /** They hang closer than in "Previously", so all seven are in the picture on
- *  every phone: one shrink of the whole string about its middle light, so
+ *  every phone and desktop: one shrink of the whole string about its middle light, so
  *  the thread still meets from light to light. */
-const CLOSE = 0.72;
+const CLOSE = 0.66;
 /** And higher up: under each there is room for its Keeper's shape. */
 const RAISED = 110;
 const closer = ({ x, y }: { x: number; y: number }) => {
