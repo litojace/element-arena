@@ -5,7 +5,8 @@
  *   YOU=tidefin OUT=/tmp/clips npx playwright test premiere-clip \
  *     --config scripts/comic-clip/playwright.config.ts --trace off
  *
- * Options: LANGS=en,vi (default en); SIZE=852x393; YOU=<champion>,<champion>;
+ * Options: LANGS=en,vi (default en); SIZE=852x393; YOU=<champion>,<champion>,
+ * each dressed if you say so (tidefin:sky-pirates);
  * STRIP=0.5 for the sheets alone, a frame every that many seconds, without a
  * clip; TITLE=4 for how long it stays on the title, s; MOTION=reduced;
  * GRAPHICS=low.
@@ -87,7 +88,7 @@ for (const you of PLAYERS)
       mkdirSync(OUT, { recursive: true });
       const name = join(
         OUT,
-        `premiere-${you}-${lang}-${WIDTH}x${HEIGHT}${REDUCED ? "-reduced" : ""}${GRAPHICS ? `-${GRAPHICS}` : ""}${only ? `-${only}` : ""}`,
+        `premiere-${you.replace(":", "+")}-${lang}-${WIDTH}x${HEIGHT}${REDUCED ? "-reduced" : ""}${GRAPHICS ? `-${GRAPHICS}` : ""}${only ? `-${only}` : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
       else {

@@ -5,7 +5,9 @@
  * mixed as the game plays them.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { setSelected } from "../../apps/client/src/app/app-state";
+import { setWornSkins } from "../../apps/client/src/fighter-selection";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
 import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import { openPremiere } from "../../apps/client/src/story/premiere/premiere";
@@ -82,12 +84,20 @@ const recorder: ComicAudio = {
   },
 };
 
-/** Who the player is, if the script names one. */
+/** Who the player is, if the script names one: a champion's id, or dressed,
+ *  as in "tidefin:sky-pirates" (its skin of that collection, fully awake). */
 function playAs(you: string | undefined) {
   if (you === undefined) return;
-  if (!(you in CHARACTERS))
+  const [champion, outfit] = you.split(":");
+  if (!(champion in CHARACTERS))
     throw new Error(`comic-clip: YOU=${you} is no champion's id`);
-  setSelected(you as CharacterId);
+  const id = champion as CharacterId;
+  setSelected(id);
+  if (!outfit) return;
+  const skin = `${champion}-${outfit}`;
+  if (!CHAMPION_SKINS.some((it) => it.id === skin))
+    throw new Error(`comic-clip: YOU=${you}: the Shop has no skin ${skin}`);
+  setWornSkins({ [id]: { skin, stage: 3 } });
 }
 
 /** The story's premiere, as a new player's Lobby opens it; or only its
