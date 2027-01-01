@@ -34,7 +34,7 @@ const SOFT_EDGE = 1.3,
 /** The least it is from its middle to its rim, in figure heights. */
 const NARROWEST = 0.12;
 /** Its rim is this far past a tail's end, in figure heights. */
-const PAST_TAIL = 0.1;
+const PAST_TAIL = 0.12;
 /** How much of it lies nearer than the feet's line: they stand on it. */
 const BELOW_FEET = 0.42;
 /** Up on a thing, a touch of it: claws on a plank have to darken it. */

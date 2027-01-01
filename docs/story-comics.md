@@ -310,13 +310,17 @@ same for a champion whose own look holds something, which would lie over it.
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
-for all, so a silhouette of "you" may wave. `lamp` is where a lamp
-behind a figure stands, in percent of the panel: the figure throws a soft
-shadow of its own shape, away from the lamp (`cast-shadow.ts`). Only for one
-that stays where it stands. `clearShadow` with it makes that shadow longer,
-dark and sharp enough to read: Inkpurr's, by which chapter 3 tells the real
-one from its copies. Leave it room inside the panel
-(`story-clear-shadow.spec.ts`).
+for all, so a silhouette of "you" may wave. `lamp` is only for a page that is
+about a shadow: it is where a lamp behind the figure stands, in percent of the
+panel. Besides the soft shadow everybody has, the figure throws its own shape
+away from it (`cast-shadow.ts`): clearest at its feet, softer and paler toward
+the head, longer the farther from the lamp. Everybody in that lamp's light has
+it, or one looks lit by another world (owner, 1 Jan). Chapter 3 has the two
+there are: the lantern by which the real Inkpurr is told from its copies, who
+have none, and your shadow, put back on a little crooked. Only for figures that
+stay where they stand. Keep the shape whole inside the panel
+(`story-clear-shadow.spec.ts`) and off a post's foot: whoever stands by a post
+has their feet level with its foot, or nearer.
 
 A figure that needs more room round it than a champion does (a long cast
 shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
@@ -608,33 +612,31 @@ fails where one covers it.
 
 ## Shadows
 
-Every figure has one, drawn for you (`figure-shade.ts`): a dark contact
-right under its feet, and a soft one as big as its body that falls the way
-the place's own painted shadows do. You say three things:
+Every figure has one, and only one, drawn for you the way the films draw
+theirs (`figure-shade.ts` works it out, `shade-node.ts` paints it; owner, 31
+Dec): a soft shape at its feet, darkest under what stands there and fading to
+nothing. No light throws it to a side, and no second one lies under it. A
+tail on the ground has none of its own: on that side the one shadow reaches
+softly past the tail's end. You say two things:
 
-- **The backdrop's light,** `shadows` (`backdrops/backdrop.ts`), read off
-  its painted shadows at 3×: what they fall away from (`"left"`, `"right"`,
-  or a point: a bright door's foot, the place under a sun ahead of us), how
-  long, how dark. `ground-lights.ts` has a low sun on either side. With no
-  clear light leave it out: the shadow lies round the feet.
 - **Where the ground stops,** `groundEnds`: a dock's end or a round
   balcony's rim, as a few points along it, and the height of its front edge.
   Shadows are cut there, but not those of who stands past it, on the sand. The cut
   goes along with a figure that walks, so nobody walks up to such an end.
-- **What a figure is on,** `on: "the bench"`: only the contact then, so
-  nothing hangs over the thing's front. It is as wide as the body near the
+- **What a figure is on,** `on: "the bench"`: it is flatter and smaller
+  then, so nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
   `onWide` where that top ends under the body (a post, a wave's crest), and
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
   a bench's narrow strip is hidden behind a round body. That shadow comes
   nearer to us, so stand the figure back from the thing's front edge.
 
-The widths are read from the painted figure: a new skin or a new body needs
-nothing here.
+The widths, and how far a tail lies out, are read from the painted figure: a
+new skin or a new body needs nothing here.
 
-`floats` lifts a figure off its shadow: the higher, the wider and paler. A
-hop draws the shadow in, and a figure that falls in brings its shadow as it
-lands: a new motion that leaves the ground adds its height to `aloft`
+`floats` lifts a figure off its shadow. In the air, in a hop too, it lies
+straight below, and the higher the figure the wider, softer, paler and
+rounder it is. A figure that falls in brings its shadow as it lands: a new motion that leaves the ground adds its height to `aloft`
 (`comic-timing.ts`).
 
 `noShadow` always gives its reason (`NoShadow` in `comic-types.ts`): `"cut
@@ -751,10 +753,6 @@ Low the whole stone's still fades into Terradon's. When each thing happens to
 it is in `cast/stone-coat/times.ts`, which its sound reads too
 ([story-audio/direction.md](story-audio/direction.md), "The stone that
 breaks"): a page needs no cue for it.
-
-A place with a low sun says which side it is on (`sun: "left"` in its
-backdrop): the cast's shades then reach away from it, as the painted ones
-do.
 
 ## Lettered sound
 

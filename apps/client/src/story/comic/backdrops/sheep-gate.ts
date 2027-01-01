@@ -7,7 +7,6 @@
  * too, up to 23.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
 const FLOOR: Floor = { eye: 44, wall: 24 };
 
@@ -17,7 +16,6 @@ export const SHEEP_GATE_BACKDROPS = {
   "sheep-gate": {
     layers: { far: SKY, mid: [{ picture: "sheep-gate-mid" }] },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: FLOOR,
   },
   "sheep-gate-close": {
@@ -26,6 +24,5 @@ export const SHEEP_GATE_BACKDROPS = {
       mid: [{ picture: "sheep-gate-mid-soft" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;

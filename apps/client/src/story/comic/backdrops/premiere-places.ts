@@ -6,7 +6,6 @@
  * mountains (sheep_road).
  */
 import type { Backdrop, ScenePiece } from "./backdrop";
-import { HIGH_LEFT, LOW_LEFT } from "./ground-lights";
 
 /** The waves break one after another, on the song's notes (drawn so:
  *  scripts/comic-blender/song_wash/stage.py). */
@@ -51,7 +50,6 @@ export const PREMIERE_PLACES_BACKDROPS = {
       mid: [{ picture: "song-beach" }],
     },
     ground: "painted",
-    shadows: HIGH_LEFT,
     floor: { eye: 44, wall: 20 },
   },
   "soup-hearth": {
@@ -75,7 +73,6 @@ export const PREMIERE_PLACES_BACKDROPS = {
       mid: [{ picture: "sheep-road-mid" }],
     },
     ground: "painted",
-    shadows: LOW_LEFT,
     floor: { eye: 44, wall: 19 },
   },
 } satisfies Record<string, Backdrop>;

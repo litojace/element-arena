@@ -84,8 +84,8 @@ const WAKES_IN_STILLS_MS = 500;
  *  (2.5 rig units of 80: tests/visual/story-comic-skins.spec.ts). */
 const HEM = 0.032;
 
-/** Its shadow on the ground (figure-shade.ts), or its own shape along it, where
- *  the story is about that (cast-shadow.ts): one, never both. */
+/** Its shadow on the ground (figure-shade.ts); under that, where the page is
+ *  about shadows, its own shape along it too (cast-shadow.ts). */
 function shadow(
   a: ComicActor,
   index: number,
@@ -95,7 +95,6 @@ function shadow(
   const { ground, groundEnds, light }: Backdrop = BACKDROPS[panel.backdrop];
   const painted = cast.pose(a);
   if (!painted) return [];
-  if (a.lamp !== undefined) return [castShadow(painted, a.spot, a.lamp)];
   if (ground === "none" || a.noShadow) return [];
   const stand = standOf(a, panel.width);
   const floats = a.floats ?? 0;
@@ -116,9 +115,10 @@ function shadow(
   shade.dataset.actor = String(index);
   restShade(shade, a);
   // (It lies flat, whichever way its figure leans.)
-  return a.layer
-    ? timed({ ...timingOf(a), tilts: undefined }, [shade])
-    : [shade];
+  if (a.layer) return timed({ ...timingOf(a), tilts: undefined }, [shade]);
+  return a.lamp === undefined
+    ? [shade]
+    : [castShadow(painted, a.spot, a.lamp), shade];
 }
 
 /** The wash its live figure has, over an actor's still. */
