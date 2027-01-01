@@ -27,6 +27,9 @@ import {
 import {
   packSpirePieces,
   spireFloorPieces,
+  spireFloorTint,
+  spireStarSpots,
+  tintAtHeight,
 } from "../../apps/client/src/spire-court-art";
 import {
   MODELED_SPIRE_RECT,
@@ -65,6 +68,7 @@ function zoneOf(id: number): ModeledZone {
     })),
     plain: { ground: "#777", wall: "#555", cover: "#999", coverEdge: "#222" },
     glow: { x: 52, y: 400 },
+    sky: { top: [100, 110, 180], stars: false },
   };
 }
 const view = (floor: number): SpireCourtView => {
@@ -332,11 +336,30 @@ describe("the rig on a modeled zone", () => {
     const stones = [...placed].filter((p) => /^spire-cover-/.test(`${p.name}`));
     expect(stones).toHaveLength(blocks.length + 1);
     expect(rig.fronts).toEqual([...blocks, SPIRE_STAIRS].map((o) => o.y + o.h));
-    // The dusk of its height lies on the stones and the sky alike.
+    // The dusk of its height lies on the stones, its own on the sky.
     const sky = [...placed].filter((p) => /^spire-sky-/.test(`${p.name}`));
     expect(sky).toHaveLength(4);
-    expect(new Set([...stones, ...sky].map((p) => p.tint)).size).toBe(1);
-    expect(stones[0].tint === 0xffffff).toBe(floor === 1);
+    for (const [those, tint] of [
+      [stones, spireFloorTint(floor, 1)],
+      [sky, tintAtHeight(floor, zone.sky.top)],
+    ] as const) {
+      expect(new Set(those.map((p) => p.tint))).toEqual(new Set([tint]));
+      expect(tint === 0xffffff).toBe(floor === 1);
+    }
+  });
+
+  it("brings stars out only where a zone's picture shows open sky", () => {
+    const starsOn5 = () => {
+      const { rig, names } = climb();
+      rig.show(view(5));
+      return names().filter((n) => n === "spire-star").length;
+    };
+    expect(starsOn5()).toBe(0);
+    MODELED_ZONES[1] = {
+      ...zoneOf(1),
+      sky: { ...zoneOf(1).sky, stars: true },
+    };
+    expect(starsOn5()).toBe(spireStarSpots(5).length);
   });
 
   it("lights the stairs where the model says, once the floor is cleared", () => {

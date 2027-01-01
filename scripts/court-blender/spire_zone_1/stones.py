@@ -1,5 +1,5 @@
-"""The zone's cover. Four kinds, told apart by their outline: a gate with
-crystal in its niche, a long low wall, a rock that crystals broke out of and a
+"""The zone's cover. Four kinds, told apart by their outline: a shut
+gate crystal grew on, a long low wall, a rock that crystals broke out of and a
 pylon. Each fills its solid footprint and is nowhere drawn outside it."""
 import courtkit  # noqa: F401
 import bpy
@@ -25,10 +25,6 @@ def cap():
     return kit.hue(P.CAP, second=P.WALL_LIT, grain=15, mottle=0.08, bump=0.30, worn=0.40, vary=0)
 
 
-def hollow():
-    return kit.hue(P.HOLLOW, mottle=0.05, worn=0, vary=0)
-
-
 def courses(s, x0, x1, back, front, low, high, rows, long, seed):
     """Cut stones in rows that break joint, each a little its own tone."""
     r = np.random.default_rng(seed)
@@ -43,32 +39,49 @@ def courses(s, x0, x1, back, front, low, high, rows, long, seed):
             s.block(a + 0.3, b - 0.3, back, front - float(r.uniform(0, 1.2)), low + step * k, low + step * (k + 1) - 0.4, 0.014)
 
 
+def sealed(s, middle, inner, low, spring, front, back):
+    """The gate's two stone leaves, shut, with one rune let in across them."""
+    top = spring + 3 + inner
+    for side in (-1, 1):
+        edge = [(middle + side * 0.5, low), (middle + side * 0.5, top - 1)]
+        edge += [(middle + side * inner * np.sin(t), spring + 3 + inner * np.cos(t)) for t in np.linspace(0.12, np.pi / 2, 10)]
+        edge.append((middle + side * inner, low))
+        s.use(cap()).solid(*([(a, d, u) for a, u in (edge if side < 0 else edge[::-1])] for d in (front, back)))
+    s.use(kit.hue(P.AMBER_LIT, glow=0.35, worn=0, vary=0, mottle=0.05))
+    heart = (low + top) / 2 - 1
+    big = min(inner * 0.5, (top - low) / 2 / 1.45 - 3)   # whole, clear of the arch
+    turn = [2 * np.pi * k / 24 for k in range(24)]
+    for p, q in zip(turn, turn[1:] + turn[:1]):
+        ring = [(middle + r * np.cos(t), heart + r * np.sin(t)) for r, t in ((big - 1.3, p), (big + 1.3, p), (big + 1.3, q), (big - 1.3, q))]
+        s.solid(*([(a, d, u) for a, u in ring] for d in (front + 0.5, front - 3)))
+    s.block(middle - 1.3, middle + 1.3, front - 3, front + 0.5, heart - big * 1.45, heart + big * 1.45, 0.002)
+
+
 def gate(name, x, y, w, h, seed):
-    """Two posts under a round arch and a stepped top, closed behind; crystal
-    grows on its sill."""
-    s, front, deep = Built(name), y + h - 1, 17
-    high, back, middle = h - deep - 2, front - deep, x + w / 2
+    """An old gate, shut: two posts under a round arch and a cap, with crystal
+    grown out of its top."""
+    s, front, deep = Built(name), y + h - 1, 19
+    back, middle = front - deep, x + w / 2
+    high = h - deep - 2 - 25      # the cap's top; the crystal stands on it
     inner = w * 0.27
-    spring = high - 27 - inner
-    courses(s, x + 0.5, x + w - 0.5, back, front, 0, 11, 1, w / 3, seed)
+    spring = high - 19 - inner
+    courses(s, x + 0.5, x + w - 0.5, back, front, 0, 10, 1, w / 3, seed)
     for a, b in ((x + 3, middle - inner), (middle + inner, x + w - 3)):
-        courses(s, a, b, back + 1, front - 2, 11, spring, max(2, round((spring - 11) / 15)), 99, seed + int(a))
+        courses(s, a, b, back + 1, front - 2, 10, spring, max(2, round((spring - 10) / 13)), 99, seed + int(a))
         s.use(cap()).block(a - 1.2, b + 1.2, back + 1, front - 1, spring - 1.5, spring + 3)
-    s.use(hollow()).block(middle - inner - 1, middle + inner + 1, back + 1, back + 5, 11, high - 24)
+    sealed(s, middle, inner, 10, spring, front - 7, back + 2)
     s.use(wall())
-    left, right, over = x + 3, x + w - 3, high - 19
+    left, right, over = x + 3, x + w - 3, high - 9
     bow = [(middle - inner * np.cos(t), spring + 3 + inner * np.sin(t)) for t in np.linspace(0, np.pi, 25)]
     around = [(right, over), (left, over), (left, spring + 2), (middle - inner, spring + 2), *bow, (middle + inner, spring + 2), (right, spring + 2)]
     s.solid(*([(a, d, u) for a, u in around] for d in (front - 3, back + 1)))
     s.use(lit_wall())
     for k in range(9):
         p, q = (np.pi * (k + e) / 9 for e in (0.03, 0.97))
-        ring = [(middle + r * np.cos(t), spring + 3 + r * np.sin(t)) for r, t in ((inner - 1, p), (inner + 7, p), (inner + 7, q), (inner - 1, q))]
+        ring = [(middle + r * np.cos(t), spring + 3 + r * np.sin(t)) for r, t in ((inner - 1, p), (inner + 6, p), (inner + 6, q), (inner - 1, q))]
         s.solid(*([(a, d, u) for a, u in ring] for d in (front - 1.4, front - 6)))
-    s.use(cap()).block(x + 0.5, x + w - 0.5, back, front, high - 19, high - 12)
-    courses(s, x + 7, x + w - 7, back + 1, front - 2, high - 12, high - 5, 1, w / 3, seed + 3)
-    s.use(cap()).block(middle - w * 0.24, middle + w * 0.24, back + 1, front - 2, high - 5, high)
-    cluster(s, middle, front - 10, 10, 2 * inner - 4, spring + inner - 24, seed, 3, 2)
+    s.use(cap()).block(x + 0.5, x + w - 0.5, back, front, high - 9, high)
+    cluster(s, middle, front - 9, high, w * 0.66, 28, seed, 5)
     return s.done()
 
 

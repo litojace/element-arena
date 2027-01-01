@@ -43,6 +43,7 @@ import {
   paintSpireSummitGrade,
   spireFloorPieces,
   spireFloorTint,
+  tintAtHeight,
   spireStairsGlow,
   spireStarSpots,
   spireZoneTheme,
@@ -231,7 +232,9 @@ export class SpireCourtRig {
     if (zone)
       for (const name of SKY_NAMES)
         this.sky.push(
-          place(name, -13).setTint(dusk).setName(`spire-sky-${name}`),
+          place(name, -13)
+            .setTint(tintAtHeight(v.floor, zone.sky.top))
+            .setName(`spire-sky-${name}`),
         );
     else
       for (const [name, x, y, w, h] of [
@@ -248,7 +251,8 @@ export class SpireCourtRig {
             .setDepth(-13)
             .setName(`spire-sky-${name}`),
         );
-    for (const [i, spot] of spireStarSpots(v.floor).entries()) {
+    const stars = !zone || zone.sky.stars ? spireStarSpots(v.floor) : [];
+    for (const [i, spot] of stars.entries()) {
       const img = place("star", -12.5)
         .setPosition(spot.x, spot.y)
         .setOrigin(0.5)

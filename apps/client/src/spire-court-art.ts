@@ -455,10 +455,13 @@ function tone(t: SpireZoneTheme, literal: string) {
  * (duskStone), so crystals and the carved number keep their own light.
  */
 export function spireFloorTint(floor: number, zone = 1) {
+  return tintAtHeight(floor, spireZoneTheme(zone).duskTint ?? [206, 194, 230]);
+}
+/** No tint on a zone's first floor, all of `top` (0–255) on its highest. */
+export function tintAtHeight(floor: number, top: readonly number[]) {
   const h = spireHeight(floor);
-  const [r, g, b] = spireZoneTheme(zone).duskTint ?? [206, 194, 230];
-  const lerp = (a: number, b: number) => Math.round(a + (b - a) * h);
-  return (lerp(255, r) << 16) | (lerp(255, g) << 8) | lerp(255, b);
+  const [r, g, b] = top.map((v) => Math.round(255 + (v - 255) * h));
+  return (r << 16) | (g << 8) | b;
 }
 /** 0 on a zone's first floor, 1 at its top (the boss floor). */
 export const spireHeight = (floor: number) =>

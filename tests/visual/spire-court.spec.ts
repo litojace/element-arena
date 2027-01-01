@@ -54,6 +54,9 @@ const SIZES = [
   { name: "932x430", width: 932, height: 430, phone: true, floors: [9] },
   { name: "ipad", width: 1180, height: 820, phone: true, floors: [1, 10] },
 ];
+/** The stairs' frames, on a painted zone or a modeled one. */
+const STAIRS = /^(stairs|cover-\d+)$/,
+  STAIRS_LIT = /^(stairs-lit|lit-\d+)$/;
 const KINDS: Record<number, "wave" | "elite" | "boss"> = {
   1: "wave",
   5: "elite",
@@ -123,10 +126,17 @@ async function court(page: Page) {
       artwork: scene.floor.texture.getSourceImage().dataset?.raidArtwork as
         string | undefined,
       tint: scene.floor.tintTopLeft as number,
-      blocks: named("spire-block").map(box),
-      stairs: named("spire-stairs")
-        .filter((o: any) => o.name === "spire-stairs")
-        .map(box),
+      // A painted zone names its stones "block" and "stairs"; a modeled one
+      // (courts/modeled-spire.ts) names every piece "cover", the stairs the one
+      // at the platform's edge.
+      blocks: [
+        ...named("spire-block"),
+        ...named("spire-cover").filter((o: any) => o.x > 0),
+      ].map(box),
+      stairs: [
+        ...named("spire-stairs").filter((o: any) => o.name === "spire-stairs"),
+        ...named("spire-cover").filter((o: any) => o.x <= 0),
+      ].map(box),
       number: named("spire-number").length,
       sky: named("spire-sky-").length,
       pillars: named("pillar-block").length,
@@ -219,7 +229,7 @@ for (const size of SIZES)
             2 + (SPIRE_STAIRS.y + SPIRE_STAIRS.h) / 10000,
             6,
           );
-          expect(c.stairs[0].frame).toBe("stairs");
+          expect(c.stairs[0].frame).toMatch(STAIRS);
           // Higher floors are in a cooler, dimmer light.
           if (floor === 1) expect(c.tint).toBe(0xffffff);
           else expect(c.tint).toBeLessThan(0xffffff);
@@ -243,7 +253,7 @@ test("the stairs light when a floor is cleared, and the next floor is ready", as
     await hookGame(page);
     const errors = await openHub(page);
     await climb(page, 1);
-    expect((await court(page)).stairs[0].frame).toBe("stairs");
+    expect((await court(page)).stairs[0].frame).toMatch(STAIRS);
     // Beat every Echo of both waves.
     for (let i = 0; i < 12; i++) {
       const cleared = await page.evaluate(() => {
@@ -257,7 +267,7 @@ test("the stairs light when a floor is cleared, and the next floor is ready", as
     }
     await expect
       .poll(async () => (await court(page)).stairs[0]?.frame)
-      .toBe("stairs-lit");
+      .toMatch(STAIRS_LIT);
     // Floor 2 is painted while the stairs are open (not when it starts).
     await expect
       .poll(() =>
@@ -281,7 +291,7 @@ test("the stairs light when a floor is cleared, and the next floor is ready", as
     }
     await expect.poll(async () => (await court(page)).blocks.length).toBe(2);
     const after = await court(page);
-    expect(after.stairs[0].frame).toBe("stairs");
+    expect(after.stairs[0].frame).toMatch(STAIRS);
     expect(
       await page.evaluate(() =>
         (window as any).__spireGame.scene

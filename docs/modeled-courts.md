@@ -159,6 +159,8 @@ names; look at them at 3x before and after.
 | `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
 | `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
 | `rock.py`           | banded stone: blocks, cliffs, arches                               |
+| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
+| `fogsea.py`         | a sea of the story's soft clouds under a court that stands high up |
 | `light.py`          | how strong sun, sky and the painter's light are                    |
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
@@ -259,7 +261,9 @@ shade lies on the floor and in the shade picture.
 
 **A Spire zone:** add a row to `MODELED_ZONES` in
 `apps/client/src/courts/modeled-spire.ts`: its name, its `-cover.json`, four
-plain colors and where the lit stairs glow. A zone without a row is painted by
+plain colors, where the lit stairs glow, and its `sky`: the light round the
+platform at the zone's top, and whether stars come out (not where the picture
+looks down on clouds). A zone without a row is painted by
 code, as all seven are now. The zone's stones, shades and sky become four
 textures, made with the ground behind the loading screen and kept for the whole
 climb: going up paints only the floor's number. Together they hold no more px
@@ -371,5 +375,13 @@ watching):
   says how) and `fog_brush.py` paints them. It goes for every new court, raid
   arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
   were approved before it and stay as they are.
+  Under a court that stands high up, `fogsea.lay(window, level, banks)` in
+  `stand_round` lays them: `banks` are the clouds that must lie somewhere (at
+  a tower's foot). `render.py` then renders the fog alone into `<part>-fog.npy`,
+  and the court's `air.py` paints it with `fog_brush.read(…).over(…)` and sets
+  `layer.hidden`, so that no pen line shows through a cloud (`spire_zone_1/`).
+- **A wall with an arch is one face**, its outline drawn round the opening
+  (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
+  stripes.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.

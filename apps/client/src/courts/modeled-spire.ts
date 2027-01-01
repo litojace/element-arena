@@ -31,6 +31,13 @@ type Ctx = CanvasRenderingContext2D;
 export interface ModeledZone extends ModeledPieces {
   /** Where the lit stairs glow (world px). */
   glow: Vec;
+  /** What lies round the platform, as the climb goes on. */
+  sky: {
+    /** Its light at the zone's top (0–255): a tint, none on its first floor. */
+    top: readonly [number, number, number];
+    /** Whether stars come out: only where the picture shows open sky. */
+    stars: boolean;
+  };
 }
 
 /** The zones modeled so far. */
@@ -45,6 +52,8 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
       coverEdge: "#5a3b2c",
     },
     glow: { x: 52, y: 415 },
+    // Clouds seen from above, by moonlight.
+    sky: { top: [104, 112, 178], stars: false },
   },
 };
 

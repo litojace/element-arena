@@ -7,7 +7,7 @@ from . import palette as P
 from .arcade import arcade, plain
 
 WALK = -128          # how low the walk lies (drawn px)
-OUT, NEAR = 82, 74   # how far it reaches past the platform, to the sides and toward us
+OUT, NEAR = 26, 74   # how far it reaches past the platform, to the sides and toward us
 
 
 def stand():
@@ -24,5 +24,5 @@ def stand():
     for a in (-OUT, 1600 + OUT - 15):
         for k in range(8):
             s.block(a, a + 15, 60 + k * 111, 60 + k * 111 + 109, WALK - 12, WALK + 7, 0.02)
-    arcade(s, -OUT, 900 + NEAR - 4, -560, WALK - 14, 11, pitch=(1600 + 2 * OUT) / 11, open_=52)
+    arcade(s, -OUT, 900 + NEAR - 4, -560, WALK - 14, 10, pitch=(1600 + 2 * OUT) / 10, open_=52)
     s.done()
