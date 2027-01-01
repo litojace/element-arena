@@ -13,8 +13,12 @@ A layout has the parts it needs (render.py): only a duel court has a match's
 own floor, walls and stands; a raid arena may have no cover at all.
 
 Each is as sharp as a phone or a desktop shows it, which for the calm ground
-is less than what it was painted at.
+is less than what it was painted at. A court whose pictures come out heavy
+names another WebP quality for some of them in its own quality.py. One whose
+cover reached past its footprint before says how far each piece may, in its
+own spill.py; the most it may ask for is in today_spill.json.
 """
+import importlib.util
 import json
 import os
 import sys
@@ -28,7 +32,7 @@ from scipy import ndimage as nd
 # Picture px to a game px, and the WebP quality.
 SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84))
 CRISP = ImageFilter.UnsharpMask(radius=1.0, percent=70, threshold=0)  # what making it smaller took
-SPILL = 1.5  # px of the game a piece's ink may reach past its footprint
+SPILL = dict(above=1.5, left=1.5, right=1.5)  # px of the game a piece's ink may reach past its footprint
 APART = 4  # px between two pieces of cover in their picture
 
 
@@ -57,17 +61,23 @@ def added(bare, dressed):
     return Image.fromarray((np.dstack([b * (alpha > 0)[..., None], alpha]) * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-def keep_in(piece, foot, sharp, name):
-    """A piece of cover is drawn inside its solid footprint (the picture has
-    the same room all round it). Above its back edge it would hide whoever
-    stands behind it; past its sides it would look solid where it isn't."""
-    room = (piece.width / sharp - foot["w"]) / 2
+def past(piece, wide, sharp):
+    """How far a piece of cover is drawn past its footprint, `wide` px across,
+    in px of the game: the picture has the same room all round it."""
+    room = (piece.width / sharp - wide) / 2
     solid = np.asarray(piece)[..., 3] > 128
     rows, columns = (np.flatnonzero(solid.any(axis)) / sharp - room for axis in (1, 0))
-    over = {"above": -rows[0], "left": -columns[0], "right": columns[-1] + 1 / sharp - foot["w"]}
+    return {"above": float(-rows[0]), "left": float(-columns[0]), "right": float(columns[-1] + 1 / sharp - wide)}
+
+
+def keep_in(piece, foot, sharp, name, spill):
+    """A piece of cover is drawn inside its solid footprint. Above its back
+    edge it would hide whoever stands behind it; past its sides it would look
+    solid where it isn't."""
+    over = past(piece, foot["w"], sharp)
     print(f"{name}: past its footprint, in px: " + ", ".join(f"{side} {px:.1f}" for side, px in over.items()))
-    if max(over.values()) > SPILL:
-        raise SystemExit(f"{name} is drawn more than {SPILL} px outside its footprint {foot}: {over}")
+    if any(px > spill[side] for side, px in over.items()):
+        raise SystemExit(f"{name} is drawn past its footprint {foot} by {over}, and may by {spill}")
 
 
 def shade_of(bare, shaded, scale):
@@ -112,12 +122,35 @@ def side_by_side(images):
     return sheet, places
 
 
+def own(folder, module, name, usual):
+    """What a court's own `module` changes of the usual, if it has one."""
+    if not importlib.util.find_spec(f"{folder}.{module}"):
+        return usual
+    changed = getattr(importlib.import_module(f"{folder}.{module}"), name)
+    if unknown := changed.keys() - usual.keys():
+        raise SystemExit(f"cut.py: {folder}/{module}.py names what we don't have: {sorted(unknown)}")
+    return usual | changed
+
+
+def qualities(folder):
+    """Each part's WebP quality; a court's quality.py: `QUALITY = dict(floor=78)`."""
+    return own(folder, "quality", "QUALITY", {part: quality for part, (_, quality) in SHARP.items()})
+
+
+def spills(folder, pieces):
+    """How far each piece of cover may reach; a court's spill.py, by the
+    piece's number: `SPILL = {2: dict(above=5, left=3)}`."""
+    each = own(folder, "spill", "SPILL", dict.fromkeys(range(pieces), SPILL))
+    return {i: SPILL | wider for i, wider in each.items()}
+
+
 class Cutter:
-    def __init__(self, work, out, model):
+    def __init__(self, work, out, model, quality, spill):
         self.work, self.out, self.model, self.total = work, out, model, 0
+        self.quality, self.spill = quality, spill
 
     def save(self, part, image, wide):
-        sharp, quality = SHARP[part]
+        sharp, quality = SHARP[part][0], self.quality[part]
         size = round(wide * sharp), round(image.height * wide * sharp / image.width)
         path = os.path.join(self.out, f"{self.model}-{part}.webp")
         if part not in ("dress", "cover", "shade"):
@@ -143,11 +176,11 @@ class Cutter:
         around, at, _ = read(self.work, "around")
         self.save("around", around, at[1] - at[0])
 
-    def piece(self, part, foot):
+    def piece(self, part, foot, spill):
         image, at, _ = read(self.work, part)
         sharp = SHARP["cover"][0]
         piece = image.resize((round((at[1] - at[0]) * sharp), round((at[3] - at[2]) * sharp)), Image.LANCZOS)
-        keep_in(piece, foot, sharp, part)
+        keep_in(piece, foot, sharp, part, spill)
         return piece
 
     def shade(self, part):
@@ -167,7 +200,7 @@ class Cutter:
         places = [dict(foot=foot) for foot in feet]
         looks = [("from", f"cover-{i}", i) for i in range(len(feet))]
         looks += [("lit", part, int(part.partition("-")[2])) for part in parts if part.startswith("lit-")]
-        sheet, at = side_by_side([self.piece(part, feet[i]) for _, part, i in looks])
+        sheet, at = side_by_side([self.piece(part, feet[i], self.spill[i]) for _, part, i in looks])
         for (look, _, i), place in zip(looks, at):
             places[i][look] = place
         self.save("cover", sheet, sheet.width / SHARP["cover"][0])
@@ -186,7 +219,7 @@ def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    parts, cutter = layout["windows"], Cutter(work, out, model)
+    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])))
     cutter.floor("dress" in parts)
     cutter.around()
     if layout["cover"]:

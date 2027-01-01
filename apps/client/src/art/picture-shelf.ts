@@ -41,7 +41,9 @@ export class PictureShelf {
   async whenReady(names: readonly string[], owner: string) {
     this.hold(names, owner);
     await Promise.all(
-      names.map((name) => !this.here.has(name) && this.load(name, owner)),
+      names
+        .filter((name) => !this.here.has(name))
+        .map((name) => this.load(name, owner)),
     );
   }
 

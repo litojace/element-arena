@@ -1,10 +1,10 @@
 # Courts modeled in Blender
 
 A duel court can be a scene modeled and lit in Blender, painted over in the
-game's look, and drawn by the game from pictures. Sandstorm Canyon is the
-first (31 Dec 2026). What a match plays on doesn't change: the layout, the
-cover's solid footprints, the camera and every rule come from
-`packages/shared`, and the model is built from those numbers.
+game's look, and drawn by the game from pictures. Sandstorm Canyon was the
+first (31 Dec 2026), Crystal Hollow the second. What a match plays on doesn't
+change: the layout, the cover's solid footprints, the camera and every rule
+come from `packages/shared`, and the model is built from those numbers.
 
 ## Making one
 
@@ -75,6 +75,10 @@ into looking and changing: Sandstorm Canyon took three rounds.
    today's megabytes; `scripts/perf/battle-pace` compares the frames of the
    same seeded fight on both builds.
 
+The hub fetches every duel court ahead (`courts/court-ahead.ts`), so a
+court's pictures stay under about 850 KB in all. `look/ahead.spec.ts` counts
+the Lobby's frames on Low while eight courts come.
+
 Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 `results-ground`, `round-end-camera` and `match-nothing-loads` from
 `tests/visual`, and all unit tests.
@@ -105,15 +109,40 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   files fetched in the fight. Run it again alone before you look for a cause.
 - **Don't edit a script while `make.mts` runs:** it stops at the end, since
   the pictures would not match.
+- **The ground's own drop slants.** Where a court ends at a wall that goes
+  down, let `lie` drop a few px behind that wall, or the slant shows in front
+  of it.
 - **Code that asks for a court's ground now loads pictures.** A unit test that
   does so needs a stand-in for `Image` (`results-ground.test.ts`).
+
+- **Cut the cover before the full make.** `cut.py` refuses a piece past its
+  footprint only at the end of a make. Render, paint and cut the pieces alone
+  first (`render.py --part cover-0`): two minutes instead of eight.
+- **`contrast.py` scores the texture captures**, not the views: run
+  `look/textures.spec.ts` again after each repaint. Its "busy" also counts the
+  shade under the cover, which nobody sees; say so when that is what differs.
+- **Growths that lean out of a wall** point at the camera and read as beads.
+  Stand them at the wall's foot or on its top.
+- **Distances have round corners.** Water or damp colored by the larger of an x
+  and a y distance gets a square corner; use the length of the two.
+- **What moves stays the client's.** The only life that moves on a duel court
+  is Lily Marsh's pond water (`water` in its `CourtArt`,
+  [water.md](water.md), "On a court"): a modeled court hands it on beside its
+  pictures, on High and Medium as before. Fireflies, dragonflies, birds and
+  rain have always been still, painted in the picture: paint them there.
+- **`modeled.json` conflicts at every merge of two courts.** Keep each court's
+  line from its own branch, and both if both cut again.
+- **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
+  duel's `layout.ts` doesn't hand it to the model yet.
 
 ## The kit and a court's own folder
 
 `scripts/court-blender/` is shared; `scripts/court-blender/<court_id>/` is one
 court's own, so several courts can be made side by side without touching the
 same files. A new option in the kit gets a default that leaves every other
-court's pictures as they were.
+court's pictures as they were. Pictures too heavy? `quality.py` in the court's
+folder (`QUALITY = dict(floor=78, back=78)`) sets the WebP quality of those it
+names; look at them at 3x before and after.
 
 | File                | Its one job                                                        |
 | ------------------- | ------------------------------------------------------------------ |
@@ -130,10 +159,12 @@ court's pictures as they were.
 | `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
 | `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
 | `rock.py`           | banded stone: blocks, cliffs, arches                               |
+| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
 | `light.py`          | how strong sun, sky and the painter's light are                    |
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
+| `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
 A court's folder holds `court.py` (`LIGHT`, `lie(x, y, layout, dressed)` for
@@ -339,6 +370,11 @@ watching):
   for each).
 - **Cover hides nobody.** Nothing of a piece is drawn above its footprint's
   back edge or past its sides, but for 1.5 px of ink. `cut.py` checks it.
+  Where a court's cover already reached further before its remake, its own
+  `spill.py` may ask for as much, piece by piece
+  (`SPILL = {2: dict(above=5, left=3, right=3)}`), and never for more:
+  `today_spill.json` has what each piece had, `court-spill.test.ts` holds the
+  two together.
 - **Calm where people fight, not empty.** The middle is what players look at,
   so it carries the court: a few broad forms (a lit slope, a cooler lee) that
   curve round the stones and the hazards, nothing smaller than a fighter with
@@ -348,5 +384,16 @@ watching):
   `Cut.facets` keeps a side straight between its breaks; `Cut.slope` and
   `Cut.split` give the tops a lean, cracks and drifted sand.
 - **A hazard's ground shows where it is** and never looks like its warning.
+- **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
+  này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
+  their edges thin and melting, never a pile of balls. By day #b7b7d4 in the
+  shade, #f0e8e8 for the body and #fffbf2 in the light; at another hour, in
+  that hour's own light. `scripts/comic-blender/fog.py` models them (its head
+  says how) and `fog_brush.py` paints them. It goes for every new court, raid
+  arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
+  were approved before it and stay as they are.
+- **A wall with an arch is one face**, its outline drawn round the opening
+  (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
+  stripes.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.

@@ -185,6 +185,22 @@ for (const size of SIZES)
       await expect(rows).toHaveCount(5);
       await expect(rows.nth(1)).toContainText("cooldown");
       await expect(rows.nth(4)).toContainText("Ultimate");
+      // Each tile is whole: the lists' rounded square, with no circle round
+      // it that cuts its corners (owner, 31 Dec 2026).
+      const tiles = await page.locator("#dialog .sk-icon").evaluateAll((all) =>
+        all.map((box) => {
+          const tile = box.querySelector(".skill-art")!;
+          const [a, b] = [box, tile].map((e) => e.getBoundingClientRect());
+          return {
+            round: getComputedStyle(tile).borderTopLeftRadius,
+            fills: Math.abs(a.width - b.width) + Math.abs(a.height - b.height),
+            cut: getComputedStyle(box).borderTopLeftRadius,
+          };
+        }),
+      );
+      expect(tiles).toEqual(
+        Array(5).fill({ round: "24%", fills: 0, cut: "0px" }),
+      );
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,

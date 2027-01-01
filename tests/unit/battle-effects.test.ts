@@ -12,6 +12,7 @@ import {
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { fakeImage } from "./fake-image";
+import { fakeStrip } from "./fake-strip";
 import { deep, runThrough, type Counter } from "./ultimate-scene";
 
 /** A fake scene that runs tweens to completion and lets us step frames. */
@@ -37,9 +38,22 @@ function fakeScene() {
   const graphicsProxy: any = deep({ depth: 0 });
   const scene: any = deep({
     events,
-    add: deep({ graphics, image: () => fakeImage(() => {}) }),
+    add: deep({
+      graphics,
+      image: () => fakeImage(() => {}),
+      rope: () =>
+        fakeStrip(({ corners = [] }) =>
+          check(corners.flatMap(({ x, y }) => [x, y])),
+        ),
+    }),
     cameras: {
-      main: { width: 1280, height: 720, zoom: 1.2, shake: () => undefined },
+      main: {
+        width: 1280,
+        height: 720,
+        zoom: 1.2,
+        midPoint: { x: 640, y: 360 },
+        shake: () => undefined,
+      },
     },
     tweens: {
       addCounter: (cfg: Counter) =>

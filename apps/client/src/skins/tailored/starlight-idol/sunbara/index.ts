@@ -9,12 +9,8 @@ import { slungProp } from "../../../modern-designs";
 import { CUT } from "../../alma-mexicana/sunbara/jacket";
 import { bagSleeves, type Bags } from "../../bag-sleeves";
 import { holding } from "../../holding";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import { hugged } from "../../hugged";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { INK, SHADE, SUN, WHITE } from "./cloth";
 import { dress } from "./dress";
@@ -97,11 +93,9 @@ const drum = (x: number, y: number, seen: number) => (k: Kit) =>
       `translate(${x} ${y}) scale(${seen} 1)`,
     ),
   );
-/** Between its folded paws; in profile the far one is behind the dress. */
-const played = ({ dir, arms }: TailorView): TailoredLayers =>
-  dir === "down" && arms === "rest"
-    ? { armL: { under: drum(100, 141, 1) } }
-    : {};
+/** Between its folded paws. */
+const played = (view: TailorView) =>
+  hugged(view, { down: drum(100, 141, 1), left: drum(70, 143, 0.72) }, 22);
 
 /**
  * Sunbara "Sunflower Sweetheart": the voice of every summer fair, in a yellow
@@ -115,8 +109,7 @@ export const SUNBARA: TailoredCostume = {
       ...holding(sleeves(view), played(view)),
       body: {
         keep: CUT[dir === "left" ? "side" : "front"],
-        over: (k) =>
-          dress(k, dir) + (dir === "left" ? drum(70, 143, 0.72)(k) : ""),
+        over: (k) => dress(k, dir),
       },
       flame: { keep: "", over: () => flowerByEar(dir) },
     };

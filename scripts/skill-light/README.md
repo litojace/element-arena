@@ -1,0 +1,52 @@
+# The light of skills, side by side
+
+What a move looks like with its light (`apps/client/src/skill-light/`), beside
+the same fight without it. The light is on for every player (2.0; the owner
+tried it on an iPhone 17 Pro Max on Dec 31 and found it smooth). `?light=0` in
+the address leaves it out, `LIGHT=0` does for a film.
+
+1. Film the same fight without and with it. `SEED` makes the sparks alike:
+
+   ```bash
+   for light in 0 1; do
+     LIGHT=$light SEED=7 OUT=/tmp/light/$([ $light = 1 ] && echo on || echo off) CHAMPIONS=voltkit \
+       SEQUENCE=basic,0,1,2,ult COURT=lantern-yard START=600,450 DUMMY=820,440 \
+       npx playwright test --config scripts/ult-video/playwright.config.ts --trace off
+   done
+   ```
+
+2. Lay them side by side with `compare.py`, as a picture of one frame at a
+   phone's own size and enlarged, or as a clip.
+
+`tests/visual/effect-budget.spec.ts` judges moves with their light; with
+`EFFECT_BUDGET_LIGHT=0 EFFECT_BUDGET_MEASURE=1` it prints them without, and
+`frame-cost.spec.ts` here times the frames.
+
+## A crowded fight
+
+`crowd.spec.ts` stages six fighters, two of them Cindrake, all holding their
+basic attack, without and with the light: stills of the same moments, and how
+much light lay on the floor. A basic gives the least light of its champion's
+moves (`skill-light/basic-light.ts`), since it comes with every attack. As the
+tables had them, six fighters' basics lit 15.5% of the screen on average (28%
+at most); held down, about 4.2% (6.5% at
+most), with four fifths less light in all. High and Low
+alike.
+
+## What it costs a frame
+
+`frame-cost.spec.ts`, four kits casting at once, four rounds, each setting in
+every place equally often. "Error" is the fight without light measured twice:
+what lies within it means nothing. "Without the budget" is every pool of light
+at full strength (`skill-light/floor-budget.ts` is the budget).
+
+| Level, squad                               | With the budget | Without the budget | Error | Area drawn: no light, with, without (screens) |
+| ------------------------------------------ | --------------- | ------------------ | ----- | --------------------------------------------- |
+| High: Astrabun, Mossloth, Mystowl, Lumoth  | +4.5%           | +20.0%             | ±0.3% | 0.06, 0.29, 0.87                              |
+| High: Pyranda, Cindrake, Terradon, Sunbara | -0.5%           | +14.8%             | ±0.2% | 0.27, 0.55, 1.34                              |
+| Low: Astrabun, Mossloth, Mystowl, Lumoth   | +5.7%           | +6.4%              | ±1.1% | 0.04, 0.25, 0.29                              |
+| Low: Pyranda, Cindrake, Terradon, Sunbara  | +0.6%           | +1.0%              | ±0.8% | 0.17, 0.43, 0.50                              |
+
+Measured in the cloud container, not on a phone. Older frame times (+28%, +8%,
++15%) came from a method that made even a control drawing nothing 4 to 10%
+slower: they are wrong, don't quote them.

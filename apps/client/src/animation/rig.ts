@@ -18,6 +18,7 @@ import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { beatenMove } from "./beaten-move";
+import { calmEnding, endingAt, type Waver } from "./calm-ending";
 import { expressionFor, squashFor } from "./expression";
 import {
   ENTRANCES,
@@ -31,6 +32,7 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
+import { AuralynxFloat } from "./auralynx-float";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
 import {
@@ -43,7 +45,12 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
-import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showTexture,
+  sizeByResolution,
+  turnLike,
+} from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
   type BackWeapon,
@@ -123,7 +130,8 @@ import {
 import { ownScene } from "../skins/own-scene";
 import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
 import { trailBack } from "../skins/trail-back";
-import { Footwork } from "./footwork";
+import { Walk } from "./walk";
+import { gaitOf, legOf, placeLeg } from "./walk-legs";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
 import {
@@ -150,6 +158,7 @@ import {
 } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
+import { SIGNATURE_VICTORIES } from "../skins/signature";
 import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
@@ -202,8 +211,23 @@ const HOVER_LIFT = 6;
 const BEATEN_WISP_DROP = 9;
 /** When a held move is back on the ground (AnimationPose.landed), seconds. */
 const TOUCHDOWN = [1.9, 2.4] as const;
-/** How much higher Auralynx floats as it meditates, idle, rig units. */
-const MEDITATE_LIFT = 5;
+/** The states whose feet are its own to walk with (walk.ts); in an attack too. */
+const ON_FEET: ReadonlySet<AnimationState> = new Set([
+  "idle",
+  "blink",
+  "walk",
+  "run",
+  "hurt",
+]);
+const LEGS = ["legL", "legR"] as const;
+/** How far the arms swing against the legs, and how far the body leans into
+ *  its way (radians): at a walk, and so much more at a full run. */
+const ARMS_SWING = { walk: 0.2, more: 0.14 };
+const LEANS = { walk: 0.06, more: 0.04 };
+/** How far it leans to the foe as it backs away (radians). */
+const GUARDED = 0.13;
+/** How much of the body's rise the head doesn't go along with. */
+const HEAD_STAYS = 0.4;
 /** How many ms a floating champion's bob takes for one radian. */
 const BOB_PACE: Partial<Record<CharacterId, number>> = {
   lumoth: 310,
@@ -343,8 +367,7 @@ export class FighterRig {
   private lastRender = 0;
   private blinkAt = 0;
   private blinkUntil = 0;
-  /** Its feet when it backs away or goes round a foe (footwork.ts). */
-  private readonly footwork = new Footwork();
+  private readonly walk: Walk;
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
   /** The turn of the flap over its tail's root (nudgeFlap). */
@@ -375,6 +398,8 @@ export class FighterRig {
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** How high Auralynx is over its hover. */
+  private readonly float = new AuralynxFloat();
   /** How far off the ground its move has it this frame, rig units, a
    *  floating champion's steady hover left out. */
   lift = 0;
@@ -483,6 +508,7 @@ export class FighterRig {
     readonly character: CharacterId,
     assets: RigAsset[],
   ) {
+    this.walk = new Walk(gaitOf(character));
     const body = rigKey(character, "down", "body");
     this.layersSuffix = this.suffix =
       assets
@@ -574,6 +600,31 @@ export class FighterRig {
   /** Whether this paw holds a costume's thing up, as this look wears it. */
   private holdsUp(dir: Facing, arm: "armL" | "armR") {
     return holdsUp.has(rigKey(this.character, dir, arm, this.suffix));
+  }
+  /** What it waves with: an arm that holds nothing up, better one that is
+   *  drawn raised; its wings, if it has no arms. */
+  private wavesWith(dir: Facing): Waver {
+    if (this.empty.has("armL") && this.empty.has("armR"))
+      return { part: "wings" };
+    const drawn = this.raisedDrawn(dir),
+      free = (["armR", "armL"] as const).filter(
+        (arm) =>
+          !(arm === "armR" && this.propHold() !== undefined) &&
+          !this.holdsUp(dir, arm),
+      );
+    const redesign = redesignOf(this.character);
+    return {
+      part: free.find((arm) => drawn[arm]) ?? free[0] ?? "armR",
+      beats: !!redesign && !redesign.armReach,
+    };
+  }
+  /** How long the victory scene lasts that it wears or its skin brings (s). */
+  private sceneSeconds({ look, skin }: AnimationPose) {
+    const worn = look?.victory;
+    return (
+      (worn ? SIGNATURE_VICTORIES[worn] : ownScene("victory", skin?.skin, worn))
+        ?.length ?? 0
+    );
   }
   private raisedArt(dir: Facing, arm: "armL" | "armR") {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
@@ -875,10 +926,15 @@ export class FighterRig {
       this.velocityX += ((x - this.lastX) / dt - this.velocityX) * k;
       this.velocityY += ((y - this.lastY) / dt - this.velocityY) * k;
     }
-    if (Math.hypot(x - this.lastX, y - this.lastY) > 200) {
-      // Teleported (new round, respawn): no whiplash.
-      this.velocityX = this.velocityY = 0;
-    }
+    const teleported = !(Math.hypot(x - this.lastX, y - this.lastY) <= 200);
+    // Teleported (new round, respawn): no whiplash.
+    if (teleported) this.velocityX = this.velocityY = 0;
+    const went = teleported
+      ? { dx: 0, dy: 0 }
+      : {
+          dx: (x - this.lastX) / this.baseX,
+          dy: (y - this.lastY) / this.baseY,
+        };
     this.lastX = x;
     this.lastY = y;
     const speed = CHARACTERS[this.character].speed;
@@ -906,9 +962,6 @@ export class FighterRig {
       this.character === "terradon" || this.character === "wombolder";
     // Floating champions keep their feet tucked and glide instead of stepping.
     const floats = HOVERING.includes(this.character);
-    // Steps a second.
-    const stepsAt = (runs: boolean) => (heavy ? (runs ? 4 : 3) : runs ? 7 : 5);
-    const step = Math.sin(t * Math.PI * 2 * stepsAt(state === "run"));
     const idle = Math.sin(now / 430);
     const progress = Math.min(
       1,
@@ -984,11 +1037,18 @@ export class FighterRig {
     scarf.rotation = reduced ? 0 : Math.sin(now / 200) * 0.06;
     // ---- Expression.
     // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
-    const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
+    const ending =
+      pose.settles && !reduced
+        ? endingAt(state, t, this.sceneSeconds(pose), pose.settles)
+        : undefined;
+    const mood = pose.asleep
+      ? "normal"
+      : (ending?.mood ?? expressionFor(dir, state, pose));
     const wanted = { mood, gaze: pose.asleep ? undefined : pose.gaze };
-    const { face, open } = pose.easesFace
-      ? this.faceChange.at(wanted, now)
-      : { face: wanted, open: 1 };
+    const { face, open } =
+      pose.easesFace || ending
+        ? this.faceChange.at(wanted, now)
+        : { face: wanted, open: 1 };
     this.showFace(dir, face, { eyes, head });
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
@@ -1027,40 +1087,45 @@ export class FighterRig {
         ? HOVER_LIFT
         : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
-    if (moving && !reduced) {
-      const stride =
-        this.character === "cindrake"
-          ? 0.32
-          : this.character === "tidefin"
-            ? 0.65
-            : 0.48;
-      armL.rotation = step * stride;
-      armR.rotation = -step * stride;
-      legL.rotation = -step * (floats ? 0.08 : heavy ? 0.18 : 0.28);
-      legR.rotation = step * (floats ? 0.08 : heavy ? 0.18 : 0.28);
-      if (!floats) {
-        legL.y += step * 2;
-        legR.y -= step * 2;
-      }
+    const stride = reduced
+      ? undefined
+      : this.walk.step(dt, {
+          ...went,
+          walks: pose.speed > 12,
+          onFeet: ON_FEET.has(state) || attack,
+          stands: [this.layer(dir, "legL")!.x, this.layer(dir, "legR")!.x],
+          lateral: isLateral(dir),
+        });
+    if (stride) {
+      const { going, run, rise, arms, toX, toY } = stride,
+        // Along the way it faces, or backing away from a foe.
+        along = aimX * toX + aimY * toY;
       if (this.character === "auralynx") {
-        // Relaxed meditation arms and tucked feet, with no alternating walking cycle.
+        // Relaxed meditation arms and tucked feet.
         armL.rotation = -0.12;
         armR.rotation = 0.12;
         legL.rotation = -0.08;
         legR.rotation = 0.08;
-      }
-      if (this.character === "lumoth") {
+      } else if (this.character === "lumoth") {
         armL.rotation = -0.1 + Math.sin(now / 310) * 0.025;
         armR.rotation = 0.1 - Math.sin(now / 310) * 0.025;
         legL.rotation = -0.05;
         legR.rotation = 0.05;
+      } else {
+        const swing = arms * (ARMS_SWING.walk + ARMS_SWING.more * run);
+        armL.rotation += swing;
+        armR.rotation -= swing;
       }
-      body.rotation = aimX * 0.055;
-      wings.rotation = -step * 0.045;
+      body.rotation =
+        aimX *
+        going *
+        (along > 0
+          ? along * (LEANS.walk + LEANS.more * run)
+          : -along * GUARDED);
       // Cloth streams behind the walk, whichever way the face looks.
-      scarf.rotation = Math.cos(pose.moveAngle ?? pose.angle) * 0.16;
-      // A little bounce on every step (not for hoverers).
-      if (!floats) offsetY -= Math.abs(step) * (heavy ? 1 : 1.6);
+      scarf.rotation += toX * 0.16 * going;
+      offsetY -= rise;
+      head.y += rise * HEAD_STAYS;
     }
     // ---- Attacks: a pose for each kind of move.
     if (attack) {
@@ -1181,40 +1246,6 @@ export class FighterRig {
         offsetX += (Math.random() - 0.5) * 2;
       }
     }
-    // ---- Backing away or going round a foe: its feet go their own way.
-    const feet = reduced
-      ? undefined
-      : this.footwork.step(dt, {
-          angle: pose.angle,
-          moveAngle: pose.moveAngle,
-          walks: (moving || attack) && pose.speed > 12,
-          pace: stepsAt(pose.speed > speed * 0.65),
-          heavy,
-          lateral: isLateral(dir),
-        });
-    if (feet) {
-      const mix = (own: number, theirs: number) =>
-        own + (theirs - own) * feet.share;
-      if (!floats) {
-        for (const [part, leg, foot] of [
-          ["legL", legL, feet.legL],
-          ["legR", legR, feet.legR],
-        ] as const) {
-          leg.rotation = mix(leg.rotation, foot.turn);
-          leg.y = mix(leg.y, this.layer(dir, part)!.y - foot.lift);
-        }
-        const run = moving ? Math.abs(step) * (heavy ? 1 : 1.6) : 0;
-        offsetY += run * feet.share - feet.rise * feet.share;
-      }
-      if (attack) body.rotation += aimX * feet.lean * feet.share;
-      else {
-        body.rotation = mix(body.rotation, aimX * feet.lean);
-        if (!floats) {
-          armL.rotation = mix(armL.rotation, feet.arms * 0.3);
-          armR.rotation = mix(armR.rotation, -feet.arms * 0.3);
-        }
-      }
-    }
     // ---- Signature idles.
     if (this.character === "auralynx") {
       if (!reduced) {
@@ -1233,17 +1264,20 @@ export class FighterRig {
     }
     if (!reduced) {
       if (this.character === "auralynx") {
-        if (pose.charging || (attack && skill === 3))
-          offsetY -= 3 + Math.sin(now / 550) * 2;
-        // Meditative float after standing still for a moment.
-        if (!pose.landed && state === "idle" && t > 1.2) {
-          const settle = Math.min(1, (t - 1.2) / 0.6);
-          this.restLift += settle * MEDITATE_LIFT;
-          offsetY -= settle * (MEDITATE_LIFT + Math.sin(now / 600) * 2);
-          legL.rotation = 0.5 * settle;
-          legR.rotation = -0.5 * settle;
-          armL.rotation = -0.35 - 0.25 * settle;
-          armR.rotation = 0.35 + 0.25 * settle;
+        const { meditates, rest, lift } = this.float.step(now, {
+          idle: !pose.landed && state === "idle" ? t : undefined,
+          gathers: pose.charging || (attack && skill === 3) ? t : undefined,
+        });
+        this.restLift += rest;
+        offsetY -= lift;
+        // Its limbs fold for it; an attack poses them itself.
+        if (meditates && !attack) {
+          const folds = (limb: Phaser.GameObjects.Image, turn: number) =>
+            (limb.rotation += (turn - limb.rotation) * meditates);
+          folds(legL, 0.5);
+          folds(legR, -0.5);
+          folds(armL, -0.6);
+          folds(armR, 0.6);
         }
       }
       if (this.character === "lumoth")
@@ -1343,7 +1377,7 @@ export class FighterRig {
     // ---- Entrances (the round's greeting) and victories, one for each
     // champion (champion-moves.ts). An equipped Victory reward that brings
     // its own action (Rockslide Flex) replaces the champion's victory move.
-    const ownMove =
+    const played =
       state === "wave"
         ? pose.noEffects
           ? plainWave
@@ -1353,6 +1387,9 @@ export class FighterRig {
           : state === "beaten"
             ? beatenMove
             : undefined;
+    const ownMove = ending
+      ? calmEnding(played, ending, this.wavesWith(dir))
+      : played;
     const accents: [MoveAccent, number][] = [];
     if (ownMove || seated) {
       const at = reduced ? SETTLED : t;
@@ -1713,11 +1750,14 @@ export class FighterRig {
     // pivots remain independent, including the hidden overlap at each joint.
     if (dir !== "down") {
       const cos = Math.cos(body.rotation),
-        sin = Math.sin(body.rotation);
+        sin = Math.sin(body.rotation),
+        // Standing or walking, a breath fills the chest: the feet stay put.
+        stands = !floats && (state === "idle" || moving);
       for (const [part, image] of this.images) {
         if (part === "body") continue;
-        const dx = ((image.x - body.x) * body.scaleX) / 0.5;
-        const dy = ((image.y - body.y) * body.scaleY) / 0.5;
+        const still = stands && (part === "legL" || part === "legR"),
+          dx = ((image.x - body.x) * (still ? 0.5 : body.scaleX)) / 0.5,
+          dy = ((image.y - body.y) * (still ? 0.5 : body.scaleY)) / 0.5;
         image.setPosition(
           body.x + dx * cos - dy * sin,
           body.y + dx * sin + dy * cos,
@@ -1726,6 +1766,19 @@ export class FighterRig {
       }
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
+    // Its feet stay on the ground, however the body over them leans or rises.
+    if (stride && !floats)
+      for (const [i, part] of LEGS.entries())
+        this.met.set(
+          part,
+          placeLeg(
+            this.images.get(part)!,
+            this.layer(dir, part)!,
+            stride.feet[i]!,
+            stride,
+            legOf(this.character),
+          ),
+        );
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
@@ -1928,12 +1981,11 @@ export class FighterRig {
           }
           this.twins.seat(twin, image);
           shown.add(l.key);
+          turnLike(twin, image);
           twin
-            .setOrigin(image.originX, image.originY)
             .setPosition(image.x, image.y)
             .setScale(image.scaleX, image.scaleY)
             .setRotation(image.rotation)
-            .setFlip(image.flipX, image.flipY)
             .setVisible(image.visible)
             .setAlpha(
               image.alpha *
@@ -2379,7 +2431,7 @@ export class FighterRig {
         flat: this.groundFlat,
         drop: this.drop,
         groundY: ground,
-        noGround: pose.skinGround === false,
+        wornOnly: pose.wornOnly,
         scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
         showPlate: (seen) => (this.plateSeen = seen),
@@ -2498,8 +2550,10 @@ export class FighterRig {
       );
     }
     // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
-    // dizzy stars circle a fainted head.
-    if (this.character === "duskveil" && state !== "defeat") {
+    // dizzy stars circle a fainted head. (A skin worn without its aura, in a
+    // comic, has no dots circling it either.)
+    const bareSkin = !!pose.wornOnly && !!pose.skin;
+    if (this.character === "duskveil" && state !== "defeat" && !bareSkin) {
       // A beaten head hangs: they circle under its chin, off its mouth.
       const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
         strength = this.root.alpha;
@@ -2628,6 +2682,7 @@ function skinMomentAsked(
   pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
+  if (pose.wornOnly) return undefined;
   const slot = MOMENT_OF[state],
     skin = pose.skin?.skin,
     piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));

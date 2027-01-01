@@ -7,6 +7,7 @@ import {
   type PetLayerName,
   type PetView,
 } from "../../apps/client/src/pets/pet-art";
+import { allAsVersion1Draws, asVersion1Draws } from "./pet-cast";
 
 // Mythical pets' own parts (docs/pets/mythic.md): a ring round something
 // has its far half behind and its near half in front, from every side
@@ -24,6 +25,7 @@ const FAR = /data-half="far"/;
 const NEAR = /data-half="near"/;
 
 describe("World Seed's halo round its canopy", () => {
+  allAsVersion1Draws();
   it.each(PET_VIEWS)("is behind the canopy far, in front near (%s)", (view) => {
     const id = "pet-sproutling-worldseed";
     const names = layers(id, view).map(([n]) => n);
@@ -95,6 +97,7 @@ describe("a ring in halves is seamless (owner, 15 Dec)", () => {
     }
   });
   it("see-through pens are whole ellipses, never halves", () => {
+    asVersion1Draws();
     for (const [id, name] of [
       ["pet-shellkin-nebula", "body"],
       ["pet-sproutling-worldseed", "accBack"],
@@ -115,6 +118,7 @@ describe("a ring in halves is seamless (owner, 15 Dec)", () => {
 
 describe("Void Howler's horns", () => {
   it("are its own, not Dragonling's, and its far horn is behind its head", () => {
+    asVersion1Draws();
     expect(
       PET_SKIN_BY_ID["pet-quillpup-voidhowler"]!.accessory,
     ).toBeUndefined();

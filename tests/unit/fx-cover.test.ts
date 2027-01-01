@@ -35,7 +35,7 @@ function fakeScene() {
     add: { graphics: object, image: object },
     textures: { exists: () => true },
     events: { on() {}, off() {}, once() {} },
-    cameras: { main: { shake() {} } },
+    cameras: { main: { midPoint: { x: 0, y: 0 }, shake() {} } },
   };
   return { scene, made };
 }

@@ -330,7 +330,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | The Summit (`spire-summit-victory`)              | victory  | an evening sky over clouds; a seven-story lighthouse lights up and turns its beam                |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                               |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor        |
-| Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a column of molten fire melts it, a drake winding up it |
+| Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a tornado of fire drills down and melts it              |
 | Kraken Grasp (Shadopus)                          | ultimate | an ink pool to the true edge; arms rise from holes, close like a cage and fling                  |
 | Crystal Cage (Auralynx)                          | ultimate | faceted crystal towers grow in a ring, plough inward over the floor and shatter                  |
 | Riptide Wave (Tidefin)                           | ultimate | a breaking wave with a curling lip stands behind the white water that strikes                    |
@@ -363,7 +363,7 @@ to a speck or a small copy of itself. A flame goes out through `flare()`
 | Live Wire (Coilemur)      | a rubber cable frayed at its copper end, looped round a foe; it pulls taut and reddens, then snaps |
 | Magnet Lash (Coilemur)    | a red horseshoe magnet on a braided copper cable; it clanks on and is reeled in                    |
 | Static Clamp (Coilemur)   | two jumper clips bite a foe; the coil between them glows to its middle, then goes off and jumps    |
-| Cinder Snap (Cindrake)    | a jaw of ember teeth, coal at the root and white at the point, snaps shut on its reach             |
+| Cinder Snap (Cindrake)    | three claw marks of flame rake across its reach, char at the rim and pale at the core, and fade    |
 | Crest Flare (Cindrake)    | its crest's fire fans out over the cone in tongues, forks and curls                                |
 | Magma Leap (Cindrake)     | fire streams off its tail; slabs bend up round a pit of lava where it lands                        |
 | Heat Cracks (Cindrake)    | the floor round it breaks into plates with fire in the gaps                                        |
