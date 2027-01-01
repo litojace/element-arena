@@ -198,6 +198,13 @@ as strips), `water.py`, `afloat.py` (pads and lotuses), `bank.py` (the peat
 edge), `growth.py`, `planks.py`, `finds.py`, `logs.py`, `frogs.py`,
 `plants.py`, `beyond.py` (hut, boat, willows, the stone frog, the far wood) and
 `bank_life.py` (flowers, dragonflies, fireflies).
+Sweet Kitchen's (`ember_forge/`) are `marble.py` and `veins.py` (the counter and
+the window's light on it), `lace.py`, `sugar.py`, `finds.py`, `stove.py` (the
+burners), `treats.py` and `icing.py` (the cover), `backsplash.py`, `pantry.py`,
+`cupboards.py`, `window.py` and `cloth.py` (the wall behind), `front.py`,
+`beside.py` (the oak boards) and `room_light.py`. Its cupboards and drawers are
+as wide as puts a gap between two of them at the court's edges, where the sharp
+picture meets the softer surround: a handle across that edge shows a step.
 
 **Banks beside the court worth seeing up close** need crisp sides. The surround
 has half a px to a game px, so a bank or a hedge at the court's left and right
