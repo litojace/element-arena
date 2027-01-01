@@ -6,6 +6,7 @@ import { CHAPTER_1_CUES } from "./chapter-1";
 import { QUAKE_CUES } from "./quakes";
 import { COILWORKS_CUES } from "./coilworks";
 import { FAWNFARE_CUES } from "./fawnfare";
+import { GESTURE_CUES } from "./gestures";
 import { KEEPER_CUES } from "./keepers";
 import { FINALE_CUES } from "./finale";
 import type { CueSpec } from "./cue";
@@ -42,6 +43,7 @@ export const CUE_FILES = [
   KEEPER_CUES,
   FINALE_CUES,
   MOMENT_CUES,
+  GESTURE_CUES,
 ] as const;
 
 const ALL = {
@@ -63,6 +65,7 @@ const ALL = {
   ...KEEPER_CUES,
   ...FINALE_CUES,
   ...MOMENT_CUES,
+  ...GESTURE_CUES,
 } satisfies Record<string, CueSpec>;
 
 export type ComicCue = keyof typeof ALL;
