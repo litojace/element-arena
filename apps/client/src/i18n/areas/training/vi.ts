@@ -35,7 +35,7 @@ const lines: Lines<typeof training> = {
   "training.ask.stay": "Tập tiếp",
   "training.ask.skip": "Bỏ qua",
   "training.end.title": "Bạn sẵn sàng rồi!",
-  "training.end.line": "Vậy là biết hết các nút rồi. Glacelle đòi đấu lại kìa.",
+  "training.end.line": "Biết hết các nút rồi! Glacelle đòi đấu lại kìa.",
   "training.end.coins": "Tập xong",
   "training.end.pick": "Chọn tướng của bạn",
   "training.end.lobby": "Về sảnh",
