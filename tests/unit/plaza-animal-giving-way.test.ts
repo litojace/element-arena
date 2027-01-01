@@ -250,6 +250,42 @@ describe.each(WHO)("the %s among people", (who) => {
     expect(most, "somebody stays on top of it").toBeLessThan(2.5);
   });
 
+  it("finds another way round people who close its path", () => {
+    // Arms linked right across its way, the two ends bent toward it.
+    for (const { at, on } of moments) {
+      const first = plaza();
+      first.step(DT, at, around([]));
+      const from = { ...first[who] },
+        d = gap(from, on),
+        x = (on.x - from.x) / d,
+        y = (on.y - from.y) / d,
+        wall: Seen[] = [];
+      for (let side = -3; side <= 3; side++) {
+        const back = Math.abs(side) * 14;
+        wall.push({
+          x: on.x - x * back - y * side * 48,
+          y: on.y - y * back + x * side * 48,
+          emoteT: 0,
+        });
+      }
+      let near = Infinity;
+      const sees = dither();
+      const a = run(
+        at,
+        30,
+        () => wall,
+        (s, p) => {
+          sees.see(s, p[who]);
+          if (s > 0.7)
+            for (const w of wall) near = Math.min(near, gap(w, p[who]));
+        },
+      );
+      expect(near, "through them").toBeGreaterThanOrEqual(ROOM[who] - 1);
+      expect(sees.worst, "to and fro").toBeLessThan(3);
+      expect(a.late(who), "still held up").toBeLessThan(6);
+    }
+  });
+
   it("waits where there is no room, and goes on once there is", () => {
     // Shoulder to shoulder right round it: nowhere to go.
     const { at } = moments[0],

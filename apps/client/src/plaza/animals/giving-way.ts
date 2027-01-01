@@ -57,8 +57,12 @@ const LEAPS = 200;
 const TREADS = 8,
   CORNERED_S = 0.35;
 const STILL: Spot = { x: 0, y: 0 };
+/** Somebody slower than this stands (px/s). */
+const STANDS = 20;
 /** It is as good as there (px). */
 const THERE = 3;
+/** It slows down for its place: this many times what is left, a second. */
+const EASES = 3.2;
 
 /** On its way from one place to the next (not turning on its bed). */
 const walks = (p: Plan | null) => p?.do === "walk" && p.left === 0;
@@ -263,7 +267,7 @@ export class GivingWay {
       return (this.at = this.move(me, dt, []));
     }
     const goal = this.beside(want, near),
-      to = this.aim(dt, goal, goal === want ? goes : STILL, near);
+      to = this.aim(dt, goal, goal === want ? goes : STILL, bodies, near);
     this.thought -= dt;
     const open = !near.length && !this.offGround(me, to, goal);
     if (this.thought <= 0 || open) {
@@ -296,14 +300,28 @@ export class GivingWay {
   }
 
   /** The speed that would take it there, nobody in the way. */
-  private aim(dt: number, goal: Spot, goes: Spot, near: readonly Body[]): Spot {
+  private aim(
+    dt: number,
+    goal: Spot,
+    goes: Spot,
+    bodies: readonly Body[],
+    near: readonly Body[],
+  ): Spot {
     const me = this.at!,
       far = Math.hypot(goal.x - me.x, goal.y - me.y),
       slow = Math.hypot(this.v.x, this.v.y) < this.gait.speed * 0.3;
     this.heldS = far > THERE * 4 && slow ? this.heldS + dt : 0;
     if (this.heldS > STUCK_S) {
       const end = walks(this.plan) ? this.plan!.place : goal,
-        way = this.ground.route(me, end, near);
+        // Round whoever stands further on too: round only those it is beside,
+        // it would meet the next of a row, and turn back.
+        way = this.ground.route(
+          me,
+          end,
+          bodies.filter(
+            (b) => near.includes(b) || Math.hypot(b.vx, b.vy) < STANDS,
+          ),
+        );
       this.detour = way.length ? [...way] : null;
       this.heldS = 0;
     }
@@ -315,8 +333,8 @@ export class GivingWay {
     // At the end of its way round it waits for its day to get there.
     if (this.detour && !this.detour.length) return STILL;
     const way = this.detour?.[0],
-      x = way ? way.x - me.x : goes.x + (goal.x - me.x) * 3.2,
-      y = way ? way.y - me.y : goes.y + (goal.y - me.y) * 3.2,
+      x = way ? way.x - me.x : goes.x + (goal.x - me.x) * EASES,
+      y = way ? way.y - me.y : goes.y + (goal.y - me.y) * EASES,
       d = Math.hypot(x, y) || 1,
       // (Its day itself may hurry on, to where it comes back to it.)
       most = Math.max(
@@ -337,12 +355,14 @@ export class GivingWay {
       base = pace > 1 ? Math.atan2(to.y, to.x) : threat ? threat.away : 0,
       speeds = [Math.max(pace, this.gait.speed * 0.6)];
     if (pace > this.gait.speed * 0.7) speeds.push(pace * 0.5);
+    // The last few steps to its place are slow ones.
+    else if (pace > 1) speeds.push(pace);
     if (threat?.soon || trodden) speeds.push(this.gait.dodge);
     const cost = (v: Spot, side: number) =>
       this.cost(me, goal, to, v, side, near, room);
     let best: Spot = { x: 0, y: 0 },
       // Standing still beats a step that gains next to nothing.
-      least = cost(best, 0) - (pace < 12 ? 0.2 : 0),
+      least = cost(best, 0) - (pace < THERE * EASES ? 0.2 : 0),
       turned = 0;
     for (const speed of speeds)
       for (const way of WAYS)

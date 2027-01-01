@@ -284,6 +284,23 @@ describe("the birds on the square", () => {
     expect(stood).toBeGreaterThan(4);
   });
 
+  it("walk round each of a few people who stand about", () => {
+    const life = plaza(),
+      them = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+        person(
+          PLAZA_SQUARE.x + Math.cos(i * 0.8) * PLAZA_SQUARE.rx * 0.66,
+          PLAZA_SQUARE.y + Math.sin(i * 0.8) * PLAZA_SQUARE.ry * 0.66,
+        ),
+      );
+    run(life, 8, them);
+    let near = Infinity;
+    run(life, 300, them, () => {
+      for (const b of onFeet(life))
+        for (const p of them) near = Math.min(near, gap(b, p));
+    });
+    expect(near).toBeGreaterThan(30);
+  });
+
   it("fly up from a runner, and land clear of everybody", () => {
     const life = plaza(),
       runner = person(PLAZA_SQUARE.x - 330, PLAZA_SQUARE.y + 90),
