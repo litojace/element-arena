@@ -60,7 +60,7 @@ def terraces():
         for n in range(many):
             a, b = x - w / 2 + w * STEP_IN * n, x + w / 2 - w * STEP_IN * n
             front, up = y - d * 0.24 * n, low + RISE * n
-            s.use(stone(0)).block(a, b, y - d, front, FOOT if n == 0 else up - RISE, up, 0.01)
+            s.use(stone(0)).block(a, b, y - d, front, FOOT if n == 0 else up - RISE - 4, up - 3, 0.01)   # its top lies under the coping's
             s.use(stone(2)).block(a - 2.5, b + 2.5, y - d - 2, front + 2.5, up - 6, up, 0.012)
             s.use(gold()).block(a + 0.4, b - 0.4, front - 2, front + 0.9, up - 11, up - 8.6, 0)
             last = n == many - 1

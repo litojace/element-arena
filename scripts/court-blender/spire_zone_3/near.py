@@ -1,6 +1,11 @@
 """What of the wide surround is looked at closely: pictures of their own, sharper
 than the mist round them (cut.py). x0, x1, y0, y1 in the game's px."""
 NEAR = (
+    # The lanterns on their posts.
+    (74, 130, -76, 0),
+    (390, 446, -76, 0),
+    (1154, 1210, -76, 0),
+    (1472, 1528, -76, 0),
     (1690, 1960, -60, 240),
     (-196, -48, -60, 190),
     (-470, -220, 30, 320),

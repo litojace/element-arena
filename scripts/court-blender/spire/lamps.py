@@ -14,13 +14,15 @@ WARM = 1.10, 0.66, 0.16     # what it adds to each color there, of the stone's o
 PANE, FRAME = 6.5, 9.5      # half as wide as the pane, and as its frame
 
 
-def lamplight(p, x, y, colour, strong=1.0):
-    """The paving lit by its lamps, and the lamps."""
+def lamplight(p, x, y, colour, strong=1.0, inward=INWARD, reach=REACH, hung=()):
+    """The paving lit by its lamps, and the lamps. `hung`: where the light of
+    lanterns that hang over it lies (x, y)."""
+    pools = list(hung)
     for a, b in PLACES:
         ends = a < 100 or a > 1500
-        ia = a + INWARD * np.sign(800 - a) if ends else a
-        ib = b if ends else b + INWARD * SQUASH * np.sign(450 - b)
-        near = np.exp(-(((x - ia) ** 2 + ((y - ib) / SQUASH) ** 2) / REACH ** 2))
+        pools.append((a + inward * np.sign(800 - a), b) if ends else (a, b + inward * SQUASH * np.sign(450 - b)))
+    for ia, ib in pools:
+        near = np.exp(-(((x - ia) ** 2 + ((y - ib) / SQUASH) ** 2) / reach ** 2))
         colour = colour * (1 + strong * near[..., None] * np.array(WARM, np.float32))
     for a, b in PLACES:
         far = np.maximum(np.abs(x - a), np.abs(y - b) / SQUASH)

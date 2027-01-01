@@ -27,5 +27,5 @@ def suns(x, y, colour):
     return colour
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.94, 0.93, 0.88, 0.82)), inlay=suns)
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.95, 0.92, 0.85, 0.79)), inlay=suns)
 lie = over_land(FLOOR, DEEP)

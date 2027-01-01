@@ -9,6 +9,7 @@ from fogsea import lay
 from rock import Beds, Cut, Stone, block, rounded
 
 from spire.banks import BILLOWS, FOOT, LEVEL, heaped
+from spire.lanterns import hang
 
 from .looks import bronze, iron, paper
 from .palette import P
@@ -55,10 +56,7 @@ def strings():
         for k in range(many):
             u = (k + 0.5) / many
             a, up, r = x - half + 7 + (2 * half - 14) * u, sag(u), min(8.5, half / many * 0.72)
-            s.use(iron()).rod([(a, front, up), (a, front, up - 4)], 0.6, 5)
-            s.use(bronze()).round(a, front, [(0, up - 3.4), (r * 0.5, up - 4), (r * 0.5, up - 5.4), (0, up - 5.4)], n=14)
-            s.use(paper(1.0)).round(a, front, [(r * 0.45, up - 5.2), (r * 0.9, up - 5 - r * 0.45), (r, up - 5 - r * 0.9), (r * 0.9, up - 5 - r * 1.35), (r * 0.45, up - 5 - r * 1.8)], n=20, smooth=True)
-            s.use(bronze()).round(a, front, [(0, up - 5 - r * 1.75), (r * 0.5, up - 5 - r * 1.75), (r * 0.5, up - 6.6 - r * 1.75), (0, up - 6.6 - r * 1.75)], n=14)
+            hang(s, a, front, up, r, iron(), bronze(), paper(1.0))
     s.done()
 
 

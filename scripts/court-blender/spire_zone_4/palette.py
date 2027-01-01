@@ -1,18 +1,18 @@
 """The fourth zone's colors: periwinkle marble, gold stars, rose crystal. The
-marble leans blue, never violet: the Echoes' rings and the Psychic warnings are
+marble is no more violet than it was before the remake: the Echoes' rings and the Psychic warnings are
 violet, and stand out from it (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#9ca5ae", slab_lit="#b4bcbe", slab_dark="#85909d", slab_warm="#a6adac",
-    outer="#919ba5", outer_lit="#a7b0b5",
+    slab="#9ca0b0", slab_lit="#b4b6c0", slab_dark="#858c9f", slab_warm="#a6a8ae",
+    outer="#9196a7", outer_lit="#a7abb7",
     trim="#acb5c2", trim_lit="#c6ccd3",
     joint="#36437c", lip="#cdd5ef",
     seat="#2c3468", seat_lit="#3a4480",
     rune="#ffd86a",
     disc="#b7bfcd", disc_lit="#d1d6dc",
     sand="#bec4c0",
-    vein="#d0ab58",  # gold, in hair lines
+    vein="#e2bd66",  # gold, in thin lines
     stud="#cfa552",
     # What is built on it.
     wall="#a9b1d0", wall_lit="#c8cee4", wall_dark="#727cb0",

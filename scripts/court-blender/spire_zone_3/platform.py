@@ -38,9 +38,13 @@ def leaves(x, y, colour):
     return colour
 
 
+# Under the lanterns at the two corners behind, and as far in at those before us.
+HUNG = (98, 92), (1502, 92), (98, 814), (1502, 814)
+
+
 def yard(x, y, colour):
-    return lamplight(P, x, y, leaves(x, y, mossy(x, y, damp(x, y, colour, WET), MOSS)))
+    return leaves(x, y, lamplight(P, x, y, mossy(x, y, damp(x, y, colour, WET), MOSS), strong=1.6, inward=60, reach=124, hung=HUNG))
 
 
-FLOOR = Floor(P, light=((110, 200, 360, 560, 700, 960), (0.70, 0.66, 0.68, 0.71, 0.76, 0.83)), inlay=yard)
+FLOOR = Floor(P, light=((110, 200, 360, 560, 700, 960), (0.70, 0.65, 0.68, 0.70, 0.70, 0.67)), inlay=yard, joint=0.96)
 lie = over_land(FLOOR, DEEP)

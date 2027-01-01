@@ -5,10 +5,10 @@ from a stone that has none (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#3f454d", slab_lit="#58616c", slab_dark="#2b3037", slab_warm="#46484a",
+    slab="#3d434b", slab_lit="#646e7a", slab_dark="#1f232a", slab_warm="#46484a",
     outer="#3d434c", outer_lit="#4b525c",
-    trim="#54585f", trim_lit="#6b6f78",
-    joint="#221839", lip="#6c727d",
+    trim="#52565e", trim_lit="#696d77",
+    joint="#0e0b18", lip="#6c727d",
     seat="#1f1c2d", seat_lit="#29263a",
     rune="#ffd98a",
     disc="#6a7080", disc_lit="#808797",  # lit: the eye goes to the middle
