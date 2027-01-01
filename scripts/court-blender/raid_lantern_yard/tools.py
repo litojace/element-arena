@@ -34,8 +34,8 @@ def brush(s, x, y, top, long, fat, inked, k):
     px, py, _ = at(x, y)
     up = lambda v: at(0, 0, v)[2]
     skin = [(0.55, 2.4), (0.95, 1.7), (1.0, 1.2), (0.66, 0.5), (0.05, 0.0)]
-    s.use(P.hair()).lathe([(r * fat / 100, up(low + h * fat)) for r, h in skin[:3]], 16, (px, py), close=False)
-    s.use(P.hair(inked)).lathe([(r * fat / 100, up(low + h * fat)) for r, h in skin[2:]], 16, (px, py), close=False)
+    s.use(P.hair()).lathe([(r * fat / 100, up(low + h * fat)) for r, h in skin[:3]], 16, (px, py, 0), close=False)
+    s.use(P.hair(inked)).lathe([(r * fat / 100, up(low + h * fat)) for r, h in skin[2:]], 16, (px, py, 0), close=False)
 
 
 def brush_rack():

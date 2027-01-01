@@ -4,7 +4,7 @@ thing here, so the floor is a good deal paler than he is."""
 import courtkit  # noqa: F401
 import kit
 
-SLATE = "#8587a3", "#7d809c", "#8c8ca6", "#7a7f9b"
+SLATE = "#8789a1", "#83869e", "#8a8ba3", "#82869d"  # hardly apart: no stone may look lit
 SLATE_MEAN, SLATE_LIT, JOINT = "#8285a0", "#a3a4bd", "#4c4c69"
 WASH = "#5d5d80"  # old ink, washed into the stones
 GRAVEL, GRAVEL_LIT, GRAVEL_LOW = "#8b8ba6", "#a2a1b8", "#6a6a89"

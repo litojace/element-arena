@@ -7,7 +7,7 @@ from light import Light
 
 from . import garden, ground, studio, tools, walls
 
-LIGHT = Light(sun=1.25, sun_colour="#ffd3c4", soft=0.16, sky=0.80, sky_colour="#a9b0ee", front=0.80, front_colour="#dcc8ea")
+LIGHT = Light(sun=1.25, sun_colour="#ffd3c4", soft=0.16, sky=0.80, sky_colour="#a9b6e6", front=0.80, front_colour="#dcc8ea")
 
 
 def lie(x, y, layout, dressed):
