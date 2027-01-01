@@ -6,7 +6,7 @@ const lines: Lines<typeof training> = {
   "training.skip": "Saltar",
   "training.count": "Paso {n} de {total}",
   "training.loading": "Entrenamiento",
-  "training.move.touch": "Desliza el pulgar aquí. ¡Camina hasta la luz dorada!",
+  "training.move.touch": "Desliza el pulgar aquí. ¡Ve a la luz dorada!",
   "training.move.keys": "{keys} para caminar. ¡Ve a la luz dorada!",
   "training.move.touch.idle":
     "Toca cualquier parte del lado izquierdo y desliza.",

@@ -191,7 +191,7 @@ test("on a keyboard the lines name the keys, and only the lit one starts time", 
   await startTraining(page);
   await untilStop(page, 2);
   await expectGuideOn(page, "#ability-1");
-  await expect(page.locator(".tg-words kbd")).toHaveText("E");
+  await expect(page.locator(".tg-words p kbd")).toHaveText("E");
   await snap(page, info, "training-keys");
   // Another skill's key moves nothing.
   await page.keyboard.press("q");

@@ -47,6 +47,7 @@ const grown = (r: Rect, by: number): Rect => ({
 export class GuideView {
   private readonly root = document.createElement("div");
   private shown?: GuideScene;
+  private lit?: Element;
   private readonly part: (name: string) => HTMLElement;
 
   constructor(host: HTMLElement) {
@@ -58,6 +59,7 @@ export class GuideView {
 
   show(scene: GuideScene | undefined) {
     this.shown = scene;
+    this.quiet(scene?.dim ? scene.control : undefined);
     this.root.classList.toggle("is-dim", !!scene?.dim);
     this.root.classList.toggle("is-on", !!scene);
     if (!scene) return;
@@ -66,6 +68,17 @@ export class GuideView {
     words.querySelector("small")!.innerHTML = scene.hint ?? "";
     this.part("paw").dataset.move = scene.paw ?? "";
     this.place();
+  }
+
+  /** The touch buttons beside the lit one step back, so its line reads. */
+  private quiet(lit: Element | null | undefined) {
+    const mark = (on: boolean) => {
+      this.lit?.classList.toggle("is-taught", on);
+      this.lit?.closest(".touch-buttons")?.classList.toggle("is-teaching", on);
+    };
+    mark(false);
+    this.lit = lit ?? undefined;
+    mark(true);
   }
 
   /** Put it all where the control is now (a new step, a turned screen). */
@@ -166,6 +179,7 @@ export class GuideView {
     }
   }
   remove() {
+    this.quiet(undefined);
     this.root.remove();
   }
 }
