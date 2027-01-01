@@ -20,6 +20,8 @@ from PIL import Image
 from scipy import ndimage as nd
 
 import world_noise as wn
+from camera import UNIT
+from game_view import UP, VIEW
 
 F = np.float32
 # The seeds of the two sheets paint.finish moves the picture by.
@@ -55,6 +57,12 @@ class CourtLayer(paint.Layer):
 
     def rows(self):
         return np.arange(self.shape[0], dtype=F)[:, None] / self.scale + self.meta["window"][2]
+
+    def up(self):
+        """How high each point stands, in px drawn up from its own ground."""
+        x0, x1, y0, y1 = self.meta["window"]
+        row = ((y0 + y1) / 2 - self.rows()) / UNIT
+        return (UP * (row * VIEW.cos - (self.depth - self.meta["back"]) * VIEW.sin)).astype(F)
 
     def cols(self):
         return np.arange(self.shape[1], dtype=F)[None] / self.scale + self.meta["window"][0]

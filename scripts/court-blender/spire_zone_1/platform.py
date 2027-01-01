@@ -1,5 +1,5 @@
-"""The platform people fight on: rings of cut stone round a seal, eight pale
-spokes out to a border of the same stone, bigger slabs and a coping outside."""
+"""The platform people fight on: rings of cut stone round a seal, a pale border
+with brass where it turns, bigger slabs and a coping outside."""
 import courtkit  # noqa: F401
 import numpy as np
 from noise import mix, rgb, smooth
@@ -15,8 +15,7 @@ MIDDLE = 800, 450
 SEAL, SEAT = 128, 168       # the disc with the floor's number, the rune ring round it
 RINGS = 96                  # how wide a ring of paving is
 INSET, CUT = 66, (226, 108) # the border: how far in it runs, and what its corners cut off
-BORDER, SPOKE = 8, 12       # half as wide as they are
-QUIET = 0.4                 # how much of the trim's color a spoke has: people fight on it
+BORDER = 8                  # half as wide as it is
 RIM = 26
 BIG = 168                   # a slab outside the border
 BELOW = -560                # the land under the clouds
@@ -36,16 +35,6 @@ def to_border(x, y):
     long, high = CUT[0], CUT[1] / SQUASH
     slant = (a * high + b * long - long * high) / np.hypot(long, high)
     return np.minimum(np.minimum(a, b), slant)
-
-
-def to_spoke(x, y):
-    """How far off the nearest of the eight spokes: from the seal to the border's corners."""
-    dx, dy = np.abs(x - 800), np.abs(y - 450) / SQUASH
-    w, h = 800 - INSET, (450 - INSET * 0.8) / SQUASH
-    out = np.full(x.shape, 1e3, F)
-    for ex, ey in ((w - CUT[0], h), (w, h - CUT[1] / SQUASH)):
-        out = np.minimum(out, np.abs(dx * ey - dy * ex) / np.hypot(ex, ey))
-    return out
 
 
 def course(edge, colour, tone, warm, fine, light, dark):
@@ -163,12 +152,16 @@ VEINS = (
 
 def veins(x, y, colour):
     """Gold that runs through a slab here and there, thinning out at its ends."""
+    # Stone never cracks along a ruler.
+    x = x + 16 * (noise(x, y, 46, 41, 2) - 0.5) + 5 * (noise(x, y, 13, 42, 2) - 0.5)
+    y = y + 12 * (noise(x, y, 46, 43, 2) - 0.5) + 4 * (noise(x, y, 13, 44, 2) - 0.5)
     for path in VEINS:
         for k, ((ax, ay), (bx, by)) in enumerate(zip(path, path[1:])):
             dx, dy = bx - ax, (by - ay) / SQUASH
             t = np.clip(((x - ax) * dx + (y - ay) / SQUASH * dy) / (dx * dx + dy * dy), 0, 1)
             off = np.hypot(x - ax - t * dx, (y - ay) / SQUASH - t * dy)
-            wide = 1.5 if k == 1 else 1.0
+            # How far along the whole vein: 0 and 3 are its ends.
+            wide = 1.6 * np.sqrt(np.clip(np.minimum(k + t, 3 - k - t) / 1.5, 0, 1)) - 0.25
             colour = mix(colour, rgb(P.JOINT), 0.35 * smooth(wide + 1.8, wide, off))
             colour = mix(colour, rgb(P.VEIN), 0.85 * smooth(wide + 0.5, wide - 0.5, off))
     return colour
@@ -179,9 +172,7 @@ def platform(x, y):
     turn = np.mod(np.arctan2((y - MIDDLE[1]) / SQUASH, x - MIDDLE[0]) / (2 * np.pi), 1)
     fine = (noise(x, y, 9, 1, 3) - 0.5) * 2.6 + (noise(x, y, 34, 2, 2) - 0.5) * 1.6
     colour, gap = rings(x, y, rho, turn, fine)
-    inside, off = to_border(x, y), to_spoke(x, y)
-    stone, own = trim(rho, off, SPOKE, fine)
-    colour, gap = lay(colour, gap, mix(colour, stone, QUIET), own, smooth(SPOKE + 1, SPOKE - 1, off))
+    inside = to_border(x, y)
     beyond, joint = outer(x, y, fine)
     colour, gap = lay(colour, gap, beyond, joint, smooth(0.8, -0.8, inside))
     stone, own = trim(np.where(np.abs(y - 450) * 1.6 > np.abs(x - 800), x, y / SQUASH), inside, BORDER, fine, 156)

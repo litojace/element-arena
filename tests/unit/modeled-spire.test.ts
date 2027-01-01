@@ -40,6 +40,7 @@ import {
   SpireCourtRig,
   type SpireCourtView,
 } from "../../apps/client/src/spire-court-rig";
+import nearOf1 from "../../apps/client/src/courts/painted/spire-zone-1-near.json";
 import { spireModelOf } from "../../scripts/court-blender/spire-layout";
 import type { Window } from "../../scripts/court-blender/windows";
 
@@ -67,6 +68,8 @@ function zoneOf(id: number): ModeledZone {
     })),
     plain: { ground: "#777", wall: "#555", cover: "#999", coverEdge: "#222" },
     glow: { x: 52, y: 400 },
+    // As shipped: how much of the texture px these take is the question.
+    near: nearOf1,
     sky: {
       lights: [
         [250, 200, 180],
@@ -212,7 +215,9 @@ describe("a modeled zone", () => {
 
   it("has sky all round the platform, and none spent under it", () => {
     const sky = framedSheets({ exists: () => false } as never, view(10));
-    const bands = sky.flatMap((s) => s.pieces);
+    const bands = sky
+      .filter((s) => !s.key.endsWith("-near"))
+      .flatMap((s) => s.pieces);
     const at = (x: number, y: number) =>
       bands.filter(
         (b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h,
@@ -227,20 +232,35 @@ describe("a modeled zone", () => {
       }
   });
 
+  it("shows what stands close by sharper, clear of the platform", () => {
+    const sheets = framedSheets({ exists: () => false } as never, view(10));
+    const [near] = sheets.filter((s) => s.key.endsWith("-near"));
+    expect(near.pieces.length).toBeGreaterThan(0);
+    for (const { k } of sheets.filter((s) => s !== near))
+      expect(near.k).toBeGreaterThan(2 * k);
+    for (const { x, y, w, h } of near.pieces) {
+      expect(x + w <= 0 || x >= RULES.width || y + h <= 0).toBe(true);
+      expect(x).toBeGreaterThanOrEqual(MODELED_SPIRE_RECT.x);
+      expect(x + w).toBeLessThanOrEqual(
+        MODELED_SPIRE_RECT.x + MODELED_SPIRE_RECT.w,
+      );
+    }
+  });
+
   it("names the pictures of what shows, and holds them until painted", () => {
     const ready = vi.spyOn(modeledPictures, "ready").mockReturnValue(false),
       drop = vi.spyOn(modeledPictures, "drop");
     const wave = spirePaintedFrom(view(1), "battle")!;
     expect(wave.here()).toBe(false);
     wave.drop();
-    const names = ["floor", "cover", "shade", "around"].map(
+    const names = ["floor", "cover", "shade", "around", "near"].map(
       (part) => `spire-zone-1-${part}`,
     );
     expect(ready).toHaveBeenCalledWith(names, 'battle "spire-zone-1"');
     expect(drop).toHaveBeenCalledWith(names, 'battle "spire-zone-1"');
     spirePaintedFrom(view(10), "battle")!.here();
     expect(ready).toHaveBeenLastCalledWith(
-      ["spire-zone-1-around"],
+      ["spire-zone-1-around", "spire-zone-1-near"],
       'battle "spire-zone-1"',
     );
   });
@@ -343,7 +363,7 @@ describe("the rig on a modeled zone", () => {
     expect(rig.fronts).toEqual([...blocks, SPIRE_STAIRS].map((o) => o.y + o.h));
     // The sky darkens with the climb; the stones keep their crystals' light.
     const sky = [...placed].filter((p) => /^spire-sky-/.test(`${p.name}`));
-    expect(sky).toHaveLength(4);
+    expect(sky).toHaveLength(4 + zone.near.length);
     for (const [those, tint] of [
       [stones, 0xffffff],
       [sky, tintAtHeight(floor, ...zone.sky.lights)],
@@ -397,7 +417,9 @@ describe("the rig on a modeled zone", () => {
     rig.show(view(2));
     expect(left()).toEqual(keys);
     rig.show(view(10));
-    expect(left()).toEqual(["spire-zone-1-rows", "spire-zone-1-sides"]);
+    expect(left()).toEqual(
+      ["rows", "sides", "near"].map((sheet) => `spire-zone-1-${sheet}`),
+    );
     rig.show(undefined);
     expect(left()).toEqual([]);
   });

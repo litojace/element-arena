@@ -25,12 +25,16 @@ import {
 } from "./modeled-pieces";
 import { modeledPictures } from "./modeled-pictures";
 import coverOf1 from "./painted/spire-zone-1-cover.json";
+import nearOf1 from "./painted/spire-zone-1-near.json";
 
 type Ctx = CanvasRenderingContext2D;
 
 export interface ModeledZone extends ModeledPieces {
   /** Where the lit stairs glow (world px). */
   glow: Vec;
+  /** What stands close by in the sky, sharper than the clouds round it: where
+   * in the world, and where in the zone's picture of them. */
+  near: readonly { at: Rect; from: Rect }[];
   /** What lies round the platform, as the climb goes on. */
   sky: {
     /** Its light halfway up the zone and at its top (0–255): a tint, none on
@@ -47,6 +51,7 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
   1: {
     name: spireModelId(1),
     cover: coverOf1,
+    near: nearOf1,
     plain: {
       ground: "#a98c6b",
       wall: "#e4dce2",
@@ -79,9 +84,11 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
   },
 };
 
-/** The textures a zone is made into: its stones, their shade, and its sky in
- * two, so that none is spent on the part under the platform. */
-const SHEETS = ["cover", "shade", "rows", "sides"] as const;
+/** The textures a zone is made into: its stones, their shade, its sky in two,
+ * so that none is spent on the part under the platform, and what stands close
+ * by in that sky. */
+const SKY_SHEETS = ["rows", "sides", "near"] as const;
+const SHEETS = ["cover", "shade", ...SKY_SHEETS] as const;
 type SheetId = (typeof SHEETS)[number];
 /**
  * Texture px per world px: together no more px than a painted zone's
@@ -89,8 +96,9 @@ type SheetId = (typeof SHEETS)[number];
  */
 const DENSITY: Record<SheetId, number> = {
   ...PIECE_DENSITY,
-  rows: 0.39,
-  sides: 0.39,
+  rows: 0.29,
+  sides: 0.29,
+  near: 1,
 };
 /** The pictures (`<name>-…`) each sheet is made from. */
 const PICTURE: Record<SheetId, string> = {
@@ -98,6 +106,7 @@ const PICTURE: Record<SheetId, string> = {
   shade: "shade",
   rows: "around",
   sides: "around",
+  near: "near",
 };
 
 /** One of those textures, still to paint (court-paint/jobs.ts). */
@@ -116,6 +125,12 @@ export const modeledZoneOf = (v: View) =>
 const FLOOR = { x: 0, y: 0, w: RULES.width, h: RULES.height };
 /** How far the sky's pictures reach in under the platform: no seam. */
 const UNDER = 4;
+const nearPieces = ({ name, near }: ModeledZone): SpirePiece[] =>
+  near.map(({ at, from }, i) => ({
+    name: `near-${i}`,
+    ...at,
+    paint: (c) => void modeledPictures.draw(c, `${name}-near`, at, { from }),
+  }));
 function skyPieces(sheet: "rows" | "sides"): (Rect & { name: string })[] {
   const { x, y, w, h } = MODELED_SPIRE_RECT,
     top = UNDER,
@@ -131,11 +146,16 @@ function skyPieces(sheet: "rows" | "sides"): (Rect & { name: string })[] {
         { name: "right", x: right, y: top, w: x + w - right, h: bottom - top },
       ];
 }
-export const SKY_NAMES = ["top", "bottom", "left", "right"];
+/** The sky's pieces, in the order they are laid: the sharp ones on top. */
+export const skyNames = ({ near }: ModeledZone) => [
+  ...["top", "bottom", "left", "right"],
+  ...near.map((_, i) => `near-${i}`),
+];
 
 function piecesOf(zone: ModeledZone, sheet: SheetId): SpirePiece[] {
   if (sheet === "cover") return coverPieces(zone);
   if (sheet === "shade") return shadePieces(zone);
+  if (sheet === "near") return nearPieces(zone);
   return skyPieces(sheet).map((at) => ({
     ...at,
     paint: (c) => paintModeledSky(c, zone),
@@ -159,7 +179,7 @@ export const paintModeledSky = (c: Ctx, { name, plain }: ModeledZone) =>
  * the zone's sky alone. */
 export function spireSheetJobs(v: View | undefined): SpireSheetJob[] {
   if (!v || !modeledZoneOf(v)) return [];
-  const sheets = v.kind === "boss" ? (["rows", "sides"] as const) : SHEETS;
+  const sheets = v.kind === "boss" ? SKY_SHEETS : SHEETS;
   return sheets.map((sheet) => ({ kind: "spire-sheet", zone: v.zone, sheet }));
 }
 /** The pictures a view is painted from. */

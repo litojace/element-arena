@@ -16,8 +16,8 @@ CUT = Cut(profile=((0, -0.10), (0.5, 0.0), (1, 0.12)), lumps=0.14, cracks=0.14, 
 # stands. A phone sees them whole beside the platform; behind it, where the
 # fight's title lies, there is only cloud.
 ROCKS = (
-    (-122, -196, 92, 58, -166), (-345, -20, 156, 84, -86), (-478, 300, 150, 80, -128), (-150, 420, 84, 50, -206), (-820, 120, 200, 100, -60),
-    (1752, 452, 92, 56, -196), (2085, 250, 170, 92, -84), (2290, -130, 150, 80, -116), (2500, 560, 190, 100, -110),
+    (-122, -196, 92, 58, -166), (-345, -20, 156, 84, -86), (-478, 300, 150, 80, -128), (-150, 420, 84, 50, -150), (-820, 120, 200, 100, -60),
+    (1752, 452, 92, 56, -140), (2085, 250, 170, 92, -84), (2290, -130, 150, 80, -116), (2500, 560, 190, 100, -110),
 )
 # Clouds that lie where we want them, x, y, half their width and depth (px) and
 # how high: round each rock's foot, and along the tower's.
@@ -29,11 +29,14 @@ def heaped(x, y, w):
 PILE = (-0.62, 0.25, 0.42, 0.66), (0.66, 0.15, 0.40, 0.60), (-0.22, 0.52, 0.50, 0.80), (0.34, 0.60, 0.44, 0.70), (0.0, -0.3, 0.7, 0.5)
 BANKS = (
     *(puff for x, y, w, *_ in ROCKS for puff in heaped(x, y, w)),
-    (1815, -66, 190, 50, 0.5), (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
+    (1690, -52, 70, 44, 0.62), (1772, -40, 84, 46, 0.5), (1868, -44, 76, 44, 0.6), (1962, -50, 78, 46, 0.66), (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 # The sea: cloud length in units, its puffs (how wide, how many, how high).
 LONG = 1.6
 PUFFS = ((3.0, 90, 0.95), (1.8, 200, 0.66), (1.0, 420, 0.34))
+
+
+RUIN = 1672, -90
 
 
 def rocks():
@@ -47,7 +50,7 @@ def rocks():
 def ruin():
     """Three arches of an old wall; the rest is gone."""
     s = Built("ruin")
-    arcade(s, 1672, -90, FOOT, -176, 3, pitch=95, deep=24, open_=32, seen_through=True)
+    arcade(s, *RUIN, FOOT, -176, 3, pitch=95, deep=24, open_=32, seen_through=True)
     s.use(plain(P.WALL_LIT, P.WALL)).block(1664, 1966, -117, -83, -177, -173, 0.01)
     s.use(plain(P.CAP, P.WALL_LIT)).block(1662, 1868, -116, -84, -176, -166, 0.02)
     s.use(plain(P.WALL_LIT, P.WALL)).block(1668, 1790, -113, -89, -166, -150, 0.02).block(1671, 1716, -113, -89, -150, -136, 0.02)

@@ -50,7 +50,7 @@ import {
 } from "./spire-court-art";
 import { SPIRE_SKY, SPIRE_SKY_K } from "./spire-court-frame";
 import {
-  SKY_NAMES,
+  skyNames,
   framedSheets,
   modeledZoneOf,
   paintModeledFloor,
@@ -229,7 +229,7 @@ export class SpireCourtRig {
         .setName(`spire-${name}`);
     };
     if (zone)
-      for (const name of SKY_NAMES)
+      for (const name of skyNames(zone))
         this.sky.push(
           place(name, -13)
             .setTint(tintAtHeight(v.floor, ...zone.sky.lights))
