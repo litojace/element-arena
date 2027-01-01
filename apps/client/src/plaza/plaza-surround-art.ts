@@ -1,41 +1,30 @@
 /*
  * The Plaza's surroundings, drawn (plaza-surround.ts says what and where).
  *
- * The Plaza's ground picture is one meadow reaching PLAZA_MARGIN past each
- * edge (plaza-scene.ts paintBg), grass all over at one density, so there
- * is no seam where the Plaza ends; the world around it is painted into it
- * once (paintSurroundings), with every prop that can never be drawn over a
- * walker. The river is a hole in
- * the meadow; its water is drawn under it every frame (plaza-river.ts), so
- * the footbridges baked over it cover it as they should. The park's kites and its balloon move, so they are
- * drawn every frame too, under everyone (they never reach a walker's
- * picture).
+ * The Plaza's ground picture reaches PLAZA_MARGIN past each edge, with every
+ * prop there that can never be drawn over a walker already in it
+ * (scripts/plaza-blender/ground_cut.py). Here is what a walker can pass
+ * behind, and the park's kites and balloon, which move: they are drawn every
+ * frame, under everyone (they never reach a walker's picture).
  */
 import { GFX as GFX0 } from "../hub-art/gfx";
-import { PLAZA, PLAZA_GATE } from "../../../../packages/shared/src/plaza";
+import { PLAZA } from "../../../../packages/shared/src/plaza";
 import {
-  BAKED,
   KITES,
   LIVE,
-  PARK,
-  PLAZA_MARGIN,
   PLAZA_SCALE,
-  RIVER,
   SURROUND,
   balloonAt,
   propBox,
   type SurroundProp,
 } from "./plaza-surround";
 import { spot, type Drawable } from "./plaza-depth";
-import { pathCobble } from "./plaza-ground-art";
 
 // The hub art is ported, untyped drawing code.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const GFX: any = GFX0;
 type Ctx = CanvasRenderingContext2D;
-const W = PLAZA.width,
-  H = PLAZA.height,
-  M = PLAZA_MARGIN;
+const H = PLAZA.height;
 
 const TREE_KINDS = ["round", "mint", "lime", "autumn", "apple", "cherry"];
 const treeSprite = (p: SurroundProp) =>
@@ -47,7 +36,7 @@ const treeSprite = (p: SurroundProp) =>
         Math.round(p.s * 8) / 8,
       );
 
-/** Draw one prop at rest (baked, or live without its motion). */
+/** Draw one prop at rest. */
 export function drawProp(g: Ctx, p: SurroundProp, time = 0) {
   switch (p.kind) {
     case "tree":
@@ -103,8 +92,8 @@ interface Spr {
   ay: number;
 }
 /**
- * Painted once each, through GFX's cache (key "park:<name>"), so the
- * painted Plaza repaints them with the rest (plaza/paint/build.ts).
+ * Made once each, through GFX's cache (key "park:<name>"), from their
+ * modeled pictures when those loaded (plaza-painted.ts).
  */
 function sprite(
   key: string,
@@ -470,299 +459,6 @@ function drawKite(
   g.lineTo(12, -2);
   g.stroke();
   g.restore();
-}
-
-/* ---------- ground ---------- */
-function rnd(seed: number) {
-  let s = seed;
-  return () => (s = (s * 16807) % 2147483647) / 2147483647;
-}
-/** The far bank's stone wall, the near coping, and the footbridges. */
-function paintRiverBanks(g: Ctx) {
-  const x0 = -M,
-    x1 = W + M;
-  // Far wall: its top, then its face down to the water, stone courses.
-  g.fillStyle = "#d9d2c2";
-  g.fillRect(x0, RIVER.y0 - 20, x1 - x0, 12);
-  g.fillStyle = "#9c9282";
-  g.fillRect(x0, RIVER.y0 - 8, x1 - x0, 20);
-  g.strokeStyle = "rgba(0,0,0,.18)";
-  g.lineWidth = 1;
-  g.beginPath();
-  g.moveTo(x0, RIVER.y0 + 2);
-  g.lineTo(x1, RIVER.y0 + 2);
-  for (let x = x0; x < x1; x += 26) {
-    g.moveTo(x, RIVER.y0 - 8);
-    g.lineTo(x, RIVER.y0 + 2);
-    g.moveTo(x + 13, RIVER.y0 + 2);
-    g.lineTo(x + 13, RIVER.y0 + 12);
-  }
-  g.stroke();
-  g.fillStyle = "rgba(30,60,50,.35)";
-  g.fillRect(x0, RIVER.y0 + 8, x1 - x0, 4);
-  // Near coping, the Plaza's side.
-  g.fillStyle = "#cfc6b2";
-  g.fillRect(x0, RIVER.y1, x1 - x0, -RIVER.y1);
-  g.fillStyle = "rgba(255,255,255,.35)";
-  g.fillRect(x0, RIVER.y1, x1 - x0, 2);
-}
-function paintBridge(g: Ctx, bx: number) {
-  const y0 = RIVER.y0 - 22,
-    y1 = 4,
-    hw = 34;
-  // Shadow on the water, then the deck's planks.
-  g.fillStyle = "rgba(10,30,40,.3)";
-  g.fillRect(bx - hw + 6, y0 + 10, hw * 2, y1 - y0);
-  g.fillStyle = "#a9773f";
-  g.fillRect(bx - hw, y0, hw * 2, y1 - y0);
-  g.strokeStyle = "#7a5230";
-  g.lineWidth = 1.5;
-  g.beginPath();
-  for (let y = y0 + 8; y < y1; y += 9) {
-    g.moveTo(bx - hw, y);
-    g.lineTo(bx + hw, y);
-  }
-  g.stroke();
-  // The deck's edge facing the water on each side, and the railings.
-  for (const side of [-1, 1]) {
-    const x = bx + side * hw;
-    g.fillStyle = "#6a4426";
-    g.fillRect(side < 0 ? x : x - 5, y0, 5, y1 - y0);
-    g.fillStyle = "#8a5a30";
-    for (let y = y0 + 4; y <= y1; y += 24) g.fillRect(x - 2.5, y - 26, 5, 28);
-    g.fillRect(x - 2.5, y0 - 24, 5, y1 - y0 + 4);
-  }
-}
-/** The verge north of the Plaza (inside its own ground picture): flowers and a railing. */
-export function paintVerge(g: Ctx) {
-  const r = rnd(77);
-  const shade = g.createLinearGradient(0, 0, 0, 112);
-  shade.addColorStop(0, "rgba(60,90,40,.2)");
-  shade.addColorStop(1, "rgba(60,90,40,0)");
-  g.fillStyle = shade;
-  g.fillRect(0, 0, W, 112);
-  for (let x = 14; x < W; x += 34 + r() * 20) {
-    if (RIVER.bridges.some((b) => Math.abs(x - b) < 50)) continue;
-    const c = ["#ffffff", "#fff3a6", "#ffc4dc", "#cfe2ff", "#ff9bb5"][
-      Math.floor(r() * 5)
-    ];
-    const y = 70 + r() * 22;
-    g.fillStyle = "#4f9a3c";
-    g.beginPath();
-    g.ellipse(x, y + 3, 9, 4, 0, 0, 7);
-    g.fill();
-    for (let k = 0; k < 5; k++) {
-      g.fillStyle = c;
-      g.beginPath();
-      g.arc(
-        x + Math.cos(k * 1.256) * 3,
-        y + Math.sin(k * 1.256) * 3,
-        2.4,
-        0,
-        7,
-      );
-      g.fill();
-    }
-  }
-  // A white railing along the bank; open where the footbridges land.
-  const yr = 100;
-  g.fillStyle = "rgba(0,0,0,.14)";
-  g.fillRect(0, yr + 1, W, 4);
-  for (let x = 8; x < W; x += 28) {
-    if (RIVER.bridges.some((b) => Math.abs(x - b) < 30)) continue;
-    g.fillStyle = "#e9e4da";
-    g.fillRect(x - 3, yr - 30, 6, 32);
-    g.fillStyle = "#ffffff";
-    g.fillRect(x - 3, yr - 30, 6, 4);
-  }
-  g.fillStyle = "#f4f0e8";
-  let x = 0;
-  for (const b of [...RIVER.bridges, W + 40]) {
-    const a = x,
-      e = Math.min(W, b - 30);
-    g.fillRect(a, yr - 26, e - a, 4);
-    g.fillRect(a, yr - 14, e - a, 3);
-    x = b + 30;
-  }
-  // Gate posts where each footbridge lands.
-  for (const b of RIVER.bridges)
-    for (const side of [-1, 1]) {
-      g.fillStyle = "#c48a4a";
-      g.fillRect(b + side * 34 - 5, yr - 40, 10, 42);
-      g.fillStyle = "#ffd65b";
-      g.beginPath();
-      g.arc(b + side * 34, yr - 43, 5, 0, 7);
-      g.fill();
-    }
-}
-/** The park south of the gate: a hedge, the lane down to a circle round a
- * flower bed, and a meadow of wildflowers in drifts. */
-function paintPark(g: Ctx, r: () => number) {
-  const y0 = H,
-    y1 = H + M;
-  const lane = PARK.lane,
-    C = PARK.circle;
-  // A hedge line right past the Plaza's flower border, open for the lane.
-  g.fillStyle = "#3f8f3a";
-  for (let x = -M; x < W + M; x += 22) {
-    if (x > lane.x0 - 10 && x < lane.x1 + 10) continue;
-    g.beginPath();
-    g.arc(x, y0 + 8, 13, 0, 7);
-    g.fill();
-  }
-  g.fillStyle = "#5fb34c";
-  for (let x = -M + 6; x < W + M; x += 22) {
-    if (x > lane.x0 - 10 && x < lane.x1 + 10) continue;
-    g.beginPath();
-    g.arc(x, y0 + 4, 7, 0, 7);
-    g.fill();
-  }
-  // Mown stripes across the meadow, faint.
-  for (let y = y0 + 26, i = 0; y < y1; y += 34, i++)
-    if (i % 2) {
-      g.fillStyle = "rgba(255,255,255,.05)";
-      g.fillRect(-M, y, W + 2 * M, 34);
-    }
-  // Wildflowers in drifts: each drift one colour, thinning at its edge.
-  const COLS = [
-    "#ffffff",
-    "#fff3a6",
-    "#ffc4dc",
-    "#cfe2ff",
-    "#ffb04a",
-    "#e0b8ff",
-  ];
-  for (let d = 0; d < 46; d++) {
-    const cx = -M + r() * (W + 2 * M),
-      cy = y0 + 40 + r() * (M - 50),
-      rr = 50 + r() * 70,
-      c = COLS[d % COLS.length];
-    if (cx > lane.x0 - 30 && cx < lane.x1 + 30) continue;
-    if (((cx - C.x) / (C.rx + 40)) ** 2 + ((cy - C.y) / (C.ry + 30)) ** 2 < 1)
-      continue;
-    for (let k = 0; k < 60; k++) {
-      const a = r() * Math.PI * 2,
-        q = Math.sqrt(r()) * rr,
-        x = cx + Math.cos(a) * q,
-        y = cy + Math.sin(a) * q * 0.45;
-      if (x > lane.x0 - 8 && x < lane.x1 + 8) continue;
-      g.fillStyle = "#4f9a3c";
-      g.fillRect(x - 0.5, y, 1, 4);
-      g.fillStyle = c;
-      g.beginPath();
-      g.arc(x, y, 2 + r() * 1.2, 0, 7);
-      g.fill();
-    }
-  }
-  // The lane: a gravel bed with stones, down to the circle.
-  // The same worn stones as the Plaza's paths (plaza-ground-art.ts).
-  const stones = (x0: number, x1: number, ya: number, yb: number) => {
-    for (let y = ya, row = 0; y < yb; y += 18, row++)
-      for (let x = x0 + 10 + (row % 2) * 11; x < x1 - 8; x += 22)
-        pathCobble(g, r, x + (r() - 0.5) * 3, y + (r() - 0.5) * 3);
-  };
-  // (From the gate itself: through the flower border, then the hedge.)
-  const gy = PLAZA_GATE.y + 24;
-  g.fillStyle = "#d9c9a3";
-  g.fillRect(lane.x0, gy, lane.x1 - lane.x0, C.y - gy);
-  stones(lane.x0, lane.x1, gy + 8, C.y - C.ry + 10);
-  // The circle round its flower bed.
-  g.fillStyle = "rgba(60,90,40,.3)";
-  g.beginPath();
-  g.ellipse(C.x, C.y + 4, C.rx + 10, C.ry + 8, 0, 0, 7);
-  g.fill();
-  g.fillStyle = "#d9c9a3";
-  g.beginPath();
-  g.ellipse(C.x, C.y, C.rx, C.ry, 0, 0, 7);
-  g.fill();
-  g.save();
-  g.beginPath();
-  g.ellipse(C.x, C.y, C.rx - 6, C.ry - 4, 0, 0, 7);
-  g.clip();
-  stones(C.x - C.rx, C.x + C.rx, C.y - C.ry, C.y + C.ry);
-  g.restore();
-  g.fillStyle = "#3f8a37";
-  g.beginPath();
-  g.ellipse(C.x, C.y, 54, 27, 0, 0, 7);
-  g.fill();
-  g.fillStyle = "#6a4a2c";
-  g.beginPath();
-  g.ellipse(C.x, C.y, 48, 23, 0, 0, 7);
-  g.fill();
-  const BED = ["#ff6f9a", "#ffd65b", "#ffffff", "#c47dff"];
-  for (let ring = 0; ring < 4; ring++) {
-    const rx = 40 - ring * 11,
-      ry = 19 - ring * 5.2,
-      n = Math.max(1, Math.round(rx * 0.7));
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2,
-        x = C.x + Math.cos(a) * rx,
-        y = C.y + Math.sin(a) * ry;
-      g.fillStyle = BED[ring];
-      g.beginPath();
-      g.arc(x, y - 1, 3, 0, 7);
-      g.fill();
-    }
-  }
-}
-/** The woods west or east: a darker floor, deeper in. */
-function paintWoods(g: Ctx, side: -1 | 1, r: () => number) {
-  const x0 = side < 0 ? -M : W,
-    x1 = side < 0 ? 0 : W + M;
-  // The meadow's own grass, darker deeper into the woods.
-  const gr = g.createLinearGradient(
-    side < 0 ? 0 : W,
-    0,
-    side < 0 ? -M : W + M,
-    0,
-  );
-  // Darker deeper in, from nothing at the Plaza's edge (no seam there).
-  gr.addColorStop(0, "rgba(30,70,30,0)");
-  gr.addColorStop(0.3, "rgba(30,70,30,0)");
-  gr.addColorStop(1, "rgba(30,70,30,.3)");
-  g.fillStyle = gr;
-  g.fillRect(x0, 0, x1 - x0, H);
-  // The verge's shade along the river carries on into the woods.
-  const verge = g.createLinearGradient(0, 0, 0, 112);
-  verge.addColorStop(0, "rgba(60,90,40,.2)");
-  verge.addColorStop(1, "rgba(60,90,40,0)");
-  g.fillStyle = verge;
-  g.fillRect(x0, 0, x1 - x0, 112);
-  // Fallen leaves and ferns.
-  for (let i = 0; i < 260; i++) {
-    // (Only in the woods, not at the Plaza's edge.)
-    const deep = 60 + r() * (M - 60),
-      x = side < 0 ? -deep : W + deep,
-      y = r() * H;
-    g.fillStyle = ["#c98a3a", "#e0a84a", "#5f9a3c", "#3f7f34"][i % 4];
-    g.beginPath();
-    g.ellipse(x, y, 4, 2, r() * 3, 0, 7);
-    g.fill();
-  }
-}
-
-/**
- * Paint the world around the Plaza into the meadow (the Plaza's own ground
- * picture, which reaches PLAZA_MARGIN past each edge and is already grass
- * everywhere): the river's banks with a hole for its water, the
- * footbridges, the woods' shade, the fields, then every prop that is never
- * drawn over a walker. `g` draws in world coordinates.
- */
-export function paintSurroundings(g: Ctx) {
-  const r = rnd(9001);
-  paintRiverBanks(g);
-  // The water's hole: the water is drawn every frame under the meadow.
-  g.save();
-  g.globalCompositeOperation = "destination-out";
-  // (Opaque: a translucent fill would leave the banks' colour over it.)
-  g.fillStyle = "#000";
-  g.fillRect(-M, RIVER.y0 + 12, W + 2 * M, RIVER.y1 - RIVER.y0 - 12);
-  g.restore();
-  for (const b of RIVER.bridges) paintBridge(g, b);
-  paintWoods(g, -1, r);
-  paintWoods(g, 1, r);
-  paintPark(g, r);
-  for (const p of [...BAKED].sort((a, b) => a.y - b.y)) drawProp(g, p);
 }
 
 /* ---------- every frame ---------- */

@@ -146,12 +146,6 @@ battle canvas, which no look touches) and the frame-rate profiles
     with Reduce motion and on Low graphics (`.is-still`), and leave the
     page with the story map. `tests/visual/story-trail.spec.ts`;
     docs/story-trail.md.
-  - **The story card's next lamp (27 Dec 2026):** part of the card the
-    owner chose ("uh làm theo C đi"). On the Lobby's story card the next
-    chapter's lamp fades in and out, one small glow, only its opacity
-    (`themes/poster/story-card.css`, one endless rule). It pauses while the
-    Lobby is hidden whole (`is-away`); Reduce motion and Low graphics hold
-    it lit. `tests/visual/story-intro.spec.ts`; docs/story-introduction.md.
   - **The story's painted world (29 Dec 2026):** part of the owner's brief
     for the map. While it shows, clouds and their shadows drift, the water
     glints, smoke rises and the eighth land's mist moves, each fading in and
@@ -393,6 +387,10 @@ game was yellow):
     (SVG 1.1, F.6.6), and the bigger arc can leave the box. For a mark
     shared across screens, prefer a unit test that checks its path's
     bounds against its `viewBox`.
+  - **Stars and sparks:** count the points and compare them: each is as
+    sharp as the next. A four-point star comes from `sparkStar` or
+    `starPath` (`ui/spark-star.ts`), never from a hand-written path: one
+    went out with its left and right points flat (owner, 31 Dec 2026).
 - **Fonts: no fallback** (owner, 8 Dec 2026: "check kỹ xem có bị lỗi font
   ko nha, rồi xài font ko bị lỗi xuyên suốt luôn", after the 20-heritage
   post drew Đ, ồ, ộ in another face because its generator loaded only

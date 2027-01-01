@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  spotLeftCss,
   spotWidth,
   spotWidthCss,
 } from "../../apps/client/src/story/comic/spot-width";
@@ -27,5 +28,18 @@ describe("a thing held between two figures", () => {
     ]);
     expect(spotWidthCss({ width: 38 })).toEqual(["38%"]);
     expect(spotWidthCss({})).toEqual([]);
+  });
+});
+
+describe("where a spot stands across its panel", () => {
+  // The "YOU" tag left out what moves two who touch to where they meet
+  // (aside), and lay under the stone you poke (31 Dec).
+  it("counts how far it stands aside, in its own heights", () => {
+    const spot = { x: 49, bottom: 14, height: 50 };
+    expect(spotLeftCss(spot)).toEqual(["49%"]);
+    expect(spotLeftCss({ ...spot, aside: -0.5 })).toEqual([
+      "39%",
+      "calc(49% + -25cqh)",
+    ]);
   });
 });
