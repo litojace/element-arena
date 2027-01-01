@@ -22,7 +22,9 @@
  * offline (page-side.ts). LINGER=quiet:4,bottle:5 stays that many seconds
  * longer on those pages (by id), so their place is heard on its own. SOUND=1
  * films nothing: it puts the comic's sound as it is now under the clip
- * already in OUT, in half the time. LOG=1 also writes <clip>.json: when each
+ * already in OUT, in half the time. PLACE_AT=0.4 starts each place's sounds
+ * that far into their loops, not anywhere, so that two films of one comic
+ * can be compared: the same wave comes in at the same moment. LOG=1 also writes <clip>.json: when each
  * panel opened and each sound played, s (scripts/story-audio/).
  */
 import { expect, test } from "@playwright/test";
@@ -73,6 +75,10 @@ const LINGER = new Map(
 );
 /** Only the sound, put under the clip already in OUT. */
 const SOUND = !!process.env.SOUND;
+/** How far into their loops a place's sounds start, 0 to 1. */
+const PLACE_AT = process.env.PLACE_AT
+  ? Number(process.env.PLACE_AT)
+  : undefined;
 /** Write down when each panel opened and each sound played. */
 const LOG = !!process.env.LOG;
 /** Frames across a strip's sheet, and down it. */
@@ -204,7 +210,7 @@ for (const id of COMICS)
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
       else {
-        const sound = await call(page, "soundtrack", from);
+        const sound = await call(page, "soundtrack", from, PLACE_AT);
         if (SOUND) replaceSound(frames, `${name}.mp4`, sound);
         else encodeClip(frames, `${name}.mp4`, sound);
         if (LOG)

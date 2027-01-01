@@ -189,11 +189,13 @@ export const CHAPTER_7: StoryChapter = {
       // The last wave at Hard, as designed, was cleared 6% of the time by a
       // Normal bot in the player's seat and 69% by a human-like one (54
       // games each, 22 Dec); at Normal, 26% (768 games) and 92% (384 games)
-      // (27 Dec, scripts/balance/story-stages.ts).
+      // (27 Dec, scripts/balance/story-stages.ts). Now at 0.8 of their health,
+      // 34% and 91% (1 Jan, docs/balance-runs/story-slope.md).
       foes: [
         {
           role: "front",
           level: "normal",
+          health: 0.8,
           encore: "normal",
           echo: true,
           wave: 0,
@@ -201,6 +203,7 @@ export const CHAPTER_7: StoryChapter = {
         {
           role: "skirmisher",
           level: "normal",
+          health: 0.8,
           encore: "normal",
           echo: true,
           wave: 0,
@@ -208,6 +211,7 @@ export const CHAPTER_7: StoryChapter = {
         {
           role: "caster",
           level: "normal",
+          health: 0.8,
           encore: "normal",
           echo: true,
           wave: 1,
@@ -215,13 +219,20 @@ export const CHAPTER_7: StoryChapter = {
         {
           role: "front",
           level: "normal",
+          health: 0.8,
           encore: "normal",
           echo: true,
           wave: 1,
         },
-        { role: "front", level: "normal", echo: true, wave: 2 },
-        { role: "caster", level: "normal", echo: true, wave: 2 },
-        { role: "skirmisher", level: "normal", echo: true, wave: 2 },
+        { role: "front", level: "normal", health: 0.8, echo: true, wave: 2 },
+        { role: "caster", level: "normal", health: 0.8, echo: true, wave: 2 },
+        {
+          role: "skirmisher",
+          level: "normal",
+          health: 0.8,
+          echo: true,
+          wave: 2,
+        },
       ],
       goals: [
         { kind: "clear" },

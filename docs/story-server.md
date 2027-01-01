@@ -47,6 +47,10 @@ emptied again: [story-opening.md](story-opening.md), "The order of the day".
   one, or one that can't be checked just then) gets the same 404 as before,
   and the same refusal when they ask for a stage
   (`tests/integration/story-early.test.ts`).
+- **Guests, once the story is open to everybody,** play it as any player:
+  stars, coins, XP and items are saved on the guest account, and stay when
+  they save it with an email (the account's id is the same). Logging out of a
+  guest account loses them, as it loses its level.
 - **The website** asks only when the account is an admin, and opens the story
   only on the server's yes (`app/story-finished-wiring.ts`,
   `setStoryOpenEarly`). The world map and the comics are a piece of their own

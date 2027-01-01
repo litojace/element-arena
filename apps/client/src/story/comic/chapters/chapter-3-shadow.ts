@@ -289,6 +289,8 @@ export const CHAPTER_3_SHADOW: Comic = {
         {
           ...AT_ITS_FEET,
           ms: 4600,
+          // One for each copy that comes up.
+          cues: [{ at: 200, cue: "pop", repeat: { times: 3, every: 300 } }],
           actors: [copy(47.5, 200), copy(54, 500), copy(60.5, 800), ...FRIENDS],
           bubbles: [
             {
@@ -469,7 +471,12 @@ export const CHAPTER_3_SHADOW: Comic = {
               at: 2800,
             },
           ],
-          cues: [{ at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi }],
+          // The lanterns catch, group by group, and then the note.
+          cues: [
+            { at: 600, cue: "lanternCatch" },
+            { at: 1400, cue: "lanternCatch", semitones: 4 },
+            { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
+          ],
           bubbles: [
             {
               who: "shadopus",

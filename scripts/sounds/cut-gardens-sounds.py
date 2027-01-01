@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, shift, speed
+from sound_cut import SR, Cutter, fade, far, highpass, lowpass, mix, shift, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
@@ -78,5 +78,8 @@ save("story-flame", fade(load("fire-1_0.ogg", 0.5, 2.8), 0.4, 0.6))
 save("story-pops", mix(*[(speed(load(f"pop{n}.ogg"), f), at, g) for n, f, at, g in ((5, 0.9, 0.0, 1.0), (6, 1.1, 0.26, 0.9), (7, 1.3, 0.5, 0.8))]))
 # One lantern catching; a panel plays it once for each.
 save("story-lantern-catch", fade(load(f"{RPG}/spell_fire_07.ogg", 0.06, 0.55), 0.05, 0.3))
+# A crow, far off in the dark, twice: then it has said it.
+caw = fade(lowpass(load("crow_caw.wav"), 2400), 0.03, 0.15)
+save("story-far-crow", fade(far(mix((speed(caw, 0.9), 0.0, 1.0), (speed(caw, 0.85), 0.95, 0.75)), 0.7, 0.55), 0.0, 0.4))
 # In the dark, something small meets something hard.
 save("story-tiny-bump", knock(8, 1.9, 0.06))
