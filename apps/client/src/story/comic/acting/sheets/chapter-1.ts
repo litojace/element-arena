@@ -103,7 +103,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
       wombolder: [
         [600, "start", { until: 1700 }],
         ["b0+700", "proud", { mood: "happy", until: "b1-100" }],
-        ["b1", "explain", { mood: "normal", front: true }],
+        ["b1", "explain", { mood: "gentle", front: true }],
       ],
       you: [
         [700, "start", { mood: "listening" }],
@@ -203,7 +203,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
       wombolder: [
         ["open", "listen"],
         [1500, "start", { until: 2600 }],
-        ["b1", "hips", { mood: "determined", front: true }],
+        ["b1", "hips", { mood: "keen", front: true }],
       ],
       you: [
         ["b0+200", "listen"],
