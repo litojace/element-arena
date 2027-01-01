@@ -5,7 +5,7 @@ TILE = 200, 180
 # Old ink on the floor (middle, half as wide, half as deep), all by the walls.
 WASHES = (88, 455, 58, 40), (1508, 420, 66, 44), (620, 846, 74, 30), (1010, 858, 60, 26), (1470, 500, 30, 18)
 # One worn brush stroke soaked into the slabs: middle, radius, from and to (degrees).
-STROKE = dict(x=1392, y=905, r=104, start=194, end=344, wide=23)
+STROKE = dict(x=1392, y=905, r=104, start=194, end=344, wide=15)
 # What the wind left: how many, and how far in from the walls they lie.
 PETALS = dict(many=74, deep=118)
 # The studio along the back: its stone step, and where its screens stand on it.

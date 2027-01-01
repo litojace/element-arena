@@ -526,18 +526,21 @@ export function drawHalo(c: Ctx) {
  */
 export function drawPool(c: Ctx, k: number, R: number) {
   // Laid over the slate, never added to it: amber added to teal turns olive.
+  // Pale honey at the lamp's foot; from half way out only a lighter slate, so
+  // that whoever stands there reads as on the open floor (the rim marks R).
   radial(c, R, [
-    [0, "rgba(255,186,100,.78)"],
-    [0.16, "rgba(255,158,72,.60)"],
-    [0.45, "rgba(255,136,54,.44)"],
-    [0.8, "rgba(255,128,48,.31)"],
-    [0.975, "rgba(255,128,48,.27)"],
-    [1, "rgba(255,128,48,0)"],
+    [0, "rgba(255,226,160,.74)"],
+    [0.14, "rgba(255,212,142,.56)"],
+    [0.3, "rgba(255,186,124,.33)"],
+    [0.5, "rgba(232,196,160,.17)"],
+    [0.75, "rgba(176,214,200,.14)"],
+    [0.975, "rgba(176,214,200,.13)"],
+    [1, "rgba(176,214,200,0)"],
   ]);
   c.globalCompositeOperation = "destination-out";
   const g = c.createRadialGradient(0, 0, 18, 0, 0, R);
-  g.addColorStop(0, "rgba(0,0,0,.4)");
-  g.addColorStop(1, "rgba(0,0,0,.14)");
+  g.addColorStop(0, "rgba(0,0,0,.2)");
+  g.addColorStop(0.7, "rgba(0,0,0,0)");
   c.fillStyle = g;
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + (i * Math.PI) / 2;

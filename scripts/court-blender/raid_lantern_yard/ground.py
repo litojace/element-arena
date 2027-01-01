@@ -95,8 +95,9 @@ def stroke(x, y):
     off = np.hypot(dx, dy) - s["r"] + 8 * (noise(x, y, 90, 80) - 0.5)
     wide = s["wide"] * (1 - 0.65 * along.clip(0, 1))
     # Full where the brush came down; further on its hairs part and run dry.
-    gaps = (0.5 + 0.5 * np.sin(off * 0.95 + 1.6 * noise(x, y, 120, 81))) * smooth(0.15, 0.75, along)
-    hairs = 1 - 0.85 * smooth(0.35, 0.75, gaps)
+    gaps = (0.5 + 0.5 * np.sin(off * 0.95 + 1.6 * noise(x, y, 120, 81))) * smooth(-0.1, 0.5, along)
+    worn = smooth(0.42, 0.56, noise(x, y, 46, 82))  # feet have rubbed it through
+    hairs = (1 - 0.9 * smooth(0.25, 0.6, gaps)) * worn
     return smooth(wide, wide - 4, np.abs(off)) * smooth(-0.02, 0.05, along) * smooth(1.02, 0.80, along) * hairs
 
 
@@ -141,13 +142,13 @@ def floor(x, y):
     way = roll(number, 5, 2) * np.pi
     layer = np.sin((x * np.cos(way) + y * np.sin(way)) / 21 + 9 * mid)
     shade = 1 + 0.07 * (roll(number, 5, 7) - 0.5) + 0.12 * (broad - 0.5) + 0.09 * (mid - 0.5) + 0.07 * (fine - 0.5) + 0.018 * layer
-    colour = mix(colour * shade[..., None], rgb(P.WASH), np.maximum(0.24 * washes(x, y), 0.36 * stroke(x, y)))
+    colour = mix(colour * shade[..., None], rgb(P.WASH), np.maximum(0.24 * washes(x, y), 0.20 * stroke(x, y)))
     colour = mix(colour, rgb(P.SLATE_LIT), 0.14 * smooth(7, 3.5, edge) * smooth(2.5, 4.5, edge))
     joint = smooth(2.9, 1.2, edge)
     colour = mix(colour, rgb(P.JOINT), 0.40 * joint)
     # Moss in the joints by the walls, none where people fight.
     near = np.minimum(np.minimum(x, 1600 - x), np.minimum(y, 900 - y))
-    colour = mix(colour, rgb(P.JOINT_MOSS), 0.75 * smooth(8.5, 3.0, edge) * smooth(150, 40, near) * smooth(0.40, 0.55, mid))
+    colour = mix(colour, rgb(P.JOINT_MOSS), 0.95 * smooth(11.0, 3.5, edge) * smooth(165, 60, near) * smooth(0.36, 0.50, mid))
     colour = petals(x, y, colour.astype(F))
     return from_the_house(x, y, colour), 0.27 * layer + 1.2 * (mid - 0.5) - 1.7 * joint
 
