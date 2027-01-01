@@ -198,6 +198,15 @@
   font-size: calc(14px * var(--text-scale, 1) * var(--bf, 1));
 }
 
+:root[data-ui="poster"]
+  :is(#arena-overlay#arena-overlay.is-sheet, .bf-leaving)
+  .bf
+  .ui-btn
+  svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
 /* What is special about it, and what to know before saying ready. */
 :root[data-ui="poster"] .bf-note,
 :root[data-ui="poster"]
@@ -308,9 +317,10 @@
     font-size: calc(12.5px * var(--text-scale, 1) * var(--bf, 1));
   }
 }
-/* A party's chat button has the top left corner (match-sheet.css). */
+/* A party's chat button has the top left corner, lower with a mouse
+   (chat/chat.css): the words start right of it. */
 :root[data-ui="poster"]
-  body.touch-mode.chat-corner
+  body.chat-corner
   :is(.bf-head, .bf-guide-head) {
   padding-left: 50px;
 }
