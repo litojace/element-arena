@@ -901,3 +901,13 @@ What held in the first look:
 
 - **Shot 35 (5.70–9.83):** Pyranda sits in profile, we look down on the floor, and both soles lie on one line. We had looked at that body at every picture of the throw and not asked where the far foot stands. Question 10 in script-rules.md.
 - **Same pose, same fault, seen at single pictures:** shot 39 (13.17–14.53), and scene 7 from 0 to about 4.5, where Pyranda sits with the box against the face. Less clear, the floor is flatter there: Voltkit in profile, scene 5 about 1.5.
+
+## Scene 4 again, beside the approved take (Dec 31, PT; `eb78c9300`, `again/scene-04.mp4`): yes for the picture
+
+- **Against the approved take (`moved.py`):** only 6.00–6.83 (0.09 %) and 7.67–11.03 differ. Every picture of 5.93–7.10 and 7.60–8.50, and one in four of 8.53–11.07, seen in pairs; feet, box and shadows enlarged. The run, the leap, the landing and the camera are the approved ones. At 6.00–6.83 only the shadow differs. From 7.67 Cindrake and the box stand a little higher, together; the box's foot is on the marble, above the edge line, at every picture looked at, and the shadow lies under the soles through the steps.
+- `one_picture.py`: silent. Sound not listened to.
+
+## Scene 6, stills of the far foot (`eb78c9300`): right, one "could"
+
+- **Shots 35 and 39:** the far sole is higher than the near one, the tail's line between them, the shadow under both. Right.
+- **Could:** the raised foot now meets the far hand. At the first still of 35 the foot covers half the hand, which reads as a lump on the knee; in 35b the two outlines touch with a sliver of floor between. Lifting that hand a little clears both.
