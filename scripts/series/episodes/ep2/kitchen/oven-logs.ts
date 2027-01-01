@@ -7,13 +7,12 @@ import { clamp } from "../../../engine/time";
 import { BENCH, OVEN } from "../kitchen-map";
 import type { Lens, Place } from "./lens";
 import type { Pen } from "./materials";
+import { coals } from "./oven-coals";
 import {
-  CM,
   facingDoor,
   facingUs,
   lying,
   painted,
-  type Corners,
   type Surface,
 } from "./surfaces";
 
@@ -42,12 +41,12 @@ const ON_FLOOR = FLOOR + THICK,
  *  past the mouth's near rim, only they show. */
 export const LOWER: readonly Log[] = [
     lies(0, ON_FLOOR, 0.035, 0.66),
-    lies(1, ON_FLOOR, 0.15, 0.6),
-    lies(2, ON_FLOOR, 0.1, 0.62),
+    lies(1, ON_FLOOR, 0.17, 0.58),
+    lies(2, ON_FLOOR, 0.14, 0.58),
   ],
   UPPER: readonly Log[] = [
     lies(0.5, ON_TWO, 0.065, 0.58),
-    lies(1.5, ON_TWO, 0.17, 0.52),
+    lies(1.5, ON_TWO, 0.19, 0.5),
   ];
 /** The pile's two sides, and the hollows that flames come up from. */
 export const PILE = {
@@ -96,31 +95,15 @@ const contact = () =>
     c.fillStyle = dark;
     c.fillRect(0, 0, 60, 30);
   });
-const COALS = ["#3d1210", "#b5401c", "#6a2016", "#ff9a3c", "#8d8078"],
-  COALS_HIGH = 0.045;
-const coals = (wide: number) =>
-  painted(wide * CM, COALS_HIGH * CM, 12, (c) => {
-    const h = COALS_HIGH * CM;
-    for (let i = 0; i * 2.1 < wide * CM; i++) {
-      c.fillStyle = COALS[(i * 3) % COALS.length];
-      c.beginPath();
-      c.ellipse(
-        i * 2.1,
-        h,
-        1.9,
-        h * (0.5 + 0.4 * ((i * 7) % 5) * 0.25),
-        0,
-        0,
-        7,
-      );
-      c.fill();
-    }
-  });
-
+/** So high they lie along a log's foot. */
+const COALS_HIGH = 0.045;
 export function createLogs() {
   const art = {
     ...{ sawn: sawn(), contact: contact() },
-    coals: { along: coals(0.7), across: coals(2 * THICK + 0.06) },
+    coals: {
+      along: coals(0.7, COALS_HIGH),
+      across: coals(2 * THICK + 0.06, COALS_HIGH),
+    },
     line: painted(2, 2, 1, (c) => {
       c.fillStyle = "#1c0a0a";
       c.fillRect(0, 0, 2, 2);

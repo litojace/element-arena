@@ -177,10 +177,10 @@ export function createOvenInside(fire: Fire) {
   return (lens: Lens, t: number, own: number): Surface[] =>
     [
       ...vault(lens),
-      flamesIn(fire, lens, t, "behind"),
+      ...flamesIn(fire, lens, t, "behind"),
       ...logs.lower(lens),
-      flamesIn(fire, lens, t, "between"),
+      ...flamesIn(fire, lens, t, "between"),
       ...logs.upper(lens),
-      flamesIn(fire, lens, t, "before"),
+      ...flamesIn(fire, lens, t, "before"),
     ].map((it) => ({ ...it, own, through: OPENING }));
 }

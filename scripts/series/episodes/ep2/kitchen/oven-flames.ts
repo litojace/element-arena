@@ -5,6 +5,7 @@
 import type { Fire, Flame } from "../../../props/fire/flames";
 import { BENCH, OVEN } from "../kitchen-map";
 import type { Lens } from "./lens";
+import { coals } from "./oven-coals";
 import { PILE } from "./oven-logs";
 import { CM, facingDoor, facingUs, painted, type Surface } from "./surfaces";
 
@@ -43,9 +44,11 @@ export const FLAMES = {
     side: {
       ...{ span: [face - 0.5, face], deep: mouth.back + 0.1 },
       flames: [
-        { at: 0.2, wide: 0.28, tall: 0.94 },
-        { at: 0.52, wide: 0.24, tall: 0.86 },
-        { at: 0.82, wide: 0.2, tall: 1 },
+        { at: 0.3, wide: 0.22, tall: 0.94 },
+        { at: 0.52, wide: 0.18, tall: 0.8 },
+        { at: 0.67, wide: 0.14, tall: 1 },
+        { at: 0.81, wide: 0.13, tall: 0.82 },
+        { at: 0.92, wide: 0.08, tall: 0.55 },
       ],
     },
     seed: 2,
@@ -95,19 +98,30 @@ export const FLAMES = {
 /** So high is the picture they are painted on: none is cut at its tip. */
 const HIGH = 1.1;
 
+const HEAP_HIGH = 0.085;
+const heaps = new Map<number, Surface["art"]>();
+/** (Painted once for each width.) */
+function heap(wide: number) {
+  const art = heaps.get(wide) ?? coals(wide, HEAP_HIGH);
+  heaps.set(wide, art);
+  return art;
+}
 /** A row of them, square to the lens. */
 export function flamesIn(
   { molten }: Fire,
   lens: Lens,
   t: number,
   row: keyof typeof FLAMES,
-): Surface {
+): Surface[] {
   const wall = lens.looks === "wall",
     { foot, seed, front, side }: Standing = FLAMES[row],
     { span, deep, flames } = wall ? side : front,
-    wide = (span[1] - span[0]) * CM,
-    ups: Span = [foot, foot + HIGH];
-  return {
+    wide = (span[1] - span[0]) * CM;
+  const square = (high: number) =>
+    wall
+      ? facingUs(span, deep, [foot, foot + high])
+      : facingDoor(deep, span, [foot, foot + high]);
+  const fire: Surface = {
     moves: true,
     art: painted(wide, HIGH * CM, DENSE, (c) =>
       molten.together(
@@ -119,6 +133,10 @@ export function flamesIn(
         })),
       ),
     ),
-    corners: wall ? facingUs(span, deep, ups) : facingDoor(deep, span, ups),
+    corners: square(HIGH),
   };
+  // (Those behind the pile are the widest row: a heap of coals feeds it.)
+  return row === "behind"
+    ? [fire, { art: heap(span[1] - span[0]), corners: square(HEAP_HIGH) }]
+    : [fire];
 }
