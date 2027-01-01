@@ -51,15 +51,14 @@ export function propPicturesFor({ pages }: Pick<Comic, "pages">): string[] {
  * their painted props'), before they do.
  */
 export const loadScenery = (shown: Pick<Comic, "pages">, pace: Pace) =>
-  loadPictures(
-    [
-      ...picturesFor(
-        shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-      ),
-      ...propPicturesFor(shown),
-    ],
-    pace.fetch,
-  );
+  loadPictures(sceneryOf(shown), pace.fetch);
+/** The names of those pictures. */
+export const sceneryOf = (shown: Pick<Comic, "pages">) => [
+  ...picturesFor(
+    shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+  ),
+  ...propPicturesFor(shown),
+];
 
 /**
  * CSS for a picture lying at `box` in the frame. The frame is fitted to the

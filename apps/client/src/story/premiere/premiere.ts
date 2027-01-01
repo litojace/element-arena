@@ -11,18 +11,24 @@ import { selected } from "../../app/app-state";
 import { wornSkin } from "../../fighter-selection";
 import { locale, t } from "../../i18n";
 import { CLOSE_MS } from "../comic/comic-screen";
+import { sceneryOf } from "../comic/comic-backdrops";
 import { loadPictures } from "../comic/scenery/pictures";
 import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
 import { makeFilm, type Film, type FilmAudio } from "./film-player";
-import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
+import {
+  TITLE_PICTURES,
+  titleMarkup,
+  type PremiereChoice,
+  type PremiereTelling,
+} from "./title";
 
 /** The film, made and waiting: nothing of it shows before `show`. */
 export interface Premiere {
   /** Whether it still stars who you are, in the words you read. */
   fits(): boolean;
   /** Show it, once; the button the player ended it with. */
-  show(): Promise<PremiereChoice>;
+  show(telling?: PremiereTelling): Promise<PremiereChoice>;
   /** Let it go unshown. */
   close(): void;
 }
@@ -34,22 +40,29 @@ const starring = () => ({
   words: locale(),
 });
 
-/** Make the film and its title: their pictures, rigs and sounds. */
+/** Make the film and its title: their pictures, rigs and sounds. Without
+ *  all its pictures (offline) there is no film: it fails, and says which. */
 export async function makePremiere(
   audio: FilmAudio | undefined,
 ): Promise<Premiere> {
   const made = starring();
-  const [film] = await Promise.all([
+  const pictures = [...sceneryOf(PREMIERE_FILM), ...TITLE_PICTURES];
+  const [film, loaded] = await Promise.all([
     makeFilm(
       { comic: PREMIERE_FILM, titleCues: TITLE_CUES },
       { champion: made.champion, skin: made.skin },
       audio,
     ),
-    loadPictures(TITLE_PICTURES),
+    loadPictures(pictures),
   ]);
+  const missing = pictures.filter((name) => !loaded.has(name));
+  if (missing.length) {
+    film.close();
+    throw new Error(`story premiere: no picture ${missing.join(", ")}`);
+  }
   return {
     fits: () => JSON.stringify(starring()) === JSON.stringify(made),
-    show: () => showFilm(film, audio),
+    show: (telling = "first") => showFilm(film, audio, telling),
     close: () => film.close(),
   };
 }
@@ -57,6 +70,7 @@ export async function makePremiere(
 function showFilm(
   film: Film,
   audio: FilmAudio | undefined,
+  telling: PremiereTelling,
 ): Promise<PremiereChoice> {
   const back = document.activeElement as HTMLElement | null;
   const layer = document.createElement("section");
@@ -81,7 +95,7 @@ function showFilm(
       film.toTitle();
       const title = document.createElement("div");
       title.className = "sp-title";
-      title.innerHTML = titleMarkup();
+      title.innerHTML = titleMarkup(telling);
       layer.append(title);
       layer.classList.add("is-titled");
       // Tab goes to its buttons from here; none starts with a ring round it.
@@ -101,13 +115,13 @@ function showFilm(
         layer.remove();
         resolve(choice);
       };
-      if (choice === "lobby") back?.focus?.({ preventScroll: true });
+      if (choice === "back") back?.focus?.({ preventScroll: true });
       if (!film.moving) return gone();
       layer.classList.add("is-closing");
       setTimeout(gone, CLOSE_MS);
     };
     const onKey = (event: KeyboardEvent) => {
-      // The film's one button: Tab goes to it, never to the Lobby under it.
+      // The film's one button: Tab goes to it, never to the screen under it.
       if (event.key === "Tab" && !titled) {
         event.preventDefault();
         skip.node.querySelector("button")?.focus({ preventScroll: true });
@@ -116,7 +130,7 @@ function showFilm(
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      if (titled) close("lobby");
+      if (titled) close("back");
       else showTitle();
     };
     layer.addEventListener("click", (event) => {

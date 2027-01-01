@@ -57,7 +57,7 @@ vi.mock("../../apps/client/src/story/premiere/premiere", () => ({
       fits: () => film.star === game.fighter,
       show: async () => {
         film.shown = true;
-        return "lobby";
+        return "back";
       },
       close: () => (film.closed = true),
     };
