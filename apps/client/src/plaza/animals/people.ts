@@ -7,6 +7,8 @@ export interface Seen extends Spot {
 }
 /** A jump this long in one frame is a new place, not a walk (px). */
 const LEAP = 90;
+/** Less than this in a frame is standing still (px). */
+const STEP = 0.15;
 
 /**
  * How fast and which way everybody is walking, from where they are drawn from frame to
@@ -19,7 +21,10 @@ export function peopleWatcher() {
     bodies.map((b) => {
       let p = known.get(b);
       if (!p)
-        known.set(b, (p = { x: b.x, y: b.y, vx: 0, vy: 0, sp: 0, emoteT: 0 }));
+        known.set(
+          b,
+          (p = { x: b.x, y: b.y, vx: 0, vy: 0, sp: 0, still: 0, emoteT: 0 }),
+        );
       const far = Math.hypot(b.x - p.x, b.y - p.y);
       if (dt > 0) {
         const k = 1 - Math.exp(-dt * 8),
@@ -30,6 +35,7 @@ export function peopleWatcher() {
         p.vx += ((leapt ? 0 : (b.x - p.x) / dt) - p.vx) * soon;
         p.vy += ((leapt ? 0 : (b.y - p.y) / dt) - p.vy) * soon;
       }
+      p.still = far > STEP ? 0 : p.still + dt;
       p.x = b.x;
       p.y = b.y;
       p.emoteT = b.emoteT ?? 0;

@@ -12,7 +12,7 @@ import {
   corgiMind,
 } from "./corgi-mind";
 import type { Body, Ground } from "./giving-way";
-import { nearest, type World } from "./mind";
+import { nearest, type Person, type World } from "./mind";
 import { peopleWatcher, type Seen } from "./people";
 import { makeTimetable, type Plan, type Spot } from "./timetable";
 
@@ -151,10 +151,12 @@ export function makeAnimalLife(bench: Spot) {
 
   /** A cheer they have just heard: where, and its seconds left. */
   const cheer = { x: 0, y: 0, s: 0 };
+  /** Everybody here, as of the last step. */
+  let people: Person[] = [];
   /** On to `now` (ms, the server's clock). */
   function step(dt: number, now: number, around: Around) {
-    const people = watch.people(around.people, dt),
-      [ball] = watch.things([around.ball], dt),
+    people = watch.people(around.people, dt);
+    const [ball] = watch.things([around.ball], dt),
       world = { ...around, people },
       bodies: Body[] = people.map((p) => ({
         x: p.x,
@@ -211,6 +213,9 @@ export function makeAnimalLife(bench: Spot) {
     },
     /** How late each runs (s), for tests. */
     late: (who: "corgi" | "cat") => mind[who].way.behind,
+    get people(): readonly Person[] {
+      return people;
+    },
     get covered() {
       return covered;
     },

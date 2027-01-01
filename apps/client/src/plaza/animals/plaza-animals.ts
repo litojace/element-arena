@@ -167,6 +167,10 @@ export function makePlazaAnimals(o: {
     /** Where they are (the pigeons mind them). */
     corgi: life.corgi,
     cat: life.cat,
+    /** Everybody here, and how they move: the small animals mind them too. */
+    get people() {
+      return life.people;
+    },
     get catOnBench() {
       return life.catPlan?.seated === 1;
     },

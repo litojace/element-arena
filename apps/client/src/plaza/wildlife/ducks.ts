@@ -1,11 +1,46 @@
-/** The pond's two ducks: where they swim, and when they dabble. */
-import { fishingLineZone } from "../plaza-fishing";
+/**
+ * The pond's two ducks: where they swim, and when they dabble. They look up
+ * and glide over when somebody stands at the edge, and swim off from a
+ * splash; they never come near the fishing line, nor over each other.
+ */
+import type { Person } from "../animals/mind";
 import { POND } from "../plaza-scene-layout";
+import type { Pt } from "../plaza-scene-types";
+import {
+  atEdge,
+  awayFrom,
+  before,
+  inWater,
+  LINE_ZONE,
+  offLine,
+  scareOf,
+  type Splash,
+} from "./pond-edge";
+import { gap, nearestOf, toward, visitOver, type Visit } from "./round-them";
+import { HOME, Stray } from "./stray";
 
-/** The fishing line's run (rod tip to bobber), and how far east of the
- * bobber the ducks' paths end (a duck's half width and the ripples). */
-export const LINE_ZONE = fishingLineZone();
+/** How far east of the bobber the ducks' paths end (a duck's half width and
+ *  the ripples). */
 const DUCK_CLEAR = 75;
+/** A duck's middle over its water line, and how clear of the line it keeps. */
+const MIDDLE = 14,
+  LINE_CLEAR = 66;
+/** They come over for somebody who has stood at the edge this long, for this
+ *  long, then not again for a while (s). */
+const NOTICES_S = 1.2,
+  STAYS_S = 24,
+  RESTS_S = 15;
+/** Either side of them, and how far in from the bank (px). */
+const BESIDE = 52,
+  INSET = 36;
+/** Gliding over, and off from a splash this near (px/s, px, s). */
+const GLIDES = 34,
+  FLEES = 95,
+  SPLASH = 130,
+  SPLASH_S = 1.4;
+/** Two ducks are never nearer than this (px, depth counted for more). */
+const APART = 78,
+  DEPTH = 1.6;
 
 export function makeDucks() {
   /** Two ducks, a drake and a hen (owner: four kept swimming over each
@@ -23,34 +58,133 @@ export function makeDucks() {
     y: 0,
     face: 1,
     dab: 0,
+    /** Looks up at somebody. */
+    looks: false,
     /** Head under when last drawn. */
     under: false,
+    stray: new Stray(),
+    /** Where it swims off to, and from what. */
+    flight: null as { from: Splash; spot: Pt } | null,
   }));
-  function step(dt: number) {
+  let visit: Visit | null = null,
+    rest = 0;
+
+  /** Its place on its own round. Round a point east of the middle, on an
+   * egg-shaped path: the half toward the dock is drawn in so its end stays
+   * DUCK_CLEAR east of the bobber, so ducks keep clear of the line and the
+   * bobber (owner: the line was drawn across a duck). Smooth all round. */
+  function onRound(d: { a: number; r: number }): Pt {
+    const cx = POND.x + 80,
+      rx = Math.min(110, POND.rx * d.r * 1.2),
+      c = Math.cos(d.a);
+    return {
+      x:
+        cx +
+        c *
+          (c < 0
+            ? // Each duck by its own path's size, so they don't bunch.
+              Math.min(rx, (cx - (LINE_ZONE.bx + DUCK_CLEAR)) * (d.r / 0.55))
+            : rx),
+      y: POND.y + Math.sin(d.a) * POND.ry * d.r * 1.1,
+    };
+  }
+  /** Somewhere a duck may be: in the water, east of the bobber. */
+  const allowed = (p: Pt) =>
+    inWater(
+      offLine(
+        { x: Math.max(p.x, LINE_ZONE.bx + 30), y: p.y },
+        LINE_CLEAR,
+        MIDDLE,
+      ),
+      INSET - 8,
+    );
+  const apart = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, (a.y - b.y) * DEPTH);
+  /** Where each waits before them: the two sides, without crossing. */
+  function spots(who: Person): readonly Pt[] {
+    const [d, h] = ducks;
+    let a: Pt, b: Pt;
+    // Further along the bank where the line leaves no room for both.
+    for (let side = BESIDE; ; side += 12) {
+      a = allowed(before(who, -side, INSET));
+      b = allowed(before(who, side, INSET));
+      if (apart(a, b) > APART + 6 || side > 180) break;
+    }
+    return gap(d, a) + gap(h, b) <= gap(d, b) + gap(h, a) ? [a, b] : [b, a];
+  }
+
+  function step(
+    dt: number,
+    people: readonly Person[],
+    splashes: readonly Splash[],
+  ) {
+    rest -= dt;
+    if (visit) {
+      visit.left -= dt;
+      if (visitOver(visit, people)) {
+        visit = null;
+        rest = RESTS_S;
+      }
+    } else if (rest <= 0) {
+      const who = nearestOf(
+        ducks[0],
+        people,
+        Infinity,
+        (p) => p.still > NOTICES_S && atEdge(p),
+      );
+      if (who) visit = { who, left: STAYS_S };
+    }
     // The first duck leads; the other keeps half a turn behind it.
-    const lead = ducks[0];
-    lead.a += lead.s * dt * (ducks.some((d) => d.dab > 0) ? 0.2 : 1);
-    ducks.forEach((d) => {
+    const lead = ducks[0],
+      slow = visit || ducks.some((d) => d.dab > 0);
+    lead.a += lead.s * dt * (slow ? 0.2 : 1);
+    const there = visit && spots(visit.who);
+    ducks.forEach((d, i) => {
       d.a = lead.a + d.off;
-      // Round a point east of the middle, on an egg-shaped path: the
-      // half toward the dock is drawn in so its end stays DUCK_CLEAR east
-      // of the bobber, so ducks keep clear of the line and the bobber
-      // (owner: the line was drawn across a duck). Smooth all round.
-      const cx = POND.x + 80,
-        rx = Math.min(110, POND.rx * d.r * 1.2),
-        c = Math.cos(d.a),
-        nx =
-          cx +
-          c *
-            (c < 0
-              ? // Each duck by its own path's size, so they don't bunch.
-                Math.min(rx, (cx - (LINE_ZONE.bx + DUCK_CLEAR)) * (d.r / 0.55))
-              : rx),
-        ny = POND.y + Math.sin(d.a) * POND.ry * d.r * 1.1;
-      d.face = nx > d.x ? 1 : -1;
-      d.x = nx;
-      d.y = ny;
-      if (d.dab > 0) d.dab -= dt;
+      const round = onRound(d),
+        was = { x: d.x, y: d.y },
+        scare = scareOf(d, splashes, SPLASH, SPLASH_S);
+      let to: Pt = HOME;
+      if (scare) {
+        if (d.flight?.from !== scare)
+          d.flight = { from: scare, spot: awayFrom(d, scare, SPLASH, allowed) };
+        const { spot } = d.flight;
+        to = { x: spot.x - round.x, y: spot.y - round.y };
+      } else if (there)
+        to = { x: there[i].x - round.x, y: there[i].y - round.y };
+      d.stray.step(dt, to, scare ? FLEES : GLIDES, scare ? 5 : 1.6);
+      let at: Pt = { x: round.x + d.stray.x, y: round.y + d.stray.y };
+      if (d.stray.x || d.stray.y) {
+        // Eased back where it may not be: its round goes a little nearer
+        // the line than a guest does.
+        const most = (scare ? FLEES : GLIDES * 1.5) * dt;
+        at = toward(at, allowed(at), most);
+        // The second gives way to the first.
+        if (i) {
+          const dx = at.x - lead.x,
+            dy = (at.y - lead.y) * DEPTH,
+            near = Math.hypot(dx, dy) || 1;
+          if (near < APART)
+            at = toward(
+              at,
+              {
+                x: lead.x + (dx / near) * APART,
+                y: lead.y + ((dy / near) * APART) / DEPTH,
+              },
+              most * 2,
+            );
+        }
+        d.stray.hold({ x: at.x - round.x, y: at.y - round.y });
+      }
+      d.x = at.x;
+      d.y = at.y;
+      const vx = (d.x - was.x) / (dt || 1),
+        waits = !!there && !scare && gap(d, there[i]) < 14;
+      if (waits && Math.abs(visit!.who.x - d.x) > 6)
+        d.face = visit!.who.x > d.x ? 1 : -1;
+      else if (!waits && Math.abs(vx) > 0.6) d.face = vx > 0 ? 1 : -1;
+      d.looks = !!visit && !scare && d.dab <= 0;
+      if (scare) d.dab = 0;
+      else if (d.dab > 0) d.dab -= dt;
       else if (Math.random() < dt * 0.07) d.dab = 2;
     });
   }

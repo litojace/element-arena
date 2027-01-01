@@ -9,6 +9,8 @@ export interface Person extends Spot {
   sp: number;
   vx: number;
   vy: number;
+  /** How long it has stood where it is (s). */
+  still: number;
   /** An emote's seconds left. */
   emoteT: number;
 }

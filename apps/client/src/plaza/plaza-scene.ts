@@ -124,14 +124,18 @@ import { bodyCover, petCover, type Cover } from "./plaza-bulb-cover";
 import { bulbPainter, type LitBulb } from "./plaza-bulbs";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import { BOARD_BOX, boardFrame } from "./plaza-board-art";
-import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
+import {
+  drawDragonflies,
+  drawTreeButterflies,
+  fallingLeaves,
+} from "./plaza-air";
 import { giftHint } from "./plaza-gift-hint";
 import { mapWalkToast } from "./plaza-map-walk";
 import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
 import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
 import { KOI_LEAP } from "./plaza-koi";
-import { LINE_ZONE } from "./wildlife/ducks";
+import { LINE_ZONE } from "./wildlife/pond-edge";
 import { makeWildlife } from "./wildlife/wildlife";
 import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
@@ -238,6 +242,7 @@ import {
   createFishing,
   type FightView,
   DOCK_POSTS,
+  type FishingPhase,
 } from "./plaza-fishing";
 import { createGuidePopup } from "./fishing-guide/guide-popup";
 import { todayCount } from "./fish-hud-parts";
@@ -767,10 +772,10 @@ export function openPlaza(options: PlazaScreenOptions) {
   });
   let score = [0, 0];
   const FX: PlazaFx[] = [];
-  /** The fishing line's run (rod tip to bobber), and how far east of the
-   * bobber the ducks' paths end (a duck's half width and the ripples). */
-  /** The ducks, koi, birds and butterflies (wildlife/). */
+  /** The ducks, koi, birds and flies (wildlife/). */
   const wildlife = makeWildlife([...BEDS, ...BUSHES]);
+  /** Fishing as it was last frame: what changes may be a splash. */
+  let fished: FishingPhase = "idle";
   /** The square's corgi and its cat (animals/plaza-animals.ts). */
   const CAT_BENCH = BENCHES[2],
     animals = makePlazaAnimals({ art: GFX, bench: CAT_BENCH });
@@ -3596,8 +3601,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.arc(x, y - 45, 2.4, 0, 7);
     g.fill();
   }
-  const drawFalling = fallingLeaves(TREES),
-    drawDragonflies = dragonflies();
+  const drawFalling = fallingLeaves(TREES);
   /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
    * width, height, and ground shadow (none for reeds and pots). */
   const DECOR_ART: Record<
@@ -4418,8 +4422,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     inPond(() => {
       g.globalAlpha = 0.72;
       wildlife.koi.forEach((fish) => {
-        if (!fish.jump)
-          GFX.fish(g, time, fish.x, fish.y, fish.ang as number, fish.c);
+        if (!fish.jump) GFX.fish(g, time, fish.x, fish.y, fish.ang, fish.c);
         // It broke the water, or fell back into it.
         if (!!fish.jump !== !!fish.out)
           pondLive.stir(fish.x, fish.y, time, fish.jump ? 40 : 56);
@@ -4451,7 +4454,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           time,
           fish.x,
           fish.y,
-          fish.ang as number,
+          fish.ang,
           fish.c,
           Math.sin(fish.jump * Math.PI) * KOI_LEAP,
           fish.jump,
@@ -4461,7 +4464,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       GFX.duck(
         g,
         d.k,
-        d.dab > 0 ? "dabble" : "swim",
+        d.dab > 0 ? "dabble" : d.looks ? "look" : "swim",
         time + d.a,
         d.x,
         d.y + pondLive.lift(d.x, d.y, f) * 0.6,
@@ -5159,7 +5162,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
         GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3, b);
     });
-    if (!low) drawDragonflies(g, time, seen);
+    drawDragonflies(g, wildlife.dragonflies, time, seen);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
     for (const b of wildlife.flock.birds)
       if (inSeen(seen, b.x, b.y, REACH.flockBird))
@@ -5715,12 +5718,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       });
       for (let i = FX.length - 1; i >= 0; i--)
         if (FX[i].t > FX[i].life) FX.splice(i, 1);
-      if (!low)
-        wildlife.step(dt, {
-          people: BODIES(),
-          beasts: [animals.corgi, animals.cat],
-          time: T,
-        });
       animals.step(dt, serverNow(), {
         people: BODIES(),
         ball,
@@ -5729,6 +5726,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         few: low,
         calm: reduced,
       });
+      if (!low)
+        wildlife.step(dt, {
+          people: animals.people,
+          beasts: [animals.corgi, animals.cat],
+          time: T,
+        });
       near =
         [...SPOTS, ...(notes.playable ? [notes.spot] : [])].find(
           (s) => Math.hypot(P.x - s.x, (P.y - s.y) * 1.3) < s.r,
@@ -5740,6 +5743,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
+      if (fishing.phase !== fished) {
+        fished = fishing.phase;
+        // The bobber lands, or a fish breaks the water: who swims by minds.
+        if (fishing.phase === "wait")
+          wildlife.splash(PLAZA_FISHING.bobber, 0.7);
+        if (fished === "leap") wildlife.splash(PLAZA_FISHING.bobber, 1);
+      }
       options.fishing?.observe(options.onScreen() ? fishing.moment() : null);
       // On the dock: face the water, where the line goes. Every frame: you
       // are drawn from the body as stepped (showBody), which still faces the
@@ -6507,7 +6517,7 @@ export function openPlaza(options: PlazaScreenOptions) {
        * and the fishing line's run (tests). */
       ducks: () => wildlife.ducks,
       /** The dragonflies over it (live: scripts/fishing-guide). */
-      dragonflies: () => drawDragonflies.flies,
+      dragonflies: () => wildlife.dragonflies,
       lineZone: LINE_ZONE,
       /** A fight that is over waits to land while held (tests judge its
        * clock past the fish's escape: plaza-fishing.spec.ts). */
