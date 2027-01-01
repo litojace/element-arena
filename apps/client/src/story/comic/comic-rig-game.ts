@@ -1,21 +1,17 @@
 /**
  * The comic's one small Phaser game (canvas renderer, loaded on demand:
- * phaser-runtime.ts). When the comic opens it loads every actor's rig
- * parts once, kept as pixels (animation/rig-raster.ts: a canvas never gets
- * an SVG image in a frame), and paints each pose's still picture in one
- * frame (comic-actors.ts). Then, with motion on, it plays the panel being
- * read: its canvas goes into that panel and the panel's actors move as the
- * game's own rigs do, breathing, blinking, walking in, flinching, cheering
- * (comic-timing.ts says when). One panel plays at a time; the others show
- * their stills. Its loop sleeps whenever no panel plays.
+ * phaser-runtime.ts). It loads the actors' rig parts once, kept as pixels
+ * (animation/rig-raster.ts: a canvas never gets an SVG image in a frame;
+ * cast-art.ts), and paints each pose's still picture off the screen
+ * (still-painter.ts), a page's at a time. With motion on, it plays the panel
+ * being read, also while the pages after it are painted: its canvas goes
+ * into that panel and the panel's actors move as the game's own rigs do,
+ * breathing, blinking, walking in, flinching, cheering (comic-timing.ts says
+ * when). One panel plays at a time; the others show their stills. Its loop
+ * sleeps whenever no panel plays.
  */
 import type PhaserLib from "phaser";
 import { loadPhaser } from "../../phaser-runtime";
-import {
-  partSheetsInSteps,
-  sheetImage,
-  type SizedPart,
-} from "../../animation/part-sheet";
 import {
   keepRigPartsAsPixels,
   type RigPixels,
@@ -24,9 +20,6 @@ import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   TRIGGER_MS,
   heldMove,
-  holdStill,
-  hasMoreOn,
-  inOwnLook,
   liveDensity,
   partShare,
   poseKey,
@@ -34,16 +27,9 @@ import {
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
-import { GUESTS, isGuest, roomOf } from "./cast";
-import { championRig } from "./cast/champion";
-import { championParts } from "./cast/champion-parts";
-import { withStars } from "./cast/seeing-stars";
-import { glassesPictures, withGlasses } from "./cast/sunglasses";
-import { loadPictures } from "./scenery/pictures";
-import { withThing } from "./cast/thing-in-hand";
-import { canvasOf } from "./scenery/picture-canvas";
 import { spotWidth } from "./spot-width";
-import type { ComicRig, RigMaker, RigPart } from "./cast/guest";
+import type { ComicRig, RigPart } from "./cast/guest";
+import { CAST_DEPTH, CastArt } from "./cast-art";
 import { CastLight, type Within } from "./cast-light";
 import { aimShade } from "./panel-shades";
 import { washOf } from "./figure-wash";
@@ -51,10 +37,8 @@ import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
 import { leaveShade, restShade } from "./panel-nodes";
 import type { ComicActor } from "./comic-types";
-import { paintedSizes } from "./painted-size";
-import { cutOut } from "./cut-out";
-import { layOutStills, splitSheets } from "./still-sheet";
 import { Pace } from "./pace";
+import { StillPainter, type AtFullSize } from "./still-painter";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light, .sc-dark";
@@ -109,6 +93,10 @@ interface Playing {
   still: boolean;
   /** The lamps' light on its cast, in a scene that has them. */
   light?: CastLight;
+  /** Its cast comes to rest, once it may (PlayHow.rest). */
+  rest?: PlayHow["rest"];
+  /** Whether it is coming to rest. */
+  resting: boolean;
 }
 
 /** How a panel plays (ComicRigGame.play). */
@@ -119,46 +107,17 @@ interface PlayHow {
   from?: number;
   /** Its cast is lit by the scene's lanterns (cast-light.ts). */
   lanterns?: boolean;
+  /**
+   * Its cast may come to rest: from when `due`, this far into the panel (ms),
+   * it plays REST_MS more while its stills come back over it (`begins`: the
+   * panel's to show), and then stops.
+   */
+  rest?: { due: (ms: number) => boolean; begins: () => void };
 }
 
-/** Px a rig unit the poses others are measured by are painted at. */
-const OWN_LOOK_ZOOM = 2;
-
-/** Depth between two figures: more than a champion rig's own tiers span. */
-const CAST_DEPTH = 10;
-
-/** Paint the champions' `parts` from their sheets, each sheet as it loads. */
-async function paintParts(
-  parts: readonly SizedPart[],
-  pixels: RigPixels,
-  pace: Pace,
-) {
-  const sheets = await pace.all(partSheetsInSteps(parts));
-  await Promise.all(
-    sheets.map(async (sheet) => {
-      await pace.pause();
-      const image = await sheetImage(sheet);
-      for (const [key, cell] of sheet.cells) {
-        await pace.pause();
-        pixels.add(key, image, cell);
-      }
-    }),
-  );
-}
-
-/** The guests among `orders`, their art painted, by who they are. */
-async function rigMakers(orders: readonly PoseOrder[], pace: Pace) {
-  const guests = [...new Set(orders.map((o) => o.who))].filter(isGuest);
-  return new Map<string, RigMaker>(
-    await Promise.all(
-      guests.map(async (id) => {
-        await pace.pause();
-        const seen = orders.filter((o) => o.who === id);
-        return [id, await GUESTS[id].prepare(seen, pace.rest)] as const;
-      }),
-    ),
-  );
-}
+/** A panel coming to rest: its stills come up behind its live cast, which then
+ *  fades off them, ms (themes/poster/story.css, .is-resting). */
+const REST_MS = 700;
 
 /** Room for a move past the box of its pose, in shares of its height. */
 const REACH = 0.4;
@@ -209,28 +168,13 @@ function followShade(
   leaveShade(shade, f.aloft, f.ground === undefined ? f.alpha : 0, hop);
 }
 
-/** The pictures of what they have in hand, by name. */
-async function thingsInHand(orders: readonly PoseOrder[]) {
-  const pictures = await loadPictures(
-    orders.flatMap((o) => o.has?.picture ?? []),
-  );
-  return new Map([...pictures].map(([name, p]) => [name, canvasOf(p)]));
-}
-
-/** A pose whose still didn't come out, by its key (poseKey). */
-export class PoseUnpainted extends Error {
-  constructor(
-    readonly pose: string,
-    cause: unknown,
-  ) {
-    const why = cause instanceof Error ? cause.message : String(cause);
-    super(`comic-rig-game: ${pose}: ${why}`, { cause });
-  }
-}
-
 export class ComicRigGame {
   private playing?: Playing;
   private density = 1;
+  private readonly painter: StillPainter;
+  /** The parts drawn otherwise than they were painted: smaller, for a panel
+   *  that played, or with an edge. By their textures' keys. */
+  private readonly altered = new Set<string>();
 
   private constructor(
     private readonly Phaser: typeof PhaserLib,
@@ -238,22 +182,16 @@ export class ComicRigGame {
     /** Holds a playing panel to about 60 frames a second. */
     private readonly cap: FrameCap,
     private readonly scene: PhaserLib.Scene,
-    private readonly unique: PoseOrder[],
-    /** What the poses that hold more than a body are measured by. */
-    private readonly ownLooks: PoseOrder[],
-    private readonly makers: ReadonlyMap<string, RigMaker>,
-    /** What they wear, by its picture's name. */
-    private readonly worn: ReadonlyMap<string, HTMLImageElement>,
-    private readonly things: ReadonlyMap<string, HTMLCanvasElement>,
-    private readonly pixels: RigPixels,
-    /** Px a rig unit each figure is painted at (painted-size.ts). */
-    private readonly sizes: ReadonlyMap<string, number>,
+    private readonly art: CastArt,
     private readonly parking: HTMLElement,
-  ) {}
+  ) {
+    const { atFullSize } = this;
+    this.painter = new StillPainter(Phaser, game, scene, art, atFullSize);
+  }
 
   /**
-   * Boot, and load every order's rig parts (once, as pixels), for figures
-   * painted at most `zoom` px a rig unit.
+   * Boot, for a comic that shows `orders`, its figures painted at most
+   * `zoom` px a rig unit. Nothing is loaded or painted yet (paintStills).
    */
   static async boot(
     orders: readonly PoseOrder[],
@@ -262,9 +200,6 @@ export class ComicRigGame {
   ) {
     const Phaser: typeof PhaserLib = await loadPhaser();
     await pace.pause();
-    const unique = uniquePoses(orders);
-    const sizes = paintedSizes(orders, zoom);
-    const ownLooks = uniquePoses(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -288,7 +223,7 @@ export class ComicRigGame {
     const phaserGame = new Phaser.Game({
       type: Phaser.CANVAS,
       parent: parking,
-      // (paintSheet and fit size it for what they draw.)
+      // (fit sizes it for the panel it plays.)
       width: 1,
       height: 1,
       transparent: true,
@@ -300,67 +235,50 @@ export class ComicRigGame {
       scene: [ComicRigs],
       callbacks: { postBoot: (booted) => void capGameFrames(booted, cap) },
     });
-    const letGo = () => {
-      phaserGame.destroy(true);
-      parking.remove();
-    };
-    const [scene, makers, worn, things] = await Promise.all([
-      loaded.then(async (scene) => {
-        phaserGame.loop.sleep();
-        const parts = await championParts(
-          unique,
-          sizes,
-          ownLooks,
-          OWN_LOOK_ZOOM,
-          pace,
-        );
-        await paintParts(parts, pixels, pace);
-        return scene;
-      }),
-      rigMakers(unique, pace),
-      loadPictures(
-        unique.flatMap((o) => (o.glasses ? glassesPictures(o.glasses) : [])),
-      ),
-      thingsInHand(unique),
-    ]).catch((error: unknown) => {
-      letGo();
-      throw error;
-    });
+    const scene = await loaded;
+    phaserGame.loop.sleep();
     phaserGame.events.on(Phaser.Core.Events.POST_RENDER, () => game?.lit());
-    game = new ComicRigGame(
-      Phaser,
-      phaserGame,
-      cap,
-      scene,
-      unique,
-      ownLooks,
-      makers,
-      worn,
-      things,
-      pixels,
-      sizes,
-      parking,
-    );
+    const art = new CastArt(scene, pixels, orders, zoom);
+    game = new ComicRigGame(Phaser, phaserGame, cap, scene, art, parking);
     return game;
   }
 
-  /** A figure for `order`, drawn over the `index` before it. */
-  private rig(order: PoseOrder, index: number): ComicRig {
-    const maker = isGuest(order.who)
-      ? this.makers.get(order.who)
-      : championRig(order.who, order, {
-          pixels: this.pixels,
-          zoom: this.sizes.get(order.who)!,
-        });
-    if (!maker) throw new Error(`comic-rig-game: ${order.who} has no rig`);
-    const thing = order.has && this.things.get(order.has.picture);
-    const holding = thing ? withThing(maker, order.has!, thing) : maker;
-    const dressed = order.glasses
-      ? withGlasses(holding, order.glasses, this.worn)
-      : holding;
-    const whole = order.stars ? withStars(dressed) : dressed;
-    return whole(this.scene, index * CAST_DEPTH, order);
+  /**
+   * The still pictures of the poses `orders` (all the comic's, if none are
+   * named) that are not in `painted` yet, by their keys; throws PoseUnpainted.
+   * All their art is loaded first: one whose still is there may turn round
+   * where it plays now, and be drawn from a side nobody saw before. A panel
+   * may play meanwhile.
+   */
+  async paintStills(
+    pace = Pace.hurried(),
+    orders = this.art.poses,
+    painted: ReadonlyMap<string, PaintedPose> = new Map(),
+  ): Promise<Map<string, PaintedPose>> {
+    const unique = uniquePoses(orders);
+    await this.art.load(unique, pace);
+    const missing = unique.filter((o) => !painted.has(poseKey(o)));
+    return this.painter.paint(missing, pace);
   }
+
+  /** (still-painter.ts.) The panel that plays has its small copies back, and
+   *  a part that got an edge loses it before anyone else is drawn with it. */
+  private readonly atFullSize: AtFullSize = (parts, edged, draw) => {
+    const { altered } = this;
+    const own = new Map<string, RigPart>();
+    for (const part of parts)
+      if (edged || altered.has(part.key)) own.set(part.key, part);
+    for (const part of own.values()) part.setShare(1);
+    try {
+      draw();
+    } finally {
+      for (const key of own.keys())
+        if (edged) altered.add(key);
+        else altered.delete(key);
+      const { playing } = this;
+      if (playing && own.size) this.fitParts(playing, own);
+    }
+  };
 
   /** Lets the figure at `index` fade, turn over or be cut as one, if it ever
    *  isn't whole and upright. */
@@ -370,84 +288,6 @@ export class ComicRigGame {
     const middle = index * CAST_DEPTH,
       half = CAST_DEPTH / 2 - 0.01;
     return new WholeFigure(this.scene, middle - half, middle + half, washOf(a));
-  }
-
-  /** Every pose's still picture, by its key; throws PoseUnpainted. */
-  async paintStills(pace = Pace.hurried()): Promise<Map<string, PaintedPose>> {
-    const own = new Map<string, PaintedPose>(),
-      stills = new Map<string, PaintedPose>();
-    await this.paint(this.ownLooks, OWN_LOOK_ZOOM, own, pace);
-    // Those painted the same size, together. One look's figures share its art,
-    // and an edge is in the art: those with one, in sheets of their own.
-    for (const size of new Set(this.sizes.values()))
-      for (const edged of [undefined, true])
-        await this.paint(
-          this.unique.filter(
-            (o) => this.sizes.get(o.who) === size && o.edged === edged,
-          ),
-          size,
-          stills,
-          pace,
-        );
-    for (const o of this.unique)
-      if (hasMoreOn(o)) {
-        const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
-        Object.assign(stills.get(poseKey(o))!, { figure, stance });
-      }
-    return stills;
-  }
-
-  /** Poses painted `zoom` px a rig unit, `into` by their keys: a frame a
-   *  sheet, or, behind what plays, a shorter frame a pose. */
-  private async paint(
-    orders: readonly PoseOrder[],
-    zoom: number,
-    into: Map<string, PaintedPose>,
-    pace: Pace,
-  ) {
-    const sheets = splitSheets(orders, roomOf, zoom);
-    for (const sheet of sheets)
-      for (let i = 0, n = 0; i < sheet.length; i += n) {
-        await pace.pause();
-        n = pace.waitedFor ? sheet.length : 1;
-        await this.paintSheet(sheet.slice(i, i + n), zoom, into, pace);
-      }
-  }
-
-  /** One sheet of poses, drawn in one frame: each one's picture by its key. */
-  private async paintSheet(
-    unique: readonly PoseOrder[],
-    zoom: number,
-    into: Map<string, PaintedPose>,
-    pace: Pace,
-  ) {
-    const { game, scene } = this;
-    const { cells, width, height } = layOutStills(unique.map(roomOf));
-    game.scale.resize(width * zoom, height * zoom);
-    scene.cameras.main.setZoom(zoom).setOrigin(0, 0).setScroll(0, 0);
-    const rigs = unique.map((o, i) => this.rig(o, i));
-    let last = 0;
-    unique.forEach((o, i) => {
-      if (o.edged) for (const part of rigs[i].parts ?? []) part.setShare(1);
-      const { x, y, left, top } = cells[i];
-      last = Math.max(last, holdStill(rigs[i], o, x + left, y + top));
-    });
-    // Drawn at the poses' own time, which the cap would hold against the
-    // page's: on a fast screen it skipped the frame, and no figure showed.
-    this.cap.reset();
-    game.step(last, 0);
-    try {
-      for (const [i, o] of unique.entries()) {
-        await pace.pause();
-        try {
-          into.set(poseKey(o), cutOut(game.canvas, cells[i], zoom));
-        } catch (error) {
-          throw new PoseUnpainted(poseKey(o), error);
-        }
-      }
-    } finally {
-      for (const rig of rigs) rig.destroy();
-    }
   }
 
   /**
@@ -461,7 +301,7 @@ export class ComicRigGame {
     cast: LiveActor[],
     closest: number,
     shown: () => void,
-    { still = false, from = 0, lanterns = false }: PlayHow = {},
+    { still = false, from = 0, lanterns = false, rest }: PlayHow = {},
   ) {
     this.stop();
     const { game } = this;
@@ -472,7 +312,7 @@ export class ComicRigGame {
       // Each in front of the one listed before it.
       cast: cast.map((c, i) => ({
         ...c,
-        rig: this.rig(c.order, i),
+        rig: this.art.rig(c.order, i),
         whole: this.whole(c.actor, i),
         last: from - 1,
         moved: 0,
@@ -485,6 +325,8 @@ export class ComicRigGame {
       watch: new ResizeObserver(() => this.refit()),
       still,
       light: lanterns ? new CastLight() : undefined,
+      rest,
+      resting: false,
     };
     this.playing = playing;
     game.canvas.classList.add("sc-live");
@@ -498,7 +340,7 @@ export class ComicRigGame {
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {
       if (this.playing === playing) shown();
     });
-    // (Its last frame may be a sheet's, at the poses' time.)
+    // (It slept since the panel before.)
     this.cap.reset();
     game.loop.wake();
   }
@@ -558,18 +400,33 @@ export class ComicRigGame {
     return width / (scale * (figure.right - figure.left));
   }
 
-  /** Each part of the cast's art from as many pixels as it fills, once. */
-  private fitParts(p: Playing) {
+  /** Each part of the cast's art from as many pixels as it fills, once;
+   *  `only` those with these keys. */
+  private fitParts(p: Playing, only?: { has(key: string): boolean }) {
     const shares = new Map<string, { share: number; part: RigPart }>();
     for (const c of p.cast)
       for (const part of c.rig.parts ?? []) {
+        if (only && !only.has(part.key)) continue;
         const scale = this.scaleOf(c, p.height) * this.density;
         const share = partShare(scale, part.painted);
         // Two figures of one look in a panel share its art: the bigger's.
         if (share > (shares.get(part.key)?.share ?? 0))
           shares.set(part.key, { share, part });
       }
-    for (const { share, part } of shares.values()) part.setShare(share);
+    for (const [key, { share, part }] of shares) {
+      part.setShare(share);
+      this.altered.add(key);
+    }
+  }
+
+  /** The panel comes to rest on its stills, if it may by now. */
+  private restIfDue(p: Playing) {
+    if (p.resting || !p.rest?.due(p.now - p.start)) return;
+    p.resting = true;
+    p.rest.begins();
+    setTimeout(() => {
+      if (this.playing === p) this.stop();
+    }, REST_MS);
   }
 
   /** One frame of the playing panel (the scene's update). */
@@ -579,6 +436,7 @@ export class ComicRigGame {
     // with a moment before it: a move played from before its start has no pose.
     if (!p || now < p.now) return;
     p.now = now;
+    this.restIfDue(p);
     const ms = now - p.start;
     for (const c of p.cast) {
       const f = actorFrame(c.actor, ms, c.last, heldMove, p.still);

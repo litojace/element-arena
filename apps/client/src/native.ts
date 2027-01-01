@@ -19,11 +19,13 @@
  *
  * The Android app does the same where Android can (MainActivity.java: full
  * screen, landscape, screen kept on), holds low-latency Wi-Fi during a
- * match (native-app/match-network.ts), and differs twice: Back is the
- * game's Escape (native-app/android-back.ts), and Settings has no App icon card
- * (appIconState is null there).
+ * match (native-app/match-network.ts), and differs in three things: Back is
+ * the game's Escape (native-app/android-back.ts), Settings has no App icon
+ * card (appIconState is null there), and Google's sign-in sheet stands where
+ * the iPhone has Apple's (native-app/google-sign-in.ts).
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { signInNonce } from "./native-app/sign-in-nonce";
 
 export const isNativeApp = () => Capacitor.isNativePlatform();
 /** "ios" or "android" inside the app; undefined in a browser. */
@@ -90,21 +92,6 @@ interface AppleSignInPlugin {
 }
 const AppleSignIn = registerPlugin<AppleSignInPlugin>("AppleSignIn");
 
-/** A random nonce: Apple gets its SHA-256, Supabase the nonce itself. */
-function randomNonce() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-async function sha256Hex(text: string) {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(text),
-  );
-  return Array.from(new Uint8Array(digest), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
-}
-
 export interface NativeAppleSignIn {
   /** Apple's identity token, for supabase.auth.signInWithIdToken. */
   identityToken: string;
@@ -118,11 +105,9 @@ export interface NativeAppleSignIn {
 
 /** Apple's sign-in sheet. Resolves null if the player cancels. */
 export async function signInWithAppleNatively(): Promise<NativeAppleSignIn | null> {
-  const nonce = randomNonce();
+  const { nonce, hashed } = await signInNonce();
   try {
-    const result = await AppleSignIn.authorize({
-      nonce: await sha256Hex(nonce),
-    });
+    const result = await AppleSignIn.authorize({ nonce: hashed });
     return {
       identityToken: result.identityToken,
       nonce,

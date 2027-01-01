@@ -277,20 +277,17 @@ dialog .controls-touch label.choice.assist {
   border-radius: var(--rad-md);
   background: var(--ui-bg-2);
 }
+/* The skill's painted tile, whole: the rounded square every list shows
+   (style.css, .skill-icon.skill-art), never cut by a circle round it. */
 .sk-icon {
   display: grid;
-  place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: var(--ui-bg-0);
-  border: 1px solid var(--ui-line-2);
-  overflow: hidden;
 }
-.sk-icon > svg,
-.sk-icon > img {
-  width: 34px;
-  height: 34px;
+.sk-icon > .skill-icon {
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
 }
 .sk-text {
   display: grid;
