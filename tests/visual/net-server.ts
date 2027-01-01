@@ -111,3 +111,13 @@ export const asked = (page: Page, mark = 0) =>
   );
 export const askedSoFar = (page: Page) =>
   page.evaluate(() => (window as any).__net.log.length as number);
+/** When each change (POST) since `mark` left, by the page's clock. */
+export const changedAt = (page: Page, mark = 0) =>
+  page.evaluate(
+    (mark) =>
+      (window as any).__net.log
+        .slice(mark)
+        .filter((r: any) => r.post)
+        .map((r: any) => r.at) as number[],
+    mark,
+  );
