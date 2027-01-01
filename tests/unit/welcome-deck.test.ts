@@ -115,6 +115,17 @@ describe("the crew's pictures", () => {
         height,
       });
   });
+  it("have a cache of their own, before the one the raid art fills", () => {
+    const rules = [
+      ...readFileSync(`${DECK_DIR}../sw.ts`, "utf8").matchAll(
+        /cache: "([\w-]+)",\s+test: \/(.+)\/,/g,
+      ),
+    ];
+    const rule = rules.find(([, , test]) =>
+      new RegExp(test!).test("/assets/crew-halcyra-B-K_5ov1.webp"),
+    );
+    expect(rule?.[1]).toBe("arena-crew-v1");
+  });
   it("are never drawn in the game", () => {
     // What the page loads may take the poses' types, not the drawing itself.
     for (const file of ["deck.ts", "crew.ts", "layout.ts", "figure-box.ts"])
