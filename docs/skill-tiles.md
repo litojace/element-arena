@@ -49,6 +49,7 @@ frame as its panel (tried with 5, 12 and 60 at once). None is downloaded
 during a match, its breaks included (`app/between-matches.ts`): a player can
 open the game again in the middle of one, or start a climb before all are in.
 A match asks for its own ahead of the rest, decoded, behind its loading screen.
+`tests/visual/tiles-early-fight.spec.ts` starts one before they are in.
 
 They used to come all at once, each decoded. Chromium at a phone's size with
 the processor slowed 4x, two runs each (1 Jan 2027):
