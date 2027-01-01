@@ -7,7 +7,7 @@ import {
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
 import {
-  beatenAssets,
+  endingAssets,
   rigAssets,
   skinSuffix,
   type RigAsset,
@@ -83,9 +83,14 @@ export interface ShopPreviewHandle {
   /**
    * Holds one move from now on (a match's end: "victory" or "beaten"), from
    * the moment the rig is ready; undefined lets go. With Reduce motion it is
-   * the move's settled pose, as one still frame.
+   * the move's settled pose, as one still frame. `from`: how far into the
+   * move it already is (s); `turn`: how much later than its team's first it
+   * waves (s).
    */
-  hold(state: AnimationState | undefined): void;
+  hold(
+    state: AnimationState | undefined,
+    at?: { from?: number; turn?: number },
+  ): void;
   /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
@@ -227,14 +232,17 @@ export function mountShopPreview(
   let cycle = 0;
   /** The move it holds (`hold`), started again on each new rig. */
   let held: AnimationState | undefined;
+  /** How far into it that began (ms). */
+  let heldFrom = 0;
+  let heldTurn = 0;
   const startHeld = () => {
-    if (held) rig?.trigger(held, clock, Infinity);
+    if (held) rig?.trigger(held, clock - heldFrom, Infinity);
   };
   /** The champion on show, in the move it holds. */
   const newRig = (on: Phaser.Scene) => {
     const made = new FighterRig(on, champion, layers);
     made.groundFollows = ending;
-    if (held) made.trigger(held, clock, Infinity);
+    if (held) made.trigger(held, clock - heldFrom, Infinity);
     return made;
   };
   let original = false;
@@ -433,7 +441,7 @@ export function mountShopPreview(
     cached.delete(key);
     const value = found ?? [
       ...rigAssets(id, skin, ["down"]),
-      ...(ending ? beatenAssets(id, skin, "down") : []),
+      ...(ending ? endingAssets(id, skin, "down") : []),
     ];
     cached.set(key, value);
     return value;
@@ -1033,6 +1041,7 @@ export function mountShopPreview(
         look: original ? {} : look,
         ambient: true,
         landed: ending,
+        settles: ending ? { then: "waves", turn: heldTurn } : undefined,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,
@@ -1269,8 +1278,10 @@ export function mountShopPreview(
         syncLoop();
         return true;
       },
-      hold(state: AnimationState | undefined) {
+      hold(state: AnimationState | undefined, { from = 0, turn = 0 } = {}) {
         held = state;
+        heldFrom = from * 1000;
+        heldTurn = turn;
         rig?.controller.reset();
         startHeld();
         dirty = true;

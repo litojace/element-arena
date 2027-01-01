@@ -18,6 +18,8 @@ import { reducedMotion } from "../../reduced-motion";
 import { mountShopPreview, type ShopPreviewHandle } from "../../shop-preview";
 import { SELECTION_PREVIEW } from "../../shop-preview-layout";
 import { SIGNATURE_VICTORIES } from "../../skins/signature";
+import { ownScene } from "../../skins/own-scene";
+import { standsAt } from "../../animation/calm-ending";
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
 import type { Mood } from "../end/view";
@@ -77,6 +79,10 @@ export function sceneSize(actor: Actor, room: number) {
   return scene ? (AIR * room * width) / (scene.reach.w * scale) : Infinity;
 }
 
+/** Its victory brings a scene: the one it wears, or its skin's own. */
+const bringsScene = ({ look, skin }: Actor) =>
+  !!(look.victory || ownScene("victory", skin?.skin, look.victory));
+
 /** One ground point for the feet, the shadow and the aura: the Lobby's. */
 function standOnGround(element: HTMLElement, { champion }: Actor) {
   const { line, wide, deep } = lobbyGround(champion);
@@ -87,6 +93,9 @@ function standOnGround(element: HTMLElement, { champion }: Actor) {
 
 /** Nothing moves: its stills stand there, not its rig. */
 const holdsStill = () => lowGraphics() || reducedMotion();
+
+/** Side by side, each waves this much after the one before (s). */
+const TURN_S = 0.4;
 
 /** A held scene gives way to the bare pose through this fade, in ms. */
 const FADE_MS = 500;
@@ -100,6 +109,8 @@ export class StageActor {
   private stills?: Stills;
   /** Its stills' auras and scene are painted too. */
   private painted = false;
+  /** How much later than the first of them it waves (s). */
+  private turn = 0;
   private showing: keyof Stills = "fine";
   private waiting?: ReturnType<typeof setTimeout>;
   /** What it plays once it is made, when the match ended first. */
@@ -159,18 +170,28 @@ export class StageActor {
    * What the match left it with, `after` ms from now (a boss is still
    * falling). A victory scene plays once, as wide as `room` lets it; then
    * its winner steps up to full size, unless the scene stays, as a still.
+   * `place`: where it stands among the others, 0 the first.
    * With `over`, that is called instead as the scene's time is up.
+   * After a boss's fall it has celebrated in the fight already: a winner
+   * without a scene comes on standing, and waves.
    */
   play(
     mood: Mood,
     {
       after = 0,
       room = Infinity,
+      place = 0,
       over,
-    }: { after?: number; room?: number; over?: () => void } = {},
+    }: {
+      after?: number;
+      room?: number;
+      place?: number;
+      over?: () => void;
+    } = {},
   ) {
     clearTimeout(this.waiting);
     this.element.dataset.mood = mood;
+    this.turn = place * TURN_S;
     const scene = mood === "win" ? sceneOf(this.actor) : undefined;
     this.fit(
       scene ? sceneSize(this.actor, room) / this.element.offsetWidth : 1,
@@ -178,7 +199,11 @@ export class StageActor {
     this.rig?.suspend(false);
     const start = () => {
       this.showStill(mood);
-      this.rig?.hold(HELD[mood]);
+      this.rig?.hold(HELD[mood], {
+        from:
+          after && mood === "win" && !bringsScene(this.actor) ? standsAt() : 0,
+        turn: this.turn,
+      });
       if (scene && (over || !this.isStill()))
         this.waiting = setTimeout(
           over ?? (() => this.fit(1)),
@@ -221,7 +246,11 @@ export class StageActor {
     this.element.animate({ opacity: [1, 0, 0, 1] }, FADE_MS);
     this.waiting = setTimeout(() => {
       this.showStill("won");
-      this.rig?.hold(undefined);
+      // It stands there and waves, as it would have by itself.
+      this.rig?.hold("victory", {
+        from: standsAt(sceneOf(this.actor)?.length),
+        turn: this.turn,
+      });
       move();
       this.fit(1);
     }, FADE_MS / 2);
