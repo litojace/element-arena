@@ -158,7 +158,10 @@ The rules, and where the engine keeps them (paths under
 | A box in the air has the shadow it has when it stands | `cast/box-alone.ts`, `cast/box-foot.ts`                       |
 | On a floor seen from above the far foot is the higher | `engine/feet-apart.ts`, `film/check-feet.mts` (not by itself) |
 
-Then the film is joined, with the new dread music, when the lead says so.
+All twelve scenes are locked (1 January 2027; 1, 2 and 5 at 1:27 AM PT, 1 with
+today's ears). The film is joined from them: `film/ep2-film.mp4` in the vault.
+Its sound comes from `sound/with-library.mts`, which has the approved music;
+`render-sound.mts` alone makes the old draft's.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many
 pictures as its shots add up to; making, locking and joining refuse one that has
 not. (On 31 December a scene 1 without its last two shots got as far as the lead:
