@@ -91,11 +91,17 @@ export function actHead(
   head.y += tuck;
   return turned;
 }
-/** Its ears, once they lie on the head. */
-export function actEars({ ears }: Acting, dir: Facing, picture: Picture) {
+/** Its ears, once they lie on the head: how far they turn on it, radians. */
+export function actEars(
+  { ears }: Acting,
+  dir: Facing,
+  picture: Picture,
+): number {
   picture.scaleY *= 1 - DROOP.less * ears;
-  if (dir === "left" || dir === "right")
-    picture.rotation -= sideOf(dir) * DROOP.back * ears;
+  if (dir !== "left" && dir !== "right") return 0;
+  const turned = -sideOf(dir) * DROOP.back * ears;
+  picture.rotation += turned;
+  return turned;
 }
 
 /** How far the torso turns on the reader's screen, radians. */

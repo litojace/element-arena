@@ -50,13 +50,13 @@ const allWhite: ComicPanel = {
     {
       ...LUMOTH,
       facing: "left",
-      headLean: -6,
+      headLean: -16,
       spot: { x: 53, bottom: 14, height: 44 },
     },
     {
       ...HALCYRA,
       facing: "left",
-      headLean: -5,
+      headLean: -13,
       spot: { x: 71, bottom: 14, height: 47 },
     },
     {

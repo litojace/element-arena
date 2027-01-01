@@ -348,7 +348,7 @@ const turnItDown: ComicPanel = {
       pose: "sit",
       mood: "normal",
       // Looking up at it.
-      headLean: -8,
+      headLean: -21,
       spot: { x: 28, bottom: 10, height: 36 },
     },
     {

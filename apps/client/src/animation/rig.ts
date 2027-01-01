@@ -369,8 +369,9 @@ export class FighterRig {
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
   /** How far a part is turned past its pose: a raised arm to start from its
-   *  resting paw, one that hangs (armsLow), a flap its tail nudged. The next
-   *  frame carries on from the pose alone, or the turn would add up. */
+   *  resting paw, one that hangs (armsLow), a flap its tail nudged, what a
+   *  story comic leans or bends (headLean, crest). The next frame carries on
+   *  from the pose alone, or the turn would add up. */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -1724,7 +1725,13 @@ export class FighterRig {
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
     head.rotation += pose.headLean ?? 0;
-    if (pose.acting) this.meets("head", actHead(pose.acting, dir, head));
+    const told =
+      (pose.headLean ?? 0) +
+      (pose.acting ? actHead(pose.acting, dir, head) : 0);
+    // (The ears and the crest turn with the head, just below.)
+    for (const part of ["head", "ears", "flame"] as const)
+      this.meets(part, told);
+    this.meets("flame", pose.crest ?? 0);
     eyes.rotation = head.rotation;
     eyes.setPosition(
       Math.sin(head.rotation) * rigAnchors.eyesLift,
@@ -1737,7 +1744,7 @@ export class FighterRig {
       Math.sin(head.rotation) * rigAnchors.earsLift,
       head.y - Math.cos(head.rotation) * rigAnchors.earsLift,
     );
-    if (pose.acting) actEars(pose.acting, dir, ears);
+    if (pose.acting) this.meets("ears", actEars(pose.acting, dir, ears));
     const earFar = this.images.get("earFar")!;
     earFar
       .setPosition(ears.x, ears.y)
