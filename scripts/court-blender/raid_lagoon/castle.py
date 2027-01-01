@@ -68,18 +68,18 @@ def shell(s, x, front, up, wide, tone=SHELLS[0]):
 
 
 def gate(s):
-    """A door of driftwood sticks in the middle tower, small shells round it."""
-    x, front, wide, high, _ = plan.TOWERS[2]
+    """A wide door of driftwood sticks in the middle tower, shells round it."""
+    x, front, *_ = plan.TOWERS[2]
     face = front + 12.5
     for k in range(-3, 4):
-        s.use(P.wood(("#9c744f", "#b08a62", "#8c6646")[k % 3]))
-        top = 40 - 1.5 * k * k
-        s.rod([(x + 7 * k, face - 0.35 * k * k, 0), (x + 7 * k, face - 5 - 0.35 * k * k, top)], 3.6)
-    s.use(P.wood("#7d5a3e"))
-    s.rod([(x - 24, face + 4, 16), (x + 24, face + 4, 17)], 2.2)
+        s.use(P.wood(("#b98d60", "#caa274", "#a67c54")[k % 3]))
+        s.rod([(x + 9.4 * k, face - 0.3 * k * k, 0), (x + 9.4 * k, face - 5 - 0.3 * k * k, 41 - 1.3 * k * k)], 4.4)
+    s.use(P.wood("#8a6544"))
+    for up in (11, 24):
+        s.rod([(x - 31, face + 3, up), (x + 31, face + 3, up + 1)], 2.3)
     for k in range(7):
         a = math.radians(-78 + 26 * k)
-        shell(s, x + 31 * math.sin(a), face - 1, 21 + 27 * math.cos(a), 8, SHELLS[k % 3])
+        shell(s, x + 41 * math.sin(a), face - 1, 19 + 31 * math.cos(a), 10.5, SHELLS[k % 3])
 
 
 def window(s, x, front, up, wide, high):
@@ -129,7 +129,11 @@ def build():
     sides()
     curb()
     s = Built("castle")
-    gate(s)
-    windows(s)
     flag(s)
     s.done()
+    # What is pressed into a wall lies in it: the sun throws no shade of it on
+    # the floor, which would lie loose at the wall's foot.
+    for name, press in (("gate", gate), ("windows", windows)):
+        s = Built(name)
+        press(s)
+        s.done().visible_shadow = False

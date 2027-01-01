@@ -41,14 +41,16 @@ def off_line(x, y, points):
 
 
 def moat(x, y):
-    """The moat's water, where it hasn't sunk into the sand: 1 on its bank. It
-    runs up both sides to the sea, which filled it."""
+    """The moat's water, one line from the sea round the castle and back to it: 1
+    on its bank, wider here and narrower there."""
     m = plan.MOAT
     past = np.maximum(m["left"] - x, x - m["right"]), (y - m["front"]) / 0.65
     far = np.hypot(np.maximum(past[0], 0), np.maximum(past[1], 0))
     bends = 46 * (noise(x, y, 260, 61) - 0.5) + 30 * (noise(x, y, 75, 66) - 0.5)
-    dry = 0.45 * smooth(0.60, 0.70, noise(x, y, 330, 62)) * smooth(-90, 60, y) + 0.10 * (noise(x, y, 60, 65) - 0.5)
-    return 1 + (np.abs(far - m["out"] + bends) - m["half"]) / 34 + dry
+    half = m["half"] + 9 * (noise(x, y, 150, 62) - 0.5)
+    past_bank = np.abs(far - m["out"] + bends) - half
+    # Its bank slopes gently: a steep one turns the foam to teeth.
+    return 1 + past_bank / np.where(past_bank > 0, 90, 34)
 
 
 def into_pools(x, y):
@@ -70,7 +72,7 @@ def water(x, y, out):
     colour = mix(colour, rgb(P.POOL_DEEP), 0.85 * smooth(0.72, 0.28, out))
     sky = smooth(0.52, 0.66, noise(x * 0.30, y, 26, 57)) * smooth(0.90, 0.70, out)
     # One bright line where the water meets its bank.
-    return mix(mix(colour, rgb(P.POOL_SKY), 0.55 * sky), rgb(P.FOAM), 0.45 * smooth(0.955, 0.975, out))
+    return mix(mix(colour, rgb(P.POOL_SKY), 0.55 * sky), rgb(P.FOAM), 0.34 * smooth(0.89, 0.985, out))
 
 
 def beach(x, y):
@@ -88,7 +90,7 @@ def beach(x, y):
     # A pool's rim: a low swell, then a dark wet lip, then the water below it.
     up = up + 4 * smooth(1.40, 1.16, out) * smooth(1.02, 1.12, out)
     colour = mix(colour, rgb(P.POOL_RIM), 0.70 * smooth(1.20, 1.04, out))
-    colour = mix(colour, water(x, y, out), smooth(1.02, 0.985, out))
+    colour = mix(colour, water(x, y, out), smooth(1.035, 0.975, out))
     up = up + (-4 - up) * smooth(1.22, 1.0, out)
     sea = mix(rgb(P.SEA), rgb(P.SEA_FAR), smooth(plan.SHORE - 12, plan.HORIZON, y)) * (1 + 0.10 * (noise(x * 0.25, y, 14, 59) - 0.5))[..., None]
     colour = mix(colour, sea, smooth(plan.SHORE + 2, plan.SHORE - 4, far))

@@ -48,6 +48,16 @@ export const RAID_VIEWS: Record<string, RaidView> = {
     ticks: 40,
     still: true,
   },
+  // The gate in the back wall, nobody in front of it.
+  gate: {
+    raiders: [
+      [620, 150],
+      [1000, 170],
+    ],
+    boss: [1330, 330],
+    ticks: 40,
+    still: true,
+  },
   // As high as the camera looks in play.
   top: {
     raiders: [

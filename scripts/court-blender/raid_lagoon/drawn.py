@@ -11,9 +11,10 @@ from . import palette as P
 F = np.float32
 SQUASH = 0.65
 WIDE, DEEP = 1600.0, 900 / SQUASH
-# The nautilus: where it begins and ends from its middle, and how fast it opens.
-# It stays clear of the islands and the rings round them (104 px from each middle).
-COIL = dict(first=13.0, last=280.0, opens=0.12)
+# The nautilus: how wide it begins, how far round it goes (radians), how fast it
+# opens, and over how much of its end it flares into its mouth, and how much. It
+# stays clear of the islands and the rings round them (104 px from each middle).
+COIL = dict(first=11.0, whole=8 * np.pi + 0.50, opens=0.115, flare=(2.6, 0.045))
 LINE = 92        # how far from the walls the wavy line runs
 BORDER = 6, 32   # the band of pebbles; the tide comes up to px 36
 PEBBLE = 17.0    # from one to the next
@@ -32,28 +33,36 @@ def chance(i, k):
     return np.modf(np.abs(np.sin(i * 127.1 + k * 74.7) * 43758.5453))[0]
 
 
+def coil():
+    """How far from its middle the shell's line lies, all the way round: two
+    rows, the way walked (radians) and the distance (px)."""
+    c = COIL
+    way = np.linspace(-2 * np.pi, c["whole"] + 2 * np.pi, 4000)
+    last, much = c["flare"]
+    return way, c["first"] * np.exp(c["opens"] * way + much * np.clip(way - c["whole"] + last, 0, last) ** 2)
+
+
 def nautilus(u, v):
     """A shell's spiral, with the walls of its rooms. 0 to 1."""
-    c = COIL
+    whole, (ways, radii) = COIL["whole"], coil()
     r, turn = np.hypot(u, v) + 1e-3, np.arctan2(v, u)
-    whole = np.log(c["last"] / c["first"]) / c["opens"]
     # Which time round the line passes nearest, and how far off it is there.
-    walked = np.log(r / c["first"]) / c["opens"]
-    rounds = np.round((walked - turn) / (2 * np.pi))
-    way = np.clip(turn + 2 * np.pi * rounds, 0, whole)
-    off = np.where(np.abs(way - turn - 2 * np.pi * rounds) < 1e-3, r - c["first"] * np.exp(c["opens"] * way), 99)
-    line = np.maximum(groove(off, 3.2), 0.6 * groove(off + 10) * (way > whole - 8))
+    walked = np.interp(r, radii, ways)
+    way = turn + 2 * np.pi * np.round((walked - turn) / (2 * np.pi))
+    off = np.where((way >= 0) & (way <= whole), r - np.interp(way, ways, radii), 99)
+    line = groove(off, 3.2)
     # Between one coil and the next, each room's wall bows back a little.
-    inner = np.floor((walked - turn) / (2 * np.pi))
-    along = turn + 2 * np.pi * inner
-    across = (walked - along) / (2 * np.pi)
-    bowed = along + 0.55 * np.sin(np.pi * across)
-    room = 0.36
+    along = turn + 2 * np.pi * np.floor((walked - turn) / (2 * np.pi))
+    near, far = (np.interp(along + k * 2 * np.pi, ways, radii) for k in (0, 1))
+    across = np.clip((r - near) / (far - near), 0, 1)
+    bowed = along + 0.42 * np.sin(np.pi * across)
+    ends, room = whole - 2 * np.pi, 0.36
     wall = np.abs(bowed - np.round(bowed / room) * room) * r
-    ends = whole - 2 * np.pi
-    inside = smooth(3.0, 4.0, along) * smooth(ends - 0.10, ends - 0.16, bowed)
-    # Its mouth, where the line ends: one clean edge that bulges outward.
-    mouth = groove((along - ends - 0.30 * np.sin(np.pi * np.clip(across, 0, 1))) * r * 0.9, 3.2) * (np.abs(along - ends) < 0.7)
+    # The last room is the one it lived in: open, and a third of the way round.
+    inside = smooth(3.0, 4.0, along) * smooth(ends - 1.15, ends - 1.25, bowed)
+    # Its mouth: the lip leans back from the outer edge to the coil in one curve.
+    lip = ends - 0.55 * (1 - across) ** 2 + 0.10 * np.sin(np.pi * across)
+    mouth = groove((along - lip) * r * 0.9, 3.2) * (np.abs(along - ends) < 1.0)
     return np.maximum.reduce([line, 0.62 * groove(wall, 2.2) * inside, mouth])
 
 

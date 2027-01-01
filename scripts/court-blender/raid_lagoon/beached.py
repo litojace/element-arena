@@ -111,6 +111,16 @@ def towel(s):
                  for u in np.linspace(low, top, 6)], both=True)
 
 
+def plank(s):
+    """A bit of driftwood laid over the moat to cross by."""
+    (x0, y0), (x1, y1) = plan.PLANK
+    for k, (wide, tone) in enumerate(((9, "#b08a62"), (9, "#a07a55"))):
+        s.use(P.wood(tone))
+        y = 13 * k
+        s.solid([(x1, y1 + y, 4), (x0, y0 + y, 4), (x0, y0 + y, 9), (x1, y1 + y, 9)],
+                [(x1, y1 + y - wide, 4), (x0, y0 + y - wide, 4), (x0, y0 + y - wide, 9), (x1, y1 + y - wide, 9)])
+
+
 def grass(s):
     """Tufts of dune grass, bent by the same wind."""
     r = np.random.default_rng(17)
@@ -158,6 +168,7 @@ def build():
     spade(s)
     parasol(s)
     towel(s)
+    plank(s)
     grass(s)
     wrack(s)
     strewn(s)

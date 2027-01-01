@@ -28,6 +28,8 @@ DUNES = ((-610, 96, 190, 7), (-900, 640, 220, 8), (-560, 1040, 170, 5), (2290, 2
 # Its toys are one child's: the bucket is as big as the towers it made.
 BOAT = (-244, 690)
 BUCKET = (1796, 640)
+# A driftwood plank over the moat: its two ends.
+PLANK = (-74, 566), (-166, 578)
 SPADE = (1752, 752), (1930, 712)
 PARASOL = (1872, 196)
 TOWEL = (1846, 262)
