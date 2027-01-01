@@ -3,7 +3,13 @@
 // the Spire's zones (spire-layout.ts). render.py builds a scene from it.
 import { RULES, type Hazard, type Rect } from "../../packages/shared/src/index";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
-import { BLOCK_PAD } from "../../apps/client/src/court-frame";
+import {
+  BLOCK_PAD,
+  SHARP_SIDE,
+  sharpSides,
+  type SurroundPiece,
+} from "../../apps/client/src/court-frame";
+import type { PondLife } from "../../apps/client/src/courts/lily-marsh-afloat";
 
 /** x0, x1, y0, y1 in the game's px. */
 export type Window = [number, number, number, number];
@@ -31,6 +37,14 @@ export interface ModelLayout {
    * its shade: that lies in the piece's own picture, shown and hidden with it.
    */
   comes?: number;
+  /** The crisp strips beside the court, packed into the surround's picture
+   * (sides.py): which part each is cut from, and the game's own places. */
+  sides?: readonly (SurroundPiece & { part: string; bleed: number })[];
+  /** How wide the court is, with `sides`. */
+  wide?: number;
+  /** What floats on each pool, from the client's own table, which its live
+   * water passes round (Lily Marsh). */
+  afloat?: readonly PondLife[];
 }
 
 /** The ground a fight is played on. */
@@ -65,6 +79,35 @@ export const shadeWindows = (cover: readonly Rect[]) =>
       ] as const;
     }),
   );
+/** What a court with crisp sides adds to its layout: a part to render for each
+ * side, and where its pieces go. */
+export function sidesOf(): Pick<ModelLayout, "sides" | "wide" | "windows"> {
+  const { bleed, density } = SHARP_SIDE;
+  const partAt = (x: number) => `side-${x < 0 ? 0 : 1}`;
+  const sides = sharpSides().map((s) => ({
+    ...s,
+    part: partAt(s.at.x),
+    bleed,
+  }));
+  const windows = Object.fromEntries(
+    ["side-0", "side-1"].map((part) => {
+      const at = sides.filter((s) => s.part === part).map((s) => s.at);
+      return [
+        part,
+        windowOf(
+          {
+            x: at[0].x,
+            y: at[0].y,
+            w: at[0].w,
+            h: at.reduce((tall, { h }) => tall + h, 0),
+          },
+          bleed / density,
+        ),
+      ] as const;
+    }),
+  );
+  return { sides, wide: RULES.width, windows };
+}
 /** The smallest window that holds all of these spots. */
 export function windowRound(spots: readonly Spot[]): Window {
   const x = spots.map((s) => s.x),

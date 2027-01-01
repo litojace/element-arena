@@ -8,14 +8,22 @@ import {
   COURT_BEYOND,
   STANDS,
   MODELED_SURROUND_RECT,
+  SHARP_SIDED,
 } from "../../apps/client/src/court-frame";
+import { POND_LIFE } from "../../apps/client/src/courts/lily-marsh-afloat";
 import {
   COURT,
   coverWindows,
   shadeWindows,
+  sidesOf,
   windowOf,
   type ModelLayout,
 } from "./windows";
+
+/** What only one court's model reads, from the client's own tables. */
+const OWN: Partial<Record<CourtId, Partial<ModelLayout>>> = {
+  "tide-pools": { afloat: POND_LIFE },
+};
 
 /** What render.py builds a court from. */
 export function layoutOf(court: CourtId): ModelLayout {
@@ -25,6 +33,9 @@ export function layoutOf(court: CourtId): ModelLayout {
   const cover = shifting ? [...obstacles, shifting.rect] : obstacles,
     comes = shifting && obstacles.length;
   const [left, right, top, bottom] = COURT;
+  const { windows: sideWindows, ...sides } = SHARP_SIDED.has(court)
+    ? sidesOf()
+    : { windows: {} };
   return {
     folder: court.replaceAll("-", "_"),
     cover,
@@ -38,6 +49,9 @@ export function layoutOf(court: CourtId): ModelLayout {
       ...(comes !== undefined && {
         [`shade-${comes}`]: shadeWindows(cover)[`shade-${comes}`],
       }),
+      ...sideWindows,
     },
+    ...sides,
+    ...OWN[court],
   };
 }

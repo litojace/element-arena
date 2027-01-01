@@ -100,6 +100,18 @@ it("a court's parts cover what the game shows of it", () => {
   );
 });
 
+it("only a court with crisp sides renders them and is hashed over their script", () => {
+  for (const [court, crisp] of [
+    ["sandstorm-canyon", false],
+    ["tide-pools", true],
+  ] as const) {
+    const model = modelOf(court);
+    const parts = partsOf(model.layout).map(([part]) => part);
+    expect(parts.includes("side-0") && parts.includes("side-1")).toBe(crisp);
+    expect(modelFiles(model).includes(`${KIT}/sides.py`)).toBe(crisp);
+  }
+});
+
 it("Blender's camera and sun are the game's", () => {
   const view = readFileSync(`${KIT}/game_view.py`, "utf8");
   const number = (name: string) =>
@@ -119,7 +131,7 @@ it("a duel court, a raid arena and a Spire zone each have an id and a folder", (
     expect(layout.folder).toBe(id.replaceAll("-", "_"));
     // Every part is one render.py knows, at a scale of its own.
     for (const [part, scale] of partsOf(layout)) {
-      expect(part).toMatch(/^(court|dress|around|(cover|shade|lit)-\d+)$/);
+      expect(part).toMatch(/^(court|dress|around|(cover|shade|lit|side)-\d+)$/);
       expect(scale, part).toBeGreaterThan(0);
     }
   }
