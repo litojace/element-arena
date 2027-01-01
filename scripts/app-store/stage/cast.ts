@@ -31,50 +31,25 @@ const PHOTO: Record<CharacterId, Act> = {
   lumoth: { pose: ACTS.stretch, mood: "listening" },
 };
 
-/** The champions, by key: who, and how. */
+/**
+ * The champions, by key: who, and how. Nobody is in more than two pictures
+ * besides the class photo, nobody wears one look twice, and no act comes back
+ * (owner, 1 Jan 2027; tests/unit/app-store-stage.test.ts).
+ */
 export const POSED: Record<string, [CharacterId, Act]> = {
-  "wombolder-stomp": ["wombolder", { pose: ACTS.stomp, mood: "focus" }],
+  // The raid: the squad as players first meet them.
+  "cindrake-stomp": ["cindrake", { pose: ACTS.stomp, mood: "determined" }],
   "tidefin-point": ["tidefin", { pose: ACTS.point, mood: "focus" }],
-  "lumoth-wave": ["lumoth", { pose: ACTS.wave }],
+  "lumoth-flutter": ["lumoth", { pose: ACTS.leap, rot: 6, air: 6 }],
   "mystowl-salute": ["mystowl", { pose: ACTS.salute }],
-  "cindrake-reach": ["cindrake", { pose: ACTS.reach, mood: "focus" }],
-  "glacelle-guard": ["glacelle", { pose: ACTS.guard, mood: "focus" }],
-  "terradon-chill": ["terradon", { pose: ACTS.chill }],
-  "terradon-back": ["terradon", { dir: "up" }],
+  // The story: its own four, as chapter 1 draws them.
   "pyranda-listen": [
     "pyranda",
     { pose: mirrored(ACTS.wave), mood: "listening" },
   ],
-  "pyranda-back": ["pyranda", { dir: "up" }],
-  "cindrake-stomp": ["cindrake", { pose: ACTS.stomp, mood: "determined" }],
-  "pyranda-charge": ["pyranda", { pose: ACTS.charge, mood: "determined" }],
-  "voltkit-leap": ["voltkit", { pose: ACTS.leap, mood: "focus" }],
-  "voltkit-back": ["voltkit", { dir: "up" }],
-  "astrabun-hop": ["astrabun", { pose: ACTS.hop }],
-  "sunbara-cheer": ["sunbara", { pose: ACTS.cheer }],
-  "pangrove-dare": ["pangrove", { pose: ACTS.dare, mood: "focus" }],
   "pangrove-wave": ["pangrove", { pose: ACTS.wave }],
-  "halcyra-guard": ["halcyra", { pose: ACTS.guard, mood: "focus" }],
-  "mystowl-point": ["mystowl", { pose: ACTS.point, mood: "focus" }],
-  "coilemur-sway": ["coilemur", { pose: ACTS.sway, mood: "determined" }],
-  "shadopus-dare": ["shadopus", { pose: ACTS.dare, mood: "focus" }],
-  "auralynx-wave": [
-    "auralynx",
-    { pose: mirrored(ACTS.wave), mood: "listening" },
-  ],
-  "duskveil-chill": ["duskveil", { pose: ACTS.chill }],
-  "mossloth-wave": ["mossloth", { pose: ACTS.wave }],
-  "pyranda-dance": ["pyranda", { pose: ACTS.dance, mood: "listening" }],
-  "coilemur-dance": ["coilemur", { pose: mirrored(ACTS.dance) }],
-  // The Mythicals drawn anew for 2.0 (docs/mythicals-2-0.md).
-  hellforge: [
-    "cindrake",
-    { look: worn("cindrake-sunforged"), pose: ACTS.charge, mood: "focus" },
-  ],
-  frostglaze: [
-    "glacelle",
-    { look: worn("glacelle-goldmend"), pose: ACTS.chill, mood: "focus" },
-  ],
+  "terradon-chill": ["terradon", { pose: ACTS.chill }],
+  "wombolder-shrug": ["wombolder", { pose: ACTS.shrug, mood: "focus" }],
   // The duel: one leaps in with its hammer up, the other floats and giggles,
   // each leaning to its rival.
   "hellforge-leap": [
@@ -102,13 +77,157 @@ export const POSED: Record<string, [CharacterId, Act]> = {
       air: 6,
     },
   ],
-  emberkiln: [
-    "pyranda",
-    { look: worn("pyranda-goldmend"), pose: ACTS.sway, mood: "listening" },
-  ],
-  thunderglaze: [
+  // The 2v2 in the dojo.
+  raiju: [
     "voltkit",
-    { look: worn("voltkit-goldmend"), pose: ACTS.cheer },
+    {
+      look: worn("voltkit-wa-no-kokoro"),
+      pose: { armL: 95, armR: 20, legL: -35, legR: 30, head: 9, tail: -20 },
+      rot: 9,
+      air: 6,
+      mood: "focus",
+    },
+  ],
+  "matcha-sensei": [
+    "mossloth",
+    { look: worn("mossloth-wa-no-kokoro"), pose: ACTS.bow },
+  ],
+  kyudoka: [
+    "halcyra",
+    { look: worn("halcyra-wa-no-kokoro"), pose: ACTS.guard, mood: "focus" },
+  ],
+  taekwondo: [
+    "auralynx",
+    {
+      look: worn("auralynx-arirang"),
+      pose: { armL: 65, armR: -30, legR: -60, legL: 6, head: -9 },
+      rot: -7,
+      mood: "determined",
+    },
+  ],
+  // The free-for-all in the kitchen.
+  "bake-club": [
+    "pyranda",
+    {
+      look: worn("pyranda-neon-campus"),
+      dir: "left",
+      pose: { legL: -38, legR: 34, armL: -20, head: -5 },
+      rot: -9,
+      mood: "determined",
+    },
+  ],
+  luchador: [
+    "coilemur",
+    {
+      look: worn("coilemur-alma-mexicana"),
+      pose: mirrored(ACTS.dare),
+      mood: "determined",
+    },
+  ],
+  shinobi: [
+    "shadopus",
+    { look: worn("shadopus-wa-no-kokoro"), pose: ACTS.sneak, mood: "focus" },
+  ],
+  panadero: [
+    "sunbara",
+    { look: worn("sunbara-alma-mexicana"), pose: ACTS.sway },
+  ],
+  // The climb: one flies in, one holds the floor.
+  "deck-hand": [
+    "voltkit",
+    {
+      look: worn("voltkit-sky-pirates"),
+      dir: "left",
+      pose: { legL: -40, legR: 36, armL: -45, armR: 35, tail: 10 },
+      rot: -16,
+      air: 8,
+      mood: "focus",
+    },
+  ],
+  "yoroi-musha": [
+    "terradon",
+    {
+      look: worn("terradon-wa-no-kokoro"),
+      pose: { armL: 62, armR: -20, legL: 16, legR: -16, head: -4 },
+      mood: "determined",
+    },
+  ],
+  // The Plaza on a day off.
+  "malibu-surfer": [
+    "tidefin",
+    {
+      look: worn("tidefin-stars-stripes"),
+      dir: "left",
+      pose: { legL: -25, legR: 28, armL: -35, armR: 40, head: -4 },
+      rot: 6,
+    },
+  ],
+  monarca: [
+    "lumoth",
+    {
+      look: worn("lumoth-alma-mexicana"),
+      pose: ACTS.cheer,
+      rot: -5,
+      air: 7,
+    },
+  ],
+  cuju: [
+    "wombolder",
+    {
+      look: worn("wombolder-hua-yun"),
+      pose: { armL: 50, armR: -62, legL: -48, legR: 4, head: -7 },
+      rot: -4,
+    },
+  ],
+  "chochin-obake": [
+    "duskveil",
+    {
+      look: worn("duskveil-wa-no-kokoro"),
+      dir: "left",
+      pose: { head: -4 },
+      rot: -8,
+      air: 7,
+    },
+  ],
+  // The Mythicals drawn anew for 2.0 (docs/mythicals-2-0.md).
+  "oracle-porcelain": [
+    "mystowl",
+    {
+      look: worn("mystowl-goldmend"),
+      dir: "left",
+      pose: { legL: 10, head: -8 },
+      rot: -5,
+      air: 6,
+    },
+  ],
+  "thorn-warden": [
+    "pangrove",
+    {
+      look: worn("pangrove-evergrove"),
+      pose: { armL: 62, armR: 0, legL: 12, legR: -12, head: 6 },
+      mood: "focus",
+    },
+  ],
+  nightfeather: [
+    "halcyra",
+    {
+      look: worn("halcyra-starfletch"),
+      pose: { armL: 20, armR: -64, legL: 8, head: -8 },
+      mood: "focus",
+    },
+  ],
+  "starlit-relic": [
+    "astrabun",
+    { look: worn("astrabun-goldmend"), pose: ACTS.hop, air: 5 },
+  ],
+  // On the beach with the pets.
+  "hammock-pirate": [
+    "mossloth",
+    { look: worn("mossloth-sky-pirates"), pose: ACTS.highFive },
+  ],
+  paletero: [
+    "glacelle",
+    { look: worn("glacelle-alma-mexicana"), pose: ACTS.dance },
   ],
   // Everybody, for the class photo.
   ...Object.fromEntries(

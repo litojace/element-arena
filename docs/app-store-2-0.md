@@ -14,8 +14,8 @@ Read again on the commit that goes to Apple, above all: the guided first match (
 | 2   | The world's off-key.     | Nothing known; look at chapter 1's first pages again                                                                              |
 | 3   | 1v1 me, bestie           | Skills and blocks in the right order (`claude/skills-and-blocks-order-2-0`)                                                       |
 | 4   | 18 fighters. 9 elements. | Nothing known                                                                                                                     |
-| 5   | Bring your duo           | Skills and blocks in the right order; Voltkit in the same look on both sides (already in the scene)                               |
-| 6   | Everyone vs. everyone    | Skills and blocks in the right order (a bowl covers a falling chestnut); Pyranda in one look (already in the scene)               |
+| 5   | Bring your duo           | Skills and blocks in the right order; each champion in the same look on both sides (already in the scene)                         |
+| 6   | Everyone vs. everyone    | Skills and blocks in the right order (a bowl covers a falling chestnut); each champion in one look (already in the scene)         |
 | 7   | Climb 70 floors          | The Spire's new zones, zone 5 above all (the picture is floor 50); the fight further in (already in the scene)                    |
 | 8   | The Plaza is the vibe    | The corgi and the cat (#2246)                                                                                                     |
 | 9   | Fits for days            | The preview's new framing (#2242, in 2.0)                                                                                         |
@@ -25,7 +25,21 @@ Every picture with champions round the device (all ten) also waits for the champ
 
 **The ten iPad pictures are APPROVED too, 1 Jan 2027 (PT): "Duyệt ảnh iPad".** One change since, asked for by the coordinating session: pictures 7 and 8 get a device about 10% larger on the iPad (already in the layout), so the owner sees those two beside the approved ones with that in mind.
 
-Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (Emberkiln and Frostglaze stand further out, clear of the menu's words and of EQUIP). At the retake, look at every glow in all twenty pictures at 3x.
+**New champions round the device, 1 Jan 2027: waiting for the owner's yes.** The owner asked for more variety ("nhớ chọn tướng đứng đại diện trong hình được đa dạng và dáng đướng phong phú unique"). Besides the roster, which shows everybody, a champion is in one or two pictures, never twice in one look, and no act comes back (`tests/unit/app-store-stage.test.ts`). The screens show the same champions in the same outfits:
+
+| #   | Who stands outside                                                                              |
+| --- | ----------------------------------------------------------------------------------------------- |
+| 1   | Cindrake, Tidefin, Mystowl, Lumoth, as players first meet them                                  |
+| 2   | Pyranda, Pangrove, Terradon, Wombolder, as chapter 1 draws them                                 |
+| 3   | Cindrake (Hellforge) and Glacelle (Frostglaze)                                                  |
+| 5   | Voltkit, Mossloth, Halcyra (Wa no Kokoro) and Auralynx (Arirang)                                |
+| 6   | Pyranda (Neon Campus), Shadopus (Wa no Kokoro), Coilemur and Sunbara (Alma Mexicana)            |
+| 7   | Voltkit (Sky Pirates) and Terradon (Wa no Kokoro)                                               |
+| 8   | Tidefin (Stars & Stripes), Lumoth (Alma Mexicana), Wombolder (Hua Yun), Duskveil (Wa no Kokoro) |
+| 9   | The Mythicals of Astrabun, Pangrove, Mystowl and Halcyra; Astrabun's is on the screen too       |
+| 10  | Mossloth (Sky Pirates), Glacelle (Alma Mexicana) and the four pets                              |
+
+Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (the front two stand further out, clear of the menu's words and of EQUIP). At the retake, look at every glow in all twenty pictures at 3x.
 
 ## Promotional text (159 / 170 bytes)
 

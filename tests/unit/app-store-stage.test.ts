@@ -73,6 +73,43 @@ describe("the App Store pictures", () => {
   });
 
   // (Owner, 1 Jan 2027: the duel's two tilted their heads the same way.)
+  // The owner, 1 Jan 2027: the same champions and skins in picture after
+  // picture bore. The roster, which shows everybody, does not count.
+  it("bring new champions, looks and acts to every picture", () => {
+    for (const device of ["iPhone", "iPad"]) {
+      const cast = LAID.filter(
+        (l) => l.at.endsWith(device) && !l.at.startsWith("roster"),
+      )
+        .flatMap((l) => l.figures)
+        .flatMap(({ cut }) => (POSED[cut] ? [{ cut, posed: POSED[cut] }] : []));
+      const repeats = (said: string[]) =>
+        said.filter((s, i) => said.indexOf(s) !== i);
+      expect(repeats(cast.map((c) => c.cut)), `${device}: figures`).toEqual([]);
+      expect(
+        repeats(
+          cast.map(({ posed: [id, act] }) => act.look?.skin ?? `${id}, plain`),
+        ),
+        `${device}: looks`,
+      ).toEqual([]);
+      expect(
+        repeats(
+          cast.map(({ posed: [, act] }) =>
+            JSON.stringify([act.dir, act.pose, act.rot]),
+          ),
+        ),
+        `${device}: acts`,
+      ).toEqual([]);
+      const times = Object.keys(CHARACTERS).map((id) => ({
+        id,
+        shown: cast.filter((c) => c.posed[0] === id).length,
+      }));
+      expect(
+        times.filter((c) => c.shown < 1 || c.shown > 2),
+        `${device}: champions never shown, or in more than two pictures`,
+      ).toEqual([]);
+    }
+  });
+
   it("give everyone in a picture an act of their own", () => {
     for (const { at, figures } of LAID) {
       const acts = figures

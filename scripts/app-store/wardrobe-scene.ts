@@ -10,7 +10,7 @@ import { PET_SKINS } from "../../packages/shared/src/pets";
 import { phone, type Scene } from "./scenes";
 
 /** The look on the stage, and the pet: both can be had in the game. */
-const WORN = process.env.WARDROBE_SKIN ?? "pyranda-goldmend";
+const WORN = process.env.WARDROBE_SKIN ?? "astrabun-goldmend";
 const PET = "pet-quillpup-cometking";
 /** All of its looks: a shelf long enough to scroll past its power's price. */
 const PET_SHELF = PET_SKINS.filter((s) => s.species === "quillpup").map(
@@ -26,6 +26,10 @@ if (!skins.includes(WORN))
   );
 
 async function openWardrobe(page: Page) {
+  // The Wardrobe opens on the player's own fighter.
+  await page.addInitScript((id) => {
+    (window as unknown as { __savedFighter: string }).__savedFighter = id;
+  }, WORN.split("-")[0]);
   await shopServer(page, {
     owned: skins,
     pets: {

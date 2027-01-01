@@ -91,7 +91,19 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [1, 5],
       [3, 9],
     ],
-    __cast: { pyranda: "mystowl", glacelle: "halcyra", mystowl: "voltkit" },
+    // In the looks they wear outside the device (stage/cast.ts).
+    __cast: {
+      pyranda: "voltkit",
+      pangrove: "mossloth",
+      glacelle: "auralynx",
+      mystowl: "halcyra",
+    },
+    __looks: {
+      voltkit: "voltkit-wa-no-kokoro",
+      mossloth: "mossloth-wa-no-kokoro",
+      auralynx: "auralynx-arirang",
+      halcyra: "halcyra-wa-no-kokoro",
+    },
     // The Bamboo Dojo, modeled for 2.0; TEAMS_COURT tries another (an id of
     // ARENAS).
     // Clear of the lanterns, screens and planters (DOJO).
@@ -119,13 +131,31 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [3, 4],
       [0, 6],
     ],
+    __looks: {
+      pyranda: "pyranda-neon-campus",
+      coilemur: "coilemur-alma-mexicana",
+      shadopus: "shadopus-wa-no-kokoro",
+      sunbara: "sunbara-alma-mexicana",
+    },
   },
   // The boss hurt but still in his first phase, a minute and a half in.
-  spire: { __spireUlts: true, __underWay: { bossHp: 0.74, seconds: 90 } },
+  spire: {
+    __spireUlts: true,
+    __underWay: { bossHp: 0.74, seconds: 90 },
+    __climbers: ["voltkit", "terradon"],
+    __looks: {
+      voltkit: "voltkit-sky-pirates",
+      terradon: "terradon-wa-no-kokoro",
+    },
+  },
   // Townsfolk on fixed spots near the player, clear of the game's banner,
   // its Orb Shower line and the shot's stickers (the Plaza's walkers
   // otherwise follow the clock), and its pigeons seeded.
   plaza: {
+    __savedFighter: "tidefin",
+    __economyPatch: {
+      looks: { tidefin: { skin: "tidefin-stars-stripes", stage: 3 } },
+    },
     __seed: 7,
     __showerIn: 7 * 60,
     // On the iPhone the player stands further left, so the camera shows
@@ -163,10 +193,11 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
 const BURST = 8;
 const PICK: Record<string, number> = {
   // Picked by eye from the bursts. The Spire's sunset backdrop outscores
-  // its first ultimate: keep the frame with the Sunfire Pillar's name.
-  spire: 1,
-  // The 2v2: the Mind Maze, Moss's leaves and the storm over Blaze all at
-  // once; a frame later the maze is gone. FFA: a chestnut lands mid-screen.
+  // the fight: keep the frame where the boss's heart is bared in a burst of
+  // light, which both devices draw alike.
+  spire: 2,
+  // The 2v2: the Skyline Lance's name and its feathers, and the storm over
+  // Moss. FFA: a chestnut lands mid-screen.
   teams: 3,
   ffa: 7,
   // The raid's goes with its boss (raid-choice.ts).
@@ -267,10 +298,11 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
       }, MOMENTS[scene.name].__showerIn as number);
     await scene.capture(page);
     // The store build has no beta mark: neither may its screenshots. Nor
-    // does a store picture name an amount of coins.
+    // does a store picture name an amount of coins, or Golden Hour, which the
+    // Lobby shows on weekend evenings only.
     await page.addStyleTag({
       content:
-        ".beta-tag { display: none !important; } .coin-chip { visibility: hidden !important; }",
+        ".beta-tag { display: none !important; } .coin-chip { visibility: hidden !important; } .lobby-golden { display: none !important; }",
     });
     // Only the fights run on in a burst for their peak; a still scene
     // (the Plaza's moved townsfolk too) is one capture, taken at once: the

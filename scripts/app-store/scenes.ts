@@ -626,6 +626,12 @@ export const spire: Scene = {
       const w = window as any;
       // The player in every shot (the harness's climber is "tester").
       w.__spireArena.players.find((p: any) => p.id === "me").name = "Blaze";
+      // The App Store set: who climbs, and what they wear.
+      for (const [i, id] of (w.__climbers ?? []).entries()) {
+        const p = w.__spireArena.heroes()[i];
+        p.character = id;
+        p.championLooks = { [id]: { skin: w.__looks[id], stage: 3 } };
+      }
       // The App Store set: a fight under way, not its first seconds.
       if (w.__underWay) {
         w.__spireArena.boss().hp *= w.__underWay.bossHp;
