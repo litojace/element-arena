@@ -10,11 +10,11 @@ import givesLaUrl from "../story-gives-la.m4a";
 import givesTiUrl from "../story-gives-ti.m4a";
 
 export const STORY_KEEPER_SOUNDS = {
-  "story-gives-do": { url: givesDoUrl, gain: 0.12 },
-  "story-gives-re": { url: givesReUrl, gain: 0.129 },
+  "story-gives-do": { url: givesDoUrl, gain: 0.119 },
+  "story-gives-re": { url: givesReUrl, gain: 0.13 },
   "story-gives-mi": { url: givesMiUrl, gain: 0.13 },
   "story-gives-fa": { url: givesFaUrl, gain: 0.127 },
-  "story-gives-sol": { url: givesSolUrl, gain: 0.127 },
+  "story-gives-sol": { url: givesSolUrl, gain: 0.145 },
   "story-gives-la": { url: givesLaUrl, gain: 0.143 },
   "story-gives-ti": { url: givesTiUrl, gain: 0.145 },
 } satisfies Record<string, SoundFile>;

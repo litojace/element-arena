@@ -52,7 +52,7 @@ const held = (note: Held): CueSpec => ({
   recording: `story-held-${note}`,
   clear: HELD_MS,
   recipe: {
-    gain: fromDb(-3.2),
+    gain: fromDb(-4.7),
     layers: [
       heldLayer(note),
       ...(OCTAVES[note] ?? []).map(([times, of]) => heldLayer(note, times, of)),

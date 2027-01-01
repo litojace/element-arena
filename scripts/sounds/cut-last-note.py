@@ -89,6 +89,10 @@ for i, name in zip((0, 2, 4, 5, 7, 9, 11), KEEPERS):
     print(f"  gain: {GIVEN / heard(given / np.abs(given).max() * PEAK):.4f}")
 
 SEVEN_UNDER = 1.036  # the seven, under the eighth: as loud as they hung
+# They come in this fast (s), under the strike: the held seven leave as fast
+# (last-note.ts, HAND_OVER_SECONDS), since two of one steady note, laid over
+# each other for longer, cancel wherever the press falls wrong.
+SEVEN_IN = 0.08
 
 
 def still(names, seconds):
@@ -108,8 +112,8 @@ eighth = mix(
 save(
     "story-eighth-note",
     mix(
-        (fade(still([n for n in SEVEN if n not in (FA, TI)], LONG), 0.35, 3.6), 0.0, SEVEN_UNDER),
-        (fade(still([FA, TI], 1.4), 0.35, 1.0), 0.0, SEVEN_UNDER),
+        (fade(still([n for n in SEVEN if n not in (FA, TI)], LONG), SEVEN_IN, 3.6), 0.0, SEVEN_UNDER),
+        (fade(still([FA, TI], 1.4), SEVEN_IN, 1.0), 0.0, SEVEN_UNDER),
         (eighth, 0.0, 1.0),
     ),
     bitrate=LONG_RATE,

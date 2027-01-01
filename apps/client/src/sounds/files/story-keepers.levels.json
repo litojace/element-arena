@@ -1,13 +1,13 @@
 {
   "story-gives-do": {
-    "phone": -8.8,
-    "full": -11.7,
+    "phone": -8.7,
+    "full": -11.6,
     "recipePhone": -27.2,
     "recipeFull": -30.1
   },
   "story-gives-re": {
-    "phone": -9.4,
-    "full": -11.9,
+    "phone": -9.5,
+    "full": -12,
     "recipePhone": -27.4,
     "recipeFull": -29.7
   },
@@ -19,13 +19,13 @@
   },
   "story-gives-fa": {
     "phone": -9.3,
-    "full": -11.2,
+    "full": -11.1,
     "recipePhone": -27.5,
     "recipeFull": -29.3
   },
   "story-gives-sol": {
-    "phone": -9.3,
-    "full": -10.8,
+    "phone": -10.4,
+    "full": -12,
     "recipePhone": -27.5,
     "recipeFull": -28.9
   },
