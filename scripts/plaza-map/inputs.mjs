@@ -1,4 +1,4 @@
-// What the Plaza map's pictures are made from (docs/plaza-paint.md).
+// What the Plaza map's pictures are made from (docs/plaza-paint.md, "The map's own pictures").
 // map.spec.ts writes the files' hash beside the pictures
 // (plaza/painted/map-inputs.json), and tests/unit/plaza-painted.test.ts
 // compares it, so a new tree can't ship with a map

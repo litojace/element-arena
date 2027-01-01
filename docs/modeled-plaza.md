@@ -1,7 +1,8 @@
 # The Plaza, modeled in Blender
 
-The Plaza's ground and what stands on it are being remade as pictures modeled
-and lit in Blender, for 2.0. Only the pictures change: the map, what is solid,
+The Plaza's ground and what stands on it are pictures modeled and lit in
+Blender (owner, 31 Dec 2026, for 2.0: "Làm luôn cả hai", the Plaza and the
+fishing close-up). Only the pictures change: the map, what is solid,
 the taps and the walk lines are the game's own
 (`packages/shared/src/plaza.ts`), and the pictures are built from them.
 
@@ -19,11 +20,12 @@ npx tsx layout.mts $W                      # places and boxes, from the game
 python render_plaza.py $W lamp --scale 4 --samples 24
 python paint_plaza.py $W lamp              # the pen, the brush, the paper
 python cut.py $W $OUT sprites lamp         # into the box the game knows
-python render_plaza.py $W ground --window 590,2130,610,1600 --samples 12
-python paint_plaza.py $W ground
-python cut.py $W $OUT ground <the picture under it> ground [<more parts>]
-python render_fishing.py $W && python paint_fishing.py $W
+python make_ground.py $W $OUT              # the whole ground, in twelve tiles
 ```
+
+The fishing close-up: [fishing-scene.md](fishing-scene.md). How the game shows
+it all, and the small maps to make again after a change:
+[plaza-paint.md](plaza-paint.md).
 
 A sprite is asked for by its key in `plaza/painted/manifest.json`, and its
 picture keeps that key, box and anchor, so nothing else changes. `cut.py`
@@ -38,12 +40,12 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
   shows form.
 - **A thing stands on its foot line** (`plaza/standing.py`): its near side is
   on the line, and what would be underground is cut away.
-- **Shadows are neutral black at 0.28**, laid by `cut.py` under what stands
-  still. Nothing that moves has one in the picture.
+- **Shadows are neutral black at 0.28**, laid by `ground_cut.py` under what stands
+  still, from the game's own list (`stillShadows`). Nothing that moves has one in the picture.
 - **What lives stays live**: water, jets, bulbs, lamp light, flags, people,
   animals, the map on its board, every word.
 - **The ground is calmer than the champions**: no pen on it, few flowers, and
-  `calmed` in `cut.py` holds the joints between stones down.
+  `calmed` in `ground_cut.py` holds the joints between stones down.
 
 ## Greens
 
@@ -98,7 +100,7 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
 - **The screen's frame is empty** (`plaza/rig.py`): color, words, scanlines
   and the blinking lamps are live. So are the scoreboard's words and numbers
   (`plaza/screens.py`), the strips' words and the goals.
-- **Chalk goes on last** (`plaza/chalk.py`, from `cut.py`), on the finished
+- **Chalk goes on last** (`plaza/chalk.py`, from `ground_cut.py`), on the finished
   ground, so lines run crisp over blades. The turf's grain is eased there too:
   a ball and ten players have to be followed on it.
 - `plaza/boxes.py` places built things by where they are _seen_ (`drawn`,
@@ -124,4 +126,4 @@ and stage (the courts' measure): never lower than before. The pond has
 Before a part of the ground replaces today's, lay the two side by side and
 look for what players read there: lane numbers, the pads' arrows, the Photo
 Spot's dashed ring (`plaza/marks.py`), and every still thing's shade
-(`still_shades` in `cut.py`, the same list as `plaza-still-shadows.ts`).
+(`still_shades` in `ground_cut.py`, from the list in `plaza-still-shadows.ts`).
