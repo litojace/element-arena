@@ -8,12 +8,12 @@ game until the owner has seen the finale's sheet and said yes.
 Percent (foot) is up from the panel's bottom; across and rows are the
 picture's units, 3600 by 900. The eye line is row 432 (`scenery/roots-frame.ts` HALL).
 
-| Place                           | Folder in `scripts/comic-blender/` | What stands where                                                                                                                                                    | State   |
-| ------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| The hall, now and 100 years ago | `root_hall/`                       | Wall 34; Long Root 600–900/16, its tips to 1155/19, 1240/12, 1180/7.5; nest 2400–2760/9; watering can 2760–2930/15.5; slab 2870–3160/16.5; the light at x 50, up 29. | drafted |
-| The tunnel's end                | `root_tunnel/`                     | Two trunks, feet at 2023/640 and 2902/652; heap 1188/676; moss 2432/718 with a hollow at 2315 and 2531 for the two old Echoes.                                       | drafted |
-| The way out of the tunnel       | `root_ridge/`                      | Mouth round 1440, its foot row 760; the Long Root under everyone's feet.                                                                                             | drafted |
-| Fawnfare's hollow               | `root_hollow/`                     | Two roots, a bank of leaves behind, a heap in front (its own picture), and the one leaf that falls on it.                                                            | drafted |
+| Place                           | Folder in `scripts/comic-blender/` | What stands where                                                                                                                                                    | State |
+| ------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| The hall, now and 100 years ago | `root_hall/`                       | Wall 34; Long Root 600–900/16, its tips to 1155/19, 1240/12, 1180/7.5; nest 2400–2760/9; watering can 2760–2930/15.5; slab 2870–3160/16.5; the light at x 50, up 29. | ready |
+| The tunnel's end                | `root_tunnel/`                     | Two trunks, feet at 2023/640 and 2902/652; heap 1188/676; moss 2432/718 with a hollow at 2315 and 2531 for the two old Echoes.                                       | ready |
+| The way out of the tunnel       | `root_ridge/`                      | Mouth round 1440, its foot row 760; the Long Root under everyone's feet.                                                                                             | ready |
+| Fawnfare's hollow               | `root_hollow/`                     | Two roots, a bank of leaves behind, a heap in front (its own picture), and the one leaf that falls on it.                                                            | ready |
 
 ## What stays the painter's, and why
 
@@ -40,7 +40,9 @@ picture's units, 3600 by 900. The eye line is row 432 (`scenery/roots-frame.ts` 
 - **Far is cool, dim and soft**: the wall, its arches and the slabs overhead
   melt into a violet dark, and the warm light is on the floor where people
   stand, so the pale Echoes read before the wall. In the hollow the leaves keep
-  their color only in Fawnfare's glow.
+  their color only in Fawnfare's glow. The hall's haze is a step lighter and warmer
+  (`root_hall/air.py`), or the hall comes out darker than the drawn one: compare
+  the two pictures' mean and median light before a picture goes out.
 - **Built things are straight** (`wander=0`, `stone_arch(loose=0)`): the arches,
   the slabs, the planter, the Spire's foot. Roots, bark and earth wander.
 - **The light's own shadows are a picture apart** (`roots-shade`,
