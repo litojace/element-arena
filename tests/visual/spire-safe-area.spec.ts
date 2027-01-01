@@ -521,7 +521,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 20, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(`${BRIEFING} .bf-title`)).toHaveText(
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
         "Ascendant Crabalot",
       );
       await cardFits(page, s, BRIEFING, "#raid-instructions");
@@ -652,7 +652,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 30, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(`${BRIEFING} .bf-title`)).toHaveText(
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
         "Ascendant Inkpurr",
       );
       await cardFits(page, s, BRIEFING, "#raid-instructions");
@@ -782,7 +782,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 40, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(`${BRIEFING} .bf-title`)).toHaveText(
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
         "Ascendant Snoozaku",
       );
       await cardFits(page, s, BRIEFING, "#raid-instructions");
@@ -976,7 +976,7 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 50, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(`${BRIEFING} .bf-title`)).toHaveText(
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
         "Ascendant Prismell",
       );
       await cardFits(page, s, BRIEFING, "#raid-instructions");
@@ -1118,7 +1118,7 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 60, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(`${BRIEFING} .bf-title`)).toHaveText(
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
         "Ascendant Lumiwick",
       );
       await cardFits(page, s, BRIEFING, "#raid-instructions");
@@ -1280,7 +1280,7 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 70, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(`${BRIEFING} .bf-title`)).toHaveText(
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
         "Ascendant Storm Twins",
       );
       await cardFits(page, s, BRIEFING, "#raid-instructions");

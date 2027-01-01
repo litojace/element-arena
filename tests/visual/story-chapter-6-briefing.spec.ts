@@ -10,7 +10,8 @@ import { layoutProblems } from "./ui-measure";
  * Chapter 6's stages in their briefings on the smallest phone, in every
  * language: the first line ("Story · Chapter 6 · Stage 2 · Ember Rain")
  * stands on one row, an Encore's too, with the stage's own reason under it,
- * and the Keeper's says what wins it.
+ * and the Keeper's says what wins it. A briefing with a page of its own
+ * (briefing/page.ts) has the name as its title, under that line.
  */
 const STAGES = STORY_CHAPTERS.find((c) => c.id === "c6")!.stages;
 const FIRST_LINE = "#arena-overlay :is(.match-reveal > .eyebrow, .bf-kicker)";
@@ -37,9 +38,13 @@ for (const { id: lang } of LOCALES)
       await snap(page, info, `c6-briefing-${stage.id}-${lang}`);
       const name = words[`story.name.${stage.id}`]!;
       const line = page.locator(FIRST_LINE);
-      await expect(line).toHaveText(new RegExp(` · ${name}$`));
+      const title = page.locator("#arena-overlay .bf-head .bf-title");
+      const titled = (await title.count()) > 0;
+      if (titled) await expect(title).toHaveText(name);
+      const ending = titled ? "" : ` · ${name}`;
+      await expect(line).toHaveText(new RegExp(`\\S${ending}$`));
       const rows = await line.evaluate(
-        (e, [name, encore]) => {
+        (e, [ending, encore]) => {
           const count = () => {
             const range = document.createRange();
             range.selectNodeContents(e);
@@ -48,15 +53,15 @@ for (const { id: lang } of LOCALES)
           };
           const said = e.textContent!;
           const plain = count();
-          const label = said.slice(0, -` · ${name}`.length);
+          const label = said.slice(0, said.length - ending!.length);
           // The stage's own label ends the line before its name.
           const at = label.lastIndexOf(" · ") + 3;
-          e.textContent = `${label.slice(0, at)}${encore!.replace("{stage}", label.slice(at))} · ${name}`;
+          e.textContent = `${label.slice(0, at)}${encore!.replace("{stage}", label.slice(at))}${ending}`;
           const longer = count();
           e.textContent = said;
           return { plain, encore: longer };
         },
-        [name, words["story.stage.encore"]!],
+        [ending, words["story.stage.encore"]!],
       );
       expect(rows, `${stage.id}: ${name}`).toEqual({ plain: 1, encore: 1 });
       if (stage.kind === "keeper")

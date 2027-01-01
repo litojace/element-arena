@@ -634,7 +634,9 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
       w.__push();
     });
     const brief = page.locator(BRIEFING);
-    await expect(brief.locator(".bf-title")).toHaveText("Ascendant Cragmuff");
+    await expect(brief.locator(".bf-head .bf-title")).toHaveText(
+      "Ascendant Cragmuff",
+    );
     await expect(brief.locator(".spire-new-attacks li")).toHaveCount(3);
     await expect(brief.locator(".spire-new-attacks")).toContainText(
       "Avalanche Charge",
@@ -912,7 +914,9 @@ for (const size of ZONE2_SIZES)
         w.__push();
       });
       const brief = page.locator(BRIEFING);
-      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Crabalot");
+      await expect(brief.locator(".bf-head .bf-title")).toHaveText(
+        "Ascendant Crabalot",
+      );
       await expect(brief.locator(".spire-new-attacks li")).toHaveCount(2);
       await expect(brief.locator(".spire-new-attacks")).toContainText(
         "Breaker Wall",
@@ -1138,7 +1142,9 @@ for (const size of ZONE3_SIZES)
         w.__push();
       });
       const brief = page.locator(BRIEFING);
-      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Inkpurr");
+      await expect(brief.locator(".bf-head .bf-title")).toHaveText(
+        "Ascendant Inkpurr",
+      );
       const moves = brief.locator(".spire-new-attacks li");
       await expect(moves).toHaveCount(2);
       await expect(moves.nth(0)).toContainText("Nightfall");
@@ -1364,7 +1370,9 @@ for (const size of ZONE4_SIZES)
         w.__push();
       });
       const brief = page.locator(BRIEFING);
-      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Snoozaku");
+      await expect(brief.locator(".bf-head .bf-title")).toHaveText(
+        "Ascendant Snoozaku",
+      );
       const moves = brief.locator(".spire-new-attacks li");
       await expect(moves).toHaveCount(2);
       await expect(moves.nth(0)).toContainText("Twin Dream");
@@ -1623,7 +1631,9 @@ for (const size of ZONE5_SIZES)
         w.__push();
       });
       const brief = page.locator(BRIEFING);
-      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Prismell");
+      await expect(brief.locator(".bf-head .bf-title")).toHaveText(
+        "Ascendant Prismell",
+      );
       const moves = brief.locator(".spire-new-attacks li");
       await expect(moves).toHaveCount(2);
       await expect(moves.nth(0)).toContainText("Eclipse");
@@ -1879,7 +1889,9 @@ for (const size of ZONE5_SIZES)
         w.__push();
       });
       const brief = page.locator(BRIEFING);
-      await expect(brief.locator(".bf-title")).toHaveText("Ascendant Lumiwick");
+      await expect(brief.locator(".bf-head .bf-title")).toHaveText(
+        "Ascendant Lumiwick",
+      );
       await expect(brief).toContainText("Lumiwick, evolved");
       await expect(brief).toContainText("Lumiwick's raid, step by step");
       await expect(page.locator("#raid-instructions")).toBeInViewport();
@@ -2195,7 +2207,7 @@ for (const size of ZONE5_SIZES)
         w.__push();
       });
       const brief = page.locator(BRIEFING);
-      await expect(brief.locator(".bf-title")).toHaveText(
+      await expect(brief.locator(".bf-head .bf-title")).toHaveText(
         "Ascendant Storm Twins",
       );
       await expect(brief).toContainText("Fizz and Crackle, evolved");
