@@ -21,7 +21,9 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "스토리",
-  "story.comic.skip": "건너뛰기",
+  "story.comic.skip": "꾹 눌러 건너뛰기",
+  "story.comic.holdOn": "조금만 더 꾹 눌러요!",
+  "story.comic.skipKey": "Esc 키로 바로 건너뛰기",
   "story.comic.auto": "자동",
   "story.comic.back": "이전",
   "story.comic.next": "다음",
