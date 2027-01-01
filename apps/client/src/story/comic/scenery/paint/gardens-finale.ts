@@ -4,8 +4,8 @@
  *
  * - `gardens-eight-arms` (panel 13): Shadopus's eight arms, a lit lantern
  *   on each, to stand behind the champion;
- * - `gardens-dusk` (panel 15): the bank of dusk clouds to the north;
- *   `gardens-yawn`: the lilac air that rolls out of it.
+ * - `gardens-yawn` (panel 15): the lilac air that rolls out of the bank of
+ *   cloud to the north (`gardens-dusk`, scripts/comic-blender/gardens_north).
  */
 import { creaturePalette } from "../../../../creature-palette";
 import {
@@ -16,12 +16,10 @@ import {
   hex,
   ink,
   mix,
-  rng,
   texture,
   valueNoise,
   type Ctx,
 } from "./brush";
-import { CUPS } from "./gardens-cup";
 import { paperLantern } from "./gardens-lanterns";
 import { GARDEN } from "./gardens-palette";
 import { DEN_SCALE, type ScenePicture } from "./scene-picture";
@@ -130,74 +128,7 @@ function eightArms(c: Ctx) {
   });
 }
 
-// ── dusk from the north ──
-const DUSK_BOX = { w: 2700, h: 420 };
-
-/** A heap of cloud: round billows, each lit on top, in rows to the front. */
-interface Billow {
-  x: number;
-  y: number;
-  r: number;
-}
-
-/** One row of the bank: big billows in its middle, small ones on them. */
-function billowRow(seed: number, foot: number, size: number): Billow[] {
-  const r = rng(seed);
-  const out: Billow[] = [];
-  for (let x = 40; x < DUSK_BOX.w - 40; x += size * (0.5 + r() * 0.5)) {
-    const heap = Math.max(0.16, 1 - Math.abs(x / DUSK_BOX.w - 0.5) * 1.9);
-    const big = size * (0.55 + r() * 0.5) * (0.45 + heap * 0.65);
-    const y = foot - heap * size * 0.5;
-    out.push({ x, y, r: big });
-    for (let k = 0; k < 4; k++) {
-      const a = -Math.PI * (0.12 + r() * 0.76);
-      out.push({
-        x: x + Math.cos(a) * big * 0.8,
-        y: y + Math.sin(a) * big * 0.75,
-        r: big * (0.28 + r() * 0.26),
-      });
-    }
-  }
-  return out;
-}
-
-/**
- * Height of the billows over a spot, 0 where there is only sky. They melt
- * into each other where they meet (a fourth-power sum, no crease).
- */
-function heightOf(row: readonly Billow[], x: number, y: number) {
-  let sum = 0;
-  for (const b of row) {
-    const d = ((x - b.x) ** 2 + (y - b.y) ** 2) / (b.r * b.r);
-    if (d < 1) sum += ((1 - d) * b.r) ** 4;
-  }
-  return sum ** 0.25;
-}
-
-function dusk(c: Ctx) {
-  const rows = [
-    { row: billowRow(3, 236, 138), low: "#43357c", lit: "#8b74c6" },
-    { row: billowRow(8, 285, 118), low: "#54418f", lit: "#ab8fdc" },
-    { row: billowRow(14, 345, 84), low: "#6a53a6", lit: "#d3b6f2" },
-  ];
-  for (const { row, low, lit } of rows) {
-    const [deep, pale] = [hex(low), hex(lit)];
-    texture(c, 0, 0, DUSK_BOX.w, DUSK_BOX.h, 3, (px, py) => {
-      // The edges wander, so it is vapour and not balls.
-      const x = px + (fbm(px / 34, py / 34, 21, 3) - 0.5) * 34,
-        y = py + (fbm(px / 34, py / 34, 22, 3) - 0.5) * 30;
-      const h = heightOf(row, x, y);
-      if (!h) return [0, 0, 0, 0];
-      // The moon stands high to one side of the bank.
-      const toMoon = h - heightOf(row, x - 7, y - 10);
-      const light = clamp01(0.3 + toMoon * 0.042);
-      const below = clamp01((DUSK_BOX.h - py) / 150),
-        ends = clamp01(Math.min(px, DUSK_BOX.w - px) / 260);
-      return [...mix(deep, pale, light), clamp01(h / 34) * below * ends * 255];
-    });
-  }
-}
-
+// ── the yawn from the north ──
 /** Snoozaku's lilac (its raid's). */
 const LILAC = hex("#c9a3ff");
 const YAWN = { w: 1500, h: 760 };
@@ -217,14 +148,7 @@ function yawn(c: Ctx) {
   });
 }
 
-const big = (
-  box: { w: number; h: number },
-  paint: ScenePicture["paint"],
-): ScenePicture => ({ ...box, scale: DEN_SCALE, paint });
-
 export const FINALE: Record<string, ScenePicture> = {
   "gardens-eight-arms": { ...ARMS, paint: eightArms },
-  ...CUPS,
-  "gardens-dusk": big(DUSK_BOX, dusk),
-  "gardens-yawn": big(YAWN, yawn),
+  "gardens-yawn": { ...YAWN, scale: DEN_SCALE, paint: yawn },
 };

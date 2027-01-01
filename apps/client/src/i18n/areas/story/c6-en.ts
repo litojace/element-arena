@@ -51,7 +51,7 @@ export const storyC6 = {
   "story.ch6.previously":
     "Last time: the wrong note hid from Prismell's light. Who saw where it went?",
   "story.ch6.before.yourFace":
-    "Also, you met an Echo with your face. It popped. It's fine.",
+    "Also, an Echo with your face came to listen. Then it was gone.",
   "story.ch6.before.askIt":
     "Prismell said to ask the one who sees everything from up there.",
   // The opening: why you came, who it is, and what is in the way.
@@ -137,7 +137,7 @@ export const storyC6 = {
     "This one's years old. Somebody never let me send it up.",
   "story.ch6.wall.notTelling": "I know whose it is. I'm not telling.",
   // After T4: the first hearth, the first bowl, and the way up.
-  "story.ch6.square.tailCarry": "Tail-carry. That's iconic.",
+  "story.ch6.square.tailCarry": "Tail-carry. One for the books.",
   "story.ch6.square.firstBowl": "Hot soup! First bowl goes to the tail.",
   "story.ch6.square.eightToGo":
     "One hearth down, eight to go! I'll take it from here!",
@@ -209,7 +209,7 @@ export const storyC6 = {
   "story.ch6.terrace.cameToAsk": "We came to ask something.",
   "story.ch6.terrace.isThereSoup": "…Is there soup?",
   "story.ch6.terrace.whereItHides":
-    "I know what you're hunting. I saw where it hides.",
+    "I know what you really came for. I saw where it hides.",
   "story.ch6.terrace.snuffIt": "I'm not telling you. You'll snuff it.",
   "story.ch6.terrace.makeYou": "Then we'll make you.",
   "story.ch6.terrace.hideInTheSky":

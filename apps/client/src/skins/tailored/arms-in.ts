@@ -1,3 +1,4 @@
+import { sewnBeside } from "./armhole";
 import {
   armIn,
   type ArmRest,
@@ -56,19 +57,20 @@ export function armsIn(
         }),
     };
   }
+  const shown = isRaised && "raised" in poses;
   const raised = (way: 1 | -1) =>
     raisedArm([100 + way * (front[0] - 100), front[1]], 0, way, reach, size);
   const right: PlacedArm = {
       part: "armR",
       name: "r",
       arm: hold ?? (isRaised ? raised(1) : armIn(poses, dir)),
-      sewn: "under",
+      sewn: sewnBeside(dir, shown && !hold),
     },
     left: PlacedArm = {
       part: "armL",
       name: "l",
       arm: isRaised ? raised(-1) : armIn(poses, dir, true),
-      sewn: "under",
+      sewn: sewnBeside(dir, shown),
     };
   // From behind, the paw that holds is on the other side of the picture.
   return dir === "up" || hold

@@ -41,11 +41,11 @@ def puffs(seed, wide, many, flat):
         yield u * wide * 0.46, q * 0.7 + up * body * 0.27 * flat * wide, q
 
 
-def swelling(heap, side, seed):
+def swelling(heap, side, seed, pixels=SIDE):
     """How far it swells toward us at each point of its map, and below nothing
     outside it, so that the fog ends there; its foot is cut nearly level."""
-    at = (np.arange(SIDE, dtype=np.float32) + 0.5) / SIDE * side
-    out = np.full((SIDE, SIDE), -side, np.float32)
+    at = (np.arange(pixels, dtype=np.float32) + 0.5) / pixels * side
+    out = np.full((pixels, pixels), -side, np.float32)
     for x, up, q in heap:
         d = np.hypot(at[None] - side / 2 - x, at[:, None] - side * FOOT - up)
         out = np.maximum(out, np.where(d < q, np.sqrt(np.maximum(q * q - d * d, 0)), q - d))
@@ -64,9 +64,10 @@ def cloud(i, x, row, wide, many, flat):
     o.rotation_euler = (math.pi / 2, 0, 0)
 
 
-def land():
-    """The dim land far below: no sky shines on them from there."""
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(18, AWAY, -9))
+def land(height=-9):
+    """The dim land far below: no sky shines on them from there. It lies at
+    `height`, under every cloud's foot, or it shades what sinks into it."""
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(18, AWAY, height))
     o = bpy.context.object
     o.visible_camera = False
     stuff = bpy.data.materials.new("land")

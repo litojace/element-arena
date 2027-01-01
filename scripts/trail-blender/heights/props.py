@@ -243,8 +243,9 @@ def pond(seed):
 
 
 # ---- the star garden
-def observatory(seed):
-    """A round tower of pale stone, a gilded dome, its telescope out."""
+def observatory(seed, way=(-0.52, -0.30, 0.80), out=0.30):
+    """A round tower of pale stone, a gilded dome, its telescope out: which
+    `way` it looks, and how far `out` of the dome its thin part comes."""
     s = Shape("observatory", seed)
     r = 0.44
     s.use(marble(1)).lathe([(r + 0.07, -0.05), (r + 0.07, 0.04), (r + 0.02, 0.055)], 44)
@@ -266,15 +267,14 @@ def observatory(seed):
         s.tube([(dome(t, 1.004)[0] * math.cos(a), dome(t, 1.004)[0] * math.sin(a), dome(t, 1.004)[1]) for t in [m * 1.5 / 8 for m in range(9)]], 0.0085, 5)
     s.ball((0, 0, 1.19), 0.035, n=2)
     # the slit, and the telescope through it
-    way = (-0.52, -0.30, 0.80)
     at = lambda q: (-0.13 + way[0] * q, -0.16 + way[1] * q, 0.96 + way[2] * q)
     s.use(hue("#2c2252", worn=0)).ball((-0.17, -0.20, 0.99), 0.145, (0.9, 0.8, 1.15), 3)
-    s.use(marble(0)).tube([at(0.0), at(0.30)], 0.072, 18)
-    s.tube([at(0.28), at(0.42)], 0.088, 18)
+    s.use(marble(0)).tube([at(0.0), at(out)], 0.072, 18)
+    s.tube([at(out - 0.02), at(out + 0.12)], 0.088, 18)
     s.use(gold())
-    for q in (0.10, 0.29, 0.415):
+    for q in (0.10, out - 0.01, out + 0.115):
         s.tube([at(q - 0.012), at(q + 0.012)], 0.097 if q > 0.2 else 0.080, 18)
-    s.use(hue("#a8c4ff", rough=0.05, glow=0.2, worn=0)).tube([at(0.42), at(0.431)], 0.074, 18)
+    s.use(hue("#a8c4ff", rough=0.05, glow=0.2, worn=0)).tube([at(out + 0.12), at(out + 0.131)], 0.074, 18)
     return s.mesh()
 
 

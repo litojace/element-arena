@@ -35,8 +35,8 @@ describe("pure work over frames", () => {
         "paintJobStages",
       ]),
     );
-    expect(generators(source.get(`${SRC}/courts/bamboo-dojo.ts`)!)).toEqual(
-      expect.arrayContaining(["prepareFloor", "preparePlanks"]),
+    expect(generators(source.get(`${SRC}/courts/kit.ts`)!)).toContain(
+      "texelStages",
     );
   });
 
