@@ -62,9 +62,8 @@ one, plus the same circle 21 px lower.
 
 In these places no ring that marks the place is drawn wider than what is safe any
 more (an edge "R" is a thin line on the circle itself, half of its 2 to 4 px to
-each side). Lumiwick's two countdowns are clocks, not edges, and still run
-outside their gold ring: to R + 20.5 at a Snuffing Gale's flame and R + 16.5 at
-Bound Wicks, shrinking as the time runs out. In the flood itself the gold
+each side). Lumiwick's two countdowns run inside the ring too, to R - 5.5: round
+the outside, a nearly full one could pass for the edge. In the flood itself the gold
 ring gives way to surf breaking at R + 10, whose loose foam runs on to about
 R + 19: that is the water's edge, not a mark to stand on.
 

@@ -28,7 +28,10 @@ import {
 } from "../../apps/client/src/raid-lagoon-pieces";
 import { ringPieces } from "../../apps/client/src/raid-ring-pieces";
 import { drawPolarity } from "../../apps/client/src/boss-skills/storm-twins/polarity";
-import { ascendantLumiwickCue } from "../../apps/client/src/ascendant-lumiwick-art";
+import {
+  ascendantLumiwickCue,
+  drawAscendantLumiwickWarning,
+} from "../../apps/client/src/ascendant-lumiwick-art";
 import {
   SAFE_RING,
   standsIn,
@@ -416,6 +419,60 @@ describe("a ring drawn round a safe place holds as far as its line", () => {
       expect(inside).not.toBe(cue(w, edge + reach + 1));
     }
   });
+  it.each([
+    ["Snuffing Gale", "snuff-gale", SAFE_RING.heldFlame],
+    ["Bound Wicks", "bound-wicks", SAFE_RING.boundWick],
+  ])(
+    "no line of %s round a brazier runs outside its ring, its countdown inside the lighting arc",
+    (_name, kind, reach) => {
+      const R = EMBERWING.brazierRadius,
+        at = { x: 800, y: 450 },
+        /** The Backdraft's own circle: it hurts, so it is no safe ring. */
+        backdraft = 200,
+        /** The dark line under a gold one is its outline, not the ring. */
+        outline = 0x140806,
+        rounds: { edge: number; countdown: boolean }[] = [];
+      let pen = { width: 0, color: 0 };
+      const round = (x: number, y: number, r: number, from?: number) => {
+        if (x === at.x && y === at.y && r < backdraft && pen.color !== outline)
+          rounds.push({
+            edge: r + pen.width / 2,
+            countdown: from === -Math.PI / 2,
+          });
+      };
+      const marks = {
+        lineStyle: (width: number, color: number) =>
+          void (pen = { width, color }),
+        strokeCircle: round,
+        arc: round,
+      } as Record<string, (...at: never[]) => void>;
+      const g: object = new Proxy(marks, {
+        get:
+          (own, name) =>
+          (...args: never[]) => (own[String(name)]?.(...args), g),
+      });
+      const w = {
+        ...{ kind, x: 800, y: 200, tx: 800, ty: 700, startedAt: 0, at: 3 },
+        ...{ radius: kind === "bound-wicks" ? backdraft : 58 },
+        ...{ brazier: 0, braziers: [0] },
+      } as unknown as RaidWarning;
+      const state = {
+        time: 1,
+        players: [{ id: "p1", hp: 100, ...at }],
+        raid: {
+          ...{ boss: "emberwing", variant: "ascendant" },
+          braziers: [{ ...at, litUntil: 0, progress: 0 }],
+          warnings: [w],
+        },
+      } as unknown as Snapshot;
+      drawAscendantLumiwickWarning(g as never, state, w);
+      expect(Math.max(...rounds.map((r) => r.edge))).toBe(R + reach);
+      const clocks = rounds.filter((r) => r.countdown);
+      expect(clocks).toHaveLength(1);
+      // The arc of a brazier being lit is drawn on R, 9 px wide with its seat.
+      expect(clocks[0].edge).toBeLessThan(R - 4.5);
+    },
+  );
   it("the gold ring in High Tide ends where the island stops holding", () => {
     const widest = (R: number) => {
       const piece = lagoonPieces(R).find((p) => p.name === lagoonName.gold(R))!;
