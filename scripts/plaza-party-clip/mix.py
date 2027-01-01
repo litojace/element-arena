@@ -39,8 +39,9 @@ NOTE_GAIN = (
 DOWN = number("audio.ts", r"held \? ([\d.]+) : MUSIC_BACK")
 BACK = number("audio.ts", r"MUSIC_BACK[^}]*notes: ([\d.]+)")
 # One loudness for the whole film, so a phone's speaker carries it: what is
-# loud beside what stays as in the game, and no peak passes -1 dB.
-LOUDER = 3.5
+# loud beside what stays as in the game. No peak may pass LOUDEST (-1 dB).
+LOUDER = 3.2
+LOUDEST = 10 ** (-1 / 20)
 
 PLAN = json.load(open("scripts/plaza-party-clip/scenes.json"))
 SCENES = [(s["from"], s["hear"]) for s in PLAN["scenes"]]
@@ -98,7 +99,10 @@ def main(folder, to):
             np.clip((b - t) / 0.15 + 0.5, 0, 1) if b < seconds else 1
         )
     mix *= LOUDER
-    print("peak", round(float(np.abs(mix).max()), 3))
+    peak = float(np.abs(mix).max())
+    print(f"peak {20 * np.log10(peak):.1f} dB")
+    if peak > LOUDEST:
+        raise SystemExit(f"mix.py: the peak passes -1 dB at LOUDER = {LOUDER}: lower it")
     pcm = (np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes()
     open(f"{folder}/heard.pcm", "wb").write(pcm)
 
