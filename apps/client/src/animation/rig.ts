@@ -51,6 +51,7 @@ import {
 } from "./on-ground";
 import { TailCharge } from "./tail-charge";
 import { tailShade } from "./tail-shade";
+import { tailTurn } from "./tail-act";
 import { tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
@@ -1183,7 +1184,12 @@ export class FighterRig {
     head.rotation = reduced ? 0 : idle * 0.025;
     ears.rotation = reduced ? 0 : Math.sin(now / 250) * 0.04;
     this.beat ??= tailBeat(this.character, x);
-    tail.rotation = reduced ? 0 : tailSway(now, this.beat);
+    tail.rotation =
+      pose.tailHeld !== undefined
+        ? tailTurn(this.character, dir, 0, pose.tailHeld)
+        : reduced
+          ? 0
+          : tailSway(now, this.beat);
     wings.setScale(0.5 + (reduced ? 0 : Math.sin(now / 360) * 0.025), 0.5);
     const rigidHeadwear =
       this.character === "voltkit" ||

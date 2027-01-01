@@ -6,7 +6,8 @@
  */
 import type { ActingSheet } from "./sheet";
 
-const UPSIDE_DOWN = { still: "It hangs head down from Coilemur's tail." };
+/** On its head, by Coilemur's tail, which has it by its own. */
+const UPSIDE_DOWN = [["open", "upended"]] as const;
 
 export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch7.opening": {

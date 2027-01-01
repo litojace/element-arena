@@ -220,6 +220,7 @@ export const CHAPTER_4_OPENING: Comic = {
               mirrored: true,
               noShadow: "in the air",
               fall: { at: 1150, ms: 450 },
+              rocks: { at: 1600, by: 3, every: 900, times: 3 },
               on: "you",
               spot: { x: 46.5, bottom: 32, height: 44 },
             },

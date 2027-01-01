@@ -244,6 +244,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             turned: 180,
             begins: { x: -34 },
             legs: [{ at: 100, ms: 1200, to: { x: 0 } }],
+            rocks: { at: 1250, by: 5, every: 800, times: 3 },
             has: ORDER_ON_CHEST,
             spot: { x: 38, bottom: ROW.wreck, height: 34 },
           },
