@@ -71,7 +71,7 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
   /** The body, the waterline at y = 0: tail, belly, breast, folded wing. */
   const body = (kind: Kind) =>
     memo(`duck-body4:${kind}`, () =>
-      bake(52, 36, 28, 22, (g) => {
+      bake(44, 29, 26, 19, (g) => {
         const C = KINDS[kind],
           drake = kind === "drake";
         // The tail: a fan of pointed feathers, and the drake's black curl.
@@ -567,16 +567,19 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
     soft(g, 1, 3.4, 17 - tip * 5, 3.6, dk(KINDS[kind].body, 0.45), 0.4);
     const bob = Math.sin(t * 2.2) * 0.7,
       // Where it meets the water, and how wide: tipped, further forward.
-      mid = tip * 3.4,
-      half = 16 - tip * 2.6;
+      // While its head goes under, as far as the head.
+      back = tip * 6 - 16,
+      front = 16 + tip * 0.8 + swell(tip, 0.05, 0.95, 0.4) * 16,
+      mid = (back + front) / 2,
+      half = (front - back) / 2;
     g.save();
     // Only what is above the water; its edge there is a shallow curve.
     g.beginPath();
     g.moveTo(-60, -60);
     g.lineTo(60, -60);
     g.lineTo(60, 0.6);
-    g.lineTo(mid + half, 0.6);
-    g.quadraticCurveTo(mid, 4.4, mid - half, 0.6);
+    g.lineTo(front, 0.6);
+    g.quadraticCurveTo(mid, 4.4, back, 0.6);
     g.lineTo(-60, 0.6);
     g.closePath();
     g.clip();
@@ -615,8 +618,8 @@ export function makeDuck(K: AnimalKit, B: Brushes) {
     g.strokeStyle = "rgba(255,255,255,.5)";
     g.lineWidth = 0.7;
     g.beginPath();
-    g.moveTo(mid - half, 0.8);
-    g.quadraticCurveTo(mid, 4.8, mid + half, 0.8);
+    g.moveTo(back, 0.8);
+    g.quadraticCurveTo(mid, 4.8, front, 0.8);
     g.stroke();
     g.strokeStyle = "rgba(255,255,255,.22)";
     g.beginPath();

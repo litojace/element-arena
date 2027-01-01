@@ -108,7 +108,7 @@ export function dragonflies() {
         face = d.tx >= d.x ? 1 : -1;
       GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
       // Eyes, a ringed body and four veined wings (gfx-animals.ts).
-      GFX.dragonfly(g, time, hx, hy, face, d.c);
+      GFX.dragonfly(g, time, hx, hy, face, d.c, d);
     }
   };
   return Object.assign(draw, { flies });
@@ -130,12 +130,12 @@ export function drawTreeButterflies(
   time: number,
   seen: SeenBox,
 ) {
-  TREE_BUTTERFLIES.forEach(({ c, ph }, i) => {
+  TREE_BUTTERFLIES.forEach((b, i) => {
     // Each by a tree of its own.
     const t = trees[Math.floor((i * trees.length) / TREE_BUTTERFLIES.length)],
       x = t.x + Math.sin(time * 0.8 + i) * 60,
       y = t.y - 8 + Math.sin(time * 1.3 + i * 2) * 14;
     if (inSeen(seen, x, y, REACH.butterfly))
-      GFX.butterfly(g, time + ph, x, y, c, TREE_BUTTERFLY);
+      GFX.butterfly(g, time + b.ph, x, y, b.c, TREE_BUTTERFLY, b);
   });
 }

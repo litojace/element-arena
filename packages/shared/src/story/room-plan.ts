@@ -311,6 +311,12 @@ export interface StorySnapshot {
   encore: boolean;
   /** Played without ultimates (chapter 1's T2). */
   noUltimate?: true;
+  /**
+   * Who its row's foes are, in the row's order, while a Spire room's
+   * briefing shows: the server picks the faces of role-only foes. Older
+   * servers don't say.
+   */
+  foes?: CharacterId[];
   /** The Octave's note and step, while its room plays it (floor/octave/). */
   octave?: OctaveSnapshot;
   /** First Tussle's step, while its room plays it (floor/first-tussle.ts). */
@@ -327,3 +333,9 @@ export const storySnapshot = (plan: StoryRoomPlan): StorySnapshot => ({
   encore: plan.encore,
   ...(plan.noUltimate ? { noUltimate: true as const } : {}),
 });
+
+/** Its `foes`, for a room whose briefing has nobody on the court yet. */
+export const storyFoes = (plan: StoryRoomPlan): Pick<StorySnapshot, "foes"> =>
+  plan.room === "spire" && plan.foes.length
+    ? { foes: plan.foes.map((foe) => foe.champion) }
+    : {};

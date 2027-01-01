@@ -8,7 +8,7 @@ import type { AnyMood } from "../../../creature-design";
 import { LOTL_SCALE, type LotlPose } from "../../../boss-tidelotl";
 import { paintTidelotl, readyAtlas } from "../../../boss-tidelotl-rig";
 import { ANGLE } from "../comic-actors";
-import type { ComicRig, RigMaker } from "./guest";
+import { shutToTurn, type ComicRig, type RigMaker } from "./guest";
 import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
@@ -78,6 +78,8 @@ export const TIDELOTL_FACES: Record<AnyMood, Pose> = {
   ashamed: { expr: "closed", mouth: "frown", ...HUNG },
   listening: { expr: "idle", mouth: "smirk" },
   determined: { expr: "glare", mouth: "frown" },
+  proud: { expr: "smug", mouth: "smile" },
+  keen: { expr: "glare", mouth: "smirk" },
 };
 
 const heldPose = (held: AnimationState): Pose =>
@@ -136,7 +138,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
       since = 0;
     const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood, ownShade }, x, y, now, scale, alpha) {
+      render({ order, held, mood, ownShade, lids }, x, y, now, scale, alpha) {
         if (held !== now0) {
           before = now0 && heldPose(now0);
           now0 = held;
@@ -174,6 +176,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
               ...between(before ?? heldPose(held), heldPose(held), t),
               ...tidelotlBody(doing.move, doing.k),
               ...TIDELOTL_FACES[mood ?? "normal"],
+              ...(shutToTurn({ lids }) && { expr: "closed" as const }),
               pearl: light,
             },
             now / 1000,

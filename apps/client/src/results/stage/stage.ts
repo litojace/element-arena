@@ -6,21 +6,15 @@
  * it paints with the arenas' own painters.
  */
 import type { Snapshot } from "@arena/shared";
-import { lowGraphics } from "../../graphics-quality";
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
-import { viewportSize } from "../../viewport-size";
 import type { Cast, CastMember } from "../end/view";
 import { StageActor } from "./actor";
 import { BossPictures } from "./boss-pictures";
-import { groundPicture } from "./ground";
+import { groundSize } from "./ground";
+import { groundFor } from "./lent-ground";
 import { softGround } from "./soft-ground";
 import type { StagePlan } from "../screen/stage-plan";
-
-/** Canvas pixels per CSS px for the ground: soft paint gains nothing past 2. */
-const MOST_DENSITY = 2;
-const groundDensity = () =>
-  lowGraphics() ? 1 : Math.min(MOST_DENSITY, devicePixelRatio || 1);
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 /** The order the podium's steps stand in, left to right. */
@@ -76,14 +70,11 @@ export class ResultsStage {
     void this.run();
   }
   private syncGround(plan: StagePlan, s: Snapshot) {
-    const size = {
-        ...viewportSize(),
-        density: groundDensity(),
-      },
+    const size = groundSize(),
       key = JSON.stringify([plan.ground, size]);
     if (key === this.groundKey) return;
     this.groundKey = key;
-    const { canvas, steps } = groundPicture(s, size),
+    const { canvas, steps } = groundFor({ name: plan.ground, size }, s),
       soft = softGround(canvas),
       before = this.grounds;
     this.grounds = [canvas, soft.canvas];

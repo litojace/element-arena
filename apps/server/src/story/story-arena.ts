@@ -14,7 +14,10 @@
  * - after each tick the run counts what happened (story-run.ts).
  */
 import { STORY_ALLY } from "../../../../packages/shared/src/story/allies.js";
-import { storySnapshot } from "../../../../packages/shared/src/story/room-plan.js";
+import {
+  storyFoes,
+  storySnapshot,
+} from "../../../../packages/shared/src/story/room-plan.js";
 import { STORY_CAPTAIN } from "../../../../packages/shared/src/story/captain.js";
 import { SPIRE_PARTY } from "../../../../packages/shared/src/spire.js";
 import {
@@ -54,7 +57,11 @@ export function storyRoom<TBase extends ArenaClass>(Base: TBase) {
       const s = super.snapshot(remaining);
       if (!this.story) return s;
       const { plan } = this.story.start;
-      s.story = { ...storySnapshot(plan), ...this.story.view?.() };
+      s.story = {
+        ...storySnapshot(plan),
+        ...(s.phase === "briefing" ? storyFoes(plan) : {}),
+        ...this.story.view?.(),
+      };
       if (plan.rounds) s.introRounds = plan.rounds;
       return s;
     }
