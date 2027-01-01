@@ -28,6 +28,8 @@ import coverOf1 from "./painted/spire-zone-1-cover.json";
 import nearOf1 from "./painted/spire-zone-1-near.json";
 import coverOf2 from "./painted/spire-zone-2-cover.json";
 import nearOf2 from "./painted/spire-zone-2-near.json";
+import coverOf4 from "./painted/spire-zone-4-cover.json";
+import nearOf4 from "./painted/spire-zone-4-near.json";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -106,6 +108,39 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
         [58, 84, 150],
       ],
       stars: [],
+    },
+  },
+  4: {
+    name: spireModelId(4),
+    cover: coverOf4,
+    near: nearOf4,
+    plain: {
+      ground: "#9ca0b0",
+      wall: "#b9a9d6",
+      cover: "#e6dcec",
+      coverEdge: "#5b4f86",
+    },
+    glow: { x: 52, y: 415 },
+    // A pink dusk that turns to a night of stars (floor 39 is the Stair of Stars).
+    sky: {
+      lights: [
+        [226, 200, 240],
+        [62, 60, 122],
+      ],
+      stars: [
+        { x: -58, y: 200 },
+        { x: 1707, y: 313 },
+        { x: 300, y: -103 },
+        { x: -77, y: 500 },
+        { x: 1655, y: 480 },
+        { x: 92, y: -243 },
+        { x: -247, y: 496 },
+        { x: 1807, y: 460 },
+        { x: 1176, y: -256 },
+        { x: 640, y: -279 },
+        { x: 1547, y: -240 },
+        { x: 873, y: -277 },
+      ],
     },
   },
 };
