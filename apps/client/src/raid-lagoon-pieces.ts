@@ -807,7 +807,8 @@ function drawFlood(c: Ctx) {
   c.beginPath();
   c.roundRect(0, 0, w, h, 40);
   c.clip();
-  c.fillStyle = "rgba(64,190,222,0.3)";
+  // Deep enough to read as the sea on sand, which turns a pale blue olive.
+  c.fillStyle = "rgba(24,136,166,0.58)";
   c.fillRect(0, 0, w, h);
   c.fillStyle = rad(c, w / 2, h / 2, 120, 900, [
     [0, "rgba(160,245,250,0.12)"],

@@ -59,7 +59,8 @@ const DEEP = 0x13606b,
   PEARL_GLOW = 0xbff6ff,
   FIN = 0xffa8c8,
   DANGER = 0xff4059,
-  WATER = 0x7fe9ff;
+  WATER = 0x7fe9ff,
+  LOW_WAVE = 0xffd982;
 
 interface Drop {
   x: number;
@@ -238,11 +239,10 @@ export function drawLagoon(
   if (water) {
     const { it: rise, left } = water;
     // Water over the whole floor; islands stay dry above it.
-    // A clearly visible tint: the flood piece three times over.
+    // A clearly visible tint: the flood piece one and a half times over.
     // The first of them was there already (tideSeeps).
     L.put("flood", FLOOD.x, FLOOD.y, { a: left });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: rise * left });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise * left });
+    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.5 * rise * left });
     // Rolling swell rows across the flood (the same 180 px drift as before).
     // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
@@ -506,45 +506,7 @@ export function drawTidewyrmWarning(
     return true;
   }
   if (w.kind === "wave") {
-    // The edge it comes from glows; arrows show the way it will travel.
-    const horizontal = w.tx !== w.x;
-    const dir = horizontal ? Math.sign(w.tx - w.x) : Math.sign(w.ty - w.y);
-    const color = w.high ? DANGER : 0xffd982;
-    const len = horizontal ? 900 : 1600;
-    for (let k = 0; k < 6; k++) {
-      const off = 70 + ((reduced ? 0 : t * 120) % 140) + k * 140;
-      for (let s = -2; s <= 2; s++) {
-        const along = len / 2 + s * (len / 5);
-        const ax = horizontal ? w.x + dir * off : along,
-          ay = horizontal ? along : w.y + dir * off;
-        const fx = horizontal ? dir : 0,
-          fy = horizontal ? 0 : dir;
-        g.lineStyle(3, color, 0.5 * (1 - k / 6))
-          .lineBetween(ax - fx * 12 - fy * 12, ay - fy * 12 - fx * 12, ax, ay)
-          .lineBetween(ax, ay, ax - fx * 12 + fy * 12, ay - fy * 12 + fx * 12);
-      }
-    }
-    const band = 26 + progress * 40;
-    if (horizontal)
-      g.fillStyle(color, 0.22 * pulse).fillRect(
-        dir > 0 ? 0 : 1600 - band,
-        0,
-        band,
-        900,
-      );
-    else
-      g.fillStyle(color, 0.22 * pulse).fillRect(
-        0,
-        dir > 0 ? 0 : 900 - band,
-        1600,
-        band,
-      );
-    waveIcon(
-      g,
-      horizontal ? (dir > 0 ? 70 : 1530) : 800,
-      horizontal ? 450 : dir > 0 ? 70 : 830,
-      !!w.high,
-    );
+    drawWaveWarning(g, w, progress, pulse, reduced ? 0 : t);
     return true;
   }
   if (w.kind === "bubbles") {
@@ -607,10 +569,68 @@ export function drawTidewyrmWarning(
   return false;
 }
 
+/**
+ * A wave on its way in: a strip of dark water along the wall it comes from,
+ * foam on its front, and arrows over the floor the way it will travel. Gold is
+ * the low wave, red the high one. The dark water lies under every color, which
+ * alone is lost on sand.
+ */
+function drawWaveWarning(
+  g: G,
+  w: RaidWarning,
+  progress: number,
+  pulse: number,
+  time: number,
+) {
+  const horizontal = w.tx !== w.x;
+  const dir = horizontal ? Math.sign(w.tx - w.x) : Math.sign(w.ty - w.y);
+  const color = w.high ? DANGER : LOW_WAVE;
+  const [reach, len] = horizontal ? [1600, 900] : [900, 1600];
+  // How far along its way, and where along its front, to a spot on the floor.
+  const from = (off: number) => (dir > 0 ? off : reach - off);
+  const spot = (off: number, along: number): [number, number] =>
+    horizontal ? [from(off), along] : [along, from(off)];
+  const arrow = (off: number, along: number, wide: number) => {
+    const tip = spot(off, along);
+    for (const side of [-12, 12])
+      g.lineBetween(...spot(off - 12, along + side), ...tip);
+    // Its point whole, where the two strokes meet.
+    g.fillCircle(...tip, wide / 2);
+  };
+  for (let k = 0; k < 6; k++) {
+    const off = 70 + ((time * 120) % 140) + k * 140;
+    const fade = 1 - k / 6;
+    for (const [wide, tone, alpha] of [
+      [9, DEEP, 0.7],
+      [5, color, 1],
+    ] as const) {
+      g.lineStyle(wide, tone, alpha * fade).fillStyle(tone, alpha * fade);
+      for (let s = -2; s <= 2; s++) arrow(off, len / 2 + s * (len / 5), wide);
+    }
+  }
+  // Never as deep as the wave itself is.
+  const band = 26 + progress * 40;
+  const strip = (near: number, far: number, tone: number, alpha: number) => {
+    const [x0, y0] = spot(near, 0),
+      [x1, y1] = spot(far, len);
+    g.fillStyle(tone, alpha).fillRect(
+      Math.min(x0, x1),
+      Math.min(y0, y1),
+      Math.abs(x1 - x0),
+      Math.abs(y1 - y0),
+    );
+  };
+  strip(0, band, DEEP, 0.72);
+  strip(0, band, color, (w.high ? 0.5 : 0.16) * pulse);
+  strip(band - 10, band - 5, 0xffffff, 0.85);
+  strip(band - 5, band, color, 1);
+  waveIcon(g, ...spot(70, len / 2), !!w.high);
+}
+
 /** The low wave has an "up" arrow (jump it); the high one an island (stand on one). */
 function waveIcon(g: G, x: number, y: number, high: boolean) {
   g.fillStyle(0x0c1b32, 0.92).fillCircle(x, y, 22);
-  g.lineStyle(3, high ? DANGER : 0xffd982, 1).strokeCircle(x, y, 22);
+  g.lineStyle(3, high ? DANGER : LOW_WAVE, 1).strokeCircle(x, y, 22);
   if (high) {
     g.fillStyle(0xe2c88f, 1).fillEllipse(x, y + 6, 26, 12);
     g.fillStyle(0x58a96a, 1).fillTriangle(
@@ -622,7 +642,7 @@ function waveIcon(g: G, x: number, y: number, high: boolean) {
       y + 2,
     );
   } else
-    g.lineStyle(4, 0xffd982, 1)
+    g.lineStyle(4, LOW_WAVE, 1)
       .lineBetween(x, y + 10, x, y - 10)
       .lineBetween(x - 8, y - 2, x, y - 10)
       .lineBetween(x + 8, y - 2, x, y - 10);
@@ -701,7 +721,7 @@ function tideSeeps(warnings: readonly RaidWarning[], time: number) {
   if (!w) return 0;
   const u = progressOf(w, time);
   // Plain to see within a fifth of a second or so, then deeper to the end.
-  return Math.min(1, u / 0.12) * (0.55 + 0.45 * u);
+  return Math.min(1, u / 0.12) * (0.8 + 0.2 * u);
 }
 
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */
