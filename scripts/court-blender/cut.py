@@ -18,7 +18,8 @@ Each is as sharp as a phone or a desktop shows it, which for the calm ground
 is less than what it was painted at. A court whose pictures come out heavy
 names another WebP quality for some of them in its own quality.py. One whose
 cover reached past its footprint before says how far each piece may, in its
-own spill.py; the most it may ask for is in today_spill.json.
+own spill.py; the most it may ask for is in today_spill.json. A floor that came
+out a shade grayer than it was is turned to its color in its own tone.py.
 """
 import importlib.util
 import json
@@ -30,6 +31,8 @@ import numpy as np
 from noise import smooth
 from PIL import Image, ImageFilter
 from scipy import ndimage as nd
+
+from tone import toned
 
 # Picture px to a game px, and the WebP quality.
 SHARP = dict(floor=(1.5, 84), dress=(1.5, 82), back=(2.0, 84), front=(2.0, 82), around=(0.5, 80), cover=(2.0, 90), shade=(1.0, 84), near=(1.0, 88))
@@ -172,6 +175,12 @@ def own(folder, module, name, usual):
     return usual | changed
 
 
+def tone(folder):
+    """The color a court's floor is turned toward, and how far; its tone.py:
+    `TONE = dict(toward="#9698ba", how=0.6)`."""
+    return own(folder, "tone", "TONE", dict(toward="#808080", how=0))
+
+
 def shades(folder):
     """How a court's shades are cut; its shades.py: `SHADES = dict(trim=True)` leaves
     out the clear room round each, which costs frames and shows nothing."""
@@ -191,9 +200,9 @@ def spills(folder, pieces):
 
 
 class Cutter:
-    def __init__(self, work, out, model, quality, spill, shades):
+    def __init__(self, work, out, model, quality, spill, shades, tone):
         self.work, self.out, self.model, self.total = work, out, model, 0
-        self.quality, self.spill, self.shades = quality, spill, shades
+        self.quality, self.spill, self.shades, self.tone = quality, spill, shades, tone
 
     def save(self, part, image, wide):
         sharp, quality = SHARP[part][0], self.quality[part]
@@ -210,13 +219,21 @@ class Cutter:
         whole, at, scale = read(self.work, "court")
         x0, x1, top, bottom = at
         floor = window(whole, at, scale, x0, x1, 0, 900)
-        self.save("floor", floor, x1 - x0)
+        self.save("floor", self.in_tone(floor), x1 - x0)
         if top < 0:
             self.save("back", window(whole, at, scale, x0, x1, top, 0), x1 - x0)
         if bottom > 900:
             self.save("front", window(whole, at, scale, x0, x1, 900, bottom), x1 - x0)
         if has_dress:
             self.save("dress", added(floor, read(self.work, "dress")[0].resize(floor.size, Image.LANCZOS)), x1 - x0)
+
+    def in_tone(self, floor):
+        """The floor in the color its court's tone.py asks for: the picture one sees,
+        not the one the shades are measured on."""
+        if not self.tone["how"]:
+            return floor
+        image = np.asarray(floor.convert("RGB"), np.float32) / 255
+        return Image.fromarray((toned(image, **self.tone) * 255 + 0.5).astype(np.uint8))
 
     def around(self):
         around, at, _ = read(self.work, "around")
@@ -284,7 +301,7 @@ def main(work, out, model):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     os.makedirs(out, exist_ok=True)
-    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])), shades(layout["folder"]))
+    parts, cutter = layout["windows"], Cutter(work, out, model, qualities(layout["folder"]), spills(layout["folder"], len(layout["cover"])), shades(layout["folder"]), tone(layout["folder"]))
     cutter.floor("dress" in parts)
     cutter.around()
     if importlib.util.find_spec(f"{layout['folder']}.near"):

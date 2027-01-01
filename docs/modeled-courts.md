@@ -367,6 +367,10 @@ before as they are.
 - **A court named for its light needs that light.** A trial of zone 5 lost the
   dawn and one of zone 6 its embers, though each stone was right. Put the trial
   beside today's picture and name what today's has that it hasn't, first.
+- **A floor is never duller than today's.** Compare the mean color of the slabs,
+  not only how well warnings read on them. A few slabs grayer or browner than
+  the rest are turned by the zone's `tone.py` (`TONE = dict(toward=…, how=…)`) on
+  the finished picture, in seconds and at the same lightness; gold keeps its own.
 - **Coals are dim** (`glow=0.22`, two in five gone out): brighter, they read as a
   hazard one can stand in.
 - **Crystals lean.** The whole piece, points included, has to stay within 1.5 px
