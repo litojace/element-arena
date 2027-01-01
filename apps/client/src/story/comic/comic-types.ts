@@ -335,7 +335,7 @@ export interface ComicActor {
   noShadow?: NoShadow | true;
   /**
    * Its thrown shape (Backdrop.throws) is put on crooked: turned this many
-   * degrees about its feet, off everybody else's.
+   * degrees about its feet, clockwise, off the way everybody else's falls.
    */
   crooked?: number;
   /**

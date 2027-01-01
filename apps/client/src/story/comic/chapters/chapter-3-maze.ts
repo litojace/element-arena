@@ -48,6 +48,7 @@ export const CHAPTER_3_MAZE: Comic = {
             },
             {
               who: "shadopus",
+              noShadow: "cut off",
               pose: "idle",
               facing: "left",
               mood: "focus",

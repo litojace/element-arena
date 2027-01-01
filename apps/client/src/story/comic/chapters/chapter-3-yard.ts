@@ -14,7 +14,11 @@ const inkpurr = {
 } satisfies Partial<ComicActor>;
 
 /** You and your friends from behind, looking up at them. */
-const fromBehind = { pose: "idle", facing: "up" } satisfies Partial<ComicActor>;
+const fromBehind = {
+  pose: "idle",
+  facing: "up",
+  noShadow: "cut off",
+} satisfies Partial<ComicActor>;
 
 export const CHAPTER_3_YARD: Comic = {
   id: "ch3.yard",
