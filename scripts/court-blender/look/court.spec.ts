@@ -10,6 +10,8 @@
  *
  * HEROES=voltkit,lumoth plays a view with other champions, and
  * SAVED=<key>=<value> starts the game with a setting saved on the device.
+ * INSETS=59,21 keeps the HUD clear of a phone's Dynamic Island (px at each
+ * side) and home bar (px at the bottom).
  *
  * To see another build, copy this folder and tests/visual/replayed-fight.ts
  * into its worktree and give it a VISUAL_PORT of its own (4180).
@@ -35,6 +37,7 @@ const COURT = process.env.COURT ?? "sandstorm-canyon",
   CLIP_TICKS = Math.round(Number(process.env.CLIP ?? 0) * 30),
   HEROES = process.env.HEROES?.split(","),
   SAVED = process.env.SAVED?.split("="),
+  INSETS = process.env.INSETS?.split(",").map(Number),
   WANTED = (process.env.VIEWS ?? Object.keys(VIEWS).join(",")).split(",");
 
 /** Wider than any phone, and not a tablet's 4:3: a computer's window. */
@@ -58,6 +61,12 @@ const place = (view: View) => {
   view.at.forEach(([x, y], i) => {
     if (people[i]) Object.assign(people[i], { x, y, vx: 0, vy: 0 });
   });
+};
+
+/** The safe area a phone would report (notch-insets.ts reads it on a real one). */
+const keepClear = ([side, bottom]: number[]) => {
+  for (const [edge, px] of Object.entries({ left: side, right: side, bottom }))
+    document.documentElement.style.setProperty(`--safe-${edge}`, `${px}px`);
 };
 
 /** Plays on; a held view's fighters are put back after every tick. */
@@ -96,6 +105,7 @@ for (const size of SIZES)
         );
       await page.clock.install();
       await openHub(page);
+      if (INSETS) await page.evaluate(keepClear, INSETS);
       await startFight(page, {
         mode: view.mode,
         court: COURT,
