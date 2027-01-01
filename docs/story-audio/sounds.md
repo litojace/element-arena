@@ -1,10 +1,8 @@
 # The short sounds the direction keeps
 
-307 sounds in 98 comics, where the game plays 2,563 today. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
+306 sounds in 98 comics, where the game played 2,563 before. Each has what the script means it to be. **Nobody listened:** a recording misses when its source is another thing, or when the same file already is something else ([CREDITS.md](../../apps/client/src/sounds/CREDITS.md)). ★ marks the ten of chapter 1 that matter most. Written by `scripts/story-audio/plan_tables.py`.
 
-By that measure 34 miss, from 17 cues, and 29 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×3, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `drip`, `chime`, `creak`, `shutters`, `tailSlide`, `powerDown`, `patter`.
-
-**Mended since (31 Dec):** `snort` is a boar's snort now, `drip` a drop of water, both CC0 and not yet listened to. `ch1.oneNight`'s whistle is gone. The rows below are as first counted.
+By that measure 32 miss, from 16 cues, and 28 are unsure: `snore` ×7, `pyrandaSqueak` ×5, `bonk` ×4, `whistle` ×2, `slide` ×2, `sour` ×2, `burst`, `blip`, `wetPop`, `aww`, `chime`, `creak`, `shutters`, `tailSlide`, `powerDown`, `patter`.
 
 ## Chapter 1
 
@@ -37,7 +35,7 @@ By that measure 34 miss, from 17 cues, and 29 are unsure: `snore` ×7, `pyrandaS
 | `ch1.rumpWon` new-champion   | whistle      | Cocoa whistles in the new camp champion                          | **Misses:** Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle          |
 | `ch1.canyon` you-and-i       | patter       | Loose rock drops from the canyon wall as Pangrove warns you      | its source fits                                                                               |
 | `ch1.askWhy` gate-wins       | bonk         | Wombolder charges the Coliseum gate and the gate wins            | **Misses:** Stone on stone, the pillar's own hit; this gate is timber and iron                |
-| `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: From a dinosaur pack made of horse snorts; Cragmuff is a ram                          |
+| `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: A boar imitated by its author's own voice, slowed down; not listened to               |
 | `ch1.askWhy` planted-what    | snore        | Terradon falls asleep right before the answer                    | its source fits                                                                               |
 | `ch1.knockWon` gate-opens    | keeperNote   | The old pillar sings DO, and the gate opens                      | its source fits                                                                               |
 | `ch1.goAway` alone           | hum          | The sick Hum in the arena where Cragmuff holds the mountain      | its source fits                                                                               |
@@ -49,7 +47,6 @@ By that measure 34 miss, from 17 cues, and 29 are unsure: `snore` ×7, `pyrandaS
 | `ch1.oneNight` bonk          | mm           | Acorn hums along with the healed note                            | its source fits                                                                               |
 | `ch1.oneNight` in-tune       | keeperNote   | DO holds over the whole Vale, in tune                            | its source fits                                                                               |
 | `ch1.oneNight` in-tune       | mm           | Acorn hums along out on the road                                 | its source fits                                                                               |
-| `ch1.oneNight` everybody     | whistle      | Cocoa starts a whole day of matches                              | **Misses:** Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle          |
 | `ch1.oneNight` all-day-long  | bonk         | Cragmuff and Pangrove trade a friendly blow at noon              | **Misses:** Same stone-on-stone hit as the pillar; here horns meet a friend                   |
 | `ch1.oneNight` slipped       | hum          | Bedtime: the Hum slips again and the mountain shakes             | its source fits                                                                               |
 | `ch1.oneNight` royal-order   | ★ water      | Sea water laps in a well dry for a hundred years                 | its source fits                                                                               |
@@ -112,7 +109,7 @@ By that measure 34 miss, from 17 cues, and 29 are unsure: `snore` ×7, `pyrandaS
 | `ch3.row` wrong-door           | wetPop       | The rock peels off and was Shadopus all along           | its source fits                                                                 |
 | `ch3.row` win-them-back        | pops         | The copies pop up wearing your three faces              | Unsure: Same pops later mean copies vanishing for good                          |
 | `ch3.gardener` under-a-cat     | snore        | Bramble the gardener sleeps under a cat-shaped hedge    | **Misses:** Terradon's own snore, same file and pitch, for another sleeper      |
-| `ch3.maze` smudging            | drip         | Ink drips off a copy smudging at its edges              | Unsure: Source is pop8.ogg sped up with echoes: a pop, not liquid               |
+| `ch3.maze` smudging            | drip         | Ink drips off a copy smudging at its edges              | its source fits                                                                 |
 | `ch3.wick` lamplighter         | swallow      | The lamplighter gulps: it is scared of the dark         | its source fits                                                                 |
 | `ch3.wick-lit` catches         | lanternCatch | Wick's lantern catches at last                          | its source fits                                                                 |
 | `ch3.teahouse` hush            | sour         | Two Echoes sing off key at the teahouse door            | **Misses:** The Hum's own sour note, reused here for a comic singer             |
@@ -135,7 +132,7 @@ By that measure 34 miss, from 17 cues, and 29 are unsure: `snore` ×7, `pyrandaS
 | `ch3.shadow` in-the-dark       | mm           | It tries a third time, louder and prouder               | its source fits                                                                 |
 | `ch3.shadow` in-the-dark       | tinyBump     | It bumps into something hard: it is small, and real     | its source fits                                                                 |
 | `ch3.boat` the-other-oar       | wetPop       | Shadopus unpeels: it was the boat's other oar           | its source fits                                                                 |
-| `ch3.yawn` not-yet             | drip         | One drop falls in Mystowl's tea, where it saw something | **Misses:** Source is pop8.ogg sped up with echoes: a pop, not a drop           |
+| `ch3.yawn` not-yet             | drip         | One drop falls in Mystowl's tea, where it saw something | its source fits                                                                 |
 | `ch3.yawn` nobody-finished     | yawn         | A giant yawn from the clouds cuts everyone off          | its source fits                                                                 |
 | `ch3.yawn` next                | snore        | The next chapter's card: Snoozaku's shape, asleep       | **Misses:** Terradon's snore; Snoozaku has its own recording, greatSnore        |
 

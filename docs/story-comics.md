@@ -543,7 +543,7 @@ COMICS=ch1.planA LANGS=en,vi STRIP=1 OUT=<folder> npx playwright test \
 ```
 
 writes sheets of frames 0.2 s apart. Without `STRIP` it writes a clip with
-its sounds and its chapter's tune, for LEAD. Time is stepped a frame at a time, so a
+its sounds, for LEAD. Time is stepped a frame at a time, so a
 slow machine films what a phone shows. Look at the sheets whole, then crop
 the small marks from the clip at 3 to 4×.
 

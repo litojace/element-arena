@@ -92,18 +92,9 @@ A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −
 
 A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec; `pvp-alt`, `pvp-funk`, `lobby-stroll` and `raid-charge` start with the band, their intros cut), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s.
 
-### The story's own tune
+### The story has no music of its own
 
-The story has music of its own (owner, 31 Dec: "chọn B nha, vì nếu thêm nhạc nền vào mà bị cắt lẹ quá thì cũng như ko"; [story-audio/direction.md](story-audio/direction.md)): one tune, and for each chapter two recordings of it, calm and trouble, the same length and in step (`music/chapter-tunes.ts`). Chapter 1 has its own so far; a chapter without one sounds as its places do. Only the map and the comics play it: no court, no story stage.
-
-- **It goes on.** It starts with the chapter's map and runs through its comics and back (`story/world/map-tune.ts`, `story/comic/comic-music.ts`). Both recordings play all the while and only one is heard, so a mood changes without starting anything again: at the next bar line, over 2 s (`music/tune-player.ts`).
-- **A page changes its mood** in its chapter's sound sheet: `music: { mood, at, why }`, calm, trouble or silent, until a page says otherwise. Trouble lasts 15 s or more (`tests/unit/story-comic-music.test.ts`). Chapter 1's opening is silent up to the KRUMP and the tune comes out of it (owner, 21 Dec: "Nhạc từ lúc KRUMP").
-- **It gives way:** 8 dB under a blow, a Keeper's note, the Hum and the sour note, 12 dB under the plot's faint notes ("mm"), 4 dB under an effect.
-- **The scene's song** is held down under it (`audio.ts`, `holdScene`) and comes back when the story is left. Into a stage, the tune fades over 2 s and nothing plays until the fight's song.
-- **Level:** calm averages −40 dB through a phone's range at the default slider, trouble −42; the Lobby's song about −39.6 on the same meter. The Music slider and mute apply.
-- **Size:** 0.8 MB a recording, fetched as the chapter's map opens; about 35 MB decoded, let go as the story is left, before a fight's songs decode.
-
-`scripts/story-audio/score_chapter_1.py` writes and plays the tune; `scripts/music/loop-tunes.py 1 <folder>` makes the two `.m4a`, joined without a gap, and prints their gains.
+A story comic holds the scene's song down (`audio.holdMusic`, the scene's own bus) and plays its sounds over its place instead: the sea, wind, night insects ([audio/story-soundscapes.md](audio/story-soundscapes.md)). Only a comic does; no court and no story stage. It has no music (owner, 31 Dec: the sounds matter more, and a tap on Next would cut it about; [story-audio/direction.md](story-audio/direction.md)). The map has the Lobby's song, a story stage a fight's.
 
 ### Before the first tap
 

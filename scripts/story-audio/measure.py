@@ -2,11 +2,10 @@
 
     python3 scripts/story-audio/measure.py timeline.json out.json
 
-Levels are at the default sliders (Effects 60% x 0.52; Music 50% as its
-square), as they leave the game, through a phone's range (300 Hz to 9 kHz).
-Its two limiters only add their makeup gain this far under their thresholds:
-+4.33 dB on effects, +6.53 dB on music, the same from -50 to -20 dB (measured
-in Chromium, 31 Dec 2026).
+Levels are at the default slider (Effects 60% x 0.52), as they leave the
+game, through a phone's range (300 Hz to 9 kHz). Its limiter only adds its
+makeup gain this far under its threshold: +4.33 dB, the same from -50 to
+-20 dB (measured in Chromium, 31 Dec 2026).
 """
 import json
 import subprocess
@@ -21,7 +20,7 @@ from scipy.signal import butter, sosfilt
 ROOT = Path(__file__).resolve().parents[2] / "apps/client/src"
 RATE = 24000
 HOP = RATE // 20  # 50 ms
-FX, SONG = 0.6 * 0.52 * 10 ** (4.33 / 20), 0.5**2 * 10 ** (6.53 / 20)
+FX = 0.6 * 0.52 * 10 ** (4.33 / 20)
 PHONE = butter(2, [300, 9000], "bandpass", fs=RATE, output="sos")
 
 
@@ -64,7 +63,7 @@ def played(s):
 
 def mix(comic):
     n = int(comic["ms"] / 1000 * RATE) + RATE
-    out = {k: np.zeros(n, np.float32) for k in ("beds", "sounds", "songs")}
+    out = {k: np.zeros(n, np.float32) for k in ("beds", "sounds")}
     for s in comic["sounds"]:
         x, at = played(s), int(s["at"] / 1000 * RATE)
         if at < n:
@@ -76,10 +75,6 @@ def mix(comic):
             band = butter(2, [layer["above"], min(layer["below"], RATE * 0.49)],
                           "bandpass", fs=RATE, output="sos")
             out["beds"][a:z] += sosfilt(band, x) * layer["level"] * FX
-    for s in comic["songs"]:
-        a, z = int(s["at"] / 1000 * RATE), min(n, int(s["until"] / 1000 * RATE))
-        x = recording(s["file"])[int(s["from"] * RATE) :][: z - a]
-        out["songs"][a : a + len(x)] += x * s["level"] * SONG
     return out
 
 
@@ -103,8 +98,7 @@ def measure(comic):
     for b in comic["beds"]:
         if any(l["level"] for l in b["layers"]):
             layers[int(b["at"] / 50) : int(b["until"] / 50)] += len(b["layers"])
-    song = level["songs"] > -70
-    total = at_once + layers + song
+    total = at_once + layers
     # (Nobody hears under -60 dB on a phone: silence counts as that.)
     full = np.maximum(-60, db(rms(sosfilt(PHONE, sum(stems.values())))))
     starts = np.array([s["at"] for s in comic["sounds"]]) / 1000
@@ -125,7 +119,7 @@ def measure(comic):
         cues=dict(Counter(s["cue"] for s in comic["sounds"])),
         lettered=sum(1 for s in comic["sounds"] if s["lettered"] and s["kind"] in ("cue", "note")),
         three=float((total[:ends] >= 3).mean()), four=float((total[:ends] >= 4).mean()),
-        most=int(total[:ends].max()), song=float(song[:ends].mean()),
+        most=int(total[:ends].max()),
         places=len(set(places) - {None}),
         changes=sum(a != b for a, b in zip(places, places[1:])),
         hushes=int((np.diff((layers[:ends] == 0).astype(int)) == 1).sum()),

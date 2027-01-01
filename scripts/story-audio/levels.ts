@@ -1,7 +1,8 @@
 /**
  * How loud every sound a comic plays is, and with `trims` what brings each
- * cue to its rung (story/comic/cues/rungs.ts), to paste there. Loudest 50 ms in a phone's range at the default
- * sliders, from the measured recordings (sounds/files/*.levels.json).
+ * cue to its rung (story/comic/cues/rungs.ts), to paste there. Loudest 50 ms
+ * in a phone's range at the default sliders, from the measured recordings
+ * (sounds/files/*.levels.json).
  *
  *     npx tsx --import ./scripts/story-audio/asset-names.mjs scripts/story-audio/levels.ts
  */

@@ -1,5 +1,7 @@
 # The council: three opinions, and their answers
 
+**Its music was tried in chapter 1 and the owner dropped it the same day** ([direction.md](direction.md)); what it says about sounds stands.
+
 31 Dec 2026. Three voices got the measurements ([README.md](README.md)) and the owner's words, wrote apart, then read each other. Shortened here; the chair's decisions are in [direction.md](direction.md).
 
 ## First, apart

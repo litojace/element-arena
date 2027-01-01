@@ -7,7 +7,7 @@ So nobody speaks in the story. Each page sounds like its place, more of what it 
 **Approved by the owner, by ear, on 27 Dec 2026** ("Duyệt âm thanh truyện"), as they stand in 2.0 (#1946).
 Later chapters follow the same levels and style without a new approval.
 
-**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"; then "chọn B nha"): a panel plays one sound, the one it is about, or none; a page turns and a bubble comes in without a sound; a place has no birds, gulls, frogs or drips of its own any more. What stays and why: [docs/story-audio](../story-audio/README.md).
+**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns and a bubble comes in without a sound; a place has no birds, gulls, frogs or drips of its own any more, and plays 4 dB softer than approved, under the page's sounds. No comic has music. What stays and why: [docs/story-audio](../story-audio/README.md).
 
 ## The rules
 
@@ -109,7 +109,7 @@ The sessions that made this can't hear it, so these are measurements, in Chromiu
 | "mm" (its level is the owner's, by ear, 22 Dec)                                                                   | −45                |
 | The place under a note, at its loudest                                                                            | −56                |
 
-A comic has no song under most of its pages, so a place has to carry on a phone by itself: the first pass (−52 to −45) was too quiet for that (27 Dec).
+A comic plays its places 4 dB under these (`PLACE_LEVEL` in `comic-soundscape.ts`), so that an effect stands over their loudest moments. The first pass (−52 to −45) was too quiet on a phone (27 Dec).
 
 So the notes stand 10 dB or more over the loudest moment of any place, and nothing clips. The beds follow the Effects slider and mute, and stop with the comic, a skip, and the app going to the background. Reduce motion keeps the sound; only the sound of a motion nobody is shown is left out.
 

@@ -14,8 +14,8 @@ for c in comics:
     chapters[c["id"].split(".")[0]].append(c)
 name = lambda k: "Finale" if k == "c8" else k[2:]
 
-print("| Chapter | Comics | Minutes | Sounds a minute | A panel | Of them pops and page turns | 3 or more at once | Most at once | With music | Places, changes |")
-print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+print("| Chapter | Comics | Minutes | Sounds a minute | A panel | Of them pops and page turns | 3 or more at once | Most at once | Places, changes |")
+print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 for k, cs in chapters.items():
     s = sum(c["seconds"] for c in cs)
     n = sum(c["starts"] for c in cs)
@@ -25,7 +25,7 @@ for k, cs in chapters.items():
     share = lambda f: sum(c[f] * c["seconds"] for c in cs) / s * 100
     print(f"| {name(k)} | {len(cs)} | {s / 60:.1f} | {n / s * 60:.0f} | {n / sum(c['panels'] for c in cs):.1f} "
           f"| {(kinds['pop'] + kinds['turn']) / n * 100:.0f}% | {share('three'):.0f}% | {max(c['most'] for c in cs)} "
-          f"| {share('song'):.1f}% | {sum(c['places'] for c in cs)}, {sum(c['changes'] for c in cs)} |")
+          f"| {sum(c['places'] for c in cs)}, {sum(c['changes'] for c in cs)} |")
 
 
 def score(w):

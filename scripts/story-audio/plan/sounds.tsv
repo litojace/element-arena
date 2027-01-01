@@ -26,7 +26,7 @@ ch1.coach	still-ringing	crystalChime@900	A great old tussle still ringing in the
 ch1.rumpWon	new-champion	whistle@250	Cocoa whistles in the new camp champion	off	Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle
 ch1.canyon	you-and-i	patter@2600	Loose rock drops from the canyon wall as Pangrove warns you	ok	
 ch1.askWhy	gate-wins	bonk@1840	Wombolder charges the Coliseum gate and the gate wins	off	Stone on stone, the pillar's own hit; this gate is timber and iron
-ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	From a dinosaur pack made of horse snorts; Cragmuff is a ram
+ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	A boar imitated by its author's own voice, slowed down; not listened to
 ch1.askWhy	planted-what	snore@1300	Terradon falls asleep right before the answer	ok	
 ch1.knockWon	gate-opens	keeperNote@300	The old pillar sings DO, and the gate opens	ok	
 ch1.goAway	alone	hum@200	The sick Hum in the arena where Cragmuff holds the mountain	ok	
@@ -38,7 +38,6 @@ ch1.oneNight	bonk	keeperNote@1000	DO rings true over the village: chapter 1's re
 ch1.oneNight	bonk	mm@4600	Acorn hums along with the healed note	ok	
 ch1.oneNight	in-tune	keeperNote@400	DO holds over the whole Vale, in tune	ok	
 ch1.oneNight	in-tune	mm@1300	Acorn hums along out on the road	ok	
-ch1.oneNight	everybody	whistle@300	Cocoa starts a whole day of matches	off	Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle
 ch1.oneNight	all-day-long	bonk@1260	Cragmuff and Pangrove trade a friendly blow at noon	off	Same stone-on-stone hit as the pillar; here horns meet a friend
 ch1.oneNight	slipped	hum@300	Bedtime: the Hum slips again and the mountain shakes	ok	
 ch1.oneNight	royal-order	water@100	Sea water laps in a well dry for a hundred years *	ok	
@@ -91,7 +90,7 @@ ch3.row	just-one-cat	copyGiggle@700	A row of grinning cat copies giggles in the 
 ch3.row	wrong-door	wetPop@4000	The rock peels off and was Shadopus all along	ok	
 ch3.row	win-them-back	pops@300	The copies pop up wearing your three faces	unsure	Same pops later mean copies vanishing for good
 ch3.gardener	under-a-cat	snore@300	Bramble the gardener sleeps under a cat-shaped hedge	off	Terradon's own snore, same file and pitch, for another sleeper
-ch3.maze	smudging	drip@700	Ink drips off a copy smudging at its edges	unsure	Source is pop8.ogg sped up with echoes: a pop, not liquid
+ch3.maze	smudging	drip@700	Ink drips off a copy smudging at its edges	ok	
 ch3.wick	lamplighter	swallow@3200	The lamplighter gulps: it is scared of the dark	ok	
 ch3.wick-lit	catches	lanternCatch@800	Wick's lantern catches at last	ok	
 ch3.teahouse	hush	sour@300	Two Echoes sing off key at the teahouse door	off	The Hum's own sour note, reused here for a comic singer
@@ -114,7 +113,7 @@ ch3.shadow	in-the-dark	mm@2000	It tries again	ok
 ch3.shadow	in-the-dark	mm@2600	It tries a third time, louder and prouder	ok	
 ch3.shadow	in-the-dark	tinyBump@3000	It bumps into something hard: it is small, and real	ok	
 ch3.boat	the-other-oar	wetPop@700	Shadopus unpeels: it was the boat's other oar	ok	
-ch3.yawn	not-yet	drip@1100	One drop falls in Mystowl's tea, where it saw something	off	Source is pop8.ogg sped up with echoes: a pop, not a drop
+ch3.yawn	not-yet	drip@1100	One drop falls in Mystowl's tea, where it saw something	ok	
 ch3.yawn	nobody-finished	yawn@500	A giant yawn from the clouds cuts everyone off	ok	
 ch3.yawn	next	snore@200	The next chapter's card: Snoozaku's shape, asleep	off	Terradon's snore; Snoozaku has its own recording, greatSnore
 ch4.opening	hum-so-far	keeperNote@1500	Recap: three Keepers' notes are back in tune	ok	
