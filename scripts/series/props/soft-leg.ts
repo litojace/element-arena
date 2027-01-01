@@ -85,7 +85,7 @@ function drawSoftLine(
 
 /** From so far over its hip to so far under it, the way out of its body, that
  *  flank goes from nothing to all there. */
-const FLANK = { from: -7, to: 0 } as const;
+const FLANK = { from: -14, to: -6 } as const;
 /** So far behind its front it goes, in steps that leave no gap: straight back,
  *  and a little down, or a sliver of belly showed under the sole. */
 const BEHIND = { far: 36, step: 3, slopes: [0, 0.3] } as const;
