@@ -119,13 +119,18 @@ function limiter(ctx: AudioContext, threshold: number) {
 /** The ratio a call plays at: its own pitch, and a little chance on top. */
 export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
   (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
-/** How long a sound cut short takes to fall silent (s): no click. */
+/** How long a sound cut short takes to fall silent (s), at least: no click. */
 const CUT_FADE = 0.05;
-/** A way into `bus` that falls silent at `at`. */
-export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
+/** A way into `bus` that falls silent from `at`, over `fade` seconds. */
+export function cutShort(
+  ctx: BaseAudioContext,
+  bus: AudioNode,
+  at: number,
+  fade = CUT_FADE,
+) {
   const gate = ctx.createGain();
   gate.gain.setValueAtTime(1, at);
-  gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);
+  gate.gain.linearRampToValueAtTime(0, at + Math.max(fade, CUT_FADE));
   gate.connect(bus);
   return gate;
 }
@@ -712,7 +717,9 @@ export class AudioManager {
     const { ctx } = on,
       lane = on.mix.lane(laneOf(call)),
       t = ctx.currentTime;
-    const bus = call.cut ? cutShort(ctx, lane, t + call.cut) : lane;
+    const bus = call.cut
+      ? cutShort(ctx, lane, t + call.cut, call.cutFade)
+      : lane;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
       this.startClip(ctx, bus, {

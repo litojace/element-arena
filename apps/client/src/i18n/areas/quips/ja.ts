@@ -20,7 +20,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.feelWin": "勝ちの予感がする。しかも大きいやつ。",
   "quips.common.pokeable": "気をつけて、つつかれやすいんだから。",
   "quips.common.taDa": "ジャーン！キメ顔はこっち。どっちもだけど。",
-  "quips.common.winner": "今日は主人公オーラ全開。",
+  "quips.common.winner": "負けなしだよ！手をふることならね。",
   "quips.common.warmingUp": "ウォーミングアップ…完了！最速。",
   "quips.common.boing": "ぴょーん！かっこよかった？うんって言って。",
   "quips.common.savedSpot": "席とっといたよ。となり、おいで。",
