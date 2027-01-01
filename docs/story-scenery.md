@@ -63,7 +63,7 @@ how to make or change one, and
 [CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
 [CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
 Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
-Mirror Garden, dojo and Plaza by night are still painters' work). They ship under the names and sizes the
+Mirror Garden and dojo are still painters' work). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
 `ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
