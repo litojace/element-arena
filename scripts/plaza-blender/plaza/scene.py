@@ -4,7 +4,7 @@ import plazakit  # noqa: F401
 import sand
 
 from . import (
-    arch, bench, board, bush, floodlight, flowers, fountain, fences, garden, ground, lamp, pads, paths, pine, pitch, pond, pondside, rig, river, rock, screens, square, stage, track, tree)
+    arch, bench, board, bush, cafe, floodlight, flowers, fountain, fences, garden, ground, lamp, pads, park, paths, photo_camera, pine, pitch, pond, pondside, pot, rig, river, rock, screens, square, stage, track, tree)
 from .house.build import house
 from .hurdle import hurdle
 from .where import Map
@@ -40,6 +40,8 @@ BUILD = {
     "led-rig": rig.rig, "flood-mast": floodlight.floodlight, "scoreboard": screens.scoreboard, "footbridge": river.footbridge,
     "flower-arch": arch.arch, "dock": pondside.dock, "lily": pondside.lily, "reeds": pondside.reeds, "rodrack": pondside.rodrack,
     "bucket": pondside.bucket, "tacklebox": pondside.tacklebox, "rowboat": pondside.rowboat,
+    "park": park.park, "pot": pot.pot, "parasol": cafe.parasol, "truck": cafe.truck, "chalkboard": cafe.chalkboard,
+    "leaderboard": screens.leaderboard, "gantry": screens.gantry, "photo-camera": photo_camera.photo_camera,
 }
 
 

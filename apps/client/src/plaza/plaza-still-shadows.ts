@@ -1,7 +1,8 @@
 /*
  * The shadows of everything that stands still on the Plaza: trees, bushes,
  * boulders, lamps, benches, the floodlights' masts, the map board, the
- * leaderboard and the houses. The sun is straight overhead, as it is for
+ * leaderboard, the flower arches, the lap gantry, the Photo Spot's camera,
+ * Volt Boba's truck and the houses. The sun is straight overhead, as it is for
  * the champions (owner, 21 Dec: "Bóng của tất cả vật thể của plaza m cho
  * nó đi theo mặt trời chiếu từ trên xuống ... Cho hợp với bóng của
  * tướng"), so each shadow is an ellipse centred under the thing, as wide
@@ -16,10 +17,15 @@
 import {
   PLAZA_BENCHES,
   PLAZA_BOARD,
+  PLAZA_CAFE,
   PLAZA_FLOODLIGHTS,
+  PLAZA_GATE,
   PLAZA_HOUSES,
   PLAZA_LAMPS,
   PLAZA_LEADER,
+  PLAZA_PHOTO,
+  PLAZA_PHOTO_CAMERA,
+  PLAZA_TRACK,
   PLAZA_TREES,
   PLAZA_BUSHES,
   PLAZA_ROCKS,
@@ -38,6 +44,17 @@ export interface StillShadow {
 
 const HK = PLAZA_SCALE.house;
 
+/** The feet of what stands on two: the flower arches' and the gantry's. */
+function pairedFeet(): { x: number; y: number }[] {
+  const { cx, cy, ro, ri } = PLAZA_TRACK;
+  return [
+    ...[-70, 70].map((side) => ({ x: PLAZA_GATE.x + side, y: PLAZA_GATE.y })),
+    ...[-80, 80].map((side) => ({ x: PLAZA_PHOTO.x + side, y: PLAZA_PHOTO.y })),
+    { x: cx, y: cy - ro[1] - 4 },
+    { x: cx, y: cy - ri[1] + 4 },
+  ];
+}
+
 /** Every round still thing's shadow, from the shared layout. */
 export function stillShadows(): StillShadow[] {
   return [
@@ -54,6 +71,9 @@ export function stillShadows(): StillShadow[] {
     ...PLAZA_FLOODLIGHTS.map((f) => ({ x: f.x, y: f.y + 2, rx: 18, ry: 7 })),
     { x: PLAZA_BOARD.x, y: PLAZA_BOARD.y + 2, rx: 72, ry: 12 },
     { x: PLAZA_LEADER.x, y: PLAZA_LEADER.y + 3, rx: 88, ry: 14 },
+    { x: PLAZA_CAFE.x, y: PLAZA_CAFE.y + 2, rx: 120, ry: 16 },
+    { x: PLAZA_PHOTO_CAMERA.x, y: PLAZA_PHOTO_CAMERA.y + 1, rx: 18, ry: 5 },
+    ...pairedFeet().map((f) => ({ ...f, rx: 12, ry: 5 })),
   ];
 }
 

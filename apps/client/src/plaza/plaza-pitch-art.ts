@@ -257,6 +257,89 @@ export function paintPitch(
 }
 
 /**
+ * What holds the score up: legs, a cabinet, its glass and bulbs. One picture
+ * in every language; a painted "scoreboard" takes its place.
+ */
+const scoreboardFrame = () =>
+  GFX.memo("scoreboard", () =>
+    GFX.sprite(260, 162, 130, 152, (g: CanvasRenderingContext2D) => {
+      // Legs.
+      for (const lx of [-70, 62]) {
+        const lg = g.createLinearGradient(lx, 0, lx + 8, 0);
+        lg.addColorStop(0, "#5a6280");
+        lg.addColorStop(1, "#262a3a");
+        g.fillStyle = lg;
+        g.fillRect(lx, -50, 8, 50);
+        g.fillStyle = "#1c2030";
+        g.beginPath();
+        g.roundRect(lx - 5, -4, 18, 5, 2);
+        g.fill();
+      }
+      // Frame and panel.
+      const fr = g.createLinearGradient(0, -136, 0, -44);
+      fr.addColorStop(0, "#5a6280");
+      fr.addColorStop(0.5, "#2f3550");
+      fr.addColorStop(1, "#1f2438");
+      g.fillStyle = fr;
+      g.beginPath();
+      g.roundRect(-124, -136, 248, 92, 10);
+      g.fill();
+      g.fillStyle = "#0b1022";
+      g.beginPath();
+      g.roundRect(-116, -110, 232, 60, 6);
+      g.fill();
+      // Gold header.
+      const hb = g.createLinearGradient(0, -132, 0, -112);
+      hb.addColorStop(0, "#ffe58a");
+      hb.addColorStop(1, "#e0a020");
+      g.fillStyle = hb;
+      g.beginPath();
+      g.roundRect(-116, -132, 232, 20, 5);
+      g.fill();
+      // A soft glow of each side's color behind its score.
+      for (const [x, c] of [
+        [-56, BLUE],
+        [56, RED],
+      ] as const) {
+        g.fillStyle = GFX.rgba(c, 0.16);
+        g.beginPath();
+        g.roundRect(x - 40, -104, 80, 48, 5);
+        g.fill();
+      }
+      // Bulbs along the bottom of the frame, and the screen's sheen.
+      for (let x = -108; x <= 108; x += 18) {
+        g.fillStyle = "#15102a";
+        g.beginPath();
+        g.arc(x, -47, 2.6, 0, 7);
+        g.fill();
+        g.fillStyle = "#fff4c2";
+        g.beginPath();
+        g.arc(x, -47, 1.7, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = "rgba(255,255,255,.07)";
+      g.beginPath();
+      g.moveTo(-116, -110);
+      g.lineTo(-40, -110);
+      g.lineTo(-90, -50);
+      g.lineTo(-116, -50);
+      g.closePath();
+      g.fill();
+      for (const [bx, by] of [
+        [-118, -130],
+        [118, -130],
+        [-118, -50],
+        [118, -50],
+      ]) {
+        g.fillStyle = "#8a92b0";
+        g.beginPath();
+        g.arc(bx, by, 1.8, 0, 7);
+        g.fill();
+      }
+    }),
+  );
+
+/**
  * The scoreboard over the pitch's north side: a steel frame on two legs,
  * a header lit in gold, a dark panel with the score in the teams' colours
  * and a row of bulbs. Painted again only when the score changes (it was
@@ -268,54 +351,18 @@ export function scoreboardArt(a: number, b: number) {
   const key = `${a}:${b}:${typeof document !== "undefined" ? document.fonts?.status : ""}`;
   if (sbPic && key === sbKey) return sbPic;
   sbKey = key;
-  sbPic = GFX.sprite(260, 150, 130, 140, (g: CanvasRenderingContext2D) => {
-    // Legs.
-    for (const lx of [-70, 62]) {
-      const lg = g.createLinearGradient(lx, 0, lx + 8, 0);
-      lg.addColorStop(0, "#5a6280");
-      lg.addColorStop(1, "#262a3a");
-      g.fillStyle = lg;
-      g.fillRect(lx, -50, 8, 50);
-      g.fillStyle = "#1c2030";
-      g.beginPath();
-      g.roundRect(lx - 5, -4, 18, 5, 2);
-      g.fill();
-    }
-    // Frame and panel.
-    const fr = g.createLinearGradient(0, -136, 0, -44);
-    fr.addColorStop(0, "#5a6280");
-    fr.addColorStop(0.5, "#2f3550");
-    fr.addColorStop(1, "#1f2438");
-    g.fillStyle = fr;
-    g.beginPath();
-    g.roundRect(-124, -136, 248, 92, 10);
-    g.fill();
-    g.fillStyle = "#0b1022";
-    g.beginPath();
-    g.roundRect(-116, -110, 232, 60, 6);
-    g.fill();
-    // Gold header.
-    const hb = g.createLinearGradient(0, -132, 0, -112);
-    hb.addColorStop(0, "#ffe58a");
-    hb.addColorStop(1, "#e0a020");
-    g.fillStyle = hb;
-    g.beginPath();
-    g.roundRect(-116, -132, 232, 20, 5);
-    g.fill();
+  sbPic = GFX.sprite(260, 162, 130, 152, (g: CanvasRenderingContext2D) => {
+    GFX.blit(g, scoreboardFrame(), 0, 0);
     g.fillStyle = "#3a2406";
     g.font = `400 14px ${canvasDisplay()}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(t("plaza.sign.orbBall"), 0, -121.5, 200);
-    // The score: team panels with a soft glow of their colour.
+    // The score, each side's in its color.
     for (const [x, c, v] of [
       [-56, BLUE, a],
       [56, RED, b],
     ] as const) {
-      g.fillStyle = GFX.rgba(c, 0.16);
-      g.beginPath();
-      g.roundRect(x - 40, -104, 80, 48, 5);
-      g.fill();
       g.fillStyle = c;
       g.font = `400 40px ${canvasDisplay()}`;
       g.fillText(String(v), x, -78);
@@ -323,36 +370,6 @@ export function scoreboardArt(a: number, b: number) {
     g.fillStyle = "#ffffff";
     g.font = `400 30px ${canvasDisplay()}`;
     g.fillText(":", 0, -80);
-    // Bulbs along the bottom of the frame, and the screen's sheen.
-    for (let x = -108; x <= 108; x += 18) {
-      g.fillStyle = "#15102a";
-      g.beginPath();
-      g.arc(x, -47, 2.6, 0, 7);
-      g.fill();
-      g.fillStyle = "#fff4c2";
-      g.beginPath();
-      g.arc(x, -47, 1.7, 0, 7);
-      g.fill();
-    }
-    g.fillStyle = "rgba(255,255,255,.07)";
-    g.beginPath();
-    g.moveTo(-116, -110);
-    g.lineTo(-40, -110);
-    g.lineTo(-90, -50);
-    g.lineTo(-116, -50);
-    g.closePath();
-    g.fill();
-    for (const [bx, by] of [
-      [-118, -130],
-      [118, -130],
-      [-118, -50],
-      [118, -50],
-    ]) {
-      g.fillStyle = "#8a92b0";
-      g.beginPath();
-      g.arc(bx, by, 1.8, 0, 7);
-      g.fill();
-    }
   });
   return sbPic;
 }

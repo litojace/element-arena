@@ -72,7 +72,8 @@ import { flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { createPlazaWater } from "./plaza-water";
-import { drawPhotoCamera } from "./plaza-photo-camera";
+import { photoCamera } from "./plaza-photo-camera";
+import { gantryFrame, leaderboardFrame } from "./plaza-sign-frames";
 import { flowerArch, signWords } from "./plaza-props-art";
 import {
   PITCH_NEAR,
@@ -3796,13 +3797,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ya: number,
     yb: number,
   ) {
-    g.fillStyle = "#2a2f42";
-    g.fillRect(x - 6, ya - 150, 12, 152);
-    // The beam, seen from above: a strip from its far end to its near one.
-    g.fillStyle = "#11131d";
-    g.fillRect(x - 10, ya - 170, 20, yb - ya + 1);
-    g.fillStyle = "#2a2f42";
-    g.fillRect(x - 6, yb - 150, 12, 152);
+    GFX.blit(g, gantryFrame(yb - ya), x, ya);
     drawGantrySign(g, x, ya, yb);
   }
   function drawGantrySign(
@@ -3813,10 +3808,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   ) {
     g.save();
     g.translate(x, (ya + yb) / 2 - 160);
-    g.fillStyle = "#0b0d16";
-    g.fillRect(-96, -26, 192, 52);
-    g.fillStyle = "#1c2448";
-    g.fillRect(-90, -20, 180, 40);
     g.textAlign = "center";
     g.fillStyle = "#ffd65b";
     const words = lapState
@@ -3845,6 +3836,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   function drawHurdle(g: CanvasRenderingContext2D, i: number) {
     const seg = HSEG[i];
     const [p0, p1] = seg;
+    const made = GFX.paintedSprite(`hurdle:${i}`);
+    if (made) {
+      GFX.blit(g, made, p0.x, p0.y);
+      return;
+    }
     let pic = hurdlePics.get(i);
     if (!pic) {
       const pad = 12,
@@ -3912,80 +3908,14 @@ export function openPlaza(options: PlazaScreenOptions) {
       return leaderTry;
     leaderAt = performance.now();
     const R = 2,
-      w = 200,
-      h = 262,
-      ax = 100,
-      ay = 254;
+      { w, h, ax, ay } = leaderboardFrame();
     const c = document.createElement("canvas");
     c.width = w * R;
     c.height = h * R;
     const g = canvas2d(c, "the leaderboard");
     g.scale(R, R);
     g.translate(ax, ay);
-    // Stone footings, a cross brace between the legs, then the legs.
-    for (const lx of [-66, 58]) {
-      g.fillStyle = "#8f8a80";
-      g.beginPath();
-      g.roundRect(lx - 9, -9, 26, 11, 3);
-      g.fill();
-      g.fillStyle = "#b8b2a6";
-      g.fillRect(lx - 7, -8, 22, 2);
-    }
-    g.strokeStyle = "#2a2f42";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(-62, -86);
-    g.lineTo(62, -30);
-    g.moveTo(62, -86);
-    g.lineTo(-62, -30);
-    g.stroke();
-    for (const lx of [-66, 58]) {
-      const lg = g.createLinearGradient(lx, 0, lx + 8, 0);
-      lg.addColorStop(0, "#4a5068");
-      lg.addColorStop(1, "#262a3a");
-      g.fillStyle = lg;
-      g.fillRect(lx, -110, 8, 110);
-      g.fillStyle = "#1c2030";
-      g.beginPath();
-      g.roundRect(lx - 6, -6, 20, 7, 2);
-      g.fill();
-    }
-    // The cabinet: a bevelled steel frame round a navy screen.
-    g.fillStyle = "rgba(0,0,0,.3)";
-    g.beginPath();
-    g.roundRect(-92, -246, 190, 146, 10);
-    g.fill();
-    const fr = g.createLinearGradient(0, -250, 0, -100);
-    fr.addColorStop(0, "#5a6280");
-    fr.addColorStop(0.5, "#2f3550");
-    fr.addColorStop(1, "#1f2438");
-    g.fillStyle = fr;
-    g.beginPath();
-    g.roundRect(-94, -250, 188, 146, 10);
-    g.fill();
-    g.fillStyle = "#0d1226";
-    g.beginPath();
-    g.roundRect(-86, -242, 172, 130, 6);
-    g.fill();
-    for (const [bx, by] of [
-      [-88, -244],
-      [88, -244],
-      [-88, -110],
-      [88, -110],
-    ]) {
-      g.fillStyle = "#8a92b0";
-      g.beginPath();
-      g.arc(bx, by, 2, 0, 7);
-      g.fill();
-    }
-    // Gold header band with the trophy.
-    const hb = g.createLinearGradient(0, -240, 0, -214);
-    hb.addColorStop(0, "#ffe58a");
-    hb.addColorStop(1, "#e0a020");
-    g.fillStyle = hb;
-    g.beginPath();
-    g.roundRect(-84, -240, 168, 26, 5);
-    g.fill();
+    GFX.blit(g, leaderboardFrame(), 0, 0);
     const tr = ICON_IMG("trophy");
     if (tr?.complete) g.drawImage(tr, -78, -238, 22, 22);
     g.fillStyle = "#3a2406";
@@ -4010,27 +3940,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         nameRoom,
       ),
     );
-    // Bulbs round the cabinet's frame, a glint on the glass, and a
-    // little gold plate under the screen.
-    for (let bx = -86; bx <= 86; bx += 14)
-      for (const by of [-247, -107]) {
-        g.fillStyle = "#15102a";
-        g.beginPath();
-        g.arc(bx, by, 2.4, 0, 7);
-        g.fill();
-        g.fillStyle = "#fff4c2";
-        g.beginPath();
-        g.arc(bx, by, 1.5, 0, 7);
-        g.fill();
-      }
-    g.fillStyle = "rgba(255,255,255,.06)";
-    g.beginPath();
-    g.moveTo(-86, -212);
-    g.lineTo(-20, -212);
-    g.lineTo(-70, -112);
-    g.lineTo(-86, -112);
-    g.closePath();
-    g.fill();
     // Rows: medals for the top three, your row lit.
     const MEDAL = ["#ffd65b", "#d6dbe6", "#e0995a"];
     if (!rows.length) {
@@ -5464,7 +5373,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         PLAZA_PHOTO_CAMERA.y,
         14,
         80,
-        () => drawPhotoCamera(g),
+        () =>
+          GFX.blit(
+            g,
+            photoCamera(),
+            PLAZA_PHOTO_CAMERA.x,
+            PLAZA_PHOTO_CAMERA.y,
+          ),
         { name: "camera" },
       ),
       // The food truck is long: its footprint runs its whole length.
@@ -5712,6 +5627,16 @@ export function openPlaza(options: PlazaScreenOptions) {
       glow(FOUNT.x, FOUNT.y - 40, 170, "120,220,255", 0.22 * n);
       for (const l of RIVER_LAMPS)
         glow(l.x, l.y - LAMP_HEAD, 90, "255,214,140", 0.55 * n);
+      // The lamplight that falls out of the houses' windows.
+      for (const h of HOUSES)
+        for (const [wx, wy, ww, wh] of h.spr.win ?? [])
+          glow(
+            h.x + (wx + ww / 2) * HK,
+            h.y + (wy + wh / 2) * HK,
+            56,
+            "255,186,96",
+            0.3 * n,
+          );
       // The porch lanterns by the houses' doors.
       for (const h of HOUSES)
         if (h.spr.lamp)

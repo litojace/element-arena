@@ -6,13 +6,13 @@ import plazakit  # noqa: F401
 import kit
 import numpy as np
 import things
-from game_view import UP, UNIT, place
+from game_view import UNIT
 from kinds import LITTLE, THING
 from plants.lily import lily as pad
 from shallows_marsh.plants import reeds as cattails
 
 from . import palette as P
-from .boxes import box, drawn
+from .boxes import box, spot
 from .turned import turned
 
 DECK = 15                 # px the dock's planks lie over the water (plaza-fishing.ts: its edge and its posts)
@@ -22,10 +22,6 @@ ROD_COLORS = ("#3a6fd0", "#d0503a", "#3a9a5a")
 
 def wood(color=P.WOOD, **how):
     return kit.hue(color, **{"second": P.WOOD_DARK, "wood": True, "mottle": 0.08, "bump": 0.2, "worn": 0, "vary": 0, **how})
-
-
-def spot(x, y, up):
-    return tuple(float(v) for v in place(x, y, up))
 
 
 def dock(key):
@@ -55,7 +51,7 @@ def lily(key):
 def reeds(key):
     """`reeds:<seed>`: cattails in the shallows."""
     seed = int(key.split(":")[1])
-    return kit.stand(cattails(seed), (0, 0, 0), 0.94, 0, index=LITTLE)
+    return kit.stand(cattails(seed), (0, 0, 0), 0.79, 0, index=LITTLE)
 
 
 def rodrack(_key):

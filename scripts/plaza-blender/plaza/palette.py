@@ -48,7 +48,7 @@ START_DARK = "#33303a"
 LINE, LANE, MARK = "#f6ebe0", "#e0a28c", "#f9e4d4"
 CONCRETE = "#cfcabc"
 # The runway: its boards, gilt and carpet, the steel over it.
-STAGE_BOARDS, STAGE_GRAIN, STAGE_FRONT = ("#55439a", "#5c4aa4", "#4f3e90", "#604eaa"), "#3c2e74", "#3d3072"
+STAGE_BOARDS, STAGE_GRAIN, STAGE_FRONT = ("#4c3c8c", "#503f92", "#483886", "#534297"), "#42347e", "#3d3072"
 GILT, GILT_LIT, GILT_DEEP = "#f2bc48", "#ffe08c", "#a86f22"
 CARPET, CARPET_DEEP, CARPET_LIT = "#f26fa9", "#dd5592", "#ff9ec8"
 VELVET, VELVET_DEEP = "#6a3f9e", "#4d2c7c"

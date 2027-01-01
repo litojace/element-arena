@@ -52,3 +52,34 @@ def scoreboard(_key):
         plate(s.use(enamel(P.between(P.GLASS, color, 0.24), rough=0.3, worn=0)), (x - 40, x + 40), (-106, -56), 0, -2.6, 1.6, 0.8)
     bulbs(s, range(-108, 109, 18), -47.2, -1.2)
     return kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+def leaderboard(_key):
+    """The week's fastest laps: taller, its legs braced."""
+    s = kit.Shape("leaderboard", 2)
+    for a, b in ((-62, 62), (62, -62)):
+        s.use(steel()).tube([drawn(a, -88, 0, 5), drawn(b, -28, 0, 5)], 0.016, 8)
+    for x in (-62, 62):
+        leg(s, x, -116)
+    cabinet(s, (-94, 94), (-250, -104), ((-86, 86), (-213, -112)), ((-84, 84), (-240, -214)))
+    bulbs(s, range(-84, 85, 14), -108.6, -1.2)
+    return kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
+GANTRY = dict(deep=130, tall=150, sign=((-96, 96), (-121, -69)), face=((-90, 90), (-115, -75)))
+
+
+def gantry(_key):
+    """Over the lap's start: a post at the lane's far edge and one at its near
+    edge, a beam between them along the view, the sign across its middle."""
+    s = kit.Shape("gantry", 2)
+    deep, tall = GANTRY["deep"], GANTRY["tall"]
+    for y in (0, deep):
+        box(s.use(steel()), (-5.5, 5.5), (y - 8, y - 1), (0, tall), 1.0)
+        box(s.use(enamel(P.CONCRETE, rough=0.9, mottle=0.05, bump=0.1)), (-13, 13), (y - 12, y + 1.5), (0, 5), 1.4)
+    box(s.use(steel(P.CABINET)), (-8, 8), (-10, deep + 1), (tall - 4, tall + 9), 1.4)
+    (x0, x1), (top, low) = GANTRY["sign"]
+    plate(s.use(enamel(P.CABINET)), (x0, x1), (top, low), deep, 40, 8, 3)
+    plate(s.use(enamel(P.GILT_LIT, second=P.GILT, rough=0.35, worn=0, glow=0.16)), (x0 + 3, x1 - 3), (top + 3, low - 3), deep, 39.2, 2, 1.2)
+    plate(s.use(enamel(P.GLASS, rough=0.25, worn=0)), *GANTRY["face"], deep, 38.6, 2, 0.8)
+    return kit.stand(s.mesh(), (0, 0, 0), index=THING)

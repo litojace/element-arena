@@ -38,7 +38,7 @@ def verge(where, window, seed=73):
     r = np.random.default_rng(seed)
     kinds = [nature.flowers(500 + i, tones, "#5f9440", bloom=1.4, many=4, wide=1.2, cheer=CHEER) for i, tones in enumerate(P.WILD)]
     x, wide = 14.0, where.layout["size"][0]
-    while x < wide:
+    while x < wide:   # the same numbers in every window, as in scatter
         y, kind = r.uniform(72, 94), kinds[int(r.integers(len(kinds)))]
         if window[0] < x < window[1] and window[2] < y and all(abs(x - b) > 50 for b in where.layout["river"]["bridges"]):
             kit.stand(kind, [float(v) for v in place(x, y, SUNK)], 1.0, 0, index=LITTLE)
@@ -46,14 +46,19 @@ def verge(where, window, seed=73):
 
 
 def scatter(where, window, seed=71):
+    """The meadow's drifts. Every window draws the whole map's numbers, so a
+    flower stands in the same place in each of two overlapping tiles."""
     r = np.random.default_rng(seed)
     x0, x1, y0, y1 = window
+    (wide, tall), margin = where.layout["size"], where.layout["margin"]
     kinds = [[nature.flowers(10 * i + k, tones, "#5f9440", bloom=1.4, many=3, wide=1.5, cheer=CHEER) for k in range(4)] for i, tones in enumerate(DRIFTS)]
     feet = np.array(where.feet())
-    for _ in range(int((x1 - x0) * (y1 - y0) / EVERY)):
-        x, y, kind = r.uniform(x0, x1), r.uniform(y0, y1), kinds[int(r.integers(len(kinds)))]
+    for _ in range(int((wide + 2 * margin) * (tall + 2 * margin) / EVERY)):
+        x, y, kind = r.uniform(-margin, wide + margin), r.uniform(-margin, tall + margin), kinds[int(r.integers(len(kinds)))]
         for _ in range(int(r.integers(2, 5))):
-            px, py = x + r.normal(0, 24), y + r.normal(0, 13)
+            px, py, which, size, turn = x + r.normal(0, 24), y + r.normal(0, 13), int(r.integers(4)), r.uniform(0.86, 1.12), r.uniform(-0.6, 0.6)
+            if not (x0 < px < x1 and y0 < py < y1):
+                continue
             free = float(where.meadow(np.array([px]), np.array([py]))[0]) > 14 and (np.hypot(feet[:, 0] - px, (feet[:, 1] - py) * 1.5) > feet[:, 2] + 12).all()
             if free and where.track(np.array([px]), np.array([py]))[1][0] < 0 and where.pitch(px, py) > 20:
-                kit.stand(kind[int(r.integers(4))], [float(v) for v in place(px, py, SUNK)], r.uniform(0.86, 1.12), r.uniform(-0.6, 0.6), index=LITTLE)
+                kit.stand(kind[which], [float(v) for v in place(px, py, SUNK)], size, turn, index=LITTLE)

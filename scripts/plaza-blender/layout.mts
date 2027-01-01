@@ -11,6 +11,7 @@ import { join } from "node:path";
 import * as map from "../../packages/shared/src/plaza";
 import {
   BAKED,
+  LIVE,
   PARK,
   PLAZA_MARGIN,
   PLAZA_SCALE,
@@ -26,6 +27,9 @@ import { houseShadows } from "../../apps/client/src/plaza/plaza-still-shadows";
 
 const work = process.argv[2];
 if (!work) throw new Error("layout.mts: say which work folder to write to");
+const edgeBoxes = JSON.parse(
+  readFileSync(new URL("./edge-boxes.json", import.meta.url), "utf8"),
+);
 const manifest = JSON.parse(
   readFileSync(
     new URL(
@@ -96,7 +100,9 @@ function pictures(p: SurroundProp): [key: string, up: number, k: number][] {
       return [[`pine:${Math.round(96 * size)}:${40 + (p.v % 4)}`, -4, 1]];
     case "bush": {
       const kind = p.v % 3 ? "green" : "flower";
-      return [[`bush:${kind}:${60 + (p.v % 6)}:${Math.round(70 * p.s)}`, -4, 1]];
+      return [
+        [`bush:${kind}:${60 + (p.v % 6)}:${Math.round(70 * p.s)}`, -4, 1],
+      ];
     }
     case "rock":
       return [[`rock:${70 + (p.v % 4)}:${Math.round(46 * p.s)}`, -4, 1]];
@@ -112,6 +118,13 @@ function pictures(p: SurroundProp): [key: string, up: number, k: number][] {
       return []; // its shade alone: it floats, drawn every frame
   }
 }
+
+/** What the map's edge alone needs: laid into the ground, never loaded by
+ * the game, so its boxes are kept in edge-boxes.json. */
+const drawn = new Set(LIVE.flatMap((p) => pictures(p).map(([key]) => key)));
+const onlyInTheGround = [
+  ...new Set(BAKED.flatMap((p) => pictures(p).map(([key]) => key))),
+].filter((key) => !drawn.has(key) && !/^(trunk|bench|lamp)/.test(key));
 
 /** The lane south of the gate and the circle it ends in, paved like the
  * Plaza's own paths. */
@@ -147,6 +160,7 @@ writeFileSync(
     margin: PLAZA_MARGIN,
     river: RIVER,
     circle: PARK.circle,
+    onlyInTheGround,
     around: BAKED.map((p) => ({ ...p, pictures: pictures(p) })),
     trees: map.PLAZA_TREES,
     bushes: map.PLAZA_BUSHES,
@@ -156,6 +170,14 @@ writeFileSync(
     board: map.PLAZA_BOARD,
     leader: map.PLAZA_LEADER,
     photo: map.PLAZA_PHOTO,
+    photoCamera: map.PLAZA_PHOTO_CAMERA,
+    cafe: map.PLAZA_CAFE,
+    // The gantry's posts at the lane's two edges (plaza-scene.ts).
+    start: {
+      x: map.PLAZA_TRACK.cx,
+      far: map.PLAZA_TRACK.cy - map.PLAZA_TRACK.ro[1] - 4,
+      near: map.PLAZA_TRACK.cy - map.PLAZA_TRACK.ri[1] + 4,
+    },
     floodlights: map.PLAZA_FLOODLIGHTS,
     houseShadows: houseShadows(),
     // The map board is put together in the scene (plaza-scene.ts mapBoard);
@@ -164,9 +186,17 @@ writeFileSync(
       "map-board": { w: 168, h: 190, ax: 84, ay: 182 },
       scoreboard: { w: 260, h: 162, ax: 130, ay: 152 },
       footbridge: { w: 92, h: 224, ax: 46, ay: 216 },
+      truck: { w: 340, h: 200, ax: 175, ay: 184 },
+      chalkboard: { w: 92, h: 116, ax: 46, ay: 106 },
+      leaderboard: { w: 206, h: 278, ax: 103, ay: 266 },
+      gantry: { w: 208, h: 314, ax: 104, ay: 176 },
+      "photo-camera": { w: 48, h: 92, ax: 24, ay: 84 },
       ...cherryTrunks,
-      ...hurdles,
+      ...edgeBoxes,
       ...manifest.sprites,
+      ...hurdles,
+      // Room for the pen round its edge.
+      "dock:106:38": { w: 116, h: 64, ax: 4, ay: 4 },
     },
   }),
 );

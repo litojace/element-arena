@@ -12,7 +12,7 @@ from plants import foliage
 from plants.grove import blossom
 
 from . import palette as P
-from .boxes import box
+from .boxes import box, spot
 
 LEAF = foliage.Leaf((0.046, 0.068), 7, 0.10, lean=0.9, slim=0.58, droop=0.15, flat=0.35)
 THICK = 9.5      # px, the hoop's half width
@@ -36,7 +36,7 @@ def vine(s, r, span, rise):
     for x in (-span, span):
         u = np.linspace(0, rise, 60)
         way = lambda up: (x + 6.6 * np.sin(up * 0.105 + (x > 0) * 1.7), 0.6 + 1.2 * np.cos(up * 0.105), up)
-        s.use(stem).tube([tuple(float(v) for v in place(*way(k))) for k in u], 0.012, 6)
+        s.use(stem).tube([spot(*way(k)) for k in u], 0.012, 6)
         spots = np.stack(way(np.arange(6, rise - 4, 4.4)), -1)
         at.append(spots + r.normal(0, 1, spots.shape) * (3.2, 0.4, 1))
         out.append(np.stack([np.sign(r.normal(0, 1, len(spots))) * 0.5, np.full(len(spots), -0.9), r.uniform(0, 0.5, len(spots))], -1))
@@ -63,7 +63,7 @@ def arch(key):
     posts(s, span, rise, white == "true")
     at, out, tone = vine(s, r, span, rise)
     turn = np.linspace(-0.04, math.pi + 0.04, 60)
-    s.use(kit.hue("#2f6b3a", mottle=0.1, worn=0, vary=0)).tube([tuple(float(v) for v in place(math.cos(a) * span, -8, rise + math.sin(a) * span)) for a in turn], (THICK - 2) / UNIT, 14)
+    s.use(kit.hue("#2f6b3a", mottle=0.1, worn=0, vary=0)).tube([spot(math.cos(a) * span, -8, rise + math.sin(a) * span) for a in turn], (THICK - 2) / UNIT, 14)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     more = hoop(r, span, rise)
     at, out, tone = (np.concatenate(v + [m]) for v, m in zip((at, out, tone), more))
@@ -74,6 +74,6 @@ def arch(key):
         for k in range(3):
             a = math.pi * (1 - (c + 0.5 + (k - 1) * 0.34) / CLUSTERS)
             out_by = span + (0, 6.5, -5.5)[(k + c) % 3] + r.uniform(-1, 1)
-            spot = [float(v) for v in place(math.cos(a) * out_by, -8 + THICK * 0.72, rise + math.sin(a) * out_by)]
-            blossom(bloom, spot, (math.cos(a) * 0.3, -1, math.sin(a) * 0.3), P.ARCH_FLOWERS[c % len(P.ARCH_FLOWERS)], 0.062, CHEER, UNIT / UP)
+            head = spot(math.cos(a) * out_by, -8 + THICK * 0.72, rise + math.sin(a) * out_by)
+            blossom(bloom, head, (math.cos(a) * 0.3, -1, math.sin(a) * 0.3), P.ARCH_FLOWERS[c % len(P.ARCH_FLOWERS)], 0.062, CHEER, UNIT / UP)
     kit.stand(bloom.mesh(), (0, 0, 0), index=LITTLE)
