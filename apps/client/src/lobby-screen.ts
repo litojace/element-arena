@@ -28,13 +28,10 @@ import {
 import { mountSpeechBubble } from "./lobby/speech-bubble";
 import { pickQuip, type QuipMove } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
-import {
-  GOLDEN_HOUR,
-  goldenHour,
-} from "../../../packages/shared/src/golden-hour";
 import "./lobby.css";
 import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
+import { goldenTagMarkup, mountGoldenTag } from "./lobby/golden-tag";
 import { syncStoryCard } from "./story/intro/lobby-card";
 import type { StoryNow } from "./story/intro/story-now";
 import { avatarImage } from "./portraits";
@@ -279,6 +276,7 @@ export type LobbyAction =
   | "guide"
   | "spire"
   | "story"
+  | "golden"
   | "more-play";
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
@@ -666,12 +664,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   </div>
 </section>
 <aside class="lobby-cards" aria-label="${t("hub.cards.aria")}">
-  <button type="button" class="lobby-star" data-lobby-action="journey" id="lobby-journey"></button>
   <button type="button" class="lobby-card is-guide" data-lobby-action="guide" id="lobby-guide" hidden></button>
+  <button type="button" class="lobby-star" data-lobby-action="journey" id="lobby-journey"></button>
 </aside>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
+${goldenTagMarkup()}
 <div class="lobby-play">
-  <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
   <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b id="lobby-play-word">${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button><div class="lobby-play-status" id="lobby-play-status" role="status" hidden><b id="lobby-play-status-name"></b><small>${t("hub.play.picking")}</small></div>
 </div>`;
   document.body.append(layer);
@@ -707,36 +705,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     layer.querySelector<T>(`#${id}`)!;
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
   const pet = mountLobbyPet($("lobby-fighter"));
-  // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
-  // it starts to its end, with the time left. Text only, a few times a
-  // minute.
-  const goldenEl = $("lobby-golden");
-  /** Whether the sticker shows (unknown until the first look). */
-  let goldenShown: boolean | undefined;
-  const showGolden = () => {
-    const now = Date.now(),
-      g = goldenHour(now),
-      left = (g.on ? g.endsAt! : g.nextAt!) - now,
-      show = g.on || left <= GOLDEN_HOUR.soonHours * 3_600_000;
-    goldenEl.hidden = !show;
-    // In a party the sticker takes a band of its own over PLAY (the
-    // folded row has the party ticket beside PLAY: lobby-party.css).
-    layer.classList.toggle("has-golden", show);
-    // The band moves the party's row: the den's camera follows the feet.
-    if (goldenShown !== undefined && goldenShown !== show) aimSoon();
-    goldenShown = show;
-    goldenEl.classList.toggle("is-on", g.on);
-    if (!show) return;
-    const text = g.on
-      ? t("hub.golden.on", {
-          times: GOLDEN_HOUR.coins,
-          time: goldenClock(left),
-        })
-      : t("hub.golden.soon", { time: goldenClock(left) });
-    if (goldenEl.textContent !== text) goldenEl.textContent = text;
-  };
-  showGolden();
-  const goldenTimer = setInterval(showGolden, 15_000);
+  const goldenEnd = mountGoldenTag($("lobby-golden"), () =>
+    layer.classList.contains("is-covered"),
+  );
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
   const disarm = () => {
@@ -1909,7 +1880,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     },
     close(options = {}) {
       closed = true;
-      clearInterval(goldenTimer);
+      goldenEnd();
       for (const timer of greetTimers) clearTimeout(timer);
       greetTimers.clear();
       arrived();
@@ -1971,8 +1942,3 @@ const AWAY = LOBBY_HIDERS.map(
 ).join(", ");
 /** The den picker's sheet (lobby-den-picker.ts): no "has-panel" under it. */
 const DEN_PICKER = "den-picker";
-/** Time left as h:mm (whole minutes, rounded up). */
-export function goldenClock(ms: number) {
-  const minutes = Math.max(1, Math.ceil(ms / 60_000));
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-}

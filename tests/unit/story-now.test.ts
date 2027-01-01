@@ -69,22 +69,23 @@ describe("where a player is in the story", () => {
 });
 
 describe("a chapter's pictures", () => {
-  it("every chapter has its picture, and the painter knows them", () => {
+  // <chapter>-scene behind PLAY's card, <chapter>-place on the Lobby's.
+  it.each([
+    ["paint.py", "scene", "["],
+    ["places.py", "place", "("],
+  ])("%s knows every chapter, and its picture is here", (file, kind, open) => {
     const root = join(__dirname, "../..");
     const painter = readFileSync(
-      join(root, "scripts/story-windows/paint.py"),
+      join(root, "scripts/story-windows", file),
       "utf8",
     );
-    const pictures = STORY_CHAPTERS.map(({ id }) => {
-      expect(painter, id).toContain(`"${id}": [`);
-      return `${id}-scene`;
-    });
-    for (const picture of [...pictures, "night"])
+    for (const { id } of STORY_CHAPTERS) {
+      expect(painter, id).toContain(`"${id}": ${open}`);
+      const picture = `${id}-${kind}.webp`;
       expect(
-        existsSync(
-          join(root, `apps/client/src/story/intro/painted/${picture}.webp`),
-        ),
-        `${picture}.webp: run scripts/story-windows/paint.py`,
+        existsSync(join(root, "apps/client/src/story/intro/painted", picture)),
+        `${picture}: run scripts/story-windows/${file}`,
       ).toBe(true);
+    }
   });
 });
