@@ -1,5 +1,4 @@
 import type { Socket } from "socket.io-client";
-import { dropKeptReady } from "../battle/kept-ready";
 import type { Reply } from "../../../../packages/shared/src/index";
 import { HONOR_REWARDS } from "../../../../packages/shared/src/accounts";
 import type { AccountUI } from "../accounts";
@@ -39,6 +38,7 @@ import type { RoomInvites } from "../room-invites";
 import { backToYourFighter } from "../room/your-fighter";
 import type { TouchControls } from "../touch-controls";
 import { refreshMail } from "../app/mail-wiring";
+import { dropKeptReady } from "../battle/kept-ready";
 
 /*
  * The connection itself and what the server says to every open game: the

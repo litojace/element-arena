@@ -73,12 +73,8 @@ import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
-import {
-  othersNotReady,
-  pressReady,
-  readyState,
-  tellKeptReady,
-} from "./kept-ready";
+import { othersNotReady, readyState } from "./kept-ready";
+import { pressReady, tellKeptReady } from "./press-ready";
 import { sayReady, syncOpening } from "./say-ready";
 
 /*

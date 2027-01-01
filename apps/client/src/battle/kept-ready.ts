@@ -1,12 +1,11 @@
 /**
  * "I'm ready" tapped before this device has everything the fight needs: the
  * tap is kept here, on this device, and told to the room once, when all of it
- * is in. Until then the room, and everyone in it, sees a player who is not
- * ready. A second tap takes it back.
+ * is in (press-ready.ts). Until then the room, and everyone in it, sees a
+ * player who is not ready. Only what is kept lives here: this file is loaded
+ * early, for a lost connection to clear it.
  */
 import { myId, onStateChange, state } from "../app/app-state";
-import { pressGuard } from "../story/press-guard";
-import { sayReady } from "./say-ready";
 
 /** What a briefing's ready button says: the device still loads, the tap is
  *  kept until it has, ready can be said, the room knows. */
@@ -20,8 +19,7 @@ interface KeptTap {
   stopWatching: () => void;
 }
 let kept: KeptTap | undefined;
-/** The second tap of a quick double one doesn't take the first back. */
-const counts = pressGuard();
+export const keptTap = (): Readonly<KeptTap> | undefined => kept;
 
 /** The briefing on show, by room, match and seat; none outside one. */
 const briefingNow = () =>
@@ -51,7 +49,7 @@ export function dropKeptReady() {
   kept = undefined;
 }
 
-function keepReady() {
+export function keepReady() {
   const briefing = briefingNow();
   if (!briefing) return;
   kept = {
@@ -64,29 +62,7 @@ function keepReady() {
   };
 }
 
-/**
- * Each time a briefing is drawn: a kept tap is told to the room once nothing
- * holds the button any more. `held`: the arena still loads (or, in the
- * Reveal, its cards still turn over).
- */
-export function tellKeptReady(held: boolean) {
-  const mine = kept;
-  if (!mine || mine.told || held) return;
-  mine.told = true;
-  void sayReady().then((taken) => {
-    // Not taken: the button can be pressed again.
-    if (!taken && kept === mine) dropKeptReady();
-  });
-}
-
-/** The ready button is pressed: told now, or kept (or taken back) while held. */
-export function pressReady(held: boolean) {
-  if (!held) {
-    if (kept) tellKeptReady(false);
-    else void sayReady();
-    return;
-  }
-  if (kept?.told || !counts()) return;
-  if (kept) dropKeptReady();
-  else keepReady();
+/** The kept tap is on its way to the room. */
+export function markKeptTold() {
+  if (kept) kept.told = true;
 }

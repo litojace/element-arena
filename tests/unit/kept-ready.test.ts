@@ -8,10 +8,12 @@ import { setMyId, setState } from "../../apps/client/src/app/app-state";
 import {
   dropKeptReady,
   othersNotReady,
-  pressReady,
   readyState,
-  tellKeptReady,
 } from "../../apps/client/src/battle/kept-ready";
+import {
+  pressReady,
+  tellKeptReady,
+} from "../../apps/client/src/battle/press-ready";
 import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 
 const briefing = (over: Partial<Snapshot> = {}) =>

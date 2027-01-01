@@ -43,12 +43,8 @@ import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
 import { bindMatchEnd, renderMatchEnd } from "./match-end";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
-import {
-  othersNotReady,
-  pressReady,
-  readyState,
-  tellKeptReady,
-} from "./kept-ready";
+import { othersNotReady, readyState } from "./kept-ready";
+import { pressReady, tellKeptReady } from "./press-ready";
 import { markReadyButton } from "../briefing-ready";
 import type { BattleHudDeps as Deps } from "../main";
 

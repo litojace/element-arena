@@ -399,7 +399,7 @@ the rest of the table above.
 ## Ready before the load is done
 
 "I'm ready" can be tapped while this device still loads
-(`apps/client/src/battle/kept-ready.ts`). The tap is kept on the device and
+(`kept-ready.ts` and `press-ready.ts` in `apps/client/src/battle/`). The tap is kept on the device and
 told to the room once, when everything is in; until then the others see a
 player who is not ready. In the Reveal it also waits for the last card to
 turn over. A second tap takes it back. Leaving, a lost connection, a rematch
