@@ -6,8 +6,8 @@ from spire.palette import Palette
 P = Palette(
     slab="#534a42", slab_lit="#6e6257", slab_dark="#3a332e", slab_warm="#594f44",
     outer="#4e443b", outer_lit="#5d5449",
-    trim="#706256", trim_lit="#877a69",
-    joint="#140c0b", lip="#8a7565",
+    trim="#807062", trim_lit="#a08f7b",
+    joint="#140c0b", lip="#9d8775",
     seat="#2c1e1b", seat_lit="#382724",
     rune="#ffc766",
     disc="#857062", disc_lit="#9c8674",
@@ -23,5 +23,6 @@ P = Palette(
     door="#2a1a18", door_lit="#ffd08a",
 )
 BRONZE, BRONZE_LIT = "#a5743f", "#d6a765"
+EMBER, EMBER_LIT, CINDER = "#a84420", "#e08a44", "#2b1f1d"     # coals, and those that went out
 IRON, IRON_LIT = "#453a3c", "#655759"
 PAPER, PAPER_LIT = "#f0843a", "#ffdc96"      # a lantern with its candle lit

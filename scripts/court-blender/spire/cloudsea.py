@@ -42,6 +42,10 @@ class Sea:
     # there up not at all). They are rendered half as fine as the rest, and would
     # run over a thin post.
     clear: tuple | None = None
+    # What stands in the clouds: whole from so high up, gone at so low (drawn px).
+    # A tall built thing takes longer over it than a rock: its rows of windows
+    # would show a short fade as a cut.
+    sunk: tuple = SUNK
     # Light held inside the clouds, still: where (drawn px), how wide, how strong;
     # and its color.
     inside: tuple = ()
@@ -65,15 +69,24 @@ def standing(sea, layer):
     return (layer.kind == THING) * smooth(*sea.clear, layer.up())
 
 
-def sink(layer, img, clouded, keep=0):
+def round_about(layer, img, there, px):
+    """The picture's color round each point, of what is `there`; and how much is."""
+    much = layer.blur(there, px)
+    return np.stack([layer.blur(img[..., i] * there, px) for i in range(3)], -1) / np.maximum(much, 1e-3)[..., None], much
+
+
+def sink(sea, layer, img, clouded, keep=0):
     """Rocks and piers thin out downward into what lies round them (`clouded`:
     the picture with its clouds), so that none ends in the air; and how much of
     each point is gone. `keep`: what stays whole though a sunk rock is behind it."""
     thing = (layer.kind == THING).astype(np.float32)
-    gone = thing * smooth(SUNK[0], SUNK[1], layer.up())
+    gone = thing * smooth(*sea.sunk, layer.up())
     round_it = 1 - np.clip(layer.blur(thing, 3) * 4, 0, 1)
-    behind = np.stack([layer.blur(clouded[..., i] * round_it, 34) for i in range(3)], -1)
-    behind = behind / np.maximum(layer.blur(round_it, 34), 1e-3)[..., None]
+    behind, seen = round_about(layer, clouded, round_it, 34)
+    if seen.min() < 0.02:
+        # Amid a broad wall nothing else is that near: look further.
+        wider, _ = round_about(layer, clouded, round_it, 150)
+        behind = mix(behind, wider, smooth(0.02, 0.004, seen))
     # A thing's edge is half something else, and the pen's line lies outside that.
     here = 1 - keep
     return mix(img, behind, layer.blur(widened(layer, gone, 1.5), 0.8) * here), widened(layer, gone, 3) * here
@@ -122,7 +135,7 @@ def paint(sea, layer, img):
             clouds.cover = clouds.cover * (1 - keep)
         img = mix(depth(sea, layer), img, layer.alpha)
         clouded, _ = clouds.over(sea.air, img, 1 - clouds.cover, TONES)
-        img, sunk = sink(layer, img, clouded, keep)
+        img, sunk = sink(sea, layer, img, clouded, keep)
         open_sea, _ = clouds.over(sea.air, img, 1 - clouds.cover, TONES)
         even, form = evened(layer, clouds)
         pale, _ = even.over(sea.bank, img, 1 - clouds.cover, TONES)

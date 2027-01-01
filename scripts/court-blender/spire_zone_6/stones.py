@@ -1,5 +1,5 @@
-"""The sixth zone's cover: a shut forge door, a low wall with a bronze grille along
-its top, basalt columns with fire opal between them, a paper lantern on a bronze
+"""The sixth zone's cover: a barred furnace, a low wall with coals under a bronze grille
+along its top, basalt columns with fire opal between them, a paper lantern on a bronze
 stand. Each fills its solid footprint and is nowhere drawn outside it."""
 import math
 
@@ -13,27 +13,27 @@ from spire.crystal import cluster, crystal
 from spire.flat import standing
 from spire.stones import TIP, cap, courses, lit_wall, open_wall, wall
 
-from .looks import bronze, iron, paper
+from .looks import bronze, coals, iron, paper
 
 
 def gate(p, name, x, y, w, h, seed):
-    """Two iron leaves in bronze bands, shut, under a heavy stepped lintel; a
-    bronze flame stands on it."""
+    """A furnace: coals behind iron bars under a heavy stepped lintel; a bronze
+    flame stands on it."""
     s, front, deep = Built(name), y + h - 1, 20
     back, middle = front - deep, x + w / 2
     high = h + TIP - deep - 1 - 19                # the lintel's top; the flame stands on it
     door, inner = high - 15, w * 0.27
     courses(s, p, x + 0.5, x + w - 0.5, back, front, 0, 9, 1, w / 3, seed)
+    # The mouth: dark behind, coals on its floor, iron bars before them.
+    s.use(kit.hue(p.hollow, mottle=0.05, worn=0, vary=0)).block(middle - inner, middle + inner, back + 1, back + 4, 9, door, 0)
+    for k, up in enumerate((24, 19, 14)):      # heaped up toward the back
+        coals(s, middle - inner, middle + inner, back + 3.5 + 2.6 * k, back + 6 + 2.6 * k, up, 4.4, seed + k)
+    for k in range(4):
+        a = middle + inner * (k - 1.5) * 0.5
+        s.use(iron()).rod([(a, front - 6.5, 9), (a, front - 6.5, door)], 1.5, 8)
+    s.use(bronze()).block(middle - inner, middle + inner, front - 8, front - 5, 9 + (door - 9) * 0.60, 9 + (door - 9) * 0.60 + 3.6, 0.004)
+    s.block(middle - inner, middle + inner, front - 10, front - 4.5, 8.5, 11, 0.004)
     for side in (-1, 1):
-        a, b = sorted((middle + side * 0.6, middle + side * inner))
-        s.use(iron()).block(a, b, front - 9, back + 4, 9, door, 0.006)
-        for up in (9 + (door - 9) * 0.20, 9 + (door - 9) * 0.76):
-            s.use(bronze()).block(a, b, front - 10, front - 7.6, up - 2.2, up + 2.2, 0.004)
-            for k in range(3):
-                s.ball(at(a + (b - a) * (k + 0.5) / 3, front - 7.6, up), 0.014, n=1)
-        # A ring to pull it by.
-        ring = [(middle + side * 6.5 + 3.2 * math.cos(t), front - 6.8, 9 + (door - 9) * 0.47 + 3.2 * math.sin(t)) for t in (math.tau * n / 16 for n in range(17))]
-        s.use(bronze()).rod(ring, 0.9, 6)
         # The piers, wider at the foot.
         a, b = (x + 2, middle - inner) if side < 0 else (middle + inner, x + w - 2)
         rows = 3
@@ -50,10 +50,11 @@ def gate(p, name, x, y, w, h, seed):
 
 def grille_wall(p, name, x, y, w, h, seed):
     """A low wall that runs away from us; a bronze grille lies along its top over
-    a dark channel, a bronze band runs round it."""
+    a bed of coals, a bronze band runs round it."""
     s = Built(name)
     a, b, c, d, high = open_wall(s, p, x, y, w, h, seed, bronze())
     s.use(iron()).block(a, b, c, d, high - 10, high - 7, 0)
+    coals(s, a, b, c, d, high - 6.5, 4.4, seed)
     s.use(bronze())
     bars = round((d - c) / 11)
     for k in range(1, bars):

@@ -1,13 +1,13 @@
-"""The fifth zone's colors: champagne stone, gold, clear quartz. The stone is a mid
-champagne, never white: white shots and pale fighters keep a floor to stand out
+"""The fifth zone's colors: warm sandstone, gold, clear quartz. The stone is a mid
+sand, never white: white shots and pale fighters keep a floor to stand out
 from (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#b4a28a", slab_lit="#ccbea9", slab_dark="#937f63", slab_warm="#b8a184",
-    outer="#a5947c", outer_lit="#b8a791",
-    trim="#c8b189", trim_lit="#dac7a2",
-    joint="#5c4025", lip="#e6d3ae",
+    slab="#c2ac9f", slab_lit="#dcc9bd", slab_dark="#9e8777", slab_warm="#caac95",
+    outer="#b19e95", outer_lit="#c7b4ab",
+    trim="#dccaaf", trim_lit="#eee0c8",
+    joint="#5c4025", lip="#f4e5c4",
     seat="#6b4d33", seat_lit="#7d5d3f",
     rune="#ffd65c",
     disc="#d6bf96", disc_lit="#ead7b2",

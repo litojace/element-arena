@@ -1,7 +1,27 @@
 """Thin metal let into a platform's slabs: how far points lie from a line of
-straight stretches, and whether they lie inside a closed one."""
+straight stretches, whether they lie inside a closed one, and where they lie on
+pieces set round the seal."""
 import courtkit  # noqa: F401
 import numpy as np
+from noise import smooth
+
+from .paving import SEAT, SQUASH, noise
+
+
+def round_the_ring(x, y, many, start=0.0):
+    """`many` pieces set evenly round the rune ring, each pointing away from it:
+    which one a point belongs to, how far it is off its middle line and how far
+    out from the ring (px of ground)."""
+    dx, dy = np.broadcast_arrays(x - 800, (y - 450) / SQUASH)
+    rho, turn = np.hypot(dx, dy), np.arctan2(dy, dx) - start
+    step = 2 * np.pi / many
+    k = np.round(turn / step)
+    return k.astype(int) % many, (turn - k * step) * rho, rho - SEAT
+
+
+def left_of(x, y, seed, much=0.5):
+    """How much of an old inlay is still there: worn through in patches."""
+    return 1 - 0.85 * smooth(much + 0.06, much + 0.16, noise(x, y, 46, seed, 3))
 
 
 def along(u, v, points):

@@ -1,5 +1,8 @@
-"""What stands out of the clouds round the fifth zone's tower: the temple's other
-terraces, step over step, with gardens, still pools and open halls of columns."""
+"""What stands out of the clouds round the fifth zone's tower: the heads of other
+towers, their walls going on down into the haze; open halls of columns, still
+pools and cypresses stand on them."""
+import math
+
 import courtkit  # noqa: F401
 import kit
 import nature
@@ -8,30 +11,24 @@ from fogsea import lay
 from kinds import THING
 
 from spire.arcade import plain
-from spire.banks import FOOT, LEVEL, heaped
+from spire.banks import FOOT, LEVEL
 from spire.flat import standing, standing_round, sun_line
 
 from .looks import gold, water
 from .palette import P
 
-HEDGE = "#4f7d4c", "#6a9a58", "#3e6845"
 CYPRESS, CYPRESS_TIP = ("#3f6b4a", "#4d7d52", "#355c44"), "#86a968"
-# Terraces: x of the middle, y of the front, how wide and deep (px), how high the
-# lowest stands (drawn px), how many, and what the top one bears. Behind the
-# platform, where the fight's title lies, there is only cloud.
-TERRACES = (
-    (-340, 20, 230, 150, -220, 3, "hall"), (-880, 190, 300, 170, -218, 3, "pool"), (-160, 440, 132, 90, -221, 2, "trees"),
-    (1822, -14, 220, 140, -220, 3, "hall"), (2096, 300, 190, 120, -220, 2, "pool"), (2490, 600, 280, 160, -218, 3, "hall"),
-    (-480, 330, 150, 96, -221, 2, "trees"), (1750, 468, 104, 74, -221, 2, "trees"), (2300, -60, 170, 110, -221, 2, "trees"),
+# Towers: x of the middle, y of the front, how wide and deep (px), how high the top
+# stands (drawn px), and what it bears. Behind the platform, where the fight's
+# title lies, there is only cloud.
+TOWERS = (
+    (-340, -12, 150, 110, -100, "hall"), (-880, 146, 190, 130, -100, "pool"), (-160, 500, 98, 74, -100, "trees"),
+    (1822, -41, 146, 106, -100, "hall"), (2096, 351, 130, 96, -100, "pool"), (2490, 561, 176, 120, -100, "hall"),
+    (-480, 388, 104, 78, -100, "trees"), (1750, 531, 84, 66, -100, "trees"), (2300, -5, 120, 90, -100, "trees"),
 )
-RISE, STEP_IN = 40, 0.13    # a terrace's height, and how far the next stands in (of its width)
-# A terrace's front is one straight wall: the lump before its middle stands as high
-# as those at its ends, or what shows between them hangs there like a wedge.
-BEFORE_A_WALL = (0.04, 0.42, 1.15, 0.52, 20), (-0.50, 0.36, 0.42, 0.34, 32), (-0.06, 0.46, 0.50, 0.30, 41), (0.42, 0.38, 0.46, 0.34, 30)
-BANKS = (
-    *(puff for x, y, w, *_ in TERRACES for puff in heaped(x, y, w, BEFORE_A_WALL)),
-    (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
-)
+BAY, TIER = 27, 62         # from one window to the next, across and down (px)
+# Nothing lies before a tower's wall: what one sees of it ends in the haze.
+BANKS = ((-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15))
 LONG = 1.6
 PUFFS = ((3.0, 90, 0.95), (1.8, 200, 0.66), (1.0, 420, 0.34))
 
@@ -55,34 +52,58 @@ def hall(s, x, front, wide, deep, up):
     standing_round(s.use(stone(2)), x, high + 6 + (point - high - 6) * 0.42, wide * 0.022, front + 2, front - 1)
 
 
-def terraces():
-    bushes = [nature.bush(30 + n, HEDGE) for n in range(3)]
+def window(x, low, high, half):
+    """A tall window's outline, round at the top."""
+    bow = [(x + half * math.cos(t), high - half + half * math.sin(t)) for t in (math.pi * n / 10 for n in range(11))]
+    return [(x - half, low), (x + half, low), *bow]
+
+
+def shaft(s, x, front, wide, deep, top):
+    """A tower's square body: ribs up its face, tall windows between them in tiers,
+    a gold band under its coping."""
+    a, b = x - wide / 2, x + wide / 2
+    s.use(stone(0)).block(a, b, front - deep, front, FOOT, top - 5, 0.01)
+    bays = max(3, round(wide / BAY))
+    for k in range(bays + 1):
+        s.use(stone(1)).block(*(a + (b - a) * k / bays + side * 2.4 for side in (-1, 1)), front - 3, front + 2.4, FOOT, top - 8, 0.008)
+    for tier in range(4):
+        high = top - 20 - TIER * tier
+        for k in range(bays):
+            m = a + (b - a) * (k + 0.5) / bays
+            standing(s.use(stone(2)), window(m, high - 32, high + 2, 6.2), front + 1.2, front - 2)
+            standing(s.use(plain(P.hollow, P.wall_dark)), window(m, high - 30, high, 4.2), front + 1.8, front - 2)
+        s.use(stone(2)).block(a - 2.6, b + 2.6, front - deep - 2, front + 3.4, high - 41, high - 37, 0.008)
+    s.use(gold()).block(a - 0.6, b + 0.6, front - 2, front + 3, top - 11, top - 8, 0)
+    # Its deck, and the coping round it, a hand higher.
+    s.use(stone(0)).block(a, b, front - deep, front, top - 6, top, 0)
+    s.use(stone(2))
+    for x0, x1, back, near in ((a - 5, b + 5, front - 7, front + 5), (a - 5, b + 5, front - deep - 5, front - deep + 5), (a - 5, a + 5, front - deep + 5, front - 7), (b - 5, b + 5, front - deep + 5, front - 7)):
+        s.block(x0, x1, back, near, top - 6, top + 4, 0.012)
+
+
+def pool(s, x, front, wide, deep, up):
+    """A still basin in a pale rim."""
+    s.use(stone(2)).block(x - wide / 2, x + wide / 2, front - deep, front, up - 1, up + 4, 0.01)
+    s.use(water()).block(x - wide / 2 + 5, x + wide / 2 - 5, front - deep + 5, front - 5, up, up + 4.6, 0)
+
+
+def towers():
     trees = [nature.pine(60 + n, CYPRESS, "#6b5138", CYPRESS_TIP, tiers=12) for n in range(2)]
-    for k, (x, y, w, d, low, many, top) in enumerate(TERRACES):
-        s = Built(f"terrace-{k}")
-        for n in range(many):
-            a, b = x - w / 2 + w * STEP_IN * n, x + w / 2 - w * STEP_IN * n
-            front, up = y - d * 0.24 * n, low + RISE * n
-            s.use(stone(0)).block(a, b, y - d, front, FOOT if n == 0 else up - RISE - 4, up - 3, 0.01)   # its top lies under the coping's
-            s.use(stone(2)).block(a - 2.5, b + 2.5, y - d - 2, front + 2.5, up - 6, up, 0.012)
-            s.use(gold()).block(a + 0.4, b - 0.4, front - 2, front + 0.9, up - 11, up - 8.6, 0)
-            last = n == many - 1
-            if not last:
-                # A bed of green along the step, before the next terrace's face.
-                for e in range(max(3, round((b - a) / 26))):
-                    u = (e + 0.5) / max(3, round((b - a) / 26))
-                    kit.stand(bushes[(e + n + k) % 3], at(a + (b - a) * u, front - d * 0.10, up - 2), 0.46 + 0.10 * ((e * 7 + k) % 3), e * 1.7, index=THING)
-            elif top == "hall":
-                hall(s, x, front - 10, (b - a) * 0.84, d * 0.3, up)
-            elif top == "pool":
-                s.use(stone(2)).block(a + 10, b - 10, y - d + 8, front - 8, up - 1, up + 4, 0.01)
-                s.use(water()).block(a + 15, b - 15, y - d + 13, front - 13, up, up + 4.6, 0)
-            if last and top != "hall":
-                for side in (-1, 1):
-                    kit.stand(trees[(k + (side > 0)) % 2], at((a + b) / 2 + side * (b - a) * (0.44 if top == "pool" else 0.22), y - d * 0.72, up), (0.20, 0.20, 0.34 + 0.04 * ((k + side) % 2)), k + side, index=THING)
+    for k, (x, y, w, d, top, bears) in enumerate(TOWERS):
+        s = Built(f"tower-{k}")
+        shaft(s, x, y, w, d, top)
+        if bears == "hall":
+            hall(s, x, y - 8, w * 0.80, d * 0.5, top)
+        if bears == "pool":
+            pool(s, x, y - 10, w - 24, d * 0.62, top)
+        if bears != "hall":
+            for side in (-1, 1):
+                across, back = x + side * w * (0.40 if bears == "pool" else 0.24), y - d * (0.84 if bears == "pool" else 0.5)
+                s.use(stone(1)).block(across - 8, across + 8, back - 6, back + 6, top - 1, top + 6, 0.01)   # a tub for its roots
+                kit.stand(trees[(k + (side > 0)) % 2], at(across, back, top + 5), (0.19, 0.19, 0.30 + 0.04 * ((k + side) % 2)), k + side, index=THING)
         s.done()
 
 
 def stand():
-    terraces()
+    towers()
     lay((-1000, 2600, -470, 1240), LEVEL, BANKS, long=LONG, across=800, much=0.72, puffs=PUFFS, calm=0.30, most=1.0, low=-0.36, cells=(8, 11))

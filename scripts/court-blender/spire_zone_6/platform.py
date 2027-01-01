@@ -1,10 +1,10 @@
-"""The sixth zone's platform: dark basalt, thin lines of dull ember gold in a few
-of its slabs, and lamps in the coping that light the stones before them."""
+"""The sixth zone's platform: dark basalt, worn petals of flame in dull ember gold
+and copper round the ring, a small one in each corner, and lamps in the coping that light the stones before them."""
 import courtkit  # noqa: F401
 import numpy as np
 from noise import mix, rgb, smooth
 
-from spire.inlay import along, rounded, within
+from spire.inlay import along, left_of, round_the_ring, rounded, within
 from spire.lamps import lamplight
 from spire.lanterns import HUNG
 from spire.paving import SQUASH, Floor, over_land
@@ -38,8 +38,30 @@ def flames(x, y, colour):
     return colour
 
 
+PETALS = 104, 62   # how long a petal of flame is, every other one (px)
+COPPER = "#8f5c3c"
+
+
+def petals(x, y, colour):
+    """Flames round the ring, each on its own: copper between lines of dull gold,
+    flat in the stone and worn through in patches."""
+    k, off, out = round_the_ring(x, y, 16, np.pi / 16)
+    x, y = np.broadcast_arrays(x, y)
+    here = (out > 2) & (out < PETALS[0] + 10)
+    if not here.any():
+        return colour
+    tall = np.where(k % 2 == 0, *PETALS)[here]
+    u, v = (off * np.where(k % 4 < 2, 1, -1))[here] / tall, (out[here] - 8) / tall
+    left = left_of(x, y, 61)[here]
+    copper, line = np.zeros(here.shape), np.zeros(here.shape)
+    copper[here] = within(u, v, FLAME) * 0.62 * left
+    line[here] = np.maximum(smooth(HALF + 0.9, HALF - 0.3, along(u, v, FLAME) * tall), within(u, v, HEART) * 0.8) * left
+    colour = mix(colour, rgb(COPPER), copper)
+    return mix(colour, rgb(P.vein), 0.9 * line)
+
+
 def yard(x, y, colour):
-    return lamplight(P, x, y, flames(x, y, colour), 0.6, inward=46, hung=HUNG)
+    return lamplight(P, x, y, petals(x, y, flames(x, y, colour)), 0.6, inward=46, hung=HUNG)
 
 
 FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 1.0, 0.98, 0.93, 0.87)), inlay=yard, joint=0.96)
