@@ -177,7 +177,10 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          cues: [{ at: 300, cue: "mm" }],
+          cues: [
+            { at: 300, cue: "mm" },
+            { at: 1200, cue: "tramBell" },
+          ],
           shake: { at: 1900, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { BRIEFING } from "./briefing-page";
 import {
   createRoom,
   openHub,
@@ -9,12 +10,11 @@ import {
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// Every mode opens in the PvP Reveal's style (match-sheet.css, owner 22 Nov
-// 2026): the raid and Spire briefings ("I'm ready") and the break between
-// PvP rounds take the whole screen past the notch, with the Reveal's centred
-// gold kicker and big title, the content in the middle and a foot of buttons
-// at the bottom, every button whole and on screen. They were cards over the
-// arena. How a match ends: results-fit.spec.ts.
+// A raid's and the Spire's briefing ("I'm ready") and the break between PvP
+// rounds take the whole screen past the notch. A briefing (briefing/page.ts)
+// has its title at the top left, what wins at the top right and its buttons
+// at the bottom right, every button whole and on screen. How a match ends:
+// results-fit.spec.ts.
 const SIZES = [
   { width: 844, height: 390, phone: true, island: false },
   { width: 667, height: 375, phone: true, island: false },
@@ -22,91 +22,51 @@ const SIZES = [
   { width: 1440, height: 900, phone: false, island: false },
 ];
 
-/** The sheet as laid out: what the tests below hold it to. */
-async function sheet(page: Page, card: string) {
-  return page.evaluate((card) => {
-    const r = (e: Element | null) => {
-      // Whole pixels: the panel's pop-in can leave a last 0.01 px of scale.
-      const b = e!.getBoundingClientRect();
-      return {
-        x: Math.round(b.x),
-        y: Math.round(b.y),
-        w: Math.round(b.width),
-        h: Math.round(b.height),
-      };
+/** A briefing as laid out: what the tests below hold it to. */
+async function laidOut(page: Page) {
+  return page.evaluate((briefing) => {
+    const box = (e: Element) => {
+      const b = e.getBoundingClientRect();
+      return { x: b.x, y: b.y, right: b.right, bottom: b.bottom };
     };
-    const ov = document.getElementById("arena-overlay")!;
-    const c = ov.querySelector(card)!;
-    const title = c.querySelector(".rc-head .ui-title")!;
-    const foot = c.querySelector(".rc-foot")!;
-    const body = c.querySelector(".rc-body")!;
-    const buttons = Array.from(foot.querySelectorAll("button")).map(r);
-    // The note in the foot (what happens next): never a narrow column.
-    const note = foot.querySelector<HTMLElement>(".rc-meta");
-    const noteStyle = note && getComputedStyle(note);
-    const noteLines =
-      note && noteStyle && noteStyle.display !== "none"
-        ? Math.round(
-            note.getBoundingClientRect().height /
-              (parseFloat(noteStyle.lineHeight) ||
-                parseFloat(noteStyle.fontSize) * 1.3),
-          )
-        : 0;
-    // The title's own text, centred: measure its text, not its box.
-    const range = document.createRange();
-    range.selectNodeContents(title);
+    const part = (at: string) => document.querySelector(`${briefing} ${at}`)!;
     return {
-      overlay: r(ov),
-      card: r(c),
-      title:
-        range.getBoundingClientRect().x +
-        range.getBoundingClientRect().width / 2,
-      titleSize: parseFloat(getComputedStyle(title).fontSize),
-      body: r(body),
-      foot: r(foot),
-      buttons,
-      noteLines,
+      page: box(document.querySelector(briefing)!),
+      title: box(part(".bf-title")),
+      titleSize: parseFloat(getComputedStyle(part(".bf-title")).fontSize),
+      goal: box(part(".bf-goal")),
+      buttons: [...part(".bf-foot").querySelectorAll("button")].map(box),
     };
-  }, card);
+  }, BRIEFING);
 }
 
 function holds(
-  s: Awaited<ReturnType<typeof sheet>>,
+  {
+    page,
+    title,
+    titleSize,
+    goal,
+    buttons,
+  }: Awaited<ReturnType<typeof laidOut>>,
   size: { width: number; height: number },
 ) {
-  expect([s.overlay.x, s.overlay.y, s.overlay.w, s.overlay.h]).toEqual([
-    0,
-    0,
-    size.width,
-    size.height,
-  ]);
-  expect([s.card.x, s.card.y, s.card.w, s.card.h]).toEqual([
-    0,
-    0,
-    size.width,
-    size.height,
-  ]);
-  expect(Math.abs(s.title - size.width / 2)).toBeLessThanOrEqual(2);
-  expect(s.titleSize).toBeGreaterThanOrEqual(24);
-  // The foot below the content, at the bottom.
-  expect(s.foot.y).toBeGreaterThanOrEqual(s.body.y + s.body.h - 1);
-  expect(s.foot.y + s.foot.h).toBeLessThanOrEqual(size.height);
-  expect(s.buttons.length).toBeGreaterThan(0);
-  expect(s.noteLines).toBeLessThanOrEqual(2);
-  for (const b of s.buttons) {
-    expect(b.x).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.w).toBeLessThanOrEqual(size.width);
-    expect(b.y + b.h).toBeLessThanOrEqual(size.height);
-    expect(b.h).toBeGreaterThanOrEqual(44);
-    // Inside the foot, not spilling past it (1 px: each edge is rounded
-    // on its own, so a sum of two can be a pixel out on CI's fonts).
-    expect(b.x).toBeGreaterThanOrEqual(s.foot.x - 1);
-    expect(b.x + b.w).toBeLessThanOrEqual(s.foot.x + s.foot.w + 1);
+  expect(page).toEqual({ x: 0, y: 0, right: size.width, bottom: size.height });
+  expect(titleSize).toBeGreaterThanOrEqual(24);
+  // The title on the left, what wins on the right, clear of each other.
+  expect(title.x).toBeGreaterThanOrEqual(0);
+  expect(title.right).toBeLessThan(goal.x);
+  expect(goal.right).toBeLessThanOrEqual(size.width);
+  // The buttons under it, side by side, each whole and a finger tall.
+  expect(buttons.length).toBeGreaterThan(0);
+  for (const b of buttons) {
+    expect(b.y).toBeGreaterThan(goal.bottom);
+    expect(b.x).toBeGreaterThanOrEqual(goal.x - 1);
+    expect(b.right).toBeLessThanOrEqual(goal.right + 1);
+    expect(b.bottom).toBeLessThanOrEqual(size.height);
+    expect(b.bottom - b.y).toBeGreaterThanOrEqual(44);
   }
-  for (let i = 1; i < s.buttons.length; i++)
-    expect(s.buttons[i].x).toBeGreaterThanOrEqual(
-      s.buttons[i - 1].x + s.buttons[i - 1].w,
-    );
+  for (let i = 1; i < buttons.length; i++)
+    expect(buttons[i].x).toBeGreaterThanOrEqual(buttons[i - 1].right);
 }
 
 async function start(
@@ -217,14 +177,14 @@ for (const size of SIZES) {
         );
         const overlay = page.locator("#arena-overlay");
         if (mode === "raid") await push(page, `s.phase = "briefing";`);
-        await expect(overlay.locator(".rc-card.is-briefing")).toBeVisible();
+        await expect(overlay.locator(".bf")).toBeVisible();
         await expect(overlay).toHaveClass(/\bis-sheet\b/);
         // (Held while this device loads the arena: slow on a CPU renderer.)
         await expect(page.locator("#raid-instructions")).toBeEnabled({
           timeout: 45_000,
         });
         await page.waitForTimeout(300);
-        holds(await sheet(page, ".rc-card"), size);
+        holds(await laidOut(page), size);
         await snap(page, info, `${mode}-briefing-${label(size)}`);
 
         expect(errors).toEqual([]);

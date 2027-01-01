@@ -114,6 +114,8 @@ export interface PlayedRecording {
   pitch?: number;
   /** Cut short this long after it began, s. */
   cut?: number;
+  /** From `cut` it dies away over this long (s). */
+  cutFade?: number;
 }
 
 /** Something else that plays into the bus, its times `lead` s later. */
@@ -150,7 +152,9 @@ export async function renderRecordings(
     gain.gain.value = p.level;
     source
       .connect(gain)
-      .connect(p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut) : out);
+      .connect(
+        p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut, p.cutFade) : out,
+      );
     source.start(LEAD + p.at);
   }
   return withoutLead(await ctx.startRendering());
@@ -252,15 +256,38 @@ function median50(data: Float32Array) {
     );
   return powers.sort((a, b) => a - b)[powers.length >> 1];
 }
+/** Where a roar sits and a pop, a step or a word is heard: 200 Hz to 2 kHz. */
+const middleOf = (buffer: AudioBuffer) => between(buffer, 200, 2000);
+/** The loudest 50 ms of a sound in that middle (dBFS). */
+export const middleMost = async (buffer: AudioBuffer) =>
+  db(loudest50(await middleOf(buffer)));
+/** The share of `data`'s 50 ms that are over `floor` (dBFS). */
+function shareOver(data: Float32Array, floor: number) {
+  const win = Math.round(RATE * 0.05);
+  let over = 0,
+    all = 0;
+  for (let at = 0; at + win <= data.length; at += win, all++)
+    if (
+      db(data.subarray(at, at + win).reduce((n, v) => n + v * v, 0) / win) >
+      floor
+    )
+      over++;
+  return Math.round((over / all) * 100) / 100;
+}
 /**
- * A sound that goes on (a story's bed): as it mostly is, and at its most; and
- * what of it is shrill (3 kHz and up), which tires the ear when it goes on.
+ * A sound that goes on (a story's bed): as it mostly is, and at its most; the
+ * same in the middle, and how much of the time (0 to 1) it is over `floor`
+ * there; and what of it is shrill (3 kHz and up).
  */
-export async function measureSteady(buffer: AudioBuffer) {
-  const phone = await throughAPhone(buffer);
+export async function measureSteady(buffer: AudioBuffer, floor: number) {
+  const phone = await throughAPhone(buffer),
+    middle = await middleOf(buffer);
   return {
     phone: db(median50(phone)),
     phoneMost: db(loudest50(phone)),
+    middle: db(median50(middle)),
+    middleMost: db(loudest50(middle)),
+    busy: shareOver(middle, floor),
     shrill: db(median50(await between(buffer, 3000, 12000))),
     full: db(median50(buffer.getChannelData(0))),
     peak: peakOf(buffer),

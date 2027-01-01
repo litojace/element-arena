@@ -26,7 +26,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           width: 1,
           ms: 5400,
           cues: [
-            { at: 500, cue: "bonk" },
+            { at: 560, cue: "bonk" },
             { at: 1000, cue: "keeperNote", semitones: KEEPER_NOTES.do },
             { at: 4600, cue: "mm" },
           ],
