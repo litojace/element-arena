@@ -3,15 +3,16 @@
  * embers, round logs on it, and flames before and behind them. In the room's
  * own places, so that from the side one looks into it, and not at a picture.
  */
-import type { Fire, Flame } from "../../../props/fire/flames";
+import type { Fire } from "../../../props/fire/flames";
 import { clamp } from "../../../engine/time";
 import { OVEN, BENCH } from "../kitchen-map";
 import { lands, type Lens, type Place } from "./lens";
 import type { Pen } from "./materials";
+import { flamesIn } from "./oven-flames";
+import { createLogs } from "./oven-logs";
 import {
   CM,
   facingDoor,
-  facingUs,
   lying,
   painted,
   type Corners,
@@ -116,113 +117,14 @@ const farWall = () =>
     layBricks(c, w, h, false);
   });
 
-interface Log {
-  from: Place;
-  to: Place;
-  thick: number;
-}
 const at = (x: number, y: number, up: number): Place => ({ x, y, up });
-/** Two lie out toward the mouth; one leans on the nearer of them, its other end
- *  down on the embers by the mouth: from the side too one sees what holds it. */
-const LOGS: readonly Log[] = [
-  {
-    from: at(face - 0.72, 0.98, FLOOR + 0.07),
-    to: at(face - 0.07, 0.92, FLOOR + 0.07),
-    thick: 0.075,
-  },
-  {
-    from: at(face - 0.7, 1.36, FLOOR + 0.075),
-    to: at(face - 0.1, 1.44, FLOOR + 0.075),
-    thick: 0.08,
-  },
-  {
-    from: at(face - 0.6, 1.6, FLOOR + 0.31),
-    to: at(face - 0.08, 1.07, FLOOR + 0.07),
-    thick: 0.065,
-  },
-];
-const SIDES = 22,
-  EDGE_ON = 0.3;
-/** One side of a log, split along it; some cracks still glow. */
-const bark = (bright: number, glows: boolean) =>
-  painted(60, 4, DENSE, (c) => {
-    c.fillStyle = `rgb(${34 + 92 * bright},${14 + 34 * bright},${12 + 12 * bright})`;
-    c.fillRect(0, 0, 60, 4);
-    c.fillStyle = "rgba(20,6,6,.55)";
-    for (let x = 4; x < 60; x += 11) c.fillRect(x, 1.2, 7, 0.8);
-    if (!glows) return;
-    c.fillStyle = "#ff9a3c";
-    for (let x = 8; x < 60; x += 13) c.fillRect(x, 0.6, 5, 1.6);
-  });
-const sawn = () =>
-  painted(20, 20, 12, (c: Pen) => {
-    const ring = (r: number, color: string) => {
-      c.fillStyle = color;
-      c.beginPath();
-      c.arc(10, 10, r, 0, 7);
-      c.fill();
-    };
-    ring(9.9, "#2a0e0a");
-    ring(8.4, "#a3532a");
-    ring(6.2, "#c9743a");
-    ring(5.5, "#a85a2d");
-    ring(3.4, "#d6864a");
-    ring(1.3, "#7c3a1c");
-  });
-
-/** Flames in a row, as shares of the row's width and the mouth's height. */
-type Row = readonly { at: number; wide: number; tall: number }[];
-const BEHIND: Row = [
-    { at: 0.06, wide: 0.34, tall: 0.74 },
-    { at: 0.3, wide: 0.4, tall: 1 },
-    { at: 0.56, wide: 0.42, tall: 0.94 },
-    { at: 0.8, wide: 0.38, tall: 0.86 },
-    { at: 0.97, wide: 0.28, tall: 0.62 },
-  ],
-  BETWEEN: Row = [
-    { at: 0.06, wide: 0.28, tall: 0.6 },
-    { at: 0.28, wide: 0.32, tall: 0.86 },
-    { at: 0.52, wide: 0.34, tall: 0.74 },
-    { at: 0.76, wide: 0.32, tall: 0.82 },
-    { at: 0.96, wide: 0.24, tall: 0.5 },
-  ],
-  BEFORE: Row = [
-    { at: 0.05, wide: 0.2, tall: 0.5 },
-    { at: 0.27, wide: 0.22, tall: 0.5 },
-    { at: 0.52, wide: 0.24, tall: 0.44 },
-    { at: 0.76, wide: 0.22, tall: 0.54 },
-    { at: 0.95, wide: 0.17, tall: 0.32 },
-  ];
-/** From the side, over the bench, only the half by the mouth is seen: there they
- *  stand closer, and are drawn higher to fill it as they do from the front. */
-const FROM_THE_SIDE = { to: 0.96, wide: 0.8, higher: 1.35 };
-/** How far in each row is, from the far side of the fire to the near one, and
- *  where it begins when seen from the side: the front one's first flame burns
- *  before the log's end, where the mouth's rim would cut it. */
-const ROWS = [
-  { flames: BEHIND, near: 0.12, begins: 0.34, seed: 2 },
-  { flames: BETWEEN, near: 0.45, begins: 0.3, seed: 31 },
-  { flames: BEFORE, near: 0.8, begins: 0.74, seed: 77 },
-] as const;
 
 /** The mouth in the oven's face. */
 const OPENING = facingDoor(face, [mouth.back, mouth.front], [FLOOR, TOP]);
 
-export function createOvenInside({ molten }: Fire) {
-  const art = {
-    ...{ embers: embers(), wall: farWall(), sawn: sawn() },
-    line: painted(2, 2, 1, (c) => {
-      c.fillStyle = "#1c0a0a";
-      c.fillRect(0, 0, 2, 2);
-    }),
-    bark: Array.from({ length: SIDES }, (_, i) =>
-      // (Lit by the fire from above, and on its foot by the embers.)
-      bark(
-        0.25 + 0.6 * Math.max(0, Math.sin((2 * Math.PI * i) / SIDES)),
-        i % 5 === 2,
-      ),
-    ),
-  };
+export function createOvenInside(fire: Fire) {
+  const art = { embers: embers(), wall: farWall() },
+    logs = createLogs();
   const round = roundOfMouth(),
     lining = round.slice(1).map((end, i) => {
       const a = round[i],
@@ -271,101 +173,14 @@ export function createOvenInside({ molten }: Fire) {
       corners: lying([BACK, face], [mouth.back, mouth.front], FLOOR + 0.004),
     },
   ];
-  function log(lens: Lens, { from, to, thick }: Log): Surface[] {
-    const long = Math.hypot(to.x - from.x, to.y - from.y),
-      side = { x: -(to.y - from.y) / long, y: (to.x - from.x) / long };
-    const out = (p: Place, turn: number, r = thick): Place =>
-      at(
-        p.x + side.x * r * Math.cos(turn),
-        p.y + side.y * r * Math.cos(turn),
-        p.up + r * Math.sin(turn),
-      );
-    const faces = art.bark.flatMap((bark, i): Surface[] => {
-      const a = (2 * Math.PI * (i - 0.5)) / SIDES,
-        b = (2 * Math.PI * (i + 0.53)) / SIDES,
-        out0 = out(at(0, 0, 0), (a + b) / 2, 1),
-        mid = out(from, (a + b) / 2),
-        toEye =
-          out0.x * (lens.eye.x - mid.x) +
-          out0.y * (lens.eye.y - mid.y) +
-          out0.up * (lens.eye.up - mid.up);
-      const away = Math.hypot(
-        lens.eye.x - mid.x,
-        lens.eye.y - mid.y,
-        lens.eye.up - mid.up,
-      );
-      return toEye > 0
-        ? [
-            {
-              // (Where it turns away from us it has its line.)
-              art: toEye / away < EDGE_ON ? art.line : bark,
-              corners: [out(from, b), out(to, b), out(to, a), out(from, a)],
-            },
-          ]
-        : [];
-    });
-    const s = Math.SQRT2;
-    return [
-      ...faces,
-      ...[
-        { end: to, way: 1 },
-        { end: from, way: -1 },
-      ]
-        .filter(
-          ({ end, way }) =>
-            way *
-              ((to.x - from.x) * (lens.eye.x - end.x) +
-                (to.y - from.y) * (lens.eye.y - end.y)) >
-            0,
-        )
-        .map(({ end }): Surface => {
-          const corner = (k: number) =>
-            out(end, Math.PI / 4 + (k * Math.PI) / 2, thick * s);
-          return {
-            art: art.sawn,
-            corners: [corner(1), corner(0), corner(3), corner(2)],
-          };
-        }),
-    ];
-  }
-  /** A row of flames square to the lens, as `near` to it as told, 0 to 1. */
-  function row(lens: Lens, t: number, i: number): Surface {
-    const { flames, near, begins, seed } = ROWS[i],
-      side = lens.looks === "wall" ? FROM_THE_SIDE : null,
-      wide = (side ? DEEP : WIDE) * CM,
-      higher = side?.higher ?? 1,
-      tall = mouth.tall * higher * CM,
-      ups = [FLOOR, FLOOR + mouth.tall * higher] as const;
-    const along = (at: number) =>
-      wide * (side ? begins + (side.to - begins) * at : at);
-    return {
-      moves: true,
-      art: painted(wide, tall, DENSE, (c) =>
-        molten.together(
-          c,
-          flames.map(({ at, wide: w, tall: h }, n): Flame => ({
-            ...{ x: along(at), y: tall - 1 },
-            ...{ wide: wide * w * (side?.wide ?? 1), tall: tall * h },
-            ...{ t, seed: seed + n * 7 },
-          })),
-        ),
-      ),
-      corners: side
-        ? facingUs([BACK, face], mouth.back + WIDE * near, ups)
-        : facingDoor(BACK + DEEP * near, [mouth.back, mouth.front], ups),
-    };
-  }
   /** The furthest first; `own` is how much it shines. */
-  return (lens: Lens, t: number, own: number): Surface[] => {
-    const [farLog, nearLog, across] = LOGS;
-    return [
+  return (lens: Lens, t: number, own: number): Surface[] =>
+    [
       ...vault(lens),
-      row(lens, t, 0),
-      ...log(lens, farLog),
-      row(lens, t, 1),
-      ...log(lens, nearLog),
-      ...log(lens, across),
-      row(lens, t, 2),
+      flamesIn(fire, lens, t, "behind"),
+      ...logs.lower(lens),
+      flamesIn(fire, lens, t, "between"),
+      ...logs.upper(lens),
+      flamesIn(fire, lens, t, "before"),
     ].map((it) => ({ ...it, own, through: OPENING }));
-  };
 }

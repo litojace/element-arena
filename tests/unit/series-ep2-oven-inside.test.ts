@@ -1,7 +1,12 @@
 /** What is inside the oven shows through its mouth alone, never beside the
  *  oven (shot 37: its bricks stood in the room to the left of it). */
 import { describe, expect, it } from "vitest";
-import { OVEN } from "../../scripts/series/episodes/ep2/kitchen-map";
+import { BENCH, OVEN } from "../../scripts/series/episodes/ep2/kitchen-map";
+import {
+  type Log,
+  LOWER,
+  UPPER,
+} from "../../scripts/series/episodes/ep2/kitchen/oven-logs";
 import type { Lens } from "../../scripts/series/episodes/ep2/kitchen/lens";
 import { seen } from "../../scripts/series/episodes/ep2/kitchen/lens";
 import { roundInPicture } from "../../scripts/series/episodes/ep2/kitchen/round-in-picture";
@@ -40,5 +45,32 @@ describe("the box of the picture round the oven's mouth", () => {
   it("is none when some of it is behind the lens", () => {
     const behind = { x: ASLANT.eye.x + 1, y: 0, up: 1 };
     expect(roundInPicture(ASLANT, [...MOUTH, behind])).toBeUndefined();
+  });
+});
+
+describe("the logs in the oven", () => {
+  const apart = (a: Log, b: Log) =>
+    Math.hypot(a.to.y - b.to.y, a.to.up - b.to.up);
+  it("lie on its floor below", () => {
+    for (const { from, to, thick } of LOWER) {
+      expect(from.up).toBe(to.up);
+      expect(to.up - thick).toBeCloseTo(BENCH.tall);
+    }
+  });
+  it("lie above on two others, as far out as one sees them", () => {
+    for (const it of UPPER) {
+      const under = LOWER.filter(
+        (log) => Math.abs(apart(it, log) - it.thick - log.thick) < 1e-9,
+      );
+      expect(under).toHaveLength(2);
+      expect(Math.max(...under.map(({ to }) => to.x))).toBeGreaterThan(it.to.x);
+    }
+  });
+  it("end behind the mouth, whole", () => {
+    for (const { to, thick } of [...LOWER, ...UPPER]) {
+      expect(to.x).toBeLessThan(face);
+      expect(to.y - thick).toBeGreaterThan(mouth.back);
+      expect(to.y + thick).toBeLessThan(mouth.front);
+    }
   });
 });
