@@ -109,6 +109,11 @@ code, the roster to all the champions, and every name to something that exists.
 - **Nobody is overexposed** (owner, 1 Jan 2027). `foreground.py` turns the
   place's light down until the brightest spot of a figure is its drawing's own
   color: the light only shades, it never adds.
+- **Who stands round the device is who plays in it,** or who the screen is
+  about: change a battle's cast (`MOMENTS`, `screenshots.spec.ts`) and change
+  `shots.json` with it.
+- **Feet on one line:** the front row at `foot` .962, the back row at .87, each
+  with its shadow (`ground.py`; `rim.py` on top of the device).
 - **Everyone acts their own way.** No two in a picture share a pose and a
   mood, and the duel's two lean to each other (the same test).
 - **The screen is the capture, to the pixel.** The rendered device has an

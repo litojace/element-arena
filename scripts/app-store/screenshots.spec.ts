@@ -39,8 +39,8 @@ import {
 
 /**
  * Each battle at its best moment (owner, 8 Dec: "the best moment of a
- * match, not a quiet one"): the ultimates that go off in the last ticks
- * before the capture ([player, tick]), the cast swapped so the set shows
+ * match, not a quiet one"): the skills that go off in the last ticks
+ * before the capture ([player, tick, slot]; the ultimate if no slot), the cast swapped so the set shows
  * more champions (scene's fighter -> this one), and the raid squad on spots
  * clear of the boss so no name sits on it. `__looks` dresses a champion in one
  * of its skins. Read by scenes.ts in the page.
@@ -49,25 +49,25 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
   raid: {
     // Offsets from the boss: the player (the camera follows them), Frost,
     // Moss and Hoot.
+    // Outside the slam's ring.
     __spots: [
-      [-300, 170],
-      [40, 230],
-      [-380, -110],
-      [360, -130],
+      [-225, 150],
+      [110, 235],
+      [-290, -50],
+      [270, -100],
     ],
-    // Not Frost's (Tidefin's Riptide Wave): it rolls up from the bottom
-    // and lies across the boss in every frame, a flat cyan band that read
-    // as a glitch.
-    __ults: [
-      [0, 4],
-      [2, 10],
-      [3, 13],
-      [4, 13],
+    // The player's Sunfire Pillar behind the boss, in Hoot's Mind Maze, with
+    // Moss's wing dust on the way. Not Frost's ultimate (Tidefin's
+    // Riptide Wave): it lies across the boss, a flat cyan band.
+    __casts: [
+      [3, 6],
+      [0, 11],
+      [2, 15, 0],
     ],
-    __cast: { pyranda: "wombolder", glacelle: "tidefin", pangrove: "lumoth" },
+    __cast: { pyranda: "cindrake", glacelle: "tidefin", pangrove: "lumoth" },
   },
   duel: {
-    __ults: [
+    __casts: [
       [1, 1],
       [0, 5],
     ],
@@ -87,7 +87,7 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
   teams: {
     // Blaze (Mystowl) lays the Mind Maze round Moss at the first tick
     // (scenes.ts), under Moss's own leaves.
-    __ults: [
+    __casts: [
       [1, 5],
       [3, 9],
     ],
@@ -116,7 +116,7 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [680, 420],
       [880, 700],
     ],
-    __ults: [
+    __casts: [
       [1, 2],
       [3, 4],
       [0, 6],
@@ -130,8 +130,9 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
     __seed: 7,
     __showerIn: 7 * 60,
     // On the iPhone the player stands further left, so the camera shows
-    // the PLAZA MAP board clear of the headline (round 9).
-    __standAt: { "iphone-medium": [-265, 0] },
+    // the PLAZA MAP board, but not so far that the word on the track comes
+    // in under the TODAY button, and clear of the lamp post.
+    __standAt: { "iphone-medium": [-60, 0] },
     __folkSpots: {
       Stroller: [80, -60],
       Sightseer: [296, -83],
@@ -276,7 +277,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     // (the Plaza's moved townsfolk too) is one capture, taken at once: the
     // scene waited for its moment (the Plaza's pigeons clear of the people).
     const moment = MOMENTS[scene.name] ?? {};
-    if (!moment.__ults && !moment.__spireUlts) {
+    if (!moment.__casts && !moment.__spireUlts) {
       await parkPointer(page, `${device.name} ${scene.name}`);
       const clip = await scene.crop?.(page);
       const still = (await page.screenshot({ clip })) as Buffer;

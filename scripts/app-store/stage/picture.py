@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import air  # noqa: E402
 import ground  # noqa: E402
 import numpy as np  # noqa: E402
+import rim  # noqa: E402
 import screen  # noqa: E402
 import shots  # noqa: E402
 import words  # noqa: E402
@@ -108,7 +109,8 @@ def main():
     picture.alpha_composite(headline)
     front = Image.open(o.front).convert("RGBA")
     played(picture, screen.box(v, o.device, shot["device"]), os.path.join(o.captures, o.device, shot["capture"]), o.device)
-    picture.alpha_composite(front if front.size == v.size else front.resize(v.size, Image.LANCZOS))
+    front = front if front.size == v.size else front.resize(v.size, Image.LANCZOS)
+    picture.alpha_composite(rim.lit(front, v, shot, o.device))
     clear = [box, screen.box(v, o.device, shot["device"]), *faces(v, shot, o.device)]
     if "logo" in shot:
         clear.append(signed(picture, shot["logo"], o.cuts))

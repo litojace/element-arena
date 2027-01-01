@@ -10,6 +10,7 @@ from PIL import Image
 INK = (22, 16, 38)
 DEEP = .8        # how dark it is right at the feet
 ROUND = .6       # its depth to its width, on the floor
+THIN = .13       # its least depth to its width in the picture: on a floor level with our eyes it still shows
 BEHIND = .07     # a figure's drawing shows its toes: its weight is this much of its height behind them
 
 
@@ -19,7 +20,8 @@ def _patch(v, x, away, wide, high, strength):
     mid, row = v.seen(x, away, high)
     # Deeper in the picture the same length is shorter: by our eyes' height.
     far = v.focal * v.unit / away
-    across, deep = wide * far, wide * ROUND * far * (v.eye - high) / away
+    across = wide * far
+    deep = max(across * ROUND * (v.eye - high) / away, across * THIN)
     xs, ys = (np.arange(w)[None] - mid) / across, (np.arange(h)[:, None] - row) / deep
     return strength * np.clip(1 - np.hypot(xs, ys), 0, 1) ** .95
 

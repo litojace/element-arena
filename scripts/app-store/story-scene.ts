@@ -31,7 +31,7 @@ export const story: Scene = {
     await openOver(page, STORY_PAGE.comic);
     const comic = page.locator(".story-comic");
     while ((await comic.getAttribute("data-page")) !== STORY_PAGE.page)
-      await stepOnce(page, () => page.locator(".sc-pages").click());
+      await stepOnce(page, () => comic.locator(".sc-next").click());
     // Every bubble said and the camera at rest.
     await page.waitForTimeout(playsFor(STORY_PAGE) + 1200);
     await expect(comic).toHaveAttribute("data-page", STORY_PAGE.page);

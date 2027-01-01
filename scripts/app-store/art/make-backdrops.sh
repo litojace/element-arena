@@ -17,7 +17,7 @@ den() {
   local name=$1 window=-200,1800,-300,1000
   mkdir -p "$work/$name"
   (cd "$here/../../den-blender" &&
-    "$python" render.py "$work/$name" "$name" --look="$window" --scale 1.6 --samples 16 &&
+    "$python" "$here/whole_den.py" "$work/$name" "$name" --look="$window" --scale 1.6 --samples 16 &&
     "$python" paint_den.py "$work/$name" "$name" --look)
   cp "$work/$name/look.png" "$work/den-$name.png"
 }

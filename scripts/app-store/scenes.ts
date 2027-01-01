@@ -133,16 +133,18 @@ export async function play(page: Page, ticks: number) {
       w.__shot.tick++;
       for (const [i, p] of a.players.entries()) {
         let input = inputs(p, i, w.__shot.tick);
-        // The App Store set's big moment: ultimates at the ticks it asks for.
-        if (
+        // The App Store set's big moment: the skills it asks for, at their
+        // ticks; its ultimate (slot 3) for a fighter with no slot named.
+        const cast =
           input &&
           w.__shot.final &&
-          (w.__ults ?? []).some(
+          (w.__casts ?? []).find(
             ([j, t]: number[]) => j === i && t === w.__shot.tick,
-          )
-        ) {
-          p.ult = 100;
-          input = { ...input, skill: 3 };
+          );
+        if (cast) {
+          const skill = cast[2] ?? 3;
+          if (skill === 3) p.ult = 100;
+          input = { ...input, skill };
         }
         if (input) a.submit(p, { ...m.blankInput(), seq: p.ack + 1, ...input });
       }
@@ -202,6 +204,7 @@ export const SCENES: Scene[] = [
         if (boss === "emberwing") a.takeoff();
         // Some way into the fight, still in its first phase.
         a.boss().hp *= 0.72;
+        a.raid.elapsed = 64;
         const heroes = a.heroes();
         const spots = [
           [620, 560],

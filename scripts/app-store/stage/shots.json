@@ -17,32 +17,32 @@
     "figures": [
       {
         "cut": "cragmuff",
-        "x": 0.845,
-        "foot": 0.74,
-        "tall": 3.2
+        "x": 0.85,
+        "foot": 0.8,
+        "tall": 2.35
       },
       {
-        "cut": "wombolder-stomp",
-        "x": 0.071,
-        "foot": 0.88,
-        "tall": 0.8
+        "cut": "cindrake-stomp",
+        "x": 0.073,
+        "foot": 0.87,
+        "tall": 0.86
       },
       {
         "cut": "tidefin-point",
         "x": 0.2,
-        "foot": 0.97,
+        "foot": 0.962,
         "tall": 0.68
       },
       {
         "cut": "lumoth-wave",
-        "x": 0.927,
-        "foot": 0.94,
+        "x": 0.923,
+        "foot": 0.962,
         "tall": 0.66
       },
       {
         "cut": "mystowl-salute",
         "x": 0.79,
-        "foot": 0.975,
+        "foot": 0.962,
         "tall": 0.68,
         "flip": true
       }
@@ -74,9 +74,9 @@
             "tall": 4.5
           },
           {
-            "cut": "wombolder-stomp",
-            "x": 0.085,
-            "foot": 0.9,
+            "cut": "cindrake-stomp",
+            "x": 0.075,
+            "foot": 0.87,
             "tall": 0.72
           },
           {
@@ -87,8 +87,8 @@
           },
           {
             "cut": "lumoth-wave",
-            "x": 0.914,
-            "foot": 0.93,
+            "x": 0.905,
+            "foot": 0.962,
             "tall": 0.62
           },
           {
@@ -126,19 +126,19 @@
       {
         "cut": "pyranda-listen",
         "x": 0.2,
-        "foot": 0.96,
+        "foot": 0.962,
         "tall": 0.64
       },
       {
-        "cut": "voltkit-leap",
-        "x": 0.079,
-        "foot": 0.86,
-        "tall": 0.72
+        "cut": "pangrove-wave",
+        "x": 0.065,
+        "foot": 0.87,
+        "tall": 0.7
       },
       {
         "cut": "terradon-chill",
         "x": 0.815,
-        "foot": 0.95,
+        "foot": 0.962,
         "tall": 0.72
       },
       {
@@ -170,8 +170,8 @@
             "tall": 0.36
           },
           {
-            "cut": "voltkit-leap",
-            "x": 0.079,
+            "cut": "pangrove-wave",
+            "x": 0.065,
             "foot": 0.87,
             "tall": 0.45
           },
@@ -210,14 +210,14 @@
       {
         "cut": "hellforge-leap",
         "x": 0.135,
-        "foot": 0.955,
+        "foot": 0.962,
         "tall": 0.72,
         "air": 0.07
       },
       {
         "cut": "frostglaze-giggle",
-        "x": 0.868,
-        "foot": 0.94,
+        "x": 0.865,
+        "foot": 0.962,
         "tall": 0.72,
         "air": 0.05
       }
@@ -541,26 +541,26 @@
     "figures": [
       {
         "cut": "voltkit-leap",
-        "x": 0.104,
-        "foot": 0.86,
+        "x": 0.106,
+        "foot": 0.87,
         "tall": 0.7
       },
       {
         "cut": "pangrove-dare",
         "x": 0.205,
-        "foot": 0.965,
+        "foot": 0.962,
         "tall": 0.56
       },
       {
         "cut": "halcyra-guard",
-        "x": 0.921,
-        "foot": 0.86,
+        "x": 0.919,
+        "foot": 0.87,
         "tall": 0.72
       },
       {
         "cut": "mystowl-point",
         "x": 0.805,
-        "foot": 0.965,
+        "foot": 0.962,
         "tall": 0.56,
         "flip": true
       }
@@ -628,7 +628,7 @@
       {
         "cut": "pyranda-charge",
         "x": 0.19,
-        "foot": 0.96,
+        "foot": 0.962,
         "tall": 0.8
       },
       {
@@ -640,7 +640,7 @@
       {
         "cut": "shadopus-dare",
         "x": 0.81,
-        "foot": 0.96,
+        "foot": 0.962,
         "tall": 0.75,
         "flip": true
       },
@@ -712,24 +712,17 @@
     },
     "figures": [
       {
-        "cut": "astrabun-hop",
-        "x": 0.068,
-        "foot": 0.87,
+        "cut": "voltkit-leap",
+        "x": 0.122,
+        "foot": 0.962,
+        "tall": 0.98
+      },
+      {
+        "cut": "cindrake-reach",
+        "x": 0.875,
+        "foot": 0.962,
         "tall": 0.95,
-        "air": 0.12
-      },
-      {
-        "cut": "glacelle-guard",
-        "x": 0.185,
-        "foot": 0.965,
-        "tall": 0.72,
-        "air": 0.08
-      },
-      {
-        "cut": "terradon-chill",
-        "x": 0.935,
-        "foot": 0.93,
-        "tall": 0.78
+        "flip": true
       }
     ],
     "air": "pollen",
@@ -748,24 +741,17 @@
         },
         "figures": [
           {
-            "cut": "astrabun-hop",
-            "x": 0.073,
-            "foot": 0.88,
-            "tall": 0.8,
-            "air": 0.12
+            "cut": "voltkit-leap",
+            "x": 0.12,
+            "foot": 0.962,
+            "tall": 0.72
           },
           {
-            "cut": "glacelle-guard",
-            "x": 0.18,
-            "foot": 0.965,
-            "tall": 0.62,
-            "air": 0.08
-          },
-          {
-            "cut": "terradon-chill",
+            "cut": "cindrake-reach",
             "x": 0.87,
-            "foot": 0.95,
-            "tall": 0.78
+            "foot": 0.962,
+            "tall": 0.78,
+            "flip": true
           }
         ]
       }
@@ -790,25 +776,25 @@
       {
         "cut": "pyranda-dance",
         "x": 0.19,
-        "foot": 0.97,
+        "foot": 0.962,
         "tall": 0.95
       },
       {
         "cut": "sunbara-cheer",
         "x": 0.075,
-        "foot": 0.88,
+        "foot": 0.87,
         "tall": 1.15
       },
       {
         "cut": "coilemur-dance",
         "x": 0.82,
-        "foot": 0.97,
+        "foot": 0.962,
         "tall": 1.0
       },
       {
         "cut": "duskveil-chill",
         "x": 0.935,
-        "foot": 0.88,
+        "foot": 0.87,
         "tall": 1.05
       }
     ],
@@ -873,28 +859,28 @@
     "figures": [
       {
         "cut": "hellforge",
-        "x": 0.093,
-        "foot": 0.86,
-        "tall": 0.62
-      },
-      {
-        "cut": "emberkiln",
-        "x": 0.215,
-        "foot": 0.97,
+        "x": 0.09,
+        "foot": 0.87,
         "tall": 0.58
       },
       {
+        "cut": "emberkiln",
+        "x": 0.237,
+        "foot": 0.962,
+        "tall": 0.5
+      },
+      {
         "cut": "frostglaze",
-        "x": 0.795,
-        "foot": 0.96,
-        "tall": 0.58,
+        "x": 0.772,
+        "foot": 0.962,
+        "tall": 0.5,
         "air": 0.05
       },
       {
         "cut": "thunderglaze",
-        "x": 0.897,
-        "foot": 0.86,
-        "tall": 0.66
+        "x": 0.901,
+        "foot": 0.87,
+        "tall": 0.62
       }
     ],
     "air": "gold-dust",
@@ -959,38 +945,38 @@
     "figures": [
       {
         "cut": "mossloth-wave",
-        "x": 0.088,
-        "foot": 0.85,
+        "x": 0.092,
+        "foot": 0.87,
         "tall": 0.72
       },
       {
         "cut": "sproutling",
         "x": 0.155,
-        "foot": 0.985,
+        "foot": 0.962,
         "tall": 0.36
       },
       {
         "cut": "dragonling",
         "x": 0.275,
-        "foot": 0.985,
+        "foot": 0.962,
         "tall": 0.36
       },
       {
         "cut": "auralynx-wave",
-        "x": 0.918,
-        "foot": 0.85,
+        "x": 0.915,
+        "foot": 0.87,
         "tall": 0.74
       },
       {
         "cut": "quillpup",
         "x": 0.845,
-        "foot": 0.985,
+        "foot": 0.962,
         "tall": 0.4
       },
       {
         "cut": "captain",
         "x": 0.715,
-        "foot": 0.985,
+        "foot": 0.962,
         "tall": 0.3
       }
     ],
