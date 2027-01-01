@@ -15,7 +15,8 @@
  * world px): the Plaza (plaza-pets.ts) and the battle (pet-follow.ts) move
  * and draw it. Seeded per pet, so two pets never wander in step.
  */
-import { PET_TRICK_SECONDS, type PetTrick } from "./pet-rig";
+import type { PetSpecies } from "../../../../packages/shared/src/pets";
+import { PET_TRICK_SECONDS, trickSeconds, type PetTrick } from "./pet-rig";
 
 export interface PetRoamOptions {
   /** Seconds its person stands still before its first errand. */
@@ -98,6 +99,8 @@ export class PetRoam {
   constructor(
     readonly o: PetRoamOptions,
     seed = 1,
+    /** Whose moves it does on its errands (their length). */
+    private readonly species?: PetSpecies,
   ) {
     let s = (Math.abs(seed) * 2246822519) >>> 0 || 7;
     this.rnd = () => {
@@ -166,7 +169,12 @@ export class PetRoam {
         this.trickDone = true;
         trick = this.pickTrick();
         // Long enough to finish it before it heads back.
-        this.wait = Math.max(this.wait, PET_TRICK_SECONDS[trick] + 0.4);
+        this.wait = Math.max(
+          this.wait,
+          (this.species
+            ? trickSeconds(trick, this.species)
+            : PET_TRICK_SECONDS[trick]) + 0.4,
+        );
       }
       if (this.wait <= 0 && !busy) {
         // Done: back to heel, or (an errand at heel) just sit again.

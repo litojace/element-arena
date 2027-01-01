@@ -1057,7 +1057,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "雪の下で育った。",
   "shop.pet.pet-sproutling-tea": "茶畑",
   "shop.pet.pet-sproutling-tea.text":
-    "抹茶グリーン。長い茶摘みの日のための帽子つき。",
+    "抹茶グリーン。帽子はティーカップ、しかも一滴もこぼさない。",
   "shop.pet.pet-sproutling-acorn": "どんぐり斥候",
   "shop.pet.pet-sproutling-acorn.text": "帽子なしで巣から出たことがない。",
   "shop.pet.pet-sproutling-toadstool": "毒きのこ",
@@ -1065,7 +1065,7 @@ const lines: Lines<typeof shop> = {
     "赤に白い水玉の帽子。食べちゃダメ。",
   "shop.pet.pet-sproutling-rose": "バラのワルツ",
   "shop.pet.pet-sproutling-rose.text":
-    "くるっと回るたび花びらのスカーフがひらり。",
+    "くるっと回るたび花びらのスカートがひらり。",
   "shop.pet.pet-sproutling-dew": "朝つゆ",
   "shop.pet.pet-sproutling-dew.text": "その日いちばんのしずくを身につけてる。",
   "shop.pet.pet-sproutling-honeybee": "ミツバチ",
@@ -1167,7 +1167,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "シルクハットでとってもゆっくりお散歩。",
   "shop.pet.pet-shellkin-diver": "深海ダイバー",
-  "shop.pet.pet-shellkin-diver.text": "マスクをつけて、泡がぷくぷく。",
+  "shop.pet.pet-shellkin-diver.text": "ヘルメットをかぶって、泡がぷくぷく。",
   "shop.pet.pet-shellkin-captain": "キャプテン",
   "shop.pet.pet-shellkin-captain.text": "ひとり艦隊の司令官。",
   "shop.pet.pet-shellkin-pearl": "パールベル",

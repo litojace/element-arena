@@ -71,6 +71,7 @@ describe("a comic in the calmer settings", () => {
       // Voltkit's "+" before the leap: another waits where it lands.
       "ch7.marks/sproing: mark-plus",
       // A blow's stars, already seen on the page before.
+      "c8.evening/the-title: dizzy-stars-far",
       "c8.evening/the-title: dizzy-stars",
     ]);
   });
