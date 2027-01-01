@@ -51,7 +51,7 @@ it is filmed once more before it is shown.
 | 4     | 21–26  | locked | 9.7   | 11     | 31 Dec |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
 | 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
-| 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
+| 7     | 40–43b | locked | 5     | 6      | 31 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
 | 10    | 53–57  | locked | 5.5   | 7      | 31 Dec |
@@ -69,7 +69,8 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
 
 1. 4 and 6: locked anew on 31 December (the owner's yes, 5:38 PM PT): the run,
    the leap and the throw as approved before, shadows and the far foot mended.
-   7: the owner opened it for one thing, Pyranda's far foot in 40 and 41.
+   7: opened for one thing, Pyranda's far foot in 40 and 41; locked anew the
+   same day (the owner's yes, 8:07 PM PT).
 2. 12, 7, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`). Then one line to the composer.
@@ -78,6 +79,10 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
 
 Before a scene is filmed: `check-over.mts` with `--every 1` and
 `check-room-lines.mts` over its shots with the code of the day.
+
+In 50 and 51 the box covers the paws that bear it from below. The mend of the
+scrap below (`aaf839581`) had brought them over its front; `30ae3f0d5` puts that
+right, so whoever takes the first commit needs the second.
 
 On 31 December a scrap of a tiny box was found in the corner of whoever holds the
 box at the paws (`cast/held-box.ts`, a held box drawn as a mask). It is mended.
