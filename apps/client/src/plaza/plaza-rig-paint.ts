@@ -12,8 +12,10 @@ import {
   raisedArmFits,
   risingArms,
 } from "../animation/assets";
+import { huggedGrip, type HuggedGrip } from "../animation/hugged-pose";
 import { isMirrorOf } from "../animation/mirrored-art";
 import { frontPartOrder } from "../art/creature-part-order";
+import { liftOfHugged, onlyHugged, withoutHugged } from "../art/hugged-piece";
 import {
   creatureSvgRenderer,
   type CreaturePart,
@@ -68,6 +70,8 @@ interface PaintedPart {
   trimmed: Trimmed;
   /** An arm's raised drawing, in the same box. */
   raised?: Trimmed;
+  /** What a costume has it hug, by itself, in the same box. */
+  hugged?: { trimmed: Trimmed; grip: HuggedGrip };
   /** Its own drawing facing right, in the same box. */
   fromRight?: Trimmed;
 }
@@ -238,7 +242,9 @@ export async function* paintRig(
       continue;
     }
     for (const part of parts) {
-      const svg = svgOf(part, "normal");
+      const whole = svgOf(part, "normal"),
+        svg = withoutHugged(whole),
+        lift = liftOfHugged(whole);
       if (part.arm && isHeldUp(svg)) rig.low[part.arm] = true;
       const one: PaintedPart | null = await paint(part, svg);
       if (rig.dropped) return;
@@ -249,17 +255,31 @@ export async function* paintRig(
       // A robe's front seen from its right, turned round to lie in this box.
       // (The head is one picture with all it carries, the same both ways.)
       if (rightSvg && !FACE.includes(name)) {
-        const own = rightSvg(name);
-        if (!isMirrorOf(own, renderers.get("normal")!(name), "right", view)) {
+        const own = withoutHugged(rightSvg(name)),
+          here = withoutHugged(renderers.get("normal")!(name));
+        if (!isMirrorOf(own, here, "right", view)) {
           one.fromRight = (
-            await paint(part, mirroredSvg(rightSvg(name, boxOf(part))))
+            await paint(
+              part,
+              mirroredSvg(withoutHugged(rightSvg(name, boxOf(part)))),
+            )
           )?.trimmed;
           if (rig.dropped) return;
           yield;
         }
       }
+      if (lift !== undefined && view !== "up") {
+        const held = await paint(part, onlyHugged(whole));
+        if (rig.dropped) return;
+        if (held)
+          one.hugged = {
+            trimmed: held.trimmed,
+            grip: huggedGrip(view, [part.jx, part.jy], lift),
+          };
+        yield;
+      }
       if (!raisedSvg || !isArm(name) || !rising.includes(name)) continue;
-      const up = raisedSvg(name, boxOf(part));
+      const up = withoutHugged(raisedSvg(name, boxOf(part)));
       if (!raisedArmFits(id, view, name, up)) continue;
       one.raised = (await paint(part, up))?.trimmed;
       if (rig.dropped) return;
@@ -294,6 +314,11 @@ export async function* paintRig(
     if (p) {
       Object.assign(p.part, await placed(p.trimmed));
       if (p.raised) p.part.raised = await placed(p.raised);
+      if (p.hugged)
+        p.part.hugged = {
+          ...(await placed(p.hugged.trimmed)),
+          grip: p.hugged.grip,
+        };
       if (p.fromRight) p.part.fromRight = await placed(p.fromRight);
       parts.push(p.part);
       yield;

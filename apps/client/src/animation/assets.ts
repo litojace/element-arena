@@ -1,5 +1,6 @@
 import { carriedLayer } from "../art/creature-part-order";
 import { holdsMallet, holdsPiece, withoutHeld } from "../art/held-piece";
+import { handsFree, liftOfHugged, onlyHugged } from "../art/hugged-piece";
 import { armSeat } from "../skins/arm-seat";
 import { isHeldUp } from "../skins/free-paw";
 import { isHung } from "../skins/tailored/over-tail/hung";
@@ -36,6 +37,7 @@ import {
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
+import { huggedGrip, huggingArm, type HuggedGrip } from "./hugged-pose";
 import { AT_REST } from "./calm-ending";
 import { onlyLit, withoutDefs } from "./light-copies";
 import {
@@ -599,6 +601,9 @@ function makeRigAssets(
       creatureSvgRenderer(id, dir, "normal", look, false, "rest", small),
     ]),
   );
+  /** The same, what a costume has it hug apart (huggedAssets). */
+  const whole = new Map(drawings);
+  for (const [dir, render] of whole) drawings.set(dir, handsFree(render));
   return [
     ...directions.flatMap((dir) =>
       partsFor(id).flatMap((part) => {
@@ -623,6 +628,7 @@ function makeRigAssets(
         ),
       ),
     ...raisedArmAssets(id, look, directions, small),
+    ...huggedAssets(id, look, whole),
   ];
 }
 /** Whether a look puts nothing on a layer (empty-art.ts), which it then notes. */
@@ -782,14 +788,8 @@ function raisedArmAssets(
   return directions.flatMap((dir) => {
     const arms = risingArms(id, dir);
     if (!arms.length) return [];
-    const render = creatureSvgRenderer(
-      id,
-      dir,
-      "normal",
-      look,
-      false,
-      "raised",
-      small,
+    const render = handsFree(
+      creatureSvgRenderer(id, dir, "normal", look, false, "raised", small),
     );
     const free = arms.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);
@@ -833,6 +833,73 @@ function raisedArmAssets(
       raisedArt.set(own, { key: own, flipX: false, origin });
       return { ...drawn, key: own };
     });
+  });
+}
+/** The picture of what a costume has its champion hug, and how its paw has it. */
+export interface HuggedArt {
+  key: string;
+  flipX: boolean;
+  /** Its grip's point, as a fraction of the picture. */
+  origin: readonly [number, number];
+  grip: HuggedGrip;
+}
+/** Each such thing, by the key of the arm that hugs it. */
+export const huggedArt = new Map<string, HuggedArt>();
+/**
+ * A hugged thing with an up is a picture of its own, which stays upright
+ * (hugged-thing.ts), and its arm's pictures leave it out. It is cut to the
+ * resting arm's box, which was measured with it. The right view turns the left
+ * one's round, as its arm does.
+ */
+function huggedAssets(
+  id: CharacterId,
+  look: SkinLook | null,
+  drawings: ReadonlyMap<Facing, ReturnType<typeof creatureSvgRenderer>>,
+): RigAsset[] {
+  const suffix = skinSuffix(id, look);
+  let fromLeft: { key: string; svg: string } | undefined;
+  return [...drawings].flatMap(([dir, render]) => {
+    const arm = huggingArm(dir);
+    if (!arm || dir === "up") return [];
+    const own = rigKey(id, dir, arm, suffix),
+      svg = render(arm),
+      lift = liftOfHugged(svg);
+    huggedArt.delete(own);
+    if (lift === undefined) return [];
+    const layout = partLayout(id, arm, dir, look),
+      joint = [layout.x * 2 + 100, layout.y * 2 + 130] as const,
+      grip = huggedGrip(dir, joint, lift),
+      [gx, gy] = grip.at;
+    const plain = onlyHugged(svg);
+    if (fromLeft && isMirrorOf(plain, fromLeft.svg, dir, "left")) {
+      const { box: b } = partLayout(id, arm, "left", look);
+      huggedArt.set(own, {
+        key: fromLeft.key,
+        flipX: true,
+        origin: [mirroredOrigin(b, gx), (gy - b[1]) / b[3]],
+        grip,
+      });
+      return [];
+    }
+    const { box: b } = layout,
+      key = `${own}~hugged`,
+      origin = [(gx - b[0]) / b[2], (gy - b[1]) / b[3]] as const,
+      drawn = onlyHugged(render(arm, b.join(" "))),
+      made: RigAsset = {
+        key,
+        url: "data:image/svg+xml;base64," + btoa(drawn),
+        width: b[2],
+        height: b[3],
+        originX: origin[0],
+        originY: origin[1],
+        x: layout.x,
+        y: layout.y,
+      };
+    if (dir === "left") fromLeft = { key, svg: plain };
+    artWidths.set(key, b[2]);
+    artOrigins.set(key, origin);
+    huggedArt.set(own, { key, flipX: false, origin, grip });
+    return [made, ...lumeAssets(made, drawn)];
   });
 }
 /** A point of the creature art (200×190 canvas) in rig pixels from its root. */
