@@ -43,13 +43,14 @@ export function caught(
 
 /** The share of a flash's time that each of its glints takes. */
 const EACH = 0.6;
-/** Thrown off once, at `k` of a flash's time. */
+/** Thrown off once, at `k` of a flash's time; `lies` as in `glint`. */
 export function thrownOff(
   lamp: Lamp,
   { count, size, from = 0, to = 1 }: Glints,
   k: number,
   seed: number,
   place: Place,
+  lies = false,
 ) {
   const n = howMany(lamp, count);
   for (let i = 0; i < n; i++) {
@@ -64,6 +65,8 @@ export function thrownOff(
       ),
       size * (0.7 + 0.5 * hash(own + 2)),
       (k - starts) / EACH,
+      1,
+      lies,
     );
   }
 }

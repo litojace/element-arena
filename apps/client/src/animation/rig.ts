@@ -44,7 +44,12 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
-import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showTexture,
+  sizeByResolution,
+  turnLike,
+} from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
   type BackWeapon,
@@ -1965,12 +1970,11 @@ export class FighterRig {
           }
           this.twins.seat(twin, image);
           shown.add(l.key);
+          turnLike(twin, image);
           twin
-            .setOrigin(image.originX, image.originY)
             .setPosition(image.x, image.y)
             .setScale(image.scaleX, image.scaleY)
             .setRotation(image.rotation)
-            .setFlip(image.flipX, image.flipY)
             .setVisible(image.visible)
             .setAlpha(
               image.alpha *
@@ -2416,7 +2420,7 @@ export class FighterRig {
         flat: this.groundFlat,
         drop: this.drop,
         groundY: ground,
-        noGround: pose.skinGround === false,
+        wornOnly: pose.wornOnly,
         scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
         showPlate: (seen) => (this.plateSeen = seen),
@@ -2535,8 +2539,10 @@ export class FighterRig {
       );
     }
     // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
-    // dizzy stars circle a fainted head.
-    if (this.character === "duskveil" && state !== "defeat") {
+    // dizzy stars circle a fainted head. (A skin worn without its aura, in a
+    // comic, has no dots circling it either.)
+    const bareSkin = !!pose.wornOnly && !!pose.skin;
+    if (this.character === "duskveil" && state !== "defeat" && !bareSkin) {
       // A beaten head hangs: they circle under its chin, off its mouth.
       const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
         strength = this.root.alpha;
@@ -2665,6 +2671,7 @@ function skinMomentAsked(
   pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
+  if (pose.wornOnly) return undefined;
   const slot = MOMENT_OF[state],
     skin = pose.skin?.skin,
     piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));
