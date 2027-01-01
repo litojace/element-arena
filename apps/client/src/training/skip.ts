@@ -11,6 +11,17 @@ import { price } from "../ui/components";
 import { askConfirm } from "../ui/hub-panel";
 import { holding, setHold } from "./clock";
 
+/** The controller's button for Skip: View (Back, Select), free in a fight. */
+export const PAD_SKIP = { index: 8, label: "VIEW" };
+let padSkipDown = false;
+/** Looked at with every snapshot: has that button just been pressed? */
+export function padAsksToSkip(): boolean {
+  const down = !!firstPad()?.buttons[PAD_SKIP.index]?.pressed,
+    fresh = down && !padSkipDown;
+  padSkipDown = down;
+  return fresh && !holding("loading") && !holding("ask");
+}
+
 /** Ask; true: the player knows it all and goes on without it. */
 export async function askToSkip(): Promise<boolean> {
   if (holding("ask")) return false;

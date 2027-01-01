@@ -98,6 +98,34 @@ export async function fingers(page: Page) {
     up: () => send("touchEnd"),
   };
 }
+type Hand = Awaited<ReturnType<typeof fingers>>;
+
+/** The joystick, slid until the spot is reached. */
+export async function walkToTheSpot(page: Page, hand: Hand) {
+  const stick = await middle(page, "#mobile-controls .joystick");
+  await hand.down(stick);
+  await hand.move({ x: stick.x + 45, y: stick.y });
+  await expect
+    .poll(async () => (await lesson(page))?.step, { intervals: [60] })
+    .toBe(1);
+  await hand.up();
+}
+/** The lit control of `step`, pressed until the next step comes: the basic
+ *  attack is held, the rest are tapped. */
+export async function pressStep(page: Page, hand: Hand, step: number) {
+  await hand.down(await middle(page, controlOf(step)));
+  if (step > 1) await hand.up();
+  await expect
+    .poll(async () => (await lesson(page))?.step, { timeout: 30_000 })
+    .toBeGreaterThan(step);
+  if (step === 1) await hand.up();
+}
+/** The fight is over. */
+export const finished = (page: Page) =>
+  expect
+    .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
+    .toBe("finished");
+
 interface Point {
   x: number;
   y: number;

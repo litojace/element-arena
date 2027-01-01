@@ -5,12 +5,15 @@ import { TRAINING_STEPS } from "../../packages/shared/src/training";
 import {
   controlOf,
   fingers,
+  finished,
   hostTraining,
   lesson,
   middle,
   newPlayer,
+  pressStep,
   startTraining,
   untilStop,
+  walkToTheSpot,
 } from "../../tests/visual/training-play";
 
 const OUT = process.env.LOOK_OUT ?? "test-results/training-look/clips";
@@ -63,11 +66,6 @@ const phone = {
 };
 const lang = process.env.LOOK_LANG ?? "vi";
 
-const finished = (page: Page) =>
-  expect
-    .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
-    .toBe("finished");
-
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
 });
@@ -82,22 +80,11 @@ test("the whole training, by touch", async ({ page }) => {
   await startTraining(page);
   await page.waitForTimeout(READS);
   const hand = await fingers(page);
-  const stick = await middle(page, "#mobile-controls .joystick");
-  await hand.down(stick);
-  await hand.move({ x: stick.x + 45, y: stick.y });
-  await expect
-    .poll(async () => (await lesson(page))?.step, { intervals: [60] })
-    .toBe(1);
-  await hand.up();
+  await walkToTheSpot(page, hand);
   for (let step = 1; step < LAST; step++) {
     await untilStop(page, step);
     await page.waitForTimeout(READS);
-    await hand.down(await middle(page, controlOf(step)));
-    if (step > 1) await hand.up();
-    await expect
-      .poll(async () => (await lesson(page))?.step, { timeout: 30_000 })
-      .toBeGreaterThan(step);
-    if (step === 1) await hand.up();
+    await pressStep(page, hand, step);
   }
   // Everything she has just learned, then the basic attack to the end.
   for (const step of [2, 3, 4, 1]) {

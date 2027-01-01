@@ -4,11 +4,13 @@
  */
 import { t } from "../i18n";
 import { button } from "../ui/components";
+import { PAD_SKIP } from "./skip";
 
 export class LessonBar {
   private readonly root = document.createElement("div");
   private step = -1;
   private on = true;
+  private pad = false;
 
   constructor(
     host: HTMLElement,
@@ -22,7 +24,9 @@ export class LessonBar {
       .addEventListener("click", onSkip);
     host.append(this.root);
   }
-  show(step: number, on: boolean) {
+  /** `pad`: a controller is in use, so Skip names its button. */
+  show(step: number, on: boolean, pad: boolean) {
+    if (pad !== this.pad) this.nameSkip((this.pad = pad));
     if (on !== this.on) this.root.classList.toggle("is-off", !(this.on = on));
     if (step === this.step) return;
     this.step = step;
@@ -37,6 +41,14 @@ export class LessonBar {
     Array.from(pips.children).forEach((pip, i) => {
       pip.className = i < step ? "is-done" : i === step ? "is-now" : "";
     });
+  }
+  private nameSkip(pad: boolean) {
+    const skip = this.root.querySelector("[data-training-skip]")!;
+    skip.querySelector("kbd")?.remove();
+    if (!pad) return;
+    const kbd = document.createElement("kbd");
+    kbd.textContent = PAD_SKIP.label;
+    skip.append(kbd);
   }
   remove() {
     this.root.remove();

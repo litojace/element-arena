@@ -5,12 +5,15 @@ import { expectMarksWhole } from "./marks-cut";
 import {
   controlOf,
   fingers,
+  finished,
   hostTraining,
   lesson,
   middle,
   newPlayer,
+  pressStep,
   startTraining,
   untilStop,
+  walkToTheSpot,
 } from "./training-play";
 
 /*
@@ -96,11 +99,7 @@ for (const size of PHONES)
     await snap(page, info, `training-${size.width}-${size.lang}-0`);
 
     const hand = await fingers(page);
-    const stick = await middle(page, "#mobile-controls .joystick");
-    await hand.down(stick);
-    await hand.move({ x: stick.x + 45, y: stick.y });
-    await expect.poll(() => stepNow(page), { intervals: [60] }).toBe(1);
-    await hand.up();
+    await walkToTheSpot(page, hand);
 
     for (let step = 1; step < LAST; step++) {
       await untilStop(page, step);
@@ -112,23 +111,14 @@ for (const size of PHONES)
       const before = await lesson(page);
       await page.waitForTimeout(400);
       expect((await lesson(page))!.time).toBe(before!.time);
-      const at = await middle(page, control);
-      await hand.down(at);
-      // The basic attack is held; the rest are tapped.
-      if (step > 1) await hand.up();
-      await expect
-        .poll(() => stepNow(page), { timeout: 30_000 })
-        .toBeGreaterThan(step);
-      if (step === 1) await hand.up();
+      await pressStep(page, hand, step);
     }
 
     // The finish, Attack held to the last: lifting that finger presses
     // nothing of what has come up under it.
     await expect.poll(() => stepNow(page)).toBe(LAST);
     await hand.down(await middle(page, controlOf(1)));
-    await expect
-      .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
-      .toBe("finished");
+    await finished(page);
     await expect(page.locator(".rx")).toBeVisible();
     await hand.up();
     // Nor do the taps of a player who has not seen it end yet.
@@ -208,6 +198,65 @@ test("on a keyboard the lines name the keys, and only the lit one starts time", 
   await untilStop(page, 3);
   await expectGuideOn(page, "#ability-0");
   await page.context().close();
+});
+
+test("a controller plays it by its own buttons' names, and View asks to skip", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    const pad = {
+      connected: true,
+      mapping: "standard",
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+    };
+    (window as any).__pad = pad;
+    Object.defineProperty(navigator, "getGamepads", {
+      configurable: true,
+      value: () => [pad],
+    });
+  });
+  const press = (index: number, on: boolean) =>
+    page.evaluate(
+      ([index, on]) => {
+        const button = (window as any).__pad.buttons[index as number];
+        button.pressed = on;
+        button.value = on ? 1 : 0;
+      },
+      [index, on] as const,
+    );
+  const lean = (x: number) =>
+    page.evaluate((x) => ((window as any).__pad.axes[0] = x), x);
+  const RT = 7,
+    VIEW = 8,
+    B = 1;
+  await newPlayer(page);
+  await hostTraining(page);
+  await page.locator("#lobby-play").click();
+  await startTraining(page);
+  await lean(1);
+  await expect(page.locator(".tg-words p kbd")).toHaveText("L-STICK");
+  await expect.poll(() => stepNow(page), { intervals: [60] }).toBe(1);
+  await lean(0);
+  await untilStop(page, 1);
+  await expect(page.locator(".tg-words p kbd")).toHaveText("RT");
+  await expect(page.locator("[data-training-skip] kbd")).toHaveText("VIEW");
+  await snap(page, info, "training-pad");
+
+  const ask = page.locator("[data-ui-confirm]");
+  await press(VIEW, true);
+  await expect(ask).toBeVisible();
+  await press(VIEW, false);
+  await press(B, true);
+  await expect(ask).toHaveCount(0);
+  await press(B, false);
+
+  await untilStop(page, 1);
+  await press(RT, true);
+  await expect
+    .poll(() => stepNow(page), { timeout: 30_000 })
+    .toBeGreaterThan(1);
 });
 
 test("an account that has played opens PLAY's modes, never the training", async ({

@@ -9,6 +9,7 @@ import { local, menuOpen, myId, settingsOpen, state } from "../app/app-state";
 import { $ } from "../app/dom";
 import { scene } from "../battle/arena-scene";
 import { arenaLoading } from "../battle/battle-renderer";
+import { usingPad } from "../battle/battle-state";
 import { touch } from "../battle/scene-deps";
 import { toPage } from "../battle/ult-callout";
 import { t } from "../i18n";
@@ -20,7 +21,7 @@ import type { Rect } from "../ui/spotlight";
 import { holding, resetClock, setHold, timeStopped } from "./clock";
 import { GuideView, type GuideScene } from "./guide-view";
 import { listenToGate } from "./input-gate";
-import { askToSkip } from "./skip";
+import { askToSkip, padAsksToSkip } from "./skip";
 import { guideStep, type GuideStep, type Hands } from "./steps";
 import { LessonBar } from "./lesson-bar";
 import { holdPicture, redrawPicture, runPicture } from "./still-picture";
@@ -138,7 +139,8 @@ function draw() {
   if (stopped && !holding("loading")) holdPicture(scene);
   else runPicture();
   now.light.show(scene, state.training.spot);
-  now.bar.show(state.training.step, !holding("loading"));
+  now.bar.show(state.training.step, !holding("loading"), usingPad);
+  if (padAsksToSkip()) void skip();
   // Behind the question, and while it loads, there is nothing to press.
   const covered = holding("loading") || holding("ask");
   const next = covered ? undefined : sceneOf(now, stopped);
@@ -150,7 +152,10 @@ function draw() {
   now.view.show(next?.show());
 }
 
-const hands = (): Hands => (touch.enabled ? "touch" : "keys");
+/** Whose words the lines use: a controller names its buttons, as keys do. */
+const hands = (): Hands => (touch.enabled && !usingPad ? "touch" : "keys");
+/** Which controls are on the screen: a phone's, with a controller too. */
+const shownControls = (): Hands => (touch.enabled ? "touch" : "keys");
 /** One sentence of a line; a key cap's own full stop ends none. */
 const SENTENCE = /(?:\u0001[^\u0002]*\u0002|[^.!?。！？])+[.!?。！？]*/g;
 /** The line, with the player's own keys as key caps. Each sentence stands
@@ -197,7 +202,8 @@ function sceneOf(run: Running, stopped: boolean): Shown | undefined {
       : undefined;
   const walked = step.runs && hasWalked(run);
   const lineKey = comes ? step.before! : step.line[on];
-  const lit = !comes && !(walked && !idle);
+  const lit = !comes && !(walked && !idle),
+    where = step.control?.[shownControls()];
   return {
     key: [index, waits, lineKey, hint, lit, on, keyText("basic")].join(),
     hinted: !!hint,
@@ -205,10 +211,7 @@ function sceneOf(run: Running, stopped: boolean): Shown | undefined {
       dim: waits,
       line: line(step, lineKey),
       hint: hint && line(step, hint),
-      control:
-        lit && step.control?.[on]
-          ? document.querySelector(step.control[on])
-          : null,
+      control: lit && where ? document.querySelector(where) : null,
       paw:
         on !== "touch" || !lit || goesOn
           ? undefined

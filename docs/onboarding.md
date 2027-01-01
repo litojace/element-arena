@@ -164,13 +164,15 @@ watchers.
 On the phone the battle's picture holds still with it, the real control stays
 bright through a dim, and presses go through the game's own controls, so
 touch, keys, mouse and controller all work and no second button is drawn.
+A controller on a phone lights the same touch buttons and names its own.
 
 ### Skip, leaving and coming back
 
 - **Skip** is in the corner the whole time. It asks first, with time stopped:
   "Skip the training?" / "Know how to move, attack, dash and use skills? It
   takes about a minute." **Keep training** is the gold button, **Skip** the
-  red one.
+  red one. A controller opens it with View (Back, Select), and the button
+  says so.
 - **A locked phone or a lost connection**: the room waits a minute, as every
   room does, and goes on at the same step. Later than that, the next PLAY
   starts a new room at the step reached (the server keeps it for a day; a
