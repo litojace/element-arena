@@ -339,3 +339,5 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 **Light, not a body:** Pyranda's flame is bright yellow where the approved one was dull (7.0–18.3, 35.2–63.5, 130.5–134).
 
 **The LEAD's decision (Dec 31, PT):** the film stays as it is, 1 to 4 kept, 4 named to the owner. The feet stay as in the approved film; the pier is named to the owner. The council agrees: **the yes for the picture of `4592b9e06` stands.**
+
+**Episode 1's own checks on `4592b9e06` are back (Dec 31, PT), as the session reports them:** layers, shades, order, subjects and faces, no find; bodies differ from the approved code only at the places listed above. Nothing open for the council.
