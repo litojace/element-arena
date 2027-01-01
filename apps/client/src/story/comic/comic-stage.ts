@@ -32,7 +32,6 @@ import {
   layerPieces,
   layersOf,
   loadScenery,
-  paintedProp,
 } from "./comic-backdrops";
 import { canvasOf } from "./scenery/picture-canvas";
 import { buildPanel } from "./comic-panel";
@@ -339,16 +338,15 @@ export class ComicStage {
   }
 
   /**
-   * A panel prop's painted picture as a canvas, if it has one: a panel
-   * copies it where the prop stands (comic-panel.ts placed), as it does the
-   * kit's sprite. Drawn from the decoded picture once, when first asked.
+   * A panel prop's painted picture as a canvas, if it loaded: a panel
+   * copies it where the prop stands (comic-panel.ts placed). Drawn from the decoded picture once, when first asked.
    */
   private prop(
     prop: ComicProp,
     panel: ComicPanel,
   ): HTMLCanvasElement | undefined {
     if (this.castless.has(panel)) return undefined;
-    const picture = paintedProp(prop, this.scenery);
+    const picture = this.scenery.get(prop.picture);
     if (!picture) return undefined;
     const known = this.props.get(picture);
     if (known) return known;

@@ -59,8 +59,8 @@ export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
   pose(actor: ComicActor): PaintedPose | undefined;
   /**
-   * A prop's picture painted in the scenery's look, or undefined: a rock
-   * is the art kit's sprite instead, any other thing is left out.
+   * A prop's picture painted in the scenery's look, or undefined if it
+   * didn't load: the thing is left out.
    */
   prop?: PropPicture;
 }

@@ -9,8 +9,6 @@
  *   the well, the walls, the sheep: where the cast stands;
  * - `vale-near`: the tuft that frames the opening shot, bottom left;
  * - `burst-near`: the KRUMP panel's clods in the air;
- * - `vale-boulder`: the boulder across the road (Terradon asleep), a
- *   prop the panels place by its spot;
  * - `vale-far-soft`, `vale-mid-soft`: far and middle out of focus, for
  *   close panels (painted from the sharp ones by build.ts).
  *
@@ -61,7 +59,6 @@ import { CAST, FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
 import { HOLE_SIZE, hole } from "./hole";
-import { BOULDER_SIZE, boulder } from "./vale-boulder";
 
 const { w: W, h: H } = FRAME;
 const HY = H * HORIZON;
@@ -226,7 +223,6 @@ export const VALE_SET = {
     "vale-near": { ...NEAR_SIZE, scale: DEN_SCALE, paint: nearTuft },
     "burst-near": { ...CLODS_SIZE, scale: DEN_SCALE, paint: clods },
     "vale-hole": { ...HOLE_SIZE, scale: DEN_SCALE, paint: hole },
-    "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
   },
   soft: {
     "vale-far-soft": { from: "vale-far", blur: 14 },

@@ -548,11 +548,6 @@ export type PanelCueData = {
   carried?: boolean;
 } & CueTuning;
 
-/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-export interface RockProp extends PropPlace {
-  rock: number;
-}
-
 /** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
 export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
@@ -627,7 +622,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
   };
 }
 
-export type ComicProp = RockProp | PictureProp;
+export type ComicProp = PictureProp;
 
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
