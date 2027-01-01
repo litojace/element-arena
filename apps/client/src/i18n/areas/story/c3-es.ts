@@ -75,7 +75,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Qué paz. Va una pista: lleven una luz y miren quién tiene sombra.",
   "story.ch3.workshop.yours": "¿Esa sombra es tuya? La dejaste aquí.",
   "story.ch3.workshop.wantsATussle":
-    "Trajo compañía para un amistoso. Claro, ¡si eres tú!",
+    "Trajo compañía para un amistoso. Tenía que ser tuya.",
   "story.ch3.workshop.backOn":
     "Listo, de vuelta en su lugar. …Un poco chueca. Te queda bien.",
   "story.ch3.roof.properly":
@@ -125,7 +125,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.opening.notAww":
     "¡Nada de “qué lindo”! ¡Soy lo que acecha en la oscuridad!",
   "story.ch3.opening.beingNice": "¿En serio? …Lo dices por ser amable.",
-  "story.ch3.opening.tussle": "Hagamos un amistoso. ¡A ver si así te asusto!",
+  "story.ch3.opening.tussle": "Un amistoso. ¡Y sabrás lo que es el miedo!",
   "story.ch3.row.title": "Puerta equivocada",
   "story.ch3.row.moved":
     "Las copias movieron todo. Nadie encuentra su propia puerta.",

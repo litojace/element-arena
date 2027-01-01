@@ -25,6 +25,7 @@ const lines: Lines<typeof story> = {
   "story.comic.auto": "자동",
   "story.comic.back": "이전",
   "story.comic.next": "다음",
+  "story.comic.earlier": "{chapter} · 조금 전 이야기",
   "story.comic.you": "나",
 
   "story.title.ally": "아군",

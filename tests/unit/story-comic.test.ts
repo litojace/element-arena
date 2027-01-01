@@ -707,6 +707,7 @@ describe("the comic's sounds", () => {
       cues: [
         { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
         { at: 200, cue: "mm", cutAfter: 300 },
+        { at: 900, cue: "mm", cutAfter: 700, fadeOut: 400 },
       ],
     }).slice(1);
     const calls = cues.map(([, cue, volume, how]) =>
@@ -716,6 +717,8 @@ describe("the comic's sounds", () => {
     expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
     expect(calls[0].cut).toBeUndefined();
     expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
+    expect(calls[1].cutFade).toBeUndefined();
+    expect(calls[2]).toMatchObject({ cut: 0.7, cutFade: 0.4 });
   });
   // Written in seconds, a cut hum stopped before it was heard (chapter 7, 22 Dec).
   it("lets a sound that is cut off be heard first, in every comic", () => {

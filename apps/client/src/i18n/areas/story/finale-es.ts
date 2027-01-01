@@ -140,7 +140,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.newVoice":
     "Una voz nueva. Temblorosa. Y siete voces grandes temblaron con ella.",
   "story.finale.triedToHush":
-    "Luego llegamos a gritos. El bebé quiso callarse, pero no aguantaba mucho.",
+    "Luego llegamos gritando. El bebé quiso callarse, pero no aguantaba mucho.",
   "story.finale.leanedIn":
     "Y cada vez que se callaba, los siete se inclinaban a esperar la nota.",
   "story.finale.standStraight":
@@ -194,7 +194,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.howBig": "¡¿QUÉ TANTO VA A CRECER?!",
   "story.finale.wakeMeForThat": "…Para eso sí, despiértenme.",
   "story.finale.nextMorning":
-    "A la mañana siguiente, cada quien volvió a su casa.",
+    "A la mañana siguiente, todos tomaron camino a casa.",
   "story.finale.byRoyalOrder":
     "Por orden de la Corona: todos visitan a todos. …Digo, por favor.",
   "story.finale.tuesdays": "Pasaré de visita. Los martes. JA.",
@@ -213,7 +213,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.raceYou": "¡A ver quién llega primero!",
   "story.finale.goodAtWaiting":
     "Cuánto tardas. Yo te espero. …Ahora se me da bien.",
-  "story.finale.somebodyNew": "Una noche, llegó alguien nuevo.",
+  "story.finale.somebodyNew": "Una noche, llegó una cara nueva.",
   "story.finale.itsManners": "Es de buena educación.",
   "story.name.finale-t1": "La cacería",
   "story.name.finale-t2": "Hacia abajo",

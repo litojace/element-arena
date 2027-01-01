@@ -46,10 +46,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.back": "← 로그인으로 돌아가기",
   "welcome.auth.appleReveal": "Apple로 가입했나요?",
   "welcome.auth.apple": "Apple로 계속하기",
+  "welcome.auth.google": "Google로 계속하기",
   "welcome.auth.unavailable":
     "지금은 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "welcome.auth.signingIn": "로그인 중…",
   "welcome.auth.appleFailed": "Apple로 로그인하지 못했어요.",
+  "welcome.auth.googleFailed": "Google로 로그인하지 못했어요.",
   "welcome.auth.guest.wait": "게스트 패스 준비 중…",
   "welcome.auth.guest.off":
     "게스트 플레이는 아직 열리지 않았어요. 가입하거나 로그인해 주세요.",

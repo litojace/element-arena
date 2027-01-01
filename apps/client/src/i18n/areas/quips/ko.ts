@@ -20,7 +20,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.feelWin": "승리각이 느껴져요. 그것도 크게요.",
   "quips.common.pokeable": "조심요, 저 엄청 잘 찔려요.",
   "quips.common.taDa": "짜잔! 여기가 제 얼짱 각도. 다 그렇지만요.",
-  "quips.common.winner": "오늘 주인공 에너지 풀충전이에요.",
+  "quips.common.winner": "저 한 번도 진 적 없어요! 손 흔들기는요.",
   "quips.common.warmingUp": "몸 푸는 중… 끝! 초고속 워밍업.",
   "quips.common.boing": "뿅! 멋있었죠? 네라고 해 줘요.",
   "quips.common.savedSpot": "자리 맡아 뒀어요. 바로 제 옆이요.",

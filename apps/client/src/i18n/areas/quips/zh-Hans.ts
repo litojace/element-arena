@@ -20,7 +20,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.feelWin": "我闻到胜利的味道了，而且是大胜。",
   "quips.common.pokeable": "小心，我这样子让人忍不住想戳。",
   "quips.common.taDa": "当当！这是我的上镜角度，哪边都是。",
-  "quips.common.winner": "今天主角光环拉满。",
+  "quips.common.winner": "我从没输过！论挥手的话。",
   "quips.common.warmingUp": "热身中…好了！极速热身。",
   "quips.common.boing": "嘣！帅不帅？快说帅。",
   "quips.common.savedSpot": "给你占了个位，就在我旁边。",

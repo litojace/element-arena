@@ -3,19 +3,17 @@
  * the moment it shows, a line of bare words says it is coming, and leaving
  * the map or picking something else on it calls it off.
  */
-import { t } from "../../i18n";
+import { comingSign } from "../comic/coming-sign";
 import type { ComicOpening } from "../comic/comic-screen";
 import type { WorldTab } from "./world-model";
-
-/** A comic got ready behind the trail opens before this: no sign then. */
-export const SIGN_AFTER_MS = 300;
 
 export interface ComicWait {
   /**
    * Open the comic `id` from the map or the Notebook; resolves once it is
    * closed or called off: whether it showed (one that failed to counts).
+   * `earlier`: it tells what is over by now (ComicOpening.earlier).
    */
-  open(id: string, from: WorldTab): Promise<boolean>;
+  open(id: string, from: WorldTab, earlier: boolean): Promise<boolean>;
   /**
    * The player goes elsewhere: a comic not on the screen yet won't show
    * (unless it is `picked`, the very stop the player went to).
@@ -29,7 +27,7 @@ export function comicWait(
 ): ComicWait {
   let waiting: { id: string; stop: AbortController } | undefined;
   return {
-    async open(id, from) {
+    async open(id, from, earlier) {
       const stop = new AbortController();
       const wait = (waiting = { id, stop });
       const sign = document.createElement("p");
@@ -39,12 +37,9 @@ export function comicWait(
       // (A line of its own under the Notebook's list: it lies on nothing.)
       const column = layer.querySelector(".wm-book-col");
       ((from === "notebook" && column) || layer).append(sign);
-      const timer = setTimeout(() => {
-        sign.textContent = t("storymap.comic.opening");
-        sign.classList.add("is-shown");
-      }, SIGN_AFTER_MS);
+      const takeBack = comingSign(sign);
       const over = () => {
-        clearTimeout(timer);
+        takeBack();
         sign.remove();
         if (waiting === wait) waiting = undefined;
       };
@@ -54,7 +49,7 @@ export function comicWait(
       );
       try {
         await Promise.race([
-          read(id, { signal: stop.signal, opened: over }),
+          read(id, { signal: stop.signal, opened: over, earlier }),
           calledOff,
         ]);
         return !stop.signal.aborted;

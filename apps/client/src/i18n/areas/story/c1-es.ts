@@ -10,7 +10,7 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-t1": "Hola.",
   "story.name.c1-t2": "No despiertes a la montaña",
   "story.name.c1-t3": "Ecos entre las columnas",
-  "story.name.c1-t4": "Manos expertas",
+  "story.name.c1-t4": "La vieja guardia",
   "story.name.c1-t5": "Carrera entre rocas",
   "story.name.c1-t7": "Toc, toc",
   "story.name.c1-t8": "Una montaña no pide ayuda",
@@ -91,7 +91,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.fourSeconds":
     "Subir tomó toda la mañana. Bajar tomó cuatro segundos.",
   "story.ch1.planC.planC": "…Bueno. Plan\u00a0C.",
-  "story.ch1.planC.scout": "Voy a explorar el cañón. ¡Alcáncenme!",
+  "story.ch1.planC.scout": "Me adelanto al cañón. ¡Ahí me alcanzan!",
   "story.ch1.planC.fillHoles":
     "Primero voy a tapar mis hoyos. ¡Nos vemos en el cañón!",
 
@@ -108,7 +108,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…¿Muerde?",
   "story.ch1.acorn.headbutts": "No, no. Solo da cabezazos.",
   "story.ch1.acorn.forThem":
-    "Directo a sus pezuñas, por favor. Los cuernos son su orgullo.",
+    "En sus pezuñas, por favor. Los niños se lucieron con los cuernos.",
   "story.ch1.rule.stop":
     "¡Alto! Ese cañón se come a los presumidos. Nadie entra sin compañía.",
   "story.ch1.rule.show":

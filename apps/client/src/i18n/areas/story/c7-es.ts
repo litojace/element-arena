@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.onEverything":
     "Aquí todo tiene un calcetín pegado, corazón.",
   "story.ch7.opening.notWeather":
-    "Esa tormenta no es el clima, corazón. Son Fizz y Crackle.",
+    "Eso no es mal tiempo, corazón. Son Fizz y Crackle.",
   "story.ch7.opening.oneEndEach":
     "Son Gemelos y Guardianes. Sostienen la última nota, cada quien de una punta.",
   "story.ch7.opening.arguing":
