@@ -117,7 +117,7 @@ describe("just past a block's front edge", () => {
   });
   it("a nearer row lies over a farther one, whichever was drawn first", () => {
     // Rows raised past one edge are this far apart (fx-engine.ts, standDepth).
-    const ROW = 1e-9,
+    const ROW = 1e-7,
       crowd = 400;
     const depths = pictured(false, {}, (stage) => {
       Object.assign(stage.fx, {
