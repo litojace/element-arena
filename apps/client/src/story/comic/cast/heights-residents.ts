@@ -6,14 +6,15 @@ import type { Carried } from "./carried";
 import type { Guest } from "./guest";
 import { villager } from "./villagers";
 
-/** Dew's, hanging by its grip from a raised leaf, clear of the grass. */
+/** Dew's, hanging by its grip from a raised leaf, clear of the grass; the
+ *  grip's end shows over the leaf that holds it. */
 const HAND_BELL: Carried = {
   picture: "heights-hand-bell",
   on: "armL",
   held: { x: 0, y: 0, r: 0.95 },
   gripped: true,
   turn: -0.95,
-  at: { front: { x: 20.8, y: 65.3, w: 19 } },
+  at: { front: { x: 13.4, y: 60.8, w: 21 } },
 };
 
 export const HEIGHTS_RESIDENTS = {

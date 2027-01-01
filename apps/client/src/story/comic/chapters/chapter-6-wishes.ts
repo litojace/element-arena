@@ -48,10 +48,7 @@ export const CHAPTER_6_WISHES: Comic = {
             ms: 4600,
           },
           props: HER_CHAIR,
-          actors: [
-            { ...MAPLE_IN_IT, facing: "right" },
-            { ...YOU, facing: "up" },
-          ],
+          actors: [MAPLE_IN_IT, { ...YOU, facing: "up" }],
           cues: [
             { at: 200, cue: "paper" },
             { at: 1800, cue: "chair" },
