@@ -71,6 +71,129 @@ Rules kept:
   (`docs/player-funnel.md`). A replay that ends differently replaces the
   row.
 
+## The first match is a training match (2.0, 1 Jan 2027)
+
+The owner asked for it: every new player's first battle is a guided match
+that stops time, lights up the real button, lets the player press it and
+shows what it does. Facts behind it (1 Jan 2027): of 32 accounts whose first
+finished match was against a bot, 12 lost it, and 5 of those 12 never
+finished another (6 of the 20 who won).
+
+**Today's first minutes, played** (harness, 667x375, the server's own room
+and Easy bot, standing still like a player still reading): six tour cards of
+menus; THE REVEAL and a second wait for I'M READY; the bot's first hit about
+2.5 s after GO; knocked out after about 25 s with the coach still on "Drag
+the left side"; the coach's line over the bot's name; four skill icons and
+not a word on what they do; GOOD FIGHT 0-1 and a PLAY AGAIN that doesn't say
+the next match is longer.
+
+**What we took from others.** Little is written down about how the big games
+run their first fight: whether time stops, how controls are lit and how long
+it takes were not found for any of Brawl Stars, Wild Rift, Mobile Legends,
+Honor of Kings or Pokémon UNITE (search summaries only; only Apple's page was
+read). A fixed first champion is common (Shelly, Layla), and Wild Rift gives
+the choice straight after. Apple: one short step at a time, a way to skip, a
+replay, unguided play soon. Players complain of tutorials that are long,
+can't be skipped, come back for veterans, or get stuck. One designer (George
+Fan, Plants vs. Zombies) advises **against** stopping the game for a message,
+so ours stops only for a press, never for an OK, and a step the player
+already knows doesn't stop at all.
+
+### Who gets it
+
+An account or guest that has finished no match and has neither done nor
+skipped the training. PLAY, Getting started's first step and the end or the
+skip of the Lobby tour all open it. A friend's invite, a room code or a link
+goes straight to the friend; the training waits, and a player who has
+finished a match by then never sees it. Older apps never ask for it.
+
+### The fight
+
+Pyranda (always) against **Glacelle** on the practice court (Lily Marsh, no
+hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
+
+- It is a circle on the floor that fills and goes off, the language most area
+  attacks in the game speak, so the lesson carries over. Tidefin's wave and
+  Wombolder's rush cross the whole court (a dash sideways, not "out").
+- It controls: it freezes for 0.9 s, which nobody misreads.
+- Ice against our fire fox needs no explanation.
+- Measured: with 0.2 s or more left, a dash in any of eight directions, or
+  with no direction at all, leaves the circle. The room stops with 0.3 s left.
+
+| #   | Step                                      | Time                | English                                | Tiếng Việt                      |
+| --- | ----------------------------------------- | ------------------- | -------------------------------------- | ------------------------------- |
+| 1   | `move`: a lit spot on the court           | runs                | Drag here. Walk to the light!          | Kéo ở đây. Đi tới chỗ sáng nha! |
+| 2   | `attack`: Glacelle walks in               | stops until pressed | Hold to throw embers!                  | Giữ để ném lửa nào!             |
+| 3   | `mortar`: Chestnut Mortar                 | stops               | Drop a burning chestnut on Glacelle!   | Thả hạt dẻ lửa xuống Glacelle!  |
+| 4   | `coals`: Hot Coals                        | stops               | Hot floor! Whoever stands there burns. | Sàn nóng! Ai đứng đó là bỏng.   |
+| 5   | `curtain`: a shard is in the air          | stops               | Incoming! This curtain burns up shots. | Đạn tới! Màn lửa này đốt sạch.  |
+| 6   | `dash`: Frost Bloom under you, 0.3 s left | stops               | Ice is landing. Dash out!              | Băng sắp nổ. Lướt ra mau!       |
+| 7   | `ultimate`: the meter fills               | stops               | Full power! Let it rain chestnuts!     | Đầy năng lượng! Mưa hạt dẻ nào! |
+| 8   | `finish`: nothing lit                     | runs                | Your turn. Finish it!                  | Tới lượt bạn. Chốt hạ đi!       |
+
+On keys and controllers the line names the key ("Press W A S D. Walk to the
+light!"). Jump is left out: nothing here needs it, and it doesn't clear Frost
+Bloom. How to play has it.
+
+- **Time runs between stops**, about 1.5 s, so the player sees what the press
+  did before the next one.
+- **Nobody loses.** The player's health stops at 40%; Glacelle can't be
+  beaten before `finish`, and has her own script (walk in, stand, one slow
+  shard, one Bloom, then a slow shard every 2.5 s), not a bot level.
+- **Nobody is stuck.** After 5 s without the press the line's second hint
+  comes and the button's ring beats slowly. A Bloom that catches the player
+  anyway (they pressed dash while time ran, or late) comes once more, then
+  the lesson goes on. `move` ends by itself 12 s after the first step taken.
+  `finish` ends after 25 s at the latest: Glacelle yields.
+- **Skilled players** pass without stops: a skill, dash or ultimate used by
+  themselves while time runs counts for its step. Someone who knows the game
+  is through in about 25 s, or skips.
+
+### The freeze
+
+Time stops in the room, on the server, in `TrainingArena` alone
+(`apps/server/src/training/`): while a step waits, its `tick()` returns before
+the simulation runs, so nothing moves, no timer, cooldown, burn or
+regeneration counts, and an input that isn't the awaited one is answered and
+dropped. The first input that holds the awaited action starts time again and
+is played as it is. No other room has the code: the base `Arena` knows nothing
+of it, the client can't ask for a stop (only hold its own training while the
+skip question is open), and the room has one seat, no code to join and no
+watchers.
+
+On the phone the battle's picture holds still with it, the real control stays
+bright through a dim, and presses go through the game's own controls, so
+touch, keys, mouse and controller all work and no second button is drawn.
+
+### Skip, leaving and coming back
+
+- **Skip** is in the corner the whole time. It asks first, with time stopped:
+  "Skip the training?" / "Know how to move, attack, dash and use skills? It
+  takes about a minute." **Keep training** is the gold button, **Skip** the
+  red one.
+- **A locked phone or a lost connection**: the room waits a minute, as every
+  room does, and goes on at the same step. Later than that, the next PLAY
+  starts a new room at the step reached (kept in this browser).
+- **Done or skipped** is kept with the account (`arena_preferences`), so
+  another device knows.
+
+### After it
+
+- Done: Pyranda celebrates, the reward, and **PICK YOUR FIGHTER** opens the
+  Fighters screen. Skipped: the same screen, without the reward. Until then
+  Fighters can be looked at, and the Lobby shows Pyranda without the arrows.
+- The first real match is against a bot gentle enough that about 8 in 10
+  newcomers win it, one round long **until the first win**; its length is
+  said before it starts and on PLAY AGAIN.
+- **Reward: 100 coins**, once per account, only for a training played to its
+  end by an account with no finished match. The server's room decides, never
+  the client. About a minute's work against 20 coins for a won 3-minute
+  match with people and 50 for day 1 of the daily gift, and a sixtieth of a
+  Legendary: a good first smile, and too little to make accounts for.
+- **Replay** from How to play, any time, without the reward.
+- **Counted** as `arena-training` lines: the step reached, done / skipped /
+  left, seconds, the device kind, replay or not. No account.
+
 ## A short first match, and features that open by level (26 Nov 2026)
 
 Apple's guide (above, 2): let people play at once, teach in steps, bring in
