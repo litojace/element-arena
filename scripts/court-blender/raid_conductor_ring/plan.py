@@ -1,6 +1,8 @@
 """Where everything on and round the concert hall's roof stands, in the game's
 px. The floor is 1600 x 900, flat copper plates; all of this is outside it, for
 nothing on it is solid."""
+from cumulus import heaps
+
 # The plates: how wide a strip is, how long a plate in it.
 STRIP, PLATE = 160, 260
 # The ledge round the floor at the back and the sides: how high, how far out.
@@ -29,17 +31,8 @@ BUCKETS = ((-190, 560, 1.0), (-146, 578, 0.8), (1738, -118, 1.0), (1784, -134, 0
 # Puddles on the ledge, never on the floor: x, y, half as wide and as deep.
 PUDDLES = ((-176, 232, 46, 15), (-140, 622, 40, 14), (-170, 874, 52, 12), (1740, 240, 34, 12), (1776, 878, 40, 11), (1732, 772, 36, 13), (200, -150, 62, 15), (640, -128, 48, 12), (1010, -150, 54, 14), (1480, -130, 58, 14))
 
-
-def heap(x, y, wide, deep, tall):
-    """One cumulus as a heap of round heads, the highest in its middle: a bank
-    that is one mound shows as a flat blob. None is higher than the fog's room."""
-    heads = ((0.00, 0.10, 0.56, 1.00), (-0.42, 0.00, 0.44, 0.80), (0.40, -0.05, 0.46, 0.86), (-0.74, -0.18, 0.32, 0.56), (0.74, -0.20, 0.34, 0.60),
-             (-0.20, -0.48, 0.34, 0.62), (0.22, -0.52, 0.32, 0.56), (0.16, 0.52, 0.34, 0.80), (-0.24, 0.50, 0.32, 0.72))
-    return tuple((x + a * wide, y + b * deep, r * wide * 1.15, r * deep * 1.5, min(tall, 1.26) * up) for a, b, r, up in heads)
-
-
 FRONT = ((-60, 1130, 320, 84, 1.25), (300, 1140, 330, 80, 1.15), (700, 1130, 330, 84, 1.24), (1100, 1140, 330, 80, 1.16), (1500, 1130, 320, 84, 1.25))
 LEFT = ((-400, 1040, 230, 130, 1.2), (-470, 800, 300, 170, 1.26), (-380, 575, 170, 100, 1.05), (-500, 330, 300, 170, 1.26), (-400, 70, 200, 130, 1.1), (-480, -210, 280, 170, 1.24), (-340, -470, 250, 140, 1.1))
 RIGHT = ((2015, 1000, 250, 150, 1.22), (1990, 745, 180, 110, 1.05), (2090, 540, 300, 180, 1.26), (2000, 260, 200, 130, 1.1), (2080, 20, 290, 160, 1.26), (1990, -230, 190, 120, 1.05), (1940, -480, 260, 140, 1.1))
 BACK = ((150, -600, 300, 120, 1.0), (550, -640, 300, 120, 0.95), (1000, -640, 300, 120, 0.98), (1420, -600, 300, 120, 1.0))
-BANKS = tuple(head for bank in (*FRONT, *LEFT, *RIGHT, *BACK) for head in heap(*bank))
+BANKS = heaps((*FRONT, *LEFT, *RIGHT, *BACK))
