@@ -6,8 +6,8 @@
  *   and no self-revive), whoever sits beside them; the allies count for no
  *   party size, pressure or self-revive (RaidArena.partyRule).
  * - The boss's health × STORY_KEEPER.health (its Encore: encoreHealth), or
- *   the Keeper's own numbers (StoryKeeper.health); in an Encore its hits
- *   may take more too (StoryKeeper.encoreDamage).
+ *   the Keeper's own numbers (StoryKeeper.health); its hits may take more
+ *   too (StoryKeeper.damage).
  * - No rites; the raid's random trait, and a Gilded boss, in an Encore only.
  * - The Keeper's story phase, its cues and its allies' hint, from its own
  *   file (keepers/keepers.ts; a Keeper without one isn't built yet).
@@ -75,7 +75,7 @@ export function keeperRules(arena: RaidArena, run: StoryRun) {
     people: plan.encore ? STORY_KEEPER.encorePeople : 1,
     selfRevive: !plan.encore,
     health: plan.encore ? health.encore : health.trail,
-    damage: plan.encore ? keeper?.encoreDamage : undefined,
+    damage: plan.encore ? keeper?.damage?.encore : keeper?.damage?.trail,
     rites: false,
     rolls: plan.rolls,
     companions: run.allyIds,
