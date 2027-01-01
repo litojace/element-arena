@@ -20,6 +20,7 @@ import {
   GLOOMSHADE,
   type RaidState,
 } from "../../../../../packages/shared/src/raid";
+import { standsIn } from "../../../../../packages/shared/src/raid-safe-place";
 import { smoothstep } from "../../animation/fade-curves";
 import { t } from "../../i18n";
 import type { KeeperView, PlateSpot } from "./keeper-view";
@@ -49,13 +50,12 @@ const urgent = ({ story }: RaidState) =>
 function cue({ raid, players }: Snapshot, myId: string) {
   const lantern = raid?.story?.lantern;
   if (!raid || !lantern) return undefined;
-  if (lantern.hung)
-    return lights(
-      lantern,
-      players.find((p) => p.id === myId),
-    )
+  if (lantern.hung) {
+    const me = players.find((p) => p.id === myId);
+    return me && standsIn(me, (x, y) => lights(lantern, { x, y }))
       ? t("story.keeper.light.stay")
       : t("story.keeper.light.back");
+  }
   return lights(
     lantern,
     players.find((p) => p.id === raid.bossId),
