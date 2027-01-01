@@ -153,12 +153,6 @@
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
-:root[data-ui="poster"] .den-plane .den-bob {
-  animation-name: den-bob;
-  animation-duration: calc(1.8s * var(--s, 1));
-  animation-timing-function: ease-in-out;
-  animation-direction: alternate;
-}
 :root[data-ui="poster"] .den-plane .den-hover {
   animation-name: den-hover;
   animation-duration: calc(2.6s * var(--s, 1));
@@ -248,11 +242,6 @@
 :root[data-ui="poster"] .den-plane .den-smoke {
   animation-name: den-steam;
   animation-duration: calc(4.4s * var(--s, 1));
-  animation-timing-function: ease-out;
-}
-:root[data-ui="poster"] .den-plane .den-zz {
-  animation-name: den-steam;
-  animation-duration: calc(3.4s * var(--s, 1));
   animation-timing-function: ease-out;
 }
 :root[data-ui="poster"] .den-plane .den-spark {
@@ -534,11 +523,6 @@
 @keyframes den-drift {
   to {
     transform: translateX(40px);
-  }
-}
-@keyframes den-bob {
-  to {
-    transform: translateY(-8px);
   }
 }
 @keyframes den-hover {
