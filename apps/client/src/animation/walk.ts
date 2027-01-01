@@ -194,8 +194,11 @@ export class Walk {
       pace = Math.min(quick, (WALK_DOWN * speed) / reach),
       down = clamp((reach * pace) / speed, LEAST_DOWN, WALK_DOWN),
       // Too fast even for that, a foot slips under it.
-      grip = Math.min(1, (reach * pace) / (down * speed));
-    if (!this.stepping) this.setOff(down);
+      grip = Math.min(1, (reach * pace) / (down * speed)),
+      lines = now.stands.map(
+        (x) => -x * (now.lateral ? NARROWS.side : NARROWS.front),
+      );
+    if (!this.stepping) this.setOff(down, reach, lines);
     this.phase = (this.phase + (dt * pace) / 2) % 1;
     const lift = mix(gait.lifts.walk, gait.lifts.run, run) * this.going;
     // (A runner's lands as it flies: nobody sees it skid.)
@@ -206,7 +209,7 @@ export class Walk {
     this.pastY += (this.toY * past - pastY) * turns;
     feet.forEach((foot, i) => {
       const at = (this.phase + i * 0.5) % 1,
-        line = -now.stands[i]! * (now.lateral ? NARROWS.side : NARROWS.front);
+        line = lines[i]!;
       foot.line += (line - foot.line) * toward(dt, LINES_UP);
       if (at < down) {
         foot.x -= now.dx * grip;
@@ -239,13 +242,21 @@ export class Walk {
     this.rise = mix(gait.rises.walk, gait.rises.run, run) * high * this.going;
   }
 
-  /** From standing: the foot that is further back goes first. */
-  private setOff(down: number) {
-    const [a, b] = this.feet,
-      ahead = (foot: Foot) => foot.x * this.toX + foot.y * this.toY,
-      first =
-        this.homing >= 0 ? this.homing : ahead(a) <= ahead(b) + 0.01 ? 0 : 1;
-    this.phase = (down + 0.02 + (first ? 0.5 : 0)) % 1;
+  /** From standing: the foot that is further back goes first, and the other
+   *  has as much of its step left as it stands ahead. */
+  private setOff(down: number, reach: number, lines: readonly number[]) {
+    const [a, b] = this.feet.map(
+        (foot, i) => (foot.x - lines[i]!) * this.toX + foot.y * this.toY,
+      ) as [number, number],
+      first = this.homing >= 0 ? this.homing : a <= b ? 0 : 1,
+      ahead = first ? a : b,
+      // (Never so little that the first foot is not yet off the ground.)
+      done = Math.max(
+        down - 0.48,
+        down * clamp((reach - ahead) / (2 * reach), 0, 0.5),
+      );
+    this.phase = (done + (first ? 0 : 0.5)) % 1;
+    this.pastX = this.pastY = 0;
     this.homing = -1;
     this.stepping = true;
   }
