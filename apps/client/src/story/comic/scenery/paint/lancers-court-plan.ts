@@ -1,10 +1,10 @@
 /**
  * The Lancer's Court laid out in ground units (promenade-view.ts): a floor
- * sunk `deep` under the gardens, seen from its south side, and how a point
- * of the ground above it is found.
+ * sunk `deep` under the gardens, seen from its south side, and the two lanes
+ * of light that cross on it.
  */
 import { PROM } from "./promenade-palette";
-import { EYE, NEAR, viewFrom } from "./promenade-view";
+import { viewFrom } from "./promenade-view";
 
 export const COURT = {
   /** Half its width, and how far its north wall stands. */
@@ -24,12 +24,6 @@ export const COURT_VIEW = viewFrom(1800, {
   half: 5200,
   glare: true,
 });
-
-/** The gardens' ground, `deep` over the floor, seen at a frame point. */
-export const gardenAt = (px: number, py: number) => {
-  const s = Math.max(0.02, (py - COURT_VIEW.horizon) / (EYE - COURT.deep));
-  return { x: (px - COURT_VIEW.vx) / s, d: NEAR / s, s };
-};
 
 /** The two lanes: each a line across the floor through `heart`, by its slope. */
 export const LANES = [-1.45, 1.45] as const;

@@ -1,8 +1,7 @@
 /**
- * The West Arch's free sunglasses: the stall that leans on its column, and
- * its counter seen close. "Free, help yourself."
+ * The West Arch's free sunglasses: the stall that leans on its column, as
+ * the trail shows it. "Free, help yourself."
  */
-import { PROMENADE_BOXES } from "../promenade-places";
 import {
   castShade,
   css,
@@ -17,7 +16,6 @@ import {
   type RGB,
 } from "./brush";
 import { sunRelief } from "./brass";
-import { ionicColumn } from "./promenade-marble";
 import { PROM } from "./promenade-palette";
 import { TAU } from "./promenade-props";
 import { inkAt } from "./promenade-view";
@@ -70,23 +68,6 @@ export function boards(
   });
   trace(c, pts);
   inkAt(c, s, 2.2);
-}
-
-export function archAndStall(c: Ctx) {
-  c.save();
-  c.translate(-PROMENADE_BOXES.arch.x, -PROMENADE_BOXES.arch.y);
-  const s = 2.05;
-  c.save();
-  c.translate(520, 1010);
-  c.scale(s, s);
-  ionicColumn(c, s, plain, { h: 900, r: 60, side: 1, seed: 8 });
-  c.restore();
-  c.save();
-  c.translate(850, 905);
-  c.scale(1.18, 1.18);
-  stall(c, 1.18);
-  c.restore();
-  c.restore();
 }
 
 /** The stall at the context's origin: counter, rack, striped awning. */
@@ -204,77 +185,6 @@ export function stall(c: Ctx, s: number) {
   basketShade(c, 92, -top + 8, 118);
   for (const p of pairs) standingPair(c, s, p);
   basket(c, s, 92, -top + 8, 118);
-}
-
-/**
- * The stall's counter, close: a thick top seen a little from above, its
- * rounded lip, the boarded front in the lip's shade. The light comes from
- * the far doors, so what stands on it throws its shade toward us.
- */
-export function counterTop(c: Ctx) {
-  const { w } = PROMENADE_BOXES.counter;
-  // The shelf lies along the box's foot, the basket's heap over it.
-  const rise = 90,
-    h = PROMENADE_BOXES.counter.h - rise;
-  const lip = { y: 118, h: 26 };
-  c.save();
-  c.translate(0, rise);
-  boards(c, 1.6, {
-    pts: [
-      [2, lip.y + lip.h],
-      [w - 2, lip.y + lip.h],
-      [w - 2, h],
-      [2, h],
-    ],
-    wide: 92,
-    upright: true,
-    col: tone(PROM.wood, -0.16),
-    seed: 10,
-  });
-  const under = c.createLinearGradient(0, lip.y + lip.h, 0, h);
-  under.addColorStop(0, "rgba(44,24,14,0.62)");
-  under.addColorStop(1, "rgba(44,24,14,0.08)");
-  c.fillStyle = under;
-  c.fillRect(2, lip.y + lip.h, w - 4, h - lip.y - lip.h);
-  boards(c, 1.6, {
-    pts: [
-      [26, 46],
-      [w - 26, 46],
-      [w - 2, lip.y + 2],
-      [2, lip.y + 2],
-    ],
-    wide: 24,
-    col: tone(PROM.wood, 0.24),
-    seed: 9,
-  });
-  // The far edge catches the doors' light.
-  const sheen = c.createLinearGradient(0, 46, 0, lip.y);
-  sheen.addColorStop(0, css(PROM.goldLit, 0.6));
-  sheen.addColorStop(0.5, css(PROM.goldLit, 0.12));
-  sheen.addColorStop(1, css(PROM.goldLit, 0));
-  trace(c, [
-    [26, 46],
-    [w - 26, 46],
-    [w - 2, lip.y],
-    [2, lip.y],
-  ]);
-  c.fillStyle = sheen;
-  c.fill();
-  counterLip(c, 1.6, { x: 0, w, ...lip });
-  const pairs = Array.from({ length: 7 }, (_, i) => i)
-    .filter((i) => i !== 5)
-    .map((i) => ({
-      x: 186 + i * 212,
-      foot: 104 - (i % 2) * 14,
-      w: 146,
-      kind: i,
-      turn: (hash01(i, 6) - 0.5) * 0.12,
-    }));
-  pairs.forEach((p) => pairShade(c, p));
-  basketShade(c, 1250, 112, 190);
-  for (const p of pairs) standingPair(c, 1.6, p);
-  basket(c, 1.6, 1250, 112, 190);
-  c.restore();
 }
 /** The counter's front edge, rounded: a lit roll over a dark underside. */
 function counterLip(

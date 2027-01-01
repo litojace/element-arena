@@ -1,6 +1,7 @@
 /**
  * Close before the Sun Atrium's bronze doors, in the full Glare (chapter 5;
- * painted by scenery/paint/atrium-doors.ts).
+ * modeled in scripts/comic-blender, its light painted by
+ * scenery/paint/atrium-doors.ts).
  */
 import { DOORS_BOX } from "../scenery/atrium-doors-places";
 import type { Backdrop, Floor } from "./backdrop";

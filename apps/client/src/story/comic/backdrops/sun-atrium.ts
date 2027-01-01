@@ -1,5 +1,6 @@
 /**
- * Inside the Sun Atrium (chapter 5; painted by scenery/paint/sun-atrium.ts):
+ * Inside the Sun Atrium (chapter 5; modeled in scripts/comic-blender, its
+ * light painted by scenery/paint/sun-atrium.ts):
  * one hall, seen through Prismell's shine, or in its own colors once the
  * shine is off, with the rainbow the window throws across it.
  */

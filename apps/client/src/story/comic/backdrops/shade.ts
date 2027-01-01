@@ -1,5 +1,5 @@
 /**
- * The Shade (chapter 5; painted by scenery/paint/shade.ts): the bright
+ * The Shade (chapter 5; modeled in scripts/comic-blender): the bright
  * garden far off, and the vine pergola with its hammocks over the cast.
  */
 import type { Backdrop } from "./backdrop";
