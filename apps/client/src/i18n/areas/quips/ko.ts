@@ -213,7 +213,7 @@ const lines: Lines<typeof quips> = {
   "quips.pyranda.storm": "군밤 폭풍! 죄송해요! …안 죄송해요!",
   "quips.pyranda.fireFox": "불여우 아니고 레서판다예요!",
   "quips.pyranda.shy": "다들 쳐다봐요… 꼬리 부스스해요?",
-  "quips.pyranda.tailLight": "제 꼬리는 수면등이에요. 완전 편해요.",
+  "quips.pyranda.tailLight": "제 꼬리는 수면등이에요. 진짜 편해요.",
   "quips.pyranda.emberLob": "불씨 던지기! 너무 가까워요, 훠이!",
   "quips.pyranda.snacks": "군밤 47개 장전. 간식 풀옵션이에요.",
 

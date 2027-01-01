@@ -34,7 +34,7 @@ const lines: Lines<typeof storyC7> = {
   "story.ch7.opening.theSky": "하늘이 왜 저래요?",
   "story.ch7.opening.onEverything": "여긴 어디에나 양말이 붙어 있단다, 아가.",
   "story.ch7.opening.notWeather":
-    "저 폭풍은 하늘 탓이 아니란다, 아가. Fizz랑 Crackle 짓이지.",
+    "저 폭풍은 하늘\u00a0탓이 아니란다, 아가. Fizz랑 Crackle 짓이지.",
   "story.ch7.opening.oneEndEach":
     "쌍둥이야. 마지막 음의 키퍼지. 음 하나를 양쪽 끝에서 같이 붙들고 있단다.",
   "story.ch7.opening.arguing": "울림이 어긋난 뒤로 내내 싸우고 있단다.",
