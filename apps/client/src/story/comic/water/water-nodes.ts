@@ -188,7 +188,6 @@ export function waterNodes(
       "--still-ms": `${STILL_GOES_MS - begins}ms`,
     });
     node.classList.toggle("is-endless", endless);
-    node.classList.toggle("is-mirrored", !!water.mirrored);
     node.setAttribute("aria-hidden", "true");
     show(map.still);
     followClock(node, (ms) => show(Math.min(ms, stops) - lands));

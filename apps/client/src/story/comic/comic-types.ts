@@ -659,8 +659,6 @@ export interface MovingWater extends PictureTiming {
   bottom: number;
   /** Of the size it is drawn at. */
   size?: number;
-  /** It faces right. */
-  mirrored?: true;
   /** In front of the cast, all of it: if not, as its sheet says (a wave
    *  behind till it lands, its splash in front). */
   front?: true;

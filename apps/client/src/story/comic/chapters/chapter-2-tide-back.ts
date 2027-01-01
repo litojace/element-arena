@@ -7,7 +7,7 @@ import type { ComicActor, ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
 import { growingUp, liftedBy, type GrowingIce } from "./chapter-2-lift";
 import { rideDown, type RidePoint } from "./chapter-2-ride";
-import { splashAt } from "./chapter-2-waters";
+import { DUSK, splashAt } from "./chapter-2-waters";
 
 /** Where the friends wait on the dry court (11), well behind the two. */
 const APART = 21;
@@ -474,7 +474,12 @@ export const TIDE_BACK: ComicPage[] = [
           },
         ],
         // Still up when the king turns round in the water.
-        waters: [splashAt({ x: 90.5, bottom: 7, size: 0.62 }, 2280)],
+        waters: [
+          splashAt({ x: 90.5, bottom: 7, size: 0.62 }, 2280, {
+            front: true,
+            wash: DUSK,
+          }),
+        ],
         actors: [
           {
             who: "puddle",

@@ -5,6 +5,9 @@
  */
 import type { MovingWater, PictureProp } from "../comic-types";
 
+/** What the low sun makes of the water. */
+export const DUSK = { color: "#7d4f98", alpha: 0.24 } as const;
+
 /** Where a swell stands: the middle of its foot, percent of the panel. */
 export interface SwellSpot {
   x: number;

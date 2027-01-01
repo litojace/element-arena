@@ -2,7 +2,7 @@
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
-import { splashAt, swellAt } from "./chapter-2-waters";
+import { DUSK, splashAt, swellAt } from "./chapter-2-waters";
 
 /** On its idol's steps, the idol's castle behind its own. */
 const TIDELOTL_AT = { x: 55, bottom: 15, height: 49 } as const;
@@ -39,15 +39,9 @@ const SQUINTING: ComicActor = {
   spot: TIDELOTL_AT,
 };
 
-/** What the low sun makes of the water. */
-const DUSK = { color: "#7d4f98", alpha: 0.24 } as const;
-
 /** A wave that rises behind the king. */
-const wave = (x: number, size: number, faces?: "right") =>
-  swellAt(
-    { x, bottom: 20, size },
-    { lands: 4300, mirrored: faces && true, wash: DUSK },
-  );
+const wave = (x: number, size: number) =>
+  swellAt({ x, bottom: 20, size }, { lands: 4300, wash: DUSK });
 
 /**
  * The water it surges out of: high and wide enough to hide all of it, so it
@@ -206,7 +200,8 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
           ms: 5000,
         },
         shake: { at: 3400, strength: "light" },
-        waters: [wave(24, 1.15, "right"), wave(81, 1.28)],
+        // (Its crest stands left of the words, over the friends.)
+        waters: [wave(24, 1.15), wave(81, 1.28)],
         actors: [
           {
             who: "tidelotl",
