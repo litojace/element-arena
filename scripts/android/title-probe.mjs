@@ -98,6 +98,8 @@ const init = ({ css, crew }) => {
       },
     });
   }
+  // (Room for every tile: 250 entries by default.)
+  performance.setResourceTimingBufferSize(2000);
   // Every gap between two frames over a quarter of a second.
   const w = (window.__probe = { frames: 0, gaps: [], last: 0 });
   const tick = (now) => {
@@ -121,10 +123,17 @@ const look = () => ({
   crew: document.querySelectorAll(".deck-crew img").length,
   swapped: window.__swapped ?? 0,
   effects: document.documentElement.dataset.uiEffects,
+  tiles: performance
+    .getEntriesByType("resource")
+    .filter((e) => /\/tile-[\w-]+\.webp$/.test(e.name)).length,
 });
 
+/** What the launch under way last showed, and when: where it was if the
+ *  emulator goes. */
+let last = "nothing yet";
 /** One launch. Answers how long it stalled, or throws. */
 async function launch(round) {
+  last = "nothing yet";
   run("adb", "shell", "am", "force-stop", APP);
   await sleep(1500);
   run("adb", "shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
@@ -140,6 +149,7 @@ async function launch(round) {
     try {
       seen = await within(12_000, page.evaluate(look));
       error = undefined;
+      last = `${((Date.now() - t0) / 1000).toFixed(1)} s: ${JSON.stringify(seen)}`;
     } catch (e) {
       error = String(e.message).split("\n")[0];
       if (!emulatorRuns()) throw new Error("the emulator's process is gone");
@@ -176,7 +186,7 @@ for (; round <= Number(rounds); round++) {
   } catch (error) {
     const why = String(error.message ?? error).split("\n")[0];
     if (!emulatorRuns()) {
-      died = `round ${round}: ${why}`;
+      died = `round ${round}: ${why}; last seen at ${last}`;
       break;
     }
     say(`ROUND ${variant} ${round}: no measure (${why})`);
