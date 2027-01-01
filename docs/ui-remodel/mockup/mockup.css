@@ -30,9 +30,7 @@ body {
 .m-backdrop {
   position: absolute;
   inset: -30px;
-  background: url("../../../apps/client/public/assets/backgrounds/plaza-lobby-f340a3b8.webp")
-    center 40% / cover;
-  filter: blur(6px) brightness(0.4) saturate(1.15);
+  background: #0b1020;
 }
 .m-row {
   display: flex;
