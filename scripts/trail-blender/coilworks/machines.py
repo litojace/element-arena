@@ -51,8 +51,9 @@ def barrier(s, x0, x1, y, z, k=1.0, step=0.75, core=False):
 
 
 def wheel(s, x, y, z, r, material=None):
+    """Its rim's ends run past each other so that no seam shows."""
     s.use(material or P.iron())
-    s.tube([(x + r * math.cos(a), y, z + r * math.sin(a)) for a in [i * TAU / 18 for i in range(19)]], r * 0.16, 7)
+    s.tube([(x + r * math.cos(a), y, z + r * math.sin(a)) for a in [i * TAU / 18 for i in range(-1, 20)]], r * 0.16, 7)
     for i in range(3):
         a = i * TAU / 6 + 0.3
         s.tube([(x - r * math.cos(a), y, z - r * math.sin(a)), (x + r * math.cos(a), y, z + r * math.sin(a))], r * 0.09, 5)
@@ -70,7 +71,11 @@ def cart(seed, material):
         s.tube([(side * foot, -0.13, z0), (side * foot, 0.13, z0)], 0.015, 5)
         s.sheet([[(side * foot, -0.14, z0), (side * foot, 0.14, z0)], [(side * top, -0.14, z1), (side * top, 0.14, z1)]], both=True)
     s.box((0, 0, z0 + 0.01), (2 * foot, 0.28, 0.025), 0.004)
-    s.use(P.steel(1)).tube([(-top, -0.14, z1), (top, -0.14, z1), (top, 0.14, z1), (-top, 0.14, z1), (-top, -0.14, z1)], 0.014, 6)
+    s.use(P.steel(1))                                        # its rim: four straight rods, a round corner between two
+    corners = [(-top, -0.14, z1), (top, -0.14, z1), (top, 0.14, z1), (-top, 0.14, z1)]
+    for i, corner in enumerate(corners):
+        s.tube([corner, corners[i - 1]], 0.014, 8)
+        s.ball(corner, 0.0155, n=2)
     for x in (-0.13, 0.13):
         for y in (-0.17, 0.17):
             wheel(s, x, y, 0.085, 0.085, P.steel(1) if y < 0 else None)

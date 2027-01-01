@@ -23,9 +23,10 @@ def hatch(unit, row, wide):
     s.move((x, y + deep / 2, 0))
     brick = hue("#8a4c58", second="#ab6c70", blocks=(0.24, 0.075, "#3c2a42", 0), mottle=0.25, bump=0.5, worn=0.35, vary=0)
     t = 0.10
-    for cx, cy, a, b in ((0, -deep / 2 + t / 2, w, t), (0, deep / 2 - t / 2, w, t), (-w / 2 + t / 2, 0, t, deep), (w / 2 - t / 2, 0, t, deep)):
+    lip, between = 0.05, deep - 2 * t                        # the sides butt against the front and the back: no two faces share a plane
+    for cx, cy, a, b, cap in ((0, -deep / 2 + t / 2, w, t, t + lip), (0, deep / 2 - t / 2, w, t, t + lip), (-w / 2 + t / 2, 0, t, between, between - lip), (w / 2 - t / 2, 0, t, between, between - lip)):
         s.use(brick).box((cx, cy, high / 2 - 0.02), (a, b, high + 0.04), 0.006)
-        s.use(P.steel(1)).box((cx, cy, high + 0.012), (a + 0.05, b + 0.05, 0.035), 0.010)
+        s.use(P.steel(1)).box((cx, cy, high + 0.012), (a + lip, cap, 0.035), 0.010)
     s.use(P.lit("#ffc56a", 0.55)).box((0, 0, high * 0.45), (w - 2 * t, deep - 2 * t, 0.01), 0)
     s.use(P.iron())                                          # the ladder's two ends
     for side in (-0.13, 0.13):
@@ -37,8 +38,11 @@ def hatch(unit, row, wide):
     for z in (0.05, tall - 0.04):
         s.box((0, -0.030, z), (w * 0.86, 0.03, 0.045), 0.006)
     for side in (-1, 1):
-        s.box((side * w * 0.42, -0.030, tall / 2), (0.045, 0.03, tall - 0.05), 0.006)
-    s.use(P.copper()).tube([(-0.12, -0.03, tall * 0.55), (-0.12, -0.09, tall * 0.55), (0.12, -0.09, tall * 0.55), (0.12, -0.03, tall * 0.55)], 0.015, 8)
+        s.box((side * w * 0.42, -0.030, tall / 2 + 0.005), (0.045, 0.03, tall - 0.135), 0.006)
+    s.use(P.copper()).tube([(-0.12, -0.09, tall * 0.55), (0.12, -0.09, tall * 0.55)], 0.015, 8)      # its handle
+    for side in (-0.12, 0.12):
+        s.tube([(side, -0.02, tall * 0.55), (side, -0.09, tall * 0.55)], 0.013, 8)
+        s.ball((side, -0.09, tall * 0.55), 0.018, n=2)
     s.move()
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     glow((x, y + deep / 2, high + 0.10), 5, "#ffc56a", 0.18)
