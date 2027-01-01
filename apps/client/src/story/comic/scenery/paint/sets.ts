@@ -58,7 +58,6 @@ import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
 import { ATRIUM_DOORS_SET } from "./atrium-doors";
 import { ATRIUM_FRONT_SET } from "./atrium-front";
-import { ATRIUM_NIGHT_SET } from "./atrium-night";
 import { GLASSES_BASKET_SET } from "./glasses-basket";
 import { DOJO_SET } from "./dojo";
 import { KINGFISHER_LENS_SET } from "./kingfisher-lens";
@@ -70,8 +69,6 @@ import { PHOTO_SHOOT_SET } from "./photo-shoot";
 import { PLAZA_NIGHT_SET } from "./plaza-night";
 import { PRISM_LANCES_SET } from "./prism-lances";
 import { PROMENADE_SET } from "./promenade";
-import { SHADE_SET } from "./shade";
-import { SHADE_DUSK_SET } from "./shade-dusk";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
 import { WORN_GLASSES_SET } from "./worn-glasses";
 import { WISH_WALL_SET } from "./wish-wall";
@@ -148,7 +145,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SEVEN_CARDS_SET,
   ATRIUM_DOORS_SET,
   ATRIUM_FRONT_SET,
-  ATRIUM_NIGHT_SET,
   GLASSES_BASKET_SET,
   DOJO_SET,
   KINGFISHER_LENS_SET,
@@ -160,8 +156,6 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   PLAZA_NIGHT_SET,
   PRISM_LANCES_SET,
   PROMENADE_SET,
-  SHADE_SET,
-  SHADE_DUSK_SET,
   SUN_ATRIUM_SET,
   WORN_GLASSES_SET,
   COILWORKS_SET,

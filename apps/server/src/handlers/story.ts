@@ -79,8 +79,6 @@ export function registerStoryHandlers(
     if (!result.success)
       return fail(cb, "Choose a story stage, a fighter and a display name.");
     const request = result.data;
-    if (account()?.guest)
-      return fail(cb, "Sign in to play the story: it saves your stars.");
     if (getSession(socket.id))
       return fail(cb, "Leave your current room first.");
     if (updating(cb)) return;
