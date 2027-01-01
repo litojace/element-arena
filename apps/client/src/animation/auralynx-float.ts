@@ -1,4 +1,5 @@
 import { ease } from "./champion-moves";
+import { FAINTS } from "./fainting";
 
 /** How much higher Auralynx floats as it meditates, rig units. */
 const MEDITATE_LIFT = 5;
@@ -14,17 +15,20 @@ const COMES_DOWN = 0.2;
 export interface Floating {
   idle?: number;
   gathers?: number;
+  /** Knocked out: it comes down with its fall. */
+  faints?: boolean;
 }
 /** A float that goes on while it is held, then ends from where it had come:
  *  let go in one frame, the body dropped its whole height. */
 class Held {
   private level = 0;
   private at = 0;
-  /** How much of it there is (0–1) at `now`; `level` while it is held. */
-  step(now: number, level = 0) {
+  /** How much of it there is (0–1) at `now`: `level` while it is held, then
+   *  less for `down` seconds. */
+  step(now: number, down: number, level = 0) {
     const gone = (now - this.at) / 1000;
     // (A scene played again begins at an earlier time: nothing is left.)
-    const left = gone < 0 ? 0 : this.level * (1 - ease(gone, 0, COMES_DOWN));
+    const left = gone < 0 ? 0 : this.level * (1 - ease(gone, 0, down));
     if (!level || level < left) return left;
     this.level = level;
     this.at = now;
@@ -41,16 +45,19 @@ export class AuralynxFloat {
   private meditating = new Held();
   private gathering = new Held();
 
-  step(now: number, { idle, gathers }: Floating) {
-    const [from, to] = MEDITATES;
+  step(now: number, { idle, gathers, faints }: Floating) {
+    const [from, to] = MEDITATES,
+      down = faints ? FAINTS : COMES_DOWN;
     const meditates = this.meditating.step(
         now,
+        down,
         idle === undefined
           ? 0
           : Math.min(1, Math.max(0, (idle - from) / (to - from))),
       ),
       power = this.gathering.step(
         now,
+        down,
         gathers === undefined ? 0 : ease(gathers, 0, GATHERS),
       );
     return {
