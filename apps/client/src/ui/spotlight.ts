@@ -24,6 +24,9 @@ export type Side = "below" | "above" | "left" | "right" | "center";
 const GAP = 12;
 /** Room kept from the screen's (safe) edges. */
 const EDGE = 8;
+/** How much further from its target a bubble may go to cover nothing. */
+const SLIDE = 32;
+const SLIDE_STEP = 4;
 
 /**
  * Where the bubble goes beside a target: the side with the most room that
@@ -91,6 +94,12 @@ export function placeBubble(
   const [best] = (fits.length ? fits : sides.slice(0, 1))
     .map(([side]) => spotOf(side))
     .sort((a, b) => covers(a) - covers(b));
+  // Still on something: a little further from the target, if that clears it.
+  const away = best.side === "above" ? -1 : best.side === "below" ? 1 : 0;
+  for (let by = 0; away && by <= SLIDE; by += SLIDE_STEP) {
+    const y = clamp(best.y + away * by, minY, maxY);
+    if (!covers({ x: best.x, y })) return { ...best, y };
+  }
   return best;
 }
 
