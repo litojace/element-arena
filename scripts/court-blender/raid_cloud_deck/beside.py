@@ -23,10 +23,12 @@ def slipper(n, x, y):
         dx, dy = across * c - along * d, along * c + across * d
         return at(x + dx, y + dy * 0.65, TOP + up)
     half = lambda a: 36 * (1 + 0.14 * a) * math.sqrt(max(0, 1 - abs(a) ** 3.2))
-    rows = np.linspace(-0.985, 0.985, 30)
+    # Close together at heel and toe, where the sole rounds down to nothing.
+    rows = np.sin(np.linspace(-math.pi / 2, math.pi / 2, 44))
+    thick = lambda a: 15 * min(1.0, (1 - abs(a)) / 0.05) ** 0.5
     # The sole, then the soft upper over the toes.
     s.use(P.wool(True))
-    s.sheet([[spot(86 * a, half(a) * 1.06 * math.cos(t), 15 * max(0, math.sin(t)) ** 0.5) for t in np.linspace(math.pi, 0, 15)] for a in rows])
+    s.sheet([[spot(86 * a, half(a) * 1.06 * math.cos(t), thick(a) * max(0, math.sin(t)) ** 0.5) for t in np.linspace(math.pi, 0, 15)] for a in rows])
     # Where the foot goes: a soft bed, sunk a little.
     s.use(P.felt())
     s.sheet([[spot(74 * a - 4, half(a) * 0.80 * k, 15.6) for k in np.linspace(-1, 1, 9)] for a in rows])
