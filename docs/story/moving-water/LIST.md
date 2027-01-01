@@ -50,15 +50,15 @@ estimates, measured against the one sheet made so far (29 drawings: 821 KB,
 
 ## Fire, smoke and steam
 
-| Where                                      | What                | Today                                              | Do  | How, and the cost                                                              |
-| ------------------------------------------ | ------------------- | -------------------------------------------------- | --- | ------------------------------------------------------------------------------ |
-| `ch6.landing` (9 panels) ●                 | three tall flames   | **the flames are still**; only their glow flickers | A   | 10 to 12 drawings that loop, one flame drawn for all three: about 150 KB, 4 MB |
-| `ch6.square`, `first-hearth`, `first-bowl` | the hearth          | the whole picture flickers                         | B   | the same flame, small                                                          |
-| `ch3.opening/last-flame`                   | a lantern's flame   | sways, then fades                                  | –   | small, and it reads                                                            |
-| `ch6.canyon`, `ch6.wall`                   | falling embers      | each slides down and fades                         | –   | moves as an ember does                                                         |
-| `ch6.opening` kitchen                      | steam from the pot  | breathes                                           | B   | two wisps rising and fading by turns: no new picture                           |
-| steam puffs (chapters 3, 5, 6)             | puffs               | grow, rise and fade                                | –   |                                                                                |
-| `ch6.square/wax-melts` ●                   | a wall of wax melts | one picture fades into another                     | B   | 4 pictures between, with the drips running: about 150 KB                       |
+| Where                                      | What                | Today                                              | Do  | How, and the cost                                                                                                     |
+| ------------------------------------------ | ------------------- | -------------------------------------------------- | --- | --------------------------------------------------------------------------------------------------------------------- |
+| `ch6.landing` (9 panels) ●                 | three tall flames   | **the flames are still**; only their glow flickers | A   | done: 16 drawings that loop, one flame for all three: 134 KB and 3.4 MB, where the still picture was 30 KB and 7.9 MB |
+| `ch6.square`, `first-hearth`, `first-bowl` | the hearth          | the whole picture flickers                         | B   | the same flame, small: waits for the hearth's own picture without its fire                                            |
+| `ch3.opening/last-flame`                   | a lantern's flame   | sways, then fades                                  | –   | small, and it reads                                                                                                   |
+| `ch6.canyon`, `ch6.wall`                   | falling embers      | each slides down and fades                         | –   | moves as an ember does                                                                                                |
+| `ch6.opening` kitchen                      | steam from the pot  | breathes                                           | B   | two wisps rising and fading by turns: no new picture                                                                  |
+| steam puffs (chapters 3, 5, 6)             | puffs               | grow, rise and fade                                | –   |                                                                                                                       |
+| `ch6.square/wax-melts` ●                   | a wall of wax melts | one picture fades into another                     | B   | 4 pictures between, with the drips running: about 150 KB                                                              |
 
 ## Dust, sand and falling stones
 

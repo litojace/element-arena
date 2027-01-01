@@ -166,7 +166,8 @@ the place when the story lights it (docs/scenery-style.md, 3).
 | `wish-wall-chair`, `-chair-near`                  | 446 × 460             | Granny Maple's chair in two, so she sits between them                                                  |
 | `high-steps-far`, `-ring`, `-stair`; `-bubble`    | 2880 × 720; 360²      | the festival ring; the Terrace stair; the bubble                                                       |
 | `sky-terrace-far`, `-mid`, `-night-far`, `-night` | 2880 × 720            | the Terrace, every brazier cold                                                                        |
-| `sky-terrace-fires`, `-glow`, `-edge`; `-pier`    | 2880 × 720; 560 × 900 | its three fires, their glow, its edge; a pier                                                          |
+| `sky-terrace-glow`, `-edge`; `-pier`              | 2880 × 720; 560 × 900 | its three fires' glow, its edge; a pier                                                                |
+| `fire-loop`                                       | 2400 × 368            | one great fire in 16 drawings, side by side, for every fire that burns                                 |
 | `festival-*`                                      | 96 to 520 wide        | what people handle: the warmed teapot, an ember, a lit lantern, the red string (rising, slack, coiled) |
 | `storm-twins-shape`                               | 900 × 560             | the Storm Twins' shape, from the raid's own drawing                                                    |
 
@@ -302,6 +303,22 @@ takes the hour's color (`wash`), since every sheet is in daylight.
 | `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
 | `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
 | `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
+
+## Fires
+
+A great fire (`backdrops/fire.ts`, `fire-nodes.ts`) is one picture of 16
+drawings side by side (`scenery/paint/fire-loop.ts`), 12 a second, for every
+fire in a place. A window one drawing wide steps along it
+(`themes/poster/story-fire.css`): only the compositor moves it.
+
+- A place says where each burns: `fires([{ x, y, tall }])`, `y` the row of its
+  coals. Give two fires another `from` (where in the loop it starts), and turn
+  one round with `mirrored`, so that they never burn in step.
+- It goes last, before the picture of its light: nothing there is brighter.
+- Every rhythm in it fits the loop a whole number of times. Change one, and
+  keep it a whole number, or the fire jumps once a loop.
+- Low graphics plays every second drawing; with Reduce motion it is one still
+  drawing.
 
 ## Rain
 

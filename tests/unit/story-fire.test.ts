@@ -1,0 +1,44 @@
+// A place's fires (story/comic/fire-nodes.ts): one picture of drawings side
+// by side, and every fire in its own bowl.
+import { describe, expect, it } from "vitest";
+import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
+import type { Backdrop } from "../../apps/client/src/story/comic/backdrops/backdrop";
+import { FIRE } from "../../apps/client/src/story/comic/backdrops/fire";
+import { FIRE_LOOP_SET } from "../../apps/client/src/story/comic/scenery/paint/fire-loop";
+
+/** The widest picture every phone takes, px. */
+const WIDEST = 4096;
+
+const BURNING = Object.entries<Backdrop>(BACKDROPS).flatMap(([id, place]) =>
+  Object.values(place.layers)
+    .flat()
+    .flatMap(({ burns }) => (burns ? [{ id, place, burns }] : [])),
+);
+
+describe("fires", () => {
+  it("are drawn side by side, in a picture every phone takes", () => {
+    const { w, h, scale = 1 } = FIRE_LOOP_SET.pictures["fire-loop"];
+    expect(w).toBe(FIRE.w * FIRE.drawings);
+    expect(h).toBe(FIRE.h);
+    expect(w * scale).toBeLessThanOrEqual(WIDEST);
+    // (Whole pixels: no drawing shows a sliver of the next.)
+    expect((FIRE.w * scale) % 1).toBe(0);
+    // (Low graphics plays every second one.)
+    expect(FIRE.drawings % 2).toBe(0);
+  });
+
+  it("burn on the Sky Terrace, one in each lit brazier, none in step", () => {
+    expect(BURNING.map(({ id }) => id)).toEqual(["sky-terrace-alight"]);
+    const [{ place, burns }] = BURNING;
+    const braziers = place.floor!.things!.filter(({ what }) =>
+      what.endsWith("brazier"),
+    );
+    expect(burns).toHaveLength(braziers.length);
+    for (const { what, from, to } of braziers)
+      expect(
+        burns.filter(({ x }) => x > from && x < to),
+        what,
+      ).toHaveLength(1);
+    expect(new Set(burns.map(({ from = 0 }) => from)).size).toBe(burns.length);
+  });
+});

@@ -10,6 +10,7 @@
  * first.
  */
 import type { PictureTiming } from "../timed-picture";
+import type { Fire } from "./fire";
 import type { RainFall, RainLands } from "./rain";
 
 /** How deep each layer is: how much of the camera's pan it follows. */
@@ -42,6 +43,8 @@ export interface ScenePiece extends PictureTiming {
   falls?: RainFall;
   /** The picture holds the splashes rain makes where it lands. */
   lands?: RainLands;
+  /** The picture holds a fire's drawings: it burns at each of these. */
+  burns?: readonly Fire[];
   /** What a dark place's light throws: as strong as it burns (story-lamp.css). */
   lamplit?: true;
   /**

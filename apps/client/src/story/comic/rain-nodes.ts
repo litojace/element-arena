@@ -9,10 +9,8 @@ import type { RainFall, RainLands, RainLight } from "./backdrops/rain";
 import { layOver } from "./figure-wash";
 import { el } from "./panel-nodes";
 import { lampBy, numbers, placesFor, type RainHit } from "./rain-places";
+import { percent, sceneBox } from "./scene-box";
 import { FRAME } from "./scenery/vale-frame";
-
-const percent = (part: number, of: number) =>
-  `${((100 * part) / of).toFixed(2)}%`;
 
 /** One tile more than the layer is tall, carried down by it, again and again. */
 function streaks({ tile, ms }: RainFall, src: string): HTMLElement {
@@ -22,15 +20,6 @@ function streaks({ tile, ms }: RainFall, src: string): HTMLElement {
   });
   fall.style.backgroundImage = `url("${src}")`;
   return fall;
-}
-
-/** A frame-wide box over the scene's picture, for what has its place in it. */
-function overScene(className: string) {
-  const box = el("div", `sc-scene is-centre ${className}`, {
-    "aspect-ratio": `${FRAME.w} / ${FRAME.h}`,
-  });
-  box.setAttribute("aria-hidden", "true");
-  return box;
 }
 
 /** What shows of the streaks that are lit: a soft round before each lamp. */
@@ -48,7 +37,7 @@ export function fallingRain(fall: RainFall, src: string): HTMLElement[] {
   const all = streaks(fall, src);
   all.setAttribute("aria-hidden", "true");
   if (!fall.lights?.length || lowGraphics()) return [all];
-  const lit = overScene("sc-fall-lit");
+  const lit = sceneBox("sc-fall-lit");
   lit.style.maskImage = beforeLamps(fall.lights);
   lit.append(streaks(fall, src));
   return [all, lit];
@@ -83,7 +72,7 @@ export function rainLanding(
   picture: HTMLImageElement,
 ): HTMLElement[] {
   const r = numbers(104729);
-  const box = overScene("sc-hits");
+  const box = sceneBox("sc-hits");
   for (const hit of placesFor(lands, lowGraphics() ? FEWER : SPLASHES)) {
     const node = splash(hit, picture, lampBy(lands.lights ?? [], hit.x));
     const ms = 1700 + r() * 900;

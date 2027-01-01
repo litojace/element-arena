@@ -74,6 +74,7 @@ import { WISH_WALL_SET } from "./wish-wall";
 import { COILWORKS_SET } from "./coilworks";
 import { COILWORKS_FLOOR_SET } from "./coilworks-floor";
 import { COILWORKS_RAIN_SET } from "./coilworks-rain";
+import { FIRE_LOOP_SET } from "./fire-loop";
 import { COILWORKS_SCREEN_SET } from "./coilworks-screen";
 import { COILWORKS_STOP_SET } from "./coilworks-stop";
 import { COILWORKS_STREET_SET } from "./coilworks-street";
@@ -160,6 +161,7 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   COILWORKS_SET,
   COILWORKS_STREET_SET,
   COILWORKS_RAIN_SET,
+  FIRE_LOOP_SET,
   COILWORKS_SCREEN_SET,
   COILWORKS_STOP_SET,
   COILWORKS_THINGS_SET,
