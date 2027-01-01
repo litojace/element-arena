@@ -509,6 +509,9 @@ export function createFountainNotes(o: FountainNotesOptions) {
     rest() {
       closeBar();
       song.end();
+      // A tune's answer is a moment: not played late, on your way back.
+      if (waiting) ringing.clear();
+      waiting = null;
     },
     close() {
       o.socket.off("plaza-note", onHeard);
