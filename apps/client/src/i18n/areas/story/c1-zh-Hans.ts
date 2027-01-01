@@ -217,6 +217,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t5": "和Pangrove一起冲过峡谷。小心落石。",
   "story.why.c1-t7": "守住圆圈，直到柱子响起来。这儿就是这么敲门的。",
   "story.why.c1-t8": "Cragmuff独自待在里面。去看看吧。",
+  "story.encore.c1-t8": "Cragmuff造成的伤害提高 33%。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "引Cragmuff撞上石柱，消耗它的体力。等它停手，就走进它的圆圈。",
