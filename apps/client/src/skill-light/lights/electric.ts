@@ -25,8 +25,10 @@ export const ELECTRIC_LIGHTS: MoveLights = {
   },
   thunderstorm: {
     source: "lightning",
-    cast: { r: 110, ms: 420, power: 0.9, tall: 150 },
-    strike: { share: 1.15, ms: 560, power: 1, tall: 210 },
+    // The cloud is lit from inside by its own lightning (thundercloud.ts):
+    // this is only on the floor, and behind the foot of each bolt.
+    cast: { r: 110, ms: 420, power: 0.9 },
+    strike: { share: 1.15, ms: 560, power: 1, tall: 120 },
   },
   "coil-swipe": {
     source: "lightning",

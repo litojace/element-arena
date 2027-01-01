@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { petLayers } from "../../apps/client/src/pets/pet-art";
 import { mix } from "../../apps/client/src/pets/pet-colour";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
+import { allAsVersion1Draws } from "./pet-cast";
 
 /**
  * Shellkin's belly plate (pets/pet-bodies.ts). Head-on, a tortoise shows
@@ -19,6 +20,7 @@ const svg = (id: string, view: "front" | "side") => {
 };
 
 describe("Shellkin's belly plate", () => {
+  allAsVersion1Draws();
   it("covers every Shellkin skin", () => {
     expect(shellkins.length).toBeGreaterThan(20);
   });

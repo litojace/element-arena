@@ -67,7 +67,7 @@ const lines: Lines<typeof quips> = {
   "quips.cindrake.warm": "这里好热？哦，是我自己。",
   "quips.cindrake.crest": "焰冠喷发！我的发型就是火。",
   "quips.cindrake.hot": "哎烫！等等，又是我自己。",
-  "quips.cindrake.dare": "余烬一咬！敢靠近？记得防晒。",
+  "quips.cindrake.dare": "余烬一爪！敢靠近？记得防晒。",
   "quips.cindrake.magmaBomb": "岩浆跃击！落到哪烧到哪。",
   "quips.cindrake.marshmallow": "烤棉花糖吗？篝火我来当。",
   "quips.cindrake.burnHp": "炽热裂纹！现在来抱我试试？",

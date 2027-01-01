@@ -11,6 +11,11 @@ import { decodePng } from "./png";
  * (alpha 250 and up, their four neighbours too), and each may match any
  * pixel next to it, since the browser may place the canvas a fraction of a
  * pixel from where this draws it.
+ *
+ * A canvas that sits half a pixel down the page is shown on whole pixels, so
+ * the picture is made both ways, where it sits and on whole pixels, and a
+ * pixel may match either. Drawn only where it sits, a line one pixel thin
+ * (a Quillpup's brow) came out as two pale ones, and read as covered.
  */
 export interface ShownAsDrawn {
   /** The canvas's solid pixels. */
@@ -89,19 +94,28 @@ export async function shownAsDrawn(
       width: Math.ceil(r.right) - x,
       height: Math.ceil(r.bottom) - y,
     };
-    const copy = document.createElement("canvas");
-    copy.width = clip.width;
-    copy.height = clip.height;
-    copy
-      .getContext("2d")!
-      .drawImage(canvas, r.left - x, r.top - y, r.width, r.height);
-    return { clip, drew: copy.toDataURL("image/png") };
+    const drawnAt = (left: number, top: number) => {
+      const copy = document.createElement("canvas");
+      copy.width = clip.width;
+      copy.height = clip.height;
+      copy.getContext("2d")!.drawImage(canvas, left, top, r.width, r.height);
+      return copy.toDataURL("image/png");
+    };
+    const left = r.left - x,
+      top = r.top - y;
+    return {
+      clip,
+      drew: drawnAt(left, top),
+      onWhole: drawnAt(Math.round(left), Math.round(top)),
+    };
   }, selector);
   if (!box) throw new Error(`shownAsDrawn: no canvas matches ${selector}`);
   const shownPng = await page.screenshot({ clip: box.clip });
-  const drewPng = Buffer.from(box.drew.split(",")[1], "base64");
+  const fromUrl = (url: string) => Buffer.from(url.split(",")[1], "base64");
+  const drewPng = fromUrl(box.drew);
   const shown = decodePng(shownPng);
   const drew = decodePng(drewPng);
+  const pictures = [drew.data, decodePng(fromUrl(box.onWhole)).data];
   if (shown.width !== drew.width || shown.height !== drew.height)
     throw new Error(
       `shownAsDrawn: ${selector} is ${drew.width}x${drew.height} but its screenshot is ${shown.width}x${shown.height} (a device scale other than 1?)`,
@@ -129,14 +143,15 @@ export async function shownAsDrawn(
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {
           const j = i + (dy * w + dx) * 4;
-          nearest = Math.min(
-            nearest,
-            Math.max(
-              Math.abs(b[i] - a[j]),
-              Math.abs(b[i + 1] - a[j + 1]),
-              Math.abs(b[i + 2] - a[j + 2]),
-            ),
-          );
+          for (const p of pictures)
+            nearest = Math.min(
+              nearest,
+              Math.max(
+                Math.abs(b[i] - p[j]),
+                Math.abs(b[i + 1] - p[j + 1]),
+                Math.abs(b[i + 2] - p[j + 2]),
+              ),
+            );
         }
       if (nearest > COVERED) {
         covered++;

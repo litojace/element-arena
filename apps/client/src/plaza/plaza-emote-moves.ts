@@ -55,6 +55,9 @@ export interface EmoteKey {
   /** A foot off the ground (rig units up). */
   liftL?: number;
   liftR?: number;
+  /** A leg put forward or back, hip and all (rig units along the art's x). */
+  stepL?: number;
+  stepR?: number;
   /** The head sinks onto the shoulders (rig units, never up). */
   sink?: number;
   /** Wings spread (+) or fold (−): their width, times 1 + flap. */
@@ -76,6 +79,8 @@ const CHANNELS: Channel[] = [
   "sq",
   "liftL",
   "liftR",
+  "stepL",
+  "stepR",
   "sink",
   "flap",
   ...EMOTE_JOINTS,

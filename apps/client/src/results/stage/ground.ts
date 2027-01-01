@@ -11,25 +11,36 @@ import {
   paintCourtBeyond,
   paintCourtFloor,
   paintCourtStands,
+  dropCourtPictures,
+  whenCourtPicturesReady,
   type CourtId,
 } from "../../arena-courts";
 import {
   RAID_BOSS_ARENA,
   isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
+  paintIllustratedRaidWorld,
+  raidWorldRect,
   type IllustratedRaidFloor,
 } from "../../raid-arena-art";
 import {
   SPIRE_PARAPET_RISE,
-  SPIRE_SKY,
   paintSpireFloor,
   paintSpireParapet,
   paintSpireSky,
   spireCloudTop,
   spireZoneTheme,
 } from "../../spire-court-art";
+import { MODELED_SPIRE_RECT, SPIRE_SKY } from "../../spire-court-frame";
 import { spireCourtView } from "../../spire-court-rig";
-import { WORLD, paintRaidWorld } from "../../world-art";
+import { raidPaintedFrom } from "../../courts/modeled-raid";
+import {
+  MODELED_ZONES,
+  paintModeledFloor,
+  paintModeledSky,
+  spirePaintedFrom,
+  type ModeledZone,
+} from "../../courts/modeled-spire";
 import { farTowers } from "./towers/far-towers";
 import { HAZE_BOX, paintHaze } from "./towers/haze";
 import { TOWERS_BOX } from "./towers/plan";
@@ -64,6 +75,10 @@ function court(id: CourtId): Ground {
     hazards: [],
     shifting: undefined,
   };
+  // A court modeled in Blender is painted from pictures, loaded here behind
+  // the loading screen and let go with the last layer.
+  const loaded = (paint: Paint) =>
+    whenCourtPicturesReady(id, "results court").then(() => paint);
   return {
     x: MIDDLE,
     foot: 0.5,
@@ -72,36 +87,59 @@ function court(id: CourtId): Ground {
         ...FLOOR,
         y: -STANDS - COURT_BEYOND,
         height: COURT_BEYOND,
-        paint: (c) => {
+        paint: loaded((c) => {
           c.translate(0, -STANDS - COURT_BEYOND);
           paintCourtBeyond(c, id);
-        },
+        }),
       },
       {
         ...FLOOR,
         y: -STANDS,
         height: STANDS,
-        paint: (c) => {
+        paint: loaded((c) => {
           c.translate(0, -STANDS);
           paintCourtStands(c, id);
-        },
+        }),
       },
-      { ...FLOOR, paint: (c) => paintCourtFloor(c, id, bare) },
+      {
+        ...FLOOR,
+        paint: loaded((c) => {
+          paintCourtFloor(c, id, bare);
+          dropCourtPictures(id, "results court");
+        }),
+      },
     ],
   };
 }
-const raid = (id: IllustratedRaidFloor): Ground => ({
-  // Between two banners of the Coliseum's wall.
-  x: 620,
-  foot: 0.5,
-  layers: [
-    {
-      ...WORLD,
-      paint: (c) => paintRaidWorld(c, id, "all"),
-    },
-    { ...FLOOR, paint: (c) => paintIllustratedRaidFloor(c, id) },
-  ],
-});
+function raid(id: IllustratedRaidFloor): Ground {
+  // An arena modeled in Blender is painted from pictures, as a court is.
+  const from = raidPaintedFrom(
+    id,
+    { world: true, pillars: false },
+    "results raid",
+  );
+  const loaded = (paint: Paint) =>
+    from ? from.whenHere().then(() => paint) : paint;
+  const { x, y, w, h } = raidWorldRect(id);
+  return {
+    // Between two banners of the Coliseum's wall.
+    x: 620,
+    foot: 0.5,
+    layers: [
+      {
+        ...{ x, y, width: w, height: h },
+        paint: loaded((c) => paintIllustratedRaidWorld(c, id)),
+      },
+      {
+        ...FLOOR,
+        paint: loaded((c) => {
+          paintIllustratedRaidFloor(c, id);
+          from?.drop();
+        }),
+      },
+    ],
+  };
+}
 /**
  * From the platform you look out over the cloud sea, not down on it: it is
  * raised to lie behind the parapet. The highest floors leave it below (past
@@ -110,6 +148,8 @@ const raid = (id: IllustratedRaidFloor): Ground => ({
 const CLOUDS_AT = -110,
   RAISED_MOST = 880;
 function spire(zone: number, floor: number): Ground {
+  const modeled = MODELED_ZONES[zone];
+  if (modeled) return modeledSpire(zone, modeled);
   const theme = spireZoneTheme(zone),
     { x, y, w, h } = SPIRE_SKY,
     raised = Math.min(RAISED_MOST, spireCloudTop(theme, floor) - CLOUDS_AT);
@@ -158,6 +198,31 @@ function spire(zone: number, floor: number): Ground {
         y: -SPIRE_PARAPET_RISE,
         height: SPIRE_PARAPET_RISE + 20,
         paint: (c) => paintSpireParapet(c, theme, floor),
+      },
+    ],
+  };
+}
+
+/** A zone modeled in Blender: its pictures are loaded here behind the loading
+ * screen and let go with the last layer, as a modeled court's are. */
+function modeledSpire(id: number, zone: ModeledZone): Ground {
+  const from = spirePaintedFrom({ zone: id, kind: "wave" }, "results Spire")!;
+  const loaded = (paint: Paint) => from.whenHere().then(() => paint);
+  const { x, y, w, h } = MODELED_SPIRE_RECT;
+  return {
+    x: MIDDLE,
+    foot: 0.55,
+    layers: [
+      {
+        ...{ x, y, width: w, height: h },
+        paint: loaded((c) => paintModeledSky(c, zone)),
+      },
+      {
+        ...FLOOR,
+        paint: loaded((c) => {
+          paintModeledFloor(c, zone);
+          from.drop();
+        }),
       },
     ],
   };

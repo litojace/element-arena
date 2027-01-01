@@ -43,7 +43,6 @@ class Air:
     under: float = 0.22
     west: tuple = ()  # night still lies in the west: until x, day from x, what it leaves of each colour
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
-    hued: float = 0.0  # how much of a colored light's own hue that sea keeps
     melt: tuple = ()  # the rows over which the ground's far edge melts away
     wander: float = 1.0  # how far the brush strays; 0 where walls and rails are straight
 

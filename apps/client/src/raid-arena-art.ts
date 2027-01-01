@@ -1,4 +1,4 @@
-import { RULES } from "@arena/shared";
+import { RULES, type Rect } from "@arena/shared";
 import { paintKit } from "./arena-courts";
 import type { RaidFloorId } from "./raid-floors";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
@@ -7,11 +7,23 @@ import { paintRingInlay } from "./raid-ring-pieces";
 import { engravedRing } from "./raid-emberwing-terrace";
 import { paintConstellationInlay } from "./raid-cloud-deck-pieces";
 import { paintAtriumInlay } from "./raid-prismatail-atrium";
-import { RAID_WORLDS, finishPainting, paintRaidWorld } from "./world-art";
+import { MODELED_RAID_RECT } from "./court-frame";
+import {
+  MODELED_ARENAS,
+  paintModeledArena,
+  paintModeledWorld,
+} from "./courts/modeled-raid";
+import {
+  RAID_WORLDS,
+  WORLD,
+  finishPainting,
+  paintRaidWorld,
+} from "./world-art";
 
 /**
- * The raid courts with their own world (world-art/): painted in code when a
- * fight needs them, so nothing is downloaded and nothing waits.
+ * The raid courts with their own world. One modeled in Blender is painted from
+ * its pictures (courts/modeled-raid.ts), loaded behind the loading screen; any
+ * other in code (world-art/), so nothing is downloaded and nothing waits.
  */
 export type IllustratedRaidFloor = RaidFloorId | "raid-coliseum";
 export const isIllustratedRaidFloor = (
@@ -29,15 +41,27 @@ export const RAID_BOSS_ARENA: Record<RaidBossId, IllustratedRaidFloor> = {
   "storm-twins": "conductor-ring",
 };
 
-/** The court's painting, then the gameplay landmarks, in world coordinates. */
-export function paintIllustratedRaidFloor(
+/** How far the world round an arena is painted (world px). */
+export const raidWorldRect = (id: IllustratedRaidFloor): Rect =>
+  MODELED_ARENAS[id]
+    ? MODELED_RAID_RECT
+    : { x: WORLD.x, y: WORLD.y, w: WORLD.width, h: WORLD.height };
+/** The world round an arena, in world coordinates. */
+export function paintIllustratedRaidWorld(
   c: CanvasRenderingContext2D,
   id: IllustratedRaidFloor,
 ) {
+  const model = MODELED_ARENAS[id];
+  if (model) paintModeledWorld(c, model);
+  else paintRaidWorld(c, id, "all");
+}
+/** The color it ends in: the camera's background past it. */
+export const raidWorldEdge = (id: IllustratedRaidFloor) =>
+  MODELED_ARENAS[id]?.plain.wall ?? RAID_WORLDS[id].edge;
+
+/** An arena's floor painted in code. */
+function paintRaidCourt(c: CanvasRenderingContext2D, id: IllustratedRaidFloor) {
   const { width: W, height: H } = RULES;
-  c.save();
-  c.globalAlpha = 1;
-  c.globalCompositeOperation = "source-over";
   paintRaidWorld(c, id, "court");
   // Keep white/cyan warnings readable over bright marble and water caustics.
   c.fillStyle = id === "lagoon" ? "#062c3a28" : "#0c112317";
@@ -47,6 +71,20 @@ export function paintIllustratedRaidFloor(
     [70, 0.3],
     [4, 0.2],
   ]);
+}
+
+/** The court's painting, then the gameplay landmarks, in world coordinates. */
+export function paintIllustratedRaidFloor(
+  c: CanvasRenderingContext2D,
+  id: IllustratedRaidFloor,
+) {
+  const { width: W, height: H } = RULES;
+  c.save();
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+  const model = MODELED_ARENAS[id];
+  if (model) paintModeledArena(c, model);
+  else paintRaidCourt(c, id);
   const ring = (x: number, y: number, r: number, color: string, width = 2) => {
     c.strokeStyle = color;
     c.lineWidth = width;

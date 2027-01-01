@@ -50,9 +50,9 @@ const MEASURE = !!process.env.EFFECT_BUDGET_MEASURE;
  * (docs/fashion-collections.md, "Legendary signature effects"). None by default: the kits alone.
  */
 const SKIN = process.env.EFFECT_BUDGET_SKIN ?? null;
-/** Moves are drawn with their light (apps/client/src/skill-light), which the
- * game has off. */
-const LIGHT = !!process.env.EFFECT_BUDGET_LIGHT;
+/** EFFECT_BUDGET_LIGHT=0 draws moves without their light
+ * (apps/client/src/skill-light), to see what it costs. */
+const UNLIT = process.env.EFFECT_BUDGET_LIGHT === "0";
 /** Only these champions, their ids by commas, while working on one. */
 const ONLY = process.env.EFFECT_BUDGET_CHAMPIONS?.split(",");
 const CHAMPIONS = (Object.keys(CHARACTERS) as CharacterId[]).filter(
@@ -94,9 +94,9 @@ async function effectWait(page: Page, ms: number) {
 
 async function instrument(page: Page) {
   await exposeBattleGame(page, "__perfGame");
-  await page.addInitScript((light) => {
+  await page.addInitScript((unlit) => {
     localStorage.setItem("ea-perf", "1");
-    if (light) localStorage.setItem("ea-skill-light", "on");
+    if (unlit) localStorage.setItem("ea-skill-light", "off");
     // The same particles every run (mulberry32).
     let seed = 0x5eed;
     Math.random = () => {
@@ -105,7 +105,7 @@ async function instrument(page: Page) {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-  }, LIGHT);
+  }, UNLIT);
 }
 
 type Peak = {

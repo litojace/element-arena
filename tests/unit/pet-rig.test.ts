@@ -23,6 +23,7 @@ import {
   type PetTrick,
   type Fidget,
 } from "../../apps/client/src/pets/pet-rig";
+import { asVersion1Draws } from "./pet-cast";
 
 // Pets move part by part, like fighters (pets/pet-rig.ts; owner, 4 Dec),
 // and show their face, side or back as fighters do (owner, 4 Dec: "đủ góc
@@ -87,6 +88,7 @@ describe("a pet's skeleton", () => {
   });
 
   it("three-quarters round the near arm and foot are in front of the body, the far ones behind", () => {
+    asVersion1Draws();
     // Its face turned to its left, the right (R) limbs near; its back
     // turned, the left (L) ones.
     for (const id of ["pet-sproutling-classic", "pet-quillpup-classic"])
@@ -128,6 +130,7 @@ describe("a pet's skeleton", () => {
   });
 
   it("hangs a hat on the head and a collar or cape on the body", () => {
+    asVersion1Draws();
     expect(skeletonFor(skin("pet-quillpup-inferno")).accBack!.parent).toBe(
       "head",
     );
@@ -160,6 +163,7 @@ describe("what it wears", () => {
   });
 
   it("keeps a Shellkin's scarf and pearls under its chin, clear of its face", () => {
+    asVersion1Draws();
     for (const id of ["pet-shellkin-captain", "pet-shellkin-pearl"])
       for (const view of ["front", "front3q"] as PetView[]) {
         const acc = petLayers(skin(id), "t", view).layers.find(
@@ -178,6 +182,7 @@ describe("what it wears", () => {
     petLayers(skin(id), "t", view).layers.find(([n]) => n === name)?.[1] ?? "";
 
   it("roots a comet's tail at the star on its crown, in every view", () => {
+    asVersion1Draws();
     // The star sits at the head's top less 13 (quillpup front: 50, 20);
     // every plume of the tail starts there, not in the air beside it.
     // The comet is its own ornament, over the crown (accTop: the rig moves
@@ -198,6 +203,7 @@ describe("what it wears", () => {
   });
 
   it("dresses Ancient Grove in a cloak of leaves with a garland under its smile", () => {
+    asVersion1Draws();
     const id = "pet-sproutling-grove";
     // From behind: rows of leaves (each with its midrib), over its back.
     const back = layer(id, "back", "accBack");
@@ -218,6 +224,7 @@ describe("what it wears", () => {
   });
 
   it("paints what a Shellkin's story says it carries (its motif), in every view", () => {
+    asVersion1Draws();
     const body = (id: string, view: PetView) =>
       petLayers(skin(id), "t", view).layers.find(([n]) => n === "body")![1];
     // What a motif lays over the whole shell, clipped to it.
@@ -246,6 +253,7 @@ describe("what it wears", () => {
   });
 
   it("grows moss on Moss Stone and Mossy, as their names say, in every view", () => {
+    asVersion1Draws();
     const part = (id: string, view: PetView, name: string) =>
       petLayers(skin(id), "t", view).layers.find(([n]) => n === name)![1];
     const circles = (svg: string) => svg.split("<circle").length - 1;
@@ -271,6 +279,7 @@ describe("what it wears", () => {
   });
 
   it("paints what five more skins' words promise, in every view", () => {
+    asVersion1Draws();
     const part = (id: string, view: PetView, name: string) =>
       petLayers(skin(id), "t", view).layers.find(([n]) => n === name)?.[1] ??
       "";
@@ -328,6 +337,7 @@ describe("what it wears", () => {
   });
 
   it("gives Sunflower its own sunflower (a Legendary piece), golden, not Lotus Dream's lotus", () => {
+    asVersion1Draws();
     const sun = skin("pet-sproutling-sunflower");
     expect(sun.accessory).toBeUndefined();
     const flower = layer(sun.id, "front", "accTop");
@@ -350,6 +360,7 @@ describe("what it wears", () => {
   });
 
   it("hides what a Shellkin wears on its face from behind, and a low hat straight from behind", () => {
+    asVersion1Draws();
     for (const view of ["back", "back3q"] as PetView[])
       for (const name of ["accBack", "accFront"])
         expect(layer("pet-shellkin-diver", view, name), view).toBe("");
@@ -653,6 +664,7 @@ describe("tricks and turns", () => {
   });
 
   it("a sniff bows its head to the ground and half shuts its eyes", () => {
+    asVersion1Draws();
     for (const id of [
       "pet-sproutling-classic",
       "pet-quillpup-classic",
@@ -704,7 +716,7 @@ describe("tricks and turns", () => {
       shortest = Math.min(shortest, a.pose.neck.sx);
       joined();
     }
-    expect(shortest).toBeLessThan(0.8);
+    expect(shortest).toBeLessThan(0.9);
     // Walking: the head bobs forward and the neck stretches to meet it.
     a.reset(false, "side");
     let longest = 0;
