@@ -52,25 +52,38 @@ before it goes in.
 It is a comic with seven pictures (`story/premiere/film.ts`, about 35 s)
 played by the comic's own engine; `film-player.ts` only turns them by itself:
 
-| #   | Picture                                                                  | What a new player learns               |
-| --- | ------------------------------------------------------------------------ | -------------------------------------- |
-| 1   | You come along the meadow humming; a sheep joins in with all its heart   | this world is yours, and hums one song |
-| 2   | Four small waves break on the song's four notes; two villagers sway      | the sea hums it                        |
-| 3   | A pot over Hearthhollow's fire toots it                                  | so does the soup                       |
-| 4   | Seven lights catch, each with its note and the faint shape of its Keeper | seven Keepers hold a note each         |
-| 5   | The same hum again; then one note, far off, comes out wrong              | something is wrong                     |
-| 6   | You look at the sheep. It looks at you                                   | (it wasn't the sheep)                  |
-| 7   | You go off through the open gate, smaller and smaller, to the mountains  | you set out to see                     |
+| #   | Picture                                                                       | What a new player learns               |
+| --- | ----------------------------------------------------------------------------- | -------------------------------------- |
+| 1   | You come along the meadow humming; a sheep joins in with all its heart        | this world is yours, and hums one song |
+| 2   | Four low swells break on the song's notes, the last up to two villagers' feet | the sea hums it                        |
+| 3   | A pot over Hearthhollow's fire puffs it, higher each note                     | so does the soup                       |
+| 4   | Seven lights catch, each with its note and the faint shape of its Keeper      | seven Keepers hold a note each         |
+| 5   | The same hum again; then one note, far off, comes out wrong                   | something is wrong                     |
+| 6   | You look at the sheep. It looks at you                                        | (it wasn't the sheep)                  |
+| 7   | You go off through the open gate, your snack on a stick, to the mountains     | you set out to see                     |
 
 One thing happens at a time. Each line stands long enough to read twice, and
 the camera makes one slow move a picture at most.
 
 The places are modeled in Blender (`scripts/comic-blender/`: `sheep_gate`,
-`sheep_road`, `soup_hearth`, `shallows_song`; backdrops in
+`sheep_road`, `soup_hearth`, `shallows_song`, and `song_wash` for the sea that
+moves: [story-scenery.md](story-scenery.md), "Water that moves"; backdrops in
 `comic/backdrops/premiere-places.ts` and `sheep-gate.ts`).
 
 Its sound goes through the comics' (`ComicCues`), so the player's sliders and
-the song's pause hold. There is no music, and no bed of sound under it.
+the song's pause hold. There is no music.
+
+**The story's own places are behind it** (`ComicSoundscape`, at the comics'
+level: [audio/story-soundscapes.md](audio/story-soundscapes.md)): the meadow's
+leaves, the shore, the fire. A bobwhite, far off, answers your hum once. In
+the fifth picture the wrong note comes where its "WHITE" would, and takes the
+meadow with it: nothing is heard until you walk off, and then the bird is
+back. Keep that silence empty.
+
+**Your snack is seen from behind**, where a hand is hidden for most of the 18:
+the stick is drawn behind you (`behind`), so it comes out past your head with
+the bundle on its end, and swings with your steps (`swings`, in
+`comic/cast/thing-in-hand.ts`). Look at all 18 after moving it.
 
 **Only buttons answer** (owner, 31 Dec: "chỉ bấm nút được thôi"). A tap on
 the film does nothing. Skip, held until its ring is full (`hold-skip.ts`, the
@@ -88,8 +101,9 @@ checks, as it begins, that whoever stands in a picture is in it.
 language, cream with an even black outline. Skip is at the foot on the
 right, so it never meets them (`tests/visual/story-intro.spec.ts`).
 
-**How loud.** It plays once, alone, often from a phone's speaker, so its
-sounds are louder than a comic's (`LOUD` in `film.ts`).
+**How loud.** As loud as the comics: each cue stands on their rungs
+(`comic/cues/rungs.ts`), and `LOUD` in `film.ts` moves it a little from there.
+The hums are louder than a comic's, as here they are the story.
 
 Before the wrong note everything falls silent, so it is left alone. It is the
 hum's own voice gone sour, twice, the second a little sharp and a moment late:

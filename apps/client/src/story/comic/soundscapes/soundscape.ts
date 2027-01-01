@@ -35,6 +35,12 @@ export interface PanelSound {
   /** Of the place's level: under a line that should be alone. */
   soft?: number;
   hush?: readonly Hush[];
+  /**
+   * Of the place's level: what stays under its plot notes, where the two
+   * belong together (the premiere: this whole world hums), if not the usual
+   * little (UNDER_NOTE in comic-soundscape.ts).
+   */
+  withNotes?: number;
 }
 
 /** One more sound of what a panel shows (ComicPanel.cues has the same). */

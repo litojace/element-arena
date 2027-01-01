@@ -129,6 +129,7 @@ file of its own they both read.
 | `memory-haze`                    | 720 × 180              | the pale edge round something told                                                  |
 | `rubble-*`, `pebbles-*`          | up to 1360 × 368       | the crack, the fall, the heap and single stones; pebbles left on the road           |
 | `vale-hole`                      | 960 × 304              | the hole Wombolder comes out of                                                     |
+| `snack-on-stick`                 | 510 × 390              | the same bundle on a stick, seen from behind as you walk off (the premiere)         |
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
 | `tidelotl-shape`                 | 640 × 456              | Crabalot as one dark, solid figure, from the 2.0 raid drawing                       |
 
@@ -247,7 +248,8 @@ that slides (`ComicPanel.water`, `story/comic/water/`; first used in
 `ch2.wreck/the-wave`):
 
 - **The drawings** are made before the game is built, by
-  `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
+  `scripts/comic-blender/shallows_water`, and the premiere's four small waves
+  by `song_wash` (their READMEs). They lie on one sheet
   in `scenery/drawn/`, cut in tiles of 32 px so that the air between drops
   costs nothing. A sheet is at most 4096 px a side.
 - **Nothing is fetched or decoded while it plays.** The sheet is loaded with
@@ -260,7 +262,8 @@ that slides (`ComicPanel.water`, `story/comic/water/`; first used in
   that finishes the panel and a comic opened part-way reach it too.
 - **`lands`** is the moment it comes down: the panel's shake and cue share it,
   and whoever stands there `leaves` just after
-  (`tests/unit/story-water.test.ts`).
+  (`tests/unit/story-water.test.ts`). Water that comes down on nobody stays
+  behind the cast: the premiere's waves only run up to their feet.
 - **Low graphics** gets a smaller sheet with about half the drawings, of the
   same wave. **Reduce motion** gets one drawing that fades in and out.
 
@@ -268,6 +271,8 @@ that slides (`ComicPanel.water`, `story/comic/water/`; first used in
 | ---------------------- | -------- | ----------- | ------- | ------- |
 | `shallows-breaker`     | 39       | 2048 × 2560 | 886 KB  | 21.0 MB |
 | `shallows-breaker-low` | 21       | 2048 × 920  | 333 KB  | 7.5 MB  |
+| `song-wash`            | 49       | 2048 × 1720 | 1116 KB | 14.1 MB |
+| `song-wash-low`        | 25       | 2048 × 640  | 365 KB  | 5.2 MB  |
 
 ## Adding a place
 

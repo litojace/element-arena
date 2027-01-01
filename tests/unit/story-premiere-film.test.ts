@@ -184,6 +184,16 @@ describe("the places behind it", () => {
     expect(levelAt(quietStretches(at("off")), 400)).toBe(1);
   });
 
+  it("stay under the song in the meadow, well under it", () => {
+    for (const line of ["world", "wrong"]) {
+      const quiet = quietStretches(at(line));
+      const [hum] = at(line).cues!.filter((c) => c.cue === "mm");
+      const level = levelAt(quiet, hum.at + 100);
+      expect(level, line).toBeGreaterThan(0.5);
+      expect(level, line).toBeLessThan(1);
+    }
+  });
+
   it("have one bird, which the wrong note cuts short", () => {
     expect(birds("world")).toHaveLength(1);
     expect(birds("off")).toHaveLength(1);

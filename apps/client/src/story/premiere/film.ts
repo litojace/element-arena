@@ -130,6 +130,9 @@ const flock = (up: boolean, actor: Partial<ComicActor> = {}): ComicActor[] => [
   },
 ];
 
+/** The meadow hums along: its air stays under the song. */
+const AIR = { withNotes: 0.7 };
+
 /** You come by humming; behind you a sheep joins in. */
 const JOINS_IN = { looksUp: 2300, sings: 4150, stops: 5350 };
 const MEADOW: ComicPanel = {
@@ -143,6 +146,7 @@ const MEADOW: ComicPanel = {
     { at: 2900, cue: "bobwhite", volume: LOUD.bird },
     { at: JOINS_IN.sings, cue: "bleat", volume: LOUD.sheep },
   ],
+  sound: AIR,
   actors: [
     ...flock(false),
     {
@@ -347,6 +351,7 @@ const WRONG_NOTE: ComicPanel = {
     ...wrongNote(WRONG.at),
   ],
   sound: {
+    ...AIR,
     hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
   },
   actors: [

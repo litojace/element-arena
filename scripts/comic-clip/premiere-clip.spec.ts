@@ -8,14 +8,15 @@
  * Options: LANGS=en,vi (default en); SIZE=852x393; YOU=<champion>,<champion>;
  * STRIP=0.5 for the sheets alone, a frame every that many seconds, without a
  * clip; TITLE=4 for how long it stays on the title, s; MOTION=reduced.
- * PICTURES=1,5 films only those, each by itself and at the same time.
+ * PICTURES=1,5 films only those, each by itself and at the same time. SOUND=1
+ * films nothing: it puts the sound as it is now under the clip already in OUT.
  * Time is stepped, never real, as in comic-clip.spec.ts.
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { encodeClip, encodeStrip } from "./encode";
+import { encodeClip, encodeStrip, replaceSound } from "./encode";
 import { call, FPS, openAsAPhone, step, STEP } from "./stepped";
 
 const LANGS = (process.env.LANGS ?? "en").split(",");
@@ -25,6 +26,7 @@ const STRIP = Number(process.env.STRIP ?? 0);
 const TITLE_FRAMES = Math.round(Number(process.env.TITLE ?? 4) * FPS);
 const OUT = resolve(process.env.OUT ?? "comic-clips");
 const PICTURES = process.env.PICTURES?.split(",").map(Number) ?? [undefined];
+const SOUND = process.env.SOUND === "1";
 const REDUCED = process.env.MOTION === "reduced";
 /** A premiere longer than this is stuck. */
 const MOST_FRAMES = 90 * FPS;
@@ -64,7 +66,7 @@ for (const you of PLAYERS)
         frame = 0;
       for (; frame < MOST_FRAMES; frame++) {
         await call(page, "stepAnimations", 0);
-        if (frame % every === 0)
+        if (!SOUND && frame % every === 0)
           await page.screenshot({
             path: join(frames, `${String(shots++).padStart(4, "0")}.jpg`),
             type: "jpeg",
@@ -86,7 +88,8 @@ for (const you of PLAYERS)
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
       else {
         const sound = await call(page, "soundtrack", from);
-        encodeClip(frames, `${name}.mp4`, sound);
+        if (SOUND) replaceSound(frames, `${name}.mp4`, sound);
+        else encodeClip(frames, `${name}.mp4`, sound);
         writeFileSync(
           `${name}.json`,
           JSON.stringify({ film: titledAt / FPS, heard: sound.heard }),
