@@ -386,3 +386,5 @@ Looked at in single pictures, several from every shot, the places of the marks e
 **The door is mended: yes** (`0c85b808c`, sha256 `be0c0993…`, January 1, 2027, PT). 94.1 to 96.6, ten pictures of the shot and one at 4x: plate and knob at the left edge, at the height they have inside, whole, joined, with their shadow; only straps on the hinges' side; they stay in place as the camera moves. All 5250 pictures measured against `9b2e6469b`: outside 91.2 to 96.6 only the packing of the film differs (42 dB or more); the nine pictures that differ most were looked at side by side, the same drawing. Sound the same to the bit. No must is open in episode 1.
 
 **LOCKED.** The owner approved the whole film (`0c85b808c`) on January 1, 2027, after 4 AM PT: "Duyệt tập 1" (passed on by the LEAD). New wishes go to the notes for the next episode.
+
+**Open again for the goggles only** (the owner's yes to the new pair for every episode, told by the LEAD, January 1, 2027): 49 shots are filmed again after episode 2. To check then: the goggles are all that differs, in every shot with Voltkit, and the sound is the same.
