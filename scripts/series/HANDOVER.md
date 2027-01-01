@@ -627,6 +627,10 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   ceiling), and grows from there when it is lit again
   (`props/tail-lights.ts`, a place's `tailLightAt`). `check-lights.mts` looks at
   every light in every frame.
+- **By day a bead can shine by itself** (owner, 31 Dec: "Cho đuôi sáng tới hết"):
+  `shines: true` in a pose. A shade over the whole picture (`props/cloud-shade.ts`)
+  then leaves the bead and its soft glow as they were in daylight; its cap, its
+  tail and all about it darken, and it lights nothing (`engine/bead-light.ts`).
 - **Small.** It never takes the look from a face or a line.
 - `check-tails.mts` holds every shared pose to this, for all three from every
   side; `check-film-tails.mts` every tail in every frame of the film.
@@ -1130,6 +1134,10 @@ Push each finished part at once. Shot numbers are those of
       `docs/series/ep1-laughing-eyes.png`). Next: what the
       coordinator and the story room say of it; a new `ep1-final.md` once
       the owner approves.
+- **The owner watched episode 1** (31 Dec: "tập 1 ok") with one wish: Voltkit's
+  bead stays lit to the film's end. Done: pictures 4680 to 5249 filmed again, the
+  rest as they were; `renders/ep1-end-bead-20s.mp4` is the end with its sound.
+  Next: the coordinator's word, then a new `ep1-final.md`.
 - **Single sound files** (voices, effects, music) are not in this repository
   any more: they are in the private litojace/tussletails-film-sounds, and git
   ignores them here. `sound/bring-sounds.sh` puts them back in their places from
