@@ -40,14 +40,15 @@ were found for any of these games, so none are quoted here.
 
 ## What we do
 
-| Moment                  | What                                                                                                                                     | Where                |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| First Lobby (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
-| Lobby                   | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
-| First battle            | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
-| Levels 2 to 6           | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
-| First visit             | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
-| Any time                | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
+| Moment                 | What                                                                                                                                     | Where                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| First Lobby            | **Training match**, by itself, then choosing a fighter.                                                                                  | `training/`          |
+| Back on it (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
+| Lobby                  | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
+| First battle           | **Training match**: time stops, the real button lights up, the player presses it (below)                                                 | `training/`          |
+| Levels 2 to 6          | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
+| First visit            | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
+| Any time               | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
 
 Rules kept:
 
@@ -161,8 +162,7 @@ How to play has it.
   straight ways first, away from her. Any way that leaves the ice will do.
   With the joystick at rest the game's dash goes where the fighter faces, so
   a dash with no way out held is told once more; the next one is carried out
-  the way shown. On keys the line names the key to hold (D, or an arrow) and
-  the dash's.
+  the way shown. On keys the line names the key to hold (D for the right, two keys for a slant) and the dash's.
 - **Nobody loses.** The player's health has a floor; Glacelle can't be beaten
   before `finish`, and has her own script, not a bot level.
 - **Nobody is stuck.** After a few seconds without the press the line's second

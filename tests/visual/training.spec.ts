@@ -340,6 +340,42 @@ for (const step of [CURTAIN, DASH])
     await page.context().close();
   });
 
+/** How far the joystick's knob is seen to go to the right over one slide of
+ *  the paw (CSS px), on pictures of the page: what the page says of a running
+ *  animation isn't always what the browser draws. */
+async function knobSeen(page: Page) {
+  const pad = (await page.locator(STICK).boundingBox())!,
+    line = { x: pad.x, y: pad.y + pad.height / 2, width: pad.width, height: 1 };
+  const ends: number[] = [];
+  for (let i = 0; i < 14; i++) {
+    const shot = await page.screenshot({ clip: line });
+    ends.push(
+      await page.evaluate(async (png) => {
+        const picture = await createImageBitmap(
+          await (await fetch(`data:image/png;base64,${png}`)).blob(),
+        );
+        const canvas = new OffscreenCanvas(picture.width, 1),
+          g = canvas.getContext("2d")!;
+        g.drawImage(picture, 0, 0);
+        const { data } = g.getImageData(0, 0, picture.width, 1);
+        // The knob's pale gold, as far right as there is any.
+        for (let x = picture.width - 1; x >= 0; x--)
+          if (data[x * 4] > 225 && data[x * 4 + 1] > 185) return x;
+        return 0;
+      }, shot.toString("base64")),
+    );
+    await page.waitForTimeout(170);
+  }
+  return Math.max(...ends) - Math.min(...ends);
+}
+test("the paw is seen to slide the joystick the way out", async ({
+  browser,
+}) => {
+  const { page } = await phoneAt(browser, DASH);
+  expect(await knobSeen(page)).toBeGreaterThan(25);
+  await page.context().close();
+});
+
 test("with Reduce motion the paw and the stick rest where the way goes", async ({
   browser,
 }, info) => {

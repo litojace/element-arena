@@ -81,6 +81,9 @@ export class GuideView {
   private readonly root = document.createElement("div");
   private shown?: GuideScene;
   private lit: Element[] = [];
+  /** The paw's move under way, and the joystick it takes along. */
+  private moving?: string;
+  private slid?: Element;
   /** The buttons the line lies on. */
   private under: Element[] = [];
   private readonly part: (name: string) => HTMLElement;
@@ -96,6 +99,7 @@ export class GuideView {
 
   show(scene: GuideScene | undefined) {
     this.shown = scene;
+    this.slid?.classList.remove("is-slid");
     this.quiet(scene?.dim ? scene.controls : []);
     this.way.show(scene?.way);
     if (!scene) this.clearUnder(undefined);
@@ -105,7 +109,7 @@ export class GuideView {
     const words = this.part("words");
     words.querySelector("p")!.innerHTML = scene.line;
     words.querySelector("small")!.innerHTML = scene.hint ?? "";
-    this.part("paw").dataset.move = scene.paw ?? "";
+    this.moving = undefined;
     // (Not by the dimming: a line that fades out would wrap anew.)
     this.root.classList.toggle("is-slide", scene.paw === "slide" && !scene.way);
     this.root.classList.toggle("is-way", !!scene.way);
@@ -117,7 +121,6 @@ export class GuideView {
     const mark = (on: boolean) => {
       for (const el of this.lit) {
         el.classList.toggle("is-taught", on);
-        el.classList.toggle("is-slid", on && this.shown?.paw === "slide");
         el.closest(".touch-buttons")?.classList.toggle("is-teaching", on);
       }
     };
@@ -142,6 +145,7 @@ export class GuideView {
       .forEach((el, i) => this.placeRing(el, shown[i]));
     this.cut(shown, scene.look);
     const paw = shown[0] && this.placePaw(shown[0].target);
+    this.movePaw(scene, shown[0]?.target);
     this.placeWords(
       shown.map(({ ring }) => ring),
       paw,
@@ -198,7 +202,6 @@ export class GuideView {
     const at = { x: edge(left), y: middle.y + Math.sin(angle) * reach };
     paw.classList.toggle("is-left", left);
     paw.style.width = paw.style.height = `${size}px`;
-    this.placeSlide(target);
     const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
       y = at.y - size * PAW_TIP.y;
     paw.style.transform = `translate(${x}px, ${y}px)`;
@@ -206,14 +209,28 @@ export class GuideView {
     return { x: left ? at.x - arm : at.x, y: at.y, w: arm, h: arm };
   }
 
-  /** How far the paw takes the stick, and its knob with it. */
-  private placeSlide(target: Rect) {
-    const { dx, dy } = this.shown!.slide ?? { dx: 0, dy: 0 },
-      far = target.w * (dx < -0.5 ? PAW_SLIDE.left : PAW_SLIDE.other);
+  /** Starts the paw's move, and the joystick's knob with it, from the
+   *  beginning. How far a slide goes is written while neither runs: a browser
+   *  goes on drawing the distance an animation began with. */
+  private movePaw({ paw: move, slide }: GuideScene, target?: Rect) {
+    const { dx, dy } = slide ?? { dx: 0, dy: 0 },
+      far = (target?.w ?? 0) * (dx < -0.5 ? PAW_SLIDE.left : PAW_SLIDE.other),
+      [x, y] = [dx, dy].map((way) => `${Math.round(far * way)}px`),
+      moving = `${move} ${x} ${y}`;
+    if (moving === this.moving) return;
+    this.moving = moving;
+    const paw = this.part("paw"),
+      stick = move === "slide" ? this.lit[0] : undefined;
+    paw.dataset.move = "";
+    this.slid?.classList.remove("is-slid");
     // On the battle's own box, which the joystick's knob is in too.
-    const style = this.root.parentElement!.style;
-    style.setProperty("--slide", `${Math.round(far * dx)}px`);
-    style.setProperty("--slide-y", `${Math.round(far * dy)}px`);
+    const { style } = this.root.parentElement!;
+    style.setProperty("--slide", x);
+    style.setProperty("--slide-y", y);
+    void paw.offsetWidth;
+    paw.dataset.move = move ?? "";
+    stick?.classList.add("is-slid");
+    this.slid = stick;
   }
 
   /** A word is showing along the lit button's foot. */
@@ -291,8 +308,7 @@ export class GuideView {
     }
   }
   remove() {
-    this.quiet([]);
-    this.clearUnder(undefined);
+    this.show(undefined);
     this.root.remove();
   }
 }
