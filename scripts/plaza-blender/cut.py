@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 from render_plaza import file_name
 from scipy import ndimage as nd
 
-from plaza import seam
+from plaza import marks, seam
 
 PER_PX = 2          # a sprite's pixels to one of the world's
 MARGIN = 300        # the ground picture reaches so far past the map's edges
@@ -25,6 +25,8 @@ MELT = 46           # px, how wide a part's rim melts into the ground round it
 SHADE = 0.28        # hub-art/ground-shadow.ts PLAZA_SHADOW_ALPHA
 JOINT = 0.045         # how much darker than its stones a joint may be
 RIM, RIM_TONE = 0.80, 0.42   # a crown's edge: how much it covers, how bright beside the leaves
+# Ground of today's the trial leaves as it is, and the room round it.
+STAYS = dict(pitch=(28, 28, 24, 24), stage=(14, 14, 14, 50))
 QUALITY = dict(quality=86, method=6)
 
 
@@ -113,7 +115,7 @@ def still_shades(layout, ground):
         under(t["x"], t["y"] - 2, 19, 9, 7, 0.7)
     for plan in layout["houseShadows"]:
         dark = 1 - (1 - dark) * (1 - SHADE * plan_shade(dark.shape, plan, 6))
-    for things, rx, ry in ((layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13)):
+    for things, rx, ry in ((layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13), ([layout["leader"]], 88, 14)):
         for o in things:
             under(o["x"], o["y"] - ry / 2, rx, ry, 5)
     return dark
@@ -133,6 +135,13 @@ def calmed(color):
     return np.clip(color * (1 + lifted / np.maximum(light, 1e-3))[..., None], 0, 1)
 
 
+def beyond(x, y, box, room):
+    """How far outside a box of the map each place is, `room` px let round it
+    on its left, right, top and bottom."""
+    left, right, top, bottom = room
+    return np.maximum.reduce(np.broadcast_arrays(box["x0"] - left - x, x - box["x1"] - right, box["y0"] - top - y, y - box["y1"] - bottom))
+
+
 def ground(layout, work, out, part, today):
     with open(os.path.join(work, part + "-meta.json")) as f:
         x0, x1, y0, y1 = json.load(f)["window"]
@@ -143,17 +152,18 @@ def ground(layout, work, out, part, today):
     dark = still_shades(layout, base)
     row, col = np.arange(h, dtype=np.float32)[:, None], np.arange(w, dtype=np.float32)[None]
     rim = np.minimum.reduce([np.broadcast_to(v, (h, w)) for v in (row, h - 1 - row, col, w - 1 - col)]) / MELT
-    # What the trial has not remade yet keeps its place: the ball pitch, and
-    # the bed under the pond's live water.
-    p = layout["pitch"]
+    # What the trial has not remade yet keeps its place, with its own rim.
     x, y = col + x0, row + y0
-    pitch = np.maximum.reduce(np.broadcast_arrays(p["x0"] - 28 - x, x - p["x1"] - 28, p["y0"] - 24 - y, y - p["y1"] - 24))
-    keep = np.clip(np.minimum(rim, pitch / 6), 0, 1)
+    away = np.minimum.reduce([beyond(x, y, layout[name], room) for name, room in STAYS.items()])
+    keep = np.clip(np.minimum(rim, away / 6), 0, 1)
     keep = nd.gaussian_filter(keep, 1.0)[..., None]
     top, left = int(y0 + MARGIN), int(x0 + MARGIN)
     here = np.s_[top:top + h, left:left + w]
     lit = calmed(new[..., :3]) * (1 - dark[here])[..., None]
     base[here][..., :3] = base[here][..., :3] * (1 - keep) + lit * keep
+    spot = layout["photo"]
+    if x0 < spot["x"] < x1 and y0 < spot["y"] < y1:
+        base[..., :3] = marks.ring(base[..., :3], spot["x"] + MARGIN, spot["y"] + MARGIN)
     path = os.path.join(out, "plaza-ground.webp")
     picture(base).save(path, quality=84, method=6)
     print(f"ground: {os.path.getsize(path) / 1024:.0f} KB")

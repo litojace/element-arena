@@ -66,6 +66,7 @@ writeFileSync(
     dock: map.PLAZA_DOCK,
     track: map.PLAZA_TRACK,
     pitch: map.PLAZA_PITCH,
+    stage: map.PLAZA_STAGE,
     walk: map.PLAZA_WALK,
     gate: map.PLAZA_GATE,
     pads: map.PLAZA_PADS,
@@ -77,6 +78,8 @@ writeFileSync(
     lamps: map.PLAZA_LAMPS,
     benches: map.PLAZA_BENCHES,
     board: map.PLAZA_BOARD,
+    leader: map.PLAZA_LEADER,
+    photo: map.PLAZA_PHOTO,
     floodlights: map.PLAZA_FLOODLIGHTS,
     houseShadows: houseShadows(),
     // The map board is put together in the scene (plaza-scene.ts mapBoard);
