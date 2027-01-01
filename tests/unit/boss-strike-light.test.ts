@@ -46,6 +46,7 @@ function lightOf(
   kind: RaidWarning["kind"],
   next?: RaidWarning,
   body = 0,
+  over: Partial<RaidWarning> = {},
 ) {
   const { scene } = fakeScene(),
     fx = fxFor(scene),
@@ -61,7 +62,7 @@ function lightOf(
     strongest = Math.max(strongest, alpha);
   };
   fx.broadGlow = (_x, _y, _r, color, alpha) => seen(color, alpha);
-  const own = warning({ kind });
+  const own = warning({ kind, ...over });
   for (let i = -30; i < 60; i++) {
     const age = i * FRAME,
       time = STRUCK_AT + age,
@@ -148,6 +149,17 @@ describe("the light of a boss's strikes", () => {
         10,
       ),
     ).toBe(0);
+  });
+
+  it("waits for a dive to come down, and lies where it does", () => {
+    setLightsOn(true);
+    const { lands } = BOSS_LIGHTS.emberwing!["dive-bomb"]!,
+      far = { tx: 820 },
+      { after } = lightOf("emberwing", "dive-bomb", undefined, 0, far),
+      down = lands!({ ...warning(far), age: 0, angle: 0 } as never);
+    expect(down).toMatchObject({ x: 820, after: 0.3 });
+    expect(Math.max(...after.slice(0, Math.floor(0.3 / FRAME)))).toBe(0);
+    expect(Math.max(...after)).toBeGreaterThan(0.1);
   });
 
   it("is each twin's own color", () => {

@@ -51,20 +51,21 @@ export function clearOfWarnings(
  * made way it never comes back. */
 function strikeNow(
   hit: Landing,
-  { strike }: StrikeLight,
+  { strike, lands }: StrikeLight,
   state: Snapshot,
   still: boolean,
 ) {
+  const at = lands?.(hit.cast) ?? { ...hit.cast, after: 0 };
   const { light, out } = flashNow(
     strike,
-    Math.min(1, (hit.age * 1000) / strike.ms),
+    clamp(((hit.age - at.after) * 1000) / strike.ms),
     still,
   );
   hit.clear = Math.min(
     hit.clear ?? 1,
-    clearOfWarnings(hit.cast, state.raid!.warnings, state.time),
+    clearOfWarnings(at, state.raid!.warnings, state.time),
   );
-  return { light: light * hit.clear, out };
+  return { at, light: light * hit.clear, out };
 }
 
 /** The light that comes up through the floor a strike has broken: its color,
@@ -91,15 +92,19 @@ export function lightStrikes(
   for (const hit of followOf(fxFor(scene), boss.id).landings.now()) {
     const light = lights[hit.cast.kind];
     if (!light?.strike.share) continue;
-    const { source, colors } = light,
-      r = hit.cast.radius * light.strike.share;
+    const { source, colors, strike } = light;
     withLamp(
       scene,
       source,
       colors[Math.max(0, body) % colors.length],
       (lamp) => {
         const now = strikeNow(hit, light, state, lamp.fx.reduced);
-        broadPool(lamp, hit.cast, r * now.out, now.light);
+        broadPool(
+          lamp,
+          now.at,
+          now.at.radius * strike.share! * now.out,
+          now.light,
+        );
       },
       boss.id,
     );

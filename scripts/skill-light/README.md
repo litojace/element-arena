@@ -62,6 +62,21 @@ pale floor, as the Slam does, a pool is lost, so the light comes up through the
 cracks and on the slabs that face them (`seamLight`). It counts in
 `boss-effect-budget.spec.ts`, whose limits it does not raise.
 
+Every boss was tried on its own floor (the new coliseum and Sun Atrium, today's
+floors for the rest):
+
+| Boss        | Light                      | Why not the others                                                                              |
+| ----------- | -------------------------- | ----------------------------------------------------------------------------------------------- |
+| Cragmuff    | Ground Slam, in its cracks |                                                                                                 |
+| Storm Twins | Thunderclap, Chain         |                                                                                                 |
+| Lumiwick    | Dive Bomb                  | Heat Mark is at its glow limit                                                                  |
+| Crabalot    | none                       | not seen on its pale water; geysers come so close together that each must make way for the next |
+| Snoozaku    | none                       | falling stars light their whole circle already; more isn't seen on the pale floor               |
+| Inkpurr     | none                       | light on the floor is a lantern's, a safe place; on a splash of ink it only washes the ink out  |
+| Prismell    | none                       | Halo Crush's pool looks like the skylight the relay starts from                                 |
+
+When an arena is modeled anew, look at its boss again.
+
 Cost of a frame in the 0.8 s after the hit, with four raiders standing still,
 against the same fight without it (cloud container, not a phone):
 
