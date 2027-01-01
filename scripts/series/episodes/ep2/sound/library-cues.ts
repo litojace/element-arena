@@ -73,18 +73,19 @@ const DREAD = { theme: "dread", tuned: -3, above: 480 } as const;
 /** It is there so long before the ink tune's first note, in seconds. */
 const BEFORE_INK_S = 1.3;
 /** Under the ink tune: one high violin, out of nothing, already held where it
- *  comes in. It stays well below the tune's first notes, falls a half step, C
- *  to B, as the third one sounds, and is fullest as the first lamp goes. Each
- *  lamp then takes more than a third of what is left; the last one dips twice, and it
- *  with it: then nothing. */
+ *  comes in. It stays below the tune's first two notes, on a phone too (which
+ *  plays only their overtones), falls a half step, C to B, as the third one
+ *  sounds, and is fullest as the first lamp goes. Each lamp then takes more
+ *  than a third of what is left; the last one dips twice, and it with it: then
+ *  nothing. */
 export const dreadUnder = (inkStarts: number): LibraryCue => ({
   ...{ ...DREAD, from: inkStarts - BEFORE_INK_S, to: inkStarts + 5.9 },
   ...{ starts: 17.1, levels: [[0, 4.2]] },
   swells: [
     [0, 0],
-    [0.85, 0.45],
-    [2.55, 0.45],
-    [4.45, 1],
+    [0.85, 0.22],
+    [3.6, 0.25],
+    [4.6, 1],
     [4.92, 1],
     [5.32, 0.4],
     [5.57, 0.4],

@@ -53,6 +53,9 @@ describe("the dread under the ink tune", () => {
     for (let t = -0.9; t < 5.3; t += 0.2)
       expect(loud(t, t + 0.2)).toBeGreaterThan(-50);
   });
+  it("leaves the ink tune's first two notes to the ink", () => {
+    expect(loud(0, 2.3)).toBeLessThan(loud(3.3, 3.6) - 8);
+  });
   it("gets plainly thinner with each lamp that goes", () => {
     // (Between two lamps each time: shot 57, 0.3 to 2.6 s.)
     const left = [
