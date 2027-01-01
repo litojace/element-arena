@@ -26,6 +26,7 @@ import { identity } from "../net/identity";
 import { request } from "../net/request";
 import { party, stopWatching } from "../party/party";
 import { leave } from "../room/leave";
+import { bindSkip } from "./training-guide";
 
 /** PLAY waits this long for the account's answer, then plays on (ms). */
 const ANSWER_WAIT_MS = 1500;
@@ -38,7 +39,10 @@ interface TrainingDeps {
   openFighters: () => void;
 }
 let deps: TrainingDeps | undefined;
-export const bindTraining = (given: TrainingDeps) => void (deps = given);
+export function bindTraining(given: TrainingDeps) {
+  deps = given;
+  bindSkip(skipTraining);
+}
 
 let known:
   | { account: string; due: boolean; asking: boolean; answer: Promise<void> }
@@ -133,7 +137,7 @@ async function leaveTraining(learned = false) {
   if (learned && !replay) rememberHomeFighter(TRAINING_FIGHTER);
   if ((await leave(false)) && !replay) deps?.openFighters();
 }
-export async function skipTraining() {
+async function skipTraining() {
   const reply = await request("training-skip", {});
   if (reply.ok) await leaveTraining();
 }

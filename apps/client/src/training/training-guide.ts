@@ -26,7 +26,6 @@ import { guideStep, type GuideStep, type Hands } from "./steps";
 import { LessonBar } from "./lesson-bar";
 import { holdPicture, redrawPicture, runPicture } from "./still-picture";
 import { SpotLight } from "./spot-light";
-import { skipTraining } from "./training-entry";
 
 /** A player who waits this long gets the second line (ms). */
 const IDLE_MS = 5000;
@@ -60,13 +59,21 @@ interface Running {
 let now: Running | undefined;
 
 /** The phone is held upright: the "turn your device" cover is up. */
-const uprightPhone = matchMedia(
-  "(orientation: portrait) and (pointer: coarse) and (hover: none)",
-);
+let upright: MediaQueryList | undefined;
+const uprightPhone = () =>
+  (upright ??= matchMedia(
+    "(orientation: portrait) and (pointer: coarse) and (hover: none)",
+  )).matches;
 const turned = () =>
-  uprightPhone.matches ||
+  uprightPhone() ||
   (document.documentElement.classList.contains("ipad-gate") &&
     innerHeight > innerWidth);
+
+/** Out of the room, skipped: given by training-entry.ts, so the battle's own
+ *  code doesn't bring in rooms and settings. */
+let skipTraining = async () => {};
+export const bindSkip = (given: typeof skipTraining) =>
+  void (skipTraining = given);
 
 /** With every snapshot of a battle (battle/match-sync.ts). */
 export function syncTraining() {

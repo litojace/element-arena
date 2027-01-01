@@ -365,7 +365,11 @@ import {
 } from "./battle/watch-overlay";
 import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
 import { syncHubInBattle } from "./battle/match-sync";
-import { bindTraining } from "./training/training-entry";
+import {
+  bindTraining,
+  finishTraining,
+  trainAgain,
+} from "./training/training-entry";
 import { HUD, comboWords, hudPhase, hudTitle } from "./battle/hud-words";
 import {
   bindControlSides,
@@ -1583,6 +1587,8 @@ const battleHudDeps = {
   hudTitle,
   chaseMatchXp,
   showFighterPicker,
+  finishTraining,
+  trainAgain,
   accountsUI: () => accountsUI,
 };
 export type BattleHudDeps = typeof battleHudDeps;

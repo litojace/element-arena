@@ -8,7 +8,6 @@ import { stopWatching } from "../../party/party";
 import { shareResult } from "../../share-card";
 import { leaveStage, playAgain } from "../../story/story-result-actions";
 import { stageWon, storyResultOf } from "../../story/story-result-store";
-import { finishTraining, trainAgain } from "../../training/training-entry";
 import type { BattleHudDeps } from "../../main";
 
 type Deps = Pick<
@@ -17,6 +16,8 @@ type Deps = Pick<
   | "leave"
   | "lobbyPlay"
   | "showFighterPicker"
+  | "finishTraining"
+  | "trainAgain"
   | "accountsUI"
   | "toast"
 >;
@@ -85,9 +86,9 @@ const ACTIONS: Record<string, (value: string) => void> = {
   "story-continue": stageLeft,
   "story-leave": stageLeft,
   // The training match (training/): on to the fighters, or once more.
-  "training-pick": () => void finishTraining(),
-  "training-leave": () => void finishTraining(),
-  "training-again": () => void trainAgain(),
+  "training-pick": () => void deps.finishTraining(),
+  "training-leave": () => void deps.finishTraining(),
+  "training-again": () => void deps.trainAgain(),
   "watch-stop": () => void stopWatching(),
 };
 const ADD_FRIEND = "add-friend-";
