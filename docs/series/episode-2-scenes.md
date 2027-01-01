@@ -75,8 +75,17 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    check): 12, 11, 10, 9. The box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`).
-3. 8: 45, 46 and 47, shadows only; opened.
-4. 5, 3, 2, 1: shadows, and the trembling lines in shots 1 and 6.
+3. 8: 45, 46 and 47, shadows; 44 and 47, the legs' inner line.
+4. 5: 27, 30, 31 and Voltkit's lids in 29. 3: 15, 16, 20, and 17 for the legs.
+   2: 14, and 13 for the legs. 1: 5, and 4 and 6 for the legs and the trembling
+   lines. Looked at by the owner's measure below and left as approved: 10, 12,
+   18, 29b.
+
+The legs' inner line (a dark line beside the near arm, or one that ends blunt
+and swings with each step; the owner found it in episode 1, 31 December) is
+mended once, by episode 1's session, in the shared leg drawing. 47, 44, 31, 30,
+27, 17, 13, 4 and 6 wait for that commit; so do 24, 25 and 25b, which are filmed
+beside scene 4's locked take for the owner to choose.
 
 Before a scene is filmed: `check-over.mts` with `--every 1` and
 `check-room-lines.mts` over its shots with the code of the day.
