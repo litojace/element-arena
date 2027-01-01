@@ -432,6 +432,10 @@ Choosing them:
   comes before the next.
 - **Look, act, rest.** The face goes first by itself, then head, body, upper
   arm and forearm.
+  The tail sets off last, swings on for half a second and rests, and never
+  comes lower than it hangs as the champion stands (`animation/tail-act.ts`).
+- **A head turns behind shut eyes**, whoever's it is, acting or not, and a
+  spin is one blink (`acting/turn-lids.ts`).
   Once there it holds about 0.4 s, eases to a softer pose, and the weight
   shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
   show the softer one. So a gesture's numbers are its biggest moment: on a
