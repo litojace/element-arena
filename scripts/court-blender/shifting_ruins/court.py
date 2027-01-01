@@ -16,13 +16,12 @@ LIGHT = Light(sun=1.9, sun_colour="#fff0d6", soft=0.07, sky=0.72, sky_colour="#d
 
 
 def lie(x, y, layout, dressed):
-    """The rug's wool; round it the dark under the boards."""
+    """The rug's plain wool, no line across its open floor that could be taken
+    for an aimed one; round it the dark under the boards."""
     on_rug = (x > rug.X0 + 8) & (x < rug.X1 - 8) & (y > rug.Y0 + 8) & (y < rug.Y1 - 8)
     worn = wn.at(x, y, 190, 311, 3)
     wool = mix(rgb(P.WOOL_SHADE), rgb(P.WOOL), np.clip(worn * 1.6 - 0.2, 0, 1))
-    seam = rug.quilted(x, y)
-    wool = mix(wool, rgb(P.QUILT), 0.42 * seam ** 6)
-    return np.where(on_rug, rug.TOP - rug.DEEP * seam ** 2, -4.0), np.where(on_rug[..., None], wool, rgb(P.SEAM))
+    return np.where(on_rug, rug.TOP, -4.0), np.where(on_rug[..., None], wool, rgb(P.SEAM))
 
 
 def stand_round(layout, part):

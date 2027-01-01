@@ -170,7 +170,7 @@ def mobile():
     arm = RAIL - 44
     t.use(P.coat("#8c6a48")).rod([(800, y, RAIL - 2), (800, y, arm)], 0.7, 6)
     t.use(P.maple()).rod([(800 - 74, y, arm - 5), (800 - 37, y, arm - 0.5), (800, y, arm), (800 + 37, y, arm - 0.5), (800 + 74, y, arm - 5)], 1.9, 10)
-    for dx, long, kind, n in ((-70, 34, "star", P.BUTTER), (-35, 56, "moon", P.LILAC), (0, 38, "circle", P.SKY), (35, 56, "star", P.CORAL), (70, 34, "heart", P.MINT)):
+    for dx, long, kind, n in ((-70, 34, "star", P.BUTTER), (-35, 56, "moon", P.LILAC), (0, 38, "circle", P.SKY), (35, 56, "moon", P.CORAL), (70, 34, "star", P.MINT)):
         top = arm - (5 if abs(dx) > 50 else 0.5 if dx else 0)
         t.use(P.coat("#8c6a48")).rod([(800 + dx, y, top), (800 + dx, y, top - long)], 0.6, 6)
         t.use(P.on_wall(P.PAINT[n][0], glow=0.18)).front(kind, 800 + dx, y + 1.5, top - long - 8, 11, 3)

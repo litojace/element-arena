@@ -1,6 +1,6 @@
 """The play rug: a mat of cream wool with a little town sewn on it. Roads, a
 roundabout round the star hatch, lawns, a duck pond, small houses and trees,
-all flat felt, held by running stitch; a blue binding with stars and hearts
+all flat felt, held by running stitch; a blue binding with stars and moons
 round it, and a fringe toward us."""
 import courtkit  # noqa: F401
 import kit
@@ -23,16 +23,6 @@ LOOP = 420, 112, 1180, 788, 92
 LAWNS = (244, 262, 152, 104, 3), (1356, 638, 152, 104, 9), (1385, 205, 112, 72, 5), (215, 590, 112, 72, 12)
 POND = 258, 762, 122, 58
 HOUSES = (560, 158, P.CORAL), (1040, 690, P.SKY), (1242, 536, P.BUTTER), (328, 380, P.MINT), (1262, 318, P.PEACH), (588, 560, P.LILAC), (1012, 340, P.BUTTER)
-# The wool is quilted: how far its seams lie apart (px across), and how deep.
-QUILT, DEEP = 100, 1.0
-
-
-def quilted(x, y):
-    """How near a point lies to a seam: 1 on it, 0 from the middle of a pad on.
-    The seams cross in the rug's own middle."""
-    u, v = (x - MIDDLE[0]) / QUILT, (y - MIDDLE[1]) / (QUILT * f.SQUASH)
-    off = lambda k: np.abs(k - np.round(k))
-    return np.clip(1 - np.minimum(off((u + v) / 2), off((u - v) / 2)) / 0.17, 0, 1)
 
 
 class Cloths:
@@ -178,8 +168,8 @@ def binding(c):
     c.s.use(P.felt(P.CREAM, bump=0.2))
     d = EDGE + 2.5
     f.band(c.s, f.rounded(X0 + d, Y0 + d, X1 - d, Y1 - d, 3, 3), 4.4, TOP - 0.2, 2.6, soft=2.0, closed=True)
-    # Stars and hearts, evenly, the middle one on the rug's own middle.
-    mark = lambda k, x, y: c.patch(f.put(("star", "heart")[k % 2], x, y, 6.2, 0.9), P.CREAM, 2.4 / SEWN, None, soft=0)
+    # Stars and moons, evenly, the middle one on the rug's own middle.
+    mark = lambda k, x, y: c.patch(f.put(("star", "moon")[k % 2], x, y, 6.2, 0.9), P.CREAM, 2.4 / SEWN, None, soft=0)
     for k in range(-15, 16):
         for y in (Y0 + half, Y1 - half):
             mark(k, MIDDLE[0] + 46 * k, y)

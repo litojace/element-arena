@@ -8,7 +8,7 @@ import numpy as np
 
 from game_view import place
 
-SUNK = 2.2     # px a patch's edge reaches down, into the quilt's seams
+SUNK = 2.2     # px a patch's edge reaches down, into the wool
 SQUASH = 0.65  # a circle on the floor, in the game's px
 
 
@@ -34,9 +34,6 @@ def rounded(x0, y0, x1, y1, r, n=8):
     return np.concatenate(out)
 
 
-SHAPES = ("star", "circle", "heart", "triangle", "moon", "diamond")
-
-
 def shape(kind, n=40):
     """A shape's outline about 0, 0, within 1 of it; y grows toward its foot."""
     a = np.arange(n) * math.tau / n
@@ -46,9 +43,6 @@ def shape(kind, n=40):
         return np.stack([r * np.cos(a), r * np.sin(a)], -1)
     if kind == "circle":
         return 0.82 * np.stack([np.cos(a), np.sin(a)], -1)
-    if kind == "heart":
-        x, y = 16 * np.sin(a) ** 3, 13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)
-        return np.stack([x, -y - 2], -1)[::-1] / 17
     if kind == "triangle":
         return np.array([(0, -0.92), (0.92, 0.70), (-0.92, 0.70)])
     if kind == "diamond":
@@ -93,8 +87,7 @@ def inset(ring, by):
 
 def patch(s, ring, low, thick=1.8, soft=2.4):
     """A piece of felt from `low` up: its edge rolls over softly, or is cut
-    sharp where `soft` is 0 (a heart's notch and a moon's horns are too narrow
-    to roll)."""
+    sharp where `soft` is 0 (a moon's horns are too narrow to roll)."""
     ring = clockwise(ring)
     rows = [(0.0, -SUNK / thick), (0.0, 0.0), (0.12 * soft, 0.55), (0.45 * soft, 0.88), (soft, 1.0)]
     if not soft:

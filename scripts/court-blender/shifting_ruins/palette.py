@@ -2,7 +2,7 @@
 painted wood in six soft primaries."""
 from kit import hue, timber
 
-WOOL, WOOL_SHADE, QUILT = "#cfccc3", "#cac6bc", "#bab3a5"
+WOOL, WOOL_SHADE = "#cfccc3", "#cac6bc"
 ROAD, ROAD_EDGE, DASH = "#bdbab7", "#b6b3b1", "#d6d2c8"
 LAWN, LAWN_LIT = "#a9b78b", "#b5c298"
 LEAF, LEAF_LIT = "#86a06a", "#9db37f"
@@ -16,7 +16,7 @@ TRACK, TRACK_DARK = ("#d6c5a9", "#dacab0"), "#c8b08c"
 GROOVE, GROOVE_DARK = "#c0a885", "#b59a75"
 CREAM = "#f3e7cd"
 BRASS, BRASS_DARK = "#d0a04a", "#8a642c"
-TEAL, TEAL_LIT, TEAL_DARK = "#6fb0b0", "#93cbc8", "#48868a"
+TEAL, TEAL_LIT, TEAL_DARK = "#6db2bc", "#97cfd8", "#468893"
 WHEEL, IRON = "#45527a", "#5d5866"
 # Painted wood: coral, butter, sky, mint, lilac, peach; each with its shade.
 CORAL, BUTTER, SKY, MINT, LILAC, PEACH = range(6)

@@ -22,9 +22,9 @@ def panes(layer):
     x, y = layer.cols(), layer.rows()
     down = np.clip(y / 900, 0, 1)
     across, out = x - SLID * down, 0.0
-    bar = lambda d, half: smooth(half + 12, half - 2, np.abs(d))
+    bar = lambda d, half: smooth(half + 20, half - 8, np.abs(d))
     for a, b in WINDOWS:
-        edge = 8 + 16 * down
+        edge = 20 + 24 * down
         pane = smooth(a - edge, a + edge, across) * smooth(b + edge, b - edge, across)
         out = np.maximum(out, pane * (1 - 0.35 * bar(across - (a + b) / 2, 5)) * (1 - 0.35 * bar(y - 390, 6)))
     return out * smooth(0, 60, y) * smooth(1100, 500, y)

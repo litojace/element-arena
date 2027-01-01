@@ -30,8 +30,8 @@ C, B, S, M, L, O = P.CORAL, P.BUTTER, P.SKY, P.MINT, P.LILAC, P.PEACH
 # A tower: its rows from the back to the front, each row its layers from the
 # floor up, each layer its blocks from left to right. None: nothing there.
 LONG_A = (
-    ((c(C, "star"), c(S, "moon"), c(M, "circle"), c(B, "heart")),),
-    ((Block(BRICK, S), Block(ARCH, B)), (c(C, "heart"), c(M, "triangle"), Block(ROOF, C))),
+    ((c(C, "diamond"), c(S, "moon"), c(M, "circle"), c(B, "diamond")),),
+    ((Block(BRICK, S), Block(ARCH, B)), (c(C, "star"), c(M, "triangle"), Block(ROOF, C))),
 )
 LONG_B = (
     ((c(L, "moon"), c(B, "star"), c(C, "diamond"), c(S, "circle")),),
@@ -42,8 +42,8 @@ SHORT_A = (
     ((Block(BRICK, M),), (c(L, "star"), c(O, "moon")), (Block(DRUM, S), None)),
 )
 SHORT_B = (
-    ((c(M, "heart"), c(C, "moon")), (c(O, "star"), c(L, "heart"))),
-    ((Block(BRICK, C),), (c(S, "diamond"), c(B, "heart")), (None, Block(DRUM, M))),
+    ((c(M, "triangle"), c(C, "moon")), (c(O, "star"), c(L, "circle"))),
+    ((Block(BRICK, C),), (c(S, "diamond"), c(B, "triangle")), (None, Block(DRUM, M))),
 )
 LONG, SHORT = (LONG_A, LONG_B), (SHORT_A, SHORT_B)
 

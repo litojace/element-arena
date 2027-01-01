@@ -105,7 +105,7 @@ def cubes(t, x0, x1, y):
     _bed(t, x0, x1, y)
     t.use(P.paint(P.MINT)).box(x0 + 1, x1 - 1, y - DEEP, y - 1.5, BED[1], 16, 0.014)
     wide = 18.5
-    for k, (paint, mark) in enumerate(((P.BUTTER, "heart"), (P.CORAL, "star"), (P.LILAC, "moon"))):
+    for k, (paint, mark) in enumerate(((P.BUTTER, "diamond"), (P.CORAL, "star"), (P.LILAC, "moon"))):
         x = (x0 + x1) / 2 + (k - 1) * 22
         _marked(t, x - wide / 2, x + wide / 2, y - DEEP + 3.5, y - 3.5, 16, 30, paint, mark)
 
