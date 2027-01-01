@@ -311,17 +311,35 @@ const shapes = (): ComicActor[] =>
     };
   });
 
+/** Each Keeper's note, in its own voice and at its own pitch
+ *  (cues/keepers.ts). They ring together, and have died away by the picture's
+ *  end: TI would grate on the DO you hum in the next. */
+const RINGS_TO = 4250,
+  RING_FADES = 500;
+const GIVEN = [
+  "givesDo",
+  "givesRe",
+  "givesMi",
+  "givesFa",
+  "givesSol",
+  "givesLa",
+  "givesTi",
+] as const;
 const SEVEN: ComicPanel = {
   backdrop: "hum-catches",
   width: 1,
   ms: 4800,
   camera: camera(4800, [-1, 0, 1.03], [1, 0, 1.03]),
-  cues: Object.values(KEEPER_NOTES).map((semitones, i) => ({
-    at: LIGHTS_CATCH.first + i * LIGHTS_CATCH.every,
-    cue: "keeperNote" as const,
-    volume: LOUD.note,
-    semitones,
-  })),
+  cues: GIVEN.map((cue, i) => {
+    const at = LIGHTS_CATCH.first + i * LIGHTS_CATCH.every;
+    return {
+      at,
+      cue,
+      volume: LOUD.note,
+      cutAfter: RINGS_TO - at,
+      fadeOut: RING_FADES,
+    };
+  }),
   actors: shapes(),
   caption: "storyintro.film.seven",
   captionAt: 500,
@@ -536,15 +554,8 @@ export const PREMIERE_FILM: Comic = {
  * rings out. The story opens on a question, but the film ends on a note that
  * is finished.
  */
-export const TITLE_CUES: ComicPanel["cues"] = (
-  [
-    [700, "sol", 0.5],
-    [1150, "mi", 0.55],
-    [1650, "do", 0.9],
-  ] as const
-).map(([at, note, share]) => ({
-  at,
-  cue: "keeperNote" as const,
-  volume: LOUD.note * share,
-  semitones: KEEPER_NOTES[note],
-}));
+export const TITLE_CUES: ComicPanel["cues"] = [
+  { at: 700, cue: "givesSol", volume: LOUD.note * 0.5 },
+  { at: 1150, cue: "givesMi", volume: LOUD.note * 0.55 },
+  { at: 1650, cue: "givesDo", volume: LOUD.note * 0.9 },
+];

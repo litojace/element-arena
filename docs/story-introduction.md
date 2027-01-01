@@ -131,6 +131,9 @@ right, so it never meets them (`tests/visual/story-intro.spec.ts`).
 **How loud.** As loud as the comics: each cue stands on their rungs
 (`comic/cues/rungs.ts`), and `LOUD` in `film.ts` moves it a little from there.
 The hums are louder than a comic's, as here they are the story.
+The seven Keepers' notes, and the title's three, are each in its own Keeper's
+voice (`comic/cues/keepers.ts`). They fade by their picture's end (`RINGS_TO`),
+or TI would grate on the DO you hum in the next.
 
 Before the wrong note everything falls silent, so it is left alone. It is the
 hum's own voice gone sour, twice, the second a little sharp and a moment late:

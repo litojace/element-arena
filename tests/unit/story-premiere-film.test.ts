@@ -25,7 +25,9 @@ import {
   moodAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
 import { HEARD_MS } from "../../apps/client/src/story/comic/cues/heard-for";
+import { KEEPER_CUES } from "../../apps/client/src/story/comic/cues/keepers";
 import { KEEPER_NOTES } from "../../apps/client/src/story/comic/cues/notes";
 import { storyintro as EN } from "../../apps/client/src/i18n/areas/storyintro/en";
 import { fakeRig } from "./fake-rig";
@@ -102,10 +104,16 @@ describe("the song", () => {
 
   it("lights a light with every Keeper's note, and leaves them lit", () => {
     const { cues } = at("seven");
-    expect(cues!.map((c) => c.semitones)).toEqual(notes);
+    // (Each in its own Keeper's voice, made at its pitch: cues/keepers.ts.)
+    expect(cues!.map((c) => c.cue)).toEqual(Object.keys(KEEPER_CUES));
     expect(cues!.map((c) => c.at)).toEqual(
       notes.map((_, i) => LIGHTS_CATCH.first + i * LIGHTS_CATCH.every),
     );
+  });
+
+  it("has every Keeper's note gone before the next picture's first", () => {
+    for (const c of at("seven").cues!)
+      expect(c.at + stopsAfter(c), c.cue).toBeLessThan(at("seven").ms!);
   });
 
   /** The sour recording sounds 207.1 Hz and the Keepers' DO 261.6 (both by
@@ -252,8 +260,7 @@ describe("arms that hang (armsLow)", () => {
 describe("the title's sound", () => {
   it("gives the title a tail that comes to rest on DO", () => {
     const last = TITLE_CUES!.at(-1)!;
-    expect(last.cue).toBe("keeperNote");
-    expect(last.semitones).toBe(KEEPER_NOTES.do);
+    expect(last.cue).toBe("givesDo");
     expect(last.cutAfter).toBeUndefined();
     expect(Math.max(...TITLE_CUES!.map((c) => c.at))).toBe(last.at);
     // Only what the film has loaded already.
