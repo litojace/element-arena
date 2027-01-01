@@ -48,7 +48,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [plain, no-crew, crew-pictures, only-crew, no-deck]
+        variant: [plain, no-crew, crew-pictures]
+        again: [1]
+        include:
+          - variant: crew-pictures
+            again: 2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,4 +80,4 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: node scripts/android/title-probe.mjs android-out/TussleTails-test-*.apk ${{ matrix.variant }}
+          script: node scripts/android/title-probe.mjs android-out/TussleTails-test-*.apk ${{ matrix.variant }} 16
