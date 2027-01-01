@@ -10,6 +10,7 @@ import world_noise as wn
 
 F = np.float32
 WARM = "#fff6e2"  # the day's light (shallows_light.py NEAR_AIR)
+SEA = "#94cfca"  # the sea it comes from, as the coast's far layer has it
 INK, WATERLINE = (0.16, 0.10, 0.09), "#1f7f99"
 WET, SHALLOW = "#7d6a42", "#8fdccb"
 PEN = 1.5  # the line's width, in the picture's units
@@ -25,9 +26,9 @@ def painted(light, scale, film=0.0):
     light = light.astype(F)
     alpha = np.clip(light[..., 3], 0, 1)
     img = np.clip(to_screen(light[..., :3] / np.maximum(alpha, 1e-3)[..., None]), 0, 1).astype(F)
-    grey = img.mean(-1, keepdims=True)
-    img = grey + (img - grey) * 1.10
+    img = mix(img, rgb(SEA), 0.20 * smooth(0.80, 0.55, img.min(-1)))  # its white stays white
     img = img * mix(np.ones(3, F), rgb(WARM), 0.55)
+    img[..., 0] = np.minimum(img[..., 0], img[..., 1])  # water is never rosy
     # deep shade keeps the sea's colour, never gray
     dark = smooth(0.42, 0.10, img.mean(-1)) * 0.5
     img = mix(img, img * 0.55 + rgb("#2b86a6") * 0.42, dark)
@@ -38,6 +39,7 @@ def painted(light, scale, film=0.0):
         # so thin that the sand under it makes its colour: clear water, then only wet sand
         thin = mix(rgb(WET), rgb(SHALLOW), smooth(0.24, 0.50, alpha))
         img = mix(img, thin, film * smooth(0.72, 0.40, alpha))
+        alpha = alpha * (1 - 0.5 * film)
     h, w = alpha.shape
     u, v = np.meshgrid(np.arange(w, dtype=F), np.arange(h, dtype=F))
     stray = lambda seed: (wn.at(u / scale, v / scale, 26, seed, 2) - 0.5) * 2.2 * scale

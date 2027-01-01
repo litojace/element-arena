@@ -8,7 +8,11 @@ import {
   momentOf,
   placeOf,
   spanOf,
+  spanOfClip,
+  spanOfStrip,
+  stripAt,
   tilesOf,
+  type WaterClip,
   type WaterMap,
 } from "../../apps/client/src/story/comic/water/water-clip";
 
@@ -86,9 +90,11 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
   });
 
   it("shows one clip at every moment, behind the cast till it lands", () => {
-    const { from, to } = spanOf(map);
+    const spans = map.clips.map(spanOfClip);
+    const from = Math.min(...spans.map((span) => span.from));
+    const to = Math.max(...spans.map((span) => span.to));
     expect(from).toBeLessThan(0);
-    for (let ms = from; ms <= to + 500; ms += 10) {
+    for (let ms = from; ms < to; ms += 10) {
       const shown = map.clips.filter((clip) => momentOf(clip, ms));
       expect(
         shown.map(({ front }) => front),
@@ -109,6 +115,51 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
         expect(end.wide * drawing.w).toBeCloseTo(next.w);
         expect(end.high * drawing.h).toBeCloseTo(next.h);
       });
+  });
+
+  it("breaks in quick drawings, and melts away at the end", () => {
+    const apart = (drawings: WaterClip["drawings"]) =>
+      drawings.slice(1).map(({ at }, i) => at - drawings[i].at);
+    const falling = map.clips.find(({ front }) => front)!;
+    const most = sheet.endsWith("-low") ? 140 : 66;
+    for (const ms of apart(falling.drawings.filter(({ at }) => at <= 480)))
+      expect(ms).toBeLessThanOrEqual(most);
+    expect(momentOf(falling, falling.until! - 1)!.melted).toBeGreaterThan(0.9);
+  });
+
+  it("keeps the ground's strips on the sheet, under every tile", () => {
+    const { w, h } = sizeOf(sheet);
+    const lowestTile = Math.max(
+      ...map.clips.flatMap(({ drawings }) =>
+        drawings.flatMap((drawing) => tilesOf(map, drawing).map((t) => t.sy)),
+      ),
+    );
+    let free = lowestTile + map.tile;
+    for (const strip of map.ground) {
+      expect(strip.sy).toBeGreaterThanOrEqual(free);
+      free = strip.sy + strip.h;
+      expect(strip.w).toBeLessThanOrEqual(w);
+    }
+    expect(free).toBeLessThanOrEqual(h);
+  });
+
+  it("runs the sheet of water ahead of the wave, and lets it go", () => {
+    const [wet, water, line] = map.ground;
+    const wave = map.clips.find(({ glides }) => glides)!;
+    for (const { at, left } of wave.drawings)
+      expect(stripAt(water, at).left, `${at} ms`).toBeLessThan(left);
+    const { to } = spanOf(map);
+    expect(stripAt(water, to).share).toBe(0);
+    expect(stripAt(line, to).share).toBe(0);
+    expect(stripAt(wet, to).share).toBeGreaterThan(0);
+    // None of them jumps: under 2 units in a millisecond, and no blink.
+    for (const strip of map.ground)
+      for (let ms = spanOf(map).from + 20; ms <= to; ms += 20) {
+        const [was, is] = [stripAt(strip, ms - 20), stripAt(strip, ms)];
+        expect(Math.abs(is.left - was.left)).toBeLessThan(40);
+        if (ms > spanOfStrip(strip).from + 20)
+          expect(Math.abs(is.share - was.share)).toBeLessThan(0.1);
+      }
   });
 
   it("holds the wave up, before it lands, for Reduce motion", () => {

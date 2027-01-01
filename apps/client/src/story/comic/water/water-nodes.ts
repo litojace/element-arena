@@ -1,6 +1,7 @@
 /**
- * A panel's moving water as elements (ComicPanel.water): a canvas behind
- * the cast and one in front of it, each holding the drawing of the moment.
+ * A panel's moving water as elements (ComicPanel.water): behind the cast the
+ * strips that lie on the ground and the wave, in front of it the splash.
+ * Each is a canvas; a clip's holds the drawing of the moment.
  *
  * Its clock is a CSS animation (themes/poster/story-water.css), as all that
  * moves in a panel is: a tap that finishes the panel, a panel that opens
@@ -17,10 +18,14 @@ import {
   PANEL_UNITS,
   placeOf,
   spanOf,
+  spanOfClip,
+  spanOfStrip,
+  stripAt,
   tilesOf,
   type WaterClip,
   type WaterDrawing,
   type WaterMoment,
+  type WaterStrip,
 } from "./water-clip";
 import type { WaterSheet } from "./water-sheets";
 
@@ -48,17 +53,54 @@ function lay(
     );
 }
 
-/** One clip's canvas, and what puts a moment of it there. */
-function clipCanvas(clip: WaterClip, sheet: WaterSheet) {
-  const { scale } = sheet.map;
+/** A canvas this large, at so many pixels for each of the picture's units. */
+function waterCanvas(size: { width: number; height: number }, scale: number) {
   const canvas = el("canvas", "sc-water-art");
-  Object.assign(canvas, canvasSize(clip, scale));
+  Object.assign(canvas, size);
   canvas.style.width = `${(100 * canvas.width) / scale / PANEL_UNITS}%`;
   const g = canvas.getContext("2d");
   if (!g)
     throw new Error(
       `water-nodes: no 2D context for ${canvas.width}×${canvas.height}`,
     );
+  return { canvas, g };
+}
+
+/** The transform that puts a canvas's corner there, in the picture's units. */
+function carriedTo(
+  { width, height }: HTMLCanvasElement,
+  scale: number,
+  left: number,
+  top: number,
+) {
+  const share = (units: number, px: number) =>
+    `${((100 * units * scale) / px).toFixed(3)}%`;
+  return `translate(${share(left, width)}, ${share(top, height)})`;
+}
+
+/** What is put in a node, and what takes it to a moment (ms from landing). */
+interface Shown {
+  canvas: HTMLCanvasElement;
+  show(ms: number): void;
+}
+
+/** A strip's canvas: drawn on once, then only carried and faded. */
+function stripCanvas(strip: WaterStrip, { picture }: WaterSheet): Shown {
+  const { sy, w, h, scale, top } = strip;
+  const { canvas, g } = waterCanvas({ width: w, height: h }, scale);
+  g.drawImage(picture, 0, sy, w, h, 0, 0, w, h);
+  const show = (ms: number) => {
+    const { left, share } = stripAt(strip, ms);
+    canvas.style.transform = carriedTo(canvas, scale, left, top);
+    canvas.style.opacity = share.toFixed(3);
+  };
+  return { canvas, show };
+}
+
+/** One clip's canvas, and what puts a moment of it there. */
+function clipCanvas(clip: WaterClip, sheet: WaterSheet): Shown {
+  const { scale } = sheet.map;
+  const { canvas, g } = waterCanvas(canvasSize(clip, scale), scale);
   /** What the canvas holds, so that it is drawn on only for something new. */
   let held = "";
   const draw = ({ drawing, next, melted }: WaterMoment) => {
@@ -79,9 +121,7 @@ function clipCanvas(clip: WaterClip, sheet: WaterSheet) {
     if (!moment) return;
     draw(moment);
     const { left, top, wide, high } = placeOf(clip, moment);
-    const share = (units: number, px: number) =>
-      `${((100 * units * scale) / px).toFixed(3)}%`;
-    canvas.style.transform = `translate(${share(left, canvas.width)}, ${share(top, canvas.height)}) scale(${wide.toFixed(4)}, ${high.toFixed(4)})`;
+    canvas.style.transform = `${carriedTo(canvas, scale, left, top)} scale(${wide.toFixed(4)}, ${high.toFixed(4)})`;
   };
   return { canvas, show };
 }
@@ -109,22 +149,34 @@ export function waterNodes(
   sheet: WaterSheet,
   front: boolean,
 ): HTMLElement[] {
-  const { from, to } = spanOf(sheet.map);
-  return sheet.map.clips
-    .filter((clip) => clip.front === front)
-    .map((clip) => {
-      const node = el("div", `sc-water${front ? " is-front" : ""}`, {
-        left: `${x}%`,
-        bottom: `${bottom}%`,
-        "--at": `${lands + from}ms`,
-        "--ms": `${to - from}ms`,
-        "--still-ms": `${STILL_GOES_MS - from}ms`,
-      });
-      node.setAttribute("aria-hidden", "true");
-      const { canvas, show } = clipCanvas(clip, sheet);
-      show(sheet.map.still);
-      followClock(node, (ms) => show(ms - lands));
-      node.append(canvas);
-      return node;
+  const { map } = sheet;
+  const { from: begins } = spanOf(map);
+  const strips = front ? [] : map.ground;
+  const clips = map.clips.filter((clip) => clip.front === front);
+  return [
+    ...strips.map((strip) => ({
+      ...stripCanvas(strip, sheet),
+      ...spanOfStrip(strip),
+      layer: " is-ground",
+    })),
+    ...clips.map((clip) => ({
+      ...clipCanvas(clip, sheet),
+      ...spanOfClip(clip),
+      layer: front ? " is-front" : "",
+    })),
+  ].map(({ canvas, show, from, to, layer }) => {
+    const node = el("div", `sc-water${layer}`, {
+      left: `${x}%`,
+      bottom: `${bottom}%`,
+      "--at": `${lands + from}ms`,
+      "--ms": `${to - from}ms`,
+      "--still-at": `${lands + begins}ms`,
+      "--still-ms": `${STILL_GOES_MS - begins}ms`,
     });
+    node.setAttribute("aria-hidden", "true");
+    show(map.still);
+    followClock(node, (ms) => show(ms - lands));
+    node.append(canvas);
+    return node;
+  });
 }

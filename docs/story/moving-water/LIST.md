@@ -4,7 +4,7 @@ Every comic of chapters 1 to 7, the finale and the "previously" pages, read
 from their data (each panel's props, puffs and backdrop layers) on 1 Jan 2027.
 Seventeen of the panels below were also looked at as the game plays them,
 marked ●; the others are judged from the data and the pictures. Costs are
-estimates, measured against the one sheet made so far (39 drawings: 886 KB,
+estimates, measured against the one sheet made so far (29 drawings: 816 KB,
 21 MB decoded).
 
 - **A** the same treatment as the great wave: its own drawings.
@@ -15,7 +15,7 @@ estimates, measured against the one sheet made so far (39 drawings: 886 KB,
 
 | Where                                    | What                                    | Today                                           | Do  | How, and the cost                                                                                                                                            |
 | ---------------------------------------- | --------------------------------------- | ----------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ch2.wreck/the-wave` ●                   | the great wave                          | the sample                                      | A   | done: 886 KB, 21 MB                                                                                                                                          |
+| `ch2.wreck/the-wave` ●                   | the great wave                          | the sample                                      | A   | done: 816 KB, 21 MB                                                                                                                                          |
 | `ch2.slide/made-a-slide` ●               | a wave that freezes to ice              | slides in, then another picture takes its place | A   | reuses the sample's sheet up to its curl, held there; the ice (`shallows-slide`) is painted again from that drawing, so the outlines match. About 60 KB more |
 | `ch2.wreck/riding-it` ●                  | a wave carrying two Echoes              | slides in from the right                        | A   | reuses the sample's sheet up to its curl, held. The Echoes need to ride its crest                                                                            |
 | `ch2.idol/my-waves` ●                    | two waves rise as a threat              | each grows upward from its foot                 | A   | the same wave at dusk, then a short loop while it stands. A sheet of its own for the dusk light: about 400 KB, 10 MB                                         |

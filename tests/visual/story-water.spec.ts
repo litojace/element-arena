@@ -19,18 +19,27 @@ async function toTheWave(page: Page) {
   }).toPass({ timeout: 60_000 });
 }
 
-/** The panel's water: what shows of it behind the cast and in front. */
+/** The panel's water, what shows of it: on the ground (the sheet that runs
+ *  ahead, the sand it wets), the wave behind the cast, the splash in front. */
 const water = (page: Page) =>
   page.evaluate(() => {
     const panel = document.querySelector(".sc-page.is-current .sc-panel")!;
-    const shows = (front: boolean) =>
-      [...panel.querySelectorAll<HTMLElement>(".sc-water")].some(
-        (node) =>
-          node.classList.contains("is-front") === front &&
-          !node.querySelector("canvas")!.hidden &&
-          Number(getComputedStyle(node).opacity) > 0,
-      );
-    return { behind: shows(false), front: shows(true) };
+    const seen = [...panel.querySelectorAll<HTMLElement>(".sc-water")].filter(
+      (node) => {
+        const canvas = node.querySelector("canvas")!;
+        const share =
+          Number(getComputedStyle(node).opacity) *
+          Number(getComputedStyle(canvas).opacity);
+        return !canvas.hidden && share > 0;
+      },
+    );
+    const is = (layer: string) => (node: HTMLElement) =>
+      node.classList.contains(layer);
+    return {
+      ground: seen.filter(is("is-ground")).length,
+      behind: seen.some((n) => !is("is-ground")(n) && !is("is-front")(n)),
+      front: seen.some(is("is-front")),
+    };
   });
 
 /** Put every animation of the panel `ms` into it, and let a frame pass. */
@@ -54,18 +63,27 @@ test("the great wave runs in behind Tidefin and comes down in front", async ({
     PHONE,
   );
   await toTheWave(page);
-  await at(page, 400);
-  expect(await water(page), "before it stands up").toEqual({
+  await at(page, 100);
+  expect(await water(page), "before the water comes").toEqual({
+    ground: 0,
+    behind: false,
+    front: false,
+  });
+  await at(page, 700);
+  expect(await water(page), "the sheet and its wet sand come first").toEqual({
+    ground: 2,
     behind: false,
     front: false,
   });
   await at(page, LANDS - 200);
   expect(await water(page), "as it stands over Tidefin").toEqual({
+    ground: 2,
     behind: true,
     front: false,
   });
   await at(page, LANDS + 200);
   expect(await water(page), "once it has come down").toEqual({
+    ground: 2,
     behind: false,
     front: true,
   });
@@ -77,7 +95,10 @@ test("a tap plays the wave out at once", async ({ browser }) => {
   const { context, page } = await openComic(browser, "ch2.wreck", "en", PHONE);
   await toTheWave(page);
   await page.locator(".story-comic .sc-next").click();
-  await expect.poll(() => water(page)).toEqual({ behind: false, front: true });
+  // All gone but the wet sand.
+  await expect
+    .poll(() => water(page))
+    .toEqual({ ground: 1, behind: false, front: false });
   await expect(page.locator(".story-comic")).toHaveAttribute(
     "data-page",
     "the-wave",

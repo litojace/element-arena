@@ -13,9 +13,10 @@ import trailkit  # noqa: E402,F401
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
+from scipy.interpolate import PchipInterpolator  # noqa: E402
 
-from shallows_water import breaker, brush, stage  # noqa: E402
-from shallows_water.drawings import CLIPS, STILL  # noqa: E402
+from shallows_water import breaker, brush, ground, stage  # noqa: E402
+from shallows_water.drawings import CLIPS, STILL, STRIPS  # noqa: E402
 
 F = np.float32
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +26,7 @@ TILE = 32  # px; a drawing is kept as the tiles that hold any of it, so the air 
 MARGIN = 4  # px of what lies over and under a tile, kept with it: WebP smears colour across a tile's edge into whatever the sheet has there
 PITCH = TILE + 2 * MARGIN  # from one row of tiles to the next
 SEEN = 3 / 255  # paler than this is nothing
+STEP = 60  # ms from one written place of a strip to the next
 
 
 def name_of(t):
@@ -72,10 +74,34 @@ def laid(tiles):
     return sheet.reshape(down, across, PITCH, TILE, 4).swapaxes(1, 2).reshape(down * PITCH, WIDE, 4)
 
 
+def way_of(strip):
+    """Where a strip is and how much of it shows, [ms, left, share] every
+    STEP ms, its speed never jumping."""
+    at, left, share = np.array(strip.way, float).T
+    moments = np.append(np.arange(at[0], at[-1], STEP), at[-1])
+    return [[round(float(t)), round(float(x), 1), round(float(k), 3)]
+            for t, x, k in zip(moments, PchipInterpolator(at, left)(moments), np.interp(moments, at, share))]
+
+
+def strips(scale, first_row):
+    """The ground's strips one under the other, and the map of each, the
+    first at `first_row` of the sheet."""
+    pictures, notes = [], []
+    for strip in STRIPS:
+        picture = ground.PAINTED[strip.name](scale)
+        h, w = picture.shape[:2]
+        whole = np.zeros((h + 2 * MARGIN, WIDE, 4), F)
+        whole[MARGIN:MARGIN + h, :w] = picture
+        notes.append(dict(sy=first_row + sum(map(len, pictures)) + MARGIN, w=w, h=h, scale=scale, top=ground.ROWS[0], way=way_of(strip)))
+        pictures.append(whole)
+    return np.concatenate(pictures), notes
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
-    a.add_argument("--scale", type=float, default=0.56, help="px for each of the picture's units (900 to a panel's height)")
+    a.add_argument("--scale", type=float, default=0.55, help="px for each of the picture's units (900 to a panel's height)")
+    a.add_argument("--ground-scale", type=float, default=0.7, help="the same for the strips on the ground, whose foam is thin")
     a.add_argument("--low", action="store_true", help="the sheet of a phone on Low graphics")
     a.add_argument("--quality", type=int, default=74)
     o = a.parse_args()
@@ -97,6 +123,8 @@ def main():
             tiles.append(held)
         clips.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, drawings=drawings))
     sheet = laid(np.concatenate(tiles))
+    on_ground, ground_notes = strips(o.ground_scale, sheet.shape[0])
+    sheet = np.concatenate([sheet, on_ground])
     tall = sheet.shape[0]
     if tall > 4096:
         raise SystemExit(f"sheet: {WIDE} x {tall} px is more than a phone's canvas takes; fewer drawings or a smaller --scale")
@@ -105,10 +133,10 @@ def main():
     path = os.path.join(OUT, name + ".webp")
     Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path, quality=o.quality, method=6, alpha_quality=90)
     with open(os.path.join(OUT, name + ".json"), "w") as f:
-        json.dump(dict(scale=o.scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=STILL, clips=clips), f, separators=(",", ":"))
+        json.dump(dict(scale=o.scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=STILL, ground=ground_notes, clips=clips), f, separators=(",", ":"))
         f.write("\n")
     notes = [d for c in clips for d in c["drawings"]]
-    print(f"{name}: {len(notes)} drawings, {WIDE} x {tall}, {os.path.getsize(path) / 1024:.0f} KB, {WIDE * tall * 4 / 1e6:.1f} MB decoded")
+    print(f"{name}: {len(notes)} drawings and {len(ground_notes)} strips, {WIDE} x {tall}, {os.path.getsize(path) / 1024:.0f} KB, {WIDE * tall * 4 / 1e6:.1f} MB decoded")
 
 
 if __name__ == "__main__":

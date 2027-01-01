@@ -248,8 +248,12 @@ that slides (`ComicPanel.water`, `story/comic/water/`; first used in
   costs nothing. A sheet is at most 4096 px a side.
 - **Nothing is fetched or decoded while it plays.** The sheet is loaded with
   its page (`water-sheets.ts`) and closed with the comic.
-- **Two canvases:** one behind the cast until the water lands, one in front
-  from then on. Each is drawn on only when its drawing changes. Between two
+- **Water on the ground** is three strips on the same sheet: wet sand, the
+  sheet of water that runs ahead of the wave and lies behind it to the sea,
+  and the line of foam it leaves. Each is drawn on its canvas once, then only
+  moved and faded: the wave comes out of the sea, and drains back into it.
+- **The wave has two canvases:** one behind the cast until the water lands,
+  one in front from then on. Each is drawn on only when its drawing changes. Between two
   drawings of the wave running in, the canvas is moved and stretched to where
   the next one lies.
 - **Its clock is a CSS animation** (`themes/poster/story-water.css`), so a tap
@@ -262,8 +266,8 @@ that slides (`ComicPanel.water`, `story/comic/water/`; first used in
 
 | Sheet                  | Drawings | Size        | On disk | Decoded |
 | ---------------------- | -------- | ----------- | ------- | ------- |
-| `shallows-breaker`     | 39       | 2048 × 2560 | 886 KB  | 21.0 MB |
-| `shallows-breaker-low` | 21       | 2048 × 920  | 333 KB  | 7.5 MB  |
+| `shallows-breaker`     | 29       | 2048 × 2529 | 816 KB  | 20.7 MB |
+| `shallows-breaker-low` | 17       | 2048 × 951  | 283 KB  | 7.8 MB  |
 
 ## Adding a place
 
