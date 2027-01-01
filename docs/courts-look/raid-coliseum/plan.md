@@ -23,3 +23,18 @@ rule stay as they are.
   morning haze up to 470 px above the top edge.
 
 In this order: the middle, contrast, pillars, walls, beyond, then the real raid.
+
+## Where it stands
+
+**Approved by the owner, 31 Dec 2026: "Duyệt sân Cragmuff mới"** (sheet 11 and the
+clip, 889085ff0). Since then only the sky's clouds changed, to the soft fog
+(`clouds.py`); the floor, pillars and shade are the same files. A fight's camera
+hardly reaches that sky.
+
+- Textures (today → new): High 65.30 → 65.36 MB, Medium 59.40 → 59.46, Low
+  41.80 → 41.85. Pictures: 365 KB.
+- Contrast: closest champion 6.5 → 9.6 (Terradon), danger 66.8 → 65.8, white shot
+  47.0 → 51.5, busy 2.1 → 2.4.
+- Frames, the same fight three times on each build, in software: High 11.1 →
+  11.3 a second, Low 22.9 → 23.9.
+- Not checked: a real phone.
