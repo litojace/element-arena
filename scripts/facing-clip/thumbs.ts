@@ -45,11 +45,11 @@ async function hands(page: Page) {
 }
 
 /** Walks right for 2 s, then left, and so on; holds the attack, which aims at
- *  the nearest foe by itself. */
-export async function toAndFro(page: Page) {
+ *  the nearest foe by itself (or, `peaceful`, never attacks). */
+export async function toAndFro(page: Page, peaceful = false) {
   const { walk, attack } = await hands(page),
     leg = 2 * FPS;
-  await attack(true);
+  if (!peaceful) await attack(true);
   return async (frame: number) => {
     if (frame % leg === 0) await walk((frame / leg) % 2 === 0 ? 0 : Math.PI);
   };
