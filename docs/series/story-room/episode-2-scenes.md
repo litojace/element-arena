@@ -889,4 +889,4 @@ What held in the first look:
 - **13.17–14.53, all 42 pictures:** Pyranda's shut eye keeps one arc; 417–426 also seen at 2x. The drop stays on the head, Mossloth's and Cindrake's faces hold, Voltkit's face comes back out of the flour the same.
 - **Nothing else moved:** all 437 pictures against `0c99db173`, by program. Only 420 and 424 changed in drawing (the eye); from 412 on there are scattered compression pixels. The sound is the same, bit for bit; not listened to.
 - **One-picture check:** 8.667 (the arm), 12.467 and 12.500 (the spoon), all known. 14.000 is gone.
-- Episode 2's checks of fires and lines were still running; a find there reopens the scene.
+- **Episode 2's fires and lines checks are done** (Jan 1 UTC): three flame steps (clip 8.80, 10.03, 10.70) and two line steps of 0.3 px (1.17, 4.27). Looked at the throw at every picture, the nut's flight at every second one, the two line places at every picture: no must. The flame grows with the throw and leaves with the nut. **The scene's picture is closed.**
