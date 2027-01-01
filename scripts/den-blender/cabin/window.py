@@ -114,7 +114,7 @@ def curtain(side):
 
 def rod():
     s = on_wall("rod", MIDDLE, ROD - 5, 6, out=OUT)
-    half = HALF + 47
+    half = HALF + 40  # clear of the mittens' line
     s.use(P.cut_end()).tube([(-half, 0, 0), (half, 0, 0)], 3.4, 14)
     for side in (-1, 1):
         s.ball((side * (half + 4), 0, 0), 7, n=3)
