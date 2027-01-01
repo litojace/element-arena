@@ -6,11 +6,12 @@ from built import Built
 from fogsea import lay
 from rock import Beds, Cut, Stone, block, rounded
 
-from . import palette as P
-from .arcade import arcade, plain
+from spire.arcade import arcade, plain
+
+from .palette import P
 
 LEVEL, FOOT = -350, -560   # where the clouds' foot lies, and that of what they hide
-STONE = Stone(tones=(P.WALL, P.WALL_LIT, P.WALL_DARK, P.ROCK[1], P.CAP), top=P.WALL_LIT, dust=P.SAND, crack="#4d3527", bed=0.30, seed=9)
+STONE = Stone(tones=(P.wall, P.wall_lit, P.wall_dark, P.rock[1], P.cap), top=P.wall_lit, dust=P.sand, crack="#4d3527", bed=0.30, seed=9)
 CUT = Cut(profile=((0, -0.10), (0.5, 0.0), (1, 0.12)), lumps=0.14, cracks=0.14, apart=0.7, chips=0.02, round=0.03, fine=0.030, broken=0.10, lip=0.6, facets=0.7, slope=0.12, split=0.8)
 # Rocks: x, y of the foot, how wide and deep (px), how high the tallest part
 # stands. A phone sees them whole beside the platform; behind it, where the
@@ -68,10 +69,10 @@ def rocks():
 def ruin():
     """Three arches of an old wall; the rest is gone."""
     s = Built("ruin")
-    arcade(s, *RUIN, FOOT, -176, 3, pitch=95, deep=24, open_=32, seen_through=True)
-    s.use(plain(P.WALL_LIT, P.WALL)).block(1664, 1966, -117, -83, -177, -173, 0.01)
-    s.use(plain(P.CAP, P.WALL_LIT)).block(1662, 1868, -116, -84, -176, -166, 0.02)
-    s.use(plain(P.WALL_LIT, P.WALL)).block(1668, 1790, -113, -89, -166, -150, 0.02).block(1671, 1716, -113, -89, -150, -136, 0.02)
+    arcade(s, P, *RUIN, FOOT, -176, 3, pitch=95, deep=24, open_=32, seen_through=True)
+    s.use(plain(P.wall_lit, P.wall)).block(1664, 1966, -117, -83, -177, -173, 0.01)
+    s.use(plain(P.cap, P.wall_lit)).block(1662, 1868, -116, -84, -176, -166, 0.02)
+    s.use(plain(P.wall_lit, P.wall)).block(1668, 1790, -113, -89, -166, -150, 0.02).block(1671, 1716, -113, -89, -150, -136, 0.02)
     # What is left of the cap past the third arch, and a stone still lying on it.
     s.block(1878, 1926, -114, -88, -176, -168, 0.02).block(1886, 1908, -112, -92, -168, -156, 0.03)
     s.done()

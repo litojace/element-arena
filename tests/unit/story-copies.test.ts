@@ -1,6 +1,8 @@
 // Chapter 3's clue: Inkpurr's copies cast no shadow, whoever's face they
 // wear. The one with a shadow is the real one (docs/story/chapter-3.md).
 import { expect, it } from "vitest";
+import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
+import { throwsShape } from "../../apps/client/src/story/comic/cast-shadow";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
@@ -17,11 +19,7 @@ it("no copy casts a shadow, in any comic", () => {
     ),
   );
   expect(copies.some(({ a }) => a.copy)).toBe(true);
-  expect(
-    copies
-      .filter(({ a }) => !a.noShadow || a.lamp !== undefined)
-      .map(({ at }) => at),
-  ).toEqual([]);
+  expect(copies.filter(({ a }) => !a.noShadow).map(({ at }) => at)).toEqual([]);
 });
 
 // Its raid's own shadow piece is him turned round on the floor, not laid down
@@ -33,11 +31,13 @@ it("the real one's shadow, in the lantern's light, is thrown by it and clear", (
     page.panels.flatMap((panel) =>
       panel.actors
         .filter((a) => a.who === "inkpurr" && !a.on)
-        .map((a) => ({ at: page.id, a })),
+        .map((a) => ({ at: page.id, a, place: BACKDROPS[panel.backdrop] })),
     ),
   );
   expect(real.length).toBeGreaterThan(4);
   expect(
-    real.filter(({ a }) => a.lamp === undefined || a.light).map(({ at }) => at),
+    real
+      .filter(({ a, place }) => !throwsShape(a, place) || a.light)
+      .map(({ at }) => at),
   ).toEqual([]);
 });

@@ -34,6 +34,7 @@ import { CastLight, type Within } from "./cast-light";
 import { washOf } from "./figure-wash";
 import { WholeFigure } from "./whole-figure";
 import { actorFrame, ownAlpha, type ActorFrame } from "./comic-timing";
+import { leaveCast, restCast } from "./cast-shadow";
 import { leaveShade, restShade } from "./shade-node";
 import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";
@@ -62,6 +63,8 @@ export interface LiveActor {
   painted: PaintedPose;
   /** Its shadow on the ground, which goes where it goes. */
   shade?: HTMLCanvasElement;
+  /** Its thrown shape there (cast-shadow.ts), which goes along. */
+  shape?: HTMLCanvasElement;
 }
 
 /** A figure being played. */
@@ -154,14 +157,17 @@ function castBox(
 
 /** Its shadow stays straight under it, `up` over the ground in its own heights. */
 function followShade(
-  shade: HTMLCanvasElement,
+  { shade, shape }: LiveActor,
   f: ActorFrame,
   moved: number,
   up: number,
 ) {
-  shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
   // None once it goes into the ground.
-  leaveShade(shade, up, f.ground === undefined ? f.alpha : 0);
+  const alpha = f.ground === undefined ? f.alpha : 0;
+  if (shape) leaveCast(shape, moved, up, alpha);
+  if (!shade) return;
+  shade.style.transform = `translateX(${moved.toFixed(1)}px)`;
+  leaveShade(shade, up, alpha);
 }
 
 export class ComicRigGame {
@@ -503,14 +509,13 @@ export class ComicRigGame {
             y: (y + (scale * (figure.top + figure.bottom)) / 2) * this.density,
           };
       }
-      if (c.shade)
-        followShade(
-          c.shade,
-          f,
-          moved,
-          f.aloft / spot.height +
-            (c.rig.lift ?? 0) / (figure.bottom - figure.top),
-        );
+      followShade(
+        c,
+        f,
+        moved,
+        f.aloft / spot.height +
+          (c.rig.lift ?? 0) / (figure.bottom - figure.top),
+      );
     }
   }
 
@@ -549,6 +554,7 @@ export class ComicRigGame {
     for (const c of p.cast) {
       c.rig.destroy();
       if (c.shade) restShade(c.shade, c.actor);
+      if (c.shape) restCast(c.shape, c.actor);
       c.whole?.destroy();
     }
     this.game.loop.sleep();

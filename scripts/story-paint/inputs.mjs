@@ -25,6 +25,9 @@ export const DEN_BRUSHES = [
   "apps/client/src/lobby-dens/kit.ts",
 ];
 
+/** Where the world map's lands stand, which the night map follows. */
+const WORLD_PLACES = "apps/client/src/story/world/painted/world.json";
+
 /**
  * Every place's id, read off the list (`<id>.ts` and one line in sets.ts).
  * The painters themselves load only in the harness's page: some draw a boss
@@ -41,7 +44,7 @@ export const placeIds = () =>
 export const inputFiles = (id) =>
   paintedFrom([`${SCENERY}paint/${id}.ts`, `${SCENERY}paint/build.ts`], {
     follow: [SCENERY],
-    leaves: DEN_BRUSHES,
+    leaves: [...DEN_BRUSHES, WORLD_PLACES],
   });
 export const inputsHash = (id) => hashOf(inputFiles(id));
 

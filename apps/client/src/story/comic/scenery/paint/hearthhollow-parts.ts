@@ -4,10 +4,8 @@
  * Fire is never painted here: `hearthFire` is laid in a picture of its own
  * (docs/scenery-style.md, 3).
  */
-import { FRAME, HORIZON } from "../vale-frame";
 import {
   bloom,
-  clamp01,
   css,
   fbm,
   grain,
@@ -16,7 +14,6 @@ import {
   mix,
   pen,
   trace,
-  valueNoise,
   type Ctx,
   type RGB,
 } from "./brush";
@@ -30,58 +27,8 @@ import {
   type PeaksHouse,
 } from "./peaks-houses";
 
-const { w: W, h: H } = FRAME;
-const HY = H * HORIZON;
-
-/** Worn basalt flags in ash, seen along the ground from `top` down. */
-export function flagstones(c: Ctx, top: number, light: PeaksLight, seed = 31) {
-  c.beginPath();
-  c.rect(0, top, W, H - top);
-  const DEEP = 0.044,
-    WIDE = 62;
-  grain(c, { x: 0, y: top, w: W, h: H - top }, 1.5, (x, y) => {
-    const z = 120 / (y - HY);
-    const wander = (fbm(x / 90, y / 26, seed, 2) - 0.5) * 0.3;
-    const row = Math.floor(z / DEEP + wander),
-      v = z / DEEP + wander - row;
-    const run = ((x - W / 2) * z) / WIDE + hash01(row, seed) * 7 + wander;
-    const cell = Math.floor(run);
-    const joint = (n: number) =>
-      n + (hash01(n * 1.9, row + seed + 2) - 0.5) * 0.44;
-    const own =
-      run < joint(cell) ? cell - 1 : run >= joint(cell + 1) ? cell + 1 : cell;
-    const west = run - joint(own),
-      east = joint(own + 1) - run;
-    const id = hash01(own * 2.7, row * 1.3 + seed);
-    const n = fbm(x / 46, y / 11, seed + 3, 4);
-    const grit = (valueNoise(x / 2, y / 1.6, seed + 4) - 0.5) * 0.13;
-    const edge = Math.min(west, east, v * 0.6, (1 - v) * 0.6);
-    // Nearer is a little darker; a worn, paler way runs along the middle.
-    const depth = clamp01((y - top) / (H - top));
-    const worn = Math.exp(-(((y - 745) / 70) ** 2)) * 0.1;
-    const ashy = clamp01((fbm(x / 190, y / 40, seed + 5, 3) - 0.52) * 5);
-    const lip = edge < 0.07 ? (v > 0.5 || west < 0.07 ? 0.1 : -0.08) : 0;
-    const k =
-      0.1 +
-      (id - 0.5) * 0.34 +
-      (n - 0.5) * 0.5 +
-      lip +
-      grit +
-      worn -
-      depth * 0.2;
-    const stone = mix(PEAKS.basaltLit, PEAKS.ash, 0.45 + ashy * 0.5);
-    const flag = aired(light, stone, k, 0);
-    // The joint, soft at its lips and lost in the distance.
-    const joints = 1 - clamp01((edge - 0.018) / 0.026);
-    const slant = Math.abs(x - W / 2) / (y - HY);
-    const near = clamp01((y - top) / 60) * 0.9 * clamp01((9 - slant) / 4);
-    const ash = aired(light, PEAKS.ashShade, -0.24 + grit + ashy * 0.3, 0);
-    return [...mix(flag, ash, joints * near), 255];
-  });
-}
-
 /** The doorway of a house left open: how wide and tall, and where. */
-export function hearthDoor(h: PeaksHouse) {
+function hearthDoor(h: PeaksHouse) {
   const { door } = housePlan(h);
   const w = h.s * 0.33,
     tall = h.s * 0.5;
@@ -409,62 +356,6 @@ export function woodpile(
       );
     }
   }
-}
-
-/** The soup kitchen's sign: a big iron ladle hung from a bracket. */
-export function ladleSign(
-  c: Ctx,
-  x: number,
-  y: number,
-  s: number,
-  light: PeaksLight,
-) {
-  const stroke = (w: number, col: RGB, k: number, path: () => void) => {
-    path();
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    c.lineWidth = pen(w + 3.4);
-    c.strokeStyle = css(aired(light, PEAKS.basaltDeep, -0.1));
-    c.stroke();
-    path();
-    c.lineWidth = pen(w);
-    c.strokeStyle = css(aired(light, col, k));
-    c.stroke();
-  };
-  // The bracket out of the wall, its brace, two links of chain.
-  stroke(5, PEAKS.iron, 0.2, () => {
-    c.beginPath();
-    c.moveTo(x, y + s * 0.3);
-    c.lineTo(x, y - s * 0.06);
-    c.moveTo(x, y);
-    c.lineTo(x + s * 0.5, y);
-    c.moveTo(x, y + s * 0.26);
-    c.quadraticCurveTo(x + s * 0.06, y + s * 0.04, x + s * 0.3, y);
-  });
-  const lx = x + s * 0.4;
-  stroke(2.6, PEAKS.ironLit, 0.1, () => {
-    c.beginPath();
-    c.ellipse(lx, y + s * 0.06, s * 0.022, s * 0.045, 0, 0, Math.PI * 2);
-  });
-  stroke(7, PEAKS.ironLit, 0.24, () => {
-    c.beginPath();
-    c.moveTo(lx, y + s * 0.14);
-    c.lineTo(lx, y + s * 0.62);
-  });
-  c.beginPath();
-  c.moveTo(lx - s * 0.17, y + s * 0.6);
-  c.lineTo(lx + s * 0.17, y + s * 0.6);
-  c.arc(lx, y + s * 0.6, s * 0.17, 0, Math.PI);
-  c.closePath();
-  c.fillStyle = fadeAcross(
-    c,
-    lx - s * 0.17,
-    lx + s * 0.17,
-    PEAKS.ironLit,
-    light,
-  );
-  c.fill();
-  ink(c, 2.4, 0.85);
 }
 
 /** Smoke off a chimney at (x, y): wide and thin the higher it gets. */
