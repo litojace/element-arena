@@ -146,6 +146,11 @@ export function gazeShift(gaze: Gaze | undefined, mirrored = false) {
   };
 }
 
+/** A look left for right: what is drawn in a picture that is turned over. */
+export const turnedOver = (gaze: Gaze | undefined) =>
+  gaze?.replace(/left|right/, (way) => (way === "left" ? "right" : "left")) as
+    Gaze | undefined;
+
 /** A face a story comic asks for, and where its eyes look, if it says. */
 export interface ToldFace {
   mood: AnyMood;

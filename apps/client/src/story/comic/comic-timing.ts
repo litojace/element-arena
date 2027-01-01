@@ -8,6 +8,7 @@ import type { AnimationState } from "../../animation/controller";
 import {
   facesOnce,
   isEverydayFace,
+  turnedOver,
   type Gaze,
   type ToldFace,
 } from "../../art/story-faces";
@@ -386,11 +387,19 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
   return gaze;
 }
 
+/** The look its rig draws for that: a `mirrored` picture is turned over after
+ *  it is drawn, and its eyes with it. */
+export const drawnGazeAt = (a: ComicActor, ms: number) =>
+  a.mirrored ? turnedOver(gazeAt(a, ms)) : gazeAt(a, ms);
+
 /** Every face an actor has in its panel that not every rig has loaded. */
 export function toldFaces(a: ComicActor): ToldFace[] {
   const changes = [...moodsOf(a), ...(a.gazes ?? [])].map(({ at }) => at);
   const faces = [-1, ...changes]
-    .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
+    .map((ms) => ({
+      mood: moodAt(a, ms) ?? "normal",
+      gaze: drawnGazeAt(a, ms),
+    }))
     .filter((face) => !isEverydayFace(face));
   return facesOnce(faces);
 }
@@ -652,7 +661,7 @@ export function actorFrame(
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
-    gaze: gazeAt(a, ms),
+    gaze: drawnGazeAt(a, ms),
     lids: lidsAt(a, ms),
     asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
