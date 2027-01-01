@@ -463,6 +463,12 @@ export async function createRoofActors(
       const pose = posing(actors);
       for (let i = 0; i < RUN_UP; i++) figures.pose((clock += 1 / FPS), pose);
     },
+    /** The figure alone as `stand` last drew it: no shadow, no line, no fire. */
+    sheetOf(id: Actor["id"]): HTMLCanvasElement {
+      const its = sheets.get(id);
+      if (!its) throw new Error(`${id} is not among these actors`);
+      return its.figure.canvas;
+    },
     /** So many seconds have passed for all of them. */
     goesOn(seconds: number) {
       clock += seconds;

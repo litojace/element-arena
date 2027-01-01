@@ -20,7 +20,7 @@ import {
 import { goesTo } from "./up-the-flight";
 import { LANDINGS_AT } from "../plan/moments";
 
-const SECONDS = 4.1;
+const SECONDS = 3.3;
 /** The tower's stairwell is in the picture's middle. */
 const TOWER_AT = {
   z: 503,

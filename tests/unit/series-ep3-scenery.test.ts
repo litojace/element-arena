@@ -36,7 +36,7 @@ test("scenery takes no number from the other shots", () => {
 });
 test("tired feet: no floor quicker than the one before, and a stop at the top", () => {
   const floors = LANDINGS_AT.slice(1).map((at, i) => at - LANDINGS_AT[i]);
-  floors.forEach((it) => expect(it).toBeGreaterThanOrEqual(0.9));
+  floors.forEach((it) => expect(it).toBeGreaterThanOrEqual(0.8));
   STAIR_STEPS.forEach((steps, k) => {
     expect(steps[0]).toBeGreaterThan(LANDINGS_AT[k]);
     expect(steps.at(-1)).toBeLessThan(LANDINGS_AT[k + 1] ?? TURNS_TO_US.from);
@@ -54,7 +54,7 @@ test("the climb goes up the way it faces, flight after flight", () => {
 });
 test("at the window it has time to breathe out, and then to rest", () => {
   const { seconds } = FORTY_FLOORS;
-  expect(seconds - TURNS_TO_US.until).toBeGreaterThanOrEqual(1.6 - 1e-6);
-  expect(seconds - BREATHS.at(-1)!.until).toBeGreaterThanOrEqual(0.4);
+  expect(seconds - TURNS_TO_US.until).toBeGreaterThanOrEqual(1 - 1e-6);
+  expect(seconds - BREATHS.at(-1)!.until).toBeGreaterThanOrEqual(0.2 - 1e-6);
   expect(BREATHS[0].from).toBeGreaterThan(TURNS_TO_US.until);
 });

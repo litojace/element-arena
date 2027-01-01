@@ -1,86 +1,106 @@
-/** Shot 5: Pyranda beside the open stairs. It listens down into the black, ears
- *  up; it turns to it as it asks; something drips, and it backs away. */
+/** Shot 5: Pyranda beside the open stairs, still out of breath. It hears
+ *  something: its eyes go there, then its head, then all of it turns to the
+ *  black, and it asks. Far below something drips, and it draws itself in. */
 import { alive, blinks } from "../../../engine/acting";
-import { both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { both, FRONT } from "../../../engine/arm-poses";
 import type { TailPose } from "../../../engine/tail-chain";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, ease, mix } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
+import type { Actor } from "../cast/roof-actors";
+import { DRIPS_AT } from "../plan/moments";
 import { FORTY_FLOORS } from "../shots/forty-floors";
 import { shotOf, type Clip } from "./clip";
 import { lineIn, saying } from "./lines";
 
 const TURN = Math.PI * 2;
 /** Its take begins with 1.4 s of panting. */
-const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow"),
-  TURNS_AT = 1.5,
-  /** The sound script's drip. */
-  DRIP_AT = 3.5,
-  BACKS = [DRIP_AT + 0.1, DRIP_AT + 0.45] as const,
-  BACK_BY = 0.09;
-/** Ears, in radians: from behind each to its own side, tired and up to hear;
+const DID_IT_FOLLOW_US = lineIn(5, "ep3-n1-pyranda-follow");
+/** What goes to the stairs, one after the other. */
+const LOOKS = { eyes: 0.5, head: 0.78, body: 1.34 } as const;
+const BACKS = [DRIPS_AT + 0.08, DRIPS_AT + 0.4] as const,
+  BACK_BY = 0.07;
+/** Ears, in radians: from the front each to its own side, tired and up to hear;
  *  from the side both back on the head, folded. */
-const EARS = { tired: 0.34, listen: -0.12, folded: 0.5 } as const;
-/** From behind its tail stands close to it, clear of the open door's edge. */
-const CLOSE_BY: TailPose = { bends: [-14, 24, 64, 88, 100] };
+const EARS = { tired: 0.4, listen: -0.1, folded: 0.5 } as const;
+/** How high its flame burns, against the game's own. */
+const FIRE = { tired: 0.55, afraid: 0.36 } as const;
+/** Drawn in: curled close to its own leg. */
+const DRAWN_IN: TailPose["bends"] = [-20, 0, 28, 62, 86];
+
+function tailAt(t: number, afraid: number): TailPose {
+  const { bends } = swaying(TAILS.low, t, 4 * (1 - afraid));
+  return {
+    bends: bends.map((it, i) => mix(it, DRAWN_IN[i], afraid)),
+    fire: mix(FIRE.tired, FIRE.afraid, ease(t, DRIPS_AT, DRIPS_AT + 0.12)),
+  };
+}
+/** To us, out of breath, until it listens. */
+function listening(pyranda: Actor, t: number): Actor {
+  const hears = ease(t, LOOKS.eyes - 0.1, LOOKS.eyes + 0.15),
+    head = ease(t, LOOKS.head, LOOKS.head + 0.28),
+    pants = (1 - 0.8 * hears) * Math.sin(TURN * 1.8 * t);
+  return {
+    ...{ ...pyranda, facing: "down", mood: "worried" },
+    gaze: t < LOOKS.eyes ? undefined : "left",
+    mouth: t < LOOKS.eyes ? "open" : "small",
+    arms: both(FRONT.lap),
+    tail: tailAt(t, 0),
+    turned: { ears: mix(EARS.tired, EARS.listen, hears) },
+    act(s) {
+      s.p.head.y += 1.4 * pants;
+      s.squash(1 - 0.014 * pants, 1 + 0.022 * pants);
+      tilts(s, -9 * head);
+      s.move(0, -2.5 * bump(t, LOOKS.body - 0.1, LOOKS.body + 0.02));
+      s.shut(blinks(t, [LOOKS.head + 0.04, LOOKS.body - 0.07]));
+    },
+  };
+}
+/** To the stairs: it asks, and leans in to look. */
+function asking(pyranda: Actor, t: number): Actor {
+  const afraid = ease(t, DRIPS_AT + 0.05, DRIPS_AT + 0.3),
+    back = ease(t, ...BACKS),
+    looks = ease(t, 1.7, 2.4) * (1 - afraid);
+  return {
+    ...pyranda,
+    at: { ...pyranda.at, x: pyranda.at.x + BACK_BY * back },
+    mood: t >= DRIPS_AT ? "surprised" : "worried",
+    mouth: saying(DID_IT_FOLLOW_US, t, "small" as const, "worried"),
+    tail: tailAt(t, afraid),
+    glows: mix(1, 0.55, afraid),
+    act(s) {
+      alive(s, t, 4, 0.7);
+      s.move(0, -2.5 * bump(t, LOOKS.body, LOOKS.body + 0.14));
+      s.move(0, -2.2 * bump(t, ...BACKS));
+      s.p.ears.rotation += EARS.folded * afraid;
+      leansBack(s, -7 * looks + 7 * afraid);
+      bows(s, 6 * looks - 5 * afraid);
+      s.shut(blinks(t, [3.1]));
+    },
+  };
+}
 
 export const DOWN_THE_STAIRS: Clip = {
   shot: shotOf(FORTY_FLOORS, 5),
-  seconds: 4,
+  seconds: 3.9,
   faces: {
     pyranda: [
-      { from: 0, mood: "worried", gaze: "left" },
-      { from: DRIP_AT, mood: "surprised", gaze: "left" },
+      { from: 0, mood: "worried" },
+      { from: LOOKS.eyes, mood: "worried", gaze: "left" },
+      { from: DRIPS_AT, mood: "surprised", gaze: "left" },
     ],
   },
-  moves(t, { who: [pyranda, voltkit] }) {
-    const turned = t >= TURNS_AT,
-      hears = ease(t, 0.35, 0.65),
-      afraid = ease(t, DRIP_AT + 0.05, DRIP_AT + 0.3),
-      back = ease(t, ...BACKS),
-      pants = (1 - 0.8 * hears) * Math.sin(TURN * 1.8 * t);
-    return {
-      who: [
-        {
-          ...pyranda,
-          facing: turned ? "left" : "up",
-          at: { ...pyranda.at, x: pyranda.at.x + BACK_BY * back },
-          // (From behind no face shows.)
-          mood: !turned ? "normal" : t >= DRIP_AT ? "surprised" : "worried",
-          gaze: turned ? "left" : undefined,
-          mouth: turned
-            ? saying(DID_IT_FOLLOW_US, t, "small" as const, "worried")
-            : undefined,
-          arms: turned ? both(SIDE.farHangs, SIDE.hangs) : both(FRONT.belly),
-          tail: swaying(turned ? TAILS.low : CLOSE_BY, t, 4 * (1 - afraid)),
-          glows: mix(1, 0.55, afraid),
-          turned: turned
-            ? undefined
-            : { ears: mix(EARS.tired, EARS.listen, hears) },
-          act(s) {
-            s.p.head.y += 1.4 * pants;
-            s.squash(1 - 0.014 * pants, 1 + 0.022 * pants);
-            // It turns on a small hop, and leans in to look.
-            s.move(0, -3 * bump(t, TURNS_AT - 0.1, TURNS_AT + 0.14));
-            s.move(0, -2.2 * bump(t, ...BACKS));
-            if (turned) {
-              s.p.ears.rotation += EARS.folded * afraid;
-              const looks = ease(t, 1.8, 2.4) * (1 - afraid);
-              leansBack(s, -7 * looks + 7 * afraid);
-              bows(s, 6 * looks - 5 * afraid);
-            } else tilts(s, -9 * hears);
-            s.shut(blinks(t, [TURNS_AT - 0.08, 3.2]));
-          },
+  moves: (t, { who: [pyranda, voltkit] }) => ({
+    who: [
+      t < LOOKS.body ? listening(pyranda, t) : asking(pyranda, t),
+      {
+        ...voltkit,
+        tail: swaying(TAILS.pleased, t * 1.6, 6),
+        act(s) {
+          alive(s, t, 3.2, 0.8);
+          s.shut(blinks(t, [0.9, 3]));
         },
-        {
-          ...voltkit,
-          tail: swaying(TAILS.pleased, t * 1.6, 6),
-          act(s) {
-            alive(s, t, 3.2, 0.8);
-            s.shut(blinks(t, [0.9, 3]));
-          },
-        },
-      ],
-    };
-  },
+      },
+    ],
+  }),
 };

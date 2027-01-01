@@ -27,6 +27,8 @@ export interface BoxOnHead extends Seen {
   onHead: true;
   /** It rocks: so many degrees more than its head takes it, clockwise. */
   tip?: number;
+  /** It hops on its head: so high over the crown, in cm. */
+  hops?: number;
 }
 export interface HeldBox extends Seen {
   onHead?: false;
@@ -97,7 +99,7 @@ export function putOnCrown(
     roll = head.turn * RIDES + (p.turn ?? 0) + radians(held.tip ?? 0),
     size = (UNIT * p.tall) / CM;
   c.save();
-  c.translate(at.x, at.y);
+  c.translate(at.x, at.y - ((held.hops ?? 0) * p.tall) / CM);
   c.rotate(roll);
   c.scale(size, size);
   drawTheBox(c, box, HEAD_TURNS[facing], held, roll);

@@ -2,6 +2,9 @@
  *  played: ../sound/script.ts lays it on the film's clock. */
 import { gallopLands, RUNS } from "./gallop-lands";
 import {
+  ARRIVES,
+  DRIPS_AT,
+  STUCK,
   BADGE_CLINKS_AT,
   CLINKS,
   THICK_DROP,
@@ -64,11 +67,12 @@ const clack = (far: number, at: number) =>
 /** By shot. One that isn't here has only voices and what is behind them. */
 export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
   "1": [
-    one("steps", 0, "under", { lands: gallopLands(RUNS.coldOpen, 0.4) }),
     one("wire-climbs", 0, "beside", { for: 0.42 }),
-    one("twang", 0.42, "beside"),
-    one("swish", 0.5, "beside", { for: 0.46 }),
-    one("thunk-in-fur", 0.98, "front"),
+    one("swish", 0.05, "beside", { for: 0.4 }),
+    one("thunk-in-fur", STUCK.thunk, "front"),
+    one("bell-clinks", STUCK.clicks, "under"),
+    one("twang", STUCK.back - 0.08, "under"),
+    one("thunk-in-fur", STUCK.back, "under"),
   ],
   "2": [one("stamp", 0.1, "front")],
   "2b": [
@@ -84,16 +88,16 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     ),
   ],
   "3": [
-    one("door-bangs", 0.05, "front"),
-    one("pats", 0.62, "under"),
-    one("pats", 1.1, "under"),
+    one("door-bangs", ARRIVES.bangs, "front"),
+    one("pats", ARRIVES.lands, "beside"),
+    one("wood-ticks", ARRIVES.lands + 0.19, "under"),
   ],
   "4": [0.15, 0.95, 1.75, 2.9].map((at) =>
     one("cloth-drags", at, -14, { for: 0.55 }),
   ),
   "5": [
     one("shaft-air", 0, "far", { for: 3.9 }),
-    one("deep-drip", 3.5, "beside"),
+    one("deep-drip", DRIPS_AT, "beside"),
   ],
   "6": [one("pats", 0.62, "far"), one("pats", 3.42, "far")],
   "8": [one("swish", 0.36, "far"), one("door-clicks", 0.5, "beside")],

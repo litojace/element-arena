@@ -9,30 +9,15 @@ import { HIPS, type LegPose } from "../../../engine/legs";
 import { lagsBehind, type Spring } from "../../../engine/spring-lag";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import { bump, ease, mix, swings } from "../../../engine/time";
+import type { Bones } from "../../../engine/skeleton";
 import { bows } from "../../ep2/cast/leaning";
+import { CM } from "../../ep2/kitchen/surfaces";
 import type { Actor } from "../cast/roof-actors";
 import type { HeldBox } from "../cast/the-box";
-import type { CoilTail } from "../props/coil-tail";
 import { pulledCloth, type PulledCloth } from "../props/pulled-cloth";
 import { slidingGoggles } from "../props/sliding-goggles";
 import { toAndFro, together, weighs, type Swing } from "./swinging";
 
-/** Two and a half heights, its outer half upright: a post behind somebody's
- *  back, that bends a little under them. */
-export const POST: CoilTail = {
-  spine: [
-    [0, 0, 8],
-    [-40, 5, 10],
-    [-100, 3.2, 11.8],
-    [-160, 2, 13],
-    [-194, -28, 14],
-    [-203, -90, 14.6],
-    [-210, -160, 15],
-    [-228, -228, 15],
-  ],
-  turns: 20,
-  lies: 4,
-};
 const HEIGHTS = BODY_ART_IN_RIG / RIG_TALL;
 /** Its middle from Coilemur's, in heights to the right; and off the floor. */
 export const ON_THE_POST = { x: -207 * HEIGHTS - 0.21, up: 0.36 } as const;
@@ -47,7 +32,7 @@ const COAT: PulledCloth = {
 };
 /** Its near end at the belly, its lid under the chin, its far end lower; when
  *  it has sunk, and when it was just hitched up. */
-const BOX = { x: -32.5, view: { turn: 4, above: 5 } } as const,
+export const BOX = { x: -32.5, view: { turn: 4, above: 5 } } as const,
   SUNK = { up: -4, tip: -12 } as const,
   HITCHED = { up: -1, tip: -7 } as const;
 /** The near arm round the box's edge, its mitt on the side below the lid. */
@@ -95,14 +80,17 @@ const LEGS: Spring = { swings: 8, dies: 0.28 },
   /** So far a foot goes for each degree its body turns before it. */
   TRAILS = 0.9;
 /** Both down, apart, their toes drooping; the far one a little later. */
-const legsAt = (t: number): LegPose[] =>
+export const hangingBy = (
+  swingAt: (t: number) => Swing,
+  t: number,
+  tucked = 0,
+): LegPose[] =>
   ([true, false] as const).map((near) => {
     const late = lagsBehind(
-        (at) => swingAt(at - (near ? 0 : 0.07)).turn,
-        t,
-        LEGS,
-      ),
-      tucked = bump(t, HITCH.gathers, HITCH.at + 0.3);
+      (at) => swingAt(at - (near ? 0 : 0.07)).turn,
+      t,
+      LEGS,
+    );
     return {
       leg: near ? "legL" : "legR",
       hip: { x: near ? 0 : 1 - HIPS.side, y: HIPS.up },
@@ -116,11 +104,58 @@ const legsAt = (t: number): LegPose[] =>
     };
   });
 
+const legsAt = (t: number) =>
+  hangingBy(swingAt, t, bump(t, HITCH.gathers, HITCH.at + 0.3));
+
 /** Its goggles slide toward its eyes with each sinking, and stay there. */
 const GOGGLES = { slid: -0.24, bounce: 0.05 } as const;
 const gogglesAt = (t: number) =>
   GOGGLES.slid * sunkAt(Math.min(t, HITCH.at)) +
   GOGGLES.bounce * swings(t, HITCH.at + HITCH.takes, 16, 5);
+
+/** How Voltkit is on the post just now. */
+export interface OnThePost {
+  swing: Swing;
+  /** So far its back is off the tail, in heights: its coat is drawn out to
+   *  where it sticks. */
+  off?: number;
+  legs: readonly LegPose[];
+  box: HeldBox;
+  /** How far its goggles are turned round its skull, clockwise. */
+  goggles: number;
+  /** Its near arm's bones, if not the plain grip. */
+  grips?: Bones;
+}
+/** Whoever hangs there by its coat, over the floor `from` stands on. */
+export function onThePost(
+  from: Actor["at"],
+  { swing, off = 0, legs, box, goggles, grips = GRIPS }: OnThePost,
+): Actor {
+  const turned = (swing.turn * Math.PI) / 180;
+  return {
+    ...{ id: "voltkit", facing: "left", layer: 2, plain: true },
+    at: {
+      ...from,
+      x: from.x + ON_THE_POST.x + swing.right - off,
+      up: ON_THE_POST.up + swing.up,
+    },
+    tilt: swing.turn,
+    ...{ legs, box },
+    arms: [arm("armL", GRIPS), { ...arm("armR", grips), layer: "over" }],
+    without: ["flame"],
+    before: [
+      slidingGoggles(goggles),
+      pulledCloth({
+        ...COAT,
+        // (The spot it sticks to is the picture's; its sheet is turned.)
+        to: {
+          x: COAT.to.x + off * CM * Math.cos(turned),
+          up: COAT.to.up + off * CM * Math.sin(turned),
+        },
+      }),
+    ],
+  };
+}
 
 /** Voltkit there at `t`, and how the tail under it gives. */
 export function hangsByTheCoat(
@@ -133,29 +168,15 @@ export function hangsByTheCoat(
   return {
     swing,
     voltkit: {
-      ...{ id: "voltkit", facing: "left", layer: 2, plain: true },
-      at: {
-        ...from,
-        x: from.x + ON_THE_POST.x + swing.right,
-        up: ON_THE_POST.up + swing.up,
-      },
-      tilt: swing.turn,
+      ...onThePost(from, {
+        ...{ swing, legs: legsAt(t), box: boxAt(t), goggles: gogglesAt(t) },
+        grips: {
+          upper: GRIPS.upper + 5 * sunk - 6 * strains,
+          fore: GRIPS.fore - 4 * sunk + 8 * strains,
+        },
+      }),
       mood: "worried",
       mouth: strains > 0.3 ? "flat" : "agape",
-      legs: legsAt(t),
-      box: boxAt(t),
-      arms: [
-        arm("armL", GRIPS),
-        {
-          ...arm("armR", {
-            upper: GRIPS.upper + 5 * sunk - 6 * strains,
-            fore: GRIPS.fore - 4 * sunk + 8 * strains,
-          }),
-          layer: "over",
-        },
-      ],
-      without: ["flame"],
-      before: [slidingGoggles(gogglesAt(t)), pulledCloth(COAT)],
       act(s) {
         bows(s, 4 + 3 * sunk - 6 * strains);
         weighs(s, swing);

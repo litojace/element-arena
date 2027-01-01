@@ -9,12 +9,13 @@ import type { FontUrls } from "../../../engine/fonts";
 import { hangingLegs } from "../../../engine/legs";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
 import type { Actor } from "../cast/roof-actors";
-import { HANGS_FOR, hangsByTheCoat, POST } from "../clips/hangs-by-the-coat";
+import { HANGS_FOR, hangsByTheCoat } from "../clips/hangs-by-the-coat";
 import { withLife } from "../clips/lives";
 import { withPaces } from "../clips/paces";
 import { swungTail } from "../clips/swinging";
 import {
   coilTail,
+  POST,
   stuckOn,
   type CoilTail,
   type Stuck,

@@ -6,13 +6,14 @@
  */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, strides, turning } from "../../../engine/arm-poses";
+import type { TailPose } from "../../../engine/tail-chain";
+import { TAILS } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import { HEAD_TURNS } from "../../../props/on-crown";
 import { bows, leansBack } from "../../ep2/cast/leaning";
 import { SHEET } from "../cast/figure-sheet";
 import { createRoofActors, type Actor } from "../cast/roof-actors";
 import { BREATHS, TURNS_TO_US } from "../plan/moments";
-import { facing } from "../roof/views";
 import { facesOf } from "../shots/shot";
 import {
   breathing,
@@ -44,8 +45,14 @@ const HEAVY_LIDS = [0.2, 0.28, 0.34] as const,
   HALF_SHUT = 0.45;
 /** It leans into the climb by so many degrees. */
 const LEANS_AHEAD = 7;
-/** The box comes after its head: so many degrees back at every step. */
-const BOX_LAGS = 3.5;
+/** The box leans to one side at a step and to the other at the next: so many
+ *  degrees, more each floor. */
+const BOX_LEANS = [2.6, 3.4, 4.2] as const;
+/** Its tail goes once to and fro in two steps; at the sill it hangs. */
+const TAIL_SWINGS = 9;
+const walkingTail = (swing: number): TailPose => ({
+  bends: TAILS.rests.bends.map((it, i) => it + (TAIL_SWINGS * swing * i) / 4),
+});
 /** Halfway round it is drawn narrower, for a few frames. */
 const NARROW = 0.12;
 
@@ -56,10 +63,11 @@ function climbing(t: number, k: number, { swing, sinks }: OnTheWay): Actor {
     side = way < 0 ? "left" : "right";
   return {
     ...{ ...VOLTKIT, facing: side, arms: strides("voltkit", swing) },
+    tail: walkingTail(swing),
     mouth: k ? "open" : "small",
     box: {
       onHead: true,
-      tip: way * BOX_LAGS * (sinks - 0.5) * (1 - turns),
+      tip: way * BOX_LEANS[k] * swing * (1 - turns),
       view: { turn: HEAD_TURNS[side] * (1 - turns) },
     },
     act(s) {
@@ -81,7 +89,7 @@ function atTheWindow(t: number): Actor {
     { full, blows } = breathing(t),
     low = slumped(t);
   return {
-    ...{ ...VOLTKIT, facing: "down" },
+    ...{ ...VOLTKIT, facing: "down", tail: TAILS.low },
     arms: turning(both(FRONT.hangs), both(ON_SILL), ease(t, ...LEANS_ON_IT)),
     ...(blows > 0.12
       ? { says: "pucker" as const }
@@ -118,15 +126,13 @@ export const climberActors = () =>
   });
 
 export async function paintClimber(): Promise<Climber> {
-  const actors = await climberActors(),
-    lens = facing(0, 4);
+  const actors = await climberActors();
   actors.settle([climberAt(0, 0)]);
   return (c, t, k) => {
+    actors.stand([climberAt(t, k)], t);
     const on = onTheFlight(t, k),
       turns = turnedToUs(t, k),
       // (The sheet is drawn once a call: it is this landing's now.)
-      figure = actors.stand([climberAt(t, k)], t).on(lens)[1]
-        .art as CanvasImageSource,
       wall = c.getTransform(),
       size = TALL / SHEET.dense,
       narrow = 1 - NARROW * bump(turns, 0, 1),
@@ -138,7 +144,7 @@ export async function paintClimber(): Promise<Climber> {
     const near = mix(1, 1.05, leansIn);
     c.scale((wall.d / wall.a) * narrow * near, near);
     c.drawImage(
-      figure,
+      actors.sheetOf("voltkit"),
       ...([(-SHEET.wide / 2) * TALL, -SHEET.foot * TALL] as const),
       ...([
         SHEET.wide * SHEET.dense * size,

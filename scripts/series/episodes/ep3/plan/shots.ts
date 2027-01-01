@@ -59,17 +59,17 @@ const inPart = (
 export const SHOTS: readonly Shot[] = [
   ...inPart("Cold open", "neon", [
     {
-      ...{ key: "cold-open", from: "facing", at: -0.23, wide: 2.8 },
+      ...{ key: "cold-open", from: "facing", at: -0.46, wide: 3.25 },
       shows:
-        "Voltkit, hugging the box, is yanked backward by the taut blue wire into the striped tail: THUNK",
+        "The striped tail spins and a blue wire pulls Voltkit, hugging the box, backward onto it: THUNK. It pushes off with both feet, the coat stretches, and it is back. Coilemur comes up beside it, overjoyed",
       frame:
         "Whole from the first frame, the 8 on the box to us and readable at once: Voltkit left of the middle, Coilemur right before the tank, its tail toward Voltkit; the neon cat whole, over them on the left",
       subject: "Voltkit's open mouth",
       sound:
-        "Rain; the neon hums, very faint, on the tune's last note, from here until it dies; the wire sings; whoosh, left to right; THUNK in fur",
+        "Rain; the neon hums, very faint, on the tune's last note, from here until it dies; the tail spins, the wire sings; THUNK in fur; the goggles click onto it; a smaller thunk as it is back",
       pose: "flies-backward",
       lines: ["ep3-01-coilemur"],
-      quiet: 1.5,
+      quiet: 2.21,
     },
     {
       ...{ key: "name-card", from: "card", at: 0, wide: 0, light: "card" },
@@ -83,23 +83,24 @@ export const SHOTS: readonly Shot[] = [
     {
       ...{ key: "forty-floors", from: "card", scenery: true, at: 0, wide: 0 },
       shows:
-        "Up along the tower's stairwell in the rain: Voltkit climbs behind the lit windows with the box on its head, seen from the side, to the left, to the right, tired; on the third landing it stops, turns to the window, leans on the sill and breathes out",
+        "Up along the tower's stairwell in the rain: Voltkit climbs behind the lit windows with the box on its head, seen from the side, to the left, to the right, tired; on the third landing it stops, turns to the window, leans on the sill and breathes out for long",
       frame:
         "Three large stairwell windows, the top one under the neon's glow; Voltkit from the chest up, in profile while it climbs, a third of the picture wide; no glass elevator and no shaft",
       subject: "Voltkit's tired face under the box",
       sound:
-        "Rain on a street, far traffic; its wet steps, heavier each floor; a long tired breath and a short one; the bang is the next shot's",
-      quiet: 4.1,
+        "Rain on a street, far traffic; its wet steps, heavier each floor; one long tired breath; the bang is the next shot's",
+      quiet: 3.3,
     },
     {
-      ...{ key: "whole-roof", from: "facing", at: -3.1, wide: 5.6 },
+      ...{ key: "whole-roof", from: "facing", at: -3.75, wide: 3.5 },
       shows:
-        "The roof in the rain under the neon cat; the stairs' door bangs open, Voltkit hops out, box 8 on its head",
+        "The roof in the rain under the neon cat; the stairs' door bangs open, Voltkit leaps out, box 8 on its head, arms up; then it breathes hard and looks back for the others",
       frame:
         "Stairs' house left, cat and RAMEN above, tank at the right edge; Voltkit left of the middle",
       subject: "Voltkit in the lit doorway",
       sound: "Rain, city far below; the door bangs; the walking tune, tired",
-      quiet: 1.9,
+      lines: ["ep3-n4-voltkit-made-it-1"],
+      quiet: 0.7,
     },
     {
       ...{ from: "close", at: -4.42, wide: 2.8 },
@@ -110,7 +111,7 @@ export const SHOTS: readonly Shot[] = [
       sound: "The bag drags, four pulls",
       pose: "crawls",
       lines: ["ep3-02-pyranda"],
-      quiet: 0.35,
+      quiet: 0.32,
     },
     {
       ...{ key: "dark-stairs", from: "close", at: -5, wide: 2 },
@@ -122,7 +123,7 @@ export const SHOTS: readonly Shot[] = [
       sound:
         "The stairwell's hollow air; the walking tune loses its low string, then its last note; one drip cuts it",
       lines: ["ep3-n1-pyranda-follow"],
-      quiet: 0.4,
+      quiet: 0.27,
     },
     {
       ...{ from: "close", at: -4.55, wide: 2.6 },

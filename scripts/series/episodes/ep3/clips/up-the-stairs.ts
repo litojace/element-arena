@@ -1,60 +1,14 @@
-/** Shots 3, 6 and 8: out of the stairs; 4 is in crawls-out.ts. */
+/** Shots 6 and 8, at the stairs; 3 is in bursts-out.ts, 4 in crawls-out.ts. */
 import { alive, blinks } from "../../../engine/acting";
 import { both, FRONT, SIDE, turning } from "../../../engine/arm-poses";
-import { hangingLegs } from "../../../engine/legs";
 import { TAILS, swaying } from "../../../engine/tail-poses";
 import { bump, clamp, ease, mix } from "../../../engine/time";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
-import type { Actor } from "../cast/roof-actors";
 import { FORTY_FLOORS } from "../shots/forty-floors";
+import { BURSTS_OUT } from "./bursts-out";
 import { shotOf, type Clip } from "./clip";
 import { CRAWLS_OUT } from "./crawls-out";
 import { lineIn, saying } from "./lines";
-
-/** One small jump: when, how long, how high in champion's heights. */
-type Hop = readonly [from: number, long: number, high: number];
-const hops = (t: number, all: readonly Hop[]) =>
-  all.reduce(
-    (sum, [from, long, high]) => sum + high * bump(t, from, from + long),
-    0,
-  );
-/** In the air its legs hang; on the floor they are its own. */
-const legsAt = (up: number): Pick<Actor, "legs"> => ({
-  legs: up > 0.015 ? hangingLegs(1, 3) : undefined,
-});
-
-const BANGS_AT = 0.1;
-const BURSTS_OUT: Clip = {
-  shot: shotOf(FORTY_FLOORS, 3),
-  seconds: 1.9,
-  moves(t, { who: [voltkit] }) {
-    const out = ease(t, BANGS_AT + 0.05, 0.6),
-      up = hops(t, [
-        [BANGS_AT + 0.05, 0.5, 0.24],
-        [0.72, 0.36, 0.12],
-        [1.22, 0.36, 0.14],
-      ]);
-    return {
-      // Flung open: to its stop, and back off it.
-      state: {
-        stairsDoor:
-          mix(0.12, 1, ease(t, 0, BANGS_AT + 0.1)) -
-          0.12 * bump(t, BANGS_AT + 0.1, BANGS_AT + 0.4),
-      },
-      // (Nobody is seen through a shut door.)
-      who: (t < BANGS_AT + 0.05 ? [] : [voltkit]).map((it): Actor => ({
-        ...{ ...it, ...legsAt(up) },
-        at: { ...it.at, y: mix(-2.2, it.at.y, out), up },
-        act(s) {
-          alive(s, t, 6, 0.7);
-          const lands = bump(t, 0.58, 0.72) + bump(t, 1.06, 1.2);
-          s.squash(1 + 0.05 * lands, 1 - 0.07 * lands);
-          tilts(s, 4 * Math.sin(t * 5));
-        },
-      })),
-    };
-  },
-};
 
 const NOBODY_CLIMBS = lineIn(6, "ep3-n2-voltkit-forty"),
   NOBODY_AT = 2.2,

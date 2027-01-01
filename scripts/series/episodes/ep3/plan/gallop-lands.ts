@@ -7,8 +7,6 @@ export interface Run {
   from?: number;
 }
 export const RUNS = {
-  /** Shot 1, on the spot, until the wire takes it back. */
-  coldOpen: { pace: 3.2 },
   /** Shots 25 and 28: along the roof, and round the tank. */
   along: { pace: 2.6 },
   roundTank: { pace: 2.6, from: 0.26 },

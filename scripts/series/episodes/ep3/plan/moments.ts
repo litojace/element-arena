@@ -1,23 +1,28 @@
 /** When something happens in a shot that is seen and heard: the clips and the
  *  sound both read it here. In seconds of its shot. */
 
+/** Shot 1: its back hits the tail, its goggles click on it, and after it has
+ *  pushed off it is back. */
+export const STUCK = { thunk: 0.45, clicks: 0.74, back: 1.7 } as const;
+
+/** Shot 3: the door bangs open, it leaps, and comes down. */
+export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
+/** Shot 5: something drips, far below. */
+export const DRIPS_AT = 3.42;
+
 /** Shot 2b: tired feet up the stairs. When it comes in on each landing, from the
  *  lowest to the top one. */
-export const LANDINGS_AT = [0, 0.9, 1.8] as const;
+export const LANDINGS_AT = [0, 0.82, 1.64] as const;
 /** Each foot it puts down, heavy, a stair higher: seen and heard. */
 export const STAIR_STEPS = [
-  [0.12, 0.42, 0.72],
-  [1.02, 1.33, 1.64],
-  [1.94, 2.2],
+  [0.1, 0.37, 0.65],
+  [0.92, 1.2, 1.48],
+  [1.76, 2],
 ] as const;
 /** On the top landing it stops, and only then turns to the window. */
-export const TURNS_TO_US = { from: 2.28, until: 2.5 } as const;
-/** And lets its breath out there: once for long, once more; each time it first
- *  breathes in, from `in`. */
-export const BREATHS = [
-  { in: 2.46, from: 2.74, until: 3.3 },
-  { in: 3.3, from: 3.42, until: 3.68 },
-] as const;
+export const TURNS_TO_US = { from: 2.06, until: 2.28 } as const;
+/** And lets its breath out there, for long; it first breathes in, from `in`. */
+export const BREATHS = [{ in: 2.24, from: 2.52, until: 3.1 }] as const;
 
 /** Shot 36: in the dark the tail sets the box down, a soft tock. */
 export const BOX_SET_DOWN = [0.1, 0.5] as const;

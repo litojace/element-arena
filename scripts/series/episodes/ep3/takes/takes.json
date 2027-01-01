@@ -416,5 +416,102 @@
       ]
     ],
     "mouth": "sssssssssssssss.....sssooooosssssss."
+  },
+  "ep3-n10-shadopus-keys-0": {
+    "seconds": 1.359,
+    "lead": 0.1825,
+    "phrases": [
+      [
+        0.0,
+        1.36
+      ]
+    ],
+    "mouth": ".soooooss..so..sssssoooooooooooosssssss.."
+  },
+  "ep3-n4-voltkit-made-it-1": {
+    "seconds": 1.3,
+    "lead": 0.1015,
+    "phrases": [
+      [
+        0.0,
+        1.3
+      ]
+    ],
+    "mouth": "sssss......ss.oossssssoossssssoosss...."
+  },
+  "ep3-n5-voltkit-run-1": {
+    "seconds": 0.676,
+    "lead": 0.2957,
+    "phrases": [
+      [
+        0.0,
+        0.68
+      ]
+    ],
+    "mouth": ".ssssssooossoosss..."
+  },
+  "ep3-n6-coilemur-stay-0": {
+    "seconds": 2.168,
+    "lead": 0.2441,
+    "phrases": [
+      [
+        0.0,
+        0.75
+      ],
+      [
+        1.24,
+        2.17
+      ]
+    ],
+    "mouth": ".sssssssooooosss........ss...........sssssssssoossooossoossssss.."
+  },
+  "ep3-n7-voltkit-fine-five-0": {
+    "seconds": 2.916,
+    "lead": 0.1327,
+    "phrases": [
+      [
+        0.0,
+        0.29
+      ],
+      [
+        0.77,
+        1.4
+      ],
+      [
+        2.04,
+        2.92
+      ]
+    ],
+    "mouth": "ssssssssssss...........ssooooooooooooooss....................soosssss..sssoosss...sssss"
+  },
+  "ep3-n8-voltkit-minutes-yet-0": {
+    "seconds": 2.086,
+    "lead": 0.2472,
+    "phrases": [
+      [
+        0.0,
+        0.34
+      ],
+      [
+        0.82,
+        2.09
+      ]
+    ],
+    "mouth": ".sssssooos...............ssssssoooosssoooooosssssssooossssss..."
+  },
+  "ep3-n9-voltkit-ten-0": {
+    "seconds": 3.103,
+    "lead": 0.0349,
+    "phrases": [
+      [
+        0.0,
+        1.81
+      ],
+      [
+        2.07,
+        3.1
+      ]
+    ],
+    "mouth": "ssooo.ssssoooooosssss....ssssssssssssssssssssssssssssss...........oooossssssssoooooss..ssssss"
   }
 }

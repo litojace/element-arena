@@ -2,27 +2,26 @@
  *  arms, into the striped tail. Before the tank: only from there are Coilemur
  *  and the neon cat in one picture. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
+import { FRAME } from "../../../engine/camera";
 import { HIPS, type LegPose } from "../../../engine/legs";
+import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
+import { mix } from "../../../engine/time";
+import type { Place } from "../../ep2/kitchen/lens";
 import {
   coilTail,
+  POST,
   stuckOn,
   type CoilTail,
   type Stuck,
 } from "../props/coil-tail";
-import { liveWire, wireLight } from "../props/live-wire";
 import type { HeldBox } from "../cast/the-box";
 import type { RoofThings } from "../props/roof-things";
 import { facing } from "../roof/views";
 import type { RoofShot } from "./shot";
 
 export const Y = 0.4,
-  COILEMUR = { x: 0.62, y: Y, up: 0 },
+  COILEMUR = { x: 0.43, y: Y, up: 0 },
   VOLTKIT = { x: -0.62, y: Y, up: 0.44 };
-/** From the spark in the tail's horseshoe to the back of Voltkit's coat. */
-export const WIRE = [
-  { x: 0.13, y: Y, up: 0.3 },
-  { x: -0.53, y: Y, up: 0.6 },
-] as const;
 /** Pulled by the back, its feet come last: out ahead of it. */
 export const TRAILING: readonly LegPose[] = [true, false].map((near) => ({
   leg: near ? "legL" : "legR",
@@ -31,31 +30,10 @@ export const TRAILING: readonly LegPose[] = [true, false].map((near) => ({
   toes: -1,
   near,
 }));
-/** Held out to catch: up and over to its left, its mouth to Voltkit. */
-export const CATCHES: CoilTail = {
-  spine: [
-    [0, 0, 8],
-    [-26, 6, 9],
-    [-52, 0, 9.6],
-    [-64, -20, 9.8],
-    [-70, -42, 10],
-    [-87, -53, 10],
-    [-104, -46, 9.8],
-    [-108, -29, 9.6],
-  ],
-  turns: 10,
-  spark: [
-    [-98, -30],
-    [-76, -30],
-  ],
-};
-
-/** What it has caught already. */
+/** What it has caught already, near its root: its stripes stay in the clear. */
 export const onIt = (metal: RoofThings["metal"]): Stuck[] => [
-  { art: metal.umbrella, along: 0.6, off: [2, -20], turn: -14 },
-  { art: metal.spoon, along: 0.74, off: [0, -10], turn: -38 },
-  { art: metal.bell, along: 0.4, off: [14, 2], turn: 8 },
-  { art: metal.bucket, along: 0.2, off: [4, -46], turn: 12 },
+  { art: metal.umbrella, along: 0.3, off: [0, -3], turn: 93 },
+  { art: metal.spoon, along: 0.53, off: [2, 0], turn: -18 },
 ];
 
 /** From lower and further off than elsewhere: the cat and OPEN 24H stand under
@@ -63,9 +41,35 @@ export const onIt = (metal: RoofThings["metal"]): Stuck[] => [
 export const UNDER_THE_WORDS = { y: Y, horizon: 1147, eyeUp: 0.75 } as const;
 /** In its arms as it flies backward, away from the tail. */
 export const HUGGED: HeldBox = { x: -49, up: 5, view: { turn: 22, above: 5 } };
+/** In the middle of the picture, and how wide it is: near while it sticks, a
+ *  little further off when Coilemur speaks, so that the cat is under its words;
+ *  and where their feet are in it, in pixels. */
+const NEAR = { at: -0.4, wide: 2.5, feet: 1380 },
+  SPOKEN = { at: -0.46, wide: 3.25, feet: 1440 };
+export function lensAt(k: number) {
+  const wide = mix(NEAR.wide, SPOKEN.wide, k);
+  return facing(mix(NEAR.at, SPOKEN.at, k), wide, {
+    ...UNDER_THE_WORDS,
+    horizon:
+      mix(NEAR.feet, SPOKEN.feet, k) -
+      (FRAME.width / wide) * UNDER_THE_WORDS.eyeUp,
+  });
+}
+/** Where the tail's tip is on the roof. */
+export function tipOf({ spine }: CoilTail): Place {
+  const [x, y] = spine[spine.length - 1],
+    unit = BODY_ART_IN_RIG / RIG_TALL;
+  return {
+    ...COILEMUR,
+    x: COILEMUR.x + ROOT.x + x * unit,
+    up: ROOT.up - y * unit,
+  };
+}
+/** The root of its tail from its feet, in heights. */
+const ROOT = { x: 0, up: 0.1 } as const;
 export const FLIES_BACKWARD: RoofShot = {
   shot: 1,
-  lens: facing(-0.2, 3.5, UNDER_THE_WORDS),
+  lens: lensAt(0),
   staged: ({ metal }) => ({
     who: [
       {
@@ -79,16 +83,10 @@ export const FLIES_BACKWARD: RoofShot = {
       },
       {
         ...{ id: "coilemur", facing: "down", at: COILEMUR },
-        ...{
-          says: "wide",
-          gaze: "left",
-          without: ["tail"],
-          behind: [coilTail(CATCHES), stuckOn(CATCHES, onIt(metal))],
-        },
+        ...{ says: "wide", gaze: "left", without: ["tail"] },
+        behind: [coilTail(POST), stuckOn(POST, onIt(metal))],
         arms: both(FRONT.up),
       },
     ],
-    things: [liveWire(...WIRE, 2)],
-    lights: [wireLight(...WIRE)],
   }),
 };

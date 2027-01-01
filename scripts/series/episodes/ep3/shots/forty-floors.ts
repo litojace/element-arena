@@ -1,7 +1,7 @@
 /** Shots 3 to 8: up from the fortieth floor, and what may have come after
  *  them. Voltkit bounces; Pyranda can't stand. */
 import { arm, both, FRONT, SIDE } from "../../../engine/arm-poses";
-import { hangingLegs } from "../../../engine/legs";
+import { mix } from "../../../engine/time";
 import { TAILS } from "../../../engine/tail-poses";
 import { bows, leansBack, tilts } from "../../ep2/cast/leaning";
 import { HEAD_PARTS, raisedHead } from "../props/raised-head";
@@ -11,12 +11,17 @@ import type { RoofShot } from "./shot";
 /** The row they stand in, before the stairs' door. */
 const Y = -1.7;
 const OPEN = { stairsDoor: 1 } as const;
-/** Where Pyranda let go of it, from its crawl to the shut door. */
-export const BAG = { x: -5.5, y: Y + 0.12, up: 0 } as const;
+/** Where Pyranda lets go of it at the end of its crawl; there it stays until the
+ *  door is shut. */
+export const BAG = { x: -5.38, y: Y + 0.42, up: 0 } as const;
 const ON_HEAD = { onHead: true } as const;
 /** Where the two are from shot 4 until they change places at the end of 7, and
  *  where they are then. */
-const FIRST = { pyranda: -4.75, voltkit: -3.6 } as const;
+const FIRST = {
+  // (Past the open door's edge: nearer to the wall it would be in the leaf.)
+  pyranda: { x: -4.75, y: Y + 0.25, up: 0 },
+  voltkit: { x: -3.6, y: Y, up: 0 },
+} as const;
 export const SWAPPED = {
   pyranda: { x: -3.92, y: Y, up: 0 },
   voltkit: { x: -4.82, y: -2.05, up: 0 },
@@ -26,18 +31,33 @@ export const BOTH_AT_THE_DOOR = facing(-4.42, 2.6, { y: Y, horizon: 560 });
 /** From the front, its ears down, in radians. */
 const EARS_LOW = { ears: 0.4 } as const;
 
+/** Shot 3: where it leaps from, and where it comes down: past the open door,
+ *  where shot 4 finds it. */
+export const IN_THE_DOOR = { x: -5, y: -2.55 } as const;
+const COMES_DOWN = { x: -4.12, y: -1.5, up: 0 } as const;
+/** The whole roof as the door bangs; then nearer, with Voltkit. */
+const WHOLE_ROOF = { at: -3.1, wide: 5.6, horizon: 830 },
+  WITH_IT = { at: -3.75, wide: 3.5, horizon: 760 };
+export const comesNearer = (k: number) =>
+  facing(
+    mix(WHOLE_ROOF.at, WITH_IT.at, k),
+    // (So much larger each moment, not so many units less.)
+    WHOLE_ROOF.wide * (WITH_IT.wide / WHOLE_ROOF.wide) ** k,
+    { y: -2, horizon: mix(WHOLE_ROOF.horizon, WITH_IT.horizon, k) },
+  );
+
 export const FORTY_FLOORS: readonly RoofShot[] = [
   {
     shot: 3,
-    lens: facing(-3.1, 5.6, { y: -2, horizon: 830 }),
+    lens: comesNearer(1),
     state: OPEN,
     staged: () => ({
       who: [
         {
           ...{ id: "voltkit", facing: "down" },
-          ...{ at: { x: -4.75, y: -1.75, up: 0.16 }, legs: hangingLegs(1, 3) },
-          ...{ mood: "happy", mouth: "agape", tail: TAILS.pleased },
-          ...{ arms: both(FRONT.balances), box: ON_HEAD },
+          ...{ at: COMES_DOWN, tail: TAILS.pleased },
+          ...{ mood: "happy", says: "wide" },
+          ...{ arms: both(FRONT.up), box: ON_HEAD },
         },
       ],
     }),
@@ -60,7 +80,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         },
         {
           ...{ id: "voltkit", facing: "left" },
-          ...{ at: { x: FIRST.voltkit, y: Y, up: 0.14 } },
+          ...{ at: FIRST.voltkit },
           ...{ mood: "happy", mouth: "open", tail: TAILS.pleased },
           ...{ arms: both(SIDE.farReaches, SIDE.reaches), box: ON_HEAD },
         },
@@ -80,14 +100,14 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       things: [bagOnFloor(BAG, -12)],
       who: [
         {
-          ...{ id: "pyranda", facing: "up", sits: 1 },
-          ...{ at: { x: FIRST.pyranda, y: Y + 0.05, up: 0 }, tail: TAILS.low },
-          ...{ arms: both(FRONT.lap), turned: EARS_LOW },
-          act: (s) => tilts(s, -5),
+          ...{ id: "pyranda", facing: "left", sits: 1 },
+          ...{ at: FIRST.pyranda, tail: TAILS.low },
+          ...{ mood: "worried", gaze: "left" },
+          arms: both(SIDE.farHangs, SIDE.hangs),
         },
         {
           ...{ id: "voltkit", facing: "left" },
-          ...{ at: { x: FIRST.voltkit, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ at: FIRST.voltkit, tail: TAILS.pleased },
           ...{ mood: "happy", mouth: "shut", box: ON_HEAD },
           arms: both(SIDE.farHangs, SIDE.hangs),
         },
@@ -103,13 +123,13 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "right", sits: 1 },
-          ...{ at: { x: FIRST.pyranda, y: Y, up: 0 }, tail: TAILS.low },
+          ...{ at: FIRST.pyranda, tail: TAILS.low },
           ...{ mood: "worried", gaze: "up", mouth: "small" },
           act: (s) => bows(s, -8),
         },
         {
           ...{ id: "voltkit", facing: "down" },
-          ...{ at: { x: FIRST.voltkit, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ at: FIRST.voltkit, tail: TAILS.pleased },
           ...{ mood: "happy", says: "wide" },
           ...{ arms: both(FRONT.up, FRONT.hip), box: ON_HEAD },
         },
@@ -125,7 +145,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
       who: [
         {
           ...{ id: "pyranda", facing: "down", sits: 1 },
-          ...{ at: { x: FIRST.pyranda, y: Y, up: 0 }, tail: TAILS.low },
+          ...{ at: FIRST.pyranda, tail: TAILS.low },
           ...{ mood: "worried", gaze: "left", says: "half" },
           ...{ arms: both(FRONT.lap), turned: EARS_LOW },
           act: (s) => tilts(s, -4),
@@ -133,7 +153,7 @@ export const FORTY_FLOORS: readonly RoofShot[] = [
         // Out of the picture until it comes to shut the door.
         {
           ...{ id: "voltkit", facing: "left" },
-          ...{ at: { x: FIRST.voltkit, y: Y, up: 0 }, tail: TAILS.pleased },
+          ...{ at: FIRST.voltkit, tail: TAILS.pleased },
           ...{ mood: "happy", mouth: "shut", box: ON_HEAD },
           arms: both(SIDE.farHangs, SIDE.hangs),
         },

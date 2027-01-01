@@ -1,5 +1,5 @@
 /** What a posed tail must not do (HANDOVER.md, "Tails"). */
-import { lowestOf, type Ground, type Station } from "./tail-chain";
+import { lowestOf, turned, type Ground, type Station } from "./tail-chain";
 import type { DrawnTail } from "./tails";
 
 /** Something solid near it, in the chain's own units. */
@@ -34,9 +34,13 @@ export function tailFaults(
   /** Its light, a flame or a bead, could be hidden: its body is before it. */
   lit = false,
 ): string[] {
+  // Of a body laid over, what is down is down on its floor; its feet lie along
+  // its tail, and its coat is over the root.
+  const laidOver = !!ground?.turn,
+    level = ground?.turn ? turned(chain, ground.turn) : chain;
   const faults: string[] = [],
     step = Math.hypot(chain[1].x - chain[0].x, chain[1].y - chain[0].y);
-  if (Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
+  if (!laidOver && Math.abs(chain[0].heading - rest[0].heading) > ROOT_TURNS)
     faults.push("its cut root shows");
   const off = Math.max(
     ...chain.map(({ half }, i) => Math.abs(half - rest[i].half)),
@@ -51,21 +55,23 @@ export function tailFaults(
   if (ground)
     over(
       "its root out under its body",
-      Math.max(...chain.slice(0, INSIDE).map(lowestOf)) - ground.under,
+      Math.max(...level.slice(0, INSIDE).map(lowestOf)) - ground.under,
     );
   if (ground)
     over(
       "through the ground",
       Math.max(
-        ...seen
+        ...level
+          .slice(INSIDE)
           .filter(({ x }) => ground.ends === undefined || x < ground.ends)
           .map(({ y, half }) => y + half - ground.under),
       ),
     );
-  over(
-    "over its own feet",
-    Math.max(...seen.map(({ x, half }) => half - x - OWN_FEET)),
-  );
+  if (!laidOver)
+    over(
+      "over its own feet",
+      Math.max(...seen.map(({ x, half }) => half - x - OWN_FEET)),
+    );
   for (const { name, x, y, w, h } of things)
     over(
       `through ${name}`,

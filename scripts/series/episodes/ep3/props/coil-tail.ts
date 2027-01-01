@@ -17,6 +17,7 @@ import {
 import { placeOf } from "../../../engine/arms";
 import { put, type Picture } from "../../../engine/paint";
 import { BODY_ART_IN_RIG, RIG_TALL } from "../../../engine/studio";
+import { clamp } from "../../../engine/time";
 import { CM } from "../../ep2/kitchen/surfaces";
 import type { DrawsOn } from "../cast/roof-actors";
 import { onSheet } from "./on-sheet";
@@ -47,6 +48,9 @@ export interface CoilTail {
   /** So many points of its spine, from the root on, lie on the floor: they
    *  neither turn with their owner's body nor swing with the rest. */
   lies?: number;
+  /** Its stripes have run so many of their own steps toward its root
+   *  (tail-spin.ts). */
+  runs?: number;
   /** Its spark, between two spots; none for a tail at rest. */
   spark?: readonly [readonly [number, number], readonly [number, number]];
 }
@@ -64,6 +68,22 @@ export const CURLED: CoilTail = {
     [72, -32, 9.6],
   ],
   turns: 8,
+};
+/** Two and a half heights, its outer half upright: a post behind somebody's
+ *  back, that bends a little under them. */
+export const POST: CoilTail = {
+  spine: [
+    [0, 0, 8],
+    [-40, 5, 10],
+    [-100, 3.2, 11.8],
+    [-160, 2, 13],
+    [-194, -28, 14],
+    [-203, -90, 14.6],
+    [-210, -160, 15],
+    [-228, -228, 15],
+  ],
+  turns: 20,
+  lies: 4,
 };
 function drawSpark(
   c: CanvasRenderingContext2D,
@@ -182,16 +202,34 @@ export const coilPast =
     drawCoil(on.c, tail);
     on.c.restore();
   };
+/** Its copper rings, and how wide each is: as they run, one grows out of its
+ *  end while another goes into its root. */
+function ringsOf({ spine, turns = TURNS, runs }: CoilTail) {
+  const last = lastRingAt(spine),
+    ringAt = (at: number) =>
+      new Path2D(bars(alongSpine(spine, 1, [at, at]), 0.5));
+  if (!runs)
+    return [
+      {
+        line: new Path2D(
+          bars(alongSpine(spine, turns, [WOUND_FROM, last]), 0.5),
+        ),
+        wide: 1,
+      },
+    ];
+  const gone = runs - Math.floor(runs),
+    step = (last - WOUND_FROM) / (turns - 1);
+  return Array.from({ length: turns + 1 }, (_, i) => ({
+    line: ringAt(clamp(WOUND_FROM + (i - gone) * step, WOUND_FROM, last)),
+    wide: i === 0 ? 1 - gone : i === turns ? gone : 1,
+  }));
+}
 /** With the pen at its root, in the body's own art units. */
-export function drawCoil(
-  c: CanvasRenderingContext2D,
-  { spine, turns = TURNS, spark }: CoilTail,
-) {
-  const [{ half }] = alongSpine(spine, 1, [1, 1]),
+export function drawCoil(c: CanvasRenderingContext2D, tail: CoilTail) {
+  const { spine, spark } = tail,
+    [{ half }] = alongSpine(spine, 1, [1, 1]),
     shape = new Path2D(ribbon(spine)),
-    rings = new Path2D(
-      bars(alongSpine(spine, turns, [WOUND_FROM, lastRingAt(spine)]), 0.5),
-    );
+    rings = ringsOf(tail);
   c.save();
   c.lineCap = c.lineJoin = "round";
   const stroke = (line: Path2D, color: string, wide: number, alpha = 1) => {
@@ -205,8 +243,9 @@ export function drawCoil(
   c.clip(shape);
   c.fillStyle = STEEL;
   c.fill(shape);
-  stroke(rings, COPPER_DEEP, half * 1.16);
-  stroke(rings, COPPER, half * 0.92);
+  for (const { line, wide } of rings)
+    stroke(line, COPPER_DEEP, half * 1.16 * wide);
+  for (const { line, wide } of rings) stroke(line, COPPER, half * 0.92 * wide);
   // Round: its shade below, its light above (materials.ts, `rounded`).
   stroke(new Path2D(rail(spine, 0.78)), INK, half * 0.62, 0.34);
   stroke(new Path2D(rail(spine, -0.42)), "#ffffff", half * 0.34, 0.6);

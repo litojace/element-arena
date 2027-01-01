@@ -20,9 +20,9 @@ export const goesTo = (k: number): { way: 1 | -1; lands: boolean } => ({
 const UNDER = [36, 36, 28] as const;
 /** Across the window as it goes: where it comes in, and how far it gets. */
 const GOES = { from: -92, to: 86, stands: 2 } as const;
-/** How far it sinks into a heavy step and how long, and how far it lifts itself
+/** How far it sinks into a heavy step, deeper each floor, and how long, and how far it lifts itself
  *  on the way to the next. */
-const SINKS = { deep: 3.5, long: 0.24 } as const,
+const SINKS = { deep: [3, 4, 5.2], long: 0.24 } as const,
   LIFTS = 4;
 /** So long a step takes it up. */
 const STEP = { before: 0.2, after: 0.05 } as const;
@@ -59,7 +59,7 @@ export function onTheFlight(t: number, k: number): OnTheWay {
       -UNDER[k] +
       (ahead * STAIR.rise) / STAIR.deep +
       LIFTS * lifts -
-      SINKS.deep * sinks,
+      SINKS.deep[k] * sinks,
     swing: Math.cos(Math.PI * climbed * steps.length),
     sinks,
   };
@@ -70,18 +70,16 @@ export const turnedToUs = (t: number, k: number) =>
 /** How full of air it is, 0 to 1, and how hard it blows it out just now. */
 export function breathing(t: number) {
   return BREATHS.reduce(
-    (all, it, n) => {
-      const big = n ? 0.55 : 1,
-        filled = ease(t, it.in, it.from) * (1 - ease(t, it.from, it.until));
-      return {
-        full: all.full + big * filled,
-        blows: all.blows + big * bump(t, it.from - 0.04, it.until),
-      };
-    },
+    (all, it) => ({
+      full:
+        all.full + ease(t, it.in, it.from) * (1 - ease(t, it.from, it.until)),
+      blows: all.blows + bump(t, it.from - 0.04, it.until),
+    }),
     { full: 0, blows: 0 },
   );
 }
 /** How low its shoulders hang once it has let go, 0 to 1. */
 export const slumped = (t: number) =>
-  0.7 * ease(t, BREATHS[0].from, BREATHS[0].until) +
-  0.3 * ease(t, BREATHS[1].from, BREATHS[1].until);
+  // (The shoulders sink a little before it, and then all the way.)
+  0.35 * ease(t, TURNS_TO_US.until - 0.05, BREATHS[0].in + 0.16) +
+  0.65 * ease(t, BREATHS[0].from, BREATHS[0].until);

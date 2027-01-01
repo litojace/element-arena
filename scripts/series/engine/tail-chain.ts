@@ -127,7 +127,7 @@ const GIVES = { times: 60, degrees: 1.1, along: 12 } as const;
 const FREES = 0.25;
 
 /** The same links with their picture turned by so many degrees. */
-function turned(chain: readonly Station[], by: number): Station[] {
+export function turned(chain: readonly Station[], by: number): Station[] {
   const [cos, sin] = [Math.cos(by / DEGREES), Math.sin(by / DEGREES)];
   return chain.map(({ x, y, half, heading }) => ({
     ...{ half, heading: heading + by },
