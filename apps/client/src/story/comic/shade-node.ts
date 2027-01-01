@@ -1,7 +1,8 @@
 /**
  * A figure's shadow as an element of its panel (figure-shade.ts says where it
  * lies and its shape): one soft picture, painted once, moved and faded with
- * its figure. Only as a tail goes up or down in a hop is it painted again.
+ * its figure. Only as it gets softer in the air, or lets go of a tail, is it
+ * painted again.
  */
 import type { SceneLight } from "./backdrops/backdrop";
 import { alphaAt, shadeLeft, stillAlpha } from "./comic-timing";
@@ -9,12 +10,15 @@ import type { ComicActor } from "./comic-types";
 import { shadeBox, type ShadeShape } from "./figure-shade";
 import { el, fadeStill } from "./panel-nodes";
 
-/** From its darkest spot (0) to its rim (1): how dark it is, in shares of its
- *  darkest. The films' own (scripts/series, air-shadow.ts SHADE). */
+/**
+ * From its darkest spot (0) to its rim (1), how dark it is, in shares of its
+ * darkest: `on` the ground, where it has a dark core, and high up, where it
+ * is soft all through. The films' own (scripts/series, air-shadow.ts SHADE).
+ */
 const SOFT = [
-  [0.2, 1],
-  [0.62, 0.68],
-  [1, 0],
+  { on: 0.2, high: 0, dark: 1 },
+  { on: 0.62, high: 0.4, dark: 0.68 },
+  { on: 1, high: 1, dark: 0 },
 ] as const;
 /** The painters' shade (scenery/paint/brush.ts castShade), and by night one
  *  darker still: night stone is dark itself. */
@@ -22,19 +26,21 @@ const TONE = { day: "26, 17, 18", night: "6, 5, 16" } as const;
 const DARKEST = { day: 0.72, night: 0.95 } as const;
 /** Its picture's height, px: it is soft, so few do. */
 const TALL = 48;
-/** A tail's reach is painted in so many steps. */
-const STEPS = 12;
+/** Its core and its tail's reach go and come in so many painted steps. */
+const STEPS = 16;
 
 interface Painted {
   shape: ShadeShape;
   tone: keyof typeof TONE;
-  /** Of its tail's reach, in STEPS. */
+  /** Of its dark core, and of its tail's reach, in STEPS. */
+  core: number;
   reach: number;
 }
 const shades = new WeakMap<HTMLCanvasElement, Painted>();
 
-/** Paint it with `reach` STEPS of its tail's reach. Its box stays as it is. */
-function paint(node: HTMLCanvasElement, { shape, tone, reach }: Painted) {
+/** Paint it with so much of its core and of its tail's reach. Its box stays as
+ *  it is. */
+function paint(node: HTMLCanvasElement, { shape, tone, core, reach }: Painted) {
   const c = node.getContext("2d");
   if (!c) return;
   const whole = shadeBox(shape),
@@ -43,8 +49,11 @@ function paint(node: HTMLCanvasElement, { shape, tone, reach }: Painted) {
   // (Its halves meet on a whole pixel: no seam.)
   const middle = Math.round(whole.left * px);
   const soft = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-  for (const [at, dark] of SOFT)
-    soft.addColorStop(at, `rgba(${TONE[tone]}, ${dark * DARKEST[tone]})`);
+  for (const { on, high, dark } of SOFT)
+    soft.addColorStop(
+      high + ((on - high) * core) / STEPS,
+      `rgba(${TONE[tone]}, ${dark * DARKEST[tone]})`,
+    );
   c.clearRect(0, 0, node.width, node.height);
   c.fillStyle = soft;
   for (const [side, long] of [
@@ -70,6 +79,7 @@ export function shadeNode(
   const painted: Painted = {
     shape,
     tone: light === "moon" ? "night" : "day",
+    core: STEPS,
     reach: STEPS,
   };
   shades.set(node, painted);
@@ -81,14 +91,17 @@ export function shadeNode(
 /** What is left of it with its figure `up` in the air, in figure heights, and
  *  `alpha` of it showing (comic-timing.ts shadeLeft). */
 export function leaveShade(node: HTMLCanvasElement, up: number, alpha: number) {
-  const { size, dark, tail } = shadeLeft(up, alpha);
-  node.style.scale = size.toFixed(3);
-  node.style.opacity = dark.toFixed(3);
+  const left = shadeLeft(up, alpha);
+  node.style.scale = left.size.toFixed(3);
+  node.style.opacity = left.dark.toFixed(3);
   const painted = shades.get(node);
-  const { left, right } = painted?.shape.tail ?? { left: 0, right: 0 };
-  const reach = Math.round(tail * STEPS);
-  if (!painted || left + right === 0 || reach === painted.reach) return;
-  painted.reach = reach;
+  if (!painted) return;
+  const core = Math.round(left.core * STEPS),
+    { tail } = painted.shape;
+  // (None to take in: nothing to paint again for.)
+  const reach = tail.left + tail.right ? Math.round(left.tail * STEPS) : STEPS;
+  if (core === painted.core && reach === painted.reach) return;
+  Object.assign(painted, { core, reach });
   paint(node, painted);
 }
 

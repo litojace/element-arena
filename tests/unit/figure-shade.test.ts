@@ -310,7 +310,7 @@ describe("who is up on a thing", () => {
 
 describe("what is left of a shadow", () => {
   it("is all of it under someone solid, on the ground", () => {
-    expect(shadeLeft(0, 1)).toEqual({ size: 1, dark: 1, tail: 1 });
+    expect(shadeLeft(0, 1)).toEqual({ size: 1, dark: 1, core: 1, tail: 1 });
     expect(shadeLeft(0, 0).dark).toBe(0);
   });
 
@@ -318,14 +318,17 @@ describe("what is left of a shadow", () => {
     expect(shadeLeft(0, ECHO_ALPHA).dark).toBeGreaterThan(0.8);
   });
 
-  it("is wider and paler the higher its figure is, in a hop too", () => {
+  it("is wider, softer and paler the higher its figure is, in a hop too", () => {
     const up = [0, 0.05, 0.2, 0.9].map((high) => shadeLeft(high, 1));
-    for (const [i, { size, dark }] of up.slice(1).entries()) {
+    for (const [i, { size, dark, core }] of up.slice(1).entries()) {
       expect(size).toBeGreaterThan(up[i].size);
+      expect(core).toBeLessThan(up[i].core);
       expect(dark).toBeLessThan(up[i].dark);
     }
     // (Never gone, and no wider however high.)
     expect(up[3].dark).toBeCloseTo(0.3);
+    // A cheer's hop is a third of a figure: plainly paler.
+    expect(shadeLeft(0.3, 1).dark).toBeLessThan(0.65);
     expect(shadeLeft(3, 1)).toEqual(up[3]);
   });
 

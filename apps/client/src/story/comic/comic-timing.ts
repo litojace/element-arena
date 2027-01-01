@@ -161,10 +161,10 @@ const BUBBLE_MS = 340;
 export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
   Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
-/** A figure so high up, in its own heights, has a shadow as wide and as pale as
- *  one gets; and from so high on a tail's reach is none of it. (The films':
- *  scripts/series, ground-under.ts and shadow-reach.ts.) */
-const HIGH = 0.9,
+/** A figure so high up, in its own heights, has a shadow as wide, soft and pale
+ *  as one gets; and from so high on a tail's reach is none of it. (As in the
+ *  films, where it takes nearly a whole height: our cheers hop a third.) */
+const HIGH = 0.5,
   WIDEST = 1.4,
   PALEST = 0.3,
   NO_TAIL = 0.12;
@@ -172,8 +172,8 @@ const HIGH = 0.9,
 /**
  * What is left of a figure's shadow with it `up` over the ground, in its own
  * heights (on its way through the air, or in a hop), and `alpha` of it
- * showing: how big, how dark, and how much of its reach to a tail. The higher,
- * the wider, the paler and the rounder. It pales more slowly than the figure
+ * showing: how big, how dark, how much of its dark core, and of its reach to a
+ * tail. The higher, the wider, the softer, the paler and the rounder. It pales more slowly than the figure
  * fades, or that of an Echo, which is always see-through, is lost on a dark
  * floor.
  */
@@ -182,6 +182,7 @@ export function shadeLeft(up: number, alpha: number) {
   return {
     size: 1 + (WIDEST - 1) * high,
     dark: Math.sqrt(alpha) * (1 - (1 - PALEST) * high),
+    core: 1 - high,
     tail: 1 - Math.min(1, Math.max(0, up) / NO_TAIL),
   };
 }
