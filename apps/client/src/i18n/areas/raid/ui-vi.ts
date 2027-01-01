@@ -156,6 +156,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.readyLabel": "Sẵn sàng — vào raid",
   "raid.brief.kept": "Sẵn sàng",
   "raid.brief.keptNote": "Tải xong tự vào",
+  "raid.brief.keptNoteOthers": "Tải xong tự báo",
   "raid.brief.waiting": "Đang chờ…",
   "raid.brief.waitingLabel": "Đang chờ đồng đội",
   "raid.brief.loading": "Đang tải · {percent}%",

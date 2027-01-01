@@ -464,3 +464,12 @@
   color: var(--ui-dim);
   opacity: 1;
 }
+/* Chosen is the game's cream: the pointer (or the finger that just tapped)
+   still over the button doesn't light it up. */
+:root[data-ui="poster"]
+  :is(
+    #raid-instructions,
+    #instructions-ready
+  )[data-ready-state="kept"]:hover:not(:disabled) {
+  filter: none;
+}

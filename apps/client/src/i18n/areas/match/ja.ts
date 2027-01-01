@@ -77,6 +77,7 @@ const lines: Lines<typeof match> = {
   "match.brief.loaded": "アリーナと全キャラの読み込み完了",
   "match.brief.readyDone": "準備OK ✓",
   "match.brief.kept": "読み込み後に自動開始 · {percent}%",
+  "match.brief.keptOthers": "読み込み後に自動で準備 · {percent}%",
   "match.brief.ready": "準備OK",
   "match.countdown": "準備して。いくよ!",
   "match.result.opponent": "相手",

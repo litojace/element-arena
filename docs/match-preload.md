@@ -407,7 +407,8 @@ or the briefing's end clears it. Nobody tapping changes nothing: loaded, the
 button waits for its press.
 
 The button says where it is (`data-ready-state`): `loading` (gold, with how
-far the arena is), `kept` (cream, a check, "Starts when loaded"), `ready`
+far the arena is), `kept` (cream, a check, "Starts when
+loaded", or "Ready once loaded" while others still have to say ready), `ready`
 (gold) and `sent` (gray). A test that waits for the load waits for `ready`,
 not for an enabled button. Tests: `tests/unit/kept-ready.test.ts`,
 `tests/visual/kept-ready.spec.ts`.

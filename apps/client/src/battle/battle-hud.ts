@@ -73,7 +73,12 @@ import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
-import { pressReady, readyState, tellKeptReady } from "./kept-ready";
+import {
+  othersNotReady,
+  pressReady,
+  readyState,
+  tellKeptReady,
+} from "./kept-ready";
 import { sayReady, syncOpening } from "./say-ready";
 
 /*
@@ -567,6 +572,7 @@ export function renderBattle() {
         progress: arenaProgress(state),
         auto: soloBriefing === state.code,
         ready: readyState(arenaLoading(state)),
+        othersNotReady: othersNotReady(),
         press: () => {
           if (state) pressReady(arenaLoading(state));
           renderBattle();

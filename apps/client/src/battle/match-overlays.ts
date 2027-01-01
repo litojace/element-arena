@@ -43,7 +43,12 @@ import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
 import { bindMatchEnd, renderMatchEnd } from "./match-end";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
-import { pressReady, readyState, tellKeptReady } from "./kept-ready";
+import {
+  othersNotReady,
+  pressReady,
+  readyState,
+  tellKeptReady,
+} from "./kept-ready";
 import { markReadyButton } from "../briefing-ready";
 import type { BattleHudDeps as Deps } from "../main";
 
@@ -412,7 +417,15 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
     if (state.phase === "briefing") {
       const ready = readyState(readyHeld);
-      fillLoadBar(overlay, arenaProgress(state), ready === "kept");
+      fillLoadBar(
+        overlay,
+        arenaProgress(state),
+        ready !== "kept"
+          ? "match.loading"
+          : othersNotReady()
+            ? "match.brief.keptOthers"
+            : "match.brief.kept",
+      );
       const button = $<HTMLButtonElement>("instructions-ready");
       setHudText(
         button,

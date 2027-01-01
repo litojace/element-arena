@@ -80,6 +80,7 @@ const lines: Lines<typeof match> = {
   "match.brief.loaded": "Arena y luchadores cargados",
   "match.brief.readyDone": "Listo ✓",
   "match.brief.kept": "Empieza al cargar · {percent}%",
+  "match.brief.keptOthers": "Avisa al cargar · {percent}%",
   "match.brief.ready": "¡Listo!",
   "match.countdown": "Prepárate. Haz tu jugada.",
   "match.result.opponent": "Rival",

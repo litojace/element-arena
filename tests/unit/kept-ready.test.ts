@@ -7,6 +7,7 @@ vi.mock("../../apps/client/src/battle/say-ready", () => ({ sayReady }));
 import { setMyId, setState } from "../../apps/client/src/app/app-state";
 import {
   dropKeptReady,
+  othersNotReady,
   pressReady,
   readyState,
   tellKeptReady,
@@ -98,4 +99,22 @@ it("the button comes back when the room did not take it", async () => {
   expect(readyState(false)).toBe("ready");
   tap(false);
   expect(sayReady).toHaveBeenCalledTimes(2);
+});
+it("the fight waits for others only while one who is in has not said ready", () => {
+  const players = [{ id: "me" }, { id: "bot" }, { id: "friend" }];
+  const room = (instructionsReady: string[], friendOut = false) => {
+    setState(
+      briefing({
+        instructionsReady,
+        players: players.map((p) => ({
+          ...p,
+          out: p.id === "friend" && friendOut,
+        })) as unknown as Snapshot["players"],
+      }),
+    );
+    return othersNotReady();
+  };
+  expect(room(["bot"])).toBe(true);
+  expect(room(["bot", "friend"])).toBe(false);
+  expect(room(["bot"], true)).toBe(false);
 });

@@ -74,6 +74,7 @@ const lines: Lines<typeof match> = {
   "match.brief.loaded": "竞技场和英雄已全部加载",
   "match.brief.readyDone": "已准备 ✓",
   "match.brief.kept": "加载完自动开始 · {percent}%",
+  "match.brief.keptOthers": "加载完自动准备 · {percent}%",
   "match.brief.ready": "我准备好了",
   "match.countdown": "准备好，出手吧。",
   "match.result.opponent": "对手",

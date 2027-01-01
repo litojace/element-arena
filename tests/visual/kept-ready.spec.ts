@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { LOCALES } from "../../apps/client/src/i18n/all";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import { exposeBattleGame, settle, snap } from "./helpers";
@@ -51,6 +51,17 @@ const load = (page: Page) =>
     (window as any).__held = false;
     for (let i = 0; i < 5; i++) (window as any).__push();
   });
+/** Everyone else has said ready, or nobody has. */
+const others = (page: Page, ready: boolean) =>
+  page.evaluate((ready) => {
+    const w = window as any;
+    w.__snap.instructionsReady = ready
+      ? w.__snap.players
+          .map((p: any) => p.id)
+          .filter((id: string) => id !== "me")
+      : [];
+    w.__push();
+  }, ready);
 const told = (page: Page) =>
   page.evaluate(() => (window as any).__told as number);
 
@@ -69,7 +80,8 @@ for (const { stage, at } of BUTTONS) {
     await button.click();
     await is("kept");
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    await page.mouse.move(5, 5);
+    // Cream with the pointer still on it.
+    await expect(button).toHaveCSS("filter", "none");
     await snap(page, info, `kept-ready-${stage}-2-kept`);
     // A second tap takes it back, a third keeps it again.
     for (const state of ["loading", "kept"]) {
@@ -123,9 +135,27 @@ for (const { id: lang } of LOCALES)
       await heldBriefing(page, stage, lang);
       const button = page.locator(at);
       await settle(page);
-      for (const state of ["loading", "kept"]) {
-        if (state === "kept") await button.click();
-        await expect(button).toHaveAttribute("data-ready-state", state);
+      for (const state of ["loading", "kept", "kept-others"] as const) {
+        if (state === "kept") {
+          await others(page, true);
+          await button.click();
+        }
+        if (state === "kept-others") await others(page, false);
+        await expect(button).toHaveAttribute(
+          "data-ready-state",
+          state === "loading" ? "loading" : "kept",
+        );
+        // Alone it starts; with others still to say so, it only says ready.
+        if (state !== "loading")
+          await expect(
+            page.locator(".ready-note, .rv-load span"),
+          ).toContainText(
+            MESSAGES[lang][
+              state === "kept"
+                ? "raid.brief.keptNote"
+                : "raid.brief.keptNoteOthers"
+            ],
+          );
         await snap(page, info, `kept-ready-${stage}-${lang}-${state}`);
         const room = await button.evaluate((b) => {
           const whole = b.getBoundingClientRect();

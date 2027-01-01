@@ -38,6 +38,13 @@ export const readyState = (held: boolean): ReadyState =>
         ? "loading"
         : "ready";
 
+/** Somebody else still has to say ready, so the fight waits for them too.
+ *  (Bots and bosses are ready from the start: the server says so.) */
+export const othersNotReady = () =>
+  !!state?.players.some(
+    (p) => p.id !== myId && !p.out && !state!.instructionsReady.includes(p.id),
+  );
+
 /** The kept tap goes: its briefing is over, or the connection is lost. */
 export function dropKeptReady() {
   kept?.stopWatching();

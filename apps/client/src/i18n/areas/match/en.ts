@@ -79,6 +79,7 @@ export const match = {
   "match.brief.loaded": "Arena and every fighter loaded",
   "match.brief.readyDone": "Ready ✓",
   "match.brief.kept": "Starts when loaded · {percent}%",
+  "match.brief.keptOthers": "Ready once loaded · {percent}%",
   "match.brief.ready": "I’m ready",
   "match.countdown": "Get ready. Make your move.",
   "match.result.opponent": "Opponent",

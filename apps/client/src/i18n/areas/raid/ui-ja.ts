@@ -153,6 +153,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.readyLabel": "準備OK、レイド開始",
   "raid.brief.kept": "準備OK",
   "raid.brief.keptNote": "読み込み後に自動開始",
+  "raid.brief.keptNoteOthers": "読み込み後に自動で準備",
   "raid.brief.waiting": "待機中…",
   "raid.brief.waitingLabel": "チームを待っています",
   "raid.brief.loading": "読み込み中 · {percent}%",

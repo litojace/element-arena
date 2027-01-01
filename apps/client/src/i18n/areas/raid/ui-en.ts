@@ -166,6 +166,7 @@ export const raidUi = {
   "raid.brief.readyLabel": "I'm ready — start raid",
   "raid.brief.kept": "Ready",
   "raid.brief.keptNote": "Starts when loaded",
+  "raid.brief.keptNoteOthers": "Ready once loaded",
   "raid.brief.waiting": "Waiting…",
   "raid.brief.waitingLabel": "Waiting for the team",
   "raid.brief.loading": "Loading · {percent}%",

@@ -21,6 +21,8 @@ export interface ArenaLoad {
   auto?: boolean;
   /** What the ready button says, and what pressing it does (kept-ready.ts). */
   ready: ReadyState;
+  /** Others still have to say ready: loaded isn't started. */
+  othersNotReady: boolean;
   press: () => void;
 }
 
@@ -81,7 +83,10 @@ export function markReadyButton(button: HTMLButtonElement, ready: ReadyState) {
   setHudDisabled(button, ready === "sent");
 }
 
-function readyWords(slot: HTMLElement, { ready, progress }: ArenaLoad) {
+function readyWords(
+  slot: HTMLElement,
+  { ready, progress, othersNotReady }: ArenaLoad,
+) {
   const label = slot.dataset.ready ?? "";
   const aria = slot.dataset.readyAria ?? "";
   switch (ready) {
@@ -91,12 +96,16 @@ function readyWords(slot: HTMLElement, { ready, progress }: ArenaLoad) {
         note: "",
         aria: t("raid.brief.waitingLabel"),
       };
-    case "kept":
+    case "kept": {
+      const note = t(
+        othersNotReady ? "raid.brief.keptNoteOthers" : "raid.brief.keptNote",
+      );
       return {
         label: t("raid.brief.kept"),
-        note: t("raid.brief.keptNote"),
-        aria: `${t("raid.brief.kept")}. ${t("raid.brief.keptNote")}`,
+        note,
+        aria: `${t("raid.brief.kept")}. ${note}`,
       };
+    }
     case "loading":
       return {
         label,

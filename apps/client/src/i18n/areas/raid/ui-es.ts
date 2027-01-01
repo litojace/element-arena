@@ -165,6 +165,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.brief.readyLabel": "Listo: empezar el raid",
   "raid.brief.kept": "Listo",
   "raid.brief.keptNote": "Empieza al cargar",
+  "raid.brief.keptNoteOthers": "Avisa al cargar",
   "raid.brief.waiting": "Esperando…",
   "raid.brief.waitingLabel": "Esperando al equipo",
   "raid.brief.loading": "Cargando {percent}%",
