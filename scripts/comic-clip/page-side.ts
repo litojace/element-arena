@@ -7,6 +7,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { setSelected } from "../../apps/client/src/app/app-state";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
 import { openPremiere } from "../../apps/client/src/story/premiere/premiere";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
@@ -86,9 +87,23 @@ function playAs(you: string | undefined) {
   setSelected(you as CharacterId);
 }
 
-/** The story's premiere, as a new player's Lobby opens it. */
-export function openPremiereFilmed({ you }: { you?: string }) {
+/** The story's premiere, as a new player's Lobby opens it; or only its
+ *  picture `only` (from 1), then the title. */
+export function openPremiereFilmed({
+  you,
+  only,
+}: {
+  you?: string;
+  only?: number;
+}) {
   playAs(you);
+  const { pages } = PREMIERE_FILM;
+  if (only !== undefined) {
+    const page = pages[only - 1];
+    if (!page)
+      throw new Error(`comic-clip: PICTURES has ${only}, of ${pages.length}`);
+    pages.splice(0, pages.length, page);
+  }
   openPremiere(recorder, () => true).catch((error: unknown) =>
     console.error(error),
   );

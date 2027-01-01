@@ -35,15 +35,9 @@ function humWith(tuned: number): Backdrop {
   };
 }
 
-/** The premiere's lights: each catches with its note, `every` ms apart, and
- *  all dull again at the wrong one, a moment after each other. */
-export const LIGHTS_FALTER = {
-  first: 250,
-  every: 210,
-  over: 260,
-  at: 2350,
-  apart: 40,
-};
+/** The premiere's lights: each catches with its note, `every` ms apart and
+ *  unhurried, and they all burn on. */
+export const LIGHTS_CATCH = { first: 550, every: 480, over: 420 };
 /** They hang closer than in "Previously", so all seven are in the picture on
  *  every phone: one shrink of the whole string about its middle light, so
  *  the thread still meets from light to light. */
@@ -58,18 +52,17 @@ function closeBox(i: number) {
     h: h * CLOSE,
   };
 }
-const FALTERING: Backdrop = {
+const CATCHING: Backdrop = {
   layers: {
     far: [{ picture: "hum-sky" }],
     mid: Array.from({ length: KEEPER_LIGHTS }, (_, i): ScenePiece[] => {
-      const { first, every, over, at, apart } = LIGHTS_FALTER;
+      const { first, every, over } = LIGHTS_CATCH;
       return [
         { picture: lightPicture(i, false), box: closeBox(i) },
         {
           picture: lightPicture(i, true),
           box: closeBox(i),
           at: first + i * every,
-          until: at + i * apart,
           over,
           always: true,
         },
@@ -81,7 +74,7 @@ const FALTERING: Backdrop = {
 };
 
 export const HUM_BACKDROPS = {
-  "hum-falters": FALTERING,
+  "hum-catches": CATCHING,
   "hum-1": humWith(1),
   "hum-2": humWith(2),
   "hum-3": humWith(3),

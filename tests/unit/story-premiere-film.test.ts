@@ -1,57 +1,135 @@
 /**
- * The premiere's film (story/premiere/film.ts; owner's LEAD, 27 Dec): your
- * champion reacts to the wrong note instead of laughing at it with its blade
- * out, the notes are heard over the hum and the wrong one over the notes,
- * and the title has a tail of its own that ends on a finished note.
+ * The premiere's film (story/premiere/film.ts). Owner, 31 Dec: "cho nhịp phim
+ * đừng rush quá nha": every line stands long enough to be read twice, in all
+ * six languages, and the picture breathes before it comes. And its song: what
+ * everybody hums is the Keepers' notes, and the wrong one is none of them.
  */
 import { describe, expect, it, vi } from "vitest";
 import {
   PREMIERE_FILM,
   TITLE_CUES,
+  WRONG,
 } from "../../apps/client/src/story/premiere/film";
-import { LIGHTS_FALTER } from "../../apps/client/src/story/comic/backdrops/hum";
+import { LIGHTS_CATCH } from "../../apps/client/src/story/comic/backdrops/hum";
 import { comicRecordings } from "../../apps/client/src/story/comic/comic-cues";
+import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import {
   facingAt,
   moodAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
 import { KEEPER_NOTES } from "../../apps/client/src/story/comic/cues/notes";
-import { FaceChange } from "../../apps/client/src/animation/face-change";
+import { storyintro as EN } from "../../apps/client/src/i18n/areas/storyintro/en";
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const [vale, seven, reaction] = PREMIERE_FILM.pages.map((p) => p.panels[0]);
+const panels = PREMIERE_FILM.pages.map((page) => page.panels[0]);
+const at = (line: string): ComicPanel => {
+  const panel = panels.find((p) => p.caption === `storyintro.film.${line}`);
+  if (!panel) throw new Error(`no picture of the premiere says "${line}"`);
+  return panel;
+};
+const TONGUES = import.meta.glob<Record<string, Record<string, string>>>(
+  "../../apps/client/src/i18n/areas/storyintro/*.ts",
+  { eager: true },
+);
 
-describe("your champion as the note goes wrong", () => {
-  const [you] = reaction.actors;
-  const faces = Array.from({ length: reaction.ms! / 10 }, (_, i) => i * 10);
+/** A child's characters a second, by tongue: a Chinese, Japanese or Korean
+ *  character says more than a letter does. */
+const PACE = { latin: 17, ko: 9, ja: 7, "zh-Hans": 7 } as const;
+/** The least a line takes, however short: to find it, ms. */
+const FIND = 700;
+const readMs = (line: string, tongue: string) =>
+  Math.max(
+    FIND,
+    (line.length / PACE[tongue as Exclude<keyof typeof PACE, "latin">] ||
+      line.length / PACE.latin) * 1000,
+  );
 
-  it("is startled facing you, then worried as it looks where it came from", () => {
-    expect(moodAt(you, 700)).toBe("surprised");
-    expect(facingAt(you, 700)).toBe("down");
-    expect(moodAt(you, Infinity)).toBe("worried");
-    expect(facingAt(you, Infinity)).toBe("right");
-    for (const ms of faces)
-      expect(["normal", "surprised", "worried"], `${ms} ms`).toContain(
-        moodAt(you, ms),
+describe("the film's pace", () => {
+  it("leaves every line up long enough to be read twice, in every language", () => {
+    const files = Object.entries(TONGUES).filter(([f]) => !/index/.test(f));
+    expect(files).toHaveLength(6);
+    const rushed: string[] = [];
+    for (const [file, module] of files) {
+      const tongue = file.match(/([\w-]+)\.ts$/)![1];
+      const lines = Object.assign({}, ...Object.values(module));
+      for (const { caption, captionAt = 0, ms } of panels) {
+        const line = lines[caption!];
+        expect(line, `${tongue} ${caption}`).toBeTruthy();
+        const up = ms! - captionAt,
+          twice = 2 * readMs(line, tongue);
+        if (up < twice)
+          rushed.push(`${tongue} "${line}": ${up} ms, needs ${twice | 0}`);
+      }
+    }
+    expect(rushed).toEqual([]);
+  });
+
+  it("lets each picture be seen before its line comes", () => {
+    for (const { caption, captionAt } of panels)
+      expect(captionAt, caption).toBeGreaterThanOrEqual(500);
+  });
+
+  it("is one line a picture, and short enough to sit through", () => {
+    expect(panels).toHaveLength(7);
+    for (const p of panels) expect(p.captionThen, p.caption).toBeUndefined();
+    const all = panels.reduce((sum, p) => sum + p.ms!, 0);
+    expect(all).toBeLessThanOrEqual(35_500);
+  });
+
+  it("says nothing of a he or a she: you are any of 18, and a sheep is a sheep", () => {
+    for (const { caption } of panels)
+      expect(EN[caption as keyof typeof EN]).not.toMatch(
+        /\b(he|she|his|her|him)\b/i,
       );
   });
+});
 
-  it("turns while its eyes are shut on the change of face", () => {
-    const change = new FaceChange();
-    const turn = you.turns![0].at;
-    let open = 1;
-    for (const ms of faces.filter((at) => at <= turn))
-      open = change.at({ mood: moodAt(you, ms)! }, ms).open;
-    expect(open).toBeLessThan(0.2);
+describe("the song", () => {
+  const notes = Object.values(KEEPER_NOTES) as number[];
+
+  it("lights a light with every Keeper's note, and leaves them lit", () => {
+    const { cues } = at("seven");
+    expect(cues!.map((c) => c.semitones)).toEqual(notes);
+    expect(cues!.map((c) => c.at)).toEqual(
+      notes.map((_, i) => LIGHTS_CATCH.first + i * LIGHTS_CATCH.every),
+    );
   });
 
-  it("holds what it holds at rest", () => {
-    expect(you.pose).toBe("idle");
-    expect(you.beats ?? []).toEqual([]);
-    expect(you.armsLow).toBe(true);
+  /** The sour recording sounds 207.1 Hz and the Keepers' DO 261.6 (both by
+   *  FFT): so much over the DO below it. */
+  const SOUR = 12 * Math.log2(207.1 / (261.6 / 2));
+  const wrong = () => at("wrong").cues!.filter((c) => c.cue === "sour");
+
+  it("is broken by a note that is no Keeper's: between two, near neither", () => {
+    expect(wrong()).toHaveLength(2);
+    for (const { semitones } of wrong())
+      for (const note of notes)
+        expect(Math.abs(SOUR + semitones! - note), `${note}`).toBeGreaterThan(
+          0.7,
+        );
+  });
+
+  it("is hummed to its end first; after the wrong note nobody makes a sound", () => {
+    const cues = at("wrong").cues!;
+    const hum = cues.filter((c) => c.cue === "mm");
+    expect(hum).toHaveLength(4);
+    const ends = Math.max(...hum.map((c) => c.at + c.cutAfter!));
+    expect(wrong()[0].at - ends).toBeGreaterThan(400);
+    const last = Math.max(...wrong().map((c) => c.at));
+    expect(cues.filter((c) => c.at > last)).toEqual([]);
+  });
+
+  it("makes everybody look up at the wrong note, to where it came from", () => {
+    const { actors } = at("wrong");
+    expect(actors).toHaveLength(4);
+    for (const actor of actors) {
+      expect(moodAt(actor, WRONG.at), actor.who).not.toBe("surprised");
+      expect(moodAt(actor, WRONG.at + 400), actor.who).toBe("surprised");
+      expect(facingAt(actor, WRONG.at + 400), actor.who).toBe("right");
+    }
   });
 });
 
@@ -83,35 +161,7 @@ describe("arms that hang (armsLow)", () => {
   });
 });
 
-describe("the film's sound", () => {
-  const all = [vale, seven, reaction].flatMap((p) => p.cues ?? []);
-  const notes = seven.cues!.filter((c) => c.cue === "keeperNote");
-  const wrong = seven.cues!.filter((c) => c.cue === "sour");
-
-  it("silences the seven notes as their lights dull, under the wrong one", () => {
-    expect(notes).toHaveLength(7);
-    for (const { at, cutAfter } of notes) {
-      const ends = at + cutAfter!;
-      expect(ends).toBeGreaterThan(LIGHTS_FALTER.at);
-      expect(ends).toBeLessThan(LIGHTS_FALTER.at + 600);
-    }
-  });
-
-  it("makes the wrong note grate on itself, and stand over the hum", () => {
-    expect(wrong).toHaveLength(2);
-    const [first, second] = wrong;
-    expect(first.at).toBe(LIGHTS_FALTER.at);
-    const apart = Math.abs((second.semitones ?? 0) - (first.semitones ?? 0));
-    expect(apart).toBeGreaterThan(0.4);
-    expect(apart).toBeLessThan(1.5);
-    // (Its own gap would swallow a second sooner.)
-    expect(second.at - first.at).toBeGreaterThan(100);
-    const hum = Math.max(
-      ...all.filter((c) => c.cue === "hum").map((c) => c.volume!),
-    );
-    expect(first.volume!).toBeGreaterThan(hum);
-  });
-
+describe("the title's sound", () => {
   it("gives the title a tail that comes to rest on DO", () => {
     const last = TITLE_CUES!.at(-1)!;
     expect(last.cue).toBe("keeperNote");
