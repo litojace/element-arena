@@ -307,6 +307,7 @@ To find them: log in with the demo account, then in the Lobby tap Shop, then the
 - Coins arrive as soon as our server has checked the purchase with the App Store. If the connection drops, the purchase is kept and delivered the next time the player signs in.
 - Coin packs are consumable, so there is nothing to restore: the balance is kept with the player's account and is there on every device. "Restore purchases" is for the Founder Pack.
 - Guests can't buy: they are asked to save their account first, so a purchase is never lost.
+- At launch the coin packs are not on sale in every country; the Shop shows only what the App Store sells to the player.
 ```
 
 To check before it goes out: the path, on the final build.
@@ -380,7 +381,8 @@ trace of the login, as for everyone else.
 > Yes, in the iPhone and iPad app. There are five **coin packs**, which you can
 > buy as often as you like, and the **Founder pack**, a one-time supporter pack
 > with 12,000 coins plus the Founder frame, aura and title, which nothing else
-> gives. Prices are shown in your store's currency. You can also earn coins by
+> gives. Prices are shown in your store's currency. They aren't sold in every
+> country yet: the Shop shows what you can buy. You can also earn coins by
 > playing, and against other players nothing you can buy gives an edge. The
 > website and the browser game sell nothing.
 

@@ -19,12 +19,15 @@ stay in English in every language of the game.
 
 **T1. What you can buy**
 
-| Live today                                                                             | 2.0                                                                                                                              |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| The Founder pack, once per account: 6,000 coins and the Founder frame, aura and title. | Coin packs, as often as you like.<br><br>The Founder pack, once per account: 12,000 coins and the Founder frame, aura and title. |
+| Live today                                                                             | 2.0                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Founder pack, once per account: 6,000 coins and the Founder frame, aura and title. | Coin packs, as often as you like.<br><br>The Founder pack, once per account: 12,000 coins and the Founder frame, aura and title.<br><br>We don't sell them in every country: the Shop shows what you can buy. |
 
 Why: 2.0 sells five coin packs, and the Founder pack gives twice the coins for
-the same price.
+the same price. At first the coin packs aren't on sale in the European Union, the
+United Kingdom, Norway, Iceland, Liechtenstein, Japan and South Korea, and the
+Founder pack isn't in the European Union, so the page says "not in every country"
+without a list that would have to change.
 
 **T2. Bonus coins** (new)
 
@@ -119,11 +122,12 @@ then S3's "only in one way" is true, and from that moment it isn't.
 
 **S3. "Can I buy coins with money?"** (the whole answer; it takes S1's place)
 
-| Live today                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 2.0, when packs are on                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Only in one way: the Founder pack, a one-time supporter pack in the iPhone app (and the Android app once it's out). It has 6,000 coins plus the Founder frame, aura and title, which nothing else gives, and each account can buy it once. Its price is shown in your store's currency ($9.99 in the US). Everything else (coins, skins, pets and items) is earned by playing, and against other players nothing you can buy gives an edge. The website and the browser game sell nothing. | Yes, in the iPhone and iPad app. There are five coin packs, which you can buy as often as you like, and the Founder pack, a one-time supporter pack with 12,000 coins plus the Founder frame, aura and title, which nothing else gives. Prices are shown in your store's currency. You can also earn coins by playing, and against other players nothing you can buy gives an edge. The website and the browser game sell nothing. |
+| Live today                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 2.0, when packs are on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Only in one way: the Founder pack, a one-time supporter pack in the iPhone app (and the Android app once it's out). It has 6,000 coins plus the Founder frame, aura and title, which nothing else gives, and each account can buy it once. Its price is shown in your store's currency ($9.99 in the US). Everything else (coins, skins, pets and items) is earned by playing, and against other players nothing you can buy gives an edge. The website and the browser game sell nothing. | Yes, in the iPhone and iPad app. There are five coin packs, which you can buy as often as you like, and the Founder pack, a one-time supporter pack with 12,000 coins plus the Founder frame, aura and title, which nothing else gives. Prices are shown in your store's currency. They aren't sold in every country yet: the Shop shows what you can buy. You can also earn coins by playing, and against other players nothing you can buy gives an edge. The website and the browser game sell nothing. |
 
-Why: the Founder pack is no longer the only thing for sale.
+Why: the Founder pack is no longer the only thing for sale, and the packs aren't
+sold everywhere (T1).
 
 **S4. "I bought coins and they aren't here"** (new question)
 
@@ -191,6 +195,8 @@ isn't built yet:** with a yes it has to be in the app before it goes to Apple.
   newer ones.
 - P2 and S3 say "iPhone and iPad app" where the words approved on December 25,
   2026 said "iPhone app", because the live pages name the iPad since then.
+- T1's and S3's sentence on countries is new too (January 1, 2027): the Terms
+  draft and its fingerprint get it once the owner has approved this page.
 - On 2.0's branch T1's and S1's 12,000 and all of S2 are in the pages already.
   The rest is not.
 - The legal name on the live pages is never written here.
