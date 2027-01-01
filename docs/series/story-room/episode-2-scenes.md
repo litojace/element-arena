@@ -896,3 +896,8 @@ What held in the first look:
 - **What we missed:** the shadow mend also shortened Cindrake's run (reach 6.8 to 3.9) and added a skip back. We had compared take with take, never with the approved scene. The difference is plain: 5.63–7.63 up to 23 % of the picture, 9.27–11.03 about 9 %, where the figure stands elsewhere.
 - **For the next take:** the approved `scene-04.mp4` beside it, every picture at the legs. Question 9 in script-rules.md, tool `tools/moved.py`.
 - **Scene 6 (`5d566365d`) checked the same way, beside the approved `scene-06.mp4`:** the yes stands. Everybody stands and moves as approved. What differs is what was asked: the flame and the throwing arm (8.63–9.17), the glow and the paler shadows of nut and box (9.87–11.43), the shadow on the box's foot (2.90–4.87), the eye and the box's shadow (14.00–14.33). The throw seen at every picture, 9.87–11.47 at 16 pictures, the rest by program.
+
+## Scene 6 sent back by the owner too; the yes is taken back (Dec 31, PT)
+
+- **Shot 35 (5.70–9.83):** Pyranda sits in profile, we look down on the floor, and both soles lie on one line. We had looked at that body at every picture of the throw and not asked where the far foot stands. Question 10 in script-rules.md.
+- **Same pose, same fault, seen at single pictures:** shot 39 (13.17–14.53), and scene 7 from 0 to about 4.5, where Pyranda sits with the box against the face. Less clear, the floor is flatter there: Voltkit in profile, scene 5 about 1.5.
