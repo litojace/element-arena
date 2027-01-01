@@ -8,7 +8,7 @@ from coil_town.power import NONE
 from coil_works.machines import transformer
 from coilworks import palette as P
 from coilworks import props
-from kinds import THING
+from kinds import LAMP, THING
 from kit import Shape
 from lantern_yard.lamps import glow
 
@@ -70,10 +70,13 @@ def rails():
 def posts():
     for i, (unit, row, tall, lamps) in enumerate(POSTS):
         k = tall * PANEL.away_at(row) / PANEL.focal / 1.5
-        away = put(props.signal_post(20 + i, lamps), unit, row, k)
+        away = put(props.signal_post(20 + i, (None, None), held=True), unit, row, k)
         x, y = PANEL.spot(unit, away)
         for z, colour in zip((1.39, 1.20), lamps):
             if colour:
+                s = Shape("signal-lens", i).use(P.lit(colour, 1.25))
+                s.ball((-0.04, -0.082, z), 0.061, (1, 0.35, 1), 3)
+                kit.stand(s.mesh(), (x, y, 0), k, index=LAMP)
                 glow((x - 0.04 * k, y - 0.3 * k, z * k), 3.0 * k * k, colour, 0.06 * k)
 
 

@@ -72,6 +72,7 @@ def transformer(seed):
         s.use(hue("#c8703f", second="#e39a62", rough=0.25, mottle=0.1, worn=0.2, vary=0))
         s.lathe([(0.03, 1.08)] + [p for j in range(4) for p in ((0.062, 1.105 + j * 0.056), (0.062, 1.125 + j * 0.056), (0.032, 1.145 + j * 0.056))] + [(0.001, 1.32)], 18, (x, -0.14, 0))
         s.use(P.copper()).tube([(x, -0.14, 1.30), (x + 0.03, -0.12, 1.40), (x + 0.12, -0.02, 1.50), (x + 0.24, 0.10, 1.56)], 0.016, 9)
+    s.tube([(-0.05, 0.10, 1.56), (0.50, 0.10, 1.56)], 0.022, 10)                # the bar that joins them
     s.use(P.plain("#f4efe0")).box((-0.25, -0.232, 0.80), (0.17, 0.012, 0.11), 0.005)
     s.use(P.plain("#8d8aa6"))
     for j in range(3):

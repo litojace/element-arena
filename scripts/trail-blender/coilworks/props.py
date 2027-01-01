@@ -201,8 +201,9 @@ def big_transformer(seed):
     return s.mesh()
 
 
-def signal_post(seed, lamps=(None, P.EAST)):
-    """`lamps`: the top one's color and the lower one's; None is dark."""
+def signal_post(seed, lamps=(None, P.EAST), held=False):
+    """`lamps`: the top one's color and the lower one's; None is dark.
+    `held`: with the straps that hold its ladder to the post."""
     s = Shape("signalPost", seed)
     s.use(P.iron()).tube([(-0.04, 0, -0.03), (-0.04, 0, 1.12)], 0.032, 12)
     s.box((-0.04, 0, 0.02), (0.16, 0.16, 0.06), 0.012)
@@ -214,6 +215,8 @@ def signal_post(seed, lamps=(None, P.EAST)):
         s.tube([(x, 0.03, -0.02), (x, 0.03, 1.02)], 0.009, 6)
     for i in range(11):
         s.tube([(0.06, 0.03, 0.07 + i * 0.09), (0.16, 0.03, 0.07 + i * 0.09)], 0.007, 5)
+    for z in (0.30, 0.64, 0.98) if held else ():
+        s.box((0.06, 0.03, z), (0.22, 0.014, 0.022), 0.003)
     return s.mesh()
 
 

@@ -78,7 +78,7 @@ def askew(mesh):
 
 
 def build(camera, look_only=False):
-    decking.lay((2 * LEFT, edge(FAR), NEAR, FAR + 0.3), end=edge)
+    decking.lay((2 * LEFT, edge(FAR), NEAR, FAR + 0.3), end=edge, rough=decking.DRY)
     s = Shape("south-stair", 17)
     deck(s)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
