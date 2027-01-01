@@ -32,6 +32,6 @@ Why here: the door has slammed, the flour had one way out. And a shout is loudes
 
 **A. 0:04, the lake at dusk, 2.2 s, before anybody comes.** The shore's lamps are already lit, all but the one nearest the ice. **It comes on**, slowly, as such a lamp does, and lights the snow round it and the first strip of ice. Far out in the fog stands the door, small and still; nobody has to notice it. Sound: dry wind, the lamp's hum, one tick from the lake. (Before: a row of lamps, one after another, in 1.4 s. Too quick.)
 
-**B. 2:27, the morning, 2.2 s, between the red flame's fade and Pyranda's waking.** The sun is already up, the lake white and still, the lone door about a third of the picture high. **A cap of snow slides off its top** and lands. Sound: one bird, then a soft "flup". No sleepers and no box: the 6 is met with Pyranda, in close. (Before: sun, mist and snow at once in 1.6 s. Three things.)
+**B. 2:27, the morning, 2.2 s, between the red flame's fade and Pyranda's waking.** The sun is already up, the lake white and still, the lone door about a third of the picture high. **A cap of snow slides off its top** and lands. Sound: light wind, then a soft "flup". No sleepers and no box: the 6 is met with Pyranda, in close. (Before: sun, mist and snow at once in 1.6 s. Three things.)
 
 The night wide at 1:43 stays as it is; it does the same work there.

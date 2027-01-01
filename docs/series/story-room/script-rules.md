@@ -453,3 +453,7 @@ Seconds not looked at closely are not checked. Before a yes there are none left.
 ## The voice of every new line (the owner, December 31)
 
 Warm and funny, never gruff, and no slang that dates. This holds for words on screen and captions too. Lines the owner has approved stay as they are. The game's own story is read by another session: we change none of its words.
+
+## Birds and insects (from episode 3 on)
+
+None in the background, at dawn or at night: the owner heard bird calls behind the story comics as noise that gives a headache. A call only where the story needs it, at most once a film. Morning is told by light, wind, drops and what the place does by itself (the composer's `music-library.md`, "Birds and insects"). Episodes 1 and 2 stay as they are.
