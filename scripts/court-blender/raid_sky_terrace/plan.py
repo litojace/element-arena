@@ -6,6 +6,9 @@ from cumulus import heaps
 # The columns: from one to the next across, how far a middle strays from its
 # place, and how far a big one pushes its neighbors' seams out.
 COLUMN, STRAY, PUSH = 132, 36, 26
+# The camp's stones have broken off this far from the floor's sides (px, from and
+# to), each at a slant of its own (radians at most).
+WORN, SLANT = (5, 20), 0.16
 # Beyond the floor they stand a little higher, where the camp is (px up: least, and
 # how much more), as far out as this; in front they go down in steps.
 # How much higher or lower a few of the floor's tops stand.

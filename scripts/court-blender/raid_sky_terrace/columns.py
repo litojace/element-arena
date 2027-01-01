@@ -76,12 +76,32 @@ def outline(i, j):
 
 
 def beyond(points):
-    """What of a column lies past the floor's edge: one piece for each side it is on."""
+    """What of a column lies past the floor's edge: one piece for each side it
+    is on. A column clear of the floor stays whole."""
     deep = 900 / SQUASH
-    back = cut(points, 0, 0, 0, 1)
-    front = cut(points, 0, deep, 0, -1)
-    between = cut(cut(points, 0, 0, 0, -1), 0, deep, 0, 1)
-    return dict(back=back, front=front, left=cut(between, 0, 0, 1, 0) if between else [], right=cut(between, 1600, 0, -1, 0) if between else [])
+    front, rest = cut(points, 0, deep, 0, -1), cut(points, 0, deep, 0, 1)
+    if not rest:
+        return dict(front=front)
+    if max(x for x, _ in rest) <= 0:
+        return dict(front=front, left=rest)
+    if min(x for x, _ in rest) >= 1600:
+        return dict(front=front, right=rest)
+    if max(y for _, y in rest) <= 0:
+        return dict(front=front, back=rest)
+    between = cut(rest, 0, 0, 0, -1)
+    return dict(front=front, back=cut(rest, 0, 0, 0, 1), left=cut(between, 0, 0, 1, 0) if between else [], right=cut(between, 1600, 0, -1, 0) if between else [])
+
+
+def worn_back(side, points, i, j):
+    """A stone at the floor's side, its edge broken off a little way out and at
+    a slant of its own: a cooled flow's edge is never ruled."""
+    way = 1 if side == "left" else -1
+    line, tilt = (0 if side == "left" else 1600), plan.SLANT * (2 * roll(i, j, 8) - 1)
+    if min(abs(x - line) for x, _ in points) > 1:
+        return points
+    middle_y = sum(y for _, y in points) / len(points)
+    back = plan.WORN[0] + (plan.WORN[1] - plan.WORN[0]) * roll(i, j, 7)
+    return cut(points, line - way * back, middle_y, way * np.cos(tilt), np.sin(tilt))
 
 
 def height(side, x, y, chance):
@@ -148,6 +168,10 @@ def stand():
                 if up is not None:
                     # Up where the camp is, earth and ash are trodden over their tops.
                     top = earth if up > 0 else rock
+                    if side in ("left", "right") and up > 0:
+                        # Low rock shows where the stone has broken off.
+                        column(shapes[tone], rock[tone], rock[tone], points, 0.0, plan.BELOW)
+                        points = worn_back(side, points, i, j)
                     column(shapes[tone], rock[tone], top[tone], points, float(up), plan.BELOW)
     for s in shapes:
         s.done()
