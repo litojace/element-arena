@@ -5,7 +5,6 @@
  * into the festival's kiosk.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
 import { DAWN_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
 /** The bench, up to the foot of the Wall. */
@@ -41,7 +40,6 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
     light: "dim",
   },
   "wish-wall-dawn": {
@@ -51,7 +49,6 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
   },
   "wish-wall-cleared": {
     layers: {
@@ -63,7 +60,6 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR_WITH_KIOSK,
-    shadows: HIGH_LEFT,
   },
   "wish-wall-daybreak": {
     layers: {
@@ -80,6 +76,5 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
   },
 } satisfies Record<string, Backdrop>;

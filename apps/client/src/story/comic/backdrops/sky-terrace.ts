@@ -5,7 +5,6 @@
  * and 16). The pier close by the eye is a prop, `sky-terrace-pier`.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
 import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
 const NIGHT = [{ picture: "sky-terrace-night-far" }, NIGHT_CLOUDS] as const;
@@ -38,7 +37,6 @@ export const SKY_TERRACE_BACKDROPS = {
     },
     ground: "painted",
     floor: TERRACE,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "sky-terrace-alight": {
@@ -53,14 +51,12 @@ export const SKY_TERRACE_BACKDROPS = {
     },
     ground: "painted",
     floor: TERRACE,
-    shadows: HIGH_LEFT,
     light: "dim",
   },
   "sky-terrace-edge": {
     layers: { far: NIGHT, mid: [{ picture: "sky-terrace-edge" }] },
     ground: "painted",
     floor: EDGE,
-    shadows: HIGH_LEFT,
     light: "dim",
   },
 } satisfies Record<string, Backdrop>;

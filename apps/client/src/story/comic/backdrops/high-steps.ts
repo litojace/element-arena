@@ -8,7 +8,6 @@
  * Echo Captain is a prop, `high-steps-bubble`.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
 import { DUSK_CLOUDS } from "./peaks-clouds";
 
 const SKY = [{ picture: "high-steps-far" }, DUSK_CLOUDS] as const;
@@ -67,14 +66,12 @@ export const HIGH_STEPS_BACKDROPS = {
     layers: { far: SKY, mid: [{ picture: "high-steps-ring" }] },
     ground: "painted",
     floor: RING,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "high-steps-ring-waxed": {
     layers: { far: SKY, mid: RING_WAXED },
     ground: "painted",
     floor: RING,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "high-steps-ring-warm": {
@@ -95,7 +92,6 @@ export const HIGH_STEPS_BACKDROPS = {
     },
     ground: "painted",
     floor: RING,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "climb-shut": {
@@ -108,7 +104,6 @@ export const HIGH_STEPS_BACKDROPS = {
     },
     ground: "painted",
     floor: CLIMB,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "climb-open": {
@@ -122,7 +117,6 @@ export const HIGH_STEPS_BACKDROPS = {
     },
     ground: "painted",
     floor: CLIMB,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "climb-running": {
@@ -135,14 +129,12 @@ export const HIGH_STEPS_BACKDROPS = {
     },
     ground: "painted",
     floor: CLIMB,
-    shadows: HIGH_LEFT,
     light: "late",
   },
   "high-steps-stair": {
     layers: { far: SKY, mid: [{ picture: "high-steps-stair" }] },
     ground: "painted",
     floor: STAIR,
-    shadows: HIGH_LEFT,
     light: "late",
   },
 } satisfies Record<string, Backdrop>;

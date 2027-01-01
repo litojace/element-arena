@@ -9,7 +9,6 @@
  * is at 57.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
-import { LOW_RIGHT } from "./ground-lights";
 
 const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
 
@@ -95,7 +94,6 @@ export const SWITCHYARD_BACKDROPS = {
     light: "late",
     // It stands in the picture, at 42 across: to the right of Superpup, the
     // only one whose shade isn't painted (chapter-7-yard.ts).
-    shadows: LOW_RIGHT,
   },
   /** Past the far gate: the Ring's great stair, dark, and the last lever. */
   "yard-gate": {

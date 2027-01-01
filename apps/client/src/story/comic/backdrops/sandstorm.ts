@@ -5,7 +5,6 @@
  * stands on or behind is a prop, `sandstorm-rock`.
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
 import { DUSK_CLOUDS } from "./peaks-clouds";
 
 /** The sand, up to the canyon's walls. */
@@ -30,7 +29,6 @@ export const SANDSTORM_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
     light: "late",
   },
 } satisfies Record<string, Backdrop>;
