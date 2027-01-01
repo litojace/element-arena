@@ -1,8 +1,8 @@
 /**
- * The pop a speech bubble comes in with (owner, 31 Dec: "Có tiếng bong bóng
- * nhưng rõ hơn xíu", then "Cần rõ hơn nữa" and, of three, "Chọn mức 3"):
- * heard over the place behind it, and out of the way of everything else the
- * page plays (docs/story-audio/direction.md).
+ * The sound a speech bubble pops in with: a tok on wood (owner, 1 Jan, of
+ * six: "Chọn số 2"), at the level they chose (31 Dec: "Chọn mức 3"). Heard
+ * over the place behind it, and out of the way of everything else the page
+ * plays (docs/story-audio/direction.md).
  */
 import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES, type ComicCue } from "./cues";
@@ -20,7 +20,8 @@ export const POP_EVERY_MS = 1000;
 /**
  * Sounds that are mostly heard some time after they start (from, until, ms):
  * a snore's breath out, the paper's rustle. A pop there would sit on a fifth
- * of the sound or more, so it waits for the next bubble.
+ * of the sound or more, so it waits for the next bubble. After a knock on
+ * the same wood it would be one knock more.
  */
 export const HEARD_LATE: Partial<
   Record<ComicCue, readonly [from: number, until: number]>
@@ -28,6 +29,7 @@ export const HEARD_LATE: Partial<
   creak: [900, 1400],
   flutter: [400, 700],
   greatSnore: [2000, 2800],
+  knockLeaves: [400, 900],
   paper: [400, 600],
   shellScrape: [400, 700],
   snore: [1200, 1890],

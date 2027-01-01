@@ -26,6 +26,7 @@ import {
   type RaidSituation,
 } from "./raid.js";
 import { RingSpacer } from "./snoozaku-ring-gaps.js";
+import { standsInRing } from "../../../packages/shared/src/raid-safe-place.js";
 const S = SOMNARA;
 /** Attacks Somnara keeps casting while a dream runs (chapter 1 / later). */
 const DREAM_SAFE_FIRST = new Set<RaidAttack>([
@@ -744,7 +745,7 @@ export class SomnaraArena extends RaidArena {
       const q = quietZoneAt(r.quietZone, this.time);
       this.hitBy = "whale-song";
       for (const p of this.heroes())
-        if (p.hp > 0 && Math.hypot(p.x - q.x, p.y - q.y) > r.quietZone.radius) {
+        if (p.hp > 0 && !standsInRing(p, q, r.quietZone.radius)) {
           this.damage(p, (S.song.damage / S.song.seconds) * dt, boss.id);
         }
       this.hitBy = undefined;

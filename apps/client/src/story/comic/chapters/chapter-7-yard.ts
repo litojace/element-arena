@@ -186,7 +186,10 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "magnet-yard-evening",
           width: 1,
           ms: 6800,
-          cues: [{ at: 900, cue: "sparkThrow" }],
+          cues: [
+            { at: 900, cue: "sparkThrow" },
+            { at: 1900, cue: "sparkCatch" },
+          ],
           props: [
             { picture: "fizz-shade", spot: { x: 51.4, bottom: 0, height: 18 } },
             {

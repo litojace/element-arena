@@ -69,7 +69,10 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         backdrop: "shallows-road",
         width: 1,
         ms: 5400,
-        cues: [{ at: 1450, cue: "iceCrack" }],
+        cues: [
+          { at: 1450, cue: "iceCrack" },
+          { at: SLIDE.at, cue: "iceSlide" },
+        ],
         camera: {
           // (The idol's keep stays under the narrator's words; and nobody
           // is cut while they stand at the near end.)
