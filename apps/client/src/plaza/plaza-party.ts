@@ -29,9 +29,14 @@ export function plazaParty(o: {
   let bar: PartyBar | undefined,
     view: PartyBarView = { size: 0, listed: false, faces: [] };
   const invite = () => document.getElementById("plaza-party-invite");
+  /** Marks the page while the bar stands in the HUD: what is said over the
+   * open keys leaves it room (plaza/plaza.css, #toast). */
+  const marked = (on: boolean) =>
+    document.body.classList.toggle("plaza-with-party", on);
   const draw = () => {
     bar?.update(view);
     invite()?.toggleAttribute("hidden", partyBarShows(view));
+    marked(!!bar && partyBarShows(view));
   };
   const onClick = (e: Event) => {
     const action = (e.target as Element).closest<HTMLElement>(
@@ -70,6 +75,7 @@ export function plazaParty(o: {
     close() {
       bar?.destroy();
       bar = undefined;
+      marked(false);
       removeEventListener("keydown", onKey, true);
       o.socket.off("plaza-moved", onMoved);
       for (const part of parts()) part.remove();
