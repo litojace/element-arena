@@ -13,7 +13,9 @@ import { AccountError, type AccountProvider } from "../accounts.js";
 import type { ChatHub } from "../chat.js";
 import type { PortraitChoice } from "../fighter-appearance.js";
 import type { PlayOfDayFeed } from "../play-of-day.js";
+import type { Parties } from "../party.js";
 import type { PlazaWorld } from "../plaza.js";
+import type { PlazaSeats } from "../plaza-seats.js";
 import { catchRecord } from "../plaza-catch.js";
 import type { PlazaAppearance } from "../plaza-appearance.js";
 import { registerPlazaNotesHandlers, type PlazaNotes } from "./plaza-notes.js";
@@ -41,6 +43,8 @@ export interface PlazaContext {
   playOfDay: PlayOfDayFeed;
   portraitChoice: PortraitChoice;
   chat: ChatHub;
+  parties: Parties;
+  seats: PlazaSeats;
   accounts: AccountProvider;
   notes: PlazaNotes;
 }
@@ -63,18 +67,23 @@ export function registerPlazaHandlers(
     playOfDay,
     portraitChoice,
     chat,
+    parties,
+    seats,
     accounts,
     notes,
   }: PlazaContext,
 ) {
   registerPlazaNotesHandlers(socket, {
     allowed,
+    allowedStream,
     requirePlayer,
     account,
     reply,
     fail,
-    toPlaza,
+    send: (key, event, data) => io.sockets.sockets.get(key)?.emit(event, data),
     plaza,
+    parties,
+    chat,
     notes,
   });
   // ───────────── Plaza (hub redesign phase 3) ─────────────
@@ -101,6 +110,7 @@ export function registerPlazaHandlers(
       Date.now(),
       (data as { ball?: unknown }).ball,
       (data as { fish?: unknown }).fish,
+      seats.seatFor(me.id),
     );
     reply(cb, { ok: true, plaza: visitor.plaza, me: visitor.profile.id });
     const orbs = plaza.orbsFor(socket.id);

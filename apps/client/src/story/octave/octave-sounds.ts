@@ -20,29 +20,28 @@ import type { SoundId } from "../../sounds/sound-files";
 import { comicCall } from "../comic/comic-sounds";
 import { COMIC_CUES, type ComicCue } from "../comic/cues";
 import type { CueTuning } from "../comic/cues/cue";
-import { KEEPER_NOTES } from "../comic/cues/notes";
 import type { FloorAudio } from "../floor/floor-drawing";
 import { MOVE_SOUNDS } from "./move-sounds";
 
-/** Each note: the Keeper's (semitones over DO), the loop it is held on, and how flat Fawnfare hums it (semitones). */
-const NOTES: readonly { above: number; held: ComicCue; flat: number }[] = [
-  { above: KEEPER_NOTES.do, held: "heldDo", flat: 0.8 },
-  { above: KEEPER_NOTES.re, held: "heldRe", flat: 0.66 },
-  { above: KEEPER_NOTES.mi, held: "heldMi", flat: 0.52 },
-  { above: KEEPER_NOTES.fa, held: "heldFa", flat: 0.4 },
-  { above: KEEPER_NOTES.sol, held: "heldSol", flat: 0.28 },
-  { above: KEEPER_NOTES.la, held: "heldLa", flat: 0.17 },
-  { above: KEEPER_NOTES.ti, held: "heldTi", flat: 0.08 },
+/** Each note: the Keeper's, given back, the loop it is held on, and Fawnfare trying it, flat (scripts/sounds/voices/fawnfare.py has by how much). */
+const NOTES: readonly { rings: ComicCue; held: ComicCue; tries: ComicCue }[] = [
+  { rings: "givesDo", held: "heldDo", tries: "fawnTriesDo" },
+  { rings: "givesRe", held: "heldRe", tries: "fawnTriesRe" },
+  { rings: "givesMi", held: "heldMi", tries: "fawnTriesMi" },
+  { rings: "givesFa", held: "heldFa", tries: "fawnTriesFa" },
+  { rings: "givesSol", held: "heldSol", tries: "fawnTriesSol" },
+  { rings: "givesLa", held: "heldLa", tries: "fawnTriesLa" },
+  { rings: "givesTi", held: "heldTi", tries: "fawnTriesTi" },
 ];
 /** Every recording it can play. */
 export const OCTAVE_SOUNDS: readonly SoundId[] = [
   ...new Set(
     [
-      ...NOTES.map(({ held }) => held),
+      ...NOTES.flatMap(({ rings, held, tries }) => [rings, held, tries]),
       ...Object.values(MOVE_SOUNDS).flatMap((moves) =>
         moves.map(({ cue }) => cue),
       ),
-      ...(["fawnHum", "keeperNote", "sour"] satisfies ComicCue[]),
+      "sour" as const,
     ].map((cue) => COMIC_CUES[cue].recording),
   ),
 ];
@@ -79,15 +78,9 @@ export class OctaveSounds {
     if (step === "do") this.goAt = since - OCTAVE.see;
     if (step !== "hang") this.moves(octave, time);
     if (step === "see" && time - since >= HUM_AFTER)
-      this.once(`hum-${since}`, () =>
-        this.cue("fawnHum", {
-          semitones: NOTES[note].above - NOTES[note].flat,
-        }),
-      );
+      this.once(`hum-${since}`, () => this.cue(NOTES[note].tries));
     if (step === "ring")
-      this.once(`ring-${since}`, () =>
-        this.cue("keeperNote", { semitones: NOTES[note].above }),
-      );
+      this.once(`ring-${since}`, () => this.cue(NOTES[note].rings));
     if (step === "sour") this.once(`sour-${since}`, () => this.cue("sour"));
     for (let i = 0; i < heldNow; i++) this.held[i] ??= this.hold(i);
     if (step === "sour" && time - since < OCTAVE.sour - BOW.up)

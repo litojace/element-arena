@@ -6,7 +6,7 @@
 import type { Snapshot } from "@arena/shared";
 import { groundCanvas, groundPicture, type PictureSize } from "./ground";
 
-/** Which court, at what size (stage-plan.ts groundName). */
+/** Which court, at what size (ground.ts groundKey). */
 export interface GroundOrder {
   name: string;
   size: PictureSize;
@@ -17,18 +17,32 @@ interface Lent {
   /** Resolves once it is whole; false when it never will be. */
   painted: Promise<boolean>;
 }
+/** A court's picture on its way. */
+export interface Painting {
+  canvas: HTMLCanvasElement;
+  /** Whether it got whole: false once it was taken back. */
+  painted: Promise<boolean>;
+}
 let lent: Lent | undefined;
 
 const keyOf = ({ name, size }: GroundOrder) => JSON.stringify([name, size]);
 
-export function lendGround(
-  order: GroundOrder,
-  canvas: HTMLCanvasElement,
-  painted: Promise<boolean>,
-) {
-  lent = { key: keyOf(order), canvas, painted };
+/** Paints the court of `s`, and lends it until it is taken back. */
+export function paintToLend(order: GroundOrder, s: Snapshot): Painting {
+  const { canvas, steps } = groundPicture(s, order.size);
+  // (Begun a moment later: it is lent before its first part is painted.)
+  const painted = Promise.resolve().then(async () => {
+    for (const step of steps) {
+      if (lent?.canvas !== canvas) return false;
+      await step();
+    }
+    return lent?.canvas === canvas;
+  });
+  lent = { key: keyOf(order), canvas, painted: painted.catch(() => false) };
+  return { canvas, painted };
 }
-/** The page that lent `canvas` closes: its memory can go. */
+/** The page that lent `canvas` closes: the rest of it is never painted, and
+ *  its memory can go. */
 export function takeGroundBack(canvas: HTMLCanvasElement) {
   if (lent?.canvas === canvas) lent = undefined;
 }

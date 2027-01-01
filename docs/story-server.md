@@ -327,8 +327,8 @@ export const nobodyLeaves = (seats: KeeperSeats) =>
 - `ctx.eased` is true after three lost goes (`easesAfter`, or `"never"`):
   play the easier numbers. `seats.encore` is the Encore: play the harder.
 - A Keeper's own measured numbers sit beside its phase: `health` (trail and
-  Encore) and `encoreDamage`, which makes every hit of the boss in the Encore
-  take that much more, the phase's own hits included.
+  Encore) and `damage` (the same two), which makes every hit of the boss take
+  that much more, the phase's own hits included.
 - Measure an Encore, a Keeper's or any stage's, with
   `scripts/balance/story-stages.ts human 72 <stage> encore`: the human-like
   bot should win 55–70%, in 6 minutes at most, and no single hit, counted

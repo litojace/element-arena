@@ -414,4 +414,7 @@ export const CRAGMUFF: StoryKeeper = {
   phase: ({ playerId, allies }) => holdTheMountain(playerId, allies),
   cues: ({ playerId, allies }) => cragmuffCues(playerId, allies),
   hint: ({ playerId, allies }) => cragmuffAllies(playerId, allies),
+  // A newcomer's first Keeper: softer hits on the trail, so that about nine
+  // in ten tries of an Easy bot win (docs/story-chapter-1.md, "Balance").
+  damage: { trail: 0.75, encore: 1 },
 };

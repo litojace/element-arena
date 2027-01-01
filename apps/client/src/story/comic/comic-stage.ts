@@ -48,6 +48,7 @@ import {
   toldFaces,
   opensAt,
 } from "./comic-timing";
+import { actsAtRest, actsCalm } from "./acting/acts";
 import { settleTouch, striking } from "./comic-touch";
 import { closestIn } from "./painted-size";
 import { ComicDropped, Pace } from "./pace";
@@ -139,6 +140,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     crestBent: a.crest?.bent,
     nod: a.nod,
     arms: armsAtRest(a),
+    acts: actsAtRest(a.acts),
     bears: !!a.bears,
     glasses: a.glasses,
     stars: a.stars,
@@ -397,7 +399,7 @@ export class ComicStage {
     const shot = node.querySelector<HTMLElement>(".sc-shot");
     if (!shot) return false;
     const shades = panel.actors.map((_, i) =>
-      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
+      shot.querySelector<HTMLCanvasElement>(`.sc-shade[data-actor="${i}"]`),
     );
     // Who stands in the scenery keeps its still (ComicActor.layer).
     const cast = panel.actors.flatMap((actor, i) => {
@@ -405,10 +407,7 @@ export class ComicStage {
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
       if (!painted) return [];
-      const shade = shades[i] ?? undefined;
-      const thrown =
-        shade?.querySelector<HTMLElement>(".sc-thrown") ?? undefined;
-      return [{ actor, order, painted, shade, thrown }];
+      return [{ actor, order, painted, shade: shades[i] ?? undefined }];
     });
     node.classList.remove("is-live", "is-resting");
     const { from, to } = cameraOf(panel);
@@ -420,22 +419,32 @@ export class ComicStage {
       {
         ...how,
         lanterns: BACKDROPS[panel.backdrop].light === "lanterns",
-        rest: this.restOf(panel, node),
+        rest: this.restOf(panel, node, cast),
       },
     );
     return true;
   }
 
   /**
-   * When the cast of `panel`, in `node`, comes to rest on its stills: it has
-   * played out and only breathes, and the pages still to be made want the
-   * room. (Breathing in fewer frames looked like lag.)
+   * When the `cast` of `panel`, in `node`, comes to rest on its stills: it
+   * has played out and only breathes, each as its still has it, and the pages
+   * still to be made want the room. (Breathing in fewer frames looked like lag.)
    */
-  private restOf(panel: ComicPanel, node: HTMLElement) {
+  private restOf(
+    panel: ComicPanel,
+    node: HTMLElement,
+    cast: readonly { actor: ComicActor; order: PoseOrder }[],
+  ) {
     const ends = motionEnds(panel);
     return {
       due: (ms: number) =>
-        ms > ends && !this.pages.whole && this.pace.wantsRoom,
+        ms > ends &&
+        !this.pages.whole &&
+        this.pace.wantsRoom &&
+        cast.every(
+          ({ actor, order: { who } }) =>
+            isGuest(who) || actsCalm(actor.acts, who, ms),
+        ),
       begins: () => {
         node.classList.remove("is-live");
         node.classList.add("is-resting");

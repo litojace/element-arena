@@ -142,17 +142,12 @@ import {
   plazaRigsWait,
   poseOffGround,
   rigEmote,
+  rigGait,
 } from "./plaza-rig";
-import {
-  EMOTE_MOVES,
-  PAIR_STEP,
-  emotePose,
-  restPose,
-} from "./plaza-emote-moves";
+import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { standsTurned } from "./plaza-arms";
 import { pairMeet } from "./plaza-clap";
 import { artSide, oneWayViews } from "./plaza-one-way";
-import { gaitPose } from "./plaza-gait";
 import { riseOf, stepsOf, walkedFor } from "./plaza-steps";
 import type { Stride } from "../animation/walk";
 import { fitPlazaToScreen } from "./plaza-screen-size";
@@ -210,7 +205,6 @@ import { sceneLines, setPerfSource } from "../perf-hud";
 import { StayPace } from "../perf/stay-pace";
 import { depthSort, slices, spot } from "./plaza-depth";
 import {
-  PET_MEET,
   PET_RIG_MAX,
   PET_STEP_MAX,
   PET_TAG_SECONDS,
@@ -4441,19 +4435,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       // (Yours first: others' parts wait their turn.)
       rig = plazaRig(b.character, b.skin, view, b === P);
     if (!rig.ready) return null;
-    b.gaitPose = gaitPose(
+    b.gaitPose = rigGait(
+      rig,
       {
         time,
         phase: b.breathPh as number,
         stride,
         face: b.face,
         ground: b.wGround as number,
-        view,
-        id: rig.id,
         calm: reduced,
-        prop: rig.prop,
       },
-      b.gaitPose ?? restPose(),
+      b.gaitPose,
     );
     if (b === P && view === "down") fishing.poseHands(rig, b.gaitPose, b.skin);
     return { rig, pose: b.gaitPose };
@@ -6035,14 +6027,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       // Your pet says hello to a pet it meets: both turn to each other
       // with a heart (once in a while each).
       const mine = P.pet;
-      if (mine?.ready && !mine.busy && mine.greetCd <= 0)
-        for (const b of others.values()) {
-          const o = b.pet;
-          if (!o?.ready || o.busy || o.greetCd > 0) continue;
-          if (Math.hypot(o.x - mine.x, o.y - mine.y) > PET_MEET.reach) continue;
-          mine.play("love", undefined, o.x);
-          o.play("love", undefined, mine.x);
-          mine.greetCd = o.greetCd = PET_MEET.every;
+      if (mine?.sociable)
+        for (const { pet: o } of others.values()) {
+          if (!o || !mine.greet(o)) continue;
           burst(
             (mine.x + o.x) / 2,
             (mine.y + o.y) / 2,
@@ -6333,6 +6320,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       cancelAnimationFrame(raf);
       hint.pause();
+      notes.rest();
       mapWalk.stopped();
       joyReset();
       keys.clear();
@@ -6712,16 +6700,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         const strideAt = walkedFor(character, view, face, walk * PLAZA.speed);
         times.forEach((time, i) => {
           const stride = strideAt(time);
-          const pose = gaitPose({
+          const pose = rigGait(rig, {
             time,
             phase: 0,
             stride,
             face,
             ground: 1,
-            view,
-            id: rig.id,
             calm,
-            prop: rig.prop,
           });
           // The walk's bob, as bodyPose gives it.
           const bob = stride

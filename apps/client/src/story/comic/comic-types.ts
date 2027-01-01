@@ -13,6 +13,7 @@ import type { AnimationState } from "../../animation/controller";
 import type { Gaze } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
+import type { Act } from "./acting/acts";
 import type { ComicBackdrop } from "./backdrops";
 import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
@@ -291,6 +292,13 @@ export interface ComicActor {
   /** It rises and sinks slowly, as PropPlace.afloat does: who sits on a floating thing. */
   afloat?: boolean;
   /**
+   * What it does with its body as it talks or listens, each a gesture by name
+   * (acting/gestures.ts) from `at` ms on: arms, head, ears, tail and face in
+   * its own character. It stands still for it. The still and Reduce motion
+   * show the last that goes on. Champions, in any skin.
+   */
+  acts?: readonly Act[];
+  /**
    * What grows on its head leans `lean` radians (over 0: to the viewer's
    * right), and tugs further that way at each of `tugs` ms (Pangrove's
    * sprout, pointing). Champions only. `bent`: over double, pointing
@@ -334,14 +342,13 @@ export interface ComicActor {
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
   /**
-   * A lamp behind it, `lamp` percent across the panel: the figure throws its
-   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * A lamp behind it, `lamp` percent across the panel, on a page that is about
+   * a shadow (Inkpurr's: only the real one has one): besides the soft one at
+   * its feet, its own shape lies along the ground, away from the lamp
+   * (cast-shadow.ts). So for everybody in that lamp's light, and only for one
    * that stays where it stands.
    */
   lamp?: number;
-  /** With a `lamp`: the story is about its shadow, so it is long, dark and
-   *  sharp enough to read (Inkpurr's: only the real one has one). */
-  clearShadow?: true;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.

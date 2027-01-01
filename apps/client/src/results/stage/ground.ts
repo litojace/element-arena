@@ -39,7 +39,7 @@ import {
   MODELED_ZONES,
   paintModeledFloor,
   paintModeledSky,
-  spirePaintedFrom,
+  spireStageFrom,
   type ModeledZone,
 } from "../../courts/modeled-spire";
 import { viewportSize } from "../../viewport-size";
@@ -151,7 +151,7 @@ const CLOUDS_AT = -110,
   RAISED_MOST = 880;
 function spire(zone: number, floor: number): Ground {
   const modeled = MODELED_ZONES[zone];
-  if (modeled) return modeledSpire(zone, modeled);
+  if (modeled) return modeledSpire(modeled);
   const theme = spireZoneTheme(zone),
     { x, y, w, h } = SPIRE_SKY,
     raised = Math.min(RAISED_MOST, spireCloudTop(theme, floor) - CLOUDS_AT);
@@ -207,8 +207,8 @@ function spire(zone: number, floor: number): Ground {
 
 /** A zone modeled in Blender: its pictures are loaded here behind the loading
  * screen and let go with the last layer, as a modeled court's are. */
-function modeledSpire(id: number, zone: ModeledZone): Ground {
-  const from = spirePaintedFrom({ zone: id, kind: "wave" }, "results Spire")!;
+function modeledSpire(zone: ModeledZone): Ground {
+  const from = spireStageFrom(zone, "results");
   const loaded = (paint: Paint) => from.whenHere().then(() => paint);
   const { x, y, w, h } = MODELED_SPIRE_RECT;
   return {
@@ -302,6 +302,19 @@ function drawLayer(c: Ctx, layer: Layer, paint: Paint) {
   c.drawImage(canvas, x, y, canvas.width / at.a, canvas.height / at.d);
   // Its memory goes back now, not when it is collected.
   canvas.width = canvas.height = 0;
+}
+
+/**
+ * Which ground that is, by name: another is made only when it changes. A
+ * modeled zone has one for its whole climb, and its pictures never load twice.
+ */
+export function groundKey(s: Pick<Snapshot, "arena" | "raid">) {
+  const climb = s.raid?.spire;
+  if (!climb) return s.raid ? `raid ${s.raid.boss}` : `court ${s.arena ?? ""}`;
+  const { zone, floor, kind } = climb;
+  return zone && kind !== "boss" && MODELED_ZONES[zone]
+    ? `spire ${zone}`
+    : `spire ${zone ?? ""} ${floor} ${kind}`;
 }
 
 /** The ground's canvas, nothing on it yet. */

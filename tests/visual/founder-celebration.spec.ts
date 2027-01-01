@@ -3,6 +3,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { fakeStore, founderServer } from "./founder-fakes";
 import { openLobby, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { buttonProblems, goldRoom } from "./reward-pack-measure";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -278,49 +279,6 @@ async function showsThrough(page: Page, pack: Locator) {
   );
 }
 
-/** Buttons one size, 44 px tall, labels on one line (rule 5). */
-async function buttonProblems(buttons: Locator[]) {
-  const out: string[] = [];
-  const boxes = await Promise.all(buttons.map((b) => b.boundingBox()));
-  for (const [i, b] of boxes.entries()) {
-    if (!b) continue;
-    if (b.height < 44) out.push(`button ${i} ${b.height.toFixed(1)} px tall`);
-    if (Math.abs(b.height - boxes[0]!.height) > 1)
-      out.push(`button ${i} not as tall as its neighbour`);
-    if (Math.abs(b.width - boxes[0]!.width) > 1)
-      out.push(`button ${i} not as wide as its neighbour`);
-  }
-  for (const btn of buttons) {
-    // Lines of its words: the distinct tops of its text's line boxes.
-    const lines = await btn.evaluate((e) => {
-      const tops: number[] = [];
-      const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-        if (!n.textContent?.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(n);
-        for (const r of range.getClientRects())
-          if (!tops.some((top) => Math.abs(top - r.top) < 4)) tops.push(r.top);
-      }
-      return tops.length;
-    });
-    if (lines !== 1) out.push(`"${await btn.innerText()}" on ${lines} lines`);
-  }
-  return out;
-}
-
-/** At least 1.1 em of gold each side of the label (CLAUDE.md, rule 5). */
-function goldRoom(button: Locator) {
-  return button.evaluate((e) => {
-    const span = e.querySelector("span")!.getBoundingClientRect();
-    const icon = e.querySelector("svg")?.getBoundingClientRect();
-    const outer = e.getBoundingClientRect();
-    const em = parseFloat(getComputedStyle(e).fontSize);
-    const left = (icon ? icon.left : span.left) - outer.left;
-    return { left: left / em, right: (outer.right - span.right) / em };
-  });
-}
-
 const RUNS: [Locale, Size][] = [
   ["en", SIZES[1]],
   ["en", SIZES[2]],
@@ -350,7 +308,9 @@ for (const [lang, size] of RUNS)
       await expect(cards).toHaveCount(4);
       await expect(pack.locator(".reveal-card.is-flipped")).toHaveCount(4);
       await expect(cards.nth(0)).toHaveAttribute("data-slot", "coins");
-      await expect(cards.nth(0).locator(".reveal-name")).toContainText("6,000");
+      await expect(cards.nth(0).locator(".reveal-name")).toContainText(
+        "12,000",
+      );
       for (const [i, slot] of ["frame", "aura", "title"].entries())
         await expect(cards.nth(i + 1)).toHaveAttribute("data-slot", slot);
       // The stagger has played (the last card waits 0.45 s, then 0.7 s).

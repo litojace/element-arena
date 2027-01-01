@@ -931,7 +931,7 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-button {
   /* Gold: what to press (owner, 5 Dec: PLAY gold with black words, a pair
-     with the party's ink ticket beside it, lobby-party-bar.css). An ink
+     with the party's ink ticket beside it, party-bar.css). An ink
      edge and an ink drop, so it stands off a light den's wood. The Lobby's
      own rule sets PLAY's colour and font with !important. */
   background: var(--gold);

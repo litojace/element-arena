@@ -5,7 +5,8 @@ import { rewardCard, wearableSlot, type RevealItem } from "../reward-reveal";
 import { esc } from "../ui/components";
 
 /**
- * A pack handed over at once (the Founder pack: iap/founder-celebration.ts):
+ * A pack handed over at once (the Founder pack: iap/founder-celebration.ts;
+ * the coins it gained since: iap/founder-gift.ts):
  * the reward reveal's cards (reward-reveal.ts, the same look and motion),
  * all of them in a row, turning over one after another, under a heading and
  * a line. Equip all puts every wearable piece on in one tap; Later closes.
@@ -21,6 +22,10 @@ export interface RewardPack {
   host?: HTMLElement;
 }
 
+/** Coins alone: spent, not worn, and no rarity. */
+const coinsOnly = (pack: RewardPack) =>
+  pack.items.every((i) => i.slot === "coins");
+
 /** The pack's markup: heading, line, cards, buttons and the hint. */
 function packMarkup(pack: RewardPack, wearable: boolean) {
   const cards = pack.items
@@ -33,10 +38,13 @@ function packMarkup(pack: RewardPack, wearable: boolean) {
     ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", esc(t("results.pack.equipAll")))}</button>`
     : "";
   const later = `<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${esc(t(wearable ? "results.reveal.later" : "results.reveal.awesome"))}</button>`;
-  const hint = wearable
+  const words = wearable
     ? t("results.pack.hint")
     : t("results.reveal.hint.wardrobe");
-  return `<div class="reveal-stage reveal-pack"><h2 class="reveal-heading">${esc(pack.heading)}</h2><p class="reveal-line">${esc(pack.line)}</p><div class="reveal-row">${cards}</div><div class="reveal-actions">${wear}${later}</div><p class="reveal-hint" role="status">${esc(hint)}</p></div>`;
+  const hint = coinsOnly(pack)
+    ? ""
+    : `<p class="reveal-hint" role="status">${esc(words)}</p>`;
+  return `<div class="reveal-stage reveal-pack"><h2 class="reveal-heading">${esc(pack.heading)}</h2><p class="reveal-line">${esc(pack.line)}</p><div class="reveal-row" style="--cards:${pack.items.length}">${cards}</div><div class="reveal-actions">${wear}${later}</div>${hint}</div>`;
 }
 
 export function showRewardPack(pack: RewardPack) {
@@ -44,7 +52,7 @@ export function showRewardPack(pack: RewardPack) {
   document.getElementById("reward-reveal")?.remove();
   const root = document.createElement("div");
   root.id = "reward-reveal";
-  root.className = "is-pack";
+  root.className = coinsOnly(pack) ? "is-pack is-coins" : "is-pack";
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-modal", "true");
   root.setAttribute("aria-label", pack.heading);

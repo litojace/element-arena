@@ -109,16 +109,6 @@ export const CHAPTER_1_CUES = {
       ],
     },
   },
-  // "Pebbles trickling."
-  pebbles: {
-    recording: "story-pebbles",
-    recipe: {
-      gain: fromDb(3.5),
-      layers: [0, 0.18, 0.44, 0.72, 1.02, 1.4].map((at, i) =>
-        grit(2800, 1700, 0.06, 0.18 - i * 0.02, { at, attack: 0.003 }),
-      ),
-    },
-  },
   // "Bonk": stone on stone.
   bonk: {
     recording: "story-bonk",

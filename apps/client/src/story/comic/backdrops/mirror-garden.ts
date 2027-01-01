@@ -7,7 +7,7 @@
  * mirror and the rainbow it throws come in as the panel plays.
  */
 import { GARDEN_BOXES } from "../scenery/mirror-garden-places";
-import type { Backdrop, Floor, GroundLight, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 
 const FAR: ScenePiece[] = [{ picture: "mirror-garden-far" }];
 
@@ -21,18 +21,10 @@ const WALK: Floor = {
   ],
 };
 
-/** A high sun ahead of us, off to the right. */
-const SHADOWS: GroundLight = {
-  from: { x: 4600, up: 44 },
-  reach: 0.5,
-  dark: 0.5,
-};
-
 export const MIRROR_GARDEN_BACKDROPS = {
   "mirror-garden": {
     layers: { far: FAR, mid: [{ picture: "mirror-garden" }] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: WALK,
   },
   /** The mirror turns, and its rainbow lies on the hedge. */
@@ -50,7 +42,6 @@ export const MIRROR_GARDEN_BACKDROPS = {
       ],
     },
     ground: "painted",
-    shadows: SHADOWS,
     floor: WALK,
   },
   "mirror-garden-soft": {
@@ -59,7 +50,6 @@ export const MIRROR_GARDEN_BACKDROPS = {
       mid: [{ picture: "mirror-garden-soft" }],
     },
     ground: "painted",
-    shadows: SHADOWS,
   },
   /**
    * The lily pond from above; whoever lies at its middle floats: the
@@ -76,14 +66,12 @@ export const MIRROR_GARDEN_BACKDROPS = {
   "mirror-garden-bank": {
     layers: { far: FAR, mid: [{ picture: "mirror-garden-bank" }] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: { eye: 44, wall: 14 },
   },
   /** The garden's gate, and the wall of light behind it. */
   "mirror-garden-gate": {
     layers: { far: FAR, mid: [{ picture: "mirror-garden-gate" }] },
     ground: "painted",
-    shadows: { ...SHADOWS, from: { x: 2284, up: 24 } },
     floor: {
       eye: 44,
       wall: 24,

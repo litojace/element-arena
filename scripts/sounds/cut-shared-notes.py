@@ -1,5 +1,5 @@
-"""Cut the two sounds every story chapter plays at a pitch of its own, from
-CC0 files: the small hidden hum (mm~) and a Keeper's clean note (DO~ to TI~).
+"""Cut the sound every story chapter plays at a pitch of its own: a Keeper's
+clean note (DO~ to TI~).
 
 Sources, authors and licences: apps/client/src/sounds/CREDITS.md. Download
 those files (unchanged) into one folder, unpack each archive there into
@@ -11,15 +11,11 @@ import sys
 
 import librosa
 import numpy as np
-from sound_cut import Cutter, fade, mix, speed, straighten, tuned
+from sound_cut import Cutter, fade, mix, straighten, tuned
 from struck_bar import C5, struck
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
-
-# mm~: a short hum that lifts a little and comes back, by the voice of the
-# Vale's Hum, run 2.2 times as fast so it is somebody very small.
-save("story-mm", fade(speed(load("ghostly_humming.ogg", 1.1, 2.9), 2.2), 0.05, 0.22))
 
 # A Keeper's note, at DO (C5; the cue's semitones raise it): a struck bar,
 # and the same voice holding the note an octave under it, in tune at last

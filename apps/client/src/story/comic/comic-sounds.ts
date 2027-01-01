@@ -16,7 +16,7 @@ import type { SoundCall } from "../../battle-sounds";
 import type { BedPlayer } from "../../sounds/sound-beds";
 import type { SoundId } from "../../sounds/sound-files";
 import { COMIC_CUES, type ComicCue } from "./cues";
-import type { CueTuning } from "./cues/cue";
+import { DIES_AWAY, type CueTuning } from "./cues/cue";
 
 /**
  * What a comic plays through: the game's AudioManager (audio.ts).
@@ -40,7 +40,7 @@ export interface ComicAudio {
 export function comicCall(
   cue: ComicCue,
   volume = 1,
-  { semitones = 0, cutAfter, fadeOut }: CueTuning = {},
+  { semitones = 0, cutAfter, fadeOut = DIES_AWAY }: CueTuning = {},
 ): SoundCall {
   const spec = COMIC_CUES[cue];
   return {
@@ -52,7 +52,9 @@ export function comicCall(
     priority: 2,
     vary: spec.vary ?? false,
     pitch: 2 ** (semitones / 12),
-    ...(cutAfter !== undefined && { cut: cutAfter / 1000 }),
-    ...(fadeOut !== undefined && { cutFade: fadeOut / 1000 }),
+    ...(cutAfter !== undefined && {
+      cut: cutAfter / 1000,
+      cutFade: fadeOut / 1000,
+    }),
   };
 }
