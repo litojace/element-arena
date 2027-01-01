@@ -69,6 +69,12 @@ export const IN_PAWS: NonNullable<Redesign["armSeat"]> = {
  * in profile shows its back, and the thing behind it stands out above.
  */
 const LIES = { down: { inward: 4, up: 6 }, left: { inward: 1, up: 13 } };
+/** Both, for the rigs, which keep what has an up upright on that palm
+ *  (animation/hugged-pose.ts). */
+export const HUG = {
+  down: { seat: IN_PAWS.down!, lies: LIES.down },
+  left: { seat: IN_PAWS.left!, lies: LIES.left },
+};
 const round = (n: number) => +n.toFixed(2);
 /**
  * A thing drawn between the resting paws, in the body's art units, as it lies
