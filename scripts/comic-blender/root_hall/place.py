@@ -14,7 +14,7 @@ AMBER = ((0.50, 0.27, 0.33, 5), (0.36, 0.69, 0.755, 6))
 # Far back, down the wall from the roof to the floor: from, to, how thick, how bowed.
 FALLS = ((0.050, 0.062, 46, 26), (0.272, 0.279, 24, -30), (0.430, 0.418, 28, -14), (0.583, 0.590, 24, 12), (0.718, 0.706, 50, -34), (0.706, 0.722, 26, 36), (0.868, 0.876, 58, 22),
          (0.405, 0.381, 46, 16), (0.607, 0.621, 50, -18))
-PILLARS = ((65, 828, 34), (3294, 850, -30), (3546, 806, 26))
+PILLARS = ((65, 828, 34, 604), (3294, 850, -30, 602), (3546, 806, 26, 603))     # the last: each one's own grain and toes
 
 
 def night_in_the_arches():
@@ -34,8 +34,8 @@ def build(throws=False, now=True):
     spire.stand()
     long_root.stand()
     garden.stand(now)
-    for i, (unit, row, lean) in enumerate(PILLARS):
-        wood.pillar(unit, row, lean, 601 + i)
+    for pillar in PILLARS:
+        wood.pillar(*pillar)
     wood.from_the_roof(711)
     night_in_the_arches()
     spire.clear_of(*LAMP)

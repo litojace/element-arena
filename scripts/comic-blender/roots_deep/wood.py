@@ -8,12 +8,11 @@ from kinds import LITTLE, THING
 from kit import Shape
 from roots.wood import smooth_line
 
-from .bark import joined, limb
+from .bark import FINE, joined, limb
 from .cave import away, heave
 from .matter import rootlet
 from .views import PANEL, ROOF, world
 
-TOWARD_US = math.cos(0.55)
 
 
 def holding_on(lobes, seed):
@@ -40,16 +39,18 @@ def wood(points, thick, seed, **how):
     grown([world(*p) for p in points], thick, seed, **how)
 
 
-def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.5, lobes=7):
+def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.5, lobes=7, near=False):
     """One root through places of the land; `thick`: half of what it measures
     at both its ends, or at even steps from one to the other (thin where it
     starts in the dark or in another root, so that no cut end shows). `planted`: it takes hold of the floor where it ends;
-    `crowned`: of the roof too, where it starts."""
-    path = smooth_line(points)
+    `crowned`: of the roof too, where it starts. `near`: it stands close to us,
+    so its bark and its line are laid finer, and no toe lies across its foot."""
+    path = smooth_line(points, 120 if near else 14)
+    fine, toward_us = (FINE / 2, math.cos(1.25)) if near else (FINE, math.cos(0.55))
     u = np.linspace(0, 1, len(path))
     r = np.interp(u, np.linspace(0, 1, len(thick)), thick)
     if not planted:
-        kit.stand(joined("root", [limb(path, r, seed, tone=tone, mossy=mossy)]), (0, 0, 0), index=THING)
+        kit.stand(joined("root", [limb(path, r, seed, tone=tone, mossy=mossy, fine=fine)]), (0, 0, 0), index=THING)
         return
     foot, last = path[-1], thick[-1]
     ways, far, g = holding_on(lobes, seed)
@@ -62,9 +63,9 @@ def grown(points, thick, seed, *, planted=False, crowned=False, tone=0, mossy=0.
         top = np.clip(1 - (ROOF - z) / (3.0 * last), 0, 1)[:, None] if crowned else 0
         return 1 + 0.42 * low ** 2 + 0.50 * ridge * low ** 2.4 + (0.35 + 0.45 * ridge) * top ** 2
 
-    limbs = [limb(path, r, seed, back=(0, 1, 0), tone=tone, mossy=mossy, swell=swell)]
+    limbs = [limb(path, r, seed, back=(0, 1, 0), tone=tone, mossy=mossy, swell=swell, fine=fine)]
     for i, (w, k) in enumerate(zip(ways, far)):
-        if math.cos(w + math.pi / 2) > TOWARD_US:
+        if math.cos(w + math.pi / 2) > toward_us:
             continue            # seen end on, it would look stuck on: the ridge is enough
         line, thin = toe(foot, last, w, k, float(g.uniform(-0.7, 0.7)))
         limbs.append(limb(line, thin, seed + 11 + i, back=(0, 0.2, -1), tone=tone, mossy=mossy))
@@ -90,7 +91,7 @@ def pillar(unit, row, lean, seed, thick=0.155):
     """Thick as a door, from past the roof down to the floor at `row`."""
     d = PANEL.away_at(row)
     points = ((unit - lean * 2, -330, d), (unit + lean * 0.8, 180, d), (unit - lean * 0.6, 420, d), (unit + lean * 0.4, 640, d), (unit, row, d))
-    wood(points, (thick, thick * 1.05), seed, planted=True)
+    wood(points, (thick, thick * 1.05), seed, planted=True, near=True)
 
 
 def hanging(name, spots, seed, long=(0.08, 0.42)):

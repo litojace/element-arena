@@ -44,20 +44,21 @@ def ways(path, back):
     return np.cross(way, out), out
 
 
-def finer(path, thick):
+def finer(path, thick, fine):
     """The same line with points close enough for the grain to show."""
     long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
-    at = np.linspace(0, long[-1], max(6, int(long[-1] / (FINE * ALONG))))
+    at = np.linspace(0, long[-1], max(6, int(long[-1] / (fine * ALONG))))
     return np.stack([np.interp(at, long, path[:, i]) for i in range(3)], -1), np.interp(at, long, thick), at
 
 
-def limb(path, thick, seed, *, back=(0, 0.8, -0.6), tone=0, mossy=0.5, swell=None):
+def limb(path, thick, seed, *, back=(0, 0.8, -0.6), tone=0, mossy=0.5, swell=None, fine=FINE):
     """One round length of it as points, faces and colours. `swell(z, angle)`:
-    how much wider it is there than `thick`."""
-    path, thick, long = finer(np.asarray(path, float), np.asarray(thick, float))
+    how much wider it is there than `thick`. `fine`: less for one close to us,
+    or its slanting fissures go in steps."""
+    path, thick, long = finer(np.asarray(path, float), np.asarray(thick, float), fine)
     side, out = ways(path, back)
     wide = float(thick.max())
-    a = np.linspace(0, 2 * np.pi, int(np.clip(2 * np.pi * wide / FINE, 14, 560)) + 1)
+    a = np.linspace(0, 2 * np.pi, int(np.clip(2 * np.pi * wide / fine, 14, 560 * FINE / fine)) + 1)
     cord = float(np.clip(wide * 0.62, 0.035, 0.17))
     s, u = np.meshgrid(a * wide, long)
     s = s + u * 0.22 * (-1) ** seed
