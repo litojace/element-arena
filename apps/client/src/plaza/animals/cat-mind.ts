@@ -1,3 +1,4 @@
+import type { Gait, Ground } from "./giving-way";
 import { gone, Mind, nearest, type Whim } from "./mind";
 import { HOP_S, type Act, type Place, type Spot } from "./timetable";
 
@@ -86,47 +87,52 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
 ];
 export const CAT_TURN_S = 30,
   CAT_SPEED = 66;
+const CAT_GAIT: Gait = { r: 10, speed: CAT_SPEED, dodge: 290 };
 
 /** Its own master. */
-export function catMind(clear: (from: Spot, to: Spot) => boolean) {
-  return new Mind((me, plan, world, ready): Whim | null => {
-    // Busy with a hunt, a trunk or a post, it sees nobody.
-    if (!["sit", "wash", "lie", "lookDown"].includes(plan.do)) return null;
-    if (plan.prey) return null;
-    const { stir } = world;
-    if (stir && ready("stir"))
-      return {
-        kind: "stir",
-        st: "lookUp",
-        for: 3,
-        at: () => stir,
-        rest: 30,
-      };
-    const close = nearest(world.people, me, 62);
-    if (close && ready("crowd"))
-      // Too near: it turns its back on them.
-      return {
-        kind: "crowd",
-        st: "sit",
-        for: 6,
-        at: () => close,
-        away: true,
-        rest: 12,
-      };
-    const friend = nearest(world.people, me, 125, (p) => p.sp < 15);
-    if (friend && !close && ready("friend"))
-      return {
-        kind: "friend",
-        st: "sit",
-        for: 3.4,
-        at: () => friend,
-        over: () => gone(friend, me),
-        slow: true,
-        rest: 11,
-      };
-    const dog = world.other;
-    if (dog && ready("dog") && Math.hypot(dog.x - me.x, dog.y - me.y) < 130)
-      return { kind: "dog", st: "stand", for: 2.6, at: () => dog, rest: 40 };
-    return null;
-  }, clear);
+export function catMind(ground: Ground) {
+  return new Mind(
+    (me, plan, world, ready): Whim | null => {
+      // Busy with a hunt, a trunk or a post, it sees nobody.
+      if (!["sit", "wash", "lie", "lookDown"].includes(plan.do)) return null;
+      if (plan.prey) return null;
+      const { stir } = world;
+      if (stir && ready("stir"))
+        return {
+          kind: "stir",
+          st: "lookUp",
+          for: 3,
+          at: () => stir,
+          rest: 30,
+        };
+      const close = nearest(world.people, me, 62);
+      if (close && ready("crowd"))
+        // Too near: it turns its back on them.
+        return {
+          kind: "crowd",
+          st: "sit",
+          for: 6,
+          at: () => close,
+          away: true,
+          rest: 12,
+        };
+      const friend = nearest(world.people, me, 125, (p) => p.sp < 15);
+      if (friend && !close && ready("friend"))
+        return {
+          kind: "friend",
+          st: "sit",
+          for: 3.4,
+          at: () => friend,
+          over: () => gone(friend, me),
+          slow: true,
+          rest: 11,
+        };
+      const dog = world.other;
+      if (dog && ready("dog") && Math.hypot(dog.x - me.x, dog.y - me.y) < 130)
+        return { kind: "dog", st: "stand", for: 2.6, at: () => dog, rest: 40 };
+      return null;
+    },
+    CAT_GAIT,
+    ground,
+  );
 }
