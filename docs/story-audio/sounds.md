@@ -13,6 +13,7 @@ By that measure 28 miss, from 12 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.opening` road           | ★ hum        | The Hum under the empty road, first heard: low and slightly flat | its source fits                                                                               |
 | `ch1.opening` road           | ★ sour       | The Hum slips off pitch: something in the song is wrong          | its source fits                                                                               |
 | `ch1.opening` wake           | ★ snore      | The rock blocking the road is snoring: Terradon                  | its source fits                                                                               |
+| `ch1.opening` wake           | ★ stone      | Its stone cracks, crumbles and lands, piece by piece             | its source fits                                                                               |
 | `ch1.opening` burst          | ★ burst      | Wombolder bursts out of the ground just to say hi                | its source fits                                                                               |
 | `ch1.opening` reply          | quakeFar     | The mountain grumbles far away and pebbles hop                   | its source fits                                                                               |
 | `ch1.planA` feel-that        | hum          | You feel the Hum through your feet for the first time            | its source fits                                                                               |

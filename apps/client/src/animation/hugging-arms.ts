@@ -7,7 +7,7 @@
  * (far-arm.ts).
  */
 import type Phaser from "phaser";
-import { artOrigins, artWidths, type RigAsset } from "./assets";
+import { artOrigins, artWidths, isHugged, type RigAsset } from "./assets";
 import type { Facing } from "./controller";
 import { farArmAssets, farArmKey } from "./far-arm";
 import { showCopy, sizeByResolution } from "./rig-textures";
@@ -39,7 +39,7 @@ const FAR_SHOULDER = 5.16;
  *  far arms nobody drew. */
 export const huggingAssets = (assets: readonly RigAsset[]): RigAsset[] => [
   ...assets
-    .filter(({ key }) => OVER_BODY.test(key))
+    .filter(({ key }) => OVER_BODY.test(key) && !isHugged(key))
     .map((a) => {
       const key = huggingKey(a.key);
       artWidths.set(key, a.width);

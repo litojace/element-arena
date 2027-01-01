@@ -371,6 +371,7 @@ describe("following the reader", () => {
       sound: { place: "shore-tide-in" },
       backdrop: "-",
       ms: 9000,
+      actors: [],
     };
     const s = scape();
     s.play({ ...panel, cues: [{ at: 1000, cue: "bump" }] } as ComicPanel);

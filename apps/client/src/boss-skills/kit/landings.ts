@@ -16,6 +16,8 @@ export interface Landing<Extra = object> {
   /** How long it is drawn at all (s): what it leaves is gone by then. */
   life?: number;
   landed: number;
+  /** How much of its light the warnings since have left (strike-light.ts). */
+  clear?: number;
   /** What its effect keeps between frames (its broken shapes, its trail). */
   kept: Partial<Extra>;
 }
@@ -58,6 +60,10 @@ export class Landings {
     this.warnings = new Map((state.raid?.warnings ?? []).map((w) => [w.id, w]));
     for (const [id, hit] of this.all)
       if (hit.age > (life(hit.cast.kind) ?? 0)) this.all.delete(id);
+    return this.all.values();
+  }
+  /** All that are still drawn, as of the last `follow`. */
+  now() {
     return this.all.values();
   }
   /** What attacks of a kind have left, as of the last `follow`. */

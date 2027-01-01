@@ -27,7 +27,7 @@ The owner, 31 Dec, about 9:26 PM PT, of a stone that breaks: "lúc rùa rả đ�
 
 - **A thing that plainly happens is heard,** from its first frame to its last: a gate that rises for 2.6 s grinds for 2.6 s, four lamps come on with four clacks. Small moves stay silent, and so do the written silences.
 - **As like the real thing as can be,** from a real recording. Each rock knocks as it lands. Where there is no good one, the picture stays silent: a wrong sound is worse than none.
-- **At most two on a panel, one after the other,** unless the picture counts them itself (three pairs of glasses), or a note is given back.
+- **At most two on a panel, one after the other,** unless the picture counts them itself (three pairs of glasses), or a note is given back. One page has more, on the owner's word: Terradon's stone breaking off it ("The stone that breaks", below).
 - **Tied to the motion:** `tests/unit/story-events.test.ts` reads when each thing happens from the panel's own data, and fails when its sound drifts away from it. What was found on every page, and what was done: [events.md](events.md). The recordings cut for it: `cues/moments.ts`.
 
 ## The mix
@@ -74,6 +74,16 @@ The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh t
 - **Not the button's tick:** that one is half as long (32 ms), lower, about 4 dB softer, and always first.
 - **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
 - **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
+
+## The stone that breaks
+
+The owner, 31 Dec, of `ch1.opening` wake, which had only its snore: "lúc rùa rả đá xuống hiện ra có âm thanh rã đất đá nữa, đó ý t là chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra".
+
+- **One short sound for each thing seen** (`stone-sounds.ts`): a pebble comes loose and lands, a burst of cracks runs, a piece lets go, a piece lands, and the dust after the last. A large piece is louder and lower than a small one.
+- **One table for the picture and the sound** (`cast/stone-coat/times.ts`): change how the stone breaks there and its sound follows. `tests/unit/story-stone-sounds.test.ts` reads the times off what is drawn and holds the two within two frames.
+- **It stops with the picture.** Each is under half a second, so a tap or a page turned drops the rest. Reduce motion and Low show no breaking, only stills, so nothing of it is heard there.
+- **Its level is its sum's:** the crumbling together stands on the effects' rung, 5 dB under the KRUMP of the next page; the cracks and the pebbles are 4 to 7 dB under that. Of its energy, 3% is over 3 kHz.
+- **The snore goes before it and comes back after,** with its "Zzz".
 
 ## The ground shaking
 

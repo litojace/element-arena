@@ -46,7 +46,7 @@ mà trận đó cũng đẩy lên.
 
 XP còn đẻ ra xu: **Season** 50 xu mỗi bậc (30 bậc × 800 XP mỗi tháng, tối đa
 1.500 xu/tháng; thêm 4 mục tiêu tuần × 250 XP Season) và **cấp độ** 30 xu mỗi
-cấp dưới 50, 100 xu mỗi cấp từ 50 (100 → 11.250 XP mỗi cấp). Daily Spark nhân
+cấp dưới 50, 100 xu mỗi cấp từ 50 (100 → 11.250 XP mỗi cấp; từ bản 2.0, 100 → 14.050). Daily Spark nhân
 đôi 500 XP đầu mỗi ngày. Quy đổi: ~0,06 xu/XP qua Season (đến trần) và
 0,01–0,3 xu/XP qua cấp độ.
 

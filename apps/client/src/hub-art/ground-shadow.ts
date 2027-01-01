@@ -1,8 +1,8 @@
 /**
  * The shape and darkness of a shadow on ground seen from above. Kept apart
- * from ../ground.ts, which re-exports them, because the Plaza's painted pictures
- * are made from these two (scripts/plaza-paint/inputs.mjs) and from none of
- * the champions' own ground: a champion's fix there asks for no new painting.
+ * from ../ground.ts, which re-exports them, because the Plaza's pictures
+ * keep these two (scripts/plaza-blender/cutting.py) and nothing of the
+ * champions' own ground.
  */
 
 /**

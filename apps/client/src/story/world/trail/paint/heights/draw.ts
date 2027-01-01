@@ -5,7 +5,7 @@
  */
 import type { Ctx } from "../../../../comic/scenery/paint/brush";
 import { barrel, coil } from "../../../../comic/scenery/paint/heights-cargo";
-import { perch } from "../../../../comic/scenery/paint/heights-dock";
+import { perch } from "../../../../comic/scenery/paint/heights-perch";
 import { observatory } from "../../../../comic/scenery/paint/heights-dome";
 import { sheepCloud } from "../../../../comic/scenery/paint/heights-field";
 import { DUSK } from "../../../../comic/scenery/paint/heights-light";

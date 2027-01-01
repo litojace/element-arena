@@ -16,6 +16,7 @@ import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
 import { cueRecordings } from "../../apps/client/src/story/comic/cues/takes";
 import LEVELS from "../../apps/client/src/sounds/files/story-comic.levels.json";
 import { SOUND_FILES } from "../../apps/client/src/sounds/sound-files";
+import { stoneSounds } from "../../apps/client/src/story/comic/stone-sounds";
 
 const bubblesAt = (...times: number[]) =>
   ({ bubbles: times.map((at) => ({ at })) }) as unknown as ComicPanel;
@@ -119,6 +120,7 @@ describe("a speech bubble's pop", () => {
   it("goes on with Reduce motion: it is a sound, not a motion", () => {
     for (const { name, panel } of PANELS) {
       if (panel.cues?.some((cue) => cue.ofMotion)) continue;
+      if (stoneSounds(panel).length) continue;
       expect(panelCues(panel, { moving: false }), name).toEqual(
         panelCues(panel),
       );
