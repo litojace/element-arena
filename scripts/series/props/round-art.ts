@@ -14,6 +14,8 @@ export interface Look {
   mirrored: boolean;
   /** Of a torso: how far its hips are, below a chest that leads. */
   hips?: number;
+  /** Of a torso: with no belly on it. */
+  bare?: boolean;
 }
 type DrawPart = (c: CanvasRenderingContext2D, look: Look) => void;
 /** A part that not every one has, and where the rig turns it, seen from the

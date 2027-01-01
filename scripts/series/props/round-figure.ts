@@ -32,7 +32,7 @@ import type { Arms } from "./arms";
 import { drawEarsByBox } from "./ears-by-box";
 import { drawGrownLeg } from "./grown-leg";
 import { drawBentLeg } from "./leg";
-import { drawSoftLeg, lineOf } from "./soft-leg";
+import { drawSoftLeg, lineOf, type Torso } from "./soft-leg";
 import { roundArtOf, type Look } from "./round-art";
 
 /** How it is turned, and how it holds its arms where the turn begins or ends:
@@ -305,7 +305,7 @@ function towardUs<Bent extends Record<"from" | "elbow" | "paw", Point>>(
     melts: sinks < NO_LONGER_SHORT ? 1 : 0,
   };
 }
-function drawLeg(studio: Studio, p: Placed, pose: LegPose, drawsTorso: Draw) {
+function drawLeg(studio: Studio, p: Placed, pose: LegPose, torso: Torso) {
   const { long, ...bent } = bendLeg(studio, p, pose),
     overBody = !!pose.near,
     lies = liesWhen(overBody),
@@ -316,9 +316,9 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose, drawsTorso: Draw) {
       grown = { ...towardUs(bent, pose.sinks), lies, ahead };
     if (studio.softLegs && ahead) {
       const soft = { ...grown, soft: true };
-      drawSoftLeg(c, soft, { draw: drawsTorso });
+      drawSoftLeg(c, soft, torso);
       studio.legLines.push({ who: bent.who, leg: pose.leg, ...lineOf(soft) });
-    } else drawGrownLeg(c, grown, drawsTorso);
+    } else drawGrownLeg(c, grown, torso.draw);
   } else drawBentLeg(c, { ...bent, lies, ahead: toes });
   const limb: DrawnLimb = {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
@@ -342,13 +342,18 @@ export function drawRoundFigure(
     // (Its belly is where its hips look, seen by the way its chest does.)
     hips = Math.max(0, round.hips * (Math.sign(round.chest) || 1)),
     legs = p.legs ?? [];
-  const drawsTorso: Draw = (on) =>
-      onItsBody(
-        studio,
-        p,
-        () => aimed(on, chest, () => art.drawBody(on, { ...chest, hips })),
-        on,
-      ),
+  const drawsBody =
+      (bare: boolean): Draw =>
+      (on) =>
+        onItsBody(
+          studio,
+          p,
+          () =>
+            aimed(on, chest, () => art.drawBody(on, { ...chest, hips, bare })),
+          on,
+        ),
+    drawsTorso = drawsBody(false),
+    torso = { draw: drawsTorso, bare: { draw: drawsBody(true), side: hips } },
     { scarf } = art,
     drawsScarf =
       scarf &&
@@ -369,12 +374,10 @@ export function drawRoundFigure(
     arms.draw(c, bent, { at, lies: "behind", lean });
     studio.armsDrawn.push({ ...bent, arm });
   }
-  for (const pose of legs)
-    drawLeg(studio, p, { ...pose, near: false }, drawsTorso);
+  for (const pose of legs) drawLeg(studio, p, { ...pose, near: false }, torso);
   drawsTorso(c);
   for (const pose of legs)
-    if (pose.near && (pose.sinks ?? 0) < 1)
-      drawLeg(studio, p, pose, drawsTorso);
+    if (pose.near && (pose.sinks ?? 0) < 1) drawLeg(studio, p, pose, torso);
   const near = both.filter((it) => it.near);
   if (hugs) {
     hugs(c);

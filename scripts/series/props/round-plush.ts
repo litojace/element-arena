@@ -138,9 +138,11 @@ export function drawPlushBody(
   c.fill(torso);
   c.save();
   c.clip(torso);
-  c.globalAlpha = 0.95;
-  c.fillStyle = belly;
-  c.fill(ovalOf(BELLY, look.hips ?? k).path);
+  if (!look.bare) {
+    c.globalAlpha = 0.95;
+    c.fillStyle = belly;
+    c.fill(ovalOf(BELLY, look.hips ?? k).path);
+  }
   c.globalAlpha = 1;
   c.fillStyle = along(c, [0, 112, 0, 136], glow(deep, 0.75, 0.4));
   c.fill(new Path2D(NECK));
