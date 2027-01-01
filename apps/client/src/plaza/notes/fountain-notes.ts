@@ -39,7 +39,6 @@ import { drawFountainNotes } from "./fountain-picture";
 import { JET_S, SPLASH_S } from "./note-jets";
 import { jetsTop } from "./note-riders";
 import {
-  NOTE_FOOT,
   notesLift,
   notesZoom,
   rimFront,
@@ -356,7 +355,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
     const { y } = o.me();
     return {
       you: { head: y - YOU.head, feet: y + YOU.feet },
-      rim: bar.open ? rimFront(FOUNT) + NOTE_FOOT : undefined,
+      rim: bar.open ? rimFront(FOUNT) : undefined,
       jets: answers ? jetsTop(FOUNT, jetHeight()) : undefined,
     };
   }
