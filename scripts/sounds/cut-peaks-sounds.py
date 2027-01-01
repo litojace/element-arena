@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 
-from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, shift, speed
+from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
@@ -36,8 +36,6 @@ def even(y, push):
     return np.tanh(y / np.max(np.abs(y)) * push) / np.tanh(push)
 
 
-# Wind on bare rock: one gust, rising and gone.
-save("story-rock-wind", fade(highpass(load("storm_arwen_2022.flac", 64.4, 67.6), 180), 0.8, 1.2))
 # Lumiwick's cackle; and from the village, small, off two cliffs.
 laugh = speed(load("maniacal_laughter_pack_1.ogg", 4.22, 6.4), 1.25)
 save("story-cackle", fade(laugh, 0.0, 0.2))
@@ -55,9 +53,6 @@ logs = [fade(speed(load(f"{WOOD}/wood_falling_0{n}.ogg"), f), 0.0, 0.1) for n, f
 save("story-logs", mix((logs[0], 0.0, 1.0), (logs[1], 0.62, 0.5)))
 # Paper lanterns rustling on their cords.
 save("story-paper", fade(load("x-sounds_6/WAV/Paper Sound - 4.wav", 0.6, 1.85), 0.12, 0.35))
-# Lumoth's small yawn: a tape run faster, so it is shorter as well as higher.
-yawn = speed(load("x-sound/sound/as_d_yawn.wav", 0.05, 2.5), 1.5)
-save("story-small-yawn", fade(highpass(yawn, 240), 0.08, 0.5))
 # A rocking chair, back and forth.
 rock = load("x-tinysized/sfx-cc0/floor-creak-01.wav", 0.0, 0.3)
 save("story-chair", mix((fade(rock, 0.01, 0.08), 0.0, 1.0), (fade(speed(rock, 0.82), 0.01, 0.1), 0.62, 0.7)))
@@ -65,8 +60,6 @@ save("story-chair", mix((fade(rock, 0.01, 0.08), 0.0, 1.0), (fade(speed(rock, 0.
 breath = fade(speed(highpass(load("dragonflap.wav", 0.05, 1.5), 180), 1.5), 0.12, 0.5)
 crackle = even(highpass(load("fire-1.wav", 0.3, 2.5), 200), 4)
 save("story-fire-catch", mix((even(breath, 1), 0.0, 1.0), (fade(crackle, 0.4, 0.5), 0.35, 0.8)))
-# A door opening on the square.
-save("story-door", fade(load("x-qubodup-DoorSet/qubodup-DoorSet/flac/qubodup-DoorOpen03.flac", 0.0, 0.85), 0.0, 0.2))
 # A chestnut rolling off, far across the grove.
 roll = speed(load("x-qubodup-bowling-roll/qubodup-bowling-roll/qubodup-bowling_roll-nofadeout.ogg", 0.3, 3.9), 2.6)
 tap = fade(speed(load(f"{WOOD}/wood_hit_07.ogg"), 1.8), 0.0, 0.05)
@@ -90,8 +83,3 @@ touch, puff = even(touch, 1), even(puff, 1)
 save("story-soft-landing", mix((touch, 0.0, 1.0), (puff, 0.02, 0.3)))
 # A knot pulled tight.
 save("story-knot", fade(speed(load(f"{LEATHER}/quiver-leather-squeeze-03.wav", 0.0, 0.68), 1.15), 0.05, 0.06))
-# The kite's string, creaking under the pull.
-save("story-string", fade(speed(load(f"{LEATHER}/quiver-leather-squeeze-06.wav", 0.3, 1.1), 0.85), 0.08, 0.15))
-# The whole village cheering, softly, from across the square.
-crowd = lowpass(shift(load("crowd_shouting.ogg", 13.0, 15.6), 3), 2400)
-save("story-soft-cheer", fade(crowd, 0.7, 1.1))

@@ -15,6 +15,8 @@ const NEAREST: Record<Exclude<AnyMood, EverydayMood>, EverydayMood> = {
   ashamed: "hurt",
   listening: "normal",
   determined: "focus",
+  proud: "happy",
+  keen: "focus",
 };
 
 export const everydayMood = (mood: AnyMood = "normal"): EverydayMood =>

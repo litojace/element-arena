@@ -13,7 +13,6 @@ import type {
   PictureProp,
 } from "../comic-types";
 import { CLOTH_IN_WING, CLOTH_ON_BEAK } from "./chapter-5-polish";
-import { KEEPER_NOTES } from "../cues/notes";
 import { FRAME } from "../scenery/vale-frame";
 import { HAMMOCK_BOX, NIGHT_LIGHT } from "../scenery/shade-dusk-places";
 import { CHAPTER_5_IN_THE_DARK } from "./chapter-5-dark";
@@ -429,7 +428,7 @@ const note: ComicPanel = {
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 6400,
   },
-  cues: [{ at: 700, cue: "keeperNote", semitones: KEEPER_NOTES.sol }],
+  cues: [{ at: 700, cue: "givesSol" }],
   actors: [
     {
       who: "prismell",

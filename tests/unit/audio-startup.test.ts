@@ -468,10 +468,11 @@ it("a floor game's notes are asked for behind its loading screen, not in its fig
   const told = (story: object) => matchSounds({ story } as Snapshot);
   const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
   const octave = told({ octave: {} });
-  for (const note of seven) expect(octave).toContain(`story-held-${note}`);
-  expect(octave).toEqual(
-    expect.arrayContaining(["story-keeper-note", "story-fawn-hum"]),
-  );
+  for (const note of seven) {
+    expect(octave).toContain(`story-held-${note}`);
+    expect(octave).toContain(`story-fawn-tries-${note}`);
+    expect(octave).toContain(`story-gives-${note}`);
+  }
   // Both rooms end on the eighth note, over the seven held.
   for (const sounds of [octave, told({ tussle: {} })])
     expect(sounds).toEqual(
@@ -578,7 +579,7 @@ it("plays a comic's cue at its own pitch, and cut off where the page says", asyn
     .slice(gates)
     .filter((g) =>
       g.gain.linearRampToValueAtTime.mock.calls.some(
-        ([to, at]) => to === 0 && at > 5.4 && at < 5.5,
+        ([to, at]) => to === 0 && at > 5.55 && at < 5.65,
       ),
     );
   expect(cuts).toHaveLength(1);
@@ -685,4 +686,28 @@ it("keeps room for others' skills over their basics, and for yours over both", (
   audio.set("effects", 0);
   ctx.sources.forEach((s) => (s.onended as (() => void) | null)?.());
   expect(started(2, false)).toBe(0);
+});
+
+it("keeps the scene's song down until nobody holds it, back slowly after the notes", async () => {
+  allowed = true;
+  const audio = quiet();
+  await audio.unlock();
+  // The scene's bus: the one a hold turns down.
+  const bus = () =>
+    contexts[0].gains
+      .filter((g) => g.gain.setTargetAtTime.mock.calls.length)
+      .flatMap((g) => g.gain.setTargetAtTime.mock.calls);
+  const from = bus().length,
+    fades = () => bus().slice(from);
+  audio.holdMusic(true, "notes");
+  audio.holdMusic(true, "story");
+  audio.holdMusic(false, "story");
+  // The notes still hold it.
+  expect(fades().map(([to]) => to)).toEqual([0, 0, 0]);
+  audio.holdMusic(false, "notes");
+  const [to, , slow] = fades().at(-1)!;
+  expect(to).toBe(1);
+  audio.holdMusic(true);
+  audio.holdMusic(false);
+  expect(slow).toBeGreaterThan(3 * fades().at(-1)![2]);
 });

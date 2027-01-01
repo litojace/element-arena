@@ -25,6 +25,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.unlist": "部屋一覧から外す",
   "lobby.party.who": "参加できる人",
   "lobby.party.leader": "リーダー",
+  "lobby.party.atPlaza": "プラザにいる",
   "lobby.party.member": "メンバー",
   "lobby.party.reconnecting": "再接続中",
   "lobby.party.ready": "準備OK",

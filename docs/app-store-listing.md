@@ -614,8 +614,9 @@ the Advertising Identifier (IDFA)?" **No.**
   (games there need a Chinese game license).
 - **One In-App Purchase: the Founder Pack** (owner, 15 Dec 2026;
   [founder-pack.md](founder-pack.md)). Non-Consumable, product ID
-  `com.litojace.elementarena.founder`, $9.99, once per account: 6,000
-  coins, the Founder frame, the Founder aura and the "Founder" title
+  `com.litojace.elementarena.founder`, $9.99, once per account: 12,000
+  coins from version 2.0 on (6,000 before), the Founder frame, the Founder
+  aura and the "Founder" title
   (`packages/shared/src/founder-pack.ts`). Sold in the app
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
   must save their account first. Not sold in the 27 EU countries since

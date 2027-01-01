@@ -39,11 +39,6 @@
      (the Lobby itself is fixed to the whole screen). */
   position: fixed;
   inset: -28px;
-  /* The Plaza picture already blurred and dimmed (scripts/lobby-backdrop/
-     blur.py), not a CSS filter: a full-screen filter under the live fighter
-     made its aura stutter on an iPhone. */
-  background: #0b1020 url("/assets/backgrounds/lobby-backdrop-d99b61e6.webp")
-    center 42% / cover no-repeat;
   transform: scale(1.04);
 }
 /* The fighter's name behind the stage: only a look that shows it draws it

@@ -302,6 +302,25 @@ Now (`apps/client/src/arena-wait.ts`):
   wait. Once it has ended it stays ended until everything is in: "I'm
   ready" never closes again under a finger.
 
+### Where a slowed device's wait goes
+
+Measured 1 Jan 2027 on the first raid of a session (Tidelotl's lagoon,
+844×390), from creating the room until "I'm ready" opens. One run each, in
+desktop Chromium with its processor slowed down, not on a phone:
+
+| Until the button says                                | CPU 4× slower | CPU 8× slower |
+| ---------------------------------------------------- | ------------- | ------------- |
+| past 5%: the engine has started, the scene is made   | 9.0 s         | 16.2 s        |
+| 95%: the fighters, the ground and the effects are in | 9.9 s         | 23.9 s        |
+| I'm ready: the rest of `matchWarm`                   | 12.4 s        | 30.6 s        |
+
+The largest costs the profile names are `texImage2D` (handing pictures to the
+graphics card: 1.7 s of the 4× run) and the court's painting
+(`world-art/lagoon.ts` and `world-art/kit.ts`, with their `getImageData`,
+`drawImage` and `stroke`: about 2.5 s). A court shipped as pictures skips most
+of the painting. The briefing's own picture is not waited for
+([docs/stage-briefings.md](stage-briefings.md)).
+
 ## What is still made in a fight, on purpose
 
 - **A floating label** (a damage number, a combo, an ultimate's name) is a
@@ -360,12 +379,16 @@ the old synthesized sound plays in its place.
 On `main` before the change it failed in each PvP mode with the 36
 restyled layers of all-fighter Skins (since removed).
 
-The Spire's is a climb of two floors (two climbers; the first floor's
+The Spire has two climbs. One is of its first two floors (two climbers; the first floor's
 Echoes fall four seconds in, everyone takes a blessing, the second floor
 is fought). The second floor's sky and court are the only textures made,
 and only between the floors, with the first cleared and no fight on.
 Measured 8 Dec, on this container: nothing made, read back, fetched or
-decoded in either floor's fight, nor in practice.
+decoded in either floor's fight, nor in practice. The other climbs from floor 9
+to the boss on 10, the top of its zone: the boss's ground is another arena's, so
+its pictures are fetched and its textures made while the stairs are open, and
+nothing of it after. (A climb ends with its zone: floor 11 is a new room, behind
+a loading screen of its own.)
 
 Two more duels load on a slow device, made the same on any machine: one
 slow at restyling itself (fifty layers take half a second each, 25 s: the
