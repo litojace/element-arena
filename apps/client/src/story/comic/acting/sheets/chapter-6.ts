@@ -18,7 +18,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+300", "listen"]],
     },
     "no-fire": {
-      cindrake: [["b1+850", "hips", { mood: "keen" }]],
+      cindrake: [["b1+850", "hips", { mood: "keen", front: true }]],
       you: [
         ["b0+200", "worry"],
         ["b1+500", "laugh", { mood: "gentle" }],
@@ -37,7 +37,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     woodpile: {
       cindrake: [["b0", "point", { mood: "happy" }]],
-      pyranda: [["b1", "shy"]],
+      pyranda: [["b1+350", "shy", { front: true }]],
       you: [["b1+300", "laugh", { mood: "gentle" }]],
     },
     "it-loves-that": {
@@ -93,7 +93,9 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b1+400", "listen"]],
     },
     "still-warm": {
-      cindrake: [["b0", "shrug", { mood: "normal" }]],
+      cindrake: [
+        ["b0", "shrug", { mood: "normal", front: true, until: "b1-200" }],
+      ],
       pyranda: [["b1", "proud", { mood: "happy" }]],
     },
     "so-i-came": {
@@ -149,7 +151,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch6.square": {
     "first-hearth": {
       cindrake: [["b0", "offer", { mood: "happy" }]],
-      pyranda: [["b1", "shy", { mood: "happy" }]],
+      pyranda: [["b1", "shy", { mood: "happy", front: true }]],
       you: [["b0+300", "laugh", { mood: "gentle" }]],
     },
     "first-bowl": { pyranda: [["b0+500", "shy", { mood: "happy" }]] },
@@ -181,7 +183,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
       ],
     },
     "playing-catch": {
-      pyranda: [["b1", "shy", { mood: "hurt" }]],
+      pyranda: [["b1", "shy", { mood: "hurt", front: true }]],
     },
   },
   "ch6.fortySeven": {
@@ -192,7 +194,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     "festival-fire": {
       pyranda: [
         ["b0", "point", { mood: "happy", until: 2300 }],
-        ["b1", "think", { mood: "gentle" }],
+        ["b1", "think", { mood: "gentle", front: true }],
       ],
       cindrake: [["b0+300", "listen"]],
       you: [["b0+300", "listen"]],
@@ -225,7 +227,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     nine: {
       pyranda: [
         ["b0", "worry", { until: 2250 }],
-        ["b1", "shrug", { mood: "worried" }],
+        ["b1", "shrug", { mood: "worried", front: true }],
       ],
       cindrake: [["b0+300", "listen"]],
       you: [["b0+300", "listen"]],
@@ -244,7 +246,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
       pyranda: [["b1", "point", { mood: "normal" }]],
     },
     "got-the-dive": {
-      pyranda: [["b0", "explain", { mood: "worried" }]],
+      pyranda: [["b0", "explain", { mood: "worried", front: true }]],
       cindrake: [["b0+500", "start", { mood: "surprised" }]],
     },
     "you-take-this": {
@@ -279,7 +281,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     "ask-first": {
       cindrake: [
         ["b0", "sulk", { mood: "normal", until: 1850 }],
-        [2000, "hips", { mood: "happy" }],
+        [2000, "hips", { mood: "happy", front: true }],
       ],
       pyranda: [["b0+900", "laugh"]],
     },
@@ -327,7 +329,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     "i-can-do-nine": {
       pyranda: [
         ["b0", "worry", { until: 2500 }],
-        ["b1", "hips", { mood: "determined" }],
+        ["b1", "hips", { mood: "determined", front: true }],
       ],
     },
   },
@@ -372,7 +374,9 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+500", "laugh", { mood: "gentle" }]],
     },
     "a-job-too": {
-      cindrake: [["b0", "proud", { mood: "normal" }]],
+      cindrake: [
+        ["b0", "proud", { mood: "normal", front: true, until: "b1-100" }],
+      ],
       you: [["b0+700", "nod", { mood: "gentle" }]],
     },
     "not-telling": {
@@ -382,7 +386,7 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     "more-string": {
       cindrake: [
         ["b0+850", "hips", { mood: "determined", until: 2250 }],
-        ["b1", "shrug", { mood: "normal" }],
+        ["b1+200", "shrug", { mood: "normal", front: true }],
       ],
       you: [["b1+500", "laugh", { mood: "gentle" }]],
     },

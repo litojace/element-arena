@@ -11,7 +11,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
     gardens: {
       tidefin: [
         ["b0", "hips", { mood: "normal", until: 5000 }],
-        ["b1+100", "think"],
+        ["b1+100", "proud", { front: true }],
       ],
     },
     boo: {
@@ -40,7 +40,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+300", "laugh", { mood: "gentle" }]],
     },
     "just-one-cat": {
-      duskveil: [["b1", "explain", { mood: "focus" }]],
+      duskveil: [["b1", "explain", { mood: "focus", front: true }]],
       you: [["b0+200", "listen"]],
     },
     "wrong-door": {
@@ -69,7 +69,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch3.gardener": {
     "one-in-the-maze": {
       duskveil: [
-        ["b0", "proud", { mood: "happy", until: 1600 }],
+        ["b0", "proud", { mood: "happy", front: true, until: 1600 }],
         ["b1", "offer"],
       ],
       you: [["b1+200", "listen"]],
@@ -90,12 +90,12 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
     smudging: {
       shadopus: [
         ["b0", "explain", { mood: "focus", until: 1900 }],
-        ["b1", "worry", { mood: "worried" }],
+        ["b1", "worry", { mood: "worried", front: true }],
       ],
     },
     "up-on-the-roofs": {
       shadopus: [
-        ["b0", "explain", { mood: "focus", until: 2500 }],
+        ["b0", "explain", { mood: "focus", front: true, until: 2500 }],
         ["b1+200", "proud", { mood: "happy" }],
       ],
       you: [
@@ -133,7 +133,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
     "no-luck": {
       shadopus: [
         ["b0", "shrug", { mood: "normal", until: 2150 }],
-        ["b1+100", "think"],
+        ["b1+700", "think", { front: true }],
       ],
       you: [["b1+300", "listen"]],
     },
@@ -224,7 +224,9 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch3.gate": {
     "where-it-began": {
-      shadopus: [["b0+900", "explain", { mood: "focus" }]],
+      shadopus: [
+        ["b0+900", "explain", { mood: "focus", front: true, until: 2700 }],
+      ],
       duskveil: [["b1", "proud", { mood: "focus" }]],
       you: [["b0+200", "listen"]],
     },
@@ -236,7 +238,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
     "it-grew-hands": {
       shadopus: [
         ["b0", "explain", { mood: "worried", until: 3400 }],
-        ["b1", "think", { mood: "normal" }],
+        ["b1", "think", { mood: "normal", front: true }],
       ],
       "duskveil/1": [["b0", "worry"]],
       you: [["b0+200", "listen"]],
@@ -248,7 +250,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch3.gate-held": {
     "the-whole-time": {
-      duskveil: [["b0", "proud", { mood: "happy" }]],
+      duskveil: [["b0", "proud", { mood: "happy", front: true, until: 2200 }]],
       shadopus: [["b1", "nod", { mood: "happy" }]],
       you: [["b0+500", "laugh", { mood: "gentle" }]],
     },
@@ -301,7 +303,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
         ["b0", "think", { mood: "normal", until: 2000 }],
         ["b1", "listen"],
       ],
-      duskveil: [["b1", "explain", { mood: "normal" }]],
+      duskveil: [["b1", "explain", { mood: "normal", front: true }]],
       you: [["b1+600", "shy", { mood: "gentle" }]],
     },
     "keep-looking": {
@@ -313,7 +315,7 @@ export const CHAPTER_3_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch3.yawn": {
     // The quiet before the next part: its eyes say it.
     "in-its-cup/1": { mystowl: [["b0", "think"]] },
-    "not-yet/1": { mystowl: [["b0", "sulk"]] },
+    "not-yet/1": { mystowl: [["b0", "think", { mood: "gentle" }]] },
     "nobody-finished": {
       duskveil: { still: "Falls asleep in the middle of its boo." },
     },

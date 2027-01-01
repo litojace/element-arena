@@ -119,7 +119,7 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+300", "listen"]],
       voltkit: [["b1+600", "cheer"]],
     },
-    "one-is-mine": { auralynx: [["b0", "shy"]] },
+    "one-is-mine": { auralynx: [["b0", "shy", { front: true }]] },
   },
   "ch7.tram": {
     "back-on-the-wire": {
@@ -133,11 +133,13 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     arrives: {
       wombolder: [["b0", "worry"]],
-      tidefin: [["b1", "shrug", { mood: "normal" }]],
+      tidefin: [["b1", "shrug", { mood: "normal", front: true }]],
       you: [["b0+300", "start"]],
     },
     "why-they-came": {
-      wombolder: [["b0", "explain", { mood: "worried" }]],
+      wombolder: [
+        ["b0", "explain", { mood: "worried", front: true, until: "b1-200" }],
+      ],
       tidefin: [["b1", "shrug", { mood: "worried" }]],
       you: [["b0+300", "listen"]],
     },
@@ -151,7 +153,7 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     // It has made up its mind, and the player, who knows more, has not.
     "find-it": {
-      wombolder: [["b0", "hips", { mood: "determined" }]],
+      wombolder: [["b0", "hips", { mood: "determined", front: true }]],
       tidefin: [["b0+600", "nod", { mood: "determined" }]],
       you: [["b0+700", "worry"]],
     },
@@ -288,14 +290,16 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
       cindrake: [["b0", "hips", { mood: "determined", instead: true }]],
     },
     "the-hunt/1": {
-      tidefin: [["b0", "explain", { mood: "gentle" }]],
+      tidefin: [["b0", "explain", { mood: "gentle", front: true }]],
       you: [["b0+500", "worry"]],
     },
     promise: {
       pyranda: [["b0", "worry"]],
       cindrake: { still: "It strides off and calls back as it goes." },
     },
-    "promise/1": { pyranda: [["b0", "sulk", { mood: "worried" }]] },
+    "promise/1": {
+      pyranda: [["b0", "sulk", { mood: "worried", front: true }]],
+    },
     "the-owl": {
       voltkit: [["b0", "explain", { mood: "worried" }]],
       mystowl: [["b0+700", "listen", { mood: "normal" }]],

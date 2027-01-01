@@ -9,7 +9,7 @@ import type { ActingSheet } from "./sheet";
 export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch2.pearls": {
     "land-creature": {
-      glacelle: [["b1+300", "explain", { mood: "gentle" }]],
+      glacelle: [["b1+300", "explain", { mood: "gentle", front: true }]],
       tidefin: [
         ["b0", "think", { mood: "normal" }],
         [3400, "shy"],
@@ -20,7 +20,10 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
       ],
     },
     echoes: {
-      glacelle: [["b0", "point", { mood: "normal" }]],
+      glacelle: [
+        ["b0", "point", { mood: "normal", until: 1500 }],
+        [1600, "explain", { mood: "normal", front: true, until: 2800 }],
+      ],
       you: [["b0+200", "listen"]],
       "tidefin/1": [
         ["b1+100", "start", { until: 4200 }],
@@ -42,7 +45,9 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch2.wreck": {
     "all-of-them": {
-      tidefin: [["b1", "hips"]],
+      tidefin: [
+        ["b1+300", "hips", { mood: "proud", front: true, paw: "left" }],
+      ],
       glacelle: [["b1+400", "think", { mood: "normal" }]],
       you: [["b0+300", "shy", { mood: "gentle" }]],
     },
@@ -63,7 +68,11 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "riding-it": {
       "tidefin/1": [
-        ["b0", "explain", { mood: "determined", until: 2500 }],
+        [
+          "b0",
+          "explain",
+          { mood: "determined", front: true, paw: "left", until: 2500 },
+        ],
         ["b1+100", "listen"],
       ],
       you: [
@@ -99,7 +108,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
     "made-a-slide": {
       glacelle: [["b0-100", "shrug", { mood: "gentle" }]],
     },
-    again: { glacelle: [["b1", "proud", { mood: "gentle" }]] },
+    again: { glacelle: [["b1", "proud", { mood: "gentle", front: true }]] },
   },
   "ch2.rules": {
     "i-go-first": {
@@ -168,13 +177,13 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
     "my-face": {
       "glacelle/1": [
         ["b0", "hips", { mood: "determined", until: 2700 }],
-        ["b1", "explain", { mood: "normal" }],
+        ["b1", "explain", { mood: "normal", front: true }],
       ],
       "tidefin/1": [["b0+200", "listen"]],
       you: [["b0+300", "listen"]],
     },
     watch: {
-      "tidefin/1": [["b0", "proud"]],
+      "tidefin/1": [["b0", "proud", { front: true, until: 2500 }]],
       "glacelle/1": [["b0+900", "think"]],
     },
     "little-help": {
@@ -203,7 +212,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
       glacelle: [["b1+100", "listen"]],
     },
     "left-two": {
-      glacelle: [["b0", "explain", { mood: "worried" }]],
+      glacelle: [["b0+450", "explain", { mood: "worried", front: true }]],
       tidefin: [["open", "listen"]],
       you: [["b0+200", "listen"]],
     },
@@ -276,7 +285,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
       tidefin: [["b0", "explain", { mood: "normal" }]],
       glacelle: [
         ["open", "listen"],
-        ["b1", "explain", { mood: "normal" }],
+        ["b1", "explain", { mood: "normal", front: true }],
       ],
     },
     "what-gardener": {
@@ -284,7 +293,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     easy: {
       glacelle: [["b0", "point", { mood: "normal" }]],
-      tidefin: [["b1", "hips", { mood: "gentle" }]],
+      tidefin: [["b1", "hips", { mood: "gentle", front: true }]],
       you: [["b1+700", "nod"]],
     },
     "went-dark": {

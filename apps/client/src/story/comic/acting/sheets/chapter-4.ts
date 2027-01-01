@@ -41,13 +41,13 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     "know-the-way": {
       astrabun: [
         ["b0+600", "proud", { until: 2300 }],
-        [2450, "shrug", { mood: "normal" }],
+        [2450, "shrug", { mood: "normal", front: true }],
       ],
       you: [["b0+300", "listen"]],
     },
     "catch-me": {
       astrabun: [
-        ["b0", "hips", { mood: "happy", until: 3000 }],
+        ["b0", "hips", { mood: "happy", front: true, until: 3000 }],
         ["b1", "cheer"],
       ],
       you: [
@@ -85,7 +85,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch4.captain": {
     "small-again": {
       astrabun: [
-        ["b0+700", "shrug", { mood: "happy", until: 2900 }],
+        ["b0+700", "shrug", { mood: "happy", front: true, until: 2900 }],
         ["b1", "offer"],
       ],
       you: [
@@ -128,7 +128,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     "nebula-slept": { you: [[1400, "laugh", { mood: "gentle" }]] },
     // It has seen its home out there, and says nothing of it.
     "nice-view": {
-      astrabun: [["b0-500", "think", { mood: "sad" }]],
+      astrabun: [["b0-500", "think", { mood: "listening", gaze: "up" }]],
       you: [["b0+300", "listen"]],
     },
     anyway: {
@@ -137,7 +137,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "prove-me-wrong": {
       mystowl: [
-        ["b0", "shy", { until: 2200 }],
+        ["b0", "shy", { front: true, until: 2200 }],
         ["b1", "proud", { mood: "gentle" }],
       ],
       you: [
@@ -169,7 +169,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+500", "listen"]],
     },
     "sit-still": {
-      astrabun: [["b0", "sulk"]],
+      astrabun: [["b0", "sulk", { front: true }]],
       you: [["b0+700", "sulk"]],
     },
     "to-make-mochi": {
@@ -208,7 +208,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "just-keep-going": {
       mystowl: [
-        ["b0", "shrug", { mood: "gentle", until: 2300 }],
+        ["b0", "shrug", { mood: "gentle", front: true, until: 2300 }],
         ["b1", "nod", { mood: "happy" }],
       ],
       you: [
@@ -247,12 +247,12 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
       mystowl: [["b0+300", "think"]],
     },
     "smelled-mochi": {
-      wombolder: [["b0+550", "proud", { mood: "happy" }]],
+      wombolder: [["b0+550", "proud", { mood: "happy", front: true }]],
       tidefin: [["open", "listen"]],
     },
     "in-shifts": {
       tidefin: [["open", "shrug", { mood: "normal" }]],
-      wombolder: [["b1", "explain", { mood: "happy" }]],
+      wombolder: [["b1+450", "explain", { mood: "happy", front: true }]],
     },
     "the-note": {
       tidefin: [[1300, "cheer"]],

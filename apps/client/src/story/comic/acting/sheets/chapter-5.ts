@@ -11,7 +11,7 @@ const FLOATS_ON = { still: "It lies on the pond and has no wish to move." };
 export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch5.opening": {
     welcome: {
-      tidefin: [["b1", "explain"]],
+      tidefin: [["b1", "explain", { front: true }]],
       wombolder: [["b0+1000", "listen", { mood: "hurt" }]],
       you: [["b1+300", "listen", { mood: "hurt" }]],
     },
@@ -23,7 +23,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
     // Three backs before the light: Wombolder turns to answer.
     "ask-the-light": {
       tidefin: { still: "From behind, looking up at the light." },
-      wombolder: [["b1", "shrug"]],
+      wombolder: [["b1+350", "shrug", { front: true }]],
     },
     "at-your-speed": {
       wombolder: [["b0", "nod", { mood: "worried" }]],
@@ -172,7 +172,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch5.picture": {
     "all-white": {
-      lumoth: [["b1", "proud"]],
+      lumoth: [["b1", "proud", { front: true }]],
       halcyra: [["b0+2400", "sulk", { mood: "surprised" }]],
     },
     "thats-once": {
@@ -193,7 +193,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [["b0+600", "laugh"]],
     },
     "they-pick-things-up": {
-      sunbara: [["b0", "explain"]],
+      sunbara: [["b0", "explain", { front: true, until: "b1-200" }]],
       halcyra: [["b1", "proud", { mood: "normal" }]],
       you: [
         ["b0+300", "listen"],
@@ -278,10 +278,12 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
     "the-kingfisher": {
       halcyra: [
         ["b0", "listen", { mood: "gentle", until: 4100 }],
-        ["b1", "think", { mood: "gentle" }],
+        ["b1", "think", { mood: "gentle", front: true }],
       ],
     },
-    obviously: { halcyra: [["b0", "shy", { mood: "sad" }]] },
+    obviously: {
+      halcyra: [["b0", "shy", { mood: "sad", front: true, paw: "left" }]],
+    },
   },
   "ch5.atrium": {
     "sir-gleam": {
@@ -292,7 +294,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "no-shadows": {
       halcyra: [["b0", "worry"]],
-      lumoth: [["b1", "cheer"]],
+      lumoth: [["b1", "cheer", { front: true }]],
       you: [["b0+300", "start"]],
       sunbara: [["b1+500", "nod"]],
     },
@@ -391,7 +393,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "see-you": {
       sunbara: [["b0", "nod"]],
-      halcyra: [["b1", "proud", { mood: "gentle" }]],
+      halcyra: [["b1", "proud", { mood: "gentle", front: true }]],
       you: [
         ["b0+500", "laugh", { mood: "gentle" }],
         ["b1+500", "listen"],
@@ -414,7 +416,7 @@ export const CHAPTER_5_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     listening: {
       tidefin: [
-        ["b0", "shrug", { mood: "normal", until: 3300 }],
+        ["b0", "shrug", { mood: "normal", front: true, until: 3300 }],
         ["b2", "think", { mood: "listening" }],
       ],
       wombolder: [["b1", "explain", { mood: "worried" }]],
