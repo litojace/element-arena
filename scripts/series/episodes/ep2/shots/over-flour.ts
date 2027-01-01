@@ -14,12 +14,11 @@ import {
 } from "../kitchen-map";
 import type { Covers } from "../kitchen/room";
 import { pushMarks } from "./push-marks";
+import { PUSHED } from "./pushed";
 
 interface Pressed {
   /** The box has been pushed this far: its track lies on the bench. */
   box?: number;
-  /** What was pressed into the floor is gone: the blast blew flour over it. */
-  blownOver?: boolean;
 }
 /** How much of it lies on whoever was near, before the blast shook it. */
 const FRESH = 0.9;
@@ -72,15 +71,26 @@ export const flourLies = (flour: FallenFlour, over: Covers = {}): Covers => ({
   bench: [flour.bench, ...(over.bench ?? [])],
   beforeBench: [flour.atTheBench, ...(over.beforeBench ?? [])],
 });
-export const overFlour = (
-  { box, blownOver }: Pressed = {},
-  dusted = FRESH,
-) => ({
+/** From the blast to the film's end: the whole track lies on the bench, the
+ *  bare place where the box stood with it, and under all that comes over it
+ *  later; what was pressed into the floor is gone, blown over in 39. */
+export const afterTheBlast = (
+  { flour, pushTrack }: Ready,
+  over: Covers = {},
+): Covers => {
+  const { bench, beforeBench } = pushedOver(pushTrack, PUSHED[33], true);
+  return flourLies(flour, {
+    ...over,
+    bench: [...bench, ...(over.bench ?? [])],
+    beforeBench: [...beforeBench, ...(over.beforeBench ?? [])],
+  });
+};
+export const overFlour = ({ box }: Pressed = {}, dusted = FRESH) => ({
   dusted,
   sack: "burst" as const,
   covers: ({ flour, pushTrack }: Ready): Covers =>
     flourLies(flour, {
-      floor: blownOver ? [] : floorMarks(flour),
+      floor: floorMarks(flour),
       ...(box === undefined ? {} : pushedOver(pushTrack, box)),
     }),
 });

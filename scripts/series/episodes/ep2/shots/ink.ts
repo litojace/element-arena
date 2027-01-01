@@ -26,25 +26,28 @@ import {
   seenAt,
   SHUT,
 } from "./after-slam";
-import { flourLies } from "./over-flour";
+import { afterTheBlast } from "./over-flour";
 import { posed } from "./posed";
 
 /** The trails over the flour; and, once it has been dark, the smear. */
 const inked =
   (smeared = false) =>
-  ({ flour, ink }: Ready): Covers =>
-    flourLies(flour, {
-      ...ink.trails,
-      bench: [...ink.trails.bench!, ...(smeared ? [ink.smear] : [])],
+  (ready: Ready): Covers =>
+    afterTheBlast(ready, {
+      ...ready.ink.trails,
+      bench: [
+        ...ready.ink.trails.bench!,
+        ...(smeared ? [ready.ink.smear] : []),
+      ],
     });
 
 /** So far the one that comes to the box has come, 0 to 1. */
-export const stillRunning = ({ flour, ink }: Ready, far: number): Covers =>
-  flourLies(flour, ink.running(far));
+export const stillRunning = (ready: Ready, far: number): Covers =>
+  afterTheBlast(ready, ready.ink.running(far));
 
 /** Only along the cupboards' foot, its tip so far out from it, 0 to 1. */
-export const curling = ({ flour, ink }: Ready, curls = 0): Covers =>
-  flourLies(flour, ink.atTheFoot(curls));
+export const curling = (ready: Ready, curls = 0): Covers =>
+  afterTheBlast(ready, ready.ink.atTheFoot(curls));
 
 /** Where the two on the far side stand as 56 begins, when it ends, and after
  *  a small step to the others in 57: nobody ever behind anybody for long. */

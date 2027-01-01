@@ -14,7 +14,7 @@ import type { InRoom } from "../kitchen/room";
 import { BARE_CAKE, BENCH, floor } from "../kitchen-map";
 import { AT_THE_END, boxAtTheEnd, seenAt, SHUT } from "./after-slam";
 import { bagStays } from "./bag-stays";
-import { flourLies } from "./over-flour";
+import { afterTheBlast } from "./over-flour";
 import { posed } from "./posed";
 
 /** As far from Voltkit as in 48 and 49: both have made room for the box. */
@@ -103,10 +103,8 @@ export const shadowUnderTheSpoon = (
 });
 
 /** Nobody looks round: behind them so many dark lines are down the wall. */
-const firstLines =
-  (count: 1 | 2) =>
-  ({ flour, ink }: Ready) =>
-    flourLies(flour, { wall: ink.first(count) });
+const firstLines = (count: 1 | 2) => (ready: Ready) =>
+  afterTheBlast(ready, { wall: ready.ink.first(count) });
 
 /** 45 is seen from here. */
 export const BITES_FROM = seenAt(0.42, 8200, { feet: 1330 });
