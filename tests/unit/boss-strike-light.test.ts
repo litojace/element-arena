@@ -7,6 +7,7 @@ import { followOf } from "../../apps/client/src/boss-skills/kit/follow";
 import {
   clearOfWarnings,
   lightStrikes,
+  seamLight,
 } from "../../apps/client/src/boss-skills/strike-light";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { setLightsOn } from "../../apps/client/src/skill-light/asked";
@@ -83,6 +84,10 @@ function lightOf(
     strongest = 0;
     fx.time = time * 1000;
     lightStrikes(scene, state, bodies[body] as never);
+    for (const hit of followOf(fx, bodies[body].id).landings.now()) {
+      const seams = seamLight(hit, state);
+      if (seams) seen(seams.color, seams.strength);
+    }
     frames.push(strongest);
   }
   return { before: frames.slice(0, 30), after: frames.slice(30), colors };

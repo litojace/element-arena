@@ -6,6 +6,7 @@ import { AFTERMATH, clearsAt, leftOf } from "../kit/aftermath";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
+import { seamLight } from "../strike-light";
 import { thrownRound, type Throw } from "../kit/thrown";
 import {
   breakLook,
@@ -119,13 +120,22 @@ export function drawSlam(stage: Stage, hit: Slam) {
   );
   const clears = clearsAt(hit, stage.state),
     fade = leftOf(age, clears),
-    reach = smooth(age / 0.09) * 1.02;
-  drawBroken(stage, kept.floor, reach, fade, age);
+    reach = smooth(age / 0.09) * 1.02,
+    seams = seamLight(hit, stage.state);
+  drawBroken(stage, kept.floor, reach, fade, age, seams);
   drawShock(stage, x, y, radius, age);
   drawRim(stage, x, y, radius, age);
   for (const rock of kept.rock) {
     rock.sinks = Math.min(rock.sinks, clears);
-    drawHeaved(stage, slabOf(rock), rock, age);
+    // Beyond the middle a slab's face is turned to the light; nearer, its back.
+    drawHeaved(
+      stage,
+      slabOf(rock),
+      rock,
+      age,
+      {},
+      rock.y < y ? seams?.strength : 0,
+    );
     // Where it breaks up again it goes in a puff of its own dust.
     if (fx.lavish && rock.seed % 2)
       drawBillow(

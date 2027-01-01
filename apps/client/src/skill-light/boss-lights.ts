@@ -15,8 +15,9 @@ export interface StrikeLight {
   source: LightSource;
   /** The boss's own, or each body's where it has two. */
   colors: readonly number[];
-  /** Its size a share of the circle it strikes. */
-  strike: Required<Pick<Flash, "share">> & Pick<Flash, "ms" | "power" | "runs">;
+  /** Its pool a share of the circle it strikes. No share: the strike breaks
+   * the floor, and the light comes up through its cracks (`seamLight`). */
+  strike: Pick<Flash, "share" | "ms" | "power" | "runs">;
 }
 /** The hot seams a slam opens. */
 const SEAMS = 0xffa040;
@@ -28,7 +29,7 @@ export const BOSS_LIGHTS: Partial<
     slam: {
       source: "molten",
       colors: [SEAMS],
-      strike: { share: 0.62, ms: 900, power: 1.6, runs: true },
+      strike: { ms: 900, power: 1.2 },
     },
   },
   "storm-twins": {

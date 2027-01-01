@@ -93,7 +93,7 @@ export function pool(
 
 /** How strong a full strike of a boss lights the floor. */
 const BROAD = 0.52;
-/** A boss's strike on the floor it has just broken: one wide layer at every
+/** A boss's strike on a floor that stays whole: one wide layer at every
  * level, added, since its own colour laid on a floor of that colour is lost.
  * It lies over the floor's lines, so it must make way for every warning. */
 export function broadPool(

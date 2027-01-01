@@ -28,10 +28,9 @@ the address leaves it out, `LIGHT=0` does for a film.
 basic attack, without and with the light: stills of the same moments, and how
 much light lay on the floor. A basic gives the least light of its champion's
 moves (`skill-light/basic-light.ts`), since it comes with every attack. As the
-tables had them, six fighters' basics lit 15.5% of the screen on average (28%
-at most); held down, about 4.2% (6.5% at
-most), with four fifths less light in all. High and Low
-alike.
+tables had them, six fighters' basics lit 15.5% of the screen on average (28% at
+most); held down, about 4.2% (6.5% at most), with four fifths less light in all.
+High and Low alike.
 
 ## What it costs a frame
 
@@ -56,14 +55,17 @@ slower: they are wrong, don't quote them.
 A boss's strike lights the floor too (`skill-light/boss-lights.ts`, drawn by
 `boss-skills/strike-light.ts`): so far Cragmuff's Ground Slam and the Storm
 Twins' Thunderclap. Only once it has struck, never while it winds up, and it
-makes way for any other warning that reaches into it. One layer at every
-level, in the same floor budget. It counts in `boss-effect-budget.spec.ts`,
-whose limits it does not raise.
+makes way for any other warning that reaches into it. A light earns its cost
+only if it is seen at real speed on that boss's floor: on a floor that stays
+whole it is one wide pool, in the same floor budget; where the strike breaks a
+pale floor, as the Slam does, a pool is lost, so the light comes up through the
+cracks and on the slabs that face them (`seamLight`). It counts in
+`boss-effect-budget.spec.ts`, whose limits it does not raise.
 
 Cost of a frame in the 0.8 s after the hit, with four raiders standing still,
 against the same fight without it (cloud container, not a phone):
 
 | Attack      | Low   | High  | Error |
 | ----------- | ----- | ----- | ----- |
-| Ground Slam | +3.5% | +2.6% | ±0.6% |
+| Ground Slam | +2.2% | +2.9% | ±1.3% |
 | Thunderclap | +2.7% | +3.8% | ±0.3% |
