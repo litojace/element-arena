@@ -80,6 +80,8 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   breathOut: 12.3,
   bump: 7.0,
   burst: 5.2,
+  cackle: 4.9,
+  cackleFar: 12.8,
   cardTurn: 3.9,
   chair: 14.0,
   chew: 11.7,

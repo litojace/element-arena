@@ -73,6 +73,7 @@ export const CHAPTER_6_WALL: Comic = {
             },
             YOU_BY_THE_ROCK,
           ],
+          cues: [{ at: 600, cue: "cackle" }],
           bubbles: [
             {
               who: "lumiwick",

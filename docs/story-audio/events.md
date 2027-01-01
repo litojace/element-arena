@@ -14,7 +14,7 @@ the pages stood before this. Nobody has listened: lengths are measured, and
 likeness goes by each recording's source (sounds.md). ★ is what a player most
 plainly misses.
 
-**No laughs, since 31 Dec** (the owner, of the kids' giggle on the beach: "chỗ mấy con pet có tiếng cười hay gì á? cười ghê quá"). Every laugh and every voice made higher than it was is out: `cheer`, `copyGiggle`, `cackle`, `cackleFar`, `boo`, `aww` and `softCheer`. Nothing took their place, so the rows below that name them say what was there before. `tests/unit/story-events.test.ts` holds it.
+**No giggles, since 31 Dec** (the owner, of the kids' giggle on the beach: "chỗ mấy con pet có tiếng cười hay gì á? cười ghê quá"). The giggling group and the small voices made higher than they were are out: `cheer`, `copyGiggle`, `boo`, `aww` and `softCheer`. Nothing took their place, so the rows below that name them say what was there before. Lumiwick's laugh stays: it is a boss's, the pictures letter it, and they talk about it. `tests/unit/story-events.test.ts` holds it.
 
 **Done: the ★ of chapters 1 to 7 and the finale's,** held to their motion by
 `tests/unit/story-events.test.ts`, which lists them. Seven have a new recording
