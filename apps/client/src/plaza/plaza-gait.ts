@@ -130,13 +130,13 @@ function setOnFeet(
   size: number,
 ) {
   const mirror = mirrored(face),
-    long = legOf(id),
+    own = legOf(id),
     seen = { ...stride, toX: stride.toX * mirror },
     [L, R] = stride.feet.map((foot) =>
       legAt(
         { ...foot, x: foot.x * mirror, line: foot.line * mirror },
         seen,
-        long,
+        own,
       ),
     ) as [LegAt, LegAt],
     { share } = stride;

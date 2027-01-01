@@ -31,18 +31,34 @@ const OWN: Partial<Record<CharacterId, Gait>> = {
     lifts: { walk: 3, run: 3.8 },
   },
   shadopus: { ...LIGHT, reach: { walk: 8.4, run: 8.6 } },
+  // A bird's quick little steps: only its toes show, close under its belly.
+  halcyra: {
+    reach: { walk: 7, run: 6.4 },
+    quick: { walk: 5.2, run: 6.4 },
+    rises: { walk: 0.7, run: 1.2 },
+    lifts: { walk: 2.4, run: 3 },
+  },
 };
 export const gaitOf = (id: CharacterId): Gait =>
   HOVERING.includes(id) ? { ...LIGHT, glides: true } : (OWN[id] ?? LIGHT);
 
-/** From a champion's hip to its sole, in rig units: its bare leg's, as
- *  assets.ts hangs it. (Never its picture's: a costume's has room round it.) */
-const LEG = 12.1;
-const OWN_LEG: Partial<Record<CharacterId, number>> = {
-  sunbara: 10.4,
-  shadopus: 15.6,
-  mystowl: 12.5,
-  halcyra: 12.5,
+/** A champion's own leg, in rig units. */
+export interface Leg {
+  /** From its hip to its sole: its bare leg's, as assets.ts hangs it. (Never
+   *  its picture's: a costume's has room round it.) */
+  long: number;
+  /** How much of a step toward us or away is seen, as a way down or up the
+   *  picture. It is foreshortened, and mostly under the body: with more, the
+   *  leg's top would be out from under the belly. */
+  shows: number;
+}
+const LEG: Leg = { long: 12.1, shows: 0.4 };
+const OWN_LEG: Partial<Record<CharacterId, Leg>> = {
+  sunbara: { ...LEG, long: 10.4 },
+  shadopus: { ...LEG, long: 15.6 },
+  mystowl: { ...LEG, long: 12.5 },
+  // (Drawn as toes alone: any lower and they'd be off the body.)
+  halcyra: { long: 12.5, shows: 0.1 },
 };
 export const legOf = (id: CharacterId) => OWN_LEG[id] ?? LEG;
 
@@ -57,18 +73,15 @@ const SOLE = 4.2;
 /** How far the heel comes up behind a foot in the air (radians a unit). */
 const TUCKS = 0.055;
 
-/** Drawn from the side or the front, a step toward us or away is
- *  foreshortened, and mostly under the body: more of it down the picture would
- *  have the leg's top out from under the belly. */
-const DEPTH = { shows: 0.4, up: 1.3 };
+/** How much closer under the body both feet are, going toward us or away. */
+const TUCKED = 1.3;
 
-/** Where a leg `long` units from its hip to its sole goes from where it hangs,
- *  and how it turns, for its sole to be at `foot`: on the ground however high
+/** Where a leg goes from where it hangs, and how it turns, for its sole to be at `foot`: on the ground however high
  *  the body is over it. */
 export function legAt(
   foot: Foot,
   { rise, toX, toY, going }: Stride,
-  long: number,
+  { long, shows }: Leg,
 ) {
   const ahead = (foot.x - foot.line) * HIPS_GO,
     x = foot.line + Math.max(-HIPS_MOST, Math.min(HIPS_MOST, ahead)),
@@ -76,7 +89,7 @@ export function legAt(
     turn =
       -Math.asin(Math.max(-TURNS_MOST, Math.min(TURNS_MOST, out))) +
       toX * foot.up * TUCKS,
-    deep = foot.y * DEPTH.shows - Math.abs(toY) * going * DEPTH.up,
+    deep = foot.y * shows - Math.abs(toY) * going * TUCKED,
     tips = Math.abs(Math.sin(turn)) * SOLE;
   return {
     x,
@@ -85,16 +98,16 @@ export function legAt(
   };
 }
 
-/** One leg's picture, `long` from hip to sole and hung at (`x`, `y`), set on
+/** One leg's picture, hung at (`x`, `y`), set on
  *  its foot as far as the walk has it. Returns how far that turns it from the pose it had. */
 export function placeLeg(
   leg: Phaser.GameObjects.Image,
   { x, y }: { x: number; y: number },
   foot: Foot,
   stride: Stride,
-  long: number,
+  own: Leg,
 ): number {
-  const at = legAt(foot, stride, long),
+  const at = legAt(foot, stride, own),
     { share } = stride,
     was = leg.rotation;
   leg.setPosition(
