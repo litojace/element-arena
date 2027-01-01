@@ -114,6 +114,8 @@ export interface PlayedRecording {
   pitch?: number;
   /** Cut short this long after it began, s. */
   cut?: number;
+  /** From `cut` it dies away over this long (s). */
+  cutFade?: number;
 }
 
 /** Something else that plays into the bus, its times `lead` s later. */
@@ -150,7 +152,9 @@ export async function renderRecordings(
     gain.gain.value = p.level;
     source
       .connect(gain)
-      .connect(p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut) : out);
+      .connect(
+        p.cut ? cutShort(ctx, out, LEAD + p.at + p.cut, p.cutFade) : out,
+      );
     source.start(LEAD + p.at);
   }
   return withoutLead(await ctx.startRendering());

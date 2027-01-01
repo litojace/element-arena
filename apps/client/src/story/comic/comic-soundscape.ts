@@ -13,6 +13,7 @@ import { panelCues } from "./comic-cues";
 import type { ComicAudio } from "./comic-sounds";
 import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES } from "./cues";
+import { stopsAfter } from "./cues/cue";
 import { HEARD_MS } from "./cues/heard-for";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
@@ -85,7 +86,7 @@ export function quietStretches(panel: ComicPanel): Quiet[] {
     else
       sounds.push({
         from: at - SOUND_LEAD_MS,
-        to: at + Math.min(HEARD_MS[cue], tuning?.cutAfter ?? Infinity),
+        to: at + Math.min(HEARD_MS[cue], stopsAfter(tuning)),
         level: UNDER_SOUND,
         pace: AT_ONCE,
       });

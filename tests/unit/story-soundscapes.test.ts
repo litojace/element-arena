@@ -41,6 +41,7 @@ import {
 import { PLACES } from "../../apps/client/src/story/comic/soundscapes/places";
 import LEVELS from "../../apps/client/src/story/comic/soundscapes/places.levels.json";
 import POP from "../../apps/client/src/story/comic/soundscapes/pop.levels.json";
+import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
 import { HEARD_MS } from "../../apps/client/src/story/comic/cues/heard-for";
 import { m4aSeconds } from "../../scripts/sounds/m4a-seconds";
 
@@ -288,7 +289,7 @@ describe("a page's own sounds lead", () => {
     for (const { name, panel } of PANELS) {
       const stretches = quietStretches(panel);
       for (const [at, cue, , tuning] of panelCues(panel)) {
-        const heard = Math.min(HEARD_MS[cue], tuning?.cutAfter ?? Infinity);
+        const heard = Math.min(HEARD_MS[cue], stopsAfter(tuning));
         for (const ms of [at - SOUND_LEAD_MS, at, at + heard - 1])
           expect(levelAt(stretches, ms), `${name} ${cue}`).toBeLessThanOrEqual(
             UNDER_SOUND,
@@ -299,6 +300,12 @@ describe("a page's own sounds lead", () => {
     expect(db(UNDER_SOUND)).toBeLessThan(-6);
     expect(db(UNDER_SOUND)).toBeGreaterThan(-9);
   });
+  it("a sound somebody stops is heard until its fade is over", () => {
+    expect(stopsAfter()).toBe(Infinity);
+    expect(stopsAfter({ cutAfter: 300 })).toBe(300);
+    expect(stopsAfter({ cutAfter: 700, fadeOut: 400 })).toBe(1100);
+  });
+
   it("each cue is heard as long as its recording", () => {
     // (Out of step? npx tsx scripts/sounds/cue-lengths.ts, as it says.)
     for (const [cue, ms] of Object.entries(HEARD_MS)) {

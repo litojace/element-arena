@@ -33,8 +33,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.start": "Bắt đầu",
   "storymap.continue": "Chơi tiếp",
   "storymap.stages": "Các màn",
-  "storymap.done": "Qua chương rồi nha. Đi săn mấy ngôi sao còn sót đi.",
-  "storymap.doneAll": "Qua chương, gom sạch sao luôn. Quá đỉnh!",
+  "storymap.done": "Qua chương rồi. Còn vài ngôi sao đang đợi bạn quay lại.",
+  "storymap.doneAll":
+    "Qua chương, đủ mọi ngôi sao. Phải có ai viết một bài hát về bạn.",
   "storymap.locked.after": "Qua chương {n} để mở",
   "storymap.locked.soon": "Sắp ra mắt",
   // A comic's last page: the chapter that comes next.
@@ -48,11 +49,12 @@ const lines: Lines<typeof storymap> = {
     "Chưa tải được sao của bạn. Bản đồ tạm thời chưa hiện sao.",
 
   "storymap.comic": "Truyện tranh",
-  "storymap.comic.line": "Mọi chuyện bắt đầu từ đây. Lấy đồ ăn vặt đi.",
-  "storymap.comic.next": "Chuyện tiếp theo nè. Khỏi đánh, chỉ đọc thôi.",
+  "storymap.comic.line": "Mọi chuyện bắt đầu từ đây. Nhớ lấy đồ ăn vặt.",
+  "storymap.comic.next":
+    "Chuyện gì xảy ra tiếp theo? Lần này chỉ cần ngồi đọc.",
   "storymap.comic.read": "Đọc",
-  "storymap.comic.opening": "Chờ xíu, truyện đang mở…",
-  "storymap.coming": "Chờ xíu, sắp tới nơi rồi…",
+  "storymap.comic.opening": "Chờ một chút, truyện đang mở…",
+  "storymap.coming": "Chờ một chút, sắp tới nơi rồi…",
   "storymap.kind.duel": "Đấu 1v1",
   "storymap.kind.teams": "Đấu đội",
   "storymap.kind.ffa": "Hỗn chiến",
@@ -75,7 +77,8 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.book.sofar": "Tóm tắt",
   "storymap.book.stamp": "Con dấu chương",
-  "storymap.book.stamp.earned": "Của bạn rồi! Gom đủ mọi sao là lên màu vàng.",
+  "storymap.book.stamp.earned":
+    "Của bạn rồi! Gom đủ mọi sao thì con dấu lên màu vàng.",
   "storymap.book.stamp.gold": "Của bạn rồi. Lấp lánh ghê.",
   "storymap.book.stamp.todo": "Hạ Thú Giữ Nốt để đóng dấu trang này",
   "storymap.stamp.list": "Con dấu cốt truyện",
@@ -94,13 +97,13 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.keeper": "Hạ Thú Giữ Nốt",
   "storymap.friend.keeperIn": "Hạ Thú Giữ Nốt của chương {n}",
   "storymap.friend.as": "Dùng {name} hạ Thú Giữ Nốt",
-  "storymap.friend.later": "Còn nữa ở chương sau nha",
-  "storymap.friend.done": "Bạn thân chính hiệu luôn.",
-  "storymap.friend.up": "Thân thêm rồi nè",
+  "storymap.friend.later": "Chương sau vẫn còn nữa",
+  "storymap.friend.done": "Bạn thân. Chính thức rồi nha.",
+  "storymap.friend.up": "Thân nhau hơn rồi",
   "storymap.friend.avatarRule":
     "Tướng nào tặng {all} tim trong Cốt truyện là dùng được.",
   "storymap.friend.avatarLocked":
-    "{name} chỉ dành tấm này cho bạn thân: mới {n}/{all} tim thôi.",
+    "{name} chỉ dành tấm này cho bạn thân. Bạn đang có {n}/{all} tim.",
   "storymap.book.empty": "Chưa có gì hết. Mở chương này để lấp đầy trang.",
 
   "storymap.chest.label": "Rương sao ở mốc {n} sao",
@@ -110,8 +113,8 @@ const lines: Lines<typeof storymap> = {
   "storymap.chest.title": "Rương {n} sao",
   "storymap.chest.toGo": "Còn thiếu: {n} sao",
   "storymap.chest.next":
-    "Của bạn rồi đó! Qua một màn bất kỳ ở đây là rương bật mở. Encore không tính nha.",
-  "storymap.chest.got": "Mở rồi. Của bạn hết đó.",
+    "Của bạn rồi đó! Qua một màn bất kỳ ở đây là rương mở ra. Encore thì không tính.",
+  "storymap.chest.got": "Đã mở. Tất cả là của bạn.",
   "storymap.chest.holds": "Bên trong",
   "storymap.chest.opening": "Mở rương\n{n}\u00a0sao",
   "storymap.prize.see": "Xem {name}",
@@ -122,7 +125,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.prize.notYet": "Bạn chưa có",
   "storymap.prize.only": "Chỗ khác có không",
   "storymap.prize.onlyLine":
-    "Không đâu. Chỉ chế độ Cốt truyện có, cứ khoe thả ga.",
+    "Không có. Chỉ chế độ Cốt truyện mới có, nên bạn cứ tự hào mà khoe.",
   "storymap.prize.what": "Đây là gì",
 };
 export default lines;

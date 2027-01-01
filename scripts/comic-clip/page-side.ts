@@ -37,6 +37,8 @@ interface Heard {
   pitch: number;
   /** Falls silent this many seconds in, when it is cut off. */
   cut?: number;
+  /** From `cut` it dies away over this long (s). */
+  cutFade?: number;
 }
 const heard: Heard[] = [];
 const last = new Map<string, number>();
@@ -73,6 +75,7 @@ const recorder: ComicAudio = {
       volume: call.volume ?? 1,
       pitch: call.pitch ?? 1,
       cut: call.cut,
+      cutFade: call.cutFade,
     });
   },
 };
@@ -150,6 +153,7 @@ export async function soundtrack(from: number, placeAt?: number) {
       level: SOUND_FILES[h.sound].gain * h.volume,
       pitch: h.pitch,
       cut: h.cut,
+      cutFade: h.cutFade,
       recording: await decoded(SOUND_FILES[h.sound].url),
     })),
   );

@@ -15,6 +15,7 @@ import {
   COMIC_CUES,
   type ComicCue,
 } from "../../apps/client/src/story/comic/cues";
+import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
 import { MOMENT_MS } from "../../apps/client/src/story/comic/cues/moments";
 
 /** When something happens, and when it is over if it takes a while (ms). */
@@ -321,7 +322,7 @@ describe("what a picture shows happening", () => {
       }
       if (until === undefined) return;
       const [last, , , tuning] = heard.at(-1)!;
-      const ends = last + Math.min(tuning?.cutAfter ?? Infinity, lengthOf(cue));
+      const ends = last + Math.min(stopsAfter(tuning), lengthOf(cue));
       expect(Math.abs(ends - until)).toBeLessThanOrEqual(300);
     },
   );
