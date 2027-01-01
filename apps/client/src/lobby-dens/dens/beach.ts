@@ -6,7 +6,7 @@
  * rolled up, a palm islet with two gulls and a far island; on the sill a
  * shell, a snail's, a jar of sea glass and a succulent. Along the wall a
  * garland of shells, a net with glass floats, a framed doodle, a bar of
- * chimes over a ukulele, surfboards, a mask and a paddle; on the sand a
+ * chimes, a ukulele on its strap, surfboards, a mask and a paddle; on the sand a
  * torch, a sandcastle, a bucket and spade, a starfish, a cooler with a
  * coconut, a beach ball, and a straw mat under the party.
  *

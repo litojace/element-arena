@@ -325,8 +325,6 @@ never paints one (8 Dec 2026).
     fetched. `lobby-dens.spec.ts` ("a den you tap shows in the same
     frame…") holds it: the den, painted, in the tap's own task, before the
     server is even reached.
-- **The look is the painters'**: before and after this change, all eight
-  dens at 852×393 3× differ by under 1/255 a channel on average.
 
 ## Painted layers
 

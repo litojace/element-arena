@@ -11,9 +11,9 @@
  * windows light up and go dark, the neon buzzes and the marquee chases, a
  * plane blinks its way across (no clouds: owner, 9 Dec), the string lights
  * breathe, beacons pulse, the air-con fan turns, the vent smokes, the mug
- * steams, the lantern flickers, the cat sleeps, the balloon and the plants
- * sway and fireflies drift over the planter. And the flat roof that stands in
- * until the pictures are in.
+ * steams, the lantern flickers, the cat dreams of a fish, the balloon and the
+ * plants sway and fireflies drift over the planter. And the flat roof that
+ * stands in until the pictures are in.
  */
 import {
   GOLD,
@@ -150,14 +150,15 @@ const dream = () => {
     [-27, 31, 4.5],
     [-34, 43, 3],
   ] as const;
-  const round = (wider: number) =>
+  const round = (wider: number, lift = 0) =>
     puffs
       .map(
         ([x, y, r]) =>
-          `<circle cx="${n(u + x)}" cy="${n(v + y)}" r="${r + wider}"/>`,
+          `<circle cx="${n(u + x)}" cy="${n(v + y - lift)}" r="${n(r + wider)}"/>`,
       )
       .join("");
-  return `<g ${moves("den-glow", -0.7)}><g fill="#a99be0">${round(1.3)}</g><g fill="#f6f2ff">${round(0)}</g><path d="M${u - 13} ${v + 1}q9-9 20 0l7-5q-2 5 0 10l-7-5q-11 9-20 0Z" fill="#6fb9dc"/><circle cx="${u - 7.5}" cy="${v - 0.8}" r="1.5" fill="#2c2a55"/></g>`;
+  const fish = `<path d="M${u - 1} ${v - 3}q4-6 8-3l-2 4ZM${u - 13} ${v + 1}q9-10 20 0l8-6q-3 6 0 12l-8-6q-11 10-20 0Z" fill="#5a9fd0"/><path d="M${u - 11} ${v + 2.5}q8 5 16 0q-8 1.5-16 0Z" fill="#a9d8ee"/><circle cx="${u - 7.5}" cy="${v - 0.6}" r="1.4" fill="#2c2a55"/>`;
+  return `<g ${moves("den-glow", -0.7)}><g fill="#8478c4">${round(1)}</g><g fill="#b3a8e0">${round(0)}</g><g fill="#dcd5f6">${round(-1.1, 1.1)}</g>${fish}</g>`;
 };
 const benchLife = () =>
   `${dream()}<g ${moves("den-steam", -0.6)}>${wisp(`M${mug.x} ${mug.y}c4-6-4-10 0-16`, "#fff", 3)}</g><g ${moves("den-sway-slow den-from-foot", -1.4)}>${slot("balloon")}</g>`;
