@@ -40,6 +40,9 @@ export interface How {
   /** In place of the move its page has it play just then (a punch at the air
    *  that stood for a pointing paw). */
   instead?: true;
+  /** It turns to the reader's side for this, where it stands, its eyes on whom
+   *  it faced; and back by `until`, or stays so if its panel ends on it. */
+  front?: true;
   /** Where its eyes look from then on; "ahead": where its face does. */
   gaze?: Gaze | "ahead";
 }

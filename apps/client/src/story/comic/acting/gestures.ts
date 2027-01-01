@@ -41,6 +41,8 @@ export interface BodyAngles {
 /** What comes back again and again over a pose, and stops: a nod, a laugh. */
 export interface Pulse {
   adds: BodyAngles;
+  /** The forearm of the paw that leads swings out this much more. */
+  waves?: number;
   every: number;
   times: number;
 }
@@ -133,6 +135,16 @@ export const GESTURES = {
     body: { ahead: 8, aside: 5, cock: 8, ears: -0.4, tail: 8 },
     front: { lead: palm(72, 96) },
     side: { reach: arm(56, 88) },
+    eases: 0.8,
+  },
+  /** Hi: a raised paw goes from side to side. */
+  wave: {
+    face: "happy",
+    body: { aside: 3, cock: 9, nod: -3, ears: -0.5, tail: 10 },
+    front: { lead: palm(70, 104) },
+    side: { reach: arm(58, 96) },
+    pulse: { adds: {}, waves: 36, every: 400, times: 2 },
+    ms: 320,
     eases: 0.8,
   },
   /** That one, over there. */

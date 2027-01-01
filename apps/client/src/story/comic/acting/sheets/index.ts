@@ -16,6 +16,7 @@ import { CHAPTER_5_ACTING } from "./chapter-5";
 import { CHAPTER_6_ACTING } from "./chapter-6";
 import { CHAPTER_7_ACTING } from "./chapter-7";
 import type { ActingSheet, Cue, PanelActing, When } from "./sheet";
+import { toTheFront } from "./to-front";
 
 /** Every chapter's sheet, by comic id. */
 export const ACTING_SHEETS: Readonly<Record<string, ActingSheet>> = {
@@ -75,15 +76,14 @@ function behindTurns(actor: ComicActor): ComicActor {
   };
 }
 
-/** `actor` with what its part has it do. */
+/** `as` its page has it, with what its part has it do. */
 function acted(
-  actor: ComicActor,
+  as: ComicActor,
   cues: readonly Cue[],
   panel: ComicPanel,
   where: string,
 ): ComicActor {
-  if (actor.acts)
-    throw new Error(`acting: ${where} has acts in its page already`);
+  if (as.acts) throw new Error(`acting: ${where} has acts in its page already`);
   const told = cues.map(([when, does, how = {}]) => {
     const { until } = how;
     return {
@@ -93,6 +93,7 @@ function acted(
       until: until === undefined ? undefined : msOf(until, panel, where),
     };
   });
+  const actor = toTheFront(as, told, where);
   const acts = told.flatMap(({ does, at, until, paw }): Act[] =>
     does === "face" ? [] : [{ does, at, until, paw }],
   );

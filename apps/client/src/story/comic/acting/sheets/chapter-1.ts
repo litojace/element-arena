@@ -21,7 +21,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     // Out of the ground, arms up: its pose is the line. You jump, then listen.
     burst: {
-      wombolder: { still: "It bursts out with its arms up, and holds that." },
+      wombolder: [["b0+100", "wave", { until: "b1+900" }]],
       you: [
         [550, "start"],
         [1900, "listen"],
@@ -41,7 +41,11 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
   "ch1.planA": {
     "feel-that": {
       // It springs up; then quite still, its ear to the ground.
-      wombolder: [["b1+300", "listen"]],
+      wombolder: [
+        ["b0", "face", { mood: "happy" }],
+        ["b1+200", "nod", { mood: "happy", gaze: "ahead", until: "b1+1300" }],
+        ["b1+1700", "listen", { gaze: "down" }],
+      ],
       you: [["b1+500", "listen"]],
     },
     "the-hum": {
@@ -60,10 +64,10 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
       you: [[1600, "laugh", { mood: "gentle" }]],
     },
     "every-morning": {
-      wombolder: [["b0+200", "point", { mood: "gentle" }]],
+      wombolder: [["b0+200", "explain", { mood: "gentle", front: true }]],
     },
     "this-week": {
-      wombolder: [["b0+200", "worry"]],
+      wombolder: [["b0+200", "worry", { front: true }]],
     },
     wonky: {
       wombolder: [["b0", "point", { mood: "worried", instead: true }]],
@@ -98,8 +102,8 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
     echoes: {
       wombolder: [
         [600, "start", { until: 1700 }],
-        ["b0+700", "proud", { mood: "happy" }],
-        ["b1", "explain", { mood: "normal" }],
+        ["b0+700", "proud", { mood: "happy", until: "b1-100" }],
+        ["b1", "explain", { mood: "normal", front: true }],
       ],
       you: [
         [700, "start", { mood: "listening" }],
@@ -199,7 +203,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
       wombolder: [
         ["open", "listen"],
         [1500, "start", { until: 2600 }],
-        ["b1", "hips", { mood: "determined" }],
+        ["b1", "hips", { mood: "determined", front: true }],
       ],
       you: [
         ["b0+200", "listen"],
@@ -217,7 +221,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
     "new-champion": {
       wombolder: [
         ["b0+300", "listen"],
-        ["b1", "proud", { mood: "happy" }],
+        ["b1", "proud", { mood: "happy", front: true }],
       ],
       you: [
         [300, "cheer", { until: 2400 }],
@@ -265,10 +269,10 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
         ["b1", "think", { mood: "normal" }],
       ],
     },
-    holding: { terradon: [["b0", "worry"]] },
+    holding: { terradon: [["b0", "nod", { mood: "listening" }]] },
     "once-before": {
       terradon: [
-        ["b0", "think", { mood: "listening", until: 2900 }],
+        ["b0", "think", { mood: "listening", front: true, until: 2800 }],
         ["b1", "worry", { until: 4700 }],
       ],
       wombolder: [["open", "listen"]],
@@ -348,7 +352,10 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
         [2300, "listen"],
       ],
       terradon: [["b1", "offer", { mood: "gentle" }]],
-      you: [[2400, "listen"]],
+      you: [
+        ["open", "face", { mood: "gentle" }],
+        [2400, "listen"],
+      ],
     },
     // They sit down, one after the other: nothing else.
     horns: { you: [[2900, "laugh", { mood: "gentle" }]] },
@@ -384,7 +391,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
     "not-only-ours": {
       wombolder: [
         ["b0", "worry", { until: 2700 }],
-        ["b1", "hips", { mood: "gentle" }],
+        ["b1", "hips", { mood: "gentle", front: true }],
       ],
       you: [
         ["open", "listen"],
@@ -393,13 +400,13 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
       terradon: [["b1+900", "nod"]],
     },
     "pop-up": {
-      wombolder: [["b0", "proud", { mood: "gentle" }]],
+      wombolder: [["b0", "proud", { mood: "gentle", front: true }]],
       you: [[1000, "nod", { mood: "gentle" }]],
     },
     "still-pointing": {
       pangrove: [
         ["b0", "offer", { mood: "gentle", until: 2400 }],
-        [2700, "shrug", { mood: "gentle" }],
+        [2700, "shrug", { mood: "gentle", front: true }],
       ],
       you: [["b0+300", "listen"]],
     },

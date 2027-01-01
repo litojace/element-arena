@@ -169,6 +169,19 @@ function blended(
   };
 }
 
+/** Its leading paw this much further out just now, degrees. */
+function waving({ front, side, ...gesture }: Gesture, out: number): Gesture {
+  const swung = (a?: ArmAngles) => a && { ...a, fore: a.fore + out };
+  return {
+    ...gesture,
+    front: front && {
+      ...front,
+      lead: { ...front.lead, fore: front.lead.fore + out },
+    },
+    side: side && { ...side, reach: swung(side.reach) },
+  };
+}
+
 /** Who acts, and how it is seen just now. */
 interface Actor {
   who: CharacterId;
@@ -220,11 +233,18 @@ export function actingAt(
   }
   const armsOf = (weights: readonly number[]) =>
     weights.map((k, i) => k * rests[i].arm(gestureOf(acts[i].does).eases ?? 1));
-  const poses = acts.map(({ does }) => ({
-    ...gestureOf(does),
-    ...manner.arms?.[does],
-    ...(sits && manner.seated?.[does]),
-  }));
+  const poses = acts.map((act) => {
+    const { does } = act,
+      pose: Gesture = {
+        ...gestureOf(does),
+        ...manner.arms?.[does],
+        ...(sits && manner.seated?.[does]),
+      },
+      waves = pose.pulse?.waves ?? 0;
+    return waves && !still
+      ? waving(pose, waves * pulseAt(act, ms, manner.slow))
+      : pose;
+  });
   const profile = facing === "left" || facing === "right",
     one = (pick: (g: Gesture) => ArmAngles | undefined) =>
       blended(poses.map(pick), armsOf(upper), armsOf(fore));

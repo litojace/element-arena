@@ -53,6 +53,17 @@ describe("an actor's gestures", () => {
         if (arm) expect(arm.came, does).toEqual({ upper: eases, fore: eases });
     }
   });
+  it("wave the paw that leads from side to side, and no other", () => {
+    const acts: Act[] = [{ does: "wave", at: 0 }],
+      fore = Array.from({ length: 200 }, (_, i) =>
+        actingAt(acts, SEEN, 180 + 5 * i, false)!,
+      ),
+      way = fore.map(({ lead }) => lead!.fore),
+      out = (GESTURES.wave.front.lead.fore + 12) * (Math.PI / 180),
+      turns = way.filter((at, i) => i && at > out && way[i - 1] <= out);
+    expect(turns).toHaveLength(GESTURES.wave.pulse.times);
+    expect(fore.every(({ other }) => other === undefined)).toBe(true);
+  });
   it("pass into each other without a jump, in every view", () => {
     for (const facing of ["down", "left"] as const)
       for (const from of names)

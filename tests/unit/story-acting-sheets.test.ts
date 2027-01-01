@@ -8,9 +8,12 @@ import {
   partNames,
   withActing,
 } from "../../apps/client/src/story/comic/acting/sheets";
+import { toTheFront } from "../../apps/client/src/story/comic/acting/sheets/to-front";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import {
   asleepAt,
+  facingAt,
+  gazeAt,
   heldAt,
   motionEnds,
 } from "../../apps/client/src/story/comic/comic-timing";
@@ -123,7 +126,8 @@ describe("the sheets of acting", () => {
             .filter(({ at, end }) => from < end && to > at)
             .map(({ why }) => `${where}, ${actor.who}: ${does} as it ${why}s`),
           ...[from, to === Infinity ? 1e9 : to]
-            .filter((ms) => HELD_UP.test(heldAt(actor, ms)))
+            // (One paw waves out of a victory as it does out of any pose.)
+            .filter((ms) => does !== "wave" && HELD_UP.test(heldAt(actor, ms)))
             .map(() => `${where}, ${actor.who}: ${does}, its arms up`),
         ]);
       }),
@@ -148,7 +152,11 @@ describe("laying a sheet over a comic", () => {
       ...page,
       panels: page.panels.map((panel) => ({
         ...panel,
-        actors: panel.actors.map((a) => ({ ...a, acts: undefined, ...actor })),
+        actors: panel.actors.map((a) => ({
+          ...a,
+          ...{ acts: undefined, facing: "right" as const, turns: undefined },
+          ...actor,
+        })),
       })),
     })),
   });
@@ -170,5 +178,73 @@ describe("laying a sheet over a comic", () => {
   });
   it("won't be laid over acts its page has already", () => {
     expect(() => wonky({ acts: [{ does: "nod" }] })).toThrow(/wombolder/);
+  });
+});
+
+describe("turning to the front for a line", () => {
+  const TO_YOU: ComicActor = {
+    who: "wombolder",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 30, bottom: 10, height: 50 },
+  };
+  const seen = (actor: ComicActor, ms: number) => [
+    facingAt(actor, ms),
+    gazeAt(actor, ms),
+  ];
+
+  it("keeps its eyes on whom it faced, and goes back to them", () => {
+    const actor = toTheFront(
+      TO_YOU,
+      [{ at: 500, until: 2000, front: true }, { at: 2100 }],
+      "here",
+    );
+    expect(seen(actor, 499)).toEqual(["right", undefined]);
+    expect(seen(actor, 500)).toEqual(["down", "right"]);
+    expect(seen(actor, 2000)).toEqual(["right", undefined]);
+    expect(actor.spot).toEqual(TO_YOU.spot);
+  });
+  it("turns once for cues that follow each other, and stays to the end", () => {
+    const actor = toTheFront(
+      TO_YOU,
+      [
+        { at: 500, until: 1400, front: true },
+        { at: 1500, front: true },
+      ],
+      "here",
+    );
+    expect(actor.turns).toEqual([{ at: 500, facing: "down" }]);
+  });
+  it("opens the panel so, for a cue from its start", () => {
+    const actor = toTheFront(TO_YOU, [{ front: true }], "here");
+    expect(actor.turns).toEqual([]);
+    expect(seen(actor, 0)).toEqual(["down", "right"]);
+  });
+  it("says which cue can't be told there", () => {
+    const front = { at: 500, front: true } as const;
+    expect(() => toTheFront(TO_YOU, [front, { at: 900 }], "a page")).toThrow(
+      /a page is still to the front at 900/,
+    );
+    expect(() =>
+      toTheFront({ ...TO_YOU, facing: "down" }, [front], "a page"),
+    ).toThrow(/a page isn't side on at 500/);
+    const turns = [{ at: 800, facing: "left" as const }];
+    expect(() => toTheFront({ ...TO_YOU, turns }, [front], "a page")).toThrow(
+      /a page turns by itself after 500/,
+    );
+  });
+  it("is never for who sits, walks or reaches just then", () => {
+    const busy = PANELS.flatMap(({ panel, names, parts, where }) =>
+      panel.actors.flatMap((actor, i) => {
+        const part = parts[names[i]!];
+        if (!part || "still" in part) return [];
+        if (!part.some(([, , how]) => how?.front)) return [];
+        const { reach, layer, seat } = { seat: undefined, ...actor };
+        return actor.pose === "sit" || seat || reach || layer
+          ? [`${where}: ${names[i]}`]
+          : [];
+      }),
+    );
+    expect(busy).toEqual([]);
   });
 });
