@@ -8,9 +8,10 @@
 /** Presses closer together than this are one. */
 export const DOUBLE_TAP_MS = 400;
 
-/** Answers, for each press in turn, whether it counts. */
+/** Answers, for each press in turn, whether it counts. Made as a screen opens:
+ *  the press that opened it is the first. */
 export function pressGuard(now: () => number = () => performance.now()) {
-  let last = -Infinity;
+  let last = now();
   return () => {
     const at = now();
     if (at - last < DOUBLE_TAP_MS) return false;

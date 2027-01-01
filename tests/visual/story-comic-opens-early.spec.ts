@@ -3,6 +3,7 @@ import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPage } from "../../apps/client/src/story/comic/comic-types";
 import { LOCALES } from "../../apps/client/src/i18n/all";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import {
   TIME_TO_BE_WHOLE,
   allPagesIn,
@@ -83,12 +84,20 @@ async function openHeld(
 
 const comic = (page: Page) => page.locator(".story-comic");
 const waiting = (page: Page) => page.locator(".sc-wait.is-shown");
-/** Answer, if the page asks; else tap on. */
+/** Answer, once the page asks; till then press Next (which takes no press
+ *  while the next page is waited for: force it, so the script doesn't wait
+ *  as well). */
 const onward = async (page: Page) => {
-  const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
-  if (await reply.count()) await reply.first().click({ force: true });
-  else await page.locator(".sc-pages").click();
+  const reply = page.locator(".sc-go.is-answering .sc-reply");
+  if (await reply.count()) await reply.first().click();
+  else await page.locator(".sc-next").click({ force: true });
 };
+/** On, to where the next page is waited for. */
+const intoTheWait = (page: Page) =>
+  expect(async () => {
+    if (!(await waiting(page).count())) await onward(page);
+    expect(await waiting(page).count()).toBe(1);
+  }).toPass({ timeout: 20_000, intervals: [DOUBLE_TAP_MS] });
 
 test("a page still being made is waited for, with words that say so, and Back and Skip work meanwhile", async ({
   browser,
@@ -100,12 +109,13 @@ test("a page still being made is waited for, with words that say so, and Back an
     PHONE,
   );
   await expect(comic(page)).not.toHaveAttribute("data-whole");
-  await page.locator(".sc-pages").click();
-  if (!(await waiting(page).count())) await page.locator(".sc-pages").click();
-  await expect(waiting(page)).toBeVisible();
-  // More taps are no more steps, and nothing of the page shows before it is
-  // whole.
-  for (let i = 0; i < 3; i++) await page.locator(".sc-pages").click();
+  await intoTheWait(page);
+  // More presses are no more steps, and nothing of the page shows before it
+  // is whole.
+  for (let i = 0; i < 3; i++) {
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    await page.keyboard.press("ArrowRight");
+  }
   await expect(comic(page)).toHaveAttribute("data-page", before);
   await expect(page.locator(`.sc-page[data-page="${next}"] *`)).toHaveCount(0);
 
@@ -134,8 +144,7 @@ test("the cast that has played out comes to rest on its stills while a page is w
   );
   const panel = page.locator(".sc-panel.is-playing");
   const live = page.locator(".sc-page.is-current .sc-live");
-  await page.locator(".sc-pages").click();
-  if (!(await waiting(page).count())) await page.locator(".sc-pages").click();
+  await intoTheWait(page);
   // (Its rigs go once they have faded off its stills, which stay.)
   await expect(panel).toHaveClass(/is-resting/);
   await expect(live).toHaveCount(0);
@@ -371,8 +380,7 @@ for (const { lang, size, name } of SIZES)
       size,
     );
     await snap(page, info, `story-comic-page-asked-${lang}-${name}`);
-    await onward(page);
-    await expect(waiting(page)).toBeVisible();
+    await intoTheWait(page);
     await settle(page);
     await expect(page.locator(".sc-go")).toHaveCSS("opacity", "0");
     await snap(page, info, `story-comic-page-wait-${lang}-${name}`);

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import {
   allPagesIn,
   checkEveryPage,
@@ -33,15 +34,6 @@ const SIZES = [
   { width: 852, height: 393, phone: true, inset: ISLAND },
   { width: 1440, height: 900, phone: false, inset: undefined },
 ] as const;
-
-/** Hold Skip down for `ms`, then let go. */
-async function holdSkip(page: Page, ms: number) {
-  const b = (await page.locator(".story-comic .sc-skip").boundingBox())!;
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(ms);
-  await page.mouse.up();
-}
 
 /**
  * A page's near layer (a framing tuft, or the burst's clods of dirt): how
@@ -128,18 +120,20 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     fetched.length = 0;
     await expect(comic).toHaveAttribute("data-page", "road");
     await expect(page.locator(".sc-back")).toBeDisabled();
-    // A tap on the page goes on, as Next does; a tap while a panel still
-    // plays finishes its motion first.
-    const tapPage = () => page.locator(".sc-pages").click();
-    await stepOnce(page, tapPage);
+    // Next goes on; while a panel still plays it finishes its motion first.
+    // (What a tap anywhere else does: story-comic-buttons.spec.ts.)
+    const pressNext = () => page.locator(".sc-next").click();
+    await stepOnce(page, pressNext);
     await expect(comic).toHaveAttribute("data-page", "why");
-    await stepOnce(page, tapPage);
+    await stepOnce(page, pressNext);
     await expect(comic).toHaveAttribute("data-page", "wake");
     await expect(shownPanels(page)).toHaveCount(1);
-    // Panel 2 has just begun (it plays 3 s): the first tap finishes it.
-    await tapPage();
+    // Panel 2 has just begun (it plays 3 s): the first press finishes it.
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    await pressNext();
     await expect(comic).toHaveAttribute("data-page", "wake");
-    await tapPage();
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    await pressNext();
     await expect(comic).toHaveAttribute("data-page", "burst");
     // A turn fades, never cuts: the new page is on top, and the page it
     // left hides only once the new one has faded in.
@@ -164,12 +158,14 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     await expect(comic).toHaveAttribute("data-page", "road");
     for (let i = 0; i < 4; i++)
       await stepOnce(page, () => page.keyboard.press("ArrowRight"));
-    // The replies wait: a tap on the page doesn't skip them.
+    // The replies wait: Next only brings them, and is gone once they are up.
     await expect(comic).toHaveAttribute("data-page", "reply");
     await expect(page.locator(".sc-reply")).toHaveCount(2);
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    await pressNext();
     await expect(page.locator(".sc-next")).toBeHidden();
-    await tapPage();
-    await tapPage();
+    await page.waitForTimeout(DOUBLE_TAP_MS);
+    await page.keyboard.press("ArrowRight");
     await expect(comic).toHaveAttribute("data-page", "reply");
     // No page count: a reply's own page would change its total.
     await expect(page.locator(".sc-pageno")).toHaveCount(0);
@@ -208,25 +204,18 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     });
     expect(fetched, "fetched while reading").toEqual([]);
 
-    // Skip leaves on a hold; a short press does nothing. Escape leaves at once.
-    for (const how of ["hold", "key"] as const) {
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__comicDone = w.__storyComic.open("ch1.opening");
-      });
-      await expect(comic).toBeVisible({ timeout: 30_000 });
-      if (how === "hold") {
-        await holdSkip(page, 150);
-        await page.waitForTimeout(700);
-        await expect(comic).toBeVisible();
-        await holdSkip(page, 900);
-      } else await page.keyboard.press("Escape");
-      await expect(comic).toHaveCount(0);
-      expect(await page.evaluate(() => (window as any).__comicDone)).toEqual({
-        picked: {},
-        skipped: true,
-      });
-    }
+    // Escape leaves at once. (Skip, held: story-comic-buttons.spec.ts.)
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__comicDone = w.__storyComic.open("ch1.opening");
+    });
+    await expect(comic).toBeVisible({ timeout: 30_000 });
+    await page.keyboard.press("Escape");
+    await expect(comic).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__comicDone)).toEqual({
+      picked: {},
+      skipped: true,
+    });
     expect(errors).toEqual([]);
   } finally {
     await context.close();
@@ -287,15 +276,15 @@ test("a turn to a page that opens on part of its width fades the page beside it"
   );
   try {
     const comic = page.locator(".story-comic");
-    const tapPage = () => page.locator(".sc-pages").click();
+    const pressNext = () => page.locator(".sc-next").click();
     const left = page.locator('.sc-page[data-page="everybody"] .sc-panel');
     // A whole page over a whole page: the one left stays till it is covered.
-    for (let turns = 0; turns < 3; turns++) await stepOnce(page, tapPage);
+    for (let turns = 0; turns < 3; turns++) await stepOnce(page, pressNext);
     await expect(comic).toHaveAttribute("data-page", "everybody");
     await expect(comic).not.toHaveClass(/is-part-shown/);
     // The next page's first panel is half of it: beside it the page it left
     // would stand whole, then go in one frame (seen in its clip, 23 Dec).
-    await stepOnce(page, tapPage);
+    await stepOnce(page, pressNext);
     await expect(comic).toHaveAttribute("data-page", "all-day-long");
     await expect(comic).toHaveClass(/is-part-shown/);
     expect(
@@ -303,7 +292,7 @@ test("a turn to a page that opens on part of its width fades the page beside it"
     ).toBe("opacity, visibility");
     await expect(left).toHaveCSS("opacity", "0");
     // Its second half fills the page, and the page left stays away.
-    await stepOnce(page, tapPage);
+    await stepOnce(page, pressNext);
     await expect(shownPanels(page)).toHaveCount(2);
     await expect(comic).not.toHaveClass(/is-part-shown/);
     await expect(left).toBeHidden();
@@ -327,8 +316,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
   try {
     const comic = page.locator(".story-comic");
     await expect(comic).toHaveClass(/is-moving/);
-    // A tap turns the page without the phone's tap highlight flashing
-    // over the panels.
+    // A tap never flashes the phone's tap highlight over the panels.
     expect(
       await page
         .locator(".sc-pages")
@@ -347,7 +335,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     const road = await nearLayer(page, "road");
     expect(road.opacity).toBe("1");
     expect(road.animations).not.toContain("sc-fly");
-    await stepOnce(page, () => page.locator(".sc-pages").click());
+    await stepOnce(page, () => page.locator(".sc-next").click());
     await expect(
       page.locator('.sc-page[data-page="why"] .sc-panel.is-playing .sc-live'),
     ).toHaveCount(1);
@@ -386,7 +374,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
     expect((await nearLayer(page, "road")).opacity).toBe("1");
     expect((await nearLayer(page, "burst")).opacity).toBe("0");
     for (let i = 0; i < PAGES.indexOf("burst"); i++)
-      await stepOnce(page, () => page.locator(".sc-pages").click());
+      await stepOnce(page, () => page.locator(".sc-next").click());
     await expect(comic).toHaveAttribute("data-page", "burst");
     await page.waitForTimeout(1500);
     const moving = await page.evaluate(() =>

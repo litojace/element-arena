@@ -1030,17 +1030,14 @@
   }
 }
 
-/* The replies fade in one after the other once it is their turn
-   (foot-turn.ts). Until then they keep their room, unseen. */
+/* The replies fade in one after the other, once the page's last bubble is up
+   (comic-screen.ts, repliesAt); then it is their turn (foot-turn.ts). Until
+   then they keep their room, unseen. */
 :root[data-ui="poster"] .story-comic .sc-reply {
-  visibility: hidden;
+  animation: sc-reply 300ms ease-out var(--replies-at, 0ms) both;
 }
-:root[data-ui="poster"] .story-comic .is-answering .sc-reply {
-  visibility: visible;
-  animation: sc-reply 300ms ease-out both;
-}
-:root[data-ui="poster"] .story-comic .is-answering .sc-reply:nth-child(2) {
-  animation-delay: 260ms;
+:root[data-ui="poster"] .story-comic .sc-reply:nth-child(2) {
+  animation-delay: calc(var(--replies-at, 0ms) + 260ms);
 }
 @keyframes sc-reply {
   from {
