@@ -1,7 +1,7 @@
 // Breaks in the court's floor, drawn as solid shapes: cracks that taper,
 // with whatever glows under the floor showing through.
 import type Phaser from "phaser";
-import { clamp, hash, TAU } from "./motion";
+import { blend, clamp, hash, TAU } from "./motion";
 import { fillConvex, fillRun, type Point } from "./plain";
 
 type G = Phaser.GameObjects.Graphics;
@@ -133,6 +133,8 @@ export interface CrackLook {
   /** How hot it is under the floor, 0 (none) to 1. */
   heat: number;
   alpha: number;
+  /** What shines up through them instead of that heat (0 to 1 strong). */
+  light?: { color: number; strength: number };
 }
 /** The cracks, opened as far as `reach` (0 to 1). */
 export function drawCracks(
@@ -162,11 +164,19 @@ export function drawCracks(
       fillRun(solid, left, right);
     }
   };
+  const { light, heat } = look,
+    // Never less than that heat, so it takes over from it without a blink.
+    shines = light ? Math.max(light.strength, 0.6 * heat) * look.alpha : 0;
   // Its lower lip catches the light from the upper left; on a small one across
   // it would be thinner than a screen's own point.
-  const wide = cracks.filter((c) => c.from === 0);
-  each(1.15, look.lip, 0.75 * look.alpha, 2, 1, wide);
+  const roots = cracks.filter((c) => c.from === 0);
+  each(1.15, look.lip, 0.75 * look.alpha, 2, 1, roots);
   each(1, look.dark, 0.95 * look.alpha, 0);
-  if (look.heat > 0.02)
-    each(0.52, look.heart, look.heat * look.alpha, 0.5, 0.86);
+  if (light && shines > 0.01) {
+    // It dies from the edges in, so the crack is dark and deep again at once.
+    const seen = Math.min(1, 2.5 * shines),
+      wide = Math.sqrt(shines);
+    each(wide, light.color, seen, 0);
+    each(0.45 * wide, blend(light.color, 0xffffff, 0.55), seen, 0, 0.9, roots);
+  } else if (heat > 0.02) each(0.52, look.heart, heat * look.alpha, 0.5, 0.86);
 }
