@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { BRIEFING, BRIEFING_PARTS, GUIDE } from "./briefing-page";
 import {
   createRoom,
   openHub,
@@ -122,12 +123,8 @@ async function cardFits(
   action: string,
 ) {
   await settle(page);
-  const sheet = await page
-    .locator("#arena-overlay")
-    .evaluate((o) => o.classList.contains("is-sheet"));
-  const parts = sheet
-    ? ["rc-head", "rc-body", "rc-foot"].map((p) => `${card} > .${p}`)
-    : [card];
+  const sheet = card === BRIEFING;
+  const parts = sheet ? BRIEFING_PARTS : [card];
   for (const part of parts) inSafe(await boxOf(page, part), s, part);
   await expect(page.locator(action)).toBeInViewport({ ratio: 1 });
 }
@@ -194,17 +191,17 @@ for (const s of SIZES)
         a.start();
       });
       await step(page);
-      await expect(page.locator(".rc-card.is-briefing")).toBeVisible();
-      await expect(page.locator(".rc-card.is-briefing .rc-body")).toContainText(
+      await expect(page.locator(BRIEFING)).toBeVisible();
+      await expect(page.locator(GUIDE)).toContainText(
         "first pick the 5 blessings of the floors before it",
       );
-      await expect(page.locator(".rc-card.is-briefing .rc-body")).toContainText(
+      await expect(page.locator(GUIDE)).toContainText(
         "you start again from floor 6.",
       );
-      await expect(page.locator(".rc-card.is-briefing")).toContainText(
+      await expect(page.locator(BRIEFING)).toContainText(
         "Climbing from floor 6",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-checkpoint-briefing-${s.name}`);
 
       // The first catch-up choice: five pips, none filled yet.

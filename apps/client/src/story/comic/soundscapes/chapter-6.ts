@@ -26,7 +26,6 @@ export const CHAPTER_6_SHEETS = {
   },
   "ch6.square": {
     "first-hearth": {
-      place: "peaks-cold",
       hush: [
         {
           at: 0,
