@@ -38,9 +38,9 @@ import { fainting, stillAloft } from "./fainting";
 import { Hover, HOVER_LIFT, hoverBob } from "./hover";
 import {
   FAR_SOLE,
+  floorUnder,
   groundHolds,
   layTail,
-  SOLES,
   type Stance,
 } from "./on-ground";
 import { tailShade } from "./tail-shade";
@@ -50,6 +50,7 @@ import {
   clothTucked,
   floatOf,
   rising,
+  backpieceUp,
   seatPose,
   sinking,
 } from "./champion-sits";
@@ -1066,7 +1067,9 @@ export class FighterRig {
     // (It gets up from the seat it had: in the air, or on the ground.)
     if (state === "sit") this.seat.inAir = !!pose.meditates;
     const seated = this.seatDepth(state === "sit", t, now, reduced),
-      { inAir } = this.seat;
+      { inAir } = this.seat,
+      // (Its ground counts for it then.)
+      onSeat = inAir ? 0 : seated;
     if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
@@ -1884,7 +1887,11 @@ export class FighterRig {
     // with the torso, on the torso's joint, and never turns with a ring. (Side and rear views get the lean below.)
     this.images
       .get("backpiece")
-      ?.setPosition(body.x, body.y)
+      ?.setPosition(
+        body.x,
+        body.y -
+          backpieceUp(this.character, dir, skinOfSuffix(this.suffix)) * onSeat,
+      )
       .setScale(body.scaleX, body.scaleY)
       .setRotation(dir === "down" ? body.rotation : 0);
     // Seen from behind, a champion whose near paw holds something has its
@@ -1944,18 +1951,19 @@ export class FighterRig {
     const lifted = Math.max(0, (ground - this.groundPointY(y)) / this.baseY),
       stands =
         (state === "defeat" ? stillAloft(t) : 1) *
-        (1 - seated) *
+        (inAir ? 1 - seated : 1) *
         groundHolds(lifted);
-    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands;
+    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands * (1 - onSeat);
     this.stance = {
       id: this.character,
       suffix: this.suffix,
       dir,
       // (Squashed about its feet, the line over its soles; who hovers has it
       // where its feet are.)
-      floor: SOLES - (offsetY + hovered) / sy,
+      floor: floorUnder(onSeat) - (offsetY + hovered) / sy,
       turn: this.root.rotation,
       stands,
+      seated: onSeat,
     };
     this.meets("tail", layTail(tail, this.stance));
     if (redesign?.backWeapon)
@@ -1972,11 +1980,10 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
-    const onLegs = inAir ? 0 : seated;
-    if (onLegs || this.seatedLegs.shown)
+    if (onSeat || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,
-        onLegs,
+        onSeat,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
       );

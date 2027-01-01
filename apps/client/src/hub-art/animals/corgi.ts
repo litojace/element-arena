@@ -1,12 +1,22 @@
+import { drawClods, drawDrops, drawHole } from "./corgi-flung";
 import {
   hold,
   doing,
+  faceAs,
   swell,
   turned,
   walkers,
   walkOn,
   type GaitSpec,
 } from "./gait";
+import { COAT, CREAM, DEEP, LIGHT, LINE, WHITE } from "./corgi-coat";
+import { makeCorgiTurned } from "./corgi-turned";
+import { CORGI_FEET, CORGI_SAT, makeCorgiViews } from "./corgi-views";
+import { CORGI_POSES, isCorgiPose } from "./corgi-poses";
+import { makeCorgiRoll } from "./corgi-roll";
+import { easeStance, footAt, standing } from "./stance";
+import type { BodyPose } from "./turned-body";
+import { gaitsAt, makeGroundShadow, type Heading } from "./heading";
 import { joint, reachTo, traceLimb, type Pt } from "./limb";
 import {
   outline,
@@ -15,6 +25,7 @@ import {
   type Brushes,
   type Ctx,
   type Knot,
+  type Sprite,
 } from "./kit";
 
 /**
@@ -24,13 +35,6 @@ import {
  * (coat, haunch, neck, head, ears, muzzle), then posed on its joints: it
  * trots, sits, sniffs the ground, bows in a stretch, pants and barks.
  */
-const COAT = "#eb9b47",
-  DEEP = "#b8661f",
-  LIGHT = "#ffd596",
-  WHITE = "#fff8ee",
-  CREAM = "#f7e3c6",
-  LINE = "#5c3420";
-
 /** Where its joints are, standing: the hip, and the shoulder from it. */
 const HIP: Pt = [-13, -16.5],
   SPINE = 25;
@@ -48,6 +52,8 @@ const GAIT: GaitSpec = {
   swing: 0.5,
   lift: 4,
 };
+/** The same dog's feet where the other headings show them. */
+const TURNED = gaitsAt(GAIT, CORGI_FEET, CORGI_SAT);
 /** Sitting, the hind feet come under it. */
 const SAT: GaitSpec = {
   ...GAIT,
@@ -60,17 +66,28 @@ const SAT: GaitSpec = {
 };
 
 export interface DogLook {
+  /** Just out of the pond: drops fly as it shakes. */
+  wet?: boolean;
+  /** Fewer bits in the air (Low graphics). */
+  few?: boolean;
   collar?: string;
   pant?: boolean;
   /** The dog itself: it keeps its own walk (gait.ts). */
   who?: object;
+  /** The way it faces; `face` mirrors every one but front and back. */
+  heading?: Heading;
+  /** Its head tipped to a side (radians), as a puzzled dog's. */
+  tip?: number;
+  /** Reduce motion: its stances without the fidgeting. */
+  calm?: boolean;
 }
 
 export function makeCorgi(K: AnimalKit, B: Brushes) {
-  const { memo, blit, shadow, lt, dk, rgba } = K;
+  const { memo, blit, lt, dk, rgba } = K;
   const { bake, ell, dot, ink, fillLine, soft, within, fur, melt, eye, shut } =
     B;
-  const walkerOf = walkers();
+  const walkerOf = walkers(),
+    ground = makeGroundShadow(K, B, 26, 6.4);
 
   /* ------------------------------------------------------------ the parts */
 
@@ -389,6 +406,44 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     );
 
   /** The open mouth and its tongue, hung from the lip at (0, 0). */
+  /** The mouth open wide, for a yawn or a bark: the dark of it, the tongue
+   *  lying inside, and the white chin under it. */
+  const gape = () =>
+    memo("corgi-gape", () =>
+      bake(18, 18, 8, 3, (g) => {
+        outline([
+          [-5.4, -1],
+          [5, -1],
+          [5.6, 4],
+          [4.4, 9],
+          [0.6, 11.4],
+          [-3.6, 9.4],
+          [-5.6, 4],
+        ])(g);
+        fillLine(g, WHITE, LINE, PEN);
+        soft(g, 0.4, 10, 4.4, 1.8, "#b99a9c", 0.6);
+        outline([
+          [-3.9, -1],
+          [3.8, -1],
+          [4.2, 3.6],
+          [3, 7.2],
+          [0.4, 8.8],
+          [-2.6, 7.4],
+          [-4.2, 3.6],
+        ])(g);
+        fillLine(g, "#5e1e2c", "#3c1220", 0.5);
+        outline([
+          [-2.4, 5.4],
+          [0.3, 4],
+          [3, 5.2],
+          [2.4, 7.2],
+          [0.4, 8.2],
+          [-1.9, 7.3],
+        ])(g);
+        fillLine(g, "#ff8597", "#b3445a", 0.4);
+        soft(g, 0, 5.6, 1.4, 0.8, "#ffffff", 0.5);
+      }),
+    );
   const jaw = () =>
     memo("corgi-jaw", () =>
       bake(14, 14, 6, 2, (g) => {
@@ -501,7 +556,14 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /* ------------------------------------------------------------- the dog */
 
   /** A leg from its first joint in the body down to the paw. */
-  function leg(g: Ctx, pts: Pt[], r: number[], far: boolean, lean: number) {
+  function leg(
+    g: Ctx,
+    pts: Pt[],
+    r: number[],
+    far: boolean,
+    lean: number,
+    foot?: Sprite,
+  ) {
     const [a, b] = [pts[0], pts[pts.length - 1]],
       coat = far ? dk(COAT, 0.2) : COAT,
       sock = far ? "#dcc6b6" : WHITE,
@@ -526,7 +588,8 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     g.stroke();
     g.fillStyle = hue(far ? 1 : 0);
     g.fill();
-    blit(g, paw(far), b[0] + 0.6, b[1], 1, false, 1, lean);
+    if (foot) blit(g, foot, b[0], b[1]);
+    else blit(g, paw(far), b[0] + 0.6, b[1], 1, false, 1, lean);
   }
   /** A hind leg: hip, knee forward, hock back, foot. `sat` lays the foot
    *  flat under a sitting dog. */
@@ -557,8 +620,21 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     o: DogLook = {},
   ) {
     const w = walkerOf(o.who, "corgi"),
-      dt = walkOn(w, st === "sit" ? SAT : GAIT, t, x, y, face, s),
+      heading = o.heading ?? "side",
       since = doing(w, st, t),
+      to = (isCorgiPose(st) ? CORGI_POSES[st] : CORGI_POSES.stand)(
+        since,
+        !!o.calm,
+      ),
+      spec =
+        heading === "side"
+          ? st === "sit"
+            ? SAT
+            : standing(GAIT, to)
+          : TURNED[heading][st === "sit" || to.flat ? "sat" : "up"];
+    if (o.heading) faceAs(w, heading, face, spec);
+    const dt = walkOn(w, spec, t, x, y, face, s),
+      hs = easeStance(held, w, to, since),
       sit = hold(w, "sit", st === "sit" ? 1 : 0, dt, 8),
       go = w.go,
       still = st === "idle",
@@ -583,33 +659,93 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       beat = w.stride * Math.PI * 4,
       bob = go * (Math.cos(beat) * 0.8 - 0.4) - yap * 1.2,
       breath = Math.sin(t * (o.pant ? 9 : 2.6)) * (o.pant ? 0.25 : 0.18);
-    shadow(g, x, y, 26 * s, 6.4 * s, 0.28);
+    // On its back it lies along the ground, head and all.
+    if (st === "roll")
+      ground.draw(
+        g,
+        heading,
+        x + 7 * turned(w.turn) * s,
+        y - 1.6 * s,
+        s * 1.34,
+      );
+    else ground.draw(g, heading, x, y, s);
+    const digs = hold(w, "digs", st === "dig" ? 1 : 0, dt, 9),
+      hole = hold(w, "hole", st === "dig" ? 1 : 0, dt, 1.5),
+      dries = hold(w, "dries", o.wet && st === "shake" ? 1 : 0, dt, 9);
     g.save();
     g.translate(x, y);
     g.scale(turned(w.turn) * s, s);
     g.lineCap = "round";
     g.lineJoin = "round";
+    if (heading === "side") {
+      drawHole(g, hole);
+      drawClods(g, t, o.calm ? 0 : digs, !!o.few);
+      drawDrops(g, t, o.calm ? 0 : dries, !!o.few);
+    }
+    if (st === "roll") {
+      // Over onto its back: the turn is over in a moment.
+      g.scale(1, 0.72 + 0.28 * Math.min(1, since / 0.24));
+      roll.draw(g, t, !!o.calm, resting(t), () => blit(g, tail(), 0, 0));
+      g.restore();
+      return;
+    }
+    if (heading !== "side") {
+      views.draw(
+        g,
+        heading,
+        w.feet,
+        {
+          sit: Math.max(sit, hs.flat),
+          go,
+          beat,
+          wag: Math.sin(t * (st === "walk" ? 11 : 15)) * (0.5 + 0.5 * pant),
+          breath,
+          tip: o.tip ?? 0,
+          low: Math.max(sniff, bow * 0.2, Math.min(1, hs.head[1] / 14)),
+          open: Math.max(
+            yap * 0.6,
+            hs.open,
+            pant * (0.8 + Math.sin(t * 9) * 0.12),
+          ),
+          flick: swell(t % 5.3, 0, 0.24, 0.1) * 0.4,
+          lid: Math.max(hs.lid, swell(t % 4.4, 0, 0.2, 0.08)),
+          at: t,
+        },
+        o.collar ?? "#ef4f61",
+      );
+      g.restore();
+      return;
+    }
     // The hip and the shoulder: sitting drops the hip, a bow the chest.
     const hip: Pt = [
-        HIP[0] + sit * 3 + bow * -2,
-        HIP[1] + sit * 5.4 + bow * -0.6 + bob,
+        HIP[0] + sit * 3 + bow * -2 + hs.hip[0],
+        HIP[1] + sit * 5.4 + bow * -0.6 + bob + hs.hip[1],
       ],
       // Sitting, the back stands steep over the rump, seen a little short.
       up = Math.min(0.72, sit * 0.7 - bow * 0.3 - sniff * 0.06),
-      spine = SPINE * (1 - sit * 0.14),
+      reach = SPINE * (1 - sit * 0.14),
       sho: Pt = [
-        hip[0] + Math.cos(up) * spine,
-        hip[1] - Math.sin(up) * spine - go * Math.sin(beat) * 0.5,
+        hip[0] - hs.hip[0] + Math.cos(up) * reach + hs.shoulder[0],
+        hip[1] -
+          hs.hip[1] -
+          Math.sin(up) * reach -
+          go * Math.sin(beat) * 0.5 +
+          hs.shoulder[1],
       ],
+      spine = Math.hypot(sho[0] - hip[0], sho[1] - hip[1]),
+      // Heels down: sitting, or lying.
+      flat = Math.max(sit, hs.flat),
       tilt = Math.atan2(sho[1] - hip[1], sho[0] - hip[0]);
-    const [fh, ff, nh, nf] = w.feet;
+    const [fh, ff, nh, nf] = w.feet.map((f, i) =>
+      footAt(f, GAIT.home[i], hs, i),
+    );
     // Stretching, the forepaws lie well out in front.
     const reachOut = bow * 8;
     // Far legs, tail, body, near legs: the far side is behind.
     leg(
       g,
-      hind([hip[0] + 2, hip[1] + 1], fh.x, fh.y, fh.up, sit),
-      [4.6, 3.4, 2.3, 2.3 - sit * 1.4],
+      hind([hip[0] + 2, hip[1] + 1], fh.x, fh.y, fh.up, flat),
+      [4.6, 3.4, 2.3, 2.3 - flat * 1.4],
       true,
       -fh.up * 0.09,
     );
@@ -636,7 +772,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       1,
       false,
       1,
-      -0.75 + wag - sit * 0.5,
+      -0.75 + wag * (1 - hs.lid) - sit * 0.5 + hs.tail[0],
     );
     g.save();
     g.translate(hip[0], hip[1]);
@@ -658,16 +794,16 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
         nf.up * 0.12,
       );
     nearFront();
-    const back = hind(hip, nh.x, nh.y, nh.up, sit);
-    leg(g, back, [6, 4, 2.5, 2.4 - sit * 1.4], false, -nh.up * 0.09);
+    const back = hind(hip, nh.x, nh.y, nh.up, flat);
+    leg(g, back, [6, 4, 2.5, 2.4 - flat * 1.4], false, -nh.up * 0.09);
     // The thigh swings with the knee.
     const swing =
       (Math.atan2(back[1][1] - hip[1], back[1][0] - hip[0]) - Math.PI * 0.3) *
       0.55;
     g.save();
     g.translate(hip[0] + 0.6 + sit * 0.6, hip[1] + 1);
-    g.rotate(swing * (1 - sit));
-    g.scale(1 + sit * 0.12, 1 + sit * 0.06);
+    g.rotate(swing * (1 - flat));
+    g.scale(1 + flat * 0.12, 1 + flat * 0.06);
     blit(g, haunch(), 0, 0);
     g.restore();
     // The neck and the head it carries.
@@ -675,14 +811,15 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       nod = go * Math.sin(beat - 0.6) * 0.7,
       root: Pt = [sho[0] + 5 - low * 2.4, sho[1] - 5 + low * 3.6],
       head: Pt = [
-        root[0] + 5.6 + low * 10.8 - sit * 1 + yap * 1,
+        root[0] + 5.6 + low * 10.8 - sit * 1 + yap * 2.6 + hs.head[0],
         root[1] -
           10.4 +
           low * 15.8 +
           nod +
           Math.sin(t * 1.4) * 0.35 -
-          yap * 1.6 +
-          sniff * Math.sin(t * 11) * 0.7,
+          yap * 0.6 +
+          sniff * Math.sin(t * 11) * 0.7 +
+          hs.head[1],
       ];
     reachTo(g, root, [head[0] - 1.6, head[1] + 3.4], 10, () =>
       blit(g, neck(), 0, 0),
@@ -690,15 +827,28 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     collar(g, o.collar ?? "#ef4f61", root, head, t, go);
     g.save();
     g.translate(head[0], head[1]);
-    g.rotate(low * 0.42 - yap * 0.2 + Math.sin(t * 0.7) * 0.05 * (1 - go));
-    const flop = go * Math.sin(beat - 1.2) * 0.1 + low * 0.25,
+    g.rotate(
+      low * 0.42 -
+        yap * 0.12 +
+        Math.sin(t * 0.7) * 0.05 * (1 - go) * (1 - hs.lid) +
+        hs.nod,
+    );
+    const flop = go * Math.sin(beat - 1.2) * 0.1 + low * 0.25 + hs.back,
       // An ear flicks now and then.
       flick = swell(t % 5.3, 0, 0.24, 0.1) * 0.4;
     blit(g, ear(true), 6.6, -7.6, 1, false, 1, 0.3 - flop);
     blit(g, ear(false), -5.8, -7.4, 1, false, 1, -0.24 - flop - flick);
     blit(g, skull(), 0, 0);
-    const wide = Math.max(yap, pant * (0.8 + Math.sin(t * 9) * 0.12));
-    if (wide > 0.04) {
+    const wide = Math.max(hs.open, pant * (0.8 + Math.sin(t * 9) * 0.12)),
+      shout = Math.max(hs.gape, yap * 0.78);
+    if (shout > 0.04) {
+      g.save();
+      g.translate(8, 5.4);
+      g.scale(0.84 + shout * 0.16, shout);
+      blit(g, gape(), 0, 0);
+      g.restore();
+    }
+    if (wide > 0.04 && shout <= 0.04) {
       g.save();
       g.translate(8, 6.4);
       g.scale(0.7 + wide * 0.3, wide);
@@ -706,10 +856,83 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       g.restore();
     }
     blit(g, muzzle(), 6.2 + sniff * Math.sin(t * 22) * 0.2, 4);
-    look(g, 1.2, -1.4, eyes, swell(t % 4.4, 0, 0.2, 0.08), bow);
+    look(
+      g,
+      1.2,
+      -1.4,
+      eyes,
+      swell(t % 4.4, 0, 0.2, 0.08),
+      Math.max(bow, hs.lid),
+    );
     g.restore();
     g.restore();
   }
+  /** The head turned a little toward us, as from the side. */
+  function cornerHead(g: Ctx, p: BodyPose) {
+    const flop = p.go * Math.sin(p.beat - 1.2) * 0.1 + p.low * 0.25;
+    blit(g, ear(true), 6.6, -7.6, 1, false, 1, 0.3 - flop);
+    blit(g, ear(false), -5.8, -7.4, 1, false, 1, -0.24 - flop - p.flick);
+    blit(g, skull(), 0, 0);
+    if (p.open > 0.04) {
+      g.save();
+      g.translate(8, 6.4);
+      g.scale(0.7 + p.open * 0.3, p.open);
+      blit(g, jaw(), 0, 0);
+      g.restore();
+    }
+    blit(g, muzzle(), 6.2, 4);
+    look(g, 1.2, -1.4, eyes, p.lid, 0);
+  }
+  /** The collar round a neck seen from the front or from behind. */
+  function band(g: Ctx, [x, y]: Pt, wide: number, tag: boolean, c: string) {
+    for (const [color, w] of [
+      [ink(c), 2.4 + PEN * 2],
+      [c, 2.4],
+      [lt(c, 0.5), 0.7],
+    ] as const) {
+      g.strokeStyle = color;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x - wide, y - 1.6);
+      g.quadraticCurveTo(x, y + 2.6, x + wide, y - 1.6);
+      g.stroke();
+    }
+    if (!tag) return;
+    dot(g, x, y + 3.2, 1.9);
+    fillLine(g, "#ffd65b", "#8a5a10", 0.6);
+    soft(g, x - 0.5, y + 2.6, 0.9, 0.9, "#ffffff", 0.9);
+  }
+  const held: Parameters<typeof easeStance>[0] = new WeakMap();
+  const views = makeCorgiViews(K, makeCorgiTurned(K, B), {
+    leg,
+    neck,
+    haunch,
+    tail,
+    ear,
+    jaw,
+    cornerHead,
+    collar: band,
+  });
+
+  const roll = makeCorgiRoll(K, B, {
+    leg,
+    face: (g, p) => views.head(g, "front", p),
+  });
+  /** A body at rest, its mouth open: a dog having its belly seen to. */
+  const resting = (t: number): BodyPose => ({
+    sit: 0,
+    go: 0,
+    beat: 0,
+    wag: 0,
+    breath: 0,
+    tip: 0,
+    low: 0,
+    open: 0.8 + Math.sin(t * 7) * 0.1,
+    flick: 0,
+    lid: swell(t % 2.6, 0, 1, 0.3),
+    at: t,
+  });
+
   /** The eyes, their lids closing and opening over a blink. */
   function look(
     g: Ctx,
@@ -766,12 +989,17 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
 
   /** Every part, painted now rather than when it is first seen. */
   function warm() {
-    [torso, haunch, neck, skull, muzzle, jaw, tail].forEach((part) => part());
+    ground.warm();
+    [torso, haunch, neck, skull, muzzle, jaw, gape, tail].forEach((part) =>
+      part(),
+    );
     for (const v of [true, false]) {
       ear(v);
       eyes(v);
       paw(v);
     }
+    views.warm();
+    roll.warm();
   }
   return { corgi, warm };
 }

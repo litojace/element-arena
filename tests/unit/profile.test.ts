@@ -11,6 +11,7 @@ import {
   rankLine,
   type ProfileData,
 } from "../../apps/client/src/screens/profile-view";
+import type { AccountPurchases } from "../../packages/shared/src/account-purchases";
 import { DELETE_WORD } from "../../apps/client/src/screens/delete-account-form";
 import { cardSummary } from "../../apps/client/src/screens/profile-card";
 
@@ -438,6 +439,21 @@ describe("deleting your account", () => {
     const page = html(data({ progress: null, progressProblem: "Down." }));
     expect(page).toContain("data-profile-retry");
     expect(page).toContain("data-profile-delete>");
+  });
+  it("names what was bought for real money, and nothing that wasn't", () => {
+    const form = (purchases?: AccountPurchases) =>
+      html(data({ purchases }), { ...profileView(), deleting: true });
+    const pack = /Your Founder pack goes too/;
+    const coins = /Coins you bought are deleted with your account/;
+    for (const none of [form(), form({ founder: false, coins: false })]) {
+      expect(none).not.toMatch(pack);
+      expect(none).not.toMatch(coins);
+    }
+    expect(form({ founder: true, coins: false })).not.toMatch(coins);
+    const both = form({ founder: true, coins: true });
+    expect(both).toMatch(pack);
+    expect(both).toMatch(coins);
+    expect(form({ founder: false, coins: true })).not.toMatch(pack);
   });
   it("asks you to type DELETE, says what goes, and waits while it's deleting", () => {
     const closed = html();

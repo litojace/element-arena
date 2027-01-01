@@ -130,6 +130,20 @@ export interface GroundEnds {
   front?: number;
 }
 
+/**
+ * The light behind a place's cast that throws their own shapes along its
+ * ground (cast-shadow.ts), read off its picture: a lantern or the moon `x`
+ * percent across a panel as wide as the page, so they fan out from it, no more
+ * than `farthest` of their heights to the side; or one out of the picture,
+ * which throws them all alike, `lean` to the side (over 0: to the right).
+ */
+export type ThrowingLight = (
+  { x: number; farthest?: number } | { lean: number }
+) & {
+  /** Its ground's front edge, percent of the panel: no shadow goes past. */
+  front?: number;
+};
+
 export interface Backdrop {
   /** Its pictures, by layer (near goes in front of the cast). */
   layers: Readonly<Partial<Record<LayerName, readonly ScenePiece[]>>>;
@@ -147,6 +161,12 @@ export interface Backdrop {
    * shadow on it goes past.
    */
   groundEnds?: GroundEnds;
+  /**
+   * Only in the chapter about shadows (owner, 1 Jan): what throws the shape of
+   * everybody with their feet on this ground. Elsewhere, and where no shape has
+   * room to lie (a jetty, a step), a figure has the one soft shadow.
+   */
+  throws?: ThrowingLight;
   /**
    * A dark place with one light in it, drawn live over everybody (never
    * painted in; panel-lamp.ts): where it stands, in percent of its middle
