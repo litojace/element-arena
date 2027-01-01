@@ -203,9 +203,15 @@ for (const { id: lang } of LOCALES)
             return box.height > line * 1.5 || box.right > tools.left - 8;
           });
           [kicker.textContent, title.textContent] = was;
-          return wrong.map(([id]) => id);
+          return wrong.map(([id, over]) => `${id} (${over})`);
         },
-        COMICS.map((c) => [c.id, words[c.kicker], words[c.title]] as const),
+        // Under its chapter's name, and under "earlier" on a later read.
+        COMICS.flatMap((c) =>
+          [
+            words[c.kicker],
+            words["story.comic.earlier"].replace("{chapter}", words[c.kicker]),
+          ].map((over) => [c.id, over, words[c.title]] as const),
+        ),
       );
       expect(broken, "titles not on one line beside the buttons").toEqual([]);
 

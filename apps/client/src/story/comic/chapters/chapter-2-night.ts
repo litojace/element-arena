@@ -21,14 +21,14 @@ const LOOKING_EAST: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "right",
-    spot: { x: 18, bottom: ROW.idolTop, height: 29 },
+    spot: { x: 18, bottom: ROW.idolTop, height: 37 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "right",
     tag: true,
-    spot: { x: 34, bottom: ROW.idolTop, height: 28 },
+    spot: { x: 34, bottom: ROW.idolTop, height: 34 },
   },
   {
     who: "tidefin",
@@ -441,7 +441,7 @@ export const NIGHT: ComicPage[] = [
             // Left of the moon, which stays whole.
             left: 2,
             right: 76,
-            top: 32,
+            top: 14,
             at: 400,
           },
           {

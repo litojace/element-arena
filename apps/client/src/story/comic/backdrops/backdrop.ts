@@ -186,7 +186,4 @@ export interface Backdrop {
     comes?: { at: number; over: number };
     glow?: number;
   };
-  /** Changes nothing: every caption is cream. It goes once the chapters that
-   *  still set it are in. */
-  darkSky?: boolean;
 }

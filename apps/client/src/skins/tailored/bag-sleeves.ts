@@ -140,6 +140,7 @@ export const bagSleeves = (made: BagSleeves) => {
   const raised = pairOfSleeves(made.raised, {
     front: UP,
     near: UP_NEAR,
+    overTorso: true,
     raised: {
       front: endingAt(UP, made.raisedWrist),
       near: endingAt(UP_NEAR, made.raisedWrist),

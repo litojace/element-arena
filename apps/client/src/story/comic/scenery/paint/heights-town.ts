@@ -15,7 +15,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
-import { form, groundShade, lampLight } from "./heights-form";
+import { form, lampLight } from "./heights-form";
 import { HEIGHTS, lit, type Cloth, type HeightsLight } from "./heights-light";
 
 export interface House {
@@ -35,10 +35,6 @@ export interface House {
 const wallH = (s: number) => s * 0.62;
 /** A house's top (its roof's crown), for what flies or sits over it. */
 export const roofTop = (h: House) => h.y - h.s * 1.24;
-
-export function houseShade(s: Ctx, h: House, light: HeightsLight) {
-  groundShade(s, h.x, h.y + h.s * 0.03, h.s * 1.1, h.s * 0.9, light);
-}
 
 export function house(c: Ctx, h: House, light: HeightsLight) {
   const { x, y, s, seed, far = 0 } = h;
@@ -601,137 +597,6 @@ export function puffTree(
   }
 }
 
-/** Washing on a line between two points: small cloths, hanging plumb. */
-export function washing(
-  c: Ctx,
-  [x0, y0]: readonly [number, number],
-  [x1, y1]: readonly [number, number],
-  light: HeightsLight,
-  seed: number,
-) {
-  const r = rng(seed);
-  const sag = 12;
-  const at = (t: number) =>
-    [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)] as const;
-  c.beginPath();
-  for (let i = 0; i <= 16; i++) {
-    const [x, y] = at(i / 16);
-    if (i) c.lineTo(x, y);
-    else c.moveTo(x, y);
-  }
-  ink(c, 1.6, 0.7);
-  const cloths = Object.values(HEIGHTS.cloth);
-  const n = Math.max(2, Math.round((x1 - x0) / 34));
-  for (let i = 0; i < n; i++) {
-    const t = (i + 0.7) / (n + 0.4);
-    const [x, y] = at(t);
-    const w = 15 + r() * 8,
-      h = 17 + r() * 10;
-    form(
-      c,
-      (p) => {
-        p.beginPath();
-        p.moveTo(x - w / 2, y);
-        p.lineTo(x + w / 2, y);
-        p.quadraticCurveTo(x + w * 0.42, y + h * 0.5, x + w * 0.54, y + h);
-        p.quadraticCurveTo(x, y + h * 0.9, x - w * 0.46, y + h);
-        p.closePath();
-      },
-      { x: x - w * 0.6, y, w: w * 1.2, h },
-      r() < 0.4 ? HEIGHTS.cream : cloths[(r() * cloths.length) | 0],
-      light,
-      { line: 1.5, grain: 0.3, round: 0.6 },
-    );
-  }
-}
-
-/**
- * The dock: planks on posts, running out from a stone's edge over the cloud
- * from (x0, y0) to (x1, y1) at its near side, `deep` across.
- */
-export function dock(
-  c: Ctx,
-  [x0, y0]: readonly [number, number],
-  [x1, y1]: readonly [number, number],
-  deep: number,
-  light: HeightsLight,
-) {
-  const r = rng(91);
-  const at = (t: number, k: number): [number, number] => [
-    x0 + (x1 - x0) * t + k * deep * 0.5,
-    y0 + (y1 - y0) * t - k * deep,
-  ];
-  // Braces and posts under it, down into the cloud.
-  for (const t of [0.3, 0.62, 0.95]) {
-    const [px, py] = at(t, 0.06);
-    post(c, px, py + 96, 100, 13, light);
-    c.beginPath();
-    c.moveTo(px, py + 58);
-    c.lineTo(px + (x0 < x1 ? -40 : 40), py + 8);
-    ink(c, 7, 0.75);
-    c.lineWidth = pen(5);
-    c.strokeStyle = css(lit(HEIGHTS.wood, -0.3, light));
-    c.stroke();
-  }
-  const n = Math.round(Math.abs(x1 - x0) / 17);
-  for (let i = 0; i < n; i++) {
-    const a = at(i / n, 0),
-      b = at((i + 1) / n, 0),
-      d = at((i + 1) / n, 1),
-      e = at(i / n, 1);
-    const col = mix(HEIGHTS.wood, HEIGHTS.woodLit, 0.25 + r() * 0.5);
-    form(
-      c,
-      (p) => trace(p, [a, b, d, e]),
-      {
-        x: Math.min(a[0], b[0]),
-        y: d[1],
-        w: Math.abs(d[0] - a[0]) + 20,
-        h: a[1] - d[1] + 6,
-      },
-      col,
-      light,
-      { line: 1.4, round: 0.3, grain: 0.7, seed: i, wood: "upright" },
-    );
-  }
-  // Its edge: a stout beam.
-  const beam: [number, number][] = [
-    at(0, 0),
-    at(1, 0),
-    [at(1, 0)[0], at(1, 0)[1] + 11],
-    [at(0, 0)[0], at(0, 0)[1] + 11],
-  ];
-  form(
-    c,
-    (p) => trace(p, beam),
-    {
-      x: Math.min(x0, x1),
-      y: Math.min(y0, y1),
-      w: Math.abs(x1 - x0),
-      h: Math.abs(y1 - y0) + 12,
-    },
-    HEIGHTS.woodDeep,
-    light,
-    { line: 1.8, round: 0.4 },
-  );
-  // Mooring posts with a turn of rope; a lamp by the
-  // town, clear of a ship that comes alongside.
-  for (const t of [0.42, 0.72]) {
-    const [px, py] = at(t, 0.12);
-    post(c, px, py, 40, 13, light);
-    for (let k = 0; k < 3; k++) {
-      c.beginPath();
-      c.ellipse(px, py - 20 - k * 5, 9, 3, 0, 0, Math.PI);
-      ink(c, 4.6, 0.6);
-      c.lineWidth = pen(3);
-      c.strokeStyle = css(lit(HEIGHTS.rope, 0.2, light));
-      c.stroke();
-    }
-  }
-  const [lx, ly] = at(0.2, 0.1);
-  streetLamp(c, lx, ly, 108, light, x1 < x0 ? -1 : 1);
-}
-
 export function post(
   c: Ctx,
   x: number,
@@ -764,51 +629,4 @@ export function post(
       },
     },
   );
-}
-
-/**
- * A broom stood on its bristles at (x, y), `h` tall, its handle leaning
- * `lean` across: whoever sweeps with it stands in front of it.
- */
-export function broom(
-  c: Ctx,
-  x: number,
-  y: number,
-  h: number,
-  lean: number,
-  light: HeightsLight,
-) {
-  const neck = 0.3 * h;
-  const nx = x + lean * 0.3,
-    ny = y - neck;
-  c.beginPath();
-  c.moveTo(nx, ny);
-  c.lineTo(x + lean, y - h);
-  ink(c, 6.4, 0.75);
-  c.lineWidth = pen(4.4);
-  c.strokeStyle = css(lit(HEIGHTS.woodLit, 0.2, light));
-  c.stroke();
-  const w = h * 0.15;
-  form(
-    c,
-    (p) => {
-      p.beginPath();
-      p.moveTo(nx - w * 0.3, ny);
-      p.quadraticCurveTo(x - w * 0.9, y - neck * 0.5, x - w, y);
-      p.quadraticCurveTo(x, y + 3, x + w * 1.1, y - 1);
-      p.quadraticCurveTo(x + w * 0.9, y - neck * 0.5, nx + w * 0.3, ny);
-      p.closePath();
-    },
-    { x: x - w, y: ny, w: w * 2.1, h: neck + 3 },
-    HEIGHTS.rope,
-    light,
-    { line: 1.8, wood: "upright", grain: 1, seed: 51 },
-  );
-  // Its binding.
-  c.beginPath();
-  c.moveTo(nx - w * 0.42, ny + neck * 0.2);
-  c.lineTo(nx + w * 0.44, ny + neck * 0.2);
-  c.lineWidth = pen(3.4);
-  c.strokeStyle = css(lit(HEIGHTS.cloth.rose, -0.2, light));
-  c.stroke();
 }

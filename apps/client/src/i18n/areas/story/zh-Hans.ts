@@ -27,6 +27,7 @@ const lines: Lines<typeof story> = {
   "story.comic.auto": "自动",
   "story.comic.back": "上一步",
   "story.comic.next": "继续",
+  "story.comic.earlier": "{chapter} · 早些时候",
   "story.comic.you": "你",
 
   "story.title.ally": "队友",

@@ -91,6 +91,28 @@ export function pool(
     fx.glow(at.x, at.y, wide, tones.light, ADDED * left * second, true);
 }
 
+/** How strong a full strike of a boss lights the floor. */
+const BROAD = 0.52;
+/** A boss's strike on a floor that stays whole: one wide layer at every
+ * level, added, since its own colour laid on a floor of that colour is lost.
+ * It lies over the floor's lines, so it must make way for every warning. */
+export function broadPool(
+  { fx, tones, budget, by }: Lamp,
+  at: Pt,
+  r: number,
+  light: number,
+) {
+  if (light <= 0.01) return;
+  const { keep } = budget.room(fx.time, at, r, light, by);
+  fx.broadGlow(
+    at.x,
+    at.y,
+    r * (0.6 + 0.4 * keep),
+    tones.light,
+    BROAD * light * keep,
+  );
+}
+
 /** A pool shows to about half its size, so a lane's lie this share of it apart:
  * nearer than that they run together, one even band. */
 const LANE_STEP = 0.5;

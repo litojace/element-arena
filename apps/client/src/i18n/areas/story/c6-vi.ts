@@ -29,13 +29,13 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.title": "Lễ Hội Lại Mở",
   "story.ch6.before.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
-  "story.ch6.before.count": "Năm Thú Giữ Nốt đã đúng nốt trở lại.",
+  "story.ch6.before.count": "Năm Thú Giữ Nốt đã đúng tông trở lại.",
   "story.ch6.before.hunt":
     "Có một nốt sai đang trốn ở đâu đó. Ai cũng đang đi săn nó.",
   "story.ch6.previously":
     "Lần trước: nốt sai trốn khỏi ánh sáng của Prismell. Ai thấy nó chạy đi đâu?",
   "story.ch6.before.yourFace":
-    "À, bạn còn gặp một Echo có gương mặt y hệt bạn. Nó nổ bụp rồi. Không sao đâu.",
+    "À, có một Echo giống hệt bạn ghé lại nghe. Rồi nó biến mất.",
   "story.ch6.before.askIt":
     "Prismell bảo đi hỏi ai đó ở trên cao, nơi nhìn thấy hết mọi thứ.",
   "story.ch6.opening.place":
@@ -77,10 +77,10 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.canyon.twoEchoes":
     "Có hai Echo đang nghịch trong đó. Mấy bản sao mà trận giao lưu để lại đó.",
   "story.ch6.canyon.clearThemOut":
-    "Giúp mình đuổi tụi nó đi. Rồi mình sẽ hét vào mặt bầu trời.",
+    "Giúp mình mời tụi nó đi. Rồi mình sẽ hét lên trời.",
   "story.ch6.canyon.niceDodging":
     "HA! Né giỏi đó! Hay là đang nhảy\u00a0múa vậy?",
-  "story.ch6.canyon.sayThat": "Có giỏi thì xuống đây mà nói!",
+  "story.ch6.canyon.sayThat": "Xuống đây nói lại coi!",
   "story.ch6.canyon.noThankYou": "KHÔNG THÈM!",
   "story.ch6.canyon.rude": "Ờ. Bất lịch\u00a0sự ghê.",
   "story.ch6.canyon.pastUs":
@@ -190,10 +190,10 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.cameToAsk": "Tụi mình tới để hỏi một chuyện.",
   "story.ch6.terrace.isThereSoup": "…Có súp thật hả?",
   "story.ch6.terrace.whereItHides":
-    "Ta biết mấy đứa đang săn gì. Ta thấy chỗ nó trốn rồi.",
+    "Ta biết mấy đứa tới đây thật ra vì chuyện gì. Ta thấy chỗ nó trốn rồi.",
   "story.ch6.terrace.snuffIt": "Ta không nói đâu. Mấy đứa sẽ dập tắt nó.",
   "story.ch6.terrace.makeYou":
-    "Không nói hả? Vậy tụi mình đánh tới khi\u00a0nào chịu nói thì thôi.",
+    "Vậy tụi mình giao lưu tới khi nào bạn chịu nói!",
   "story.ch6.terrace.hideInTheSky":
     "Bạn đâu có vênh váo. Mình trốn trong đuôi. Bạn trốn trên trời.",
   "story.ch6.terrace.lateLaugh": "…HA!",
@@ -259,7 +259,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.festival.rideHome":
     "Rồi Lumiwick mang mọi điều ước lên. Lên tới tận trời.",
   "story.ch6.noteBack":
-    "Thú Giữ Nốt LA đã đúng nốt trở lại. Được sáu rồi. Còn một.",
+    "Thú Giữ Nốt LA đã đúng tông trở lại. Được sáu rồi. Còn một.",
   "story.ch6.festival.goingToFindIt":
     "Nhóc biết không, Cindrake với mấy đứa kia sẽ tìm ra nốt sai đó.",
   "story.ch6.festival.dontLetThem": "Đừng để ai dập tắt nốt đó.",

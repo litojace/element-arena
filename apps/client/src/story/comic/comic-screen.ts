@@ -63,6 +63,8 @@ export interface ComicOpening {
   signal?: AbortSignal;
   /** It is on the screen. */
   opened?(): void;
+  /** What it tells is over by now: its kicker says it goes back. */
+  earlier?: boolean;
 }
 
 /**
@@ -75,11 +77,17 @@ export const CLOSE_MS = 280;
 const button = (className: string, label: string, action: string) =>
   `<button type="button" class="ui-btn ${className}" data-comic="${action}"><span>${label}</span></button>`;
 
+/** The small line over the title: its chapter, or that it goes back to it. */
+const kickerLine = (comic: Comic, earlier: boolean) =>
+  earlier
+    ? t("story.comic.earlier", { chapter: t(comic.kicker) })
+    : t(comic.kicker);
+
 /**
  * The comic's markup: head, a place for every page, foot. `build` fills a
  * page's place once it is ready; those that are, it has.
  */
-function buildLayer(comic: Comic, stage: ComicStage) {
+function buildLayer(comic: Comic, stage: ComicStage, earlier: boolean) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
@@ -90,7 +98,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   layer.dataset.comic = comic.id;
   layer.style.setProperty("--close-ms", `${CLOSE_MS}ms`);
   layer.style.setProperty("--el", `var(--el-${comic.element})`);
-  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${t(comic.kicker)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
+  layer.innerHTML = `<header class="sc-head"><div class="sc-heading"><span class="sc-kicker">${kickerLine(comic, earlier)}</span><h2 class="sc-title">${t(comic.title)}</h2></div><div class="sc-tools">${button("sc-auto", t("story.comic.auto"), "auto")}</div></header><div class="sc-pages"></div><footer class="sc-foot">${button("sc-back", t("story.comic.back"), "back")}<p class="sc-wait" role="status"></p><div class="sc-go">${button("is-primary sc-next", t("story.comic.next"), "next")}<div class="sc-replies" role="group"></div></div></footer>`;
   const box = layer.querySelector<HTMLElement>(".sc-pages")!;
   const pages = comic.pages.map((page) => {
     const node = document.createElement("div");
@@ -141,6 +149,8 @@ interface BuildingHow {
   signal?: AbortSignal;
   /** Every page is made before it is ready, none behind what plays then. */
   whole?: boolean;
+  /** (As ComicOpening's.) */
+  earlier?: boolean;
 }
 
 /**
@@ -151,7 +161,7 @@ export async function buildComic(
   script: Comic,
   you: ComicYou,
   audio?: ComicAudio,
-  { signal, whole = false }: BuildingHow = {},
+  { signal, whole = false, earlier = false }: BuildingHow = {},
 ): Promise<PreparedComic> {
   const stage = await withRecordings(script, audio, async () => {
     const taken = await takeStage(script, you, signal);
@@ -163,7 +173,7 @@ export async function buildComic(
     throw new ComicDropped();
   }
   const { comic } = stage;
-  const built = buildLayer(comic, stage);
+  const built = buildLayer(comic, stage, earlier);
   return {
     show: (how = {}) => showComic(comic, stage, built, audio, how),
     drop: () => stage.close(),
@@ -178,9 +188,11 @@ export async function openComic(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
-  { signal, opened }: ComicOpening = {},
+  { signal, opened, earlier }: ComicOpening = {},
 ): Promise<ComicResult> {
-  const reading = (await buildComic(comic, you, audio, { signal })).show();
+  const reading = (
+    await buildComic(comic, you, audio, { signal, earlier })
+  ).show();
   opened?.();
   return reading;
 }
