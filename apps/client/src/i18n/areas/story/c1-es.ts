@@ -265,6 +265,7 @@ const lines: Lines<typeof storyC1> = {
     "Defiende el círculo hasta que el pilar cante. Aquí se toca así.",
   "story.why.c1-t8":
     "Cragmuff está ahí adentro, sin compañía. Ve a ver cómo está.",
+  "story.encore.c1-t8": "Cragmuff pega un 33% más fuerte.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Haz que Cragmuff choque con los pilares. Cuando deje de pelear, entra al círculo.",

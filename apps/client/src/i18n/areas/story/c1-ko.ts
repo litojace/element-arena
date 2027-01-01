@@ -255,6 +255,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t7":
     "기둥이 울릴 때까지 원 안에 서 있어요. 여기선 그게 노크예요.",
   "story.why.c1-t8": "Cragmuff가 안에 혼자 있어요. 괜찮은지 가 봐요.",
+  "story.encore.c1-t8": "Cragmuff의 공격이 33% 더 아파요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Cragmuff의 돌진을 기둥으로 유도해 지치게 해요. 싸움을 멈추면 원 안으로 들어가요.",
