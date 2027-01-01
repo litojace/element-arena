@@ -473,9 +473,8 @@ export const CHAPTER_3_SHADOW: Comic = {
             },
           ],
           cues: [
-            { at: 400, cue: "lanternCatch" },
-            { at: 950, cue: "lanternCatch", semitones: 2, volume: 0.9 },
-            { at: 1500, cue: "lanternCatch", semitones: 4, volume: 0.8 },
+            { at: 600, cue: "lanternCatch" },
+            { at: 1400, cue: "lanternCatch", semitones: 4, volume: 0.9 },
             { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
           ],
           bubbles: [
