@@ -19,7 +19,7 @@ import made_from
 SOFT_SIZE = (1440, 360)
 # How finely the see-through part is kept: at 60 a lamp's glow on the sky goes
 # in rings. A lamp's light on stone and wood hides its steps, and weighs most.
-CLEAR, LIT_CLEAR = 90, 75
+CLEAR, LIT_CLEAR = 90, 60
 
 
 def soften(im, units):
