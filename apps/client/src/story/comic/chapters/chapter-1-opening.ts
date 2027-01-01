@@ -10,21 +10,21 @@
  * beats, the camera, when each bubble and sound comes in, the shake and
  * how long each panel plays. Changing the panels changes only this file.
  *
- * The boulder is a rock from the Plaza's kit, not Terradon's Shell Up:
- * the rig keeps Terradon's back crystal showing in its shell (as in a
- * fight), which read as a shard falling off it in a still panel.
+ * The boulder is Terradon, asleep in stone (cast/stone-coat), on every page
+ * from the first: its own sprout droops on top, its crystal is a dull bump,
+ * it breathes. It was a rock of the scenery, swapped off the page for
+ * Terradon's head, and readers asked where the rock went (owner, 31 Dec).
+ * Poked, its stone crumbles off it where it sits, and the rubble stays at
+ * its feet on the pages after. Not its Shell Up: there the rig keeps the
+ * back crystal showing, as in a fight, which read as a falling shard.
  */
-import type { Comic, ComicActor, StoneWay } from "../comic-types";
-
-// DRAFT: which way it wakes, for the owner to choose (goes once chosen).
-const WAY = (globalThis.localStorage?.getItem("zz-stone") ??
-  "crumbles") as StoneWay;
+import type { Comic, ComicActor, WornStone } from "../comic-types";
 
 /** Terradon asleep on the road, seen from where you come: in its stone it is
  *  the boulder. The same sitting figure on every page. */
 const asleep = (
   spot: ComicActor["spot"],
-  stone: Partial<ComicActor["stone"]> = {},
+  stone: WornStone = {},
 ): ComicActor => ({
   who: "terradon",
   pose: "sit",
@@ -32,7 +32,7 @@ const asleep = (
   at: 2,
   asleep: true,
   mood: "happy",
-  stone: { way: WAY, ...stone },
+  stone,
   spot,
 });
 

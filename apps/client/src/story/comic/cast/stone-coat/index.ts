@@ -9,7 +9,7 @@
  */
 import { addCanvasTexture } from "../../../../canvas-texture";
 import { reducedMotion } from "../../../../reduced-motion";
-import type { StoneWay, WornStone } from "../../comic-types";
+import type { WornStone } from "../../comic-types";
 import type { ComicRig, RigMaker } from "../guest";
 import { CRUMBLES, drawCrumbling } from "./crumbles";
 import {
@@ -26,7 +26,6 @@ import {
   type StoneArt,
 } from "./frame";
 import { drawPebbles } from "./pebbles";
-import { drawSliding, SLIDES } from "./slides";
 import { drawSprout } from "./sprout";
 
 const FULL = {
@@ -42,33 +41,11 @@ const FADES_MS = 300,
   HALFWAY_MS = 1100;
 /** Its three stills: whole, halfway off, off. (Before the panel's start is
  *  soon enough for the first, and past its end late enough for the last.) */
-const stills = (half: number) => [
+const STILLS = [
   { of: -1, from: -1e6, until: 0 },
-  { of: half, from: 0, until: HALFWAY_MS },
+  { of: 1690, from: 0, until: HALFWAY_MS },
   { of: 1e6, from: HALFWAY_MS, until: 2e6 },
 ];
-
-const DRAW: Record<
-  StoneWay,
-  {
-    draw: (
-      g: CanvasRenderingContext2D,
-      art: StoneArt,
-      t: number,
-      onLayer: OnLayer,
-      /** A still: nothing in the air. */
-      still: boolean,
-    ) => void;
-    ends: number;
-    /** When half of it is off: Reduce motion's middle still. */
-    half: number;
-  }
-> = {
-  crumbles: { draw: drawCrumbling, ends: CRUMBLES.ends, half: 1690 },
-  slides: { draw: drawSliding, ends: SLIDES.ends, half: 1750 },
-};
-/** How long it takes to come off, ms from the poke. */
-export const stoneTakes = (way: StoneWay) => DRAW[way].ends;
 
 /** The painted pictures its stone is drawn from. */
 export const stonePictures: readonly string[] = Object.values(PICTURES);
@@ -219,7 +196,7 @@ export const withStone =
         );
       if (old !== undefined) scene.textures.remove(old);
     };
-    const { draw, ends, half } = DRAW[stone.way];
+    const { ends } = CRUMBLES;
 
     /** The stone at `t`, breathing while it is whole. */
     const paint = (
@@ -235,7 +212,7 @@ export const withStone =
       g.translate(still ? 0 : shiver(t), GROUND * (1 - rise));
       g.scale(1, rise);
       drawShade(g, 1 - eased(t, ends - 1300, ends - 300));
-      draw(g, art, t, slab.onLayer, still);
+      drawCrumbling(g, art, t, slab.onLayer, still);
       if (!still) drawPebbles(g, t);
       g.restore();
     };
@@ -253,7 +230,7 @@ export const withStone =
         const g = slab.open(zoom);
         texture(zoom);
         if (calm && stone.wakes !== undefined) {
-          for (const { of, from, until } of stills(half)) {
+          for (const { of, from, until } of STILLS) {
             const shown =
               eased(t, from, from + FADES_MS) *
               (1 - eased(t, until, until + FADES_MS));

@@ -339,9 +339,7 @@ function heldFor({ who, at, pose }: PoseOrder) {
  * asleep in its whole stone. Undefined for anyone else.
  */
 export const inItsStone = (a: ComicActor): ComicActor | undefined =>
-  a.stone?.wakes === undefined
-    ? undefined
-    : { ...a, stone: { way: a.stone.way } };
+  a.stone?.wakes === undefined ? undefined : { ...a, stone: {} };
 
 /**
  * Hold each rig still `at` seconds into its pose, as its own frames would. In

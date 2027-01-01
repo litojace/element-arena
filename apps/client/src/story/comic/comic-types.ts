@@ -100,13 +100,11 @@ export interface ActorLeg {
   leap?: number;
 }
 
-/** How its stone comes off Terradon (cast/stone-coat): it breaks away, or
- *  its plates slide back into its shell. */
-export type StoneWay = "crumbles" | "slides";
-/** Terradon asleep, curled up in stone: a boulder, to who doesn't know it. */
+/** Terradon asleep, curled up in stone (cast/stone-coat): a boulder, to who
+ *  doesn't know it. */
 export interface WornStone {
-  way: StoneWay;
-  /** You poke it at this ms of the panel, and it comes off. Unset: it stays. */
+  /** You poke it at this ms of the panel, and it crumbles off. Unset: it
+   *  stays. */
   wakes?: number;
   /** It is off already: what is left lies round its feet. */
   off?: true;
