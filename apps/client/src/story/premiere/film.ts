@@ -30,7 +30,7 @@ const LOUD = {
   kettle: 1.4,
   note: 1,
   wrong: 2.6,
-  sheep: 1.6,
+  sheep: 0.8,
   wave: 0.7,
   steps: 1.4,
   cloth: 1.3,
