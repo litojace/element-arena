@@ -117,7 +117,7 @@ const uncover = (el: HTMLElement) => {
 };
 
 export const openHubPanelNow = () => current?.panel;
-/** Fired on document when a hub screen opens or closes (the PWA updater waits for none). */
+/** Fired on document when a hub screen opens, closes, and has faded out (the PWA updater waits for none). */
 export const PANEL_EVENT = "ui-panel-change";
 
 export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
@@ -278,6 +278,9 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     }).then(() => {
       if (o.park && wrap.isConnected && o.park(wrap)) park(wrap, root);
       else wrap.remove();
+      // Gone for good: what waits for a bare Lobby (an unlock, a gift, the
+      // story's film) was still told of a screen in front just now.
+      document.dispatchEvent(new Event(PANEL_EVENT));
     });
     if (current?.panel === panel) current = undefined;
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });

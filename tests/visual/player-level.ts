@@ -3,7 +3,7 @@ import { skipTour } from "./helpers";
 
 export const ACCOUNT = "11111111-1111-4111-8111-111111111111";
 /** Total XP at the start of each level (packages/shared/src/journey.ts). */
-const XP = { 1: 0, 2: 100, 3: 225, 4: 375, 5: 550, 6: 750, 7: 975 } as const;
+export const XP = { 1: 0, 2: 100, 3: 225, 4: 375, 5: 550, 6: 750, 7: 975 } as const;
 /** The harness's player at the start of `level`; `seen`: the level this
  *  browser last showed them the unlocks for. Call it before the page opens. */
 export async function playerAt(
