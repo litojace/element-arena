@@ -21,7 +21,7 @@ hết boss rồi quay sau cũng được ko gấp".
 - **Slower:** each line and each turn stays longer, with a breath between them.
 - Never by slowing the picture down, and never with filler.
 
-The approved Reels (1, 3, 4, 5 and 6) stay as they are.
+The approved Reels (1, 3, 4, 5 and 6) keep their pace and cut. What changes in them: the refilm list and the new music, below.
 
 | Reel                           | State                                                                                                                                                                                          |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -63,6 +63,9 @@ now on, on top of the new end card:
 "Reel sau này dùng nhạc riêng không phải AI đi", "Nhưng m phải cố gắng làm nhạc cho thật hay". The full rule: #2188,
 `docs/instagram.md` on main, "New Reels carry music of their own". For the refilm:
 
+- **Pyranda, Terradon and Sunbara too** (the lead, 31 Dec): new music and the owner's yes again. The picture stays unless 2.0 has
+  changed what it shows (courts, walk, skills); then the kept fight is filmed again. So compare each with the final head first.
+- **Each Reel has its own tune.**
 - **None of the game's songs** (they are made with Gemini). Every 2.0 Reel here plays one today.
 - Instead, an old tune in the public domain on recorded instruments, or a recording by people whose license allows an ad,
   with the license noted beside the film. Never from an AI music maker.
