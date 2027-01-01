@@ -203,6 +203,8 @@ export const CHAPTER_4_FIELD: Comic = {
           backdrop: "heights-field",
           width: 1,
           ms: 5000,
+          // The dream closes over the picture (`engulf`).
+          cues: [{ at: 3600, cue: "longBubble", cutAfter: 1100 }],
           engulf: { at: 3600 },
           camera: {
             from: NEARER,

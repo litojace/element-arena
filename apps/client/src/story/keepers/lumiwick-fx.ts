@@ -16,6 +16,10 @@ import {
   A_PLACE_TO_LAND as P,
   landingRingAt,
 } from "../../../../../packages/shared/src/story/a-place-to-land";
+import {
+  SAFE_RING,
+  ringLine,
+} from "../../../../../packages/shared/src/raid-safe-place";
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { landingState, ringHolder } from "./lumiwick";
@@ -98,7 +102,10 @@ export function drawPlaceToLand(
     shiver(fx, shaker, clock, reduced);
 }
 
-/** The ring that is yours: a cream line outside the raid's own. */
+/**
+ * The ring that is yours: a cream line outside the raid's own. It breathes
+ * inward only: its outer edge stays where the ring stops holding you.
+ */
 function yourRing(
   fx: Fx,
   ring: { x: number; y: number },
@@ -106,12 +113,12 @@ function yourRing(
   clock: number,
   reduced: boolean,
 ) {
-  const swell = reduced ? 0 : Math.sin(clock * 3) * 2;
-  const r = P.radius + 11 + swell;
+  const wide = 4 + (reduced ? 0 : 1 + Math.sin(clock * 3));
+  const r = ringLine(P.radius + SAFE_RING.yourLanding, wide);
   fx.floorSolid
-    .lineStyle(8, 0x140b1c, 0.55 * alpha)
+    .lineStyle(wide + 4, 0x140b1c, 0.55 * alpha)
     .strokeCircle(ring.x, ring.y, r)
-    .lineStyle(4, CREAM, alpha)
+    .lineStyle(wide, CREAM, alpha)
     .strokeCircle(ring.x, ring.y, r);
 }
 
