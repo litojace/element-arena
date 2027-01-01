@@ -21,11 +21,7 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 3800,
-          cues: [
-            { at: 500, cue: "whoosh", volume: 0.7 },
-            { at: 1200, cue: "clang" },
-            { at: 1500, cue: "rain", volume: 0.8 },
-          ],
+          cues: [{ at: 1200, cue: "clang" }],
           shake: { at: 1200, strength: "light" },
           actors: [
             {
@@ -138,10 +134,6 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 5400,
-          cues: [
-            { at: 200, cue: "buzz", volume: 0.4 },
-            { at: 500, cue: "rain", volume: 0.5 },
-          ],
           camera: {
             from: { x: -21, y: -8.5, zoom: 1.45 },
             to: { x: -24, y: -10.5, zoom: 1.52 },
@@ -194,11 +186,7 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "magnet-yard-evening",
           width: 1,
           ms: 6800,
-          cues: [
-            { at: 300, cue: "breeze", volume: 0.5 },
-            { at: 900, cue: "sparkThrow" },
-            { at: 1850, cue: "sparkCatch" },
-          ],
+          cues: [{ at: 900, cue: "sparkThrow" }],
           props: [
             { picture: "fizz-shade", spot: { x: 51.4, bottom: 0, height: 18 } },
             {
@@ -268,10 +256,6 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "yard-gate",
           width: 1,
           ms: 5200,
-          cues: [
-            { at: 300, cue: "rain", volume: 0.6 },
-            { at: 900, cue: "grumble", volume: 0.4 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -344,7 +328,6 @@ export const CHAPTER_7_YARD: Comic = {
           backdrop: "yard-gate",
           width: 1,
           ms: 2600,
-          cues: [{ at: 200, cue: "rain", volume: 0.5 }],
           camera: {
             from: { x: -22, y: 4, zoom: 1.46 },
             to: { x: -24, y: 4, zoom: 1.52 },

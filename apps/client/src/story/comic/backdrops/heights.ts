@@ -1,5 +1,5 @@
 /**
- * The Vale from the top of the tallest column (scenery/paint/heights.ts).
+ * The Vale from the top of the tallest column (scripts/comic-blender/column_top).
  *
  * No floor of its own: the land is far below (eye line 44). The cast stands
  * on the column's top, the panel's own prop, a round of stone with its

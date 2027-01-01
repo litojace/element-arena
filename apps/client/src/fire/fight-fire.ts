@@ -14,6 +14,8 @@ import { COALS, FIRE, fireTones, type FireTones } from "./tones";
  * at once. A fuller one makes a few more, of the same texture.
  */
 const PICTURES = 160;
+/** Tornadoes that may burn at once: each is one strip (wound.ts). */
+const STRIPS = 2;
 /** What each champion that burns can set alight, in a color of its own. */
 const FIRES: Partial<Record<string, (color: number) => FireTones[]>> = {
   // Its ultimate burns as the sun does, whatever it wears.
@@ -39,4 +41,5 @@ export function prepareFightFire(
   if (!fires.length) return;
   prepareFires(fx.scene, fires, level);
   fx.preparePictures(PICTURES);
+  fx.prepareStrips(STRIPS);
 }

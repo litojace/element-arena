@@ -150,6 +150,8 @@ import { standsTurned } from "./plaza-arms";
 import { pairMeet } from "./plaza-clap";
 import { artSide, oneWayViews } from "./plaza-one-way";
 import { gaitPose } from "./plaza-gait";
+import { riseOf, stepsOf, walkedFor } from "./plaza-steps";
+import type { Stride } from "../animation/walk";
 import { fitPlazaToScreen } from "./plaza-screen-size";
 import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
@@ -4338,8 +4340,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     const sp = spriteOf(b),
       move = sp && rigMove(b);
     b.rigged = !!move;
-    const { bob, hop, rot, sq } = bodyPose(b, time),
-      gait = sp && !move ? gaitMove(b, time, rot, sq) : null;
+    const { bob, hop, rot, sq, stride } = bodyPose(b, time),
+      gait = sp && !move && !rot && !sq ? gaitMove(b, time, stride) : null;
     b.bob = bob;
     b.gait = !!gait;
     // The view and way this frame really shows (effects follow them).
@@ -4476,7 +4478,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     b.wGround ??= grounded;
     b.wWalk += (walking - b.wWalk) * ek;
     b.wGround += (grounded - b.wGround) * ek;
-    const walkBob = Math.abs(Math.sin(time * 12 + b.breathPh)) * 4,
+    const stride = stepsOf(b, time),
+      walkBob = riseOf(stride, reduced),
       idleBob = Math.sin(time * 2.4 + b.breathPh) * 1.2;
     let bob = (idleBob + (walkBob - idleBob) * b.wWalk) * b.wGround,
       hop = 0,
@@ -4501,7 +4504,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         bob += hop;
       }
     }
-    return { bob, hop, rot, sq };
+    return { bob, hop, rot, sq, stride };
   }
   /**
    * The emote move a body plays on its rig this frame, or null to draw its
@@ -4558,11 +4561,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   /**
    * A body walking or standing on its rig this frame (plaza-gait.ts), or
    * null to draw its sprite: only you and the nearest few (gaitSet), only
-   * once that view's parts are painted, and never while the sprite itself
-   * sways or squashes (a dance, a stun, a hug without a move).
+   * once that view's parts are painted (and never while the sprite itself
+   * sways or squashes: a dance, a stun, a hug without a move).
    */
-  function gaitMove(b: Figure, time: number, rot: number, sq: number) {
-    if (rot || sq || !gaitSet.has(b)) return null;
+  function gaitMove(b: Figure, time: number, stride?: Stride) {
+    if (!gaitSet.has(b)) return null;
     const view = b.view ?? "down",
       // (Yours first: others' parts wait their turn.)
       rig = plazaRig(b.character, b.skin, view, b === P);
@@ -4571,7 +4574,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       {
         time,
         phase: b.breathPh as number,
-        walk: b.wWalk as number,
+        stride,
+        face: b.face,
         ground: b.wGround as number,
         view,
         id: rig.id,
@@ -6822,11 +6826,14 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillStyle = "#e9dfc9";
         g.fillRect(0, 0, c.width, c.height);
         g.scale(k, k);
+        const strideAt = walkedFor(character, view, face, walk * PLAZA.speed);
         times.forEach((time, i) => {
+          const stride = strideAt(time);
           const pose = gaitPose({
             time,
             phase: 0,
-            walk,
+            stride,
+            face,
             ground: 1,
             view,
             id: rig.id,
@@ -6834,10 +6841,10 @@ export function openPlaza(options: PlazaScreenOptions) {
             prop: rig.prop,
           });
           // The walk's bob, as bodyPose gives it.
-          const bob = calm
-            ? 0
-            : walk
-              ? Math.abs(Math.sin(time * 12)) * 4 * walk
+          const bob = stride
+            ? riseOf(stride, calm)
+            : calm
+              ? 0
               : Math.sin(time * 2.4) * 1.2;
           drawPlazaRig(
             g,

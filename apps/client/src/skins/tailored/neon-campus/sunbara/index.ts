@@ -2,7 +2,8 @@ import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import { CUT } from "../../alma-mexicana/sunbara/jacket";
 import { bagSleeves, type Bags } from "../../bag-sleeves";
 import { holding } from "../../holding";
-import type { TailoredCostume, TailoredLayers, TailorView } from "../../types";
+import { hugged } from "../../hugged";
+import type { TailoredCostume, TailorView } from "../../types";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { beret } from "./beret";
 import { INK, SHADE, SMOCK } from "./cloth";
@@ -48,11 +49,16 @@ const sleeves = bagSleeves({
   shade: SHADE,
   openEnd,
 });
-/** Between its paws from the front; in profile it rests against the smock. */
-const offered = ({ dir, arms }: TailorView): TailoredLayers =>
-  dir === "down" && arms === "rest"
-    ? { armL: { under: heldPalette(100, 144, 1) } }
-    : {};
+/** Between its paws. */
+const offered = (view: TailorView) =>
+  hugged(
+    view,
+    {
+      down: heldPalette(100, 144, 1),
+      left: heldPalette(72, 144, 0.92),
+    },
+    17,
+  );
 
 /**
  * Sunbara "Art Club Painter": a full smock with the week's colors wiped on it,
@@ -67,8 +73,7 @@ export const SUNBARA: TailoredCostume = {
       body: {
         // The tufts of fur at its hips stay under the smock.
         keep: CUT[dir === "left" ? "side" : "front"],
-        over: (k) =>
-          smock(k, dir) + (dir === "left" ? heldPalette(72, 144, 0.92)(k) : ""),
+        over: (k) => smock(k, dir),
       },
       flame: { keep: "", over: (k) => beret(k, dir) },
     };

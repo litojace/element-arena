@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicStage as Stage } from "../../apps/client/src/story/comic/comic-stage";
+import { strolled } from "../../apps/client/src/story/comic/comic-timing";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 
 // Sunglasses on a playing figure (cast/sunglasses.ts), and the shadow that
@@ -120,7 +121,12 @@ test("a pair stays on its eyes, however often its panel plays", async ({
 test("a figure's shadow walks in with it", async ({ page }) => {
   await openStage(page);
   expect((await played(page, 10)).shade).toBeLessThan(-190);
-  expect((await played(page, WALK_MS / 2)).shade).toBeCloseTo(-103.5, -1);
+  // As far as the figure has come by half its time, of the 207 px it walks.
+  const gone = strolled(WALK_MS / 2, WALK_MS, { starts: false, stops: true });
+  expect((await played(page, WALK_MS / 2)).shade).toBeCloseTo(
+    -207 * (1 - gone),
+    -1,
+  );
   expect((await played(page, WALK_MS + 100)).shade).toBe(0);
   // Stepped on halfway: its still stands at the end, so its shadow does.
   await played(page, WALK_MS / 2);

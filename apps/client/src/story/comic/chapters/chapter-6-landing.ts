@@ -147,7 +147,6 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 38, bottom: 13, height: 38 },
             },
           ],
-          cues: [{ at: 0, cue: "fires" }],
           bubbles: [
             {
               who: "cindrake",
@@ -207,7 +206,6 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 88, bottom: 13, height: 37 },
             },
           ],
-          cues: [{ at: 0, cue: "flameFlutters", volume: 0.6 }],
           bubbles: [
             {
               who: "cindrake",
@@ -267,7 +265,7 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 87.5, bottom: 13, height: 37 },
             },
           ],
-          cues: [{ at: 0, cue: "flameFlutters", volume: 0.6 }],
+          cues: [{ at: 0, cue: "flameFlutters" }],
           bubbles: [
             {
               who: "cindrake",
@@ -349,11 +347,7 @@ export const CHAPTER_6_LANDING: Comic = {
               at: 4400,
             },
           ],
-          cues: [
-            { at: 0, cue: "fires" },
-            { at: 2400, cue: "fires" },
-            { at: 4200, cue: "softLanding" },
-          ],
+          cues: [{ at: 4200, cue: "softLanding" }],
         },
       ],
     },
@@ -430,7 +424,6 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 67.5, bottom: 14, height: 20 },
             },
           ],
-          cues: [{ at: 0, cue: "fires" }],
           bubbles: [
             {
               who: "pyranda",
@@ -495,7 +488,6 @@ export const CHAPTER_6_LANDING: Comic = {
               legs: [{ at: 0, ms: 2200, to: { x: 0 }, gait: "walk" }],
             },
           ],
-          cues: [{ at: 0, cue: "fires" }],
           bubbles: [
             {
               who: "pyranda",
@@ -551,7 +543,6 @@ export const CHAPTER_6_LANDING: Comic = {
             },
             PUFF_WITH_THE_COIL,
           ],
-          cues: [{ at: 0, cue: "fires" }],
           bubbles: [
             {
               who: "pyranda",
@@ -603,10 +594,7 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 84, bottom: 13, height: 42 },
             },
           ],
-          cues: [
-            { at: 300, cue: "knot" },
-            { at: 1200, cue: "rockWind", volume: 0.5 },
-          ],
+          cues: [{ at: 300, cue: "knot" }],
           bubbles: [
             {
               who: "cindrake",
@@ -657,7 +645,6 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 84, bottom: 13, height: 42 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.5 }],
           bubbles: [
             {
               who: "cindrake",
@@ -770,7 +757,6 @@ export const CHAPTER_6_LANDING: Comic = {
               spot: { x: 84, bottom: 13, height: 40 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.5 }],
           bubbles: [
             {
               who: "cindrake",

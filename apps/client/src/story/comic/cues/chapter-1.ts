@@ -130,6 +130,17 @@ export const CHAPTER_1_CUES = {
       ],
     },
   },
+  // The Coliseum's gate wins: timber, not the pillar's stone.
+  gateBonk: {
+    recording: "story-bump",
+    recipe: {
+      gain: fromDb(-9),
+      layers: [
+        { tone: "sine", from: 210, to: 80, length: 0.28, level: 0.5 },
+        grit(700, 300, 0.14, 0.35, { attack: 0.003 }),
+      ],
+    },
+  },
   // "Water lapping."
   water: {
     recording: "story-water",

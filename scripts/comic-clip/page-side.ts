@@ -7,7 +7,6 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { setSelected } from "../../apps/client/src/app/app-state";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
-import { callPitch } from "../../apps/client/src/audio";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -43,24 +42,25 @@ const heard: Heard[] = [];
 const last = new Map<string, number>();
 
 /** What the comic asked of its place's beds, and when (the page's clock). */
-const asked: { at: number; ask: (beds: BedPlayer) => void }[] = [];
-const ask = (what: (beds: BedPlayer) => void) =>
-  void asked.push({ at: performance.now(), ask: what });
+interface Asked {
+  at: number;
+  ask: (beds: BedPlayer) => void;
+}
+const asked: Asked[] = [];
+const askBeds = (ask: Asked["ask"]) =>
+  void asked.push({ at: performance.now(), ask });
 
-/** Writes down each sound the comic plays (its song is left out). */
+/** Writes down each sound the comic plays. */
 const recorder: ComicAudio = {
   unlock() {},
   holdMusic() {},
-  prepare() {},
   // The soundtrack decodes what it needs itself.
   prepareSounds: async () => {},
   releaseSounds() {},
   beds: {
-    play: (layers, seconds) => ask((beds) => beds.play(layers, seconds)),
-    level: (level, seconds) => ask((beds) => beds.level(level, seconds)),
+    play: (layers, seconds) => askBeds((beds) => beds.play(layers, seconds)),
+    level: (level, seconds) => askBeds((beds) => beds.level(level, seconds)),
   },
-  cueSong: () => false,
-  endSong() {},
   sfx(call, sound) {
     if (!call || !sound) return;
     const now = performance.now();
@@ -106,7 +106,7 @@ export function stepAnimations(ms: number) {
  */
 async function placeBehind(from: number): Promise<Behind> {
   const buffers = new Map<BedId, AudioBuffer>();
-  for (const id of BED_IDS) buffers.set(id, await decoded(id));
+  for (const id of BED_IDS) buffers.set(id, await decoded(SOUND_FILES[id].url));
   return (ctx, out, lead) => {
     const beds = new SoundBeds(
       () => ({ ctx, bus: out }),
@@ -114,7 +114,7 @@ async function placeBehind(from: number): Promise<Behind> {
     );
     // (An offline context stops only where a block of samples ends, and
     // once in each.)
-    const byBlock = new Map<number, typeof asked>();
+    const byBlock = new Map<number, Asked[]>();
     for (const a of asked) {
       const at = lead + Math.max(0, a.at - from) / 1000;
       const block = Math.ceil((at * RATE) / 128);
@@ -131,29 +131,28 @@ async function placeBehind(from: number): Promise<Behind> {
   };
 }
 
-const decoded = async (id: SoundId) =>
+const decoded = async (url: string) =>
   new OfflineAudioContext(1, 1, RATE).decodeAudioData(
-    await (await fetch(SOUND_FILES[id].url)).arrayBuffer(),
+    await (await fetch(url)).arrayBuffer(),
   );
 
 /** The sounds from page time `from` on, as 16-bit samples in base64. */
 export async function soundtrack(from: number) {
+  const seconds = (performance.now() - from) / 1000;
   const plays = await Promise.all(
     heard.map(async (h) => ({
       at: Math.max(0, h.at - from) / 1000,
       level: SOUND_FILES[h.sound].gain * h.volume,
       pitch: h.pitch,
       cut: h.cut,
-      recording: await decoded(h.sound),
+      recording: await decoded(SOUND_FILES[h.sound].url),
     })),
   );
-  const mix = (
-    await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
-      behind: await placeBehind(from),
-      seconds: (performance.now() - from) / 1000,
-    })
-  ).getChannelData(0);
-  const pcm = Int16Array.from(mix, (v) =>
+  const mix = await renderRecordings(plays, DEFAULT_SLIDER * SFX_GAIN, {
+    behind: await placeBehind(from),
+    seconds,
+  });
+  const pcm = Int16Array.from(mix.getChannelData(0), (v) =>
     Math.round(Math.max(-1, Math.min(1, v)) * 32767),
   );
   const bytes = new Uint8Array(pcm.buffer);

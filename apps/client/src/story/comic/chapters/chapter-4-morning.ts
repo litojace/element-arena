@@ -72,10 +72,7 @@ const firstLight: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
   ms: 4600,
-  cues: [
-    { at: 300, cue: "yawn" },
-    { at: 2100, cue: "smack" },
-  ],
+  cues: [{ at: 300, cue: "yawn" }],
   camera: {
     from: { x: 0, y: 1, zoom: 1.22 },
     to: { x: 0, y: 1, zoom: 1.22 },
@@ -126,11 +123,6 @@ const gotOut: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
   ms: 5600,
-  cues: LET_OUT.map((_, i) => ({
-    at: 2600 + i * 420,
-    cue: "pop" as const,
-    volume: 0.3,
-  })),
   camera: {
     from: { x: 0, y: 0, zoom: 1.34 },
     to: { x: 4, y: 0, zoom: 1.44 },
@@ -192,7 +184,6 @@ const tryThis: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
   ms: 4600,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
   camera: {
     from: { x: 7, y: 11, zoom: 1.65 },
     to: { x: 7, y: 11, zoom: 1.75 },
@@ -229,10 +220,7 @@ const justNice: ComicPanel = {
   backdrop: "heights-nest-dawn",
   width: 1,
   ms: 5000,
-  cues: [
-    { at: 0, cue: "breeze", volume: 0.5 },
-    { at: 2000, cue: "chew" },
-  ],
+  cues: [{ at: 2000, cue: "chew" }],
   camera: {
     // The moon-bed's tip and its stars under the words.
     from: { x: 6, y: 20, zoom: 1.42 },
@@ -307,7 +295,6 @@ const [remembering, ...watching] = troubled.actors;
 const cantShake: ComicPanel = {
   ...troubled,
   ms: 3600,
-  cues: [{ at: 0, cue: "chew", volume: 0.8 }],
   camera: {
     from: { x: -1, y: 7, zoom: 1.24 },
     to: { x: -1, y: 7, zoom: 1.28 },
@@ -404,10 +391,7 @@ const smelledMochi: ComicPanel = {
   backdrop: "heights-balcony",
   width: 1,
   ms: 3600,
-  cues: [
-    { at: 300, cue: "bump" },
-    { at: 800, cue: "sniff" },
-  ],
+  cues: [{ at: 300, cue: "bump" }],
   camera: {
     from: { x: 10, y: -12, zoom: 1.25 },
     to: { x: 10, y: -12, zoom: 1.25 },
@@ -430,8 +414,8 @@ const smelledMochi: ComicPanel = {
       facing: "right",
       mood: "focus",
       spot: landed.wombolder,
-      walkIn: { from: -6, ms: 700 },
-      beats: [{ at: 750, pose: "land" }],
+      walkIn: { from: -6, ms: 1050 },
+      beats: [{ at: 1080, pose: "land" }],
     },
   ],
   sounds: [
@@ -452,7 +436,7 @@ const smelledMochi: ComicPanel = {
       left: 34,
       right: 2,
       top: 5,
-      at: 1000,
+      at: 1200,
     },
   ],
 };

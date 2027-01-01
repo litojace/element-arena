@@ -1,5 +1,5 @@
 /**
- * Inside Echo Canyon, the Coliseum at its end (scenery/paint/canyon.ts).
+ * Inside Echo Canyon, the Coliseum at its end (scripts/comic-blender/canyon).
  *
  * The cast stands at 12 to 17, among low stones.
  */

@@ -59,8 +59,9 @@ export const BODY_GROUND: Partial<Record<RedrawnBoss, number>> = {
 };
 /**
  * Of two pictures at one depth, the later lies on top: this much, each. All of
- * a frame's together stay within 1e-9, how far apart the engine lays the rows
- * just past a block's front edge (fx.standDepth), so a nearer row stays on top.
+ * a frame's together stay within 1e-9, far less than the 1e-7 between the rows
+ * the engine lays just past a block's front edge (fx.standDepth), so a nearer
+ * row stays on top.
  */
 const LATER = 1e-12;
 /**
