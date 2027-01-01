@@ -30,7 +30,7 @@ const drawn = (page: Page) =>
     )!;
     const canvas = node.querySelector("canvas")!;
     let shows = 1;
-    for (let at: HTMLElement | null = node; at; at = at.parentElement)
+    for (let at: HTMLElement | null = canvas; at; at = at.parentElement)
       shows *= Number(getComputedStyle(at).opacity);
     return { picture: canvas.toDataURL(), shows };
   });

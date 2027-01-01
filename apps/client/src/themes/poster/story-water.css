@@ -23,14 +23,20 @@
   animation: sc-water-clock var(--ms) linear var(--at) both;
 }
 /* A swell goes on for as long as its panel is read: its clock has no end, and
-   it comes up by an animation of its own. */
+   its picture comes up by an animation of its own. */
 :root[data-ui="poster"]
   .story-comic.is-moving
   .sc-panel.is-shown
   .sc-water.is-endless {
-  animation:
-    sc-water-rise 180ms linear var(--at) both,
-    sc-water-run 10s linear var(--at) infinite;
+  animation: sc-water-run 10s linear var(--at) both;
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-water.is-endless
+  > .sc-water-art {
+  animation: sc-water-rise 180ms linear var(--at) both;
 }
 @keyframes sc-water-rise {
   from {
