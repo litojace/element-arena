@@ -78,24 +78,6 @@ with "Update the game to shop", and a later change drops it,
 `SHOP_PRICES_1X` and the `price` optional in `shopBuySchema`. By then the new
 prices have started; `SHOP_PRICES_FROM` and `price-start.ts` go with it.
 
-## Deleting an account
-
-Coins go with the account, and no store restores them. So whoever bought a pack
-that wasn't refunded (the coins may be spent by now) reads it on the form, above
-the box where DELETE is typed, in a line of its own beside the Founder pack's:
-"Coins you bought are deleted with your account and can't be restored or moved
-to another one. Deleting your account doesn't refund a purchase: refunds go
-through Apple."
-
-- The player card asks `GET /api/account/purchases` when it opens
-  (`packages/shared/src/account-purchases.ts`). The panels before the Lobby
-  (suspended, the Terms) don't ask; there, or when the answer hasn't come, the
-  server refuses the deletion once (409) with what was bought as its `code`, and
-  the form then says it.
-- Apps from before 2.0 can't say it, so the server doesn't refuse them for
-  coins. A database that can't answer never stops a deletion either.
-- The database's answer: `arena_iap_coins_bought` (migration 20270101140000).
-
 ## The packs
 
 Five consumables, bought as often as a player likes. No random boxes, no
@@ -251,3 +233,21 @@ mine cart, an open vault; the owner's pick of two directions, 25 Dec 2026).
   refund.
 - Multi-quantity purchases stay off in Play Console: Google's list of refunds
   leaves out partly refunded ones.
+
+## Deleting an account
+
+Coins go with the account, and no store restores them. So whoever bought a pack
+that wasn't refunded (the coins may be spent by now) reads it on the form, above
+the box where DELETE is typed, in a line of its own beside the Founder pack's:
+"Coins you bought are deleted with your account and can't be restored or moved
+to another one. Deleting your account doesn't refund a purchase: refunds go
+through Apple."
+
+- The player card asks `GET /api/account/purchases` when it opens
+  (`packages/shared/src/account-purchases.ts`). The panels before the Lobby
+  (suspended, the Terms) don't ask; there, or when the answer hasn't come, the
+  server refuses the deletion once (409) with what was bought as its `code`, and
+  the form then says it.
+- Apps from before 2.0 can't say it, so the server doesn't refuse them for
+  coins. A database that can't answer never stops a deletion either.
+- The database's answer: `arena_iap_coins_bought` (migration 20270101140000).
