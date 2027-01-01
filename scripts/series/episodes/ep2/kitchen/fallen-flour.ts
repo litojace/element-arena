@@ -174,7 +174,7 @@ function paintPrints(from: Spot, to: Spot): Surface {
     }
   });
   return {
-    ...{ art, spared: FLOUR_LYING },
+    ...{ art, spared: FLOUR_LYING, trace: "the nut's dent and the prints" },
     corners: lying(
       [left / CM, (left + wide) / CM],
       [back / CM, (back + high) / CM],
@@ -209,7 +209,7 @@ function paintTracks(
         hollow(c, track, 1.7);
       }
     }),
-    spared: FLOUR_LYING,
+    ...{ spared: FLOUR_LYING, trace: "where Voltkit was dragged" },
     corners: lying(
       [Math.min(x0, x1), Math.max(x0, x1)],
       [y - deep / CM / 2, y + deep / CM / 2],

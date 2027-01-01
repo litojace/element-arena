@@ -33,7 +33,7 @@ import {
   spoonLies,
   TAKES_IT_FROM,
 } from "../../shots/butter";
-import { flourLies } from "../../shots/over-flour";
+import { afterTheBlast } from "../../shots/over-flour";
 import { CM } from "../../kitchen/surfaces";
 import { eatsFromSpoon, type Bite } from "../eats-from-spoon";
 import type { Motion } from "../motion";
@@ -75,9 +75,9 @@ const beams: Motion = {
       },
     };
   },
-  scene: ({ t, lasts }, _, { flour, ink }) => ({
-    covers: flourLies(flour, {
-      wall: ink.first(1, inkIn46(t, lasts)),
+  scene: ({ t, lasts }, _, ready) => ({
+    covers: afterTheBlast(ready, {
+      wall: ready.ink.first(1, inkIn46(t, lasts)),
     }),
   }),
 };
@@ -255,7 +255,7 @@ const patsItself: Motion = {
   scene: ({ t, lasts }, still, ready) => ({
     lens: lensBetween(IS_PROUD_FROM, still.lens, ease(t, 0, WALKS_IN)),
     // (On from where it was in 46.)
-    covers: flourLies(ready.flour, {
+    covers: afterTheBlast(ready, {
       wall: ready.ink.first(1, mix(INK_AFTER_46, 1, ease(t, 0, lasts))),
     }),
     things: [

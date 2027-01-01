@@ -14,12 +14,11 @@ import {
 } from "../kitchen-map";
 import type { Covers } from "../kitchen/room";
 import { pushMarks } from "./push-marks";
+import { PUSHED } from "./pushed";
 
 interface Pressed {
   /** The box has been pushed this far: its track lies on the bench. */
   box?: number;
-  /** What was pressed into the floor is gone: the blast blew flour over it. */
-  blownOver?: boolean;
 }
 /** How much of it lies on whoever was near, before the blast shook it. */
 const FRESH = 0.9;
@@ -42,13 +41,19 @@ export const floorMarks = (flour: FallenFlour) => [
   ),
 ];
 
-/** The one track of the box, pushed to `box`; `gone`: its own place shows. */
-export const pushedOver = (track: PushTrack, box: number, gone = false) => {
+/** The one track of the box, pushed to `box`; `gone`: its own place shows;
+ *  `dusted`: the blast's flour has come down on it, 0 to 1. */
+export const pushedOver = (
+  track: PushTrack,
+  box: number,
+  { gone = false, dusted = 0 } = {},
+) => {
   const marks = pushMarks(box),
-    { bench, beforeBench } = track(
+    { bench, benchEdge } = track(
       gone ? { ...marks, to: marks.front } : marks,
+      dusted,
     );
-  return { bench: [bench], beforeBench: [beforeBench] };
+  return { bench: [bench], benchEdge: [benchEdge] };
 };
 /** What of it stands up: the heap before the box, the ridge at Voltkit's heels,
  *  and the drift Cindrake leapt out of. */
@@ -70,17 +75,32 @@ export const flourLies = (flour: FallenFlour, over: Covers = {}): Covers => ({
   cupboards: [flour.atTheWall, ...(over.cupboards ?? [])],
   floor: [flour.floor, ...(over.floor ?? [])],
   bench: [flour.bench, ...(over.bench ?? [])],
+  benchEdge: over.benchEdge,
   beforeBench: [flour.atTheBench, ...(over.beforeBench ?? [])],
 });
-export const overFlour = (
-  { box, blownOver }: Pressed = {},
-  dusted = FRESH,
-) => ({
+/** From the blast to the film's end: the whole track lies on the bench, the
+ *  bare place where the box stood with it, a little of the flour thrown up
+ *  come down on it (`dusted`), and under all that comes over it later; what was pressed into the floor is gone, blown over in 39. */
+export const afterTheBlast = (
+  { flour, pushTrack }: Ready,
+  over: Covers = {},
+  dusted = 1,
+): Covers => {
+  const { bench, benchEdge } = pushedOver(pushTrack, PUSHED[33], {
+    ...{ gone: true, dusted },
+  });
+  return flourLies(flour, {
+    ...over,
+    bench: [...bench, ...(over.bench ?? [])],
+    benchEdge: [...benchEdge, ...(over.benchEdge ?? [])],
+  });
+};
+export const overFlour = ({ box }: Pressed = {}, dusted = FRESH) => ({
   dusted,
   sack: "burst" as const,
   covers: ({ flour, pushTrack }: Ready): Covers =>
     flourLies(flour, {
-      floor: blownOver ? [] : floorMarks(flour),
+      floor: floorMarks(flour),
       ...(box === undefined ? {} : pushedOver(pushTrack, box)),
     }),
 });
