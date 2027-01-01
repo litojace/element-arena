@@ -5,7 +5,7 @@
 #
 #   PYTHON=<venv>/bin/python scripts/app-store/art/make-vale.sh <work folder>
 #
-# The Python needs bpy, numpy, pillow and opencv (docs/story/blender-scene/
+# The Python needs bpy, numpy, scipy, pillow and opencv (docs/story/blender-scene/
 # HANDOVER.md). About 15 minutes on 4 CPUs.
 set -euo pipefail
 work=$(realpath -m "${1:?usage: make-vale.sh <work folder>}")
