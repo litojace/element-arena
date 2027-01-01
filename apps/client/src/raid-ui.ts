@@ -1,5 +1,4 @@
 import { knockoutPaused } from "./battle/knockout-pause";
-import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
 import type { Journey } from "../../../packages/shared/src/journey";
@@ -347,7 +346,7 @@ export function renderRaidUI(
     );
   fillLiveSeconds(overlay, state.remaining);
   // The ready button, in its slot (the briefing isn't built again for it).
-  fillReadyButton(overlay, state.instructionsReady.includes(me.id), arena);
+  fillReadyButton(overlay, arena);
   if (state.phase === "countdown") fillLiveCountdown(overlay, state.remaining);
   if (rites) fillLiveNumber(overlay, state.remaining);
   overlay
@@ -355,7 +354,7 @@ export function renderRaidUI(
     ?.classList.toggle("is-urgent", state.remaining <= 5);
   bindRaidRiteDetails(overlay);
   const ready = overlay.querySelector<HTMLButtonElement>("#raid-instructions");
-  if (ready) ready.onclick = () => void sayReady();
+  if (ready && arena) ready.onclick = arena.press;
   for (const b of Array.from(
     overlay.querySelectorAll<HTMLButtonElement>("[data-raid-rite]"),
   ))
