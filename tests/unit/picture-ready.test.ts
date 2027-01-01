@@ -33,7 +33,6 @@ const SVG_ONLY = [
   "art/stage-picture.ts",
   "fighter-art.ts",
   "fighter-prepaint.ts",
-  "lobby-dens/paint-kit.ts",
   "pets/pet-fx.ts",
   "pets/pet-paint.ts",
   "story/fawnfare/atlas.ts",
