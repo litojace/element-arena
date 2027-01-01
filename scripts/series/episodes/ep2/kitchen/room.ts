@@ -369,11 +369,13 @@ export interface Covers {
   cupboards?: readonly Surface[];
   floor?: readonly Surface[];
   bench?: readonly Surface[];
+  /** Hanging over the bench's front edge. */
+  benchEdge?: readonly Surface[];
   /** Before the bench's front, on the floor. */
   beforeBench?: readonly Surface[];
 }
-/** What is swept up against the bench's front shows where that is seen; along
- *  the bench, from hardly before it, that would be edge on. */
+/** What hangs over the bench's edge shows where its front is seen; from hardly
+ *  before it, along the bench, that would be edge on. */
 const FRONT_SEEN_FROM = BENCH.front + 2;
 const seesBenchFront = ({ looks, eye }: Lens) =>
   looks === "wall" || eye.y > FRONT_SEEN_FROM;
@@ -571,7 +573,9 @@ export async function paintKitchen(look = SWEET) {
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
         : []),
-      ...(seesBenchFront(lens) ? (covers?.beforeBench ?? []) : []),
+      ...(seesBenchFront(lens) ? (covers?.benchEdge ?? []) : []),
+      // (Swept up against its front: from over it, that is flat on the floor.)
+      ...(lens.looks === "wall" ? (covers?.beforeBench ?? []) : []),
     ];
   }
   function cakeBox(lens: Lens): Surface[] {

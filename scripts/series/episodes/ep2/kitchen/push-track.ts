@@ -244,7 +244,7 @@ export function createPushTrack() {
         ...{ art: top.canvas, moves: true, spared: FLOUR_LYING },
         corners: lying(xs, [BACK, BENCH.front], BENCH.tall + 0.001),
       } satisfies Surface,
-      beforeBench: {
+      benchEdge: {
         ...{ art: spill.canvas, moves: true, spared: FLOUR_LYING },
         corners: facingUs(xs, BENCH.front + 0.002, [
           BENCH.tall - BENCH.slab,

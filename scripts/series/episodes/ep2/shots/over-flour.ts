@@ -49,11 +49,11 @@ export const pushedOver = (
   { gone = false, dusted = 0 } = {},
 ) => {
   const marks = pushMarks(box),
-    { bench, beforeBench } = track(
+    { bench, benchEdge } = track(
       gone ? { ...marks, to: marks.front } : marks,
       dusted,
     );
-  return { bench: [bench], beforeBench: [beforeBench] };
+  return { bench: [bench], benchEdge: [benchEdge] };
 };
 /** What of it stands up: the heap before the box, the ridge at Voltkit's heels,
  *  and the drift Cindrake leapt out of. */
@@ -75,6 +75,7 @@ export const flourLies = (flour: FallenFlour, over: Covers = {}): Covers => ({
   cupboards: [flour.atTheWall, ...(over.cupboards ?? [])],
   floor: [flour.floor, ...(over.floor ?? [])],
   bench: [flour.bench, ...(over.bench ?? [])],
+  benchEdge: over.benchEdge,
   beforeBench: [flour.atTheBench, ...(over.beforeBench ?? [])],
 });
 /** From the blast to the film's end: the whole track lies on the bench, the
@@ -85,13 +86,13 @@ export const afterTheBlast = (
   over: Covers = {},
   dusted = 1,
 ): Covers => {
-  const { bench, beforeBench } = pushedOver(pushTrack, PUSHED[33], {
+  const { bench, benchEdge } = pushedOver(pushTrack, PUSHED[33], {
     ...{ gone: true, dusted },
   });
   return flourLies(flour, {
     ...over,
     bench: [...bench, ...(over.bench ?? [])],
-    beforeBench: [...beforeBench, ...(over.beforeBench ?? [])],
+    benchEdge: [...benchEdge, ...(over.benchEdge ?? [])],
   });
 };
 export const overFlour = ({ box }: Pressed = {}, dusted = FRESH) => ({
