@@ -3,6 +3,7 @@
  * no rain hat, so that its goggles stay on its forehead. Only for a page that
  * asks for it: the game's skin stays as it is.
  */
+import { RIG_BOUNDS } from "../../../../../apps/client/src/animation/rig-bounds.data";
 import { SKIN_ART } from "../../../../../apps/client/src/skins/skin-art";
 import {
   offerTailored,
@@ -10,6 +11,16 @@ import {
 } from "../../../../../apps/client/src/skins/tailored/preview";
 
 const SKIN = "voltkit-rainy-day";
+
+/** The coat's crops were measured with the hat on, in the goggles' layer: to
+ *  them goes the crop of its own goggles, or the far glass is cut off. */
+function cropItsGoggles() {
+  const { looks } = RIG_BOUNDS,
+    own = looks.voltkit,
+    inCoat = looks[`voltkit~${SKIN}`];
+  for (const [view, parts] of Object.entries(inCoat))
+    parts.flame = own[view].flame;
+}
 
 export function takeOffVoltkitsHat() {
   const art = SKIN_ART[SKIN],
@@ -27,4 +38,5 @@ export function takeOffVoltkitsHat() {
       return coat;
     },
   });
+  cropItsGoggles();
 }

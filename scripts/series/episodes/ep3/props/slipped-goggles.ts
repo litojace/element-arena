@@ -1,6 +1,6 @@
 /**
  * Voltkit's goggles slipped far down one side: the rig's own two glasses,
- * turned about the upper one, and a slack band drawn here, one strap from each glass to where it
+ * turned about the upper one, and a slack band drawn here, one strap from each glass's loop to where it
  * goes behind the skull. (props/goggles.ts bends the rig's band; so far a slip
  * would tear it.) For one whose own goggles are left out of its rig.
  */
@@ -9,10 +9,11 @@ import { lay, turnAbout } from "../../../engine/lay-parts";
 import type { Studio } from "../../../engine/studio";
 import { drawWithin } from "../../../engine/within";
 import type { DrawsOn } from "../cast/roof-actors";
+import { glassesAt, gogglesOutline, STRAP_FROM } from "./goggles-outline";
 
-/** From the neck, in rig units, measured on the rig's own: a glass's middle and
- *  half width and height with its line, and where the band goes behind. */
-const GLASS = { x: 9.4, y: -19, rx: 7.3, ry: 6.3 } as const,
+/** From the neck, in rig units: the right glass's middle, and where the band
+ *  goes behind. */
+const GLASS = glassesAt("front")[1],
   BEHIND = { x: 27, y: -13.4 } as const;
 /** How wide the band is, its colors along its width, and its line. */
 const BAND = { wide: 4.7, line: 0.9, sag: 1.6 } as const,
@@ -20,7 +21,10 @@ const BAND = { wide: 4.7, line: 0.9, sag: 1.6 } as const,
 
 /** One end of the band, from under its glass; `side` -1 is the picture's left. */
 function layBand(c: CanvasRenderingContext2D, side: 1 | -1, slip: DOMMatrix) {
-  const from = slip.transformPoint({ x: side * GLASS.x, y: GLASS.y + 1 }),
+  const from = slip.transformPoint({
+      x: -side * STRAP_FROM.x,
+      y: STRAP_FROM.y,
+    }),
     to = { x: side * BEHIND.x, y: BEHIND.y },
     path = new Path2D();
   path.moveTo(from.x, from.y);
@@ -39,19 +43,6 @@ function layBand(c: CanvasRenderingContext2D, side: 1 | -1, slip: DOMMatrix) {
     c.lineWidth = wide;
     c.stroke(path);
   }
-}
-
-/** Both glasses and what is between them. */
-function glasses(size: number) {
-  const own = new Path2D(),
-    all = new Path2D();
-  for (const x of [-GLASS.x, GLASS.x]) {
-    own.moveTo(x + GLASS.rx, GLASS.y);
-    own.ellipse(x, GLASS.y, GLASS.rx, GLASS.ry, 0, 0, 7);
-  }
-  own.rect(-GLASS.x, GLASS.y - 3.4, 2 * GLASS.x, 7);
-  all.addPath(own, new DOMMatrix().scale(size));
-  return all;
 }
 
 export const slippedGoggles =
@@ -87,7 +78,7 @@ export const slippedGoggles =
     );
     atNeck(c, (its) => {
       turnAbout(c, { x: upper * size, y: GLASS.y * size }, askew);
-      c.clip(glasses(size));
+      c.clip(gogglesOutline("front", size));
       lay(its, p, ["flame"], "head");
     });
     studio.figures.drawAgain();
