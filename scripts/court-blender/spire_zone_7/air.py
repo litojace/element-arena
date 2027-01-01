@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from paint import Air
 
-from spire import cloudsea
+from spire import cloudsea, rain
 
 from .platform import DEEP
 
@@ -21,4 +21,5 @@ WANDER = 0
 
 
 def air(layer, img):
-    return cloudsea.paint(SEA, layer, img)
+    img, veil = cloudsea.paint(SEA, layer, img)
+    return rain.curtains(layer, img, "#b9c9e6", 0.20, 7), veil

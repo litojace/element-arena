@@ -36,6 +36,8 @@ class Sea:
     # much): the fight's title and its clock lie there and have to read.
     haze: str
     far: tuple = (40.0, -70.0, 0.74)
+    # And past that, higher up, another color of sky: (color, rows from, to, how much).
+    high: tuple | None = None
     # What stands over the clouds they can't veil (drawn px: from here up a little, from
     # there up not at all). They are rendered half as fine as the rest, and would
     # run over a thin post.
@@ -132,4 +134,8 @@ def paint(sea, layer, img):
         # Rocks stand nearer than that.
         far = sea.far[2] * smooth(sea.far[0], sea.far[1], layer.rows()) * clouds.cover
         img, veil = mix(img, rgb(sea.haze), far), far.astype(np.float32)
+        if sea.high:
+            colour, low, top, much = sea.high
+            over = much * smooth(low, top, layer.rows()) * clouds.cover
+            img, veil = mix(img, rgb(colour), over), np.maximum(veil, over)
     return img, veil
