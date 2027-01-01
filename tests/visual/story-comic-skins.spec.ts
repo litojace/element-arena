@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import { ROOM } from "../../apps/client/src/story/comic/still-sheet";
+import { ROOM } from "../../apps/client/src/story/comic/figure-room";
 import type { FigureAsk } from "./harness/comic-figures";
 
 /**

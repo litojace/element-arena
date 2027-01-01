@@ -448,14 +448,29 @@ export const CHAPTER_7_TRAM: Comic = {
       ],
     },
     {
-      // The rail by itself: a drop falls, and nothing hums. No words.
+      // The rail by itself: its hum dies away, seen and heard at once, and
+      // then only rain. No words.
       id: "rail",
       panels: [
         {
           backdrop: "coilworks-rail-close",
           width: 1,
           ms: 2600,
-          cues: [{ at: 100, cue: "rain", volume: 0.35 }],
+          cues: [
+            { at: 400, cue: "mm", cutAfter: 700, fadeOut: 400 },
+            { at: 1500, cue: "rain", volume: 0.35 },
+          ],
+          sounds: [
+            {
+              text: "mm~",
+              x: 41,
+              bottom: 13,
+              tilt: -4,
+              size: "soft",
+              at: 400,
+              until: 1100,
+            },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },

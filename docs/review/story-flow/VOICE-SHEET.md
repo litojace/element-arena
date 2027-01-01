@@ -37,7 +37,12 @@ warm, never gruff, never heavy with slang.
    `story.ch4.field.popped`, `story.ch2.night.longerSlide`,
    `story.ch7.tram.beingWeird`, `story.ch2.opening.myTea`,
    `story.ch4.nest.stillNight`, `story.ch5.dusk.likeASunset`,
-   `story.finale.nextMorning`, `story.finale.somebodyNew`.
+   `story.finale.nextMorning`, `story.finale.somebodyNew`,
+   `story.comic.earlier` (in `story/<lang>.ts`: the small line over a side
+   story's title once its chapter is over; keep it as short as it is. It only
+   has to read right with "Chapter 3": the finale has no side stories),
+   `quips.common.winner` (in `quips/<lang>.ts`: any champion, waving at a tap in
+   the Lobby, at any time, not only after a win).
 
 2. **Then read the whole story aloud**, comic by comic
    (`npx tsx scripts/story-read/print.ts <folder>` prints it). Change a line that sounds

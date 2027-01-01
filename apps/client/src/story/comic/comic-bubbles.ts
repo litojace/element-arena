@@ -129,6 +129,7 @@ function* fillPanel(
 }
 
 export class ComicBubbles {
+  /** By page; nothing yet on those not built. */
   private readonly pages: SpokenPanel[][];
   private readonly firsts: ReadonlySet<ComicBubble>;
   /** Goes up when the fonts come in: every width has changed. */
@@ -137,20 +138,31 @@ export class ComicBubbles {
   private next: ReturnType<typeof setTimeout> | undefined;
   private placing: Placing | undefined;
 
-  /** `pages`: the comic's pages as built, in its order. */
+  /** `nodes`: a place for each of the comic's pages, in its order. */
   constructor(
     private readonly comic: Comic,
-    pages: readonly HTMLElement[],
+    private readonly nodes: readonly HTMLElement[],
   ) {
     this.firsts = firstLines(comic);
-    this.pages = comic.pages.map(({ panels }, i) => {
-      const nodes = pages[i].querySelectorAll<HTMLElement>(".sc-panel");
-      return panels.flatMap(({ bubbles: said }: ComicPanel, p) => {
+    this.pages = comic.pages.map((_, i) => this.spokenOn(i));
+  }
+
+  /** The panels of page `i` in which something is said, those built. */
+  private spokenOn(i: number): SpokenPanel[] {
+    const nodes = this.nodes[i].querySelectorAll<HTMLElement>(".sc-panel");
+    return this.comic.pages[i].panels.flatMap(
+      ({ bubbles: said }: ComicPanel, p) => {
         const node = nodes[p];
-        const layer = node.querySelector<HTMLElement>(".sc-bubbles");
+        const layer = node?.querySelector<HTMLElement>(".sc-bubbles");
         return layer && said ? [{ node, layer, said }] : [];
-      });
-    });
+      },
+    );
+  }
+
+  /** A page has been built: its bubbles are placed in their turn. */
+  built(page: number) {
+    this.pages[page] = this.spokenOn(page);
+    if (!this.placing) this.fillNext();
   }
 
   /** Have a page's bubbles in place now, and the others' soon after. */

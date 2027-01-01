@@ -4,7 +4,7 @@ import type { storyC5 } from "./c5-en";
 
 const lines: Lines<typeof storyC5> = {
   "story.ch5.kicker": "5장",
-  "story.ch5.title": "주인공은 나야 나",
+  "story.ch5.title": "오늘의 주인공",
   "story.ch5.before.hum":
     "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.ch5.before.count": "키퍼 넷이 자기 음을 되찾았어요.",
@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "프리즘 산책로에 어서 와요! 셋뿐이에요? 자, 선글라스요. 꼭 껴요.",
   "story.ch5.opening.astrabun":
-    "Astrabun은 Snoozaku 밥 챙겨요. Mystowl은 온다더니 잠들었고요.",
+    "Astrabun은 Snoozaku 밥을 챙기고 있어요. Mystowl은 온다더니 잠들었고요.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네.",
   "story.ch5.opening.sunglasses":
@@ -221,7 +221,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.findIt": "그럼 우리가 찾아내요. 또 뭘 망치기 전에요.",
   "story.ch5.dusk.title": "최고의 파티",
   "story.ch5.dusk.likeASunset":
-    "Prismell의 빛이 진짜 노을처럼 천천히 저물었어요.",
+    "Prismell의 빛이 천천히 사그라들었어요. 진짜 저녁노을처럼요.",
   "story.ch5.dusk.basket":
     "선글라스는 바구니에요! 최고의 파티였어요. 이제 자러 가요!",
   "story.ch5.dusk.aLeft":
@@ -294,7 +294,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t4": "스포트라이트",
   "story.name.c5-t5": "프리즘 창",
   "story.name.c5-t6": "아주 먼 곳에서",
-  "story.name.c5-t8": "주인공은 나야 나",
+  "story.name.c5-t8": "오늘의 주인공",
   "story.name.c5-s2": "의상 체인지",
   "story.sofar.c5.one":
     "Prismell은 눈부신 빛으로 회색 줄을 가렸어요. 참 예쁜데 말이에요.",

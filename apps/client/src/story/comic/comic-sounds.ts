@@ -42,7 +42,7 @@ export interface ComicAudio extends ComicMusicAudio {
 export function comicCall(
   cue: ComicCue,
   volume = 1,
-  { semitones = 0, cutAfter }: CueTuning = {},
+  { semitones = 0, cutAfter, fadeOut }: CueTuning = {},
 ): SoundCall {
   const spec = COMIC_CUES[cue];
   return {
@@ -55,5 +55,6 @@ export function comicCall(
     vary: spec.vary ?? false,
     pitch: 2 ** (semitones / 12),
     ...(cutAfter !== undefined && { cut: cutAfter / 1000 }),
+    ...(fadeOut !== undefined && { cutFade: fadeOut / 1000 }),
   };
 }
