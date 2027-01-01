@@ -140,16 +140,27 @@ function toggleDetails(root: HTMLElement, on: boolean) {
   root.querySelector<HTMLElement>(next)?.focus({ preventScroll: true });
 }
 
+/** A thumb still at the match's buttons lands on nothing this long (ms). */
+const MATCH_THUMB_MS = 400;
+
 function listen(root: HTMLElement, champion: CharacterId | undefined) {
+  const shownAt = performance.now();
+  // Did the press under way begin here? A finger that held Attack as the
+  // match ended lifts over these buttons, and the browser calls it a click.
+  let pressedHere = false;
   // A tap finishes the show; it still presses what it lands on.
   root.addEventListener("pointerdown", () => {
+    pressedHere = performance.now() - shownAt > MATCH_THUMB_MS;
     root.classList.add("is-shown");
     finishStage();
     finishStory(root.querySelector<HTMLElement>(".rx-words")!);
   });
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
-    if (!button || button.disabled) return;
+    // (Without a pointer, detail is 0: a key, or a controller.)
+    const ours = pressedHere || !event.detail;
+    pressedHere = false;
+    if (!ours || !button || button.disabled) return;
     if (button.id === DETAILS_BUTTON) return toggleDetails(root, true);
     if (button.dataset.uiClose !== undefined) return toggleDetails(root, false);
     if (button.dataset.spirePrize !== undefined) {
