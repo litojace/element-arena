@@ -1,13 +1,14 @@
 {
-  "sandstorm-canyon": "f0165018e7225c6965d7eb33171f7af3754ed2f0479ad567db2f7656a1bde390",
-  "neon-rooftop": "c4667848fc7b312ceab845f9e1670fab03ad72be5e91ab712948458c0246f895",
-  "crystal-hollow": "5c28fbdffd3d377357bde11f3a8187503b9ecfe848b32e97c4915e0912159060",
-  "tide-pools": "29cd91974427573d27bbbc0bdc1f7e70f138687faa1d60848384589c27d12873",
-  "ember-forge": "d3519183f51ebbfe042ca4ba272135e779527fa9cea7d452843e8c741a19e306",
-  "classic": "ad7be56da6cc1f69d1f02897b092b5d8981427fce09cb84fd179506e5bc50071",
-  "frostbite-lake": "aa4363e98c9f2c9d58f54bfdf8b60b1af846ce6ff085e2689a946f60bebbd3e9",
-  "raid-sun-atrium": "dd1abdabc0fc5d64e2142b721f062c06e836929d3f366985a3a2766ad5423841",
-  "raid-coliseum": "d8cd9fdc81dbf5e757902359ca89a3bcf51e66d901dbb7bc21c57f436de585e9",
-  "shifting-ruins": "4be883dc9dd35434352ff81237da1894cb9c75e6b52cfc6b0b432a7d14e6a993",
-  "raid-lagoon": "65466a897f1bbbc50ba31068354f8c07d81acceceb4bb57f516e967783ab5f2a"
+  "sandstorm-canyon": "7b05ce76a4e77f0d108b8fcf35cb4fe3b27667ab100fe046e197e7f77b9d385d",
+  "neon-rooftop": "188aee87204ba9bdb0703c04650b2d845874c4efd97693fd6b2086047dc0ff93",
+  "crystal-hollow": "f83ded37d5f2bcb56f5783f11f5d41ce144ff0f1bf0dd231e725ea6b6beee28a",
+  "tide-pools": "85778690903189494ae6aab2336423d8cb260ac863c5b1604a447663a33f91f1",
+  "ember-forge": "d9e72c37e4e9fe98e003c5d6adeab4af37ce97b85e6dc8db0a5195139185cc46",
+  "classic": "26b28b2cf415cc5d85d2c2552cca480aa24a1a2c896009aabfbf4cbfc7e4e342",
+  "frostbite-lake": "e1b9d82eeb4c6ef27a44152c9405a7dd15928286c20b3c536c50cd97ab0cc0cf",
+  "raid-sun-atrium": "db2fa7c3884bdfcb626321c2e80c78fc69ecdccca4d68f2918bed0c14d6e9834",
+  "raid-coliseum": "61e1b70ee9ba845ad6f3d4e64a44c257adeb1c48a65a3b0c7c235aa2b5341668",
+  "shifting-ruins": "614e8a3860cdd478615b0d0dcd95e965cf706b12321a26414c2a043a57192252",
+  "raid-lagoon": "e8d8a6805e5354d5c84d09b80246bebfdf9f35e7ba8eb8e31ad30b342bbd8d0f",
+  "spire-zone-1": "281ded6d4ce9abf2fae302d07ba6faf07d11165418539d60e9dd1d02b0206e1e"
 }

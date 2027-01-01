@@ -22,13 +22,11 @@ WALKS = "x-%5Bkdd%5DDifferentSteps_0"
 PAPER = "x-sounds_6/WAV/Paper Sound -"
 WATER = "x-water-splash-slime-sfx"
 
-# Paws on the ground: soft earth, stone, planks.
+# Paws on the ground: soft earth, stone.
 for n, take in enumerate(["SandL1", "SandR2", "SandL3"], 1):
     save(f"story-step-ground-{n}", fade(lowpass(load(f"{FANTOZZI}-{take}.ogg"), 5200), 0.005, 0.12))
 for n, take in enumerate(["StoneL2", "StoneR1", "StoneL3"], 1):
     save(f"story-step-stone-{n}", fade(load(f"{FANTOZZI}-{take}.ogg"), 0.003, 0.12))
-for n in (1, 2, 3):
-    save(f"story-step-planks-{n}", fade(highpass(load(f"{WALKS}/wood0{n}.ogg"), 90), 0.003, 0.08))
 
 # Somebody sits down: the ground gives, cloth or fur settles after it.
 for n, (ground, cloth) in enumerate([("SandL2", "cloth3"), ("SandR3", "cloth1")], 1):
@@ -59,9 +57,6 @@ for n, ground in enumerate(["SandR1", "SandL1"], 1):
 # A single stone comes down on stone: a big one, so slower.
 for n, (stone, rate) in enumerate([("StoneL1", 0.62), ("StoneR2", 0.7)], 1):
     save(f"story-stone-lands-{n}", fade(speed(load(f"{FANTOZZI}-{stone}.ogg"), rate), 0.003, 0.2))
-# A paw set on wood: a door, a boat's side.
-for n, tap in enumerate(["wood02", "wood03"], 1):
-    save(f"story-paw-on-wood-{n}", fade(speed(load(f"{WALKS}/{tap}.ogg"), 1.35), 0.003, 0.08))
 # A card or a letter turned over in the paws.
 save("story-card-1", fade(load(f"{PAPER} 1.wav"), 0.02, 0.12))
 save("story-card-2", fade(load(f"{PAPER} 3.wav"), 0.02, 0.16))

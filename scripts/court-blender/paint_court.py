@@ -20,6 +20,8 @@ from PIL import Image
 from scipy import ndimage as nd
 
 import world_noise as wn
+from camera import UNIT
+from game_view import UP, VIEW
 
 F = np.float32
 # The seeds of the two sheets paint.finish moves the picture by.
@@ -31,7 +33,9 @@ class CourtLayer(paint.Layer):
 
     def __init__(self, work, name):
         super().__init__(work, name)
+        self.stem = os.path.join(work, name)
         self.wander = 1
+        self.hidden = 0  # how much of each point clouds hide: air() may set it
         # Where a thing hardly covers a pixel its color there is only grain:
         # the pen along its edge draws on the color next to it.
         solid = self.alpha > 0.7
@@ -53,6 +57,12 @@ class CourtLayer(paint.Layer):
 
     def rows(self):
         return np.arange(self.shape[0], dtype=F)[:, None] / self.scale + self.meta["window"][2]
+
+    def up(self):
+        """How high each point stands, in px drawn up from its own ground."""
+        x0, x1, y0, y1 = self.meta["window"]
+        row = ((y0 + y1) / 2 - self.rows()) / UNIT
+        return (UP * (row * VIEW.cos - (self.depth - self.meta["back"]) * VIEW.sin)).astype(F)
 
     def cols(self):
         return np.arange(self.shape[1], dtype=F)[None] / self.scale + self.meta["window"][0]
@@ -85,11 +95,11 @@ def main(work, part, name=""):
     layer.wander = getattr(look, "WANDER", 1)
     img = paint.light(layer, look.AIR)
     img, veil = look.air(layer, img)
-    ink = paint.pen(layer, look.AIR.pen) * (1 - np.clip(veil, 0, 0.85))
+    ink = paint.pen(layer, look.AIR.pen) * (1 - np.clip(veil, 0, 0.85)) * (1 - layer.hidden)
     done = paint.finish(layer, look.AIR, img, ink)
     # A court's air may say how grainy its ground is (GRAIN).
     if getattr(look, "GRAIN", 0):
-        done = grain(layer, done, np.maximum(veil, ink), look.GRAIN)
+        done = grain(layer, done, np.maximum(np.maximum(veil, ink), layer.hidden), look.GRAIN)
     out = np.dstack([done, np.maximum(layer.alpha, ink)])
     Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(work, name + ".png"))
 

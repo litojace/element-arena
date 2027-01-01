@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import { exposeBattleGame } from "./helpers";
+import { stairsName } from "./spire-pieces";
 import { openStageRoom } from "./story-stage-open";
 
 /*
@@ -41,6 +42,13 @@ const stones = (page: Page) =>
       .flatMap((s: any) => s.children.list.map((o: any) => o.name as string))
       .filter((name: string) => name.startsWith("spire-")),
   );
+/** The zone whose court is on show. */
+const zoneOn = async (page: Page) => {
+  const zone = await page.waitForFunction(
+    () => (window as any).__storyGame.scene.getScene("arena").spireView?.zone,
+  );
+  return (await zone.jsonValue()) as number;
+};
 /** Run the room on (s), and show what it sends then. */
 const run = (page: Page, seconds: number) =>
   page.evaluate((s) => {
@@ -80,7 +88,9 @@ async function fight(page: Page, stageId: string) {
 for (const stageId of ["c1-t3", "c2-t5", "c3-s1", "c4-t5"])
   test(`${stageId}'s court shows no floor number`, async ({ page }) => {
     const errors = await fight(page, stageId);
-    await expect.poll(() => stones(page)).toContain("spire-stairs");
+    await expect
+      .poll(() => stones(page))
+      .toContain(stairsName(await zoneOn(page)));
     expect(await stones(page)).not.toContain("spire-number");
     expect(errors).toEqual([]);
   });
