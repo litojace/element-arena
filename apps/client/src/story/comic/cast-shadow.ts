@@ -52,7 +52,7 @@ const ALONG = [
 
 /**
  * Whether `a` throws its shape at `place`. Nobody whose feet aren't on that
- * ground does, nor an Echo, which is only what an old tussle left there.
+ * ground does, nor anybody without a shadow (a copy, an Echo).
  */
 export const throwsShape = (a: ComicActor, { throws, ground }: Backdrop) =>
   !!throws &&
@@ -60,7 +60,7 @@ export const throwsShape = (a: ComicActor, { throws, ground }: Backdrop) =>
   !a.noShadow &&
   !a.on &&
   !a.floats &&
-  !a.echo &&
+  !a.onlySoft &&
   !a.layer;
 
 /**
@@ -82,6 +82,14 @@ interface Thrown {
   half: number;
 }
 
+/** A `lean` for the same `length`, fallen `by` degrees nearer toward us. (On
+ *  the ground: turned on the screen, a shape so flat is a streak.) */
+function turned(lean: number, length: number, by: number) {
+  if (!by || !lean) return lean;
+  const falls = Math.atan2(length, Math.abs(lean)) + (by * Math.PI) / 180;
+  return (Math.sign(lean) * length) / Math.tan(falls);
+}
+
 /**
  * How its shape lies: `lean` to the side and `length` toward us, both in its
  * own heights. It falls the light's way whatever its length: where the ground
@@ -96,12 +104,13 @@ function lieOf(
   const seen = alwaysSeen(cameraOf(panel));
   const ends = Math.max((light.front ?? 0) + OVER_FOOT, seen.foot + OVER_SEEN);
   const falls = shadowLean(across(standOf(actor, panel.width)), light);
-  // (Turned about its feet, its far end comes so much nearer.)
-  const turned = Math.sin(((actor.crooked ?? 0) * Math.PI) / 180),
-    nearer = Math.max(0, turned * falls) * high;
-  const room = (spot.bottom + UNDER * spot.height - ends) / 100 - nearer;
+  const room = (spot.bottom + UNDER * spot.height - ends) / 100;
   const length = Math.min(LENGTH, Math.max(0, room) / high);
-  const lean = Math.sign(falls) * Math.min(Math.abs(falls), length * FLATTEST);
+  const lean = turned(
+    Math.sign(falls) * Math.min(Math.abs(falls), length * FLATTEST),
+    length,
+    actor.crooked ?? 0,
+  );
   const beside =
     ((lean < 0 ? spot.x - seen.left : seen.right - spot.x) / 100) *
       PAGE_SHAPE *
@@ -214,7 +223,6 @@ export function castShadow(
     "--feet": `${(100 * (1 + ROOM)) / (1 + 2 * ROOM)}%`,
     "--lean": lean.toFixed(3),
     "--length": length.toFixed(3),
-    "--crooked": a.crooked === undefined ? undefined : `${a.crooked}deg`,
   });
   node.width = shape.width * KEPT;
   node.height = shape.height * KEPT;

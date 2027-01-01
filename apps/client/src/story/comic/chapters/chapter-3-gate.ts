@@ -13,6 +13,7 @@ const scaryOne = {
   facing: "down",
   mood: "focus",
   echo: true,
+  noShadow: "an Echo",
   spot: { x: 50, bottom: 27, height: 66 },
 } satisfies ComicActor;
 

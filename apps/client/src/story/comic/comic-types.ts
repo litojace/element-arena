@@ -157,6 +157,8 @@ export type NoShadow =
   | "in the water"
   /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
   | "behind a thing"
+  /** What an old tussle left, where a shadow tells who is there. */
+  | "an Echo"
   /** Inside a dream's bubble, or a vision. */
   | "in a dream"
   /** It hangs from something, or holds on up a wall. */
@@ -341,9 +343,12 @@ export interface ComicActor {
   onDeep?: true;
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
+  /** Only the soft shadow under it, where the place's light throws everybody's
+   *  shape (Backdrop.throws): another chapter's page, in chapter 3's street. */
+  onlySoft?: true;
   /**
-   * Its thrown shape (Backdrop.throws) is put on crooked: turned this many
-   * degrees about its feet, clockwise, off the way everybody else's falls.
+   * Its thrown shape (Backdrop.throws) is put on crooked: it falls this many
+   * degrees nearer toward us than everybody else's.
    */
   crooked?: number;
   /**

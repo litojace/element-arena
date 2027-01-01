@@ -322,12 +322,13 @@ at the feet, longer aside the farther from it, and only as far as there is
 ground in front. So a place never changes its light from page to page, and two
 side by side never look lit by two worlds.
 
-Left out are only those with a reason: `noShadow` ("a copy", your own shadow
-gone, "cut off" at the knees by the panel), an Echo, and whoever is `on` a
-thing or in the air. `crooked` turns a shape a few degrees about the feet: yours,
-put back on by Shadopus. Keep a figure's feet far enough up the ground that the
-shape has room to lie (about 12% of the panel), and every shape whole inside the
-panel (`story-clear-shadow.spec.ts`; `tests/unit/story-comic-light.test.ts` names
+Left out are only those with a reason: `noShadow` ("a copy", "an Echo", your
+own shadow gone, "cut off" at the knees by the panel), whoever is `on` a thing or
+in the air, and `onlySoft`: another chapter's page in the same street, or a
+recap of this one. `crooked` has a shape fall some degrees nearer toward
+us than everybody else's: yours, put back on by Shadopus. Keep a figure's feet
+far enough up the ground that the shape has room to lie (about 12% of the
+panel), and every shape whole inside the panel (`story-clear-shadow.spec.ts`; `tests/unit/story-comic-light.test.ts` names
 whoever is left out without a reason). Whoever stands by a post has their feet
 level with its foot, or nearer.
 

@@ -180,7 +180,7 @@ export const CHAPTER_3_BACK_ON: Comic = {
               pose: "idle",
               facing: "down",
               // (Its shadow is the page's: put on askew beside Shadopus's.)
-              crooked: 7,
+              crooked: 28,
               spot: { x: 27, bottom: 15, height: 48 },
             },
             {

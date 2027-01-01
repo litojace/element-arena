@@ -47,7 +47,7 @@ describe("a shape a place's light throws", () => {
       const without = panel.actors.filter((a) => !throwsShape(a, place));
       for (const a of without)
         expect(
-          a.noShadow ?? a.on ?? (a.echo && "an Echo"),
+          a.noShadow ?? a.on ?? a.onlySoft,
           `${a.who} in ${at} has no shape of its own there`,
         ).toBeTruthy();
     }
@@ -77,6 +77,28 @@ describe("a shape a place's light throws", () => {
         page,
       ).toEqual([]);
     }
+  });
+
+  // (LEAD, 1 Jan: an Echo hopping on the roof darkened the tiles below it.)
+  it("leaves an Echo of chapter 3 no shadow at all", () => {
+    const echoes = panels
+      .filter(({ comic }) => comic.startsWith("ch3."))
+      .flatMap(({ at, panel }) =>
+        panel.actors.filter((a) => a.echo).map((a) => ({ at, a })),
+      );
+    expect(echoes.length).toBeGreaterThan(5);
+    expect(echoes.filter(({ a }) => !a.noShadow).map(({ at }) => at)).toEqual(
+      [],
+    );
+  });
+
+  it("is chapter 3's alone: another chapter there keeps the soft shadow", () => {
+    const elsewhere = panels.filter(
+      ({ comic, panel, place }) =>
+        !comic.startsWith("ch3.") &&
+        panel.actors.some((a) => throwsShape(a, place)),
+    );
+    expect(elsewhere.map(({ at }) => at)).toEqual([]);
   });
 
   it("is only in Inkwell Gardens: elsewhere there is the one soft shadow", () => {

@@ -29,7 +29,6 @@ const COMICS = {
   "ch3.yard": 2,
   "ch3.shadow": 7,
   "ch3.yawn": 2,
-  "ch4.morning": 1,
 };
 /** Room between the shape and the panel's edge, CSS px. */
 const CLEAR_OF = 3;
@@ -43,16 +42,14 @@ function roomLeft() {
     const { width, height } = shadow;
     const { data } = shadow.getContext("2d")!.getImageData(0, 0, width, height);
     // Where its outermost points lie on the screen: from its box's middle, by
-    // its own turn and lean, as near as the camera is.
+    // its own lean, as near as the camera is.
     const box = shadow.getBoundingClientRect(),
       panel = shadow.closest(".sc-panel")!.getBoundingClientRect(),
       style = getComputedStyle(shadow),
       shot = getComputedStyle(shadow.closest(".sc-shot")!);
     const near = new DOMMatrix(shot.transform).a,
       perPx = (near * shadow.offsetHeight) / height;
-    const { a, b, c, d } = new DOMMatrix()
-      .rotate(parseFloat(style.rotate) || 0)
-      .multiply(new DOMMatrix(style.transform));
+    const { a, b, c, d } = new DOMMatrix(style.transform);
     let room = Infinity;
     for (let i = 0; i < width * height; i++)
       if (data[i * 4 + 3] > 40) {
