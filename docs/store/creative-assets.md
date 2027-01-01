@@ -22,6 +22,49 @@ file, and "Use header asset in search results" stays unticked. The
 screenshots are unchanged
 ([app-store-screenshots.md](../app-store-screenshots.md)).
 
+## v9: the same night with the 2.0 champions (approved, for 2.0)
+
+The owner, 24 Dec: "giữ cảnh sân khấu hát, thay tướng mới vào" (keep the
+theatre, put the new champions in). v9 is v8's scene, jokes, framing and
+light, played by the 2.0 champions. **v8 stays what the store shows for
+1.1;** v9 is for 2.0.
+
+**Approved by the owner on 25 Dec** (passed on by the coordinating session):
+the two files below, as on `claude/store-art-2-0-pictures` at ab30ebd93
+(sha256 01e13216… header, 4445400a… search). The owner uploads them, and only
+with 2.0. The scene stays exactly as it is. Before 2.0 ships, both are drawn
+once more from the final champions and compared with the approved files; if
+anything visible differs, they go back to the owner, old beside new.
+
+| File                                                               | Where it goes        |
+| ------------------------------------------------------------------ | -------------------- |
+| [header-3840x1646-v9.png](creative-assets/header-3840x1646-v9.png) | Header (21:9)        |
+| [search-3840x2560-v9.png](creative-assets/search-3840x2560-v9.png) | Search results (3:2) |
+
+- **One scene, two casts.** `v8/spotlight.ts` draws the night for both; what
+  is measured on the bodies is in a cast (`v8/cast.ts`):
+  `v8/classic-cast.ts` for version 1's, `v9/new-cast.ts` for the 2.0 ones.
+  A later redrawing of the champions gets a cast, not a copy of the scene.
+- **The arms are the game's own**, posed for the song (`bent-arms.ts`): bent
+  along another spine, or the game's raised arm turned up. They hang from
+  under the torso as in the game; a bent arm comes round in front of the
+  chest from its elbow on. A paw closes on
+  its microphone (`v9/grip.ts`), and Cindrake's stand runs from the floor
+  through its paw to its mouth.
+- **The mouths** open where each 2.0 face has its own (`v9/song.ts`); the
+  generator stops with the champion's name if a face changes.
+- **What changed besides the champions:** the microphones are drawn in more
+  detail; Tidefin's blade is on its back; Voltkit's free paw is
+  on the side away from its cable; two music notes and the sparks moved
+  clear of the new ears; the soft light round the glow sticks and lamps
+  no longer ends in a straight line.
+- **The shadows** on the stage (`v9/soft-shadows.ts`): one soft shape per
+  lamp in the floor's violet, rounded so fins and spikes don't smear across
+  the floor, darkest at the feet. v8 keeps its own (`v8/shadows.ts`).
+- `tests/unit/store-art-open-mic.test.ts` checks that every picture in both
+  is a whole SVG, the mouths and grips are there, and the stand's foot is in
+  Apple's safe area. The generator also stops on a picture that doesn't draw.
+
 ## What is in the picture (v8)
 
 Drawn in vectors (`scripts/store-art/v8/`), so it is sharp at 4K: champions
@@ -66,7 +109,7 @@ where a tortoise beats the hare; a capybara in a hot spring with pets
 stacked on its head) were shown and not picked, and are not kept. v6 and
 two other v7 directions were turned down earlier and are not kept.
 
-## Apple's specifications (read 8 Dec 2026)
+## Apple's specifications (read 8 Dec 2026, again 24 Dec: unchanged)
 
 From [Creative assets specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/):
 
@@ -153,14 +196,19 @@ element from `CHARACTERS`.
 ## Making them again
 
 ```bash
-npx tsx scripts/store-art/creative-assets.ts            # v8, the pick (header and search)
+npx tsx scripts/store-art/creative-assets.ts            # v9, for 2.0 (header and search)
 npx tsx scripts/store-art/creative-assets.ts header     # one
+ART=v8 npx tsx scripts/store-art/creative-assets.ts     # v8, what the store shows for 1.1
 ART=v7 npx tsx scripts/store-art/creative-assets.ts     # v7, the pick before
 ART=v4 npx tsx scripts/store-art/creative-assets.ts     # v4, the pick before that
 ART=v2 npx tsx scripts/store-art/creative-assets.ts     # v2, all three sizes
 ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
 GUIDES=1 OUT_DIR=/tmp/ca npx tsx scripts/store-art/creative-assets.ts   # with Apple's safe area drawn on
 ```
+
+To make v8 to upload, use the stored files: drawn again on the 2.0 branch it
+differs a little (Voltkit's version 1 face lost the shade round its eyes, and
+the soft light above).
 
 In a cloud container, add
 `PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`.
