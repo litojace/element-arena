@@ -54,9 +54,13 @@ const COMES_IN = 0.2,
 const toward = (from: number, to: number, most: number) =>
   from + Math.min(most, Math.max(-most, to - from));
 
-/** With `long` cm of it on the ground, its middle `along` from the foot. */
-export const lyingNow = (long: number, along: number): Lying => {
-  const lies = ease(long, 0, AT_REST);
+/** Its champion so many cm over the ground, in a hop or a fall, none of its
+ *  tail lies there: its shadow comes once the feet are down. */
+const IN_THE_AIR = 12;
+/** With `long` cm of it on the ground, its middle `along` from the foot, its
+ *  champion `up` cm over that ground. */
+export const lyingNow = (long: number, along: number, up = 0): Lying => {
+  const lies = ease(long, 0, AT_REST) * (1 - ease(up, 0, IN_THE_AIR));
   return { lies, grown: lies, long, along };
 };
 /** So many seconds after `was`, on its way to `now`. */
