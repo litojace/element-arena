@@ -177,6 +177,22 @@ export function walkOn(
   return dt;
 }
 
+/** How one that flies has moved since it was last drawn: the seconds, and
+ *  its speed (px/s). All 0 the first time, or after a jump. */
+export function flown(w: Walker, t: number, x: number, y: number) {
+  const was = w.at,
+    dt = was ? t - was.t : 0;
+  w.at = { t, x, y };
+  if (
+    !was ||
+    dt <= 0 ||
+    dt > LOST_S ||
+    Math.hypot(x - was.x, y - was.y) > LOST_PX
+  )
+    return { dt: 0, vx: 0, vy: 0 };
+  return { dt, vx: (x - was.x) / dt, vy: (y - was.y) / dt };
+}
+
 /** Ease a pose toward where it should be; the first time it is there. */
 export function hold(
   w: Walker,
