@@ -28,6 +28,10 @@ import { posed } from "./posed";
 /** From here to the end the box is at Mossloth's back when it knocks. */
 const BOX_AT = onBench(BOX_FIRST.x);
 const theBox = ({ box }: Ready) => [box(9, BOX_AT)];
+/** Voltkit has pushed it there, to the customer. */
+const HANDS_OVER_FROM = onBench(BOX_FIRST.x + 0.43);
+/** Mossloth comes up behind Voltkit: a step short of where the box knocks. */
+export const COMES_UP = floor(MOSSLOTH[0].x + 0.33, MOSSLOTH[0].y);
 /** It leans over the box's left end, so that Mossloth has the other. */
 export const LEANS_FROM = onBench(BOX_FIRST.x - 0.43);
 const cindrake = (shot: number): Actor => ({
@@ -38,15 +42,17 @@ const atTheBox = (shot: number): Actor => ({
   ...{ id: "cindrake", at: LEANS_FROM },
   ...turnedRound(poseIn(CINDRAKE_WITH_THE_BOX, shot)),
 });
-const mossloth = (shot: number): Actor => ({
-  ...{ id: "mossloth", at: { ...MOSSLOTH[0], up: 0 } },
+const mossloth = (
+  shot: number,
+  at: Actor["at"] = { ...MOSSLOTH[0], up: 0 },
+): Actor => ({
+  ...{ id: "mossloth", at },
   ...poseIn(MOSSLOTH_LINES, shot),
 });
 
-/** From the door along the bench: Voltkit ducks behind the box it has just put
- *  down, so that its ears and both its eyes are over the lid, and Cindrake is
- *  by the cake. */
-const BEHIND_THE_BOX: readonly Actor[] = [
+/** From the door along the bench: Voltkit bows over the box it has just pushed
+ *  up, its back to us, and its customer is by the cake. */
+const AT_THE_BOX: readonly Actor[] = [
   {
     ...{ id: "cindrake", facing: "down", mood: "normal", mouth: "shut" },
     // (Back to the cake, so that the oven's mouth is seen past it.)
@@ -57,10 +63,8 @@ const BEHIND_THE_BOX: readonly Actor[] = [
     },
   },
   {
-    ...{ id: "voltkit", facing: "down", mood: "happy", mouth: "shut" },
-    at: { ...LEANS_FROM, y: LEANS_FROM.y + 0.12 },
-    // (On the tips of its toes, which the box hides.)
-    ...{ lifted: 0.12, arms: both(FRONT.belly) },
+    ...{ id: "voltkit", facing: "up", mood: "happy", mouth: "shut" },
+    ...{ at: HANDS_OVER_FROM, arms: both(FRONT.belly) },
   },
 ];
 /** From the lean on the box to the leap over it, 21 to 24, there is no cut:
@@ -113,8 +117,8 @@ export const LAST_DOOR = [
     lens: fromFront(onBench(2.25), { focal: 4300, on: { x: 540, y: 1244 } }),
     who: [
       {
-        ...{ id: "voltkit", at: LEANS_FROM },
-        ...turnedRound(poseIn(VOLTKIT_LINES, 31)),
+        ...{ id: "voltkit", at: HANDS_OVER_FROM },
+        ...poseIn(VOLTKIT_LINES, 31),
         ...{ floured: undefined, legs: undefined, tail: TAILS.pleased },
         ...{ mood: "happy", mouth: "own" },
         act(s) {
@@ -122,7 +126,7 @@ export const LAST_DOOR = [
           bows(s, -4);
         },
       },
-      mossloth(17),
+      mossloth(17, COMES_UP),
     ],
   }),
   posed(18, {
@@ -131,25 +135,20 @@ export const LAST_DOOR = [
     }),
     things: theBox,
     who: [
-      ...BEHIND_THE_BOX,
+      ...AT_THE_BOX,
       {
         ...{ id: "pyranda", at: floor(3.4, 2.35) },
         ...poseIn(PYRANDA_LINES, 18),
       },
-      mossloth(17),
+      mossloth(18, COMES_UP),
     ],
   }),
   posed(19, {
     lens: fromFront(floor(3.32, 2.2), { focal: 7800, on: { x: 540, y: 1550 } }),
     who: [
       {
-        // (Out of the picture, until it trots past.)
-        ...{ id: "voltkit", facing: "right", mood: "gentle", mouth: "shut" },
-        ...{ at: floor(2.2, 1.8), tail: TAILS.streams },
-      },
-      {
         ...{ id: "pyranda", at: floor(3.3, 2.2) },
-        ...withBag(poseIn(PYRANDA_LINES, 19)),
+        ...withBag(poseIn(PYRANDA_LINES, 19), "armL"),
       },
     ],
   }),

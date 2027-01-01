@@ -5,7 +5,7 @@ import { bump, clamp, ease, mix } from "../../../../engine/time";
 import type { Actor } from "../../cast/actors";
 import type { HeldBox } from "../../cast/held-box";
 import { bows, leansBack, tilts } from "../../cast/leaning";
-import { floor, MOSSLOTH } from "../../kitchen-map";
+import { floor } from "../../kitchen-map";
 import { KNOCKS_AT, KNOCKS_NEAR } from "../../shots/last-door";
 import type { Motion } from "../motion";
 import { crouchesToLeap, standsAlone } from "./over-the-box";
@@ -71,16 +71,18 @@ const jabs: Motion = {
   },
 };
 
-/** Voltkit pushes the box to where it knocks, Mossloth comes and turns its
- *  back on it. */
-const SETS = { far: 0.2, by: 0.4, turns: 1 } as const;
+/** Voltkit pushes the box to its customer, and Mossloth comes up behind it:
+ *  both are turned to Cindrake and the oven. */
+const SETS = { far: 0.2, by: 0.4 } as const,
+  SHUFFLES = { far: 0.4, by: 1.2 } as const;
 const setsItDown: Motion = {
   who({ t }, still) {
     const { at } = still("voltkit"),
+      stops = still("mossloth").at,
       pushes = walks(
         "voltkit",
         {
-          ...{ from: at.x - SETS.far, to: at.x, facing: "right" },
+          ...{ from: at.x + SETS.far, to: at.x, facing: "left" },
           ...{ start: -0.3, end: SETS.by },
         },
         t,
@@ -88,8 +90,8 @@ const setsItDown: Motion = {
       comes = walks(
         "mossloth",
         {
-          ...{ from: MOSSLOTH[0].x + 0.32, to: MOSSLOTH[0].x, facing: "left" },
-          ...{ start: 0, end: SETS.turns - 0.05 },
+          ...{ from: stops.x + SHUFFLES.far, to: stops.x, facing: "left" },
+          ...{ start: -0.3, end: SHUFFLES.by },
         },
         t,
       ),
@@ -102,26 +104,10 @@ const setsItDown: Motion = {
           leansBack(s, 4 * rests);
         },
       },
-      mossloth:
-        t < SETS.turns
-          ? {
-              ...{
-                anew: true,
-                facing: "left",
-                at: floor(comes.along, MOSSLOTH[0].y),
-              },
-              ...{ arms: comes.arms, legs: comes.legs },
-              act(s) {
-                comes.act(s);
-                s.shut(winksAt(t, [SETS.turns]));
-              },
-            }
-          : {
-              act(s) {
-                s.shut(winksAt(t, [SETS.turns]));
-                s.move(0, -1.2 * bump(t, SETS.turns, SETS.turns + 0.25));
-              },
-            },
+      mossloth: {
+        ...{ at: floor(comes.along, stops.y), legs: comes.legs },
+        ...{ arms: comes.arms, act: comes.act },
+      },
     };
   },
 };
@@ -136,11 +122,11 @@ const COUNTS = [0.3, 0.7, 1.1, 1.5] as const,
     /** Further with each door, in degrees. */
     further: 7,
   } as const,
-  /** Voltkit ducks behind the box, and the oven's mouth is free. */
-  DUCKS = { from: 1.02, to: 1.32, flat: 0.24 } as const;
+  /** Voltkit bows to its customer, and the oven's mouth is free. */
+  BOWS = { from: 0.5, to: 0.95, flat: 0.24 } as const;
 const counts: Motion = {
   nears: 0.15,
-  who({ t }, still) {
+  who({ t }) {
     const lifted = Math.max(
         ...COUNTS.map((at, i) => {
           const last = i === COUNTS.length - 1,
@@ -152,14 +138,14 @@ const counts: Motion = {
       ),
       doors = COUNTS.reduce((n, at) => n + ease(t, at - TAPS.lifts, at), 0),
       stops = ease(t, COUNTS[3], COUNTS[3] + 0.14),
-      ducks = ease(t, DUCKS.from, DUCKS.to),
+      bowed = ease(t, BOWS.from, BOWS.to),
       along = TAPS.further * (doors - 1);
     return {
       voltkit: {
-        lifted: still("voltkit").lifted! * (1 - ducks),
-        ...(ducks > 0 ? { sits: ducks } : {}),
-        act: (s) =>
-          s.squash(1 + 0.5 * DUCKS.flat * ducks, 1 - DUCKS.flat * ducks),
+        act(s) {
+          s.squash(1 + 0.5 * BOWS.flat * bowed, 1 - BOWS.flat * bowed);
+          s.p.head.y += 5 * bowed;
+        },
       },
       pyranda: {
         arms: both(FRONT.hangs, {
@@ -179,34 +165,13 @@ const counts: Motion = {
   },
 };
 
-/** Voltkit makes room for the baker: past behind Pyranda, from left to right. */
-const MAKES_ROOM = {
-  start: 1.1,
-  end: 2.5,
-  from: 2.2,
-  to: 4.9,
-  y: 1.8,
-} as const;
 const isAnOven: Motion = {
   who(m) {
     const { t } = m,
-      says = m.says(1),
-      { y } = MAKES_ROOM,
-      way = walks(
-        "voltkit",
-        {
-          ...{ ...MAKES_ROOM, facing: "right" },
-          ...{ pace: "march", ramp: 0.1, swings: 0.5 },
-        },
-        t,
-      );
+      says = m.says(1);
     return {
-      voltkit: {
-        ...{ at: floor(way.along, y), legs: way.legs },
-        ...{ arms: way.arms, act: way.act },
-      },
       pyranda: {
-        gaze: t < says - 0.3 ? undefined : "right",
+        gaze: t < says - 0.3 ? undefined : "left",
         act(s) {
           s.shut(winksAt(t, [says - 0.3]));
           wavers(s, t, 0.3);

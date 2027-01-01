@@ -116,8 +116,9 @@ export const PYRANDA_LINES: readonly LinePose[] = [
     line: "Um... the last door is an oven.",
     pose: {
       tail: TAILS.low,
-      ...{ facing: "down", mood: "worried", gaze: "right", mouth: "eek" },
-      ...{ arms: both(FRONT.belly, FRONT.out), turned: EARS_FLAT },
+      ...{ facing: "down", mood: "worried", gaze: "left", mouth: "eek" },
+      // (Its right paw, as in 18 from behind: to the oven.)
+      ...{ arms: both(FRONT.out, FRONT.belly), turned: EARS_FLAT },
       act: small,
     },
   },

@@ -28,12 +28,17 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
   },
   {
     shot: 17,
-    line: "(shuffles up, its back to the box)",
+    line: "(shuffles up, to the customer)",
     pose: {
-      ...{ facing: "right", mood: "gentle", mouth: "shut" },
+      ...{ facing: "left", mood: "gentle", mouth: "shut" },
       arms: both(side.farAhead, side.behind),
       act: (s) => bows(s, 3),
     },
+  },
+  {
+    shot: 18,
+    line: "(the same, from behind)",
+    pose: { facing: "up", mood: "gentle" },
   },
   {
     shot: 22,
