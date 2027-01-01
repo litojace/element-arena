@@ -102,7 +102,7 @@ const longAgo = (who: "terradon" | "mossloth", x: number): ComicActor => ({
   layer: "mid",
   faded: true,
   spot: { x, bottom: HALL_ROW.mid, height: 30 },
-  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over, always: true },
+  leaves: { at: BACK_TO_NOW.at, ms: BACK_TO_NOW.over },
 });
 
 /** Panel 12: the seven names, one after another, and then nothing. */
@@ -268,8 +268,8 @@ export const FINALE_SEED: Comic = {
           width: 1,
           ms: 8200,
           cues: [
-            { at: 400, cue: "fawnHum", volume: 0.8 },
-            { at: 2600, cue: "fawnHum", volume: 0.8 },
+            { at: 400, cue: "fawnSits", volume: 0.8 },
+            { at: 2600, cue: "fawnSits", volume: 0.8 },
           ],
           lamp: { from: 0.75, to: 0.95, at: 400, ms: 2200 },
           actors: [

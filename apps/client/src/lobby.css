@@ -474,22 +474,13 @@
   width: calc(var(--seat) * 1.2);
   height: calc(var(--seat) * 1.2376);
 }
-/* Podiums: a lit disc under your fighter and under every seat, all on the
-   same floor line, tinted by the fighter's element (as in the hub redesign
-   proposal). An open seat's podium is fainter. */
+/* Where your fighter and everyone in a seat stand, all on the same floor
+   line: the shadow lies in the middle of this box
+   (themes/poster/stage-shade.css). An open seat's is fainter. */
 .lobby-floor,
 .lobby-podium {
   position: absolute;
   left: 50%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 40%,
-    color-mix(in srgb, var(--element, var(--ui-accent)) 55%, #1a2547) 0%,
-    #121a33 62%,
-    transparent 72%
-  );
-  box-shadow: inset 0 0 0 2px
-    color-mix(in srgb, var(--element, var(--ui-accent)) 50%, transparent);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -508,7 +499,6 @@
   height: calc(var(--seat) * 0.18);
 }
 .lobby-podium.is-open {
-  --element: #9fb3e6;
   opacity: 0.5;
 }
 @keyframes lobby-idle {

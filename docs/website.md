@@ -224,8 +224,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   motion is paused); `<name>-thumb.webp` (384 px, cut closer) is the skin
   strip's and the spotlight picks' picture. The strip shows a champion's
   looks side by side, so the fighter is one size in all of them: the
-  recorder works out the thumbnail's square from the champion's own cut and
-  how far the stage zoomed out (`thumb-cut.ts`), whatever the loop's cut.
+  recorder works out the thumbnail's square from where the stage's camera
+  puts the fighter and how far it zoomed out (`thumb-cut.ts`).
   Shadopus's poster is taken at 1.4 s, not 1.0: its victory cloaks it then
   (`CHAMPION_POSTER_AT`), and a Mythical's when its scene stands whole
   (`MYTHICAL_POSTER_AT`). A Classic look's poster is a lively moment with its

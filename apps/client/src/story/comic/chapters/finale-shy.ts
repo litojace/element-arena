@@ -204,7 +204,7 @@ export const FINALE_SHY: Comic = {
           width: 1,
           ms: 5600,
           // The first of the crystals' three small notes, alone.
-          cues: [{ at: TING, cue: "crystalChime", cutAfter: 210 }],
+          cues: [{ at: TING, cue: "crystalChime", cutAfter: 210, fadeOut: 0 }],
           lamp: { from: 0.7, to: 1, at: TING, ms: 900 },
           actors: [
             {

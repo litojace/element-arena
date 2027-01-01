@@ -361,6 +361,8 @@ export const CHAPTER_7_OPENING: Comic = {
               mood: "happy",
               moods: [{ at: 950, mood: "dizzy" }],
               walkIn: { from: 46, ms: 950, how: "run" },
+              // (With its line, which it says at a run.)
+              stillComes: { at: 200, ms: 300 },
               spot: { x: 62.5, bottom: 14, height: 31 },
             },
           ],

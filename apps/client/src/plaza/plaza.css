@@ -896,6 +896,17 @@ body.hub-plaza.plaza-shop-open #toast {
         (max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 82px)
     );
   }
+  /* With a party, its chip stands beside Today (plaza/plaza-party.ts sets the
+     class): 62px in, and 74px wide while the keys are up. */
+  body.hub-plaza.plaza-notes-open.plaza-with-party #toast {
+    max-width: calc(
+      100vw - 2 *
+        (
+          max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 62px +
+            74px * var(--text-scale, 1) + 8px
+        )
+    );
+  }
 }
 /* The update ask (pwa.ts: Update now, Later) heads the row under the
    header, over the event pill. At the bottom, placed beside the Lobby's
