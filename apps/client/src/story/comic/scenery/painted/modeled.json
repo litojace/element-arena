@@ -22,6 +22,43 @@
       "arena-night"
     ]
   },
+  "atrium_doors": {
+    "inputs": "32aea21d2432e538db3d227796e6d4b3fc48e94cf26c3171bcc0a90981afd7b8",
+    "scripts": [
+      "scripts/comic-blender/atrium_doors/__init__.py",
+      "scripts/comic-blender/atrium_doors/air.py",
+      "scripts/comic-blender/atrium_doors/doors.py",
+      "scripts/comic-blender/atrium_doors/pictures.py",
+      "scripts/comic-blender/atrium_doors/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "atrium-doors"
+    ]
+  },
+  "atrium_front": {
+    "inputs": "dcf2c90179561ed36ff0464fdacee9d4427710443f810aa9b5c14bdd4f074152",
+    "scripts": [
+      "scripts/comic-blender/atrium_front/__init__.py",
+      "scripts/comic-blender/atrium_front/air.py",
+      "scripts/comic-blender/atrium_front/court.py",
+      "scripts/comic-blender/atrium_front/dusk.py",
+      "scripts/comic-blender/atrium_front/far.py",
+      "scripts/comic-blender/atrium_front/night.py",
+      "scripts/comic-blender/atrium_front/night_far.py",
+      "scripts/comic-blender/atrium_front/pictures.py",
+      "scripts/comic-blender/atrium_front/views.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "atrium-front",
+      "atrium-front-sky",
+      "atrium-night",
+      "atrium-night-sky"
+    ]
+  },
   "broken_road": {
     "inputs": "555e0e77b6eab0c03e75e1a886b586ba6df21da4bf1790cbd93f36d112581346",
     "scripts": [
@@ -704,6 +741,33 @@
       "shallows-return"
     ]
   },
+  "lancers_court": {
+    "inputs": "557bcbbd6743716def62b582bcf9705386f8ccc60566d2449bd0f6b44361bf39",
+    "scripts": [
+      "scripts/comic-blender/lancers_court/__init__.py",
+      "scripts/comic-blender/lancers_court/air.py",
+      "scripts/comic-blender/lancers_court/colonnade.py",
+      "scripts/comic-blender/lancers_court/column.py",
+      "scripts/comic-blender/lancers_court/court.py",
+      "scripts/comic-blender/lancers_court/far.py",
+      "scripts/comic-blender/lancers_court/floor.py",
+      "scripts/comic-blender/lancers_court/near.py",
+      "scripts/comic-blender/lancers_court/pictures.py",
+      "scripts/comic-blender/lancers_court/rim.py",
+      "scripts/comic-blender/lancers_court/views.py",
+      "scripts/comic-blender/lancers_court/walls.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "lancers-court",
+      "lancers-court-column",
+      "lancers-court-far",
+      "lancers-court-far-soft",
+      "lancers-court-rim",
+      "lancers-court-soft"
+    ]
+  },
   "lantern_yard": {
     "inputs": "b8e7674f94d6cd1cad847bc4bb3c5f460d063670f852a72ea9d6cabbfa2bab89",
     "scripts": [
@@ -744,6 +808,139 @@
     ],
     "pictures": [
       "gardens-lane"
+    ]
+  },
+  "pergola": {
+    "inputs": "66c59be39586714ce91b2683c9bba6df39c8c4e97879a5e940d9145cf6f9f5f6",
+    "scripts": [
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/pergola/__init__.py",
+      "scripts/comic-blender/pergola/air.py",
+      "scripts/comic-blender/pergola/dusk_far.py",
+      "scripts/comic-blender/pergola/evening.py",
+      "scripts/comic-blender/pergola/far.py",
+      "scripts/comic-blender/pergola/garden.py",
+      "scripts/comic-blender/pergola/hammock.py",
+      "scripts/comic-blender/pergola/hammock_front.py",
+      "scripts/comic-blender/pergola/pictures.py",
+      "scripts/comic-blender/pergola/roofed.py",
+      "scripts/comic-blender/pergola/stones.py",
+      "scripts/comic-blender/pergola/timbers.py",
+      "scripts/comic-blender/pergola/under.py",
+      "scripts/comic-blender/pergola/views.py",
+      "scripts/comic-blender/pergola/vines.py"
+    ],
+    "pictures": [
+      "shade",
+      "shade-dusk",
+      "shade-dusk-far",
+      "shade-dusk-hammock",
+      "shade-far",
+      "shade-far-soft",
+      "shade-soft"
+    ]
+  },
+  "promenade_close": {
+    "inputs": "2b540375e10043b46e7f5d2fee612e9b7de192af83b4305b5e50dcc42ac367c6",
+    "scripts": [
+      "scripts/comic-blender/promenade_close/__init__.py",
+      "scripts/comic-blender/promenade_close/air.py",
+      "scripts/comic-blender/promenade_close/arch.py",
+      "scripts/comic-blender/promenade_close/counter.py",
+      "scripts/comic-blender/promenade_close/lamp.py",
+      "scripts/comic-blender/promenade_close/photo.py",
+      "scripts/comic-blender/promenade_close/pictures.py",
+      "scripts/comic-blender/promenade_close/views.py",
+      "scripts/comic-blender/promenade_east/views.py"
+    ],
+    "pictures": [
+      "promenade-arch",
+      "promenade-counter",
+      "promenade-lamp",
+      "promenade-photo"
+    ]
+  },
+  "promenade_door": {
+    "inputs": "e3a85ae383dc03e48d47de2903c1de0ee73c4a6761ece1f12d28d9f86c59b6ce",
+    "scripts": [
+      "scripts/comic-blender/promenade_door/__init__.py",
+      "scripts/comic-blender/promenade_door/air.py",
+      "scripts/comic-blender/promenade_door/pictures.py",
+      "scripts/comic-blender/promenade_door/sunny.py",
+      "scripts/comic-blender/promenade_door/trinket.py",
+      "scripts/comic-blender/promenade_door/views.py"
+    ],
+    "pictures": [
+      "promenade-door",
+      "promenade-door-trinket"
+    ]
+  },
+  "promenade_east": {
+    "inputs": "c61d2d8990de69330862f5f3fcbbe60e5447dfa482a9533006479512d17a20db",
+    "scripts": [
+      "scripts/comic-blender/promenade_east/__init__.py",
+      "scripts/comic-blender/promenade_east/air.py",
+      "scripts/comic-blender/promenade_east/far.py",
+      "scripts/comic-blender/promenade_east/pictures.py",
+      "scripts/comic-blender/promenade_east/views.py",
+      "scripts/comic-blender/promenade_east/wide.py"
+    ],
+    "pictures": [
+      "promenade-far",
+      "promenade-far-soft",
+      "promenade-wide",
+      "promenade-wide-soft"
+    ]
+  },
+  "promenade_terrace": {
+    "inputs": "3fc43c8ccdb492307e1a5bc7fabe63e584e16a611cb3f9d49674a232a067c764",
+    "scripts": [
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py",
+      "scripts/comic-blender/promenade_terrace/__init__.py",
+      "scripts/comic-blender/promenade_terrace/air.py",
+      "scripts/comic-blender/promenade_terrace/far.py",
+      "scripts/comic-blender/promenade_terrace/night.py",
+      "scripts/comic-blender/promenade_terrace/pictures.py",
+      "scripts/comic-blender/promenade_terrace/rail.py",
+      "scripts/comic-blender/promenade_terrace/roof.py",
+      "scripts/comic-blender/promenade_terrace/views.py"
+    ],
+    "pictures": [
+      "promenade-night",
+      "promenade-night-far",
+      "promenade-night-soft"
+    ]
+  },
+  "promenade_west": {
+    "inputs": "8d1febc83a8f62cb1d794339882aa8083f141514dc0cce0dc43bc208c27404c6",
+    "scripts": [
+      "scripts/comic-blender/promenade_west/__init__.py",
+      "scripts/comic-blender/promenade_west/afterglow.py",
+      "scripts/comic-blender/promenade_west/air.py",
+      "scripts/comic-blender/promenade_west/dusk.py",
+      "scripts/comic-blender/promenade_west/evening.py",
+      "scripts/comic-blender/promenade_west/far.py",
+      "scripts/comic-blender/promenade_west/horizon.py",
+      "scripts/comic-blender/promenade_west/last.py",
+      "scripts/comic-blender/promenade_west/late.py",
+      "scripts/comic-blender/promenade_west/late_far.py",
+      "scripts/comic-blender/promenade_west/middle.py",
+      "scripts/comic-blender/promenade_west/moon.py",
+      "scripts/comic-blender/promenade_west/near.py",
+      "scripts/comic-blender/promenade_west/pictures.py",
+      "scripts/comic-blender/promenade_west/views.py"
+    ],
+    "pictures": [
+      "promenade-afterglow-far",
+      "promenade-dusk",
+      "promenade-dusk-far",
+      "promenade-dusk-last",
+      "promenade-dusk-middle",
+      "promenade-dusk-near",
+      "promenade-late",
+      "promenade-late-far"
     ]
   },
   "shallows_court_sky": {
@@ -981,6 +1178,24 @@
       "column-top",
       "square-door",
       "square-pillar"
+    ]
+  },
+  "sun_atrium": {
+    "inputs": "32bb7bc8b093c27ecf131586612f751a65f5de4d71f0244a32e78e2748aeb6b4",
+    "scripts": [
+      "scripts/comic-blender/sun_atrium/__init__.py",
+      "scripts/comic-blender/sun_atrium/air.py",
+      "scripts/comic-blender/sun_atrium/door.py",
+      "scripts/comic-blender/sun_atrium/hall.py",
+      "scripts/comic-blender/sun_atrium/pictures.py",
+      "scripts/comic-blender/sun_atrium/views.py",
+      "scripts/comic-blender/sun_atrium/walls.py",
+      "scripts/comic-blender/sun_atrium/window.py"
+    ],
+    "pictures": [
+      "sun-atrium",
+      "sun-atrium-door",
+      "sun-atrium-soft"
     ]
   },
   "tea_cup": {
