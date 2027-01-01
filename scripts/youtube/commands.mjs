@@ -40,6 +40,7 @@ const describe = (video) => {
     `${video.id} ${s.privacyStatus}`,
     s.publishAt && `public at ${s.publishAt}`,
     `made for kids: ${s.selfDeclaredMadeForKids ?? "not said"}`,
+    `AI label: ${s.containsSyntheticMedia ?? "not said"}`,
     `${s.uploadStatus}`,
     s.failureReason ?? s.rejectionReason,
     link(video),

@@ -508,6 +508,22 @@ describe("sign in", () => {
   });
 });
 
+describe("the AI label in what it prints", () => {
+  it.each([
+    ["yes", { containsSyntheticMedia: true }, "AI label: true"],
+    ["no", { containsSyntheticMedia: false }, "AI label: false"],
+    ["not said by YouTube", {}, "AI label: not said"],
+  ])("%s", async (_, status, line) => {
+    const r = await run(
+      ["status", "film"],
+      fakeYouTube([onChannel({}, status)]),
+      { plan: plan(entry({ videoId: "old1" })) },
+    );
+    expect(r.code).toBe(0);
+    expect(r.out).toContain(line);
+  });
+});
+
 describe("check's list", () => {
   it("shows public titles, and keeps the others out of the public log", async () => {
     const youtube = fakeYouTube([

@@ -32,7 +32,7 @@ gh api -X POST repos/litojace/element-arena/actions/workflows/youtube.yml/dispat
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `check`             | Signs in, names the channel, compares it with the plan, lists what is on it (title, day, length, privacy). Reads only. |
 | `list`              | The plan's videos: draft (and why), ready, or how YouTube has them.                                                    |
-| `status <id>`       | One video as YouTube has it.                                                                                           |
+| `status <id>`       | One video as YouTube has it. `AI label` is what the video's settings say; "not said" is not proof it has no label.     |
 | `upload <id>`       | Sends an approved video, once, and reads it back.                                                                      |
 | `publish <id>`      | Makes a private video public, on an approval of its own.                                                               |
 | `comments`          | The last two weeks' published comments we haven't answered, without names.                                             |
