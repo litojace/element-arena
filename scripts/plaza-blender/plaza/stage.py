@@ -17,6 +17,7 @@ from .stones import lay as tile
 
 HIGH = 18            # px: the front's height
 BOARD = (11, 90)     # a floor board: deep, long
+GAP = 0.18           # px on each side of a joint
 CARPET = 40          # how wide
 STEPS = (30, 90)     # from either end of the stage's front
 STAR = (70, 35)      # the ring round the star, across and down
@@ -44,14 +45,14 @@ def boards(s, x0, x1, y0, y1, r):
         a, b = (y0 + (y1 - y0) * k / rows for k in (j, j + 1))
         cuts = [x0] + [x for x in np.arange(x0 + (j * 53) % long, x1, long) if x0 + 12 < x < x1 - 12] + [x1]
         for u, v in zip(cuts, cuts[1:]):
-            ring = np.array([(u + 0.3, b - 0.3), (v - 0.3, b - 0.3), (v - 0.3, a + 0.3), (u + 0.3, a + 0.3)]) + (0, HIGH)
-            tile(s.use(woods[int(r.integers(len(woods)))]), ring, HIGH, edge=0.8, worn=0.5, deep=3)
+            ring = np.array([(u + GAP, b - GAP), (v - GAP, b - GAP), (v - GAP, a + GAP), (u + GAP, a + GAP)]) + (0, HIGH)
+            tile(s.use(woods[int(r.integers(len(woods)))]), ring, HIGH, edge=0.5, worn=0.5, deep=3)
 
 
 def star(s, cx, cy):
     """Inlaid brass: five points, each half in light and half in shade."""
     for out, wide, up in ((0, 4.0, 0.5), (10, 1.5, 0.5)):
-        s.use(paint(P.GILT, rough=0.35))
+        s.use(paint(P.INLAY_RING, rough=0.35))
         band(s, (cx, cy + HIGH), (STAR[0] + out - wide / 2, (STAR[0] + out - wide / 2) / 2), (STAR[0] + out + wide / 2, (STAR[0] + out + wide / 2) / 2), HIGH + up, 128)
     point = lambda i, r, grown=0.0: (cx + math.cos(-math.pi / 2 + i * math.pi / 5) * (r + grown), cy + HIGH + math.sin(-math.pi / 2 + i * math.pi / 5) * (r + grown) * 0.5)
     at = lambda p, up: tuple(float(v) for v in place(*p, HIGH + up))
@@ -60,7 +61,7 @@ def star(s, cx, cy):
     for i in range(10):
         # The upper left of every point turns to the light.
         a, b = (point(k, 23 if k % 2 else 56) for k in (i, i + 1))
-        s.use(paint(P.GILT_LIT if i % 2 else P.GILT, rough=0.35))
+        s.use(paint(P.INLAY_LIT if i % 2 else P.INLAY, rough=0.35))
         s.add([at((cx, cy + HIGH), 1.2), at(b, 1.0), at(a, 1.0)], [(0, 1, 2)])
 
 
@@ -109,7 +110,7 @@ def lay(layout):
     s, r = kit.Shape("stage", 14), np.random.default_rng(17)
     x0, x1, y0, y1 = (stage[k] for k in ("x0", "x1", "y0", "y1"))
     w0, w1, _, end = (walk[k] for k in ("x0", "x1", "y0", "y1"))
-    bed = paint(P.STAGE_FRONT)
+    bed = paint(P.STAGE_GRAIN)
     box(s.use(bed), (x0, x1), (y0 + HIGH, y1 + HIGH - 4), (0, HIGH - 1.5))
     box(s.use(bed), (w0, w1), (y1, end + HIGH - 4), (0, HIGH - 1.5))
     boards(s, x0, x1, y0, y1, r)

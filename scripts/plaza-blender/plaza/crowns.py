@@ -12,9 +12,11 @@ def _set(r, places, wild=0.035):
 
 
 def broad(r):
-    """An oak's: wide, heavy to one side, its top well over the rest."""
+    """An oak's: wide, heavy to one side, its top well over the rest and one
+    with them: a part further back joins them."""
     return _set(r, ((0.05, 0.04, 0.90, 0.24, 0.20, 0.12), (-0.29, 0.00, 0.72, 0.20, 0.19, 0.11), (0.31, -0.02, 0.76, 0.19, 0.18, 0.11),
-                    (-0.06, -0.21, 0.70, 0.19, 0.15, 0.09), (0.22, -0.20, 0.62, 0.13, 0.12, 0.07)))
+                    (-0.06, -0.21, 0.70, 0.19, 0.15, 0.09), (0.22, -0.20, 0.62, 0.13, 0.12, 0.07),
+                    (0.00, 0.10, 0.77, 0.23, 0.15, 0.10)))
 
 
 def round_(r):

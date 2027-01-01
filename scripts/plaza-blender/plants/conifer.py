@@ -10,14 +10,16 @@ import numpy as np
 from .foliage import Leaf, mesh, sprays
 
 NEEDLES = Leaf((0.020, 0.030), 20, 0.056, lean=0.66, slim=0.28, droop=0.22, flat=0.80)
-SKIRTS, FOOT, TIP = 8, 0.21, 0.92   # how many, the lowest and the highest
+SKIRTS, FOOT, TIP = 5, 0.23, 0.90   # how many, the lowest and the highest
+CLOSER = 0.72                     # under 1: the skirts sit closer toward the top
+FALL = 0.095                      # how far a bough's tip hangs under where it grows
 
 
 def _boughs(r, u, wide):
     """One skirt's sprays: where, which way, how light. `u` is 0 at the foot."""
     reach = wide * ((1 - u) ** 0.82 * 0.93 + 0.07)
-    z = FOOT + (TIP - FOOT) * u ** 0.94
-    fall = 0.070 * (1 - 0.45 * u)
+    z = FOOT + (TIP - FOOT) * u ** CLOSER
+    fall = FALL * (1 - 0.45 * u)
     many = max(10, round(31 * (reach / wide) ** 0.8))
     turn = r.uniform(0, math.tau)
     for j in range(many):
@@ -33,14 +35,14 @@ def _boughs(r, u, wide):
                 spread = across * long * 0.17 * (1.05 - t)
                 at = out * long * t + side * spread + (0, 0, z + fall * (0.9 - 1.9 * t ** 1.5) + r.normal(0, 0.004))
                 way = out + side * across * 0.75 + (0, 0, -0.45 * t)
-                yield at, way, 0.06 + 0.86 * t ** 1.5 + r.normal(0, 0.05)
+                yield at, way, 0.92 * t ** 2.4 + r.normal(0, 0.05)
 
 
 def pine(seed, wide, greens):
     """Its trunk and its needles; `wide` is half its width."""
     r = np.random.default_rng(seed)
     rows = [row for i in range(SKIRTS) for row in _boughs(r, i / (SKIRTS - 1), wide)]
-    rows += [((0, 0, z), (r.normal(0, 0.5), r.normal(0, 0.5), 1.4), 0.75) for z in np.linspace(TIP, 0.985, 6)]
+    rows += [((0, 0, z), (r.normal(0, 0.5), r.normal(0, 0.5), 1.4), 0.75) for z in np.linspace(TIP - 0.05, 0.985, 8)]
     tips, ways, tones = (np.array([row[i] for row in rows], float) for i in range(3))
     outs = tips * (1, 1, 0) / np.maximum(np.hypot(tips[:, 0], tips[:, 1]), 0.02)[:, None] * 0.55 + (0, 0, 0.85)
     outs /= np.linalg.norm(outs, axis=1, keepdims=True)
