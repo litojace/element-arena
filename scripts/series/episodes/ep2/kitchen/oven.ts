@@ -163,41 +163,6 @@ export const paintLeaf = () =>
     c.strokeRect(0.5, 0.5, w - 1, h - 1);
   });
 
-/** The way into it, to clip to. */
-export const mouthShape = (c: Pen) => arch(c, HOLE);
-function vault(c: Pen) {
-  const { x, y, w, h } = HOLE;
-  c.save();
-  arch(c, HOLE);
-  c.clip();
-  const deep = c.createRadialGradient(
-    x + w / 2,
-    y + h,
-    4,
-    x + w / 2,
-    y + h * 0.8,
-    w * 0.72,
-  );
-  deep.addColorStop(0, "#ffd873");
-  deep.addColorStop(0.3, "#ff8a2b");
-  deep.addColorStop(0.62, "#c2321a");
-  deep.addColorStop(1, "#4a0f12");
-  c.fillStyle = deep;
-  c.fillRect(x, y, w, h);
-  // Its lining, brick on brick, and the shade its rim throws in.
-  c.strokeStyle = "rgba(54,8,10,.5)";
-  c.lineWidth = 1.2;
-  for (let i = 1; i < 5; i++) {
-    const k = i * 7.5;
-    arch(c, { x: x + k, y: y + k * 0.9, w: w - k * 2, h: h - k * 0.9 });
-    c.stroke();
-  }
-  c.restore();
-}
-
-/** What glows behind the fire, as big as the face (oven-fire.ts). */
-export const paintVault = () => painted(FACE.wide, FACE.tall, DENSE, vault);
-
 /** The face along the bench. */
 export const paintFace = (open: boolean) =>
   painted(FACE.wide, FACE.tall, DENSE, (c) => {
@@ -221,9 +186,12 @@ export const paintFace = (open: boolean) =>
     c.lineWidth = 1.4;
     c.stroke();
     if (open) {
+      // A hole: what is in it is behind it (oven-inside.ts).
+      c.save();
       arch(c, HOLE);
-      c.fillStyle = "#1a1016";
-      c.fill();
+      c.clip();
+      c.clearRect(0, 0, w, h);
+      c.restore();
     }
     arch(c, HOLE);
     c.strokeStyle = "#1c1218";
