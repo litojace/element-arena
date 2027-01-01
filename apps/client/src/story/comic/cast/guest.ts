@@ -42,6 +42,9 @@ export interface RigFrame {
   crest?: number;
   /** How strongly its tail glows, 0 to 1 (champions). */
   tailCharge?: number;
+  /** It rocks `by` radians about the ground, `foot` rig units under its anchor
+   *  (champions). */
+  rocks?: { by: number; foot: number };
   /** How far its arms are held out (champions). */
   arms?: Arms;
   /** What its gestures have its body do (champions). */

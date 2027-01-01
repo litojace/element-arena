@@ -47,8 +47,9 @@ export interface BodyAngles {
    *  the near one goes ahead as the far one comes back. */
   digs?: number;
   kicks?: number;
-  /** From the side its tail is drawn out straight behind it: something has it
-   *  by the tail, and does not let it ease back. */
+  /** From the side its tail is drawn out straight behind it, from the front
+   *  away from its body: something has it by the tail, and does not let it
+   *  ease back. */
   trails?: number;
   /** All of it is pressed together from behind, by this share. */
   squeeze?: number;
@@ -309,6 +310,14 @@ export const GESTURES = {
     side: { near: arm(40, 88), far: arm(52, 100) },
     ms: 420,
     eases: 0.8,
+  },
+  /** Upside down on its head (ComicActor.tilt): its arms fall toward the
+   *  ground, past its cheeks, and its ears lie on it. */
+  upended: {
+    body: { ears: 0.7, trails: 11 },
+    front: { lead: palm(72, 112), other: palm(72, 112) },
+    side: { near: arm(70, 100), far: arm(92, 118) },
+    strains: true,
   },
   /** Yes. */
   nod: {
