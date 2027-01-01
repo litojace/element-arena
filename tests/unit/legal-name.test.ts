@@ -123,3 +123,14 @@ it("the Terms say the day the game asks for", () => {
     `Effective ${day}`,
   );
 });
+
+// The privacy page's date can move without the Terms' (docs/terms-of-use.md).
+it.each(["terms", "privacy"])(
+  "%s.html says one day, top and bottom",
+  (name) => {
+    const html = readFileSync(path.join(PUBLIC, `${name}.html`), "utf8");
+    const days = html.match(/Effective [A-Z][a-z]+ \d{1,2}, \d{4}/g) ?? [];
+    expect(days).toHaveLength(2);
+    expect(new Set(days).size, days.join(" / ")).toBe(1);
+  },
+);

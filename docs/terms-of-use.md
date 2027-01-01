@@ -68,6 +68,8 @@ deploy**.
 2. Edit the source page and run `node apps/site/tools/legal-pages.mjs`.
 3. For a change that matters, put the new day in the page (twice) and in
    `TERMS_VERSION`: everyone is asked again. A small correction keeps both.
+   A privacy change that only adds an optional choice moves the privacy page's
+   date (twice) to the day it goes live, and nothing else: nobody is asked again.
 4. After the deploy, open the four addresses above. Only then build the apps: a
    build asks for the version it was made with.
 
