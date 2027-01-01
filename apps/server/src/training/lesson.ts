@@ -22,10 +22,12 @@ import type { Arena } from "../simulation.js";
  * the press it waits for, so nobody is stuck.
  */
 
-/** The light to walk to, on Lily Marsh's clear middle lane. */
+/** The light to walk to, on Lily Marsh's clear middle lane. The walk goes
+ *  left, and the rival comes from there: a phone's skill buttons cover the
+ *  right of the court. */
 export const TRAINING_SPOT = { x: 800, y: 450, r: 70 };
-export const TRAINING_START: Vec = { x: 500, y: 450 };
-const RIVAL_START: Vec = { x: 1400, y: 450 };
+export const TRAINING_START: Vec = { x: 1050, y: 450 };
+const RIVAL_START: Vec = { x: 150, y: 450 };
 /** How far off the rival stands. */
 const RIVAL_GAP = 250;
 /** Closer than this (the player dashed up to her), she steps back. */
@@ -68,8 +70,8 @@ const RULES_OF: Record<TrainingStepId, StepRules> = {
     done: (l) =>
       Math.hypot(l.me.x - TRAINING_SPOT.x, l.me.y - TRAINING_SPOT.y) <
         TRAINING_SPOT.r ||
-      (l.age > 12 && l.walked > 150) ||
-      l.age > 20,
+      // Lost on the way, but walking: that is what it teaches.
+      (l.age > 12 && l.walked > 150),
   },
   attack: {
     stop: (l) => l.age > 0.3 && l.rivalNear(),
@@ -151,7 +153,7 @@ export class Lesson {
     Object.assign(this.me, from ? TRAINING_SPOT_AT : TRAINING_START);
     Object.assign(
       this.rival,
-      from ? { x: TRAINING_SPOT.x + RIVAL_GAP, y: 450 } : RIVAL_START,
+      from ? { x: TRAINING_SPOT.x - RIVAL_GAP, y: 450 } : RIVAL_START,
     );
     this.begin(from);
   }

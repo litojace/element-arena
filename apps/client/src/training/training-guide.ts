@@ -25,7 +25,7 @@ import { askToSkip, padAsksToSkip } from "./skip";
 import { guideStep, type GuideStep, type Hands } from "./steps";
 import { LessonBar } from "./lesson-bar";
 import { holdPicture, redrawPicture, runPicture } from "./still-picture";
-import { SpotLight } from "./spot-light";
+import { LIGHT_REACH, SpotLight } from "./spot-light";
 
 /** A player who waits this long gets the second line (ms). */
 const IDLE_MS = 5000;
@@ -227,8 +227,9 @@ function sceneOf(run: Running, stopped: boolean): Shown | undefined {
             : step.stays
               ? "hold"
               : "tap",
+      slide: step.runs ? wayToTheLight() : undefined,
       look: waits ? lookAt(step) : undefined,
-      avoid: waits ? fighterBoxes() : undefined,
+      avoid: [...fighterBoxes(), ...lightBox()],
     }),
   };
 }
@@ -264,6 +265,20 @@ function lookAt(step: GuideStep): GuideScene["look"] {
   );
   const at = step.watch && who && onPage(who.x, who.y);
   return at ? { x: at.x, y: at.y, r: LOOK * at.unit } : undefined;
+}
+/** Which way the joystick goes for the light. */
+function wayToTheLight(): 1 | -1 {
+  const me = state!.players.find((p) => p.id === myId),
+    spot = state!.training!.spot;
+  return me && spot && spot.x < me.x ? -1 : 1;
+}
+/** The light to walk to, its arrows too, on the page (if it is lit). */
+function lightBox(): Rect[] {
+  const spot = state!.training!.spot,
+    at = spot && onPage(spot.x, spot.y);
+  if (!at) return [];
+  const reach = spot.r * LIGHT_REACH * at.unit;
+  return [{ x: at.x - reach, y: at.y - reach, w: reach * 2, h: reach * 2 }];
 }
 /** The fighters, their names and health over them, on the page. */
 function fighterBoxes(): Rect[] {

@@ -431,6 +431,8 @@
 }
 :root[data-ui="poster"] .rx-head .rx-line {
   font-size: calc(15 * var(--u));
+  /* Two even lines: never one word alone on the second. */
+  text-wrap: balance;
 }
 :root[data-ui="poster"] .rx-paid .rx-status {
   font-size: calc(13 * var(--u));

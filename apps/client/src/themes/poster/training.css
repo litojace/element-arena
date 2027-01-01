@@ -39,6 +39,12 @@
   > button:not(.is-taught) {
   opacity: 0.3;
 }
+:root[data-ui="poster"]
+  body.in-training
+  .touch-buttons.is-teaching
+  > button.is-under-words:not(.is-taught) {
+  opacity: 0;
+}
 
 /* The ring, and a second one that leaves it about once a second. It and
    the paw move for half a minute, then rest on the control: nothing in the
@@ -155,6 +161,10 @@
   }
 }
 
+/* While time runs every button is in use: the line keeps to the middle. */
+:root[data-ui="poster"] .training-guide:not(.is-dim) .tg-words {
+  max-width: min(360px, 37vw);
+}
 /* A sentence stays in one piece where it fits. */
 :root[data-ui="poster"] .tg-words p > span {
   display: inline-block;

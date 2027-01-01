@@ -25,6 +25,8 @@ export interface GuideScene {
   /** The control to light. */
   control?: Element | null;
   paw?: PawMove;
+  /** Which way it slides the joystick: 1 right, -1 left. */
+  slide?: 1 | -1;
   /** What of the court stays lit: a circle on the page. */
   look?: { x: number; y: number; r: number };
   /** What the line must not cover: the fighters, on the page. */
@@ -36,6 +38,13 @@ const TOP_LINE = 0.155;
 /** Room between the control and its ring. */
 const RING_GAP = 5;
 const PAW_SIZE = { small: 84, large: 104 };
+/** Where on a button's edge the paw touches it: this far below its side, so
+ *  neither its picture nor the word along its foot is covered (radians). */
+const PAW_AT = 0.7;
+/** How far the finger end reaches over that edge (CSS px). */
+const PAW_OVER = 3;
+/** Words this close to a button under them would mix with its own. */
+const WORDS_CLEAR = 6;
 
 const grown = (r: Rect, by: number): Rect => ({
   x: r.x - by,
@@ -73,6 +82,10 @@ export class GuideView {
   /** The touch buttons beside the lit one step back, so its line reads. */
   private quiet(lit: Element | null | undefined) {
     const mark = (on: boolean) => {
+      this.lit
+        ?.closest(".touch-buttons")
+        ?.querySelectorAll(".is-under-words")
+        .forEach((button) => button.classList.remove("is-under-words"));
       this.lit?.classList.toggle("is-taught", on);
       this.lit?.closest(".touch-buttons")?.classList.toggle("is-teaching", on);
     };
@@ -122,19 +135,25 @@ export class GuideView {
     set(lit, { cx: look?.x ?? 0, cy: look?.y ?? 0, r: look?.r ?? 0 });
   }
 
-  /** The paw comes in from the nearer side, its finger end on the control. */
+  /** The paw comes in from the nearer side: its finger end on a button's
+   *  lower edge, or on the joystick's middle, which it slides. */
   private placePaw(target: Rect): Rect {
     const paw = this.part("paw"),
       size = innerHeight < 500 ? PAW_SIZE.small : PAW_SIZE.large,
-      left = target.x + target.w / 2 < innerWidth / 2;
-    // On the control's outer half, so its picture stays in view.
+      middle = { x: target.x + target.w / 2, y: target.y + target.h / 2 },
+      left = middle.x < innerWidth / 2,
+      slides = this.shown?.paw === "slide",
+      reach = slides ? 0 : target.w / 2 + RING_GAP - PAW_OVER;
     const at = {
-      x: target.x + target.w * (left ? 0.36 : 0.64),
-      y: target.y + target.h * 0.66,
+      x: middle.x + Math.cos(PAW_AT) * reach * (left ? -1 : 1),
+      y: middle.y + Math.sin(PAW_AT) * reach,
     };
     paw.classList.toggle("is-left", left);
     paw.style.width = paw.style.height = `${size}px`;
-    paw.style.setProperty("--slide", `${Math.round(target.w * 0.3)}px`);
+    paw.style.setProperty(
+      "--slide",
+      `${Math.round(target.w * 0.3) * (this.shown?.slide ?? 1)}px`,
+    );
     const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
       y = at.y - size * PAW_TIP.y;
     paw.style.transform = `translate(${x}px, ${y}px)`;
@@ -159,6 +178,25 @@ export class GuideView {
         };
     words.dataset.side = at.side;
     words.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
+    this.clearUnder({ x: at.x, y: at.y, ...box });
+  }
+  /** The dimmed buttons the line lies on go out altogether: their own words
+   *  would show between its letters. */
+  private clearUnder(words: Rect) {
+    const near = grown(words, WORDS_CLEAR);
+    this.lit
+      ?.closest(".touch-buttons")
+      ?.querySelectorAll(":scope > button")
+      .forEach((button) => {
+        const r = button.getBoundingClientRect();
+        const under =
+          button !== this.lit &&
+          r.left < near.x + near.w &&
+          near.x < r.right &&
+          r.top < near.y + near.h &&
+          near.y < r.bottom;
+        button.classList.toggle("is-under-words", under);
+      });
   }
 
   /** Another button was pressed: the lit one hops. */

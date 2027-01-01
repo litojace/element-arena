@@ -1,11 +1,13 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { TRAINING_STEPS } from "../../packages/shared/src/training";
-import { snap } from "./helpers";
+import { exposeBattleGame, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import {
   controlOf,
+  coveredUp,
   fingers,
   finished,
+  GAME,
   hammerWhenItShows,
   hostTraining,
   lesson,
@@ -90,6 +92,7 @@ for (const size of PHONES)
   }, info) => {
     test.setTimeout(240_000);
     const page = await phone(browser, size);
+    await exposeBattleGame(page, GAME);
     const errors = await newPlayer(page);
     await hostTraining(page);
     // Until then the fighter is the one the training teaches.
@@ -97,6 +100,7 @@ for (const size of PHONES)
     await page.locator("#lobby-play").tap();
     await startTraining(page);
     await expectGuideOn(page, "#mobile-controls .joystick");
+    await expect.poll(() => coveredUp(page)).toBe("");
     await snap(page, info, `training-${size.width}-${size.lang}-0`);
 
     const hand = await fingers(page);
@@ -106,6 +110,7 @@ for (const size of PHONES)
       await untilStop(page, step);
       const control = controlOf(step);
       await expectGuideOn(page, control);
+      await expect.poll(() => coveredUp(page)).toBe("");
       await expectMarksWhole(page, `training-${size.lang}-${step}`);
       await snap(page, info, `training-${size.width}-${size.lang}-${step}`);
       // Time stands still: the room's clock, and everyone in it.
@@ -237,7 +242,7 @@ test("a controller plays it by its own buttons' names, and View asks to skip", a
   await hostTraining(page);
   await page.locator("#lobby-play").click();
   await startTraining(page);
-  await lean(1);
+  await lean(-1);
   await expect(page.locator(".tg-words p kbd")).toHaveText("L-STICK");
   await expect.poll(() => stepNow(page), { intervals: [60] }).toBe(1);
   await lean(0);
@@ -274,4 +279,27 @@ test("an account that has played opens PLAY's modes, never the training", async 
   await page.locator("#lobby-play").click();
   await page.waitForTimeout(1500);
   expect(await lesson(page)).toBeUndefined();
+});
+
+test("a new player with a friend's invite goes straight to the friend", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__asked = [];
+    w.__reply = (event: string, data: unknown) => {
+      w.__asked.push([event, data]);
+      return { ok: false, error: "No such room" };
+    };
+    if (!w.name) sessionStorage.setItem("arena-invite", "ABC123");
+    w.name = "asked once";
+  });
+  await newPlayer(page);
+  const asked = () =>
+    page.evaluate(() => (window as any).__asked as [string, any][]);
+  await expect
+    .poll(async () => (await asked()).find(([event]) => event === "join")?.[1])
+    .toMatchObject({ code: "ABC123" });
+  expect((await asked()).map(([event]) => event)).not.toContain("training");
 });

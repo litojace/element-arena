@@ -17,6 +17,8 @@ const MARK = "training-mark",
 /** The mark's picture: its size, and its ring's radius in it (px). */
 const SIZE = 360,
   RING = 130;
+/** How far the mark's arrows reach, in its ring's radius. */
+export const LIGHT_REACH = (RING + 38) / RING;
 const BEAM = { w: 260, h: 340 };
 /** Over the floor (-10), under every fighter and shadow. */
 const DEPTH = -9;

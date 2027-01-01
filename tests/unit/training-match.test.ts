@@ -97,6 +97,14 @@ describe("the lesson", () => {
     expect(played.lowest).toBeGreaterThan(0);
   });
 
+  it("waits for a first walk however long it takes, then goes on", () => {
+    const { room, steps } = trainingRoom();
+    playTraining(room, () => ({}), 60);
+    expect(steps).toEqual([]);
+    playTraining(room, newcomer, 10);
+    expect(steps).toContain(1);
+  });
+
   it("passes a skill the player already landed, without a stop", () => {
     const { room } = trainingRoom(1);
     const coals = CHARACTERS.pyranda.skills[1].id;

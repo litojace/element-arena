@@ -34,6 +34,100 @@ export const hostTraining = (page: Page, from = 0) =>
     (await import(/* @vite-ignore */ at)).hostTraining(step);
   }, from);
 
+/**
+ * What a new player must be able to read or reach, and can't: the line over
+ * a fighter's name, health or the light to walk to, a button's words behind
+ * the line's, the light under a control, the paw on the button's own picture
+ * or word. Needs `exposeBattleGame(page, GAME)` first.
+ */
+export const GAME = "__trainingGame";
+export const coveredUp = (page: Page) =>
+  page.evaluate((game) => {
+    const w = window as any,
+      scene = w[game].scene.getScene("arena"),
+      view = scene.aimView,
+      canvas = document.querySelector("#game")!.getBoundingClientRect(),
+      room = w.__rooms.arena.snapshot();
+    type Box = { left: number; top: number; right: number; bottom: number };
+    const around = (x: number, y: number, [l, t, r, b]: number[]): Box => {
+      const unit = view.zoomX * scene.scale.zoom,
+        px =
+          canvas.left +
+          ((x - view.x) * view.zoomX + scene.scale.width / 2) *
+            scene.scale.zoom,
+        py =
+          canvas.top +
+          ((y - view.y) * view.zoomY + scene.scale.height / 2) *
+            scene.scale.zoom;
+      return {
+        left: px - l * unit,
+        top: py - t * unit,
+        right: px + r * unit,
+        bottom: py + b * unit,
+      };
+    };
+    const meet = (a: Box, b: Box) =>
+      a.left < b.right &&
+      b.left < a.right &&
+      a.top < b.bottom &&
+      b.top < a.bottom;
+    const box = (el: Element) => el.getBoundingClientRect() as Box;
+    const shown = (el: Element) => box(el).right - box(el).left > 2;
+    const words = box(document.querySelector(".tg-words")!),
+      problems: string[] = [];
+    for (const p of room.players)
+      if (meet(words, around(p.x, p.y, [60, 95, 60, 25])))
+        problems.push(`the line covers ${p.name}`);
+    const spot = room.training.spot;
+    if (spot) {
+      const light = around(spot.x, spot.y, Array(4).fill(spot.r * 1.1));
+      if (meet(words, light)) problems.push("the line covers the light");
+      if (light.left < 0 || light.top < 0)
+        problems.push("the light is off the screen");
+      for (const el of document.querySelectorAll(
+        ".touch-buttons > button, .joystick, .training-bar > *",
+      ))
+        if (shown(el) && meet(light, box(el)))
+          problems.push(`the light is under ${el.className || el.tagName}`);
+    }
+    for (const el of document.querySelectorAll(".touch-buttons > button"))
+      if (
+        shown(el) &&
+        meet(words, box(el)) &&
+        getComputedStyle(el).opacity !== "0"
+      )
+        problems.push(`${el.textContent} shows behind the line`);
+    const paw = document.querySelector<HTMLElement>(".tg-paw")!,
+      lit = document.querySelector(".is-taught");
+    if (lit && paw.dataset.move) {
+      // The mitt itself, without its arm: the first 45% of the picture.
+      const at = paw.style.transform.match(/-?[\d.]+/g)!.map(Number),
+        size = paw.offsetWidth,
+        from = paw.classList.contains("is-left") ? 0.55 : 0.05;
+      const mitt = {
+        left: at[0] + size * from,
+        right: at[0] + size * (from + 0.4),
+        top: at[1] + size * 0.05,
+        bottom: at[1] + size * 0.45,
+      };
+      for (const label of lit.querySelectorAll(
+        ".touch-key, .touch-cooldown, b, small",
+      ))
+        if (shown(label) && label.textContent!.trim() && meet(mitt, box(label)))
+          problems.push(`the paw covers ${label.textContent}`);
+      const b = box(lit),
+        inset = (b.right - b.left) * 0.22,
+        picture = {
+          left: b.left + inset,
+          top: b.top + inset,
+          right: b.right - inset,
+          bottom: b.bottom - inset,
+        };
+      if (meet(mitt, picture)) problems.push("the paw covers the picture");
+    }
+    return problems.join("; ");
+  }, GAME);
+
 /** What the room says of the lesson now. */
 export const lesson = (page: Page) =>
   page.evaluate(() => {
@@ -104,7 +198,8 @@ type Hand = Awaited<ReturnType<typeof fingers>>;
 export async function walkToTheSpot(page: Page, hand: Hand) {
   const stick = await middle(page, "#mobile-controls .joystick");
   await hand.down(stick);
-  await hand.move({ x: stick.x + 45, y: stick.y });
+  // (The light is on the left: the skill buttons cover the court's right.)
+  await hand.move({ x: stick.x - 45, y: stick.y });
   await expect
     .poll(async () => (await lesson(page))?.step, { intervals: [60] })
     .toBe(1);
