@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   blankInput,
   CHARACTERS,
+  leadsOut,
+  RULES,
   TRAINING_STEPS,
   trainingAction,
+  useObstacles,
+  wayMove,
+  WAYS,
 } from "../../packages/shared/src/index";
 import { Arena } from "../../apps/server/src/simulation";
+import { findWayOut } from "../../apps/server/src/training/way-out";
 import { TrainingProgress } from "../../apps/server/src/training/progress";
 import {
   newcomer,
@@ -16,10 +22,17 @@ import {
 } from "../helpers/training";
 
 /** Runs the room with `player` until the step called `id` stops time. */
-function stopAt(id: string) {
+function stopAt(id: string, player: Player = () => undefined) {
   const { room } = trainingRoom(TRAINING_STEPS.findIndex((s) => s.id === id));
   let seq = 0;
   for (let i = 0; i < 600 && !room.snapshot().training!.waiting; i++) {
+    const input = player(room, i);
+    if (input)
+      room.enqueue(room.players[0], {
+        ...blankInput(),
+        ...input,
+        seq: ++seq,
+      });
     room.drainInputs();
     room.tick();
   }
@@ -117,6 +130,66 @@ describe("the lesson", () => {
   });
 });
 
+describe("the curtain", () => {
+  /** Raises it, then plays `player` until the next step; says what came. */
+  const raise = (player: () => object) => {
+    const { room, me, send } = stopAt("curtain");
+    const hp = me.hp,
+      raised = room.time,
+      died: number[] = [],
+      flying = new Set<number>();
+    let stops = 0;
+    send(press("skill2"));
+    while (TRAINING_STEPS[room.step].id === "curtain") {
+      for (const p of room.projectiles) if (p.owner !== me.id) flying.add(p.id);
+      room.drainInputs();
+      room.tick();
+      if (room.stopped) stops++;
+      for (const id of flying)
+        if (!room.projectiles.some((p) => p.id === id)) {
+          flying.delete(id);
+          died.push(room.time - raised);
+        }
+      send(player());
+    }
+    return { me, hp, died, stops, seconds: room.time - raised, room };
+  };
+  it("stops her next shots too, in a row, before anything else comes", () => {
+    const { me, hp, died, stops, seconds } = raise(() => ({}));
+    expect(died).toHaveLength(4);
+    // All while the curtain burns (3 s), none further apart than a glance.
+    expect(died.at(-1)).toBeLessThan(3);
+    for (let i = 1; i < died.length; i++)
+      expect(died[i] - died[i - 1]).toBeLessThan(0.8);
+    expect(seconds).toBeGreaterThan(died.at(-1)!);
+    expect([stops, me.hp]).toEqual([0, hp]);
+  });
+  it.each([
+    ["walks out from behind it", { dy: 1 }],
+    ["walks through it, at her", { dx: -1 }],
+    ["runs away", { dx: 1, dash: true }],
+  ])("a player who %s isn't hurt, and the lesson goes on", (_name, input) => {
+    const { me, hp, seconds } = raise(() => input);
+    expect(me.hp).toBe(hp);
+    expect(seconds).toBeLessThan(4.2);
+  });
+  it("raised before time stops for it, it shows the same", () => {
+    const { room } = trainingRoom(4);
+    const { stops } = playTraining(
+      room,
+      (r, t) =>
+        r.step === 4 && t === 3
+          ? { ...press("skill2"), aimX: r.players[1].x, aimY: r.players[1].y }
+          : r.step > 5
+            ? undefined
+            : newcomer(r, t),
+      12,
+    );
+    expect(stops).not.toContain("curtain");
+    expect(stops).toContain("dash");
+  });
+});
+
 describe("the stop", () => {
   const waits = TRAINING_STEPS.filter((s) => "action" in s).map((s) => s.id);
   it.each(waits)("%s: nothing moves, whatever else is pressed", (id) => {
@@ -159,19 +232,53 @@ describe("the stop", () => {
         );
     }
   });
-  it("a dash in any direction, or none, leaves the Bloom", () => {
-    for (let turn = -1; turn < 8; turn++) {
-      const { room, me, send, run } = stopAt("dash");
-      const angle = (turn * Math.PI) / 4;
-      send({
-        dash: true,
-        dx: turn < 0 ? 0 : Math.cos(angle),
-        dy: turn < 0 ? 0 : Math.sin(angle),
-      });
-      run(20);
-      expect(me.statuses.some((s) => s.kind === "freeze")).toBe(false);
-      expect(TRAINING_STEPS[room.step].id).toBe("ultimate");
+  /** In the ice, having walked `way` while it grew (-1: stood still). */
+  const inTheIce = (way: number) => {
+    const at = stopAt("dash", (room) =>
+      room.zones.length && way >= 0 ? wayMove(way) : {},
+    );
+    return { ...at, out: at.room.snapshot().training!.way! };
+  };
+  const everyWay = Array.from({ length: WAYS }, (_, way) => way);
+  it("a dash from anywhere in the ice, any way or none, leaves it", () => {
+    for (const walked of [-1, ...everyWay])
+      for (let turn = -1; turn < WAYS * 2; turn++) {
+        const { room, me, send, run } = inTheIce(walked);
+        const angle = (turn * Math.PI) / WAYS;
+        send({
+          dash: true,
+          dx: turn < 0 ? 0 : Math.cos(angle),
+          dy: turn < 0 ? 0 : Math.sin(angle),
+        });
+        run(20);
+        const how = `walked ${walked}, dashed ${turn}`;
+        expect(
+          me.statuses.some((s) => s.kind === "freeze"),
+          how,
+        ).toBe(false);
+        expect(TRAINING_STEPS[room.step].id, how).toBe("ultimate");
+      }
+  });
+  it("shows a way that leads out, off from the rival and round a wall", () => {
+    const still = inTheIce(-1).out;
+    // She stands on the left: the way is to the right.
+    expect(still.dir).toBe(0);
+    for (const walked of everyWay) {
+      const { out } = inTheIce(walked);
+      expect(leadsOut(out, wayMove(out.dir)), `walked ${walked}`).toBe(true);
     }
+    useObstacles([]);
+    const me = { x: RULES.width - RULES.radius - 20, y: 450 },
+      out = findWayOut(me, { x: 1200, y: 450 }, { ...me, r: 125 }, 149);
+    expect(leadsOut(out, { dx: 1, dy: 0 })).toBe(false);
+    expect(leadsOut(out, wayMove(out.dir))).toBe(true);
+  });
+  it("says the way only while time stands still for the dash", () => {
+    const { room, send, run } = inTheIce(-1);
+    send({ dash: true });
+    run(1);
+    expect(room.snapshot().training!.way).toBeUndefined();
+    expect(stopAt("coals").room.snapshot().training!.way).toBeUndefined();
   });
   it("holds for the skip question, even for the press that is lit", () => {
     const { room, send, run } = stopAt("mortar");

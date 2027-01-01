@@ -17,6 +17,8 @@ const MARK = "training-mark",
 /** The mark's picture: its size, and its ring's radius in it (px). */
 const SIZE = 360,
   RING = 130;
+/** The ring's width in the mark's picture (px). */
+export const MARK_RING = RING * 2;
 /** How far the mark's arrows reach, in its ring's radius. */
 export const LIGHT_REACH = (RING + 38) / RING;
 const BEAM = { w: 260, h: 340 };
@@ -89,7 +91,7 @@ function arrows(g: CanvasRenderingContext2D) {
     g.restore();
   }
 }
-function paintMark() {
+export function paintMark() {
   const { c, g } = canvas(SIZE, SIZE);
   g.translate(SIZE / 2, SIZE / 2);
   const glow = g.createRadialGradient(0, 0, 0, 0, 0, RING);

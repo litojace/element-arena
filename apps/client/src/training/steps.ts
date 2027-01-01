@@ -27,9 +27,26 @@ export interface GuideStep {
   stays?: boolean;
   /** Shown while time runs: the step asks for no single press. */
   runs?: boolean;
+  /** A dash out of the ice: the stick first, then the button. */
+  way?: WayLines;
+  /** Shown from the press to the next step, with nothing lit. */
+  after?: MessageKey;
   /** Whom the light follows on the court while it is dimmed. */
   watch?: "me" | "rival";
 }
+
+/** What the `dash` step says besides its line. */
+interface WayLines {
+  /** The control that moves, on a phone; `{dir}` names the key. */
+  stick: string;
+  /** Held the right way: now the button. */
+  now: Record<Hands, MessageKey>;
+  /** Dashed with no way held, or into the ice: once more. */
+  again: Record<Hands, MessageKey>;
+  /** The second line until a way is held. */
+  idle: Record<Hands, MessageKey>;
+}
+const STICK = "#mobile-controls .joystick";
 
 const button = (touch: string, keys: string) => ({
   touch: `#mobile-controls .touch-buttons button[${touch}]`,
@@ -44,7 +61,7 @@ const IDLE = {
 
 const GUIDE: Record<TrainingStepId, GuideStep> = {
   move: {
-    control: { touch: "#mobile-controls .joystick", keys: "" },
+    control: { touch: STICK, keys: "" },
     line: { touch: "training.move.touch", keys: "training.move.keys" },
     idle: {
       touch: "training.move.touch.idle",
@@ -81,6 +98,7 @@ const GUIDE: Record<TrainingStepId, GuideStep> = {
     key: "skill3",
     line: { touch: "training.curtain.touch", keys: "training.curtain.keys" },
     idle: IDLE,
+    after: "training.curtain.after",
     watch: "me",
   },
   dash: {
@@ -91,6 +109,18 @@ const GUIDE: Record<TrainingStepId, GuideStep> = {
     key: "dash",
     line: { touch: "training.dash.touch", keys: "training.dash.keys" },
     idle: IDLE,
+    way: {
+      stick: STICK,
+      now: { touch: "training.dash.now.touch", keys: "training.dash.now.keys" },
+      again: {
+        touch: "training.dash.again.touch",
+        keys: "training.dash.again.keys",
+      },
+      idle: {
+        touch: "training.dash.idle.touch",
+        keys: "training.dash.idle.keys",
+      },
+    },
     watch: "me",
   },
   ultimate: {

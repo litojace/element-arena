@@ -1,6 +1,10 @@
 /** Playing the training match in the page, as a new player would. */
 import { expect, type Page } from "@playwright/test";
-import { trainingAction } from "../../packages/shared/src/training";
+import {
+  trainingAction,
+  wayMove,
+  type WayOut,
+} from "../../packages/shared/src/training";
 import { openHub, skipTour } from "./helpers";
 
 /** A new account whose first battle is the training, on the Lobby. */
@@ -108,6 +112,25 @@ export const coveredUp = (page: Page) =>
         )
           problems.push(`the light is under ${el.className || el.tagName}`);
     }
+    // The way out of the ice: it, the ice and both controls stay in sight.
+    const way = room.training.way;
+    if (way) {
+      const ice = around(way.ice.x, way.ice.y, Array(4).fill(way.ice.r)),
+        mark = document.querySelector(".tg-way canvas")!;
+      if (meet(words, ice)) problems.push("the line covers the ice");
+      if (meet(words, box(mark))) problems.push("the line covers the landing");
+      if (box(mark).right > innerWidth || box(mark).bottom > innerHeight)
+        problems.push("the landing is off the screen");
+      for (const el of document.querySelectorAll(
+        ".joystick, .touch-buttons > .is-taught, #abilities .is-taught",
+      )) {
+        if (!shown(el)) continue;
+        if (meet(words, box(el)))
+          problems.push(`the line covers ${el.className}`);
+        if (meet(box(mark), box(el)))
+          problems.push(`the landing is under ${el.className}`);
+      }
+    }
     for (const el of document.querySelectorAll(".touch-buttons > button"))
       if (
         shown(el) &&
@@ -116,16 +139,23 @@ export const coveredUp = (page: Page) =>
       )
         problems.push(`${el.textContent} shows behind the line`);
     const paw = document.querySelector<HTMLElement>(".tg-paw")!,
-      lit = document.querySelector(".is-taught");
+      slides = paw.dataset.move === "slide",
+      // (On the joystick it has a stick to push, no picture to leave clear.)
+      lit = slides ? null : document.querySelector(".touch-buttons .is-taught");
     if (paw.dataset.move) {
       // The hand itself, without its arm: round, this far into the picture.
       const at = paw.style.transform.match(/-?[\d.]+/g)!.map(Number),
         size = paw.offsetWidth,
         across = paw.classList.contains("is-left") ? 0.7 : 0.3,
-        slide = parseFloat(paw.style.getPropertyValue("--slide")) || 0,
         // The joystick's, at the end of its slide.
-        moved = paw.dataset.move === "slide" ? slide : 0,
-        hand = { x: at[0] + size * across + moved, y: at[1] + size * 0.3 },
+        far = (name: string) =>
+          slides
+            ? parseFloat(getComputedStyle(paw).getPropertyValue(name)) || 0
+            : 0,
+        hand = {
+          x: at[0] + size * across + far("--slide"),
+          y: at[1] + size * 0.3 + far("--slide-y"),
+        },
         r = size * 0.22;
       if (
         hand.x - r < 0 ||
@@ -133,8 +163,6 @@ export const coveredUp = (page: Page) =>
         hand.y + r > innerHeight + 2
       )
         problems.push("the paw's hand leaves the screen");
-      // (Nothing is lit beside the joystick: time runs, and the paw lies on
-      // the joystick itself.)
       for (const label of lit?.querySelectorAll("span, b, small") ?? [])
         if (
           shown(label) &&
@@ -227,18 +255,29 @@ export function controlOf(step: number): string {
         : `data-skill="${action?.slice("skill".length)}"`;
   return `#mobile-controls .touch-buttons button[${which}]`;
 }
-/** One finger on the glass. */
+/** Fingers on the glass: the first, unless another is named. */
 export async function fingers(page: Page) {
   const cdp = await page.context().newCDPSession(page);
-  const send = (type: "touchStart" | "touchMove" | "touchEnd", at?: Point) =>
+  const on = new Map<number, Point>();
+  const named = (id: number, at: Point) => ({ ...at, id });
+  /** Every finger on the glass, `id` now at `at`. */
+  const send = (type: "touchStart" | "touchMove", id: number, at: Point) =>
     cdp.send("Input.dispatchTouchEvent", {
       type,
-      touchPoints: at ? [{ ...at, id: 1 }] : [],
+      touchPoints: [...on.set(id, at)].map(([id, at]) => named(id, at)),
     });
   return {
-    down: (at: Point) => send("touchStart", at),
-    move: (at: Point) => send("touchMove", at),
-    up: () => send("touchEnd"),
+    down: (at: Point, id = 1) => send("touchStart", id, at),
+    move: (at: Point, id = 1) => send("touchMove", id, at),
+    /** This one alone is lifted. */
+    up: (id = 1) => {
+      const at = on.get(id)!;
+      on.delete(id);
+      return cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [named(id, at)],
+      });
+    },
   };
 }
 type Hand = Awaited<ReturnType<typeof fingers>>;
@@ -254,11 +293,45 @@ export async function walkToTheSpot(page: Page, hand: Hand) {
     .toBe(1);
   await hand.up();
 }
+/** How many of the rival's shots have died on the curtain so far. */
+export const blocked = (page: Page) =>
+  page.evaluate(
+    () => (window as any).__rooms.arena.lesson.blockedShots as number,
+  );
+
+/** The stick's finger beside the one that presses. */
+const STICK_FINGER = 2;
+/** The stick pushed a way of the lesson's and held there. */
+export async function pushStick(page: Page, hand: Hand, way: number) {
+  const stick = await middle(page, "#mobile-controls .joystick"),
+    { dx, dy } = wayMove(way);
+  await hand.down(stick, STICK_FINGER);
+  await hand.move({ x: stick.x + dx * 45, y: stick.y + dy * 45 }, STICK_FINGER);
+}
+export const letStickGo = (hand: Hand) => hand.up(STICK_FINGER);
+/** The way the lesson shows out of the ice. */
+export const wayShown = async (page: Page): Promise<WayOut> =>
+  (await lesson(page))!.way;
+
 /** The lit control of `step`, pressed until the next step comes: the basic
  *  attack is held, the rest are tapped. */
-export async function pressStep(page: Page, hand: Hand, step: number) {
+export async function pressStep(
+  page: Page,
+  hand: Hand,
+  step: number,
+  /** Looks at what the press did, before the next step. */
+  then: () => Promise<void> = async () => {},
+) {
+  const dashes = trainingAction(step) === "dash";
+  if (dashes) {
+    await pushStick(page, hand, (await wayShown(page)).dir);
+    await expect(page.locator('.tg-paw[data-move="tap"]')).toBeVisible();
+  }
   await hand.down(await middle(page, controlOf(step)));
   if (step > 1) await hand.up();
+  // (Both thumbs at once, as a hurried player lifts them.)
+  if (dashes) await letStickGo(hand);
+  await then();
   await expect
     .poll(async () => (await lesson(page))?.step, { timeout: 30_000 })
     .toBeGreaterThan(step);

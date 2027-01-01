@@ -29,6 +29,64 @@
   fill-opacity: 0.66;
 }
 
+/* The way out of the ice: a gold arrow to where the dash lands. */
+:root[data-ui="poster"] .tg-way {
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+}
+:root[data-ui="poster"] .tg-way.is-on {
+  opacity: 1;
+}
+:root[data-ui="poster"] .tg-way canvas,
+:root[data-ui="poster"] .tg-way-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+:root[data-ui="poster"] .tg-way-arrow {
+  transform-origin: 0 50%;
+}
+:root[data-ui="poster"] .tg-way-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 0 50%;
+  animation: tg-way-go 1.3s ease-in-out 24;
+}
+@keyframes tg-way-go {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+/* The stick, bright while it is taught, goes where the paw takes it. */
+:root[data-ui="poster"] body.in-training .joystick.is-taught {
+  opacity: 1;
+}
+:root[data-ui="poster"]
+  body.in-training
+  .joystick-area:not(.is-held)
+  .joystick.is-taught.is-slid
+  .joystick-knob {
+  animation: tg-knob 2.2s ease-in-out 14;
+}
+@keyframes tg-knob {
+  0%,
+  14%,
+  94%,
+  100% {
+    translate: 0 0;
+  }
+  62%,
+  80% {
+    translate: var(--slide) var(--slide-y);
+  }
+}
+
 /* The buttons beside the lit one step back while time stands still. */
 :root[data-ui="poster"] body.in-training .touch-buttons > button {
   transition: opacity 0.18s ease-out;
@@ -55,7 +113,7 @@
   left: 0;
   visibility: hidden;
 }
-:root[data-ui="poster"] .training-guide.has-target .tg-ring {
+:root[data-ui="poster"] .tg-ring.is-on {
   visibility: visible;
 }
 :root[data-ui="poster"] .tg-ring > i,
@@ -152,11 +210,11 @@
   }
   62%,
   80% {
-    transform: translate(var(--slide), calc(var(--slide) * -0.15));
+    transform: translate(var(--slide), var(--slide-y));
     opacity: 1;
   }
   94% {
-    transform: translate(var(--slide), calc(var(--slide) * -0.15));
+    transform: translate(var(--slide), var(--slide-y));
     opacity: 0;
   }
 }
@@ -164,6 +222,10 @@
 /* Beside the joystick: clear of the skill buttons across the screen. */
 :root[data-ui="poster"] .training-guide.is-slide .tg-words {
   max-width: min(360px, 39vw);
+}
+/* Under the ice, between the joystick and the dash. */
+:root[data-ui="poster"] .training-guide.is-way .tg-words {
+  max-width: min(460px, 53vw);
 }
 /* With no control beside it, one or two lines under the bar: three reach
    the fighters' names. */
@@ -304,6 +366,22 @@
 
 /* Less motion: the paw rests on the control, the ring stands still. */
 :root[data-ui="poster"]:where([data-motion="reduced"]) .tg-ring::after,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .tg-way-arrow svg,
 :root[data-ui="poster"]:where([data-motion="reduced"]) .tg-paw > div {
   animation: none;
+}
+/* Where the way matters, the stick and the paw are held there. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .training-guide.is-dim
+  .tg-paw[data-move="slide"]
+  > div {
+  transform: translate(var(--slide), var(--slide-y));
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  body.in-training
+  .joystick-area:not(.is-held)
+  .joystick.is-taught.is-slid
+  .joystick-knob {
+  animation: none;
+  translate: var(--slide) var(--slide-y);
 }

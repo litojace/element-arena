@@ -20,8 +20,19 @@ export const training = {
   "training.mortar.keys": "Now {key}! Chestnuts hit harder on hot coals!",
   "training.curtain.touch": "Ice shot coming! Tap for a wall of fire!",
   "training.curtain.keys": "Ice shot coming! {key} for a wall of fire!",
-  "training.dash.touch": "The ice is about to freeze you! Tap to dash out!",
-  "training.dash.keys": "The ice is about to freeze you! {key} to dash out!",
+  "training.curtain.after": "The wall of fire stops every shot!",
+  "training.dash.touch":
+    "The ice is about to freeze you! Slide along the arrow, then dash!",
+  "training.dash.keys":
+    "The ice is about to freeze you! Hold {dir} and press {key}!",
+  "training.dash.now.touch": "Keep holding! Now tap Dash!",
+  "training.dash.now.keys": "Keep holding! Now press {key}!",
+  "training.dash.again.touch":
+    "Almost! Slide along the arrow first, then dash!",
+  "training.dash.again.keys": "Almost! Hold {dir} first, then press {key}!",
+  "training.dash.idle.touch":
+    "Touch the left side, then slide along the arrow.",
+  "training.dash.idle.keys": "Hold {dir} to follow the arrow.",
   "training.ultimate.touch": "Your ultimate is full! Tap for a chestnut storm!",
   "training.ultimate.keys":
     "Your ultimate is full! {key} for a chestnut storm!",

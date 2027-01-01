@@ -1,9 +1,10 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { TRAINING_STEPS } from "../../packages/shared/src/training";
+import { leadsOut, TRAINING_STEPS } from "../../packages/shared/src/training";
 import { exposeBattleGame, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import {
   controlOf,
+  blocked,
   coveredUp,
   fingers,
   finished,
@@ -11,13 +12,16 @@ import {
   hammerWhenItShows,
   hostTraining,
   lesson,
+  letStickGo,
   middle,
   newPlayer,
   pressStep,
+  pushStick,
   startTraining,
   untilStop,
   walkToTheSpot,
   watchWraps,
+  wayShown,
   wrappedAnew,
 } from "./training-play";
 
@@ -35,6 +39,10 @@ const PHONES = [
   { width: 1180, height: 820, lang: "ja" },
 ];
 const LAST = TRAINING_STEPS.length - 1;
+const at = (id: string) => TRAINING_STEPS.findIndex((s) => s.id === id);
+const CURTAIN = at("curtain"),
+  DASH = at("dash");
+const STICK = "#mobile-controls .joystick";
 
 async function phone(
   browser: Browser,
@@ -49,6 +57,8 @@ async function phone(
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
   return page;
 }
+/** The dash on a desktop's bar. */
+const DASH_TILE = '.movement-ability:has(kbd[data-action="dash"])';
 const stepNow = async (page: Page) => (await lesson(page))?.step;
 
 /** The ring is on the control, the line on the screen and off the ring. */
@@ -110,12 +120,12 @@ for (const size of PHONES)
     await walkToTheSpot(page, hand);
 
     // The line of a fighter still walking in lies on no button either.
-    await expect(page.locator(".tg-ring")).toBeVisible();
+    await expect(page.locator(".tg-ring").first()).toBeVisible();
     await expect.poll(() => coveredUp(page)).toBe("");
     for (let step = 1; step < LAST; step++) {
       await untilStop(page, step);
       const control = controlOf(step);
-      await expectGuideOn(page, control);
+      await expectGuideOn(page, step === DASH ? STICK : control);
       await expect.poll(() => coveredUp(page)).toBe("");
       await expectMarksWhole(page, `training-${size.lang}-${step}`);
       await snap(page, info, `training-${size.width}-${size.lang}-${step}`);
@@ -123,7 +133,26 @@ for (const size of PHONES)
       const before = await lesson(page);
       await page.waitForTimeout(400);
       expect((await lesson(page))!.time).toBe(before!.time);
-      await pressStep(page, hand, step);
+      if (step === DASH) {
+        // Both are lit: the stick first, then, once it is held, the dash.
+        await expect(page.locator(".tg-ring.is-on")).toHaveCount(2);
+        await pushStick(page, hand, (await wayShown(page)).dir);
+        await expect(page.locator('.tg-paw[data-move="tap"]')).toBeVisible();
+        await expectGuideOn(page, control);
+        await expect.poll(() => coveredUp(page)).toBe("");
+        await expectMarksWhole(page, `training-${size.lang}-held`);
+        await snap(page, info, `training-${size.width}-${size.lang}-held`);
+        await letStickGo(hand);
+        await expectGuideOn(page, STICK);
+      }
+      await pressStep(page, hand, step, async () => {
+        if (step !== CURTAIN) return;
+        // What the curtain does has a line of its own, over nobody.
+        await expect(page.locator(".tg-ring.is-on")).toHaveCount(0);
+        await expect.poll(() => blocked(page)).toBeGreaterThan(1);
+        expect(await coveredUp(page)).toBe("");
+        await snap(page, info, `training-${size.width}-${size.lang}-fire`);
+      });
     }
 
     // The finish, Attack held to the last: lifting that finger presses
@@ -215,6 +244,151 @@ test("on a keyboard the lines name the keys, and only the lit one starts time", 
   await untilStop(page, 3);
   await expectGuideOn(page, "#ability-0");
   await page.context().close();
+});
+
+/** A phone that has come to the stop of `step`. */
+async function phoneAt(browser: Browser, step: number, size = PHONES[0]) {
+  const page = await phone(browser, size);
+  await newPlayer(page);
+  await hostTraining(page, step);
+  await page.locator("#lobby-play").tap();
+  await startTraining(page);
+  await untilStop(page, step);
+  return { page, hand: await fingers(page) };
+}
+const frozen = (page: Page) =>
+  page.evaluate(() =>
+    (window as any).__rooms.arena.players[0].statuses.some(
+      (s: { kind: string }) => s.kind === "freeze",
+    ),
+  );
+
+for (const [how, wrong] of [
+  ["with the stick at rest", undefined],
+  ["further into the ice", "closed"],
+] as const)
+  test(`a dash ${how} is told once more, then ends outside all the same`, async ({
+    browser,
+  }, info) => {
+    const { page, hand } = await phoneAt(browser, DASH);
+    if (wrong) {
+      // From its left edge, back through the middle stays in it.
+      await page.evaluate(() => {
+        const way = (window as any).__rooms.arena.lesson.way;
+        way.open &= ~1 & ~2 & ~(1 << 15);
+        way.dir = 8;
+      });
+      await expect.poll(async () => (await wayShown(page)).dir).toBe(8);
+      await pushStick(page, hand, 0);
+      await page.waitForTimeout(200);
+      expect(
+        leadsOut(await wayShown(page), { dx: 1, dy: 0 }),
+        "the way held",
+      ).toBe(false);
+    }
+    const line = page.locator(".tg-words p"),
+      first = await line.textContent(),
+      dash = await middle(page, controlOf(DASH));
+    await hand.down(dash);
+    await hand.up();
+    await expect(line).not.toHaveText(first!);
+    expect(await lesson(page)).toMatchObject({ step: DASH, waiting: true });
+    await snap(page, info, `training-again-${wrong ?? "rest"}`);
+    await page.waitForTimeout(800);
+    await hand.down(dash);
+    await hand.up();
+    await expect
+      .poll(async () => (await lesson(page))?.step, { intervals: [60] })
+      .toBe(DASH + 1);
+    expect(await frozen(page)).toBe(false);
+    await page.context().close();
+  });
+
+for (const step of [CURTAIN, DASH])
+  test(`Skip in the ${TRAINING_STEPS[step].id} step asks over it, goes back to it, and leaves`, async ({
+    browser,
+  }) => {
+    const { page, hand } = await phoneAt(browser, step);
+    const skip = page.locator("[data-training-skip]"),
+      ask = page.locator("[data-ui-confirm]");
+    // The curtain while she shoots at it; the dash with the stick held.
+    if (step === CURTAIN) {
+      await hand.down(await middle(page, controlOf(step)));
+      await hand.up();
+      await expect.poll(() => blocked(page)).toBeGreaterThan(0);
+    } else {
+      await pushStick(page, hand, (await wayShown(page)).dir);
+      await letStickGo(hand);
+    }
+    await skip.tap();
+    await expect(ask).toBeVisible();
+    await expect.poll(async () => (await lesson(page))?.held).toBe(true);
+    await expect(page.locator(".training-guide.is-on")).toHaveCount(0);
+    const then = await lesson(page);
+    await ask.locator("[data-ui-cancel]").tap();
+    await expect.poll(async () => (await lesson(page))?.held).toBe(false);
+    if (step === DASH) {
+      await expectGuideOn(page, STICK);
+      expect(await lesson(page)).toMatchObject({ time: then!.time });
+      await pressStep(page, hand, step);
+    } else await untilStop(page, DASH);
+    await skip.tap();
+    await ask.locator("[data-ui-confirm-ok]").tap();
+    await expect(page.locator(".roster-room")).not.toHaveCount(0);
+    await page.context().close();
+  });
+
+test("with Reduce motion the paw and the stick rest where the way goes", async ({
+  browser,
+}, info) => {
+  const page = await phone(browser, PHONES[2]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await newPlayer(page);
+  await hostTraining(page, DASH);
+  await page.locator("#lobby-play").tap();
+  await startTraining(page);
+  await untilStop(page, DASH);
+  const off = () =>
+    page.evaluate(() => {
+      const mid = (s: string) => {
+        const b = document.querySelector(s)!.getBoundingClientRect();
+        return b.x + b.width / 2;
+      };
+      return mid(".joystick-knob") - mid(".joystick");
+    });
+  await expect.poll(off).toBeGreaterThan(20);
+  const before = await off();
+  await page.waitForTimeout(500);
+  expect(await off()).toBe(before);
+  await snap(page, info, "training-still");
+  await page.context().close();
+});
+
+test("on a keyboard the way out is a key to hold and the dash's own", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await exposeBattleGame(page, GAME);
+  await newPlayer(page);
+  await hostTraining(page, DASH);
+  await page.locator("#lobby-play").click();
+  await startTraining(page);
+  await untilStop(page, DASH);
+  const caps = page.locator(".tg-words p kbd");
+  await expect(caps.first()).toHaveText("D");
+  await expectGuideOn(page, DASH_TILE);
+  await expect.poll(() => coveredUp(page)).toBe("");
+  await snap(page, info, "training-keys-dash");
+  await page.keyboard.down("d");
+  // Held: now only the dash's own key is named.
+  await expect(caps).toHaveCount(1);
+  await snap(page, info, "training-keys-held");
+  // The dash's own is the right mouse button.
+  await expect(caps).toHaveText("RMB");
+  await page.mouse.click(900, 300, { button: "right" });
+  await expect.poll(() => stepNow(page), { intervals: [60] }).toBe(DASH + 1);
+  await page.keyboard.up("d");
+  expect(await frozen(page)).toBe(false);
 });
 
 test("a controller plays it by its own buttons' names, and View asks to skip", async ({

@@ -289,7 +289,12 @@ import {
   reportBattleLoad,
   toast,
 } from "./scene-deps";
-import { gateInput, lessonAim, type Presses } from "../training/input-gate";
+import {
+  gateInput,
+  lessonAim,
+  lessonMove,
+  type Presses,
+} from "../training/input-gate";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
@@ -796,8 +801,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setExArmedUntil(0);
     } else if (skill >= 0 && skill < ULT_SLOT && practiceExOn()) ex = true;
     if (exArmedUntil && performance.now() >= exArmedUntil) setExArmedUntil(0);
-    const keyX = heldAxis("left", "right"),
-      keyY = heldAxis("up", "down");
     // Aim: touch and an idle right stick follow the nearest opponent;
     // the right stick aims by direction and tilt; otherwise the mouse.
     let aimAt = { x: aim.x, y: aim.y };
@@ -833,10 +836,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       y: Ph.Math.Clamp(aimAt.y, 0, RULES.height),
     };
     this.aimPoint = aimAt;
+    const move = lessonMove(pressed);
     const input: Input = {
       seq: nextSeq(),
-      dx: active ? (touch.enabled ? touch.dx : keyX || (pad?.dx ?? 0)) : 0,
-      dy: active ? (touch.enabled ? touch.dy : keyY || (pad?.dy ?? 0)) : 0,
+      dx: active ? move.dx : 0,
+      dy: active ? move.dy : 0,
       aimX: aimAt.x,
       aimY: aimAt.y,
       basic: combatActive && (prismAim ? prismAim.basic : pressed.basic),
@@ -881,6 +885,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ...this.actions,
       basic: held || this.actions.basic,
       basicNow: this.actions.basic,
+      dx: touch.enabled
+        ? touch.dx
+        : heldAxis("left", "right") || (pad?.dx ?? 0),
+      dy: touch.enabled ? touch.dy : heldAxis("up", "down") || (pad?.dy ?? 0),
     };
   }
   /**

@@ -9,6 +9,7 @@ import {
 } from "../../../../packages/shared/src/training";
 import { myId, state } from "../app/app-state";
 import { holding, releaseStep, timeStopped } from "./clock";
+import { carry, dashMove, holdMove, steered } from "./way-out";
 
 /** What is pressed this input, before the battle makes anything of it. */
 export interface Presses {
@@ -19,6 +20,9 @@ export interface Presses {
   basic: boolean;
   /** Pressed just now (a held button is not another try). */
   basicNow: boolean;
+  /** Where the stick or the keys push now. */
+  dx: number;
+  dy: number;
 }
 
 interface GateListener {
@@ -35,8 +39,9 @@ export function gateInput(pressed: Presses): boolean {
   if (!timeStopped()) return true;
   const lesson = state!.training!;
   const action = trainingAction(lesson.step);
+  if (lesson.way) holdMove(lesson.way, pressed);
   if (holding() || lesson.held || !action) return false;
-  if (pressesAction(pressed, action)) {
+  if (pressesAction(pressed, action) && goesOut(pressed)) {
     releaseStep(lesson.step);
     listener?.started();
     return true;
@@ -44,6 +49,16 @@ export function gateInput(pressed: Presses): boolean {
   if (pressed.skill >= 0 || pressed.dash || pressed.jump || pressed.basicNow)
     listener?.refused();
   return false;
+}
+/** A dash out of the ice: with a way to go, unless it is told once more. */
+function goesOut(pressed: Presses): boolean {
+  const out = state!.training!.way,
+    move = out && dashMove(out, pressed);
+  if (!out) return true;
+  if (!move) return false;
+  // (Her own way needs no steering: it is what she holds.)
+  if (move !== pressed) carry(move);
+  return true;
 }
 
 /**
@@ -61,3 +76,7 @@ export function lessonAim(
   const rival = state!.players.find((p) => p.id !== myId);
   return rival && { x: rival.x, y: rival.y };
 }
+
+/** Where this input pushes: a first dash never stays in the ice. */
+export const lessonMove = (pressed: Presses): { dx: number; dy: number } =>
+  state?.training ? steered(pressed) : pressed;

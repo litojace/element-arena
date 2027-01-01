@@ -44,6 +44,8 @@ export function placeBubble(
   avoid: Rect[] = [],
   /** Kept clear too, where that covers no more of `avoid`. */
   rather: Rect[] = [],
+  /** The sides it may go to. */
+  allowed: readonly Side[] = ["right", "left", "below", "above"],
 ): { x: number; y: number; side: Side } {
   const minX = safe.left + EDGE,
     maxX = view.w - safe.right - EDGE - bubble.w,
@@ -70,7 +72,9 @@ export function placeBubble(
       ["below", room.below - bubble.h],
       ["above", room.above - bubble.h],
     ] as [Side, number][]
-  ).sort((a, b) => b[1] - a[1]);
+  )
+    .filter(([side]) => allowed.includes(side))
+    .sort((a, b) => b[1] - a[1]);
   const fits = sides.filter(([, spare]) => spare >= 0);
   // Something in the header (a button up top) gets its bubble below it;
   // otherwise the most spare room wins: on a landscape phone, usually a side.

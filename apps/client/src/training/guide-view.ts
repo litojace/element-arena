@@ -12,6 +12,7 @@ import {
   type Rect,
 } from "../ui/spotlight";
 import { ARM_LENGTH, PAW_LENGTH, PAW_TIP, pawArt } from "./paw-art";
+import { WayArrow, type GroundWay } from "./way-arrow";
 
 /** What the paw does: a tap, a long press, or a slide of the joystick. */
 export type PawMove = "tap" | "hold" | "slide";
@@ -22,19 +23,25 @@ export interface GuideScene {
   /** The line (markup) and the second one under it. */
   line: string;
   hint?: string;
-  /** The control to light. */
-  control?: Element | null;
+  /** The controls to light; the paw is on the first. */
+  controls: Element[];
   paw?: PawMove;
-  /** Which way it slides the joystick: 1 right, -1 left. */
-  slide?: 1 | -1;
+  /** Which way it slides the joystick, of a full push. */
+  slide?: { dx: number; dy: number };
+  /** The way out of the ice, on the ground. */
+  way?: GroundWay;
   /** What of the court stays lit: a circle on the page. */
   look?: { x: number; y: number; r: number };
+  /** What the line stands beside instead of the control, on the page. */
+  beside?: Rect;
   /** What the line must not cover: the fighters, on the page. */
   avoid?: Rect[];
 }
 /** The line with no control to stand beside: this far down the screen. */
 const TOP_LINE = 0.155;
 
+/** How far down the lesson's bar reaches (CSS px). */
+const BAR = 40;
 /** Room between the control and its ring. */
 const RING_GAP = 5;
 const PAW_SIZE = { small: 84, large: 104 };
@@ -44,9 +51,9 @@ const PAW_AT = 0.45;
 /** Where the button wears a wide word along its foot (the ultimate's READY):
  *  right at its side. */
 const PAW_AT_WORD = 0;
-/** How far it slides the joystick, of the joystick's width: the hand stays
- *  whole on the screen. */
-const PAW_SLIDE = 0.18;
+/** How far it slides the joystick, of the joystick's width: to the left the
+ *  hand has to stay whole on the screen. */
+const PAW_SLIDE = { left: 0.18, other: 0.3 };
 /** How far the finger end reaches over that edge (CSS px). */
 const PAW_OVER = 3;
 /** Words this close to a button under them would mix with its own. */
@@ -59,24 +66,38 @@ const grown = (r: Rect, by: number): Rect => ({
   h: r.h + by * 2,
 });
 
+const RING = `<div class="tg-ring" aria-hidden="true"><i></i></div>`;
+const NOWHERE: Rect = { x: 0, y: 0, w: 0, h: 0 };
+
+/** Round a round control, square round a block. */
+function ringRadius(control: Element, target: Rect, ring: Rect) {
+  const radius = getComputedStyle(control).borderRadius;
+  return radius.includes("%") || parseFloat(radius) >= target.w / 2 - 1
+    ? ring.w / 2
+    : 0;
+}
+
 export class GuideView {
   private readonly root = document.createElement("div");
   private shown?: GuideScene;
-  private lit?: Element;
+  private lit: Element[] = [];
   /** The buttons the line lies on. */
   private under: Element[] = [];
   private readonly part: (name: string) => HTMLElement;
+  private readonly way: WayArrow;
 
   constructor(host: HTMLElement) {
     this.root.className = "training-guide";
-    this.root.innerHTML = `<svg class="tg-dim" aria-hidden="true"><defs><radialGradient id="tg-soft"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="tg-mask"><rect width="100%" height="100%" fill="#fff"/><rect class="tg-cut" fill="#000"/><circle class="tg-look" fill="url(#tg-soft)"/></mask></defs><rect class="tg-shade" width="100%" height="100%" mask="url(#tg-mask)"/></svg><div class="tg-ring" aria-hidden="true"><i></i></div><div class="tg-paw" aria-hidden="true"><div>${pawArt()}</div></div><div class="tg-words" role="status"><p></p><small></small></div>`;
+    this.root.innerHTML = `<svg class="tg-dim" aria-hidden="true"><defs><radialGradient id="tg-soft"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="tg-mask"><rect width="100%" height="100%" fill="#fff"/><rect class="tg-cut" fill="#000"/><rect class="tg-cut" fill="#000"/><circle class="tg-look" fill="url(#tg-soft)"/></mask></defs><rect class="tg-shade" width="100%" height="100%" mask="url(#tg-mask)"/></svg><div class="tg-ground"></div>${RING}${RING}<div class="tg-paw" aria-hidden="true"><div>${pawArt()}</div></div><div class="tg-words" role="status"><p></p><small></small></div>`;
     host.append(this.root);
     this.part = (name) => this.root.querySelector<HTMLElement>(`.tg-${name}`)!;
+    this.way = new WayArrow(this.part("ground"));
   }
 
   show(scene: GuideScene | undefined) {
     this.shown = scene;
-    this.quiet(scene?.dim ? scene.control : undefined);
+    this.quiet(scene?.dim ? scene.controls : []);
+    this.way.show(scene?.way);
     if (!scene) this.clearUnder(undefined);
     this.root.classList.toggle("is-dim", !!scene?.dim);
     this.root.classList.toggle("is-on", !!scene);
@@ -86,60 +107,76 @@ export class GuideView {
     words.querySelector("small")!.innerHTML = scene.hint ?? "";
     this.part("paw").dataset.move = scene.paw ?? "";
     // (Not by the dimming: a line that fades out would wrap anew.)
-    this.root.classList.toggle("is-slide", scene.paw === "slide");
+    this.root.classList.toggle("is-slide", scene.paw === "slide" && !scene.way);
+    this.root.classList.toggle("is-way", !!scene.way);
     this.place();
   }
 
-  /** The touch buttons beside the lit one step back, so its line reads. */
-  private quiet(lit: Element | null | undefined) {
+  /** The touch buttons beside the lit ones step back, so the line reads. */
+  private quiet(lit: Element[]) {
     const mark = (on: boolean) => {
-      this.lit?.classList.toggle("is-taught", on);
-      this.lit?.closest(".touch-buttons")?.classList.toggle("is-teaching", on);
+      for (const el of this.lit) {
+        el.classList.toggle("is-taught", on);
+        el.classList.toggle("is-slid", on && this.shown?.paw === "slide");
+        el.closest(".touch-buttons")?.classList.toggle("is-teaching", on);
+      }
     };
     mark(false);
-    this.lit = lit ?? undefined;
+    this.lit = lit;
     mark(true);
   }
 
-  /** Put it all where the control is now (a new step, a turned screen). */
+  /** Put it all where the controls are now (a new step, a turned screen). */
   place() {
     const scene = this.shown;
     if (!scene) return;
-    const target = visibleRect(scene.control ?? null);
-    this.root.classList.toggle("has-target", !!target);
-    const ring = target && grown(target, RING_GAP);
-    let paw: Rect | undefined;
-    // A round control gets a round ring, a block a square one.
-    const radius = target
-      ? getComputedStyle(scene.control!).borderRadius.includes("%") ||
-        parseFloat(getComputedStyle(scene.control!).borderRadius) >=
-          target.w / 2 - 1
-        ? ring!.w / 2
-        : 0
-      : 0;
-    this.cut(ring, radius, scene.look);
-    if (ring) {
-      const style = this.part("ring").style;
-      style.transform = `translate(${ring.x}px, ${ring.y}px)`;
-      style.width = `${ring.w}px`;
-      style.height = `${ring.h}px`;
-      style.borderRadius = `${radius}px`;
-      paw = this.placePaw(target);
-    }
-    this.placeWords(ring, paw);
+    const shown = scene.controls.flatMap((control) => {
+      const target = visibleRect(control);
+      if (!target) return [];
+      const ring = grown(target, RING_GAP);
+      return { target, ring, radius: ringRadius(control, target, ring) };
+    });
+    this.root.classList.toggle("has-target", shown.length > 0);
+    this.root
+      .querySelectorAll<HTMLElement>(".tg-ring")
+      .forEach((el, i) => this.placeRing(el, shown[i]));
+    this.cut(shown, scene.look);
+    const paw = shown[0] && this.placePaw(shown[0].target);
+    this.placeWords(
+      shown.map(({ ring }) => ring),
+      paw,
+    );
+  }
+  private placeRing(el: HTMLElement, at?: { ring: Rect; radius: number }) {
+    el.classList.toggle("is-on", !!at);
+    if (!at) return;
+    const { ring, radius } = at;
+    Object.assign(el.style, {
+      transform: `translate(${ring.x}px, ${ring.y}px)`,
+      width: `${ring.w}px`,
+      height: `${ring.h}px`,
+      borderRadius: `${radius}px`,
+    });
   }
 
-  /** The control under the ring, and the circle of court, stay lit. */
-  private cut(ring: Rect | null, radius: number, look: GuideScene["look"]) {
-    const cut = this.root.querySelector(".tg-cut")!,
-      lit = this.root.querySelector(".tg-look")!;
-    const r = ring ?? { x: 0, y: 0, w: 0, h: 0 };
+  /** The controls under the rings, and the circle of court, stay lit. */
+  private cut(
+    shown: { ring: Rect; radius: number }[],
+    look: GuideScene["look"],
+  ) {
     const set = (el: Element, values: Record<string, number>) => {
       for (const [name, value] of Object.entries(values))
         el.setAttribute(name, value.toFixed(1));
     };
-    set(cut, { x: r.x, y: r.y, width: r.w, height: r.h, rx: radius });
-    set(lit, { cx: look?.x ?? 0, cy: look?.y ?? 0, r: look?.r ?? 0 });
+    this.root.querySelectorAll(".tg-cut").forEach((el, i) => {
+      const { x, y, w, h } = shown[i]?.ring ?? NOWHERE;
+      set(el, { x, y, width: w, height: h, rx: shown[i]?.radius ?? 0 });
+    });
+    set(this.root.querySelector(".tg-look")!, {
+      cx: look?.x ?? 0,
+      cy: look?.y ?? 0,
+      r: look?.r ?? 0,
+    });
   }
 
   /** The paw comes in from the nearer side of the screen, or from the other
@@ -161,10 +198,7 @@ export class GuideView {
     const at = { x: edge(left), y: middle.y + Math.sin(angle) * reach };
     paw.classList.toggle("is-left", left);
     paw.style.width = paw.style.height = `${size}px`;
-    paw.style.setProperty(
-      "--slide",
-      `${Math.round(target.w * PAW_SLIDE) * (this.shown?.slide ?? 1)}px`,
-    );
+    this.placeSlide(target);
     const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
       y = at.y - size * PAW_TIP.y;
     paw.style.transform = `translate(${x}px, ${y}px)`;
@@ -172,24 +206,39 @@ export class GuideView {
     return { x: left ? at.x - arm : at.x, y: at.y, w: arm, h: arm };
   }
 
+  /** How far the paw takes the stick, and its knob with it. */
+  private placeSlide(target: Rect) {
+    const { dx, dy } = this.shown!.slide ?? { dx: 0, dy: 0 },
+      far = target.w * (dx < -0.5 ? PAW_SLIDE.left : PAW_SLIDE.other);
+    // On the battle's own box, which the joystick's knob is in too.
+    const style = this.root.parentElement!.style;
+    style.setProperty("--slide", `${Math.round(far * dx)}px`);
+    style.setProperty("--slide-y", `${Math.round(far * dy)}px`);
+  }
+
   /** A word is showing along the lit button's foot. */
   private footWord = () =>
-    !!this.shown?.control?.querySelector(".touch-cooldown")?.textContent;
+    !!this.shown?.controls[0]?.querySelector(".touch-cooldown")?.textContent;
 
-  private placeWords(ring: Rect | null, paw: Rect | undefined) {
+  /** Beside the control, or what the scene says; off the other one. */
+  private placeWords([ring, other]: Rect[], paw: Rect | undefined) {
     const words = this.part("words"),
       safe = safeInsets(),
       view = { w: innerWidth, h: innerHeight },
       box = { w: words.offsetWidth, h: words.offsetHeight };
     // With no control to stand beside: under the bar, over the fighters.
-    const at = ring
+    const { beside, avoid = [] } = this.shown!,
+      target = beside ?? ring;
+    const at = target
       ? placeBubble(
-          ring,
+          target,
           box,
           view,
-          safe,
-          this.shown?.avoid,
+          // (Over the ice there is the bar.)
+          beside ? { ...safe, top: safe.top + BAR } : safe,
+          beside ? [...avoid, ring, other].filter(Boolean) : avoid,
           paw && this.shown?.paw ? [paw] : [],
+          beside ? ["below", "above"] : undefined,
         )
       : {
           x: (view.w - box.w) / 2,
@@ -205,14 +254,16 @@ export class GuideView {
   private clearUnder(words: Rect | undefined) {
     for (const button of this.under) button.classList.remove("is-under-words");
     this.under = [];
-    const lit = this.shown?.control;
-    if (!words || !lit) return;
+    const lit = this.shown?.controls ?? [];
+    if (!words) return;
     const near = grown(words, WORDS_CLEAR);
-    const buttons = lit.closest(".touch-buttons")?.children ?? [];
-    this.under = Array.from(buttons).filter((button) => {
+    const buttons = lit
+      .map((el) => el.closest(".touch-buttons"))
+      .flatMap((cluster) => Array.from(cluster?.children ?? []));
+    this.under = buttons.filter((button) => {
       const r = button.getBoundingClientRect();
       return (
-        button !== lit &&
+        !lit.includes(button) &&
         r.left < near.x + near.w &&
         near.x < r.right &&
         r.top < near.y + near.h &&
@@ -240,7 +291,7 @@ export class GuideView {
     }
   }
   remove() {
-    this.quiet(undefined);
+    this.quiet([]);
     this.clearUnder(undefined);
     this.root.remove();
   }

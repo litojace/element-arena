@@ -2,16 +2,20 @@ import {
   ARENAS,
   blankInput,
   fullHealthOf,
+  leadsOut,
   pressesAction,
   TRAINING_FIGHTER,
   TRAINING_RIVAL,
   TRAINING_STEPS,
   trainingAction,
+  wayMove,
   type Ability,
   type CourtLayout,
   type Fighter,
   type Input,
+  type Projectile,
   type Snapshot,
+  type TrainingAction,
 } from "../../../../packages/shared/src/index.js";
 import { BotBrain } from "../bot.js";
 import { Arena } from "../simulation.js";
@@ -121,13 +125,18 @@ export class TrainingArena extends Arena {
       p.ack = input.seq;
       return;
     }
+    const sure = this.surePress(action, input);
     this.lesson!.pressed();
+    super.enqueue(p, { ...input, ...sure });
+  }
+  /** A first press always works, wherever the mouse is: a skill finds its
+   *  mark, and a dash that would stay in the ice goes the way shown. */
+  private surePress(action: TrainingAction, input: Input): Partial<Input> {
+    const way = this.lesson!.way;
+    if (action === "dash")
+      return way && !leadsOut(way, input) ? wayMove(way.dir) : {};
     const rival = this.players[1];
-    // A first press always finds its mark, wherever the mouse is.
-    super.enqueue(p, {
-      ...input,
-      ...(action === "dash" ? {} : { aimX: rival.x, aimY: rival.y }),
-    });
+    return { aimX: rival.x, aimY: rival.y };
   }
   override drainInputs() {
     if (!this.stopped) super.drainInputs();
@@ -161,6 +170,8 @@ export class TrainingArena extends Arena {
     if (!this.lesson) return super.damageLimit(target);
     const mine = target === this.players[0];
     if (!mine && this.lesson.id === "finish") return super.damageLimit(target);
+    // Her shots at the curtain show what it does; none of them hurts.
+    if (mine && this.lesson.id === "curtain") return 0;
     const full = fullHealthOf(target, this.mode, this.players.length);
     const floor = full * (mine ? PLAYER_FLOOR : RIVAL_FLOOR);
     return Math.max(0, target.hp - floor);
@@ -174,6 +185,11 @@ export class TrainingArena extends Arena {
     super.damage(target, amount, owner, ability);
     if (ability && owner === this.players[0].id && target === this.players[1])
       this.lesson?.countHit(ability.id);
+  }
+  protected override screened(pr: Projectile) {
+    const dies = super.screened(pr);
+    if (dies && pr.owner === this.players[1].id) this.lesson?.countBlocked();
+    return dies;
   }
   override botInput() {
     return this.lesson?.rivalInput() ?? blankInput();
@@ -219,6 +235,7 @@ export class TrainingArena extends Arena {
         waiting: !!this.lesson?.waiting,
         held: this.held,
         ...(this.lesson?.id === "move" ? { spot: TRAINING_SPOT } : {}),
+        ...(this.lesson?.way ? { way: this.lesson.way } : {}),
         replay: this.replay,
         ...(this.coins !== undefined ? { coins: this.coins } : {}),
       },

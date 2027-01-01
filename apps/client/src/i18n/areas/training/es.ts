@@ -20,8 +20,20 @@ const lines: Lines<typeof training> = {
   "training.mortar.keys": "¡Ahora {key}! ¡Las castañas pegan más sobre brasas!",
   "training.curtain.touch": "¡Viene hielo! ¡Toca y levanta un muro de fuego!",
   "training.curtain.keys": "¡Viene hielo! ¡{key} para un muro de fuego!",
-  "training.dash.touch": "¡El hielo te va a congelar! ¡Toca para salir!",
-  "training.dash.keys": "¡El hielo te va a congelar! ¡{key} para salir!",
+  "training.curtain.after": "¡El muro de fuego para todos los tiros!",
+  "training.dash.touch":
+    "¡El hielo te va a congelar! ¡Sigue la flecha y usa el impulso!",
+  "training.dash.keys":
+    "¡El hielo te va a congelar! ¡Mantén {dir} y presiona {key}!",
+  "training.dash.now.touch": "¡No sueltes! ¡Ahora toca Impulso!",
+  "training.dash.now.keys": "¡No sueltes! ¡Ahora presiona {key}!",
+  "training.dash.again.touch":
+    "¡Casi! ¡Primero sigue la flecha y luego usa el impulso!",
+  "training.dash.again.keys":
+    "¡Casi! ¡Primero mantén {dir} y luego presiona {key}!",
+  "training.dash.idle.touch":
+    "Toca el lado izquierdo y desliza hacia donde va la flecha.",
+  "training.dash.idle.keys": "Mantén {dir} para seguir la flecha.",
   "training.ultimate.touch":
     "¡Tu definitiva está llena! ¡Toca y suelta la tormenta!",
   "training.ultimate.keys":

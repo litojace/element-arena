@@ -3673,7 +3673,7 @@ export class Arena {
     }
   }
   /** Does a curtain against this shot's owner stand where the shot is? */
-  private screened(pr: Projectile) {
+  protected screened(pr: Projectile) {
     return this.curtainAt(pr.owner, pr, pr.ability.radius);
   }
   /** Does a curtain against `owner` stand at this point (a shot or a tongue)? */

@@ -11,9 +11,19 @@ import {
 import {
   gateInput,
   lessonAim,
+  lessonMove,
   listenToGate,
   type Presses,
 } from "../../apps/client/src/training/input-gate";
+
+import {
+  CARRY_MS,
+  heldWayOut,
+  LATELY_MS,
+  reminded,
+  REMINDER_MS,
+  resetWayOut,
+} from "../../apps/client/src/training/way-out";
 
 // While time stands still in the training match only the lit control answers
 // (training/input-gate.ts), on this device as in the server's room.
@@ -35,13 +45,22 @@ const press = (what: Partial<Presses> = {}): Presses => ({
   jump: false,
   basic: false,
   basicNow: false,
+  dx: 0,
+  dy: 0,
   ...what,
 });
+/** In the ice with its left half open: 4 to 12 of the 16 ways. */
+const ICE = {
+  dir: 8,
+  open: 0b0001_1111_1111_0000,
+  ice: { x: 500, y: 450, r: 125 },
+};
 const started = vi.fn(),
   refused = vi.fn();
 beforeEach(() => {
   setMyId("me");
   resetClock();
+  resetWayOut();
   started.mockClear();
   refused.mockClear();
   listenToGate({ started, refused });
@@ -107,5 +126,90 @@ describe("the gate", () => {
     expect(lessonAim(press({ dash: true }))).toBeUndefined();
     room({ step: at("coals") });
     expect(lessonAim(press({ skill: 1 }))).toBeUndefined();
+  });
+});
+
+describe("the dash out of the ice", () => {
+  const stand = () => room({ step: at("dash"), waiting: true, way: ICE });
+  const dash = { dash: true };
+  it("knows which way is held, and whether it leads out", () => {
+    stand();
+    expect(gateInput(press())).toBe(false);
+    expect(heldWayOut(ICE)).toBeUndefined();
+    gateInput(press({ dx: 1 }));
+    expect(heldWayOut(ICE)).toBeUndefined();
+    gateInput(press({ dx: -0.4 }));
+    expect(heldWayOut(ICE)).toBe(8);
+    expect(refused).not.toHaveBeenCalled();
+  });
+  it("goes the player's own way when that leads out", () => {
+    stand();
+    const up = press({ ...dash, dy: -1 });
+    expect(gateInput(up)).toBe(true);
+    expect(started).toHaveBeenCalledOnce();
+    expect(lessonMove(up)).toMatchObject({ dx: 0, dy: -1 });
+  });
+  it.each([
+    ["with the stick at rest", {}],
+    ["further into the ice", { dx: 1 }],
+  ])("%s it is told once more, then carried out", (_name, held) => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    try {
+      stand();
+      const wrong = press({ ...dash, ...held });
+      expect(gateInput(wrong)).toBe(false);
+      expect(reminded()).toBe(true);
+      // The same hurried taps don't rush past the reminder.
+      vi.advanceTimersByTime(REMINDER_MS - 1);
+      expect(gateInput(wrong)).toBe(false);
+      expect(refused).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(1);
+      expect(gateInput(wrong)).toBe(true);
+      // Steered until the ice has gone off, or the stick would walk it back.
+      for (const input of [wrong, press(held)]) {
+        const { dx, dy } = lessonMove(input);
+        expect([dx, dy].map(Math.round)).toEqual([-1, 0]);
+      }
+      vi.advanceTimersByTime(CARRY_MS);
+      const after = press(held);
+      expect(lessonMove(after)).toBe(after);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("takes the way of a thumb that let go a moment before", () => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    try {
+      stand();
+      gateInput(press({ dx: -1 }));
+      // A slow phone's next input is a while away, and both are up in it.
+      vi.advanceTimersByTime(LATELY_MS * 3);
+      expect(gateInput(press(dash))).toBe(true);
+      expect(lessonMove(press(dash))).toMatchObject({ dx: -1, dy: 0 });
+      expect(reminded()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("doesn't take a way let go of long before", () => {
+    vi.useFakeTimers({ toFake: ["performance"] });
+    try {
+      stand();
+      gateInput(press({ dx: -1 }));
+      gateInput(press());
+      vi.advanceTimersByTime(LATELY_MS);
+      expect(gateInput(press(dash))).toBe(false);
+      expect(reminded()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("leaves every other press and room its own way", () => {
+    room({ step: at("coals"), waiting: true });
+    const skill = press({ skill: 1, dx: 1 });
+    expect(lessonMove(skill)).toBe(skill);
+    room();
+    const free = press({ ...dash, dx: 1 });
+    expect(lessonMove(free)).toBe(free);
   });
 });

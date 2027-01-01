@@ -11,8 +11,10 @@ import {
   type Input,
   type TrainingStepId,
   type Vec,
+  type WayOut,
 } from "../../../../packages/shared/src/index.js";
 import type { Arena } from "../simulation.js";
+import { findWayOut } from "./way-out.js";
 
 /*
  * What happens in a training match, step by step (docs/onboarding.md): when
@@ -34,6 +36,10 @@ const RIVAL_GAP = 250;
 const RIVAL_CLOSE = 180;
 /** Time is stopped with this much left before the Bloom goes off. */
 export const BLOOM_LEFT = 0.3;
+/** Shots that die on the curtain: the one in the air, then three in a row. */
+const CURTAIN_SHOTS = 4;
+/** She throws those this often (seconds): all of them while it burns. */
+const CURTAIN_EVERY = 0.6;
 
 const RIVAL = CHARACTERS[TRAINING_RIVAL];
 const BLOOM = RIVAL.skills.find((a) => a.id === "frost-bloom")!;
@@ -46,6 +52,8 @@ interface StepRules {
   begin?(l: Lesson): void;
   /** Every tick until the press: sets the scene. */
   before?(l: Lesson): void;
+  /** Every tick after the press: shows what it did. */
+  after?(l: Lesson): void;
   /** Stop time now and wait for the step's action? */
   stop?(l: Lesson): boolean;
   /** Learned: on to the next. */
@@ -84,7 +92,16 @@ const RULES_OF: Record<TrainingStepId, StepRules> = {
   curtain: {
     begin: (l) => l.ready(2),
     before: (l) => {
-      if (l.age > 0.9 && l.rivalNear() && !l.shard()) l.throwShard(2);
+      // Raised before time stopped for it: that was the press.
+      if (l.curtain()) l.pressed();
+      else if (l.age > 0.9 && l.rivalNear() && !l.shard()) l.throwShard(2);
+    },
+    // She goes on shooting, at the fire itself: wherever the player walks
+    // to, the shots die on it.
+    after: (l) => {
+      const fire = l.curtain();
+      if (fire && l.blockedShots < CURTAIN_SHOTS)
+        l.throwShard(CURTAIN_EVERY, fire);
     },
     stop: (l) => {
       const shard = l.shard();
@@ -92,8 +109,9 @@ const RULES_OF: Record<TrainingStepId, StepRules> = {
       if (!shard) return l.age > 8;
       return Math.hypot(shard.x - l.me.x, shard.y - l.me.y) < 190;
     },
-    done: (l) => l.pressedFor > 2,
-    known: (l) => l.screened,
+    done: (l) =>
+      (l.blockedShots >= CURTAIN_SHOTS && l.sinceBlocked > 0.35) ||
+      l.pressedFor > 4,
   },
   dash: {
     begin: (l) => l.ready("dash"),
@@ -129,8 +147,10 @@ export class Lesson {
   step = 0;
   /** Time stands still until the step's action is pressed. */
   waiting = false;
-  /** The player raised a curtain with a shard in the air. */
-  screened = false;
+  /** Her shots that died on the player's curtain in this step. */
+  blockedShots = 0;
+  /** Which way to dash, while time stands still for it. */
+  way?: WayOut;
   walked = 0;
   blooms: {
     cast: number;
@@ -141,6 +161,7 @@ export class Lesson {
   } = { cast: 0, over: 0, dodged: false };
   private startedAt = 0;
   private pressedAt?: number;
+  private blockedAt = -Infinity;
   private threwAt = -Infinity;
   private landed = new Map<string, number>();
   private last: Vec;
@@ -178,6 +199,14 @@ export class Lesson {
   countHit(abilityId: string) {
     this.landed.set(abilityId, this.hits(abilityId) + 1);
   }
+  /** One of the rival's shots died on the player's curtain. */
+  countBlocked() {
+    this.blockedShots++;
+    this.blockedAt = this.arena.time;
+  }
+  get sinceBlocked() {
+    return this.arena.time - this.blockedAt;
+  }
 
   /** Start step `index`, passing over the ones already learned. */
   begin(index: number) {
@@ -187,6 +216,8 @@ export class Lesson {
     this.startedAt = this.arena.time;
     this.pressedAt = undefined;
     this.waiting = false;
+    this.blockedShots = 0;
+    this.way = undefined;
     if (this.id === "dash")
       this.blooms = { cast: 0, over: this.arena.time, dodged: false };
     this.rules(to)?.begin?.(this);
@@ -201,6 +232,7 @@ export class Lesson {
   /** The awaited press came: time runs again. */
   pressed() {
     this.waiting = false;
+    this.way = undefined;
     this.pressedAt = this.arena.time;
   }
   /** After each tick of the room. */
@@ -209,16 +241,15 @@ export class Lesson {
     if (!rules) return;
     this.walked += Math.hypot(this.me.x - this.last.x, this.me.y - this.last.y);
     this.last = { x: this.me.x, y: this.me.y };
-    if (this.me.cooldowns[2] > this.arena.time && this.shard())
-      this.screened = true;
     this.watchBloom();
     if (
       rules.done(this) ||
       (this.pressedAt === undefined && rules.known?.(this))
     )
       return this.begin(this.step + 1);
-    if (this.pressedAt !== undefined) return;
+    if (this.pressedAt !== undefined) return rules.after?.(this);
     rules.before?.(this);
+    if (this.pressedAt !== undefined) return;
     if (rules.stop?.(this) && !this.disabled()) this.stop();
   }
   /** Everything the press needs is there when time stops. */
@@ -227,6 +258,14 @@ export class Lesson {
     if (!action) return;
     this.ready(action === "dash" ? "dash" : this.slotOf(action));
     this.me.recoveryUntil = Math.min(this.me.recoveryUntil, this.arena.time);
+    const ice = this.bloom();
+    if (action === "dash" && ice)
+      this.way = findWayOut(
+        this.me,
+        this.rival,
+        { x: ice.x, y: ice.y, r: ice.radius },
+        this.iceReach(ice),
+      );
     this.waiting = true;
   }
   private slotOf = (action: string) =>
@@ -252,11 +291,21 @@ export class Lesson {
     Math.hypot(this.rival.x - this.me.x, this.rival.y - this.me.y) <
       RIVAL_GAP + 60 || this.age > 6;
   shard = () => this.arena.projectiles.find((p) => p.owner === this.rival.id);
-  /** A slow shard at the player, at most one every `every` seconds. */
-  throwShard(every: number) {
+  /** The curtain the player raised in this step, while it burns. */
+  curtain = () =>
+    this.arena.zones.find(
+      (z) =>
+        z.owner === this.me.id &&
+        z.ability.kind === "screen" &&
+        (z.born ?? 0) >= this.startedAt &&
+        z.until > this.arena.time,
+    );
+  /** A slow shard at the player (or `at`), at most one every `every`
+   *  seconds. */
+  throwShard(every: number, at: Vec = this.me) {
     if (this.arena.time < this.threwAt + every || !this.canAct()) return;
     this.threwAt = this.arena.time;
-    this.face();
+    this.face(at);
     this.arena.cast(this.rival, SLOW_SHARD);
   }
   private canAct = () =>
@@ -264,10 +313,10 @@ export class Lesson {
     !this.rival.statuses.some(
       (s) => s.until > this.arena.time && DISABLING_STATUSES.includes(s.kind),
     );
-  private face() {
-    const { me, rival } = this;
-    rival.angle = Math.atan2(me.y - rival.y, me.x - rival.x);
-    rival.lastInput = { ...rival.lastInput, aimX: me.x, aimY: me.y };
+  private face(at: Vec = this.me) {
+    const { rival } = this;
+    rival.angle = Math.atan2(at.y - rival.y, at.x - rival.x);
+    rival.lastInput = { ...rival.lastInput, aimX: at.x, aimY: at.y };
   }
   private bloom = () => this.arena.zones.find((z) => z.id === this.blooms.zone);
   bloomLeft() {
@@ -278,10 +327,11 @@ export class Lesson {
     const zone = this.bloom();
     return (
       !!zone &&
-      Math.hypot(this.me.x - zone.x, this.me.y - zone.y) <
-        zone.radius + this.arena.hitRadius(this.me)
+      Math.hypot(this.me.x - zone.x, this.me.y - zone.y) < this.iceReach(zone)
     );
   }
+  private iceReach = (zone: { radius: number }) =>
+    zone.radius + this.arena.hitRadius(this.me);
   /** The next Bloom at the player's feet, a moment after the last. */
   bloomAgain() {
     if (this.bloom() || this.arena.time < this.blooms.over + 1.1) return;
@@ -310,6 +360,9 @@ export class Lesson {
     const { me, rival } = this;
     const input = { ...blankInput(), aimX: me.x, aimY: me.y };
     if (this.id === "move" || !this.id) return input;
+    const fire = this.id === "curtain" && this.curtain();
+    // Behind the fire she stands and shoots at it, never walks into it.
+    if (fire) return { ...input, aimX: fire.x, aimY: fire.y };
     const away = Math.hypot(me.x - rival.x, me.y - rival.y);
     if (away > RIVAL_GAP) return { ...input, ...this.toward(me) };
     if (this.id === "finish")
