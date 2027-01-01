@@ -54,6 +54,7 @@ export const modelFiles = (model: Model) =>
     ...["render.py", "paint_court.py", "cut.py"].map(pathOf),
     ...cloudFiles(model),
     ...(model.layout.sides ? [pathOf("sides.py")] : []),
+    ...(model.layout.strips ? [pathOf("raid_strips.py")] : []),
     ...own(model, []),
   ]);
 export const modelHash = (model: Model) => hashWith(model, modelFiles(model));

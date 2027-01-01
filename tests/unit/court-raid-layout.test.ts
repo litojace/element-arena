@@ -179,7 +179,7 @@ describe.each(RAID_ARENAS)("%s", (arena) => {
   });
 
   it("its pictures lie where the game puts them", () => {
-    const { windows, cover } = layout();
+    const { windows, cover, strips } = layout();
     const { x, y, w, h } = MODELED_RAID_RECT;
     expect(windows.around).toEqual([x, x + w, y, y + h]);
     expect(Object.keys(windows)).toEqual([
@@ -187,6 +187,7 @@ describe.each(RAID_ARENAS)("%s", (arena) => {
       "around",
       ...cover.map((_, i) => `cover-${i}`),
       ...cover.map((_, i) => `shade-${i}`),
+      ...new Set(strips?.pieces.map(({ part }) => part)),
     ]);
   });
 });

@@ -9,6 +9,12 @@ import {
   sharpSides,
   type SurroundPiece,
 } from "../../apps/client/src/court-frame";
+import {
+  CRISP_BLEED,
+  crispPieces,
+  type CrispPiece,
+} from "../../apps/client/src/courts/raid-crisp";
+import { WORLD_DENSITY } from "../../apps/client/src/world-art";
 import type { PondLife } from "../../apps/client/src/courts/lily-marsh-afloat";
 
 /** x0, x1, y0, y1 in the game's px. */
@@ -34,6 +40,13 @@ export interface ModelLayout {
   /** The crisp strips beside the court, packed into the surround's picture
    * (sides.py): which part each is cut from, and the game's own places. */
   sides?: readonly (SurroundPiece & { part: string; bleed: number })[];
+  /** The crisp strips round a raid arena's floor, packed into its world's
+   * picture (raid_strips.py), and how sharp that picture is beside them. */
+  strips?: {
+    soft: number;
+    bleed: number;
+    pieces: readonly (CrispPiece & { part: string })[];
+  };
   /** How wide the court is, with `sides`. */
   wide?: number;
   /** What floats on each pool, from the client's own table, which its live
@@ -101,6 +114,30 @@ export function sidesOf(): Pick<ModelLayout, "sides" | "wide" | "windows"> {
     }),
   );
   return { sides, wide: RULES.width, windows };
+}
+/** What a raid arena with crisp strips adds to its layout: a part to render for
+ * each edge of the floor, and where its pieces go. */
+export function stripsOf(): Pick<ModelLayout, "strips" | "windows"> {
+  const PARTS = { left: "side-0", right: "side-1", back: "side-2" };
+  const pieces = crispPieces().map((p) => ({ ...p, part: PARTS[p.along] }));
+  const windows = Object.fromEntries(
+    Object.values(PARTS).map((part) => {
+      const own = pieces.filter((p) => p.part === part);
+      const [x0, x1, y0, y1] = windowRound(
+        own.flatMap(({ at: { x, y, w, h } }) => [
+          { x, y },
+          { x: x + w, y: y + h },
+        ]),
+      );
+      // Whole px past what the coarsest piece's bleed asks for.
+      const room = Math.ceil(CRISP_BLEED / own[0].density) + 1;
+      return [part, [x0 - room, x1 + room, y0 - room, y1 + room]] as const;
+    }),
+  ) as Record<string, Window>;
+  return {
+    strips: { soft: WORLD_DENSITY, bleed: CRISP_BLEED, pieces },
+    windows,
+  };
 }
 /** The smallest window that holds all of these spots. */
 export function windowRound(spots: readonly Spot[]): Window {

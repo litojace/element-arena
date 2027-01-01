@@ -141,6 +141,7 @@ export {
   floorIdOf,
   groundFrom,
   sheetJobs,
+  worldCrisp,
   worldRect,
   worldRound,
   waterJob,

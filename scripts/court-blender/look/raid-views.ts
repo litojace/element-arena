@@ -144,6 +144,35 @@ export const RAID_VIEWS: Record<string, RaidView> = {
       },
     ]),
   ),
+  // The boss as close to the back wall as it gets.
+  "back-wall": {
+    raiders: [
+      [560, 150],
+      [1010, 190],
+    ],
+    boss: [800, 70],
+    ticks: 40,
+    still: true,
+  },
+  // Crabalot's High Tide: as its warning runs, and with the water up.
+  ...Object.fromEntries(
+    [
+      ["tide-warned", 45],
+      ["tide-up", 100],
+    ].map(([name, ticks]) => [
+      name,
+      {
+        raiders: [
+          [470, 645],
+          [640, 700],
+        ],
+        boss: [800, 520],
+        ticks,
+        still: true,
+        attack: "hightide",
+      },
+    ]),
+  ),
   // The closing ring, nearly as small as it gets.
   ring: {
     raiders: [
