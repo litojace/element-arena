@@ -43,7 +43,7 @@ import { theFire } from "../the-fire";
 import { EDGE, INK, shade, type Pen } from "./materials";
 import { shopDoor, windowFrame, windowView } from "./openings";
 import { paintFace, paintLeaf, paintSide } from "./oven";
-import { createOvenFire } from "./oven-fire";
+import { createOvenInside } from "./oven-inside";
 import {
   CM,
   facingDoor,
@@ -405,7 +405,7 @@ export async function paintKitchen(look = SWEET) {
     goods = await paintGoods(look),
     dusty = await underDust(goods),
     tied = await paintProp("Kitchen bow", bow(), 8),
-    ovenFire = createOvenFire(await theFire());
+    ovenInside = createOvenInside(await theFire());
   const surface = (art: HTMLCanvasElement, corners: Corners): Surface => ({
     art,
     corners,
@@ -530,19 +530,12 @@ export async function paintKitchen(look = SWEET) {
     ];
     return [
       standing(lens, goods.pipe, { x: -4.7, y: 0.4, up: OVEN.tall }),
+      // (Through the hole in its face.)
+      ...(ovenOpen ? ovenInside(lens, t, evening.fire * 1.05) : []),
       surface(
         ovenOpen ? flat.ovenOpen : flat.ovenShut,
         facingDoor(face, [back, front], [0, OVEN.tall]),
       ),
-      ...(ovenOpen
-        ? [
-            {
-              ...{ art: ovenFire(t), moves: true },
-              corners: facingDoor(face, [back, front], [0, OVEN.tall]),
-              own: evening.fire * 1.05,
-            },
-          ]
-        : []),
       ...(lens.looks === "wall"
         ? [
             surface(

@@ -6,7 +6,8 @@
     "frames": 509,
     "plan": "ad86cd88a257772c",
     "sha256": "de35797e946240cedfcd8c4f4d715e49eed72a67f981f814e9d1ba7a0ef83c31",
-    "yes": "2027-01-01"
+    "yes": "2027-01-01",
+    "opened": [1]
   },
   {
     "scene": 2,
@@ -52,7 +53,8 @@
     "frames": 437,
     "plan": "3243862d6cdbea34",
     "sha256": "d6d517e75f3f401224389156e770d849f4ad44dabfbb1f09d151ef9fe92a3cdc",
-    "yes": "2027-01-01"
+    "yes": "2027-01-01",
+    "opened": [33, 36, 37]
   },
   {
     "scene": 7,
