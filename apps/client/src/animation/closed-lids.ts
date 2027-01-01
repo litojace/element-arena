@@ -4,8 +4,8 @@ interface Eyes {
   scaleY: number;
   setTexture(key: string): unknown;
 }
-/** An eye closed to this much of its height is shut. */
-const SHUT = 0.45;
+/** An eye closed to this much of its height is shown as a lid. */
+export const LID_DOWN = 0.45;
 
 /**
  * A blink with a clean lid. Squashing a big glossy eye flat folds its ring,
@@ -15,7 +15,7 @@ const SHUT = 0.45;
  * draws nothing more. `full` is the open eye's height.
  */
 export function closeLids(eyes: Eyes, arc: string, full: number) {
-  if (eyes.scaleY <= 0 || eyes.scaleY >= full * SHUT) return;
+  if (eyes.scaleY <= 0 || eyes.scaleY >= full * LID_DOWN) return;
   if (eyes.texture.key !== arc) eyes.setTexture(arc);
   eyes.scaleY = -full;
 }

@@ -137,11 +137,12 @@ const LETS_GO = 6;
 export const groundHolds = (lifted: number) =>
   Math.max(0, 1 - lifted / LETS_GO);
 
-/** Sets a tail on the floor, or keeps it from going under. */
-export function layTail(tail: Picture, stance: Stance) {
+/** Sets a tail on the floor, or keeps it from going under: how far that turned
+ *  it, radians. */
+export function layTail(tail: Picture, stance: Stance): number {
   const { id, suffix, dir, floor, turn, stands } = stance,
     points = undersideOf(id, suffix, dir);
-  if (!points.length || !stands) return;
+  if (!points.length || !stands) return 0;
   // The right view is the left one turned over, and so is each turn in it.
   const way = dir === "right" ? -1 : 1;
   if (isLateral(dir)) tail.x -= (TUCKS[id] ?? 0) * way * stands;
@@ -150,7 +151,8 @@ export function layTail(tail: Picture, stance: Stance) {
     lies = LIES.has(id),
     { least, furthest } = clearance(id, dir, points),
     most = COMES_DOWN[dir === "up" ? "seen" : "hidden"];
-  let to = tail.rotation * way;
+  const from = tail.rotation;
+  let to = from * way;
   // Its own sway goes on, about the turn that has it on the floor.
   if (lies) {
     const by = reach(points, turn * way, line - joint, most.turns);
@@ -164,4 +166,5 @@ export function layTail(tail: Picture, stance: Stance) {
   // (Aside on a leaning body is a little up or down as well.)
   tail.y +=
     (Math.min(lies ? most.slides : 0, over) - out * Math.sin(turn)) * stands;
+  return tail.rotation - from;
 }

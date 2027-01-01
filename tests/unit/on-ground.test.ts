@@ -15,6 +15,11 @@ import { rigLooks } from "../../apps/client/src/animation/rig-drawings";
 import { UNDERSIDES } from "../../apps/client/src/animation/tail-undersides.data";
 import type { SkinLook } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { actingAt } from "../../apps/client/src/story/comic/acting/acts";
+import {
+  GESTURES,
+  type GestureName,
+} from "../../apps/client/src/story/comic/acting/gestures";
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -129,6 +134,38 @@ describe("a tail and the ground", () => {
     for (const lean of [-0.12, 0.12])
       expect(Math.max(...tailHeights(seen, { lean }, 2.2))).toBeLessThan(0);
   });
+
+  it.each(named(TAILS))(
+    "%s, %s: on the ground as it acts",
+    (who, way, seen) => {
+      for (const does of Object.keys(GESTURES) as GestureName[]) {
+        const as = { who, facing: way, nearFull: false },
+          acts = actingAt([{ does }], as, Infinity, true)!,
+          // (Its arms aside: bending one takes a real texture.)
+          noArms = { lead: undefined, other: undefined, reach: undefined },
+          heights = tailHeights(seen, { acting: { ...acts, ...noArms } }, 1);
+        expect(Math.max(...heights), does).toBeLessThan(0);
+      }
+    },
+  );
+
+  it.each(named(TAILS))(
+    "%s, %s: as high in Reduce motion at any frame rate",
+    (id, way) => {
+      const at = (step: number) => {
+        const { rig } = fakeRig(id),
+          angle = WAYS[way],
+          pose = { hp: 100, speed: 0, angle, dash: false, jump: false };
+        for (let now = step; now <= 2000; now += step)
+          rig.render(pose, 0, 0, now, 1, true);
+        const { rotation, y } = (rig as any).images.get("tail");
+        return { rotation, y };
+      };
+      const [fast, slow] = [at(10), at(40)];
+      expect(slow.rotation).toBeCloseTo(fast.rotation, 4);
+      expect(slow.y).toBeCloseTo(fast.y, 2);
+    },
+  );
 
   it("Mystowl's, from behind, is never under the feet it hovers on", () => {
     const seen: Seen = { id: "mystowl", way: "up" };
