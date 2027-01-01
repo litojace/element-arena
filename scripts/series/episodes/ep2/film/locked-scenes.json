@@ -68,13 +68,12 @@
   },
   {
     "scene": 8,
-    "commit": "bfc2df08345ff924fdf6e54088f6006aac87c151",
+    "commit": "53f983adde1bb92f55daea50a6a5fb203c7bfbe5",
     "video": "scene-08.mp4",
     "frames": 463,
     "plan": "f1a9c57c70e2e1ef",
-    "sha256": "d99620e3e3fb2c0905db83fc6d406721dab43b84f189a07cd5b31d20632b7450",
-    "yes": "2026-12-30",
-    "opened": [44, 45, 46, 47]
+    "sha256": "8ab9ecf0991be4d9ee878fc3414b4a40dc4ccc795d5de9e032151341f5f52bf0",
+    "yes": "2027-01-01"
   },
   {
     "scene": 9,

@@ -52,7 +52,7 @@ it is filmed once more before it is shown.
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
 | 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
 | 7     | 40–43b | locked | 5     | 6      | 31 Dec |
-| 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
+| 8     | 44–47  | locked | 11    | 11     | 1 Jan  |
 | 9     | 48–52  | locked | 6.5   | 6      | 31 Dec |
 | 10    | 53–57  | locked | 6     | 8      | 31 Dec |
 | 11    | 58–62  | locked | 6     | 6      | 31 Dec |
@@ -74,7 +74,8 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
 2. Locked anew (the owner's yes, 31 December, 8:53 PM PT): 12, 11, 10, 9. The box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`).
-3. 8: 45, 46 and 47, shadows; 44 and 47, the legs' inner line.
+3. 8: 45, 46 and 47, shadows; 44 and 47, the legs' inner line. Locked anew on
+   1 January (the owner's yes, 12:42 AM PT), with the tail's new shadow (below).
 4. 5: 27, 30, 31 and Voltkit's lids in 29. 3: 15, 16, 20, and 17 for the legs.
    2: 14, and 13 for the legs. 1: 5, and 4 and 6 for the legs and the trembling
    lines. Looked at by the owner's measure below and left as approved: 10, 12,
@@ -133,6 +134,11 @@ anew for it. What is filmed anew gets one pass of `check-footing.mts` and
 scanned again. By this measure Cindrake stands in 13, 14, 16 and 20 where the
 approved take has it (its 12 cm further back were for a shadow's reach).
 
+**A tail has no shadow of its own** (owner, 31 December: a round dark spot under
+it is wrong; the shadow at the feet only spreads softly toward the tail; on the
+stills: "Bóng đuôi đúng ý rồi"). Since `53f983add`; scenes 8, 3, 5, 2 and 1 are
+filmed with it, those locked before keep what they have.
+
 The rules, and where the engine keeps them (paths under
 `scripts/series/episodes/ep2/`, but `continuity/` and `engine/`):
 
@@ -141,7 +147,7 @@ The rules, and where the engine keeps them (paths under
 | A shadow shows under and before every standing sole   | `kitchen/under-the-soles.ts`                                  |
 | Only what covers it, or the bench's edge, cuts it     | `kitchen/shadow-edges.ts`                                     |
 | A held box's shadow lies under the box, as it hops    | `cast/box-shadow.ts`, `continuity/shadow-pops.ts` (`up`)      |
-| A lifted tail's shadow pales, and never shrinks       | `cast/tail-lies.ts` (`grown`)                                 |
+| A tail has no shadow of its own, the feet's reaches   | `cast/shadow-reach.ts`, `cast/tail-shadow.ts`                 |
 | It goes over the edge and with height by steps        | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts`            |
 | A box's foot is on the marble from any camera         | `cast/box-on-marble.ts`, `plan/check-map.mts`                 |
 | All of that on every picture                          | `film/check-footing.mts`                                      |
@@ -156,7 +162,9 @@ Then the film is joined, with the new dread music, when the lead says so.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many
 pictures as its shots add up to; making, locking and joining refuse one that has
 not. (On 31 December a scene 1 without its last two shots got as far as the lead:
-the frames of one shot were saved in another JPEG packing.)
+the frames of one shot were saved in another JPEG packing. On 1 January a scene 1
+was joined from the old frames of 4, 5 and 6; making one now stops when a shot
+filmed again has no changed picture.)
 
 The files of scenes 1 to 6 were encoded once more on 30 December from the same
 frames, in the frames' own levels (scripts/series/video-levels.ts); before that
