@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "프리즘 산책로에 어서 와요! 셋뿐이에요? 자, 선글라스요. 꼭 껴요.",
   "story.ch5.opening.astrabun":
-    "Astrabun은 Snoozaku 밥을 챙기고 있어요. Mystowl은 온다고 해 놓고 잠들었고요.",
+    "Astrabun은 Snoozaku 밥을 챙기고 있어요. Mystowl은 온다더니 잠들었고요.",
   "story.ch5.opening.nobodysSlept":
     "Auralynx가 몇 주째 아무도 못 잔 곳부터 가랬지. 흠. 제대로 왔네.",
   "story.ch5.opening.sunglasses":

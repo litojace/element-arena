@@ -188,7 +188,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.whereItHides":
     "진짜 왜 왔는지 다 알아요. 그게 어디 숨었는지도 제가 봤거든요.",
   "story.ch6.terrace.snuffIt": "안 알려 줘요. 꺼 버릴 거잖아요.",
-  "story.ch6.terrace.makeYou": "그럼 말해 줄 때까지 대련해요!",
+  "story.ch6.terrace.makeYou": "그럼 말해\u00a0줄\u00a0때까지 대련해요!",
   "story.ch6.terrace.hideInTheSky":
     "잘난 척 아니죠. 저는 꼬리에 숨고, Lumiwick은 하늘에 숨어요.",
   "story.ch6.terrace.lateLaugh": "…하!",
