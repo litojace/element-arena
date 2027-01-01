@@ -23,13 +23,7 @@ import {
   settle,
 } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
-
-/** The raid shot's boss, the attack it is winding up, and how far in. */
-const RAID = {
-  boss: process.env.RAID_BOSS ?? "emberwing",
-  attack: process.env.RAID_ATTACK ?? "flame-ring",
-  ticks: Number(process.env.RAID_TICKS ?? 18),
-};
+import { RAID } from "./raid-choice";
 
 /**
  * The display sizes, landscape (the game is landscape only). App Store
@@ -348,7 +342,8 @@ export const SCENES: Scene[] = [
         const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "teams");
         a.serial = (w.__arena?.serial ?? 0) + 5000;
-        a.arenaId = "shifting-ruins";
+        // The App Store set picks its court (screenshots.spec.ts).
+        a.arenaId = w.__court ?? "shifting-ruins";
         a.add("me", "Blaze", pick("pyranda"));
         a.add("p2", "Moss", pick("pangrove"));
         a.add("p3", "Frost", pick("glacelle"));

@@ -17,8 +17,9 @@ import {
 import { petSvgById } from "../../apps/client/src/pets/pet-art";
 import type { Pose } from "../store-art/pose";
 import { INK, fig, px } from "../store-art/v7/kit";
-import { groupSpan, noGroundShadow, raised } from "../store-art/v8/perform";
+import { both, groupSpan, noGroundShadow } from "../store-art/v8/perform";
 import { castShadows, figureShadows, type Cast } from "../store-art/v8/shadows";
+import { inThisBody, staysHeld } from "./arms";
 import type { Ctx } from "./compose";
 import { ROAD_WIDTH, SIGHT, roadY } from "./road";
 
@@ -38,12 +39,11 @@ export const LIGHT: Cast = { lean: -0.42, length: 0.22, dark: 0.42 };
 export const SPOTLIT: Cast = { lean: 0, length: 0.12, dark: 0.5 };
 
 /**
- * Arm turns that keep the paw in sight: past about 100 degrees a raised
- * arm goes behind the head (measured on renders of Voltkit, Cindrake,
- * Halcyra and Pangrove). Raised arms ride onto the shoulder (perform.ts).
+ * An arm lifted out to its own side, in degrees from hanging down. How a
+ * champion's own arm, wing or fin gets there is arms.ts's job.
  */
 const up = (arm: "armL" | "armR", turn: number) =>
-  raised(arm, arm === "armL" ? turn : -turn);
+  arm === "armL" ? turn : -turn;
 
 /** The acts, as poses round the match rig's joints (front view unless named). */
 export const ACTS = {
@@ -74,17 +74,10 @@ export const ACTS = {
   },
   /** Head tipped, a paw out: "huh?" */
   shrug: { armL: up("armL", 60), armR: up("armR", 60), head: 12 },
-  /** Sat on the floor, legs folded in, paws on the knees. */
-  sit: {
-    legL: -80,
-    legR: 80,
-    body: { dy: 8 },
-    head: { dy: 8 },
-    armL: { dy: 8 },
-    armR: { dy: 8 },
-    tail: { dy: 8 },
-    wings: { dy: 8 },
-  },
+  /** Swaying on its feet: a paw out to our left, head tipped over the other way. */
+  sway: { armL: up("armL", 62), legL: 14, legR: 10, head: -13 },
+  /** Standing easy, paws where they rest, head tipped a little: nothing bothers it. */
+  chill: { legL: 6, legR: -6, head: -7 },
   /** A paw up high to our right, for a neighbour's (mirror the neighbour). */
   highFive: { armR: up("armR", 100), armL: up("armL", 25), head: 10 },
   /** Knees tucked, paws up: a jump for joy. */
@@ -122,8 +115,14 @@ export const ACTS = {
   },
   /** A paw to the brow: "reporting for duty". */
   salute: { armR: up("armR", 105), head: -4 },
-  /** Paws on the hips, head cocked: confident. */
-  hips: { armL: { r: -25, dx: 4 }, armR: { r: 25, dx: -4 }, head: 8 },
+  /** One paw up, the other held out, feet apart: "come on, then". */
+  dare: {
+    armL: up("armL", 62),
+    armR: up("armR", 105),
+    legL: 12,
+    legR: -12,
+    head: 8,
+  },
   /** A dance move: one paw up, the other out, a foot kicked up. */
   dance: {
     armR: up("armR", 100),
@@ -153,8 +152,8 @@ export const ACTS = {
   sneak: { armL: -60, armR: -40, legL: -20, legR: 25, head: 10 },
   /** In profile: walking, mid-step. */
   walk: { legL: -18, legR: 14, armL: 20, head: -6 },
-  /** A paw at the chin, head tipped: thinking it over. */
-  think: { armR: { r: -60, dx: -2, dy: 2 }, head: 12 },
+  /** A paw half out, head tipped: thinking it over. */
+  think: { armR: up("armR", 60), head: 12 },
   /**
    * A hop with one paw up, knees tucked, the other paw low and holding on
    * (to a prop, for a champion that carries one).
@@ -215,14 +214,14 @@ export function mirrored(pose: Pose): Pose {
       ? turn(v)
       : (v as never);
   MIRRORED.set(pose, out);
-  ACT_NAME.set(out, ACT_NAME.get(pose) ?? JSON.stringify(pose));
+  ACT_NAME.set(out, actName(pose));
   return out;
 }
 
 /**
- * The part a champion holds its prop in (`data-held` in its art: Tidefin's
- * fin-blade, Pyranda's chestnut and Astrabun's mallet in the right paw,
- * Duskveil's lantern on its tail), or none: the prop turns with that part.
+ * The part a champion holds its prop in (`data-held` in its art: Astrabun's
+ * mallet in the right paw, Pyranda's chestnut in both, Duskveil's lantern on
+ * its tail), or none: the prop turns with that part.
  */
 const HELD = new Map<string, string | null>();
 function heldPart(
@@ -490,7 +489,11 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const held = heldPart(id, o.dir ?? "down", o.look);
   const turnOf = (v: Pose[keyof Pose]) =>
     v === undefined ? 0 : typeof v === "number" ? v : (v.r ?? 0);
-  if (held && Math.abs(turnOf(o.pose?.[held as keyof Pose])) > PROP_SWING)
+  if (
+    held &&
+    staysHeld(id, held, o.dir ?? "down") &&
+    Math.abs(turnOf(o.pose?.[held as keyof Pose])) > PROP_SWING
+  )
     throw new Error(
       `app store shot ${c.index + 1}: ${id} holds its prop in ${held}, and "${actName(o.pose)}" turns it ${turnOf(o.pose?.[held as keyof Pose])} degrees: the prop would swing behind its head; use mirrored() with flip, or an act that keeps that paw low`,
     );
@@ -507,6 +510,7 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
     throw new Error(
       `app store shot ${c.index + 1}: ${id} stands leaning ${o.rot} degrees and would fall (at most ${STANDING_LEAN} on the floor)`,
     );
+  const body = inThisBody(id, o.pose ?? {}, o.dir ?? "down");
   const look = {
     x,
     y: ground - lift,
@@ -514,10 +518,11 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
     dir: o.dir ?? "down",
     flip: o.flip,
     mood: o.mood ?? "happy",
-    pose: o.pose ?? {},
+    pose: body.pose,
+    arms: body.arms,
     look: o.look,
     rot: o.rot,
-    tweak: noGroundShadow,
+    tweak: both(noGroundShadow, ...body.tweaks),
     edge: "none" as const,
     whole: true,
     shadow: false,

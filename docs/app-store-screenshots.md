@@ -13,7 +13,33 @@ again whenever the game changes:
 npx playwright test --config scripts/app-store/playwright.config.ts
 ```
 
-The files land in `app-store-screenshots/` (not committed):
+The files land in `app-store-screenshots/` (not committed).
+
+## The final take
+
+One command remakes everything App Store Connect gets, from the game as it is
+in the checkout: the ten screenshots for the iPhone and the iPad, the seams'
+check, the cast sheets, a contact sheet per device and the in-app purchase
+review picture at both sizes (`docs/coin-packs/iap-review/`).
+
+```bash
+PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome scripts/app-store/retake.sh
+```
+
+It takes about 6 minutes on 4 CPUs, stops when a shot fails, and keeps its logs
+in `app-store-screenshots/logs/`. `RAID_BOSS`, `TEAMS_COURT` and `SWAP` (below)
+go in front of it when the owner has picked another choice. Then look at every
+picture ("Checking the cast"); nothing is uploaded by the script.
+
+| Choice                                       | What it renders                                                                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RAID_BOSS=grumblecrag`                      | Shot 1 with Cragmuff in his coliseum, instead of Lumiwick (`raid-choice.ts`)                                                                       |
+| `TEAMS_COURT=shifting-ruins`                 | Shot 4 on the Toy Box instead of the Bamboo Dojo (any court's id)                                                                                  |
+| `SWAP=roulette:weekly`                       | Shot 10: the Spire's weekly challenge instead of Roulette (`proposals.ts`)                                                                         |
+| `SWAP=plaza:den`                             | Shot 7: a party in its den instead of the Plaza                                                                                                    |
+| `APP_STORE_OUT=app-store-screenshots/<name>` | Puts the pictures in that folder, so a choice sits beside the set. Only for the spec and the sheets, not `retake.sh`, whose logs stay with the set |
+
+## The files
 
 | Folder           | Display in App Store Connect                                    | Size (landscape) |
 | ---------------- | --------------------------------------------------------------- | ---------------- |
@@ -47,18 +73,18 @@ voice (docs/localization.md, "English (en)"); each background takes the
 colour the game already gives that mode or element (`--mode-*`, `--el-*`,
 read from the tokens, never retyped).
 
-| #   | Composition (around a real screen)                                                                                                                                                                                                | Headline                     | Colour          |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |
-| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad on its danger zone: Wombolder stamping, Tidefin pointing, Lumoth (a moth) flying up, Mystowl saluting                                                      | SQUAD UP. BOSS DOWN.         | `mode-raids`    |
-| 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen in three-quarter view, paw reaching, speed lines behind; Glacelle (ice) floats on the other side, guard up                                        | 1V1 ME, BESTIE               | `mode-duel`     |
-| 3   | A group photo of every champion in rows on the floor, each with an act and a mood of its own (`ROLL_CALL`: a stretch, a high five between neighbours, sitting, a kick, thinking, a bow, a dance, sneaking, jumps in the back row) | 18 FIGHTERS. 9 ELEMENTS.     | `el-psychic`    |
-| 4   | The blue duo fired up on its spot (Voltkit jumping in, waving); the red duo squares up, hands on hips, Mystowl flying over Pangrove to call them out                                                                              | BRING YOUR DUO               | `mode-teams`    |
-| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in off the floor, Pyranda charges along it, Shadopus flinches                                                                                        | EVERYONE VS. EVERYONE        | `mode-ffa`      |
-| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                                                                             | CLIMB 70 FLOORS              | `mode-spire`    |
-| 7   | The Plaza with chat bubbles, hearts and a star round it, Sunbara hopping up to wave: edge to edge on the iPhone, on a screen of its own on the iPad (its HUD runs down both sides, so no fade washes over it)                     | THE PLAZA IS THE VIBE        | `el-nature`     |
-| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: hands on hips, a salute, a jump, a dance                                                                                                                   | FITS FOR DAYS                | `el-fire`       |
-| 9   | Pets peeking round the screen; Tidefin strolls in with its Shellkin, a Sproutling (which flies) bobbing overhead                                                                                                                  | PETS THAT TAG ALONG          | `el-aura`       |
-| 10  | Roulette (NEW): the real PLAY screen with its Roulette card; a big "?" spins champions out, and Coilemur has landed, dizzy                                                                                                        | RANDOM FIGHTER. EVERY ROUND. | `mode-roulette` |
+| #   | Composition (around a real screen)                                                                                                                                                                                                      | Headline                     | Colour          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------- |
+| 1   | The wordmark; Lumiwick's raid painting fills half the frame; the squad on its danger zone: Wombolder stamping, Tidefin pointing, Lumoth (a moth) flying up, Mystowl saluting                                                            | SQUAD UP. BOSS DOWN.         | `mode-raids`    |
+| 2   | A diagonal VS split, a gold lightning seam: Cindrake (fire) leaps at the screen in three-quarter view, paw reaching, speed lines behind; Glacelle (ice) floats on the other side, guard up                                              | 1V1 ME, BESTIE               | `mode-duel`     |
+| 3   | A group photo of every champion in rows on the floor, each with an act and a mood of its own (`ROLL_CALL`: a stretch, a high five between neighbours, standing easy, a kick, thinking, a bow, a dance, sneaking, jumps in the back row) | 18 FIGHTERS. 9 ELEMENTS.     | `el-psychic`    |
+| 4   | The blue duo fired up on its spot (Voltkit jumping in, waving); the red duo squares up, Pangrove beckoning, Mystowl flying over Pangrove to call them out                                                                               | BRING YOUR DUO               | `mode-teams`    |
+| 5   | Four ways in to the closing ring round the screen: Coilemur and Sunbara jump in off the floor, Pyranda charges along it, Shadopus flinches                                                                                              | EVERYONE VS. EVERYONE        | `mode-ffa`      |
+| 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun bounding up it, a dizzy Mossloth at its foot pointing up                                                                                                                   | CLIMB 70 FLOORS              | `mode-spire`    |
+| 7   | The Plaza with chat bubbles, hearts and a star round it, Sunbara hopping up to wave: edge to edge on the iPhone, on a screen of its own on the iPad (its HUD runs down both sides, so no fade washes over it)                           | THE PLAZA IS THE VIBE        | `el-nature`     |
+| 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights: a paw out, a salute, a jump, a dance                                                                                                                             | FITS FOR DAYS                | `el-fire`       |
+| 9   | Pets peeking round the screen; Tidefin strolls in with its Shellkin, a Sproutling (which flies) bobbing overhead                                                                                                                        | PETS THAT TAG ALONG          | `el-aura`       |
+| 10  | Roulette (NEW): the real PLAY screen with its Roulette card; a big "?" spins champions out, and Coilemur has landed, dizzy                                                                                                              | RANDOM FIGHTER. EVERY ROUND. | `mode-roulette` |
 
 ## The road
 
@@ -180,7 +206,7 @@ that screen's card.
 
 Every number is checked against the code (18 `FIGHTER_IDS` in 9
 elements, 70 `SPIRE_FLOORS`, seven raid bosses, `RULES.roundsToWin` 3, a
-party of 4, 504 champion skins; checked 16 Dec): the champions, elements,
+party of 4; checked 1 Jan 2027. The 504 champion skins were counted 16 Dec): the champions, elements,
 Spire floors, raid bosses and pet names are read from the code by
 `compose.ts`; recheck the rest when the game changes (CLAUDE.md, "What
 goes out uses the latest information").
@@ -220,6 +246,16 @@ frames the same Plaza:
 One heart sits over the tree; the other hides the start of the road. The store build has no Beta mark, and the script hides
 `.beta-tag` in case a screen shows one.
 
+## Arms that act
+
+The 2.0 champions' arms hang from under the torso, so an act never turns the
+hanging arm up through the body. A raised arm is the game's own raised drawing
+(`store-art/bent-arms.ts`), at most 1.1 times its resting length; wings, fins
+and sleeves turn by the redesign's own joint. Which is which for each champion
+is worked out in `scripts/app-store/arms.ts`; an act only says how far up
+(`ACTS` in `figures.ts`). `tests/unit/app-store-arms.test.ts` holds every
+champion to it.
+
 ## How they are made
 
 `scripts/app-store/screenshots.spec.ts` runs the real client in the visual
@@ -248,16 +284,16 @@ touch, as in `tests/visual/ipad-app-screens.spec.ts`) at the iPad Pro 13"
 size, 1376 × 1032 points at 2x, with only the home bar's inset (an iPad
 has no notch). See [the iOS app, iPad](ios-app.md#ipad).
 
-To change a shot's words, colour or composition, edit `SHOTS` in `scripts/app-store/compose.ts`; to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop, Pets and Roulette scenes live there too; all but Roulette are shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
-`SCENES=duel,ffa` renders only those (by scene name); `RAID_BOSS` and `RAID_ATTACK` try
-another boss.
+To change a shot's words, colour or composition, edit `SUBJECTS` in `scripts/app-store/compose.ts` (`strip.ts` cuts the strip into pages); to change the screen, its scene in `scripts/app-store/scenes.ts` (the Spire, Shop, Pets and Roulette scenes live there too; all but Roulette are shared with the README). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
+`SCENES=duel,ffa` renders only those (by scene name); `RAID_BOSS` tries
+another boss that `raid-choice.ts` has a layout for.
 
 App Review Guideline 2.3.3 asks that screenshots "show the app in use";
 text overlays are allowed. Keep every shot a real screen of the game.
 
 The harness is a development build, which shows screens players do not
 have yet. The capture serves the story flag as the store build has it
-(`asStoreBuild` in `screenshots.spec.ts`) and throws if the word Story
+(`asStoreBuild` in `store-build.ts`) and throws if the word Story
 shows anywhere on the page.
 
 ## Checking the cast

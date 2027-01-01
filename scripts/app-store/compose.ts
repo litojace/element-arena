@@ -12,6 +12,7 @@
  */
 import { readFileSync } from "node:fs";
 import { CHARACTERS, FIGHTER_IDS } from "../../packages/shared/src/index";
+import { RAID } from "./raid-choice";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
 import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
@@ -22,7 +23,6 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { token } from "./tokens";
-import { FONT_FACES } from "./fonts";
 import {
   ACTS,
   SPOTLIT,
@@ -32,17 +32,14 @@ import {
   seamMedallion,
   seamRoom,
   speedLines,
-  finishShot,
   gameScreen,
   keepClear,
   label,
   mirrored,
-  startShot,
   type Actor,
   clearOfSeams,
 } from "./figures";
-import { road } from "./road";
-import { addSign, checkRoadEnds, clearSigns } from "./road-ends";
+import { addSign } from "./road-ends";
 
 export { token };
 
@@ -442,7 +439,7 @@ function backdrop(o: { left: number; right: number }, layers: string[]) {
  * diagonal stripes, halftone and the floor running straight across. The
  * gold road is a layer of its own over every backdrop (road.ts).
  */
-function panorama(c: Ctx, colors: string[]) {
+export function panorama(c: Ctx, colors: string[]) {
   const n = c.count;
   const W = c.width * n;
   const stops = colors
@@ -471,7 +468,7 @@ function panorama(c: Ctx, colors: string[]) {
  * one shows whole on both sides of its seam and joins the strip; figures,
  * stickers, bubbles and bursts keep clear of them (clearOfSeams).
  */
-function seamMedallions(c: Ctx) {
+export function seamMedallions(c: Ctx) {
   const n = c.count;
   const u = c.u;
   const seams = Array.from({ length: n - 1 }, (_, k) => {
@@ -642,7 +639,6 @@ const RAID_SQUAD: (Pick<
     pose: ACTS.stomp,
     rot: -4,
   },
-  // Tidefin's fin-blade is in its right paw: it points with the left.
   {
     id: "tidefin",
     x: 0.71,
@@ -689,19 +685,17 @@ const ROLL_CALL: Beat[] = [
   // Only the partner steps in: Cindrake stepping right would put its
   // flame over the face behind it.
   { pose: ACTS.highFive, mood: "happy", rot: 6 },
-  // Tidefin high-fives with its free paw: its fin-blade is in the other.
   { pose: mirrored(ACTS.highFive), mood: "normal", rot: -6, nudge: -0.2 },
-  { pose: ACTS.sit, mood: "happy" },
+  { pose: ACTS.sway, mood: "happy" },
   { dir: "left", flip: true, pose: ACTS.kick, mood: "focus", rot: 6 },
   { pose: ACTS.think, mood: "normal", rot: 3 },
   { pose: ACTS.bow, mood: "happy" },
   { pose: ACTS.point, mood: "happy", rot: 5 },
   { pose: ACTS.shrug, mood: "dizzy", rot: -5 },
-  // Pyranda dances with its free paw up: the chestnut stays in the other.
   { pose: mirrored(ACTS.dance), mood: "normal", rot: -6, flip: true },
   { pose: ACTS.guard, mood: "normal", rot: 3 },
   { dir: "left", flip: true, pose: ACTS.sneak, mood: "focus", rot: 4 },
-  { pose: ACTS.sit, mood: "normal", flip: true },
+  { pose: ACTS.chill, mood: "normal", flip: true },
   // Astrabun hops holding on to its mallet.
   { pose: ACTS.hop, mood: "focus", rot: 8, air: 8 },
   { pose: ACTS.stomp, mood: "happy", rot: 4 },
@@ -756,9 +750,9 @@ function plazaIphone(c: Ctx) {
     token2(c, "heart", { x: 0.355, y: 0.6, s: 7, rot: -12, fill: pink }),
     // The road to the Shop starts behind this one.
     token2(c, "heart", { x: 0.905, y: 0.47, s: 10, rot: 14, fill: pink }),
-    // Right of the PLAZA MAP board, on the grass in front of the bush and
+    // Between the PLAZA MAP board and the bush, in front of both and
     // under the lamp post, so neither a pole nor a bush holds it up.
-    plazaHello(c, { x: 0.59, y: 0.985, h: 24, air: 2 }),
+    plazaHello(c, { x: 0.566, y: 0.985, h: 22, air: 2 }),
     // Right of the medallion on the seam at the bottom-left corner.
     headline(c, {
       ...PLAZA_HEADLINE,
@@ -799,25 +793,26 @@ function plazaIpad(c: Ctx) {
   ].join("");
 }
 
-export const SHOTS: Shot[] = [
+/** The ten subjects, in upload order (strip.ts puts them together). */
+export const SUBJECTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
     // ring's danger zone, four tiny players facing it from behind.
     scene: "raid",
     color: "mode-raids",
     compose: (c) => {
+      const spots = c.ipad ? RAID.ipad : RAID.iphone;
       const w = c.ipad ? 0.48 : 0.44;
       const sy = c.ipad ? 0.47 : 0.52;
       return [
         backdrop({ left: 0, right: 0.05 }, [
-          `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%)">`,
+          `<img src="${splash(RAID.boss)}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:${spots.crop};-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%)">`,
           floor(c, { soft: true }),
         ]),
         // The danger zone on the arena floor, under the boss.
         `<div style="position:absolute;left:${px((c.ipad ? 0.61 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
         sticker(c, "Danger zone", {
-          x: c.ipad ? 0.71 : 0.77,
-          y: c.ipad ? 0.69 : 0.63,
+          ...spots.danger,
           rot: -4,
           size: 3.6,
           kind: "gold",
@@ -843,8 +838,7 @@ export const SHOTS: Shot[] = [
           size: c.ipad ? 8 : 9.5,
         }),
         sticker(c, `${RAID_BOSS_ORDER.length} giant bosses`, {
-          x: c.ipad ? 0.83 : 0.52,
-          y: c.ipad ? 0.53 : 0.42,
+          ...spots.count,
           rot: 7,
           kind: "paper",
         }),
@@ -1064,7 +1058,7 @@ export const SHOTS: Shot[] = [
           y: 0.93,
           h: pangroveH,
           mood: "focus",
-          pose: ACTS.hips,
+          pose: ACTS.dare,
           rot: -3,
           z: 6,
         }),
@@ -1164,7 +1158,6 @@ export const SHOTS: Shot[] = [
           y: 0.985,
           h: below,
           mood: "normal",
-          // Its chestnut is in its right paw: it reaches with the left.
           pose: mirrored(ACTS.charge),
           flip: true,
           rot: 14,
@@ -1299,7 +1292,7 @@ export const SHOTS: Shot[] = [
           skin: "pyranda-chestnut-grove",
           label: "Rare",
           rarity: "r-rare",
-          act: { mood: "happy", pose: ACTS.hips, rot: -5 },
+          act: { mood: "happy", pose: ACTS.dare, rot: -5 },
         },
         {
           skin: "pyranda-afterburner",
@@ -1361,7 +1354,8 @@ export const SHOTS: Shot[] = [
         headline(c, {
           text: "Fits for days",
           kicker: "Hundreds of skins",
-          x: 0.04,
+          // Right of the medallion on the seam at the top-left corner.
+          x: c.ipad ? 0.135 : 0.085,
           y: 0.05,
           size: c.ipad ? 8.5 : 10.5,
           rot: -2,
@@ -1413,7 +1407,7 @@ export const SHOTS: Shot[] = [
         // after it (neither flies), and a Sproutling, which does, bobbing
         // overhead.
         actor(c, "tidefin", {
-          x: c.ipad ? 0.88 : 0.87,
+          x: c.ipad ? 0.835 : 0.845,
           y: 0.975,
           h: c.ipad ? 24 : 34,
           dir: "left",
@@ -1423,7 +1417,7 @@ export const SHOTS: Shot[] = [
           z: 6,
         }),
         petActor(c, "pet-shellkin-classic", {
-          x: c.ipad ? 0.945 : 0.94,
+          x: c.ipad ? 0.94 : 0.95,
           y: 0.985,
           h: c.ipad ? 14 : 18,
           z: 6,
@@ -1567,23 +1561,7 @@ const ROULETTE_SPIN: (Pick<
     y: 0.985,
     h: 28,
     mood: "dizzy",
-    pose: ACTS.sit,
+    pose: ACTS.sway,
     rot: -6,
   },
 ];
-
-/** One upload: the panorama slice, the shot's own composition, and over its backdrop the road and the seams' medallions. */
-export function page(c: Ctx) {
-  startShot(c);
-  clearSigns();
-  const colors = SHOTS.map((s) => s.color);
-  const shot = SHOTS[c.index].compose(c);
-  finishShot(c);
-  checkRoadEnds(c);
-  return `<!doctype html><meta charset="utf-8"><style>
-    ${FONT_FACES}
-    html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
-    body { position: relative; }
-    img { display: block; }
-  </style>${panorama(c, colors)}${shot}${road(c)}${seamMedallions(c)}`;
-}

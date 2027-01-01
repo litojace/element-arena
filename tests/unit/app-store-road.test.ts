@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SHOTS, page, type Ctx } from "../../scripts/app-store/compose";
+import type { Ctx } from "../../scripts/app-store/compose";
+import { SHOTS, page } from "../../scripts/app-store/strip";
 import { hiddenEnds, roadRuns, roadY } from "../../scripts/app-store/road";
 import {
   addSign,

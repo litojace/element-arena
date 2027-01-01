@@ -12,11 +12,11 @@
  */
 import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
-import { SHOTS, page } from "./compose";
+import { SHOTS, page } from "./strip";
 import { CAST_LOG } from "./figures";
+import { OUT } from "./out";
 import { DEVICES } from "./scenes";
 
-const OUT = "app-store-screenshots";
 /** Each crop's height on the sheet, px; enlarged up to this scale, never down past 1. */
 const TILE = 420;
 const MAX_SCALE = 4;

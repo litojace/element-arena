@@ -5,14 +5,15 @@
  */
 import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
-import { SHOTS } from "./compose";
+import { SHOTS } from "./strip";
 import { seamMedallion } from "./figures";
+import { OUT } from "./out";
 import { roadTone } from "./road";
 import { DEVICES } from "./scenes";
 import { seamProblems, type Picture } from "./seam-check";
 import { token } from "./tokens";
 
-const DIR = process.env.SEAMS_IN ?? "app-store-screenshots";
+const DIR = process.env.SEAMS_IN ?? OUT;
 const only = process.env.DEVICES?.split(",");
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [

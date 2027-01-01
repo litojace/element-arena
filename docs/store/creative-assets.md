@@ -36,6 +36,12 @@ with 2.0. The scene stays exactly as it is. Before 2.0 ships, both are drawn
 once more from the final champions and compared with the approved files; if
 anything visible differs, they go back to the owner, old beside new.
 
+**Compared on 1 Jan 2027** (not replaced): the five champions' own bodies look
+the same, but the outfits' and pets' 2.0 drawings came after v9. Both
+Quillpups (the rocker has a red mohawk and a guitar, the DJ another face),
+Mystowl's graduate cap and jacket, and the crowd's hats and bows differ, so the
+final take goes back to the owner.
+
 | File                                                               | Where it goes        |
 | ------------------------------------------------------------------ | -------------------- |
 | [header-3840x1646-v9.png](creative-assets/header-3840x1646-v9.png) | Header (21:9)        |
