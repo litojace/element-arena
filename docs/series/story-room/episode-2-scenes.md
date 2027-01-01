@@ -918,3 +918,9 @@ What held in the first look:
 - **The throw, every picture 8.50–9.07, beside the approved take. Must: 8.67–8.77 take the approved lean of the flame again.** Approved: up, slanting, nearly flat, flat, then down behind the nut at 8.80: the flame lags, as fire does. New: flat at 8.70 already, and at 8.73 and 8.77 it points down at the floor past the feet while the nut is still low in the hand: a quarter turn in two pictures. Nobody asked for it (question 9), and we had passed it in `5d566365d` without naming it. 8.80 is the same in both, so the approved lean joins on.
 - **Keep from the new take:** the arm seen through the flame (approved, the hand has no arm at 8.70), and the flame that stays big in the flight from 8.83.
 - `one_picture.py`: 8.667 is this flame; 12.467 and 12.500 are the same as in the approved take. Sound not listened to.
+
+## Scene 6, the approved throw back (Dec 31, PT; `a792e9775`): yes for the picture
+
+- **Against the last take** only 6.97–7.00 and 8.63–9.17 differ. Every picture of 8.57–9.03 and 6.97–7.03 seen beside the approved take: the throw, the flame and its lean are the approved ones again; the far foot stays mended and still, the shadow under both feet.
+- **By the LEAD's word** the arm seen through the flame and the flame that stays big in the flight went back too: the owner approved the throw as it is and asked for neither. So at 8.83 the flame is small for one picture again. Known, accepted, not to be raised again.
+- `one_picture.py`: only 12.467 and 12.500, the same as in the approved take. Sound not listened to.
