@@ -39,7 +39,7 @@ Every picture with champions round the device (all ten) also waits for the champ
 | 9   | The Mythicals of Astrabun, Pangrove, Mystowl and Halcyra; Astrabun's is on the screen too       |
 | 10  | Mossloth (Sky Pirates), Glacelle (Alma Mexicana) and the four pets                              |
 
-Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (the front two stand further out, clear of the menu's words and of EQUIP). At the retake, look at every glow in all twenty pictures at 3x.
+Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (the front two stand further out, clear of the menu's words and of EQUIP). At the retake, look at every champion and every glow in all twenty pictures at 3x, and see that nobody covers a button or a word that matters: on the iPad, picture 10's front pets get smaller or move outward, clear of PUT AWAY and of the words under the pet's name.
 
 ## Promotional text (159 / 170 bytes)
 
