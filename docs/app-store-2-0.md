@@ -1,16 +1,16 @@
 # App Store Connect: version 2.0
 
-Approved by the owner on 1 Jan 2027 (PT, "Duyệt chữ 2.0"). A change to these words needs the owner's yes again. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
+**DRAFT, 1 Jan 2027 (PT): waits for the owner's yes.** The owner approved these words without the story that day ("Duyệt chữ 2.0"), then decided the story opens with 2.0 ("truyện cùng 2.0 dĩ nhiên rồi"), so its lines were added. The steps: [coin-packs-owner-steps.md](coin-packs-owner-steps.md), [coin-packs-launch-day.md](coin-packs-launch-day.md) (its step 1 is out of date: the two legal pages are live since 31 Dec and need the coin packs added). Everything not named here stays as in [app-store-listing.md](app-store-listing.md).
 
-Read again on the commit that goes to Apple, above all: the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraph (what the build really holds), the path to each screen.
+Read again on the commit that goes to Apple, above all: the line on courts, raid arenas and the Plaza (true only once all are in 2.0), the story-mode paragraphs (the build must hold the story's content, `STORY_MODE_ON` true, and the server's `STORY_ENABLED` on before the review), the path to each screen.
 
-## Promotional text (160 / 170 bytes)
+## Promotional text (159 / 170 bytes)
 
 ```text
-2.0 is here! Every fighter, pet and raid boss is redrawn from ears to tail. Grab your bestie, climb the new Spire and go bonk a crab king in his own sandcastle.
+2.0 is here, and it brings a story! One note in the world's song came out wrong. Find out why, with every fighter, pet and raid boss redrawn from ears to tail.
 ```
 
-## Description (2,497 / 4,000 bytes)
+## Description (2,797 / 4,000 bytes)
 
 ```text
 Cute fighters. Real-time chaos. Your squad.
@@ -36,6 +36,12 @@ RAID BOSSES AND THE SPIRE
 - The first four floors are open to everyone, and every climb gets one second try
 - A new weekly challenge every Monday: five floors, one silly rule
 
+STORY MODE: THE EIGHTH NOTE
+- This whole world hums one song. Then one note came out wrong
+- Read comics that rustle, rumble and giggle, then fight your way down the trail
+- Seven chapters and a finale, opening one after another
+- Win stars, chests and prizes the Shop never sells. Opens at level 7
+
 HANG OUT
 - The Plaza: bounce pads, a ball field, a dash track, a fishing pond, a photo spot, emotes, gift boxes and daily quests
 - Friends, parties of four, chat, and watching a friend's match live
@@ -60,10 +66,15 @@ Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Ko
 Questions or feedback: tussletails.com/support
 ```
 
-## What's New (1,634 / 4,000 bytes)
+## What's New (1,931 / 4,000 bytes)
 
 ```text
 The big one. TussleTails got a glow-up from ears to tail!
+
+Story mode is here: The Eighth Note
+- This whole world hums one song. Then one note came out wrong. Go find out why.
+- Comics that rustle, rumble and giggle, with fights in between. Chapter 1 is open now, and more follow.
+- Win stars, chests and prizes the Shop never sells. It opens at level 7.
 
 New look:
 - All 18 fighters are redrawn, and their outfits are cut again to fit. They walk like they have somewhere to be, too.
@@ -92,10 +103,10 @@ Good to know:
 See you on the court!
 ```
 
-## Notes for the reviewer (2,711 / 4,000 bytes)
+## Notes for the reviewer (2,879 / 4,000 bytes)
 
 ```text
-What changed in 2.0: new artwork for the fighters, raid bosses, pets, courts and Lobby dens; a reworked Spire (co-op tower) with a weekly challenge; new music; five coin packs; and a Terms of Use panel. Chat and moderation work as in 1.2, and the app collects the same types of data.
+What changed in 2.0: a story mode; new artwork for the fighters, raid bosses, pets, courts and Lobby dens; a reworked Spire (co-op tower) with a weekly challenge; new music; five coin packs; and a Terms of Use panel. Chat and moderation work as in 1.2, and the app collects the same types of data.
 
 On first sign-in a panel asks the player to accept the Terms: tap Agree. Delete account is on that panel too.
 
@@ -108,6 +119,8 @@ How to try it:
 4. Move with the left joystick; aim and cast with the skill buttons on the right.
 Raids and the Spire (on the PLAY screen) can be played alone.
 
+STORY MODE (new): tap the story's card in the Lobby or on the PLAY screen. It opens at level 7; the demo account is past that. It is a series of comics with fights against computer opponents in between, and it sells nothing. Chapters open one after another: our server sets the day, and a chapter that isn't open yet shows on the map as coming. Every chapter's pictures, words and sounds are already in this version.
+
 IN-APP PURCHASES (log in with the demo account, then Lobby > Shop)
 1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 14,000 and 40,000 in-game coins. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. In the sandbox an account is credited for up to 10 packs a day.
 2. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), unchanged since 1.1. Shop > Today, with "Restore purchases".
@@ -116,8 +129,6 @@ Coins buy skins and other looks, pets and Lobby dens. They never expire and can'
 Accounts: guests play without personal data. Account deletion: Settings > Player card > Delete account. It removes the account and its data at once.
 
 Safety: chat is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Messages and player pictures can be reported; players can block and mute. Reports reach the developer, who acts on them.
-
-The app contains unfinished code for a future story mode, with the names, descriptions and artwork of its planned rewards. Its scenes, sounds and dialogue are not in the app. It is switched off: players cannot open it, and turning it on would take a new version.
 
 No ads, no loot boxes, no tracking. The game needs an internet connection.
 ```
