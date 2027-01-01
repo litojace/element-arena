@@ -7,4 +7,5 @@ import "./fake-api";
 import "./plaza-sim";
 import "./rooms";
 import "./redesign";
+import "./pet-redesign";
 import "../../../apps/client/src/main";
