@@ -19,6 +19,8 @@ export interface Fire {
   mirrored?: true;
   /** How far into its loop it starts, 0 to 1. */
   from?: number;
+  /** How fast it burns; 1, the usual, is 12 drawings a second. */
+  pace?: number;
 }
 
 export const fires = (burns: readonly Fire[]): ScenePiece => ({

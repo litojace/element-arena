@@ -27,7 +27,7 @@ describe("fires", () => {
     expect(FIRE.drawings % 2).toBe(0);
   });
 
-  it("burn on the Sky Terrace, one in each lit brazier, none in step", () => {
+  it("burn on the Sky Terrace, one in each lit brazier, each at its own pace", () => {
     expect(BURNING.map(({ id }) => id)).toEqual(["sky-terrace-alight"]);
     const [{ place, burns }] = BURNING;
     const braziers = place.floor!.things!.filter(({ what }) =>
@@ -40,5 +40,9 @@ describe("fires", () => {
         what,
       ).toHaveLength(1);
     expect(new Set(burns.map(({ from = 0 }) => from)).size).toBe(burns.length);
+    const paces = burns.map(({ pace = 1 }) => pace);
+    expect(new Set(paces).size).toBe(burns.length);
+    // (About 12 drawings a second, and a fire, not a flicker.)
+    for (const pace of paces) expect(Math.abs(pace - 1)).toBeLessThan(0.2);
   });
 });

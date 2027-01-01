@@ -318,8 +318,9 @@ fire in a place. A window one drawing wide steps along it
 (`themes/poster/story-fire.css`): only the compositor moves it.
 
 - A place says where each burns: `fires([{ x, y, tall }])`, `y` the row of its
-  coals. Give two fires another `from` (where in the loop it starts), and turn
-  one round with `mirrored`, so that they never burn in step.
+  coals. Give two fires another `from` (where in the loop it starts) and
+  another `pace`, and turn one round with `mirrored`, so that they never burn
+  in step.
 - It goes last, before the picture of its light: nothing there is brighter.
 - Every rhythm in it fits the loop a whole number of times. Change one, and
   keep it a whole number, or the fire jumps once a loop.

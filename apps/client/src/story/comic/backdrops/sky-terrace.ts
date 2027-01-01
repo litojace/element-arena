@@ -25,8 +25,8 @@ const TERRACE: Floor = {
 /** Its three great fires, each in its bowl, no two in step. */
 const BRAZIERS = fires([
   { x: 1188, y: 592, tall: 370 },
-  { x: 1800, y: 566, tall: 262, from: 0.38 },
-  { x: 2411, y: 592, tall: 370, mirrored: true, from: 0.69 },
+  { x: 1800, y: 566, tall: 262, from: 0.38, pace: 1.14 },
+  { x: 2411, y: 592, tall: 370, mirrored: true, from: 0.69, pace: 0.91 },
 ]);
 
 /** The flags before the low wall, seen close. */

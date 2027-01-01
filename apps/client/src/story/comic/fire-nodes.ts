@@ -10,19 +10,20 @@ import { el } from "./panel-nodes";
 import { percent, sceneBox } from "./scene-box";
 import { FRAME } from "./scenery/vale-frame";
 
-/** How long the loop takes, ms: 12 drawings a second. */
+/** How long the loop takes at the usual pace, ms: 12 drawings a second. */
 const LOOP_MS = (1000 * FIRE.drawings) / 12;
 
 function flame(fire: Fire, picture: HTMLImageElement) {
   const size = fire.tall / FIRE.tall;
   const from = fire.from ?? 0;
+  const ms = LOOP_MS / (fire.pace ?? 1);
   const node = el("div", `sc-fire${fire.mirrored ? " is-mirrored" : ""}`, {
     left: percent(fire.x, FRAME.w),
     top: percent(fire.y - FIRE.root * size, FRAME.h),
     height: percent(FIRE.h * size, FRAME.h),
     "aspect-ratio": `${FIRE.w} / ${FIRE.h}`,
-    "--fire-ms": `${LOOP_MS.toFixed(0)}ms`,
-    "--fire-from": `${(-from * LOOP_MS).toFixed(0)}ms`,
+    "--fire-ms": `${ms.toFixed(0)}ms`,
+    "--fire-from": `${(-from * ms).toFixed(0)}ms`,
     // (Low graphics plays every second drawing, in the same time.)
     "--drawings": `${lowGraphics() ? FIRE.drawings / 2 : FIRE.drawings}`,
     "--still": percent(
