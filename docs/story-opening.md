@@ -155,9 +155,10 @@ and soft shades (47 small pictures, 0.9 MB of files) are not in the counts.
 
 So the risk is not the size but reading many comics in a row on an iPhone,
 since a closed comic's pictures stay until the browser wants the room.
-Chromium gives them back; Safari is unmeasured (C1). If C1 fails, the change
-that lets them go is ready on `claude/story-comic-lets-go` (ec030760f).
-Android's numbers come from the comic buttons session (C2).
+Chromium gives them back; Safari is unmeasured (C1). A change that lets them go
+was in 2.0 and was taken out again (1f67293844): in Chromium it measured
+worse. Its session keeps it ready and brings it back only if a real phone
+shows that memory is the trouble.
 
 ## The order of the day
 
