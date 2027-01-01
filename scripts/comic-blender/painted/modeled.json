@@ -1,0 +1,55 @@
+{
+  "dojo": {
+    "inputs": "bc4432353ba69b55f282b74f963e9d6e8fdc7e2c905fe7162deb8487b000199b",
+    "scripts": [
+      "scripts/comic-blender/dojo/__init__.py",
+      "scripts/comic-blender/dojo/air.py",
+      "scripts/comic-blender/dojo/bamboo.py",
+      "scripts/comic-blender/dojo/deck.py",
+      "scripts/comic-blender/dojo/far.py",
+      "scripts/comic-blender/dojo/floor.py",
+      "scripts/comic-blender/dojo/pictures.py",
+      "scripts/comic-blender/dojo/planting.py",
+      "scripts/comic-blender/dojo/screen.py",
+      "scripts/comic-blender/dojo/views.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/views.py"
+    ],
+    "pictures": [
+      "dojo",
+      "dojo-far"
+    ]
+  },
+  "mirror_garden": {
+    "inputs": "1fdbca65e1ded88097e6952dd879bb199867e5a65241eb890cfabcb28ecb6b07",
+    "scripts": [
+      "scripts/comic-blender/mirror_garden/__init__.py",
+      "scripts/comic-blender/mirror_garden/above.py",
+      "scripts/comic-blender/mirror_garden/air.py",
+      "scripts/comic-blender/mirror_garden/bank.py",
+      "scripts/comic-blender/mirror_garden/far.py",
+      "scripts/comic-blender/mirror_garden/gate.py",
+      "scripts/comic-blender/mirror_garden/ground.py",
+      "scripts/comic-blender/mirror_garden/hedges.py",
+      "scripts/comic-blender/mirror_garden/lantern.py",
+      "scripts/comic-blender/mirror_garden/lilies.py",
+      "scripts/comic-blender/mirror_garden/mirrors.py",
+      "scripts/comic-blender/mirror_garden/pads.py",
+      "scripts/comic-blender/mirror_garden/pictures.py",
+      "scripts/comic-blender/mirror_garden/pool.py",
+      "scripts/comic-blender/mirror_garden/views.py",
+      "scripts/comic-blender/mirror_garden/walk.py"
+    ],
+    "pictures": [
+      "mirror-garden",
+      "mirror-garden-bank",
+      "mirror-garden-far",
+      "mirror-garden-far-soft",
+      "mirror-garden-gate",
+      "mirror-garden-lantern",
+      "mirror-garden-lilies",
+      "mirror-garden-pond",
+      "mirror-garden-soft"
+    ]
+  }
+}

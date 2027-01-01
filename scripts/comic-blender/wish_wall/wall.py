@@ -4,13 +4,11 @@ import random
 
 import trailkit  # noqa: F401
 import kit
-import land_sheet
 import numpy as np
-import world_noise as wn
+import peaks_ash
 from hearth_town import festival, wax
 from kinds import THING
 from kit import Shape, hue
-from noise import mix, rgb, smooth
 from peaks import palette as P
 from peaks.props import obsidian
 from peaks.steps import basalt, caps
@@ -47,15 +45,7 @@ def rock():
 
 def path():
     """Packed ash, paler where feet go."""
-    y, u = np.geomspace(3.9, AWAY + 2.2, 700), np.linspace(-1, 1, 1400)
-    x, y = (u[None] * y[:, None] * 0.68).astype(np.float32), (y[:, None] * np.ones_like(u)[None]).astype(np.float32)
-    n = lambda size, s, o=4: wn.at(x, y, size, 821 + s, o)
-    broad, mid, fine = n(1.9, 0), n(0.45, 1), n(0.09, 2)
-    trod = np.exp(-(((y - 6.7) / 1.3) ** 2)) * (0.5 + 0.5 * broad)
-    z = (broad - 0.5) * 0.05 + (mid - 0.5) * 0.030 * (1 - 0.6 * trod) + (fine - 0.5) * 0.010
-    colour = mix(rgb(P.ASH_DARK), rgb(P.ASH), smooth(0.30, 0.62, mid * 0.6 + broad * 0.4))
-    colour = mix(colour, rgb(P.ASH_LIT), np.clip(trod * 0.75, 0, 1)) * (0.92 + 0.16 * fine)[..., None]
-    land_sheet.stand("ash-path", x, y, z, colour)
+    peaks_ash.ground("ash-path", 3.9, AWAY + 2.2, lambda x, y, broad: np.exp(-(((y - 6.7) / 1.3) ** 2)) * (0.5 + 0.5 * broad), 821)
 
 
 def edge_row(unit):

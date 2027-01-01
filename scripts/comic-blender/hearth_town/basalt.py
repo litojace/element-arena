@@ -62,20 +62,23 @@ def wax_fall(s, x, y, foot, top, half, out, seed):
     s.ball((x, y - out - 0.05, foot), half * 1.2, (1.05, 0.55, 0.10), 3)
 
 
-def lantern_terrace(x, y, foot, wide, cliff, seed=160):
+def lantern_terrace(x, y, foot, wide, cliff, seed=160, stair=0.16, tread=0.012):
     """The Sky Terrace from below: a sheer cliff of columns with steps up its
-    face, a parapet, cold braziers along it."""
+    face, a parapet, cold braziers along it. `stair`: half how wide those are;
+    `tread`: how far each comes out."""
     from peaks.props import brazier
     half = wide / 2
     broken = lambda px: 1 - 0.55 * float(smooth(half * 0.93, half * 1.08, abs(px - x)))
     columns("terrace-cliff", lambda px, py: cliff * broken(px) if abs(px - x) < half * 1.08 else None, (x - half * 1.1, x + half * 1.1, y, y + 1.4), basalt(), basalt(), 0.10, seed, foot=foot)
     s = Shape("terrace-above", 2)
-    flight(s, x, y - 0.16, foot, cliff + 0.02, 0.16, 26, 0.012)
+    flight(s, x, y - 0.16, foot, cliff + 0.02, stair, 26, tread)
     for side in (-1, 1):
-        a, b = sorted((x + side * 0.22, x + side * half * 1.0))
+        a, b = sorted((x + side * (stair + 0.06), x + side * half * 1.0))
         s.use(stuff.wall_stones()[1]).box(((a + b) / 2, y + 0.10, cliff + 0.10), (b - a, 0.16, 0.24), 0.016)
         s.use(stuff.dressed()[0]).box(((a + b) / 2, y + 0.08, cliff + 0.235), (b - a + 0.05, 0.26, 0.05), 0.012)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     cold = brazier(False, 9)
     for u in (-0.96, -0.52, -0.15, 0.15, 0.52, 0.96):
+        if abs(u) * half < stair:
+            continue
         kit.stand(cold, (x + u * half, y + 0.05, cliff + 0.20), 0.44, 0, THING)
