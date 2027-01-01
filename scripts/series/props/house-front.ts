@@ -20,7 +20,7 @@ import {
 import { VALE } from "../../../apps/client/src/story/comic/scenery/paint/palette";
 import { paintProp, put } from "../engine/paint";
 import { bump } from "../engine/time";
-import { DOOR_SIZE, paintDoor } from "./door-art";
+import { DOOR_SIZE, paintDoorFromRoad } from "./door-art";
 import { paintTuft } from "./tuft";
 
 /** The door's left side and its foot. */
@@ -357,7 +357,7 @@ export function drawDrips(c: CanvasRenderingContext2D, t: number) {
 
 export async function paintHouseFront() {
   const [door, behind, before, pane] = await Promise.all([
-    paintDoor(),
+    paintDoorFromRoad(),
     paintProp("porch, behind", thinInk(porchBehind()), 1.6),
     paintProp("porch, before", thinInk(porchBefore()), 1.6),
     paintProp("round window", thinInk(windowArt()), 1.6),
@@ -369,7 +369,7 @@ export async function paintHouseFront() {
     put(c, behind);
     c.save();
     c.translate(DOOR.x, DOOR.foot - DOOR_SIZE.high);
-    put(c, door.outer);
+    put(c, door);
     c.restore();
     // The porch's roof keeps the light off the door's head.
     const { x, foot } = DOOR,

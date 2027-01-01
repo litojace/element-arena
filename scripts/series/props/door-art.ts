@@ -59,8 +59,9 @@ function strap(down: number, from: number) {
 <path d="M${from + 2} ${down + 2.6}H${wide}" stroke="#fff" stroke-opacity=".26" stroke-width="1.8"/>
 <path d="M${from} ${foot + 2.4}H${wide}" ${K} stroke-opacity=".22" stroke-width="4"/>${rivets(from + 14, wide - 8, down + h / 2)}`;
 }
-function plate() {
-  const { along: x, down: y } = KNOB_ON;
+/** The knob's plate, its middle `x` from the drawing's left side. */
+function plate(x: number = KNOB_ON.along) {
+  const y = KNOB_ON.down;
   return `<rect x="${x - 12}" y="${y - 15}" width="26" height="36" rx="8" fill="#1b0f08" opacity=".3"/><rect x="${x - 13}" y="${y - 18}" width="26" height="36" rx="8" fill="#8a6a35" ${K} stroke-width="3"/><path d="M${x - 9} ${y - 11}V${y + 10}" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`;
 }
 /** What the latch's pin goes through. */
@@ -93,6 +94,24 @@ const keeperPlate = `<rect x="${-KEEPER.wide / 2 + 1.5}" y="-15" width="${KEEPER
 const keeperLip = `<path d="M${-KEEPER.wide / 2 - 1} ${LATCH.half + 5.4}V-.4Q${-KEEPER.wide / 2 - 1} -2.6 ${-KEEPER.wide / 2 + 1.4} -2.6H${KEEPER.wide / 2 - 1.4}Q${KEEPER.wide / 2 + 1} -2.6 ${KEEPER.wide / 2 + 1} -.4V${LATCH.half + 5.4}Z" fill="#c1964a" ${K} stroke-width="2.4" stroke-linejoin="round"/><path d="M${-KEEPER.wide / 2 + 1.6} .2V${LATCH.half + 3}" stroke="#fff3cf" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round"/>`;
 /** The grip from in front, about its own middle. */
 const grip = `<path d="M-15 0C-15 -8.4 -7 -8.6 0 -8.6S15 -8.4 15 0S7 8.6 0 8.6S-15 8.4 -15 0Z" fill="#e0b45c" ${K} stroke-width="3"/><path d="M-11 -2.6C-9 -6 -3 -6 3 -5.8" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/><path d="M-11 3.6C-6 6.6 6 6.6 11 3.4" fill="none" ${K} stroke-width="1.8" stroke-opacity=".4" stroke-linecap="round"/>`;
+
+/** The knob on its plate by daylight, from the road: the eye is to the right
+ *  and over it, so the grip stands out to the left and down; the sun is on the
+ *  left, so its shade falls to the right and down. */
+function knobByDay(x: number) {
+  const y = KNOB_ON.down,
+    out = { x: x - 3, y: y + 3 };
+  const neck = `M${x} ${y}L${out.x} ${out.y}`;
+  return `${plate(x)}<ellipse cx="${x + 5}" cy="${y + 10}" rx="15" ry="7.5" fill="#1b0f08" opacity=".34"/>
+<circle cx="${x}" cy="${y}" r="9.6" fill="#a87d38" ${K} stroke-width="2.2"/><path d="${neck}" ${K} stroke-width="13" stroke-linecap="round"/><path d="${neck}" stroke="#8a672f" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(${out.x} ${out.y})">${grip}</g>`;
+}
+/** The shut door from the road. From there its hinges are on the right, so
+ *  the knob is as far from the left side as it is from the free edge within. */
+export const KNOB_FROM_ROAD = wide - KNOB_ON.along;
+export const fromRoad = `${boards(3)}${STRAPS.down.map((d) => strap(d, 150)).join("")}${knobByDay(KNOB_FROM_ROAD)}`;
+export const paintDoorFromRoad = () =>
+  paintProp("door from the road", thinInk(fromRoad), 5);
 
 export async function paintDoor() {
   const [inner, outer, side, knob, latch, keeper, lip] = await Promise.all([
