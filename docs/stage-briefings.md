@@ -9,17 +9,18 @@ ready_. A PvP match has the Reveal instead
 
 Everything is in `apps/client/src/briefing/`:
 
-| File              | Its job                                                        |
-| ----------------- | -------------------------------------------------------------- |
-| `cast.ts`         | Who stands on each side, from the snapshot                     |
-| `words.ts`        | What the page says: title, goal, waves, notes, stars, reward   |
-| `page.ts`         | The markup, and the _How to play_ guide over it                |
-| `stage-places.ts` | Each story stage's painted place                               |
-| `place.ts`        | The place of any room, and where its open floor is             |
-| `line-up.ts`      | Rows of feet on that floor, smaller as they stand further back |
-| `panels.ts`       | The cast laid out as one comic panel                           |
-| `scene.ts`        | Draws the place, then the cast, with the comic's own kit       |
-| `show.ts`         | Keeps one page's pictures while it is up, fades it off after   |
+| File              | Its job                                                      |
+| ----------------- | ------------------------------------------------------------ |
+| `cast.ts`         | Who stands on each side, from the snapshot                   |
+| `words.ts`        | What the page says: title, goal, waves, notes, stars, reward |
+| `page.ts`         | The markup, and the _How to play_ guide over it              |
+| `stage-places.ts` | Each story stage's painted place                             |
+| `place.ts`        | The place of any room, and where its open floor is           |
+| `place-light.ts`  | Each place's own colors, for the page's first frame          |
+| `line-up.ts`      | A side's rows on that floor, measured in champions' heights  |
+| `panels.ts`       | Both sides at one size, laid out as one comic panel          |
+| `scene.ts`        | Draws the place, then the cast, with the comic's own kit     |
+| `show.ts`         | Keeps one page's pictures while it is up, fades it off after |
 
 `raid-ui.ts` puts the page on the overlay; its looks are
 `themes/poster/briefing.css`.
@@ -34,6 +35,11 @@ of the picture's height. Without one it throws, and
 `tests/unit/briefing-place.test.ts` fails. A place with no floor wide enough
 for two sides (a bridge, a stair) stays on its court.
 
+Then measure its colors, which the page opens on while the picture loads:
+`LIGHT=1 npx playwright test --config
+scripts/stage-briefings/playwright.config.ts light` (a new court or Spire zone
+too; `tests/unit/briefing-light.test.ts`).
+
 ## What it never does
 
 - **Guess a face.** The server picks the Echoes and sends them while the
@@ -42,6 +48,11 @@ for two sides (a bridge, a stair) stays on its court.
   (`tests/unit/briefing-cast.test.ts`).
 - **Cover a face.** The rows stop under the goal panel and over the buttons,
   measured on the page as it is laid out.
+- **Draw one champion bigger than another.** You, your party and every Echo
+  have one size, the tallest at which both sides stand whole, with the front
+  rows on one line. A row behind is smaller only by its depth, never under 88%.
+  Only a captain (1.25 times) and a Keeper (1.6) are bigger
+  (`tests/unit/briefing-sizes.test.ts`).
 - **Hold up a fight.** The gold button is ready when the arena is, whether the
   picture is or not (`tests/visual/briefing-pictures.spec.ts`). The place comes
   first; the cast is drawn once the arena has loaded and fades in over a button

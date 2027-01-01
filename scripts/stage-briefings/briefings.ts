@@ -127,8 +127,12 @@ export async function openBriefing(
   await ready(page);
   const { room } = briefing;
   let errors: string[];
+  // (Before the page is laid out, as on a phone: its picture measures it.)
+  const inset = async () => {
+    if (size.inset) await setInsets(page, size.inset);
+  };
   if ("stage" in room) {
-    errors = await openStageRoom(page, room.stage, lang);
+    errors = await openStageRoom(page, room.stage, lang, inset);
     if (room.encore)
       await page.evaluate(() => {
         const w = window as any;
@@ -141,6 +145,7 @@ export async function openBriefing(
       lang,
     );
     errors = await openHub(page);
+    await inset();
     await page.evaluate(({ kind, options }) => {
       const w = window as any;
       w.__room(kind, options);
@@ -150,7 +155,6 @@ export async function openBriefing(
     await createRoom(page);
     await pushUntilBattle(page, { courtWithin: 120_000 });
   }
-  if (size.inset) await setInsets(page, size.inset);
   await briefingReady(page);
   return { page, errors };
 }

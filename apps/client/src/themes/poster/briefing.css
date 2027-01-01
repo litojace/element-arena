@@ -11,7 +11,7 @@
   --b: max(8px, var(--safe-bottom, 0px));
   max-width: none;
   width: auto;
-  /* Paper until the place is painted, as a comic's panel is. */
+  /* (Its first frame is the place's own colors: briefing/place-light.ts.) */
   background: var(--paper);
   color: var(--paper);
   text-align: left;

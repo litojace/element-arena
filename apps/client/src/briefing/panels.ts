@@ -2,94 +2,63 @@
 import type { ComicActor, ComicPanel } from "../story/comic/comic-types";
 import type { ComicBackdrop } from "../story/comic/backdrops";
 import { groundOf } from "./place";
-import type { BriefingCast, Foe } from "./cast";
-import { standRows, WIDE, type LineUp, type Stretch } from "./line-up";
+import type { BriefingCast, Foe, Hero } from "./cast";
+import {
+  CHAMPION,
+  lineUp,
+  type Build,
+  type Line,
+  type Standing,
+} from "./line-up";
 
-type Lens = Omit<LineUp, "back">;
+/** Only these are bigger than a champion, and clearly so. (A Keeper's width
+ *  counts its horns and wool.) */
+const BIG: Readonly<Record<NonNullable<Foe["big"]>, Build>> = {
+  captain: { ...CHAMPION, tall: 1.25 },
+  keeper: { tall: 1.6, wide: 0.98 },
+};
+const buildOf = ({ big }: Foe) => (big ? BIG[big] : CHAMPION);
 
 /** Two to a row, you in front, nearest to what comes. */
 const PARTY_ROW = 2;
-function heroes(
-  { heroes }: BriefingCast,
-  at: Stretch,
-  lens: Lens,
-): ComicActor[] {
-  const rows: (typeof heroes)[] = [];
+function partyRows(heroes: Hero[]): Hero[][] {
+  const rows: Hero[][] = [];
   for (let i = 0; i < heroes.length; i += PARTY_ROW)
     rows.push(heroes.slice(i, i + PARTY_ROW));
-  const spots = standRows(
-    rows.map((r) => r.length),
-    at,
-    { ...lens, back: "left" },
-  );
-  return rows
-    .flatMap((row, r) =>
-      row.map((h, i): ComicActor => ({
-        who: h.you ? "you" : h.champion,
-        ...(h.you || !h.skin ? {} : { wears: h.skin.skin }),
-        pose: "idle",
-        facing: "right",
-        mood: "focus",
-        spot: spots[r][row.length - 1 - i],
-      })),
-    )
-    .reverse();
+  return rows;
 }
-/** A Keeper's width over its height, horns and wool counted in. */
-const KEEPER_WIDE = 0.98;
-/** How much taller than a champion. */
-const CAPTAIN = 1.25;
-/** A captain stands this far ahead of its helpers, in its own heights:
- *  their faces are seen past it. */
-const AHEAD = 0.15;
-function foes(
-  waves: Foe[][],
-  at: Stretch,
-  lens: Lens,
-  most: number,
-): ComicActor[] {
-  // (The finale's floor games send nobody.)
-  if (!waves.length) return [];
-  const spots = standRows(
-    waves.map((w) => w.length),
-    at,
-    { ...lens, back: "right" },
-  );
-  // A Keeper fills its stretch and no more.
-  const room = (at.to - at.from) * lens.shape * 100;
-  const keeper = Math.min(
-    most,
-    room / (KEEPER_WIDE * Math.max(1, waves[0].length)),
-  );
-  // The row was laid for figures of one size: what a big one takes beyond
-  // that, those after it move along by.
-  let along = 0;
-  return waves
-    .flatMap((wave, r) =>
-      wave.map((f, i): ComicActor => {
-        const spot = spots[r][i];
-        const height =
-          f.big === "keeper"
-            ? keeper
-            : Math.min(most, spot.height * (f.big ? CAPTAIN : 1));
-        const more =
-          (f.big === "keeper" ? KEEPER_WIDE : WIDE) * height -
-          WIDE * spot.height;
-        const x = spot.x + (along + more / 2) / lens.shape;
-        along += more + (f.big === "captain" ? AHEAD * height : 0);
-        return {
-          who: f.who,
-          pose: "idle",
-          facing: "left",
-          ...(f.echo
-            ? { echo: "dense" as const, mood: "focus" as const }
-            : { light: 1 }),
-          spot: { ...spot, x, height },
-        };
+
+type Figure = Omit<ComicActor, "spot">;
+const heroActor = (h: Hero): Figure => ({
+  who: h.you ? "you" : h.champion,
+  ...(h.you || !h.skin ? {} : { wears: h.skin.skin }),
+  pose: "idle",
+  facing: "right",
+  mood: "focus",
+});
+const foeActor = (f: Foe): Figure => ({
+  who: f.who,
+  pose: "idle",
+  facing: "left",
+  ...(f.echo
+    ? { echo: "dense" as const, mood: "focus" as const }
+    : { light: 1 }),
+});
+/** A side's rows where they were placed, the nearest last. */
+const drawn = <T>(
+  side: T[][],
+  placed: Placed[][],
+  actor: (one: T) => Figure,
+  height: number,
+): ComicActor[] =>
+  side
+    .flatMap((row, r) =>
+      row.map((one, i) => {
+        const { x, bottom, tall } = placed[r][i];
+        return { ...actor(one), spot: { x, bottom, height: tall * height } };
       }),
     )
     .reverse();
-}
 
 /** What the page lays over the picture's right, in percent of its size. */
 export interface Covered {
@@ -101,61 +70,106 @@ export interface Covered {
 }
 /** Air between a figure and what is over it, percent of the height. */
 const AIR = 1.5;
-/** Whether nothing on the page covers `actor`. */
-function clear({ spot }: ComicActor, over: Covered, shape: number) {
-  if (spot.x + (WIDE * spot.height) / shape / 2 <= over.from) return true;
-  return (
-    spot.bottom >= over.buttons && spot.bottom + spot.height + AIR <= over.goals
-  );
+/** Air under the feet, over a button: toes reach a little below their line. */
+const TOES = 2.5;
+/** The front rows' feet, percent of the height, where no button is higher. */
+const FRONT = 11;
+/** How tall a champion stands at most, and at least, percent of the height. */
+const TALLEST = 44;
+const LEAST = 8;
+/** And the tallest anybody may: a Keeper. */
+const KEEPER_MOST = 58;
+/** Air at the picture's sides, in shares of its width. */
+const SIDES = 0.03;
+/** Between the two sides, in champions' heights. */
+const APART = 0.25;
+
+/** A side's figure, and where it stands. */
+type Placed = Standing & { x: number };
+
+/** Both lines on the floor, for champions `height` tall, from the left edge
+ *  to `to`: the room left over goes around them. */
+function place(
+  lines: { heroes: Line; foes: Line },
+  height: number,
+  shape: number,
+  to: number,
+) {
+  const { heroes, foes } = lines;
+  const apart = foes.long ? APART : 0;
+  const room = (to - SIDES) * shape * 100;
+  const spare = room - (heroes.long + apart + foes.long) * height;
+  if (spare < 0) return undefined;
+  const around = spare / (foes.long ? 3 : 2);
+  const faces = SIDES * shape * 100 + around + heroes.long * height;
+  const comes = faces + (foes.long ? around : 0) + apart * height;
+  const put = (line: Line, from: number, way: 1 | -1): Placed[][] =>
+    line.rows.map((row) =>
+      row.map((s) => ({ ...s, x: (from + way * s.along * height) / shape })),
+    );
+  return { height, heroes: put(heroes, faces, -1), foes: put(foes, comes, 1) };
 }
 
-/** The front row's feet, percent of the height, where no button is higher. */
-const FRONT = 11;
-const FOES_TALL = 34;
-const FOES_LEAST = 14;
-/** How far the last row stands behind the first, percent of the height, the
- *  deepest first: a shallower line can be taller under the goals. */
-const DEPTHS = [13, 8, 4];
-/** From `most` down to `least`, one by one. */
-const sizes = (most: number, least: number) =>
-  Array.from({ length: most - least + 1 }, (_, i) => most - i);
+/** Whether nothing on the page covers a figure. */
+function clear(
+  { x, wide, tall, bottom }: Placed,
+  height: number,
+  over: Covered,
+  shape: number,
+) {
+  if (x + (wide * height) / shape / 2 <= over.from) return true;
+  return bottom >= over.buttons && bottom + tall * height + AIR <= over.goals;
+}
 
-/** One picture `shape` wide over high: you, and every wave in line, as tall
- *  as they can stand whole beside what the page says. */
+/** One picture `shape` wide over high: you, and every wave in line. Every
+ *  champion has one size, the tallest at which both sides stand whole beside
+ *  what the page says. */
 export function briefingPanel(
   cast: BriefingCast,
-  place: ComicBackdrop,
+  backdrop: ComicBackdrop,
   shape: number,
   over: Covered,
 ): ComicPanel {
-  const { eye, back } = groundOf(place, shape);
-  const front = Math.min(back, Math.max(FRONT, over.buttons + AIR));
-  const lens = { shape, eye, front, furthest: back, tall: 44 };
-  const first = cast.waves[0]?.[0]?.big;
-  const party = cast.heroes.length > 1;
-  const at = {
-    from: party ? 0.37 : 0.29,
-    to: first === "keeper" ? over.from / 100 - 0.02 : 0.97,
+  const { eye, back } = groundOf(backdrop, shape);
+  const floor = {
+    eye,
+    back,
+    front: Math.min(back, Math.max(FRONT, over.buttons + TOES)),
   };
-  const sent = (tall: number, deep: number) =>
-    foes(
-      cast.waves,
-      at,
-      { ...lens, tall, furthest: Math.min(back, front + deep) },
-      58,
-    );
-  const coming =
-    sizes(FOES_TALL, FOES_LEAST)
-      .flatMap((tall) => DEPTHS.map((deep) => sent(tall, deep)))
-      .find((line) => line.every((foe) => clear(foe, over, shape))) ??
-    sent(FOES_LEAST, DEPTHS[0]);
-  return {
-    backdrop: place,
-    width: 1,
-    ms: 2000,
-    actors: [
-      ...coming,
-      ...heroes(cast, { from: 0.03, to: party ? 0.35 : 0.26 }, lens),
-    ],
+  const party = partyRows(cast.heroes);
+  const lines = {
+    heroes: lineUp(
+      party.map((row) => row.map(() => CHAMPION)),
+      floor,
+    ),
+    foes: lineUp(
+      cast.waves.map((wave) => wave.map(buildOf)),
+      floor,
+    ),
   };
+  const biggest = Math.max(...cast.waves.flat().map((f) => buildOf(f).tall), 1);
+  const keeper = cast.waves.flat().some((f) => f.big === "keeper");
+  const tallest = Math.min(TALLEST, KEEPER_MOST / biggest);
+  // A Keeper, or a place with nobody in it, is never under the goals.
+  const beside = over.from / 100 - 0.02;
+  const ends = keeper || !cast.waves.length ? [beside] : [1 - SIDES, beside];
+  for (let height = tallest; height >= LEAST; height -= 0.5)
+    for (const to of ends) {
+      const set = place(lines, height, shape, to);
+      const whole = set && [...set.heroes, ...set.foes].flat();
+      if (!whole?.every((s) => clear(s, height, over, shape))) continue;
+      return {
+        backdrop,
+        width: 1,
+        ms: 2000,
+        // The furthest first: whoever is nearer is drawn over them.
+        actors: [
+          ...drawn(cast.waves, set!.foes, foeActor, height),
+          ...drawn(party, set!.heroes, heroActor, height),
+        ],
+      };
+    }
+  throw new Error(
+    `briefing on ${backdrop}: no room for ${cast.heroes.length} against ${cast.waves.map((w) => w.length).join("+")} in a picture ${shape.toFixed(2)} wide, covered from ${over.from.toFixed(1)}, goals ${over.goals.toFixed(1)}, buttons ${over.buttons.toFixed(1)}`,
+  );
 }

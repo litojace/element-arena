@@ -1,77 +1,76 @@
 /**
- * Where a side stands in a briefing's picture: row after row along the
- * floor, each row on one line. A later row stands further back: higher up
- * the floor, and smaller by as much as the floor's own lines say.
+ * How a side stands in a briefing's picture: row after row along the floor,
+ * each row on one line. A later row stands a little further back: higher up
+ * the floor, and smaller by as much as the floor's own lines say. Measured
+ * in champions' heights, so that both sides can be drawn at one size
+ * (panels.ts).
  */
-import type { PanelSpot } from "../story/comic/comic-types";
 
-/** A stretch of the picture, in shares of its width. */
-export interface Stretch {
-  from: number;
-  to: number;
-}
-export interface LineUp {
-  /** The picture's width over its height. */
-  shape: number;
-  /** The floor's eye line, percent of the height. */
-  eye: number;
-  /** Where the front row's feet are, percent of the height. */
-  front: number;
-  /** And the furthest row's, at most. */
-  furthest: number;
-  /** How tall the front row may stand, percent of the height. */
+/** A figure, beside a champion. */
+export interface Build {
+  /** Its height, in a champion's. */
   tall: number;
-  /** Where the way back runs: later rows to the right, or to the left. */
-  back: "right" | "left";
+  /** Its width over its own height, ears and gear counted in. */
+  wide: number;
+}
+export const CHAMPION: Build = { tall: 1, wide: 0.86 };
+
+/** The floor both sides stand on, percent of the picture's height. */
+export interface Floor {
+  /** Its eye line. */
+  eye: number;
+  /** Where the front rows' feet are. */
+  front: number;
+  /** The furthest any feet may stand. */
+  back: number;
+}
+/** Where a figure stands in its side's line. */
+export interface Standing {
+  /** Its middle, from where its line begins: the end nearest the other side. */
+  along: number;
+  /** Its feet, percent of the picture's height. */
+  bottom: number;
+  /** As it looks from here, in the front row's champions' heights. */
+  tall: number;
+  wide: number;
+}
+export interface Line {
+  /** From the nearest figure's edge to the last one's. */
+  long: number;
+  /** The rows as they came, nearest first. */
+  rows: Standing[][];
 }
 
-/** A figure's width over its height, ears and gear counted in. */
-export const WIDE = 0.86;
-/** How far each row is behind the one before, percent of the height. */
-const STEP = 6.5;
-/** Neighbours in a row stand this near, in shares of their width. */
-const BESIDE = 0.88;
-/** A row starts this far into the one before it, in shares of a width. */
-const BEHIND = 0.78;
+/** The last row is no smaller than this beside the first. */
+export const LEAST_BEHIND = 0.88;
+/** Champions stand into each other by this share of their width: beside one
+ *  another in a row, and a row behind the one before it. */
+const BESIDE = 0.14;
+const BEHIND = 0.24;
 
-/** The spots of `rows` (how many in each, nearest first), left to right. */
-export function standRows(
-  rows: readonly number[],
-  stretch: Stretch,
-  { shape, eye, front, furthest, tall, back }: LineUp,
-): PanelSpot[][] {
-  const step = Math.min(
-    STEP,
-    (furthest - front) / Math.max(1, rows.length - 1),
-  );
-  const bottoms = rows.map((_, r) => front + r * step);
-  const scale = bottoms.map((b) => (eye - b) / (eye - front));
-  // Everyone's middle along the floor, for figures one high, nearest first.
+/** The line `rows` make, the nearest first. */
+export function lineUp(
+  rows: readonly (readonly Build[])[],
+  { eye, front, back }: Floor,
+): Line {
+  const deep = Math.min(back - front, (1 - LEAST_BEHIND) * (eye - front));
+  const step = Math.max(0, deep) / Math.max(1, rows.length - 1);
   let edge = 0;
-  const middles = rows.map((n, r) => {
-    const wide = WIDE * scale[r];
-    const row = Array.from(
-      { length: n },
-      (_, i) => edge + wide / 2 + i * wide * BESIDE,
-    );
-    edge = row[n - 1] + wide / 2 - wide * (1 - BEHIND);
-    return row;
+  let before: Build | undefined;
+  const standing = rows.map((row, r) => {
+    const bottom = front + r * step;
+    const scale = (eye - bottom) / (eye - front);
+    return row.map((build, i): Standing => {
+      const tall = build.tall * scale;
+      const wide = build.wide * tall;
+      // (Nobody stands into a big one: its helpers' faces are seen past it.)
+      if (before && before.tall === 1 && build.tall === 1)
+        edge -= wide * (i ? BESIDE : BEHIND);
+      const along = edge + wide / 2;
+      edge += wide;
+      before = build;
+      return { along, bottom, tall, wide };
+    });
   });
-  const last = rows.length - 1;
-  const long = middles[last].at(-1)! + (WIDE * scale[last]) / 2;
-  const room = (stretch.to - stretch.from) * shape * 100;
-  const height = Math.min(tall, room / long);
-  // They come from the right: the nearest stands at its stretch's start.
-  const start =
-    back === "right"
-      ? stretch.from * shape * 100
-      : ((stretch.from + stretch.to) / 2) * shape * 100 - (long * height) / 2;
-  return middles.map((row, r) => {
-    const spots = row.map((m) => ({
-      x: (start + (back === "right" ? m : long - m) * height) / shape,
-      bottom: bottoms[r],
-      height: height * scale[r],
-    }));
-    return back === "right" ? spots : spots.reverse();
-  });
+  return { long: edge, rows: standing };
 }

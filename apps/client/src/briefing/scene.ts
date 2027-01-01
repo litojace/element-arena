@@ -20,10 +20,17 @@ import { ComicStage } from "../story/comic/comic-stage";
 import type { Comic, ComicPanel } from "../story/comic/comic-types";
 import { Pace } from "../story/comic/pace";
 import type { BriefingCast } from "./cast";
+import { placeLight } from "./place-light";
 import { briefingPanel, type Covered } from "./panels";
 import { COURT, placeOf } from "./place";
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+/** A frame with what was just put in drawn unseen: it then fades in from there
+ *  (the first callback comes before that frame is drawn). */
+const unseen = async () => {
+  await nextFrame();
+  await nextFrame();
+};
 
 export class BriefingScene {
   readonly element = document.createElement("div");
@@ -43,6 +50,8 @@ export class BriefingScene {
   ) {
     this.element.className = "story-comic bf-comic";
     this.element.setAttribute("aria-hidden", "true");
+    const light = placeLight(s);
+    if (light) this.element.style.background = light;
   }
 
   /** Draws it, once its box is on the page and has a size. */
@@ -103,8 +112,10 @@ export class BriefingScene {
           layerPieces(panel.backdrop, name, pictures),
         );
     node.classList.add("is-shown", "bf-place");
-    this.element.replaceChildren(node);
     if (placeOf(this.s) === COURT) await this.layCourt(node);
+    if (this.gone) return;
+    this.element.replaceChildren(node);
+    await unseen();
     this.element.classList.add("is-placed");
   }
 
@@ -156,7 +167,7 @@ export class BriefingScene {
       .forEach((layer) => layer.replaceChildren());
     node.classList.add("bf-cast");
     this.element.append(node);
-    await nextFrame();
+    await unseen();
     node.classList.add("is-shown", "is-playing");
     this.element.classList.add("is-drawn");
     this.standing = node;
