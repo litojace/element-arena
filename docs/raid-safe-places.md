@@ -59,8 +59,11 @@ one, plus the same circle 21 px lower.
 | The same, Bound Wicks' gold ring     | R + 8             | R + 8                                    | R + 29   |
 | Storm Twins' dock, the line round it | R + 5             | R + 5                                    | R + 26   |
 
-In these places no ring is drawn wider than what is safe any more (an edge "R"
-is a thin line on the circle itself, half of its 2 to 4 px to each side). In the flood itself the gold
+In these places no ring that marks the place is drawn wider than what is safe any
+more (an edge "R" is a thin line on the circle itself, half of its 2 to 4 px to
+each side). Lumiwick's two countdowns are clocks, not edges, and still run
+outside their gold ring: to R + 20.5 at a Snuffing Gale's flame and R + 16.5 at
+Bound Wicks, shrinking as the time runs out. In the flood itself the gold
 ring gives way to surf breaking at R + 10, whose loose foam runs on to about
 R + 19: that is the water's edge, not a mark to stand on.
 
@@ -75,3 +78,19 @@ slide, and be put back.
 
 The Spire's boss floors play the Ascendant bosses, so they follow all of this.
 So does the Polarity pad of zone 7's elite floor, whose ring is its copper lip.
+
+What it does to a climb: one human-like climber alone, from a zone's first floor,
+boss beaten, %, on the same seeds before and after (1 Jan 2027). Zones 1 and 5
+have no such place. Raw data: the branch `claude/boss-skills-2-0-pictures`,
+`safe-rings-climbs/`.
+
+| Zone        | 2   | 3   | 4   | 6   | 7   |
+| ----------- | --- | --- | --- | --- | --- |
+| Climbs each | 108 | 108 | 108 | 648 | 648 |
+| Before      | 55  | 53  | 50  | 33  | 32  |
+| After       | 54  | 53  | 48  | 40  | 32  |
+| Chance, ±   | 5   | 5   | 5   | 2   | 2   |
+
+Zone 6 is now easier than its goal (33). All of it is at the boss: as many climbs
+reach Lumiwick as before, and in a lost fight Ember Rain takes 0.15 of a health
+bar where it took 0.19.
