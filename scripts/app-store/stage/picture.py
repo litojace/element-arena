@@ -47,14 +47,14 @@ def dimmed(im, box, strength):
     return Image.fromarray((np.asarray(im) * k[..., None]).astype(np.uint8))
 
 
-def faces(v, figures):
+def faces(v, shot, device):
     """Where each figure's head is, more or less: nothing drifts over it."""
-    for f in figures:
-        if f.get("on"):
-            continue
+    top = screen.top(v, device, shot["device"])
+    for f in shot["figures"]:
         away = v.away(f["foot"])
+        on = top if f.get("on") == "device" else f.get("on", 0)
         tall = f["tall"] * v.focal / away * v.unit
-        x, feet = f["x"] * v.size[0], f["foot"] * v.size[1] - f.get("air", 0) * v.focal / away * v.unit
+        x, feet = v.seen(v.across(f["x"], away), away, on + f.get("air", 0))
         yield x - tall * .34, feet - tall * .95, x + tall * .34, feet - tall * .3
 
 
@@ -105,7 +105,7 @@ def main():
     front = Image.open(o.front).convert("RGBA")
     played(picture, screen.box(v, o.device, shot["device"]), os.path.join(o.captures, o.device, shot["capture"]), o.device)
     picture.alpha_composite(front if front.size == v.size else front.resize(v.size, Image.LANCZOS))
-    clear = [box, screen.box(v, o.device, shot["device"]), *faces(v, shot["figures"])]
+    clear = [box, screen.box(v, o.device, shot["device"]), *faces(v, shot, o.device)]
     if "logo" in shot:
         clear.append(signed(picture, shot["logo"], o.cuts))
     done = air.drift(picture.convert("RGB"), shot["air"], o.shot, clear)

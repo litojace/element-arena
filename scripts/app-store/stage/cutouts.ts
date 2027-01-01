@@ -32,7 +32,7 @@ const WORDMARK = new URL("../wordmark.svg", import.meta.url);
 
 function drawn(key: string) {
   if (key === "wordmark")
-    return `<style>${FONT_FACES}</style>${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg style="margin:10%" width="80%" ')}`;
+    return `<style>${FONT_FACES}</style>${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg style="margin:10%;overflow:visible" width="80%" ')}`;
   startShot(CANVAS);
   const pet = PETS[key];
   if (pet) return petActor(CANVAS, pet, { x: 0.5, y: 0.77, h: HIGH, air: 0 });

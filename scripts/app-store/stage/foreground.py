@@ -113,7 +113,7 @@ def main():
         camera(v)
         floor()
         x, away, wide = screen.stands(v, shot["device"])
-        top = wide * screen.SHAPES[o.device].tall
+        top = screen.top(v, o.device, shot["device"])
         figures = [stand(v, f, o.cuts, work, top) for f in shot["figures"]]
         for i, one in enumerate(figures):
             one.location.y += i * APART

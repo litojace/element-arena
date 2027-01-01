@@ -165,27 +165,27 @@
         "figures": [
           {
             "cut": "pyranda-listen",
-            "x": 0.155,
-            "foot": 0.965,
-            "tall": 0.47
+            "x": 0.165,
+            "foot": 0.98,
+            "tall": 0.36
           },
           {
             "cut": "voltkit-leap",
-            "x": 0.058,
-            "foot": 0.85,
-            "tall": 0.5
+            "x": 0.055,
+            "foot": 0.87,
+            "tall": 0.45
           },
           {
             "cut": "terradon-chill",
-            "x": 0.85,
-            "foot": 0.965,
-            "tall": 0.48
+            "x": 0.845,
+            "foot": 0.98,
+            "tall": 0.4
           },
           {
             "cut": "wombolder-stomp",
             "x": 0.942,
-            "foot": 0.85,
-            "tall": 0.52
+            "foot": 0.87,
+            "tall": 0.48
           }
         ]
       }
@@ -392,64 +392,67 @@
       "ipad-13": {
         "words": {
           "x": 0.5,
-          "top": 0.04,
-          "tall": 0.085,
+          "top": 0.03,
+          "tall": 0.07,
           "align": "center"
         },
         "device": {
           "x": 0.5,
-          "foot": 0.72,
-          "wide": 0.5
+          "foot": 0.76,
+          "wide": 0.45
         },
         "figures": [
           {
             "cut": "r-halcyra",
-            "x": 0.05,
-            "foot": 0.86,
-            "tall": 0.62
+            "x": 0.045,
+            "foot": 0.769,
+            "tall": 0.62,
+            "on": 0.86
           },
           {
             "cut": "r-mossloth",
-            "x": 0.135,
-            "foot": 0.86,
-            "tall": 0.62
+            "x": 0.125,
+            "foot": 0.769,
+            "tall": 0.62,
+            "on": 0.86
           },
           {
             "cut": "r-terradon",
-            "x": 0.22,
-            "foot": 0.86,
-            "tall": 0.62
+            "x": 0.20500000000000002,
+            "foot": 0.769,
+            "tall": 0.62,
+            "on": 0.86
           },
           {
             "cut": "r-shadopus",
-            "x": 0.865,
-            "foot": 0.86,
-            "tall": 0.62
+            "x": 0.82,
+            "foot": 0.8,
+            "tall": 0.6
           },
           {
             "cut": "r-sunbara",
-            "x": 0.95,
-            "foot": 0.86,
-            "tall": 0.62
+            "x": 0.925,
+            "foot": 0.8,
+            "tall": 0.6
           },
           {
             "cut": "r-auralynx",
             "x": 0.38,
-            "foot": 0.72,
+            "foot": 0.76,
             "tall": 0.6,
             "on": "device"
           },
           {
             "cut": "r-duskveil",
             "x": 0.5,
-            "foot": 0.72,
+            "foot": 0.76,
             "tall": 0.6,
             "on": "device"
           },
           {
             "cut": "r-lumoth",
             "x": 0.62,
-            "foot": 0.72,
+            "foot": 0.76,
             "tall": 0.6,
             "on": "device"
           },
@@ -457,61 +460,61 @@
             "cut": "r-tidefin",
             "x": 0.055,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-pangrove",
             "x": 0.1539,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-cindrake",
             "x": 0.2528,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-coilemur",
             "x": 0.3517,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-pyranda",
             "x": 0.4506,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-voltkit",
             "x": 0.5495,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-astrabun",
             "x": 0.6484000000000001,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-wombolder",
             "x": 0.7473000000000001,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-mystowl",
             "x": 0.8462000000000001,
             "foot": 0.965,
-            "tall": 0.56
+            "tall": 0.55
           },
           {
             "cut": "r-glacelle",
             "x": 0.9451,
             "foot": 0.965,
-            "tall": 0.56,
+            "tall": 0.55,
             "air": 0.04
           }
         ]
@@ -693,7 +696,7 @@
   "spire": {
     "place": "spire",
     "capture": "7-spire.png",
-    "headline": "Climb 50 floors",
+    "headline": "Climb 70 floors",
     "words": {
       "x": 0.42,
       "top": 0.055,
@@ -737,30 +740,30 @@
           "align": "center"
         },
         "device": {
-          "x": 0.5,
+          "x": 0.405,
           "foot": 0.905,
-          "wide": 0.66
+          "wide": 0.58
         },
         "figures": [
           {
             "cut": "astrabun-hop",
-            "x": 0.08,
-            "foot": 0.9,
-            "tall": 0.85,
+            "x": 0.066,
+            "foot": 0.88,
+            "tall": 0.8,
             "air": 0.12
           },
           {
             "cut": "glacelle-guard",
-            "x": 0.2,
+            "x": 0.18,
             "foot": 0.965,
-            "tall": 0.7,
+            "tall": 0.62,
             "air": 0.08
           },
           {
             "cut": "terradon-chill",
-            "x": 0.9,
+            "x": 0.87,
             "foot": 0.95,
-            "tall": 0.75
+            "tall": 0.78
           }
         ]
       }

@@ -65,6 +65,66 @@ to iterate on the design in seconds. Upload the files in their numbered order: t
 one people see first, in search results and on the product page. Sizes and
 rules: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).
 
+## The stage: the new style for 2.0
+
+Waiting for the owner's approval; until then the set below ("The screenshots"
+and on) stays as it is, with its own code.
+
+Each picture is a little set of its own: the game's own screen in a device that
+stands on the floor, its champions round it, in one of 2.0's own painted
+places, with a headline and something drifting in the air. One command makes
+the twenty pictures (`scripts/app-store/stage/make.sh`):
+
+```bash
+PYTHON=<venv>/bin/python PW_CHROMIUM=/opt/pw-browsers/chromium scripts/app-store/stage/make.sh
+```
+
+The Python needs `bpy`, `numpy`, `scipy`, `pillow` and `opencv` (make-vale.sh says which).
+`SHOTS=raid,duel` and `DEVICES=ipad-13` make some of them, `CAPTURES=<folder>`
+uses screens already taken, `PERCENT=40 SAMPLES=10` makes drafts.
+
+| #   | Headline                 | On the screen                        | Place                                    |
+| --- | ------------------------ | ------------------------------------ | ---------------------------------------- |
+| 1   | SQUAD UP. BOSS DOWN.     | A raid on Cragmuff                   | His Coliseum at dusk, its crowd cheering |
+| 2   | THE WORLD'S OFF-KEY.     | Chapter 1's comic                    | Stonewool Vale                           |
+| 3   | 1V1 ME, BESTIE           | A duel of two Mythicals on Neon Roof | The rooftop den at night                 |
+| 4   | 18 FIGHTERS. 9 ELEMENTS. | Fighters                             | The welcome ship over its sea of cloud   |
+| 5   | BRING YOUR DUO           | A 2v2 in the Bamboo Dojo             | The dojo den                             |
+| 6   | EVERYONE VS. EVERYONE    | A free-for-all in Sweet Kitchen      | The kitchen, seen from its counter       |
+| 7   | CLIMB 70 FLOORS          | Ascendant Prismell on floor 50       | The Spire over its fields                |
+| 8   | THE PLAZA IS THE VIBE    | The Plaza                            | The Plaza, seen from its square          |
+| 9   | FITS FOR DAYS            | The Wardrobe (no price, no coins)    | The locker room den                      |
+| 10  | PETS THAT TAG ALONG      | My Pets                              | The beach den                            |
+
+What the pictures say and who stands where is data: `stage/shots.json` (each
+device's own layout under `on`), `stage/places.json` (each place's lens, crop
+and light) and `stage/cast.ts` (who is drawn, in which pose and skin).
+`tests/unit/app-store-stage.test.ts` holds the counts in the headlines to the
+code, the roster to all the champions, and every name to something that exists.
+
+- **Nobody leans** (owner, 1 Jan 2027). The camera is level and is the place's
+  own (`stage/view.py`), so a figure that stands upright is drawn in its true
+  shape. `foreground.py` measures each one and stops when one is squashed by
+  over 0.4% or leans over 0.1 degrees.
+- **The screen is the capture, to the pixel.** The rendered device has an
+  opening; `picture.py` lays the capture behind it, straight, whole, in its own
+  colors. A capture of another shape stops the run (`screen.py`).
+- **The device is nobody's in particular.** Apple asks for no device frame. Its
+  own product bezels may be used only as they come (no tilt, no crop, nothing in
+  front, no added shadow), and drawing or modeling an iPhone or iPad of our own
+  isn't allowed; a plain device without Apple's own details is. So ours has no
+  camera island, no buttons and no logo
+  ([marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/),
+  read 1 Jan 2027).
+- **The places** are modeled once and kept as pictures
+  (`scripts/app-store/art/*.webp`): `art/make-backdrops.sh <folder> <name>`
+  renders one again from the game's own models (the dens, the comic's places,
+  the courts, the Plaza, the welcome ship) at the pictures' size. Run it when
+  the model changes.
+- **Pictures of it in use.** Every screen is the real 2.0 client, played by
+  `screenshots.spec.ts`; the fights hold their fighters where nobody covers
+  another (`MOMENTS`), and the frame kept is in `PICK`.
+
 ## The screenshots
 
 In upload order; the first is the hook. Headlines are in the game's English
@@ -277,7 +337,7 @@ frames the same Plaza:
   (it walks them over, rather than jumping), then for a calm moment: every
   pigeon on the ground and clear of the people from their feet up past
   their name tags, the corgi clear of them too, no emote bubble fading in
-  or out, no feed line and no event banner. It throws after 30 s, naming
+  or out, no feed line and no event banner. It throws after 90 s, naming
   what never settled.
 
 One heart sits over the tree; the other hides the start of the road. The store build has no Beta mark, and the script hides

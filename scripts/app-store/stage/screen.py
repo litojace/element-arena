@@ -31,6 +31,11 @@ def stands(v, data):
     return v.across(data["x"], away), away, v.span(data["wide"], away)
 
 
+def top(v, device, data):
+    """How high it is: what stands `on` it stands there."""
+    return stands(v, data)[2] * SHAPES[device].tall
+
+
 def box(v, device, data):
     """Its screen in the picture: left, top, right, bottom, in px."""
     shape = SHAPES[device]

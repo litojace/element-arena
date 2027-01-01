@@ -171,6 +171,9 @@ export type Scene = {
   crop?: (page: Page) => Promise<Clip>;
 };
 
+/** How long the Plaza gets to settle, in s: a busy machine draws it slowly. */
+const CALM_WITHIN = 90;
+
 export const SCENES: Scene[] = [
   {
     // A four-player raid on Emberwing in the air, its warnings on the floor.
@@ -548,7 +551,7 @@ export const SCENES: Scene[] = [
       // clear of them too, and no
       // emote bubble halfway in or out (plaza-scene.ts, the bubble's fade).
       let blockers: string[] = [];
-      for (let t = 0; t < 300; t++) {
+      for (const until = Date.now() + CALM_WITHIN * 1000; Date.now() < until;) {
         blockers = await page.evaluate(() => {
           const w = window as any;
           const d = w.__plaza;
@@ -587,7 +590,7 @@ export const SCENES: Scene[] = [
       }
       if (blockers.length)
         throw new Error(
-          `plaza: no calm moment in 30 s (${blockers.join(", ")})`,
+          `plaza: no calm moment in ${CALM_WITHIN} s (${blockers.join(", ")})`,
         );
     },
   },
