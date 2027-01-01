@@ -237,7 +237,6 @@ export const CHAPTER_3_YARD: Comic = {
               spot: { x: 81, bottom: 12, height: 33 },
             },
           ],
-          cues: [{ at: 1900, cue: "aww" }],
           bubbles: [
             {
               who: "duskveil",

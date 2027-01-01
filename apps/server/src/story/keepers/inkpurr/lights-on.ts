@@ -15,6 +15,7 @@ import {
   normalize,
   type Fighter,
 } from "../../../../../../packages/shared/src/index.js";
+import { standsIn } from "../../../../../../packages/shared/src/raid-safe-place.js";
 import {
   LANTERN_HIDER,
   LANTERN_POSTS,
@@ -232,7 +233,8 @@ class Go implements PhaseGo, LightsOnGo {
         this.shhAt = arena.time;
         arena.raid.message = STORY_LINES.c3RealOne;
       }
-    } else if (this.lantern!.lights(me)) this.stood += dt;
+    } else if (standsIn(me, (x, y) => this.lantern!.lights({ x, y })))
+      this.stood += dt;
     room.heldStruckBy = undefined;
     ctx.count(this.stood);
     if (this.stood < n.hold) return true;

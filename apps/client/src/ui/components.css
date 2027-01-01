@@ -753,7 +753,7 @@
 /* In a footer the group is as wide as its buttons, so 1fr columns all take
    the widest label's width: the row stays equal when one label grows. (Not
    in a modal, whose group spans the bar: 1fr would stretch every button.) */
-:is(.rc-foot, .ui-panel-foot) > .ui-actions {
+.ui-panel-foot > .ui-actions {
   grid-auto-columns: minmax(var(--act-w), 1fr);
 }
 /* (A briefing's ready button stands in its slot, a box-less span:

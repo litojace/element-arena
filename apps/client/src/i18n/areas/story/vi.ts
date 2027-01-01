@@ -21,7 +21,9 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "Cốt truyện",
-  "story.comic.skip": "Bỏ qua",
+  "story.comic.skip": "Giữ để bỏ qua",
+  "story.comic.holdOn": "Giữ thêm chút nữa nha",
+  "story.comic.skipKey": "Phím Esc bỏ qua ngay",
   "story.comic.auto": "Tự chạy",
   "story.comic.back": "Lùi lại",
   "story.comic.next": "Tiếp",
@@ -40,11 +42,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "Hạ hết Echo!",
   "story.hud.escort.mortar": "Bảo vệ cái cối nha!",
   "story.hud.escort.fawnfare": "Che chở cho bé nha!",
-  "story.brief.label": "Giới thiệu màn",
-  "story.brief.waves.one":
-    "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
-  "story.brief.waves.other":
-    "{n} đợt Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",
   "story.rule.turbo": "Chiêu hồi nhanh gấp đôi.",
   "story.rule.glass": "Đòn nào cũng đau hơn 50%.",
   "story.rule.orbs": "Ngọc rơi nhiều gấp đôi.",

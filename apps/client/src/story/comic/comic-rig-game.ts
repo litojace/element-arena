@@ -18,7 +18,6 @@ import {
 } from "../../animation/rig-raster";
 import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
-  TRIGGER_MS,
   heldMove,
   liveDensity,
   partShare,
@@ -26,6 +25,7 @@ import {
   uniquePoses,
   type PaintedPose,
   type PoseOrder,
+  actingOf,
 } from "./comic-actors";
 import { spotWidth } from "./spot-width";
 import type { ComicRig, RigPart } from "./cast/guest";
@@ -39,6 +39,7 @@ import { leaveShade, restShade } from "./shade-node";
 import type { ComicActor } from "./comic-types";
 import { Pace } from "./pace";
 import { StillPainter, type AtFullSize } from "./still-painter";
+import { TRIGGER_MS } from "./move-ms";
 
 /** What stands in front of a panel's cast. */
 const IN_FRONT = ".sc-layer.is-near, .is-front, .sc-light, .sc-dark";
@@ -457,12 +458,13 @@ export class ComicRigGame {
         p.height * (1 - spot.bottom / 100) -
         scale * figure.bottom +
         f.dy * tall;
+      const order =
+        f.facing === c.order.facing
+          ? c.order
+          : { ...c.order, facing: f.facing };
       c.rig.render(
         {
-          order:
-            f.facing === c.order.facing
-              ? c.order
-              : { ...c.order, facing: f.facing },
+          order,
           held: f.held,
           speed: f.speed,
           mood: f.mood,
@@ -472,6 +474,12 @@ export class ComicRigGame {
           lean: f.lean,
           crest: f.crest,
           arms: f.arms,
+          lids: f.lids,
+          acting: actingOf(order, c.actor.acts, c.rig, {
+            ms,
+            still: p.still,
+            held: f.held,
+          }),
           ms,
           wide,
           bears: f.bears,

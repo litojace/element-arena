@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openGuide } from "./briefing-page";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 import {
   createRoom,
@@ -133,7 +134,7 @@ for (const size of SIZES)
           page,
           `s.raid.boss = "${boss}"; s.phase = "briefing"; s.raid.result = undefined;`,
         );
-        await expect(page.locator(".rc-card.is-briefing")).toBeVisible();
+        await openGuide(page);
         await check(page, `${boss} briefing`);
         await push(
           page,
@@ -172,7 +173,7 @@ for (const size of SIZES)
       await createRoom(page);
       await pushUntilBattle(page);
       if (size.island) await setInsets(page, ISLAND);
-      await expect(page.locator(".rc-card.is-briefing")).toBeVisible();
+      await openGuide(page);
       await check(page, "spire briefing");
       await page.evaluate(() => {
         const w = window as any;

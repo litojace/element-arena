@@ -26,6 +26,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.unlist": "Quitar de Salas",
   "lobby.party.who": "Quién puede unirse",
   "lobby.party.leader": "Líder",
+  "lobby.party.atPlaza": "En la Plaza",
   "lobby.party.member": "Miembro",
   "lobby.party.reconnecting": "Reconectando",
   "lobby.party.ready": "Listo",

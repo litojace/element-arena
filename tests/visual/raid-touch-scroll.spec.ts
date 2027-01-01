@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { BRIEFING, GUIDE, openGuide } from "./briefing-page";
 import { openHub, openRaidHall, settle } from "./helpers";
 import { setInsets, ISLAND } from "./ui-measure";
 
@@ -302,10 +303,10 @@ for (const size of SIZES)
         w.__snap.phase = "briefing";
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing")).toBeVisible();
+      await openGuide(page);
       await page.waitForTimeout(800);
-      results.briefing = await swipe(page, ".rc-card.is-briefing .rc-body > *");
-      cuts.briefing = await clipped(page, ".rc-card");
+      results.briefing = await swipe(page, `${GUIDE} .rc-body > *`);
+      cuts.briefing = await clipped(page, BRIEFING);
       // Opened, its extra section makes the briefing longer still.
       await page.locator("#raid-briefing-extra > summary").click();
       await expect(page.locator("#raid-briefing-extra")).toHaveAttribute(
@@ -313,11 +314,8 @@ for (const size of SIZES)
         "",
       );
       await page.waitForTimeout(500);
-      results["briefing-open"] = await swipe(
-        page,
-        ".rc-card.is-briefing .rc-body > *",
-      );
-      cuts["briefing-open"] = await clipped(page, ".rc-card");
+      results["briefing-open"] = await swipe(page, `${GUIDE} .rc-body > *`);
+      cuts["briefing-open"] = await clipped(page, BRIEFING);
       await page.evaluate(() => {
         const w = window as any;
         w.__snap.phase = "finished";
@@ -330,7 +328,7 @@ for (const size of SIZES)
       cuts.results = await clipped(page, ".rx-sheet");
       // A touch battle locks zoom (touch-action: none, zoom-guard.ts); the
       // briefing and the results' Details keep panning, every part of them.
-      for (const card of [".rx-sheet", ".rc-card.is-briefing"]) {
+      for (const card of [".rx-sheet", BRIEFING]) {
         if (card !== ".rx-sheet")
           await page.evaluate(() => {
             const w = window as any;

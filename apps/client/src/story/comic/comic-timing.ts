@@ -12,6 +12,8 @@ import {
   type ToldFace,
 } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
+import { moodsOf } from "./acting/acts";
+import { lidsAt } from "./acting/turn-lids";
 import { BACKDROPS } from "./backdrops";
 import { panelCaption } from "./comic-caption";
 import type {
@@ -126,7 +128,8 @@ export const opensAt = (
   return still ? touched : 0;
 };
 
-/** When everything in the panel has started and landed (its motion ends). */
+/** When everything in the panel has started and landed (its motion ends). What
+ *  anyone acts (ComicActor.acts) holds no page up: it goes on under the words. */
 export function motionEnds(panel: ComicPanel) {
   const camera = cameraOf(panel);
   // (A camera that starts late ends late; one that starts at once may
@@ -241,6 +244,8 @@ export interface ActorFrame {
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: AnyMood;
   gaze?: Gaze;
+  /** How far its turns leave its eyes open (acting/turn-lids.ts). */
+  lids?: number;
   /** Its eyes are closed in sleep. */
   asleep: boolean;
   /** How far it has changed into its next look, 0 to 1 (ComicActor.changes). */
@@ -368,7 +373,7 @@ export function poundAt(
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
 export function moodAt(a: ComicActor, ms: number): AnyMood | undefined {
   let mood = a.mood;
-  for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
+  for (const m of moodsOf(a)) if (m.at <= ms) mood = m.mood;
   return mood;
 }
 
@@ -381,7 +386,7 @@ export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
 
 /** Every face an actor has in its panel that not every rig has loaded. */
 export function toldFaces(a: ComicActor): ToldFace[] {
-  const changes = [...(a.moods ?? []), ...(a.gazes ?? [])].map(({ at }) => at);
+  const changes = [...moodsOf(a), ...(a.gazes ?? [])].map(({ at }) => at);
   const faces = [-1, ...changes]
     .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
     .filter((face) => !isEverydayFace(face));
@@ -582,6 +587,7 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     gaze: gazeAt(a, ms),
+    lids: lidsAt(a, ms),
     asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
     lean: leanAt(a, ms),
