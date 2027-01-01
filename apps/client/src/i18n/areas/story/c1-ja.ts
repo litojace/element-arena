@@ -87,7 +87,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "見て！闘技場、すぐそこ！プランB、大成功！",
   "story.ch1.planC.fourSeconds": "登るのに午前中いっぱい。落ちるのに四秒。",
   "story.ch1.planC.planC": "…よし。プランC。",
-  "story.ch1.planC.scout": "オレ、先に峡谷を見てくる。追いついてこい！",
+  "story.ch1.planC.scout": "オレ、先に峡谷を見てくるね。追いかけてきて！",
   "story.ch1.planC.fillHoles": "先に、掘った穴を埋めてくるね。峡谷で会おう！",
 
   // Before stage 4.
@@ -103,7 +103,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…かまれたりしない？",
   "story.ch1.acorn.headbutts": "いえいえ。頭突きだけです。",
   "story.ch1.acorn.forThem":
-    "ひづめに直接、お願いします。角は、みんなの自信作なんです。",
+    "ひづめに手渡しで、お願いします。角は、みんなの自信作なんです。",
   "story.ch1.rule.stop":
     "止まって！あの峡谷は、目立ちたがりを食べちゃうよ。一人じゃ行かせない。",
   "story.ch1.rule.show":

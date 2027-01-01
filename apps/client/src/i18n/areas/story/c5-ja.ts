@@ -4,7 +4,7 @@ import type { storyC5 } from "./c5-en";
 
 const lines: Lines<typeof storyC5> = {
   "story.ch5.kicker": "第5章",
-  "story.ch5.title": "主役オーラ全開",
+  "story.ch5.title": "本日の主役",
   "story.ch5.before.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch5.before.count": "四人は、元の音に戻った。",
@@ -16,7 +16,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.welcome":
     "プリズム通りへようこそ！三人だけ？はい、サングラス。いいから、かけて。",
   "story.ch5.opening.astrabun":
-    "AstrabunはSnoozakuのごはん係。Mystowlは来るって言って、寝ちゃった。",
+    "AstrabunはSnoozakuのごはん係。Mystowlは来るって言ったのに、寝ちゃった。",
   "story.ch5.opening.nobodysSlept":
     "Auralynxは「何週間も誰も眠れてないところから探して」って。うん、ここだな。",
   "story.ch5.opening.sunglasses":
@@ -127,7 +127,7 @@ const lines: Lines<typeof storyC5> = {
     "平気。また生えてくるし。焼きゆずも、いいものだよ。",
   "story.ch5.court.twiceNow":
     "わたしのエコーに勝ったね。みんなの前で。見せ場を取ったの、二回目だよ。",
-  "story.ch5.court.mainCharacter": "いいよ。今日の主役は、きみだ。",
+  "story.ch5.court.mainCharacter": "いいよ。本日の主役は、きみだ。",
   "story.ch5.court.meABit": "わたしも、ちょっとは主役だったよね。",
   "story.ch5.court.itWasNot": "ないない。",
   "story.ch5.court.walkingInWith":
@@ -303,7 +303,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t4": "スポットライト",
   "story.name.c5-t5": "プリズムランス",
   "story.name.c5-t6": "ずっと遠くから",
-  "story.name.c5-t8": "主役オーラ全開",
+  "story.name.c5-t8": "本日の主役",
   "story.name.c5-s2": "衣装チェンジ",
   "story.sofar.c5.one":
     "Prismellは、灰色のすじを隠したくて光っていた。とてもきれいなのに。",

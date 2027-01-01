@@ -23,7 +23,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.before.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch2.before.count":
-    "今は、ずれている。一人は元の音に戻った。残りは六人。",
+    "その歌が今、ずれている。元の音に戻ったのは、まだ一人。残りは六人。",
   "story.ch2.before.last":
     "前回：Cragmuffがやっと座った。そして、井戸から王家のおふれが上がってきた。",
   "story.ch2.before.follow": "送り主を探して、しょっぱい水をたどってきた。",
@@ -38,14 +38,14 @@ const lines: Lines<typeof storyC2> = {
     "ところが今週は、機嫌をそこねると満ちてくる。それがまた、しょっちゅうでね。",
   "story.ch2.opening.wobbling":
     "おまけに海がずっと揺れていてね。お茶がこぼれてしまう。",
-  "story.ch2.opening.myTea": "わしのお茶！",
+  "story.ch2.opening.myTea": "ああっ、お茶が！",
   "story.ch2.opening.decree": "王家のおふれ：\n満潮にせよ。いますぐ。",
   "story.ch2.opening.sameSeal":
     "それ、Crabalotの印だよ。こういうの、どの井戸にも流してるんだ。",
   "story.ch2.opening.keeper":
     "Crabalotがここのキーパー。この土地の音、「レ」を守ってる。",
   "story.ch2.opening.sulks":
-    "あの子がすねると、海全部がすねる。今週なんて、自分で王さまになった。",
+    "あの子がすねると、海ごとすねる。今週なんて、自分で王さまになった。",
   "story.ch2.opening.alone": "こっちで何とかする。ひとりで。",
   "story.ch2.opening.keepUpWithMe":
     "一緒に来たい？なら、こっちの速さについてこられないと。",
@@ -172,7 +172,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.night.wentDark":
     "水の向こうで、インク壺ガーデンが暗くなった。灯りがひとつずつ。",
   "story.ch2.night.longerSlide":
-    "ふたりは舟で行って。わたしは残って、Crabalotに長いすべり台を作る。",
+    "舟はふたりで使って。わたしは残るよ。もっと長いすべり台、作らなきゃ。",
   "story.ch2.night.comeBack": "王の命令である：帰ってこい！…おねがい。",
   "story.ch2.night.coming": "…来る？",
   "story.keeper.panicking": "{title} · 大パニック",
