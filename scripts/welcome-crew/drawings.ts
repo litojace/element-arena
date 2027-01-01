@@ -14,9 +14,9 @@ import { FIGURE_BOX } from "../../apps/client/src/welcome-deck/figure-box";
 export const CREW_DIR = fileURLToPath(
   new URL("../../apps/client/src/welcome-deck/painted/crew/", import.meta.url),
 );
-/** Picture pixels to a deck unit: a phone shows 3 at most, a 1440 x 900
- *  laptop with a 2x screen 3.4. */
-const SHARP = 4;
+/** Picture pixels to a deck unit: the sharpest phones show 3.7, a 13-inch
+ *  tablet held upright 4.6. */
+const SHARP = 5;
 
 export interface Drawing {
   id: CrewMember["id"];

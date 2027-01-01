@@ -63,8 +63,8 @@ The owner's rules for it (29 Dec):
 ## The crew's pictures
 
 `npx tsx scripts/welcome-crew/paint.mts` paints each champion's posed drawing as
-one WebP in `painted/crew/`, 4 pixels to a deck unit: about what a phone or a
-laptop's sharp screen shows. Run it after changing a pose, a tool, a mark, or
+one WebP in `painted/crew/`, 5 pixels to a deck unit: the sharpest phones show
+3.7, a 13-inch tablet held upright 4.6. Run it after changing a pose, a tool, a mark, or
 one of the ten champions or its Sky Pirates skin, look at the title, and commit
 what it writes. A unit test hashes each drawing and names whose picture is old.
 
