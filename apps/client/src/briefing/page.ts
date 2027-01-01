@@ -77,7 +77,7 @@ export function briefingPage(
         },
       })
     : "";
-  const head = `<header class="bf-head"><span class="bf-kicker">${esc(w.kicker)}</span><h2 class="bf-title">${esc(w.title)}</h2>${tell(w)}</header>`;
+  const head = `<header class="bf-head${w.told ? " is-told" : ""}"><span class="bf-kicker">${esc(w.kicker)}</span><h2 class="bf-title">${esc(w.title)}</h2>${tell(w)}</header>`;
   const body = `<div class="bf-goal"><p class="bf-aim${w.told ? " is-told" : ""}">${esc(w.aim)}</p>${waves(w.waves)}${w.notes.map((n) => `<p class="bf-note">${esc(n)}</p>`).join("")}${stars(w.stars)}${reward(w.reward)}${note && `<div class="bf-meta">${note}</div>`}</div>`;
   const foot = `<footer class="bf-foot">${more}${ready}</footer>`;
   return `<div class="ui bf" role="dialog" aria-label="${esc(w.title)}"><div class="bf-scene"></div>${head}${body}${foot}${guide && guideSheet(guide)}</div>`;

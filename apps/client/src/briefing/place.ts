@@ -6,7 +6,7 @@ import type { Snapshot } from "@arena/shared";
 import { BACKDROPS, type ComicBackdrop } from "../story/comic/backdrops";
 import type { Backdrop } from "../story/comic/backdrops/backdrop";
 import { picturesFor } from "../story/comic/comic-backdrops";
-import { STAGE_PLACES } from "./stage-places";
+import { STAGE_PLACES, STANDS_FROM } from "./stage-places";
 import { FRAME } from "../story/comic/scenery/vale-frame";
 import { loadPictures } from "../story/comic/scenery/pictures";
 
@@ -27,7 +27,8 @@ export interface Ground {
   eye: number;
   /** The furthest feet stand: before the wall and every thing in the picture. */
   back: number;
-  /** The nearest: past what lies before the part to stand on (grass). */
+  /** The nearest: past what lies before the part to stand on (grass,
+   *  the steps up to a deck). */
   near: number;
 }
 /** Feet stay this far before what stands behind them. */
@@ -45,6 +46,6 @@ export function groundOf(place: ComicBackdrop, shape: number): Ground {
   return {
     eye: floor.eye,
     back: Math.min(floor.wall, ...feet) - BEFORE,
-    near: floor.near ?? 0,
+    near: STANDS_FROM[place] ?? floor.near ?? 0,
   };
 }

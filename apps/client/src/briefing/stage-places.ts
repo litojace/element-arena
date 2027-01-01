@@ -1,4 +1,5 @@
 import type { ComicBackdrop } from "../story/comic/backdrops";
+import { HEIGHTS_GROUND } from "../story/comic/backdrops/dozy-heights-ground";
 
 /**
  * The place of each stage with a briefing, as its own comics show it. One
@@ -28,4 +29,14 @@ export const STAGE_PLACES: Readonly<Record<string, ComicBackdrop>> = {
   "finale-t1": "vale-night",
   "finale-t4": "root-seven",
   "finale-t5": "root-seven",
+};
+
+/**
+ * The nearest line a briefing stands on, in percent of the picture's height,
+ * where the picture has a second ground before the one the two sides share:
+ * the Nest's landing, with its steps, lies under its deck. (The comics stand
+ * on both, so it is not in the floor's own note.)
+ */
+export const STANDS_FROM: Partial<Record<ComicBackdrop, number>> = {
+  "heights-nest": HEIGHTS_GROUND.nestDeck,
 };

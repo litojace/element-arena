@@ -12,6 +12,7 @@ import {
   type Covered,
 } from "../../apps/client/src/briefing/panels";
 import { COURT, groundOf } from "../../apps/client/src/briefing/place";
+import { HEIGHTS_GROUND } from "../../apps/client/src/story/comic/backdrops/dozy-heights-ground";
 import { STAGE_PLACES } from "../../apps/client/src/briefing/stage-places";
 
 /** The page at four sizes: its picture, and what the goals and the buttons
@@ -136,6 +137,16 @@ describe.each(Object.keys(PAGES))("a briefing at %s", (page) => {
       expect(heroes[0].height).toBeGreaterThanOrEqual(KNOWN);
     },
   );
+
+  it("stands on the Nest's deck, not on the steps before it", () => {
+    const { heroes, foes } = sides(
+      cast(4, [[echo("keeper")]]),
+      page,
+      "heights-nest",
+    );
+    for (const { bottom } of [...heroes, ...foes])
+      expect(bottom).toBeGreaterThanOrEqual(HEIGHTS_GROUND.nestDeck);
+  });
 
   it("only a captain and a Keeper are bigger, and clearly so", () => {
     for (const party of PARTIES) {

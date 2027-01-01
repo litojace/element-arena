@@ -285,6 +285,13 @@
   width: 35%;
 }
 
+/* On a phone a Keeper on a raised floor stands as high as these words: they
+   end before it (tests/visual/briefing-words.spec.ts). */
+@media (max-width: 999px) {
+  :root[data-ui="poster"] .bf .bf-head.is-told .bf-why {
+    max-width: calc(40vw - var(--l));
+  }
+}
 /* A small phone: one line for the title, less room round the goals. */
 @media (max-width: 740px) {
   :root[data-ui="poster"] :is(#arena-overlay, .bf-leaving) .bf .bf-title {
