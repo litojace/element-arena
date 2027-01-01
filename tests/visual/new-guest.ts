@@ -6,8 +6,8 @@ import { expect, type Page } from "@playwright/test";
 export const levelOne = (page: Page) =>
   page.addInitScript(() => {
     (window as any).__economyPatch = {
-      // (Nor anything bought, or worn.)
-      balance: 0,
+      // (Nothing bought or worn; the coins are what the training pays.)
+      balance: 100,
       looks: {},
       journey: {
         xp: 0,
