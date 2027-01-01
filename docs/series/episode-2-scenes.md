@@ -50,13 +50,13 @@ it is filmed once more before it is shown.
 | 3     | 15–20  | locked | 4.4   | 6      | 1 Jan  |
 | 4     | 21–26  | locked | 10.3  | 12     | 31 Dec |
 | 5     | 27–31  | locked | 6     | 6      | 1 Jan  |
-| 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
-| 7     | 40–43b | locked | 5     | 6      | 31 Dec |
-| 8     | 44–47  | locked | 11    | 11     | 1 Jan  |
-| 9     | 48–52  | locked | 6.5   | 6      | 31 Dec |
-| 10    | 53–57  | locked | 6     | 8      | 31 Dec |
-| 11    | 58–62  | locked | 6     | 6      | 31 Dec |
-| 12    | 63–64  | locked | 5.7   | 8      | 31 Dec |
+| 6     | 32–39  | locked | 12.2  | 13     | 1 Jan  |
+| 7     | 40–43b | locked | 5.3   | 7      | 1 Jan  |
+| 8     | 44–47  | locked | 11.3  | 12     | 1 Jan  |
+| 9     | 48–52  | locked | 6.8   | 7      | 1 Jan  |
+| 10    | 53–57  | locked | 6.3   | 9      | 1 Jan  |
+| 11    | 58–62  | locked | 6.3   | 7      | 1 Jan  |
+| 12    | 63–64  | locked | 6     | 9      | 1 Jan  |
 
 What comes next (31 December, 10 AM PT): **the shadow mends.** The owner asked
 about Cindrake's shadow in 4 to 6, and the lead had the whole film swept by the
@@ -84,8 +84,8 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
 5. The box's track on the table (the owner, 1 January, 1:55 AM PT: it was gone
    from the oven's blast on; its look approved 2:40 AM PT): 36, 37, 39 to 41,
    42b, 43, 44, 47, 49 to 51, 53, 55, 58 to 61, 63 and 64 filmed anew, all else
-   the same to the picture (`episode-2-traces.md`). Shown whole as the vault's
-   `again/ep2-film.mp4`; 6 to 12 are locked anew on the owner's yes to it. About
+   the same to the picture (`episode-2-traces.md`). Shown whole; 6 to 12 are locked anew on the owner's yes to the film, picture
+   and sound (1 January). It is the vault's `film/ep2-film.mp4`. About
    2.5 hours, two rounds of the look (A, B). In 42b, 43 and 49 the approved
    pictures stay, with only the track's place from the new take: they had been
    filmed by older code than their scenes' locks name.
