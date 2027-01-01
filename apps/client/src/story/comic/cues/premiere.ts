@@ -35,4 +35,22 @@ export const PREMIERE_CUES = {
       ],
     },
   },
+  // A little wind goes through the meadow's leaves, once, and is gone.
+  leavesPass: {
+    recording: "story-leaves-pass",
+    recipe: {
+      gain: fromDb(-4),
+      layers: [
+        {
+          noise: true,
+          length: 1.5,
+          attack: 0.6,
+          hold: 0.2,
+          level: 0.12,
+          filter: { type: "bandpass", from: 2200, to: 2800, q: 0.6 },
+          flutter: { rate: 1.6, depth: 0.35 },
+        },
+      ],
+    },
+  },
 } satisfies Record<string, CueSpec>;

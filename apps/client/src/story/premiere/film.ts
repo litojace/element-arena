@@ -40,6 +40,7 @@ const LOUD = {
   steps: 1.4,
   cloth: 0.8,
   bird: 2.2,
+  leaves: 0.5,
 } as const;
 
 /** The song everything hums, as far as anybody gets: its notes' semitones. */
@@ -327,7 +328,8 @@ const SEVEN: ComicPanel = {
 };
 
 /** You finish the song, a small rest, and then it comes, in no note's place.
- *  After it nobody makes a sound; only the wind in the leaves comes back. */
+ *  After it nobody makes a sound; only a little wind in the leaves comes back
+ *  (a cue: the place's own leaves rest for seconds on end, as they like). */
 export const WRONG = {
   hums: 250,
   every: 340,
@@ -355,16 +357,11 @@ const WRONG_NOTE: ComicPanel = {
       cutAfter: BOBWHITE.bob,
     },
     ...wrongNote(WRONG.at),
+    { at: WRONG.windAgain, cue: "leavesPass", volume: LOUD.leaves },
   ],
   sound: {
     ...AIR,
-    hush: [
-      {
-        at: WRONG.at,
-        until: WRONG.windAgain,
-        why: "The wrong note takes the meadow with it.",
-      },
-    ],
+    hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
   },
   actors: [
     // (Nearer than in the first picture: the one at the far left is out of it.)
@@ -418,6 +415,7 @@ const SUSPECT: ComicPanel = {
   ms: 5000,
   camera: camera(5000, [0, 0, 1.02], [-1, 0, 1.08]),
   cues: [{ at: LOOKS.away, cue: "clothStir", volume: LOUD.cloth }],
+  sound: { silent: "Everybody listens; the leaves it has left are a cue." },
   actors: [
     {
       who: "sheep-right",

@@ -25,6 +25,7 @@ import {
   moodAt,
 } from "../../apps/client/src/story/comic/comic-timing";
 import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
+import { HEARD_MS } from "../../apps/client/src/story/comic/cues/heard-for";
 import { KEEPER_NOTES } from "../../apps/client/src/story/comic/cues/notes";
 import { storyintro as EN } from "../../apps/client/src/i18n/areas/storyintro/en";
 import { fakeRig } from "./fake-rig";
@@ -37,6 +38,8 @@ const at = (line: string): ComicPanel => {
   if (!panel) throw new Error(`no picture of the premiere says "${line}"`);
   return panel;
 };
+/** The wrong note, both of it. */
+const wrong = () => at("wrong").cues!.filter((c) => c.cue === "sour");
 const TONGUES = import.meta.glob<Record<string, Record<string, string>>>(
   "../../apps/client/src/i18n/areas/storyintro/*.ts",
   { eager: true },
@@ -108,7 +111,6 @@ describe("the song", () => {
   /** The sour recording sounds 207.1 Hz and the Keepers' DO 261.6 (both by
    *  FFT): so much over the DO below it. */
   const SOUR = 12 * Math.log2(207.1 / (261.6 / 2));
-  const wrong = () => at("wrong").cues!.filter((c) => c.cue === "sour");
 
   it("is broken by a note that is no Keeper's: between two, near neither", () => {
     expect(wrong()).toHaveLength(2);
@@ -134,7 +136,9 @@ describe("the song", () => {
     const ends = Math.max(...hum.map((c) => c.at + c.cutAfter!));
     expect(wrong()[0].at - ends).toBeGreaterThan(400);
     const last = Math.max(...wrong().map((c) => c.at));
-    expect(cues.filter((c) => c.at > last)).toEqual([]);
+    // (Only the leaves do: "the places behind it", below.)
+    const after = cues.filter((c) => c.at > last);
+    expect(after.map((c) => c.cue)).toEqual(["leavesPass"]);
   });
 
   it("breaks each wave on its note, as they are drawn", () => {
@@ -172,23 +176,30 @@ describe("the places behind it", () => {
       "peaks-hearth",
       undefined,
       "vale-day",
-      "vale-day",
+      undefined,
       "vale-day",
     ]);
   });
 
-  it("stop at the wrong note; then only the leaves' wind comes back", () => {
+  it("stop at the wrong note, and come back as you walk off", () => {
     const quiet = quietStretches(at("wrong"));
-    for (let ms = WRONG.at; ms < WRONG.windAgain; ms += 100)
+    for (let ms = WRONG.at; ms < at("wrong").ms!; ms += 100)
       expect(levelAt(quiet, ms), `${ms} ms`).toBe(0);
-    // (Long enough that the note is missed, too short to sound like a fault.)
-    expect(WRONG.windAgain - WRONG.at).toBeGreaterThan(2500);
-    expect(at("wrong").ms! - WRONG.windAgain).toBeGreaterThanOrEqual(1000);
-    expect(levelAt(quiet, WRONG.windAgain)).toBe(1);
-    for (const line of ["sheep", "off"]) {
-      expect(at(line).sound?.silent, line).toBeUndefined();
-      expect(levelAt(quietStretches(at(line)), 100), line).toBe(1);
-    }
+    expect(levelAt(quietStretches(at("off")), 400)).toBe(1);
+  });
+
+  it("send one little wind after the wrong note, once it has been missed", () => {
+    const winds = panels.flatMap((p) =>
+      p.cues!.filter((c) => c.cue === "leavesPass"),
+    );
+    expect(winds).toHaveLength(1);
+    expect(at("wrong").cues).toContain(winds[0]);
+    // A good second of nothing first; never so long that it sounds broken.
+    const ends = Math.max(...wrong().map((c) => c.at + HEARD_MS[c.cue]));
+    expect(winds[0].at - ends).toBeGreaterThan(900);
+    expect(winds[0].at - ends).toBeLessThan(2500);
+    const nextIn = at("wrong").ms! + at("sheep").cues![0].at;
+    expect(nextIn - winds[0].at - HEARD_MS.leavesPass).toBeLessThan(2000);
   });
 
   it("stay under the song in the meadow, well under it", () => {

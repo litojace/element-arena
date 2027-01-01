@@ -98,9 +98,11 @@ the song's pause hold. There is no music.
 level: [audio/story-soundscapes.md](audio/story-soundscapes.md)): the meadow's
 leaves, the shore, the fire. A bobwhite, far off, answers your hum once. In
 the fifth picture the wrong note comes where its "WHITE" would, and takes the
-meadow with it: for a good second after it nothing is heard at all. Then the
-leaves' wind comes back, alone (`WRONG.windAgain`), or the silence would sound
-like a fault; the bird is back as you walk off. Put nothing else there.
+meadow with it: for a good second after it nothing is heard at all. Then a
+little wind goes through the leaves, alone (`leavesPass` at `WRONG.windAgain`),
+or the silence would sound like a fault; the bird is back as you walk off. Put
+nothing else there. (It is a cue, not the place's bed: that is single stirs with
+ten seconds between them, and the film would often fall in a rest.)
 
 **Your snack is seen from behind**, so it is nearer than you: the stick lies
 over your head's side, gills and ears too, from the shoulder out to the bundle,

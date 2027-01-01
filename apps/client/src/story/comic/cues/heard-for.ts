@@ -94,6 +94,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
   lanternCatch: 490,
   lanternCreak: 990,
   lap: 2600,
+  leavesPass: 3300,
   leavesStir: 480,
   lever: 720,
   logs: 1490,
