@@ -265,15 +265,11 @@ test("animals walk", async ({ browser }) => {
   await ctx.close();
 });
 
-/** The small ones round the pond, each on a path of its own that is the same
- *  in every checkout: koi by color (and when each leaps), butterflies by the
- *  order they are drawn in, dragonflies by color. */
+/** The small ones round the pond. The butterflies and the dragonflies keep
+ *  to paths of their own, the same in every checkout: butterflies by the
+ *  order they are drawn in, dragonflies by color. The koi and the ducks are
+ *  the game's own; at `LEAPS_AT`, all three koi leap and the ducks upend. */
 const SMALL = {
-  koi: {
-    "#ff8a3d": { dx: -70, dy: 96, leaps: 0.7 },
-    "#ffffff": { dx: 60, dy: 124, leaps: 2.6 },
-    "#ffd65b": { dx: 190, dy: 100, leaps: 4.4 },
-  },
   butterflies: [
     [-150, -30],
     [-105, -62],
@@ -284,138 +280,125 @@ const SMALL = {
     [-190, -66],
   ],
   dragonflies: {
-    "#4fd0ff": [-120, 100],
-    "#ff7fb8": [10, 90],
-    "#8fe36a": [130, 112],
+    "#4fd0ff": [-120, 90],
+    "#ff7fb8": [-60, 120],
+    "#8fe36a": [30, 100],
   },
   sparrow: { dx: -120, dy: 22 },
 };
+const LEAPS_AT = [45, 125];
+/** What is taken where: every frame for the clip, or one still. */
+const SMALL_SHOTS = [
+  { size: SIZES[0], when: "day", tod: 0.42, all: true },
+  { size: SIZES[0], when: "night", tod: 0.02, all: false },
+  { size: SIZES[1], when: "day", tod: 0.42, all: false },
+  { size: SIZES[1], when: "night", tod: 0.02, all: false },
+];
 
-test("small animals", async ({ browser }) => {
-  test.skip(!SETS.includes("animals-small"));
-  const ctx = await browser.newContext({
-      viewport: { width: 844, height: 390 },
-      deviceScaleFactor: 2,
-    }),
-    page = await ctx.newPage();
-  await openAll(page);
-  const [x, y] = [2290, 1290];
-  await page.evaluate(
-    async ({ gfx, SMALL, x, y }) => {
-      const { GFX } = await import(/* @vite-ignore */ gfx),
-        w = window as any,
-        { fish, butterfly, dragonfly } = GFX,
-        LEAP_S = 1 / 1.4;
-      const since = (t: number) => t - (w.__start ??= t);
-      GFX.fish = (g: any, t: number, ...a: any[]) => {
-        const c = a[3],
-          o = (SMALL.koi as any)[c],
-          u = since(t),
-          // Round an ellipse, so it turns every way.
-          at = (v: number) => [
-            x + o.dx + Math.cos(v * 0.9 + o.dx) * 46,
-            y + o.dy + Math.sin(v * 0.9 + o.dx) * 20,
-          ],
-          leap = (u - o.leaps) / LEAP_S;
-        if (a[4]) return; // The scene's own leaps.
-        const airborne = leap > 0 && leap < 1,
-          v = airborne ? o.leaps : u,
-          [px, py] = at(v),
-          [qx, qy] = at(v + 0.05),
-          turn = Math.atan2(qy - py, qx - px);
-        w.__leaps ??= {};
-        w.__leaps[c] = airborne ? [px, py, turn, leap] : null;
-        if (!airborne) fish(g, t, px, py, turn, c);
-      };
-      let n = 0;
-      GFX.butterfly = (
-        g: any,
-        t: number,
-        bx: number,
-        by: number,
-        ...a: any
-      ) => {
-        const i = n++ % SMALL.butterflies.length,
-          [dx, dy] = SMALL.butterflies[i],
-          u = since(w.__now ?? t) + i * 1.3;
-        butterfly(
-          g,
-          t,
-          x + dx + Math.sin(u * 0.7) * 26 + Math.sin(u * 1.9) * 9,
-          y + dy + Math.cos(u * 0.9) * 12 + Math.sin(u * 3) * 4,
-          ...a,
-        );
-      };
-      GFX.dragonfly = (
-        g: any,
-        t: number,
-        _x: number,
-        _y: number,
-        _f: number,
-        c: string,
-        ...a: any[]
-      ) => {
-        w.__now = t;
-        n = 0;
-        const [dx, dy] = (SMALL.dragonflies as any)[c],
-          u = since(t) * 0.6 + dx,
-          hop = Math.floor(u) + Math.min(1, (u % 1) * 4) ** 2,
-          spot = (k: number) => Math.sin(k * 2.4 + dy) * 34,
-          from = Math.floor(hop);
-        dragonfly(
-          g,
-          t,
-          x + dx + spot(from) + (spot(from + 1) - spot(from)) * (hop - from),
-          y + dy - 34 + Math.sin(t * 5 + dx) * 2,
-          spot(from + 1) > spot(from) ? 1 : -1,
-          c,
-          ...a,
-        );
-        const l = w.__leaps ?? {};
-        if (c === "#8fe36a")
-          for (const k of Object.keys(l))
-            if (l[k])
-              fish(
-                g,
-                t,
-                l[k][0],
-                l[k][1],
-                l[k][2],
-                k,
-                Math.sin(l[k][3] * Math.PI) * 50,
-                l[k][3],
-              );
-      };
-      w.__plazaPosition(x, y);
-      w.__plaza.place({ x, y, vx: 0, vy: 0 });
-      w.__plaza.setTod(0.42);
-      for (const b of w.__plaza.animals().pigeons)
-        Object.assign(b, { x: 60, y: 60, fly: 0, z: 0, wait: 99, st: "idle" });
-    },
-    { gfx: await gfxOf(page), SMALL, x, y },
-  );
-  await stopClock(page);
-  for (let i = 0; i < 18; i++) await tick(page, 0.1);
-  await page.evaluate(
-    ({ x, y, o }) => {
-      const w = window as any;
-      w.__plaza.place({ x, y, vx: 0, vy: 0 });
-      delete w.__start;
-      Object.assign(
-        w.__plaza.animals().pigeons.find((b: any) => b.kind === "sparrow"),
-        { x: x + o.dx, y: y + o.dy, st: "walk", wait: 0, face: 1, fly: 0 },
-        { tx: x + o.dx + 60, ty: y + o.dy },
-      );
-    },
-    { x, y, o: SMALL.sparrow },
-  );
-  mkdirSync(`${OUT}/small`, { recursive: true });
-  for (let i = 0; i < 180; i++) {
-    await tick(page, 1 / 30);
-    await page.screenshot({
-      path: `${OUT}/small/${String(i).padStart(4, "0")}.png`,
-      animations: "allow",
+for (const { size, when, tod, all } of SMALL_SHOTS)
+  test(`small animals ${size.name} ${when}`, async ({ browser }) => {
+    test.skip(!SETS.includes("animals-small"));
+    const ctx = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        deviceScaleFactor: 2,
+      }),
+      page = await ctx.newPage();
+    await openAll(page);
+    const [x, y] = [2210, 1300];
+    await page.evaluate(
+      async ({ gfx, SMALL, x, y, tod }) => {
+        const { GFX } = await import(/* @vite-ignore */ gfx),
+          w = window as any,
+          { butterfly, dragonfly } = GFX;
+        const since = (t: number) => t - (w.__start ??= t);
+        let n = 0;
+        GFX.butterfly = (
+          g: any,
+          t: number,
+          _x: number,
+          _y: number,
+          ...a: any
+        ) => {
+          const i = n++ % SMALL.butterflies.length,
+            [dx, dy] = SMALL.butterflies[i],
+            u = since(w.__now ?? t) + i * 1.3;
+          butterfly(
+            g,
+            t,
+            x + dx + Math.sin(u * 0.7) * 26 + Math.sin(u * 1.9) * 9,
+            y + dy + Math.cos(u * 0.9) * 12 + Math.sin(u * 3) * 4,
+            ...a,
+          );
+        };
+        GFX.dragonfly = (
+          g: any,
+          t: number,
+          _x: number,
+          _y: number,
+          _f: number,
+          c: string,
+          ...a: any[]
+        ) => {
+          w.__now = t;
+          n = 0;
+          const [dx, dy] = (SMALL.dragonflies as any)[c],
+            u = since(t) * 0.6 + dx,
+            hop = Math.floor(u) + Math.min(1, (u % 1) * 4) ** 2,
+            spot = (k: number) => Math.sin(k * 2.4 + dy) * 34,
+            from = Math.floor(hop);
+          dragonfly(
+            g,
+            t,
+            x + dx + spot(from) + (spot(from + 1) - spot(from)) * (hop - from),
+            y + dy - 34 + Math.sin(t * 5 + dx) * 2,
+            spot(from + 1) > spot(from) ? 1 : -1,
+            c,
+            ...a,
+          );
+        };
+        w.__plazaPosition(x, y);
+        w.__plaza.place({ x, y, vx: 0, vy: 0 });
+        w.__plaza.setTod(tod);
+        for (const b of w.__plaza.animals().pigeons)
+          Object.assign(b, { x: 60, y: 60, fly: 0, z: 0, wait: 99 });
+      },
+      { gfx: await gfxOf(page), SMALL, x, y, tod },
+    );
+    await stopClock(page);
+    // No koi leaps but when they all do.
+    await page.evaluate(() => {
+      const w = window as any,
+        chance = Math.random;
+      Math.random = () => w.__chance ?? 0.02 + chance() * 0.98;
     });
-  }
-  await ctx.close();
-});
+    for (let i = 0; i < 18; i++) await tick(page, 0.1);
+    await page.evaluate(
+      ({ x, y, o }) => {
+        const w = window as any;
+        w.__plaza.place({ x, y, vx: 0, vy: 0 });
+        delete w.__start;
+        Object.assign(
+          w.__plaza.animals().pigeons.find((b: any) => b.kind === "sparrow"),
+          { x: x + o.dx, y: y + o.dy, st: "walk", wait: 0, face: 1, fly: 0 },
+          { tx: x + o.dx + 60, ty: y + o.dy },
+        );
+      },
+      { x, y, o: SMALL.sparrow },
+    );
+    const still = LEAPS_AT[0] + 9;
+    mkdirSync(`${OUT}/small`, { recursive: true });
+    for (let i = 0; i < (all ? 180 : still + 1); i++) {
+      await page.evaluate((leap) => {
+        (window as any).__chance = leap ? 0.00001 : undefined;
+      }, LEAPS_AT.includes(i));
+      await tick(page, 1 / 30);
+      if (all || i === still)
+        await page.screenshot({
+          path: all
+            ? `${OUT}/small/${String(i).padStart(4, "0")}.png`
+            : `${OUT}/small-${when}-${size.name}.png`,
+          animations: "allow",
+        });
+    }
+    await ctx.close();
+  });

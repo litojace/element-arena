@@ -129,6 +129,7 @@ import { mapWalkToast } from "./plaza-map-walk";
 import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
 import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+import { KOI_LEAP, koiCanLeap } from "./plaza-koi";
 import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
@@ -4690,7 +4691,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           fish.y,
           fish.ang as number,
           fish.c,
-          Math.sin(fish.jump * Math.PI) * 50,
+          Math.sin(fish.jump * Math.PI) * KOI_LEAP,
           fish.jump,
         );
     });
@@ -4773,7 +4774,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       f.ang = Math.atan2(ny - f.y, nx - f.x);
       f.x = nx;
       f.y = ny;
-      if (Math.random() < dt * 0.03) f.jump = 0.01;
+      if (Math.random() < dt * 0.03 && koiCanLeap(POND, nx, ny)) f.jump = 0.01;
     });
     PIGEONS.forEach((b) => {
       // (One standing in the basin, as placed at the start, steps out.)

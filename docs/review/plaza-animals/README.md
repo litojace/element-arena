@@ -7,7 +7,8 @@ Review pictures only; they leave with the pull request.
 - `real-plaza-close-day.png`, `-night.png`: the same animals cut from the real screens (844x390), 6x a CSS pixel.
 - `plaza-<size>-<day|night>.jpg`: whole screens, today left, new right.
 - `walk-today-new.mp4`: at the game's own speed, 30 frames a second. The cat and the duck walk only in this clip: in the game the cat keeps its bench and the ducks stay on the water.
-- `small-poses-5x.png`, `small-today-new.mp4`: the sparrow, the koi, the butterflies and the dragonflies, today over new. In the clip each keeps to a path of its own, the same in both, and the leaps are timed.
+- `small-poses-5x.png`, `small-today-new.mp4`: the sparrow, the koi, the butterflies and the dragonflies, today over new. In the clip the butterflies and dragonflies keep to paths of their own, the same in both; the koi and the ducks are the game's, all told to leap and tip up twice.
+- `small-plaza-<size>.jpg`: the same ones on whole screens, by day and by night.
 
 ## Every animal today
 
@@ -26,7 +27,7 @@ Size: about, in CSS px on a phone (both 844x390 and 667x375 show the Plaza at 0.
 | Butterflies  | 25x16      | 7, and small plain ones     | flower beds, trees            | flutter                         | see `gfx-animals.ts`               |
 | Dragonflies  | 16x14      | 3, and 2 while fishing      | the pond                      | hover, dart                     | the fishing two have their own art |
 
-A crow is drawn in the code but never shown. Low graphics leaves out the ambient animals.
+The crow in the old code was never shown, and is gone. Low graphics leaves out the ambient animals.
 
 ## Measured, today → new
 
@@ -52,10 +53,11 @@ Mean luminance (0–255) and drawn size (world px), over two seconds of each pos
 
 `PERF_FULL=1 LOOK=perf` (scripts/plaza-look/perf.spec.ts): by the pond with a crowd of twelve and every animal near, CPU slowed 4 times, two runs each.
 
-| Graphics | Today                                 | New                           |
-| -------- | ------------------------------------- | ----------------------------- |
-| Low      | 6.8, 7.2 ms a frame, 36.9, 36.3 fps   | 6.9, 6.9 ms, 37.1, 37.1 fps   |
-| High     | 20.1, 19.5 ms a frame, 11.9, 11.8 fps | 20.5, 22.6 ms, 10.8, 10.2 fps |
+| Graphics              | Today                                    | New                                      |
+| --------------------- | ---------------------------------------- | ---------------------------------------- |
+| Low, 2 runs           | 6.8, 7.2 ms a frame                      | 6.9, 6.9 ms                              |
+| High, 7 runs in turns | median 24.9 ms, mean 24.0 (18.6 to 26.0) | median 25.3 ms, mean 25.6 (23.6 to 30.0) |
 
-34 animals (eight sparrows for a flock) drawn at once, alone, CPU not slowed: 1.8 ms today, 3.2 ms new. The harness draws on the CPU, so this compares; it is not a phone's number.
-Baking them while the Plaza opens: about 10 ms today, 34 ms new, once.
+High first held about 3 ms slower (3 runs in turns: mean 23.9 against 27.0). The pictures were baked at 3x, so each needed shrunk copies, and had wide empty margins, the birds' wings above all. They are baked at 2x now, as the Plaza's other sprites, and trimmed.
+34 animals (eight sparrows for a flock) drawn at once, alone, CPU not slowed: 1.8 ms today, 2.8 ms new. The harness draws on the CPU, so this compares; it is not a phone's number.
+Baking them while the Plaza opens: about 10 ms today, 32 ms new, once.

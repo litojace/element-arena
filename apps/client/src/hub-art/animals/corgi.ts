@@ -93,7 +93,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /** The body, from the hip (0, 0) to the shoulder (SPINE, 0). */
   const torso = () =>
     memo("corgi-torso", () =>
-      bake(54, 32, 13, 17, (g) => {
+      bake(50, 27, 12, 15, (g) => {
         const shape = outline(TORSO);
         within(g, shape, LINE, () => {
           const gr = g.createLinearGradient(0, -12, 0, 9);
@@ -146,7 +146,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /** The thigh over the hip, melting into the flank above it. */
   const haunch = () =>
     memo("corgi-haunch", () =>
-      bake(26, 26, 13, 11, (g) => {
+      bake(21, 18, 11, 8, (g) => {
         const shape = outline([
           [-8.4, -5],
           [-1, -9],
@@ -227,7 +227,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /** The neck: 10 units from the withers (0, 0) down to the head. */
   const neck = () =>
     memo("corgi-neck", () =>
-      bake(28, 24, 14, 8, (g) => {
+      bake(24, 17, 11, 1, (g) => {
         within(
           g,
           outline([
@@ -271,7 +271,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /** The skull, turned a little toward us: no ears, eyes or muzzle. */
   const skull = () =>
     memo("corgi-skull", () =>
-      bake(32, 28, 15, 14, (g) => {
+      bake(28, 25, 15, 13, (g) => {
         const shape = outline([
           [-11, 1.4],
           [-9.6, -6.4],

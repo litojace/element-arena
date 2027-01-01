@@ -92,7 +92,7 @@ export function makeSparrow(K: AnimalKit, B: Brushes, parts: BirdParts) {
   /** The body with its folded wing and tail; the hips are at (0, 0). */
   const body = () =>
     memo("sparrow-body3", () =>
-      bake(34, 24, 20, 13, (g) => {
+      bake(30, 20, 19, 11, (g) => {
         // A short tail, a little cocked.
         for (const [a, c] of [
           [-0.1, dk(BACK, 0.4)],

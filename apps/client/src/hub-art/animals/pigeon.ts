@@ -75,7 +75,7 @@ export function makePigeon(K: AnimalKit, B: Brushes, parts: BirdParts) {
   /** The body with its folded wing and tail; the hips are at (0, 0). */
   const body = () =>
     memo("pigeon-body3", () =>
-      bake(38, 22, 23, 12, (g) => {
+      bake(34, 19, 22, 10, (g) => {
         // The tail: long feathers, a dark band at the end.
         for (const [a, y, c] of [
           [0.3, 1.2, dk(SLATE, 0.2)],

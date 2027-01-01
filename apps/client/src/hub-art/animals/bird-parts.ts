@@ -155,16 +155,14 @@ export function makeBirdParts(K: AnimalKit, B: Brushes) {
   /** The wings of one bird: `wing` at a height, near or far. */
   function wings(name: string, look: WingLook) {
     const at = (i: number, far: boolean) =>
-      memo(`${name}-wing3:${far}:${i}`, () =>
-        bake(28, 56, 16, 28, (g) =>
-          spread(
-            g,
-            look,
-            WING_LO + (i / (WING_FRAMES - 1)) * (1 - WING_LO),
-            far,
-          ),
-        ),
-      );
+      memo(`${name}-wing3:${far}:${i}`, () => {
+        const k = WING_LO + (i / (WING_FRAMES - 1)) * (1 - WING_LO),
+          // No taller than the wing stands at this height, and a margin.
+          tall = Math.ceil(Math.abs(k) * 26) + 2;
+        return bake(20, tall + 2, 11, k > 0 ? tall : 2, (g) =>
+          spread(g, look, k, far),
+        );
+      });
     const wing = (k: number, far: boolean) =>
       at(
         Math.round(

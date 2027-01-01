@@ -19,7 +19,7 @@ export const ANIMAL_KEY = "animal:";
  * Each is drawn in its own file in animals/, with the brushes of kit.ts;
  * those that walk plant their feet by gait.ts. All face +x.
  *
- * Cheap for the Plaza: whatever does not move is painted once into a 3x
+ * Cheap for the Plaza: whatever does not move is painted once into a
  * canvas (`bake`, kept in GFX's cache, so `release` frees it too); only the
  * parts that move are placed each frame. `who` is the animal itself (any
  * object that lives as long as it does): what it did a moment ago is kept
