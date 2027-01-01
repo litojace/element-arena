@@ -103,9 +103,11 @@ Looked at as strips, 5 frames a second, never at full speed with sound.
   with a contact shadow, and leaves a mark in snow. It never floats and never
   sinks through.
 - **Background sounds (the owner, through the story room, 31 Dec PT):** no
-  birds; the bird of 2:27 is out of the script, light wind stands there instead.
-  Crickets or other night insects, very soft, belong only to late night where
-  there are trees and plants: so none here, on the snow and the frozen lake.
+  birds going on in the background; the bird of 2:27 is out of the script, light
+  wind stands there instead. In an eerie moment a bird or a crow may call a few
+  times and then be quiet, never on and on; this script has none. Crickets or
+  other night insects, very soft, belong only to late night where there are
+  trees and plants: so none here, on the snow and the frozen lake.
 - **In every clip:** no mouth speaks without a line; a shadow moves with whoever
   it belongs to.
 
