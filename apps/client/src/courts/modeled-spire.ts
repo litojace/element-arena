@@ -96,9 +96,9 @@ type SheetId = (typeof SHEETS)[number];
  */
 const DENSITY: Record<SheetId, number> = {
   ...PIECE_DENSITY,
-  rows: 0.29,
-  sides: 0.29,
-  near: 1,
+  rows: 0.28,
+  sides: 0.28,
+  near: 0.8,
 };
 /** The pictures (`<name>-…`) each sheet is made from. */
 const PICTURE: Record<SheetId, string> = {

@@ -396,6 +396,13 @@ watching):
     sheet must begin as much further back (`BEHIND` in `court.py`), or the
     picture's top has no cloud at all and cuts every rock there;
   - nothing tall behind the platform, where the fight's title lies.
+- **Nothing that stands in clouds may end in the air.** Where no puff happens to
+  lie before its foot, a pier or a rock shows its cut end. Let it thin out by
+  its own height (`layer.up()` in `air.py`, as `sink` does in
+  `spire_zone_1/air.py`), and put a few puffs before it as well.
+- **The wide surround is soft by design;** a thing in it that players see close
+  by gets a picture of its own: name its window in the court's `near.py`, and
+  give the clouds round it a little less density, so that the texture px stay.
 - **A wall with an arch is one face**, its outline drawn round the opening
   (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
   stripes.
