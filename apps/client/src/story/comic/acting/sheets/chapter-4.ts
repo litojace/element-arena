@@ -233,7 +233,7 @@ export const CHAPTER_4_ACTING: Readonly<Record<string, ActingSheet>> = {
     "try-this": {
       astrabun: [
         ["b0", "nod", { mood: "gentle", until: 1900 }],
-        ["b1", "shy", { mood: "gentle" }],
+        ["b1", "nod", { mood: "gentle" }],
       ],
     },
     "cant-shake": {
