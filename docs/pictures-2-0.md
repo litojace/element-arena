@@ -247,8 +247,8 @@ Named only; nothing deleted.
 All 97 were filmed again on 26 December, on the final bodies, costumes and
 victories: a skin now plays its own victory (`skins/legend-moments/`, a
 Mythical its scene), and the page's words say so. Each picture is nearly the
-stage's whole width (`WIDE`, `scripts/site-clips/skin-clips.ts`);
-`tests/unit/site-thumb-cut.test.ts` fails if a victory grows past it.
+stage's whole width (`CUT`, `scripts/site-clips/skin-clips.ts`);
+`tests/unit/site-thumb-cut.test.ts` fails if a move or its scene grows past it.
 
 ## The order
 

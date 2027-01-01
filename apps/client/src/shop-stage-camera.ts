@@ -130,37 +130,47 @@ export function widerThanStage(host: Element, scene: StageBox) {
 
 /** The stage's bands (px) its controls stand in, named by its stylesheet
  *  (fitting-room.css): what a scene keeps clear of. */
-const BANDS = {
+export const STAGE_BANDS = {
   rest: "--fit-drop",
   top: "--fit-clear-top",
   right: "--fit-clear-right",
   bottom: "--fit-info-h",
 } as const;
-function stageBands(host: Element) {
+/** How much of a stage its controls take at each side (px): `rest` is the top
+ *  band a fighter at rest keeps clear of, the others a scene's. */
+export type StageBands = Record<keyof typeof STAGE_BANDS, number>;
+function stageBands(host: Element): StageBands {
   const style =
     typeof getComputedStyle === "function" ? getComputedStyle(host) : undefined;
   const px = (name: string) =>
     parseFloat(style?.getPropertyValue(name) ?? "") || 0;
   return {
-    rest: px(BANDS.rest),
-    top: px(BANDS.top),
-    right: px(BANDS.right),
-    bottom: px(BANDS.bottom),
+    rest: px(STAGE_BANDS.rest),
+    top: px(STAGE_BANDS.top),
+    right: px(STAGE_BANDS.right),
+    bottom: px(STAGE_BANDS.bottom),
   };
 }
 /** The stage `host` as it is laid out now. On a phone its canvas is wider than
  *  the stage it stands in, which hides the rest. Read on resize, never in a
  *  frame loop. */
 export function stageView(host: Element): StageView | undefined {
-  const box = host.getBoundingClientRect(),
-    { width, height } = box;
-  if (width <= 0 || height <= 0) return undefined;
-  const unit = width / SHOP_PREVIEW.width,
-    stage = host.closest(".fit-stage")?.getBoundingClientRect() ?? box,
-    bands = stageBands(host);
+  const box = host.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return undefined;
+  const stage = host.closest(".fit-stage")?.getBoundingClientRect() ?? box;
+  return viewWithin(box, stage, stageBands(host));
+}
+type Edges = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
+/** The view of a canvas at `box` in a stage at `stage` (px on the screen). */
+export function viewWithin(
+  box: Edges,
+  stage: Edges,
+  bands: StageBands,
+): StageView {
+  const unit = (box.right - box.left) / SHOP_PREVIEW.width;
   return {
     unit,
-    height: Math.max(1, Math.round(height / unit)),
+    height: Math.max(1, Math.round((box.bottom - box.top) / unit)),
     band: bands.rest / unit,
     free: {
       left: (Math.max(box.left, stage.left) - box.left) / unit,

@@ -22,9 +22,10 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { STAGE_BANDS } from "../../apps/client/src/shop-stage-camera";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
-import { CLIPS, cutOf, squareOn, type Action, type Clip } from "./skin-clips";
+import { CLIPS, squareOn, type Action, type Clip } from "./skin-clips";
 import { thumbCut } from "./thumb-cut";
 
 const OUT = "site-clips/skins";
@@ -98,8 +99,19 @@ for (const clip of CLIPS.filter((c) => !ONLY || ONLY.includes(c.name)))
       const boxes = {
         stage: (await page.locator(".fit-stage").boundingBox())!,
         canvas: (await stage(page).boundingBox())!,
+        bands: await stage(page).evaluate((host, names) => {
+          const style = getComputedStyle(host),
+            px = (name: string) =>
+              parseFloat(style.getPropertyValue(name)) || 0;
+          return {
+            rest: px(names.rest),
+            top: px(names.top),
+            right: px(names.right),
+            bottom: px(names.bottom),
+          };
+        }, STAGE_BANDS),
       };
-      const cut = squareOn(boxes.stage, cutOf(clip));
+      const cut = squareOn(boxes.stage);
       const dir = `${OUT}/${clip.name}`;
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
