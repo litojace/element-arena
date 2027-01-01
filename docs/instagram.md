@@ -246,27 +246,10 @@ lacks: check it against that commit, not main.
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
 
-**New Reels carry music of their own, not made by AI** (owner, 31 Dec:
-"Reel sau này dùng nhạc riêng không phải AI đi"). The game's songs are made
-with Gemini, and Google puts a hidden mark (SynthID) in every one; YouTube put
-its AI label on the pets Reel, which plays the Lobby's song, and none on the
-New Year one, which doesn't. So a Reel made or filmed again from now on uses
-none of `music.spec.ts`'s songs, on any platform: an old tune in the public
-domain played by recorded instruments (`song.py` of the New Year film, branch
-`claude/instagram-new-year`: FluidSynth with the MIT-licensed FluidR3), or a
-recording by people whose license allows it in an ad, with the license noted
-beside the film. Not a tune from any AI music maker. The Reels scheduled by
-31 Dec (1.2, the Plaza photo and stage ones) keep the sound they were approved
-with.
-
-**And it has to be really good** (owner, same day: "Nhưng m phải cố gắng làm
-nhạc cho thật hay"). Pick the tune and its mood for the film's own story, lay
-its phrases and accents on the cuts and the best moment, and give it a real
-ending. Use the best free recorded instruments for the part, not the first
-soundfont at hand, with played-in timing and loudness, room and a balanced
-mix. A session can't hear: measure (loudness, clashes with the effects, the
-beat against the cuts), then send the owner two or three different versions
-under the film and let them choose, before anything else is finished.
+**Any music is fine in a Reel,** the game's own songs too (owner, 31 Dec:
+"Hay là thôi thu hồi luật mới đi. Cứ thoải mái", taking back the same
+evening's rule against AI-made music). YouTube may put its AI label on a film
+with them, as on the pets Reel: that is accepted.
 
 **Music takes turns** (owner, 22 Dec, of the second PvP song: "nhạc pvp này
 m có thể lấy làm nhạc nền cho reel luân phiên luôn nha"). A new Reel carries
@@ -675,5 +658,5 @@ gets accounts locked).
   plan copies its files there in the same pull request.
 - **Not through the API**: the profile (name, bio, link, picture: the owner
   sets them in the app), music from Instagram's library, link and poll
-  stickers, and DMs. So a Reel carries its own sound (new ones: music of
-  their own, not made by AI, above) and links stay in the bio.
+  stickers, and DMs. So a Reel carries its own sound (the game's own music,
+  `music.spec.ts`) and links stay in the bio.
