@@ -2,7 +2,7 @@
 from coil_hours import STORM
 from coil_town.power import WEST
 
-from . import land, roofs
+from . import roofs
 
 
 def build(camera, look_only=False, power=WEST):

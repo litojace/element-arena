@@ -3,11 +3,10 @@ steel stair up through it, the jars of charge, the instruments, a cable drum."""
 import trailkit  # noqa: F401
 import kit
 from coil_hours import STORM
-from coil_town import decking, plating, sheen
+from coil_town import coils, decking, plating, sheen
 from coilworks import palette as P
-from coilworks.machines import CROWN, barrier, coil
+from coilworks.machines import barrier
 from coilworks.props import cable, cap_bank, spool
-from coilworks.sparks import licks
 from kinds import THING
 from kit import Shape
 from lantern_yard.lamps import glow

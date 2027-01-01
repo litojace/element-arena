@@ -39,7 +39,6 @@ def across(camera, far, near, k, seed):
 
 def pole(s, x, y, tall, reach, thick=0.03):
     """An iron pole and the arm its wire hangs from; gives where that is."""
-    side = 1 if reach > 0 else -1
     s.use(P.iron()).tube([(x, y, -0.02), (x, y, tall)], [thick * 1.15, thick], 12)
     s.lathe([(thick * 2.2, -0.01), (thick * 2.0, thick * 1.2), (thick * 1.2, thick * 2.4)], 16, (x, y, 0))
     for z in (tall * 0.30, tall * 0.93):
