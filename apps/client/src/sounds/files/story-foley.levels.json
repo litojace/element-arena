@@ -148,59 +148,5 @@
     "full": -23.6,
     "recipePhone": -36.1,
     "recipeFull": -37.9
-  },
-  "story-bird-1": {
-    "phone": -13,
-    "full": -13.9,
-    "recipePhone": -36.9,
-    "recipeFull": -38.4
-  },
-  "story-bird-2": {
-    "phone": -15.7,
-    "full": -17.6,
-    "recipePhone": -36.9,
-    "recipeFull": -38.4
-  },
-  "story-bird-3": {
-    "phone": -12.8,
-    "full": -13.9,
-    "recipePhone": -36.9,
-    "recipeFull": -38.4
-  },
-  "story-far-gull-1": {
-    "phone": -13.7,
-    "full": -15,
-    "recipePhone": -36.3,
-    "recipeFull": -37
-  },
-  "story-far-gull-2": {
-    "phone": -13.9,
-    "full": -15.7,
-    "recipePhone": -36.3,
-    "recipeFull": -37
-  },
-  "story-far-gull-3": {
-    "phone": -12.3,
-    "full": -13.7,
-    "recipePhone": -36.3,
-    "recipeFull": -37
-  },
-  "story-reed-frog-1": {
-    "phone": -14.8,
-    "full": -16,
-    "recipePhone": -36.7,
-    "recipeFull": -40
-  },
-  "story-reed-frog-2": {
-    "phone": -14.2,
-    "full": -15.7,
-    "recipePhone": -36.7,
-    "recipeFull": -40
-  },
-  "story-reed-frog-3": {
-    "phone": -16.7,
-    "full": -17.8,
-    "recipePhone": -36.7,
-    "recipeFull": -40
   }
 }

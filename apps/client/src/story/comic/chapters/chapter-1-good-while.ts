@@ -22,7 +22,6 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 3200,
-          cues: [{ at: 200, cue: "pebbles" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.03 },
@@ -122,7 +121,6 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
           backdrop: "arena-day",
           width: 1,
           ms: 3200,
-          cues: [{ at: 1500, cue: "pebbles", volume: 0.6 }],
           camera: {
             from: { x: -4, y: 2, zoom: 1.2 },
             to: { x: -6, y: 3, zoom: 1.28 },
@@ -416,7 +414,6 @@ export const CHAPTER_1_GOOD_WHILE: Comic = {
           backdrop: "arena-late",
           width: 1,
           ms: 6000,
-          cues: [{ at: 400, cue: "breeze", volume: 0.7 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
             to: { x: 0, y: 0, zoom: 1.02 },

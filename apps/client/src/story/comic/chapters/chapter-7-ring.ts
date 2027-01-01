@@ -20,10 +20,6 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm-close",
           width: 1,
           ms: 3600,
-          cues: [
-            { at: 200, cue: "patter", volume: 0.6 },
-            { at: 900, cue: "thunder", volume: 0.4 },
-          ],
           camera: {
             from: { x: 2, y: -2, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.02 },
@@ -84,11 +80,7 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm",
           width: 1,
           ms: 4800,
-          cues: [
-            { at: 700, cue: "fray" },
-            { at: 1500, cue: "thunder", volume: 0.5 },
-            { at: 3200, cue: "grumble", volume: 0.7 },
-          ],
+          cues: [{ at: 1500, cue: "thunder" }],
           shake: { at: 800, strength: "light" },
           camera: {
             from: { x: 0, y: -8, zoom: 1.2 },
@@ -171,11 +163,6 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm-close",
           width: 1,
           ms: 7000,
-          cues: [
-            { at: 300, cue: "fray" },
-            { at: 2600, cue: "muffled", volume: 0.6 },
-            { at: 5000, cue: "grumble", volume: 0.4 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.04 },
@@ -246,11 +233,7 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm-close",
           width: 1,
           ms: 4200,
-          cues: [
-            { at: 300, cue: "fray" },
-            { at: 2500, cue: "thunder", volume: 0.6 },
-            { at: 2600, cue: "grumble", volume: 0.6 },
-          ],
+          cues: [{ at: 300, cue: "fray" }],
           shake: { at: 2500, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
@@ -312,7 +295,6 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm-close",
           width: 1,
           ms: 6600,
-          cues: [{ at: 300, cue: "grumble", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -381,10 +363,7 @@ export const CHAPTER_7_RING: Comic = {
           backdrop: "ring-storm-close",
           width: 1,
           ms: 2200,
-          cues: [
-            { at: 200, cue: "thunder", volume: 0.7 },
-            { at: 500, cue: "fray", volume: 0.7 },
-          ],
+          cues: [{ at: 200, cue: "thunder" }],
           shake: { at: 250, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },

@@ -61,7 +61,6 @@ const aDeal: ComicPanel = {
       spot: { x: 85, bottom: 13.5, height: 42 },
     },
   ],
-  cues: [{ at: HANDED_OVER, cue: "glassTink" }],
   bubbles: [
     {
       who: "trinket",
@@ -93,7 +92,7 @@ const theKingfisher: ComicPanel = {
       spot: { x: 14, bottom: -9, height: 54 },
     },
   ],
-  cues: [{ at: 700, cue: "crystalChime", volume: 0.7 }],
+  cues: [{ at: 700, cue: "crystalChime" }],
   bubbles: [
     {
       who: "halcyra",
