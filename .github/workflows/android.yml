@@ -48,11 +48,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [plain, no-crew, crew-pictures]
-        again: [1]
-        include:
-          - variant: crew-pictures
-            again: 2
+        variant: [no-deck]
+        again: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
