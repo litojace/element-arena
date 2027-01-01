@@ -159,7 +159,7 @@ describe("the top of the picture", () => {
 
 it("its fire lies between the drake's two halves, however near a block is", () => {
   // Just past a block's front edge what stands there is hardly apart in depth.
-  for (let edge = zone.y; edge < zone.y + 2 * zone.radius; edge += 4) {
+  for (let edge = zone.y - 40; edge < zone.y + 40; edge++) {
     const { scene, graphics } = fakeScene({ held: true }),
       fx = fxFor(scene),
       fires: number[] = [];
