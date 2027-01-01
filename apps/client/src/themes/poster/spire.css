@@ -1,27 +1,27 @@
-/* Poster on the Spire's battle sheets (spire-battle.css, spire-ui.ts): the
-   floor briefing's waves and new attacks, its rules, and the results.
-   The briefing is the element-colour sheet: who a floor sends is read, not
-   pressed, so its rows are ink words on the sheet with a thin rule between
-   them. The results of a failed climb are the ink sheet (sheets.css gives it
-   its white title). */
+/* Poster on a Spire floor's guide (spire-battle.css, spire-ui.ts): its waves
+   or new attacks and its rules, on the guide's ink (briefing.css). They are
+   read, not pressed: cream words with a thin rule between the rows. */
 :root[data-ui="poster"] #arena-overlay .spire-waves li {
   padding: 4px 0;
-  border-top: 1px solid var(--ink);
-  color: var(--ink);
+  border-top: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
+  color: var(--paper);
 }
 :root[data-ui="poster"] #arena-overlay .spire-waves li:first-child {
   border-top: 0;
 }
 :root[data-ui="poster"] #arena-overlay .spire-waves b {
-  color: var(--ink);
+  color: var(--paper);
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: 0.04em;
 }
-:root[data-ui="poster"] #arena-overlay .spire-waves small {
-  color: var(--ink);
+:root[data-ui="poster"]
+  #arena-overlay
+  .spire-briefing
+  :is(.spire-waves small, .spire-lead, .spire-rules svg, .ui-kicker) {
+  color: var(--paper);
 }
-/* Phones: the last rule stands whole over the button. */
+/* Phones: the last rule stands whole. */
 @media (max-height: 500px) {
   :root[data-ui="poster"] #arena-overlay .spire-waves {
     margin: 4px 0;
@@ -33,42 +33,4 @@
     gap: 4px;
     margin-top: 2px;
   }
-}
-/* The lead and the rules sit straight on the sheet: ink, as its title. */
-:root[data-ui="poster"]
-  #arena-overlay.is-sheet
-  .rc-card
-  :is(.spire-lead, .spire-rules li) {
-  color: var(--ink);
-}
-:root[data-ui="poster"]
-  #arena-overlay.is-sheet
-  .rc-card
-  :is(.spire-rules svg, .spire-plan-line) {
-  color: var(--ink);
-}
-:root[data-ui="poster"]
-  #arena-overlay.is-sheet
-  .rc-card
-  .spire-briefing
-  > .ui-kicker {
-  color: var(--ink);
-}
-/* A story stage's name stands under its chapter's line, a weekly
-   challenge's rule under its own: room for the marks on their capitals
-   (Vietnamese Ế, Spanish Á). */
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay
-  .rc-card.is-briefing:is(.is-story, .is-challenge)
-  .rc-head
-  > .ui-title {
-  margin-top: 6px;
-}
-/* Its button alone, with no note beside it: in the middle, as on a phone
-   (match-sheet.css). A Keeper's briefing has its note, which fills the row. */
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .rc-card.is-briefing.is-story
-  .rc-foot {
-  justify-content: center;
 }

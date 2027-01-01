@@ -7,9 +7,9 @@ afterEach(() => vi.restoreAllMocks());
 
 /** Where each butterfly is drawn at a moment, the whole map in sight. */
 function drawnAt(time: number) {
-  const at: { x: number; y: number }[] = [];
-  vi.spyOn(GFX, "butterfly").mockImplementation((_g, _t, x, y) => {
-    at.push({ x, y });
+  const at: { x: number; y: number; who?: object }[] = [];
+  vi.spyOn(GFX, "butterfly").mockImplementation((_g, _t, x, y, _c, _s, who) => {
+    at.push({ x, y, who });
   });
   drawTreeButterflies({} as CanvasRenderingContext2D, PLAZA_TREES, time, {
     x0: -1e4,
@@ -35,5 +35,15 @@ describe("the small butterflies round the Plaza's trees", () => {
       });
     expect(own.size).toBe(10);
     expect(new Set(own.values()).size).toBe(own.size);
+  });
+
+  // One of them drawn as another leans by the other's flight.
+  it("each fly as themselves", () => {
+    const [before, after] = [drawnAt(1), drawnAt(2)].map((all) =>
+      all.map(({ who }) => who),
+    );
+    expect(new Set(before).size).toBe(10);
+    expect(before.every((who) => who)).toBe(true);
+    expect(after).toEqual(before);
   });
 });

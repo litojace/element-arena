@@ -54,6 +54,16 @@ afterAll(() => {
   (globalThis as any).document = realDocument;
 });
 
+/** The colors the Plaza's butterflies come in (plaza-scene.ts). */
+const BUTTERFLIES = [
+  "#ffd65b",
+  "#ffb3d1",
+  "#bfe3ff",
+  "#ffffff",
+  "#c9a3ff",
+  "#ff9b6a",
+];
+
 /** A minute of Plaza time, at 60 frames a second. */
 const FRAMES = Array.from({ length: 3600 }, (_, i) => i / 60);
 
@@ -69,6 +79,8 @@ describe("the Plaza's animals", () => {
       // The pigeons and the sparrow stand about when the Plaza opens.
       for (const kind of ["pigeon", "sparrow"])
         GFX.bird(g, kind, "idle", t, 0, 0);
+      GFX.butterfly(g, t, 0, 0);
+      GFX.dragonfly(g, t, 0, 0);
     };
     first(0);
     GFX.warmAnimalPoses();
@@ -78,9 +90,14 @@ describe("the Plaza's animals", () => {
       for (const st of ["walk", "sit", "bark"]) GFX.dog(g, st, t, 40, 0);
       GFX.cat(g, "awake", t, 0, 0);
       for (const kind of ["drake", "hen"]) GFX.duck(g, kind, "dabble", t, 0, 0);
-      for (const kind of ["pigeon", "sparrow", "crow"])
-        for (const st of ["idle", "walk", "peck", "fly"])
+      for (const kind of ["pigeon", "sparrow"])
+        for (const st of ["idle", "walk", "peck", "crouch", "fly"])
           GFX.bird(g, kind, st, t, 0, 0);
+      for (const c of ["#ff8a3d", "#ffffff", "#ffd65b"]) {
+        GFX.fish(g, t, 0, 0, 0, c);
+        GFX.fish(g, t, 0, 0, 0, c, 20, 0.01 + (t % 0.98));
+      }
+      for (const c of BUTTERFLIES) GFX.butterfly(g, t, 0, 0, c);
     }
     expect(made, "canvases baked mid-visit").toEqual([]);
   });
