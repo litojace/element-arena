@@ -21,7 +21,7 @@ def cut_end():
 
 
 def chinking():
-    return hue("#dccbab", second="#c8b592", mottle=0.12, grain=30, bump=0.35, worn=0, vary=0, rough=1.0)
+    return hue("#c3a783", second="#b19470", mottle=0.12, grain=30, bump=0.35, worn=0, vary=0, rough=1.0)
 
 
 def floor_boards():

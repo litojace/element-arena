@@ -205,12 +205,13 @@ def chime(i):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-UKE = (1046.0, 268.0)
+UKE, UKE_PEG = (1118.0, 196.0), 152.0
 
 
 def ukulele():
+    """Hung by a strap round its neck, under the head, from a peg over it."""
     s = on_wall("uke-peg", 0, 0)
-    peg(s, *UKE, 13)
+    peg(s, UKE[0], UKE_PEG, 13)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     s = on_wall("ukulele", *UKE, 14, out=3)
     pin(s, *UKE, 3, 0.035)
@@ -237,8 +238,10 @@ def ukulele():
         for z in (-3, 6):
             s.tube([(x * 7, -14, z), (x * 13, -14, z)], 1.0, 6).ball((x * 14, -14, z), 2.4, (1, 0.7, 1.1), 2)
     s.use(P.plain(P.GOLD, worn=0)).slab([(x - 15, z - 143) for x, z in star(9)], -17.3, -16)
-    # its strap, over the peg
-    s.use(P.cloth(P.HOT)).tube([(-5, -10, 8), (-3, -12, 13), (0, -11, 5)], 1.4, 7)
+    up = UKE[1] - UKE_PEG
+    s.use(P.cloth(P.HOT))
+    for side in (-1, 1):
+        s.tube(through([(0, -9, up + 3.4), (side * 4, -10, up + 1.5), (side * 11, -14, 15), (side * 11.5, -16, 2), (side * 8, -19, -13), (0, -21.6, -15.5)], 8), 1.5, 8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

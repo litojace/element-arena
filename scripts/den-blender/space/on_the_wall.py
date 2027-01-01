@@ -211,7 +211,7 @@ def greens():
 
 def postcard():
     """A postcard from some other world, taped up."""
-    s = on_wall("postcard", 1654, 268, 15)
+    s = on_wall("postcard", 1222, 302, 15)
     s.use(P.plain("#f6efe0", worn=0)).slab(rect(62, 76), -2, 0)
     s.use(P.plain("#8d6ff0", second="#6f58d8", worn=0)).slab(rect(50, 50, 0, 7), -2.8, -1.8)
     s.use(P.plain("#ffd98c", worn=0)).slab(disc(8, 11, 18), -3.6, -2.6)

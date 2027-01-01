@@ -137,8 +137,30 @@ const wisp = (d: string, colour: string, wide: number) =>
 const hutLife = () =>
   `<g ${moves("den-glow", -0.4)}>${glow(hutLamp.x, hutLamp.y, 62)}</g>${glow(lantern.x, lantern.y, 46)}<g ${moves("den-flicker", -0.3)}><path d="M${lantern.x} ${lantern.y - 8}c-5 7-5 12 0 15 5-3 5-8 0-15Z" fill="#ff9f3a"/></g>
 <g ${moves("den-smoke", -1.2)}>${wisp(`M${vent.x - 3} ${vent.y - 4}c-8-10 8-16 0-26M${vent.x + 5} ${vent.y - 30}c6-8-4-12 2-18`, "#c9c6e0", 4)}</g><g ${moves("den-spin")}>${slot("fan")}</g>`;
+/** The sleeping cat dreams of a fish: one soft bubble, always whole. */
+const dream = () => {
+  const [u, v] = [sleeper.x + 32, sleeper.y - 52];
+  const puffs = [
+    [-18, 3, 11],
+    [-7, -8, 13],
+    [9, -7, 12],
+    [19, 3, 10],
+    [6, 8, 12],
+    [-9, 8, 11],
+    [-27, 31, 4.5],
+    [-34, 43, 3],
+  ] as const;
+  const round = (wider: number) =>
+    puffs
+      .map(
+        ([x, y, r]) =>
+          `<circle cx="${n(u + x)}" cy="${n(v + y)}" r="${r + wider}"/>`,
+      )
+      .join("");
+  return `<g ${moves("den-glow", -0.7)}><g fill="#a99be0">${round(1.3)}</g><g fill="#f6f2ff">${round(0)}</g><path d="M${u - 13} ${v + 1}q9-9 20 0l7-5q-2 5 0 10l-7-5q-11 9-20 0Z" fill="#6fb9dc"/><circle cx="${u - 7.5}" cy="${v - 0.8}" r="1.5" fill="#2c2a55"/></g>`;
+};
 const benchLife = () =>
-  `<g ${moves("den-zz", -0.7)} fill="#fff" ${K} stroke-width="2"><circle cx="${sleeper.x - 6}" cy="${sleeper.y - 8}" r="5"/><circle cx="${sleeper.x + 6}" cy="${sleeper.y - 22}" r="3.5"/></g><g ${moves("den-steam", -0.6)}>${wisp(`M${mug.x} ${mug.y}c4-6-4-10 0-16`, "#fff", 3)}</g><g ${moves("den-sway-slow den-from-foot", -1.4)}>${slot("balloon")}</g>`;
+  `${dream()}<g ${moves("den-steam", -0.6)}>${wisp(`M${mug.x} ${mug.y}c4-6-4-10 0-16`, "#fff", 3)}</g><g ${moves("den-sway-slow den-from-foot", -1.4)}>${slot("balloon")}</g>`;
 
 /** Fireflies over the planter. */
 const FLIES = [

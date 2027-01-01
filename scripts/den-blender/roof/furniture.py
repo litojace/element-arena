@@ -150,6 +150,22 @@ def balloon():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def balloon_knot():
+    """The balloon's string, twice round the bench's arm and in a bow: it
+    stays while the balloon sways."""
+    s = on_deck("balloon-knot", *BENCH, 7)
+    x, top = HALF - 10, SEAT + 37.5
+    s.use(P.cloth("#efe6d6"))
+    for y in (-17, -14.5):
+        s.tube([(x + dx, y, top - 2.5 + dz) for dx, dz in ((-6.2, -3), (-6.2, 3), (6.2, 3), (6.2, -3), (-6.2, -3))], 0.8, 6)
+    tied = (x - 6.5, -17, top + 1.2)
+    for side in (-1, 1):
+        s.tube([tuple(a + b for a, b in zip(tied, d)) for d in through([(0, 0, 0), (side * 5, -1, 4.5), (side * 9, -1, 2.5), (side * 6, -1, -0.5), (0, 0, 0)], 6)], 0.8, 6)
+        s.tube([tuple(a + b for a, b in zip(tied, d)) for d in through([(0, 0, 0), (side * 2.5, -4.5, -3), (side * 4, -5.5, -11)], 6)], 0.8, 6)
+    s.ball(tied, 1.7, n=2)
+    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
 def skateboard():
     """On its tail, leaning on the bench's end: its wheels and its sticker."""
     s = on_deck("skateboard", *BOARD, 8)
@@ -186,5 +202,5 @@ def pizza():
 
 
 def build():
-    for thing in (telescope, crate, bench, on_the_bench, skateboard, pizza):
+    for thing in (telescope, crate, bench, on_the_bench, balloon_knot, skateboard, pizza):
         thing()

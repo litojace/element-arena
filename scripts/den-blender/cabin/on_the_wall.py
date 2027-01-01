@@ -43,7 +43,7 @@ def mitten(name):
     """Knitted, pegged to the line by its cuff."""
     k = list(KNITTED).index(name)
     colour, trim = KNITTED[name]
-    u, flip = MITTENS[k], -1 if k % 2 else 1
+    u = MITTENS[k]
     s = on_wall("mitten-" + name, u, cords.cord_at(LINE, u), 3 + k, out=8)
     wool = P.wool(colour)
 
@@ -57,7 +57,7 @@ def mitten(name):
 
     s.use(wool)
     hand(14.5, -10, -56)
-    s.m = s.m @ Matrix.Translation(Vector((-flip * 9, 0, -31))) @ Matrix.Rotation(flip * 0.72, 4, "Y")
+    s.m = s.m @ Matrix.Translation(Vector((-9, 0, -31))) @ Matrix.Rotation(0.72, 4, "Y")
     hand(6.2, 6, -22, thick=4.6)
     s.m = on_wall("", u, cords.cord_at(LINE, u), out=8).m
     s.use(P.wool(trim)).lathe([(14.6, -17), (15.8, -15), (16.0, -5), (14.8, -2.5), (13.0, -2.5)], 40)

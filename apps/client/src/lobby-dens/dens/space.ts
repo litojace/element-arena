@@ -163,7 +163,7 @@ const cleaner = () => {
   return `<g ${moves("den-scuttle", -1.5)}>${shadow(from + w / 2, y + h - 9, 42, 7)}${paintSlot("bot", { ...pictures.bot, x: from })}</g>`;
 };
 const hologram = () =>
-  `<g transform="translate(${holo.x} ${holo.y}) scale(.82)"><path d="M-46 -18L-88 -248H88L46 -18Z" fill="url(#den-holo)"/><g class="den-m den-spin"><circle cy="-170" r="50" fill="none" stroke="${GOLD}" stroke-width="4" opacity=".9"/><ellipse cy="-170" rx="50" ry="16" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><ellipse cy="-170" rx="18" ry="50" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><circle cy="-220" r="5" fill="#fff"/></g><circle cy="-170" r="50" fill="${GOLD}" opacity=".12"/><rect class="den-m den-scan" x="-58" y="-226" width="116" height="5" fill="#fff" opacity=".5"/><ellipse ${moves("den-glow", -0.3)} cy="-18" rx="44" ry="8" fill="${GOLD}" opacity=".6"/></g>`;
+  `<g transform="translate(${holo.x} ${holo.y}) scale(.82)"><path d="M-46 -18L-88 -248H88L46 -18Z" fill="url(#den-holo)"/><g class="den-m den-spin"><circle cy="-170" r="50" fill="none" stroke="${GOLD}" stroke-width="4" opacity=".9"/><ellipse cy="-170" rx="50" ry="16" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><ellipse cy="-170" rx="18" ry="50" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><circle cy="-220" r="5" fill="#fff"/></g><circle cy="-170" r="50" fill="${GOLD}" opacity=".12"/><ellipse class="den-m den-scan" cy="-224" rx="62" ry="8" fill="url(#den-glow)"/><ellipse ${moves("den-glow", -0.3)} cy="-18" rx="44" ry="8" fill="${GOLD}" opacity=".6"/></g>`;
 
 /**
  * The bridge in flat color, shown for the moment before its pictures are in,
