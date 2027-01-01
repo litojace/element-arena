@@ -1,13 +1,13 @@
 """The yard's colors: cool slate and plaster in the dusk, dark wood and tiles,
 and one warm thing, the paper of the studio's screens. Inkpurr is the darkest
-thing here, so the floor is a good deal paler than he is."""
+thing here, so the floor is a good deal paler than he is, and green-gray: a
+blue slate would hide Tidefin."""
 import courtkit  # noqa: F401
 import kit
 
-SLATE = "#8789a1", "#83869e", "#8a8ba3", "#82869d"  # hardly apart: no stone may look lit
-SLATE_MEAN, SLATE_LIT, JOINT = "#8285a0", "#a3a4bd", "#4c4c69"
-WASH = "#5d5d80"  # old ink, washed into the stones
-GRAVEL, GRAVEL_LIT, GRAVEL_LOW = "#8b8ba6", "#a2a1b8", "#6a6a89"
+SLATE = "#8e9c7e", "#8b997b", "#919e81", "#8c9a7d"  # hardly apart: no stone may look lit
+SLATE_LIT, JOINT = "#a9b5a4", "#5a6660"
+GRAVEL, GRAVEL_LIT, GRAVEL_LOW = "#94938f", "#aaa8a0", "#757478"
 MOSS, MOSS_LIT, EARTH = "#4d6a62", "#6c8b75", "#54506a"
 POND, POND_DEEP, POND_SKY = "#3f4f80", "#2b335e", "#a897c8"
 SKY_LOW, SKY_HIGH = "#d9a3b4", "#575a9c"
@@ -15,8 +15,8 @@ PAPER, INK = "#ffd596", "#2c2444"
 PINE = "#2f4f52", "#44706a", "#6c9a86"  # a leaf's shade, body and light
 
 
-def plaster():
-    return kit.hue("#a8a2bb", second="#928cab", mottle=0.08, worn=0.25, vary=0.02)
+def plaster(shaded=False):
+    return kit.hue("#6f6b88" if shaded else "#b0aabd", second="#605c7a" if shaded else "#9a94ae", mottle=0.08, worn=0.25, vary=0.02)
 
 
 def stone(dark=False):
@@ -25,6 +25,10 @@ def stone(dark=False):
 
 def tile(n=0):
     return kit.hue(("#454a70", "#4d5279", "#3f4467")[n % 3], mottle=0.10, worn=0.40, rough=0.6, vary=0.03)
+
+
+def ridge():
+    return kit.hue("#6a7097", mottle=0.08, worn=0.5, rough=0.6, vary=0)
 
 
 def wood(pale=False):

@@ -4,15 +4,17 @@ floor is 1600 x 900; all of this is outside it, for nothing on it is solid."""
 TILE = 200, 180
 # The studio along the back: its stone step, and where its screens stand on it.
 STEP = dict(back=-96, front=-10, high=10)
-SCREENS = dict(front=-34, foot=10, top=86, bay=92)
+SCREENS = dict(front=-26, foot=10, board=9, top=104, bay=92)
+# What the lamp behind the paper throws on it, by wing and screen.
+SHADOWS = {1: "in_his_pot", 6: "strolling", 2: "plum"}, {1: "writing", 6: "plum"}
 HOUSE = (-60, 672), (928, 1660)      # its two wings, either side of the gate
-EAVE = dict(front=-20, back=-104, low=88, high=136)
-GATE = dict(x=800, half=128, front=-24, tall=104)
+EAVE = dict(front=-14, back=-66, low=108, high=134)
+GATE = dict(x=800, half=128, front=-20, tall=118)
 # What he works with, on the step before the screens.
 INK_STONE = (330, -12)
 BRUSH_RACK = (1270, -12)
 # The low walls down both sides, and the capped piers in them.
-SIDE = dict(out=10, wide=38, high=22)
+SIDE = dict(out=14, wide=34, high=22, foot=12)
 PIER = dict(wide=50, high=40)
 PIERS = (30, 232, 450, 668, 890)
 CURB = dict(back=912, front=940, high=10)

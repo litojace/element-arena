@@ -8,20 +8,27 @@ from . import plan
 
 
 def coping(s, x0, x1, back, front, up, along):
-    """Tiles over a wall's top: a ridge down its middle, ribs to both sides."""
-    mx, my = (x0 + x1) / 2, (back + front) / 2
+    """A little roof on a wall: a broad ridge, tiles falling to both sides of
+    it, in one tone, so that it reads as a roof and not as rungs."""
+    mx, my, top = (x0 + x1) / 2, (back + front) / 2, up + 11
+    over = 5
+    a, b, c, d = x0 - over, x1 + over, back - 3, front + 3
     s.use(P.tile())
-    s.block(x0 - 3, x1 + 3, back - 2, front + 2, up, up + 4, 0.012)
-    step, ends = 13, (back, front) if along else (x0, x1)
-    for k in range(int((ends[1] - ends[0]) / step) + 1):
-        t = ends[0] + 5 + k * step
-        s.use(P.tile(k))
-        if along:
-            s.rod([(x0 - 5, t, up + 4), (mx, t, up + 10), (x1 + 5, t, up + 4)], 3.4)
-        else:
-            s.rod([(t, back - 3, up + 4), (t, my, up + 10), (t, front + 3, up + 4)], 3.4)
-    s.use(P.tile(2))
-    s.rod([(mx, back, up + 12), (mx, front, up + 12)] if along else [(x0, my, up + 12), (x1, my, up + 12)], 5.0)
+    if along:
+        s.face([(a, d, up), (mx, d, top), (mx, c, top), (a, c, up)])
+        s.face([(mx, d, top), (b, d, up), (b, c, up), (mx, c, top)])
+        for k in range(int((d - c) / 10)):
+            t = c + 5 + k * 10
+            s.rod([(a, t, up + 0.4), (mx, t, top + 0.4)], 1.5, 6)
+            s.rod([(mx, t, top + 0.4), (b, t, up + 0.4)], 1.5, 6)
+    else:
+        s.face([(a, d, up), (b, d, up), (b, my, top), (a, my, top)])
+        s.face([(a, my, top), (b, my, top), (b, c, up), (a, c, up)])
+        for k in range(int((b - a) / 10)):
+            t = a + 5 + k * 10
+            s.rod([(t, d, up + 0.4), (t, my, top + 0.4)], 1.5, 6)
+    s.use(P.ridge())
+    s.rod([(mx, c, top + 2), (mx, d, top + 2)] if along else [(a, my, top + 2), (b, my, top + 2)], 5.5, 10)
 
 
 def pier(s, x, front):
@@ -41,6 +48,10 @@ def build():
         x0, x1 = (1600 + w["out"], 1600 + w["out"] + w["wide"]) if i else (-w["out"] - w["wide"], -w["out"])
         s.use(P.stone(True)).block(x0 - 2, x1 + 2, -20, 930, 0, 6)
         s.use(P.plaster()).block(x0 + 3, x1 - 3, -18, 928, 5, w["high"])
+        # Its face leans toward the floor, or we would never see it from above.
+        foot = (x0 - w["foot"], x0) if i else (x1, x1 + w["foot"])
+        low, high = ((0, w["high"]) if i else (w["high"], 0))
+        s.use(P.plaster(shaded=True)).face([(foot[0], 928, low), (foot[1], 928, high), (foot[1], -18, high), (foot[0], -18, low)])
         coping(s, x0, x1, -18, 928, w["high"], True)
         for front in plan.PIERS:
             pier(s, (x0 + x1) / 2, front)

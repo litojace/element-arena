@@ -7,6 +7,7 @@ import courtkit  # noqa: F401
 from built import Built
 from . import palette as P
 from . import plan
+from .shadows import SHADOWS
 
 
 def step():
@@ -17,39 +18,16 @@ def step():
     s.done()
 
 
-def cat_pot(s, x, y, foot, size):
-    """One of his pots, ears up, as its shadow falls on the paper."""
-    w = 15 * size
-    ring = [(x + w * math.cos(a), foot + 13 * size + 12 * size * math.sin(a)) for a in (math.tau * k / 18 for k in range(18))]
-    s.face([(px, y, pz) for px, pz in ring])
-    head = [(x + 10 * size * math.cos(a), foot + 31 * size + 9 * size * math.sin(a)) for a in (math.tau * k / 16 for k in range(16))]
-    s.face([(px, y, pz) for px, pz in head])
-    for way in (-1, 1):
-        ear = [(x + way * 9.5 * size, foot + 33 * size), (x + way * 9 * size, foot + 47 * size), (x + way * 2 * size, foot + 38 * size)]
-        s.face([(px, y, pz) for px, pz in (ear if way > 0 else ear[::-1])])
-
-
-def twig(s, x, y, foot, way):
-    """A branch of plum in a vase: three strokes and their buds."""
-    s.rod([(x, y, foot), (x + 4 * way, y, foot + 26), (x + 18 * way, y, foot + 46), (x + 24 * way, y, foot + 60)], 1.5, 5)
-    s.rod([(x + 4 * way, y, foot + 26), (x - 12 * way, y, foot + 44)], 1.2, 5)
-    for dx, up in ((24, 60), (18, 46), (-12, 44), (10, 36), (-6, 36), (22, 53)):
-        s.rod([(x + dx * way, y - 0.4, up + foot), (x + dx * way, y + 0.4, up + foot)], 3.4, 8)
-    s.rod([(x, y, foot - 2), (x, y, foot + 10)], 5, 8)
-
-
-def bay(s, paper, dusk, x0, x1, k):
+def bay(s, paper, dusk, x0, x1, shadow):
     """One sliding screen: paper in a grid of thin laths, a board at its foot."""
     d = plan.SCREENS
     y, foot, top = d["front"], d["foot"], d["top"]
-    board = foot + 13
+    board = foot + d["board"]
     s.use(P.wood(True)).block(x0 + 4, x1 - 4, y - 3, y + 1, foot, board, 0.006)
     paper.use(P.paper()).block(x0 + 4, x1 - 4, y - 5, y - 3.5, board, top, 0.001)
     dusk.use(P.shadow_on_paper())
-    if k % 4 == 1:
-        cat_pot(dusk, (x0 + x1) / 2 + 6, y - 3.2, board, 1.05)
-    if k % 4 == 3:
-        twig(dusk, (x0 + x1) / 2 - 4, y - 3.2, board + 3, 1 if k % 8 == 3 else -1)
+    if shadow:
+        SHADOWS[shadow](dusk, (x0 + x1) / 2, y - 3.2, board)
     s.use(P.wood())
     for n in range(1, 4):
         x = x0 + 4 + (x1 - x0 - 8) * n / 4
@@ -74,13 +52,13 @@ def eave(s, x0, x1, e=None):
     s.use(P.tile()).rod([(x0 - 4, e["back"], e["high"] + 6), (x1 + 4, e["back"], e["high"] + 6)], 8, 9)
 
 
-def wing(name, x0, x1):
+def wing(name, x0, x1, shadows):
     d, s = plan.SCREENS, Built(name)
     paper, dusk = Built(f"{name}-paper"), Built(f"{name}-dusk")
     many = round((x1 - x0) / d["bay"])
     wide = (x1 - x0) / many
     for k in range(many):
-        bay(s, paper, dusk, x0 + k * wide, x0 + (k + 1) * wide, k)
+        bay(s, paper, dusk, x0 + k * wide, x0 + (k + 1) * wide, shadows.get(k))
     s.use(P.wood())
     for k in range(many + 1):
         x = x0 + k * wide
@@ -117,12 +95,12 @@ def gate():
                 s.rod([(px, y - 2.6, up), (px, y - 0.6, up)], 2.3, 8)
         pull(s, x + way * 12, y - 0.5, 40)
     s.use(P.wood()).block(x - half + 18, x + half - 18, y - 12, y - 1, 77, 85, 0.01)
-    eave(s, x - half - 26, x + half + 26, dict(front=y + 8, back=y - 84, low=tall, high=tall + 52))
+    eave(s, x - half - 26, x + half + 26, dict(front=y + 8, back=y - 56, low=tall, high=tall + 30))
     s.done()
 
 
 def build():
     step()
-    for k, (x0, x1) in enumerate(plan.HOUSE):
-        wing(f"wing-{k}", x0, x1)
+    for k, ((x0, x1), shadows) in enumerate(zip(plan.HOUSE, plan.SHADOWS)):
+        wing(f"wing-{k}", x0, x1, shadows)
     gate()
