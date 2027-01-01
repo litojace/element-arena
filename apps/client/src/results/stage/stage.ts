@@ -13,7 +13,7 @@ import { viewportSize } from "../../viewport-size";
 import type { Cast, CastMember } from "../end/view";
 import { StageActor } from "./actor";
 import { BossPictures } from "./boss-pictures";
-import { groundPicture } from "./ground";
+import { groundKey, groundPicture } from "./ground";
 import { softGround } from "./soft-ground";
 import type { StagePlan } from "../screen/stage-plan";
 
@@ -70,17 +70,17 @@ export class ResultsStage {
     this.scene.style.setProperty("--n", String(plan.together));
     this.scene.dataset.count = String(plan.together);
     this.scene.classList.toggle("has-boss", !!plan.boss);
-    this.syncGround(plan, s);
+    this.syncGround(s);
     this.syncActors(plan);
     this.syncBoss(plan);
     void this.run();
   }
-  private syncGround(plan: StagePlan, s: Snapshot) {
+  private syncGround(s: Snapshot) {
     const size = {
         ...viewportSize(),
         density: groundDensity(),
       },
-      key = JSON.stringify([plan.ground, size]);
+      key = JSON.stringify([groundKey(s), size]);
     if (key === this.groundKey) return;
     this.groundKey = key;
     const { canvas, steps } = groundPicture(s, size),
