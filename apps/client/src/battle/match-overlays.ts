@@ -34,6 +34,7 @@ import {
 import { fighterRole } from "../skill-words";
 import { elementName } from "../ui/components";
 import { renderStoryEnd } from "./story-match-end";
+import { renderTrainingEnd } from "./training-match-end";
 import { stageRuleLines } from "../story/story-rules";
 import { briefingKicker } from "../story/stage-label";
 import { stageStars } from "../story/stage-stars";
@@ -144,12 +145,12 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     overlay.style.pointerEvents = "none";
     return;
   }
-  // Solo test mode starts straight away, with no briefing to load behind:
-  // its own cover until this device has the arena, so the court and the
+  // Solo test mode and the training match start straight away, with no
+  // briefing to load behind: their own cover until this device has the arena, so the court and the
   // fighters never pop in (arenaLoading gives up after its cap).
   const practiceLoading =
     !!myId &&
-    !!state.practice &&
+    (!!state.practice || !!state.training) &&
     state.phase === "playing" &&
     arenaLoading(state);
   const finished = state.phase === "finished" && !state.practice;
@@ -176,7 +177,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   if (practiceLoading) {
     setOverlayMarkup(
       overlay,
-      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span>${loadBarMarkup(true)}</div>`,
+      `<div class="practice-loading" role="status"><span class="eyebrow">${t(state.training ? "training.loading" : "hub.drawer.practice")}</span>${loadBarMarkup(true)}</div>`,
       "practice-loading",
       "practice-loading",
     );
@@ -191,6 +192,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     // A story stage's own end.
     setHudHidden($("spectate"), true);
     renderStoryEnd(overlay, state, myId, accountsUI().economy?.journey);
+  } else if (state.phase === "finished" && state.training && player) {
+    setHudHidden($("spectate"), true);
+    renderTrainingEnd(overlay, state, myId);
   } else if (state.phase === "finished") {
     setHudHidden($("spectate"), true);
     renderMatchEnd(overlay, state, me);

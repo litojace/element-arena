@@ -8,6 +8,7 @@ import { stopWatching } from "../../party/party";
 import { shareResult } from "../../share-card";
 import { leaveStage, playAgain } from "../../story/story-result-actions";
 import { stageWon, storyResultOf } from "../../story/story-result-store";
+import { finishTraining, trainAgain } from "../../training/training-entry";
 import type { BattleHudDeps } from "../../main";
 
 type Deps = Pick<
@@ -83,6 +84,10 @@ const ACTIONS: Record<string, (value: string) => void> = {
   // Both open the map; a win's waits for its stars to be saved.
   "story-continue": stageLeft,
   "story-leave": stageLeft,
+  // The training match (training/): on to the fighters, or once more.
+  "training-pick": () => void finishTraining(),
+  "training-leave": () => void finishTraining(),
+  "training-again": () => void trainAgain(),
   "watch-stop": () => void stopWatching(),
 };
 const ADD_FRIEND = "add-friend-";

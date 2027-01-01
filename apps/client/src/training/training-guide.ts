@@ -1,0 +1,253 @@
+/**
+ * The training match on this device (docs/onboarding.md): with every
+ * snapshot it says whether time is held here, tells the server, holds the
+ * picture, and gives the view what to show for the step. The lesson itself
+ * (when time stops, when a step is learned) is the server's.
+ */
+import { TRAINING_STEPS } from "../../../../packages/shared/src/training";
+import { local, menuOpen, myId, settingsOpen, state } from "../app/app-state";
+import { $ } from "../app/dom";
+import { scene } from "../battle/arena-scene";
+import { arenaLoading } from "../battle/battle-renderer";
+import { touch } from "../battle/scene-deps";
+import { toPage } from "../battle/ult-callout";
+import { t } from "../i18n";
+import { caster, keyText, moveText } from "../input/controls";
+import { request } from "../net/request";
+import { esc } from "../ui/components";
+import { holding, resetClock, setHold, timeStopped } from "./clock";
+import { GuideView, type GuideScene } from "./guide-view";
+import { listenToGate } from "./input-gate";
+import { askToSkip } from "./skip";
+import { guideStep, type GuideStep, type Hands } from "./steps";
+import { LessonBar } from "./lesson-bar";
+import { holdPicture, redrawPicture, runPicture } from "./still-picture";
+import { skipTraining } from "./training-entry";
+
+/** A player who waits this long gets the second line (ms). */
+const IDLE_MS = 5000;
+/** A hold is told again this often until the server has it (ms). */
+const RETELL_MS = 500;
+/** Radius of the court kept lit round whoever the step is about (world). */
+const LOOK = 150;
+
+/** One training on the screen. */
+interface Running {
+  room: string;
+  view: GuideView;
+  bar: LessonBar;
+  /** What the view shows now, and since when. */
+  key: string;
+  since: number;
+  /** The step whose press was made, and the one time has stopped for. */
+  pressed: number;
+  stoppedFor: number;
+  /** Where the player first stood: the paw rests once they walk. */
+  from?: { x: number; y: number };
+  /** The rival's health, and when it last fell. */
+  rivalHp: number;
+  hitAt: number;
+  toldAt: number;
+}
+let now: Running | undefined;
+
+/** The phone is held upright: the "turn your device" cover is up. */
+const uprightPhone = matchMedia(
+  "(orientation: portrait) and (pointer: coarse) and (hover: none)",
+);
+const turned = () =>
+  uprightPhone.matches ||
+  (document.documentElement.classList.contains("ipad-gate") &&
+    innerHeight > innerWidth);
+
+/** With every snapshot of a battle (battle/match-sync.ts). */
+export function syncTraining() {
+  const lesson = state?.training;
+  if (!state || !lesson || !myId || state.phase !== "playing") return close();
+  if (now?.room !== state.code) open(state.code);
+  setHold(
+    "menu",
+    settingsOpen || menuOpen || $<HTMLDialogElement>("dialog").open,
+  );
+  setHold("away", document.hidden || turned());
+  setHold("loading", arenaLoading(state));
+  tellHold(lesson.held);
+  draw();
+}
+
+function open(room: string) {
+  close();
+  resetClock();
+  const host = $("battle");
+  now = {
+    room,
+    view: new GuideView(host),
+    bar: new LessonBar(host, TRAINING_STEPS.length, () => void skip()),
+    key: "",
+    since: performance.now(),
+    pressed: -1,
+    stoppedFor: -1,
+    rivalHp: Infinity,
+    hitAt: performance.now(),
+    toldAt: -Infinity,
+  };
+  document.body.classList.add("in-training");
+  window.addEventListener("resize", resized);
+  listenToGate({
+    started() {
+      if (!now) return;
+      now.pressed = state!.training!.step;
+      draw();
+    },
+    refused: () => now?.view.hop(),
+  });
+}
+function close() {
+  if (!now) return;
+  now.view.remove();
+  now.bar.remove();
+  now = undefined;
+  runPicture();
+  resetClock();
+  document.body.classList.remove("in-training");
+  window.removeEventListener("resize", resized);
+}
+
+/** The server holds the room's time while this device does. */
+function tellHold(held: boolean) {
+  const want = holding(),
+    at = performance.now();
+  if (!now || want === held || at - now.toldAt < RETELL_MS) return;
+  now.toldAt = at;
+  void request("training-hold", { held: want }, true);
+}
+
+/** The picture, the bar and the guide, as they should be now. */
+function draw() {
+  if (!now || !state?.training) return;
+  const stopped = timeStopped();
+  if (stopped && !holding("loading")) holdPicture(scene);
+  else runPicture();
+  now.bar.show(state.training.step, !holding("loading"));
+  const next = holding("loading") ? undefined : sceneOf(now, stopped);
+  const key = next ? next.key : "";
+  if (key === now.key) return;
+  // The second line joins the first: the wait goes on.
+  if (!next?.hinted) now.since = performance.now();
+  now.key = key;
+  now.view.show(next?.show());
+}
+
+const hands = (): Hands => (touch.enabled ? "touch" : "keys");
+/** The line, with the player's own keys as key caps. */
+function line(step: GuideStep, key: GuideStep["before"] & string) {
+  const cap = (text: string) => `\u0001${text}\u0002`;
+  return esc(
+    t(key, {
+      key: cap(step.key ? keyText(step.key) : ""),
+      keys: cap(moveText()),
+    }),
+  )
+    .replaceAll("\u0001", "<kbd>")
+    .replaceAll("\u0002", "</kbd>");
+}
+
+interface Shown {
+  key: string;
+  hinted: boolean;
+  /** Made only when it changes: it reads the page. */
+  show(): GuideScene;
+}
+function sceneOf(run: Running, stopped: boolean): Shown | undefined {
+  const { step: index, waiting } = state!.training!;
+  const step = guideStep(index);
+  if (!step) return undefined;
+  const at = performance.now(),
+    on = hands(),
+    waits = waiting && stopped;
+  if (waits) run.stoppedFor = index;
+  const goesOn = !!step.stays && run.pressed === index && !waiting;
+  const comes = !!step.before && run.stoppedFor !== index && !waiting;
+  if (!waits && !step.runs && !goesOn && !comes) return undefined;
+
+  const idle = at - idleSince(run, index) > IDLE_MS;
+  const letGo = waits && caster.aiming >= 0;
+  const hint = letGo
+    ? "training.letGo"
+    : idle && !comes && !goesOn
+      ? step.idle[on]
+      : undefined;
+  const walked = step.runs && hasWalked(run);
+  const lineKey = comes ? step.before! : step.line[on];
+  const lit = !comes && !(walked && !idle);
+  return {
+    key: [index, waits, lineKey, hint, lit, on, keyText("basic")].join(),
+    hinted: !!hint,
+    show: () => ({
+      dim: waits,
+      line: line(step, lineKey),
+      hint: hint && line(step, hint),
+      control:
+        lit && step.control?.[on]
+          ? document.querySelector(step.control[on])
+          : null,
+      paw:
+        on !== "touch" || !lit || goesOn
+          ? undefined
+          : step.runs
+            ? "slide"
+            : step.stays
+              ? "hold"
+              : "tap",
+      look: waits ? lookAt(step) : undefined,
+    }),
+  };
+}
+/** Since when nothing came of it: in the fight, the rival's last loss. */
+function idleSince(run: Running, index: number) {
+  if (TRAINING_STEPS[index]?.id !== "finish") return run.since;
+  const hp = state!.players.find((p) => p.id !== myId)?.hp ?? 0;
+  if (hp < run.rivalHp) run.hitAt = performance.now();
+  run.rivalHp = hp;
+  return Math.max(run.hitAt, run.since);
+}
+function hasWalked(run: Running) {
+  if (!local) return false;
+  run.from ??= { x: local.x, y: local.y };
+  return Math.hypot(local.x - run.from.x, local.y - run.from.y) > 60;
+}
+/** The circle of court that stays lit, on the page. */
+function lookAt(step: GuideStep): GuideScene["look"] {
+  const who = state!.players.find((p) =>
+    step.watch === "rival" ? p.id !== myId : p.id === myId,
+  );
+  const view = scene?.aimView;
+  if (!step.watch || !who || !view) return undefined;
+  const at = toPage(who.x, who.y, view, scene!.scale),
+    page = $("game").getBoundingClientRect();
+  return {
+    x: page.left + at.x,
+    y: page.top + at.y,
+    r: LOOK * view.zoomX * scene!.scale.zoom,
+  };
+}
+
+/** A new size: the controls move a moment later (the battle's layout). */
+let resizing: ReturnType<typeof setTimeout> | undefined;
+function resized() {
+  redrawPicture(scene);
+  clearTimeout(resizing);
+  resizing = setTimeout(() => {
+    if (!now) return;
+    now.key = "";
+    draw();
+  }, 220);
+}
+
+async function skip() {
+  const asked = askToSkip();
+  // Time stops with the question, not with the next snapshot.
+  syncTraining();
+  if (await asked) await skipTraining();
+  else syncTraining();
+}

@@ -147,7 +147,6 @@ import {
   CHARACTERS,
   MUTATORS,
   MUTATOR_RULES,
-  roundsNeeded,
   ABILITY_IDS,
   MetaCache,
   type SnapshotMeta,
@@ -200,7 +199,6 @@ import { PANEL_EVENT } from "./ui/hub-panel";
 import { createGuide } from "./getting-started-screen";
 import "./quick-match";
 import "./bot-ladder";
-import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
 // Its styles load here, as they always did (the room's fighter picker
 // moved to room/room-view.ts, step D2).
@@ -309,7 +307,6 @@ import {
   heldAxis,
   keyText,
   matchKeys,
-  moveText,
   optimisticCooldowns,
   PING_KEYS,
   pollPad,
@@ -317,7 +314,6 @@ import {
   refreshControlLabels,
   releaseAction,
   setLabelState,
-  skillsText,
   stopControls,
   targetLock,
   typingIn,
@@ -368,7 +364,8 @@ import {
   rushLabel,
 } from "./battle/watch-overlay";
 import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
-import { bindMatchSync, syncCoach, syncHubInBattle } from "./battle/match-sync";
+import { syncHubInBattle } from "./battle/match-sync";
+import { bindTraining } from "./training/training-entry";
 import { HUD, comboWords, hudPhase, hudTitle } from "./battle/hud-words";
 import {
   bindControlSides,
@@ -1084,7 +1081,7 @@ const guide = createGuide({
     };
   },
   go: (step) => {
-    if (step === "bot") void lobbyPlay("bot-easy");
+    if (step === "bot") playModes("bot-easy");
     else if (step === "raid") {
       if (!tellLocked("raids"))
         void accountsUI.showRaids("grumblecrag", "party");
@@ -1134,21 +1131,9 @@ const hubDeps = {
 export type HubDeps = typeof hubDeps;
 bindHub(hubDeps);
 
-/** The first match's coach (battle-coach.ts), over the court. */
-const coach = createCoach({
-  host: () => document.querySelector<HTMLElement>("#battle .arena-frame"),
-  keys: () => ({
-    touch: touch.enabled,
-    move: moveText(),
-    basic: keyText("basic"),
-    skills: skillsText(),
-    dash: keyText("dash"),
-    rounds: roundsNeeded(state?.mutators, state?.introRounds),
-  }),
-});
 /**
  * What the menu (lobby/menu.ts) uses of main.ts, handed over once, here:
- * after the last of them is made (coach, just above) and before main.ts
+ * after the last of them is made (guide, above) and before main.ts
  * first draws the menu (renderMenu(), below).
  */
 const menuDeps = {
@@ -1171,7 +1156,6 @@ const menuDeps = {
   syncHomePresentation,
   showRooms,
   guide,
-  coach,
   openRanks,
   accountsUI: () => accountsUI,
   pickRigHost: () => pickRigHost,
@@ -1179,10 +1163,17 @@ const menuDeps = {
 export type MenuDeps = typeof menuDeps;
 bindMenu(menuDeps);
 bindStoryIntro({ audio });
+bindTraining({
+  accountsUI: () => accountsUI,
+  changed: () => {
+    if (!myId) renderMenu();
+    syncHub();
+  },
+  openFighters: () => lobbyAction("fighters"),
+});
 /**
- * What the match's watch overlay, spectator bar and coach (battle/) use of
- * main.ts, handed over once, here, where their code was: after the coach
- * is made.
+ * What the match's watch overlay and spectator bar (battle/) use of
+ * main.ts, handed over once, here, where their code was.
  */
 const matchSideDeps = {
   $,
@@ -1190,13 +1181,10 @@ const matchSideDeps = {
   touch,
   partyRulesNote,
   pvpSpectator,
-  coach,
-  guide,
 };
 export type MatchSideDeps = typeof matchSideDeps;
 bindWatchOverlay(matchSideDeps);
 bindSpectator(matchSideDeps);
-bindMatchSync(matchSideDeps);
 // The connection itself and what the server says to everyone
 // (net/session-events.ts).
 registerSessionEvents(socket, {
@@ -1513,7 +1501,6 @@ const arenaSceneDeps = {
   BEARING_RADIUS,
   BEARING_LIFT,
   pvpSpectator,
-  coach,
   battleLoadMarks,
   moundChurn,
   raidAttackKey,
@@ -1592,7 +1579,6 @@ const battleHudDeps = {
   revealWon,
   markMatchStart,
   matchCoins,
-  syncCoach,
   syncHubInBattle,
   hudTitle,
   chaseMatchXp,

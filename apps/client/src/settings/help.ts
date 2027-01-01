@@ -37,6 +37,12 @@ import {
 import { t } from "../i18n";
 import { hubScene, lobby, screenInFront, setHubScene } from "../lobby/hub";
 import { lobbyAction, lobbyPlay, playModes } from "../lobby/menu";
+import {
+  startTraining,
+  trainingDue,
+  trainingOwed,
+} from "../training/training-entry";
+import { party } from "../party/party";
 import type { AccountUI } from "../accounts";
 import type { HelpDeps as Deps } from "../main";
 
@@ -112,6 +118,8 @@ export function showHowToPlay(topic: HelpTopicId = "basics") {
 export function helpGo(to: HelpGo) {
   if (myId) return toast(t("hub.toast.finishRoomFirst"), "warn");
   if (to === "plaza") return setHubScene("plaza");
+  // Once more, for no reward; a new player's own is their first battle.
+  if (to === "training") return void startTraining(!trainingDue());
   if (to === "practice") return void lobbyPlay("practice");
   if (hubScene !== "lobby") setHubScene("lobby");
   // The modes: PLAY's mode screen (play-modes.ts). Raids and the Spire
@@ -161,6 +169,12 @@ export function startTour(replay = false) {
                 .api("/api/account/tour", end)
                 .catch(() => {
                   /* Kept on this device; the account learns next time. */
+                });
+              // Seen or skipped, a new player's first battle comes next.
+              if (!replay)
+                void trainingOwed().then((owed) => {
+                  if (owed && !myId && (party?.members.length ?? 0) <= 1)
+                    void startTraining();
                 });
             },
           }),

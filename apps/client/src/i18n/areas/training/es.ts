@@ -1,0 +1,52 @@
+/** Spanish: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { training } from "./en";
+
+const lines: Lines<typeof training> = {
+  "training.skip": "Saltar",
+  "training.count": "Paso {n} de {total}",
+  "training.loading": "Entrenamiento",
+  "training.move.touch": "Desliza el pulgar aquí. ¡Camina hasta la luz dorada!",
+  "training.move.keys": "{keys} para caminar. ¡Ve a la luz dorada!",
+  "training.move.touch.idle":
+    "Toca cualquier parte del lado izquierdo y desliza.",
+  "training.move.keys.idle": "Mantén {keys}. La luz está en el centro.",
+  "training.attack.before": "¡Glacelle quiere jugar!",
+  "training.attack.touch": "¡Mantén este botón! ¡Lanza mucho fuego!",
+  "training.attack.keys": "¡Mantén {key}! ¡Lanza mucho fuego!",
+  "training.coals.touch": "¡Toca! ¡Calienta el piso bajo Glacelle!",
+  "training.coals.keys": "¡Presiona {key}! ¡Calienta el piso bajo Glacelle!",
+  "training.mortar.touch": "¡Ahora toca! ¡Las castañas pegan más sobre brasas!",
+  "training.mortar.keys": "¡Ahora {key}! ¡Las castañas pegan más sobre brasas!",
+  "training.curtain.touch": "¡Viene hielo! ¡Toca y levanta un muro de fuego!",
+  "training.curtain.keys": "¡Viene hielo! ¡{key} para un muro de fuego!",
+  "training.dash.touch": "¡El hielo te va a congelar! ¡Toca para salir!",
+  "training.dash.keys": "¡El hielo te va a congelar! ¡{key} para salir!",
+  "training.ultimate.touch":
+    "¡Tu definitiva está llena! ¡Toca y suelta la tormenta!",
+  "training.ultimate.keys":
+    "¡Tu definitiva está llena! ¡{key} y suelta la tormenta!",
+  "training.finish": "¡Te toca! ¡Usa todo lo que sabes!",
+  "training.finish.idle": "Mantén el botón de ataque: apunta por ti.",
+  "training.idle.touch": "Toca el botón del aro dorado.",
+  "training.idle.keys": "Presiona {key} para seguir.",
+  "training.letGo": "¡Ahora suelta!",
+  "training.ask.kicker": "Entrenamiento",
+  "training.ask.title": "¿Saltar el entrenamiento?",
+  "training.ask.text":
+    "¿Ya sabes caminar, atacar, usar habilidades y el impulso?",
+  "training.ask.coins": "Termínalo y gana",
+  "training.ask.stay": "Seguir",
+  "training.ask.skip": "Saltar",
+  "training.end.title": "¡Ya sabes jugar!",
+  "training.end.line":
+    "Esos son todos los botones. Glacelle ya quiere la revancha.",
+  "training.end.coins": "Entrenamiento listo",
+  "training.end.pick": "Elige tu luchador",
+  "training.end.lobby": "Volver al Lobby",
+  "training.end.again": "Entrenar otra vez",
+  "training.locked":
+    "Termina tu entrenamiento y elige al luchador que quieras.",
+  "training.help": "Jugar el entrenamiento",
+};
+export default lines;

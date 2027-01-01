@@ -1,0 +1,113 @@
+/**
+ * What the guide shows at each step of the training match: the control it
+ * lights, its line, and what of the court stays lit. The steps and the press
+ * each waits for are shared with the server (packages/shared/src/training.ts).
+ */
+import {
+  TRAINING_STEPS,
+  type TrainingStepId,
+} from "../../../../packages/shared/src/training";
+import type { Action } from "../controls";
+import type { MessageKey } from "../i18n/lines";
+
+/** How the player plays: with thumbs, or with keys (or a controller). */
+export type Hands = "touch" | "keys";
+
+export interface GuideStep {
+  /** The control on a phone and on a desktop (a selector each). */
+  control?: Record<Hands, string>;
+  /** Whose key `{key}` is in the line. */
+  key?: Action;
+  line: Record<Hands, MessageKey>;
+  /** The second line, for a player who waits. */
+  idle: Record<Hands, MessageKey>;
+  /** Shown before time stops, and while the step's action goes on. */
+  before?: MessageKey;
+  /** The line stays after the press (a button to hold). */
+  stays?: boolean;
+  /** Shown while time runs: the step asks for no single press. */
+  runs?: boolean;
+  /** Whom the light follows on the court while it is dimmed. */
+  watch?: "me" | "rival";
+}
+
+const button = (touch: string, keys: string) => ({
+  touch: `#mobile-controls .touch-buttons button[${touch}]`,
+  keys: `#abilities ${keys}`,
+});
+const skill = (slot: number) =>
+  button(`data-skill="${slot}"`, `#ability-${slot}`);
+const IDLE = {
+  touch: "training.idle.touch",
+  keys: "training.idle.keys",
+} as const;
+
+const GUIDE: Record<TrainingStepId, GuideStep> = {
+  move: {
+    control: { touch: "#mobile-controls .joystick", keys: "" },
+    line: { touch: "training.move.touch", keys: "training.move.keys" },
+    idle: {
+      touch: "training.move.touch.idle",
+      keys: "training.move.keys.idle",
+    },
+    runs: true,
+  },
+  attack: {
+    control: button('data-action="attack"', ".basic-hint"),
+    key: "basic",
+    line: { touch: "training.attack.touch", keys: "training.attack.keys" },
+    idle: IDLE,
+    before: "training.attack.before",
+    stays: true,
+    watch: "rival",
+  },
+  coals: {
+    control: skill(1),
+    key: "skill2",
+    line: { touch: "training.coals.touch", keys: "training.coals.keys" },
+    idle: IDLE,
+    watch: "rival",
+  },
+  mortar: {
+    control: skill(0),
+    key: "skill1",
+    line: { touch: "training.mortar.touch", keys: "training.mortar.keys" },
+    idle: IDLE,
+    watch: "rival",
+  },
+  curtain: {
+    control: skill(2),
+    key: "skill3",
+    line: { touch: "training.curtain.touch", keys: "training.curtain.keys" },
+    idle: IDLE,
+    watch: "me",
+  },
+  dash: {
+    control: button(
+      'data-action="dash"',
+      '.movement-ability:has(kbd[data-action="dash"])',
+    ),
+    key: "dash",
+    line: { touch: "training.dash.touch", keys: "training.dash.keys" },
+    idle: IDLE,
+    watch: "me",
+  },
+  ultimate: {
+    control: skill(3),
+    key: "skill4",
+    line: {
+      touch: "training.ultimate.touch",
+      keys: "training.ultimate.keys",
+    },
+    idle: IDLE,
+    watch: "rival",
+  },
+  finish: {
+    line: { touch: "training.finish", keys: "training.finish" },
+    idle: { touch: "training.finish.idle", keys: "training.finish.idle" },
+    runs: true,
+  },
+};
+
+export const guideStep = (index: number): GuideStep | undefined =>
+  GUIDE[TRAINING_STEPS[index]?.id];

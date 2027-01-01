@@ -5,6 +5,12 @@ import {
 } from "../../../../packages/shared/src/index";
 import { rosterStep } from "../lobby-selection";
 import {
+  startTraining,
+  trainingMayBeDue,
+  trainingOwed,
+} from "../training/training-entry";
+import { syncTraining } from "../training/training-guide";
+import {
   pacificDate,
   type RaidBossId,
 } from "../../../../packages/shared/src/raid";
@@ -138,7 +144,6 @@ let audio!: Deps["audio"],
   syncHomePresentation!: Deps["syncHomePresentation"],
   showRooms!: Deps["showRooms"],
   guide!: Deps["guide"],
-  coach!: Deps["coach"],
   openRanks!: Deps["openRanks"],
   accountsUI!: () => AccountUI,
   pickRigHost!: Deps["pickRigHost"];
@@ -163,7 +168,6 @@ export function bindMenu(deps: Deps) {
     syncHomePresentation,
     showRooms,
     guide,
-    coach,
     openRanks,
     accountsUI,
     pickRigHost,
@@ -365,13 +369,19 @@ async function fillMatch(mode: FillMode) {
 /**
  * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
  * play at once (play-modes.ts), under a Solo | Party switch (6 Dec 2026,
- * docs/play-modes.md). A new player's first PLAY still goes straight to the
- * coached Easy bot, and a party member who isn't the leader follows the
+ * docs/play-modes.md). A new player's first PLAY goes straight to the
+ * training match, the next to an Easy bot, and a party member who isn't the leader follows the
  * party's room, as before. Raids and the Spire open from here only.
  */
 export function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();
   const size = party?.members.length ?? 0;
+  // A new player's first battle is the training match (training/); with
+  // friends in the party, they go straight to them.
+  if (size <= 1 && trainingMayBeDue())
+    return void trainingOwed().then((owed) =>
+      owed ? startTraining() : playModes(fallback, tab),
+    );
   // The first match is the Easy bot whatever this device played before:
   // the Lobby's remembered mode belongs to the device, not the account.
   if (g.active && !g.done.bot)
@@ -641,7 +651,8 @@ const wornLooksKey = () =>
     accountsUI()?.raidLook ?? {},
   ]);
 export function renderMenu(revealSelection = false) {
-  coach.stop();
+  // Out of its room: the training match's guide goes with it.
+  syncTraining();
   // The pick room has gone: its live fighter goes with it.
   if (pickRigHost() && !pickRigHost()!.isConnected) dropPickRig();
   // In a raid room, the boss's atlas is painted ahead (boss-prepaint.ts).

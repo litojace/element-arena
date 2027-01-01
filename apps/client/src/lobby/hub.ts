@@ -169,6 +169,12 @@ import type { HubDeps as Deps } from "../main";
 import { savesData } from "../net/save-data";
 import { storyAhead } from "../story/story-ahead";
 import { courtsAhead } from "../courts/court-ahead";
+import { GUIDE_NEW_LEVEL } from "../getting-started";
+import {
+  fighterLater,
+  learnTrainingDue,
+  tellFighterLater,
+} from "../training/training-entry";
 
 /*
  * The hub (docs/code-health-plan.md, step C8): the title screen and the
@@ -928,6 +934,7 @@ function lobbyView() {
   };
   return {
     character: selected,
+    oneFighter: fighterLater(),
     host: lead ? seat(lead) : undefined,
     party: lead
       ? [mine, ...others.map(seat)].slice(0, 3)
@@ -1272,6 +1279,7 @@ export function syncLobby(want: boolean, park = false) {
     void refreshLobbyFriends();
     lobbyFriendsTimer = setInterval(() => void refreshLobbyFriends(), 60000);
   }
+  learnTrainingDue((levelNow() ?? Infinity) <= GUIDE_NEW_LEVEL);
   lobby.update(lobbyView());
   maybeStartTour();
   maybeShowUnlocks();
@@ -1304,7 +1312,7 @@ export function openRosterScreen(fighter?: CharacterId) {
       };
     },
     choose: (id) => {
-      if (id === selected) return;
+      if (id === selected || tellFighterLater()) return;
       setSelected(id);
       rememberHomeFighter(id);
       renderMenu();
@@ -1315,6 +1323,7 @@ export function openRosterScreen(fighter?: CharacterId) {
       void accountsUI().showWardrobe("wardrobe", { champion: id, item: look }),
     // Test skills: this fighter becomes yours, then Solo test starts with it.
     practice: (id) => {
+      if (id !== selected && tellFighterLater()) return;
       if (id !== selected) {
         setSelected(id);
         rememberHomeFighter(id);

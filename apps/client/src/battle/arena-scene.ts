@@ -261,7 +261,6 @@ import {
   BEARING_RADIUS,
   BEARING_LIFT,
   pvpSpectator,
-  coach,
   battleLoadMarks,
   moundChurn,
   raidAttackKey,
@@ -290,6 +289,7 @@ import {
   reportBattleLoad,
   toast,
 } from "./scene-deps";
+import { gateInput, lessonAim, type Presses } from "../training/input-gate";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
@@ -749,6 +749,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const pad = pollPad();
     this.keepTargetLock();
     if (!this.canControl()) this.clearActions();
+    const pressed = this.pressedNow(pad);
+    // The training match's time stands still: only its awaited press goes.
+    if (!gateInput(pressed)) return this.clearActions();
     prepareBattlePrediction();
     const aim = this.aimView
       ? screenToWorld(
@@ -824,7 +827,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (stormAim) aimAt = stormAim;
     const prismAim = state ? prismatailAim(state, local) : undefined;
     if (prismAim) aimAt = prismAim;
-    aimAt = (state && eyeToEye(state)) ?? aimAt;
+    aimAt = (state && eyeToEye(state)) ?? lessonAim(pressed) ?? aimAt;
     aimAt = {
       x: Ph.Math.Clamp(aimAt.x, 0, RULES.width),
       y: Ph.Math.Clamp(aimAt.y, 0, RULES.height),
@@ -836,14 +839,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       dy: active ? (touch.enabled ? touch.dy : keyY || (pad?.dy ?? 0)) : 0,
       aimX: aimAt.x,
       aimY: aimAt.y,
-      basic:
-        combatActive &&
-        (prismAim
-          ? prismAim.basic
-          : (touch.enabled
-              ? touch.basic
-              : heldAction("basic") || !!pad?.held.has("basic")) ||
-            this.actions.basic),
+      basic: combatActive && (prismAim ? prismAim.basic : pressed.basic),
       skill,
       ...(ex ? { ex: true } : {}),
       dash: combatActive && this.actions.dash,
@@ -855,7 +851,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (combatActive)
       turnMirrorTaps.send(input.seq, (tap) => socket.emit("turn-mirror", tap));
     netMeter.input(input, emittedAt);
-    if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
     // fighter), at the time this input is predicted to run.
     const struck = input.skill === ULT_SLOT || input.basic;
@@ -877,6 +872,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
   }
   actions = { skill: -1, dash: false, jump: false, basic: false };
+  /** Everything pressed or held for this input. */
+  private pressedNow(pad: ReturnType<typeof pollPad>): Presses {
+    const held = touch.enabled
+      ? touch.basic
+      : heldAction("basic") || !!pad?.held.has("basic");
+    return {
+      ...this.actions,
+      basic: held || this.actions.basic,
+      basicNow: this.actions.basic,
+    };
+  }
   /**
    * What the automatic aim can pick, and what it picks: a locked enemy
    * (touch or controller) before the nearest one. Gloomshade's bodies are

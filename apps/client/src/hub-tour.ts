@@ -5,7 +5,7 @@
  * What big games teach about it (docs/onboarding.md): keep it short (a few
  * marks, each about what is on screen), let the player skip at any step
  * without a confirmation, and let them replay it later (How to play, under
- * the gear). Battle skills are taught in the first match instead (battle-coach.ts)
+ * the gear). Battle skills are taught in the training match instead (training/)
  * and side systems when they are opened, not here.
  *
  * Steps are data: a step whose target is not on screen (a phone layout, a

@@ -110,23 +110,6 @@ const lines: Lines<typeof results> = {
     "Cuenta cuando el juego de todos lo haya guardado.",
   "results.standings.wins": "Rondas ganadas",
 
-  "results.coach.goal.one": "¡Gana esta ronda y la partida es tuya!",
-  "results.coach.goal.other": "¡Gana {n} rondas y la partida es tuya!",
-  "results.coach.key.stick": "PALANCA",
-  "results.coach.key.attack": "ATAQUE",
-  "results.coach.key.skill": "HABILIDAD",
-  "results.coach.key.dash": "IMPULSO",
-  "results.coach.key.goal": "META",
-  "results.coach.move.touch":
-    "Arrastra el lado izquierdo de la pantalla para moverte",
-  "results.coach.move": "Muévete un poco",
-  "results.coach.attack.touch": "Toca el botón grande para atacar",
-  "results.coach.attack": "Ataque básico (mantén para seguir golpeando)",
-  "results.coach.skill.touch": "Toca un botón de habilidad",
-  "results.coach.skill": "Usa una habilidad",
-  "results.coach.dash.touch": "Toca Impulso para esquivar un ataque",
-  "results.coach.dash": "Usa el impulso para esquivar un ataque",
-
   "results.gift.aria": "Regalo diario",
   "results.gift.kicker": "Regalo diario · Día {day} de {days}",
   "results.gift.cosmetic": "Un cosmético",

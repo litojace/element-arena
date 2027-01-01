@@ -461,11 +461,11 @@ export function askConfirm(
     const modal = scrim.querySelector<HTMLElement>(".ui-modal");
     if (!modal) return;
     enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
-    // Cancel, when the other can't be pressed.
+    // Cancel, when the other can't be pressed or going back is the point.
     focusSheet(
       modal,
       scrim.querySelector(
-        o.blocked ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
+        o.blocked || o.stay ? "[data-ui-cancel]" : "[data-ui-confirm-ok]",
       ),
     );
   });
