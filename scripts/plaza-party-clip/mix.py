@@ -39,8 +39,8 @@ NOTE_GAIN = (
 DOWN = number("audio.ts", r"held \? ([\d.]+) : MUSIC_BACK")
 BACK = number("audio.ts", r"MUSIC_BACK[^}]*notes: ([\d.]+)")
 # One loudness for the whole film, so a phone's speaker carries it: what is
-# loud beside what stays as in the game.
-LOUDER = 4.5
+# loud beside what stays as in the game, and no peak passes -1 dB.
+LOUDER = 3.5
 
 PLAN = json.load(open("scripts/plaza-party-clip/scenes.json"))
 SCENES = [(s["from"], s["hear"]) for s in PLAN["scenes"]]

@@ -65,6 +65,11 @@ Nothing is asked of them. They ignore `plaza-moved`, `plaza-note-seen` and the
 note sent without `who` is for the whole Plaza, as it was. A party with an
 older app in it still shares one copy.
 
+What a member on an older app (1.0 to 1.2, which have no notes) sees when
+friends play: the friends standing by the fountain, and nothing else. No note
+over a head or on the rim, no sound, no jets, and their song plays on. Nothing
+breaks and no message appears.
+
 ## Tests
 
 `tests/unit/plaza-seats.test.ts` (who stands where),

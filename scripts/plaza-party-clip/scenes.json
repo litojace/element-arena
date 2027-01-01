@@ -35,6 +35,16 @@
       "from": "scale-seen",
       "hear": "Taro",
       "words": "Taro thấy đài phun nước, chỉ nghe nhạc Plaza"
+    },
+    {
+      "from": "song-back",
+      "hear": "Juno",
+      "words": "Cất phím đi: nhạc Plaza từ từ trở lại"
+    },
+    {
+      "from": "silenced",
+      "hear": "Taro",
+      "words": "Taro tắt nốt của người khác: Cả Plaza cũng không nghe"
     }
   ]
 }

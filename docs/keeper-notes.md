@@ -48,6 +48,21 @@ Settings → Sound → **Other players' notes** silences what others play on you
 device (`plaza/notes/others-heard.ts`; on by default). Your own notes, and a
 show you played in, still sound.
 
+### How loud
+
+Measured with the sliders where a new player has them, from what three real
+clients played (`scripts/plaza-party-clip`, 1 Jan 2027):
+
+| What is heard                   | Loudness   | Highest peak |
+| ------------------------------- | ---------- | ------------ |
+| The Plaza's song alone          | -44.6 LUFS | -24.2 dB     |
+| Two of a party playing together | -26.0 LUFS | -13.6 dB     |
+| Whole Plaza, heard beside it    | -26.7 LUFS | -12.7 dB     |
+| The fountain's whole show       | -29.5 LUFS | -11.8 dB     |
+
+So two at once stay far from clipping, and a tune stands about 18 LU over the
+song, as in the clip the owner approved (22 Dec).
+
 ## How fast
 
 Each choice has its own pace on the server (`NOTE_PACE`). The whole Plaza keeps

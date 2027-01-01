@@ -194,9 +194,20 @@ test("the party's clip", async ({ browser }) => {
   const up = now;
   plays(Juno, playedTune({ stepMs: 200, steps: "d - m - s - t -" }));
   plays(Miko, playedTune({ stepMs: 200, steps: "- r - f - l - D" }));
-  now = up + 9;
+  now = up + 8;
   mark("scale-seen");
-  now += 7;
+  // The show is over: the keys go, and the Plaza's song comes back.
+  at(7.5, both(".pz-notes-close"));
+  mark("song-back");
+  now += 5;
+  mark("silenced");
+  at(0.3, () => tap(Taro, "#home-settings"));
+  at(1.3, () => tap(Taro, "#settings-others-notes"));
+  at(1.2, () => tap(Taro, "#close-dialog"));
+  at(0, () => tap(Juno, "#pz-interact"));
+  at(0.5, () => tap(Juno, '[data-ui-hearers="plaza"]'));
+  now = plays(Juno, playedTune({ stepMs: 420, steps: "- d m s m d" }));
+  now += 1.5;
   mark("end");
   acts.sort((a, b) => a.at - b.at);
 

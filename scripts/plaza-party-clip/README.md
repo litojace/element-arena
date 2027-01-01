@@ -11,7 +11,7 @@ npx playwright test --config scripts/plaza-party-clip/playwright.config.ts --tra
 python3 scripts/plaza-party-clip/mix.py $CLIP_OUT clip.mp4
 ```
 
-About 8 minutes for 40 seconds of film (`CLIP_SECONDS=5` stops early). Ports
+About 10 minutes for 50 seconds of film (`CLIP_SECONDS=5` stops early). Ports
 4191 and 4192 (`CLIP_PORT`, `CLIP_SERVER_PORT`).
 
 - The pages' clocks and the server's move together, one frame at a time
