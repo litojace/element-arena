@@ -28,7 +28,7 @@ export const LAYERS_ACCEPTED: readonly AcceptedChange[] = [
     why: TURNS,
   },
   {
-    ...{ at: 106.17, who: "voltkit", limbs: ["legR"], most: 2700 },
+    ...{ at: 106.17, who: "voltkit", limbs: ["legL", "legR"], most: 2700 },
     why: TUMBLES,
   },
   {

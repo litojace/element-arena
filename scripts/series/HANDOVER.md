@@ -1152,8 +1152,11 @@ Push each finished part at once. Shot numbers are those of
   (`props/leg-line.ts`), and behind the thigh there is coat, not belly
   (`engine/bare-torsos.ts`). Without it a shot is to the bit what it was
   (`props/grown-leg.ts`). All of episode 1 has it. `check-leg-lines.mts` looks
-  for cut ends, corners, and lines that are there all at once. Next: the strips to
-  the coordinator, the council, then the whole film again.
+  for cut ends, corners, and lines that are there all at once. The owner
+  approved the lines at 97 to 102 s ("Đầu gối mượt rồi"); the whole film with them
+  is `renders/ep1-full-draft.mp4` (9b2e6469b), its sound as it was. One place is
+  left as it is: 106.13 s, where a leg's line goes in one picture as Voltkit trips.
+  Next: the coordinator, the council, then the owner for the whole film.
 - **Single sound files** (voices, effects, music) are not in this repository
   any more: they are in the private litojace/tussletails-film-sounds, and git
   ignores them here. `sound/bring-sounds.sh` puts them back in their places from
