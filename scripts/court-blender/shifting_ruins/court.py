@@ -21,7 +21,7 @@ def lie(x, y, layout, dressed):
     worn = wn.at(x, y, 190, 311, 3)
     wool = mix(rgb(P.WOOL_SHADE), rgb(P.WOOL), np.clip(worn * 1.6 - 0.2, 0, 1))
     seam = rug.quilted(x, y)
-    wool = mix(wool, rgb(P.QUILT), 0.5 * seam ** 6)
+    wool = mix(wool, rgb(P.QUILT), 0.42 * seam ** 6)
     return np.where(on_rug, rug.TOP - rug.DEEP * seam ** 2, -4.0), np.where(on_rug[..., None], wool, rgb(P.SEAM))
 
 

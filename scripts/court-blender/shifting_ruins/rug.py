@@ -24,7 +24,7 @@ LAWNS = (244, 262, 152, 104, 3), (1356, 638, 152, 104, 9), (1385, 205, 112, 72, 
 POND = 258, 762, 122, 58
 HOUSES = (560, 158, P.CORAL), (1040, 690, P.SKY), (1242, 536, P.BUTTER), (328, 380, P.MINT), (1262, 318, P.PEACH), (588, 560, P.LILAC), (1012, 340, P.BUTTER)
 # The wool is quilted: how far its seams lie apart (px across), and how deep.
-QUILT, DEEP = 100, 1.3
+QUILT, DEEP = 100, 1.0
 
 
 def quilted(x, y):

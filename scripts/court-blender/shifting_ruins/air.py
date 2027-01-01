@@ -13,7 +13,7 @@ WANDER = 0
 # Each window on the back wall (px across: from, to), and how far its light
 # has slid to the right when it reaches the near edge.
 WINDOWS = (250, 550), (1050, 1350)
-SLID, LIT = 230.0, 0.13
+SLID, LIT = 230.0, 0.11
 
 
 def panes(layer):

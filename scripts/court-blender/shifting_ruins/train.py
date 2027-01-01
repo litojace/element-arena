@@ -141,8 +141,9 @@ def train(name, foot, number):
 
 
 def tracks(layout):
-    """Flat track pieces of pale wood, joined by their knobs, two grooves for
-    the wheels: under each train, its middle on the rug's own."""
+    """Flat track pieces of pale wood, laid end to end, two grooves for the
+    wheels: under each train, its middle on the rug's own. Hardly darker than
+    the wool: a track is long, and shots fly over it."""
     trains = [o for o in layout["cover"] if o["w"] > 200]
     for n, o in enumerate(trains):
         y, middle = o["y"] + o["h"] - 1.4 - DEEP / 2, o["x"] + o["w"] / 2
@@ -150,17 +151,12 @@ def tracks(layout):
         count = round(2 * REACH / PIECE)
         for k in range(count):
             x0 = middle - REACH + k * PIECE
-            t.use(P.maple(P.TRACK[k % 2], P.TRACK_DARK)).box(x0 + 0.7, x0 + PIECE - 0.7, y - TRACK / 2, y + TRACK / 2, 1, 5.2, 0.012)
-            if k:
-                # The knob of one piece in the next one's hollow.
-                t.use(P.maple(P.MAPLE_DARK, "#7c5230")).top(f.oval(x0 + 7, y, 5.6, n=24), 4.9, 0.6, 0)
-                t.use(P.maple(P.TRACK[1 - k % 2], P.TRACK_DARK)).top(f.oval(x0 + 7, y, 4.4, n=24), 5.0, 0.8, 0)
-                t.box(x0 - 2, x0 + 5, y - 1.5, y + 1.5, 4, 5.8, 0.002)
+            t.use(P.maple(P.TRACK[k % 2], P.TRACK_DARK)).box(x0 + 0.4, x0 + PIECE - 0.4, y - TRACK / 2, y + TRACK / 2, 1, 4.4, 0.012)
             for side in (-1, 1):
                 at = y + side * (DEEP / 2 - 1.2)
-                t.use(P.maple(P.MAPLE_DARK, "#7c5230")).box(x0 + 0.7, x0 + PIECE - 0.7, at - 1.9, at + 1.9, 4, 5.45, 0.002)
+                t.use(P.maple(P.GROOVE, P.GROOVE_DARK)).box(x0 + 0.4, x0 + PIECE - 0.4, at - 1.9, at + 1.9, 4, 4.55, 0.002)
         # A painted stop at each end, as flat as the track.
         for end in (-1, 1):
             a, b = sorted((middle + end * REACH, middle + end * (REACH + 7)))
-            t.use(P.paint(P.CORAL)).box(a, b, y - TRACK / 2, y + TRACK / 2, 1, 6.4, 0.02)
+            t.use(P.paint(P.CORAL)).box(a, b, y - TRACK / 2, y + TRACK / 2, 1, 5.4, 0.02)
         t.stand(GROUND)
