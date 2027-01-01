@@ -236,8 +236,11 @@ free, as large as that room allows (owner, 1 Jan 2027: the fighter stood on the
 panel's bottom edge, under an empty sky). It is one framing for the whole
 scene: the camera eases to it in 0.2 s and back (`shop-stage/camera.ts`). What
 it frames is the box round the fighter through its whole move, the rings it
-stands on and the scene, measured from the drawings (`skins/scene-box.ts`,
-`skins/effect-boxes.ts`); what a scene throws loose (confetti, sparks) may
+stands on, the scene, and the motif a skin summons with both (Nova Vanguard),
+measured from the drawings (`skins/scene-box.ts`, `skins/effect-boxes.ts`).
+What shows for more than 0.3 s in all stands in the middle; a shorter moment (a
+leap, a crest) may come nearer the edge, never over it
+(`shop-stage/held-box.ts`). What a scene throws loose (confetti, sparks) may
 leave the picture. The widest scene shows the fighter at about two thirds of
 its size at rest on a phone, and about half in a desktop's own stage. A new
 scene needs nothing but its row in the table (below).
