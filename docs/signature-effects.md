@@ -490,6 +490,15 @@ while a table is behind, and
 `STAGE_ASIDE_ALL=1` with `tests/visual/lobby-stage-aside.spec.ts` plays every
 one against the real menu and INVITE.
 
+The Shop's camera also holds the fighter through its own move: every part its
+rig shows, in every look (`animation/fighter-boxes.data.ts`). After changing a
+champion's or a skin's drawing, or a move, measure again (a bit over a
+minute); `tests/unit/fighter-measured.test.ts` fails while it is behind:
+
+```bash
+node scripts/effect-spread/write-fighters.mjs
+```
+
 The fighter's line waits until its jump has landed
 (`animation/move-rise.ts` works it out from the champion's own move), so it
 never hangs over the face.
