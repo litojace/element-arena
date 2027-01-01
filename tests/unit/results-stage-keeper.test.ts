@@ -3,7 +3,11 @@
 // (results/screen/stage-keeper.ts).
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Snapshot } from "../../packages/shared/src/index";
-import { finishedRaid } from "../helpers/finished-rooms";
+import {
+  finishedClimb,
+  finishedMatch,
+  finishedRaid,
+} from "../helpers/finished-rooms";
 
 const seen = vi.hoisted(() => ({
   prepared: 0,
@@ -11,9 +15,11 @@ const seen = vi.hoisted(() => ({
   width: 844,
   onState: undefined as ((s: unknown) => void) | undefined,
 }));
-vi.mock("../../apps/client/src/phaser-runtime", () => ({
+vi.mock("../../apps/client/src/phaser-runtime", async () => ({
   phaser: () => ({}),
   kit: {
+    groundKey: (await import("../../apps/client/src/results/stage/ground"))
+      .groundKey,
     ResultsStage: class {
       prepare() {
         seen.prepared++;
@@ -71,4 +77,31 @@ it("makes one for who comes into a fight under way", () => {
   prepareStage(at("playing"), "me");
   prepareStage(at("playing"), "me");
   expect(seen.prepared).toBe(1);
+});
+// The same people on another ground: for a day the plan alone was compared, and
+// it doesn't name the ground.
+it("makes the ground again when it is another, and only then", () => {
+  const asks = (...rooms: Snapshot[]) => {
+    seen.onState!(undefined);
+    seen.prepared = 0;
+    for (const room of rooms)
+      prepareStage({ ...room, phase: "countdown" } as Snapshot, "me");
+    return seen.prepared;
+  };
+  const duel = finishedMatch("duel", [3, 1]);
+  const on = (arena: string) => ({ ...duel, arena }) as Snapshot;
+  expect(asks(on("sandstorm-canyon"), on("crystal-hollow"))).toBe(2);
+  expect(asks(on("sandstorm-canyon"), on("sandstorm-canyon"))).toBe(1);
+  // Up the Spire: one ground for a modeled zone, its boss floor's another.
+  const climb = finishedClimb(true, 10, 9);
+  const floor = (floor: number, kind: string) =>
+    ({
+      ...climb,
+      raid: {
+        ...climb.raid,
+        spire: { ...climb.raid!.spire, zone: 1, floor, kind },
+      },
+    }) as Snapshot;
+  expect(asks(floor(8, "wave"), floor(9, "wave"))).toBe(1);
+  expect(asks(floor(9, "wave"), floor(10, "boss"))).toBe(2);
 });

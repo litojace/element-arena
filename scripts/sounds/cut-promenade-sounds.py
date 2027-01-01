@@ -10,12 +10,11 @@ import sys
 
 import librosa
 
-from sound_cut import Cutter, fade, highpass, lowpass, mix, shift, speed
+from sound_cut import Cutter, fade, highpass, lowpass, mix, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 BELL = "x-ding_-_starninjas/ding.1.ogg"
-CREATURE = "x-80-CC0-creature-sfx-2"
 GLASS = "x-100-CC0-SFX_0"
 RPG = "x-RPGsounds_Kenney/OGG"
 SFX2 = "x-sfx_100_v2"
@@ -44,10 +43,6 @@ save("story-glass-tink", fade(speed(load(f"{SFX2}/sfx100v2_glass_01.ogg"), 1.25)
 wing = load("x-wings_flap_large/wings_flap_large.ogg", 0.02, 0.42)
 beats = (0.75, 1, 0.9, 1, 0.8, 0.6, 0.4)
 save("story-flutter", mix(*[(fade(speed(wing, 2.6 + (i % 2) * 0.3), 0.02, 0.05), i * 0.115, g) for i, g in enumerate(beats)]))
-# Halcyra lands: two flaps, the second folding away.
-save("story-flap", mix((fade(speed(wing, 1.25), 0.02, 0.1), 0.0, 1.0), (fade(speed(wing, 1.4), 0.02, 0.1), 0.36, 0.7)))
-# Somebody content, under the willow.
-save("story-sigh", fade(longer(load(f"{CREATURE}/human_02.ogg", 0.08, 0.66), 1.9), 0.1, 0.55))
 # A rainbow turns: glass, touched lightly, three notes.
 clear = load(f"{GLASS}/glass_04.ogg", 0.08)
 save("story-glass-chime", mix(*[(fade(speed(clear, f), 0.0, 0.3 / f), at, g) for f, at, g in ((1, 0.0, 0.8), (1.26, 0.16, 0.9), (1.5, 0.34, 1.0))]))
@@ -60,9 +55,6 @@ cloth = load(f"{RPG}/cloth2.ogg", 0.05, 0.35)
 up, back = fade(speed(rub, 1.3), 0.05, 0.05), fade(speed(rub, 1.12), 0.05, 0.05)
 squeak = mix((up, 0.04, 0.6), (back, 0.24, 0.45), (cloth, 0.0, 0.5))
 save("story-squeak", squeak)
-# Two cloths, out of time, then in time.
-other = shift(squeak, 3)
-save("story-polish", mix(*[(squeak, at, 0.9) for at in (0.0, 0.62, 1.22, 1.72)], *[(other, at, 0.7) for at in (0.3, 0.8, 1.22, 1.72)]))
 # It rises: glass up a chord, each note left ringing.
 struck = load(f"{GLASS}/glass_02.ogg")
 chord = [(fade(longer(speed(struck, f), 1.8 * f), 0.0, 0.3), i * 0.17, 0.6 + i * 0.12) for i, f in enumerate((0.75, 0.945, 1.125, 1.5))]
@@ -71,6 +63,3 @@ save("story-glass-rise", mix(*chord, (fade(glints[0], 0.3, 0.6), 0.55, 0.25)))
 save("story-breath-out", fade(lowpass(load(f"{SFX2}/sfx100v2_air_01.ogg", 0.0, 2.3), 2600), 0.35, 1.5))
 # The shell turns on the marble, softly.
 save("story-shell-scrape", fade(speed(load("x-scrapes/scrape-1.ogg", 0.1, 0.95), 1.1), 0.12, 0.3))
-# In the dark: something small, backing off.
-scuffs = [f"{RPG}/handleSmallLeather2.ogg", f"{RPG}/cloth3.ogg", f"{RPG}/handleSmallLeather.ogg", f"{RPG}/handleSmallLeather2.ogg"]
-save("story-scuffle", mix(*[(fade(lowpass(speed(load(f), 1.3), 4500 - i * 700), 0.02, 0.05), i * 0.17, 1 - i * 0.2) for i, f in enumerate(scuffs)]))

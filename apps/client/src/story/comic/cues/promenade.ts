@@ -83,16 +83,6 @@ export const PROMENADE_CUES = {
       ),
     ),
   },
-  // Halcyra lands.
-  flap: {
-    recording: "story-flap",
-    recipe: recipe(-1, beat(0, 0.3, 0.24), beat(0.36, 0.26, 0.16)),
-  },
-  // Somebody content, under the willow.
-  sigh: {
-    recording: "story-sigh",
-    recipe: recipe(-20, voice(0, 420, 260, 0.8), rush(1, 1400, 800, 0.08)),
-  },
   // A rainbow turns.
   glassChime: {
     recording: "story-glass-chime",
@@ -123,15 +113,6 @@ export const PROMENADE_CUES = {
     recording: "story-squeak",
     recipe: recipe(-6, rub(0.04, 1500, 0.12), rub(0.24, 1300, 0.1)),
   },
-  // Two cloths, out of time, then in time.
-  polish: {
-    recording: "story-polish",
-    recipe: recipe(
-      -7,
-      ...[0, 0.45, 0.88, 1.24].map((at) => rub(at, 1500, 0.1)),
-      ...[0.22, 0.6, 0.88, 1.24].map((at) => rub(at, 1780, 0.08)),
-    ),
-  },
   // Prismell rises, light and all.
   glassRise: {
     recording: "story-glass-rise",
@@ -153,19 +134,6 @@ export const PROMENADE_CUES = {
     recipe: recipe(
       -2,
       rush(0.75, 900, 700, 0.18, { flutter: { rate: 17, depth: 0.4 } }),
-    ),
-  },
-  // In the dark, something small backs off.
-  scuffle: {
-    recording: "story-scuffle",
-    recipe: recipe(
-      -5,
-      ...[0, 1, 2, 3].map((i) =>
-        rush(0.14, 1600 - i * 250, 1100, 0.18 - i * 0.035, {
-          at: i * 0.17,
-          attack: 0.03,
-        }),
-      ),
     ),
   },
 } satisfies Record<string, CueSpec>;
