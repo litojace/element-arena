@@ -146,6 +146,14 @@ def pylon(p, name, x, y, w, h, seed):
 KINDS = dict(gates=gate, walls=long_wall, crystals=outcrop, captain=outcrop, pylons=pylon)
 
 
+def column(s, p, x, axis, low, high, r, band):
+    """A round shaft between a foot and a head, a ring of `band` under its head."""
+    s.use(cap(p)).round(x, axis, [(0, low), (r + 2.6, low), (r + 2.6, low + 3), (r + 0.6, low + 5.5)], n=20, close=False)
+    s.use(lit_wall(p)).round(x, axis, [(r, low + 5), (r * 0.90, high - 6)], n=20, close=False)
+    s.use(band).round(x, axis, [(r * 0.9, high - 7.5), (r + 0.9, high - 6.8), (r + 0.9, high - 5.6), (r * 0.9, high - 5)], n=20, close=False)
+    s.use(cap(p)).round(x, axis, [(r * 0.9, high - 5), (r + 2.6, high - 2), (r + 2.6, high), (0, high)], n=20, close=False)
+
+
 def joined(parts):
     """One piece of cover is one thing to hide, show and draw round."""
     bpy.ops.object.select_all(action="DESELECT")

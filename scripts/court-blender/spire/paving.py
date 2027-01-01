@@ -182,3 +182,18 @@ def platform(floor, x, y):
     colour, gap = coping(p, x, y, colour, gap, fine)
     colour = mix(floor.inlay(x, y, worn(floor, x, y, rho, colour)), rgb(p.joint), gap * 0.78)
     return studs(p, x, y, colour, up - 1.2 * gap)
+
+
+BELOW = -560   # how low the land under a tower's clouds lies (drawn px)
+
+
+def over_land(floor, deep):
+    """A court's `lie`: the platform, and far under it the land the clouds hide, in
+    its two colors."""
+    def lie(x, y, layout, dressed):
+        colour, up = platform(floor, np.clip(x, 0, 1600), np.clip(y, 0, 900))
+        # A little past its edge, so that the last row of the floor's picture is stone.
+        on = edge_of(x, y) >= -4
+        low = mix(rgb(deep[0]), rgb(deep[1]), smooth(0.35, 0.65, noise(x, y, 700, 31, 3)))
+        return np.where(on, up, BELOW).astype(F), np.where(on[..., None], colour * (0.975 + 0.05 * noise(x, y, 24, 14)[..., None]), low).astype(F)
+    return lie
