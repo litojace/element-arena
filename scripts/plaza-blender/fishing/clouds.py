@@ -1,14 +1,16 @@
 """The clouds that drift over the pond, made of fog as the story's are
-(comic-blender/fog.py): a few great puffs heaped on one level foot, their thin
-edges melting into the sky. They are a strip of their own, which the game moves
-over the sky and lays end to end (apps/client/src/plaza/fight/backdrop.ts)."""
+(comic-blender/fog.py), in the shape of its fair weather clouds
+(trails_end/cumulus.py): a few great puffs heaped on one level foot, their
+thin edges melting into the sky. They are a strip of their own, which the game
+moves over the sky and lays end to end
+(apps/client/src/plaza/fight/backdrop.ts)."""
 import math
 
 import plazakit  # noqa: F401
 import bpy
 import fog
-import heaps
 import model
+from trails_end import cumulus
 
 WIDE, TALL = 1280, 150   # the strip, in the game's units (fight/pieces.ts)
 UNIT = 100.0             # of those to one of Blender's
@@ -27,9 +29,9 @@ def build(hour):
 
 
 def cloud(i, x, z, wide, many, flat):
-    side, long = heaps.ROOMY * wide, BILLOW * wide
-    heights = heaps.swelling(heaps.puffs(i + 11, wide, many, flat), side, i) / long
-    foot = side * heaps.FOOT
+    side, long = cumulus.ROOMY * wide, BILLOW * wide
+    heights = cumulus.swelling(cumulus.puffs(i + 11, wide, many, flat), side, i) / long
+    foot = side * cumulus.FOOT
     box = (-0.72 * wide, foot - 0.10 * wide, 0, 0.72 * wide, foot + 0.60 * wide, float(heights.max() + 0.45) * long)
     o = fog.stand(f"cloud{i}", fog.picture(f"cloud{i}", heights), fog.Room(long=long, reach=side / long), box, 300, 0.50, 0.75, VAPOR)
     o.location, o.rotation_euler = (x, 0, z - foot), (math.pi / 2, 0, 0)

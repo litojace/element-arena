@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { PicturePlace } from "../../apps/client/src/battle/fx-pictures";
 import {
   fireBed,
-  fireColumn,
   flameAlone,
   flamesTogether,
   type Flame,
@@ -59,10 +58,9 @@ describe("the four painted fires", () => {
       for (let i = 0; i < BEATS; i++)
         expect(sheet[`${name}-${i}`], `${name}-${i}`).toBeDefined();
   });
-  it("has a column of molten fire and a bed of coals", () => {
+  it("has molten fire to breathe and a bed of coals", () => {
     for (let i = 0; i < BEATS; i++)
-      for (const name of ["column", "footing", "torn", "breath"])
-        expect(FIRE_SHEETS.molten[`${name}-${i}`]).toBeDefined();
+      expect(FIRE_SHEETS.molten[`breath-${i}`]).toBeDefined();
     for (let i = 0; i < BED_BEATS; i++)
       expect(FIRE_SHEETS.coals[`bed-${i}`]).toBeDefined();
   });
@@ -77,10 +75,6 @@ describe("the four painted fires", () => {
           }
           const at = { x: 0, y: 0, seed: 3, time };
           fireBed(fx, { ...at, r: 90, tones: COALS });
-          fireColumn(fx, {
-            ...{ x: 0, foot: 300, top: 0, half: 40, time, depth: 2 },
-            tones: FIRE,
-          });
         }),
       ).not.toThrow();
   });

@@ -44,8 +44,7 @@ class Air:
     west: tuple = ()  # night still lies in the west: until x, day from x, what it leaves of each colour
     sea: tuple = ()  # a sea of cloud: its shade, its body and its light
     melt: tuple = ()  # the rows over which the ground's far edge melts away
-    wander: float = 2.0  # how far the brush strays, in painting units: less on small things
-    press: float = 0.5  # how unevenly the pen presses: 0 draws a built thing's edge as one even line
+    wander: float = 1.0  # how far the brush strays; 0 where walls and rails are straight
 
 
 @dataclass(frozen=True)
@@ -59,6 +58,9 @@ class Sky:
     cloud: tuple
     veil: str = "#ffffff"
     stars: int = 0  # how many
+    stars_from: float = 0.0  # the row they begin at
+    drift: float = 70.0  # how far, in rows, its colours wander up and down
+    veils: float = 0.38  # how thick the long thin veils of cloud are
     west: tuple = ()  # another sky in the west: until x, all this one from x, that sky
 
 
@@ -121,7 +123,7 @@ def strokes(lines, shortest):
     return long[name]
 
 
-def pen(layer, weight, uneven=0.5):
+def pen(layer, weight):
     """Where the pen goes: round every thing where it stands before something
     else, thinner inside it, thinnest along its folds, and lightly along the
     crest of a hill. Never on grass, clouds or the sky."""
@@ -149,7 +151,7 @@ def pen(layer, weight, uneven=0.5):
     outline, inner, fold = outline & drawn, inner & drawn, fold & drawn
     s = lambda mask, width: np.clip(width * weight * layer.scale / 2 + 0.6 - nd.distance_transform_edt(~mask), 0, 1).astype(F) if mask.any() else np.zeros((h, w), F)
     # a hand presses harder here and lighter there
-    press = 1 - uneven / 2 + uneven * layer.cloudy(60, 61, 3)
+    press = 0.75 + 0.5 * layer.cloudy(60, 61, 3)
     return np.clip(np.maximum.reduce([s(outline, 1.7) * 0.86, s(inner, 1.0) * 0.46, s(fold, 0.8) * 0.30, s(crest, 1.1) * 0.40]) * press * weight ** 0.5, 0, 1)
 
 
@@ -211,7 +213,7 @@ def finish(layer, air, img, ink):
     """The brush's wander, a little sharpening, the pen and the paper."""
     h, w = layer.shape
     u, v = np.meshgrid(np.arange(w, dtype=F), np.arange(h, dtype=F))
-    drift = lambda seed: (layer.cloudy(24, seed, 2) - 0.5) * air.wander * layer.scale
+    drift = lambda seed: (layer.cloudy(24, seed, 2) - 0.5) * 2.0 * layer.scale * air.wander
     img = cv2.remap(img.astype(F), u + drift(31), v + drift(32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     img = np.clip(img + (img - cv2.GaussianBlur(img, (0, 0), 1.2 * layer.scale)) * 0.40, 0, 1)
     img = mix(img, np.clip(img * air.under + np.array(air.ink, F), 0, 1), ink)
@@ -226,11 +228,11 @@ def paint_sky(layer, sky):
     rows = np.arange(h, dtype=F) / layer.scale + r0
     cols = np.arange(w, dtype=F) / layer.scale + x0
     at = np.linspace(0, sky.bottom, len(sky.colours))
-    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * 70
+    down = rows[:, None] + (layer.cloudy(420, 91, 4) - 0.5) * sky.drift
     img = np.stack([np.interp(down, at, [rgb(c)[i] for c in sky.colours]) for i in range(3)], -1).astype(F)
     # long thin veils of cloud, high up
     veil = fbm((h, w), (h / layer.scale / 26, w / layer.scale / 420), 93, 5)
-    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * 0.38)
+    img = mix(img, rgb(sky.veil), smooth(0.56, 0.78, veil) * smooth(sky.bottom * 0.95, sky.bottom * 0.3, down) * sky.veils)
     if sky.stars:
         img = paint_stars(layer, sky, img, rows, cols)
     gx, gy, reach = sky.glow_at
@@ -251,7 +253,7 @@ def paint_stars(layer, sky, img, rows, cols):
     """Stars: most of them faint, fewer toward the horizon, none where the sky is bright."""
     r = np.random.default_rng(94)
     out = np.zeros(layer.shape, F)
-    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.bottom * r.random(sky.stars) ** 1.4 * 0.9
+    x, y = r.uniform(cols[0], cols[-1], sky.stars), sky.stars_from + (sky.bottom * 0.9 - sky.stars_from) * r.random(sky.stars) ** 1.4
     for px, py, size in zip(x, y, 0.35 + 0.9 * r.random(sky.stars) ** 5):
         at = (int((px - cols[0]) * layer.scale), int((py - rows[0]) * layer.scale))
         cv2.circle(out, at, max(1, round(size * layer.scale)), float(0.35 + 0.65 * size), -1, cv2.LINE_AA)

@@ -99,10 +99,7 @@ export const CHAPTER_2_ROOF = chapter2("roof", { after: "c2-t2" }, [
         backdrop: "shallows-stowaways",
         width: 1,
         ms: 3000,
-        cues: [
-          { at: 200, cue: "creak" },
-          { at: 1500, cue: "creak", volume: 0.6 },
-        ],
+        cues: [{ at: 200, cue: "creak" }],
         camera: {
           from: { x: -51, y: 54, zoom: 2.1 },
           to: { x: -51, y: 54, zoom: 2.1 },
@@ -153,10 +150,6 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
         backdrop: "shallows-low-tide",
         width: 1,
         ms: 6000,
-        cues: [
-          { at: 300, cue: "gull" },
-          { at: 2300, cue: "creak", volume: 0.6 },
-        ],
         camera: {
           from: { x: -8, y: 10, zoom: 1.26 },
           to: { x: 0, y: 0, zoom: 1.03 },
@@ -184,8 +177,7 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            // Its feet are drawn a touch higher than the others' from the front.
-            spot: { x: 57, bottom: ROW.dock - 0.4, height: 32 },
+            spot: { x: 57, bottom: ROW.dock, height: 32 },
           },
         ],
         bubbles: [

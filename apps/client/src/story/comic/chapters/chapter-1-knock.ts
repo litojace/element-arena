@@ -19,7 +19,6 @@ export const CHAPTER_1_KNOCK: Comic = {
           backdrop: "gate-shut",
           width: 1,
           ms: 5000,
-          cues: [{ at: 400, cue: "settle", volume: 0.7 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: -2, y: 0, zoom: 1.1 },

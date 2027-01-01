@@ -57,7 +57,6 @@ export const CHAPTER_3_GATE: Comic = {
               spot: { x: 74, bottom: 14, height: 40 },
             },
           ],
-          cues: [{ at: 2700, cue: "lanternCreak", volume: 0.7 }],
           bubbles: [
             {
               who: "shadopus",
@@ -173,10 +172,7 @@ export const CHAPTER_3_GATE: Comic = {
               spot: { x: 85, bottom: 5, height: 31 },
             },
           ],
-          cues: [
-            { at: 700, cue: "puff", semitones: -5 },
-            { at: 1500, cue: "wetPop", semitones: -5 },
-          ],
+          cues: [{ at: 700, cue: "puff", semitones: -5 }],
           bubbles: [
             {
               who: "shadopus",
@@ -228,10 +224,6 @@ export const CHAPTER_3_GATE: Comic = {
               tag: true,
               spot: { x: 25, bottom: 15, height: 39 },
             },
-          ],
-          cues: [
-            { at: 900, cue: "lanternCreak", volume: 0.8 },
-            { at: 1100, cue: "flame", volume: 0.7 },
           ],
           bubbles: [
             {
@@ -296,7 +288,6 @@ export const CHAPTER_3_GATE_HELD: Comic = {
               spot: { x: 21, bottom: 15, height: 43 },
             },
           ],
-          cues: [{ at: 300, cue: "lanternCreak", volume: 0.6 }],
           bubbles: [
             {
               who: "duskveil",

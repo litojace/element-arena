@@ -6,6 +6,7 @@
  * heard before; then the village, asking for quiet, and what an Echo is.
  */
 import type { Comic } from "../comic-types";
+import { QUAKE_JOLT_MS } from "../cues/quakes";
 import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_PLAN_A: Comic = {
@@ -24,11 +25,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           width: 1,
           ms: 7000,
           // "Tiếng Ngân again, louder; wind; a distant rumble."
-          cues: [
-            { at: 300, cue: "breeze", volume: 0.8 },
-            { at: 3700, cue: "hum", volume: 1.5 },
-            { at: 3850, cue: "rumble" },
-          ],
+          cues: [{ at: 3700, cue: "hum", volume: 1.5 }],
           camera: {
             from: { x: 2, y: 0, zoom: 1.05 },
             to: { x: -3, y: 0, zoom: 1.1 },
@@ -233,10 +230,6 @@ export const CHAPTER_1_PLAN_A: Comic = {
           backdrop: "vale-medium",
           width: 1,
           ms: 3600,
-          cues: [
-            { at: 300, cue: "snore", volume: 0.7 },
-            { at: 2500, cue: "snore", volume: 0.7 },
-          ],
           camera: {
             from: { x: -2, y: 0, zoom: 1.12 },
             to: { x: -5, y: 0, zoom: 1.2 },
@@ -365,11 +358,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
           backdrop: "square-told-asleep",
           width: 1,
           ms: 4400,
-          cues: [
-            { at: 500, cue: "snore", volume: 0.6 },
-            { at: 2500, cue: "rumble" },
-            { at: 2900, cue: "patter" },
-          ],
+          cues: [{ at: 2900 - QUAKE_JOLT_MS.quake, cue: "quake" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -473,7 +462,6 @@ export const CHAPTER_1_PLAN_A: Comic = {
           backdrop: "vale-wide",
           width: 1,
           ms: 3600,
-          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
           // It points, and the camera goes to the Coliseum with it.
           camera: {
             from: { x: 2, y: 0, zoom: 1.06 },
@@ -583,7 +571,6 @@ export const CHAPTER_1_PLAN_A: Comic = {
           backdrop: "vale-wide",
           width: 1,
           ms: 3600,
-          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.1 },
             to: { x: -1, y: 0, zoom: 1.16 },

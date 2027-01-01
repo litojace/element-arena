@@ -82,7 +82,7 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
   one window or two. Its windows and lantern stand where the game lights them
   (`meta` in the manifest).
 - **Built things run clean**: straight, or one even curve. The brush doesn't
-  wander and the pen presses evenly (`wander=0, press=0` in `plaza/air.py`),
+  wander and the pen presses evenly (`wander=0` and `air()` in `plaza/air.py`),
   planks, paint and concrete have no worn edges (`worn=0`), and grass is kept
   short and off every curb (`TRIMMED`, `wild` in `plaza/ground.py`): a ragged
   lawn makes a true curve look bent. Roof tiles, cobbles and field stones vary.

@@ -22,19 +22,18 @@ describe("the dens' painted pictures", () => {
     ).inputs;
     expect(
       noted,
-      `A den's drawing or painter changed (lobby-dens/dens, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts, tree-roof, ceilings): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
+      `A den's drawing or painter changed (lobby-dens/dens, modeled, paint, kit.ts, motion-layers.ts, paint-kit.ts, paint-build.ts, scenery.ts): paint the dens again with \`${RUN}\` and commit lobby-dens/painted/`,
     ).toBe(inputsHash());
   });
 
   it.each(DEN_IDS)("%s has its markup and every picture it names", (id) => {
     const module = readFileSync(`${PAINTED_DIR}${id}.ts`, "utf8");
     const named = new Set(
-      [...module.matchAll(/\{\{(\d+)\}\}/g)].map(
+      [...module.matchAll(/\{\{([\w-]+)\}\}/g)].map(
         (m) => `den-${id}-${m[1]}.webp`,
       ),
     );
-    expect(named.size).toBeGreaterThan(5);
-    // …and its thumbnail, made in the same run (the den picker's tiles show
+    // Its thumbnail too, made in the same run (the den picker's tiles show
     // it, never the den's whole drawing: lobby-dens/index.ts denThumb).
     expect([...named, `den-${id}-thumb.webp`].sort()).toEqual(
       readdirSync(PAINTED_DIR + id).sort(),

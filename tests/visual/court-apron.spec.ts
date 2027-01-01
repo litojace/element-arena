@@ -8,6 +8,10 @@ import {
   settle,
   exposeBattleGame,
 } from "./helpers";
+import {
+  SURROUND_DENSITY,
+  surroundStrips,
+} from "../../apps/client/src/court-frame";
 
 // Every PvP court, each visited in one page: switching courts is part of what
 // these tests check (a court's cached strips hide when another shows).
@@ -86,7 +90,7 @@ for (const size of [
             }),
           )
           .toBeGreaterThan(990);
-        const geometry = await page.evaluate(() => {
+        const geometry = await page.evaluate((soft) => {
           const s = (window as any).__edgeGame.scene.getScene("arena"),
             c = s.cameras.main;
           const v = c.worldView,
@@ -94,25 +98,38 @@ for (const size of [
             // picture's frame is the surround's extent.
             around = [...s.courtSurrounds]
               .filter(([, list]: any) => list.every((i: any) => i.visible))
-              .map(([, list]: any) => list);
+              // Not the crisp ones beside the court, which show it finer.
+              .map(([, list]: any) =>
+                list.filter((i: any) => i.scaleX === soft),
+              );
           return {
             bottom: v.bottom,
             aprons: [...s.courtAprons]
               .filter(([, i]: any) => i.visible)
               .map(([id, i]: any) => ({ id, y: i.y, height: i.displayHeight })),
             zoom: c.zoomX === c.zoomY,
-            surround:
-              around.length === 1 &&
-              around[0].length === 3 &&
-              around[0][0].x <= v.left &&
-              around[0][0].x + around[0][0].displayWidth >= v.right &&
-              around[0][0].y + around[0][0].displayHeight >= v.bottom,
+            view: { left: v.left, right: v.right },
+            surrounds: around.map((strips: any[]) => ({
+              strips: strips.length,
+              rect: {
+                x: strips[0].x,
+                y: strips[0].y,
+                w: strips[0].displayWidth,
+                h: strips[0].displayHeight,
+              },
+            })),
           };
-        });
+        }, 1 / SURROUND_DENSITY);
         // The camera may look past the apron as far as a raid's (RAID_OVERSCROLL),
         // over the court's painted surround.
         expect(geometry.bottom).toBeLessThanOrEqual(996.1 + 120);
-        expect(geometry.surround).toBe(true);
+        expect(geometry.surrounds).toHaveLength(1);
+        const [{ strips, rect }] = geometry.surrounds;
+        // A court with room to spare above has a strip more than the others.
+        expect(strips).toBe(surroundStrips(rect).length);
+        expect(rect.x).toBeLessThanOrEqual(geometry.view.left);
+        expect(rect.x + rect.w).toBeGreaterThanOrEqual(geometry.view.right);
+        expect(rect.y + rect.h).toBeGreaterThanOrEqual(geometry.bottom);
         expect(geometry.aprons).toEqual([{ id: arena, y: 900, height: 96 }]);
         expect(geometry.zoom).toBe(true);
         await snap(page, info, `court-bottom-${arena}-${size.height}`);

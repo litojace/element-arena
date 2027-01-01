@@ -72,37 +72,6 @@ export function horizonBank(c: Ctx) {
   }
 }
 
-/** Where the drifting cotton clouds sit, as parts of the frame. */
-const CLOUDS: readonly [number, number, number][] = [
-  [0.08, 0.17, 0.9],
-  [0.25, 0.1, 1.15],
-  [0.43, 0.22, 0.75],
-  [0.6, 0.12, 1.25],
-  [0.79, 0.2, 0.85],
-  [0.95, 0.09, 1.05],
-];
-
-/**
- * The near clouds, a picture of their own over the sky (the comic drifts
- * it): full cotton cumulus, lit on their west shoulders, warm bellies.
- */
-export function cottonClouds(c: Ctx) {
-  CLOUDS.forEach(([fx, fy, k], i) => {
-    const x = fx * W,
-      y = fy * H + 60,
-      s = 58 * k;
-    // A faint shadow side, on the east, under the puffs.
-    blob(c, x + s * 0.5, y + s * 0.1, s * 1.7, s * 0.45, VALE.cloudBelly, 0.35);
-    cumulus(c, x, y, s, 900 + i * 37, {
-      lit: VALE.cloudLit,
-      shade: VALE.cloudShade,
-      belly: VALE.cloudBelly,
-    });
-    // The low sun warms each cloud's west shoulder.
-    blob(c, x - s * 0.8, y - s * 0.35, s * 0.9, s * 0.5, VALE.sunGlow, 0.35);
-  });
-}
-
 /** A few birds far off, wings in a soft M, for the comic to glide across. */
 export function birds(c: Ctx) {
   const r = rng(13);

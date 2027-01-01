@@ -96,41 +96,6 @@ export function crystalCluster(
   }
 }
 
-/** The cave's rock heaped round a cluster's root (see crystalCluster). */
-export function crystalRubble(
-  c: Ctx,
-  x: number,
-  y: number,
-  s: number,
-  seed: number,
-) {
-  const r = rng(seed * 47 + 11);
-  // The rock it broke out of, over every cut foot: a few big lumps, then
-  // the small ones that rolled off them.
-  for (const [out, size] of [
-    [-0.44, 0.13],
-    [0.45, 0.12],
-    [-0.2, 0.15],
-    [0.24, 0.16],
-    [0.02, 0.13],
-  ])
-    rubble(
-      c,
-      x + (out + (r() - 0.5) * 0.04) * s,
-      y + s * (0.05 + r() * 0.02),
-      s * size * (1.08 + r() * 0.26),
-      seed * 9 + Math.round(out * 50),
-    );
-  for (let i = 0; i < 7; i++)
-    rubble(
-      c,
-      x + (r() - 0.5) * s * 1.35,
-      y + s * (0.1 + r() * 0.06),
-      s * (0.02 + r() * 0.035),
-      seed * 9 + 70 + i,
-    );
-}
-
 /** A lump of rock or earth, its top lit; of the cave's own, if not told. */
 export function rubble(
   c: Ctx,

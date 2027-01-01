@@ -162,8 +162,9 @@ export function lasting(
 ) {
   const stays = light.lasting;
   if (!stays || (stays.on !== "caster" && !other)) return;
-  // Let go, it stays with its caster.
-  const held = { from: { x, y }, to: other ?? { x, y } };
+  // Let go, it stays with its caster, and where the other was last seen: a copy,
+  // for their own place goes on with them, into stealth too.
+  const held = { from: { x, y }, to: { ...(other ?? { x, y }) } };
   hold(scene, `light-lasting:${light.source}:${id}`, held, GOES, (fx, m) => {
     const from = m.gone > 0 ? (at() ?? m.held.from) : m.held.from,
       { to } = m.held,

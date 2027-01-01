@@ -52,10 +52,7 @@ export const CHAPTER_6_WISHES: Comic = {
             { ...MAPLE_IN_IT, facing: "right" },
             { ...YOU, facing: "up" },
           ],
-          cues: [
-            { at: 200, cue: "paper" },
-            { at: 1800, cue: "chair" },
-          ],
+          cues: [{ at: 200, cue: "paper" }],
           bubbles: [
             {
               who: "maple",
@@ -92,10 +89,7 @@ export const CHAPTER_6_WISHES: Comic = {
           },
           props: HER_CHAIR,
           actors: [MAPLE_IN_IT, YOU],
-          cues: [
-            { at: 100, cue: "chair" },
-            { at: 2600, cue: "chair", volume: 0.7 },
-          ],
+          cues: [{ at: 100, cue: "chair" }],
           bubbles: [
             {
               who: "maple",
@@ -132,7 +126,6 @@ export const CHAPTER_6_WISHES: Comic = {
           },
           props: HER_CHAIR,
           actors: [MAPLE_IN_IT, YOU],
-          cues: [{ at: 300, cue: "chair" }],
           bubbles: [
             {
               who: "maple",

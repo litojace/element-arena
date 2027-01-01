@@ -3,6 +3,7 @@
  * pictures, the touch stick, the places you can use, and the props.
  * Kept apart so the scene file stays under its size cap.
  */
+import type { Stepping } from "./plaza-steps";
 import type { PlazaView, PlazaViewState } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Wearer } from "./plaza-cosmetics";
@@ -160,6 +161,8 @@ export interface Figure extends PlazaViewState, Wearer {
   bobT?: number;
   breathPh?: number;
   wWalk?: number;
+  /** Its steps over the ground (plaza-steps.ts). */
+  steps?: Stepping["steps"];
   wGround?: number;
   titleTier?: PlazaTitleArt["tier"] | null;
   titleMoving?: boolean;

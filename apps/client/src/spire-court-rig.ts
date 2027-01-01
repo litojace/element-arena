@@ -17,19 +17,19 @@
  * Floor 10 keeps its raid's court; only the sky (the darkest) shows round it.
  */
 import type Phaser from "phaser";
+import type { Rect } from "@arena/shared";
 import {
   SPIRE_FLOORS,
   spireZoneOf,
   type SpireFloorKind,
 } from "../../../packages/shared/src/spire";
 import {
+  SPIRE_STAIRS,
   spireCourtLayout,
   type SpireCourtFloor,
 } from "../../../packages/shared/src/spire-court";
 import { addCanvasTexture } from "./canvas-texture";
 import {
-  SPIRE_SKY,
-  SPIRE_SKY_K,
   packSpirePieces,
   paintSpireAtlas,
   paintSpireFloor,
@@ -42,12 +42,24 @@ import {
   paintSpireSky,
   paintSpireSummitGrade,
   spireFloorPieces,
+  spireFloorTint,
   spireStairsGlow,
   spireStarSpots,
   spireZoneTheme,
 } from "./spire-court-art";
+import { SPIRE_SKY, SPIRE_SKY_K } from "./spire-court-frame";
+import {
+  SKY_NAMES,
+  framedSheets,
+  modeledZoneOf,
+  paintModeledFloor,
+  standingOn,
+  MODELED_ZONES,
+} from "./courts/modeled-spire";
+import type { PieceSheet } from "./courts/modeled-pieces";
 import type { Fx } from "./fx-engine";
 import { dropLights, placeLights } from "./story/court/court-lights";
+import { dropSheet } from "./story/court/court-sheet";
 import { dropStones, placeStones } from "./story/court/court-stones";
 import {
   storyCourtOf,
@@ -74,17 +86,30 @@ const skyKey = (v: SpireCourtView) => `spire-sky-${v.zone}-${v.floor}`;
 type Img = Phaser.GameObjects.Image;
 const ADD = 1;
 
-/** What a view shows of its floor's pieces. */
+/** What code paints on every zone, modeled or not. */
+const ALWAYS_PAINTED = ["number", "star"];
+/** What a view shows of its floor's painted pieces. */
 const piecesOf = (v: SpireCourtView) =>
-  spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open).filter(
-    (p) => p.name !== "number" || !v.story,
-  );
+  spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open)
+    .filter((p) => p.name !== "number" || !v.story)
+    .filter((p) => !modeledZoneOf(v) || ALWAYS_PAINTED.includes(p.name));
+/** A stone's (or the stairs') frames on a view's court, by its footprint:
+ * `painted` where code paints the zone. */
+function framesOf(
+  v: SpireCourtView,
+  foot: Rect,
+  painted: ReturnType<typeof standingOn>,
+) {
+  const zone = modeledZoneOf(v);
+  return zone ? standingOn(zone, foot) : painted;
+}
 /** Paint a floor's sky and atlas now (cheap if they exist already). */
 export function prepareSpireCourt(scene: Phaser.Scene, v: SpireCourtView) {
   // A story court brings its own (story/court/).
   if (v.look) return;
   const sky = skyKey(v);
-  if (!scene.textures.exists(sky)) {
+  // A modeled zone's is a sheet of its own, painted with the ground.
+  if (!modeledZoneOf(v) && !scene.textures.exists(sky)) {
     const S = SPIRE_SKY,
       k = SPIRE_SKY_K;
     const canvas = document.createElement("canvas");
@@ -134,10 +159,6 @@ export function prewarmSpireCourt(
 ) {
   if (v) prepareSpireCourt(scene, v);
 }
-function pieceFrame(v: SpireCourtView, name: string) {
-  // (World frames are recomputed from the art module: stable per floor.)
-  return piecesOf(v).find((p) => p.name === name);
-}
 
 export class SpireCourtRig {
   private sky: Img[] = [];
@@ -145,6 +166,10 @@ export class SpireCourtRig {
   /** A story court's lights, one for each note sung on it. */
   private lights: Img[] = [];
   private stairs?: Img;
+  /** Its frames, before and after the floor is cleared. */
+  private stairsLooks = { stone: "", lit: "" };
+  /** A modeled zone's textures, kept for the climb. */
+  private sheets: PieceSheet[] = [];
   private stairsShadow?: Img;
   private number?: Img;
   private stars: { img: Img; phase: number; base: number }[] = [];
@@ -172,6 +197,7 @@ export class SpireCourtRig {
         this.release(old);
         this.painted.delete(k);
       }
+    this.keepSheets(v ? framedSheets(this.scene.textures, v) : []);
     if (!v) return;
     this.prepare(v);
     if (v.look) {
@@ -182,32 +208,46 @@ export class SpireCourtRig {
       return;
     }
     const add = this.scene.add;
+    const zone = modeledZoneOf(v),
+      dusk = zone ? spireFloorTint(v.floor, v.zone) : 0xffffff;
     const sky = skyKey(v);
     const S = SPIRE_SKY;
-    for (const [name, x, y, w, h] of [
-      ["top", S.x, S.y, S.w, -S.y + 4],
-      ["bottom", S.x, 896, S.w, S.y + S.h - 896],
-      ["left", S.x, 4, -S.x + 4, 892],
-      ["right", 1596, 4, S.x + S.w - 1596, 892],
-    ] as const)
-      this.sky.push(
-        add
-          .image(x, y, sky, name)
-          .setOrigin(0)
-          .setDisplaySize(w, h)
-          .setDepth(-13)
-          .setName(`spire-sky-${name}`),
-      );
-    const atlas = atlasKey(v);
+    const sheets = [
+      { key: atlasKey(v), k: SPIRE_ATLAS_K, pieces: piecesOf(v) },
+      ...this.sheets,
+    ];
+    const has = (name: string) =>
+      sheets.find((s) => s.pieces.some((p) => p.name === name));
     const place = (name: string, depth: number) => {
-      const p = pieceFrame(v, name)!;
+      const { key, k, pieces } = has(name)!;
+      const { x, y } = pieces.find((p) => p.name === name)!;
       return add
-        .image(p.x, p.y, atlas, name)
+        .image(x, y, key, name)
         .setOrigin(0)
-        .setScale(1 / SPIRE_ATLAS_K)
+        .setScale(1 / k)
         .setDepth(depth)
         .setName(`spire-${name}`);
     };
+    if (zone)
+      for (const name of SKY_NAMES)
+        this.sky.push(
+          place(name, -13).setTint(dusk).setName(`spire-sky-${name}`),
+        );
+    else
+      for (const [name, x, y, w, h] of [
+        ["top", S.x, S.y, S.w, -S.y + 4],
+        ["bottom", S.x, 896, S.w, S.y + S.h - 896],
+        ["left", S.x, 4, -S.x + 4, 892],
+        ["right", 1596, 4, S.x + S.w - 1596, 892],
+      ] as const)
+        this.sky.push(
+          add
+            .image(x, y, sky, name)
+            .setOrigin(0)
+            .setDisplaySize(w, h)
+            .setDepth(-13)
+            .setName(`spire-sky-${name}`),
+        );
     for (const [i, spot] of spireStarSpots(v.floor).entries()) {
       const img = place("star", -12.5)
         .setPosition(spot.x, spot.y)
@@ -223,19 +263,31 @@ export class SpireCourtRig {
     const layout = spireCourtLayout(v.floor, v.kind, v.open);
     if (!layout) return;
     // (The height's dusk is in the pieces' stone, painted; main.ts tints the
-    // floor. Crystals and the number keep their own light: no tint here.)
-    if (pieceFrame(v, "number")) this.number = place("number", -9.8);
+    // floor. Crystals and the number keep their own light: no tint here. A
+    // modeled zone's stones are the same on every floor: tinted.)
+    if (has("number")) this.number = place("number", -9.8);
     layout.blocks.forEach((o, i) => {
-      const front = o.y + o.h;
+      const front = o.y + o.h,
+        { stone, shadow } = framesOf(v, o, {
+          stone: `block${i}`,
+          shadow: `shadow${i}`,
+          lit: `block${i}`,
+        });
       this.blocks.push({
-        shadow: place(`shadow${i}`, -9.5),
-        stone: place(`block${i}`, this.depth(front)),
+        shadow: place(shadow, -9.5),
+        stone: place(stone, this.depth(front)).setTint(dusk),
         front,
       });
     });
-    this.stairsShadow = place("stairs-shadow", -9.5);
+    const stairs = framesOf(v, SPIRE_STAIRS, {
+      stone: "stairs",
+      shadow: "stairs-shadow",
+      lit: "stairs-lit",
+    });
+    this.stairsLooks = stairs;
+    this.stairsShadow = place(stairs.shadow, -9.5);
     const sf = 372 + 156;
-    this.stairs = place("stairs", this.depth(sf));
+    this.stairs = place(stairs.stone, this.depth(sf)).setTint(dusk);
     this.lit = false;
     this.fronts = [...this.blocks.map((b) => b.front), sf];
   }
@@ -258,10 +310,10 @@ export class SpireCourtRig {
     if (!this.view) return;
     if (this.stairs && cleared !== this.lit) {
       this.lit = cleared;
-      this.stairs.setFrame(cleared ? "stairs-lit" : "stairs");
+      this.stairs.setFrame(this.stairsLooks[cleared ? "lit" : "stone"]);
     }
     if (this.stairs && cleared) {
-      const g = spireStairsGlow();
+      const g = modeledZoneOf(this.view)?.glow ?? spireStairsGlow();
       const pulse = reduced ? 1 : 0.8 + 0.2 * Math.sin(now / 260);
       fx.at(372 + 156);
       fx.glow(g.x, g.y, 46, spireZoneTheme(this.view.zone).glow, 0.55 * pulse);
@@ -292,18 +344,19 @@ export class SpireCourtRig {
     this.stairs = this.stairsShadow = this.number = undefined;
     this.fronts = [];
   }
+  /** These sheets show now: the ones that no longer do give their memory back. */
+  private keepSheets(now: PieceSheet[]) {
+    for (const { key } of this.sheets)
+      if (!now.some((s) => s.key === key)) dropSheet(this.scene, key);
+    this.sheets = now;
+  }
   /** Drop a floor's textures nothing shows any more (canvas memory back now). */
   private release(v: SpireCourtView) {
     if (v.look) {
       dropStones(this.scene, v.look);
       return dropLights(this.scene, v.look);
     }
-    for (const key of [atlasKey(v), skyKey(v)]) {
-      if (!this.scene.textures.exists(key)) continue;
-      const source = this.scene.textures.get(key).getSourceImage();
-      this.scene.textures.remove(key);
-      if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
-    }
+    for (const key of [atlasKey(v), skyKey(v)]) dropSheet(this.scene, key);
   }
   destroy() {
     this.clear();
@@ -384,7 +437,10 @@ export const spireFloorId = (v: SpireCourtView) =>
 export const isSpireFloorId = (id: string) => /^spire-z\d+$/.test(id);
 /** Paint a Spire floor texture (1600 × 900 world px, context pre-scaled). */
 export function paintSpireFloorId(ctx: CanvasRenderingContext2D, id: string) {
-  paintSpireFloor(ctx, spireZoneTheme(Number(id.slice(7)) || 1));
+  const zone = Number(id.slice(7)) || 1,
+    modeled = MODELED_ZONES[zone];
+  if (modeled) return paintModeledFloor(ctx, modeled);
+  paintSpireFloor(ctx, spireZoneTheme(zone));
 }
 /** The boss floor's court: its raid's picture, with the summit grade. */
 export const SPIRE_SUMMIT_FLOOR = "spire-summit";

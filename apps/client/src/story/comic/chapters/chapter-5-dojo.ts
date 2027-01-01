@@ -127,7 +127,7 @@ const soPretty: ComicPanel = {
     },
     YOU,
   ],
-  cues: [{ at: 300, cue: "shimmer", volume: 0.5 }],
+  cues: [{ at: 300, cue: "shimmer" }],
   bubbles: [
     {
       who: "lumoth",
@@ -219,7 +219,7 @@ const someoneInThePond: ComicPanel = {
     lap(35.5, 21.5, 5.5),
     lap(64.5, 21.5, 5.5),
   ],
-  cues: [{ at: 1300, cue: "wetSteps", volume: 0.4 }],
+  cues: [{ at: 1300, cue: "wetSteps" }],
   bubbles: [
     {
       who: "lumoth",
@@ -251,6 +251,16 @@ const notWorried: ComicPanel = {
     ms: 4600,
   },
   actors: [
+    // One of the two from the page before, still there behind them.
+    {
+      who: "lumoth",
+      echo: "dense",
+      pose: "idle",
+      facing: "left",
+      noShadow: "in the water",
+      on: "the water",
+      spot: { x: 56.5, bottom: 50, height: 19 },
+    },
     {
       ...SUNBARA,
       spot: { x: 38, bottom: 19, height: 27 },
@@ -270,12 +280,12 @@ const notWorried: ComicPanel = {
   props: [
     rings(38, 8.3, 44.4),
     lap(38, 13.8, 8.9),
+    lap(56.5, 48, 4.3),
     {
       picture: "mirror-garden-hover-shade",
       spot: { x: 74, bottom: 13, height: 14.4 },
     },
   ],
-  cues: [{ at: 300, cue: "flutter", volume: 0.5 }],
   bubbles: [
     {
       who: "sunbara",

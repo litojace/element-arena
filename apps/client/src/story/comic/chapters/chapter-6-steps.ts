@@ -61,10 +61,7 @@ export const CHAPTER_6_STEPS: Comic = {
             },
           ],
           actors: [CINDRAKE, YOU, PYRANDA],
-          cues: [
-            { at: 300, cue: "blip" },
-            { at: 700, cue: "rockWind", volume: 0.7 },
-          ],
+          cues: [{ at: 300, cue: "blip" }],
           bubbles: [
             {
               who: "cindrake",
@@ -124,7 +121,6 @@ export const CHAPTER_6_STEPS: Comic = {
               until: 2000,
             },
           ],
-          cues: [{ at: 100, cue: "cackleFar", volume: 0.5 }],
           bubbles: [
             {
               who: "cindrake",

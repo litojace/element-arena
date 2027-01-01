@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
+import { PET_SKIN_BY_ID, PETS } from "../../packages/shared/src/pets";
 import {
   exposeBattleGame,
   openHub,
@@ -44,16 +44,25 @@ const VIEW = { width: 844, height: 390 };
 // strip (a motion check: 40 at 100 is 4 s at 10 fps).
 const FRAMES = Number(process.env.PETS_FRAMES) || 8;
 const GAP = Number(process.env.PETS_GAP) || 300;
+/** PETS_CAST=new (classic): the pets in the 2.0 drawing (harness/pet-redesign.ts). */
+const CAST = process.env.PETS_CAST;
 /** PETS_BATTLE_WAIT=1: in a fight the champion stands, its pet waiting by it. */
 const BATTLE_WAIT = process.env.PETS_BATTLE_WAIT === "1";
 /**
+ * PETS_BATTLE_WAYS=1: in a fight the champion runs straight, up the court for
+ * the first frame (its pet from behind), then down it for the second (its face).
+ */
+const BATTLE_WAYS = process.env.PETS_BATTLE_WAYS === "1";
+/**
  * PETS_TAP_AT="3,30": in the Lobby, tap the fighter before those frames
  * (its pet hops, then cheers; the champion plays its move); in the Plaza,
- * its pet hops then: a hop on film.
+ * its pet plays PETS_TRICK then (a hop, unless one is named: curl, tuck); in
+ * a fight its power goes off (a Quillpup curls up, a Shellkin tucks in).
  */
 const TAP_AT = new Set(
   (process.env.PETS_TAP_AT ?? "").split(",").filter(Boolean).map(Number),
 );
+const TRICK = process.env.PETS_TRICK ?? "hop";
 
 type Clip = { x: number; y: number; width: number; height: number };
 
@@ -98,6 +107,10 @@ async function phone(browser: Browser) {
     isMobile: true,
     hasTouch: true,
   });
+  if (CAST)
+    await context.addInitScript((cast) => {
+      (window as { __petCast?: string }).__petCast = cast;
+    }, CAST);
   return { context, page: await context.newPage() };
 }
 
@@ -371,7 +384,10 @@ for (const skin of SKINS)
           await page.keyboard.down("ArrowLeft");
         }
         if (TAP_AT.has(i))
-          await page.evaluate(() => (window as any).__plaza.P.pet?.play("hop"));
+          await page.evaluate(
+            (trick) => (window as any).__plaza.P.pet?.play(trick),
+            TRICK,
+          );
         const a = await at();
         // A pet stands about 40 world px; the box is about 3 times that.
         const clip = clipAround(a.x, a.y, 120 * a.k);
@@ -438,12 +454,16 @@ if (STILL)
 async function practice(page: Page, skin: string) {
   await exposeBattleGame(page, "__petGame");
   await openHub(page);
-  await page.evaluate(() =>
-    (window as any).__room("practice", {
-      arena: "classic",
-      pos: [900, 640, 1300, 260],
-      character: "voltkit",
-    }),
+  // Running, it has the court's middle; waiting, a bare floor (no screen
+  // in front of it).
+  await page.evaluate(
+    (at) =>
+      (window as any).__room("practice", {
+        arena: "classic",
+        pos: [...at, 1300, 260],
+        character: "voltkit",
+      }),
+    BATTLE_WAIT ? [700, 500] : [900, 640],
   );
   await page.evaluate((skin) => {
     const me = (window as any).__snap.players.find((p: any) => p.id === "me");
@@ -508,6 +528,40 @@ const battlePet = (page: Page) =>
     };
   });
 
+/** In the page: the champion runs down the court (1) or up it (-1). */
+function runStraight(way: number) {
+  const w = window as any,
+    me = w.__snap.players.find((p: any) => p.id === "me");
+  clearInterval(w.__run);
+  w.__run = setInterval(() => {
+    me.vx = 0;
+    me.vy = 150 * way;
+    me.y += me.vy * 0.05;
+    me.angle = Math.atan2(me.vy, 0);
+    w.__push();
+  }, 50);
+}
+
+/** In the page: a pet's power goes off, as the server tells it. */
+function powerGoesOff(power: string) {
+  const w = window as any,
+    me = w.__snap.players.find((p: any) => p.id === "me");
+  w.__petEvent = (w.__petEvent ?? 95_000) + 1;
+  w.__snap.events = [
+    {
+      id: w.__petEvent,
+      kind: "pet",
+      owner: "me",
+      target: "me",
+      power,
+      x: me.x,
+      y: me.y,
+      color: 0xffffff,
+    },
+  ];
+  w.__push();
+}
+
 for (const skin of SKINS)
   test(`battle ${skin}`, async ({ browser }) => {
     const { context, page } = await phone(browser);
@@ -518,7 +572,7 @@ for (const skin of SKINS)
         .toBe(true);
       // The champion runs round a circle (as a player steering would), so
       // the pet trots after it, its trail showing; or stands (BATTLE_WAIT).
-      if (!BATTLE_WAIT)
+      if (!BATTLE_WAIT && !BATTLE_WAYS)
         await page.evaluate(() => {
           const w = window as any,
             me = w.__snap.players.find((p: any) => p.id === "me"),
@@ -542,12 +596,21 @@ for (const skin of SKINS)
         });
       await page.waitForTimeout(1200);
       let side = 0;
-      await frames(page, "battle", skin, async () => {
+      const turn = async (i: number) => {
+        await page.evaluate(runStraight, i ? 1 : -1);
+        await page.waitForTimeout(900);
+      };
+      const shot = async () => {
         const p = (await battlePet(page))!;
         // One size for all frames (the first's): 3.5 times the pet's long side
         // (it moves on while the screenshot is taken).
         side ||= 3.5 * Math.max(p.r - p.l, p.b - p.t);
         return clipAround((p.l + p.r) / 2, (p.t + p.b) / 2, side);
+      };
+      const { power } = PETS[PET_SKIN_BY_ID[skin]!.species];
+      await frames(page, "battle", skin, shot, async (i) => {
+        if (BATTLE_WAYS) await turn(i);
+        if (TAP_AT.has(i)) await page.evaluate(powerGoesOff, power);
       });
       await full(page, "battle", skin);
       await page.evaluate(() => clearInterval((window as any).__run));

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import {
@@ -15,7 +15,10 @@ import {
   REDRAWN,
   skillFxKit,
 } from "../../apps/client/src/skill-fx";
+import { setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { fakeScene } from "./ultimate-scene";
+
+afterEach(() => setLightsOn(undefined));
 
 /** The basics and skills drawn one by one (skill-fx/), a folder a champion. */
 const movesOf = (id: CharacterId) => {
@@ -132,6 +135,8 @@ describe("where an effect leaves its caster", () => {
   });
 
   it("keeps Third-Eye Ray on the jewel while she turns to her aim", () => {
+    // The ray itself: its light is drawn apart from it.
+    setLightsOn(false);
     const { scene, outlines } = fakeScene(),
       ray = movesOf("mystowl").find((a) => a.id === "third-eye-ray")!,
       jewel = { x: -20, y: -30 },

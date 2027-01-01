@@ -29,7 +29,7 @@ const lines: Lines<typeof skills> = {
   "skills.role.cindrake": "Dồn sát thương",
   "skills.bio.cindrake":
     "Chú kỳ nhông dung nham chắc nịch với chiếc mào lửa sống. Chồng bỏng liên tục và đánh đau nhất ở cự ly gần.",
-  "skills.name.cinder-snap": "Đớp Tàn Lửa",
+  "skills.name.cinder-snap": "Vuốt Tàn Lửa",
   "skills.text.cinder-snap": "Một luồng lửa ngắn ngay trước mặt.",
   "skills.name.crest-flare": "Mào Lửa Bùng",
   "skills.text.crest-flare": "Một hình nón lửa ngắn trong nửa giây. Gây bỏng.",
@@ -428,9 +428,9 @@ const lines: Lines<typeof skills> = {
   "skills.rite.cindrake-deep-cracks": "Nứt Sâu",
   "skills.rite.cindrake-deep-cracks.text":
     "Nứt Nhiệt kéo dài 3,5s thay vì 2,5s.",
-  "skills.rite.cindrake-searing-snap": "Đớp Cháy Bỏng",
+  "skills.rite.cindrake-searing-snap": "Vuốt Cháy Bỏng",
   "skills.rite.cindrake-searing-snap.text":
-    "Đớp Tàn Lửa gây 18 sát thương thay vì 14.",
+    "Vuốt Tàn Lửa gây 18 sát thương thay vì 14.",
   "skills.rite.cindrake-solar-pillar": "Cột Mặt Trời",
   "skills.rite.cindrake-solar-pillar.text":
     "Cột Lửa Mặt Trời phun trào ngay lập tức và rộng hơn 25%.",

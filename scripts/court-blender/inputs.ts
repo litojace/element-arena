@@ -4,9 +4,9 @@
 // so a court never ships pictures of an older model.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashOf } from "../paint-inputs.mjs";
+import { reachedScripts } from "../python-inputs";
 import type { Model } from "./models";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -23,34 +23,12 @@ const pathOf = (folder: string) => `${KITS[0]}/${folder}`;
 export const isModeled = (id: string) =>
   existsSync(`${ROOT}${pathOf(id.replaceAll("-", "_"))}/court.py`);
 
-/** The scripts of ours a script imports, relative to the repository. */
-function imported(file: string): string[] {
-  const text = readFileSync(ROOT + file, "utf8");
-  const found: string[] = [];
-  const add = (module: string) => {
-    const path = module.replaceAll(".", "/") + ".py";
-    const own = [dirname(file), ...KITS].map((dir) => join(dir, path));
-    const at = own.find((f) => existsSync(ROOT + f));
-    if (at) found.push(normalize(at));
-  };
-  for (const [, names] of text.matchAll(/^import (.+)$/gm))
-    for (const name of names.split(",")) add(name.trim().split(" ")[0]);
-  for (const [, module, names] of text.matchAll(
-    /^from \.?([\w.]*) import (.+)$/gm,
-  )) {
-    if (module) add(module);
-    else for (const name of names.split(",")) add(name.trim().split(" ")[0]);
-  }
-  return found;
-}
-
 /** These scripts and every one they import, in turn. */
-function reached(from: readonly string[]): string[] {
-  const files = new Set(from);
-  // A Set hands out what is added while it is walked.
-  for (const file of files) imported(file).forEach((f) => files.add(f));
-  return [...files].sort();
-}
+const reached = (from: readonly string[]) =>
+  reachedScripts(
+    from,
+    KITS.map((kit) => kit + "/"),
+  );
 
 const own = ({ layout: { folder } }: Model, files: readonly string[]) =>
   readdirSync(ROOT + pathOf(folder))
@@ -68,6 +46,7 @@ const hashWith = ({ layout }: Model, files: string[]) =>
 export const modelFiles = (model: Model) =>
   reached([
     ...["render.py", "paint_court.py", "cut.py"].map(pathOf),
+    ...(model.layout.sides ? [pathOf("sides.py")] : []),
     ...own(model, []),
   ]);
 export const modelHash = (model: Model) => hashWith(model, modelFiles(model));

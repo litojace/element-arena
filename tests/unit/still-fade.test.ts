@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   CHARACTERS,
   ULT_SLOT,
@@ -20,7 +20,10 @@ import {
   comesIn,
   givesWay,
 } from "../../apps/client/src/ultimate-fx/still-fade";
+import { setLightsOn } from "../../apps/client/src/skill-light/asked";
 import { fakeScene } from "./ultimate-scene";
+
+afterEach(() => setLightsOn(undefined));
 
 /*
  * Reduce motion: what would grow, fly or climb stands still. It may not blink
@@ -159,6 +162,8 @@ describe("with Reduce motion", () => {
   });
 
   it("Kraken Grasp's pool lies there from the first, and fades in", () => {
+    // The pool itself: its light reaches further as it comes.
+    setLightsOn(false);
     const { move, color } = ultimate("shadopus"),
       wide = (moment: number) => {
         const made = stillScene({ moments: [moment] }),
@@ -248,12 +253,17 @@ describe("with Reduce motion", () => {
           made.runFrame(FRAME);
         });
     const before = frame(strikes - 0.002),
-      wide = (rings: number[]) => rings.filter((w) => w === 220).length;
-    expect(before.outlines.length).toBeGreaterThan(0);
+      wide = (rings: number[]) => rings.filter((w) => w === 220).length,
+      // Its cloud hangs far over it and still sets off after it: not the mark.
+      onTheFloor = (all: Outline[]) =>
+        all.filter((o) => Math.abs(middle(o).y - mark.y) <= mark.radius),
+      marked = onTheFloor(before.outlines);
+    expect(marked.length).toBeGreaterThanOrEqual(4);
+    expect(marked.length).toBeLessThan(before.outlines.length);
     made.widths.length = 0;
     const struck = frame(strikes);
     // The mark's four prongs and its edge, still there as the bolt begins.
-    expect(stays(before.outlines, struck.outlines)).toBe(1);
+    expect(stays(marked, onTheFloor(struck.outlines))).toBe(1);
     expect(wide(made.widths)).toBeGreaterThanOrEqual(2);
   });
 });

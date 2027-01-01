@@ -9,10 +9,10 @@ from dataclasses import replace
 import plazakit  # noqa: F401
 import cv2
 import fog
+import fog_brush
 import kit
 import model
 import numpy as np
-from fog_brush import Fog
 from PIL import Image
 
 from fishing import clouds
@@ -47,7 +47,8 @@ def main():
     stem = os.path.join(o.work, "clouds-" + o.hour)
     light = model.shot(stem + "-tmp", "RGBA")
     blank = np.zeros((*light.shape[:2], 3), F)
-    img, cover = Fog(Strip(light.shape[:2], o.scale), light, None, tones=hour.cloud_tones).over(replace(hour.air, sea=hour.clouds), blank, np.zeros(light.shape[:2], F))
+    fog_brush.TONES = hour.cloud_tones  # the brush shares out its three tones by these
+    img, cover = fog_brush.Fog(Strip(light.shape[:2], o.scale), light, None).over(replace(hour.air, sea=hour.clouds), blank, np.zeros(light.shape[:2], F))
     Image.fromarray((np.clip(np.dstack([img, cover]), 0, 1) * 255 + 0.5).astype(np.uint8)).save(stem + ".png")
 
 
