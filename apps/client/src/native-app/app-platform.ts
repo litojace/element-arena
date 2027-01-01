@@ -23,3 +23,11 @@ export const storeSellsHere = (platform: AppPlatform) => platform === "ios";
  */
 export const appleSignInHere = (platform: AppPlatform) =>
   platform !== "android";
+
+/**
+ * Sign in with Google: only in the Android app, in the place of Apple's
+ * button, and only once Google's client ID is set (docs/accounts-setup.md).
+ * The iPhone app keeps Apple's alone (App Review Guideline 4.8).
+ */
+export const googleSignInHere = (platform: AppPlatform, clientId: string) =>
+  platform === "android" && clientId !== "";

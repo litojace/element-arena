@@ -177,7 +177,7 @@
   "rangeId": "close",
   "range": "Cận chiến",
   "basic": {
-   "name": "Đớp Tàn Lửa",
+   "name": "Vuốt Tàn Lửa",
    "icon": "cinder-snap",
    "description": "Một luồng lửa ngắn ngay trước mặt.",
    "kind": "melee",
