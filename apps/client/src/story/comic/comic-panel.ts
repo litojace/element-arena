@@ -54,6 +54,8 @@ import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
 import { restShade, shadeNode } from "./shade-node";
 import { ringsNode } from "./panel-rings";
+import { waterNodes } from "./water/water-nodes";
+import type { WaterName, WaterSheet } from "./water/water-sheets";
 import type {
   ComicActor,
   ComicPanel,
@@ -70,6 +72,8 @@ export interface PanelCast {
    * didn't load: the thing is left out.
    */
   prop?: PropPicture;
+  /** A moving water's sheet, or undefined if it didn't load. */
+  water?(water: WaterName): WaterSheet | undefined;
 }
 
 /** Lights that fall on the cast alone: their scenes are painted in them. */
@@ -357,7 +361,10 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     figure.classList.add("has-rings");
     shot.append(ringsNode(panel.rings));
   }
-  shot.append(...castNodes(panel, cast));
+  const sheet = panel.water && cast.water?.(panel.water.of);
+  const water = (front: boolean) =>
+    sheet ? waterNodes(panel.water!, sheet, front) : [];
+  shot.append(...water(false), ...castNodes(panel, cast), ...water(true));
   if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));

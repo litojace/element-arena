@@ -22,6 +22,7 @@ import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
+import type { WaterName } from "./water/water-sheets";
 
 /**
  * Who stands in a panel: a champion or a guest (cast/), or "you" (your
@@ -773,6 +774,12 @@ export interface ComicPanel {
      */
     strikes?: { pose: AnimationState; at: number; steps: number };
   };
+  /**
+   * Water that moves by itself, drawn moment by moment (water/): a wave runs
+   * in and breaks on the point `x`, `bottom` (percent of the panel) at
+   * `lands` ms, behind the cast till then and in front of it after.
+   */
+  water?: { of: WaterName; x: number; bottom: number; lands: number };
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
    * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still

@@ -6,6 +6,7 @@ import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
 /** Far out on the Flats: Tidefin's run, and what stands up behind it. */
 const FAR_OUT = 27;
+const LONE = { x: 41, bottom: FAR_OUT, height: 19 };
 const SPLASH_AT = 3100;
 /** The three who wait on the planks (5), far enough back that Coral's
  *  basket, held in front, comes down on them too: this much under Coral. */
@@ -165,7 +166,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
       {
         backdrop: "shallows-flats",
         width: 1,
-        ms: 4000,
+        ms: 5400,
         cues: [{ at: SPLASH_AT, cue: "greatSplash" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.28 },
@@ -173,34 +174,12 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           ms: 2600,
         },
         shake: { at: SPLASH_AT, strength: "strong" },
-        props: [
-          {
-            picture: "shallows-wave",
-            spot: { x: 62, bottom: FAR_OUT - 3, height: 44 },
-            at: 900,
-            over: 300,
-            slide: { from: { x: 24, y: 0 }, at: 900, ms: 2300 },
-            grow: {
-              from: { x: 0.75, y: 0.12 },
-              about: { x: 62, y: 100 - FAR_OUT + 3 },
-              at: 900,
-              ms: 1700,
-            },
-          },
-          {
-            picture: "shallows-spray",
-            front: true,
-            spot: { x: 43, bottom: FAR_OUT - 5, height: 44 },
-            at: SPLASH_AT,
-            over: 160,
-            grow: {
-              from: { x: 0.5, y: 0.2 },
-              about: { x: 43, y: 100 - FAR_OUT + 5 },
-              at: SPLASH_AT,
-              ms: 380,
-            },
-          },
-        ],
+        water: {
+          of: "shallows-breaker",
+          x: LONE.x,
+          bottom: LONE.bottom,
+          lands: SPLASH_AT,
+        },
         actors: [
           {
             // Chin up; it never looks round until it is too late.
@@ -213,7 +192,9 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             mood: "happy",
             moods: [{ at: 2700, mood: "surprised" }],
             has: ORDER_ON_CHEST,
-            spot: { x: 41, bottom: FAR_OUT, height: 19 },
+            // The water takes it, under the splash.
+            leaves: { at: SPLASH_AT + 120, ms: 260, inStills: true },
+            spot: LONE,
           },
         ],
         sounds: [
