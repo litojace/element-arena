@@ -38,7 +38,7 @@ export const nearScale = (w: number, h: number) =>
 export const LAMP_H = 74;
 export const LAMPS = [
   { x: 566, y: HY - 12 - LAMP_H * 0.8 },
-  { x: 1050, y: HY - 12 - LAMP_H * 0.8 },
+  { x: 1172, y: HY - 12 - LAMP_H * 0.8 },
   { x: 1592, y: HY - 12 - LAMP_H * 0.8 },
   { x: 2050, y: HY - 12 - LAMP_H * 0.8 },
 ] as const;

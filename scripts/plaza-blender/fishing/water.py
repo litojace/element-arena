@@ -6,6 +6,8 @@ from kinds import WATER
 
 from .view import BANK, away
 
+CALM = 0.28  # how steep the far water's waves are, to those where the fish fights
+
 
 def material(hour):
     m = kit.D.materials.new("pond")
@@ -34,7 +36,10 @@ def material(hour):
     net = n.add("TexNoise", {"Vector": n.add("Mapping", {"Vector": at, "Scale": (26, 60, 0)}).outputs[0], "Scale": 1.0, "Detail": 2, "Distortion": 0.8}).outputs[0]
     line = n.ramp(n.math("ABSOLUTE", n.math("SUBTRACT", net, 0.5)), 0.05, 0.0, 0, hour.net[1])
     body = n.blend(body, kit.linear(hour.net[0]), n.math("MULTIPLY", line, n.ramp(y, away(1040), away(760), 1.0, 0.0)))
-    bump = n.add("Bump", {"Height": waves, "Strength": 1.0, "Distance": 0.0030}).outputs[0]
+    # Far out a glance takes in many waves at once: what they mirror blurs, but
+    # stays under what it mirrors. Steeper, and only the sky's blue is left.
+    steep = n.ramp(y, away(560), away(400), 1.0, CALM)
+    bump = n.add("Bump", {"Height": waves, "Strength": steep, "Distance": 0.0030}).outputs[0]
     mirror = n.add("BsdfGlossy", {"Roughness": 0.04, "Normal": bump})
     lit = n.add("Emission", {0: body, 1: 0.86})
     # Water mirrors most where it is seen most along it, and little where the

@@ -19,6 +19,7 @@ class Hour:
     air: Air        # haze, pen and tints
     above: Sky      # the sky itself
     deepest: str    # the far bank's darkest shade
+    petals: float   # how much of a lily flower's color shows in its shade
     cloud_sun: tuple  # the same light on the strip of clouds: way, strength, color
     cloud_sky: tuple
     clouds: tuple   # their shade, body and light
@@ -41,21 +42,23 @@ HOURS = {
                 pen=0.75, sun=(0.08, 0.06, 0.01), shade=(0.01, 0.01, 0.04), rich=1.06, under=0.28, wander=0),
         above=Sky(colours=("#4f9fe0", "#76b7ea", "#a5d2ef", "#d6ebee"), bottom=300, glow="#fff3cf", glow_at=NOWHERE, cloud=()),
         deepest="#2f4038",
+        petals=0.42,
         cloud_sun=((-0.55, 0.42, -0.72), 4.2, "#fff0d6"),
         cloud_sky=("#ccd5f0", 1.0),
         clouds=("#b7b7d4", "#f0e8e8", "#fffbf2"),
         cloud_tones=(1.5, 45, 99),
     ),
     "night": Hour(
-        sun=((-0.52, 0.46, -0.72), 0.62, "#a9bfff"),
-        sky=("#4a62a8", 0.42),
+        sun=((-0.52, 0.46, -0.72), 1.15, "#b4c8ff"),
+        sky=("#4f68b0", 0.50),
         water=((345, "#20406c"), (430, "#1a3862"), (515, "#1c3e74"), (600, "#173a70"), (770, "#123468"), (900, "#183c70"), (1067, "#2a5080")),
         deep="#0f2b57",
         net=("#9db8ea", 0.07),
         air=Air(haze="#31456f", near=14, far=60, least=0, most=0.78, lift="#01030a", warm="#e2eaff",
                 pen=0.75, sun=(0.02, 0.05, 0.12), shade=(0.0, 0.0, 0.02), rich=0.95, under=0.28, wander=0, ink=(0.03, 0.035, 0.08)),
         above=Sky(colours=("#131c48", "#1a2a60", "#24397a", "#3a5488"), bottom=300, glow="#5570b8", glow_at=NOWHERE, cloud=(), veil="#2b3d78", stars=260),
-        deepest="#131d33",
+        deepest="#1a2745",
+        petals=0.10,
         # The owner's night clouds (the issue #320, 31 Dec): dark, close to the
         # sky's own color, only their tops take a little of the moon.
         cloud_sun=((-0.50, 0.55, -0.66), 2.6, "#cfdcff"),

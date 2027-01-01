@@ -67,21 +67,23 @@ def cattails():
 
 
 SEEN = math.radians(14)  # the least angle a pad is seen from
+OPENED = 0.75            # how much flatter a flower's petals lie on our side
 
 
-def leaf(seed, col, row, wide, flower):
-    """A water lily's pad. Seen from so low, a pad far out is a line: it lifts
-    its far side to us."""
+def leaf(seed, col, row, wide, petals=None):
+    """A water lily's pad, in flower if given how much of its `petals` shows in
+    the shade. Seen from so low, a pad far out is a line: it lifts its far side
+    to us, and its flower opens our way."""
     at, px = on_water(col, row)
     size, lift = wide * px, max(0.0, SEEN - math.atan((row - HY) / FAR))
-    pad = kit.stand(lily(seed, flower), (at[0], at[1], size / 2 * math.sin(lift)), size, index=THING)
+    pad = kit.stand(lily(seed, petals is not None, petals or 0.0, OPENED), (at[0], at[1], size / 2 * math.sin(lift)), size, index=THING)
     pad.rotation_euler.x = lift
 
 
 @dataclass(frozen=True)
 class Piece:
-    """A near thing: what it is, its window in the picture (x0, x1, top, foot)
-    and whether what it does to the water round it belongs to its picture."""
+    """A near thing: what builds it at an hour (hours.py), its window in the
+    picture (x0, x1, top, foot) and whether what it does to the water round it belongs to its picture."""
     build: Callable
     window: tuple
     on_pond: bool = True
@@ -97,11 +99,11 @@ def standing(size, across_at, foot):
 # (backdrop.ts) on a screen as wide as the picture.
 STONES, FOOT = (420, 300), TALL + 12
 PIECES = {
-    "jetty": Piece(jetty, standing((640, 240), WIDE * 0.775, TALL + 26)),
-    "stones": Piece(stones, standing(STONES, WIDE - STONES[0] * 0.32, TALL + 40)),
-    "stones-left": Piece(stones_left, standing(STONES, STONES[0] * 0.32, TALL + 40)),
-    "lily": Piece(lambda: leaf(2, 300, 750, 205, True), standing((240, 130), 300, 800)),
-    "pad": Piece(lambda: leaf(3, 640, 995, 196, False), standing((220, 100), 640, 1045)),
+    "jetty": Piece(lambda _: jetty(), standing((640, 240), WIDE * 0.775, TALL + 26)),
+    "stones": Piece(lambda _: stones(), standing(STONES, WIDE - STONES[0] * 0.32, TALL + 40)),
+    "stones-left": Piece(lambda _: stones_left(), standing(STONES, STONES[0] * 0.32, TALL + 40)),
+    "lily": Piece(lambda hour: leaf(2, 300, 750, 205, hour.petals), standing((240, 130), 300, 800)),
+    "pad": Piece(lambda _: leaf(3, 640, 995, 196), standing((220, 100), 640, 1045)),
     # They sway: nothing of theirs on the water.
-    "reeds": Piece(cattails, standing((300, 460), 2542, FOOT), on_pond=False),
+    "reeds": Piece(lambda _: cattails(), standing((300, 460), 2542, FOOT), on_pond=False),
 }

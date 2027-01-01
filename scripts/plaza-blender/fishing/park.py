@@ -18,10 +18,10 @@ from .view import WIDE, on_lawn
 TREES = (
     # the near corner on the left: an oak, birches behind it, a cherry over the water
     (70, 14, "oak", "green", 262, 0), (-40, 34, "fir", "fir", 250, 1), (232, 40, "fir", "fir", 214, 2), (300, 30, "birch", "lime", 226, 0),
-    (362, 24, "birch", "lime", 188, 4), (455, 32, "oak", "deep", 180, 1), (610, -8, "cherry", "blossom", 196, 0), (740, 26, "fruit", "autumn", 132, 1),
+    (362, 24, "birch", "lime", 188, 4), (455, 32, "oak", "deep", 180, 1), (610, -8, "cherry", "blossom", 196, 0), (728, 26, "fruit", "autumn", 132, 1),
     (690, 42, "fir", "fir", 176, 0),
     # one old oak by itself at the edge of the clearing
-    (890, 40, "oak", "lime", 150, 2), (1330, 42, "cherry", "blossom", 122, 1), (1392, 46, "birch", "lime", 140, 2),
+    (842, 40, "oak", "lime", 150, 2), (1330, 42, "cherry", "blossom", 122, 1), (1392, 46, "birch", "lime", 140, 2),
     # the far group: a willow at the water, firs, an oak turned gold
     (1585, 30, "oak", "deep", 200, 3), (1690, 38, "fir", "fir", 232, 4), (1760, 40, "fir", "fir", 184, 0), (1790, -6, "willow", "willow", 214, 0),
     (1985, 22, "oak", "autumn", 208, 1), (2100, 36, "birch", "lime", 210, 1), (2165, 30, "cherry", "blossom", 156, 2),
@@ -29,12 +29,13 @@ TREES = (
 )
 BUSHES = (
     (180, 8, "deep", 62, "rose"), (250, 4, "green", 48, ""), (520, 14, "green", 60, "mix"), (800, 12, "deep", 54, "mix"), (850, 20, "green", 44, ""),
-    (985, 34, "green", 34, "rose"), (1200, 36, "deep", 36, "mix"), (1480, 14, "green", 56, "rose"), (1540, 8, "lime", 44, ""), (1900, 10, "deep", 58, "mix"),
+    (900, 34, "green", 34, "rose"), (1232, 36, "deep", 36, "mix"), (1480, 14, "green", 56, "rose"), (1540, 8, "lime", 44, ""), (1900, 10, "deep", 58, "mix"),
     (2060, 6, "green", 50, "rose"), (2230, 12, "lime", 58, ""), (2290, 6, "deep", 50, "mix"), (2480, 4, "green", 60, "rose"),
 )
-LAMPS = (566, 1050, 1592, 2050)   # the game lights them there at night (scene-frame.ts)
-GAZEBO = (1110, 36, 168)          # column, up, px across
-PATH = ((1236, -21, 74), (1226, -6, 58), (1190, 10, 42), (1150, 24, 32), (1112, 34, 24))  # column, up, px across
+LAMPS = (566, 1172, 1592, 2050)   # the game lights them there at night (scene-frame.ts)
+# Between the chat button and the tabs on every phone, so its roof is in the open.
+GAZEBO = (1020, 36, 168)          # column, up, px across
+PATH = ((1236, -21, 74), (1206, -6, 58), (1140, 10, 42), (1070, 24, 32), (1022, 34, 24))  # column, up, px across
 
 
 def lawn():

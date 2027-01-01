@@ -57,7 +57,7 @@ def main():
         if name not in near_side.PIECES:
             a.error(f"no near thing called {name!r}: {', '.join(near_side.PIECES)}")
         piece = near_side.PIECES[name]
-        render(o.work, name, hour, piece.window, o, piece.build, *([pond] if piece.on_pond else []))
+        render(o.work, name, hour, piece.window, o, lambda piece=piece: piece.build(hour), *([pond] if piece.on_pond else []))
         if piece.on_pond:
             render(o.work, name + "-bare", hour, piece.window, o, pond)
 
