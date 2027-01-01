@@ -15,7 +15,8 @@ import {
 import { huggedGrip, type HuggedGrip } from "../animation/hugged-pose";
 import { isMirrorOf } from "../animation/mirrored-art";
 import { frontPartOrder } from "../art/creature-part-order";
-import { liftOfHugged, onlyHugged, withoutHugged } from "../art/hugged-piece";
+import { huggedLayers, liftOfHugged, withoutHugged } from "../art/hugged-piece";
+import type { Redesign } from "../champion-redesign/registry";
 import {
   creatureSvgRenderer,
   type CreaturePart,
@@ -71,7 +72,7 @@ interface PaintedPart {
   /** An arm's raised drawing, in the same box. */
   raised?: Trimmed;
   /** What a costume has it hug, by itself, in the same box. */
-  hugged?: { trimmed: Trimmed; grip: HuggedGrip };
+  hugged?: { trimmed: Trimmed; light?: Trimmed; grip: HuggedGrip };
   /** Its own drawing facing right, in the same box. */
   fromRight?: Trimmed;
 }
@@ -162,6 +163,9 @@ export function emptyParts(
     jy,
   }));
 }
+/** Where a raised arm starts from the front (plaza-arms.ts, `restingPaw`). */
+const restsAt = ({ castHand, armSeat }: Redesign) =>
+  castHand?.down.at ?? armSeat?.down?.rest;
 /** A part's box, as an SVG's viewBox. */
 export const boxOf = ({ bx, by, bw, bh }: RigPart) =>
   [bx, by, bw, bh].join(" ");
@@ -269,12 +273,22 @@ export async function* paintRig(
         }
       }
       if (lift !== undefined && view !== "up") {
-        const held = await paint(part, onlyHugged(whole));
+        const { thing, light } = huggedLayers(whole),
+          held = await paint(part, thing);
+        if (rig.dropped) return;
+        const under = light && (await paint(part, light));
         if (rig.dropped) return;
         if (held)
           one.hugged = {
             trimmed: held.trimmed,
-            grip: huggedGrip(view, [part.jx, part.jy], lift),
+            light: under ? under.trimmed : undefined,
+            grip: huggedGrip(
+              view,
+              [part.jx, part.jy],
+              lift,
+              rig.redesign && restsAt(rig.redesign),
+              rig.redesign?.hugsHeld,
+            ),
           };
         yield;
       }
@@ -317,6 +331,7 @@ export async function* paintRig(
       if (p.hugged)
         p.part.hugged = {
           ...(await placed(p.hugged.trimmed)),
+          light: p.hugged.light && (await placed(p.hugged.light)),
           grip: p.hugged.grip,
         };
       if (p.fromRight) p.part.fromRight = await placed(p.fromRight);

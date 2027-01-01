@@ -609,8 +609,10 @@ export class FighterRig {
   }
   /** Every picture it shows: its parts, and what it hugs apart from its arm. */
   private get pictures() {
-    const { picture } = this.hugged;
-    return picture ? [...this.images.values(), picture] : this.images.values();
+    const { pictures } = this.hugged;
+    return pictures.length
+      ? [...this.images.values(), ...pictures]
+      : this.images.values();
   }
   /** Which arms have a raised drawing in this view, as this look wears them. */
   private raisedDrawn(dir: Facing): RaisedArms {

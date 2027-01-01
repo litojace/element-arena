@@ -1,5 +1,6 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { flat, smooth, swelling, type Pt } from "../../champion-redesign/kit";
+import type { RedesignView } from "../../champion-redesign/registry";
 import type { Kit } from "./types";
 import { sampled } from "./folds";
 
@@ -16,7 +17,16 @@ export type Sewn =
    * Over it, the near arm in profile: the cloth comes out of the bodice's own,
    * and both ink lines start on it, below the head, from nothing.
    */
-  | "across";
+  | "across"
+  /**
+   * A raised arm from the front, whose shoulder shows once the arm hangs low:
+   * the cloth rounds over it, its line running out on the inner side.
+   */
+  | "shoulder";
+
+/** How the sleeves beside a body are sewn, from the front or behind. */
+export const sewnBeside = (dir: RedesignView, raised: boolean): Sewn =>
+  raised && dir === "down" ? "shoulder" : "under";
 
 /** A sleeve's two sides, each from the shoulder down to the hem. */
 export interface Sides {
@@ -60,15 +70,51 @@ export function softEnd(run: readonly Pt[]): Pt[] {
 export const fadedOut = (run: readonly Pt[], ink: string) =>
   flat(swelling(softEnd(run), CHAMPION_OUTLINE), ink);
 
+/** How far a round shoulder rises past the sleeve's root (art units). */
+const SHOULDER_RISE = 4;
+/** The place on the sleeve's sides where its shoulder starts to round. */
+const SHOULDER_FROM = 2;
+const QUARTER = [0, 0.25, 0.5, 0.75].map((t) => (t * Math.PI) / 2);
+/** Both sides begun at the top of a shoulder that is round, not cut across. */
+function rounded({ upper, lower }: Sides): Sides {
+  const middle = (i: number): Pt => [
+    (upper[i][0] + lower[i][0]) / 2,
+    (upper[i][1] + lower[i][1]) / 2,
+  ];
+  const root = middle(0),
+    from = middle(SHOULDER_FROM),
+    deep = Math.hypot(root[0] - from[0], root[1] - from[1]) || 1,
+    rise = 1 + SHOULDER_RISE / deep;
+  const over = (side: readonly Pt[]): Pt[] => [
+    ...QUARTER.map(
+      (a): Pt =>
+        [0, 1].map(
+          (axis) =>
+            from[axis] +
+            (root[axis] - from[axis]) * rise * Math.cos(a) +
+            (side[SHOULDER_FROM][axis] - from[axis]) * Math.sin(a),
+        ) as unknown as Pt,
+    ),
+    ...side.slice(SHOULDER_FROM),
+  ];
+  return { upper: over(upper), lower: over(lower) };
+}
+
 /** How far down the sleeve each line has its full weight (0 to 1). */
-const OPENS = { upper: 0.48, lower: 0.54 };
+const OPENS = {
+  across: { upper: 0.48, lower: 0.54 },
+  shoulder: { upper: 0.22, lower: 0.6 },
+};
 
 export function armhole(
   { upper, lower }: Sides,
   sewn: Sewn,
   ink: string,
 ): Armhole {
-  const cut = { upper, lower: eased(lower) };
+  const cut =
+    sewn === "shoulder"
+      ? rounded({ upper, lower })
+      : { upper, lower: eased(lower) };
   if (sewn === "under") return { cut, inked: cut, ends: "" };
   const open = (side: readonly Pt[], from: number) => {
     const fine = sampled(side, STEPS),
@@ -78,8 +124,8 @@ export function armhole(
       end: fadedOut(fine.slice(0, start + 2).reverse(), ink),
     };
   };
-  const over = open(cut.upper, OPENS.upper),
-    under = open(cut.lower, OPENS.lower);
+  const over = open(cut.upper, OPENS[sewn].upper),
+    under = open(cut.lower, OPENS[sewn].lower);
   return {
     cut,
     inked: { upper: over.inked, lower: under.inked },

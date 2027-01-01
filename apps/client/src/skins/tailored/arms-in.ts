@@ -1,3 +1,4 @@
+import { sewnBeside } from "./armhole";
 import {
   armIn,
   type ArmRest,
@@ -62,13 +63,13 @@ export function armsIn(
       part: "armR",
       name: "r",
       arm: hold ?? (isRaised ? raised(1) : armIn(poses, dir)),
-      sewn: "under",
+      sewn: sewnBeside(dir, isRaised && !hold),
     },
     left: PlacedArm = {
       part: "armL",
       name: "l",
       arm: isRaised ? raised(-1) : armIn(poses, dir, true),
-      sewn: "under",
+      sewn: sewnBeside(dir, isRaised),
     };
   // From behind, the paw that holds is on the other side of the picture.
   return dir === "up" || hold

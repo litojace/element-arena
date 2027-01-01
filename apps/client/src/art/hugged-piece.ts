@@ -33,13 +33,33 @@ export function withoutHugged(svg: string) {
   return svg.slice(0, open.index) + svg.slice(tag.lastIndex);
 }
 
-/** That picture with it alone, where the arm holds it. */
-export function onlyHugged(svg: string) {
+/** That picture with only the groups marked so. */
+function only(svg: string, mark: string) {
   const from = svg.indexOf(">", svg.indexOf("<svg")) + 1,
     to = svg.lastIndexOf("</svg>");
   return (
-    svg.slice(0, from) + onlyLit(svg.slice(from, to), NAME) + svg.slice(to)
+    svg.slice(0, from) + onlyLit(svg.slice(from, to), mark) + svg.slice(to)
   );
+}
+/** That picture with it alone, where the arm holds it. */
+export const onlyHugged = (svg: string) => only(svg, NAME);
+
+const BEHIND = "data-behind",
+  /** The soft light it lies on (neon-campus/props/soft-light.ts), drawn first. */
+  LIGHT = new RegExp(
+    `(${MARK.source}(?:<g\\b[^>]*>)*)(<circle data-light="1"[^>]*/>)`,
+  );
+/**
+ * It alone, in the one or two pictures it is drawn in: a soft light it lies on
+ * is apart, since that stays behind the arm when the thing stands before it,
+ * and would wash out a sleeve.
+ */
+export function huggedLayers(svg: string): { thing: string; light?: string } {
+  if (!LIGHT.test(svg)) return { thing: onlyHugged(svg) };
+  return {
+    thing: onlyHugged(svg.replace(LIGHT, "$1")),
+    light: only(svg.replace(LIGHT, `$1<g ${BEHIND}="1">$3</g>`), BEHIND),
+  };
 }
 
 /** A champion's renderer whose arms are drawn without it. */

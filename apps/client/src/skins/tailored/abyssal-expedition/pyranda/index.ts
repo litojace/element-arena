@@ -56,7 +56,7 @@ export const PYRANDA: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, SUIT),
-      ...holding(sleeves(view), hugged(view, PATIENT)),
+      ...holding(sleeves(view), hugged(view, PATIENT, 9)),
       body: { over: (k) => clothes(k, dir) },
       flame: { keep: "" },
       head: { over: (k) => diveMask(k, dir) },

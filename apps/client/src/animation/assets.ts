@@ -1,6 +1,11 @@
 import { carriedLayer } from "../art/creature-part-order";
 import { holdsMallet, holdsPiece, withoutHeld } from "../art/held-piece";
-import { handsFree, liftOfHugged, onlyHugged } from "../art/hugged-piece";
+import {
+  handsFree,
+  huggedLayers,
+  liftOfHugged,
+  onlyHugged,
+} from "../art/hugged-piece";
 import { armSeat } from "../skins/arm-seat";
 import { isHeldUp } from "../skins/free-paw";
 import { isHung } from "../skins/tailored/over-tail/hung";
@@ -36,6 +41,7 @@ import {
   sketchBox,
   redesignPivot,
 } from "../champion-redesign/registry";
+import { unframed } from "../champion-redesign/frame";
 import type { Facing } from "./controller";
 import { huggedGrip, huggingArm, type HuggedGrip } from "./hugged-pose";
 import { AT_REST } from "./calm-ending";
@@ -838,6 +844,9 @@ function raisedArmAssets(
 /** The picture of what a costume has its champion hug, and how its paw has it. */
 export interface HuggedArt {
   key: string;
+  /** The soft light it lies on, which stays behind the arm: a picture of the
+   *  same size. */
+  light?: string;
   flipX: boolean;
   /** Its grip's point, as a fraction of the picture. */
   origin: readonly [number, number];
@@ -857,7 +866,7 @@ function huggedAssets(
   drawings: ReadonlyMap<Facing, ReturnType<typeof creatureSvgRenderer>>,
 ): RigAsset[] {
   const suffix = skinSuffix(id, look);
-  let fromLeft: { key: string; svg: string } | undefined;
+  let fromLeft: { key: string; light?: string; svg: string } | undefined;
   return [...drawings].flatMap(([dir, render]) => {
     const arm = huggingArm(dir);
     if (!arm || dir === "up") return [];
@@ -868,13 +877,16 @@ function huggedAssets(
     if (lift === undefined) return [];
     const layout = partLayout(id, arm, dir, look),
       joint = [layout.x * 2 + 100, layout.y * 2 + 130] as const,
-      grip = huggedGrip(dir, joint, lift),
+      { armSeat, hugsHeld } = redesignOf(id) ?? {},
+      paw = armSeat?.down?.rest,
+      grip = huggedGrip(dir, joint, lift, paw && unframed(paw), hugsHeld),
       [gx, gy] = grip.at;
     const plain = onlyHugged(svg);
     if (fromLeft && isMirrorOf(plain, fromLeft.svg, dir, "left")) {
       const { box: b } = partLayout(id, arm, "left", look);
       huggedArt.set(own, {
         key: fromLeft.key,
+        light: fromLeft.light,
         flipX: true,
         origin: [mirroredOrigin(b, gx), (gy - b[1]) / b[3]],
         grip,
@@ -884,22 +896,27 @@ function huggedAssets(
     const { box: b } = layout,
       key = `${own}~hugged`,
       origin = [(gx - b[0]) / b[2], (gy - b[1]) / b[3]] as const,
-      drawn = onlyHugged(render(arm, b.join(" "))),
-      made: RigAsset = {
+      drawn = huggedLayers(render(arm, b.join(" "))),
+      light = drawn.light && `${key}-light`,
+      picture = (key: string, art: string): RigAsset => ({
         key,
-        url: "data:image/svg+xml;base64," + btoa(drawn),
+        url: "data:image/svg+xml;base64," + btoa(art),
         width: b[2],
         height: b[3],
         originX: origin[0],
         originY: origin[1],
         x: layout.x,
         y: layout.y,
-      };
-    if (dir === "left") fromLeft = { key, svg: plain };
-    artWidths.set(key, b[2]);
-    artOrigins.set(key, origin);
-    huggedArt.set(own, { key, flipX: false, origin, grip });
-    return [made, ...lumeAssets(made, drawn)];
+      }),
+      thing = picture(key, drawn.thing),
+      made = drawn.light ? [thing, picture(light!, drawn.light)] : [thing];
+    if (dir === "left") fromLeft = { key, light, svg: plain };
+    for (const one of made) {
+      artWidths.set(one.key, b[2]);
+      artOrigins.set(one.key, origin);
+    }
+    huggedArt.set(own, { key, light, flipX: false, origin, grip });
+    return [...made, ...lumeAssets(thing, drawn.thing)];
   });
 }
 /** A point of the creature art (200×190 canvas) in rig pixels from its root. */

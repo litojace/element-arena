@@ -82,7 +82,11 @@ export interface RigPart extends RigArt {
   raised?: RigArt;
   /** What a costume has this arm hug, apart from it: it stays upright on the
    *  paw (animation/hugged-pose.ts). In the same crop. */
-  hugged?: RigArt & { grip: HuggedGrip };
+  hugged?: RigArt & {
+    grip: HuggedGrip;
+    /** The soft light it lies on, which stays behind the arm. */
+    light?: RigArt;
+  };
   /** Its own picture facing right, drawn facing left as they all are: a robe's
    *  front, which crosses otherwise there (plaza-one-way.ts). */
   fromRight?: RigArt;
@@ -129,7 +133,7 @@ function free(r: PlazaRig) {
   freeHands(r.hands);
   for (const p of r.parts) {
     (p.image as ImageBitmap | null)?.close?.();
-    for (const other of [p.raised, p.hugged, p.fromRight])
+    for (const other of [p.raised, p.hugged, p.hugged?.light, p.fromRight])
       (other?.image as ImageBitmap | null | undefined)?.close?.();
     for (const f of p.faces?.values() ?? []) (f as ImageBitmap).close?.();
   }
@@ -441,6 +445,7 @@ export function drawPlazaRig(
             ? [pose.stepR, pose.liftR]
             : [arm?.x ?? 0, 0];
       g.translate(tx(p.jx) + aside * R, ty(p.jy) - lift * R);
+      if (hugs?.light) drawHugged(g, p, { ...hugs, ...hugs.light }, A, Ay);
       if (hugs?.at.over) joint = g.getTransform();
       else if (hugs) drawHugged(g, p, hugs, A, Ay);
       // A back piece (creature-design BACK_PIECE_LAYER) turns with the body,

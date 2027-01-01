@@ -7,9 +7,10 @@ import {
 } from "../../champion-redesign/kit";
 import type { Spine } from "../../champion-redesign/plush/materials";
 import { clothFill } from "./fabric";
+import { PYRANDA_ARMS } from "./folded-arms";
 import { headShade } from "./folds";
 import { pairOfSleeves, type SleevedArm } from "./pair-of-sleeves";
-import { otherArm, sleeved, type SleeveCut } from "./sleeve";
+import { otherArm, raisedArm, sleeved, type SleeveCut } from "./sleeve";
 import type { TailoredLayer, TailoredLayers, TailorView } from "./types";
 
 /**
@@ -77,11 +78,17 @@ const onBelly = (
       over!(k) + placed(line(smooth(SHOULDER.line, false), cut.ink, 2.1)),
   };
 };
+/** Raised, from the shoulders the body draws those arms from. */
+const RAISED = {
+  front: raisedArm(PYRANDA_ARMS.raised.front, 0, 1, 4),
+  near: raisedArm(PYRANDA_ARMS.raised.side, 38),
+};
 export const foldedSleeves = (made: FoldedSleeves) => {
   const front = { spine: FRONT, wrist: made.wrist },
     pair = pairOfSleeves(made.cut, {
       front,
       near: { spine: NEAR, wrist: made.wrist },
+      raised: RAISED,
     });
   return (view: TailorView): TailoredLayers =>
     // From the front the folded arms lie over the gown, not beside it.

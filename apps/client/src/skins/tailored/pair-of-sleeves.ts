@@ -1,5 +1,6 @@
 import type { RestingArm } from "../../champion-redesign/plush/arm-rest";
 import { UNDER_SHOULDER } from "../../champion-redesign/plush/joints";
+import { sewnBeside } from "./armhole";
 import { otherArm, raisedArm, sleeved, type SleeveCut } from "./sleeve";
 import type { TailoredLayers, TailorView } from "./types";
 
@@ -40,8 +41,9 @@ export const pairOfSleeves =
         armR: sleeved("near", up ? raised.near : near, cut, "across"),
         ...(far && !up && { armL: sleeved("far", far, cut, "under") }),
       };
+    const sewn = sewnBeside(dir, up);
     return {
-      armR: sleeved("r", up ? raised.front : front, cut, "under"),
-      armL: sleeved("l", otherArm(up ? raised.front : left), cut, "under"),
+      armR: sleeved("r", up ? raised.front : front, cut, sewn),
+      armL: sleeved("l", otherArm(up ? raised.front : left), cut, sewn),
     };
   };

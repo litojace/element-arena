@@ -15,16 +15,16 @@ const HALF = 0.5;
  */
 export class HuggedThing {
   private image?: Picture;
+  /** The soft light it lies on, which stays behind the arm. */
+  private light?: Picture;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly twins: TwinOrder,
   ) {}
 
-  /** It, once made, for what is laid over a rig's pictures. */
-  get picture() {
-    return this.image;
-  }
+  /** Its own, once made, for what is laid over a rig's pictures. */
+  readonly pictures: Picture[] = [];
 
   /** Once its arm is posed, turned `turn` by the pose itself. `leans`: how far
    *  the body carries the arm round. */
@@ -35,9 +35,9 @@ export class HuggedThing {
     leans: number,
   ) {
     if (!art || !this.scene.textures.exists(art.key)) return this.hide();
-    const image = (this.image ??= this.made(art.key));
-    if (image.texture.key !== art.key || image.flipX !== art.flipX)
-      showTexture(image, art.key, art.origin, art.flipX);
+    const image = (this.image ??= this.made(art.key)),
+      light = art.light ? (this.light ??= this.made(art.light)) : undefined;
+    if (!light) this.light?.setVisible(false);
     const at = huggedPose(
       art.grip,
       {
@@ -51,22 +51,32 @@ export class HuggedThing {
     );
     if (at.over) this.twins.seat(image, arm);
     else this.twins.seatUnder(image, arm);
-    image
-      .setPosition(arm.x + at.x * HALF, arm.y + at.y * HALF)
-      .setRotation(at.rotation)
-      .setScale(HALF)
-      .setTint(arm.tintTopLeft)
-      .setAlpha(arm.alpha)
-      .setVisible(arm.visible);
+    if (light) this.twins.seatUnder(light, at.over ? arm : image);
+    for (const [picture, key] of [
+      [image, art.key],
+      [light, art.light],
+    ] as const) {
+      if (!picture || !key) continue;
+      if (picture.texture.key !== key || picture.flipX !== art.flipX)
+        showTexture(picture, key, art.origin, art.flipX);
+      picture
+        .setPosition(arm.x + at.x * HALF, arm.y + at.y * HALF)
+        .setRotation(at.rotation)
+        .setScale(HALF)
+        .setTint(arm.tintTopLeft)
+        .setAlpha(arm.alpha)
+        .setVisible(arm.visible);
+    }
   }
 
   hide() {
-    this.image?.setVisible(false);
+    for (const picture of this.pictures) picture.setVisible(false);
   }
 
   private made(key: string) {
     const image = sizeByResolution(this.scene.add.image(0, 0, key));
     this.twins.add(image);
+    this.pictures.push(image);
     return image;
   }
 }

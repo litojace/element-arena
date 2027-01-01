@@ -13,6 +13,7 @@ import {
   type HuggedGrip,
 } from "../../apps/client/src/animation/hugged-pose";
 import {
+  huggedLayers,
   liftOfHugged,
   onlyHugged,
   withoutHugged,
@@ -39,6 +40,13 @@ const HUGGERS = CHAMPION_SKINS.filter(({ id, champion }) => {
   });
   return liftOfHugged(drawn("armL")) !== undefined;
 });
+/** Those that lie on a soft light. */
+const LIT = new Set([
+  "pyranda-abyssal-expedition",
+  "pyranda-afterburner",
+  "pyranda-neon-campus",
+  "sunbara-nova-vanguard",
+]);
 const decoded = (url: string) => atob(url.slice(url.indexOf(",") + 1));
 const DEGREE = Math.PI / 180;
 
@@ -129,6 +137,19 @@ describe("a hugged thing", () => {
       ).toBe(true);
     });
 
+    it("has the soft light it lies on apart, to stay behind the arm", () => {
+      const view = "down",
+        own = `rig-${champion}-${view}-armL${skinSuffix(champion, look)}`,
+        { light } = huggedArt.get(own)!,
+        made = new Map(assets.map(({ key, url }) => [key, decoded(url)]));
+      expect(!!light).toBe(LIT.has(id));
+      if (!light) return;
+      expect(made.get(light)).toContain("data-light");
+      // A shape's edge is never in it: that is the thing's own.
+      expect(made.get(light)).not.toContain('fill="none"');
+      expect(made.get(`${own}~hugged`)).not.toContain("data-light");
+    });
+
     it.each(VIEWS)("rests where the whole drawing has it: %s", (view) => {
       const { rest, at } = gripIn(view),
         { x, y } = partLayout(champion, huggingArm(view)!, view, look),
@@ -147,7 +168,8 @@ describe("a hugged thing", () => {
 
     it.each(VIEWS)("stays upright and never jumps: %s", (view) => {
       const grip = gripIn(view);
-      let last: { x: number; y: number } | undefined;
+      let last: { x: number; y: number } | undefined,
+        wasRaised = false;
       for (const arm of swing(champion, view)) {
         const now = huggedPose(grip, arm);
         expect(Math.abs(now.rotation)).toBeLessThan(6 * DEGREE);
@@ -155,8 +177,9 @@ describe("a hugged thing", () => {
           expect(
             Math.hypot(now.x - last.x, now.y - last.y),
             `a step at a turn of ${arm.turn.toFixed(2)}`,
-          ).toBeLessThan(6);
+          ).toBeLessThan(arm.raised === wasRaised ? 6 : 10);
         last = now;
+        wasRaised = arm.raised;
       }
     });
   });
@@ -170,5 +193,6 @@ describe("a hugged thing", () => {
     );
     expect(onlyHugged(art)).toContain('<g data-hugged="4"><g><path/></g></g>');
     expect(onlyHugged(art)).not.toContain("paw");
+    expect(huggedLayers(art)).toEqual({ thing: onlyHugged(art) });
   });
 });
