@@ -52,6 +52,13 @@ before it goes in.
 It is a comic with seven pictures (`story/premiere/film.ts`, about 35 s)
 played by the comic's own engine; `film-player.ts` only turns them by itself:
 
+Making it takes a few seconds (its pictures, rigs and sounds). Where
+something else is read just before, `makePremiereReady()`
+(`app/story-intro-wiring.ts`) makes it then, `maybeShowPremiere()` shows it at
+once, and `dropReadyPremiere()` lets it go when they'd rather not. One made
+ahead is made again if the fighter, the outfit or the language has changed
+since (`tests/unit/premiere-gate.test.ts`).
+
 | #   | Picture                                                                       | What a new player learns               |
 | --- | ----------------------------------------------------------------------------- | -------------------------------------- |
 | 1   | You come along the meadow humming; a sheep joins in with all its heart        | this world is yours, and hums one song |

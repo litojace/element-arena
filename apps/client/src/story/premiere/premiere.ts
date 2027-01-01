@@ -9,36 +9,57 @@
  */
 import { selected } from "../../app/app-state";
 import { wornSkin } from "../../fighter-selection";
-import { t } from "../../i18n";
+import { locale, t } from "../../i18n";
 import { CLOSE_MS } from "../comic/comic-screen";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { loadPictures } from "../comic/scenery/pictures";
 import { holdSkip } from "../hold-skip";
 import { PREMIERE_FILM, TITLE_CUES } from "./film";
-import { makeFilm } from "./film-player";
+import { makeFilm, type Film } from "./film-player";
 import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
 
-/**
- * Make the film, then ask `mayShow` once, right before it shows: the player
- * may have gone elsewhere meanwhile. Undefined when it didn't show.
- */
-export async function openPremiere(
+/** The film, made and waiting: nothing of it shows before `show`. */
+export interface Premiere {
+  /** Whether it still stars who you are, in the words you read. */
+  fits(): boolean;
+  /** Show it, once; the button the player ended it with. */
+  show(): Promise<PremiereChoice>;
+  /** Let it go unshown. */
+  close(): void;
+}
+
+/** What a film is made from, and can't change once it is made. */
+const starring = () => ({
+  champion: selected,
+  skin: wornSkin(selected) ?? null,
+  words: locale(),
+});
+
+/** Make the film and its title: their pictures, rigs and sounds. */
+export async function makePremiere(
   audio: ComicAudio | undefined,
-  mayShow: () => boolean,
-): Promise<PremiereChoice | undefined> {
+): Promise<Premiere> {
+  const made = starring();
   const [film] = await Promise.all([
     makeFilm(
       PREMIERE_FILM,
-      { champion: selected, skin: wornSkin(selected) ?? null },
+      { champion: made.champion, skin: made.skin },
       audio,
       TITLE_CUES,
     ),
     loadPictures(TITLE_PICTURES),
   ]);
-  if (!mayShow()) {
-    film.close();
-    return undefined;
-  }
+  return {
+    fits: () => JSON.stringify(starring()) === JSON.stringify(made),
+    show: () => showFilm(film, audio),
+    close: () => film.close(),
+  };
+}
+
+function showFilm(
+  film: Film,
+  audio: ComicAudio | undefined,
+): Promise<PremiereChoice> {
   const back = document.activeElement as HTMLElement | null;
   const layer = document.createElement("section");
   layer.className = "story-comic is-premiere";

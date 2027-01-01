@@ -10,7 +10,7 @@ import { setSelected } from "../../apps/client/src/app/app-state";
 import { setWornSkins } from "../../apps/client/src/fighter-selection";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
 import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
-import { openPremiere } from "../../apps/client/src/story/premiere/premiere";
+import { makePremiere } from "../../apps/client/src/story/premiere/premiere";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -117,9 +117,9 @@ export function openPremiereFilmed({
       throw new Error(`comic-clip: PICTURES has ${only}, of ${pages.length}`);
     pages.splice(0, pages.length, page);
   }
-  openPremiere(recorder, () => true).catch((error: unknown) =>
-    console.error(error),
-  );
+  makePremiere(recorder)
+    .then((film) => film.show())
+    .catch((error: unknown) => console.error(error));
 }
 
 export function openFilmed({ id, you }: { id: string; you?: string }) {
