@@ -34,6 +34,8 @@ class Floor:
     warmth: tuple = (1, 1, 1)
     # What runs through the stone: inlay(x, y, colour) gives the color with it.
     inlay: Callable = lambda x, y, colour: colour
+    # How much of its own color a joint has: 1 on a floor cut crisply.
+    joint: float = 0.78
 
 
 def noise(x, y, wide, seed, octaves=4):
@@ -180,5 +182,5 @@ def platform(floor, x, y):
     up = np.zeros(x.shape, F)
     colour, gap, up = seal(p, x, y, rho, turn, colour, gap, up, fine)
     colour, gap = coping(p, x, y, colour, gap, fine)
-    colour = mix(floor.inlay(x, y, worn(floor, x, y, rho, colour)), rgb(p.joint), gap * 0.78)
+    colour = mix(floor.inlay(x, y, worn(floor, x, y, rho, colour)), rgb(p.joint), gap * floor.joint)
     return studs(p, x, y, colour, up - 1.2 * gap)
