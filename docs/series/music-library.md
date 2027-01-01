@@ -187,3 +187,16 @@ are out, and the steps lie lower, since the figure is those steps.
   at least 12 dB under every phrase. (Our first score was some 7 dB lower and could hardly be heard.)
 - No tune's best bar under a line: slide the section so that its melody falls in a pause.
 - The bar follows the picture: cut on a bar line, and move the piece, not the film.
+- A theme that plays as music is heard for at least 6 seconds (31 Dec 2026). A
+  short accent under a picture, like the dread under episode 2's eye, is no theme.
+
+## Birds and insects
+
+From episode 3 on (31 Dec 2026): none that goes on in the background. The owner
+heard bird calls behind the story comics as noise that gives a headache.
+
+- A call is there only where the story needs it, and at most once in a film.
+- It is under 2.5 kHz and at least 15 dB under a voice.
+- Morning is told by light, wind, drops and what the place itself does.
+
+Episodes 1 and 2 stay as they are: the owner has heard and passed them.
