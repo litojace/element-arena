@@ -49,7 +49,7 @@ it is filmed once more before it is shown.
 | 2     | 8–14   | locked | 7.5   | 6      | 1 Jan  |
 | 3     | 15–20  | locked | 4.4   | 6      | 1 Jan  |
 | 4     | 21–26  | locked | 10.3  | 12     | 31 Dec |
-| 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
+| 5     | 27–31  | locked | 6     | 6      | 1 Jan  |
 | 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
 | 7     | 40–43b | locked | 5     | 6      | 31 Dec |
 | 8     | 44–47  | locked | 11    | 11     | 1 Jan  |
