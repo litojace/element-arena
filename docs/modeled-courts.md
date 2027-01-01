@@ -446,6 +446,14 @@ watching):
   light, where narrow puffs in a row shade each other. Then paint it pale on its
   shaded side too (`BANK` in `air.py`), for the sea's shade is as blue as the sky.
   `sink` only catches what is left below, by its height (`layer.up()`).
+  Look at each foot on its own: one may lie in its own thing's shadow, or be too
+  thin to be found (`EVEN`, `THIN`).
+- **Never go through Blender's objects in a Python `set`'s order.** It is another
+  on every run, and the first of the joined parts gives the whole its kind: two
+  makes of Lily Marsh gave a log its ink outline or not. Take them in
+  `bpy.data.objects`' own order (`log` in `tide_pools/logs.py`).
+- **A remake that differs: compare the renders before the WebP files.** Rounding
+  of 1 or 2 levels in a render can come out of WebP as far more.
 - **Match today's light ring by ring, not on average.** The first floor was as bright
   as today's over the whole field, with its middle 9% brighter and its outer
   paving 6% darker, and a phone shows mostly that paving.
