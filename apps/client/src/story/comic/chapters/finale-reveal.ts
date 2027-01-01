@@ -443,7 +443,13 @@ export const FINALE_REVEAL: Comic = {
               spot: { x: 69, bottom: 30, height: 11 },
               tilt: -14,
               front: true,
-              slide: { from: { x: -7, y: -80 }, at: 600, ms: 5200 },
+              slide: {
+                from: { x: -7, y: -80 },
+                at: 600,
+                ms: 5200,
+                drifts: true,
+              },
+              motion: { kind: "flutter", at: 600 },
             },
           ],
           actors: [

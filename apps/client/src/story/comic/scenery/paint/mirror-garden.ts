@@ -12,7 +12,7 @@
  *   the pads nearest the eye;
  * - `mirror-garden-bank`: the same pond from its near bank;
  * - `mirror-garden-gate`: the garden's gate, the Glare a wall behind it;
- * - `mirror-garden-float-rings`, `-float-lap`: the shade and rings under whoever
+ * - `mirror-garden-float-shade`, `-float-rings`, `-float-lap`: the shade and rings under whoever
  *   floats in its middle, and the clear water over their edge;
  * - `mirror-garden-hover-shade`: the shade on the water under whoever flies
  *   over it;
@@ -27,6 +27,7 @@ import {
   echoRing,
   floatLap,
   floatRings,
+  floatShade,
   gardenPond,
   hoverShade,
   nearLilies,
@@ -57,6 +58,7 @@ export const MIRROR_GARDEN_SET = {
     "mirror-garden-bank": picture(FRAME, gardenBank),
     "mirror-garden-gate": picture(FRAME, gardenGate),
     "mirror-garden-float-rings": picture(GARDEN_BOXES.floatRings, floatRings),
+    "mirror-garden-float-shade": picture(GARDEN_BOXES.floatRings, floatShade),
     "mirror-garden-float-lap": picture(GARDEN_BOXES.floatLap, floatLap),
     "mirror-garden-hover-shade": picture(GARDEN_BOXES.hoverShade, hoverShade),
     "mirror-garden-echo-ring": picture(GARDEN_BOXES.echoRing, echoRing),

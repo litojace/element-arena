@@ -30,11 +30,11 @@ estimates, measured against the one sheet made so far (29 drawings: 821 KB,
 | the sea behind chapter 2                 | small waves, glints                     | still                                           | B   | two pictures of glints that take turns, as the fountain has: about 40 KB a light (day, dusk) |
 | `ch3.boat` (4 panels) ●                  | night water under the boat              | still                                           | B   | the same glints, in the night's blue                                                         |
 | `ch3.yawn/not-yet`                       | a cup of tea tips                       | the spilt tea fades in                          | B   | 3 pictures of the tea running out: about 40 KB                                               |
-| `ch5.dojo`, `ch5.pond`                   | pond, rings round who floats            | still                                           | B   | let the rings widen and fade by turns: no new picture                                        |
+| `ch5.dojo`, `ch5.pond`                   | pond, rings round who floats            | still                                           | ✓   | done: two sets of rings widen and fade by turns; the shade is its own picture, 9 KB          |
 | `ch1.oneNight`, `ch2.opening/previously` | the well's water                        | still                                           | B   | the glints again. Chapter 1's picture is not ours to change                                  |
 | `ch4.evening`, `ch5.night`, `c8.evening` | the Plaza's fountain                    | two pictures take turns, and the jets breathe   | –   | already moves                                                                                |
 | `ch5.opening/previously`                 | the same fountain, remembered           | still, on purpose                               | –   | a memory                                                                                     |
-| `c8.seed/seven-land`                     | the puddle where one of the seven lands | fades in                                        | B   | the splash sheet, small, before the puddle                                                   |
+| `c8.seed/seven-land`                     | the puddle where one of the seven lands | fades in                                        | ✓   | done: chapter 2's splash, half as big, round who lands                                       |
 
 ## Rain and storm
 
@@ -67,7 +67,7 @@ estimates, measured against the one sheet made so far (29 drawings: 821 KB,
 | chapters 1 and 8                    | dust where things land | soft puffs grow and fade        | –   |                                                                                               |
 | chapter 1                           | rubble and pebbles     | fall, speeding up, and land     | –   |                                                                                               |
 | `sandstorm` (9 panels, chapter 6) ● | sand in the wind       | none: a calm evening, clear air | –   | only if wanted: two thin veils of sand sliding across at two speeds, one picture, about 50 KB |
-| `c8.reveal/baby`                    | one leaf falls         | slides down                     | B   | let it swing from side to side: no new picture                                                |
+| `c8.reveal/baby`                    | one leaf falls         | slides down                     | ✓   | done: it swings from side to side, each way less far: no new picture                          |
 
 No panel has falling snow.
 
