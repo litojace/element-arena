@@ -427,6 +427,10 @@
 :root[data-ui="poster"] .story-comic .sc-bubble:is(.is-whisper, .is-small) {
   font-weight: 500;
 }
+/* Short of room: smaller words, at every screen's size (ComicBubble.tight). */
+:root[data-ui="poster"] .story-comic .sc-bubble.is-tight .sc-words {
+  font-size: 0.88em;
+}
 :root[data-ui="poster"] .story-comic .sc-line {
   display: block;
   white-space: nowrap;

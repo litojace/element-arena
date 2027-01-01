@@ -59,7 +59,7 @@ function rows(comic: Comic) {
 
 const share = (volume = 1) => `${Math.round(volume * 100)}%`;
 const places = () =>
-  Object.entries(PLACES).map(([id, { hour, beds, strays = [] }]) => {
+  Object.entries(PLACES).map(([id, { hour, beds }]) => {
     const { phone, phoneMost } = LEVELS[id as keyof typeof LEVELS];
     const layers = beds.map(({ bed, volume, above, below }) =>
       [
@@ -69,10 +69,7 @@ const places = () =>
         ...(below ? [`<${below} Hz`] : []),
       ].join(" "),
     );
-    const now = strays.map(
-      ({ cue, every }) => `\`${cue}\` every ${every[0]}–${every[1]} s`,
-    );
-    return `| ${[id, hour, layers.join("<br>"), now.join("<br>"), `${phone} / ${phoneMost}`].join(" | ")} |`;
+    return `| ${[id, hour, layers.join("<br>"), `${phone} / ${phoneMost}`].join(" | ")} |`;
   });
 
 /** The doc with a table between a pair of its marks. */
@@ -99,7 +96,7 @@ const PAGE_HEAD = [
 let doc = withTable(
   readFileSync(DOC, "utf8"),
   "places",
-  ["Place", "Hour", "Beds", "Now and then", "Level, dB"],
+  ["Place", "Hour", "Beds", "Level, dB"],
   places(),
 );
 for (const [mark, chapter] of doc.matchAll(/<!-- pages (\S+) -->/g)) {

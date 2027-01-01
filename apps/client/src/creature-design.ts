@@ -62,6 +62,7 @@ import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
+import { giveToPaw } from "./champion-redesign/hugged";
 import { liftOverClothes } from "./champion-redesign/over-clothes";
 import { underWhatIsHeld } from "./champion-redesign/shoulder-piece";
 import { usedDefs } from "./champion-redesign/used-defs";
@@ -1208,6 +1209,7 @@ export function creatureLayers(
       arms === "raised",
       small,
     );
+  giveToPaw(layers, id, dir, arms);
   // A costume with a face of its own (a hood's) drew its smile just now.
   if (layers.head && isStoryMood(mood))
     layers.head = settleMouths(layers.head, mood, { profile });
@@ -1352,7 +1354,7 @@ function dressLayers(
   if (art.pattern && !flat && art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
-  liftOverClothes(layers, redesignOf(id)?.hugsHeld);
+  liftOverClothes(layers);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
     layers.flame = styleHalcyraBeak(

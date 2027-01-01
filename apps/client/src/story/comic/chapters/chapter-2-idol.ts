@@ -80,10 +80,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
         backdrop: "shallows-throne",
         width: 1,
         ms: 5200,
-        cues: [
-          { at: 600, cue: "greatSplash" },
-          { at: 2000, cue: "fanfare" },
-        ],
+        cues: [{ at: 600, cue: "greatSplash" }],
         // Back from the pearl on its brow to all of it.
         camera: {
           from: { x: -4, y: 3, zoom: 1.5 },
@@ -214,10 +211,7 @@ export const CHAPTER_2_IDOL = chapter2("idol", { before: "c2-t8" }, [
         backdrop: "shallows-throne",
         width: 1,
         ms: 6000,
-        cues: [
-          { at: 2900, cue: "wave" },
-          { at: 3300, cue: "fanfare" },
-        ],
+        cues: [{ at: 3300, cue: "fanfare" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 0, zoom: 1.05 },

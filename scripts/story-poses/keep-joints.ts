@@ -3,11 +3,13 @@
  * (read-joints.ts asks for it).
  */
 import { FighterRig } from "../../apps/client/src/animation/rig";
+import { pivotOf } from "../../apps/client/src/animation/rig-textures";
 import type { Joints } from "./read-joints";
 
 /** Opaque points of a picture, in its own units from its origin. */
 const pointsOf = (image: any) => {
-  const source = image.frame.source.image,
+  const [pivotX, pivotY] = pivotOf(image),
+    source = image.frame.source.image,
     w = 64,
     h = Math.max(1, Math.round((64 * image.height) / image.width)),
     canvas = Object.assign(document.createElement("canvas"), {
@@ -23,8 +25,8 @@ const pointsOf = (image: any) => {
       if (a[(y * w + x) * 4 + 3] > 128) {
         const u = image.flipX ? 1 - (x + 0.5) / w : (x + 0.5) / w;
         points.push([
-          (u - image.originX) * image.width,
-          ((y + 0.5) / h - image.originY) * image.height,
+          (u - pivotX) * image.width,
+          ((y + 0.5) / h - pivotY) * image.height,
         ]);
       }
   return points;

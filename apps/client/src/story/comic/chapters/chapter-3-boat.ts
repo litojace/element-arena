@@ -91,10 +91,6 @@ export const CHAPTER_3_BOAT: Comic = {
             web,
           ],
           actors: [{ ...tidefin, beats: [{ at: 1500, pose: "blink" }] }],
-          cues: [
-            { at: 0, cue: "lap", volume: 0.5 },
-            { at: 900, cue: "creak", volume: 0.4 },
-          ],
           bubbles: [
             {
               who: "tidefin",
@@ -162,10 +158,7 @@ export const CHAPTER_3_BOAT: Comic = {
               moods: [{ at: 1300, mood: "dizzy" }],
             },
           ],
-          cues: [
-            { at: TURNS.at, cue: "wetPop" },
-            { at: 2600, cue: "lap", volume: 0.5 },
-          ],
+          cues: [{ at: TURNS.at, cue: "wetPop" }],
           bubbles: [
             {
               who: "shadopus",
@@ -188,7 +181,6 @@ export const CHAPTER_3_BOAT: Comic = {
           ms: 4600,
           props: [...boat, oar, web],
           actors: [shadopus, { ...tidefin, facing: "right" }, ...asking],
-          cues: [{ at: 200, cue: "lap", volume: 0.5 }],
           bubbles: [
             {
               who: "tidefin",
@@ -228,7 +220,6 @@ export const CHAPTER_3_BOAT: Comic = {
             { ...tidefin, facing: "right", mood: "happy" },
             ...asking,
           ],
-          cues: [{ at: 200, cue: "lap", volume: 0.5 }],
           bubbles: [
             {
               who: "tidefin",

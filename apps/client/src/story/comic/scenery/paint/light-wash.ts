@@ -3,7 +3,6 @@
  * top of the frame down. One evening and one night for every place and
  * thing, so that two pages of the same hour agree.
  */
-import { FRAME } from "../vale-frame";
 import { css, mix, type Ctx, type RGB } from "./brush";
 
 /** The late sun, from the west. */
@@ -11,23 +10,6 @@ export const LATE_WASH: readonly [RGB, RGB] = [
   [255, 208, 156],
   [214, 146, 124],
 ];
-
-export const NIGHT_WASH: readonly [RGB, RGB] = [
-  [96, 122, 188],
-  [60, 78, 138],
-];
-
-/** Lays a colour over the whole frame, multiplied, from its top to its foot. */
-export function washOver(c: Ctx, [top, foot]: readonly [RGB, RGB]) {
-  c.save();
-  c.globalCompositeOperation = "multiply";
-  const g = c.createLinearGradient(0, 0, 0, FRAME.h);
-  g.addColorStop(0, css(top));
-  g.addColorStop(1, css(foot));
-  c.fillStyle = g;
-  c.fillRect(0, 0, FRAME.w, FRAME.h);
-  c.restore();
-}
 
 /**
  * The same over a thing's own picture, `at` of the way down the frame:

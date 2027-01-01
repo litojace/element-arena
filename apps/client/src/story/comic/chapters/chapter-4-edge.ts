@@ -100,7 +100,6 @@ export const CHAPTER_4_EDGE: Comic = {
           backdrop: "heights-edge",
           width: 1,
           ms: 5400,
-          cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: { x: 10, y: 12, zoom: 1.25 },
             to: OVER_THE_EDGE,
@@ -140,7 +139,6 @@ export const CHAPTER_4_EDGE: Comic = {
           backdrop: "heights-edge",
           width: 1,
           ms: 7200,
-          cues: [{ at: 100, cue: "breeze" }],
           camera: {
             from: OVER_THE_EDGE,
             to: { x: 6, y: 7, zoom: 1.35 },
@@ -212,10 +210,6 @@ export const CHAPTER_4_BACK_AGAIN: Comic = {
           backdrop: "heights-edge",
           width: 1,
           ms: 4200,
-          cues: [
-            { at: 100, cue: "breeze" },
-            { at: 700, cue: "chime", volume: 0.4 },
-          ],
           camera: {
             from: { x: 14, y: 2, zoom: 1.4 },
             to: { x: 16, y: 3, zoom: 1.5 },

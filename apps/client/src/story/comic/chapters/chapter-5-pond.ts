@@ -53,7 +53,6 @@ const friend: ComicPanel = {
   ...pond,
   ms: 4600,
   props: [...WATER, ring(25, 30, 300), ring(75, 24, 900)],
-  cues: [{ at: 1000, cue: "frog", volume: 0.6 }],
   bubbles: [
     {
       who: "sunbara",
@@ -102,7 +101,6 @@ const lonely: ComicPanel = {
     YOU,
     SUNBARA,
   ],
-  cues: [{ at: 4600, cue: "sigh" }],
   bubbles: [
     {
       who: "lumoth",
@@ -159,11 +157,7 @@ const thePlan: ComicPanel = {
     },
     { ...YOU, facing: "left", spot: { x: 88, bottom: 13.2, height: 42 } },
   ],
-  cues: [
-    { at: 200, cue: "trickle", volume: 0.7 },
-    { at: 1300, cue: "drip" },
-    { at: 3000, cue: "drip", volume: 0.6 },
-  ],
+  cues: [{ at: 200, cue: "trickle" }],
   bubbles: [
     {
       who: "sunbara",
@@ -294,7 +288,7 @@ const oohAMirror: ComicPanel = {
         }
       : a,
   ),
-  cues: [{ at: 500, cue: "glassTink", volume: 0.7 }],
+  cues: [{ at: 500, cue: "glassTink" }],
   bubbles: [
     {
       who: "lumoth",

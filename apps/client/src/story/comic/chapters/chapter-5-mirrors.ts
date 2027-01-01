@@ -137,7 +137,6 @@ const beingKind: ComicPanel = {
     { ...WALTZ, spot: { x: 69, bottom: 10, height: 26 } },
     { ...YOU, tag: false, spot: { x: 84, bottom: 10, height: 37 } },
   ],
-  cues: [{ at: 6600, cue: "sigh", volume: 0.7 }],
   bubbles: [
     {
       who: "madameSunny",
@@ -229,7 +228,6 @@ const streetIsFull: ComicPanel = {
       spot: { x: 35, bottom: 14, height: 35 },
     },
   ],
-  cues: [{ at: 1400, cue: "crowdGasp", volume: 0.5 }],
   bubbles: [
     {
       who: "sunbara",

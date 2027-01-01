@@ -1,6 +1,6 @@
 /**
  * What is heard behind a scene all the while: a few long recordings that
- * loop without a seam (wind, the sea, night insects), each at its own level
+ * loop without a seam (wind, the sea, rain), each at its own level
  * and through its own filters. Only a story comic has them (owner, 27 Dec:
  * a page sounds like its place; story/comic/soundscapes/ says which): a
  * court never does (CLAUDE.md, "Courts have no background ambience").

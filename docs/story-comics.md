@@ -120,7 +120,8 @@ author and licence in the credits. Use a cue another chapter already has
 before adding one: `NOTE_CUES` (the hidden "mm~" and a Keeper's clean note,
 which every chapter plays), `VALE_CUES` (hum, sour note, breeze, snore,
 burst, dirt) and `CHAPTER_1_CUES` (rumble, whistle, crystals, snort, stone
-settling, pebbles, bonk, water, a bubble).
+settling, pebbles, bonk, water, a bubble), `QUAKE_CUES` (the ground shaking,
+in three sizes).
 
 Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
 tools are in `sound_cut.py`), then measure the set and copy the gains it
@@ -169,6 +170,7 @@ All of these are optional:
 | Field      | What it does                                                                                                                                                                                                                                       |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `voice`    | `shout` (a burst, heavier letters), `whisper` (a broken line), `small` (shy or shaky: a thinner line), `grand` (a Keeper's double line), `speech`. Without it: `grand` for a Keeper, `speech` for anyone else. No voice makes the letters smaller. |
+| `tight`    | Letters a size smaller, where the page is short of room. A bubble gives way; a champion keeps its size (owner, 31 Dec).                                                                                                                            |
 | `offstage` | The speaker is outside the panel, past this edge: the tail leaves by it and the name shows.                                                                                                                                                        |
 | `with`     | Who says it with them, in one breath: a tail toward each, and both names.                                                                                                                                                                          |
 | `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
@@ -648,7 +650,7 @@ COMICS=ch1.planA LANGS=en,vi STRIP=1 OUT=<folder> npx playwright test \
 ```
 
 writes sheets of frames 0.2 s apart. Without `STRIP` it writes a clip with
-its sounds (not its song), for LEAD. Time is stepped a frame at a time, so a
+its sounds, for LEAD. Time is stepped a frame at a time, so a
 slow machine films what a phone shows. Look at the sheets whole, then crop
 the small marks from the clip at 3 to 4×.
 

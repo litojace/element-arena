@@ -35,7 +35,6 @@ const didntSee: ComicPanel = {
     to: { x: 0, y: -3, zoom: 1.08 },
     ms: 7000,
   },
-  cues: [{ at: 0, cue: "breeze", volume: 0.4 }],
   actors: [{ ...YOU, tag: true }, PRISMELL],
   bubbles: [
     {
@@ -82,7 +81,6 @@ const upThere: ComicPanel = {
     at: 500,
     ms: 2900,
   },
-  cues: [{ at: 4100, cue: "glassChime", volume: 0.25, semitones: 7 }],
   props: [highLight({ kind: "falter", at: 4100, low: 0.25 })],
   actors: [
     {
@@ -266,10 +264,7 @@ const home: ComicPanel = {
   backdrop: "plaza-night",
   width: 1,
   ms: 5200,
-  cues: [
-    { at: 0, cue: "fountain", volume: 0.6 },
-    { at: 200, cue: "breeze", volume: 0.4 },
-  ],
+  cues: [{ at: 0, cue: "fountain" }],
   camera: {
     from: { x: 1, y: -6, zoom: 1.2 },
     // (The moon comes to rest clear of the caption.)
@@ -322,10 +317,7 @@ const yourFace: ComicPanel = {
   backdrop: "plaza-night",
   width: 1,
   ms: 9400,
-  cues: [
-    { at: 0, cue: "fountain", volume: 0.5, cutAfter: PLIP },
-    { at: PLIP, cue: "blip" },
-  ],
+  cues: [{ at: PLIP, cue: "blip" }],
   camera: {
     from: { x: 0, y: -12, zoom: 1.34 },
     to: { x: 0, y: -2, zoom: 1.06 },
@@ -404,7 +396,6 @@ const listening: ComicPanel = {
     to: { x: 6, y: -4, zoom: 1.13 },
     ms: 9000,
   },
-  cues: [{ at: 0, cue: "breeze", volume: 0.4 }],
   props: fountainByNight({ jets: TUNED, high: LOW }),
   actors: [
     { ...TIDEFIN, spot: { x: 10, bottom: 8, height: 45 } },
@@ -450,7 +441,7 @@ const lookedSad: ComicPanel = {
     to: { x: 4, y: 0, zoom: 1.08 },
     ms: 7000,
   },
-  cues: [{ at: 0, cue: "fountain", volume: 0.25 }],
+  cues: [{ at: 0, cue: "fountain" }],
   props: fountainByNight({ jets: TUNED, high: LOW }),
   actors: [
     {

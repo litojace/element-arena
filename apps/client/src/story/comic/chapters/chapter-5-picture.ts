@@ -81,7 +81,6 @@ const allWhite: ComicPanel = {
       motion: { kind: "wobble", at: 500 },
     },
   ],
-  cues: [{ at: 300, cue: "flutter", volume: 0.6 }],
   bubbles: [
     {
       who: "gilt",
@@ -164,10 +163,7 @@ const doingYou: ComicPanel = {
     { ...HALCYRA, facing: "left" },
     { ...YOU, facing: "right", spot: { x: 70, bottom: 14, height: 40 } },
   ],
-  cues: [
-    { at: 500, cue: "glassRise", volume: 0.7 },
-    { at: 700, cue: "sizzle", volume: 0.6 },
-  ],
+  cues: [{ at: 500, cue: "glassRise" }],
   bubbles: [
     {
       who: "sunbara",
