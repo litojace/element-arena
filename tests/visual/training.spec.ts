@@ -106,6 +106,9 @@ for (const size of PHONES)
     const hand = await fingers(page);
     await walkToTheSpot(page, hand);
 
+    // The line of a fighter still walking in lies on no button either.
+    await expect(page.locator(".tg-ring")).toBeVisible();
+    await expect.poll(() => coveredUp(page)).toBe("");
     for (let step = 1; step < LAST; step++) {
       await untilStop(page, step);
       const control = controlOf(step);
@@ -123,6 +126,9 @@ for (const size of PHONES)
     // The finish, Attack held to the last: lifting that finger presses
     // nothing of what has come up under it.
     await expect.poll(() => stepNow(page)).toBe(LAST);
+    await expect(page.locator(".training-guide.is-on")).toBeVisible();
+    await expect.poll(() => coveredUp(page)).toBe("");
+    await snap(page, info, `training-${size.width}-${size.lang}-${LAST}`);
     const attack = await middle(page, controlOf(1));
     // Nor do the taps of a player who has not seen it end yet.
     await hammerWhenItShows(page, ".rx-foot .is-primary");

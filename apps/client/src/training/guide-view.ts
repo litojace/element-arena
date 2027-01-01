@@ -60,6 +60,8 @@ export class GuideView {
   private readonly root = document.createElement("div");
   private shown?: GuideScene;
   private lit?: Element;
+  /** The buttons the line lies on. */
+  private under: Element[] = [];
   private readonly part: (name: string) => HTMLElement;
 
   constructor(host: HTMLElement) {
@@ -72,6 +74,7 @@ export class GuideView {
   show(scene: GuideScene | undefined) {
     this.shown = scene;
     this.quiet(scene?.dim ? scene.control : undefined);
+    if (!scene) this.clearUnder(undefined);
     this.root.classList.toggle("is-dim", !!scene?.dim);
     this.root.classList.toggle("is-on", !!scene);
     if (!scene) return;
@@ -85,10 +88,6 @@ export class GuideView {
   /** The touch buttons beside the lit one step back, so its line reads. */
   private quiet(lit: Element | null | undefined) {
     const mark = (on: boolean) => {
-      this.lit
-        ?.closest(".touch-buttons")
-        ?.querySelectorAll(".is-under-words")
-        .forEach((button) => button.classList.remove("is-under-words"));
       this.lit?.classList.toggle("is-taught", on);
       this.lit?.closest(".touch-buttons")?.classList.toggle("is-teaching", on);
     };
@@ -196,23 +195,26 @@ export class GuideView {
     words.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     this.clearUnder({ x: at.x, y: at.y, ...box });
   }
-  /** The dimmed buttons the line lies on go out altogether: their own words
-   *  would show between its letters. */
-  private clearUnder(words: Rect) {
+  /** The buttons the line lies on are not drawn: their own words would show
+   *  between its letters. */
+  private clearUnder(words: Rect | undefined) {
+    for (const button of this.under) button.classList.remove("is-under-words");
+    this.under = [];
+    const lit = this.shown?.control;
+    if (!words || !lit) return;
     const near = grown(words, WORDS_CLEAR);
-    this.lit
-      ?.closest(".touch-buttons")
-      ?.querySelectorAll(":scope > button")
-      .forEach((button) => {
-        const r = button.getBoundingClientRect();
-        const under =
-          button !== this.lit &&
-          r.left < near.x + near.w &&
-          near.x < r.right &&
-          r.top < near.y + near.h &&
-          near.y < r.bottom;
-        button.classList.toggle("is-under-words", under);
-      });
+    const buttons = lit.closest(".touch-buttons")?.children ?? [];
+    this.under = Array.from(buttons).filter((button) => {
+      const r = button.getBoundingClientRect();
+      return (
+        button !== lit &&
+        r.left < near.x + near.w &&
+        near.x < r.right &&
+        r.top < near.y + near.h &&
+        near.y < r.bottom
+      );
+    });
+    for (const button of this.under) button.classList.add("is-under-words");
   }
 
   /** Another button was pressed: the lit one hops. */
@@ -234,6 +236,7 @@ export class GuideView {
   }
   remove() {
     this.quiet(undefined);
+    this.clearUnder(undefined);
     this.root.remove();
   }
 }
