@@ -338,6 +338,9 @@ const WORLD: Point = { x: 0, y: 0 };
 
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
+/** In a comic, its own blink waits this long after the eyes were shut for
+ *  another reason: two in a row look like a flutter. */
+const BLINKS_APART = 1500;
 /** When one just come on screen first tilts its head. */
 const firstTilt = (now: number) => now + 4000 + Math.random() * 3000;
 /** A fighter not drawn for this long comes on screen anew. */
@@ -1057,6 +1060,8 @@ export class FighterRig {
       ? this.faceChange.at(wanted, now)
       : { face: wanted, open: 1 };
     this.showFace(dir, face, { eyes, head });
+    if (pose.easesFace && (state === "blink" || open < 1))
+      this.blinkAt = Math.max(this.blinkAt, now + BLINKS_APART);
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
       this.blinkAt = nextBlink(now);

@@ -1,0 +1,172 @@
+// Gestures in the story's comics (story/comic/acting): what an actor's acts
+// make of it at a moment, and how the comics use them.
+import { describe, expect, it, vi } from "vitest";
+import {
+  actingAt,
+  actsAtRest,
+  actsEnd,
+  moodsOf,
+  type Act,
+} from "../../apps/client/src/story/comic/acting/acts";
+import { GESTURES } from "../../apps/client/src/story/comic/acting/gestures";
+import {
+  hasMoreOn,
+  inOwnLook,
+  poseKey,
+  type PoseOrder,
+} from "../../apps/client/src/story/comic/comic-actors";
+import { isGuest } from "../../apps/client/src/story/comic/cast";
+import {
+  facingAt,
+  gazeAt,
+  moodAt,
+} from "../../apps/client/src/story/comic/comic-timing";
+import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+
+vi.mock("phaser", () => ({ default: {} }));
+
+const SEEN = { who: "voltkit", facing: "down", nearFull: false } as const;
+const names = Object.keys(GESTURES) as (keyof typeof GESTURES)[];
+
+describe("an actor's gestures", () => {
+  it("are nothing before the first, and gone after one that ends", () => {
+    const acts: Act[] = [{ does: "worry", at: 1000, until: 3000 }];
+    expect(actingAt(acts, SEEN, 900, false)).toBeUndefined();
+    expect(actingAt(acts, SEEN, 2000, false)!.lead!.came.upper).toBe(1);
+    expect(actingAt(acts, SEEN, 3001, false)).toBeUndefined();
+  });
+  it("show in a still, which is as its panel ends", () => {
+    for (const does of names) {
+      const acting = actingAt([{ does }], SEEN, Infinity, true)!;
+      expect(acting, does).toBeDefined();
+      for (const arm of [acting.lead, acting.other])
+        if (arm) expect(arm.came, does).toEqual({ upper: 1, fore: 1 });
+    }
+  });
+  it("pass into each other without a jump, in every view", () => {
+    for (const facing of ["down", "left"] as const)
+      for (const from of names)
+        for (const to of names) {
+          const acts: Act[] = [
+            { does: from, at: 0 },
+            { does: to, at: 900, until: 2400 },
+          ];
+          const seen = Array.from({ length: 290 }, (_, i) =>
+            actingAt(acts, { ...SEEN, facing }, 300 + 8 * i, false),
+          );
+          for (const key of ["lean", "nod", "tail"] as const) {
+            const way = seen.map((acting) => acting?.[key] ?? 0),
+              steps = way.slice(1).map((at, i) => Math.abs(at - way[i])),
+              all = Math.max(...way) - Math.min(...way);
+            // In 8 ms, never over a tenth of all it moves.
+            expect(
+              Math.max(...steps),
+              `${from} to ${to}, ${key}, ${facing}`,
+            ).toBeLessThanOrEqual(all / 10);
+          }
+        }
+  });
+  it("lead with the forearm behind the upper arm", () => {
+    const arm = actingAt([{ does: "offer", at: 0 }], SEEN, 400, false)!.lead!;
+    expect(arm.came.upper).toBeGreaterThan(arm.came.fore);
+  });
+  it("leave a figure's measured size and its plain picture alone", () => {
+    const order: PoseOrder = {
+      who: "voltkit",
+      skin: null,
+      pose: "idle",
+      at: 0,
+      facing: "down",
+      shell: false,
+    };
+    const acts = { ...order, acts: [{ does: "cheer" }] as Act[] };
+    expect(poseKey(acts)).not.toBe(poseKey(order));
+    expect(hasMoreOn(acts)).toBe(true);
+    expect(poseKey(inOwnLook(acts))).toBe(poseKey(order));
+  });
+  it("end as the panel leaves them: one that is over is not in its still", () => {
+    expect(actsAtRest([{ does: "nod", at: 1, until: 900 }])).toBeUndefined();
+    expect(
+      actsAtRest([
+        { does: "nod", at: 1 },
+        { does: "shy", at: 9 },
+      ]),
+    ).toEqual([{ does: "shy", paw: undefined }]);
+    expect(actsEnd([{ does: "shy", at: 2000 }], "mossloth")).toBeGreaterThan(
+      actsEnd([{ does: "shy", at: 2000 }], "voltkit"),
+    );
+  });
+  it("bring their face, unless the actor has its own by then", () => {
+    const acts: Act[] = [{ does: "worry", at: 1000 }];
+    expect(moodsOf({ acts })).toEqual([{ at: 1000, mood: "worried" }]);
+    expect(moodsOf({ acts, moods: [{ at: 800, mood: "sad" }] })).toEqual([
+      { at: 800, mood: "sad" },
+    ]);
+  });
+});
+
+/** Every actor that acts, and where. */
+const ACTED = COMICS.flatMap((comic) =>
+  comic.pages.flatMap((page) =>
+    page.panels.flatMap((panel) =>
+      (panel.actors ?? [])
+        .filter((a) => a.acts?.length)
+        .map((a) => [`${comic.id} ${page.id} ${a.who}`, a] as const),
+    ),
+  ),
+);
+/** How long a change of face takes (face-change.ts): shut in the middle. */
+const SHUTS = 70,
+  CHANGES = 170;
+const faceAt = (a: ComicActor, ms: number) =>
+  `${moodAt(a, ms) ?? "normal"} ${gazeAt(a, ms) ?? ""}`;
+/** When its eyes shut for another face, ms. */
+const shutsOf = (a: ComicActor) =>
+  [...new Set([...moodsOf(a), ...(a.gazes ?? [])].map(({ at }) => at))]
+    .filter((at) => at > 0 && faceAt(a, at) !== faceAt(a, at - 1))
+    .sort((x, y) => x - y);
+
+describe("the comics' acting", () => {
+  it("is somewhere, told in order, by champions", () => {
+    expect(ACTED.length).toBeGreaterThan(5);
+    for (const [where, a] of ACTED) {
+      expect(isGuest(a.who), where).toBe(false);
+      const starts = a.acts!.map(({ at = -1 }) => at);
+      expect(starts, where).toEqual([...starts].sort((x, y) => x - y));
+    }
+  });
+  it("turns no head with open eyes", () => {
+    for (const [where, a] of ACTED)
+      for (const { at } of a.turns ?? []) {
+        if (facingAt(a, at) === facingAt(a, at - 1)) continue;
+        const behind =
+          moodAt(a, at) === "happy" ||
+          shutsOf(a).some((s) => at - s >= SHUTS && at - s < CHANGES) ||
+          (a.moves ?? []).some((m) => at >= m.at && at <= m.at + m.ms);
+        expect(behind, `${where} turns at ${at}`).toBe(true);
+      }
+  });
+  it("never shuts its eyes twice in a row", () => {
+    for (const [where, a] of ACTED) {
+      const shuts = [
+        ...shutsOf(a),
+        ...(a.beats ?? []).filter((b) => b.pose === "blink").map((b) => b.at),
+      ].sort((x, y) => x - y);
+      for (let i = 1; i < shuts.length; i++)
+        expect(
+          shuts[i] - shuts[i - 1],
+          `${where} at ${shuts[i]}`,
+        ).toBeGreaterThan(600);
+    }
+  });
+  it("waits with a gesture until it has walked there", () => {
+    for (const [where, a] of ACTED)
+      for (const { at = -1, does } of a.acts!)
+        for (const leg of (a.moves ?? []).filter((m) => m.gait))
+          expect(
+            at >= leg.at && at < leg.at + leg.ms,
+            `${where} ${does} at ${at}`,
+          ).toBe(false);
+  });
+});

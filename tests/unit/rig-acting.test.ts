@@ -1,0 +1,100 @@
+// What a comic's figure acts lies over its pose (rig.ts, acting.ts): it never
+// adds up from frame to frame, whatever the frame rate, and its feet stay.
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  armsOf,
+  type Acting,
+  type ActedArm,
+} from "../../apps/client/src/animation/acting";
+import { fakeRig } from "./fake-rig";
+
+vi.mock("phaser", () => ({ default: {} }));
+afterEach(() => vi.restoreAllMocks());
+
+const STILL: Acting = {
+  lean: 0,
+  shoulders: 0,
+  sink: 0,
+  nod: 0,
+  tuck: 0,
+  ears: 0,
+  tail: 0,
+};
+const ARM: ActedArm = { upper: 1, fore: 1, came: { upper: 1, fore: 1 } };
+
+/** Where its parts are after 4 s at so many ms a frame. */
+function posed(acting: Acting | undefined, step: number) {
+  vi.spyOn(Math, "random").mockReturnValue(0.5);
+  const r = fakeRig("tidefin");
+  for (let now = step; now <= 4000; now += step)
+    r.frame(now, { angle: Math.PI, easesFace: true, acting });
+  const at = (part: string) => {
+    const { x, y, rotation } = r.part(new RegExp(`-${part}$`));
+    return { x, y, rotation };
+  };
+  return { head: at("head"), leg: at("legL"), body: at("body") };
+}
+
+describe("what a figure acts", () => {
+  it.each([10, 20, 40])("turns its head just so far at %i ms a frame", (ms) => {
+    const nods = { ...STILL, nod: 0.2 },
+      turned = posed(nods, ms).head.rotation - posed(STILL, ms).head.rotation;
+    // Facing left, a face goes down anticlockwise.
+    expect(turned).toBeCloseTo(-0.2, 2);
+  });
+  it("leans the body and leaves the feet", () => {
+    const leans = posed({ ...STILL, lean: 0.1, sink: 1 }, 20),
+      plain = posed(STILL, 20);
+    expect(leans.body.rotation - plain.body.rotation).toBeCloseTo(-0.1, 2);
+    expect(leans.leg).toEqual(plain.leg);
+  });
+  it("is nothing at all when every part of it is 0", () => {
+    expect(posed(STILL, 20)).toEqual(posed(undefined, 20));
+  });
+});
+
+describe("a paw that holds something", () => {
+  const acting: Acting = { ...STILL, lead: ARM };
+  it("stays as it is, and the other acts for it", () => {
+    expect(armsOf(acting, "down", (a) => a === "armR")).toEqual({
+      armL: ARM,
+      armR: undefined,
+    });
+    expect(armsOf({ ...acting, nearFull: true }, "down", () => false)).toEqual({
+      armL: ARM,
+      armR: undefined,
+    });
+  });
+  it("leaves no arm to act if both hold", () => {
+    const arms = armsOf({ ...acting, other: ARM }, "left", () => true);
+    expect(arms).toEqual({ armL: undefined, armR: undefined });
+  });
+  it("from the side, the far paw reaches, or the near one for it", () => {
+    const reaches: Acting = { ...STILL, reach: ARM };
+    expect(armsOf(reaches, "left", () => false).armL).toBe(ARM);
+    expect(armsOf(reaches, "left", (a) => a === "armL").armR).toBe(ARM);
+  });
+});
+
+describe("a comic figure's own blink", () => {
+  const shutAt = (easesFace: boolean) => {
+    // Its own blink is due 3 s after it is first seen.
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const r = fakeRig("tidefin"),
+      shut: number[] = [];
+    for (let now = 10; now <= 4400; now += 10) {
+      const mood = now < 2800 ? "sad" : "gentle";
+      r.frame(now, { angle: Math.PI, easesFace, mood });
+      if (r.part(/-eyes/).scaleY < 0.1) shut.push(now);
+    }
+    return shut;
+  };
+  it("waits when a change of face has just shut its eyes", () => {
+    const shut = shutAt(true);
+    expect(Math.min(...shut)).toBeLessThan(2900);
+    expect(shut.filter((now) => now > 2950 && now < 4200)).toEqual([]);
+  });
+  it("comes when it is due in a fight", () => {
+    expect(shutAt(false).some((now) => now > 2950 && now < 3200)).toBe(true);
+  });
+});

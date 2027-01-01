@@ -55,16 +55,15 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         },
         actors: [
           {
-            // It turns to watch the bubble go by, and blinks at it.
+            // It turns to watch the bubble go by.
             who: "you",
             pose: "idle",
             facing: "right",
             turns: [{ at: 3400, facing: "left" }],
-            beats: [{ at: 3600, pose: "blink" }],
             tag: true,
             moods: [{ at: 4500, mood: "listening" }],
             acts: [
-              { does: "start", at: 3500 },
+              { does: "start", at: 3330 },
               { does: "listen", at: 4500 },
             ],
             has: ORDER_UNDER_ARM,
@@ -190,7 +189,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { does: "listen", at: 2000 },
             ],
             gazes: [{ at: 500, gaze: "down" }, { at: 1700 }],
-            beats: [{ at: 1900, pose: "blink" }],
             has: ORDER_UNDER_ARM,
             spot: { x: 60, bottom: ROW.dock, height: 38 },
           },
@@ -342,7 +340,6 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { does: "listen", at: 2700 },
               { does: "nod", at: 5300 },
             ],
-            beats: [{ at: TAKEN_AT + 500, pose: "blink" }],
             has: { ...ORDER_UNDER_ARM, until: TAKEN_AT },
             spot: { x: 26, bottom: ROW.dock, height: 38 },
           },
@@ -362,10 +359,9 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             ],
             // It talks to the reader's side, its eyes on you: side on, its
             // free paw would be behind the order.
-            gazes: [{ at: 2300, gaze: "left" }],
-            beats: [{ at: 2240, pose: "blink" }],
+            gazes: [{ at: 2230, gaze: "left" }],
             mood: "happy",
-            moods: [{ at: 2300, mood: "normal" }],
+            moods: [{ at: 2230, mood: "normal" }],
             // A paw for the seal; then the Keeper's name, chin up.
             acts: [
               { does: "explain", at: 2700, until: 4300 },
@@ -441,10 +437,9 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "idle",
             facing: "right",
             turns: [{ at: 3500, facing: "down" }],
-            gazes: [{ at: 3500, gaze: "left" }],
-            beats: [{ at: 3440, pose: "blink" }],
+            gazes: [{ at: 3430, gaze: "left" }],
             mood: "worried",
-            moods: [{ at: 3500, mood: "determined" }],
+            moods: [{ at: 3430, mood: "determined" }],
             // Out there, the idol; then round to you: its own job.
             acts: [
               { does: "worry", at: 500, until: 3300 },
@@ -561,12 +556,16 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
               { at: 1500, facing: "right" },
               { at: 2150, facing: "down" },
             ],
-            moods: [{ at: 2300, mood: "ashamed" }],
+            // The smile stays stuck in place.
+            moods: [
+              { at: 300, mood: "normal" },
+              { at: 2080, mood: "ashamed" },
+            ],
+            gazes: [{ at: 1430, gaze: "right" }, { at: 2080 }],
             acts: [
               { does: "proud", at: 300 },
-              { does: "shy", at: 2350 },
+              { does: "shy", at: 2200 },
             ],
-            beats: [{ at: 2300, pose: "blink" }],
             noShadow: "cut off",
             spot: { x: 27, bottom: -34, height: 92 },
           },
