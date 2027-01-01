@@ -62,7 +62,7 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
   hangs, hangs plumb from a fixing you can see; what stands rests on
   something; a trail lies behind what moves.
 - Light stays drawn, never painted into a picture: glows, fire, lamp
-  beams, holograms, glare on glass (`LIT`, `den-lit`). Painted, they took a
+  beams, holograms, glare on glass. Painted, they took a
   prop's shade and became dark halos and blots (owner, 8 and 9 Dec).
 
 ## 4. Materials and depth
