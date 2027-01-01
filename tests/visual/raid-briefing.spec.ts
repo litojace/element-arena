@@ -60,14 +60,17 @@ for (const size of [
           w.__snap.phase = "briefing";
           w.__push();
         }, boss);
-        // (Open, it stays open while the page changes under it.)
-        await openGuide(page);
+        // Opened once: it stays open while the page changes under it.
+        if (boss === "prismatail") await openGuide(page);
         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
         // The card as first drawn, before its pictures are painted.
         await page
           .locator(BRIEFING)
           .evaluate((el) => ((el as any).__firstDrawn = true));
-        await expect(page.locator(".rc-goal")).toBeVisible();
+        await expect(
+          page.locator(".rc-goal"),
+          `${boss}: the guide is open`,
+        ).toBeVisible();
         // Held for as long as the game itself may hold it: on a slow machine
         // the load was at 95% when the suite's 20 s ran out (30 Dec 2026).
         await expect(page.locator("#raid-instructions"))
