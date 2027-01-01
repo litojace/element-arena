@@ -24,6 +24,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.unlist": "Ẩn khỏi Phòng",
   "lobby.party.who": "Ai được vào",
   "lobby.party.leader": "Trưởng nhóm",
+  "lobby.party.atPlaza": "Đang ở Plaza",
   "lobby.party.member": "Thành viên",
   "lobby.party.reconnecting": "Đang kết nối lại",
   "lobby.party.ready": "Sẵn sàng",

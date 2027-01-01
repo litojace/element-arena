@@ -127,6 +127,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.sign.orbBall": "ORBEBOL",
   "plaza.sign.plazaCup": "COPA PLAZA",
   "plaza.sign.dash": "IMPULSO",
+  "plaza.party.moved": "¡Tu grupo está aquí! Te pasamos a su Plaza.",
   "plaza.aria": "Plaza",
   "plaza.busy": "La Plaza está llenísima. Intenta en un ratito.",
   "plaza.clock.title": "Ver de día o de noche",
