@@ -978,3 +978,7 @@ Beside the approved take, 463 pictures each. Sound not listened to.
 - **Scene 2.** Every picture 16.73–17.37 (steps) and 17.87–18.43 (the hop); 17.4–20.2 every second to fourth. The pale wedge in the leg (16.90–17.20) is gone; the shadow lies under the soles and no longer on the cupboard behind the bench as Cindrake comes out (16.80–17.03).
 
 **Scene 1 (`94d39cc97`): not judged.** `again/scene-01.mp4` is the approved take to the byte, and the clip with sound shows the approved pictures too. Only the stills are new; in those, shot 5's ears and shadows look right.
+
+**Scene 1, the right file (`8b205c63e`): yes for the picture, nothing open.** Sound not listened to. Only 6.27–14.10 differs from the approved take, and the clip with sound shows the new pictures. Beside the approved take: every picture 11.67–11.93 (Voltkit's small jump), 13.03–13.40 (Pyranda's turn) and 13.90–14.40 (the cut from 6 to 7); every third to sixth of the rest of shots 4, 5 and 6; the whole in samples. Pyranda's ears in shot 5 stand evenly on the head and now match shots 6 and 7; nothing jumps at the cut. The shadow lies under Voltkit's soles and reaches to the tail.
+
+With this, the council has said yes to the picture of scenes 1, 2, 3, 5 and 7 to 12 as they now stand; 4 and 6 are locked on the owner's yes.
