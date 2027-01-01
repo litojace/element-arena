@@ -31,6 +31,14 @@ const ALL = {
     hour: "evening",
     beds: [{ bed: "story-bed-leaves", volume: 0.85, below: 1200 }],
   },
+  // The old well runs over, and down the road.
+  "well-runs-over": {
+    hour: "evening",
+    beds: [
+      { bed: "story-bed-lap", volume: 0.6, below: 2200 },
+      { bed: "story-bed-leaves", volume: 0.5, below: 1200 },
+    ],
+  },
   "vale-night": {
     hour: "night",
     beds: [
@@ -77,6 +85,14 @@ const ALL = {
     hour: "evening",
     beds: [{ bed: "story-bed-wind", volume: 1.05, below: 1200 }],
   },
+  // The stands are full, and have been since noon.
+  "coliseum-full-late": {
+    hour: "evening",
+    beds: [
+      { bed: "story-bed-crowd", volume: 0.9 },
+      { bed: "story-bed-wind", volume: 0.5, below: 1200 },
+    ],
+  },
   "coliseum-night": {
     hour: "night",
     beds: [{ bed: "story-bed-wind", volume: 1.03, below: 900 }],
@@ -118,10 +134,6 @@ const ALL = {
       { bed: "story-bed-surf", volume: 0.56, below: 1200 },
     ],
   },
-  "under-water": {
-    hour: "day",
-    beds: [{ bed: "story-bed-surf", volume: 1.2, below: 400 }],
-  },
   // Everybody on the dock, and the tide on time.
   "harbor-evening": {
     hour: "evening",
@@ -146,6 +158,14 @@ const ALL = {
     beds: [
       { bed: "story-bed-leaves", volume: 0.85 },
       { bed: "story-bed-crickets", volume: CRICKETS },
+    ],
+  },
+  // Seen over the lake in front.
+  "gardens-lakeside": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-leaves", volume: 0.6 },
+      { bed: "story-bed-lap", volume: 0.45, below: 2000 },
     ],
   },
   "gardens-landing": {
@@ -227,11 +247,27 @@ const ALL = {
     hour: "night",
     beds: [{ bed: "story-bed-wind", volume: 1.07, below: 600 }],
   },
+  // Its two fountains run: low and soft, for it is a long stay.
+  "atrium-fountains": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-lap", volume: 0.5, below: 1400 },
+      { bed: "story-bed-wind", volume: 0.65, below: 600 },
+    ],
+  },
   "promenade-dusk": {
     hour: "evening",
     beds: [
       { bed: "story-bed-crowd", volume: 0.52, below: 900 },
       { bed: "story-bed-leaves", volume: 0.58 },
+    ],
+  },
+  // Nobody left on it: its fountains are heard again.
+  "promenade-empty": {
+    hour: "evening",
+    beds: [
+      { bed: "story-bed-lap", volume: 0.5, below: 1800 },
+      { bed: "story-bed-leaves", volume: 0.55 },
     ],
   },
   // It got dark.
