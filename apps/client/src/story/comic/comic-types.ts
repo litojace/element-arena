@@ -411,7 +411,8 @@ export interface ComicActor {
   /**
    * It goes about the panel: off its spot to begin with, if `begins` says
    * so, then each leg in turn (it leaps in; it walks off and comes back).
-   * With Reduce motion it stands at its spot throughout.
+   * With Reduce motion, and as a still, it stands at its spot throughout, or
+   * from when it gets there if it begins where nobody sees it.
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
@@ -439,20 +440,28 @@ export interface ComicActor {
   turned?: number;
   /**
    * It fades in, or away, at `at` for `ms`. A still has it if it stays: the
-   * page fades out with its stills, where one who had gone would be back.
+   * page fades out with its stills, where one who had gone would be back. It
+   * comes when it should in every setting, as one who rises or falls in does
+   * (comic-timing.ts fadeInStills).
    */
   comes?: { at: number; ms: number };
+  /**
+   * When it shows where nobody walks (Low graphics, Reduce motion), if not as
+   * its figure `comes`, or gets to its spot from outside the picture: with its
+   * first line, or once what carries it is there. `lowOnly`: what brings it
+   * moves on Low (a boat, the camera) and is at rest with Reduce motion, where
+   * it stands there from the start too (or as it `comes`).
+   */
+  stillComes?: { at: number; ms: number; lowOnly?: true };
   leaves?: {
     at: number;
     ms: number;
-    /** Of a layer: its going is the story, so it plays with Reduce motion
-     *  too (PictureTiming.always). */
-    always?: true;
     /**
-     * A line speaks of it while it is there, so on Low graphics, where the
-     * cast are stills, its still is there too until it leaves. For one that
-     * stands at its spot till then; one that runs off first says when its
-     * still goes, before it would be seen standing where it no longer is.
+     * A line speaks of it while it is there, or another `comes` in its
+     * place, so on Low graphics, where the cast are stills, its still is
+     * there too until it leaves. For one that stands at its spot till then;
+     * one that runs off first says when its still goes, before it would be
+     * seen standing where it no longer is.
      */
     inStills?: true | { at: number; ms: number };
   };
