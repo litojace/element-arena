@@ -141,9 +141,9 @@ const SOLE = new Path2D(
 );
 const GROOVES = { apart: 16, wide: 8 } as const;
 /** What the blast threw up, come down on it again: a thin even veil, and more
- *  and more of it over the last of it, by the cake, where it fades out. In cm,
- *  and how much it hides, 0 to 1. */
-const DUST = { dense: 2, veil: 0.14, fades: 95 } as const;
+ *  and more of it toward its end by the cake, all of it over the place where the
+ *  box first stood. In cm from that end, and how much the veil hides, 0 to 1. */
+const DUST = { dense: 2, veil: 0.14, fades: 130, gone: 50 } as const;
 const paintDust = (hides: (x: number, y: number) => number) =>
   painted(WIDE, DEEP, DUST.dense, (c) =>
     texture(c, 0, 0, WIDE, DEEP, 1, (x, y) => [
@@ -156,7 +156,9 @@ const paintVeil = () =>
 const paintFading = () =>
   paintDust((x, y) => {
     const uneven = 0.3 * (fbm(x / 26, y / 7, 97, 3) - 0.5),
-      goes = clamp(1 - (WIDE - x) / DUST.fades + uneven);
+      goes = clamp(
+        (DUST.fades - (WIDE - x)) / (DUST.fades - DUST.gone) + uneven,
+      );
     return goes * goes * (3 - 2 * goes);
   });
 /** Before the box, in cm: against its foot, running out to the left. */
