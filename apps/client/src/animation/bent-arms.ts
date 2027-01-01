@@ -12,7 +12,7 @@ import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { addCanvasTexture } from "../canvas-texture";
 import { armsOf, type ActedArm, type Acting, type Arm } from "./acting";
-import { bentHeadings, placesOf } from "./arm-bend";
+import { bentHeadings, placesOf, type ArmPose } from "./arm-bend";
 import { armRun, type ArmRun } from "./arm-lines";
 import { ArmStrip, reachOf } from "./arm-strip";
 import { artWidths, wornLayers } from "./assets";
@@ -54,6 +54,9 @@ const OVER_BY = 0.3;
  *  one's would be pulled into a wing. From the front it is the forearm that
  *  does, from the side the upper arm. */
 const OUTWARD = { front: 0.35, side: 0.6 } as const;
+/** A sleeve on a raised arm folds at the elbow by no more than this, radians:
+ *  further, its hem is a spike and its top edge open. */
+const SLEEVE_FOLDS = 0.28;
 /** How far ahead its shoulder goes with the near arm held out side on, rig
  *  units, or its paw would end before its own chest. */
 const SHOULDER_GOES = 5;
@@ -65,6 +68,13 @@ const MIDDLE = [100, 130] as const;
 
 /** Rigs don't share these textures. */
 let made = 0;
+
+/** A raised arm in a sleeve: its paw points as it did, the whole arm is
+ *  lifted more. */
+export const raisedInSleeve = <Pose extends ArmPose>(pose: Pose): Pose => ({
+  ...pose,
+  upper: Math.max(pose.upper, pose.fore - SLEEVE_FOLDS),
+});
 
 /** One canvas in the rig. */
 class PaintedArm {
@@ -136,12 +146,13 @@ class BentArm {
     return !!resting && !resting.strip.whole;
   }
 
-  show(bend: ActedArm, now: ArmsNow) {
+  show(acted: ActedArm, now: ArmsNow) {
     const { arm } = this,
       own = now.posed[arm],
-      drawing = this.drawingFor(bend, now);
+      drawing = this.drawingFor(acted, now);
     if (!drawing) return this.hide(own);
-    const sleeved = wornLayers.has(drawing.key),
+    const sleeved = this.sleeved(now),
+      bend = sleeved && drawing.isRaised ? raisedInSleeve(acted) : acted,
       { strip, scale } = drawing,
       { line, out } = drawing.run,
       long = line.headings.length - line.jointAt,
@@ -221,13 +232,18 @@ class BentArm {
     this.over?.picture.setVisible(false);
   }
 
+  /** In a costume's cloth: only the resting drawing is marked as worn. */
+  private sleeved(now: ArmsNow) {
+    return wornLayers.has(now.resting(this.arm).key);
+  }
+
   private drawingFor(bend: ActedArm, now: ArmsNow) {
     const resting = now.resting(this.arm),
       out =
         now.dir === "down"
           ? bend.fore > OUTWARD.front
           : bend.upper > OUTWARD.side,
-      wants = out && (bend.palm || wornLayers.has(resting.key)),
+      wants = out && (bend.palm || this.sleeved(now)),
       raised =
         wants && bend.came.upper >= RAISED_BY
           ? now.raised(this.arm)

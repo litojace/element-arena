@@ -8,6 +8,7 @@ import {
   STEP,
   type ArmBend,
 } from "../../apps/client/src/animation/arm-bend";
+import { raisedInSleeve } from "../../apps/client/src/animation/bent-arms";
 import { reachOf, slicesOf } from "../../apps/client/src/animation/arm-strip";
 import { armRun, type ArmRun } from "../../apps/client/src/animation/arm-lines";
 import { GESTURES } from "../../apps/client/src/story/comic/acting/gestures";
@@ -91,6 +92,17 @@ describe("an arm that bends", () => {
       expect(
         bentHeadings(line, bentBy({ upper: 60, fore: 90 }, LAP_CAME)),
       ).toEqual(line.headings);
+  });
+  it("in a raised sleeve folds little, its paw where it pointed", () => {
+    for (const { dir, arm } of POSES) {
+      if (dir !== "down") continue;
+      const pose = bentBy(arm, { upper: 1, fore: 1 }),
+        up = raisedInSleeve(pose);
+      expect(up.fore).toBe(pose.fore);
+      expect(up.upper).toBeGreaterThanOrEqual(pose.upper);
+      // (Folded by 0.5 its hem was a spike.)
+      expect(up.fore - up.upper).toBeLessThan(0.3);
+    }
   });
   it("from the side, no elbow folds backwards", () => {
     for (const { name, dir, arm } of POSES)
