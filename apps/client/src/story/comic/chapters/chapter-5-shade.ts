@@ -15,11 +15,11 @@ const HALCYRA: ComicActor = {
   on: "the bench",
   spot: { x: 50, bottom: 25, height: 35 },
 };
-/** From the front its toes are nearer us, so it sits a little farther back. */
+/** From the front its toes are nearer us, and still on the narrow seat. */
 const HALCYRA_FRONT: ComicActor = {
   ...HALCYRA,
   facing: "down",
-  spot: { ...HALCYRA.spot, bottom: 26.8 },
+  spot: { ...HALCYRA.spot, bottom: 25.4 },
 };
 const YOU: ComicActor = {
   who: "you",

@@ -368,21 +368,21 @@ describe("The Quiet Zone of a Thunder Snore", () => {
       startedAt: 10,
     }),
     drawn = (low: boolean) => {
-      const flat: Flat = { circles: [], boxes: [], rings: [] };
+      const flat: Flat = { circles: [], boxes: [], pens: [] };
       pictured(low, { boss, flat, time: 11, warnings: [song] }, (stage) =>
         snoreWarning(stage, song),
       );
       return flat;
     };
   it("is deeper on Low, to its own edge and no further", () => {
-    const { circles, rings } = drawn(true);
+    const { circles, pens } = drawn(true);
     expect(circles.map((c) => c.r)).toEqual([170]);
-    // The rim lies past the edge: all inside it is safe.
-    expect(rings!.map((c) => c.r)).toEqual([174.5]);
+    // A raider standing on the rim looks safe, so it is.
+    expect(pens!.map((p) => p.r + p.width / 2)).toEqual([170]);
   });
   it("is the court's own where the storm's dark sets it off", () => {
-    const { circles, rings } = drawn(false);
-    expect([circles.length, rings!.length]).toEqual([0, 0]);
+    const { circles, pens } = drawn(false);
+    expect([circles.length, pens!.length]).toEqual([0, 0]);
   });
 });
 

@@ -1,6 +1,7 @@
 /**
  * Before the Sun Atrium's doors on the first real evening (chapter 5;
- * painted by scenery/paint/atrium-front.ts).
+ * modeled in scripts/comic-blender, the rainbow painted by
+ * scenery/paint/atrium-front.ts).
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 

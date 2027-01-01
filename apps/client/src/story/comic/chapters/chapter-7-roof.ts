@@ -19,6 +19,8 @@ export const CHAPTER_7_ROOF: Comic = {
           backdrop: "neon-roof",
           width: 1,
           ms: 4200,
+          // (Over the rain.)
+          cues: [{ at: 1000, cue: "tailSlide", volume: 1.5 }],
           camera: {
             from: { x: -3, y: 0, zoom: 1.08 },
             to: { x: 0, y: 0, zoom: 1.08 },

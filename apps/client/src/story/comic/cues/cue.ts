@@ -34,3 +34,6 @@ export interface CueTuning {
   /** It plays this many times, `every` ms apart: the steps of a walk. */
   repeat?: { times: number; every: number };
 }
+/** How long it is heard at most, its fade with it (ms): for ever if nobody stops it. */
+export const stopsAfter = ({ cutAfter, fadeOut }: CueTuning = {}) =>
+  cutAfter === undefined ? Infinity : cutAfter + (fadeOut ?? 0);

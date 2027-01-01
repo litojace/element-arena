@@ -139,9 +139,12 @@ npx playwright test --config scripts/trail-paint/playwright.config.ts
 ```
 
 Run it after changing a trail painter, the layout (`trail-layout.ts`), the
-scenes, a chapter's stages, or a comic painter or den brush they borrow, and
-commit `trail/painted/` in the same change:
-`tests/unit/story-trail-paint.test.ts` fails when the hash is stale.
+scenes, which stages a chapter has, or a comic painter or den brush they
+borrow, and commit `trail/painted/` in the same change:
+`tests/unit/story-trail-paint.test.ts` fails when the hash or the stops are
+stale. A stage's foes, rules and words never need it. The hash is null while
+every trail is modeled in Blender (below): these painters then paint no
+picture, so only the stops can grow stale.
 `TRAILS=trail-c1-ground` paints one while you work. Adding or moving a
 comic after the opening one never needs it (`trail-way.ts`).
 
