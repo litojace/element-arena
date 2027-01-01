@@ -11,12 +11,12 @@ from . import palette as P
 ROOFS = ("gable", "vault", "flat", "spool")
 
 
-def make(wall, roof, lights, door=("#4a6ec0", "#6c8cd8")):
+def make(wall, roof, lights, door=("#4a6ec0", "#6c8cd8"), glass=None):
     col, dark = P.ROOFS[roof]
     tone = P.WALLS[wall]
     return Make(wall=hue(tone, second="#c8b8cc", blocks=(0.10, 0.045, P.JOINT, 0), mottle=0.22, grain=12, bump=0.5, worn=0.3, vary=0.03), trim=hue("#5c5876", second="#8a86a8", worn=0.35, vary=0),
                 roof=hue(col, second=dark, rough=0.45, metal=0.25, mottle=0.20, worn=0.4, vary=0.04), ridge=hue(dark, second=col, rough=0.45, metal=0.3, worn=0.4, vary=0),
-                door=hue(door[0], second=door[1], wood=True, worn=0.2, vary=0), glass=P.lit(P.GLASS_LIT, 0.95) if lights else P.dark_glass(), boards=0, tile=(0.10, 0.34))
+                door=hue(door[0], second=door[1], wood=True, worn=0.2, vary=0), glass=(glass or P.lit(P.GLASS_LIT, 0.95)) if lights else P.dark_glass(), boards=0, tile=(0.10, 0.34))
 
 
 def mast(s, x, y, z, tall, live):
@@ -65,12 +65,13 @@ def flat_top(s, size, m, spool, live):
         mast(s, 0.28, 0.05, z + 0.06, 0.42, live)
 
 
-def town_house(seed, floors, roof, wall, lights, metal="copper", door=("#4a6ec0", "#6c8cd8"), stripe=None):
+def town_house(seed, floors, roof, wall, lights, metal="copper", door=("#4a6ec0", "#6c8cd8"), stripe=None, glass=None):
     """One house a unit wide, its door and windows to the road. `door`: its two
-    tones; `stripe`: the awning's color, or one of the town's two by its seed."""
+    tones; `stripe`: the awning's color, or one of the town's two by its seed;
+    `glass`: its lit windows, when not the town's own."""
     s = Shape("townHouse", seed)
     r = s.rnd
-    m = make(wall, "iron" if roof in ("flat", "spool") else metal, lights, door)
+    m = make(wall, "iron" if roof in ("flat", "spool") else metal, lights, door, glass)
     size = Size(0.94, 0.62, 0.42 + 0.36 * (floors - 1), 0.36 if roof == "gable" else 0.34, vault=roof == "vault")
     if roof in ("gable", "vault"):
         houses.house(s, size, m)

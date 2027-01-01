@@ -33,7 +33,7 @@ def behind(west="#4f86ff", east="#f0a93c", power=0.9):
         bpy.context.scene.collection.objects.link(o)
 
 
-def under(hour, camera, power=0.9):
+def under(hour, camera, power=1.5):
     """A place's light, and what its wet stone shows: the split storm's two
     colors, or once it is over the clear night's own sky."""
     hour.light()

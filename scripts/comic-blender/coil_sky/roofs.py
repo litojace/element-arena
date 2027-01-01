@@ -30,7 +30,7 @@ def town(camera, power, row=534):
         px, py = camera.spot(x, away)
         foot = camera.eye + (camera.horizon - (row + (k % 2) * 14)) * away / camera.focal
         lit = side in power and (k * 7) % 5 != 0             # not everyone is home
-        kit.stand(town_house(h.seed, h.floors, h.roof, h.wall, lit, h.metal, rows.DOORS[side], rows.STRIPES[side]), (px, py, foot), size, index=THING)
+        kit.stand(town_house(h.seed, h.floors, h.roof, h.wall, lit, h.metal, rows.DOORS[side], rows.STRIPES[side], rows.GLASS), (px, py, foot), size, index=THING)
         x += 84 + (k % 3) * 9
         k += 1
     s = Shape("street-dark", 2).use(hue(STREET, second="#42446a", mottle=0.3, grain=0.6, worn=0, vary=0))

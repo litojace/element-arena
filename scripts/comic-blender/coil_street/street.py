@@ -11,7 +11,7 @@ from . import laundry, washing
 from .views import PANEL
 
 END = 44.0                                        # how far the street is laid
-WALLS, ROOFS, FLOORS = ("rust", "slate", "teal", "plum"), ("gable", "vault", "flat", "gable", "vault"), (2, 2, 1, 2)
+WALLS, ROOFS, FLOORS = ("rust", "slate", "teal", "plum"), ("gable", "vault", "flat", "gable", "vault"), (2, 3, 1, 3)
 LEFT = ((1650, 560, 88), (1520, 574, 112), (1352, 594, 146), (1130, 620, 196), (826, 650, 262), (430, 682, 340), (-20, 706, 400))
 RIGHT = ((2090, 560, 88), (2222, 574, 112), (2390, 594, 146), (3310, 694, 360))
 LAMPS = ((1555, 600, 150, "west", 1), (1300, 652, 228, "west", 1), (2140, 600, 150, "east", -1), (2470, 652, 228, "east", -1))

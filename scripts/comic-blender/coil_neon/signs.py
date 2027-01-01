@@ -58,7 +58,7 @@ def sign(unit, wide, top, foot, frame, marks):
             s.tube([(at + p, front - 0.02, z0 + tall / 2 + q) for p, q in path], 0.022, 7)
     kit.stand(s.mesh(), (0, 0, 0), index=LAMP)
     glow((x, y - 1.0, z0 + 0.15), 22 + 18 * w, frame, 0.5)
-    glow((x, y - 6.5, 1.5), 34 + 16 * w, frame, 0.8)         # and what it throws on the wet
+    glow((x, y - 6.5, 1.5), 130 + 60 * w, frame, 0.5)         # and what it throws on the wet
 
 
 def stand():

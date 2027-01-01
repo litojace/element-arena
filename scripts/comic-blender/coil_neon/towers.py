@@ -13,7 +13,7 @@ from .signs import VIOLET
 from .views import PANEL, up
 
 LIGHTS = (P.PINK, P.CYAN, P.GLASS_LIT, VIOLET)
-ROWS = ((62.0, 150, 0.55), (46.0, 105, 0.9))              # how far, how tall over the horizon at most, how bright
+ROWS = ((62.0, 250, 0.55), (46.0, 165, 0.9))              # how far, how tall over the horizon at most, how bright
 WINDOW = (10, 14)
 
 

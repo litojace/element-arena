@@ -8,6 +8,7 @@ from coilworks.town import town_house
 from kinds import THING
 from lantern_yard.lamps import glow
 
+GLASS = P.lit("#ffb066", 0.80)          # lamplight behind a curtain: no lemon yellow in the night's air
 FRONT = 0.31                 # a kit house's front wall, before its middle
 WIDE = 0.94
 DOORS = {"west": ("#4a6ec0", "#6c8cd8"), "east": ("#cf9c36", "#e6bd5c")}
@@ -34,6 +35,6 @@ def stand(h, camera, power, light=True):
     k = h.s * away / camera.focal / WIDE
     x, y = camera.spot(h.unit, away)
     lit = h.side in power
-    kit.stand(town_house(h.seed, h.floors, h.roof, h.wall, lit, h.metal, DOORS[h.side], STRIPES[h.side]), (x, y + FRONT * k, 0), k, index=THING)
+    kit.stand(town_house(h.seed, h.floors, h.roof, h.wall, lit, h.metal, DOORS[h.side], STRIPES[h.side], GLASS), (x, y + FRONT * k, 0), k, index=THING)
     if lit and light:
-        glow((x, y - 0.42 * k, 0.36 * k), 5.5 * k * k, P.BULB, 0.22 * k)
+        glow((x, y - 0.42 * k, 0.36 * k), 5.5 * k * k, "#ffb066", 0.22 * k)

@@ -9,7 +9,7 @@ from kinds import PAVING, WATER
 from kit import Shape, hue
 from paved import courses
 
-SLABS = (("#5e5f74", "#717288"), ("#535468", "#66677c"), ("#696a80", "#7d7e94"), ("#58596e", "#6c6d82"))
+SLABS = (("#6e7088", "#83859e"), ("#62647b", "#777990"), ("#7a7c95", "#9092aa"), ("#686a81", "#7e8098"))
 SETTS = ("#62647c", "#56586e", "#6e7088", "#5c5e74")
 
 
