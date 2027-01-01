@@ -1094,16 +1094,17 @@ const GFX = (() => {
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillStyle = "#ff9bd2";
-        g.font = `400 12px ${canvasDisplay()}`;
-        g.fillText("VOLT BOBA", 0, -87);
+        g.font = `400 10px ${canvasDisplay()}`;
+        g.fillText("VOLT BOBA", 0, -84.5);
         // The board's words in the player's language (i18n/areas/plaza/),
-        // held to the chalk border (it is baked once).
+        // held to the slate (baked once), each line clear of the last even
+        // with Vietnamese marks over it (MIỄN PHÍ) and under it (tốc độ).
         g.fillStyle = "#fffbe6";
-        g.font = `400 17px ${canvasDisplay()}`;
-        g.fillText(t("plaza.boba.free"), 0, -70, 48);
+        g.font = `400 14px ${canvasDisplay()}`;
+        g.fillText(t("plaza.boba.free"), 0, -68, 48);
         g.fillStyle = "#8fe0ff";
         g.font = `700 10px ${canvasBody()}`;
-        g.fillText(t("plaza.boba.speed"), 0, -55.5, 48);
+        g.fillText(t("plaza.boba.speed"), 0, -56.5, 48);
         // A boba cup in chalk: lid, straw, cup, pearls.
         g.strokeStyle = "#fffbe6";
         g.lineWidth = 1.3;
@@ -1115,7 +1116,7 @@ const GFX = (() => {
         g.lineTo(5, -31);
         g.lineTo(7, -45);
         g.moveTo(2, -45);
-        g.lineTo(5, -51);
+        g.lineTo(4.2, -49.5);
         g.stroke();
         g.fillStyle = "rgba(255,251,230,.85)";
         for (const [px, py] of [
