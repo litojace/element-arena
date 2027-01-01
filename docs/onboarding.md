@@ -207,7 +207,8 @@ touch, keys, mouse and controller all work and no second button is drawn.
 
   | Newcomer against | Wins  | A match |
   | ---------------- | ----- | ------- |
-  | Easy             | 23.2% | 43 s    |
+  | Easy, before 2.0 | 23.2% | 43 s    |
+  | Easy, now        | 41.2% | 48 s    |
   | The rookie       | 89.2% | 64 s    |
 
   Real first matches against a bot were won 20 times in 32 (1 Jan 2027), by

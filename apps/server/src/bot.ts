@@ -491,20 +491,22 @@ export const RAID_BOT_PROFILES: Record<BotDifficulty, Profile> = {
  * 76%), and the gaps between the levels stay as wide (docs/smarter-bots.md).
  */
 export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
-  // Easy is still a beginner, a slightly quicker one: it reacts and decides
-  // sooner, rests less and dodges a little more often.
+  // Easy is a beginner that leaves room to act. Of all it does, its pace was
+  // what a newcomer couldn't answer (2.0, scripts/balance/first-match.ts):
+  // easing its aim, skills, dodging or opening hardly helped them, longer
+  // thought and more pauses did (docs/smarter-bots.md, "Easy lets you breathe").
   easy: {
     ...RAID_BOT_PROFILES.easy,
-    reaction: 0.47,
+    reaction: 0.58,
     aimError: 0.26,
     lead: 0.05,
     dodge: 0.18,
-    think: 0.38,
+    think: 0.5,
     skillUse: 0.38,
-    hesitate: 0.22,
+    hesitate: 0.27,
     fooledByClone: 0.78,
     engage: 0.012,
-    rest: 0.36,
+    rest: 0.45,
     kite: 0.3,
     retreat: 0.22,
     markReaction: 0.88,
