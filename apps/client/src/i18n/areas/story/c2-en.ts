@@ -47,6 +47,7 @@ export const storyC2 = {
     "But this week it comes in when it's grumpy. And it's grumpy a lot.",
   "story.ch2.opening.wobbling":
     "And the sea keeps wobbling. It's spilling my tea.",
+  "story.ch2.opening.myTea": "My TEA!",
   "story.ch2.opening.decree": "BY ROYAL ORDER:\nHIGH TIDE. NOW.",
   "story.ch2.opening.sameSeal":
     "That's Crabalot's seal. It sends these down every well.",
@@ -57,7 +58,7 @@ export const storyC2 = {
   "story.ch2.opening.alone": "I'm handling it. Alone.",
   "story.ch2.opening.keepUpWithMe":
     "You want to come? Then you'd have to keep up with me.",
-  "story.ch2.opening.related": "So that's your king?",
+  "story.ch2.opening.related": "Wait. That was your king?",
   "story.ch2.opening.fast": "Fast is my favorite speed.",
   "story.ch2.opening.notRelated": "Not my king.",
   "story.ch2.opening.mightBe": "…Might be my king.",
@@ -181,7 +182,7 @@ export const storyC2 = {
   "story.ch2.night.wentDark":
     "Across the water, Inkwell Gardens went dark. One lantern at a time.",
   "story.ch2.night.longerSlide":
-    "You two go. Somebody has to build Crabalot a longer slide.",
+    "You two take the boat. Somebody has to build Crabalot a longer slide.",
   "story.ch2.night.comeBack": "By royal order: COME BACK! …Please.",
   "story.ch2.night.coming": "…Coming?",
   // Its Keeper stage (T8): the boss bar, the callouts and the allies.

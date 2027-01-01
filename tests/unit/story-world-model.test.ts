@@ -15,6 +15,7 @@ import {
   restingStop,
   startsStory,
   stopId,
+  toldLate,
   trailStops,
   viewAfterComic,
 } from "../../apps/client/src/story/world/world-model";
@@ -245,6 +246,47 @@ describe("Continue", () => {
         claims: [],
       }),
     ).toBeNull();
+  });
+});
+
+describe("a comic told once its chapter is over", () => {
+  // Each side stage's comics tell of Echoes, a lamp or a festival the
+  // chapter's end has already put right: they say they go back.
+  const lateIn = (wonOf: (main: string[]) => string[]) =>
+    STORY_CHAPTERS.flatMap((c) => {
+      const main = c.stages.filter((s) => s.trail === "main").map((s) => s.id);
+      const state = buildStoryState(
+        {
+          stages: STORY_CHAPTERS.filter((o) => o.order < c.order)
+            .flatMap((o) => o.stages.map((s) => s.id))
+            .concat(wonOf(main))
+            .map((id) => won(id)),
+          claims: [],
+        },
+        STORY_CHAPTERS.map((o) => ({ chapter: o.id, released: true })),
+        STORY_CONTENT,
+        STORY_CHAPTERS,
+      ).chapters.find((s) => s.id === c.id)!;
+      const stops = trailStops(c, state, NONE_READ);
+      return COMICS.map((k) => k.id).filter((id) => toldLate(id, stops));
+    });
+  it("is every side stage's, from the chapter's last main stage on", () => {
+    const sides = new Set(
+      STORY_CHAPTERS.flatMap((c) => c.stages)
+        .filter((s) => s.trail === "side")
+        .map((s) => s.id),
+    );
+    const ofSides = COMICS.filter((c) =>
+      sides.has("before" in c.place ? c.place.before : c.place.after),
+    ).map((c) => c.id);
+    expect(ofSides).toContain("ch3.wick");
+    expect(lateIn((main) => main).sort()).toEqual(ofSides.sort());
+  });
+  it("is none while the last main stage is still to win", () => {
+    expect(lateIn((main) => main.slice(0, -1))).toEqual([]);
+  });
+  it("is none for a comic that isn't on this trail", () => {
+    expect(toldLate("nowhere", [])).toBe(false);
   });
 });
 

@@ -46,6 +46,8 @@ export interface SoundCall {
   pitch?: number;
   /** Fall silent this long after it starts (s): somebody stopped it. */
   cut?: number;
+  /** From `cut` it dies away over this long (s): at once unless given. */
+  cutFade?: number;
 }
 /** Where you are and which casts already sounded on the key press. */
 export interface SoundView {

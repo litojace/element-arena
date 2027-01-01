@@ -80,7 +80,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.workshop.yours":
     "Cái bóng đó của bạn hả? Bạn bỏ\u00a0quên nó ở đây nè.",
   "story.ch3.workshop.wantsATussle":
-    "Nó muốn giao\u00a0lưu một trận. Đương nhiên rồi. Nó là bạn mà.",
+    "Nó kéo thêm đồng đội tới giao lưu. Đương nhiên rồi. Nó là bạn mà.",
   "story.ch3.workshop.backOn":
     "Rồi, gắn lại rồi. …Hơi lệch một chút. Hợp với bạn đó.",
   "story.ch3.roof.properly":
@@ -127,7 +127,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.opening.nobody": "—để không ai—",
   "story.ch3.opening.sees": "—thấy.",
   "story.ch3.opening.boo": "HÙ!",
-  "story.ch3.opening.terrifying": "Sợ muốn xỉu.",
+  "story.ch3.opening.terrifying": "Sợ hết hồn.",
   "story.ch3.opening.aww": "Dễ thương ghê.",
   "story.ch3.opening.notAww":
     "“Dễ thương” gì chứ! Ta là thứ nấp trong bóng tối!",

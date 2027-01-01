@@ -11,12 +11,12 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.new": "mới",
   "storystickers.secret": "Bí mật",
   "storystickers.secret.text":
-    "Phá đảo cốt truyện là nó tự lộ diện. Không được nhìn trộm",
+    "Đi hết cốt truyện là nó tự hiện ra. Không được nhìn trộm",
   "storystickers.face.c1-hmph": "Cragmuff: Hừ",
   "storystickers.face.c1-nap": "Terradon: Tới giờ ngủ",
-  "storystickers.face.c1-hello": "Wombolder: Hế lô!",
+  "storystickers.face.c1-hello": "Wombolder: Chào!",
   "storystickers.face.c1-dizzy": "Wombolder: Chóng mặt quá",
-  "storystickers.face.c2-awkward": "Tidefin: Ủa, ngại ghê",
+  "storystickers.face.c2-awkward": "Tidefin: Ơ, ngại ghê",
   "storystickers.face.c2-royal": "Crabalot: Đương nhiên rồi",
   "storystickers.face.c2-oops": "Glacelle: Lỡ rồi",
   "storystickers.face.c2-stay": "Crabalot: Đừng đi mà",
@@ -30,7 +30,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-help": "Astrabun: Cứu",
   "storystickers.face.c5-shiny": "Lumoth: Ồ, lấp lánh quá!",
   "storystickers.face.c5-not-worried": "Sunbara: Có gì đâu mà lo",
-  "storystickers.face.c5-iconic": "Halcyra: Đỉnh ghê",
+  "storystickers.face.c5-iconic": "Halcyra: Huyền thoại",
   "storystickers.face.c5-no-photos": "Prismell: Cưng à. Cấm chụp hình",
   "storystickers.face.c6-hah": "Lumiwick: HA!",
   "storystickers.face.c6-sorry": "Pyranda: Xin lỗi! Xin lỗi!",
@@ -43,7 +43,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.finale-note": "Fawnfare: ĐÔ!",
   "storystickers.face.finale-hug": "Cragmuff và Fawnfare: Ôm cái nào",
   "storystickers.face.finale-hic": "Fawnfare: Hức",
-  "storystickers.face.finale-bump": "Fawnfare: Nhào vô",
+  "storystickers.face.finale-bump": "Fawnfare: Tới luôn!",
   "storystickers.pack.stickers-c1": "Sticker Len Đá",
   "storystickers.pack.stickers-c1.text":
     "Bốn gương mặt từ truyện chương 1, dùng khi chat, trong trận và ở Plaza. Tiếng hừ tặng kèm",
@@ -52,21 +52,21 @@ const lines: Lines<typeof storystickers> = {
     "Bốn gương mặt từ truyện chương 2, dùng khi chat, trong trận và ở Plaza. Theo lệnh hoàng gia, đa phần là vậy",
   "storystickers.pack.stickers-c3": "Sticker Sân Đèn Lồng",
   "storystickers.pack.stickers-c3.text":
-    "Bốn gương mặt từ truyện chương 3, dùng khi chat, trong trận và ở Plaza. Có một đứa không hề dễ thương. Nó nói vậy",
+    "Bốn gương mặt từ truyện chương 3, dùng khi chat, trong trận và ở Plaza. Trong đó có một bạn không hề dễ thương. Bạn ấy tự nói vậy",
   "storystickers.pack.stickers-c4": "Sticker Mơ Màng",
   "storystickers.pack.stickers-c4.text":
-    "Bốn gương mặt từ truyện chương 4, dùng khi chat, trong trận và ở Plaza. Có kèm đồ ăn vặt, ngủ thì tuỳ",
+    "Bốn gương mặt từ truyện chương 4, dùng khi chat, trong trận và ở Plaza. Có kèm đồ ăn vặt, còn ngủ thì tùy bạn",
   "storystickers.pack.stickers-c5": "Sticker Đại Lộ Lăng Kính",
   "storystickers.pack.stickers-c5.text":
-    "Bốn gương mặt từ truyện chương 5, dùng khi chat, trong trận và ở Plaza. Cấm chụp hình nha cưng, còn sticker thì cứ gửi",
+    "Bốn gương mặt từ truyện chương 5, dùng khi chat, trong trận và ở Plaza. Không chụp hình nha cưng. Sticker thì được",
   "storystickers.pack.stickers-c6": "Sticker Núi Sáp Nến",
   "storystickers.pack.stickers-c6.text":
-    "Bốn gương mặt từ truyện chương 6, dùng khi chat, trong trận và ở Plaza. Có một đứa đang xin lỗi. Xin lỗi tận hai lần",
+    "Bốn gương mặt từ truyện chương 6, dùng khi chat, trong trận và ở Plaza. Có một bạn đang xin lỗi. Xin lỗi tới hai lần",
   "storystickers.pack.stickers-c7": "Sticker Xưởng Cuộn Dây",
   "storystickers.pack.stickers-c7.text":
-    "Bốn gương mặt từ truyện chương 7, dùng khi chat, trong trận và ở Plaza. Lạc mất vớ hả? Kiếm ở đây trước đi",
+    "Bốn gương mặt từ truyện chương 7, dùng khi chat, trong trận và ở Plaza. Lạc mất một chiếc vớ hả? Tìm ở đây trước đi",
   "storystickers.pack.stickers-finale": "Sticker Nốt Cao",
   "storystickers.pack.stickers-finale.text":
-    "Bốn gương mặt từ truyện Đoạn Kết, dùng khi chat, trong trận và ở Plaza. Biết là ai rồi đó. Cấm spoil",
+    "Bốn gương mặt từ truyện Đoạn Kết, dùng khi chat, trong trận và ở Plaza. Bạn biết là ai rồi đó. Đừng kể trước cho ai nha",
 };
 export default lines;

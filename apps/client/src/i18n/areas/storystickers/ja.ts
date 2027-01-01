@@ -17,7 +17,7 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c1-hello": "Wombolder：やっほー！",
   "storystickers.face.c1-dizzy": "Wombolder：目がまわる",
   "storystickers.face.c2-awkward": "Tidefin：うわ、気まずい",
-  "storystickers.face.c2-royal": "Crabalot：まあ当然だね",
+  "storystickers.face.c2-royal": "Crabalot：当然である",
   "storystickers.face.c2-oops": "Glacelle：あちゃー",
   "storystickers.face.c2-stay": "Crabalot：行かないで",
   "storystickers.face.c3-boo": "Duskveil：ばあ",
