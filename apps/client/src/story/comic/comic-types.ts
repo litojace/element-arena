@@ -403,6 +403,12 @@ export interface ComicActor {
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
   /**
+   * It sways on its feet to a song: `by` degrees to each side, `every` ms from
+   * one side to the other, from `at` on, its feet where they are. With Reduce
+   * motion, and in a still, it stands.
+   */
+  sways?: { at: number; every: number; by: number };
+  /**
    * It walks away from us down a road, from its spot to `to` on the same
    * ground, at one pace: smaller with every step, as its place's perspective
    * has it (`eye`: its floor's eye line). With Reduce motion, and in a still,

@@ -515,6 +515,14 @@ const goesOn = (leg?: ActorLeg, next?: ActorLeg) =>
 /** How far an actor leans at `ms`, in degrees. */
 export const leanAt = ({ lean = 0, leans }: ComicActor, ms: number) =>
   leans ? lean * eased(leans, ms) : lean;
+/** How far it sways at `ms`, in degrees (ComicActor.sways): it begins gently. */
+export function swayAt({ sways }: ComicActor, ms: number) {
+  if (!sways || ms <= sways.at) return 0;
+  const since = ms - sways.at;
+  const begun = Math.min(1, since / (2 * sways.every));
+  return sways.by * begun * Math.sin((Math.PI * since) / sways.every);
+}
+
 /**
  * How far down a road an actor has gone by `ms` (ComicActor.goesFar): its
  * size there, 1 where it set off, and its feet, in percent of the panel. Its
@@ -627,6 +635,7 @@ export function actorFrame(
     if (enters && ms < enters) frame.alpha = 0;
     return frame;
   }
+  frame.lean += swayAt(a, ms);
   if (a.walkIn) {
     const { from, at = 0, how = "walk" } = a.walkIn;
     const k = (ms - at) / a.walkIn.ms;

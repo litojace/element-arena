@@ -465,6 +465,31 @@
       "shallows-far-wreck"
     ]
   },
+  "shallows_song": {
+    "inputs": "0911b7bb6aaed4db74e5aff4af123f2eb36c5334cba21edbd57917a2942786aa",
+    "scripts": [
+      "scripts/comic-blender/shallows_sky/bay.py",
+      "scripts/comic-blender/shallows_sky/views.py",
+      "scripts/comic-blender/shallows_song/__init__.py",
+      "scripts/comic-blender/shallows_song/air.py",
+      "scripts/comic-blender/shallows_song/curl.py",
+      "scripts/comic-blender/shallows_song/far.py",
+      "scripts/comic-blender/shallows_song/mid.py",
+      "scripts/comic-blender/shallows_song/pictures.py",
+      "scripts/comic-blender/shallows_song/spent.py",
+      "scripts/comic-blender/shallows_song/swell.py",
+      "scripts/comic-blender/shallows_song/views.py",
+      "scripts/comic-blender/shallows_song/wave.py",
+      "scripts/comic-blender/shallows_wreck/things.py"
+    ],
+    "pictures": [
+      "song-beach",
+      "song-beach-far",
+      "song-wave-curl",
+      "song-wave-spent",
+      "song-wave-swell"
+    ]
+  },
   "shallows_tide": {
     "inputs": "99a3d3ee267dfd94fc22434a326a78e6fd28ec76472bed98576d2d87acc9f382",
     "scripts": [
@@ -497,6 +522,24 @@
     ],
     "pictures": [
       "shallows-wreck"
+    ]
+  },
+  "soup_hearth": {
+    "inputs": "b1ecab67736d159d097c4e6f81f351c3542846c9355bb5968f48b45533260f67",
+    "scripts": [
+      "scripts/comic-blender/soup_hearth/__init__.py",
+      "scripts/comic-blender/soup_hearth/air.py",
+      "scripts/comic-blender/soup_hearth/fire.py",
+      "scripts/comic-blender/soup_hearth/hearth.py",
+      "scripts/comic-blender/soup_hearth/mid.py",
+      "scripts/comic-blender/soup_hearth/pictures.py",
+      "scripts/comic-blender/soup_hearth/room.py",
+      "scripts/comic-blender/soup_hearth/views.py",
+      "scripts/comic-blender/trails_end/air.py"
+    ],
+    "pictures": [
+      "soup-hearth",
+      "soup-hearth-fire"
     ]
   },
   "spire_view": {

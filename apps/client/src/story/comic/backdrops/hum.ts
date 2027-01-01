@@ -11,6 +11,7 @@ import {
   lightPicture,
 } from "../scenery/hum-lights";
 import { CARDS_BOX } from "../scenery/seven-cards";
+import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop, ScenePiece } from "./backdrop";
 
 /** When the newest light catches, and how long it takes. */
@@ -41,13 +42,25 @@ export const LIGHTS_CATCH = { first: 550, every: 480, over: 420 };
 /** They hang closer than in "Previously", so all seven are in the picture on
  *  every phone: one shrink of the whole string about its middle light, so
  *  the thread still meets from light to light. */
-const CLOSE = 0.6;
-function closeBox(i: number) {
-  const { x, y, w, h } = lightBox(i);
+const CLOSE = 0.72;
+/** And higher up: under each there is room for its Keeper's shape. */
+const RAISED = 110;
+const closer = ({ x, y }: { x: number; y: number }) => {
   const middle = lightAt((KEEPER_LIGHTS - 1) / 2);
   return {
     x: middle.x + (x - middle.x) * CLOSE,
-    y: middle.y + (y - middle.y) * CLOSE,
+    y: middle.y + (y - middle.y) * CLOSE - RAISED,
+  };
+};
+/** Where a Keeper stands under its light, in percent of the frame. */
+export function underLight(i: number) {
+  const { x, y } = closer(lightAt(i));
+  return { x: (100 * x) / FRAME.w, bottom: 100 - (100 * (y + 210)) / FRAME.h };
+}
+function closeBox(i: number) {
+  const { w, h } = lightBox(i);
+  return {
+    ...closer(lightBox(i)),
     w: w * CLOSE,
     h: h * CLOSE,
   };

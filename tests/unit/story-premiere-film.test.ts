@@ -132,7 +132,7 @@ describe("the song", () => {
 
   it("makes everybody look up at the wrong note, to where it came from", () => {
     const { actors } = at("wrong");
-    expect(actors).toHaveLength(4);
+    expect(actors).toHaveLength(3);
     for (const actor of actors) {
       expect(moodAt(actor, WRONG.at), actor.who).not.toBe("surprised");
       expect(moodAt(actor, WRONG.at + 400), actor.who).toBe("surprised");
