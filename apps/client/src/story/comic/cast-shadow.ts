@@ -13,7 +13,7 @@ import { el } from "./panel-nodes";
 const LOOK = {
   /** How tall its picture is, px: its shape can be read. */
   tall: 320,
-  /** How far it reaches toward the viewer. */
+  /** How far it reaches toward the viewer, at most. */
   length: 0.72,
   /** How far behind the feet's line it starts: under a round foot. */
   under: 0.05,
@@ -29,6 +29,9 @@ const LOOK = {
 const ROOM = 0.12;
 /** The farthest to the side it ever falls, in the figure's heights. */
 const FARTHEST = 1.05;
+/** It ends this far over its panel's foot, percent of the panel: its head is
+ *  seen whole. */
+const OVER_FOOT = 1.5;
 /** It is this many of its shape, fanned out from the feet. */
 const COPIES = 9;
 
@@ -81,13 +84,16 @@ export function castShadow(
   const middle =
     ROOM * LOOK.tall +
     ((figure.left + figure.right) / 2 - picture.left) * perUnit;
+  const foot = spot.bottom + LOOK.under * spot.height,
+    high = (spot.height * tall) / (figure.bottom - figure.top);
+  const length = Math.min(LOOK.length, Math.max(0, foot - OVER_FOOT) / high);
   const node = el("canvas", "sc-cast", {
     left: `${spot.x}%`,
-    bottom: `${spot.bottom + LOOK.under * spot.height}%`,
-    height: `${(spot.height * tall) / (figure.bottom - figure.top)}%`,
+    bottom: `${foot}%`,
+    height: `${high}%`,
     translate: `${(-100 * middle) / width}% 0`,
     "--lean": shadowLean(spot.x, lamp).toFixed(3),
-    "--length": String(LOOK.length),
+    "--length": length.toFixed(3),
   });
   node.height = LOOK.tall;
   node.width = width;

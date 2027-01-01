@@ -14,10 +14,10 @@ const SIZES = [
 /** Room between the shadow and the panel's edge, CSS px. */
 const CLEAR_OF = 4;
 
-/** How far each clear shadow's shape is inside its panel, CSS px (under 0: cut). */
+/** How far each thrown shadow's shape is inside its panel, CSS px (under 0: cut). */
 function roomLeft() {
   const shadows = document.querySelectorAll<HTMLCanvasElement>(
-    ".story-comic .sc-page.is-current .sc-cast[data-clear]",
+    ".story-comic .sc-page.is-current .sc-cast",
   );
   return [...shadows].map((shadow) => {
     const { width, height } = shadow;

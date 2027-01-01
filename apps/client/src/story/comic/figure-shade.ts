@@ -188,9 +188,13 @@ export function shadeOf(
   const rim = stand.up
     ? Math.min((half / tall) * SOFT_EDGE_UP, (stand.onWide ?? Infinity) / 2)
     : Math.max(NARROWEST, (half / tall) * SOFT_EDGE);
-  // (None hangs over a bench's edge, and none reaches out under who flies.)
-  const reach = (out: number) =>
-    stand.up || floats > 0 ? 0 : Math.max(0, out / tall + PAST_TAIL - rim);
+  /** So much farther than `rim`, for what lies `out` from its middle. */
+  const reach = (out: number) => {
+    // (None hangs over a bench's edge, and none reaches out under who flies.)
+    if (stand.up || floats > 0) return 0;
+    const past = Math.max(0, out - half) / tall;
+    return Math.max(0, half / tall + past + Math.min(past, PAST_TAIL) - rim);
+  };
   return {
     shape: {
       half: rim,

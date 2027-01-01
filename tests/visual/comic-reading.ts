@@ -570,8 +570,12 @@ export function shadowProblems(page: Page) {
       const spans = !!shade.dataset.on && !shade.dataset.onWide;
       if (spans && isPast)
         out.push(`panel ${i}: your feet ${past.toFixed(1)} px past its shadow`);
+      // (Its darkest spot: it reaches farther on a tail's side.)
+      const darkest =
+        s.x +
+        (s.width * parseFloat(shade.style.getPropertyValue("--feet"))) / 100;
       const [dx] = body.feet
-        .map((feet) => s.x + s.width / 2 - feet)
+        .map((feet) => darkest - feet)
         .sort((a, b) => Math.abs(a) - Math.abs(b));
       // (Up on a thing it ends at the feet's line: figure-shade.ts.)
       const middle = shade.dataset.on ? s.bottom : s.y + s.height / 2;
