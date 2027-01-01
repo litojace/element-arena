@@ -2,6 +2,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
+import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import {
   canvasSize,
   cornerOf,
@@ -13,7 +15,7 @@ import {
 } from "../../apps/client/src/story/comic/water/water-clip";
 
 // Water that moves in a comic (docs/story-scenery.md, "Water that moves"):
-// drawings on a sheet, made by scripts/comic-blender/shallows_water.
+// drawings on a sheet, made by scripts/comic-blender (shallows_water, song_wash).
 
 const FOLDER = join(
   import.meta.dirname,
@@ -35,15 +37,19 @@ function sizeOf(sheet: string) {
 /** What a sheet may take in a phone's memory, decoded, MB. */
 const HEAVIEST_MB = { full: 21, low: 8 };
 
-const WET = COMICS.flatMap(({ id, pages }) =>
-  pages.flatMap((page) =>
-    page.panels.flatMap((panel) =>
-      panel.water
-        ? [{ name: `${id}/${page.id}`, panel, water: panel.water }]
-        : [],
+const wetPanels = (comics: readonly Comic[]) =>
+  comics.flatMap(({ id, pages }) =>
+    pages.flatMap((page) =>
+      page.panels.flatMap((panel) =>
+        panel.water
+          ? [{ name: `${id}/${page.id}`, panel, water: panel.water }]
+          : [],
+      ),
     ),
-  ),
-);
+  );
+/** The comics' water breaks over somebody; the premiere's runs up to them. */
+const WET = wetPanels(COMICS);
+const EVERY_WET = [...WET, ...wetPanels([PREMIERE_FILM])];
 
 describe.each(SHEETS)("the sheet %s", (sheet) => {
   const map = mapOf(sheet);
@@ -87,13 +93,15 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
 
   it("shows one clip at every moment, behind the cast till it lands", () => {
     const { from, to } = spanOf(map);
+    // (Water that lands on nobody never comes before them.)
+    const comesOver = map.clips.some(({ front }) => front);
     expect(from).toBeLessThan(0);
     for (let ms = from; ms <= to + 500; ms += 10) {
       const shown = map.clips.filter((clip) => momentOf(clip, ms));
       expect(
         shown.map(({ front }) => front),
         `${ms} ms`,
-      ).toEqual([ms >= 0]);
+      ).toEqual([comesOver && ms >= 0]);
     }
     for (const clip of map.clips)
       expect(momentOf(clip, from - 1)).toBeUndefined();
@@ -119,7 +127,7 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
 
 describe("the comics' moving water", () => {
   it("has a sheet for each graphics level, and every sheet is shown", () => {
-    const wanted = WET.flatMap(({ water: { of } }) => [of, `${of}-low`]);
+    const wanted = EVERY_WET.flatMap(({ water: { of } }) => [of, `${of}-low`]);
     expect(SHEETS.sort()).toEqual([...new Set(wanted)].sort());
   });
 

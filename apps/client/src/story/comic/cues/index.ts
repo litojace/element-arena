@@ -14,6 +14,7 @@ import { MOMENT_CUES } from "./moments";
 import { NOTE_CUES } from "./notes";
 import { PLAZA_CUES } from "./plaza";
 import { PEAKS_CUES } from "./peaks";
+import { PREMIERE_CUES } from "./premiere";
 import { PROMENADE_CUES } from "./promenade";
 import { SCREEN_CUES } from "./screen";
 import { SHALLOWS_CUES } from "./shallows";
@@ -33,6 +34,7 @@ export const CUE_FILES = [
   QUAKE_CUES,
   STONE_CUES,
   FOLEY_CUES,
+  PREMIERE_CUES,
   PROMENADE_CUES,
   PEAKS_CUES,
   COILWORKS_CUES,
@@ -52,6 +54,7 @@ const ALL = {
   ...QUAKE_CUES,
   ...STONE_CUES,
   ...FOLEY_CUES,
+  ...PREMIERE_CUES,
   ...PROMENADE_CUES,
   ...PEAKS_CUES,
   ...COILWORKS_CUES,

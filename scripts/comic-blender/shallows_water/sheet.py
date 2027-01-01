@@ -72,7 +72,36 @@ def laid(tiles):
     return sheet.reshape(down, across, PITCH, TILE, 4).swapaxes(1, 2).reshape(down * PITCH, WIDE, 4)
 
 
-def main():
+def packed(name, clips, picture_of, place, scale, still, quality):
+    """Every drawing of `clips` on one sheet, and its map, both called `name`.
+    `picture_of(t)`: that moment painted, at the sheet's scale. `place`: where
+    the picture's corner lies from where the water lands, in units."""
+    tiles, mapped = [], []
+    for front, until, glides, melts_from, moments in clips:
+        drawings = []
+        for t in moments:
+            cut, (left, top) = trimmed(picture_of(t))
+            held, runs = tiled(cut)
+            drawings.append(dict(at=t, left=round(left / scale + place[0], 2), top=round(top / scale + place[1], 2),
+                                 w=cut.shape[1], h=cut.shape[0],
+                                 tile=sum(map(len, tiles)), runs=runs))
+            tiles.append(held)
+        mapped.append(dict(front=front, until=until, glides=glides, meltsFrom=melts_from, drawings=drawings))
+    sheet = laid(np.concatenate(tiles))
+    tall = sheet.shape[0]
+    if tall > 4096:
+        raise SystemExit(f"sheet: {name}: {WIDE} x {tall} px is more than a phone's canvas takes; fewer drawings or a smaller --scale")
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, name + ".webp")
+    Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path, quality=quality, method=6, alpha_quality=90)
+    with open(os.path.join(OUT, name + ".json"), "w") as f:
+        json.dump(dict(scale=scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=still, clips=mapped), f, separators=(",", ":"))
+        f.write("\n")
+    notes = sum(len(c["drawings"]) for c in mapped)
+    print(f"{name}: {notes} drawings, {WIDE} x {tall}, {os.path.getsize(path) / 1024:.0f} KB, {WIDE * tall * 4 / 1e6:.1f} MB decoded")
+
+
+def options():
     a = argparse.ArgumentParser()
     a.add_argument("work")
     a.add_argument("--scale", type=float, default=0.56, help="px for each of the picture's units (900 to a panel's height)")
@@ -80,35 +109,21 @@ def main():
     a.add_argument("--quality", type=int, default=74)
     o = a.parse_args()
     with open(os.path.join(o.work, "meta.json")) as f:
-        meta = json.load(f)
+        return o, json.load(f)
+
+
+def main():
+    o, meta = options()
     x0, _, r0, _ = meta["window"]
     hit_unit, hit_row, _ = stage.PANEL.seen(*stage.HIT, 0.0)
-    tiles, clips = [], []
-    for it in CLIPS:
-        drawings = []
-        for t in it.low if o.low else it.at:
-            render = np.load(os.path.join(o.work, name_of(t) + "-light.npy"))
-            picture = small(brush.painted(render, meta["scale"], float(breaker.film(t / 1000))), o.scale / meta["scale"])
-            cut, (left, top) = trimmed(picture)
-            held, runs = tiled(cut)
-            drawings.append(dict(at=t, left=round(left / o.scale + x0 - hit_unit, 2), top=round(top / o.scale + r0 - hit_row, 2),
-                                 w=cut.shape[1], h=cut.shape[0],
-                                 tile=sum(map(len, tiles)), runs=runs))
-            tiles.append(held)
-        clips.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, drawings=drawings))
-    sheet = laid(np.concatenate(tiles))
-    tall = sheet.shape[0]
-    if tall > 4096:
-        raise SystemExit(f"sheet: {WIDE} x {tall} px is more than a phone's canvas takes; fewer drawings or a smaller --scale")
-    os.makedirs(OUT, exist_ok=True)
-    name = "shallows-breaker" + ("-low" if o.low else "")
-    path = os.path.join(OUT, name + ".webp")
-    Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path, quality=o.quality, method=6, alpha_quality=90)
-    with open(os.path.join(OUT, name + ".json"), "w") as f:
-        json.dump(dict(scale=o.scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=STILL, clips=clips), f, separators=(",", ":"))
-        f.write("\n")
-    notes = [d for c in clips for d in c["drawings"]]
-    print(f"{name}: {len(notes)} drawings, {WIDE} x {tall}, {os.path.getsize(path) / 1024:.0f} KB, {WIDE * tall * 4 / 1e6:.1f} MB decoded")
+
+    def picture_of(t):
+        render = np.load(os.path.join(o.work, name_of(t) + "-light.npy"))
+        return small(brush.painted(render, meta["scale"], float(breaker.film(t / 1000))), o.scale / meta["scale"])
+
+    packed("shallows-breaker" + ("-low" if o.low else ""),
+           [(it.front, it.until, it.glides, it.melts_from, it.low if o.low else it.at) for it in CLIPS],
+           picture_of, (x0 - hit_unit, r0 - hit_row), o.scale, STILL, o.quality)
 
 
 if __name__ == "__main__":

@@ -26,8 +26,8 @@ import type { WaterSheet } from "./water-sheets";
 
 /** The animation that is its clock (story-water.css). */
 const CLOCK = "sc-water-clock";
-/** With Reduce motion its one drawing is gone this long after it lands, ms. */
-const STILL_GOES_MS = 700;
+/** With Reduce motion its one drawing is gone this long after its moment, ms. */
+const STILL_GOES_MS = 880;
 
 /** Put `drawing` on its clip's canvas, this much of it. */
 function lay(
@@ -118,7 +118,7 @@ export function waterNodes(
         bottom: `${bottom}%`,
         "--at": `${lands + from}ms`,
         "--ms": `${to - from}ms`,
-        "--still-ms": `${STILL_GOES_MS - from}ms`,
+        "--still-ms": `${sheet.map.still + STILL_GOES_MS - from}ms`,
       });
       node.setAttribute("aria-hidden", "true");
       const { canvas, show } = clipCanvas(clip, sheet);

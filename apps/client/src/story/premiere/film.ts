@@ -8,7 +8,12 @@
  * more: a wrong note is heard, never whose or why.
  */
 import { LIGHTS_CATCH, underLight } from "../comic/backdrops/hum";
-import { WAVES_BREAK } from "../comic/backdrops/premiere-places";
+import { BOBWHITE } from "../comic/cues/premiere";
+import {
+  POT_SINGS,
+  SEA_EDGE,
+  WAVES_BREAK,
+} from "../comic/backdrops/premiere-places";
 import { GRAZING_TALL } from "../comic/cast/sheep-pose";
 import type {
   Comic,
@@ -25,15 +30,16 @@ import { KEEPER_NOTES } from "../comic/cues/notes";
  * from a phone's speaker. Measured, in docs/story-introduction.md.
  */
 const LOUD = {
-  yours: 4,
-  villagers: 2.6,
-  kettle: 1.4,
+  yours: 5,
+  villagers: 3.2,
+  kettle: 1.1,
   note: 1,
   wrong: 2.6,
   sheep: 0.8,
   wave: 0.7,
   steps: 1.4,
-  cloth: 1.3,
+  cloth: 0.8,
+  bird: 2.2,
 } as const;
 
 /** The song everything hums, as far as anybody gets: its notes' semitones. */
@@ -118,7 +124,8 @@ const flock = (up: boolean, actor: Partial<ComicActor> = {}): ComicActor[] => [
     who: "sheep-left",
     pose: "sit",
     facing: "left",
-    spot: { x: 87, bottom: 21.5, height: 22 * (up ? 1 : GRAZING_TALL) },
+    // (Up by the wall, where Skip never covers its feet.)
+    spot: { x: 87, bottom: 24.5, height: 19.1 * (up ? 1 : GRAZING_TALL) },
     ...actor,
   },
 ];
@@ -132,6 +139,8 @@ const MEADOW: ComicPanel = {
   camera: camera(6100, [3, 0, 1.04], [-1, 0, 1.08]),
   cues: [
     ...hummed(900, 430),
+    // (Somebody in the grass answers, before the sheep does.)
+    { at: 2900, cue: "bobwhite", volume: LOUD.bird },
     { at: JOINS_IN.sings, cue: "bleat", volume: LOUD.sheep },
   ],
   actors: [
@@ -178,8 +187,8 @@ const MEADOW: ComicPanel = {
   captionAt: 600,
 };
 
-/** Four small waves break on the four notes, each higher than the last, and
- *  two villagers hum along and sway. */
+/** Four small waves break on the four notes, each further up the sand than the
+ *  last, till the foam comes to the feet of two villagers who hum along. */
 const SWAYS = { at: 250, every: WAVES_BREAK.every * 2, by: 3.5 };
 const SEA: ComicPanel = {
   backdrop: "song-beach",
@@ -196,6 +205,7 @@ const SEA: ComicPanel = {
       cutAfter: i < SONG.length - 1 ? 520 : 1300,
     })),
   ],
+  water: { of: "song-wash", ...SEA_EDGE, lands: WAVES_BREAK.first },
   actors: [
     {
       who: "puddle",
@@ -227,26 +237,18 @@ const SEA: ComicPanel = {
   captionAt: 600,
 };
 
-const KETTLE = { first: 900, every: 430 };
+/** The pot sings the song, a puff of steam for every note. */
 const SOUP: ComicPanel = {
   backdrop: "soup-hearth",
   width: 1,
   ms: 4000,
   camera: camera(4000, [-1, 0, 1.03], [1, 0, 1.03]),
   cues: SONG.map((note, i) => ({
-    at: KETTLE.first + i * KETTLE.every,
+    at: POT_SINGS.first + i * POT_SINGS.every,
     cue: "kettleSings",
     volume: LOUD.kettle,
     semitones: note - 12,
     cutAfter: 380,
-  })),
-  puffs: SONG.map((_, i) => ({
-    of: "steam",
-    x: 35 + i * 0.8,
-    bottom: 49 + i * 2,
-    size: 13 + i * 3,
-    at: KETTLE.first + i * KETTLE.every,
-    ms: 1300,
   })),
   actors: [
     {
@@ -254,11 +256,12 @@ const SOUP: ComicPanel = {
       pose: "idle",
       facing: "left",
       mood: "happy",
-      sways: { at: 300, every: KETTLE.every * 2, by: 3 },
-      spot: { x: 61, bottom: 8, height: 43 },
+      sways: { at: 300, every: POT_SINGS.every * 2, by: 3 },
+      // (Its hind foot clear of Skip, its nose at the pot.)
+      spot: { x: 58, bottom: 8, height: 43 },
     },
   ],
-  sounds: steps("toot", KETTLE.first, KETTLE.every, {
+  sounds: steps("toot", POT_SINGS.first, POT_SINGS.every, {
     x: 40,
     bottom: 60,
     across: 6,
@@ -331,8 +334,21 @@ const WRONG_NOTE: ComicPanel = {
   backdrop: "sheep-gate",
   width: 1,
   ms: 6500,
-  camera: camera(6500, [-3, 0, 1.18], [-4, 0, 1.27]),
-  cues: [...hummed(WRONG.hums, WRONG.every), ...wrongNote(WRONG.at)],
+  camera: camera(6500, [-3, -4, 1.18], [-4, -4, 1.27]),
+  cues: [
+    ...hummed(WRONG.hums, WRONG.every),
+    // (Its "bob" and no more: the wrong note comes where its "WHITE" would.)
+    {
+      at: WRONG.at - BOBWHITE.bob - 120,
+      cue: "bobwhite",
+      volume: LOUD.bird,
+      cutAfter: BOBWHITE.bob,
+    },
+    ...wrongNote(WRONG.at),
+  ],
+  sound: {
+    hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
+  },
   actors: [
     // (Nearer than in the first picture: the one at the far left is out of it.)
     ...flock(true, wakes).slice(1),
@@ -385,6 +401,7 @@ const SUSPECT: ComicPanel = {
   ms: 5000,
   camera: camera(5000, [0, 0, 1.02], [-1, 0, 1.08]),
   cues: [{ at: LOOKS.away, cue: "clothStir", volume: LOUD.cloth }],
+  sound: { silent: "Everybody listens, and nothing is heard yet." },
   actors: [
     {
       who: "sheep-right",
@@ -425,16 +442,30 @@ const SUSPECT: ComicPanel = {
  *  smaller and smaller, to the mountains chapter 1 begins under. */
 const LEAVES_AT = 800,
   STEP_MS = 430;
+/** Your snack on a stick over your shoulder: seen from behind, you hold it
+ *  before you, whoever you are, and the bundle hangs out past your head. */
+const SNACK: ComicActor["has"] = {
+  picture: "snack-on-stick",
+  x: 38,
+  up: 24,
+  width: 64,
+  behind: true,
+  swings: { degrees: 2.6, about: { x: 8, up: 4 }, every: STEP_MS },
+};
 const OFF_YOU_GO: ComicPanel = {
   backdrop: "sheep-road",
   width: 1,
   ms: 5000,
   camera: camera(5000, [0, 0, 1.06], [0, 0, 1.02]),
-  cues: Array.from({ length: 9 }, (_, i) => ({
-    at: LEAVES_AT + i * STEP_MS,
-    cue: "stepGround" as const,
-    volume: LOUD.steps / (1 + i * 0.35),
-  })),
+  cues: [
+    ...Array.from({ length: 9 }, (_, i) => ({
+      at: LEAVES_AT + i * STEP_MS,
+      cue: "stepGround" as const,
+      volume: LOUD.steps / (1 + i * 0.35),
+    })),
+    // (And there it is again, once you are through the gate.)
+    { at: 3000, cue: "bobwhite", volume: LOUD.bird },
+  ],
   actors: [
     {
       who: "sheep-right",
@@ -453,14 +484,14 @@ const OFF_YOU_GO: ComicPanel = {
       who: "you",
       pose: "idle",
       facing: "up",
-      has: { picture: "snack-bundle", x: 32, up: -4, width: 42 },
+      has: SNACK,
       goesFar: {
         at: LEAVES_AT,
         ms: 5000 + DRIFT_ON - LEAVES_AT,
-        to: { x: 51, bottom: 31.5 },
+        to: { x: 49.5, bottom: 31.5 },
         eye: 44,
       },
-      spot: { x: 53, bottom: 7, height: 44 },
+      spot: { x: 51.5, bottom: 7, height: 44 },
     },
   ],
   caption: "storyintro.film.off",

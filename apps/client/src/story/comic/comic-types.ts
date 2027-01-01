@@ -129,6 +129,11 @@ export interface ThingInHand {
   points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Behind all of it: what it carries before it, seen from its back. */
+  behind?: true;
+  /** It swings as its figure walks, a step each way: this many degrees to
+   *  each side, about this point (as `x` and `up`), a step every `every` ms. */
+  swings?: { degrees: number; about: { x: number; up: number }; every: number };
   /** Both paws are round it: over its body, under its arms. Champions whose
    *  own look or `fillsHands` leaves both free, seen from the front or side. */
   hugged?: boolean;
@@ -777,7 +782,7 @@ export interface ComicPanel {
   /**
    * Water that moves by itself, drawn moment by moment (water/): a wave runs
    * in and breaks on the point `x`, `bottom` (percent of the panel) at
-   * `lands` ms, behind the cast till then and in front of it after.
+   * `lands` ms; its sheet says what of it is behind the cast and what before.
    */
   water?: { of: WaterName; x: number; bottom: number; lands: number };
   /**

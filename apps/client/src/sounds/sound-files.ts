@@ -15,6 +15,7 @@ import { STORY_FOLEY_SOUNDS } from "./files/story-foley";
 import { STORY_PLAZA_SOUNDS } from "./files/story-plaza";
 import type { BedFile, SoundFile } from "./files/sound-file";
 import { STORY_PEAKS_SOUNDS } from "./files/story-peaks";
+import { STORY_PREMIERE_SOUNDS } from "./files/story-premiere";
 import { STORY_PROMENADE_SOUNDS } from "./files/story-promenade";
 import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
@@ -45,6 +46,7 @@ const ALL = {
   ...STORY_PLAZA_SOUNDS,
   ...STORY_FOLEY_SOUNDS,
   ...STORY_BED_SOUNDS,
+  ...STORY_PREMIERE_SOUNDS,
   ...STORY_PROMENADE_SOUNDS,
   ...STORY_PEAKS_SOUNDS,
   ...STORY_COILWORKS_SOUNDS,
@@ -61,6 +63,7 @@ export const SOUND_SETS = [
   STORY_GARDENS_SOUNDS,
   STORY_HEIGHTS_SOUNDS,
   STORY_PLAZA_SOUNDS,
+  STORY_PREMIERE_SOUNDS,
   STORY_PROMENADE_SOUNDS,
   STORY_PEAKS_SOUNDS,
   STORY_CHAPTER_1_SOUNDS,

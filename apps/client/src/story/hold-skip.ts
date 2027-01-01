@@ -71,6 +71,8 @@ export function holdSkip({ leave, hinting }: HoldSkipHow): HoldSkip {
       over,
     );
     clock.onfinish = () => {
+      // (Once: what ends it again, full and left, has no finger to mind.)
+      if (left) return;
       if (!held) return empty();
       // The finger is still down, and the screen about to go from under it.
       liftPressesNothing();

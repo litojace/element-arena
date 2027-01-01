@@ -1,6 +1,7 @@
 /**
  * The sheets of moving water, as the game loads them: a WebP of tiles and
- * its map, made by scripts/comic-blender/shallows_water, never in the game.
+ * its map, made by scripts/comic-blender (shallows_water, song_wash), never in
+ * the game.
  * A phone on Low graphics gets a lighter sheet of the same water.
  *
  * A sheet is held once, as an ImageBitmap its comic lets go when it closes:
@@ -22,7 +23,8 @@ const MAPS = import.meta.glob<WaterMap>("../scenery/drawn/*.json", {
   import: "default",
 });
 
-export type WaterName = "shallows-breaker";
+/** Chapter 2's great wave; the premiere's four small ones. */
+export type WaterName = "shallows-breaker" | "song-wash";
 
 export interface WaterSheet {
   map: WaterMap;
@@ -38,7 +40,7 @@ export function waterMap(water: WaterName): WaterMap {
   const map = MAPS[`${fileOf(water)}.json`];
   if (!map)
     throw new Error(
-      `water-sheets: no map ${fileOf(water)}.json (have: ${Object.keys(MAPS).join(", ")}); run scripts/comic-blender/shallows_water/sheet.py`,
+      `water-sheets: no map ${fileOf(water)}.json (have: ${Object.keys(MAPS).join(", ")}); run its sheet.py (scripts/comic-blender)`,
     );
   return map;
 }

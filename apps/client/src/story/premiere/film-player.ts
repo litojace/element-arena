@@ -1,15 +1,19 @@
 /**
  * Plays a film: a story comic whose panels turn by themselves, each after
  * its own time (its `ms`), edge to edge and without the reader's bars. It uses the
- * comic's own parts (its stage, panels and cues); what is its own is only
- * the clock.
+ * comic's own parts (its stage, panels, cues and places); what is its own is
+ * only the clock.
  */
 import { ComicCues, withRecordings } from "../comic/comic-cues";
+import { ComicSoundscape } from "../comic/comic-soundscape";
 import { fitLettering } from "../comic/comic-lettering";
 import { keepFitted } from "../comic/comic-fit";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { ComicStage, type ComicYou } from "../comic/comic-stage";
 import type { Comic, ComicPanel } from "../comic/comic-types";
+
+/** Under the title: nothing but its own notes. */
+const TITLE_SOUND = { silent: "The title: only its three notes are heard." };
 
 export interface Film {
   /** The film's panels, to put in the layer that shows it. */
@@ -53,6 +57,7 @@ export async function makeFilm(
     return { page, node };
   });
   let cues: ComicCues | undefined;
+  let soundscape: ComicSoundscape | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stopFitting: (() => void) | undefined;
   const show = (i: number, ended: () => void) => {
@@ -68,6 +73,7 @@ export async function makeFilm(
       stage.play(panels[i], node, { still: !stage.moving, from: 0 }),
     );
     cues?.play(panels[i], { moving: stage.moving });
+    soundscape?.play(panels[i]);
     timer = setTimeout(
       () => (i + 1 < panels.length ? show(i + 1, ended) : ended()),
       panels[i].ms,
@@ -78,20 +84,22 @@ export async function makeFilm(
     moving: stage.moving,
     play(layer, ended) {
       cues = new ComicCues(audio);
+      soundscape = new ComicSoundscape(audio);
       stage.paintBackdrops(layer);
       stopFitting = keepFitted(layer, () => fitLettering(layer));
       show(0, ended);
     },
     toTitle() {
       clearTimeout(timer);
-      cues?.play(
-        { ...panels.at(-1)!, cues: titleCues },
-        { moving: stage.moving },
-      );
+      // (Skipped to, it has no place: where the film was is not where it is.)
+      const title = { ...panels.at(-1)!, cues: titleCues, sound: TITLE_SOUND };
+      cues?.play(title, { moving: stage.moving });
+      soundscape?.play(title);
     },
     close() {
       clearTimeout(timer);
       cues?.close();
+      soundscape?.close();
       stopFitting?.();
       stage.close();
     },

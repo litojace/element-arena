@@ -14,6 +14,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
   bandChord: 1230,
   bleat: 1030,
   blip: 160,
+  bobwhite: 1630,
   boing: 1300,
   bonk: 830,
   boo: 650,

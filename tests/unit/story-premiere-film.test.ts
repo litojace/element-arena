@@ -4,6 +4,7 @@
  * six languages, and the picture breathes before it comes. And its song: what
  * everybody hums is the Keepers' notes, and the wrong one is none of them.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {
   PREMIERE_FILM,
@@ -11,6 +12,12 @@ import {
   WRONG,
 } from "../../apps/client/src/story/premiere/film";
 import { LIGHTS_CATCH } from "../../apps/client/src/story/comic/backdrops/hum";
+import { WAVES_BREAK } from "../../apps/client/src/story/comic/backdrops/premiere-places";
+import {
+  levelAt,
+  quietStretches,
+} from "../../apps/client/src/story/comic/comic-soundscape";
+import { placeOf } from "../../apps/client/src/story/comic/soundscapes";
 import { comicRecordings } from "../../apps/client/src/story/comic/comic-cues";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 import {
@@ -130,6 +137,19 @@ describe("the song", () => {
     expect(cues.filter((c) => c.at > last)).toEqual([]);
   });
 
+  it("breaks each wave on its note, as they are drawn", () => {
+    const stage = readFileSync(
+      "scripts/comic-blender/song_wash/stage.py",
+      "utf8",
+    );
+    expect(stage).toMatch(new RegExp(`^APART = ${WAVES_BREAK.every}\\b`, "m"));
+    const sea = at("sea");
+    expect(sea.water!.lands).toBe(WAVES_BREAK.first);
+    expect(sea.cues!.filter((c) => c.cue === "wave").map((c) => c.at)).toEqual(
+      [0, 1, 2, 3].map((i) => WAVES_BREAK.first + i * WAVES_BREAK.every),
+    );
+  });
+
   it("makes everybody look up at the wrong note, to where it came from", () => {
     const { actors } = at("wrong");
     expect(actors).toHaveLength(3);
@@ -138,6 +158,38 @@ describe("the song", () => {
       expect(moodAt(actor, WRONG.at + 400), actor.who).toBe("surprised");
       expect(facingAt(actor, WRONG.at + 400), actor.who).toBe("right");
     }
+  });
+});
+
+describe("the places behind it", () => {
+  const birds = (line: string) =>
+    at(line).cues!.filter((c) => c.cue === "bobwhite");
+
+  it("are the world's own: the meadow, the shore, the fire, the meadow", () => {
+    expect(panels.map(placeOf)).toEqual([
+      "vale-day",
+      "shore-tide-in",
+      "peaks-hearth",
+      undefined,
+      "vale-day",
+      undefined,
+      "vale-day",
+    ]);
+  });
+
+  it("stop at the wrong note, and come back as you walk off", () => {
+    const quiet = quietStretches(at("wrong"));
+    for (let ms = WRONG.at; ms < at("wrong").ms!; ms += 100)
+      expect(levelAt(quiet, ms), `${ms} ms`).toBe(0);
+    expect(levelAt(quietStretches(at("off")), 400)).toBe(1);
+  });
+
+  it("have one bird, which the wrong note cuts short", () => {
+    expect(birds("world")).toHaveLength(1);
+    expect(birds("off")).toHaveLength(1);
+    const [cut, ...more] = birds("wrong");
+    expect(more).toEqual([]);
+    expect(cut.at + cut.cutAfter!).toBeLessThan(WRONG.at);
   });
 });
 

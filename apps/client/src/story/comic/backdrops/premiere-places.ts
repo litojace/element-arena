@@ -1,73 +1,54 @@
 /**
  * Three places only the premiere shows (story/premiere/film.ts), modeled in
  * Blender (scripts/comic-blender): a beach of Pearlwater where four small
- * waves come in as the song goes (shallows_song), Hearthhollow's hearth from
+ * waves come in as the song goes (shallows_song, song_wash), Hearthhollow's hearth from
  * near (soup_hearth), and the road through the sheep gate, open now, to the
  * mountains (sheep_road).
  */
-import type { Backdrop, SceneBox, ScenePiece } from "./backdrop";
+import type { Backdrop, ScenePiece } from "./backdrop";
 import { HIGH_LEFT, LOW_LEFT } from "./ground-lights";
 
-/** The waves break one after another, on the song's notes. */
+/** The waves break one after another, on the song's notes (drawn so:
+ *  scripts/comic-blender/song_wash/stage.py). */
 export const WAVES_BREAK = { first: 1000, every: 430 };
-/** Each is this much of the frame wide where it breaks, further right and
- *  higher than the last: its middle, the row its foot shows on, its width. */
-const WAVES = [
-  { x: 1715, foot: 650, w: 270 },
-  { x: 1935, foot: 656, w: 360 },
-  { x: 2195, foot: 663, w: 460 },
-  { x: 2500, foot: 672, w: 580 },
-];
-/** Its picture's own shape, and how far down that its foot lies. */
-const WAVE = { tall: 220 / 600, foot: 0.86 };
-/** How long it takes to rise, to hang curled over, and to lie spent, ms. */
-const RISES = 620,
-  CURLS = 430,
-  LIES = 1300;
-const MELT = 190;
+/** Where the sheet of that water (water/, "song-wash") lies: its middle is the
+ *  picture's, and it counts up and down from the still sea's edge. */
+export const SEA_EDGE = { x: 50, bottom: (100 * (900 - 715)) / 900 };
 
-function wave({ x, foot, w }: (typeof WAVES)[number], at: number) {
-  const h = w * WAVE.tall;
-  const box: SceneBox = { x: x - w / 2, y: foot - h * WAVE.foot, w, h };
-  const about = { x: (100 * x) / 3600, y: (100 * foot) / 900 };
-  const falls = at + CURLS;
-  return [
-    {
-      picture: "song-wave-spent",
-      box,
-      at: falls,
-      over: MELT,
-      until: falls + LIES,
-    },
-    {
-      picture: "song-wave-swell",
-      box,
-      at: at - RISES,
-      over: MELT,
-      until: at + MELT,
-      grow: { from: { x: 0.72, y: 0.08 }, about, at: at - RISES, ms: RISES },
-      slide: { from: { x: 2.4, y: -0.8 }, at: at - RISES, ms: RISES },
-    },
-    {
-      picture: "song-wave-curl",
-      box,
-      at: at - MELT / 2,
-      over: MELT,
-      until: falls,
-    },
-  ] satisfies ScenePiece[];
-}
+/** The pot lets out a puff on each note, each higher than the last. */
+export const POT_SINGS = { first: 900, every: 430 };
+/** The middle of its mouth, and its steam at its fullest, in the frame. */
+const MOUTH = { x: 1507, y: 478 };
+const STEAM = { w: 240, h: 400, of: [0.55, 0.7, 0.85, 1] };
+/** How long a puff rises, and how long it takes to come and to go, ms. */
+const RISES = 820,
+  MELTS = 300;
+
+const puffs = (): ScenePiece[] =>
+  STEAM.of.map((size, i) => {
+    const at = POT_SINGS.first + i * POT_SINGS.every;
+    const w = STEAM.w * size,
+      h = STEAM.h * size;
+    return {
+      picture: "soup-steam",
+      box: { x: MOUTH.x - w / 2, y: MOUTH.y - h, w, h },
+      at,
+      over: MELTS,
+      until: at + RISES - MELTS / 2,
+      grow: {
+        from: { x: 0.34, y: 0.16 },
+        about: { x: (100 * MOUTH.x) / 3600, y: (100 * MOUTH.y) / 900 },
+        at,
+        ms: RISES,
+      },
+    };
+  });
 
 export const PREMIERE_PLACES_BACKDROPS = {
   "song-beach": {
     layers: {
       far: [{ picture: "song-beach-far" }],
-      mid: [
-        { picture: "song-beach" },
-        ...WAVES.flatMap((w, i) =>
-          wave(w, WAVES_BREAK.first + i * WAVES_BREAK.every),
-        ),
-      ],
+      mid: [{ picture: "song-beach" }],
     },
     ground: "painted",
     shadows: HIGH_LEFT,
@@ -82,6 +63,7 @@ export const PREMIERE_PLACES_BACKDROPS = {
           box: { x: 1270, y: 560, w: 480, h: 240 },
           motion: "burn",
         },
+        ...puffs(),
       ],
     },
     ground: "painted",

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { PREMIERE_FILM } from "../../apps/client/src/story/premiere/film";
+import { CLICK_AFTER_LIFT_MS } from "../../apps/client/src/story/press-guard";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 import { openLobby, openPlayModes, settle, skipTour, snap } from "./helpers";
@@ -88,6 +89,9 @@ async function skipFilm(page: Page) {
   await page.mouse.down();
   await expect(page.locator(".sp-title")).toBeVisible();
   await page.mouse.up();
+  // The click of that lift presses nothing (press-guard.ts): no finger comes
+  // down again this soon, but a test's would.
+  await page.waitForTimeout(CLICK_AFTER_LIFT_MS + 50);
 }
 
 /** The film's words, picture by picture (all are laid out from the start): how

@@ -16,6 +16,10 @@ import {
   type ComicCue,
 } from "../../apps/client/src/story/comic/cues";
 import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
+import {
+  spanOf,
+  type WaterMap,
+} from "../../apps/client/src/story/comic/water/water-clip";
 import { MOMENT_MS } from "../../apps/client/src/story/comic/cues/moments";
 
 /** When something happens, and when it is over if it takes a while (ms). */
@@ -31,6 +35,14 @@ const leg =
   };
 const prop = (panel: ComicPanel, picture: string) =>
   panel.props!.find((p) => p.picture === picture)!;
+/** When each drawing of moving water shows. */
+const waterMap = (of: string): WaterMap =>
+  JSON.parse(
+    readFileSync(
+      `apps/client/src/story/comic/scenery/drawn/${of}.json`,
+      "utf8",
+    ),
+  );
 const puff =
   (nth: number) =>
   (panel: ComicPanel): Motion => [panel.puffs![nth].at];
@@ -87,10 +99,10 @@ const EVENTS: {
   {
     page: ["ch2.wreck", "the-wave"],
     cue: "wave",
-    motion: (p) => {
-      const { at, ms } = prop(p, "shallows-wave").slide!;
-      return [at, at + ms];
-    },
+    motion: ({ water }) => [
+      water!.lands + spanOf(waterMap(water!.of)).from,
+      water!.lands,
+    ],
   },
   {
     page: ["ch2.ice", "the-way-down"],
