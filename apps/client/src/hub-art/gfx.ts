@@ -99,6 +99,14 @@ const GFX = (() => {
     if (!cache.has(k)) cache.set(k, (painted.get(k) ?? fn)());
     return cache.get(k) as T;
   };
+  /** A picture only the painters make (a hurdle), or null before it loads. */
+  function paintedSprite(k: string): Sprite | null {
+    const make = painted.get(k);
+    return make ? memo(k, make) : null;
+  }
+  /** Whether the fonts have come: words drawn before are drawn again after. */
+  const fontsNow = () =>
+    typeof document !== "undefined" ? document.fonts?.status : "";
   /**
    * Make these keys from their painted pictures from now on. A key already
    * built keeps what it has until the cache is released.
@@ -389,8 +397,9 @@ const GFX = (() => {
       ),
     );
   }
-  function trunk(h: number, birch: number) {
-    return memo(`trunk:${h}:${birch}`, () =>
+  function trunk(h: number, bark: number) {
+    const birch = bark === 1;
+    return memo(`trunk:${h}:${bark}`, () =>
       sprite(60, h + 16, 30, h + 6, (g: CanvasRenderingContext2D) => {
         const c = birch ? "#efe9dc" : "#9a6436",
           d = birch ? "#b9b0a0" : "#5e3a1f";
@@ -487,7 +496,7 @@ const GFX = (() => {
       round: ["green", 0],
       mint: ["mint", 0],
       autumn: ["autumn", 0],
-      cherry: ["cherry", 1],
+      cherry: ["cherry", 2],
       apple: ["green", 0, "#e8413a"],
       orange: ["deep", 0, "#ffa31a"],
       lime: ["lime", 1],
@@ -1006,127 +1015,133 @@ const GFX = (() => {
     );
   /** A rowboat pulled up on the grass, upside down, an oar against it. */
   /* ---------------- Volt Boba and the houses (PLAZA_DECOR) ---------------- */
+  /** Volt Boba's A-frame board, nothing written on it yet. */
+  const chalkboardBlank = () =>
+    memo("chalkboard", () =>
+      sprite(92, 116, 46, 106, (g: CanvasRenderingContext2D) => {
+        // Back legs, then the front frame's legs.
+        g.strokeStyle = "#4e321c";
+        g.lineWidth = 3.4;
+        g.beginPath();
+        g.moveTo(-22, 0);
+        g.lineTo(-14, -86);
+        g.moveTo(22, 0);
+        g.lineTo(14, -86);
+        g.stroke();
+        g.strokeStyle = "#7a4e2c";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(-30, 0);
+        g.lineTo(-26, -24);
+        g.moveTo(30, 0);
+        g.lineTo(26, -24);
+        g.stroke();
+        // The frame: wood with a lit top and left, grain, nail heads.
+        rr(g, -34, -98, 68, 78, 5);
+        g.fillStyle = vg(g, -98, -20, "#d39a58", "#8a5a30");
+        g.fill();
+        g.strokeStyle = "#5e3a1c";
+        g.lineWidth = 1.4;
+        g.stroke();
+        g.fillStyle = "rgba(255,230,190,.45)";
+        g.fillRect(-32, -96, 64, 2);
+        g.fillRect(-32, -96, 2, 74);
+        g.fillStyle = "#3a2410";
+        for (const [nx, ny] of [
+          [-30, -94],
+          [30, -94],
+          [-30, -24],
+          [30, -24],
+        ]) {
+          g.beginPath();
+          g.arc(nx, ny, 1.2, 0, 7);
+          g.fill();
+        }
+        // The slate: dark green with chalk dust and a smudge.
+        rr(g, -29, -93, 58, 68, 3);
+        g.fillStyle = "#26352f";
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,.05)";
+        g.fillRect(-27, -91, 20, 64);
+        g.fillStyle = "rgba(255,255,255,.07)";
+        g.beginPath();
+        g.ellipse(8, -36, 16, 5, -0.2, 0, 7);
+        g.fill();
+        // A chalk border, dashed.
+        g.strokeStyle = "rgba(255,251,230,.35)";
+        g.lineWidth = 1;
+        g.setLineDash([3, 2.5]);
+        rr(g, -26, -90, 52, 62, 2);
+        g.stroke();
+        g.setLineDash([]);
+        // The chalk tray along the bottom, with a stick of chalk.
+        rr(g, -30, -25, 60, 4, 1.5);
+        g.fillStyle = "#6e4424";
+        g.fill();
+        g.fillStyle = "#fffbe6";
+        g.fillRect(-14, -26, 8, 1.6);
+      }),
+    );
   /**
-   * Volt Boba's A-frame chalkboard: what it gives, in chalk. Big enough
-   * for its words and its cup to sit inside the frame (they ran over the
-   * edge, owner 22 Nov). Painted again once the fonts have loaded.
+   * What Volt Boba gives, in chalk on its board. Big enough for its words
+   * and its cup to sit inside the frame (they ran over the edge, owner
+   * 22 Nov). Painted again once the fonts have loaded.
    */
   const chalkboard = () =>
-    memo(
-      `chalkboard:${typeof document !== "undefined" ? document.fonts?.status : ""}`,
-      () =>
-        sprite(92, 112, 46, 104, (g: CanvasRenderingContext2D) => {
-          // Back legs, then the front frame's legs.
-          g.strokeStyle = "#4e321c";
-          g.lineWidth = 3.4;
+    memo(`chalkboard-words:${fontsNow()}`, () =>
+      sprite(92, 116, 46, 106, (g: CanvasRenderingContext2D) => {
+        blit(g, chalkboardBlank(), 0, 0);
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = "#ff9bd2";
+        g.font = `400 10px ${canvasDisplay()}`;
+        g.fillText("VOLT BOBA", 0, -84.5);
+        // The board's words in the player's language (i18n/areas/plaza/),
+        // held to the slate (baked once), each line clear of the last even
+        // with Vietnamese marks over it (MIỄN PHÍ) and under it (tốc độ).
+        g.fillStyle = "#fffbe6";
+        g.font = `400 14px ${canvasDisplay()}`;
+        g.fillText(t("plaza.boba.free"), 0, -68, 48);
+        g.fillStyle = "#8fe0ff";
+        g.font = `700 10px ${canvasBody()}`;
+        g.fillText(t("plaza.boba.speed"), 0, -56.5, 48);
+        // A boba cup in chalk: lid, straw, cup, pearls.
+        g.strokeStyle = "#fffbe6";
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(-8, -45);
+        g.lineTo(8, -45);
+        g.moveTo(-7, -45);
+        g.lineTo(-5, -31);
+        g.lineTo(5, -31);
+        g.lineTo(7, -45);
+        g.moveTo(2, -45);
+        g.lineTo(4.2, -49.5);
+        g.stroke();
+        g.fillStyle = "rgba(255,251,230,.85)";
+        for (const [px, py] of [
+          [-3, -34],
+          [0, -34.5],
+          [3, -34],
+          [-1.5, -37],
+          [1.5, -37],
+        ]) {
           g.beginPath();
-          g.moveTo(-22, 0);
-          g.lineTo(-14, -86);
-          g.moveTo(22, 0);
-          g.lineTo(14, -86);
-          g.stroke();
-          g.strokeStyle = "#7a4e2c";
-          g.lineWidth = 4;
-          g.beginPath();
-          g.moveTo(-30, 0);
-          g.lineTo(-26, -24);
-          g.moveTo(30, 0);
-          g.lineTo(26, -24);
-          g.stroke();
-          // The frame: wood with a lit top and left, grain, nail heads.
-          rr(g, -34, -98, 68, 78, 5);
-          g.fillStyle = vg(g, -98, -20, "#d39a58", "#8a5a30");
+          g.arc(px, py, 1.1, 0, 7);
           g.fill();
-          g.strokeStyle = "#5e3a1c";
-          g.lineWidth = 1.4;
-          g.stroke();
-          g.fillStyle = "rgba(255,230,190,.45)";
-          g.fillRect(-32, -96, 64, 2);
-          g.fillRect(-32, -96, 2, 74);
-          g.fillStyle = "#3a2410";
-          for (const [nx, ny] of [
-            [-30, -94],
-            [30, -94],
-            [-30, -24],
-            [30, -24],
-          ]) {
-            g.beginPath();
-            g.arc(nx, ny, 1.2, 0, 7);
-            g.fill();
-          }
-          // The slate: dark green with chalk dust and a smudge.
-          rr(g, -29, -93, 58, 68, 3);
-          g.fillStyle = "#26352f";
-          g.fill();
-          g.fillStyle = "rgba(255,255,255,.05)";
-          g.fillRect(-27, -91, 20, 64);
-          g.fillStyle = "rgba(255,255,255,.07)";
-          g.beginPath();
-          g.ellipse(8, -36, 16, 5, -0.2, 0, 7);
-          g.fill();
-          // A chalk border, dashed.
-          g.strokeStyle = "rgba(255,251,230,.35)";
-          g.lineWidth = 1;
-          g.setLineDash([3, 2.5]);
-          rr(g, -26, -90, 52, 62, 2);
-          g.stroke();
-          g.setLineDash([]);
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          g.fillStyle = "#ff9bd2";
-          g.font = `400 12px ${canvasDisplay()}`;
-          g.fillText("VOLT BOBA", 0, -82);
-          // The board's words in the player's language (i18n/areas/plaza/),
-          // held to the chalk border (it is baked once).
-          g.fillStyle = "#fffbe6";
-          g.font = `400 19px ${canvasDisplay()}`;
-          g.fillText(t("plaza.boba.free"), 0, -67, 48);
-          g.fillStyle = "#8fe0ff";
-          g.font = `700 10px ${canvasBody()}`;
-          g.fillText(t("plaza.boba.speed"), 0, -54, 48);
-          // A boba cup in chalk: lid, straw, cup, pearls.
-          g.strokeStyle = "#fffbe6";
-          g.lineWidth = 1.3;
-          g.beginPath();
-          g.moveTo(-8, -45);
-          g.lineTo(8, -45);
-          g.moveTo(-7, -45);
-          g.lineTo(-5, -31);
-          g.lineTo(5, -31);
-          g.lineTo(7, -45);
-          g.moveTo(2, -45);
-          g.lineTo(5, -51);
-          g.stroke();
-          g.fillStyle = "rgba(255,251,230,.85)";
-          for (const [px, py] of [
-            [-3, -34],
-            [0, -34.5],
-            [3, -34],
-            [-1.5, -37],
-            [1.5, -37],
-          ]) {
-            g.beginPath();
-            g.arc(px, py, 1.1, 0, 7);
-            g.fill();
-          }
-          // A lightning bolt beside it.
-          g.fillStyle = "#ffd84a";
-          g.beginPath();
-          g.moveTo(15, -47);
-          g.lineTo(11, -39);
-          g.lineTo(14, -39);
-          g.lineTo(12, -32);
-          g.lineTo(17, -41);
-          g.lineTo(14, -41);
-          g.closePath();
-          g.fill();
-          // The chalk tray along the bottom, with a stick of chalk.
-          rr(g, -30, -25, 60, 4, 1.5);
-          g.fillStyle = "#6e4424";
-          g.fill();
-          g.fillStyle = "#fffbe6";
-          g.fillRect(-14, -26, 8, 1.6);
-        }),
+        }
+        // A lightning bolt beside it.
+        g.fillStyle = "#ffd84a";
+        g.beginPath();
+        g.moveTo(15, -47);
+        g.lineTo(11, -39);
+        g.lineTo(14, -39);
+        g.lineTo(12, -32);
+        g.lineTo(17, -41);
+        g.lineTo(14, -41);
+        g.closePath();
+        g.fill();
+      }),
     );
   /** A café table under a striped parasol, with two stools and a cup. */
   const parasol = () =>
@@ -2016,10 +2031,10 @@ const GFX = (() => {
       ),
     );
   }
-  const foodTruck = () =>
+  /** The truck without its words: one picture in every language. */
+  const truckBody = () =>
     memo("truck", () =>
-      sprite(320, 200, 165, 180, (g: CanvasRenderingContext2D) => {
-        shadow(g, 0, -2, 120, 16, 0.3);
+      sprite(340, 200, 175, 184, (g: CanvasRenderingContext2D) => {
         // body
         rr(g, -116, -138, 232, 118, 22);
         g.fillStyle = vg(g, -138, -20, "#b8f0dc", "#6fd0b4", "#3fa38a");
@@ -2230,10 +2245,6 @@ const GFX = (() => {
         rr(g, -40, -178, 80, 26, 10);
         g.fillStyle = "#2a1f4c";
         g.fill();
-        g.fillStyle = "#ffd84a";
-        g.font = `400 16px ${canvasDisplay()}`;
-        g.textAlign = "center";
-        g.fillText("VOLT BOBA", 0, -160);
         g.save();
         g.translate(78, -150);
         g.rotate(0.15);
@@ -2335,10 +2346,25 @@ const GFX = (() => {
         rr(g, -14, -52, 28, 36, 1.5);
         g.stroke();
         g.setLineDash([]);
+        g.restore();
+      }),
+    );
+  /** Volt Boba's truck, its name on the roof and its menu in the player's
+   * language. Painted again once the fonts have loaded. */
+  const foodTruck = () =>
+    memo(`truck-words:${fontsNow()}`, () =>
+      sprite(340, 200, 175, 184, (g: CanvasRenderingContext2D) => {
+        blit(g, truckBody(), 0, 0);
+        g.fillStyle = "#ffd84a";
+        g.font = `400 16px ${canvasDisplay()}`;
+        g.textAlign = "center";
+        g.fillText("VOLT BOBA", 0, -160);
+        g.save();
+        g.translate(-138, -4);
         g.fillStyle = "#ffd65b";
         g.font = `400 8px ${canvasDisplay()}`;
         g.textAlign = "center";
-        g.fillText(t("plaza.boba.menu"), 0, -44, 26);
+        g.fillText(t("plaza.boba.menu"), 0, -43, 24);
         g.font = `700 7px ${canvasBody()}`;
         g.textAlign = "left";
         [
@@ -2349,10 +2375,10 @@ const GFX = (() => {
           const yy = -34 + i * 8;
           g.fillStyle = c;
           g.beginPath();
-          g.arc(-9, yy - 2.4, 2, 0, 7);
+          g.arc(-10, yy - 2.4, 2, 0, 7);
           g.fill();
           g.fillStyle = "#fffbe6";
-          g.fillText(flavour, -5, yy, 18);
+          g.fillText(flavour, -6.5, yy, 18);
         });
         g.restore();
         return { glow: [-20, -95] };
@@ -2386,6 +2412,7 @@ const GFX = (() => {
     treeShadow,
     release,
     usePainted,
+    paintedSprite,
     cached,
     ball,
     tree,
@@ -2412,7 +2439,6 @@ const GFX = (() => {
     fish: ANIMALS.fish,
     dragonfly: ANIMALS.dragonfly,
     warmAnimalPoses: ANIMALS.warmPoses,
-    BREEDS: ANIMALS.BREEDS,
   };
 })();
 

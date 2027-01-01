@@ -56,6 +56,9 @@ where their climbs won 18%.
 2. **The boss's pace and its attacks alone** (`cadence`, `aloneHits` in
    `packages/shared/src/raid-ascendant.ts`). No ordinary hit may take more than
    60% of the frailest champion's health.
+   Lumiwick's open heart (`ASCENDANT_LUMIWICK.expose`) is a gentle one: 0.4 s
+   less took 6 points alone, from range more than from close (8 against 4), where
+   0.2 s more to light a ring (`light`) took about 10.
 3. **A single floor's `power`** (`SPIRE_TUNING`). A champion's worth per point
    differs widely, so a floor's number needn't be above the last one's; playing
    it decides.
@@ -71,27 +74,29 @@ too.
 ## Where it stands (30 Dec 2026)
 
 One climb from a zone's first floor to its boss: boss beaten, %. Zone 7 alone is
-432 climbs (±2).
+432 climbs (±2). Zone 6 was measured again on 1 Jan 2027, when its rings came to
+count a climber's feet: 648 climbs alone (±2), 120 for each party (±4), 108 for
+Hard and Expert (±5).
 
 | Who climbs                       | 1   | 2   | 3   | 4   | 5   | 6   | 7   |
 | -------------------------------- | --- | --- | --- | --- | --- | --- | --- |
-| Human-like, alone (108, ±5)      | 69  | 55  | 53  | 50  | 38  | 34  | 33  |
-| the same, without Sunbara        | 67  | 52  | 50  | 47  | 34  | 30  | 29  |
-| Human-like, two (60 or 120, ±6)  | 68  | 65  | 55  | 59  | 43  | 43  | 44  |
-| Human-like, three (60, ±6)       | 78  | 58  | 55  | 52  | 48  | 37  | 40  |
-| Human-like, four (60 or 120, ±6) | 73  | 70  | 67  | 77  | 47  | 40  | 42  |
-| Hard, alone (54, ±7)             | 65  | 39  | 48  | 56  | 35  | 28  | 26  |
-| Expert, alone (54, ±7)           | 81  | 52  | 70  | 50  | 52  | 33  | 28  |
+| Human-like, alone (108, ±5)      | 69  | 55  | 53  | 50  | 38  | 33  | 33  |
+| the same, without Sunbara        | 67  | 52  | 50  | 47  | 34  | 29  | 29  |
+| Human-like, two (60 or 120, ±6)  | 68  | 65  | 55  | 59  | 43  | 38  | 44  |
+| Human-like, three (60, ±6)       | 78  | 58  | 55  | 52  | 48  | 38  | 40  |
+| Human-like, four (60 or 120, ±6) | 73  | 70  | 67  | 77  | 47  | 47  | 42  |
+| Hard, alone (54, ±7)             | 65  | 39  | 48  | 56  | 35  | 33  | 26  |
+| Expert, alone (54, ±7)           | 81  | 52  | 70  | 50  | 52  | 39  | 28  |
 
 Alone, with the human-like hand:
 
 |                                           | 1       | 2       | 3       | 4       | 5       | 6       | 7       |
 | ----------------------------------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
-| Gets as far as the boss, %                | 94      | 81      | 87      | 88      | 90      | 97      | 88      |
-| Lost to the boss with under 35% left, %   | 63      | 72      | 54      | 51      | 84      | 26      | 23      |
-| Boss's health left in the middle loss, %  | 30      | 17      | 30      | 33      | 26      | 51      | 57      |
-| Minutes of fighting in a won climb        | 9       | 12      | 9       | 9       | 9       | 9       | 8       |
-| Champions who fight close / from range, % | 65 / 72 | 40 / 67 | 48 / 57 | 50 / 50 | 42 / 35 | 35 / 33 | 19 / 38 |
+| Gets as far as the boss, %                | 94      | 81      | 87      | 88      | 90      | 96      | 88      |
+| Lost to the boss with under 35% left, %   | 63      | 72      | 54      | 51      | 84      | 45      | 23      |
+| Boss's health left in the middle loss, %  | 30      | 17      | 30      | 33      | 26      | 40      | 57      |
+| Minutes of fighting in a won climb        | 9       | 12      | 9       | 9       | 9       | 8       | 8       |
+| Champions who fight close / from range, % | 65 / 72 | 40 / 67 | 48 / 57 | 50 / 50 | 42 / 35 | 42 / 26 | 19 / 38 |
 
 A party's won climb takes 7 to 14 minutes of fighting (four in zone 7: 13 in the
 middle, the longest 26), and none of those measured ran out of time. This bot takes a pair's missing half whenever it is offered,
@@ -116,8 +121,11 @@ which people won't always do. Raw data: the branch `claude/spire-2-0-rules-data`
 - **Four climbers in zone 4** do better than asked (77 here, 66 of 120 with a
   slightly smaller boss: chance is part of it). Look again once real parties have
   played it.
-- **Zone 6 is lost with half the boss's health left** in the middle loss: not the
-  close fight it should be.
+- **Zone 6 alone is hardest on Halcyra and Mystowl**: 10 and 6 wins in 200
+  climbs each (±1.5 points), under the one in ten asked for. Heat Mark ends
+  nearly half of their fights with Lumiwick. The open heart doesn't move them (8
+  and 8 wins at 4.9 s), and more time to leave a settled mark didn't seem to (18
+  climbs each). Range does worse than close there, too (26 against 42).
 - **The order of the zones holds for the human-like hand only.** Hard finds zone
   4 easier than zones 2 and 3, Expert finds zone 3 easier than zone 2.
 - **The stand-in for a climber who lost the connection** plays at Normal, which

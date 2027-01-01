@@ -87,7 +87,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "見て！闘技場、すぐそこ！プランB、大成功！",
   "story.ch1.planC.fourSeconds": "登るのに午前中いっぱい。落ちるのに四秒。",
   "story.ch1.planC.planC": "…よし。プランC。",
-  "story.ch1.planC.scout": "オレ、先に様子を見てくる。キャンプで会おう！",
+  "story.ch1.planC.scout": "オレ、先に峡谷を見てくるね。追いかけてきて！",
   "story.ch1.planC.fillHoles": "先に、掘った穴を埋めてくるね。峡谷で会おう！",
 
   // Before stage 4.
@@ -103,7 +103,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…かまれたりしない？",
   "story.ch1.acorn.headbutts": "いえいえ。頭突きだけです。",
   "story.ch1.acorn.forThem":
-    "子どもたちの代わりに、お願いします。Cragmuffのひづめに、直接渡してください。",
+    "ひづめに手渡しで、お願いします。角は、みんなの自信作なんです。",
   "story.ch1.rule.stop":
     "止まって！あの峡谷は、目立ちたがりを食べちゃうよ。一人じゃ行かせない。",
   "story.ch1.rule.show":
@@ -258,6 +258,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t7":
     "柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。",
   "story.why.c1-t8": "Cragmuffは中にひとりきり。様子を見に行こう。",
+  "story.encore.c1-t8": "Cragmuffの攻撃が33%強くなる。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Cragmuffを柱にぶつけて弱らせよう。戦いをやめたら、その輪の中へ。",

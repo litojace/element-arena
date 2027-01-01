@@ -73,7 +73,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "조용하니 좋네요. 그럼 힌트 하나. 빛을 비춰서 그림자가 있는 쪽을 찾아요.",
   "story.ch3.workshop.yours": "저거 그쪽 그림자예요? 여기 두고 갔네요.",
   "story.ch3.workshop.wantsATussle":
-    "대련하고 싶대요. 뭐, 당연하죠. 그쪽이니까요.",
+    "대련하려고 친구까지 데려왔네요. 그럴 만하죠. 그쪽 그림자잖아요.",
   "story.ch3.workshop.backOn":
     "자, 다시 붙었어요. …조금 삐뚤네요. 잘 어울려요.",
   "story.ch3.roof.properly": "저를 좀 무서워해 줄래요? 딱 한 번만? 제대로?",
@@ -217,7 +217,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s2": "그림자를 두고 왔어요. 가서 찾아와요.",
   "story.why.c3-t7": "에코가 등불 마당의 문을 막고 있어요. 밝은 칸에 서요.",
   "story.why.c3-t8": "고양이 수십 마리. 그림자는 하나. 빛을 가져가요.",
-  "story.encore.c3-t8": "Inkpurr의 공격이 60% 더 아파요.",
   "story.name.c3-t1": "왁!",
   "story.name.c3-t2": "나는 어느 쪽?",
   "story.name.c3-t4": "숨바꼭질",

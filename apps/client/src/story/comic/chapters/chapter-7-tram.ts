@@ -177,7 +177,10 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          cues: [{ at: 300, cue: "mm" }],
+          cues: [
+            { at: 300, cue: "fawnInTheRail" },
+            { at: 1200, cue: "tramBell" },
+          ],
           shake: { at: 1900, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -396,7 +399,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 3600,
-          cues: [{ at: 300, cue: "mm", cutAfter: 350 }],
+          cues: [{ at: 300, cue: "fawnCutOff" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.12 },
@@ -456,13 +459,26 @@ export const CHAPTER_7_TRAM: Comic = {
       ],
     },
     {
-      // The rail by itself: a drop falls, and nothing hums. No words.
+      // The rail by itself: its hum dies away, seen and heard at once, and
+      // then only rain. No words.
       id: "rail",
       panels: [
         {
           backdrop: "coilworks-rail-close",
           width: 1,
           ms: 2600,
+          cues: [{ at: 400, cue: "fawnHearsThem" }],
+          sounds: [
+            {
+              text: "mm~",
+              x: 41,
+              bottom: 13,
+              tilt: -4,
+              size: "soft",
+              at: 400,
+              until: 1100,
+            },
+          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -497,7 +513,7 @@ export const CHAPTER_7_TRAM: Comic = {
               pose: "idle",
               facing: "left",
               mood: "normal",
-              tilt: -7,
+              headLean: -18.5,
               spot: { x: 57.5, bottom: 18.2, height: 29.4 },
             },
             {

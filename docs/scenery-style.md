@@ -62,7 +62,7 @@ it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
   hangs, hangs plumb from a fixing you can see; what stands rests on
   something; a trail lies behind what moves.
 - Light stays drawn, never painted into a picture: glows, fire, lamp
-  beams, holograms, glare on glass (`LIT`, `den-lit`). Painted, they took a
+  beams, holograms, glare on glass. Painted, they took a
   prop's shade and became dark halos and blots (owner, 8 and 9 Dec).
 
 ## 4. Materials and depth
@@ -93,8 +93,12 @@ puffs again:
 - **The day's colors** (`Air.sea`, shade / half tone / light), the owner's pick
   ("ít tím lại 1 chút"): `#b7b7d4` / `#f0e8e8` / `#fffbf2`. Bright cream tops,
   a soft blue lilac underneath, never dirty gray, pink or strongly violet.
-- **Another hour takes that hour's light:** pale and moonlit at night, warm at
-  dusk, the same soft form.
+- **Another hour takes that hour's light:** warm at dusk, dark at night, the
+  same soft form. At night a cloud is never white unless the moon is beside it
+  in the picture (owner, 31 Dec: "khung cảnh buổi tối mà mây trắng như vậy có
+  đúng ko?"): its body is close to the sky's color and only its top takes a
+  little moonlight. The finale's night, the owner's pick: `#303c7a` /
+  `#4c5a9c` / `#8794cf` (`vale_night/air.py`). No star shines in front of one.
 - **Only painted scenery** (story backdrops, maps, dens, what lies round a
   court or an arena). A cloud that is part of a skill, an effect or an outfit,
   beside outlined champions, keeps the game's own drawn line (owner, 31 Dec,

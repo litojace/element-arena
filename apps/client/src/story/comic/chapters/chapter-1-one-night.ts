@@ -7,7 +7,6 @@
 import type { Comic } from "../comic-types";
 import { nextChapterPage } from "../comic-caption";
 import { noteBack } from "../hum-so-far";
-import { KEEPER_NOTES } from "../cues/notes";
 
 export const CHAPTER_1_ONE_NIGHT: Comic = {
   id: "ch1.oneNight",
@@ -26,8 +25,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           width: 1,
           ms: 5400,
           cues: [
-            { at: 500, cue: "bonk" },
-            { at: 1000, cue: "keeperNote", semitones: KEEPER_NOTES.do },
+            { at: 560, cue: "bonk" },
+            { at: 1000, cue: "givesDo" },
             { at: 4600, cue: "mm" },
           ],
           camera: {
@@ -133,8 +132,7 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           cues: [
             {
               at: 400,
-              cue: "keeperNote",
-              semitones: KEEPER_NOTES.do,
+              cue: "givesDo",
               volume: 0.6,
             },
             { at: 1300, cue: "mm", volume: 1.4 },

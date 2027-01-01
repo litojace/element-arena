@@ -207,6 +207,21 @@ describe("a modeled zone", () => {
       }
   });
 
+  it("shows what stands close by sharper, clear of the platform", () => {
+    const sheets = framedSheets({ exists: () => false } as never, view(10));
+    const [near] = sheets.filter((s) => s.key.endsWith("-near"));
+    expect(near.pieces.length).toBeGreaterThan(0);
+    for (const { k } of sheets.filter((s) => s !== near))
+      expect(near.k).toBeGreaterThan(2 * k);
+    for (const { x, y, w, h } of near.pieces) {
+      expect(x + w <= 0 || x >= RULES.width || y + h <= 0).toBe(true);
+      expect(x).toBeGreaterThanOrEqual(MODELED_SPIRE_RECT.x);
+      expect(x + w).toBeLessThanOrEqual(
+        MODELED_SPIRE_RECT.x + MODELED_SPIRE_RECT.w,
+      );
+    }
+  });
+
   it("names the pictures of what shows, and holds them until painted", () => {
     const ready = vi.spyOn(modeledPictures, "ready").mockReturnValue(false),
       drop = vi.spyOn(modeledPictures, "drop");

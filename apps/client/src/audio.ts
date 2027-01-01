@@ -118,13 +118,18 @@ function limiter(ctx: AudioContext, threshold: number) {
 /** The ratio a call plays at: its own pitch, and a little chance on top. */
 export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
   (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
-/** How long a sound cut short takes to fall silent (s): no click. */
+/** How long a sound cut short takes to fall silent (s), at least: no click. */
 const CUT_FADE = 0.05;
-/** A way into `bus` that falls silent at `at`. */
-export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
+/** A way into `bus` that falls silent from `at`, over `fade` seconds. */
+export function cutShort(
+  ctx: BaseAudioContext,
+  bus: AudioNode,
+  at: number,
+  fade = CUT_FADE,
+) {
   const gate = ctx.createGain();
   gate.gain.setValueAtTime(1, at);
-  gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);
+  gate.gain.linearRampToValueAtTime(0, at + Math.max(fade, CUT_FADE));
   gate.connect(bus);
   return gate;
 }
@@ -141,6 +146,12 @@ const SFX_VOICES_OTHERS = 9;
 /** What must be heard is never held down; a skill says its own lane. */
 const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
   call.lane ?? (call.priority === 3 ? "alerts" : "small");
+
+/** What can hold the scene's song down (holdMusic). */
+export type MusicHolder = "story" | "notes";
+/** How it comes back from each (a time constant, s): at once after a story
+ * comic, slowly after the Plaza's notes, in about four seconds. */
+const MUSIC_BACK: Record<MusicHolder, number> = { story: 0.3, notes: 1.4 };
 
 export class AudioManager {
   private lastRaidSound = new Map<string, number>();
@@ -352,20 +363,22 @@ export class AudioManager {
     );
   }
   /** A screen that plays without the scene's song (a story comic) holds it down. */
-  private musicHeld = false;
+  private musicHeld = new Set<MusicHolder>();
   /**
    * Fade the scene's song out under a screen that plays without it (a
    * story comic, docs/story/04-systems.md), over about a second, and back
    * in when it closes. Only the scene's bus: the slider's level is kept.
+   * Each screen holds it for itself (`by`): it is back once none does.
    */
-  holdMusic(held: boolean) {
-    if (this.musicHeld === held) return;
-    this.musicHeld = held;
+  holdMusic(held: boolean, by: MusicHolder = "story") {
+    if (this.musicHeld.has(by) === held) return;
+    if (held) this.musicHeld.add(by);
+    else this.musicHeld.delete(by);
     if (this.context && this.sceneBus)
       this.sceneBus.gain.setTargetAtTime(
-        held ? 0 : 1,
+        this.musicHeld.size ? 0 : 1,
         this.context.currentTime,
-        0.3,
+        held ? 0.3 : MUSIC_BACK[by],
       );
   }
   /** Out of a scene, or onto a new context: nothing of it goes on. */
@@ -637,7 +650,7 @@ export class AudioManager {
         limiter(this.context, -14) ?? this.context.destination,
       );
       this.sceneBus = this.context.createGain();
-      this.sceneBus.gain.value = this.musicHeld ? 0 : 1;
+      this.sceneBus.gain.value = this.musicHeld.size ? 0 : 1;
       this.sceneBus.connect(this.musicBus);
       const length = Math.floor(this.context.sampleRate);
       this.noise = this.context.createBuffer(
@@ -682,7 +695,9 @@ export class AudioManager {
     const { ctx } = on,
       lane = on.mix.lane(laneOf(call)),
       t = ctx.currentTime;
-    const bus = call.cut ? cutShort(ctx, lane, t + call.cut) : lane;
+    const bus = call.cut
+      ? cutShort(ctx, lane, t + call.cut, call.cutFade)
+      : lane;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
       this.startClip(ctx, bus, {

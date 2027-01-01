@@ -342,6 +342,75 @@ for (const you of LIT)
     expect(strays).toEqual([]);
   });
 
+// You poke Terradon's stone with what you have in your paw: short, tall,
+// armed or not, you stand clear of the stone, then the poke lands on it
+// (ComicPanel.touch, `strikes`; chapter 1's opening).
+for (const champion of ["tidefin", "halcyra", "lumoth", "voltkit"] as const)
+  test(`${champion}'s poke lands on the sleeping stone`, async ({ page }) => {
+    await page.goto("/");
+    const seen = await page.evaluate(
+      async ({ src, champion }) => {
+        const [{ CHAPTER_1_OPENING }, { ComicStage }] = await Promise.all([
+          import(/* @vite-ignore */ `/@fs${src}chapters/chapter-1-opening.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+        ]);
+        const opening = CHAPTER_1_OPENING as Comic;
+        const pages = opening.pages.filter(({ id }) => id === "wake");
+        const stage = await ComicStage.open(
+          { ...opening, pages },
+          { champion, skin: null },
+        );
+        await stage.whole();
+        const { rigs } = stage as unknown as { rigs?: LiveGame };
+        if (!rigs) throw new Error(`${champion}: its cast didn't paint`);
+        const node = document.createElement("div");
+        node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
+        document.body.append(node);
+        const BEGINS = 60_000,
+          FRAME = 20;
+        let clock = BEGINS;
+        performance.now = () => clock;
+        Math.random = () => 0.5;
+        const [panel] = stage.comic.pages[0].panels;
+        /** The air between you and the stone at `ms`, in canvas heights: the
+         *  narrowest on any row above your feet. */
+        const airAt = (ms: number) => {
+          while (clock < BEGINS + ms) {
+            clock += FRAME;
+            rigs.game.step(clock, FRAME);
+          }
+          const { canvas } = rigs.game;
+          const { width, height } = canvas;
+          const d = canvas.getContext("2d")!.getImageData(0, 0, width, height);
+          const solid = (x: number, y: number) =>
+            d.data[(y * width + x) * 4 + 3] > 200;
+          const [stone, you] = rigs.playing.cast.map(
+            ({ at }) => (at.x * width) / 690,
+          );
+          let gap = Infinity;
+          for (let y = 0; y < height * 0.8; y++) {
+            let empty = 0;
+            for (let x = Math.round(you); x < stone; x++)
+              if (!solid(x, y)) empty++;
+            gap = Math.min(gap, empty);
+          }
+          return gap / height;
+        };
+        stage.play(panel, node, { still: false, from: 0 });
+        const { at, pose } = panel.touch!.strikes!;
+        const you = panel.actors.find((a: { who: string }) => a.who === "you")!;
+        const beat = you.beats!.find((b: { pose: string }) => b.pose === pose)!;
+        const standing = airAt(beat.at - 60);
+        const poking = airAt(beat.at + at * 1000);
+        stage.close();
+        return { standing, poking };
+      },
+      { src: SRC, champion },
+    );
+    expect(seen.standing).toBeGreaterThan(0.06);
+    expect(seen.poking).toBeLessThan(0.02);
+  });
+
 // Waking the game draws a frame at once, and the browser stamps the frame
 // after it with a moment earlier: a panel's clock ran back as it opened, and
 // Halcyra's head, looking about from before its cheer began, stayed in the
@@ -505,10 +574,13 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
         };
         try {
           const stage = await ComicStage.open(comic, you);
-          await stage.whole();
-          const cast = comic.pages
-            .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+          // The first page's as it is made: a later page may paint the same
+          // pose again.
+          await stage.until(0);
+          const cast = comic.pages[0].panels
+            .flatMap(({ actors }) => actors)
             .every((a) => stage.still(a)?.canvas.width);
+          await stage.whole();
           stage.close();
           return { paintings, leftOver, cast };
         } finally {
@@ -518,9 +590,11 @@ test("a cast that comes out empty is painted once more", async ({ page }) => {
       { src: SRC, comic: COMICS[0], you: YOU, empty },
     );
   const first = COMICS[0].pages[0].id;
+  // The log names the pose that came out empty: the page's first figure.
+  const [{ who }] = COMICS[0].pages[0].panels[0].actors;
   const paintings = COMICS[0].pages.length + 1;
   const again = new RegExp(
-    `^warning comic ${COMICS[0].id}: page ${first} didn't paint.*halcyra`,
+    `^warning comic ${COMICS[0].id}: page ${first} didn't paint.*${who === "you" ? YOU.champion : who}`,
   );
   expect(await open(1)).toEqual({ paintings, leftOver: 0, cast: true });
   expect(said).toEqual([expect.stringMatching(again)]);

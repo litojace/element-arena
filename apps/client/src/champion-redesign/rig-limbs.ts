@@ -91,7 +91,7 @@ const REACH_FROM = 0.4,
  * (radians): apart, so an arm that hovers there doesn't flicker.
  */
 export const RAISED_AT = 0.62;
-const LOWERED_AT = 0.46;
+export const LOWERED_AT = 0.46;
 /** Its length as it takes over: the paw is where the resting arm's was. */
 const RAISED_FROM = 0.84;
 /** Which arms show the drawing made for being raised. */

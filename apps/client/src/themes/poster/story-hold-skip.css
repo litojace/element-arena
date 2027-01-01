@@ -1,0 +1,76 @@
+/* Skip, held to leave (story/hold-skip.ts): the comics' and the premiere's.
+   An ink block with cream words, not red: it goes on with the story's next
+   thing and leaves nothing that can be lost (the Notebook keeps the comic).
+   Held, cream fills it from the left and a ring beside the words fills
+   clockwise: a phone's thumb hides one, never both. */
+:root[data-ui="poster"] .hold-skip {
+  position: relative;
+  flex: none;
+}
+:root[data-ui="poster"] .hold-skip .hs-button {
+  position: relative;
+  width: 100%;
+  gap: 8px;
+  overflow: hidden;
+  /* A finger that holds it scrolls, selects and opens nothing. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root[data-ui="poster"] .hold-skip .hs-ring {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  /* (Round to its edge: none of the kit's pull for a drawn icon.) */
+  margin-left: 0;
+  fill: currentColor;
+}
+:root[data-ui="poster"] .hold-skip .hs-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+:root[data-ui="poster"] .hold-skip .hs-track {
+  opacity: 0.35;
+}
+:root[data-ui="poster"] .hold-skip .hs-turn {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+/* The same words and ring in ink on cream, over the block, seen as far as it
+   is filled. */
+:root[data-ui="poster"] .hold-skip .hs-full {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: inset(0 100% 0 0);
+}
+:root[data-ui="poster"] .hold-skip .hs-full > span {
+  margin-right: calc(-1 * var(--btn-tracking));
+  text-box: trim-both cap alphabetic;
+}
+/* Let go too soon: bare words beside it, for a moment. Where they stand is
+   the screen's: over its foot here, in the comic's head (story.css). */
+:root[data-ui="poster"] .hold-skip .hs-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  margin: 0;
+  color: var(--paper);
+  font: 800 calc(15px * var(--text-scale, 1)) / 1.35 var(--font-body);
+  text-shadow: var(--bare-word-rim);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+:root[data-ui="poster"] .hold-skip .hs-hint.is-shown {
+  opacity: 1;
+}

@@ -5,6 +5,7 @@
  * and what they call it.
  */
 import type { ComicActor, ComicPage } from "../comic-types";
+import { HMMM } from "../cues/notes";
 import { HALL_ROW, JUST_OFF } from "./hall-rows";
 
 /** Its coat is the tuned one from the first moment on. */
@@ -144,7 +145,7 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
         width: 1,
         ms: 8200,
         lamp: { from: 1 },
-        cues: [{ at: 400, cue: "mm", semitones: 4, cutAfter: 700 }],
+        cues: [{ at: 400, cue: "fawnToItself" }],
         actors: [
           leansIn("snoozaku", 50, 24, 5),
           leansIn("inkpurr", 61, 24, -7),
@@ -223,7 +224,8 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
         ms: 7200,
         lamp: { from: 1 },
         shake: { at: 2600, strength: "light" },
-        cues: [{ at: 5200, cue: "mm", semitones: 4 }],
+        // Its happiest word: it is no longer hiding.
+        cues: [{ at: 5200, cue: "fawnLovesIt", volume: HMMM }],
         actors: [
           leansIn("tidelotl", 60, 27, -6),
           leansIn("lumiwick", 31.5, 27, 6),
@@ -241,8 +243,9 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             who: "you",
             pose: "sit",
             facing: "left",
-            // (Its face clear of the light that drifts in the hall.)
-            spot: { x: 48, bottom: HALL_ROW.near, height: 40 },
+            // (Its face clear of the light that drifts in the hall, and it
+            // of Fizz's bubble.)
+            spot: { x: 49, bottom: HALL_ROW.near, height: 40 },
           },
           {
             who: "crackle",

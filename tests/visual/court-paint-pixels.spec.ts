@@ -221,6 +221,8 @@ test("a picture worked out over frames draws only in its last step", async ({
   // Drawing a canvas's queued work part way through gave a few different
   // pixels on CI (#1412): a picture's steps before its last do pure work
   // only (Prepare, courts/types.ts), and every canvas call is in its last.
+  // The Bamboo Dojo's were the ones with steps before it; drawn from its
+  // pictures, each is one step.
   await openHub(page);
   const steps = await page.evaluate(async (root) => {
     const jobs = await import(
@@ -262,8 +264,8 @@ test("a picture worked out over frames draws only in its last step", async ({
     return out;
   }, ROOT);
   expect(steps).toEqual({
-    "arena-floor-court-classic": { steps: 2, drawnIn: [2] },
-    "court-surround-classic": { steps: 4, drawnIn: [4] },
+    "arena-floor-court-classic": { steps: 1, drawnIn: [1] },
+    "court-surround-classic": { steps: 1, drawnIn: [1] },
   });
 });
 
@@ -277,9 +279,8 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
   // one, is in a frame of its own and added in the next, on a CPU six times
   // slower: the most a court is ever split. Tide Pools first (its surround,
   // thousands of reeds, is the picture a GPU draws least alike twice: the
-  // issue #1447), then the Coliseum (its floor and surround worked out over
-  // frames), the court with the most blocks, and Sandstorm Canyon (drawn
-  // from pictures it waits for).
+  // issue #1447), then the Bamboo Dojo and Sandstorm Canyon (drawn from
+  // pictures they wait for) with the court with the most blocks between.
   test.setTimeout(480_000);
   await page.route("**/court-paint/ground-textures.ts*", async (route) => {
     const response = await route.fetch(),
@@ -305,15 +306,15 @@ test("with the smallest budget on a slow CPU, each picture is still whole", asyn
     ["tide-pools", "classic", "frostbite-lake", "sandstorm-canyon"],
     6,
   );
-  // The game ran on the 1 ms budget, and painted the staged pictures a
-  // stage a frame.
+  // The game ran on the 1 ms budget, and painted each
+  // picture in a frame of its own.
   expect(await page.evaluate(() => (window as any).__groundBudget(1000))).toBe(
     1,
   );
   expect(await page.evaluate(() => (window as any).__stages)).toMatchObject({
     "arena-floor-court-sandstorm-canyon": 1,
-    "arena-floor-court-classic": 2,
-    "court-surround-classic": 4,
+    "arena-floor-court-classic": 1,
+    "court-surround-classic": 1,
     "arena-floor-court-tide-pools": 1,
   });
   expect(Object.keys(all)).toEqual(

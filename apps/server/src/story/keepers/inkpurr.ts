@@ -21,7 +21,6 @@ import {
   type Fighter,
   type Input,
 } from "../../../../../packages/shared/src/index.js";
-import { STORY_KEEPER } from "../../../../../packages/shared/src/story/allies.js";
 import { STORY_LINES } from "../../../../../packages/shared/src/story/lines.js";
 import type { GloomshadeArena } from "../../raid-gloomshade.js";
 import type { RaidStoryContext, RaidStoryHint } from "../../raid-story.js";
@@ -166,6 +165,14 @@ function withThePlayer(
 }
 
 /**
+ * On the trail against its solo raid (docs/story-chapter-3.md, "Balance"). At
+ * the everyday health (STORY_KEEPER, ×1.7) and hits it was the one Keeper
+ * with no danger in it: in a middling game nobody dropped under 80% health.
+ * Gentler than bots can show: they step out of every warned attack.
+ */
+const TRAIL = { health: 2.1, damage: 1.6 };
+
+/**
  * Its Encore against its solo raid (docs/story-chapter-3.md, "Balance"). At
  * the everyday ×1 the human-like bot won 97%; more health alone made the
  * fight long before it made it hard (×2.4: 71%, 330 s), so it hits harder
@@ -179,6 +186,6 @@ const ENCORE = { health: 2.07, damage: 1.6 };
 export const INKPURR: StoryKeeper = {
   phase: lightsOn,
   hint: inkpurrAllies,
-  health: { trail: STORY_KEEPER.health, encore: ENCORE.health },
-  encoreDamage: ENCORE.damage,
+  health: { trail: TRAIL.health, encore: ENCORE.health },
+  damage: { trail: TRAIL.damage, encore: ENCORE.damage },
 };

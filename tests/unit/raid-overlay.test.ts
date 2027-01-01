@@ -98,7 +98,7 @@ it.each(["briefing", "intermission"])(
       querySelector: (selector: string) =>
         !html
           ? null
-          : selector === ".raid-overlay, .rc-card, .rites-screen"
+          : selector === ".raid-overlay, .bf, .rites-screen"
             ? card
             : // The briefing scrolls its panel body
               // (.rc-body); the rites screen scrolls its tiles (only with a

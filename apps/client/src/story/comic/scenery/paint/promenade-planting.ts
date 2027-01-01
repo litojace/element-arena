@@ -144,15 +144,6 @@ export function palmTub(
   inkAt(c, s, 1.6);
 }
 
-/** A palm in its marble tub at the context's origin. */
-export function pottedPalm(c: Ctx, s: number, haze: Haze, p: PalmLook) {
-  const { h, side, seed } = p;
-  const r = rng(seed);
-  const tub = h * 0.17;
-  palm(c, s, haze, p, { lean: (r() - 0.5) * h * 0.05, foot: tub, r });
-  palmTub(c, s, haze, { tub, wide: h * 0.13, side, seed });
-}
-
 /**
  * A palm's trunk and crown, no pot: its trunk starts at `foot` over the
  * context's origin and bends `lean` to one side on its way up. `browned`:

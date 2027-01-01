@@ -7,6 +7,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Comic, ComicActor } from "../comic-types";
 import { MOSS, type OldOne } from "./finale-old-ones";
+import { OUT_IN_THE_OPEN } from "../cues/notes";
 import { HALL_ROW } from "./hall-rows";
 
 /** An old Echo that has fought its first tussle: down on its moss again. */
@@ -362,6 +363,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-ridge",
           width: 1,
           ms: 4600,
+          cues: [{ at: 200, cue: "stoneLands" }],
           shake: { at: 200, strength: "strong" },
           lamp: { from: 0, to: 1, at: 100, ms: 260 },
           props: [
@@ -430,8 +432,8 @@ export const FINALE_REVEAL: Comic = {
           width: 1,
           ms: 7000,
           cues: [
-            { at: 3400, cue: "mm", volume: 0.7 },
-            { at: 6000, cue: "mm", semitones: 5, cutAfter: 160 },
+            { at: 3400, cue: "fawnSlipsOut", volume: 0.7 * OUT_IN_THE_OPEN },
+            { at: 6000, cue: "fawnHic", volume: OUT_IN_THE_OPEN },
           ],
           lamp: { from: 0, to: 1, at: 0, ms: 2000 },
           shake: { at: 3700, strength: "light" },
@@ -586,7 +588,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-cavern",
           width: 1,
           ms: 4200,
-          cues: [{ at: 700, cue: "mm", semitones: 5, cutAfter: 160 }],
+          cues: [{ at: 700, cue: "fawnHic", volume: OUT_IN_THE_OPEN }],
           lamp: { from: 0.85 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
@@ -612,14 +614,15 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "auralynx",
               pose: "sit",
+              meditates: true,
               facing: "left",
-              spot: { x: 61, bottom: HALL_ROW.near, height: 52 },
+              spot: { x: 59, bottom: HALL_ROW.near, height: 52 },
             },
           ],
           sounds: [
             {
               text: { line: "story.finale.hic" },
-              x: 45,
+              x: 43,
               bottom: 52,
               tilt: 6,
               size: "soft",
@@ -832,7 +835,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-cavern",
           width: 1,
           ms: 3200,
-          cues: [{ at: 1500, cue: "mm", semitones: 4, cutAfter: 420 }],
+          cues: [{ at: 1500, cue: "fawnAsks" }],
           lamp: { from: 0.8, to: 0.95, at: 900, ms: 1200 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
@@ -882,6 +885,7 @@ export const FINALE_REVEAL: Comic = {
           width: 1,
           ms: 8000,
           lamp: { from: 0.95 },
+          cues: [{ at: 4300, cue: "iceCrack", cutAfter: 1000 }],
           shake: { at: 4600, strength: "light" },
           camera: {
             from: { x: 0, y: -10, zoom: 1.35 },

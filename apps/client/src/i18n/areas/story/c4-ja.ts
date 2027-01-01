@@ -8,7 +8,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.before.hum":
     "七人のキーパーが「ひびき」を守っている。どこにでも流れている歌だ。",
   "story.ch4.before.count":
-    "今は、ずれている。三人は元の音に戻ったのに、たいして変わらない。",
+    "その歌が今、ずれている。三人が元の音に戻っても、あまり変わらない。",
   "story.ch4.previously":
     "前回：ランタンがまた灯った。そしてみんな、立ったまま眠りこんだ。",
   "story.ch4.before.mystowlSaw":
@@ -43,13 +43,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Zestの夢だ。もれてきてる。あの中なら、誰でも必殺技がすぐ使える。",
   "story.ch4.roof.onTheBridge":
-    "しかも、橋の真ん中に居座ってる。だから、中を通っていこう。",
+    "それも、橋の真ん中に。エコーつきで。…中を通るしかないね。",
   "story.ch4.field.title": "何匹だっけ？",
-  "story.ch4.field.popped": "ポン！Zestの勝ち。夢の中でね。見て、あの笑顔。",
+  "story.ch4.field.popped":
+    "ポン！Zestの勝ち。Mystowlはまたお昼寝。見て、Zestのあの笑顔。",
   "story.ch4.field.counting": "三百十二匹、三百—",
   "story.ch4.field.lostCount": "—ああ、またわからなくなっちゃった。",
   "story.ch4.field.taller": "…見て…塔より大きいよ…",
-  "story.ch4.field.beBig": "子どもの夢だね。あの中では、みんな巨大。行こう！",
+  "story.ch4.field.beBig":
+    "あの子の夢だ。中では、みんな巨大になるんだよ。エコーまでね。行こう！",
   "story.ch4.captain.title": "ぱっちり",
   "story.ch4.field.smallAgain":
     "ふう、小さくなった。さっきは跳ねられなくて、ただ…ドスンって。",
@@ -95,7 +97,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.toMakeMochi":
     "でも、おもちを作るには、誰かがじっとしてなきゃ。",
   "story.ch4.bridge.anythingNice":
-    "それに、Snoozakuに良いものをあげた子、今まで誰もいないの。",
+    "それに、Snoozakuにおいしいものをあげた子、いないの。",
   "story.ch4.bridge.guardMortar":
     "だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？",
   "story.ch4.bridge.nightmares":
@@ -103,6 +105,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.done":
     "できた！ひと晩じゅう、じっとしてたんだよ！誰にも言わないでね。",
   "story.ch4.nest.title": "悪い夢、もうひとつ",
+  "story.ch4.nest.stillNight": "Snoozakuの巣。中は、まだ夜のまま。",
   "story.ch4.nest.oneMore": "んむ… もうひとつ… 悪い夢…",
   "story.ch4.nest.theyCanRest": "…それで… みんなが… 休めるなら…",
   "story.ch4.nest.getOut": "…起きられない…起きたら…悪い夢が…出ていっちゃう…",

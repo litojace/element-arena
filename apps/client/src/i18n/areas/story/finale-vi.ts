@@ -45,7 +45,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.previously.hum":
     "Bảy Thú Giữ Nốt cùng gìn giữ Tiếng Ngân, bài hát ẩn trong mọi thứ.",
   "story.finale.previously.count":
-    "Cả bảy Thú Giữ Nốt đều đã đúng nốt trở lại.",
+    "Cả bảy Thú Giữ Nốt đều đã đúng tông trở lại.",
   "story.finale.previously.stillWrong": "Vậy mà Tiếng Ngân nghe vẫn sai.",
   "story.finale.previously.answered":
     "Lần trước: có gì đó đáp lại. Nốt sai ở ngay nơi bạn bắt đầu chuyến đi.",
@@ -198,6 +198,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wasIWrong": "Thì mình có nói sai đâu?",
   "story.finale.howBig": "BÉ SẼ LỚN TỚI CỠ NÀO?!",
   "story.finale.wakeMeForThat": "…Tới lúc\u00a0đó nhớ kêu mình dậy.",
+  "story.finale.nextMorning": "Sáng hôm sau, ai về nhà nấy.",
   "story.finale.byRoyalOrder":
     "Lệnh hoàng gia: ai cũng phải tới thăm nhau. …Ờ thì, trẫm xin đó.",
   "story.finale.tuesdays": "Ta sẽ ghé chơi. Mỗi thứ Ba. HA.",
@@ -216,6 +217,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.raceYou": "Đua coi ai tới trước!",
   "story.finale.goodAtWaiting":
     "Bạn lâu quá đó. Để mình chờ. …Giờ mình chờ giỏi rồi.",
+  "story.finale.somebodyNew": "Một buổi tối nọ, có bạn mới tới.",
   "story.finale.itsManners": "Phép lịch sự mà.",
   "story.name.finale-t1": "Cuộc Săn",
   "story.name.finale-t2": "Đi Xuống",

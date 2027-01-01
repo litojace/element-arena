@@ -9,7 +9,7 @@ import {
 } from "../../../packages/shared/src/journey";
 import { bountyFor, type Economy } from "../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
-import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
+import { menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
 import { LOBBY_FLOOR_Y } from "./ground";
 import { lowGraphics } from "./graphics-quality";
@@ -28,16 +28,18 @@ import {
 import { mountSpeechBubble } from "./lobby/speech-bubble";
 import { pickQuip, type QuipMove } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
-import {
-  GOLDEN_HOUR,
-  goldenHour,
-} from "../../../packages/shared/src/golden-hour";
 import "./lobby.css";
 import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
+import { goldenTagMarkup, mountGoldenTag } from "./lobby/golden-tag";
 import { syncStoryCard } from "./story/intro/lobby-card";
 import type { StoryNow } from "./story/intro/story-now";
-import { avatarImage } from "./portraits";
+import {
+  partyBar,
+  partyBarMarkup,
+  partyBarShows,
+  type PartyBarView,
+} from "./party/party-bar";
 import { openHubPanelNow } from "./ui/hub-panel";
 import { guideCard, guideStar, type GuideView } from "./getting-started";
 import { setPerfSource } from "./perf-hud";
@@ -279,6 +281,7 @@ export type LobbyAction =
   | "guide"
   | "spire"
   | "story"
+  | "golden"
   | "more-play";
 /** The corner's entrance (the star, the guide card), by keyframes name
  * (themes/poster/lobby.css). */
@@ -364,14 +367,9 @@ export interface LobbyView {
   /** You lead a party of two or more: "♛ You" under your fighter. */
   leading?: boolean;
   /** Party size including you (0: no party). */
-  partySize: number;
-  /**
-   * The party is open to everyone in Rooms (docs/rooms.md): its bar shows
-   * even while you are alone in it, and says so.
-   */
-  partyListed?: boolean;
-  /** The party's members as themselves (avatars), for its bar. */
-  partyFaces?: { name: string; avatar: string | null; leader: boolean }[];
+  /** Your party on its bar: one open to everyone in Rooms (docs/rooms.md)
+   * shows even while you are alone in it. */
+  partyBar: PartyBarView;
   economy?: Economy;
   /** Today's daily gift is there to claim (on top of Missions). */
   giftWaiting?: boolean;
@@ -649,7 +647,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   ).join("")}</nav>
 <i class="lobby-menu-edge" aria-hidden="true"></i>
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
-  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
+  ${partyBarMarkup("lobby")}
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0" hidden></div>
     <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle" data-preview-moves></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
@@ -664,12 +662,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   </div>
 </section>
 <aside class="lobby-cards" aria-label="${t("hub.cards.aria")}">
-  <button type="button" class="lobby-star" data-lobby-action="journey" id="lobby-journey"></button>
   <button type="button" class="lobby-card is-guide" data-lobby-action="guide" id="lobby-guide" hidden></button>
+  <button type="button" class="lobby-star" data-lobby-action="journey" id="lobby-journey"></button>
 </aside>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
+${goldenTagMarkup()}
 <div class="lobby-play">
-  <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
   <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b id="lobby-play-word">${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button><div class="lobby-play-status" id="lobby-play-status" role="status" hidden><b id="lobby-play-status-name"></b><small>${t("hub.play.picking")}</small></div>
 </div>`;
   document.body.append(layer);
@@ -705,36 +703,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     layer.querySelector<T>(`#${id}`)!;
   // The pet you take along, beside your fighter (pets/lobby-pet.ts).
   const pet = mountLobbyPet($("lobby-fighter"));
-  // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
-  // it starts to its end, with the time left. Text only, a few times a
-  // minute.
-  const goldenEl = $("lobby-golden");
-  /** Whether the sticker shows (unknown until the first look). */
-  let goldenShown: boolean | undefined;
-  const showGolden = () => {
-    const now = Date.now(),
-      g = goldenHour(now),
-      left = (g.on ? g.endsAt! : g.nextAt!) - now,
-      show = g.on || left <= GOLDEN_HOUR.soonHours * 3_600_000;
-    goldenEl.hidden = !show;
-    // In a party the sticker takes a band of its own over PLAY (the
-    // folded row has the party ticket beside PLAY: lobby-party.css).
-    layer.classList.toggle("has-golden", show);
-    // The band moves the party's row: the den's camera follows the feet.
-    if (goldenShown !== undefined && goldenShown !== show) aimSoon();
-    goldenShown = show;
-    goldenEl.classList.toggle("is-on", g.on);
-    if (!show) return;
-    const text = g.on
-      ? t("hub.golden.on", {
-          times: GOLDEN_HOUR.coins,
-          time: goldenClock(left),
-        })
-      : t("hub.golden.soon", { time: goldenClock(left) });
-    if (goldenEl.textContent !== text) goldenEl.textContent = text;
-  };
-  showGolden();
-  const goldenTimer = setInterval(showGolden, 15_000);
+  const goldenEnd = mountGoldenTag($("lobby-golden"), () =>
+    layer.classList.contains("is-covered"),
+  );
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
   const disarm = () => {
@@ -1039,37 +1010,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     clearTimeout(hopTimer);
     hopTimer = setTimeout(() => art.classList.remove("is-hopping"), 600);
   };
-  // The party in the bottom-left corner: a chip (its icon, faces and
-  // count) that unfolds into the ticket (Party, Rejoin room, Leave party)
-  // and folds again on a second tap, a tap anywhere else or Esc (owner,
-  // 6 Dec: a tidier Lobby). Folded when it first shows.
-  let partyOpen = false;
-  const setPartyOpen = (open: boolean) => {
-    partyOpen = open;
-    const bar = $("lobby-party-bar");
-    bar.classList.toggle("is-open", open);
-    const chip = $("lobby-party-chip");
-    chip.setAttribute("aria-expanded", String(open));
-    syncPartyChip();
-  };
-  const syncPartyChip = () => {
-    const chip = $("lobby-party-chip");
-    const label = partyOpen
-      ? t("hub.party.chip.hide")
-      : t("hub.party.chip.show", { n: partySizeNow });
-    if (chip.getAttribute("aria-label") !== label) {
-      chip.setAttribute("aria-label", label);
-      chip.title = label;
-    }
-  };
-  let partySizeNow = 0;
-  const onPartyOutside = (event: PointerEvent) => {
-    if (!partyOpen) return;
-    const at = event.target as Element | null;
-    if (at?.closest?.("#lobby-party-bar")) return;
-    setPartyOpen(false);
-  };
-  document.addEventListener("pointerdown", onPartyOutside, true);
+  // The party in the bottom-left corner (party/party-bar.ts).
+  const party = partyBar("lobby");
   layer.addEventListener("click", (event) => {
     const target = event.target as Element;
     // A party on the stage folds the rail (CSS: is-folded). A tap on the
@@ -1084,12 +1026,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         return unfold("rail");
       if (target.closest(".lobby-rail")) unfold(null);
     }
-    // The party chip (owner, 6 Dec): a tap unfolds the party's ticket, a
-    // second tap folds it; using any part of it folds it too.
-    if (target.closest("#lobby-party-chip")) return setPartyOpen(!partyOpen);
+    // The party chip folds and unfolds itself.
+    if (target.closest("#lobby-party-chip")) return;
     const action = target.closest<HTMLElement>("[data-lobby-action]")?.dataset
       .lobbyAction as LobbyAction | undefined;
-    if (action && target.closest("#lobby-party-bar")) setPartyOpen(false);
     const step =
       target.closest<HTMLElement>("[data-lobby-step]")?.dataset.lobbyStep;
     // Kick, on the leader's stage: a tap on a member's seat shows it, a
@@ -1136,9 +1076,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (action) options.onAction(action);
   });
   const onKey = (event: KeyboardEvent) => {
-    if (event.key === "Escape" && partyOpen) {
+    if (event.key === "Escape" && party.open) {
       event.preventDefault();
-      setPartyOpen(false);
+      party.fold();
       return;
     }
     if (event.key === "Escape" && layer.classList.contains("is-rail-open")) {
@@ -1517,7 +1457,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    */
   let lockKey = "";
   const syncLocks = (view: LobbyView) => {
-    const key = `${view.level}|${view.introRounds}|${view.partySize}`;
+    const key = `${view.level}|${view.introRounds}|${view.partyBar.size}`;
     if (key === lockKey) return;
     lockKey = key;
     level = view.level;
@@ -1771,8 +1711,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         row.dataset.count = String(count);
         // The rail folds while friends share the stage (and
         // while your party waits in Rooms: below).
-        layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
-        if (count < 2 && !view.partyListed) unfold(null);
+        layer.classList.toggle("is-folded", count > 1 || view.partyBar.listed);
+        if (count < 2 && !view.partyBar.listed) unfold(null);
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
@@ -1808,41 +1748,21 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // (about 70 ms on a 4× slowed CPU, 15 Dec 2026).
       if (cameraDue && !cameraFrame && !layer.classList.contains("is-covered"))
         aimCamera();
-      const partyShown = view.partySize > 1 || !!view.partyListed;
+      const partyShown = partyBarShows(view.partyBar);
       // A party of one open to everyone has the party's bar, so the Lobby
       // folds as for any party: the bar's corner is the folded slab's. Two
       // or more fold with the stage (above), whose glide and camera wait for
       // the friends' seats: turning it here as well re-aimed the camera in
       // the middle of a friend's entrance and cut it at its canvas's edge.
       if (
-        view.partySize < 2 &&
+        view.partyBar.size < 2 &&
         layer.classList.contains("is-folded") !== partyShown
       ) {
         layer.classList.toggle("is-folded", partyShown);
         if (!partyShown) unfold(null);
         aimCamera();
       }
-      setHudHidden($("lobby-party-bar"), !partyShown);
-      $("lobby-party-bar").classList.toggle("is-listed", !!view.partyListed);
-      // A party that ends folds its ticket: the next one starts as a chip.
-      if (!partyShown && partyOpen) setPartyOpen(false);
-      const sizeLine = t("hub.party.size", { n: view.partySize });
-      setHudText(
-        $("lobby-party-size"),
-        view.partyListed ? `${sizeLine} · ${t("hub.party.listed")}` : sizeLine,
-      );
-      const faces = (view.partyFaces ?? [])
-        .map(
-          (f) =>
-            `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: escape(f.name) }) : escape(f.name)}">${avatarImage(f.avatar)}</span>`,
-        )
-        .join("");
-      setInner($("lobby-party-faces"), faces);
-      setInner($("lobby-party-chip-faces"), faces);
-      setInner($("lobby-party-chip-count"), `${view.partySize}/4`);
-      partySizeNow = view.partySize;
-      syncPartyChip();
-      setInner($("lobby-party-count"), `${view.partySize}/4`);
+      party.update(view.partyBar);
       // In place (ui/patch.ts): updates come often (friends online, the
       // economy) and the corner's bar stays as it is.
       // A new player's guide (getting-started.ts) takes the Journey's place
@@ -1906,7 +1826,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     },
     close(options = {}) {
       closed = true;
-      clearInterval(goldenTimer);
+      goldenEnd();
       for (const timer of greetTimers) clearTimeout(timer);
       greetTimers.clear();
       arrived();
@@ -1938,7 +1858,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       coverWatch.disconnect();
       watchStar?.disconnect();
       watchStage?.disconnect();
-      document.removeEventListener("pointerdown", onPartyOutside, true);
+      party.destroy();
       unwatchGlint();
       setPerfSource("lobby", undefined);
       document.removeEventListener("ea-graphics-change", syncGraphics);
@@ -1968,8 +1888,3 @@ const AWAY = LOBBY_HIDERS.map(
 ).join(", ");
 /** The den picker's sheet (lobby-den-picker.ts): no "has-panel" under it. */
 const DEN_PICKER = "den-picker";
-/** Time left as h:mm (whole minutes, rounded up). */
-export function goldenClock(ms: number) {
-  const minutes = Math.max(1, Math.ceil(ms / 60_000));
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-}

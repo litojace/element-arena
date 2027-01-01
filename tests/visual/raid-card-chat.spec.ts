@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
+import { BRIEFING, GUIDE, closeGuide, openGuide } from "./briefing-page";
 import {
   createRoom,
   openHub,
   openPlayPanel,
   pushUntilBattle,
+  settle,
   snap,
 } from "./helpers";
 
 // On a phone, the battle's quick chat sits in the screen's top-left corner
-// while a raid's briefing is up. The card used to start under it (the title
-// and the first step hidden); now it starts to its right (raid-cards.css,
-// chat-corner in main.ts), with or without a notch on that side. Since the
-// card takes the whole screen (match-sheet.css, 22 Nov 2026), its content
-// (the steps and the foot) keeps that column. The results' chat:
-// results-beside.spec.ts.
+// while a raid's briefing is up: the page's title, and its guide's, start to
+// its right (themes/poster/briefing.css, chat-corner in lobby/hub.ts), with
+// or without a notch on that side, and on a desktop too, where it stands
+// lower. The results' chat: results-beside.spec.ts.
 for (const phone of [
   { name: "plain", insets: null },
   { name: "island", insets: { left: 59, right: 16, bottom: 21, top: 0 } },
@@ -54,28 +54,25 @@ for (const phone of [
           w.__snap.phase = phase;
           w.__push();
         }, phase);
-        const card = page.locator(".rc-card");
-        await expect(card).toBeVisible();
         await expect(page.locator(button)).toBeVisible();
-        await expect
-          .poll(async () => {
-            const b = (await page.locator(button).boundingBox())!;
-            const left = Math.min(
-              ...(await Promise.all(
-                [".rc-body", ".rc-foot"].map(
-                  async (q) => (await card.locator(q).boundingBox())!.x,
-                ),
-              )),
-            );
-            return left - (b.x + b.width);
-          })
-          .toBeGreaterThanOrEqual(4);
-        // The whole screen; the content still wide, inside it.
-        const c = (await card.boundingBox())!;
-        expect([c.x, c.width]).toEqual([0, 852]);
-        const body = (await card.locator(".rc-body").boundingBox())!;
-        expect(body.width).toBeGreaterThan(600);
-        expect(body.x + body.width).toBeLessThanOrEqual(852);
+        const clear = async (words: string) => {
+          const chat = (await page.locator(button).boundingBox())!;
+          const at = (await page.locator(words).boundingBox())!;
+          const title = await page.locator(words).evaluate((e) => {
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            return range.getBoundingClientRect().left;
+          });
+          expect(at.y, words).toBeLessThan(chat.y + chat.height);
+          expect(title - (chat.x + chat.width), words).toBeGreaterThan(0);
+        };
+        await settle(page);
+        await clear(`${BRIEFING} .bf-head .bf-title`);
+        const whole = (await page.locator(BRIEFING).boundingBox())!;
+        expect([whole.x, whole.width]).toEqual([0, 852]);
+        await openGuide(page);
+        await clear(`${GUIDE} .bf-title`);
+        await closeGuide(page);
         await snap(page, info, `raid-card-chat-${phone.name}-${phase}`);
       }
       expect(errors).toEqual([]);
@@ -121,7 +118,7 @@ for (const device of [
           w.__snap.phase = phase;
           w.__push();
         }, phase);
-        await expect(page.locator(".rc-card")).toBeVisible();
+        await expect(page.locator(BRIEFING)).toBeVisible();
         await expect(page.locator(button)).toBeVisible();
         await expect
           .poll(() =>
@@ -152,7 +149,7 @@ for (const device of [
               // where it has one (Poster's ink square), the sheet's
               // otherwise (the old look's bare icon).
               const own = rgba(getComputedStyle(b).backgroundColor);
-              const card = document.querySelector("#arena-overlay > .rc-card");
+              const card = document.querySelector("#arena-overlay > .bf");
               const back =
                 own[3] === 255
                   ? own

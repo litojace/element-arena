@@ -30,14 +30,14 @@ const STAYING: readonly ComicActor[] = [
     who: "you",
     pose: "idle",
     facing: "up",
-    spot: { x: 47, bottom: 6, height: 38 },
+    spot: { x: 47, bottom: 14, height: 34 },
   },
   {
     who: "fawnfare",
     pose: "idle",
     facing: "up",
     ...TUNED,
-    spot: { x: 56, bottom: 6, height: 27 },
+    spot: { x: 56, bottom: 14, height: 24 },
   },
 ];
 
@@ -53,9 +53,10 @@ const setOff = (
   ms: number,
   actors: readonly ComicActor[],
   bubbles: ComicBubble[],
+  caption?: ComicPanel["caption"],
 ): ComicPage => ({
   id,
-  panels: [{ ...MORNING, ms, actors: [...actors], bubbles }],
+  panels: [{ ...MORNING, ms, actors: [...actors], bubbles, caption }],
 });
 
 export const GOING_HOME: readonly ComicPage[] = [
@@ -64,7 +65,7 @@ export const GOING_HOME: readonly ComicPage[] = [
     7600,
     [
       ...STAYING,
-      keeper("tidelotl", { x: 17, bottom: 12, height: 57 }, "right", {
+      keeper("tidelotl", { x: 17, bottom: 20, height: 46 }, "right", {
         mood: "happy",
       }),
       keeper("lumiwick", { x: 84, bottom: 42, height: 38 }, "left", {
@@ -81,7 +82,7 @@ export const GOING_HOME: readonly ComicPage[] = [
         line: "story.finale.byRoyalOrder",
         left: 6,
         right: 58,
-        top: 5,
+        top: 14,
         at: 600,
       },
       {
@@ -89,20 +90,22 @@ export const GOING_HOME: readonly ComicPage[] = [
         line: "story.finale.tuesdays",
         left: 58,
         right: 4,
-        top: 8,
+        top: 14,
         at: 4200,
       },
     ],
+    // The page before was the evening's party.
+    "story.finale.nextMorning",
   ),
   setOff(
     "dont-knock",
     8200,
     [
       ...STAYING,
-      keeper("snoozaku", { x: 17, bottom: 11, height: 58 }, "right", {
+      keeper("snoozaku", { x: 17, bottom: 20, height: 46 }, "right", {
         pose: "sit",
       }),
-      keeper("cragmuff", { x: 82, bottom: 11, height: 56 }, "left"),
+      keeper("cragmuff", { x: 82, bottom: 20, height: 44 }, "left"),
     ],
     [
       {
@@ -129,11 +132,11 @@ export const GOING_HOME: readonly ComicPage[] = [
     [
       ...STAYING,
       // Two of it. The right one goes.
-      keeper("inkpurr", { x: 12, bottom: 12, height: 40 }, "right"),
-      keeper("inkpurr", { x: 29, bottom: 12, height: 40 }, "right", {
+      keeper("inkpurr", { x: 12, bottom: 20, height: 33 }, "right"),
+      keeper("inkpurr", { x: 29, bottom: 20, height: 33 }, "right", {
         mood: "happy",
       }),
-      keeper("prismell", { x: 79.5, bottom: 12, height: 60 }, "right", {
+      keeper("prismell", { x: 79.5, bottom: 20, height: 48 }, "right", {
         // It slides off, and says so.
         begins: { x: -2.5 },
         legs: [{ at: 2200, ms: 1800, to: { x: 0 } }],
@@ -218,7 +221,8 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             pose: "idle",
             facing: "right",
             mood: "happy",
-            spot: { x: 24, bottom: 8, height: 46 },
+            // The far gate, open and lit, shows between the two of them.
+            spot: { x: 34, bottom: 16, height: 42 },
           },
           {
             who: "you",
@@ -226,23 +230,23 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
             // To him: the running starts on the next page.
             facing: "left",
             mood: "happy",
-            spot: { x: 54, bottom: 8, height: 44 },
+            spot: { x: 75, bottom: 16, height: 40 },
           },
         ],
         bubbles: [
           {
             who: "wombolder",
             line: "story.finale.roadsOpen",
-            left: 4,
-            right: 62,
+            left: 12,
+            right: 54,
             top: 6,
             at: 700,
           },
           {
             who: "wombolder",
             line: "story.finale.stillOneMatch",
-            left: 24,
-            right: 46,
+            left: 20,
+            right: 48,
             top: 10,
             at: 3300,
           },

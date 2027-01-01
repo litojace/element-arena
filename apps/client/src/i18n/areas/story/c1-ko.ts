@@ -85,7 +85,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.see": "봐! 콜로세움이 바로 저기야! 플랜\u00a0B 성공!",
   "story.ch1.planC.fourSeconds": "올라가는 데 오전 내내. 내려오는 데 4초.",
   "story.ch1.planC.planC": "…좋아. 플랜\u00a0C.",
-  "story.ch1.planC.scout": "내가 먼저 가서 살펴볼게. 캠프에서 만나!",
+  "story.ch1.planC.scout": "내가 먼저 협곡 보고 있을게. 얼른 와!",
   "story.ch1.planC.fillHoles": "전 구멍부터 메울게요. 협곡에서 만나요!",
 
   // Before stage 4.
@@ -101,9 +101,9 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…깨물어요?",
   "story.ch1.acorn.headbutts": "아뇨, 아뇨. 박치기만 해요.",
   "story.ch1.acorn.forThem":
-    "아이들 대신 부탁해요. Cragmuff의 발굽에 직접 전해 주세요.",
+    "발굽에 꼭 쥐여 주세요. 아이들이 뿔을 제일 공들여 그렸거든요.",
   "story.ch1.rule.stop":
-    "멈춰요! 저 협곡은 잘난 척하는 녀석부터 잡아먹어요. 혼자는 못 들어가요.",
+    "멈춰요! 저 협곡은 잘난\u00a0척하는 애부터 꿀꺽해요. 혼자 들어가면 안 돼요.",
   "story.ch1.rule.show":
     "짝을 찾아서 손발이 잘 맞는지 보여 줘요. 그럼 보내 줄게요.",
   "story.ch1.rule.imHere":
@@ -125,7 +125,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.rump.beatMe": "자, 나를 이겨 줘. …저쪽 나 말이야.",
   "story.ch1.rumpWon.title": "새 챔피언",
   "story.ch1.rump.newChampion":
-    "새 캠프 챔피언이 나왔네요! 전 챔피언은 어땠어요?",
+    "새 캠프 챔피언이 나왔네요! 옛 챔피언한테 한마디 할래요?",
   "story.ch1.rump.nearlyWon": "나처럼 싸우더라. 그러니까 거의 이길 뻔했지.",
 
   // Before stage 5.
@@ -255,6 +255,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t7":
     "기둥이 울릴 때까지 원 안에 서 있어요. 여기선 그게 노크예요.",
   "story.why.c1-t8": "Cragmuff가 안에 혼자 있어요. 괜찮은지 가 봐요.",
+  "story.encore.c1-t8": "Cragmuff의 공격이 33% 더 아파요.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Cragmuff의 돌진을 기둥으로 유도해 지치게 해요. 싸움을 멈추면 원 안으로 들어가요.",

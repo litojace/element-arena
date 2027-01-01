@@ -1,6 +1,7 @@
 # Story comic scenery
 
-The story comic's backdrops are painted pictures. Chapter 1's and 2's places are
+The story comic's backdrops are painted pictures. The places of chapters 1 to 5
+(chapter 1's by day) are
 modeled and lit in Blender ("Modeled in Blender", below); the others are made
 the way the Lobby dens are
 ([lobby-dens.md](lobby-dens.md), "Painted when the game is built") and to
@@ -52,13 +53,17 @@ itself in the console.
 
 ## Modeled in Blender
 
-Chapter 1's places by day and chapter 2's (owner's approval, 31 Dec) are
-modeled, lit and painted over by scripts, in the look of the trail maps
+Chapter 1's places by day and those of chapters 2 to 5 (owner's approvals,
+31 Dec and 1 Jan) are modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
 place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
 how to make or change one, and
-[story/blender-scene/CHAPTER-2.md](story/blender-scene/CHAPTER-2.md) what is
-particular to Pearlwater Shallows. They ship under the names and sizes the
+[CHAPTER-2.md](story/blender-scene/CHAPTER-2.md),
+[CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
+[CHAPTER-4.md](story/blender-scene/CHAPTER-4.md) and
+[CHAPTER-5.md](story/blender-scene/CHAPTER-5.md) what is particular to
+Pearlwater Shallows, Inkwell Gardens, Dozy Heights and Prism Promenade (whose
+Mirror Garden, dojo and Plaza by night are still painters' work). They ship under the names and sizes the
 painters used, so the backdrops, panels and foot lines read them the same way.
 
 `ship.py` writes them into `painted/` and notes in `painted/modeled.json` what
@@ -69,11 +74,23 @@ since. The kit they share (`paint_scene.py`, `panel_camera.py`,
 default and never change a default, so one chapter's work never asks another's
 places to render again.
 
+Chapter 1's rock, Terradon asleep in its stone (`scripts/comic-blender/sleeping_rock`),
+is modeled round its rig as it sits: `sleeping-stone`, its grass and its
+rubble (800 × 600 each, one frame: `cast/stone-coat/frame.ts`). Its grass is
+made with `stage_props/parts.py`.
+
 What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
-`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`), small things people
-handle, and the Vale by night, which relights the old painting of the day
-(`VALE_BY_DAY` in `paint/vale.ts`).
+`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`; chapter 3's copies
+and ink squares; chapter 4's dreams and glare; chapter 5's
+glares, lanes of light, rainbows and the lamp's glow) and small things people handle.
+
+The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
+valley by moonlight. The hunt's lamps are a picture of their own
+(`vale-night-lamps`: the scene lit by them, less the scene without), so a panel
+can dim them. The road runs from 12.5% to 27% of the panel's height: feet go
+between, at 14% or higher (`near` in `backdrops/vale.ts`, held by
+`tests/unit/story-comic-road.test.ts`).
 
 ## The pictures
 
@@ -81,16 +98,15 @@ The painters draw in the frame's units (3600 × 900, `vale-frame.ts`); the
 big layers are saved at 0.8 of that (`DEN_SCALE` in `paint/scene-picture.ts`: 720 px
 tall, a den's own 1 px a unit), the rest at 1.
 
-| Picture        | Saved at   | What                                                                                   |
-| -------------- | ---------- | -------------------------------------------------------------------------------------- |
-| `vale-far`     | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
-| `vale-clouds`  | 2880 × 360 | the soft clouds, heaps of fog, over the sky's top half; drift                          |
-| `vale-birds`   | 260 × 120  | a few birds; glide across and fade                                                     |
-| `vale-mid`     | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
-| `vale-near`    | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
-| `burst-near`   | 1600 × 720 | the KRUMP panel's clods in the air                                                     |
-| `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
-| `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
+| Picture       | Saved at   | What                                                                                   |
+| ------------- | ---------- | -------------------------------------------------------------------------------------- |
+| `vale-far`    | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
+| `vale-clouds` | 2880 × 360 | the soft clouds, heaps of fog, over the sky's top half; drift                          |
+| `vale-birds`  | 260 × 120  | a few birds; glide across and fade                                                     |
+| `vale-mid`    | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
+| `vale-near`   | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
+| `burst-near`  | 1600 × 720 | the KRUMP panel's clods in the air                                                     |
+| `vale-*-soft` | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
 Chapter 1's other places. `painted/modeled.json` lists which are modeled. A
 painter never imports another place's painter: what two must agree on is in a

@@ -135,7 +135,7 @@ describe("story mode's content stays out of the phone apps", () => {
     expect(said.filter((line) => !whole.code.includes(line))).toEqual([]);
     expect(said.filter((line) => cut.code.includes(line))).toEqual([]);
     // Small sounds are written into the script: none of those either.
-    const inScript = readFileSync(`${CLIENT}/src/sounds/story-turn.m4a`)
+    const inScript = readFileSync(`${CLIENT}/src/sounds/story-static.m4a`)
       .toString("base64")
       .slice(0, 200);
     expect(whole.code).toContain(inScript);

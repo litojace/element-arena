@@ -363,7 +363,8 @@ export const CHAPTER_3_OPENING: Comic = {
               at: 1400,
             },
           ],
-          cues: [{ at: 1400, cue: "boo" }],
+          // Up out of the hedge.
+          cues: [{ at: 800, cue: "whoosh", cutAfter: 600 }],
           bubbles: [
             {
               who: "duskveil",

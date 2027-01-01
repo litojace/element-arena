@@ -7,6 +7,7 @@ import { resetHealthTrails } from "../../apps/client/src/raid-health-trail";
 import { spireHudView } from "../../apps/client/src/raid-hud";
 import { resetStoryLines } from "../../apps/client/src/story/story-lines";
 import { storyFloorLine } from "../../apps/client/src/story/story-floor";
+import { briefingMarkup } from "../../apps/client/src/briefing/show";
 import { stageWhy } from "../../apps/client/src/story/stage-why";
 import { storyFloorCard } from "../../apps/client/src/story/story-floor-card";
 import { openStage } from "../helpers/story-room";
@@ -110,52 +111,57 @@ describe("a story elite stage's battle HUD", () => {
 });
 
 describe("a story stage's briefing in a Spire room", () => {
-  const card = (s: Snapshot) =>
-    storyFloorCard(s, s.players.find((p) => p.id === "me") as Fighter)!;
+  const me = (s: Snapshot) => s.players.find((p) => p.id === "me") as Fighter;
+  const page = (s: Snapshot) =>
+    briefingMarkup(s, me(s), { guide: "", note: "", ready: "" });
+  const textOf = (markup: string, part: string) =>
+    new RegExp(`class="${part}[^>]*>([^<]*)<`).exec(markup)?.[1];
+
   it("tells what comes and the three stars, with no word of a climb", () => {
-    const { briefing } = room(stage("c1-t3"));
-    const { kicker, title, body } = card(briefing);
-    expect([kicker, title]).toEqual([
-      "Story · Chapter 1 · Stage 3 · Echoes in the Columns",
-      "Beat every Echo!",
-    ]);
-    expect(body).toContain("3 waves of Echoes");
-    expect(body.match(/<li>/g)).toHaveLength(3);
+    const markup = page(room(stage("c1-t3")).briefing);
+    expect(textOf(markup, "bf-kicker")).toBe("Story · Chapter 1 · Stage 3");
+    expect(textOf(markup, "bf-title")).toBe("Echoes in the Columns");
+    expect(textOf(markup, "bf-aim")).toBe("Beat every Echo!");
+    expect(markup.match(/aria-label="Wave \d"/g)).toHaveLength(3);
+    expect(markup.match(/wm-star/g)).toHaveLength(3);
     // Its reason is its chapter's own words ("climb over").
-    const why = stageWhy("c1-t3");
-    expect(body).toContain(why);
-    expect(body.replace(why, "")).not.toMatch(/floor|bless|climb/i);
+    const why = textOf(markup, "bf-why")!;
+    expect(stageWhy("c1-t3")).toContain(why);
+    expect(markup.replaceAll(why, "")).not.toMatch(/floor|bless|climb/i);
   });
   it("asks a floor game's own thing, and counts no Echoes it hasn't", () => {
     for (const [id, goal] of [
       ["finale-t4", "Play all seven notes!"],
       ["finale-t5", "Say hello!"],
-    ]) {
+    ] as const) {
       const { briefing } = room(stage(id));
-      const { title, body } = card(briefing);
-      expect(title, id).toBe(goal);
-      expect(body, id).not.toMatch(/Echo/);
-      const counting = card({ ...briefing, phase: "countdown" });
+      const markup = page(briefing);
+      expect(textOf(markup, "bf-aim"), id).toBe(goal);
+      expect(markup, id).not.toContain("bf-waves");
+      const counting = storyFloorCard(
+        { ...briefing, phase: "countdown" },
+        me(briefing),
+      )!;
       expect(counting.body, id).toContain(goal);
     }
   });
   it("says the stage's rule too", () => {
-    const { body } = card(room(stage("c1-t3")).briefing);
-    expect(body.match(/spire-lead/g)).toHaveLength(1);
+    expect(page(room(stage("c1-t3")).briefing)).not.toContain("bf-note");
     const row = stage("c1-t3");
     const rules = row.rules;
     row.rules = [{ kind: "mutator", id: "turbo" }];
     try {
-      expect(card(room(row).briefing).body).toContain(
+      expect(page(room(row).briefing)).toContain(
         "Skills come back twice as fast.",
       );
     } finally {
       row.rules = rules;
     }
   });
-  it("names an elite stage's captain", () => {
-    const { briefing } = room(stage("c1-s2"));
-    expect(card(briefing).title).toBe("Echo Captain Wombolder");
+  it("names an elite stage's captain and the move it borrows", () => {
+    expect(textOf(page(room(stage("c1-s2")).briefing), "bf-note")).toMatch(
+      /Wombolder.*Cragmuff/,
+    );
   });
 });
 

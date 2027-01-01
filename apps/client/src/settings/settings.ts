@@ -33,6 +33,8 @@ import { plaza, plazaLow, syncHub } from "../lobby/hub";
 import { iconLabel, type IconName, menuIcon } from "../menu-icons";
 import { INSTAGRAM_URL, isNativeApp, PRIVACY_URL } from "../native";
 import { syncPerfHud } from "../perf-hud";
+import { othersHeard, setOthersHeard } from "../plaza/notes/others-heard";
+import { storyShown } from "../story/world/story-entry";
 import {
   installAvailable,
   runningStandalone,
@@ -254,7 +256,7 @@ function settingsMarkup(reduced: boolean) {
   // The game's own switch, off by default (reduced-motion.ts): the device's
   // accessibility setting no longer decides it (owner, 27 Nov 2026).
   const motion = `<div class="st-row"><span class="st-row-text"><b id="prefs-motion">${t("settings.motion")}</b><small>${t("settings.motion.note")}</small></span><button type="button" class="prefs-switch" id="settings-motion" role="switch" aria-labelledby="prefs-motion" aria-checked="${reduced}"><span>${onOff(reduced)}</span></button></div>`;
-  const sound = `<section class="prefs-card st-card" aria-labelledby="prefs-sound"><h3 id="prefs-sound">${menuIcon("sound")}${t("settings.sound")}</h3>${prefSlider("music", t("settings.music"), audio.music, { min: 0, max: 1, step: 0.01 })}${prefSlider("effects", t("settings.effects"), audio.effects, { min: 0, max: 1, step: 0.01 })}${vibrationRow()}</section>`;
+  const sound = `<section class="prefs-card st-card" aria-labelledby="prefs-sound"><h3 id="prefs-sound">${menuIcon("sound")}${t("settings.sound")}</h3>${prefSlider("music", t("settings.music"), audio.music, { min: 0, max: 1, step: 0.01 })}${prefSlider("effects", t("settings.effects"), audio.effects, { min: 0, max: 1, step: 0.01 })}${vibrationRow()}${othersNotesRow()}</section>`;
   let side: string;
   if (state) {
     // In a room: what this match offers, then motion.
@@ -398,6 +400,25 @@ function bindVibrationRow() {
     if (on) rumble(40, 0.5);
   };
 }
+/**
+ * Settings → Sound → Other players' notes: the Keepers' notes others play at
+ * the Plaza's fountain (plaza/notes/others-heard.ts).
+ */
+function othersNotesRow() {
+  if (state || !storyShown()) return "";
+  const on = othersHeard();
+  return `<div class="st-row"><span class="st-row-text"><b id="prefs-others-notes">${t("storynotes.setting")}</b><small>${t("storynotes.setting.note")}</small></span><button type="button" class="prefs-switch" id="settings-others-notes" role="switch" aria-labelledby="prefs-others-notes" aria-checked="${on}"><span>${onOff(on)}</span></button></div>`;
+}
+function bindOthersNotesRow() {
+  const button = document.getElementById("settings-others-notes");
+  if (!button) return;
+  button.onclick = () => {
+    const on = !othersHeard();
+    setOthersHeard(on);
+    button.setAttribute("aria-checked", String(on));
+    button.querySelector("span")!.textContent = onOff(on);
+  };
+}
 function bindMotionRow() {
   const button = document.getElementById("settings-motion");
   if (!button) return;
@@ -431,6 +452,7 @@ export function showSettings() {
   bindDisplayCard();
   bindVibrationRow();
   bindMotionRow();
+  bindOthersNotesRow();
   const tabs = box.querySelector<HTMLElement>(".settings-tabs");
   if (tabs) {
     tabs.onclick = (event) => {

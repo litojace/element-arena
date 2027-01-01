@@ -138,3 +138,14 @@ export function turnLike(
 ) {
   turnAbout(twin, pivotOf(image), image.flipX);
 }
+
+/** Show `key`, a part's copy (seat-cloth.ts, hugging-arms.ts), about its own pivot: the
+ *  other side's drawing when `flipX`. */
+export function showCopy(
+  image: Phaser.GameObjects.Image,
+  key: string,
+  flipX: boolean,
+) {
+  const [x, y] = artOrigins.get(key)!;
+  showTexture(image, key, [flipX ? 1 - x : x, y], flipX);
+}

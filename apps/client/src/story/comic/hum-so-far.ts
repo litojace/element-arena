@@ -8,10 +8,10 @@
 import type { MessageKey } from "../../i18n";
 import { CATCH } from "./backdrops/hum";
 import type { ComicPage, ComicPanel } from "./comic-types";
-import { KEEPER_NOTES } from "./cues/notes";
+import { KEEPER_CUES } from "./cues/keepers";
 
 /** The notes the Keepers give back, in order, for the light that catches. */
-const NOTES = Object.values(KEEPER_NOTES);
+const NOTES = Object.keys(KEEPER_CUES) as (keyof typeof KEEPER_CUES)[];
 const MS = 4600;
 
 export interface HumSoFar {
@@ -45,8 +45,7 @@ const sevenLights = (
       cues: [
         {
           at: CATCH.at,
-          cue: "keeperNote",
-          semitones: NOTES[tuned - 1],
+          cue: NOTES[tuned - 1],
           volume: 0.35,
         },
       ],
