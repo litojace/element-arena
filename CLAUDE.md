@@ -188,12 +188,13 @@ decides, merges and coordinates on its own, without waiting to be asked:
   15 Dec: "usage limit còn nhiều nên khi m thấy cần thiết thì cứ tự pick
   model và effort hợp lý cho công việc được trót lọt nhá ko cần hỏi t").
   It names its choice and the reason in its summary. When to raise:
-  - `high` for a security fix, a migration that touches player data, a
+  - `high` for fixing main red (owner, 1 Jan: "nếu main đỏ dùng high đủ
+    thì cứ dùng high nhé"), a security fix, a migration that touches player data, a
     large change across several systems (the game server's match handling,
     the economy and rewards), or a session that keeps getting the same
     thing wrong or analyses shallowly;
-  - `xhigh` for fixing main red, and for a bug whose root cause a session
-    at a lower effort has already tried and failed to find;
+  - `xhigh` for a bug, main red included, whose root cause a session at a
+    lower effort has already tried and failed to find;
   - `max` only when `xhigh` has failed too: it can cost far more for a
     small gain.
 
@@ -1166,22 +1167,22 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   a line saying why, if it closes before that (6 Dec).
   **The session fixing main says so in its title** (owner, 6 Dec): while
   it owns the fix, rename it with `set_session_title` to
-  "🔴🟣 SỬA MAIN ĐỎ · EXTRA · #<issue> → PR #<fix>", so the owner
+  "🔴🟣 SỬA MAIN ĐỎ · HIGH · #<issue> → PR #<fix>", so the owner
   sees at a glance who is on it. Once the issue is closed after that
   green run, rename it back to its own task.
   **A fresh session fixes main** (owner, 7 Dec): when the issue opens,
   account 1's coordinator (owner, 1 Jan: "main có đỏ thì để m sửa nhé")
   starts a new session for it with `create_session`, model `opus`, effort
-  `xhigh`, whose one task is to find the cause and fix it at the root (a
+  `high`, whose one task is to find the cause and fix it at the root (a
   test loosened or rerun only when the record shows the game is right). It
   takes the 🔴🟣 title, says on the issue that it owns the fix, and talks
   with the sessions whose PRs are suspects: they answer its questions and
   measure on request, but don't open competing fixes.
-  **Raise it to effort `max`** when the cause is still not found after
+  **Raise it to effort `xhigh`**, and to `max` only if that fails too, when the cause is still not found after
   about 1–2 hours and the first hypothesis is disproved, or the failure
   happens only on CI and can't be reproduced locally (a timing or ordering
   race). The coordinator then starts a new session (`create_session`, model
-  `opus`, effort `max`, MAX in its 🔴🟣 title). The first session hands it
+  `opus`, the higher effort, EXTRA or MAX in its 🔴🟣 title). The first session hands it
   everything it found (runs, logs, hypotheses ruled out) and stops, so two
   sessions never work the same fix.
   Judge the cost before you start (owner, 7 Dec): if the fix would
