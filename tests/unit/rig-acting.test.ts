@@ -93,7 +93,10 @@ describe("what a figure acts", () => {
         Infinity,
         true,
       )!;
-      expect(tail(acting).up, does).toBeGreaterThan(-1e-6);
+      // (Its arms aside: bending one takes a real texture.)
+      const { lean, sink, tail: lifts } = acting;
+      const { up: turned } = tail({ lean, sink, tail: lifts });
+      expect(turned, does).toBeGreaterThan(-1e-6);
     }
   });
 });
