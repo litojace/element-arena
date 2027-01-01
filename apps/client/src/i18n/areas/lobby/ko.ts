@@ -25,6 +25,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.unlist": "목록에서 내리기",
   "lobby.party.who": "참가 가능",
   "lobby.party.leader": "파티장",
+  "lobby.party.atPlaza": "광장에 있음",
   "lobby.party.member": "파티원",
   "lobby.party.reconnecting": "재연결 중",
   "lobby.party.ready": "준비 완료",

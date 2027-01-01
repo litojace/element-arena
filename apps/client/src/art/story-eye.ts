@@ -13,7 +13,7 @@ import {
   type FightingEye,
 } from "./fighting-lid";
 import { drawLashes, lashesOf } from "./lashes";
-import { STORY_FACES, type StoryFace, type StoryMood } from "./story-faces";
+import { STORY_FACES, type StoryFace, type ToldMood } from "./story-faces";
 
 interface FacedEye extends FightingEye {
   style: EyeStyle;
@@ -100,7 +100,7 @@ function topOf({ y, h, style }: FacedEye) {
 /** `open`: the eye as it is every day, its finish on it. `ink`: its line, or
  *  the glow of an eye of light. */
 export function storyEye(
-  mood: StoryMood,
+  mood: ToldMood,
   open: string,
   eye: FacedEye,
   ink: string,

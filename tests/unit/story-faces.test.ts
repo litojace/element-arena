@@ -16,6 +16,7 @@ import {
   gazeShift,
   isEverydayFace,
   isStoryMood,
+  STORY_FACES,
   STORY_MOODS,
   type StoryMood,
 } from "../../apps/client/src/art/story-faces";
@@ -71,6 +72,20 @@ describe("a champion's story faces", () => {
       const mouths = STORY_MOODS.map((mood) => headOf(id, dir, mood));
       expect(new Set(mouths).size, `${dir}, mouths`).toBe(STORY_MOODS.length);
     }
+  });
+
+  // A proud face with the stern one's brows and mouth read as cross (31 Dec
+  // 2026).
+  it.each(IDS)("%s is never stern when it is proud", (id) => {
+    for (const dir of VIEWS) {
+      const [proud, keen, stern] = (
+        ["proud", "keen", "determined"] as const
+      ).map((mood) => creatureLayers(id, dir, mood).layers.eyes);
+      expect(new Set([proud, keen, stern]).size, dir).toBeGreaterThan(1);
+      expect(proud, dir).not.toBe(stern);
+    }
+    expect(STORY_FACES.proud.brow.nose).toBeGreaterThan(0);
+    expect(STORY_FACES.proud.mouth).toBe("smile");
   });
 
   it("change the mouth of a skin with a face of its own", () => {

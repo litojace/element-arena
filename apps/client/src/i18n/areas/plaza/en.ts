@@ -164,6 +164,7 @@ export const plaza = {
   "plaza.sign.dash": "DASH",
 
   // The HUD.
+  "plaza.party.moved": "Your party's here! We hopped you over to their Plaza.",
   "plaza.aria": "Plaza",
   "plaza.busy": "The Plaza is packed. Try again soon.",
   "plaza.clock.title": "Preview day or night",

@@ -11,6 +11,16 @@ vi.mock("phaser", () => ({ default: {} }));
  * 120 (1 Jan 2027).
  */
 const LEAN = 0.2;
+/** A figure that acts nothing. */
+const RESTING = {
+  lean: 0,
+  shoulders: 0,
+  sink: 0,
+  nod: 0,
+  tuck: 0,
+  ears: 0,
+  tail: 0,
+};
 const standing = { hp: 100, speed: 0, angle: 0, dash: false, jump: false };
 /** How far `name` is turned by the pose's `asked`, a second on at `fps`. */
 function turned(name: string, asked: object, fps: number, reduced: boolean) {
@@ -33,6 +43,19 @@ describe("a story's own turn of a champion's part", () => {
           turned(name, { headLean: LEAN }, fps, reduced),
           `${name}, reduced: ${reduced}`,
         ).toBeCloseTo(LEAN, 2);
+  });
+  // Side on, ears also turn on the head (acting.ts). They ease with Reduce
+  // motion; in full motion they hang on springs, which never add up.
+  it.each([30, 60, 120])("droops acted ears alike at %i fps", (fps) => {
+    const acting = { ...RESTING, nod: LEAN, ears: 1 };
+    for (const reduced of [false, true]) {
+      const head = turned("head", { acting }, fps, reduced);
+      expect(head, `head, reduced: ${reduced}`).toBeCloseTo(LEAN, 2);
+      expect(
+        turned("ears", { acting }, fps, reduced) - head,
+        `ears on it, reduced: ${reduced}`,
+      ).toBeCloseTo(-0.16, 2);
+    }
   });
   it.each([30, 60, 120])("bends the crest alike at %i fps", (fps) => {
     expect(turned("flame", { crest: LEAN }, fps, true)).toBeCloseTo(LEAN, 3);

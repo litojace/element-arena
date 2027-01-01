@@ -24,6 +24,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.unlist": "从列表撤下",
   "lobby.party.who": "谁能加入",
   "lobby.party.leader": "队长",
+  "lobby.party.atPlaza": "在广场",
   "lobby.party.member": "队员",
   "lobby.party.reconnecting": "重新连接中",
   "lobby.party.ready": "已准备",

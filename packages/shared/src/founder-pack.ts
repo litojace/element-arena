@@ -4,7 +4,7 @@ import { z } from "zod";
  * The Founder pack: a supporter pack sold for real money through the App
  * Store and Google Play (owner, 15 Dec 2026; docs/founder-pack.md).
  *
- * One non-consumable, once per account: 6,000 coins plus three cosmetics
+ * One non-consumable, once per account: 12,000 coins plus three cosmetics
  * only the pack gives (a frame, an aura and a title). The price is never
  * written here: the client shows the store's own localized price string.
  *
@@ -16,12 +16,18 @@ import { z } from "zod";
 export const FOUNDER_PACK = {
   /** The product id in App Store Connect and in Play Console (the same). */
   productId: "com.litojace.elementarena.founder",
-  /** Up from 5,000 (owner, 15 Dec); the grant migration says the same. */
-  coins: 6000,
+  /** Up from 6,000 (owner, 1 Jan 2027); the grant migration says the same. */
+  coins: 12000,
   frameId: "founder-frame",
   auraId: "founder-aura",
   title: "Founder",
 } as const;
+
+/**
+ * A real purchase from before that was granted 6,000 coins gets the other
+ * 6,000, once (migration 20270101130000, which holds the same numbers).
+ */
+export const FOUNDER_TOP_UP = { granted: 6000, coins: 6000 } as const;
 
 /** The pack's Look pieces, as arena_owned_items rows. */
 export const FOUNDER_ITEM_IDS = [
@@ -37,6 +43,8 @@ export const FOUNDER_ITEM_IDS = [
 export const IAP_LEDGER = {
   grant: "iap-founder",
   refund: "iap-founder-refund",
+  /** FOUNDER_TOP_UP. */
+  topUp: "iap-founder-topup",
 } as const;
 export const isIapLedgerReason = (reason: string) => reason.startsWith("iap-");
 
@@ -71,6 +79,17 @@ export const founderStatusSchema = z
   })
   .strict();
 export type FounderStatus = z.infer<typeof founderStatusSchema>;
+
+/**
+ * GET: FOUNDER_TOP_UP's thank-you still to show. POST to `/seen`: it is on
+ * the player's screen, so it never comes again.
+ */
+export const FOUNDER_GIFT_API = "/api/founder/gift";
+// Apps read this for years: a field a later server adds is ignored.
+export const founderGiftSchema = z.object({
+  /** The coins to thank the player for; 0 when there is nothing to show. */
+  coins: z.number().int().nonnegative(),
+});
 
 /** POST /api/founder/apple: a StoreKit 2 signed transaction (JWS). */
 export const appleReceiptSchema = z

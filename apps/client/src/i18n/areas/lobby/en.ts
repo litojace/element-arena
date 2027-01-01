@@ -29,6 +29,7 @@ export const lobby = {
   "lobby.party.unlist": "Hide from Rooms",
   "lobby.party.who": "Who can join",
   "lobby.party.leader": "Leader",
+  "lobby.party.atPlaza": "At the Plaza",
   "lobby.party.member": "Member",
   "lobby.party.reconnecting": "Reconnecting",
   "lobby.party.ready": "Ready",
