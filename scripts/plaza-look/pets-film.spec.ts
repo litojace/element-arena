@@ -183,11 +183,11 @@ const SCENES: Scene[] = [
   {
     name: "7-crowd",
     pet: "cat",
-    at: "the stage's corner",
-    doing: "wash",
-    before: 2,
+    at: "the pond",
+    doing: "lookDown",
+    before: 1,
     seconds: 7,
-    you: [26, 34],
+    you: [-50, 20],
   },
   {
     name: "8-eyes",

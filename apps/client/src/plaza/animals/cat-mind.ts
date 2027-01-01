@@ -23,7 +23,7 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
   },
   {
     name: "the apple tree",
-    x: 910,
+    x: 914,
     y: 1184,
     face: 1,
     acts: [
@@ -50,9 +50,9 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
   },
   {
     name: "the lawn by the orange tree",
-    x: 1640,
-    y: 1236,
-    face: 1,
+    x: 1668,
+    y: 1226,
+    face: -1,
     acts: [HUNT],
   },
   {
@@ -94,7 +94,7 @@ export function catMind(clear: (from: Spot, to: Spot) => boolean) {
     if (plan.prey) return null;
     if (world.stir && ready("stir"))
       return { kind: "stir", st: "lookUp", for: 3, rest: 30 };
-    const close = nearest(world.people, me, 46);
+    const close = nearest(world.people, me, 62);
     if (close && ready("crowd"))
       // Too near: it turns its back on them.
       return {
