@@ -18,7 +18,7 @@ MIDDLE, ROW, WIDE, HIGH = 2432, 718, 690, 132
 def stand():
     away = PANEL.away_at(ROW)
     x, y, _ = lying(MIDDLE, ROW)
-    k = away / PANEL.focal
+    k, sight = away / PANEL.focal, x / away      # it lies along our line of sight: laid square to the hall it leans
     half, deep = WIDE / 2 * k, (PANEL.away_at(ROW - HIGH / 2) - PANEL.away_at(ROW + HIGH / 2)) / 2
     seats = [(unit - MIDDLE) * k for unit in SEATS]
     s = Shape("moss-bed", 113)
@@ -28,7 +28,7 @@ def stand():
         u, v = d * half * math.cos(a) * r.uniform(0.92, 1.06), d * deep * math.sin(a)
         sunk = max(0.0, *(1 - math.hypot((u - q) / (half * 0.34), v / (deep * 0.62)) for q in seats))
         high = 0.13 * (1 - d ** 3) * (1 - 0.75 * sunk)
-        s.use(green(r.randrange(3))).ball((u, v, high), r.uniform(0.026, 0.056), (1.3, 1.1, 0.75), 2, 0.25)
+        s.use(green(r.randrange(3))).ball((u + v * sight, v, high), r.uniform(0.026, 0.056), (1.3, 1.1, 0.75), 2, 0.25)
     kit.stand(s.mesh(), (x, y, float(heave(x, y))), index=THING)
     for unit, row, tall, seed in ((2131, 690, 96, 25), (2758, 702, 104, 26), (1584, 634, 56, 27)):
         fx, fy, _ = lying(unit, row)
