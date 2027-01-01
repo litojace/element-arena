@@ -159,6 +159,7 @@ names; look at them at 3x before and after.
 | `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
 | `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
 | `rock.py`           | banded stone: blocks, cliffs, arches                               |
+| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
 | `light.py`          | how strong sun, sky and the painter's light are                    |
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
@@ -371,5 +372,8 @@ watching):
   says how) and `fog_brush.py` paints them. It goes for every new court, raid
   arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
   were approved before it and stay as they are.
+- **A wall with an arch is one face**, its outline drawn round the opening
+  (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
+  stripes.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.
