@@ -922,6 +922,8 @@ function huggedAssets(
     return [...made, ...lumeAssets(thing, drawn.thing)];
   });
 }
+/** The head top in art units, where skin effects take the head's place. */
+export const HEAD_TOP_ART = 55;
 /** A point of the creature art (200×190 canvas) in rig pixels from its root. */
 export function rigPoint(part: Part, x: number, y: number) {
   const [px, py] = proportioned(part, x, y);

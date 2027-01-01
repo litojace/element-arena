@@ -23,8 +23,8 @@ stage's card and its results show the note with the other prizes
 ## Playing
 
 Within `NOTE_RULES.reach` of the fountain, a player with a note gets the
-Plaza's blue button, **Play notes**. It opens the keys, a harp of eight water
-glasses along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
+Plaza's blue button, **Play notes**. It opens the keys, eight orbs of
+magic along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
 Esc puts them away, as does walking off. A locked key says whose note it is.
 A player without a note sees no button. They still see the others', and hear
 those meant for everyone.
@@ -169,16 +169,29 @@ camera neither leans nor follows the answer.
 
 ## The keys
 
-Eight tumblers on a tray of two lacquered wooden steps, low to high from the left
-(`plaza/notes/glass-harp.ts`, drawn once as markup; `notes-bar.ts` puts the keys
-over them; `themes/poster/keeper-notes.css` colors them). As in a real glass
-harp, the deeper the water the lower the note. The water is the note's own
-color, its name in ink. Struck, the glass moves and its water ripples and glows
-for as long as the note rings at the fountain. Everything is lit from above and a
-little from the left: each step has a lit front edge and shade under it, each
-glass a thick rim, a solid foot, a shaded side and its shadow on the wood. A note not won yet is a dry glass
-with a lock, its color only in the rim, its name in cream; when a friend rings
-it, the rim answers.
+Eight crystal orbs on bronze stands under a small night sky, low to high from
+the left (the owner chose it over the water glasses, 1 Jan 2027). Drawn once as
+markup by `plaza/notes/star-orbs.ts`, what each holds by `orb-magic.ts`;
+`notes-bar.ts` puts the keys over them, `themes/poster/star-orbs.css` colors
+them. The bigger the orb, the lower the note. Each holds its Keeper's element:
+crystals, a wave, a moon, a dream's spiral, a star, a flame, bolts, and a sprout
+for the high DO, so a key is known by its picture and its name, not only by its
+color. Two notes you have side by side are joined by a line; all eight make one
+constellation. Everything is lit from above and a little from the left.
+
+What a key says:
+
+| State                  | How it looks                                                             |
+| ---------------------- | ------------------------------------------------------------------------ |
+| At rest                | The orb in its note's color                                              |
+| You play it            | It dips, glows and throws rays while it rings at the fountain            |
+| Somebody else plays it | It glows, with a ring and a spark round it                               |
+| Not won yet            | A clouded orb with a lock, its color only in its edge                    |
+| Resting                | Your orbs go dim while the server lets no more through (`press-pace.ts`) |
+
+A few stars twinkle four times as the keys open, then stand still. They are
+three pictures that each fade as a whole, so the phone redraws nothing; on Low
+and with Reduce motion they don't twinkle, and nothing else is left out.
 
 Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
 it can't also start to walk. The keys leave the left thumb its corner, at least
@@ -213,8 +226,8 @@ keeps the song. The story's comics hold the same song for themselves
 ## Tests
 
 `tests/unit/keeper-notes.test.ts` (the scale, the rules, the score),
-`tests/unit/keeper-notes-show.test.ts` (the water, the marks' places, the
-camera),
+`tests/unit/keeper-notes-show.test.ts` (the keys, the marks' places,
+the camera),
 `tests/unit/note-pace.test.ts` (a party's cap against real tunes),
 `tests/unit/notes-heard.test.ts` (what sounds on your device, and the song),
 `tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real

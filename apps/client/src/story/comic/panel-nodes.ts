@@ -1,6 +1,6 @@
 /** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
-import type { ComicActor, PanelSpot } from "./comic-types";
+import type { PanelSpot } from "./comic-types";
 import { spotWidthCss } from "./spot-width";
 
 /** An element with a class and its style, custom properties included. */
@@ -61,18 +61,16 @@ export function setAfloat(
 }
 
 /**
- * `node`, a figure's still or its shadow, is `there` this much until the
- * figure leaves, and then fades to what its still has in the end
- * (story-scenery.css): while its panel plays in stills, on Low graphics.
+ * `node`, a figure's still or its shadow, is `there` this much until `at`,
+ * and then fades to what its still has in the end (story-scenery.css): while
+ * its panel plays in stills, on Low graphics (comic-timing.ts fadeInStills).
  */
 export function fadeStill(
   node: HTMLElement,
-  leaves: NonNullable<ComicActor["leaves"]>,
+  { at, ms }: { at: number; ms: number },
   there: number,
 ) {
-  const { at, ms } =
-    typeof leaves.inStills === "object" ? leaves.inStills : leaves;
-  node.classList.add("is-leaving");
+  node.classList.add("is-fading");
   node.style.setProperty("--there", there.toFixed(3));
   node.style.setProperty("--go", `${at}ms`);
   node.style.setProperty("--over", `${ms}ms`);

@@ -9,6 +9,7 @@ import { songRest } from "../../apps/client/src/plaza/notes/song-rest";
 import {
   keeperNote,
   NOTE_IDS,
+  NOTE_PACE,
   NOTE_RULES,
   type KeeperNote,
   type KeeperNoteId,
@@ -21,6 +22,7 @@ import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 // the Plaza's song makes room only for what you hear.
 const keys = vi.hoisted(() => ({
   open: false,
+  resting: false,
   press: (_note: unknown) => {},
 }));
 vi.mock("../../apps/client/src/plaza/notes/notes-bar", () => ({
@@ -34,6 +36,7 @@ vi.mock("../../apps/client/src/plaza/notes/notes-bar", () => ({
       hide: () => void (keys.open = false),
       top: () => 200,
       ringing() {},
+      resting: (on: boolean) => void (keys.resting = on),
       strike() {},
       close() {},
     };
@@ -74,7 +77,7 @@ beforeEach(() => {
   sounds = 0;
   song = true;
   blocked = new Set();
-  keys.open = false;
+  keys.open = keys.resting = false;
   vi.spyOn(performance, "now").mockImplementation(() => now);
   const classList = { toggle() {}, add() {}, remove() {} };
   vi.stubGlobal("document", { body: { classList }, documentElement: {} });
@@ -178,6 +181,21 @@ describe("the fountain's answer to a party", () => {
     now += 30000;
     run(3);
     expect(sounds).toBe(before);
+  });
+});
+
+describe("your keys", () => {
+  it("rest after as many notes as the server lets through, then wake", () => {
+    const { most, withinMs } = NOTE_PACE.party;
+    notes.spot.act!();
+    for (let i = 0; i < most; i++) {
+      expect(keys.resting, `after ${i} of ${most}`).toBe(false);
+      keys.press(keeperNote("mi"));
+      run(0.05);
+    }
+    expect(keys.resting).toBe(true);
+    run(withinMs / 1000);
+    expect(keys.resting).toBe(false);
   });
 });
 
