@@ -36,10 +36,11 @@ export const OCTAVE = {
   lanterns: { apart: 130, radius: 60, falls: 2.5 },
   /**
    * FA, Snoozaku: four pads round the spot; one shows its rune while you
-   * watch, then all are blank. Standing on one this long is choosing it: a
-   * pad you only run across is not (px, s).
+   * watch, then all are blank. Standing on one this long is choosing it. A
+   * pad you only run across is not: the slowest fighter is over the widest
+   * one within this (px, s).
    */
-  runes: { pads: 4, off: 90, radius: 56, shown: 1.5, stand: 0.3 },
+  runes: { pads: 4, off: 90, radius: 56, shown: 1.5, stand: 0.6 },
   /** SOL, Prismell: stand in the light and aim it at Lumoth (px, radians, s). */
   light: {
     radius: 65,
