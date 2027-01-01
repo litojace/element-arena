@@ -99,7 +99,7 @@ export const SCENE: readonly (PictureName | CrewMember)[] = [
     x: 319,
     up: 129,
     size: 0.56,
-    pose: { facing: "right", asleep: true, lean: -42, mark: "bubble" },
+    pose: { facing: "right", asleep: true, lying: -42, mark: "bubble" },
     afloat: true,
   },
   "hammock",
