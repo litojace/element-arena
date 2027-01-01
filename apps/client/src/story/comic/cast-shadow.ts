@@ -11,6 +11,7 @@ import type { PaintedPose } from "./comic-actors";
 import { alwaysSeen, cameraOf, shadeLeft, stillAlpha } from "./comic-timing";
 import type { ComicActor, ComicPanel } from "./comic-types";
 import { el } from "./panel-nodes";
+import { fadeShadow } from "./shade-node";
 import { across, PAGE_SHAPE, standOf } from "./figure-shade";
 
 /** How tall a figure is in its picture, px: its shape can be read. */
@@ -248,5 +249,7 @@ export function leaveCast(
 }
 
 /** As its still has it: where it stands in the end. */
-export const restCast = (node: HTMLCanvasElement, a: ComicActor) =>
+export function restCast(node: HTMLCanvasElement, a: ComicActor) {
   leaveCast(node, 0, 0, a.into ? 0 : stillAlpha(a));
+  fadeShadow(node, a, 0);
+}

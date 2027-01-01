@@ -336,6 +336,8 @@ painted) or, for a light out of the picture, which way it throws (`lean`).
 at the feet, longer aside the farther from it, and only as far as there is
 ground in front. So a place never changes its light from page to page, and two
 side by side never look lit by two worlds.
+On Low graphics it comes and goes with its figure's still, as the soft one does
+(`fadeShadow` in `shade-node.ts`).
 
 Left out are only those with a reason: `noShadow` ("a copy", "an Echo", your
 own shadow gone, "cut off" at the knees by the panel), whoever is `on` a thing or
