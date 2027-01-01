@@ -4,15 +4,26 @@
  * sides, what is too much hanging over the bench's edge, Cindrake's footprints
  * in it and Voltkit's two grooves before it. Where they are: shots/push-marks.ts.
  */
-import { fbm } from "../../../../../apps/client/src/lobby-dens/paint-kit";
+import {
+  fbm,
+  texture,
+} from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import { newCanvas } from "../../../engine/paint";
+import { clamp } from "../../../engine/time";
 import { BENCH, BOX } from "../kitchen-map";
 import { TRACK_STARTS, type PushMarks } from "../shots/push-marks";
 import { hollow } from "./fallen-flour";
 import { FLOUR_LYING } from "./flour";
 import type { InRoom } from "./room";
 import { SWEET } from "./look";
-import { CM, facingUs, lying, standing, type Surface } from "./surfaces";
+import {
+  CM,
+  facingUs,
+  lying,
+  painted,
+  standing,
+  type Surface,
+} from "./surfaces";
 
 const DENSE = 6;
 /** All of the bench it can be on, in cm from there: back to the far ridge. */
@@ -129,6 +140,23 @@ const SOLE = new Path2D(
   "M5 -.2C5 1.9 2.500 2.300 0 2.100C-2.200 2.700-4.600 2.300-5 1C-5.700 .4-5.700-.8-5-1.200C-4.500-2.400-2.200-2.700 0-2.100C2.500-2.300 5-2.100 5-.2Z",
 );
 const GROOVES = { apart: 16, wide: 8 } as const;
+/** What the blast threw up, come down on it again: thin and in patches, more of
+ *  it along the sides, and most at the end, which it leaves ragged. In cm. */
+const DUST = { dense: 2, side: 7, end: 46 } as const;
+const paintDust = () =>
+  painted(WIDE, DEEP, DUST.dense, (c) =>
+    texture(c, 0, 0, WIDE, DEEP, 1, (x, y) => {
+      const patches = fbm(x / 20, y / 8, 91, 3) - 0.5,
+        side = 1 - Math.min(y - FAR, NEAR - y) / DUST.side,
+        end = 1 - (WIDE - x) / DUST.end,
+        lies =
+          0.24 +
+          1.5 * patches +
+          0.5 * clamp(side) +
+          1.5 * clamp(end + 0.8 * patches);
+      return [255, 254, 253, 252 * clamp(lies, 0, 0.97)];
+    }),
+  );
 /** Before the box, in cm: against its foot, running out to the left. */
 const HEAP = new Path2D(
   "M3 1C3-4 1.500-7-1-7.400C-3.500-7.800-4.500-6-6.500-5.600C-9-5.200-9.500-3.600-11.500-3C-13.500-2.500-15-.6-18 1Z",
@@ -152,6 +180,7 @@ export function createPushTrack() {
   const scraped = paintScraped(),
     ridges = paintRidges(),
     hangs = paintSpill(),
+    dust = paintDust(),
     heap = paintHeap(),
     top = sheet(WIDE, DEEP),
     spill = sheet(WIDE, HANGS);
@@ -172,7 +201,7 @@ export function createPushTrack() {
     c.drawImage(art, 0, 0, WIDE, high);
     c.restore();
   };
-  const paintTop = ({ to, front, feet, heels }: PushMarks) => {
+  const paintTop = ({ to, front, feet, heels }: PushMarks, dusted: number) => {
     const { c } = top;
     c.clearRect(0, 0, WIDE, DEEP);
     revealed(c, scraped, on(to), { high: DEEP });
@@ -195,9 +224,17 @@ export function createPushTrack() {
         hollow(c, groove, 1.5);
       }
     if (on(front) < STOOD) revealed(c, ridges, on(front), { high: DEEP });
+    if (!dusted) return;
+    c.save();
+    c.globalAlpha = dusted;
+    // (Only on the track: beside it the flour is as it was.)
+    c.globalCompositeOperation = "source-atop";
+    c.drawImage(dust, 0, 0, WIDE, DEEP);
+    c.restore();
   };
-  return (marks: PushMarks) => {
-    paintTop(marks);
+  /** `dusted`: so much of the blast's flour has come down on it, 0 to 1. */
+  return (marks: PushMarks, dusted = 0) => {
+    paintTop(marks, dusted);
     spill.c.clearRect(0, 0, WIDE, HANGS);
     if (on(marks.front) < STOOD)
       revealed(spill.c, hangs, on(marks.front), { high: HANGS, slants: 9 });

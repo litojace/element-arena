@@ -41,11 +41,17 @@ export const floorMarks = (flour: FallenFlour) => [
   ),
 ];
 
-/** The one track of the box, pushed to `box`; `gone`: its own place shows. */
-export const pushedOver = (track: PushTrack, box: number, gone = false) => {
+/** The one track of the box, pushed to `box`; `gone`: its own place shows;
+ *  `dusted`: the blast's flour has come down on it, 0 to 1. */
+export const pushedOver = (
+  track: PushTrack,
+  box: number,
+  { gone = false, dusted = 0 } = {},
+) => {
   const marks = pushMarks(box),
     { bench, beforeBench } = track(
       gone ? { ...marks, to: marks.front } : marks,
+      dusted,
     );
   return { bench: [bench], beforeBench: [beforeBench] };
 };
@@ -72,13 +78,16 @@ export const flourLies = (flour: FallenFlour, over: Covers = {}): Covers => ({
   beforeBench: [flour.atTheBench, ...(over.beforeBench ?? [])],
 });
 /** From the blast to the film's end: the whole track lies on the bench, the
- *  bare place where the box stood with it, and under all that comes over it
- *  later; what was pressed into the floor is gone, blown over in 39. */
+ *  bare place where the box stood with it, a little of the flour thrown up
+ *  come down on it (`dusted`), and under all that comes over it later; what was pressed into the floor is gone, blown over in 39. */
 export const afterTheBlast = (
   { flour, pushTrack }: Ready,
   over: Covers = {},
+  dusted = 1,
 ): Covers => {
-  const { bench, beforeBench } = pushedOver(pushTrack, PUSHED[33], true);
+  const { bench, beforeBench } = pushedOver(pushTrack, PUSHED[33], {
+    ...{ gone: true, dusted },
+  });
   return flourLies(flour, {
     ...over,
     bench: [...bench, ...(over.bench ?? [])],

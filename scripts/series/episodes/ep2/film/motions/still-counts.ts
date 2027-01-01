@@ -56,7 +56,9 @@ const DOWN = { voltkit: 0.5, box: 1.2 } as const,
 /** What the blast blew up of the floor's flour rolls over it toward us, over the
  *  marks in it, and lies down: they are gone. */
 const ROLLS_OVER = { from: -0.6, by: 5.2, over: 0.5, clouds: 13 } as const,
-  COVERED = 0.26;
+  COVERED = 0.26,
+  /** So long the flour in the air takes to come down on the bench. */
+  SETTLES = 1.1;
 const comeDown: Motion = {
   who({ t }, still) {
     const falls = clamp(t / DOWN.voltkit) ** 1.6,
@@ -109,11 +111,11 @@ const comeDown: Motion = {
   scene({ t }, _, ready) {
     const k = clamp(t / DOWN.box);
     return {
-      ...(t < COVERED
-        ? {
-            covers: afterTheBlast(ready, { floor: floorMarks(ready.flour) }),
-          }
-        : {}),
+      covers: afterTheBlast(
+        ready,
+        t < COVERED ? { floor: floorMarks(ready.flour) } : {},
+        ease(t, 0, SETTLES),
+      ),
       things: [
         // (Cindrake's drift goes with the marks.)
         ...(t < COVERED
