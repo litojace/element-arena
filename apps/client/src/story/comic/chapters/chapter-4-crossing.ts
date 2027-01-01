@@ -17,6 +17,6 @@ export const zestAsleep: ComicActor = {
   asleep: true,
   layer: "mid",
   // Nodded off by the lamp, on its feet.
-  tilt: 9,
+  lean: 9,
   spot: { x: 29.4, bottom: HEIGHTS_GROUND.crossing, height: 10.5 },
 };

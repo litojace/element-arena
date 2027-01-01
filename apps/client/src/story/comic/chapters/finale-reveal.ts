@@ -612,14 +612,15 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "auralynx",
               pose: "sit",
+              meditates: true,
               facing: "left",
-              spot: { x: 61, bottom: HALL_ROW.near, height: 52 },
+              spot: { x: 59, bottom: HALL_ROW.near, height: 52 },
             },
           ],
           sounds: [
             {
               text: { line: "story.finale.hic" },
-              x: 45,
+              x: 43,
               bottom: 52,
               tilt: 6,
               size: "soft",

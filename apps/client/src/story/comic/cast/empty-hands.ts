@@ -11,9 +11,10 @@ import { redrawnAsset, redrawnAssets } from "./redrawn-assets";
 
 /** After a texture's key: the part without its held piece. */
 const EMPTY = "~empty-handed";
-/** The held piece, and its light: a disc of the champion's shine before it. */
+/** Each held piece (a mallet's handle, and its head), and its light: a disc of
+ *  the champion's shine before it. */
 const HELD =
-  /(?:<(?:circle|ellipse)\b[^>]*url\(#[^)]*shine\)[^>]*\/>)?<g data-held="1">[\s\S]*?<\/g>/g;
+  /(?:<(?:circle|ellipse)\b[^>]*url\(#[^)]*shine\)[^>]*\/>)?<g data-held="[^"]*">[\s\S]*?<\/g>/g;
 const letGo = (svg: string) => svg.replace(HELD, "");
 /** A part with nothing in its hands, under a name of its own. */
 export const emptied = (a: RigAsset): RigAsset => redrawnAsset(a, EMPTY, letGo);
