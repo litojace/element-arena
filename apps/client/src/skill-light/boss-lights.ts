@@ -28,7 +28,7 @@ export const BOSS_LIGHTS: Partial<
     slam: {
       source: "molten",
       colors: [SEAMS],
-      strike: { share: 0.75, ms: 900, power: 1, runs: true },
+      strike: { share: 0.62, ms: 900, power: 1.6, runs: true },
     },
   },
   "storm-twins": {

@@ -50,3 +50,20 @@ at full strength (`skill-light/floor-budget.ts` is the budget).
 Measured in the cloud container, not on a phone. Older frame times (+28%, +8%,
 +15%) came from a method that made even a control drawing nothing 4 to 10%
 slower: they are wrong, don't quote them.
+
+## Bosses
+
+A boss's strike lights the floor too (`skill-light/boss-lights.ts`, drawn by
+`boss-skills/strike-light.ts`): so far Cragmuff's Ground Slam and the Storm
+Twins' Thunderclap. Only once it has struck, never while it winds up, and it
+makes way for any other warning that reaches into it. One layer at every
+level, in the same floor budget. It counts in `boss-effect-budget.spec.ts`,
+whose limits it does not raise.
+
+Cost of a frame in the 0.8 s after the hit, with four raiders standing still,
+against the same fight without it (cloud container, not a phone):
+
+| Attack      | Low   | High  | Error |
+| ----------- | ----- | ----- | ----- |
+| Ground Slam | +3.5% | +2.6% | ±0.6% |
+| Thunderclap | +2.7% | +3.8% | ±0.3% |
