@@ -377,7 +377,7 @@ export interface Covers {
 /** What hangs over the bench's edge shows where its front is seen; from hardly
  *  before it, along the bench, that would be edge on. */
 const FRONT_SEEN_FROM = BENCH.front + 2;
-const seesBenchFront = ({ looks, eye }: Lens) =>
+export const seesBenchFront = ({ looks, eye }: Lens) =>
   looks === "wall" || eye.y > FRONT_SEEN_FROM;
 /** Hit and swelling, burst already while the rest is still clean, or left out
  *  where no more than a scrap of it would show. */

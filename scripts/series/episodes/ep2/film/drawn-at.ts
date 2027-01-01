@@ -27,14 +27,21 @@ const theReady = once(() => {
   return toldMakers(painted);
 });
 
-/** None for a shot outside the kitchen. */
-export function drawnAt(number: number, times: readonly number[]): DrawnAt[] {
+/** All that each frame shows, by these makers; none for a shot outside the
+ *  kitchen. */
+export function shownAt(
+  number: number,
+  times: readonly number[],
+  ready: Ready,
+): Shown[] {
   const shot = KITCHEN_SHOTS.find((it) => it.shot === number);
   if (!shot) return [];
   const clip = played(shot, theShot(number), MOTIONS[number]);
-  return times.map((t) => {
-    const { covers: _, ...shown } = clip.shows(t, theReady()),
-      { lens, actors, things = [], ...rest } = shown;
+  return times.map((t) => clip.shows(t, ready));
+}
+export const drawnAt = (number: number, times: readonly number[]): DrawnAt[] =>
+  shownAt(number, times, theReady()).map(({ covers: _, ...shown }) => {
+    const { lens, actors, things = [], ...rest } = shown;
     // (Out of the page goes only what JSON has: what no maker told is null.)
     const told: DrawnAt = JSON.parse(
       JSON.stringify({
@@ -44,4 +51,3 @@ export function drawnAt(number: number, times: readonly number[]): DrawnAt[] {
     );
     return { ...told, things: told.things.filter(Boolean) };
   });
-}

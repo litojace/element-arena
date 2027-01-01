@@ -57,8 +57,9 @@ const DOWN = { voltkit: 0.5, box: 1.2 } as const,
  *  marks in it, and lies down: they are gone. */
 const ROLLS_OVER = { from: -0.6, by: 5.2, over: 0.5, clouds: 13 } as const,
   COVERED = 0.26,
-  /** So long the flour in the air takes to come down on the bench. */
-  SETTLES = 1.1;
+  /** So long the wave lies over the bench: what comes down on it does so
+   *  under that. */
+  SETTLES = 0.7;
 const comeDown: Motion = {
   who({ t }, still) {
     const falls = clamp(t / DOWN.voltkit) ** 1.6,

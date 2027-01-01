@@ -20,6 +20,10 @@ and what becomes of it. Seconds are of the whole film.
 | Where the box comes down                                                                                              | 94.1 (39)                          | 39 to 43                                                                     | In Pyranda's arms: it never touches the flour there.                                                                                 |
 | Where the spoon lies                                                                                                  | 104.2 (43)                         | 43, 44                                                                       | Cindrake picks it up; no mark was ever drawn.                                                                                        |
 | Flour on the figures                                                                                                  | 69.5 (29)                          | every shot of them                                                           | The blast shakes some off (37). Voltkit pats itself clean in 47; Mossloth stays dusted to the end.                                   |
+| The spoon's hole in the beam                                                                                          | 92.4 (38)                          | 39, 42, 42b, 43, 55, 63                                                      | Stays to the end.                                                                                                                    |
 
 Left out on purpose, with no mark at any time: the steps of whoever walks
 over the floor's flour.
+
+`film/traces.ts` holds the drawn marks as data, and `film/check-traces.mts` asks
+every frame for them.

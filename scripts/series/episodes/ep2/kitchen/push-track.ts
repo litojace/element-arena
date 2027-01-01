@@ -140,23 +140,25 @@ const SOLE = new Path2D(
   "M5 -.2C5 1.9 2.500 2.300 0 2.100C-2.200 2.700-4.600 2.300-5 1C-5.700 .4-5.700-.8-5-1.200C-4.500-2.400-2.200-2.700 0-2.100C2.500-2.300 5-2.100 5-.2Z",
 );
 const GROOVES = { apart: 16, wide: 8 } as const;
-/** What the blast threw up, come down on it again: thin and in patches, more of
- *  it along the sides, and most at the end, which it leaves ragged. In cm. */
-const DUST = { dense: 2, side: 7, end: 46 } as const;
-const paintDust = () =>
+/** What the blast threw up, come down on it again: a thin even veil, and more
+ *  and more of it over the last of it, by the cake, where it fades out. In cm,
+ *  and how much it hides, 0 to 1. */
+const DUST = { dense: 2, veil: 0.14, fades: 95 } as const;
+const paintDust = (hides: (x: number, y: number) => number) =>
   painted(WIDE, DEEP, DUST.dense, (c) =>
-    texture(c, 0, 0, WIDE, DEEP, 1, (x, y) => {
-      const patches = fbm(x / 20, y / 8, 91, 3) - 0.5,
-        side = 1 - Math.min(y - FAR, NEAR - y) / DUST.side,
-        end = 1 - (WIDE - x) / DUST.end,
-        lies =
-          0.24 +
-          1.5 * patches +
-          0.5 * clamp(side) +
-          1.5 * clamp(end + 0.8 * patches);
-      return [255, 254, 253, 252 * clamp(lies, 0, 0.97)];
-    }),
+    texture(c, 0, 0, WIDE, DEEP, 1, (x, y) => [
+      ...([255, 254, 253] as const),
+      252 * clamp(hides(x, y)),
+    ]),
   );
+const paintVeil = () =>
+  paintDust((x, y) => DUST.veil * (0.7 + 0.6 * fbm(x / 40, y / 12, 91, 2)));
+const paintFading = () =>
+  paintDust((x, y) => {
+    const uneven = 0.3 * (fbm(x / 26, y / 7, 97, 3) - 0.5),
+      goes = clamp(1 - (WIDE - x) / DUST.fades + uneven);
+    return goes * goes * (3 - 2 * goes);
+  });
 /** Before the box, in cm: against its foot, running out to the left. */
 const HEAP = new Path2D(
   "M3 1C3-4 1.500-7-1-7.400C-3.500-7.800-4.500-6-6.500-5.600C-9-5.200-9.500-3.600-11.500-3C-13.500-2.500-15-.6-18 1Z",
@@ -180,7 +182,8 @@ export function createPushTrack() {
   const scraped = paintScraped(),
     ridges = paintRidges(),
     hangs = paintSpill(),
-    dust = paintDust(),
+    veil = paintVeil(),
+    fading = paintFading(),
     heap = paintHeap(),
     top = sheet(WIDE, DEEP),
     spill = sheet(WIDE, HANGS);
@@ -201,10 +204,21 @@ export function createPushTrack() {
     c.drawImage(art, 0, 0, WIDE, high);
     c.restore();
   };
+  /** Only on the track: beside it the flour is as it was. */
+  const dusts = (c: Pen, art: HTMLCanvasElement, much: number) => {
+    if (!much) return;
+    c.save();
+    c.globalAlpha = much;
+    c.globalCompositeOperation = "source-atop";
+    c.drawImage(art, 0, 0, WIDE, DEEP);
+    c.restore();
+  };
   const paintTop = ({ to, front, feet, heels }: PushMarks, dusted: number) => {
     const { c } = top;
     c.clearRect(0, 0, WIDE, DEEP);
     revealed(c, scraped, on(to), { high: DEEP });
+    // (Under the prints: they stay as clear as they were.)
+    dusts(c, veil, dusted);
     for (const { x, y } of feet) {
       c.save();
       c.translate(on(x), LANE + y * CM);
@@ -224,13 +238,7 @@ export function createPushTrack() {
         hollow(c, groove, 1.5);
       }
     if (on(front) < STOOD) revealed(c, ridges, on(front), { high: DEEP });
-    if (!dusted) return;
-    c.save();
-    c.globalAlpha = dusted;
-    // (Only on the track: beside it the flour is as it was.)
-    c.globalCompositeOperation = "source-atop";
-    c.drawImage(dust, 0, 0, WIDE, DEEP);
-    c.restore();
+    dusts(c, fading, dusted);
   };
   /** `dusted`: so much of the blast's flour has come down on it, 0 to 1. */
   return (marks: PushMarks, dusted = 0) => {
@@ -242,10 +250,12 @@ export function createPushTrack() {
     return {
       bench: {
         ...{ art: top.canvas, moves: true, spared: FLOUR_LYING },
+        trace: "the box's track",
         corners: lying(xs, [BACK, BENCH.front], BENCH.tall + 0.001),
       } satisfies Surface,
       benchEdge: {
         ...{ art: spill.canvas, moves: true, spared: FLOUR_LYING },
+        trace: "flour over the bench's edge",
         corners: facingUs(xs, BENCH.front + 0.002, [
           BENCH.tall - BENCH.slab,
           BENCH.tall,
