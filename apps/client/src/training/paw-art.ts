@@ -11,6 +11,8 @@ const SIZE = 96,
 export const PAW_TIP = { x: TIP / SIZE, y: TIP / SIZE };
 /** How far the hand itself reaches from there, across or down. */
 export const PAW_LENGTH = 36 / SIZE;
+/** And the arm, as far as it is clear to see. */
+export const ARM_LENGTH = 58 / SIZE;
 
 const INK = "#2a0f0a";
 /** Paw and arm in one piece: nothing is tied round the wrist. */

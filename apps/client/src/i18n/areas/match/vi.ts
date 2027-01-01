@@ -98,7 +98,8 @@ const lines: Lines<typeof match> = {
   "match.result.backLobby": "Về phòng chờ",
   "match.result.shareFailed": "Trình duyệt này chưa tạo được thẻ kết quả.",
   "match.raid.chapter": "Chương {n} · phù chú của bạn mạnh lên",
-  "match.hud.ready": "SẴN SÀNG",
+  // (On the round ultimate button: two words lose both their ends.)
+  "match.hud.ready": "ĐẦY",
   "match.hud.exArmed": "EX SẴN",
   "match.hud.practice": "TẬP TỰ DO",
   "match.hud.overtime": "HIỆP PHỤ",

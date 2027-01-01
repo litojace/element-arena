@@ -11,7 +11,7 @@ import {
   visibleRect,
   type Rect,
 } from "../ui/spotlight";
-import { PAW_LENGTH, PAW_TIP, pawArt } from "./paw-art";
+import { ARM_LENGTH, PAW_LENGTH, PAW_TIP, pawArt } from "./paw-art";
 
 /** What the paw does: a tap, a long press, or a slide of the joystick. */
 export type PawMove = "tap" | "hold" | "slide";
@@ -164,8 +164,8 @@ export class GuideView {
     const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
       y = at.y - size * PAW_TIP.y;
     paw.style.transform = `translate(${x}px, ${y}px)`;
-    // (Its arm fades out, and may lie under the line.)
-    return { x: left ? at.x - hand : at.x, y: at.y, w: hand, h: hand };
+    const arm = size * ARM_LENGTH;
+    return { x: left ? at.x - arm : at.x, y: at.y, w: arm, h: arm };
   }
 
   /** A word is showing along the lit button's foot. */

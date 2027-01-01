@@ -325,7 +325,7 @@ test("what comes up on the Lobby by itself waits for the training and the fighte
   await expect(page.locator(".roster-room")).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(thanks).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await page.locator(".roster-room [data-ui-close]").tap();
   await expect(page.locator(".roster-room")).toHaveCount(0);
   await expect(thanks).toBeVisible();
   await page.context().close();
