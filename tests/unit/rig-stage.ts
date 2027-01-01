@@ -7,6 +7,9 @@ export class RigImage {
   scaleY = 1;
   flipX = false;
   alpha = 1;
+  visible = true;
+  /** As a container: what lies in it, the lowest first. */
+  list: unknown[] = [];
   texture = { key: "" };
   /** Battle's textures: one pixel per art unit (rig-textures.ts). */
   frame = { source: { resolution: 1 } };
@@ -41,7 +44,8 @@ export class RigImage {
   setDepth() {
     return this;
   }
-  setVisible() {
+  setVisible(value: boolean) {
+    this.visible = value;
     return this;
   }
   setAlpha(value: number) {
@@ -51,10 +55,13 @@ export class RigImage {
   setTint() {
     return this;
   }
-  add() {
+  add(child: unknown) {
+    this.list.push(child);
     return this;
   }
-  moveTo() {
+  moveTo(child: unknown, at: number) {
+    this.list.splice(this.list.indexOf(child), 1);
+    this.list.splice(at, 0, child);
     return this;
   }
 }

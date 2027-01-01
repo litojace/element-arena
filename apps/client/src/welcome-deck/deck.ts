@@ -7,7 +7,7 @@
  */
 import { pictureReady } from "../art/picture-ready";
 import { type CrewMember, SCENE } from "./crew";
-import { crewPicture, FEET, FIGURE_BOX } from "./figure";
+import { FEET, FIGURE_BOX } from "./figure-box";
 import {
   type DeckBox,
   PENNANT_FRAMES,
@@ -19,13 +19,22 @@ export type DeckScreen = "title" | "sign-in";
 /** The longest the first scene may hold the loading curtain. */
 const PATIENCE_MS = 4_000;
 
-/** The painted pictures' addresses, by file (scripts/welcome-blender). */
-const painted = import.meta.glob<string>("./painted/*.webp", {
+/** The painted pictures' addresses, by file: the ship and the sky
+ *  (scripts/welcome-blender), the crew (scripts/welcome-crew). */
+const painted = import.meta.glob<string>("./painted/**/*.webp", {
   eager: true,
   query: "?url",
   import: "default",
 });
-function pictureUrl(name: PictureName | "balloon" | "sky" | "sea" | "clouds") {
+function pictureUrl(
+  name:
+    | PictureName
+    | "balloon"
+    | "sky"
+    | "sea"
+    | "clouds"
+    | `crew/crew-${CrewMember["id"]}`,
+) {
   const url = painted[`./painted/${name}.webp`];
   if (!url) throw new Error(`welcome-deck: no painted picture "${name}"`);
   return url;
@@ -116,7 +125,7 @@ const STEAM = `<div class="deck-steam">${[0, 1, 2].map((turn) => `<i class="deck
 const FIGURE_PLACE = `--l:${FIGURE_BOX[0] - FEET[0]};--t:${FIGURE_BOX[1] - FEET[1]};--w:${FIGURE_BOX[2]};--h:${FIGURE_BOX[3]}`;
 
 /** One of the crew, still, in the middle of its job. */
-function crewMarkup({ id, x, up, size, pose, signIn, afloat }: CrewMember) {
+function crewMarkup({ id, x, up, size, signIn, afloat }: CrewMember) {
   const classes = `deck-crew${afloat ? "" : " has-shade"}${signIn === "roomy" ? " is-roomy" : ""}`;
-  return `<div class="${classes}" data-crew="${id}" style="--x:${x};--up:${up};--size:${size}">${image("", crewPicture(id, pose), FIGURE_PLACE)}</div>`;
+  return `<div class="${classes}" data-crew="${id}" style="--x:${x};--up:${up};--size:${size}">${image("", pictureUrl(`crew/crew-${id}`), FIGURE_PLACE)}</div>`;
 }
