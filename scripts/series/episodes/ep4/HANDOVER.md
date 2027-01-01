@@ -158,6 +158,26 @@ On `claude/series-do-not-open-ep3`; read on 30 Dec, not merged or tried here.
   files of episode 3: `cast/roof-actors.ts`, `clips/film-clip.mts`,
   `plan/cut.ts`, `roof-stage.ts`, `roof/roof.ts`.
 
+## Before the first scene goes to the council: the marks
+
+Two rules in the story room's `script-rules.md` (1 Jan, "What touches what",
+11 and 12, on `claude/series-story-room`):
+
+- **Follow every mark.** A print, scrape, stain, hole or spill stays from shot to
+  shot until something on the screen takes it away; with no such moment it is
+  there to the end. Each gets a row: the second it begins, every later shot that
+  shows its place, what takes it away. To list here: the tracks in the snow above
+  all, the grooves on the ice, the plank, the fire's ash, the chalk, the print in
+  the ice (57 to 59).
+- **One place from two sides is the same place.** The last door above all: what is
+  left from inside is right from outside, and its knob is on the edge away from
+  the hinges. Put both pictures side by side before a scene is locked.
+
+Episode 2 has the tool: `film/traces.ts` (the list), `film/traces-of-shot.ts` and
+`film/check-traces.mts`, 1cbe37c43 on `claude/series-do-not-open-ep2`. Its list
+and its code are for episode 2's kitchen: share the check, and give the lake a list
+of its own. Run it before the first scene goes to the council.
+
 ## Take first: this episode's things as solid models
 
 From the Blender desk (30 Dec), on `claude/series-ep1-arms-1798453`; how to use
