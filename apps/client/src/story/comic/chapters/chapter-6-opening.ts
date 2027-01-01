@@ -60,6 +60,7 @@ export const CHAPTER_6_OPENING: Comic = {
           backdrop: "peaks-wide",
           width: 1,
           ms: 5000,
+          cues: [{ at: 3000, cue: "cackleFar" }],
           // From the village up its slope to the one small light over it.
           camera: {
             from: { x: 0, y: -8, zoom: 1.4 },

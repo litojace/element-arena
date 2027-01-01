@@ -193,6 +193,15 @@ it("plays and saves an admin's stage before the story opens, and nobody else's",
   expect(s.receipts.map((r) => r.stageId)).toEqual(["c1-t1"]);
 });
 
+it("plays and saves a guest's stage once the story is open to everybody", async () => {
+  const s = await start();
+  const socket = await s.connect({ guest: true });
+  const a = await begin(socket, "c1-t1");
+  winOut(a);
+  await expect.poll(() => storyRunOf(a)!.status).toBe("saved");
+  expect(s.receipts.map((r) => r.stageId)).toEqual(["c1-t1"]);
+});
+
 it("starts the first stage in its own room: its court, rounds, foe and level", async () => {
   const s = await start();
   const socket = await s.connect();

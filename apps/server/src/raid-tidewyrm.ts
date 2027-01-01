@@ -18,6 +18,11 @@ import {
 } from "../../../packages/shared/src/raid.js";
 import { RaidArena, type RaidBossNumbers } from "./raid.js";
 import {
+  islandReach,
+  SAFE_RING,
+  standsIn,
+} from "../../../packages/shared/src/raid-safe-place.js";
+import {
   driftPrison,
   heldInput,
   pullIntoUndertow,
@@ -191,14 +196,21 @@ export class TidewyrmArena extends RaidArena {
   protected dryIslands() {
     return (this.raid.islands ?? []).filter((i) => !i.sunk && !i.gone);
   }
-  /** The dry island a point stands on, if any. */
-  islandAt(x: number, y: number): RaidIsland | undefined {
+  /** The dry island a point stands on, if any, or is within `reach` of. */
+  islandAt(x: number, y: number, reach = 0): RaidIsland | undefined {
     return this.dryIslands().find(
-      (i) => Math.hypot(x - i.x, y - i.y) < i.radius,
+      (i) => Math.hypot(x - i.x, y - i.y) < i.radius + reach,
     );
   }
+  /** The dry island a raider stands on: by its middle first, else its feet. */
+  private islandUnder(p: Fighter) {
+    const reach = islandReach(this.raid, this.time);
+    let island: RaidIsland | undefined;
+    standsIn(p, (x, y) => !!(island = this.islandAt(x, y, reach)));
+    return island;
+  }
   protected onIsland(p: Fighter) {
-    return !!this.islandAt(p.x, p.y);
+    return !!this.islandUnder(p);
   }
   protected override onMechanic(p: Fighter) {
     return this.onIsland(p);
@@ -958,23 +970,24 @@ export class TidewyrmArena extends RaidArena {
       return;
     }
     // Two fit on an island; later arrivals get pushed off (solo: no limit).
+    // Older apps count them by their middles on the island itself, so one there
+    // by its feet or on the ring alone comes last: it never costs a raider the
+    // app shows as safe its place.
+    const arrival = (p: Fighter) =>
+      this.islandAt(p.x, p.y)
+        ? (this.onIslandSince.get(p.id)?.since ?? 0)
+        : Number.MAX_VALUE;
     if (this.inCompany())
       for (const island of this.dryIslands()) {
         const on = this.heroes()
-          .filter(
-            (p) =>
-              p.hp > 0 &&
-              Math.hypot(p.x - island.x, p.y - island.y) < island.radius,
-          )
-          .sort(
-            (a, b) =>
-              (this.onIslandSince.get(a.id)?.since ?? 0) -
-              (this.onIslandSince.get(b.id)?.since ?? 0),
-          );
+          .filter((p) => p.hp > 0 && this.islandUnder(p) === island)
+          .sort((a, b) => arrival(a) - arrival(b));
         for (const p of on.slice(T.islandCapacity)) {
-          const d = normalize(p.x - island.x || 1, p.y - island.y);
-          p.x = island.x + d.x * (island.radius + RULES.radius + 6);
-          p.y = island.y + d.y * (island.radius + RULES.radius + 6);
+          const d = normalize(p.x - island.x || 1, p.y - island.y),
+            // Clear of the ring, feet and all.
+            out = island.radius + SAFE_RING.highTide + RULES.radius + 6;
+          p.x = island.x + d.x * out;
+          p.y = island.y + d.y * out;
         }
       }
     this.hitBy = "hightide";

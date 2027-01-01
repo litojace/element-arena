@@ -32,6 +32,14 @@ export const CHAPTER_3_SHEETS = {
     "the-lost-one": { soft: 0.5 },
     "after-found": { silent: "“…Oh.” Nothing else needs to be heard." },
   },
+  "ch3.gardener": {
+    // Into the maze, with eyes in its hedges: a crow, twice, then nothing.
+    // (Near a bubble's pop, or a phone loses it; owner, 31 Dec: "còn hơi nhỏ".)
+    "stay-in-my-light": {
+      place: "gardens-maze",
+      cues: [{ at: 1100, cue: "farCrow", volume: 0.8 }],
+    },
+  },
   "ch3.gate": {
     "it-is-scary": { soft: 0.6 },
     "it-grew-hands": { soft: 0.6 },

@@ -152,7 +152,11 @@ import { PrismatailArena } from "./raid-prismatail.js";
 import { AscendantLumiwickRules } from "./raid-ascendant-lumiwick.js";
 import { EmberwingArena } from "./raid-emberwing.js";
 import { AscendantStormTwinsRules } from "./raid-ascendant-storm-twins.js";
-import { StormTwinsArena, polaritySigns } from "./raid-storm-twins.js";
+import {
+  StormTwinsArena,
+  onPolarityPad,
+  polaritySigns,
+} from "./raid-storm-twins.js";
 import { REACTION, SLOWEST_RAIDER, leadPoint } from "./raid-boss-aim.js";
 
 const randomUUID = () => crypto.randomUUID();
@@ -2442,10 +2446,7 @@ export class SpireStormArena extends SpireRules(
     for (const m of marks) {
       const p = at(m);
       if (!p || m.cancelled || m.until <= this.time) continue;
-      const onPad =
-        !!pad &&
-        pad.sign !== m.sign &&
-        Math.hypot(p.x - pad.x, p.y - pad.y) <= P.padRadius;
+      const onPad = !!pad && pad.sign !== m.sign && onPolarityPad(p, pad);
       const partners = marks.filter((n) => n.sign !== m.sign && at(n));
       const by = partners.filter((n) => {
         const q = at(n)!;
