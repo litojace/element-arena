@@ -65,4 +65,13 @@ describe("the story's small moving things", () => {
     expect(splash.lands).toBe(at);
     expect(splash.x).toBe(puddle.spot.x);
   });
+
+  it("keeps the whirl of cloud turning, with no jump from one round to the next", () => {
+    const [, frames] = css.match(/@keyframes sc-prop-whirl \{([\s\S]*?)\n\}/)!;
+    const turns = [...frames.matchAll(/rotate\((-?\d+)deg\)/g)].map(([, deg]) =>
+      Number(deg),
+    );
+    expect(css).toMatch(/sc-prop-whirl \d+s linear var\(--at\) 10 both/);
+    expect(turns).toEqual([-360, 0]);
+  });
 });
