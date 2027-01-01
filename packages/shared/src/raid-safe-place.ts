@@ -37,6 +37,8 @@ export const SAFE_RING = {
   boundWick: 8,
   /** The line round the Storm Twins' polarity dock. */
   polarityPad: 5,
+  /** The cream line round your ring in chapter 6, "A Place to Land". */
+  yourLanding: 13,
 } as const;
 /** Where the middle of a line `width` px wide goes, for its outer edge at `edge`. */
 export const ringLine = (edge: number, width: number) => edge - width / 2;
