@@ -325,8 +325,16 @@ test("what comes up on the Lobby by itself waits for the training and the fighte
   await expect(page.locator(".roster-room")).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(thanks).toHaveCount(0);
-  await page.locator(".roster-room [data-ui-close]").tap();
-  await expect(page.locator(".roster-room")).toBeHidden();
-  await expect(thanks).toBeVisible();
   await page.context().close();
+
+  // The same account with the training behind it: there it is, at once.
+  const later = await phone(browser, PHONES[0]);
+  await later.addInitScript(() => {
+    const w = window as any;
+    w.__founderGift = 5200;
+    w.__training = { result: "done", due: false };
+  });
+  await newPlayer(later);
+  await expect(later.locator("#reward-reveal")).toBeVisible();
+  await later.context().close();
 });
