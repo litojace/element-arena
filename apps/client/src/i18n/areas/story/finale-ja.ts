@@ -11,7 +11,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.line.finaleNoteLa": "輪の中で耐えて。風に向かって歩こう。",
   "story.line.finaleNoteTi": "リボンがいちばん光ったら、Fizzに当てよう。",
   "story.line.finaleHid":
-    "Cindrake：かくれちゃった。だいじょうぶ。もう一回。もっとそっと。",
+    "Cindrake：かくれちゃった。大丈夫。もう一回。もっとそっと。",
   "story.line.finaleAim": "Halcyra：狙って、息して、待って…待って…今！",
   "story.line.finaleHoldStill":
     "Wombolder：じっとしててもいいんだよ。それが礼儀だから。",
@@ -134,7 +134,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.sameAsIDid":
     "わたしのときと同じだよ。だ、誰かがぶつかってきて、そしたら鳴るの。",
   "story.finale.neverBumped": "この子、まだ誰ともぶつかったことがないの。",
-  "story.finale.notToday": "でも、今日だけは別。",
+  "story.finale.notToday": "鉄則その二：今日だけは別。",
   "story.finale.noWords": "…",
   "story.finale.yourTurn":
     "オレがきみに、最初に言った言葉だよ。次は、きみの番。",
@@ -196,7 +196,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wasIWrong": "で、まちがってた？",
   "story.finale.howBig": "どこまで大きくなるの？！",
   "story.finale.wakeMeForThat": "…その時は、起こして。",
-  "story.finale.nextMorning": "つぎの朝、みんなはそれぞれ家に帰っていった。",
+  "story.finale.nextMorning": "次の朝、みんなはそれぞれの家へ帰っていった。",
   "story.finale.byRoyalOrder":
     "王の命令である：みな、たがいに遊びに行くこと。…その、おねがい。",
   "story.finale.tuesdays": "遊びに来るよ。毎週火曜。ハッ。",
