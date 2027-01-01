@@ -16,8 +16,9 @@ from .views import PANEL
 RIDGES = ((66.0, 352, 15, "#4a4a5e"), (52.0, 386, 13, "#343446"), (42.0, 432, 11, "#26263a"))   # how far, the row, how it rolls, its color
 PYLONS, APART = tuple(130 + i * 430 for i in range(9)), 430      # one line, from edge to edge
 STANDS, TALL = 55.0, 112
-FORKS = (("west", 34, (610, 40), (520, 318)), ("east", 23, (2985, 58), (3095, 318)))
-NEAR_FORKS = (("west", 34, (690, 70), (600, 392)), ("east", 23, (2830, 90), (2930, 392)))
+# Out of a cloud and down to the hills' ridge (or the far roofs), no branch lower: seeds chosen by measuring.
+FORKS = (("west", 571, (610, 30), (520, 378)), ("east", 152, (2985, 40), (3095, 375)))
+NEAR_FORKS = (("west", 571, (690, 60), (600, 392)), ("east", 152, (2830, 70), (2930, 392)))
 
 
 def at(unit, row, away):
@@ -70,4 +71,4 @@ def pylons():
 
 def forks(where=FORKS, away=24.0):
     for side, seed, a, b in where:
-        bolt(at(*a, away), at(*b, away), side, 5.0 * away / PANEL.focal, seed, 4)
+        bolt(at(*a, away), at(*b, away), side, 3.8 * away / PANEL.focal, seed, 4, born=0.22)

@@ -8,6 +8,7 @@ import numpy as np
 from noise import mix, rgb, smooth
 
 F = np.float32
+NEIGHBOURS = ((0.6, 1.0), (1.5, 0.1), (4.0, 0.02), (10.0, 4e-3), (24.0, 8e-4), (60.0, 1e-4))  # how far it looks for whole cloud, in units, and how much that counts
 TONES = (1.5, 45, 99)  # which of its points take the shade, the body and the light
 
 
@@ -49,10 +50,13 @@ class Fog:
         return even(5.0) * (1 - whole) + even(0.6) * whole
 
     def _from_inside(self, light, alpha):
-        whole = (cv2.erode(alpha, np.ones((3, 3), np.uint8)) > 0.97).astype(F)
-        lum, sure = light[..., :3].mean(-1) * whole, smooth(0.35, 0.95, self.layer.blur(whole, 0.6))
-        even = lambda units: self.layer.blur(lum, units) / np.maximum(self.layer.blur(whole, units), 1e-3)
-        return even(6.0) * (1 - sure) + even(0.6) * sure
+        whole = cv2.morphologyEx((alpha > 0.97).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(F)     # no crumbs
+        seen = light[..., :3].mean(-1) * whole
+        lum, near = 0.0, 1e-9
+        for units, counts in NEIGHBOURS:                     # the closer, the more it counts: no step where the cloud thins out
+            lum = lum + counts * self.layer.blur(seen, units)
+            near = near + counts * self.layer.blur(whole, units)
+        return lum / near
 
     def _hue(self):
         """The color of the light on it, as large as a cloud's head."""

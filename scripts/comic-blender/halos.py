@@ -25,8 +25,8 @@ class Halo:
     `strong`: its light at that edge, 0 to 1. The moon, so much bigger, has
     less of both, and a colour of its own, or None where nothing is a moon.
     `colour`: or two, for the lamps left and right of the frame's middle.
-    `tubes`: how strongly glowing glass that is no globe (neon signs, of the
-    kind LAMP) lights the air, each in its own colour."""
+    `tubes`: how strongly what glows and is no globe (neon signs, of the kind
+    LAMP; lightning, of the kind FIRE) lights the air, each in its own colour."""
     colour: str | tuple[str, str]
     reach: float = 3.0
     strong: float = 0.5
@@ -69,7 +69,7 @@ def lights(layer, halo):
         much[spot] = 1 - (1 - much[spot]) * (1 - lit)
         tint[spot] += lit[..., None] * rgb(halo.moon if moon else _colour(layer, halo, x))
     if halo.tubes:
-        glass = layer.colour * (layer.kind == LAMP)[..., None]
+        glass = layer.colour * np.isin(layer.kind, (LAMP, FIRE))[..., None]
         spread = sum(np.dstack([layer.blur(glass[..., i], units) for i in range(3)]) * k for units, k in ((6, 0.7), (20, 1.0), (46, 0.8))) * halo.tubes
         lit = np.clip(spread.max(-1), 0, 0.85)
         tint += spread * (lit / np.maximum(spread.max(-1), 1e-4))[..., None]
