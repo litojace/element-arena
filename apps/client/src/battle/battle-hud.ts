@@ -74,6 +74,8 @@ import { syncTraining } from "../training/training-guide";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
+import { othersNotReady, readyState } from "./kept-ready";
+import { pressReady, tellKeptReady } from "./press-ready";
 import { sayReady, syncOpening } from "./say-ready";
 
 /*
@@ -564,6 +566,12 @@ export function renderBattle() {
         loading: arenaLoading(state),
         progress: arenaProgress(state),
         auto: soloBriefing === state.code,
+        ready: readyState(arenaLoading(state)),
+        othersNotReady: othersNotReady(),
+        press: () => {
+          if (state) pressReady(arenaLoading(state));
+          renderBattle();
+        },
       },
       {
         highest: accountsUI().spire?.highestFloor,
@@ -604,6 +612,7 @@ export function renderBattle() {
       showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
         accountsUI().wearLook(r.slot as RaidSlot, r.id),
       );
+    if (state.phase === "briefing") tellKeptReady(arenaLoading(state));
     // A confirmed solo start: ready on its own once the arena is in.
     if (
       soloBriefing &&

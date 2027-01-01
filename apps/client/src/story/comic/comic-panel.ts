@@ -34,7 +34,7 @@ import {
 } from "./backdrops/backdrop";
 import { lightStill } from "./cast-light";
 import { layersOf } from "./comic-backdrops";
-import { castShadow } from "./cast-shadow";
+import { castShadow, restCast, throwsShape } from "./cast-shadow";
 import { STONE_GROUND } from "./cast/stone-coat/frame";
 import { inItsStone, type PaintedPose } from "./comic-actors";
 import { airUnder } from "./figure-size";
@@ -84,15 +84,16 @@ const WAKES_IN_STILLS_MS = 500;
  *  (2.5 rig units of 80: tests/visual/story-comic-skins.spec.ts). */
 const HEM = 0.032;
 
-/** Its shadow on the ground (figure-shade.ts); under that, where the page is
- *  about shadows, its own shape along it too (cast-shadow.ts). */
+/** Its shadow on the ground (figure-shade.ts); under that, where the place's
+ *  light throws one, its own shape along it too (cast-shadow.ts). */
 function shadow(
   a: ComicActor,
   index: number,
   cast: PanelCast,
   panel: ComicPanel,
 ): HTMLElement[] {
-  const { ground, groundEnds, light }: Backdrop = BACKDROPS[panel.backdrop];
+  const place: Backdrop = BACKDROPS[panel.backdrop];
+  const { ground, groundEnds, light, throws } = place;
   const painted = cast.pose(a);
   if (!painted) return [];
   if (ground === "none" || a.noShadow) return [];
@@ -116,9 +117,12 @@ function shadow(
   restShade(shade, a);
   // (It lies flat, whichever way its figure leans.)
   if (a.layer) return timed({ ...timingOf(a), tilts: undefined }, [shade]);
-  return a.lamp === undefined
-    ? [shade]
-    : [castShadow(painted, a.spot, a.lamp), shade];
+  if (!throws || !throwsShape(a, place)) return [shade];
+  const shape = castShadow(painted, a, panel, throws);
+  shape.dataset.who = a.who;
+  shape.dataset.actor = String(index);
+  restCast(shape, a);
+  return [shape, shade];
 }
 
 /** The wash its live figure has, over an actor's still. */
@@ -175,7 +179,6 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
-    if (a.lamp !== undefined) figure.dataset.noShadow = "its own shape";
     if (a.on) figure.dataset.on = a.on;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.classList.toggle("is-faded", !!a.faded);

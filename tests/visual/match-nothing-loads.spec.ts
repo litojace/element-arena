@@ -339,7 +339,7 @@ async function loaded(page: Page, mode: Mode) {
   });
   await expect(
     page.locator("#instructions-ready, #raid-instructions").first(),
-  ).toBeEnabled({ timeout: 70_000 });
+  ).toHaveAttribute("data-ready-state", "ready", { timeout: 70_000 });
 }
 
 /** How many frames of effects were rehearsed by now (rehearsal/), and whether

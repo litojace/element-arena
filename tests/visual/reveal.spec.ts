@@ -147,7 +147,7 @@ for (const size of SIZES)
           "Arena and every fighter loaded",
         );
         const ready = page.locator("#instructions-ready");
-        await expect(ready).toBeEnabled();
+        await expect(ready).toHaveAttribute("data-ready-state", "ready");
 
         // A loading screen: no chat button on it, neither kind.
         await expect(page.locator("#chat-button")).toBeHidden();
