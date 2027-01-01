@@ -264,8 +264,8 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             {
               text: "Zzz",
-              x: 40,
-              bottom: 59,
+              x: 34,
+              bottom: 64,
               tilt: -8,
               size: "soft",
               at: 5700,

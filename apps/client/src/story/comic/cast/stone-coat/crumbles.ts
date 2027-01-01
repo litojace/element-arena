@@ -47,33 +47,27 @@ function falls(i: number) {
   return (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * down)) / GRAVITY;
 }
 
-/** One piece: its broken edge behind, the stone's own picture in front. */
-function drawPiece(
-  g: CanvasRenderingContext2D,
-  art: StoneArt,
-  i: number,
-  edge: boolean,
-) {
-  const { outline } = PIECES[i];
-  if (edge) {
-    // The stone's own shape, moved behind itself: its thickness.
-    g.save();
-    g.translate(THICK.x, THICK.y);
-    g.beginPath();
-    trace(g, outline);
-    g.clip();
-    g.drawImage(art.stone, 0, 0);
-    g.fillStyle = INSIDE;
-    g.globalCompositeOperation = "source-atop";
-    g.globalAlpha *= 0.8;
-    g.fill();
-    g.restore();
-  }
+/** One piece's share of the stone's own picture. */
+function drawPiece(g: CanvasRenderingContext2D, art: StoneArt, i: number) {
   g.save();
   g.beginPath();
-  trace(g, outline);
+  trace(g, PIECES[i].outline);
   g.clip();
   g.drawImage(art.stone, 0, 0);
+  g.restore();
+}
+
+/** Its thickness where it broke: its own shape, moved behind itself. */
+function drawThickness(g: CanvasRenderingContext2D, art: StoneArt, i: number) {
+  g.save();
+  g.translate(THICK.x, THICK.y);
+  drawPiece(g, art, i);
+  g.beginPath();
+  trace(g, PIECES[i].outline);
+  g.fillStyle = INSIDE;
+  g.globalCompositeOperation = "source-atop";
+  g.globalAlpha *= 0.8;
+  g.fill();
   g.restore();
 }
 
@@ -85,9 +79,14 @@ function drawLeft(
   on: readonly number[],
 ) {
   if (on.length === PIECES.length) return void g.drawImage(art.stone, 0, 0);
-  for (const i of on) drawPiece(g, art, i, true);
-  // (Again without their edges, which lie over the neighbours drawn first.)
-  for (const i of on) drawPiece(g, art, i, false);
+  for (const i of on) drawThickness(g, art, i);
+  // (Only where a neighbour was: it doesn't grow out of its own outline, down
+  // into the road it stands on.)
+  g.save();
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(art.stone, 0, 0);
+  g.restore();
+  for (const i of on) drawPiece(g, art, i);
 }
 
 function drawCracks(g: CanvasRenderingContext2D, reach: number) {
@@ -157,7 +156,8 @@ export function drawCrumbling(
       l.rotate(turns * at);
       l.scale(1 - at * 0.35, 1 - at * 0.35);
       l.translate(-middle.x, -middle.y);
-      drawPiece(l, art, i, true);
+      drawThickness(l, art, i);
+      drawPiece(l, art, i);
     }, g);
   });
 }
