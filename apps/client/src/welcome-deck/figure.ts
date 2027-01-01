@@ -1,8 +1,8 @@
 /**
  * A crew member as one still picture of the game's own drawing, in its Sky
  * Pirates clothes and in the middle of its job: the arms turned about their
- * shoulders, a tool in the paw, the whole of it leaning. The game never draws
- * it: scripts/welcome-crew paints it once (docs/welcome-deck.md).
+ * shoulders, a tool in the paw, the body leaning over flat feet. The game
+ * never draws it: scripts/welcome-crew paints it once (docs/welcome-deck.md).
  */
 import type { CharacterId } from "@arena/shared";
 import { partLayout } from "../animation/assets";
@@ -32,14 +32,19 @@ export interface Pose {
   tool?: ToolName;
   /** A cartoon sign of how it goes (marks.ts). */
   mark?: MarkName;
-  /** The whole of it turned about its feet, clockwise, in degrees. */
+  /** The body leans about the hips, over flat feet, clockwise in degrees. */
   lean?: number;
+  /** Lying down: the whole of it turned, feet and all, in degrees. */
+  lying?: number;
 }
 
 /** The picture's own pixels for each of the drawing's units. */
 const SHARP = 3;
 
 const SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
+const LEGS = ["legL", "legR"] as const;
+const isLeg = (part: CreaturePart) =>
+  (LEGS as readonly CreaturePart[]).includes(part);
 const FACE: readonly CreaturePart[] = [
   "earFar",
   "head",
@@ -81,9 +86,13 @@ export function crewPicture(id: CharacterId, pose: Pose): string {
     return `<g transform="rotate(${up ? lift : -lift} ${shoulder.join(" ")})">${layer(lift !== 0, (p) => p === part)}${tool ? toolSvg(tool, shoulder, facing) : ""}</g>`;
   };
   const isArm = (part: CreaturePart) => part === "armL" || part === "armR";
+  const { lean = 0, lying = 0 } = pose;
   const drawn = [
     arm("armL", farLift),
-    layer(false, (part) => !isArm(part) && !FACE.includes(part)),
+    layer(
+      false,
+      (part) => !isArm(part) && !FACE.includes(part) && !(lean && isLeg(part)),
+    ),
     nearLift ? "" : arm("armR", 0),
     layer(false, (part) => FACE.includes(part) && !(asleep && part === "eyes")),
     asleep ? closedEye(id, facing) : "",
@@ -91,8 +100,19 @@ export function crewPicture(id: CharacterId, pose: Pose): string {
     nearLift ? arm("armR", nearLift) : "",
     pose.mark ? markSvg(pose.mark, facing) : "",
   ];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SHARP}" height="${h * SHARP}" viewBox="${view}"><g transform="rotate(${pose.lean ?? 0} ${FEET.join(" ")})">${drawn.join("")}</g></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SHARP}" height="${h * SHARP}" viewBox="${view}">${lean ? layer(false, isLeg) : ""}${turned(lean || lying, lean ? hips(id, facing) : FEET, drawn.join(""))}</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const turned = (degrees: number, about: readonly number[], drawn: string) =>
+  `<g transform="rotate(${degrees} ${about.join(" ")})">${drawn}</g>`;
+
+/** Between the tops of its legs: what a body leans about. */
+function hips(id: CharacterId, facing: Pose["facing"]) {
+  const [left, right] = LEGS.map((leg) =>
+    partLayout(id, leg, facing, { skin: `${id}-sky-pirates` }),
+  );
+  return [left!.x + right!.x + 100, left!.y + right!.y + 130] as const;
 }
 
 /** The lid of the one eye seen from the side: a soft line that sags. */

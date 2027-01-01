@@ -32,9 +32,18 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
+import { fainting, stillAloft } from "./fainting";
 import { AuralynxFloat } from "./auralynx-float";
-import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
+import {
+  clothTucked,
+  floatOf,
+  rising,
+  seatPose,
+  sinking,
+} from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
+import { SeatedLegs } from "./seated-legs";
+import { HuggingArms } from "./hugging-arms";
 import {
   AnimationController,
   facing,
@@ -47,6 +56,7 @@ import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
 import {
   loadRigTextures,
+  showCopy,
   showTexture,
   sizeByResolution,
   turnLike,
@@ -192,6 +202,9 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** How far ahead of the chest's middle a shoulder goes along with an arm held
+ *  out side on (rig units). */
+const SHOULDER_GOES = 7;
 /** How far the arms turn down to hang, side on, radians (armsLow). */
 const ARM_HANGS = 1.1;
 /**
@@ -241,6 +254,14 @@ const hoverBob = (character: CharacterId, now: number) =>
  *  ground to sit, and when it is out. */
 const hoversIn = (character: CharacterId, state: AnimationState) =>
   HOVERING.includes(character) && state !== "defeat" && state !== "sit";
+/** How much of its hover it has (0–1), `t` seconds into this state: knocked
+ *  out, it sinks as it falls. */
+const hoverLeft = (character: CharacterId, state: AnimationState, t: number) =>
+  hoversIn(character, state)
+    ? 1
+    : state === "defeat" && HOVERING.includes(character)
+      ? stillAloft(t)
+      : 0;
 /**
  * The first moment from `now` on when `character`'s bob brings it nearest the
  * ground: what a picture of it is stood by, so that it never sinks through
@@ -353,6 +374,9 @@ export class FighterRig {
   private fightingFor = 0;
   /** Keeps each wash and light right over its part. */
   private readonly twins: TwinOrder;
+  /** What it sits on, where its scene has them. */
+  private readonly seatedLegs: SeatedLegs;
+  private readonly huggingArms: HuggingArms;
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
@@ -361,8 +385,9 @@ export class FighterRig {
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
   /** How far a part is turned past its pose: a raised arm to start from its
-   *  resting paw, one that hangs (armsLow), a flap its tail nudged. The next
-   *  frame carries on from the pose alone, or the turn would add up. */
+   *  resting paw, one that hangs (armsLow), a flap its tail nudged, what a
+   *  story comic leans or bends (headLean, crest). The next frame carries on
+   *  from the pose alone, or the turn would add up. */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -393,7 +418,7 @@ export class FighterRig {
   /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
   private tucked = false;
   /** How far down it was when it last sat, and when that was (`now`). */
-  private seat = { depth: 0, at: 0 };
+  private seat = { depth: 0, at: 0, inAir: false };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
@@ -541,6 +566,8 @@ export class FighterRig {
       this.root.add(image);
       if (this.isEmpty("down", part)) this.empty.add(part);
     }
+    this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.huggingArms = new HuggingArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
@@ -823,7 +850,10 @@ export class FighterRig {
   }
   /** How far down it sits now: sinking, seated, or getting up again. */
   private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
-    if (sits) this.seat = { depth: reduced ? 1 : sinking(t), at: now };
+    if (sits) {
+      this.seat.depth = reduced ? 1 : sinking(t);
+      this.seat.at = now;
+    }
     const { depth, at } = this.seat;
     if (sits || !depth) return depth;
     const left = reduced ? 0 : rising(depth, (now - at) / 1000);
@@ -834,11 +864,12 @@ export class FighterRig {
   private tuckCloth(seated: boolean) {
     const body = this.images.get("body")!;
     const own = rigKey(this.character, this.dir, "body", this.suffix);
-    const copy = seatedKey(own);
+    const lent = this.lentFor(own);
+    const copy = seatedKey(lent?.key ?? own);
     const key = seated && this.scene.textures.exists(copy) ? copy : own;
     if (body.texture.key !== key) {
       if (key === own) this.show(body, this.dir, "body");
-      else body.setTexture(key);
+      else showCopy(body, key, !!lent);
     }
     this.tucked = seated;
   }
@@ -955,7 +986,10 @@ export class FighterRig {
       }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
-    const seated = this.seatDepth(state === "sit", t, now, reduced);
+    // (It gets up from the seat it had: in the air, or on the ground.)
+    if (state === "sit") this.seat.inAir = !!pose.meditates;
+    const seated = this.seatDepth(state === "sit", t, now, reduced),
+      { inAir } = this.seat;
     if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
@@ -1082,17 +1116,21 @@ export class FighterRig {
     }
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
-    this.restLift =
-      !reduced && !pose.landed && hoversIn(this.character, state)
-        ? HOVER_LIFT
-        : 0;
-    if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
+    const hovers =
+      reduced || pose.landed ? 0 : hoverLeft(this.character, state, t);
+    this.restLift = hovers * HOVER_LIFT;
+    if (hovers) {
+      // (Its bob stops as it is knocked out: a fall never goes up.)
+      const bobs = state === "defeat" ? this.controller.started : now;
+      offsetY -= this.restLift + hovers * hoverBob(this.character, bobs);
+    }
     const stride = reduced
       ? undefined
       : this.walk.step(dt, {
           ...went,
           walks: pose.speed > 12,
-          onFeet: ON_FEET.has(state) || attack,
+          // (Up off its seat first: two hands on one leg would jerk it.)
+          onFeet: !seated && (ON_FEET.has(state) || attack),
           stands: [this.layer(dir, "legL")!.x, this.layer(dir, "legR")!.x],
           lateral: isLateral(dir),
         });
@@ -1267,6 +1305,7 @@ export class FighterRig {
         const { meditates, rest, lift } = this.float.step(now, {
           idle: !pose.landed && state === "idle" ? t : undefined,
           gathers: pose.charging || (attack && skill === 3) ? t : undefined,
+          faints: state === "defeat",
         });
         this.restLift += rest;
         offsetY -= lift;
@@ -1366,7 +1405,7 @@ export class FighterRig {
       head.rotation = -0.12;
     }
     if (state === "defeat") {
-      const faint = Math.min(1, t / 0.45);
+      const faint = fainting(t);
       body.rotation = faint * 0.75;
       head.rotation = faint * 0.7;
       head.y += faint * 14;
@@ -1449,7 +1488,14 @@ export class FighterRig {
       const neck = head.y;
       ownMove?.(stage);
       if (seated)
-        seatPose(this.character, stage, seated, skinOfSuffix(this.suffix));
+        seatPose(
+          this.character,
+          stage,
+          seated,
+          !inAir && this.seatedLegs.has([legL, legR]),
+          inAir ? floatOf(this.character) : 0,
+          skinOfSuffix(this.suffix),
+        );
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.
@@ -1553,8 +1599,9 @@ export class FighterRig {
       // Out from its side it would leave the body: its shoulder goes in and
       // up under the cheek with it, and stays covered.
       const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
-      armL.x += 5 * out;
-      armL.y -= 2 * out;
+      armL.x += (profile ? 5 : 2) * out;
+      armL.y -= (profile ? 2 : 1) * out;
+      armL.scaleY = Math.max(armL.scaleY, 0.5);
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
@@ -1612,6 +1659,13 @@ export class FighterRig {
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
       lieOnShoulder(redesign, this.images.get("shoulder"), armR);
+    }
+    // Held out side on, the arm keeps its length and its shoulder goes along.
+    if (pose.reach && profile) {
+      armR.scaleY = Math.max(armR.scaleY, 0.5);
+      const ahead = dir === "left" ? -1 : 1,
+        goes = SHOULDER_GOES * Math.abs(Math.sin(pose.reach)) - armR.x * ahead;
+      if (goes > 0) armR.x += goes * ahead;
     }
     // (After reachLimbs, which takes a turned arm for a raised one.)
     if (pose.armsLow && profile) {
@@ -1673,6 +1727,12 @@ export class FighterRig {
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
+    const headLean = pose.headLean ?? 0;
+    head.rotation += headLean;
+    // (The ears and the crest turn with the head, just below.)
+    this.met.set("head", headLean);
+    this.met.set("ears", headLean);
+    this.met.set("flame", headLean + (pose.crest ?? 0));
     eyes.rotation = head.rotation;
     eyes.setPosition(
       Math.sin(head.rotation) * rigAnchors.eyesLift,
@@ -1793,6 +1853,15 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
+    const onLegs = inAir ? 0 : seated;
+    if (onLegs || this.seatedLegs.shown)
+      this.seatedLegs.show(
+        dir,
+        onLegs,
+        { legL, legR, body },
+        { sx, sy, lowered: offsetY },
+      );
+    this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell) {
       for (const [part, image] of this.images)

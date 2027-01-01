@@ -1,6 +1,6 @@
 /**
  * Everybody who came along (the finale's night road): the whole roster as
- * dark shapes in the scenery, under their own lamps (hand-lamps.ts).
+ * dark shapes in the scenery, under their own lamps (scripts/comic-blender/vale_night/lanterns.py).
  */
 import type { CharacterId } from "@arena/shared";
 import type { ComicActor } from "../comic-types";
@@ -17,21 +17,21 @@ const CROWD: readonly { haze: number; row: Row }[] = [
   {
     haze: 1,
     row: {
-      mystowl: [15, 29, 22],
-      glacelle: [19.4, 29, 22],
-      coilemur: [23.6, 29, 22],
-      sunbara: [27.6, 29, 22],
-      duskveil: [31.8, 29, 22],
-      auralynx: [35.8, 29, 22],
+      mystowl: [15, 25.5, 22],
+      glacelle: [19.4, 25.5, 22],
+      coilemur: [23.6, 25.5, 22],
+      sunbara: [27.6, 25.5, 22],
+      duskveil: [31.8, 25.5, 22],
+      auralynx: [35.8, 25.5, 22],
     },
   },
   {
     haze: 0.5,
     row: {
-      tidefin: [17.2, 23, 24],
-      lumoth: [25.6, 23, 24],
-      halcyra: [29.8, 23, 24],
-      astrabun: [34, 23, 24],
+      tidefin: [17.2, 21.5, 24],
+      lumoth: [25.6, 21.5, 24],
+      halcyra: [29.8, 21.5, 24],
+      astrabun: [34, 21.5, 24],
     },
   },
   {

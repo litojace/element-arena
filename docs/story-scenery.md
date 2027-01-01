@@ -1,6 +1,6 @@
 # Story comic scenery
 
-The story comic's backdrops are painted pictures. Chapter 2's places are
+The story comic's backdrops are painted pictures. Chapter 1's and 2's places are
 modeled and lit in Blender ("Modeled in Blender", below); the others are made
 the way the Lobby dens are
 ([lobby-dens.md](lobby-dens.md), "Painted when the game is built") and to
@@ -52,8 +52,8 @@ itself in the console.
 
 ## Modeled in Blender
 
-Chapter 2's places (owner's approval, 31 Dec) are modeled, lit and
-painted over by scripts, in the look of the trail maps
+Chapter 1's places by day and chapter 2's (owner's approval, 31 Dec) are
+modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
 place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
 how to make or change one, and
@@ -70,8 +70,16 @@ default and never change a default, so one chapter's work never asks another's
 places to render again.
 
 What stays with the painters: things that move or glow over a place (chapter
-2's `shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`) and small things
+1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
+`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`) and small things
 people handle.
+
+The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
+valley by moonlight. The hunt's lamps are a picture of their own
+(`vale-night-lamps`: the scene lit by them, less the scene without), so a panel
+can dim them. The road runs from 12.5% to 27% of the panel's height: feet go
+between, at 14% or higher (`near` in `backdrops/vale.ts`, held by
+`tests/unit/story-comic-road.test.ts`).
 
 ## The pictures
 
@@ -82,7 +90,7 @@ tall, a den's own 1 px a unit), the rest at 1.
 | Picture        | Saved at   | What                                                                                   |
 | -------------- | ---------- | -------------------------------------------------------------------------------------- |
 | `vale-far`     | 2880 × 720 | sky, far range, red mesas, the Coliseum (opaque)                                       |
-| `vale-clouds`  | 2880 × 360 | the cotton clouds, over the sky's top half; drift                                      |
+| `vale-clouds`  | 2880 × 360 | the soft clouds, heaps of fog, over the sky's top half; drift                          |
 | `vale-birds`   | 260 × 120  | a few birds; glide across and fade                                                     |
 | `vale-mid`     | 2880 × 720 | hills, plain, road, pines, signpost, well, oak, walls, gate, sheep, windmill, cottages |
 | `vale-near`    | 640 × 720  | the tuft framing the opening shot, from the panel's left foot; sways                   |
@@ -90,11 +98,9 @@ tall, a den's own 1 px a unit), the rest at 1.
 | `vale-boulder` | 700 × 360  | the boulder across the road (Terradon asleep), from the comic's rock's silhouette      |
 | `vale-*-soft`  | 1440 × 360 | far and middle out of focus, for close panels                                          |
 
-Chapter 1's other places, a painter each in `paint/` (`arena`, `camp`,
-`canyon`, `columns`, `gate`, `heights`, `hollow`, `spire`, `square`, `well` and
-so on). What two painters must agree on (the Coliseum's wall and seats, the
-square's houses) is in a plan of its own they both read (`arena-plan.ts`,
-`square-plan.ts`): a painter never imports another place's painter.
+Chapter 1's other places. `painted/modeled.json` lists which are modeled. A
+painter never imports another place's painter: what two must agree on is in a
+file of its own they both read.
 
 | Picture                          | Saved at               | What                                                                                |
 | -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------- |

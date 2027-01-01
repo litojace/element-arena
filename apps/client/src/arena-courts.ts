@@ -11,7 +11,8 @@ import {
   COURT_BEYOND,
   COURT_SURROUND,
   STANDS,
-  surroundStrips,
+  surroundPieces,
+  SHARP_SIDED,
 } from "./court-frame";
 export {
   BLOCK_PAD,
@@ -21,7 +22,6 @@ export {
   COURT_BEYOND,
   COURT_SURROUND,
   STANDS,
-  surroundStrips,
 };
 
 /**
@@ -454,6 +454,9 @@ export function paintCourtStands(c: Ctx, id: CourtId) {
 /** Where this court's surround lies, in world px. */
 export const surroundRect = (id: CourtId): Rect =>
   COURT_ART[id].surroundRect ?? SURROUND_RECT;
+/** The parts of its picture the battle shows, and where. */
+export const courtSurroundPieces = (id: CourtId) =>
+  surroundPieces(surroundRect(id), SHARP_SIDED.has(id));
 /**
  * Everything past a court's left and right walls and below its apron, in
  * world px from surroundRect's corner: the court's own ground, plain and

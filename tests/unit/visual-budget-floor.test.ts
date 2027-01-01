@@ -32,7 +32,7 @@ const FLOOR = visualConfig.timeout!;
  * their 60 s. This list may only shrink: a file whose cut goes leaves it.
  */
 const KNOWN_CUTS: Record<string, number> = {
-  "tests/visual/lobby-dens.spec.ts": 4,
+  "tests/visual/lobby-dens.spec.ts": 3,
   "tests/visual/plaza-rubber-band.spec.ts": 1,
   "tests/visual/poster-glint.spec.ts": 1,
   "tests/visual/server-startup.spec.ts": 1,

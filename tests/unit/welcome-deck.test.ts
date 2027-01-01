@@ -56,6 +56,33 @@ describe("the front door's crew (docs/welcome-deck.md)", () => {
   }
 });
 
+describe("how the crew stand", () => {
+  const turns = (svg: string) =>
+    [...svg.matchAll(/<g transform="rotate\(([-\d.]+) /g)].map((m) => +m[1]!);
+  const drawn = (pose: CrewMember["pose"]) =>
+    decodeURIComponent(crewPicture("mystowl", pose).split(",")[1]!);
+  it("leans the body over flat feet: the legs come before what turns", () => {
+    const svg = drawn({ facing: "right", lean: 9 });
+    const upright = drawn({ facing: "right" });
+    expect(turns(svg)).toContain(9);
+    const legs = svg.slice(0, svg.indexOf('<g transform="rotate(9 '));
+    expect(legs, "the legs, drawn outside the turn").toContain("<path");
+    expect(upright.indexOf("<g transform")).toBeLessThan(
+      upright.indexOf("<path"),
+    );
+  });
+  it("turns all of who lies down, feet too", () => {
+    const svg = drawn({ facing: "right", lying: -42 });
+    expect(turns(svg)[0]).toBe(-42);
+    expect(svg.indexOf("<g transform")).toBeLessThan(svg.indexOf("<path"));
+  });
+  it("only Mossloth, in the hammock, lies", () => {
+    expect(crew.filter(({ pose }) => pose.lying).map(({ id }) => id)).toEqual([
+      "mossloth",
+    ]);
+  });
+});
+
 describe("the welcome deck's painted pictures", () => {
   it("shows each picture once, and each has its file", () => {
     const things = SCENE.filter((thing) => typeof thing === "string");
