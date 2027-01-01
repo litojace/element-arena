@@ -235,11 +235,11 @@ picture, so they hold whichever art is picked.
 
 | Product ID                          | Price (US) | Display name (length) | Description (length)                            |
 | ----------------------------------- | ---------: | --------------------- | ----------------------------------------------- |
-| `com.litojace.elementarena.coins.1` |      $1.99 | 1,100 Coins (11)      | 1,100 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.2` |      $4.99 | 2,900 Coins (11)      | 2,900 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.3` |      $9.99 | 6,000 Coins (11)      | 6,000 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.4` |     $19.99 | 14,000 Coins (12)     | 14,000 coins to spend in the in-game Shop. (42) |
-| `com.litojace.elementarena.coins.5` |     $49.99 | 40,000 Coins (12)     | 40,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.1` |      $1.99 | 2,200 Coins (11)      | 2,200 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.2` |      $4.99 | 5,800 Coins (11)      | 5,800 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.3` |      $9.99 | 12,000 Coins (12)     | 12,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.4` |     $19.99 | 28,000 Coins (12)     | 28,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.5` |     $49.99 | 80,000 Coins (12)     | 80,000 coins to spend in the in-game Shop. (42) |
 
 ### Languages
 
@@ -253,11 +253,11 @@ Spain, Japan, South Korea or mainland China.
 
 |  Coins | Vietnamese: name, description                              | Spanish (Mexico): name, description                                |
 | -----: | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-|  1,100 | 1.100 xu (8), 1.100 xu để dùng trong Shop của game. (37)   | 1,100 monedas (13), 1,100 monedas para la Tienda del juego. (39)   |
-|  2,900 | 2.900 xu (8), 2.900 xu để dùng trong Shop của game. (37)   | 2,900 monedas (13), 2,900 monedas para la Tienda del juego. (39)   |
-|  6,000 | 6.000 xu (8), 6.000 xu để dùng trong Shop của game. (37)   | 6,000 monedas (13), 6,000 monedas para la Tienda del juego. (39)   |
-| 14,000 | 14.000 xu (9), 14.000 xu để dùng trong Shop của game. (38) | 14,000 monedas (14), 14,000 monedas para la Tienda del juego. (40) |
-| 40,000 | 40.000 xu (9), 40.000 xu để dùng trong Shop của game. (38) | 40,000 monedas (14), 40,000 monedas para la Tienda del juego. (40) |
+|  2,200 | 2.200 xu (8), 2.200 xu để dùng trong Shop của game. (37)   | 2,200 monedas (13), 2,200 monedas para la Tienda del juego. (39)   |
+|  5,800 | 5.800 xu (8), 5.800 xu để dùng trong Shop của game. (37)   | 5,800 monedas (13), 5,800 monedas para la Tienda del juego. (39)   |
+| 12,000 | 12.000 xu (9), 12.000 xu để dùng trong Shop của game. (38) | 12,000 monedas (14), 12,000 monedas para la Tienda del juego. (40) |
+| 28,000 | 28.000 xu (9), 28.000 xu để dùng trong Shop của game. (38) | 28,000 monedas (14), 28,000 monedas para la Tienda del juego. (40) |
+| 80,000 | 80.000 xu (9), 80.000 xu để dùng trong Shop của game. (38) | 80,000 monedas (14), 80,000 monedas para la Tienda del juego. (40) |
 
 ### What the owner does
 
@@ -295,18 +295,19 @@ Replaces the "In-app purchase" paragraph in section 6:
 
 ```notes
 In-app purchases:
-1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
-2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 14,000 and 40,000 in-game coins. They can be bought more than once.
+1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account. It now gives 12,000 in-game coins; before 2.0 it gave 6,000, and earlier buyers have received the other 6,000. The frame, aura and title are the same.
+2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 2,200, 5,800, 12,000, 28,000 and 80,000 in-game coins. They can be bought more than once.
 
 To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (until it is opened, on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
 
-- Each tile shows a base amount and, from the second pack on, a bonus on top ("5,500" and "+500"); the product's name is their sum (6,000 Coins), and that sum is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
+- Each tile shows a base amount and, from the second pack on, a bonus on top ("11,000" and "+1,000"); the product's name is their sum (12,000 Coins), and that sum is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
 - In the sandbox an account is credited for up to 10 packs a day.
 - Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent to another player or cashed out.
 - A pet can help in fights against bots and bosses, never against people.
 - Coins arrive as soon as our server has checked the purchase with the App Store. If the connection drops, the purchase is kept and delivered the next time the player signs in.
 - Coin packs are consumable, so there is nothing to restore: the balance is kept with the player's account and is there on every device. "Restore purchases" is for the Founder Pack.
 - Guests can't buy: they are asked to save their account first, so a purchase is never lost.
+- At launch the coin packs are not on sale in every country; the Shop shows only what the App Store sells to the player.
 ```
 
 To check before it goes out: the path, on the final build.
@@ -377,13 +378,13 @@ trace of the login, as for everyone else.
 
 "Can I buy coins with money?" says "Only in one way". Proposed:
 
-> Yes, in the iPhone app. There are five
-> **coin packs**, which you can buy as often as you like, and the **Founder
-> pack**, a one-time supporter pack with 6,000 coins plus the Founder frame,
-> aura and title, which nothing else gives. Prices are shown in your store's
-> currency. You can also earn coins by playing, and against other players
-> nothing you can buy gives an edge. The website and the browser game sell
-> nothing.
+> Yes, in the iPhone and iPad app. There are five **coin packs**, which you can
+> buy as often as you like, and the **Founder pack**, a one-time supporter pack
+> with 12,000 coins plus the Founder frame, aura and title, which nothing else
+> gives. Prices are shown in your store's currency. They aren't sold in every
+> country yet: the Shop shows what you can buy. You can also earn coins by
+> playing, and against other players nothing you can buy gives an edge. The
+> website and the browser game sell nothing.
 
 A new question, "I bought coins and they aren't here":
 
@@ -410,7 +411,9 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 
 **Not in the game yet:** it waits for the owner's yes.
 
-These change with 2.0, not before: until then they would be untrue.
+These go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
+server ([coin-packs-launch-day.md](coin-packs-launch-day.md), step 2). Every
+legal change of 2.0 on one page: [legal-2-0-changes.md](legal-2-0-changes.md).
 
 ## 6. The Terms page (legal text, English only)
 
@@ -624,12 +627,12 @@ Built on 25 Dec 2026, as proposed: a refund takes back only coins that were
 bought, with earned coins spent first. How it works, and what to do when a
 ledger doesn't add up: [coin-packs.md](coin-packs.md), "Refunds".
 
-| Example: 3,000 earned, buys 6,000, spends 4,000, earns 500, refund | Coins |
-| ------------------------------------------------------------------ | ----: |
-| Balance before the refund                                          | 5,500 |
-| Of it, bought                                                      | 5,000 |
-| Taken back                                                         | 5,000 |
-| Left to the player                                                 |   500 |
+| Example: 3,000 earned, buys 12,000, spends 4,000, earns 500, refund |  Coins |
+| ------------------------------------------------------------------- | -----: |
+| Balance before the refund                                           | 11,500 |
+| Of it, bought                                                       | 11,000 |
+| Taken back                                                          | 11,000 |
+| Left to the player                                                  |    500 |
 
 Earned first leaves little to gain from buying, spending and asking for the
 money back. Its cost: more of a balance counts as bought and unspent, which

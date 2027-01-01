@@ -35,8 +35,9 @@ export interface StoryKeeper {
    */
   health?: { trail: number; encore: number };
   /**
-   * The boss's hits in the Encore, times what they take on the trail, the
-   * phase's own hits included (1 when left out).
+   * The boss's hits against its raid's, on the trail and in the Encore, the
+   * phase's own hits included (both 1 when left out). An Encore that hits
+   * harder than the trail says so on its card (`story.encore.<stage id>`).
    */
-  encoreDamage?: number;
+  damage?: { trail: number; encore: number };
 }
