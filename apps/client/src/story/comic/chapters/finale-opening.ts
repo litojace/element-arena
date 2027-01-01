@@ -21,7 +21,8 @@ import { FINALE_PREVIOUSLY } from "./finale-previously";
 
 /** Chapter 1's first panel: the finale's stands on its camera and its spot. */
 const FIRST = CHAPTER_1_OPENING.pages[0].panels[0];
-const FIRST_SPOT = FIRST.actors[0].spot;
+const firstSpot = (who: string) =>
+  FIRST.actors.find((a) => a.who === who)!.spot;
 
 /** And its reply panel, over your shoulder: where Wombolder said hello. */
 const HELLO = CHAPTER_1_OPENING.pages.find((p) => p.id === "reply")!.panels[0];
@@ -49,7 +50,7 @@ const asleepOn = (on: PanelSpot, facing: Facing): ComicActor => ({
 const ROW = 14.5;
 
 /** Where Terradon sits in the first shot, and close by it. */
-const FAR_ROCK = { x: FIRST.props![0].spot.x, bottom: ROW, height: 31 };
+const FAR_ROCK = { x: firstSpot("terradon").x, bottom: ROW, height: 31 };
 const ROCK = { x: 57, bottom: 3, height: 46 };
 
 /** An Echo of T1's seven, standing up in the road, wincing. */
@@ -241,7 +242,11 @@ export const FINALE_OPENING: Comic = {
               facing: "right",
               tag: true,
               // A step on from there: Cindrake's shout goes beside its ears.
-              spot: { ...FIRST_SPOT, x: FIRST_SPOT.x + 4, bottom: ROW },
+              spot: {
+                ...firstSpot("you"),
+                x: firstSpot("you").x + 4,
+                bottom: ROW,
+              },
               beats: [{ at: 1200, pose: "blink" }],
             },
           ],

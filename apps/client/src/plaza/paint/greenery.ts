@@ -1,6 +1,6 @@
 /**
- * The Plaza's trees, bushes and boulders, painted in the dens' look
- * (docs/plaza-paint.md): crowns of leaf clumps shaded as masses, lit on
+ * The painted Plaza's trees, bushes and boulders, for the story comic's Plaza,
+ * in the dens' look: crowns of leaf clumps shaded as masses, lit on
  * the top left and deep underneath, broken into clumps by noise; pines in
  * tiers of needle tufts; bark with grain; stones with facets and lichen.
  *

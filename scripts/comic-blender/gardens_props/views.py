@@ -44,7 +44,7 @@ class Easel:
 
 
 EASELS = {
-    "roof": Easel(2700, 420, -330, 3.0),
+    "roof": Easel(3600, 420, -330, 3.0),
     "rail": Easel(3600, 190, -330, 2.6),
     "hedge": Easel(1840, 520, -42, 3.0, k=0.94, vanish=1910),
     "topiary": Easel(760, 820, 130, 3.0, k=0.68),

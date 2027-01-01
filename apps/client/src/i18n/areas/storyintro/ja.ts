@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { storyintro } from "./en";
 
 const lines: Lines<typeof storyintro> = {
-  "storyintro.card.chapter": "第{n}章",
   "storyintro.card.stage": "Stage {n}",
   "storyintro.card.at": "第{n}章 · ステージ{stage}",
   "storyintro.card.stars": "スター {won}/{of}",
