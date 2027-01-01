@@ -157,9 +157,9 @@ def shoes():
     for y in (-24, 24):
         s.box((0, y, 1.3), (80, 4, 2.4), 0.4)
     kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
-    for k, (u, row, turn) in enumerate(((48, 492, 0.25), (66, 497, 0.05))):
+    for k, (u, row, turn) in enumerate(((32, 493, 0.25), (54, 499, 0.05))):
         s = on_deck("sneaker", u, row, 10 + k)
-        s.m = s.m @ Matrix.Rotation(turn, 4, "Z")
+        s.m = s.m @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Scale(1.25, 4)
         s.use(P.plain(P.GOLD, worn=0.1)).box((0, 0, 2), (32, 12, 4), 1.4)
         s.use(P.cloth("#f5f0e6", "#e0d8ca")).ball((8, 0, 6), 1, (10, 6, 6), 4).box((-7, 0, 9), (16, 11, 11), 3)
         s.use(P.cloth("#39325e")).ball((-7, 0, 15), 1, (6.4, 4.4, 1.4), 3)

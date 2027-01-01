@@ -167,6 +167,10 @@ def pizza():
     s.use(P.plain("#d9ad70", second="#c5965a", worn=0.1)).box((0, 4, 3.5), (66, 30, 7), 0.7)
     s.slab(rect(66, 46, 0, 29), 19.5, 21)
     s.use(P.plain(P.HOT, worn=0)).tube([(11 * math.cos(a), 19, 32 + 11 * math.sin(a)) for a in np.linspace(0, math.tau, 30)], 1.3, 6)
+    s.use(P.plain("#f0c65e", worn=0)).slab([(0, 24.5), (7, 37), (-7, 37)], 18.6, 20)  # a slice, its sign
+    s.use(P.plain(P.HOT, worn=0))
+    for x, z in ((-2, 34), (2.5, 32), (0, 28.5)):
+        s.ball((x, 18.4, z), 1.3, (1, 0.5, 1), 2)
     s.use(P.plain("#efc45c", second="#e0aa42", mottle=0.15, worn=0)).ball((0, 4, 7), 1, (27, 12.5, 3), 4)
     s.use(P.plain("#c9853f", worn=0)).tube([(27 * math.cos(a), 4 + 12.5 * math.sin(a), 8) for a in np.linspace(0.5, math.tau - 0.1, 44)], 2.2, 8)
     s.use(P.plain("#c4363d", worn=0))

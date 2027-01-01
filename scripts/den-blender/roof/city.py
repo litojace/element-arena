@@ -22,6 +22,16 @@ PANE = 10, 13
 FAR, TOWERS = 150.0, 60.0  # how far away they are
 
 
+def _at_a_signs_edge(u, v):
+    """Does this window look out past a sign's edge? Lit, it would leave a
+    bright sliver there."""
+    for sign in (_PLACES["billboard"], _PLACES["catSign"]):
+        touches = lambda grow: sign["x0"] - grow < u + PANE[0] and u < sign["x1"] + grow and sign["y0"] - grow < v + PANE[1] and v < sign["y1"] + grow
+        if touches(14) and not (sign["x0"] + 6 < u and u + PANE[0] < sign["x1"] - 6 and sign["y0"] + 6 < v and v + PANE[1] < sign["y1"] - 6):
+            return True
+    return False
+
+
 def there(name, u, row, away, seed=1):
     """A thing under construction `away` from us, in the units it shows in."""
     return on_wall(name, u, row, seed, out=-(away - WALL) / UNIT)
@@ -30,8 +40,8 @@ def there(name, u, row, away, seed=1):
 def moon():
     s = there("moon", MOON["x"], MOON["y"], 28.0)  # nearer than the haze begins
     r = MOON["r"]
-    s.use(hue("#fdf3d6", second="#eee0bd", glow=0.72, mottle=0.06, grain=0.03, worn=0, vary=0, bump=0)).ball((0, 0, 0), r, (1, 0.3, 1), 5)
-    s.use(hue("#d8c594", glow=0.60, worn=0, vary=0, mottle=0.05, bump=0))
+    s.use(hue("#f3e3b8", second="#e3cf9c", glow=0.62, mottle=0.06, grain=0.03, worn=0, vary=0, bump=0)).ball((0, 0, 0), r, (1, 0.3, 1), 5)
+    s.use(hue("#cdb77f", glow=0.50, worn=0, vary=0, mottle=0.05, bump=0))
     for x, z, q in ((-14, 12, 9), (17, -13, 6.5), (-19, -17, 5), (20, 18, 4), (4, -2, 3), (-2, 29, 4), (2, -29, 5)):
         s.ball((x, -0.3 * (r * r - x * x - z * z) ** 0.5, z), q, (1, 0.10, 1), 3)
     kit.stand(s.mesh(), (0, 0, 0), index=LAMP)
@@ -62,9 +72,10 @@ def windows(s, x, top, cols, share, r, foot=400, blinks=True, y=0.0):
     wide, tall = CELL
     for row in range(int((foot - top) // tall)):
         for c in range(cols):
-            u, v = x + c * wide, top + row * tall
-            s.use(P.lit(int(r.integers(6))) if r.random() < share and not (blinks and (u + 6, v + 6) in BLINKS) else P.pane())
-            s.slab([(u + 6, -v - 19), (u + 16, -v - 19), (u + 16, -v - 6), (u + 6, -v - 6)], y - 1.2, y + 0.3)
+            u, v = x + c * wide + 6, top + row * tall + 6
+            dark = r.random() >= share or (blinks and (u, v) in BLINKS) or _at_a_signs_edge(u, v)
+            s.use(P.pane() if dark else P.lit(int(r.integers(6))))
+            s.slab([(u, -v - PANE[1]), (u + PANE[0], -v - PANE[1]), (u + PANE[0], -v), (u, -v)], y - 1.2, y + 0.3)
 
 
 def block(s, x, top, wide, k, deep=60, y=0.0, foot=FOOT):
@@ -97,7 +108,7 @@ def _allowed_top(x0, x1):
 
 
 def towers():
-    r = np.random.default_rng(9)
+    r, lights = np.random.default_rng(9), np.random.default_rng(12)  # the city stays as it is when its lights change
     s = there("towers", 0, 0, TOWERS, 1)
     x, k = -22 * 20, 0
     while x < 2020:
@@ -110,10 +121,10 @@ def towers():
         kind = k % 5
         y = 2.5 * (k % 3)
         block(s, x, top + 0.4 * (k % 2), wide, k, y=y)
-        windows(s, x, top, cols, 0.20, r, y=y)
+        windows(s, x, top, cols, 0.20, lights, y=y)
         if kind == 1 and cols > 3 and top > 200:  # a second block on the first
             block(s, x + 22, top - 52, wide - 44, k + 1, 44, y + 8, top)
-            windows(s, x + 22, top - 52, cols - 2, 0.25, r, top - 8, y=y + 8)
+            windows(s, x + 22, top - 52, cols - 2, 0.25, lights, top - 8, y=y + 8)
         else:
             _roof_gear(s, x, top, wide, kind)
         x += wide + (CELL[0] if r.random() < 0.35 else 0)
