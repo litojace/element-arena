@@ -2498,8 +2498,10 @@ export class FighterRig {
       );
     }
     // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
-    // dizzy stars circle a fainted head.
-    if (this.character === "duskveil" && state !== "defeat") {
+    // dizzy stars circle a fainted head. (A skin worn without its aura, in a
+    // comic, has no dots circling it either.)
+    const bareSkin = !!pose.wornOnly && !!pose.skin;
+    if (this.character === "duskveil" && state !== "defeat" && !bareSkin) {
       // A beaten head hangs: they circle under its chin, off its mouth.
       const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
         strength = this.root.alpha;

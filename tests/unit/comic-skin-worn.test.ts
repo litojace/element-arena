@@ -130,8 +130,7 @@ describe("a champion's skin in a story comic", () => {
         for (const move of MOVES)
           for (const stage of stages) {
             const say = `${id} ${stage}, ${move[0]}, ${facing}`;
-            const seen = drawn(champion, { skin: id, stage }, facing, move),
-              bare = drawn(champion, null, facing, move, { noSparks: true });
+            const seen = drawn(champion, { skin: id, stage }, facing, move);
             expect(seen.flying, `${say}: flies off it`).toBe(0);
             expect(
               seen.ys.filter((y) => y > seen.ground - 1),
@@ -141,11 +140,21 @@ describe("a champion's skin in a story comic", () => {
               expect(
                 seen.ys.length,
                 `${say}: what it wears is gone`,
-              ).toBeGreaterThan(bare.ys.length);
-            else expect(seen.ys, `${say}: round it`).toEqual(bare.ys);
+              ).toBeGreaterThan(0);
+            else expect(seen.ys, `${say}: round it`).toEqual([]);
           }
     },
   );
+
+  it("leaves Duskveil's wisps to its own look", () => {
+    const of = (skin: PoseOrder["skin"]) =>
+      drawn("duskveil", skin, "down", MOVES[0]).ys;
+    expect(of(null)).not.toEqual([]);
+    const { id } = SKINS.find(
+      (s) => s.champion === "duskveil" && s.rarity === "common",
+    )!;
+    expect(of({ skin: id, stage: 1 })).toEqual([]);
+  });
 
   it.each(SKINS.filter((s) => /legendary|mythical/.test(s.rarity)))(
     "$id keeps its aura in a fight",
