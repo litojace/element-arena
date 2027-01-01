@@ -15,6 +15,7 @@ import {
   petMoves,
   topMoveOf,
 } from "../../apps/client/src/pets/pet-rig";
+import { asVersion1Draws } from "./pet-cast";
 
 // A Legendary's own piece (docs/pets/legendary.md; owner, 14 Dec: "ok
 // duyệt hướng đi cho legendary").
@@ -99,6 +100,7 @@ describe("a Legendary's own piece", () => {
   });
 
   it("Sky Paladin's wings sit by depth: behind its quills from behind, its far wing behind its head three-quarters on", () => {
+    asVersion1Draws();
     const paladin = PET_SKIN_BY_ID["pet-quillpup-paladin"]!;
     const order = (view: PetView) =>
       petLayers(paladin, "t", view).layers.map(([n]) => n);
@@ -123,6 +125,7 @@ describe("a Legendary's own piece", () => {
   });
 
   it("a helm hides a Quillpup's hairline: no jags round the helm's edge", () => {
+    asVersion1Draws();
     // (LEAD's review, 14 Dec: the hairline's jags round Sky Paladin's helm
     // read as a broken eggshell.) Its spiky cap is drawn under a clip named
     // for it (pet-bodies.ts quillCap); under a helm there is none.

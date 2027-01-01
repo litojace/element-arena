@@ -34,7 +34,9 @@ let idle: (() => void)[] = [];
 
 beforeEach(() => {
   vi.stubGlobal("window", { innerWidth: 667, innerHeight: 375 });
-  vi.stubGlobal("requestIdleCallback", (go: () => void) => idle.push(go));
+  vi.stubGlobal("requestIdleCallback", (go: IdleRequestCallback) =>
+    idle.push(() => go({ didTimeout: false, timeRemaining: () => 0 })),
+  );
   vi.spyOn(ComicStage, "open").mockImplementation(async (comic, _you, pace) => {
     let done!: () => void;
     const finished = new Promise<void>((go) => (done = go));
@@ -65,6 +67,8 @@ describe("the comic that comes next", () => {
     expect(hurry).toHaveBeenCalled();
     made[0].done();
     const stage = await taken;
+    // (Its other pages are made behind the one being read.)
+    expect(made[0].pace.waitedFor).toBe(false);
     // It is the reader's now: the map going elsewhere leaves it alone.
     dropPrepared();
     await turns();
@@ -131,6 +135,23 @@ describe("its pace", () => {
     await turns();
     await turns();
     expect(went).toEqual([1, 2, 3]);
+  });
+
+  it("goes back to idle moments once the player has what they waited for", async () => {
+    const pace = Pace.quiet();
+    pace.hurry();
+    await pace.pause();
+    expect(pace.waitedFor).toBe(true);
+    pace.relax();
+    expect(pace.waitedFor).toBe(false);
+    let went = 0;
+    void pace.pause().then(() => went++);
+    await turns();
+    expect(went).toBe(0);
+    // And hurries again for the next page they wait for.
+    pace.hurry();
+    await turns();
+    expect(went).toBe(1);
   });
 
   it("dropped, its work stops, but for what others may share", async () => {
