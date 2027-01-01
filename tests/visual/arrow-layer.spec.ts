@@ -81,9 +81,13 @@ async function ready(page: Page) {
   await expect(page.locator(".rv-load.is-loading")).toHaveCount(0, {
     timeout: 70_000,
   });
-  await expect(page.locator("#instructions-ready")).toBeEnabled({
-    timeout: 70_000,
-  });
+  await expect(page.locator("#instructions-ready")).toHaveAttribute(
+    "data-ready-state",
+    "ready",
+    {
+      timeout: 70_000,
+    },
+  );
   // The cards have turned over and the Lobby's last pictures are in.
   await page.waitForTimeout(4000);
   await page.evaluate(() => {
