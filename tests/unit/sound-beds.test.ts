@@ -73,7 +73,7 @@ class Context {
 }
 
 const SEA: BedLayer = { bed: "story-bed-surf" };
-const NIGHT: BedLayer = { bed: "story-bed-night", volume: 0.5 };
+const LEAVES: BedLayer = { bed: "story-bed-leaves", volume: 0.5 };
 let ctx: Context;
 let decoded: boolean;
 const player = () =>
@@ -101,15 +101,15 @@ it("a bed fades in from nothing, never from full", () => {
 });
 it("a bed two places share plays on; the other leaves without a jump", () => {
   const beds = player();
-  beds.play([SEA, NIGHT], 1.2);
+  beds.play([SEA, LEAVES], 1.2);
   ctx.currentTime = 10;
-  const [, sea, night] = ctx.gains.map((n) => n.gain);
-  const before = night.heard(10);
+  const [, sea, leaves] = ctx.gains.map((n) => n.gain);
+  const before = leaves.heard(10);
   beds.play([{ ...SEA, volume: 0.5 }], 1.2);
   expect(ctx.sources).toHaveLength(2);
   expect(beds.playing()).toEqual(["story-bed-surf"]);
-  expect(night.heard(10)).toBeCloseTo(before);
-  expect(night.heard(11.2)).toBeLessThan(before * 0.1);
+  expect(leaves.heard(10)).toBeCloseTo(before);
+  expect(leaves.heard(11.2)).toBeLessThan(before * 0.1);
   expect(ctx.sources[1].stops[0]).toBeGreaterThan(12);
   expect(sea.heard(12)).toBeCloseTo(
     SOUND_FILES["story-bed-surf"].gain * 0.5,

@@ -15,7 +15,6 @@ import { TUNED } from "./finale-name";
 const MORNING = {
   backdrop: "vale-dawn",
   width: 1,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
 } satisfies Partial<ComicPanel>;
 
 const keeper = (
@@ -262,7 +261,6 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
         backdrop: "gate-open",
         width: 1,
         ms: 5600,
-        cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
         actors: [
           {
             who: "wombolder",

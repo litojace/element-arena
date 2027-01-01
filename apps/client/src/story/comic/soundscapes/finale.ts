@@ -7,20 +7,6 @@ import type { ComicSheet } from "./soundscape";
 
 export const FINALE_SHEETS = {
   "c8.opening": {
-    road: {
-      cues: [
-        {
-          at: 600,
-          cue: "stepGround",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 9,
-            every: 340,
-          },
-        },
-      ],
-    },
     "sprout-down": {
       soft: 0.8,
     },
@@ -71,20 +57,6 @@ export const FINALE_SHEETS = {
         },
       ],
     },
-    "up-already": {
-      cues: [
-        {
-          at: 200,
-          cue: "stepStone",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 560,
-          },
-        },
-      ],
-    },
     "seven-names": {
       silent: "Seven notes, one after another, and a gap at the end.",
     },
@@ -105,20 +77,6 @@ export const FINALE_SHEETS = {
         {
           at: 2200,
           why: "Nobody looks. Nobody makes a sound.",
-        },
-      ],
-    },
-    "sniper-rule": {
-      cues: [
-        {
-          at: 150,
-          cue: "stepStone",
-          volume: 0.5,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 410,
-          },
         },
       ],
     },
@@ -153,34 +111,6 @@ export const FINALE_SHEETS = {
     },
   },
   "c8.evening": {
-    "good-at-waiting": {
-      cues: [
-        {
-          at: 250,
-          cue: "stepGround",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 7,
-            every: 240,
-          },
-        },
-      ],
-    },
-    "its-manners": {
-      cues: [
-        {
-          at: 1500,
-          cue: "stepStone",
-          volume: 0.5,
-          ofMotion: true,
-          repeat: {
-            times: 5,
-            every: 300,
-          },
-        },
-      ],
-    },
     "the-title": {
       hush: [
         {

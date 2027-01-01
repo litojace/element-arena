@@ -218,10 +218,7 @@ export const CHAPTER_3_WICK_LIT: Comic = {
               spot: { x: 33, bottom: 14, height: 38 },
             },
           ],
-          cues: [
-            { at: 800, cue: "lanternCatch" },
-            { at: 1500, cue: "flame", volume: 0.6 },
-          ],
+          cues: [{ at: 800, cue: "lanternCatch" }],
           bubbles: [
             {
               who: "wickLit",

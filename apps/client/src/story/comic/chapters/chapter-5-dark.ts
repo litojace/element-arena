@@ -19,13 +19,10 @@ export const CHAPTER_5_IN_THE_DARK: ComicPage = {
           at: 300,
           cue: "keeperNote",
           semitones: KEEPER_NOTES.sol,
-          // Far off, and still the most there is to hear: at the 0.3 of
-          // chapter 2's dark page the hums would be louder than it.
           volume: 0.6,
         },
         { at: 1600, cue: "mm", volume: HUM_IN_THE_DARK },
         { at: 3200, cue: "mm", volume: HUM_IN_THE_DARK },
-        { at: 3800, cue: "scuffle" },
       ],
       actors: [],
       sounds: [

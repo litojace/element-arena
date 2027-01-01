@@ -51,7 +51,6 @@ export const CHAPTER_6_RING: Comic = {
             CINDRAKE,
             YOU,
           ],
-          cues: [{ at: 100, cue: "rockWind" }],
           bubbles: [
             {
               who: "pyranda",
@@ -215,7 +214,6 @@ export const CHAPTER_6_RING: Comic = {
               spot: { x: 60, bottom: 15.3, height: 36 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.6 }],
           bubbles: [
             {
               who: "cindrake",
@@ -286,7 +284,6 @@ export const CHAPTER_6_RING: Comic = {
               spot: { x: 60, bottom: 15.3, height: 36 },
             },
           ],
-          cues: [{ at: 100, cue: "rockWind", volume: 0.6 }],
           bubbles: [
             {
               who: "pyranda",

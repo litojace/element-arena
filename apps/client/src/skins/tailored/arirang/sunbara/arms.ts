@@ -7,6 +7,8 @@ import {
 import { slungProp } from "../../../modern-designs";
 import { bagSleeves, UP, UP_NEAR, type Bags } from "../../bag-sleeves";
 import { clothFill } from "../../fabric";
+import { holding } from "../../holding";
+import { hugged } from "../../hugged";
 import type { SleevedArm } from "../../pair-of-sleeves";
 import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
 import { cabbage } from "../props/cabbage";
@@ -189,11 +191,11 @@ const gloves = (view: TailorView): TailoredLayers => {
 };
 
 /** Between both gloves from the front; from the side, past the near one. */
-const HELD: Record<"front" | "side", { at: Pt; size: number; turn: number }> = {
-  front: { at: [100, 136], size: 1.06, turn: 0 },
-  side: { at: [75, 138], size: 1, turn: -10 },
+const HELD: Record<"down" | "left", { at: Pt; size: number; turn: number }> = {
+  down: { at: [100, 136], size: 1.06, turn: 0 },
+  left: { at: [75, 138], size: 1, turn: -10 },
 };
-export const inGloves =
+const inGloves =
   (from: keyof typeof HELD): Piece =>
   (k: Kit) =>
     slungProp("cabbage", cabbage(k, { ...HELD[from], ink: INK }));
@@ -208,5 +210,8 @@ export const arms = (view: TailorView): TailoredLayers => {
       over: (k: Kit) => (sleeve?.over?.(k) ?? "") + (hand?.over?.(k) ?? ""),
     };
   };
-  return { armL: layer("armL"), armR: layer("armR") };
+  return holding(
+    { armL: layer("armL"), armR: layer("armR") },
+    hugged(view, { down: inGloves("down"), left: inGloves("left") }, 20),
+  );
 };

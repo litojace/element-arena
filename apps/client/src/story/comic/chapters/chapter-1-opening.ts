@@ -18,6 +18,7 @@
  * its feet on the pages after. Not its Shell Up: there the rig keeps the
  * back crystal showing, as in a fight, which read as a falling shard.
  */
+import { QUAKE_JOLT_MS } from "../cues/quakes";
 import type { Comic, ComicActor, WornStone } from "../comic-types";
 
 /** Terradon asleep on the road, seen from where you come: in its stone it is
@@ -59,7 +60,6 @@ export const CHAPTER_1_OPENING: Comic = {
           // "A low, slightly flat hum first; a breeze."
           cues: [
             { at: 300, cue: "hum" },
-            { at: 600, cue: "breeze" },
             // The sour note, heard with its lettering and the flinch.
             { at: 1100, cue: "sour" },
           ],
@@ -128,7 +128,6 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-wide",
           width: 1,
           ms: 3600,
-          cues: [{ at: 200, cue: "breeze", volume: 0.8 }],
           // Toward the Coliseum, where you are looking.
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -281,16 +280,6 @@ export const CHAPTER_1_OPENING: Comic = {
     {
       // Panel 3 on its own page.
       id: "burst",
-      // The music comes in with the KRUMP (owner, 21 Dec: "Nhạc từ lúc
-      // KRUMP"); panels 1 and 2 have none, the sour note is the hook. The
-      // duel's song (pvp.m4a), from its strongest early hit at 9.01 s,
-      // 10 ms ahead so its attack lands with the burst (the burst cue's
-      // `at`), and on through 3a until a reply is picked: 144 bpm and
-      // bright where the Lobby's Arena Stance is slowed and warmed, and 3a
-      // leads into a fight. That stretch is the song's softer early part:
-      // at 0.9 of its level in the mix it sits about 4.5 dB under the
-      // Lobby's song, and the KRUMP 12 dB or more over it (PR #1505).
-      song: { theme: "pvp", from: 9.0, at: 300, volume: 0.9 },
       panels: [
         {
           // Panel 3 · wide · low angle · 3.5 s: the road bursts open.
@@ -298,10 +287,7 @@ export const CHAPTER_1_OPENING: Comic = {
           width: 1,
           ms: 3500,
           // "A ground burst, then dirt pattering down."
-          cues: [
-            { at: 300, cue: "burst" },
-            { at: 750, cue: "patter" },
-          ],
+          cues: [{ at: 300, cue: "burst" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -383,7 +369,7 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-medium",
           width: 1,
           ms: 4000,
-          cues: [{ at: 2050, cue: "rumble", volume: 0.6 }],
+          cues: [{ at: 2000 - QUAKE_JOLT_MS.quakeFar, cue: "quakeFar" }],
           shake: { at: 2000, strength: "light" },
           props: [
             {
@@ -455,8 +441,6 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-close",
           width: 1,
           ms: 2500,
-          // "A faint snore from behind."
-          cues: [{ at: 300, cue: "snore", volume: 0.45 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.04 },

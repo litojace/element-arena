@@ -11,54 +11,12 @@ export const CHAPTER_6_SHEETS = {
       silent: "A memory: only its words are heard.",
     },
   },
-  "ch6.canyon": {
-    "ember-rain": {
-      cues: [
-        {
-          at: 50,
-          cue: "stepGround",
-          volume: 0.8,
-          ofMotion: true,
-          repeat: {
-            times: 4,
-            every: 210,
-          },
-        },
-      ],
-    },
-  },
   "ch6.wall": {
     "past-us": {
       soft: 0.6,
     },
     company: {
       soft: 0.8,
-      cues: [
-        {
-          at: 700,
-          cue: "stepStone",
-          volume: 0.5,
-          ofMotion: true,
-          repeat: {
-            times: 8,
-            every: 430,
-          },
-        },
-      ],
-    },
-    "it-knows": {
-      cues: [
-        {
-          at: 50,
-          cue: "stepStone",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 4,
-            every: 210,
-          },
-        },
-      ],
     },
   },
   "ch6.wishesSafe": {
@@ -74,20 +32,6 @@ export const CHAPTER_6_SHEETS = {
           at: 0,
           until: 300,
           why: "Nine cold hearths, and one ember going in.",
-        },
-      ],
-    },
-    "first-bowl": {
-      cues: [
-        {
-          at: 1750,
-          cue: "stepStone",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 4,
-            every: 210,
-          },
         },
       ],
     },
@@ -109,22 +53,6 @@ export const CHAPTER_6_SHEETS = {
     },
     "this-year": {
       soft: 0.6,
-    },
-  },
-  "ch6.ring": {
-    "did-nine": {
-      cues: [
-        {
-          at: 200,
-          cue: "stepStone",
-          volume: 0.7,
-          ofMotion: true,
-          repeat: {
-            times: 3,
-            every: 220,
-          },
-        },
-      ],
     },
   },
   "ch6.steps": {

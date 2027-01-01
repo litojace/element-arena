@@ -1,6 +1,6 @@
 // Fire for every skill, drawn from the painted sheets (fire-sheet.ts): a flame
-// on its own, many that burn as one, a column and coals. Tools only; a ring of
-// fire is ring.ts.
+// on its own, many that burn as one and coals. Tools only; a ring of
+// fire is ring.ts, fire wound round a funnel is wound.ts.
 import type { Fx } from "../fx-engine";
 import { hash } from "../fx-kits";
 import { firePicture } from "./fire-sheet";
@@ -9,7 +9,6 @@ import {
   BED,
   BED_BEATS,
   BREATH,
-  COLUMN,
   SHAPES,
   TAIL,
   type FireShape,
@@ -125,33 +124,6 @@ export function flamesTogether(fx: Fx, flames: readonly Flame[], under = 0) {
   for (const f of burn)
     if (f.low) putShape(fx, "run", SHAPES[f.tones.burns].run, f, f.wide);
     else clump(f, "");
-}
-
-export interface Column {
-  x: number;
-  foot: number;
-  top: number;
-  /** Half its width. */
-  half: number;
-  time: number;
-  tones: FireTones;
-  alpha?: number;
-  depth: number;
-  /** It is off the floor: its end is torn into tongues, not a foot. */
-  loose?: boolean;
-}
-/** A column of molten fire from its foot up to `top`. */
-export function fireColumn(fx: Fx, c: Column) {
-  const scale = c.half / COLUMN.half,
-    lap = COLUMN.lap * scale,
-    frame = beat({ ...c, seed: 0 }),
-    at = (name: string, y: number) =>
-      put(fx, `${name}-${frame}`, { ...c, y }, scale, scale);
-  if (c.foot - c.top < 4) return;
-  // From the top down, so what stands on the floor covers the seam.
-  for (let n = Math.ceil((c.foot - c.top) / lap) - 1; n > 0; n--)
-    at("column", c.foot - n * lap);
-  at(c.loose ? "torn" : "footing", c.foot);
 }
 
 /**

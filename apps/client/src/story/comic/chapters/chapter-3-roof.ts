@@ -112,7 +112,6 @@ export const CHAPTER_3_ROOF: Comic = {
               spot: { x: 68, bottom: 14, height: 47 },
             },
           ],
-          cues: [{ at: 300, cue: "lanternCreak", volume: 0.5 }],
           bubbles: [
             {
               who: "duskveil",
@@ -157,10 +156,7 @@ export const CHAPTER_3_ROOF: Comic = {
               at: 700,
             },
           ],
-          cues: [
-            { at: 600, cue: "whoosh", volume: 0.7 },
-            { at: 700, cue: "boo" },
-          ],
+          cues: [{ at: 700, cue: "boo" }],
         },
       ],
       replies: [
@@ -200,10 +196,7 @@ export const CHAPTER_3_ROOF: Comic = {
               spot: { x: 60, bottom: 17, height: 33 },
             },
           ],
-          cues: [
-            { at: 100, cue: "breeze", volume: 0.6 },
-            { at: 400, cue: "lanternCatch", volume: 0.4 },
-          ],
+          cues: [{ at: 400, cue: "lanternCatch" }],
           bubbles: [
             {
               who: "duskveil",
@@ -248,10 +241,6 @@ export const CHAPTER_3_ROOF: Comic = {
               tag: true,
               spot: { x: 60, bottom: 17, height: 33 },
             },
-          ],
-          cues: [
-            { at: 100, cue: "breeze", volume: 0.6 },
-            { at: 1700, cue: "lanternCreak", volume: 0.5 },
           ],
           bubbles: [
             {
