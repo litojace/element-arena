@@ -97,6 +97,8 @@ export interface AnimationPose {
   gaze?: Gaze;
   /** A new face comes behind a blink (face-change.ts), as a comic's do. */
   easesFace?: boolean;
+  /** How far open its eyes are, 0 to 1, as its head turns (a story comic). */
+  lids?: number;
   /**
    * false: the skin draws nothing on the ground (its rings), a story
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.

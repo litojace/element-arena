@@ -5,15 +5,18 @@
 import { sheetKey } from "../../sheet-key";
 import { TRIGGER_MS } from "../../move-ms";
 import type { Comic, ComicActor, ComicPanel } from "../../comic-types";
-import type { Act } from "../acts";
+import { moodsOf, type Act } from "../acts";
 import { gestureOf } from "../gestures";
+import { turnBlinks, withTurn } from "../turn-lids";
 import { CHAPTER_1_ACTING } from "./chapter-1";
+import { CHAPTER_2_ACTING } from "./chapter-2";
 import { CHAPTER_3_ACTING } from "./chapter-3";
 import type { ActingSheet, Cue, PanelActing, When } from "./sheet";
 
 /** Every chapter's sheet, by comic id. */
 export const ACTING_SHEETS: Readonly<Record<string, ActingSheet>> = {
   ...CHAPTER_1_ACTING,
+  ...CHAPTER_2_ACTING,
   ...CHAPTER_3_ACTING,
 };
 
@@ -45,6 +48,24 @@ const retold = <T extends { at: number }>(
     ),
     ...told,
   ].sort((a, b) => a.at - b.at);
+
+/** Its changes of face near a turn come with the blink it turns behind. */
+function behindTurns(actor: ComicActor): ComicActor {
+  const turns = turnBlinks(actor);
+  if (!turns.length || !actor.acts) return actor;
+  const shifted = <T extends { at: number }>(changes: readonly T[] = []) =>
+    changes
+      .filter(({ at }) => at > 0)
+      .map((change) => ({ ...change, at: withTurn(change.at, turns) }));
+  return {
+    ...actor,
+    moods: shifted(moodsOf(actor)),
+    gazes: shifted(actor.gazes),
+    beats: actor.beats?.filter(
+      ({ at, pose }) => pose !== "blink" || withTurn(at, turns) === at,
+    ),
+  };
+}
 
 /** `actor` with what its part has it do. */
 function acted(
@@ -81,7 +102,7 @@ function acted(
     mood || gaze || (does !== "face" && gestureOf(does).face) ? [at] : [],
   );
   const replaced = told.flatMap(({ at = 0, instead }) => (instead ? [at] : []));
-  return {
+  return behindTurns({
     ...actor,
     ...(acts.length && { acts }),
     ...(first && { mood: first }),
@@ -96,7 +117,7 @@ function acted(
         ),
       ),
     }),
-  };
+  });
 }
 
 /** What each actor of a panel is called in its sheet, in their order. */

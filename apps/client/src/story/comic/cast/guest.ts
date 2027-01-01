@@ -31,6 +31,8 @@ export interface RigFrame {
   mood: AnyMood | undefined;
   /** Where its eyes look on the reader's screen, if not where its face does. */
   gaze?: Gaze;
+  /** How far open its eyes are, 0 to 1, as its head turns. */
+  lids?: number;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
   /** How far it leans, degrees (champions). */

@@ -98,3 +98,24 @@ describe("a comic figure's own blink", () => {
     expect(shutAt(false).some((now) => now > 2950 && now < 3200)).toBe(true);
   });
 });
+
+describe("a comic figure's lids as it turns", () => {
+  it("come down as far as they are told, and laughing eyes stay", () => {
+    const r = fakeRig("tidefin");
+    const eyesAt = (now: number, pose: object) => {
+      r.frame(now, { angle: Math.PI, easesFace: true, ...pose });
+      return r.part(/-eyes/).scaleY;
+    };
+    const open = eyesAt(10, { mood: "gentle" });
+    expect(eyesAt(20, { mood: "gentle", lids: 0.5 })).toBeCloseTo(open / 2);
+    expect(eyesAt(30, { mood: "gentle", lids: 0 })).toBeLessThan(0.1);
+    const laughs = fakeRig("tidefin");
+    laughs.frame(10, {
+      angle: Math.PI,
+      easesFace: true,
+      mood: "happy",
+      lids: 0,
+    });
+    expect(laughs.part(/-eyes/).scaleY).toBeCloseTo(open);
+  });
+});

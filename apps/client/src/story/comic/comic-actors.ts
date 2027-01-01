@@ -300,6 +300,7 @@ export function poseFor(
   {
     mood,
     gaze,
+    lids,
     crest,
     asleep,
     arms,
@@ -307,7 +308,7 @@ export function poseFor(
     noSparks,
   }: Pick<
     RigFrame,
-    "mood" | "gaze" | "crest" | "asleep" | "arms" | "acting" | "noSparks"
+    "mood" | "gaze" | "lids" | "crest" | "asleep" | "arms" | "acting" | "noSparks"
   >,
 ): AnimationPose {
   return {
@@ -331,6 +332,7 @@ export function poseFor(
     headLean: ((order.headLean ?? 0) * Math.PI) / 180,
     mood,
     gaze,
+    lids,
     easesFace: true,
     asleep,
     // No skin ring on the painted road: at the fight's perspective it sat

@@ -13,6 +13,7 @@ import {
 } from "../../art/story-faces";
 import type { AnyMood } from "../../creature-design";
 import { moodsOf } from "./acting/acts";
+import { lidsAt } from "./acting/turn-lids";
 import { BACKDROPS } from "./backdrops";
 import { panelCaption } from "./comic-caption";
 import type {
@@ -229,6 +230,8 @@ export interface ActorFrame {
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: AnyMood;
   gaze?: Gaze;
+  /** How far its turns leave its eyes open (acting/turn-lids.ts). */
+  lids?: number;
   /** Its eyes are closed in sleep. */
   asleep: boolean;
   /** How far it has changed into its next look, 0 to 1 (ComicActor.changes). */
@@ -530,6 +533,7 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     gaze: gazeAt(a, ms),
+    lids: still ? undefined : lidsAt(a, ms),
     asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
     lean: leanAt(a, ms),

@@ -1074,21 +1074,22 @@ export class FighterRig {
     // (Asleep, its everyday eyes shut: a mood's own shape wouldn't close.)
     const mood = pose.asleep ? "normal" : expressionFor(dir, state, pose);
     const wanted = { mood, gaze: pose.asleep ? undefined : pose.gaze };
-    const { face, open } = pose.easesFace
+    const { face, open: opens } = pose.easesFace
       ? this.faceChange.at(wanted, now)
       : { face: wanted, open: 1 };
     this.showFace(dir, face, { eyes, head });
+    const canBlink =
+      face.mood === "normal" ||
+      face.mood === "focus" ||
+      face.mood === "beaten" ||
+      isStoryMood(face.mood);
+    const open = canBlink ? opens * (pose.lids ?? 1) : opens;
     if (pose.easesFace && (state === "blink" || open < 1))
       this.blinkAt = Math.max(this.blinkAt, now + BLINKS_APART);
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
       this.blinkAt = nextBlink(now);
     }
-    const canBlink =
-      face.mood === "normal" ||
-      face.mood === "focus" ||
-      face.mood === "beaten" ||
-      isStoryMood(face.mood);
     eyes.setScale(
       0.5,
       pose.asleep || (canBlink && (state === "blink" || now < this.blinkUntil))

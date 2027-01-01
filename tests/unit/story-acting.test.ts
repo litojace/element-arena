@@ -18,6 +18,10 @@ import {
   poseKey,
   type PoseOrder,
 } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  lidsAt,
+  turnBlinks,
+} from "../../apps/client/src/story/comic/acting/turn-lids";
 import { isGuest } from "../../apps/client/src/story/comic/cast";
 import {
   facingAt,
@@ -200,13 +204,10 @@ describe("the comics' acting", () => {
     const open: string[] = [];
     for (const [where, a] of ACTED)
       for (const { at } of a.turns ?? []) {
-        if (at < 0) continue;
-        if (facingAt(a, at) === facingAt(a, at - 1)) continue;
-        const behind =
-          moodAt(a, at) === "happy" ||
-          shutsOf(a).some((s) => at - s >= SHUTS && at - s < CHANGES) ||
-          (a.legs ?? []).some((m) => at >= m.at && at <= m.at + m.ms);
-        if (!behind) open.push(`${where} turns at ${at}`);
+        if (at <= 0 || facingAt(a, at) === facingAt(a, at - 1)) continue;
+        if (lidsAt(a, at) !== 0) open.push(`${where} turns at ${at}`);
+        expect(lidsAt(a, at - 100), where).toBeUndefined();
+        expect(lidsAt(a, at + 101), where).toBeUndefined();
       }
     expect(open).toEqual([]);
   });
@@ -215,6 +216,7 @@ describe("the comics' acting", () => {
     for (const [where, a] of ACTED) {
       const shuts = [
         ...shutsOf(a),
+        ...turnBlinks(a),
         ...(a.beats ?? []).filter((b) => b.pose === "blink").map((b) => b.at),
       ].sort((x, y) => x - y);
       for (let i = 1; i < shuts.length; i++)
@@ -231,7 +233,9 @@ describe("the comics' acting", () => {
       for (const { at = 0, does, paw } of a.acts!) {
         const { front } = gestureOf(does),
           full = a.has && !a.has.hugged && inHand(a.has, at);
-        if (!front || !full || facingAt(a, at) !== "down") continue;
+        // (Duskveil's lantern is its own, and it has no arms to lead with.)
+        if (!front || !full || a.who === "duskveil") continue;
+        if (facingAt(a, at) !== "down") continue;
         if (paw !== "left") wrong.push(`${where} ${does} at ${at}`);
       }
     expect(wrong).toEqual([]);

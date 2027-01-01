@@ -40,6 +40,9 @@ const ARMS_OWN = /^(wave|victory|basic|skill\d|dash)$/,
 /** How long an act's arms take to go back, or there, at most, ms. */
 const BACK_MS = 500;
 
+/** An Echo or a copy only has the face it copied. */
+const isCopy = ({ echo, copy }: ComicActor) => !!(echo || copy);
+
 /** When an act has its arms away from where they hang. */
 function armsOut({ who, acts = [] }: ComicActor) {
   const { slow } = who === "you" || isGuest(who) ? { slow: 1 } : mannerOf(who);
@@ -63,12 +66,19 @@ describe("the sheets of acting", () => {
       (panel.bubbles ?? []).flatMap(({ who, from, offstage }) => {
         const at = from ?? panel.actors.findIndex((a) => a.who === who),
           actor = panel.actors[at];
-        if (!actor || offstage || isGuest(who) || actor.layer) return [];
+        if (!actor || offstage || isGuest(who) || isCopy(actor)) return [];
+        if (actor.layer) return [];
         if (asleepAt(actor, 0) || actor.acts || parts[names[at]!]) return [];
         return [`${where}: ${names[at]}`];
       }),
     );
     expect(silent).toEqual([]);
+  });
+
+  it("leave the Echoes and the copies alone", () => {
+    for (const { panel, where } of PANELS)
+      for (const actor of panel.actors)
+        if (isCopy(actor)) expect(actor.acts, where).toBeUndefined();
   });
 
   it("go on in order, each back before the next if it goes back", () => {
