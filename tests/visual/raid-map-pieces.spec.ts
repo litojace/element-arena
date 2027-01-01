@@ -356,8 +356,8 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   );
   p = await pieces(page);
   report.flood = p.frames.length;
-  // (the flood piece three times over: a clearly visible tint)
-  expect(count(p.frames, "flood")).toBe(3);
+  // (the flood piece twice, the second at half: a clearly visible tint)
+  expect(count(p.frames, "flood")).toBe(2);
   expect(count(p.frames, "swell")).toBe(7);
   expect(count(p.frames, `surf${R}`)).toBe(4);
   expect(count(p.frames, "pipOn") + count(p.frames, "pipOff")).toBe(8);
@@ -377,7 +377,7 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   );
   p = await pieces(page);
   report.spring = p.frames.length;
-  expect(count(p.frames, `body${other}`)).toBe(4);
+  expect(count(p.frames, new RegExp(`^body${other}_\\d$`))).toBe(4);
   expect(count(p.frames, new RegExp(`^crack${other}_\\d_1$`))).toBe(4);
   await shot(page, info, `tide-crack2-r${other}`);
   console.log("tidewyrm images per frame", JSON.stringify(report));
