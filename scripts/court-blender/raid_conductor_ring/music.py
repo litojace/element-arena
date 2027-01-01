@@ -23,7 +23,7 @@ def stand(s, x, y, open_=False):
     # The desk leans back; a lip at its foot holds the music.
     low, top, lean = FOOT + high - 20, FOOT + high + 24, 12
     corners = [(x - half, y + 2, low), (x + half, y + 2, low), (x + half * 0.92, y - lean, top), (x - half * 0.92, y - lean, top)]
-    s.use(P.iron()).face(corners).face(corners[::-1])
+    s.use(P.lacquer()).face(corners).face(corners[::-1])
     s.use(P.brass()).rod([*corners, corners[0]], 2.2, 6)
     s.rod([(x - half, y + 6, low + 1), (x + half, y + 6, low + 1)], 2.4, 6)
     if open_:
@@ -38,11 +38,11 @@ def railing():
     apart, y = plan.STAND["apart"], plan.RAIL_BACK
     xs = np.linspace(-plan.RAIL_SIDE, 1600 + plan.RAIL_SIDE, round((1600 + 2 * plan.RAIL_SIDE) / apart) + 1)
     for k, x in enumerate(xs):
-        stand(s, float(x), y, open_=k % 4 == 1)
+        stand(s, float(x), y, open_=k % 3 == 1)
     ys = np.linspace(y, 874, plan.STAND["side"] + 1)[1:]
     for side, x in ((-1, -plan.RAIL_SIDE), (1, 1600 + plan.RAIL_SIDE)):
         for k, one in enumerate(ys):
-            stand(s, x, float(one), open_=k == (1 if side < 0 else 3))
+            stand(s, x, float(one), open_=k % 3 == (1 if side < 0 else 0))
         for up in (FOOT + 30, FOOT + 52):
             s.use(P.brass()).rod([(x, y, up), (x, 874, up)], 2.3, 7)
     for up in (FOOT + 30, FOOT + 52):

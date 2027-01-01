@@ -6,7 +6,8 @@ import kit
 
 FLOOR, SEAM = ("#2f4a47", "#2c4644", "#324e4a"), "#18282a"
 BARE = "#6a4a38"                            # where feet have kept the copper brown
-DEEP, DEEP_LOW = "#3a4560", "#5a6484"
+DEEP, DEEP_LOW, DEEP_CLEAR = "#333e57", "#4a5674", "#9a86a0"
+SKY_RAIN, SKY_CLEAR = "#56637f", "#f0cfa4"
 
 
 def copper(n=0):
@@ -42,3 +43,8 @@ def paper():
 
 def dark():
     return kit.hue("#1f242e", second="#191d26", mottle=0.05, worn=0, rough=1.0, vary=0)
+
+
+def lacquer():
+    """A music stand's desk: black, and not shiny."""
+    return kit.hue("#262b36", second="#2e3440", mottle=0.05, worn=0.12, rough=1.0, vary=0)

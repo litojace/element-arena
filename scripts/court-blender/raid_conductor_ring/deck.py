@@ -36,7 +36,7 @@ def tops(x, y):
     broad, mid, fine = noise(x, y, 420, 1), noise(x, y, 80, 2), noise(x, y, 8, 3)
     colour = np.stack([rgb(c) for c in P.FLOOR]).astype(F)[(roll(i, j, 5) * 2.999).astype(int)]
     shade = 1 + 0.07 * (broad - 0.5) + 0.10 * (mid - 0.5) + 0.05 * (fine - 0.5) + 0.05 * (roll(i, j, 7) - 0.5)
-    colour = mix(colour * shade[..., None], rgb(P.BARE), 0.16 * smooth(0.60, 0.80, broad))
+    colour = mix(colour * shade[..., None], rgb(P.BARE), 0.08 * smooth(0.60, 0.80, broad))
     colour = mix(colour, rgb(P.SEAM), np.maximum(0.55 * smooth(5.5, 4.0, fold) * smooth(1.5, 3.0, fold), 0.5 * smooth(1.8, 0.4, joint)))
     return 2.2 * smooth(4.0, 2.0, fold) - 0.9 * smooth(2.0, 0.4, joint), colour
 
