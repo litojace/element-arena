@@ -2,7 +2,8 @@
  * The beds under the story's comics (story/comic/soundscapes/places.ts says
  * which place has which): long, mono, looping (sounds/sound-beds.ts plays
  * them; scripts/sounds/cut-story-beds.py cut them and says where each
- * loops). None holds an animal, or anything above 3 kHz. Their gains put each at the bed's level behind a page:
+ * loops). Nothing goes on above 3 kHz, and only the crickets are animals. Their
+ * gains put each at the bed's level behind a page:
  * docs/audio/story-soundscapes.md, "Levels".
  */
 import type { BedFile } from "./sound-file";
@@ -13,6 +14,7 @@ import rainUrl from "../story-bed-rain.m4a";
 import windUrl from "../story-bed-wind.m4a";
 import hearthUrl from "../story-bed-hearth.m4a";
 import crowdUrl from "../story-bed-crowd.m4a";
+import cricketsUrl from "../story-bed-crickets.m4a";
 
 /**
  * `seconds` of a file, from where its two ends meet without a click: the cut
@@ -38,4 +40,10 @@ export const STORY_BED_SOUNDS = {
   "story-bed-hearth": { url: hearthUrl, gain: 0.4, loop: loop(24, 0.1366) },
   // A crowd, a way off.
   "story-bed-crowd": { url: crowdUrl, gain: 0.4, loop: loop(22, 0.154) },
+  // Crickets late at night: three or four chirps, then seconds of nothing.
+  "story-bed-crickets": {
+    url: cricketsUrl,
+    gain: 0.4,
+    loop: loop(28, 0.0625),
+  },
 } satisfies Record<string, BedFile>;

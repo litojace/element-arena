@@ -11,9 +11,13 @@ Later chapters follow the same levels and style without a new approval.
 
 **A page is quiet since 31 Dec 2026** (owner, of a clip with the meadow's birds and the night's insects behind it: "Sao tiếng gì giống chim kêu ở background vậy. Ồn và nhức đầu"): both recordings are gone, every place plays about 10 dB under the approved level, and nothing in one is left above 3 kHz.
 
+**Crickets, and a crow, since then** (owner, 31 Dec, a little after 8:08 PM PT): "tiếng dế kêu côn trùng gì đó kêu nhỏ nhỏ trong background là hay được dùng cho đêm khuya mà khung cảnh có cây cối", and "tiếng chim kêu hay quạ kêu lúc rùng rợn kinh dị thì thường chỉ kêu vài tiếng là ok chứ ko có kêu liên tục". What tired the ear was calling that never stops.
+
 ## The rules
 
-1. **One or two beds that loop,** and nothing now and then. Weather, water, a fire, people: **never an animal**. One is heard only on a page that shows it making the sound, once and softly (the sheep that bleats in chapter 4's field).
+1. **One or two beds that loop,** and nothing now and then: weather, water, a fire, people. **No animal goes on and on.** One is heard on a page that shows it making the sound, once and softly (the sheep that bleats in chapter 4's field), and in two more cases (owner, 31 Dec, below):
+   - **Crickets** late at night, where the picture has trees or grass: three or four chirps, then 3.5 to 5 s of nothing, the loudest 7 dB under the leaves and 27 dB under the clear sound of a panel. Not in a street, indoors, on water or in the clouds.
+   - **A bird or a crow** on an eerie page: two or three calls, once, then quiet, at least 10 dB under the clear sound of a panel and dull above 2.4 kHz (the maze in chapter 3, `stay-in-my-light`).
 2. **Nothing shrill goes on and on.** A bed fades out from 2 kHz to nothing at 3 (`TOP` in `scripts/sounds/cut-story-beds.py`).
 3. **It follows the story.** Pages in one place share one sound that never starts again. Another place, or another hour, fades in over 1.2 s. A bed two places share goes on through the change.
 4. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 24 dB from 0.5 s before each until it has rung out (`clear` on the cue), stays down when another follows within 2.5 s, and comes back over 2.4 s, so it is never heard to pump. The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
@@ -42,58 +46,60 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 | Place                | Hour    | Beds                                      | Level, dB     |
 | -------------------- | ------- | ----------------------------------------- | ------------- |
-| vale-day             | day     | leaves 90% <1500 Hz                       | -40.7 / -38   |
+| vale-day             | day     | leaves 90% <1500 Hz                       | -40.6 / -38   |
 | village-asleep       | morning | leaves 85% <1100 Hz                       | -41 / -38.2   |
-| vale-evening         | evening | leaves 85% <1200 Hz                       | -41.1 / -38.3 |
-| vale-night           | night   | wind 80% <700 Hz<br>leaves 45% <1000 Hz   | -42.2 / -35.8 |
-| under-the-vale       | day     | wind 109% <500 Hz                         | -42.3 / -34.2 |
-| high-stone           | day     | wind 133%                                 | -40.6 / -33   |
+| vale-evening         | evening | leaves 85% <1200 Hz                       | -41 / -38.3   |
+| vale-night           | night   | leaves 80% <1000 Hz<br>crickets 25%       | -41.3 / -38.7 |
+| well-night           | night   | wind 80% <700 Hz<br>leaves 45% <1000 Hz   | -42.2 / -35.6 |
+| under-the-vale       | day     | wind 109% <500 Hz                         | -42.2 / -34.2 |
+| high-stone           | day     | wind 133%                                 | -40.5 / -33   |
 | among-columns        | day     | wind 110% <2500 Hz                        | -41.8 / -34.3 |
 | canyon               | day     | wind 113% <1800 Hz                        | -41.4 / -33.9 |
-| camp                 | day     | wind 110% <1500 Hz                        | -41.6 / -34   |
+| camp                 | day     | wind 110% <1500 Hz                        | -41.5 / -34   |
 | coliseum-day         | day     | wind 110% <1500 Hz                        | -41.6 / -34   |
 | coliseum-evening     | evening | wind 105% <1200 Hz                        | -41.9 / -34.2 |
-| coliseum-night       | night   | wind 103% <900 Hz                         | -42.2 / -34.1 |
-| coliseum-full        | day     | crowd 104%                                | -39.4 / -35.5 |
-| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.2 / -34.2 |
-| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -39.8 / -31.7 |
-| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -42.1 / -36.9 |
-| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.4 / -34.4 |
-| under-water          | day     | surf 120% <400 Hz                         | -42.3 / -32   |
-| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -39.7 / -33   |
-| sea-night            | night   | surf 103% <1600 Hz                        | -40.7 / -32.2 |
-| gardens-night        | night   | leaves 85%                                | -41.8 / -39.1 |
-| gardens-landing      | night   | lap 100%                                  | -41.4 / -33.9 |
-| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -42.8 / -33.4 |
-| workshop             | night   | leaves 82% <1100 Hz                       | -41.2 / -38.6 |
-| lantern-yard         | night   | leaves 75% <1500 Hz                       | -42.1 / -39.6 |
-| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.1 / -34.4 |
+| coliseum-night       | night   | wind 103% <900 Hz                         | -42.1 / -34.1 |
+| coliseum-full        | day     | crowd 104%                                | -39.5 / -35.5 |
+| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.1 / -34.9 |
+| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -39.6 / -32   |
+| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -41.8 / -37   |
+| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.4 / -34.8 |
+| under-water          | day     | surf 120% <400 Hz                         | -42.2 / -32   |
+| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -39.8 / -32.9 |
+| sea-night            | night   | surf 103% <1600 Hz                        | -40.8 / -32.2 |
+| gardens-night        | night   | leaves 85%                                | -41.9 / -39.1 |
+| gardens-trees        | night   | leaves 85%<br>crickets 25%                | -41.6 / -39.1 |
+| gardens-landing      | night   | lap 100%                                  | -41.1 / -33.9 |
+| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -42.9 / -33.4 |
+| workshop             | night   | leaves 82% <1100 Hz                       | -41.3 / -38.6 |
+| lantern-yard         | night   | leaves 75% <1500 Hz                       | -42.2 / -39.6 |
+| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.2 / -34.2 |
 | heights-night        | night   | wind 106% <700 Hz                         | -42 / -33.7   |
-| heights-morning      | morning | wind 106% <1200 Hz                        | -41.8 / -34.2 |
-| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -41 / -36     |
-| plaza-night          | night   | lap 110% >500 Hz                          | -39.8 / -33.8 |
-| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.5 / -37.8 |
-| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.7 / -35.5 |
+| heights-morning      | morning | wind 106% <1200 Hz                        | -41.9 / -34.2 |
+| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -41.2 / -36   |
+| plaza-night          | night   | lap 110% >500 Hz                          | -39.7 / -33.8 |
+| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.5 / -37.7 |
+| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.7 / -35.8 |
 | promenade-shade      | night   | leaves 87%                                | -41.6 / -38.9 |
-| sun-atrium           | night   | wind 107% <600 Hz                         | -42.1 / -33.8 |
-| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -41.7 / -38.3 |
-| promenade-night      | night   | leaves 85% <1500 Hz                       | -41.1 / -38.5 |
+| sun-atrium           | night   | wind 107% <600 Hz                         | -42 / -33.8   |
+| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -41.7 / -38.4 |
+| promenade-night      | night   | leaves 85% <1500 Hz                       | -41 / -38.5   |
 | peaks-cold           | day     | wind 122%                                 | -41.3 / -33.7 |
-| peaks-indoors        | day     | wind 111% <600 Hz                         | -41.8 / -33.4 |
+| peaks-indoors        | day     | wind 111% <600 Hz                         | -41.7 / -33.4 |
 | sandstorm            | day     | wind 131% >400 Hz                         | -40.2 / -32.1 |
-| peaks-night          | night   | wind 103% <1000 Hz                        | -42.2 / -34.2 |
+| peaks-night          | night   | wind 103% <1000 Hz                        | -42.1 / -34.2 |
 | peaks-morning        | morning | wind 106% <1300 Hz                        | -41.9 / -34.2 |
-| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42 / -33.6   |
-| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -41.3 / -37.3 |
-| sky-terrace          | evening | wind 124% <2500 Hz                        | -40.8 / -33.3 |
-| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -41.4 / -33.3 |
-| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.5 / -34.2 |
+| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42 / -33.5   |
+| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -41.3 / -36.8 |
+| sky-terrace          | evening | wind 124% <2500 Hz                        | -40.7 / -33.3 |
+| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -41.5 / -33.1 |
+| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.5 / -34.6 |
 | coilworks-rain       | night   | rain 116%                                 | -40.3 / -37.5 |
-| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -40.8 / -37.6 |
-| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -39.8 / -35   |
-| coilworks-clear      | night   | wind 103% <900 Hz                         | -42.1 / -34.1 |
+| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -40.7 / -37.6 |
+| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -39.9 / -35.6 |
+| coilworks-clear      | night   | wind 103% <900 Hz                         | -42.2 / -34.1 |
 | magnet-yard-long-ago | evening | wind 102% <1300 Hz                        | -42.2 / -34.6 |
-| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -41.6 / -35.5 |
+| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -41.5 / -35.4 |
 | roots                | night   | wind 107% <450 Hz                         | -42.8 / -34.8 |
 
 <!-- end places -->
@@ -221,7 +227,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch1.oneNight `still-pointing`   | vale-evening           | evening |                                                                         |                   |
 | ch1.oneNight `follow-the-water` | vale-evening           | evening |                                                                         |                   |
 | ch1.oneNight `note-back`        | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard. |                   |
-| ch1.oneNight `down-the-well`    | vale-night             | night   | 1.9–2.9: The night waits with it for the well to answer.                |                   |
+| ch1.oneNight `down-the-well`    | well-night             | night   | 1.9–2.9: The night waits with it for the well to answer.                |                   |
 | ch1.oneNight `hummed-back`      | coliseum-night         | night   | 0–0.9: Cragmuff hears it before we do.                                  |                   |
 | ch1.oneNight `next`             | —                      | —       | **All of it.** A shape in the dark: what comes next has no place yet.   |                   |
 
@@ -317,28 +323,28 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch3.opening `hum-so-far`         | —                   | —     | **All of it.** The tally of the notes: only the Keeper's note is heard.      |                 |
 | ch3.opening `previously`         | —                   | —     | **All of it.** A memory: only its words are heard.                           |                 |
 | ch3.opening `gardens`            | gardens-landing     | night |                                                                              |                 |
-| ch3.opening `last-flame`         | gardens-night       | night | 0.7–1.8: The last flame goes out, and the dark comes in.                     |                 |
-| ch3.opening `boo`                | gardens-night       | night | 0–0.55: Something is about to jump out.                                      |                 |
-| ch3.opening `well`               | gardens-night       | night |                                                                              |                 |
-| ch3.opening `after-terrifying`   | gardens-night       | night |                                                                              |                 |
-| ch3.opening `after-aww`          | gardens-night       | night |                                                                              |                 |
-| ch3.row `okay`                   | gardens-night       | night |                                                                              |                 |
-| ch3.row `just-one-cat`           | gardens-night       | night |                                                                              |                 |
+| ch3.opening `last-flame`         | gardens-trees       | night | 0.7–1.8: The last flame goes out, and the dark comes in.                     |                 |
+| ch3.opening `boo`                | gardens-trees       | night | 0–0.55: Something is about to jump out.                                      |                 |
+| ch3.opening `well`               | gardens-trees       | night |                                                                              |                 |
+| ch3.opening `after-terrifying`   | gardens-trees       | night |                                                                              |                 |
+| ch3.opening `after-aww`          | gardens-trees       | night |                                                                              |                 |
+| ch3.row `okay`                   | gardens-trees       | night |                                                                              |                 |
+| ch3.row `just-one-cat`           | gardens-trees       | night |                                                                              |                 |
 | ch3.row `wrong-door`             | gardens-night       | night |                                                                              |                 |
-| ch3.row `swapped-faces`          | gardens-night       | night |                                                                              |                 |
-| ch3.row `win-them-back`          | gardens-night       | night |                                                                              |                 |
-| ch3.gardener `one-in-the-maze`   | gardens-night       | night |                                                                              |                 |
-| ch3.gardener `stay-in-my-light`  | gardens-night       | night |                                                                              |                 |
-| ch3.gardener `under-a-cat`       | gardens-night       | night |                                                                              |                 |
-| ch3.gardener `i-do-hedges`       | gardens-night       | night |                                                                              |                 |
-| ch3.gardener `its-favorite`      | gardens-night       | night |                                                                              |                 |
-| ch3.maze `smudging`              | gardens-night       | night |                                                                              |                 |
-| ch3.maze `up-on-the-roofs`       | gardens-night       | night |                                                                              |                 |
-| ch3.maze `echoes-on-the-roof`    | gardens-night       | night |                                                                              |                 |
+| ch3.row `swapped-faces`          | gardens-trees       | night |                                                                              |                 |
+| ch3.row `win-them-back`          | gardens-trees       | night |                                                                              |                 |
+| ch3.gardener `one-in-the-maze`   | gardens-trees       | night |                                                                              |                 |
+| ch3.gardener `stay-in-my-light`  | gardens-night       | night |                                                                              | `farCrow` 1.1   |
+| ch3.gardener `under-a-cat`       | gardens-trees       | night |                                                                              |                 |
+| ch3.gardener `i-do-hedges`       | gardens-trees       | night |                                                                              |                 |
+| ch3.gardener `its-favorite`      | gardens-trees       | night |                                                                              |                 |
+| ch3.maze `smudging`              | gardens-trees       | night |                                                                              |                 |
+| ch3.maze `up-on-the-roofs`       | gardens-trees       | night |                                                                              |                 |
+| ch3.maze `echoes-on-the-roof`    | gardens-trees       | night |                                                                              |                 |
 | ch3.wick `lamplighter`           | gardens-night (70%) | night |                                                                              |                 |
 | ch3.wick `lit-window`            | gardens-night       | night |                                                                              |                 |
 | ch3.wick-lit `catches`           | gardens-night       | night |                                                                              |                 |
-| ch3.teahouse `no-luck`           | gardens-night       | night |                                                                              |                 |
+| ch3.teahouse `no-luck`           | gardens-trees       | night |                                                                              |                 |
 | ch3.teahouse `lost-ones`         | teahouse            | night |                                                                              |                 |
 | ch3.teahouse `spoilers`          | teahouse            | night |                                                                              |                 |
 | ch3.teahouse `hush`              | teahouse            | night |                                                                              |                 |
@@ -352,10 +358,10 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch3.roof `its-best-boo`          | workshop            | night |                                                                              |                 |
 | ch3.roof `after-aaah`            | workshop            | night |                                                                              |                 |
 | ch3.roof `after-aah`             | workshop            | night |                                                                              |                 |
-| ch3.roof `lost-once`             | gardens-night       | night |                                                                              |                 |
-| ch3.roof `the-lost-one`          | gardens-night (50%) | night |                                                                              |                 |
+| ch3.roof `lost-once`             | gardens-trees       | night |                                                                              |                 |
+| ch3.roof `the-lost-one`          | gardens-trees (50%) | night |                                                                              |                 |
 | ch3.roof `after-found`           | —                   | —     | **All of it.** “…Oh.” Nothing else needs to be heard.                        |                 |
-| ch3.roof `after-scary`           | gardens-night       | night |                                                                              |                 |
+| ch3.roof `after-scary`           | gardens-trees       | night |                                                                              |                 |
 | ch3.gate `where-it-began`        | gardens-night       | night |                                                                              |                 |
 | ch3.gate `it-is-scary`           | gardens-night (60%) | night |                                                                              |                 |
 | ch3.gate `it-grew-hands`         | gardens-night (60%) | night |                                                                              |                 |

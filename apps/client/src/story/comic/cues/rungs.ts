@@ -90,6 +90,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   current: 9.3,
   drip: 11.6,
   fanfare: 4.9,
+  farCrow: 3.4,
   fires: 4.5,
   flame: 10.1,
   flameFlutters: 5.6,

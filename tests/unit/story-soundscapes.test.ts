@@ -122,10 +122,11 @@ describe("the beds", () => {
       expect(Object.keys(rest), id).toEqual(["hour"]);
     }
   });
-  it("none is of animals: weather, water, a fire or people", () => {
+  it("none is of animals but the crickets: weather, water, a fire or people", () => {
     // (A new bed is added here once somebody has checked that no bird, frog
     // or insect is in the recording.)
     expect([...BED_IDS].sort()).toEqual([
+      "story-bed-crickets",
       "story-bed-crowd",
       "story-bed-hearth",
       "story-bed-lap",
@@ -134,6 +135,38 @@ describe("the beds", () => {
       "story-bed-surf",
       "story-bed-wind",
     ]);
+  });
+  it("crickets are few and far under the leaves, late at night, among trees", () => {
+    // (Owner, 31 Dec: "tiếng dế kêu ... nhỏ nhỏ trong background là hay được
+    // dùng cho đêm khuya mà khung cảnh có cây cối". Which of its pictures
+    // have trees is checked by eye: docs/audio/story-soundscapes.md.)
+    const share = (beds: readonly BedLayer[], bed: BedId) =>
+      beds.find((b) => b.bed === bed)?.volume ?? 0;
+    const heard = Object.entries(PLACES).filter(([, { beds }]) =>
+      share(beds, "story-bed-crickets"),
+    );
+    expect(heard.map(([id]) => id).sort()).toEqual([
+      "gardens-trees",
+      "vale-night",
+    ]);
+    for (const [id, { hour, beds }] of heard) {
+      expect(hour, id).toBe("night");
+      expect(
+        share(beds, "story-bed-crickets") / share(beds, "story-bed-leaves"),
+        id,
+      ).toBeLessThan(0.35);
+    }
+  });
+  it("a far crow calls on one page, and no cricket with it", () => {
+    const crows = PANELS.filter(({ panel }) =>
+      panelCues(panel).some(([, cue]) => cue === "farCrow"),
+    );
+    expect(crows.map((c) => c.name)).toEqual([
+      "ch3.gardener stay-in-my-light/0",
+    ]);
+    expect(
+      PLACES[placeOf(crows[0].panel)!].beds.map((b) => b.bed),
+    ).not.toContain("story-bed-crickets");
   });
   it("nothing shrill goes on behind a page", () => {
     // Over 3 kHz, where birds and insects were at -45 to -40: nothing there

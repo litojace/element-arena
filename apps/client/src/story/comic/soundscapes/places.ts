@@ -3,11 +3,18 @@
  * are of each bed's own (sounds/files/story-beds.ts); `below` and `above`
  * say how much of it reaches the page: the same sea far out is only its low
  * end. Two places that share a bed share its recording and never start it
- * again. Nothing here is a note, or near one: the notes are the plot. And
- * no animal sings here (owner, 31 Dec: "Sao tiếng gì giống chim kêu ở
- * background vậy. Ồn và nhức đầu"): one is heard only on a page that shows it.
+ * again. Nothing here is a note, or near one: the notes are the plot.
+ *
+ * No animal goes on and on here (owner, 31 Dec: "Sao tiếng gì giống chim kêu
+ * ở background vậy. Ồn và nhức đầu"). Late at night among trees there are
+ * crickets, a few chirps and a long rest, far under the leaves (owner, the
+ * same night: "tiếng dế kêu ... nhỏ nhỏ trong background là hay").
  */
 import type { Place } from "./soundscape";
+
+/** The crickets' share: their loudest chirp is 7 dB under the leaves, and 27
+ *  under the clear sound of a panel (the effect rung, cues/rungs.ts). */
+const CRICKETS = 0.25;
 
 const ALL = {
   // Stonewool Vale: its trees.
@@ -25,6 +32,14 @@ const ALL = {
     beds: [{ bed: "story-bed-leaves", volume: 0.85, below: 1200 }],
   },
   "vale-night": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-leaves", volume: 0.8, below: 1000 },
+      { bed: "story-bed-crickets", volume: CRICKETS },
+    ],
+  },
+  // Down by the well's stones, no tree in sight.
+  "well-night": {
     hour: "night",
     beds: [
       { bed: "story-bed-wind", volume: 0.8, below: 700 },
@@ -124,6 +139,14 @@ const ALL = {
   "gardens-night": {
     hour: "night",
     beds: [{ bed: "story-bed-leaves", volume: 0.85 }],
+  },
+  // Out among its trees and hedges, away from the houses.
+  "gardens-trees": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-leaves", volume: 0.85 },
+      { bed: "story-bed-crickets", volume: CRICKETS },
+    ],
   },
   "gardens-landing": {
     hour: "night",

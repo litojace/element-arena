@@ -32,6 +32,12 @@ export const CHAPTER_3_SHEETS = {
     "the-lost-one": { soft: 0.5 },
     "after-found": { silent: "“…Oh.” Nothing else needs to be heard." },
   },
+  "ch3.gardener": {
+    // Into the maze, with eyes in its hedges: a crow, twice, then nothing.
+    "stay-in-my-light": {
+      cues: [{ at: 1100, cue: "farCrow", volume: 0.3 }],
+    },
+  },
   "ch3.gate": {
     "it-is-scary": { soft: 0.6 },
     "it-grew-hands": { soft: 0.6 },
