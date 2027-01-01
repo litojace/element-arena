@@ -192,11 +192,16 @@ are out, and the steps lie lower, since the figure is those steps.
 
 ## Birds and insects
 
-From episode 3 on (31 Dec 2026): none that goes on in the background. The owner
-heard bird calls behind the story comics as noise that gives a headache.
+From episode 3 on (31 Dec 2026). The owner heard bird calls behind the story
+comics as noise that gives a headache; soft crickets late at night, where there
+are trees and plants, are right.
 
-- A call is there only where the story needs it, and at most once in a film.
-- It is under 2.5 kHz and at least 15 dB under a voice.
-- Morning is told by light, wind, drops and what the place itself does.
+- **Birds:** none that goes on in the background. A call is there only where the
+  story needs it, at most once in a film, under 2.5 kHz and at least 15 dB under
+  a voice. Morning is told by light, wind, drops and what the place itself does.
+- **Crickets and other night insects:** only late at night and where it is green;
+  not by day, indoors or in snow. Very soft: no louder than episode 1's night
+  (2:10.5 to 2:16.3), whose loudest rub is some 25 dB under a voice. They may
+  stop when something is wrong, as there.
 
 Episodes 1 and 2 stay as they are: the owner has heard and passed them.
