@@ -188,7 +188,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s2": "你把影子落下了。去把它找回来。",
   "story.why.c3-t7": "有个回响挡住了灯笼庭院的门。站在亮着的格子上。",
   "story.why.c3-t8": "几十只猫，一个影子。带上灯。",
-  "story.encore.c3-t8": "Inkpurr造成的伤害提高 60%。",
   "story.name.c3-t1": "哇！",
   "story.name.c3-t2": "我是哪一个？",
   "story.name.c3-t4": "捉迷藏",

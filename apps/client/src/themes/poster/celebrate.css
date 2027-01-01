@@ -231,7 +231,10 @@
 :root[data-ui="poster"] #reward-reveal.is-pack .reveal-row {
   display: grid;
   flex: 0 1 calc(250px * var(--k));
-  grid-template-columns: repeat(4, minmax(0, calc(170px * var(--k))));
+  grid-template-columns: repeat(
+    var(--cards, 4),
+    minmax(0, calc(170px * var(--k)))
+  );
   justify-content: center;
   gap: calc(clamp(8px, 1.6vw, 14px) * var(--k));
   width: 100%;
@@ -381,6 +384,20 @@
 :root[data-ui="poster"] .reveal-card[data-slot="coins"] .reveal-name {
   color: var(--tx-coin);
 }
+/* The coins as a pile (iap/founder-gift.ts), a 6:5 picture. */
+:root[data-ui="poster"] .reveal-coin-pile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+:root[data-ui="poster"] .reveal-coin-pile > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
 /* Void Shards: the shop's gem at the coin's size (its 0.78em of 64 px). */
 :root[data-ui="poster"] .reveal-shard-art .ui-shard {
   font-size: calc(64px * var(--k, 1));
@@ -418,6 +435,18 @@
 }
 :root[data-ui="poster"] #reward-reveal.is-pack .reveal-hint {
   font-size: calc(12px * var(--k) * var(--text-scale, 1));
+}
+/* Coins alone (iap/founder-gift.ts): no rarity and a one-line name, so the
+   picture takes their rows, and the button keeps clear of the card. */
+:root[data-ui="poster"] #reward-reveal.is-coins .reveal-face {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "slot" "art" "name";
+}
+:root[data-ui="poster"] #reward-reveal.is-coins .reveal-art {
+  max-height: none;
+}
+:root[data-ui="poster"] #reward-reveal.is-coins .reveal-actions {
+  margin-top: calc(6px * var(--k));
 }
 /* Reduce motion: every card lands at once, still. */
 :root[data-ui="poster"]:where([data-motion="reduced"])

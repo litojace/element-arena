@@ -98,9 +98,11 @@ function track() {
       // whatever screen is shown: not this screen's pictures. They still
       // count as held.
       const at = new Error().stack?.split("\n").slice(2, 4).join(" ") ?? "";
-      // A fighter look's Plaza sprite, baked once the first time that look
-      // is seen (plaza-sprite.ts), counted to wait for the baking to end.
-      if (at.includes("plaza-sprite")) w.__sprites = (w.__sprites ?? 0) + 1;
+      // A fighter's Plaza sprite (plaza-sprite.ts) is painted the first time
+      // that look is seen from that side, and kept: one or two canvases
+      // whenever somebody new walks by or first turns round, up to a minute
+      // into a visit. Not frame-after-frame pictures; one painted a second
+      // time is (`repainted`, below).
       // A Plaza fighter's rig (plaza-rig.ts: you and the nearest few walk,
       // breathe and emote on it) is the same kind of cache: painted part by
       // part in quiet moments the first time a look shows in a view, kept
@@ -110,7 +112,7 @@ function track() {
       // rounds below still catch a pile. Counted (__rigs) to show a Plaza
       // seen before repaints none of yours.
       if (at.includes("plaza-rig")) w.__rigs = (w.__rigs ?? 0) + 1;
-      if (!at.includes("fighter-prepaint") && !at.includes("plaza-rig")) {
+      if (!/fighter-prepaint|plaza-rig|plaza-sprite/.test(at)) {
         made++;
         from.push(at.replace(/\s+/g, " ").trim());
       }
@@ -118,6 +120,24 @@ function track() {
     }
     return e;
   } as typeof Document.prototype.createElement;
+  // Each sprite is painted from a picture of its own, loaded just before: the
+  // same one loaded again for a sprite is a sprite painted again.
+  const painted = new Set<string>();
+  const repainted: string[] = [];
+  const src = Object.getOwnPropertyDescriptor(
+    HTMLImageElement.prototype,
+    "src",
+  )!;
+  Object.defineProperty(HTMLImageElement.prototype, "src", {
+    ...src,
+    set(this: HTMLImageElement, url: string) {
+      const by = new Error().stack?.match(/bakeSprite|bakeView/)?.[0];
+      if (by && painted.has(url)) repainted.push(by);
+      if (by) painted.add(url);
+      src.set!.call(this, url);
+    },
+  });
+  w.__plazaSprites = () => ({ painted: painted.size, repainted });
   const contexts: WeakRef<WebGLRenderingContext>[] = [];
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (
@@ -243,26 +263,6 @@ test("switching Lobby and Plaza many times piles nothing up", async ({
   const rigs = () => page.evaluate(() => (window as any).__rigs ?? 0);
   const rigsBefore = await rigs();
   await go(page, "plaza");
-  // Each townsfolk look is baked into a sprite (two canvases, full and
-  // flat) once, the first time it is seen: 13 looks over this test. On a
-  // slow runner the last of those first bakes were still landing here (8
-  // canvases, all plaza-sprite.ts bakeSprite, CI 19 Nov 2026); a look seen
-  // before is never baked again. Wait for them to end, then measure.
-  const sprites = () => page.evaluate(() => (window as any).__sprites ?? 0);
-  await expect
-    .poll(
-      async () => {
-        const from = await sprites();
-        await page.waitForTimeout(1500);
-        return (await sprites()) - from;
-      },
-      {
-        timeout: 60_000,
-        intervals: [0],
-        message: "Plaza sprites still baking",
-      },
-    )
-    .toBe(0);
   const plaza = await held(page, 2500);
   // Your own fighter's rig (three views) was painted on the first visits
   // and kept: coming back paints at most the odd townsperson met for the
@@ -277,6 +277,9 @@ test("switching Lobby and Plaza many times piles nothing up", async ({
   const after = await held(page);
   // Loops that never stop: the fewest any window saw.
   const afterLoops = await loops(page, "least");
+  const sprites: { painted: number; repainted: string[] } = await page.evaluate(
+    () => (window as any).__plazaSprites(),
+  );
   info.annotations.push({
     type: "held",
     description: JSON.stringify({
@@ -285,12 +288,16 @@ test("switching Lobby and Plaza many times piles nothing up", async ({
       after,
       loops: { before: beforeLoops.reads, after: afterLoops.reads },
       rigsPainted,
+      sprites,
     }),
   });
   expect(
     plaza.made,
     `canvases made in 2.5 s on the Plaza (${plaza.from.join("; ")})`,
   ).toBeLessThanOrEqual(4);
+  // Over every visit, no fighter's sprite was painted twice.
+  expect(sprites.painted, "sprites seen being painted").toBeGreaterThan(0);
+  expect(sprites.repainted, "Plaza sprites painted again").toEqual([]);
   // Only the Lobby's loops run behind the Lobby, as many as before. A loop
   // left running adds a whole callback to every frame; a one-shot callback
   // (a fade, a row's edge mark) adds a fraction, the more so where frames

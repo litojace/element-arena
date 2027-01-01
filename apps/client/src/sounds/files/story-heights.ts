@@ -15,6 +15,7 @@ import poundUrl from "../story-pound.m4a";
 import smackUrl from "../story-smack.m4a";
 import sniffUrl from "../story-sniff.m4a";
 import yawnUrl from "../story-yawn.m4a";
+import yawnNearUrl from "../story-yawn-near.m4a";
 
 export const STORY_HEIGHTS_SOUNDS = {
   "story-bleat": { url: bleatUrl, gain: 0.057 },
@@ -22,14 +23,15 @@ export const STORY_HEIGHTS_SOUNDS = {
   "story-bump": { url: bumpUrl, gain: 0.126 },
   "story-chew": { url: chewUrl, gain: 0.035 },
   "story-cup": { url: cupUrl, gain: 0.047 },
-  "story-gasp": { url: gaspUrl, gain: 0.033 },
+  "story-gasp": { url: gaspUrl, gain: 0.0237 },
   "story-giggle": { url: giggleUrl, gain: 0.043 },
   "story-great-snore": { url: greatSnoreUrl, gain: 0.143 },
   "story-hand-bell": { url: handBellUrl, gain: 0.073 },
   "story-hop": { url: hopUrl, gain: 0.039 },
-  "story-muffled": { url: muffledUrl, gain: 0.017 },
+  "story-muffled": { url: muffledUrl, gain: 0.0138 },
   "story-pound": { url: poundUrl, gain: 0.035 },
   "story-smack": { url: smackUrl, gain: 0.037 },
   "story-sniff": { url: sniffUrl, gain: 0.063 },
-  "story-yawn": { url: yawnUrl, gain: 0.174 },
+  "story-yawn": { url: yawnUrl, gain: 0.0589 },
+  "story-yawn-near": { url: yawnNearUrl, gain: 0.0617 },
 } satisfies Record<string, SoundFile>;

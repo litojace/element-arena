@@ -230,7 +230,6 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-t7":
     "Un Eco tapa el portón del Patio. Quédate en los cuadros con luz.",
   "story.why.c3-t8": "Decenas de gatos. Una sola sombra. Lleva la luz.",
-  "story.encore.c3-t8": "Inkpurr pega un 60% más fuerte.",
   "story.name.c3-t1": "¡Bu!",
   "story.name.c3-t2": "¿Cuál soy yo?",
   "story.name.c3-t4": "A las escondidas",
