@@ -7,6 +7,10 @@ import path from "node:path";
 /** On the <html> tag of every draft; taken off when the page is approved. */
 export const DRAFT_MARK = "data-legal-draft";
 
+/** The notice at the top of every draft. */
+export const DRAFT_NOTICE =
+  /<p class="callout">\s*<strong>This is a draft[\s\S]*?<\/p\s*>/;
+
 /** The HTML pages under a folder that are still drafts. */
 export function legalDraftsIn(folder) {
   return readdirSync(folder, { recursive: true, encoding: "utf8" }).filter(
@@ -17,19 +21,15 @@ export function legalDraftsIn(folder) {
 }
 
 /**
- * A legal page's own words, in one line: without its markup, the draft notice
- * and the questions at the end, which go when it is published. So the words
+ * A legal page's own words, in one line: without its markup and the draft
+ * notice, which goes when it is published. So the words
  * can be held to what the owner approved, before and after publishing.
  */
 export function legalWords(html) {
   const main = /<main[\s\S]*<\/main\s*>/.exec(html)?.[0];
   if (!main) throw new Error("legalWords: the page has no <main>");
   return main
-    .replace(/<section id="questions"[\s\S]*?<\/section\s*>/, "")
-    .replace(
-      /<p class="callout">\s*<strong>This is a draft[\s\S]*?<\/p\s*>/,
-      "",
-    )
+    .replace(DRAFT_NOTICE, "")
     .replace(/<svg[\s\S]*?<\/svg\s*>/g, "")
     .replace(/<\/?(?:a|b|em|i|mark|span|strong)(?:\s[^>]*)?>/g, "")
     .replace(/<[^>]+>/g, " ")

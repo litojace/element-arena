@@ -48,9 +48,10 @@ def cord(a, b, sag):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def paper(seed, lit=False, tall=1.0, shades=("#f2dcae", "#eeb877", "#e39a80"), stood=False):
+def paper(seed, lit=False, tall=1.0, shades=("#f2dcae", "#eeb877", "#e39a80"), stood=False, own=0.0):
     """A paper lantern on ribs, its hook at the origin, half its width and its
-    middle. `stood`: taken down, on its foot, its cord fallen over it."""
+    middle. `stood`: taken down, on its foot, its cord fallen over it.
+    `own`: how much an unlit one's color shows with no light on it."""
     s = Shape("festival-lantern", seed)
     h, r, top = 0.72 * tall, tall * (0.30 + 0.035 * (seed % 3)), -0.16 * tall
     ribs = 7
@@ -62,7 +63,7 @@ def paper(seed, lit=False, tall=1.0, shades=("#f2dcae", "#eeb877", "#e39a80"), s
     if lit:
         s.use(hue(("#ffcf7a", "#ffb860", "#ffa568")[seed % 3], second="#ffe6a8", glow=0.42, mottle=0.08, worn=0, vary=0))
     else:
-        s.use(hue(shades[seed % len(shades)], second="#fff0cc", mottle=0.03, worn=0, vary=0))
+        s.use(hue(shades[seed % len(shades)], second="#fff0cc", mottle=0.03, worn=0, vary=0, **({"glow": own} if own else {})))
     s.lathe(prof, 30, close=False)
     s.use(hue("#a03c30", second="#c05840", worn=0.1, vary=0))
     for z in (top - h, top):

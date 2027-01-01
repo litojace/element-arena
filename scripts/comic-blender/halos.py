@@ -26,18 +26,26 @@ class Halo:
     less of both, and a colour of its own, or None where nothing is a moon.
     `colour`: or two, for the lamps left and right of the frame's middle.
     `tubes`: how strongly what glows and is no globe (neon signs, of the kind
-    LAMP; lightning, of the kind FIRE) lights the air, each in its own colour."""
+    LAMP; lightning, of the kind FIRE) lights the air, each in its own colour: a
+    LAMP has its light from them alone. `kinds` and `shining`: of which things,
+    and how bright, the globes are. `spots`: (unit, row, radius) of each light
+    that is no globe at all, as a flame."""
     colour: str | tuple[str, str]
     reach: float = 3.0
     strong: float = 0.5
     moon: str | None = "#cfcaff"
     tubes: float = 0.0
+    kinds: tuple = (THING, LAMP)
+    shining: float = SHINING
+    spots: tuple = ()
 
 
-def _shining(layer, globes):
-    """(across, row, radius, whether the moon) of each, in pixels. `globes`:
-    the kinds of thing a lamp's own globe can be."""
-    for moon, mask in ((False, (layer.colour.min(-1) > SHINING - 0.18) & (layer.colour.max(-1) > SHINING) & (np.isin(layer.kind, globes))), (True, layer.kind == FIRE)):
+def _shining(layer, halo):
+    """(across, row, radius, whether the moon) of each, in pixels."""
+    for unit, row, r in halo.spots:
+        yield unit * layer.scale, row * layer.scale, r * layer.scale, False
+    kinds = [k for k in halo.kinds if k != LAMP] if halo.tubes else halo.kinds
+    for moon, mask in ((False, (layer.colour.min(-1) > halo.shining - 0.18) & (layer.colour.max(-1) > halo.shining) & np.isin(layer.kind, kinds)), (True, layer.kind == FIRE)):
         count, _, box, middle = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
         for i in range(1, count):
             wide, tall, area = box[i, cv2.CC_STAT_WIDTH], box[i, cv2.CC_STAT_HEIGHT], box[i, cv2.CC_STAT_AREA]
@@ -57,7 +65,7 @@ def lights(layer, halo):
     """The halos alone: their light, and how much of it lies on each point."""
     h, w = layer.shape
     much, tint = np.zeros((h, w), F), np.zeros((h, w, 3), F)
-    for x, y, r, moon in _shining(layer, (THING,) if halo.tubes else (THING, LAMP)):      # with tubes, a LAMP has its light from them
+    for x, y, r, moon in _shining(layer, halo):
         if moon and not halo.moon:
             continue
         far = int(r * (1 + 3 * halo.reach))
