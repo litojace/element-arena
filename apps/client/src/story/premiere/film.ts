@@ -327,8 +327,14 @@ const SEVEN: ComicPanel = {
 };
 
 /** You finish the song, a small rest, and then it comes, in no note's place.
- *  After it nobody makes a sound. */
-export const WRONG = { hums: 250, every: 340, at: 2350, stare: 2450 };
+ *  After it nobody makes a sound; only the wind in the leaves comes back. */
+export const WRONG = {
+  hums: 250,
+  every: 340,
+  at: 2350,
+  stare: 2450,
+  windAgain: 5500,
+};
 const wakes: Partial<ComicActor> = {
   holds: [{ at: WRONG.stare, pose: "idle" }],
   turns: [{ at: WRONG.stare, facing: "right" }],
@@ -352,7 +358,13 @@ const WRONG_NOTE: ComicPanel = {
   ],
   sound: {
     ...AIR,
-    hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
+    hush: [
+      {
+        at: WRONG.at,
+        until: WRONG.windAgain,
+        why: "The wrong note takes the meadow with it.",
+      },
+    ],
   },
   actors: [
     // (Nearer than in the first picture: the one at the far left is out of it.)
@@ -406,7 +418,6 @@ const SUSPECT: ComicPanel = {
   ms: 5000,
   camera: camera(5000, [0, 0, 1.02], [-1, 0, 1.08]),
   cues: [{ at: LOOKS.away, cue: "clothStir", volume: LOUD.cloth }],
-  sound: { silent: "Everybody listens, and nothing is heard yet." },
   actors: [
     {
       who: "sheep-right",

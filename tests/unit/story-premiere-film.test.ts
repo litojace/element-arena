@@ -172,16 +172,23 @@ describe("the places behind it", () => {
       "peaks-hearth",
       undefined,
       "vale-day",
-      undefined,
+      "vale-day",
       "vale-day",
     ]);
   });
 
-  it("stop at the wrong note, and come back as you walk off", () => {
+  it("stop at the wrong note; then only the leaves' wind comes back", () => {
     const quiet = quietStretches(at("wrong"));
-    for (let ms = WRONG.at; ms < at("wrong").ms!; ms += 100)
+    for (let ms = WRONG.at; ms < WRONG.windAgain; ms += 100)
       expect(levelAt(quiet, ms), `${ms} ms`).toBe(0);
-    expect(levelAt(quietStretches(at("off")), 400)).toBe(1);
+    // (Long enough that the note is missed, too short to sound like a fault.)
+    expect(WRONG.windAgain - WRONG.at).toBeGreaterThan(2500);
+    expect(at("wrong").ms! - WRONG.windAgain).toBeGreaterThanOrEqual(1000);
+    expect(levelAt(quiet, WRONG.windAgain)).toBe(1);
+    for (const line of ["sheep", "off"]) {
+      expect(at(line).sound?.silent, line).toBeUndefined();
+      expect(levelAt(quietStretches(at(line)), 100), line).toBe(1);
+    }
   });
 
   it("stay under the song in the meadow, well under it", () => {
