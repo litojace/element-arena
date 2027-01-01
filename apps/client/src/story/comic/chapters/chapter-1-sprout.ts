@@ -6,7 +6,7 @@
  */
 import type { Comic } from "../comic-types";
 
-/** The Echoes in its holes (scenery/paint/holes.ts), in the picture's own
+/** The Echoes in its holes (scripts/comic-blender/columns/holes.py), in the picture's own
  *  percent: who, x, bottom, height. */
 const DUG_UP = [
   ["wombolder", 43.5, 18.6, 17],

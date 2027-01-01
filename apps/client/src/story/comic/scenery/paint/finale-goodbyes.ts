@@ -5,7 +5,7 @@
  * the Plaza, its lamps lit; `suitcase-open`, somebody's first day; and
  * `cream`, what the last page fades to.
  */
-import { FRAME, HORIZON } from "../vale-frame";
+import { FRAME } from "../vale-frame";
 import {
   blob,
   bloom,
@@ -25,30 +25,54 @@ import { masonryAt } from "./stonework";
 
 /** The great gate's part of the frame, its light round it (backdrops/vale.ts
  *  lays it there). */
-const LIT = { x: 1816, y: 384, w: 220, h: 170 } as const;
-/** Where the Coliseum stands (vale.ts), and how high its gate is. */
-const COLISEUM = { x: 0.535 * FRAME.w, foot: HORIZON * FRAME.h } as const;
+const LIT = { x: 1822, y: 340, w: 240, h: 190 } as const;
+/** The far Coliseum's doorway in `vale-far`, measured in the frame: its round
+ *  arch, and the door within it, under a flat lintel. It is seen a little from
+ *  the west, so more of its east jamb shows. */
+const ARCH = { x: 1943.5, half: 38, spring: 422 } as const;
+const DOOR = { left: 1911, right: 1972.5, top: 396.5, foot: 488 } as const;
+/** How much of each open leaf shows, folded back on its jamb. */
+const LEAVES = [
+  { x: DOOR.left, w: 6, lit: 0.2 },
+  { x: DOOR.right - 11, w: 11, lit: 0.42 },
+] as const;
+const WOOD: RGB = [128, 88, 64],
+  LIGHT: RGB = [255, 214, 128];
+
+/** The doorway: the door's own box, its corners cut by the arch. */
+function doorway(c: Ctx) {
+  c.beginPath();
+  c.moveTo(ARCH.x - ARCH.half, DOOR.foot);
+  c.lineTo(ARCH.x - ARCH.half, ARCH.spring);
+  c.arc(ARCH.x, ARCH.spring, ARCH.half, Math.PI, 0);
+  c.lineTo(ARCH.x + ARCH.half, DOOR.foot);
+  c.closePath();
+  c.clip();
+  c.beginPath();
+  c.rect(DOOR.left, DOOR.top, DOOR.right - DOOR.left, DOOR.foot - DOOR.top);
+  c.clip();
+}
+
 function gatesLit(c: Ctx) {
-  const { x, foot } = COLISEUM;
+  const middle = (DOOR.left + DOOR.right) / 2,
+    high = DOOR.foot - DOOR.top;
   c.save();
   c.translate(-LIT.x, -LIT.y);
+  // The light it throws on the porch and the steps…
+  bloom(c, middle, DOOR.foot - 42, 116, 92, [255, 222, 130], 0.7);
+  bloom(c, middle, DOOR.foot + 5, 76, 20, [255, 236, 170], 1);
+  // … the doorway full of it, and its two leaves.
   c.save();
-  // Its arch (vale-land.ts greatGate), full of the light inside.
-  c.beginPath();
-  c.moveTo(x - 31, foot - 4);
-  c.lineTo(x - 31, foot - 20);
-  c.arc(x, foot - 20, 31, Math.PI, 0);
-  c.lineTo(x + 31, foot - 4);
-  c.closePath();
-  c.fillStyle = css([255, 247, 214]);
-  c.fill();
-  bloom(c, x, foot - 26, 108, 82, [255, 226, 140], 0.95);
-  bloom(c, x, foot - 26, 52, 50, [255, 250, 222], 1);
-  // Its two leaves, folded back on their jambs.
-  c.clip();
-  c.fillStyle = css([140, 96, 60]);
-  c.fillRect(x - 31, foot - 54, 8, 52);
-  c.fillRect(x + 23, foot - 54, 8, 52);
+  doorway(c);
+  c.fillStyle = css(LIGHT);
+  c.fillRect(DOOR.left, DOOR.top, DOOR.right - DOOR.left, high);
+  for (const { x, w, lit } of LEAVES) {
+    c.fillStyle = css(mix(WOOD, LIGHT, lit));
+    c.fillRect(x, DOOR.top, w, high);
+    c.fillStyle = css(mix(WOOD, LIGHT, lit - 0.2));
+    for (const band of [0.36, 0.8]) c.fillRect(x, DOOR.top + high * band, w, 3);
+  }
+  bloom(c, middle - 2, DOOR.foot - 26, 30, 62, [255, 250, 222], 1);
   c.restore();
   c.restore();
 }
