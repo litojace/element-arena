@@ -48,9 +48,9 @@ it is filmed once more before it is shown.
 | 1     | 1–7    | locked | 2.8   | 5      | 31 Dec |
 | 2     | 8–14   | locked | 6     | 5      | 31 Dec |
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
-| 4     | 21–26  | again  | 9.7   | 10     |        |
+| 4     | 21–26  | locked | 9.7   | 11     | 31 Dec |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
-| 6     | 32–39  | waits  | 10.2  | 10     |        |
+| 6     | 32–39  | locked | 11.8  | 12     | 31 Dec |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
 | 8     | 44–47  | locked | 7.5   | 8      | 30 Dec |
 | 9     | 48–52  | locked | 5.3   | 5      | 31 Dec |
@@ -67,13 +67,11 @@ approved videos stay in use until the owner's yes to an old-beside-new picture.
 The owner sent 4 and 6 back the same day: a shadow over the box, toes cut off by
 it, and the bench's end that trembled in 36. The lead's order of filming since:
 
-1. 4 (23 to 25b) has the run and the leap the owner approved again (vault
-   eb78c9300). 6 goes back for Pyranda's feet: in 35 the far foot was as low as
-   the near one (owner, 31 December); 39 with it. Both go to the owner together.
-   The throw's flame is the approved one again (vault a792e9775).
-   The other shots' feet stay as they are; the owner chooses about scene 7.
-2. 12, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
-   `kitchen-map.ts`). 12 carries the lamps' sound the owner chose: A2
+1. 4 and 6: locked anew on 31 December (the owner's yes, 5:38 PM PT): the run,
+   the leap and the throw as approved before, shadows and the far foot mended.
+   7: the owner opened it for one thing, Pyranda's far foot in 40 and 41.
+2. 12, 7, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
+   `kitchen-map.ts`; the owner's yes to it, 31 December). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`). Then one line to the composer.
 3. 8: 45, 46 and 47, shadows only. To open in `locked-scenes.json` first.
 4. 5, 3, 2, 1: shadows, and the trembling lines in shots 1 and 6.
@@ -101,23 +99,21 @@ before the box's side as it runs (24, 25, 25b, 27) is as the owner approved it.
 The rules, and where the engine keeps them (paths under
 `scripts/series/episodes/ep2/`, but `continuity/` and `engine/`):
 
-| Rule                                                    | Where                                                         |
-| ------------------------------------------------------- | ------------------------------------------------------------- |
-| A shadow shows under and before every standing sole     | `kitchen/under-the-soles.ts`                                  |
-| Only what covers it, or the bench's edge, cuts it       | `kitchen/shadow-edges.ts`                                     |
-| A held box's shadow lies under the box, as it hops      | `cast/box-shadow.ts`, `continuity/shadow-pops.ts` (`up`)      |
-| A lifted tail's shadow pales, and never shrinks         | `cast/tail-lies.ts` (`grown`)                                 |
-| It goes over the edge and with height by steps          | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts`            |
-| A box's foot is on the marble from any camera           | `cast/box-on-marble.ts`, `plan/check-map.mts`                 |
-| All of that on every picture                            | `film/check-footing.mts`                                      |
-| It is painted under all that stands on the surface      | `kitchen/room.ts` (`shadowsFirst`)                            |
-| Who is in front changes only while the two are clear    | `kitchen/over-each-other.ts`, `film/check-over.mts`           |
-| A long surface is cut to the picture, its lines hold    | `kitchen/cut-to-picture.ts`, `film/check-room-lines.mts`      |
-| One flame from the paw to the end of the throw          | `cast/burning-nut.ts` (`asHeld`), `film/check-fires.mts`      |
-| The throwing arm is whole, from its paw to its shoulder | `cast/paw-in-fire.ts` (`throwing`)                            |
-| A blink never opens shut eyes, and no eye flashes       | `engine/held-lids.ts`, `film/check-eyes.mts`                  |
-| A box in the air has the shadow it has when it stands   | `cast/box-alone.ts`, `cast/box-foot.ts`                       |
-| On a floor seen from above the far foot is the higher   | `engine/feet-apart.ts`, `film/check-feet.mts` (not by itself) |
+| Rule                                                  | Where                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------- |
+| A shadow shows under and before every standing sole   | `kitchen/under-the-soles.ts`                                  |
+| Only what covers it, or the bench's edge, cuts it     | `kitchen/shadow-edges.ts`                                     |
+| A held box's shadow lies under the box, as it hops    | `cast/box-shadow.ts`, `continuity/shadow-pops.ts` (`up`)      |
+| A lifted tail's shadow pales, and never shrinks       | `cast/tail-lies.ts` (`grown`)                                 |
+| It goes over the edge and with height by steps        | `kitchen/ground-under.ts`, `kitchen/air-shadow.ts`            |
+| A box's foot is on the marble from any camera         | `cast/box-on-marble.ts`, `plan/check-map.mts`                 |
+| All of that on every picture                          | `film/check-footing.mts`                                      |
+| It is painted under all that stands on the surface    | `kitchen/room.ts` (`shadowsFirst`)                            |
+| Who is in front changes only while the two are clear  | `kitchen/over-each-other.ts`, `film/check-over.mts`           |
+| A long surface is cut to the picture, its lines hold  | `kitchen/cut-to-picture.ts`, `film/check-room-lines.mts`      |
+| A blink never opens shut eyes, and no eye flashes     | `engine/held-lids.ts`, `film/check-eyes.mts`                  |
+| A box in the air has the shadow it has when it stands | `cast/box-alone.ts`, `cast/box-foot.ts`                       |
+| On a floor seen from above the far foot is the higher | `engine/feet-apart.ts`, `film/check-feet.mts` (not by itself) |
 
 Then the film is joined, with the new dread music, when the lead says so.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many

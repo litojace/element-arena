@@ -19,7 +19,7 @@ import {
   SPOON_LANDS,
   floor,
 } from "../kitchen-map";
-import type { Place } from "../kitchen/lens";
+import type { Lens, Place } from "../kitchen/lens";
 import { drawBubbleRound } from "../kitchen/slow-bubble";
 import { AT_THE_END, seenAt, SHUT } from "./after-slam";
 import { bagStays } from "./bag-stays";
@@ -46,9 +46,10 @@ const inTheBubble =
   (at: Place): Clip["over"] =>
   (c, t, _, { lens }) =>
     drawBubbleRound(c, lens, t, at, {});
-const withTheBox = (shot: number): Actor => ({
+const withTheBox = (shot: number, lens: Lens): Actor => ({
   ...{ id: "pyranda", at: { ...PYRANDA_ALONE, up: 0 } },
   ...poseIn(PYRANDA_LINES, shot),
+  legs: plantedSeen(lens, { ...PYRANDA_ALONE, up: 0 }),
 });
 /** A palm to the left: its face and both its ears are beside the bubble. */
 const BY_THE_BUBBLE = {
@@ -87,11 +88,10 @@ const byTheBox = (gaze: Actor["gaze"]): Actor => ({
   ...{ ...poseIn(PYRANDA_LINES, 42.5), gaze },
 });
 
-const THE_BOX_FALLS = seenAt(1.5, 2400, { feet: 1330 });
-const catchesTheBox: Actor = {
-  ...withTheBox(39),
-  legs: plantedSeen(THE_BOX_FALLS, { ...PYRANDA_ALONE, up: 0 }),
-};
+const THE_BOX_FALLS = seenAt(1.5, 2400, { feet: 1330 }),
+  IT_IS_SAFE = seenAt(2.2, 5200, { feet: 1400, x: 640 }),
+  // (Near enough to read three faces; the ceiling is 42's.)
+  THE_THREE = seenAt(2.1, 4300, { feet: 1310 });
 export const STILL_COUNTS = [
   posed(38, {
     ...atTheBeam,
@@ -102,25 +102,29 @@ export const STILL_COUNTS = [
     // (The beam and the floor: the spoon hangs over them.)
     lens: THE_BOX_FALLS,
     things: bagStays,
-    who: [inTheDrift(), catchesTheBox, oneStepAway, byTheSacks("up-right")],
+    who: [
+      inTheDrift(),
+      withTheBox(39, THE_BOX_FALLS),
+      oneStepAway,
+      byTheSacks("up-right"),
+    ],
   }),
   posed(40, {
     ...SHUT,
-    lens: seenAt(2.2, 5200, { feet: 1400, x: 640 }),
+    lens: IT_IS_SAFE,
     things: bagStays,
-    who: [withTheBox(40), oneStepAway, byTheSacks("up-right")],
+    who: [withTheBox(40, IT_IS_SAFE), oneStepAway, byTheSacks("up-right")],
   }),
   posed(41, {
     ...SHUT,
-    // (Near enough to read three faces; the ceiling is 42's.)
-    lens: seenAt(2.1, 4300, { feet: 1310 }),
+    lens: THE_THREE,
     things: bagStays,
     who: [
       {
         ...{ id: "mossloth", at: AT_THE_END.mossloth },
         ...{ ...poseIn(MOSSLOTH_LINES, 41), floured: STILL_DUSTED },
       },
-      withTheBox(40),
+      withTheBox(40, THE_THREE),
       byTheSacks("up-right"),
     ],
   }),
