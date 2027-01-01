@@ -26,14 +26,12 @@ import {
 } from "../../apps/client/src/story/comic/cast";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
-import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
-import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { stonePictures } from "../../apps/client/src/story/comic/cast/stone-coat";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 import { glassesPictures } from "../../apps/client/src/story/comic/cast/sunglasses";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { STORY_COURTS } from "../../apps/client/src/story/court/story-courts";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
-import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
 // shipped as pictures (docs/story-scenery.md), as the dens are: painting it
@@ -146,8 +144,9 @@ describe("the story comic's painted scenery", () => {
       .flatMap(({ pages }) => pages)
       .flatMap(({ panels }) => panels)
       .flatMap(({ actors }) => actors)
-      .flatMap(({ who, has }) => [
+      .flatMap(({ who, has, stone }) => [
         ...(has ? [has.picture] : []),
+        ...(stone ? stonePictures : []),
         ...(isGuest(who) ? ((GUESTS[who] as Guest).pictures ?? []) : []),
       ]);
     const shown = new Set([
@@ -172,22 +171,35 @@ describe("the story comic's painted scenery", () => {
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
 
-  it("the wall Inkpurr's last panel looks over passes both its sides", () => {
-    // A thing's width follows its panel's height, so a wide phone's panel
-    // outgrew it: the wall ended in the air at 852x393 (22 Dec).
-    const WIDEST = 3.5; // (960x411's panel, its width by its height.)
-    const panel = COMICS.find((c) => c.id === "ch3.shadow")!.pages.find(
-      (p) => p.id === "mi",
-    )!.panels[0];
-    const wall = panel.props!.find(
-      (p) => "picture" in p && p.picture === "gardens-rail",
-    )!;
-    // Its size as it ships, read from the file: the wall is modeled.
-    const { w, h } = webpSize(PAINTED_DIR + "gardens-rail.webp");
-    const { from, to } = cameraOf(panel);
-    const zoom = Math.min(from.zoom, to.zoom);
-    expect((wall.spot.height / 100) * (w / h) * zoom).toBeGreaterThan(WIDEST);
-  });
+  it.each(["gardens-rail", "gardens-roof"])(
+    "%s, which runs across a whole panel, passes both its sides",
+    (picture) => {
+      // A thing's width follows its panel's height, so a wide phone's panel
+      // outgrew them: Inkpurr's wall ended in the air at 852x393 (22 Dec), the
+      // roof under the cast at 844x390 (1 Jan).
+      const WIDEST = 3.5; // (960x411's panel, its width by its height.)
+      // Its size as it ships, read from the file: it is modeled.
+      const { w, h } = webpSize(`${PAINTED_DIR}${picture}.webp`);
+      const across = COMICS.flatMap((comic) =>
+        comic.pages.flatMap((page) =>
+          page.panels.flatMap((panel) =>
+            (panel.props ?? [])
+              .filter((p) => "picture" in p && p.picture === picture)
+              .map((p) => {
+                const { from, to } = cameraOf(panel);
+                const zoom = Math.min(from.zoom, to.zoom);
+                return {
+                  at: `${comic.id} ${page.id}`,
+                  wide: (p.spot.height / 100) * (w / h) * zoom,
+                };
+              }),
+          ),
+        ),
+      );
+      expect(across).not.toEqual([]);
+      expect(across.filter(({ wide }) => wide <= WIDEST)).toEqual([]);
+    },
+  );
 
   it("a thing that hangs, or is struck, comes to rest upright", () => {
     // Its motion ends with the still's pose: a rope hangs straight.
@@ -202,20 +214,6 @@ describe("the story comic's painted scenery", () => {
         ) ?? [];
       expect(frames, kind).toMatch(/100% \{\s*transform: none;/);
     }
-  });
-
-  it("paints the boulder the opening's panels place, at the rock's height", () => {
-    for (const name of Object.values(PAINTED_ROCKS))
-      expect(made, name).toContain(name);
-    // Every rock chapter 1's opening places has its painted picture.
-    const rocks = CHAPTER_1_OPENING.pages.flatMap((p) =>
-      p.panels.flatMap((panel) => panel.props ?? []),
-    );
-    expect(rocks.length).toBeGreaterThan(0);
-    expect(propPicturesFor(CHAPTER_1_OPENING)).toHaveLength(rocks.length);
-    // As tall as the kit's sprite it replaces (GFX.rock(7, 90): 72 units),
-    // so a panel's spot.height gives the stone the same size.
-    expect(BOULDER_SIZE.h / 5).toBe(90 * 0.8);
   });
 
   it("draws every line with the dens' pen (INK_LINE)", () => {

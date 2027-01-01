@@ -100,5 +100,11 @@
     "full": -17.1,
     "recipePhone": -38,
     "recipeFull": -39.3
+  },
+  "story-far-crow": {
+    "phone": -11.5,
+    "full": -12.1,
+    "recipePhone": -34.9,
+    "recipeFull": -36.8
   }
 }

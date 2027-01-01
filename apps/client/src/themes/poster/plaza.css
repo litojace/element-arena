@@ -631,63 +631,15 @@
 :root[data-ui="poster"] .chat-head .chat-gear[aria-expanded="true"] {
   color: var(--gold);
 }
-/* The chat over a briefing: the sheet starts right of the drawer, so its
-   title and steps stay in sight beside it instead of under it (owner,
-   27 Nov, on the results: results-beside.css has theirs). The sheet itself narrows, not just its
-   padding: it is the container its narrow-screen rules ask about
-   (match-sheet.css), so its steps and buttons lay out for the width left.
-   The chat button is under the drawer then, so the sheet's sides need no
-   room for it. The drawer's width is chat.css's. body.chat-open is
-   chat-ui.ts's class, not a :has() rule. */
+/* The chat over a briefing lies over its heroes; what wins and the ready
+   button stay in sight on the right, and the guide starts right of the
+   drawer (its width is chat.css's). body.chat-open is chat-ui.ts's class. */
 :root[data-ui="poster"]
-  body.battle-active.chat-open[data-battle-overlay="sheet"]
-  #arena-overlay#arena-overlay.is-sheet:not(:empty) {
-  left: calc(var(--chat-w) + var(--safe-left, 0px));
-}
-:root[data-ui="poster"]
-  body.battle-active.chat-open[data-battle-overlay="sheet"]
-  #arena-overlay#arena-overlay.is-sheet
-  > .rc-card {
-  --sheet-l: 24px;
-  --sheet-r: max(24px, var(--safe-right, 0px));
-}
-/* What the narrowed sheet holds: one column that never runs past its
-   edge, whatever its width. */
-:root[data-ui="poster"]
-  body.battle-active.chat-open[data-battle-overlay="sheet"]
-  #arena-overlay#arena-overlay.is-sheet
-  > .rc-card {
-  grid-template-columns: minmax(0, 1fr);
-}
-/* On a phone, as little as 360 px beside the chat (667 x 375): the title
-   free to take two lines, the buttons two by two. A
-   desktop keeps the sheet's own layout. */
-@container (max-width: 600px) {
-  :root[data-ui="poster"]
-    body.battle-active.chat-open[data-battle-overlay="sheet"]
-    #arena-overlay#arena-overlay.is-sheet
-    .rc-head
-    .ui-title {
-    font-size: min(calc(24px * var(--text-scale, 1)), 7cqw);
-    text-wrap: balance;
-  }
-  :root[data-ui="poster"]
-    body.battle-active.chat-open[data-battle-overlay="sheet"]
-    #arena-overlay#arena-overlay.is-sheet
-    .rc-foot {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-  }
-  :root[data-ui="poster"]
-    body.battle-active.chat-open[data-battle-overlay="sheet"]
-    #arena-overlay#arena-overlay.is-sheet
-    .rc-foot
-    .ui-btn {
-    flex: 1 1 calc(50% - 8px);
-    min-width: 0;
-    margin: 0;
-  }
+  body.battle-active.chat-open
+  #arena-overlay
+  .bf
+  .bf-guide {
+  padding-left: calc(var(--chat-w) + var(--safe-left, 0px) + 24px);
 }
 :root[data-ui="poster"] .chat-friend button {
   border-radius: 0;

@@ -26,6 +26,7 @@ import {
 } from "../../../../../packages/shared/src/raid.js";
 import {
   A_PLACE_TO_LAND as P,
+  inLandingRing,
   landingRingAt,
   landingSpot,
   type PlaceToLandState,
@@ -100,7 +101,6 @@ class BrazierFlames {
 
 const ringGap = (at: Point, ring: number) =>
   Math.hypot(at.x - P.rings[ring]!.x, at.y - P.rings[ring]!.y);
-const inRing = (at: Point, ring: number) => ringGap(at, ring) <= P.radius;
 
 function holdTheRings(
   first: GoContext,
@@ -169,7 +169,7 @@ function holdTheRings(
   const everyRingHeld = ({ arena }: GoContext) =>
     state.holders!.every((id, ring) => {
       const p = arena.heroes().find((q) => q.id === id);
-      return !!p && inRing(p, ring);
+      return !!p && inLandingRing(p, ring, state.yours);
     });
 
   return {
@@ -189,7 +189,7 @@ function holdTheRings(
       }
       attack(ctx);
       ctx.land();
-      empty = inRing(you, state.yours!) ? 0 : empty + dt;
+      empty = inLandingRing(you, state.yours!, state.yours) ? 0 : empty + dt;
       if (empty >= P.empty) {
         flames.level = 0;
         return ctx.lose();
@@ -310,7 +310,8 @@ function holdRing(ctx: GoContext, bot: Fighter, still: Input, ring: number) {
     embers.every(
       (w) => Math.hypot(w.x - at.x, w.y - at.y) > w.radius + RULES.radius + 4,
     );
-  if (clear(bot) && inRing(bot, ring)) return still;
+  // By its middle, well inside: the line itself is for people.
+  if (clear(bot) && ringGap(bot, ring) <= P.radius) return still;
   const spot = spotsIn(middle)
     .filter(clear)
     .sort(

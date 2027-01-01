@@ -1,6 +1,10 @@
 // Polarity: every raider holds half a battery. Two halves that differ snap
 // into a whole one; alone, there is a dock with the other half.
 import { STORM_TWINS as S } from "../../../../../packages/shared/src/raid";
+import {
+  ringLine,
+  SAFE_RING,
+} from "../../../../../packages/shared/src/raid-safe-place";
 import { POLARITY_BESIDE } from "../../raid-storm-twins-art";
 import { clamp, easeOut, smooth } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
@@ -23,6 +27,10 @@ import { OVER_ALL, type Point, raiderAt } from "./twins";
 export const HALF_GONE = 0.6;
 /** The dock as painted, from its middle to its rim (px). */
 const DOCK = 58;
+/** The line round the dock: how wide, and where it runs, so that its outer edge
+ * is as far as the dock takes a charge away (px). */
+const LINE = 3,
+  LINE_AT = S.polarity.padRadius + ringLine(SAFE_RING.polarityPad, LINE);
 /** A half and the ring round it (px). */
 const SIZE = 1.15,
   RING = 34;
@@ -127,8 +135,8 @@ function drawDock(stage: Stage, pad: Dock, left: number) {
   });
   stage.fx.essential(() =>
     stage.fx.floorSolid
-      .lineStyle(3, signColor(pad.sign), pulse * left)
-      .strokeCircle(pad.x, pad.y, S.polarity.padRadius + 5),
+      .lineStyle(LINE, signColor(pad.sign), pulse * left)
+      .strokeCircle(pad.x, pad.y, LINE_AT),
   );
   // The half that is waiting there, over its spring.
   stage.put(halfOf(pad.sign), pad.x, pad.y, 34 + 5 * Math.sin(stage.sway * 3), {

@@ -62,6 +62,14 @@ export const GARDENS_CUES = {
     recording: "story-boo",
     recipe: recipe(-13, voice(0, 290, 360, 0.55, 0.3)),
   },
+  // A crow in the dark, far off: two calls, and no more.
+  farCrow: {
+    recording: "story-far-crow",
+    recipe: recipe(
+      -6,
+      ...[0, 0.95].map((at, i) => voice(at, 720, 560, 0.4, 0.2 - i * 0.05)),
+    ),
+  },
   // A lantern swinging on its handle.
   lanternCreak: {
     recording: "story-lantern-creak",

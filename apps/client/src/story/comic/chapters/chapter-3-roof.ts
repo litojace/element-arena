@@ -156,7 +156,6 @@ export const CHAPTER_3_ROOF: Comic = {
               at: 700,
             },
           ],
-          cues: [{ at: 700, cue: "boo" }],
         },
       ],
       replies: [
