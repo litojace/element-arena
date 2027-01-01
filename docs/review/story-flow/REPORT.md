@@ -5,7 +5,15 @@ It was read in English and in Vietnamese, page by page, in the order the map
 plays it, with both answers of every choice walked by the game's own reader
 (`npx tsx scripts/story-read/print.ts <folder>` prints it all again).
 
-No line of the game has changed yet. This is the list to agree on first.
+This is the list as it was read on 31 Dec. What came of it:
+
+- **Mended:** the confusing and small faults, the lines to soften, decisions 1
+  to 6, and the jumps J1 to J8 and J11. `tests/unit/story-page-to-page.test.ts`
+  holds the jumps' mends.
+- **Left to the sessions that draw,** since the picture has to change: J9
+  (chapter 1's opening), J10 and J12 to J18.
+- **Read whole by a reader of each language** after that: Spanish, Simplified
+  Chinese, Japanese and Korean, beside the English and the Vietnamese.
 
 ## In short
 
@@ -24,11 +32,7 @@ No line of the game has changed yet. This is the list to agree on first.
   or changes and the page neither shows nor explains it. None is grave. Eight can
   be mended with words, and ten need the drawing changed.
 
-**Not checked yet:** Spanish, Chinese, Japanese and Korean were printed and
-spot-checked only (C3, C6 and C11 are in all four). No visual test has run,
-because nothing has changed.
-
-## Decisions wanted
+## Decisions wanted (all taken as proposed)
 
 _Decision 1 is in: the map tells a side comic when its chapter is over
 (`toldLate` in `world-model.ts`), and the comic's small top line says so._
@@ -329,23 +333,3 @@ from chapter 4 on. It fits the road travelled.
 **Lines the end leans on.** They stay word for word: "You're new. New ones get
 a tussle. It's manners.", "…Right below where you started.", "Don't let them
 snuff it.", "Things grow.", "SEE?", "I was wrong."
-
-## Who else is in these files (31 Dec)
-
-No open pull request touches `i18n/areas/story/`, `storyquips`, `storymap` or
-`storystickers`.
-
-| Pull request               | Files I would also touch                                             |
-| -------------------------- | -------------------------------------------------------------------- |
-| #2133                      | `chapter-2-roof.ts` (C2)                                             |
-| #2155                      | The comic screen (C1)                                                |
-| #2147                      | None now; it changes `storyintro/*.ts`, which the voice pass reaches |
-| #2140, #2157, #2159, #2145 | None                                                                 |
-
-## What comes next
-
-1. English and Vietnamese: the lines above.
-2. The Vietnamese voice pass: `storyquips`, `storymap`, `storystickers`.
-3. "The voice" in `docs/localization.md`, and a one-page voice sheet with samples
-   before and after, for the four language readers.
-4. The story tests, each language at 667×375 and 844×390.
