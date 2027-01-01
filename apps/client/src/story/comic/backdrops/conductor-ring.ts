@@ -1,7 +1,7 @@
 /**
- * The Conductor Ring (chapter 7, panels 9 to 17; painted by scenery/paint/
- * conductor-ring.ts and ring-climb.ts): the great stair up to it, its lower deck, its top in the storm and after it, and
- * its south stair at dawn.
+ * The Conductor Ring (chapter 7, panels 9 to 17; modeled in scripts/
+ * comic-blender/ring_*): the great stair up to it, its lower deck, its top in the
+ * storm and after it, and its south stair at dawn.
  *
  * The Ring's scenes have their own scale: a figure is (44 - feet) x .93 tall
  * at the climb, x 1.13 on the lower deck, x .8 at the top, x 1.07 on the south
@@ -15,6 +15,7 @@
  */
 import { RING_CAP } from "../scenery/ring-cap";
 import type { Backdrop, Floor } from "./backdrop";
+import { FAR_CLEAR, RING_STORM, softly, STAIR_STORM } from "./split-storm";
 
 /** The deck at the foot of the great stair, up to the wall. */
 const CLIMB: Floor = {
@@ -62,7 +63,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The great stair, the lever thrown: its lamps come on flight by flight. */
   "ring-climb": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
+      far: STAIR_STORM,
       mid: [
         { picture: "ring-climb" },
         ...CLIMB_LIGHTS.map((at, flight) => ({
@@ -79,7 +80,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The lower deck, switch three's lever thrown at the left. */
   "ring-lower": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
+      far: RING_STORM,
       mid: [{ picture: "ring-lower" }],
       near: [{ picture: "ring-lever", anchor: "left" }],
     },
@@ -90,7 +91,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** Close on a face there: the lower deck out of focus. */
   "ring-lower-close": {
     layers: {
-      far: [{ picture: "coilworks-far-soft" }],
+      far: softly(RING_STORM),
       mid: [{ picture: "ring-lower-soft" }],
     },
     ground: "painted",
@@ -100,7 +101,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The top while the Twins argue: every coil live. */
   "ring-storm": {
     layers: {
-      far: [{ picture: "coilworks-far" }],
+      far: RING_STORM,
       mid: [{ picture: "ring-top" }, { picture: "ring-top-live" }],
       near: [{ picture: "ring-coil", anchor: "left" }],
     },
@@ -111,7 +112,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The top after it, over the barrier's copper cap. */
   "ring-clear": {
     layers: {
-      far: [{ picture: "coilworks-far-clear" }],
+      far: FAR_CLEAR,
       mid: [{ picture: "ring-top" }],
       near: [{ picture: "ring-cap", box: RING_CAP }],
     },
@@ -122,7 +123,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** The same, by a coil that has gone silent. */
   "ring-silent": {
     layers: {
-      far: [{ picture: "coilworks-far-clear" }],
+      far: FAR_CLEAR,
       mid: [{ picture: "ring-top" }],
       near: [{ picture: "ring-coil-still", anchor: "left" }],
     },
@@ -133,7 +134,7 @@ export const CONDUCTOR_RING_BACKDROPS = {
   /** Close on a face or the ribbon: the Ring and its sky, out of focus. */
   "ring-storm-close": {
     layers: {
-      far: [{ picture: "coilworks-far-soft" }],
+      far: softly(RING_STORM),
       mid: [{ picture: "ring-top-soft" }],
     },
     ground: "painted",

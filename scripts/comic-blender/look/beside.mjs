@@ -7,6 +7,8 @@
  *     "<title>" "<comic>-<seconds>s-<size>=<what the row shows>" ...
  *
  * PLACES=2 puts that many places side by side (a whole chapter on one sheet).
+ * NOTE=<words> goes under the title: what these panels don't show yet.
+ * HEADS="<left>|<right>" names the two columns in other words.
  */
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -26,6 +28,9 @@ const TEXT = [
 ];
 const WIDE = 860;
 const PLACES = Number(process.env.PLACES ?? 1);
+const NOTE = process.env.NOTE ?? "";
+const HEADS =
+  process.env.HEADS ?? "HIỆN TẠI TRONG GAME|BẢN MỚI (CHƯA VÀO GAME)";
 
 const inline = (file, type) =>
   `data:${type};base64,${readFileSync(file).toString("base64")}`;
@@ -46,8 +51,8 @@ function sheet(folder, title, rows) {
     `<img src="${inline(join(folder, `${moment}-${which}.png`), "image/png")}">`;
   const row = ([moment, words]) => `<section><h2>${words}</h2>
     <div>${panel(moment, "today")}${panel(moment, "new")}</div></section>`;
-  const heads =
-    "<div><p>HIỆN TẠI TRONG GAME</p><p>BẢN MỚI (CHƯA VÀO GAME)</p></div>";
+  const columns = HEADS.split("|").map((words) => `<p>${words}</p>`);
+  const heads = `<div>${columns.join("")}</div>`;
   return `<style>
     ${face("Head", HEAD, 700)}
     ${face("Text", TEXT, "100 900")}
@@ -55,10 +60,11 @@ function sheet(folder, title, rows) {
     main { display: grid; grid-template-columns: repeat(${PLACES}, ${2 * WIDE + 16}px); gap: 0 48px; }
     h1 { font: 700 40px/1.4 ${family("Head", HEAD)}; margin: 0 0 8px; }
     h2 { font: 600 22px/1.4 ${family("Text", TEXT)}; margin: 20px 0 8px; }
+    h1 + h2 { margin: 0 0 20px; max-width: ${2 * WIDE}px; }
     div { display: grid; grid-template-columns: ${WIDE}px ${WIDE}px; gap: 16px; }
     p { font: 700 28px/1.4 ${family("Head", HEAD)}; margin: 0; }
     img { width: ${WIDE}px; display: block; }
-  </style><h1>${title}</h1>
+  </style><h1>${title}</h1>${NOTE && `<h2>${NOTE}</h2>`}
   <main>${heads.repeat(PLACES)}${rows.map(row).join("")}</main>`;
 }
 

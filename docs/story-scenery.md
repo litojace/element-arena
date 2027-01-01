@@ -56,7 +56,9 @@ itself in the console.
 Chapter 1's places by day and those of chapters 2 to 6 (owner's approvals,
 31 Dec and 1 Jan) are modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
-place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
+place. So are chapter 7's (approved 1 Jan, "Duyệt 2 đến 13";
+[CHAPTER-7.md](story/blender-scene/CHAPTER-7.md)):
+Coilworks (`coil_*`) and the Conductor Ring (`ring_*`). [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
 how to make or change one, and
 [CHAPTER-2.md](story/blender-scene/CHAPTER-2.md),
 [CHAPTER-3.md](story/blender-scene/CHAPTER-3.md),
@@ -84,7 +86,8 @@ What stays with the painters: things that move or glow over a place (chapter
 `shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
 glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
-lightning, steam and the ring's warm spot) and small things people handle.
+lightning, steam and the ring's warm spot; chapter 7's `coilworks-rain`,
+`tram-roof-power` and the Twins' two shades) and small things people handle.
 
 The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
 valley by moonlight. The hunt's lamps are a picture of their own

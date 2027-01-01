@@ -1,12 +1,13 @@
 /**
- * The tram depot's roof (chapter 7, panels 3 to 4; painted by scenery/paint/
- * neon-roof.ts): the Neon Rooftop court from the side, in the rain.
+ * The tram depot's roof (chapter 7, panels 3 to 4; modeled in scripts/
+ * comic-blender/coil_neon): the Neon Rooftop court from the side, in the rain.
  *
  * A champion is 34 tall with its feet at 14, and (44 - feet) x 1.13 tall at
  * any depth: from 7, the near kerb, to where the `floor` ends.
  */
 import type { Backdrop, Floor } from "./backdrop";
 import { RAIN_FAR, rainLands, rainNear, type RainLight } from "./rain";
+import { ROOF_STORM, softly } from "./split-storm";
 
 /** The court, up to its far kerb. */
 const ROOF: Floor = {
@@ -29,7 +30,7 @@ const SIGNS: RainLight[] = [
 export const NEON_ROOF_BACKDROPS = {
   "neon-roof": {
     layers: {
-      far: [{ picture: "coilworks-sky" }, RAIN_FAR],
+      far: [...ROOF_STORM, RAIN_FAR],
       mid: [
         { picture: "neon-roof" },
         rainLands({
@@ -51,7 +52,7 @@ export const NEON_ROOF_BACKDROPS = {
   },
   "neon-roof-close": {
     layers: {
-      far: [{ picture: "coilworks-sky-soft" }],
+      far: softly(ROOF_STORM),
       mid: [{ picture: "neon-roof-soft" }],
     },
     ground: "painted",

@@ -9,10 +9,12 @@ import numpy as np
 from paved import stone
 
 TONES = (("#ab968e", "#bfab9f"), ("#948090", "#a893a0"), ("#c0ab9b", "#d2bea9"), ("#a18c94", "#b39d9e"), ("#b59d96", "#c6b0a4"))
+JOINT = ("#5c4a55", "#75636a")
 
 
-def lay(area, course=0.60, long=0.66, seed=31, keep=None, tones=TONES):
-    """`area`: x0, x1, y0, y1; `keep(x, y)`: leave out what nobody sees."""
+def lay(area, course=0.60, long=0.66, seed=31, keep=None, tones=TONES, joint=JOINT):
+    """`area`: x0, x1, y0, y1; `keep(x, y)`: leave out what nobody sees;
+    `joint`: the earth between them."""
     x0, x1, y0, y1 = area
     s = Shape("hearth-flags", seed)
     paint = [hue(a, second=b, mottle=0.18, grain=14, bump=0.4, worn=0.42, vary=0) for a, b in tones]
@@ -34,7 +36,7 @@ def lay(area, course=0.60, long=0.66, seed=31, keep=None, tones=TONES):
                 stone(s.use(s.rnd.choice(paint)), corners, s.rnd.uniform(-0.004, 0.004), edge=0.010)
             x, lean = e, next_lean
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
-    s = Shape("hearth-joints").use(hue("#5c4a55", second="#75636a", mottle=0.35, grain=40, bump=0.8, worn=0, vary=0))
+    s = Shape("hearth-joints").use(hue(joint[0], second=joint[1], mottle=0.35, grain=40, bump=0.8, worn=0, vary=0))
     s.box(((x0 + x1) / 2, (y0 + y1) / 2, -0.024), (x1 - x0, y1 - y0 + 0.3, 0.03), 0.001)
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
 

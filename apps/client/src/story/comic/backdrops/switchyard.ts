@@ -1,6 +1,7 @@
 /**
- * Coilworks' two yards in the rain (chapter 7, panels 6 and 8; painted by
- * scenery/paint/switchyard.ts, magnet-yard*.ts, yard-gate.ts): the Switchyard
+ * Coilworks' two yards in the rain (chapter 7, panels 6 and 8; modeled in
+ * scripts/comic-blender/coil_switch and coil_magnets, the rain painted by
+ * scenery/paint/switchyard.ts): the Switchyard
  * with Auralynx's transformer, the Magnet Yard by night and on an evening
  * long ago, and what lies past its far gate.
  *
@@ -8,10 +9,14 @@
  * any depth, up to where the `floor` ends. The transformer's lid, to stand on,
  * is at 57.
  */
-import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor } from "./backdrop";
+import {
+  GATE_STORM,
+  softly,
+  SWITCHYARD_STORM,
+  YARD_STORM,
+} from "./split-storm";
 import { RAIN_FAR, rainLands, rainNear, type RainLight } from "./rain";
-
-const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
 
 /** The Switchyard's signals. */
 const SIGNALS: RainLight[] = [
@@ -68,7 +73,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** The town behind it is out. */
   switchyard: {
     layers: {
-      far: [{ picture: "coilworks-sky-out" }, RAIN_FAR],
+      far: [...SWITCHYARD_STORM, RAIN_FAR],
       mid: [
         { picture: "switchyard" },
         rainLands({
@@ -91,7 +96,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** Close on a face there: the yard out of focus. */
   "switchyard-close": {
     layers: {
-      far: [{ picture: "coilworks-sky-out-soft" }],
+      far: softly(SWITCHYARD_STORM),
       mid: [{ picture: "switchyard-soft" }],
     },
     ground: "painted",
@@ -100,7 +105,7 @@ export const SWITCHYARD_BACKDROPS = {
   },
   "magnet-yard": {
     layers: {
-      far: [...STORM, RAIN_FAR],
+      far: [...YARD_STORM, RAIN_FAR],
       mid: [
         { picture: "magnet-yard" },
         rainLands({
@@ -133,7 +138,7 @@ export const SWITCHYARD_BACKDROPS = {
   /** Past the far gate: the Ring's great stair, dark, and the last lever. */
   "yard-gate": {
     layers: {
-      far: [{ picture: "coilworks-far" }, RAIN_FAR],
+      far: [...GATE_STORM, RAIN_FAR],
       mid: [
         { picture: "yard-gate" },
         rainLands({
