@@ -2,7 +2,7 @@
 from dataclasses import replace
 
 from halos import Halo
-from kinds import LAMP
+from kinds import FIRE, LAMP
 from plaza_hours import EVENING, NIGHT
 
 SKY = EVENING.sky
@@ -15,6 +15,7 @@ AIR = {"far": EVENING.far, "evening": EVENING.near, "tiers": EVENING.near, "gate
 CHANGED = {"pond": "evening", "slide": "pond"}
 UPRIGHT = ("evening_clouds", "night_clouds")
 SOFT_RIM = True
+CLEAR = {"night_far": (FIRE,)}
 SETTLE = {}
 _LAMPS = Halo("#ffd08a", 2.2, 0.40, moon=None, kinds=(LAMP,))
 _GEM = Halo("#9fe4ff", 1.1, 0.34, moon=None, kinds=(), spots=((1800, 284, 36),))
