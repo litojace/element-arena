@@ -3,7 +3,8 @@ itself in the box the game draws it in."""
 import plazakit  # noqa: F401
 import sand
 
-from . import bench, board, bush, flowers, fountain, ground, lamp, pads, paths, pine, pond, rock, square, track, tree
+from . import (
+    bench, board, bush, floodlight, flowers, fountain, ground, lamp, pads, paths, pine, pitch, pond, rig, rock, screens, square, stage, track, tree)
 from .house.build import house
 from .hurdle import hurdle
 from .where import Map
@@ -20,6 +21,8 @@ def the_ground(layout, window, step):
     paths.pave(where, wide)
     square.pave(layout)
     track.lay(layout["track"])
+    pitch.lay(layout)
+    stage.lay(layout)
     pond.bank(layout["pond"])
     for at in layout["pads"]:
         pads.pad(at)
@@ -29,6 +32,7 @@ def the_ground(layout, window, step):
 BUILD = {
     "can": tree.canopy, "trunk": tree.trunk, "bush": bush.bush, "rock": rock.rock, "pine": pine.pine, "lamp": lamp.lamp, "bench": bench.bench,
     "map-board": board.board, "fountain-basin": fountain.basin, "fountain-tiers": fountain.tiers,
+    "led-rig": rig.rig, "flood-mast": floodlight.floodlight, "scoreboard": screens.scoreboard,
 }
 
 

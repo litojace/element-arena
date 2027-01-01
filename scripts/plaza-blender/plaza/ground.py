@@ -10,6 +10,7 @@ from noise import mix, rgb, smooth, to_linear
 import world_noise as wn
 
 from . import palette as P
+from . import pitch
 
 F = np.float32
 SQUASH = 0.65
@@ -44,6 +45,11 @@ def infield(x, y, track):
     return np.where(stripe[..., None] == 0, rgb(P.MOWN_DARK), rgb(P.MOWN_LIT))
 
 
+def turf(x, y, where):
+    """The color of mown grass: the pitch's, or the track's infield's."""
+    return np.where((where.pitch(x, y) < 0)[..., None], pitch.turf(x, y, where.layout["pitch"]), infield(x, y, where.layout["track"]))
+
+
 def sand(x, y):
     mid, fine = noise(x, y, 90, 5, 3), noise(x, y, 12, 6, 2)
     c = mix(rgb(P.SAND), rgb(P.SAND_DEEP), smooth(0.40, 0.70, mid) * 0.5)
@@ -64,15 +70,15 @@ def edge(x, y, where):
 def lie(x, y, where):
     """Height (drawn px) and color of the ground at these points."""
     gap = edge(x, y, where)
-    out, inner = where.track(x, y)
-    green = np.where((inner > 0)[..., None], infield(x, y, where.layout["track"]), meadow(x, y))
+    mown = where.mown(x, y)
+    green = np.where(mown[..., None], turf(x, y, where), meadow(x, y))
     # Grass hides the soil it stands in; along a stone's edge a little shows,
-    # along a curb hardly any, and none in the turf of the infield.
-    soil = np.where((inner > 0)[..., None], green * 0.70, rgb(P.SOIL))
+    # along a curb hardly any, and none in mown turf.
+    soil = np.where(mown[..., None], green * 0.70, rgb(P.SOIL))
     grown = mix(soil, green * 0.86, smooth(-3, 2 + 7 * wild(x, y, where), gap))
-    swell = (noise(x, y, 300, 8, 2) - 0.5) * 7 * smooth(0, 60, gap) * smooth(20, 90, where.pitch(x, y))
+    swell = (noise(x, y, 300, 8, 2) - 0.5) * 7 * smooth(0, 60, gap)
     up = swell + 2.2 * smooth(-2, 8, gap)
-    return np.where(inner > 0, 0.0, up), mix(sand(x, y), grown, smooth(-5, 3, gap))
+    return np.where(mown, 0.0, up), mix(sand(x, y), grown, smooth(-5, 3, gap))
 
 
 def in_joints(x, y, gap, where, r):
@@ -95,20 +101,20 @@ def in_joints(x, y, gap, where, r):
 
 def blades(where, window, seed=5):
     """Grass over the window, longer in some tufts than in others, short on
-    the infield and along a curb, and leaning over the edge of a path."""
+    the infield, the pitch and along a curb, and leaning over the edge of a path."""
     x0, x1, y0, y1 = window
     r = np.random.default_rng(seed)
     n = int((x1 - x0) * (y1 - y0) * 0.46)
     x, y = r.uniform(x0, x1, n).astype(F), r.uniform(y0, y1, n).astype(F)
     gap = edge(x[None], y[None], where)[0]
-    mown = where.track(x, y)[1] > 0
+    mown = where.mown(x, y)
     tuft = noise(x[None], y[None], 44, 9, 3)[0]
-    keep = (where.built(x, y) > SHORT) & ((gap > -2.5) | in_joints(x, y, gap, where, r)) & (where.pitch(x, y) > 0)
+    keep = (where.built(x, y) > SHORT) & ((gap > -2.5) | in_joints(x, y, gap, where, r))
     x, y, gap, mown, tuft = (v[keep] for v in (x, y, gap, mown, tuft))
     up, _ = lie(x[None], y[None], where)
     long = kept(x[None], y[None])[0]
     tall = (3.6 + 1.6 * long + (2.4 + 2.6 * long) * smooth(0.36, 0.72, tuft)) * r.uniform(0.65, 1.2, len(x)) * (0.45 + 0.55 * smooth(-9, 6, gap))
     tall = np.where(mown, SHORT, mix(SHORT, tall, wild(x, y, where)))
-    color = np.where(mown[:, None], infield(x, y, where.layout["track"]), meadow(x[None], y[None])[0])
+    color = np.where(mown[:, None], turf(x, y, where), meadow(x[None], y[None])[0])
     px, py, pz = place(x, y, up[0])
     return terrain.grass("meadow", np.stack([px, py], -1), pz, np.maximum(tall, 1.5) / UP, to_linear(np.clip(color * 1.10, 0, 1)), seed)

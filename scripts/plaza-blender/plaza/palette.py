@@ -19,6 +19,11 @@ def between(a, b, t):
 GRASS_DEEP, GRASS, GRASS_LIT, GRASS_DRY = "#72b55b", "#90cd69", "#bbe67c", "#c9de7e"
 SOIL = "#7d6a44"
 MOWN_DARK, MOWN_LIT = "#72ad4c", "#92c65c"
+# The ball pitch: its stripes, the turf round its lines, the grass the goals'
+# feet have worn, and what its halves lean to.
+PITCH_DARK, PITCH_LIT, PITCH_ROUND, WORN = "#70ae50", "#8bc062", "#5d9c48", "#c3ae70"
+TEAM_LEFT, TEAM_RIGHT = "#5ab0ff", "#ff5d6c"
+CHALK = "#f8fff4"
 
 # Sand between the stones, and the paths' own stones.
 SAND, SAND_DEEP = "#c9b996", "#b5a37c"
@@ -40,8 +45,15 @@ RUBBER, RUBBER_DEEP = "#cc654d", "#b85741"
 RUBBER_RUN = "#d67760"   # where feet run
 START_DARK = "#33303a"
 # The track's edge, the quieter lines between its lanes, its numbers and arrows.
-LINE, LANE, MARK = "#fbf4ec", "#e6ae98", "#fff0e2"
+LINE, LANE, MARK = "#f6ebe0", "#e0a28c", "#f9e4d4"
 CONCRETE = "#cfcabc"
+# The runway: its boards, gilt and carpet, the steel over it.
+STAGE_BOARDS, STAGE_GRAIN, STAGE_FRONT = ("#55439a", "#5c4aa4", "#4f3e90", "#604eaa"), "#3c2e74", "#3d3072"
+GILT, GILT_LIT, GILT_DEEP = "#f2bc48", "#ffe08c", "#a86f22"
+CARPET, CARPET_DEEP, CARPET_LIT = "#f26fa9", "#dd5592", "#ff9ec8"
+VELVET, VELVET_DEEP = "#6a3f9e", "#4d2c7c"
+TRUSS, TRUSS_LIT, SCREEN_RIM = "#737a9c", "#949bbb", "#33344e"
+CABINET, CABINET_LIT, GLASS = "#4c5478", "#6b749c", "#080b1c"
 BANK = ("#cdc8ba", "#bcb7a8", "#d8d2c3", "#c4bfac")
 MOSS = "#7f9a4c"
 

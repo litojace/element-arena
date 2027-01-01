@@ -1,17 +1,17 @@
-// Two places in the Plaza with six champions walking in each, to compare its
-// pictures before and after a repaint (playwright.config.ts here says how to
-// run it): the corner by the fountain (LOOK=corner, corner-clip, solid) and
-// the houses over the running track (LOOK=houses, houses-clip, houses-solid):
-//   LOOK=corner       every screen by day; 844x390 also at night, at the
-//                     golden hour, on Low and with Reduce motion
-//   LOOK=corner-clip  8 seconds of it, for film (record.ts)
-//   LOOK=solid        what the game holds solid and where a tap acts, laid
-//                     over the picture (solid.ts)
+// The Plaza's places (places.ts) with six champions walking in each, to
+// compare its pictures before and after a repaint (playwright.config.ts here
+// says how to run it). For a place, say the corner by the fountain:
+//   LOOK=corner        every screen by day; 844x390 also at night, at the
+//                      golden hour, on Low and with Reduce motion
+//   LOOK=corner-clip   8 seconds of it, for film (record.ts)
+//   LOOK=corner-solid  what the game holds solid and where a tap acts, laid
+//                      over the picture (solid.ts)
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { openPlaza } from "../../tests/visual/helpers";
 import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
-import { bringCrowd, type Walker } from "./crowd";
+import { bringCrowd } from "./crowd";
+import { PLACES, type Place } from "./places";
 import { record } from "./record";
 import { drawSolid } from "./solid";
 
@@ -24,111 +24,6 @@ const SIZES = [
   { width: 852, height: 393, scale: 2 },
   { width: 1440, height: 900, scale: 1 },
 ];
-
-/** They pass behind and in front of the trees, the board, a bench, a bush,
- * a lamp and the fountain. */
-const BY_THE_FOUNTAIN: readonly Walker[] = [
-  {
-    character: "voltkit",
-    name: "Nova",
-    beat: [
-      [1010, 1222],
-      [850, 1226],
-      [840, 1150],
-      [1010, 1150],
-    ],
-  },
-  {
-    character: "mossloth",
-    name: "Biscuit",
-    beat: [
-      [1135, 1250],
-      [1130, 1310],
-      [960, 1310],
-      [1130, 1310],
-    ],
-  },
-  {
-    character: "pyranda",
-    name: "Miso",
-    beat: [
-      [1500, 1175],
-      [1560, 1172],
-      [1585, 1235],
-      [1470, 1235],
-    ],
-  },
-  {
-    character: "lumoth",
-    name: "Pip",
-    beat: [
-      [1590, 1075],
-      [1640, 1140],
-      [1540, 1060],
-    ],
-  },
-  {
-    character: "shadopus",
-    name: "Juno",
-    beat: [
-      [1230, 1050],
-      [1470, 1045],
-    ],
-  },
-];
-
-/** They pass before the doors, over the track, by the hurdles and a tree. */
-const BY_THE_HOUSES: readonly Walker[] = (
-  [
-    [
-      "voltkit",
-      "Nova",
-      [
-        [560, 392],
-        [760, 396],
-      ],
-    ],
-    [
-      "mossloth",
-      "Biscuit",
-      [
-        [455, 372],
-        [330, 380],
-      ],
-    ],
-    [
-      "pyranda",
-      "Miso",
-      [
-        [640, 690],
-        [800, 760],
-      ],
-    ],
-    [
-      "lumoth",
-      "Pip",
-      [
-        [400, 700],
-        [520, 670],
-      ],
-    ],
-    [
-      "shadopus",
-      "Juno",
-      [
-        [860, 560],
-        [760, 520],
-      ],
-    ],
-  ] as const
-).map(([character, name, beat]) => ({ character, name, beat }));
-
-/** Where you stand, and who walks there. */
-const PLACES = {
-  corner: { here: [1350, 1110], crowd: BY_THE_FOUNTAIN, solid: "solid" },
-  houses: { here: [600, 480], crowd: BY_THE_HOUSES, solid: "houses-solid" },
-} as const;
-type Place = keyof typeof PLACES;
 
 async function open(
   browser: Browser,
@@ -203,7 +98,7 @@ for (const place of Object.keys(PLACES) as Place[]) {
     });
 
   test(`${place} solid`, async ({ browser }) => {
-    test.skip(!SETS.includes(PLACES[place].solid));
+    test.skip(!SETS.includes(`${place}-solid`));
     const page = await open(browser, place, SIZES[3]);
     await drawSolid(page);
     await page.screenshot({

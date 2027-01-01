@@ -68,7 +68,7 @@ def laid(where):
         x, y = ring.T
         if reach.max() > half[i] * 2.2 or gap[i] > -5 or r.random() < loose:
             continue
-        if (where.square(x, y) < square).any() or (where.track(x, y)[0] < 12).any() or (where.pond(x, y) < 28).any():
+        if (where.square(x, y) < square).any() or (where.track(x, y)[0] < 12).any() or (where.pond(x, y) < 28).any() or (where.pitch(x, y) < 2).any() or (where.stage(x, y) < 3).any():
             continue
         stones.append((ring, half[i]))
     return stones

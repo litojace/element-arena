@@ -2,10 +2,11 @@
 under the names it already knows (apps/client/src/plaza/painted/manifest.json).
 
   python cut.py <work folder> <out folder> sprites <key> [<key> ...]
-  python cut.py <work folder> <out folder> ground <part> <today's ground>
+  python cut.py <work folder> <out folder> ground <picture under them> <part> [<part> ...]
 
-Sprites keep today's key, box and anchor. The ground part is laid over
-today's ground, its rim melted into it, and gets the shade of what stands still.
+Sprites keep today's key, box and anchor. The ground's parts are laid one
+after another over the picture under them, each rim melted into it, and get
+the shade of what stands still, then the chalk.
 """
 import json
 import os
@@ -17,7 +18,7 @@ from PIL import Image, ImageDraw
 from render_plaza import file_name
 from scipy import ndimage as nd
 
-from plaza import marks, seam
+from plaza import chalk, marks, seam
 
 PER_PX = 2          # a sprite's pixels to one of the world's
 MARGIN = 300        # the ground picture reaches so far past the map's edges
@@ -25,8 +26,6 @@ MELT = 46           # px, how wide a part's rim melts into the ground round it
 SHADE = 0.28        # hub-art/ground-shadow.ts PLAZA_SHADOW_ALPHA
 JOINT = 0.045         # how much darker than its stones a joint may be
 RIM, RIM_TONE = 0.80, 0.42   # a crown's edge: how much it covers, how bright beside the leaves
-# Ground of today's the trial leaves as it is, and the room round it.
-STAYS = dict(pitch=(28, 28, 24, 24), stage=(14, 14, 14, 50))
 QUALITY = dict(quality=86, method=6)
 
 
@@ -115,7 +114,10 @@ def still_shades(layout, ground):
         under(t["x"], t["y"] - 2, 19, 9, 7, 0.7)
     for plan in layout["houseShadows"]:
         dark = 1 - (1 - dark) * (1 - SHADE * plan_shade(dark.shape, plan, 6))
-    for things, rx, ry in ((layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13), ([layout["leader"]], 88, 14)):
+    pitch, led, floor = layout["pitch"], layout["led"], layout["stage"]["y0"]
+    score = dict(x=(pitch["x0"] + pitch["x1"]) / 2, y=pitch["y0"] - 6)
+    speakers = [dict(x=x, y=floor - 1) for x in (led["x0"] - 50, led["x1"] + 50)]
+    for things, rx, ry in (([score], 126, 10), (speakers, 27, 11), (layout["bushes"], 34, 13), (layout["rocks"], 24, 9), (layout["lamps"], 12, 6), (layout["benches"], 44, 11), (layout["floodlights"], 18, 7), ([layout["board"]], 78, 13), ([layout["leader"]], 88, 14)):
         for o in things:
             under(o["x"], o["y"] - ry / 2, rx, ry, 5)
     return dark
@@ -135,35 +137,31 @@ def calmed(color):
     return np.clip(color * (1 + lifted / np.maximum(light, 1e-3))[..., None], 0, 1)
 
 
-def beyond(x, y, box, room):
-    """How far outside a box of the map each place is, `room` px let round it
-    on its left, right, top and bottom."""
-    left, right, top, bottom = room
-    return np.maximum.reduce(np.broadcast_arrays(box["x0"] - left - x, x - box["x1"] - right, box["y0"] - top - y, y - box["y1"] - bottom))
-
-
-def ground(layout, work, out, part, today):
+def melted(layout, base, dark, work, part):
+    """Lays one modeled part of the ground over the map's picture, its rim
+    melting into what is there."""
     with open(os.path.join(work, part + "-meta.json")) as f:
         x0, x1, y0, y1 = json.load(f)["window"]
-    base = np.asarray(Image.open(today).convert("RGBA"), np.float32) / 255
-    size = round(x1 - x0), round(y1 - y0)
-    new = halved(Image.open(os.path.join(work, part + ".png")).convert("RGBA"), size)
-    h, w = size[1], size[0]
-    dark = still_shades(layout, base)
+    w, h = round(x1 - x0), round(y1 - y0)
+    new = halved(Image.open(os.path.join(work, part + ".png")).convert("RGBA"), (w, h))
     row, col = np.arange(h, dtype=np.float32)[:, None], np.arange(w, dtype=np.float32)[None]
     rim = np.minimum.reduce([np.broadcast_to(v, (h, w)) for v in (row, h - 1 - row, col, w - 1 - col)]) / MELT
-    # What the trial has not remade yet keeps its place, with its own rim.
-    x, y = col + x0, row + y0
-    away = np.minimum.reduce([beyond(x, y, layout[name], room) for name, room in STAYS.items()])
-    keep = np.clip(np.minimum(rim, away / 6), 0, 1)
-    keep = nd.gaussian_filter(keep, 1.0)[..., None]
+    keep = nd.gaussian_filter(np.clip(rim, 0, 1), 1.0)[..., None]
     top, left = int(y0 + MARGIN), int(x0 + MARGIN)
     here = np.s_[top:top + h, left:left + w]
     lit = calmed(new[..., :3]) * (1 - dark[here])[..., None]
     base[here][..., :3] = base[here][..., :3] * (1 - keep) + lit * keep
+
+
+def ground(layout, work, out, under, *parts):
+    """The map's ground: the modeled parts, in order, over the picture `under`."""
+    base = np.asarray(Image.open(under).convert("RGBA"), np.float32) / 255
+    dark = still_shades(layout, base)
+    for part in parts:
+        melted(layout, base, dark, work, part)
     spot = layout["photo"]
-    if x0 < spot["x"] < x1 and y0 < spot["y"] < y1:
-        base[..., :3] = marks.ring(base[..., :3], spot["x"] + MARGIN, spot["y"] + MARGIN)
+    base[..., :3] = marks.ring(base[..., :3], spot["x"] + MARGIN, spot["y"] + MARGIN)
+    base[..., :3] = chalk.mark(base[..., :3], layout["pitch"], MARGIN)
     path = os.path.join(out, "plaza-ground.webp")
     picture(base).save(path, quality=84, method=6)
     print(f"ground: {os.path.getsize(path) / 1024:.0f} KB")
@@ -173,7 +171,7 @@ def main(work, out, what, *names):
     with open(os.path.join(work, "layout.json")) as f:
         layout = json.load(f)
     if what == "ground":
-        ground(layout, work, out, names[0], names[1])
+        ground(layout, work, out, *names)
     else:
         for key in names:
             sprite(layout, work, out, key)

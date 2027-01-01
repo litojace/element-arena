@@ -10,6 +10,11 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as map from "../../packages/shared/src/plaza";
 import { PLAZA_SCALE } from "../../apps/client/src/plaza/plaza-surround";
+import { pitchAds } from "../../apps/client/src/plaza/plaza-pitch-art";
+import {
+  STAGE_BULBS,
+  WALK_BULBS,
+} from "../../apps/client/src/plaza/plaza-scene-layout";
 import { houseShadows } from "../../apps/client/src/plaza/plaza-still-shadows";
 
 const work = process.argv[2];
@@ -68,6 +73,10 @@ writeFileSync(
     pitch: map.PLAZA_PITCH,
     stage: map.PLAZA_STAGE,
     walk: map.PLAZA_WALK,
+    led: map.PLAZA_LED,
+    stageBulbs: STAGE_BULBS,
+    walkBulbs: WALK_BULBS,
+    ads: pitchAds(map.PLAZA_PITCH),
     gate: map.PLAZA_GATE,
     pads: map.PLAZA_PADS,
     paths: map.PLAZA_PATHS,
@@ -86,6 +95,7 @@ writeFileSync(
     // its box is written there.
     sprites: {
       "map-board": { w: 168, h: 190, ax: 84, ay: 182 },
+      scoreboard: { w: 260, h: 162, ax: 130, ay: 152 },
       ...cherryTrunks,
       ...hurdles,
       ...manifest.sprites,

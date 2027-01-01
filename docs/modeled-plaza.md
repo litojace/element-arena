@@ -21,7 +21,7 @@ python paint_plaza.py $W lamp              # the pen, the brush, the paper
 python cut.py $W $OUT sprites lamp         # into the box the game knows
 python render_plaza.py $W ground --window 590,2130,610,1600 --samples 12
 python paint_plaza.py $W ground
-python cut.py $W $OUT ground ground <today's plaza-ground.webp>
+python cut.py $W $OUT ground <the picture under it> ground [<more parts>]
 python render_fishing.py $W && python paint_fishing.py $W
 ```
 
@@ -89,19 +89,34 @@ says "CUT AT ITS BOX" when a thing runs off its box: move it, never the box.
 - **Flowers are there to cheer**: big enough to read on a phone, lifted in the
   shade (`CHEER` in `plaza/bush.py`), none on a plant's lowest ends.
 
+## The stage and the pitch
+
+- **The stage is modeled where people are drawn on it** (`plaza/stage.py`):
+  nobody rises on the map when they step up, so its top lies `HIGH` px up and
+  as many px nearer to us. Its bulbs' cups sit at `STAGE_BULBS` and
+  `WALK_BULBS`, where the game lights them at night.
+- **The screen's frame is empty** (`plaza/rig.py`): color, words, scanlines
+  and the blinking lamps are live. So are the scoreboard's words and numbers
+  (`plaza/screens.py`), the strips' words and the goals.
+- **Chalk goes on last** (`plaza/chalk.py`, from `cut.py`), on the finished
+  ground, so lines run crisp over blades. The turf's grain is eased there too:
+  a ball and ten players have to be followed on it.
+- `plaza/boxes.py` places built things by where they are _seen_ (`drawn`,
+  `plate`), which is how the game gives their measures.
+
 ## Judge it
 
-`scripts/plaza-look/corner.spec.ts` shows two places with six champions
-walking, by day, at night, on Low and with Reduce motion: the corner by the
-fountain (`LOOK=corner`) and the houses over the track (`LOOK=houses`). It
-films them (`corner-clip`, `houses-clip`) and lays over them what the game
-holds solid and where a tap acts (`solid`, `houses-solid`).
+`scripts/plaza-look/corner.spec.ts` shows a place (`places.ts`: the corner by
+the fountain, the houses over the track, the pitch, the stage, the pond, Volt
+Boba, the south gate) with six champions walking, by day, at night, on Low and
+with Reduce motion: `LOOK=corner`. It films it (`corner-clip`) and lays over it
+what the game holds solid and where a tap acts (`corner-solid`).
 `PERF_CROWD=24 LOOK=perf` measures a busy Plaza on a slowed CPU: compare two
 runs from the same machine, never with a phone.
 
 `scripts/plaza-look/stand_out.py` measures how far the ground's colors are
-from the champion closest to them, for grass, path, square and track (the
-courts' measure): never lower than before. The pond has
+from the champion closest to them, for grass, path, square, track, pitch
+and stage (the courts' measure): never lower than before. The pond has
 `tests/visual/plaza-fight-contrast.spec.ts` for the fish and the line.
 
 ## What is painted on the ground to be read

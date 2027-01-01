@@ -2,12 +2,19 @@
 square, the track, the pond. All in the game's px, over whole arrays."""
 import numpy as np
 
+from . import pitch, stage
+
 F = np.float32
 
 
 def oval(x, y, cx, cy, rx, ry):
     """1 on the oval's line, less inside it."""
     return np.hypot((x - cx) / rx, (y - cy) / ry)
+
+
+def box(x, y, x0, x1, y0, y1):
+    """Px outside a box; below 0 in it."""
+    return np.maximum.reduce([x0 - x, x - x1, y0 - y, y - y1])
 
 
 def segment(x, y, a, b):
@@ -49,9 +56,16 @@ class Map:
         return (oval(x, y, p["x"], p["y"], p["rx"], p["ry"]) - 1) * p["ry"]
 
     def pitch(self, x, y):
-        """Px from the ball pitch; below 0 on it."""
-        p = self.layout["pitch"]
-        return np.maximum.reduce([p["x0"] - x, x - p["x1"], p["y0"] - y, y - p["y1"]])
+        """Px from the ball pitch's turf; below 0 on it."""
+        return pitch.gap(x, y, self.layout["pitch"])
+
+    def stage(self, x, y):
+        """Px from the stage and its catwalk, feet and steps included; below 0 on them."""
+        return np.minimum.reduce([box(x, y, *b) for b in stage.footprint(self.layout)])
+
+    def mown(self, x, y):
+        """Where the grass is turf, mown short: the track's infield and the pitch."""
+        return (self.track(x, y)[1] > 0) | (self.pitch(x, y) < 0)
 
     def meadow(self, x, y):
         """Px from the nearest thing that is not grass; below 0 where none grows."""
@@ -59,15 +73,20 @@ class Map:
         lane = np.maximum(out, inner) - 9   # the curb on either side is 8 wide
         s = self.layout["square"]
         kerb = (self.square(x, y) - s["rx"] - 12) * s["ry"] / s["rx"]
-        return np.minimum.reduce([self.path(x, y), lane, kerb, self.pond(x, y) - 14])
+        ball = self.pitch(x, y)
+        field = np.where(ball < 0, -ball, ball - pitch.CURB)
+        paths = np.where(ball < 0, 1e4, self.path(x, y))   # the path from the square ends at its curb
+        return np.minimum.reduce([paths, lane, kerb, self.pond(x, y) - 14, self.stage(x, y), field])
 
     def built(self, x, y):
         """Px of ground to the nearest built edge that must read as one clean
-        line: the track's two curbs and the square's kerb."""
+        line: the track's two curbs, the square's kerb, the pitch's curb and
+        the stage."""
         out, inner = self.track(x, y)
         s = self.layout["square"]
         kerb = (self.square(x, y) - s["rx"] - 12) * s["ry"] / s["rx"]
-        return np.minimum(np.where(inner > 0, inner - 8, np.abs(out - 8)), np.abs(kerb))
+        ball = self.pitch(x, y)
+        return np.minimum.reduce([np.where(inner > 0, inner - 8, np.abs(out - 8)), np.abs(kerb), np.where(ball < 0, -ball, np.abs(ball - pitch.CURB)), np.abs(self.stage(x, y))])
 
     def feet(self):
         """Everything that stands still, as (x, y, how far its foot reaches)."""
