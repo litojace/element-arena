@@ -30,6 +30,11 @@ export class FaceChange {
   private since = -Infinity;
   private last = -Infinity;
 
+  /** It has its back to us: its face as it comes round is no change. */
+  unseen() {
+    this.shown = undefined;
+  }
+
   /** The face shown at `now` by a figure that should have the face `wanted`. */
   at(wanted: ToldFace, now: number): ShownFace {
     const apart = now < this.last || now - this.last > GAP_MS;

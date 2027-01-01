@@ -1122,8 +1122,9 @@ export class FighterRig {
       ? "normal"
       : (ending?.mood ?? expressionFor(dir, state, pose));
     const wanted = { mood, gaze: pose.asleep ? undefined : pose.gaze };
+    if (dir === "up") this.faceChange.unseen();
     const { face, open: opens } =
-      pose.easesFace || ending
+      dir !== "up" && (pose.easesFace || ending)
         ? this.faceChange.at(wanted, now)
         : { face: wanted, open: 1 };
     this.showFace(dir, face, { eyes, head });

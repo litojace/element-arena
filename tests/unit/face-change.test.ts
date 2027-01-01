@@ -43,4 +43,11 @@ describe("a change of face", () => {
     expect(change.at(GLAD, 500)).toEqual({ face: GLAD, open: 1 });
     expect(change.at(SAD, 5000)).toEqual({ face: SAD, open: 1 });
   });
+  // Turned round for a wave, a lowered lid flashed before its laughing eyes.
+  it("is none as it comes round from having its back to us", () => {
+    const change = new FaceChange();
+    change.at(SAD, 0);
+    change.unseen();
+    expect(change.at(LAUGH, 16)).toEqual({ face: LAUGH, open: 1 });
+  });
 });
