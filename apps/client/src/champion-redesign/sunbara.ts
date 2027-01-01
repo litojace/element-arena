@@ -388,6 +388,8 @@ export const sunbaraRedesign: Redesign = {
   },
   garmentCut: SUNBARA_CUT,
   armsUnder: "behind",
+  // What its costumes give it (skins/tailored/hugged.ts).
+  hugsHeld: "on-top",
   longCut: SUNBARA_ROBE,
   girth: SUNBARA_GIRTH,
   groundDrop: 4.9,

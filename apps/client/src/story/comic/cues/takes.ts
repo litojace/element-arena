@@ -1,6 +1,6 @@
 /**
  * Which of a cue's recordings plays next: one by chance, never the one just
- * heard, so a walk's steps and a wood's birds don't repeat like a machine.
+ * heard, so a walk's steps don't repeat like a machine.
  */
 import type { SoundId } from "../../../sounds/sound-files";
 import { COMIC_CUES, type ComicCue } from ".";

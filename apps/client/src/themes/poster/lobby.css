@@ -111,7 +111,7 @@
 /* The balance, bare: the coin and the number on the top bar with no ink
    pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F; 4 Dec:
    the flat coin "P1" and the number "X2"). The coin is the game's one coin
-   (menu-icons.ts, COIN_ART) with the gear's hard shadow. The number is
+   (menu-icons.ts, COIN_ART) in its own even ring, no shadow. The number is
    Anton, slanted as the Lobby's buttons are, in the coin's gold with a 2 px
    ink outline and the gear's shadow, so it reads on the Lobby's light
    field, the Plaza's grass and its night alike: the outline is the
@@ -122,7 +122,7 @@
    classes outweigh ui/aero.css's glass and its Low graphics rule.) */
 :root[data-ui="poster"] body.hub-active #account-coins > .coin-chip {
   gap: 8px;
-  /* No pill to pad: only the coin's shadow and the number's edge. */
+  /* No pill to pad: only the number's edge. */
   padding: 0 6px;
   border: 0;
   background: none;
@@ -141,7 +141,6 @@
   width: 32px;
   height: 32px;
   overflow: visible;
-  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
 }
 :root[data-ui="poster"] body.hub-active #account-coins .coin-chip b {
   display: inline-block;
@@ -1151,44 +1150,6 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-seat-acts .lobby-promote b {
   color: var(--gold);
-}
-
-/* Golden Hour (golden-hour.ts; lobby-screen.ts showGolden): a strip over
-   PLAY from a few hours before it starts to its end. Ink and gold while it
-   waits, gold and ink while it's on, leaning like PLAY. It sits above
-   PLAY, outside its block. */
-:root[data-ui="poster"] .lobby-layer .lobby-golden {
-  position: absolute;
-  right: 6px;
-  bottom: calc(100% + 6px);
-  margin: 0;
-  padding: 5px 10px 4px;
-  /* Wider than PLAY when it must be: PLAY alone (since #956) is narrower
-     than Japanese "ゴールデンアワーまで0:52". */
-  max-width: 44vw;
-  box-sizing: border-box;
-  background: var(--ink);
-  color: var(--gold);
-  font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
-  letter-spacing: 0.03em;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transform: skewX(-10deg);
-  box-shadow: 3px 3px 0 var(--hot);
-  /* It fades in, and turns gold, rather than popping (blinks fade). */
-  animation: indicator-in 0.2s ease-out;
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-golden[hidden] {
-  display: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-golden.is-on {
-  background: var(--gold);
-  color: var(--ink);
 }
 
 /* Your win streak beside the rank (lobby-screen.ts; BOUNTY): an ink block

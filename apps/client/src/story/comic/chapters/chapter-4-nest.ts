@@ -86,10 +86,6 @@ export const CHAPTER_4_NEST: Comic = {
           backdrop: "heights-bridge-first-light",
           width: 1,
           ms: 4000,
-          cues: [
-            { at: 100, cue: "breeze", volume: 0.5 },
-            { at: 500, cue: "giggle" },
-          ],
           camera: {
             from: { x: -26, y: -8, zoom: 1.56 },
             to: { x: -28, y: -10, zoom: 1.66 },
@@ -138,17 +134,15 @@ export const CHAPTER_4_NEST: Comic = {
       ],
     },
     {
-      // Panel 9 · low angle · 6 s: up the stairs to it, in full at last.
+      // Panel 9 · low angle · 7 s: up the stairs to it, in full at last.
       id: "one-more",
       panels: [
         {
           backdrop: "heights-nest",
           width: 1,
-          ms: 6000,
+          ms: 7000,
           cues: [
             { at: 600, cue: "mm", volume: 0.5 },
-            // Your foot, on the first step.
-            { at: 1400, cue: "hop", volume: 0.35 },
             { at: 2300, cue: "greatSnore" },
           ],
           camera: {
@@ -213,6 +207,10 @@ export const CHAPTER_4_NEST: Comic = {
               drift: true,
             },
           ],
+          // The bridge was at dawn: up here the night isn't over. Said once the
+          // camera is up: on its way the bed crosses the words.
+          caption: "story.ch4.nest.stillNight",
+          captionAt: 3500,
           bubbles: [
             {
               who: "snoozaku",
@@ -221,7 +219,7 @@ export const CHAPTER_4_NEST: Comic = {
               left: 20,
               right: 20,
               top: 4,
-              at: 3600,
+              at: 4600,
             },
             {
               who: "snoozaku",
@@ -230,7 +228,7 @@ export const CHAPTER_4_NEST: Comic = {
               left: 20,
               right: 20,
               top: 17,
-              at: 4600,
+              at: 5600,
             },
           ],
         },
@@ -244,7 +242,6 @@ export const CHAPTER_4_NEST: Comic = {
           backdrop: "heights-nest",
           width: 1,
           ms: 4600,
-          cues: [{ at: 300, cue: "greatSnore", volume: 0.3 }],
           camera: {
             from: { x: 0, y: 13, zoom: 1.7 },
             to: { x: 0, y: 17, zoom: 1.9 },
@@ -274,7 +271,6 @@ export const CHAPTER_4_NEST: Comic = {
           backdrop: "heights-nest",
           width: 1,
           ms: 4000,
-          cues: [{ at: 600, cue: "greatSnore", volume: 0.35 }],
           camera: {
             from: OVER_ITS_SHOULDER,
             to: OVER_ITS_SHOULDER,

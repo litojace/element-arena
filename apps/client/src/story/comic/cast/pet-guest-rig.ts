@@ -50,7 +50,13 @@ import {
   type RigMaker,
   type RigPart,
 } from "./guest";
-import { STANDING, petStance, waveOnItsFeet } from "./pet-stance";
+import {
+  STANDING,
+  leanOnFeet,
+  petStance,
+  sitDown,
+  waveOnItsFeet,
+} from "./pet-stance";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -180,6 +186,7 @@ class PetGuest implements ComicRig {
       ms,
       asleep = false,
       aloft = 0,
+      lean = 0,
     }: Parameters<ComicRig["render"]>[0],
     x: number,
     y: number,
@@ -219,8 +226,11 @@ class PetGuest implements ComicRig {
     });
     if (trick === "cheer" && seconds >= PET_TRICK_SECONDS.cheer)
       waveOnItsFeet(this.anim.pose, this.species, p);
+    if (held === "sit" && !this.floats) sitDown(this.anim.pose, this.species);
     this.closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
     if (this.closed) this.anim.pose.eyes.sy = 1;
+    // (The art looks left: its nose goes down as the head turns back.)
+    if (order.nod) this.anim.pose.head.r -= (order.nod * Math.PI) / 180;
     if (this.floats)
       FEET_IN_TURN.forEach((foot, i) => {
         const turn = now / PADDLE.ms + i / FEET_IN_TURN.length;
@@ -236,7 +246,7 @@ class PetGuest implements ComicRig {
         ? petStance(this.species, trick, seconds, p)
         : STANDING;
     const tilt = tiltOf(order);
-    this.place(pose, tilt);
+    this.place(pose, tilt, (lean * Math.PI) / 180);
     this.shadeFeet(order.onFloor ? aloft : Infinity);
     this.lift = pose.lift;
     const adrift = this.floats
@@ -253,6 +263,7 @@ class PetGuest implements ComicRig {
   private place(
     pose: { lift: number; tilt: number; sx: number; sy: number },
     tilt: number,
+    lean: number,
   ) {
     // Lit from over it whichever way up it is.
     const rimX = RIM.x * Math.cos(tilt) + RIM.y * Math.sin(tilt),
@@ -274,21 +285,23 @@ class PetGuest implements ComicRig {
       for (const image of images.values()) image.setVisible(false);
     this.base = base;
     // (Over its feet's shades; the rim's copies lie under every part.)
+    const parts = this.painted[this.anim.view];
+    // (The art is mirrored as it faces right; `lean` is the reader's.)
+    const leans = leanOnFeet(parts, lean * Math.sign(this.anim.face));
     let index = this.shades.length;
     for (const image of this.rims.values()) this.root.moveTo(image, index++);
-    for (const part of partsInOrder(
-      this.painted[this.anim.view],
-      this.anim,
-      this.order,
-    )) {
+    for (const part of partsInOrder(parts, this.anim, this.order)) {
       const bone = part.loose ? undefined : mats[part.layer];
       const unit = part.w / part.image.width;
+      const under = leans ? mul(base, leans(part.layer)) : base;
       const d = decompose(
-        mul(bone ? mul(base, bone) : base, partMatrix(part, unit)),
+        mul(bone ? mul(under, bone) : under, partMatrix(part, unit)),
       );
       const image = this.shown(part);
+      const { shown } = this.anim.pose[part.layer];
       image
         .setVisible(true)
+        .setAlpha(shown)
         .setPosition(d.x, d.y)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy);
@@ -296,6 +309,7 @@ class PetGuest implements ComicRig {
       this.rims
         .get(part)
         ?.setVisible(true)
+        .setAlpha(shown)
         .setPosition(d.x + rimX, d.y + rimY)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy);
@@ -381,8 +395,9 @@ async function withCarried(
 ): Promise<GuestParts> {
   if (!carries.length) return parts;
   const pictures = await loadPictures(carries.map((c) => c.picture));
-  const carried = (view: PetView): GuestPart[] =>
-    carries.flatMap(({ picture, on, at, turn }) => {
+  const carried = (view: PetView, inGrip: boolean): GuestPart[] =>
+    carries.flatMap(({ picture, on, at, turn, gripped = false }) => {
+      if (gripped !== inGrip) return [];
       const source = pictures.get(picture);
       const box = at[view];
       if (!source || !box) return [];
@@ -400,8 +415,9 @@ async function withCarried(
   const holding = new Set(carries.flatMap((c) => (c.held && c.on) ?? []));
   const ordered = (view: PetView): GuestPart[] => [
     ...parts[view].filter((p) => !holding.has(p.layer)),
+    ...carried(view, true),
     ...parts[view].filter((p) => holding.has(p.layer)),
-    ...carried(view),
+    ...carried(view, false),
   ];
   return Object.fromEntries(
     PET_VIEWS.map((view) => [view, ordered(view)]),

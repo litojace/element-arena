@@ -129,6 +129,7 @@ export interface ShoulderSeat {
   turn: number;
 }
 export type Layers = Partial<Record<CreaturePart, string>>;
+export type RestingHold = "grips" | "on-top";
 export interface Redesign {
   palette: Palette;
   draw: (ctx: RedesignContext) => { layers: Layers; defs: string };
@@ -214,11 +215,14 @@ export interface Redesign {
   /** Both its ears stand behind the head: side on, the near one may cross a hat. */
   earsBehind?: true;
   /**
-   * From the front it hugs what it holds before its body, on the body's own
-   * layer: a costume goes under that (over-clothes.ts). Tidefin's sword belt is
-   * marked as held on that layer too, and stays under the coat.
+   * It hugs what it holds before its body, drawn on the body's own layer from
+   * the front: that goes to a paw, over what is worn (hugged.ts). Tidefin's
+   * sword belt is marked as held on that layer too, and stays under the coat.
+   * How a resting paw has a costume's thing as its arm starts to rise
+   * (animation/hugged-pose.ts): "grips" it from in front, or, where a wide
+   * sleeve would hide it, has it "on-top".
    */
-  hugsHeld?: true;
+  hugsHeld?: RestingHold;
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
   /**
@@ -291,6 +295,7 @@ export function raisedArmsOf(
 /**
  * The raised drawings its own look needs in one view: the left arm is the
  * right one mirrored, and in profile only the near arm, the right, is raised.
+ * (One that hugs something has the left arm's too, holding it: hugged.ts.)
  */
 export function raisedDrawingsOf(id: CharacterId, dir: Facing) {
   const arms = raisedArmsOf(id, dir);

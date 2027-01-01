@@ -16,8 +16,6 @@ function listen({ canHold = () => true } = {}) {
   let song = true;
   const audio = {
     unlock() {},
-    cueSong: () => false,
-    endSong() {},
     holdMusic: (on: boolean) => void (song = !on),
     sfx(call: { pitch?: number } | null, sound?: string) {
       const semitones = 12 * Math.log2(call?.pitch ?? 1);

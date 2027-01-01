@@ -216,10 +216,7 @@ const eightJets: ComicPanel = {
   // Panel 21 · establishing · eye level: across the whole crowd.
   ...SCENE,
   ms: 7000,
-  cues: [
-    { at: 0, cue: "fountain" },
-    { at: 300, cue: "eighthNote", volume: 0.3 },
-  ],
+  cues: [{ at: 300, cue: "eighthNote", volume: 0.3 }],
   // (It rests with whole faces at both edges: on the smallest phone and on a
   // desktop, Pyranda and Tidelotl are the last ones in.)
   camera: {
@@ -235,7 +232,6 @@ const onTheBenchTheySay: ComicPanel = {
   // … and it rests on the bench.
   ...BY_THE_BENCH,
   ms: 6000,
-  cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
     from: { x: -50.8, y: -42, zoom: 2.02 },
     to: { x: -51, y: -43, zoom: 2.06 },
@@ -269,7 +265,6 @@ const mosslothSays = (
 ): ComicPanel => ({
   ...BY_THE_BENCH,
   ms: 3800,
-  cues: [{ at: 0, cue: "fountain", volume: 0.5 }],
   camera: {
     from: { x, y, zoom },
     to: { x: x - 1, y: y - 1, zoom: zoom + 0.08 },
@@ -286,7 +281,6 @@ const howBig: ComicPanel = {
     ({ who }) => !["lumiwick", "shadopus", "pyranda", "cindrake"].includes(who),
   ),
   ms: 3600,
-  cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
     from: { x: -13, y: -7.4, zoom: 1.26 },
     to: { x: -13.5, y: -7.8, zoom: 1.28 },

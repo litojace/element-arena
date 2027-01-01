@@ -11,9 +11,10 @@ const OUT = join(
   fileURLToPath(new URL(".", import.meta.url)),
   "../../../apps/client/src/fire/sheet",
 );
-/** Texels a world px: the fire's, a column's, and its plain dark shapes'. */
+/** Texels a world px: the fire's, fire's wound round a funnel, which is seen
+ * wider than it is painted, and its plain dark shapes'. */
 const FINE = 1.3,
-  THICK = 1,
+  WOUND = 1.5,
   COARSE = 0.6,
   /** One as large as a breath, never seen closer than it is painted. */
   LARGE: Record<string, number> = { breath: 0.85 };
@@ -28,7 +29,7 @@ await Promise.all(
         const density = s.name.endsWith("-ink")
             ? COARSE
             : s.endless
-              ? THICK
+              ? WOUND
               : (LARGE[s.name] ?? FINE),
           frames = await sculptor.frames(s, { density, samples: 3 });
         frames.forEach((png, i) =>

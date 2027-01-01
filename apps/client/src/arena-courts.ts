@@ -1,7 +1,28 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
-import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
+import { ARENAS, RULES, type CourtLayout, type Rect } from "@arena/shared";
 import { COURT_ART } from "./courts";
+import { modeledPictures } from "./courts/modeled-pictures";
 import type { Prepare } from "./courts/types";
+import {
+  BLOCK_PAD,
+  SURROUND_RECT,
+  SURROUND_DENSITY,
+  COURT_APRON,
+  COURT_BEYOND,
+  COURT_SURROUND,
+  STANDS,
+  surroundPieces,
+  SHARP_SIDED,
+} from "./court-frame";
+export {
+  BLOCK_PAD,
+  SURROUND_RECT,
+  SURROUND_DENSITY,
+  COURT_APRON,
+  COURT_BEYOND,
+  COURT_SURROUND,
+  STANDS,
+};
 
 /**
  * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
@@ -17,7 +38,6 @@ import type { Prepare } from "./courts/types";
  *    (light from the upper left).
  */
 type Ctx = CanvasRenderingContext2D;
-type Rect = { x: number; y: number; w: number; h: number };
 const W = RULES.width,
   H = RULES.height;
 /** How tall the stone blocks stand (px). */
@@ -392,8 +412,6 @@ export function* prepareCourtFloor(id: CourtId, layout: CourtLayout): Prepare {
   return (c) => art.floor(c, layout);
 }
 
-/** How much room a block's picture has around its footprint (for chips and the gem's glow). */
-export const BLOCK_PAD = 14;
 /** A block's picture size (world px) and where its top-left sits. */
 export function courtBlockFrame(foot: Rect) {
   return {
@@ -424,8 +442,6 @@ export function paintCourtBlock(
 
 // ─────────────────────────── Stands ───────────────────────────
 
-/** How much of the world above the court (y < 0) the match view shows on a court. */
-export const STANDS = 96;
 /**
  * What lies beyond each court's back edge, painted into a W×STANDS picture
  * whose bottom row meets the court's top row (world y = 0). Nobody can walk
@@ -435,57 +451,15 @@ export function paintCourtStands(c: Ctx, id: CourtId) {
   COURT_ART[id].stands(c);
 }
 
-/**
- * How much more of the world above the stands a phone may show: the PvP
- * badge (and the note under it) covers the top of the arena, so the camera
- * scrolls up past the stands by the badge's height. The worst measured
- * (568×320 with "Ring closing" under the badge) reached 169 units above the
- * stands; the camera never goes past this (follow-camera's coveredLimit).
- */
-export const COURT_BEYOND = 192;
-/**
- * How far each court's plain painted surround reaches past its left and
- * right walls and below its apron (world px): further than a phone's follow
- * camera can look with the controls' apron and RAID_OVERSCROLL
- * (follow-camera.ts), even with the skill buttons a third of the screen.
- */
-/** Non-playable foreground revealed only as the mobile camera reaches the edge. */
-export const COURT_APRON = 96;
-export const COURT_SURROUND = 800;
-/** The surround's picture: world px per canvas px is 1 / SURROUND_DENSITY. */
-export const SURROUND_DENSITY = 0.5;
-/** The surround's world rect (its picture's top-left and size). */
-export const SURROUND_RECT = {
-  x: -COURT_SURROUND,
-  y: -(STANDS + COURT_BEYOND),
-  w: 1600 + 2 * COURT_SURROUND,
-  h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
-};
-/**
- * The parts of SURROUND_RECT drawn (world px): left and right of the court
- * the whole height, and below its apron. Not under the world beyond the
- * stands, the stands, the floor or the apron, which cover it: there it would
- * fill a phone's whole screen once more every frame
- * (tests/unit/court-surround.test.ts).
- */
-export const SURROUND_STRIPS = [
-  {
-    x: SURROUND_RECT.x,
-    y: SURROUND_RECT.y,
-    w: COURT_SURROUND,
-    h: SURROUND_RECT.h,
-  },
-  { x: 1600, y: SURROUND_RECT.y, w: COURT_SURROUND, h: SURROUND_RECT.h },
-  {
-    x: 0,
-    y: 900 + COURT_APRON,
-    w: 1600,
-    h: SURROUND_RECT.y + SURROUND_RECT.h - (900 + COURT_APRON),
-  },
-] as const;
+/** Where this court's surround lies, in world px. */
+export const surroundRect = (id: CourtId): Rect =>
+  COURT_ART[id].surroundRect ?? SURROUND_RECT;
+/** The parts of its picture the battle shows, and where. */
+export const courtSurroundPieces = (id: CourtId) =>
+  surroundPieces(surroundRect(id), SHARP_SIDED.has(id));
 /**
  * Everything past a court's left and right walls and below its apron, in
- * world px from SURROUND_RECT's corner: the court's own ground, plain and
+ * world px from surroundRect's corner: the court's own ground, plain and
  * darker away from the court, so a phone camera that looks past the walls
  * (follow-camera.ts) never shows the empty background. The stands, the
  * apron and the world beyond the stands are drawn over it.
@@ -534,6 +508,27 @@ export const paintKit = {
   rand: R,
 };
 export type Light = [number, number, number, number, string];
+
+/**
+ * Whether what a court is painted from is here: a modeled court's pictures
+ * (courts/modeled-court.ts), asked for if not. Any other court paints from
+ * code alone. `owner` keeps them until it drops them (art/picture-shelf.ts).
+ */
+export const courtPicturesReady = (id: CourtId, owner: string) =>
+  modeledPictures.ready(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
+/** The same, for a painter that can wait. */
+export const whenCourtPicturesReady = (id: CourtId, owner: string) =>
+  modeledPictures.whenReady(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
+/** `owner` has painted the court: it needs the pictures no more. */
+export const dropCourtPictures = (id: CourtId, owner: string) =>
+  modeledPictures.drop(COURT_ART[id].pictures ?? [], `${owner} "${id}"`);
+
+/** Both, for the battle's ground (GroundTextures.ready). */
+export const paintedFrom = (id: CourtId | undefined, owner: string) =>
+  id && {
+    here: () => courtPicturesReady(id, owner),
+    drop: () => dropCourtPictures(id, owner),
+  };
 
 export function paintCourtApron(c: Ctx, id: CourtId) {
   COURT_ART[id].apron(c);

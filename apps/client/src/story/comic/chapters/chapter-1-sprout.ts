@@ -6,7 +6,7 @@
  */
 import type { Comic } from "../comic-types";
 
-/** The Echoes in its holes (scenery/paint/holes.ts), in the picture's own
+/** The Echoes in its holes (scripts/comic-blender/columns/holes.py), in the picture's own
  *  percent: who, x, bottom, height. */
 const DUG_UP = [
   ["wombolder", 43.5, 18.6, 17],
@@ -32,10 +32,7 @@ export const CHAPTER_1_SPROUT: Comic = {
           backdrop: "columns-dug",
           width: 1,
           ms: 4800,
-          cues: [
-            { at: 300, cue: "burst", volume: 0.5 },
-            { at: 700, cue: "patter", volume: 0.7 },
-          ],
+          cues: [{ at: 300, cue: "burst" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -111,7 +108,6 @@ export const CHAPTER_1_SPROUT: Comic = {
           backdrop: "columns-dug",
           width: 1,
           ms: 3000,
-          cues: [{ at: 200, cue: "breeze" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },

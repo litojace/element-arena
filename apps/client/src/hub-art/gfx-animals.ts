@@ -9,8 +9,8 @@ import { makeKoi } from "./animals/koi";
 import { makePigeon } from "./animals/pigeon";
 import { makeSparrow } from "./animals/sparrow";
 
-/** What an animal's baked parts are kept under in GFX's cache. The Plaza's
- *  painter leaves these as drawn (plaza/paint/build.ts STAYS_DRAWN). */
+/** What an animal's baked parts are kept under in GFX's cache. None
+ *  of them is one of the Plaza's pictures (plaza/painted/). */
 export const ANIMAL_KEY = "animal:";
 
 /**

@@ -124,10 +124,6 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 50, bottom: 4, height: 48 },
             },
           ],
-          cues: [
-            { at: 300, cue: "lanternCreak", volume: 0.7 },
-            { at: 3500, cue: "copyGiggle", volume: 0.35 },
-          ],
           bubbles: [
             {
               who: "duskveil",
@@ -184,12 +180,12 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 29, bottom: 14, height: 42 },
             },
           ],
-          cues: [{ at: 300, cue: "snore", volume: 0.4 }],
+          cues: [{ at: 300, cue: "snore", semitones: 4 }],
           sounds: [
             {
               text: "zz",
-              x: 55,
-              bottom: 41,
+              x: 56.5,
+              bottom: 45,
               tilt: -8,
               size: "soft",
               at: 500,
@@ -266,7 +262,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               ...bramble,
               mood: "normal",
               moods: [{ at: 2300, mood: "hurt" }],
-              spot: { x: 35, bottom: 6, height: 43 },
+              spot: { x: 46, bottom: 6, height: 43 },
             },
             {
               who: "you",
@@ -285,22 +281,21 @@ export const CHAPTER_3_GARDENER: Comic = {
               spot: { x: 87, bottom: 6, height: 45 },
             },
           ],
-          cues: [{ at: 2600, cue: "copyGiggle", volume: 0.6 }],
           bubbles: [
             {
               who: "bramble",
               line: "story.ch3.gardener.forgets",
               // (Clear of you, in Japanese too.)
-              left: 16,
-              right: 58,
+              left: 18,
+              right: 56,
               top: 1,
               at: 500,
             },
             {
               who: "bramble",
               line: "story.ch3.gardener.favorite",
-              left: 38,
-              right: 20,
+              left: 40,
+              right: 18,
               top: 5,
               at: 2000,
             },

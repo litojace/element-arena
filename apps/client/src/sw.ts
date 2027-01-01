@@ -68,6 +68,24 @@ const OPTIONAL = [
     type: "image/",
     max: 160,
   },
+  // The courts modeled in Blender (courts/painted/, seven a court at most;
+  // vite.config.ts puts "court-" before their names): their own too, so that
+  // a match starts at once on a court seen or fetched before.
+  {
+    cache: "arena-courts-v1",
+    test: /^\/assets\/court-[^/]+\.webp$/,
+    type: "image/",
+    max: 200,
+  },
+  // The front door's crew (welcome-deck/painted/crew/, ten): every start shows
+  // them, so the raid art must not push them out. Room for a repainted set
+  // beside the last one.
+  {
+    cache: "arena-crew-v1",
+    test: /^\/assets\/crew-[^/]+\.webp$/,
+    type: "image/",
+    max: 20,
+  },
   {
     cache: "arena-art-v1",
     test: /^\/assets\/[^/]+\.webp$/,
@@ -120,7 +138,7 @@ self.addEventListener("activate", (event) => {
           names
             .filter(
               (name) =>
-                /^arena-(chunks|art|startup-art|dens|plaza|music)-/.test(
+                /^arena-(chunks|art|startup-art|dens|plaza|courts|crew|music)-/.test(
                   name,
                 ) && !current.has(name),
             )

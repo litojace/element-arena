@@ -16,6 +16,7 @@ import {
   drawPetParticles,
   type PetFx,
 } from "../../apps/client/src/pets/pet-fx";
+import { allAsVersion1Draws } from "./pet-cast";
 
 // Owner, 6 Dec: Sproutling stood over its shadow; pets read soft on a 3×
 // phone; a tapped pet turned round; skins' effects showed only in the Shop.
@@ -111,6 +112,7 @@ describe("a skin's particles on a canvas (pets/pet-fx.ts)", () => {
 // stripes crossed its face, blush, mouth and arms. Now one pair of wings
 // rises high on its back, and its stripes lie low on its belly.
 describe("Honeybee's wings and stripes", () => {
+  allAsVersion1Draws();
   const bee = PET_SKIN_BY_ID["pet-sproutling-honeybee"]!;
   for (const view of ["front", "side", "back"] as const)
     it(`its stripes stay under its blush and inside its arms (${view})`, () => {

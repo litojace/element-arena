@@ -58,7 +58,7 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-court",
         width: 1,
         ms: 4800,
-        cues: [{ at: 200, cue: "trickle", volume: 0.7 }],
+        cues: [{ at: 200, cue: "trickle" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.08 },
           to: { x: 0, y: -3, zoom: 1.14 },
@@ -140,7 +140,6 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-court",
         width: 1,
         ms: 4800,
-        cues: [{ at: 300, cue: "drip", volume: 0.5 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.14 },
           to: { x: 0, y: 0, zoom: 1.22 },
@@ -184,10 +183,7 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-rising",
         width: 1,
         ms: 7200,
-        cues: [
-          { at: 2600, cue: "lap", volume: 0.7 },
-          { at: 5000, cue: "lap" },
-        ],
+        cues: [{ at: 5000, cue: "lap" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 0, zoom: 1.02 },
@@ -263,10 +259,7 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-tide",
         width: 1,
         ms: 5600,
-        cues: [
-          { at: 200, cue: "lap", volume: 0.8 },
-          { at: 1000, cue: "wobble", volume: 0.6 },
-        ],
+        cues: [{ at: 1000, cue: "wobble" }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
           to: { x: 0, y: 1, zoom: 1.06 },
@@ -339,7 +332,6 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-tide",
         width: 1,
         ms: 3400,
-        cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
           from: { x: 0, y: 1, zoom: 1.06 },
           to: { x: -2, y: 1, zoom: 1.08 },
@@ -400,7 +392,6 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-tide",
         width: 1,
         ms: 4200,
-        cues: [{ at: 100, cue: "lap", volume: 0.8 }],
         camera: {
           // Low enough for all of its face: its castle is over it.
           from: { x: 0, y: -9, zoom: 1.5 },
@@ -414,7 +405,7 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "right",
             mood: "listening",
             // (Beside the reeds, not in them, on a long phone too.)
-            spot: { x: 24, bottom: ROW.island, height: 46 },
+            spot: { x: 28.5, bottom: ROW.island, height: 46 },
           },
           {
             who: "tidelotl",
@@ -457,12 +448,7 @@ export const TIDE_BACK: ComicPage[] = [
         backdrop: "shallows-island-tide",
         width: 1,
         ms: 4600,
-        cues: [
-          { at: 500, cue: "iceCrack", volume: 0.6 },
-          { at: 1700, cue: "slide" },
-          { at: 2350, cue: "splash" },
-          { at: 2600, cue: "cheer" },
-        ],
+        cues: [{ at: 2350, cue: "splash" }],
         camera: {
           from: { x: 0, y: -3, zoom: 1.14 },
           to: { x: 0, y: 0, zoom: 1.02 },

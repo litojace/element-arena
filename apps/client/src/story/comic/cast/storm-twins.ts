@@ -8,7 +8,7 @@
  * worked out from theirs.
  */
 import type { FaceSpot, Guest } from "./guest";
-import type { Room } from "../still-sheet";
+import type { Room } from "../figure-room";
 
 /** Their cloth and rod reach past a champion's cell, more so tilted. */
 const TWIN_ROOM: Room = { left: 130, right: 130, top: 165, bottom: 85 };

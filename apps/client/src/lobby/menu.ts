@@ -35,6 +35,7 @@ import {
   watching,
 } from "../app/app-state";
 import { matchMusic } from "../battle-music";
+import { courtsAhead } from "../courts/court-ahead";
 import { songOf } from "../music/song-turns";
 import { syncBattleLoop } from "../battle/battle-renderer";
 import { setPracticeEx, setSoloBriefing } from "../battle/battle-state";
@@ -46,7 +47,8 @@ import {
   rememberHomeFighter,
   startRoomSection,
 } from "../home-screen";
-import { t } from "../i18n";
+import { openGoldenInfo } from "./golden-info";
+import { locale, t } from "../i18n";
 import { clearInvite, pendingInvite } from "../invite";
 import {
   ACTION_FEATURE,
@@ -227,6 +229,7 @@ export function lobbyAction(action: LobbyAction) {
   if (action === "fighters") openRosterScreen();
   else if (action === "more-play") homeNavigation.open("play");
   else if (action === "guide") guide.open();
+  else if (action === "golden") showGoldenInfo();
   else if (action === "story") openStoryFromLobby(myStoryNow()?.stage?.id);
   else if (action === "wardrobe") void accountsUI().showWardrobe();
   else if (action === "shop") void accountsUI().showShop();
@@ -241,6 +244,16 @@ export function lobbyAction(action: LobbyAction) {
   else if (action === "party") showPartySheet();
   else if (action === "party-room") void followPartyRoom(undefined, true);
   else void accountsUI().showFriends();
+}
+/** Golden Hour's window (a tap on its tag by the coins). */
+function showGoldenInfo() {
+  openGoldenInfo({
+    level: levelNow(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    locale: locale(),
+    play: () => playModes(chosenLobbyMode() ?? "quick"),
+    cup: () => void accountsUI().showLeaderboard("cup"),
+  });
 }
 /** The story's map over the Lobby, on the trail of `from` (a stage's id). */
 export function openStoryFromLobby(from?: string) {
@@ -655,7 +668,11 @@ export function renderMenu(revealSelection = false) {
   const isRoom = !!p;
   const watchingRoom = !isRoom && !!watching && state?.code === watching;
   // A room's match music downloads while it fills, not in the fight.
-  if (state && (isRoom || watchingRoom)) audio.prepare(matchMusic(state));
+  if (state && (isRoom || watchingRoom)) {
+    audio.prepare(matchMusic(state));
+    // And the pictures of the ground it is fought on.
+    void courtsAhead(state);
+  }
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the

@@ -19,6 +19,7 @@
 import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
 import { petFaceBox, petShadowShape, type PetView } from "./pet-art";
 import { dark, light } from "./pet-colour";
+import { petDesign } from "../pet-redesign/registry";
 import { ringOrbit, ringPoint } from "./mythic/nebula-rings";
 import { SHELL_CROWN } from "./pet-bodies";
 import { curtainLight } from "./mythic-curtain";
@@ -661,16 +662,19 @@ export function mythicSprites(
     }
     case "moonlight": {
       // Light runs round its moon's lit rim, top to bottom, then rests. The
-      // rim is the crescent's outer circle (mythic/void-mane.ts: radius 8,
-      // its centre 2 right of the pivot).
+      // rim is the crescent's outer circle (radius 8, its centre 2 to the
+      // pivot's right; a 2.0 crescent, seen from behind, is the other way
+      // round: looks/quillpup/void-howler.ts).
       if (headHidden) break;
       const q = frac(t * 0.3) * 1.6;
       if (q > 1) break;
       const ang = -Math.PI / 2 - Math.PI * q;
+      const fromBehind = o.view === "back" || o.view === "back3q";
+      const out = fromBehind && petDesign(skin.species) ? -1 : 1;
       put(
         "glint",
         "top",
-        px + 2 + 8 * Math.cos(ang),
+        px + out * (2 + 8 * Math.cos(ang)),
         py + 8 * Math.sin(ang),
         2.6 * hump(q),
         0,

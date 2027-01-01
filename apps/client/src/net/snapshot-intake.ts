@@ -49,6 +49,7 @@ import type {
   LocalTimeline,
   ShotTimeline,
 } from "../networking/timeline-lead";
+import { courtsAhead } from "../courts/court-ahead";
 import { kit, phaser } from "../phaser-runtime";
 import { localizeStoryNames } from "../story/story-names";
 import {
@@ -199,6 +200,9 @@ export function followRoomSnapshots(
       receivedAt,
       state.phase === "playing" && !document.hidden,
     );
+    // The match begins: the line is its own.
+    if (previous?.phase === "lobby" && state.phase !== "lobby")
+      void courtsAhead(state);
     const me = state.players.find((p) => p.id === myId);
     if (!me) {
       timeline.snapshot(0, receivedAt, state.time);

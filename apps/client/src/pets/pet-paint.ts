@@ -10,6 +10,7 @@ import {
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
 import { finishDrawing } from "./finish-drawing";
+import { latestKept } from "./latest-kept";
 import {
   PET_VIEWS,
   petLayers,
@@ -54,7 +55,16 @@ export function petPaintRes(pxPerUnit: number): PetPaintRes {
   );
 }
 
+/**
+ * The finest paint kept for every pet that asked for it: a match's, the
+ * Plaza's and the story's. Finer ones (the Shop's stage, a sharp Lobby) are
+ * kept for the last few pets only: 7 MB a pet, 13 the heaviest.
+ */
+const KEPT_FOR_ALL: PetPaintRes = 3.2;
+const FINE_PETS_KEPT = 4;
+
 const painting = new Map<string, Promise<HTMLCanvasElement | undefined>>();
+const useFineStill = latestKept(FINE_PETS_KEPT, (key) => painting.delete(key));
 /**
  * Paint a skin's art in a view once (a failed paint may try again later),
  * `res` px a unit.
@@ -67,6 +77,7 @@ export function paintPet(
   const key = `${skin.id}:${view}@${res}`;
   // With its room round it (PET_STILL_BOX).
   const size = Math.round(PET_STILL_BOX.size * res);
+  if (res > KEPT_FOR_ALL) useFineStill(skin.id, key);
   let job = painting.get(key);
   if (!job) {
     job = (async () => {
@@ -101,7 +112,7 @@ export function paintPet(
     painting.set(key, job);
     // A failed paint may try again later.
     void job.then((c) => {
-      if (!c) painting.delete(key);
+      if (!c && painting.get(key) === job) painting.delete(key);
     });
   }
   return job;
@@ -148,6 +159,7 @@ const COLS = 6;
 /** A cell's side with its room (art units). */
 const CELL = PET_STILL_BOX.size;
 const parting = new Map<string, Promise<PetPart[] | undefined>>();
+const useFineParts = latestKept(FINE_PETS_KEPT, (key) => parting.delete(key));
 /** One view's parts, painted once (a failed paint may try again later). */
 function viewParts(
   skin: PetSkin,
@@ -157,12 +169,13 @@ function viewParts(
   rest: () => Promise<void>,
 ) {
   const key = `${skin.id}:${view}@${res}${live ? ":live" : ""}`;
+  if (res > KEPT_FOR_ALL) useFineParts(skin.id, key);
   let job = parting.get(key);
   if (!job) {
     job = paintView(skin, view, res, live, rest);
     parting.set(key, job);
     void job.then((parts) => {
-      if (!parts) parting.delete(key);
+      if (!parts && parting.get(key) === job) parting.delete(key);
     });
   }
   return job;
@@ -220,7 +233,7 @@ async function paintView(
     skin,
     `rig-${skin.id}-${view}${live ? "-live" : ""}`,
     view,
-    { live },
+    { live, moves: true },
   );
   const cell = Math.round(CELL * res);
   const cols = Math.min(COLS, layers.length),

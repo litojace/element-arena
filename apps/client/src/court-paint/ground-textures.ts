@@ -55,6 +55,14 @@ export function groundBudget(frameMs: number) {
  */
 export const GROUND_STALL_MS = 4000;
 
+/** What a ground is painted from (a modeled court's pictures). */
+export interface PaintedFrom {
+  /** Is it all here? Asked for if not; it comes, or gives up by itself. */
+  here(): boolean;
+  /** The ground is painted: nothing needs it any more. */
+  drop(): void;
+}
+
 export class GroundTextures {
   /** Asked for and not yet a texture, in the order asked. */
   private queue: PaintJob[] = [];
@@ -88,20 +96,32 @@ export class GroundTextures {
    * Are all these pictures textures yet? Those that aren't are asked for
    * (once) and stay in `pending` until they are. One that failed to paint
    * counts as done (its error is logged): the court shows without it rather
-   * than never.
+   * than never. What they are painted `from` comes first, and the ground
+   * isn't stalled meanwhile (it gives up by itself, art/picture-download.ts).
    */
-  ready(jobs: readonly PaintJob[]) {
+  ready(jobs: readonly PaintJob[], from?: PaintedFrom) {
     const waited = this.pending.size > 0;
     this.pending.clear();
-    for (const job of jobs) {
+    const lacking = jobs.filter((job) => {
       const key = paintJobKey(job);
-      if (this.textures.exists(key) || this.failed.has(key)) continue;
-      this.pending.add(key);
-      this.ask(job);
+      return !this.textures.exists(key) && !this.failed.has(key);
+    });
+    for (const job of lacking) this.pending.add(paintJobKey(job));
+    if (!lacking.length) {
+      from?.drop();
+      return true;
     }
+    const comes = !!from && !from.here();
+    if (!comes) for (const job of lacking) this.ask(job);
     // A new wait starts now (stalled), even for pictures asked for earlier.
-    if (!waited && this.pending.size > 0) this.movedAt = this.clock();
-    return this.pending.size === 0;
+    if (!waited || comes) this.waits();
+    return false;
+  }
+
+  /** What the ground is made from is still coming, and gives up by itself:
+   * the loading screen goes on waiting (stalled). */
+  waits() {
+    this.movedAt = this.clock();
   }
 
   /** Paint this picture in a coming frame (the Spire's next floor), waiting for nothing. */

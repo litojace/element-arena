@@ -95,8 +95,12 @@ export interface ItemPreview {
     label: string;
     icon: MenuIcon;
     disabled?: boolean;
+    /** The screen's main action (PLAY): gold, not a green yes. */
+    main?: boolean;
     run(): unknown;
   };
+  /** A quiet way elsewhere, before the action (the Cup's table). */
+  second?: { label: string; icon: MenuIcon; run(): unknown };
   /** The accent the screen uses (a boss's colour, the season's). */
   accent?: string;
   /**
@@ -215,9 +219,15 @@ export function itemPreviewMarkup(p: ItemPreview) {
   const state = p.state
     ? `<span class="ip-state is-${p.state.key}">${menuIcon(STATE_ICON[p.state.key])}<span>${esc(p.state.text)}</span></span>`
     : "";
+  const second = p.second
+    ? button(p.second.label, {
+        icon: p.second.icon,
+        attrs: { "data-ip-second": true },
+      })
+    : "";
   const action = p.action
-    ? `<div class="ip-actions">${button(p.action.label, {
-        kind: p.action.disabled ? "default" : "ok",
+    ? `<div class="ip-actions">${second}${button(p.action.label, {
+        kind: p.action.disabled ? "default" : p.action.main ? "primary" : "ok",
         icon: p.action.icon,
         disabled: p.action.disabled,
         attrs: { "data-ip-action": true },
@@ -263,10 +273,11 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
     // The window fades away for a moment: its buttons stop counting now,
     // so one opened straight after is the only one with a close.
     scrim
-      .querySelectorAll("[data-ip-close], [data-ip-action]")
+      .querySelectorAll("[data-ip-close], [data-ip-action], [data-ip-second]")
       .forEach((el) => {
         el.removeAttribute("data-ip-close");
         el.removeAttribute("data-ip-action");
+        el.removeAttribute("data-ip-second");
       });
     scrim.style.pointerEvents = "none";
     const modal = scrim.querySelector(".item-preview");
@@ -308,6 +319,7 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
     const stepper = t.closest<HTMLElement>("[data-ip-step]");
     if (t === scrim || t.closest("[data-ip-close]")) finish();
     else if (stepper) step(stepper.dataset.ipStep === "-1" ? -1 : 1);
+    else if (t.closest("[data-ip-second]")) data.second?.run();
     else if (t.closest("[data-ip-action]") && data.action && !busy) {
       const result = data.action.run();
       if (result instanceof Promise) {
@@ -328,9 +340,11 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
         ? `[data-ip-step="${stepFrom}"]`
         : on?.closest("[data-ip-action]")
           ? "[data-ip-action]"
-          : on?.closest("[data-ip-close]")
-            ? "[data-ip-close]"
-            : "";
+          : on?.closest("[data-ip-second]")
+            ? "[data-ip-second]"
+            : on?.closest("[data-ip-close]")
+              ? "[data-ip-close]"
+              : "";
       data = next;
       const fresh = document.createElement("div");
       fresh.innerHTML = itemPreviewMarkup(next);

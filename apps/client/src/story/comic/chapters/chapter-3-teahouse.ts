@@ -41,6 +41,13 @@ const duskveil: ComicActor = {
   facing: "right",
   spot: { x: 24, bottom: 7, height: 45 },
 };
+/** Whose idea the owl was, by the table's end. */
+const shadopus: ComicActor = {
+  who: "shadopus",
+  pose: "sit",
+  facing: "left",
+  spot: { x: 58, bottom: 20, height: 32 },
+};
 /** A regular by the window; the singing sends it over to the kettle. */
 const matcha: ComicActor = {
   who: "matcha",
@@ -128,10 +135,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               spot: { x: 10, bottom: 18, height: 37 },
             },
           ],
-          cues: [
-            { at: 500, cue: "copyGiggle", volume: 0.6 },
-            { at: 1700, cue: "copyGiggle", volume: 0.6, semitones: -3 },
-          ],
           bubbles: [
             {
               who: "shadopus",
@@ -183,10 +186,10 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               beats: [{ at: 4400, pose: "blink" }],
               spot: { x: 78, bottom: 7, height: 60 },
             },
-          ],
-          cues: [
-            { at: 200, cue: "flame", volume: 0.6 },
-            { at: 900, cue: "cup", volume: 0.5 },
+            {
+              ...shadopus,
+              spot: { x: 57, bottom: 14, height: 42 },
+            },
           ],
           bubbles: [
             {
@@ -234,10 +237,12 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               spot: { x: 4, bottom: -14, height: 44 },
             },
           ],
-          actors: [matcha, mystowl, { ...oldPlum, mood: "happy" }, duskveil],
-          cues: [
-            { at: 100, cue: "kettle", volume: 0.7 },
-            { at: 2100, cue: "cup", volume: 0.6 },
+          actors: [
+            matcha,
+            mystowl,
+            { ...oldPlum, mood: "happy" },
+            shadopus,
+            duskveil,
           ],
           bubbles: [
             {
@@ -279,6 +284,7 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             matchaHiding,
             { ...mystowl, facing: "right" },
             { ...oldPlum, mood: "hurt" },
+            shadopus,
             duskveil,
           ],
           sounds: [
@@ -294,7 +300,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           ],
           cues: [
             { at: 300, cue: "sour", volume: 0.8 },
-            { at: 700, cue: "cup", volume: 0.8 },
             { at: 2300, cue: "sour", volume: 0.5, semitones: 3 },
           ],
           bubbles: [
@@ -345,9 +350,9 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             matchaHiding,
             { ...mystowl, mood: "focus" },
             oldPlum,
+            shadopus,
             duskveil,
           ],
-          cues: [{ at: 200, cue: "cup", volume: 0.8 }],
           bubbles: [
             {
               who: "mystowl",
@@ -402,11 +407,8 @@ export const CHAPTER_3_HINT: Comic = {
               mood: "happy",
             },
             { ...oldPlum, mood: "happy" },
+            shadopus,
             duskveil,
-          ],
-          cues: [
-            { at: 500, cue: "cup", volume: 0.6 },
-            { at: 2600, cue: "flame", volume: 0.4 },
           ],
           bubbles: [
             {

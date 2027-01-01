@@ -91,6 +91,28 @@ export function pool(
     fx.glow(at.x, at.y, wide, tones.light, ADDED * left * second, true);
 }
 
+/** How strong a full strike of a boss lights the floor. */
+const BROAD = 0.52;
+/** A boss's strike on a floor that stays whole: one wide layer at every
+ * level, added, since its own colour laid on a floor of that colour is lost.
+ * It lies over the floor's lines, so it must make way for every warning. */
+export function broadPool(
+  { fx, tones, budget, by }: Lamp,
+  at: Pt,
+  r: number,
+  light: number,
+) {
+  if (light <= 0.01) return;
+  const { keep } = budget.room(fx.time, at, r, light, by);
+  fx.broadGlow(
+    at.x,
+    at.y,
+    r * (0.6 + 0.4 * keep),
+    tones.light,
+    BROAD * light * keep,
+  );
+}
+
 /** A pool shows to about half its size, so a lane's lie this share of it apart:
  * nearer than that they run together, one even band. */
 const LANE_STEP = 0.5;
@@ -129,14 +151,29 @@ export function rim(
   );
 }
 
+/** What draws light that lies on the floor at `y`, among the fighters: over who
+ * is behind it, under who is in front of it. */
+const amongFighters = (fx: Fx, y: number) => ({
+  layer: fx.stand(y),
+  lights: (draw: () => void) =>
+    fx.lightsStandingAt(y - WORLD_ART.fighterFeet, draw),
+});
+/** And light over everyone. */
+const overAll = (fx: Fx) => ({
+  layer: fx.solid,
+  lights: (draw: () => void) => draw(),
+});
+
 /** A glint, `k` 0 to 1 of its life: a four-pointed star of light.
- * `left` is how much of what it is caught on is still there. */
+ * `left` is how much of what it is caught on is still there; `lies`, on the
+ * floor among the fighters, or over them all. */
 export function glint(
   { fx, tones }: Lamp,
   at: Pt,
   size: number,
   k: number,
   left = 1,
+  lies = false,
 ) {
   const shown = fadeInOut(k, 0.35, 0.5) * 0.8 * left;
   if (shown <= 0.02) return;
@@ -151,7 +188,8 @@ export function glint(
           y: at.y + Math.sin(a) * d * share,
         };
       });
-  fx.glow(at.x, at.y, size * 1.5, tones.light, 0.45 * shown);
-  fx.solid.fillStyle(tones.tint, 0.7 * shown).fillPoints(star(1.25), true);
-  fx.solid.fillStyle(tones.core, shown).fillPoints(star(1), true);
+  const { layer, lights } = lies ? amongFighters(fx, at.y) : overAll(fx);
+  lights(() => fx.glow(at.x, at.y, size * 1.5, tones.light, 0.45 * shown));
+  layer.fillStyle(tones.tint, 0.7 * shown).fillPoints(star(1.25), true);
+  layer.fillStyle(tones.core, shown).fillPoints(star(1), true);
 }
