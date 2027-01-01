@@ -27,7 +27,14 @@ const url = await withPage({ width: 900, height: 600 }, async (page) => {
         import(/* @vite-ignore */ `/@fs${client}${path}`);
       const { ComicRigGame } = await load("story/comic/comic-rig-game.ts"),
         { poseKey } = await load("story/comic/comic-actors.ts"),
+        { moodAt, toldFaces } = await load("story/comic/comic-timing.ts"),
         { ORDER_UNDER_ARM } = await load("story/comic/chapters/chapter-2.ts");
+      // With the gesture's own face, as the comic's timing gives it.
+      const asActed = (acts: object[]) => ({
+        acts,
+        mood: moodAt({ acts }, 1),
+        faces: toldFaces({ acts }),
+      });
       const rows = who.map((name: string) =>
         does.map((gesture: string) => {
           const [id, skin] = name.split(":");
@@ -40,7 +47,7 @@ const url = await withPage({ width: 900, height: 600 }, async (page) => {
             facing,
             shell: false,
             ...(has ? { has: ORDER_UNDER_ARM } : {}),
-            ...(act === "rest" ? {} : { acts: [{ does: act, paw }] }),
+            ...(act === "rest" ? {} : asActed([{ does: act, paw }])),
           };
         }),
       );
