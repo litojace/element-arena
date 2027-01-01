@@ -41,6 +41,17 @@ so a few points there are noise; the duel and the free-for-all repeat.
 No easing after losses was added: three rows mended it. A Keeper's own phase
 already eases after lost goes (`keepers/phase-goes.ts`).
 
+## Two Keepers after their safe places grew
+
+#2218 counts the feet in chapter 3's lantern light and chapter 6's landing
+ring. 216 games a cell, the same four sets of seeds as above, 2.0 just before it
+(bde6305db) against just after (bc9ff37b2). Neither stage moved.
+
+| Stage             | Normal before | Normal after | Human-like before | Human-like after |
+| ----------------- | ------------- | ------------ | ----------------- | ---------------- |
+| `c3-t8`, Inkpurr  | 100%          | 99.5%        | 100%              | 100%             |
+| `c6-t8`, Lumiwick | 81%           | 81%          | 87%               | 91%              |
+
 ## Every stage
 
 48 games a row on 1 Jan 2027, at `claude/game-2-0` 056192755, **before** the
