@@ -20,7 +20,7 @@ sides = lambda unit, wide: 1 - np.exp(-(((unit - MIDDLE) / wide) ** 2))
 
 def dry(n):
     """Mostly brown and gold, a few still green."""
-    c, d = (("#a88b4c", "#80683a"), ("#bb9c58", "#8d7340"), ("#94783f", "#6d5733"), ("#b08050", "#855c3a"), ("#a99355", "#7f7040"), ("#7f9a5a", "#5f7a48"))[n]
+    c, d = (("#a88b4c", "#80683a"), ("#bb9c58", "#8d7340"), ("#94783f", "#6d5733"), ("#b38a58", "#876542"), ("#a99355", "#7f7040"), ("#8a9a5c", "#68794a"))[n]
     return hue(c, second=d, mottle=0.24, grain=16, bump=0.3, rough=0.75, worn=0.2, vary=0.05)
 
 
@@ -49,7 +49,7 @@ def bank(top, near, far, seed):
     units = np.arange(-160, 3761, 12, F)
     v = np.linspace(0, 1, 50, dtype=F)[:, None]
     lump = fbm((50, len(units)), (9, 70), seed, 5) - 0.5
-    row = (top(units)[None] + 26) * (1 - v) + 1060 * v
+    row = (top(units)[None] + 26 + (fbm((3, len(units)), (2, 60), seed + 1, 4)[1] - 0.5) * 70) * (1 - v) + 1060 * v
     d = far + (near - far) * v + lump * 0.35
     x, z = (units - 1800)[None] / PANEL.focal * d, PANEL.eye - (row - PANEL.horizon) * d / PANEL.focal
     n = len(units)
@@ -77,5 +77,5 @@ def heaped(top, deep, near, far, many, long, seed):
 
 def light():
     """From in front, a little above: the middle is lit, the dark closes in."""
-    lamps.light((0.0, 3.4, 1.9), 150, "#ffd9a4", 0.35)
-    DARK.light(0.24)
+    lamps.light((0.0, 3.4, 1.9), 330, "#ffe8c8", 0.35)
+    DARK.light(0.30)

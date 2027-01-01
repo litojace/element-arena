@@ -21,7 +21,7 @@ def stand():
     # two thinner ones hold it up where it leaves the wall
     for unit, row, low, seed in ((626, 404, 645, 541), (842, 490, 664, 542)):
         d = PANEL.away_at(low)
-        wood([(unit + 14, row, d), (unit - 8, (row + low) / 2, d), (unit, low, d)], (0.050, 0.058), seed, planted=True, strands=1)
-    wood([(352, 296, 13.4), (436, 342, 12.3), (565, 384, 11.6), (745, 424, 10.9), (853, 494, 10.3), (790, 566, 9.8), (682, 628, 9.3), on_floor(706, 700, 0.10), on_floor(884, 742, 0.10), on_floor(1080, 774, 0.05), on_floor(1246, 786, -0.03)], (0.215, 0.030), 501, strands=4)
+        wood([(unit + 14, row, d), (unit - 8, (row + low) / 2, d), (unit, low, d)], (0.050, 0.058), seed, planted=True)
+    wood([(352, 296, 13.4), (436, 342, 12.3), (565, 384, 11.6), (745, 424, 10.9), (853, 494, 10.3), (790, 566, 9.8), (682, 628, 9.3), on_floor(706, 700, 0.10), on_floor(884, 742, 0.10), on_floor(1080, 774, 0.05), on_floor(1246, 786, -0.03)], (0.215, 0.030), 501)
     wood([on_floor(850, 728, 0.10), on_floor(962, 772, 0.07), on_floor(1062, 812, 0.03), on_floor(1190, 836, -0.03)], (0.105, 0.018), 502)
     wood([on_floor(770, 706, 0.10), on_floor(936, 716, 0.06), on_floor(1066, 718, 0.03), on_floor(1160, 730, -0.03)], (0.085, 0.014), 503, tone=1)

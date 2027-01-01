@@ -1,7 +1,7 @@
-"""The same with them"""
+"""The same with them: what they darken is roots-shade."""
 from . import place
 
 
 def build(camera, look_only=False):
-    place.build( what they darken is roots-shade.:throws=True)
+    place.build(throws=True)
     return camera

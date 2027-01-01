@@ -26,8 +26,8 @@ def block(n=0):
     return hue((P.SLATE, P.SLATE_LIT, P.SLATE_DARK)[n % 3], second=(P.SLATE_DARK, P.SLATE, P.JOINT)[n % 3], moss=P.MOSS, mossy=0.35, mottle=0.18, grain=14, bump=0.55, worn=0.42, vary=0)
 
 
-def stone_arch(name, half, spring, pier=0.40, deep=0.46, course=0.30, missing=(), broken=None, seed=1):
-    """A free arch of dressed blocks. `missing` voussoirs have fallen out;
+def stone_arch(name, half, spring, pier=0.40, deep=0.46, course=0.30, missing=(), broken=None, seed=1, made=block):
+    """A free arch of dressed blocks, `made` of slate unless told otherwise. `missing` voussoirs have fallen out;
     from `broken` (a height) up, the right pier is gone."""
     s = Shape(name, seed)
     r = s.rnd
@@ -39,9 +39,9 @@ def stone_arch(name, half, spring, pier=0.40, deep=0.46, course=0.30, missing=()
                 continue
             wide = pier + (0.07 if i % 2 else 0)
             x = side * (half + wide / 2)
-            s.use(block(r.randrange(3))).box((x + r.uniform(-0.012, 0.012), r.uniform(-0.02, 0.02), (i + 0.5) * h), (wide - 0.016, deep, h - 0.016), 0.026, (0, r.uniform(-0.008, 0.008), r.uniform(-0.02, 0.02)))
+            s.use(made(r.randrange(3))).box((x + r.uniform(-0.012, 0.012), r.uniform(-0.02, 0.02), (i + 0.5) * h), (wide - 0.016, deep, h - 0.016), 0.026, (0, r.uniform(-0.008, 0.008), r.uniform(-0.02, 0.02)))
         if not (side > 0 and broken):
-            s.use(block(1)).box((side * (half + pier / 2), 0, spring + 0.035), (pier + 0.12, deep + 0.08, 0.075), 0.016)
+            s.use(made(1)).box((side * (half + pier / 2), 0, spring + 0.035), (pier + 0.12, deep + 0.08, 0.075), 0.016)
     many, r0, r1 = 11, half, half + pier * 1.02
     for i in range(many):
         if i in missing:
@@ -51,7 +51,7 @@ def stone_arch(name, half, spring, pier=0.40, deep=0.46, course=0.30, missing=()
         z = spring + 0.07
         ring = [(q * math.cos(a), z + q * math.sin(a)) for q, a in ((r0, a0), (out, a0), (out, (a0 + a1) / 2), (out, a1), (r0, a1), (r0 - 0.002, (a0 + a1) / 2))]
         grow = 0.04 if i == many // 2 else r.uniform(-0.015, 0.015)
-        s.use(block(r.randrange(3))).slab(ring[::-1], -deep / 2 - grow, deep / 2)
+        s.use(made(r.randrange(3))).slab(ring[::-1], -deep / 2 - grow, deep / 2)
     return s
 
 

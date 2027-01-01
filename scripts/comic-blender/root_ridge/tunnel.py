@@ -4,10 +4,10 @@ import math
 import trailkit  # noqa: F401
 import kit
 import numpy as np
-from kinds import THING
+from kinds import GROUND, THING
 from kit import Shape
-from noise import fbm
-from roots.earth import stone
+from roots_deep.cave import packed, sheet
+from roots_deep.matter import pebble
 from roots_deep.views import PANEL
 
 F = np.float32
@@ -20,28 +20,35 @@ X = (MIDDLE - 1800) * UNIT
 BEDDED = ((2844, 250, 26), (3024, 330, 15), (198, 210, 20), (3168, 190, 20), (3276, 470, 24))
 
 
+DEEP = 14.0                                        # how far in it can be seen
+
+
 def dug():
-    """From deep inside out to the mouth, and on over the wall round it."""
-    a = np.linspace(-0.12, math.pi + 0.12, 420, dtype=F)
-    inside = np.linspace(9.0, 0.0, 90, dtype=F)
-    outside = np.linspace(0.02, 2.6, 60, dtype=F)
-    far = np.concatenate([inside, np.zeros(60, F)])
-    out = np.concatenate([1 - 0.035 * inside, 1 + outside])
-    lump = fbm((150, 420), (26, 34), 873, 5) - 0.5
-    spade = fbm((150, 420), (60, 60), 874, 3) - 0.5
-    k = out[:, None] + lump * 0.16 + spade * 0.05
-    x = X - np.cos(a)[None] * WIDE * UNIT * k
-    z = FLOOR + np.sign(np.sin(a))[None] * np.abs(np.sin(a))[None] ** 0.8 * HIGH * k
-    y = AWAY + far[:, None] + (lump * 0.35) * (far[:, None] == 0)
-    n = len(a)
-    i = np.arange(149)[:, None] * n + np.arange(n - 1)[None]
-    earth = kit.painted("dug-tunnel", "#7f6150", second="#54392f", strata=("#93705a", 3.0), mottle=0.24, grain=13, bump=0.8, worn=0.08, vary=0)
-    kit.stand(kit.raw_mesh("tunnel", np.stack([x, y + 0 * x, z], -1).reshape(-1, 3).astype(F), np.stack([i, i + 1, i + n + 1, i + n], -1).reshape(-1, 4), earth), (0, 0, 0), index=THING)
-    s = Shape("tunnel-floor", 3).use(earth)
-    s.box((X, AWAY + 4.5, FLOOR - 0.5), (WIDE * UNIT * 2.3, 9.4, 1.0), 0.05)
-    s.box((X, AWAY + 9.2, FLOOR + 1), (WIDE * UNIT * 2.3, 0.2, 4), 0.01)
-    s.box((0, AWAY - 0.05, FLOOR - 1.5), (26, 0.5, 3.0), 0.01)
-    kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    """From deep inside out to the mouth, and on over the wall round it. Its
+    beds run on into the depth."""
+    a = np.linspace(-0.12, math.pi + 0.12, 1100, dtype=F)
+    inside, outside = np.linspace(DEEP, 0.0, 330, dtype=F), np.linspace(0.01, 2.6, 300, dtype=F)
+    far = np.concatenate([inside, 0 * outside])[:, None]
+    out = np.concatenate([1 - 0.035 * inside, 1 + outside])[:, None]
+    x = lambda k: X - np.cos(a)[None] * WIDE * UNIT * k
+    z = lambda k: FLOOR + (np.sign(np.sin(a)) * np.abs(np.sin(a)) ** 0.8)[None] * HIGH * k
+    within = packed(far * 0.9, a[None] * 3.1, 873)
+    wall = packed(x(out), z(out), 875)
+    cut, colour = (np.where((far > 0).reshape(-1, *[1] * (p.ndim - 1)), p, q) for p, q in zip(within, wall))
+    k = out + np.where(far > 0, cut / HIGH * 0.55, 0)
+    sheet("tunnel", x(k), AWAY + far + np.where(far > 0, 0, cut), z(k), colour * np.where(far > 0, 1.0, 0.62)[..., None], THING)
+    s = Shape("tunnel-floor", 3).use(kit.painted("dug-tunnel", "#8a6f58", second="#604a3c", mottle=0.24, grain=13, bump=0.8, worn=0.08, vary=0))
+    s.box((X, AWAY + DEEP / 2, FLOOR - 0.5), (WIDE * UNIT * 2.3, DEEP + 0.4, 1.0), 0.05)
+    s.box((X, AWAY + DEEP, FLOOR + 1), (WIDE * UNIT * 2.3, 0.2, 4), 0.01)
+    kit.stand(s.mesh(), (0, 0, 0), index=GROUND)
+    below()
+
+
+def below():
+    """The wall goes on under the tunnel's floor."""
+    x, z = np.meshgrid(np.arange(-7.5, 7.5, 0.016, F), np.arange(FLOOR - 2.0, FLOOR - 0.01, 0.012, F))
+    cut, colour = packed(x, z, 875)
+    sheet("under-the-mouth", x, AWAY - 0.04 + cut, z, colour * 0.62, THING)
 
 
 def stones():
@@ -49,7 +56,7 @@ def stones():
     for i, (unit, row, size) in enumerate(BEDDED):
         d = AWAY - 0.12
         x, y = PANEL.spot(unit, d)
-        s.use(stone(i)).ball((x, y, PANEL.eye - (row - PANEL.horizon) * d / PANEL.focal), size * UNIT, (1.25, 0.9, 0.85), 2, 0.38)
+        s.use(pebble(i)).ball((x, y, PANEL.eye - (row - PANEL.horizon) * d / PANEL.focal), size * UNIT, (1.25, 0.9, 0.85), 2, 0.38)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 

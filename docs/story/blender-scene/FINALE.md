@@ -26,10 +26,17 @@ picture's units, 3600 by 900. The eye line is row 432 (`scenery/roots-frame.ts` 
 ## What every place shares
 
 - **One hour** (`roots_hours.py`): no sun and no sky. The painted light is soft
-  and even; the comic draws the carried light live over it.
+  and even; the comic draws the carried light live over it, so nothing painted
+  may burn under it (`roots_deep/light.py` lights the floor round the lamp
+  alike).
 - **`roots_deep/`**: the round wall and what is dug into it, the floor, the
-  slabs overhead, roots laid by where they show, a dug heap. The wood, slate,
-  moss and ferns are the trail map's (`trail-blender/roots`).
+  slabs overhead (`cave.py`), a dug heap (`dug.py`), and what lies in the earth
+  (`matter.py`: stones, amber, moss and sand stone in one warm lamp's colors,
+  not the trail map's moonlit ones).
+- **The roots** (`bark.py`, `wood.py`): one grain gives each its cords,
+  fissures and colors, so a dark line always lies in a furrow. `planted` ones
+  take hold of the floor with toes, `crowned` ones of the roof too; moss
+  settles on what faces up.
 - **The light's own shadows are a picture apart** (`roots-shade`,
   `roots-tunnel-shade`): the place is rendered with and without them, and
   `lamplight.py` SHADE keeps the difference as a dark veil, so a panel that

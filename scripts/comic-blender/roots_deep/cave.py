@@ -8,11 +8,13 @@ import kit
 import numpy as np
 from kinds import GROUND, THING
 from kit import Shape, hue
-from noise import fbm, smooth
-from paving import round_floor
+from noise import mix, rgb, smooth, to_linear
 from roots import palette as P
-from roots.earth import amber, stone
 
+import world_noise as wn
+from standing import earth, faces_of
+
+from .matter import gem, pebble, slab_stone
 from .views import PANEL, ROOF, lying
 
 F = np.float32
@@ -50,38 +52,58 @@ class Hole:
     wide: float
     high: float
     deep: float = 1.5
-    square: bool = False    # upright sides, for a doorway
+    square: bool = False    # upright sides under its round top, for a doorway
+
+    def off(self, unit, row):
+        """How far from its middle a place of the picture lies: 1 at its rim."""
+        across, down = np.abs(unit - self.unit) / self.wide, (row - self.row) / self.high
+        round_ = np.hypot(across, down)
+        return np.where(down > 0, np.maximum(across, down), round_) if self.square else round_
 
 
-def earth():
-    return kit.painted("deep-earth", "#75594a", second="#4a3634", strata=("#8a6b56", 3.4), mottle=0.24, grain=13, bump=0.6, worn=0.10, vary=0)
+DARK, DIM, PALE = rgb("#4d3d35"), rgb("#7c6653"), rgb("#ab8f70")
 
 
-def wall(holes=(), seed=61, top=ROOF + 0.12):
-    """Packed earth in beds, seen from inside; pushed back where a hole goes in."""
-    units = np.arange(-140, 3741, 6, F)
-    rows = 150
-    v = np.linspace(0, 1, rows, dtype=F)[:, None]
-    lump = fbm((rows, len(units)), (9, 46), seed, 5) - 0.5
-    clod = fbm((rows, len(units)), (26, 150), seed + 1, 3) - 0.5
-    d = away(units).astype(F)[None]
-    z = -0.12 + (top + 0.12) * v
-    back = d + lump * 0.42 + clod * 0.05
+def packed(x, z, seed, pale=1.0):
+    """Packed earth at places across (x) and up (z): how deep it is cut and its
+    colour. Beds lie level, clods break out of them, a few fine cracks."""
+    x, z = np.broadcast_arrays(x, z)
+    n = lambda across, tall, k, octaves=4: wn.at(x / across + seed % 17, z / tall + seed % 13, 1.0, k, octaves)
+    bed = n(3.2, 0.34, 521)
+    ledge = 1 - smooth(0.0, 0.16, np.abs(n(2.6, 0.30, 522) * 2 - 1))        # the gap between two beds
+    clod = 1 - smooth(0.0, 0.20, np.abs(n(0.34, 0.24, 523) * 2 - 1))
+    lump, grit = n(1.5, 0.9, 524), n(0.07, 0.05, 525, 3)
+    cut = 0.16 * ledge * smooth(0.35, 0.6, lump) + 0.07 * clod * smooth(0.45, 0.7, n(0.9, 0.7, 526)) + 0.34 * (0.5 - lump) + 0.035 * (0.5 - grit)
+    col = mix(DARK, DIM, smooth(0.30, 0.56, bed * 0.7 + lump * 0.3))
+    col = mix(col, PALE, smooth(0.52, 0.76, bed * 0.6 + n(0.5, 0.3, 527) * 0.4) * 0.75 * pale)
+    col = mix(col, DARK * 0.78, np.maximum(ledge * smooth(0.35, 0.6, lump) * 0.75, clod * smooth(0.45, 0.7, n(0.9, 0.7, 526)) * 0.55))
+    return cut, np.clip(col * (0.88 + 0.24 * grit[..., None]), 0, 1)
+
+
+def sheet(name, x, y, z, colour, index):
+    me = kit.raw_mesh(name, np.stack([x, y, z], -1).reshape(-1, 3).astype(F), faces_of(x.shape), earth(), to_linear(colour).reshape(-1, 3).astype(F))
+    return kit.stand(me, (0, 0, 0), index=index)
+
+
+def wall(holes=(), seed=61, top=ROOF + 0.12, dim=1.0):
+    """Packed earth, seen from inside; pushed back where a hole goes in."""
+    units, rows = np.arange(-140, 3741, 2.5, F), 420
+    z = np.broadcast_to(-0.12 + (top + 0.12) * np.linspace(0, 1, rows, dtype=F)[:, None], (rows, len(units)))
+    d = np.broadcast_to(away(units).astype(F)[None], z.shape)
+    cut, colour = packed((units - 1800)[None] / PANEL.focal * d, z, seed)
+    back = d + cut
     seen = PANEL.horizon + PANEL.focal * (PANEL.eye - z) / d
     for h in holes:
-        across, up = np.abs(units[None] - h.unit) / h.wide, (seen - h.row) / h.high
-        off = np.maximum(across, np.abs(up)) if h.square else np.hypot(across, up)
-        back = back + h.deep * smooth(1.08, 0.90, off + lump * 0.25)
+        off = h.off(units[None], seen)
+        inside = smooth(1.08, 0.90, off - cut * 0.3)
+        back = back + h.deep * inside
+        colour = mix(colour, DARK * 0.55, inside * 0.8)
         x0, y0 = PANEL.spot(h.unit, float(away(h.unit)) + h.deep * 0.72)
         r = float(away(h.unit)) / PANEL.focal
         dark = Shape("in-the-dark").use(hue("#1a1218", worn=0, mottle=0.05, vary=0))
         dark.box((x0, y0, PANEL.eye - (h.row - PANEL.horizon) * r), (h.wide * r * 2.2, 0.02, h.high * r * 2.2), 0.001)
         kit.stand(dark.mesh(), (0, 0, 0), index=GROUND)
-    x = (units - 1800)[None] / PANEL.focal * back
-    co = np.stack([x, np.broadcast_to(back, x.shape), z + 0 * x], -1).reshape(-1, 3)
-    n = len(units)
-    k = np.arange(rows - 1)[:, None] * n + np.arange(n - 1)[None]
-    kit.stand(kit.raw_mesh("round-wall", co.astype(F), np.stack([k, k + 1, k + n + 1, k + n], -1).reshape(-1, 4), earth()), (0, 0, 0), index=THING)
+    sheet("round-wall", (units - 1800)[None] / PANEL.focal * back, back, z, colour * dim, THING)
 
 
 def heave(x, y):
@@ -89,55 +111,52 @@ def heave(x, y):
     return 0.012 * np.sin(np.asarray(x) * 2.1 + 0.7) * np.cos(np.asarray(y) * 1.7) + 0.008 * np.sin(np.asarray(x) * 5.3 + np.asarray(y) * 3.1)
 
 
+TRODDEN = rgb("#93795f")
+
+
 def floor(seed=71):
-    xs, ys = np.arange(-8, 8.01, 0.035, F), np.arange(4.2, 17, 0.035, F)
-    x, y = np.meshgrid(xs, ys)
-    shape = x.shape
-    z = heave(x, y) + (fbm(shape, (60, 74), seed, 4) - 0.5) * 0.030 + (fbm(shape, (9, 11), seed + 1, 3) - 0.5) * 0.045
-    n = len(xs)
-    k = np.arange(len(ys) - 1)[:, None] * n + np.arange(n - 1)[None]
-    made = kit.painted("deep-floor", "#86695a", second="#654c45", mottle=0.22, grain=16, bump=0.8, worn=0.05, vary=0)
-    kit.stand(kit.raw_mesh("deep-floor", np.stack([x, y, z], -1).reshape(-1, 3).astype(F), np.stack([k, k + 1, k + n + 1, k + n], -1).reshape(-1, 4), made), (0, 0, 0), index=GROUND)
+    """Trodden earth: pale where feet go, darker and looser toward the wall."""
+    x, y = np.meshgrid(np.arange(-8, 8.01, 0.02, F), np.geomspace(4.2, 17, 700, dtype=F))
+    n = lambda size, k, octaves=4: wn.at(x + seed % 11, y * 0.8 + seed % 7, size, k, octaves)
+    wide, mid, grit = n(1.5, 531), n(0.34, 532), n(0.06, 533, 3)
+    scuffed = 1 - smooth(0.0, 0.14, np.abs(n(0.42, 534) * 2 - 1))
+    z = heave(x, y) + (wide - 0.5) * 0.030 + (mid - 0.5) * 0.030 + (grit - 0.5) * 0.012 - scuffed * 0.006
+    col = mix(DIM * 0.94, TRODDEN, smooth(0.34, 0.62, wide * 0.6 + mid * 0.4))
+    col = mix(col, PALE, smooth(0.56, 0.78, mid) * 0.35)
+    col = mix(col, DARK, scuffed * 0.22) * (0.90 + 0.20 * grit[..., None])
+    sheet("deep-floor", x, y, z, np.clip(col, 0, 1), GROUND)
     crumbs(seed)
-
-
-def old_paving(middle, rings):
-    """What is left of the oldest floor: ring on ring of flags, most of it
-    under the trodden earth."""
-    flag = lambda n: hue(("#8d7a70", "#84726c", "#968374")[n % 3], second="#6f5c58", mottle=0.2, grain=14, bump=0.4, worn=0.3, vary=0)
-    round_floor(*middle, rings, flag, 0.03, 0.006)
 
 
 def crumbs(seed, many=120):
     s = Shape("floor-crumbs", seed)
     r = s.rnd
-    clod = kit.painted("clod", P.EARTH_LIT, second=P.EARTH, mottle=0.2, worn=0.1, vary=0)
+    clod = kit.painted("clod", "#8a6f58", second="#6a5444", mottle=0.2, worn=0.1, vary=0)
     for i in range(many):
         unit = r.uniform(-40, 3640)
         x, y, _ = lying(unit, float(foot(unit)) + 8 + r.random() ** 1.3 * (892 - float(foot(unit))))
         q = r.uniform(0.007, 0.022)
-        s.use(stone(i) if i % 3 == 0 else clod).ball((x, y, float(heave(x, y)) + q * 0.2), q, (1.3, 1, 0.7), 1, 0.4)
+        s.use(pebble(i) if i % 3 == 0 else clod).ball((x, y, float(heave(x, y)) + q * 0.2), q, (1.3, 1, 0.7), 1, 0.4)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def seams(stones, ambers, seed=77):
-    """What is bedded in the wall. Each seam: how high up the wall (0 to 1),
-    from where to where across, how many."""
+def seams(stones, ambers, seed=77, holes=()):
+    """What is bedded in the wall, never in the air of its `holes`. Each seam:
+    how high up the wall (0 to 1), from where to where across, how many."""
     s = Shape("bedded", seed)
     r = s.rnd
-    for beds, gem in ((stones, False), (ambers, True)):
+    for beds, gems in ((stones, False), (ambers, True)):
         for high, from_, to, many in beds:
             for i in range(many):
                 unit = 3600 * (from_ + (to - from_) * (i + r.random() * 0.9) / many)
-                size = (8 + r.random() * 12 if gem else 6 + r.random() ** 2 * 22) * float(away(unit)) / PANEL.focal
+                size = (8 + r.random() * 12 if gems else 6 + r.random() ** 2 * 22) * float(away(unit)) / PANEL.focal
                 x, y, _ = on_wall(unit, 500, 0.02)
-                s.use(amber(0.22) if gem else stone(i)).ball((x, y, ROOF * (high + (r.random() - 0.5) * 0.07)), size, (1.25, 0.9, 0.85), 2, 0.38)
+                z = ROOF * (high + (r.random() - 0.5) * 0.07)
+                row = PANEL.horizon + PANEL.focal * (PANEL.eye - z) / float(away(unit))
+                if any(h.off(unit, row) < 1.25 for h in holes):
+                    continue
+                s.use(gem() if gems else pebble(i)).ball((x, y, z), size, (1.25, 0.9, 0.85), 2, 0.38)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
-
-
-def slab_stone(n=0):
-    """The Coliseum's floor from underneath: its sand stone."""
-    return hue(("#a88c6c", "#9b8064", "#b39877")[n % 3], second=("#7f6853", "#8a7159", "#8d755c")[n % 3], mottle=0.22, grain=13, bump=0.55, worn=0.30, vary=0)
 
 
 def ceiling(gone=lambda x, y: False, seed=841):

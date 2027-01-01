@@ -7,9 +7,10 @@ import kit
 from kinds import GROUND, LITTLE, THING
 from kit import Shape, hue
 from roots import palette as P
-from roots.props import moss, moss_tuft, root_fern
-from roots_deep.cave import heave, slab_stone
+from roots.props import moss_tuft, root_fern
+from roots_deep.cave import heave
 from roots_deep.dug import heap
+from roots_deep.matter import green, slab_stone
 from roots_deep.views import PANEL, lying
 
 SEED = 2581                                   # where the seed went in, and the nest is now
@@ -25,14 +26,16 @@ def bed(seed=919):
     """A low ring of moss and dry grass, its middle pressed down; one across."""
     s = Shape("bed", seed)
     r = s.rnd
-    straws = [hue(c, second=d, mottle=0.14, grain=30, worn=0.2, vary=0) for c, d in (("#b99a5a", "#8a7040"), ("#9c8148", "#6f5a34"), ("#cbb274", "#a08a50"), ("#8d9a58", "#6b7a44"))]
-    s.use(straws[1]).lathe([(0.50, -0.02), (0.47, 0.05), (0.39, 0.085), (0.31, 0.050), (0.20, 0.022), (0.001, 0.018)], 40, wobble=0.05)
+    straws = [hue(c, second=d, mottle=0.14, grain=30, worn=0.2, vary=0) for c, d in (("#d9bb76", "#a98c54"), ("#bd9e60", "#8d7446"), ("#ead08f", "#bfa465"), ("#a5ae68", "#7f8b50"))]
+    s.use(straws[1]).lathe([(0.43, -0.02), (0.44, 0.05), (0.39, 0.080), (0.31, 0.050), (0.20, 0.022), (0.001, 0.018)], 40, wobble=0.05)
     for i in range(70):
         a, d = r.uniform(0, math.tau), r.uniform(0.33, 0.47)
-        s.use(moss(i)).ball((d * math.cos(a), d * math.sin(a), 0.055), r.uniform(0.022, 0.045), (1.3, 1, 0.7), 2, 0.3)
-    for i in range(420):                                        # wound round the ring
+        s.use(green(i)).ball((d * math.cos(a), d * math.sin(a), 0.055), r.uniform(0.022, 0.045), (1.3, 1, 0.7), 2, 0.3)
+    for i in range(560):                                        # wound round the ring
         a, long, u = r.uniform(0, math.tau), r.uniform(0.3, 0.8), r.random()
         d, z = 0.31 + 0.20 * u, 0.045 + 0.075 * math.sin(math.pi * u)
+        if i % 3 == 0:                                          # down its outside, to the floor
+            d, z = 0.455 + 0.05 * u, 0.008 + 0.055 * (1 - u)
         out = 0.05 if r.random() < 0.14 else 0.0
         line = [((d + out * k / 5 + 0.012 * math.sin(k * 2.1 + i)) * math.cos(a + long * k / 5), (d + out * k / 5 + 0.012 * math.sin(k * 2.1 + i)) * math.sin(a + long * k / 5), z + 0.012 * math.sin(k * 1.9 + i)) for k in range(6)]
         s.use(straws[i % 4]).tube(line, [0.002, 0.005, 0.0058, 0.0055, 0.004, 0.001], 5)
@@ -90,7 +93,7 @@ def seat():
         u = s.rnd.random()
         z = 0.302 if u < 0.55 else 0.302 - 0.24 * (u - 0.55) / 0.45
         y = 0.18 - 0.38 * u / 0.55 if u < 0.55 else -0.212
-        s.use(moss(i)).ball((-0.16 + s.rnd.uniform(-0.035, 0.035), y, z), s.rnd.uniform(0.012, 0.028), (1.2, 1, 0.7), 2, 0.3)
+        s.use(green(i)).ball((-0.16 + s.rnd.uniform(-0.035, 0.035), y, z), s.rnd.uniform(0.012, 0.028), (1.2, 1, 0.7), 2, 0.3)
     return s.mesh()
 
 
@@ -105,7 +108,7 @@ def stand(now=True):
     if now:
         hoofprints()
         x, y, z = at(SEED, 776)
-        kit.stand(bed(), (x, y, z), 340 * size_at(776), index=THING)
+        kit.stand(bed(), (x, y, z), 340 * size_at(776), index=THING).scale.z *= 1.6
     else:
         kit.stand(heap(5, 1.0, 0.22, 110), at(SEED, 784), 190 * size_at(784), index=THING)
     kit.stand(watering_can(now), at(2852, 757), 112 * size_at(757), index=THING)

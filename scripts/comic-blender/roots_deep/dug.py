@@ -5,15 +5,15 @@ import math
 import trailkit  # noqa: F401
 import kit
 from kit import Shape
-from roots import palette as P
-from roots.earth import stone
+
+from .matter import pebble
 
 
 def heap(seed, wide=1.0, tall=0.35, clods=170):
     """`wide` across at its foot, two thirds as deep."""
     s = Shape("dug-heap", seed)
     r = s.rnd
-    soils = [kit.painted(f"dug-earth-{i}", c, second=d, mottle=0.22, grain=18, bump=0.9, worn=0.05, vary=0) for i, (c, d) in enumerate((("#7d573f", "#5e3f2f"), ("#76523c", "#8a6248")))]
+    soils = [kit.painted(f"dug-earth-{i}", c, second=d, mottle=0.22, grain=18, bump=0.9, worn=0.05, vary=0) for i, (c, d) in enumerate((("#87694f", "#67503f"), ("#7d614a", "#957659")))]
     slope = lambda d: tall * (0.5 + 0.5 * math.cos(math.pi * min(1.0, d))) ** 0.85
     rows = []
     for j in range(17):
@@ -28,5 +28,5 @@ def heap(seed, wide=1.0, tall=0.35, clods=170):
     for i in range(clods):
         a, d = r.uniform(0, math.tau), r.random() ** 0.6 * 1.12
         q = wide * (r.uniform(0.010, 0.030) + (0.022 if i % 9 == 0 else 0))
-        s.use(stone(i) if i % 11 == 0 else soils[i % 2]).ball((d * wide / 2 * math.cos(a), d * wide / 3 * math.sin(a), slope(d) + q * 0.15), q, (1.25, 1, 0.75), 2, 0.4)
+        s.use(pebble(i) if i % 11 == 0 else soils[i % 2]).ball((d * wide / 2 * math.cos(a), d * wide / 3 * math.sin(a), slope(d) + q * 0.15), q, (1.25, 1, 0.75), 2, 0.4)
     return s.mesh()

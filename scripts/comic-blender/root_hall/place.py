@@ -27,8 +27,7 @@ def night_in_the_arches():
 def build(throws=False, now=True):
     cave.wall((long_root.MOUTH, *arches.HOLES))
     cave.floor()
-    cave.old_paving(LAMP, ((1.45, 14), (1.95, 19), (2.50, 24), (3.05, 30)))
-    cave.seams(STONES, AMBER)
+    cave.seams(STONES, AMBER, holes=(long_root.MOUTH, *arches.HOLES))
     arches.stand()
     for i, (x0, x1, thick, bow) in enumerate(FALLS):
         wood.fall(x0, x1, thick, bow, 401 + i)
@@ -39,4 +38,4 @@ def build(throws=False, now=True):
         wood.pillar(unit, row, lean, 601 + i)
     wood.from_the_roof(711)
     night_in_the_arches()
-    one_light(LAMP[0], LAMP[1] - 1.2, 0.72, 85, throws)
+    one_light(LAMP[0], LAMP[1] - 1.2, 0.72, 9, throws)
