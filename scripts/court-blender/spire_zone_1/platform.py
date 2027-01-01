@@ -144,6 +144,8 @@ def worn(x, y, rho, colour):
     round it; sand blown into the corners."""
     broad, mid = noise(x, y, 430, 11), noise(x, y, 95, 12)
     colour = colour * (0.955 + 0.09 * smooth(0.25, 0.75, broad * 0.7 + mid * 0.3))[..., None]
+    # The middle lies in the light, the corners a little out of it.
+    colour = colour * (1.07 - 0.17 * smooth(150, 860, rho))[..., None]
     walk = np.maximum(np.exp(-((rho - 262) / 74) ** 2), smooth(120, 40, np.abs(y - 455) / SQUASH + (mid - 0.5) * 60) * smooth(640, 540, x))
     colour = mix(colour, rgb(P.SAND), 0.16 * walk * smooth(0.3, 0.7, mid))
     corner = np.hypot(np.minimum(x, 1600 - x), np.minimum(y, 900 - y) / SQUASH)
@@ -167,7 +169,7 @@ def platform(x, y):
     colour, gap, up = seal(x, y, rho, turn, colour, gap, up, fine)
     colour, gap = coping(x, y, colour, gap, fine)
     colour, lies = worn(x, y, rho, colour)
-    colour = mix(colour, rgb(P.JOINT), gap * 0.66 * (1 - 0.7 * lies))
+    colour = mix(colour, rgb(P.JOINT), gap * 0.78 * (1 - 0.7 * lies))
     return studs(x, y, colour, up - 1.2 * gap * (1 - lies))
 
 
