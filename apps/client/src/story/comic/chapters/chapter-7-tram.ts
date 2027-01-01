@@ -38,11 +38,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-tram-roof",
           width: 1,
           ms: 3600,
-          cues: [
-            { at: 200, cue: "static", volume: 0.7 },
-            { at: 1150, cue: "onTheWire" },
-            { at: 1900, cue: "tramBell", volume: 0.7 },
-          ],
+          cues: [{ at: 1150, cue: "onTheWire" }],
           shake: { at: 1200, strength: "light" },
           props: [
             {
@@ -107,10 +103,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-tram-roof",
           width: 1,
           ms: 4200,
-          cues: [
-            { at: 100, cue: "current", volume: 0.5 },
-            { at: 2000, cue: "buzz", volume: 0.3 },
-          ],
           camera: {
             from: { x: 2, y: 0, zoom: 1.04 },
             to: { x: 4, y: 0, zoom: 1.09 },
@@ -185,10 +177,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          cues: [
-            { at: 300, cue: "mm" },
-            { at: 1200, cue: "tramBell" },
-          ],
+          cues: [{ at: 300, cue: "mm" }],
           shake: { at: 1900, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -277,7 +266,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5600,
-          cues: [{ at: 200, cue: "rain", volume: 0.35 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -342,7 +330,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 6400,
-          cues: [{ at: 200, cue: "rain", volume: 0.35 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.07 },
@@ -476,7 +463,6 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-rail-close",
           width: 1,
           ms: 2600,
-          cues: [{ at: 100, cue: "rain", volume: 0.35 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.07 },

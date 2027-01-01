@@ -152,7 +152,6 @@ const clueTold = (
 ): ComicPanel => ({
   ...NEST,
   ms: bubble.at + 3300,
-  cues: [{ at: bubble.at + CLUE_AFTER, cue: "chime", volume: 0.35 }],
   camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
   actors,
   props: [...onTheTable, ...clues(n, bubble.at + CLUE_AFTER)],
@@ -174,7 +173,7 @@ const firstClue = clueTold(
 /** Before the first answer, the question they are all here for. */
 export const notTheMountain: ComicPanel = {
   ...firstClue,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }, ...(firstClue.cues ?? [])],
+  cues: [...(firstClue.cues ?? [])],
   caption: "story.ch4.evening.thatNight",
   captionAt: 200,
 };
@@ -207,7 +206,6 @@ export const hidesBetter = clueTold(
 export const inMyMouth: ComicPanel = {
   ...NEST,
   ms: 4400,
-  cues: [{ at: 2600, cue: "chime", volume: 0.35 }],
   camera: {
     from: WHOLE_TABLE,
     to: { x: 0, y: 4, zoom: 1.24 },
@@ -231,7 +229,6 @@ export const inMyMouth: ComicPanel = {
 export const notAKeeper: ComicPanel = {
   ...NEST,
   ms: 4200,
-  cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
   camera: { from: WHOLE_TABLE, to: WHOLE_TABLE, ms: 1 },
   actors: [
     asleep,

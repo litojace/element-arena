@@ -11,6 +11,7 @@ Then set their levels with scripts/sounds/measure.spec.ts."""
 import sys
 
 import numpy as np
+from bubble_pop import bubble_pop
 from sound_cut import SR, Cutter, fade, mix, shift, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
@@ -51,8 +52,13 @@ save("story-burst", mix((thump, 0, 1), (crack, 0.01, 1.7), (crumble, 0.06, 1)))
 save("story-patter", fade(load(f"{BREAKING}/bfh1_rock_falling_01.ogg"), 0.0, 0.25))
 # A panel comes in: a page turned.
 save("story-turn", fade(load("x-RPGsounds_Kenney/OGG/bookFlip3.ogg"), 0.0, 0.05))
-# A bubble comes in: a small plop.
-save("story-pop", fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06))
+# A small plop.
+plop = fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06)
+save("story-pop", plop)
+# A speech bubble comes in: the same plop, over in 2 ms and so hardly heard,
+# with a round bubble under it that lasts long enough to hear (level 3 of the
+# three the owner heard, 31 Dec).
+save("story-bubble-pop", bubble_pop(plop))
 # The stars: a bell, sped up to C6, E6 and G6 (its own note is C4, 266 Hz, measured).
 bell = load("x-ding_-_starninjas/ding.1.ogg", 0.12, 2.4)
 F0 = 266.35

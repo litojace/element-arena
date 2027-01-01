@@ -65,11 +65,6 @@ export const DOCK_PAGES: ComicPage[] = [
       {
         ...onItsStone,
         ms: 4600,
-        // "A soft breath; wind."
-        cues: [
-          { at: 100, cue: "breeze", volume: 0.7 },
-          { at: 700, cue: "gasp", volume: 0.35 },
-        ],
         // From you, slowly over to Auralynx.
         camera: {
           from: { x: 14, y: 0, zoom: 1.3 },
@@ -129,7 +124,7 @@ export const DOCK_PAGES: ComicPage[] = [
           { ...meditating, moods: [{ at: 300, mood: "normal" }] },
         ],
         ms: 4600,
-        cues: [{ at: 1200, cue: "snore", volume: 0.25 }],
+        cues: [{ at: 1200, cue: "greatSnore", volume: 0.5 }],
         camera: {
           from: CLOSER,
           to: { x: -16, y: 3.5, zoom: 1.34 },
@@ -156,7 +151,6 @@ export const DOCK_PAGES: ComicPage[] = [
       {
         ...onItsStone,
         ms: 3400,
-        cues: [{ at: 0, cue: "breeze", volume: 0.5 }],
         camera: { from: { ...OVER_THE_GAP, y: 1 }, to: OVER_THE_GAP, ms: 3000 },
         bubbles: [
           {

@@ -128,7 +128,7 @@ const soPretty: ComicPanel = {
     },
     YOU,
   ],
-  cues: [{ at: 300, cue: "shimmer", volume: 0.5 }],
+  cues: [{ at: 300, cue: "shimmer" }],
   bubbles: [
     {
       who: "lumoth",
@@ -197,7 +197,7 @@ const someoneInThePond: ComicPanel = {
     },
   ],
   props: [...FAR.water, lap(35.5, 21.5, 5.5), lap(64.5, 21.5, 5.5)],
-  cues: [{ at: 1300, cue: "wetSteps", volume: 0.4 }],
+  cues: [{ at: 1300, cue: "wetSteps" }],
   bubbles: [
     {
       who: "lumoth",
@@ -260,7 +260,6 @@ const notWorried: ComicPanel = {
       spot: { x: 74, bottom: 13, height: 14.4 },
     },
   ],
-  cues: [{ at: 300, cue: "flutter", volume: 0.5 }],
   bubbles: [
     {
       who: "sunbara",
