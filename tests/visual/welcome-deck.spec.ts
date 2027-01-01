@@ -307,6 +307,18 @@ test("on Low graphics the whole deck is there, still", async ({ page }) => {
   );
   expect((await crew(page)).length).toBe(10);
   expect(await names(page)).toEqual([]);
+  // Painted files only: an SVG drawn here brought the Android emulator down.
+  const pictures = await page.locator(".welcome-deck img").evaluateAll((all) =>
+    (all as HTMLImageElement[]).map(({ src, naturalWidth }) => ({
+      file: new URL(src).pathname,
+      loaded: naturalWidth > 0,
+    })),
+  );
+  expect(pictures.length).toBeGreaterThan(20);
+  for (const { file, loaded } of pictures) {
+    expect(file).toMatch(/\.webp$/);
+    expect(loaded, file).toBe(true);
+  }
 });
 
 /** Open the title with one of the deck's pictures held until released. */

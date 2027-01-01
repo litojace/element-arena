@@ -1,6 +1,7 @@
 import { bossAnchors } from "./boss-anchors/boss-anchors";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { drawBossSkills } from "./boss-skills/draw";
+import { lightStrikes } from "./boss-skills/strike-light";
 import { bossSkillsOf } from "./boss-skills/switch";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
 import { drawKeeperPhase } from "./story/keepers/keeper-drawings";
@@ -498,10 +499,12 @@ export function drawBossBattleEffects(
     .entries()) {
     const life = bossLife(g, state, boss, clock, reduced),
       { casts, landed } = life.action;
-    if (anew)
+    if (anew) {
       space(g, (fx, glow) =>
         drawBossSkills(g, fx, glow, state, boss, landed, clock, lowGraphics()),
       );
+      lightStrikes(g.scene, state, boss);
+    }
     if (reduced) continue;
     // Ascendant Snoozaku's aura, whichever attacks are drawn.
     if (r.boss === "somnara" && r.variant === "ascendant" && boss.hp > 0)

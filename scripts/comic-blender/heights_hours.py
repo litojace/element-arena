@@ -50,13 +50,13 @@ EVENING = Hour(
     near=_NEAR, far=_FAR, sun=((0.80, -0.04, -0.52), 3.0, "#ffd0a0", 0.09), fill=("#a294f0", 0.55))
 
 _NIGHT = dict(lift="#0a0822", warm="#f0ecff", sun=(0.05, 0.05, 0.11), shade=(0.01, 0.01, 0.05), rich=0.92, ink=(0.040, 0.026, 0.080), bloom=0.8)
-_NEAR, _FAR = _airs("#7468b2", 0.70, sea=("#3d3678", "#7069ae", "#b3ace4"), **_NIGHT)
+_NEAR, _FAR = _airs("#7468b2", 0.70, sea=("#302b6d", "#504992", "#9087cd"), **_NIGHT)
 NIGHT = Hour(
     sky=Sky(colours=("#15163f", "#201f56", "#2f2c6c", "#49438a", "#6a5da6", "#8a78bc"), bottom=HORIZON, glow="#8f8ade", glow_at=(2365, 226, 420),
             cloud=("#3a3180", "#6256ac", "#a598dc"), veil="#7a72bc", stars=620),
     near=_NEAR, far=_FAR, sun=((-0.62, -0.10, -0.70), 1.9, "#d0d0ff", 0.04), fill=("#857cd0", 0.72), over_clouds=1.5)
 
-_NEAR, _FAR = _airs("#c793b4", 0.72, sea=("#463d84", "#8a78b8", "#dcb4d2"), **_NIGHT)
+_NEAR, _FAR = _airs("#c793b4", 0.72, sea=("#3c3378", "#6c5a9f", "#c79dbd"), **_NIGHT)
 FIRST_LIGHT = Hour(
     sky=Sky(colours=("#191a49", "#28276a", "#474181", "#7a659f", "#ba86aa", "#f2b9a4"), bottom=HORIZON, glow="#ffc2a2", glow_at=(2880, 520, 420),
             cloud=("#5a4b94", "#a07eb4", "#f0b8b8"), veil="#8f7cbc", stars=110),
