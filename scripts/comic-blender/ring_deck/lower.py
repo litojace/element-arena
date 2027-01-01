@@ -74,8 +74,7 @@ def build(camera, look_only=False):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     for i, unit in enumerate(COILS):
         x, y = PANEL.spot(unit, FAR + 1.0)
-        kit.stand(coil(4 + i, core=True), (x, y, TOP + 0.03), 1.08, 0, THING)
-        licks((x, y - 0.12, TOP + 0.03 + 1.08 * CROWN), 0.60, "west", 80 + i, 4)
+        coils.stand(4 + i, (x, y, TOP + 0.03), 1.08)
     put(cap_bank(5), 2685, 640, 1.85)
     put(gear.rack(3), 3097, 640, 1.06)
     put(gear.stool(1), 3085, 690, 0.66)

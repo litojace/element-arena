@@ -28,7 +28,7 @@ class Cinders:
         k = lie or self.Lie(x, y)
         rise = (k.mid - 0.5) * 0.05 + (k.fine - 0.5) * 0.030
         for at_x, at_y, half in self.level:
-            off = np.hypot(k.x - at_x, (k.y - at_y) / 0.62) / half
+            off = np.hypot(k.x - at_x, (k.y - at_y) / wet.DEEP) / half
             rise = rise * smooth(0.8, 1.5, off) + 0.012 * np.exp(-((off - 1.25) / 0.16) ** 2)
         return rise
 

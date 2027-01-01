@@ -1,7 +1,9 @@
 """The night of the storm: the magnets have flung the carts against the fence
 (magnet-yard)."""
 from coil_hours import STORM
+from coil_sky import roofs
 from coil_town import sheen
+from coil_town.power import WEST
 
 from . import yard
 from .views import PANEL
@@ -13,5 +15,6 @@ POOLS = ((1010, 800, 160), (2640, 812, 190))
 
 def build(camera, look_only=False):
     yard.stand([(at + way * dx, back, up, -way * tip, (paint + (way < 0)) % 3) for at, way in MIDDLES for dx, back, up, tip, paint in HEAP], 2620, POOLS)
+    sheen.mirrored(lambda: roofs.town(PANEL, WEST))
     sheen.under(STORM, PANEL)
     return camera

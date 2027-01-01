@@ -2,7 +2,9 @@
 import trailkit  # noqa: F401
 import kit
 from coil_hours import STORM
+from coil_sky import roofs
 from coil_town import cinders, sheen, track
+from coil_town.power import NONE
 from coil_works.machines import transformer
 from coilworks import palette as P
 from coilworks import props
@@ -88,5 +90,6 @@ def build(camera, look_only=False):
     lever = props.lever(6)
     for unit, thrown in ((780, False), (2700, True)):
         put(lever, unit, 682, 130 * PANEL.away_at(682) / PANEL.focal / 0.85, mirror=thrown)
+    sheen.mirrored(lambda: roofs.town(PANEL, NONE))
     sheen.under(STORM, PANEL)
     return camera

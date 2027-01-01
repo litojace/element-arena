@@ -3,6 +3,7 @@ a little of the hue of each storm's light."""
 from dataclasses import replace
 
 from coil_hours import CLEAR, EVENING, EVENING_SUN, STORM
+from coil_town import coils
 from halos import Halo
 
 SKY = STORM.sky
@@ -21,3 +22,4 @@ SETTLE = {}
 UPRIGHT = ("ceiling", "last_clouds")
 SOFT_RIM = "inside"
 HALOS = {name: Halo("#ffffff", tubes=1.8, moon=None) for name in ("bolts", "bolts_near")}      # each fork lights the air in its own color
+HALOS |= {name: Halo("#cfe2ff", tubes=coils.AIR, moon=None) for name in ("town", "town_out")}

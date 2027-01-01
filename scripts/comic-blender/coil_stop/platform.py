@@ -9,11 +9,19 @@ from coilworks import palette as P
 from kinds import PAVING
 from kit import Shape
 
-from . import shelter
+from . import shelter, stop
 from .views import EDGE, PANEL
 
 LAMPS = ((1190, 690, 400, "west", -1), (2960, 690, 400, "east", -1))
 POOLS = ((1330, 780, 130), (2520, 748, 170), (3240, 790, 120))
+
+
+def kerb():
+    """A low striped one, so that nobody steps off it."""
+    s, far = Shape("platform-kerb", 3), PANEL.away_at(EDGE)
+    s.use(P.plain("#33324a")).box((0, far - 0.34, 0.055), (20.2, 0.10, 0.11), 0.014)
+    P.hazard(s, -10.1, 10.1, far - 0.398, 0.008, 0.094, 0.30)
+    return s.mesh()
 
 
 def ground():
@@ -24,10 +32,7 @@ def ground():
     for i in range(n):
         s.use(P.steel(s.rnd.choice((0, 1)))).box(((i + 0.5 - n / 2) * 0.92, far - 0.20, -0.05), (0.905, 0.42, 0.14), 0.014)
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
-    kerb = Shape("platform-kerb", 3)      # a low striped one, so that nobody steps off it
-    kerb.use(P.plain("#33324a")).box((0, far - 0.34, 0.055), (20.2, 0.10, 0.11), 0.014)
-    P.hazard(kerb, -10.1, 10.1, far - 0.398, 0.008, 0.094, 0.30)
-    kit.stand(kerb.mesh(), (0, 0, 0), index=PAVING)
+    kit.stand(kerb(), (0, 0, 0), index=PAVING)
 
 
 def build(camera, look_only=False):
@@ -37,5 +42,6 @@ def build(camera, look_only=False):
         lamps.stand(PANEL, unit, row, tall, side, BOTH, toward)
     for i, (unit, row, half) in enumerate(POOLS):
         wet.pool(PANEL, unit, row, half, 95 + i)
+    sheen.mirrored(stop.across)
     sheen.under(STORM, PANEL)
     return camera

@@ -38,10 +38,15 @@ def wires():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def build(camera, look_only=False):
-    ground()
+def across():
+    """The houses over the track."""
     for h in houses():
         rows.stand(h, PANEL, WEST)
+
+
+def build(camera, look_only=False):
+    ground()
+    across()
     track.lay(-11.5, 11.5, PANEL.away_at(RAIL), 1.6)
     wires()
     STORM.light()

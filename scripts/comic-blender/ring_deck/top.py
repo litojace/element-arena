@@ -7,11 +7,10 @@ import trailkit  # noqa: F401
 import kit
 from coil_hours import EAST_LIGHT, STORM, WEST_LIGHT
 from coil_sky import roofs
-from coil_town import decking, plating, sheen
+from coil_town import coils, decking, plating, sheen
 from coil_town.power import BOTH
 from coilworks import palette as P
-from coilworks.machines import CROWN, barrier, coil
-from coilworks.sparks import licks
+from coilworks.machines import barrier
 from kinds import THING
 from kit import TAU, Shape, hue
 from lantern_yard.lamps import glow
@@ -25,16 +24,16 @@ COILS, COIL_ROW, SIZE = (560, 3040), 657, 1.16
 NEAR, BACK, ACROSS = PANEL.away_at(844), PANEL.away_at(648), 3.5
 
 
-BRIGHT = hue("#ffb678", second="#ffd09c", rough=0.30, metal=0.0, mottle=0.08, worn=0.3, vary=0)      # worn bright by the current
+BRIGHT = hue("#ff9d55", second="#ffbd80", rough=0.30, metal=0.0, mottle=0.08, worn=0.3, vary=0)      # worn bright by the current
 
 
 def ring(s):
     middle, deep = (NEAR + BACK) / 2, (BACK - NEAR) / 2
     around = lambda k, z: [(ACROSS * k * math.cos(a), middle + deep * k * math.sin(a), z) for a in (TAU * i / 160 for i in range(161))]
-    for k, wide, metal in ((1.0, 0.105, P.copper(True)), (1.0, 0.072, BRIGHT), (0.84, 0.026, BRIGHT)):
+    for k, wide, metal in ((1.0, 0.135, P.copper(True)), (1.0, 0.105, BRIGHT), (0.84, 0.040, BRIGHT)):
         s.use(metal)
         for u in range(-3, 4):                              # a flat band, laid as strands side by side
-            s.tube(around(k + u / 3 * wide / ACROSS, 0.004 if wide > 0.1 else 0.012), wide / 5, 6, about=(0, 0, 1))
+            s.tube(around(k + u / 3 * wide / ACROSS, 0.004 if wide > 0.12 else 0.012), wide / 5, 6, about=(0, 0, 1))
     for i in range(24):                                     # the clamps that hold it
         a = TAU * (i + 0.5) / 24
         s.use(P.steel(1)).box((ACROSS * math.cos(a), middle + deep * math.sin(a), 0.016), (0.10, 0.24, 0.022), 0.006, (0, 0, a - math.pi / 2))
@@ -60,11 +59,8 @@ def stand(live):
         s.use(P.copper()).tube([(x + side * 0.30, y - 0.26, 0.10), (x + side * 0.36, y - 0.40, 0.03), edge], 0.024, 8)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     for i, (x, y) in enumerate(places()):
-        kit.stand(coil(2 + i, core=True, live=live), (x, y, 0), SIZE, 0, THING)
+        coils.stand(2 + i, (x, y, 0), SIZE, live, reach=0.62, many=6)
         glow((x + (0.9 if i else -0.9), y - 2.6, 3.0), 90, (WEST_LIGHT, EAST_LIGHT)[i], 0.5)      # its side's storm on it
-        if live:
-            licks((x, y - 0.14, SIZE * CROWN), 0.62, "west", 90 + i, 6)
-            glow((x, y - 0.7, SIZE * CROWN + 0.1), 30, "#8fb8ff", 0.25)
     roofs.town(PANEL, BOTH, 540, 1.5)
     sheen.under(STORM, PANEL, 1.4)
 

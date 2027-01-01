@@ -3,7 +3,7 @@ hands on posts, a globe on every post. A flight is dark or alight."""
 import trailkit  # noqa: F401
 import kit
 from coilworks import palette as P
-from kinds import THING
+from kinds import LAMP, THING
 from kit import Shape
 from lantern_yard.lamps import glow
 
@@ -17,7 +17,7 @@ CHEEK, TALL = 0.42, 1.05
 WARM = "#ffc65e"
 
 
-def steps(s, start, lit):
+def steps(s, lights, start, lit):
     deep, high = GOING * DEEP, RISE * METER
     for i in range(STEPS):
         _, y, z = at(0, (i + 1) * RISE, i * GOING, start)
@@ -26,11 +26,12 @@ def steps(s, start, lit):
         s.use(P.iron())
         for k in range(17):                                 # studs pressed in the riser
             s.ball(((k - 8) * HALF * METER / 8.6, y - 0.001, z - high * 0.56), 0.010, (1.5, 0.4, 0.8), 1)
-        if i < lit:                                         # the light under its edge
-            s.use(P.lit("#ffd27a", 0.95)).box((0, y - 0.024, z - 0.030), (2 * HALF * METER - 0.06, 0.012, 0.014), 0.003)
+        if i < lit:                                         # the light under its edge, and what it does to the riser
+            lights.use(P.lit("#ffd27a", 0.95)).box((0, y - 0.024, z - 0.030), (2 * HALF * METER - 0.06, 0.012, 0.016), 0.003)
+            s.use(P.lit("#e8963c", 0.20)).box((0, y - 0.006, z - high * 0.60), (2 * HALF * METER, 0.008, high * 0.72), 0.002)
 
 
-def sides(s, start, lit):
+def sides(s, lights, start, lit):
     for side in (-1, 1):
         x = side * (HALF + CHEEK / 2) * METER
         for i in range(STEPS):
@@ -43,7 +44,7 @@ def sides(s, start, lit):
             s.use(P.iron()).box((x, y, z + 0.012), (0.11, 0.11, 0.03), 0.006)
             s.use(P.steel(1)).tube([(x, y, z), (x, y, head)], 0.021, 9)
             s.use(P.iron()).lathe([(0.020, 0.0), (0.046, 0.012), (0.046, 0.026), (0.026, 0.036)], 16, (x, y, head + 0.012), close=False)
-            s.use(P.lit(P.BULB, 1.15) if i < lit else P.dark_glass()).ball((x, y, head + 0.092), 0.058, n=3)
+            (lights.use(P.lit("#ffc98c", 1.0)) if i < lit else s.use(P.dark_glass())).ball((x, y, head + 0.092), 0.058, n=3)
             heads.append((x, y, head))
             if i < lit:
                 glow((x - side * 0.10, y - 0.30, head + 0.06), 7, WARM, 0.10)
@@ -52,15 +53,17 @@ def sides(s, start, lit):
 
 def stand(start, lit=0):
     """`lit`: how many steps from the foot up are alight."""
-    s = Shape("great-stair", 22)
-    steps(s, start, lit)
-    sides(s, start, lit)
+    s, lights = Shape("great-stair", 22), Shape("stair-lights", 23)
+    steps(s, lights, start, lit)
+    sides(s, lights, start, lit)
     _, y, _ = at(0, 0, 0, start)
     half = (HALF + CHEEK) * METER
     P.hazard(s, -half, half, y - 0.012, 0.0, 0.055, 0.14)
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
+    if lit:
+        kit.stand(lights.mesh(), (0, 0, 0), index=LAMP)
     for a, b in FLIGHTS:                                    # each flight's light, up and across
         if b <= lit:
             _, y, z = at(0, (a + b) / 2 * RISE + 0.9, a * GOING, start)
             for x in (-0.8, 0.8):
-                glow((x, y - 0.4, z), 9, WARM, 0.5)
+                glow((x, y - 0.4, z), 26, WARM, 0.5)

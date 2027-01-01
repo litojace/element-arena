@@ -12,6 +12,9 @@ from paved import courses
 SLABS = (("#6e7088", "#83859e"), ("#62647b", "#777990"), ("#7a7c95", "#9092aa"), ("#686a81", "#7e8098"))
 SETTS = ("#62647c", "#56586e", "#6e7088", "#5c5e74")
 
+DEEP = 1.15                 # a pool from front to back, of its width
+LIES = 0.005                # how high: over the slabs' tops, no more
+
 
 def slabs(area, keep, seed=71, course=0.78, long=0.95):
     flags.lay(area, course, long, seed, keep, SLABS)
@@ -30,9 +33,9 @@ def pool(camera, unit, row, half, seed):
     away = camera.away_at(row)
     k = half * away / camera.focal
     x, y = camera.spot(unit, away)
-    s = Shape("street-pool", seed).use(hue("#23294e", second="#2e3666", rough=0.05, mottle=0.1, bump=0.0, worn=0, vary=0))
+    s = Shape("street-pool", seed).use(hue("#23294e", second="#2e3666", rough=0.14, mottle=0.5, grain=5, bump=0.10, worn=0, vary=0))
     a0, n = s.rnd.uniform(0, math.tau), 96
     rim = [1 + 0.13 * math.sin(2 * a + a0) + 0.09 * math.sin(3 * a + 2 * a0) + 0.05 * math.sin(5 * a + a0) for a in (math.tau * i / n for i in range(n))]
-    points = [(x + k * r * math.cos(math.tau * i / n), y + 0.62 * k * r * math.sin(math.tau * i / n), 0.014) for i, r in enumerate(rim)]
+    points = [(x + k * r * math.cos(math.tau * i / n), y + DEEP * k * r * math.sin(math.tau * i / n), LIES) for i, r in enumerate(rim)]
     s.add(points, [tuple(range(n))])
-    kit.stand(s.mesh(), (0, 0, 0), index=WATER)
+    kit.stand(s.mesh(), (0, 0, 0), index=WATER).visible_shadow = False      # it lies on the stone: no dark gap under it

@@ -41,3 +41,12 @@ def under(hour, camera, power=1.5):
         behind(power=power)
     else:
         reflect_sky(camera, hour.sky, 0.8)
+
+
+def mirrored(build):
+    """What `build` stands shows in the pools and the wet stone alone: it is
+    the picture behind this one."""
+    before = set(bpy.data.objects)
+    build()
+    for o in set(bpy.data.objects) - before:
+        o.visible_camera = o.visible_shadow = False

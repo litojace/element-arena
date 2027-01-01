@@ -6,5 +6,5 @@ from . import town
 
 
 def build(camera, look_only=False):
-    town.stand(BOTH, CLEAR)
+    town.stand(BOTH, CLEAR, climbed=True)
     return camera

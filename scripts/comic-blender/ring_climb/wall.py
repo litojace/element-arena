@@ -2,10 +2,9 @@
 pipe on its insulators and a live coil to each side."""
 import trailkit  # noqa: F401
 import kit
-from coil_town import plating
+from coil_town import coils, plating
 from coilworks import palette as P
-from coilworks.machines import CROWN, barrier, coil
-from coilworks.sparks import licks
+from coilworks.machines import barrier
 from kinds import THING
 from kit import Shape
 
@@ -45,5 +44,4 @@ def stand(start):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
     for i, side in enumerate((-1, 1)):
         spot = (side * COILS * METER, y + 0.75, z + 0.03)
-        kit.stand(coil(1 + i, core=True), spot, 1.0, 0, THING)
-        licks((spot[0], spot[1] - 0.12, spot[2] + CROWN), 0.55, "west", 70 + i, 4)
+        coils.stand(1 + i, spot, 1.0)

@@ -34,9 +34,10 @@ class Halo:
     tubes: float = 0.0
 
 
-def _shining(layer):
-    """(across, row, radius, whether the moon) of each, in pixels."""
-    for moon, mask in ((False, (layer.colour.min(-1) > SHINING - 0.18) & (layer.colour.max(-1) > SHINING) & (np.isin(layer.kind, (THING, LAMP)))), (True, layer.kind == FIRE)):
+def _shining(layer, globes):
+    """(across, row, radius, whether the moon) of each, in pixels. `globes`:
+    the kinds of thing a lamp's own globe can be."""
+    for moon, mask in ((False, (layer.colour.min(-1) > SHINING - 0.18) & (layer.colour.max(-1) > SHINING) & (np.isin(layer.kind, globes))), (True, layer.kind == FIRE)):
         count, _, box, middle = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
         for i in range(1, count):
             wide, tall, area = box[i, cv2.CC_STAT_WIDTH], box[i, cv2.CC_STAT_HEIGHT], box[i, cv2.CC_STAT_AREA]
@@ -56,7 +57,7 @@ def lights(layer, halo):
     """The halos alone: their light, and how much of it lies on each point."""
     h, w = layer.shape
     much, tint = np.zeros((h, w), F), np.zeros((h, w, 3), F)
-    for x, y, r, moon in _shining(layer):
+    for x, y, r, moon in _shining(layer, (THING,) if halo.tubes else (THING, LAMP)):      # with tubes, a LAMP has its light from them
         if moon and not halo.moon:
             continue
         far = int(r * (1 + 3 * halo.reach))

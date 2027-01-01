@@ -72,10 +72,10 @@ def road():
     kit.stand(s.mesh(), (0, 0, 0), index=PAVING)
 
 
-def stand(power, hour):
+def stand(power, hour, climbed=False):
     ground()
     road()
-    ring_afar.stand(PANEL, *RING)
+    ring_afar.stand(PANEL, *RING, climbed=climbed)
     for i, h in houses():
         rows.stand(h, PANEL, power, light=i > 3)
     for i, (row, s) in enumerate(ROWS):

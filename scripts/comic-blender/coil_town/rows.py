@@ -8,7 +8,7 @@ from coilworks.town import town_house
 from kinds import THING
 from lantern_yard.lamps import glow
 
-GLASS = P.lit("#ffb066", 0.80)          # lamplight behind a curtain: no lemon yellow in the night's air
+GLASS = P.lit("#ffb86e", 0.92)          # lamplight behind a curtain: no lemon yellow in the night's air
 FRONT = 0.31                 # a kit house's front wall, before its middle
 WIDE = 0.94
 DOORS = {"west": ("#4a6ec0", "#6c8cd8"), "east": ("#cf9c36", "#e6bd5c")}

@@ -5,6 +5,10 @@
  */
 import type { Comic, ComicActor } from "../comic-types";
 
+/** The tram at the picture's own size, so that its wheels are on the track
+ *  behind the platform (scripts/comic-blender/coil_stop/tram.py, BOX). */
+const ON_ITS_TRACK = { bottom: 25, height: 66.7 } as const;
+
 /** Down from the roof with you, and behind you as long as the tram stands
  *  whole in the picture. */
 const BEHIND_YOU: ComicActor[] = [
@@ -188,7 +192,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
+              spot: { x: 60, ...ON_ITS_TRACK },
               motion: { kind: "arrive", at: 1100 },
             },
           ],
@@ -274,7 +278,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
+              spot: { x: 60, ...ON_ITS_TRACK },
             },
           ],
           actors: [
@@ -338,7 +342,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
+              spot: { x: 60, ...ON_ITS_TRACK },
             },
           ],
           actors: [
@@ -405,7 +409,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 60, bottom: 17, height: 52 },
+              spot: { x: 60, ...ON_ITS_TRACK },
             },
           ],
           actors: [
@@ -501,7 +505,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 80, bottom: 17, height: 52 },
+              spot: { x: 80, ...ON_ITS_TRACK },
             },
           ],
           actors: [
@@ -554,7 +558,7 @@ export const CHAPTER_7_TRAM: Comic = {
           props: [
             {
               picture: "coilworks-tram",
-              spot: { x: 80, bottom: 17, height: 52 },
+              spot: { x: 80, ...ON_ITS_TRACK },
             },
           ],
           actors: [

@@ -10,7 +10,7 @@ from lantern_yard.lamps import glow
 TALL, OUT = 1.07, 0.12       # the kit's, at size 1; how far its bulb hangs out
 POST = 0.08                  # how far the other way its post stands
 GLOW = Halo(("#8fc0ff", "#ffc26a"), 3.2, 0.6, moon=None)     # round them in the air: for a place's HALOS
-BULBS = {"west": ("#8ab6ff", WEST_LIGHT), "east": ("#ffb04c", EAST_LIGHT)}
+BULBS = {"west": ("#8ab6ff", WEST_LIGHT), "east": ("#ffbf7c", EAST_LIGHT)}
 
 
 def stand(camera, unit, row, tall, side, power, toward=1):
