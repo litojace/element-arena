@@ -178,7 +178,7 @@
     ]
   },
   "coil_roof": {
-    "inputs": "c315bfbacfc015ba131ec675e9924d8a59452d3a5cc615884eaa516149172a5b",
+    "inputs": "90e679fd9b14e86fdbdbdb5e5e8e82b4fdd489252507f3a97dfbf580574229b5",
     "scripts": [
       "scripts/comic-blender/coil_roof/__init__.py",
       "scripts/comic-blender/coil_roof/air.py",
@@ -261,7 +261,7 @@
     ]
   },
   "coil_street": {
-    "inputs": "4b064ee10f0d888504a5c26f63644231bb8312f13365a3724bc5b4613b96caed",
+    "inputs": "fc48d1d83285da14c26c3f59dfd930025bc2b2b169d222c1bf8a8cd0757d6935",
     "scripts": [
       "scripts/comic-blender/coil_street/__init__.py",
       "scripts/comic-blender/coil_street/air.py",
@@ -278,6 +278,7 @@
     ],
     "pictures": [
       "coilworks-street",
+      "coilworks-street-out-close",
       "coilworks-street-out-close",
       "coilworks-street-soft",
       "coilworks-street-whole"

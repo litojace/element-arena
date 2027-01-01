@@ -68,7 +68,7 @@ def sheets(s):
 
 
 def eave(s):
-    s.use(hue("#c67a48", second="#6cb29e", rough=0.36, metal=0.4, mottle=0.25, grain=4, worn=0.5, vary=0))
+    s.use(hue("#c67a48", second="#e0a06c", rough=0.36, metal=0.4, mottle=0.16, grain=10, worn=0.5, vary=0))
     s.tube([(x, y, LOW - 0.006) for x, y in outline(-0.012)], 0.026, 10)
     cream = hue(P.CREAM, second="#fff6e0", rough=0.38, mottle=0.12, worn=0.3, vary=0)
     wall = outline(0.035)
@@ -80,7 +80,7 @@ def eave(s):
         s.use(P.dark_glass()).box((x, y, head - 0.13), (wide, 0.02, 0.26), 0.02)
         s.use(P.plain("#a8433c", second="#c65a4c")).box((x, y - 0.006, head + 0.010), (wide + 0.05, 0.035, 0.020), 0.006)
         for u in (-1, 1):
-            s.box((x + u * (wide / 2 + 0.012), y - 0.006, head - 0.12), (0.022, 0.035, 0.27), 0.006)
+            s.box((x + u * (wide / 2 + 0.012), y - 0.006, head - 0.134), (0.022, 0.031, 0.27), 0.006)
 
 
 def vents(s):
