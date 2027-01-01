@@ -205,6 +205,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             tilt: -7,
             size: "loud",
             at: SPLASH_AT,
+            // It goes as the splash falls.
+            until: SPLASH_AT + 1000,
           },
         ],
       },
