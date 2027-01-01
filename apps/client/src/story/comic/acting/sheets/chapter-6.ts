@@ -94,7 +94,8 @@ export const CHAPTER_6_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "still-warm": {
       cindrake: [
-        ["b0", "shrug", { mood: "hurt", front: true, until: "b1-200" }],
+        ["b0", "shrug", { mood: "worried", front: true, until: "b1-200" }],
+        ["b1+300", "listen", { mood: "gentle" }],
       ],
       pyranda: [["b1", "proud", { mood: "happy" }]],
     },
