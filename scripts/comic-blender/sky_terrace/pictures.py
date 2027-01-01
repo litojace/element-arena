@@ -14,6 +14,7 @@ PICTURES = {
 }
 LIT = {"glow": ("alight", "night")}  # lamplight.py
 GOLDEN = 0.7
+SMOOTH = ("sky-terrace-glow",)
 CUT = {"sky-terrace-pier": (1530, 0, 560, 900)}
 SOFT = {}
 OPAQUE = ("sky-terrace-far", "sky-terrace-night-far")

@@ -64,7 +64,7 @@
     ]
   },
   "hearthhollow": {
-    "inputs": "b4177ebc46313e32794cd26519200dc25e56b8baf4775a8b8a08a4753ceb25ee",
+    "inputs": "97ca64e85e344cc898eafaeb118406abc88840c7158c5dee36d9dd8fa8092743",
     "scripts": [
       "scripts/comic-blender/hearthhollow/__init__.py",
       "scripts/comic-blender/hearthhollow/air.py",
@@ -72,6 +72,7 @@
       "scripts/comic-blender/hearthhollow/coals.py",
       "scripts/comic-blender/hearthhollow/far.py",
       "scripts/comic-blender/hearthhollow/festival.py",
+      "scripts/comic-blender/hearthhollow/festival_coals.py",
       "scripts/comic-blender/hearthhollow/grove.py",
       "scripts/comic-blender/hearthhollow/hung.py",
       "scripts/comic-blender/hearthhollow/mid.py",
@@ -180,7 +181,7 @@
     ]
   },
   "sky_terrace": {
-    "inputs": "5e9547ff3e6a786eb3a5624034e6cb88477b94d6d57498a6ebf411701089bebf",
+    "inputs": "d0ba494ced11304a7c34618eb2a775e1d9525959b4d71bb6ff2afccccd59f1b4",
     "scripts": [
       "scripts/comic-blender/lantern_yard/lamps.py",
       "scripts/comic-blender/lantern_yard/views.py",
