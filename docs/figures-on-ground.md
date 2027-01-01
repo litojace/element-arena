@@ -18,6 +18,11 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
   every pose.
 - Whatever leans or turns the body comes first; laying the tail is the last
   step of a pose.
+- Lying on the floor never costs a tail what it has to show. Cindrake's flame
+  stays clear of the body and the wings: that tail comes up with its root and a
+  little to the side, never by turning in. Terradon's is short and cut blunt, so
+  its root goes further into the body. After a change run
+  `redesign-motion.spec.ts` and `champion-animation.spec.ts` (`tests/visual/`).
 - A tail that is held up (Shadopus, Astrabun, Halcyra) may be anywhere over the
   floor, never under it.
 

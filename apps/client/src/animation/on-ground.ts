@@ -5,7 +5,7 @@
  * between the two. The last thing a pose does, whatever moved the body.
  */
 import type { CharacterId } from "@arena/shared";
-import { isLateral } from "../champion-redesign/registry";
+import { isLateral, redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
 import { UNDERSIDES } from "./tail-undersides.data";
 
@@ -60,6 +60,24 @@ const COMES_DOWN = {
  *  the side (rig units): Terradon's blunt root came out under its shell as the
  *  near leg swung off it. */
 const TUCKS: Partial<Record<CharacterId, number>> = { terradon: 3 };
+
+/** One whose end would hide behind the body or its wings as it comes up
+ *  (Redesign.tailLift: the flame on Cindrake's) never turns in to the body: it
+ *  comes up with its joint instead. A short one, whose end is `near` its joint
+ *  (rig units), leans out at least so far as well (radians), and its joint
+ *  goes so much to the side for each unit up, to a point. (From behind it is
+ *  in front of all that.) */
+const KEEPS_CLEAR = { near: 30, leans: 0.08, aside: 2, most: 6 } as const;
+/** How little a tail may turn down to the floor, and how far aside its joint
+ *  may go as it comes up. */
+function clearance(id: CharacterId, dir: Facing, points: readonly Point[]) {
+  if (dir === "up" || !redesignOf(id)?.tailLift)
+    return { least: -Infinity, furthest: 0 };
+  const isNear = points.every(([x]) => Math.abs(x) < KEEPS_CLEAR.near);
+  return isNear
+    ? { least: KEEPS_CLEAR.leans, furthest: KEEPS_CLEAR.most }
+    : { least: 0, furthest: 0 };
+}
 
 /** A body's place over its floor. */
 export interface Stance {
@@ -130,11 +148,20 @@ export function layTail(tail: Picture, stance: Stance) {
   const line = floor - TAIL_LINE[dir],
     joint = tail.x * Math.sin(turn) + tail.y * Math.cos(turn),
     lies = LIES.has(id),
+    { least, furthest } = clearance(id, dir, points),
     most = COMES_DOWN[dir === "up" ? "seen" : "hidden"];
   let to = tail.rotation * way;
   // Its own sway goes on, about the turn that has it on the floor.
-  if (lies) to += reach(points, turn * way, line - joint, most.turns) * stands;
+  if (lies) {
+    const by = reach(points, turn * way, line - joint, most.turns);
+    to += Math.max(least, by) * stands;
+  }
   tail.rotation = to * way;
-  const over = line - joint - lowest(points, to + turn * way).low;
-  tail.y += Math.min(lies ? most.slides : 0, over) * stands;
+  const over = line - joint - lowest(points, to + turn * way).low,
+    up = Math.max(0, -over),
+    out = Math.min(furthest, up * KEEPS_CLEAR.aside) * way;
+  tail.x += out * stands;
+  // (Aside on a leaning body is a little up or down as well.)
+  tail.y +=
+    (Math.min(lies ? most.slides : 0, over) - out * Math.sin(turn)) * stands;
 }
