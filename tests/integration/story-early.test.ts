@@ -220,6 +220,37 @@ describe("an account the server's setting names", () => {
     }
   });
 
+  it("may begin at any chapter and level, and saves what it wins there", async () => {
+    const s = await start(named);
+    const { token, account } = s.accounts.add(false);
+    const admin = s.accounts.add(true);
+    type Chapter = { id: string; open: boolean; stages: { open: boolean }[] };
+    const stateFor = async (who: string) => (await s.get(PATHS[0], who)).body;
+    const mine = await stateFor(token);
+    expect(mine.anyLevel).toBe(true);
+    expect(mine.chapters.every((c: Chapter) => c.open)).toBe(true);
+    // (Within a chapter the road is still walked in order.)
+    for (const c of mine.chapters as Chapter[])
+      expect([c.stages[0].open, c.stages[1].open]).toEqual([true, false]);
+    const last = STORY_CHAPTERS.at(-1)!.stages[0].id;
+    const begun = await s.story.stageToStart(account, last, STORY_CONTENT);
+    await s.story.recordStage({
+      ...won(account.id, begun.early),
+      stageId: last,
+    });
+    expect(s.receipts.map((r) => r.stageId)).toEqual([last]);
+
+    // An admin tries the story as players will: in order, from its level.
+    const admins = await stateFor(admin.token);
+    expect(admins).not.toHaveProperty("anyLevel");
+    expect(admins.chapters.map((c: Chapter) => c.open)).toEqual(
+      STORY_CHAPTERS.map((_, i) => i === 0),
+    );
+    await expect(
+      s.story.stageToStart(admin.account, last, STORY_CONTENT),
+    ).rejects.toThrow(/before this one/);
+  });
+
   it("gets nothing else: the admin routes refuse it", async () => {
     const s = await start(named);
     const { token } = s.accounts.add(false);

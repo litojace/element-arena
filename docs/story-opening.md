@@ -18,17 +18,18 @@ State: **done** (and how it was proved), **under way**, **open**, **owner**
 
 ### A. The switches
 
-| #   | What must be true                                                                                                                                                                                                                              | Who                       | Where                                                                          | Proved by                                                                                                                                             | State                                                                               |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| A1  | `STORY_MODE_ON` is true in the build that goes to Apple and Google, or the apps carry no story at all                                                                                                                                          | this session              | `story-flag.ts`, the switch PR                                                 | `story-cut.test.ts`; the built app's file list                                                                                                        | open, drafted after the story's PRs                                                 |
-| A2  | The game shows the story only when the **server** says it is open for this account. Today, with the flag true and the server off, PLAY and the Plaza's gate would show a story that answers "Story mode isn't open yet."                       | this session              | `story-flag.ts`, `story-finished-wiring.ts`, `lobby/menu.ts`, `lobby/hub.ts`   | a unit test and the play-modes and trailhead specs, server on and server off                                                                          | open, in the switch PR                                                              |
-| A3  | Apple and Google can open the story before every player can                                                                                                                                                                                    | this session              | `STORY_EARLY_ACCOUNTS`: `apps/server/src/story/early-accounts.ts`, `access.ts` | `story-early.test.ts`: a named account gets every chapter, the one beside it nothing, the admin routes refuse it, no id in the log; nobody by default | built (LEAD's yes, 1 Jan), its PR into 2.0. Its value on Render: owner              |
-| A4  | The release rows say what is out on day one                                                                                                                                                                                                    | owner chooses             | `apps/server/src/story/releases.ts`                                            | `storyReleaseProblems` at the server's start; `story-routes.test.ts`                                                                                  | owner. LEAD and this session recommend draft (c), chapters 1 and 2, then one a week |
-| A5  | `STORY_ENABLED=on` on production's game server                                                                                                                                                                                                 | owner                     | Render                                                                         | `GET /api/story?content=8` without a login answers 401 (404 on 1 Jan, checked)                                                                        | owner, on the day                                                                   |
-| A6  | The story stands in the list of things that open by level (7), with its "Unlocked" sheet. `story-entry.ts` promises it; `feature-unlocks.ts` has no such row                                                                                   | this session              | `feature-unlocks.ts` and its six languages                                     | its unit test; the sheet looked at at 667×375                                                                                                         | open, in the switch PR                                                              |
-| A7  | Players already past level 7 are told too: the premiere greets them once                                                                                                                                                                       | premiere                  | `claude/story-premiere-2-0`, `app/story-intro-wiring.ts`                       | its specs, with an old account and a new one                                                                                                          | under way, no PR yet                                                                |
-| A8  | The tests that assume "off" are each looked at. Three step aside when the flag is on and would test nothing (`story-entry`, `story-intro-off`, `readme-shots`), one fails outright (`story-comic.test.ts:614`), `story-cut` follows the flag   | this session              | those files                                                                    | the suite, and each test broken once on purpose                                                                                                       | open, in the switch PR                                                              |
-| A9  | Who has finished the **finale** isn't told "More chapters soon": PLAY's card and the Lobby's poster say it to anyone who is caught up, in six languages (`storyintro.card.done.line`). True until the finale, a promise we can't keep after it | this session, after #2147 | `story-now.ts`, `play-card.ts`, `lobby-poster.ts`                              | a unit test with every chapter done                                                                                                                   | open                                                                                |
+| #   | What must be true                                                                                                                                                                                                                              | Who                          | Where                                                                          | Proved by                                                                                                                                                     | State                                                                                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | `STORY_MODE_ON` is true in the build that goes to Apple and Google, or the apps carry no story at all                                                                                                                                          | this session                 | `story-flag.ts`, the switch PR                                                 | `story-cut.test.ts`; the built app's file list                                                                                                                | open, drafted after the story's PRs                                                                                                      |
+| A2  | The game shows the story only when the **server** says it is open for this account. Today, with the flag true and the server off, PLAY and the Plaza's gate would show a story that answers "Story mode isn't open yet."                       | this session                 | `story-flag.ts`, `story-finished-wiring.ts`, `lobby/menu.ts`, `lobby/hub.ts`   | a unit test and the play-modes and trailhead specs, server on and server off                                                                                  | open, in the switch PR                                                                                                                   |
+| A3  | Apple and Google can open the story before every player can, from any chapter and at any level                                                                                                                                                 | this session                 | `STORY_EARLY_ACCOUNTS`: `apps/server/src/story/early-accounts.ts`, `access.ts` | `story-early.test.ts`: a named account gets every chapter at once, the one beside it nothing, the admin routes refuse it, no id in the log; nobody by default | server side: #2210. The app's half (a level doesn't hold this account back: story, Shop) is in the switch PR. Its value on Render: owner |
+| A4  | The release rows say what is out on day one: **all seven chapters and the finale** (the owner, 1 Jan: "Mở hết một lượt", #320)                                                                                                                 | this session, switch PR      | `apps/server/src/story/releases.ts`                                            | `storyReleaseProblems` at the server's start; `story-routes.test.ts`                                                                                          | decided; the rows go in with the switch PR                                                                                               |
+| A5  | `STORY_ENABLED=on` on production's game server                                                                                                                                                                                                 | owner                        | Render                                                                         | `GET /api/story?content=8` without a login answers 401 (404 on 1 Jan, checked)                                                                                | owner, on the day                                                                                                                        |
+| A6  | The story stands in the list of things that open by level (7), with its "Unlocked" sheet. `story-entry.ts` promises it; `feature-unlocks.ts` has no such row                                                                                   | this session                 | `feature-unlocks.ts` and its six languages                                     | its unit test; the sheet looked at at 667×375                                                                                                                 | open, in the switch PR                                                                                                                   |
+| A7  | Players already past level 7 are told too: the premiere greets them once                                                                                                                                                                       | premiere                     | `claude/story-premiere-2-0`, `app/story-intro-wiring.ts`                       | its specs, with an old account and a new one                                                                                                                  | under way, no PR yet                                                                                                                     |
+| A8  | The tests that assume "off" are each looked at. Three step aside when the flag is on and would test nothing (`story-entry`, `story-intro-off`, `readme-shots`), one fails outright (`story-comic.test.ts:614`), `story-cut` follows the flag   | this session                 | those files                                                                    | the suite, and each test broken once on purpose                                                                                                               | open, in the switch PR                                                                                                                   |
+| A9  | Who has finished the **finale** isn't told "More chapters soon": PLAY's card and the Lobby's poster say it to anyone who is caught up, in six languages (`storyintro.card.done.line`). True until the finale, a promise we can't keep after it | this session, after #2147    | `story-now.ts`, `play-card.ts`, `lobby-poster.ts`                              | a unit test with every chapter done                                                                                                                           | open                                                                                                                                     |
+| A10 | A new player's first battle is a guided training match (account 1, `claude/first-match-training-2-0`): the story's card, premiere and "Unlocked" sheet wait until it is done or skipped                                                        | this session, with account 1 | `story-entry.ts`, `app/story-intro-wiring.ts`                                  | a unit test, and a new account looked at from its first minute                                                                                                | open                                                                                                                                     |
 
 ### B. The story itself, still on its way into 2.0
 
@@ -37,7 +38,7 @@ State: **done** (and how it was proved), **under way**, **open**, **owner**
 | B1  | Chapter 1's rock                                                          | #2206                                                                   | open                                                               |
 | B2  | The page before a fight                                                   | #2193                                                                   | open; its session says the owner approved it and tests are running |
 | B3  | The Lobby's story poster, Golden Hour by the coins                        | #2147                                                                   | open                                                               |
-| B4  | Comic buttons, and the pages Android closed                               | `claude/comic-buttons-2-0` 513b11ab8                                    | no PR yet                                                          |
+| B4  | Comic buttons                                                             | `claude/comic-buttons-2-0` 513b11ab8                                    | no PR yet                                                          |
 | B5  | One shadow for everyone                                                   | `claude/story-one-shadow` 35501d935                                     | no PR yet; the owner has the stills                                |
 | B6  | Moving water                                                              | `claude/story-moving-water-2-0` 78fad36a2                               | the owner approved it on 1 Jan; being drawn                        |
 | B7  | Acting                                                                    | `claude/story-acting-2-0` b2e9fc656                                     | the three clips are being made again                               |
@@ -57,16 +58,19 @@ switch PR rewrites them.
 
 ### C. Seen working, outside the test suite
 
-| #   | What must be seen                                                                                                                                                                                                             | Who                       | Proved by                                                                  | State                                                               |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| C1  | **A whole chapter and then its Keeper's stage on a real iPhone**, the page never closed for its memory. The flag's own comment asks for it. Suggested: chapter 1 (the heaviest comic is its last) and, if released, chapter 7 | owner, on TestFlight      | the owner's word, with the phone's model; no crash in the log              | open. **No iPhone has ever been measured**                          |
-| C2  | The same on a real Android phone with little memory                                                                                                                                                                           | the comic buttons session | its numbers (asked 1 Jan)                                                  | under way                                                           |
-| C3  | On the test server: a stage won and its stars, coins and chest saved and still there after a restart; chapter 2 opening after chapter 1; the Plaza's south gate                                                               | this session              | a run with a test account against the test database                        | open                                                                |
-| C4  | Account deletion takes the story's rows with it                                                                                                                                                                               | done in the schema        | `on delete cascade` on both tables (20261218120000)                        | **done** in code; not tried on a live account                       |
-| C5  | The story's migrations are on production                                                                                                                                                                                      | done                      | every story migration is on `main`, which applies them                     | **done**. 2.0 has ten others that `main` lacks; none is the story's |
-| C6  | The server has room: each story fight is a room of its own. `render.yaml` asks for the larger plan before a launch                                                                                                            | owner                     | Render's plan; docs say about 60 people fighting today                     | owner                                                               |
-| C7  | Apps 1.0 to 1.2 beside a story player: no card, no request, no error                                                                                                                                                          | this session              | read in code; then a 1.2 build beside a player wearing each kind of reward | half done ([what they see](#what-apps-10-to-12-see))                |
-| C8  | The story can be closed again in a minute if something is wrong                                                                                                                                                               | this session              | switch off on the test server: card and gate go, progress stays            | open; true only once A2 is in                                       |
+| #   | What must be seen                                                                                                                                                                                               | Who                      | Proved by                                                                  | State                                                                                                                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1  | **A whole chapter and then its Keeper's stage on a real iPhone**, the page never closed for its memory. The flag's own comment asks for it. Suggested: chapter 1 (the heaviest comic is its last) and chapter 7 | owner, on TestFlight     | the owner's word, with the phone's model; no crash in the log              | open. **No iPhone has ever been measured**                                                                                                                                             |
+| C2  | The same on a real Android phone with 3 to 4 GB                                                                                                                                                                 | owner, or a tester       | its model and the log                                                      | open. No page of a comic was ever seen closing, on any device; **none was measured on a phone either**. What died on Android was an emulator, at the title screen (its session, 1 Jan) |
+| C3  | On the test server: a stage won and its stars, coins and chest saved and still there after a restart; chapter 2 opening after chapter 1; the Plaza's south gate                                                 | this session             | a run with a test account against the test database                        | open                                                                                                                                                                                   |
+| C4  | Account deletion takes the story's rows with it                                                                                                                                                                 | done in the schema       | `on delete cascade` on both tables (20261218120000)                        | **done** in code; not tried on a live account                                                                                                                                          |
+| C5  | The story's migrations are on production                                                                                                                                                                        | done                     | every story migration is on `main`, which applies them                     | **done**. 2.0 has ten others that `main` lacks; none is the story's                                                                                                                    |
+| C6  | The server has room: each story fight is a room of its own. `render.yaml` asks for the larger plan before a launch                                                                                              | owner                    | Render's plan; docs say about 60 people fighting today                     | owner                                                                                                                                                                                  |
+| C7  | Apps 1.0 to 1.2 beside a story player: no card, no request, no error                                                                                                                                            | this session             | read in code; then a 1.2 build beside a player wearing each kind of reward | half done ([what they see](#what-apps-10-to-12-see))                                                                                                                                   |
+| C8  | The story can be closed again in a minute if something is wrong                                                                                                                                                 | this session             | switch off on the test server: card and gate go, progress stays            | open; true only once A2 is in                                                                                                                                                          |
+| C9  | **Every one of the 61 stages played through once** on the joined 2.0, to its results                                                                                                                            | this session, at the end | the run's list, one line a stage                                           | open                                                                                                                                                                                   |
+| C10 | **Every one of the 107 comics opened once**, on a phone's size, on Low too                                                                                                                                      | this session, at the end | the run's list and its pictures                                            | open                                                                                                                                                                                   |
+| C11 | The slope of all 61 stages for a newcomer: no stage of the main road a wall (the Normal bot wins about a quarter of its tries or more)                                                                          | this session             | `scripts/balance/story-stages.ts`, before and after                        | under way: three stages are below it, c5-t4, c5-t6 and c7-t7                                                                                                                           |
 
 ### D. Left over from the re-read (account 1, 1 Jan)
 
@@ -81,7 +85,7 @@ Facts only here; every word players or the stores read waits for the owner.
 
 | #   | What says "off" or says nothing today                                                                                              | Who                                     | State                                                                                                                                            |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E1  | The 2.0 store text and the reviewer's notes (`docs/app-store-2-0.md:120` says the story is not in the app)                         | account 1; the owner approves           | draft on `claude/app-store-2-0-story`. It says "Chapter 1 is open now, and more follow": right for weekly chapters, **wrong for all at once**    |
+| E1  | The 2.0 store text and the reviewer's notes                                                                                        | account 1; the owner approves           | account 1 says its draft now reads "Seven chapters and a finale, all here from day one" (#320, 1 Jan)                                            |
 | E2  | `docs/app-store-listing.md` lines 275, 352, 379 and 402 to 419 (the same for 1.x)                                                  | account 1                               | 1.x's own record: it stays true of 1.x                                                                                                           |
 | E3  | `docs/ios-app.md`, "Story mode stays out of the apps"                                                                              | this session, switch PR                 | open                                                                                                                                             |
 | E4  | `docs/story-server.md` (lines 3 to 8, the switches), `story-finale.md:4`, `story-introduction.md`, `hidden-picks.md:170`           | this session, switch PR                 | open                                                                                                                                             |
@@ -167,7 +171,7 @@ before the App Store because Apple's reviewer needs 2.0's server
 | Way                                                                                                                                                                                                     | Who sees the story during the review              | What it costs                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **1. Named accounts first (chosen: LEAD, 1 Jan).** A server setting lists account ids that get the story while it is still closed to the rest. Nothing else changes for them: no admin rights, no tools | the demo account given to the stores, nobody else | A small change in `access.ts` and `config.ts`: the same early story an admin gets today, chosen by account, plus A2. One more setting for the owner on Render, taken away after. A reviewer who makes an account of their own sees no story, so the notes must say to use the demo account |
-| **2. Open the web first.** `STORY_ENABLED=on` when 2.0 reaches the website                                                                                                                              | every web player at level 7                       | No code for the review. Web players are through chapter 1 days before the App Store has it, and its weekly clock starts on the web's day. If Apple is slow, the gap grows. Nothing to explain to Apple                                                                                     |
+| **2. Open the web first.** `STORY_ENABLED=on` when 2.0 reaches the website                                                                                                                              | every web player at level 7                       | No code for the review. Web players are through chapter 1 days before the App Store has it. If Apple is slow, the gap grows. Nothing to explain to Apple                                                                                                                                   |
 | **3. Hold the website at 1.x** while the server runs 2.0 with the story on                                                                                                                              | whoever reviews the app                           | The website and the server go live together today, daily: that has to be held for the whole review, with every other fix to the page. And the web's first day on 2.0 is then the launch day, untried                                                                                       |
 | **4. By content version.** Rows ask for a version only the new app says it has                                                                                                                          | whoever has the app                               | The version means "what this build can draw". Said differently by two builds with the same content, it lies, and a web player would be told to update a page that is up to date. Not advised                                                                                               |
 | **An admin account for Apple**                                                                                                                                                                          | -                                                 | Never                                                                                                                                                                                                                                                                                      |
@@ -178,20 +182,23 @@ nothing needs a new build.
 
 Way 1 opens **every** chapter the build holds to the named account, as it
 does for an admin, whatever the release rows say. Apple then can see all that
-the app carries. A chapter opens only after the one before it is finished, so
-the demo account is played forward before it is handed over.
+the app carries. For this account a chapter doesn't wait for the one before it,
+nor for a level, so nothing has to be played forward: a reviewer with an hour
+can begin at the finale. Inside a chapter the stages still open in order. An
+admin's early story stays as it is for players, in order, so that it can be
+judged as they will meet it.
 
-| Step | What                                                                                                                                             | Who                        | Stop if                                             |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- | --------------------------------------------------- |
-| 1    | All of B is in 2.0; the switch PR joins last; 2.0's full run is green                                                                            | LEAD                       | anything is red                                     |
-| 2    | Test server: `STORY_ENABLED=on`, a whole chapter, its rewards (C3), then off again (C8)                                                          | this session               | a reward is lost, or a card stays behind            |
-| 3    | TestFlight and an Android test build against the test server: C1 and C2                                                                          | owner                      | the page closes: take the ready change, build again |
-| 4    | 2.0's server and website go live, `STORY_ENABLED` not set. Web players see no story: same as the day before                                      | LEAD and the owner         | the story shows to anyone                           |
-| 5    | The named-accounts setting gets the demo account. It is past level 7 and played some chapters forward. Open it once in the very build Apple gets | owner, with this session   | the demo account has no story                       |
-| 6    | Send to Apple and Google with the approved notes, **Manually release this version**                                                              | owner                      | the notes don't match the rows chosen in A4         |
-| 7    | Approved: check A4's rows are live on the server                                                                                                 | this session               | `releases.ts` on production isn't what was chosen   |
-| 8    | Set `STORY_ENABLED=on`, wait for the server to start again, see the story with an ordinary account on the web. **Then** press Release            | owner; this session checks | an ordinary account has no story                    |
-| 9    | Take the named-accounts setting away. Any later week's chapter is its own small PR                                                               | owner; this session        |                                                     |
+| Step | What                                                                                                                                  | Who                        | Stop if                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------- |
+| 1    | All of B is in 2.0; the switch PR joins last; 2.0's full run is green                                                                 | LEAD                       | anything is red                                     |
+| 2    | Test server: `STORY_ENABLED=on`, a whole chapter, its rewards (C3), then off again (C8)                                               | this session               | a reward is lost, or a card stays behind            |
+| 3    | TestFlight and an Android test build against the test server: C1 and C2                                                               | owner                      | the page closes: its memory first, then build again |
+| 4    | 2.0's server and website go live, `STORY_ENABLED` not set. Web players see no story: same as the day before                           | LEAD and the owner         | the story shows to anyone                           |
+| 5    | The named-accounts setting gets the demo account. It may be at level 1. Open it once in the very build Apple gets                     | owner, with this session   | the demo account has no story                       |
+| 6    | Send to Apple and Google with the approved notes, **Manually release this version**                                                   | owner                      | the notes don't match the rows chosen in A4         |
+| 7    | Approved: check A4's rows are live on the server                                                                                      | this session               | `releases.ts` on production isn't what was chosen   |
+| 8    | Set `STORY_ENABLED=on`, wait for the server to start again, see the story with an ordinary account on the web. **Then** press Release | owner; this session checks | an ordinary account has no story                    |
+| 9    | Empty the named-accounts setting again: nobody is named                                                                               | owner; this session        |                                                     |
 
 Step 8 in that order means nobody who updates finds the story missing. The
 setting is read when the server starts, so choose a quiet hour: a restart
@@ -224,88 +231,10 @@ with any newer item. That, and a Keeper's note in the Plaza, still has to be
 
 ## Which chapters are out on day one
 
-The owner chooses; all three are drafts, not in the code.
-
-**How long a chapter lasts.** Fights: each stage played 48 times by two bots
-in the server's own story rooms (`scripts/balance/story-stages.ts`), the mean time of a win. Comics: what Auto takes to turn every page in English. Both
-leave out the map, the page before a fight, results and loading, so real play
-is longer.
-
-| Chapter                    | Fights, skilled | Fights, ordinary | Comics on Auto | Together, skilled | ordinary |
-| -------------------------- | --------------- | ---------------- | -------------- | ----------------- | -------- |
-| 1                          | 6.6 min         | 13 min           | 6.9 min        | 13 min            | 20 min   |
-| 2                          | 8.3             | 18               | 6.4            | 15                | 24       |
-| 3                          | 7.6             | 16               | 6.2            | 14                | 22       |
-| 4                          | 7.2             | 14               | 6.3            | 13                | 20       |
-| 5                          | 11.2            | **109**          | 10.4           | 22                | 119      |
-| 6                          | 8.7             | 28               | 8.5            | 17                | 36       |
-| 7                          | 7.2             | 19               | 8.8            | 16                | 28       |
-| Finale, without the Octave | 2 to 7          | 3                | 7.9            | 10 to 15          | 11       |
-
-Skilled is the human-like bot, which rarely loses: the mean win, once.
-Ordinary is the Normal bot, its lost tries added as if each lasted as long as
-a win. A person learns from a lost try and a bot doesn't, so the ordinary
-numbers are on the long side. The bots can't win the finale's fourth stage
-(the Octave), and take 21 or 333 seconds over its fifth, so the finale is a
-guess.
-
-**Chapter 5 stands out.** Two stages on its main road, which must be won to
-reach its Keeper, stop the Normal bot nearly every time: `c5-t4` (first of
-four to two rounds) 4 wins in 48, `c5-t6` (Halcyra at Hard) 3 in 48. The
-human-like bot wins 79% and 77% there. The balance was set by that second bot
-([balance-runs/story-c5.md](balance-runs/story-c5.md)), so this may be as
-meant; whoever owns the chapter should decide before it opens.
-
-| In week one a player can          | (a) One chapter a week                                  | (b) All at once                                                                                                |
-| --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| play for the first time           | chapter 1: about 15 to 25 minutes, one evening          | eight chapters: about 2 hours for a skilled player, 4 to 5 for an ordinary one, nearly half of it in chapter 5 |
-| do after that                     | the stars they missed, Encores, comics again; then wait | the same, over 61 stages                                                                                       |
-| earn from first clears and chests | 1,000 coins                                             | 7,830 coins, more than a Legendary skin's 6,000                                                                |
-| look forward to                   | a new chapter each week, seven more times               | nothing new from the story                                                                                     |
-| run into                          | one chapter's pictures, the lightest load on a phone    | every comic in a row, the heaviest                                                                             |
-| The store text that fits          | account 1's draft as it stands                          | needs new words                                                                                                |
-
-**Recommended: (c), chapters 1 and 2 on day one, then one a week** (LEAD
-agrees, 1 Jan). Week one is two chapters and two Keepers, about 30 to 45
-minutes and 2,000 coins; then something new each week for
-six weeks more. Players come back, and a fault met early is mended before the next
-chapter. (a) alone is a headline feature that is over in one evening; (b)
-leaves nothing to come back for. The store text's "Chapter 1 is open now, and
-more follow" needs its number changed for (c).
-
-**How (c) reads in the game, checked in the words and the code:**
-
-- Chapter 2 ends on a cliffhanger that points at chapter 3: a letter says to
-  ask the gardener, and the gardens across the water go dark. Its last page
-  then says "Chapter 3 · (its title) · Coming soon"
-  (`story/next-chapter.ts`), and "Next: ..." once it is out.
-- On the map, chapter 3 and every later region say **"Coming soon"** when the
-  rows give no `date`. With a date they say "Out" and that day: a promise. So no
-  row has one.
-- PLAY's card and the Lobby's poster say "All caught up · More chapters
-  soon".
-- Nothing names a week or a day anywhere.
-
-(a) and (c): each later week is one row more, merged and deployed.
-
-```ts
-export const STORY_RELEASES: readonly StoryRelease[] = [
-  { chapter: "c1", released: true },
-];
-```
-
-(c)
-
-```ts
-export const STORY_RELEASES: readonly StoryRelease[] = [
-  { chapter: "c1", released: true },
-  { chapter: "c2", released: true },
-];
-```
-
-A chapter that isn't out needs no row: the map says "Coming soon" either way.
-
-(b)
+**All of them** (the owner, 1 Jan 2027, 1:23 AM PT, on #320: "Mở hết một
+lượt"), after "chapters 1 and 2, then one a week" had been proposed. A player
+still goes through them in order: a chapter opens when the one before it is
+finished.
 
 ```ts
 export const STORY_RELEASES: readonly StoryRelease[] = [
@@ -319,3 +248,18 @@ export const STORY_RELEASES: readonly StoryRelease[] = [
   { chapter: "finale", released: true },
 ];
 ```
+
+`storyReleaseProblems` finds nothing wrong with these rows. They go in with
+the switch PR, not before.
+
+What it means for the rest of this list:
+
+- About 2 hours of fights for a skilled player and 4 to 5 for an ordinary
+  one, the comics on top (measured with bots, one win of each stage and the
+  losses on the way; the finale's share is a guess).
+- A fault in a late chapter can't be mended in the weeks before it opens, so
+  C9, C10 and C11 cover all eight.
+- "Coming soon" is never read on the map or on a comic's last page. "More
+  chapters soon" on the cards would greet whoever has finished it all: A9.
+- Everything in B for chapters 5 to 7 and the finale is due before the
+  switch.

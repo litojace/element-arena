@@ -34,8 +34,10 @@ decided in one place, `apps/server/src/story/access.ts`, and
 
 **Named accounts.** `STORY_EARLY_ACCOUNTS` on the game server lists account
 ids, with commas or spaces between them, that get that same early story
-(`early-accounts.ts`). It gives nothing else: the admin routes refuse them
-like any player. Empty, as it is unless the owner sets it, it lets nobody in.
+(`early-accounts.ts`). For them a chapter doesn't wait for the one before
+it, and the answer says `anyLevel`, so that the app holds nothing back for
+their level; nothing is written to the account for it. It gives nothing else:
+the admin routes refuse them like any player. Empty, as it is unless the owner sets it, it lets nobody in.
 An email, a name or anything that isn't an id lets nobody in either; the
 server's log says at the start how many accounts it read and how many
 entries it didn't understand, never which. What it is for, and when it is
