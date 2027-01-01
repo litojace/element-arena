@@ -180,7 +180,7 @@
     ]
   },
   "dojo": {
-    "inputs": "eb61b39378373568c5a50b54f059f41aac0767960ff83eaca292d006440c6d50",
+    "inputs": "8064254ad07770466e9452ba7a6c7346055959f6ba7401f86502ffe0336b21fa",
     "scripts": [
       "scripts/comic-blender/dojo/__init__.py",
       "scripts/comic-blender/dojo/air.py",
@@ -832,7 +832,7 @@
     ]
   },
   "mirror_garden": {
-    "inputs": "1fdbca65e1ded88097e6952dd879bb199867e5a65241eb890cfabcb28ecb6b07",
+    "inputs": "85f769e545ac1032d08162f583f2687ba05b98b7af4f2ae5077db9ba9936bedd",
     "scripts": [
       "scripts/comic-blender/mirror_garden/__init__.py",
       "scripts/comic-blender/mirror_garden/above.py",

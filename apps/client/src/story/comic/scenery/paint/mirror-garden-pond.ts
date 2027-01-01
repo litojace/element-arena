@@ -73,16 +73,12 @@ export function floatRings(c: Ctx) {
   ]);
 }
 
-/** The pond's own water, as the modeled pictures show it: looked down into,
- *  and lying flat before us with the glass roof in it. */
-export const POND_WATER: Readonly<Record<"above" | "bank", RGB>> = {
-  above: [146, 198, 194],
-  bank: [176, 192, 178],
-};
+/** The pond's own water, as the modeled pictures show it. */
+const POND_WATER: RGB = [146, 198, 194];
 
 /** That water, clear, lapping over the lower edge of whoever is in it. It
  *  melts away to every side: only the bright edge is a line. */
-export function floatLap(c: Ctx, water: RGB) {
+export function floatLap(c: Ctx) {
   const box = GARDEN_BOXES.floatLap;
   const cx = box.w / 2 + FLOATER;
   const line = (x: number) =>
@@ -93,7 +89,7 @@ export function floatLap(c: Ctx, water: RGB) {
     const clear = clamp01(deep / 2) * (0.5 + 0.3 * clamp01(deep / 22));
     const foot = soft((box.h - 4 - y) / 48);
     const ripple = (fbm(x / 70, y / 9, 91, 3) - 0.5) * 0.3;
-    return [...tone(water, ripple), 255 * clear * foot * side(x)];
+    return [...tone(POND_WATER, ripple), 255 * clear * foot * side(x)];
   });
   // The bright edge where it meets them, thinning out to both sides.
   for (let x = cx - 160; x < cx + 160; x += 4) {

@@ -10,7 +10,7 @@ import promenade_plan as plan
 from .views import DECK_END, LOW
 
 NEAR, OUT, BOARD = 3.6, 8.4, 74 / plan.UNIT
-WIDE, M0, M1, BOUND = 392, 566, 1000, 17   # ground units (paint/dojo-deck.ts)
+WIDE, M0, M1, BOUND = 392, 566, 1000, 17   # ground units
 MATS, WEST = 4, -508                       # from the screen's side on past whoever stands at the right, whatever the panel's shape
 WOODS = (("#c89a62", "#8a5c36"), ("#bd8c55", "#7f5230"), ("#d3a870", "#986a40"), ("#b5834e", "#744a2b"))
 

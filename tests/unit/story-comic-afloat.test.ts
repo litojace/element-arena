@@ -43,33 +43,7 @@ describe("afloat in the lily pond", () => {
   });
 });
 
-/** The water over somebody's feet is the water they stand in: each look at
- *  the pond has its own (the old one showed as a blue strip on the bank's
- *  gray-green). */
-const WATERS: Record<string, string> = {
-  "mirror-garden-pond": "mirror-garden-float-lap",
-  "mirror-garden-bank": "mirror-garden-bank-float-lap",
-};
-const laps = COMICS.flatMap((comic) =>
-  comic.pages.flatMap((page) =>
-    page.panels.flatMap((panel) =>
-      (panel.props ?? [])
-        .filter(({ picture }) => picture.endsWith("float-lap"))
-        .map(({ picture }) => ({
-          at: `${comic.id}/${page.id}`,
-          backdrop: panel.backdrop,
-          picture,
-        })),
-    ),
-  ),
-);
-
-describe("the water over their feet", () => {
-  it("lies in both looks at the pond", () => {
-    expect(new Set(laps.map(({ backdrop }) => backdrop))).toEqual(
-      new Set(Object.keys(WATERS)),
-    );
-  });
+describe("the water over an Echo's feet", () => {
   it("comes with whoever wades, never ahead of them", () => {
     const wading = COMICS.flatMap((comic) =>
       comic.pages.flatMap((page) =>
@@ -95,8 +69,5 @@ describe("the water over their feet", () => {
         ms,
       });
     }
-  });
-  it.each(laps)("$at: is that pond's own", ({ backdrop, picture }) => {
-    expect(picture).toBe(WATERS[backdrop]);
   });
 });

@@ -1,6 +1,6 @@
-"""The lily pond, a square-shouldered oval in the picture itself
-(scenery/paint/mirror-garden-pool.ts): every point of it is looked up on the
-ground, so it lies on the comic's own rows from either side."""
+"""The lily pond, a square-shouldered oval in the picture itself: every point of
+it is looked up on the ground, so it lies on the comic's own rows from either
+side."""
 import math
 from dataclasses import dataclass
 

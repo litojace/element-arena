@@ -142,15 +142,15 @@ const soPretty: ComicPanel = {
 };
 
 /** Far off from the bank, and close. */
-const FAR = sunbaraAfloat("bank", 50, 22, 17.3);
-const CLOSE = sunbaraAfloat("above", 38, 16.5, 26);
+const FAR = sunbaraAfloat(50, 22, 17.3);
+const CLOSE = sunbaraAfloat(38, 16.5, 26);
 
 /** An Echo wades in this far, and the water over its feet with it (near
  *  enough at its pace: never half a percent of the panel apart). */
 const WADES = { at: 1200, ms: 3000 } as const;
 const wading = (x: number, from: number): ComicProp => ({
   // The lap's own middle is a little right of its picture's.
-  ...lap("bank", x - 0.7, 21.5, 5.5),
+  ...lap(x - 0.7, 21.5, 5.5),
   slide: { from: { x: from, y: 0 }, ...WADES, asLeg: true },
 });
 
@@ -264,7 +264,7 @@ const notWorried: ComicPanel = {
   ],
   props: [
     ...CLOSE.water,
-    lap("above", 56, 51.5, 4.2),
+    lap(56, 51.5, 4.2),
     {
       picture: "mirror-garden-hover-shade",
       spot: { x: 74, bottom: 13, height: 14.4 },
