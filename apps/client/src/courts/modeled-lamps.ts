@@ -12,6 +12,23 @@ export interface SkyLamp extends Vec {
   r: number;
 }
 
+/** Lanterns on a cord that sags between two posts: round this middle, so far
+ * apart, the lowest in the middle. */
+export const strung = (
+  x: number,
+  y: number,
+  apart: number,
+  many: number,
+): SkyLamp[] =>
+  Array.from({ length: many }, (_, i) => {
+    const off = i - (many - 1) / 2;
+    return {
+      x: x + off * apart,
+      y: y - 15 * ((2 * off) / many) ** 2,
+      r: 8,
+    };
+  });
+
 /** Candlelight (0–255). */
 const CANDLE = [255, 188, 112] as const;
 /** Half the glow's width (world px), and how much of that is the lamp itself. */

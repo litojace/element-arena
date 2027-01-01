@@ -14,7 +14,7 @@ import type { SpireCourtView } from "../spire-court-rig";
 import type { SpirePiece } from "../spire-court-art";
 import { MODELED_SPIRE_RECT } from "../spire-court-frame";
 import { spireModelId } from "./model-ids";
-import type { SkyLamp } from "./modeled-lamps";
+import { strung, type SkyLamp } from "./modeled-lamps";
 import {
   PIECE_DENSITY,
   coverPieces,
@@ -33,6 +33,10 @@ import coverOf3 from "./painted/spire-zone-3-cover.json";
 import nearOf3 from "./painted/spire-zone-3-near.json";
 import coverOf4 from "./painted/spire-zone-4-cover.json";
 import nearOf4 from "./painted/spire-zone-4-near.json";
+import coverOf5 from "./painted/spire-zone-5-cover.json";
+import nearOf5 from "./painted/spire-zone-5-near.json";
+import coverOf6 from "./painted/spire-zone-6-cover.json";
+import nearOf6 from "./painted/spire-zone-6-near.json";
 import coverOf7 from "./painted/spire-zone-7-cover.json";
 import nearOf7 from "./painted/spire-zone-7-near.json";
 
@@ -194,6 +198,79 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
         { x: 640, y: -279 },
         { x: 1547, y: -240 },
         { x: 873, y: -277 },
+      ],
+    },
+  },
+  5: {
+    name: spireModelId(5),
+    cover: coverOf5,
+    near: nearOf5,
+    plain: {
+      ground: "#b79b80",
+      wall: "#e2bccb",
+      cover: "#dccaaf",
+      coverEdge: "#5c4025",
+    },
+    glow: { x: 52, y: 415 },
+    // Dawn, which turns to a rose evening: too light for stars.
+    sky: {
+      lights: [
+        [250, 222, 206],
+        [214, 160, 172],
+      ],
+      stars: [],
+    },
+  },
+  6: {
+    name: spireModelId(6),
+    cover: coverOf6,
+    near: nearOf6,
+    plain: {
+      ground: "#5f4438",
+      wall: "#633a47",
+      cover: "#5b4a4c",
+      coverEdge: "#1f1418",
+    },
+    glow: { x: 52, y: 415 },
+    // A sunset over embers, deeper and deeper; a few stars where the smoke is thin.
+    sky: {
+      lights: [
+        [246, 196, 170],
+        [120, 72, 92],
+      ],
+      // The lanterns on their posts, on the strings between the crags' posts, and
+      // the ones let go into the sky.
+      lamps: [
+        ...[98, 420, 1180, 1502].map((x) => ({ x, y: -46, r: 11 })),
+        ...strung(-340, 67, 28.4, 5),
+        ...strung(-160, 530, 23.4, 3),
+        ...strung(1822, 16, 25, 5),
+        ...[
+          { x: -196, y: 34 },
+          { x: -262, y: 92 },
+          { x: -34, y: -168 },
+          { x: -58, y: 318 },
+          { x: -240, y: 388 },
+          { x: 212, y: -214 },
+          { x: 268, y: -176 },
+          { x: 640, y: -262 },
+          { x: 1016, y: -196 },
+          { x: 1078, y: -236 },
+          { x: 1392, y: -182 },
+          { x: 1712, y: 122 },
+          { x: 1858, y: 246 },
+          { x: 1776, y: 330 },
+          { x: 1690, y: 640 },
+        ].map((at) => ({ ...at, r: 5 })),
+      ],
+      stars: [
+        { x: 871, y: -276 },
+        { x: 1701, y: 320 },
+        { x: 1188, y: -196 },
+        { x: 545, y: -245 },
+        { x: 1793, y: 472 },
+        { x: 1564, y: -240 },
+        { x: 298, y: -101 },
       ],
     },
   },
