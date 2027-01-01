@@ -1,5 +1,5 @@
 import { carriedLayer } from "../art/creature-part-order";
-import { holdsMallet, withoutHeld } from "../art/held-piece";
+import { holdsMallet, holdsPiece, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
 import { isHeldUp } from "../skins/free-paw";
 import { isHung } from "../skins/tailored/over-tail/hung";
@@ -793,7 +793,7 @@ function raisedArmAssets(
     );
     const free = arms.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);
-      const worn = WORN.test(lastSvg);
+      const worn = WORN.test(lastSvg) || holdsPiece(lastSvg);
       return raisedArmFits(id, dir, arm, lastSvg)
         ? [{ arm, drawn, worn, whole: render(arm) }]
         : [];

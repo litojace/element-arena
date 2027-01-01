@@ -46,5 +46,11 @@
     "full": -30.1,
     "recipePhone": -36.8,
     "recipeFull": -39.5
+  },
+  "story-bubble-pop": {
+    "phone": -14.6,
+    "full": -16.2,
+    "recipePhone": -33.9,
+    "recipeFull": -36.6
   }
 }

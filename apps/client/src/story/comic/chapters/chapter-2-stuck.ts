@@ -73,10 +73,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         backdrop: "shallows-marsh",
         width: 1,
         ms: 5800,
-        cues: [
-          { at: 300, cue: "longBubble", volume: 0.8 },
-          { at: 2400, cue: "longBubble", volume: 0.6 },
-        ],
+        cues: [{ at: 300, cue: "longBubble" }],
         camera: {
           from: { x: -4, y: 0, zoom: 1.08 },
           to: { x: 0, y: 0, zoom: 1.03 },
@@ -126,10 +123,6 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         backdrop: "shallows-marsh",
         width: 1,
         ms: 4400,
-        cues: [
-          { at: 1500, cue: "longBubble", volume: 0.8 },
-          { at: 3000, cue: "wetSteps" },
-        ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.03 },
           to: { x: 0, y: 0, zoom: 1.06 },

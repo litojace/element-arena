@@ -29,10 +29,7 @@ export const CHAPTER_7_MARKS: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 6200,
-          cues: [
-            { at: 200, cue: "tramBell", volume: 0.7 },
-            { at: 700, cue: "rain", volume: 0.6 },
-          ],
+          cues: [{ at: 200, cue: "tramBell" }],
           camera: {
             from: { x: 2, y: 0, zoom: 1.05 },
             to: { x: -1, y: 0, zoom: 1.05 },
@@ -103,10 +100,6 @@ export const CHAPTER_7_MARKS: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 5200,
-          cues: [
-            { at: 200, cue: "static", volume: 0.7 },
-            { at: 700, cue: "rain", volume: 0.5 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -173,11 +166,7 @@ export const CHAPTER_7_MARKS: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 5600,
-          cues: [
-            { at: 700, cue: "static" },
-            { at: 1500, cue: "clang", volume: 0.7 },
-            { at: 1700, cue: "boing", volume: 0.6 },
-          ],
+          cues: [{ at: 1500, cue: "clang" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.03 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -281,11 +270,7 @@ export const CHAPTER_7_MARKS: Comic = {
           backdrop: "magnet-yard",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 700, cue: "sproing" },
-            { at: 750, cue: "whoosh", volume: 0.6 },
-            { at: 1500, cue: "static", volume: 0.6 },
-          ],
+          cues: [{ at: 700, cue: "sproing" }],
           shake: { at: 700, strength: "light" },
           camera: {
             from: { x: -3, y: 0, zoom: 1.06 },

@@ -1,6 +1,7 @@
 // What every painted fire is made of: how hot it is at a place, 0 (its edge,
 // where the outline is) to 1 (its pale heart), written as a gray. The game
 // gives it its colors (apps/client/src/fire/fire-sheet.ts).
+import { WOUND } from "../../../apps/client/src/fire/shapes";
 import type { Sculpture } from "../../boss-skills/paint/sculptor";
 
 /** Frames of a flame's loop. */
@@ -102,24 +103,13 @@ export const blown = (b: Box): Sculpture => ({
     "float a=smoothstep(0.,22.,gUp);gLine=smoothstep(8.,40.,gUp);if(a<=0.)return vec4(0.);",
   ),
 });
-/** A stretch of a column that goes on for ever, a little over at both ends. */
-export const OVER = 2;
+/** A stretch of fire that goes on for ever, a little over at both ends. */
 export const stretch = (b: Box): Sculpture => ({
   ...alone({ ...b, under: 0 }),
-  height: b.height + 2 * OVER,
-  ay: b.height + OVER,
+  height: b.height + 2 * WOUND.over,
+  ay: b.height + WOUND.over,
   form: burning(b.heat, NO_FOOT),
   endless: true,
-});
-/** The column's foot: open at its top, where the next stretch goes on. */
-export const footing = ({ under = 20, ...b }: Box): Sculpture => ({
-  ...alone({ ...b, height: b.height + under + OVER, under }),
-  endless: true,
-});
-/** The column's end when it is off the floor: open at its top, torn below. */
-export const torn = ({ under = 10, ...b }: Box): Sculpture => ({
-  ...footing({ ...b, under }),
-  form: burning(b.heat, NO_FOOT),
 });
 /** Fire lying on the floor, seen from above: no line, its own ragged edge. */
 export const floor = (b: Box): Sculpture => ({

@@ -1,14 +1,14 @@
 /**
- * Inside the Raid Coliseum, by the north wall (scenery/paint/arena.ts): in
+ * Inside the Raid Coliseum, by the north wall (scripts/comic-blender/arena): in
  * the fight's dust, in the late sun after it, and at night; and the day it
- * is open again, its seats full (scenery/paint/crowd.ts).
+ * is open again, its seats full.
  *
  * The cast stands at 9 to 18, a second row nearer the reader at 4.5.
  */
 import type { Backdrop, Floor } from "./backdrop";
 import { LOW_LEFT } from "./ground-lights";
 
-/** The sand, seen head on; what the fight knocked over (arena.ts, ruins). */
+/** The sand, seen head on; what the fight knocked over (its bowl.py). */
 const FLOOR: Floor = {
   eye: 44,
   wall: 30,

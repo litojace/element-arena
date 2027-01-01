@@ -28,7 +28,6 @@ import { takeStage } from "./comic-ahead";
 import { ComicDropped } from "./pace";
 import { bubblesUp, motionEnds, panelMs } from "./comic-timing";
 import { ComicCues, withRecordings } from "./comic-cues";
-import { ComicMusic } from "./comic-music";
 import { ComicSoundscape } from "./comic-soundscape";
 import { pageWait } from "./page-wait";
 import type { ComicAudio } from "./comic-sounds";
@@ -37,7 +36,6 @@ import {
   pick,
   showsReplies,
   startReading,
-  songPage,
   stepBack,
   stepOn,
   waitsForReply,
@@ -193,7 +191,6 @@ function showComic(
   { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
   const cues = new ComicCues(audio);
-  const music = new ComicMusic(comic, audio);
   const soundscape = new ComicSoundscape(audio);
   const skip = layer.querySelector<HTMLButtonElement>(".sc-skip")!;
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
@@ -246,7 +243,7 @@ function showComic(
       for (const a of node.getAnimations({ subtree: true }))
         if (a instanceof CSSAnimation) a.currentTime = opened;
     cues.play(panel, { carried, from: opened, moving: stage.moving });
-    soundscape.play(panel, songPage(comic, state) !== undefined);
+    soundscape.play(panel);
     carried = false;
     return true;
   };
@@ -275,7 +272,6 @@ function showComic(
         if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     stage.finish();
     cues.stop();
-    music.hurry();
     soundscape.hurry();
     return true;
   };
@@ -328,7 +324,7 @@ function showComic(
       page.panels.some((panel) => panel.heading),
     );
     layer.dataset.shown = String(state.shown);
-    music.follow(state, playNewest());
+    playNewest();
     scheduleAuto();
   };
   let closing = false;
@@ -341,7 +337,6 @@ function showComic(
     clearTimeout(holdTimer);
     document.removeEventListener("keydown", onKey, true);
     cues.close();
-    music.close();
     soundscape.close();
     stopFitting();
     bubbles.close();

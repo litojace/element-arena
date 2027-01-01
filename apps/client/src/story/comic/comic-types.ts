@@ -19,7 +19,6 @@ import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
-import type { BackgroundTheme } from "../../music-files";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
 
@@ -457,6 +456,11 @@ export interface ComicBubble {
   /** How it is said. Without it: speech, or grand for a Keeper. */
   voice?: BubbleVoice;
   /**
+   * Its letters are a size smaller, where the page is short of room: a bubble
+   * gives way, never a champion's size (CLAUDE.md, "Comics").
+   */
+  tight?: true;
+  /**
    * Its speaker is outside the panel, past this edge: its tail leaves by it.
    * (Without it, someone who isn't in the panel is past the nearer side.)
    */
@@ -758,23 +762,6 @@ export interface ComicPage {
   replies?: ComicReply[];
   /** Only read after this reply was picked (its id). */
   after?: string;
-  /** A song comes in on this page (comic-music.ts). */
-  song?: ComicSong;
-}
-
-/**
- * A song under the comic, from a moment on (chapter 1's KRUMP): one of the
- * owner's recordings (music-files.ts), never a new one. It comes in `at`
- * ms into its page's first panel and plays on until a reply is picked,
- * reading goes back before its page, or the comic closes.
- */
-export interface ComicSong {
-  theme: BackgroundTheme;
-  /** Where in the recording it starts (s): a downbeat that lands on `at`. */
-  from: number;
-  at: number;
-  /** Of the song's level in the mix (MUSIC_TRACKS gain): under the words. */
-  volume: number;
 }
 
 /**
