@@ -4,14 +4,10 @@ import { slungProp } from "../../../modern-designs";
 import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { foldedSleeves } from "../../folded-sleeves";
 import { holding } from "../../holding";
+import { hugged } from "../../hugged";
 import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import type { Kit, TailoredCostume } from "../../types";
 import { shirtCollar } from "../props/shirt-collar";
 import { apron, APRON_ENDS } from "./apron";
 import { cake } from "./cake";
@@ -44,11 +40,8 @@ const clothes = (k: Kit, dir: RedesignView) =>
     ink: INK,
     sewnOn: (kit, on) => apron(kit, on, dir),
   }) +
-  shirtCollar(k, dir, ORANGE) +
-  (dir === "left" ? heldCake(dir)(k) : "");
-/** From the front both paws carry it, so it is gone when they go up. */
-const carried = ({ dir, arms }: TailorView): TailoredLayers =>
-  dir === "down" && arms === "rest" ? { armL: { under: heldCake(dir) } } : {};
+  shirtCollar(k, dir, ORANGE);
+const CAKE = { down: heldCake("down"), left: heldCake("left") };
 
 /**
  * Pyranda "Bake Club Chef": a scalloped apron, a toque puffed as high as the
@@ -62,7 +55,7 @@ export const PYRANDA: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, SLACKS),
-      ...holding(sleeves(view), carried(view)),
+      ...holding(sleeves(view), hugged(view, CAKE)),
       body: { over: (k) => clothes(k, dir) },
       flame: { keep: "", over: (k) => toque(k, dir) },
     };

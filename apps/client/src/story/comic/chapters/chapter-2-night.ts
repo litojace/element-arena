@@ -274,10 +274,7 @@ export const NIGHT: ComicPage[] = [
         backdrop: "shallows-idol-steps",
         width: 1,
         ms: 2600,
-        cues: [
-          { at: 300, cue: "glassDrip" },
-          { at: 1900, cue: "cork" },
-        ],
+        cues: [{ at: 1900, cue: "cork" }],
         camera: {
           // (The idol ends up right of the narrator's words, its second eye
           // whole in the shot or whole outside it.)
@@ -490,7 +487,6 @@ export const NIGHT: ComicPage[] = [
       {
         ...AT_THE_BOAT,
         ms: 3600,
-        cues: [{ at: 200, cue: "lap", volume: 0.8 }],
         camera: {
           from: { x: 3.5, y: 0, zoom: 1.075 },
           to: { x: 3.1, y: 0, zoom: 1.085 },
@@ -526,7 +522,6 @@ export const NIGHT: ComicPage[] = [
       {
         ...AT_THE_BOAT,
         ms: 3000,
-        cues: [{ at: 300, cue: "longBubble", volume: 0.6 }],
         camera: {
           from: { x: 3.1, y: 0, zoom: 1.085 },
           to: { x: 2.7, y: -0.5, zoom: 1.095 },

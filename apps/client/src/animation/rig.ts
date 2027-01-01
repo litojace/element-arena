@@ -32,6 +32,7 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
+import { AuralynxFloat } from "./auralynx-float";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
 import { seatedKey } from "./seat-cloth";
 import {
@@ -227,8 +228,6 @@ const LEANS = { walk: 0.06, more: 0.04 };
 const GUARDED = 0.13;
 /** How much of the body's rise the head doesn't go along with. */
 const HEAD_STAYS = 0.4;
-/** How much higher Auralynx floats as it meditates, idle, rig units. */
-const MEDITATE_LIFT = 5;
 /** How many ms a floating champion's bob takes for one radian. */
 const BOB_PACE: Partial<Record<CharacterId, number>> = {
   lumoth: 310,
@@ -399,6 +398,8 @@ export class FighterRig {
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** How high Auralynx is over its hover. */
+  private readonly float = new AuralynxFloat();
   /** How far off the ground its move has it this frame, rig units, a
    *  floating champion's steady hover left out. */
   lift = 0;
@@ -1263,17 +1264,20 @@ export class FighterRig {
     }
     if (!reduced) {
       if (this.character === "auralynx") {
-        if (pose.charging || (attack && skill === 3))
-          offsetY -= 3 + Math.sin(now / 550) * 2;
-        // Meditative float after standing still for a moment.
-        if (!pose.landed && state === "idle" && t > 1.2) {
-          const settle = Math.min(1, (t - 1.2) / 0.6);
-          this.restLift += settle * MEDITATE_LIFT;
-          offsetY -= settle * (MEDITATE_LIFT + Math.sin(now / 600) * 2);
-          legL.rotation = 0.5 * settle;
-          legR.rotation = -0.5 * settle;
-          armL.rotation = -0.35 - 0.25 * settle;
-          armR.rotation = 0.35 + 0.25 * settle;
+        const { meditates, rest, lift } = this.float.step(now, {
+          idle: !pose.landed && state === "idle" ? t : undefined,
+          gathers: pose.charging || (attack && skill === 3) ? t : undefined,
+        });
+        this.restLift += rest;
+        offsetY -= lift;
+        // Its limbs fold for it; an attack poses them itself.
+        if (meditates && !attack) {
+          const folds = (limb: Phaser.GameObjects.Image, turn: number) =>
+            (limb.rotation += (turn - limb.rotation) * meditates);
+          folds(legL, 0.5);
+          folds(legR, -0.5);
+          folds(armL, -0.6);
+          folds(armR, 0.6);
         }
       }
       if (this.character === "lumoth")

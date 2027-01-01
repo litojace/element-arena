@@ -7,13 +7,20 @@
 // reads it) and prints the gain each file needs in files/<SET>.ts to sit at
 // its recipe's level. The recording is measured at gain 1.
 import { test } from "@playwright/test";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SET = process.env.SET ?? "";
 /** The Effects slider as a new player has it (audio.ts `effects`). */
 const DEFAULT_SLIDER = 0.6;
+const levelsFile = (set: string) =>
+  `${ROOT}apps/client/src/sounds/files/${set}.levels.json`;
+/** What a set's file holds so far: a new set has none. */
+const rows = (set: string): object =>
+  existsSync(levelsFile(set))
+    ? JSON.parse(readFileSync(levelsFile(set), "utf8"))
+    : {};
 
 test("measure a set of sounds", async ({ page }) => {
   if (!SET) throw new Error("SET=<file name in sounds/files> says which set");
@@ -37,7 +44,8 @@ test("measure a set of sounds", async ({ page }) => {
         const cue = Object.values(cues.COMIC_CUES as object).find(
           (c) => c.recording === id || c.takes?.includes(id),
         );
-        if (!cue) throw new Error(`${id}: no comic cue plays it`);
+        // (A recording whose cue is gone keeps the row it has.)
+        if (!cue) continue;
         const volume = cue.volume ?? 1;
         const decoded = await new OfflineAudioContext(
           1,
@@ -69,7 +77,7 @@ test("measure a set of sounds", async ({ page }) => {
     );
   if (process.env.WRITE !== "0")
     writeFileSync(
-      `${ROOT}apps/client/src/sounds/files/${SET}.levels.json`,
-      JSON.stringify(levels, null, 2) + "\n",
+      levelsFile(SET),
+      JSON.stringify({ ...rows(SET), ...levels }, null, 2) + "\n",
     );
 });

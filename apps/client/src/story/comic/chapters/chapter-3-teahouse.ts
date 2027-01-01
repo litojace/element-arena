@@ -135,10 +135,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               spot: { x: 10, bottom: 18, height: 37 },
             },
           ],
-          cues: [
-            { at: 500, cue: "copyGiggle", volume: 0.6 },
-            { at: 1700, cue: "copyGiggle", volume: 0.6, semitones: -3 },
-          ],
           bubbles: [
             {
               who: "shadopus",
@@ -195,10 +191,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
               spot: { x: 57, bottom: 14, height: 42 },
             },
           ],
-          cues: [
-            { at: 200, cue: "flame", volume: 0.6 },
-            { at: 900, cue: "cup", volume: 0.5 },
-          ],
           bubbles: [
             {
               who: "wickLit",
@@ -251,10 +243,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             { ...oldPlum, mood: "happy" },
             shadopus,
             duskveil,
-          ],
-          cues: [
-            { at: 100, cue: "kettle", volume: 0.7 },
-            { at: 2100, cue: "cup", volume: 0.6 },
           ],
           bubbles: [
             {
@@ -312,7 +300,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
           ],
           cues: [
             { at: 300, cue: "sour", volume: 0.8 },
-            { at: 700, cue: "cup", volume: 0.8 },
             { at: 2300, cue: "sour", volume: 0.5, semitones: 3 },
           ],
           bubbles: [
@@ -366,7 +353,6 @@ export const CHAPTER_3_TEAHOUSE: Comic = {
             shadopus,
             duskveil,
           ],
-          cues: [{ at: 200, cue: "cup", volume: 0.8 }],
           bubbles: [
             {
               who: "mystowl",
@@ -423,10 +409,6 @@ export const CHAPTER_3_HINT: Comic = {
             { ...oldPlum, mood: "happy" },
             shadopus,
             duskveil,
-          ],
-          cues: [
-            { at: 500, cue: "cup", volume: 0.6 },
-            { at: 2600, cue: "flame", volume: 0.4 },
           ],
           bubbles: [
             {

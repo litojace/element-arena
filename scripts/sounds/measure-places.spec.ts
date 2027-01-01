@@ -4,8 +4,8 @@
 //
 // Writes story/comic/soundscapes/places.levels.json: the level through a
 // phone speaker's range (300 Hz to 9 kHz) most of the time (`phone`, the
-// median 50 ms) and at its loudest 50 ms (`phoneMost`), in full (`full`),
-// and its peak, in dBFS. tests/unit/story-soundscapes.test.ts reads it.
+// median 50 ms) and at its loudest 50 ms (`phoneMost`), what is above 3 kHz
+// (`shrill`), in full (`full`), and its peak, in dBFS. tests/unit/story-soundscapes.test.ts reads it.
 //
 //   npx playwright test --config scripts/sounds/playwright.config.ts measure-places
 import { test } from "@playwright/test";

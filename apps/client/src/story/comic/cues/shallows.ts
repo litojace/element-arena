@@ -69,22 +69,6 @@ export const SHALLOWS_CUES = {
       ),
     ),
   },
-  // A gull, once: two calls that fall.
-  gull: {
-    recording: "story-gull",
-    recipe: recipe(
-      -4,
-      ...[0.1, 0.6].map((at): ToneLayer => ({
-        tone: "triangle",
-        at,
-        from: 1900,
-        to: 1300,
-        length: 0.34,
-        attack: 0.08,
-        level: 0.08,
-      })),
-    ),
-  },
   // A dry boat's planks.
   creak: {
     recording: "story-creak",
