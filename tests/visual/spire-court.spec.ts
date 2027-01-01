@@ -489,12 +489,22 @@ test("high floors keep amber crystals and a readable floor number", async ({
     const tints = await page.evaluate(() => {
       const scene = (window as any).__spireGame.scene.getScene("arena");
       return scene.children.list
-        .filter((o: any) => /^spire-(block|stairs$|number)/.test(o.name ?? ""))
+        .filter((o: any) =>
+          /^spire-(block|cover-|stairs$|number)/.test(o.name ?? ""),
+        )
         .map((o: any) => o.tintTopLeft);
     });
 
-    // Floor 9's crystals: bright, warm amber pixels.
-    const crystal = await atlasPixels(page, "spire-court-1-9", "block0");
+    // Floor 9's crystals: bright, warm amber pixels, in whichever picture the
+    // stones come from (the floor's own, or a modeled zone's).
+    const stone = await page.evaluate(() => {
+      const scene = (window as any).__spireGame.scene.getScene("arena");
+      const { texture, frame } = scene.children.list.find(
+        (o: any) => /^spire-(block|cover-)/.test(o.name ?? "") && o.x > 0,
+      );
+      return { key: texture.key as string, frame: frame.name as string };
+    });
+    const crystal = await atlasPixels(page, stone.key, stone.frame);
     const amber = crystal.filter((p) => p.lum > 170 && p.warm > 90).length;
     // The number: a dark groove round a bright inlay (a fair share of each).
     const number = (await atlasPixels(page, "spire-court-1-9", "number")).map(

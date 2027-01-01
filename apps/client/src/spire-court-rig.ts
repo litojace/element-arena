@@ -42,7 +42,6 @@ import {
   paintSpireSky,
   paintSpireSummitGrade,
   spireFloorPieces,
-  spireFloorTint,
   tintAtHeight,
   spireStairsGlow,
   spireStarSpots,
@@ -209,8 +208,7 @@ export class SpireCourtRig {
       return;
     }
     const add = this.scene.add;
-    const zone = modeledZoneOf(v),
-      dusk = zone ? spireFloorTint(v.floor, v.zone) : 0xffffff;
+    const zone = modeledZoneOf(v);
     const sky = skyKey(v);
     const S = SPIRE_SKY;
     const sheets = [
@@ -267,8 +265,8 @@ export class SpireCourtRig {
     const layout = spireCourtLayout(v.floor, v.kind, v.open);
     if (!layout) return;
     // (The height's dusk is in the pieces' stone, painted; main.ts tints the
-    // floor. Crystals and the number keep their own light: no tint here. A
-    // modeled zone's stones are the same on every floor: tinted.)
+    // floor. Crystals and the number keep their own light: no tint here, so a
+    // modeled zone's stones are the same on every floor.)
     if (has("number")) this.number = place("number", -9.8);
     layout.blocks.forEach((o, i) => {
       const front = o.y + o.h,
@@ -279,7 +277,7 @@ export class SpireCourtRig {
         });
       this.blocks.push({
         shadow: place(shadow, -9.5),
-        stone: place(stone, this.depth(front)).setTint(dusk),
+        stone: place(stone, this.depth(front)),
         front,
       });
     });
@@ -291,7 +289,7 @@ export class SpireCourtRig {
     this.stairsLooks = stairs;
     this.stairsShadow = place(stairs.shadow, -9.5);
     const sf = 372 + 156;
-    this.stairs = place(stairs.stone, this.depth(sf)).setTint(dusk);
+    this.stairs = place(stairs.stone, this.depth(sf));
     this.lit = false;
     this.fronts = [...this.blocks.map((b) => b.front), sf];
   }

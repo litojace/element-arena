@@ -27,7 +27,6 @@ import {
 import {
   packSpirePieces,
   spireFloorPieces,
-  spireFloorTint,
   spireStarSpots,
   tintAtHeight,
 } from "../../apps/client/src/spire-court-art";
@@ -336,16 +335,16 @@ describe("the rig on a modeled zone", () => {
     const stones = [...placed].filter((p) => /^spire-cover-/.test(`${p.name}`));
     expect(stones).toHaveLength(blocks.length + 1);
     expect(rig.fronts).toEqual([...blocks, SPIRE_STAIRS].map((o) => o.y + o.h));
-    // The dusk of its height lies on the stones, its own on the sky.
+    // The sky darkens with the climb; the stones keep their crystals' light.
     const sky = [...placed].filter((p) => /^spire-sky-/.test(`${p.name}`));
     expect(sky).toHaveLength(4);
     for (const [those, tint] of [
-      [stones, spireFloorTint(floor, 1)],
+      [stones, 0xffffff],
       [sky, tintAtHeight(floor, zone.sky.top)],
     ] as const) {
       expect(new Set(those.map((p) => p.tint))).toEqual(new Set([tint]));
-      expect(tint === 0xffffff).toBe(floor === 1);
     }
+    expect(sky[0].tint === 0xffffff).toBe(floor === 1);
   });
 
   it("brings stars out only where a zone's picture shows open sky", () => {
