@@ -438,6 +438,11 @@ before as they are.
   with `SHADES = dict(trim=True)` cuts the clear room off the cover's shades,
   which halves the area they lie on; on zone 4 that gave nothing one could
   measure, so a zone that is approved without it needs no change.
+  In zone 5, the slowest against the version before it (2 to 6% on High in the
+  container, level on Low), the sharp pictures of the towers close by cost about
+  2 fps, the shades about 1. If a real phone ever needs those frames, the `near`
+  sheet is what to give up first (`SKY_SHEETS` and `skyNames` in
+  `modeled-spire.ts`): the towers are in the sky's picture too, only softer.
 - **Lanterns and lit windows in the sky** go out with the dusk, which is a tint on
   the whole picture. `lamps` in the zone's row (`modeled-spire.ts`: middle and
   size of each) gives back as light what the tint takes (`modeled-lamps.ts`).
