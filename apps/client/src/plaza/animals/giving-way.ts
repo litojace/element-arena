@@ -318,7 +318,11 @@ export class GivingWay {
       x = way ? way.x - me.x : goes.x + (goal.x - me.x) * 3.2,
       y = way ? way.y - me.y : goes.y + (goal.y - me.y) * 3.2,
       d = Math.hypot(x, y) || 1,
-      most = Math.max(this.gait.speed * HURRY, Math.hypot(goes.x, goes.y)),
+      // (Its day itself may hurry on, to where it comes back to it.)
+      most = Math.max(
+        this.gait.speed * HURRY,
+        walks(this.plan) ? 0 : Math.hypot(goes.x, goes.y),
+      ),
       speed = way ? most : Math.min(d, most);
     return { x: (x / d) * speed, y: (y / d) * speed };
   }
@@ -433,6 +437,13 @@ export class GivingWay {
       const k = Math.min(into, push);
       p = { x: p.x + (dx / d) * k, y: p.y + (dy / d) * k };
       push -= k;
+      // And it heads no further into them.
+      const inward = ((this.v.x - b.vx) * dx + (this.v.y - b.vy) * dy) / d;
+      if (inward < 0)
+        this.v = {
+          x: this.v.x - (inward * dx) / d,
+          y: this.v.y - (inward * dy) / d,
+        };
     }
     // All of it no faster than that, either.
     const far = Math.hypot(p.x - me.x, p.y - me.y),
