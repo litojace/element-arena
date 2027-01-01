@@ -168,7 +168,11 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         backdrop: "shallows-flats",
         width: 1,
         ms: 5400,
-        cues: [{ at: SPLASH_AT, cue: "greatSplash" }],
+        // It stands up behind Tidefin, and comes down.
+        cues: [
+          { at: 900, cue: "wave" },
+          { at: SPLASH_AT, cue: "greatSplash" },
+        ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.28 },
           to: { x: 0, y: 0, zoom: 1.12 },

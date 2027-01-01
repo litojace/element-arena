@@ -141,7 +141,8 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4600,
-        cues: [{ at: 700, cue: "slide" }],
+        // All the way down (DOWN_THE_ICE).
+        cues: [{ at: 600, cue: "iceSlide", cutAfter: 1650 }],
         camera: {
           from: { x: -5, y: 5, zoom: 1.12 },
           to: { x: -6.5, y: 2, zoom: 1.14 },

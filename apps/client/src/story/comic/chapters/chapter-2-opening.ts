@@ -210,7 +210,10 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
         backdrop: "shallows-surging",
         width: 1,
         ms: 4600,
-        cues: [{ at: 200, cue: "wave" }],
+        cues: [
+          { at: 200, cue: "wave" },
+          { at: 2400, cue: "corkPop" },
+        ],
         // From the wave up to the idol.
         camera: {
           from: { x: 0, y: -4, zoom: 1.12 },

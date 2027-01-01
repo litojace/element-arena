@@ -116,7 +116,6 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4000,
-        cues: [{ at: 750, cue: "cheer" }],
         // A little closer to them.
         camera: {
           from: AT_THE_SLIDE,
