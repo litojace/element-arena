@@ -20,7 +20,7 @@ import {
 } from "../kit";
 import { sided } from "../limbs";
 import { earsInProfile } from "../near-ear";
-import { OVER_ARMS } from "../over-clothes";
+import { overShoulder } from "../over-clothes";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
@@ -375,14 +375,9 @@ const worry = ({ skin, palette }: RedesignContext, x: number, y: number) =>
 // ----------------------------------------------------------------------- Body
 const strap = (t: Tones, d: string) =>
   line(d, t.p.dark, 7) + line(d, LEATHER, 4.2);
-/**
- * From the front. Its top crosses a raised arm, its foot goes under the one
- * that rests: so the top is there once more, to lie over the arms.
- */
-const frontStrap = (k: Kit, t: Tones) => {
-  const whole = strap(t, "M90 112Q98 133 130 146");
-  return `${whole}<g ${OVER_ARMS}>${k.cut(whole, "M70 96H114V128H70Z")}</g>`;
-};
+/** From the front: its top crosses a raised arm, its foot goes under both. */
+const frontStrap = (k: Kit, t: Tones) =>
+  overShoulder(k, strap(t, "M90 112Q98 133 130 146"), "M70 96H114V128H70Z");
 /** The one chestnut it carries, still warm. */
 const chestnut = (t: Tones, x: number, y: number) =>
   path(

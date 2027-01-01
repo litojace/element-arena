@@ -5,6 +5,7 @@ import {
   rigAssets,
   rigKey,
 } from "../../apps/client/src/animation/assets";
+import { ONLY_RAISED } from "../../apps/client/src/champion-redesign/over-clothes";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 import { drawClassic, drawInUse } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
@@ -51,12 +52,15 @@ const SHOWN: Record<CharacterId, [number, number, number]> = {
 };
 const CAST = Object.keys(SHOWN) as CharacterId[];
 
+const visibleParts = (rig: ReturnType<typeof fakeRig>["rig"]) =>
+  [...((rig as any).images as Map<string, { visible: boolean }>)]
+    .filter(([, i]) => i.visible)
+    .map(([part]) => part);
 /** The parts a champion's rig shows, turned to a view. */
 function shownParts(id: CharacterId, view: View) {
   const { rig, frame } = fakeRig(id);
   frame(1_000, { angle: VIEWS[view] });
-  const images = (rig as any).images as Map<string, { visible: boolean }>;
-  return [...images].filter(([, i]) => i.visible).map(([part]) => part);
+  return visibleParts(rig);
 }
 
 // The costumes gave nine champions a layer behind the arms, for what a skin
@@ -72,7 +76,9 @@ describe("a layer with nothing in it", () => {
       ["up", back],
     ] as const) {
       const { layers } = creatureLayers(id, view),
-        drawn = partsFor(id).filter((part) => layers[part]);
+        drawn = partsFor(id).filter(
+          (part) => layers[part] && !layers[part].includes(ONLY_RAISED),
+        );
       expect(shownParts(id, view).sort(), `${id} ${view}`).toEqual(
         drawn.sort(),
       );
@@ -121,4 +127,21 @@ describe("a layer with nothing in it", () => {
     frame(1_032);
     expect(pack.visible).toBe(false);
   });
+
+  // A strap or a stone on the torso, there again over a raised arm.
+  it.each(["terradon", "tidefin", "pyranda"] as const)(
+    "is %s's strap or stone over an arm, until one is raised",
+    (id) => {
+      const { rig, frame } = fakeRig(id),
+        seen = new Set<boolean>();
+      for (let at = 1_000; at < 3_400; at += 1000 / 60) {
+        frame(at, { angle: VIEWS.down, victory: true });
+        const { armL, armR } = (rig as any).raised,
+          up = armL || armR;
+        seen.add(up);
+        expect(visibleParts(rig).includes("shoulder"), `${at} ms`).toBe(up);
+      }
+      expect([...seen].sort()).toEqual([false, true]);
+    },
+  );
 });

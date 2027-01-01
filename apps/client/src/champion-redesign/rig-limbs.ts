@@ -162,6 +162,7 @@ export function pawsFrom({
   castHand,
   pivots,
   raisedLonger = 0,
+  raisedAsResting,
 }: Redesign): PawsFrom | null {
   const shoulder = pivots?.down?.armR,
     seat = armSeat?.down,
@@ -178,9 +179,11 @@ export function pawsFrom({
   return {
     shoulder,
     rest: from(rest),
-    raised: seat
-      ? from(unframed(seat.raised))
-      : [0, RAISED_PALM + raisedLonger],
+    raised: raisedAsResting
+      ? from(rest)
+      : seat
+        ? from(unframed(seat.raised))
+        : [0, RAISED_PALM + raisedLonger],
   };
 }
 

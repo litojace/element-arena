@@ -66,6 +66,7 @@ import {
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { emptyArt } from "./empty-art";
+import { isOnlyRaised } from "./only-raised";
 import {
   loadRigTextures,
   showCopy,
@@ -809,6 +810,15 @@ export class FighterRig {
     const { originX, originY } = lent ?? image,
       origin = lent ? undefined : artOrigins.get(own);
     showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
+  }
+  /** A layer over a raised arm, while neither is (only-raised.ts). */
+  private unneeded(dir: Facing, part: Part) {
+    return (
+      part === "shoulder" &&
+      !this.raised.armL &&
+      !this.raised.armR &&
+      isOnlyRaised(rigKey(this.character, dir, part, this.suffix))
+    );
   }
   /** A face's eyes, and the head with its mouth. */
   private showFace(
@@ -2029,7 +2039,7 @@ export class FighterRig {
         sy,
       );
     for (const [part, image] of this.images)
-      image.setVisible(!this.empty.has(part));
+      image.setVisible(!this.empty.has(part) && !this.unneeded(dir, part));
     if (onSeat || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,

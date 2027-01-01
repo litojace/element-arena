@@ -2,12 +2,14 @@ import type { CharacterId } from "@arena/shared";
 
 /**
  * Costumes that lie over the shoulders: a cape, a wide collar, a wreath, a
- * vest, a bib's straps, armor. From the front and from behind a raised arm comes out from under
- * them, as the resting one does. Under every other garment the arm lies over
- * the torso (raisedOverTorso), and its sleeve runs on into the bodice.
- * Each was seen both ways (scripts/champion-redesign/raised-arms-sheet.ts, OVER).
+ * vest, a bib's straps, armor. From the front and from behind a raised arm
+ * comes out from under them, as the resting one does. In every other garment
+ * the arm lies over the torso (raisedOverTorso), and its sleeve runs on into
+ * the bodice. tests/visual/raised-shoulders.spec.ts tells of a costume that
+ * belongs here and is missing; scripts/champion-redesign/raised-arms-sheet.ts
+ * shows one both ways (OVER).
  */
-const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
+export const COVERED: Partial<Record<CharacterId, readonly string[]>> = {
   astrabun: [
     "abyssal-expedition",
     "astral-court",

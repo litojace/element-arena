@@ -31,7 +31,10 @@ import {
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { recorder } from "./fx-recorder";
-import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import {
+  raisedDrawingsOf,
+  redesignOf,
+} from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
 import { allParts, borrowedParts, emptyParts } from "./shown-parts";
 import { tailoredSkins } from "../../apps/client/src/skins/tailored/preview";
@@ -412,7 +415,14 @@ describe("champion skin art", () => {
             .filter((a) => holdsUp.has(a.key))
             .map((a) => `${drawn(a)}-raised`),
         );
-        const shared = own.filter((a) => !low.has(drawn(a)));
+        // Nor has a costume's wing that covers its shoulder, where the
+        // champion's own is the same drawing raised, only open there.
+        const isRaised = (a: { key: string }) => drawn(a).endsWith("-raised"),
+          covered =
+            redesignOf(s.champion)?.raisedAsResting && !worn.some(isRaised);
+        const shared = own.filter(
+          (a) => !low.has(drawn(a)) && !(covered && isRaised(a)),
+        );
         expect(parts.length, `${s.id} stage ${stage}`).toBe(shared.length);
         parts.forEach((a, i) => {
           const where = `${a.key} stage ${stage}`;

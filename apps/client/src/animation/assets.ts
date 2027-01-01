@@ -56,6 +56,7 @@ import {
 } from "./mirrored-art";
 import { dressesShoulders } from "../skins/tailored/preview";
 import { drawsNothing, emptyArt } from "./empty-art";
+import { noteOnlyRaised } from "./only-raised";
 export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
@@ -616,6 +617,7 @@ function makeRigAssets(
         if (isEmpty(id, dir, part, look, drawings.get(dir)!)) return [];
         if (borrows(id, dir, part, look, drawings)) return [];
         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
+        noteOnlyRaised(a.key, lastSvg);
         return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
       }),
     ),

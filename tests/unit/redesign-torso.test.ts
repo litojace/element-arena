@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
+import { OVER_CLOTHES } from "../../apps/client/src/champion-redesign/over-clothes";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureLayers } from "../../apps/client/src/creature-design";
@@ -32,5 +33,14 @@ describe("the torso over the arms' roots", () => {
     expect(Math.min(...heights)).toBeGreaterThan(ARMPIT);
     // A champion with a long neck has that neck's two lines, and no more.
     expect([0, 2]).toContain(neck.length);
+  });
+
+  it("Terradon's mossy stones lie on its clothes", () => {
+    const body = bodyOf("terradon", "terradon-stars-stripes");
+    const stones = body.indexOf(OVER_CLOTHES),
+      cloth = body.lastIndexOf("skin-");
+    expect(cloth).toBeGreaterThan(-1);
+    expect(stones).toBeGreaterThan(-1);
+    expect(stones).toBeGreaterThan(cloth);
   });
 });

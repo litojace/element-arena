@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
-  OVER_ARMS,
+  ONLY_RAISED,
   OVER_CLOTHES,
 } from "../../apps/client/src/champion-redesign/over-clothes";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
@@ -28,7 +28,7 @@ function placed(part: CreaturePart, dir: "down" | "left", skin?: string) {
   const open: string[] = [];
   for (const [tag] of layers[part].matchAll(/<g\b[^>]*>|<\/g>/g)) {
     if (tag === `<g ${OVER_CLOTHES}>`)
-      return open.filter((g) => g.includes("transform"));
+      return open.flatMap((g) => g.match(/transform="[^"]*"/) ?? []);
     if (tag === "</g>") open.pop();
     else open.push(tag);
   }
@@ -45,12 +45,10 @@ describe("the stones on Terradon's shoulders", () => {
   it.each(skins.map((s) => s.id))(
     "sit in %s where its own look has them",
     (skin) => {
-      expect(placed("shoulder", "down")).toHaveLength(1);
-      expect(placed("shoulder", "down", skin)).toEqual(
-        placed("shoulder", "down"),
-      );
-      // On the torso a raised arm would cover them.
-      expect(placed("body", "down", skin)).toBeNull();
+      for (const part of ["body", "shoulder"] as const) {
+        expect(placed(part, "down"), part).toHaveLength(1);
+        expect(placed(part, "down", skin), part).toEqual(placed(part, "down"));
+      }
     },
   );
   it("sit so in profile too, over the Astral Court's mantle", () => {
@@ -61,20 +59,19 @@ describe("the stones on Terradon's shoulders", () => {
   });
 });
 
-// A strap crosses the shoulder: on the torso, a raised arm cut it in two.
+// A strap crosses the shoulder: on the torso alone, a raised arm cut it in two.
 describe.each(["tidefin", "pyranda"] as const)("the strap of %s", (id) => {
   beforeEach(() => useRedesign(id, POLISHED[id]!));
   afterEach(() => useRedesign(id, null));
-  const strapOn = (part: CreaturePart, skin?: string) =>
-    creatureLayers(id, "down", "normal", skin ? { skin } : undefined).layers[
-      part
-    ].includes(OVER_ARMS);
+  const shoulder = (dir: "down" | "up", skin?: string) =>
+    creatureLayers(id, dir, "normal", skin ? { skin } : undefined).layers
+      .shoulder;
 
-  it("lies over its arms from the front", () => {
-    expect(strapOn("shoulder")).toBe(true);
-    expect(strapOn("body")).toBe(false);
+  it("is there again over a raised arm, from the front", () => {
+    expect(shoulder("down")).toContain(ONLY_RAISED);
+    expect(shoulder("up")).not.toContain(ONLY_RAISED);
   });
   it("stays under what it wears", () => {
-    expect(strapOn("shoulder", `${id}-moonlit-tea`)).toBe(false);
+    expect(shoulder("down", `${id}-moonlit-tea`)).not.toContain(ONLY_RAISED);
   });
 });

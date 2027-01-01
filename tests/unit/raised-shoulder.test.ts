@@ -1,0 +1,107 @@
+import type { CharacterId } from "@arena/shared";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  raisedOverTorso,
+  frontPartOrder,
+} from "../../apps/client/src/art/creature-part-order";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  lieOnShoulder,
+  meetRestingPaw,
+  pawsFrom,
+  reachLimbs,
+} from "../../apps/client/src/champion-redesign/rig-limbs";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import {
+  COVERED,
+  liesOverShoulders,
+} from "../../apps/client/src/skins/tailored/over-shoulders";
+
+/**
+ * A raised arm grows out of the body (owner, 1 Jan: the shoulder joint of a
+ * raised arm was wrong). How it looks is measured on the game's own rig in
+ * tests/visual/raised-shoulders.spec.ts.
+ */
+const BOTH = { armL: true, armR: true };
+const IDS = Object.keys(POLISHED) as CharacterId[];
+afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
+
+describe("the order of a raised arm and the torso", () => {
+  const order = (raised: typeof BOTH, skin?: string) => {
+    useRedesign("voltkit", POLISHED.voltkit!);
+    return raisedOverTorso(
+      frontPartOrder("voltkit"),
+      raised,
+      (part) => part,
+      skin,
+    );
+  };
+
+  it("is over it, and under what lies on the shoulder and the head", () => {
+    const up = order(BOTH);
+    expect(up.indexOf("armR")).toBeGreaterThan(up.indexOf("body"));
+    for (const over of ["shoulder", "head"] as const)
+      expect(up.indexOf("armR"), over).toBeLessThan(up.indexOf(over));
+  });
+  it("moves only the arm that is raised", () => {
+    const up = order({ armL: false, armR: true });
+    expect(up.indexOf("armL")).toBeLessThan(up.indexOf("body"));
+    expect(up.indexOf("armR")).toBeGreaterThan(up.indexOf("body"));
+  });
+  it("comes out from under a cape, and lies over a kimono", () => {
+    const cape = order(BOTH, "voltkit-wayfarer"),
+      kimono = order(BOTH, "voltkit-wa-no-kokoro");
+    expect(cape.indexOf("armR")).toBeLessThan(cape.indexOf("body"));
+    expect(kimono.indexOf("armR")).toBeGreaterThan(kimono.indexOf("body"));
+  });
+});
+
+describe("costumes over the shoulders", () => {
+  it("are all costumes of the game", () => {
+    const named = Object.entries(COVERED).flatMap(([id, skins]) =>
+      skins.map((skin) => `${id}-${skin}`),
+    );
+    expect(named.length).toBeGreaterThan(100);
+    expect(named.filter((skin) => !(skin in SKIN_ART))).toEqual([]);
+    expect(named.every(liesOverShoulders)).toBe(true);
+  });
+  it("are none of a champion without one", () => {
+    expect(liesOverShoulders(null)).toBe(false);
+  });
+});
+
+describe("a raised drawing that is the resting one", () => {
+  const halcyra = POLISHED.halcyra!;
+
+  it("changes over where it is, and as long as it is", () => {
+    const { rest, raised } = pawsFrom(halcyra)!;
+    expect(raised).toEqual(rest);
+    const at = () => {
+      const limb = { x: 0, y: 0, rotation: -0.7, scaleX: 1, scaleY: 1 };
+      return { armL: { ...limb, rotation: 0.7 }, armR: limb };
+    };
+    const wings = at(),
+      closed = at(),
+      none = { armL: false, armR: false };
+    const now = reachLimbs(halcyra, wings, "down", none, { drawn: BOTH });
+    reachLimbs(halcyra, closed, "down", none, { drawn: none });
+    expect(now).toEqual(BOTH);
+    expect(wings).toEqual(closed);
+    expect(meetRestingPaw(halcyra, wings.armR, "down", 1, 1)).toBeCloseTo(0);
+  });
+});
+
+describe("what lies on a shoulder", () => {
+  const moved = (dir: "down" | "left" | "up") => {
+    const stone = { x: 1, y: 2, rotation: 0 };
+    lieOnShoulder(POLISHED.terradon!, stone, { x: 5, y: 6, rotation: 1 }, dir);
+    return stone;
+  };
+  it("goes with the near arm in profile", () => {
+    expect(moved("left")).toMatchObject({ x: 5, y: 6 });
+  });
+  it.each(["down", "up"] as const)("stays on the torso (%s)", (dir) => {
+    expect(moved(dir)).toEqual({ x: 1, y: 2, rotation: 0 });
+  });
+});
