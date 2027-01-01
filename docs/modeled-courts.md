@@ -347,6 +347,7 @@ before as they are.
 | `stones.py`, `crystal.py`            | what cover is built of                                               |
 | `lanterns.py`                        | paper lanterns on a cord, and the posts that hold them               |
 | `cloudsea.py`, `banks.py`            | the sea of clouds, and the banks that hide what stands in it         |
+| `rain.py`, `adrift.py`               | still rain far off; sky lanterns and sparks, painted and still       |
 
 - **Slabs:** `Floor(joint=…)` is how dark the joints are. A zone whose floor looks
   flat beside today's wants a darker joint and a wider range of slab tones
@@ -357,9 +358,17 @@ before as they are.
   reads as a warning.
 - **Clouds:** `Sea(clear=…)` keeps clouds off what stands above a level, and
   `Sea(inside=…, inner=…)` lights a cloud from within, still, for the storm zone.
-  A cloud hides a foot only where one sees the cloud: under a straight wall the
-  lump before its middle stands as high as those at its ends
-  (`spire_zone_5/far.py`), or the wall hangs there like a wedge.
+  `Sea(high=…)` is another color of sky past the haze; start it low enough that
+  the camera sees it (about y -50 to -235).
+- **A tall wall that goes down into the clouds** (a tower) needs no cloud before
+  its foot: fade it slowly with `Sea(sunk=(-172, -318), amid=150)`. A short fade
+  cuts through its rows of windows, and without `amid` the middle of a broad wall
+  goes dark.
+- **A court named for its light needs that light.** A trial of zone 5 lost the
+  dawn and one of zone 6 its embers, though each stone was right. Put the trial
+  beside today's picture and name what today's has that it hasn't, first.
+- **Coals are dim** (`glow=0.22`, two in five gone out): brighter, they read as a
+  hazard one can stand in.
 - **Crystals lean.** The whole piece, points included, has to stay within 1.5 px
   of its footprint at the sides, or `cut.py` refuses it after the long render.
   Measure a trial picture of each piece first.

@@ -46,6 +46,9 @@ class Sea:
     # A tall built thing takes longer over it than a rock: its rows of windows
     # would show a short fade as a cut.
     sunk: tuple = SUNK
+    # Amid a broad wall nothing else is near, and a sunk point there takes its color
+    # from so far off (px). 0: from nowhere, and it goes dark.
+    amid: float = 0
     # Light held inside the clouds, still: where (drawn px), how wide, how strong;
     # and its color.
     inside: tuple = ()
@@ -83,9 +86,8 @@ def sink(sea, layer, img, clouded, keep=0):
     gone = thing * smooth(*sea.sunk, layer.up())
     round_it = 1 - np.clip(layer.blur(thing, 3) * 4, 0, 1)
     behind, seen = round_about(layer, clouded, round_it, 34)
-    if seen.min() < 0.02:
-        # Amid a broad wall nothing else is that near: look further.
-        wider, _ = round_about(layer, clouded, round_it, 150)
+    if sea.amid and seen.min() < 0.02:
+        wider, _ = round_about(layer, clouded, round_it, sea.amid)
         behind = mix(behind, wider, smooth(0.02, 0.004, seen))
     # A thing's edge is half something else, and the pen's line lies outside that.
     here = 1 - keep

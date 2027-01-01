@@ -32,6 +32,8 @@ import coverOf3 from "./painted/spire-zone-3-cover.json";
 import nearOf3 from "./painted/spire-zone-3-near.json";
 import coverOf4 from "./painted/spire-zone-4-cover.json";
 import nearOf4 from "./painted/spire-zone-4-near.json";
+import coverOf7 from "./painted/spire-zone-7-cover.json";
+import nearOf7 from "./painted/spire-zone-7-near.json";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -177,6 +179,36 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
         { x: 640, y: -279 },
         { x: 1547, y: -240 },
         { x: 873, y: -277 },
+      ],
+    },
+  },
+  7: {
+    name: spireModelId(7),
+    cover: coverOf7,
+    near: nearOf7,
+    plain: {
+      ground: "#464e59",
+      wall: "#4f5b75",
+      cover: "#8994a0",
+      coverEdge: "#1a1e26",
+    },
+    glow: { x: 52, y: 415 },
+    // A storm's dusk; the stars glint where its clouds are thin.
+    sky: {
+      lights: [
+        [190, 196, 214],
+        [92, 100, 140],
+      ],
+      stars: [
+        { x: 1541, y: -241 },
+        { x: -207, y: -37 },
+        { x: 916, y: -250 },
+        { x: 1282, y: -96 },
+        { x: -45, y: 506 },
+        { x: 153, y: -239 },
+        { x: 1737, y: 330 },
+        { x: 582, y: -236 },
+        { x: -143, y: -236 },
       ],
     },
   },
