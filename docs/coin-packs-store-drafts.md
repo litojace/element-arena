@@ -377,13 +377,12 @@ trace of the login, as for everyone else.
 
 "Can I buy coins with money?" says "Only in one way". Proposed:
 
-> Yes, in the iPhone app. There are five
-> **coin packs**, which you can buy as often as you like, and the **Founder
-> pack**, a one-time supporter pack with 12,000 coins plus the Founder frame,
-> aura and title, which nothing else gives. Prices are shown in your store's
-> currency. You can also earn coins by playing, and against other players
-> nothing you can buy gives an edge. The website and the browser game sell
-> nothing.
+> Yes, in the iPhone and iPad app. There are five **coin packs**, which you can
+> buy as often as you like, and the **Founder pack**, a one-time supporter pack
+> with 12,000 coins plus the Founder frame, aura and title, which nothing else
+> gives. Prices are shown in your store's currency. You can also earn coins by
+> playing, and against other players nothing you can buy gives an edge. The
+> website and the browser game sell nothing.
 
 A new question, "I bought coins and they aren't here":
 
@@ -410,7 +409,9 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 
 **Not in the game yet:** it waits for the owner's yes.
 
-These change with 2.0, not before: until then they would be untrue.
+These go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
+server ([coin-packs-launch-day.md](coin-packs-launch-day.md), step 2). Every
+legal change of 2.0 on one page: [legal-2-0-changes.md](legal-2-0-changes.md).
 
 ## 6. The Terms page (legal text, English only)
 
