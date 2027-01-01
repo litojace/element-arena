@@ -3,6 +3,7 @@ round the rim in the story's soft fog and a warm haze over the crater."""
 import courtkit  # noqa: F401
 import os
 
+import cv2
 import fog_brush
 import numpy as np
 from kinds import THING
@@ -24,6 +25,11 @@ WANDER = 0
 BREATH = "#f0905a", 0.24
 # The coals' own light: its color, how much at most, how far it reaches (px).
 EMBERS = "#ffb070", 0.30, 190
+
+
+# Rock narrower than this at the rim is closed over, past this far from the
+# floor, where it sticks out by about this much (px).
+SLIVER, RIM, STICKS = 52, 215, 9
 
 
 def deep(layer):
@@ -52,6 +58,25 @@ def embers(layer):
     return (EMBERS[1] * smooth(1.0, 0.05, far) * (layer.rows() < -24)).astype(np.float32)
 
 
+def close_slivers(layer, clouds, img):
+    """Cloud over thin bits of rock that peep through a gap at the rim: a spike
+    or a crumb there reads as something that floats. Broad rock stays."""
+    round_ = lambda px: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * round(px * layer.scale) + 1,) * 2)
+    seen = ((clouds.cover < 0.50) & (layer.kind == THING)).astype(np.uint8)
+    broad = cv2.morphologyEx(seen, cv2.MORPH_OPEN, round_(SLIVER / 2))
+    rim = np.maximum(-layer.cols(), layer.cols() - 1600) > RIM
+    thin = ((seen > broad) & rim).astype(np.uint8)
+    # The corners of broad rock come off as well: only what sticks out is a sliver.
+    count, name, stats, _ = cv2.connectedComponentsWithStats(thin)
+    out = [n for n in range(1, count) if stats[n, cv2.CC_STAT_AREA] > (STICKS * layer.scale) ** 2]
+    mask = cv2.dilate(np.isin(name, out).astype(np.uint8), round_(13)) * (1 - cv2.dilate(broad, round_(2)))
+    # The color of the whole cloud beside it, and of nothing else.
+    cloud = (clouds.cover > 0.985).astype(np.float32)
+    near = lambda a: cv2.GaussianBlur(a, (0, 0), 16 * layer.scale)
+    fill = near(img * cloud[..., None]) / np.maximum(near(cloud), 1e-3)[..., None]
+    return mix(img, fill, cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.6 * layer.scale))
+
+
 def air(layer, img):
     low = smooth(-150, -400, layer.up())
     veil = (0.75 * low * (1 - over_lake(layer))).astype(np.float32)
@@ -61,6 +86,7 @@ def air(layer, img):
         clouds = fog_brush.read(layer, layer.stem, None)
         painted, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
         clear = over_lake(layer)
+        painted = close_slivers(layer, clouds, painted.astype(np.float32))
         img = mix(painted, img, clear)
         layer.hidden = under = smooth(0.05, 0.6, clouds.cover) * (1 - clear)
     # Far off the clouds sink into the evening sky.
