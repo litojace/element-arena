@@ -1,0 +1,70 @@
+// Close-ups of champions at the moment of each move when an arm is highest, on
+// the game's own rig, and a table of how every arm went (<out>.json).
+//   npx tsx scripts/champion-redesign/raised-arms-sheet.ts <out.png> <champion,…|all> [dirs] [moves] [skin]
+// dirs: down,left,right,up. SCALE: px a rig unit (6 is 3x a battle's).
+// MIDDLE, CELL: what part of the body a cell shows.
+import { writeFileSync } from "node:fs";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import type {
+  ArmScene,
+  ArmsSheet,
+} from "../../tests/visual/harness/raised-arms";
+import { withHarness, withRigPage } from "./harness";
+
+const [, , out, who, dirs = "down", moves = "wave,victory", skin] =
+  process.argv;
+if (!out || !who)
+  throw new Error("raised-arms-sheet: <out.png> <champion,…|all>");
+const ids = (
+  who === "all" ? Object.keys(CHARACTERS).sort() : who.split(",")
+) as CharacterId[];
+const {
+  SCALE = "4",
+  MIDDLE = "-2",
+  CELL = "340x330",
+  AT,
+  COLUMNS,
+} = process.env;
+const [width, height] = CELL.split("x").map(Number);
+const scenes: ArmScene[] = ids.flatMap((id) =>
+  dirs.split(",").flatMap((dir) =>
+    moves.split(",").flatMap((move) =>
+      (AT ? AT.split(",").map(Number) : ["highest" as const]).map((at) => ({
+        id,
+        move: move as ArmScene["move"],
+        dir: dir as ArmScene["dir"],
+        skin: skin
+          ? { skin, stage: Number(process.env.STAGE ?? 3) as 1 | 2 | 3 }
+          : null,
+        at,
+      })),
+    ),
+  ),
+);
+const sheet: ArmsSheet = {
+  cell: { width, height },
+  columns: Number(COLUMNS ?? 6),
+  scale: Number(SCALE),
+  background: "#a9bacb",
+  middle: Number(MIDDLE),
+  seconds: 2.4,
+};
+await withHarness(() =>
+  withRigPage("polished", async (page) => {
+    const { url, told } = await page.evaluate(
+      async ([scenes, sheet]) => {
+        const m = await import("/raised-arms.ts" as string);
+        const arms = m.raisedArms(scenes, sheet);
+        await arms.loaded;
+        const told = arms.draw();
+        return { url: arms.picture() as string, told };
+      },
+      [scenes, sheet] as const,
+    );
+    writeFileSync(out, Buffer.from(url.slice(url.indexOf(",") + 1), "base64"));
+    writeFileSync(
+      `${out}.json`,
+      JSON.stringify(scenes.map((s, i) => ({ ...s, ...told[i] }))),
+    );
+  }),
+);
