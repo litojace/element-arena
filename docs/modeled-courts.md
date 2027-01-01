@@ -338,6 +338,11 @@ which comes while the stairs are open. `match-nothing-loads.spec.ts` climbs both
 (`spire`, `summit`). A story stage on a zone's court gets it too; a
 story court's own look (`story/court/`) stays its own.
 
+The page before the fight opens on its place's own colors. After a zone or a raid
+arena is in, measure them again
+(`scripts/stage-briefings/light.spec.ts`, `-g "spire 2"` for one) and commit
+`briefing/place-light.json` with it.
+
 **A raid arena:** add a row to `MODELED_ARENAS` in
 `apps/client/src/courts/modeled-raid.ts`: its name, its `-cover.json` (empty for
 every arena but the Coliseum) and four plain colors; `wall` is also what the
