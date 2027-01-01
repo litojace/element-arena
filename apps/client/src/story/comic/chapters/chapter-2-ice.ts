@@ -16,7 +16,7 @@ const AT_THE_TOP: ComicActor[] = [
     tag: true,
     on: "the wave",
     // (The crest ends under its tail: past that is the sky.)
-    onWide: 0.53,
+    onWide: 0.6,
     spot: { x: 59.5, bottom: WAVE_AT.bottom + 48, height: 26 },
   },
   {

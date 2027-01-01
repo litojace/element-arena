@@ -55,7 +55,6 @@ import { SEVEN_CARDS_SET } from "./seven-cards";
 import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
-import { VALE_NIGHT_SET } from "./vale-night";
 import { WELL_SET } from "./well";
 import { ATRIUM_DOORS_SET } from "./atrium-doors";
 import { ATRIUM_FRONT_SET } from "./atrium-front";
@@ -96,7 +95,6 @@ import { YARD_GATE_SET } from "./yard-gate";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
-  VALE_NIGHT_SET,
   SHALLOWS_DOCK_SET,
   SHALLOWS_WRECK_SET,
   SHALLOWS_EVENING_SET,

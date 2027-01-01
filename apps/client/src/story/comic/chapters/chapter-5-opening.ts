@@ -300,7 +300,7 @@ const MADAME_SUNNY: ComicActor = {
   who: "madameSunny",
   pose: "idle",
   facing: "right",
-  tilt: 7,
+  lean: 7,
   glasses: { pair: "lilac" },
   on: "the step",
   spot: { x: 38, bottom: 15.5, height: 32 },
