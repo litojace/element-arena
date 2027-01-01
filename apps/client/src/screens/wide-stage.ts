@@ -120,9 +120,10 @@ export function mountWideStage(host: WideStageHost): WideStage {
           },
           timing,
         ),
-        // Its corners' light goes with its edge.
+        // Its corners' light goes with its edge: by its scale, which like the
+        // cut keeps moving while the scene's first frame keeps the page busy.
         stage.animate(
-          { right: [`${hidden}px`, "0px"] },
+          { scale: [`${own.width / (own.width + hidden)} 1`, "1 1"] },
           { ...timing, pseudoElement: "::before" },
         ),
         live.animate(

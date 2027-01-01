@@ -21,6 +21,10 @@
     bottom: 0;
     transform: none;
   }
+  /* Its corners' light grows from its left edge, which stands still. */
+  :root[data-ui="poster"] .fit-room[data-wide-stage] > .fit-stage::before {
+    transform-origin: left;
+  }
   /* Its buttons fade where they stand: at its own right edge. */
   :root[data-ui="poster"]
     .fit-room[data-wide-stage]

@@ -126,6 +126,43 @@ test.describe("at 667×375", () => {
     await expect(slot).toHaveAttribute("aria-selected", "true");
   });
 
+  // The corners' light moved by its `right`: while the scene's first frame
+  // kept the page busy it stayed behind the stage's edge, and a seam showed.
+  test("the stage grows by what moves while the page is busy", async ({
+    page,
+  }) => {
+    await wardrobeIn(page, "voltkit-stormcrown");
+    await page.evaluate(() => {
+      const room = document.querySelector<HTMLElement>(".fit-room")!;
+      new MutationObserver((_, seen) => {
+        seen.disconnect();
+        // (The script starts its moves in the same task as it opens.)
+        (window as any).__moved = room
+          .getAnimations({ subtree: true })
+          .filter((move) => !(move instanceof CSSTransition))
+          .filter((move) => !(move instanceof CSSAnimation))
+          .flatMap((move) => {
+            const effect = move.effect as KeyframeEffect,
+              frame = effect.getKeyframes()[0]!,
+              timing = ["offset", "computedOffset", "easing", "composite"];
+            return Object.keys(frame)
+              .filter((key) => !timing.includes(key))
+              .map((key) => `${effect.pseudoElement ?? ""} ${key}`.trim());
+          });
+      }).observe(room, { attributeFilter: ["data-wide-stage"] });
+    });
+    await press(page, "entrance");
+    await expect.poll(phase(page)).toBe("open");
+    const moved = await page.evaluate(() => (window as any).__moved);
+    expect([...new Set(moved)].sort()).toEqual([
+      "::before scale",
+      "clipPath",
+      "opacity",
+      "scale",
+      "translate",
+    ]);
+  });
+
   test("Escape ends the scene, not the Wardrobe", async ({ page }) => {
     await wardrobeIn(page, "voltkit-stormcrown");
     await press(page, "victory");
