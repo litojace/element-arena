@@ -79,6 +79,7 @@ const unseenCamera = ({ width, height }: Phaser.Cameras.Scene2D.Camera) => ({
   height,
   zoom: 1,
   worldView: { x: 0, y: 0, width: 0, height: 0 },
+  midPoint: { x: 0, y: 0 },
 });
 
 /** What drawEachFrame (fx-kits.ts) asks of a tween: a count from 0 to 1. */

@@ -34,12 +34,23 @@ const STRING_TIED: ComicProp = {
   tilt: -23,
 };
 
-/** The rest of the string, on the stones by Pyranda's paws. */
+/** The rest of the string, on the stones by Pyranda's paws. Puff brings it. */
 const COIL_AT_ITS_FEET: ComicProp = {
   picture: "festival-coil",
-  spot: { x: 49, bottom: 9, height: 11 },
+  spot: { x: 46, bottom: 12, height: 11 },
   front: true,
 };
+
+/** Behind it, having pushed it all the way up. */
+const PUFF_WITH_THE_COIL: ComicActor = {
+  who: "puff",
+  pose: "idle",
+  facing: "left",
+  mood: "happy",
+  spot: { x: 54, bottom: 14, height: 20 },
+};
+/** How far off to the side the two come in from, percent of the panel. */
+const PUFF_FROM = 45;
 
 /**
  * Let go of, it hangs from the lantern's hem to its coil on the stones; its
@@ -228,8 +239,16 @@ export const CHAPTER_6_LANDING: Comic = {
               mood: "hurt",
               light: 0.14,
               on: "the air",
-              floats: 21,
-              spot: { x: 62, bottom: 38, height: 28 },
+              floats: 35,
+              spot: { x: 64, bottom: 53, height: 23 },
+            },
+            {
+              who: "pyranda",
+              pose: "idle",
+              facing: "right",
+              mood: "focus",
+              turns: [{ at: 3000, facing: "left" }],
+              spot: { x: 60, bottom: 13, height: 37 },
             },
             {
               who: "cindrake",
@@ -299,7 +318,8 @@ export const CHAPTER_6_LANDING: Comic = {
               light: 0.3,
               on: "the air",
               floats: 8,
-              begins: { x: -2, up: 62 },
+              // From where it hung on the page before.
+              begins: { x: -3.5, up: 33 },
               legs: [{ at: 200, ms: 4000, to: { x: 0, up: 0 } }],
               spot: { x: 67.5, bottom: 21, height: 19 },
             },
@@ -430,14 +450,24 @@ export const CHAPTER_6_LANDING: Comic = {
             to: { x: 0, y: -3, zoom: 1.3 },
             ms: 6600,
           },
-          props: [COIL_AT_ITS_FEET],
+          props: [
+            {
+              ...COIL_AT_ITS_FEET,
+              slide: {
+                from: { x: PUFF_FROM, y: 0 },
+                at: 0,
+                ms: 2200,
+                asLeg: true,
+              },
+            },
+          ],
           actors: [
             {
               who: "pyranda",
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 38, bottom: 14, height: 40 },
+              spot: { x: 35.5, bottom: 14, height: 40 },
             },
             {
               who: "lumiwick",
@@ -450,7 +480,12 @@ export const CHAPTER_6_LANDING: Comic = {
                 { at: 2600, mood: "hurt" },
                 { at: 5400, mood: "happy" },
               ],
-              spot: { x: 64, bottom: 22, height: 30 },
+              spot: { x: 64.5, bottom: 22, height: 30 },
+            },
+            {
+              ...PUFF_WITH_THE_COIL,
+              begins: { x: PUFF_FROM },
+              legs: [{ at: 0, ms: 2200, to: { x: 0 }, gait: "walk" }],
             },
           ],
           bubbles: [
@@ -494,7 +529,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 38, bottom: 14, height: 40 },
+              spot: { x: 35.5, bottom: 14, height: 40 },
             },
             {
               who: "lumiwick",
@@ -504,8 +539,9 @@ export const CHAPTER_6_LANDING: Comic = {
               on: "the air",
               floats: 6,
               moods: [{ at: 2100, mood: "happy" }],
-              spot: { x: 64, bottom: 20, height: 30 },
+              spot: { x: 64.5, bottom: 20, height: 30 },
             },
+            PUFF_WITH_THE_COIL,
           ],
           bubbles: [
             {

@@ -135,7 +135,16 @@ describe("a move aimed away from the camera", () => {
     "%s lights nothing over it as it leaves",
     (id, ability) => {
       const { scene, fx, at } = battle(),
-        glow = vi.spyOn(fx, "glow");
+        glow = vi.spyOn(fx, "glow"),
+        // What stands behind them is under them, light and all.
+        behind = new Set<unknown[]>(),
+        among = fx.lightsStandingAt.bind(fx);
+      vi.spyOn(fx, "lightsStandingAt").mockImplementation((y, draw) => {
+        const before = glow.mock.calls.length;
+        among(y, draw);
+        if (y < ME.y)
+          glow.mock.calls.slice(before).forEach((c) => behind.add(c));
+      });
       skillFxKit.cast[id]?.(
         scene,
         ability,
@@ -148,7 +157,7 @@ describe("a move aimed away from the camera", () => {
       );
       // On the floor a glow lies under every fighter.
       const lit = glow.mock.calls
-        .filter(([, , , , , onFloor]) => !onFloor)
+        .filter((call) => !call[5] && !behind.has(call))
         .map(([x, y, radius]) => ({ x, y, radius }))
         .filter((l) => Math.hypot(l.x - ME.x, l.y - (ME.y - 12)) < l.radius);
       expect(lit).toEqual([]);
