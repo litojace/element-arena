@@ -21,7 +21,9 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "ストーリー",
-  "story.comic.skip": "スキップ",
+  "story.comic.skip": "長押しでスキップ",
+  "story.comic.holdOn": "もうちょっと長押し！",
+  "story.comic.skipKey": "Escキーですぐスキップ",
   "story.comic.auto": "オート",
   "story.comic.back": "戻る",
   "story.comic.next": "次へ",

@@ -21,7 +21,9 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "Historia",
-  "story.comic.skip": "Saltar",
+  "story.comic.skip": "Mantén para saltar",
+  "story.comic.holdOn": "Mantén un poquito más",
+  "story.comic.skipKey": "Esc salta al instante",
   "story.comic.auto": "Auto",
   "story.comic.back": "Atrás",
   "story.comic.next": "Seguir",

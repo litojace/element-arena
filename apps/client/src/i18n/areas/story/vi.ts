@@ -21,7 +21,9 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "Cốt truyện",
-  "story.comic.skip": "Bỏ qua",
+  "story.comic.skip": "Giữ để bỏ qua",
+  "story.comic.holdOn": "Giữ thêm chút nữa nha",
+  "story.comic.skipKey": "Phím Esc bỏ qua ngay",
   "story.comic.auto": "Tự chạy",
   "story.comic.back": "Lùi lại",
   "story.comic.next": "Tiếp",
