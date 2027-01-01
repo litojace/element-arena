@@ -256,13 +256,13 @@ export const CHAPTER_3_GARDENER: Comic = {
             to: { x: 0, y: 0, zoom: 1 },
             ms: 3500,
           },
-          props: hedgeCat(64, 13, 80),
+          props: hedgeCat(64, 15, 79),
           actors: [
             {
               ...bramble,
               mood: "normal",
               moods: [{ at: 2300, mood: "hurt" }],
-              spot: { x: 46, bottom: 11, height: 39 },
+              spot: { x: 46, bottom: 13, height: 38.5 },
             },
             {
               who: "you",
@@ -278,7 +278,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               facing: "down",
               mood: "happy",
               comes: { at: 2500, ms: 600 },
-              spot: { x: 87, bottom: 11, height: 41 },
+              spot: { x: 87, bottom: 13, height: 40.5 },
             },
           ],
           bubbles: [
