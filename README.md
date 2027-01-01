@@ -58,6 +58,21 @@ now on, on top of the new end card:
   Purchases line, no App Store badge, no Apple credit.
 - The Instagram session builds both for its pets and New Year Reels. Reuse its scripts once the owner approves the look.
 
+## Music of their own, not made by AI (the owner, 31 Dec, about 7:45 PM PT)
+
+"Reel sau này dùng nhạc riêng không phải AI đi", "Nhưng m phải cố gắng làm nhạc cho thật hay". The full rule: #2188,
+`docs/instagram.md` on main, "New Reels carry music of their own". For the refilm:
+
+- **None of the game's songs** (they are made with Gemini). Every 2.0 Reel here plays one today.
+- Instead, an old tune in the public domain on recorded instruments, or a recording by people whose license allows an ad,
+  with the license noted beside the film. Never from an AI music maker.
+- It is fitted to the film: the tune and mood to its story, its phrases and accents to the cuts and the best moment, with a
+  real ending. **Two or three versions go to the owner to choose from** before anything else is finished.
+- `retake.ts` lays the old sound track, song and all, under the new film. So it can't finish these as it is: the game's
+  sounds must be rendered again without the song, then mixed with the new music. Cuts timed to the old song's beats are
+  fitted anew, or the new music to them.
+- The New Year film's way of making it: `song.py` on `claude/instagram-new-year`.
+
 ## Sunbara leaving its bath (#1950, 27 Dec, 9:07 AM PT)
 
 The owner noticed a bot Sunbara walk out of its Warm Spring; #1950 mends the bots. The lead's rule for the refilm: where a viewer could **see** Sunbara
