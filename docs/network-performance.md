@@ -355,7 +355,8 @@ from players' phones:
   median fps, 95th percentile frame time, share of time in frames that
   missed 30 fps, frames over 250 ms (stalls), graphics level and setting,
   canvas density, device memory and cores, plus the mode, players, bots,
-  raid boss and champion. No account or name. Slow frames are kept (only
+  raid boss and champion, and whether skills had their light (`skillLight`;
+  an older app sends none). No account or name. Slow frames are kept (only
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),

@@ -1,7 +1,8 @@
 /**
- * Whether skills are drawn with their light. Off until the owner has tried it
- * on a phone: `?light=1` in the address asks for it, or `ea-skill-light` =
- * "on" saved on this device.
+ * Whether skills are drawn with their light: for every player, at every
+ * graphics level (lamp.ts draws less of it on Low and with Reduce motion).
+ * To compare, `?light=0` in the address leaves it out, or `ea-skill-light` =
+ * "off" saved on this device; `?light=1` shows it whatever is saved.
  */
 const SETTING_KEY = "ea-skill-light";
 
@@ -15,12 +16,11 @@ export function setLightsOn(now: boolean | undefined) {
 }
 function askedFor(): boolean {
   try {
-    return (
-      new URLSearchParams(location.search).get("light") === "1" ||
-      localStorage.getItem(SETTING_KEY) === "on"
-    );
+    const asked = new URLSearchParams(location.search).get("light");
+    if (asked === "0" || asked === "1") return asked === "1";
+    return localStorage.getItem(SETTING_KEY) !== "off";
   } catch {
     // Storage is blocked, or there is no page: as if nothing was asked for.
-    return false;
+    return true;
   }
 }
