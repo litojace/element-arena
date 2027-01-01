@@ -55,7 +55,7 @@ export const CHAPTER_6_FORTY_SEVEN: Comic = {
             },
           ],
           // Set down on the pile: a tap, and it stays there.
-          cues: [{ at: 1200, cue: "nut", cutAfter: 120 }],
+          cues: [{ at: 1200, cue: "nut", cutAfter: 120, fadeOut: 0 }],
           bubbles: [
             {
               who: "pyranda",

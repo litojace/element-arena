@@ -223,7 +223,13 @@ const justNice: ComicPanel = {
   ms: 5000,
   // Four chews.
   cues: [
-    { at: 2000, cue: "chew", cutAfter: 340, repeat: { times: 4, every: 450 } },
+    {
+      at: 2000,
+      cue: "chew",
+      cutAfter: 340,
+      fadeOut: 90,
+      repeat: { times: 4, every: 450 },
+    },
   ],
   camera: {
     // The moon-bed's tip and its stars under the words.

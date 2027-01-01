@@ -578,7 +578,7 @@ it("plays a comic's cue at its own pitch, and cut off where the page says", asyn
     .slice(gates)
     .filter((g) =>
       g.gain.linearRampToValueAtTime.mock.calls.some(
-        ([to, at]) => to === 0 && at > 5.4 && at < 5.5,
+        ([to, at]) => to === 0 && at > 5.55 && at < 5.65,
       ),
     );
   expect(cuts).toHaveLength(1);
