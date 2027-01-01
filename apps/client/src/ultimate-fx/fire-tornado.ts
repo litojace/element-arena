@@ -24,7 +24,7 @@ export interface TornadoShape {
 }
 /** Sunfire Pillar's: broad and heavy. */
 export const HEAVY: TornadoShape = {
-  ...{ waist: 0.32, crown: 1.05, foot: 0.56, waistAt: 70, crownAt: 430 },
+  ...{ waist: 0.36, crown: 1.05, foot: 0.56, waistAt: 70, crownAt: 430 },
   spin: 1.25,
 };
 
@@ -183,7 +183,7 @@ function crowdedWith(fx: Fx) {
 }
 
 /** Where it stands on the lava its foot melts into it, over this much (px). */
-const MELTS = 30;
+const MELTS = 14;
 
 /** Draws it. What stands behind it is hidden: `depth` says who does. `behind`
  * and `before` are the layers under and over it. */

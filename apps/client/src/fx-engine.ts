@@ -209,6 +209,9 @@ export const STAND_STEP = 16;
  * little a step that a whole court of them stays within a tick (1e-6).
  */
 const RAISED_STEP = 1e-9;
+/** What lies just under a standing layer, over the row behind it, is this much
+ * lower: less than the least step between two rows. */
+export const UNDER_STAND = RAISED_STEP / 2;
 /**
  * How far past the court's top and bottom (ground px) things may stand: the
  * widest ultimate, begun at its very edge.

@@ -96,3 +96,30 @@ it("sweeps round where it folds back at the column's side", () => {
       expect(turned, `head at ${head.toFixed(3)}`).toBeLessThan(0.26);
     }
 });
+
+it("its head is drawn whole over the column, faint as it comes, or not at all", () => {
+  /** How strong each outline of a half is: its tail's flame, then its head. */
+  const outlines = (half: "behind" | "before", headed?: number) => {
+    const all: number[] = [];
+    let line = 0;
+    const g = new Proxy({} as Record<string, unknown>, {
+      get:
+        (_, name) =>
+        (...value: unknown[]) => {
+          if (name === "lineStyle") line = value[2] as number;
+          if (name === "strokePoints") all.push(line);
+          return g;
+        },
+    }) as unknown as G;
+    fireDrake(g, (k) => ({ ...PATH(k), headed }), 0.9, half, 1, 1);
+    return all;
+  };
+  // Behind the column its edge would cut the horns off: never there.
+  expect(outlines("behind", 1)).toEqual(outlines("behind", 0));
+  const without = outlines("before", 0).length,
+    head = (headed?: number) => outlines("before", headed).slice(without);
+  expect(head(1).length).toBeGreaterThan(0);
+  expect(new Set(head(1))).toEqual(new Set([1]));
+  expect(head()).toEqual(head(1));
+  expect(new Set(head(0.5))).toEqual(new Set([0.5]));
+});

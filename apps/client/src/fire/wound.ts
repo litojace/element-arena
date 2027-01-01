@@ -11,7 +11,7 @@ export interface Wound {
   /** Its foot and its top, over the floor (px). */
   low: number;
   high: number;
-  /** Its middle and half its width at a height. */
+  /** Its middle at a height, and half its width there without its licks. */
   middle: (h: number) => Pt;
   half: (h: number) => number;
   /** Over so much from its foot (px) it comes to its full strength. */
@@ -34,7 +34,7 @@ const STEP = 12,
  * climb too fast. At least this much of the size it was painted. */
 const LEAST_TALL = 0.8;
 const tallAt = (half: number) =>
-  WOUND.lap * Math.sqrt(Math.max(LEAST_TALL, half / WOUND.half));
+  WOUND.lap * Math.sqrt(Math.max(LEAST_TALL, half / WOUND.solid));
 
 const corners = stripNumbers(),
   spots = stripNumbers(),
@@ -47,8 +47,8 @@ export function fireWound(fx: Fx, w: Wound) {
     { texture, cell } = firePicture(w.tones, name),
     [, , across, down, ax, ay, density] = cell,
     // How far out its painted edges are, for each px of half its width.
-    left = -ax / density / WOUND.half,
-    right = (across - ax) / density / WOUND.half,
+    left = -ax / density / WOUND.solid,
+    right = (across - ax) / density / WOUND.solid,
     n = Math.min(RUNGS, Math.max(2, Math.ceil((w.high - w.low) / STEP))),
     step = (w.high - w.low) / n;
   let pairs = 0,

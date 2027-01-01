@@ -19,6 +19,8 @@ export type DrakePath = (k: number) => Pt & {
   front: number;
   /** The pillar covers all of it there: it need not be painted. */
   covered?: boolean;
+  /** How much of its head is seen there, 0 to 1; all of it if not said. */
+  headed?: number;
 };
 /** A climb round a straight column. */
 export interface Winding {
@@ -50,6 +52,7 @@ interface Joint {
   /** Above 0 in front of the column. */
   front: number;
   covered?: boolean;
+  headed?: number;
   half: number;
   /** Its way along the climb. */
   nx: number;
@@ -132,7 +135,6 @@ export function fireDrake(
 ) {
   if (alpha <= 0 || head <= 0) return;
   const all = joints(path, head),
-    mine = (j: Joint) => (half === "before" ? j.front > -0.12 : j.front <= 0),
     // A length that crosses from one half to the other is drawn in both, or
     // its body would be cut through there.
     lies = (a: Joint, b: Joint) =>
@@ -279,7 +281,10 @@ export function fireDrake(
     }
   }
   if (head >= LONG && lies(last, last)) tailFlame(g, last, size, alpha);
-  if (all.length > 2 && mine(all[0])) drakeHead(g, all[0], size, alpha);
+  // Its head is whole and in front, or away: never cut by the column's edge.
+  const { headed = 1 } = all[0];
+  if (half === "before" && all.length > 2 && headed > 0)
+    drakeHead(g, all[0], size, alpha * headed);
 }
 
 /** A shape in its own measure: along its way, and up from it. */

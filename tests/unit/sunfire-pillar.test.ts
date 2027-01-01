@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
+import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import * as drake from "../../apps/client/src/ultimate-fx/fire-drake";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
@@ -154,4 +155,21 @@ describe("the top of the picture", () => {
     expect(viewTop(scene(300), 310)).toBe(150);
     expect(viewTop(scene(), 700)).toBe(60);
   });
+});
+
+it("its fire lies between the drake's two halves, in front of a block too", () => {
+  for (const blocks of [[], [300], [300, 390]]) {
+    const { scene, graphics } = fakeScene({ held: true }),
+      fx = fxFor(scene),
+      fires: number[] = [];
+    fx.setOccluders(blocks, fighterDepth);
+    vi.spyOn(fx, "strip").mockImplementation((p) => void fires.push(p.depth));
+    vi.mocked(tornado.fireTornado).mockClear();
+    fx.time = 1500;
+    SUNFIRE_PILLAR.zone(graphics(), zone, 0.4, ability.duration * 400);
+    const [, behind, before] = vi.mocked(tornado.fireTornado).mock.calls[0];
+    expect(fires).toHaveLength(1);
+    expect(fires[0], `${blocks}`).toBeGreaterThan((behind as any).depth);
+    expect(fires[0], `${blocks}`).toBeLessThan((before as any).depth);
+  }
 });

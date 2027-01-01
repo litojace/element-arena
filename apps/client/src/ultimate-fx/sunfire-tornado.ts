@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { smoothstep } from "../animation/fade-curves";
 import { FIRE } from "../fire/tones";
-import { STAND_STEP, type Fx } from "../fx-engine";
+import { STAND_STEP, UNDER_STAND, type Fx } from "../fx-engine";
 import { TAU, ease } from "../fx-kits";
 import { standHidingNoOne } from "./fighter-spots";
 import { fireDrake, type DrakePath } from "./fire-drake";
@@ -93,7 +93,7 @@ export function standing(t: number, left: number, reduced: boolean): Stage {
     ...unwinding(lettingGo(left) * LETS_GO.risen),
     // It has just come down: its end spreads on the floor.
     ...(t < 0.09 ? { pointed: 1 - smoothstep(0, 0.09, t) } : {}),
-    drake: { climbed, seen: smoothstep(0, 0.12, t) },
+    drake: { climbed, seen: smoothstep(0.05, 0.17, t) },
   };
 }
 /** Its zone is over, for `t` seconds now; nothing once it is gone. */
@@ -122,23 +122,40 @@ const unwinding = (k: number): Stage => ({
 });
 
 /** The drake's coils: how far one is over the last (px), how far off the
- * funnel's side (shares of its size), at least how wide (of the radius), and
- * how flat they look: round enough that each turn is seen to go on behind. */
-const COILS = { apart: 172, off: 12, least: 0.58, tilt: 0.17 };
+ * funnel's side (shares of its size), at least how wide (of the radius), how
+ * flat they look, how high the first begins (px: the funnel's foot is seen
+ * under it), and how steeply each goes down behind the fire where it turns away
+ * on the right, so it is seen to go on (px, of its size). */
+const COILS = {
+  ...{ apart: 172, off: 12, least: 0.58, tilt: 0.17 },
+  ...{ from: 36, dives: 26 },
+};
+/** Below this (px) no coil dives, and the body is lifted so much, of its size,
+ * into the fire's foot it comes out of: it never lies on the lava before it. */
+const ROOT = { under: 80, lift: 20 };
+/** Which way round it is at height h (radians; 0 the right, a quarter the
+ * front). */
+const roundAt = (h: number) => ((h - COILS.from) / COILS.apart) * TAU;
 /** A whole climb (px), which its length is a share of. */
 const CLIMB = 440;
 /** Its size where the radius is 90. */
 const DRAKE = 1.32;
-/** Its head flies this much further out than its coils (shares of its size),
- * and its neck hangs so much below its head on its way round the back, so it
- * is seen to come round from there; back to the coil's own way over this much of the climb. */
-const NECK = { out: 34, hangs: 26, over: 0.17 };
+/** Behind its head its neck swings this much further out than the coils (a
+ * share of its size) where it comes round from the back, so it is seen to: most
+ * so far behind the head, less at it, and no more so far down (shares of the
+ * climb). */
+const NECK = { out: 40, atHead: 0.75, most: 0.06, over: 0.17 };
+/** Its head is away behind the funnel, whole again as it comes round: from and
+ * to so far in front (-1 the back, 0 its sides), as it goes and as it comes. */
+const AWAY = { goes: [-0.6, -0.25], comes: [-0.97, -0.55] } as const;
 /** How much faster its head goes behind the funnel than before it, where it
  * takes its time (below 1, or it would turn back). */
 const HURRIES = 0.72;
 /** How far up its head is when it has climbed `h` px at an even pace. */
 const hurried = (h: number) =>
-  h + ((HURRIES * COILS.apart) / TAU) * (Math.cos((h / COILS.apart) * TAU) - 1);
+  h +
+  ((HURRIES * COILS.apart) / TAU) *
+    (Math.cos(roundAt(h)) - Math.cos(roundAt(0)));
 /** What is seen of the tornado, for the drake to climb: from, to (px). */
 const SEEN = { least: 210, most: 400, under: 70, still: 270 };
 
@@ -151,23 +168,36 @@ const roundFunnel =
   (f: Funnel, r: number, size: number, head: number): DrakePath =>
   (k) => {
     const h = k * CLIMB,
-      a = (h / COILS.apart) * TAU,
+      a = roundAt(h),
       { x, y } = f.middle(Math.max(0, h)),
-      neck = smoothstep(head - NECK.over, head, k),
+      front = Math.sin(a),
+      comes = smoothstep(-0.4, 0.4, Math.cos(a)),
+      rooted = 1 - smoothstep(0, ROOT.under, h),
+      neck =
+        smoothstep(head - NECK.over, head - NECK.most, k) *
+        (1 - (1 - NECK.atHead) * smoothstep(head - NECK.most, head, k)),
       round =
         Math.max(f.half(h) * 1.08 + COILS.off * size, r * COILS.least) +
-        neck * NECK.out * size,
-      behind = 1 - smoothstep(-0.3, 0.5, Math.sin(a)),
-      hangs = Math.sin(neck ** 2 * Math.PI) * NECK.hangs * size * behind;
+        // Widest on its far side: it must not turn in front of the fire.
+        neck * comes * (1 - smoothstep(-0.3, 0.5, front)) * NECK.out * size,
+      // Its neck goes on down behind the fire as steeply as the coil that comes
+      // out on the other side: no arch over the back.
+      tilt = COILS.tilt * (front < 0 ? 1 - neck : 1),
+      dives =
+        (comes * smoothstep(0, 0.6, -front) * COILS.dives * (1 - rooted) -
+          ROOT.lift * rooted) *
+        size,
+      [gone, whole] = Math.cos(a) > 0 ? AWAY.comes : AWAY.goes;
     return {
       x: x + Math.cos(a) * round,
-      y: y - Math.min(0, h) + Math.sin(a) * round * COILS.tilt + hangs,
-      front: Math.sin(a),
+      y: y - Math.min(0, h) + front * round * tilt + dives,
+      front,
+      headed: smoothstep(gone, whole, front),
       covered:
-        Math.sin(a) < 0 &&
+        front < 0 &&
         (f.t.alpha ?? 1) >= 1 &&
         Math.abs(Math.cos(a)) * round <
-          COVERS.solid * Math.min(f.half(h - hangs), f.half(h + COVERS.up)),
+          COVERS.solid * Math.min(f.half(h), f.half(h + COVERS.up)),
     };
   };
 
@@ -200,7 +230,7 @@ export function sunfireTornado(
     before: (seconds) =>
       wake && !fx.reduced ? wake.before(seconds) : { x, y },
     time: fx.reduced ? 0 : fx.time,
-    depth: fx.standDepth(stands) - 1e-8,
+    depth: fx.standDepth(stands) - UNDER_STAND,
     winds: drake && {
       there: drake.seen,
       draw: (f, side) => {
