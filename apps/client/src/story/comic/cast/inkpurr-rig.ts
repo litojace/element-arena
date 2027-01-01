@@ -47,6 +47,8 @@ export const INKPURR_FACES: Record<AnyMood, Pose> = {
   ashamed: { look: "closed", mouth: "flat" },
   listening: { look: "idle", mouth: "flat" },
   determined: { look: "glare", mouth: "flat" },
+  proud: { look: "idle", mouth: "smirk" },
+  keen: { look: "glare", mouth: "smirk" },
 };
 
 const heldPose = (held: AnimationState): Pose =>

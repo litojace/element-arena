@@ -4,11 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import {
   actingAt,
   actsAtRest,
+  actsCalm,
   actsEnd,
   moodsOf,
   type Act,
 } from "../../apps/client/src/story/comic/acting/acts";
-import { GESTURES } from "../../apps/client/src/story/comic/acting/gestures";
+import {
+  GESTURES,
+  gestureOf,
+} from "../../apps/client/src/story/comic/acting/gestures";
 import {
   hasMoreOn,
   inOwnLook,
@@ -38,10 +42,11 @@ describe("an actor's gestures", () => {
   });
   it("show in a still, which is as its panel ends", () => {
     for (const does of names) {
-      const acting = actingAt([{ does }], SEEN, Infinity, true)!;
+      const acting = actingAt([{ does }], SEEN, Infinity, true)!,
+        { eases = 1 } = gestureOf(does);
       expect(acting, does).toBeDefined();
       for (const arm of [acting.lead, acting.other])
-        if (arm) expect(arm.came, does).toEqual({ upper: 1, fore: 1 });
+        if (arm) expect(arm.came, does).toEqual({ upper: eases, fore: eases });
     }
   });
   it("pass into each other without a jump, in every view", () => {
@@ -59,13 +64,44 @@ describe("an actor's gestures", () => {
             const way = seen.map((acting) => acting?.[key] ?? 0),
               steps = way.slice(1).map((at, i) => Math.abs(at - way[i])),
               all = Math.max(...way) - Math.min(...way);
-            // In 8 ms, never over a tenth of all it moves.
+            // In 8 ms, never over a tenth of all it moves, or what shows.
             expect(
               Math.max(...steps),
               `${from} to ${to}, ${key}, ${facing}`,
-            ).toBeLessThanOrEqual(all / 10);
+            ).toBeLessThanOrEqual(Math.max(all / 10, 1e-3));
           }
         }
+  });
+  it("reach their biggest moment, ease, and shift the weight to each side", () => {
+    const acts: Act[] = [{ does: "explain", at: 0 }],
+      at = (ms: number) => actingAt(acts, SEEN, ms, false)!,
+      [peak, eased, still] = [at(900), at(1750), at(5600)];
+    expect(peak.lead!.came.upper).toBeGreaterThan(0.97);
+    expect(eased.lead!.came.upper).toBeLessThan(0.8);
+    expect(Math.abs(eased.lean)).toBeLessThan(Math.abs(peak.lean) * 0.75);
+    const shifts = Array.from(
+      { length: 35 },
+      (_, i) => at(1750 + 100 * i).lean,
+    );
+    expect(Math.min(...shifts)).toBeLessThan(eased.lean - 0.02);
+    expect(Math.max(...shifts)).toBeGreaterThan(eased.lean + 0.02);
+    // And then it is as its still has it.
+    const shown = actingAt(acts, SEEN, Infinity, true)!;
+    expect(still.lean).toBeCloseTo(shown.lean, 5);
+    expect(still.lead!.came.upper).toBeCloseTo(shown.lead!.came.upper, 5);
+  });
+  it("let the still take over only when they are as it is", () => {
+    const acts: Act[] = [{ does: "explain", at: 0 }],
+      still = actingAt(acts, SEEN, Infinity, true)!;
+    for (let ms = 0; ms < 6000; ms += 50)
+      if (actsCalm(acts, "voltkit", ms))
+        expect(actingAt(acts, SEEN, ms, false)!.lean, `${ms}`).toBeCloseTo(
+          still.lean,
+          3,
+        );
+    expect(actsCalm(acts, "voltkit", 900)).toBe(false);
+    expect(actsCalm(acts, "voltkit", 6000)).toBe(true);
+    expect(actsCalm(undefined, "voltkit", 0)).toBe(true);
   });
   it("lead with the forearm behind the upper arm", () => {
     const arm = actingAt([{ does: "offer", at: 0 }], SEEN, 400, false)!.lead!;

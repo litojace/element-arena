@@ -78,6 +78,8 @@ export const TIDELOTL_FACES: Record<AnyMood, Pose> = {
   ashamed: { expr: "closed", mouth: "frown", ...HUNG },
   listening: { expr: "idle", mouth: "smirk" },
   determined: { expr: "glare", mouth: "frown" },
+  proud: { expr: "smug", mouth: "smile" },
+  keen: { expr: "glare", mouth: "smirk" },
 };
 
 const heldPose = (held: AnimationState): Pose =>

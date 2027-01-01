@@ -10,7 +10,11 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush";
-import { STORY_MOODS, type Gaze } from "../../apps/client/src/art/story-faces";
+import {
+  CHAMPION_MOODS,
+  STORY_MOODS,
+  type Gaze,
+} from "../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../apps/client/src/creature-design";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import "../../apps/client/src/skins/tailored/index";
@@ -20,7 +24,12 @@ const [out, wanted, zoom = "1.7", views = "down,left", faces] =
   process.argv.slice(2);
 if (!out || !wanted) throw new Error("faces-sheet: <out.png> <look,look…>");
 
-const FACES = faces?.split(",") ?? ["normal", "happy", ...STORY_MOODS];
+const FACES = faces?.split(",") ?? [
+  "normal",
+  "happy",
+  ...STORY_MOODS,
+  ...CHAMPION_MOODS,
+];
 /** The head and shoulders, in art units. */
 const HEAD = { x: 34, y: 34, w: 132, h: 100 };
 

@@ -8,7 +8,7 @@
  * hanging straight down: from the front to its own side, from the side ahead;
  * under 0, in across the body or back. A paw never comes near a face.
  */
-import type { StoryMood } from "../../../art/story-faces";
+import type { ToldMood } from "../../../art/story-faces";
 
 export interface ArmAngles {
   upper: number;
@@ -47,7 +47,7 @@ export interface Pulse {
 
 export interface Gesture {
   /** Its face, unless the actor's own data gives one just then. */
-  face?: StoryMood | "happy";
+  face?: ToldMood | "happy";
   body: BodyAngles;
   front?: { lead: ArmAngles; other?: ArmAngles };
   /** `reach`: one paw held out, the far one where it is free: it shows past
@@ -56,6 +56,9 @@ export interface Gesture {
   pulse?: Pulse;
   /** How soon it is there, ms, if not at the usual pace. */
   ms?: number;
+  /** Once it was there its arms ease back to this much of their way (rest.ts);
+   *  none: they stay, as paws on a belly or hips do. */
+  eases?: number;
 }
 
 const arm = (upper: number, fore: number): ArmAngles => ({ upper, fore });
@@ -112,53 +115,74 @@ export const GESTURES = {
       ears: -1,
       tail: 20,
     },
-    front: { lead: palm(78, 94), other: palm(78, 94) },
+    front: { lead: palm(84, 106), other: palm(84, 106) },
     side: { near: arm(46, 80), far: arm(58, 90) },
     ms: 190,
+    eases: 0.7,
   },
   cheer: {
     face: "happy",
     body: { ahead: -3, nod: -7, sink: -0.7, ears: -0.8, tail: 18 },
-    front: { lead: palm(66, 116), other: palm(66, 116) },
+    front: { lead: palm(70, 124), other: palm(70, 124) },
     side: { near: arm(52, 88), far: arm(60, 96) },
     ms: 320,
+    eases: 0.8,
   },
   /** Something for you, or: after you. */
   offer: {
-    body: { ahead: 4, aside: 2, cock: 4, ears: -0.2 },
-    front: { lead: palm(60, 90) },
-    side: { reach: arm(46, 84) },
+    body: { ahead: 8, aside: 5, cock: 8, ears: -0.4, tail: 8 },
+    front: { lead: palm(72, 96) },
+    side: { reach: arm(56, 88) },
+    eases: 0.8,
   },
   /** That one, over there. */
   point: {
-    body: { ahead: 4, aside: 3, nod: -2, ears: -0.3 },
-    front: { lead: arm(74, 88) },
-    side: { reach: arm(62, 90) },
+    body: { ahead: 8, aside: 6, cock: 4, nod: -3, ears: -0.5, tail: 8 },
+    front: { lead: arm(78, 90) },
+    side: { reach: arm(66, 90) },
     ms: 380,
+    eases: 0.8,
   },
   /** A paw that talks along. */
   explain: {
-    body: { ahead: 2, aside: 1, cock: 3 },
-    front: { lead: palm(38, 64) },
-    side: { reach: arm(40, 72) },
+    body: { ahead: 5, aside: 4, cock: 7, ears: -0.2, tail: 5 },
+    front: { lead: palm(68, 88) },
+    side: { reach: arm(50, 78) },
+    eases: 0.75,
   },
   shrug: {
     body: { cock: 8, tuck: 0.9, shoulders: 2, ears: 0.3 },
-    front: { lead: palm(62, 104), other: palm(62, 104) },
+    front: { lead: palm(66, 110), other: palm(66, 110) },
     side: { near: arm(18, 92), far: arm(38, 96) },
     ms: 420,
+    eases: 0.7,
   },
   /** Paws on the hips: so there. */
   hips: {
-    face: "determined",
-    body: { ahead: -4, nod: -4, sink: -0.4, ears: -0.2, tail: 8 },
+    face: "proud",
+    body: {
+      ahead: -5,
+      aside: 2,
+      nod: -6,
+      cock: 3,
+      sink: -0.7,
+      ears: -0.4,
+      tail: 12,
+    },
     front: { lead: arm(80, -35), other: arm(80, -35) },
     side: { near: arm(-34, 14) },
   },
   /** Chest out, chin up. */
   proud: {
-    face: "determined",
-    body: { ahead: -4, nod: -6, sink: -0.7, ears: -0.4, tail: 16 },
+    face: "proud",
+    body: {
+      ahead: -6,
+      nod: -9,
+      sink: -1,
+      shoulders: 0.6,
+      ears: -0.6,
+      tail: 18,
+    },
   },
   laugh: {
     face: "happy",

@@ -17,6 +17,7 @@ import {
   type GestureName,
 } from "./gestures";
 import { mannerOf, type Manner } from "./manners";
+import { isCalm, restAt, SHIFTS } from "./rest";
 
 /** One gesture of an actor. */
 export interface Act {
@@ -45,6 +46,13 @@ const rad = (degrees = 0) => (degrees * Math.PI) / 180;
 /** How long until every part is there, ms. */
 const wayIn = (gesture: Gesture, { slow }: Manner) =>
   (gesture.ms ?? INTO_MS) * slow;
+
+/** How long all of an act has been there at `ms` (under 0: on its way). */
+const sinceThere = (act: Act, manner: Manner, ms: number) =>
+  ms -
+  startOf(act) -
+  AFTER.fore * manner.slow -
+  wayIn(gestureOf(act.does), manner);
 
 /** What is left of an act that goes back by its `until`, 0 to 1. */
 function leftOf({ until }: Act, { slow }: Manner, ms: number, still: boolean) {
@@ -173,6 +181,9 @@ export function actingAt(
       at("fore"),
     ];
   if (![head, body, upper].some((s) => s.some((k) => k > 0))) return undefined;
+  const rests = acts.map((act) =>
+    restAt(sinceThere(act, manner, ms), manner.slow, still),
+  );
   const lefts = acts.map(({ paw }) => paw === "left");
   const total = {} as Required<BodyAngles>;
   for (const key of BODY_KEYS) {
@@ -181,17 +192,23 @@ export function actingAt(
       const { body: angles, pulse } = gestureOf(act.does) as Gesture,
         mirrored = lefts[i] && (key === "cock" || key === "aside") ? -1 : 1,
         beats = still ? 0 : pulseAt(act, ms, manner.slow),
-        angle = (angles[key] ?? 0) + (pulse?.adds[key] ?? 0) * beats;
+        { body: eased, shift } = rests[i],
+        angle =
+          (angles[key] ?? 0) * eased +
+          (pulse?.adds[key] ?? 0) * beats +
+          (SHIFTS[key] ?? 0) * shift;
       return all + weights[i] * angle * mirrored * manner.big;
     }, 0);
   }
+  const armsOf = (weights: readonly number[]) =>
+    weights.map((k, i) => k * rests[i].arm(gestureOf(acts[i].does).eases ?? 1));
   const poses = acts.map(({ does }) => ({
     ...gestureOf(does),
     ...manner.arms?.[does],
   }));
   const profile = facing === "left" || facing === "right",
     one = (pick: (g: Gesture) => ArmAngles | undefined) =>
-      blended(poses.map(pick), upper, fore);
+      blended(poses.map(pick), armsOf(upper), armsOf(fore));
   // The paw that leads is the last act's that is on its way or there.
   const last = upper.reduce((at, k, i) => (k > 0 ? i : at), 0);
   return {
@@ -215,6 +232,19 @@ export function actsAtRest(
   const last = acts?.at(-1);
   if (!last || last.until !== undefined) return undefined;
   return [{ does: last.does, paw: last.paw }];
+}
+
+/** Whether `who` holds its last act at `ms` as its still does, so that the
+ *  still can take over. */
+export function actsCalm(
+  acts: readonly Act[] | undefined,
+  who: CharacterId,
+  ms: number,
+) {
+  const last = acts?.at(-1);
+  if (!last || last.until !== undefined) return true;
+  const manner = mannerOf(who);
+  return isCalm(sinceThere(last, manner, ms), manner.slow);
 }
 
 /** When the last of them is there, or back, ms. */

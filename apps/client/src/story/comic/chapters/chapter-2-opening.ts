@@ -489,7 +489,7 @@ export const CHAPTER_2_OPENING = chapter2("opening", { before: "c2-t1" }, [
             pose: "idle",
             facing: "down",
             gaze: "left",
-            moods: [{ at: 2400, mood: "determined" }],
+            moods: [{ at: 2400, mood: "keen" }],
             // Come along, then; and: come on.
             acts: [
               { does: "explain", at: 350, until: 2000 },

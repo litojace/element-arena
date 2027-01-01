@@ -7,7 +7,7 @@ import {
   isStoryMood,
   STORY_FACES,
   type Gaze,
-  type StoryMood,
+  type ToldMood,
 } from "./art/story-faces";
 import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
@@ -201,7 +201,7 @@ export type Mood =
   | "beaten";
 /** Any face a champion can be drawn with: a story comic has more of its own
  *  (art/story-faces.ts), which nothing else shows or loads. */
-export type AnyMood = Mood | StoryMood;
+export type AnyMood = Mood | ToldMood;
 /** Eyes half shut every day. */
 const DROWSY: ReadonlySet<EyeStyle> = new Set(["sleepy", "lazy"]);
 /** The moods every rig has eyes for. */
