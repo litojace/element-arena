@@ -7,11 +7,11 @@ const lines: Lines<typeof storynotes> = {
   "storynotes.close": "Guardar las notas",
   "storynotes.aria": "Las notas de los Guardianes",
   "storynotes.locked":
-    "El {note} es de {name}. Gana la última fase de su capítulo para tomarlo prestado.",
+    "El {note} es de {name}. Gana la última etapa de su capítulo para tomarlo prestado.",
   "storynotes.locked.finale": "El {note} agudo espera al final de la historia.",
   "storynotes.whole": "¡La escala entera! ¡Bravo, {names}!",
   "storynotes.whole.solo":
-    "¡La escala entera, y tú solito! Con amigos, la fuente toca aún más rato.",
+    "¡La escala entera, y sin ayuda! Con amigos, la fuente toca aún más rato.",
   "storynotes.prize.card": "Su nota, {note}, para la fuente de la Plaza",
   "storynotes.prize.won":
     "El {note} ya es tuyo: tócalo en la fuente de la Plaza",

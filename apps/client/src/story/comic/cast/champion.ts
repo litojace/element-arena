@@ -10,7 +10,8 @@ import {
 } from "../../../animation/assets";
 import { borrowedBy } from "../../../animation/mirrored-art";
 import { FighterRig } from "../../../animation/rig";
-import { seatedAssets } from "../../../animation/seat-cloth";
+import { huggingAssets, huggingKeys } from "../../../animation/hugging-arms";
+import { seatedAssets, seatedKey } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { bareHeadedAssets } from "./bare-head";
 import { bentSproutAssets } from "./bent-sprout";
@@ -41,7 +42,7 @@ export interface ChampionArt {
 /** What of a pose decides which textures its champion is drawn with. */
 type Look = Pick<
   PoseOrder,
-  "skin" | "emptyHands" | "singed" | "bareHead" | "crestBent"
+  "skin" | "emptyHands" | "singed" | "bareHead" | "crestBent" | "has"
 >;
 
 /** Its own look, or its skin, with what a comic changes in the drawing. */
@@ -55,7 +56,11 @@ function drawnAssets(champion: CharacterId, look: Look) {
 /** The textures a pose's champion is drawn with. */
 export const championAssets = (champion: CharacterId, look: Look) => {
   const own = drawnAssets(champion, look);
-  return [...own, ...seatedAssets(own)];
+  return [
+    ...own,
+    ...seatedAssets(own),
+    ...(look.has?.hugged ? huggingAssets(own) : []),
+  ];
 };
 
 /** The story faces a pose has in its panel, in every way it looks there. */
@@ -73,7 +78,10 @@ export const facingAssets = (
 ) => {
   const starts = [...facings].map((f) => facingKey(champion, f)),
     seen = (key: string) => starts.some((start) => key.startsWith(start)),
-    borrowed = borrowedBy(seen);
+    lent = borrowedBy(seen),
+    borrowed = new Set(
+      [...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
+    );
   // (A light layer goes with its part: drawn from another size than the
   // part's, and left out where nothing else loads it.)
   return assets.filter(({ key }) => seen(key) || borrowed.has(litPartOf(key)));
@@ -167,9 +175,11 @@ export const championRig =
       },
       underArm(image) {
         const { list } = rig.root;
-        const arm = list.findIndex((part) =>
-          NEAR_ARM.test((part as Phaser.GameObjects.Image).texture?.key),
-        );
+        const isArm = (part: Phaser.GameObjects.GameObject) =>
+          (part as Phaser.GameObjects.Image).visible &&
+          (part as Phaser.GameObjects.Image).alpha > 0 &&
+          NEAR_ARM.test((part as Phaser.GameObjects.Image).texture?.key);
+        const arm = list.findIndex(isArm);
         if (arm < 0) return false;
         // (Turning puts its parts in another order: each frame.)
         const at = list.indexOf(image);

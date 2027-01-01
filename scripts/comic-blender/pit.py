@@ -25,8 +25,9 @@ def kept_behind_the_front(camera, x, y, z, lip):
     return np.where(row > edge, camera.eye - (edge - camera.horizon) * away / camera.focal, z)
 
 
-def dig(camera, unit, away, half_wide, half_long, deep, seed=8, bank=1.0, stones=120, reach=1.5):
-    """Digs it where it shows; `reach` is how far out its earth lies."""
+def dig(camera, unit, away, half_wide, half_long, deep, seed=8, bank=1.0, stones=120, reach=1.5, dark=0.09):
+    """Digs it where it shows; `reach` is how far out its earth lies,
+    `dark` how far down the last light goes."""
     cx, cy = camera.spot(unit, away)
     size = half_wide / 0.52
     turn = np.linspace(0, 2 * np.pi, 720)
@@ -44,7 +45,7 @@ def dig(camera, unit, away, half_wide, half_long, deep, seed=8, bank=1.0, stones
     z = z + (fine - 0.5) * 0.02 * size * smooth(1.45, 1.2, d)
     dug = mix(rgb("#a87c52"), rgb("#8a6040"), smooth(0.35, 0.65, mid))
     col = mix(mix(rgb(P.ROAD), rgb(P.ROAD_LIT), fine), dug, smooth(edge, 1.12, d + (mid - 0.5) * 0.5))
-    col = mix(col, rgb("#2a1a17"), smooth(0.0, -0.09 * size, z))
+    col = mix(col, rgb("#2a1a17"), smooth(0.0, -dark * size, z))
     lip = int(np.argmin(np.abs(out - 1.22)))
     z = np.where(d < 1.0, kept_behind_the_front(camera, x + cx, y + cy, z, lip), z)
     kit.stand(kit.raw_mesh("pit", np.stack([x + cx, y + cy, z], -1).reshape(-1, 3), faces_of(x.shape), earth(), to_linear(np.clip(col, 0, 1)).reshape(-1, 3)), (0, 0, 0), index=GROUND)

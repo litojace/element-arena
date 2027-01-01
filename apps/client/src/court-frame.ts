@@ -80,3 +80,70 @@ export function surroundStrips(r: Rect): Rect[] {
     { x: 0, y: r.y, w: width, h: top - r.y },
   ].filter((s) => s.h > 0);
 }
+
+/** A part of the surround's picture and where it shows: `from` in the
+ * picture's px, `density` of them to a world px. */
+export interface SurroundPiece {
+  at: Rect;
+  from: Rect;
+  density: number;
+}
+/** The courts that have them, by id: the game and their models read it here. */
+export const SHARP_SIDED: ReadonlySet<string> = new Set([
+  "tide-pools",
+  "classic",
+]);
+/**
+ * The strips right beside a modeled court's long edges, for a court with
+ * something to see there (Lily Marsh's banks, the Bamboo Dojo's garden). The
+ * surround is half as sharp as the court, but its middle never shows
+ * (surroundStrips): the strips lie there finer, cut in pieces, in the same
+ * picture and the same memory (scripts/court-blender/sides.py).
+ */
+export const SHARP_SIDE = {
+  /** How far out from the court each strip goes (world px). */
+  wide: 84,
+  /** Down to the apron's foot, up in `pieces` of `tall` each (world px). */
+  tall: 424,
+  pieces: 3,
+  /** Picture px to a world px. */
+  density: 1.5,
+  /** Picture px of the real thing round each piece, for a smooth edge. */
+  bleed: 3,
+};
+export function sharpSides(): SurroundPiece[] {
+  const { wide, tall, pieces, density, bleed } = SHARP_SIDE,
+    { top, bottom, width } = COLUMN;
+  const cell = wide * density + 2 * bleed;
+  const hole = {
+    x: -MODELED_SURROUND_RECT.x * SURROUND_DENSITY,
+    y: (top - MODELED_SURROUND_RECT.y) * SURROUND_DENSITY,
+  };
+  return [-wide, width].flatMap((x, side) =>
+    Array.from({ length: pieces }, (_, i) => ({
+      at: { x, y: bottom - (pieces - i) * tall, w: wide, h: tall },
+      from: {
+        x: hole.x + bleed + (side * pieces + i) * cell,
+        y: hole.y + bleed,
+        w: wide * density,
+        h: tall * density,
+      },
+      density,
+    })),
+  );
+}
+/** Every piece a court's surround is drawn in, the crisp ones last (on top). */
+export function surroundPieces(r: Rect, sharp = false): SurroundPiece[] {
+  const d = SURROUND_DENSITY;
+  const soft = surroundStrips(r).map((at) => ({
+    at,
+    from: {
+      x: (at.x - r.x) * d,
+      y: (at.y - r.y) * d,
+      w: at.w * d,
+      h: at.h * d,
+    },
+    density: d,
+  }));
+  return sharp ? [...soft, ...sharpSides()] : soft;
+}

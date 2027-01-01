@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import { nicks, plate, rivets, rune } from "../../armor/steel";
 import { livingLight } from "../../glow";
+import { drape } from "../../../drape";
 import type { Kit, Piece, TailorView } from "../../types";
 import { blackIce, icicles, INK, IRON } from "./ice";
 
@@ -67,13 +68,16 @@ export const armor =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {
     const suit =
-      blackIce(
-        k,
-        "point",
-        POINT,
-        [88, 162, 112, 186],
-        line("M100 168V188", IRON.rune, 1.6, 0.9) +
-          line("M92 166L98 182", "#ffffff", 1.6, 0.8),
+      // (Folded away on one who sits, or it stuck into the ground.)
+      drape(
+        blackIce(
+          k,
+          "point",
+          POINT,
+          [88, 162, 112, 186],
+          line("M100 168V188", IRON.rune, 1.6, 0.9) +
+            line("M92 166L98 182", "#ffffff", 1.6, 0.8),
+        ),
       ) +
       [...LAMES]
         .map((d, i) => ({ d, i }))

@@ -7,6 +7,8 @@ export interface View {
   at: readonly (readonly [number, number])[];
   /** Nobody moves or attacks. */
   still: boolean;
+  /** Everybody fights, but is put back in place each tick. */
+  held?: boolean;
   /** Ticks played before the picture (30 a second). */
   ticks: number;
 }
@@ -60,6 +62,19 @@ export const VIEWS: Record<string, View> = {
     ],
     still: true,
     ticks: 40,
+  },
+  // One of theirs alone in Lily Marsh's left pond: red rings and marks on water.
+  pond: {
+    mode: "teams",
+    at: [
+      [400, 420],
+      [330, 240],
+      [600, 310],
+      [860, 400],
+    ],
+    still: false,
+    held: true,
+    ticks: 227,
   },
   // Four fighters, their skills and their ultimates.
   fight: {

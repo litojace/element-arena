@@ -18,6 +18,7 @@ import { roomOf } from "./cast";
 import { OWN_LOOK_ZOOM, type CastArt } from "./cast-art";
 import type { RigPart } from "./cast/guest";
 import { cutOut } from "./cut-out";
+import { sizedBox } from "./figure-size";
 import type { Pace } from "./pace";
 
 /** A pose whose still didn't come out, by its key (poseKey). */
@@ -107,7 +108,8 @@ export class StillPainter {
       rig.destroy();
     }
     try {
-      return cutOut(canvas, room, zoom);
+      const cut = cutOut(canvas, room, zoom);
+      return { ...cut, figure: sizedBox(cut.figure, order) };
     } catch (error) {
       throw new PoseUnpainted(poseKey(order), error);
     }

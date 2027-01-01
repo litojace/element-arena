@@ -102,6 +102,17 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
 - **More picture px don't sharpen a wall.** The game's texture has 2 px to a
   game px at most, and rendering at 4 and shrinking only smooths the pen line.
   Crispness comes from forms: level bands, straight breaks, hard shade.
+- **Whatever stands on the floor's edge belongs in `dress` too.** `cut.py`
+  keeps what the match's floor changes from the bare one: a back wall built
+  only for `court` is covered with ground along its foot in a match.
+- **Leave the pen off what is level with the ground** (planks, stepping
+  stones: `LITTLE`, not `THING`). The pen finds an edge in one place and none
+  in the next, and an outlined plank reads as a thing in the way.
+- **The kit darkens small things toward violet** where they touch the ground:
+  petals and clover need a plain skin of their own (`petal_skin`).
+- **"Busy" counts the shade under cover,** which the cover itself hides. If it
+  comes out high, measure again without the footprints before calming the
+  ground.
 - **The colors come out redder and darker than the palette says,** by the sun,
   the haze and the paint. Judge them in the client.
 - **Don't edit any file of the repo while a visual spec runs,** docs included:
@@ -109,6 +120,12 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   files fetched in the fight. Run it again alone before you look for a cause.
 - **Don't edit a script while `make.mts` runs:** it stops at the end, since
   the pictures would not match.
+- **Press the turf flat under cover** (`from_cover` in `tide_pools/ground.py`).
+  A low base on grown turf sinks into it and comes out black.
+- **Cover rounder than its solid box needs a base out to the box,** so that
+  what stops a fighter is there to see (`flagstone` in `tide_pools/frogs.py`).
+- **To judge marks on water,** `VIEWS=pond` holds an enemy in Lily Marsh's left
+  pond while the others fight on (`held` in `look/views.ts`).
 - **The ground's own drop slants.** Where a court ends at a wall that goes
   down, let `lie` drop a few px behind that wall, or the slant shows in front
   of it.
@@ -164,6 +181,8 @@ names; look at them at 3x before and after.
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
+| `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
+| `sky_clouds.py`     | a court's clouds of fog (its `clouds.py`), for its `air.py`        |
 | `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
@@ -173,6 +192,39 @@ round it, `cover(layout)`), `air.py` (`AIR`, `air(layer, img)`), and files of
 its own things: Sandstorm Canyon's are `palette.py`, `ground.py` (dunes and
 dry pans), `wind.py` (the two lanes), `finds.py` (the skeleton, tufts, chips),
 `cover.py`, `plants.py` and `pueblo.py`.
+Lily Marsh's (`tide_pools/`) are `land.py` (where the meadow, trail, ponds and
+lake lie), `ground.py` (turf in cushions), `blades.py` (grass, reeds and leaves
+as strips), `water.py`, `afloat.py` (pads and lotuses), `bank.py` (the peat
+edge), `growth.py`, `planks.py`, `finds.py`, `logs.py`, `frogs.py`,
+`plants.py`, `beyond.py` (hut, boat, willows, the stone frog, the far wood) and
+`bank_life.py` (flowers, dragonflies, fireflies).
+Sweet Kitchen's (`ember_forge/`) are `marble.py` and `veins.py` (the counter and
+the window's light on it), `lace.py`, `sugar.py`, `finds.py`, `stove.py` (the
+burners), `treats.py` and `icing.py` (the cover), `backsplash.py`, `pantry.py`,
+`cupboards.py`, `window.py` and `cloth.py` (the wall behind), `front.py`,
+`beside.py` (the oak boards) and `room_light.py`. Its cupboards and drawers are
+as wide as puts a gap between two of them at the court's edges, where the sharp
+picture meets the softer surround: a handle across that edge shows a step.
+Frostbite Lake's (`frostbite_lake/`) are `ground.py` (the snow's mounds, the
+side banks, the footprints, the snow heaped round cover), `lake.py`, `snow.py`
+(snow lying on a thing, icicles, heaps), `blocks.py` (ice and slate), `pines.py`,
+`cover.py`, `wall.py`, `bank.py` (cabin, lamps, sled, snowman), `beyond.py`,
+`peaks.py`, `finds.py` and `quality.py`. Its snow has no hard crest on the floor:
+one reads as the edge of a skill.
+
+**Banks beside the court worth seeing up close** need crisp sides. The surround
+has half a px to a game px, so a bank or a hedge at the court's left and right
+looks soft beside the front. Name the court in `SHARP_SIDED`
+(`apps/client/src/court-frame.ts`): `side-0` and `side-1` are then rendered, and
+`sides.py` lays the 84 px beside the court, three times as sharp, in the middle
+of the surround's picture, which never shows. The memory stays the same, the
+file grows a little. `stand_round` must build for `side` what it builds for
+`around`.
+
+**What floats is one table.** Lily Marsh's water moves in the client, and a
+swell passes round each pad. So the pads' places are the client's own
+(`courts/lily-marsh-afloat.ts`); `layout.ts` hands them to the model as
+`afloat`, and a pad moved there moves in the picture and in the water.
 
 ## Raid arenas and Spire zones
 
@@ -283,6 +335,26 @@ The Coliseum's five pillars wear the model's stone and shade
 (`courts/raise-pillars.ts`). Their cracks, crystal light and glint, the rubble,
 dust and flying stones stay the pillar rig's, drawn where they are today: put
 the model's crystals there, or change the rig along with it.
+
+**Edges need height and a face.** The camera looks down from the front, so
+only tops and fronts are ever seen, never the side of a wall. A wall that runs
+along the left or right edge, drawn level, reads as a flat strip on the floor
+(the owner's word on the coliseum's first side walls, 31 Dec 2026). Break it into
+pieces of different height that step down toward us, so each shows its front,
+and give it a darker foot that comes out toward the floor. The coliseum lays its
+fallen walls block by block (`raid_coliseum/flank_plan.py`, drawn by
+`flanks.py`); the Sun Atrium stands raised beds one behind the other
+(`raid_sun_atrium/beds.py`). Where nothing on a floor is solid, nothing on it
+may look like a wall either.
+
+**Built things are straight.** Walls, iron, panes, tiles, slabs, rails and
+mosaic lines are painted straight; only leaves, rock and sand may waver (owner,
+31 Dec 2026, on wavy lines in a room: "nét ... bị cong cong quằng quện, lỗi
+render hả"). The waver comes from the shared brush, which drifts every picture a
+little (`drift` in `scripts/trail-blender/paint.py`). A new model turns that off
+with the brush's one setting for it, not a second one of its own. Look at the
+long edges at 4x before a picture goes out. The coliseum was approved with the
+drift and keeps its pictures.
 
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).

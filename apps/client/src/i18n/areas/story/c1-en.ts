@@ -93,7 +93,7 @@ export const storyC1 = {
   "story.ch1.planC.fourSeconds":
     "Climbing up took all morning. Coming down took four seconds.",
   "story.ch1.planC.planC": "…Okay. Plan\u00a0C.",
-  "story.ch1.planC.scout": "I'll scout ahead. Meet me at the camp!",
+  "story.ch1.planC.scout": "I'll scout the canyon. Catch up!",
   "story.ch1.planC.fillHoles":
     "I'll fill in my holes first. See you in the canyon!",
 
@@ -110,7 +110,7 @@ export const storyC1 = {
   "story.ch1.acorn.bite": "…Does it bite?",
   "story.ch1.acorn.headbutts": "Oh no, no. It only headbutts.",
   "story.ch1.acorn.forThem":
-    "Take it for them, please. Right into Cragmuff's hooves.",
+    "Right into its hooves, please. They're proud of the horns.",
   "story.ch1.rule.stop":
     "Stop! That canyon eats show-offs. Nobody goes in alone.",
   "story.ch1.rule.show":

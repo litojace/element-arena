@@ -7,6 +7,7 @@
  */
 import type Phaser from "phaser";
 import { drawAtShare } from "../../../animation/shrunk-texture";
+import { moveRightOver } from "../../../animation/twin-order";
 import { facingsOf, type PoseOrder } from "../comic-actors";
 import type { WornGlasses } from "../comic-types";
 import {
@@ -110,7 +111,7 @@ function pairInView(
     // (Over the part, under what is in front of it: a fringe, a brim.)
     const root = place.over.parentContainer;
     root.add(image);
-    root.moveTo(image, root.getIndex(place.over) + 1);
+    moveRightOver(root, image, place.over);
     image
       .setPosition(at.x, at.y)
       .setRotation(at.rotation)

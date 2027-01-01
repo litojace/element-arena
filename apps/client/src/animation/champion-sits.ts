@@ -22,7 +22,18 @@ export interface Seat {
   arms?: number;
   /** Radians the far paw turns forward, onto its thigh (profile). */
   farArm?: number;
+  /** Its feet stay where they stood while its body comes down onto them. */
+  onFeet?: true;
+  /** Rig units a tail that hangs lower than the feet comes up. */
+  tailUp?: number;
+  /** How much wider and lower a robe spreads on the ground, its own scale. */
+  robe?: { wider: number; lower: number };
 }
+/** Who floats in a story, standing, moving or meditating, on its own hanging
+ *  legs, and how many rig units over the ground. It comes down only to sit on
+ *  it, as everybody does (owner, 31 Dec, on Auralynx). */
+const FLOATS: Partial<Record<CharacterId, number>> = { auralynx: 5 };
+export const floatOf = (id: CharacterId) => FLOATS[id] ?? 0;
 type View = "front" | "side" | "back";
 const VIEW: Record<Facing, View> = {
   down: "front",
@@ -36,36 +47,66 @@ const COMMON: Record<View, Seat> = {
   side: { drop: 0, legs: 1.3, reach: 6, arms: 0.15 },
   back: { drop: 0, legs: 1.15, arms: 0.15 },
 };
+const every = (seat: Seat): Record<View, Seat> => ({
+  front: seat,
+  side: seat,
+  back: seat,
+});
 const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
-  // An owl settles onto its toes: they are strokes, not legs, and would
-  // come away from the body if they turned.
-  mystowl: {
-    front: { drop: 1, legs: 0 },
-    side: { drop: 1, legs: 0 },
-    back: { drop: 1, legs: 0 },
-  },
-  // A bird's thin toes: turned a little, still under its feathers. Its tail
-  // hangs past them: from behind, its tip is what touches the ground.
+  // A bird settles onto its toes: its belly comes down over them.
+  mystowl: every({ drop: 3, legs: 0, onFeet: true }),
   halcyra: {
-    front: { drop: -2, legs: 0.45, arms: 0.1 },
-    side: { drop: -1, legs: 0.35, reach: 1.5 },
-    back: { drop: -3, legs: 0.3, arms: 0.1 },
+    ...every({ drop: 3, legs: 0, onFeet: true }),
+    back: { drop: 3, legs: 0, onFeet: true, tailUp: 3 },
   },
-  // No legs: its tail's tip touches the ground, no lower.
-  glacelle: {
-    front: { drop: -5, legs: 0 },
-    side: { drop: -5, legs: 0 },
-    back: { drop: -5, legs: 0 },
-  },
+  // No legs: its tail lies curled on the ground (seated-tail.ts).
+  glacelle: every({ drop: 1, legs: 0 }),
+  // Nor here: its robe spreads out on the ground.
+  duskveil: every({
+    drop: 3.4,
+    legs: 0,
+    robe: { wider: 0.12, lower: 0.15 },
+  }),
   // A sloth's arms are long: the far one lies along its leg, or its claws
   // come out under the foot.
   mossloth: { side: { ...COMMON.side, farArm: 0.95 } },
-  // Tentacles fan out round it; in profile they spread, not fold up, and
-  // the near one curls lowest.
-  shadopus: {
-    front: { drop: -2, legs: 0.7 },
-    side: { drop: -5, legs: 0.45, reach: 1.5 },
-    back: { drop: -2, legs: 0.7 },
+  // Its body comes down among its tentacles, which lie as they stood.
+  shadopus: every({ drop: 4, legs: 0, onFeet: true }),
+};
+
+/** On legs of their own for sitting (seated-legs.ts): the bottom comes down to
+ *  the ground the feet stood on, and the standing legs swing out as they go.
+ *  From the front the feet are nearer to us than the bottom, so it stays a
+ *  little higher in the picture than they are, and a skirt's hem with it. */
+const ON_LEGS: Record<View, Seat> = {
+  front: { drop: 2.4, legs: 0.9, arms: 0.15 },
+  side: { drop: 3.4, legs: 1.3, reach: 2, arms: 0.15, farArm: 0.05 },
+  back: { drop: 3.4, legs: 0.6, arms: 0.15 },
+};
+
+/** In the air, meditating: from the side its legs hang straight down and its
+ *  paws are as it stands; from the front and behind they spread as in a seat. */
+const IN_THE_AIR: Record<View, Seat> = {
+  ...COMMON,
+  side: { drop: 0, legs: 0, farArm: 0 },
+};
+
+/** What of it a body of its own shape does its own way. */
+const OWN_WAY: Partial<
+  Record<CharacterId, Partial<Record<View, Partial<Seat>>>>
+> = {
+  // Its fur hangs lower than the others' bottoms: the belly showed under the
+  // thigh.
+  sunbara: { side: { drop: 1.4 } },
+  // The far paw's claws came out past the foot.
+  terradon: { side: { farArm: -0.15 } },
+  pangrove: { side: { farArm: -0.15 } },
+  wombolder: { side: { farArm: -0.15 } },
+  // Arms longer than the way to the ground reach out along it.
+  mossloth: {
+    front: { arms: 0.55 },
+    side: { arms: 0.42 },
+    back: { arms: 0.55 },
   },
 };
 
@@ -91,19 +132,38 @@ export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
 /** The seat's pose over whatever the champion does, `k` (0–1) of the way,
+ *  on legs drawn for it or on those it stands on (`onLegs`), `float` rig
+ *  units over the ground,
  *  and what its costume (`skin`) has near the ground lifted clear of it. */
 export function seatPose(
   id: CharacterId,
   s: MoveStage,
   k: number,
+  onLegs: boolean,
+  float: number,
   skin?: string,
 ) {
-  const seat = seatOf(id, s.facing);
+  const view = VIEW[s.facing],
+    seat = float
+      ? IN_THE_AIR[view]
+      : onLegs
+        ? { ...ON_LEGS[view], ...OWN_WAY[id]?.[view] }
+        : seatOf(id, s.facing);
   const to = (part: { rotation: number }, angle: number) => {
     part.rotation += (angle - part.rotation) * k;
   };
-  const { legL, legR, armL, armR, tail } = s.p;
-  s.move(0, seat.drop * k);
+  const { legL, legR, armL, armR, tail, body } = s.p;
+  s.move(0, (seat.drop - float) * k);
+  // What was on the ground stays on it while the bottom comes down: the feet
+  // it stood on, and a tail that lies there.
+  if (onLegs || seat.onFeet)
+    for (const part of [legL, legR, tail]) part.y -= seat.drop * k;
+  tail.y -= (seat.tailUp ?? 0) * k;
+  if (seat.robe)
+    body.setScale(
+      body.scaleX * (1 + seat.robe.wider * k),
+      body.scaleY * (1 - seat.robe.lower * k),
+    );
   if (VIEW[s.facing] === "side") {
     // Both legs reach forward, the far one a little less.
     to(legL, -seat.legs);

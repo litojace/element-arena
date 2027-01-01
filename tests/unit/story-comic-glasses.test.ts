@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { RIG_BOUNDS } from "../../apps/client/src/animation/rig-bounds.data";
@@ -20,6 +21,11 @@ import {
   wornPairs,
 } from "../../apps/client/src/story/comic/scenery/worn-glasses-places";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
+
+/** What a Phaser Container moves its pictures with. */
+const moveTo: <T>(list: T[], item: T, index: number) => T = createRequire(
+  import.meta.url,
+)("phaser/src/utils/array/MoveTo");
 
 // Sunglasses on the Promenade's faces (cast/sunglasses.ts): they go where
 // each look's own eyes were measured, whoever you play and whatever you wear.
@@ -128,7 +134,7 @@ describe("sunglasses in a comic", () => {
       textures: { exists: () => true },
       add: { image: (_x: number, _y: number, key: string) => image(key) },
     };
-    const root = { add() {}, moveTo() {}, getIndex: () => 0 };
+    const root = { add() {}, moveTo() {}, list: [] };
     const rig = {
       render() {},
       trigger() {},
@@ -161,6 +167,60 @@ describe("sunglasses in a comic", () => {
       worn.render({ order: { ...order, facing } } as never, 0, 0, 0, 1, 1);
       const seen = images.filter((i) => i.shown).map((i) => i.key);
       expect(seen, facing).toEqual([`comic-${glassesPicture("gold", view)}`]);
+    }
+  });
+
+  // 31 Dec: a turn put its parts in another order, the face last and the pair
+  // under it, and the panel's frame threw ("Supplied index out of bounds").
+  it("lie right over the face, wherever a turn left them", () => {
+    const list: unknown[] = [];
+    const root = {
+      list,
+      add: (image: unknown) => list.includes(image) || list.push(image),
+      moveTo: (image: unknown, index: number) => moveTo(list, image, index),
+    };
+    const face = { parentContainer: root },
+      pair: unknown = new Proxy({}, { get: () => () => pair });
+    const rig = {
+      render() {},
+      glassesOn: () => [{ over: face, x: 0, y: 0, rotation: 0, width: 40 }],
+    } as unknown as ComicRig;
+    const scene = {
+      textures: { exists: () => true },
+      add: { image: () => pair },
+    };
+    const order = { who: "wombolder", facing: "down" } as unknown as PoseOrder;
+    const worn = withGlasses(
+      () => rig,
+      { pair: "gold" },
+      new Map([
+        [
+          glassesPicture("gold", "front"),
+          { naturalWidth: 100, naturalHeight: 50 } as HTMLImageElement,
+        ],
+      ]),
+    )(scene as never, 0, order);
+    for (const [left, lies] of [
+      [
+        ["body", face, "brim"],
+        ["body", face, pair, "brim"],
+      ],
+      [
+        ["body", face, "brim", pair],
+        ["body", face, pair, "brim"],
+      ],
+      [
+        ["body", pair, face, "brim"],
+        ["body", face, pair, "brim"],
+      ],
+      [
+        ["body", pair, face],
+        ["body", face, pair],
+      ],
+    ]) {
+      list.splice(0, Infinity, ...left);
+      worn.render({ order } as never, 0, 0, 0, 1, 1);
+      expect(list.map((x) => lies.indexOf(x))).toEqual(lies.map((_, i) => i));
     }
   });
 
