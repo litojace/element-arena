@@ -170,6 +170,7 @@ import {
 } from "./accounts";
 import { waitForServer, onServerStartupRetry } from "./server-connection";
 import {
+  curtainWaitsForFirstBattle,
   curtainWaitsForMusic,
   startStartupCurtain,
   type StartupStage,
@@ -366,6 +367,7 @@ import {
 } from "./battle/watch-overlay";
 import { bindSpectator, renderPvpSpectator } from "./battle/spectator";
 import { syncHubInBattle } from "./battle/match-sync";
+import { firstBattleAsked, firstBattleStage } from "./training/first-battle";
 import {
   bindTraining,
   finishTraining,
@@ -1624,9 +1626,11 @@ function startupStage(): StartupStage {
     return welcomeDeckPainted() ? "gate" : "account";
   }
   if (screen || document.body.classList.contains("battle-active"))
-    return accountsUI?.fromCopy ? "provisional" : "scene";
+    return firstBattleStage() ?? shownStage();
   return "account";
 }
+const shownStage = () => (accountsUI?.fromCopy ? "provisional" : "scene");
+curtainWaitsForFirstBattle(firstBattleAsked);
 startStartupCurtain(startupStage);
 /**
  * What AccountUI's hooks (app/account-wiring.ts) use of main.ts, handed

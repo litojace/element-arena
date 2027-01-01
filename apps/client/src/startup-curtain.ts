@@ -15,6 +15,7 @@ import { wornSkin } from "./fighter-selection";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
 import { t, type MessageKey } from "./i18n";
+import type { FirstBattleStage } from "./training/first-battle";
 
 /**
  * Where startup has got to, as main.ts sees it:
@@ -25,10 +26,19 @@ import { t, type MessageKey } from "./i18n";
  *   try again, another device);
  * - "provisional": the hub is drawn from this device's copy of the profile
  *   (profile-copy.ts) while the fresh one loads;
- * - "scene": the first real screen is drawn underneath (hub, room, battle).
+ * - "scene": the first real screen is drawn underneath (hub, room, battle);
+ * - a new player's first battle (training/first-battle.ts) opens under this
+ *   one loading: its "room" is asked for, its arena loads ({ arena }, 0 to
+ *   1), and it is "ready" to play.
  */
 export type StartupStage =
-  "account" | "profile" | "connecting" | "gate" | "provisional" | "scene";
+  | "account"
+  | "profile"
+  | "connecting"
+  | "gate"
+  | "provisional"
+  | "scene"
+  | FirstBattleStage;
 
 /**
  * Once the server has answered, the longest the curtain waits for the rest.
@@ -72,6 +82,21 @@ export function curtainWaitsForMusic(ready: () => boolean) {
   musicReady = ready;
 }
 
+/**
+ * Once the scene is complete, the longest the curtain waits for a new
+ * player's account to say whether their first battle is the training
+ * (training/first-battle.ts). It was asked when the Lobby was first drawn,
+ * so the answer is usually in before the scene is complete.
+ */
+export const FIRST_BATTLE_WAIT_MS = 1_500;
+let firstBattleAsked: (() => boolean) | undefined;
+/** The curtain over a new player's Lobby also waits for that answer. */
+export function curtainWaitsForFirstBattle(asked: () => boolean) {
+  firstBattleAsked = asked;
+}
+/** The bar while the first battle opens: its room, then its arena. */
+const FIRST_BATTLE_BAR = { room: 0.6, arena: 0.97 };
+
 /** What the Lobby's panels still wait for (the latest sign-in's). */
 let lobbyJob: { done: boolean } | undefined;
 /**
@@ -89,7 +114,7 @@ export function curtainWaitsFor(job: Promise<unknown>) {
 }
 
 const STEPS: Record<
-  Exclude<StartupStage, "gate" | "scene" | "provisional">,
+  "account" | "profile" | "connecting",
   [number, MessageKey]
 > = {
   // No floor: until the server answers, its own estimate paces the bar.
@@ -201,18 +226,32 @@ export function startStartupCurtain(
     runner();
     if (serverReady()) readySince ??= performance.now();
     else readySince = undefined;
+    const now = stage();
+    // The first battle's arena: its own wait ends by itself (arena-wait.ts).
+    if (typeof now === "object") {
+      const { room, arena } = FIRST_BATTLE_BAR;
+      const floor = room + (arena - room) * now.arena;
+      return curtainStep(floor, t("front.curtain.fighter"));
+    }
     if (
       readySince !== undefined &&
       performance.now() - readySince > CURTAIN_CAP_MS
     )
       return finish();
-    const now = stage();
     // A front-door screen waits for the player: lift without the reading
     // pause (the status needn't be read to sign in).
     if (now === "gate") return finish(true);
+    if (now === "ready") return finish();
+    if (now === "room")
+      return curtainStep(FIRST_BATTLE_BAR.room, t("front.curtain.fighter"));
     if (now === "scene" || now === "provisional") {
       sceneSince ??= performance.now();
-      curtainStep(0.88, t("front.curtain.fighter"));
+      // (The bar keeps room for the first battle, if that comes next.)
+      const first = firstBattleAsked?.();
+      curtainStep(
+        first ? FIRST_BATTLE_BAR.room : 0.88,
+        t("front.curtain.fighter"),
+      );
       // Settle the scene, and again once if the fresh profile redrew it
       // (another fighter or skin from another device).
       if (!settling && settledFor !== now && settledFor !== "scene") {
@@ -225,6 +264,7 @@ export function startStartupCurtain(
       }
       if (settling || !settledFor) return;
       settledAt ??= performance.now();
+      if (first && performance.now() - settledAt < FIRST_BATTLE_WAIT_MS) return;
       // The Lobby's panels, a moment more (not under a battle: a room
       // rejoined at startup has no Lobby to tap).
       if (

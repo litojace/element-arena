@@ -9,6 +9,7 @@ import {
   trainingMayBeDue,
   trainingOwed,
 } from "../training/training-entry";
+import { curtainEntering } from "../server-connection";
 import { syncTraining } from "../training/training-guide";
 import {
   pacificDate,
@@ -76,6 +77,7 @@ import {
   syncHub,
   tellLocked,
   termsStageNow,
+  doorStaysForTraining,
   titleWanted,
 } from "../lobby/hub";
 import { iconLabel } from "../menu-icons";
@@ -699,6 +701,8 @@ export function renderMenu(revealSelection = false) {
       termsStageNow() !== "settled")
   )
     return renderGate();
+  if (!isRoom && !watchingRoom && doorStaysForTraining())
+    return void curtainEntering()?.then(() => renderMenu());
   document.body.classList.remove("gate-active");
   // Your skins and looks first: the Lobby's stage (syncHub) draws your
   // fighter from them. Set after it, an account that answered once the

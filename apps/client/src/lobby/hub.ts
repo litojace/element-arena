@@ -153,6 +153,7 @@ import {
 import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
+import { curtainEntering } from "../server-connection";
 import { startStartupCurtain } from "../startup-curtain";
 import {
   BUILD_ID,
@@ -176,11 +177,13 @@ import { savesData } from "../net/save-data";
 import { storyAhead } from "../story/story-ahead";
 import { courtsAhead } from "../courts/court-ahead";
 import { GUIDE_NEW_LEVEL } from "../getting-started";
+import { firstBattleAhead, openFirstBattle } from "../training/first-battle";
 import {
   fighterLater,
-  firstBattleAhead,
   learnTrainingDue,
   tellFighterLater,
+  trainingMayBeDue,
+  trainingMayBeOver,
 } from "../training/training-entry";
 
 /*
@@ -320,6 +323,17 @@ export function leaveTitle() {
   setScreen("");
   startStartupCurtain(startupStage, undefined, true);
   renderMenu();
+}
+/**
+ * The Lobby is drawn under the curtain while that fades in over the front
+ * door. A new player's training comes before the Lobby (first-battle.ts), so
+ * for them the door stays until it is covered (renderMenu draws it then).
+ */
+export function doorStaysForTraining(): boolean {
+  if (!document.body.classList.contains("gate-active") || !curtainEntering())
+    return false;
+  askTraining();
+  return levelNow() === undefined || trainingMayBeDue();
 }
 /** The front door's quick buttons (title-screen.ts). */
 function quickAction(action: QuickAction) {
@@ -552,7 +566,8 @@ export function hubOpen() {
     !pendingInvite() &&
     // The title screen first, once per launch (title-screen.ts).
     !titleWanted() &&
-    termsStageNow() === "settled"
+    termsStageNow() === "settled" &&
+    !doorStaysForTraining()
   );
 }
 export function syncHub() {
@@ -1265,8 +1280,12 @@ export function lobbySpire() {
     seen: loadSpireSeen(account),
   });
 }
+/** Is the first battle still to come? (Asked of a new player's account.) */
+const askTraining = () =>
+  learnTrainingDue((levelNow() ?? Infinity) <= GUIDE_NEW_LEVEL);
 export function syncLobby(want: boolean, park = false) {
   if (!want) {
+    trainingMayBeOver();
     // The tour points at the Lobby: it goes with it (shown again next time).
     if (tour?.open) {
       tour.close();
@@ -1302,7 +1321,8 @@ export function syncLobby(want: boolean, park = false) {
     void refreshLobbyFriends();
     lobbyFriendsTimer = setInterval(() => void refreshLobbyFriends(), 60000);
   }
-  learnTrainingDue((levelNow() ?? Infinity) <= GUIDE_NEW_LEVEL);
+  askTraining();
+  openFirstBattle();
   lobby.update(lobbyView());
   maybeStartTour();
   maybeShowUnlocks();

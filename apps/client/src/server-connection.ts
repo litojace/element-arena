@@ -37,6 +37,13 @@ let shownProgress = 0;
 let leaving: ReturnType<typeof setTimeout> | undefined;
 /** Held again over a screen already showing: the curtain fades in. */
 let entering = false;
+/** The curtain is still fading in over what showed: until it covers it. */
+export function curtainEntering(): Promise<unknown> | undefined {
+  if (!panel?.classList.contains("is-entering")) return;
+  const fade = panel.getAnimations().find((a) => a.playState !== "finished");
+  // (Cancelled: the curtain has gone.)
+  return fade?.finished.catch(() => {});
+}
 
 /**
  * The runner on the bar (startup-runner.ts): the player's fighter stands at

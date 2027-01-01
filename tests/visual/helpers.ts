@@ -40,7 +40,11 @@ export async function exposeBattleGame(page: Page, name: string, also = "") {
   });
 }
 
-export async function openHub(page: Page) {
+export const openHub = (page: Page) =>
+  openGame(page, () => page.locator("#lobby-play").isVisible());
+
+/** The game from its start, connected, until `inside` and the loading gone. */
+export async function openGame(page: Page, inside: () => Promise<boolean>) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   // VISUAL_DELTA=1: every room in this run is sent as the server sends it
@@ -75,7 +79,7 @@ export async function openHub(page: Page) {
     .poll(
       async () => {
         await page.evaluate(() => (window as any).__sock.fire("connect"));
-        return page.locator("#lobby-play").isVisible();
+        return inside();
       },
       { timeout: 30_000, intervals: [500, 1000] },
     )

@@ -44,6 +44,9 @@ export function bindTraining(given: TrainingDeps) {
   bindSkip(skipTraining);
 }
 
+/** The Lobby looks again at what it shows. */
+export const lookAgain = () => deps?.changed();
+
 let known:
   | { account: string; due: boolean; asking: boolean; answer: Promise<void> }
   | undefined;
@@ -81,13 +84,21 @@ export function learnTrainingDue(isNew: boolean) {
     )
     .finally(() => {
       mine.asking = false;
-      // What waited for the answer (firstBattleAhead) may come now.
-      if (known === mine) deps!.changed();
+      // What waited for the answer (first-battle.ts) may come now.
+      if (known === mine) lookAgain();
     });
 }
 /** It is, or the account hasn't said yet. */
 export const trainingMayBeDue = () =>
   known?.account === accountId() && !!(known?.due || known?.asking);
+/** They have been in another room, and may have finished a match there: the
+ *  account is asked again. */
+export function trainingMayBeOver() {
+  if (myId && state && !state.training) known = undefined;
+}
+/** The account hasn't said yet. */
+export const trainingAsking = () =>
+  known?.account === accountId() && !!known?.asking;
 /** The same, having waited for an answer that is on its way. */
 export async function trainingOwed(): Promise<boolean> {
   await Promise.race([
@@ -115,9 +126,7 @@ export function trainingOver() {
 
 /** On the way from the training's room to choosing a fighter. */
 let choosing = false;
-/** The training comes first, and then choosing a fighter: what comes up on
- *  the Lobby by itself (a thank-you, a premiere, a gift) waits for both. */
-export const firstBattleAhead = () => choosing || trainingMayBeDue();
+export const choosingFighter = () => choosing;
 
 let starting = false;
 export async function startTraining(replay = false) {

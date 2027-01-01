@@ -6,7 +6,6 @@ import {
   controlOf,
   fingers,
   finished,
-  hostTraining,
   lesson,
   middle,
   newAccount,
@@ -17,7 +16,7 @@ import {
   walkToTheSpot,
   wayShown,
 } from "../../tests/visual/training-play";
-import { newGuest } from "../../tests/visual/new-guest";
+import { toTheGuestDoor } from "../../tests/visual/new-guest";
 import { recordSound } from "./clip-sound";
 
 const OUT = process.env.LOOK_OUT ?? "test-results/training-look/clips";
@@ -112,13 +111,12 @@ test("a new player's whole way in, by touch", async ({ page }) => {
   const look = () => page.waitForTimeout(1200);
   let save: Awaited<ReturnType<typeof record>> | undefined,
     began = 0;
-  const { modal } = await newGuest(page, false, async () => {
+  const { enter } = await toTheGuestDoor(page, async () => {
     if (!save) began = Date.now();
     save ??= await record(page, `training-${lang}`);
     await look();
   });
-  await page.waitForTimeout(READS);
-  await modal.locator("[data-ui-cancel]").tap();
+  await enter(async () => !!(await lesson(page)));
   await startTraining(page);
   await page.waitForTimeout(READS);
   const hand = await fingers(page);
@@ -146,6 +144,10 @@ test("a new player's whole way in, by touch", async ({ page }) => {
   await expect(page.locator(".roster-room")).not.toHaveCount(0);
   await page.waitForTimeout(2500);
   await page.locator(".roster-room .ui-close").first().tap();
+  const gotIt = page.locator(".ui-modal [data-ui-cancel]");
+  await expect(gotIt).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(READS);
+  await gotIt.tap();
   await expect(page.locator(".hub-tour")).toBeVisible({ timeout: 15_000 });
   await page.waitForTimeout(3000);
   await save!();
@@ -153,9 +155,7 @@ test("a new player's whole way in, by touch", async ({ page }) => {
 
 test("the skip", async ({ page }) => {
   await newPlayer(page);
-  await hostTraining(page);
   const save = await record(page, `skip-${lang}`);
-  await page.locator("#lobby-play").tap();
   await startTraining(page);
   await page.waitForTimeout(READS);
   const skip = page.locator("[data-training-skip]"),

@@ -1,6 +1,5 @@
 import { playerLevel } from "../../../../packages/shared/src/journey";
 import {
-  connected,
   myId,
   reducedMotion,
   setTour,
@@ -38,13 +37,8 @@ import {
 import { t } from "../i18n";
 import { hubScene, lobby, screenInFront, setHubScene } from "../lobby/hub";
 import { lobbyAction, lobbyPlay, playModes } from "../lobby/menu";
-import {
-  firstBattleAhead,
-  startTraining,
-  trainingDue,
-  trainingOwed,
-} from "../training/training-entry";
-import { party } from "../party/party";
+import { firstBattleAhead } from "../training/first-battle";
+import { startTraining, trainingDue } from "../training/training-entry";
 import type { AccountUI } from "../accounts";
 import type { HelpDeps as Deps } from "../main";
 
@@ -131,76 +125,61 @@ export function helpGo(to: HelpGo) {
   if (to === "controls") return showControls();
   lobbyAction(to);
 }
-/** The Lobby lays itself out first, and glides in (ms). */
-const SETTLE_MS = 900;
-/** Nothing is over the Lobby. (A new guest answers their guest pass warning
- *  first; the rest follows: owner, 22 Nov 2026, it opened over the warning.) */
-const nothingOverLobby = () =>
+/** The Lobby is there with nothing over it, and nothing due before it. */
+export const lobbyClear = () =>
   !!lobby &&
   !myId &&
+  !firstBattleAhead() &&
   !$<HTMLDialogElement>("dialog").open &&
   !screenInFront() &&
-  !document.querySelector("[data-ui-confirm]") &&
-  !accountsUI()?.guestWarningPending;
-/** `show`, once the Lobby is there and if nothing came over it. */
-function onTheLobby(show: () => void, wait = SETTLE_MS) {
-  if (hubScene !== "lobby") setHubScene("lobby");
-  clearTimeout(tourTimer);
-  setTourTimer(
-    setTimeout(() => {
-      setTourTimer(undefined);
-      if (nothingOverLobby()) show();
-    }, wait),
-  );
-}
+  !document.querySelector("[data-ui-confirm]");
 /** Start it now (replay), or when it is due for a new account. */
 export function startTour(replay = false) {
   const account = accountsUI()?.account?.id;
   if (!account || tour?.open) return;
-  onTheLobby(
-    () =>
-      setTour(
-        runTour({
-          reduced: reducedMotion,
-          onEnd: (result, reached) => {
-            setTour(undefined);
-            saveTour(account, result);
-            // Kept with the account too (another device won't show it), and
-            // counted for the new-player funnel (docs/player-funnel.md).
-            const end: TourEnd = {
-              result,
-              reached,
-              steps: TOUR_STEPS.length,
-              replay,
-            };
-            accountsUI()
-              .api("/api/account/tour", end)
-              .catch(() => {
-                /* Kept on this device; the account learns next time. */
-              });
-          },
-        }),
-      ),
-    replay ? 250 : SETTLE_MS,
+  if (hubScene !== "lobby") setHubScene("lobby");
+  // The Lobby lays itself out first (and glides in); then the tour.
+  clearTimeout(tourTimer);
+  setTourTimer(
+    setTimeout(
+      () => {
+        setTourTimer(undefined);
+        // A new guest answers their guest pass warning first; the tour
+        // follows (owner, 22 Nov 2026: it opened over the warning).
+        if (!lobbyClear() || accountsUI()?.guestWarningPending) return;
+        setTour(
+          runTour({
+            reduced: reducedMotion,
+            onEnd: (result, reached) => {
+              setTour(undefined);
+              saveTour(account, result);
+              // Kept with the account too (another device won't show it), and
+              // counted for the new-player funnel (docs/player-funnel.md).
+              const end: TourEnd = {
+                result,
+                reached,
+                steps: TOUR_STEPS.length,
+                replay,
+              };
+              accountsUI()
+                .api("/api/account/tour", end)
+                .catch(() => {
+                  /* Kept on this device; the account learns next time. */
+                });
+            },
+          }),
+        );
+      },
+      replay ? 250 : 900,
+    ),
   );
 }
-/** A new player's first battle is the training, and the tour comes after it
- *  (owner, 1 Jan 2027: "Tập trước"); with a friend, the friend comes first. */
-async function playFirstBattle() {
-  const owed = await trainingOwed();
-  if (!nothingOverLobby()) return;
-  if (!owed) return firstBattleAhead() ? undefined : startTour();
-  if ((party?.members.length ?? 0) > 1) return startTour();
-  // (Connected, the Lobby asks again.)
-  if (!connected) return;
-  await startTraining();
-  // It couldn't be opened: PLAY tries again, and the Lobby is explained.
-  if (!myId) startTour();
-}
-/** A new account's first Lobby: the training match, then the tour, once. */
+/** A new account's first Lobby, once its first battle is behind it
+ *  (training/first-battle.ts): the tour, once. */
 export function maybeStartTour() {
   const account = accountsUI()?.account?.id;
   if (!account || tour?.open || tourTimer !== undefined) return;
+  if (firstBattleAhead()) return;
   const journey = accountsUI().economy?.journey;
   const level = journey ? playerLevel(journey.xp).level : undefined;
   if (!tourDue(loadTour(account), level)) return;
@@ -225,6 +204,5 @@ export function maybeStartTour() {
     return;
   }
   if (!tourAsked.answered) return;
-  if (firstBattleAhead()) onTheLobby(() => void playFirstBattle());
-  else startTour();
+  startTour();
 }

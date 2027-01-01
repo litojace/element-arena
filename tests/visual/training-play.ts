@@ -5,18 +5,18 @@ import {
   wayMove,
   type WayOut,
 } from "../../packages/shared/src/training";
-import { openHub, skipTour } from "./helpers";
+import { openGame, openHub, skipTour } from "./helpers";
 import { levelOne } from "./new-guest";
 
-/** A new account whose first battle is the training. With the Lobby tour
- *  still to come (`tour`) the training opens by itself, at the step `from`;
- *  otherwise PLAY opens it, once it is hosted. */
+/** A new account whose first battle is the training, at the step `from`. It
+ *  is opened under the loading curtain; without a room for it (`hosted`) the
+ *  Lobby comes instead. */
 export async function newAccount(
   page: Page,
   { tour = false, from = 0, hosted = true } = {},
 ) {
   if (!tour) await skipTour(page);
-  else if (hosted)
+  if (hosted)
     await page.addInitScript((step) => {
       const at = "/training-room.ts";
       // (Nothing to host on the empty page before the game's.)
@@ -28,16 +28,19 @@ export async function newAccount(
   await levelOne(page);
   await page.addInitScript(() => {
     const w = window as any;
-    w.__accountPatch = { title: null, titleColor: null };
+    w.__accountPatch = { title: null, titleColor: null, ...w.__accountPatch };
     w.__training ??= { result: null, due: true };
   });
 }
-/** The same, on the Lobby. */
-export async function newPlayer(
-  page: Page,
-  how: Parameters<typeof newAccount>[1] = {},
-) {
+type How = Parameters<typeof newAccount>[1];
+/** The same, in the training from the game's first loading. */
+export async function newPlayer(page: Page, how: How = {}) {
   await newAccount(page, how);
+  return openGame(page, async () => !!(await lesson(page)));
+}
+/** One who is shown the Lobby: nothing hosts their training, or it isn't due. */
+export async function newOnLobby(page: Page, how: How = {}) {
+  await newAccount(page, { hosted: false, ...how });
   return openHub(page);
 }
 export const hostTraining = (page: Page, from = 0) =>
@@ -246,11 +249,15 @@ export async function middle(page: Page, selector: string) {
   return { x: at.x + at.width / 2, y: at.y + at.height / 2 };
 }
 
-/** The loading cover gone, and the room's time running. */
+/** The loading gone, and the room's time running. */
 export async function startTraining(page: Page) {
-  const held = async () => (await lesson(page))?.held;
-  await expect.poll(held, { timeout: 60_000 }).toBe(true);
-  await expect.poll(held, { timeout: 90_000 }).toBe(false);
+  await expect(page.locator(".training-bar")).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator("#server-startup")).toHaveCount(0, {
+    timeout: 90_000,
+  });
+  await expect
+    .poll(async () => (await lesson(page))?.held, { timeout: 90_000 })
+    .toBe(false);
   await expect(page.locator(".training-guide.is-on")).toBeVisible();
 }
 /** The touch control a step waits for. */

@@ -255,7 +255,6 @@ import {
   castPredictor,
   targetLock,
   optimisticCooldowns,
-  heldAction,
   teamOf,
   isTeams,
   BEARING_RADIUS,
@@ -275,7 +274,6 @@ import {
   prepareBattlePrediction,
   flashSkillButton,
   castDuration,
-  heldAxis,
   pollPad,
   fullHealth,
   nearestEnemy,
@@ -289,12 +287,8 @@ import {
   reportBattleLoad,
   toast,
 } from "./scene-deps";
-import {
-  gateInput,
-  lessonAim,
-  lessonMove,
-  type Presses,
-} from "../training/input-gate";
+import { pressedNow } from "./presses";
+import { gateInput, lessonAim, lessonMove } from "../training/input-gate";
 
 /*
  * The battle scene (docs/code-health-plan.md, step C3): ArenaScene, the
@@ -754,7 +748,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const pad = pollPad();
     this.keepTargetLock();
     if (!this.canControl()) this.clearActions();
-    const pressed = this.pressedNow(pad);
+    const pressed = pressedNow(this.actions, pad);
     // The training match's time stands still: only its awaited press goes.
     if (!gateInput(pressed)) return this.clearActions();
     prepareBattlePrediction();
@@ -876,21 +870,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
   }
   actions = { skill: -1, dash: false, jump: false, basic: false };
-  /** Everything pressed or held for this input. */
-  private pressedNow(pad: ReturnType<typeof pollPad>): Presses {
-    const held = touch.enabled
-      ? touch.basic
-      : heldAction("basic") || !!pad?.held.has("basic");
-    return {
-      ...this.actions,
-      basic: held || this.actions.basic,
-      basicNow: this.actions.basic,
-      dx: touch.enabled
-        ? touch.dx
-        : heldAxis("left", "right") || (pad?.dx ?? 0),
-      dy: touch.enabled ? touch.dy : heldAxis("up", "down") || (pad?.dy ?? 0),
-    };
-  }
   /**
    * What the automatic aim can pick, and what it picks: a locked enemy
    * (touch or controller) before the nearest one. Gloomshade's bodies are

@@ -11,6 +11,7 @@ import { scene } from "../battle/arena-scene";
 import { arenaLoading } from "../battle/battle-renderer";
 import { usingPad } from "../battle/battle-state";
 import { request } from "../net/request";
+import { curtainCovers } from "../server-connection";
 import { holding, resetClock, setHold, timeStopped } from "./clock";
 import { sceneOf, type Progress } from "./guide-scene";
 import { GuideView } from "./guide-view";
@@ -61,7 +62,8 @@ export function syncTraining() {
     settingsOpen || menuOpen || $<HTMLDialogElement>("dialog").open,
   );
   setHold("away", document.hidden || turned());
-  setHold("loading", arenaLoading(state));
+  // (Under the loading curtain, for a first battle that opened there.)
+  setHold("loading", arenaLoading(state) || curtainCovers());
   tellHold(lesson.held);
   draw();
 }

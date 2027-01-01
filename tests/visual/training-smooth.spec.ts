@@ -17,7 +17,6 @@ import {
   controlOf,
   fingers,
   finished,
-  hostTraining,
   lesson,
   middle,
   newPlayer,
@@ -93,8 +92,6 @@ test("nothing is made or fetched during the training, and a stopped step rests",
   });
   await instrument(page);
   await newPlayer(page);
-  await hostTraining(page);
-  await page.locator("#lobby-play").tap();
   await startTraining(page);
   await artLooksOver(page);
   await tilesLanded(page);
@@ -181,9 +178,7 @@ test("the lesson waits for the pictures on its own buttons", async ({
       own,
     );
   await newPlayer(page);
-  await hostTraining(page);
   playing = true;
-  await page.locator("#lobby-play").tap();
   const held = async () => (await lesson(page))?.held;
   await expect.poll(held, { timeout: 60_000 }).toBe(true);
   // Longer than all else takes to load: still waiting, for these alone.

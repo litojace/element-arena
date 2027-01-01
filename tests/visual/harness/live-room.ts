@@ -35,17 +35,20 @@ export function hostRooms(
     w.__snap = packSnapshot(arena!.snapshot());
     w.__push();
   };
+  const seat = () => ({ ok: true, id: "me", token: "t", code: arena!.code });
   const reply = w.__reply;
   w.__reply = (event: string, data: any) => {
     const open = opens[event];
     if (open) {
       arena = open(data);
       queueMicrotask(send);
-      return { ok: true, id: "me", token: "t", code: arena.code };
+      return seat();
     }
     if (!arena) return reply?.(event, data) ?? { ok: true };
     if (event === "instructions-ready")
       return { ok: arena.acknowledgeInstructions("me") };
+    // (A new connection, back to the same seat.)
+    if (event === "resume") return seat();
     if (events[event]) return events[event](arena, data);
     if (event === "leave") arena = undefined;
     return { ok: true };
