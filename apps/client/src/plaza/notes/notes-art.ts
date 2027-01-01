@@ -30,6 +30,8 @@ import type { RimNames } from "./rim-names";
 export interface NoteLook {
   low: boolean;
   reduced: boolean;
+  /** How dark it is (0..1); by day unless said. */
+  night?: number;
 }
 type G = CanvasRenderingContext2D;
 
@@ -94,12 +96,28 @@ export interface NoteMark {
 /** A name's middle under its note's head, where the note isn't on the rim. */
 const NAME_UNDER = 19.5;
 
-/** A ringing note, all there is of it: on the rim its stand too. */
-export function drawMark(g: G, mark: NoteMark) {
+/** How much of a ringing note is laid over itself again for the night to take:
+ * on Low, where the tint lies over everything (night-shine.ts). */
+type Dark = Pick<NoteLook, "low" | "night">;
+const nightLift = (o: Dark) => (o.low ? 0.45 * (o.night ?? 0) : 0);
+
+/** A ringing note's picture, in its own colors by day and by night. */
+function blitLit(g: G, { id, x, y, size, alpha }: NoteMark, o: Dark) {
+  GFX.blit(g, litNote(id), x, y, size, false, alpha);
+  const lift = nightLift(o);
+  if (lift <= 0) return;
+  g.globalCompositeOperation = "lighter";
+  GFX.blit(g, litNote(id), x, y, size, false, alpha * lift);
+  g.globalCompositeOperation = "source-over";
+}
+
+/** A ringing note, all there is of it: on the rim its stand too. Without `o`
+ * its plain shape, as a bird behind it is cut (birds-behind.ts). */
+export function drawMark(g: G, mark: NoteMark, o: Dark = { low: false }) {
   const { id, x, y, alpha, size, named = 1, rim } = mark;
   if (alpha <= 0) return;
   if (rim) GFX.blit(g, noteStand(), rim.foot.x, rim.foot.y, 1, false, alpha);
-  GFX.blit(g, litNote(id), x, y, size, false, alpha);
+  blitLit(g, mark, o);
   const at = rim?.name ?? { x, y: y + NAME_UNDER * size };
   if (named > 0)
     GFX.blit(g, noteLabel(id), at.x, at.y, size, false, alpha * named);
@@ -179,13 +197,17 @@ export function drawNoteOver(
   // over a phone's fountain.
   const up = o.reduced ? 6 : 14 * (1 - (1 - k) ** 2),
     sway = o.reduced ? 0 : Math.sin(age * 5) * 5;
-  drawMark(g, {
-    id,
-    x: x + sway,
-    y: y - 118 - up,
-    alpha: fadeInOut(k, 0.1, 0.4) * (1 - replaced / LASTS.giving),
-    size: 1,
-  });
+  drawMark(
+    g,
+    {
+      id,
+      x: x + sway,
+      y: y - 118 - up,
+      alpha: fadeInOut(k, 0.1, 0.4) * (1 - replaced / LASTS.giving),
+      size: 1,
+    },
+    o,
+  );
 }
 
 /**
@@ -248,7 +270,7 @@ export function drawRinging(
     // The clouded one stays whole under the other as it lights up or goes
     // out: two half-seen pictures would let the stone through.
     if (on < 1) GFX.blit(g, mistyNote(id), x, y, 1, false, shown);
-    if (on > 0) GFX.blit(g, litNote(id), x, y, 1, false, on);
+    if (on > 0) blitLit(g, mark, o);
     if (named > 0)
       GFX.blit(g, noteLabel(id), name.x, name.y, 1, false, shown * named);
   }

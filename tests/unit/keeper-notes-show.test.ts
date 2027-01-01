@@ -6,7 +6,12 @@ import {
   spoutsOf,
 } from "../../apps/client/src/plaza/notes/note-jets";
 import { riderAt } from "../../apps/client/src/plaza/notes/note-riders";
-import { litNow, ringAgain } from "../../apps/client/src/plaza/notes/notes-art";
+import {
+  litNow,
+  type NoteMark,
+  ringAgain,
+} from "../../apps/client/src/plaza/notes/notes-art";
+import { nightLights } from "../../apps/client/src/plaza/notes/night-shine";
 import {
   jetPlace,
   notePlace,
@@ -367,5 +372,25 @@ describe("the note's mark", () => {
     const svg = noteMarkSvg("sol"),
       asked = [...svg.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]!);
     expect(lights(svg)).toEqual(asked);
+  });
+});
+
+describe("the notes after dark (night-shine.ts)", () => {
+  const F = PLAZA_FOUNTAIN;
+  const mark = (bob: number, alpha = 1): NoteMark => ({
+    id: "la",
+    x: 10,
+    y: 100 - bob,
+    alpha,
+    size: 1,
+    rim: { name: { x: 10, y: 140 }, foot: notePlace(F, "la", RIM) },
+  });
+
+  it("stands still while the note bobs: the night's map isn't painted anew", () => {
+    expect(nightLights([mark(0)])).toEqual(nightLights([mark(1.2)]));
+  });
+  it("comes and goes with the note, never a blink", () => {
+    for (const on of [0, 0.02, 0.5, 1])
+      expect(nightLights([mark(0, on)])[0]!.k).toBe(on);
   });
 });
