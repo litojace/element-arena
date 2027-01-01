@@ -16,6 +16,11 @@ export const STORY_MOODS = [
   "determined",
 ] as const;
 export type StoryMood = (typeof STORY_MOODS)[number];
+/** Those only the champions have: a guest makes its nearest. */
+export const CHAMPION_MOODS = ["proud", "keen"] as const;
+export type ChampionMood = (typeof CHAMPION_MOODS)[number];
+/** Every face a story can ask of a champion. */
+export type ToldMood = StoryMood | ChampionMood;
 
 /** Where the eyes look, as the reader sees it. */
 export type Gaze =
@@ -43,7 +48,9 @@ export type StoryMouth =
   /** Closed, at rest. */
   | "closed"
   /** Closed, and set. */
-  | "firm";
+  | "firm"
+  /** A smile on one side. */
+  | "smirk";
 
 export interface StoryFace {
   /**
@@ -65,7 +72,7 @@ export interface StoryFace {
   mouth: StoryMouth;
 }
 
-export const STORY_FACES: Record<StoryMood, StoryFace> = {
+export const STORY_FACES: Record<ToldMood, StoryFace> = {
   sad: {
     opens: true,
     lid: { outer: 0.3, nose: 0.78, squash: 0.88 },
@@ -105,9 +112,21 @@ export const STORY_FACES: Record<StoryMood, StoryFace> = {
     brow: { outer: 1.6, nose: -1.8, bow: 0.3 },
     mouth: "firm",
   },
+  /** Pleased with itself, its brows up. */
+  proud: {
+    lid: { outer: 0.9, nose: 0.96, squash: 0.98 },
+    brow: { outer: 1.4, nose: 2, bow: 2 },
+    mouth: "smile",
+  },
+  /** Ready for it, and glad: brows down, a smile on one side. */
+  keen: {
+    lid: { outer: 0.8, nose: 0.52, squash: 0.92 },
+    brow: { outer: 2, nose: -1.2, bow: 0.8 },
+    mouth: "smirk",
+  },
 };
 
-export const isStoryMood = (mood: string): mood is StoryMood =>
+export const isStoryMood = (mood: string): mood is ToldMood =>
   mood in STORY_FACES;
 
 /** How far a look moves the iris, of the eye's half width and half height. */
