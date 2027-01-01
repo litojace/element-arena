@@ -53,7 +53,7 @@ const lines: Lines<typeof storyFinale> = {
     "Trên đường quay về, tụi mình rủ hết mọi người đi cùng.",
   "story.finale.sung": "ĐÔ!",
   "story.finale.sameRoad":
-    "Thung Lũng Len Đá. Vẫn con đường cũ. Chỉ là lần này đông hơn nhiều.",
+    "Thung Lũng Len Đá. Vẫn con đường cũ. Lần này đông hơn nhiều.",
   "story.finale.sneaking": "IM LẶNG HẾT ĐI! ĐANG ĐI RÓN RÉN!",
   "story.finale.quietest": "Ở đây mình là đứa im nhất! Không tin thì hỏi đi!",
   "story.finale.saidHello":
