@@ -4,6 +4,8 @@
  * phaser-runtime with it.
  */
 
+import { fakeStrip } from "./fake-strip";
+
 /** Every object made and not yet destroyed. */
 export const alive = new Set<object>();
 /** Every emitter that still listens. */
@@ -72,7 +74,12 @@ export function unseenPhaser(
 ) {
   const Other = unseen(other);
   return {
-    GameObjects: { Graphics: unseen(layer), Image: Other, Rectangle: Other },
+    GameObjects: {
+      Graphics: unseen(layer),
+      Image: Other,
+      Rectangle: Other,
+      Rope: unseen(() => fakeStrip(() => undefined)),
+    },
     Events: { EventEmitter: Emitter },
   };
 }

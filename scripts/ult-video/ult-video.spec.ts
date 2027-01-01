@@ -35,7 +35,11 @@
  * through them all), and SCALE=1 draws at the screen's own size: many times
  * faster, for looking a kit over rather than showing it.
  *
- * DUMMY=890,440 stands the dummy elsewhere. LIGHT=1 films skills with
+ * AIMS="900,300 700,560" aims at these spots of the court in turn, AIM_FOR
+ * seconds each (default 1), from the cast on: a steered ultimate goes round
+ * the bend. After the last it stays there.
+ *
+ * DUMMY=890,440 stands the dummy elsewhere. LIGHT=0 films skills without
  * their light (apps/client/src/skill-light). SEED=7 throws the same dice every
  * run, so two clips show the same fight, spark for spark.
  *
@@ -83,8 +87,14 @@ const WALKS: Record<string, readonly [number, number]> = {
 const START = (process.env.START ?? "640,470").split(",").map(Number);
 /** Where its dummy stands. */
 const DUMMY = (process.env.DUMMY ?? "940,430").split(",").map(Number);
-/** Set: skills with their light. */
-const LIGHT = process.env.LIGHT;
+/** Where to aim in turn, in place of the dummy, and for how long (s). */
+const AIMS = (process.env.AIMS ?? "")
+  .split(" ")
+  .filter(Boolean)
+  .map((at) => at.split(",").map(Number));
+const AIM_FOR = Number(process.env.AIM_FOR) || 1;
+/** LIGHT=0: skills without their light. */
+const UNLIT = process.env.LIGHT === "0";
 const SEED = Number(process.env.SEED) || 0;
 /** The court to film on, by id (COURT=frostbite-lake); the game's own if unset. */
 const COURT = process.env.COURT;
@@ -135,9 +145,9 @@ test("ultimate clips", async ({ browser }) => {
     [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
   await page.addInitScript(
-    ([light, seed]) => {
+    ([unlit, seed]) => {
       try {
-        if (light) localStorage.setItem("ea-skill-light", "on");
+        if (unlit) localStorage.setItem("ea-skill-light", "off");
       } catch {}
       let state = seed as number;
       if (state)
@@ -149,7 +159,7 @@ test("ultimate clips", async ({ browser }) => {
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
     },
-    [LIGHT, SEED] as const,
+    [UNLIT, SEED] as const,
   );
   // While `__skipped` is set the page draws nothing: a frame nobody keeps.
   await page.addInitScript(() => {
@@ -174,7 +184,16 @@ test("ultimate clips", async ({ browser }) => {
   for (const { champion, skin, name } of FILMED) {
     // The arena, driven by the frame steps below rather than a timer.
     await page.evaluate(
-      async ([champion, start, dummyAt, court, ultReady, skin]) => {
+      async ([
+        champion,
+        start,
+        dummyAt,
+        court,
+        ultReady,
+        skin,
+        aims,
+        aimTicks,
+      ]) => {
         const w = window as any;
         const m = await import("/rooms.ts");
         const a = new m.Arena("PVP123", "duel");
@@ -212,7 +231,8 @@ test("ultimate clips", async ({ browser }) => {
         w.__frame = 0;
         // Answer the inputs the page sends, as the server does: unanswered,
         // it draws 0.3 s ahead, and a warning shows its end from its start.
-        let heard = 0;
+        let heard = 0,
+          aimedFrom = 0;
         w.__emit = (event: string, input: any) => {
           if (event === "input") heard = Math.max(heard, input.seq);
         };
@@ -227,14 +247,22 @@ test("ultimate clips", async ({ browser }) => {
           ] as const) {
             p.hp = Math.max(p.hp, 500);
             const cast = w.__cast[key];
+            if (key === "me" && cast === -1) aimedFrom = w.__frame;
+            const [aimX, aimY] = (key === "me" &&
+              aims[
+                Math.min(
+                  aims.length - 1,
+                  Math.floor((w.__frame - aimedFrom) / aimTicks),
+                )
+              ]) || [other.x, other.y];
             w.__cast[key] = -2;
             if (cast === -1 || (ultReady && key === "me")) p.ult = 100;
             a.submit(p, {
               ...m.blankInput(),
               seq: Math.max(p.ack + 1, key === "me" ? heard : 0),
               ...(key === "me" ? { dx: w.__walk[0], dy: w.__walk[1] } : {}),
-              aimX: other.x,
-              aimY: other.y,
+              aimX,
+              aimY,
               basic: cast === "basic",
               skill:
                 cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
@@ -259,7 +287,16 @@ test("ultimate clips", async ({ browser }) => {
           w.__push();
         };
       },
-      [champion, START, DUMMY, COURT, ULT_READY, skin] as const,
+      [
+        champion,
+        START,
+        DUMMY,
+        COURT,
+        ULT_READY,
+        skin,
+        AIMS,
+        AIM_FOR * FPS,
+      ] as const,
     );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {
