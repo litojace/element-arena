@@ -88,7 +88,7 @@ def _veil(cover, low, top, strong):
 def wall_of_light():
     """A sheet of it between the piers, which lights the road, and a thinner one
     before the two mirrors that are half lost in it."""
-    for row, cover, strong in ((FOOT - 6, 1.0, 3.2), (FOOT + 1, 0.66, 1.6)):
+    for row, cover, strong in ((FOOT - 6, 1.0, 3.2), (FOOT + 1, 0.30, 1.6)):
         at, s = Spot(PANEL, MID, row), Shape("glare", row)
         w, k = (X1 - X0) / 2 + 30, at.k
         s.use(_veil(cover, 190 * k, 420 * k, strong)).sheet([[(at.x - w * k, at.y, z * k), (at.x + w * k, at.y, z * k)] for z in (0, 440)], smooth=False)

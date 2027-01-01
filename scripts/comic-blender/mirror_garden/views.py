@@ -11,6 +11,8 @@ PANEL = PanelCamera()
 BANK = PANEL.small(0.35)
 ABOVE = PanelCamera(eye=7.7, horizon=-1500)
 VIEWS = {"panel": PANEL, "bank": BANK, "above": ABOVE}
+# Where the smaller pictures lie (scenery/mirror-garden-places.ts).
+WINDOWS = {"pads": (380, 3220, 700, 900), "lantern": (640, 970, 330, 900)}
 
 
 class Spot:

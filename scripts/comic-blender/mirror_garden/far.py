@@ -30,14 +30,19 @@ def roof(vault):
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
+def over_the_roofs(camera, unit):
+    """All of it, the dome standing at `unit`."""
+    roof(Vault(camera, eaves=520, ridge=346))
+    dome(unit, 34.0, 1.75, 0.2)
+
+
 def dome(unit, away, size, sunk):
     x, y = PANEL.spot(unit, away)
     kit.stand(atrium(True), (x, y, -sunk), size, index=THING)
 
 
 def build(camera, look_only=False):
-    roof(Vault(camera, eaves=520, ridge=346))
-    dome(2860, 34.0, 1.75, 0.2)
+    over_the_roofs(camera, 2860)
     s = Shape("beyond").use(hue("#8fb868", second="#b4d482", mottle=0.16, grain=18, bump=0.4, worn=0, vary=0))
     s.sheet([[(x, y, 0) for x in (-60, 60)] for y in (4, 90)], smooth=False)
     kit.stand(s.mesh(), (0, 0, 0), index=GRASS)

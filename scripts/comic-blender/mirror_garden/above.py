@@ -37,7 +37,7 @@ def walk():
 
 def roofs():
     """The avenue's eaves and the first panes of its vault, along the top."""
-    vault, g, s = Vault(ABOVE, eaves=74, ridge=-120, near=13.85, deep=3.0), Shape("near-roof", 4), Shape("near-ribs", 4)
+    vault, g, s = Vault(ABOVE, eaves=74, ridge=-150, near=13.85, deep=1.2), Shape("near-roof", 4), Shape("near-ribs", 4)
     vault.panes(g, lambda i, j: hue(PANES[g.rnd.randrange(4)], second="#f4f6ea", rough=0.16, glow=0.16, mottle=0.10, grain=3, bump=0.0, worn=0, vary=0))
     vault.ribs(s)
     kit.stand(g.mesh(), (0, 0, 0), index=LITTLE)

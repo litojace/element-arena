@@ -10,12 +10,12 @@ from kinds import LITTLE, THING
 from kit import Shape, timber
 from marblework import pot
 from nature import hedge, leaves, leafy
-from promenade import palette as P
 from promenade.land import marble
 from promenade.props import cypress, topiary
 
 from .views import Spot
 
+GREEN = ("#3f7d45", "#5b9a50", "#98c566")   # shade, body, light: a little of the Glare in all three
 BALLS_TALL, CONE_TALL = 0.866, 1.02       # as built
 
 
@@ -25,10 +25,10 @@ def wall(camera, x0, x1, foot, tall, deep=0.7, cornice=0.0, seed=1):
     a, b = Spot(camera, x0, foot), Spot(camera, x1, foot)
     h, out = tall * a.k, cornice * a.k
     s = Shape("garden-hedge", seed)
-    hedge(s, P.HEDGE, a.x, b.x, a.y, a.y + deep, h)
+    hedge(s, GREEN, a.x, b.x, a.y, a.y + deep, h)
     if cornice:
         s.move((0, 0, h - 3.2 * out))
-        hedge(s, P.HEDGE, a.x - out, b.x + out, a.y - out, a.y + deep, 3.6 * out)
+        hedge(s, GREEN, a.x - out, b.x + out, a.y - out, a.y + deep, 3.6 * out)
         s.move()
     return kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
@@ -38,7 +38,7 @@ def pilasters(camera, units, foot, tall, wide=150, proud=16, seed=1):
     for i, unit in enumerate(units):
         at = Spot(camera, unit, foot)
         s, k = Shape("pilaster", seed + i), at.k
-        hedge(s, P.HEDGE, at.x - wide / 2 * k, at.x + wide / 2 * k, at.y - proud * k, at.y + 0.2, tall * k)
+        hedge(s, GREEN, at.x - wide / 2 * k, at.x + wide / 2 * k, at.y - proud * k, at.y + 0.2, tall * k)
         kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
@@ -46,7 +46,7 @@ def _cone(seed):
     s = Shape("cone", seed)
     pot(s, 0, 0, 0.13, 0.19, marble)
     s.use(timber("#8c6a48")).tube([(0, 0, 0.12), (0, 0, 0.9)], 0.020, 8)
-    leaf = leaves(P.HEDGE)
+    leaf = leaves(GREEN)
     for i in range(17):
         u = i / 16
         r = 0.205 * (1 - u) + 0.012
