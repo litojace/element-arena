@@ -220,7 +220,7 @@ for (const size of [
 // of it fits (owner, 26 Nov: Trophy victory stopped in a straight line 34 px
 // below the top, where the canvas began, and its trophy rose out of view).
 // The canvas now covers the stage from its top; the camera frames the scene
-// below the Entrance and Victory buttons (shop-stage-camera.ts stageCamera,
+// below the Entrance and Victory buttons (shop-stage/camera.ts stageCamera,
 // tested in tests/unit/shop-stage-camera.test.ts).
 for (const size of [
   { width: 844, height: 390, island: false },

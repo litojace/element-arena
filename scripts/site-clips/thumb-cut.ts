@@ -10,7 +10,7 @@ import {
   stageCamera,
   viewWithin,
   type StageBands,
-} from "../../apps/client/src/shop-stage-camera";
+} from "../../apps/client/src/shop-stage/camera";
 import type { SkinLook } from "../../apps/client/src/creature-design";
 import { sceneBox } from "../../apps/client/src/skins/scene-box";
 import { squareOn, type Box, type Clip } from "./skin-clips";

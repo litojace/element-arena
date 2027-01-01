@@ -22,7 +22,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { STAGE_BANDS } from "../../apps/client/src/shop-stage-camera";
+import { STAGE_BANDS } from "../../apps/client/src/shop-stage/camera";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
 import { CLIPS, squareOn, type Action, type Clip } from "./skin-clips";

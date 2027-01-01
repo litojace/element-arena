@@ -2,7 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import { fighterBox } from "../animation/fighter-box";
 import type { SkinLook } from "../creature-design";
 import { STAGE_RINGS } from "../stage-light";
-import { roundAll, type SceneBox } from "../held-box";
+import { roundAll, type SceneBox } from "../shop-stage/held-box";
 import { EFFECT_BOXES } from "./effect-boxes";
 import { ownScene } from "./own-scene";
 import type { PieceSlot } from "./still-piece";

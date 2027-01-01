@@ -27,7 +27,7 @@ import {
   sceneBoxOf,
   type SceneBox,
   type StageBox,
-} from "../../apps/client/src/held-box";
+} from "../../apps/client/src/shop-stage/held-box";
 import { outlineRecorder } from "./outline";
 
 export type EffectSlot = "entrance" | "victory";
@@ -36,7 +36,7 @@ type Particle = FxParticle & { age: number };
 /** Paint fainter than this isn't seen on the menu's black. */
 const FAINTEST = 0.08;
 /** Frames as a phone draws them, in seconds. */
-const FRAME = 1 / 50;
+export const FRAME = 1 / 50;
 /** Random bursts are played this often; the widest play counts. */
 const PLAYS = 6;
 /** What a burst leaves in the air after the move is followed this long. */
@@ -191,7 +191,7 @@ export const COMING_IN = 0.25;
  * falls in from the sky, before the stage has grown (wide-stage.ts): it comes
  * in over the edge, and the camera doesn't keep an empty sky for it.
  */
-function drawnBox(
+export function drawnBox(
   seconds: number,
   draw: (r: ReturnType<typeof outlineRecorder>, t: number) => void,
 ): SceneBox {
@@ -209,7 +209,7 @@ const inWhole = ({ left, right, up, down }: StageBox): StageBox => ({
   up: Math.ceil(up),
   down: Math.ceil(down),
 });
-const wholeBox = (box: SceneBox): SceneBox => ({
+export const wholeBox = (box: SceneBox): SceneBox => ({
   ...inWhole(box),
   held: inWhole(box.held),
 });

@@ -17,7 +17,7 @@ import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
 import { roundStrokeCorners } from "./animation/canvas-corners";
 import { drawCollectionAura } from "./skins/collection-fx";
-import type { SceneBox } from "./held-box";
+import type { SceneBox } from "./shop-stage/held-box";
 import { sceneBox } from "./skins/scene-box";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { liftedViewBox, stageLift } from "./fighter-art";
@@ -61,7 +61,7 @@ import {
   STAGE_MOVE_MS,
   type StageCamera,
   type StageView,
-} from "./shop-stage-camera";
+} from "./shop-stage/camera";
 import { RIG_TIER } from "./animation/rig-depth";
 import { SceneCanvas, type FighterCanvas } from "./stage-scene/scene-canvas";
 
@@ -313,7 +313,7 @@ export function mountShopPreview(
     loadedScale = Math.max(loadedScale, scale);
     void pixels?.sharpen([...layers, ...(worn ? assets(worn) : [])], scale);
   };
-  /** The Shop's stage as it is laid out (shop-stage-camera.ts), measured on
+  /** The Shop's stage as it is laid out (shop-stage/camera.ts), measured on
    *  resize, and the room its look's entrance or victory takes while it plays. */
   let stage: StageView | undefined;
   let playing: SceneBox | undefined;

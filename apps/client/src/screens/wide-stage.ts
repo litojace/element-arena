@@ -5,7 +5,7 @@ import {
   stagePlace,
   type StagePlace,
   widerThanStage,
-} from "../shop-stage-camera";
+} from "../shop-stage/camera";
 import type { StageScene } from "./stage-scene";
 
 /**

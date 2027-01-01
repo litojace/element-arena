@@ -234,7 +234,7 @@ In every stage, narrow, wide or a desktop's, the camera frames the fighter with
 all of its scene, in the middle of the room the stage's buttons and words leave
 free, as large as that room allows (owner, 1 Jan 2027: the fighter stood on the
 panel's bottom edge, under an empty sky). It is one framing for the whole
-scene: the camera eases to it in 0.2 s and back (`shop-stage-camera.ts`). What
+scene: the camera eases to it in 0.2 s and back (`shop-stage/camera.ts`). What
 it frames is the box round the fighter through its whole move, the rings it
 stands on and the scene, measured from the drawings (`skins/scene-box.ts`,
 `skins/effect-boxes.ts`); what a scene throws loose (confetti, sparks) may

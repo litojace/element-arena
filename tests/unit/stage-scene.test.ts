@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   stagePlace,
   widerThanStage,
-} from "../../apps/client/src/shop-stage-camera";
+} from "../../apps/client/src/shop-stage/camera";
 import {
   stageBox,
   stageScene,

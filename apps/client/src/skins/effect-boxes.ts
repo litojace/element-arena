@@ -1,10 +1,10 @@
-import type { SceneBox } from "../held-box";
+import type { SceneBox, StageBox } from "../shop-stage/held-box";
 
 /**
  * The box round all that each entrance and victory, worn or a skin's own
  * (own-scene.ts), draws over its whole run, in rig units from the fighter's
  * middle: what the Shop's camera fits (scene-box.ts), and what of it is
- * held longer than a moment (held-box.ts). Measured from the
+ * held longer than a moment (shop-stage/held-box.ts). Measured from the
  * drawings by scripts/effect-spread/write.ts: never written by hand.
  */
 export const EFFECT_BOXES: Record<string, SceneBox> = {
@@ -568,4 +568,30 @@ export const EFFECT_BOXES: Record<string, SceneBox> = {
     down: 30,
     held: { left: 162, right: 162, up: 168, down: 30 },
   },
+};
+
+/**
+ * The box round the motif a skin summons with every entrance and victory, its
+ * champion standing still (animation/fighter-box.ts carries it through the
+ * move). Measured with the table above.
+ */
+export const MOTIF_BOXES: Record<string, StageBox> = {
+  "voltkit-nova-vanguard": { left: 16, right: 16, up: 84, down: 0 },
+  "cindrake-nova-vanguard": { left: 38, right: 38, up: 64, down: 11 },
+  "tidefin-nova-vanguard": { left: 59, right: 59, up: 25, down: 28 },
+  "auralynx-nova-vanguard": { left: 53, right: 53, up: 28, down: 15 },
+  "lumoth-nova-vanguard": { left: 57, right: 58, up: 36, down: 22 },
+  "mystowl-nova-vanguard": { left: 40, right: 41, up: 59, down: 14 },
+  "terradon-nova-vanguard": { left: 55, right: 55, up: 0, down: 41 },
+  "duskveil-nova-vanguard": { left: 55, right: 55, up: 62, down: 9 },
+  "coilemur-nova-vanguard": { left: 29, right: 29, up: 42, down: 20 },
+  "pyranda-nova-vanguard": { left: 16, right: 16, up: 83, down: 0 },
+  "glacelle-nova-vanguard": { left: 40, right: 40, up: 69, down: 11 },
+  "halcyra-nova-vanguard": { left: 47, right: 47, up: 65, down: 28 },
+  "sunbara-nova-vanguard": { left: 43, right: 43, up: 62, down: 0 },
+  "astrabun-nova-vanguard": { left: 54, right: 54, up: 27, down: 13 },
+  "wombolder-nova-vanguard": { left: 55, right: 55, up: 0, down: 40 },
+  "shadopus-nova-vanguard": { left: 15, right: 15, up: 89, down: 0 },
+  "pangrove-nova-vanguard": { left: 50, right: 50, up: 10, down: 29 },
+  "mossloth-nova-vanguard": { left: 60, right: 59, up: 40, down: 0 },
 };

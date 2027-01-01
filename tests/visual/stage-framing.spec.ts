@@ -11,7 +11,7 @@ import { setInsets } from "./ui-measure";
 // Owner, 1 Jan 2027: an entrance or a victory in the Shop's preview stood on
 // the panel's bottom edge with half the panel empty over it, its feet and its
 // floor under a band of color. Each one is shown whole, in the middle of the
-// room its stage has free (shop-stage-camera.ts).
+// room its stage has free (shop-stage/camera.ts).
 
 /** How far the middle of what shows, moments aside, may be from the free room's (a share of
  *  it): what a scene throws loose isn't framed. */

@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "../creature-design";
-import type { SceneBox } from "../held-box";
+import type { SceneBox } from "../shop-stage/held-box";
 import { sceneSeconds } from "../skins/collection-fx";
 import { ownScene } from "../skins/own-scene";
 import { sceneBox } from "../skins/scene-box";

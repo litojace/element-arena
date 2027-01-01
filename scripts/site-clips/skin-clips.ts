@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
  * The square every loop is cut from, as shares of the stage (CSS pixels):
  * nearly its whole width, inside its colored border, round the middle of the
  * room its controls leave free. The stage's camera puts the fighter with its
- * whole move and scene there (shop-stage-camera.ts).
+ * whole move and scene there (shop-stage/camera.ts).
  */
 export const CUT = { cx: 0.5, cy: 0.457, side: 0.99 };
 

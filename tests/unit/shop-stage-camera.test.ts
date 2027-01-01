@@ -9,19 +9,19 @@ import {
   stagePlace,
   widerThanStage,
   type StageCamera,
-} from "../../apps/client/src/shop-stage-camera";
+} from "../../apps/client/src/shop-stage/camera";
 import {
   roundAll,
   sceneBoxOf,
   type SceneBox,
   type StageBox,
-} from "../../apps/client/src/held-box";
+} from "../../apps/client/src/shop-stage/held-box";
 import { STAGE_RINGS } from "../../apps/client/src/stage-light";
 import { EFFECT_BOXES } from "../../apps/client/src/skins/effect-boxes";
 import { fitStageEl } from "./fit-stage-el";
 
 /**
- * The Shop's stage camera (shop-stage-camera.ts). Owner, 1 Jan 2027: while an
+ * The Shop's stage camera (shop-stage/camera.ts). Owner, 1 Jan 2027: while an
  * entrance or a victory played, its fighter stood on the stage's bottom edge,
  * with the scene's floor cut and half the stage empty over it.
  */

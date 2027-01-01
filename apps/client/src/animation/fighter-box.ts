@@ -2,7 +2,14 @@ import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "../creature-design";
 import { stageLift } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
-import { sceneBoxOf, type SceneBox, type StageBox } from "../held-box";
+import {
+  roundAll,
+  sceneBoxOf,
+  type SceneBox,
+  type StageBox,
+} from "../shop-stage/held-box";
+import { MOTIF_BOXES } from "../skins/effect-boxes";
+import { MOTIF_MS } from "../skins/motif-cue";
 import { SIGNATURE_VICTORIES } from "../skins/signature/index";
 import { partsFor, skinSuffix } from "./assets";
 import { ENTRANCES, VICTORIES, type Move } from "./champion-moves";
@@ -12,7 +19,8 @@ import { measuredBox, widestBox } from "./rig-bounds";
 /**
  * The room a fighter takes on the Shop's stage while it plays its entrance or
  * its victory, in rig units from its middle: all its look draws (the measured
- * crops, rig-bounds.ts), carried through the move.
+ * crops, rig-bounds.ts) and the motif its skin summons (MOTIF_BOXES),
+ * carried through the move.
  */
 
 /** How long a stage holds the move (s), as shop-preview.ts plays it. */
@@ -44,6 +52,17 @@ function standing(champion: CharacterId, skin?: SkinLook | null) {
   };
 }
 
+const moved = (
+  { left, right, up, down }: StageBox,
+  dx: number,
+  dy: number,
+): StageBox => ({
+  left: left - dx,
+  right: right + dx,
+  up: up - dy,
+  down: down + dy,
+});
+
 export function fighterBox(
   champion: CharacterId,
   skin: SkinLook | null | undefined,
@@ -63,7 +82,9 @@ export function fighterBox(
       up: -at.top,
       down: at.bottom,
     };
-  if (!move) return sceneBoxOf([still], STEP);
+  const motif = MOTIF_BOXES[skin?.skin ?? ""];
+  if (!move)
+    return sceneBoxOf([motif ? roundAll([still, motif]) : still], STEP);
   const frames: StageBox[] = [];
   for (let t = 0; t < PLAYED; t += STEP) {
     const { dx, dy, wide, tall, turn } = bodyAt(move, t),
@@ -84,7 +105,12 @@ export function fighterBox(
         box.up = Math.max(box.up, -py);
         box.down = Math.max(box.down, py);
       }
-    frames.push(box);
+    // (A motif goes where the body does, but keeps its shape.)
+    frames.push(
+      motif && t * 1000 < MOTIF_MS
+        ? roundAll([box, moved(motif, dx, dy)])
+        : box,
+    );
   }
   return sceneBoxOf(frames, STEP);
 }

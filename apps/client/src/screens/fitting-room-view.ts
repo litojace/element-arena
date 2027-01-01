@@ -89,7 +89,7 @@ import { stagePicture } from "../art/stage-picture";
 import { bringsAny, withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
-import { REST_VIEW_BOX } from "../shop-stage-camera";
+import { REST_VIEW_BOX } from "../shop-stage/camera";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
 import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";

@@ -2,7 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import { liftedViewBox, stageLift } from "../fighter-art";
 import { reducedMotion } from "../reduced-motion";
 import type { ShopPreviewHandle } from "../shop-preview";
-import { cameraViewBox, stageCamera, stageView } from "../shop-stage-camera";
+import { cameraViewBox, stageCamera, stageView } from "../shop-stage/camera";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stageBox, stageScene } from "./stage-scene";
 import { mountWideStage } from "./wide-stage";

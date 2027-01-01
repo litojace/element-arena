@@ -1,6 +1,6 @@
 import type { SceneBox, StageBox } from "./held-box";
-import { WORLD_ART } from "../../../packages/shared/src/world-art";
-import { SHOP_PREVIEW } from "./shop-preview-layout";
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { SHOP_PREVIEW } from "../shop-preview-layout";
 
 /**
  * The camera of the Shop's and the Wardrobe's stage (and of the popup after a

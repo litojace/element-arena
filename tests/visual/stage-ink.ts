@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { HELD_S } from "../../apps/client/src/held-box";
+import { HELD_S } from "../../apps/client/src/shop-stage/held-box";
 import { COMING_IN } from "../../scripts/effect-spread/measure";
 
 /**
@@ -23,7 +23,7 @@ export interface StageInk {
    *  frame, and the room free of buttons and words (px on the screen). */
   ink: Box;
   free: Box;
-  /** The same without what shows for a moment alone (held-box.ts). */
+  /** The same without what shows for a moment alone (shop-stage/held-box.ts). */
   held: Box;
   /** For each of the canvas's edges: the most of it that had unbroken ink on
    *  it (a share of its length). Any at all is a cut, but for what a skin

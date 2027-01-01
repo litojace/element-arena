@@ -20,6 +20,7 @@ import {
   wornEffects,
   type EffectSlot,
 } from "./measure";
+import { measureMotif, motifSkins } from "./motif";
 
 const SKINS = "apps/client/src/skins";
 type Measure = (slot: EffectSlot, id: string) => unknown;
@@ -45,17 +46,32 @@ export const EFFECT_SPREADS: Record<string, Spread> = {
 ${rows(measureSpread, measureOwnSpread).join("\n")}
 };
 `,
-  boxes: () => `import type { SceneBox } from "../held-box";
+  boxes:
+    () => `import type { SceneBox, StageBox } from "../shop-stage/held-box";
 
 /**
  * The box round all that each entrance and victory, worn or a skin's own
  * (own-scene.ts), draws over its whole run, in rig units from the fighter's
  * middle: what the Shop's camera fits (scene-box.ts), and what of it is
- * held longer than a moment (held-box.ts). Measured from the
+ * held longer than a moment (shop-stage/held-box.ts). Measured from the
  * drawings by scripts/effect-spread/write.ts: never written by hand.
  */
 export const EFFECT_BOXES: Record<string, SceneBox> = {
 ${rows(measureBox, measureOwnBox).join("\n")}
+};
+
+/**
+ * The box round the motif a skin summons with every entrance and victory, its
+ * champion standing still (animation/fighter-box.ts carries it through the
+ * move). Measured with the table above.
+ */
+export const MOTIF_BOXES: Record<string, StageBox> = {
+${motifSkins
+  .map(
+    ({ id, champion }) =>
+      `  ${JSON.stringify(id)}: ${JSON.stringify(measureMotif(id, champion))},`,
+  )
+  .join("\n")}
 };
 `,
 };

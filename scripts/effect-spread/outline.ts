@@ -1,4 +1,4 @@
-import type { StageBox } from "../../apps/client/src/held-box";
+import type { StageBox } from "../../apps/client/src/shop-stage/held-box";
 import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
 
 type Point = readonly [x: number, y: number];
