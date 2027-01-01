@@ -122,6 +122,7 @@ function fakeScene() {
         height: 720,
         zoom: 1,
         worldView: { x: 0, y: 0, width: 1280, height: 720, top: 0 },
+        midPoint: { x: 640, y: 360 },
       }),
     },
     tweens: { addCounter: (tween: Tween) => void tweens.push(tween) },

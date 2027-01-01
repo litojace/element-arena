@@ -39,7 +39,13 @@ function fakeScene() {
     events,
     add: deep({ graphics, image: () => fakeImage(() => {}) }),
     cameras: {
-      main: { width: 1280, height: 720, zoom: 1.2, shake: () => undefined },
+      main: {
+        width: 1280,
+        height: 720,
+        zoom: 1.2,
+        midPoint: { x: 640, y: 360 },
+        shake: () => undefined,
+      },
     },
     tweens: {
       addCounter: (cfg: Counter) =>

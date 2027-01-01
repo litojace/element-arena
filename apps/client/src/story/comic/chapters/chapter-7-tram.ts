@@ -3,7 +3,24 @@
  * still stuck to it. It brings two old friends, something in its rail stops
  * humming, and one of them asks what you know.
  */
-import type { Comic } from "../comic-types";
+import type { Comic, ComicActor } from "../comic-types";
+
+/** Down from the roof with you, and behind you as long as the tram stands
+ *  whole in the picture. */
+const BEHIND_YOU: ComicActor[] = [
+  {
+    who: "voltkit",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 19, bottom: 14, height: 30 },
+  },
+  {
+    who: "coilemur",
+    pose: "idle",
+    facing: "right",
+    spot: { x: 10.5, bottom: 14, height: 34 },
+  },
+];
 
 export const CHAPTER_7_TRAM: Comic = {
   id: "ch7.tram",
@@ -187,12 +204,13 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -272,12 +290,13 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -336,12 +355,13 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
               tag: true,
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",
@@ -402,11 +422,12 @@ export const CHAPTER_7_TRAM: Comic = {
             },
           ],
           actors: [
+            ...BEHIND_YOU,
             {
               who: "you",
               pose: "idle",
               facing: "right",
-              spot: { x: 24, bottom: 14, height: 34 },
+              spot: { x: 29.5, bottom: 14, height: 34 },
             },
             {
               who: "wombolder",

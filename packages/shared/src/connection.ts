@@ -377,6 +377,8 @@ export const battlePerfSchema = z
     workSlow: z.number().min(0).max(10_000).optional(),
     /** Settings → Reduce motion was on at the match's end. */
     reducedMotion: z.boolean().optional(),
+    /** Skills were drawn with their light (client skill-light/asked.ts). */
+    skillLight: z.boolean().optional(),
     /** Which match since the game was opened (1 is the first). */
     sessionMatch: z.number().int().min(1).max(100_000).optional(),
   })
