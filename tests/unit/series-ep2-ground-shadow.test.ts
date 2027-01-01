@@ -67,6 +67,13 @@ describe("the floor that the bench hides", () => {
     );
     expect(nearest).toBeLessThan(BENCH.front);
   });
+  it("has nothing of what lies lengthwise near the edge and wholly over the bench", () => {
+    // (Cindrake's falling spoon in 45: long along the front, not toward us.)
+    const at = onBench(0, BENCH.front - 0.15),
+      [long, thin] = [0.3, 0.1];
+    expect(onTheFloor(at, [-long, long], [-thin, thin])).toBe(0);
+    expect(onTheFloor(at, [-long, long])).toBeGreaterThan(0);
+  });
   it("gets a thing's shadow by small steps as the thing passes the edge", () => {
     const at = (y: number) =>
       onTheFloor({ x: 0, y, up: BENCH.tall + 0.4 }, [-0.4, 0.4]);

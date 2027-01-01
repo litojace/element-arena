@@ -32,8 +32,10 @@ export function shapeShadow(
       ),
     ),
     lowest = middle.up + Math.min(...all.map(([, up]) => up)) / CM,
-    half = Math.max(...flat.flat().map(([x, y]) => Math.hypot(x, y))) / CM,
-    past = onTheFloor(middle, [-half, half]);
+    half = (axis: 0 | 1) =>
+      Math.max(...flat.flat().map((it) => Math.abs(it[axis]))) / CM,
+    [wide, deep] = [half(0), half(1)],
+    past = onTheFloor(middle, [-wide, wide], [-deep, deep]);
   return (
     [
       ["floor", 0, past],
