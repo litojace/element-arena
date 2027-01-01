@@ -174,7 +174,7 @@ export async function buildComic(
   const { comic } = stage;
   const built = buildLayer(comic, stage, earlier);
   return {
-    show: (how = {}) => showComic(comic, stage, built, audio, how),
+    show: (how = {}) => showComic(comic, stage, built, audio, you, how),
     drop: () => stage.close(),
   };
 }
@@ -202,9 +202,10 @@ function showComic(
   stage: ComicStage,
   { layer, pages, build, buildReady }: ReturnType<typeof buildLayer>,
   audio: ComicAudio | undefined,
+  you: ComicYou,
   { carried = false, turned }: ShowingHow,
 ): Promise<ComicResult> {
-  const cues = new ComicCues(audio);
+  const cues = new ComicCues(audio, you.champion);
   const soundscape = new ComicSoundscape(audio);
   const auto = layer.querySelector<HTMLButtonElement>(".sc-auto")!;
   const back = layer.querySelector<HTMLButtonElement>(".sc-back")!;
