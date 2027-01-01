@@ -9,8 +9,8 @@ import type { NoiseLayer } from "../../../sfx";
 import { fromDb } from "../../../sfx-recipes";
 import type { CueSpec } from "./cue";
 
-/** How long after it starts each is at its hardest (ms): where the picture's
- *  jolt goes, so a cue starts this much before it. */
+/** How long each takes to swell up to its full strength (ms): where the
+ *  picture's jolt goes, so a cue starts this much before it. */
 export const QUAKE_JOLT_MS = {
   quakeFar: 600,
   quake: 350,

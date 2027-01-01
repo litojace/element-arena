@@ -1,19 +1,19 @@
 {
   "story-quake-far": {
-    "phone": -15.6,
+    "phone": -14.2,
     "full": -15,
     "recipePhone": -39.3,
     "recipeFull": -40.7
   },
   "story-quake": {
-    "phone": -14.6,
-    "full": -15.1,
+    "phone": -12.7,
+    "full": -14.2,
     "recipePhone": -36,
     "recipeFull": -37.7
   },
   "story-quake-big": {
-    "phone": -14.2,
-    "full": -14.3,
+    "phone": -13.3,
+    "full": -14.2,
     "recipePhone": -33.2,
     "recipeFull": -35.1
   }

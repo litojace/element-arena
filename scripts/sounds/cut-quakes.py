@@ -28,11 +28,11 @@ def even(y):
 
 
 def swell(seconds, jolt, sharp):
-    """In slowly, hardest at `jolt` seconds, then away to nothing."""
+    """In slowly, full at `jolt` seconds, then away to nothing."""
     t = np.arange(int(seconds * SR)) / SR
     rise = np.sin(np.pi / 2 * np.minimum(1, t / jolt)) ** sharp
     left = np.clip((seconds - t) / (seconds - jolt), 0, 1)
-    return rise * left ** 1.6
+    return rise * left ** 1.1
 
 
 def unsteady(n, rng, deep):

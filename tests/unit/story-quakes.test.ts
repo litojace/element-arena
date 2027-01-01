@@ -34,7 +34,7 @@ describe("the ground shaking", () => {
     expect(quakeOf(panel)?.cue).toBe("quakeBig");
   });
 
-  it("is hardest at the picture's jolt, or starts with it", () => {
+  it("is at full strength by the picture's jolt, or starts with it", () => {
     for (const { name, panel } of PANELS) {
       const quake = quakeOf(panel);
       if (!quake) continue;

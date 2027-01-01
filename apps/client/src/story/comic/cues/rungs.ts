@@ -134,7 +134,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   pyrandaSqueak: 9.7,
   quake: 7.1,
   quakeBig: 6.8,
-  quakeFar: 7.9,
+  quakeFar: 7.8,
   rainEnds: 8.4,
   settle: 10.6,
   shellScrape: 13.3,
