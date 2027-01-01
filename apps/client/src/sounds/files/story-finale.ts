@@ -19,7 +19,7 @@ const LOOP = { from: 1, to: 7 };
 const SEVEN_GAIN = 0.147;
 
 export const STORY_FINALE_SOUNDS = {
-  "story-eighth-note": { url: eighthNoteUrl, gain: 0.192 },
+  "story-eighth-note": { url: eighthNoteUrl, gain: 0.21 },
   "story-seven-held": { url: sevenHeldUrl, gain: SEVEN_GAIN, loop: LOOP },
   "story-held-do": { url: heldDoUrl, gain: 0.454 * SEVEN_GAIN, loop: LOOP },
   "story-held-re": { url: heldReUrl, gain: 0.294 * SEVEN_GAIN, loop: LOOP },

@@ -88,7 +88,7 @@ for i, name in zip((0, 2, 4, 5, 7, 9, 11), KEEPERS):
     save(f"story-gives-{name}", given)
     print(f"  gain: {GIVEN / heard(given / np.abs(given).max() * PEAK):.4f}")
 
-SEVEN_UNDER = 0.27  # the seven, under the eighth: as loud as they hung
+SEVEN_UNDER = 1.036  # the seven, under the eighth: as loud as they hung
 
 
 def still(names, seconds):
@@ -97,11 +97,13 @@ def still(names, seconds):
 
 # The Keepers' struck bar an octave up: the high DO. The bar at C5 under it
 # gives it the body of a last note, and the player's voice stays long after.
+# Both turned over (the minus): DO is in the seven too, and the other way up
+# they cancel it, and the chord dips where the bell dies away.
 mine = loudest(going_round(round_(C5, **PLAYER), 5.6))
 eighth = mix(
     (fade(struck(2 * C5, 3.2), 0.0, 0.5), 0.0, 1.0),
-    (fade(struck(C5, 3.2, seed=1), 0.0, 0.5), 0.0, 0.6),
-    (fade(mine, 0.06, 4.2), 0.03, 0.45),
+    (fade(struck(C5, 3.2, seed=1), 0.0, 0.5), 0.0, -0.6),
+    (fade(mine, 0.06, 4.2), 0.03, -0.45),
 )
 save(
     "story-eighth-note",
