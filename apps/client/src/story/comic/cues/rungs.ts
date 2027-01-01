@@ -43,6 +43,7 @@ const STEADY: readonly ComicCue[] = [
   ...(["chew", "current", "fires", "flame"] as const),
   ...(["flameFlutters", "fountain", "hotAir", "lap", "muffled"] as const),
   ...(["polish", "purrs", "rainEnds", "shimmer", "sizzle"] as const),
+  ...(["stoneDust", "stoneLoose", "stonePebble"] as const),
   ...(["surge", "trickle"] as const),
 ];
 
@@ -155,6 +156,11 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   static: 14.2,
   stepStone: 5.9,
   stepsAway: 15.4,
+  stoneCrack: 7.8,
+  stoneDust: 6.6,
+  stoneKnock: 6.6,
+  stoneLoose: 3.0,
+  stonePebble: 5.6,
   strum: 7.0,
   surge: 8.7,
   swallow: 9.6,

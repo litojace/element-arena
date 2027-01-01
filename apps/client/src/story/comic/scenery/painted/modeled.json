@@ -905,6 +905,25 @@
       "shallows-wreck"
     ]
   },
+  "sleeping_rock": {
+    "inputs": "c278b3d0e6d28c6a3912eeb954e2c34da8d40e1d8985d66c9f83aa17e8c7a342",
+    "scripts": [
+      "scripts/comic-blender/sleeping_rock/__init__.py",
+      "scripts/comic-blender/sleeping_rock/air.py",
+      "scripts/comic-blender/sleeping_rock/grass.py",
+      "scripts/comic-blender/sleeping_rock/pictures.py",
+      "scripts/comic-blender/sleeping_rock/rubble.py",
+      "scripts/comic-blender/sleeping_rock/stone.py",
+      "scripts/comic-blender/sleeping_rock/views.py",
+      "scripts/comic-blender/stage_props/parts.py",
+      "scripts/comic-blender/trails_end/air.py"
+    ],
+    "pictures": [
+      "sleeping-stone",
+      "sleeping-stone-grass",
+      "sleeping-stone-rubble"
+    ]
+  },
   "spire_view": {
     "inputs": "6dc93d6deba4388fabc42b0ef42a827bcd2622326eb966dff4ac0e840284e4ed",
     "scripts": [
@@ -949,14 +968,13 @@
     ]
   },
   "stage_props": {
-    "inputs": "9eea98859cf47dbc389fef1248e0957ba96bccdd231c545b8c825a1e39b8f7a6",
+    "inputs": "d9ba2a7e7a0fc4f8b3bf132b86c5c38530d311184689a8062515d458fe23eb0b",
     "scripts": [
       "scripts/comic-blender/arena/plan.py",
       "scripts/comic-blender/arena/views.py",
       "scripts/comic-blender/stage_props/__init__.py",
       "scripts/comic-blender/stage_props/air.py",
       "scripts/comic-blender/stage_props/arena_pillar.py",
-      "scripts/comic-blender/stage_props/boulder.py",
       "scripts/comic-blender/stage_props/column_top.py",
       "scripts/comic-blender/stage_props/door.py",
       "scripts/comic-blender/stage_props/dummy.py",
@@ -971,8 +989,7 @@
       "camp-dummy",
       "column-top",
       "square-door",
-      "square-pillar",
-      "vale-boulder"
+      "square-pillar"
     ]
   },
   "tea_cup": {

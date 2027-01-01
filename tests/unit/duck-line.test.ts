@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { rim } from "../../apps/client/src/hub-art/tree-line";
 
 /*
@@ -42,16 +42,22 @@ afterAll(() => {
   (globalThis as any).document = realDocument;
 });
 
-/** The width of each outline: a stroke straight after a fill. */
+/** The width of each outline: the stroke that closes a shape, filled first
+ *  or not. */
 const outlines = () =>
   calls
-    .filter((c, i) => c.fn === "stroke" && calls[i - 1]?.fn === "fill")
+    .filter((c, i) => {
+      const before = calls[i - 1]?.fn === "fill" ? calls[i - 2] : calls[i - 1];
+      return c.fn === "stroke" && before?.fn === "closePath";
+    })
     .map((c) => c.lineWidth);
 
 describe("the Plaza's ducks", () => {
   for (const kind of ["drake", "hen"])
     for (const st of ["swim", "dabble"])
       it(`a ${kind} (${st}) is outlined with the thin pen`, async () => {
+        // A new GFX, so its art is baked again under this test's eyes.
+        vi.resetModules();
         const { GFX } = await import("../../apps/client/src/hub-art/gfx");
         calls = [];
         const g = (document as any).createElement().getContext();

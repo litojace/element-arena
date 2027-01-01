@@ -42,6 +42,17 @@ describe("a painted figure's outline", () => {
     expect(edge[80]).toBeCloseTo(0.15);
     expect(edge[89]).toBeCloseTo(0.15);
   });
+  it("takes in what it holds when it is met by that, and still no spark", () => {
+    const armed = picture(100, 100, [
+      ...figure,
+      [84, 66, 97, 70], // a spear's tip, apart from the paw that holds it
+      [90, 90, 93, 93], // a spark
+    ]);
+    const edge = outlineOf(armed, "right", { thick: 1, pieces: 0.002 });
+    expect(edge[68]).toBeCloseTo(0.47);
+    expect(edge[91]).toBeCloseTo(0.15);
+    expect(outlineOf(armed, "right")[68]).toBeCloseTo(0.15);
+  });
 });
 
 describe("two who touch", () => {

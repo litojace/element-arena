@@ -1,22 +1,23 @@
-# The fishing close-up, painted
+# The fishing close-up
 
 The owner asked (26 Dec 2026), after approving the new fish: "sẵn vẽ lại
 khung cảnh hồ câu cá luôn nha" (while at it, redraw the fishing pond's
 scenery too). While a hooked fish fights, the screen shows the Plaza's own
-pond from the end of its jetty, painted the way the Lobby dens and the
-comic's backdrops are ([scenery-style.md](scenery-style.md)).
+pond from the end of its jetty. For 2.0 its pictures are modeled and lit in
+Blender, as the Plaza's are ([modeled-plaza.md](modeled-plaza.md)).
 
 ## What a player sees
 
-- **The far side** is the Plaza's: its cobbled rim, pink, autumn and mint
-  trees, pines, bushes, fence, lamps and flowers, a blue rowboat tied to a
-  stake, low hills paling into the haze.
-- **The water** mirrors what really stands above it (it is painted from the
-  far side's own picture), is deep where the fish fights, and shows its
+- **The far side** is a park: a gazebo and the path to it, green, pink and
+  autumn trees, a willow, pines, bushes, a fence, lamps, stones and cattails
+  along the bank, a blue rowboat, two ranges of wooded hills paling in the haze.
+- **The water** mirrors what really stands above it, is deep where the fish fights, and shows its
   sandy bed near your feet.
 - **Near you**: the jetty's planks and posts, the pond's stones, cattails and
   water lilies.
-- **Night** is the same picture in moonlight, with its own sky; the far
+- **Night** is the same place in moonlight, with its own sky and clouds: a
+  cloud by night is dark, its body close to the sky's color, and only its top
+  takes a little of the moon (owner, 31 Dec; `fishing/hours.py`). The far
   lamps are lit live and lie on the water. Dusk blends the two in sixteen
   small steps.
 - **One light**, the sun or the moon, upper right.
@@ -52,27 +53,32 @@ drawn. Its parts are in `plaza/fight/`:
 | `splash.ts`         | Wake, bubbles, the crown of water, foam, spray              |
 | `rod.ts`            | The rod, the reel and the line                              |
 | `gauge.ts`          | The tension gauge and how close the fish is                 |
-| `paint/`            | The painters. Only the script loads them                    |
 
-## Painted once
+## How the pictures are made
 
-The game never paints the scene. After changing a painter, or a brush it
-borrows (`scripts/fishing-scene/inputs.mjs`), run
+`scripts/plaza-blender/`, one place for both hours:
 
 ```bash
-npx playwright test --config scripts/fishing-scene/paint.config.ts
+cd scripts/plaza-blender; W=<work folder>
+OUT=../../apps/client/src/plaza/fight/painted
+for hour in day night; do
+  python render_fishing.py $W $hour        # the pond, then each near thing
+  python cloud_strip.py $W $hour
+  python cut_fishing.py $W $OUT $hour      # the pen, the haze, the game's boxes
+done
 ```
 
-and commit `plaza/fight/painted/`. `tests/unit/fishing-scene.test.ts` fails
-when the pictures are older than their painters.
-
-The far side and the water are one frame of 2560 × 1067, fitted to the
-screen's height and centred, so a narrow screen sees less of the sides. The
-near pieces are pictures of their own, stood at the screen's corners, so
-every shape of screen has them.
-
-Pictures are painted lit from the left, as the brushes light, and saved
-turned over. So in a painter, x is 2560 less the x you see.
+- `fishing/hours.py` holds all that differs between day and night: the light,
+  the water's body, the haze, the sky, the clouds.
+- The far side and the water are one render of 2560 × 1067, fitted to the
+  screen's height and centred, so a narrow screen sees less of the sides.
+- **A near thing has a window of its own** (`fishing/near_side.py`, `PIECES`),
+  and the game stands it at the screen's corner, so every shape of screen has
+  it. It is rendered with the water and again without it: what differs is its
+  picture, its mirror in the water with it. The two corners' stones are two
+  pictures: one turned over would be lit from the wrong side.
+- `tests/unit/fishing-scene.test.ts` fails when a picture is not the size the
+  game draws by, or the scripts' horizon or lamps are not the game's.
 
 They load with the Plaza. The scene is put together while the line is out,
 so a bite finds it ready, and let go when fishing ends. A frame copies the
@@ -84,10 +90,10 @@ twice as much).
 
 `tests/visual/plaza-fight-contrast.spec.ts` measures the fish under the
 water, the line, and the fish out of it, by day and by night, against floors
-taken from the scene before this one. If it fails after a repaint, change
-the paint, not the floor.
+taken from the first scene. If it fails after a new render, change the water
+(`fishing/hours.py`), not the floor.
 
-Low graphics keeps the painted scene, the fish, the line, the splash's
+Low graphics keeps the still scene, the fish, the line, the splash's
 crown, the rod, the lamps, the gauge and a lighter water; what else stirs is still. Reduce motion
 is slower and calmer, never empty.
 

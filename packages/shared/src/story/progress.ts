@@ -133,6 +133,11 @@ export interface StoryState {
   needsUpdate: { order: number }[];
   /** Chapters announced but not out yet, by number, with their planned day if set. */
   upcoming: { order: number; date: string | null }[];
+  /**
+   * The server lets this account in at any level (its early-accounts.ts): the
+   * app holds nothing back from it for its level. Missing for everyone else.
+   */
+  anyLevel?: boolean;
 }
 
 /**

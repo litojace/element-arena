@@ -386,6 +386,12 @@ where the note, its name and the first ring start on one frame. A comic
 opening out of that fight (`carried`) opens on the second (`opensAt`,
 `comic-timing.ts`).
 
+**`touch.strikes`** is for a figure who reaches another with what it has in
+its paw (you poke Terradon's stone): it is measured in the pose it strikes in,
+from the place it stands at, so every champion's spear, mallet or bare paw
+meets the other and none goes through it. It steps in for that by its `legs`,
+`steps` percent of the panel, and back.
+
 **`heading`** on a panel letters a title in its middle, large, from `at` on: the
 story's own name on its last page.
 
@@ -629,6 +635,28 @@ size it only looks pleased. The `heights-bubble` picture with
 `motion: { kind: "snooze", at }` is the bubble at its nose (its neck is the
 picture's upper left), and a small "z" with a `layer` stays by its sleeper
 at every size: over one sleeper at a time.
+
+### Terradon in its stone
+
+`stone: {}` on Terradon (`cast/stone-coat/`) covers it in the boulder it
+sleeps in: the same sitting figure at the same size, with its own sprout
+drooping on top, its crystal a dull bump, and a slow breath. Readers must see
+that the rock is somebody, on the page, never swapped off it (owner, 31 Dec).
+
+| `stone`            | What it is                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `{}`               | whole                                                                                                              |
+| `{ wakes: 2300 }`  | whole till that ms, then poked: it shivers, its flower opens, a crack runs, the pieces drop and leave their rubble |
+| `{ off: true }`    | off, its rubble at its feet: every page after                                                                      |
+| `{ noGrass: true}` | without the tufts of grass at its foot, on a bare floor                                                            |
+
+Give it `pose: "sit"`, `facing: "left"`, `at: 2` and `asleep`: the stone is
+modeled round that pose (`scripts/comic-blender/sleeping_rock`). With Reduce
+motion it is three stills that fade into each other (whole, halfway, off); on
+Low the whole stone's still fades into Terradon's. When each thing happens to
+it is in `cast/stone-coat/times.ts`, which its sound reads too
+([story-audio/direction.md](story-audio/direction.md), "The stone that
+breaks"): a page needs no cue for it.
 
 A place with a low sun says which side it is on (`sun: "left"` in its
 backdrop): the cast's shades then reach away from it, as the painted ones

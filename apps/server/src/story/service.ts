@@ -114,12 +114,15 @@ export function createStoryService(
   store: StoryStore | undefined,
   log: (event: string, details: Record<string, unknown>) => void,
 ): StoryService {
-  const { catalog } = config;
   const door = storyDoor(config);
+  /** The chapters without their order: none waits for the one before it. */
+  const unordered = config.catalog.map((c) => ({ ...c, after: null }));
+  const catalogOf = ({ atOnce }: StoryAccess) =>
+    atOnce ? unordered : config.catalog;
   const rowOf = ({ releases }: StoryAccess, chapter: StoryChapter) =>
     releases.find((r) => r.chapter === chapter.id);
   const live = (access: StoryAccess) =>
-    catalog.filter((c) => rowOf(access, c)?.released);
+    catalogOf(access).filter((c) => rowOf(access, c)?.released);
   // Refusals a player may read say what to do; the stage and its reason
   // go in `detail`, for the log.
   const closed = () =>
@@ -131,7 +134,7 @@ export function createStoryService(
   };
   /** A released stage and its chapter, or a refusal naming the stage. */
   const releasedStage = (access: StoryAccess, stageId: StoryStageId): Found => {
-    const found = storyStage(stageId, catalog);
+    const found = storyStage(stageId, catalogOf(access));
     if (!found || !rowOf(access, found.chapter)?.released)
       throw new AccountError(
         404,
@@ -180,11 +183,19 @@ export function createStoryService(
     openToAll: door.openToAll,
     openTo: (player) => !!door.forPlayer(player),
     async state(player, token, content) {
-      const { releases } = mustHave(door.forPlayer(player));
+      const access = mustHave(door.forPlayer(player));
       const progress = storyProgressSchema.parse(
         await provider.rpc(token, "arena_story_state", { p_won_as: true }),
       );
-      return buildStoryState(progress, releases, content, catalog);
+      return {
+        ...buildStoryState(
+          progress,
+          access.releases,
+          content,
+          catalogOf(access),
+        ),
+        ...(access.atOnce && { anyLevel: true }),
+      };
     },
     async stamps(viewer, playerId) {
       const chapters = live(mustHave(door.forPlayer(viewer)));
@@ -210,7 +221,7 @@ export function createStoryService(
       return { ...found, early: access.early };
     },
     async notesOf(accountId) {
-      const everyones = door.forStage(false);
+      const { everyones } = door;
       if (!everyones || !store) return [];
       const { stages } = await store.progressOf(accountId);
       const won = stages.filter((s) => (s.stars & CLEAR_STAR) !== 0);
@@ -220,7 +231,7 @@ export function createStoryService(
       );
     },
     async recordStage(won) {
-      const access = mustHave(door.forStage(won.early === true));
+      const access = mustHave(door.forStage(won.accountId, won.early === true));
       const found = releasedStage(access, won.stageId);
       const encore = won.encore === true;
       if (

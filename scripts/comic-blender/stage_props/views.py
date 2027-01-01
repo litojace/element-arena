@@ -7,7 +7,6 @@ VIEWS = {"panel": PANEL}
 # x0, x1, row0, row1: the picture's part of the frame, in units.
 WINDOWS = {
     "pillar": (1665, 1965, 64, 824),
-    "boulder": (1450, 2150, 386, 746),
     "dummy": (1632, 1968, 262, 758),
     "column_top": (1040, 2560, 320, 832),
     # So that the stone starts where the horns press (the game's arena-pillar.ts).
