@@ -11,7 +11,7 @@ UNEVEN = 4.0
 SHELF = dict(low=19, more=6, side=250, back=215)
 STEPS = ((70, -34), (160, -92), (270, -165), (420, -250))
 # Past the shelf at the sides they go down this far out, until the clouds close over them.
-SINKS = 380
+SINKS, FALL = 125, 1.35
 # What lies under it all, drawn px up.
 LEVEL, BELOW = -300, -480
 # Logs to sit on: middle, half as long, radius, turned (degrees, 90 = toward us).
@@ -30,8 +30,10 @@ POLE = 168
 # The crater's lip behind the camp, and the lake of fire down in it.
 LIP = -205
 CRATER = dict(x=800, y=-690, wide=760, deep=330, up=-215)
-BANKS = (
-    (-60, 1120, 320, 74, 1.5), (300, 1130, 330, 70, 1.4), (700, 1120, 330, 74, 1.5), (1100, 1130, 330, 70, 1.4), (1500, 1120, 320, 74, 1.5),
-    (-560, 900, 250, 110, 1.4), (-590, 620, 240, 110, 1.35), (-600, 330, 250, 110, 1.35), (-620, 30, 250, 110, 1.3),
-    (2160, 900, 250, 110, 1.4), (2190, 620, 240, 110, 1.35), (2200, 330, 250, 110, 1.35), (2220, 30, 250, 110, 1.3),
-)
+# Clouds laid by hand: in front of the camp, and close against its lowest
+# columns at both sides and the back's two corners.
+FRONT = ((-60, 1120, 320, 74, 1.5), (300, 1130, 330, 70, 1.4), (700, 1120, 330, 74, 1.5), (1100, 1130, 330, 70, 1.4), (1500, 1120, 320, 74, 1.5))
+SIDE = ((-350, 1105, 250, 130, 1.6), (-385, 940, 205, 133, 1.8), (-420, 800, 300, 160, 2.0), (-352, 610, 190, 110, 1.6), (-400, 455, 260, 151, 1.95),
+        (-356, 290, 200, 116, 1.7), (-425, 130, 310, 162, 2.0), (-358, -40, 200, 116, 1.65), (-392, -190, 250, 142, 1.9), (-372, -350, 225, 128, 1.75),
+        (-300, -490, 220, 128, 1.65), (-170, -640, 200, 119, 1.4))
+BANKS = (*FRONT, *SIDE, *((1600 - x + 12, y + 25, wide, deep, tall) for x, y, wide, deep, tall in SIDE))

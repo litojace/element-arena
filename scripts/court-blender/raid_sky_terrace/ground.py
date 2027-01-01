@@ -26,8 +26,9 @@ def tops(x, y, lived_in=True):
     worn = smooth(0, 30, edge)
     shade = 1 + 0.05 * (broad - 0.5) + 0.10 * (mid - 0.5) + 0.07 * (fine - 0.5) + 0.05 * (roll(i, j, 7) - 0.5) - 0.03 * worn
     # A thin worn lip along the seam catches the light; the seam itself is dark.
-    shade = shade + 0.10 * smooth(2.0, 4.0, edge) * smooth(9.0, 5.0, edge) * (0.5 + 0.8 * mid)
-    colour = mix(colour * shade[..., None], rgb(P.SEAM), 0.60 * smooth(2.6, 0.5, edge))
+    lip = smooth(2.0, 4.0, edge) * smooth(9.0, 5.0, edge) * (0.5 + 0.8 * mid)
+    colour = mix(colour * shade[..., None], rgb(P.LIT), 0.15 * lip + 0.10 * smooth(0.45, 0.75, mid))
+    colour = mix(colour, rgb(P.SEAM), 0.60 * smooth(2.6, 0.5, edge))
     if lived_in:
         colour = litter.over(x, y, colour, edge, broad * 0.4 + mid * 0.6)
     # A few tops stand a hair higher or lower: the light finds their edges.

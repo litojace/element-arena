@@ -89,7 +89,7 @@ def height(side, x, y, chance):
     s, out = plan.SHELF, max(-x, x - 1600, 0)
     def sinking(past):
         """Down and down until the clouds close over them."""
-        return None if past > plan.SINKS else -40 - 0.95 * past - 46 * chance
+        return None if past > plan.SINKS else -40 - plan.FALL * past - 46 * chance
     if side == "front":
         # It rounds off toward both sides, as a rim does.
         far = y - 900 + 0.55 * max(-x - 60, x - 1660, 0)

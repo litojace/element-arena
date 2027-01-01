@@ -4,11 +4,12 @@ clear of it. Warm wood and canvas round it; the glow is only in the crater."""
 import courtkit  # noqa: F401
 import kit
 
-FLOOR, SEAM = ("#253139", "#232e36", "#28343c"), "#11161d"
+FLOOR, SEAM = ("#1d2625", "#1b2423", "#202928"), "#0e1216"
+LIT = "#4b5a68"      # where the sky catches a top's worn lip
 ASH = "#8a8078"
 GRASS = ("#8c8560", "#6f7458", "#a39468")
 PETALS = ("#e2d6c4", "#b9a7cf", "#d9b878")
-PRINT = "#1e2833"
+PRINT = "#7d756d"     # dust off a sole
 DEEP, DEEP_LOW = "#6a4c66", "#94637a"      # the evening under the clouds
 SKY_LOW, SKY_HIGH = "#e9b9a0", "#8a6a94"
 
