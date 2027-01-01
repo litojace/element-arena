@@ -1000,3 +1000,11 @@ The owner saw that the box's track in the flour is gone from the wide shot after
 - **For later episodes:** who sits down hard in flour or snow and walks off leaves a dent; who walks leaves steps, or nobody does.
 - **The look of the track changed after that** (`track-a-and-b.jpg`, B): clear lanes and prints under a thin even veil, no spots, fading out by the cake. Better than the first: it reads as the same track as at 90 and 92. The far edge, the prints, the grooves and the ink over it are right in all four stills.
 - **Seen in two more shots** (`7d7ebc63f`; the list is `1cbe37c43`): 47 from about 117.9, and all of 49, a corner at the left edge beside the cake. Right in both stills. Our own list had missed them too. The beam's hole has its row now.
+
+### The takes with the track: yes, all but scene 11 (`c65c6224d`, January 1, 2027, PT)
+
+- **Nobody moves differently:** every picture of scenes 6, 7, 8, 9, 10 and 12 measured against the approved film. What differs is the track and, in 36 and 37, the flour over the table's edge; nothing else but the packing. It never comes, goes or jumps inside a shot, only at cuts and as the camera moves. The sound lies where it lay (measured, not listened to).
+- **39, the first 24 pictures one by one:** the track is there at the cut, as in 37; the wave passes before it; afterwards the same track lies under a thin veil. It reads as one track.
+- **40, 41, 42b, 43, 44, 47, 49, 50, 51, 53, 55, 63, 64,** every 4th to 16th picture, the track enlarged: one place, one look, both rows of prints, both grooves. Mossloth's leaves, the cake, the chestnuts, Cindrake and the box cover it rightly; in 43 it is seen through the plate's glass; in 63 and 64 the ink lies over it and it darkens with the room.
+- **42b, 43 and 49,** where only the track was set in: no edge to see.
+- **Open:** scene 11 (59 to 61), still being filmed.
