@@ -191,26 +191,36 @@ for (const { id: lang } of LOCALES)
         (titles) => {
           const at = (q: string) => document.querySelector<HTMLElement>(q)!;
           const [kicker, title] = [at(".sc-kicker"), at(".sc-title")];
+          const heading = at(".sc-heading");
           const was = [kicker.textContent, title.textContent];
           const ink = document.createRange();
-          const wrong = titles.filter(([, over, name]) => {
+          const wrong = titles.filter(([, over, name, earlier]) => {
+            heading.classList.toggle("is-earlier", earlier);
             kicker.textContent = over;
             title.textContent = name;
             ink.selectNodeContents(title);
             const box = ink.getBoundingClientRect();
             const line = parseFloat(getComputedStyle(title).lineHeight);
             const tools = at(".sc-tools").getBoundingClientRect();
-            return box.height > line * 1.5 || box.right > tools.left - 8;
+            return (
+              box.height > line * 1.5 ||
+              box.right > tools.left - 8 ||
+              heading.getBoundingClientRect().height > tools.height
+            );
           });
           [kicker.textContent, title.textContent] = was;
+          heading.classList.remove("is-earlier");
           return wrong.map(([id, over]) => `${id} (${over})`);
         },
         // Under its chapter's name, and under "earlier" on a later read.
         COMICS.flatMap((c) =>
-          [
-            words[c.kicker],
-            words["story.comic.earlier"].replace("{chapter}", words[c.kicker]),
-          ].map((over) => [c.id, over, words[c.title]] as const),
+          [false, true].map((earlier) => {
+            const chapter = words[c.kicker];
+            const over = earlier
+              ? words["story.comic.earlier"].replace("{chapter}", chapter)
+              : chapter;
+            return [c.id, over, words[c.title], earlier] as const;
+          }),
         ),
       );
       expect(broken, "titles not on one line beside the buttons").toEqual([]);
@@ -244,6 +254,28 @@ for (const { id: lang } of LOCALES)
       await expectClearance(page, name);
       await expectNoFontFallback(page, name, { root: ".story-comic .sc-head" });
       expect(await layoutProblems(page, size), name).toEqual([]);
+
+      // The longest of them, read later: two lines in the buttons' height.
+      await expect(hint(page)).toHaveCSS("opacity", "0");
+      const dream = COMICS.find((c) => c.id === "ch4.opening")!;
+      await page.locator(".sc-heading").evaluate(
+        (heading, [over, title]) => {
+          heading.classList.add("is-earlier");
+          heading.querySelector(".sc-kicker")!.textContent = over;
+          heading.querySelector(".sc-title")!.textContent = title;
+        },
+        [
+          words["story.comic.earlier"].replace(
+            "{chapter}",
+            words[dream.kicker],
+          ),
+          words[dream.title],
+        ],
+      );
+      await expect(page.locator(".sc-heading")).toHaveCSS("opacity", "1");
+      await snap(page, info, `${name}-earlier`);
+      await expectMarksWhole(page, `${name}-earlier`);
+      await expectClearance(page, `${name}-earlier`);
       expect(errors).toEqual([]);
       await context.close();
     });
