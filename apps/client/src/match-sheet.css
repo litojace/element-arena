@@ -1,14 +1,9 @@
 /* ==========================================================================
-   Every mode opens in one style (owner, 22 Nov 2026): the PvP Reveal's. The
-   raid and Spire briefings ("I'm ready") and the break between PvP rounds
-   (with its rites) take the whole screen, edge to edge past the notch, like
-   the Reveal, the countdown and the rites screen. (The results have a screen
-   of their own: themes/poster/results.css.)
-
-   - the Reveal's navy, a gold kicker and a big condensed title, centred;
-   - the content in the middle, scrolling on its own when it is long;
-   - a foot along the bottom over a hairline: what happens next on the
-     left, the buttons on the right.
+   What takes the whole screen over a battle, edge to edge past the notch:
+   a raid's, the Spire's and a story stage's briefing (its page:
+   briefing/page.ts, themes/poster/briefing.css) and the break between PvP
+   rounds (with its rites), as the Reveal and the countdown do. (The results
+   have a screen of their own: themes/poster/results.css.)
 
    match-overlays.ts marks the overlay .is-break (between rounds) and
    raid-ui.ts marks it .is-sheet (a briefing), with the same markup step (a
@@ -25,63 +20,9 @@ body.battle-active #arena-overlay#arena-overlay.is-sheet:not(:empty) {
   display: block;
   padding: 0;
   overflow: hidden;
-  background: #070d1f;
   pointer-events: auto;
-  container-type: size;
 }
 
-/* ---- The sheet: a raid's or the Spire's briefing ---- */
-/* (body.battle-active: over the Spire's narrower card when a chat button
-   shows, spire-battle.css; the sheet keeps its own room for it, below.) */
-body.battle-active #arena-overlay#arena-overlay.is-sheet > .rc-card {
-  --sheet-t: max(14px, var(--safe-top, 0px));
-  --sheet-r: max(32px, var(--safe-right, 0px));
-  --sheet-b: max(10px, var(--safe-bottom, 0px));
-  --sheet-l: max(32px, var(--safe-left, 0px));
-  position: absolute;
-  inset: 0;
-  display: grid;
-  /* max-content: an auto row could shrink to 0 px when the middle is
-     taller than the screen, and the title then drew over the scrolling
-     details (found on a phone by #362's session, 22 Nov 2026). */
-  grid-template-rows: max-content minmax(0, 1fr) max-content;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: var(--sheet-t) var(--sheet-r) var(--sheet-b) var(--sheet-l);
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  overflow: hidden;
-  color: #fff;
-  text-align: left;
-  /* A fade, as the rites screen's (raid-rites.css): a whole screen that
-     pops in from smaller showed the arena round its edges. */
-  animation: rites-in 220ms ease-out both;
-}
-/* The Reveal's navy and its two soft lights, over the battle theme's panel
-   tint (ui/aero.css, two ids in its :is()): hence the long selector, as on
-   the Reveal. */
-:root
-  body.battle-active
-  #battle
-  #arena-overlay#arena-overlay.is-sheet
-  > .rc-card {
-  background:
-    radial-gradient(50% 80% at 18% 55%, #2c5fd84d, transparent 70%),
-    radial-gradient(50% 80% at 82% 55%, #cf304d40, transparent 70%),
-    linear-gradient(180deg, #121b38, #0a1024);
-}
-/* A chat button in the top-left corner (raid-cards.css says which): the
-   sheet keeps its column free on both sides, so the title stays centred. */
-body.touch-mode.chat-corner #arena-overlay#arena-overlay.is-sheet > .rc-card {
-  --sheet-l: max(68px, calc(var(--safe-left, 0px) + 56px));
-  --sheet-r: max(68px, calc(var(--safe-right, 0px) + 56px));
-  margin-left: 0;
-  max-width: none;
-}
 /* The chat buttons over a whole-screen sheet (the room's chat at the
    results, quick chat over a briefing): no dark disc of their own, just
    the gold icon on the sheet's solid navy, as the room banner's
@@ -154,30 +95,8 @@ body.battle-active:is(
   z-index: 81;
 }
 
-/* The heading: the Reveal's gold kicker and big title, centred. */
-#arena-overlay#arena-overlay.is-sheet .rc-head {
-  justify-items: center;
-  padding: 0;
-  text-align: center;
-}
-#arena-overlay#arena-overlay.is-sheet .rc-head .ui-kicker {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-  color: #f7d780;
-  font: 800 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-#arena-overlay#arena-overlay.is-sheet .rc-head .ui-title {
-  margin: 2px 0 10px;
-  color: #fff;
-  font: 800 calc(38px * var(--text-scale, 1)) / 1 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* The middle: one centred column that scrolls by itself. */
+/* A briefing's guide (briefing/page.ts): one centred column that scrolls by
+   itself. */
 #arena-overlay#arena-overlay.is-sheet .rc-body {
   width: min(1040px, 100%);
   min-height: 0;
@@ -187,18 +106,17 @@ body.battle-active:is(
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
-/* The briefing sits in the middle of the screen, as the
-   Reveal's cards do; when it is longer than the screen, it starts at the
-   top and scrolls (auto margins, unlike centring, never push the top out of
-   reach). */
-#arena-overlay#arena-overlay.is-sheet .rc-card > .rc-body {
+/* In the middle of the screen, as the Reveal's cards; when it is longer than
+   the screen, it starts at the top and scrolls (auto margins, unlike
+   centring, never push the top out of reach). */
+#arena-overlay#arena-overlay.is-sheet .bf-guide > .rc-body {
   display: flex;
   flex-direction: column;
 }
-#arena-overlay#arena-overlay.is-sheet .rc-card > .rc-body > :first-child {
+#arena-overlay#arena-overlay.is-sheet .bf-guide > .rc-body > :first-child {
   margin-top: auto;
 }
-#arena-overlay#arena-overlay.is-sheet .rc-card > .rc-body > :last-child {
+#arena-overlay#arena-overlay.is-sheet .bf-guide > .rc-body > :last-child {
   margin-bottom: auto;
 }
 /* When the middle scrolls, its edge fades where more is hidden past it
@@ -217,77 +135,6 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast {
 }
 body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
   transform: translate(-50%, 0);
-}
-
-/* The foot: the Reveal's, over a hairline. */
-#arena-overlay#arena-overlay.is-sheet .rc-foot {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: 10px 0 0;
-  border-top: 1px solid #ffffff1f;
-  background: none;
-}
-#arena-overlay#arena-overlay.is-sheet .rc-meta {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  color: #c9d4ea;
-  font-size: calc(13px * var(--text-scale, 1));
-  text-align: left;
-}
-#arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn {
-  min-height: 48px;
-}
-/* "I\'m ready" alone: the Reveal\'s wide button. */
-#arena-overlay#arena-overlay.is-sheet .rc-card.is-briefing .rc-foot {
-  --act-w: 150px;
-}
-
-/* A phone held sideways (the Reveal's own steps). */
-@container (max-height: 460px) {
-  #arena-overlay#arena-overlay.is-sheet > .rc-card {
-    --sheet-t: max(8px, var(--safe-top, 0px));
-    --sheet-r: max(16px, var(--safe-right, 0px));
-    --sheet-b: max(8px, var(--safe-bottom, 0px));
-    --sheet-l: max(16px, var(--safe-left, 0px));
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-head .ui-kicker {
-    display: flex;
-    font-size: calc(10px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-head .ui-title {
-    margin: 2px 0 6px;
-    font-size: calc(24px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-foot {
-    padding-top: 6px;
-  }
-  /* Wide enough for two lines: beside four buttons at 852 x 393 "0/2
-     ready for a rematch" took three, and the taller foot left the table
-     one row (audit B20). */
-  #arena-overlay#arena-overlay.is-sheet .rc-meta {
-    min-width: 9em;
-    font-size: calc(12px * var(--text-scale, 1));
-    line-height: 1.35;
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn {
-    min-height: 44px;
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-card.is-briefing .rc-foot {
-    --act-w: 128px;
-  }
-}
-@container (max-width: 700px) {
-  #arena-overlay#arena-overlay.is-sheet .rc-meta {
-    display: none;
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-foot {
-    justify-content: center;
-  }
 }
 
 /* ---- The break between PvP rounds ---- */
@@ -396,18 +243,7 @@ body.battle-active.knockout-end .touch-pad {
 }
 
 :where(:root[data-motion="reduced"])
-  body.battle-active
-  #arena-overlay#arena-overlay.is-sheet
-  > .rc-card,
-:where(:root[data-motion="reduced"])
   #arena-overlay#arena-overlay.is-break
   > .overlay-card.round-break {
   animation: none;
-}
-
-/* ---- Every button keeps its icon ---- */
-/* raid-cards.css hides them on short phones to fit three 104 px buttons
-   in the old card; the sheet has the room. */
-#arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn > svg {
-  display: block;
 }

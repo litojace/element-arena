@@ -20,7 +20,7 @@ async function readTo(page: Page, id: string) {
   const comic = page.locator(".story-comic");
   for (let i = 0; i < 20; i++) {
     if ((await comic.getAttribute("data-page")) === id) return;
-    await stepOnce(page, () => page.locator(".sc-pages").click());
+    await stepOnce(page, () => page.locator(".sc-next").click());
   }
   throw new Error(`page ${id} never came`);
 }

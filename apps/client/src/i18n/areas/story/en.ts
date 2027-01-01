@@ -38,7 +38,11 @@ export const story = {
   ...storyFinale,
 
   "story.comic.label": "Story",
-  "story.comic.skip": "Skip",
+  // Skip is held to leave (story/hold-skip.ts): what it says, what a hold
+  // let go too soon is told, and what a screen reader adds.
+  "story.comic.skip": "Hold to skip",
+  "story.comic.holdOn": "Hold it a little longer",
+  "story.comic.skipKey": "Esc skips at once",
   "story.comic.auto": "Auto",
   "story.comic.back": "Back",
   "story.comic.next": "Next",
@@ -60,11 +64,6 @@ export const story = {
   "story.hud.beat": "Beat every Echo!",
   "story.hud.escort.mortar": "Keep the mortar safe!",
   "story.hud.escort.fawnfare": "Keep it safe!",
-  "story.brief.label": "Stage briefing",
-  "story.brief.waves.one":
-    "One pack of Echoes: copies of the champions, whole kits included. Send them all packing.",
-  "story.brief.waves.other":
-    "{n} waves of Echoes: copies of the champions, whole kits included. Send them all packing.",
   // A stage's rule, on its ultimate button (story/story-rules.ts) and its card.
   "story.rule.noUltimate": "No ultimates here.",
   "story.rule.turbo": "Skills come back twice as fast.",
