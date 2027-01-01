@@ -85,6 +85,10 @@ const OLD_COLORS = [
 ];
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
+/** …and until its second floor has been fought for this long, for
+ * UP_THERE_MS at most: a boss's has its own page to read first. */
+const LAST_FLOOR_S = 8;
+const UP_THERE_MS = 60_000;
 /**
  * MNL_LEGEND=<collection> (e.g. hon-viet): every fighter also wears its
  * Legendary of that collection, so a Legendary's own effects in a fight are
@@ -445,6 +449,13 @@ async function fight(page: Page, mode: Mode) {
           for (const h of a.heroes())
             if (spire.offers[h.id]?.[0])
               a.pickRite(h.id, spire.offers[h.id][0]);
+        // A boss's page: everyone is ready once they have seen who stands on it.
+        if (
+          spire &&
+          a.phase === "briefing" &&
+          document.querySelector(".bf-comic.is-drawn")
+        )
+          for (const h of a.heroes()) a.acknowledgeInstructions(h.id);
         const cleared = spire?.clearedAt;
         a.tick();
         if (spire) {
@@ -460,6 +471,8 @@ async function fight(page: Page, mode: Mode) {
           if (!between && w.__between) w.__stairs.to = performance.now();
           w.__between = between;
           w.__floor = spire.floor;
+          if (!between && spire.floor > climb!)
+            w.__fought = (w.__fought ?? 0) + 1 / tickHz;
           // The clearing tick: its snapshot gets a frame of its own, as on
           // that runner, every time (no step for 0.4 s).
           if (cleared === undefined && spire.clearedAt !== undefined)
@@ -504,8 +517,9 @@ async function fight(page: Page, mode: Mode) {
 /** Every fighter in the game, by id (whose art a battle may load). */
 const FIGHTERS = Object.keys(CHARACTERS);
 /** What was made between `fight` taking hold and `ms` later, or once `fades`
- * figures have begun to fade, if that takes longer. */
-async function madeDuring(page: Page, ms: number, fades = 0) {
+ * figures have begun to fade and a climb's second floor was fought for `upThere`
+ * seconds, if that takes longer. */
+async function madeDuring(page: Page, ms: number, fades = 0, upThere = 0) {
   await page.evaluate(() => {
     const w = window as any;
     // An ultimate's name is HTML over the plates (battle/ult-callout.ts),
@@ -540,6 +554,11 @@ async function madeDuring(page: Page, ms: number, fades = 0) {
       timeout: FADES_MS,
     })
     .catch(() => {});
+  await page
+    .waitForFunction((s) => ((window as any).__fought ?? 0) >= s, upThere, {
+      timeout: UP_THERE_MS,
+    })
+    .catch(() => {});
   return page.evaluate((fighters) => {
     const w = window as any;
     w.__live = false;
@@ -554,6 +573,7 @@ async function madeDuring(page: Page, ms: number, fades = 0) {
       fades: w.__fades as number,
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
+      fought: Math.round(w.__fought ?? 0),
       boss: (w.__arena.players as { raidBoss?: unknown; hp: number }[]).some(
         (p) => p.raidBoss && p.hp > 0,
       ),
@@ -673,6 +693,7 @@ for (const [mode, repaired] of [
         page,
         CLIMBS[mode] ? CLIMB_MS : FIGHT_MS,
         mode === "teams" ? FADES : 0,
+        CLIMBS[mode] ? LAST_FLOOR_S : 0,
       );
       const heard = await sheetsHeard(page);
       console.log(
@@ -681,7 +702,12 @@ for (const [mode, repaired] of [
         JSON.stringify({
           pets: r.pets,
           ...(CLIMBS[mode]
-            ? { floor: r.floor, echoes: r.echoes, boss: r.boss }
+            ? {
+                floor: r.floor,
+                fought: r.fought,
+                echoes: r.echoes,
+                boss: r.boss,
+              }
             : {}),
           textures: r.made.textures.filter((k) => !label(k)),
           labels: r.made.textures.filter(label).length,
@@ -748,11 +774,19 @@ for (const [mode, repaired] of [
         expect(r.floor, "the Spire floor reached").toBe(2);
         expect(r.echoes, "Echoes up on the second floor").toBeGreaterThan(0);
       }
+      if (CLIMBS[mode])
+        expect(
+          r.fought,
+          "seconds of fight on the second floor",
+        ).toBeGreaterThanOrEqual(LAST_FLOOR_S);
       if (mode === "summit") {
         expect(r.floor, "the Spire floor reached").toBe(10);
         expect(r.boss, "the boss is up").toBe(true);
       }
-      expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
+      expect(
+        inTheFight(r.made.reads),
+        "canvas read-backs in the fight",
+      ).toEqual([]);
       expect(r.made.sheets, "sheets to draw on made in the fight").toBe(0);
       if (mode === "teams")
         expect(r.fades, "figures that began to fade").toBeGreaterThanOrEqual(

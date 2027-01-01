@@ -63,7 +63,8 @@ export async function instrument(page: Page, game = "__perfGame") {
       if (w.__live && width * height > 4)
         w.__made.reads.push(
           `${width}x${height} ` +
-            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < "),
+            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < ") +
+            (w.__between ? BETWEEN : ""),
         );
       return read.apply(this, args);
     };
