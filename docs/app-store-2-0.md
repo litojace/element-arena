@@ -103,7 +103,7 @@ Good to know:
 See you on the court!
 ```
 
-## Notes for the reviewer (2,815 / 4,000 bytes)
+## Notes for the reviewer (2,924 / 4,000 bytes)
 
 ```text
 What changed in 2.0: a story mode; new artwork for the fighters, raid bosses, pets, courts and Lobby dens; a reworked Spire (co-op tower) with a weekly challenge; new music; five coin packs; and a Terms of Use panel. Chat and moderation work as in 1.2, and the app collects the same types of data.
@@ -122,7 +122,7 @@ Raids and the Spire (on the PLAY screen) can be played alone.
 STORY MODE (new): tap the story's card in the Lobby or on the PLAY screen. It opens at level 7; the demo account is past that. It is a series of comics with fights against computer opponents in between, and it sells nothing. All seven chapters and the finale are in this version, and finishing one opens the next.
 
 IN-APP PURCHASES (log in with the demo account, then Lobby > Shop)
-1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5) of in-game coins; each product's name says how many. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. In the sandbox an account is credited for up to 10 packs a day.
+1. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5) of in-game coins; each product's name says how many. Shop > last tab, Coins (on a small phone in some languages the tab shows only its coin icon). Each tile shows a base amount and, from the second pack on, a permanent bonus; their sum is the product's name and what arrives. They are consumed on purchase, so there is nothing to restore: the balance stays with the account. At launch they are not on sale in every country; the Shop shows only what the App Store sells to the player. In the sandbox an account is credited for up to 10 packs a day.
 2. Founder Pack (Non-Consumable, com.litojace.elementarena.founder): on sale since 1.1, same price and items, now with more coins. Shop > Today, with "Restore purchases".
 Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent or cashed out. Nothing is random. A pet helps only against bots and bosses, never against people. Guests can't buy: they are asked to save their account first. If the connection drops, a purchase is kept and delivered at the next sign-in.
 

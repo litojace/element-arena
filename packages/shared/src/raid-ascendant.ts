@@ -933,9 +933,12 @@ export const ASCENDANT_LUMIWICK = {
    * The open heart lasts this long (the raid: 5 s), × the party's windows, and
    * a raider stands `light` seconds in a ring to light it (the raid: 2). One
    * climber lights all three rings: at 3.5 s and 2.6 s most lone climbs ended
-   * with two thirds of its health left (29 Dec 2026).
+   * with two thirds of its health left (29 Dec 2026). At 4.9 s a lone climber
+   * beat zone 6 in 40 of 100 climbs once the rings counted the feet too, and at
+   * 4.5 s in 33, as before. A party keeps the 4.9: at 4.5 three did no better
+   * than one (docs/spire-climbs.md, 1 Jan 2027).
    */
-  expose: 4.9,
+  expose: { alone: 4.5, party: 4.9 },
   light: 2.1,
   /**
    * Seconds an ember is drawn before it lands (the raid: 1.2). They fall on

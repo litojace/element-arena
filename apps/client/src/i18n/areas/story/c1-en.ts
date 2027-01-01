@@ -266,6 +266,8 @@ export const storyC1 = {
   "story.why.c1-t7":
     "Stay in the ring till the pillar sings. That's how you knock.",
   "story.why.c1-t8": "Cragmuff is in there, all alone. Go and see.",
+  // T8's card, once its Encore is open (keepers/cragmuff.ts, damage).
+  "story.encore.c1-t8": "Cragmuff hits 33% harder.",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
     "Lead Cragmuff into pillars to wear it down. When it stops fighting, step into its circle.",

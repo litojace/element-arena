@@ -307,6 +307,7 @@ To find them: log in with the demo account, then in the Lobby tap Shop, then the
 - Coins arrive as soon as our server has checked the purchase with the App Store. If the connection drops, the purchase is kept and delivered the next time the player signs in.
 - Coin packs are consumable, so there is nothing to restore: the balance is kept with the player's account and is there on every device. "Restore purchases" is for the Founder Pack.
 - Guests can't buy: they are asked to save their account first, so a purchase is never lost.
+- At launch the coin packs are not on sale in every country; the Shop shows only what the App Store sells to the player.
 ```
 
 To check before it goes out: the path, on the final build.
@@ -377,13 +378,13 @@ trace of the login, as for everyone else.
 
 "Can I buy coins with money?" says "Only in one way". Proposed:
 
-> Yes, in the iPhone app. There are five
-> **coin packs**, which you can buy as often as you like, and the **Founder
-> pack**, a one-time supporter pack with 12,000 coins plus the Founder frame,
-> aura and title, which nothing else gives. Prices are shown in your store's
-> currency. You can also earn coins by playing, and against other players
-> nothing you can buy gives an edge. The website and the browser game sell
-> nothing.
+> Yes, in the iPhone and iPad app. There are five **coin packs**, which you can
+> buy as often as you like, and the **Founder pack**, a one-time supporter pack
+> with 12,000 coins plus the Founder frame, aura and title, which nothing else
+> gives. Prices are shown in your store's currency. They aren't sold in every
+> country yet: the Shop shows what you can buy. You can also earn coins by
+> playing, and against other players nothing you can buy gives an edge. The
+> website and the browser game sell nothing.
 
 A new question, "I bought coins and they aren't here":
 
@@ -410,7 +411,9 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 
 **Not in the game yet:** it waits for the owner's yes.
 
-These change with 2.0, not before: until then they would be untrue.
+These go up before `COIN_PACKS_ENABLED` is switched on, and not before 2.0's
+server ([coin-packs-launch-day.md](coin-packs-launch-day.md), step 2). Every
+legal change of 2.0 on one page: [legal-2-0-changes.md](legal-2-0-changes.md).
 
 ## 6. The Terms page (legal text, English only)
 
