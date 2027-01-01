@@ -450,7 +450,7 @@ export interface ComicActor {
    * its figure `comes`, or gets to its spot from outside the picture: with its
    * first line, or once what carries it is there. `lowOnly`: what brings it
    * moves on Low (a boat, the camera) and is at rest with Reduce motion, where
-   * it stands there from the start too.
+   * it stands there from the start too (or as it `comes`).
    */
   stillComes?: { at: number; ms: number; lowOnly?: true };
   leaves?: {

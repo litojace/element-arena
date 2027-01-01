@@ -74,7 +74,7 @@ const RIDERS: ComicActor[] = (
   on: "the wave",
   comes: { at: 2000, ms: 500 },
   // (Once the wave is under it.)
-  stillComes: { at: 4200, ms: 500 },
+  stillComes: { at: 4200, ms: 500, lowOnly: true },
   begins: { x: RIDE_IN },
   legs: [{ at: 2000, ms: 3000, to: { x: 0 } }],
   spot: { x, bottom, height: 24 },
