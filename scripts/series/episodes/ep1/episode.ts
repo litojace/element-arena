@@ -54,7 +54,8 @@ const PARTS: readonly Part[] = [
 ];
 export const EPISODE_1 = joined(
   "ep1",
-  PARTS,
+  // (The owner, 1 Jan: one smooth line at every knee.)
+  PARTS.map((part) => ({ ...part, softLegs: true })),
   withSounds(
     takes as unknown as Readonly<Record<string, Take>>,
     sounds as unknown as Readonly<Record<string, SpokenWords>>,

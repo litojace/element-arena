@@ -1141,6 +1141,15 @@ Push each finished part at once. Shot numbers are those of
   the ink and the heads (`CARDS_GAP` in `episodes/ep1/the-eye.ts`, this episode's
   own number): pictures 5031 to 5249 again, `renders/ep1-end-words-12s.mp4`.
   Next: the coordinator's word, then a new `ep1-final.md`.
+- **One smooth line at every knee** (the owner, 1 Jan: the knee of who walks
+  and runs just after the rain). A shot that says `softLegs: true` (its part,
+  `engine/episode.ts`) has its near legs from `props/soft-leg.ts`: the line is a
+  ribbon along the leg's own edge (`props/outline.ts`), thin at both ends
+  (`props/leg-line.ts`), and behind the thigh there is coat, not belly
+  (`engine/bare-torsos.ts`). Without it a shot is to the bit what it was
+  (`props/grown-leg.ts`). All of episode 1 has it. `check-leg-lines.mts` looks
+  for cut ends, corners, and lines that are there all at once. Next: the strips to
+  the coordinator, the council, then the whole film again.
 - **Single sound files** (voices, effects, music) are not in this repository
   any more: they are in the private litojace/tussletails-film-sounds, and git
   ignores them here. `sound/bring-sounds.sh` puts them back in their places from
