@@ -8,9 +8,9 @@ from paint import Air, Sky
 
 _night = replace(ARENA["night"], haze="#4a5791", near=11.0, far=85.0, least=0.04, most=0.50, rich=0.94)
 AIR = {
-    "mid": replace(_night, bloom=0.55),
-    "lit": replace(_night, bloom=0.55),
-    "far": Air(haze="#6772ab", near=16.0, far=58.0, least=0.26, most=0.74, lift="#04040c", warm="#eef0ff", sun=(0.05, 0.07, 0.15), shade=(0.0, 0.0, 0.05), pen=0.62, rich=1.05, ink=(0.040, 0.030, 0.065), bloom=0.8),
+    "mid": replace(_night, bloom=0.55, wander=0.0),
+    "lit": replace(_night, bloom=0.55, wander=0.0),
+    "far": Air(haze="#6772ab", near=16.0, far=58.0, least=0.26, most=0.74, lift="#04040c", warm="#eef0ff", sun=(0.05, 0.07, 0.15), shade=(0.0, 0.0, 0.05), pen=0.62, rich=1.05, ink=(0.040, 0.030, 0.065), bloom=0.8, wander=0.0),
     "cumulus": replace(_night, near=50.0, far=90.0, least=0.0, most=0.0, sea=("#303c7a", "#4c5a9c", "#8794cf"), bloom=0.0),
     "near": replace(_night, near=50.0, far=90.0, least=0.0, most=0.0),
     "hole": replace(_night, near=50.0, far=90.0, least=0.0, most=0.0),
