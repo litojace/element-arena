@@ -45,4 +45,4 @@ def build(throws=False):
     kit.stand(heap(9, 2.10, 0.74, 260), (x, y, 0), index=THING)
     moss_bed.stand()
     hung = overhead.stand()
-    one_light(0.0, 9.6, 0.75, 9, throws, (hung,))
+    one_light(0.0, 9.6, 0.75, 7.2, throws, (hung,))

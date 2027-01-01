@@ -25,5 +25,5 @@ def build(camera, look_only=False):
     hanging("fringe", [(MIDDLE + u, BEFORE + 0.25, PANEL.eye - (row - PANEL.horizon) * BEFORE / PANEL.focal) for u, row in ((-720, 236), (-560, 180), (-470, 160), (-250, 120), (-40, 106), (60, 100), (190, 120), (420, 168), (700, 262), (860, 340), (1010, 470))], 896, (0.12, 0.30))
     for x, y, power in LAMPS:
         lamps.light((x, y, FLOOR + 0.55), power, "#ffdfb4", 0.25)
-    DARK.light(0.34)
+    DARK.light(0.25)
     return camera

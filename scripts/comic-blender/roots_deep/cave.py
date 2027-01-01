@@ -76,7 +76,7 @@ def packed(x, z, seed, pale=1.0):
     cut = 0.16 * ledge * smooth(0.35, 0.6, lump) + 0.07 * clod * smooth(0.45, 0.7, n(0.9, 0.7, 526)) + 0.34 * (0.5 - lump) + 0.035 * (0.5 - grit)
     col = mix(DARK, DIM, smooth(0.30, 0.56, bed * 0.7 + lump * 0.3))
     col = mix(col, PALE, smooth(0.52, 0.76, bed * 0.6 + n(0.5, 0.3, 527) * 0.4) * 0.75 * pale)
-    col = mix(col, DARK * 0.78, np.maximum(ledge * smooth(0.35, 0.6, lump) * 0.75, clod * smooth(0.45, 0.7, n(0.9, 0.7, 526)) * 0.55))
+    col = mix(col, DARK * 0.78, np.maximum(ledge * smooth(0.35, 0.6, lump) * 0.50, clod * smooth(0.45, 0.7, n(0.9, 0.7, 526)) * 0.36))
     return cut, np.clip(col * (0.88 + 0.24 * grit[..., None]), 0, 1)
 
 

@@ -20,7 +20,7 @@ sides = lambda unit, wide: 1 - np.exp(-(((unit - MIDDLE) / wide) ** 2))
 
 def dry(n):
     """Mostly brown and gold, a few still green."""
-    c, d = (("#a88b4c", "#80683a"), ("#bb9c58", "#8d7340"), ("#94783f", "#6d5733"), ("#b38a58", "#876542"), ("#a99355", "#7f7040"), ("#8a9a5c", "#68794a"))[n]
+    c, d = (("#a88b4c", "#80683a"), ("#bb9c58", "#8d7340"), ("#94783f", "#6d5733"), ("#b08d56", "#85683f"), ("#a99355", "#7f7040"), ("#8a9a5c", "#68794a"))[n]
     return hue(c, second=d, mottle=0.24, grain=16, bump=0.3, rough=0.75, worn=0.2, vary=0.05)
 
 

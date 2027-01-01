@@ -9,7 +9,7 @@ from noise import mix, rgb, smooth, to_linear
 import world_noise as wn
 
 F = np.float32
-LIT, MID, DARK, MOSS = rgb("#cdb28e"), rgb("#9c8064"), rgb("#4d3a36"), rgb("#7c9058")
+LIT, MID, DARK, MOSS = rgb("#dec9a8"), rgb("#b39a7d"), rgb("#5a463e"), rgb("#7c9058")
 TONES = (1.0, 0.92, 1.07)   # no two roots quite alike
 FINE = 0.0065               # how far apart its points lie, round it
 

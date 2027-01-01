@@ -14,10 +14,10 @@ from roots_deep.matter import slab_stone
 from roots_deep.views import ROOF, lying
 from roots_deep.wood import grown
 
-X, Y, END = 0.0, 12.6, 0.80          # its middle, and how high its end hangs
+X, Y, END = 0.0, 11.0, 0.74          # its middle, and how high its end hangs
 BAND = (1.50, 1.68)                  # the gold band
-HOLE = 1.55                          # how far round it the roof has broken
-half = lambda z: 0.28 + 0.52 * max(0.0, (z - END) / 1.25) ** 0.92
+HOLE = 1.50                          # how far round it the roof has broken
+half = lambda z: 0.28 + 0.60 * max(0.0, (z - END) / 1.25) ** 0.92
 
 
 def ring(z, out=0.0):
@@ -62,7 +62,7 @@ def grip():
         r = half(z) + 0.075 + 0.02 * math.sin(i * 1.9)
         line.append((X + r * math.cos(a), Y + r * math.sin(a), z))
     x, y, _ = lying(1996, 607)
-    line += [(X + 0.50, Y + 0.45, 0.86), (X + 0.75, Y + 0.80, 0.42), (x, y, 0.0)]
+    line += [(X + 0.48, Y + 0.50, 0.80), (X + 0.72, Y + 1.20, 0.42), (x, y, 0.0)]
     grown(line, (0.115, 0.085), 301, planted=True, tone=1, mossy=0.2)
 
 
