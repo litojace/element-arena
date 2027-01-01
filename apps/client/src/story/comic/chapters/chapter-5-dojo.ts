@@ -149,7 +149,8 @@ const CLOSE = sunbaraAfloat("above", 38, 16.5, 26);
  *  enough at its pace: never half a percent of the panel apart). */
 const WADES = { at: 1200, ms: 3000 } as const;
 const wading = (x: number, from: number): ComicProp => ({
-  ...lap("bank", x, 21.5, 5.5),
+  // The lap's own middle is a little right of its picture's.
+  ...lap("bank", x - 0.7, 21.5, 5.5),
   slide: { from: { x: from, y: 0 }, ...WADES, asLeg: true },
 });
 

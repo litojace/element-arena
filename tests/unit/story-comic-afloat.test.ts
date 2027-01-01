@@ -86,7 +86,7 @@ describe("the water over their feet", () => {
     for (const { panel, actor } of wading) {
       const water = panel.props?.find(
         ({ picture, spot }) =>
-          picture.endsWith("float-lap") && spot.x === actor.spot.x,
+          picture.endsWith("float-lap") && Math.abs(spot.x - actor.spot.x) < 1,
       );
       const { at, ms } = actor.legs![0];
       expect(water?.slide).toMatchObject({
