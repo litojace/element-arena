@@ -168,14 +168,8 @@ function bent(
         // A layer the game turns over is drawn on its other side.
         const bend = layer === "armL" ? mirrored(asRight) : asRight;
         const art =
-          restingArm(
-            k,
-            view,
-            furOf(ctx.palette, 0.3),
-            bend,
-            layer,
-            ctx.sleeve,
-          ) + wornAt(layers[layer] ?? "", bend);
+          restingArm(k, view, furOf(ctx.palette, 0.3), bend, layer, ctx) +
+          wornAt(layers[layer] ?? "", bend);
         drawn[layer] = art;
         // From behind, the body hides what is before the chest.
         if (view === "down")
