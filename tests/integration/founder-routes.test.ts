@@ -1,3 +1,4 @@
+import { ACCOUNT_PURCHASES_API } from "../../packages/shared/src/account-purchases";
 import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
@@ -632,6 +633,59 @@ it("deleting an account that owns the pack warns first", async () => {
   });
   expect(ok.status).toBe(200);
   expect(deleted).toBe(1);
+});
+
+// Coins bought are said the same way (packages/shared/src/account-purchases.ts).
+it("deleting an account that bought coins warns first", async () => {
+  const { token } = accounts.add(false);
+  let deleted = 0;
+  let founder = false;
+  accounts.provider.ownsPurchases = async () => founder;
+  accounts.provider.boughtCoins = async () => true;
+  accounts.provider.rpc = async (_t, name) => {
+    if (name === "arena_delete_my_account") deleted++;
+    return null;
+  };
+  const remove = async (told: object) => {
+    const reply = await call("/api/account/delete", token, {
+      confirm: true,
+      ...told,
+    });
+    return { status: reply.status, ...(await reply.json()) };
+  };
+  const bought = async () => (await call(ACCOUNT_PURCHASES_API, token)).json();
+  expect(await bought()).toEqual({ founder: false, coins: true });
+  expect(await remove({ coinsLost: false })).toEqual({
+    status: 409,
+    error: expect.stringMatching(/bought coins/),
+    code: "purchases:coins",
+  });
+  // Both: named together, so the form asks once.
+  founder = true;
+  expect(await bought()).toEqual({ founder: true, coins: true });
+  expect(await remove({ coinsLost: false })).toMatchObject({
+    status: 409,
+    error: expect.stringMatching(/Founder pack/),
+    code: "purchases:founder+coins",
+  });
+  expect(await remove({ purchasesLost: true, coinsLost: false })).toMatchObject(
+    { status: 409, code: "purchases:founder+coins" },
+  );
+  expect(deleted).toBe(0);
+  expect((await remove({ purchasesLost: true, coinsLost: true })).status).toBe(
+    200,
+  );
+  expect(deleted).toBe(1);
+  // An app from before the coin packs can't say it: never locked in.
+  founder = false;
+  expect((await remove({})).status).toBe(200);
+  // Nor is anyone when the database can't tell.
+  accounts.provider.boughtCoins = async () => {
+    throw new Error("no answer");
+  };
+  expect((await remove({ coinsLost: false })).status).toBe(200);
+  expect(deleted).toBe(3);
+  expect((await call(ACCOUNT_PURCHASES_API, "nobody")).status).toBe(401);
 });
 
 // Migration 20270101130000: who is owed one is the database's to say

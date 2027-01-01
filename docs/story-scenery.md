@@ -53,7 +53,7 @@ itself in the console.
 
 ## Modeled in Blender
 
-Chapter 1's places by day and those of chapters 2 to 5 (owner's approvals,
+Chapter 1's places by day and those of chapters 2 to 6 (owner's approvals,
 31 Dec and 1 Jan) are modeled, lit and painted over by scripts, in the look of the trail maps
 ([story-trail.md](story-trail.md)): `scripts/comic-blender/`, a folder a
 place. [story/blender-scene/HANDOVER.md](story/blender-scene/HANDOVER.md) says
@@ -81,9 +81,10 @@ made with `stage_props/parts.py`.
 
 What stays with the painters: things that move or glow over a place (chapter
 1's `vale-birds`, `burst-near`, `hollow-glow`, `memory-haze`; chapter 2's
-`shallows-wave`, `-column`, `-spray`, `-glow`, `-lantern`; chapter 3's copies
+`shallows-column`, `-glow`, `-lantern`; chapter 3's copies
 and ink squares; chapter 4's dreams and glare; chapter 5's
-glares, lanes of light, rainbows and the lamp's glow) and small things people handle.
+glares, lanes of light, rainbows and the lamp's glow; chapter 6's forks of
+lightning, steam and the ring's warm spot) and small things people handle.
 
 The finale's night Vale (`vale_night`, owner's approval, 31 Dec) is chapter 1's
 valley by moonlight. The hunt's lamps are a picture of their own
@@ -138,20 +139,21 @@ file of its own they both read.
 | `snack-bundle`, `prickle-spear`  | 360 × 330, 90 × 640    | your snacks; Sir Prickle's spear                                                    |
 | `tidelotl-shape`                 | 640 × 456              | Crabalot as one dark, solid figure, from the 2.0 raid drawing                       |
 
-Chapter 6's places. `peaks`, `hearthhollow`, `hearthhollow-kitchen`,
-`hearthhollow-woodpile`, `hearthhollow-sky`, `canyon`, `wish-wall`,
-`high-steps`, `sky-terrace`, `festival-things` and `storm-twins-shape`
-paint the pictures. They share `peaks-light` (colours and the dusk light,
-low from the left, with the lava's glow from below), `peaks-sky`,
-`peaks-rock`, `peaks-houses`, `peaks-props`, `peaks-wax` and
-`peaks-terrace`, with `hearthhollow-parts`, `sandstorm-rock`, `sandstorm-props`,
-`round-floor`, `teapot` and `sky-terrace-fire`. Houses, hearths and
-braziers are painted cold: a fire is a light picture of its own, laid over
-the place when the story lights it (docs/scenery-style.md, 3).
+Chapter 6's places are modeled (`scripts/comic-blender/`: `peaks_wide`,
+`hearthhollow`, `hearth_kitchen`, `hearth_skies`, `sandstorm`, `high_steps`,
+`wish_wall`, `sky_terrace`; what stands where:
+[story/blender-scene/CHAPTER-6.md](story/blender-scene/CHAPTER-6.md)). Every
+sky of the chapter has the same soft clouds of its hour drifting over it
+(`backdrops/peaks-clouds.ts`). Houses, hearths and braziers are cold: a fire
+is a light picture of its own, laid over the place when the story lights it
+(docs/scenery-style.md, 3), its flames over their glow. The props stay with
+the painters: `hearthhollow-kitchen`, `hearthhollow-woodpile`,
+`hearthhollow-sky`, `high-steps`, `festival-things` and `storm-twins-shape`.
 
 | Picture                                           | Saved at              | What                                                                                                   |
 | ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
 | `peaks-far`, `-mid`; `peaks-urn`                  | 2880 × 720; 336 × 720 | Candlewax Peaks from the road in: the slope, its cold houses, the Terrace; the offering urn            |
+| `peaks-clouds-dusk`, `-night`, `-dawn`            | 2880 × 360            | the soft clouds of each hour, over the sky; drift                                                      |
 | `hearthhollow-far`, `-mid`, `-hearth`             | 2880 × 720            | the square at dusk; the first house's fire                                                             |
 | `hearthhollow-night-far`, `-night-mid`            | 2880 × 720            | the square by night                                                                                    |
 | `hearthhollow-lanterns`, `-lights`                | 2880 × 720            | the festival's lanterns; every hearth's light                                                          |
@@ -245,6 +247,63 @@ Clouds drift (40 s), birds glide across once with a fade in and out
 (14 s), the near tuft sways three times: each runs once while its panel
 shows, never for ever, and only on composited `transform` and `opacity`.
 Nothing moves with Reduce motion (the comic's `.is-moving`).
+
+## Water that moves
+
+A wave or a splash is played drawing by drawing in place of one picture that
+slides (`ComicPanel.waters`, `story/comic/water/`). Chapter 2 has four:
+
+- `shallows-breaker`, the great wave of `ch2.wreck/the-wave`: it runs in,
+  breaks over somebody and drains away;
+- `shallows-swell`, a wave that rises and stands, its water climbing in a loop
+  with no seam: the one the Echoes ride, the two at dusk, and the one that
+  turns to ice (`stops` holds it; the ice, `shallows-slide`, is modeled from
+  the same wave by `shallows_ice`, so they match);
+- `shallows-fountain`, one splash for everybody who comes out of the water;
+- `shallows-tide`, the long wave behind the town, in the far scenery
+  (`layer: "far"`).
+
+`chapters/chapter-2-waters.ts` places them. One sheet serves several panels: a
+water has its own spot and `size`, may stand in `front`, and
+takes the hour's color (`wash`), since every sheet is in daylight.
+
+- **The drawings** are made before the game is built, by
+  `scripts/comic-blender/shallows_water` (its README), and lie on one sheet
+  in `scenery/drawn/`, cut in tiles of 32 px so that the air between drops
+  costs nothing. A sheet is at most 4096 px a side.
+- **Nothing is fetched or decoded while it plays.** The sheet is loaded with
+  its page (`water-sheets.ts`) and closed with the comic.
+- **Water stands on something and lands on something.** On the ground, on the
+  same sheet, lie strips: for the great wave wet sand, the sheet of water that
+  runs ahead of it and lies behind it to the sea, and the line of foam it
+  leaves; for a swell the thin water round its foot, which laps to and fro;
+  for a splash the puddle it falls into, which spreads and drains after the
+  last drop. Each is drawn on its canvas once, then only moved, spread and
+  faded. Place a wave by its foot: posts and figures whose feet are lower in
+  the picture are nearer, and stand in front of it.
+- **The wave has two canvases:** one behind the cast until the water lands,
+  one in front from then on. Each is drawn on only when its drawing changes. Between two
+  drawings of the wave running in, the canvas is moved and stretched to where
+  the next one lies.
+- **Its clock is a CSS animation** (`themes/poster/story-water.css`), so a tap
+  that finishes the panel and a comic opened part-way reach it too.
+- **`lands`** is the sheet's moment 0. The great wave comes down then: the
+  panel's shake and cue share it, and whoever stands there `leaves` just after.
+  A swell stands at its full height, and a splash begins
+  (`tests/unit/story-water.test.ts`).
+- **Low graphics** gets a smaller sheet with about half the drawings, of the
+  same wave. **Reduce motion** gets one drawing that fades in and out.
+
+| Sheet                   | Drawings | Size        | On disk | Decoded |
+| ----------------------- | -------- | ----------- | ------- | ------- |
+| `shallows-breaker`      | 29       | 2048 × 2529 | 821 KB  | 20.7 MB |
+| `shallows-breaker-low`  | 17       | 2048 × 951  | 285 KB  | 7.8 MB  |
+| `shallows-fountain`     | 19       | 2048 × 1044 | 394 KB  | 8.6 MB  |
+| `shallows-fountain-low` | 10       | 2048 × 438  | 134 KB  | 3.6 MB  |
+| `shallows-swell`        | 17       | 2048 × 1131 | 271 KB  | 9.3 MB  |
+| `shallows-swell-low`    | 9        | 2048 × 418  | 91 KB   | 3.4 MB  |
+| `shallows-tide`         | 8        | 2048 × 1400 | 343 KB  | 11.5 MB |
+| `shallows-tide-low`     | 4        | 2048 × 480  | 124 KB  | 3.9 MB  |
 
 ## Adding a place
 

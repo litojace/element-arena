@@ -89,6 +89,8 @@ function ended(actor: ComicActor): ComicActor {
     crest: crest && { lean: crest.lean },
     bears: bears && {},
     acts: actsAtRest(acts),
+    // (A chapter later: only chapter 3's own pages throw a shape.)
+    onlySoft: true,
   };
 }
 
