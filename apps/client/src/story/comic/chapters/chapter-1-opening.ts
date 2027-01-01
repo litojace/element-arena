@@ -242,9 +242,9 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 5200, mood: "listening" },
               ],
               spot: { x: 40, bottom: 14, height: 47 },
-              begins: { x: -24 },
+              begins: { x: -18 },
               legs: [
-                { at: 0, ms: 1300, to: { x: 0 }, gait: "walk" },
+                { at: 0, ms: 1650, to: { x: 0 }, gait: "walk" },
                 { at: 2060, ms: 220, to: { x: 4 } },
                 { at: 2420, ms: 420, to: { x: 0 } },
               ],

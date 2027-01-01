@@ -11,9 +11,9 @@ export const CHAPTER_1_SHEETS = {
     why: {
       cues: [{ at: 120, cue: "stepGround", repeat: { times: 6, every: 230 } }],
     },
-    // You walk up to the rock, to 1300.
+    // You walk up to the rock, to 1650: a sound as each foot comes down.
     wake: {
-      cues: [{ at: 100, cue: "stepGround", repeat: { times: 5, every: 240 } }],
+      cues: [{ at: 340, cue: "stepGround", repeat: { times: 6, every: 245 } }],
     },
   },
   "ch1.planA": {
