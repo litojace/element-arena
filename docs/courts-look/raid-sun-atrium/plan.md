@@ -10,9 +10,10 @@ are: nothing on this floor is solid, and nothing on it looks solid.
 - **Back:** a marble plinth with orange trees in clay tubs, then a wall of
   round-headed windows in green iron between columns. Colored glass sits only
   in the windows' heads; the gleams on the panes are still and faint.
-- **Sides:** raised marble beds of two heights with box balls and flowers, an
-  orange tree, a flower pot or a watering can between one and the next, each
-  bed planted its own way; a tiled aisle past them.
+- **Sides:** three glass screens across each aisle, from a marble curb at its
+  outer edge to a pier on the beds' line with a colored window of its own. In
+  front of each screen lies a raised marble bed, planted its own way, which ends
+  before the next screen's beam.
 - **Toward us:** the terrace's own wall with flowers hanging over it, then a
   garden with a pool and a fountain below.
 - **Every edge has height and a shaded face** (the coliseum's lesson): plinth,
@@ -23,39 +24,19 @@ are: nothing on this floor is solid, and nothing on it looks solid.
 - **Clouds:** none yet. They are painted into the windows' sky and the sky over
   the roof once the cloud kit (#2140) is in 2.0.
 
-## After the first look (31 Dec 2026, the coordinator's notes)
+## Where it stands (31 Dec 2026)
 
-The form stays; it had to say "glasshouse", not "garden terrace". Status:
+Second draft made in full and shot in the game, for the coordinator to look at
+(`4` to `8`, today's arena beside it). All their notes on the first look and on
+1ecde4ef4 are in: screens and beds each in their place, a curb for the outer
+rail, piers of colored glass, a mosaic that turns its corners, straight lines
+(`WANDER = 0`).
 
-| Note                                                       | In the model                       | Seen in the game    |
-| ---------------------------------------------------------- | ---------------------------------- | ------------------- |
-| Glass seen from the sides too                              | yes                                | after the next make |
-| Floor: ivory, at today's brightness                        | yes, white on it 2.01 (today 1.98) | after the next make |
-| An inlaid mosaic border, flat                              | yes                                | after the next make |
-| Bright noon garden, clear colored heads below the boss bar | yes                                | after the next make |
-| Colored light on plinth and aisles only                    | yes                                | after the next make |
-| Beds that differ                                           | yes: flowers, lilies, box, mixed   | after the next make |
-| Cream back in the terrace wall's top edge                  | yes                                | after the next make |
-| Corner piers: a plain stone cap, no gold ball              | yes                                | after the next make |
-
-The shipped pictures are still the first look's, so `court-modeled.test.ts`
-fails until the next make.
-
-## To fix before the next make (the coordinator on 1ecde4ef4)
-
-The glass screens, the mosaic and the neutral floor are right and stay.
-
-1. **Screens and beds each get their place.** A screen stands from the outer
-   post to a pier on the bed line. Each bed starts in front of its screen's foot
-   and ends before the next beam: nothing of a bed shows through or above a
-   beam, no tree stands before a window. Every bed's foot and shadow rest on the
-   aisle.
-2. **The outer iron rail** reads as a thin green line running down past each
-   screen: give it feet and a shadow, or stop it at the screen.
-3. **The pier on the bed line carries the glasshouse** in the 45 px the middle
-   shot shows: a green iron bracket, a colored glass lantern or a quarter arch.
-4. **The mosaic's wave turns its corners cleanly:** look at 4x.
-5. **Straight lines:** use the shared brush's setting against drift
-   ([modeled-courts.md](../../modeled-courts.md), "Built things are straight")
-   once its name is posted on #320. If it isn't there by the make, make without
-   it and tell the coordinator: the straight version comes before the owner looks.
+- White on the floor in the game: 1.97 (today 1.98). Pictures: 302 KB.
+- Unit suite: 24,041 passed, 3 failed, all in `court-modeled.test.ts`:
+  `paint_court.py` came here ahead of #2176 (the straight-line setting), so the
+  notes of Sandstorm Canyon, Crystal Hollow and the coliseum are of the file
+  before it. The first two come right with #2176, the coliseum with its next make.
+- Not checked yet: Low, Medium, Reduce motion, the later chapters, the
+  champions' contrast, textures, frames, the visual specs, the Spire's boss
+  floor, a real phone.
