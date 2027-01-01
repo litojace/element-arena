@@ -33,6 +33,7 @@ import { raisedArms } from "./raised-arm";
  */
 const BLUSH = "#ff8f86";
 const BRASS = "#e0a63c";
+const WARM = "#fff0c8";
 type Tones = ReturnType<typeof tonesOf>;
 const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   covered: coversRoot("voltkit", skin),
@@ -43,16 +44,53 @@ const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
 });
 
 // ------------------------------------------------------------------- The gear
-/** One goggle: a brass-lined rim round glass that holds the sky. */
-const goggle = (k: Kit, t: Tones, x: number, y: number, rx: number) => {
-  const ry = 9.4;
+/**
+ * One goggle, a short cup standing out of the strap: its base lies on the
+ * brow at (x, y), its rim is carried `out` along the way it looks, and a rim
+ * turned away from us is a narrower oval, leaned by `lean` degrees.
+ */
+interface Cup {
+  at: readonly [number, number];
+  size: readonly [number, number];
+  out: readonly [number, number];
+  lean?: number;
+}
+const goggle = (k: Kit, t: Tones, { at, size, out, lean = 0 }: Cup) => {
+  const [rx, ry] = size,
+    [x, y] = [at[0] + out[0], at[1] + out[1]],
+    turn = (lean * Math.PI) / 180,
+    [c, s] = [Math.cos(turn), Math.sin(turn)],
+    name = `${Math.round(at[0])}`;
+  // Where the cup's wall leaves each oval: its outermost points across `out`.
+  const across = [-out[1], out[0]] as const,
+    [u, v] = [
+      (across[0] * c + across[1] * s) * rx,
+      (-across[0] * s + across[1] * c) * ry,
+    ],
+    long = Math.hypot(u, v) || 1,
+    [a, b] = [(u / long) * rx, (v / long) * ry],
+    [ex, ey] = [a * c - b * s, a * s + b * c];
+  const p = (px: number, py: number) => `${px.toFixed(2)} ${py.toFixed(2)}`;
+  const wall = `M${p(x + ex, y + ey)}L${p(at[0] + ex, at[1] + ey)}A${rx} ${ry} ${lean} 0 1 ${p(at[0] - ex, at[1] - ey)}L${p(x - ex, y - ey)}Z`;
+  const leaned = lean ? ` transform="rotate(${lean} ${x} ${y})"` : "";
   return (
+    path(
+      wall,
+      metal(
+        k,
+        `cup${name}`,
+        [x - rx, y - ry, at[0] + rx, at[1] + ry],
+        mixHex(BRASS, t.p.dark, 0.42),
+        t.p.dark,
+      ),
+    ) +
     oval(
       x,
       y,
       rx,
       ry,
-      metal(k, `rim${x}`, [x - rx, y - ry, x + rx, y + ry], BRASS, t.p.dark),
+      metal(k, `rim${name}`, [x - rx, y - ry, x + rx, y + ry], BRASS, t.p.dark),
+      leaned,
     ) +
     oval(
       x,
@@ -60,7 +98,7 @@ const goggle = (k: Kit, t: Tones, x: number, y: number, rx: number) => {
       rx * 0.68,
       ry * 0.68,
       k.linear(
-        `glass${x}`,
+        `glass${name}`,
         [x - 4, y - 7, x + 4, y + 7],
         [
           [0, "#e9fdff"],
@@ -68,12 +106,12 @@ const goggle = (k: Kit, t: Tones, x: number, y: number, rx: number) => {
           [1, t.p.accent],
         ],
       ),
-      ' stroke-width="1.5"',
+      ` stroke-width="1.5"${leaned}`,
     ) +
     line(
       `M${x - rx * 0.36} ${y + 1}L${x + rx * 0.06} ${y - 4}`,
       "#fff",
-      2.2,
+      Math.min(2.2, rx * 0.26),
       0.9,
     )
   );
@@ -84,6 +122,26 @@ const strap = (k: Kit, t: Tones, top: string, bottom: string) =>
     `M${top}L${bottom}Z`,
     matte(k, "strap", [0, 60, 0, 84], t.p.accent, t.p.dark),
   );
+/** Up on the brow, which slopes back: they look ahead and a little up. */
+const GOGGLES = {
+  left: { at: [84.6, 69], size: [11.2, 8.9], out: [-1.4, -3.4] },
+  right: { at: [115.4, 69], size: [11.2, 8.9], out: [1.4, -3.4] },
+  // In profile the near one over the near eye, the far one past the brow.
+  near: { at: [82.6, 69.4], size: [6.6, 8.9], out: [-5.6, -2.4], lean: 21 },
+  far: { at: [67, 69.6], size: [4.5, 8.1], out: [-5, -2.3], lean: 23 },
+} satisfies Record<string, Cup>;
+/** The brass loop that holds the strap's end to a goggle. */
+const loop = (
+  k: Kit,
+  t: Tones,
+  [x, y]: readonly [number, number],
+  [w, h]: readonly [number, number],
+  lean: number,
+) =>
+  `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="1.6" fill="${metal(k, `loop${Math.round(x)}`, [x - w / 2, y - h / 2, x + w / 2, y + h / 2], BRASS, t.p.dark)}" stroke-width="1.6" transform="rotate(${lean} ${x} ${y})"/>`;
+/** The bar between the two, over the brow: dark edge, brass on it. */
+const bridge = (t: Tones, d: string) =>
+  line(d, t.p.dark, 5.6) + line(d, mixHex(BRASS, WARM, 0.15), 2.4);
 const gear = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return (
@@ -94,17 +152,24 @@ const gear = (k: Kit, t: Tones, dir: RedesignView) => {
       ) +
       path("M95.5 73.5H104.5V78.5H95.5Z", t.p.accent, ' stroke-width="1.4"')
     );
+  // The strap ends at the brass loop on each goggle's outer side, as on real
+  // goggles: between the two there is only the bridge.
   if (dir === "left")
     return (
-      strap(k, t, "61 74Q98 62 138 79", "139.5 89Q98 72 58 84") +
-      goggle(k, t, 88, 69, 8.4) +
-      goggle(k, t, 69, 71, 9.4)
+      strap(k, t, "88 65.6Q112 66.6 138 79", "139.5 89Q113 77 88 75") +
+      loop(k, t, [91, 70.4], [5.4, 12], 3) +
+      bridge(t, "M66 70.6Q73 67.6 80 69") +
+      goggle(k, t, GOGGLES.far) +
+      goggle(k, t, GOGGLES.near)
     );
   return (
-    strap(k, t, "62 72Q100 56 138 72", "141 81Q100 65 59 81") +
-    line("M95 65H105", mixHex(BRASS, t.p.dark, 0.4), 4) +
-    goggle(k, t, 84, 67, 11.4) +
-    goggle(k, t, 116, 67, 11.4)
+    strap(k, t, "62 72Q69 69 77 66.6", "77 75.4Q67.5 77.7 59 81") +
+    strap(k, t, "138 72Q131 69 123 66.6", "123 75.4Q132.5 77.7 141 81") +
+    loop(k, t, [72.4, 72.2], [5, 11.6], -17) +
+    loop(k, t, [127.6, 72.2], [5, 11.6], 17) +
+    bridge(t, "M93 69.4Q100 64.6 107 69.4") +
+    goggle(k, t, GOGGLES.left) +
+    goggle(k, t, GOGGLES.right)
   );
 };
 
