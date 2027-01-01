@@ -47,7 +47,10 @@ Drawn since, all in `proofs/pictures/`:
      are committed only there.
   2. No bird in shot 48 (from the film composer, agreed with the LEAD): take out
      `first-bird` in `plan/sounds.ts` and "First bird;" in `plan/shots.ts`, then
-     make the sound script's sheet anew; the clacks stay. The rule, from this
+     make the sound script's sheet anew; the clacks stay, a
+     light wind takes its place (story room). Night insects, very soft, are right
+     only late at night where a scene has trees and plants (the owner, through the
+     story room); the composer sets the level. The rule, from this
      film on: `docs/series/music-library.md`, "Birds and insects", on
      `claude/series-music-score` (fb544d7f9).
 - **Clips for the owner go only through the LEAD.** An answer that comes to this
