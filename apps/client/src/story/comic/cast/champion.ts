@@ -141,7 +141,7 @@ export const championRig =
         rig.trigger(move, now, ms);
       },
       render(frame, x, y, now, scale, alpha) {
-        const { order, held, speed, lean } = frame;
+        const { order, held, speed } = frame;
         // Seated as the panel opens: it sits already, it doesn't sit down.
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
@@ -153,7 +153,6 @@ export const championRig =
         const noSparks = frame.noSparks || alpha === 0;
         const pose = poseFor(order, held, speed, { ...frame, noSparks });
         rig.render(pose, x, y, now, alpha, false);
-        if (lean) rig.root.rotation += (lean * Math.PI) / 180;
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },

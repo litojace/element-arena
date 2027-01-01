@@ -268,8 +268,8 @@ export const FINALE_SEED: Comic = {
           width: 1,
           ms: 8200,
           cues: [
-            { at: 400, cue: "fawnHum", volume: 0.8 },
-            { at: 2600, cue: "fawnHum", volume: 0.8 },
+            { at: 400, cue: "fawnSits", volume: 0.8 },
+            { at: 2600, cue: "fawnSits", volume: 0.8 },
           ],
           lamp: { from: 0.75, to: 0.95, at: 400, ms: 2200 },
           actors: [

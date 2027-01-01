@@ -215,14 +215,21 @@ test("a long price in another currency fits, and a pack without one is left out"
 test("buying one: the coins land, the balance follows, and it can be bought again", async ({
   browser,
 }, info) => {
-  const { page, errors, done } = await openCoins(browser);
+  const before = 2340;
+  const { coins } = COIN_PACKS[1];
+  const said = (n: number) => n.toLocaleString("en-US");
+  const { page, errors, done } = await openCoins(browser, {
+    shop: { balance: before },
+  });
   await buy(page, 1).click();
-  await expect(page.locator("body")).toContainText("2,900 coins just landed");
-  await expect(page.locator("body")).toContainText("5,240");
+  await expect(page.locator("body")).toContainText(
+    `${said(coins)} coins just landed`,
+  );
+  await expect(page.locator("body")).toContainText(said(before + coins));
   await snap(page, info, "coin-packs-landed-844x390");
   await expect(buy(page, 1)).toBeEnabled();
   await buy(page, 1).click();
-  await expect(page.locator("body")).toContainText("8,140");
+  await expect(page.locator("body")).toContainText(said(before + 2 * coins));
   expect(
     await page.evaluate(() =>
       (window as any).__storeCalls.map(([what]: string[]) => what),
@@ -315,6 +322,27 @@ for (const [lang, size] of [
       undefined,
     );
     expect(errors).toEqual([]);
+    await done();
+  });
+
+// The biggest pack and some savings make six figures.
+for (const lang of ["en", "es", "vi"] as const)
+  test(`a six-figure wallet fits beside the packs (${lang} at ${label(SIZES[0])})`, async ({
+    browser,
+  }, info) => {
+    const balance = COIN_PACKS[4].coins + 43_456;
+    const { page, done } = await openCoins(browser, {
+      size: SIZES[0],
+      lang,
+      shop: { balance },
+    });
+    const wallet = page.locator(".coin-chip:visible b").first();
+    await expect(wallet).toHaveText("123K");
+    expect(
+      await wallet.evaluate((e) => e.scrollWidth - e.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    await snap(page, info, `coins-six-figures-${lang}`);
     await done();
   });
 

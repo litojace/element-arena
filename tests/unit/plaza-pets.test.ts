@@ -16,6 +16,7 @@ import {
   isPetSpecies,
 } from "../../packages/shared/src/pets";
 import {
+  PET_MEET,
   PET_ROAM,
   PLAZA_PET_BEHIND,
   PLAZA_PET_PX,
@@ -181,6 +182,56 @@ describe("a pet in the Plaza", () => {
     me.y -= 5;
     pet.step(me, 1 / 60, 0.56, false);
     expect(pet.trick).toBe("hop");
+  });
+
+  /** Two pets side by side, and a frame for each as their people stand. */
+  function twoPets() {
+    const mine = new PlazaPet(PET_SKIN_BY_ID["pet-sproutling-honeybee"]!),
+      theirs = new PlazaPet(PET_SKIN_BY_ID["pet-shellkin-captain"]!);
+    for (const pet of [mine, theirs])
+      vi.spyOn(pet, "ready", "get").mockReturnValue(true);
+    const me = { x: 1260, y: 1000, face: -1 },
+      friend = { x: 1390, y: 1000, face: 1 };
+    let time = 0;
+    /** `slide`: px a frame that the server's correction still moves me. */
+    const frames = (n: number, slide = 0, reduced = false) => {
+      let met = false;
+      for (let i = 0; i < n; i++) {
+        me.x -= slide;
+        time += 1 / 60;
+        mine.step(me, 1 / 60, time, reduced);
+        theirs.step(friend, 1 / 60, time, reduced);
+        met = mine.greet(theirs) || met;
+      }
+      return met;
+    };
+    return { mine, theirs, me, frames };
+  }
+
+  it("says hello to a pet it meets, and both play their heart out", () => {
+    const { mine, theirs, frames } = twoPets();
+    expect(frames(40)).toBe(true);
+    expect([mine.trick, theirs.trick]).toEqual(["love", "love"]);
+    // Still at it a second later, turned to each other (right is true).
+    frames(50);
+    expect([mine.trick, theirs.trick]).toEqual(["love", "love"]);
+    expect([mine.flip, theirs.flip]).toEqual([true, false]);
+  });
+
+  it("keeps its hello for when its person has stopped, not spending it on the way", () => {
+    const { mine, theirs, me, frames } = twoPets();
+    // Sliding into place beside them (a walk, or the server's correction).
+    me.x = 1290;
+    expect(frames(30, 1)).toBe(false);
+    expect([mine.greetCd, theirs.greetCd]).toEqual([0, 0]);
+    expect(frames(Math.ceil(PET_MEET.stood * 60) + 2)).toBe(true);
+    // The last, slow end of the slide doesn't end the hello.
+    frames(10, 0.1);
+    expect([mine.trick, theirs.trick]).toEqual(["love", "love"]);
+  });
+
+  it("says hello with Reduce motion too, where pets never roam", () => {
+    expect(twoPets().frames(5, 0, true)).toBe(true);
   });
 
   it("jumps to its person after a teleport, and stands still with Reduce motion", () => {

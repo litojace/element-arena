@@ -17,10 +17,7 @@ const UP: Record<Facing, 1 | -1> = { down: -1, left: -1, right: 1, up: 1 };
  * others lie on it already.
  */
 const ROOM: Partial<Record<CharacterId, number>> = {
-  tidefin: 8,
-  terradon: 6,
   astrabun: 8,
-  pangrove: 7,
   // In the air.
   auralynx: 12,
   duskveil: 14,
