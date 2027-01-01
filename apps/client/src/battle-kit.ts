@@ -43,7 +43,7 @@ export { prewarmPillars } from "./raid-grumble-pillars-rig";
 export { IMPACT_RADIUS } from "./raid-grumble-pillars";
 export { prewarmTerrace } from "./raid-emberwing-terrace-rig";
 export { setRaidMapLow } from "./raid-map-atlas";
-export { prewarmLagoon } from "./raid-tidewyrm-art";
+export { lagoonReady } from "./raid-tidewyrm-art";
 export { noteCloudDeckEvent, prewarmCloudDeck } from "./raid-somnara-art";
 export { isMirrorTurnImpact } from "./raid-prismatail-atrium";
 export { paintArenaFloor, scaledPainter } from "./arena-floor";

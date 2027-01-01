@@ -7,16 +7,10 @@
  * in the sun and the one toward us in shade.
  */
 import type { Ctx } from "../raid-map-atlas";
-import {
-  bucketPrint,
-  driftwood,
-  grass,
-  pebbles,
-  scallop,
-  starfish,
-  type Pt,
-} from "./beach-things";
+import type { FindName } from "./find-rooms";
+import { drawFind } from "./finds";
 
+type Pt = [x: number, y: number];
 const TAU = Math.PI * 2;
 /** How much a height lifts a point on screen: the floor is seen from above. */
 const LIFT = 0.8;
@@ -42,12 +36,13 @@ export interface Hill {
   dunes: Dune[];
   /** The way the wind laid its ripples. */
   wind: number;
-  props: (c: Ctx, at: (x: number, y: number) => Pt) => void;
+  /** What lies on it, the furthest from us first, and where its foot is. */
+  finds: readonly [name: FindName, at: Pt][];
 }
 
 // ── the four ──
-/** In the order of TIDEWYRM.islands. Each has one big thing to know it by, near
- *  an edge: the middle, where fighters stand, is quiet. */
+/** In the order of TIDEWYRM.islands. Each has one little scene to know it by,
+ *  near an edge: the middle, where fighters stand, is quiet. */
 export const HILLS: readonly Hill[] = [
   // A long ridge, tall grass at its foot.
   {
@@ -72,11 +67,10 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: -0.5,
-    props: (c, at) => {
-      grass(c, at(-52, 26), 1.5, 0.3);
-      grass(c, at(-36, 38), 0.9, 0.35);
-      pebbles(c, at(42, 30));
-    },
+    finds: [
+      ["tuft", [40, 20]],
+      ["duneGrass", [-39, 28]],
+    ],
   },
   // Two humps with a saddle between, and a branch the sea brought.
   {
@@ -111,10 +105,10 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: 0.35,
-    props: (c, at) => {
-      driftwood(c, at(36, 34), 1.35, -0.32);
-      grass(c, at(-56, 16), 0.85, 0.2);
-    },
+    finds: [
+      ["float", [-46, 16]],
+      ["driftwood", [16, 32]],
+    ],
   },
   // Low and broad, where a child has been digging.
   {
@@ -138,10 +132,10 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: -0.15,
-    props: (c, at) => {
-      bucketPrint(c, at(-38, 2), 1.7);
-      starfish(c, at(30, 46), 1.05, 1.1);
-    },
+    finds: [
+      ["sandcastle", [-30, 4]],
+      ["bucket", [26, 42]],
+    ],
   },
   // A crescent, its horns reaching round a hollow on the near side.
   {
@@ -167,10 +161,10 @@ export const HILLS: readonly Hill[] = [
       },
     ],
     wind: 0.7,
-    props: (c, at) => {
-      scallop(c, at(36, 42), 1.6, 0.3, "#eda3b4");
-      grass(c, at(-60, 6), 0.8, 0.3);
-    },
+    finds: [
+      ["starfish", [-32, 31]],
+      ["scallop", [30, 41]],
+    ],
   },
 ];
 
@@ -384,10 +378,9 @@ export function drawHill(c: Ctx, k: number, hill: Hill, R: number) {
   c.clip();
   c.drawImage(sandPicture(hill, R, k), -R, -R, 2 * R, 2 * R);
   c.restore();
-  c.save();
-  hill.props(c, (x, y) => [
-    x * size,
-    y * size - heightAt(hill, R, x * size, y * size) * LIFT,
-  ]);
-  c.restore();
+  for (const [name, [x, y]] of hill.finds)
+    drawFind(c, name, [
+      x * size,
+      y * size - heightAt(hill, R, x * size, y * size) * LIFT,
+    ]);
 }
