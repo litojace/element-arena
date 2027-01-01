@@ -6,7 +6,7 @@ const SOFT: ReadonlySet<number> = new Set([
   13,
   17,
   ...[24, 25, 25.5],
-  ...[30, 31],
+  ...[27, 30, 31],
   ...[44, 47],
 ]);
 export const hasSoftLegs = (shot: number) => SOFT.has(shot);

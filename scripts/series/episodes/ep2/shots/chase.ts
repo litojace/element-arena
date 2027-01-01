@@ -57,10 +57,12 @@ const clue: KitchenShot = {
     const sneezes = bump(t, CHOO.from, CHOO.to),
       [first, second] = BREATHES_IN,
       firstAh = bump(t, first, first + 0.8),
+      fills = ease(t, second, CHOO.from - 0.1),
       breath =
-        0.6 * firstAh +
-        ease(t, second, CHOO.from - 0.1) *
-          (1 - ease(t, CHOO.from, CHOO.from + 0.12));
+        0.6 * firstAh + fills * (1 - ease(t, CHOO.from, CHOO.from + 0.12)),
+      // (As the breath leaves they stay shut, until the sneeze shuts them.)
+      shuts =
+        0.55 * (t < (CHOO.from + CHOO.to) / 2 ? Math.max(breath, fills) : 0);
     return {
       lens: AT_THE_CLUE,
       ...{ ovenOpen: 1, evening: ALL_LIT },
@@ -93,11 +95,7 @@ const clue: KitchenShot = {
             );
             s.p.head.y += 4 * sneezes - 1.5 * breath;
             s.shut(
-              Math.max(
-                blinks(t, [0.25, 0.9]),
-                ease(sneezes, 0.2, 0.5),
-                0.55 * breath,
-              ),
+              Math.max(blinks(t, [0.25, 0.9]), ease(sneezes, 0.2, 0.5), shuts),
             );
           },
         },
