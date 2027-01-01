@@ -9,10 +9,10 @@ import pencilUrl from "../story-pencil.m4a";
 import rockfallUrl from "../story-rockfall.m4a";
 
 export const STORY_MOMENT_SOUNDS = {
-  "story-cloth-wipes": { url: clothWipesUrl, gain: 0.052 },
+  "story-cloth-wipes": { url: clothWipesUrl, gain: 0.05 },
   "story-column-tips": { url: columnTipsUrl, gain: 0.146 },
-  "story-gate-rises": { url: gateRisesUrl, gain: 0.09 },
-  "story-ice-slide": { url: iceSlideUrl, gain: 0.116 },
-  "story-pencil": { url: pencilUrl, gain: 0.062 },
-  "story-rockfall": { url: rockfallUrl, gain: 0.108 },
+  "story-gate-rises": { url: gateRisesUrl, gain: 0.089 },
+  "story-ice-slide": { url: iceSlideUrl, gain: 0.108 },
+  "story-pencil": { url: pencilUrl, gain: 0.057 },
+  "story-rockfall": { url: rockfallUrl, gain: 0.182 },
 } satisfies Record<string, SoundFile>;

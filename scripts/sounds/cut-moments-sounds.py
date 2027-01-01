@@ -14,6 +14,7 @@ from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, speed
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
 CLOTH = "x-MoreSounds/Cloth"
+ROCKS = "x-sfx_breaking_and_falling"
 
 
 def soft(y, top):
@@ -21,10 +22,20 @@ def soft(y, top):
     return lowpass(highpass(y, 120), top)
 
 
-# A load of rocks comes down: the first blow, the heap, and a last trickle.
-blow = fade(soft(speed(load("break_stone.wav", 0.0, 1.2), 0.75), 3500), 0.0, 0.8)
-heap = fade(soft(speed(load("cave_in_-_starninjas.ogg", 0.28, 1.9), 0.9), 3200), 0.01, 1.5)
-save("story-rockfall", mix((blow, 0.0, 1.0), (heap, 0.05, 0.5)))
+# A load of rocks comes down, each knocking as it lands, for a quarter of a
+# second; then two small ones roll off the heap. Recording, when (s), how
+# fast it runs (slower is heavier), how loud.
+STONES = [
+    ("falling_06", 0.0, 0.55, 1.0), ("falling_02", 0.03, 0.7, 0.8),
+    ("falling_08", 0.07, 0.6, 0.9), ("falling_05", 0.11, 0.65, 0.9),
+    ("falling_04", 0.14, 0.75, 0.7), ("falling_09", 0.18, 0.7, 0.9),
+    ("falling_06", 0.24, 0.8, 0.7), ("falling_03", 0.28, 0.85, 0.5),
+    ("falling_08", 0.52, 1.0, 0.25), ("falling_04", 0.78, 1.1, 0.14),
+]
+stones = [(soft(speed(load(f"{ROCKS}/bfh1_rock_{name}.ogg"), rate), 3600), at, level)
+          for name, at, rate, level in STONES]
+heap = fade(soft(speed(load("cave_in_-_starninjas.ogg", 0.28, 1.1), 0.8), 2600), 0.02, 0.8)
+save("story-rockfall", fade(mix(*stones, (heap, 0.02, 0.35))[:int(1.2 * SR)], 0.0, 0.3))
 
 
 def stone_drags(factor, rise, fall):

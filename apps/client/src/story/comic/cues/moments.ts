@@ -11,7 +11,7 @@ import { recipe, rush } from "./recipe-parts";
 /** How long each is heard (ms), as scripts/sounds/cut-moments-sounds.py
  *  cuts it. */
 export const MOMENT_MS = {
-  rockfall: 1850,
+  rockfall: 1200,
   columnTips: 1600,
   gateRises: 2600,
   iceSlide: 2200,
@@ -20,11 +20,10 @@ export const MOMENT_MS = {
 } as const;
 
 /** How long its stand-in is heard (s): a recipe lasts 1.6 s at most. */
-const s = (cue: keyof typeof MOMENT_MS) =>
-  Math.min(1.6, MOMENT_MS[cue] / 1000);
+const s = (cue: keyof typeof MOMENT_MS) => Math.min(1.6, MOMENT_MS[cue] / 1000);
 
 export const MOMENT_CUES = {
-  // A load of rocks comes down: the blow, the heap, and a last trickle.
+  // A load of rocks comes down, each knocking as it lands, and two roll off.
   rockfall: {
     recording: "story-rockfall",
     recipe: recipe(0, rush(s("rockfall"), 900, 400, 0.3, { attack: 0.01 })),
