@@ -63,21 +63,19 @@ describe("the Plaza's animals", () => {
     const g = (document as any).createElement("div").getContext();
     // What every frame draws from the first: baked by the first frame.
     const first = (t: number) => {
-      for (const breed of Object.keys(GFX.BREEDS))
-        GFX.dog(g, breed, "idle", t, 0, 0);
+      GFX.dog(g, "idle", t, 0, 0);
       GFX.cat(g, "sleep", t, 0, 0);
       for (const kind of ["drake", "hen"]) GFX.duck(g, kind, "swim", t, 0, 0);
       // The pigeons and the sparrow stand about when the Plaza opens.
-      GFX.bird(g, "pigeon", "idle", t, 0, 0);
+      for (const kind of ["pigeon", "sparrow"])
+        GFX.bird(g, kind, "idle", t, 0, 0);
     };
     first(0);
     GFX.warmAnimalPoses();
     made = [];
     for (const t of FRAMES) {
       first(t);
-      for (const breed of Object.keys(GFX.BREEDS))
-        for (const st of ["walk", "run", "sit", "bark"])
-          GFX.dog(g, breed, st, t, 40, 0);
+      for (const st of ["walk", "sit", "bark"]) GFX.dog(g, st, t, 40, 0);
       GFX.cat(g, "awake", t, 0, 0);
       for (const kind of ["drake", "hen"]) GFX.duck(g, kind, "dabble", t, 0, 0);
       for (const kind of ["pigeon", "sparrow", "crow"])
