@@ -1,5 +1,6 @@
 /**
- * Dozy Heights (chapter 4; painted by scenery/paint/dozy-heights.ts):
+ * Dozy Heights (chapter 4; modeled in scripts/comic-blender/heights_*, what lies
+ * over a place painted by scenery/paint/dozy-heights.ts):
  *
  * - far: the dusk sky with its stars and crescent moon, the sea of cloud,
  *   and the Cloud Deck high over the town, Snoozaku's nest of cushions on it
