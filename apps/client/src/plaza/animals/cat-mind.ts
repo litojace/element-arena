@@ -51,8 +51,8 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
   },
   {
     name: "the lawn by the orange tree",
-    x: 1592,
-    y: 1226,
+    x: 1596,
+    y: 1202,
     face: 1,
     acts: [HUNT],
   },

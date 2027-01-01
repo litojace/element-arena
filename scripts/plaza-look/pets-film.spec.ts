@@ -61,7 +61,7 @@ interface Scene {
   night?: boolean;
   /** An emote of yours, this far in (s). */
   emote?: number;
-  /** Somebody walking by, off the place. */
+  /** Somebody walking by, from 1 s in: from and to, off the place. */
   walks?: [number, number][];
 }
 const SCENES: Scene[] = [
@@ -98,12 +98,12 @@ const SCENES: Scene[] = [
     pet: "corgi",
     at: "the middle of the square",
     doing: "bow",
-    before: 0.5,
-    seconds: 7,
-    you: [-170, 30],
+    before: 0.8,
+    seconds: 6,
+    you: [120, 130],
     walks: [
-      [-260, 70],
-      [420, 70],
+      [-330, 50],
+      [1100, 50],
     ],
   },
   {
@@ -150,7 +150,7 @@ const SCENES: Scene[] = [
     doing: "stalk",
     before: 2.6,
     seconds: 11.5,
-    you: [-95, 84],
+    you: [-95, 100],
   },
   {
     name: "4-rub",
@@ -183,11 +183,11 @@ const SCENES: Scene[] = [
   {
     name: "7-crowd",
     pet: "cat",
-    at: "the pond",
-    doing: "lookDown",
-    before: 1,
-    seconds: 7,
-    you: [-50, 20],
+    at: "the stage's corner",
+    doing: "wash",
+    before: 1.5,
+    seconds: 7.5,
+    you: [46, 36],
   },
   {
     name: "8-eyes",
@@ -245,13 +245,13 @@ for (const s of SCENES)
       [x, y, s.night ? 0.02 : 0.42],
     );
     if (s.walks)
-      await bringCrowd(page, [
-        {
-          character: "pyranda",
-          name: "Mochi",
-          beat: s.walks.map(([dx, dy]) => [place.x + dx, place.y + dy]),
-        } satisfies Walker,
-      ]);
+      // The townsfolk keep away: it is this walker it goes with.
+      await page.evaluate(() => {
+        for (const f of (window as any).__plazaWorld.copies.get(1).folk) {
+          Object.assign(f.body, { x: 1350, y: 560 });
+          Object.assign(f, { tx: 1350, ty: 560, wait: 1e9 });
+        }
+      });
     await page.clock.install();
     await page.clock.pauseAt(start - 2000);
     for (let i = 0; i < 20; i++) await tick(page, 0.1);
@@ -264,6 +264,18 @@ for (const s of SCENES)
           const p = (window as any).__plaza;
           p.showEmote(p.P, "👋");
         });
+      if (s.walks && i === FPS)
+        await bringCrowd(page, [
+          {
+            character: "pyranda",
+            name: "Mochi",
+            beat: s.walks.map(([dx, dy]) => [place.x + dx, place.y + dy]),
+          } satisfies Walker,
+        ]);
+      // Only your own emote: a stroller's would set the corgi rolling.
+      await page.evaluate(() => {
+        for (const b of (window as any).__plaza.others.values()) b.emoteT = 0;
+      });
       await tick(page, 1 / FPS);
       where.push(
         await page.evaluate((pet) => {
