@@ -227,7 +227,7 @@ export const CHAPTER_1_OPENING: Comic = {
             on: "you",
             deep: 0.6,
             reach: [0.1, 0.9],
-            strikes: { pose: "basic", at: 0.18 },
+            strikes: { pose: "basic", at: 0.18, steps: 4 },
           },
           actors: [
             asleep({ x: 49, bottom: 15, height: 54 }, { wakes: 2300 }),
@@ -241,11 +241,11 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 5200, mood: "listening" },
               ],
               spot: { x: 49, bottom: 13, height: 54 },
-              begins: { x: -27 },
+              begins: { x: -24 },
               legs: [
-                { at: 0, ms: 1300, to: { x: -1.6 }, gait: "walk" },
-                { at: 2120, ms: 160, to: { x: 0 } },
-                { at: 2420, ms: 300, to: { x: -1.6 } },
+                { at: 0, ms: 1300, to: { x: 0 }, gait: "walk" },
+                { at: 2060, ms: 220, to: { x: 4 } },
+                { at: 2420, ms: 420, to: { x: 0 } },
               ],
               beats: [{ at: 2100, pose: "basic" }],
             },
@@ -331,7 +331,7 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             // Behind you now, asleep through all of it.
             asleep(
-              { x: 90, bottom: 19, height: 27 },
+              { x: 88, bottom: 19, height: 26 },
               { off: true, noGrass: true },
             ),
             {
@@ -418,7 +418,7 @@ export const CHAPTER_1_OPENING: Comic = {
               spot: { x: 62, bottom: 14, height: 46 },
             },
             // It sleeps on, a step behind.
-            asleep({ x: 77, bottom: 21, height: 32 }, { off: true }),
+            asleep({ x: 78, bottom: 19, height: 25 }, { off: true }),
             {
               who: "you",
               pose: "idle",

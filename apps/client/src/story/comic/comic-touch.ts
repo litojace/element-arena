@@ -241,12 +241,16 @@ export function settleTouch(
     throw new Error(
       `comic-touch: ${touch.from} passes ${touch.on} by (heights ${from.height}, ${on.height})`,
     );
-  const stands = (of: typeof on, right: number): ComicActor => ({
+  const stands = (of: typeof on, right: number, back = 0): ComicActor => ({
     ...of.actor,
-    spot: { ...of.actor.spot, aside: right / of.height },
+    spot: {
+      ...of.actor.spot,
+      x: of.actor.spot.x - back,
+      aside: right / of.height,
+    },
   });
   const moved = new Map<string, ComicActor>([
-    [touch.on, givesWay(stands(on, -met.at), met.about)],
+    [touch.on, givesWay(stands(on, -met.at, touch.strikes?.steps), met.about)],
     [touch.from, stands(from, met.aside - met.at)],
   ]);
   return actors.map((a) => moved.get(a.who) ?? a);

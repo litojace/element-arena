@@ -42,6 +42,7 @@ import {
   restShade,
   setAfloat,
 } from "./panel-nodes";
+import { spotLeftCss } from "./spot-width";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
 import { thrownNode } from "./panel-shades";
@@ -191,12 +192,12 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
   if (a.blinkOff) out.push(blink(a.spot, a.blinkOff.at));
   if (a.tag) {
     const tag = el("span", "sc-you", {
-      left: `${a.spot.x}%`,
       // Its top a fixed gap under the feet (story.css), so a mark over a
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
       "--at": `${arrivesAt(a)}ms`,
     });
+    for (const left of spotLeftCss(a.spot)) tag.style.left = left;
     tag.textContent = t("story.comic.you");
     out.push(tag);
   }

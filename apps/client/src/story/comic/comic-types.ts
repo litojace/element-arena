@@ -725,9 +725,11 @@ export interface ComicPanel {
     reach: readonly [number, number];
     /**
      * `on` strikes it in this pose, `at` seconds into it: measured so, with
-     * what it holds, down to a spear's tip. Unset: as it stands, its body.
+     * what it holds, down to a spear's tip. It steps in `steps` percent of
+     * the panel from its spot to do so (its `legs`), and back again. Unset:
+     * they touch as they stand, body to body.
      */
-    strikes?: { pose: AnimationState; at: number };
+    strikes?: { pose: AnimationState; at: number; steps: number };
   };
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
