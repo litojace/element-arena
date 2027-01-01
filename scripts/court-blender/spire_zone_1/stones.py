@@ -56,12 +56,10 @@ def gate(name, x, y, w, h, seed):
         s.use(cap()).block(a - 1.2, b + 1.2, back + 1, front - 1, spring - 1.5, spring + 3)
     s.use(hollow()).block(middle - inner - 1, middle + inner + 1, back + 1, back + 5, 11, high - 24)
     s.use(wall())
-    turn = [np.pi * k / 12 for k in range(13)]
-    bow = [(middle + inner * np.cos(t), spring + 3 + inner * np.sin(t)) for t in turn]
-    for (x1, u1), (x2, u2) in zip(bow, bow[1:]):
-        s.solid(*([(x2, d, u2), (x1, d, u1), (x1, d, high - 19), (x2, d, high - 19)] for d in (front - 3, back + 1)))
-    for a, b in ((x + 3, middle - inner), (middle + inner, x + w - 3)):
-        s.block(a, b, back + 1, front - 3, spring + 2, high - 19)
+    left, right, over = x + 3, x + w - 3, high - 19
+    bow = [(middle - inner * np.cos(t), spring + 3 + inner * np.sin(t)) for t in np.linspace(0, np.pi, 25)]
+    around = [(right, over), (left, over), (left, spring + 2), (middle - inner, spring + 2), *bow, (middle + inner, spring + 2), (right, spring + 2)]
+    s.solid(*([(a, d, u) for a, u in around] for d in (front - 3, back + 1)))
     s.use(lit_wall())
     for k in range(9):
         p, q = (np.pi * (k + e) / 9 for e in (0.03, 0.97))
@@ -106,7 +104,7 @@ def outcrop(name, x, y, w, h, seed):
     tall = block(name + "-b", chipped(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 9, 8, seed + 1), 31, STONE, beds, CUT, seed=seed + 1)
     s = Built(name + "-c")
     middle = x + w * (a + b) / 2
-    cluster(s, middle, front - 23, 26, w * 0.74, h - 26 - 31, seed, 5)
+    cluster(s, middle, front - 23, 26, w * 0.62, h - 26 - 31, seed, 5)
     side = x + w * (0.83 if turned else 0.17)
     crystal(s, side, front - 14, 12, 5.5, 27, 0.12 if turned else -0.12, lit=True)
     crystal(s, side + (-9 if turned else 9), front - 9, 11, 4, 16, 0.05)
