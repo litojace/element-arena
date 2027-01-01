@@ -64,18 +64,24 @@ export interface OpenAir {
   to: number;
 }
 
-/** The furthest the camera steps back: fighters still read. */
-const LEAST_ZOOM = 0.7;
+/** The furthest the camera steps back: for the names on the rim, over the
+ * keys and who hears them, on the smallest phone from behind the fountain;
+ * and for the jets, which would make fighters small the whole show long. */
+const LEAST_ZOOM = { rim: 0.6, jets: 0.7 };
 /** How far back (1: not at all) all of it fits in the open air at `zoom`. */
 export function notesZoom(
   { you, rim, jets }: NotesView,
   air: OpenAir,
   zoom: number,
 ) {
-  const top = Math.min(you.head, jets ?? Infinity),
-    bottom = Math.max(you.feet, rim ?? -Infinity),
-    fits = (air.to - air.from) / (bottom - top) / zoom;
-  return Math.min(1, Math.max(LEAST_ZOOM, fits));
+  const bottom = Math.max(you.feet, rim ?? -Infinity),
+    fits = (top: number, least: number) =>
+      Math.max(least, (air.to - air.from) / (bottom - top) / zoom);
+  return Math.min(
+    1,
+    fits(you.head, LEAST_ZOOM.rim),
+    fits(Math.min(you.head, jets ?? Infinity), LEAST_ZOOM.jets),
+  );
 }
 
 /**

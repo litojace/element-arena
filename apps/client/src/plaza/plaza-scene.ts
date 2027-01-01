@@ -6333,6 +6333,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       running = false;
       cancelAnimationFrame(raf);
       hint.pause();
+      notes.rest();
       mapWalk.stopped();
       joyReset();
       keys.clear();
