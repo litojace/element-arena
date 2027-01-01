@@ -144,6 +144,9 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
+  /** How strongly its tail glows, 0 to 1: a magnet at work (a story comic's
+   *  Coilemur; tail-charge.ts). */
+  tailCharge?: number;
   /** How far all of it leans, radians: its tail stays on the ground (a story
    *  comic; the First Tussle's bump). */
   lean?: number;

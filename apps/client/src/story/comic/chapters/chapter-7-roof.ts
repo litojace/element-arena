@@ -40,6 +40,8 @@ export const CHAPTER_7_ROOF: Comic = {
               pose: "idle",
               facing: "left",
               mood: "focus",
+              // From the first tug until it bumps into it.
+              charged: { at: 500, until: 2250 },
               spot: { x: 46, bottom: 14, height: 36 },
             },
             {
@@ -52,24 +54,38 @@ export const CHAPTER_7_ROOF: Comic = {
               walkIn: { from: 26, at: 500, ms: 1700, how: "pulled" },
             },
           ],
-          // The wet roof, off its heels, more of it as it goes faster.
           puffs: [
-            { at: 1240, x: 83.9, size: 3.5 },
-            { at: 1400, x: 82.6, size: 4.2 },
-            { at: 1540, x: 80.5, size: 5.0 },
-            { at: 1660, x: 78.0, size: 5.8 },
-            { at: 1770, x: 75.1, size: 6.5 },
-            { at: 1870, x: 71.9, size: 7.2 },
-            { at: 1960, x: 68.6, size: 8.0 },
-            { at: 2040, x: 65.3, size: 8.8 },
-          ].map((skid) => ({
-            of: "spray",
-            bottom: 12.6,
-            ms: 340,
-            blow: -14,
-            front: true,
-            ...skid,
-          })),
+            // Its tail's light where it is a still (Low graphics).
+            {
+              of: "charge",
+              x: 49.1,
+              bottom: 13,
+              size: 23,
+              at: 500,
+              ms: 2400,
+            },
+            // The wet roof, off its heels, more of it as it goes faster.
+            ...[
+              { at: 1240, x: 83.9, size: 3.5 },
+              { at: 1400, x: 82.6, size: 4.2 },
+              { at: 1540, x: 80.5, size: 5.0 },
+              { at: 1660, x: 78.0, size: 5.8 },
+              { at: 1770, x: 75.1, size: 6.5 },
+              { at: 1870, x: 71.9, size: 7.2 },
+              { at: 1960, x: 68.6, size: 8.0 },
+              { at: 2040, x: 65.3, size: 8.8 },
+            ].map(
+              (skid) =>
+                ({
+                  of: "spray",
+                  bottom: 12.6,
+                  ms: 340,
+                  blow: -14,
+                  front: true,
+                  ...skid,
+                }) as const,
+            ),
+          ],
           bubbles: [
             {
               who: "voltkit",

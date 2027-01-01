@@ -40,6 +40,8 @@ export interface RigFrame {
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How strongly its tail glows, 0 to 1 (champions). */
+  tailCharge?: number;
   /** How far its arms are held out (champions). */
   arms?: Arms;
   /** What its gestures have its body do (champions). */

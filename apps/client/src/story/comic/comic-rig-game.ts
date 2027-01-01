@@ -467,6 +467,7 @@ export class ComicRigGame {
           changed: f.changed,
           lean: f.lean,
           crest: f.crest,
+          tailCharge: f.tailCharge,
           arms: f.arms,
           lids: f.lids,
           acting: actingOf(order, c.actor.acts, c.rig, {

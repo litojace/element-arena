@@ -305,6 +305,9 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /** Its tail is a magnet, and at work from `at` to `until` (ms): it glows
+   *  (Coilemur; animation/tail-charge.ts). */
+  charged?: { at: number; until: number };
   /** Its head bowed, brow first: degrees, side on. A villager's only. */
   nod?: number;
   /**
@@ -668,8 +671,9 @@ export type ComicProp = PictureProp;
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
   /** `spray`: water off heels that skid (wet-spray.ts); its `blow` under 0
-   *  for a skid to the left. */
-  of: "steam" | "dust" | "spray";
+   *  for a skid to the left. `charge`: a magnet's light behind who pulls, for
+   *  the pictures of Low graphics, whose tails don't glow (`charged`). */
+  of: "steam" | "dust" | "spray" | "charge";
   /** Its middle, percent of the panel's width; its foot, of its height. */
   x: number;
   bottom: number;

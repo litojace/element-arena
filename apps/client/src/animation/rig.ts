@@ -49,6 +49,7 @@ import {
   layTail,
   type Stance,
 } from "./on-ground";
+import { TailCharge } from "./tail-charge";
 import { tailShade } from "./tail-shade";
 import { tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
@@ -400,6 +401,7 @@ export class FighterRig {
   private readonly twins: TwinOrder;
   /** What it sits on, where its scene has them. */
   private readonly seatedLegs: SeatedLegs;
+  private readonly tailCharge: TailCharge;
   private readonly huggingArms: HuggingArms;
   private readonly bentArms: BentArms;
   private images = new Map<Part, Phaser.GameObjects.Image>();
@@ -600,6 +602,7 @@ export class FighterRig {
     }
     this.hugged = new HuggedThing(scene, this.twins);
     this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.tailCharge = new TailCharge(scene, this.twins);
     this.huggingArms = new HuggingArms(scene, this.twins);
     this.bentArms = new BentArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
@@ -2053,6 +2056,11 @@ export class FighterRig {
     this.showHugged(dir);
     this.syncWash(pose.wash);
     this.syncGlow(now, pose, reduced);
+    this.tailCharge.show(
+      tail,
+      paletteFor(this.character, pose.skin).glow,
+      pose.tailCharge,
+    );
     this.effects.clear();
     this.under.clear();
     this.castLight?.clear();

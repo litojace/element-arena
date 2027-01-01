@@ -309,6 +309,7 @@ export function poseFor(
     gaze,
     lids,
     crest,
+    tailCharge,
     asleep,
     arms,
     acting,
@@ -320,6 +321,7 @@ export function poseFor(
     | "gaze"
     | "lids"
     | "crest"
+    | "tailCharge"
     | "asleep"
     | "arms"
     | "acting"
@@ -339,6 +341,7 @@ export function poseFor(
     sit: move === "sit",
     lean: lean && (lean * Math.PI) / 180,
     crest,
+    tailCharge,
     reach: arms?.near,
     offer: arms?.free,
     acting,

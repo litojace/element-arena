@@ -146,6 +146,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    if (a.charged) ends.push(a.charged.until + CHARGE.goes);
     for (const at of a.pounds ?? []) ends.push(at + POUND.press + POUND.lift);
     for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
@@ -242,6 +243,8 @@ export interface ActorFrame {
   changed: number;
   /** How far its crest leans now, if the data bends it. */
   crest?: number;
+  /** How strongly its tail glows now, 0 to 1 (ComicActor.charged). */
+  tailCharge?: number;
   /** How far its arms are held out now, if the data says so. */
   arms?: Arms;
   /** How far its sunglasses have come into view, 0 to 1, if it wears any. */
@@ -278,6 +281,23 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
       k += TUG * Math.sin(((ms - at) / TUG_MS) * Math.PI);
   return a.crest.lean * k;
 }
+
+/** How long a tail's glow takes to come and to go, ms, and how much of it is
+ *  there at first: it is at its strongest as what it pulls arrives. */
+const CHARGE = { comes: 420, goes: 650, from: 0.7 } as const;
+
+/** How strongly an actor's tail glows at `ms`, 0 to 1. */
+export function chargeAt({ charged }: ComicActor, ms: number) {
+  if (!charged) return undefined;
+  const { at, until } = charged,
+    part = (k: number) => smooth(Math.min(1, Math.max(0, k)));
+  return (
+    part((ms - at) / CHARGE.comes) *
+    (1 - part((ms - until) / CHARGE.goes)) *
+    (CHARGE.from + (1 - CHARGE.from) * part((ms - at) / (until - at)))
+  );
+}
+const smooth = (k: number) => k * k * (3 - 2 * k);
 
 /** How far each arm swings out over its pose, radians (AnimationPose). */
 export interface Arms {
@@ -648,6 +668,7 @@ export function actorFrame(
     aside: 0,
     ground: a.into && ms >= (a.into.at ?? 0) ? a.into.bottom : undefined,
     crest: still ? a.crest?.lean : crestAt(a, ms),
+    tailCharge: chargeAt(a, ms),
     arms: armsAt(a, ms, still),
     worn: wornAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),

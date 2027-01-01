@@ -929,6 +929,32 @@
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
   animation: sc-puff var(--ms) ease-out var(--at) both;
 }
+/* A magnet's light: it only comes and goes, so Reduce motion has it too. A
+   live cast's tail glows by itself (animation/tail-charge.ts). */
+:root[data-ui="poster"] .story-comic .sc-puff.is-charge {
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--el-electric) 62%, transparent) 30%,
+    transparent
+  );
+}
+:root[data-ui="poster"] .story-comic .sc-panel.is-shown .sc-puff.is-charge {
+  animation: sc-charge var(--ms) ease-in-out var(--at) both;
+}
+:root[data-ui="poster"] .story-comic.has-live-cast .sc-puff.is-charge {
+  display: none;
+}
+@keyframes sc-charge {
+  from,
+  to {
+    opacity: 0;
+  }
+  20%,
+  72% {
+    opacity: 1;
+  }
+}
 @keyframes sc-puff {
   from {
     opacity: 0;
