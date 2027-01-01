@@ -61,12 +61,6 @@ export const BOSS_LIGHTS: Partial<
     },
   },
   "storm-twins": {
-    "chain-lightning": {
-      source: "lightning",
-      colors: [STORM.gold[2], STORM.blue[2]],
-      strike: { share: 0.8, ms: 700, power: 0.8, runs: true },
-      onLow: 0.6,
-    },
     thunderclap: {
       source: "lightning",
       colors: [STORM.gold[2], STORM.blue[2]],
