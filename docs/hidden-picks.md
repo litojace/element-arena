@@ -167,8 +167,8 @@ battle, on the briefing, in the picker and on the Lobby's party stage
     the client sends can open one.
   - **The picker** (`apps/client/src/screens/avatar-picker.ts`) shows the
     shelf once the story has introduced a champion, with the champions met
-    so far; while story mode is off nobody has met any, so there is no
-    Comic shelf. A locked portrait says how many hearts are missing.
+    so far; whoever has met none (the story isn't open to them yet, say)
+    has no Comic shelf. A locked portrait says how many hearts are missing.
   - **Older apps** (1.0 to 1.2) and the phone apps built while story mode is
     off (docs/ios-app.md) don't know these ids: they show the default avatar
     for a player who wears one.

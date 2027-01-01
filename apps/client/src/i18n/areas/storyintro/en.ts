@@ -1,8 +1,8 @@
 /**
  * How the game tells of its story mode (story/intro/): the Lobby's card,
  * PLAY's story card, the premiere and its two small signs. In an area of
- * its own whose folder starts with "story", so the iPhone app leaves it out
- * while story mode is off (build-tools/story-cut.ts). No line here gives
+ * its own whose folder starts with "story", so a phone app built with story
+ * mode off leaves it out (build-tools/story-cut.ts). No line here gives
  * the story away: a note is wrong, never whose or why.
  * docs/localization.md: the voice.
  */
@@ -16,7 +16,7 @@ export const storyintro = {
   "storyintro.card.invite": "Something out there is off-key.",
   "storyintro.card.next": "Chapter {n} is open",
   "storyintro.card.done": "All caught up",
-  "storyintro.card.done.line": "More chapters soon",
+  "storyintro.card.done.line": "Replay your favorites any time",
   // The two small signs, each once: on a match's results, and what the
   // fighter says when it is tapped in the Lobby.
   "storyintro.results": "Somewhere out there, a note just went off-key.",

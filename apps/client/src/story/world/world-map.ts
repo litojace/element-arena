@@ -3,11 +3,10 @@
  * Raids and the Spire are (screens/raid-hall.ts; owner, 10 Dec 2026): the
  * burst of rays in the story's colour (--mode-story), the masthead with a
  * red Back, Map | Notebook. Opened from PLAY's story card (lobby/menu.ts)
- * and, later, the Plaza's Trailhead.
+ * and the Plaza's Trailhead (lobby/hub.ts).
  *
- * Nothing opens it while story screens are off (story-flag.ts): the
- * entries check storyScreensAllowed(), and so does this, so a stray call
- * in a production build opens nothing.
+ * Nothing opens it while the server hasn't opened the story to this account
+ * (story-flag.ts): the entries check storyScreensAllowed(), and so does this.
  *
  * Markup: world-map-view.ts; state: world-model.ts; styles:
  * themes/poster/story-map.css.
@@ -20,7 +19,7 @@ import { reducedMotion } from "../../reduced-motion";
 import { setMyStory, storyVisited } from "../my-story";
 import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
-import { loadStoryState, type StoryApi } from "./story-state";
+import { askStoryState, type StoryApi } from "./story-state";
 import {
   firstRegion,
   freshStoryState,
@@ -74,6 +73,9 @@ export interface WorldMapHooks {
   comesNext?(comicId: string | null): void;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
+  /** The server says the story isn't open to them (any more). True: that is
+   *  told, and the map closes; else it opens as it does with no answer. */
+  closed?(): boolean;
   /** The champion whose token walks the trail (else the chapter's lead). */
   champion?(): CharacterId | undefined;
 }
@@ -540,7 +542,10 @@ export function openWorldMap(
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
   }
   const ready = arrive(
-    loadStoryState(hooks.api).then((loaded) => {
+    askStoryState(hooks.api).then((answer) => {
+      if (isOpen && answer.kind === "closed" && hooks.closed?.())
+        return close(leave);
+      const loaded = answer.kind === "open" ? answer.state : undefined;
       // Too late for the clouds: it takes the place of the fresh one.
       const late = !!state;
       if (!isOpen || (late && !loaded)) return;

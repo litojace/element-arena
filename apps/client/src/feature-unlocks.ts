@@ -16,8 +16,10 @@ import { esc, type ConfirmOptions } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import "./feature-unlocks.css";
 import { t } from "./i18n";
+import { storyScreensAllowed } from "./story/story-flag";
 
-export type Feature = "raids" | "missions" | "plaza" | "shop" | "ranks";
+export type Feature =
+  "raids" | "missions" | "plaza" | "shop" | "ranks" | "story";
 export interface FeatureUnlock {
   id: Feature;
   /** The player level that opens it. */
@@ -56,7 +58,16 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     level: 6,
     icon: "leaderboard",
   },
+  {
+    id: "story",
+    level: 7,
+    icon: "book",
+  },
 ];
+/** Those there are for whoever is signed in: the story only where the server
+ *  has opened it to them, so it is never promised to anyone else. */
+const unlocksNow = () =>
+  FEATURE_UNLOCKS.filter((u) => u.id !== "story" || storyScreensAllowed());
 const BY_ID = Object.fromEntries(
   FEATURE_UNLOCKS.map((u) => [u.id, u]),
 ) as Record<Feature, FeatureUnlock>;
@@ -65,19 +76,24 @@ export const unlockOf = (feature: Feature) => BY_ID[feature];
 export const unlockName = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.name`);
 export const unlockText = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.text`);
 
+let anyLevel = false;
+/** The server lets this account in at any level (story/server-word.ts). */
+export function openAtAnyLevel(yes: boolean) {
+  anyLevel = yes;
+}
 /**
  * Whether a feature is still locked at this level. While the account loads
  * (no level yet) nothing is: a padlock never flashes on for a player who
  * has the feature.
  */
 export function featureLocked(feature: Feature, level: number | undefined) {
-  return level !== undefined && level < BY_ID[feature].level;
+  return !anyLevel && level !== undefined && level < BY_ID[feature].level;
 }
 /** The features still locked at this level. */
 export function lockedFeatures(level: number | undefined): Feature[] {
-  return FEATURE_UNLOCKS.filter((u) => featureLocked(u.id, level)).map(
-    (u) => u.id,
-  );
+  return unlocksNow()
+    .filter((u) => featureLocked(u.id, level))
+    .map((u) => u.id);
 }
 /**
  * What a tap on a locked feature says. Short: a toast is one line on a
@@ -88,7 +104,7 @@ export function lockedMessage(feature: Feature) {
 }
 /** The features levels `from` (exclusive) to `to` (inclusive) open. */
 export function unlocksBetween(from: number, to: number) {
-  return FEATURE_UNLOCKS.filter((u) => u.level > from && u.level <= to);
+  return unlocksNow().filter((u) => u.level > from && u.level <= to);
 }
 
 const KEY = (account: string) => `arena-unlocks:${account}`;
@@ -137,7 +153,7 @@ export function unlockDialog(
   unlocks: readonly FeatureUnlock[],
 ): ConfirmOptions {
   const first = unlocks[0];
-  const next = FEATURE_UNLOCKS.find((u) => u.level > level);
+  const next = unlocksNow().find((u) => u.level > level);
   const one = unlocks.length === 1;
   const coming = `<span class="unlock-next">${esc(next ? t("lobby.unlock.nextLine", { name: unlockName(next), level: next.level }) : t("lobby.unlock.allOpen"))}</span>`;
   const nextWord = t("lobby.unlock.next");

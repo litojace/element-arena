@@ -13,13 +13,16 @@ interrupts a fight, repeats or blocks play:
 
 ## Who sees it
 
-`storyShown()` in `story/world/story-entry.ts` is the one gate: it asks
-today's switch (`STORY_MODE_ON`), and an account opened early would be
-answered there too. Everything outside the story asks `myStoryNow()`
+`storyShown()` in `story/world/story-entry.ts` is the one gate: the server has
+said the story is open to this account ([story-server.md](story-server.md),
+"What the game asks"). Everything outside the story asks `myStoryNow()`
 (`story/intro/my-moment.ts`), which is undefined while the story doesn't
-show to this player, below `STORY_OPENS_AT_LEVEL`, for a guest, and until
-the server has sent the story's state. With the story off nothing is drawn,
-asked for or fetched (`tests/unit/story-intro-off.test.ts`).
+show to this player, below its level (`feature-unlocks.ts`), and until
+the server has sent the story's state. Until then nothing is drawn or
+fetched (`tests/unit/story-intro-off.test.ts`).
+
+At level 7 the "Unlocked" sheet comes first. Its Open begins with the
+premiere; Later does too, as the next thing on a free Lobby.
 
 ## The Lobby's card: the chapter's poster
 

@@ -45,7 +45,7 @@ were found for any of these games, so none are quoted here.
 | First Lobby (level ≤ 5) | **Lobby tour**: 6 spotlights (PLAY, rail, cards, fighter, Lobby/Plaza, Menu). Skip on every step, no confirmation. Esc skips, → is Next. | `hub-tour.ts`        |
 | Lobby                   | **Getting started**: 3 steps (bot match, Cragmuff, wear the reward)                                                                      | `getting-started.ts` |
 | First bot match         | **Coach**: move, attack, skill, dash, goal, one line at a time. The match is one round (below)                                           | `battle-coach.ts`    |
-| Levels 2 to 6           | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks)                                | `feature-unlocks.ts` |
+| Levels 2 to 7           | **Unlocked** dialog: the side system that level opened (Boss Raids, Missions, the Plaza, the Shop, Ranks, Story Mode)                    | `feature-unlocks.ts` |
 | First visit             | Feature tips already in place: Plaza help (desktop), Spire guide, mission "how to complete"                                              | each screen          |
 | Any time                | **How to play**: Basics, Battle, Controls, Modes, Progress, Plaza & friends; Go buttons open the feature; "Replay the Lobby tour"        | `how-to-play.ts`     |
 
@@ -112,6 +112,7 @@ card lists it ("75 First Win bonus").
 | 4     | The Plaza      | The Lobby / Plaza switch                          |
 | 5     | The Shop       | Rail                                              |
 | 6     | Ranks          | Rail                                              |
+| 7     | Story Mode     | PLAY's story card; the Plaza's gate says when     |
 
 - A locked button stays where it is with a pill, "Lv 3"; a tap says "Daily
   Missions open at Lv 3". A level that opens something shows the
@@ -129,6 +130,11 @@ card lists it ("75 First Win bonus").
 - Who this touched when it shipped (production, 26 Nov): 32 accounts; of
   the 9 seen in the week before, 6 were level 7 or above (no padlocks), 2
   level 1 and 1 level 3.
+- Story Mode is in the list only for a player the server has opened it to
+  ([story-server.md](story-server.md), "What the game asks"): nobody else
+  reads that it is next. Its Open begins with the story's film, once.
+- The server can let one account in at any level (`openAtAnyLevel`): then
+  nothing in this table waits.
 - To move a feature, change its level in `FEATURE_UNLOCKS`; the padlocks,
   the messages, the dialog and the tests' table follow.
 

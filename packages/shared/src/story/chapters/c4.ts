@@ -12,7 +12,7 @@
  * Encores' health is tuned the same way: a skilled player's hands win 56 to
  * 70% of each. The tables are in docs/story-chapter-4.md.
  *
- * A draft until chapter 4 ships (types.ts says what may change after). The
+ * A row an app already draws changes only under a new id (types.ts). The
  * 24-star chest's own prize joins its row once it is in the game: a row
  * never names a reward an app can't give.
  */

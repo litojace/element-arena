@@ -81,6 +81,10 @@ export const lobby = {
   "lobby.unlock.ranks.name": "Ranks",
   "lobby.unlock.ranks.text": "The season's leaderboard: see where you stand.",
   "lobby.unlock.ranks.locked": "Ranks open at Lv {level}",
+  "lobby.unlock.story.name": "Story Mode",
+  "lobby.unlock.story.text":
+    "Seven notes, seven Keepers, and something's off-key. Go have a listen.",
+  "lobby.unlock.story.locked": "Story Mode opens at Lv {level}",
   "lobby.unlock.badge": "Lv {level}",
   "lobby.unlock.label": "{label}: opens at level {level}",
   "lobby.unlock.kicker": "Level {level}",

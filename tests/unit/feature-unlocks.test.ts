@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FEATURE_UNLOCKS,
   featureLocked,
@@ -7,6 +7,7 @@ import {
   lockedFeatures,
   lockedLabel,
   lockedMessage,
+  openAtAnyLevel,
   saveSeenLevel,
   unlockDialog,
   unlocksBetween,
@@ -21,6 +22,7 @@ import {
   LOBBY_MODES,
   modeHint,
 } from "../../apps/client/src/lobby-screen";
+import { setStoryOpen } from "../../apps/client/src/story/story-flag";
 import { levelThreshold } from "../../packages/shared/src/journey";
 
 // Features that open by level (feature-unlocks.ts): the rules, the padlock
@@ -31,24 +33,30 @@ const store = new Map<string, string>();
   setItem: (k: string, v: string) => void store.set(k, v),
   removeItem: (k: string) => void store.delete(k),
 };
-afterEach(() => store.clear());
+afterEach(() => {
+  store.clear();
+  setStoryOpen(false);
+  openAtAnyLevel(false);
+  vi.unstubAllEnvs();
+});
 
 describe("what opens when", () => {
   it("opens one feature a level, from level 2, in order", () => {
-    expect(FEATURE_UNLOCKS.map((u) => u.level)).toEqual([2, 3, 4, 5, 6]);
+    expect(FEATURE_UNLOCKS.map((u) => u.level)).toEqual([2, 3, 4, 5, 6, 7]);
     expect(FEATURE_UNLOCKS.map((u) => u.id)).toEqual([
       "raids",
       "missions",
       "plaza",
       "shop",
       "ranks",
+      "story",
     ]);
     // The first boss opens with the first win's level: it is Getting
     // started's next step.
     expect(FEATURE_UNLOCKS[0]).toMatchObject({ id: "raids", level: 2 });
   });
   it("keeps the last unlock within a first week of play", () => {
-    // Level 6 is 750 XP: a few raids and a dozen matches.
+    // Level 7 is 975 XP: a few raids and a dozen matches.
     expect(
       levelThreshold(Math.max(...FEATURE_UNLOCKS.map((u) => u.level))),
     ).toBeLessThanOrEqual(1000);
@@ -61,9 +69,28 @@ describe("what opens when", () => {
     for (const u of FEATURE_UNLOCKS)
       expect(featureLocked(u.id, undefined)).toBe(false);
     expect(lockedFeatures(1)).toHaveLength(FEATURE_UNLOCKS.length);
-    expect(lockedFeatures(3)).toEqual(["plaza", "shop", "ranks"]);
+    expect(lockedFeatures(3)).toEqual(["plaza", "shop", "ranks", "story"]);
     expect(lockedFeatures(40)).toEqual([]);
     expect(lockedFeatures(undefined)).toEqual([]);
+  });
+  it("opens everything at any level where the server says so", () => {
+    openAtAnyLevel(true);
+    for (const u of FEATURE_UNLOCKS) expect(featureLocked(u.id, 1)).toBe(false);
+    expect(lockedFeatures(1)).toEqual([]);
+    openAtAnyLevel(false);
+    expect(featureLocked("story", 6)).toBe(true);
+    expect(featureLocked("story", 7)).toBe(false);
+  });
+  it("speaks of the story only where the server has opened it", () => {
+    vi.stubEnv("DEV", false);
+    const last = () => confirmModal(unlockDialog(6, unlocksBetween(5, 6)));
+    expect(lockedFeatures(6)).toEqual([]);
+    expect(unlocksBetween(6, 7)).toEqual([]);
+    expect(last()).toContain("All unlocked!");
+    setStoryOpen(true);
+    expect(lockedFeatures(6)).toEqual(["story"]);
+    expect(unlocksBetween(6, 7).map((u) => u.id)).toEqual(["story"]);
+    expect(last()).toContain("Story Mode · Lv 7");
   });
   // The Wardrobe has its own rail button under the Shop (owner, 16 Dec),
   // open from the start: a new player who earns a look can put it on.
@@ -143,7 +170,7 @@ describe("the Unlocked dialog", () => {
     // Nothing new: the same level, a level that opens nothing, or a lower
     // one (never goes back).
     expect(unlocksDue(2, 2).show).toEqual([]);
-    expect(unlocksDue(6, 9)).toEqual({ show: [], seen: 9 });
+    expect(unlocksDue(7, 9)).toEqual({ show: [], seen: 9 });
     expect(unlocksDue(5, 3)).toEqual({ show: [], seen: 5 });
     expect(unlocksBetween(0, 100)).toHaveLength(FEATURE_UNLOCKS.length);
   });
@@ -176,7 +203,7 @@ describe("the Unlocked dialog", () => {
     ]);
     expect(confirmModal(three)).toContain("The Shop · Lv 5");
     // The last one: nothing left to open.
-    expect(confirmModal(unlockDialog(6, unlocksBetween(5, 6)))).toContain(
+    expect(confirmModal(unlockDialog(7, unlocksBetween(6, 7)))).toContain(
       "All unlocked!",
     );
   });

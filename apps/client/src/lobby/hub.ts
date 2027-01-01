@@ -708,14 +708,17 @@ function syncPlaza(want: boolean, hub = want) {
     loadProgress: async () =>
       (await accountsUI().api("/api/plaza")) as PlazaProgress,
     // The south gate opens the story's world map, only while story
-    // screens are allowed (story/world/story-entry.ts).
+    // screens are allowed (story/world/story-entry.ts), and from its level
+    // on: the Plaza itself opens earlier.
     openStory: storyShown()
-      ? () =>
+      ? () => {
+          if (tellLocked("story")) return;
           void openStoryMap({
             api: (path) => accountsUI().api(path),
             audio,
             leave: "lobby",
-          })
+          });
+        }
       : undefined,
     isBlocked: (accountId) => accountsUI().isBlocked(accountId),
     // Emotes go through chat's Nearby channel (docs/chat-plan.md).
@@ -1020,6 +1023,8 @@ export function tellLocked(feature: Feature | undefined) {
 function openFeature(feature: Feature) {
   if (feature === "plaza") return setHubScene("plaza");
   if (hubScene !== "lobby") setHubScene("lobby");
+  // The story begins with its film (app/story-intro-wiring.ts), once.
+  if (feature === "story" && maybeShowPremiere()) return;
   lobbyAction(feature);
 }
 /**

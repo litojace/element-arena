@@ -9,7 +9,7 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.card.invite": "Algo por ahí desafina.",
   "storyintro.card.next": "Capítulo {n} abierto",
   "storyintro.card.done": "Vas al día",
-  "storyintro.card.done.line": "Pronto, más capítulos",
+  "storyintro.card.done.line": "Repite tu parte favorita",
   "storyintro.results": "En algún lugar, una nota acaba de desafinar.",
   "storyintro.quip": "¿Oíste eso? Una nota desafina un montón.",
   "storyintro.film.world": "Todo este mundo tararea una canción.",

@@ -80,6 +80,10 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.ranks.text":
     "La clasificación de la temporada: mira dónde estás.",
   "lobby.unlock.ranks.locked": "Rangos desde Nv {level}",
+  "lobby.unlock.story.name": "Modo historia",
+  "lobby.unlock.story.text":
+    "Siete notas, siete Guardianes y algo que desafina. Ve a escuchar.",
+  "lobby.unlock.story.locked": "Modo historia desde Nv {level}",
   "lobby.unlock.badge": "Nv {level}",
   "lobby.unlock.label": "{label}: se abre en el nivel {level}",
   "lobby.unlock.kicker": "Nivel {level}",

@@ -10,7 +10,7 @@ import { isPhoneApp } from "./phone-app";
  * Leaves story mode's content (its painted pictures, recorded sounds and
  * words) out of a build while the mode is switched off (STORY_MODE_ON,
  * src/story/story-flag.ts). Both phone apps are built with it (docs/ios-app.md,
- * "Story mode stays out of the apps"): anyone can unpack an app, Apple reviews
+ * "Story mode in the apps"): anyone can unpack an app, Apple reviews
  * what is inside, and a picture no screen can open has no business there. The
  * website's build and every test keep the content.
  *

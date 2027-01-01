@@ -54,8 +54,8 @@ export interface PlayModesOptions {
   /**
    * The story mode's card on Solo, first, and where you are in
    * it (story/intro/play-card.ts): only while story screens are allowed
-   * (story/world/story-entry.ts storyShown()), so no player sees it while
-   * the mode is off.
+   * (story/world/story-entry.ts storyShown()), so nobody sees it whom the
+   * server hasn't opened the story to.
    */
   story?: StoryNow;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */

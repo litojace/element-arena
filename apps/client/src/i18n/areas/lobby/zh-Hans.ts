@@ -74,6 +74,10 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.ranks.name": "段位",
   "lobby.unlock.ranks.text": "赛季排行榜：看看你排第几。",
   "lobby.unlock.ranks.locked": "段位 Lv {level} 解锁",
+  "lobby.unlock.story.name": "剧情模式",
+  "lobby.unlock.story.text":
+    "七个音，七只守音兽，偏偏有哪里跑了调。快去听听看。",
+  "lobby.unlock.story.locked": "剧情模式 Lv {level} 解锁",
   "lobby.unlock.badge": "Lv {level}",
   "lobby.unlock.label": "{label}：{level} 级解锁",
   "lobby.unlock.kicker": "{level} 级",
