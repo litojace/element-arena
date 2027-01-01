@@ -35,7 +35,7 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
-import { HOVER_LIFT, hoverBob, hoverLeft } from "./hover";
+import { Hover, HOVER_LIFT, hoverBob } from "./hover";
 import {
   FAR_SOLE,
   groundHolds,
@@ -401,6 +401,7 @@ export class FighterRig {
   private seat = { depth: 0, at: 0, inAir: false };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
+  private readonly hover: Hover;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
   /** Where its tail's own beat starts (tail-sway.ts). */
@@ -555,6 +556,7 @@ export class FighterRig {
     }
     this.hugged = new HuggedThing(scene, this.twins);
     this.seatedLegs = new SeatedLegs(scene, this.twins);
+    this.hover = new Hover(character);
     this.huggingArms = new HuggingArms(scene, this.twins);
     this.bentArms = new BentArms(scene, this.twins);
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
@@ -1198,7 +1200,12 @@ export class FighterRig {
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
     const hovers =
-      reduced || pose.landed ? 0 : hoverLeft(this.character, state, t);
+      reduced || pose.landed
+        ? 0
+        : this.hover.share(now, {
+            seated,
+            out: state === "defeat" ? t : undefined,
+          });
     this.restLift = hovers * HOVER_LIFT;
     let hovered = 0;
     if (hovers) {
