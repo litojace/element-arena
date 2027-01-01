@@ -40,6 +40,10 @@ class Sea:
     # there up not at all). They are rendered half as fine as the rest, and would
     # run over a thin post.
     clear: tuple | None = None
+    # Light held inside the clouds, still: where (drawn px), how wide, how strong;
+    # and its color.
+    inside: tuple = ()
+    inner: str = "#ffffff"
 
 
 def depth(sea, layer):
@@ -90,6 +94,16 @@ def bank(layer, form):
     return np.clip(near, 0, 1) * smooth(0.10, 0.90, near + np.clip(form, 0.5, 1.5) - 1)
 
 
+def lit_inside(sea, layer, img, cover):
+    """The clouds with the light held in them: each tone brighter in its own measure,
+    so that a cloud keeps its shape. What stands before them stays as it is."""
+    far = lambda x, y, wide: np.hypot(layer.cols() - x, layer.rows() - y) / wide
+    light = sum(strong * np.exp(-far(x, y, wide) ** 2) for x, y, wide, strong in sea.inside)
+    stands = (layer.kind == THING) * (1 - smooth(HIDES[0], HIDES[1], layer.up()))
+    gain = (light * cover * (1 - stands))[..., None] * rgb(sea.inner)
+    return 1 - (1 - img) / (1 + gain * img * 4)
+
+
 def paint(sea, layer, img):
     """The layer with its clouds, and how much of each point they veil."""
     veil = np.zeros(layer.shape, np.float32)
@@ -104,6 +118,8 @@ def paint(sea, layer, img):
         even, form = evened(layer, clouds)
         pale, _ = even.over(sea.bank, img, 1 - clouds.cover, TONES)
         img = mix(open_sea, pale, bank(layer, form))
+        if sea.inside:
+            img = lit_inside(sea, layer, img, clouds.cover)
         # A line shows through thin cloud more than what it is drawn round.
         layer.hidden = np.maximum(smooth(0.05, 0.6, clouds.cover), smooth(0, 0.6, sunk))
         # Rocks stand nearer than that.
