@@ -9,7 +9,7 @@ from . import backsplash, beside, cupboards, finds, front, room_light, stove, wi
 from .treats import cover  # noqa: F401
 from .marble import lie  # noqa: F401
 
-LIGHT = Light(sun=1.95, sun_colour="#fff3dd", sky=0.80, sky_colour="#d9d9ea", front=0.80, front_colour="#ffeedd")
+LIGHT = Light(sun=1.95, sun_colour="#fff3dd", sky=0.80, sky_colour="#d9dbe9", front=0.80, front_colour="#ffeedd")
 
 
 def polished():
@@ -24,9 +24,12 @@ def stand_round(layout, part):
     if part != "cover":
         finds.strewn()
         room_light.shine()
-        backsplash.stand()
+        backsplash.wall()
+        below = set(bpy.context.scene.objects)
+        backsplash.hang()
         cupboards.stand()
         window.stand()
+        room_light.let_sun_past(set(bpy.context.scene.objects) - below)
         front.stand()
         beside.stand()
     if part in ("dress", "cover"):

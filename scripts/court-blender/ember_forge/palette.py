@@ -3,7 +3,7 @@ cupboards, brass; and what stands on the counter, good enough to eat."""
 from kit import hue, timber
 
 # The marble: its clouds from cool to warm, its veins, and the brass let into it.
-MARBLE, MARBLE_LIT, MARBLE_COOL, MARBLE_WARM = "#d8d3cf", "#e1dcd7", "#cbc6c6", "#dacebf"
+MARBLE, MARBLE_LIT, MARBLE_COOL, MARBLE_WARM = "#d1d0cf", "#dad8d6", "#c4c4c7", "#d3cbc2"
 VEIN, VEIN_SOFT = "#a2969a", "#b9b0b2"
 BRASS, BRASS_LIT, BRASS_DARK = "#c99b4a", "#f0d389", "#8e6528"
 FLOUR, LACE = "#f3efea", "#efe8e0"
@@ -64,8 +64,8 @@ def fruit(tone, second):
     return hue(tone, second=second, rough=0.25, mottle=0.06, grain=20, bump=0.04, worn=0.05, vary=0)
 
 # The room: mint tiles, rose cupboards, the sky outside.
-TILES = "#a9d9ca", "#b4dfd1", "#9fd1c1", "#bce4d8"
-GROUT, ROSE, ROSE_LIT, ROSE_DEEP = "#e4ece4", "#eeb0c2", "#f4c3d0", "#c98398"
+TILES = "#b4eddb", "#c0f2e3", "#a8e6d3", "#caf5ea"
+GROUT, ROSE, ROSE_LIT, ROSE_DEEP = "#f4faf3", "#eeb0c2", "#f4c3d0", "#c98398"
 WALL, PORCELAIN = "#f6e6cf", "#f6efe4"
 
 
@@ -84,3 +84,8 @@ def plain(tone, **how):
 
 def lacquer_white():
     return hue("#f5efe6", second="#ece4d9", rough=0.4, mottle=0.03, grain=20, bump=0.03, worn=0.3, vary=0)
+
+
+def counter_stone():
+    """The marble of the wall's foot and the window's sill."""
+    return hue("#f3ede3", second="#e7dfd5", rough=0.3, mottle=0.05, grain=9, bump=0.03, worn=0.35, vary=0)

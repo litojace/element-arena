@@ -41,7 +41,7 @@ def tiles():
 
 def foot():
     s = Built("upstand")
-    s.use(P.hue("#e3dcd4", second="#d3cac6", rough=0.3, mottle=0.06, grain=9, bump=0.03, worn=0.35, vary=0))
+    s.use(P.counter_stone())
     for x in range(WEST - 30, EAST, 400):
         s.block(x + 0.5, x + 399.5, FACE - 2, FOOT, 0, STONE, 0.022)
     s.done()
@@ -98,9 +98,12 @@ def spatula(s, x, y, up):
     s.use(P.glaze("#f6ecdd")).block(x - 7, x + 7, y - 1, y + 1, up - 24, up + 1, 0.03)
 
 
-def stand():
+def wall():
     tiles()
     foot()
+
+
+def hang():
     for k, (x0, x1, seed) in enumerate(SHELVES):
         shelf(f"shelf-{k}", x0, x1, seed)
     tools()

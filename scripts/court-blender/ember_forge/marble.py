@@ -101,7 +101,7 @@ def lie(x, y, layout, dressed):
         colour = doily(x, y, colour)
         colour, up = heat(x, y, layout["hazards"], colour, up)
     sun = sunlit(x, y)[..., None]
-    colour = colour * (1 + sun * (np.array((0.062, 0.050, 0.028), F)) - (1 - sun) * np.array((0.012, 0.014, 0.008), F))
+    colour = colour * (1 + sun * (np.array((0.050, 0.038, 0.018), F)) - (1 - sun) * np.array((0.012, 0.014, 0.008), F))
     for edge, side in ((0, -1), (1600, 1)):
         beside = (x - edge) * side
         colour = np.where((beside > 0)[..., None], boards(x, y), colour)

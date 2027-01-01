@@ -64,7 +64,7 @@ def frame():
     s.block(X0, X1, *PANES, LOW + 112, LOW + 118, 0.01)
     # The sill: a marble board on a white rail.
     s.block(X0 - 20, X1 + 20, FACE, SILL - 8, LOW - 14, LOW - 5, 0.012)
-    s.use(P.hue("#e6dfd7", second="#d9d0ca", rough=0.3, mottle=0.05, grain=9, bump=0.03, worn=0.4, vary=0)).block(X0 - 26, X1 + 26, -26, SILL, LOW - 6, LOW, 0.018)
+    s.use(P.counter_stone()).block(X0 - 26, X1 + 26, -26, SILL, LOW - 6, LOW, 0.018)
     s.done()
 
 

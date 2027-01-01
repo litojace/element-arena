@@ -5,7 +5,7 @@ import bpy
 import courtkit  # noqa: F401
 import model
 
-STRENGTH, COLOUR = 1.0, "#fff0e0"
+STRENGTH, COLOUR = 1.25, "#fff0e0"
 
 
 def shine():
@@ -13,3 +13,10 @@ def shine():
     light = bpy.context.scene.objects[-1]
     light.name = light.data.name = "room"
     light.data.use_shadow = False
+
+
+def let_sun_past(things):
+    """What hangs on the wall stands between the sun and the counter's far
+    edge, where people fight: the tiled wall itself shades it enough."""
+    for thing in things:
+        thing.visible_shadow = False
