@@ -279,13 +279,13 @@ export function drawLagoon(
     const an = seen.anim,
       p = an ? ease(q) : 0;
     if (isl.gone && !an) {
-      L.put(N.gone(R), x, y);
+      L.put(N.gone(R, i), x, y);
       continue;
     }
     // How much of the dry island shows (1 dry, 0 under water).
     const dry = !an ? (isl.sunk ? 0 : 1) : an.kind === "sinking" ? 1 - p : p;
     if (dry < 1) {
-      L.put(isl.gone ? N.gone(R) : N.sunk(R), x, y, { a: 1 - dry });
+      L.put(isl.gone ? N.gone(R, i) : N.sunk(R, i), x, y, { a: 1 - dry });
       if (!isl.gone && dry === 0 && !low)
         for (let b = 0; b < 2; b++) {
           // Bubbles rise from the "comes back" ring.
@@ -332,21 +332,26 @@ export function drawLagoon(
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
         a: Math.min(1, water.it * 1.4) * water.left * dry,
       });
-    L.put(N.body(R), x, y, { s: sb, a: dry });
+    L.put(N.body(R, i), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.
     for (let c = 0; c < Math.min(2, isl.cracks); c++)
       L.put(N.crack(R, i, c), x, y, { s: sb, a: dry });
     if (isl.cracks >= 2)
-      L.put(N.soggy(R), x, y, {
+      L.put(N.soggy(R, i), x, y, {
         s: sb,
         a: dry * (0.75 + 0.25 * Math.sin(t * 3 * m + i)),
       });
     const f = 0.5 + 0.5 * Math.sin(t * 1.3 * m + i * 1.7),
       fs = 1 + m * 0.01 * Math.sin(t * 1.4 + i);
-    L.put(N.foamA(R), x, y, { s: fs * sb, a: (0.45 + 0.55 * f) * dry * sea });
+    // The same lace lies another way round each hill.
+    L.put(N.foamA(R), x, y, {
+      s: fs * sb,
+      rot: i * 1.9,
+      a: (0.45 + 0.55 * f) * dry * sea,
+    });
     L.put(N.foamB(R), x, y, {
       s: fs * sb,
-      rot: 0.4,
+      rot: 0.4 + i * 1.9,
       a: (0.45 + 0.55 * (1 - f)) * dry * sea,
     });
     if (!low) {

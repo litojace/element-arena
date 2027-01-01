@@ -5,6 +5,7 @@ import type { LotlLayout, LotlPlacement, LotlPose } from "../../boss-tidelotl";
 import { MURK } from "../../boss-tidelotl";
 import { moved, mul, scaled, turned as spun, type Affine } from "../kit/affine";
 import { clamp, lerp } from "../kit/color";
+import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { add, vec, type Pt, type Vec } from "../kit/view";
 import type { LotlOwnBody } from "../tidelotl/skeleton";
 import { HOLDS, jointsOf } from "./arms";
@@ -14,6 +15,7 @@ import { DOME, domeWide } from "./dome";
 import { FACING_US, MOUTH_HALF, mouthAt, type Eyes, type Mouth } from "./face";
 import { laid } from "./lay";
 import { muzzlesOf, type Bit, type KingAct } from "./motion";
+import { MOAT } from "./moat";
 import { orderOf, reachesAway, type Layer } from "./order";
 import { FLUTTER, MAST_TALL } from "./props";
 import { GOLD_DUST } from "./palette";
@@ -35,9 +37,11 @@ import {
   TOWER_TALL,
   UNIT,
   UPPER,
+  footOf,
   limbViewOf,
   onSide,
   signOf,
+  standsLower,
   turnedOut,
   viewOf,
   type LegName,
@@ -48,7 +52,7 @@ import { CASTLE_TEMPER } from "./temper";
 /** Where it stands below the middle of the boss's spot, in the battle's pixels. */
 export const FLOOR = 14;
 /** How far its near feet reach below that. */
-const FEET = 26;
+const FEET = 52;
 /** How high a calm pose floats today: here it stands on the floor. */
 const AT_REST = 20,
   /** What it bobs by without leaving the floor. */
@@ -131,7 +135,7 @@ const SAND = /^(castle|tower|crumb)_?/;
 const SLUMPS = 34;
 /** Foam that rides round with the moat, and the ring it rides on (px). */
 const FOAM = 6,
-  EDDY = { rx: 88, ry: 23 };
+  EDDY = { rx: MOAT.rx * 0.78, ry: MOAT.ry * 0.78 };
 
 /** Where its limbs' joints are in a pose, for the checks of its anatomy. */
 export function bonesOf(P: LotlPose, phase: number) {
@@ -304,14 +308,15 @@ function layOut(
     leg = (name: LegName, side: Side) => {
       const v = side === "R" ? f : (8 - f) % 8;
       if (LEGS[name].hidden.includes(v)) return;
-      const { lift, swing } = act.step(name, side);
+      const { lift, swing } = act.step(name, side),
+        lower = standsLower(FACED[v], onSide(footOf(name), "R"));
       put(
         `${name}${side}`,
         `${name}_${v}`,
         mul(
           mul(on(onSide(LEGS[name].hip, side), rise + lift), spun(swing)),
           // Its foot stays where it stands.
-          scaled(-signOf(side), 1 + rise / LEGS[name].hip.y),
+          scaled(-signOf(side), 1 + rise / (LEGS[name].hip.y + lower)),
         ),
       );
     },
@@ -437,7 +442,8 @@ function layOut(
               moved(c * EDDY.rx, FLOOR + s * EDDY.ry),
               spun(Math.atan2(-c * EDDY.ry, s * EDDY.rx)),
             ),
-            scaled(Math.max(0.45, Math.abs(s)), 1),
+            // Shorter where it runs away from us, as the floor is seen.
+            scaled(Math.hypot(s, c * WORLD_ART.groundY), 1),
           ),
           act.whirl * P.alpha,
         ),
@@ -466,7 +472,10 @@ function layOut(
       SIDES.filter((side) => CASTLES[ruin].towers?.[side] === "whole"),
       TOWER_TALL,
     ).map((p) => spot(at(p))),
-    water: wet && P.h > -60 ? { cx: 0, cy: FLOOR, rx: 100, ry: 27 } : undefined,
+    water:
+      wet && P.h > -60
+        ? { cx: 0, cy: FLOOR, rx: MOAT.rx * 0.8, ry: MOAT.ry * 0.8 }
+        : undefined,
   };
 }
 export const CASTLE_BUILD: LotlOwnBody = {

@@ -22,6 +22,8 @@ const { island, mosaic, reefY } = NOBODY_LEAVES;
 const SEABED = "seabed";
 const duneFoot = (R: number) => `duneFoot${R}`;
 
+/** Which of the lagoon's hills the fifth island is: the low, broad one. */
+const FIFTH = 2;
 /** What chapter 2 adds to the lagoon's atlas, its islands of radius R. */
 export const seabedPieces = (R: number): MapPiece[] => [
   {
@@ -41,7 +43,7 @@ export const seabedPieces = (R: number): MapPiece[] => [
     draw: (c: Ctx) => drawDuneFoot(c, r),
     res: 0.5,
   })),
-  ...islandPieces(island.radius),
+  ...islandPieces(island.radius, [FIFTH]),
 ];
 
 /** An island standing as a dune: its foot on the sand, `a` of the way dry. */
@@ -139,7 +141,7 @@ export function drawFifthIsland(
     level = seaLevel(state.raid!.story!.rescue, state.time);
   L.put(duneFoot(R), x, y, { s, a: p * (1 - level) });
   L.put(lagoonName.base(R), x, y, { s, a: p * level });
-  L.put(lagoonName.body(R), x, y, { s, a: Math.min(1, p * 2) });
+  L.put(lagoonName.body(R, FIFTH), x, y, { s, a: Math.min(1, p * 2) });
   const lap = reduced ? 0 : Math.sin(state.time * 1.4) * 0.01;
   L.put(lagoonName.foamA(R), x, y, { s: s * (1 + lap), a: level });
   L.put(lagoonName.foamB(R), x, y, {
