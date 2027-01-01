@@ -1,6 +1,6 @@
 /** How a comic's panel makes and moves its elements (comic-panel.ts). */
 import type { PaintedPose } from "./comic-actors";
-import { alphaAt, shadeLeft, stillAlpha } from "./comic-timing";
+import { fadeInStills, shadeLeft, stillAlpha } from "./comic-timing";
 import type { ComicActor, PanelSpot } from "./comic-types";
 import { spotWidthCss } from "./spot-width";
 
@@ -79,24 +79,21 @@ export function restShade(shade: HTMLElement, a: ComicActor) {
   shade.style.removeProperty("transform");
   // (None once it is down in the ground.)
   leaveShade(shade, a.floats ?? 0, a.into ? 0 : stillAlpha(a));
-  if (!a.leaves?.inStills) return;
-  const { dark } = shadeLeft(a.floats ?? 0, alphaAt(a, a.leaves.at));
-  fadeStill(shade, a.leaves, dark);
+  const fade = fadeInStills(a);
+  if (fade) fadeStill(shade, fade, shadeLeft(a.floats ?? 0, fade.there).dark);
 }
 
 /**
- * `node`, a figure's still or its shadow, is `there` this much until the
- * figure leaves, and then fades to what its still has in the end
- * (story-scenery.css): while its panel plays in stills, on Low graphics.
+ * `node`, a figure's still or its shadow, is `there` this much until `at`,
+ * and then fades to what its still has in the end (story-scenery.css): while
+ * its panel plays in stills, on Low graphics (comic-timing.ts fadeInStills).
  */
 export function fadeStill(
   node: HTMLElement,
-  leaves: NonNullable<ComicActor["leaves"]>,
+  { at, ms }: { at: number; ms: number },
   there: number,
 ) {
-  const { at, ms } =
-    typeof leaves.inStills === "object" ? leaves.inStills : leaves;
-  node.classList.add("is-leaving");
+  node.classList.add("is-fading");
   node.style.setProperty("--there", there.toFixed(3));
   node.style.setProperty("--go", `${at}ms`);
   node.style.setProperty("--over", `${ms}ms`);

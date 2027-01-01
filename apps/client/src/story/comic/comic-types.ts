@@ -440,20 +440,20 @@ export interface ComicActor {
   turned?: number;
   /**
    * It fades in, or away, at `at` for `ms`. A still has it if it stays: the
-   * page fades out with its stills, where one who had gone would be back.
+   * page fades out with its stills, where one who had gone would be back. It
+   * comes when it should in every setting, as one who rises or falls in does
+   * (comic-timing.ts fadeInStills).
    */
   comes?: { at: number; ms: number };
   leaves?: {
     at: number;
     ms: number;
-    /** Of a layer: its going is the story, so it plays with Reduce motion
-     *  too (PictureTiming.always). */
-    always?: true;
     /**
-     * A line speaks of it while it is there, so on Low graphics, where the
-     * cast are stills, its still is there too until it leaves. For one that
-     * stands at its spot till then; one that runs off first says when its
-     * still goes, before it would be seen standing where it no longer is.
+     * A line speaks of it while it is there, or another `comes` in its
+     * place, so on Low graphics, where the cast are stills, its still is
+     * there too until it leaves. For one that stands at its spot till then;
+     * one that runs off first says when its still goes, before it would be
+     * seen standing where it no longer is.
      */
     inStills?: true | { at: number; ms: number };
   };

@@ -446,6 +446,40 @@ export const stillAlpha = (a: ComicActor): number =>
     Infinity,
   );
 
+/** How long a still takes to show, there as its figure lands from a fall, ms. */
+const LANDS_IN_STILLS_MS = 200;
+/** When somebody who wasn't there at first is, if it can't climb or drop in:
+ *  it fades in where it will stand. */
+function showsInPlace({
+  comes,
+  rise,
+  fall,
+}: ComicActor): { at: number; ms: number } | undefined {
+  if (comes) return comes;
+  if (rise) return { at: rise.at, ms: rise.ms / 2 };
+  if (!fall) return undefined;
+  const ms = Math.min(LANDS_IN_STILLS_MS, fall.ms);
+  return { at: fall.at + fall.ms - ms, ms };
+}
+
+/**
+ * The one fade a figure's still has while its panel plays in stills (Low
+ * graphics), from `there` of it at `at` to how it ends: it comes when its
+ * figure would, or goes. (Somebody of a layer fades with its picture.)
+ */
+export function fadeInStills(
+  a: ComicActor,
+): { at: number; ms: number; there: number } | undefined {
+  if (a.layer) return undefined;
+  if (a.leaves?.inStills) {
+    const { at, ms } =
+      a.leaves.inStills === true ? a.leaves : a.leaves.inStills;
+    return { at, ms, there: alphaAt(a, a.leaves.at) };
+  }
+  const shows = showsInPlace(a);
+  return shows && { ...shows, there: 0 };
+}
+
 /** How long someone takes to walk at its own pace, or to stop: a step. */
 const STEP_MS = 260;
 /**
@@ -596,8 +630,9 @@ export function actorFrame(
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   frame.aside = (a.leans?.about ?? 0) * (sine(a.lean ?? 0) - sine(frame.lean));
   if (still) {
-    const enters = a.rise?.at ?? (a.fall ? a.fall.at + a.fall.ms : 0);
-    if (enters && ms < enters) frame.alpha = 0;
+    const shows = a.comes ? undefined : showsInPlace(a);
+    if (shows)
+      frame.alpha *= Math.min(1, Math.max(0, (ms - shows.at) / shows.ms));
     return frame;
   }
   if (a.walkIn) {

@@ -231,12 +231,12 @@ test("on Low graphics a figure a line speaks of is there until it leaves", async
   );
   const seen = (what: string) =>
     page
-      .locator(`.sc-panel.is-playing ${what}.is-leaving`)
+      .locator(`.sc-panel.is-playing ${what}.is-fading`)
       .evaluate((e) => Number(getComputedStyle(e).opacity));
   await expect(page.locator(".sc-panel.is-playing")).toHaveCount(1);
   // Held at a moment of the panel, whatever the machine's pace.
   const holdAt = (ms: number) =>
-    page.locator(".sc-panel.is-playing .is-leaving").evaluateAll((all, ms) => {
+    page.locator(".sc-panel.is-playing .is-fading").evaluateAll((all, ms) => {
       for (const a of all.flatMap((e) => e.getAnimations())) {
         a.pause();
         a.currentTime = ms;
