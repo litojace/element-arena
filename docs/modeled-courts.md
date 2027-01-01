@@ -1,10 +1,10 @@
 # Courts modeled in Blender
 
 A duel court can be a scene modeled and lit in Blender, painted over in the
-game's look, and drawn by the game from pictures. Sandstorm Canyon is the
-first (31 Dec 2026). What a match plays on doesn't change: the layout, the
-cover's solid footprints, the camera and every rule come from
-`packages/shared`, and the model is built from those numbers.
+game's look, and drawn by the game from pictures. Sandstorm Canyon was the
+first (31 Dec 2026), Crystal Hollow the second. What a match plays on doesn't
+change: the layout, the cover's solid footprints, the camera and every rule
+come from `packages/shared`, and the model is built from those numbers.
 
 ## Making one
 
@@ -176,6 +176,7 @@ names; look at them at 3x before and after.
 | `game_view.py`      | the game's camera and sun: `place(x, y, up)` takes the game's px   |
 | `sand.py`           | ground as one sheet; wind ripples, cracked clay                    |
 | `rock.py`           | banded stone: blocks, cliffs, arches                               |
+| `built.py`          | building in the game's px: boxes, rounds, rods, outlines           |
 | `light.py`          | how strong sun, sky and the painter's light are                    |
 | `render.py`         | one part of one court                                              |
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
@@ -401,6 +402,12 @@ watching):
   `Cut.facets` keeps a side straight between its breaks; `Cut.slope` and
   `Cut.split` give the tops a lean, cracks and drifted sand.
 - **A hazard's ground shows where it is** and never looks like its warning.
+- **What is built straight is straight** (owner, 31 Dec, on a room whose
+  edges the brush had bent: "lỗi render hả"). The brush moves every line a
+  little, which suits rock, sand and plants. A court of walls, rails, slabs
+  and signs says `WANDER = 0` in its `air.py` (left out, it is 1), and keeps
+  the noise on its own joints small. Follow a long edge at 3x: a bend that
+  nothing explains reads as a fault.
 - **Clouds are the story's soft fog** (owner, 31 Dec: "nhớ dùng cách vẽ mây
   này cho toàn bộ truyện và chính game"): a few great puffs on one level foot,
   their edges thin and melting, never a pile of balls. By day #b7b7d4 in the
@@ -409,5 +416,8 @@ watching):
   says how) and `fog_brush.py` paints them. It goes for every new court, raid
   arena and Spire zone that shows clouds; Sandstorm Canyon and Crystal Hollow
   were approved before it and stay as they are.
+- **A wall with an arch is one face**, its outline drawn round the opening
+  (`Built.solid`). Cut in slices, every joint wears like an edge and shows as
+  stripes.
 - Shared stone, sand and light go in the kit; one court's things stay in its
   folder.

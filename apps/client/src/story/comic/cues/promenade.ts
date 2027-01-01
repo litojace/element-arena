@@ -88,24 +88,6 @@ export const PROMENADE_CUES = {
     recording: "story-flap",
     recipe: recipe(-1, beat(0, 0.3, 0.24), beat(0.36, 0.26, 0.16)),
   },
-  // The lily pond's frog.
-  frog: {
-    recording: "story-frog",
-    recipe: recipe(
-      -2,
-      ...[0, 0.85].map((at): ToneLayer => ({
-        tone: "sawtooth",
-        at,
-        from: 210,
-        to: 190,
-        length: 0.5,
-        attack: 0.05,
-        level: 0.14,
-        wobble: { rate: 22, depth: 0.12 },
-        filter: { type: "bandpass", from: 1000, to: 1000, q: 2 },
-      })),
-    ),
-  },
   // Somebody content, under the willow.
   sigh: {
     recording: "story-sigh",

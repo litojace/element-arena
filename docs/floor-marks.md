@@ -38,6 +38,7 @@ rule: a mark is there to say what struck, then to be gone.
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `mark.ts`                              | What a mark is (`Mark`), and what a look gets to paint it                                                         |
 | `floor-marks.ts`                       | Which marks are there now: their clock, count and fading                                                          |
+| `track.ts`, `paving.ts`                | One track of what moves over the floor (`fx.track`), slab by slab; each pixel painted once                        |
 | `shapes.ts`, `cracks.ts`, `patches.ts` | Outlines, cracks, scattered patches                                                                               |
 | `looks/`                               | One file for each thing that strikes: stone, lightning, settled (frost, flour), plant, water, fire, light, shadow |
 
@@ -118,7 +119,7 @@ by.
 |           | Magma Leap                             | pit 0.9, gold edge 0.4, splats 10 px past the blast                                    | Add: a scorch, 2.6 s; edge first, splats inside                                         |
 |           | Heat Cracks                            | tint and glow cut in one frame                                                         | Mend: they fade with the edge                                                           |
 |           | Crest Flare                            | nothing                                                                                | Add: a light singe over the cone, 2 s                                                   |
-|           | Sunfire Pillar (ult)                   | burns along its way, hot 0.9 s after it left; lava 1.2                                 | Mend: matt scorches along its way; a burnt dent where it last stood, 3.2 s              |
+|           | Sunfire Pillar (ult)                   | burns along its way, hot 0.9 s after it left; lava 1.2                                 | Mend: one track of broken burnt slabs, as wide as its lava, 3.4 s                       |
 | Pyranda   | Ember Lob                              | nothing                                                                                | Fine: too small                                                                         |
 |           | Chestnut Mortar                        | gold edge 0.38, no scorch                                                              | Add: a scorch, 2.6 s; edge first                                                        |
 |           | Hot Coals                              | glow cut in one frame; coals 0.48                                                      | Mend: the glow fades; a scorch under them, 2.6 s                                        |

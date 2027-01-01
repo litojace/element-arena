@@ -37,7 +37,8 @@ function stoodPieces(draw: (scene: any) => void) {
       }),
     stand = fx.stand.bind(fx),
     over = fx.solid,
-    picture = fx.picture.bind(fx);
+    picture = fx.picture.bind(fx),
+    strip = fx.strip.bind(fx);
   vi.spyOn(fx, "stand").mockImplementation((y) => {
     begins(fx.standDepth(y));
     return stand(y);
@@ -46,13 +47,20 @@ function stoodPieces(draw: (scene: any) => void) {
     begins(Infinity);
     return over;
   });
-  // A picture lies at a depth of its own; what comes next is not on it.
-  vi.spyOn(fx, "picture").mockImplementation((place) => {
+  // A picture or a strip lies at a depth of its own; what comes next is not on
+  // it.
+  const onItsOwn = (at: number, place: () => void) => {
     const layer = pieces.at(-1)?.depth ?? 0;
-    begins(place.depth);
-    picture(place);
+    begins(at);
+    place();
     begins(layer);
-  });
+  };
+  vi.spyOn(fx, "picture").mockImplementation((place) =>
+    onItsOwn(place.depth, () => picture(place)),
+  );
+  vi.spyOn(fx, "strip").mockImplementation((place) =>
+    onItsOwn(place.depth, () => strip(place)),
+  );
   draw(scene);
   return pieces.map(({ depth, from }, i) => {
     const next = pieces[i + 1]?.from,
@@ -226,27 +234,10 @@ describe("nothing tall hides whoever stands behind it", () => {
     }
   });
 
-  it("Cindrake's pillar stands in the middle of its lava", () => {
-    for (const progress of [0.3, 0.5, 0.7]) {
-      const zone = zoneOf("cindrake", 400),
-        { scene, pictures } = fakeScene();
-      SUNFIRE_PILLAR.zone({ scene } as any, zone, progress, 1500);
-      const feet = pictures.filter((p) => p.frame.startsWith("footing"));
-      expect(feet).toHaveLength(1);
-      const [foot] = feet,
-        xs = foot.corners.map((p) => p.x);
-      expect(foot.x).toBe(X);
-      // Its base is round, about a quarter of the radius from back to front.
-      const lowest = Math.max(...foot.corners.map((p) => p.y));
-      expect(Math.abs(lowest - zone.radius * 0.25 - 400)).toBeLessThan(8);
-      expect(Math.min(...xs)).toBeGreaterThan(X - zone.radius);
-      expect(Math.max(...xs)).toBeLessThan(X + zone.radius);
-    }
-  });
-
   it("Cindrake's pillar changes places with a fighter it does not touch", () => {
     const zone = zoneOf("cindrake", 400),
       inFront: number[][] = [];
+    let tall = 0;
     for (let dx = -120; dx <= 120; dx += 12)
       for (let dy = -130; dy <= 90; dy += 10) {
         const at = { x: X + dx, y: zone.y + dy },
@@ -256,14 +247,17 @@ describe("nothing tall hides whoever stands behind it", () => {
         for (const piece of stoodPieces((scene) => {
           fxFor(scene).setFighters(new Map([["foe", at]]));
           SUNFIRE_PILLAR.zone({ scene } as any, zone, 0.25, 1500);
-        }))
+        })) {
+          if (!piece.outlines.some((o) => high(o) > 300)) continue;
+          tall++;
           if (
             piece.depth > fighterDepth(at.y) &&
-            piece.outlines.some((o) => high(o) > 300) &&
             body.some((p) => covers(piece, ...p))
           )
             inFront.push([dx, dy]);
+        }
       }
+    expect(tall).toBeGreaterThan(0);
     expect(inFront).toEqual([]);
   });
 

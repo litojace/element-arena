@@ -2,7 +2,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AudioManager } from "../../apps/client/src/audio";
 import { MUSIC_TRACKS, MusicLibrary } from "../../apps/client/src/music-files";
 import { SONGS } from "../../apps/client/src/music/song-turns";
-import { SONG_RISE_TAU } from "../../apps/client/src/music/song-cue";
 import type {
   ClipCall,
   ClipVoice,
@@ -24,10 +23,7 @@ import {
   SOUND_WAIT_MS,
   withRecordings,
 } from "../../apps/client/src/story/comic/comic-cues";
-import {
-  comicBeds,
-  strayRecordings,
-} from "../../apps/client/src/story/comic/comic-recordings";
+import { comicBeds } from "../../apps/client/src/story/comic/comic-recordings";
 import {
   comicCall,
   type ComicAudio,
@@ -377,76 +373,6 @@ it("doesn't fight WebKit in a loop when a resumed context keeps falling back to 
   expect(ctx.resume.mock.calls.length).toBeGreaterThan(before);
 });
 
-/** A story comic's song over the held scene song (owner, 21 Dec). */
-it("plays a song a comic cues from its moment, through the music bus, while the scene's song is held", async () => {
-  allowed = true;
-  const audio = recorded();
-  audio.start();
-  audio.prepare(["pvp"]);
-  await flush();
-  const ctx = contexts[0];
-  const [musicBus, sceneBus] = ctx.gains;
-  audio.holdMusic(true);
-  // The scene's song fades; the music bus (the slider) stays where it is.
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, 0.3);
-  expect(musicBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(
-    0.5 * 0.5,
-    0,
-    0.08,
-  );
-  ctx.currentTime = 2;
-  expect(audio.cueSong("pvp", 9, 0.63)).toBe(true);
-  const source = ctx.sources.at(-1)! as (typeof ctx.sources)[number] & {
-    loop: boolean;
-  };
-  const level = ctx.gains.at(-1)!;
-  expect(source.buffer?.theme).toContain("pvp");
-  expect(source.loop).toBe(true);
-  expect(source.start).toHaveBeenCalledWith(2, 9);
-  // From silence, on a curve: no cut at the KRUMP.
-  expect(level.gain.setValueAtTime).toHaveBeenCalledWith(0, 2);
-  expect(level.gain.setTargetAtTime).toHaveBeenCalledWith(
-    MUSIC_TRACKS.pvp.gain * 0.63,
-    2,
-    SONG_RISE_TAU,
-  );
-  expect(level.connect).toHaveBeenCalledWith(musicBus);
-  // Out over a second as the scene's song comes back.
-  ctx.currentTime = 6;
-  audio.endSong();
-  audio.holdMusic(false);
-  expect(level.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 7);
-  expect(source.stop).toHaveBeenCalledWith(7.05);
-  expect(sceneBus.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 6, 0.3);
-  // Once only.
-  audio.endSong();
-  expect(source.stop).toHaveBeenCalledTimes(1);
-});
-it("cues only a song already decoded: nothing is fetched or decoded when it is due", async () => {
-  allowed = true;
-  const fetched: string[] = [];
-  const audio = new AudioManager();
-  audio.tracks = new MusicLibrary(async (url) => {
-    fetched.push(url);
-    return new TextEncoder().encode(url).buffer as ArrayBuffer;
-  });
-  audio.start();
-  await flush();
-  // The raid's song isn't decoded (launch warms the Lobby's, a duel's and
-  // the endings): no song, and none fetched for it.
-  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
-  await flush();
-  expect(fetched.filter((u) => u.includes("raid"))).toEqual([]);
-  expect(played(contexts[0])).not.toContain("raid");
-  // Decoded ahead, it plays; with the music off, it doesn't.
-  audio.prepare(["raid"]);
-  await flush();
-  audio.set("music", 0);
-  expect(audio.cueSong("raid", 9, 0.63)).toBe(false);
-  audio.set("music", 0.5);
-  expect(audio.cueSong("raid", 9, 0.63)).toBe(true);
-});
-
 it("launch's warm-up never drops the song a match has asked for", async () => {
   allowed = true;
   const audio = recorded();
@@ -559,14 +485,8 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
   await flush();
   const comic = COMICS[0]!;
   // (Its cues', and what its places have behind them.)
-  const own = [
-    ...new Set([
-      ...comicRecordings(comic),
-      ...strayRecordings(comic),
-      ...comicBeds(comic),
-    ]),
-  ];
-  expect(own).toContain("story-bed-meadow");
+  const own = [...new Set([...comicRecordings(comic), ...comicBeds(comic)])];
+  expect(own).toContain("story-bed-leaves");
   expect(audio.soundsPrepared(own)).toBe(false);
   await withRecordings(comic, audio, async () => {});
   expect(audio.soundsPrepared(own)).toBe(true);
@@ -574,10 +494,10 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
   expect(fetched).toHaveLength(own.length);
   // A comic that closed lets its long ones go, and asks again next time.
   audio.releaseSounds(comicBeds(comic));
-  expect(audio.sounds.decoded()).not.toContain("story-bed-meadow");
-  expect(audio.sounds.decoded()).toContain("story-turn");
+  expect(audio.sounds.decoded()).not.toContain("story-bed-leaves");
+  expect(audio.sounds.decoded()).toContain("story-hum");
   await withRecordings(comic, audio, async () => {});
-  expect(audio.sounds.decoded()).toContain("story-bed-meadow");
+  expect(audio.sounds.decoded()).toContain("story-bed-leaves");
 });
 it.each(COMICS.map((comic) => [comic.id, comic] as const))(
   "%s asks for every recording its panels play",

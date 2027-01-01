@@ -20,10 +20,7 @@ export const CHAPTER_7_BEAT: Comic = {
           backdrop: "ring-lower",
           width: 1,
           ms: 5600,
-          cues: [
-            { at: 200, cue: "lever" },
-            { at: 900, cue: "grumble", volume: 0.3 },
-          ],
+          cues: [{ at: 200, cue: "lever" }],
           camera: {
             from: { x: 0, y: -2.5, zoom: 1.1 },
             to: { x: 0, y: 0, zoom: 1.03 },
@@ -89,10 +86,6 @@ export const CHAPTER_7_BEAT: Comic = {
           backdrop: "ring-lower-close",
           width: 1,
           ms: 4800,
-          cues: [
-            { at: 300, cue: "thunder", volume: 0.3 },
-            { at: 700, cue: "grumble", volume: 0.3 },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.06 },
@@ -152,12 +145,8 @@ export const CHAPTER_7_BEAT: Comic = {
           backdrop: "ring-climb",
           width: 1,
           ms: 6200,
-          cues: [
-            { at: 100, cue: "lever", volume: 0.7 },
-            ...CLIMB_LIGHTS.map((at) => ({ at, cue: "breaker" as const })),
-            { at: 2000, cue: "thunder", volume: 0.6 },
-            { at: 2300, cue: "muffled", volume: 0.6 },
-          ],
+          // The first lamps; the other three come on without a sound.
+          cues: [{ at: CLIMB_LIGHTS[0], cue: "breaker" }],
           shake: { at: 2100, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
