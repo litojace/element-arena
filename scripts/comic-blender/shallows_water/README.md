@@ -17,6 +17,7 @@ tide over the town (`shallows-tide`). How the game plays them:
 | `thrown.py`          | water in the air: thrown once, then only falling                   |
 | `splash.py`          | the sheets and drops thrown up where the lip lands                 |
 | `ground.py`          | the water on the ground: the sheet, the wet sand, the line of foam |
+| `footing.py`         | the thin water a swell stands in, and the puddle a splash leaves   |
 | `water.py`           | the material                                                       |
 | `drawings.py`        | **when each drawing is shown**, and which ones Low gets            |
 | `render_drawings.py` | lights each drawing with the coast's sun (Cycles, on the CPU)      |
