@@ -3,6 +3,7 @@ import type {
   Comic,
   ComicActor,
 } from "../../apps/client/src/story/comic/comic-types";
+import { CHAPTER_5_NIGHT } from "../../apps/client/src/story/comic/chapters/chapter-5-night";
 import { CHAPTER_7_ROOF } from "../../apps/client/src/story/comic/chapters/chapter-7-roof";
 import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
 import { previously } from "../../apps/client/src/story/comic/previously";
@@ -287,6 +288,24 @@ test("on Low graphics nobody is there before they come", async ({
   for (const there of await seen(".sc-actor"))
     expect(there).toBeCloseTo(ECHO_ALPHA, 2);
   for (const dark of await seen(".sc-shade")) expect(dark).toBeGreaterThan(0.5);
+  await context.close();
+});
+
+// You walk into the square from outside the picture, 3.1 s in all, and on Low
+// graphics you stood by the fountain before you came home.
+test("on Low graphics nobody is at their spot before they walk in", async ({
+  browser,
+}) => {
+  const pages = CHAPTER_5_NIGHT.pages.filter((p) => p.id === "home");
+  const { context, holdAt, seen } = await openStills(browser, {
+    ...CHAPTER_5_NIGHT,
+    pages,
+  });
+  const you = '.sc-actor[data-who="you"]';
+  await holdAt(2700);
+  expect(await seen(you)).toEqual([0]);
+  await holdAt(3200);
+  expect(await seen(you)).toEqual([1]);
   await context.close();
 });
 

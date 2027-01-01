@@ -252,8 +252,12 @@ given away. With Reduce motion it is the same fade. Nothing needs setting for
 it, except where one figure takes the place of another (its next face, its
 older self): the one that goes takes `leaves.inStills`, or there is nobody
 there till the other comes (`story-comic-calm.test.ts`, "leaves no gap"). Who
-comes in from outside the picture (`walkIn`, `begins`) is still at its spot
-from the start on Low graphics.
+comes in from outside the picture (`walkIn`, `begins`) is there as its live
+figure gets to its spot; who can be seen where it starts is there all along.
+Where that moment is wrong for a still, the page gives its own, `stillComes`:
+with a line it says on its way in (Voltkit's first), or once the wave is under
+it. Add `lowOnly` if what brings it moves on Low graphics but is at rest with
+Reduce motion (a boat, the camera).
 
 **Every comic in the list is read by a test**, in six languages at 667×375,
 in Vietnamese and Spanish at 844×390, and on an island phone and a desktop

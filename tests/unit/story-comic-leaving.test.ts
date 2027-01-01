@@ -44,6 +44,38 @@ describe("the fade of a still (comic-timing.ts fadeInStills)", () => {
       there: 0,
     });
   });
+  it("is there as its figure gets to its spot from outside the picture", () => {
+    const late = { at: 1700, ms: 300, there: 0 };
+    const legs = [{ at: 500, ms: 1500, to: { x: 0, up: 0 } }];
+    for (const comesIn of [
+      { walkIn: { from: 52, at: 500, ms: 1500 } },
+      { begins: { x: -49 }, legs },
+      { begins: { up: 92 }, legs },
+      { begins: { up: -35 }, legs, noShadow: "behind a thing" },
+    ] as const)
+      expect(fadeInStills(one(comesIn as Partial<ComicActor>))).toEqual(late);
+  });
+  it("is there all along if its figure is seen from the start", () => {
+    const legs = [{ at: 500, ms: 1500, to: { x: 0, up: 0 } }];
+    for (const goesAbout of [
+      { walkIn: { from: 40, ms: 900 } },
+      { begins: { x: -40, up: 30 }, legs },
+      { begins: { up: -20 }, legs, noShadow: "behind a thing" },
+      // (It walks off and comes back.)
+      { legs: [{ at: 500, ms: 900, to: { x: 60 } }, ...legs] },
+    ])
+      expect(
+        fadeInStills(one(goesAbout as Partial<ComicActor>)),
+      ).toBeUndefined();
+  });
+  it("is there at a time of its own, if its page gives one", () => {
+    const stillComes = { at: 4200, ms: 500 };
+    for (const a of [{}, { comes: { at: 2000, ms: 500 } }])
+      expect(fadeInStills(one({ ...a, stillComes }))).toEqual({
+        ...stillComes,
+        there: 0,
+      });
+  });
   it("goes when its figure does, if a line speaks of it", () => {
     const leaves = { at: 900, ms: 400, inStills: true } as const;
     expect(fadeInStills(one({ echo: true, leaves }))).toEqual({
@@ -74,6 +106,19 @@ describe("the fade of a still (comic-timing.ts fadeInStills)", () => {
     );
     expect(both).toEqual([]);
   });
+  it("nor comes in any other way if its still is to go", () => {
+    const both = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap(({ actors }) =>
+          actors
+            .filter((a) => a.leaves?.inStills)
+            .filter((a) => fadeInStills({ ...a, leaves: undefined }))
+            .map((a) => `${c.id}/${p.id}: ${a.who}`),
+        ),
+      ),
+    );
+    expect(both).toEqual([]);
+  });
 
   it("with Reduce motion a live figure shows by the same fade, and never blinks", () => {
     const still = (a: ComicActor, ms: number) =>
@@ -82,6 +127,8 @@ describe("the fade of a still (comic-timing.ts fadeInStills)", () => {
       { rise: { at: 2200, ms: 300 } },
       { fall: { at: 1150, ms: 450 } },
       { comes: { at: 2300, ms: 500 } },
+      { walkIn: { from: 52, ms: 1500 } },
+      { stillComes: { at: 200, ms: 300 } },
     ]) {
       const a = one(moves),
         { at, ms } = fadeInStills(a)!;
@@ -89,6 +136,11 @@ describe("the fade of a still (comic-timing.ts fadeInStills)", () => {
       expect(still(a, at + ms / 2)).toBeCloseTo(0.5);
       expect(still(a, at + ms)).toBe(1);
     }
+  });
+  it("but stands there from the start if what brings it does", () => {
+    const stillComes = { at: 2700, ms: 500, lowOnly: true } as const;
+    const a = one({ begins: { x: -60 }, stillComes });
+    expect(actorFrame(a, 0, -16, () => true, true).alpha).toBe(1);
   });
 });
 

@@ -412,7 +412,8 @@ export interface ComicActor {
   /**
    * It goes about the panel: off its spot to begin with, if `begins` says
    * so, then each leg in turn (it leaps in; it walks off and comes back).
-   * With Reduce motion it stands at its spot throughout.
+   * With Reduce motion, and as a still, it stands at its spot throughout, or
+   * from when it gets there if it begins where nobody sees it.
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
@@ -445,6 +446,14 @@ export interface ComicActor {
    * (comic-timing.ts fadeInStills).
    */
   comes?: { at: number; ms: number };
+  /**
+   * When it shows where nobody walks (Low graphics, Reduce motion), if not as
+   * its figure `comes`, or gets to its spot from outside the picture: with its
+   * first line, or once what carries it is there. `lowOnly`: what brings it
+   * moves on Low (a boat, the camera) and is at rest with Reduce motion, where
+   * it stands there from the start too.
+   */
+  stillComes?: { at: number; ms: number; lowOnly?: true };
   leaves?: {
     at: number;
     ms: number;

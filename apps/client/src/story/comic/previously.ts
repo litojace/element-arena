@@ -67,6 +67,7 @@ function ended(actor: ComicActor): ComicActor {
     walkIn,
     rise,
     fall,
+    stillComes,
     tag,
     crest,
     bears,

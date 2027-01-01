@@ -16,14 +16,16 @@ const FADES_WITH_IT = 300;
 
 /** When it is first there: from the start, or as it fades in. */
 const shows = (a: ComicActor) => {
-  const fade = a.comes ?? fadeInStills(a);
+  const fade = fadeInStills(a) ?? a.comes;
   return fade && !a.leaves ? fade.at : 0;
 };
 const comesBy = (a: ComicActor, ms: number) => shows(a) <= ms + FADES_WITH_IT;
 
-/** Each bubble whose speaker is in the panel, but not there as it speaks. */
+/** Each bubble whose speaker is in the panel, but not there as it speaks
+ *  (unless it calls from outside, on its way). */
 const spokenByNobody = (panel: ComicPanel) =>
-  (panel.bubbles ?? []).filter(({ who, at = 0 }) => {
+  (panel.bubbles ?? []).filter(({ who, at = 0, offstage }) => {
+    if (offstage) return false;
     const speakers = panel.actors.filter((a) => a.who === who);
     return speakers.length > 0 && !speakers.some((a) => comesBy(a, at));
   });
