@@ -1,79 +1,85 @@
 /**
- * The burning chestnut goes off before the oven: a round, soft ball of fire
- * that swells, is sucked back toward the oven's mouth and leaves a little
- * smoke. It grows and fades, and never flashes.
+ * The burning chestnut goes off in the oven: one ball of fire rolls out of the
+ * mouth, throws sparks and glowing crumbs and tears to smoke, which the oven
+ * draws in again. Light and fire swell and fade; nothing flashes.
  */
 import { rng } from "../../../../../apps/client/src/lobby-dens/kit";
 import { bump, ease, mix } from "../../../engine/time";
-import { BENCH, OVEN } from "../kitchen-map";
+import { createFireball } from "./fireball";
+import { drawGlowingCrumbs } from "./glowing-crumbs";
 import { lands, type Lens, type Place } from "./lens";
-import { paintPuffs, type PuffTones } from "./puffs";
+import { drawSmokeWisps } from "./smoke-wisps";
 import type { Lit } from "./surfaces";
 
-const SMOKE: PuffTones = { shade: "92,62,66", lit: "176,132,120", firm: 0.93 },
-  FLAME: PuffTones = { shade: "236,92,28", lit: "255,196,84", firm: 0.93 },
-  CORE: PuffTones = { shade: "255,206,96", lit: "255,250,220", firm: 0.93 };
-/** Seconds: as big as it gets, on its way back, and gone. */
-export const BLAST = { full: 0.22, back: 0.55, gone: 1 } as const;
-/** Into the mouth: where the air goes. */
-const MOUTH: Place = {
-  x: OVEN.face,
-  y: (OVEN.mouth.back + OVEN.mouth.front) / 2,
-  up: BENCH.tall + 0.35,
-};
-const LAYERS = [
-  { tones: SMOKE, count: 11, far: 0.56, size: 0.42, seed: 5 },
-  { tones: FLAME, count: 10, far: 0.36, size: 0.4, seed: 23 },
-  { tones: CORE, count: 6, far: 0.15, size: 0.3, seed: 41 },
-] as const;
+type C = CanvasRenderingContext2D;
+/** Seconds: the fire is out. */
+const OUT = 0.5;
+const SPARKS = { count: 34, falls: 3.4, seed: 17 } as const;
 
-const bigAt = (age: number) => ease(age, 0, BLAST.full);
-const wentBack = (age: number) => ease(age, BLAST.full, BLAST.back);
-
+function glow(c: C, x: number, y: number, r: number, power: number) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(255,236,170,${0.95 * power})`);
+  g.addColorStop(0.3, `rgba(255,176,70,${0.55 * power})`);
+  g.addColorStop(1, "rgba(255,90,30,0)");
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  c.restore();
+}
 export function createFireBurst() {
-  const layers = LAYERS.map((layer) => {
-    const luck = rng(layer.seed),
-      art = paintPuffs(layer.tones, layer.seed);
-    return {
-      ...layer,
-      puffs: Array.from({ length: layer.count }, (_, i) => ({
-        way: (i / layer.count) * Math.PI * 2 + luck() * 0.5,
-        far: layer.far * (0.7 + 0.5 * luck()),
-        size: layer.size * (0.8 + 0.4 * luck()),
-        art: art[i % art.length],
-      })),
-    };
-  });
+  const ball = createFireball(),
+    luck = rng(SPARKS.seed),
+    sparks = Array.from({ length: SPARKS.count }, () => ({
+      way: (luck() - 0.42) * 3.6,
+      fast: 1.2 + 2.6 * luck(),
+      lasts: 0.35 + 0.45 * luck(),
+      big: 0.009 + 0.011 * luck(),
+    }));
+  function drawSparks(c: C, x: number, y: number, size: number, age: number) {
+    const at = (it: (typeof sparks)[number], t: number) => ({
+      x: x + Math.sin(it.way) * it.fast * size * t * (1 - 0.35 * t),
+      y: y - (Math.cos(it.way) * it.fast * t - SPARKS.falls * t ** 2) * size,
+    });
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.lineCap = "round";
+    for (const it of sparks) {
+      const k = age / it.lasts;
+      if (k >= 1) continue;
+      const head = at(it, age),
+        end = at(it, Math.max(0, age - 0.045));
+      for (const [wide, color] of [
+        [2.6, `rgba(255,120,30,${0.5 * (1 - k)})`],
+        [1, `rgba(255,232,160,${1 - k ** 2})`],
+      ] as const) {
+        c.lineWidth = it.big * size * wide * (1 - 0.5 * k);
+        c.strokeStyle = color;
+        c.beginPath();
+        c.moveTo(end.x, end.y);
+        c.lineTo(head.x, head.y);
+        c.stroke();
+      }
+    }
+    c.restore();
+  }
   return {
     /** What it throws on everything about it. */
     light: (at: Place, age: number): Lit => ({
-      ...{ at, color: [1.9, 0.95, 0.35], reach: 4.2 },
-      power: bump(age, 0, BLAST.gone) * 1.2,
+      ...{ at, color: [1.9, 0.95, 0.35], reach: 6.4 },
+      power: bump(age, 0, OUT + 0.14) * 1.2,
     }),
-    draw(c: CanvasRenderingContext2D, lens: Lens, at: Place, age: number) {
-      if (age <= 0 || age >= BLAST.gone) return;
-      const from = lands(lens, at),
-        to = lands(lens, MOUTH),
-        goes = wentBack(age),
-        x = mix(from.x, to.x, goes),
-        y = mix(from.y, to.y, goes),
-        big = bigAt(age) * mix(1, 0.4, goes) * from.size;
-      c.save();
-      layers.forEach(({ puffs }, layer) => {
-        // The hottest goes first, the smoke last.
-        const leaves = BLAST.gone - 0.14 * layer;
-        c.globalAlpha = 1 - ease(age, leaves - 0.35, leaves);
-        for (const it of puffs) {
-          const r = it.size * big;
-          c.drawImage(
-            it.art,
-            x + Math.cos(it.way) * it.far * big - r,
-            y + Math.sin(it.way) * it.far * big - r,
-            ...([2 * r, 2 * r] as const),
-          );
-        }
-      });
-      c.restore();
+    /** `from`: where it rolls out of the mouth. */
+    draw(c: C, lens: Lens, from: Place, age: number) {
+      if (age <= 0) return;
+      const { x, y, size } = lands(lens, from),
+        shines = ease(age, 0, 0.08) * (1 - ease(age, 0.12, OUT));
+      drawSmokeWisps(c, lens, from, age);
+      glow(c, x, y, mix(0.7, 1.7, ease(age, 0, 0.15)) * size, 0.8 * shines);
+      drawGlowingCrumbs(c, lens, from, age);
+      ball.draw(c, lens, from, age);
+      glow(c, x, y, 0.8 * size, 0.6 * shines);
+      drawSparks(c, x, y, size, age);
     },
   };
 }

@@ -4,6 +4,7 @@
  */
 import { FRONT, SIDE, arm, both } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
+import type { Actor } from "./actors";
 import type { LinePose } from "./line-pose";
 
 const { hip, out, up, belly, hangs } = {
@@ -13,13 +14,21 @@ const { hip, out, up, belly, hangs } = {
 /** The spoon up and out, clear of the horn on that side. It is always in the
  *  same paw, its own right one: the one away from the tail and its flame. */
 const RAISED = { upper: 74, fore: 118 } as const;
+/** Its paw has no strength left: the spoon hangs from it. */
+export const SPOON_HANGS = {
+  arms: both({ upper: 34, fore: 30 }, belly),
+  spoon: { arm: "armL", turn: -158, cake: "dab" },
+} satisfies Partial<Actor>;
+/** What it has seen up there takes the wind out of its flame. */
+export const SHRUNK = 0.67;
 
 export const CINDRAKE_LINES: readonly LinePose[] = [
   {
     shot: 13,
     line: "(marches out from behind the cake)",
     pose: {
-      tail: TAILS.counters,
+      // (Up behind its back, as proud as the rest of it: past the cake sooner.)
+      tail: { bends: [-6, 4, 14, 46, 84] },
       ...{ facing: "right", mood: "determined", mouth: "flat" },
       arms: [arm("armL", SIDE.farBehind), arm("armR", SIDE.raps)],
       spoon: { arm: "armR", turn: 80 },
@@ -30,8 +39,9 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     shot: 14,
     line: "You're LATE! Is that my butter?",
     pose: {
-      tail: TAILS.stiff,
+      tail: TAILS.rests,
       ...{ facing: "down", mood: "determined", mouth: "agape" },
+      whenQuiet: "flat",
       arms: both(RAISED, hip),
       spoon: { arm: "armL", turn: -34 },
       flame: 1.15,
@@ -70,6 +80,31 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
       act(s) {
         s.squash(1.12, 0.8);
         s.p.head.y += 5;
+      },
+    },
+  },
+  {
+    shot: 29.5,
+    line: "VERY...",
+    pose: {
+      ...{ facing: "down", mood: "surprised", gaze: "up-right" },
+      ...{ mouth: "agape", arms: both(hangs, belly), stares: true },
+      ...{ floured: 1, flame: 1, tail: TAILS.low },
+    },
+  },
+  {
+    shot: 29.5,
+    line: "...angry butter!",
+    pose: {
+      ...{ facing: "down", mood: "determined", mouth: "open" },
+      whenQuiet: "grim",
+      ...{ gaze: "up-left", stares: true, floured: 1, flame: 1.3 },
+      // (It has been in its left paw since the leap over the box.)
+      arms: both(hip, RAISED),
+      spoon: { arm: "armR", turn: 34 },
+      tail: TAILS.stiff,
+      act(s) {
+        s.p.head.rotation -= 0.07;
       },
     },
   },
@@ -122,19 +157,29 @@ export const CINDRAKE_LINES: readonly LinePose[] = [
     line: "Funny. Some shady guy was looking for a box, too.",
     pose: {
       tail: TAILS.low,
-      ...{ facing: "down", mood: "gentle", gaze: "right", mouth: "small" },
+      ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "small" },
       arms: both(FRONT.offers, belly),
-      spoon: { arm: "armL", turn: -24, bite: true },
+      spoon: { arm: "armL", turn: -24, cake: "bitten" },
     },
   },
   {
     shot: 54,
     line: "Super polite. Way too many arms.",
     pose: {
-      tail: TAILS.low,
+      // (So near, its flame stays in the frame.)
+      tail: TAILS.rests,
       ...{ facing: "down", mood: "gentle", gaze: "left", mouth: "forced" },
-      arms: both(out, belly),
-      spoon: { arm: "armL", turn: -74 },
+      arms: both(FRONT.offers, belly),
+      spoon: { arm: "armL", turn: -24, cake: "bitten" },
+    },
+  },
+  {
+    shot: 55,
+    line: "(stares up at the wall)",
+    pose: {
+      tail: TAILS.rests,
+      ...{ facing: "down", mood: "surprised", gaze: "up-right" },
+      ...{ mouth: "small", flame: SHRUNK, ...SPOON_HANGS },
     },
   },
   {

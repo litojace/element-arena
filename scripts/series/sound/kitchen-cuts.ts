@@ -23,7 +23,7 @@ export const CUTS = {
   "flame-pop": { take: "fire-pop-1", from: 0.1, to: 1.2, fades: 0.4 },
   "fire-burst": { take: "fire-pop-2", from: 0.08, to: 1.2, fades: 0.4 },
   "fire-gulp": { take: "oven-gulp-2", from: 0.5, to: 1.15, fades: 0.2 },
-  "iron-door": { take: "iron-door-2", from: 0.27, to: 2.4, fades: 1 },
+  "iron-door": { take: "iron-door-2", from: 0.27, to: 2.17, fades: 1 },
   "spoon-clonk": { take: "spoon-clonk-1", from: 0, to: 0.6 },
   crunch: { take: "crunch-1", from: 0.32, to: 0.92 },
   chews: { take: "crunch-2", from: 0.38, to: 1.05 },
@@ -57,14 +57,15 @@ export const cutSounds = Object.fromEntries(
   Object.entries(CUTS).map(([kind, how]) => [kind, () => cut(how)]),
 ) as Record<keyof typeof CUTS, () => Float32Array>;
 
-/** `at` turns to another part of it, so no two slides are the same. */
-export function boxSlides(seconds: number, at: number) {
+/** `at` turns to another part of it, so no two slides are the same; `quick` times as
+ *  fast, and so much higher. */
+export function boxSlides(seconds: number, at: number, quick = 1) {
   const take = takeOf(SLIDE.take).slice(samples(SLIDE.from), samples(SLIDE.to)),
     first = samples(at) % take.length;
   // (There and back again: no seam where it begins anew.)
   const round = 2 * take.length;
   const part = Float32Array.from({ length: samples(seconds) }, (_, i) => {
-    const n = (first + i) % round;
+    const n = (first + Math.round(i * quick)) % round;
     return take[n < take.length ? n : round - 1 - n];
   });
   return edged(part, 0.04, 0.1);

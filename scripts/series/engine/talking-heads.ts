@@ -19,7 +19,8 @@ import type { BareHead } from "./speaking-heads";
 import { placeAt } from "./svg-place";
 
 /** Shut, shut and not amused, a little open, wide open, a jaw that has dropped, a fright's wobbly
- *  line, a smile nobody believes, and one with its lips pressed shut. */
+ *  line, a smile nobody believes, one with its lips pressed shut, and one
+ *  pressed shut in a temper, its ends down. */
 export const MOUTHS = [
   "shut",
   "flat",
@@ -30,10 +31,12 @@ export const MOUTHS = [
   "sorry",
   "forced",
   "strained",
+  "grim",
 ] as const;
 /** And a shout of fear or pain, its corners down: it has no picture here, it is
- *  drawn as speech is (held-mouths.ts), so its jaw goes down with it. */
-export type Mouth = (typeof MOUTHS)[number] | "shout";
+ *  drawn as speech is (held-mouths.ts), so its jaw goes down with it. And one
+ *  with something in it: the head has none then, what goes in draws it. */
+export type Mouth = (typeof MOUTHS)[number] | "shout" | "fed";
 const SIDES = ["down", "left", "right"] as const;
 const SVG = "data:image/svg+xml;base64,";
 /** The pout, as art/mouths.ts writes it once its line is thinned
@@ -96,6 +99,13 @@ function drawMouthAt(
   if (mouth === "flat")
     return (
       withFang(1) + line(`M${n(x - w * 0.55)} ${n(y + 1)}H${n(x + w * 0.55)}`)
+    );
+  if (mouth === "grim")
+    return (
+      withFang(-0.4) +
+      line(
+        `M${n(x - w * 0.95)} ${n(y + 3)}Q${n(x - w * 0.6)} ${n(y - 0.6)} ${x} ${n(y - 0.6)}T${n(x + w * 0.95)} ${n(y + 3)}`,
+      )
     );
   if (mouth === "strained")
     // Too wide and too straight, a crease at each end.
@@ -164,6 +174,9 @@ const mouthsOf =
 const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
   `${rigKey(id, dir, "head")}~mouth-${mouth}`;
 
+const bareKey = (id: CharacterId, dir: Facing) =>
+  `${rigKey(id, dir, "head")}~bare`;
+
 /** Every mouth of a champion's head, as textures its rig can wear, and the
  *  head without one, for speaking-heads.ts to draw the mouths of speech on. */
 export function talkingHeads(
@@ -194,7 +207,7 @@ export function talkingHeads(
     const [boxX, boxY] = box.split(" ").map(Number);
     const asset = {
       ...head,
-      key: `${head.key}~bare`,
+      key: bareKey(id, dir),
       url: SVG + btoa(pouting.replace(POUT, "")),
     };
     const place = placeAt(pouting, pout.index),
@@ -214,10 +227,11 @@ export function talkingHeads(
     heads,
     /** Each without a mouth: speaking-heads.ts draws those of speech on it. */
     bare,
-    keyOf: (dir: Facing, mouth: Mouth) =>
-      heads.some((h) => h.key === textureKey(id, dir, mouth))
-        ? textureKey(id, dir, mouth)
-        : undefined,
+    keyOf(dir: Facing, mouth: Mouth) {
+      const key =
+        mouth === "fed" ? bareKey(id, dir) : textureKey(id, dir, mouth);
+      return heads.some((h) => h.key === key) ? key : undefined;
+    },
   };
 }
 export type TalkingHeads = ReturnType<typeof talkingHeads>;

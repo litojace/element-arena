@@ -26,19 +26,23 @@ import {
   setRigTextureScale,
 } from "../../../apps/client/src/animation/rig-textures";
 import {
+  type ToldFace,
   faceName,
   isEverydayFace,
   isStoryMood,
   type Gaze,
 } from "../../../apps/client/src/art/story-faces";
 import type { AnyMood } from "../../../apps/client/src/creature-design";
-import { facesOf, plainFacesOf, type FaceTable } from "./faces";
+import { facesOf, afraidFacesOf, plainFacesOf, type FaceTable } from "./faces";
+import { afraidEyes, afraidKey, hasBrow } from "./afraid-eyes";
 import { dimmingEyes, plainKey } from "./plain-eyes";
 import { withClosedPaws } from "./closed-paws";
 import { facesInLook, partsInLook, type Looks } from "./looks";
 import { withPlainSide } from "./plain-side";
-import { withRootedWings } from "./rooted-wings";
 import { withRootedWings as withRootedGliders } from "./film-wings";
+import { withRootedWings } from "./rooted-wings";
+import { bareKey, bareTorsos } from "./bare-torsos";
+import { sideEars } from "./side-ears";
 import { filmTorsos, torsoKey, type TorsoWays } from "./film-torsos";
 import { turnOf } from "./turned";
 import { standFirm, type Firm } from "./stands-firm";
@@ -67,6 +71,8 @@ export interface FigurePose extends TorsoWays {
   gaze?: Gaze;
   /** Its eyes don't sparkle (engine/plain-eyes.ts). */
   plain?: number;
+  /** Its brows are drawn up in the middle (engine/afraid-eyes.ts). */
+  afraid?: boolean;
   /** Its mouth: one that rests, one that says a line, or its own as the game
    *  draws it. */
   mouth: Mouth | SpokenMouth | "own";
@@ -75,6 +81,9 @@ export interface FigurePose extends TorsoWays {
   /** It stands or sits on the floor: breath and weight move nothing of it there
    *  (engine/stands-firm.ts). */
   firm?: Firm;
+  /** How big its far ear or horn is from the side, against the game's: behind
+   *  a flame it may stand in a gap, a crumb. */
+  farEar?: number;
   /** Its body, on the rig's own stage: called once a frame. */
   act: (stage: MoveStage) => void;
 }
@@ -180,20 +189,21 @@ export async function createFigures(
         const talking = talkingHeads(id, own, looks?.[id]);
         mouths.set(id, talking);
         speakers.set(id, speakingHeads(talking.bare));
-        const torsos = filmTorsos(own);
+        const torsos = [...filmTorsos(own), ...bareTorsos(own)];
         const told = VIEWS.flatMap((view) =>
           facesInLook(id, looks?.[id], view, facesOf(faces, id)),
         );
-        const plain = VIEWS.flatMap((view) => {
-          const which = plainFacesOf(faces, id);
-          const keys = which.map(({ mood, gaze }) =>
-            moodKey(id, view, mood, "", gaze),
+        const eyesOf = (which: readonly ToldFace[]) => {
+          const keys = VIEWS.flatMap((view) =>
+            which.map(({ mood, gaze }) => moodKey(id, view, mood, "", gaze)),
           );
-          return told
-            .filter(({ key }) => keys.includes(key))
-            .flatMap(dimmingEyes);
-        });
-        for (const own of [...talking.heads, ...torsos, ...plain]) {
+          return told.filter(({ key }) => keys.includes(key));
+        };
+        const changed = [
+          ...eyesOf(plainFacesOf(faces, id)).flatMap(dimmingEyes),
+          ...eyesOf(afraidFacesOf(faces, id)).filter(hasBrow).map(afraidEyes),
+        ];
+        for (const own of [...talking.heads, ...torsos, ...changed]) {
           artWidths.set(own.key, own.width);
           artOrigins.set(own.key, [own.originX, own.originY]);
         }
@@ -202,7 +212,7 @@ export async function createFigures(
           ...torsos,
           ...talking.heads,
           ...told,
-          ...plain,
+          ...changed,
         ]);
       }
     }
@@ -241,6 +251,14 @@ export async function createFigures(
       }
     ).images;
   const textures = () => game.textures;
+  const ears = new Map(
+    cast.map((id) => [id, sideEars(game.textures, partsOf.get(id)!)]),
+  );
+  /** From the side each ear folds about its own root (side-ears.ts). */
+  const layEarsBack = (id: CharacterId) => {
+    const images = imagesOf(id);
+    ears.get(id)?.fold(images.get("earFar")!, images.get("head")!);
+  };
   /** What the rigs draw besides their parts: sparks, glints, trails. */
   const extras = () => {
     const parts = new Set<Phaser.GameObjects.GameObject>(
@@ -301,7 +319,9 @@ export async function createFigures(
   };
   /** The head's picture with the mouth it makes in that pose. */
   const headWith = (id: CharacterId, pose: FigurePose) => {
-    const { facing, mood } = pose;
+    const { facing } = pose,
+      // (Whoever is afraid holds its mouth so, whatever its eyes do.)
+      mood = pose.afraid ? "worried" : pose.mood;
     const speak = (form: MouthForm) =>
       speakers.get(id)!.speak(textures(), id, facing, form);
     if (typeof pose.mouth !== "string") return speak(pose.mouth.form);
@@ -393,6 +413,12 @@ export async function createFigures(
           render(now - 1);
         }
         render(now);
+        layEarsBack(id);
+        // (The rig scales it anew in every picture.)
+        if (pose.farEar !== undefined) {
+          const far = imagesOf(id).get("earFar")!;
+          far.setScale(far.scaleX * pose.farEar, far.scaleY * pose.farEar);
+        }
         keepsItsFace(id, pose.facing, imagesOf(id));
         holdFirm(id, put);
         const torso = rigKey(id, pose.facing, "body");
@@ -408,6 +434,11 @@ export async function createFigures(
           const open = imagesOf(id).get("eyes")!;
           if (pose.plain && open.texture.key === eyes)
             open.setTexture(plainKey(eyes, pose.plain));
+          else if (pose.afraid && open.texture.key === eyes) {
+            if (!textures().exists(afraidKey(eyes)))
+              throw new Error(`${eyes}: no brow to raise, or not in the table`);
+            open.setTexture(afraidKey(eyes));
+          }
           // (Its head has come with its own mouth.)
           if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
         }
@@ -504,6 +535,19 @@ export async function createFigures(
         shown,
         0,
       );
+    },
+    /** Draw every torso alone; `bare` without its belly, of those seen from the
+     *  side. */
+    drawTorsos({ bare = false } = {}) {
+      const own = cast.flatMap((id) => {
+        const image = imagesOf(id).get("body")!,
+          { key } = image.texture;
+        if (!bare || !textures().exists(bareKey(key))) return [];
+        image.setTexture(bareKey(key));
+        return [{ image, key }];
+      });
+      this.drawOnly(["body"], { asPosed: true });
+      for (const { image, key } of own) image.setTexture(key);
     },
     /** Take off what hangs round every neck, or put it on again: no root of an
      *  arm may need it (HANDOVER.md, "Under the scarf"). */

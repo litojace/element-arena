@@ -135,6 +135,15 @@ Then a fresh look: the final file from its first frame, as somebody who has
 never seen it. List everything odd before sending it on, with the shots looked
 at and what could not be checked.
 
+## Scene by scene (the owner's way of working from 30 December)
+
+A small draft of the whole film first, for story, places, pace and faces. Then
+one scene of 10 to 20 s at a time: finished, checked, seen, and locked after
+the owner's yes. A locked scene is never filmed again, whatever changes in the
+engine. Episode 2 is the first made so: steps, tools, log and the actions
+there are in [docs/series/episode-2-scenes.md](../../docs/series/episode-2-scenes.md);
+locks in `scene-locks.ts`.
+
 ## State
 
 **27 Dec 2026, 2:44 PM PT: the script and the voices are approved. The film is
@@ -463,7 +472,15 @@ The owner: "động tác chạy hoặc đi trong phim nhớ là phải hợp lý
   always has a foot on the ground.
 - They go the way the road goes where they stand, on its surface, the body
   turned that way. A side view keeps to a stretch that runs sideways.
-- The shadow stays on the ground and shrinks in the air. Dust and sparks start
+- **A shadow lies on what is below, never on the one in the air** (the owner,
+  30 Dec): straight under the feet, on the table's top or the floor, wider,
+  softer and paler the higher they are, dark and tight as they land. Past a
+  table's edge it goes over to the floor; it never slides down the front
+  (`ep2/kitchen/ground-under.ts`, `tests/unit/series-ep2-air-shadow.test.ts`).
+- **Nothing changes from behind a thing to before it while it is seen** (the
+  owner, 30 Dec): a paw, an arm or what it holds changes sides hidden, or
+  clear above the edge. Look at it picture by picture.
+- Dust and sparks start
   at the print that was left, and stay there (`props/step-dust.ts`).
 - A stop: a slide with dust, leaning back, then still (`skids`).
 - The sound of steps goes at the picture's rate (`every` in a scene's
@@ -525,6 +542,14 @@ root at 3x: it grows out of the body's outer corner, never out of the neck.
   arm does not reach. An arm that comes toward us looks shorter (`TOWARD_US` in
   `engine/arms.ts`), never longer.
 
+### Ears from the side (31 Dec, every episode)
+
+An ear that lies back folds about its own root, which stays on the skull
+(owner, 31 Dec: turned as one layer, Pyranda's near ear showed its cut end in the
+air). `engine/side-ears.ts` does it for whatever turns `ears.rotation` on a film
+rig; `engine/ear-roots.ts` tells of any ear or horn off its head, in every take
+of episode 2 and in its `check-ears.mts`.
+
 ### Tails (28 Dec, every episode)
 
 A tail is flexible (owner, 28 Dec): it moves a little, and each action bends it
@@ -538,9 +563,19 @@ thickness as they were. Without one, the rig's own tail is drawn as before.
   run), `hangs` (over an edge: say where with `edge`).
 - **At ease** each has its own: ask `tailOf(id, "rests")`. Voltkit's stands up
   in the game's curl, Pyranda's is a little more upright than Cindrake's.
-- **On things:** it lies along the ground by itself, with its contact shadow.
+- **On things:** it lies along the ground by itself, in its figure's one shadow.
   Past `edge` it hangs. Round a box, a cake or a friend, bend it yourself and
   give `tailFaults` the thing.
+- **It has no shadow of its own** (owner, 31 Dec, for every episode: a round
+  dark spot under a tail is wrong; the new look is "đúng ý rồi"). The one shadow
+  at the feet reaches out softly past the tail's end on that side, while the
+  tail lies or hangs low. It draws in over some pictures as the tail or the feet
+  go up, and is round in a hop. Since commit 53f983add:
+  `episodes/ep2/cast/shadow-reach.ts` (how far, and how quickly),
+  `cast/tail-shadow.ts` and `kitchen/air-shadow.ts`; `roundShadow` on an actor
+  turns it off. What appears or goes at once is found by
+  `continuity/shadow-pops.ts` (episode 2 asks it in `check-footing.mts`, for
+  figures and things). Take these, not a copy.
 - **Late:** `following(told, t)` lets it come after the body, the tip last, three
   frames behind. `swaying` is its slow sway at rest.
 - **As thick as the game draws it**, at the root too, from every side (owner,

@@ -1,6 +1,6 @@
 /** Some of a rig's parts, laid wherever the pen is: for a pose the rig itself
  *  can't take, like a head over a lid or upside down under a beam. */
-import { EAR_ROOTS } from "./ear-roots";
+import { EAR_BENDS } from "./ear-bends";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import { CELL, CELL_SCALE } from "./figures";
 import type { Placed } from "./stage";
@@ -67,8 +67,8 @@ export type EarsTurned =
 export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
   const { c } = studio,
     size = studio.sizeOf(p),
-    root = EAR_ROOTS[p.id];
-  if (!root) throw new Error(`${p.id}: ear-roots.ts doesn't know its ears`);
+    root = EAR_BENDS[p.id];
+  if (!root) throw new Error(`${p.id}: ear-bends.ts doesn't know its ears`);
   const told =
     typeof turned === "number"
       ? { left: { by: turned }, right: { by: turned } }
@@ -77,7 +77,9 @@ export function layTurnedEars(studio: Studio, p: Placed, turned: EarsTurned) {
     ["left", -1],
     ["right", 1],
   ] as const) {
-    const { by, narrower = 0 }: EarTurn = told[half] ?? { by: 0 };
+    const { by, narrower = by * (root.turnsAway ?? 0) }: EarTurn = told[
+      half
+    ] ?? { by: 0 };
     c.save();
     c.translate(side * root.x * size, root.y * size);
     c.rotate(side * (by + root.leans));

@@ -5,6 +5,7 @@
  */
 import { FRAME } from "../../../engine/camera";
 import { newCanvas } from "../../../engine/paint";
+import { cutToPicture, type Corner } from "./cut-to-picture";
 import { across, seen, type Lens, type Place } from "./lens";
 
 /** A painting: 1 unit of the room is `CM` of its drawing's units. */
@@ -21,11 +22,19 @@ export interface Surface {
   corners: Corners;
   /** It shines by itself, this much: fire, panes, a lit lampshade. */
   own?: number;
+  /** How much of it hides what is behind it; all of it if not told. */
+  opaque?: number;
   /** This share of the shade it stands in is kept off it, 0 to 1, as long as
    *  the lamps are on: at least as lit as `by`. */
   spared?: { share: number; by: Light };
   /** Painted anew every frame, on the same canvas: the cast. */
   moves?: boolean;
+  /** A fire that somebody holds or throws, or its light in the air: for the
+   *  check that it goes on as one (fires-seen.ts). */
+  burns?: "fire" | "glow";
+  /** A mark left in the flour, by its name in film/traces.ts: for the check
+   *  that it stays until the story takes it away. */
+  trace?: string;
 }
 
 /** A new painting `wide` by `high` cm, `dense` pixels a cm. */
@@ -133,7 +142,7 @@ const SHADERS = {
   // softly, so that two lamps on one spot never burn a hole in it.
   color: `precision highp float; varying vec2 on; varying vec3 here;
     uniform sampler2D art; uniform vec3 normal; uniform vec3 dusk;
-    uniform float own; uniform float spared; uniform vec3 spares; uniform int count;
+    uniform float own; uniform float opaque; uniform float spared; uniform vec3 spares; uniform int count;
     uniform vec4 at[${MOST_LIGHTS}]; uniform vec4 color[${MOST_LIGHTS}];
     void main(){
       vec4 paint = texture2D(art, on);
@@ -151,13 +160,39 @@ const SHADERS = {
       light = max(light, vec3(own));
       light = mix(light, max(light, spares), spared);
       light = light / pow(1.0 + pow(light / 1.12, vec3(4.0)), vec3(0.25));
-      gl_FragColor = vec4(min(paint.rgb * light, paint.aaa), paint.a);
+      gl_FragColor = vec4(min(paint.rgb * light, paint.aaa), paint.a) * opaque;
     }`,
 };
 /** Nothing nearer than this is drawn, in units. */
 const NEAREST = 0.15;
-const ORDER = [0, 1, 3, 2] as const;
-const OF = [0, 0, 1, 0, 1, 1, 0, 1] as const;
+/** Its corners in their round, from the top right one. */
+const ROUND = [1, 2, 3, 0] as const;
+/** Where in its painting each corner is. */
+const OF = [
+  [0, 0],
+  [1, 0],
+  [1, 1],
+  [0, 1],
+] as const;
+
+/** Its corners as the chip gets them: where each is in the picture, in its
+ *  painting and in the room. */
+export const cornersOnChip = (
+  lens: Lens,
+  { corners }: Pick<Surface, "corners">,
+) =>
+  ROUND.map((i): Corner => {
+    const corner = corners[i],
+      { x, y, far } = seen(lens, corner);
+    return [
+      (2 * x) / FRAME.width - far,
+      far - (2 * y) / FRAME.height,
+      far - 2 * NEAREST,
+      far,
+      ...OF[i],
+      ...[corner.x, corner.y, corner.up],
+    ];
+  });
 
 /** The lights that get to any of it: the others would only be reckoned with at
  *  every pixel, for nothing. */
@@ -220,6 +255,7 @@ export function createSurfaces() {
     ...{ normal: uniform("normal"), dusk: uniform("dusk") },
     ...{
       own: uniform("own"),
+      opaque: uniform("opaque"),
       spared: uniform("spared"),
       spares: uniform("spares"),
       count: uniform("count"),
@@ -234,8 +270,8 @@ export function createSurfaces() {
 
   function textureOf({ art, moves }: Surface) {
     const old = known.get(art);
-    if (old && !moves) return old;
-    const made = old ?? gl.createTexture()!;
+    if (old) return old;
+    const made = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, made);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -249,7 +285,9 @@ export function createSurfaces() {
       throw new Error(
         `Kitchen: a ${art.width} by ${art.height} painting is too big`,
       );
-    known.set(art, made);
+    // (One of the cast's is painted anew for the next picture, and its canvas
+    //  is gone after its shot: kept, they would fill the chip's memory.)
+    if (!moves) known.set(art, made);
     return made;
   }
   function light({ dusk, lights }: RoomLight) {
@@ -282,33 +320,24 @@ export function createSurfaces() {
     ) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const surface of surfaces) {
-        const { corners, own = 0, spared } = surface;
+        const { corners, own = 0, opaque = 1, spared } = surface;
         light({ ...lit, lights: reaching(corners, lit.lights) });
         gl.uniform1f(asks.own, own);
+        gl.uniform1f(asks.opaque, opaque);
         gl.uniform1f(asks.spared, (spared?.share ?? 0) * lit.bright);
         gl.uniform3fv(asks.spares, spared?.by ?? ON_THE_BENCH);
         gl.uniform3fv(asks.normal, towardEye(corners, lens.eye));
-        const values = ORDER.flatMap((i) => {
-          const { x, y, far } = seen(lens, corners[i]);
-          return [
-            (2 * x) / FRAME.width - far,
-            far - (2 * y) / FRAME.height,
-            far - 2 * NEAREST,
-            far,
-            OF[i * 2],
-            OF[i * 2 + 1],
-            corners[i].x,
-            corners[i].y,
-            corners[i].up,
-          ];
-        });
-        gl.bindTexture(gl.TEXTURE_2D, textureOf(surface));
+        const cut = cutToPicture(cornersOnChip(lens, surface));
+        if (!cut.length) continue;
+        const texture = textureOf(surface);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.bufferData(
           gl.ARRAY_BUFFER,
-          new Float32Array(values),
+          new Float32Array(cut.flat()),
           gl.DYNAMIC_DRAW,
         );
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.drawArrays(gl.TRIANGLE_FAN, 0, cut.length);
+        if (surface.moves) gl.deleteTexture(texture);
       }
       on.drawImage(canvas, 0, 0);
     },

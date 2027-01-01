@@ -4,18 +4,11 @@
  * has two, on its head and on its tail; Pyranda has one, on its tail (episode 3
  * is lit by nothing else). Where a room is to be pitch dark, all three duck.
  */
-import type { CharacterId } from "@arena/shared";
 import type { Placed } from "../../../engine/stage";
 import { RIG_TALL, type Studio } from "../../../engine/studio";
 import type { Place } from "../kitchen/lens";
 import type { Lit } from "../kitchen/surfaces";
-
-type Fire = "crest" | "tail";
-const FIRES: Partial<Record<CharacterId, readonly Fire[]>> = {
-  cindrake: ["crest", "tail"],
-  pyranda: ["tail"],
-};
-export const firesOf = (id: CharacterId): readonly Fire[] => FIRES[id] ?? [];
+import { firesOf, type Fire } from "./who-burns";
 
 const CREST_UP = 0.95;
 /** The middle of the tail's flame over the tail's tip. */
@@ -60,6 +53,14 @@ export function drawFlames(studio: Studio, p: Placed) {
   drawUncovered(studio, p, "flame");
   c.drawImage(tail, 0, 0);
   c.restore();
+}
+/** Voltkit's tail bears a bead, which lights nothing: in the dark it is one more
+ *  dull dot, as small as the ducked flames. */
+const BEAD = 0.45;
+export function drawDullBead(studio: Studio, p: Placed) {
+  const { tails } = studio;
+  if (!tails || !p.tail) throw new Error(`${p.id}: no tail to put a bead on`);
+  tails.drawTipAlone(studio, p.id, tails.tipAt(studio, p, p.tail), BEAD);
 }
 /** A figure's sheet laid over in the picture: by so many degrees, clockwise,
  *  about what is so high over its feet, in heights. */

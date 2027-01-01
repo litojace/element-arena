@@ -50,18 +50,21 @@ export function codeStamp(root: string, from: readonly string[] = DRAWN_FROM) {
 /** The stamps of the frames in a work folder, kept in its stamps.json. */
 export function openStamps(work: string) {
   const file = join(work, "stamps.json");
-  const stamps: Record<number, string> = existsSync(file)
-    ? JSON.parse(readFileSync(file, "utf8"))
-    : {};
+  const onDisk = (): Record<number, string> =>
+      existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {},
+    stamps = onDisk(),
+    /** Those marked here: another take may film into the same folder. */
+    own: Record<number, string> = {};
   return {
     isBy: (frame: number, code: string) => stamps[frame] === code,
     mark(frame: number, code: string) {
-      stamps[frame] = code;
+      stamps[frame] = own[frame] = code;
     },
     /** Written whole or not at all. */
     save() {
-      writeFileSync(`${file}.part`, JSON.stringify(stamps));
-      renameSync(`${file}.part`, file);
+      const part = `${file}.${process.pid}.part`;
+      writeFileSync(part, JSON.stringify({ ...onDisk(), ...own }));
+      renameSync(part, file);
     },
     /** The frames from `first` to `end` that other code drew, or nobody knows. */
     olderThan: (code: string, first: number, end: number) =>

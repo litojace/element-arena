@@ -35,6 +35,11 @@ export const BENCH = {
   /** The box slides here; everything else stands behind it. */
   lane: 1.2,
 } as const;
+/** Somebody's or something's place: on the floor, or on the bench. */
+export const floor = (x: number, y: number) => ({ x, y, up: 0 });
+export const onBench = (x: number, y: number = BENCH.lane) => ({
+  ...{ x, y, up: BENCH.tall },
+});
 export const WALL_Y = -1.6;
 /** The iron oven stands across the bench's left end: its mouth is level with
  *  the bench's top and looks along it. */
@@ -62,6 +67,8 @@ export const CABINETS = {
   ...{ left: -3.1, wide: 0.9, count: 9 },
   ...{ deep: 0.3, tall: 1.3 },
 } as const;
+/** The cupboards' wooden top: how thick, and how far out over their doors. */
+export const SHELF = { tall: 0.07, over: 0.05 } as const;
 /** The room itself: how far the walls and the ceiling are. */
 export const ROOM = { left: -5.6, right: 10.5, front: 7, tall: 4.6 } as const;
 /** The hanging lamps, in the order they stand, and how high their bulbs are. */
@@ -81,18 +88,52 @@ export const MOSSLOTH = [0, 1, 2, 3, 4].map((step) => ({
 }));
 /** Where the box rests: beside Mossloth's first place, and its last. */
 export const BOX_FIRST: Spot = { x: 2, y: BENCH.lane };
-export const BOX_LAST: Spot = { x: 3.7, y: BENCH.lane };
+/** (Turned as it is there, every corner of its foot is on the marble; and it is
+ *  so far from Mossloth that the ear never touches it as it breathes, in 64.) */
+export const BOX_LAST: Spot = { x: 3.69, y: 1.139 };
+/** Its number is to the door there, turned a little: from the bench's end its
+ *  left side shows too, where Mossloth is. */
+export const BOX_LAST_STANDS = -95.5;
 export const BOX_SLIDES: Spot = { x: -0.45, y: BENCH.lane };
-export const BAG: Spot = { x: 3.2, y: 1.3 };
+export const BAG: Spot = { x: 3.45, y: 0.8 };
 /** Two steps behind Mossloth's heel, and before it. */
-export const LONE_NUT: Spot = { x: 2.12, y: 2.38 };
+export const LONE_NUT: Spot = { x: 2.08, y: 2.72 };
+export const VOLTKIT_FROZE = { x: 3.5, y: 1.95, up: 0 } as const;
+/** Where its spark leaves it; and where the wave of flour then took it. */
+export const VOLTKIT_SHOOTS: Spot = { x: 0.92, y: 1.95 };
+/** And so far back as the sack goes up: the wave finds it there. */
+export const VOLTKIT_RECOILS = 0.12;
 export const VOLTKIT_FLOURED: Spot = { x: 1.55, y: 1.85 };
-export const SPOON_LANDS: Spot = { x: 5, y: 1.2 };
+/** (Straight under where it stuck, on the door's side of a beam.) */
+export const SPOON_LANDS: Spot = { x: LAMPS[5] + 0.12, y: 1.13 };
 export const FLOUR_DRIFT: Spot = { x: 4.6, y: 0.3 };
+/** Where the burst threw Cindrake: on the floor before the bench. */
+export const CINDRAKE_DRIFTED: Spot = { x: 0.72, y: 2.1 };
+/** The drift it is in stands before it. */
+export const DRIFT: Spot = { x: CINDRAKE_DRIFTED.x, y: 2.55 };
 export const PYRANDA_ALONE: Spot = { x: 4.6, y: 2.4 };
+
+/** The ink: along the wall in units, how low each comes, up from the floor, and
+ *  its half width at the top, in cm. The first two come long before the others:
+ *  from along the bench they are seen on the bare tiles between the two tall
+ *  cakes on the cupboards, slantwise, so they are twice as wide. */
+export const INK_DOWN_THE_WALL = [
+  [0.35, 1.42, 13],
+  [0.85, 1.55, 11],
+  [3.42, 2.25, 6.4],
+  [3.98, 1.72, 6.4],
+  [4.78, 2.1, 6.4],
+  [5.12, 1.5, 6.4],
+  [5.36, 2.6, 6.4],
+] as const;
+/** The one that reaches the box: down here, and over the bench's back edge. */
+export const INK_TO_THE_BOX = { x: 3.72, ends: 1.05 } as const;
 
 /** Cindrake at work behind the cake, and where it comes out beside it. */
 export const CINDRAKE_WORKS: Spot = { x: -0.2, y: -0.3 };
+/** Beside the big cake, on the bench, from the moment it has marched out: its
+ *  tail's end is past the cake. */
+export const CINDRAKE_STANDS = onBench(1);
 export const CINDRAKE_OUT: Spot = { x: 0.9, y: -1.2 };
 /** How many times its own size its shadow on the back wall is, and where. */
 export function shadowOnWall({ x, y }: Spot) {

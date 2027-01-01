@@ -175,7 +175,7 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("rail-hums", 0.1, "under", { for: 1.2 }),
   ],
   "32": [
-    one("zap", 0.08, "front", { for: 0.45 }),
+    one("sign-zap", 0.08, "front", { for: 0.45 }),
     one("puff", 0.34, "beside", { for: 0.5 }),
   ],
   "33": [

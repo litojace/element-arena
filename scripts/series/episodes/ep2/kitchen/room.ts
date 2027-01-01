@@ -1,5 +1,8 @@
 /** The kitchen, put together from kitchen-map.ts, for any lens. */
-import { paintProp, type Picture } from "../../../engine/paint";
+import { shadowOfItsOwn } from "./air-shadow";
+import { swollen, type Swelling } from "./swelling-sack";
+import { newCanvas, paintProp, type Picture } from "../../../engine/paint";
+import { dust } from "../cast/floured";
 import {
   BARE_CAKE,
   BENCH,
@@ -12,6 +15,7 @@ import {
   OVEN,
   ROOM,
   SACK,
+  SHELF,
   WALL_Y,
   WORK_LAMP,
   type Block,
@@ -23,6 +27,7 @@ import {
   braids,
   benchFoot,
   breadBasket,
+  burstSack,
   cord,
   flourSack,
   jars,
@@ -34,9 +39,11 @@ import {
 import type { Evening } from "./evening";
 import { lands, type Lens, type Place } from "./lens";
 import { SWEET, type KitchenLook } from "./look";
+import { theFire } from "../the-fire";
 import { EDGE, INK, shade, type Pen } from "./materials";
 import { shopDoor, windowFrame, windowView } from "./openings";
-import { paintFace, paintFire, paintLeaf, paintSide } from "./oven";
+import { paintFace, paintLeaf, paintSide } from "./oven";
+import { createOvenFire } from "./oven-fire";
 import {
   CM,
   facingDoor,
@@ -50,7 +57,6 @@ import {
 } from "./surfaces";
 
 const BEAM = { half: 0.11, deep: 0.26 } as const;
-const SHELF = { tall: 0.07, over: 0.05 } as const;
 /** Where the cord of a lamp is tied: under its beam. */
 const HOOK = ROOM.tall - BEAM.deep;
 /** Both windows: 150 by 205 cm of glass, their sill 1.8 up. */
@@ -79,7 +85,7 @@ const cabinetsEnd = CABINETS.left + CABINETS.count * CABINETS.wide;
 const ON_SHELF = [
   ["jars", -2.68],
   ["bowls", -1.72],
-  ["tower1", -0.62],
+  ["tower1", -0.85],
   ["tower0", 2.95],
   ["bread", 4.35],
 ] as const;
@@ -106,6 +112,25 @@ async function paintGoods(look: KitchenLook) {
   for (const [name, markup] of Object.entries(drawings))
     done.push([name, await paintProp(`Kitchen ${name}`, markup, 5)]);
   return Object.fromEntries(done) as Record<keyof typeof drawings, Picture>;
+}
+
+type Goods = Awaited<ReturnType<typeof paintGoods>>;
+/** The same after the burst: the sack is empty, the rest has flour on it. */
+async function underDust(goods: Goods): Promise<Goods> {
+  const dusted = (it: Picture): Picture => {
+    const { canvas, c } = newCanvas(it.canvas.width, it.canvas.height);
+    c.drawImage(it.canvas, 0, 0);
+    dust(c, { deep: 26, much: 0.9 });
+    return { ...it, canvas };
+  };
+  const { giant, bare, tower0, tower1, jars, bowls, bread } = goods;
+  return {
+    ...goods,
+    sack: await paintProp("Kitchen burst sack", burstSack(), 5),
+    ...{ giant: dusted(giant), bare: dusted(bare), bread: dusted(bread) },
+    ...{ tower0: dusted(tower0), tower1: dusted(tower1) },
+    ...{ jars: dusted(jars), bowls: dusted(bowls) },
+  };
 }
 
 /** Soft and dark: laid under whatever stands on something. */
@@ -265,7 +290,6 @@ function paintRoomSurfaces(look: KitchenLook) {
   return {
     windowView: windowArt((c) => windowView(c, pane, 3)),
     windowFrame: windowArt((c) => windowFrame(c, pane, look.wood)),
-    fire: paintFire(),
     ...{ floor, backWall, frontWall, endWall, cabinets, benchTop },
     ceiling: painted(wide, deep, 2, (c) =>
       look.ceiling(c, { x: 0, y: 0, w: wide, h: deep }),
@@ -298,35 +322,90 @@ function paintRoomSurfaces(look: KitchenLook) {
   };
 }
 
+/** One of the pictures the room is laid from, and whose it is. */
+export interface Laid extends Surface {
+  of?: string;
+  /** A shadow under it, and not the thing itself. */
+  shades?: boolean;
+}
+const named = (of: string, surfaces: readonly Surface[]): Laid[] =>
+  surfaces.map((it) => ({ ...it, of }));
+const shades = (of: string, surfaces: readonly Surface[]): Laid[] =>
+  surfaces.map((it) => ({ ...it, of, shades: true }));
+
+/** A shadow lies on the ground, under all that stands on it: whoever is nearer
+ *  casts none over what is behind. */
+const shadowsFirst = (laid: readonly Laid[]) => [
+  ...laid.filter((it) => it.shades),
+  ...laid.filter((it) => !it.shades),
+];
+
 /** Someone in the kitchen: where its feet are, and its picture there. */
 export interface InRoom {
+  /** Its name, for the checks: "voltkit's box". */
+  whose?: string;
   at: Place;
   /** How wide and deep its shadow is, in cm. */
   shadow: readonly [wide: number, deep: number];
+  /** How dark that is, against one right under who stands: 0 to 1. */
+  dark?: number;
+  /** So much farther it goes to the picture's right, in cm; under 0 to its
+   *  left. */
+  reaches?: number;
+  /** Where that lies, if not right under it; or how the view has it. */
+  shadowAt?: Place | ((lens: Lens) => Place);
+  /** In the air: its own shadow on what is below, in place of the round one
+   *  (none there: it stands, and has the round one). */
+  throws?: (lens: Lens) => readonly Surface[] | undefined;
   surfaces: (lens: Lens) => Surface[];
   /** What shines on it, of its own. */
   lights: readonly Lit[];
 }
-/** Flat things laid on the floor and on the bench's top, the lowest first. */
+/** Flat things laid on the room, the lowest first: on the back wall, on the
+ *  cupboards' fronts, on the floor and on the bench's top. */
 export interface Covers {
+  wall?: readonly Surface[];
+  ceiling?: readonly Surface[];
+  cupboards?: readonly Surface[];
   floor?: readonly Surface[];
   bench?: readonly Surface[];
+  /** Hanging over the bench's front edge. */
+  benchEdge?: readonly Surface[];
+  /** Before the bench's front, on the floor. */
+  beforeBench?: readonly Surface[];
 }
+/** What hangs over the bench's edge shows where its front is seen; from hardly
+ *  before it, along the bench, that would be edge on. */
+const FRONT_SEEN_FROM = BENCH.front + 2;
+export const seesBenchFront = ({ looks, eye }: Lens) =>
+  looks === "wall" || eye.y > FRONT_SEEN_FROM;
+/** Hit and swelling, burst already while the rest is still clean, or left out
+ *  where no more than a scrap of it would show. */
+export type SackState = Swelling | "burst" | "unseen";
 export interface KitchenState {
   /** How far the oven's door stands open, 0 (shut) to 1. */
   ovenOpen: number;
   covers?: Covers;
+  /** The sack has burst: it is empty, and dust lies on whatever stands near. */
+  dusted?: boolean;
+  /** The sack, from the spark until it is empty. */
+  sack?: SackState;
   evening: Evening;
+  /** Seconds into the shot: what the oven's fire lives by. */
+  t?: number;
   cast?: readonly InRoom[];
 }
 /** From shut to all open, in radians. */
 const DOOR_TURNS = 1.77;
 /** On the floor between the wall and the bench: the bench hides its feet. */
-const isBehindBench = ({ at }: InRoom) => at.up < BENCH.tall && at.y < 0;
+const isBehindBench = ({ at }: InRoom) =>
+  at.up < BENCH.tall && at.y < 0 && at.x < BENCH.right;
 export async function paintKitchen(look = SWEET) {
   const flat = paintRoomSurfaces(look),
     goods = await paintGoods(look),
-    tied = await paintProp("Kitchen bow", bow(), 8);
+    dusty = await underDust(goods),
+    tied = await paintProp("Kitchen bow", bow(), 8),
+    ovenFire = createOvenFire(await theFire());
   const surface = (art: HTMLCanvasElement, corners: Corners): Surface => ({
     art,
     corners,
@@ -343,8 +422,8 @@ export async function paintKitchen(look = SWEET) {
     CORNER.map(([x, y]) => ({ x, y, up: 0 }))
       .sort((a, b) => lands(lens, b).far - lands(lens, a).far)
       .flatMap((at) => [
-        shadowUnder(at, 110, 90),
-        standing(lens, goods.sack, at),
+        ...shades("a corner sack", [shadowUnder(at, 110, 90)]),
+        ...named("a corner sack", [standing(lens, goods.sack, at)]),
       ]);
   function shell(lens: Lens, { evening, covers }: KitchenState): Surface[] {
     const beams = LAMPS.flatMap((x) => {
@@ -369,6 +448,7 @@ export async function paintKitchen(look = SWEET) {
     ];
     return [
       surface(flat.ceiling, lying(wholeX, wholeY, ROOM.tall)),
+      ...(covers?.ceiling ?? []),
       surface(flat.endWall, facingDoor(ROOM.left, wholeY, wholeUp)),
       surface(flat.backWall, facingUs(wholeX, WALL_Y, wholeUp)),
       ...windowAt(WINDOWS.back, WALL_Y + 0.01),
@@ -378,6 +458,7 @@ export async function paintKitchen(look = SWEET) {
             ...windowAt(WINDOWS.front, ROOM.front - 0.01),
           ]
         : []),
+      ...(covers?.wall ?? []),
       surface(flat.floor, lying(wholeX, wholeY, 0)),
       ...(covers?.floor ?? []),
       ...beams,
@@ -389,7 +470,8 @@ export async function paintKitchen(look = SWEET) {
     standing(lens, goods.pans, { x: -4.08, y: WALL_Y + 0.04, up: 3.2 }),
     standing(lens, goods.braids, { x: -0.72, y: WALL_Y + 0.04, up: 2.86 }),
   ];
-  function row(lens: Lens): Surface[] {
+  function row(lens: Lens, { covers, dusted }: KitchenState): Surface[] {
+    const stands = dusted ? dusty : goods;
     const top = CABINETS.tall + SHELF.tall;
     return [
       ...(lens.looks === "wall" ? hung(lens) : []),
@@ -407,9 +489,14 @@ export async function paintKitchen(look = SWEET) {
         flat.shelfEdge,
         facingUs(rowX, rowFront + SHELF.over, [CABINETS.tall, top]),
       ),
+      ...(covers?.cupboards ?? []),
       ...ON_SHELF.flatMap(([what, x]) => [
-        shadowUnder({ x, y: WALL_Y + 0.17, up: top }, goods[what].w * 0.75, 26),
-        standing(lens, goods[what], { x, y: WALL_Y + 0.17, up: top }),
+        shadowUnder(
+          { x, y: WALL_Y + 0.17, up: top },
+          stands[what].w * 0.75,
+          26,
+        ),
+        standing(lens, stands[what], { x, y: WALL_Y + 0.17, up: top }),
       ]),
     ];
   }
@@ -422,7 +509,10 @@ export async function paintKitchen(look = SWEET) {
       lying([x - w, x + w], [y - d, y + d], up + 0.002),
     );
   }
-  function oven(lens: Lens, { ovenOpen, evening }: KitchenState): Surface[] {
+  function oven(
+    lens: Lens,
+    { ovenOpen, evening, t = 0 }: KitchenState,
+  ): Surface[] {
     const { left, face, back, front, mouth, door } = OVEN,
       up = [BENCH.tall, BENCH.tall + mouth.tall] as const;
     // It turns on its hinge at the mouth's back edge; all open, it stands out
@@ -447,7 +537,7 @@ export async function paintKitchen(look = SWEET) {
       ...(ovenOpen
         ? [
             {
-              art: flat.fire,
+              ...{ art: ovenFire(t), moves: true },
               corners: facingDoor(face, [back, front], [0, OVEN.tall]),
               own: evening.fire * 1.05,
             },
@@ -483,6 +573,9 @@ export async function paintKitchen(look = SWEET) {
       ...(lens.eye.x > BENCH.right
         ? [surface(flat.benchEnd, facingDoor(BENCH.right, benchY, edge))]
         : []),
+      ...(seesBenchFront(lens) ? (covers?.benchEdge ?? []) : []),
+      // (Swept up against its front: from over it, that is flat on the floor.)
+      ...(lens.looks === "wall" ? (covers?.beforeBench ?? []) : []),
     ];
   }
   function cakeBox(lens: Lens): Surface[] {
@@ -498,13 +591,44 @@ export async function paintKitchen(look = SWEET) {
       standing(lens, tied, { x, y, up: up[1] + 0.02 }),
     ];
   }
-  const standsThere = (lens: Lens, it: InRoom) => [
-    shadowUnder(it.at, ...it.shadow),
-    ...it.surfaces(lens),
-  ];
-  /** What stands on the bench and who is on it or before it, the furthest
-   *  first. */
-  function onBench(lens: Lens, cast: readonly InRoom[]): Surface[] {
+  const shadowPlace = (lens: Lens, { at, shadowAt = at }: InRoom) =>
+    typeof shadowAt === "function" ? shadowAt(lens) : shadowAt;
+  const shadowsOf = (lens: Lens, it: InRoom): readonly Surface[] =>
+    it.throws?.(lens) ??
+    shadowOfItsOwn(
+      lens,
+      shadowPlace(lens, it),
+      it.shadow,
+      it.dark,
+      it.reaches,
+    ) ?? [
+      {
+        ...shadowUnder(shadowPlace(lens, it), ...it.shadow),
+        opaque: it.dark ?? 1,
+      },
+    ];
+  const standsThere = (lens: Lens, it: InRoom): Laid[] => {
+    const of = it.whose ?? "a thing";
+    return [
+      ...shades(of, shadowsOf(lens, it)),
+      ...named(of, it.surfaces(lens)),
+    ];
+  };
+  const withSack = (goods: Goods, sack?: SackState): Goods =>
+    sack && sack !== "unseen"
+      ? {
+          ...goods,
+          sack: sack === "burst" ? dusty.sack : swollen(goods.sack, sack),
+        }
+      : goods;
+  /** What stands on the bench, who is on it or before it, and the lamps over
+   *  it, the furthest first. */
+  function onBench(
+    lens: Lens,
+    { cast = [], evening }: Pick<KitchenState, "cast" | "evening">,
+    goods: Goods,
+    withoutSack: boolean,
+  ): Laid[] {
     const stands = (
       what: keyof typeof goods,
       it: { x: number; y: number },
@@ -512,59 +636,73 @@ export async function paintKitchen(look = SWEET) {
     ) => ({
       it,
       draw: () => [
-        shadowUnder({ ...it, up: BENCH.tall }, wide * 1.25, wide * 0.95),
-        standing(lens, goods[what], { ...it, up: BENCH.tall }),
+        ...shades(what, [
+          shadowUnder({ ...it, up: BENCH.tall }, wide * 1.25, wide * 0.95),
+        ]),
+        ...named(what, [
+          standing(lens, goods[what], { ...it, up: BENCH.tall }),
+        ]),
       ],
     });
     const round = (b: Block) => b.wide * CM;
-    return [
-      stands("sack", SACK, round(SACK)),
+    const things = [
+      ...(withoutSack ? [] : [stands("sack", SACK, round(SACK))]),
       stands("giant", CAKE, round(CAKE)),
       stands("workLamp", WORK_LAMP, 20),
       stands("bare", BARE_CAKE, round(BARE_CAKE)),
       {
         it: CAKE_BOX,
         draw: () => [
-          shadowUnder({ ...CAKE_BOX, up: BENCH.tall }, 66, 62),
-          ...cakeBox(lens),
+          ...shades("cakeBox", [
+            shadowUnder({ ...CAKE_BOX, up: BENCH.tall }, 66, 62),
+          ]),
+          ...named("cakeBox", cakeBox(lens)),
         ],
       },
-      ...cast.map((it) => ({ it: it.at, draw: () => standsThere(lens, it) })),
+      ...cast
+        .filter((it) => !isBehindBench(it))
+        .map((it) => ({ it: it.at, draw: () => standsThere(lens, it) })),
+      ...lamps(lens, evening),
     ]
       .map((thing) => ({
         ...thing,
         far: lands(lens, { ...thing.it, up: 0 }).far,
       }))
-      .sort((a, b) => b.far - a.far)
-      .flatMap(({ draw }) => draw());
+      .sort((a, b) => b.far - a.far);
+    return shadowsFirst(things.flatMap(({ draw }) => draw()));
   }
   const lamps = (lens: Lens, { lamps }: Evening) =>
     LAMPS.map((x, i) => ({ x, ...LAMP_HANGS, power: lamps[i] }))
-      .sort((a, b) => lands(lens, b).far - lands(lens, a).far)
       .filter((at) => lands(lens, at).far > 0.6)
-      .flatMap((at) => [
-        standing(lens, goods.cord, at),
-        { ...standing(lens, goods.lamp, at), own: at.power * 1.1 },
-      ]);
+      .map((at) => ({
+        it: at,
+        draw: (): Surface[] => [
+          standing(lens, goods.cord, at),
+          { ...standing(lens, goods.lamp, at), own: at.power * 1.1 },
+        ],
+      }));
   return {
+    /** What one of the cast darkens under it. */
+    shadowsOf,
     /** Everything and everyone, from back to front. */
-    surfaces: (
-      lens: Lens,
-      { cast = [], ...state }: KitchenState,
-    ): Surface[] => [
+    surfaces: (lens: Lens, { cast = [], ...state }: KitchenState): Laid[] => [
       ...shell(lens, state),
-      ...row(lens),
+      ...row(lens, state),
       ...oven(lens, state),
-      ...cast
-        .filter(isBehindBench)
-        .sort((a, b) => lands(lens, b.at).far - lands(lens, a.at).far)
-        .flatMap((it) => standsThere(lens, it)),
+      ...shadowsFirst(
+        cast
+          .filter(isBehindBench)
+          .sort((a, b) => lands(lens, b.at).far - lands(lens, a.at).far)
+          .flatMap((it) => standsThere(lens, it)),
+      ),
       ...bench(lens, state),
       ...onBench(
         lens,
-        cast.filter((it) => !isBehindBench(it)),
+        { cast, evening: state.evening },
+        withSack(state.dusted ? dusty : goods, state.sack),
+        // (Burst, it is a sliver past the cake from the bench's end.)
+        state.sack === "unseen" || (!!state.dusted && lens.looks === "oven"),
       ),
-      ...lamps(lens, state.evening),
       ...(lens.looks === "wall" ? sacksInCorner(lens) : []),
     ],
   };

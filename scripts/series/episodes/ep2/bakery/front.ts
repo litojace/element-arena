@@ -21,7 +21,7 @@ import {
   type Pen,
 } from "../kitchen/materials";
 
-export const STREET = { wide: 540, tall: 960, foot: 800 } as const;
+export const STREET = { wide: 540, tall: 1140, foot: 800 } as const;
 const HOUSE = { left: 74, right: 466, top: 540 } as const;
 const ROOF = { ridge: 398, left: 48, right: 492, inset: 46 } as const;
 export const DOOR: Area = { x: 106, y: 610, w: 112, h: 178 };
@@ -135,7 +135,7 @@ function street(c: Pen) {
   const r = rng(61);
   let y = foot + 1;
   for (let row = 0; y < tall + 14; row++) {
-    const k = (y - foot) / (tall - foot),
+    const k = (y - foot) / 160,
       high = 6 + k * 13,
       long = 17 + k * 24;
     for (let x = -r() * long; x < wide;) {
@@ -278,8 +278,9 @@ function roof(c: Pen) {
   c.fillStyle = "rgba(255,230,190,.35)";
   c.fillRect(left - 1, eave - 2, right - left + 2, 2);
 }
+export const CHIMNEY: Area = { x: 390, y: 340, w: 36, h: 90 };
 function chimney(c: Pen) {
-  const at = { x: 390, y: 340, w: 36, h: 90 };
+  const at = CHIMNEY;
   bricks(c, at, 2);
   c.fillStyle = "rgba(60,20,24,.28)";
   c.fillRect(at.x + 22, at.y, 14, at.h);
@@ -511,8 +512,15 @@ function closedSign(c: Pen) {
   c.fillText("CLOSED", 0.5, 35.5);
   c.restore();
 }
-function doorLamp(c: Pen) {
-  const { x, y } = DOOR_LAMP;
+/** The lamp by the door hangs over the finished front, `turn` radians off its
+ *  hook. */
+export function doorLamp(c: Pen, turn = 0) {
+  const { x, y } = DOOR_LAMP,
+    hook = y - 34;
+  c.save();
+  c.translate(x, hook);
+  c.rotate(turn);
+  c.translate(-x, -hook);
   c.strokeStyle = INK;
   c.lineWidth = 3;
   c.beginPath();
@@ -540,6 +548,64 @@ function doorLamp(c: Pen) {
   c.rect(x - 6, y + 8, 12, 3);
   c.fill();
   line(c);
+  c.restore();
+}
+
+/** What shows behind the door as it opens: the shop, warm, its floor lit. */
+function insideTheDoor(c: Pen) {
+  const { x, y, w, h } = DOOR,
+    foot = y + h * 0.86,
+    wall = c.createLinearGradient(x, y, x, foot);
+  wall.addColorStop(0, "#8a4a2c");
+  wall.addColorStop(1, "#f0b061");
+  c.fillStyle = wall;
+  c.fillRect(x, y, w, foot - y);
+  c.fillStyle = "#c98a4e";
+  c.fillRect(x, foot, w, y + h - foot);
+  c.strokeStyle = INK;
+  c.lineWidth = EDGE;
+  c.strokeRect(x, foot, w, 0.01);
+}
+/** How far off we stand, against the leaf's width, and its widest angle. */
+const FAR = 3.4,
+  WIDEST = 1.25;
+/** The front with its door so far open, 0 to 1: the leaf swings inward about
+ *  its hinges on the left, with the sign that hangs on it. */
+export function openTheDoor(front: HTMLCanvasElement, open: number) {
+  const dense = front.width / STREET.wide,
+    { x, y, w, h } = DOOR,
+    { canvas, c } = newCanvas(front.width, front.height),
+    turn = open * WIDEST;
+  c.drawImage(front, 0, 0);
+  c.scale(dense, dense);
+  if (open <= 0) return canvas;
+  insideTheDoor(c);
+  const SLICE = 0.5,
+    lands = (u: number) => {
+      const far = 1 + ((u / w) * Math.sin(turn)) / FAR;
+      return { at: (u * Math.cos(turn)) / far, tall: 1 / far };
+    };
+  for (let u = 0; u < w; u += SLICE) {
+    const { at, tall } = lands(u),
+      next = lands(u + SLICE).at,
+      eye = y + h * 0.35;
+    c.drawImage(
+      front,
+      ...([(x + u) * dense, y * dense, SLICE * dense, h * dense] as const),
+      ...([x + at, eye - h * 0.35 * tall] as const),
+      ...([next - at + 0.35, h * tall] as const),
+    );
+  }
+  // Turned from the lamp, the leaf is darker, and its edge shows.
+  const edge = lands(w);
+  c.fillStyle = `rgba(30,14,30,${0.32 * open})`;
+  c.fillRect(x, y, edge.at, h);
+  c.fillStyle = "#3f7768";
+  c.fillRect(x + edge.at, y + h * 0.35 * (1 - edge.tall), 3, h * edge.tall);
+  c.strokeStyle = INK;
+  c.lineWidth = EDGE;
+  c.strokeRect(x + edge.at, y + h * 0.35 * (1 - edge.tall), 3, h * edge.tall);
+  return canvas;
 }
 
 export async function paintBakeryFront(dense: number) {
@@ -567,7 +633,6 @@ export async function paintBakeryFront(dense: number) {
   awning(c);
   door(c);
   closedSign(c);
-  doorLamp(c);
   shade(c, { x: 416, y: 797, w: 60, h: 8 }, 0.6, 4);
   stand(sack, 446, 803, 0.62);
   return canvas;

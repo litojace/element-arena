@@ -90,7 +90,10 @@ export function faded(out: Float32Array) {
 export const RINGS_OUT = 1.45;
 /** A piece as it is played, and when its last note starts. */
 export interface Played {
+  /** For both ears; or only the left one, where there is an `other`. */
   sound: Float32Array;
+  /** What the right ear hears of a piece whose players sit apart. */
+  other?: Float32Array;
   lastNote: number;
 }
 /** How long a piece has, and whether it is to be cut off in the middle. */
@@ -101,10 +104,19 @@ export interface Time {
   holds?: Stretch;
   /** And where its highest voice climbs, in the same. */
   climbs?: Stretch;
+  /** And the moments it is scored to, in the same. */
+  marks?: Readonly<Record<string, number>>;
+  /** And where somebody speaks over it, in the same. */
+  words?: readonly Stretch[];
 }
 /** The last of the four notes, in seconds from the first. */
 export const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;
 
+/** So long after its start a phrase played once begins. */
+const ONCE_AFTER = 0.02;
+/** The pace at which the last of four notes, played once, falls at `second`. */
+export const paceToEndAt = (second: number) =>
+  (second - ONCE_AFTER) / lastAt(PLAIN.pace);
 /** Four notes, once. */
 export function once(
   { seconds }: Time,
@@ -112,7 +124,7 @@ export function once(
   how: Partial<Playing>,
 ): Played {
   const out = silence(seconds),
-    after = 0.02;
+    after = ONCE_AFTER;
   phrase(out, after, notes, { ...PLAIN, ...how });
   return {
     sound: faded(out),

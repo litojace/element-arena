@@ -189,6 +189,10 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
       ink: fur.ink,
     });
   };
+  const wears = () => {
+    if (who === "cindrake") onForearm(BRACER_AT, () => drawBracer(c, fur.ink));
+    if (who === "coilemur") onForearm(COILS_AT, () => drawWristCoils(c));
+  };
   c.save();
   c.translate(arm.from.x, arm.from.y);
   c.scale(unit, unit);
@@ -201,6 +205,8 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
   } else if (only === "crook" && crook) {
     inFur(pathOf(crook.corner));
     drawFadingIn(c, crook.line, crook.thins, pen);
+    // (The turn's fur and line reach over the bracer's upper corner.)
+    wears();
   } else {
     if (claws) onForearm(1, () => drawClaws(c, fur, arm.curls));
     if (crook && !only) inFur(pathOf(crook.web));
@@ -230,8 +236,7 @@ export function drawBuiltArm(c: CanvasRenderingContext2D, arm: BuiltArm) {
         ...edgeOf(jointed, "outer", runsOn).reverse(),
       ]);
     else ink(shape);
-    if (who === "cindrake") onForearm(BRACER_AT, () => drawBracer(c, fur.ink));
-    if (who === "coilemur") onForearm(COILS_AT, () => drawWristCoils(c));
+    wears();
   }
   c.restore();
 }

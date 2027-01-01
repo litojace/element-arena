@@ -14,6 +14,10 @@ import {
   unframed,
 } from "../../../apps/client/src/champion-redesign/frame";
 import { CINDRAKE_TAIL } from "../../../apps/client/src/champion-redesign/plush/cindrake";
+import {
+  ribbon,
+  ribbonEdge,
+} from "../../../apps/client/src/champion-redesign/kit";
 import { MIDDLE as CINDRAKE_TAIL_BEHIND } from "../../../apps/client/src/champion-redesign/plush/cindrake-tail-behind";
 import {
   PYRANDA_TAIL,
@@ -29,13 +33,14 @@ import { partsInLook, type Looks } from "./looks";
 import { rasterize, type Picture } from "./paint";
 import { clipsItsShade, joinsTheBack, piecesOf } from "./tail-pieces";
 import { chainOf, type Spine, type Station } from "./tail-chain";
+import { reachOf, roundEnded } from "./tail-end";
 
 interface Tailed {
   front: Spine;
   side: Spine;
   /** From behind, where it isn't the front's mirrored: it starts on the back
    *  itself, so its first stretch lies there, always as it is drawn. */
-  behind?: { spine: Spine; still: number };
+  behind?: { spine: Spine; still: number; reach?: number };
   /** What is at its tip: fire stands upright whichever way the tail goes, a
    *  bead turns with it. */
   tip: "fire" | "bead";
@@ -43,7 +48,7 @@ interface Tailed {
 const TAILED: Partial<Record<CharacterId, Tailed>> = {
   cindrake: {
     ...{ front: CINDRAKE_TAIL, side: CINDRAKE_TAIL, tip: "fire" },
-    behind: { spine: CINDRAKE_TAIL_BEHIND, still: 0.3 },
+    behind: { spine: CINDRAKE_TAIL_BEHIND, still: 0.3, reach: 1.5 },
   },
   voltkit: {
     ...{ front: VOLTKIT_TAIL, side: VOLTKIT_TAIL, tip: "bead" },
@@ -72,7 +77,10 @@ export interface TailArt {
   length: Picture;
   glow: Picture;
   end: Picture;
-  /** Fire at its tip, which burns: in place of `end`. */
+  /** How far its round end goes past its spine's last point. */
+  reach: number;
+  /** Fire at its tip, which burns: in place of `end`. (The game draws its
+   *  outlines on the right from behind too, and turns the whole tail over.) */
   flame?: FlameArt;
 }
 /** Pixels an art unit: fine enough for a figure 1100 pixels tall. */
@@ -98,6 +106,21 @@ function fromItsJoint(asset: RigAsset, [x, y]: Spine[number]) {
     JOINT.y + asset.y / JOINT.scale,
   ]);
   return { x: x - jointX, y: y - jointY };
+}
+/** That drawing with its tail's end round. The game's is cut straight across: its
+ *  flame always hides that, and a film's can be small, or out. */
+function withRoundEnd(key: string, drawing: string, spine: Spine) {
+  const round = roundEnded(spine),
+    swaps = [
+      [ribbon(spine), ribbon(round)],
+      [ribbonEdge(spine, [0, 0]), ribbonEdge(round, [0, 0])],
+    ].filter(([was]) => drawing.includes(`"${was}"`));
+  if (!swaps.length)
+    throw new Error(`${key}: its tail does not follow its spine any more`);
+  return swaps.reduce(
+    (all, [was, is]) => all.replaceAll(`"${was}"`, `"${is}"`),
+    drawing,
+  );
 }
 /** A drawing's pieces, each as a drawing of its own. In a costume the whole
  *  tail is in a clip too (`…-keep`), and the cloth over its root comes last. */
@@ -156,8 +179,12 @@ async function paintTail(
   if (!asset) throw new Error(`${key}: the game has no such tail`);
   const fromBack = view === "up" ? behind : undefined,
     spine = fromBack?.spine ?? (view === "left" ? side : front),
+    drawing = drawingOf(asset),
+    // (From behind Cindrake's is a drawing of its own, its end round already.)
+    ended =
+      tip === "fire" && !fromBack ? withRoundEnd(key, drawing, spine) : drawing,
     joins = joinsTheBack(id, view, look),
-    parts = takenApart(key, drawingOf(asset), joins),
+    parts = takenApart(key, ended, joins),
     rest = chainOf(spine),
     paint = (name: string, art: string) => {
       const own = `<g transform="${UNFRAME}">${art}</g>`;
@@ -171,6 +198,7 @@ async function paintTail(
   return {
     tip,
     rest,
+    reach: fromBack?.reach ?? reachOf(spine),
     root: { x: spine[0][0], y: spine[0][1] },
     fromJoint: fromBack ? fromItsJoint(asset, spine[0]) : { x: 0, y: 0 },
     still: fromBack?.still ?? 0,

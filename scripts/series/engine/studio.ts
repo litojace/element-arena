@@ -2,7 +2,8 @@
  * What every scene draws with, whatever its place: the canvas, the cast on
  * its rigs, the light, and how a figure, a shadow and the box are put down.
  */
-import { framed } from "../../../apps/client/src/champion-redesign/frame";
+import { ART_IN_RIG, RIG_TALL } from "./rig-size";
+import { BODY_ART_IN_RIG } from "./body-size";
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
 import { boxPath, footPath, type BoxState } from "../props/box-in-view";
@@ -10,9 +11,10 @@ import { drawBoxFrom } from "../props/box-picture";
 import { FRONT, MIDDLE, seenBox, type BoxView } from "../props/box-view";
 import type { ArmPart, BentArm } from "./arms";
 import type { Built } from "./construction";
-import type { DrawnLimb } from "./limb-roots";
+import type { LegLine } from "../props/leg-line";
+import type { DrawnLimb, LegPart } from "./limb-roots";
 import type { MarkedEnd } from "./hidden-ends";
-import { markBox, type MarkedSubject } from "./subjects";
+import { markBox, type MarkedSubject, type Subject } from "./subjects";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
@@ -24,14 +26,8 @@ import type { Tails } from "./tails";
 import type { Draw } from "./within";
 import type { MarkedTip } from "./tip-lights";
 
-/** A champion's height in rig units. */
-export const RIG_TALL = 85;
-/** Rig units an art unit: what is drawn in the champions' own art units. */
-export const ART_IN_RIG = 0.5;
-/** And one of the body's own art, which the finished picture draws smaller
- *  (champion-redesign/frame.ts). */
-export const BODY_ART_IN_RIG =
-  (ART_IN_RIG * (framed(200, 0)[0] - framed(100, 0)[0])) / 100;
+export { ART_IN_RIG, RIG_TALL };
+export { BODY_ART_IN_RIG };
 /** The pale rim round eyes in the dark, in cell pixels. */
 const EYE_RIM = 11;
 
@@ -135,6 +131,10 @@ export async function createStudio(
     lidsDrawn: [] as number[],
     /** How each arm and leg a scene bent leaves its body, for the same. */
     limbsDrawn: [] as DrawnLimb[],
+    /** Whether the shot on now asks for soft legs (episode.ts). */
+    softLegs: false,
+    /** The line round each soft leg in this frame, for check-leg-lines.mts. */
+    legLines: [] as (LegLine & { who: string; leg: LegPart })[],
     /** Whoever this frame drew, once somebody asks to see how they are built
      *  (engine/construction.ts). */
     built: undefined as Built[] | undefined,
@@ -147,6 +147,10 @@ export async function createStudio(
     /** What this frame may be about, marked, once somebody asks
      *  (engine/subjects.ts). */
     subjects: undefined as MarkedSubject[] | undefined,
+    /** And only this one of them, if it says one. */
+    marksOnly: undefined as Subject | undefined,
+    /** How big a mark is, if not as ever: bigger on a sheet that is shown small. */
+    markSize: undefined as number | undefined,
     /** How far what lies on a head reaches into it in this frame, in rig units,
      *  once somebody asks (props/rests-on.ts): for check-rests.mts. */
     rests: undefined as { who: string; into: number }[] | undefined,

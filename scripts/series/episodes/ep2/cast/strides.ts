@@ -1,6 +1,9 @@
 /** Legs that are the same on more than one of the cast, facing left: hips and
  *  ankles in rig units from the feet's own middle. */
+import { feetApart } from "../../../engine/feet-apart";
 import { ANKLE_FLAT, type LegPose } from "../../../engine/legs";
+import { RIG_TALL } from "../../../engine/rig-size";
+import { higherBehind, type Lens, type Place } from "../kitchen/lens";
 
 /** One long stride: the far foot ahead in the air, the near one pushing off. */
 export const LUNGING: readonly LegPose[] = [
@@ -25,6 +28,13 @@ export const PLANTED: readonly LegPose[] = [
     ...{ near: true, down: true },
   },
 ];
+/** The same for one who stands at `at`, its far foot where the lens has it on
+ *  that floor. (A scene asks for it: nobody's feet go there by themselves.) */
+export const plantedSeen = (lens: Lens, at: Place): LegPose[] =>
+  feetApart(
+    PLANTED,
+    (away) => higherBehind(lens, at, away / RIG_TALL) * RIG_TALL,
+  );
 /** The same legs, facing right. */
 export const facingRight = (legs: readonly LegPose[]): LegPose[] =>
   legs.map((it) => ({

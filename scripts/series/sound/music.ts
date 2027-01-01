@@ -2,8 +2,17 @@
 import type { MusicCue, Stretch } from "../engine/scene";
 import { KITCHEN_PIECES } from "./music-kitchen";
 import { ROOF_PIECES } from "./music-roof";
+import { SCORED_PIECES } from "./score/pieces";
 import { playSuspense } from "./suspense";
-import { NOTES, once, RINGS_OUT, song, type Played, type Time } from "./tune";
+import {
+  NOTES,
+  once,
+  paceToEndAt,
+  RINGS_OUT,
+  song,
+  type Played,
+  type Time,
+} from "./tune";
 
 /** The way home: down to the note the tune is about. */
 const HOME = [3, 7, 5, 0] as const;
@@ -15,6 +24,7 @@ const SIGNATURE = { loud: 1.15, bell: 1.6 } as const;
 const PIECES: Record<string, (time: Time) => Played> = {
   ...KITCHEN_PIECES,
   ...ROOF_PIECES,
+  ...SCORED_PIECES,
   "tune-ends": (time) => once(time, NOTES, SIGNATURE),
   "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
   suspense: ({ seconds, holds, climbs }) => ({
@@ -68,8 +78,12 @@ const PIECES: Record<string, (time: Time) => Played> = {
       [12, 15, 14, 12],
       { pace: 0.6, loud: 0.7, rings: 1.1 },
     ),
+  // Its last note falls where the picture says (`lands`), if it says so.
   "slow-fall": (time) =>
-    once(time, [15, 12, 10, 3], { pace: 2.16, string: 0, bell: 3 }),
+    once(time, [15, 12, 10, 3], {
+      pace: time.marks?.lands ? paceToEndAt(time.marks.lands) : 2.16,
+      ...{ string: 0, bell: 3 },
+    }),
   lullaby: (time) =>
     song(time, 2.9, [NOTES], NOT_HOME, {
       pace: 1.35,
@@ -79,9 +93,9 @@ const PIECES: Record<string, (time: Time) => Played> = {
     }),
 };
 export function playMusic(cue: MusicCue) {
-  const { piece, from, to, stops = false, holds, climbs } = cue;
-  const inItsOwn = (it?: Stretch) =>
-    it && { from: it.from - from, to: it.to - from };
+  const { piece, from, to, stops = false, holds, climbs, marks, words } = cue;
+  const moved = (it: Stretch) => ({ from: it.from - from, to: it.to - from }),
+    inItsOwn = (it?: Stretch) => it && moved(it);
   const play = PIECES[piece];
   if (!play) throw new Error(`No piece of music called "${piece}"`);
   const played = play({
@@ -89,6 +103,12 @@ export function playMusic(cue: MusicCue) {
       stops,
       holds: inItsOwn(holds),
       climbs: inItsOwn(climbs),
+      marks:
+        marks &&
+        Object.fromEntries(
+          Object.entries(marks).map(([name, at]) => [name, at - from]),
+        ),
+      words: words?.map(moved),
     }),
     ends = from + played.lastNote + RINGS_OUT;
   if (!stops && ends > to + 1e-6)

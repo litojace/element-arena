@@ -14,7 +14,10 @@ export function turnedRound({
     legs: legs && facingRight(legs),
     box:
       box && !box.onHead
-        ? { ...box, x: -box.x, tip: box.tip && -box.tip }
+        ? {
+            ...{ ...box, x: -box.x, tip: box.tip && -box.tip },
+            turned: box.turned && -box.turned,
+          }
         : box,
   };
 }

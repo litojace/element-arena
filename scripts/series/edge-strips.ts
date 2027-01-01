@@ -44,3 +44,30 @@ export function stripAt({ gray, length, depth }: Band): number {
     if (starts[y - 1] + starts[y] >= length * SHARE) return y;
   return 0;
 }
+/** How far in from an edge it looks, in pixels. */
+const DEEP = 64;
+export const SIDES = ["top", "bottom", "left", "right"] as const;
+export type Side = (typeof SIDES)[number];
+export interface Size {
+  width: number;
+  height: number;
+}
+/** What lies along that side, the outermost line first. */
+export function bandOf(
+  frame: Uint8Array,
+  side: Side,
+  { width, height }: Size,
+): Band {
+  const flat = side === "top" || side === "bottom",
+    length = flat ? width : height,
+    gray = new Uint8Array(length * DEEP);
+  // The outermost spot of the first line, and the ways along and in.
+  const start =
+    side === "bottom" ? (height - 1) * width : side === "right" ? width - 1 : 0;
+  const along = flat ? 1 : width,
+    inward = { top: width, bottom: -width, left: 1, right: -1 }[side];
+  for (let deep = 0; deep < DEEP; deep++)
+    for (let i = 0; i < length; i++)
+      gray[deep * length + i] = frame[start + i * along + deep * inward];
+  return { gray, length, depth: DEEP };
+}

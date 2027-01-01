@@ -95,6 +95,24 @@ const puff = (seconds: number, seed: number) => {
     (t) => air.run(n()) * envelope(t, seconds, 0.02, seconds * 0.85),
   );
 };
+/** A soft paw that lands on marble: a low, round pat with no click in it.
+ *  `seed`: another pitch each time. */
+const softPaw = (seed: number) => {
+  const random = randomFrom(Math.round(seed * 1000) + 11),
+    hz = 150 + 70 * random(),
+    pads = filter("low", 520 + 260 * random()),
+    n = noise(Math.round(seed * 1000) + 12);
+  return sound(
+    0.2,
+    (t) =>
+      (0.55 *
+        Math.sin(2 * Math.PI * (hz * t - 90 * t * t)) *
+        Math.exp(-t / 0.034) +
+        1.5 * pads.run(n()) * Math.exp(-t / 0.028)) *
+      Math.min(1, t / 0.007) *
+      envelope(t, 0.2, 0.007, 0.08),
+  );
+};
 /** Heels through flour: a dry furrow, a little uneven. */
 const plow = (seconds: number, at: number) =>
   breeze(
@@ -193,6 +211,59 @@ function spark(seconds: number) {
   );
   return gathers;
 }
+/** Current that gathers in a ball: a hum that climbs, and a fine crackle. */
+function orbHums(seconds: number) {
+  const n = noise(220),
+    random = randomFrom(221),
+    spit = filter("high", 2600);
+  let turn = 0,
+    crack = 0;
+  return sound(seconds, (t) => {
+    const k = t / seconds,
+      hz = 190 * 2 ** (1.5 * k * k);
+    turn += (2 * Math.PI * hz) / RATE;
+    if (random() < (14 + 50 * k) / RATE) crack = 0.5 + 0.5 * random();
+    crack *= 0.996;
+    return (
+      ((Math.sin(turn) +
+        0.5 * Math.sin(2 * turn + 0.3) +
+        0.3 * Math.sin(3 * turn)) *
+        0.2 *
+        (0.85 + 0.15 * Math.sin(2 * Math.PI * (7 + 9 * k) * t)) +
+        spit.run(n() * crack) * 0.3) *
+      (0.25 + 0.75 * k) *
+      envelope(t, seconds, 0.12, 0.05)
+    );
+  });
+}
+/** The bolt goes by: bright, down from high, with sparks behind it. */
+function boltFlies(seconds: number) {
+  const out = whoosh(seconds, 3000, 1000, 222);
+  laidOver(
+    out,
+    sings(
+      seconds,
+      (t) => 1500 * (520 / 1500) ** (t / seconds),
+      (t) => 0.3 * envelope(t, seconds, 0.012, seconds * 0.5),
+      0.2,
+    ),
+    0,
+  );
+  return out;
+}
+/** It strikes cloth: a short bright snap, and current that dies away in it. */
+function zap() {
+  const n = noise(223),
+    bright = filter("band", 2300, 0.7);
+  return sound(0.34, (t) => {
+    const buzz = 0.5 + 0.5 * Math.sin(2 * Math.PI * 96 * t) ** 3;
+    return (
+      bright.run(n()) *
+      (0.9 * Math.exp(-t / 0.018) + 0.32 * buzz * Math.exp(-t / 0.09)) *
+      envelope(t, 0.34, 0.003, 0.1)
+    );
+  });
+}
 /** Fire that swells: a soft roar with a flutter in it. */
 const roar = (seconds: number, rises: number) =>
   breeze(
@@ -252,19 +323,17 @@ const thunk = () => {
   return out;
 };
 /** Iron that shrinks: a dry tick now and then, never at a beat. */
+/** One of them, `higher` from 0 to 1. */
+const ironTick = (higher: number) =>
+  hit(0.14, [
+    { hz: 1760 + 500 * higher, dies: 0.02, loud: 0.3 },
+    { hz: 3100, dies: 0.01, loud: 0.14 },
+  ]);
 function ironTicks(seconds: number) {
   const out = silence(seconds),
     random = randomFrom(212);
   for (let at = 0.25; at < seconds - 0.15; at += 0.35 + 0.75 * random())
-    laidOver(
-      out,
-      hit(0.14, [
-        { hz: 1760 + 500 * random(), dies: 0.02, loud: 0.3 },
-        { hz: 3100, dies: 0.01, loud: 0.14 },
-      ]),
-      at,
-      0.5 + 0.5 * random(),
-    );
+    laidOver(out, ironTick(random()), at, 0.5 + 0.5 * random());
   return out;
 }
 /** A lamp comes back: a tick, and its hum with it. */
@@ -296,7 +365,7 @@ const rustle = (seconds: number) =>
 
 export const kitchenSounds: Makers = {
   ...cutSounds,
-  "box-slides": (s) => boxSlides(s.for ?? 2, s.at),
+  "box-slides": (s) => boxSlides(s.for ?? 2, s.at, s.quick),
   "flour-plowed": (s) => plow(s.for ?? 2, s.at),
   "flour-falls": (s) => flourFalls(s.for ?? 1),
   puff: (s) => puff(s.for ?? 0.5, 214),
@@ -332,6 +401,10 @@ export const kitchenSounds: Makers = {
   "paper-bag": (s) => paper(s.for ?? 0.4, 218),
   "bag-drops": bagDrops,
   "nut-rolls": (s) => nutRolls(s.for ?? 0.9),
+  "soft-paw": (s) => softPaw(s.at),
+  "orb-hums": (s) => orbHums(s.for ?? 1),
+  "bolt-flies": (s) => boltFlies(s.for ?? 0.4),
+  zap,
   spark: (s) => spark(s.for ?? 0.5),
   "fire-swells": (s) => roar(s.for ?? 1, 0.4),
   "flame-gutters": (s) => gutters(s.for ?? 2),
@@ -344,6 +417,7 @@ export const kitchenSounds: Makers = {
     laidOver(out, pat(219), 0, 0.6);
     return out;
   },
+  "iron-tick": () => ironTick(0.4),
   "iron-ticks": (s) => ironTicks(s.for ?? 2),
   "bulb-on": bulbOn,
   "lamp-hum": (s) => lampHum(s.for ?? 2),

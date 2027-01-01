@@ -10,29 +10,48 @@ import { ALL_LIT } from "../kitchen/evening";
 import type { Shown } from "../kitchen-stage";
 import type { KitchenShot } from "./shot";
 
-interface Posed extends Partial<Omit<Shown, "lens" | "actors" | "things">> {
+interface Posed extends Partial<
+  Omit<Shown, "lens" | "actors" | "things" | "covers">
+> {
   lens: Shown["lens"];
   who: readonly Actor[];
   things?: (ready: Ready) => Shown["things"];
+  covers?: (ready: Ready) => Shown["covers"];
   over?: KitchenShot["over"];
+  words?: KitchenShot["words"];
+  /** When its still is taken: once all its words are there. */
+  still?: number;
 }
 /** Every face they have in it: what their rigs must load. */
-const facesOf = (who: readonly Actor[]): FaceTable =>
+export const facesOf = (who: readonly Actor[]): FaceTable =>
   Object.fromEntries(
-    who.map(({ id, mood = "normal", gaze }) => [
+    who.map(({ id, mood = "normal", gaze, plain, afraid }) => [
       id,
-      [{ from: 0, gaze, mood: isStoryMood(mood) ? mood : "normal" }],
+      [
+        {
+          from: 0,
+          gaze,
+          plain: !!plain,
+          afraid,
+          mood: isStoryMood(mood) ? mood : "normal",
+        },
+      ],
     ]),
   );
 export const posed = (
   shot: number,
-  { who, things, over, ...scene }: Posed,
+  { who, things, covers, over, words, still = 0, ...scene }: Posed,
 ): KitchenShot => ({
-  ...{ shot, seconds: 1, still: 0, over },
+  ...{ shot, seconds: 1, still, over, words },
   cast: who.map(({ id }) => id),
   faces: facesOf(who),
   shows: (_, ready) => ({
     ...{ ovenOpen: 1, evening: ALL_LIT },
-    ...{ ...scene, actors: who, things: things?.(ready) },
+    ...{
+      ...scene,
+      actors: who,
+      things: things?.(ready),
+      covers: covers?.(ready),
+    },
   }),
 });

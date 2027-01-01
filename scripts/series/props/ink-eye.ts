@@ -119,7 +119,7 @@ export function drawArm(
 /** The sly eye, `open` of the way, and where it looks. */
 export function drawEye(
   c: CanvasRenderingContext2D,
-  s: Smear,
+  s: Pick<Smear, "x" | "y" | "eye">,
   { open, x: gx, y: gy }: Look,
 ) {
   if (open <= 0.01) return;

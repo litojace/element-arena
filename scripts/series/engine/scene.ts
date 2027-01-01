@@ -18,8 +18,13 @@ export interface Sound<Kind extends string = string> {
   /** One behind the picture (sound/beds.ts) comes up from nothing in so many
    *  seconds. */
   risesFor?: number;
-  /** One that comes again and again, but no steps: every so many seconds. */
+  /** A tick or a pluck that comes again and again: every so many seconds.
+   *  Never feet: those have `lands`. */
   every?: number;
+  /** What scrapes along: it goes so many times as fast. */
+  quick?: number;
+  /** One of several alike, each with its own voice: which, from 0 on. */
+  nth?: number;
   /** Steps: when each foot comes down, in seconds from `at`, as the picture has
    *  it (check-step-sounds.mts reads them off it). */
   lands?: readonly number[];
@@ -46,6 +51,11 @@ export interface MusicCue extends Stretch {
   holds?: Stretch;
   /** Its highest voice goes up a half step there, and stays. */
   climbs?: Stretch;
+  /** The moments of the picture it is scored to, by their names in its score
+   *  (sound/score/marks.ts), in the film's seconds. */
+  marks?: Readonly<Record<string, number>>;
+  /** Where somebody speaks over it, for a score that makes room. */
+  words?: readonly Stretch[];
 }
 /** A scene's data: read by the picture (a page) and by the sound (node). */
 export interface SceneScript {

@@ -8,18 +8,22 @@ import { bows, leansBack, tilts } from "./leaning";
 import type { LinePose } from "./line-pose";
 
 const { front, side } = posesOf("mossloth");
-/** As high as it goes: beside the cheek, out to the side, all three claws
- *  clear of the head (puppet/poses/ep2-6b-arm). */
-const HIGHEST = { upper: 84, fore: 132 } as const;
+/** Out before it, to who stands there. */
+const PAW_IN_PAW = { upper: 72, fore: 80 } as const;
 
 export const MOSSLOTH_LINES: readonly LinePose[] = [
   {
     shot: 12,
     line: "...Spoon.",
     pose: {
-      ...{ facing: "down", mood: "listening", gaze: "up-left" },
-      mouth: "small",
-      act: (s) => tilts(s, -9),
+      // (Round to the wall and up, where the shadow is.)
+      ...{ facing: "left", mood: "listening", mouth: "small" },
+      // (Its far paw is still in Pyranda's.)
+      arms: both(PAW_IN_PAW, side.hangs),
+      act(s) {
+        leansBack(s, 11);
+        bows(s, -20);
+      },
     },
   },
   {
@@ -64,7 +68,7 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     shot: 34,
     line: "(its arm starts up)",
     pose: {
-      ...{ facing: "down", mood: "determined", gaze: "left", mouth: "shut" },
+      ...{ facing: "down", mood: "worried", gaze: "left", mouth: "small" },
       arms: both({ upper: 52, fore: 44 }, front.hangs),
     },
   },
@@ -78,12 +82,11 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     },
   },
   {
-    shot: 42,
-    line: "(only now its arm is up)",
+    shot: 42.5,
+    line: "(only now its arms are up: Sloth Time, as in episode 1)",
     pose: {
-      ...{ facing: "down", mood: "normal", gaze: "up", mouth: "shut" },
-      // (Not the one beside the leaves in its moss.)
-      arms: both(front.hangs, HIGHEST),
+      ...{ facing: "right", mood: "gentle", mouth: "shut" },
+      arms: both(side.farReaches, side.reaches),
     },
   },
   {
@@ -100,3 +103,7 @@ export const MOSSLOTH_LINES: readonly LinePose[] = [
     },
   },
 ];
+
+/** The blast shook some of the flour off Mossloth, too: the rest stays. It is
+ *  the last to hurry and pat it off. */
+export const STILL_DUSTED = 0.55;

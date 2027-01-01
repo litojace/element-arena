@@ -2,7 +2,7 @@
  * The iron oven, flat, in cm: the face with its mouth, which looks along the
  * bench, the side we see from the middle of the room, and its door.
  */
-import { OVEN } from "../kitchen-map";
+import { BENCH, OVEN } from "../kitchen-map";
 import { EDGE, INK, iron, rivet, type Area, type Pen } from "./materials";
 import { CM, painted } from "./surfaces";
 
@@ -14,7 +14,7 @@ export const FACE = {
   tall: OVEN.tall * CM,
 } as const;
 export const SIDE = { wide: (OVEN.face - OVEN.left) * CM } as const;
-const HOLE: Area = {
+export const HOLE: Area = {
   x: (OVEN.front - mouth.front) * CM,
   y: FACE.tall - (0.24 + mouth.tall) * CM,
   w: (mouth.front - mouth.back) * CM,
@@ -115,6 +115,15 @@ function glass(c: Pen, { x, y, w, h }: Area) {
   c.fill();
   c.restore();
 }
+/** In the leaf's drawing, in cm. */
+const GLASS: Area = { x: 29, y: 22, w: 46, h: 37 };
+/** The middle of that glass in the room, the door shut, and how wide it is. */
+export const DOOR_GLASS = {
+  x: OVEN.face,
+  y: mouth.back + (GLASS.x + GLASS.w / 2) / CM,
+  up: BENCH.tall + mouth.tall - (GLASS.y + GLASS.h / 2) / CM,
+  wide: GLASS.w / CM,
+} as const;
 /** The door's own leaf; its hinges are on its left. */
 export const paintLeaf = () =>
   painted(LEAF.wide, LEAF.tall, 6, (c) => {
@@ -122,7 +131,7 @@ export const paintLeaf = () =>
     iron(c, { x: 0, y: 0, w, h }, 21, "#4b4954");
     plate(c, { x: 7, y: 7, w: w - 14, h: h - 14 });
     rivets(c, { x: 3.6, y: 3.6, w: w - 7.2, h: h - 7.2 }, 13);
-    glass(c, { x: 29, y: 22, w: 46, h: 37 });
+    glass(c, GLASS);
     for (const y of [15, h - 22]) {
       band(c, 0, y, 24, 6.5);
       rivet(c, 6, y + 3.2);
@@ -154,7 +163,9 @@ export const paintLeaf = () =>
     c.strokeRect(0.5, 0.5, w - 1, h - 1);
   });
 
-function fire(c: Pen) {
+/** The way into it, to clip to. */
+export const mouthShape = (c: Pen) => arch(c, HOLE);
+function vault(c: Pen) {
   const { x, y, w, h } = HOLE;
   c.save();
   arch(c, HOLE);
@@ -173,7 +184,7 @@ function fire(c: Pen) {
   deep.addColorStop(1, "#4a0f12");
   c.fillStyle = deep;
   c.fillRect(x, y, w, h);
-  // The vault inside, brick on brick, and the shade its rim throws in.
+  // Its lining, brick on brick, and the shade its rim throws in.
   c.strokeStyle = "rgba(54,8,10,.5)";
   c.lineWidth = 1.2;
   for (let i = 1; i < 5; i++) {
@@ -181,63 +192,11 @@ function fire(c: Pen) {
     arch(c, { x: x + k, y: y + k * 0.9, w: w - k * 2, h: h - k * 0.9 });
     c.stroke();
   }
-  const tongue = (at: number, wide: number, tall: number, color: string) => {
-    const foot = y + h + 2;
-    c.fillStyle = color;
-    c.beginPath();
-    c.moveTo(at - wide, foot);
-    c.bezierCurveTo(
-      at - wide * 1.2,
-      foot - tall * 0.5,
-      at - wide * 0.1,
-      foot - tall * 0.5,
-      at + wide * 0.16,
-      foot - tall,
-    );
-    c.bezierCurveTo(
-      at + wide * 0.3,
-      foot - tall * 0.6,
-      at + wide * 1.3,
-      foot - tall * 0.42,
-      at + wide,
-      foot,
-    );
-    c.fill();
-  };
-  c.filter = `blur(${0.7 * DENSE}px)`;
-  for (const [k, wide, tall] of [
-    [0.13, 11, 34],
-    [0.32, 13, 52],
-    [0.52, 15, 62],
-    [0.72, 13, 47],
-    [0.89, 11, 36],
-  ] as const) {
-    tongue(x + w * k, wide, tall, "rgba(255,104,28,.85)");
-    tongue(x + w * k + 1, wide * 0.68, tall * 0.68, "rgba(255,186,62,.92)");
-    tongue(x + w * k + 1, wide * 0.36, tall * 0.4, "rgba(255,246,198,.95)");
-  }
-  c.filter = "none";
-  // Logs, black against it.
-  for (const [lx, turn] of [
-    [0.33, 0.12],
-    [0.66, -0.15],
-  ] as const) {
-    c.save();
-    c.translate(x + w * lx, y + h - 5);
-    c.rotate(turn);
-    c.fillStyle = "#3a150f";
-    c.beginPath();
-    c.roundRect(-20, -4.6, 40, 9, 4);
-    c.fill();
-    c.fillStyle = "#ff7a2a";
-    for (let i = -14; i < 18; i += 7) c.fillRect(i, -4.6, 3, 1.2);
-    c.restore();
-  }
   c.restore();
 }
 
-/** The fire alone, as big as the face: it shines by itself. */
-export const paintFire = () => painted(FACE.wide, FACE.tall, DENSE, fire);
+/** What glows behind the fire, as big as the face (oven-fire.ts). */
+export const paintVault = () => painted(FACE.wide, FACE.tall, DENSE, vault);
 
 /** The face along the bench. */
 export const paintFace = (open: boolean) =>

@@ -4,6 +4,16 @@ import {
   texture,
 } from "../../../../../apps/client/src/lobby-dens/paint-kit";
 import type { Area, Pen } from "./materials";
+import type { Surface } from "./surfaces";
+
+/** Flour is the whitest thing there is: the lamps' yellow and the floor's shade
+ *  hardly stay on it. */
+export const FLOUR_ON_FUR = {
+  ...{ share: 0.95, by: [1.3, 1.3, 1.32] },
+} as const satisfies Surface["spared"];
+export const FLOUR_LYING = {
+  ...{ share: 0.8, by: [1.03, 1.01, 1.04] },
+} as const satisfies Surface["spared"];
 
 /** A thin film: `much` 0 to 1, thicker near `round` (a sack), if any. */
 export function dustWithFlour(

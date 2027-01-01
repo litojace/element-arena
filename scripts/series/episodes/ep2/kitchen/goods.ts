@@ -4,6 +4,16 @@ const PEN = "#0d0d0f";
 const ink = (w: number) =>
   `stroke="${PEN}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 
+/** The red wheat on a sack of flour, its middle `y` over the foot. */
+const wheatSign = (y: number) =>
+  `<g transform="translate(0 ${y})"><circle r="17" fill="none" stroke="#a2503a" stroke-width="2.6" opacity=".85"/><path d="M0 13V-11" stroke="#a2503a" stroke-width="2.2"/><g fill="#a2503a">${[
+    -9, -3, 3,
+  ]
+    .map(
+      (y) =>
+        `<path d="M0 ${y + 4}Q-8 ${y + 1} -7 ${y - 5}Q-1 ${y - 4} 0 ${y + 4}ZM0 ${y + 4}Q8 ${y + 1} 7 ${y - 5}Q1 ${y - 4} 0 ${y + 4}Z"/>`,
+    )
+    .join("")}<path d="M0 -8Q-4 -12 0 -16Q4 -12 0 -8Z"/></g></g>`;
 /** Burlap, open at the top, rolled down over the flour: 80 by 110. */
 export const flourSack = () => `
 <path d="M-37 -2C-43 -28 -38 -62 -34 -88C-20 -96 20 -96 34 -88C38 -62 43 -28 37 -2C20 3 -20 3 -37 -2Z" fill="#d9bd8c" ${ink(1.8)}/>
@@ -11,19 +21,27 @@ export const flourSack = () => `
 <path d="M37 -2C43 -28 38 -62 34 -88C27 -58 34 -26 22 0Z" fill="#8a6238" opacity=".4"/>
 <g fill="none" stroke="#8f6a3e" stroke-width="1" opacity=".55"><path d="M-24 -4C-28 -30 -23 -60 -22 -84M-9 -1C-11 -34 -8 -60 -9 -88M8 -1C10 -30 7 -62 9 -88M23 -4C27 -34 22 -60 22 -84"/><path d="M-39 -20C-20 -15 20 -15 40 -20M-38 -40C-20 -35 20 -35 39 -40M-37 -62C-20 -57 20 -57 37 -62"/></g>
 <path d="M-30 -7C-24 -14 -26 -22 -31 -27M30 -8C23 -15 25 -24 31 -30" fill="none" ${ink(1.2)} opacity=".6"/>
-<g transform="translate(0 -44)"><circle r="17" fill="none" stroke="#a2503a" stroke-width="2.6" opacity=".85"/><path d="M0 13V-11" stroke="#a2503a" stroke-width="2.2"/><g fill="#a2503a">${[
-  -9, -3, 3,
-]
-  .map(
-    (y) =>
-      `<path d="M0 ${y + 4}Q-8 ${y + 1} -7 ${y - 5}Q-1 ${y - 4} 0 ${y + 4}ZM0 ${y + 4}Q8 ${y + 1} 7 ${y - 5}Q1 ${y - 4} 0 ${y + 4}Z"/>`,
-  )
-  .join("")}<path d="M0 -8Q-4 -12 0 -16Q4 -12 0 -8Z"/></g></g>
+${wheatSign(-44)}
 <path d="M-32 -92C-28 -107 -12 -106 -4 -109C6 -112 24 -107 32 -92C20 -86 -20 -86 -32 -92Z" fill="#fffaf0" ${ink(1.4)}/>
 <path d="M-14 -96C-6 -102 8 -101 16 -95" fill="none" stroke="#dccdb8" stroke-width="1.6"/>
 <path d="M-38 -86C-41 -93 -37 -99 -31 -97C-16 -88 16 -88 31 -97C37 -99 41 -93 38 -86C22 -76 -22 -76 -38 -86Z" fill="#e8cf9f" ${ink(1.6)}/>
 <path d="M-34 -91C-18 -82 18 -82 34 -91" fill="none" stroke="#9c7647" stroke-width="1.1"/>
 <g transform="translate(24 -16) rotate(8)"><path d="M-7 -7H7V6H-7Z" fill="#c79a62" ${ink(1.1)}/><path d="M-9 -4H-5M-9 1H-5M5 -4H9M5 1H9M-3 -9V-5M3 -9V-5M-3 4V8M3 4V8" ${ink(0.9)}/></g>`;
+
+/** The same one when it has burst: two flaps of its cloth, fallen open, and the
+ *  heap of flour that was in it. (Low: standing, its rags looked like the ears of
+ *  whoever was before it.) */
+export const burstSack = () => `
+<path d="M-62 0C-54 -12 -40 -21 -24 -26C-8 -33 10 -33 25 -25C42 -19 54 -10 62 0Z" fill="#fbfaf6" ${ink(1.3)}/>
+<path d="M-24 -24C-14 -28 2 -30 14 -27M20 -20C28 -18 36 -13 42 -8" fill="none" stroke="#e2dbe6" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M-52 0C-60 -9 -58 -22 -48 -27C-44 -35 -36 -33 -32 -27C-26 -31 -21 -25 -22 -19C-15 -13 -14 -5 -18 0C-29 3 -41 3 -52 0Z" fill="#d9bd8c" ${ink(1.8)}/>
+<path d="M-48 -27C-44 -35 -36 -33 -32 -27C-26 -31 -21 -25 -22 -19C-29 -22 -39 -23 -48 -27Z" fill="#6f4d2c" ${ink(1.2)}/>
+<path d="M-52 0C-60 -9 -58 -22 -48 -27C-50 -17 -49 -8 -42 1Z" fill="#f4deb4" opacity=".7"/>
+<path d="M-38 -17C-41 -11 -40 -5 -36 -1M-29 -15C-28 -9 -30 -5 -27 -1" fill="none" ${ink(1)} opacity=".5"/>
+<path d="M20 0C15 -7 17 -16 25 -18C28 -25 36 -24 39 -19C46 -21 52 -15 50 -9C54 -6 54 -2 52 0C42 3 30 3 20 0Z" fill="#d9bd8c" ${ink(1.8)}/>
+<path d="M25 -18C28 -25 36 -24 39 -19C46 -21 52 -15 50 -9C42 -13 33 -15 25 -18Z" fill="#6f4d2c" ${ink(1.2)}/>
+<path d="M52 0C54 -2 54 -6 50 -9C46 -5 44 -2 38 1.500Z" fill="#8a6238" opacity=".4"/>
+<path d="M-60 -1C-46 -8 -32 -4 -20 -5C-6 -10 8 -9 20 -5C34 -4 50 -6 62 -1L58 3H-56Z" fill="#fbfaf6"/>`;
 
 /** One of the bench's feet: a square post under a collar, on a block. Whatever
  *  part of it shows past somebody still reads as furniture. */

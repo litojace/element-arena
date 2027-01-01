@@ -11,6 +11,10 @@ import type { FigurePose } from "./figures";
 import type { Placed } from "./stage";
 
 const isArmed = (id: CharacterId): id is Armed => id in RESTING;
+/** Whether Pyranda's everyday chestnut is before its belly: only while both of
+ *  its paws are round it, not when a scene bends an arm or it hugs a bag. */
+export const holdsItsNut = (p: Pick<Placed, "arms" | "holds">) =>
+  !p.arms?.length && !p.holds;
 /** Those of `p`, posed so, with the ones its scene leaves alone. */
 export function everyArm(
   p: Placed,

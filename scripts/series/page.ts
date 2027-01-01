@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
+import { Hung } from "./hung-pages";
 import { withPage } from "../champion-redesign/browser";
 
 export const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -68,6 +69,7 @@ export const withFilmPage = <T>(work: (page: Page) => Promise<T>) =>
     let fail!: (e: Error) => void;
     const broken = new Promise<never>((_, reject) => (fail = reject));
     page.on("pageerror", (e) => fail(new Error(`In the page: ${e.message}`)));
+    page.on("crash", () => fail(new Hung("its page died")));
     page.on("console", (m) => {
       if (m.type() === "error") console.log(`[page] ${m.text()}`);
     });

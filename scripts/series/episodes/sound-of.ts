@@ -5,6 +5,7 @@ import type { SceneScript } from "../engine/scene";
 
 const SCRIPTS: Readonly<Record<string, () => Promise<SceneScript>>> = {
   ep1: async () => (await import("./ep1/episode")).EPISODE_1.script,
+  ep2: async () => (await import("./ep2/sound/script")).EPISODE_2,
   ep3: async () => (await import("./ep3/sound/script")).EPISODE_3,
 };
 export async function soundOf(name: string) {

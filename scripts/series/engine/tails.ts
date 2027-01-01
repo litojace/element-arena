@@ -15,6 +15,7 @@ import { mix } from "./time";
 import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { paintTails } from "./tail-art";
+import { AS_DRAWN, sitsBy, type TailEnd } from "./tail-end";
 import { markTip } from "./tip-lights";
 import {
   bendsOf,
@@ -81,6 +82,8 @@ export interface Tip {
   at: Point;
   turn: number;
   unit: number;
+  /** The end a flame sits on there, if not one as the game draws it. */
+  end?: TailEnd;
 }
 
 export interface Tails {
@@ -242,23 +245,43 @@ export async function createTails(
       };
     fires.set(id, { foot: on(foot), top: on({ x: foot.x, y: foot.y - tall }) });
   }
+  /** The pen where a flame of that size sits on such an `end`, from where the
+   *  tail's last point is. */
+  function toSeat(
+    { c }: Studio,
+    { rest, root, flame }: ReturnType<typeof artOf>,
+    end: TailEnd,
+    size: number,
+  ) {
+    if (!flame) return;
+    const { x, y } = rest[rest.length - 1],
+      sits = sitsBy(flame, { x: x + root.x, y: y + root.y }, end, size);
+    c.translate(sits.x, sits.y);
+  }
+  const endOf = (
+    { reach }: ReturnType<typeof artOf>,
+    chain: readonly Station[],
+  ): TailEnd => ({ heading: chain[chain.length - 1].heading, reach });
   /** What is at its tip: fire upright, a bead turned with it. */
   function drawTip(
-    { c, now }: Studio,
+    studio: Studio,
     id: CharacterId,
-    { rest, end, glow, root, tip, flame }: ReturnType<typeof artOf>,
+    art: ReturnType<typeof artOf>,
     chain: readonly Station[],
     pose: TailPose,
     side: number,
     which: "glow" | "end",
     air?: Burning["air"],
   ) {
-    const was = rest[rest.length - 1],
+    const { c, now } = studio,
+      { rest, end, glow, root, tip, flame } = art,
+      was = rest[rest.length - 1],
       is = chain[chain.length - 1],
       fire = tip === "fire" ? (pose.fire ?? 1) : 1;
     if (!fire) return;
     c.save();
     c.translate(is.x, is.y);
+    toSeat(studio, art, endOf(art, chain), fire);
     if (tip === "bead") c.rotate(((was.heading - is.heading) * Math.PI) / 180);
     else c.rotate(uprightOn(side, pose.sheetTurns));
     c.scale(fire, fire);
@@ -344,7 +367,7 @@ export async function createTails(
     });
   }
   function tipOfRooted(studio: Studio, on: Rooted, pose: TailPose): Tip {
-    const { tip } = artOf(on.id, studio.figures.facing(on.id)),
+    const art = artOf(on.id, studio.figures.facing(on.id)),
       { rest, side, chain } = held(studio, on, pose),
       unit = on.size * BODY_ART_IN_RIG,
       is = chain[chain.length - 1],
@@ -356,8 +379,9 @@ export async function createTails(
       turns = ((was.heading - is.heading) * Math.PI) / 180;
     return {
       at: { x: on.at.x + x * cos - y * sin, y: on.at.y + x * sin + y * cos },
-      turn: on.turn + (tip === "bead" ? turns * side : 0),
+      turn: on.turn + (art.tip === "bead" ? turns * side : 0),
       unit,
+      end: endOf(art, chain),
     };
   }
   return {
@@ -365,15 +389,24 @@ export async function createTails(
     fires,
     tipOfRooted,
     tipAt: (studio, p, pose) => tipOfRooted(studio, onIts(studio, p), pose),
-    drawTipAlone(studio, id, { at, turn, unit }, size = 1, which = "end") {
+    drawTipAlone(
+      studio,
+      id,
+      { at, turn, unit, end = AS_DRAWN },
+      size = 1,
+      which = "end",
+    ) {
       const { c, figures } = studio,
         facing = figures.facing(id),
-        { rest, root, flame, [which]: picture } = artOf(id, facing),
+        art = artOf(id, facing),
+        { rest, root, flame, [which]: picture } = art,
         { x, y } = rest[rest.length - 1];
       c.save();
       c.translate(at.x, at.y);
       c.rotate(turn);
-      c.scale(unit * size * tailSide(facing), unit * size);
+      c.scale(unit * tailSide(facing), unit);
+      toSeat(studio, art, end, size);
+      c.scale(size, size);
       c.translate(-x - root.x, -y - root.y);
       if (flame && which === "end") drawFlame(c, flame, { t: studio.now });
       else put(c, picture);

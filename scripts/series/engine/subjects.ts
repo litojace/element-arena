@@ -32,7 +32,7 @@ export interface SubjectSeen extends MarksSeen {
 /** What is there to be read, or looks at us: no app may write over it. */
 export const isRead = (name: Subject) =>
   name !== "the box" && name !== NEAR_EAR && !name.endsWith("feet");
-/** As big as a mark is, in the picture's own points. */
+/** As big as a mark is, in the picture's own points, unless told. */
 const DOT = 2.5;
 
 const grid = (xs: readonly number[], ys: readonly number[]): Point[] =>
@@ -53,9 +53,16 @@ const BOX_SPOTS: Record<(typeof ON_BOX)[number], readonly Point[]> = {
   "the number": grid([19, 27, 35], [-36, -24, -12]),
 };
 
+/** Whatever a mark is made with: the studio, or its pen on another sheet. */
+export type Marking = Pick<Studio, "c"> &
+  Partial<Pick<Studio, "subjects" | "marksOnly" | "markSize">>;
 /** Marks those spots, given where the pen is, if somebody looks just now. */
-function mark({ c, subjects }: Studio, name: Subject, at: readonly Point[]) {
-  if (!subjects) return;
+function mark(
+  { c, subjects, marksOnly, markSize = DOT }: Marking,
+  name: Subject,
+  at: readonly Point[],
+) {
+  if (!subjects || (marksOnly && marksOnly !== name)) return;
   const view = c.getTransform(),
     spots = at.map((spot) => view.transformPoint(spot));
   c.save();
@@ -63,7 +70,7 @@ function mark({ c, subjects }: Studio, name: Subject, at: readonly Point[]) {
   c.fillStyle = MARK_INK;
   for (const { x, y } of spots) {
     c.beginPath();
-    c.arc(x, y, DOT, 0, 7);
+    c.arc(x, y, markSize, 0, 7);
     c.fill();
   }
   c.restore();
@@ -105,7 +112,7 @@ export function markNearEar(studio: Studio, rx: number, ry: number) {
 }
 /** The box: the pen is at the middle of its foot. What is written on it is on
  *  its front, which may be turned away. */
-export function markBox(studio: Studio, seen: SeenBox) {
+export function markBox(studio: Marking, seen: SeenBox) {
   const front = -BOX.deep / 2,
     isRead = seen.faces([0, 0, front], [0, 0, -1]);
   for (const name of ON_BOX) {

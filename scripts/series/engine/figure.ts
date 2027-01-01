@@ -19,6 +19,7 @@ import type { FigurePose } from "./figures";
 import { drawBut, drawWithin, type Draw } from "./within";
 import { shadeOnBag } from "./holding";
 import { layLeg } from "./lay-leg";
+import type { LegLine } from "../props/leg-line";
 import { bendLeg, legsOf, type LegPose } from "./legs";
 import {
   drawFrontForearm,
@@ -263,10 +264,14 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose, under?: Draw) {
     ...{ who: bent.who, part: pose.leg, long, lies, overBody },
     joints: [bent.from, bent.elbow, bent.paw],
   };
-  const lay: Draw = (on) => void layLeg(studio, p, pose, on);
+  let line: LegLine | undefined;
+  const lay: Draw = (on) => {
+    line = layLeg(studio, p, pose, on).line;
+  };
   if (under) drawBut(studio.c, lay, under);
   else lay(studio.c);
   studio.limbsDrawn.push(limb);
+  if (line) studio.legLines.push({ who: bent.who, leg: pose.leg, ...line });
   // (Of one with its sole to us only the sole is drawn.)
   if (pose.toes !== "up") markLimb(studio, p, limb);
 }

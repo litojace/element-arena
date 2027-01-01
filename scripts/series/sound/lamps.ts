@@ -1,0 +1,104 @@
+/**
+ * Old electric lamps that wake, one after another, away from us: each a dry
+ * contact, a short buzz, and a hum that comes and stays. It is the lamp that
+ * dies (fear.ts) turned round. The farther one hangs, the duller it is, and the
+ * more of the room is heard with it.
+ */
+import {
+  envelope,
+  filter,
+  laidOver,
+  randomFrom,
+  RATE,
+  sound,
+  struck,
+} from "./dsp";
+import type { Makers } from "./foley";
+import { sliding } from "./sliding";
+
+/** From the nearest on. */
+interface Lamp {
+  /** Its hum: all on one B, a hair apart, so that they beat against each
+   *  other. (A chord, or a climb from lamp to lamp, is a chime.) */
+  hums: number;
+  /** Its contact's pitch: lamps of one make, none on a scale. */
+  clicks: number;
+  /** The contact closes a second time, so many seconds later. */
+  again: number;
+  /** What of its highs comes so far, in Hz; and how much of the walls. */
+  highs: number;
+  walls: number;
+}
+const LAMPS: readonly Lamp[] = [
+  { hums: 246.9, clicks: 1040, again: 0.031, highs: 9000, walls: 0.05 },
+  { hums: 245.4, clicks: 985, again: 0.043, highs: 6800, walls: 0.14 },
+  { hums: 248.1, clicks: 1010, again: 0.036, highs: 5400, walls: 0.23 },
+  { hums: 244.6, clicks: 940, again: 0.052, highs: 4600, walls: 0.32 },
+];
+const lampOf = (nth = 0): Lamp => {
+  const lamp = LAMPS[nth];
+  if (!lamp) throw new Error(`No lamp ${nth}: there are ${LAMPS.length}`);
+  return lamp;
+};
+/** How a contact sounds: metal and glass above its own pitch, a body under it,
+ *  and how long it takes to be there (seconds). */
+const TINK = {
+  ...{ metal: 0.2, glass: 0.15, body: 0.1 },
+  ...{ dies: 0.03, comes: 0.003, buzz: 0.1 },
+} as const;
+/** The buzz as it catches: over as the light is there. */
+const BUZZES_S = 0.32,
+  WAKES_S = 0.6,
+  /** The walls answer after so long, each time weaker. */
+  WALLS = [0.047, 0.083, 0.131, 0.19] as const;
+
+function wakes(nth?: number) {
+  const { clicks, again, highs, walls } = lampOf(nth),
+    random = randomFrom(301 + (nth ?? 0)),
+    wire = filter("band", 1.55 * clicks, 1.6),
+    air = filter("low", highs),
+    closes = (t: number) =>
+      struck(t, [
+        { hz: 0.42 * clicks, dies: 1.6 * TINK.dies, loud: TINK.body },
+        { hz: clicks, dies: TINK.dies, loud: TINK.metal },
+        { hz: 1.63 * clicks, dies: 0.7 * TINK.dies, loud: 0.6 * TINK.metal },
+        { hz: 2 * clicks, dies: 1.9 * TINK.dies, loud: TINK.glass },
+      ]) * Math.max(0, Math.min(1, t / TINK.comes)),
+    near = sound(WAKES_S, (t) => {
+      // (The mains, a hundred and twenty times a second, in a loose contact.)
+      const mains = Math.max(0, Math.sin(2 * Math.PI * 120 * t)) ** 3,
+        catches =
+          mains * (0.7 + 0.6 * random()) * envelope(t, BUZZES_S, 0.02, 0.24);
+      return air.run(
+        closes(t) +
+          0.42 * closes(t - again) +
+          wire.run(catches * (random() * 2 - 1)) * TINK.buzz * 8,
+      );
+    }),
+    all = near.slice();
+  WALLS.forEach((at, i) => laidOver(all, near, at, walls * 0.8 ** i));
+  // (What the walls still say as it ends goes out too.)
+  return all.map((v, i) => v * envelope(i / RATE, WAKES_S, 1e-6, 0.12));
+}
+
+/** Its hum: louder as the light comes, and there to the end. (It goes
+ *  softly: cut dead, the walls would answer in the silence after it.) */
+const COMES_S = 0.4,
+  GOES_S = 0.25;
+function stays(nth: number | undefined, seconds: number) {
+  const { hums } = lampOf(nth),
+    loud = (n: number, hz: number) => n ** -0.8 / (1 + (hz / 1100) ** 4),
+    // (Two windings, never quite together: it breathes.)
+    [one, other] = [-0.17, 0.17].map((apart) =>
+      sliding(() => hums + apart, 8, loud),
+    );
+  return sound(
+    seconds,
+    (t) => (one(t) + other(t)) * 0.06 * envelope(t, seconds, COMES_S, GOES_S),
+  );
+}
+
+export const lampSounds: Makers = {
+  "lamp-tinks": (s) => wakes(s.nth),
+  "lamp-stays": (s) => stays(s.nth, s.for ?? 2),
+};

@@ -1,14 +1,14 @@
 /**
  * Every line against the others and against what is behind it, as a phone's
  * speaker gives them:
- *   npx tsx scripts/series/check-voices.mts <work folder> [<its folder before>]
+ *   npx tsx scripts/series/check-voices.mts <work folder> [<its folder before>] [--episode ep2]
  * In dB: how loud a line is, how far that is from its speaker's usual, and how
  * far it stands over rain, music and sounds together where speech lives. Fails
  * if a line is quieter than its speaker's others, or is not clear.
  */
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { EPISODE_1 } from "./episodes/ep1/episode";
+import { parseArgs } from "node:util";
+import { soundOf } from "./episodes/sound-of";
 import { besideSpoken } from "./sound/voices";
 import { RATE } from "./sound/dsp";
 import { between, onPhone, SPEECH, together, windows } from "./sound/heard";
@@ -16,9 +16,12 @@ import type { Stereo } from "./sound/mix";
 import { speakerFrom } from "./sound/takes";
 import { readWav } from "./sound/wav";
 
-const [work, before] = process.argv.slice(2);
+const { positionals, values } = parseArgs({
+  ...{ allowPositionals: true },
+  options: { episode: { type: "string", default: "ep1" } },
+});
+const [work, before] = positionals;
 if (!work) throw new Error("Say the folder render-sound.mts wrote to");
-const TAKES = fileURLToPath(new URL("./episodes/ep1/takes", import.meta.url));
 /** A line may be this much quieter than its speaker's usual, in dB. */
 const QUIETER = 2;
 /** And stands at least this far over all the rest where speech lives. */
@@ -26,8 +29,9 @@ const OVER = 8;
 /** What is this far under a line's loudest is a breath between its words. */
 const BREATH = 18;
 
-const { lines, seconds } = EPISODE_1.script;
-const speak = speakerFrom(TAKES);
+const { script, takes } = await soundOf(values.episode),
+  { lines, seconds } = script,
+  speak = speakerFrom(takes);
 const each = (
   ears: Stereo,
   how: (ear: Float32Array) => Float32Array,

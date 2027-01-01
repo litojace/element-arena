@@ -112,10 +112,26 @@
   "added": true
  },
  {
+  "file": "added-29-dec/butter-would-say.mp3",
+  "who": "Cindrake",
+  "text": "That's what butter WOULD say!",
+  "prompt": "[stern, quick, completely sure of himself, American accent] That's what butter WOULD say!",
+  "seconds": 1.59,
+  "added": true
+ },
+ {
   "file": "added-28-dec/choo.mp3",
   "who": "Voltkit",
   "text": "Ah... ah... CHOO!",
   "seconds": 2.17,
+  "added": true
+ },
+ {
+  "file": "added-29-dec/very-angry-butter.mp3",
+  "who": "Cindrake",
+  "text": "VERY angry butter!",
+  "prompt": "[awed, then fired up, quick, American accent] VERY angry butter!",
+  "seconds": 1.68,
   "added": true
  },
  {

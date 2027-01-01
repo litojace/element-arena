@@ -39,6 +39,16 @@ export function lands(lens: Lens, place: Place) {
   const { x, y, far } = seen(lens, place);
   return { x: x / far, y: y / far, size: lens.focal / far, far };
 }
+/** How much higher in the picture the same height is `away` units behind a
+ *  place, in units there. */
+export function higherBehind(lens: Lens, at: Place, away: number) {
+  const here = lands(lens, at),
+    behind =
+      lens.looks === "wall"
+        ? { ...at, y: at.y - away }
+        : { ...at, x: at.x - away };
+  return (here.y - lands(lens, behind).y) / here.size;
+}
 /** Side to side, square to the lens: how a flat drawing faces it. */
 export const across = ({ looks }: Lens): Spot =>
   looks === "wall" ? { x: 1, y: 0 } : { x: 0, y: -1 };

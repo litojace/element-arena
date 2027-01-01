@@ -22,6 +22,9 @@ export interface Standing {
   is?: Readonly<Record<string, string>>;
   /** What there may be more or less of, 0 to 1. */
   much?: Readonly<Record<string, number>>;
+  /** The side it is drawn from, and how shut its eyes are, 0 to 1. */
+  side?: string;
+  shut?: number;
   /** Its eyes, in words: told, not held to anything. */
   eyes?: string;
   /** Its bent arms, in degrees from straight down: held to each other only at

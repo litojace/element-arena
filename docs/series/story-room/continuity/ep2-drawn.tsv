@@ -1,0 +1,457 @@
+shot	at	who	x	y	on	face	eyes
+1	start	cindrake	-1.89	1.20	bench	oven	hurt
+1	start	box	-2.46	1.20	bench		
+1	start	voltkit	-2.87	1.22	bench	door	surprised, looks left in the picture
+1	end	cindrake	-2.33	1.20	bench	oven	hurt
+1	end	box	-2.90	1.20	bench		
+1	end	voltkit	-3.31	1.22	bench	door	surprised, looks left in the picture
+4	start	voltkit	3.86	2.20	floor	oven	happy
+4	start	pyranda	4.58	2.25	floor	oven	worried
+4	start	bag			pyranda		
+4	start	mossloth	5.28	2.20	floor	oven	normal
+4	end	voltkit	3.30	2.20	floor	oven	happy
+4	end	pyranda	4.01	2.25	floor	oven	worried
+4	end	bag			pyranda		
+4	end	mossloth	4.74	2.20	floor	oven	normal
+5	start	voltkit	3.42	2.20	floor	sacks	happy
+5	start	pyranda	4.29	1.90	floor	oven	worried
+5	start	bag			pyranda		
+5	end	voltkit	3.42	2.20	floor	sacks	happy
+5	end	pyranda	4.29	1.90	floor	oven	worried
+5	end	bag			pyranda		
+6	start	voltkit	3.75	2.20	floor	oven	happy
+6	start	pyranda	4.40	2.25	floor	oven	worried
+6	start	bag			pyranda		
+6	start	mossloth	5.41	2.20	floor	oven	normal
+6	end	voltkit	3.36	2.20	floor	oven	happy
+6	end	pyranda	4.15	2.25	floor	door	worried
+6	end	bag			pyranda		
+6	end	mossloth	5.05	2.20	floor	oven	normal
+7	start	voltkit	2.69	2.20	floor	oven	normal
+7	start	pyranda	3.52	2.40	floor	oven	worried
+7	start	bag			pyranda		
+7	end	voltkit	2.69	2.20	floor	oven	normal
+7	end	pyranda	3.52	2.40	floor	oven	worried
+7	end	bag			pyranda		
+8	start	voltkit	3.14	2.20	floor	oven	normal
+8	start	pyranda	3.51	2.25	floor	oven	worried
+8	start	bag			pyranda		
+8	end	voltkit	2.26	2.20	floor	oven	normal
+8	end	pyranda	3.27	2.25	floor	sacks	worried, looks left in the picture
+8	end	bag			pyranda		
+9	start	voltkit	2.30	2.20	floor	sacks	listening
+9	end	voltkit	2.30	2.20	floor	sacks	normal
+10	start	cindrake	-0.20	-0.30	bench	sacks	determined
+10	start	spoon			cindrake's left paw		
+10	start	pyranda	2.60	2.06	floor	sacks	worried, looks up-left in the picture
+10	start	voltkit	1.75	2.20	floor	sacks	surprised, looks up-left in the picture
+10	start	mossloth	3.26	2.20	floor	sacks	listening, looks left in the picture
+10	start	bag	2.30	2.60	floor		
+10	end	cindrake	-0.20	-0.30	bench	sacks	determined
+10	end	spoon			cindrake's left paw		
+10	end	pyranda	2.60	2.06	floor	sacks	worried, looks up-left in the picture
+10	end	voltkit	1.75	2.20	floor	sacks	surprised, looks up-left in the picture
+10	end	mossloth	3.26	2.20	floor	sacks	listening, looks left in the picture
+10	end	bag	2.30	2.60	floor		
+11	start	pyranda	2.60	2.06	floor	sacks	surprised, looks up-left in the picture
+11	start	voltkit	1.75	2.20	floor	sacks	surprised, looks up-left in the picture
+11	start	mossloth	3.26	2.20	floor	sacks	listening, looks left in the picture
+11	start	bag	2.30	2.60	floor		
+11	end	pyranda	2.60	2.06	floor	sacks	surprised, looks up-left in the picture
+11	end	voltkit	1.75	2.20	floor	sacks	surprised, looks up-left in the picture
+11	end	mossloth	3.26	2.20	floor	sacks	listening, looks left in the picture
+11	end	bag	2.30	2.60	floor		
+12	start	pyranda	2.26	2.06	floor	sacks	worried, looks up-left in the picture
+12	start	voltkit	1.75	2.20	floor	sacks	surprised, looks up-left in the picture
+12	start	mossloth	3.26	2.20	floor	sacks	listening, looks up-left in the picture
+12	start	bag	2.30	2.60	floor		
+12	end	pyranda	2.26	2.06	floor	sacks	worried, looks up-left in the picture
+12	end	voltkit	1.75	2.20	floor	sacks	surprised, looks up-left in the picture
+12	end	mossloth	3.26	2.20	floor	sacks	listening, looks up-left in the picture
+12	end	bag	2.30	2.60	floor		
+13	start	cindrake	0.40	-0.30	bench	sacks	determined
+13	start	spoon			cindrake's left paw		
+13	end	cindrake	0.95	1.05	bench	door	determined
+13	end	spoon			cindrake's right paw		
+14	start	cindrake	1.15	1.20	bench	sacks	determined
+14	start	spoon			cindrake's right paw		
+14	end	cindrake	1.15	1.20	bench	sacks	determined
+14	end	spoon			cindrake's right paw		
+15	start	voltkit	1.55	2.20	floor	sacks	normal
+15	end	voltkit	1.55	2.20	floor	sacks	normal
+16	start	cindrake	1.10	1.20	bench	sacks	determined, looks left in the picture
+16	start	spoon			cindrake's right paw		
+16	end	cindrake	1.10	1.20	bench	sacks	determined, looks left in the picture
+16	end	spoon			cindrake's right paw		
+17	start	voltkit	1.38	1.20	bench	door	happy
+17	start	box	1.88	1.20	bench		
+17	start	mossloth	2.98	1.72	floor	oven	gentle
+17	end	voltkit	1.57	1.20	bench	door	happy
+17	end	box	2.08	1.20	bench		
+17	end	mossloth	2.62	1.72	floor	door	gentle
+18	start	cindrake	0.95	0.70	bench	door	normal
+18	start	voltkit	1.57	1.20	floor	door	happy
+18	start	pyranda	3.40	2.35	floor	oven	normal
+18	start	mossloth	2.62	1.72	floor	cupboards	gentle
+18	start	box	2.00	1.20	bench		
+18	end	cindrake	0.95	0.70	bench	door	normal
+18	end	voltkit	1.57	1.20	floor	door	happy
+18	end	pyranda	3.40	2.35	floor	oven	normal
+18	end	mossloth	2.62	1.72	floor	cupboards	gentle
+18	end	box	2.00	1.20	bench		
+19	start	pyranda	3.30	2.20	floor	sacks	worried
+19	start	bag			pyranda		
+19	end	pyranda	3.30	2.20	floor	sacks	worried, looks right in the picture
+19	end	bag			pyranda		
+20	start	cindrake	1.15	1.20	bench	sacks	happy
+20	start	spoon			cindrake's right paw		
+20	end	cindrake	1.15	1.20	bench	sacks	happy
+20	end	spoon			cindrake's right paw		
+21	start	cindrake	1.57	1.20	bench	door	determined
+21	start	box	2.08	1.20	bench		
+21	start	spoon			cindrake's right paw		
+21	start	mossloth	2.62	1.72	floor	door	surprised
+21	end	cindrake	1.57	1.20	bench	door	determined
+21	end	box	2.08	1.20	bench		
+21	end	spoon			cindrake's right paw		
+21	end	mossloth	2.62	1.72	floor	door	surprised
+22	start	cindrake	1.45	1.20	bench	door	determined
+22	start	box	1.96	1.20	bench		
+22	start	spoon			cindrake's right paw		
+22	start	mossloth	2.62	1.72	floor	door	gentle
+22	start	voltkit	3.50	1.95	floor	sacks	surprised, looks left in the picture
+22	end	cindrake	1.45	1.20	bench	door	surprised
+22	end	box	1.96	1.20	bench		
+22	end	spoon			cindrake's right paw		
+22	end	mossloth	2.62	1.72	floor	door	surprised
+22	end	voltkit	3.50	1.95	floor	sacks	surprised, looks left in the picture
+23	start	cindrake	1.57	1.20	bench	door	surprised
+23	start	box	2.08	1.20	bench		
+23	start	spoon			cindrake's right paw		
+23	start	mossloth	2.62	1.72	floor	door	surprised
+23	end	cindrake	1.57	1.20	bench	door	surprised
+23	end	box	2.08	1.20	bench		
+23	end	spoon			cindrake's right paw		
+23	end	mossloth	2.62	1.72	floor	door	surprised
+24	start	cindrake	2.22	1.20	air	oven	determined
+24	start	spoon			cindrake's left paw		
+24	start	mossloth	2.62	1.72	floor	door	surprised
+24	start	voltkit	3.50	2.05	floor	oven	surprised
+24	start	box	2.00	1.20	bench		
+24	end	cindrake	1.24	1.20	bench	oven	determined
+24	end	box	0.65	1.20	bench		
+24	end	spoon			cindrake's left paw		
+24	end	mossloth	2.62	1.72	floor	door	surprised
+24	end	voltkit	2.20	2.05	floor	oven	surprised
+25	start	voltkit	2.02	2.10	floor	oven	surprised
+25	start	cindrake	0.99	1.20	bench	oven	determined
+25	start	box	0.40	1.20	bench		
+25	start	spoon			cindrake's left paw		
+25	end	voltkit	1.24	2.10	floor	oven	surprised
+25	end	cindrake	0.35	1.20	bench	oven	determined
+25	end	box	-0.24	1.20	bench		
+25	end	spoon			cindrake's left paw		
+25b	start	cindrake	1.04	1.20	bench	oven	determined, looks down-left in the picture
+25b	start	box	0.34	1.20	bench		
+25b	start	spoon			cindrake's left paw		
+25b	end	cindrake	0.64	1.20	bench	oven	determined, looks down-left in the picture
+25b	end	box	-0.06	1.20	bench		
+25b	end	spoon			cindrake's left paw		
+26	start	pyranda	3.42	2.35	floor	door	determined
+26	start	mossloth	2.62	1.72	floor	door	normal
+26	start	bag	3.45	0.80	air		
+26	end	pyranda	3.91	2.35	floor	door	determined
+26	end	mossloth	2.62	1.72	floor	door	surprised
+26	end	bag	3.45	0.80	bench		
+26	end	chestnut	2.08	2.72	floor		
+27	start	cindrake	0.46	1.20	bench	oven	determined, looks down-left in the picture
+27	start	box	-0.09	1.20	bench		
+27	start	spoon			cindrake's left paw		
+27	start	voltkit	0.92	1.95	floor	oven	determined
+27	end	cindrake	0.26	1.91	air	oven	surprised
+27	end	spoon			cindrake's left paw		
+27	end	voltkit	0.92	1.95	floor	oven	surprised
+27	end	box	-0.24	1.20	bench		
+28	start	voltkit	1.55	1.85	floor	sacks	surprised
+28	end	voltkit	1.55	1.85	floor	sacks	surprised
+29	start	voltkit	1.55	1.85	floor	sacks	surprised
+29	start	mossloth	2.62	1.72	floor	door	normal
+29	end	voltkit	1.55	1.85	floor	sacks	surprised
+29	end	mossloth	2.62	1.72	floor	door	normal
+29b	start	cindrake	0.72	2.10	floor	sacks	surprised, looks right in the picture
+29b	start	spoon			cindrake's right paw		
+29b	start	box	-0.21	1.20	bench		
+29b	end	cindrake	0.72	2.10	floor	sacks	determined, looks left in the picture
+29b	end	spoon			cindrake's right paw		
+29b	end	box	-0.21	1.20	bench		
+30	start	cindrake	0.72	2.10	floor	oven	determined, looks down-left in the picture
+30	start	spoon			cindrake's left paw		
+30	start	box	-0.21	1.20	bench		
+30	end	cindrake	-0.10	1.20	bench	oven	hurt
+30	end	box	-0.67	1.20	bench		
+30	end	spoon			cindrake's left paw		
+31	start	cindrake	-0.20	1.20	bench	oven	hurt
+31	start	box	-0.77	1.20	bench		
+31	start	spoon			cindrake's left paw		
+31	start	voltkit	1.48	2.05	floor	oven	determined
+31	end	cindrake	-0.82	1.20	bench	oven	hurt
+31	end	box	-1.38	1.20	bench		
+31	end	spoon			cindrake's left paw		
+31	end	voltkit	-1.80	1.22	bench	door	determined
+32	start	mossloth	2.92	1.72	floor	sacks	worried
+32	start	bag	3.45	0.80	bench		
+32	end	mossloth	2.92	1.72	floor	sacks	worried, looks left in the picture
+32	end	bag	3.45	0.80	bench		
+33	start	cindrake	-2.23	1.20	bench	oven	hurt
+33	start	box	-2.79	1.20	bench		
+33	start	spoon			cindrake's left paw		
+33	start	voltkit	-3.22	1.22	bench	door	surprised, looks left in the picture
+33	end	cindrake	-2.32	1.20	bench	oven	determined, looks down-left in the picture
+33	end	box	-2.88	1.20	bench		
+33	end	spoon			cindrake's left paw		
+33	end	voltkit	-3.31	1.22	bench	door	surprised, looks left in the picture
+34	start	mossloth	3.10	1.72	floor	sacks	determined, looks left in the picture
+34	start	bag	3.45	0.80	bench		
+34	end	mossloth	3.22	1.72	floor	sacks	determined, looks left in the picture
+34	end	bag	3.45	0.80	bench		
+35	start	pyranda	4.60	2.40	floor	oven	worried
+35	end	pyranda	4.60	2.40	floor	oven	hurt
+35	end	chestnut	-0.11	2.41	air		
+36	start	voltkit	-3.35	1.20	bench	door	surprised
+36	start	cindrake	-2.32	1.23	bench	sacks	hurt
+36	start	spoon			cindrake's left paw		
+36	start	box	-2.80	1.20	bench		
+36	start	chestnut	1.60	3.90	air		
+36	end	voltkit	-3.35	1.20	bench	door	surprised
+36	end	cindrake	-2.32	1.23	bench	sacks	hurt
+36	end	spoon			cindrake's left paw		
+36	end	box	-2.80	1.20	bench		
+36	end	chestnut	-4.00	1.04	air		
+37	start	cindrake	-2.32	1.23	bench	sacks	hurt
+37	start	spoon			cindrake's left paw		
+37	start	voltkit	-3.35	1.20	bench	door	surprised
+37	start	chestnut	-3.68	1.20	air		
+37	start	box	-2.80	1.20	bench		
+37	end	cindrake	-1.30	2.75	floor	door	surprised, looks up in the picture
+38	start	spoon	4.62	1.09	air		
+38	end	spoon	4.62	1.13	air		
+39	start	voltkit	4.60	0.30	air	door	surprised
+39	start	pyranda	4.60	2.40	floor	sacks	hurt
+39	start	mossloth	3.52	1.72	floor	door	normal
+39	start	cindrake	0.10	3.35	floor	door	surprised, looks up in the picture
+39	start	bag	3.45	0.80	bench		
+39	start	box	4.60	1.85	air		
+39	start	spoon	4.62	1.13	air		
+39	end	voltkit	4.60	0.30	floor	door	surprised
+39	end	pyranda	4.60	2.40	floor	sacks	hurt
+39	end	box	4.60	2.87	floor		
+39	end	mossloth	3.52	1.72	floor	door	normal
+39	end	cindrake	0.10	3.35	floor	door	surprised, looks up in the picture
+39	end	bag	3.45	0.80	bench		
+39	end	spoon	4.62	1.13	air		
+40	start	pyranda	4.60	2.40	floor	sacks	surprised
+40	start	box	4.60	2.87	floor		
+40	start	mossloth	3.52	1.72	floor	door	normal
+40	start	cindrake	0.10	3.35	floor	door	surprised, looks up in the picture
+40	start	bag	3.45	0.80	bench		
+40	start	spoon	4.62	1.13	air		
+40	end	pyranda	4.60	2.40	floor	sacks	surprised
+40	end	box	4.60	2.87	floor		
+40	end	mossloth	3.52	1.72	floor	door	normal
+40	end	cindrake	0.10	3.35	floor	door	surprised, looks up in the picture
+40	end	bag	3.45	0.80	bench		
+40	end	spoon	4.62	1.13	air		
+41	start	mossloth	3.52	1.72	floor	door	happy
+41	start	pyranda	4.60	2.40	floor	sacks	surprised
+41	start	box	4.60	2.87	floor		
+41	start	cindrake	0.10	3.35	floor	cupboards	surprised
+41	start	bag	3.45	0.80	bench		
+41	start	spoon	4.62	1.13	air		
+41	end	mossloth	3.82	1.72	floor	sacks	happy
+41	end	pyranda	4.60	2.40	floor	sacks	surprised, looks up in the picture
+41	end	box	4.60	2.87	floor		
+41	end	cindrake	0.67	3.35	floor	cupboards	surprised, looks up in the picture
+41	end	bag	3.45	0.80	bench		
+41	end	spoon	4.62	1.13	air		
+42	start	spoon	4.62	1.13	air		
+42	end	spoon	4.62	1.07	air		
+42b	start	pyranda	4.35	2.45	floor	door	normal, looks up-right in the picture
+42b	start	mossloth	3.82	1.79	floor	cupboards	gentle
+42b	start	voltkit	4.40	0.40	floor	door	normal, looks up-left in the picture
+42b	start	cindrake	4.50	-0.35	floor	door	normal, looks up-left in the picture
+42b	start	bag	3.45	0.80	bench		
+42b	start	box	4.90	2.45	floor		
+42b	start	spoon	4.62	1.13	air		
+42b	end	pyranda	4.35	2.45	floor	door	normal, looks up-right in the picture
+42b	end	mossloth	3.82	1.79	floor	cupboards	gentle
+42b	end	voltkit	4.40	0.40	floor	door	normal, looks up-left in the picture
+42b	end	cindrake	4.50	-0.35	floor	door	normal, looks up-left in the picture
+42b	end	bag	3.45	0.80	bench		
+42b	end	box	4.90	2.45	floor		
+42b	end	spoon	4.62	1.13	air		
+43	start	pyranda	4.35	2.45	floor	door	normal, looks down-right in the picture
+43	start	mossloth	3.82	1.79	floor	door	normal, looks down-right in the picture
+43	start	voltkit	4.40	0.40	floor	door	normal, looks down-left in the picture
+43	start	cindrake	4.50	-0.35	floor	door	normal, looks down-left in the picture
+43	start	bag	3.45	0.80	bench		
+43	start	box	4.90	2.45	floor		
+43	start	spoon	4.62	1.13	air		
+43	end	pyranda	4.35	2.45	floor	door	normal, looks down-right in the picture
+43	end	mossloth	3.82	1.79	floor	door	normal, looks down-right in the picture
+43	end	voltkit	4.40	0.40	floor	door	normal, looks down-left in the picture
+43	end	cindrake	4.50	-0.35	floor	door	normal, looks down-left in the picture
+43	end	bag	3.45	0.80	bench		
+43	end	box	4.90	2.45	floor		
+43	end	spoon	4.62	1.13	floor		
+44	start	cindrake	4.50	0.90	floor	door	determined
+44	start	spoon			cindrake's right paw		
+44	start	bag	3.45	0.80	bench		
+44	end	cindrake	4.90	0.90	floor	door	surprised, looks up-right in the picture
+44	end	spoon			cindrake's right paw		
+44	end	bag	3.45	0.80	bench		
+45	start	cindrake	3.84	0.23	bench	sacks	happy
+45	start	spoon			cindrake's left paw		
+45	start	bag	3.45	0.80	bench		
+45	end	cindrake	3.84	0.23	bench	sacks	happy
+45	end	bag	3.45	0.80	bench		
+45	end	spoon	4.01	0.56	bench		
+46	start	cindrake	3.84	0.23	bench	door	happy
+46	start	bag	3.45	0.80	bench		
+46	start	spoon	4.01	0.56	bench		
+46	end	cindrake	3.84	0.23	bench	door	happy
+46	end	bag	3.45	0.80	bench		
+46	end	spoon	4.01	0.56	bench		
+47	start	cindrake	3.86	0.10	bench	door	gentle, looks left in the picture
+47	start	voltkit	4.40	0.86	floor	door	gentle, looks right in the picture
+47	start	bag	3.45	0.80	bench		
+47	start	spoon	4.01	0.56	bench		
+47	end	cindrake	4.45	-0.08	floor	door	surprised, looks down-left in the picture
+47	end	voltkit	4.40	0.86	floor	door	gentle, looks right in the picture
+47	end	bag	3.45	0.80	bench		
+47	end	spoon	4.01	0.56	bench		
+48	start	cindrake	4.50	-0.35	floor	door	determined
+48	start	spoon			cindrake's right paw		
+48	start	bag	3.45	0.80	bench		
+48	end	cindrake	4.50	-0.35	floor	door	determined
+48	end	spoon			cindrake's right paw		
+48	end	bag	3.45	0.80	bench		
+49	start	voltkit	4.40	0.40	floor	door	listening
+49	start	bag	3.45	0.80	bench		
+49	end	voltkit	4.40	0.40	floor	sacks	listening
+49	end	bag	3.45	0.80	bench		
+50	start	pyranda	4.35	2.45	floor	door	ashamed
+50	start	box	4.35	2.45	bench		
+50	start	bag	3.45	0.80	bench		
+50	end	pyranda	4.35	2.45	floor	door	ashamed
+50	end	box	4.35	2.45	air		
+50	end	bag	3.45	0.80	bench		
+51	start	mossloth	3.82	1.72	floor	door	normal
+51	start	pyranda	4.42	1.30	floor	oven	normal
+51	start	box	3.70	1.20	air		
+51	start	bag	3.45	0.80	bench		
+51	end	mossloth	3.82	1.72	floor	door	normal
+51	end	pyranda	4.35	2.45	floor	door	gentle
+51	end	bag			pyranda		
+51	end	box	3.70	1.20	bench		
+52	start	cindrake	4.50	-0.35	floor	door	gentle, looks left in the picture
+52	start	spoon			cindrake's right paw		
+52	end	cindrake	4.50	-0.35	floor	door	gentle, looks left in the picture
+52	end	spoon			cindrake's right paw		
+53	start	pyranda	4.35	2.45	floor	door	worried, looks right in the picture
+53	start	bag			pyranda		
+53	end	pyranda	4.35	2.45	floor	door	worried, looks right in the picture
+53	end	bag			pyranda		
+54	start	cindrake	4.50	-0.35	floor	door	gentle, looks left in the picture
+54	start	spoon			cindrake's right paw		
+54	end	cindrake	4.50	-0.35	floor	door	gentle, looks left in the picture
+54	end	spoon			cindrake's right paw		
+55	start	pyranda	4.35	2.45	floor	door	worried
+55	start	bag			pyranda		
+55	start	mossloth	3.82	1.72	floor	door	normal
+55	start	voltkit	4.40	0.40	floor	door	surprised
+55	start	cindrake	4.50	-0.35	floor	cupboards	gentle
+55	start	spoon			cindrake's right paw		
+55	start	box	3.70	1.20	bench		
+55	end	pyranda	4.35	2.45	floor	cupboards	worried
+55	end	bag			pyranda		
+55	end	mossloth	3.82	1.72	floor	cupboards	normal
+55	end	voltkit	4.40	0.40	floor	cupboards	surprised
+55	end	cindrake	4.50	-0.35	floor	cupboards	gentle
+55	end	spoon			cindrake's right paw		
+55	end	box	3.70	1.20	bench		
+56	start	pyranda	4.60	2.60	floor	cupboards	normal
+56	start	mossloth	5.28	2.20	floor	cupboards	normal
+56	start	voltkit	4.98	0.50	floor	cupboards	normal
+56	start	cindrake	6.38	-0.25	floor	cupboards	normal
+56	start	box	3.70	1.20	bench		
+56	end	pyranda	4.60	2.60	floor	cupboards	normal
+56	end	mossloth	5.28	2.20	floor	cupboards	normal
+56	end	voltkit	4.98	0.50	floor	cupboards	normal
+56	end	cindrake	6.38	-0.25	floor	cupboards	normal
+56	end	box	3.70	1.20	bench		
+57	start	pyranda	4.60	2.60	floor	cupboards	normal
+57	start	mossloth	5.28	2.20	floor	cupboards	normal
+57	start	voltkit	4.98	0.50	floor	cupboards	normal
+57	start	cindrake	6.38	-0.25	floor	cupboards	normal
+57	start	box	3.70	1.20	bench		
+57	end	pyranda	4.60	2.60	floor	cupboards	normal
+57	end	mossloth	5.28	2.20	floor	cupboards	normal
+57	end	voltkit	4.98	0.50	floor	cupboards	normal
+57	end	cindrake	6.38	-0.25	floor	cupboards	normal
+57	end	box	3.70	1.20	bench		
+58	start	pyranda	4.35	2.33	floor	door	worried
+58	start	bag			pyranda		
+58	start	mossloth	3.82	1.72	floor	door	normal
+58	start	voltkit	4.40	1.08	floor	door	surprised
+58	start	cindrake	4.45	0.45	floor	door	worried
+58	start	box	3.70	1.20	bench		
+58	end	pyranda	4.35	2.33	floor	door	worried
+58	end	bag			pyranda		
+58	end	mossloth	3.82	1.72	floor	door	normal, looks left in the picture
+58	end	voltkit	4.40	1.08	floor	door	surprised
+58	end	cindrake	4.45	0.45	floor	door	worried
+58	end	box	3.70	1.20	bench		
+59	start	pyranda	4.35	2.33	floor	door	worried
+59	start	bag			pyranda		
+59	start	mossloth	3.82	1.72	floor	door	normal
+59	start	voltkit	4.40	1.08	floor	door	surprised
+59	start	cindrake	4.45	0.45	floor	door	worried
+59	start	box	3.70	1.20	bench		
+59	end	pyranda	4.35	2.33	floor	door	worried, looks right in the picture
+59	end	bag			pyranda		
+59	end	mossloth	3.82	1.72	floor	door	normal
+59	end	voltkit	4.40	1.08	floor	door	surprised, looks right in the picture
+59	end	cindrake	4.45	0.45	floor	door	worried, looks left in the picture
+59	end	box	3.70	1.20	bench		
+60	start	mossloth	3.82	1.72	floor	door	normal
+60	start	box	3.70	1.20	bench		
+60	end	mossloth	3.82	1.72	floor	door	normal
+60	end	box	3.70	1.20	bench		
+61	start	pyranda	4.35	2.45	floor	cupboards	surprised
+61	start	mossloth	3.82	1.72	floor	door	normal
+61	start	box	3.70	1.20	bench		
+61	end	pyranda	4.35	2.45	floor	cupboards	surprised
+61	end	mossloth	3.82	1.72	floor	door	normal
+61	end	box	3.70	1.20	bench		
+62	start	cindrake	4.50	-0.35	floor	door	worried
+62	end	cindrake	4.50	-0.35	floor	door	worried
+63	start	pyranda	4.35	2.70	floor	oven	normal
+63	start	mossloth	3.95	1.86	floor	oven	normal
+63	start	voltkit	4.40	0.14	floor	oven	normal
+63	start	cindrake	4.50	-0.65	floor	oven	normal
+63	start	box	3.70	1.20	bench		
+63	end	pyranda	4.35	2.70	floor	oven	normal
+63	end	mossloth	3.95	1.86	floor	oven	normal
+63	end	voltkit	4.40	0.14	floor	oven	normal
+63	end	cindrake	4.50	-0.65	floor	oven	normal
+63	end	box	3.70	1.20	bench		
+64	start	pyranda	4.35	2.70	floor	oven	normal
+64	start	mossloth	3.95	1.86	floor	oven	normal
+64	start	voltkit	4.40	0.14	floor	oven	normal
+64	start	cindrake	4.50	-0.65	floor	oven	normal
+64	start	box	3.70	1.20	bench		
+64	end	pyranda	4.35	2.70	floor	oven	normal
+64	end	mossloth	3.95	1.86	floor	oven	normal
+64	end	voltkit	4.40	0.14	floor	oven	normal
+64	end	cindrake	4.50	-0.65	floor	oven	normal
+64	end	box	3.70	1.20	bench		

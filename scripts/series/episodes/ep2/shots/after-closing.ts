@@ -1,23 +1,25 @@
 /** They come in, and the lamps by the door go out: shots 4 to 9. */
-import { strides } from "../../../engine/arm-poses";
+import { arm, SIDE, strides } from "../../../engine/arm-poses";
 import { TAILS } from "../../../engine/tail-poses";
 import type { Actor } from "../cast/actors";
+import { withBag } from "../cast/with-bag";
 import { bows } from "../cast/leaning";
 import { poseIn } from "../cast/line-pose";
 import { PYRANDA_LINES } from "../cast/pyranda-poses";
 import { VOLTKIT_LINES } from "../cast/voltkit-poses";
-import { fromFront } from "../clips/lenses";
+import { fromFront, lookingDown, skimming } from "../clips/lenses";
 import { lampsOut } from "../kitchen/evening";
 import { posed } from "./posed";
+import { floor } from "../kitchen-map";
+import { HALTS, HELD_TAIL, LINKED } from "./linked";
 
-const floor = (x: number, y: number) => ({ x, y, up: 0 });
 const voltkit = (shot: number, x: number): Actor => ({
   ...{ id: "voltkit", at: floor(x, 2.2) },
   ...poseIn(VOLTKIT_LINES, shot),
 });
 const pyranda = (shot: number, x: number, y = 2.25): Actor => ({
   ...{ id: "pyranda", at: floor(x, y) },
-  ...poseIn(PYRANDA_LINES, shot),
+  ...withBag(poseIn(PYRANDA_LINES, shot)),
 });
 /** Always the last, and never in a hurry. */
 const mossloth = (x: number, swing = 0.5): Actor => ({
@@ -34,7 +36,7 @@ const tiptoeing = (x: number, apart: number): Actor[] => [
   {
     ...{ id: "pyranda", facing: "left", at: floor(x + apart, 2.25) },
     ...{ mood: "worried", mouth: "own", tail: TAILS.low },
-    arms: strides("pyranda", -0.8),
+    ...{ bag: true, arms: [arm("armL", SIDE.farReaches)] },
     act: (s) => bows(s, -4),
   },
   mossloth(x + 2 * apart, 0.8),
@@ -42,22 +44,20 @@ const tiptoeing = (x: number, apart: number): Actor[] => [
 
 export const AFTER_CLOSING = [
   posed(4, {
-    lens: fromFront(floor(2.75, 2.2), {
-      ...{ focal: 2350, on: { x: 560, y: 1400 } },
-    }),
-    who: tiptoeing(2.9, 0.68),
+    lens: skimming(floor(3.9, 2.2), { focal: 1350, on: { x: 540, y: 1235 } }),
+    who: tiptoeing(3.3, 0.68),
   }),
   posed(5, {
-    lens: fromFront(floor(3.7, 2.2), {
-      ...{ focal: 5000, on: { x: 540, y: 1440 } },
+    // (From knee height, the floor right before us: the box towers over them.)
+    lens: skimming(floor(3.64, 2.2), {
+      // (From the right, so that no cake stands on the box.)
+      ...{ focal: 3300, up: 0.4, aside: 1.15, on: { x: 556, y: 1395 } },
     }),
-    who: [voltkit(5, 3.45), pyranda(7, 4.35, 1.9)],
+    who: [voltkit(5, 3.27), pyranda(7, 4.14, 1.9)],
   }),
   posed(6, {
     evening: lampsOut(1.6),
-    lens: fromFront(floor(4.2, 2.2), {
-      ...{ focal: 3700, on: { x: 500, y: 1420 } },
-    }),
+    lens: skimming(floor(4.25, 2.2), { focal: 2150, on: { x: 540, y: 1310 } }),
     who: [
       {
         ...{ id: "voltkit", facing: "left", at: floor(3.4, 2.2) },
@@ -70,31 +70,34 @@ export const AFTER_CLOSING = [
   }),
   posed(7, {
     evening: lampsOut(2),
-    lens: fromFront(floor(3.35, 2.2), {
-      ...{ focal: 5700, on: { x: 610, y: 1420 } },
+    // (One face, and all it holds on to.)
+    lens: fromFront(floor(3.52, 2.2), {
+      focal: 10500,
+      on: { x: 480, y: 1650 },
     }),
     who: [
       {
-        ...{ id: "voltkit", facing: "left", at: floor(2.8, 2.2) },
+        ...{ id: "voltkit", facing: "left", at: floor(2.785, 2.2) },
         ...{ mood: "normal", mouth: "own", box: { onHead: true, tip: 2 } },
-        tail: TAILS.pleased,
+        tail: HELD_TAIL,
         arms: strides("voltkit", 0),
       },
-      pyranda(7, 3.52),
+      pyranda(7, 3.52, 2.4),
     ],
   }),
   posed(8, {
     evening: lampsOut(2),
-    lens: fromFront(floor(2.75, 2.2), {
-      ...{ focal: 5000, on: { x: 540, y: 1440 } },
+    lens: lookingDown(floor(2.33, 2.2), {
+      focal: 2780,
+      on: { x: 540, y: 1345 },
     }),
-    who: [voltkit(8, 2.35), pyranda(8, 3.15)],
+    who: [voltkit(8, LINKED.voltkit), pyranda(8, HALTS)],
   }),
   posed(9, {
     evening: lampsOut(2),
-    lens: fromFront(floor(2.3, 2.2), {
-      ...{ focal: 6000, on: { x: 540, y: 1480 } },
+    lens: fromFront(floor(LINKED.voltkit, 2.2), {
+      ...{ focal: 7400, on: { x: 540, y: 1580 } },
     }),
-    who: [voltkit(9, 2.3)],
+    who: [voltkit(9, LINKED.voltkit)],
   }),
 ];

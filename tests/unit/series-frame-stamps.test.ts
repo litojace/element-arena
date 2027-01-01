@@ -22,6 +22,16 @@ describe("the stamps of filmed frames", () => {
     expect(again.olderThan("new", 0, 4)).toEqual([2, 3]);
   });
 
+  it("keeps what another take marked in the same folder meanwhile", () => {
+    const one = openStamps(folder),
+      other = openStamps(folder);
+    one.mark(1, "new");
+    one.save();
+    other.mark(2, "new");
+    other.save();
+    expect(openStamps(folder).olderThan("new", 1, 3)).toEqual([]);
+  });
+
   it("changes with any drawing file, not with a note or a still beside it", () => {
     const write = (path: string, text: string) =>
       writeFileSync(join(folder, path), text);

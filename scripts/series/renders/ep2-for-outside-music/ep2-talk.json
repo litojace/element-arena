@@ -1,0 +1,464 @@
+[
+  {
+    "from": 0.16,
+    "to": 1.19,
+    "who": "voltkit",
+    "voiceDb": -14.6,
+    "text": "Not that door! NOT THAT DOOR!"
+  },
+  {
+    "from": 1.48,
+    "to": 2.79,
+    "who": "voltkit",
+    "voiceDb": -12.2,
+    "text": "Not that door! NOT THAT DOOR!"
+  },
+  {
+    "from": 8.45,
+    "to": 9.16,
+    "who": "voltkit",
+    "voiceDb": -15.9,
+    "text": "Find a building. Count the doors. Last one's it. Easy!"
+  },
+  {
+    "from": 9.49,
+    "to": 10.31,
+    "who": "voltkit",
+    "voiceDb": -16.2,
+    "text": "Find a building. Count the doors. Last one's it. Easy!"
+  },
+  {
+    "from": 10.55,
+    "to": 11.42,
+    "who": "voltkit",
+    "voiceDb": -13.1,
+    "text": "Find a building. Count the doors. Last one's it. Easy!"
+  },
+  {
+    "from": 11.67,
+    "to": 12.1,
+    "who": "voltkit",
+    "voiceDb": -17.2,
+    "text": "Find a building. Count the doors. Last one's it. Easy!"
+  },
+  {
+    "from": 14.49,
+    "to": 16.73,
+    "who": "pyranda",
+    "voiceDb": -13.2,
+    "text": "What happens when it gets to zero?"
+  },
+  {
+    "from": 17.11,
+    "to": 18.33,
+    "who": "voltkit",
+    "voiceDb": -15.9,
+    "text": "We'll be done by eight."
+  },
+  {
+    "from": 18.85,
+    "to": 20.75,
+    "who": "pyranda",
+    "voiceDb": -14.9,
+    "text": "Eight o'clock... or number eight?"
+  },
+  {
+    "from": 20.92,
+    "to": 21.88,
+    "who": "pyranda",
+    "voiceDb": -10,
+    "text": "Eight o'clock... or number eight?"
+  },
+  {
+    "from": 23.23,
+    "to": 23.4,
+    "who": "voltkit",
+    "voiceDb": -18.1,
+    "text": "...Yes."
+  },
+  {
+    "from": 23.84,
+    "to": 24.4,
+    "who": "voltkit",
+    "voiceDb": -14.6,
+    "text": "...Yes."
+  },
+  {
+    "from": 28.3,
+    "to": 30.04,
+    "who": "pyranda",
+    "voiceDb": -18.4,
+    "text": "That's an axe."
+  },
+  {
+    "from": 31.34,
+    "to": 32.42,
+    "who": "mossloth",
+    "voiceDb": -11.4,
+    "text": "...Spoon."
+  },
+  {
+    "from": 34.8,
+    "to": 35.82,
+    "who": "cindrake",
+    "voiceDb": -14.8,
+    "text": "You're LATE! Is that my butter?"
+  },
+  {
+    "from": 36.23,
+    "to": 37.17,
+    "who": "cindrake",
+    "voiceDb": -16.7,
+    "text": "You're LATE! Is that my butter?"
+  },
+  {
+    "from": 37.7,
+    "to": 38.62,
+    "who": "voltkit",
+    "voiceDb": -15.2,
+    "text": "Delivery! Where's the last door?"
+  },
+  {
+    "from": 39.07,
+    "to": 40.07,
+    "who": "voltkit",
+    "voiceDb": -15.2,
+    "text": "Delivery! Where's the last door?"
+  },
+  {
+    "from": 40.52,
+    "to": 41.66,
+    "who": "cindrake",
+    "voiceDb": -15,
+    "text": "Last one on the left! Gimme!"
+  },
+  {
+    "from": 41.95,
+    "to": 42.32,
+    "who": "cindrake",
+    "voiceDb": -17,
+    "text": "Last one on the left! Gimme!"
+  },
+  {
+    "from": 46.29,
+    "to": 47.02,
+    "who": "pyranda",
+    "voiceDb": -12.3,
+    "text": "Um... the last door is an oven."
+  },
+  {
+    "from": 47.35,
+    "to": 49.21,
+    "who": "pyranda",
+    "voiceDb": -12.7,
+    "text": "Um... the last door is an oven."
+  },
+  {
+    "from": 49.65,
+    "to": 51.53,
+    "who": "cindrake",
+    "voiceDb": -16.1,
+    "text": "Butter goes in the oven. It's called BAKING!"
+  },
+  {
+    "from": 51.73,
+    "to": 52.39,
+    "who": "cindrake",
+    "voiceDb": -14.2,
+    "text": "Butter goes in the oven. It's called BAKING!"
+  },
+  {
+    "from": 52.58,
+    "to": 53.22,
+    "who": "cindrake",
+    "voiceDb": -14.6,
+    "text": "Butter goes in the oven. It's called BAKING!"
+  },
+  {
+    "from": 57.97,
+    "to": 58.7,
+    "who": "cindrake",
+    "voiceDb": -8.9,
+    "text": "...Angry butter."
+  },
+  {
+    "from": 58.91,
+    "to": 59.6,
+    "who": "cindrake",
+    "voiceDb": -14.1,
+    "text": "...Angry butter."
+  },
+  {
+    "from": 60.03,
+    "to": 61.27,
+    "who": "cindrake",
+    "voiceDb": -13.3,
+    "text": "Into the oven!"
+  },
+  {
+    "from": 61.39,
+    "to": 62.13,
+    "who": "voltkit",
+    "voiceDb": -14.4,
+    "text": "That's NOT butter!"
+  },
+  {
+    "from": 62.31,
+    "to": 62.84,
+    "who": "voltkit",
+    "voiceDb": -10.9,
+    "text": "That's NOT butter!"
+  },
+  {
+    "from": 63.04,
+    "to": 64.62,
+    "who": "cindrake",
+    "voiceDb": -15.7,
+    "text": "That's what butter WOULD say!"
+  },
+  {
+    "from": 71.71,
+    "to": 72.1,
+    "who": "voltkit",
+    "voiceDb": -17.4,
+    "text": "Ah... ah... CHOO!"
+  },
+  {
+    "from": 72.58,
+    "to": 73.64,
+    "who": "voltkit",
+    "voiceDb": -13.3,
+    "text": "Ah... ah... CHOO!"
+  },
+  {
+    "from": 74.67,
+    "to": 76.35,
+    "who": "cindrake",
+    "voiceDb": -15.6,
+    "text": "VERY angry butter!"
+  },
+  {
+    "from": 78.6,
+    "to": 78.8,
+    "who": "voltkit",
+    "voiceDb": -27.2,
+    "text": "Mossloth! Stop the box!"
+  },
+  {
+    "from": 79.1,
+    "to": 79.87,
+    "who": "voltkit",
+    "voiceDb": -11,
+    "text": "Mossloth! Stop the box!"
+  },
+  {
+    "from": 80.2,
+    "to": 81.37,
+    "who": "voltkit",
+    "voiceDb": -13.3,
+    "text": "Mossloth! Stop the box!"
+  },
+  {
+    "from": 83.05,
+    "to": 84.4,
+    "who": "mossloth",
+    "voiceDb": -10.6,
+    "text": "...Which one?"
+  },
+  {
+    "from": 84.73,
+    "to": 86.33,
+    "who": "voltkit",
+    "voiceDb": -13.5,
+    "text": "THERE'S ONLY ONE!"
+  },
+  {
+    "from": 88.45,
+    "to": 89.07,
+    "who": "pyranda",
+    "voiceDb": -20.9,
+    "text": "Sorry, sorry, SORRY!"
+  },
+  {
+    "from": 89.44,
+    "to": 91.2,
+    "who": "pyranda",
+    "voiceDb": -11.9,
+    "text": "Sorry, sorry, SORRY!"
+  },
+  {
+    "from": 97.82,
+    "to": 98.94,
+    "who": "pyranda",
+    "voiceDb": -12.6,
+    "text": "Was I brave? My eyes were closed."
+  },
+  {
+    "from": 99.17,
+    "to": 100.57,
+    "who": "pyranda",
+    "voiceDb": -14.7,
+    "text": "Was I brave? My eyes were closed."
+  },
+  {
+    "from": 101.36,
+    "to": 102.76,
+    "who": "mossloth",
+    "voiceDb": -11.3,
+    "text": "...Still counts."
+  },
+  {
+    "from": 109.73,
+    "to": 110.83,
+    "who": "cindrake",
+    "voiceDb": -12.1,
+    "text": "My OVEN! You guys are SO... ...ooh."
+  },
+  {
+    "from": 111.02,
+    "to": 112.24,
+    "who": "cindrake",
+    "voiceDb": -13.3,
+    "text": "My OVEN! You guys are SO... ...ooh."
+  },
+  {
+    "from": 112.46,
+    "to": 112.7,
+    "who": "cindrake",
+    "voiceDb": -27.3,
+    "text": "My OVEN! You guys are SO... ...ooh."
+  },
+  {
+    "from": 113.07,
+    "to": 113.81,
+    "who": "cindrake",
+    "voiceDb": -16.6,
+    "text": "My OVEN! You guys are SO... ...ooh."
+  },
+  {
+    "from": 116.42,
+    "to": 118.29,
+    "who": "cindrake",
+    "voiceDb": -15.9,
+    "text": "THAT'S what the cake needed!"
+  },
+  {
+    "from": 118.8,
+    "to": 119.98,
+    "who": "voltkit",
+    "voiceDb": -14.6,
+    "text": "So... you didn't order a box?"
+  },
+  {
+    "from": 120.34,
+    "to": 120.64,
+    "who": "voltkit",
+    "voiceDb": -17.7,
+    "text": "So... you didn't order a box?"
+  },
+  {
+    "from": 120.89,
+    "to": 122.4,
+    "who": "voltkit",
+    "voiceDb": -11.3,
+    "text": "So... you didn't order a box?"
+  },
+  {
+    "from": 122.86,
+    "to": 124.07,
+    "who": "cindrake",
+    "voiceDb": -17,
+    "text": "I ordered butter. A MONTH ago!"
+  },
+  {
+    "from": 124.36,
+    "to": 125.41,
+    "who": "cindrake",
+    "voiceDb": -15.1,
+    "text": "I ordered butter. A MONTH ago!"
+  },
+  {
+    "from": 126.94,
+    "to": 127.63,
+    "who": "voltkit",
+    "voiceDb": -19.3,
+    "text": "Pyranda? Did YOU eat the butter?"
+  },
+  {
+    "from": 128.01,
+    "to": 129.27,
+    "who": "voltkit",
+    "voiceDb": -13.7,
+    "text": "Pyranda? Did YOU eat the butter?"
+  },
+  {
+    "from": 130.2,
+    "to": 131.5,
+    "who": "pyranda",
+    "voiceDb": -16.6,
+    "text": "...It was melting."
+  },
+  {
+    "from": 134.39,
+    "to": 134.98,
+    "who": "cindrake",
+    "voiceDb": -15.4,
+    "text": "Funny. Some shady guy was looking for a box, too."
+  },
+  {
+    "from": 135.27,
+    "to": 137.74,
+    "who": "cindrake",
+    "voiceDb": -15,
+    "text": "Funny. Some shady guy was looking for a box, too."
+  },
+  {
+    "from": 138.67,
+    "to": 139.94,
+    "who": "pyranda",
+    "voiceDb": -13.7,
+    "text": "...What shady guy?"
+  },
+  {
+    "from": 140.51,
+    "to": 141.8,
+    "who": "cindrake",
+    "voiceDb": -15.8,
+    "text": "Super polite. Way too many arms."
+  },
+  {
+    "from": 142.04,
+    "to": 143.38,
+    "who": "cindrake",
+    "voiceDb": -16,
+    "text": "Super polite. Way too many arms."
+  },
+  {
+    "from": 150.19,
+    "to": 151.42,
+    "who": "voltkit",
+    "voiceDb": -18,
+    "text": "Nobody move."
+  },
+  {
+    "from": 152.1,
+    "to": 153.51,
+    "who": "mossloth",
+    "voiceDb": -19,
+    "text": "...Wasn't going to."
+  },
+  {
+    "from": 160.05,
+    "to": 161.32,
+    "who": "pyranda",
+    "voiceDb": -16.7,
+    "text": "...Number eight."
+  },
+  {
+    "from": 162.23,
+    "to": 164.23,
+    "who": "cindrake",
+    "voiceDb": -15.8,
+    "text": "...I don't want the butter anymore."
+  }
+]

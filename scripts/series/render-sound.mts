@@ -1,20 +1,16 @@
 /**
  * Makes the episode's sound:
- *   npx tsx scripts/series/render-sound.mts <folder> [ep1 | ep3]
+ *   npx tsx scripts/series/render-sound.mts <folder> [ep1 | ep2]
  * writes `sound.wav`, leveled for a phone's feed, and each stem on its own.
  */
-import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { soundOf } from "./episodes/sound-of";
 import { speakerFrom } from "./sound/takes";
-import { RATE } from "./sound/dsp";
+import { finish } from "./sound/finish";
 import { loudnessOf, RAISED_DB, TARGET } from "./sound/loudness";
 import { mixScene, STEMS } from "./sound/mix";
 import { writeWav } from "./sound/wav";
-
-/** The peak nothing passes (dBFS). */
-const CEILING_DB = -2;
 
 const [folder, episode = "ep1"] = process.argv.slice(2);
 if (!folder) throw new Error("Say the folder to write the sound to");
@@ -27,24 +23,7 @@ const raw = join(folder, "raw.wav");
 writeWav(raw, whole);
 
 const out = join(folder, "sound.wav");
-execFileSync("ffmpeg", [
-  "-v",
-  "error",
-  "-y",
-  "-i",
-  raw,
-  "-af",
-  [
-    `volume=${RAISED_DB}dB`,
-    // Limited four times as fine, so no peak hides between two samples.
-    `aresample=${RATE * 4}`,
-    `alimiter=limit=${CEILING_DB}dB:attack=2:release=60:level=false`,
-    `aresample=${RATE}`,
-  ].join(","),
-  "-c:a",
-  "pcm_f32le",
-  out,
-]);
+finish(raw, out);
 const lufs = loudnessOf(out);
 console.log(`${out}: ${lufs} LUFS (raised ${RAISED_DB} dB)`);
 if (Math.abs(lufs - TARGET.lufs) > TARGET.within)

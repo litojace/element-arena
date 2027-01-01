@@ -116,10 +116,13 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     const hides = script.sounds.some(
       (s) => isBed(s.kind) && s.at < cue.to && s.at + (s.for ?? 0) > cue.from,
     );
-    lay(
-      ...([stems.music, playMusic(cue).sound, cue.from] as const),
-      (hides ? OVER_BEDS : 1) * (cue.loud ?? 1),
-    );
+    const { sound, other } = playMusic(cue),
+      loud = (hides ? OVER_BEDS : 1) * (cue.loud ?? 1);
+    if (other) {
+      // (A sound in the middle gives each ear 0.7 of it: so do these two.)
+      lay(stems.music, sound, cue.from, loud * Math.SQRT1_2, -1);
+      lay(stems.music, other, cue.from, loud * Math.SQRT1_2, 1);
+    } else lay(stems.music, sound, cue.from, loud);
   }
   const quieter = dipsUnder(talks, GIVES_WAY);
   for (const ear of stems.music) stepBack(ear, quieter);

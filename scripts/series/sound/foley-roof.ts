@@ -424,7 +424,7 @@ export const roofSounds: Makers = {
   "deep-drip": deepDrip,
   "shaft-air": (s) => shaftAir(s.for ?? 3),
   "rail-hums": (s) => railHums(s.for ?? 1),
-  zap: (s) => bolt(s.for ?? 0.4, 340),
+  "sign-zap": (s) => bolt(s.for ?? 0.4, 340),
   "one-bolt": (s) => bolt(s.for ?? 0.7, 341),
   "hum-swells": (s) => humSwells(s.for ?? 1),
   "hum-dies": (s) => humDies(s.for ?? 0.8),
