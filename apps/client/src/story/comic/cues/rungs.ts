@@ -1,6 +1,6 @@
 /**
  * How loud a comic plays each cue (docs/story-audio/direction.md, "The
- * mix"). With one sound a panel, each has to be heard, and none may startle:
+ * mix"). With so few on a panel, each has to be heard, and none may startle:
  * so every one stands on a rung, however loud its recording is. The other
  * places that play these cues (the Octave's moves, the premiere, the
  * Plaza's fountain) mix them on their own.
@@ -20,8 +20,8 @@ export const RUNG_DB = {
   hit: -26.4,
   /** The clean note a Keeper gives back. */
   note: -27.4,
-  /** The ground shaking underfoot, a great stone on the move: a deep sound,
-   *  which a phone plays less of than it is measured at. */
+  /** The ground shaking underfoot, a load of rocks coming down: a deep
+   *  sound, which a phone plays less of than it is measured at. */
   shake: -28.9,
   /** Everything else that happens. */
   effect: -31.4,
@@ -39,12 +39,7 @@ const HITS: readonly ComicCue[] = [
   "thunder",
 ];
 
-const SHAKES: readonly ComicCue[] = [
-  "columnTips",
-  "gateRises",
-  "quake",
-  "rockfall",
-];
+const SHAKES: readonly ComicCue[] = ["quake", "rockfall"];
 
 const STEADY: readonly ComicCue[] = [
   ...(["chew", "clothWipes", "current", "fires", "flame"] as const),
@@ -97,7 +92,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   clang: 2.8,
   clothStir: 7.0,
   clothWipes: 6.1,
-  columnTips: 11.4,
+  columnTips: 8.9,
   copyGiggle: 8.5,
   cork: 8.7,
   corkPop: 6.6,
@@ -117,7 +112,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   fray: 8.1,
   gasp: 16.2,
   gateBonk: 12.0,
-  gateRises: 11.6,
+  gateRises: 9.1,
   glassChime: 11.1,
   glassRise: 6.6,
   glassTink: 12.4,

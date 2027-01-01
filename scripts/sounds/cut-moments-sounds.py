@@ -49,14 +49,15 @@ def scrape(n, factor, rise, fall):
 
 
 # A tall stone column grinds as it leans over, 1.6 s.
-save("story-column-tips", mix(
-    (soft(stone_drags(0.84, 0.15, 0.25), 2600), 0.0, 1.0),
-    (soft(scrape(5, 0.78, 0.15, 0.25), 2200), 0.0, 0.25)))
+save("story-column-tips", fade(mix(
+    (soft(stone_drags(0.65, 0.15, 0.0), 1900), 0.0, 1.0),
+    (soft(scrape(5, 0.7, 0.15, 0.0), 1700), 0.0, 0.25))[:int(1.6 * SR)], 0.0, 0.25))
 
 # The great gate goes up into the wall: one long, even pull, 2.6 s.
-pull = mix((stone_drags(0.9, 0.1, 0.25), 0.0, 1.0), (stone_drags(0.9, 0.25, 0.15), 1.12, 1.0))
-chain = mix((scrape(6, 0.8, 0.1, 0.25), 0.0, 1.0), (scrape(7, 0.88, 0.25, 0.1), 1.25, 1.0))
-save("story-gate-rises", mix((soft(pull, 2400), 0.0, 1.0), (soft(chain, 2000), 0.0, 0.4)))
+pull = mix((stone_drags(0.7, 0.1, 0.35), 0.0, 1.0), (stone_drags(0.66, 0.35, 0.0), 1.45, 1.0))
+chain = mix((scrape(6, 0.7, 0.1, 0.3), 0.0, 1.0), (scrape(7, 0.7, 0.3, 0.0), 1.35, 1.0))
+save("story-gate-rises", fade(mix(
+    (soft(pull, 1600), 0.0, 1.0), (soft(chain, 1500), 0.0, 0.4))[:int(2.6 * SR)], 0.0, 0.15))
 
 # A long slide on ice, 2.3 s: a cue that needs less of it cuts it short.
 ice = load("snd_slip_on_ice.wav", 0.3, 1.03)

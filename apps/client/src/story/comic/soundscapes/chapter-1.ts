@@ -48,7 +48,7 @@ export const CHAPTER_1_SHEETS = {
   "ch1.knockWon": {
     // GRRRND: the gate grinds up into the wall, for as long as it rises
     // (backdrops/gate.ts), under the last of the pillar's DO.
-    "gate-opens": { cues: [{ at: 1300, cue: "gateRises", volume: 0.7 }] },
+    "gate-opens": { cues: [{ at: 1300, cue: "gateRises", volume: 0.85 }] },
   },
   "ch1.goAway": {
     // The mountain it is holding still.

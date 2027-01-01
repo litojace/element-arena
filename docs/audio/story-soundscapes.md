@@ -13,17 +13,19 @@ Later chapters follow the same levels and style without a new approval.
 
 **Crickets, and a crow, since then** (owner, 31 Dec, a little after 8:08 PM PT): "tiếng dế kêu côn trùng gì đó kêu nhỏ nhỏ trong background là hay được dùng cho đêm khuya mà khung cảnh có cây cối", and "tiếng chim kêu hay quạ kêu lúc rùng rợn kinh dị thì thường chỉ kêu vài tiếng là ok chứ ko có kêu liên tục". What tired the ear was calling that never stops.
 
+**The places are heard, and what happens is too, since 31 Dec 2026, about 9:11 PM PT** (owner: "nếu ko làm nhạc nền cho truyện, thì làm nhẹ nhàng âm thanh thiên nhiên khung cảnh xung quanh mô phỏng đi ... nếu ở tập có biển thì có tiếng sóng ào ạt nhỏ ở background cho sống động"): the sea has waves again, and a picture of water, a fire or a full stand sounds like one. At about 9:26 PM PT: "chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra" ([events.md](../story-audio/events.md)).
+
 ## The rules
 
 1. **One or two beds that loop,** and nothing now and then: weather, water, a fire, people. **No animal goes on and on.** One is heard on a page that shows it making the sound, once and softly (the sheep that bleats in chapter 4's field), and in two more cases (owner, 31 Dec, below):
-   - **Crickets** late at night, where the picture has trees or grass: three or four chirps, then 3.5 to 5 s of nothing, the loudest 7 dB under the leaves and 27 dB under the clear sound of a panel. Not in a street, indoors, on water or in the clouds.
+   - **Crickets** late at night, where the picture has trees or grass: three or four chirps, then 3.5 to 5 s of nothing, the loudest 4 dB under the leaves and 23 dB under the clear sound of a panel. Not in a street, indoors, on water or in the clouds.
    - **A bird or a crow** on an eerie page: two or three calls, once, then quiet, at least 10 dB under the clear sound of a panel and dull above 2.4 kHz (the maze in chapter 3, `stay-in-my-light`).
 2. **Nothing shrill goes on and on.** A bed fades out from 2 kHz to nothing at 3 (`TOP` in `scripts/sounds/cut-story-beds.py`).
 3. **It follows the story.** Pages in one place share one sound that never starts again. Another place, or another hour, fades in over 1.2 s. A bed two places share goes on through the change.
 4. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 24 dB from 0.5 s before each until it has rung out (`clear` on the cue), stays down when another follows within 2.5 s, and comes back over 2.4 s, so it is never heard to pump. The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
 5. **Silence is written down,** with its reason: a hurt pause, a held breath, the moment before the Hum.
 6. **It gives nothing away.** No place sounds different because of who is in it, so nothing points at the wrong note's owner or the eighth note before its page.
-7. **One clear sound a panel,** at its frame, on its level: a hit −29, a Keeper's note −30, any other −36, what goes on and on −40 (`story/comic/cues/rungs.ts`; loudest 50 ms in a phone's range). Quiet pages stay quiet.
+7. **What plainly happens is heard,** one thing at a time, at its frame and for as long as it lasts, on its level: a hit −29, a Keeper's note −30, any other −34, what goes on and on −40 (`story/comic/cues/rungs.ts`; loudest 50 ms in a phone's range). Quiet pages stay quiet.
 
 ## In the code
 
@@ -46,61 +48,65 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 | Place                | Hour    | Beds                                      | Level, dB     |
 | -------------------- | ------- | ----------------------------------------- | ------------- |
-| vale-day             | day     | leaves 90% <1500 Hz                       | -40.6 / -38   |
-| village-asleep       | morning | leaves 85% <1100 Hz                       | -41 / -38.2   |
-| vale-evening         | evening | leaves 85% <1200 Hz                       | -41 / -38.3   |
-| vale-night           | night   | leaves 80% <1000 Hz<br>crickets 25%       | -41.3 / -38.7 |
-| well-night           | night   | wind 80% <700 Hz<br>leaves 45% <1000 Hz   | -42.2 / -35.6 |
-| under-the-vale       | day     | wind 109% <500 Hz                         | -42.2 / -34.2 |
-| high-stone           | day     | wind 133%                                 | -40.5 / -33   |
-| among-columns        | day     | wind 110% <2500 Hz                        | -41.8 / -34.3 |
-| canyon               | day     | wind 113% <1800 Hz                        | -41.4 / -33.9 |
-| camp                 | day     | wind 110% <1500 Hz                        | -41.5 / -34   |
-| coliseum-day         | day     | wind 110% <1500 Hz                        | -41.6 / -34   |
-| coliseum-evening     | evening | wind 105% <1200 Hz                        | -41.9 / -34.2 |
-| coliseum-night       | night   | wind 103% <900 Hz                         | -42.1 / -34.1 |
+| vale-day             | day     | leaves 90% <1500 Hz                       | -42.8 / -34   |
+| village-asleep       | morning | leaves 85% <1100 Hz                       | -42.1 / -34.3 |
+| vale-evening         | evening | leaves 85% <1200 Hz                       | -42.8 / -34.4 |
+| well-runs-over       | evening | lap 60% <2200 Hz<br>leaves 50% <1200 Hz   | -42.5 / -37   |
+| vale-night           | night   | leaves 80% <1000 Hz<br>crickets 40%       | -43.4 / -34.8 |
+| well-night           | night   | wind 80% <700 Hz<br>leaves 45% <1000 Hz   | -42.5 / -33.1 |
+| under-the-vale       | day     | wind 109% <500 Hz                         | -43.3 / -30.7 |
+| high-stone           | day     | wind 133%                                 | -41.7 / -29.6 |
+| among-columns        | day     | wind 110% <2500 Hz                        | -42.9 / -31   |
+| canyon               | day     | wind 113% <1800 Hz                        | -42.6 / -30.6 |
+| camp                 | day     | wind 110% <1500 Hz                        | -42.8 / -30.7 |
+| coliseum-day         | day     | wind 110% <1500 Hz                        | -42.7 / -30.7 |
+| coliseum-evening     | evening | wind 105% <1200 Hz                        | -43 / -31     |
+| coliseum-full-late   | evening | crowd 90%<br>wind 50% <1200 Hz            | -39.9 / -36   |
+| coliseum-night       | night   | wind 103% <900 Hz                         | -43.1 / -31   |
 | coliseum-full        | day     | crowd 104%                                | -39.5 / -35.5 |
-| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.1 / -34.9 |
-| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -39.6 / -32   |
-| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -41.8 / -37   |
-| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.4 / -34.8 |
-| under-water          | day     | surf 120% <400 Hz                         | -42.2 / -32   |
-| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -39.8 / -32.9 |
-| sea-night            | night   | surf 103% <1600 Hz                        | -40.8 / -32.2 |
-| gardens-night        | night   | leaves 85%                                | -41.9 / -39.1 |
-| gardens-trees        | night   | leaves 85%<br>crickets 25%                | -41.6 / -39.1 |
-| gardens-landing      | night   | lap 100%                                  | -41.1 / -33.9 |
-| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -42.9 / -33.4 |
-| workshop             | night   | leaves 82% <1100 Hz                       | -41.3 / -38.6 |
-| lantern-yard         | night   | leaves 75% <1500 Hz                       | -42.2 / -39.6 |
-| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.2 / -34.2 |
-| heights-night        | night   | wind 106% <700 Hz                         | -42 / -33.7   |
-| heights-morning      | morning | wind 106% <1200 Hz                        | -41.9 / -34.2 |
-| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -41.2 / -36   |
+| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.3 / -34.5 |
+| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -40.4 / -30.5 |
+| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -42 / -36.2   |
+| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.7 / -33.7 |
+| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -40.6 / -31.7 |
+| sea-night            | night   | surf 103% <1600 Hz                        | -41.7 / -31.8 |
+| gardens-night        | night   | leaves 85%                                | -43.7 / -35.1 |
+| gardens-trees        | night   | leaves 85%<br>crickets 40%                | -43.3 / -35.1 |
+| gardens-lakeside     | night   | leaves 60%<br>lap 45% <2000 Hz            | -43.2 / -37.7 |
+| gardens-landing      | night   | lap 100%                                  | -41.2 / -33.9 |
+| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -43.8 / -34.1 |
+| workshop             | night   | leaves 82% <1100 Hz                       | -43.1 / -34.6 |
+| lantern-yard         | night   | leaves 75% <1500 Hz                       | -44.4 / -35.6 |
+| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.7 / -31.1 |
+| heights-night        | night   | wind 106% <700 Hz                         | -42.8 / -30.6 |
+| heights-morning      | morning | wind 106% <1200 Hz                        | -42.9 / -30.9 |
+| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -41.2 / -36.2 |
 | plaza-night          | night   | lap 110% >500 Hz                          | -39.7 / -33.8 |
-| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.5 / -37.7 |
-| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.7 / -35.8 |
-| promenade-shade      | night   | leaves 87%                                | -41.6 / -38.9 |
-| sun-atrium           | night   | wind 107% <600 Hz                         | -42 / -33.8   |
-| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -41.7 / -38.4 |
-| promenade-night      | night   | leaves 85% <1500 Hz                       | -41 / -38.5   |
-| peaks-cold           | day     | wind 122%                                 | -41.3 / -33.7 |
-| peaks-indoors        | day     | wind 111% <600 Hz                         | -41.7 / -33.4 |
-| sandstorm            | day     | wind 131% >400 Hz                         | -40.2 / -32.1 |
-| peaks-night          | night   | wind 103% <1000 Hz                        | -42.1 / -34.2 |
-| peaks-morning        | morning | wind 106% <1300 Hz                        | -41.9 / -34.2 |
-| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42 / -33.5   |
-| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -41.3 / -36.8 |
-| sky-terrace          | evening | wind 124% <2500 Hz                        | -40.7 / -33.3 |
-| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -41.5 / -33.1 |
-| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.5 / -34.6 |
-| coilworks-rain       | night   | rain 116%                                 | -40.3 / -37.5 |
-| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -40.7 / -37.6 |
-| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -39.9 / -35.6 |
-| coilworks-clear      | night   | wind 103% <900 Hz                         | -42.2 / -34.1 |
-| magnet-yard-long-ago | evening | wind 102% <1300 Hz                        | -42.2 / -34.6 |
-| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -41.5 / -35.4 |
-| roots                | night   | wind 107% <450 Hz                         | -42.8 / -34.8 |
+| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.4 / -37.4 |
+| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.9 / -35.4 |
+| promenade-shade      | night   | leaves 87%                                | -43.5 / -34.9 |
+| sun-atrium           | night   | wind 107% <600 Hz                         | -42.9 / -30.6 |
+| atrium-fountains     | night   | lap 50% <1400 Hz<br>wind 65% <600 Hz      | -43.2 / -34.6 |
+| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -42.2 / -36.7 |
+| promenade-empty      | evening | lap 50% <1800 Hz<br>leaves 55%            | -43.6 / -37   |
+| promenade-night      | night   | leaves 85% <1500 Hz                       | -42.5 / -34.5 |
+| peaks-cold           | day     | wind 122%                                 | -42.4 / -30.4 |
+| peaks-indoors        | day     | wind 111% <600 Hz                         | -42.5 / -30.3 |
+| sandstorm            | day     | wind 131% >400 Hz                         | -41.3 / -29.7 |
+| peaks-night          | night   | wind 103% <1000 Hz                        | -43 / -31.1   |
+| peaks-morning        | morning | wind 106% <1300 Hz                        | -43 / -31     |
+| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42.9 / -34.1 |
+| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -42.7 / -35.6 |
+| sky-terrace          | evening | wind 124% <2500 Hz                        | -42 / -30     |
+| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -42.5 / -34.3 |
+| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.8 / -34.9 |
+| coilworks-rain       | night   | rain 116%                                 | -41.8 / -28.4 |
+| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -42.8 / -37   |
+| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -40.7 / -30.1 |
+| coilworks-clear      | night   | wind 103% <900 Hz                         | -43.1 / -31   |
+| magnet-yard-long-ago | evening | wind 102% <1300 Hz                        | -43.2 / -31.3 |
+| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -42.3 / -32.4 |
+| roots                | night   | wind 107% <450 Hz                         | -43.8 / -31.2 |
 
 <!-- end places -->
 
@@ -186,7 +192,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch1.acorn `stop`                | camp                   | day     |                                                                         |                   |
 | ch1.acorn `i-am-here`           | camp                   | day     |                                                                         |                   |
 | ch1.coach `echoes`              | camp                   | day     |                                                                         |                   |
-| ch1.coach `still-ringing`       | high-stone             | day     |                                                                         |                   |
+| ch1.coach `still-ringing`       | vale-day               | day     |                                                                         |                   |
 | ch1.rump `champion`             | camp                   | day     |                                                                         |                   |
 | ch1.rump `the-other-me`         | camp                   | day     |                                                                         |                   |
 | ch1.rumpWon `new-champion`      | camp                   | day     |                                                                         |                   |
@@ -200,7 +206,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch1.askWhy `planted-what`       | canyon                 | day     |                                                                         |                   |
 | ch1.knock `halt`                | canyon                 | day     |                                                                         |                   |
 | ch1.knock `they-want-in`        | canyon                 | day     |                                                                         |                   |
-| ch1.knockWon `gate-opens`       | canyon                 | day     |                                                                         | `quake` 1         |
+| ch1.knockWon `gate-opens`       | canyon                 | day     |                                                                         | `gateRises` 1.3   |
 | ch1.goAway `alone`              | coliseum-day           | day     |                                                                         | `quake` 2.35      |
 | ch1.goAway `no`                 | coliseum-day           | day     | 2–3.4: “Go away.” …“No.”                                                |                   |
 | ch1.goAway `hmph`               | coliseum-day           | day     |                                                                         |                   |
@@ -219,13 +225,13 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch1.oneNight `gate-open`        | canyon                 | day     |                                                                         |                   |
 | ch1.oneNight `everybody`        | coliseum-full          | day     |                                                                         |                   |
 | ch1.oneNight `all-day-long`     | coliseum-full          | day     |                                                                         |                   |
-| ch1.oneNight `all-day-long/1`   | coliseum-evening       | evening |                                                                         |                   |
+| ch1.oneNight `all-day-long/1`   | coliseum-full-late     | evening |                                                                         |                   |
 | ch1.oneNight `slipped`          | coliseum-evening       | evening |                                                                         | `quakeBig` 1.3    |
 | ch1.oneNight `royal-order`      | vale-day               | day     |                                                                         |                   |
-| ch1.oneNight `not-only-ours`    | vale-evening           | evening |                                                                         |                   |
-| ch1.oneNight `pop-up`           | vale-evening           | evening |                                                                         |                   |
-| ch1.oneNight `still-pointing`   | vale-evening           | evening |                                                                         |                   |
-| ch1.oneNight `follow-the-water` | vale-evening           | evening |                                                                         |                   |
+| ch1.oneNight `not-only-ours`    | well-runs-over         | evening |                                                                         |                   |
+| ch1.oneNight `pop-up`           | well-runs-over         | evening |                                                                         |                   |
+| ch1.oneNight `still-pointing`   | well-runs-over         | evening |                                                                         |                   |
+| ch1.oneNight `follow-the-water` | well-runs-over         | evening |                                                                         |                   |
 | ch1.oneNight `note-back`        | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard. |                   |
 | ch1.oneNight `down-the-well`    | well-night             | night   | 1.9–2.9: The night waits with it for the well to answer.                |                   |
 | ch1.oneNight `hummed-back`      | coliseum-night         | night   | 0–0.9: Cragmuff hears it before we do.                                  |                   |
@@ -285,8 +291,8 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch2.marsh `half-right`        | reeds               | day     |                                                                                  |                 |
 | ch2.marsh `left-two`          | reeds               | day     |                                                                                  |                 |
 | ch2.practice `the-road`       | shore-tide-in       | day     |                                                                                  |                 |
-| ch2.practice `far-below`      | under-water         | day     |                                                                                  |                 |
-| ch2.practice `deeper`         | under-water         | day     |                                                                                  |                 |
+| ch2.practice `far-below`      | sea-temple          | day     |                                                                                  |                 |
+| ch2.practice `deeper`         | sea-temple          | day     |                                                                                  |                 |
 | ch2.practice `nobody-laugh`   | sea-temple          | day     | 1.5–3.2: Three faces trying not to laugh.                                        |                 |
 | ch2.idol `halt`               | sea-temple          | day     |                                                                                  |                 |
 | ch2.idol `familiar`           | sea-temple          | day     |                                                                                  |                 |
@@ -323,7 +329,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch3.opening `hum-so-far`         | —                   | —     | **All of it.** The tally of the notes: only the Keeper's note is heard.      |                 |
 | ch3.opening `previously`         | —                   | —     | **All of it.** A memory: only its words are heard.                           |                 |
 | ch3.opening `gardens`            | gardens-landing     | night |                                                                              |                 |
-| ch3.opening `last-flame`         | gardens-trees       | night | 0.7–1.8: The last flame goes out, and the dark comes in.                     |                 |
+| ch3.opening `last-flame`         | gardens-lakeside    | night | 0.7–1.8: The last flame goes out, and the dark comes in.                     |                 |
 | ch3.opening `boo`                | gardens-trees       | night | 0–0.55: Something is about to jump out.                                      |                 |
 | ch3.opening `well`               | gardens-trees       | night |                                                                              |                 |
 | ch3.opening `after-terrifying`   | gardens-trees       | night |                                                                              |                 |
@@ -377,7 +383,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch3.shadow `hides-better`        | lantern-yard        | night |                                                                              |                 |
 | ch3.shadow `no-need-to-hide`     | lantern-yard        | night |                                                                              |                 |
 | ch3.shadow `one-inkpurr`         | lantern-yard (70%)  | night |                                                                              |                 |
-| ch3.shadow `mi`                  | gardens-night       | night |                                                                              |                 |
+| ch3.shadow `mi`                  | gardens-lakeside    | night |                                                                              |                 |
 | ch3.shadow `note-back`           | —                   | —     | **All of it.** The tally of the notes: only the Keeper's note is heard.      |                 |
 | ch3.shadow `in-the-dark`         | —                   | —     | **All of it.** In the dark there is only the small hum, for whoever listens. |                 |
 | ch3.boat `it-waited`             | gardens-landing     | night |                                                                              |                 |
@@ -516,12 +522,12 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch5.picture `thats-once`          | promenade-bright       | night   |                                                                                             |                 |
 | ch5.picture `doing-you`           | promenade-bright       | night   |                                                                                             |                 |
 | ch5.picture `an-echo-of-me`       | promenade-bright       | night   |                                                                                             |                 |
-| ch5.picture `they-pick-things-up` | promenade-garden       | night   |                                                                                             |                 |
-| ch5.court `yuzu`                  | promenade-garden       | night   |                                                                                             |                 |
-| ch5.court `twice-now`             | promenade-garden       | night   |                                                                                             |                 |
-| ch5.court `main-character`        | promenade-garden       | night   |                                                                                             |                 |
-| ch5.court `me-a-bit`              | promenade-garden       | night   |                                                                                             |                 |
-| ch5.court `duel-me`               | promenade-garden       | night   |                                                                                             |                 |
+| ch5.picture `they-pick-things-up` | promenade-shade        | night   |                                                                                             |                 |
+| ch5.court `yuzu`                  | promenade-shade        | night   |                                                                                             |                 |
+| ch5.court `twice-now`             | promenade-shade        | night   |                                                                                             |                 |
+| ch5.court `main-character`        | promenade-shade        | night   |                                                                                             |                 |
+| ch5.court `me-a-bit`              | promenade-shade        | night   |                                                                                             |                 |
+| ch5.court `duel-me`               | promenade-shade        | night   |                                                                                             |                 |
 | ch5.shade `bench`                 | promenade-shade        | night   |                                                                                             |                 |
 | ch5.shade `polished-daily`        | promenade-shade        | night   |                                                                                             |                 |
 | ch5.shade `a-smudge`              | promenade-shade (60%)  | night   |                                                                                             |                 |
@@ -536,30 +542,30 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch5.window `obviously`            | promenade-bright (40%) | night   |                                                                                             |                 |
 | ch5.atrium `sir-gleam`            | sun-atrium             | night   |                                                                                             |                 |
 | ch5.atrium `it-sounded-sad`       | sun-atrium             | night   |                                                                                             |                 |
-| ch5.atrium `no-shadows`           | sun-atrium             | night   |                                                                                             |                 |
-| ch5.atrium `very-warm`            | sun-atrium             | night   |                                                                                             |                 |
-| ch5.atrium `no-photos`            | sun-atrium             | night   |                                                                                             |                 |
-| ch5.atrium `turn-it-down`         | sun-atrium             | night   |                                                                                             |                 |
-| ch5.atrium `see-what`             | sun-atrium             | night   | 2.5–3.9: “…Nothing.” It is asked, and does not say.                                         |                 |
-| ch5.atrium `focus`                | sun-atrium             | night   |                                                                                             |                 |
+| ch5.atrium `no-shadows`           | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.atrium `very-warm`            | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.atrium `no-photos`            | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.atrium `turn-it-down`         | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.atrium `see-what`             | atrium-fountains       | night   | 2.5–3.9: “…Nothing.” It is asked, and does not say.                                         |                 |
+| ch5.atrium `focus`                | atrium-fountains       | night   |                                                                                             |                 |
 | ch5.gray `dont-look`              | —                      | —       | **All of it.** The light goes down for the first time in weeks, and it asks nobody to look. |                 |
 | ch5.gray `if-anyone-saw`          | —                      | —       | **All of it.** It tells what it has hidden. Nobody moves.                                   |                 |
-| ch5.gray `turned-it-up`           | sun-atrium (50%)       | night   |                                                                                             |                 |
-| ch5.gray `favorite-rock`          | sun-atrium (60%)       | night   |                                                                                             |                 |
-| ch5.gray `still-here`             | sun-atrium             | night   | 0–4: It waits for them to leave.                                                            |                 |
-| ch5.gray `no-refunds`             | sun-atrium             | night   |                                                                                             |                 |
-| ch5.gray `something-sang`         | sun-atrium             | night   |                                                                                             |                 |
-| ch5.gray `up-to-no-good`          | sun-atrium             | night   |                                                                                             |                 |
-| ch5.gray `you-hid-too`            | sun-atrium             | night   |                                                                                             |                 |
-| ch5.gray `find-it`                | sun-atrium             | night   |                                                                                             |                 |
-| ch5.dusk `bedtime`                | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.gray `turned-it-up`           | atrium-fountains (50%) | night   |                                                                                             |                 |
+| ch5.gray `favorite-rock`          | atrium-fountains (60%) | night   |                                                                                             |                 |
+| ch5.gray `still-here`             | atrium-fountains       | night   | 0–4: It waits for them to leave.                                                            |                 |
+| ch5.gray `no-refunds`             | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.gray `something-sang`         | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.gray `up-to-no-good`          | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.gray `you-hid-too`            | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.gray `find-it`                | atrium-fountains       | night   |                                                                                             |                 |
+| ch5.dusk `bedtime`                | promenade-empty        | evening |                                                                                             |                 |
 | ch5.dusk `we-saw`                 | promenade-dusk (60%)   | evening |                                                                                             |                 |
 | ch5.dusk `ive-got-you`            | promenade-night (80%)  | night   |                                                                                             |                 |
 | ch5.dusk `same-polish`            | promenade-dusk         | evening |                                                                                             |                 |
 | ch5.dusk `thank-you`              | promenade-dusk (50%)   | evening |                                                                                             |                 |
 | ch5.dusk `one-photo-please`       | promenade-dusk         | evening |                                                                                             |                 |
 | ch5.dusk `the-photo`              | promenade-dusk         | evening |                                                                                             |                 |
-| ch5.dusk `note`                   | promenade-dusk         | evening |                                                                                             |                 |
+| ch5.dusk `note`                   | promenade-empty        | evening |                                                                                             |                 |
 | ch5.dusk `note-back`              | —                      | —       | **All of it.** The tally of the notes: only the Keeper's note is heard.                     |                 |
 | ch5.dusk `in-the-dark`            | —                      | —       | **All of it.** In the dark there is only the small hum, for whoever listens.                |                 |
 | ch5.night `didnt-see`             | promenade-night        | night   |                                                                                             |                 |
@@ -614,7 +620,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch6.wishes `gently-now`         | peaks-morning         | morning |                                                                                           |                 |
 | ch6.wishesSafe `all-safe`       | peaks-morning         | morning |                                                                                           |                 |
 | ch6.wishesSafe `whose-it-is`    | peaks-morning (60%)   | morning |                                                                                           |                 |
-| ch6.square `first-hearth`       | peaks-cold            | day     | 0–0.3: Nine cold hearths, and one ember going in.                                         |                 |
+| ch6.square `first-hearth`       | peaks-hearth          | day     | 0–0.3: Nine cold hearths, and one ember going in.                                         |                 |
 | ch6.square `first-bowl`         | peaks-hearth          | day     |                                                                                           |                 |
 | ch6.square `wax-melts`          | peaks-cold            | day     |                                                                                           |                 |
 | ch6.square `with-me`            | peaks-cold            | day     |                                                                                           |                 |
@@ -818,7 +824,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | c8.reveal `mystowl`            | roots (40%)      | night   |                                                                                         |                 |
 | c8.reveal `i-was-wrong`        | roots (40%)      | night   |                                                                                         |                 |
 | c8.reveal `one-hoof`           | roots            | night   |                                                                                         |                 |
-| c8.reveal `this-side`          | vale-night       | night   |                                                                                         |                 |
+| c8.reveal `this-side`          | well-night       | night   |                                                                                         |                 |
 | c8.seed `sat-down`             | roots (40%)      | night   |                                                                                         |                 |
 | c8.seed `up-already`           | roots            | night   |                                                                                         |                 |
 | c8.seed `you-planted-it`       | roots            | night   | 0–0.5: Everybody turns to look at one sloth.                                            |                 |

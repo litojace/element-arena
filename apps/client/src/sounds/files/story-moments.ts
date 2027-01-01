@@ -10,8 +10,8 @@ import rockfallUrl from "../story-rockfall.m4a";
 
 export const STORY_MOMENT_SOUNDS = {
   "story-cloth-wipes": { url: clothWipesUrl, gain: 0.05 },
-  "story-column-tips": { url: columnTipsUrl, gain: 0.146 },
-  "story-gate-rises": { url: gateRisesUrl, gain: 0.089 },
+  "story-column-tips": { url: columnTipsUrl, gain: 0.098 },
+  "story-gate-rises": { url: gateRisesUrl, gain: 0.085 },
   "story-ice-slide": { url: iceSlideUrl, gain: 0.108 },
   "story-pencil": { url: pencilUrl, gain: 0.057 },
   "story-rockfall": { url: rockfallUrl, gain: 0.182 },

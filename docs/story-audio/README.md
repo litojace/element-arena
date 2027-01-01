@@ -1,6 +1,6 @@
 # The story's sound: what was measured
 
-31 Dec 2026, before anything was changed. The owner on the whole story's music and effects: "hiện tại âm thanh tùm lum quá rối". This page is what the numbers say. [council.md](council.md) has three opinions on it, [direction.md](direction.md) what the owner decided: no music, and one sound a panel.
+31 Dec 2026, before anything was changed. The owner on the whole story's music and effects: "hiện tại âm thanh tùm lum quá rối". This page is what the numbers say. [council.md](council.md) has three opinions on it, [direction.md](direction.md) what the owner decided: no music, and the sounds of what the pictures show ([events.md](events.md)).
 
 **Nobody who made this can hear.** Everything here is counted or computed: levels, starts and stops, pitches. Whether it is pretty is for the owner's ears.
 

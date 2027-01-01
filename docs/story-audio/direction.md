@@ -1,4 +1,4 @@
-# The direction: no music, one sound a panel
+# The direction: no music, and what happens is heard
 
 **In one line:** the sounds matter more than music, so let each be heard.
 
@@ -19,7 +19,16 @@ The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
-What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down.
+Two sounds want the same second: the one that matters more stays, the other is deleted, not turned down.
+
+## What a picture shows happening
+
+The owner, 31 Dec, about 9:26 PM PT, of a stone that breaks: "lúc rùa rả đá xuống hiện ra có âm thanh rã đất đá nữa, đó ý t là chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra". This replaces "one sound a panel or none" from earlier that day.
+
+- **A thing that plainly happens is heard,** from its first frame to its last: a gate that rises for 2.6 s grinds for 2.6 s, four lamps come on with four clacks. Small moves stay silent, and so do the written silences.
+- **As like the real thing as can be,** from a real recording. Each rock knocks as it lands. Where there is no good one, the picture stays silent: a wrong sound is worse than none.
+- **At most two on a panel, one after the other,** unless the picture counts them itself (three pairs of glasses), or a note is given back.
+- **Tied to the motion:** `tests/unit/story-events.test.ts` reads when each thing happens from the panel's own data, and fails when its sound drifts away from it. What was found on every page, and what was done: [events.md](events.md). The recordings cut for it: `cues/moments.ts`.
 
 ## The mix
 
@@ -38,14 +47,17 @@ Loudest 50 ms in a phone's range at the default sliders; a place's is its median
 | A place                | −53 to −49 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
-- **A place** is 10 dB under the level the owner approved on 27 Dec, holds no animal and has nothing above 3 kHz ("The place behind a page", below).
+- **A place** holds no animal but the crickets and has nothing above 3 kHz ("The place behind a page", below). Its level is one number, `PLACE_LEVEL` in `comic-soundscape.ts`.
 
 ## The place behind a page
 
 The owner, 31 Dec: "Sao tiếng gì giống chim kêu ở background vậy. Ồn và nhức đầu". It was the meadow's birds by day and the insects by night, which went on under every line.
 
-- **No animal behind a page.** One is heard only where the picture shows it making the sound.
-- **Quiet, and nothing shrill:** wind, leaves, water, rain, a fire or people, 6 dB lower than before, with nothing left above 3 kHz. `tests/unit/story-soundscapes.test.ts` holds both.
+Then, about 9:11 PM PT: "nếu ko làm nhạc nền cho truyện, thì làm nhẹ nhàng âm thanh thiên nhiên khung cảnh xung quanh mô phỏng đi ... nếu ở tập có biển thì có tiếng sóng ào ạt nhỏ ở background cho sống động".
+
+- **Softly, and heard:** the nature the picture shows. The sea where there is a sea, with waves that come and go, each a little different; water, rain, leaves, wind, a fire, people.
+- **No animal goes on and on:** crickets late at night among trees, a few chirps and a rest, 23 dB under a clear sound; a bird or a crow two or three times on an eerie page.
+- **Nothing shrill:** nothing left above 3 kHz. `tests/unit/story-soundscapes.test.ts` holds all three.
 
 ## The bubbles' pop
 

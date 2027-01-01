@@ -9,11 +9,25 @@ So: one sound for each thing that plainly happens, one at a time, as like the
 real thing as can be, from its first frame to its last. Small moves stay
 silent, and so do the written silences; the plot's notes stay as they are.
 
-Below, every event on every page, by its times in the code, with a verdict.
-Nobody has listened: lengths are measured, and likeness goes by each
-recording's source (sounds.md). ★ is what a player most plainly misses. This
-is a proposal: nothing here is changed yet. `ch1.opening` wake, the stone
-that breaks, is made on its own branch.
+Below, every event on every page, by its times in the code, with a verdict, as
+the pages stood before this. Nobody has listened: lengths are measured, and
+likeness goes by each recording's source (sounds.md). ★ is what a player most
+plainly misses.
+
+**Done: the ★ of chapters 1 to 7,** held to their motion by
+`tests/unit/story-events.test.ts`, which lists them. Six have a new recording
+(`scripts/sounds/cut-moments-sounds.py`): rocks coming down, a column leaning
+over, the gate, a slide on ice, a pencil, a cloth on crystal. Three stay as
+they were:
+
+- `ch1.goAway` alone: its quake is one the owner heard and approved ("Tiếng
+  động đất thì ok rồi đó"), and a rockfall on top of it would bury it.
+- `ch3.teahouse` hush: two Echoes sing it, and the sour note stays there until
+  there is a recording of two small, off-key voices.
+- `ch3.yard` boo: small voices going "aww" have no free recording either.
+
+**Not done:** the events without a ★, and the finale's. `ch1.opening` wake, the
+stone that breaks, has its own module.
 
 ## Chapters 1 and 2: what happens, and what is heard
 
