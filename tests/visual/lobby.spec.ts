@@ -9,6 +9,10 @@ import {
 } from "./helpers";
 import { shopServer } from "./shop-server";
 import { setGoldenClock } from "./golden-clock";
+import {
+  MAX_PLAYER_LEVEL,
+  levelThreshold,
+} from "../../packages/shared/src/journey";
 
 // Hub redesign phase 2: the Lobby is the first screen after login. The UI
 // rules from the handoff: HUD boxes keep a fixed size, text is centred in its
@@ -204,7 +208,7 @@ for (const viewport of VIEWPORTS) {
 
       // HUD boxes keep their size when the numbers grow.
       const before = await hudSizes(page);
-      await page.evaluate(() => {
+      await page.evaluate((topXp) => {
         const fetch = window.fetch.bind(window);
         window.fetch = async (input, init) => {
           const response = await fetch(input, init);
@@ -214,12 +218,12 @@ for (const viewport of VIEWPORTS) {
             JSON.stringify({
               ...body,
               balance: 9999999,
-              journey: { ...body.journey, xp: 431625 },
+              journey: { ...body.journey, xp: topXp },
             }),
             { headers: { "Content-Type": "application/json" } },
           );
         };
-      });
+      }, levelThreshold(MAX_PLAYER_LEVEL));
       await page.click('[data-lobby-action="missions"]');
       await expect(page.locator("#account-coins")).toContainText("10M");
       await expect(page.locator("#account-coins")).toHaveAttribute(
