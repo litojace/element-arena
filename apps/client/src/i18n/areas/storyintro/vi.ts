@@ -9,7 +9,7 @@ const lines: Lines<typeof storyintro> = {
   "storyintro.card.invite": "Ngoài kia có nốt nào đó lạc tông.",
   "storyintro.card.next": "Chương {n} đã mở",
   "storyintro.card.done": "Bạn đã xem hết",
-  "storyintro.card.done.line": "Chương mới sắp ra mắt",
+  "storyintro.card.done.line": "Chơi lại màn nào cũng được",
   "storyintro.results": "Đâu đó ngoài kia, một nốt vừa lạc tông.",
   "storyintro.quip": "Nghe gì không? Có nốt nào lạc tông kìa.",
   "storyintro.film.world": "Cả thế giới này cùng ngân nga một bài hát.",

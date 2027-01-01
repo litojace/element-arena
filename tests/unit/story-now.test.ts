@@ -7,6 +7,12 @@ import {
   newestOpen,
   storyNow,
 } from "../../apps/client/src/story/intro/story-now";
+import { storyintro as en } from "../../apps/client/src/i18n/areas/storyintro/en";
+import es from "../../apps/client/src/i18n/areas/storyintro/es";
+import ja from "../../apps/client/src/i18n/areas/storyintro/ja";
+import ko from "../../apps/client/src/i18n/areas/storyintro/ko";
+import vi from "../../apps/client/src/i18n/areas/storyintro/vi";
+import zh from "../../apps/client/src/i18n/areas/storyintro/zh-Hans";
 import { mainStages, storyAfter, storyDone } from "../visual/story-told";
 
 // Where a player is in the story, for the Lobby's card and PLAY's
@@ -66,6 +72,13 @@ describe("where a player is in the story", () => {
   it("no chapter open: nothing to show", () => {
     expect(storyNow({ ...storyAfter(0), chapters: [] }, 0)).toBeNull();
   });
+});
+
+it("whoever has finished the story isn't promised another chapter", () => {
+  for (const words of [en, vi, es, zh, ja, ko])
+    expect(words["storyintro.card.done.line"]).not.toMatch(
+      /soon|sắp|pronto|敬请期待|近日|곧/i,
+    );
 });
 
 describe("a chapter's pictures", () => {

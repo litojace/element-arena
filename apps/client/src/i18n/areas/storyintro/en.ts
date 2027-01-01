@@ -16,7 +16,7 @@ export const storyintro = {
   "storyintro.card.invite": "Something out there is off-key.",
   "storyintro.card.next": "Chapter {n} is open",
   "storyintro.card.done": "All caught up",
-  "storyintro.card.done.line": "More chapters soon",
+  "storyintro.card.done.line": "Replay your favorites any time",
   // The two small signs, each once: on a match's results, and what the
   // fighter says when it is tapped in the Lobby.
   "storyintro.results": "Somewhere out there, a note just went off-key.",
