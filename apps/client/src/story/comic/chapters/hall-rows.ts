@@ -37,3 +37,14 @@ export const watchesNearer = (x: number, at: number) => {
 /** Its head bent to that side as well, degrees (ComicActor.headLean): at a
  *  phone's size this shows where it looks more than its eyes do. */
 export const bentTo = (x: number, at: number) => sideOf(x, at) * 7;
+
+/** The same of one drawn small, on a page where it is the far row's whole
+ *  part: its eyes go as far as they can, and its head with them. */
+export const allEyesOn = (x: number, at: number) => {
+  const { facing, gaze } = watchesNearer(x, at);
+  return {
+    facing,
+    gaze: gaze === "down" ? gaze : (`far-${gaze}` as const),
+    headLean: sideOf(x, at) * 12,
+  } as const;
+};

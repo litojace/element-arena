@@ -695,10 +695,12 @@ export const FINALE_REVEAL: Comic = {
             {
               who: "cindrake",
               pose: "idle",
-              facing: "left",
+              facing: "down",
+              gaze: "down-right",
               spot: { x: 80, bottom: HALL_ROW.near, height: 46 },
-              // It looks at its own flame, then away from it.
-              turns: [{ at: 3300, facing: "down" }],
+              // It looks at its own flame, then away from it, to the small one.
+              turns: [{ at: 3300, facing: "left" }],
+              gazes: [{ at: 3300 }],
             },
           ],
           bubbles: [

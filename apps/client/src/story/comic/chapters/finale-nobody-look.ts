@@ -5,27 +5,35 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { ComicActor, ComicPage, Facing } from "../comic-types";
-import { HALL_ROW, JUST_OFF } from "./hall-rows";
+import { HALL_ROW, JUST_OFF, allEyesOn } from "./hall-rows";
 
 /**
  * Those who hold the notes down, two to a pool of light where there is room
- * (backdrops: root-seven): stills, watching the middle.
+ * (backdrops: root-seven): stills. From the middle out, so that an eye of
+ * everybody is seen.
  */
 const HOLDING: readonly (readonly [CharacterId, x: number])[] = [
-  ["cindrake", 31],
-  ["glacelle", 35],
-  ["voltkit", 39],
   ["mystowl", 43],
+  ["voltkit", 39],
+  ["glacelle", 35],
+  ["cindrake", 31],
   ["sunbara", 58.5],
-  ["duskveil", 63],
+  ["duskveil", 62.5],
   ["tidefin", 67.5],
-  ["astrabun", 72],
+  ["astrabun", 74],
 ];
+/** Where Fawnfare goes once it finds no breath: behind you. */
+const HIDES_AT = 59;
 const holding = (looks?: Facing): ComicActor[] =>
   HOLDING.map(([who, x]) => ({
     who,
     pose: "idle",
-    facing: looks ?? (x < 50 ? "right" : "left"),
+    ...(looks
+      ? { facing: looks }
+      : {
+          ...allEyesOn(x, HIDES_AT),
+          mood: "gentle",
+        }),
     layer: "mid",
     spot: { x, bottom: HALL_ROW.far, height: 25 },
   }));
@@ -122,7 +130,7 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             turns: [{ at: 3800, facing: "right" }],
             begins: { x: -14 },
             legs: [{ at: 3800, ms: 700, to: { x: 0 }, gait: "run" }],
-            spot: { x: 59, bottom: HALL_ROW.near, height: 27 },
+            spot: { x: HIDES_AT, bottom: HALL_ROW.near, height: 27 },
           },
           {
             who: "you",
@@ -136,8 +144,8 @@ export const NOBODY_LOOK: readonly ComicPage[] = [
             who: "crackle",
             line: "story.finale.itsShy",
             left: 66,
-            right: 14,
-            top: 20,
+            right: 22,
+            top: 40,
             at: 5400,
           },
         ],
