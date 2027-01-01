@@ -15,6 +15,7 @@ import { wornSkin } from "./fighter-selection";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
 import { pictureReady } from "./art/picture-ready";
 import { t, type MessageKey } from "./i18n";
+import { firstBattleBar } from "./curtain/first-battle-bar";
 import type { FirstBattleStage } from "./training/first-battle";
 
 /**
@@ -94,9 +95,6 @@ let firstBattleAsked: (() => boolean) | undefined;
 export function curtainWaitsForFirstBattle(asked: () => boolean) {
   firstBattleAsked = asked;
 }
-/** The bar while the first battle opens: its room, then its arena. */
-const FIRST_BATTLE_BAR = { room: 0.6, arena: 0.97 };
-
 /** What the Lobby's panels still wait for (the latest sign-in's). */
 let lobbyJob: { done: boolean } | undefined;
 /**
@@ -209,6 +207,7 @@ export function startStartupCurtain(
   let settledFor: StartupStage | undefined;
   let settling: StartupStage | undefined;
   let readySince: number | undefined;
+  let firstBattleSince: number | undefined;
   /** When the scene was first complete (LOBBY_WAIT_MS counts from it). */
   let settledAt: number | undefined;
   /** Everything is in: lift the curtain. */
@@ -221,6 +220,12 @@ export function startStartupCurtain(
     setTimeout(fetchSkillTiles, TILES_AFTER_MS);
     setTimeout(() => prepareNextArt(art?.id), NEXT_ART_AFTER_MS);
   };
+  /** The first battle is this far: the bar goes on, and keeps going. */
+  const firstBattleStep = (arena: number) => {
+    firstBattleSince ??= performance.now();
+    const waited = performance.now() - firstBattleSince;
+    curtainStep(firstBattleBar(arena, waited), t("front.curtain.fighter"));
+  };
   const tick = () => {
     if (!curtainHeld()) return clearInterval(poll);
     runner();
@@ -229,9 +234,7 @@ export function startStartupCurtain(
     const now = stage();
     // The first battle's arena: its own wait ends by itself (arena-wait.ts).
     if (typeof now === "object") {
-      const { room, arena } = FIRST_BATTLE_BAR;
-      const floor = room + (arena - room) * now.arena;
-      return curtainStep(floor, t("front.curtain.fighter"));
+      return firstBattleStep(now.arena);
     }
     if (
       readySince !== undefined &&
@@ -242,16 +245,15 @@ export function startStartupCurtain(
     // pause (the status needn't be read to sign in).
     if (now === "gate") return finish(true);
     if (now === "ready") return finish();
-    if (now === "room")
-      return curtainStep(FIRST_BATTLE_BAR.room, t("front.curtain.fighter"));
+    // (Asked for while the connection opens, or not known yet.)
+    const first = firstBattleAsked?.();
+    if (now === "room" || (now === "connecting" && first))
+      return firstBattleStep(0);
     if (now === "scene" || now === "provisional") {
       sceneSince ??= performance.now();
       // (The bar keeps room for the first battle, if that comes next.)
-      const first = firstBattleAsked?.();
-      curtainStep(
-        first ? FIRST_BATTLE_BAR.room : 0.88,
-        t("front.curtain.fighter"),
-      );
+      if (first) firstBattleStep(0);
+      else curtainStep(0.88, t("front.curtain.fighter"));
       // Settle the scene, and again once if the fresh profile redrew it
       // (another fighter or skin from another device).
       if (!settling && settledFor !== now && settledFor !== "scene") {

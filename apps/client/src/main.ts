@@ -1621,7 +1621,7 @@ function startupStage(): StartupStage {
     const status = screen.split(":")[1];
     if (status === "loading")
       return accountsUI?.account ? "profile" : "account";
-    if (status === "connecting") return "connecting";
+    if (status === "connecting") return firstBattleStage() ?? "connecting";
     // Never a front door with half its scene.
     return welcomeDeckPainted() ? "gate" : "account";
   }

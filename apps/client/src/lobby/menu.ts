@@ -71,6 +71,7 @@ import {
 import {
   levelNow,
   lobbySpire,
+  askTraining,
   openRosterScreen,
   renderGate,
   showRaidBestiary,
@@ -687,6 +688,7 @@ export function renderMenu(revealSelection = false) {
     // And the pictures of the ground it is fought on.
     void courtsAhead(state);
   }
+  if (!isRoom && !watchingRoom && accountsUI()?.checked) askTraining();
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the

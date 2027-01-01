@@ -63,8 +63,10 @@ after another and the saved fighter and avatar were not waited for at all.
 
    **A new player's first battle** opens under this same curtain
    (`training/first-battle.ts`, [onboarding.md](onboarding.md)): the bar goes
-   on from the scene to the training's room (60%) and its arena (to 97%), and
-   the match's own black loading never shows. The arena's wait ends by itself
+   on from the profile (50%) through the training's room and its arena (to
+   97%), by itself between the arena's few big pieces
+   (`curtain/first-battle-bar.ts`), so it never stands near the end or goes
+   back (owner, 1 Jan 2027). The match's own black loading never shows. The arena's wait ends by itself
    (`arena-wait.ts`), so the 12 s don't cut it. Over the front door, the door
    stays until the curtain fading in covers it: the Lobby isn't drawn under a
    curtain still half clear.

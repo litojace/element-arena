@@ -49,7 +49,8 @@ const watchScreens = (page: Page) =>
     w.__screens = [];
     w.__bar = [];
     const now = () => {
-      const curtain = document.getElementById("server-startup"),
+      // (The last one: a curtain on its way out may still be there.)
+      const curtain = [...document.querySelectorAll("#server-startup")].at(-1),
         list = document.body?.classList;
       if (!list) return "";
       const solid = (el: Element) => +getComputedStyle(el).opacity === 1;
@@ -122,14 +123,18 @@ test("a new guest: one loading, the training, a fighter, the Lobby, then the war
   await page.context().close();
 });
 
-test("the one loading's bar never goes back", async ({ browser }) => {
+test("the one loading's bar goes on all the way and never back", async ({
+  browser,
+}) => {
   const page = await phone(browser);
   await watchScreens(page);
   await newPlayer(page, { tour: true });
   await startTraining(page);
   const bar = await page.evaluate(() => (window as any).__bar as number[]);
-  expect(bar.length).toBeGreaterThan(5);
   expect(bar).toEqual([...bar].sort((a, b) => a - b));
+  // While the match loads too: no jump near the end, to stand there (88%).
+  const loading = new Set(bar.filter((at) => at > 50 && at < 97));
+  expect(loading.size).toBeGreaterThan(10);
   expect(await screens(page)).toEqual(["loading", "battle"]);
   await page.context().close();
 });
@@ -150,10 +155,12 @@ test("from the title, a tap goes through one loading into the training", async (
       return start.count();
     })
     .toBe(1);
-  await expect(page.locator("#server-startup")).toHaveCount(0);
+  // At once, with the startup's curtain still on its way out.
   await start.tap();
   await startTraining(page);
-  expect(await screens(page)).toEqual(["loading", "door", "loading", "battle"]);
+  // (The door may not have been seen clear of that curtain.)
+  const shown = (await screens(page)).join(" ");
+  expect(shown).toMatch(/^loading (door loading )?battle$/);
   await page.context().close();
 });
 

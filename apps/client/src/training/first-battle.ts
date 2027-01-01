@@ -50,12 +50,11 @@ export const firstBattleAsked = () => comes() && trainingAsking();
 
 /** Where its opening has got to; undefined when there is none. */
 export function firstBattleStage(): FirstBattleStage | undefined {
-  const there =
-    !!myId &&
-    state?.phase === "playing" &&
-    document.body.classList.contains("battle-active");
-  if (there && state?.training)
+  if (myId && state?.phase === "playing" && state.training) {
+    // (The room is here a moment before its battle is drawn.)
+    if (!document.body.classList.contains("battle-active")) return "room";
     return arenaLoading(state) ? { arena: arenaProgress(state) } : "ready";
+  }
   return opening || (!myId && comes() && trainingDue()) ? "room" : undefined;
 }
 

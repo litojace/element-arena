@@ -332,7 +332,6 @@ export function leaveTitle() {
 export function doorStaysForTraining(): boolean {
   if (!document.body.classList.contains("gate-active") || !curtainEntering())
     return false;
-  askTraining();
   return levelNow() === undefined || trainingMayBeDue();
 }
 /** The front door's quick buttons (title-screen.ts). */
@@ -1280,8 +1279,9 @@ export function lobbySpire() {
     seen: loadSpireSeen(account),
   });
 }
-/** Is the first battle still to come? (Asked of a new player's account.) */
-const askTraining = () =>
+/** Is the first battle still to come? (Asked of a new player's account, and
+ *  before the connection opens: the loading then knows what it loads.) */
+export const askTraining = () =>
   learnTrainingDue((levelNow() ?? Infinity) <= GUIDE_NEW_LEVEL);
 export function syncLobby(want: boolean, park = false) {
   if (!want) {
