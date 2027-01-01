@@ -22,6 +22,10 @@ const COVERED: readonly CoveredOnPurpose[] = [
     ...{ from: 78.7, to: 86, who: "pyranda", limb: "armL folded in" },
     why: "he is a ball: his tail is wound round all of him but eye and feet",
   },
+  ...(["armL folded in", "armR folded in"] as const).map((limb) => ({
+    ...{ from: 106.8, to: 107.2, who: "pyranda" as const, limb },
+    why: "he turns round with the nut bag held before both arms",
+  })),
 ];
 export const coveredOnPurpose = (t: number, who: string, limb: string) =>
   COVERED.find(

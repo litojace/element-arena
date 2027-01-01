@@ -24,6 +24,12 @@ export const QUICK_MOVES: readonly QuickMove[] = [
   { who: "voltkit", from: 39.5, to: 40.6, why: "waves a paw, very sure" },
   { who: "pyranda", from: 45.2, to: 45.5, why: "steps off in a hurry" },
   { who: "voltkit", from: 63.2, to: 65.5, why: "up with the box, and off" },
+  {
+    who: "pyranda",
+    from: 63.7,
+    to: 63.9,
+    why: "starts at the knock, and again at the thunder",
+  },
   { who: "voltkit", from: 65.5, to: 65.9, why: "hangs on, in the dark" },
   { who: "mossloth", from: 70.8, to: 71.6, why: "raps on the box" },
   { who: "voltkit", from: 98.1, to: 107.2, why: "runs, and trips" },

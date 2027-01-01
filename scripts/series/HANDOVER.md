@@ -1157,7 +1157,21 @@ Push each finished part at once. Shot numbers are those of
   is `renders/ep1-full-draft.mp4`, its sound as it was; in it, too, the door from
   the road has its knob on the side away from its hinges. One place is
   left as it is: 106.13 s, where a leg's line goes in one picture as Voltkit trips.
-  Next: the coordinator, the council, then the owner for the whole film.
+  **The owner approved the whole film on 1 January 2027: episode 1 is locked**
+  (`renders/ep1-final.md`). What these last mends taught, for the next episodes:
+  - A line that is there only for part of a movement grows and goes; it never
+    starts at full width. Run `check-leg-lines.mts` on the first moving cut.
+  - A thing seen from both sides (a door, a cart, a house) is turned round for
+    the other side: hinges, straps, plate and knob. Put the two views side by
+    side at 4x before either is filmed.
+  - A start, a throw or a turn that is meant to be quick, and a limb that is
+    meant to be covered, goes on its list (`episodes/ep1/quick-moves.ts`,
+    `order-accepted.ts`) in the commit that makes it.
+  - A mend after the owner's yes: film only its seconds, from the same start as
+    before (another start moves a sway by a hair), compare every picture with
+    the approved ones, and give each second that differs its reason.
+  - Checks of the whole film go in pieces of 30 s, one or two at a time: longer
+    ones ran out of memory or time and had to start again.
 - **Single sound files** (voices, effects, music) are not in this repository
   any more: they are in the private litojace/tussletails-film-sounds, and git
   ignores them here. `sound/bring-sounds.sh` puts them back in their places from
