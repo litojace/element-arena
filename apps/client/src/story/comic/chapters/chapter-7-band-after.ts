@@ -19,10 +19,7 @@ export const CHAPTER_7_BAND_AFTER: Comic = {
           backdrop: "coilworks-floor",
           width: 1,
           ms: 5200,
-          cues: [
-            { at: 300, cue: "bandChord" },
-            { at: 1300, cue: "band", volume: 0.5 },
-          ],
+          cues: [{ at: 300, cue: "bandChord" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.06 },

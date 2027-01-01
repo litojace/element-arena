@@ -1,6 +1,6 @@
 /**
- * The Old Columns (chapter 1; painted by scenery/paint/columns.ts), and
- * after Pangrove's digging (scenery/paint/holes.ts).
+ * The Old Columns (chapter 1; scripts/comic-blender/columns), and
+ * after Pangrove's digging.
  *
  * The cast stands at 14 to 17: before the columns, behind the two near holes
  * (at 11).
@@ -8,7 +8,7 @@
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 import { LOW_LEFT } from "./ground-lights";
 
-/** Level ground, the colonnade's feet along it (columns.ts, the painter). */
+/** Level ground, the colonnade's feet along it. */
 const FLOOR: Floor = {
   eye: 44,
   wall: 26,

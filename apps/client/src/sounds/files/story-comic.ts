@@ -10,6 +10,7 @@ import burstUrl from "../story-burst.m4a";
 import patterUrl from "../story-patter.m4a";
 import turnUrl from "../story-turn.m4a";
 import popUrl from "../story-pop.m4a";
+import bubblePopUrl from "../story-bubble-pop.m4a";
 
 export const STORY_COMIC_SOUNDS = {
   "story-hum": { url: humUrl, gain: 0.063 },
@@ -20,4 +21,5 @@ export const STORY_COMIC_SOUNDS = {
   "story-patter": { url: patterUrl, gain: 0.082 },
   "story-turn": { url: turnUrl, gain: 0.299 },
   "story-pop": { url: popUrl, gain: 0.401 },
+  "story-bubble-pop": { url: bubblePopUrl, gain: 0.108 },
 } satisfies Record<string, SoundFile>;

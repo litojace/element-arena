@@ -46,9 +46,6 @@ beats = (0.75, 1, 0.9, 1, 0.8, 0.6, 0.4)
 save("story-flutter", mix(*[(fade(speed(wing, 2.6 + (i % 2) * 0.3), 0.02, 0.05), i * 0.115, g) for i, g in enumerate(beats)]))
 # Halcyra lands: two flaps, the second folding away.
 save("story-flap", mix((fade(speed(wing, 1.25), 0.02, 0.1), 0.0, 1.0), (fade(speed(wing, 1.4), 0.02, 0.1), 0.36, 0.7)))
-# The lily pond's frog.
-frog = fade(highpass(load("croak_03.mp3", 0.05, 0.8), 250), 0.02, 0.25)
-save("story-frog", mix((frog, 0.0, 1.0), (fade(speed(frog, 1.08), 0.0, 0.25), 0.85, 0.6)))
 # Somebody content, under the willow.
 save("story-sigh", fade(longer(load(f"{CREATURE}/human_02.ogg", 0.08, 0.66), 1.9), 0.1, 0.55))
 # A rainbow turns: glass, touched lightly, three notes.

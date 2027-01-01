@@ -54,7 +54,7 @@ export const CHAPTER_6_FORTY_SEVEN: Comic = {
               spot: { x: 76, bottom: 13, height: 24 },
             },
           ],
-          cues: [{ at: 1100, cue: "nut", volume: 0.6 }],
+          cues: [{ at: 1100, cue: "nut" }],
           bubbles: [
             {
               who: "pyranda",

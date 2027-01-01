@@ -18,7 +18,6 @@ export const CHAPTER_1_PLAN_C: Comic = {
           backdrop: "heights",
           width: 1,
           ms: 3200,
-          cues: [{ at: 200, cue: "breeze" }],
           camera: {
             // (Down a little: sky enough for three lines clear of Pangrove's
             // sprout, on the lowest phone.)
@@ -76,10 +75,6 @@ export const CHAPTER_1_PLAN_C: Comic = {
           backdrop: "heights",
           width: 1,
           ms: 4000,
-          cues: [
-            { at: 300, cue: "pebbles" },
-            { at: 900, cue: "rumble" },
-          ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.05 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -157,8 +152,12 @@ export const CHAPTER_1_PLAN_C: Comic = {
           width: 1,
           ms: 3600,
           cues: [
-            { at: 100, cue: "burst", volume: 0.8 },
-            { at: 700, cue: "patter" },
+            {
+              at: 100,
+              cue: "touchDown",
+              semitones: -5,
+              repeat: { times: 3, every: 170 },
+            },
           ],
           shake: { at: 120, strength: "strong" },
           camera: {
@@ -282,7 +281,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               pose: "idle",
               facing: "right",
               mood: "gentle",
-              begins: { x: -14 },
+              begins: { x: -8 },
               legs: [{ at: 200, ms: 900, to: { x: 0 }, gait: "walk" }],
               beats: [{ at: 1500, pose: "basic" }],
               spot: { x: 40, bottom: 16, height: 40 },

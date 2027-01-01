@@ -3,6 +3,7 @@ import type { Fx } from "../fx-engine";
 import { SINGED } from "../floor-marks/looks/fire";
 import { SMOKE } from "./smoke";
 import type { FireTones } from "./tones";
+import type { Pt } from "../ultimate-fx/solids";
 
 /** What a fire that has gone out leaves: its burn in the floor, and a wisp of
  * smoke off it unless it only singed. */
@@ -13,7 +14,11 @@ export function leftBurnt(
   where: Omit<Mark, "look" | "color">,
 ) {
   fx.mark({ look, color: tones.body, ...where });
-  if (!fx.lavish || look === SINGED) return;
+  if (look !== SINGED) lastSmoke(fx, where);
+}
+/** A wisp of smoke off a fire that has just gone out. */
+export function lastSmoke(fx: Fx, where: Pt) {
+  if (!fx.lavish) return;
   fx.burst({
     x: where.x,
     y: where.y,
