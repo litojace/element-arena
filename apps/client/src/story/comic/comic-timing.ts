@@ -573,7 +573,7 @@ export function actorFrame(
     speed: 0,
     mood: moodAt(a, ms),
     gaze: gazeAt(a, ms),
-    lids: still ? undefined : lidsAt(a, ms),
+    lids: lidsAt(a, ms),
     asleep: asleepAt(a, ms),
     changed: changedAt(a, ms),
     lean: leanAt(a, ms),

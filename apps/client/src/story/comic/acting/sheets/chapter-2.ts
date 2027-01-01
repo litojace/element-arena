@@ -188,7 +188,7 @@ export const CHAPTER_2_ACTING: Readonly<Record<string, ActingSheet>> = {
     },
     "little-help": {
       "tidefin/1": [
-        [1500, "start", { until: 2600 }],
+        [1500, "start", { mood: "surprised", until: 2600 }],
         ["b0+700", "shy", { gaze: "left" }],
       ],
       you: [[1500, "start", { mood: "worried" }]],

@@ -56,7 +56,7 @@ describe("an actor's gestures", () => {
   it("wave the paw that leads from side to side, and no other", () => {
     const acts: Act[] = [{ does: "wave", at: 0 }],
       fore = Array.from({ length: 200 }, (_, i) =>
-        actingAt(acts, SEEN, 180 + 5 * i, false)!,
+        actingAt(acts, SEEN, 300 + 5 * i, false)!,
       ),
       way = fore.map(({ lead }) => lead!.fore),
       out = (GESTURES.wave.front.lead.fore + 12) * (Math.PI / 180),
@@ -181,16 +181,18 @@ describe("an actor's gestures", () => {
   });
 });
 
-/** Every actor that acts, and where. */
-const ACTED = COMICS.flatMap((comic) =>
+/** Every actor of every panel, and where. */
+const EVERYONE = COMICS.flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      (panel.actors ?? [])
-        .filter((a) => a.acts?.length)
-        .map((a) => [`${comic.id} ${page.id} ${a.who}`, a] as const),
+      (panel.actors ?? []).map(
+        (a) => [`${comic.id} ${page.id} ${a.who}`, a] as const,
+      ),
     ),
   ),
 );
+/** Those that act. */
+const ACTED = EVERYONE.filter(([, a]) => a.acts?.length);
 /** How long a change of face takes (face-change.ts): shut in the middle. */
 const SHUTS = 70,
   CHANGES = 170;
@@ -211,14 +213,40 @@ describe("the comics' acting", () => {
       expect(starts, where).toEqual([...starts].sort((x, y) => x - y));
     }
   });
-  it("turns no head with open eyes", () => {
+  // The film's rule, which the story keeps too (owner, 31 Dec): the face shows
+  // what is meant before the body does it.
+  it("shows each face before its gesture moves anything", () => {
+    for (const does of names)
+      expect(
+        actingAt([{ does, at: 0 }], SEEN, CHANGES, false),
+        does,
+      ).toBeUndefined();
+    const late = ACTED.flatMap(([where, a]) =>
+      a.acts!.flatMap(({ at, does }) =>
+        (a.moods ?? [])
+          .filter(
+            (m) =>
+              at !== undefined &&
+              m.at > at + CHANGES &&
+              m.at < at + 600 &&
+              faceAt(a, m.at) !== faceAt(a, m.at - 1),
+          )
+          .map((m) => `${where}: ${does} at ${at}, ${m.mood} at ${m.at}`),
+      ),
+    );
+    expect(late).toEqual([]);
+  });
+  it("turns no head with open eyes, acting or not", () => {
     const open: string[] = [];
-    for (const [where, a] of ACTED)
+    for (const [where, a] of EVERYONE)
       for (const { at } of a.turns ?? []) {
         if (at <= 0 || facingAt(a, at) === facingAt(a, at - 1)) continue;
         if (lidsAt(a, at) !== 0) open.push(`${where} turns at ${at}`);
-        expect(lidsAt(a, at - 100), where).toBeUndefined();
-        expect(lidsAt(a, at + 101), where).toBeUndefined();
+        // (Turns in one whirl are behind one blink.)
+        const near = (from: number, to: number) =>
+          a.turns!.some((t) => t.at >= at + from && t.at <= at + to);
+        if (!near(-400, -1)) expect(lidsAt(a, at - 100), where).toBeUndefined();
+        expect(lidsAt(a, at + 101), where).toBe(near(1, 400) ? 0 : undefined);
       }
     expect(open).toEqual([]);
   });

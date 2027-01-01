@@ -10,6 +10,7 @@
 import type Phaser from "phaser";
 import type { Acting } from "../../../animation/acting";
 import type { AnimationState } from "../../../animation/controller";
+import { LID_DOWN } from "../../../animation/closed-lids";
 import type { Gaze } from "../../../art/story-faces";
 import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
@@ -61,6 +62,11 @@ export interface RigFrame {
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
   noSparks?: boolean;
 }
+
+/** Whether a guest's eyes are shut as its head turns: it has no lid to lower,
+ *  but a closed eye to show (closed-lids.ts has a champion's). */
+export const shutToTurn = ({ lids = 1 }: Pick<RigFrame, "lids">) =>
+  lids < LID_DOWN;
 
 /** A figure in the comic's rig game: a champion's rig, or a guest's. */
 export interface ComicRig {

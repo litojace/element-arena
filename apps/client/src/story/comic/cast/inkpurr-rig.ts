@@ -8,7 +8,7 @@ import type { AnyMood } from "../../../creature-design";
 import { INK_SCALE, type InkPose } from "../../../boss-inkpurr";
 import { paintInkpurr, readyAtlas } from "../../../boss-inkpurr-rig";
 import { ANGLE } from "../comic-actors";
-import type { ComicRig, RigMaker } from "./guest";
+import { shutToTurn, type ComicRig, type RigMaker } from "./guest";
 import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
@@ -111,7 +111,7 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
       since = 0;
     const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood }, x, y, now, scale, alpha) {
+      render({ order, held, mood, lids }, x, y, now, scale, alpha) {
         if (held !== holding) {
           before = holding && heldPose(holding);
           holding = held;
@@ -152,6 +152,7 @@ export async function prepareInkpurr({ copy = false } = {}): Promise<RigMaker> {
             ...between(before ?? heldPose(held), heldPose(held), t),
             ...INKPURR_FACES[mood ?? "normal"],
             ...inkpurrMove(doing.move, doing.k),
+            ...(shutToTurn({ lids }) && { look: "closed" as const }),
           }),
         });
       },

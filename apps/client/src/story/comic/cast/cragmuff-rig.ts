@@ -168,7 +168,14 @@ export async function prepareCragmuff(): Promise<RigMaker> {
     let last = 0;
     const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood, gaze, bears }, x, y, now, scale, alpha) {
+      render(
+        { order, held, mood, gaze, bears, lids = 1 },
+        x,
+        y,
+        now,
+        scale,
+        alpha,
+      ) {
         const time = now / 1000;
         const doing = move.at(now, held);
         const { face, open } = faceChange.at(
@@ -224,7 +231,7 @@ export async function prepareCragmuff(): Promise<RigMaker> {
             ...(mood || gaze
               ? cragmuffFace(
                   face,
-                  blinks ? 0 : open,
+                  blinks ? 0 : Math.min(open, lids),
                   MIRRORED.includes(order.facing),
                 )
               : {}),

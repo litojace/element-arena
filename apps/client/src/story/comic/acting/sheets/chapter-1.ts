@@ -121,7 +121,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch1.planB": {
     roof: {
-      wombolder: [[1000, "worry"]],
+      wombolder: [[1400, "worry"]],
       you: [[1000, "worry"]],
     },
     "three-heads": {
@@ -379,7 +379,7 @@ export const CHAPTER_1_ACTING: Readonly<Record<string, ActingSheet>> = {
       ],
     },
     slipped: {
-      wombolder: [[1300, "worry"]],
+      wombolder: [[1400, "worry"]],
       you: [[1500, "worry"]],
     },
     "royal-order": {

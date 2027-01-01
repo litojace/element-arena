@@ -7,6 +7,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { ActedArm, Acting, BodyActing } from "../../../animation/acting";
 import { ease } from "../../../animation/arm-bend";
+import { CLOSE_MS, OPEN_MS } from "../../../animation/face-change";
 import type { AnyMood } from "../../../creature-design";
 import type { ComicActor, Facing } from "../comic-types";
 import {
@@ -34,14 +35,20 @@ export interface Act {
 /** How long the body takes into a gesture, and out of one, ms. */
 const INTO_MS = 520;
 const OUT_MS = 620;
-/** What sets off when, ms after the face. */
-const AFTER = { head: 60, body: 110, upper: 150, fore: 220 } as const;
+/** How long a face takes to come, behind its blink. */
+export const FACE_MS = CLOSE_MS + OPEN_MS;
+/** What sets off when, ms after the face is there. */
+const AFTER = { head: 10, body: 60, upper: 100, fore: 170 } as const;
 type Limb = keyof typeof AFTER;
 /** The start of one with no `at`: it has been so all along. */
 const ALWAYS = -1e6;
 
 const startOf = ({ at = ALWAYS }: Act) => at;
 const rad = (degrees = 0) => (degrees * Math.PI) / 180;
+
+/** When `limb` sets off, ms after its gesture began: the face is there before
+ *  anything moves, and shows what the gesture is about to mean. */
+const setsOff = (limb: Limb, { slow }: Manner) => FACE_MS + AFTER[limb] * slow;
 
 /** How long until every part is there, ms. */
 const wayIn = (gesture: Gesture, { slow }: Manner) =>
@@ -51,7 +58,7 @@ const wayIn = (gesture: Gesture, { slow }: Manner) =>
 const sinceThere = (act: Act, manner: Manner, ms: number) =>
   ms -
   startOf(act) -
-  AFTER.fore * manner.slow -
+  setsOff("fore", manner) -
   wayIn(gestureOf(act.does), manner);
 
 /** What is left of an act that goes back by its `until`, 0 to 1. */
@@ -74,7 +81,7 @@ function shares(
   ms: number,
   still: boolean,
 ): number[] {
-  const after = AFTER[limb] * manner.slow;
+  const after = setsOff(limb, manner);
   const comes = acts.map((act) => {
     const since = ms - startOf(act);
     if (still) return since >= 0 ? 1 : 0;
@@ -88,10 +95,11 @@ function shares(
 }
 
 /** How far a pulse is out just now, 0 to 1. */
-function pulseAt(act: Act, ms: number, slow: number) {
+function pulseAt(act: Act, ms: number, manner: Manner) {
   const { pulse } = gestureOf(act.does);
   if (!pulse || act.at === undefined) return 0;
-  const beat = (ms - act.at - AFTER.fore * slow) / (pulse.every * slow);
+  const beat =
+    (ms - act.at - setsOff("fore", manner)) / (pulse.every * manner.slow);
   if (beat <= 0 || beat >= pulse.times) return 0;
   // Each a little less than the one before.
   return Math.sin(beat * Math.PI) ** 2 * (1 - (0.5 * beat) / pulse.times);
@@ -222,7 +230,7 @@ export function actingAt(
     total[key] = acts.reduce((all, act, i) => {
       const { body: angles, pulse } = gestureOf(act.does) as Gesture,
         mirrored = lefts[i] && (key === "cock" || key === "aside") ? -1 : 1,
-        beats = still ? 0 : pulseAt(act, ms, manner.slow),
+        beats = still ? 0 : pulseAt(act, ms, manner),
         { body: eased, shift } = rests[i],
         angle =
           (angles[key] ?? 0) * eased +
@@ -242,7 +250,7 @@ export function actingAt(
       },
       waves = pose.pulse?.waves ?? 0;
     return waves && !still
-      ? waving(pose, waves * pulseAt(act, ms, manner.slow))
+      ? waving(pose, waves * pulseAt(act, ms, manner))
       : pose;
   });
   const profile = facing === "left" || facing === "right",
@@ -308,4 +316,4 @@ export function moodsOf({
   return [...moods, ...brought].sort((a, b) => a.at - b.at);
 }
 /** An actor's own face this near a gesture's start is the gesture's. */
-const OWN_FACE_MS = 600;
+export const OWN_FACE_MS = 600;

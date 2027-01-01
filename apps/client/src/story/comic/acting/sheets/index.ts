@@ -5,7 +5,7 @@
 import { sheetKey } from "../../sheet-key";
 import { TRIGGER_MS } from "../../move-ms";
 import type { Comic, ComicActor, ComicPanel } from "../../comic-types";
-import { moodsOf, type Act } from "../acts";
+import { FACE_MS, moodsOf, OWN_FACE_MS, type Act } from "../acts";
 import { gestureOf } from "../gestures";
 import { turnBlinks, withTurn } from "../turn-lids";
 import { CHAPTER_1_ACTING } from "./chapter-1";
@@ -57,6 +57,24 @@ const retold = <T extends { at: number }>(
     ),
     ...told,
   ].sort((a, b) => a.at - b.at);
+
+/**
+ * A face of the page's own that came well into a gesture comes as that
+ * begins: the face shows what the body is about to do, never the other way.
+ */
+function faceFirst(actor: ComicActor): ComicActor {
+  const began = (at: number) =>
+    actor.acts?.find(
+      (act) =>
+        act.at !== undefined &&
+        at - act.at > FACE_MS &&
+        at - act.at < OWN_FACE_MS,
+    )?.at ?? at;
+  const faces = new Map(actor.moods?.map(({ at }) => [at, began(at)]));
+  const first = <T extends { at: number }>(changes?: readonly T[]) =>
+    changes?.map((c) => ({ ...c, at: faces.get(c.at) ?? c.at }));
+  return { ...actor, moods: first(actor.moods), gazes: first(actor.gazes) };
+}
 
 /** Its changes of face near a turn come with the blink it turns behind. */
 function behindTurns(actor: ComicActor): ComicActor {
@@ -111,22 +129,25 @@ function acted(
     mood || gaze || (does !== "face" && gestureOf(does).face) ? [at] : [],
   );
   const replaced = told.flatMap(({ at = 0, instead }) => (instead ? [at] : []));
-  return behindTurns({
-    ...actor,
-    ...(acts.length && { acts }),
-    ...(first && { mood: first }),
-    ...(look && { gaze: look === "ahead" ? undefined : look }),
-    ...(faces.length && { moods: retold(actor.moods, faces) }),
-    ...(looks.length && { gazes: retold(actor.gazes, looks) }),
-    ...(actor.beats && {
-      beats: actor.beats.filter(({ at, pose }) =>
-        (pose === "blink" ? blinks : replaced).every(
-          (b) =>
-            Math.abs(b - at) > (pose === "blink" ? SAME_BLINK_MS : TRIGGER_MS),
+  return behindTurns(
+    faceFirst({
+      ...actor,
+      ...(acts.length && { acts }),
+      ...(first && { mood: first }),
+      ...(look && { gaze: look === "ahead" ? undefined : look }),
+      ...(faces.length && { moods: retold(actor.moods, faces) }),
+      ...(looks.length && { gazes: retold(actor.gazes, looks) }),
+      ...(actor.beats && {
+        beats: actor.beats.filter(({ at, pose }) =>
+          (pose === "blink" ? blinks : replaced).every(
+            (b) =>
+              Math.abs(b - at) >
+              (pose === "blink" ? SAME_BLINK_MS : TRIGGER_MS),
+          ),
         ),
-      ),
+      }),
     }),
-  });
+  );
 }
 
 /** What each actor of a panel is called in its sheet, in their order. */
