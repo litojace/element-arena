@@ -11,6 +11,7 @@ import type { Comic, ComicActor, PictureProp } from "../comic-types";
 const TRAM: PictureProp = {
   picture: "coilworks-tram",
   layer: "mid",
+  background: true,
   spot: { x: 57.7, bottom: 25.1, height: 57.8 },
 };
 
