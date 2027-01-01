@@ -14,6 +14,7 @@ import type {
   PanelSpot,
 } from "../comic-types";
 import { inCard } from "../scenery/seven-cards";
+import { QUAKE_JOLT_MS } from "../cues/quakes";
 import { HALL_ROW, JUST_OFF } from "./hall-rows";
 
 /** Each Keeper in its picture: how tall, and how far it leans, waiting. */
@@ -242,7 +243,7 @@ const itWasKicking: ComicPanel = {
   ...holdingItsRoof,
   ms: 4800,
   camera: undefined,
-  cues: [{ at: KICKS, cue: "rumble", volume: 0.5 }],
+  cues: [{ at: KICKS - QUAKE_JOLT_MS.quake, cue: "quake" }],
   shake: { at: KICKS, strength: "light" },
   props: [
     {

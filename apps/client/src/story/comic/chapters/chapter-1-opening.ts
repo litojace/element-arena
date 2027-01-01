@@ -14,6 +14,7 @@
  * the rig keeps Terradon's back crystal showing in its shell (as in a
  * fight), which read as a shard falling off it in a still panel.
  */
+import { QUAKE_JOLT_MS } from "../cues/quakes";
 import type { Comic } from "../comic-types";
 
 export const CHAPTER_1_OPENING: Comic = {
@@ -287,7 +288,7 @@ export const CHAPTER_1_OPENING: Comic = {
           backdrop: "vale-medium",
           width: 1,
           ms: 4000,
-          cues: [{ at: 2050, cue: "rumble", volume: 0.5 }],
+          cues: [{ at: 2000 - QUAKE_JOLT_MS.quakeFar, cue: "quakeFar" }],
           shake: { at: 2000, strength: "light" },
           props: [
             {

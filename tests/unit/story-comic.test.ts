@@ -672,7 +672,7 @@ describe("the comic's sounds", () => {
     expect(burst.bubbles?.length).toBeGreaterThan(0);
     expect(cues).toEqual([
       [300, "burst", 1],
-      ...burst.bubbles!.map((bubble) => [bubble.at, "pop", BUBBLE_POP]),
+      ...burst.bubbles!.map((bubble) => [bubble.at, "bubblePop", BUBBLE_POP]),
     ]);
   });
   it("Reduce motion drops only the sound of a motion it doesn't show", async () => {

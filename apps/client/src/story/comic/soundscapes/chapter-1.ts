@@ -3,6 +3,7 @@
  * backdrop's place (soundscape.ts; docs/audio/story-soundscapes.md has the
  * whole table). Times are from the panel's start, as its poses' are.
  */
+import { QUAKE_JOLT_MS } from "../cues/quakes";
 import type { ComicSheet } from "./soundscape";
 
 export const CHAPTER_1_SHEETS = {
@@ -15,6 +16,8 @@ export const CHAPTER_1_SHEETS = {
           why: "“Feel that?”: the Vale holds still for the Hum.",
         },
       ],
+      // The ground trembles with the Hum, under it, and after it.
+      cues: [{ at: 3750, cue: "quakeFar", volume: 0.5 }],
     },
     "every-morning": { soft: 0.6 },
     "this-week": {
@@ -38,7 +41,17 @@ export const CHAPTER_1_SHEETS = {
     holding: { soft: 0.5 },
     "once-before": { soft: 0.7 },
   },
+  "ch1.knockWon": {
+    // GRRRND: the gate grinds up into the wall, and the floor with it.
+    "gate-opens": {
+      cues: [{ at: 1350 - QUAKE_JOLT_MS.quake, cue: "quake", volume: 0.7 }],
+    },
+  },
   "ch1.goAway": {
+    // The mountain it is holding still.
+    alone: {
+      cues: [{ at: 2700 - QUAKE_JOLT_MS.quake, cue: "quake" }],
+    },
     no: { hush: [{ at: 2000, until: 3400, why: "“Go away.” …“No.”" }] },
   },
   "ch1.goodWhile": {
@@ -63,6 +76,10 @@ export const CHAPTER_1_SHEETS = {
     },
   },
   "ch1.oneNight": {
+    // "The Hum slipped again. The mountain shook."
+    slipped: {
+      cues: [{ at: 1700 - QUAKE_JOLT_MS.quakeBig, cue: "quakeBig" }],
+    },
     "down-the-well": {
       hush: [
         {

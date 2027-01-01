@@ -1,28 +1,32 @@
-/**
- * The soft pop of something small coming in: a comic's speech bubble, where
- * it covers no sound of the page (bubble-pops.ts), and the Octave's
- * (octave/move-sounds.ts).
- */
+/** The soft pops of something small coming in. */
 import { fromDb } from "../../../sfx-recipes";
 import type { CueSpec } from "./cue";
 
+const SOFT_POP: CueSpec["recipe"] = {
+  gain: fromDb(4),
+  layers: [
+    {
+      tone: "sine",
+      from: 520,
+      to: 820,
+      length: 0.07,
+      attack: 0.01,
+      level: 0.12,
+    },
+  ],
+};
+
 export const SCREEN_CUES = {
-  // Soft and short, never sharp.
+  // A speech bubble: round, and long enough to be heard (bubble-pops.ts).
+  bubblePop: {
+    recording: "story-bubble-pop",
+    recipe: SOFT_POP,
+    vary: true,
+  },
+  // A lantern of the Octave's touching down (octave/move-sounds.ts).
   pop: {
     recording: "story-pop",
-    recipe: {
-      gain: fromDb(4),
-      layers: [
-        {
-          tone: "sine",
-          from: 520,
-          to: 820,
-          length: 0.07,
-          attack: 0.01,
-          level: 0.12,
-        },
-      ],
-    },
+    recipe: SOFT_POP,
     // A burst of them is not a burst of pops.
     gap: 0.25,
     volume: 0.7,

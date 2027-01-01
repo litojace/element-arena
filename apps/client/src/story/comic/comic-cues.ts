@@ -9,7 +9,7 @@
  * those of a motion it doesn't show (`ofMotion`).
  */
 import type { SoundId } from "../../sounds/sound-files";
-import { BUBBLE_POP, bubblePops } from "./bubble-pops";
+import { bubblePops } from "./bubble-pops";
 import type { Comic, ComicPanel } from "./comic-types";
 import { comicBeds } from "./comic-recordings";
 import { comicCall, type ComicAudio } from "./comic-sounds";
@@ -58,7 +58,8 @@ export function panelCues(
     }
   }
   const own = out.map(([at, cue]) => [at, cue] as const);
-  for (const at of bubblePops(panel, own)) out.push([at, "pop", BUBBLE_POP]);
+  for (const { at, volume } of bubblePops(panel, own))
+    out.push([at, "bubblePop", volume]);
   return out.sort((a, b) => a[0] - b[0]);
 }
 
