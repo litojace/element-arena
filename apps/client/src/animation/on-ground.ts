@@ -10,7 +10,7 @@ import { UNDERSIDES } from "./tail-undersides.data";
 
 type Point = readonly [x: number, y: number];
 /** Look → view → the points of its tail's outline that can be its lowest, rig
- *  units from its joint, as the drawing faces. */
+ *  units from its joint, as seen; the right view is the left one's mirror. */
 export type Undersides = Record<
   string,
   Partial<Record<Facing, readonly Point[]>>
@@ -62,7 +62,6 @@ interface Picture {
   x: number;
   y: number;
   rotation: number;
-  flipX: boolean;
 }
 
 /** The point of a tail that is lowest, turned by `turn`: how low under its
@@ -104,8 +103,8 @@ export function layTail(tail: Picture, stance: Stance) {
   const { id, dir, floor, turn, stands } = stance,
     points = UNDERSIDES[id]?.[dir === "right" ? "left" : dir];
   if (!points || !stands) return;
-  // As the drawing faces: turned over, a turn goes the other way.
-  const way = tail.flipX ? -1 : 1,
+  // The right view is the left one turned over, and so is each turn in it.
+  const way = dir === "right" ? -1 : 1,
     line = floor - TAIL_LINE[dir],
     joint = tail.x * Math.sin(turn) + tail.y * Math.cos(turn),
     lies = LIES.has(id),

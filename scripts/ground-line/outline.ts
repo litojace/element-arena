@@ -28,17 +28,17 @@ function hull(points: Point[]) {
   };
   return [...half(sorted), ...half(sorted.reverse())];
 }
-/** The outline of a texture, in its own px; empty for nothing drawn. */
-function outlineOf(image: Phaser.GameObjects.Image) {
-  const { key } = image.texture;
-  const known = outlines.get(key);
-  if (known) return known;
-  const { width, height } = image.frame,
-    canvas = document.createElement("canvas");
+/** The outline of what a picture draws, in its own px; empty for nothing. */
+export function outlineOfPicture(
+  picture: CanvasImageSource,
+  width: number,
+  height: number,
+): Point[] {
+  const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const g = canvas.getContext("2d", { willReadFrequently: true })!;
-  g.drawImage(image.frame.source.image as CanvasImageSource, 0, 0);
+  g.drawImage(picture, 0, 0);
   const { data } = g.getImageData(0, 0, width, height);
   const ends: Point[] = [];
   for (let x = 0; x < width; x++) {
@@ -52,7 +52,19 @@ function outlineOf(image: Phaser.GameObjects.Image) {
     if (low >= 0)
       ends.push([x, top], [x, low + 1], [x + 1, top], [x + 1, low + 1]);
   }
-  const outline = ends.length ? hull(ends) : [];
+  return ends.length ? hull(ends) : [];
+}
+/** The outline of a texture, painted once. */
+function outlineOf(image: Phaser.GameObjects.Image) {
+  const { key } = image.texture;
+  const known = outlines.get(key);
+  if (known) return known;
+  const { width, height, source } = image.frame,
+    outline = outlineOfPicture(
+      source.image as CanvasImageSource,
+      width,
+      height,
+    );
   outlines.set(key, outline);
   return outline;
 }
@@ -102,17 +114,18 @@ export function standing(rig: FighterRig, y: number): Standing {
 /** How far a tail is turned by what moves it, at most (radians). */
 const TURNS = 0.7;
 /** The points of a tail's outline that can be its lowest, from its joint, rig
- *  units, as the drawing faces. */
+ *  units, as seen. */
 export function underside(rig: FighterRig): [number, number][] {
   const image = (rig as any).images.get("tail") as Phaser.GameObjects.Image,
     unit = image.scaleX,
-    points = outlineOf(image).map(
-      ([x, y]) =>
-        [
-          +((x - image.frame.width * image.originX) * unit).toFixed(1),
-          +((y - image.displayOriginY) * unit).toFixed(1),
-        ] as [number, number],
-    );
+    points = outlineOf(image).map(([x, y]): [number, number] => {
+      const across =
+        (image.flipX ? image.frame.width - x : x) - image.displayOriginX;
+      return [
+        +(across * unit).toFixed(1),
+        +((y - image.displayOriginY) * unit).toFixed(1),
+      ];
+    });
   const low: [number, number][] = [];
   for (let a = -TURNS; a <= TURNS; a += 0.02) {
     const height = ([x, y]: Point) => x * Math.sin(a) + y * Math.cos(a),
