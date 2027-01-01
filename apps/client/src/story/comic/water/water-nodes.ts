@@ -1,5 +1,5 @@
 /**
- * A panel's moving water as elements (ComicPanel.water): behind the cast the
+ * A panel's moving water as elements (ComicPanel.waters): behind the cast the
  * strips that lie on the ground and the wave, in front of it the splash.
  * Each is a canvas; a clip's holds the drawing of the moment.
  *
@@ -9,8 +9,10 @@
  * A canvas is drawn on only when its drawing changes; what carries it on
  * between two is a transform.
  */
-import type { ComicPanel } from "../comic-types";
+import type { MovingWater } from "../comic-types";
+import { layOver, type Wash } from "../figure-wash";
 import { el } from "../panel-nodes";
+import { timed } from "../timed-picture";
 import {
   canvasSize,
   cornerOf,
@@ -29,8 +31,9 @@ import {
 } from "./water-clip";
 import type { WaterSheet } from "./water-sheets";
 
-/** The animation that is its clock (story-water.css). */
-const CLOCK = "sc-water-clock";
+/** The animations that are its clock: one that ends, one that runs on
+ *  (story-water.css). */
+const CLOCKS = ["sc-water-clock", "sc-water-run"];
 /** With Reduce motion its one drawing is gone this long after it lands, ms. */
 const STILL_GOES_MS = 700;
 
@@ -78,7 +81,7 @@ function carriedTo(
   return `translate(${share(left, width)}, ${share(top, height)})`;
 }
 
-/** What is put in a node, and what takes it to a moment (ms from landing). */
+/** What is put in a node, and what takes it to a moment of the water. */
 interface Shown {
   canvas: HTMLCanvasElement;
   show(ms: number): void;
@@ -98,7 +101,7 @@ function stripCanvas(strip: WaterStrip, { picture }: WaterSheet): Shown {
 }
 
 /** One clip's canvas, and what puts a moment of it there. */
-function clipCanvas(clip: WaterClip, sheet: WaterSheet): Shown {
+function clipCanvas(clip: WaterClip, sheet: WaterSheet, wash?: Wash): Shown {
   const { scale } = sheet.map;
   const { canvas, g } = waterCanvas(canvasSize(clip, scale), scale);
   /** What the canvas holds, so that it is drawn on only for something new. */
@@ -110,10 +113,12 @@ function clipCanvas(clip: WaterClip, sheet: WaterSheet): Shown {
     g.globalCompositeOperation = "source-over";
     g.clearRect(0, 0, canvas.width, canvas.height);
     lay(g, clip, sheet, drawing, 1 - melted);
-    if (!melted || !next) return;
-    // (Added up, the two shares never let the sand through between them.)
-    g.globalCompositeOperation = "lighter";
-    lay(g, clip, sheet, next, melted);
+    if (melted && next) {
+      // (Added up, the two shares never let the sand through between them.)
+      g.globalCompositeOperation = "lighter";
+      lay(g, clip, sheet, next, melted);
+    }
+    if (wash) layOver(g, wash);
   };
   const show = (ms: number) => {
     const moment = momentOf(clip, ms);
@@ -129,10 +134,12 @@ function clipCanvas(clip: WaterClip, sheet: WaterSheet): Shown {
 /** Follow the node's clock: `show` each frame's moment till it has played. */
 function followClock(node: HTMLElement, show: (clockMs: number) => void) {
   node.addEventListener("animationstart", ({ animationName, target }) => {
-    if (animationName !== CLOCK || target !== node) return;
+    if (!CLOCKS.includes(animationName) || target !== node) return;
     const clock = node
       .getAnimations()
-      .find((a) => a instanceof CSSAnimation && a.animationName === CLOCK);
+      .find(
+        (a) => a instanceof CSSAnimation && a.animationName === animationName,
+      );
     const tick = () => {
       // (Null once the clock is gone: its page was left.)
       if (!node.isConnected || clock?.currentTime == null) return;
@@ -143,40 +150,51 @@ function followClock(node: HTMLElement, show: (clockMs: number) => void) {
   });
 }
 
-/** The panel's water, behind its cast or `front` of it. */
+/** One water of a panel: what of it lies behind the cast, or `front` of it. */
 export function waterNodes(
-  { x, bottom, lands }: NonNullable<ComicPanel["water"]>,
+  water: MovingWater,
   sheet: WaterSheet,
   front: boolean,
 ): HTMLElement[] {
+  const { x, bottom, lands, stops = Infinity, size = 1 } = water;
   const { map } = sheet;
   const { from: begins } = spanOf(map);
   const strips = front ? [] : map.ground;
-  const clips = map.clips.filter((clip) => clip.front === front);
-  return [
+  const clips = map.clips.filter(
+    (clip) => (water.front ?? clip.front) === front,
+  );
+  const nodes = [
     ...strips.map((strip) => ({
       ...stripCanvas(strip, sheet),
       ...spanOfStrip(strip),
       layer: " is-ground",
     })),
     ...clips.map((clip) => ({
-      ...clipCanvas(clip, sheet),
+      ...clipCanvas(clip, sheet, water.wash),
       ...spanOfClip(clip),
-      layer: front ? " is-front" : "",
+      layer: clip.front ? " is-front" : "",
     })),
   ].map(({ canvas, show, from, to, layer }) => {
+    const endless = to === Infinity;
     const node = el("div", `sc-water${layer}`, {
       left: `${x}%`,
       bottom: `${bottom}%`,
+      height: `${100 * size}%`,
       "--at": `${lands + from}ms`,
-      "--ms": `${to - from}ms`,
+      "--ms": endless ? undefined : `${to - from}ms`,
       "--still-at": `${lands + begins}ms`,
       "--still-ms": `${STILL_GOES_MS - begins}ms`,
     });
+    node.classList.toggle("is-endless", endless);
+    node.classList.toggle("is-mirrored", !!water.mirrored);
     node.setAttribute("aria-hidden", "true");
     show(map.still);
-    followClock(node, (ms) => show(ms - lands));
+    followClock(node, (ms) => show(Math.min(ms, stops) - lands));
     node.append(canvas);
     return node;
   });
+  const placed = timed(water, nodes);
+  // (The live cast goes in under what is in front: comic-rig-game.ts.)
+  if (front) for (const node of placed) node.classList.add("is-front");
+  return placed;
 }

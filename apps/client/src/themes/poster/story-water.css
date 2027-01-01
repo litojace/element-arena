@@ -3,8 +3,8 @@
    canvas in it is carried by its own transform. */
 :root[data-ui="poster"] .story-comic .sc-water {
   position: absolute;
-  height: 100%;
   aspect-ratio: 1;
+  transform-origin: 0 100%;
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-water-art {
@@ -14,6 +14,9 @@
   transform-origin: 0 0;
   will-change: transform;
 }
+:root[data-ui="poster"] .story-comic .sc-water.is-mirrored {
+  transform: scaleX(-1);
+}
 /* The water reads its clock off this one (water-nodes.ts). It comes up out
    of the horizon, never all at once; in front it takes over from the wave
    that stood behind, with no gap. */
@@ -22,6 +25,29 @@
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-water {
   animation: sc-water-clock var(--ms) linear var(--at) both;
+}
+/* A swell goes on for as long as its panel is read: its clock has no end, and
+   it comes up by an animation of its own. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-water.is-endless {
+  animation:
+    sc-water-rise 180ms linear var(--at) both,
+    sc-water-run 10s linear var(--at) infinite;
+}
+@keyframes sc-water-rise {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sc-water-run {
+  from {
+    --water-runs: 0;
+  }
+  to {
+    --water-runs: 1;
+  }
 }
 @keyframes sc-water-clock {
   from {
@@ -38,6 +64,13 @@
   .sc-panel.is-shown
   .sc-water {
   animation: sc-water-still var(--still-ms) ease-in-out var(--still-at) both;
+}
+/* (One that stands there stays.) */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-water.is-endless {
+  animation: none;
 }
 @keyframes sc-water-still {
   from,

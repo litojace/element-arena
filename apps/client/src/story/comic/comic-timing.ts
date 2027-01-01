@@ -94,10 +94,12 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   return Math.max(...ends);
 }
 
-/** The pictures of a panel that may come, move or go: its place's, its props. */
+/** The pictures of a panel that may come, move or go: its place's, its props,
+ *  its moving water. */
 const picturesOf = (panel: ComicPanel): PictureTiming[] => [
   ...Object.values(BACKDROPS[panel.backdrop].layers).flat(),
   ...(panel.props ?? []).filter((p) => "picture" in p),
+  ...(panel.waters ?? []),
 ];
 
 /**

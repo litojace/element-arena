@@ -42,9 +42,11 @@ const HEAVIEST_MB = { full: 21, low: 8 };
 const WET = COMICS.flatMap(({ id, pages }) =>
   pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
-      panel.water
-        ? [{ name: `${id}/${page.id}`, panel, water: panel.water }]
-        : [],
+      (panel.waters ?? []).map((water) => ({
+        name: `${id}/${page.id}: ${water.of}`,
+        panel,
+        water,
+      })),
     ),
   ),
 );
@@ -89,22 +91,6 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
     }
   });
 
-  it("shows one clip at every moment, behind the cast till it lands", () => {
-    const spans = map.clips.map(spanOfClip);
-    const from = Math.min(...spans.map((span) => span.from));
-    const to = Math.max(...spans.map((span) => span.to));
-    expect(from).toBeLessThan(0);
-    for (let ms = from; ms < to; ms += 10) {
-      const shown = map.clips.filter((clip) => momentOf(clip, ms));
-      expect(
-        shown.map(({ front }) => front),
-        `${ms} ms`,
-      ).toEqual([ms >= 0]);
-    }
-    for (const clip of map.clips)
-      expect(momentOf(clip, from - 1)).toBeUndefined();
-  });
-
   it("carries the running wave from each drawing into the next, with no jump", () => {
     for (const clip of map.clips.filter(({ glides }) => glides))
       clip.drawings.slice(1).forEach((next, i) => {
@@ -115,16 +101,6 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
         expect(end.wide * drawing.w).toBeCloseTo(next.w);
         expect(end.high * drawing.h).toBeCloseTo(next.h);
       });
-  });
-
-  it("breaks in quick drawings, and melts away at the end", () => {
-    const apart = (drawings: WaterClip["drawings"]) =>
-      drawings.slice(1).map(({ at }, i) => at - drawings[i].at);
-    const falling = map.clips.find(({ front }) => front)!;
-    const most = sheet.endsWith("-low") ? 140 : 66;
-    for (const ms of apart(falling.drawings.filter(({ at }) => at <= 480)))
-      expect(ms).toBeLessThanOrEqual(most);
-    expect(momentOf(falling, falling.until! - 1)!.melted).toBeGreaterThan(0.9);
   });
 
   it("keeps the ground's strips on the sheet, under every tile", () => {
@@ -143,28 +119,112 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
     expect(free).toBeLessThanOrEqual(h);
   });
 
-  it("runs the sheet of water ahead of the wave, and lets it go", () => {
-    const [wet, water, line] = map.ground;
-    const wave = map.clips.find(({ glides }) => glides)!;
-    for (const { at, left } of wave.drawings)
-      expect(stripAt(water, at).left, `${at} ms`).toBeLessThan(left);
-    const { to } = spanOf(map);
-    expect(stripAt(water, to).share).toBe(0);
-    expect(stripAt(line, to).share).toBe(0);
-    expect(stripAt(wet, to).share).toBeGreaterThan(0);
-    // None of them jumps: under 2 units in a millisecond, and no blink.
-    for (const strip of map.ground)
-      for (let ms = spanOf(map).from + 20; ms <= to; ms += 20) {
-        const [was, is] = [stripAt(strip, ms - 20), stripAt(strip, ms)];
-        expect(Math.abs(is.left - was.left)).toBeLessThan(40);
-        if (ms > spanOfStrip(strip).from + 20)
-          expect(Math.abs(is.share - was.share)).toBeLessThan(0.1);
-      }
+  it("shows something at every moment, from first to last", () => {
+    for (const clip of map.clips) {
+      const { from, to } = spanOfClip(clip);
+      expect(momentOf(clip, from - 1)).toBeUndefined();
+      for (let ms = from; ms < Math.min(to, 20_000); ms += 10)
+        expect(momentOf(clip, ms), `${ms} ms`).toBeDefined();
+      if (to < Infinity && clip.until !== null)
+        expect(momentOf(clip, to)).toBeUndefined();
+    }
   });
 
-  it("holds the wave up, before it lands, for Reduce motion", () => {
+  it("melts away at the end, if it ends", () => {
+    for (const clip of map.clips.filter(({ meltsFrom }) => meltsFrom !== null))
+      expect(momentOf(clip, clip.until! - 1)!.melted).toBeGreaterThan(0.9);
+  });
+
+  it("holds one drawing for Reduce motion", () => {
     const held = map.clips.filter((clip) => momentOf(clip, map.still));
-    expect(held.map(({ front }) => front)).toEqual([false]);
+    expect(held).toHaveLength(1);
+  });
+});
+
+describe.each(["shallows-breaker", "shallows-breaker-low"])(
+  "the great wave's %s",
+  (sheet) => {
+    const map = mapOf(sheet);
+
+    it("shows one clip at every moment, behind the cast till it lands", () => {
+      const spans = map.clips.map(spanOfClip);
+      const from = Math.min(...spans.map((span) => span.from));
+      const to = Math.max(...spans.map((span) => span.to));
+      expect(from).toBeLessThan(0);
+      for (let ms = from; ms < to; ms += 10) {
+        const shown = map.clips.filter((clip) => momentOf(clip, ms));
+        expect(
+          shown.map(({ front }) => front),
+          `${ms} ms`,
+        ).toEqual([ms >= 0]);
+      }
+      for (const clip of map.clips)
+        expect(momentOf(clip, from - 1)).toBeUndefined();
+    });
+
+    it("breaks in quick drawings", () => {
+      const apart = (drawings: WaterClip["drawings"]) =>
+        drawings.slice(1).map(({ at }, i) => at - drawings[i].at);
+      const falling = map.clips.find(({ front }) => front)!;
+      const most = sheet.endsWith("-low") ? 140 : 66;
+      for (const ms of apart(falling.drawings.filter(({ at }) => at <= 480)))
+        expect(ms).toBeLessThanOrEqual(most);
+    });
+
+    it("runs the sheet of water ahead of the wave, and lets it go", () => {
+      const [wet, water, line] = map.ground;
+      const wave = map.clips.find(({ glides }) => glides)!;
+      for (const { at, left } of wave.drawings)
+        expect(stripAt(water, at).left, `${at} ms`).toBeLessThan(left);
+      const { to } = spanOf(map);
+      expect(stripAt(water, to).share).toBe(0);
+      expect(stripAt(line, to).share).toBe(0);
+      expect(stripAt(wet, to).share).toBeGreaterThan(0);
+      // None of them jumps: under 2 units in a millisecond, and no blink.
+      for (const strip of map.ground)
+        for (let ms = spanOf(map).from + 20; ms <= to; ms += 20) {
+          const [was, is] = [stripAt(strip, ms - 20), stripAt(strip, ms)];
+          expect(Math.abs(is.left - was.left)).toBeLessThan(40);
+          if (ms > spanOfStrip(strip).from + 20)
+            expect(Math.abs(is.share - was.share)).toBeLessThan(0.1);
+        }
+    });
+
+    it("holds the wave up, before it lands, for Reduce motion", () => {
+      const held = map.clips.filter((clip) => momentOf(clip, map.still));
+      expect(held.map(({ front }) => front)).toEqual([false]);
+    });
+  },
+);
+
+const LOOPS = SHEETS.filter((sheet) =>
+  mapOf(sheet).clips.some(({ loopsFrom }) => loopsFrom !== null),
+);
+describe.each(LOOPS)("the looping sheet %s", (sheet) => {
+  const [clip] = mapOf(sheet).clips;
+  const round = clip.until! - clip.loopsFrom!;
+
+  it("never ends, and is the same again a round later", () => {
+    expect(spanOfClip(clip).to).toBe(Infinity);
+    for (let ms = clip.loopsFrom!; ms < clip.until!; ms += 10)
+      for (const rounds of [1, 2, 7])
+        expect(momentOf(clip, ms + rounds * round), `${ms} ms`).toEqual(
+          momentOf(clip, ms),
+        );
+  });
+
+  it("is on its way back to the loop's first drawing in its last", () => {
+    const { drawing, next, on } = momentOf(clip, clip.until! - 1)!;
+    expect(drawing).toBe(clip.drawings.at(-1));
+    expect(next!.at).toBe(clip.loopsFrom);
+    expect(on).toBeGreaterThan(0.9);
+  });
+
+  it("plays a steady number of drawings a second", () => {
+    const loop = clip.drawings.filter(({ at }) => at >= clip.loopsFrom!);
+    expect(
+      new Set(loop.map(({ at }, i) => at - i * (round / loop.length))),
+    ).toHaveLength(1);
   });
 });
 
@@ -174,23 +234,45 @@ describe("the comics' moving water", () => {
     expect(SHEETS.sort()).toEqual([...new Set(wanted)].sort());
   });
 
-  it.each(WET)("$name: lands on its shake and sound, and plays out", (wet) => {
+  it.each(WET)("$name: has begun and played while its panel shows", (wet) => {
     const { panel, water } = wet;
-    expect(panel.shake?.at).toBe(water.lands);
-    expect(panel.cues?.map(({ at }) => at)).toContain(water.lands);
     for (const sheet of [water.of, `${water.of}-low`]) {
       const { from, to } = spanOf(mapOf(sheet));
+      // (What loops may be up already as the panel opens.)
+      if (to === Infinity) continue;
       expect(water.lands + from).toBeGreaterThanOrEqual(0);
       expect(water.lands + to).toBeLessThanOrEqual(panel.ms);
     }
   });
 
-  it.each(WET)("$name: lands on someone, and takes them", (wet) => {
+  const LANDS = WET.filter(({ water }) => water.of === "shallows-breaker");
+  it.each(LANDS)("$name: lands on its shake, its sound and someone", (wet) => {
     const { panel, water } = wet;
+    expect(panel.shake?.at).toBe(water.lands);
+    expect(panel.cues?.map(({ at }) => at)).toContain(water.lands);
     const hit = panel.actors.filter(
       ({ spot }) => spot.x === water.x && spot.bottom === water.bottom,
     );
     expect(hit).toHaveLength(1);
     expect(hit[0].leaves?.at).toBeGreaterThan(water.lands);
+  });
+
+  it("covers the whole of a wide panel's far scenery with the tide", () => {
+    for (const sheet of ["shallows-tide", "shallows-tide-low"])
+      for (const { left, w } of mapOf(sheet).clips[0].drawings) {
+        // The widest page is 3.2 times as wide as high (tall phones).
+        expect(left).toBeLessThan(-1600);
+        expect(left + w / mapOf(sheet).scale).toBeGreaterThan(1600);
+      }
+  });
+
+  it("keeps the king out of sight until the splash has gone up", () => {
+    const { panel, water } = WET.find(({ name }) =>
+      name.startsWith("ch2.idol/halt"),
+    )!;
+    const king = panel.actors.find(({ who }) => who === "tidelotl")!;
+    const full = water.lands + mapOf(water.of).still;
+    const comes = king.comes as { at: number; ms: number };
+    expect(Math.abs(full - (comes.at + comes.ms / 2))).toBeLessThan(120);
   });
 });

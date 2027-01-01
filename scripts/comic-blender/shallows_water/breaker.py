@@ -21,9 +21,10 @@ RUN = PchipInterpolator([-2.3, -1.6, -.9, -.4, 0, .3, .8, 1.6, 2.4], [-9.6, -6.0
 LATER = 0.13  # each unit to the side breaks so many seconds later
 
 
-def shape(t, high, rows=520, columns=760):
+def shape(t, high, rows=520, columns=760, run=None):
     """Points of the sheet (along the crest, along the cut) and what of the
-    water each is: `s`, `v`, its age, and how high it stands there."""
+    water each is: `s`, `v`, its age, and how high it stands there. `run`: how
+    far it has come, if not as far as it has by then."""
     s = np.linspace(-HALF, HALF, columns, dtype=F)
     v = np.linspace(0, 1, rows, dtype=F)
     wide = np.clip(1 - (np.abs(s + 0.15) / HALF) ** 2.2, 0, 1) ** 0.9
@@ -34,7 +35,7 @@ def shape(t, high, rows=520, columns=760):
     ahead, up = section.cut(age, v)
     tall = high * wide * uneven
     lag = -0.10 * s ** 2  # its ends trail behind its middle
-    at = (RUN(t) - 0.88 * high + lag)[:, None] + ahead * (0.25 + 0.75 * wide)[:, None] * high
+    at = ((RUN(t) if run is None else run) - 0.88 * high + lag)[:, None] + ahead * (0.25 + 0.75 * wide)[:, None] * high
     grid = np.broadcast_arrays(s[:, None], v[None], age[:, None])
     return *grid, at, up * tall[:, None], wide
 
@@ -48,9 +49,12 @@ def lip(t, s, high, place):
     return np.stack([x, y, np.interp(s, along, up[:, here])], -1)
 
 
-def painted(s, v, age, t):
-    """Each point's colour and how white it is."""
-    run = t * 0.42  # the water climbs the face, in shares of the cut a second
+CLIMBS = 0.42  # the water climbs the face, in shares of the cut a second
+
+
+def painted(s, v, age, t, run):
+    """Each point's colour and how white it is, the water on it having
+    climbed by `run`."""
     w = v - run
     pull = wn.at(s * 1.0 + 0.35 * v, w * 0.55, 0.115, 621, 3)
     broad = wn.at(s, w * 1.2, 0.8, 622, 3)
@@ -126,17 +130,22 @@ def normals(x, y, z):
     return n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
 
 
+def skin(s, v, age, t, run):
+    """What lies on the sheet once its water has climbed by `run`: its
+    colour, how white it is, and how far it stands out from it."""
+    col, white = painted(s, v, age, t, run)
+    w = v - run
+    heap = heaps(s, w * 2.6, 0.20, 641)
+    ripple = (wn.at(s + 0.35 * v, w * 0.55, 0.16, 621, 2) - 0.5) * 0.030 * (1 - white)
+    return col, white, white * (0.012 + 0.075 * heap) + ripple
+
+
 def build(t, place, high):
     s, v, age, at, up, wide = shape(t, high)
     x, y = place(s, at)
-    col, white = painted(s, v, age, t)
-    w = v - t * 0.42
-    heap = heaps(s, w * 2.6, 0.20, 641)
-    n = normals(x, y, up)
+    col, white, out = skin(s, v, age, t, t * CLIMBS)
     size = high * wide[:, None] ** 0.5
-    thick = white * (0.012 + 0.075 * heap) * size
-    ripple = (wn.at(s + 0.35 * v, w * 0.55, 0.16, 621, 2) - 0.5) * 0.030 * size * (1 - white)
-    p = np.stack([x, y, up], -1) + n * (thick + ripple)[..., None]
+    p = np.stack([x, y, up], -1) + normals(x, y, up) * (out * size)[..., None]
     p[..., 2] = np.maximum(p[..., 2], -0.02)
     col = mix(col, mix(rgb(THIN), rgb(GLOW), 0.5), film(t) * 0.75)
     col = mix(col, rgb(WHITE), white)

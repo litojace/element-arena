@@ -2,6 +2,8 @@
 what the game plays (apps/client/src/story/comic/water/).
 
   python -m shallows_water.sheet <work folder> [--low]   (from scripts/comic-blender)
+
+Which water it is, the work folder says (render_drawings.py).
 """
 import argparse
 import json
@@ -16,7 +18,7 @@ from PIL import Image  # noqa: E402
 from scipy.interpolate import PchipInterpolator  # noqa: E402
 
 from shallows_water import breaker, brush, ground, stage  # noqa: E402
-from shallows_water.drawings import CLIPS, STILL, STRIPS  # noqa: E402
+from shallows_water.drawings import WATERS  # noqa: E402
 
 F = np.float32
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,11 +85,11 @@ def way_of(strip):
             for t, x, k in zip(moments, PchipInterpolator(at, left)(moments), np.interp(moments, at, share))]
 
 
-def strips(scale, first_row):
+def strips(all_, scale, first_row):
     """The ground's strips one under the other, and the map of each, the
     first at `first_row` of the sheet."""
-    pictures, notes = [], []
-    for strip in STRIPS:
+    pictures, notes = [np.zeros((0, WIDE, 4), F)], []
+    for strip in all_:
         picture = ground.PAINTED[strip.name](scale)
         h, w = picture.shape[:2]
         whole = np.zeros((h + 2 * MARGIN, WIDE, 4), F)
@@ -100,40 +102,41 @@ def strips(scale, first_row):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
-    a.add_argument("--scale", type=float, default=0.55, help="px for each of the picture's units (900 to a panel's height)")
-    a.add_argument("--ground-scale", type=float, default=0.7, help="the same for the strips on the ground, whose foam is thin")
     a.add_argument("--low", action="store_true", help="the sheet of a phone on Low graphics")
     a.add_argument("--quality", type=int, default=74)
     o = a.parse_args()
     with open(os.path.join(o.work, "meta.json")) as f:
         meta = json.load(f)
+    water = WATERS[meta["water"]]
+    scale, ground_scale = water.low_scale if o.low else water.scale
     x0, _, r0, _ = meta["window"]
-    hit_unit, hit_row, _ = stage.PANEL.seen(*stage.HIT, 0.0)
+    origin_unit, origin_row = water.origin or stage.PANEL.seen(*stage.HIT, 0.0)[:2]
     tiles, clips = [], []
-    for it in CLIPS:
+    for it in water.clips:
         drawings = []
         for t in it.low if o.low else it.at:
+            film = float(breaker.film(t / 1000)) if it.front else 0.0
             render = np.load(os.path.join(o.work, name_of(t) + "-light.npy"))
-            picture = small(brush.painted(render, meta["scale"], float(breaker.film(t / 1000))), o.scale / meta["scale"])
+            picture = small(brush.painted(render, meta["scale"], film), scale / meta["scale"])
             cut, (left, top) = trimmed(picture)
             held, runs = tiled(cut)
-            drawings.append(dict(at=t, left=round(left / o.scale + x0 - hit_unit, 2), top=round(top / o.scale + r0 - hit_row, 2),
+            drawings.append(dict(at=t, left=round(float(left / scale + x0 - origin_unit), 2), top=round(float(top / scale + r0 - origin_row), 2),
                                  w=cut.shape[1], h=cut.shape[0],
                                  tile=sum(map(len, tiles)), runs=runs))
             tiles.append(held)
-        clips.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, drawings=drawings))
+        clips.append(dict(front=it.front, until=it.until, glides=it.glides, meltsFrom=it.melts_from, loopsFrom=it.loops_from, drawings=drawings))
     sheet = laid(np.concatenate(tiles))
-    on_ground, ground_notes = strips(o.ground_scale, sheet.shape[0])
+    on_ground, ground_notes = strips(water.strips, ground_scale, sheet.shape[0])
     sheet = np.concatenate([sheet, on_ground])
     tall = sheet.shape[0]
     if tall > 4096:
-        raise SystemExit(f"sheet: {WIDE} x {tall} px is more than a phone's canvas takes; fewer drawings or a smaller --scale")
+        raise SystemExit(f"sheet: {WIDE} x {tall} px is more than a phone's canvas takes; fewer drawings or a smaller scale (drawings.py)")
     os.makedirs(OUT, exist_ok=True)
-    name = "shallows-breaker" + ("-low" if o.low else "")
+    name = meta["water"] + ("-low" if o.low else "")
     path = os.path.join(OUT, name + ".webp")
     Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)).save(path, quality=o.quality, method=6, alpha_quality=90)
     with open(os.path.join(OUT, name + ".json"), "w") as f:
-        json.dump(dict(scale=o.scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=STILL, ground=ground_notes, clips=clips), f, separators=(",", ":"))
+        json.dump(dict(scale=scale, tile=TILE, margin=MARGIN, across=WIDE // TILE, still=water.still, ground=ground_notes, clips=clips), f, separators=(",", ":"))
         f.write("\n")
     notes = [d for c in clips for d in c["drawings"]]
     print(f"{name}: {len(notes)} drawings and {len(ground_notes)} strips, {WIDE} x {tall}, {os.path.getsize(path) / 1024:.0f} KB, {WIDE * tall * 4 / 1e6:.1f} MB decoded")

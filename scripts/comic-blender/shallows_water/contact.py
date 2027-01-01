@@ -1,7 +1,7 @@
 """Every drawing of a sheet side by side, put together from its tiles as the
 game does: what a player gets, not what was rendered.
 
-  python -m shallows_water.contact <picture> [--low] [--times=120,180] [--across 5] [--shrink 2]
+  python -m shallows_water.contact <water> <picture> [--low] [--times=120,180] [--across 5] [--shrink 2]
 """
 import argparse
 import json
@@ -33,13 +33,14 @@ def drawing(sheet, sheet_map, it):
 
 def main():
     a = argparse.ArgumentParser()
+    a.add_argument("water")
     a.add_argument("out")
     a.add_argument("--low", action="store_true")
     a.add_argument("--times", default="", help="only these, ms from the hit")
     a.add_argument("--across", type=int, default=5)
     a.add_argument("--shrink", type=int, default=2)
     o = a.parse_args()
-    name = os.path.join(OUT, "shallows-breaker" + ("-low" if o.low else ""))
+    name = os.path.join(OUT, o.water + ("-low" if o.low else ""))
     with open(name + ".json") as f:
         sheet_map = json.load(f)
     sheet = Image.open(name + ".webp").convert("RGBA")

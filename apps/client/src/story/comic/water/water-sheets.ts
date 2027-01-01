@@ -22,7 +22,8 @@ const MAPS = import.meta.glob<WaterMap>("../scenery/drawn/*.json", {
   import: "default",
 });
 
-export type WaterName = "shallows-breaker";
+export type WaterName =
+  "shallows-breaker" | "shallows-swell" | "shallows-fountain" | "shallows-tide";
 
 export interface WaterSheet {
   map: WaterMap;
@@ -60,7 +61,7 @@ export async function loadWater(
   inTurn: Pace["fetch"],
 ): Promise<void> {
   const wanted = new Set(
-    page.panels.flatMap(({ water }) => (water ? [water.of] : [])),
+    page.panels.flatMap(({ waters = [] }) => waters.map(({ of }) => of)),
   );
   for (const water of wanted) {
     if (held.has(water)) continue;

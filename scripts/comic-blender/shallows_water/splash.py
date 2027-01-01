@@ -94,8 +94,9 @@ def body(at, speed, size, tone):
     return whole, white, low
 
 
-def sheets(t, place):
-    at, speed, size, tone = parcels().when(t)
+def sheets(thrown, t, place):
+    """The water thrown up as one body, torn where it runs thin."""
+    at, speed, size, tone = thrown.when(t)
     if len(at) < 30:
         return
     whole, white, low = body(at, speed, size, tone)
@@ -148,7 +149,12 @@ def build(t, high, place):
     drops("torn", at, speed, size)
     if t <= 0:
         return
-    sheets(t, place)
-    at, speed, size, _ = loose().when(t)
+    sheets(parcels(), t, place)
+    flying(loose(), t, place)
+
+
+def flying(thrown, t, place):
+    """Single drops, each along its own way."""
+    at, speed, size, _ = thrown.when(t)
     there, here = (np.stack(place(*(speed * k)[:, :2].T), -1) for k in (1, 0))
     drops("drops", np.column_stack([*place(at[:, 0], at[:, 1]), at[:, 2]]), np.column_stack([there - here, speed[:, 2]]), size)

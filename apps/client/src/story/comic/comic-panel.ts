@@ -279,6 +279,15 @@ function castNodes(panel: ComicPanel, cast: PanelCast, layer?: LayerName) {
   ];
 }
 
+/** The moving water in a layer, or in none: what of it lies behind whoever is
+ *  there, or `front` of them. A sheet that didn't load is left out. */
+const waterOf =
+  (panel: ComicPanel, cast: PanelCast, layer?: LayerName) => (front: boolean) =>
+    (panel.waters ?? []).flatMap((water) => {
+      const sheet = water.layer === layer && cast.water?.(water.of);
+      return sheet ? waterNodes(water, sheet, front) : [];
+    });
+
 /**
  * A backdrop layer's slot, filled once the panel has its size
  * (comic-stage.ts), with whoever stands in its picture over it.
@@ -290,12 +299,14 @@ function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
   const people = castNodes(panel, cast, name);
   const things = (panel.props ?? []).filter((p) => layerOf(p) === name);
   const sounds = (panel.sounds ?? []).filter((s) => s.layer === name);
-  if (people.length || things.length || sounds.length) {
+  const waters = waterOf(panel, cast, name);
+  const wet = panel.waters?.some((water) => water.layer === name);
+  if (people.length || things.length || sounds.length || wet) {
     // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
     const figures = el("div", "sc-figures");
     for (const p of things)
       if (!isFront(p)) figures.append(...propNodes(p, cast.prop));
-    figures.append(...people);
+    figures.append(...waters(false), ...people, ...waters(true));
     for (const p of things)
       if (isFront(p)) figures.append(...propNodes(p, cast.prop));
     for (const s of sounds) figures.append(sound(s));
@@ -348,9 +359,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     figure.classList.add("has-rings");
     shot.append(ringsNode(panel.rings));
   }
-  const sheet = panel.water && cast.water?.(panel.water.of);
-  const water = (front: boolean) =>
-    sheet ? waterNodes(panel.water!, sheet, front) : [];
+  const water = waterOf(panel, cast);
   shot.append(...water(false), ...castNodes(panel, cast), ...water(true));
   if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)

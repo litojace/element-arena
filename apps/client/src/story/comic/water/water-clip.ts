@@ -4,7 +4,8 @@
  * writes it, and which drawing shows when. Nothing here touches the page.
  *
  * Lengths are the picture's units, a panel's height being 900 of them, from
- * the point where the water lands; moments are ms from when it does.
+ * the water's spot (where a wave lands); moments are ms from its moment 0
+ * (when it does).
  */
 
 /** A panel's height in the picture's units. */
@@ -32,6 +33,8 @@ export interface WaterClip {
   glides: boolean;
   /** From then on each drawing fades into the next, the last away. */
   meltsFrom: number | null;
+  /** At `until` it is as it was then, and goes on from there, for ever. */
+  loopsFrom: number | null;
   drawings: readonly WaterDrawing[];
 }
 
@@ -64,9 +67,11 @@ export interface WaterMap {
   clips: readonly WaterClip[];
 }
 
-/** When a clip begins, and when its last drawing is there or gone. */
-export function spanOfClip({ drawings, until }: WaterClip) {
-  return { from: drawings[0].at, to: until ?? drawings.at(-1)!.at };
+/** When a clip begins, and when its last drawing is there or gone: never,
+ *  if it loops. */
+export function spanOfClip({ drawings, until, loopsFrom }: WaterClip) {
+  const to = loopsFrom === null ? (until ?? drawings.at(-1)!.at) : Infinity;
+  return { from: drawings[0].at, to };
 }
 
 /** When a strip sets out and when it stops. */
@@ -109,15 +114,28 @@ export interface WaterMoment {
   melted: number;
 }
 
+/** The moment of its first round a looping clip is at again at `ms`. */
+function inFirstRound({ until, loopsFrom }: WaterClip, ms: number) {
+  if (loopsFrom === null || until === null || ms < until) return ms;
+  return loopsFrom + ((ms - loopsFrom) % (until - loopsFrom));
+}
+
 /** What of `clip` shows at `ms`: nothing before it begins or once it is gone. */
-export function momentOf(clip: WaterClip, ms: number): WaterMoment | undefined {
-  const { drawings, until, meltsFrom } = clip;
+export function momentOf(
+  clip: WaterClip,
+  played: number,
+): WaterMoment | undefined {
+  const { drawings, until, meltsFrom, loopsFrom } = clip;
+  const ms = inFirstRound(clip, played);
   if (ms < drawings[0].at || (until !== null && ms >= until)) return undefined;
   const after = drawings.findIndex(({ at }) => at > ms);
   const i = (after < 0 ? drawings.length : after) - 1;
   const drawing = drawings[i];
-  const next = drawings[i + 1];
-  const ends = next?.at ?? until ?? undefined;
+  const last = i === drawings.length - 1;
+  const next = last
+    ? drawings.find(({ at }) => at === loopsFrom)
+    : drawings[i + 1];
+  const ends = (last ? until : next?.at) ?? undefined;
   const on = ends === undefined ? 0 : (ms - drawing.at) / (ends - drawing.at);
   const melts = meltsFrom !== null && drawing.at >= meltsFrom;
   return { drawing, next, on, melted: melts ? on : 0 };

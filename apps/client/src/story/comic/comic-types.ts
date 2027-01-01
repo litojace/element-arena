@@ -21,6 +21,7 @@ import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
+import type { Wash } from "./figure-wash";
 import type { WaterName } from "./water/water-sheets";
 
 /**
@@ -641,6 +642,35 @@ export interface PictureProp extends PropPlace, PictureTiming {
 
 export type ComicProp = RockProp | PictureProp;
 
+/**
+ * Water drawn moment by moment: a wave that runs in and breaks, a swell that
+ * rises and stands, its water climbing all the while. It may come, slide and
+ * go as a picture does.
+ */
+export interface MovingWater extends PictureTiming {
+  of: WaterName;
+  /** Its own moment 0, ms: a wave lands, a swell stands at its full height. */
+  lands: number;
+  /** It stops as it is at this ms of the panel (it freezes). */
+  stops?: number;
+  /** Its spot, percent of the panel: where a wave lands, the middle of a
+   *  swell's foot. */
+  x: number;
+  bottom: number;
+  /** Of the size it is drawn at. */
+  size?: number;
+  /** It faces right. */
+  mirrored?: true;
+  /** In front of the cast, all of it: if not, as its sheet says (a wave
+   *  behind till it lands, its splash in front). */
+  front?: true;
+  /** The hour's colour over it: its sheet is in daylight. */
+  wash?: Wash;
+  /** Part of the scenery, its spot in that layer's picture (ComicActor.layer):
+   *  what stands nearer hides it. */
+  layer?: SceneryLayer;
+}
+
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
   of: "steam" | "dust";
@@ -734,12 +764,8 @@ export interface ComicPanel {
     deep: number;
     reach: readonly [number, number];
   };
-  /**
-   * Water that moves by itself, drawn moment by moment (water/): a wave runs
-   * in and breaks on the point `x`, `bottom` (percent of the panel) at
-   * `lands` ms, behind the cast till then and in front of it after.
-   */
-  water?: { of: WaterName; x: number; bottom: number; lands: number };
+  /** Water that moves by itself, drawn moment by moment (water/). */
+  waters?: readonly MovingWater[];
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
    * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still
