@@ -39,8 +39,9 @@ def sprite(layout, work, out, key):
     print(f"{key}: {name} {a.shape[1]}x{a.shape[0]} {os.path.getsize(os.path.join(out, name)) / 1024:.0f} KB" + (f"  CUT AT ITS BOX ({edge:.2f})" if edge > 0.1 else ""))
 
 
-def listed(layout, out, keys):
-    """Writes the sprites' boxes in the manifest beside the pictures."""
+def listed(layout, out, keys=(), ground=False):
+    """Writes the manifest beside the pictures: these sprites' boxes, or
+    which map the ground is a picture of."""
     path = os.path.join(out, "manifest.json")
     with open(path) as f:
         manifest = json.load(f)
@@ -50,12 +51,13 @@ def listed(layout, out, keys):
         entry.update({side: box[side] for side in ("w", "h", "ax", "ay")})
     for key in layout["onlyInTheGround"]:
         manifest["sprites"].pop(key, None)
+    if ground:
+        manifest["ground"]["places"] = layout["placesMark"]
     # A sprite a line, as the file is kept.
     line = lambda entry: json.dumps(entry, separators=(",", ":"), ensure_ascii=False)
-    sprites = ",\n".join(f"    {line(key)}: {line(entry)}" for key, entry in sorted(manifest.pop("sprites").items()))
-    rest = "".join(f"  {line(name)}: {line(entry)},\n" for name, entry in manifest.items())
+    rows = lambda part: "{\n" + ",\n".join(f"    {line(key)}: {line(entry)}" for key, entry in sorted(part.items())) + "\n  }"
     with open(path, "w") as f:
-        f.write("{\n" + rest + '  "sprites": {\n' + sprites + "\n  }\n}\n")
+        f.write("{\n" + ",\n".join(f"  {line(name)}: {rows(part) if name == "sprites" else line(part)}" for name, part in manifest.items()) + "\n}\n")
 
 
 def main(work, out, what, *names):
@@ -63,6 +65,7 @@ def main(work, out, what, *names):
         layout = json.load(f)
     if what == "ground":
         ground_cut.ground(layout, work, out, names)
+        listed(layout, out, ground=True)
         return
     for key in names:
         sprite(layout, work, out, key)

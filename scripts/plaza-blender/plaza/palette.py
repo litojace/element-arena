@@ -85,3 +85,6 @@ IRON, IRON_LIT = "#4a4e6e", "#6d7399"
 WOOD, WOOD_DARK = "#b98350", "#7c5130"
 MARBLE = ("#e9dfcb", "#e2d6bf", "#efe6d5")
 FLOWER_MIX, ROSES = ("#ffffff", "#ffd95e", "#ff9cc4", "#c9a3ff"), ("#f2536b", "#ff8fa6", "#e63f5c")
+# The pond: sand seen through more and more water, weed on the slope.
+POND_SHALLOW, POND_MID, POND_DEEP = "#7fd0cf", "#2f9dbd", "#15688f"
+WEED, WEED_LIT = "#3f9a5a", "#8fc76a"

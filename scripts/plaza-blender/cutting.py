@@ -50,6 +50,17 @@ def rimmed(a):
     return np.dstack([np.clip(color, 0, 1), cover])
 
 
+def under_water(a):
+    """The pond's bed as water shows it: sharp at the edge, softer and with
+    less between light and dark the deeper it lies."""
+    h, w = a.shape[:2]
+    y, x = np.mgrid[:h, :w].astype(np.float32)
+    deep = np.clip((0.95 - np.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2))) / 0.15, 0, 1)[..., None]
+    lay = lambda soft: nd.gaussian_filter(a[..., :3] * a[..., 3:], (soft, soft, 0)) / np.maximum(nd.gaussian_filter(a[..., 3], soft), 1e-3)[..., None]
+    dim = 0.45 * lay(1.5) + 0.55 * lay(9)
+    return np.concatenate([a[..., :3] * (1 - deep) + dim * deep, a[..., 3:]], -1)
+
+
 def sprite(layout, work, key):
     """A painted sprite in its box, `PER_PX` pixels to a px of the world."""
     s = layout["sprites"][key]
@@ -57,6 +68,8 @@ def sprite(layout, work, key):
     a = halved(Image.open(os.path.join(work, file_name(key) + ".png")).convert("RGBA"), size)
     if key.startswith(("can:", "bush:")):
         a = rimmed(a)
+    if key.startswith("pond-water:"):
+        a = under_water(a)
     if key.startswith("can:"):
         a[..., 3] = seam.let_go(a[..., 3], s["ay"], s["ax"], PER_PX)
     return a

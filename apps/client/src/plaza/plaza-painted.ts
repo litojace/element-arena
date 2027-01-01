@@ -1,8 +1,8 @@
 /*
- * The Plaza's painted pictures (docs/plaza-paint.md): its ground and its
- * sprites (trees, bushes, boulders and props) painted once when the game is
- * built, by scripts/plaza-paint, in the dens' look. The game never paints
- * them: it loads the pictures, hands the sprites to GFX (gfx.ts usePainted,
+ * The Plaza's pictures (docs/modeled-plaza.md): its ground and its sprites
+ * (trees, bushes, boulders and props), modeled and lit in Blender by
+ * scripts/plaza-blender, and its map, made from that ground by
+ * scripts/plaza-map. The game never paints them: it loads the pictures, hands the sprites to GFX (gfx.ts usePainted,
  * so each is made from its picture instead of drawn), and puts the ground
  * together from its picture and its words (plaza-ground-words.ts).
  *

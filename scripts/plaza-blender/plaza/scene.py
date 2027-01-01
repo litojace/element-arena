@@ -4,7 +4,7 @@ import plazakit  # noqa: F401
 import sand
 
 from . import (
-    arch, bench, board, bush, cafe, floodlight, flowers, fountain, fences, garden, ground, lamp, pads, park, paths, photo_camera, pine, pitch, pond, pondside, pot, rig, river, rock, screens, square, stage, track, tree)
+    arch, bench, board, bush, cafe, floodlight, flowers, fountain, fences, garden, ground, lamp, pads, park, paths, photo_camera, pine, pitch, pond, pond_bed, pondside, pot, rig, river, rock, screens, square, stage, track, tree)
 from .house.build import house
 from .hurdle import hurdle
 from .where import Map
@@ -38,7 +38,7 @@ BUILD = {
     "can": tree.canopy, "trunk": tree.trunk, "bush": bush.bush, "rock": rock.rock, "pine": pine.pine, "lamp": lamp.lamp, "bench": bench.bench,
     "map-board": board.board, "fountain-basin": fountain.basin, "fountain-tiers": fountain.tiers,
     "led-rig": rig.rig, "flood-mast": floodlight.floodlight, "scoreboard": screens.scoreboard, "footbridge": river.footbridge,
-    "flower-arch": arch.arch, "dock": pondside.dock, "lily": pondside.lily, "reeds": pondside.reeds, "rodrack": pondside.rodrack,
+    "flower-arch": arch.arch, "dock": pondside.dock, "lily": pondside.lily, "reeds": pondside.reeds, "pond-water": pond_bed.bed, "rodrack": pondside.rodrack,
     "bucket": pondside.bucket, "tacklebox": pondside.tacklebox, "rowboat": pondside.rowboat,
     "park": park.park, "pot": pot.pot, "parasol": cafe.parasol, "truck": cafe.truck, "chalkboard": cafe.chalkboard,
     "leaderboard": screens.leaderboard, "gantry": screens.gantry, "photo-camera": photo_camera.photo_camera,
