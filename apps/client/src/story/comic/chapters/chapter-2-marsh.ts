@@ -211,9 +211,7 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             pose: "idle",
             facing: "left",
             echo: true,
-            // (Not `inStills`: on Low the two who come are there from the
-            // start, and three that become two is no surprise.)
-            leaves: { at: POP_AT, ms: 160 },
+            leaves: { at: POP_AT, ms: 160, inStills: true },
             spot: { ...ECHO_AT, height: 35 },
           },
           {
