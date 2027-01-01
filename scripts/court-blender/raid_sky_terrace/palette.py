@@ -66,6 +66,26 @@ def crust():
     return kit.hue("#43303a", second="#2f222d", mottle=0.25, worn=0.3, rough=1.0, vary=0.05, bump=0.3)
 
 
+def leaf(n=0):
+    """Moss, fern, and the dry grass between the stones."""
+    a, b = (("#66744a", "#4f5f3c"), ("#6f9a5c", "#4b7a4a"), ("#b3a968", "#8d9156"))[n]
+    return kit.hue(a, second=b, mottle=0.25, worn=0.25, rough=1.0, vary=0.06, bump=0.2)
+
+
+def snack(n=0):
+    """Baked biscuit, chocolate."""
+    a, b = (("#d9a15e", "#bd8346"), ("#6b4230", "#563425"))[n]
+    return kit.hue(a, second=b, mottle=0.10, worn=0.2, rough=0.9, vary=0.03, bump=0.15)
+
+
+def tin():
+    return kit.hue("#8fb0b4", second="#a9c6c8", mottle=0.05, worn=0.4, rough=0.45, vary=0)
+
+
+def water():
+    return kit.hue("#5d93a8", second="#8fc0cc", mottle=0.15, worn=0, rough=0.15, vary=0)
+
+
 def rope():
     return kit.hue("#d8c49a", second="#c0a97c", mottle=0.08, worn=0.1, rough=1.0, vary=0)
 

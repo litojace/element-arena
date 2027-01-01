@@ -15,15 +15,25 @@ SINKS, FALL = 125, 1.35
 # What lies under it all, drawn px up.
 LEVEL, BELOW = -300, -480
 # Logs to sit on: middle, half as long, radius, turned (degrees, 90 = toward us).
-LOGS = ((-96, 250, 150, 25, 86), (-104, 640, 140, 24, 95), (1698, 300, 150, 25, 93), (1704, 690, 135, 24, 85), (560, -74, 120, 23, 2), (1062, -76, 120, 23, -2))
+LOGS = ((-84, 205, 135, 25, 86), (-104, 640, 130, 24, 95), (1692, 190, 130, 25, 93), (1704, 730, 125, 24, 85), (560, -74, 120, 23, 2), (1062, -76, 120, 23, -2))
 # His tent: where its door is, half as wide, how high, how deep.
 TENT = dict(x=236, y=-62, half=118, high=150, deep=150)
-KETTLE = (812, -118)
+KETTLE, GLOW = (812, -118), 75      # and how strong its coals light what is near
 WOODPILE = (1420, -84)
 PACK = (1235, -78)
-STUMP = (1712, 498)
-SWEETS = (-138, 446)      # a crate with the marshmallows, and his sticks
-LAMP = (1120, -128)
+# Left: his snack corner (a crate with a bowl of marshmallows, two sticks against
+# it, a mug), a blanket over the log's end beside it (x, y, half as long; how the log leans), and
+# further down his ukulele, leaning on a log's end beside his boots.
+SWEETS, BLANKET, LEAN = (-142, 425), (-81, 232, 42), 0.107
+UKULELE, BOOTS = (-100, 748), (-172, 742)
+# Right: the chopping block with its axe, split wood round it, logs still to
+# split, a lantern on the log behind it; further up a bucket of water.
+STUMP, UNSPLIT = (1706, 470), (1776, 566)
+SPLIT = ((1652, 506, 24), (1676, 534, -32), (1722, 542, 8), (1650, 462, 75))
+BUCKET = (1752, 306)
+LAMPS = ((1120, -128, 0), (1704, 694, 50))      # x, y, how far up it stands
+# What grows in the stone's joints keeps this far from all of that (x, y, px).
+KEPT = ((*SWEETS, 84), (-82, 290, 60), (-132, 250, 46), (-34, 250, 46), (*UKULELE, 60), (BOOTS[0], BOOTS[1] + 12, 62), (*STUMP, 74), (*UNSPLIT, 62), (1680, 520, 66), (BUCKET[0], BUCKET[1] + 12, 62))
 # Poles with a string of pennants between them: x, y.
 POLES = ((-38, -150), (470, -172), (1130, -172), (1640, -150))
 POLE = 168

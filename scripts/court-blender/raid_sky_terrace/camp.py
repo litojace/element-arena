@@ -1,7 +1,8 @@
 """What Lumiwick brought along: a striped tent, a kettle over the fire, a pack,
-marshmallows with their sticks, and pennants on a string."""
+pennants on a string, lanterns. Its two sides: corners.py."""
 import math
 
+import bpy
 import courtkit  # noqa: F401
 import numpy as np
 
@@ -76,6 +77,16 @@ def kettle(x, y):
     s.done()
 
 
+def firelight():
+    """What the coals shed on the stones and the logs' ends near them."""
+    lamp = bpy.data.lights.new("coals", "POINT")
+    lamp.energy, lamp.color, lamp.shadow_soft_size = plan.GLOW, (1.0, 0.48, 0.16), 0.25
+    o = bpy.data.objects.new("coals", lamp)
+    x, y = plan.KETTLE
+    o.location = at(x, y + 44, FOOT + 34)
+    bpy.context.scene.collection.objects.link(o)
+
+
 def pack(x, y):
     """A full backpack leaning on nothing but its own weight, a bedroll on top."""
     s = Built("pack")
@@ -101,37 +112,16 @@ def pack(x, y):
     s.done()
 
 
-def sweets(x, y):
-    """A crate with a bowl of marshmallows, and two on sticks beside it."""
-    s = Built("sweets")
-    s.use(P.wood())
-    for k in range(3):
-        s.block(x - 40, x + 40, y - 24, y + 24, FOOT - 2 + 16 * k, FOOT + 12 + 16 * k, 0.02)
-    s.use(P.wood(True)).block(x - 44, x + 44, y - 27, y + 27, FOOT + 46, FOOT + 52, 0.02)
-    up = FOOT + 52
-    s.use(P.copper()).round(x - 4, y, [(14, up), (25, up + 9), (29, up + 20), (27, up + 20), (20, up + 10)], n=28)
-    s.use(P.sweet())
-    for k in range(13):
-        a, r = k * 2.4, 5.5 * math.sqrt(k)
-        mx, my, h = x - 4 + r * math.cos(a), y + 0.65 * r * math.sin(a), up + 24 - 0.35 * r + 2 * (k % 3)
-        s.round(mx, my, [(6.5, h - 6), (8, h - 4), (8, h + 4), (6.5, h + 6)], n=14)
-    for dx, lean in ((60, 14), (70, 30)):
-        s.use(P.wood(True)).rod([(x + dx - 6, y + 8, FOOT - 6), (x + dx + lean, y + 2, FOOT + 94)], 2.2, 7)
-        h, mx, my = FOOT + 88, x + dx + lean - 1, y + 2
-        s.use(P.sweet()).round(mx, my, [(7, h), (9, h + 2), (9, h + 14), (7, h + 16)], n=16)
-    s.done()
-
-
-def lamp(x, y):
+def lamp(x, y, up):
     """A storm lantern, out: it is day on the rim."""
-    s = Built("lamp")
-    s.use(P.iron()).round(x, y, [(17, FOOT - 2), (19, FOOT + 3), (17, FOOT + 9), (11, FOOT + 12)], n=24)
-    s.use(P.canvas(0)).round(x, y, [(11, FOOT + 12), (16, FOOT + 24), (14, FOOT + 36), (10, FOOT + 41)], n=24)
-    s.use(P.iron()).round(x, y, [(15, FOOT + 41), (13, FOOT + 47), (6, FOOT + 53), (5, FOOT + 57)], n=24)
+    s, foot = Built("lamp"), FOOT + up
+    s.use(P.iron()).round(x, y, [(17, foot - 2), (19, foot + 3), (17, foot + 9), (11, foot + 12)], n=24)
+    s.use(P.canvas(0)).round(x, y, [(11, foot + 12), (16, foot + 24), (14, foot + 36), (10, foot + 41)], n=24)
+    s.use(P.iron()).round(x, y, [(15, foot + 41), (13, foot + 47), (6, foot + 53), (5, foot + 57)], n=24)
     for a in (0.6, 2.2, 3.8, 5.4):
         c, d = math.cos(a), 0.65 * math.sin(a)
-        s.rod([(x + 17 * c, y + 17 * d, FOOT + 6), (x + 18 * c, y + 18 * d, FOOT + 26), (x + 14 * c, y + 14 * d, FOOT + 43)], 1.5, 6)
-    s.rod([(x + 17 * math.cos(t), y, FOOT + 46 + 27 * math.sin(t)) for t in np.linspace(0, math.pi, 13)], 1.5, 6)
+        s.rod([(x + 17 * c, y + 17 * d, foot + 6), (x + 18 * c, y + 18 * d, foot + 26), (x + 14 * c, y + 14 * d, foot + 43)], 1.5, 6)
+    s.rod([(x + 17 * math.cos(t), y, foot + 46 + 27 * math.sin(t)) for t in np.linspace(0, math.pi, 13)], 1.5, 6)
     s.done()
 
 
@@ -156,6 +146,6 @@ def build():
     tent()
     kettle(*plan.KETTLE)
     pack(*plan.PACK)
-    sweets(*plan.SWEETS)
-    lamp(*plan.LAMP)
+    for one in plan.LAMPS:
+        lamp(*one)
     pennants()

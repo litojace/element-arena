@@ -27,14 +27,15 @@ def inward(x, y):
     return np.minimum.reduce([x, WIDE - x, y, DEEP - y])
 
 
-def joints(apart=96):
-    """Spots in the outer course on a seam, where a seed would catch."""
+def joints(apart=96, behind=240):
+    """Spots in the outer course on a seam, where a seed would catch; `behind`,
+    against the camp, they lie further `apart`, and never in a row."""
     r = np.random.default_rng(8)
     x, y = r.uniform(8, WIDE - 8, 9000), r.uniform(20, DEEP - 6, 9000)
     good = (cells(x, y)[0] < 2.5) & (inward(x, y) < r.uniform(8, COURSE, x.size))
     out = []
     for a, b in zip(x[good], y[good]):
-        if all(math.hypot(a - c, b - d) > apart for c, d in out):
+        if all(math.hypot(a - c, b - d) > (behind if b < COURSE else apart) for c, d in out):
             out.append((a, b))
     return out
 
@@ -65,7 +66,10 @@ class Sheet:
 
 
 def tuft(sheet, r, x, y, blooms):
-    """Dry blades from one joint, leaning apart; two or three flowers among them where it `blooms`."""
+    """Dry blades from one joint, leaning apart, over the shade they stand in;
+    two or three flowers among them where it `blooms`."""
+    for k, much in enumerate((0.12, 0.24, 0.38, 0.52)):
+        sheet.spot(x + 1.5, y, 15 - 3.2 * k, 5.4 - 1.1 * k, 0, P.SEAM, much)
     for k in range(r.integers(6, 10)):
         lean, tall = r.uniform(-0.9, 0.9), r.uniform(10, 21)
         foot = x + r.uniform(-4, 4)
