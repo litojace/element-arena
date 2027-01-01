@@ -18,7 +18,7 @@ export const quips = {
   "quips.common.tickles": "Hey! That tickles! Do it again. No, wait.",
   "quips.common.boop": "Boop received. Boop returned. We're even.",
   "quips.common.isItTime": "Is it match time? Is it? Is it now?",
-  "quips.common.pickMe": "Pick me! Oh. You already did. Iconic.",
+  "quips.common.pickMe": "Pick me! Oh. You already did. Well done.",
   "quips.common.bestTeam": "You and me? Best duo in the arena.",
   "quips.common.hiYah": "Hi-yah! Rate my form. Be nice.",
   "quips.common.snackBreak": "Snack break after this? I've got chips.",

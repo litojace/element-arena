@@ -13,7 +13,7 @@ const lines: Lines<typeof quips> = {
   "quips.common.tickles": "Ê! Nhột! Làm lại coi. Ủa khoan.",
   "quips.common.boop": "Đã nhận cú chọc. Chọc lại rồi. Huề nha.",
   "quips.common.isItTime": "Tới giờ đánh chưa? Chưa hả? Giờ chưa?",
-  "quips.common.pickMe": "Chọn mình đi! Ơ, chọn rồi hả. Đỉnh.",
+  "quips.common.pickMe": "Chọn mình đi! Ơ, chọn rồi hả. Giỏi ghê.",
   "quips.common.bestTeam": "Bạn với mình? Cặp đôi đỉnh nhất đấu trường.",
   "quips.common.hiYah": "Hi-yah! Chấm điểm tư thế đi. Nhẹ tay nha.",
   "quips.common.snackBreak": "Xong trận đi ăn vặt không? Mình bao snack.",
