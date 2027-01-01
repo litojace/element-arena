@@ -38,3 +38,9 @@ light are pictures of their own over them.
 - **A house is built once at one size and stood smaller or larger**: a house
   built small has stones too large for its door.
 - **A lit lantern keeps its own paper's color**: as a lamp it burns white.
+- **A fire lights more than itself**: gold on the walls and the ground
+  (`GOLDEN` in pictures.py, or violet stone turns it pink) and a soft glow in
+  the air round it (`HALOS` in air.py, `spots` for flames). The flames' picture
+  lies over their light, or it washes them out.
+- **The hearth's coals alone** (`hearthhollow/coals.py`, `festival_coals.py`):
+  for the comic's own moving fire, not shown yet.
