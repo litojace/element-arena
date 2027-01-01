@@ -33,6 +33,17 @@ export interface StageBoxes {
   bands: StageBands;
 }
 
+/** What the stage's controls take while a loop is recorded: they are hidden,
+ *  and all of the stage outside the loop's square counts as theirs, so the
+ *  camera frames every scene whole inside the picture (CSS px). */
+export function pictureBands(stage: Box): Pick<StageBands, "top" | "bottom"> {
+  const { y, height } = squareOn(stage);
+  return {
+    top: y - stage.y,
+    bottom: stage.y + stage.height - (y + height),
+  };
+}
+
 const edges = ({ x, y, width, height }: Box) => ({
   left: x,
   right: x + width,

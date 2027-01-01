@@ -26,7 +26,7 @@ import { STAGE_BANDS } from "../../apps/client/src/shop-stage/camera";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
 import { CLIPS, squareOn, type Action, type Clip } from "./skin-clips";
-import { thumbCut } from "./thumb-cut";
+import { pictureBands, thumbCut } from "./thumb-cut";
 
 const OUT = "site-clips/skins";
 /** The fitting room's showcase cycle (shop-preview.ts: clock % 4400). */
@@ -76,9 +76,17 @@ async function open(page: Page, clip: Clip) {
     await page.click(`.fit-room [data-ui-item="${clip.item}"]`);
   }
   // The picture is the stage alone: no buttons, name or price.
+  // Its camera frames a scene inside that picture (pictureBands).
+  const { top, bottom } = pictureBands(
+    (await page.locator(".fit-stage").boundingBox())!,
+  );
   await page.addStyleTag({
-    content:
-      ".fit-stage-top, .fit-stage-info { visibility: hidden !important; }",
+    content: `
+      .fit-stage-top, .fit-stage-info { visibility: hidden !important; }
+      .fit-stage {
+        ${STAGE_BANDS.top}: ${top}px !important;
+        ${STAGE_BANDS.bottom}: ${bottom}px !important;
+      }`,
   });
   await expect(stage(page)).toHaveClass(/is-ready/);
   await expect(stage(page)).not.toHaveAttribute("aria-busy", "true");

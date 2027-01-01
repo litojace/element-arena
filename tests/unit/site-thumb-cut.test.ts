@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { CLIPS, squareOn } from "../../scripts/site-clips/skin-clips";
 import {
+  pictureBands,
   sceneOf,
   standing,
   thumbCut,
 } from "../../scripts/site-clips/thumb-cut";
 
 // The recorder's stage at 1280x800 (scripts/site-clips/skins.spec.ts), and
-// its canvas, 55 px wider on each side.
+// its canvas over the bottom band, 55 px wider on each side.
+const STAGE = { x: 176, y: 84, width: 390, height: 702 },
+  { top, bottom } = pictureBands(STAGE);
 const BOXES = {
-  stage: { x: 176, y: 84, width: 390, height: 702 },
-  canvas: { x: 121, y: 85, width: 500, height: 550 },
-  bands: { rest: 0, top: 90, right: 0, bottom: 150 },
+  stage: STAGE,
+  canvas: { x: 121, y: 85, width: 500, height: STAGE.height - 2 - bottom },
+  bands: { rest: 0, top, right: 0, bottom },
 };
 const PICTURE = squareOn(BOXES.stage);
 const clip = (name: string) => CLIPS.find((c) => c.name === name)!;

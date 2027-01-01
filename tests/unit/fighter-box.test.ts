@@ -11,8 +11,8 @@ describe("the room a fighter takes in its entrance or victory", () => {
     for (const id of CAST)
       for (const action of ["entrance", "victory"] as const) {
         const box = fighterBox(id, null, action);
-        // Its feet stand 21 units under its middle (WORLD_ART).
-        expect(box.down, `${id} ${action}`).toBeGreaterThan(18);
+        // Feet stand 21 units under the middle (WORLD_ART); Lumoth hovers.
+        expect(box.down, `${id} ${action}`).toBeGreaterThan(15);
         expect(box.up, `${id} ${action}`).toBeGreaterThan(50);
         expect(Math.min(box.left, box.right)).toBeGreaterThan(20);
       }

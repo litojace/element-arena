@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { EFFECT_BOXES } from "../../apps/client/src/skins/effect-boxes";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
+import { SIGNATURE_VICTORIES } from "../../apps/client/src/skins/signature/index";
+import { CHARACTERS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { wornEffects } from "../../scripts/effect-spread/measure";
 import { openLobby, settle } from "./helpers";
@@ -111,10 +113,74 @@ const unitNow = (page: Page) =>
     return live.offsetWidth / Number(box.split(" ")[2]);
   });
 
+type Size = (typeof SIZES)[number];
+const touchOf = (size: Size) => size.height <= 500,
+  levelOf = (size: Size) => ("level" in size ? size.level : undefined),
+  tap = (page: Page, selector: string) =>
+    page.locator(selector).first().click();
+
+/** Opens the Wardrobe on `fighter` with `owned` in it, and watches its stage.
+ *  Returns what plays next, judged: nothing wrong, an empty list. */
+async function openStage(
+  page: Page,
+  size: Size,
+  fighter: string,
+  owned: string[],
+) {
+  const level = levelOf(size);
+  await page.addInitScript(
+    (fighter) => ((window as any).__savedFighter = fighter),
+    fighter,
+  );
+  await shopServer(page, {
+    owned,
+    raids: { cosmetics: owned },
+    loadout: {},
+  } as never);
+  if (level === "calm") await page.emulateMedia({ reducedMotion: "reduce" });
+  if (level === "low")
+    await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  await openLobby(page);
+  if ("island" in size)
+    await setInsets(page, { top: 0, right: 59, bottom: 21, left: 59 });
+  await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
+  const live = page.locator(".fit-stage .shop-live-stage");
+  // (Low shows a still picture.)
+  await expect(live).toHaveClass(/is-ready|is-still/, { timeout: 40_000 });
+  await settle(page);
+  const rest = await unitNow(page);
+  await watchInk(page);
+  /** Waits until the scene now on has played, and judges it. */
+  const judge = async (id: string) => {
+    await page.waitForFunction(() => {
+      const live = document.querySelector<HTMLElement>(
+        ".fit-room .shop-live-stage",
+      )!;
+      return (
+        live.dataset.previewAction === "idle" ||
+        Number(live.dataset.animationTime) > 3300
+      );
+    });
+    const wrong = problems(
+      id,
+      rest,
+      await readInk(page),
+      touchOf(size),
+      !!level,
+    );
+    await expect(page.locator(".fit-room")).not.toHaveAttribute(
+      "data-wide-stage",
+      /./,
+    );
+    return wrong;
+  };
+  return { live, judge };
+}
+
 for (const size of SIZES)
   for (const slot of ["entrance", "victory"] as Slot[]) {
-    const touch = size.height <= 500,
-      level = "level" in size ? size.level : undefined,
+    const touch = touchOf(size),
+      level = levelOf(size),
       all = "all" in size || (!level && !!process.env.SWEEP_ALL);
     test.describe(`${size.width}×${size.height}${level ? ` ${level}` : ""}`, () => {
       test.use({
@@ -142,76 +208,73 @@ for (const size of SIZES)
       }) => {
         const skins = pick([...skinOf.keys()]).map((id) => skinOf.get(id)!),
           items = pick([...worn]);
-        await page.addInitScript(
-          () => ((window as any).__savedFighter = "voltkit"),
-        );
-        await shopServer(page, {
-          owned: [...skins, ...items],
-          raids: { cosmetics: items },
-          loadout: {},
-        } as never);
-        if (level === "calm")
-          await page.emulateMedia({ reducedMotion: "reduce" });
-        if (level === "low")
-          await page.addInitScript(() =>
-            localStorage.setItem("ea-graphics", "low"),
-          );
-        await openLobby(page);
-        if ("island" in size)
-          await setInsets(page, { top: 0, right: 59, bottom: 21, left: 59 });
-        await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
-        const live = page.locator(".fit-stage .shop-live-stage");
-        // (Low shows a still picture.)
-        await expect(live).toHaveClass(/is-ready|is-still/, {
-          timeout: 40_000,
-        });
-        await settle(page);
-        const rest = await unitNow(page),
+        const { live, judge } = await openStage(page, size, "voltkit", [
+            ...skins,
+            ...items,
+          ]),
           wrong: string[] = [];
-        await watchInk(page);
-
-        /** Waits until the scene now on has played, and judges it. */
-        const judge = async (id: string) => {
-          await page.waitForFunction(() => {
-            const live = document.querySelector<HTMLElement>(
-              ".fit-room .shop-live-stage",
-            )!;
-            return (
-              live.dataset.previewAction === "idle" ||
-              Number(live.dataset.animationTime) > 3300
-            );
-          });
-          wrong.push(
-            ...problems(id, rest, await readInk(page), touch, !!level),
-          );
-          await expect(page.locator(".fit-room")).not.toHaveAttribute(
-            "data-wide-stage",
-            /./,
-          );
-        };
-        const tap = (selector: string) =>
-          page.locator(selector).first().click();
         // (Its own skin last: its scene plays where none is worn.)
-        await tap(`[data-fit-slot="${slot}"]`);
+        await tap(page, `[data-fit-slot="${slot}"]`);
         for (const id of items) {
-          await tap(`.fit-room [data-ui-item="${id}"]`);
+          await tap(page, `.fit-room [data-ui-item="${id}"]`);
           await readInk(page);
-          await judge(id);
+          wrong.push(...(await judge(id)));
         }
         if (skins.length) {
-          await tap('.fit-room [data-ui-item="none"]');
+          await tap(page, '.fit-room [data-ui-item="none"]');
           for (const [id, skin] of skinOf) {
             if (!skins.includes(skin)) continue;
-            await tap('[data-fit-slot="champion"]');
-            await tap(`.fit-room [data-ui-item="${skin}"]`);
+            await tap(page, '[data-fit-slot="champion"]');
+            await tap(page, `.fit-room [data-ui-item="${skin}"]`);
             await expect(live).toHaveClass(/is-ready|is-still/);
             await expect(live).not.toHaveAttribute("aria-busy", "true");
             await readInk(page);
-            await tap(`[data-fit-play="${slot}"]`);
-            await judge(id);
+            await tap(page, `[data-fit-play="${slot}"]`);
+            wrong.push(...(await judge(id)));
           }
         }
         expect(wrong).toEqual([]);
       });
     });
   }
+
+// Every champion's own two moves, and the victory that lifts its winner in
+// their place. Cindrake's flame was cut as it leapt (1 Jan 2027): only
+// Voltkit's moves had been played.
+const LIFTING = Object.keys(SIGNATURE_VICTORIES).filter(
+  (id) => SIGNATURE_VICTORIES[id]!.lift,
+);
+for (const size of SIZES.filter(
+  (size) => "island" in size || size.width === 1440,
+))
+  test.describe(`${size.width}×${size.height}`, () => {
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      isMobile: touchOf(size),
+      hasTouch: touchOf(size),
+    });
+    test.setTimeout(180_000);
+
+    for (const champion of Object.keys(CHARACTERS))
+      test(`${champion}'s own moves play whole`, async ({ page }) => {
+        const { judge } = await openStage(page, size, champion, LIFTING),
+          wrong: string[] = [];
+        for (const slot of ["entrance", "victory"]) {
+          await tap(page, `[data-fit-play="${slot}"]`);
+          await page.waitForFunction(
+            () =>
+              document.querySelector<HTMLElement>(".fit-room .shop-live-stage")!
+                .dataset.previewAction !== "idle",
+          );
+          await readInk(page);
+          wrong.push(...(await judge(slot)));
+        }
+        await tap(page, '[data-fit-slot="victory"]');
+        for (const id of LIFTING) {
+          await tap(page, `.fit-room [data-ui-item="${id}"]`);
+          await readInk(page);
+          wrong.push(...(await judge(id)));
+        }
+        expect(wrong).toEqual([]);
+      });
+  });
