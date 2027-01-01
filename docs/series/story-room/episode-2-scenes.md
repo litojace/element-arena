@@ -945,3 +945,13 @@ Beside their approved takes. Sound not listened to.
 - **Scene 9, must, 50 and 51, clip 6.43 to 8.67: Pyranda's paws are now IN FRONT of the box.** In the approved take the box covers them: one sees them come out from under it. Now they lie over its lower edge from the first picture (6.43–6.80), and in 51 they slide across its front as it comes down (8.47–8.67): at 8.57–8.67 two paws without arms lie on "to the last door" and on the foot of the 9. At 8.70, in the turn, the right order is back. Order as approved: box before the paws, 6.43–8.67.
 - **Scene 9, the box's shadow while it is lifted (shot 51, 0.60–0.85; clip 9.07–9.32): yes.** It stays on the floor under the box, and fades behind Pyranda from 9.13 to 9.23 as the box comes over the bench. Before, it was gone in one picture (9.07 to 9.10); that fault of our shadow list is mended.
 - **Scene 9, 9.4–10.53:** the box ends above the front edge's line; ear, bag and tail as approved. `one_picture.py`: only the finds of the approved take (10.667, 11.133).
+
+## Scene 10 with the box in its new place (Dec 31, PT; `f25b0aad3`): yes for the picture
+
+Beside the approved take; sound not listened to. Differs at 0.00–2.00 and 7.03–13.83 only.
+
+- **53:** the box behind Mossloth's head, its bottom above the bench's front line; the shadow under both of Mossloth's feet; the tail's flame, bag and paws as approved. **54:** the approved picture.
+- **55:** box whole on the marble, clear of the paper box; Mossloth's ear, and after the turn its nose, lie in front of the box as before; eyes, turn and Cindrake's spoon the same.
+- **56, 57:** from behind one now sees the box almost straight on. It stands before the paper box, on the marble, its shadow beside it, and goes dark with the lamps like all the rest.
+- **Small could, 56 and 57, left edge of the box:** the ropes of the near and the far corner lie almost on each other, so the edge has small steps of about 3 px (at 1080 wide). It is true to the lens, and nobody sees it at real size. Not worth a take of its own.
+- `one_picture.py`: only the finds of the approved take (5.167, 6.767).
