@@ -4,7 +4,7 @@ By the council, December 30, 2026 (PT), for the Blender desk. The rule: [script-
 
 ## Before you film: the shadow at the tail
 
-The owner's rule of December 31, 2026 (PT), for both episodes: no tail has a shadow of its own. One shadow under the figure, which may reach a little further and paler on the tail's side; never a separate dark round spot. The words and the rest: [script-rules.md](script-rules.md), "Shadows touch what makes them".
+The owner's rule of December 31, 2026 (PT), for both episodes: no tail has a shadow of its own. One shadow under the figure, which may reach a little further and paler on the tail's side; never a separate dark round spot. The approved picture: `again/tail-shadow-four-stills.jpg` on `claude/series-ep2-locked-scenes` (`73fc8db94`). The words and the rest: [script-rules.md](script-rules.md), "Shadows touch what makes them".
 
 ## Episode 3
 
