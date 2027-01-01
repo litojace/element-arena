@@ -75,6 +75,15 @@ a star's shine: `props/chestnut-touches.ts`). What is held has to show from the
 front and from both sides: `tests/visual/held-from-every-side.spec.ts` measures
 it for every costume (`HELD_SIDES_MEASURE=1` lists the shares).
 
+What it hugs has an up, so in motion it stays upright on its paw: the rigs draw
+it as a picture of its own (`art/hugged-piece.ts`), placed by
+`animation/hugged-pose.ts` in a match and in the Plaza alike. A soft light it
+lies on, drawn first, is a second picture that stays behind the arm, so it never
+washes out a sleeve. `tests/visual/plaza-hugged.spec.ts` measures that its foot
+touches the paw in every picture of a dance. Pyranda's and Sunbara's raised arms
+lie over the torso, so their sleeves are round at the shoulder (`overTorso`,
+`armhole.ts`).
+
 ## How to cut and dress
 
 ### Cut

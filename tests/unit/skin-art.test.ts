@@ -389,7 +389,19 @@ describe("champion skin art", () => {
         // A costume that differs from arm to arm has the left arm's raised
         // drawing too, where the bare one shares the right arm's.
         const bare = new Set(own.map(drawn));
-        const worn = skinned.filter((a) => !putAway(a));
+        // What a costume has its champion hug is a picture of its own
+        // (animation/hugged-thing.ts), cut to the crop of the arm it is in.
+        const isHugged = (a: { key: string }) => a.key.includes("~hugged");
+        for (const thing of skinned.filter(isHugged)) {
+          const arm = skinned.find(
+            (a) => a.key === thing.key.replace(/~hugged.*$/, ""),
+          )!;
+          expect(
+            [thing.width, thing.height, thing.x, thing.y],
+            thing.key,
+          ).toEqual([arm.width, arm.height, arm.x, arm.y]);
+        }
+        const worn = skinned.filter((a) => !putAway(a) && !isHugged(a));
         const parts = worn.filter((a) => bare.has(drawn(a)));
         for (const a of worn.filter((a) => !parts.includes(a)))
           expect(drawn(a), a.key).toMatch(/-(down|up)-armL-raised$/);
