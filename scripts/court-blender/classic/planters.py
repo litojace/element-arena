@@ -1,10 +1,11 @@
 """Long planters: cedar boards in iron corners, one with a stand of young
 bamboo, the other with dwarf bamboo round a mossy stone."""
 import courtkit  # noqa: F401
+from built import Built, at
+from game_view import UP
 
 from . import palette as P
 from .bamboo import clump, greens, plant
-from .build import UP, Built, at
 from .growing import cushion, pebbles
 
 HIGH = 30          # drawn px

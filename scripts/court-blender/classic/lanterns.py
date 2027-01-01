@@ -5,9 +5,10 @@ import math
 
 import courtkit  # noqa: F401
 import bpy
+from built import Built, at
+from game_view import UP
 
 from . import palette as P
-from .build import UP, Built, at
 from .growing import cushion, pebbles
 
 KERB = 7           # how high the bed lies (drawn px)

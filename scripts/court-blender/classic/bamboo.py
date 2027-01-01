@@ -4,9 +4,9 @@ import math
 
 import courtkit  # noqa: F401
 import kit
+from built import at
 
 from . import palette as P
-from .build import at
 
 
 def greens(tones):

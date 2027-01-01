@@ -22,9 +22,9 @@ MIDDLE = 800, 450
 
 BOARD = 36          # one board, from seam to seam (px); a seam runs clear of the middle
 FRAME = 26, 3       # the frame round the field: one board's width, how many
-# The line round the training field: half its width and depth from the middle
-# (px), and how wide it is. All of the cover stands inside it.
-FIELD = 500, 322, 13
+# Where people train: half its width and depth from the middle (px). All of
+# the cover stands inside it.
+FIELD = 500, 322
 # The gravel round the deck: how far it reaches at the sides and toward us.
 RAKED, RAKED_FRONT = 92, 178
 FURROW = 9.0
@@ -145,22 +145,7 @@ def deck(x, y):
     up = np.where(framed, np.where(is_front, up_front, up_side), up)
     # The mitre, and the seam where frame and field meet.
     line = np.maximum(smooth(1.6, 0.6, np.abs(inside - band)), smooth(1.5, 0.6, np.abs(side - deep) * 0.7) * framed)
-    return inlay(x, y, mix(colour, rgb(P.SEAM), 0.72 * line), np.minimum(up, -1.1 * line))
-
-
-def inlay(x, y, colour, up):
-    """A strip of dark wood let into the boards round the training field,
-    mitred, its two edges cut clean."""
-    half_x, half_y, wide = FIELD
-    ax, ay = np.abs(x - MIDDLE[0]) - half_x, (np.abs(y - MIDDLE[1]) - half_y) / SQUASH
-    d = np.maximum(ax, ay)
-    body = smooth(wide / 2 + 0.4, wide / 2 - 0.4, np.abs(d))
-    along = np.where(ax > ay, y / SQUASH, x)
-    streak = wn.at(along / 26, d + np.where(ax > ay, 900, 0), 4.2, 1371, 3)
-    wood = mix(rgb(P.INLAY), rgb(P.INLAY_GRAIN), 0.7 * smooth(0.42, 0.66, streak))
-    edge = np.maximum(smooth(1.3, 0.5, np.abs(np.abs(d) - wide / 2)), body * smooth(1.2, 0.5, np.abs(ax - ay) * 0.7))
-    colour = mix(colour, wood, 0.80 * body)
-    return mix(colour, rgb(P.SEAM), 0.60 * edge), np.where(body > 0.5, 0, up) - 0.9 * edge
+    return mix(colour, rgb(P.SEAM), 0.72 * line), np.minimum(up, -1.1 * line)
 
 
 def polished(x, y, colour):
@@ -189,7 +174,7 @@ def sunlight(x, y, colour):
     lit = np.zeros_like(x)
     for middle, half, bright in BANDS:
         lit = np.maximum(lit, bright * smooth(half + 9, half - 9, np.abs(along - middle)))
-    return mix(colour * (1 - 0.035 * (1 - lit))[..., None], rgb(P.SUNLIT), 0.15 * lit)
+    return mix(colour * (1 - 0.035 * (1 - lit))[..., None], rgb(P.SUNLIT), 0.11 * lit)
 
 
 def leaves_over(x, y, colour):

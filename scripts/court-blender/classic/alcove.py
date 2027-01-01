@@ -6,9 +6,9 @@ import math
 import courtkit  # noqa: F401
 import kit
 from kinds import PAVING, THING
+from built import Built, at
 
 from . import palette as P
-from .build import Built, at
 from .hall import ALCOVE, FOOT, MIDDLE, POST, SILL, WALL, WAVES
 
 DEEP = 15                       # how far it goes back (px of ground)

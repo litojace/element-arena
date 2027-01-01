@@ -5,14 +5,13 @@ import courtkit  # noqa: F401
 from kit import hue, timber
 
 # The deck's boards, from the deepest to the palest, and what lies between them.
-BOARDS = "#ad7848", "#ba8654", "#c69361", "#d1a16f"
+BOARDS = "#a06a3a", "#ac7743", "#b8834e", "#c28f5a"
 GRAIN, GRAIN_LIT = "#94683c", "#dfba80"
 KNOT = "#7a5236"
 SEAM, LIP = "#4f3222", "#e6c088"
 EDGE_BOARD, EDGE_GRAIN = "#8a5f41", "#6f4a32"
 PEG = "#6b4730"
 INK = "#33251f"
-INLAY, INLAY_GRAIN = "#7c5439", "#64422d"   # the line round the training field
 SUNLIT = "#fff0cc"     # the morning light that falls across the boards
 SHADE = "#8a8379"      # leaves between the sun and the boards: cooler, not only darker
 GRAVEL, GRAVEL_LIT, GRAVEL_DEEP = "#b9ad97", "#cdc2ab", "#998d78"

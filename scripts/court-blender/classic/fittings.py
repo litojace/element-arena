@@ -6,9 +6,9 @@ import courtkit  # noqa: F401
 import kit
 import numpy as np
 from kinds import LAMP, THING
+from built import Built, at
 
 from . import palette as P
-from .build import Built, at
 from .hall import BAY, HEAD, SILL, WALL
 
 RACKS = 200, 1200                       # the bays they stand in, the same way out from the middle

@@ -5,9 +5,9 @@ import math
 import courtkit  # noqa: F401
 import numpy as np
 from kinds import PAVING, THING
+from built import Built, at
 
 from . import palette as P
-from .build import Built, at
 from .hall import ENDS, HEAD, MIDDLE, WALL
 
 LEFT, RIGHT = ENDS[0] - 26, ENDS[1] + 26

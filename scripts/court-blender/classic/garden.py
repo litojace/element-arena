@@ -6,9 +6,10 @@ import math
 import courtkit  # noqa: F401
 import kit
 from kinds import THING
+from built import Built, at
+from game_view import UP
 
 from . import palette as P
-from .build import UP, Built, at
 
 # What the rake goes round: a stone's spot (px) and how wide it is.
 STONES = (240, 1010, 24), (1340, 1004, 30), (1418, 1030, 14)

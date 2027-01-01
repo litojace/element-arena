@@ -3,8 +3,8 @@ import math
 
 import courtkit  # noqa: F401
 from kit import hue
+from built import at
 
-from .build import at
 
 MOSS = "#7f9c48", "#698a3f", "#93ad55"
 STONES = "#e9e4d6", "#cfc8b6", "#b9b3a4"

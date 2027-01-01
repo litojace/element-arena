@@ -4,14 +4,16 @@ import math
 
 import courtkit  # noqa: F401
 import kit
+from built import Built, at
+from game_view import UP
 
 from . import palette as P
-from .build import UP, Built, at
 
 PANELS = 4
 FOLD = 12          # how deep the folds go (px of ground)
 HIGH = 45          # drawn px
 RIM, KICK = 2.4, 4.0
+BASE = 3.2         # how high the board it stands on is (drawn px)
 
 
 class Panel:
@@ -70,6 +72,16 @@ def frame(s, p, n):
     for a in (x0, x1 - 4.2):
         for up in (0, HIGH - 4.2):
             p.board(a, a + 4.2, up, up + 4.2, 0.9, 2.2, 0.004)
+
+
+def base(s, x, y, w, h):
+    """The straight low board the folds stand on: it fills the footprint's
+    front, so whoever leans on the screen leans on something in the folds too."""
+    front = y + h - 1.2
+    s.use(P.lacquer()).block(x + 0.5, x + w - 0.5, front - FOLD - 2, front + 0.6, 0, BASE, 0.008)
+    s.use(P.brass())
+    for a in (x + 0.5, x + w - 5.5):
+        s.block(a, a + 5, front - 1, front + 0.9, 0.3, BASE - 0.3, 0.004)
 
 
 class Canvas:
@@ -163,6 +175,7 @@ PICTURES = bamboo_and_moon, plum_and_cranes
 def screen(name, foot, n):
     x, y, w, h = foot
     s = Built(name, n + 1)
+    base(s, x, y, w, h)
     panels = [Panel(s, *ends) for ends in leaves_of(x, y, w, h)]
     for k, p in enumerate(panels):
         frame(s, p, k + n)

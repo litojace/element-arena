@@ -10,9 +10,6 @@ from kit import TAU, Shape
 from game_view import place
 
 
-UP = 76.0  # drawn px to a unit of height (game_view.py)
-
-
 def at(x, y, up=0.0):
     return tuple(float(v) for v in place(x, y, up))
 
@@ -34,6 +31,16 @@ class Built(Shape):
     def ring(self, x, y, up, r, thick, n=34):
         a, b, c = at(x, y, up)
         return self.tube([(a + r / 100 * math.cos(t), b + r / 100 * math.sin(t), c) for t in (i * TAU / n for i in range(n + 1))], thick / 100, 6)
+
+    def face(self, points):
+        """One flat face through (x, y, up), counterclockwise as we see it."""
+        return self.add([at(*p) for p in points], [tuple(range(len(points)))])
+
+    def solid(self, near, far):
+        """Between an outline toward us, counterclockwise, and the same further back."""
+        n = len(near)
+        sides = [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)]
+        return self.add([at(*p) for p in (*near, *far)], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1)), *sides])
 
     def done(self, index=THING):
         return kit.stand(self.mesh(), (0, 0, 0), index=index)
