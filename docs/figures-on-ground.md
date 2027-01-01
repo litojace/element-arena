@@ -32,8 +32,11 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
 
 ## Shadows
 
-- Each sole, seat and tail that touches the ground has its shadow right under
-  it, and it lies on the ground, not on what stands there.
+- A figure has one shadow, under its feet or its seat. It lies on the ground,
+  not on what stands there.
+- A tail has no round shadow of its own. The one at the feet may reach a little
+  further, softly, on the tail's side. In a hop there is one soft shadow under
+  the whole figure.
 - It fades as the foot lifts and comes back as it lands, over several frames.
   It never switches on or off.
 - It needn't match real life: the right place where it touches, the right size,
