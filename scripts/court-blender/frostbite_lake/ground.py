@@ -163,9 +163,9 @@ def field(x, y, layout, up, dressed):
     colour = colour * (1 + here * (0.030 * smooth(0.55, 0.95, small) - 0.034 * smooth(0.30, 0.0, small)))[..., None]
     up = up + small * here * 0.4
     packed, feet = trodden(x, y)
-    colour = mix(colour, rgb(P.TROD), packed * 0.62)
-    colour = mix(colour, rgb(P.TROD_DEEP), feet * 0.50)
-    up = up - packed * 1.4 - feet * 1.5
+    colour = mix(colour, rgb(P.TROD), packed * 0.60)
+    colour = mix(colour, rgb(P.TROD_DEEP), feet * 0.42)
+    up = up - packed * 1.4 - feet * 1.0
     bank = smooth(3, 14, ploughed(x, y))
     colour = mix(colour, rgb(P.SNOW_LIT), bank * 0.75)
     # Snow lies deeper, and bluer, against the banks.

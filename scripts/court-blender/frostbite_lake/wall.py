@@ -5,7 +5,7 @@ import math
 import courtkit  # noqa: F401
 import kit
 import numpy as np
-from kinds import THING
+from kinds import LITTLE, THING
 
 import world_noise as wn
 from game_view import UP, place
@@ -62,14 +62,14 @@ def snowed():
     faces = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     kit.stand(kit.raw_mesh("wall-snow", np.stack(place(x, y, up), -1).reshape(-1, 3), faces, skins.snow()), (0, 0, 0), index=THING)
     r, spots = np.random.default_rng(12), []
-    for _ in range(105):
+    for _ in range(165):
         at = float(r.uniform(FROM + 20, TO - 20))
         for k in range(int(r.integers(1, 5))):
-            here = at + 4.6 * k + float(r.uniform(-1, 1))
+            here = at + 5.6 * k + float(r.uniform(-1, 1))
             low = np.interp(here, xs, (TOP - 1 - droop[0]))
-            px, py, pz = place(here, ground.WALL - DEEP / 2 + float(np.interp(here, xs, half[0])) * math.cos(0.16 * math.pi) + 0.4, float(low) + 1)
-            spots.append((px, py, pz, float(r.uniform(5, 13)) * (1 - 0.15 * k)))
-    kit.stand(snow.icicles("wall-ice", spots, 3), (0, 0, 0), index=THING)
+            px, py, pz = place(here, ground.WALL - DEEP / 2 + float(np.interp(here, xs, half[0])) * math.cos(0.16 * math.pi) + 0.4, float(low) - 3)
+            spots.append((px, py, pz, float(r.uniform(8, 18)) * (1 - 0.15 * k)))
+    kit.stand(snow.icicles("wall-ice", spots, 3, 1.5), (0, 0, 0), index=LITTLE)
 
 
 def build():

@@ -10,7 +10,7 @@ from light import Light
 from . import bank, beyond, finds, ground, lake, peaks, skins, wall
 from .cover import cover  # noqa: F401
 
-LIGHT = Light(sun=2.0, sun_colour="#ffedd6", soft=0.07, sky=0.62, sky_colour="#a8c2f4", front=0.60, front_colour="#e9eefc")
+LIGHT = Light(sun=2.0, sun_colour="#ffedd6", soft=0.07, sky=0.62, sky_colour="#b2c8ee", front=0.60, front_colour="#e9eefc")
 
 
 def lie(x, y, layout, dressed):

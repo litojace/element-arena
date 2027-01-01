@@ -119,7 +119,7 @@ def cabin():
         for y in (-deep / 2, deep / 2):
             s.tube([(-wide / 2 - 0.05, y, z), (wide / 2 + 0.05, y, z)], log * 0.53, 9)
         s.use(skins.skin("#8a5f40", P.WOOD_DARK, wood="y", bump=0.6, worn=0.25))
-        for x in (-wide / 2, wide / 2):
+        for x in (-wide / 2, wide / 2) if k < n - 1 else ():  # the last would stick out of the roof
             s.tube([(x, -deep / 2 - 0.05, z + log * 0.5), (x, deep / 2 + 0.05, z + log * 0.5)], log * 0.53, 9)
     s.use(wood("x"))
     for x in (-wide / 2, wide / 2):  # its gables

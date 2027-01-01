@@ -166,6 +166,7 @@ def fished(hazards):
         kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)
         s = kit.Shape("flag")
         fx, fy = float(ax) + 0.15, float(ay) + 0.06
-        s.use(skins.skin(P.WOOD, P.WOOD_DARK, wood="z", worn=0)).tube([(fx, fy, -0.02), (fx + 0.008, fy, 0.20)], 0.009, 6)
-        s.use(skins.skin(P.FLAG, worn=0, mottle=0.05)).sheet([[(fx + 0.008 + u * 0.085, fy - 0.01 * math.sin(u * 5), 0.20 - 0.032 * u - v * 0.055 * (1 - u * 0.9)) for u in (0, 0.33, 0.66, 1)] for v in (0, 1)])
-        kit.stand(s.mesh(), (0, 0, 0), index=THING)
+        s.use(skins.skin(P.WOOD_PALE, P.WOOD, wood="z", worn=0, crease=0.2)).tube([(fx, fy, -0.02), (fx + 0.01, fy, 0.27)], 0.011, 6)
+        s.use(skins.skin(P.FLAG, worn=0, mottle=0.05, crease=0, glow=0.25)).sheet([[(fx + 0.012 + u * 0.13, fy - 0.012 * math.sin(u * 5), 0.268 - 0.036 * u - v * 0.085 * (1 - u * 0.92)) for u in (0, 0.33, 0.66, 1)] for v in (0, 1)])
+        # A little thing: the pen's line would be wider than it is.
+        kit.stand(s.mesh(), (0, 0, 0), index=LITTLE)

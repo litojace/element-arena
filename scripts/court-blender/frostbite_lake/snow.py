@@ -79,16 +79,16 @@ def _rim(there, x, y, z, many, seed):
             c = at + k * 3
             if c < there.shape[1] and there[:, c].any():
                 j = int(np.argmax(there[:, c]))
-                spots.append((x[j, c], y[j, c] - 0.002, z[j, c] - 0.016, r.uniform(3.0, 7.5) * (1 - 0.25 * k)))
+                spots.append((x[j, c], y[j, c] - 0.002, z[j, c] - 0.034, r.uniform(3.0, 7.5) * (1 - 0.25 * k)))
     return spots
 
 
-def icicles(name, spots, seed=1):
+def icicles(name, spots, seed=1, stout=1.0):
     """Hanging from (x, y, z in units, how long in drawn px)."""
     s, r = kit.Shape(name, seed), np.random.default_rng(seed)
-    s.use(skins.skin("#c4e8f3", "#93cde5", rough=0.25, worn=0, mottle=0.04, crease=0.2, glow=0.12))
+    s.use(skins.skin("#d9eef6", "#a5d6ea", rough=0.25, worn=0, mottle=0.04, crease=0.2, glow=0.12))
     for a, b, c, long in spots:
-        wide, down = r.uniform(0.008, 0.013), long / UP
+        wide, down = r.uniform(0.008, 0.013) * stout, long / UP
         s.tube([(float(a), float(b), float(c) + 0.012), (float(a), float(b), float(c) - down * 0.5), (float(a), float(b), float(c) - down)], [wide, wide * 0.6, 0.001], 6)
     return s.mesh()
 
