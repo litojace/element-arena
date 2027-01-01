@@ -204,45 +204,63 @@ chapter needs its PR merged and deployed (the daily deploy is about 4 AM PT).
 Nothing of the story. Their builds have the flag off and leave its pictures,
 sounds and words out; an app never asks the server for it, and its server
 answers don't change. Read in the code. They keep playing with 2.0 players as
-before. A friend's portrait won in the story shows as the default picture.
-What they show for a story title, frame or sticker on someone else, and for a
-Keeper's note in the Plaza, is **not checked** (C7).
+before. What they show of a story reward another player wears, read in each
+version's code (1.0 `1957671`, 1.1 `cfb6c90`, 1.2 `2e6ad54`):
+
+| Reward                         | 1.0                                 | 1.1                                | 1.2                 |
+| ------------------------------ | ----------------------------------- | ---------------------------------- | ------------------- |
+| A Keeper's title               | its English name, as a common title | the same, but it knows chapter 1's | knows all           |
+| Chapter 1's frame and entrance | doesn't know them                   | knows both                         | knows both          |
+| Frames of chapters 2 to 7      | doesn't know them                   | doesn't know them                  | knows all           |
+| A friend's portrait            | the default picture                 | the default picture                | the default picture |
+| A sticker                      | its stand-in emote                  | its stand-in emote                 | its stand-in emote  |
+
+A frame or entrance a version doesn't know should simply not be drawn, as
+with any newer item. That, and a Keeper's note in the Plaza, still has to be
+**looked at** in a 1.0 or 1.1 build (C7).
 
 ## Which chapters are out on day one
 
 The owner chooses; both are drafts, not in the code.
 
 **How long a chapter lasts.** Fights: each stage played 48 times by two bots
-in the server's own story rooms (`scripts/balance/story-stages.ts`), the mean
-time of a win. Comics: what Auto takes to turn every page in English. Both
+in the server's own story rooms (`scripts/balance/story-stages.ts`), the mean time of a win. Comics: what Auto takes to turn every page in English. Both
 leave out the map, the page before a fight, results and loading, so real play
 is longer.
 
-| Chapter | Fights, a skilled player | Comics on Auto | Together |
-| ------- | ------------------------ | -------------- | -------- |
-| 1       | 6.6 min                  | 6.9 min        | 13 min   |
-| 2       | 8.3                      | 6.4            | 15       |
-| 3       | 7.6                      | 6.2            | 14       |
-| 4       | 7.2                      | 6.3            | 13       |
-| 5       | 11.2                     | 10.4           | 22       |
-| 6       | 8.7                      | 8.5            | 17       |
-| 7       | 7.2                      | 8.8            | 16       |
-| Finale  | 7.3, without the Octave  | 7.9            | 15+      |
+| Chapter                    | Fights, skilled | Fights, ordinary | Comics on Auto | Together, skilled | ordinary |
+| -------------------------- | --------------- | ---------------- | -------------- | ----------------- | -------- |
+| 1                          | 6.6 min         | 13 min           | 6.9 min        | 13 min            | 20 min   |
+| 2                          | 8.3             | 18               | 6.4            | 15                | 24       |
+| 3                          | 7.6             | 16               | 6.2            | 14                | 22       |
+| 4                          | 7.2             | 14               | 6.3            | 13                | 20       |
+| 5                          | 11.2            | **109**          | 10.4           | 22                | 119      |
+| 6                          | 8.7             | 28               | 8.5            | 17                | 36       |
+| 7                          | 7.2             | 19               | 8.8            | 16                | 28       |
+| Finale, without the Octave | 2 to 7          | 3                | 7.9            | 10 to 15          | 11       |
 
-The skilled player is the human-like bot, which rarely loses. An ordinary
-one (the Normal bot) needs 13.3 minutes for chapter 1's fights once its lost
-tries are counted as long as its wins, so about **20 minutes** with the
-comics. The bots don't know how to win the finale's fourth stage (the
-Octave), so its length is not measured.
+Skilled is the human-like bot, which rarely loses: the mean win, once.
+Ordinary is the Normal bot, its lost tries added as if each lasted as long as
+a win. A person learns from a lost try and a bot doesn't, so the ordinary
+numbers are on the long side. The bots can't win the finale's fourth stage
+(the Octave), and take 21 or 333 seconds over its fifth, so the finale is a
+guess.
 
-| In week one a player can          | (a) One chapter a week                                  | (b) All at once                                                                                               |
-| --------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| play for the first time           | chapter 1: about 15 to 25 minutes, one evening          | eight chapters: just over 2 hours for a skilled player, perhaps 3 for an ordinary one (scaled from chapter 1) |
-| do after that                     | the stars they missed, Encores, comics again; then wait | the same, over 61 stages                                                                                      |
-| earn from first clears and chests | 1,000 coins                                             | 7,830 coins, more than a Legendary skin's 6,000                                                               |
-| look forward to                   | a new chapter each week, seven more times               | nothing new from the story                                                                                    |
-| run into                          | one chapter's pictures, the lightest load on a phone    | every comic in a row, the heaviest                                                                            |
-| The store text that fits          | account 1's draft as it stands                          | needs new words                                                                                               |
+**Chapter 5 stands out.** Two stages on its main road, which must be won to
+reach its Keeper, stop the Normal bot nearly every time: `c5-t4` (first of
+four to two rounds) 4 wins in 48, `c5-t6` (Halcyra at Hard) 3 in 48. The
+human-like bot wins 79% and 77% there. The balance was set by that second bot
+([balance-runs/story-c5.md](balance-runs/story-c5.md)), so this may be as
+meant; whoever owns the chapter should decide before it opens.
+
+| In week one a player can          | (a) One chapter a week                                  | (b) All at once                                                                                                |
+| --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| play for the first time           | chapter 1: about 15 to 25 minutes, one evening          | eight chapters: about 2 hours for a skilled player, 4 to 5 for an ordinary one, nearly half of it in chapter 5 |
+| do after that                     | the stars they missed, Encores, comics again; then wait | the same, over 61 stages                                                                                       |
+| earn from first clears and chests | 1,000 coins                                             | 7,830 coins, more than a Legendary skin's 6,000                                                                |
+| look forward to                   | a new chapter each week, seven more times               | nothing new from the story                                                                                     |
+| run into                          | one chapter's pictures, the lightest load on a phone    | every comic in a row, the heaviest                                                                             |
+| The store text that fits          | account 1's draft as it stands                          | needs new words                                                                                                |
 
 **Recommended of the two: (a).** It brings players back for eight weeks, the
 coins come slowly, and a fault met in chapter 1 is mended before chapter 2.
