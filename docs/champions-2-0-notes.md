@@ -275,10 +275,9 @@ What the story needs of each body, and the panels to look at again:
 
 ## On the day 2.0 is adopted
 
-- `tests/unit/plaza-painted.test.ts` is red on this branch, and only that one: the Plaza's
-  pictures must be painted again
-  (`npx playwright test --config scripts/plaza-paint/playwright.config.ts`). That is
-  the Plaza's lane; leave it red until then.
+- The Plaza's pictures are modeled in Blender ([modeled-plaza.md](modeled-plaza.md)) and hold no
+  animal and no champion, so a new champion drawing needs none of them made again. Only the
+  map's picture is remade when they change ([plaza-paint.md](plaza-paint.md)).
 
 ## Cleanup once 2.0 is live
 
