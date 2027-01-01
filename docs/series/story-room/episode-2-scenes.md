@@ -982,3 +982,10 @@ Beside the approved take, 463 pictures each. Sound not listened to.
 **Scene 1, the right file (`8b205c63e`): yes for the picture, nothing open.** Sound not listened to. Only 6.27–14.10 differs from the approved take, and the clip with sound shows the new pictures. Beside the approved take: every picture 11.67–11.93 (Voltkit's small jump), 13.03–13.40 (Pyranda's turn) and 13.90–14.40 (the cut from 6 to 7); every third to sixth of the rest of shots 4, 5 and 6; the whole in samples. Pyranda's ears in shot 5 stand evenly on the head and now match shots 6 and 7; nothing jumps at the cut. The shadow lies under Voltkit's soles and reaches to the tail.
 
 With this, the council has said yes to the picture of scenes 1, 2, 3, 5 and 7 to 12 as they now stand; 4 and 6 are locked on the owner's yes.
+
+## The whole film, joined (Jan 1, PT; `4a9c88f23`): yes for the picture, nothing open
+
+- **The right takes:** the locked scenes 1, 2, 3, 5 and 7 to 12 are, to the byte, the takes the council said yes to; 4 and 6 are the ones locked on the owner's yes. Every one of the film's 5368 pictures was compared, made small, with the twelve scenes in order: same pictures, none lost, doubled or moved.
+- **The eleven borders:** six pictures on each side of each. Each is a clean cut. Every caption has nearly faded at the cut and none runs over it. Who sits where, the flour, the chestnuts, the box and its number, the spoon and the lamps go on rightly. The cut in the dark (150.57) goes from two small flames to Mossloth's eyes, and reads.
+- **The whole:** two pictures a second, as a viewer, not at real speed; the 42 captions read on the sheet.
+- **The sound, measured and not listened to (nobody here can):** 178.93 s, -15.7 LUFS, highest peak -1.8 dB. No click at any border. It lies exactly under the picture as in the scene clips (no shift); only scene 10 differs a little, where the new dread was put in. Nearly silent at 174.0–175.0, before PART 3, and in the last 0.4 s.
