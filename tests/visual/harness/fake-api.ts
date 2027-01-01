@@ -553,6 +553,14 @@ window.fetch = async (input, init) => {
       | undefined;
     if (founder && url.pathname === "/api/founder")
       return new Response(JSON.stringify(founder), { status: 200, headers });
+    // The Founder top-up's thank-you (window.__founderGift: its coins, until
+    // the app says it was seen).
+    if (url.pathname.startsWith("/api/founder/gift")) {
+      const w = window as { __founderGift?: number };
+      const coins = w.__founderGift ?? 0;
+      if (url.pathname.endsWith("/seen")) w.__founderGift = 0;
+      return new Response(JSON.stringify({ coins }), { status: 200, headers });
+    }
     const founderReply = (window as any).__founderReply as
       { status: number; body: unknown } | undefined;
     if (

@@ -65,9 +65,9 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons around the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
+<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons around the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, the Invite button beside Today, and the Emote, gifts, Album, Dash and Jump buttons.">
 <br><b>The Plaza</b><br>
-A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests.
+A hangout for up to 50 players: bounce pads, Orb Ball (four bots in soccer uniforms play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (four picture cards show you how before your first cast, and now and then there is a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests. Your party comes along from the Lobby and always lands in the same Plaza, and the notes you win in the story play on the fountain: just for your party, or for the whole Plaza.
 </td>
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 6,000 coins each, and a Buy button.">

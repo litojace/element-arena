@@ -7,8 +7,8 @@
  */
 import type { Snapshot } from "@arena/shared";
 import { groundName } from "../results/screen/stage-plan";
-import { groundPicture, groundSize } from "../results/stage/ground";
-import { lendGround, takeGroundBack } from "../results/stage/lent-ground";
+import { groundSize } from "../results/stage/ground";
+import { paintToLend, takeGroundBack } from "../results/stage/lent-ground";
 import {
   fillLayer,
   layerPieces,
@@ -121,22 +121,13 @@ export class BriefingScene {
 
   /** The room's own court, as the results stand on it. */
   private async layCourt(node: HTMLElement) {
-    const size = groundSize();
-    const { canvas, steps } = groundPicture(this.s, size);
-    const paint = async () => {
-      for (const step of steps) await step();
-    };
-    const painting = paint();
-    this.court = canvas;
-    lendGround(
-      { name: groundName(this.s), size },
-      canvas,
-      painting.then(
-        () => true,
-        () => false,
-      ),
+    const { canvas, painted } = paintToLend(
+      { name: groundName(this.s), size: groundSize() },
+      this.s,
     );
-    await painting;
+    this.court = canvas;
+    // (False: this page closed, and its court was taken back.)
+    if (!(await painted)) return;
     canvas.className = "bf-court";
     node.querySelector(".sc-shot")!.prepend(canvas);
   }

@@ -686,3 +686,27 @@ it("keeps room for others' skills over their basics, and for yours over both", (
   ctx.sources.forEach((s) => (s.onended as (() => void) | null)?.());
   expect(started(2, false)).toBe(0);
 });
+
+it("keeps the scene's song down until nobody holds it, back slowly after the notes", async () => {
+  allowed = true;
+  const audio = quiet();
+  await audio.unlock();
+  // The scene's bus: the one a hold turns down.
+  const bus = () =>
+    contexts[0].gains
+      .filter((g) => g.gain.setTargetAtTime.mock.calls.length)
+      .flatMap((g) => g.gain.setTargetAtTime.mock.calls);
+  const from = bus().length,
+    fades = () => bus().slice(from);
+  audio.holdMusic(true, "notes");
+  audio.holdMusic(true, "story");
+  audio.holdMusic(false, "story");
+  // The notes still hold it.
+  expect(fades().map(([to]) => to)).toEqual([0, 0, 0]);
+  audio.holdMusic(false, "notes");
+  const [to, , slow] = fades().at(-1)!;
+  expect(to).toBe(1);
+  audio.holdMusic(true);
+  audio.holdMusic(false);
+  expect(slow).toBeGreaterThan(3 * fades().at(-1)![2]);
+});
