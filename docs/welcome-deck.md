@@ -18,7 +18,8 @@ The owner's rules for it (29 Dec):
 | What                                        | Where                                    |
 | ------------------------------------------- | ---------------------------------------- |
 | Who does what, from far to near             | `apps/client/src/welcome-deck/crew.ts`   |
-| A champion in a pose, as one picture        | `apps/client/src/welcome-deck/figure.ts` |
+| A champion in a pose, as one drawing        | `apps/client/src/welcome-deck/figure.ts` |
+| The crew's pictures, painted from those     | `scripts/welcome-crew/`                  |
 | Its tool; sweat, hearts, a sleeper's bubble | `tools.ts`, `marks.ts` there             |
 | Where each part of the ship is              | `apps/client/src/welcome-deck/layout.ts` |
 | How the ship is modeled, lit and painted    | `scripts/welcome-blender/`               |
@@ -53,10 +54,25 @@ The owner's rules for it (29 Dec):
   header says what it needs) and commit `painted/`; a unit test fails when they
   are out of date. `PICTURES=wheel,nest` makes some alone, to look at.
 - **The champions** are the game's own drawing (`creatureSvgRenderer`), posed:
-  an arm turns about its shoulder and never stretches. A redrawn champion shows
-  here by itself. No words in a picture.
+  an arm turns about its shoulder and never stretches. They are painted once by
+  a script (below), so a redrawn champion needs it run again. No words in a
+  picture.
 - **The form:** `signIn: "never"` leaves out whoever it would cover, `"roomy"`
   only on phones.
+
+## The crew's pictures
+
+`npx tsx scripts/welcome-crew/paint.mts` paints each champion's posed drawing as
+one WebP in `painted/crew/`, 5 pixels to a deck unit: the sharpest phones show
+3.7, a 13-inch tablet held upright 4.6. Run it after changing a pose, a tool, a mark, or
+one of the ten champions or its Sky Pirates skin, look at the title, and commit
+what it writes. A unit test hashes each drawing and names whose picture is old.
+
+The page used to hold the drawings themselves, ten SVG images of 75 to 134 KB.
+With them in the scene the Android emulator (API 35, software graphics) went
+down in 6 of 15 launches; with painted pictures, in 1 of 36 (31 Dec 2026 and 1
+Jan 2027). So they make it rare, not impossible. It was not short of memory, and
+what fails inside it isn't known.
 
 ## Modeled in Blender
 

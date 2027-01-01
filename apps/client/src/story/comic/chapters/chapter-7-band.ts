@@ -202,14 +202,14 @@ export const CHAPTER_7_BAND: Comic = {
               spot: { x: 20, bottom: 6, height: 43 },
             },
             {
-              who: "voltkit",
+              who: "cindrake",
               pose: "idle",
               facing: "up",
               echo: "dense",
               spot: { x: 35, bottom: 6, height: 38 },
             },
             {
-              who: "auralynx",
+              who: "wombolder",
               pose: "idle",
               facing: "up",
               echo: "dense",

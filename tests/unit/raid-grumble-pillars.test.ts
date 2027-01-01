@@ -16,7 +16,10 @@ import {
   shadowOutline,
   stoneAt,
 } from "../../apps/client/src/raid-grumble-pillars";
-import { PILLAR_K } from "../../apps/client/src/raid-grumble-pillars-rig";
+import {
+  PILLAR_K,
+  shownHeight,
+} from "../../apps/client/src/raid-grumble-pillars-rig";
 
 const seeded =
   (s = 7) =>
@@ -165,5 +168,33 @@ describe("Grumblecrag's pillars", () => {
               b.y + b.h <= a.y,
           ).toBe(true);
     }
+  });
+
+  it("leaves out the stone and shade a modeled arena brings itself", () => {
+    const names = (modeled: boolean) =>
+      packPillars(PILLAR_K, modeled).spots.map(({ piece }) => piece.name);
+    const left = new Set(names(true));
+    expect(
+      names(false)
+        .filter((name) => !left.has(name))
+        .sort(),
+    ).toEqual([
+      ...[0, 1, 2, 3, 4].map((i) => `block${i}`),
+      ...[0, 1, 2, 3, 4].map((i) => `shadow${i}`),
+    ]);
+    expect(packPillars(PILLAR_K, true).height).toBeLessThan(
+      packPillars(PILLAR_K).height,
+    );
+  });
+
+  it("cuts a sinking pillar at the floor, whatever picture it wears", () => {
+    // Its own piece of the atlas, and a modeled one: finer, begun 6 px higher.
+    const own = { scaleY: 1 / PILLAR_K, displayOriginY: 0 },
+      modeled = { scaleY: 1 / 2, displayOriginY: 12 };
+    const cutAt = (img: typeof own) =>
+      (shownHeight(img, 80) - img.displayOriginY) * img.scaleY;
+    expect(cutAt(own)).toBeCloseTo(80);
+    expect(cutAt(modeled)).toBeCloseTo(80);
+    expect(shownHeight(own, -5)).toBe(1);
   });
 });

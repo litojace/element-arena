@@ -19,7 +19,7 @@ The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
-What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down.
+What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down. One page is more, on the owner's word: Terradon's stone breaking off it ("The stone that breaks", below).
 
 ## The mix
 
@@ -54,6 +54,16 @@ The owner, 31 Dec: "Có tiếng bong bóng nhưng rõ hơn xíu", then of a clip
 - **Why louder was not enough:** the recorded plop is over in 2 ms, too short to hear well at any level. The one they chose has a round bubble of our own under it, which lasts 36 ms (`scripts/sounds/bubble_pop.py`).
 - **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
 - **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
+
+## The stone that breaks
+
+The owner, 31 Dec, of `ch1.opening` wake, which had only its snore: "lúc rùa rả đá xuống hiện ra có âm thanh rã đất đá nữa, đó ý t là chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra".
+
+- **One short sound for each thing seen** (`stone-sounds.ts`): a pebble comes loose and lands, a burst of cracks runs, a piece lets go, a piece lands, and the dust after the last. A large piece is louder and lower than a small one.
+- **One table for the picture and the sound** (`cast/stone-coat/times.ts`): change how the stone breaks there and its sound follows. `tests/unit/story-stone-sounds.test.ts` reads the times off what is drawn and holds the two within two frames.
+- **It stops with the picture.** Each is under half a second, so a tap or a page turned drops the rest. Reduce motion and Low show no breaking, only stills, so nothing of it is heard there.
+- **Its level is its sum's:** the crumbling together stands on the effects' rung, 5 dB under the KRUMP of the next page; the cracks and the pebbles are 4 to 7 dB under that. Of its energy, 3% is over 3 kHz.
+- **The snore goes before it and comes back after,** with its "Zzz".
 
 ## The ground shaking
 
