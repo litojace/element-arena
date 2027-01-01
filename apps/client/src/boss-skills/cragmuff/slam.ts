@@ -8,7 +8,6 @@ import { clamp, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound, type Throw } from "../kit/thrown";
 import {
-  breakLight,
   breakLook,
   clearOfMarks,
   clearOfPillars,
@@ -124,9 +123,6 @@ export function drawSlam(stage: Stage, hit: Slam) {
   drawBroken(stage, kept.floor, reach, fade, age);
   drawShock(stage, x, y, radius, age);
   drawRim(stage, x, y, radius, age);
-  const light = breakLight(age, 0.45);
-  if (light > 0.02 && !low)
-    stage.glow(x, y, radius * 0.62, 0xffa040, 0.75 * light, true);
   for (const rock of kept.rock) {
     rock.sinks = Math.min(rock.sinks, clears);
     drawHeaved(stage, slabOf(rock), rock, age);
