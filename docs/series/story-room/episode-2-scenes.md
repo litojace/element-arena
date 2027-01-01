@@ -989,3 +989,12 @@ With this, the council has said yes to the picture of scenes 1, 2, 3, 5 and 7 to
 - **The eleven borders:** six pictures on each side of each. Each is a clean cut. Every caption has nearly faded at the cut and none runs over it. Who sits where, the flour, the chestnuts, the box and its number, the spoon and the lamps go on rightly. The cut in the dark (150.57) goes from two small flames to Mossloth's eyes, and reads.
 - **The whole:** two pictures a second, as a viewer, not at real speed; the 42 captions read on the sheet.
 - **The sound, measured and not listened to (nobody here can):** 178.93 s, -15.7 LUFS, highest peak -1.8 dB. No click at any border. It lies exactly under the picture as in the scene clips (no shift); only scene 10 differs a little, where the new dread was put in. Nearly silent at 174.0–175.0, before PART 3, and in the last 0.4 s.
+
+## The marks (question 11; January 1, 2027, PT)
+
+The owner saw that the box's track in the flour is gone from the wide shot after the blast on. We had missed it, so our yes is withdrawn for every shot with flour until the mended takes are here. Episode 2's list: `docs/series/episode-2-traces.md` on its branch (`d9b55737b`).
+
+- **The stills of the mend** (`9d4c24768`, 93.8, 98.3, 130.1, 136.4, 143.4, 171.1 and the two of 36 and 37): the track lies in one place, ends by the cake where the push began, keeps both rows of prints and both heel grooves; the ink lies over it; the cake, the box and Mossloth cover it rightly. Only stills: nothing seen moving yet.
+- **Missing in the list, and right in the film:** the spoon's hole in the beam, from 92.4. There at 93, 94, 103 to 105, 145 and 168.
+- **To look at in the takes:** the track is clean at 92 and dusted at 93.8. The flour that dusts it has to be seen coming down in 39. And 92.9 to 93.2, where the wave takes the prints and the pit.
+- **For later episodes:** who sits down hard in flour or snow and walks off leaves a dent; who walks leaves steps, or nobody does.
