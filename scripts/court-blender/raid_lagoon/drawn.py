@@ -13,7 +13,7 @@ SQUASH = 0.65
 WIDE, DEEP = 1600.0, 900 / SQUASH
 # The nautilus: where it begins and ends from its middle, and how fast it opens.
 # It stays clear of the islands and the rings round them (104 px from each middle).
-COIL = dict(first=13.0, last=300.0, opens=0.165)
+COIL = dict(first=13.0, last=280.0, opens=0.12)
 LINE = 92        # how far from the walls the wavy line runs
 BORDER = 6, 32   # the band of pebbles; the tide comes up to px 36
 PEBBLE = 17.0    # from one to the next
@@ -50,9 +50,10 @@ def nautilus(u, v):
     bowed = along + 0.55 * np.sin(np.pi * across)
     room = 0.36
     wall = np.abs(bowed - np.round(bowed / room) * room) * r
-    inside = smooth(3.0, 4.0, along) * smooth(whole - 2 * np.pi + 0.05, whole - 2 * np.pi - 0.05, along)
-    # Its mouth: one more such wall, where the line ends.
-    mouth = groove((bowed - whole + 2 * np.pi) * r, 3.0) * (along > whole - 2 * np.pi - 0.9) * (along < whole - 2 * np.pi + 0.3)
+    ends = whole - 2 * np.pi
+    inside = smooth(3.0, 4.0, along) * smooth(ends - 0.10, ends - 0.16, bowed)
+    # Its mouth, where the line ends: one clean edge that bulges outward.
+    mouth = groove((along - ends - 0.30 * np.sin(np.pi * np.clip(across, 0, 1))) * r * 0.9, 3.2) * (np.abs(along - ends) < 0.7)
     return np.maximum.reduce([line, 0.62 * groove(wall, 2.2) * inside, mouth])
 
 
