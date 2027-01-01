@@ -45,3 +45,31 @@ export function gaitAt(
     stride: spec.stride * seen,
   };
 }
+
+type Feet = readonly (readonly [f: number, l: number])[];
+/** One walk at every heading but the side: standing, and sitting. */
+export const gaitsAt = (spec: GaitSpec, feet: Feet, sat: Feet) => {
+  const of = (h: Heading) => ({
+    up: gaitAt(h, spec, feet),
+    sat: gaitAt(h, spec, sat),
+  });
+  return {
+    frontSide: of("frontSide"),
+    front: of("front"),
+    backSide: of("backSide"),
+    back: of("back"),
+  };
+};
+
+/** The one shadow under a four-legged animal, `long` and `deep` from the
+ *  side: rounder when it faces us or has its back to us. */
+export function shadowAt(h: Heading, long: number, deep: number): Pt {
+  const k = {
+    side: 1,
+    frontSide: 0.84,
+    backSide: 0.84,
+    front: 0.58,
+    back: 0.58,
+  }[h];
+  return [long * k, deep * (1.3 - k * 0.3)];
+}

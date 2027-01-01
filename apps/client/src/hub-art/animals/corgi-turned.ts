@@ -1,5 +1,6 @@
 import { CREAM, COAT, DEEP, LIGHT, LINE, WHITE } from "./corgi-coat";
 import { outline, PEN, type AnimalKit, type Brushes, type Knot } from "./kit";
+import { mirrored } from "./mirrored";
 
 /**
  * The corgi's parts as they look from the front, from behind and from the
@@ -9,17 +10,6 @@ import { outline, PEN, type AnimalKit, type Brushes, type Knot } from "./kit";
 export function makeCorgiTurned(K: AnimalKit, B: Brushes) {
   const { memo, lt, dk, rgba } = K;
   const { bake, dot, fillLine, soft, within, fur, eye, shut } = B;
-  const mirrored = (half: Knot[]): Knot[] => [
-    ...half,
-    ...half
-      .slice(1, -1)
-      .reverse()
-      .map(([x, y], i, all): Knot => {
-        // A stretch's fur belongs to the knot it starts at.
-        const from = half[half.length - 3 - i] ?? all[i];
-        return [-x, y, from[2], from[3]];
-      }),
-  ];
 
   /* ------------------------------------------------------------- bodies */
 
