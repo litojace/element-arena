@@ -25,7 +25,8 @@ def setts(x0, x1, y0, y1, seed=72):
     """A road of small stones, a little higher than the slabs."""
     s = Shape("setts", seed)
     paint = [hue(c, second="#8b8da4", rough=0.34, mottle=0.2, grain=16, bump=0.3, worn=0.35, vary=0) for c in SETTS]
-    courses(s, x0, x1, y0, y1, round((y1 - y0) / 0.24), 0.32, paint, gap=0.014, uneven=0.004, whole=True)
+    courses(s, x0, x1, y0, y1, round((y1 - y0) / 0.24), 0.32, paint, gap=0.007, uneven=0.003, whole=True, edge=0.005)
+    s.use(hue(JOINT[0], second=JOINT[1], rough=0.5, worn=0, vary=0)).box(((x0 + x1) / 2, (y0 + y1) / 2, -0.030), (x1 - x0, y1 - y0, 0.05), 0)
     kit.stand(s.mesh(), (0, 0, 0.012), index=PAVING)
 
 
