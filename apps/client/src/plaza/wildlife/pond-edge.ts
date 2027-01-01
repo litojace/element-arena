@@ -40,8 +40,6 @@ export function before(p: Pt, side: number, inset: number): Pt {
     along = Math.hypot(Math.sin(a) * POND.rx, Math.cos(a) * POND.ry);
   return rim(a + side / along, inset);
 }
-/** The near side of the pond: who stands there hides the water behind them. */
-export const nearSide = (p: Pt) => Math.sin(angleOf(p)) > 0.25;
 
 /** Kept in the water, `inset` px from its edge. */
 export function inWater(p: Pt, inset: number): Pt {

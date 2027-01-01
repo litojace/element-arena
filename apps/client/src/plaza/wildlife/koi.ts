@@ -11,12 +11,11 @@ import {
   awayFrom,
   before,
   inWater,
-  nearSide,
   offLine,
   scareOf,
   type Splash,
 } from "./pond-edge";
-import { nearestOf, visitOver, type Visit } from "./round-them";
+import { hides, nearestOf, visitOver, type Visit } from "./round-them";
 import { HOME, Stray } from "./stray";
 
 /** They come for somebody who has stood this long, for this long, then not
@@ -29,6 +28,9 @@ const LINE_CLEAR = 82,
   INSET = 30;
 /** From one's place to the next along the bank (px). */
 const BESIDE = 64;
+/** Half a koi's length, and the small ring it swims there (px). */
+const HALF = 14,
+  RING = { x: 8, y: 5 };
 /** Swimming over, and darting from a splash this near (px/s, px, s). */
 const SWIMS = 60,
   DARTS = 190,
@@ -71,13 +73,13 @@ export function makeKoi() {
   function places(who: Person): Pt[] {
     const spots: Pt[] = [];
     for (const side of [-1, 1, 0, -2, 2, -3, 3]) {
-      const spot = before(
-        who,
-        side * BESIDE,
-        // Straight before them further out, where they don't hide it.
-        side ? 40 : nearSide(who) ? 84 : 58,
-      );
-      if (offLine(spot, LINE_CLEAR) === spot) spots.push(spot);
+      // Further out where they would hide it nearer the bank.
+      const spot = [side ? 40 : 58, 92]
+        .map((inset) => before(who, side * BESIDE, inset))
+        .find(
+          (p) => offLine(p, LINE_CLEAR) === p && !hides(who, p, HALF + RING.x),
+        );
+      if (spot) spots.push(spot);
       if (spots.length === koi.length) break;
     }
     return spots;
@@ -121,8 +123,8 @@ export function makeKoi() {
       if (waits?.[i])
         // Slowly round a small ring there.
         spot = {
-          x: waits[i].x + Math.cos(f.a * 3) * 8,
-          y: waits[i].y + Math.sin(f.a * 3) * 5,
+          x: waits[i].x + Math.cos(f.a * 3) * RING.x,
+          y: waits[i].y + Math.sin(f.a * 3) * RING.y,
         };
       if (scare) {
         if (f.flight?.from !== scare)

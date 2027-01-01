@@ -13,6 +13,14 @@ const MIDDLE = 30;
 export const gap = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 /** Somebody's body on the screen: what flies must keep off it. */
 export const bodyOf = (p: Pt): Pt => ({ x: p.x, y: p.y - MIDDLE });
+/** Half as wide as they are drawn, and how high up with their name (px). */
+const DRAWN = { half: 32, high: 98 };
+/** They stand before something at `at`, `half` px either side of it: a player
+ *  would not see it there. */
+export const hides = (who: Pt, at: Pt, half: number) =>
+  at.y < who.y &&
+  at.y > who.y - DRAWN.high &&
+  Math.abs(at.x - who.x) < DRAWN.half + half;
 
 /** The nearest of them who passes, within `far` px. */
 export function nearestOf<T extends Pt>(

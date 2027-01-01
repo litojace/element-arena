@@ -16,22 +16,33 @@ import {
   scareOf,
   type Splash,
 } from "./pond-edge";
-import { gap, nearestOf, toward, visitOver, type Visit } from "./round-them";
+import {
+  gap,
+  hides,
+  nearestOf,
+  toward,
+  visitOver,
+  type Visit,
+} from "./round-them";
 import { HOME, Stray } from "./stray";
 
 /** How far east of the bobber the ducks' paths end (a duck's half width and
  *  the ripples). */
 const DUCK_CLEAR = 75;
-/** A duck's middle over its water line, and how clear of the line it keeps. */
-const MIDDLE = 14,
+/** Half a duck's length, its middle over its water line, and how clear of the
+ *  line it keeps. */
+const HALF = 26,
+  MIDDLE = 14,
   LINE_CLEAR = 66;
 /** They come over for somebody who has stood at the edge this long, for this
  *  long, then not again for a while (s). */
 const NOTICES_S = 1.2,
   STAYS_S = 24,
   RESTS_S = 15;
-/** Either side of them, and how far in from the bank (px). */
+/** Either side of them, at most this far along, and how far in from the bank
+ *  (px). */
 const BESIDE = 52,
+  FAR = 240,
   INSET = 36;
 /** Gliding over, and off from a splash this near (px/s, px, s). */
 const GLIDES = 34,
@@ -66,7 +77,7 @@ export function makeDucks() {
     /** Where it swims off to, and from what. */
     flight: null as { from: Splash; spot: Pt } | null,
   }));
-  let visit: Visit | null = null,
+  let visit: (Visit & { spots: readonly [Pt, Pt] }) | null = null,
     rest = 0;
 
   /** Its place on its own round. Round a point east of the middle, on an
@@ -99,17 +110,25 @@ export function makeDucks() {
       INSET - 8,
     );
   const apart = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, (a.y - b.y) * DEPTH);
-  /** Where each waits before them: the two sides, without crossing. */
-  function spots(who: Person): readonly Pt[] {
-    const [d, h] = ducks;
-    let a: Pt, b: Pt;
-    // Further along the bank where the line leaves no room for both.
-    for (let side = BESIDE; ; side += 12) {
-      a = allowed(before(who, -side, INSET));
-      b = allowed(before(who, side, INSET));
-      if (apart(a, b) > APART + 6 || side > 180) break;
-    }
-    return gap(d, a) + gap(h, b) <= gap(d, b) + gap(h, a) ? [a, b] : [b, a];
+  /** Where the two wait beside somebody, in sight of them, as near as leaves
+   *  room for both: one each side, or both on one where the line has the
+   *  other. Without crossing. */
+  function spots(who: Person): readonly [Pt, Pt] | null {
+    const open: Pt[] = [];
+    for (let side = BESIDE; side <= FAR; side += 12)
+      for (const way of [-1, 1]) {
+        const b = allowed(before(who, way * side, INSET));
+        if (hides(who, b, HALF)) continue;
+        const a = open.find((o) => apart(o, b) > APART + 6);
+        if (a) {
+          const [d, h] = ducks;
+          return gap(d, a) + gap(h, b) <= gap(d, b) + gap(h, a)
+            ? [a, b]
+            : [b, a];
+        }
+        open.push(b);
+      }
+    return null;
   }
 
   function step(
@@ -131,13 +150,15 @@ export function makeDucks() {
         Infinity,
         (p) => p.still > NOTICES_S && atEdge(p),
       );
-      if (who) visit = { who, left: STAYS_S };
+      // (They stand still, so it is worked out once.)
+      const at = who && spots(who);
+      if (at) visit = { who, left: STAYS_S, spots: at };
     }
     // The first duck leads; the other keeps half a turn behind it.
     const lead = ducks[0],
       slow = visit || ducks.some((d) => d.dab > 0);
     lead.a += lead.s * dt * (slow ? 0.2 : 1);
-    const there = visit && spots(visit.who);
+    const there = visit?.spots;
     ducks.forEach((d, i) => {
       d.a = lead.a + d.off;
       const round = onRound(d),

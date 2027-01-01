@@ -18,11 +18,11 @@ const FROM = { runs: 110, walks: 55, stands: 24, beasts: 70 };
  *  people, of the two beasts and of each other (px). */
 const ROUND = 34,
   LANDS = { people: 90, beasts: 120, birds: 26 };
-/** As far as one flies in its time (px). */
-const REACH = 540;
-/** One comes this near somebody who has stood this long (px, s), and not
- *  again for a while. */
-const COMES = { near: 44, far: 320, still: 6, rest: 14 };
+/** How fast one flies (px/s). */
+const FLIES = 260;
+/** One comes this near somebody who has stood this long (px, s), beside them
+ *  and a little before, where they don't hide it; not again for a while. */
+const COMES = { near: 48, before: 8, far: 320, still: 6, rest: 14 };
 const WALKS = 34;
 /**
  * The fountain's basin, rim to foot, with some room round it: animals
@@ -93,23 +93,32 @@ export function makeSquareBirds() {
   type Bird = (typeof birds)[number];
   let rest = 0;
 
-  /** Somewhere on the square with nobody about, never in the basin: the best
-   *  of a few. */
-  function landing(b: Bird, people: readonly Person[], beasts: readonly Pt[]) {
-    let best: Pt = { x: FOUNT.x, y: FOUNT.y + FOUNT.wall + FOUNT.ry + 40 },
+  /** Somewhere on the square with nobody about, never in the basin, that it
+   *  reaches in `seconds` (short of it, it could come down in the basin): the
+   *  best of a few. */
+  function landing(
+    b: Bird,
+    seconds: number,
+    people: readonly Person[],
+    beasts: readonly Pt[],
+  ) {
+    let best: Pt = {
+        x: b.tx ?? b.x,
+        y: b.ty ?? b.y,
+      },
       room = -Infinity;
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < 20; k++) {
       const a = Math.random() * Math.PI * 2,
         r = 0.3 + Math.random() * 0.6,
         at = {
           x: SQ.x + Math.cos(a) * SQ.rx * r,
           y: SQ.y + Math.sin(a) * SQ.ry * r,
         };
-      if (inFount(at.x, at.y, 10)) continue;
+      if (inFount(at.x, at.y, 10) || gap(at, b) > FLIES * seconds - 10)
+        continue;
       // How much room it has there, by what it is short of.
       const free = Math.min(
         0,
-        REACH - gap(at, b),
         ...people.map((p) => gap(at, p) - LANDS.people),
         ...beasts.map((p) => gap(at, p) - LANDS.beasts),
         ...birds.map((o) =>
@@ -142,15 +151,15 @@ export function makeSquareBirds() {
       b.fly < FLIGHT_S &&
       nearestOf({ x: b.tx!, y: b.ty! }, people, ROUND + 10)
     )
-      landing(b, people, beasts);
+      landing(b, b.fly, people, beasts);
     const dx = b.tx! - b.x,
       dy = b.ty! - b.y,
       d = Math.hypot(dx, dy) || 1;
     if (Math.abs(dx) > 1) b.face = dx > 0 ? 1 : -1;
     b.st = "crouch";
     if (b.fly > FLIGHT_S) return;
-    b.x += (dx / d) * Math.min(d, 260 * dt);
-    b.y += (dy / d) * Math.min(d, 260 * dt);
+    b.x += (dx / d) * Math.min(d, FLIES * dt);
+    b.y += (dy / d) * Math.min(d, FLIES * dt);
     b.z =
       b.fly > 0.6 ? Math.min(90, b.z + 200 * dt) : Math.max(0, b.z - 160 * dt);
     if (b.fly <= 0) {
@@ -183,13 +192,13 @@ export function makeSquareBirds() {
       rest <= 0 &&
       nearestOf(b, people, COMES.far, (p) => p.still > COMES.still);
     if (calm) {
-      const d = gap(b, calm);
+      const beside = {
+        x: calm.x + (b.x < calm.x ? -1 : 1) * COMES.near,
+        y: calm.y + COMES.before,
+      };
       // Once it is there it pecks about; then it walks on.
-      if (d > COMES.near + 12) {
-        to = {
-          x: calm.x + ((b.x - calm.x) / d) * COMES.near,
-          y: calm.y + ((b.y - calm.y) / d) * COMES.near,
-        };
+      if (gap(b, beside) > 12) {
+        to = beside;
         rest = COMES.rest;
       }
     }
@@ -250,7 +259,8 @@ export function makeSquareBirds() {
         b.y = FOUNT.y + FOUNT.wall + FOUNT.ry + 24;
       if (b.fly > 0) fly(b, dt, people, beasts);
       else if (people.some(scares(b)) || nearestOf(b, beasts, FROM.beasts)) {
-        landing(b, people, beasts);
+        b.tx = b.ty = null;
+        landing(b, FLIGHT_S, people, beasts);
         b.fly = CROUCH_S + FLIGHT_S;
       } else if (b.wait > 0) b.wait -= dt;
       else {

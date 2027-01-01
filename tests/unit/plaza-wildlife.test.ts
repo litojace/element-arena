@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Person } from "../../apps/client/src/plaza/animals/mind";
 import { LINE_ZONE } from "../../apps/client/src/plaza/wildlife/pond-edge";
-import { bodyOf } from "../../apps/client/src/plaza/wildlife/round-them";
+import { bodyOf, hides } from "../../apps/client/src/plaza/wildlife/round-them";
 import { makeWildlife } from "../../apps/client/src/plaza/wildlife/wildlife";
 import {
   inSquare,
@@ -139,6 +139,8 @@ describe("the ducks", () => {
     // (On the dock's side they come as far as the line lets them.)
     expect(near).toBeLessThan(Math.cos(a) < -0.5 ? before + 1 : 95);
     expect(life.ducks.every((d) => d.looks || d.dab > 0)).toBe(true);
+    for (const d of life.ducks)
+      expect(hides(who, d, 20), "behind them").toBe(false);
     expect(j.speed, "glide").toBeLessThan(60);
     // They walk on: both are back on their round, and no jump on the way.
     run(
@@ -190,13 +192,15 @@ describe("the koi", () => {
     run(life, 3, []);
     j.look();
     run(life, 9, [who]);
-    // (The next ones along the bank where the anglers' water is near.)
-    expect(Math.min(...life.koi.map((f) => gap(f, who)))).toBeLessThan(110);
+    // (As near as they can be seen, out of the anglers' water.)
+    expect(Math.min(...life.koi.map((f) => gap(f, who)))).toBeLessThan(135);
     const came = life.koi.filter((f) => gap(f, who) < 200);
     expect(came.length).toBeGreaterThan(1);
     for (const f of came) {
       expect(offLine(f), "in the anglers' water").toBeGreaterThan(70);
     }
+    // (Where there is no room for all three, one goes on with its round.)
+    expect(came.filter((f) => !hides(who, f, 4)).length).toBeGreaterThan(1);
     // They don't lie on each other.
     const [x, y, z] = life.koi;
     expect(Math.min(gap(x, y), gap(y, z), gap(x, z))).toBeGreaterThan(24);
@@ -266,6 +270,18 @@ describe("the birds on the square", () => {
     expect(took, "flies up from somebody who only stands").toBe(0);
     // And somebody came to look for crumbs.
     expect(near).toBeLessThan(60);
+  });
+
+  it("one that comes near stops beside them, in sight", () => {
+    const life = plaza(),
+      who = middle();
+    let stood = 0;
+    run(life, 150, [who], () => {
+      for (const b of onFeet(life))
+        if (b.st !== "walk" && gap(b, who) < 54 && !hides(who, b, 10))
+          stood += DT;
+    });
+    expect(stood).toBeGreaterThan(4);
   });
 
   it("fly up from a runner, and land clear of everybody", () => {
