@@ -1,0 +1,206 @@
+{
+  "story-fawn-starts": {
+    "phone": -11.1,
+    "full": -14.3,
+    "recipePhone": -45,
+    "recipeFull": -48.4
+  },
+  "story-fawn-starts-again": {
+    "phone": -11.7,
+    "full": -14.4,
+    "recipePhone": -45,
+    "recipeFull": -48.4
+  },
+  "story-fawn-misses": {
+    "phone": -12.2,
+    "full": -13.8,
+    "recipePhone": -45.6,
+    "recipeFull": -48.4
+  },
+  "story-fawn-closer": {
+    "phone": -12.6,
+    "full": -14,
+    "recipePhone": -46,
+    "recipeFull": -48.4
+  },
+  "story-fawn-got-it": {
+    "phone": -9.8,
+    "full": -10.6,
+    "recipePhone": -47.6,
+    "recipeFull": -48.4
+  },
+  "story-fawn-pleased": {
+    "phone": -11.7,
+    "full": -14.3,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-pleased-2": {
+    "phone": -10.9,
+    "full": -13.8,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-breaks-off": {
+    "phone": -11,
+    "full": -14,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-behind-the-nest": {
+    "phone": -10.9,
+    "full": -14.1,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-hides": {
+    "phone": -12.4,
+    "full": -14.2,
+    "recipePhone": -46.3,
+    "recipeFull": -48.4
+  },
+  "story-fawn-checks": {
+    "phone": -11.7,
+    "full": -14.6,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-checks-again": {
+    "phone": -12.2,
+    "full": -14.8,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-in-the-wall": {
+    "phone": -11,
+    "full": -12.3,
+    "recipePhone": -47,
+    "recipeFull": -48.4
+  },
+  "story-fawn-in-the-rail": {
+    "phone": -10.9,
+    "full": -14,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-cut-off": {
+    "phone": -11.9,
+    "full": -14.8,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-hears-them": {
+    "phone": -11,
+    "full": -13.5,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-stops-itself": {
+    "phone": -11.6,
+    "full": -14.4,
+    "recipePhone": -45.3,
+    "recipeFull": -48.6
+  },
+  "story-fawn-cant-help-it": {
+    "phone": -11.3,
+    "full": -14.2,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-slips-out": {
+    "phone": -11.9,
+    "full": -14.2,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-hic": {
+    "phone": -12.6,
+    "full": -14.1,
+    "recipePhone": -48.2,
+    "recipeFull": -50.4
+  },
+  "story-fawn-hic-2": {
+    "phone": -12.9,
+    "full": -14.4,
+    "recipePhone": -48.2,
+    "recipeFull": -50.4
+  },
+  "story-fawn-asks": {
+    "phone": -12.3,
+    "full": -13.9,
+    "recipePhone": -46,
+    "recipeFull": -48.4
+  },
+  "story-fawn-to-itself": {
+    "phone": -12,
+    "full": -13.5,
+    "recipePhone": -46,
+    "recipeFull": -48.4
+  },
+  "story-fawn-loves-it": {
+    "phone": -12.5,
+    "full": -14.2,
+    "recipePhone": -46,
+    "recipeFull": -48.4
+  },
+  "story-fawn-sits": {
+    "phone": -11.9,
+    "full": -13.9,
+    "recipePhone": -33.6,
+    "recipeFull": -36.6
+  },
+  "story-fawn-sits-2": {
+    "phone": -12.4,
+    "full": -14.2,
+    "recipePhone": -33.6,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tips-its-head": {
+    "phone": -11.3,
+    "full": -13.7,
+    "recipePhone": -45.1,
+    "recipeFull": -48.4
+  },
+  "story-fawn-tries-do": {
+    "phone": -11.9,
+    "full": -14.2,
+    "recipePhone": -33.4,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tries-re": {
+    "phone": -12.6,
+    "full": -14.3,
+    "recipePhone": -34,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tries-mi": {
+    "phone": -12.3,
+    "full": -13.7,
+    "recipePhone": -34.5,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tries-fa": {
+    "phone": -12.4,
+    "full": -13.7,
+    "recipePhone": -34.7,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tries-sol": {
+    "phone": -11.8,
+    "full": -13.2,
+    "recipePhone": -35.1,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tries-la": {
+    "phone": -10.1,
+    "full": -11.4,
+    "recipePhone": -35.3,
+    "recipeFull": -36.6
+  },
+  "story-fawn-tries-ti": {
+    "phone": -9.9,
+    "full": -10.9,
+    "recipePhone": -35.6,
+    "recipeFull": -36.6
+  }
+}

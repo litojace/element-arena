@@ -21,8 +21,8 @@ export const CHAPTER_5_IN_THE_DARK: ComicPage = {
           semitones: KEEPER_NOTES.sol,
           volume: 0.6,
         },
-        { at: 1600, cue: "mm", volume: HUM_IN_THE_DARK },
-        { at: 3200, cue: "mm", volume: HUM_IN_THE_DARK },
+        { at: 1600, cue: "fawnChecks", volume: HUM_IN_THE_DARK },
+        { at: 3200, cue: "fawnChecksAgain", volume: HUM_IN_THE_DARK },
       ],
       actors: [],
       sounds: [

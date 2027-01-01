@@ -24,25 +24,25 @@ import { KEEPER_NOTES } from "../comic/cues/notes";
 import type { FloorAudio } from "../floor/floor-drawing";
 import { MOVE_SOUNDS } from "./move-sounds";
 
-/** Each note: the Keeper's (semitones over DO), the loop it is held on, and how flat Fawnfare hums it (semitones). */
-const NOTES: readonly { above: number; held: ComicCue; flat: number }[] = [
-  { above: KEEPER_NOTES.do, held: "heldDo", flat: 0.8 },
-  { above: KEEPER_NOTES.re, held: "heldRe", flat: 0.66 },
-  { above: KEEPER_NOTES.mi, held: "heldMi", flat: 0.52 },
-  { above: KEEPER_NOTES.fa, held: "heldFa", flat: 0.4 },
-  { above: KEEPER_NOTES.sol, held: "heldSol", flat: 0.28 },
-  { above: KEEPER_NOTES.la, held: "heldLa", flat: 0.17 },
-  { above: KEEPER_NOTES.ti, held: "heldTi", flat: 0.08 },
+/** Each note: the Keeper's (semitones over DO), the loop it is held on, and Fawnfare trying it, flat (scripts/sounds/voices/fawnfare.py has by how much). */
+const NOTES: readonly { above: number; held: ComicCue; tries: ComicCue }[] = [
+  { above: KEEPER_NOTES.do, held: "heldDo", tries: "fawnTriesDo" },
+  { above: KEEPER_NOTES.re, held: "heldRe", tries: "fawnTriesRe" },
+  { above: KEEPER_NOTES.mi, held: "heldMi", tries: "fawnTriesMi" },
+  { above: KEEPER_NOTES.fa, held: "heldFa", tries: "fawnTriesFa" },
+  { above: KEEPER_NOTES.sol, held: "heldSol", tries: "fawnTriesSol" },
+  { above: KEEPER_NOTES.la, held: "heldLa", tries: "fawnTriesLa" },
+  { above: KEEPER_NOTES.ti, held: "heldTi", tries: "fawnTriesTi" },
 ];
 /** Every recording it can play. */
 export const OCTAVE_SOUNDS: readonly SoundId[] = [
   ...new Set(
     [
-      ...NOTES.map(({ held }) => held),
+      ...NOTES.flatMap(({ held, tries }) => [held, tries]),
       ...Object.values(MOVE_SOUNDS).flatMap((moves) =>
         moves.map(({ cue }) => cue),
       ),
-      ...(["fawnHum", "keeperNote", "sour"] satisfies ComicCue[]),
+      ...(["keeperNote", "sour"] satisfies ComicCue[]),
     ].map((cue) => COMIC_CUES[cue].recording),
   ),
 ];
@@ -79,11 +79,7 @@ export class OctaveSounds {
     if (step === "do") this.goAt = since - OCTAVE.see;
     if (step !== "hang") this.moves(octave, time);
     if (step === "see" && time - since >= HUM_AFTER)
-      this.once(`hum-${since}`, () =>
-        this.cue("fawnHum", {
-          semitones: NOTES[note].above - NOTES[note].flat,
-        }),
-      );
+      this.once(`hum-${since}`, () => this.cue(NOTES[note].tries));
     if (step === "ring")
       this.once(`ring-${since}`, () =>
         this.cue("keeperNote", { semitones: NOTES[note].above }),

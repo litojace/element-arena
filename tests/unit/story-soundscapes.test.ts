@@ -246,7 +246,7 @@ describe("the Hum stays clear", () => {
   it("every cue that carries the plot clears the place for it", () => {
     // (The later chapters' notes: held to it from the day they join.)
     const later = [
-      ...["answer", "answerFar", "twoThroats", "eighthNote", "fawnHum"],
+      ...["answer", "answerFar", "twoThroats", "eighthNote", "fawnSits"],
       ...["heldDo", "heldRe", "heldMi", "heldFa", "heldSol", "heldLa"],
       ...["heldTi", "sevenHeld"],
     ];

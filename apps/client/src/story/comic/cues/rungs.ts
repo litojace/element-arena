@@ -106,7 +106,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   flutter: 14.8,
   fountain: 8.6,
   fray: 8.1,
-  gasp: 16.2,
+  gasp: 16.1,
   gateBonk: 12.0,
   gateRises: 9.1,
   glassChime: 11.1,
@@ -131,7 +131,7 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   lever: 7.9,
   logs: 9.3,
   longBubble: 9.9,
-  muffled: 7.6,
+  muffled: 7.8,
   nut: 14.8,
   oars: 12.4,
   onTheWire: 5.4,
@@ -187,7 +187,8 @@ export const TRIM_DB: Readonly<Partial<Record<ComicCue, number>>> = {
   whistle: 9.3,
   whoosh: 6.6,
   wobble: 10.7,
-  yawn: 7.4,
+  yawn: 7.2,
+  yawnNear: 7.6,
 };
 
 /** What a comic multiplies a cue's volume by. */

@@ -2,9 +2,10 @@
  * The two sounds every chapter plays at a pitch of its own (a panel's cue
  * gives its `semitones`, and `cutAfter` where somebody stops):
  *
- * - `mm`: the small hum hidden in a panel's corner, from chapter 1 to the
+ * - `mm`: a Sproutling's small hum, in a panel's corner from chapter 1 to the
  *   finale (docs/story/02-chapters.md on claude/story-design). Faint: it is
- *   for a player who listens.
+ *   for a player who listens. Fawnfare hums the same note in a voice of its
+ *   own (fawnfare.ts).
  * - `keeperNote`: the clean note a Keeper gives back at a chapter's end. It
  *   is recorded at DO; KEEPER_NOTES has each chapter's semitones.
  */
@@ -29,9 +30,18 @@ export const KEEPER_NOTES = {
  */
 export const HUM_IN_THE_DARK = 2.5;
 
+/**
+ * Fawnfare's, over its hiding level, once it is found: what slips out of it,
+ * 6 dB up, and the HMMM! at its name, 12 dB up (the owner's "Nai con giọng 1"
+ * and the lead's levels, 1 Jan). Its letters are big: they have to be heard.
+ */
+export const OUT_IN_THE_OPEN = 2;
+export const HMMM = 4;
+
 export const NOTE_CUES = {
   mm: {
-    recording: "story-mm",
+    recording: "story-sprout-1",
+    takes: ["story-sprout-2", "story-sprout-3"],
     clear: 1200,
     recipe: {
       gain: fromDb(-21),

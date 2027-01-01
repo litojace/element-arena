@@ -39,9 +39,10 @@ const told = (
   since: number,
 ): OctaveSnapshot => ({ note, step, since, misses: 0 });
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
+const NAMES = ["do", "re", "mi", "fa", "sol", "la", "ti"];
 
 describe("the Octave's sounds", () => {
-  it("strikes each note once, true, and holds it; the hum before is flat, less each time", () => {
+  it("strikes each note once, true, and holds it, after Fawnfare has tried it", () => {
     const { audio, played, held, song } = listen();
     const sounds = new OctaveSounds(audio);
     expect(song()).toBe(false);
@@ -55,16 +56,15 @@ describe("the Octave's sounds", () => {
     });
     const struck = played.filter((p) => p.sound === "story-keeper-note");
     expect(struck.map((p) => p.semitones)).toEqual(SCALE);
-    const flat = played
-      .filter((p) => p.sound === "story-fawn-hum")
-      .map((p, i) => SCALE[i] - p.semitones);
-    expect(flat).toHaveLength(7);
-    flat.forEach((cents, i) => {
-      expect(cents).toBeGreaterThan(0);
-      if (i) expect(cents).toBeLessThan(flat[i - 1]);
-    });
+    // Fawnfare tries each in a take of its own, as it was sung: how flat is
+    // in the recording (story-voices.test.ts).
+    const tries = played.filter((p) => p.sound.startsWith("story-fawn-tries-"));
+    expect(tries.map((p) => p.sound)).toEqual(
+      NAMES.map((n) => `story-fawn-tries-${n}`),
+    );
+    expect(tries.every((p) => !p.semitones)).toBe(true);
     expect(held.map((h) => h.sound)).toEqual(
-      ["do", "re", "mi", "fa", "sol", "la", "ti"].map((n) => `story-held-${n}`),
+      NAMES.map((n) => `story-held-${n}`),
     );
   });
 

@@ -9,7 +9,6 @@ import glassRiseUrl from "../story-glass-rise.m4a";
 import glassTinkUrl from "../story-glass-tink.m4a";
 import polishUrl from "../story-polish.m4a";
 import scuffleUrl from "../story-scuffle.m4a";
-import shellHumUrl from "../story-shell-hum.m4a";
 import shellScrapeUrl from "../story-shell-scrape.m4a";
 import shimmerUrl from "../story-shimmer.m4a";
 import shuttersUrl from "../story-shutters.m4a";
@@ -20,7 +19,7 @@ import stepsAwayUrl from "../story-steps-away.m4a";
 
 export const STORY_PROMENADE_SOUNDS = {
   "story-breath-out": { url: breathOutUrl, gain: 0.049 },
-  "story-crowd-gasp": { url: crowdGaspUrl, gain: 0.095 },
+  "story-crowd-gasp": { url: crowdGaspUrl, gain: 0.0531 },
   "story-flap": { url: flapUrl, gain: 0.05 },
   "story-flutter": { url: flutterUrl, gain: 0.033 },
   "story-glass-chime": { url: glassChimeUrl, gain: 0.072 },
@@ -28,7 +27,6 @@ export const STORY_PROMENADE_SOUNDS = {
   "story-glass-tink": { url: glassTinkUrl, gain: 0.037 },
   "story-polish": { url: polishUrl, gain: 0.043 },
   "story-scuffle": { url: scuffleUrl, gain: 0.046 },
-  "story-shell-hum": { url: shellHumUrl, gain: 0.031 },
   "story-shell-scrape": { url: shellScrapeUrl, gain: 0.038 },
   "story-shimmer": { url: shimmerUrl, gain: 0.029 },
   "story-shutters": { url: shuttersUrl, gain: 0.116 },

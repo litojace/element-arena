@@ -212,15 +212,12 @@ export const NIGHT: ComicPage[] = [
           },
           {
             at: 1600,
-            cue: "mm",
-            semitones: -0.5,
-            cutAfter: 300,
+            cue: "fawnStarts",
             volume: HUM_IN_THE_DARK,
           },
           {
             at: 3400,
-            cue: "mm",
-            semitones: -0.15,
+            cue: "fawnStartsAgain",
             volume: HUM_IN_THE_DARK,
           },
         ],

@@ -468,10 +468,11 @@ it("a floor game's notes are asked for behind its loading screen, not in its fig
   const told = (story: object) => matchSounds({ story } as Snapshot);
   const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
   const octave = told({ octave: {} });
-  for (const note of seven) expect(octave).toContain(`story-held-${note}`);
-  expect(octave).toEqual(
-    expect.arrayContaining(["story-keeper-note", "story-fawn-hum"]),
-  );
+  for (const note of seven) {
+    expect(octave).toContain(`story-held-${note}`);
+    expect(octave).toContain(`story-fawn-tries-${note}`);
+  }
+  expect(octave).toContain("story-keeper-note");
   // Both rooms end on the eighth note, over the seven held.
   for (const sounds of [octave, told({ tussle: {} })])
     expect(sounds).toEqual(
