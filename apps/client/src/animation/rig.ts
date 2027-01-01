@@ -1890,7 +1890,9 @@ export class FighterRig {
       ?.setPosition(
         body.x,
         body.y -
-          backpieceUp(this.character, dir, skinOfSuffix(this.suffix)) * onSeat,
+          (onSeat &&
+            backpieceUp(this.character, dir, skinOfSuffix(this.suffix)) *
+              onSeat),
       )
       .setScale(body.scaleX, body.scaleY)
       .setRotation(dir === "down" ? body.rotation : 0);
