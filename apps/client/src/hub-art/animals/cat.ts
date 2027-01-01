@@ -425,8 +425,8 @@ export function makeCat(K: AnimalKit, B: Brushes) {
     g.setTransform(seen.at);
     g.globalCompositeOperation = "lighter";
     for (const x of seen.xs) {
-      soft(g, x, seen.y, 4.6, 4.2 * seen.open, "#8dff9e", 0.42 * night);
-      soft(g, x, seen.y, 2, 2.4 * seen.open, "#e8ffd0", 0.8 * night);
+      soft(g, x, seen.y, 4.4, 4 * seen.open, "#8dff9e", 0.24 * night);
+      soft(g, x, seen.y + 0.7, 1.9, 1.7 * seen.open, "#b8ffb0", 0.5 * night);
     }
     g.restore();
   }

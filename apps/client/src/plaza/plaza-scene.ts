@@ -5197,7 +5197,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         animals.corgi.y,
         14,
         50,
-        () => animals.drawDog(g, time),
+        () => animals.drawDog(g, time, low),
         { name: "pet" },
       ),
       ...(animals.catOnBench

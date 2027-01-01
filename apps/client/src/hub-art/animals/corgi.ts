@@ -1,3 +1,4 @@
+import { drawClods, drawDrops, drawHole } from "./corgi-flung";
 import {
   hold,
   doing,
@@ -65,6 +66,10 @@ const SAT: GaitSpec = {
 };
 
 export interface DogLook {
+  /** Just out of the pond: drops fly as it shakes. */
+  wet?: boolean;
+  /** Fewer bits in the air (Low graphics). */
+  few?: boolean;
   collar?: string;
   pant?: boolean;
   /** The dog itself: it keeps its own walk (gait.ts). */
@@ -617,11 +622,19 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       breath = Math.sin(t * (o.pant ? 9 : 2.6)) * (o.pant ? 0.25 : 0.18);
     const [long, deep] = shadowAt(heading, 26, 6.4);
     shadow(g, x, y, long * s, deep * s, 0.28);
+    const digs = hold(w, "digs", st === "dig" ? 1 : 0, dt, 9),
+      hole = hold(w, "hole", st === "dig" ? 1 : 0, dt, 1.5),
+      dries = hold(w, "dries", o.wet && st === "shake" ? 1 : 0, dt, 9);
     g.save();
     g.translate(x, y);
     g.scale(turned(w.turn) * s, s);
     g.lineCap = "round";
     g.lineJoin = "round";
+    if (heading === "side") {
+      drawHole(g, hole);
+      drawClods(g, t, o.calm ? 0 : digs, !!o.few);
+      drawDrops(g, t, o.calm ? 0 : dries, !!o.few);
+    }
     if (st === "roll") {
       // Over onto its back: the turn is over in a moment.
       g.scale(1, 0.72 + 0.28 * Math.min(1, since / 0.24));

@@ -23,7 +23,7 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
   },
   {
     name: "the apple tree",
-    x: 898,
+    x: 910,
     y: 1184,
     face: 1,
     acts: [
@@ -49,9 +49,9 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
     ],
   },
   {
-    name: "the grass by the square",
-    x: 1034,
-    y: 1040,
+    name: "the lawn by the orange tree",
+    x: 1640,
+    y: 1236,
     face: 1,
     acts: [HUNT],
   },
@@ -59,7 +59,7 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
     name: "the stage's corner",
     x: 1085,
     y: 560,
-    face: -1,
+    face: 1,
     acts: [
       [
         { do: "sit", for: 2 },

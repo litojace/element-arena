@@ -27,6 +27,8 @@ export interface Place extends Spot {
   acts: readonly (readonly Act[])[];
   /** The way it faces there. */
   face: 1 | -1;
+  /** It gets wet there. */
+  wet?: true;
   /** A seat to jump up on: how far above the place it is, and across. */
   seat?: { up: number };
 }

@@ -301,4 +301,32 @@ describe("minds", () => {
     }
     expect(turns).toBeLessThan(16);
   });
+
+  it("the corgi goes after the ball and gives it up; looks up at a goal", () => {
+    const dog = corgiMind(anywhere),
+      ball = { x: 1100, y: 1000 };
+    let far = 0;
+    for (let i = 0; i < 240; i++) {
+      if (i < 40) ball.x += 6;
+      dog.step(1 / 30, at({ left: 12 - i / 30 }), world({ ball }));
+      far = Math.max(far, dog.mood.x - 1000);
+    }
+    expect(far).toBeGreaterThan(100);
+    expect(dog.mood.x).toBeCloseTo(1000, 1);
+    const other = corgiMind(anywhere);
+    for (let i = 0; i < 20; i++)
+      other.step(1 / 30, at({}), world({ stir: true }));
+    expect(other.mood.st).toBe("alert");
+  });
+  it("on its back it stays the way it lies, whoever walks round it", () => {
+    const dog = corgiMind(anywhere),
+      who = somebody({ emoteT: 3 }),
+      sides = new Set<number>();
+    for (let i = 0; i < 90; i++) {
+      who.x = 1000 + Math.cos(i / 10) * 60;
+      const m = dog.step(1 / 30, at({}), world({ people: [who] }));
+      if (m.st === "roll") sides.add(m.face);
+    }
+    expect(sides.size).toBe(1);
+  });
 });

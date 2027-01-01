@@ -62,7 +62,8 @@ export function makePlazaAnimals(o: {
   const watch = peopleWatcher();
   const mind = { corgi: corgiMind(clear), cat: catMind(clear) };
   const who = { corgi: {}, cat: {}, loaf: {}, prey: {} };
-  let catPlan: Plan | null = null,
+  let dogPlan: Plan | null = null,
+    catPlan: Plan | null = null,
     /** Somebody by the bench keeps it awake (1), then it dozes off. */
     awake = 0,
     calm = false;
@@ -114,7 +115,8 @@ export function makePlazaAnimals(o: {
       d = mind.corgi.mood;
     catPlan = day.cat(now);
     const down = !catPlan.seated;
-    mind.corgi.step(dt, sent ? sentPlan(dt) : day.corgi(now), {
+    dogPlan = sent ? sentPlan(dt) : day.corgi(now);
+    mind.corgi.step(dt, dogPlan, {
       ...world,
       stir,
       other: down ? c : null,
@@ -130,7 +132,7 @@ export function makePlazaAnimals(o: {
     awake = near ? 1 : Math.max(0, awake - dt * 0.5);
   }
 
-  function drawDog(g: Ctx, t: number) {
+  function drawDog(g: Ctx, t: number, few: boolean) {
     const m = mind.corgi.mood;
     art.dog(g, m.st, t, m.x, m.y, DOG, m.face, {
       collar: "#4fb3ff",
@@ -139,6 +141,8 @@ export function makePlazaAnimals(o: {
       heading: m.heading,
       tip: m.tip,
       calm,
+      few,
+      wet: dogPlan?.place.wet,
     });
   }
   /** The cat on the ground, or in the air on its way up or down. */

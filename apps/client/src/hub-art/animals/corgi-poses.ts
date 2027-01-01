@@ -60,14 +60,14 @@ export const CORGI_POSES = {
   dig: (since, calm) => {
     const a = calm ? 0 : wave(since, 2.6),
       scoop = (v: number): [number, number] => [
-        6.4 + v * 2.6,
-        -Math.max(0, v) * 3.4,
+        8 + v * 4.4,
+        -Math.max(0, v) * 4.6,
       ];
     return stance(HIGH, {
       hip: [0, -0.6 + a * 0.3],
       shoulder: [0.6, 4.4 - a * 0.4],
-      head: [5.4, 11.6 + a * 0.5],
-      nod: 0.44,
+      head: [3.4, 7.4 + a * 0.7],
+      nod: 0.34,
       raised: [[0, 0], scoop(-a), [0, 0], scoop(a)],
     });
   },

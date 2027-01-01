@@ -56,6 +56,8 @@ const BACK = 105;
 /** It looks again where somebody is this often (s), not at every step they
  *  take; on the run after them, sooner. */
 const LOOKS_S = { still: 1.1, running: 0.4 };
+/** It hasn't looked yet. */
+const FRESH = -1;
 /** It stops this short of what it runs after (px). */
 const SHORT = 44;
 /** Moving faster than this it walks. */
@@ -94,7 +96,7 @@ export class Mind {
   private whim: Whim | null = null;
   private whimS = 0;
   /** Since it last looked where to face (s). */
-  private looked = 9;
+  private looked = FRESH;
   private cool = new Map<string, number>();
   /** How far a whim has taken it from its place. */
   private off: Spot = { x: 0, y: 0 };
@@ -146,7 +148,7 @@ export class Mind {
       if (w) {
         this.whim = w;
         this.whimS = 0;
-        this.looked = 9;
+        this.looked = FRESH;
       }
     }
     this.stray(dt, plan);
@@ -163,13 +165,14 @@ export class Mind {
         w?.st ?? (world.night > 0.5 && plan.atNight ? plan.atNight : plan.do),
       low = does === "stalk" || does === "pounce";
     let st = does;
-    this.looked += dt;
+    if (this.looked !== FRESH) this.looked += dt;
     if (speed > WALKS && speed < 600 && !low) {
       st = "walk";
       // Along its own way it turns at every corner.
       if (!w?.after || this.looks(LOOKS_S.running)) this.turner.toward(vx, vy);
     } else if (w?.at) {
-      if (this.looks(LOOKS_S.still)) {
+      // Side on, it keeps the side it began with.
+      if (this.looks(ALL_ROUND.has(st) ? LOOKS_S.still : Infinity)) {
         const to = w.at(),
           k = w.away ? -1 : 1;
         if (ALL_ROUND.has(st))
@@ -195,7 +198,7 @@ export class Mind {
 
   /** Time to look again where to face. */
   private looks(every: number): boolean {
-    if (this.looked < every) return false;
+    if (this.looked !== FRESH && this.looked < every) return false;
     this.looked = 0;
     return true;
   }

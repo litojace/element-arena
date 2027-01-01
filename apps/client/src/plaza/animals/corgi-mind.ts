@@ -64,6 +64,7 @@ export const CORGI_PLACES: readonly Place[] = [
   },
   {
     name: "the pond's edge",
+    wet: true,
     x: 1956,
     y: 1462,
     face: 1,
@@ -137,14 +138,14 @@ export function corgiMind(clear: (from: Spot, to: Spot) => boolean) {
       ballWas &&
       Math.hypot(world.ball.x - ballWas.x, world.ball.y - ballWas.y) > 1.2;
     ballWas = { x: world.ball.x, y: world.ball.y };
+    // Asleep, nothing wakes it.
+    if (world.night > 0.5 && plan.atNight === "sleep") return null;
     const show = nearest(world.people, me, 150, (p) => p.emoteT > 1.5);
     if (show && ready("show"))
       // Somebody dances or waves beside it: on its back, or come and play.
       return (barksNext = !barksNext)
-        ? { kind: "show", st: "roll", for: 3.4, at: () => show, rest: 14 }
-        : { kind: "show", st: "bow", for: 2.8, at: () => show, rest: 14 };
-    // Asleep, only that wakes it.
-    if (world.night > 0.5 && plan.atNight === "sleep") return null;
+        ? { kind: "show", st: "roll", for: 3.4, at: () => show, rest: 30 }
+        : { kind: "show", st: "bow", for: 2.8, at: () => show, rest: 30 };
     // Digging, or getting its nap, it has no time for anybody.
     if (["dig", "yawn", "lie"].includes(plan.do)) return null;
     if (world.stir && ready("stir"))

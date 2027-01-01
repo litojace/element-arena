@@ -180,8 +180,11 @@ export function walkOn(
   return dt;
 }
 
+/** How much of a foot's distance from its place is kept in a turn. */
+const KEEPS = 0.4;
 /** Another drawing of the same animal from here on (`as`: the way it
- *  faces): each foot is as far from its place as it was, in the new one. */
+ *  faces): a foot behind or ahead of its place is so in the new one too, but
+ *  less, for the way it was going is not the way this one goes. */
 export function faceAs(w: Walker, as: string, face: number, spec: GaitSpec) {
   const was = w.seen;
   w.seen = { as, face, home: spec.home };
@@ -192,8 +195,8 @@ export function faceAs(w: Walker, as: string, face: number, spec: GaitSpec) {
     const [ox, oy] = was.home[i],
       [nx, ny] = spec.home[i];
     for (const p of f.step ? [f, f.step] : [f]) {
-      p.x = nx + (p.x - ox) * flip;
-      p.y = ny + (p.y - oy);
+      p.x = nx + (p.x - ox) * flip * KEEPS;
+      p.y = ny + (p.y - oy) * KEEPS;
     }
   });
 }

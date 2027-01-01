@@ -63,8 +63,6 @@ interface Scene {
   emote?: number;
   /** Somebody walking by, off the place. */
   walks?: [number, number][];
-  /** The ball kicked past, this far in (s). */
-  kick?: number;
 }
 const SCENES: Scene[] = [
   {
@@ -148,7 +146,7 @@ const SCENES: Scene[] = [
   {
     name: "3-hunt",
     pet: "cat",
-    at: "the grass by the square",
+    at: "the lawn by the orange tree",
     doing: "stalk",
     before: 2,
     seconds: 11,
@@ -180,6 +178,25 @@ const SCENES: Scene[] = [
     before: 1.5,
     seconds: 9,
     you: [-150, 70],
+    night: true,
+  },
+  {
+    name: "7-crowd",
+    pet: "cat",
+    at: "the stage's corner",
+    doing: "wash",
+    before: 2,
+    seconds: 7,
+    you: [26, 34],
+  },
+  {
+    name: "8-eyes",
+    pet: "cat",
+    at: "the pond",
+    doing: "lookDown",
+    before: 3,
+    seconds: 7,
+    you: [-170, 40],
     night: true,
   },
 ];
@@ -245,7 +262,7 @@ for (const s of SCENES)
       if (s.emote && i === Math.round(s.emote * FPS))
         await page.evaluate(() => {
           const p = (window as any).__plaza;
-          p.showEmote(p.P, "💃");
+          p.showEmote(p.P, "👋");
         });
       await tick(page, 1 / FPS);
       where.push(
