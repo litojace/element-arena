@@ -81,6 +81,15 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
    lines. Looked at by the owner's measure below and left as approved: 10, 12,
    18, 29b.
 
+5. The box's track on the table (the owner, 1 January, 1:55 AM PT: it was gone
+   from the oven's blast on; its look approved 2:40 AM PT): 36, 37, 39 to 41,
+   42b, 43, 44, 47, 49 to 51, 53, 55, 58 to 61, 63 and 64 filmed anew, all else
+   the same to the picture (`episode-2-traces.md`). Shown whole as the vault's
+   `again/ep2-film.mp4`; 6 to 12 are locked anew on the owner's yes to it. About
+   2.5 hours, two rounds of the look (A, B). In 42b, 43 and 49 the approved
+   pictures stay, with only the track's place from the new take: they had been
+   filmed by older code than their scenes' locks name.
+
 Scene 1's 4, 5 and 6 take today's ears for Pyranda (each folds about its own
 root, `engine/side-ears.ts`), as scenes 3 to 6 and 11 have them: in 5 the near
 ear stands a little lower than in the approved take, in 6 the corner at the
