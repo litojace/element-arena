@@ -62,7 +62,10 @@ async function dressAnew(page: Page, painted: string) {
 const reply = (page: Page) =>
   page.evaluate(() => {
     const replies = [...document.querySelectorAll<HTMLElement>(".sc-reply")];
-    const shown = replies.filter((b) => b.offsetParent !== null);
+    // Laid out isn't shown: they fade in once their page has played.
+    const shown = replies.filter((b) =>
+      b.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+    );
     if (shown.length && !shown.some((b) => b.dataset.picked)) {
       shown[0].dataset.picked = "yes";
       shown[0].click();
