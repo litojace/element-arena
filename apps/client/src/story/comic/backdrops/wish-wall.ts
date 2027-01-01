@@ -5,7 +5,6 @@
  * into the festival's kiosk (scenery/paint/festival-kiosk.ts).
  */
 import type { Backdrop, Floor } from "./backdrop";
-import { HIGH_LEFT } from "./ground-lights";
 
 /** The bench, up to the foot of the Wall. */
 const FLOOR: Floor = {
@@ -40,7 +39,6 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
     light: "dim",
   },
   "wish-wall-dawn": {
@@ -50,7 +48,6 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
   },
   "wish-wall-cleared": {
     layers: {
@@ -62,7 +59,6 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR_WITH_KIOSK,
-    shadows: HIGH_LEFT,
   },
   "wish-wall-daybreak": {
     layers: {
@@ -77,6 +73,5 @@ export const WISH_WALL_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR,
-    shadows: HIGH_LEFT,
   },
 } satisfies Record<string, Backdrop>;
