@@ -46,6 +46,7 @@ const hashWith = ({ layout }: Model, files: string[]) =>
 export const modelFiles = (model: Model) =>
   reached([
     ...["render.py", "paint_court.py", "cut.py"].map(pathOf),
+    ...(model.layout.sides ? [pathOf("sides.py")] : []),
     ...own(model, []),
   ]);
 export const modelHash = (model: Model) => hashWith(model, modelFiles(model));
