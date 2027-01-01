@@ -1,8 +1,8 @@
 /**
  * What an actor's gestures (ComicActor.acts) make its body do at a moment of
  * its panel: pure, from the data, for the playing panel and its still alike.
- * The face goes first, then the head, the body, the upper arm and last the
- * forearm; one gesture passes into the next without going back between.
+ * The face goes first, then the head, the body, the upper arm, the forearm
+ * and last the tail, which swings on a moment; one gesture passes into the next without going back between.
  */
 import type { CharacterId } from "@arena/shared";
 import type { ActedArm, Acting, BodyActing } from "../../../animation/acting";
@@ -18,7 +18,7 @@ import {
   type GestureName,
 } from "./gestures";
 import { mannerOf, type Manner } from "./manners";
-import { isCalm, restAt, SHIFTS } from "./rest";
+import { isCalm, restAt, SHIFTS, swingOn } from "./rest";
 
 /** One gesture of an actor. */
 export interface Act {
@@ -38,7 +38,7 @@ const OUT_MS = 620;
 /** How long a face takes to come, behind its blink. */
 export const FACE_MS = CLOSE_MS + OPEN_MS;
 /** What sets off when, ms after the face is there. */
-const AFTER = { head: 10, body: 60, upper: 100, fore: 170 } as const;
+const AFTER = { head: 10, body: 60, upper: 100, fore: 170, tail: 210 } as const;
 type Limb = keyof typeof AFTER;
 /** The start of one with no `at`: it has been so all along. */
 const ALWAYS = -1e6;
@@ -54,11 +54,17 @@ const setsOff = (limb: Limb, { slow }: Manner) => FACE_MS + AFTER[limb] * slow;
 const wayIn = (gesture: Gesture, { slow }: Manner) =>
   (gesture.ms ?? INTO_MS) * slow;
 
-/** How long all of an act has been there at `ms` (under 0: on its way). */
-const sinceThere = (act: Act, manner: Manner, ms: number) =>
+/** How long an act's `limb` has been there at `ms` (under 0: on its way): the
+ *  forearms, as all of the body but its tail. */
+const sinceThere = (
+  act: Act,
+  manner: Manner,
+  ms: number,
+  limb: Limb = "fore",
+) =>
   ms -
   startOf(act) -
-  setsOff("fore", manner) -
+  setsOff(limb, manner) -
   wayIn(gestureOf(act.does), manner);
 
 /** What is left of an act that goes back by its `until`, 0 to 1. */
@@ -146,6 +152,8 @@ const onItsSeat = (b: BodyActing): BodyActing => ({
   ...b,
   lean: 0,
   sink: 0,
+  // (It lies on the floor already.)
+  tail: Math.max(0, b.tail),
   nod: b.nod + LEANS_BY_HEAD * b.lean,
   tuck: b.tuck + Math.max(0, b.sink) / 2,
 });
@@ -213,27 +221,33 @@ export function actingAt(
   if (!acts?.length) return undefined;
   const manner = mannerOf(id),
     at = (limb: Limb) => shares(acts, manner, limb, ms, still),
-    [head, body, upper, fore] = [
+    [head, body, upper, fore, tail] = [
       at("head"),
       at("body"),
       at("upper"),
       at("fore"),
+      at("tail"),
     ];
   if (![head, body, upper].some((s) => s.some((k) => k > 0))) return undefined;
   const rests = acts.map((act) =>
     restAt(sinceThere(act, manner, ms), manner.slow, still),
   );
+  const swings = acts.map((act) =>
+    still || act.at === undefined
+      ? 0
+      : swingOn(sinceThere(act, manner, ms, "tail"), manner.slow),
+  );
   const lefts = acts.map(({ paw }) => paw === "left" || !!leadsLeft);
   const total = {} as Required<BodyAngles>;
   for (const key of BODY_KEYS) {
-    const weights = HEAD.has(key) ? head : body;
+    const weights = HEAD.has(key) ? head : key === "tail" ? tail : body;
     total[key] = acts.reduce((all, act, i) => {
       const { body: angles, pulse } = gestureOf(act.does) as Gesture,
         mirrored = lefts[i] && (key === "cock" || key === "aside") ? -1 : 1,
         beats = still ? 0 : pulseAt(act, ms, manner),
         { body: eased, shift } = rests[i],
         angle =
-          (angles[key] ?? 0) * eased +
+          (angles[key] ?? 0) * (eased + (key === "tail" ? swings[i] : 0)) +
           (pulse?.adds[key] ?? 0) * beats +
           (SHIFTS[key] ?? 0) * shift;
       return all + weights[i] * angle * mirrored * manner.big;

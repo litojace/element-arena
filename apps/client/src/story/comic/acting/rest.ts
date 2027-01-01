@@ -23,7 +23,7 @@ export const SHIFTS: BodyAngles = {
   cock: -4,
   nod: 1.6,
   ears: -0.35,
-  tail: 7,
+  tail: 4,
 };
 
 export interface Rest {
@@ -45,6 +45,18 @@ function shiftAt(t: number) {
     along = ((beat - nth) * SHIFT.every) / SHIFT.ms;
   if (beat < 0 || nth >= SHIFT.times || along >= 1) return 0;
   return Math.sin(along * Math.PI) ** 2 * (nth % 2 ? -1 : 1);
+}
+
+/** How long a tail swings on once it is where its gesture takes it, ms, and
+ *  how far, of the way it went. */
+const SWINGS = { ms: 560, by: 0.28 } as const;
+
+/** What a tail's swing adds `since` it was there, of the way it went: past
+ *  it, back a little short of it, and at rest. */
+export function swingOn(since: number, slow: number) {
+  const u = since / slow / SWINGS.ms;
+  if (u <= 0 || u >= 1) return 0;
+  return SWINGS.by * Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u);
 }
 
 /** Whether it has eased and no shift is under way: as its still has it. */

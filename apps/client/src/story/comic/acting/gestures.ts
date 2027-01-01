@@ -34,7 +34,8 @@ export interface BodyAngles {
   tuck?: number;
   /** The ears droop, 1 all the way; under 0 they prick up. */
   ears?: number;
-  /** The tail lifts. */
+  /** The tail lifts: a little, or its tip (Pyranda's flame, Voltkit's orb)
+   *  goes behind the head. */
   tail?: number;
 }
 
@@ -81,7 +82,7 @@ export const GESTURES = {
     body: { ahead: 3, aside: 1, cock: 6, nod: -2, ears: -0.4 },
   },
   think: {
-    body: { ahead: -4, cock: 11, nod: -6, shoulders: 0.6, ears: 0.2, tail: 8 },
+    body: { ahead: -4, cock: 11, nod: -6, shoulders: 0.6, ears: 0.2, tail: 4 },
     front: { lead: BELLY },
     side: { near: arm(4, 71) },
   },
@@ -115,7 +116,7 @@ export const GESTURES = {
       sink: -0.7,
       shoulders: 1.8,
       ears: -1,
-      tail: 20,
+      tail: 7,
     },
     front: { lead: palm(84, 106), other: palm(84, 106) },
     side: { near: arm(46, 80), far: arm(58, 90) },
@@ -124,7 +125,7 @@ export const GESTURES = {
   },
   cheer: {
     face: "happy",
-    body: { ahead: -3, nod: -7, sink: -0.7, ears: -0.8, tail: 18 },
+    body: { ahead: -3, nod: -7, sink: -0.7, ears: -0.8, tail: 6 },
     front: { lead: palm(70, 124), other: palm(70, 124) },
     side: { near: arm(52, 88), far: arm(60, 96) },
     ms: 320,
@@ -132,7 +133,7 @@ export const GESTURES = {
   },
   /** Something for you, or: after you. */
   offer: {
-    body: { ahead: 8, aside: 5, cock: 8, ears: -0.4, tail: 8 },
+    body: { ahead: 8, aside: 5, cock: 8, ears: -0.4, tail: 4 },
     front: { lead: palm(72, 96) },
     side: { reach: arm(56, 88) },
     eases: 0.8,
@@ -140,7 +141,7 @@ export const GESTURES = {
   /** Hi: a raised paw goes from side to side. */
   wave: {
     face: "happy",
-    body: { aside: 3, cock: 9, nod: -3, ears: -0.5, tail: 10 },
+    body: { aside: 3, cock: 9, nod: -3, ears: -0.5, tail: 4 },
     front: { lead: palm(70, 104) },
     side: { reach: arm(58, 96) },
     pulse: { adds: {}, waves: 36, every: 400, times: 2 },
@@ -149,7 +150,7 @@ export const GESTURES = {
   },
   /** That one, over there. */
   point: {
-    body: { ahead: 8, aside: 6, cock: 4, nod: -3, ears: -0.5, tail: 8 },
+    body: { ahead: 8, aside: 6, cock: 4, nod: -3, ears: -0.5, tail: 4 },
     front: { lead: arm(78, 90) },
     side: { reach: arm(66, 90) },
     ms: 380,
@@ -157,7 +158,7 @@ export const GESTURES = {
   },
   /** A paw that talks along. */
   explain: {
-    body: { ahead: 5, aside: 4, cock: 7, ears: -0.2, tail: 5 },
+    body: { ahead: 5, aside: 4, cock: 7, ears: -0.2, tail: 3 },
     front: { lead: palm(68, 88) },
     side: { reach: arm(50, 78) },
     eases: 0.75,
@@ -179,7 +180,7 @@ export const GESTURES = {
       cock: 3,
       sink: -0.7,
       ears: -0.4,
-      tail: 12,
+      tail: 5,
     },
     front: { lead: arm(80, -35), other: arm(80, -35) },
     side: { near: arm(-34, 14) },
@@ -193,7 +194,7 @@ export const GESTURES = {
       sink: -1,
       shoulders: 0.6,
       ears: -0.6,
-      tail: 18,
+      tail: 6,
     },
   },
   laugh: {

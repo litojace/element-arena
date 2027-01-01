@@ -1869,7 +1869,12 @@ export class FighterRig {
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
     if (pose.acting)
-      for (const [part, turned] of actBody(pose.acting, dir, this.images))
+      for (const [part, turned] of actBody(
+        pose.acting,
+        this.character,
+        dir,
+        this.images,
+      ))
         this.meets(part, turned);
     // Its feet stay on the ground, however the body over them leans or rises.
     if (stride && !floats)

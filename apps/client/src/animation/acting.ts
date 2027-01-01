@@ -5,7 +5,9 @@
  */
 import type Phaser from "phaser";
 import type { ArmBend } from "./arm-bend";
+import type { CharacterId } from "@arena/shared";
 import type { Facing } from "./controller";
+import { backTurn, tailTurn } from "./tail-act";
 
 /** A bent arm; `palm`: its open palm to the reader, where it has one drawn. */
 export type ActedArm = ArmBend & { palm?: boolean };
@@ -74,6 +76,8 @@ const HIPS = 15;
 /** How much smaller drooping ears look, and how much further back they lie. */
 const DROOP = { less: 0.14, back: 0.16 } as const;
 const LEGS: ReadonlySet<string> = new Set(["legL", "legR"]);
+/** What reaches the ground behind it (tail-act.ts). */
+const LOW: ReadonlySet<string> = new Set(["tail", "backpiece"]);
 
 /** From the side, ahead is the reader's left or right; from the front an angle
  *  over 0 is clockwise. */
@@ -126,6 +130,7 @@ interface Place {
  *  turned, radians. */
 export function actBody<P extends string>(
   acting: Acting,
+  who: CharacterId,
   dir: Facing,
   parts: ReadonlyMap<P, Picture>,
 ): Map<P, number> {
@@ -134,10 +139,16 @@ export function actBody<P extends string>(
     if (LEGS.has(part)) continue;
     if (part === "armL" || part === "armR") picture.y -= acting.shoulders;
     const { x, y, turned } = leant(acting, dir, picture),
-      lifts = part === "tail" ? -sideOf(dir) * acting.tail : 0;
-    picture.setPosition(x, y);
-    picture.rotation += turned + lifts;
-    turns.set(part, turned + lifts);
+      by =
+        part === "tail"
+          ? tailTurn(who, dir, turned, acting.tail)
+          : part === "backpiece"
+            ? backTurn(dir, turned)
+            : turned;
+    // (Nor does what lies on the ground go into it as the body sinks.)
+    picture.setPosition(x, LOW.has(part) ? Math.min(y, picture.y) : y);
+    picture.rotation += by;
+    turns.set(part, by);
   }
   return turns;
 }

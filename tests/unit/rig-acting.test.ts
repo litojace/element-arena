@@ -6,7 +6,7 @@ import {
   type Acting,
   type ActedArm,
 } from "../../apps/client/src/animation/acting";
-import { FIGHTER_IDS } from "../../packages/shared/src/index";
+import { FIGHTER_IDS, type CharacterId } from "../../packages/shared/src/index";
 import { actingAt } from "../../apps/client/src/story/comic/acting/acts";
 import {
   GESTURES,
@@ -29,16 +29,21 @@ const STILL: Acting = {
 const ARM: ActedArm = { upper: 1, fore: 1, came: { upper: 1, fore: 1 } };
 
 /** Where its parts are after 4 s at so many ms a frame. */
-function posed(acting: Acting | undefined, step: number) {
+function posed(
+  acting: Acting | undefined,
+  step: number,
+  who: CharacterId = "tidefin",
+  angle = Math.PI,
+) {
   vi.spyOn(Math, "random").mockReturnValue(0.5);
-  const r = fakeRig("tidefin");
+  const r = fakeRig(who);
   for (let now = step; now <= 4000; now += step)
-    r.frame(now, { angle: Math.PI, easesFace: true, acting });
+    r.frame(now, { angle, easesFace: true, acting });
   const at = (part: string) => {
     const { x, y, rotation } = r.part(new RegExp(`-${part}$`));
     return { x, y, rotation };
   };
-  return { head: at("head"), leg: at("legL"), body: at("body") };
+  return { head: at("head"), leg: at("legL"), body: at("body"), at };
 }
 
 describe("what a figure acts", () => {
@@ -55,7 +60,41 @@ describe("what a figure acts", () => {
     expect(leans.leg).toEqual(plain.leg);
   });
   it("is nothing at all when every part of it is 0", () => {
-    expect(posed(STILL, 20)).toEqual(posed(undefined, 20));
+    const [none, still] = [posed(undefined, 20), posed(STILL, 20)];
+    for (const part of ["head", "body", "legL", "tail"])
+      expect(still.at(part), part).toEqual(none.at(part));
+  });
+  // Pyranda, proud, hung its tail 12 px under its own soles (31 Dec 2026).
+  // Each view, and which way its tail turns on the screen to go up.
+  it.each([
+    ["left", Math.PI, -1],
+    ["right", 0, 1],
+    ["down", Math.PI / 2, -1],
+  ] as const)("lets no tail on the ground into it, facing %s", (_, way, up) => {
+    const plain = posed(STILL, 20, "pyranda", way).at("tail"),
+      tail = (acting: Partial<Acting>) => {
+        const is = posed({ ...STILL, ...acting }, 20, "pyranda", way).at(
+          "tail",
+        );
+        return { up: up * (is.rotation - plain.rotation), y: is.y - plain.y };
+      };
+    expect(tail({ tail: 0.3 }).up).toBeCloseTo(0.3, 2);
+    const sulks = tail({ tail: -0.3, lean: -0.1, sink: 2 });
+    expect(sulks.up).toBeGreaterThan(-1e-6);
+    expect(sulks.y).toBeLessThan(1e-6);
+    for (const does of Object.keys(GESTURES) as GestureName[]) {
+      const acting = actingAt(
+        [{ does }],
+        {
+          who: "pyranda",
+          facing: way === 0 ? "right" : way === Math.PI ? "left" : "down",
+          nearFull: false,
+        },
+        Infinity,
+        true,
+      )!;
+      expect(tail(acting).up, does).toBeGreaterThan(-1e-6);
+    }
   });
 });
 
