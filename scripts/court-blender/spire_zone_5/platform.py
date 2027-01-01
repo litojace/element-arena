@@ -10,7 +10,7 @@ from .palette import P
 
 DEEP = "#5f8f8c", "#a9c8c0"  # gardens far down in the morning haze
 # The suns: x, y, px across. None where a fight starts.
-SUNS = (246, 190, 30), (1354, 190, 30), (246, 692, 30), (1354, 692, 30), (664, 104, 17), (936, 800, 17)
+SUNS = (246, 190, 30), (1354, 190, 30), (246, 692, 30), (1354, 692, 30)
 
 
 def suns(x, y, colour):

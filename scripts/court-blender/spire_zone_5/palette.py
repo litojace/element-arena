@@ -4,10 +4,10 @@ from (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#b4a28a", slab_lit="#c6b7a2", slab_dark="#9c8a6f", slab_warm="#b8a184",
+    slab="#b4a28a", slab_lit="#ccbea9", slab_dark="#937f63", slab_warm="#b8a184",
     outer="#a5947c", outer_lit="#b8a791",
     trim="#c8b189", trim_lit="#dac7a2",
-    joint="#6f5233", lip="#e6d3ae",
+    joint="#5c4025", lip="#e6d3ae",
     seat="#6b4d33", seat_lit="#7d5d3f",
     rune="#ffd65c",
     disc="#d6bf96", disc_lit="#ead7b2",

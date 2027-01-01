@@ -20,9 +20,9 @@ CYPRESS, CYPRESS_TIP = ("#3f6b4a", "#4d7d52", "#355c44"), "#86a968"
 # lowest stands (drawn px), how many, and what the top one bears. Behind the
 # platform, where the fight's title lies, there is only cloud.
 TERRACES = (
-    (-340, 20, 230, 150, -214, 3, "hall"), (-880, 190, 300, 170, -206, 3, "pool"), (-160, 440, 132, 90, -226, 2, "trees"),
-    (1822, -14, 220, 140, -212, 3, "hall"), (2096, 300, 190, 120, -216, 2, "pool"), (2490, 600, 280, 160, -206, 3, "hall"),
-    (-480, 330, 150, 96, -226, 2, "trees"), (1750, 468, 104, 74, -226, 2, "trees"), (2300, -60, 170, 110, -216, 2, "trees"),
+    (-340, 20, 230, 150, -220, 3, "hall"), (-880, 190, 300, 170, -218, 3, "pool"), (-160, 440, 132, 90, -221, 2, "trees"),
+    (1822, -14, 220, 140, -220, 3, "hall"), (2096, 300, 190, 120, -220, 2, "pool"), (2490, 600, 280, 160, -218, 3, "hall"),
+    (-480, 330, 150, 96, -221, 2, "trees"), (1750, 468, 104, 74, -221, 2, "trees"), (2300, -60, 170, 110, -221, 2, "trees"),
 )
 RISE, STEP_IN = 40, 0.13    # a terrace's height, and how far the next stands in (of its width)
 BANKS = (
@@ -43,7 +43,7 @@ def hall(s, x, front, wide, deep, up):
     s.use(plain(P.hollow, P.wall_dark)).block(x - wide * 0.42, x + wide * 0.42, front - deep, front - deep * 0.6, up, high, 0)
     for k in range(6):
         a = x - wide * 0.44 + wide * 0.88 * k / 5
-        s.use(stone(1)).round(a, front - 6, [(4.6, up), (4.6, up + 3), (3.4, up + 4), (3.0, high - 4), (4.8, high - 2), (4.8, high)], n=14, close=False)
+        s.use(stone(1)).round(a, front - 6, [(4.3, up), (4.3, up + 1.4), (3.7, up + 1.8), (3.2, high - 3), (4.6, high - 1.8), (4.6, high)], n=14, close=False)
     s.use(stone(2)).block(x - wide * 0.5, x + wide * 0.5, front - deep, front, high, high + 6, 0.01)
     point = high + 6 + wide * 0.17
     for grow, look, near in ((0, 2, front), (4, 0, front + 0.8)):
