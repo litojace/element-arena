@@ -6,14 +6,18 @@ import math
 import courtkit  # noqa: F401
 import kit
 from built import Built, at
+from rock import Beds, Cut, Stone, block, chipped
 
 from spire import stones
 from spire.crystal import cluster
 from spire.stones import cap, courses, joined, lit_wall, wall
 
 from .looks import brass, candle, plaster, wood
+from .palette import LIMESTONE, LIMESTONE_LOW, P
 from .roofs import hipped, ridge, saddle
-from .worn_rock import worn
+
+
+ROCK = Stone(tones=(LIMESTONE, "#9b9ea0", LIMESTONE_LOW, "#a8a7a2"), top="#c4c5c2", dust="#8f938f", crack=P.crack, bed=0.16, seed=23)
 
 
 def round_wall(s, middle, left, right, low, high, heart, r, front, back):
@@ -86,21 +90,24 @@ def garden_wall(p, name, x, y, w, h, seed):
     return s.done()
 
 
+CUT = Cut(profile=((0, 0.02), (0.4, 0.0), (1, 0.06)), lumps=0.018, beds=0.008, cracks=0.014, apart=0.35, chips=0.010, dust=0.06, round=0.016, fine=0.007, lip=0.5, broken=0.02)
+
+
 def scholars_rock(p, name, x, y, w, h, seed):
-    """A rock the water wore through, set up in a stone tray; crystals grew at
-    its foot and in its crown."""
+    """A craggy rock set up in a stone tray, as in a scholar's garden; crystals as
+    pale as candles stand in it."""
     front, middle, way = y + h - 1, x + w / 2, 1 if seed % 2 else -1
     tray = Built(name)
     courses(tray, p, x + 0.5, x + w - 0.5, front - 32, front, 0, 9, 1, w / 2, seed)
     tray.use(cap(p)).block(x + 3, x + w - 3, front - 29.5, front - 2.5, 8, 12.5, 0.02)
     tray.use(wall(p)).block(x + 8, x + w - 8, front - 25, front - 7, 12, 13.5, 0.004)
-    axis = front - 17
-    rock = worn(name + "-rock", middle, axis, 12, h - 17 - 24, way, seed)
+    beds = Beds(ROCK)
+    crag = lambda k, a, b, back, near, top: block(f"{name}-{k}", chipped(middle + way * a if way > 0 else middle - b, front - back, middle + way * b if way > 0 else middle - a, front - near, 6, seed + k), top, ROCK, beds, CUT, foot=10, seed=seed + k)
+    parts = [crag(0, -26, 2, 25, 11, 33), crag(1, -6, 25, 24, 10, 25), crag(2, -17, 12, 16, 7.5, 20)]
     s = Built(name + "-c")
-    cluster(s, p, middle + way * 3, axis - 7, h - 17 - 24, w * 0.50, 21, seed, 3, 1)
-    cluster(s, p, middle - way * 19, axis + 6, 12, w * 0.34, 27, seed + 1, 3, 4)
-    cluster(s, p, middle + way * 22, axis + 7, 12, w * 0.24, 17, seed + 2, 3, 4)
-    return joined([tray.done(), rock, s.done()])
+    cluster(s, p, middle - way * 7, front - 21, 29, w * 0.72, h - 17 - 32, seed, 5, 3)
+    cluster(s, p, middle + way * 15, front - 12, 21, w * 0.30, 24, seed + 1, 3, 3)
+    return joined([tray.done(), *parts, s.done()])
 
 
 def lantern(p, name, x, y, w, h, seed):

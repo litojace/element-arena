@@ -1,9 +1,11 @@
 """The third zone's platform: dark slate with ink in its joints, a little moss
-toward the edge, and a few leaves the wind left in the corners."""
+toward the edge, a few leaves the wind left in the corners, and lamps in the
+coping that light the stones before them."""
 import courtkit  # noqa: F401
 import numpy as np
 from noise import mix, rgb, smooth
 
+from spire.lamps import lamplight
 from spire.paving import SQUASH, Floor, over_land
 from spire.weather import damp, mossy
 
@@ -37,8 +39,8 @@ def leaves(x, y, colour):
 
 
 def yard(x, y, colour):
-    return leaves(x, y, mossy(x, y, damp(x, y, colour, WET), MOSS))
+    return lamplight(P, x, y, leaves(x, y, mossy(x, y, damp(x, y, colour, WET), MOSS)))
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (1.0, 1.0, 1.0, 1.0, 1.0)), inlay=yard)
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.82, 0.74, 0.76, 0.80, 0.84)), inlay=yard)
 lie = over_land(FLOOR, DEEP)

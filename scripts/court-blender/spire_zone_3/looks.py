@@ -3,7 +3,7 @@ paper with a candle behind it."""
 import courtkit  # noqa: F401
 import kit
 
-from .palette import BRASS, LIMESTONE, LIMESTONE_LOW, PLASTER, PLASTER_LOW, TILE, TILE_EDGE, TILE_LIT, WOOD, WOOD_DARK
+from .palette import BRASS, PLASTER, PLASTER_LOW, TILE, TILE_EDGE, TILE_LIT, WOOD, WOOD_DARK
 
 
 def tile(n=0):
@@ -16,10 +16,6 @@ def tile_end():
 
 def plaster():
     return kit.hue(PLASTER, second=PLASTER_LOW, grain=9, mottle=0.22, bump=0.15, worn=0.15, vary=0)
-
-
-def limestone():
-    return kit.hue(LIMESTONE, second=LIMESTONE_LOW, grain=11, mottle=0.30, bump=0.35, worn=0.5, vary=0)
 
 
 def wood(n=0):
