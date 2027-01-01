@@ -36,11 +36,10 @@ save("story-current", fade(lowpass(loop(load("x-sfx_loops/machine_02.ogg"), 5), 
 # A sock jumping to another: one tiny spark.
 spark = highpass(load("spark.wav", 0.115, 0.2), 900)
 save("story-static", fade(spark, 0.0, 0.06))
-# Voltkit meets the tail: iron on iron, and the current that holds it.
+# Voltkit meets the tail: iron on iron.
 bong = fade(load("bong1.wav", 0.02), 0.0, 0.8)
 slam = load(f"{WOOD}/metal_hit_01.ogg", 0.01)
 save("story-clang", mix((bong, 0.0, 1.0), (slam, 0.0, 0.5)))
-save("story-buzz", fade(lowpass(loop(load("continuousspark.wav"), 6, 0.03), 5000), 0.03, 0.6))
 # The whole town goes dark.
 save("story-power-down", fade(load("powerdown.wav"), 0.02, 0.6))
 # The tram: ding-ding.
@@ -74,8 +73,7 @@ save("story-spark-catch", mix((peak(load("bung_01.mp3", 0.0, 0.25)), 0.0, 1.0), 
 # A long tail reeled in over a roof, paw over paw.
 pull = lowpass(load("x-sfx_loops/saw.ogg", 0.49, 0.74), 2400)
 save("story-tail-slide", mix(*[(fade(speed(pull, f), 0.12, 0.22), at, g) for at, f, g in ((0.0, 0.5, 0.8), (0.62, 0.55, 1.0), (1.2, 0.45, 0.7))]))
-# Rain on the town, and rain stopping.
-save("story-rain", fade(load("x-Rain OGG/1.ogg", 2.0, 5.2), 0.7, 0.9))
+# Rain stopping.
 save("story-rain-ends", fade(load("x-Rain OGG/1.ogg", 8.0, 11.6), 0.1, 3.2))
 # Amp tries a chord. The stage gives it back a second late (the panel's cue).
 strum = load("guitar-1.wav", 0.36, 1.0)

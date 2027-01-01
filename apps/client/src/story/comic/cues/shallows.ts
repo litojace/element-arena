@@ -3,7 +3,6 @@
  * (docs/story/chapter-2.md on claude/story-design). Any comic may play them.
  * The snore, the breeze and the hum are the Vale's (vale.ts).
  */
-import type { ToneLayer } from "../../../sfx";
 import type { CueSpec } from "./cue";
 import { bubble, recipe, ring, rush } from "./recipe-parts";
 
@@ -31,16 +30,6 @@ export const SHALLOWS_CUES = {
     recording: "story-drip",
     recipe: recipe(-5, bubble(0, 1300, 0.14), bubble(0.09, 1450, 0.03)),
   },
-  // Drops off wet glass: higher, three of them.
-  glassDrip: {
-    recording: "story-glass-drip",
-    recipe: recipe(
-      -4,
-      bubble(0, 1900, 0.13),
-      bubble(0.42, 2150, 0.09),
-      bubble(1, 2000, 0.06),
-    ),
-  },
   // A champion in or out of the water.
   splash: {
     recording: "story-splash",
@@ -59,16 +48,6 @@ export const SHALLOWS_CUES = {
       bubble(0, 90, 0.3, 0.4),
     ),
   },
-  // Wet feet on planks.
-  wetSteps: {
-    recording: "story-wet-steps",
-    recipe: recipe(
-      3,
-      ...[0, 0.27, 0.54, 0.81].map((at) =>
-        rush(0.12, 1400, 800, 0.16, { at, attack: 0.01 }),
-      ),
-    ),
-  },
   // A dry boat's planks.
   creak: {
     recording: "story-creak",
@@ -82,11 +61,6 @@ export const SHALLOWS_CUES = {
       filter: { type: "bandpass", from: 1100, to: 1500, q: 2 },
       flutter: { rate: 14, depth: 0.9 },
     }),
-  },
-  // Wind through the reeds.
-  reeds: {
-    recording: "story-reeds",
-    recipe: recipe(-2, rush(1.5, 2400, 3600, 0.09)),
   },
   // A little bubble bursting.
   blip: {
@@ -127,25 +101,6 @@ export const SHALLOWS_CUES = {
     recording: "story-cork",
     recipe: recipe(-10, bubble(0, 620, 0.26, 0.09)),
   },
-  // The king's fanfare, blown in bubbles (quicker in the recipe, which may
-  // last 1.6 s at most).
-  fanfare: {
-    recording: "story-fanfare",
-    recipe: recipe(
-      -9,
-      ...(
-        [
-          [0, 784],
-          [0.15, 784],
-          [0.3, 784],
-          [0.45, 1046],
-          [0.75, 1318],
-          [0.9, 1175],
-          [1.05, 1046],
-        ] as const
-      ).map(([at, hz]) => bubble(at, hz * 0.8, 0.3, 0.14)),
-    ),
-  },
   // A wave freezing where it stands.
   iceCrack: {
     recording: "story-ice-crack",
@@ -154,33 +109,6 @@ export const SHALLOWS_CUES = {
       rush(0.12, 3800, 2400, 0.4, { attack: 0.003 }),
       rush(0.1, 4200, 3000, 0.26, { at: 0.16, attack: 0.003 }),
       rush(0.5, 5200, 3600, 0.08, { at: 0.22, attack: 0.02 }),
-    ),
-  },
-  // A floe settling.
-  iceSettle: {
-    recording: "story-ice-settle",
-    recipe: recipe(-4, rush(0.9, 2600, 1500, 0.1, { attack: 0.08 })),
-  },
-  // Down an ice slide.
-  slide: {
-    recording: "story-slide",
-    recipe: recipe(-3, rush(0.9, 1500, 3400, 0.16)),
-  },
-  // The kids, delighted, a little way off.
-  cheer: {
-    recording: "story-cheer",
-    recipe: recipe(
-      -4,
-      ...[0, 0.22, 0.5, 0.8].map((at, i): ToneLayer => ({
-        tone: "triangle",
-        at,
-        from: 620 + i * 70,
-        to: 940 + i * 50,
-        length: 0.3,
-        attack: 0.06,
-        level: 0.09,
-        wobble: { rate: 8, depth: 0.03 },
-      })),
     ),
   },
   // Glacelle's chime, faint.

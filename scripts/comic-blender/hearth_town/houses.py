@@ -130,23 +130,23 @@ def barge(s, h):
         for k in range(2):
             u = (k + 0.5) / 2 * 1.09 - 0.09
             s.box((side * half * (1 - u), y + 0.004 * k, h.wall + h.rise * u + 0.012), (slope * 0.55, 0.045, 0.115), 0.012, (0, side * tilt, 0))
-        for i in range(5):
-            u = 0.93 - i * 0.075
+        for i in range(3):
+            u = (0.95, 0.85, 0.66)[(i + (side > 0)) % 3]
             x, z = side * half * (1 - u), h.wall + h.rise * u + 0.075
-            wax.runs(s, [(x, y - 0.030, z - j * 0.03) for j in range(2 + (i * 7 + h.seed) % 4 + 1)], 0.022)
+            wax.runs(s, [(x, y - 0.030, z - j * 0.03) for j in range(3 + (i * 2 + h.seed) % 3)], 0.022)
     wax.stub(s, (0, y + 0.05, h.wall + h.rise + 0.06), 0.062, 0.21)
 
 
 def ridge_candles(s, h):
     half = h.size * DEEP / 2
     slope = math.hypot(half, h.rise)
-    lift = 0.052
+    lift = 0.040
     on = lambda v: (half - half * v - lift * h.rise / slope, h.wall + h.rise * (1 - v) + lift * half / slope)
     for i, u in enumerate((-0.36, -0.10, 0.12)):
         x = h.side * (u - 0.06) * h.size
         r, tall = 0.050 + 0.008 * (i % 2), (0.15, 0.20, 0.13)[(i + h.seed) % 3]
         wax.stub(s, (x, half, h.wall + h.rise + 0.05), r, tall)
-        wax.down_the_slope(s, x, on, (0.34, 0.16, 0.24)[(i + h.seed) % 3])
+        wax.down_the_slope(s, x, on, (0.17, 0.08, 0.12)[(i + h.seed) % 3])
 
 
 def build(h, lit=False):

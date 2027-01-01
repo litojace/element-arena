@@ -46,16 +46,19 @@ def pot(x, y):
     """The pot, its bail, the arm it hangs from, pivoted on the left."""
     s = Shape("soup-pot", 3)
     iron = hue("#3d3648", second="#5d5468", rough=0.5, mottle=0.2, worn=0.5, vary=0)
+    pale = hue("#a08a92", second="#c4aea8", rough=0.45, mottle=0.1, worn=0.6, vary=0)   # (its rim, where hands and ladles rub it)
     r, z = 0.40, 0.42
-    s.use(iron).lathe([(0.0, 0), (0.62 * r, 0.02), (0.95 * r, 0.16), (r, 0.30), (0.93 * r, 0.44), (0.90 * r, 0.50), (0.98 * r, 0.53), (0.98 * r, 0.56), (0.86 * r, 0.56), (0.84 * r, 0.50)], 40, (x, y, z), close=False)
+    s.use(iron).lathe([(0.0, 0), (0.62 * r, 0.02), (0.95 * r, 0.16), (r, 0.30), (0.93 * r, 0.44), (0.90 * r, 0.50)], 40, (x, y, z), close=False)
+    s.use(pale).lathe([(0.90 * r, 0.495), (1.0 * r, 0.52), (1.0 * r, 0.56), (0.86 * r, 0.56), (0.84 * r, 0.50)], 40, (x, y, z), close=False)
     s.use(hue("#d9763c", second="#eb9a52", rough=0.35, mottle=0.25, worn=0, vary=0)).lathe([(0, 0.505), (0.86 * r, 0.505)], 40, (x, y, z), close=False)
     for q in ((-0.12, -0.10), (0.10, -0.16), (0.18, 0.05), (-0.05, 0.12)):
         s.use(hue("#f0b45a", second="#e08a3c", worn=0, vary=0)).ball((x + q[0], y + q[1], z + 0.505), 0.035, (1, 1, 0.5), 1)
-    s.use(iron)
+    s.use(pale)
     bail = [(x + 0.92 * r * math.cos(a), y, z + 0.52 + 0.24 * math.sin(a)) for a in [math.pi * i / 16 for i in range(17)]]
     s.tube(bail, 0.013, 8)
     for side in (-1, 1):
         s.ball((x + side * 0.93 * r, y, z + 0.52), 0.032, n=2)
+    s.use(iron)
     beam = z + 0.52 + 0.24 + 0.10
     s.tube([(x, y, z + 0.76), (x, y, beam)], 0.012, 7)
     post = x - MOUTH + 0.10

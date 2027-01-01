@@ -6,8 +6,7 @@
  * never waits for it, and let go when the fight begins.
  */
 import type { Snapshot } from "@arena/shared";
-import { groundName } from "../results/screen/stage-plan";
-import { groundSize } from "../results/stage/ground";
+import { groundKey, groundSize } from "../results/stage/ground";
 import { paintToLend, takeGroundBack } from "../results/stage/lent-ground";
 import {
   fillLayer,
@@ -122,7 +121,7 @@ export class BriefingScene {
   /** The room's own court, as the results stand on it. */
   private async layCourt(node: HTMLElement) {
     const { canvas, painted } = paintToLend(
-      { name: groundName(this.s), size: groundSize() },
+      { name: groundKey(this.s), size: groundSize() },
       this.s,
     );
     this.court = canvas;
