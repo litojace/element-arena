@@ -1,6 +1,7 @@
 /** A recording in any format ffmpeg reads, as stereo at our rate. */
 import { execFileSync } from "node:child_process";
 import { RATE } from "./dsp";
+import { broughtFile } from "./private-file";
 import type { Stereo } from "./mix";
 
 const SAMPLE_BYTES = 4;
@@ -10,7 +11,7 @@ const MOST_BYTES = RATE * 60 * 2 * SAMPLE_BYTES;
 export function readRecording(file: string): Stereo {
   const data = execFileSync(
     "ffmpeg",
-    ["-v", "error", "-i", file].concat([
+    ["-v", "error", "-i", broughtFile(file)].concat([
       ...["-ac", "2", "-ar", String(RATE), "-f", "f32le", "-"],
     ]),
     { maxBuffer: MOST_BYTES },

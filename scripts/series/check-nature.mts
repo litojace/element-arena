@@ -52,15 +52,17 @@ const KINDS: Record<string, Nature> = {
   ...{ near: "thunder-near", far: "thunder-far", rain: "rain" },
   ...{ birds: "birds", lone: "lone-bird" },
 };
-function kindOf(take: string): Nature {
-  const kind = KINDS[take.replace(/\d+$/, "")];
-  if (!kind) throw new Error(`${take}.mp3: what is it a recording of?`);
-  return kind;
-}
+const kindOf = (take: string): Nature | undefined =>
+  KINDS[take.replace(/\d+$/, "")];
 const FOLDER = fileURLToPath(new URL("./sound/recordings", import.meta.url));
 for (const file of readdirSync(FOLDER).filter((f) => f.endsWith(".mp3"))) {
   const take = file.replace(".mp3", "");
-  const sound = natureFrom(kindOf(take), take);
+  const kind = kindOf(take);
+  if (!kind) {
+    console.log(`       ${take}: no thunder, rain or birds (another film's)`);
+    continue;
+  }
+  const sound = natureFrom(kind, take);
   const list = windows(sound, 0, sound[0].length / RATE);
   const top = list.reduce((best, w) => (w.db > best.db ? w : best));
   const middle = middleOf(sound);
@@ -68,9 +70,7 @@ for (const file of readdirSync(FOLDER).filter((f) => f.endsWith(".mp3"))) {
     `${take.padEnd(6)} ${(sound[0].length / RATE).toFixed(1)} s, loudest at ${top.t.toFixed(1)} s, ${middle.toFixed(1)} dB of it in the middle`,
     [
       // (Birds are above that, where a phone gives everything.)
-      !callsOut(kindOf(take)) &&
-        middle < MIDDLE.least &&
-        "a phone gives little of it",
+      !callsOut(kind) && middle < MIDDLE.least && "a phone gives little of it",
     ],
   );
 }

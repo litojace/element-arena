@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { fromDb, RATE, samples } from "./dsp";
 import type { Stereo } from "./mix";
 import { readWav } from "./wav";
+import { broughtFile } from "./private-file";
 
 const FOLDER = fileURLToPath(
   new URL(
@@ -48,7 +49,7 @@ function read(theme: Theme): Stereo {
     wav = join(folder, "theme.wav");
   try {
     execFileSync("ffmpeg", [
-      ...["-v", "error", "-i", join(FOLDER, THEMES[theme].file)],
+      ...["-v", "error", "-i", broughtFile(join(FOLDER, THEMES[theme].file))],
       ...["-ar", `${RATE}`, "-ac", "2", "-c:a", "pcm_f32le", wav],
     ]);
     return readWav(wav);
