@@ -309,17 +309,26 @@ same for a champion whose own look holds something, which would lie over it.
 `asleep` shuts a champion's or a pet's eyes, from the start or from `at` ms
 on (it nods off). `silhouette` draws only a figure's shape, dark: a shadow on
 a wall. Its `wave` is one plain wave (`animation/plain-wave.ts`), the same
-for all, so a silhouette of "you" may wave. `lamp` is only for a page that is
-about a shadow: it is where a lamp behind the figure stands, in percent of the
-panel. Besides the soft shadow everybody has, the figure throws its own shape
-away from it (`cast-shadow.ts`): clearest at its feet, softer and paler toward
-the head, longer the farther from the lamp. Everybody in that lamp's light has
-it, or one looks lit by another world (owner, 1 Jan). Chapter 3 has the two
-there are: the lantern by which the real Inkpurr is told from its copies, who
-have none, and your shadow, put back on a little crooked. Only for figures that
-stay where they stand. Keep the shape whole inside the panel
-(`story-clear-shadow.spec.ts`) and off a post's foot: whoever stands by a post
-has their feet level with its foot, or nearer.
+for all, so a silhouette of "you" may wave.
+
+**A place whose light throws everybody's shape.** Inkwell Gardens is about who
+has a shadow, so there everybody throws their own shape besides the soft shadow
+(owner, 1 Jan). The light is the place's, never a figure's: `throws` on its
+backdrop says where it stands (`x`, percent of the panel, where one sees it
+painted) or, for a light out of the picture, which way it throws (`lean`).
+`cast-shadow.ts` does the rest: the shape falls away from that light, clearest
+at the feet, longer aside the farther from it, and only as far as there is
+ground in front. So a place never changes its light from page to page, and two
+side by side never look lit by two worlds.
+
+Left out are only those with a reason: `noShadow` ("a copy", your own shadow
+gone, "cut off" at the knees by the panel), an Echo, and whoever is `on` a
+thing or in the air. `crooked` turns a shape a few degrees about the feet: yours,
+put back on by Shadopus. Keep a figure's feet far enough up the ground that the
+shape has room to lie (about 12% of the panel), and every shape whole inside the
+panel (`story-clear-shadow.spec.ts`; `tests/unit/story-comic-light.test.ts` names
+whoever is left out without a reason). Whoever stands by a post has their feet
+level with its foot, or nearer.
 
 A figure that needs more room round it than a champion does (a long cast
 shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
