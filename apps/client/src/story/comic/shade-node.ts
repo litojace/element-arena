@@ -5,7 +5,7 @@
  * painted again.
  */
 import type { SceneLight } from "./backdrops/backdrop";
-import { alphaAt, shadeLeft, stillAlpha } from "./comic-timing";
+import { fadeInStills, shadeLeft, stillAlpha } from "./comic-timing";
 import type { ComicActor } from "./comic-types";
 import { shadeBox, type ShadeShape } from "./figure-shade";
 import { el, fadeStill } from "./panel-nodes";
@@ -113,7 +113,6 @@ export function restShade(node: HTMLCanvasElement, a: ComicActor) {
   node.style.removeProperty("transform");
   // (None once it is down in the ground.)
   leaveShade(node, upAtRest(a), a.into ? 0 : stillAlpha(a));
-  if (!a.leaves?.inStills) return;
-  const { dark } = shadeLeft(upAtRest(a), alphaAt(a, a.leaves.at));
-  fadeStill(node, a.leaves, dark);
+  const fade = fadeInStills(a);
+  if (fade) fadeStill(node, fade, shadeLeft(upAtRest(a), fade.there).dark);
 }
