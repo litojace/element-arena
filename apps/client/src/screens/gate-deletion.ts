@@ -1,5 +1,10 @@
 import "./gate-deletion.css";
+import {
+  NO_PURCHASES,
+  type AccountPurchases,
+} from "../../../../packages/shared/src/account-purchases";
 import { t } from "../i18n";
+import { untoldPurchases } from "../net/api-problem";
 import { focusForTyping } from "../screen-pin";
 import { button, esc } from "../ui/components";
 import {
@@ -20,9 +25,9 @@ export interface GateDeletion {
   guest: boolean;
   /**
    * Delete the account for good; resolves once it's gone (signed out).
-   * `purchasesLost`: the player was told that a store purchase goes too.
+   * `told`: the purchases the player was told go too.
    */
-  deleteAccount(purchasesLost: boolean): Promise<void>;
+  deleteAccount(told: AccountPurchases): Promise<void>;
 }
 
 /** The panel's button that opens the form. */
@@ -46,7 +51,7 @@ export function showPanelWithDeletion(
     drawn(): void;
   },
 ) {
-  const view = { busy: false, purchases: false, message: "" };
+  const view = { busy: false, purchases: NO_PURCHASES, message: "" };
   const input = () => card.querySelector<HTMLInputElement>("form input");
 
   const showPanel = () => {
@@ -88,8 +93,9 @@ export function showPanelWithDeletion(
       view.busy = false;
       // The server asks again when a store purchase goes with the account:
       // the form then says so itself.
-      if ((error as { status?: number }).status === 409) {
-        view.purchases = true;
+      const purchases = untoldPurchases(error);
+      if (purchases) {
+        view.purchases = purchases;
         return ask();
       }
       ask(error instanceof Error ? error.message : t("players.failed"));
