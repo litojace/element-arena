@@ -191,7 +191,7 @@ const lines: Lines<typeof storyFinale> = {
     "きみは、最初のあいさつの時から、ずっと鳴らしてたんだよ。",
   "story.finale.eightJets":
     "その日の夕方。八本の噴水は、一拍も止まらなかった。",
-  "story.finale.sortItselfOut": "ほらね。ひとりでに直るって、言ったでしょ。",
+  "story.finale.sortItselfOut": "ひとりでに直るって、言ったでしょ。",
   "story.finale.hundredYearsAgo": "おまえさんがそう言うたのは、百年前じゃ。",
   "story.finale.wasIWrong": "で、まちがってた？",
   "story.finale.howBig": "どこまで大きくなるの？！",
