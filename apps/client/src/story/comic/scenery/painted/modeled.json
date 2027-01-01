@@ -349,7 +349,7 @@
     ]
   },
   "sleeping_rock": {
-    "inputs": "c557fa60f674f8475061c87f6acd9df6f7de0c26c9d0fe3a6ac77003410e6b09",
+    "inputs": "13deabf6f972a2b78d485f465a50bcdf63917621a288bf6531ba131d60cbb1bd",
     "scripts": [
       "scripts/comic-blender/sleeping_rock/__init__.py",
       "scripts/comic-blender/sleeping_rock/air.py",

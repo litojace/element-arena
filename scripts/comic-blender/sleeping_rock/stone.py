@@ -2,6 +2,7 @@
 down and looking left: a round head's dome over a wide seat, the top a little
 left of its middle, a shoulder behind where the shell is. Its crystal shows as
 a dull nub on that shoulder."""
+import bmesh
 import trailkit  # noqa: F401
 import kit
 import model
@@ -25,8 +26,9 @@ FACES = [((-0.62, -0.62, 0.48), 0.585), ((0.55, -0.72, 0.42), 0.600), ((0.02, -0
 
 
 def shaped(mesh):
-    """A ball drawn out into a dome that stands flat on the ground, its top a
-    little left of its middle, then worn."""
+    """A ball drawn out into a dome, its top a little left of its middle, then
+    worn, and cut level where it meets the ground. Pressing what lies under the
+    ground up onto it would leave a thin skirt round the foot."""
     for v in mesh.vertices:
         way = v.co.normalized()
         side = (abs(way.x / HALF) ** FULL + abs(way.y / DEEP) ** FULL + abs(way.z / HIGH) ** FULL) ** (-1 / FULL)
@@ -38,9 +40,19 @@ def shaped(mesh):
                 c -= to * over * 0.8
         c += way * (0.035 * noise.fractal(way * 2.2 + Vector((4, 1, 7)), 1.0, 2.0, 3) + 0.010 * noise.noise(way * 9))
         c.x -= 0.05 * max(0.0, c.z)
-        c.z = max(c.z, 0.0)
         v.co = c
+    on_the_ground(mesh)
     return mesh
+
+
+def on_the_ground(mesh):
+    """Cuts away all of a mesh that lies under the ground."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    every = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=every, plane_co=(0, 0, 0), plane_no=(0, 0, 1), clear_inner=True)
+    bm.to_mesh(mesh)
+    bm.free()
 
 
 def nubs(s, at):

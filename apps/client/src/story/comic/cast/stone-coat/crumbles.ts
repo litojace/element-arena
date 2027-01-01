@@ -77,6 +77,19 @@ function drawPiece(
   g.restore();
 }
 
+/** What is still on it: the picture itself until a piece has gone (cut into
+ *  pieces, a hair of the scene would show between them). */
+function drawLeft(
+  g: CanvasRenderingContext2D,
+  art: StoneArt,
+  on: readonly number[],
+) {
+  if (on.length === PIECES.length) return void g.drawImage(art.stone, 0, 0);
+  for (const i of on) drawPiece(g, art, i, true);
+  // (Again without their edges, which lie over the neighbours drawn first.)
+  for (const i of on) drawPiece(g, art, i, false);
+}
+
 function drawCracks(g: CanvasRenderingContext2D, reach: number) {
   const run = new Path2D();
   for (const { from, to, far } of BREAKS)
@@ -125,10 +138,7 @@ export function drawCrumbling(
   drawRubble(g, art, t);
   if (on.length)
     onLayer((l) => {
-      for (const i of on) drawPiece(l, art, i, on.length < PIECES.length);
-      // (Again without their edges, which lie over the neighbours drawn first.)
-      if (on.length < PIECES.length)
-        for (const i of on) drawPiece(l, art, i, false);
+      drawLeft(l, art, on);
       drawCracks(l, ((t - CRUMBLES.cracks) / 1000) * CRACK_RUNS);
     }, g);
   if (still) return;

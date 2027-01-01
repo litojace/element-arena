@@ -113,10 +113,10 @@ describe("the stone's pieces", () => {
     expect(wrong).toEqual([]);
   });
 
-  /** What is drawn `t` ms after the poke: pieces, and the rubble's share. */
+  /** What is drawn `t` ms after the poke: pictures of stone, and the rubble's share. */
   function drawnAt(t: number) {
     const art = { stone: "stone", grass: "grass", rubble: "rubble" };
-    const drawn = { pieces: 0, rubble: [] as number[] };
+    const drawn = { pictures: 0, rubble: [] as number[] };
     const g = (): CanvasRenderingContext2D => {
       const own = { globalAlpha: 1 } as Record<string, unknown>;
       const kept: number[] = [];
@@ -124,7 +124,7 @@ describe("the stone's pieces", () => {
       own.restore = () => (own.globalAlpha = kept.pop());
       own.drawImage = (picture: string) => {
         if (picture === "rubble") drawn.rubble.push(own.globalAlpha as number);
-        else if ((own.globalAlpha as number) > 0) drawn.pieces++;
+        else if ((own.globalAlpha as number) > 0) drawn.pictures++;
       };
       return new Proxy(own, {
         get: (o, k: string) => (k in o ? o[k] : () => undefined),
@@ -144,10 +144,12 @@ describe("the stone's pieces", () => {
     return drawn;
   }
 
-  it("are all there until it breaks, then all rubble, none left in the air", () => {
+  // Drawn as pieces, hairlines of the scene showed between them on the whole
+  // stone, before it had a crack.
+  it("are one whole picture until it breaks, then all rubble, none left in the air", () => {
     for (const t of [-1, 0, CRUMBLES.falls - 1])
-      expect(drawnAt(t)).toEqual({ pieces: PIECES.length, rubble: [] });
+      expect(drawnAt(t)).toEqual({ pictures: 1, rubble: [] });
     for (const t of [CRUMBLES.ends, Infinity])
-      expect(drawnAt(t)).toEqual({ pieces: 0, rubble: [1, 1] });
+      expect(drawnAt(t)).toEqual({ pictures: 0, rubble: [1, 1] });
   });
 });
