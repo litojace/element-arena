@@ -6,15 +6,15 @@
  * Plaza's fountain) mix them on their own.
  *
  * A cue with no trim plays at its own level: the Hum, the sour note, the
- * "mm" and the finale's notes are as the owner chose them by ear, and the
- * bubbles' pop as 2.0 had it.
+ * "mm" and the finale's notes are as the owner chose them by ear. A bubble's
+ * pop has a level of its own (bubble-pops.ts).
  */
 import type { ComicCue } from "./index";
 
 /** A rung's level: the loudest 50 ms in a phone's range, at the default
  *  sliders, as sounds/files/*.levels.json measures it (dB; the Lobby's song
- *  averages -37 so). The film the owner chose from was mixed on another
- *  meter, which reads 2.6 dB lower: -29, -30, -36 and -40 there. */
+ *  averages -37 so). The mix table in docs/story-audio/direction.md is read
+ *  off a film, on a meter 2.6 dB lower: -29, -30, -36 and -40 there. */
 export const RUNG_DB = {
   /** A blow the panel is about: the KRUMP. */
   hit: -26.4,
@@ -26,9 +26,6 @@ export const RUNG_DB = {
   steady: -37.4,
 } as const;
 export type Rung = keyof typeof RUNG_DB;
-
-/** From far away, of an effect's level. */
-export const FAR = 0.5;
 
 const HITS: readonly ComicCue[] = [
   "burst",

@@ -1,10 +1,10 @@
 /**
  * What a story comic's page sounds like behind its words, as data (owner,
  * 27 Dec: "cảnh có biển thì có tiếng biển ào ạc, cảnh đêm khuya thì có
- * tiếng côn trùng"). A place is one or two beds that loop, and nothing
- * now and then (owner, 31 Dec: "tùm lum quá rối"); a page is at its backdrop's place unless it
- * names another, or is silent on purpose, and says why. How to choose:
- * docs/audio/story-soundscapes.md.
+ * tiếng côn trùng"). A place is one or two beds that loop, and nothing now
+ * and then (owner, 31 Dec: "tùm lum quá rối"); a page is at its backdrop's
+ * place unless it names another, or is silent on purpose, and says why. How
+ * to choose: docs/audio/story-soundscapes.md.
  */
 import type { BedLayer } from "../../../sounds/sound-beds";
 import type { ComicCue } from "../cues";
