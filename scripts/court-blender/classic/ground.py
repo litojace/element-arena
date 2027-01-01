@@ -88,8 +88,8 @@ def board_colour(x, y, along, across, wide, seed, tones, grain):
     bend = wn.at(along / 9 + own * 31, across + own * 53, 26, 1340 + seed, 2) * 16
     streak = wn.at(along / 26 + own * 91, across + bend, 5.2, 1341 + seed, 3)
     fine = wn.at(along / 14 + own * 47, across, 2.2, 1342 + seed, 2)
-    colour = mix(colour, rgb(grain[0]), 0.40 * smooth(0.55, 0.80, streak))
-    colour = mix(colour, rgb(grain[1]), 0.34 * smooth(0.45, 0.22, streak))
+    colour = mix(colour, rgb(grain[0]), 0.28 * smooth(0.55, 0.80, streak))
+    colour = mix(colour, rgb(grain[1]), 0.24 * smooth(0.45, 0.22, streak))
     colour = colour * (1 + 0.05 * (fine - 0.5))[..., None]
     gap = np.maximum(smooth(1.5, 0.6, seam), smooth(1.4, 0.5, joint))
     lit = smooth(1.2, 2.0, v) * smooth(4.2, 2.4, v)

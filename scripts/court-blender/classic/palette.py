@@ -5,7 +5,7 @@ import courtkit  # noqa: F401
 from kit import hue, timber
 
 # The deck's boards, from the deepest to the palest, and what lies between them.
-BOARDS = "#a06a3a", "#ac7743", "#b8834e", "#c28f5a"
+BOARDS = "#a46e3d", "#ae7945", "#b8834e", "#bf8b57"
 GRAIN, GRAIN_LIT = "#94683c", "#dfba80"
 KNOT = "#7a5236"
 SEAM, LIP = "#4f3222", "#e6c088"
