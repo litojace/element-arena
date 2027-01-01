@@ -446,6 +446,10 @@ for (const size of SIZES.filter((s) => s.name !== "852x393-island"))
         const w = window as any,
           me = w.__plazaWorld.bodyOf("local");
         w.__plaza.P.pet.trickT = 0.01;
+        // At heel: you have stood here for seconds, and a pet off on an
+        // errand of its own (pet-roam.ts) says hello once it is back, up to
+        // 15 s later.
+        w.__plaza.P.pet.roam.reset();
         w.__plazaWorld.join("other", "acct-other", {
           name: "Rin",
           title: null,
