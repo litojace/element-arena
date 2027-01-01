@@ -11,7 +11,7 @@ import {
   visibleRect,
   type Rect,
 } from "../ui/spotlight";
-import { PAW_TIP, pawArt } from "./paw-art";
+import { PAW_LENGTH, PAW_TIP, pawArt } from "./paw-art";
 
 /** What the paw does: a tap, a long press, or a slide of the joystick. */
 export type PawMove = "tap" | "hold" | "slide";
@@ -135,19 +135,22 @@ export class GuideView {
     set(lit, { cx: look?.x ?? 0, cy: look?.y ?? 0, r: look?.r ?? 0 });
   }
 
-  /** The paw comes in from the nearer side: its finger end on a button's
-   *  lower edge, or on the joystick's middle, which it slides. */
+  /** The paw comes in from the nearer side of the screen, or from the other
+   *  where its hand would be cut off: its finger end on a button's lower
+   *  edge, or on the joystick's middle, which it slides. */
   private placePaw(target: Rect): Rect {
     const paw = this.part("paw"),
       size = innerHeight < 500 ? PAW_SIZE.small : PAW_SIZE.large,
       middle = { x: target.x + target.w / 2, y: target.y + target.h / 2 },
-      left = middle.x < innerWidth / 2,
       slides = this.shown?.paw === "slide",
       reach = slides ? 0 : target.w / 2 + RING_GAP - PAW_OVER;
-    const at = {
-      x: middle.x + Math.cos(PAW_AT) * reach * (left ? -1 : 1),
-      y: middle.y + Math.sin(PAW_AT) * reach,
-    };
+    const edge = (left: boolean) =>
+      middle.x + Math.cos(PAW_AT) * reach * (left ? -1 : 1);
+    const hand = size * PAW_LENGTH,
+      near = middle.x < innerWidth / 2,
+      whole = near ? edge(near) > hand : edge(near) + hand < innerWidth,
+      left = whole || slides ? near : !near;
+    const at = { x: edge(left), y: middle.y + Math.sin(PAW_AT) * reach };
     paw.classList.toggle("is-left", left);
     paw.style.width = paw.style.height = `${size}px`;
     paw.style.setProperty(

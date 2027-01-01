@@ -9,6 +9,8 @@ const SIZE = 96,
   TIP = 15;
 /** The finger end, of the picture's width and height. */
 export const PAW_TIP = { x: TIP / SIZE, y: TIP / SIZE };
+/** How far the hand itself reaches from there, across or down. */
+export const PAW_LENGTH = 36 / SIZE;
 
 const INK = "#2a0f0a";
 /** Paw and arm in one piece: nothing is tied round the wrist. */

@@ -71,6 +71,16 @@ export const coveredUp = (page: Page) =>
       b.left < a.right &&
       a.top < b.bottom &&
       b.top < a.bottom;
+    /** From (x, y) to the nearest of `el`: a round one is a circle. */
+    const away = (x: number, y: number, el: Element) => {
+      const b = box(el),
+        r = (b.right - b.left) / 2;
+      if (getComputedStyle(el).borderRadius.includes("%"))
+        return Math.hypot(x - b.left - r, y - (b.top + b.bottom) / 2) - r;
+      const dx = Math.max(b.left - x, 0, x - b.right),
+        dy = Math.max(b.top - y, 0, y - b.bottom);
+      return Math.hypot(dx, dy);
+    };
     const box = (el: Element) => el.getBoundingClientRect() as Box;
     const shown = (el: Element) => box(el).right - box(el).left > 2;
     const words = box(document.querySelector(".tg-words")!),
@@ -80,14 +90,22 @@ export const coveredUp = (page: Page) =>
         problems.push(`the line covers ${p.name}`);
     const spot = room.training.spot;
     if (spot) {
-      const light = around(spot.x, spot.y, Array(4).fill(spot.r * 1.1));
+      const light = around(spot.x, spot.y, Array(4).fill(spot.r * 1.3));
       if (meet(words, light)) problems.push("the line covers the light");
       if (light.left < 0 || light.top < 0)
         problems.push("the light is off the screen");
       for (const el of document.querySelectorAll(
         ".touch-buttons > button, .joystick, .training-bar > *",
       ))
-        if (shown(el) && meet(light, box(el)))
+        if (
+          shown(el) &&
+          away(
+            (light.left + light.right) / 2,
+            (light.top + light.bottom) / 2,
+            el,
+          ) <
+            (light.right - light.left) / 2
+        )
           problems.push(`the light is under ${el.className || el.tagName}`);
     }
     for (const el of document.querySelectorAll(".touch-buttons > button"))
@@ -100,30 +118,28 @@ export const coveredUp = (page: Page) =>
     const paw = document.querySelector<HTMLElement>(".tg-paw")!,
       lit = document.querySelector(".is-taught");
     if (lit && paw.dataset.move) {
-      // The mitt itself, without its arm: the first 45% of the picture.
+      // The hand itself, without its arm: round, this far into the picture.
       const at = paw.style.transform.match(/-?[\d.]+/g)!.map(Number),
         size = paw.offsetWidth,
-        from = paw.classList.contains("is-left") ? 0.55 : 0.05;
-      const mitt = {
-        left: at[0] + size * from,
-        right: at[0] + size * (from + 0.4),
-        top: at[1] + size * 0.05,
-        bottom: at[1] + size * 0.45,
-      };
-      for (const label of lit.querySelectorAll(
-        ".touch-key, .touch-cooldown, b, small",
-      ))
-        if (shown(label) && label.textContent!.trim() && meet(mitt, box(label)))
+        across = paw.classList.contains("is-left") ? 0.7 : 0.3,
+        hand = { x: at[0] + size * across, y: at[1] + size * 0.3 },
+        r = size * 0.22;
+      if (
+        hand.x - r < 0 ||
+        hand.x + r > innerWidth ||
+        hand.y + r > innerHeight + 2
+      )
+        problems.push("the paw's hand leaves the screen");
+      for (const label of lit.querySelectorAll("span, b, small"))
+        if (
+          shown(label) &&
+          label.textContent!.trim() &&
+          away(hand.x, hand.y, label) < r
+        )
           problems.push(`the paw covers ${label.textContent}`);
-      const b = box(lit),
-        inset = (b.right - b.left) * 0.22,
-        picture = {
-          left: b.left + inset,
-          top: b.top + inset,
-          right: b.right - inset,
-          bottom: b.bottom - inset,
-        };
-      if (meet(mitt, picture)) problems.push("the paw covers the picture");
+      const wide = box(lit).right - box(lit).left;
+      if (away(hand.x, hand.y, lit) < r - wide * 0.1)
+        problems.push("the paw covers the picture");
     }
     return problems.join("; ");
   }, GAME);
