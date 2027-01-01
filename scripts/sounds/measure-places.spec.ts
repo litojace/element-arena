@@ -31,13 +31,14 @@ test("measure the story's places", async ({ page }) => {
       const load = (path: string) =>
         import(/* @vite-ignore */ `/@fs${root}${path}`);
       const client = "apps/client/src/";
-      const [{ SoundBeds }, files, { PLACES }, pops, cues, rungs, m] =
+      const [{ SoundBeds }, files, { PLACES }, pops, cues, takes, rungs, m] =
         await Promise.all([
           load(`${client}sounds/sound-beds.ts`),
           load(`${client}sounds/sound-files.ts`),
           load(`${client}story/comic/soundscapes/places.ts`),
           load(`${client}story/comic/bubble-pops.ts`),
           load(`${client}story/comic/comic-sounds.ts`),
+          load(`${client}story/comic/cues/takes.ts`),
           load(`${client}story/comic/cues/rungs.ts`),
           load("tests/visual/sfx-measure.ts"),
         ]);
@@ -85,9 +86,11 @@ test("measure the story's places", async ({ page }) => {
         "bubblePop",
         pops.BUBBLE_POP * rungs.rungGain("bubblePop"),
       );
+      // (Its takes are all as loud: sounds/files/story-comic.levels.json.)
+      const [take] = takes.cueRecordings("bubblePop") as string[];
       const popped = await m.renderRecording(
-        await decoded("story-bubble-pop"),
-        files.SOUND_FILES["story-bubble-pop"].gain * (call.volume ?? 1),
+        await decoded(take),
+        files.SOUND_FILES[take].gain * (call.volume ?? 1),
         slider * m.SFX_GAIN,
       );
       const pop = {

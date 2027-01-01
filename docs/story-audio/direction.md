@@ -66,9 +66,12 @@ The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh t
 
 ## The bubbles' pop
 
-The owner, 31 Dec: "Có tiếng bong bóng nhưng rõ hơn xíu", then of a clip 3.5 dB louder "Cần rõ hơn nữa", and of three levels "Chọn mức 3".
+**A tok on wood** (the owner, 1 Jan, of six sounds of different kinds: "Tiếng bong bóng: Chọn số 2"), at the level they chose on 31 Dec ("Chọn mức 3").
 
-- **Why louder was not enough:** the recorded plop is over in 2 ms, too short to hear well at any level. The one they chose has a round bubble of our own under it, which lasts 36 ms (`scripts/sounds/bubble_pop.py`).
+- **Dry and short:** heard for 60 ms, gone in 120, most of it from 300 Hz to 1 kHz, nothing shrill and no thump. It is no note, so it is never taken for a Keeper's (`scripts/sounds/cut-story-sounds.py`).
+- **Three takes,** a little apart in pitch and as loud as each other, never the same one twice running.
+- **Never a rattle:** two on a panel are at least 1 s apart. After a knock on the same wood it waits, or it would be one knock more.
+- **Not the button's tick:** that one is half as long (32 ms), lower, about 4 dB softer, and always first.
 - **One level,** `BUBBLE_POP` in `bubble-pops.ts`, 10 dB over the first pop. On a soft or silent page it plays softer with the page, by 6 dB at the most.
 - **The effects stand 2 dB higher beside it.** Over 0.2 s, which is about how long the ear adds a sound up, the pop is level with them: it marks a bubble and never beats what the page is about.
 

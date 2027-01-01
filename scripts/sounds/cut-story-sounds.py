@@ -11,8 +11,7 @@ Then set their levels with scripts/sounds/measure.spec.ts."""
 import sys
 
 import numpy as np
-from bubble_pop import bubble_pop
-from sound_cut import SR, Cutter, fade, mix, shift, speed
+from sound_cut import SR, Cutter, fade, highpass, lowpass, mix, shift, speed
 
 cut = Cutter(sys.argv[1], sys.argv[2])
 load, save = cut.load, cut.save
@@ -53,12 +52,16 @@ save("story-patter", fade(load(f"{BREAKING}/bfh1_rock_falling_01.ogg"), 0.0, 0.2
 # A panel comes in: a page turned.
 save("story-turn", fade(load("x-RPGsounds_Kenney/OGG/bookFlip3.ogg"), 0.0, 0.05))
 # A small plop.
-plop = fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06)
-save("story-pop", plop)
-# A speech bubble comes in: the same plop, over in 2 ms and so hardly heard,
-# with a round bubble under it that lasts long enough to hear (level 3 of the
-# three the owner heard, 31 Dec).
-save("story-bubble-pop", bubble_pop(plop))
+save("story-pop", fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06))
+# A speech bubble comes in: a tok on wood, dry and short, without its thump
+# or its edge (the owner, 1 Jan, of six: "Chọn số 2"). Three takes, a little
+# apart in pitch. Each starts 5 ms in, past the ramp every sound is saved with.
+WOOD = load("x-100-CC0-wood-metal-SFX/wood_hit_07.ogg")
+for i, pitch in enumerate([1.25, 1.34, 1.17], 1):
+    tok = lowpass(highpass(speed(WOOD, pitch), 220), 3200)
+    hit = int(np.argmax(np.abs(tok) > 0.12 * np.abs(tok).max()))
+    start = max(0, hit - int(0.005 * SR))
+    save(f"story-bubble-tok-{i}", fade(tok[start : start + int(0.122 * SR)], 0.002, 0.06))
 # The stars: a bell, sped up to C6, E6 and G6 (its own note is C4, 266 Hz, measured).
 bell = load("x-ding_-_starninjas/ding.1.ogg", 0.12, 2.4)
 F0 = 266.35

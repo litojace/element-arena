@@ -22,7 +22,7 @@ export const HEARD_MS: Readonly<Record<ComicCue, number>> = {
   breathOut: 2300,
   breeze: 1900,
   bubble: 750,
-  bubblePop: 150,
+  bubblePop: 120,
   bump: 510,
   burst: 1300,
   buzz: 1160,
