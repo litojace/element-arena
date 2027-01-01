@@ -526,6 +526,20 @@
       "at": "2027-01-06T11:40:00-08:00",
       "kind": "story",
       "image": "43-plaza-lights-reel-story.jpg"
+    },
+    {
+      "id": "44-plaza-photo-reel",
+      "at": "2027-01-03T17:40:00-08:00",
+      "kind": "reel",
+      "video": "44-plaza-photo-reel.mp4",
+      "cover": "44-plaza-photo-reel-cover.jpg",
+      "caption": "Group photo. Party of 1. 📸 Wait for the second one.\n\nThe Plaza has a Photo Spot. It's better with friends.\n\nTag your party of 4.\nFree on the App Store: search TussleTails\n\n#TussleTails #CozyGames #IndieGame #MobileGames #iPhoneGames"
+    },
+    {
+      "id": "44-plaza-photo-reel-story",
+      "at": "2027-01-04T11:40:00-08:00",
+      "kind": "story",
+      "image": "44-plaza-photo-reel-story.jpg"
     }
   ]
 }
