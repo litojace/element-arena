@@ -11,6 +11,7 @@ from scipy import ndimage as nd
 from plaza import seam
 
 PER_PX = 2          # a sprite's pixels to one of the world's
+FAINT = 2            # of 255: a point with no more cover than this is empty
 RIM, RIM_TONE = 0.80, 0.42   # a crown's edge: how much it covers, how bright beside the leaves
 SHADE = 0.28        # hub-art/ground-shadow.ts PLAZA_SHADOW_ALPHA
 
@@ -73,3 +74,16 @@ def sprite(layout, work, key):
     if key.startswith("can:"):
         a[..., 3] = seam.let_go(a[..., 3], s["ay"], s["ax"], PER_PX)
     return a
+
+
+def trimmed(image, box):
+    """A sprite's picture without the empty margin its box leaves round it,
+    which a phone would keep in memory and draw with the rest, and where that
+    part lies in the box: x, y, w, h in px of the world. One clear px stays
+    round it, so its edge is as soft as it was when drawn smaller."""
+    inked = image.getchannel("A").point(lambda v: 255 * (v > FAINT)).getbbox()
+    left, top = (max(0, (at // PER_PX - 1) * PER_PX) for at in inked[:2])
+    right, bottom = (min(end, (-(-at // PER_PX) + 1) * PER_PX) for at, end in zip(inked[2:], image.size))
+    across, down = box["w"] / image.width, box["h"] / image.height
+    place = (left * across, top * down, (right - left) * across, (bottom - top) * down)
+    return image.crop((left, top, right, bottom)), [round(side, 3) for side in place]

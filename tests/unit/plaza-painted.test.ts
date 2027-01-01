@@ -6,9 +6,13 @@ import {
   inputsHash,
 } from "../../scripts/plaza-map/inputs.mjs";
 import manifest from "../../apps/client/src/plaza/painted/manifest.json";
+import { webpSize } from "./webp-size";
 import { layout } from "../../scripts/plaza-blender/plaza-layout";
 
-const SPRITES: Record<string, { file: string }> = manifest.sprites;
+const SPRITES: Record<
+  string,
+  { file: string; w: number; h: number; ink: number[] }
+> = manifest.sprites;
 
 // The Plaza's ground and what stands on it are modeled in Blender
 // (scripts/plaza-blender) and its map made from that ground, all shipped as
@@ -49,6 +53,20 @@ describe("the Plaza's pictures", () => {
     expect(onDisk).toEqual(named);
     // The service worker keeps them by this name (sw.ts).
     for (const f of onDisk) expect(f).toMatch(/^plaza-[a-z0-9-]+\.webp$/);
+  });
+
+  it("ships each sprite without the empty margin of its box", () => {
+    // The game draws the picture at its `ink`, at two pixels to a px of the
+    // world: a picture and a place that disagree would stretch or shift it.
+    for (const [key, { file, w, h, ink }] of Object.entries(SPRITES)) {
+      const [x, y, wide, tall] = ink,
+        size = webpSize(PAINTED_DIR + file);
+      expect(Math.min(x, y), key).toBeGreaterThanOrEqual(0);
+      expect(x + wide, key).toBeLessThanOrEqual(w + 0.01);
+      expect(y + tall, key).toBeLessThanOrEqual(h + 0.01);
+      expect(Math.abs(size.width / wide - 2), key).toBeLessThan(0.02);
+      expect(Math.abs(size.height / tall - 2), key).toBeLessThan(0.02);
+    }
   });
 
   it("has the map's pictures, both sizes", () => {
