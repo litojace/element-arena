@@ -152,7 +152,10 @@ import {
   tellStoryResultAgain,
 } from "./story/story-finish.js";
 import { storyRunOf } from "./story/story-arena.js";
+import { TrainingProgress } from "./training/progress.js";
+import { TrainingArena } from "./training/training-arena.js";
 import { registerStoryHandlers } from "./handlers/story.js";
+import { registerTrainingHandlers } from "./handlers/training.js";
 import { savePartyWin, type PartyWin } from "./party-wins.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
@@ -612,6 +615,7 @@ export function createArenaServer(
   };
   /** The Plaza (hub redesign phase 3): movement, the pitch, orbs, laps. */
   const plaza = new PlazaWorld();
+  const trainings = new TrainingProgress();
   const plazaAppearance = new PlazaAppearance(plaza, accounts);
   const presenceHistory = new PresenceHistory(accounts);
   /**
@@ -2001,6 +2005,7 @@ export function createArenaServer(
       arena.phase === "finished" &&
       !arena.matchId &&
       !arena.practice &&
+      !(arena instanceof TrainingArena) &&
       arena.mode !== "raid"
     ) {
       const matchId: string = randomUUID();
@@ -2859,7 +2864,8 @@ export function createArenaServer(
       quickRooms,
       partyFills,
     });
-    registerStoryHandlers(socket, {
+    /** What a room one player opens alone needs (story, training). */
+    const soloRoom = {
       requirePlayer,
       allowed,
       account,
@@ -2873,9 +2879,16 @@ export function createArenaServer(
       enableCourts,
       broadcast,
       log: connectionLog,
-      story,
       rooms,
       sessions,
+    };
+    registerStoryHandlers(socket, { ...soloRoom, story });
+    registerTrainingHandlers(socket, {
+      ...soloRoom,
+      reply,
+      withRoom,
+      accounts,
+      trainings,
     });
     registerRaidHandlers(socket, {
       requirePlayer,

@@ -24,7 +24,11 @@ import type {
   SpireWeeklyReceipt,
 } from "../../../packages/shared/src/spire-weekly.js";
 import { z } from "zod";
-import { FIGHTER_IDS } from "../../../packages/shared/src/index.js";
+import {
+  FIGHTER_IDS,
+  trainingStateSchema,
+  type TrainingResult,
+} from "../../../packages/shared/src/index.js";
 import {
   DAILY_MISSION_COUNT,
   shopBuySchema,
@@ -127,6 +131,12 @@ const matchHistoryQuerySchema = z
     kind: z.enum(MATCH_HISTORY_KINDS).optional(),
   })
   .strict();
+/** A new player's training match, as the server's room saw it end. */
+export interface TrainingReceipt {
+  accountId: string;
+  result: TrainingResult;
+  reached: number;
+}
 export interface AccountProvider {
   recordRaid?(receipt: RaidReceipt): Promise<void>;
   /** The Spire: save one cleared floor (first-clear rewards once per player). */
@@ -141,6 +151,8 @@ export interface AccountProvider {
   spireStart?(accountIds: string[]): Promise<SpireMember[]>;
   /** Coins, missions and Mythic progress after a real match or raid. */
   recordActivity?(receipt: ActivityReceipt): Promise<void>;
+  /** How a training match ended (migration 20270101120000): the coins it paid. */
+  recordTraining?(receipt: TrainingReceipt): Promise<number>;
   /** Something the game server saw in the Plaza (quests, orbs, laps); returns the player's progress. */
   recordPlaza?(event: PlazaRecord): Promise<PlazaProgress | null>;
   authenticate(token: string): Promise<Account | null>;
@@ -640,6 +652,25 @@ export function createAccountProvider(): AccountProvider {
       if (result.error)
         throw new AccountError(503, "Coins and missions could not be stored.");
     },
+    async recordTraining(receipt) {
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!url || !serviceKey)
+        throw new AccountError(
+          503,
+          "Training rewards require server storage configuration.",
+        );
+      const admin = createClient(url, serviceKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const result = await admin.rpc("arena_record_training", {
+        p_player: receipt.accountId,
+        p_result: receipt.result,
+        p_reached: receipt.reached,
+      });
+      if (result.error)
+        throw new AccountError(503, "The training could not be stored.");
+      return Number(result.data) || 0;
+    },
     async authenticate(token) {
       const scoped = client(token);
       const { data, error } = await scoped.auth.getUser(token);
@@ -960,6 +991,19 @@ export function installAccountRoutes(
       // account: the database row is the per-account record.
       log("arena-tour", end);
       res.json({ ok: true });
+    }),
+  );
+  // Whether your first battle should be the training match, and how yours
+  // ended (migration 20270101120000). The game server saves the ending.
+  app.get(
+    "/api/account/training",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(
+        trainingStateSchema.parse(
+          await provider.rpc(token, "arena_my_training", {}),
+        ),
+      );
     }),
   );
   // The daily gift (packages/shared/src/daily-gifts.ts; migration

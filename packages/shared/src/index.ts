@@ -17,6 +17,7 @@ export * from "./pick-rules.js";
 export * from "./avatars.js";
 export * from "./pets.js";
 export * from "./lobby-dens.js";
+export * from "./training.js";
 // The champions live in characters.ts; index.ts re-exports them.
 import { ability, CHARACTERS, type Character } from "./characters.js";
 export { CHARACTERS, type Character } from "./characters.js";
@@ -1901,6 +1902,8 @@ export interface Snapshot {
   arcade?: import("./arcade.js").ArcadeState;
   /** A story stage's room: which stage, its Encore, the rules shown (story/room-plan.ts). */
   story?: import("./story/room-plan.js").StorySnapshot;
+  /** A training room's lesson: its step, and why time stands still (training.ts). */
+  training?: import("./training.js").TrainingSnapshot;
   raid?: RaidState;
   /** Somnara: sent only to this player; absent from public/spectator snapshots. */
   raidDream?: import("./raid-somnara.js").RaidDreamView;
