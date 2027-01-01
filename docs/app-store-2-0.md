@@ -25,7 +25,7 @@ Every picture with champions round the device (all ten) also waits for the champ
 
 **The ten iPad pictures are APPROVED too, 1 Jan 2027 (PT): "Duyệt ảnh iPad".** One change since, asked for by the coordinating session: pictures 7 and 8 get a device about 10% larger on the iPad (already in the layout), so the owner sees those two beside the approved ones with that in mind.
 
-**New champions round the device, 1 Jan 2027: waiting for the owner's yes.** The owner asked for more variety ("nhớ chọn tướng đứng đại diện trong hình được đa dạng và dáng đướng phong phú unique"). Besides the roster, which shows everybody, a champion is in one or two pictures, never twice in one look, and no act comes back (`tests/unit/app-store-stage.test.ts`). Heads and bodies stand upright ("đừng cho dàn tướng nghiêng đầu nhiều quá"): at most one champion in a picture tips, by 5 degrees or less (`TIPPED` in `scripts/app-store/stage/cast.ts`; the test allows 6). The screens show the same champions in the same outfits:
+**New champions round the device, 1 Jan 2027: waiting for the owner's yes.** The owner asked for more variety ("nhớ chọn tướng đứng đại diện trong hình được đa dạng và dáng đướng phong phú unique"). Besides the roster, which shows everybody, a champion is in one or two pictures, never twice in one look, and no act comes back (`tests/unit/app-store-stage.test.ts`). Whoever has feet stands on them, flat, with the ground dark right under ("m đang cho 2 tướng này bay lơ lửng hả"); only Glacelle, who has none, floats, over her own shadow. Heads and bodies stand upright ("đừng cho dàn tướng nghiêng đầu nhiều quá"): at most one head in a picture tips, by 5 degrees or less (`TIPPED` in `scripts/app-store/stage/cast.ts`; the test allows 6). The screens show the same champions in the same outfits:
 
 | #   | Who stands outside                                                                              |
 | --- | ----------------------------------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ Every picture with champions round the device (all ten) also waits for the champ
 | 9   | The Mythicals of Astrabun, Pangrove, Mystowl and Halcyra; Astrabun's is on the screen too       |
 | 10  | Mossloth (Sky Pirates), Glacelle (Alma Mexicana) and the four pets                              |
 
-Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (the front two stand further out, clear of the menu's words and of EQUIP). At the retake, look at every champion and every glow in all twenty pictures at 3x, and see that nobody covers a button or a word that matters: on the iPad, picture 10's front pets get smaller or move outward, clear of PUT AWAY and of the words under the pet's name.
+Also changed since the approval, so the owner looks at them beside the approved ones at the retake: picture 2 (the tail flame's glow is whole; on the iPad Pyranda is about 5% smaller, clear of BACK) and picture 9 on the iPhone (the front two stand further out, clear of the menu's words and of EQUIP). At the retake, look at every champion and every glow in all twenty pictures at 3x, and see that nobody covers a button or a word that matters (picture 10's pets stand clear of PUT AWAY and the menu since 1 Jan, so the iPhone's device is a little smaller there).
 
 ## Promotional text (159 / 170 bytes)
 

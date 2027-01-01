@@ -9,7 +9,13 @@ import shots from "../../scripts/app-store/stage/shots.json";
 // The App Store pictures' data (scripts/app-store/stage/): what they say is
 // what the game has, and everything they name is there.
 
-type Figure = { cut: string; x: number; foot: number; on?: number | string };
+type Figure = {
+  cut: string;
+  x: number;
+  foot: number;
+  on?: number | string;
+  air?: number;
+};
 type Layout = { figures: Figure[]; device: { foot: number } };
 type Shot = Layout & {
   place: string;
@@ -72,7 +78,6 @@ describe("the App Store pictures", () => {
     }
   });
 
-  // (Owner, 1 Jan 2027: the duel's two tilted their heads the same way.)
   // The owner, 1 Jan 2027: the same champions and skins in picture after
   // picture bore. The roster, which shows everybody, does not count.
   it("bring new champions, looks and acts to every picture", () => {
@@ -145,6 +150,25 @@ describe("the App Store pictures", () => {
         `${at}: how many over 3 degrees`,
       ).toBeLessThanOrEqual(1);
     }
+  });
+
+  // The owner, 1 Jan 2027, of two drawn mid-leap: "m đang cho 2 tướng này bay
+  // lơ lửng hả". Glacelle has a tail's tip where the others have feet.
+  it("stand everybody who has feet flat on the ground", () => {
+    for (const { at, figures } of LAID)
+      for (const { cut, air = 0 } of figures) {
+        const [id, act] = POSED[cut] ?? [];
+        if (id === "glacelle") continue;
+        expect(air, `${at}: ${cut}'s lift`).toBe(0);
+        if (!act) continue;
+        expect(act.air ?? 0, `${cut}'s lift in its cut-out`).toBe(0);
+        expect(act.rot, `${cut}'s body`).toBe(0);
+        for (const leg of [act.pose?.legL, act.pose?.legR])
+          expect(
+            typeof leg === "number" ? leg : (leg?.r ?? 0),
+            `${cut}'s foot turned off the floor`,
+          ).toBe(0);
+      }
   });
 
   it("stand nobody's feet off the picture", () => {

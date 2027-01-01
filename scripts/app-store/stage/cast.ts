@@ -7,27 +7,37 @@ type Act = Omit<Partial<Parameters<typeof actor>[2]>, "x" | "y" | "h">;
 const worn = (skin: string) => ({ skin, stage: 3 });
 
 /**
- * Who tips, in degrees: everybody else holds head and body upright, whatever
- * the act in ../figures.ts does with them (owner, 1 Jan 2027: "đừng cho dàn
- * tướng nghiêng đầu nhiều quá"). One in a picture at most, never over 6.
+ * Whose head tips, in degrees: everybody else holds it upright, whatever the
+ * act in ../figures.ts does with it (owner, 1 Jan 2027: "đừng cho dàn tướng
+ * nghiêng đầu nhiều quá"). One in a picture at most, never over 6.
  */
-const TIPPED: Record<string, { head?: number; rot?: number }> = {
-  "wombolder-shrug": { head: 5 },
-  "hellforge-leap": { rot: 4 },
-  "bake-club": { rot: -4 },
-  "deck-hand": { rot: -5 },
-  "r-terradon": { head: 5 },
+const TIPPED: Record<string, number> = {
+  "wombolder-shrug": 5,
+  "hellforge-hammer": 4,
+  "r-terradon": 5,
 };
-/** An act with its head and body upright but for what TIPPED gives it. */
-function upright(key: string, act: Act): Act {
-  const { head = 0, rot = 0 } = TIPPED[key] ?? {};
-  const was = act.pose?.head;
+/** Who walks, in profile: how far each flat foot is from where it stands. */
+const STRIDES: Record<string, number> = {
+  "bake-club": 6,
+  "deck-hand": 6,
+  "malibu-surfer": 4,
+};
+/**
+ * An act as these pictures show it: the body straight, both feet flat on the
+ * floor (owner, 1 Jan 2027, of two drawn mid-leap: "m đang cho 2 tướng này
+ * bay lơ lửng hả"), and the head upright but for TIPPED.
+ */
+function grounded(key: string, act: Act): Act {
+  const { legL: _l, legR: _r, head: was, ...pose } = act.pose ?? {};
+  const head = TIPPED[key] ?? 0;
+  const stride = STRIDES[key];
   return {
     ...act,
-    rot,
+    rot: 0,
     pose: {
-      ...act.pose,
+      ...pose,
       head: typeof was === "object" ? { ...was, r: head } : head,
+      ...(stride && { legL: { dx: -stride }, legR: { dx: stride } }),
     },
   };
 }
@@ -57,12 +67,12 @@ const PHOTO: Record<CharacterId, Act> = {
   lumoth: { pose: ACTS.stretch, mood: "listening" },
 };
 
-/** What each does, by key, before it is held upright. */
+/** What each does, by key, before grounded(). */
 const CAST: Record<string, [CharacterId, Act]> = {
   // The raid: the squad as players first meet them.
-  "cindrake-stomp": ["cindrake", { pose: ACTS.stomp, mood: "determined" }],
+  "cindrake-ready": ["cindrake", { pose: ACTS.stomp, mood: "determined" }],
   "tidefin-point": ["tidefin", { pose: ACTS.point, mood: "focus" }],
-  "lumoth-flutter": ["lumoth", { pose: ACTS.leap, air: 6 }],
+  "lumoth-cheer": ["lumoth", { pose: ACTS.leap }],
   "mystowl-salute": ["mystowl", { pose: ACTS.salute }],
   // The story: its own four, as chapter 1 draws them.
   "pyranda-listen": [
@@ -72,18 +82,15 @@ const CAST: Record<string, [CharacterId, Act]> = {
   "pangrove-wave": ["pangrove", { pose: ACTS.wave }],
   "terradon-chill": ["terradon", { pose: ACTS.chill }],
   "wombolder-shrug": ["wombolder", { pose: ACTS.shrug, mood: "focus" }],
-  // The duel: one leaps in with its hammer up, the other floats and giggles.
-  "hellforge-leap": [
+  // The duel: one stands ready with its hammer, the other floats and giggles.
+  "hellforge-hammer": [
     "cindrake",
     {
       look: worn("cindrake-sunforged"),
       pose: {
         armL: { r: 40 },
         armR: { r: -95 },
-        legL: -30,
-        legR: 20,
       },
-      air: 6,
       mood: "focus",
     },
   ],
@@ -92,7 +99,6 @@ const CAST: Record<string, [CharacterId, Act]> = {
     {
       look: worn("glacelle-goldmend"),
       pose: { armL: { r: -60 }, armR: { r: 60 } },
-      air: 6,
     },
   ],
   // The 2v2 in the dojo.
@@ -100,8 +106,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
     "voltkit",
     {
       look: worn("voltkit-wa-no-kokoro"),
-      pose: { armL: 95, armR: 20, legL: -35, legR: 30, tail: -20 },
-      air: 6,
+      pose: { armL: 95, armR: 20, tail: -20 },
       mood: "focus",
     },
   ],
@@ -117,7 +122,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
     "auralynx",
     {
       look: worn("auralynx-arirang"),
-      pose: { armL: 65, armR: -30, legR: -60, legL: 6 },
+      pose: { armL: 65, armR: -30 },
       mood: "determined",
     },
   ],
@@ -127,7 +132,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
     {
       look: worn("pyranda-neon-campus"),
       dir: "left",
-      pose: { legL: -38, legR: 34, armL: -20 },
+      pose: { armL: -20 },
       mood: "determined",
     },
   ],
@@ -147,14 +152,13 @@ const CAST: Record<string, [CharacterId, Act]> = {
     "sunbara",
     { look: worn("sunbara-alma-mexicana"), pose: ACTS.sway },
   ],
-  // The climb: one flies in, one holds the floor.
+  // The climb: one strides in with its compass, one holds the floor.
   "deck-hand": [
     "voltkit",
     {
       look: worn("voltkit-sky-pirates"),
       dir: "left",
-      pose: { legL: -40, legR: 36, armL: -45, armR: 35, tail: 10 },
-      air: 8,
+      pose: { armL: -45, armR: 35 },
       mood: "focus",
     },
   ],
@@ -162,7 +166,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
     "terradon",
     {
       look: worn("terradon-wa-no-kokoro"),
-      pose: { armL: 62, armR: -20, legL: 16, legR: -16 },
+      pose: { armL: 62, armR: -20 },
       mood: "determined",
     },
   ],
@@ -172,7 +176,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
     {
       look: worn("tidefin-stars-stripes"),
       dir: "left",
-      pose: { legL: -25, legR: 28, armL: -35, armR: 40 },
+      pose: { armL: -35, armR: 40 },
     },
   ],
   monarca: [
@@ -180,14 +184,13 @@ const CAST: Record<string, [CharacterId, Act]> = {
     {
       look: worn("lumoth-alma-mexicana"),
       pose: ACTS.cheer,
-      air: 7,
     },
   ],
   cuju: [
     "wombolder",
     {
       look: worn("wombolder-hua-yun"),
-      pose: { armL: 50, armR: -62, legL: -48, legR: 4 },
+      pose: { armL: 50, armR: -62 },
     },
   ],
   "chochin-obake": [
@@ -195,8 +198,6 @@ const CAST: Record<string, [CharacterId, Act]> = {
     {
       look: worn("duskveil-wa-no-kokoro"),
       dir: "left",
-      pose: {},
-      air: 7,
     },
   ],
   // The Mythicals drawn anew for 2.0 (docs/mythicals-2-0.md).
@@ -205,15 +206,14 @@ const CAST: Record<string, [CharacterId, Act]> = {
     {
       look: worn("mystowl-goldmend"),
       dir: "left",
-      pose: { legL: 10 },
-      air: 6,
+      pose: { armL: 12 },
     },
   ],
   "thorn-warden": [
     "pangrove",
     {
       look: worn("pangrove-evergrove"),
-      pose: { armL: 62, armR: 0, legL: 12, legR: -12 },
+      pose: { armL: 62, armR: 0 },
       mood: "focus",
     },
   ],
@@ -221,13 +221,13 @@ const CAST: Record<string, [CharacterId, Act]> = {
     "halcyra",
     {
       look: worn("halcyra-starfletch"),
-      pose: { armL: 20, armR: -64, legL: 8 },
+      pose: { armL: 20, armR: -64 },
       mood: "focus",
     },
   ],
   "starlit-relic": [
     "astrabun",
-    { look: worn("astrabun-goldmend"), pose: ACTS.hop, air: 5 },
+    { look: worn("astrabun-goldmend"), pose: ACTS.hop },
   ],
   // On the beach with the pets.
   "hammock-pirate": [
@@ -254,7 +254,7 @@ const CAST: Record<string, [CharacterId, Act]> = {
 export const POSED: Record<string, [CharacterId, Act]> = Object.fromEntries(
   Object.entries(CAST).map(([key, [id, act]]) => [
     key,
-    [id, upright(key, act)],
+    [id, grounded(key, act)],
   ]),
 );
 /** A pet, by its skin's id. */

@@ -22,7 +22,7 @@
         "tall": 2.35
       },
       {
-        "cut": "cindrake-stomp",
+        "cut": "cindrake-ready",
         "x": 0.07,
         "foot": 0.87,
         "tall": 0.86
@@ -34,11 +34,10 @@
         "tall": 0.68
       },
       {
-        "cut": "lumoth-flutter",
+        "cut": "lumoth-cheer",
         "x": 0.925,
         "foot": 0.962,
-        "tall": 0.66,
-        "air": 0.06
+        "tall": 0.66
       },
       {
         "cut": "mystowl-salute",
@@ -75,7 +74,7 @@
             "tall": 2.05
           },
           {
-            "cut": "cindrake-stomp",
+            "cut": "cindrake-ready",
             "x": 0.075,
             "foot": 0.87,
             "tall": 0.68
@@ -87,17 +86,16 @@
             "tall": 0.6
           },
           {
-            "cut": "lumoth-flutter",
-            "x": 0.901,
+            "cut": "lumoth-cheer",
+            "x": 0.912,
             "foot": 0.962,
-            "tall": 0.62,
-            "air": 0.06
+            "tall": 0.54
           },
           {
             "cut": "mystowl-salute",
-            "x": 0.79,
+            "x": 0.785,
             "foot": 0.965,
-            "tall": 0.64,
+            "tall": 0.56,
             "flip": true
           }
         ],
@@ -167,9 +165,9 @@
         "figures": [
           {
             "cut": "pyranda-listen",
-            "x": 0.165,
+            "x": 0.15,
             "foot": 0.98,
-            "tall": 0.34
+            "tall": 0.32
           },
           {
             "cut": "pangrove-wave",
@@ -210,11 +208,10 @@
     },
     "figures": [
       {
-        "cut": "hellforge-leap",
+        "cut": "hellforge-hammer",
         "x": 0.135,
         "foot": 0.962,
-        "tall": 0.72,
-        "air": 0.07
+        "tall": 0.72
       },
       {
         "cut": "frostglaze-giggle",
@@ -240,11 +237,10 @@
         },
         "figures": [
           {
-            "cut": "hellforge-leap",
-            "x": 0.144,
+            "cut": "hellforge-hammer",
+            "x": 0.149,
             "foot": 0.965,
-            "tall": 0.6,
-            "air": 0.06
+            "tall": 0.6
           },
           {
             "cut": "frostglaze-giggle",
@@ -331,63 +327,63 @@
       },
       {
         "cut": "r-tidefin",
-        "x": 0.07,
+        "x": 0.065,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-pangrove",
         "x": 0.154,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-cindrake",
         "x": 0.253,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-coilemur",
         "x": 0.352,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-pyranda",
         "x": 0.451,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-voltkit",
         "x": 0.549,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-astrabun",
         "x": 0.648,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-wombolder",
         "x": 0.747,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-mystowl",
         "x": 0.846,
         "foot": 0.965,
-        "tall": 0.66
+        "tall": 0.61
       },
       {
         "cut": "r-glacelle",
         "x": 0.945,
         "foot": 0.965,
-        "tall": 0.66,
+        "tall": 0.61,
         "air": 0.04
       }
     ],
@@ -543,7 +539,7 @@
     "figures": [
       {
         "cut": "kyudoka",
-        "x": 0.084,
+        "x": 0.085,
         "foot": 0.87,
         "tall": 0.68
       },
@@ -558,14 +554,13 @@
         "x": 0.899,
         "foot": 0.87,
         "tall": 0.66,
-        "air": 0.05,
         "flip": true
       },
       {
         "cut": "taekwondo",
-        "x": 0.805,
+        "x": 0.8,
         "foot": 0.962,
-        "tall": 0.56
+        "tall": 0.52
       }
     ],
     "air": "petals",
@@ -600,14 +595,13 @@
             "x": 0.921,
             "foot": 0.785,
             "tall": 0.465,
-            "air": 0.05,
             "flip": true
           },
           {
             "cut": "taekwondo",
             "x": 0.828,
             "foot": 0.965,
-            "tall": 0.458
+            "tall": 0.425
           }
         ]
       }
@@ -638,15 +632,15 @@
       },
       {
         "cut": "panadero",
-        "x": 0.065,
+        "x": 0.066,
         "foot": 0.87,
         "tall": 0.9
       },
       {
         "cut": "shinobi",
-        "x": 0.81,
+        "x": 0.805,
         "foot": 0.962,
-        "tall": 0.72
+        "tall": 0.64
       },
       {
         "cut": "luchador",
@@ -687,7 +681,7 @@
             "cut": "shinobi",
             "x": 0.828,
             "foot": 0.965,
-            "tall": 0.616
+            "tall": 0.547
           },
           {
             "cut": "luchador",
@@ -717,10 +711,9 @@
     "figures": [
       {
         "cut": "deck-hand",
-        "x": 0.115,
+        "x": 0.09,
         "foot": 0.962,
-        "tall": 0.95,
-        "air": 0.16,
+        "tall": 0.8,
         "flip": true
       },
       {
@@ -750,7 +743,6 @@
             "x": 0.12,
             "foot": 0.962,
             "tall": 0.72,
-            "air": 0.14,
             "flip": true
           },
           {
@@ -790,8 +782,7 @@
         "cut": "monarca",
         "x": 0.075,
         "foot": 0.87,
-        "tall": 1.1,
-        "air": 0.08
+        "tall": 1.1
       },
       {
         "cut": "cuju",
@@ -832,8 +823,7 @@
             "cut": "monarca",
             "x": 0.06,
             "foot": 0.85,
-            "tall": 0.767,
-            "air": 0.08
+            "tall": 0.767
           },
           {
             "cut": "cuju",
@@ -883,8 +873,7 @@
         "cut": "oracle-porcelain",
         "x": 0.806,
         "foot": 0.962,
-        "tall": 0.44,
-        "air": 0.03
+        "tall": 0.44
       },
       {
         "cut": "nightfeather",
@@ -916,16 +905,15 @@
           },
           {
             "cut": "starlit-relic",
-            "x": 0.16,
+            "x": 0.14,
             "foot": 0.965,
-            "tall": 0.37
+            "tall": 0.35
           },
           {
             "cut": "oracle-porcelain",
             "x": 0.832,
             "foot": 0.965,
-            "tall": 0.34,
-            "air": 0.02
+            "tall": 0.34
           },
           {
             "cut": "nightfeather",
@@ -950,7 +938,7 @@
     "device": {
       "x": 0.5,
       "foot": 0.91,
-      "wide": 0.54
+      "wide": 0.5
     },
     "figures": [
       {
@@ -961,34 +949,34 @@
       },
       {
         "cut": "sproutling",
-        "x": 0.155,
-        "foot": 0.962,
-        "tall": 0.36
+        "x": 0.075,
+        "foot": 0.965,
+        "tall": 0.27
       },
       {
         "cut": "dragonling",
-        "x": 0.275,
-        "foot": 0.962,
-        "tall": 0.36
+        "x": 0.185,
+        "foot": 0.965,
+        "tall": 0.27
       },
       {
         "cut": "paletero",
-        "x": 0.914,
-        "foot": 0.855,
-        "tall": 0.72,
-        "air": 0.07
+        "x": 0.872,
+        "foot": 0.86,
+        "tall": 0.66,
+        "air": 0.1
       },
       {
         "cut": "quillpup",
-        "x": 0.84,
+        "x": 0.935,
         "foot": 0.97,
-        "tall": 0.32
+        "tall": 0.28
       },
       {
         "cut": "captain",
-        "x": 0.715,
-        "foot": 0.962,
-        "tall": 0.3
+        "x": 0.82,
+        "foot": 0.965,
+        "tall": 0.26
       }
     ],
     "air": "bubbles",
@@ -1014,34 +1002,34 @@
           },
           {
             "cut": "sproutling",
-            "x": 0.12,
+            "x": 0.098,
             "foot": 0.98,
-            "tall": 0.34
+            "tall": 0.28
           },
           {
             "cut": "dragonling",
-            "x": 0.285,
+            "x": 0.2,
             "foot": 0.98,
-            "tall": 0.33
+            "tall": 0.25
           },
           {
             "cut": "paletero",
-            "x": 0.899,
-            "foot": 0.845,
-            "tall": 0.64,
-            "air": 0.04
+            "x": 0.907,
+            "foot": 0.85,
+            "tall": 0.57,
+            "air": 0.1
           },
           {
             "cut": "quillpup",
-            "x": 0.835,
+            "x": 0.927,
             "foot": 0.98,
-            "tall": 0.36
+            "tall": 0.25
           },
           {
             "cut": "captain",
-            "x": 0.69,
+            "x": 0.662,
             "foot": 0.98,
-            "tall": 0.28
+            "tall": 0.23
           }
         ]
       }
