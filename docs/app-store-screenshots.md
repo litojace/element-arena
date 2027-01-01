@@ -93,7 +93,7 @@ uses screens already taken, `PERCENT=40 SAMPLES=10` makes drafts.
 | 6   | EVERYONE VS. EVERYONE    | A free-for-all in Sweet Kitchen      | The kitchen, seen from its counter       |
 | 7   | CLIMB 70 FLOORS          | Ascendant Prismell on floor 50       | The Spire over its fields                |
 | 8   | THE PLAZA IS THE VIBE    | The Plaza                            | The Plaza, seen from its square          |
-| 9   | FITS FOR DAYS            | The Wardrobe (no price, no coins)    | The locker room den                      |
+| 9   | FITS FOR DAYS            | The Wardrobe (no price, no coins)    | The spaceship den                        |
 | 10  | PETS THAT TAG ALONG      | My Pets                              | The beach den                            |
 
 What the pictures say and who stands where is data: `stage/shots.json` (each
@@ -106,6 +106,11 @@ code, the roster to all the champions, and every name to something that exists.
   own (`stage/view.py`), so a figure that stands upright is drawn in its true
   shape. `foreground.py` measures each one and stops when one is squashed by
   over 0.4% or leans over 0.1 degrees.
+- **Nobody is overexposed** (owner, 1 Jan 2027). `foreground.py` turns the
+  place's light down until the brightest spot of a figure is its drawing's own
+  color: the light only shades, it never adds.
+- **Everyone acts their own way.** No two in a picture share a pose and a
+  mood, and the duel's two lean to each other (the same test).
 - **The screen is the capture, to the pixel.** The rendered device has an
   opening; `picture.py` lays the capture behind it, straight, whole, in its own
   colors. A capture of another shape stops the run (`screen.py`).

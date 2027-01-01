@@ -20,11 +20,11 @@ const PHOTO: Record<CharacterId, Act> = {
   mystowl: { pose: ACTS.salute },
   glacelle: { pose: ACTS.leap, mood: "listening" },
   // On the deck behind them.
-  halcyra: { pose: ACTS.guard, mood: "focus" },
+  halcyra: { pose: ACTS.point, mood: "focus" },
   mossloth: { pose: ACTS.stretch },
   terradon: { pose: ACTS.shrug, mood: "listening" },
   shadopus: { pose: ACTS.chill, mood: "focus" },
-  sunbara: { pose: ACTS.cheer },
+  sunbara: { pose: mirrored(ACTS.wave) },
   // On top of the device.
   auralynx: { pose: ACTS.wave },
   duskveil: { pose: ACTS.chill },
@@ -56,14 +56,23 @@ export const POSED: Record<string, [CharacterId, Act]> = {
   "mystowl-point": ["mystowl", { pose: ACTS.point, mood: "focus" }],
   "coilemur-sway": ["coilemur", { pose: ACTS.sway, mood: "determined" }],
   "shadopus-dare": ["shadopus", { pose: ACTS.dare, mood: "focus" }],
-  "auralynx-wave": ["auralynx", { pose: ACTS.wave }],
+  "auralynx-wave": [
+    "auralynx",
+    { pose: mirrored(ACTS.wave), mood: "listening" },
+  ],
   "duskveil-chill": ["duskveil", { pose: ACTS.chill }],
   "mossloth-wave": ["mossloth", { pose: ACTS.wave }],
-  "pyranda-dance": ["pyranda", { pose: ACTS.dance }],
+  "pyranda-dance": ["pyranda", { pose: ACTS.dance, mood: "listening" }],
   "coilemur-dance": ["coilemur", { pose: mirrored(ACTS.dance) }],
   // The Mythicals drawn anew for 2.0 (docs/mythicals-2-0.md).
-  hellforge: ["cindrake", { look: worn("cindrake-sunforged") }],
-  frostglaze: ["glacelle", { look: worn("glacelle-goldmend") }],
+  hellforge: [
+    "cindrake",
+    { look: worn("cindrake-sunforged"), pose: ACTS.charge, mood: "focus" },
+  ],
+  frostglaze: [
+    "glacelle",
+    { look: worn("glacelle-goldmend"), pose: ACTS.chill, mood: "focus" },
+  ],
   // The duel: one leaps in with its hammer up, the other floats and giggles,
   // each leaning to its rival.
   "hellforge-leap": [
@@ -91,8 +100,14 @@ export const POSED: Record<string, [CharacterId, Act]> = {
       air: 6,
     },
   ],
-  emberkiln: ["pyranda", { look: worn("pyranda-goldmend") }],
-  thunderglaze: ["voltkit", { look: worn("voltkit-goldmend") }],
+  emberkiln: [
+    "pyranda",
+    { look: worn("pyranda-goldmend"), pose: ACTS.sway, mood: "listening" },
+  ],
+  thunderglaze: [
+    "voltkit",
+    { look: worn("voltkit-goldmend"), pose: ACTS.cheer },
+  ],
   // Everybody, for the class photo.
   ...Object.fromEntries(
     Object.entries(PHOTO).map(([id, act]) => [

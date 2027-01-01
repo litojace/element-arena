@@ -72,6 +72,28 @@ describe("the App Store pictures", () => {
     }
   });
 
+  // (Owner, 1 Jan 2027: the duel's two tilted their heads the same way.)
+  it("give everyone in a picture an act of their own", () => {
+    for (const { at, figures } of LAID) {
+      const acts = figures
+        .filter((f) => POSED[f.cut])
+        .map((f) => {
+          const [, { pose, mood }] = POSED[f.cut]!;
+          return JSON.stringify([pose, mood ?? "happy"]);
+        });
+      expect(new Set(acts).size, at).toBe(acts.length);
+    }
+  });
+
+  it("lean the duel's two to each other", () => {
+    for (const { at, figures } of LAID.filter((l) => l.at.startsWith("duel"))) {
+      const [left, right] = [...figures].sort((a, b) => a.x - b.x);
+      const tilt = (f?: Figure) => POSED[f!.cut]![1].pose!.head;
+      expect(tilt(left), at).toBeGreaterThan(0);
+      expect(tilt(right), at).toBeLessThan(0);
+    }
+  });
+
   it("stand nobody's feet off the picture", () => {
     for (const { at, figures } of LAID)
       for (const f of figures) {

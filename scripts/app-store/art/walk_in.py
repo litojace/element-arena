@@ -57,7 +57,7 @@ def plaza(layout):
     scene.the_ground(layout, PLAZA_GROUND, 4.0)
     x0, x1, y0, y1 = PLAZA_GROUND
     for s in layout["standing"]:
-        if not (x0 < s["x"] < x1 and y0 < s["y"] < y1):
+        if s["key"].startswith(MADE_WAY) or not (x0 < s["x"] < x1 and y0 < s["y"] < y1):
             continue
         before = set(bpy.context.scene.objects)
         scene.one_thing(s["key"], layout)
@@ -71,6 +71,8 @@ def plaza(layout):
     return air.AIR
 
 
+# The picture's device stands where the fountain does.
+MADE_WAY = "fountain-"
 PLAZA_GROUND = 300, 2400, -260, 1330
 PLAZA_SPOT = 1350, 1290
 PLACES = {"plaza": (plaza, lambda layout: camera(PLAZA_SPOT, .95, 2100.0)), "kitchen": (kitchen, lambda layout: camera(KITCHEN_SPOT, .65, 2100.0))}

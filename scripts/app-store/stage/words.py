@@ -73,3 +73,14 @@ def laid(text, size, x, top, tall, align):
     for over in (under, layer(CREAM, 0)):
         soft.alpha_composite(over)
     return soft, box
+
+
+def on_sign(im, text, color, box):
+    """Words on a sign of the place, which the game writes there itself
+    (a painting holds none): in the middle of the sign's box, in px."""
+    left, top, right, bottom = box
+    font, gap = _sized((bottom - top) * .56), 0
+    wide = width(font, text, gap)
+    if wide > right - left:
+        raise ValueError(f'"{text}" is {wide:.0f} px wide and its sign {right - left:.0f}')
+    _line(ImageDraw.Draw(im), font, text, (left + right - wide) / 2, bottom - (bottom - top) * .22, gap, color)

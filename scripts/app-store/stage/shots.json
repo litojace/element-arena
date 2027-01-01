@@ -791,7 +791,7 @@
         "cut": "pyranda-dance",
         "x": 0.19,
         "foot": 0.97,
-        "tall": 1.0
+        "tall": 0.95
       },
       {
         "cut": "sunbara-cheer",
@@ -817,21 +817,21 @@
       "ipad-13": {
         "words": {
           "x": 0.5,
-          "top": 0.045,
-          "tall": 0.1,
+          "top": 0.035,
+          "tall": 0.082,
           "align": "center"
         },
         "device": {
           "x": 0.5,
-          "foot": 0.905,
-          "wide": 0.66
+          "foot": 0.9,
+          "wide": 0.6
         },
         "figures": [
           {
             "cut": "pyranda-dance",
             "x": 0.225,
             "foot": 0.965,
-            "tall": 0.9
+            "tall": 0.855
           },
           {
             "cut": "sunbara-cheer",
@@ -856,7 +856,7 @@
     }
   },
   "shop": {
-    "place": "locker",
+    "place": "space",
     "capture": "9-shop.png",
     "headline": "Fits for days",
     "words": {
@@ -872,29 +872,29 @@
     },
     "figures": [
       {
-        "cut": "emberkiln",
-        "x": 0.19,
-        "foot": 0.96,
-        "tall": 0.72
+        "cut": "hellforge",
+        "x": 0.075,
+        "foot": 0.86,
+        "tall": 0.62
       },
       {
-        "cut": "hellforge",
-        "x": 0.065,
-        "foot": 0.88,
-        "tall": 0.74
+        "cut": "emberkiln",
+        "x": 0.215,
+        "foot": 0.97,
+        "tall": 0.58
       },
       {
         "cut": "frostglaze",
-        "x": 0.81,
+        "x": 0.795,
         "foot": 0.96,
-        "tall": 0.72,
+        "tall": 0.58,
         "air": 0.05
       },
       {
         "cut": "thunderglaze",
-        "x": 0.935,
-        "foot": 0.88,
-        "tall": 0.76
+        "x": 0.93,
+        "foot": 0.86,
+        "tall": 0.66
       }
     ],
     "air": "gold-dust",
@@ -913,29 +913,29 @@
         },
         "figures": [
           {
-            "cut": "emberkiln",
-            "x": 0.225,
-            "foot": 0.965,
-            "tall": 0.648
+            "cut": "hellforge",
+            "x": 0.1,
+            "foot": 0.84,
+            "tall": 0.5
           },
           {
-            "cut": "hellforge",
-            "x": 0.07,
-            "foot": 0.875,
-            "tall": 0.546
+            "cut": "emberkiln",
+            "x": 0.22,
+            "foot": 0.98,
+            "tall": 0.48
           },
           {
             "cut": "frostglaze",
-            "x": 0.775,
-            "foot": 0.965,
-            "tall": 0.648,
+            "x": 0.78,
+            "foot": 0.96,
+            "tall": 0.48,
             "air": 0.05
           },
           {
             "cut": "thunderglaze",
-            "x": 0.9299999999999999,
-            "foot": 0.875,
-            "tall": 0.561
+            "x": 0.9,
+            "foot": 0.84,
+            "tall": 0.52
           }
         ]
       }
@@ -1029,15 +1029,15 @@
           },
           {
             "cut": "auralynx-wave",
-            "x": 0.905,
-            "foot": 0.87,
-            "tall": 0.64
+            "x": 0.925,
+            "foot": 0.845,
+            "tall": 0.66
           },
           {
             "cut": "quillpup",
-            "x": 0.865,
+            "x": 0.835,
             "foot": 0.98,
-            "tall": 0.37
+            "tall": 0.36
           },
           {
             "cut": "captain",

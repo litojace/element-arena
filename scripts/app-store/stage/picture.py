@@ -33,7 +33,11 @@ def scenery(place, v, folder):
     box = [(l - x0) * sharp, (t - r0) * sharp, (r - x0) * sharp, (b - r0) * sharp]
     if sharp < .85 * v.unit:
         print(f"NOTE {place['picture']} is enlarged {v.unit / sharp:.2f} times")
-    im = im.resize(v.size, Image.LANCZOS, box=box).filter(ImageFilter.GaussianBlur(FAR * v.size[1]))
+    im = im.resize(v.size, Image.LANCZOS, box=box)
+    for sign in place.get("signs", []):
+        l, t, r, b = sign["box"]
+        words.on_sign(im, sign["text"], sign["color"], [(l - v.left) * v.unit, (t - v.top) * v.unit, (r - v.left) * v.unit, (b - v.top) * v.unit])
+    im = im.filter(ImageFilter.GaussianBlur(FAR * v.size[1]))
     return ImageEnhance.Color(im).enhance(place.get("vivid", 1))
 
 
