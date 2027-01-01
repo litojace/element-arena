@@ -160,7 +160,7 @@
     ]
   },
   "peaks_wide": {
-    "inputs": "e71bbf62108661c05cad767bec8de32fac6e28e4416e01f2f0705fdd50a64c42",
+    "inputs": "042e9f6d7c65218bc12f8be3636c833434ccf7f94e24ac87a126bbc64cb50f0d",
     "scripts": [
       "scripts/comic-blender/peaks_wide/__init__.py",
       "scripts/comic-blender/peaks_wide/air.py",

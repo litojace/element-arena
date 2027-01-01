@@ -37,7 +37,7 @@ def round_it(a, v, proud=0.0):
 
 
 def body(s):
-    bronze = hue("#9a6c48", second="#6f8a76", rough=0.42, metal=0.45, mottle=0.24, bump=0.4, worn=0.5, vary=0)
+    bronze = hue("#c07a46", second="#8a8a62", rough=0.46, metal=0.25, mottle=0.24, bump=0.4, worn=0.5, vary=0)
     inside = [(WIDE * 0.80, TALL * 0.985), (WIDE * 0.72, TALL * 0.86), (WIDE * 0.84, TALL * 0.62), (0.004, TALL * 0.55)]
     s.use(bronze).lathe([(WIDE * r, TALL * v) for r, v in SIDE] + inside[:2], 72, close=False)
     s.use(hue("#3a2c34", second="#54424a", worn=0, vary=0)).lathe(inside[1:], 48, close=False)
