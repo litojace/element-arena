@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import {
   partsFor,
+  raisedKey,
   rigAnchors,
   rigAssets,
 } from "../../apps/client/src/animation/assets";
@@ -18,7 +19,7 @@ import {
   BACK_PIECE_LAYER,
 } from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
-import { holdsMallet } from "../../apps/client/src/art/held-piece";
+import { holdsMallet, holdsPiece } from "../../apps/client/src/art/held-piece";
 import {
   raisedDrawingsOf,
   redesignOf,
@@ -98,13 +99,21 @@ describe("cute proportions", () => {
           !a.key.includes("-raised") &&
           holdsMallet(svgMarkup(atob(a.url.split(",")[1]))),
       );
+      // From the front both raised arms share one drawing, mirrored, unless the
+      // left paw holds what its champion hugs (champion-redesign/hugged.ts).
+      const hugged = assets.filter(
+        (a) =>
+          a.key === raisedKey(id, "down", "armL") &&
+          holdsPiece(svgMarkup(atob(a.url.split(",")[1]))),
+      );
       expect(assets).toHaveLength(
         partsFor(id).length * 4 -
           borrowedParts(id).length -
           emptyParts(id).length +
           12 +
           raised.length +
-          mallets.length,
+          mallets.length +
+          hugged.length,
       );
       expect(partsFor(id).length).toBe(
         13 +
