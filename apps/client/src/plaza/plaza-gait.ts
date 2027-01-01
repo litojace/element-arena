@@ -133,7 +133,11 @@ function setOnFeet(
     long = legOf(id),
     seen = { ...stride, toX: stride.toX * mirror },
     [L, R] = stride.feet.map((foot) =>
-      legAt({ ...foot, x: foot.x * mirror }, seen, long),
+      legAt(
+        { ...foot, x: foot.x * mirror, line: foot.line * mirror },
+        seen,
+        long,
+      ),
     ) as [LegAt, LegAt],
     { share } = stride;
   out.legL = L.turn * size * share;

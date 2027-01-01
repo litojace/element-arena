@@ -46,8 +46,8 @@ const OWN_LEG: Partial<Record<CharacterId, number>> = {
 };
 export const legOf = (id: CharacterId) => OWN_LEG[id] ?? LEG;
 
-/** So much of a foot's way its hip goes along with it, and so far at most: a
- *  longer stride would have the leg's top out from under the belly. */
+/** So much of a foot's way along its line its hip goes with it, and so far at
+ *  most: a longer stride would have the leg's top out from under the belly. */
 const HIPS_GO = 0.45;
 const HIPS_MOST = 5.6;
 /** How far a stub of a leg turns at most (its sine). */
@@ -70,7 +70,8 @@ export function legAt(
   { rise, toX, toY, going }: Stride,
   long: number,
 ) {
-  const x = Math.max(-HIPS_MOST, Math.min(HIPS_MOST, foot.x * HIPS_GO)),
+  const ahead = (foot.x - foot.line) * HIPS_GO,
+    x = foot.line + Math.max(-HIPS_MOST, Math.min(HIPS_MOST, ahead)),
     out = (foot.x - x) / long,
     turn =
       -Math.asin(Math.max(-TURNS_MOST, Math.min(TURNS_MOST, out))) +

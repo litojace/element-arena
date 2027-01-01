@@ -44,6 +44,9 @@ export interface Foot {
   /** Where the foot is, from where it stands at rest. */
   x: number;
   y: number;
+  /** The line it walks on, from where it stands at rest: its hip comes over
+   *  that, so that the leg reaches as far ahead of it as behind. */
+  line: number;
   /** How high it is over the ground. */
   up: number;
   /** On the ground, and staying there. */
@@ -104,11 +107,13 @@ const swung = (k: number) => smooth(k) - 0.45 * k * (1 - k) ** 2;
 const comesBack = (k: number) => k * k * (1 - k);
 /** How long that takes to follow a turn (s). */
 const TURNS_OVER = 0.08;
+/** And how long the hips take over the line they walk on, and back (s). */
+const LINES_UP = 0.07;
 
 export class Walk {
   private readonly feet: [Foot, Foot] = [
-    { x: 0, y: 0, up: 0, down: true },
-    { x: 0, y: 0, up: 0, down: true },
+    { x: 0, y: 0, line: 0, up: 0, down: true },
+    { x: 0, y: 0, line: 0, up: 0, down: true },
   ];
   /** How far through its two steps, 0 to 1: the first foot lands at 0. */
   private phase = 0;
@@ -171,7 +176,7 @@ export class Walk {
   /** Both feet put down where they stand at rest. */
   private settle() {
     for (const foot of this.feet)
-      Object.assign(foot, { x: 0, y: 0, up: 0, down: true });
+      Object.assign(foot, { x: 0, y: 0, line: 0, up: 0, down: true });
     this.homing = -1;
     this.stepping = false;
   }
@@ -202,6 +207,7 @@ export class Walk {
     feet.forEach((foot, i) => {
       const at = (this.phase + i * 0.5) % 1,
         line = -now.stands[i]! * (now.lateral ? NARROWS.side : NARROWS.front);
+      foot.line += (line - foot.line) * toward(dt, LINES_UP);
       if (at < down) {
         foot.x -= now.dx * grip;
         foot.y -= now.dy * grip;
@@ -249,6 +255,7 @@ export class Walk {
     this.stepping = false;
     this.rise -= this.rise * toward(dt, 0.07);
     const { feet } = this;
+    for (const foot of feet) foot.line -= foot.line * toward(dt, LINES_UP);
     if (this.homing < 0) {
       const off = feet.map((f) =>
         f.up > 0.05 ? 99 : Math.hypot(f.x, f.y),
