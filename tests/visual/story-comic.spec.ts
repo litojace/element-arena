@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import {
+  allPagesIn,
   checkEveryPage,
   label,
   openComic,
@@ -95,7 +96,7 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     COMIC,
     "en",
     { ...PHONE, phone: true },
-    { musicOff: true },
+    { musicOff: true, whole: false },
   );
   try {
     const comic = page.locator(".story-comic");
@@ -114,8 +115,10 @@ test("reading: next, back, a reply's own page, skip; nothing fetched", async ({
     // A reader has touched the game before a comic opens. A key the comic
     // doesn't act on starts the audio now, as that touch would: the full
     // Chromium asks for the tab's icon again when a page's audio starts,
-    // which is the browser's fetch, not the comic's.
+    // which is the browser's fetch, not the comic's. (At once: it asks at
+    // the first sound to be heard, and the first page has one.)
     await page.keyboard.press("Shift");
+    await allPagesIn(page);
     for (let quiet = 0, seen = -1; quiet < 4;) {
       quiet = fetched.length === seen ? quiet + 1 : 0;
       seen = fetched.length;
@@ -375,6 +378,7 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
       w.__comicDone = w.__storyComic.open("ch1.opening");
     });
     await expect(comic).toBeVisible({ timeout: 30_000 });
+    await allPagesIn(page);
     await expect(comic).not.toHaveClass(/is-moving/);
     await expect(page.locator(".sc-live")).toHaveCount(1);
     // Still: panel 1's tuft stays; the burst's clods aren't drawn.

@@ -3,12 +3,9 @@
  * the moment it shows, a line of bare words says it is coming, and leaving
  * the map or picking something else on it calls it off.
  */
-import { t } from "../../i18n";
+import { comingSign } from "../comic/coming-sign";
 import type { ComicOpening } from "../comic/comic-screen";
 import type { WorldTab } from "./world-model";
-
-/** A comic got ready behind the trail opens before this: no sign then. */
-export const SIGN_AFTER_MS = 300;
 
 export interface ComicWait {
   /**
@@ -37,12 +34,9 @@ export function comicWait(
       sign.classList.toggle("is-book", from === "notebook");
       sign.setAttribute("role", "status");
       layer.append(sign);
-      const timer = setTimeout(() => {
-        sign.textContent = t("storymap.comic.opening");
-        sign.classList.add("is-shown");
-      }, SIGN_AFTER_MS);
+      const takeBack = comingSign(sign);
       const over = () => {
-        clearTimeout(timer);
+        takeBack();
         sign.remove();
         if (waiting === wait) waiting = undefined;
       };
