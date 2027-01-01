@@ -72,9 +72,7 @@ def mix(comic):
         a, z = int(b["at"] / 1000 * RATE), int(b["until"] / 1000 * RATE)
         for layer in b["layers"]:
             x = np.resize(recording(layer["file"]), z)[a:z]
-            band = butter(2, [layer["above"], min(layer["below"], RATE * 0.49)],
-                          "bandpass", fs=RATE, output="sos")
-            out["beds"][a:z] += sosfilt(band, x) * layer["level"] * FX
+            out["beds"][a:z] += x * layer["level"] * FX
     return out
 
 

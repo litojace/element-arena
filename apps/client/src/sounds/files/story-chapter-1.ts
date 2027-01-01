@@ -8,7 +8,6 @@ import whistleUrl from "../story-whistle.m4a";
 import chimeUrl from "../story-crystal-chime.m4a";
 import snortUrl from "../story-snort.m4a";
 import settleUrl from "../story-settle.m4a";
-import pebblesUrl from "../story-pebbles.m4a";
 import bonkUrl from "../story-bonk.m4a";
 import waterUrl from "../story-water.m4a";
 import bubbleUrl from "../story-bubble.m4a";
@@ -19,7 +18,6 @@ export const STORY_CHAPTER_1_SOUNDS = {
   "story-crystal-chime": { url: chimeUrl, gain: 0.043 },
   "story-snort": { url: snortUrl, gain: 0.127 },
   "story-settle": { url: settleUrl, gain: 0.062 },
-  "story-pebbles": { url: pebblesUrl, gain: 0.119 },
   "story-bonk": { url: bonkUrl, gain: 0.367 },
   "story-water": { url: waterUrl, gain: 0.085 },
   "story-bubble": { url: bubbleUrl, gain: 0.054 },

@@ -1,6 +1,6 @@
 /**
  * What the results' stage has to hold before a match ends: everyone who may
- * stand on it, however it ends, and which court is behind them.
+ * stand on it, however it ends. Which court is behind them: stage/ground.ts.
  */
 import type { CharacterId, Snapshot } from "@arena/shared";
 import {
@@ -26,8 +26,6 @@ export interface StagePlan {
   /** How many stand together (a side's; everyone in a free-for-all). */
   together: number;
   boss?: { id: RaidBossId; gilded: boolean };
-  /** The ground they stand on, by name. */
-  ground: string;
 }
 /** How a fighter is dressed: the match's own answer (app/identity.ts). */
 export type Dress = (
@@ -62,11 +60,6 @@ const withoutScene = (look: RaidLoadout): RaidLoadout => ({
   ...look,
   victory: undefined,
 });
-function groundName(s: Snapshot) {
-  const climb = s.raid?.spire;
-  if (climb) return `spire ${climb.zone ?? ""} ${climb.floor} ${climb.kind}`;
-  return s.raid ? `raid ${s.raid.boss}` : `court ${s.arena ?? ""}`;
-}
 
 export function stagePlan(s: Snapshot, myId: string, dress: Dress): StagePlan {
   const here = candidates(s, myId),
@@ -88,6 +81,5 @@ export function stagePlan(s: Snapshot, myId: string, dress: Dress): StagePlan {
     together: raid || podium ? here.length : s.mode === "teams" ? 2 : 1,
     boss:
       raid && !raid.spire ? { id: raid.boss, gilded: raid.gilded } : undefined,
-    ground: groundName(s),
   };
 }

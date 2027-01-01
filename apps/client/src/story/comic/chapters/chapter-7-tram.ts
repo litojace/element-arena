@@ -177,7 +177,10 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 5000,
-          cues: [{ at: 300, cue: "mm" }],
+          cues: [
+            { at: 300, cue: "fawnInTheRail" },
+            { at: 1200, cue: "tramBell" },
+          ],
           shake: { at: 1900, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.08 },
@@ -396,7 +399,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-stop",
           width: 1,
           ms: 3600,
-          cues: [{ at: 300, cue: "mm", cutAfter: 350 }],
+          cues: [{ at: 300, cue: "fawnCutOff" }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.06 },
             to: { x: 0, y: 0, zoom: 1.12 },
@@ -464,7 +467,7 @@ export const CHAPTER_7_TRAM: Comic = {
           backdrop: "coilworks-rail-close",
           width: 1,
           ms: 2600,
-          cues: [{ at: 400, cue: "mm", cutAfter: 700, fadeOut: 400 }],
+          cues: [{ at: 400, cue: "fawnHearsThem" }],
           sounds: [
             {
               text: "mm~",

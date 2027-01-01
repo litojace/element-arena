@@ -73,6 +73,10 @@ export function storyResultOf(state: Snapshot) {
     : undefined;
 }
 
+/** The stars the kept result saved, if it is stage `id`'s: 0 otherwise. */
+export const savedStars = (id: string): number =>
+  latest?.result.stageId === id ? (latest.result.recorded?.stars ?? 0) : 0;
+
 /** For tests: forget the kept result. */
 export const forgetStoryResult = () => (latest = undefined);
 

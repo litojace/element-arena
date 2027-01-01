@@ -7,6 +7,9 @@
 //                      game's own clock, however slow this machine draws:
 //                      ffmpeg -framerate 30 -i walk/%04d.png walk.mp4
 //
+//   LOOK=animals-film  frames of every animal in the real Plaza, by the pond
+//                      and by the cat's bench, by day and by night
+//
 // The cat and the ducks never walk in the game. A checkout whose cat and
 // ducks have a walk shows it in the second set; the others leave them out.
 import { test, type Page } from "@playwright/test";
@@ -261,3 +264,171 @@ test("animals walk", async ({ browser }) => {
   }
   await ctx.close();
 });
+
+/** Every animal in two scenes of the real Plaza, by day and by night. The
+ *  butterflies over the lawn and the dragonflies keep to paths of their own,
+ *  so they stay in view; all else is the game's, sent on its way at the start
+ *  or at the frame named. At `LEAPS_AT` all three koi leap and the ducks
+ *  upend. */
+const FLIERS = {
+  butterflies: [
+    [-150, -30],
+    [-105, -62],
+    [-60, -36],
+    [70, -56],
+    [120, -24],
+    [165, -58],
+    [-190, -66],
+  ],
+  dragonflies: {
+    "#4fd0ff": [-120, 90],
+    "#ff7fb8": [-60, 120],
+    "#8fe36a": [30, 100],
+  },
+};
+const LEAPS_AT = [45, 125];
+/** Places are off your feet; a pigeon takes wing at the frame `flies`. */
+const SCENES = {
+  pond: {
+    you: [2210, 1300],
+    dog: { from: [-300, -34], to: [330, -34] },
+    sparrow: { from: [-130, 24], to: [-70, 24] },
+    pigeons: [
+      { from: [40, 14], to: [130, 14], flies: 0 },
+      { from: [90, -88], to: [-260, -60], flies: 100 },
+    ],
+    frames: 180,
+  },
+  bench: {
+    you: [1085, 700],
+    dog: { from: [-75, 60], to: [-75, 60] },
+    sparrow: { from: [120, 62], to: [60, 62] },
+    pigeons: [
+      { from: [-190, 44], to: [-110, 44], flies: 0 },
+      { from: [60, 92], to: [-40, 92], flies: 0 },
+    ],
+    frames: 150,
+  },
+} as const;
+
+/** Keeps the fliers over the lawn and the pond on their own paths. */
+const steerFliers = async (page: Page, [x, y]: readonly [number, number]) =>
+  page.evaluate(
+    async ({ gfx, FLIERS, x, y }) => {
+      const { GFX } = await import(/* @vite-ignore */ gfx),
+        { butterfly, dragonfly } = GFX,
+        order = new Map<object, number>();
+      GFX.butterfly = (...a: any[]) => {
+        const [g, t, , , c, s, who] = a;
+        // The little ones round the trees are the game's.
+        if (s < 1) return butterfly(...a);
+        if (!order.has(who)) order.set(who, order.size);
+        const i = order.get(who)! % FLIERS.butterflies.length,
+          [dx, dy] = FLIERS.butterflies[i];
+        butterfly(
+          g,
+          t,
+          x + dx + Math.sin(t * 0.7 + i) * 26 + Math.sin(t * 1.9 + i) * 9,
+          y + dy + Math.cos(t * 0.9 + i) * 12 + Math.sin(t * 3 + i) * 4,
+          c,
+          s,
+          who,
+        );
+      };
+      GFX.dragonfly = (...a: any[]) => {
+        const [g, t, , , , c, who] = a,
+          [dx, dy] = (FLIERS.dragonflies as any)[c],
+          u = t * 0.6 + dx + 500,
+          hop = Math.floor(u) + Math.min(1, (u % 1) * 4) ** 2,
+          from = Math.floor(hop),
+          spot = (k: number) => Math.sin(k * 2.4 + dy) * 34;
+        dragonfly(
+          g,
+          t,
+          x + dx + spot(from) + (spot(from + 1) - spot(from)) * (hop - from),
+          y + dy - 34 + Math.sin(t * 5 + dx) * 2,
+          spot(from + 1) > spot(from) ? 1 : -1,
+          c,
+          who,
+        );
+      };
+    },
+    { gfx: await gfxOf(page), FLIERS, x, y },
+  );
+
+for (const [name, scene] of Object.entries(SCENES))
+  for (const [when, tod] of TIMES)
+    test(`animals film ${name} ${when}`, async ({ browser }) => {
+      test.skip(!SETS.includes("animals-film"));
+      const ctx = await browser.newContext({
+          viewport: { width: 844, height: 390 },
+          deviceScaleFactor: 2,
+        }),
+        page = await ctx.newPage();
+      await openAll(page);
+      if (name === "pond") await steerFliers(page, scene.you);
+      await page.evaluate(
+        ({ you: [x, y], tod }) => {
+          const w = window as any;
+          w.__plazaPosition(x, y);
+          w.__plaza.place({ x, y, vx: 0, vy: 0 });
+          w.__plaza.setTod(tod);
+          for (const b of w.__plaza.animals().pigeons)
+            Object.assign(b, { x: 60, y: 60, fly: 0, z: 0, wait: 99 });
+        },
+        { you: scene.you, tod },
+      );
+      await stopClock(page);
+      // No koi leaps but when they all do.
+      await page.evaluate(() => {
+        const w = window as any,
+          chance = Math.random;
+        Math.random = () => w.__chance ?? 0.02 + chance() * 0.98;
+      });
+      for (let i = 0; i < 18; i++) await tick(page, 0.1);
+      await page.evaluate(({ you: [x, y], dog, sparrow, pigeons }) => {
+        const p = (window as any).__plaza,
+          birds = p.animals().pigeons,
+          of = (kind: string) => birds.filter((b: any) => b.kind === kind),
+          send = (b: any, o: { from: any; to: any }) =>
+            Object.assign(
+              b,
+              { x: x + o.from[0], y: y + o.from[1], st: "walk", wait: 0 },
+              { tx: x + o.to[0], ty: y + o.to[1], fly: 0, z: 0 },
+            );
+        p.place({ x, y, vx: 0, vy: 0 });
+        p.sendPet(
+          x + dog.from[0],
+          y + dog.from[1],
+          x + dog.to[0],
+          y + dog.to[1],
+        );
+        send(of("sparrow")[0], sparrow);
+        pigeons.forEach((o, i) => send(of("pigeon")[i], o));
+      }, scene);
+      const dir = `${OUT}/film/${name}-${when}`;
+      mkdirSync(dir, { recursive: true });
+      for (let i = 0; i < scene.frames; i++) {
+        await page.evaluate(
+          ({ leap, away }) => {
+            const w = window as any;
+            w.__chance = leap ? 0.00001 : undefined;
+            if (away >= 0)
+              w.__plaza
+                .animals()
+                .pigeons.filter((b: any) => b.kind === "pigeon")[away].fly =
+                2.32;
+          },
+          {
+            leap: LEAPS_AT.includes(i),
+            away: scene.pigeons.findIndex((o) => o.flies && o.flies === i),
+          },
+        );
+        await tick(page, 1 / 30);
+        await page.screenshot({
+          path: `${dir}/${String(i).padStart(4, "0")}.png`,
+          animations: "allow",
+        });
+      }
+      await ctx.close();
+    });

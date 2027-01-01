@@ -74,6 +74,10 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid-ai.js";
+import {
+  brazierReach,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place.js";
 
 type Point = { x: number; y: number };
 const W = RULES.width,
@@ -264,8 +268,10 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
     /** The open heart: shorter than the raid's. */
     protected override exposeSeconds() {
       if (!this.lumiAscendant() || !this.smart()) return super.exposeSeconds();
+      const { partySize } = this.raid;
       return (
-        A.expose * (1 + A.partyWindows * Math.max(0, this.raid.partySize - 1)) +
+        (partySize > 1 ? A.expose.party : A.expose.alone) *
+          (1 + A.partyWindows * Math.max(0, partySize - 1)) +
         (this.raid.trait === "updraft" ? 1 : 0)
       );
     }
@@ -321,7 +327,7 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
       return (
         !!b &&
         p.hp > 0 &&
-        Math.hypot(p.x - b.x, p.y - b.y) <= E.brazierRadius &&
+        standsInRing(p, b, E.brazierRadius + brazierReach(this.raid, index)) &&
         !this.has(p, "sleep") &&
         !this.has(p, "shell")
       );

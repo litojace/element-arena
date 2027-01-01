@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { BRIEFING, BRIEFING_PARTS } from "./briefing-page";
 import {
   openHub,
   openPlayPanel,
@@ -241,12 +242,8 @@ async function cardFits(
   // The briefing takes the whole screen (match-sheet.css, like the PvP
   // Reveal): then what they hold, title, content and foot, keeps
   // to the safe area and clear of the chat buttons.
-  const sheet = await page
-    .locator("#arena-overlay")
-    .evaluate((o) => o.classList.contains("is-sheet"));
-  const parts = sheet
-    ? ["rc-head", "rc-body", "rc-foot"].map((p) => `${card} > .${p}`)
-    : [card];
+  const sheet = card === BRIEFING;
+  const parts = sheet ? BRIEFING_PARTS : [card];
   if (sheet) {
     const b = await boxOf(page, card);
     expect([b.x, b.y, b.right, b.bottom], `${card} fills the screen`).toEqual([
@@ -388,8 +385,8 @@ for (const s of SIZES)
           w.__room("spire", { floor, stage: "briefing" });
           w.__push();
         }, floor);
-        await expect(page.locator(".rc-card.is-briefing")).toBeVisible();
-        await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+        await expect(page.locator(BRIEFING)).toBeVisible();
+        await cardFits(page, s, BRIEFING, "#raid-instructions");
         await snap(page, info, `spire-safe-briefing-${floor}-${s.name}`);
       }
 
@@ -524,10 +521,10 @@ for (const s of SIZES)
         w.__room("spire", { floor: 20, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 20 · Ascendant Crabalot",
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
+        "Ascendant Crabalot",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-z2-safe-briefing-${s.name}`);
       await page.evaluate(() => {
         const w = window as any;
@@ -655,10 +652,10 @@ for (const s of SIZES)
         w.__room("spire", { floor: 30, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 30 · Ascendant Inkpurr",
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
+        "Ascendant Inkpurr",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-z3-safe-briefing-${s.name}`);
       await page.evaluate(() => {
         const w = window as any;
@@ -785,10 +782,10 @@ for (const s of SIZES)
         w.__room("spire", { floor: 40, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 40 · Ascendant Snoozaku",
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
+        "Ascendant Snoozaku",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-z4-safe-briefing-${s.name}`);
       await page.evaluate(() => {
         const w = window as any;
@@ -979,10 +976,10 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 50, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 50 · Ascendant Prismell",
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
+        "Ascendant Prismell",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-z5-safe-briefing-${s.name}`);
       await page.evaluate(() => {
         const w = window as any;
@@ -1121,10 +1118,10 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 60, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 60 · Ascendant Lumiwick",
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
+        "Ascendant Lumiwick",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-z6-safe-briefing-${s.name}`);
       await page.evaluate(() => {
         const w = window as any;
@@ -1283,10 +1280,10 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 70, stage: "briefing" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-briefing h2")).toHaveText(
-        "Floor 70 · Ascendant Storm Twins",
+      await expect(page.locator(`${BRIEFING} .bf-head .bf-title`)).toHaveText(
+        "Ascendant Storm Twins",
       );
-      await cardFits(page, s, ".rc-card.is-briefing", "#raid-instructions");
+      await cardFits(page, s, BRIEFING, "#raid-instructions");
       await snap(page, info, `spire-z7-safe-briefing-${s.name}`);
       await page.evaluate(() => {
         const w = window as any;

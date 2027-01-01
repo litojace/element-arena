@@ -45,10 +45,23 @@ describe("a Keeper's story", () => {
       .filter((stage) => stage.kind === "keeper")
       .flatMap((stage) => {
         const { boss } = storyRoomPlan(stage, true);
-        const damage = STORY_KEEPERS[boss!]?.encoreDamage ?? 1;
+        const { trail, encore } = STORY_KEEPERS[boss!]?.damage ?? {
+          trail: 1,
+          encore: 1,
+        };
+        // Against the stage they know.
+        const damage = encore / trail;
         return damage === 1 ? [] : [{ id: stage.id, damage }];
       });
     expect(harder.map(({ id }) => id)).toContain("c2-t8");
+    // One that hits no harder has no such line: the plain one is true.
+    for (const { id: stage } of STORY_CHAPTERS.flatMap((c) => c.stages))
+      if (/-t8$/.test(stage) && !harder.some((h) => h.id === stage))
+        for (const { id } of LOCALES)
+          expect(
+            (MESSAGES[id] as Record<string, string>)[`story.encore.${stage}`],
+            `${stage} ${id}`,
+          ).toBeUndefined();
     for (const { id: stage, damage } of harder)
       for (const { id } of LOCALES) {
         const words: Record<string, string> = MESSAGES[id];

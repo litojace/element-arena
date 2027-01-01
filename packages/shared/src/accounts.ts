@@ -710,6 +710,8 @@ export const partyStateSchema = z
           look: publicLookSchema.optional(),
           /** Their connection dropped: the party keeps their place a while. */
           away: z.boolean().optional(),
+          /** They are at the Plaza now. */
+          plaza: z.boolean().optional(),
           /** Their avatar (avatars.ts). */
           avatar: avatarField,
           /** The den they stand in (lobby-dens.ts): guests see the leader's. */

@@ -32,9 +32,10 @@ test("Poster's briefing: the champion tricks and the solo warning in the poster'
     const look = await page.evaluate(() => {
       const ov = document.getElementById("arena-overlay")!;
       ov.className = "is-sheet";
-      ov.innerHTML = `<section class="rc-card is-briefing"><div class="rc-body panel-scroll">
+      ov.innerHTML = `<div class="ui bf"><div class="bf-goal"><div class="bf-meta"><p class="raid-solo-warning">No revive solo at ★★★ · one knockout ends the run</p></div></div>
+        <section class="bf-guide"><div class="rc-body panel-scroll">
         <details class="rc-extra" open><summary>Your fighter</summary><div class="raid-perks"><h3>Champion tricks</h3><ul><li><b>You · Voltkit</b> — Spark: a trick.</li></ul></div></details>
-      </div><footer class="rc-foot"><p class="raid-solo-warning">No revive solo at ★★★ · one knockout ends the run</p></footer></section>`;
+      </div></section></div>`;
       const cs = (s: string) => getComputedStyle(ov.querySelector(s)!);
       const rgb = (s: string) =>
         s

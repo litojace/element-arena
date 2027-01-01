@@ -17,6 +17,7 @@ const WIDTH: Record<StoryMouth, number> = {
   pressed: 0.56,
   closed: 0.62,
   firm: 0.74,
+  smirk: 0.84,
 };
 const MIN_HALF = 2.4;
 const WEIGHT = 2.3;
@@ -48,6 +49,8 @@ export function storyMouthPath(mouth: StoryMouth, { x, y, half }: MouthPlace) {
       return line(`M${at(-1, 0.4)}Q${at(0, 2.4)} ${at(1, 0.4)}`);
     case "firm":
       return line(`M${at(-1, 1.4)}Q${at(0, 0)} ${at(1, 1.4)}`);
+    case "smirk":
+      return line(`M${at(-1, 1.4)}Q${at(0.35, 3.6)} ${at(1, -1.6)}`);
   }
 }
 

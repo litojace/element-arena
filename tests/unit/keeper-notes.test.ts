@@ -3,6 +3,7 @@ import { elementTone } from "../../packages/shared/src/element-tones";
 import {
   KEEPER_NOTES,
   NOTE_IDS,
+  NOTE_PACE,
   NOTE_RULES,
   fountainScore,
   keeperNote,
@@ -123,6 +124,29 @@ describe("the fountain", () => {
     expect(after.ringing).toEqual([["do", NOTE_RULES.ringMs]]);
   });
 
+  it("lets a party play on: only the whole scale is answered, after the tune", () => {
+    const f = new FountainNotes();
+    const heard = NOTE_IDS.map((n, i) => f.sound(n, ana, i * 200, "party"));
+    expect(heard.map((h) => h.answer?.notes)).toEqual([
+      ...Array(7).fill(undefined),
+      8,
+    ]);
+    expect(heard.every((h) => h.party)).toBe(true);
+    // The tune goes on: the show, and so its rest, wait for its last note.
+    for (let at = 1600; at <= 9600; at += 400)
+      expect(f.sound("do", ana, at, "party").ringing).toEqual([]);
+    const show = 9600 + NOTE_RULES.tuneEndsMs + NOTE_RULES.restMs;
+    expect(f.sound("do", bo, show - 1).ringing).toEqual([]);
+    expect(f.sound("do", bo, show).ringing).toHaveLength(1);
+  });
+
+  it("a note for everyone still wakes what a party's notes ring", () => {
+    const f = new FountainNotes();
+    for (const [i, n] of (["do", "re", "mi"] as const).entries())
+      expect(f.sound(n, ana, i * 200, "party").answer).toBeUndefined();
+    expect(f.sound("do", bo, 800).answer).toEqual({ notes: 3, crew: [2, 1] });
+  });
+
   it("counts a player who comes back as a new walker once", () => {
     const f = new FountainNotes();
     play(f, NOTE_IDS.slice(0, 7));
@@ -137,10 +161,10 @@ describe("a player's pace", () => {
     const taken = Array.from({ length: 40 }, (_, i) =>
       pace.take("ana", i * 100),
     );
-    expect(taken.filter(Boolean)).toHaveLength(NOTE_RULES.most);
+    expect(taken.filter(Boolean)).toHaveLength(NOTE_PACE.plaza.most);
     expect(pace.take("ana", 300 * 7 + 1)).toBe(false);
     expect(pace.take("bo", 3900)).toBe(true);
-    expect(pace.take("ana", 3900 + NOTE_RULES.withinMs)).toBe(true);
+    expect(pace.take("ana", 3900 + NOTE_PACE.plaza.withinMs)).toBe(true);
     expect(
       (pace as unknown as { played: Map<string, unknown> }).played.size,
     ).toBe(1);

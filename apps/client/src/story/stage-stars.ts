@@ -4,16 +4,13 @@ import { menuIcon } from "../menu-icons";
 import { esc } from "../ui/components";
 import { goalText } from "./story-goal-words";
 
-/**
- * As a list with `className`: "spire-rules" down a wave or elite stage's
- * card, "story-stars" across a match's Reveal (themes/poster/story-stars.css).
- */
-export function stageStars(stage: StoryStage, className: string) {
+/** As a list across a match's Reveal (themes/poster/story-stars.css). */
+export function stageStars(stage: StoryStage) {
   const goals = stage.goals
     .map(
       (goal) =>
         `<li>${menuIcon("star")}<span>${esc(goalText(goal, stage))}</span></li>`,
     )
     .join("");
-  return `<ul class="${className}">${goals}</ul>`;
+  return `<ul class="story-stars">${goals}</ul>`;
 }
