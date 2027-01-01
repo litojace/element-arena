@@ -27,17 +27,17 @@ const loop = (seconds: number, from: number) => ({
 
 export const STORY_BED_SOUNDS = {
   // Waves rolling in and drawing back.
-  "story-bed-surf": { url: surfUrl, gain: 0.4, loop: loop(28, 0.1962) },
+  "story-bed-surf": { url: surfUrl, gain: 0.4, loop: loop(28, 0.4174) },
   // Small water close by, against stone.
   "story-bed-lap": { url: lapUrl, gain: 0.4, loop: loop(24, 0.0971) },
   // Wind in a wood's leaves.
-  "story-bed-leaves": { url: leavesUrl, gain: 0.4, loop: loop(24, 0.0846) },
+  "story-bed-leaves": { url: leavesUrl, gain: 0.4, loop: loop(24, 0.2339) },
   // Steady rain.
-  "story-bed-rain": { url: rainUrl, gain: 0.4, loop: loop(24, 0.2458) },
+  "story-bed-rain": { url: rainUrl, gain: 0.4, loop: loop(24, 0.3935) },
   // Wind over open stone.
-  "story-bed-wind": { url: windUrl, gain: 0.4, loop: loop(28, 0.192) },
+  "story-bed-wind": { url: windUrl, gain: 0.4, loop: loop(28, 0.1581) },
   // A hearth, crackling.
-  "story-bed-hearth": { url: hearthUrl, gain: 0.4, loop: loop(24, 0.1366) },
+  "story-bed-hearth": { url: hearthUrl, gain: 0.4, loop: loop(24, 0.3913) },
   // A crowd, a way off.
   "story-bed-crowd": { url: crowdUrl, gain: 0.4, loop: loop(22, 0.154) },
   // Crickets late at night: three or four chirps, then seconds of nothing.

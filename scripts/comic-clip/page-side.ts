@@ -136,8 +136,13 @@ const decoded = async (url: string) =>
     await (await fetch(url)).arrayBuffer(),
   );
 
-/** The sounds from page time `from` on, as 16-bit samples in base64. */
-export async function soundtrack(from: number) {
+/**
+ * The sounds from page time `from` on, as 16-bit samples in base64. With
+ * `placeAt` (0 to 1) every bed starts that far into its loop, not anywhere.
+ */
+export async function soundtrack(from: number, placeAt?: number) {
+  // (The bed player rolls for it; this page is closed after its film.)
+  if (placeAt !== undefined) Math.random = () => placeAt;
   const seconds = (performance.now() - from) / 1000;
   const plays = await Promise.all(
     heard.map(async (h) => ({

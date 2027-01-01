@@ -14,7 +14,7 @@ import type { Place } from "./soundscape";
 
 /** The crickets' share: their loudest chirp is 7 dB under the leaves, and 27
  *  under the clear sound of a panel (the effect rung, cues/rungs.ts). */
-const CRICKETS = 0.25;
+const CRICKETS = 0.4;
 
 const ALL = {
   // Stonewool Vale: its trees.
