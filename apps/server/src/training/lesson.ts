@@ -27,7 +27,9 @@ export const TRAINING_SPOT = { x: 800, y: 450, r: 70 };
 export const TRAINING_START: Vec = { x: 500, y: 450 };
 const RIVAL_START: Vec = { x: 1400, y: 450 };
 /** How far off the rival stands. */
-const RIVAL_GAP = 300;
+const RIVAL_GAP = 250;
+/** Closer than this (the player dashed up to her), she steps back. */
+const RIVAL_CLOSE = 180;
 /** Time is stopped with this much left before the Bloom goes off. */
 export const BLOOM_LEFT = 0.3;
 
@@ -309,8 +311,17 @@ export class Lesson {
     const away = Math.hypot(me.x - rival.x, me.y - rival.y);
     if (away > RIVAL_GAP) return { ...input, ...this.toward(me) };
     if (this.id === "finish")
-      return { ...input, dy: Math.sin(this.arena.time * 1.4) > 0 ? 0.5 : -0.5 };
+      return { ...input, dy: Math.cos(this.age * 1.4) > 0 ? 0.25 : -0.25 };
+    if (away < RIVAL_CLOSE) return { ...input, ...this.backFrom(me) };
     return input;
+  }
+  /** Away from `from`, while the way is clear. */
+  private backFrom(from: Vec) {
+    const { rival } = this,
+      d = Math.hypot(rival.x - from.x, rival.y - from.y) || 1,
+      way = { x: (rival.x - from.x) / d, y: (rival.y - from.y) / d },
+      to = { x: rival.x + way.x * 60, y: rival.y + way.y * 60 };
+    return this.arena.lineClear(rival, to) ? { dx: way.x, dy: way.y } : {};
   }
   /** Straight at `to`, or round what stands in the way by the clear lane. */
   private toward(to: Vec) {

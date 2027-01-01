@@ -89,7 +89,7 @@ export function registerTrainingHandlers(
     if (!requirePlayer(cb)) return;
     if (!allowed(15)) return fail(cb, "Too many requests.");
     const result = trainingStartSchema.safeParse(data);
-    if (!result.success) return fail(cb, "Choose a valid display name.");
+    if (!result.success) return fail(cb, "Use a display name of 1–20 characters.");
     if (getSession(socket.id))
       return fail(cb, "Leave your current room first.");
     if (updating(cb)) return;
@@ -121,14 +121,14 @@ export function registerTrainingHandlers(
   const withTraining = (cb: unknown, action: (arena: TrainingArena) => void) =>
     withRoom(cb, (arena) => {
       if (!(arena instanceof TrainingArena))
-        return fail(cb, "This room is not a training match.");
+        return fail(cb, "Invalid request.");
       action(arena);
       reply(cb, { ok: true });
       broadcast(arena);
     });
   socket.on("training-hold", (data: unknown, cb: unknown) => {
     const result = trainingHoldSchema.safeParse(data);
-    if (!result.success) return fail(cb, "Invalid training request.");
+    if (!result.success) return fail(cb, "Invalid request.");
     withTraining(cb, (arena) => arena.hold(result.data.held));
   });
   socket.on("training-skip", (_data: unknown, cb: unknown) =>

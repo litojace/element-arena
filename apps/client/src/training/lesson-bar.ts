@@ -16,7 +16,7 @@ export class LessonBar {
     onSkip: () => void,
   ) {
     this.root.className = "training-bar";
-    this.root.innerHTML = `<div class="training-pips" role="img">${"<i></i>".repeat(total)}</div>${button(t("training.skip"), { size: "s", icon: "leave", attrs: { class: "training-skip", "data-training-skip": true } })}`;
+    this.root.innerHTML = `<div class="training-pips" role="img">${"<i></i>".repeat(total)}</div>${button(t("training.skip"), { size: "s", icon: "leave", attrs: { "data-training-skip": true } })}`;
     this.root
       .querySelector("[data-training-skip]")!
       .addEventListener("click", onSkip);

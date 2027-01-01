@@ -1,0 +1,222 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import { TRAINING_STEPS } from "../../packages/shared/src/training";
+import { snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+import {
+  controlOf,
+  fingers,
+  hostTraining,
+  lesson,
+  middle,
+  newPlayer,
+  startTraining,
+  untilStop,
+} from "./training-play";
+
+/*
+ * The training match (docs/onboarding.md), played on the server's own room
+ * in the page (harness/training-room.ts): by touch from PLAY to choosing a
+ * fighter, by keys, and out of it by Skip.
+ */
+const PHONES = [
+  { width: 667, height: 375, lang: "es" },
+  { width: 844, height: 390, lang: "en" },
+  { width: 852, height: 393, lang: "vi" },
+  { width: 667, height: 375, lang: "ko" },
+  { width: 956, height: 440, lang: "zh-Hans" },
+  { width: 1180, height: 820, lang: "ja" },
+];
+const LAST = TRAINING_STEPS.length - 1;
+
+async function phone(
+  browser: Browser,
+  { width, height, lang }: (typeof PHONES)[number],
+) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
+  return page;
+}
+const stepNow = async (page: Page) => (await lesson(page))?.step;
+
+/** The ring is on the control, the line on the screen and off the ring. */
+async function expectGuideOn(page: Page, control: string) {
+  await expect
+    .poll(() =>
+      page.evaluate((selector) => {
+        const box = (s: string) =>
+          document.querySelector(s)!.getBoundingClientRect();
+        const ring = box(".tg-ring"),
+          on = box(selector),
+          words = box(".tg-words");
+        const off = Math.max(
+          Math.abs(ring.x + ring.width / 2 - (on.x + on.width / 2)),
+          Math.abs(ring.y + ring.height / 2 - (on.y + on.height / 2)),
+        );
+        const problems: string[] = [];
+        if (off > 2) problems.push(`the ring is ${off} px off the control`);
+        if (ring.width < on.width) problems.push("the ring is too small");
+        if (
+          words.x < 0 ||
+          words.y < 0 ||
+          words.right > innerWidth ||
+          words.bottom > innerHeight
+        )
+          problems.push("the line leaves the screen");
+        if (
+          words.x < ring.right &&
+          ring.x < words.right &&
+          words.y < ring.bottom &&
+          ring.y < words.bottom
+        )
+          problems.push("the line covers the control");
+        return problems.join("; ");
+      }, control),
+    )
+    .toBe("");
+}
+
+for (const size of PHONES)
+  test(`a new player's first PLAY teaches every button by touch (${size.width}x${size.height} ${size.lang})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const page = await phone(browser, size);
+    const errors = await newPlayer(page);
+    await hostTraining(page);
+    // Until then the fighter is the one the training teaches.
+    await expect(page.locator(".lobby-step").first()).toBeDisabled();
+    await page.locator("#lobby-play").tap();
+    await startTraining(page);
+    await expectGuideOn(page, "#mobile-controls .joystick");
+    await snap(page, info, "move");
+
+    const hand = await fingers(page);
+    const stick = await middle(page, "#mobile-controls .joystick");
+    await hand.down(stick);
+    await hand.move({ x: stick.x + 45, y: stick.y });
+    await expect.poll(() => stepNow(page), { intervals: [60] }).toBe(1);
+    await hand.up();
+
+    for (let step = 1; step < LAST; step++) {
+      await untilStop(page, step);
+      const control = controlOf(step);
+      await expectGuideOn(page, control);
+      await expectMarksWhole(page, `training-${size.lang}-${step}`);
+      await snap(page, info, `step-${step}`);
+      // Time stands still: the room's clock, and everyone in it.
+      const before = await lesson(page);
+      await page.waitForTimeout(400);
+      expect((await lesson(page))!.time).toBe(before!.time);
+      const at = await middle(page, control);
+      await hand.down(at);
+      // The basic attack is held; the rest are tapped.
+      if (step > 1) await hand.up();
+      await expect
+        .poll(() => stepNow(page), { timeout: 30_000 })
+        .toBeGreaterThan(step);
+      if (step === 1) await hand.up();
+    }
+
+    // The finish, Attack held to the last: lifting that finger presses
+    // nothing of what has come up under it.
+    await expect.poll(() => stepNow(page)).toBe(LAST);
+    await hand.down(await middle(page, controlOf(1)));
+    await expect
+      .poll(async () => (await lesson(page))?.phase, { timeout: 60_000 })
+      .toBe("finished");
+    await expect(page.locator(".rx")).toBeVisible();
+    await page.waitForTimeout(600);
+    await hand.up();
+    await page.waitForTimeout(400);
+    await expect(page.locator(".rx")).toBeVisible();
+    await expect(page.locator(".rx-rewards")).toContainText("100");
+    await expect(page.locator(".training-guide, .training-bar")).toHaveCount(0);
+    await snap(page, info, "end");
+
+    await page.locator(".rx-foot .is-primary").tap();
+    await expect(page.locator(".roster-room")).not.toHaveCount(0);
+    expect(
+      await page.evaluate(() => (window as any).__trainingEnds),
+    ).toMatchObject([{ result: "done", replay: false }]);
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
+
+test("Skip asks first, and its main button goes back to the training", async ({
+  browser,
+}, info) => {
+  const page = await phone(browser, PHONES[0]);
+  await newPlayer(page);
+  await hostTraining(page);
+  await page.locator("#lobby-play").tap();
+  await startTraining(page);
+  const skip = page.locator("[data-training-skip]"),
+    ask = page.locator("[data-ui-confirm]");
+  await skip.tap();
+  await expect(ask).toBeVisible();
+  await snap(page, info, "skip");
+  // Time is held while it is asked.
+  await expect.poll(async () => (await lesson(page))?.held).toBe(true);
+  await expect(ask.locator(".is-primary")).toHaveAttribute(
+    "data-ui-cancel",
+    /.*/,
+  );
+  await ask.locator("[data-ui-cancel]").tap();
+  await expect(ask).toHaveCount(0);
+  await expect.poll(async () => (await lesson(page))?.held).toBe(false);
+
+  await skip.tap();
+  await ask.locator("[data-ui-confirm-ok]").tap();
+  await expect(page.locator(".roster-room")).not.toHaveCount(0);
+  await expect(page.locator(".lobby-step").first()).toBeEnabled();
+  expect(
+    await page.evaluate(() => (window as any).__trainingEnds),
+  ).toMatchObject([{ result: "skipped", reached: 0 }]);
+  await page.context().close();
+});
+
+test("on a keyboard the lines name the keys, and only the lit one starts time", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await newPlayer(page);
+  // From the Hot Coals on, as after an earlier try.
+  await hostTraining(page, 2);
+  await page.locator("#lobby-play").click();
+  await startTraining(page);
+  await untilStop(page, 2);
+  await expectGuideOn(page, "#ability-1");
+  await expect(page.locator(".tg-words kbd")).toHaveText("E");
+  await snap(page, info, "keys");
+  // Another skill's key moves nothing.
+  await page.keyboard.press("q");
+  await page.waitForTimeout(400);
+  expect(await lesson(page)).toMatchObject({ step: 2, waiting: true });
+  await page.keyboard.press("e");
+  await expect
+    .poll(async () => (await lesson(page))?.waiting, { intervals: [50] })
+    .toBe(false);
+  await untilStop(page, 3);
+  await expectGuideOn(page, "#ability-0");
+  await page.context().close();
+});
+
+test("an account that has played opens PLAY's modes, never the training", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(
+    () => ((window as any).__training = { result: null, due: false }),
+  );
+  await newPlayer(page);
+  await hostTraining(page);
+  await expect(page.locator(".lobby-step").first()).toBeEnabled();
+  await page.locator("#lobby-play").click();
+  await page.waitForTimeout(1500);
+  expect(await lesson(page)).toBeUndefined();
+});

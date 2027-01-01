@@ -27,7 +27,11 @@ export interface GuideScene {
   paw?: PawMove;
   /** What of the court stays lit: a circle on the page. */
   look?: { x: number; y: number; r: number };
+  /** What the line must not cover: the fighters, on the page. */
+  avoid?: Rect[];
 }
+/** The line with no control to stand beside: this far down the screen. */
+const TOP_LINE = 0.155;
 
 /** Room between the control and its ring. */
 const RING_GAP = 5;
@@ -71,6 +75,7 @@ export class GuideView {
     const target = visibleRect(scene.control ?? null);
     this.root.classList.toggle("has-target", !!target);
     const ring = target && grown(target, RING_GAP);
+    let paw: Rect | undefined;
     // A round control gets a round ring, a block a square one.
     const radius = target
       ? getComputedStyle(scene.control!).borderRadius.includes("%") ||
@@ -86,9 +91,9 @@ export class GuideView {
       style.width = `${ring.w}px`;
       style.height = `${ring.h}px`;
       style.borderRadius = `${radius}px`;
-      this.placePaw(target);
+      paw = this.placePaw(target);
     }
-    this.placeWords(ring);
+    this.placeWords(ring, paw);
   }
 
   /** The control under the ring, and the circle of court, stay lit. */
@@ -105,7 +110,7 @@ export class GuideView {
   }
 
   /** The paw comes in from the nearer side, its finger end on the control. */
-  private placePaw(target: Rect) {
+  private placePaw(target: Rect): Rect {
     const paw = this.part("paw"),
       size = innerHeight < 500 ? PAW_SIZE.small : PAW_SIZE.large,
       left = target.x + target.w / 2 < innerWidth / 2;
@@ -117,20 +122,26 @@ export class GuideView {
     paw.classList.toggle("is-left", left);
     paw.style.width = paw.style.height = `${size}px`;
     paw.style.setProperty("--slide", `${Math.round(target.w * 0.3)}px`);
-    paw.style.transform = `translate(${at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x)}px, ${at.y - size * PAW_TIP.y}px)`;
+    const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
+      y = at.y - size * PAW_TIP.y;
+    paw.style.transform = `translate(${x}px, ${y}px)`;
+    return { x, y, w: size, h: size };
   }
 
-  private placeWords(ring: Rect | null) {
+  private placeWords(ring: Rect | null, paw: Rect | undefined) {
     const words = this.part("words"),
       safe = safeInsets(),
       view = { w: innerWidth, h: innerHeight },
       box = { w: words.offsetWidth, h: words.offsetHeight };
-    // With no control to stand beside: low in the middle, over the skills.
+    // With no control to stand beside: under the bar, over the fighters.
     const at = ring
-      ? placeBubble(ring, box, view, safe)
+      ? placeBubble(ring, box, view, safe, [
+          ...(this.shown?.avoid ?? []),
+          ...(paw && this.shown?.paw ? [paw] : []),
+        ])
       : {
           x: (view.w - box.w) / 2,
-          y: view.h * 0.7 - box.h / 2,
+          y: safe.top + view.h * TOP_LINE,
           side: "center",
         };
     words.dataset.side = at.side;

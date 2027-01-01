@@ -17,6 +17,7 @@ import {
   watching,
 } from "../app/app-state";
 import { $ } from "../app/dom";
+import { rememberHomeFighter } from "../home-screen";
 import { toast } from "../app/toast";
 import type { AccountUI } from "../accounts";
 import { audio } from "../battle/scene-deps";
@@ -125,16 +126,18 @@ export async function startTraining(replay = false) {
 }
 
 /** Out of the training room, and on to choosing a fighter (not a replay). */
-async function leaveTraining() {
+async function leaveTraining(learned = false) {
   const replay = state?.training?.replay;
   if (!replay) trainingOver();
+  // The one fighter they know is theirs until they pick another.
+  if (learned && !replay) rememberHomeFighter(TRAINING_FIGHTER);
   if ((await leave(false)) && !replay) deps?.openFighters();
 }
 export async function skipTraining() {
   const reply = await request("training-skip", {});
   if (reply.ok) await leaveTraining();
 }
-export const finishTraining = leaveTraining;
+export const finishTraining = () => leaveTraining(true);
 /** Once more, from its end: a replay pays nothing. */
 export async function trainAgain() {
   trainingOver();

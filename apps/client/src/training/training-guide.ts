@@ -12,9 +12,11 @@ import { arenaLoading } from "../battle/battle-renderer";
 import { touch } from "../battle/scene-deps";
 import { toPage } from "../battle/ult-callout";
 import { t } from "../i18n";
+import type { MessageKey } from "../i18n/lines";
 import { caster, keyText, moveText } from "../input/controls";
 import { request } from "../net/request";
 import { esc } from "../ui/components";
+import type { Rect } from "../ui/spotlight";
 import { holding, resetClock, setHold, timeStopped } from "./clock";
 import { GuideView, type GuideScene } from "./guide-view";
 import { listenToGate } from "./input-gate";
@@ -22,6 +24,7 @@ import { askToSkip } from "./skip";
 import { guideStep, type GuideStep, type Hands } from "./steps";
 import { LessonBar } from "./lesson-bar";
 import { holdPicture, redrawPicture, runPicture } from "./still-picture";
+import { SpotLight } from "./spot-light";
 import { skipTraining } from "./training-entry";
 
 /** A player who waits this long gets the second line (ms). */
@@ -30,12 +33,16 @@ const IDLE_MS = 5000;
 const RETELL_MS = 500;
 /** Radius of the court kept lit round whoever the step is about (world). */
 const LOOK = 150;
+/** A fighter with the name over it, round its place on the court (world). */
+const FIGHTER_BOX = { w: 130, up: 100, down: 35 };
 
 /** One training on the screen. */
 interface Running {
   room: string;
   view: GuideView;
   bar: LessonBar;
+  /** The light to walk to. */
+  light: SpotLight;
   /** What the view shows now, and since when. */
   key: string;
   since: number;
@@ -83,6 +90,7 @@ function open(room: string) {
     room,
     view: new GuideView(host),
     bar: new LessonBar(host, TRAINING_STEPS.length, () => void skip()),
+    light: new SpotLight(),
     key: "",
     since: performance.now(),
     pressed: -1,
@@ -106,6 +114,7 @@ function close() {
   if (!now) return;
   now.view.remove();
   now.bar.remove();
+  now.light.remove();
   now = undefined;
   runPicture();
   resetClock();
@@ -128,8 +137,11 @@ function draw() {
   const stopped = timeStopped();
   if (stopped && !holding("loading")) holdPicture(scene);
   else runPicture();
+  now.light.show(scene, state.training.spot);
   now.bar.show(state.training.step, !holding("loading"));
-  const next = holding("loading") ? undefined : sceneOf(now, stopped);
+  // Behind the question, and while it loads, there is nothing to press.
+  const covered = holding("loading") || holding("ask");
+  const next = covered ? undefined : sceneOf(now, stopped);
   const key = next ? next.key : "";
   if (key === now.key) return;
   // The second line joins the first: the wait goes on.
@@ -139,15 +151,21 @@ function draw() {
 }
 
 const hands = (): Hands => (touch.enabled ? "touch" : "keys");
-/** The line, with the player's own keys as key caps. */
-function line(step: GuideStep, key: GuideStep["before"] & string) {
+/** One sentence of a line; a key cap's own full stop ends none. */
+const SENTENCE = /(?:\u0001[^\u0002]*\u0002|[^.!?。！？])+[.!?。！？]*/g;
+/** The line, with the player's own keys as key caps. Each sentence stands
+ *  on its own, so a line breaks between them first. */
+function line(step: GuideStep, key: MessageKey) {
   const cap = (text: string) => `\u0001${text}\u0002`;
-  return esc(
+  const text = esc(
     t(key, {
       key: cap(step.key ? keyText(step.key) : ""),
       keys: cap(moveText()),
     }),
-  )
+  );
+  return (text.match(SENTENCE) ?? [text])
+    .map((one) => `<span>${one.trim()}</span>`)
+    .join(" ")
     .replaceAll("\u0001", "<kbd>")
     .replaceAll("\u0002", "</kbd>");
 }
@@ -200,6 +218,7 @@ function sceneOf(run: Running, stopped: boolean): Shown | undefined {
               ? "hold"
               : "tap",
       look: waits ? lookAt(step) : undefined,
+      avoid: waits ? fighterBoxes() : undefined,
     }),
   };
 }
@@ -216,20 +235,41 @@ function hasWalked(run: Running) {
   run.from ??= { x: local.x, y: local.y };
   return Math.hypot(local.x - run.from.x, local.y - run.from.y) > 60;
 }
+/** A place on the court, on the page; `unit`: page pixels to one of its. */
+function onPage(x: number, y: number) {
+  const view = scene?.aimView;
+  if (!view) return undefined;
+  const at = toPage(x, y, view, scene!.scale),
+    page = $("game").getBoundingClientRect();
+  return {
+    x: page.left + at.x,
+    y: page.top + at.y,
+    unit: view.zoomX * scene!.scale.zoom,
+  };
+}
 /** The circle of court that stays lit, on the page. */
 function lookAt(step: GuideStep): GuideScene["look"] {
   const who = state!.players.find((p) =>
     step.watch === "rival" ? p.id !== myId : p.id === myId,
   );
-  const view = scene?.aimView;
-  if (!step.watch || !who || !view) return undefined;
-  const at = toPage(who.x, who.y, view, scene!.scale),
-    page = $("game").getBoundingClientRect();
-  return {
-    x: page.left + at.x,
-    y: page.top + at.y,
-    r: LOOK * view.zoomX * scene!.scale.zoom,
-  };
+  const at = step.watch && who && onPage(who.x, who.y);
+  return at ? { x: at.x, y: at.y, r: LOOK * at.unit } : undefined;
+}
+/** The fighters, their names and health over them, on the page. */
+function fighterBoxes(): Rect[] {
+  return state!.players.flatMap(({ x, y }) => {
+    const at = onPage(x, y);
+    if (!at) return [];
+    const { w, up, down } = FIGHTER_BOX;
+    return [
+      {
+        x: at.x - (w / 2) * at.unit,
+        y: at.y - up * at.unit,
+        w: w * at.unit,
+        h: (up + down) * at.unit,
+      },
+    ];
+  });
 }
 
 /** A new size: the controls move a moment later (the battle's layout). */

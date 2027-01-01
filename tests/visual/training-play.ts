@@ -1,5 +1,6 @@
 /** Playing the training match in the page, as a new player would. */
 import { expect, type Page } from "@playwright/test";
+import { trainingAction } from "../../packages/shared/src/training";
 import { openHub, skipTour } from "./helpers";
 
 /** A new account whose first battle is the training, on the Lobby. */
@@ -63,4 +64,41 @@ export async function untilStop(page: Page, index: number) {
 export async function middle(page: Page, selector: string) {
   const at = (await page.locator(selector).first().boundingBox())!;
   return { x: at.x + at.width / 2, y: at.y + at.height / 2 };
+}
+
+/** The loading cover gone, and the room's time running. */
+export async function startTraining(page: Page) {
+  const held = async () => (await lesson(page))?.held;
+  await expect.poll(held, { timeout: 60_000 }).toBe(true);
+  await expect.poll(held, { timeout: 90_000 }).toBe(false);
+  await expect(page.locator(".training-guide.is-on")).toBeVisible();
+}
+/** The touch control a step waits for. */
+export function controlOf(step: number): string {
+  const action = trainingAction(step);
+  const which =
+    action === "basic"
+      ? 'data-action="attack"'
+      : action === "dash"
+        ? 'data-action="dash"'
+        : `data-skill="${action?.slice("skill".length)}"`;
+  return `#mobile-controls .touch-buttons button[${which}]`;
+}
+/** One finger on the glass. */
+export async function fingers(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", at?: Point) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: at ? [{ ...at, id: 1 }] : [],
+    });
+  return {
+    down: (at: Point) => send("touchStart", at),
+    move: (at: Point) => send("touchMove", at),
+    up: () => send("touchEnd"),
+  };
+}
+interface Point {
+  x: number;
+  y: number;
 }

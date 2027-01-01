@@ -133,7 +133,7 @@ it("no other room can be stopped or skipped", async () => {
   for (const event of ["training-skip", "training-hold"])
     expect(await emit(socket, event, { held: true })).toMatchObject({
       ok: false,
-      error: "This room is not a training match.",
+      error: "Invalid request.",
     });
 });
 

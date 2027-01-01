@@ -3,7 +3,7 @@
  * draw the last snapshot, then it is paused (its effects hang in the air),
  * until time runs again. Input has its own clock and goes on.
  */
-import { netMeter } from "../battle/scene-deps";
+import { battlePerf, battleQuality, netMeter } from "../battle/scene-deps";
 import type { ArenaScene } from "../battle/arena-scene";
 
 /** Long enough to draw where everyone stopped (interpolation's delay). */
@@ -14,10 +14,13 @@ let paused: ArenaScene | undefined;
 
 export function holdPicture(scene: ArenaScene | undefined) {
   if (!scene || settling || paused === scene) return;
-  netMeter.pauseInput();
   settling = setTimeout(() => {
     settling = undefined;
     paused = scene;
+    // A wait is no slow frame: Auto must not go down a level for it.
+    battleQuality.pause();
+    battlePerf.frame(performance.now(), false);
+    netMeter.pauseInput();
     scene.scene.pause();
   }, SETTLE_MS);
 }

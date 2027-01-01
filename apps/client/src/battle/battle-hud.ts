@@ -150,7 +150,7 @@ function whereLine(s: Snapshot) {
   if (s.raid?.spire)
     return `${HUD.spire} · ${t("match.hud.floor", { n: shownFloor(s.raid.spire) })}`;
   const where = s.raid ? HUD.raid : arenaName(s.arena);
-  return `${where} · ${s.practice ? HUD.practiceKind : s.raid ? HUD.boss : HUD.online}`;
+  return `${where} · ${s.practice ? HUD.practiceKind : s.training ? t("training.loading") : s.raid ? HUD.boss : HUD.online}`;
 }
 
 /** Last known "ultimate ready" state, for the ready sound. */

@@ -16,6 +16,9 @@ export interface Insets {
   bottom: number;
   left: number;
 }
+const overlap = (a: Rect, b: Rect) =>
+  Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 export type Side = "below" | "above" | "left" | "right" | "center";
 /** Gap between the spotlight and the bubble. */
 const GAP = 12;
@@ -26,13 +29,15 @@ const EDGE = 8;
  * Where the bubble goes beside a target: the side with the most room that
  * fits it, kept inside the safe area. With no side that fits (a big target
  * on a small phone), the side with the most room, pushed inside the screen.
- * With no target at all, the middle of the screen.
+ * With no target at all, the middle of the screen. Of the sides that fit,
+ * the one that covers least of `avoid` comes first.
  */
 export function placeBubble(
   target: Rect | null,
   bubble: { w: number; h: number },
   view: { w: number; h: number },
   safe: Insets,
+  avoid: Rect[] = [],
 ): { x: number; y: number; side: Side } {
   const minX = safe.left + EDGE,
     maxX = view.w - safe.right - EDGE - bubble.w,
@@ -66,18 +71,27 @@ export function placeBubble(
   // When nothing fits, the roomiest side still beats covering the middle.
   const high = target.y + target.h < view.h * 0.25;
   const below = fits.find(([s]) => s === "below");
-  const [side] = high && below ? below : (fits[0] ?? sides[0]);
   const midX = target.x + target.w / 2 - bubble.w / 2,
     midY = target.y + target.h / 2 - bubble.h / 2;
-  const at =
-    side === "below"
-      ? { x: midX, y: target.y + target.h + GAP }
-      : side === "above"
-        ? { x: midX, y: target.y - GAP - bubble.h }
-        : side === "right"
-          ? { x: target.x + target.w + GAP, y: midY }
-          : { x: target.x - GAP - bubble.w, y: midY };
-  return { side, x: clamp(at.x, minX, maxX), y: clamp(at.y, minY, maxY) };
+  const spotOf = (side: Side) => {
+    const at =
+      side === "below"
+        ? { x: midX, y: target.y + target.h + GAP }
+        : side === "above"
+          ? { x: midX, y: target.y - GAP - bubble.h }
+          : side === "right"
+            ? { x: target.x + target.w + GAP, y: midY }
+            : { x: target.x - GAP - bubble.w, y: midY };
+    return { side, x: clamp(at.x, minX, maxX), y: clamp(at.y, minY, maxY) };
+  };
+  if (high && below) return spotOf("below");
+  const covers = (at: { x: number; y: number }) =>
+    avoid.reduce((sum, r) => sum + overlap(r, { ...at, ...bubble }), 0);
+  // (Sorting keeps the order of equals: the most room first.)
+  const [best] = (fits.length ? fits : sides.slice(0, 1))
+    .map(([side]) => spotOf(side))
+    .sort((a, b) => covers(a) - covers(b));
+  return best;
 }
 
 /** An element's box, if it is on screen. */
