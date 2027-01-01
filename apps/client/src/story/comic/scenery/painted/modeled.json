@@ -440,7 +440,7 @@
     ]
   },
   "hearth_kitchen": {
-    "inputs": "3e981fadbf3d1d43add0dee4d992ba409f29c58c29d3c10a6f19aef21288f36b",
+    "inputs": "4acdada3eff3309e3f0eae1a35d45f51ea085da61eae9f94ef1e82a82085964c",
     "scripts": [
       "scripts/comic-blender/hearth_kitchen/__init__.py",
       "scripts/comic-blender/hearth_kitchen/air.py",
@@ -483,7 +483,7 @@
     ]
   },
   "hearthhollow": {
-    "inputs": "56a03a61588c717c4525c084b497d2db4fe6057a8eb55e8583d3da420a60c84b",
+    "inputs": "3231a9e30bd8a23d4134dcfecdf9d9bc5e7a63a6352091eed8c2ee0fdf665128",
     "scripts": [
       "scripts/comic-blender/hearthhollow/__init__.py",
       "scripts/comic-blender/hearthhollow/air.py",
@@ -741,13 +741,12 @@
     ]
   },
   "high_steps": {
-    "inputs": "81d3a0401e80ff2dba55a4121df84dbbc3ff574829be4aacc23ae31a2d394de0",
+    "inputs": "20f121a1f086391eee5f2da6aa28bc5b157a5bb4db3219bc90496ddb5e455b9f",
     "scripts": [
       "scripts/comic-blender/high_steps/__init__.py",
       "scripts/comic-blender/high_steps/air.py",
       "scripts/comic-blender/high_steps/broad.py",
       "scripts/comic-blender/high_steps/climb.py",
-      "scripts/comic-blender/high_steps/drape.py",
       "scripts/comic-blender/high_steps/far.py",
       "scripts/comic-blender/high_steps/pictures.py",
       "scripts/comic-blender/high_steps/plug.py",
@@ -919,7 +918,7 @@
     ]
   },
   "peaks_wide": {
-    "inputs": "ac55242e68a4ca075b46c4d827c4dcfada4daf9c9b85a258fe14184aaadd9765",
+    "inputs": "a1f020340ae94bfd3427a11a9381d64e5dabe5c1ba6efccf63e05bdd9697bcb8",
     "scripts": [
       "scripts/comic-blender/peaks_wide/__init__.py",
       "scripts/comic-blender/peaks_wide/air.py",
@@ -1536,7 +1535,7 @@
     ]
   },
   "wish_wall": {
-    "inputs": "e9836565ba9d0e30df03743a36c605436fffd344a619ad894decdedb996b49f2",
+    "inputs": "89e699fa2ba8d90d0a5fd2ee58376ceff4b2d17dfccf77a092260ff1939f927c",
     "scripts": [
       "scripts/comic-blender/wish_wall/__init__.py",
       "scripts/comic-blender/wish_wall/air.py",
