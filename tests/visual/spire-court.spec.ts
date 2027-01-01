@@ -7,7 +7,13 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { climb, courtContext, hookGame, raiseFloors } from "./spire-climb";
+import {
+  climb,
+  courtContext,
+  hookGame,
+  raiseFloors,
+  skyPieces,
+} from "./spire-climb";
 import {
   SPIRE_STAIRS,
   spireCourtLayout,
@@ -157,7 +163,7 @@ for (const size of SIZES)
           ),
         ).toBeGreaterThan(0.8);
         // Round the court: the Spire's sky, not the raid's dimmed floor.
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(1));
         expect(c.surround).toBe(0);
         if (KINDS[floor] === "boss") {
           // Floor 10: Cragmuff's court, with the summit grade and its pillars.
@@ -328,7 +334,7 @@ test("floor 9 to floor 10 in the same room: the summit court, nothing loaded mid
     const top = await court(page);
     expect(top.blocks).toEqual([]);
     expect(top.pillars).toBeGreaterThanOrEqual(4);
-    expect(top.sky).toBe(4);
+    expect(top.sky).toBe(skyPieces(1));
     // Painted in code: nothing fetched before or during floor 10.
     expect(art).toEqual([]);
     await page.waitForTimeout(500);
@@ -551,7 +557,7 @@ for (const size of ZONE2_SIZES)
             `spire-court-2-${floor}`,
           ),
         ).toBe(true);
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(2));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -737,7 +743,7 @@ test("floor 20: the lagoon's summit grade, painted on floor 19, nothing fetched 
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 19)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(2));
     expect(c.blocks).toEqual([]);
     await page.waitForTimeout(500);
     await snap(page, info, "spire-court-floor-20-lagoon-summit-844x390");
@@ -850,7 +856,7 @@ for (const size of ZONE3_SIZES)
               .textures.exists(key),
           `spire-court-3-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(3));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -1115,7 +1121,7 @@ test("floor 30: Inkpurr's Lantern Yard with its summit grade, painted on floor 2
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 29)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(3));
     expect(c.blocks).toEqual([]);
     await page.waitForTimeout(500);
     await snap(page, info, "spire-court-floor-30-yard-summit-844x390");
@@ -1302,7 +1308,7 @@ for (const size of ZONE4_SIZES)
               .textures.exists(key),
           `spire-court-4-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(4));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -1661,7 +1667,7 @@ test("floor 40: Snoozaku's Cloud Deck with its summit grade, painted on floor 39
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 39)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(4));
     expect(c.blocks).toEqual([]);
     await page.waitForTimeout(500);
     await snap(page, info, "spire-court-floor-40-deck-summit-844x390");
@@ -1978,7 +1984,7 @@ for (const size of ZONE5_SIZES)
               .textures.exists(key),
           `spire-court-5-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(5));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -2433,7 +2439,7 @@ test("floor 50: Prismell's Sun Atrium with its summit grade, painted on floor 49
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 49)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(5));
     expect(c.blocks).toEqual([]);
     // Its own floor draws the atrium (mirrors, the skylight) on top.
     await expect.poll(() => atriumPieceCount(page)).toBeGreaterThan(0);
@@ -2717,7 +2723,7 @@ for (const size of ZONE6_SIZES)
               .textures.exists(key),
           `spire-court-6-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(6));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -3109,7 +3115,7 @@ test("floor 60: Lumiwick's Sky Terrace with its summit grade, painted on floor 5
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 59)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(6));
     expect(c.blocks).toEqual([]);
     // Its own floor draws the terrace (braziers, their rings) on top.
     await expect.poll(() => terracePieceCount(page)).toBeGreaterThan(0);
@@ -3382,7 +3388,7 @@ for (const size of ZONE7_SIZES)
               .textures.exists(key),
           `spire-court-7-${floor}`,
         );
-        expect(c.sky).toBe(4);
+        expect(c.sky).toBe(skyPieces(7));
         expect(c.surround).toBe(0);
         expect(c.pillars).toBe(0);
         expect(c.number).toBe(1);
@@ -3799,7 +3805,7 @@ test("floor 70: the Storm Twins' Conductor Ring with its summit grade, painted o
     expect(art).toEqual([]);
     expect(art.every((a) => a.floor === 69)).toBe(true);
     const c = await court(page);
-    expect(c.sky).toBe(4);
+    expect(c.sky).toBe(skyPieces(7));
     expect(c.blocks).toEqual([]);
     // Its own floor draws the ring (posts, filament pulses) on top.
     await expect.poll(() => ringPieceCount(page)).toBeGreaterThan(0);
