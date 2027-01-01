@@ -143,7 +143,12 @@ vi.mock("../../apps/client/src/animation/rig-raster", () => ({
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
-  sceneRoom: () => ({ half: 0, top: 0 }),
+}));
+vi.mock("../../apps/client/src/skins/scene-box", () => ({
+  sceneBox: (action: string) => {
+    const held = { left: 120, right: 60, up: 110, down: 40 };
+    return action === "idle" ? undefined : { ...held, held };
+  },
 }));
 
 function panel(
@@ -167,7 +172,7 @@ function panel(
     },
     getBoundingClientRect: vi.fn(() => ({ width: 400, height: 260 })),
     querySelector: () => null,
-    // No stage around it: nothing hides the canvas's sides (stageSideRoom).
+    // No stage around it: nothing hides the canvas's sides (stageView).
     closest: () => null,
     getAttribute: () => "Snowcap animated preview",
     setAttribute: vi.fn(),
