@@ -31,6 +31,7 @@ import {
   spireCloudTop,
   spireZoneTheme,
 } from "../../spire-court-art";
+import { lowGraphics } from "../../graphics-quality";
 import { MODELED_SPIRE_RECT, SPIRE_SKY } from "../../spire-court-frame";
 import { spireCourtView } from "../../spire-court-rig";
 import { raidPaintedFrom } from "../../courts/modeled-raid";
@@ -41,6 +42,7 @@ import {
   spirePaintedFrom,
   type ModeledZone,
 } from "../../courts/modeled-spire";
+import { viewportSize } from "../../viewport-size";
 import { farTowers } from "./towers/far-towers";
 import { HAZE_BOX, paintHaze } from "./towers/haze";
 import { TOWERS_BOX } from "./towers/plan";
@@ -248,6 +250,15 @@ export interface PictureSize {
   height: number;
   density: number;
 }
+/** Canvas pixels per CSS px for the ground: soft paint gains nothing past 2. */
+const MOST_DENSITY = 2;
+const groundDensity = () =>
+  lowGraphics() ? 1 : Math.min(MOST_DENSITY, devicePixelRatio || 1);
+/** The ground's size on this screen: all of it. */
+export const groundSize = (): PictureSize => ({
+  ...viewportSize(),
+  density: groundDensity(),
+});
 /**
  * Screen px per world px, on a phone: the wall as tall as the room over its
  * foot. A larger screen shows the same view, larger.
@@ -293,14 +304,19 @@ function drawLayer(c: Ctx, layer: Layer, paint: Paint) {
   canvas.width = canvas.height = 0;
 }
 
-/** The ground as a picture; `steps` paints it, a part at a time, in order. */
-export function groundPicture(s: Snapshot, size: PictureSize) {
-  const ground = groundOf(s),
-    canvas = document.createElement("canvas"),
-    { width, height, density } = size;
+/** The ground's canvas, nothing on it yet. */
+export function groundCanvas({ width, height, density }: PictureSize) {
+  const canvas = document.createElement("canvas");
   canvas.className = "rx-ground";
   canvas.width = Math.round(width * density);
   canvas.height = Math.round(height * density);
+  return canvas;
+}
+/** The ground as a picture; `steps` paints it, a part at a time, in order. */
+export function groundPicture(s: Snapshot, size: PictureSize) {
+  const ground = groundOf(s),
+    canvas = groundCanvas(size),
+    { width, height, density } = size;
   const c = canvas.getContext("2d")!,
     scale = scaleFor(size);
   c.scale(density, density);

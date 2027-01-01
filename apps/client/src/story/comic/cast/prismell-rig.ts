@@ -11,7 +11,7 @@ import {
 import { paintPrismell, readyAtlas } from "../../../boss-prismell-rig";
 import { ANGLE } from "../comic-actors";
 import { everydayMood, type EverydayMood } from "./everyday-mood";
-import type { ComicRig, RigMaker } from "./guest";
+import { shutToTurn, type ComicRig, type RigMaker } from "./guest";
 import { fromItsPage } from "./page-art";
 import { TriggeredMove } from "./triggered-move";
 
@@ -89,7 +89,7 @@ export async function preparePrismell(): Promise<RigMaker> {
     let last = 0;
     const rig: ComicRig = {
       trigger: (state, now, ms) => move.play(state, now, LASTS[state] ?? ms),
-      render({ order, held, mood }, x, y, now, scale, alpha) {
+      render({ order, held, mood, lids }, x, y, now, scale, alpha) {
         const doing = move.at(now, held);
         // In its shell from the start, or it draws in and comes out when told.
         const target = held === "sit" ? 1 : 0;
@@ -117,6 +117,7 @@ export async function preparePrismell(): Promise<RigMaker> {
             ...PRISMELL_FACES[everydayMood(mood)],
             ...(hidden > 0 ? prismellHides(hidden) : {}),
             ...prismellBody(doing.move, doing.k),
+            ...(shutToTurn({ lids }) && { look: "closed" as const }),
             // Its light gone out of it: no glints, no gleam.
             ...(light < 1 ? { glints: light } : {}),
           },

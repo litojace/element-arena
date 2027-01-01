@@ -343,7 +343,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       details =
         versus +
         stageWhy(state.story?.stageId) +
-        (stage ? stageStars(stage, "story-stars") : "") +
+        (stage ? stageStars(stage) : "") +
         `<p class="brief-goal">${menuIcon("leaderboard")}<span>${goal}</span></p>` +
         teamUpNote(me) +
         place +

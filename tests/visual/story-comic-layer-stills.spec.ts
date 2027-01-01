@@ -23,7 +23,7 @@ for (const [mode, before] of Object.entries(MODES))
       ".sc-page.is-current .sc-panel.is-playing .sc-figures .sc-actor",
     );
     for (let step = 0; step < 20 && !(await figures.count()); step++)
-      await stepOnce(page, () => page.locator(".sc-pages").click());
+      await stepOnce(page, () => page.locator(".sc-next").click());
     const seen = await figures.evaluateAll((all) =>
       all.map((e) => getComputedStyle(e).visibility),
     );

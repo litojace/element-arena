@@ -21,7 +21,9 @@ const lines: Lines<typeof story> = {
   ...finale,
 
   "story.comic.label": "剧情",
-  "story.comic.skip": "跳过",
+  "story.comic.skip": "长按跳过",
+  "story.comic.holdOn": "再按住一小会儿～",
+  "story.comic.skipKey": "按 Esc 立刻跳过",
   "story.comic.auto": "自动",
   "story.comic.back": "上一步",
   "story.comic.next": "继续",
@@ -40,11 +42,6 @@ const lines: Lines<typeof story> = {
   "story.hud.beat": "打倒所有回响！",
   "story.hud.escort.mortar": "保护好石臼！",
   "story.hud.escort.fawnfare": "保护好它！",
-  "story.brief.label": "关卡简报",
-  "story.brief.waves.one":
-    "一波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
-  "story.brief.waves.other":
-    "{n} 波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
   "story.rule.turbo": "技能恢复速度翻倍。",
   "story.rule.glass": "所有攻击的伤害提高 50%。",
   "story.rule.orbs": "能量球出现得多一倍。",
