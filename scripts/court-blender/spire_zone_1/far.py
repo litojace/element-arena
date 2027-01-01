@@ -23,12 +23,19 @@ ROCKS = (
 # how high. What they hide has to end behind a cloud one SEES: one broad bank
 # whose flat top takes the light, a few low lumps on it. Narrow puffs in a row
 # shade each other, and what is in the shade is as blue as the sky.
-PILE = (0.02, 0.62, 1.15, 0.62, 0.86), (-0.55, 0.42, 0.50, 0.34, 0.95), (0.52, 0.50, 0.46, 0.32, 0.92), (0.0, -0.3, 0.7, 0.56, 0.5)
+# For a rock: x, y, half the width and depth, all by the rock's own width, and
+# how many px it stands above the line where the stone goes out of sight.
+COVERS, CLOUD = -240, 122   # that line (drawn px up); a cloud length (px)
+PILE = (0.02, 0.42, 1.15, 0.52, 0), (-0.55, 0.34, 0.50, 0.32, 9), (0.52, 0.38, 0.46, 0.30, 6)
 
 
 def heaped(x, y, w):
-    """A bank round a foot `w` px wide, most of it in front."""
-    return tuple((x + w * a, y + w * b, w * rx, w * ry, tall) for a, b, rx, ry, tall in PILE)
+    """A bank round a foot `w` px wide, most of it in front: as high as it takes
+    to cover the stone from there, whatever the rock's size."""
+    def tall(b, ry, more):
+        return (COVERS - LEVEL + w * (b - ry / 2) + more) / CLOUD
+
+    return tuple((x + w * a, y + w * b, w * rx, w * ry, tall(b, ry, more)) for a, b, rx, ry, more in PILE)
 
 
 # The one across all four of the ruin's legs.

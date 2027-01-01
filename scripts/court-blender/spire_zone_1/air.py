@@ -2,6 +2,7 @@
 the tower in the story's soft fog."""
 import courtkit  # noqa: F401
 import os
+from copy import copy
 from dataclasses import replace
 
 import cv2
@@ -22,7 +23,7 @@ TONES = (6, 52, 98)
 # as a cloud, so it is pale on its shaded side too, over the stretch where the
 # stone goes out of sight (px drawn up), and some way round it.
 BANK = replace(AIR, sea=("#c6cfee", "#ebebf6", "#fff8ea"))
-HIDES, ROUND = (-206, -228, -310, -400), 26
+HIDES, ROUND = (-226, -252, -330, -420), 26
 # Far off, behind the platform, the clouds sink into the blue (rows from, to, how
 # much): the fight's title and its clock lie there and have to read.
 FAR, HAZE = (40.0, -70.0, 0.74), "#6f92cb"
@@ -57,11 +58,24 @@ def sink(layer, img, clouded):
     return mix(img, behind, layer.blur(wider(1.5), 0.8)), wider(3)
 
 
-def bank(layer):
-    """How much of each point lies where a cloud hides a foot."""
+def evened(layer, clouds):
+    """The clouds again, those in the dark halfway up to the rest: the platform's
+    shadow lies on some, and there too a bank needs its lit tops. And each
+    point's own light against that round it: the clouds' form."""
+    flat = copy(clouds)
+    near = layer.blur(clouds.lum * clouds.cover, 46) / np.maximum(layer.blur(clouds.cover, 46), 0.05)
+    near = np.maximum(near, 0.02)
+    flat.lum = clouds.lum / near ** 0.5
+    return flat, clouds.lum / near
+
+
+def bank(layer, form):
+    """How much of each point lies where a cloud hides a foot. It ends where
+    the cloud's own shape (`form`) does, not in an oval round the stone."""
     up, (a, b, c, d) = layer.up(), HIDES
     foot = (layer.kind == THING) * smooth(a, b, up) * smooth(d, c, up)
-    return np.clip(layer.blur(foot.astype(np.float32), ROUND) * 2.6, 0, 1)
+    near = np.clip(layer.blur(foot.astype(np.float32), ROUND) * 3.2, 0, 1.6)
+    return np.clip(near * 3, 0, 1) * smooth(0.25, 0.85, near + np.clip(form, 0.5, 1.5) - 1)
 
 
 def air(layer, img):
@@ -72,8 +86,9 @@ def air(layer, img):
         clouded, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
         img, sunk = sink(layer, img, clouded)
         sea, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
-        pale, _ = clouds.over(BANK, img, 1 - clouds.cover, TONES)
-        img = mix(sea, pale, bank(layer))
+        even, form = evened(layer, clouds)
+        pale, _ = even.over(BANK, img, 1 - clouds.cover, TONES)
+        img = mix(sea, pale, bank(layer, form))
         # A line shows through thin cloud more than what it is drawn round.
         layer.hidden = np.maximum(smooth(0.05, 0.6, clouds.cover), smooth(0, 0.6, sunk))
         # Rocks stand nearer than that.
