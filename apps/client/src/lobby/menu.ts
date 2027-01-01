@@ -382,8 +382,9 @@ async function fillMatch(mode: FillMode) {
  * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
  * play at once (play-modes.ts), under a Solo | Party switch (6 Dec 2026,
  * docs/play-modes.md). A new player's first PLAY goes straight to the
- * training match, the next to an Easy bot, and a party member who isn't the leader follows the
- * party's room, as before. Raids and the Spire open from here only.
+ * training match, the next to an Easy bot, and a party member who isn't the
+ * leader follows the party's room, as before. Raids and the Spire open from
+ * here only.
  */
 export function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();

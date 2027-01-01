@@ -103,7 +103,10 @@ already knows doesn't stop at all.
 
 An account or guest that has finished no match and has neither done nor
 skipped the training. PLAY, Getting started's first step and the end or the
-skip of the Lobby tour all open it. A friend's invite, a room code or a link
+skip of the Lobby tour all open it (`TRAINING_BEFORE_TOUR` in
+`settings/help.ts`: one word puts the training before the tour). What comes
+up on the Lobby by itself (a thank-you, the story's premiere) waits until it
+is over and a fighter is chosen (`firstBattleAhead`). A friend's invite, a room code or a link
 goes straight to the friend; the training waits, and a player who has
 finished a match by then never sees it. Older apps never ask for it.
 
@@ -122,7 +125,7 @@ hazards). Of the 18, Glacelle's Frost Bloom teaches dodging best:
 
 | #   | Step                                        | Time                | English (touch)                                  | Tiếng Việt                                       |
 | --- | ------------------------------------------- | ------------------- | ------------------------------------------------ | ------------------------------------------------ |
-| 1   | `move`: a gold light on the court           | runs                | Slide your thumb here. Walk to the gold light!   | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha! |
+| 1   | `move`: a gold light to the left            | runs                | Slide your thumb here. Walk to the gold light!   | Trượt ngón cái ở đây. Đi tới vùng sáng vàng nha! |
 | 2   | `attack`: Glacelle walks in                 | stops until pressed | Hold this button! Throw lots of fire!            | Giữ nút này! Ném thật nhiều lửa!                 |
 | 3   | `coals`: Hot Coals                          | stops               | Tap! Heat the floor under Glacelle!              | Chạm! Làm nóng sàn dưới chân Glacelle!           |
 | 4   | `mortar`: Chestnut Mortar, on the hot floor | stops               | Now tap! Chestnuts hit harder on hot coals!      | Giờ chạm! Hạt dẻ trên than nóng đánh đau hơn!    |
@@ -144,8 +147,9 @@ How to play has it.
   before `finish`, and has her own script, not a bot level.
 - **Nobody is stuck.** After a few seconds without the press the line's second
   hint comes. A Bloom that catches the player anyway comes again, three at
-  most, then the lesson goes on. `move` ends by itself after 12 s of walking
-  about, or 20 s. `finish` ends after 40 s at the latest: Glacelle yields.
+  most, then the lesson goes on. `move` waits for the player's first walk
+  however long it takes (a step ticks only when they did something), and
+  counts after 12 s of walking about. `finish` ends after 40 s at the latest: Glacelle yields.
 - **Skilled players** pass without stops: an attack, skill or ultimate that
   lands by itself while time runs counts for its step. Or they skip.
 
@@ -212,6 +216,7 @@ A controller on a phone lights the same touch buttons and names its own.
   | Easy, before 2.0 | 23.2% | 43 s    |
   | Easy, now        | 41.2% | 48 s    |
   | The rookie       | 89.2% | 64 s    |
+  | Normal           | 5.2%  | 32 s    |
 
   Real first matches against a bot were won 20 times in 32 (1 Jan 2027), by
   newcomers and by people who know such games together, so the stand-in is

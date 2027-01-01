@@ -171,11 +171,7 @@ export function startTour(replay = false) {
                   /* Kept on this device; the account learns next time. */
                 });
               // Seen or skipped, a new player's first battle comes next.
-              if (!replay)
-                void trainingOwed().then((owed) => {
-                  if (owed && !myId && (party?.members.length ?? 0) <= 1)
-                    void startTraining();
-                });
+              if (!replay) void playFirstBattle();
             },
           }),
         );
@@ -183,6 +179,16 @@ export function startTour(replay = false) {
       replay ? 250 : 900,
     ),
   );
+}
+/** A new account's first Lobby: the tour and then the training match (the
+ *  owner's order), or with `true` the training first and the tour after it. */
+const TRAINING_BEFORE_TOUR: boolean = false;
+/** The training match, if it is owed and no friend is waiting. */
+async function playFirstBattle() {
+  if (!(await trainingOwed()) || myId || (party?.members.length ?? 0) > 1)
+    return false;
+  await startTraining();
+  return true;
 }
 /** A new account's first Lobby: the tour, once. */
 export function maybeStartTour() {
@@ -212,5 +218,7 @@ export function maybeStartTour() {
     return;
   }
   if (!tourAsked.answered) return;
-  startTour();
+  if (TRAINING_BEFORE_TOUR)
+    void playFirstBattle().then((plays) => plays || startTour());
+  else startTour();
 }

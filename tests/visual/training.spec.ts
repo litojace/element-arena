@@ -344,3 +344,16 @@ test("what comes up on the Lobby by itself waits for the training and the fighte
   await expect(later.locator("#reward-reveal")).toBeVisible();
   await later.context().close();
 });
+
+test("skipping the Lobby tour leads straight into the training", async ({
+  browser,
+}) => {
+  const page = await phone(browser, PHONES[0]);
+  await newPlayer(page, { tour: true });
+  await hostTraining(page);
+  await expect(page.locator(".hub-tour")).toBeVisible({ timeout: 15_000 });
+  await page.locator("[data-tour=skip]").tap();
+  await startTraining(page);
+  await expect.poll(() => stepNow(page)).toBe(0);
+  await page.context().close();
+});
