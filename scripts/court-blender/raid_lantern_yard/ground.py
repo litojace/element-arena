@@ -31,22 +31,21 @@ def leaf(x, y, at, turn, long, wide):
 
 
 def spray():
-    """Two branches of bamboo, one from each side wall, and their leaves:
-    strokes as (start, turn, long, wide). They lie in the free strip between the
-    upper and the lower lanterns, out of the widest light (185 px) of all four,
-    of the spots he stands on and of the middle, where warnings are drawn."""
+    """Two stems of bamboo lying along the side walls' feet, and their leaves:
+    strokes as (start, turn, long, wide). The leaves hang to one side in loose
+    bunches, never a pair that meets in a point, for that reads as an arrow.
+    They lie between the upper and the lower lanterns, out of the widest light
+    (185 px) of all four, of the spots he stands on and of the middle."""
     r = np.random.default_rng(12)
     strokes = []
-    for x, y, toward in ((16, 476, 0.0), (1584, 424, np.pi)):
-        way = toward - 0.10
-        for k in range(4):
-            strokes.append(((x, y), way, 112, 4.6))
-            x, y = x + 116 * np.cos(way), y + 116 * np.sin(way)
-            # Long leaves by the wall, short ones where the lanterns' light is near.
-            long = (96, 62, 48, 44)[k]
-            for turn in (-0.75, 0.35, 0.80):
-                strokes.append(((x, y), way + turn + r.uniform(-0.1, 0.1), long * r.uniform(0.85, 1.05), 0.085 * long))
-            way += 0.07
+    for x, y, way in ((24, 404, 0.16), (1576, 496, np.pi + 0.16)):
+        for k in range(3):
+            strokes.append(((x, y), way, 84, 4.2))
+            x, y = x + 87 * np.cos(way), y + 87 * np.sin(way)
+            long = (78, 60, 46)[k]
+            for turn in (0.50, 0.86, 1.22):
+                strokes.append(((x, y), way + turn + r.uniform(-0.08, 0.08), long * r.uniform(0.8, 1.05), 0.11 * long))
+            way += 0.05
     return strokes
 
 
