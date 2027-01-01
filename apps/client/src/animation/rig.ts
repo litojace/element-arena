@@ -32,6 +32,7 @@ import {
   type MoveStage,
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
+import { AuralynxFloat } from "./auralynx-float";
 import {
   clothTucked,
   floatOf,
@@ -239,8 +240,6 @@ const LEANS = { walk: 0.06, more: 0.04 };
 const GUARDED = 0.13;
 /** How much of the body's rise the head doesn't go along with. */
 const HEAD_STAYS = 0.4;
-/** How much higher Auralynx floats as it meditates, idle, rig units. */
-const MEDITATE_LIFT = 5;
 /** How many ms a floating champion's bob takes for one radian. */
 const BOB_PACE: Partial<Record<CharacterId, number>> = {
   lumoth: 310,
@@ -410,11 +409,13 @@ export class FighterRig {
   /** Its long cloth is tucked away under it: it sits (seat-cloth.ts). */
   private tucked = false;
   /** How far down it was when it last sat, and when that was (`now`). */
-  private seat = { depth: 0, at: 0 };
+  private seat = { depth: 0, at: 0, inAir: false };
   /** A back halo in front of the fighter, under its pet (rig-depth.ts). */
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** How high Auralynx is over its hover. */
+  private readonly float = new AuralynxFloat();
   /** How far off the ground its move has it this frame, rig units, a
    *  floating champion's steady hover left out. */
   lift = 0;
@@ -840,7 +841,10 @@ export class FighterRig {
   }
   /** How far down it sits now: sinking, seated, or getting up again. */
   private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
-    if (sits) this.seat = { depth: reduced ? 1 : sinking(t), at: now };
+    if (sits) {
+      this.seat.depth = reduced ? 1 : sinking(t);
+      this.seat.at = now;
+    }
     const { depth, at } = this.seat;
     if (sits || !depth) return depth;
     const left = reduced ? 0 : rising(depth, (now - at) / 1000);
@@ -973,7 +977,10 @@ export class FighterRig {
       }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
-    const seated = this.seatDepth(state === "sit", t, now, reduced);
+    // (It gets up from the seat it had: in the air, or on the ground.)
+    if (state === "sit") this.seat.inAir = !!pose.meditates;
+    const seated = this.seatDepth(state === "sit", t, now, reduced),
+      { inAir } = this.seat;
     if (seated || this.tucked) this.tuckCloth(clothTucked(seated));
     const moving = state === "walk" || state === "run";
     const heavy =
@@ -1283,17 +1290,20 @@ export class FighterRig {
     }
     if (!reduced) {
       if (this.character === "auralynx") {
-        if (pose.charging || (attack && skill === 3))
-          offsetY -= 3 + Math.sin(now / 550) * 2;
-        // Meditative float after standing still for a moment.
-        if (!pose.landed && state === "idle" && t > 1.2) {
-          const settle = Math.min(1, (t - 1.2) / 0.6);
-          this.restLift += settle * MEDITATE_LIFT;
-          offsetY -= settle * (MEDITATE_LIFT + Math.sin(now / 600) * 2);
-          legL.rotation = 0.5 * settle;
-          legR.rotation = -0.5 * settle;
-          armL.rotation = -0.35 - 0.25 * settle;
-          armR.rotation = 0.35 + 0.25 * settle;
+        const { meditates, rest, lift } = this.float.step(now, {
+          idle: !pose.landed && state === "idle" ? t : undefined,
+          gathers: pose.charging || (attack && skill === 3) ? t : undefined,
+        });
+        this.restLift += rest;
+        offsetY -= lift;
+        // Its limbs fold for it; an attack poses them itself.
+        if (meditates && !attack) {
+          const folds = (limb: Phaser.GameObjects.Image, turn: number) =>
+            (limb.rotation += (turn - limb.rotation) * meditates);
+          folds(legL, 0.5);
+          folds(legR, -0.5);
+          folds(armL, -0.6);
+          folds(armR, 0.6);
         }
       }
       if (this.character === "lumoth")
@@ -1469,8 +1479,8 @@ export class FighterRig {
           this.character,
           stage,
           seated,
-          !pose.meditates && this.seatedLegs.has([legL, legR]),
-          pose.meditates ? floatOf(this.character) : 0,
+          !inAir && this.seatedLegs.has([legL, legR]),
+          inAir ? floatOf(this.character) : 0,
           skinOfSuffix(this.suffix),
         );
       // Nothing leaves the body: the head stays on its neck (it may sink,
@@ -1830,7 +1840,7 @@ export class FighterRig {
       );
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
-    const onLegs = pose.meditates ? 0 : seated;
+    const onLegs = inAir ? 0 : seated;
     if (onLegs || this.seatedLegs.shown)
       this.seatedLegs.show(
         dir,

@@ -21,6 +21,7 @@ const IDS = (env.HEROES ?? "voltkit,terradon,coilemur,wombolder,lumoth").split(
   SPEEDS = (env.SPEEDS ?? "60,350").split(",").map(Number),
   WAYS = (env.WAYS ?? "right").split(","),
   SECONDS = Number(env.SECONDS ?? 2),
+  STANDS = Number(env.STANDS ?? 0.4),
   FPS = Number(env.FPS ?? 60);
 const TO: Record<string, [number, number, number?]> = {
   right: [1, 0],
@@ -36,8 +37,8 @@ const legsFor = (way: string, speed: number): Leg[] => {
   const go = { vx: x * speed, vy: y * speed, angle };
   return env.STOPS
     ? [
-        { seconds: 0.4, vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) },
-        { ...go, seconds: SECONDS - 1 },
+        { seconds: STANDS, vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) },
+        { ...go, seconds: SECONDS - STANDS - 0.6 },
         { seconds: 0.6, vx: 0, vy: 0, angle: angle ?? Math.atan2(y, x) },
       ]
     : [{ ...go, seconds: SECONDS }];

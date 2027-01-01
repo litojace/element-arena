@@ -114,6 +114,28 @@ describe("champions sitting", () => {
     for (const id of FIGHTER_IDS)
       expect(floatOf(id) > 0, id).toBe(id === "auralynx");
   });
+  it("comes down from meditating without a jerk, from every side", () => {
+    for (const angle of [0, Math.PI / 2, -Math.PI / 2]) {
+      const { rig, part } = posedRig("auralynx", rigAssets("auralynx"));
+      const at = (now: number, asked: Partial<AnimationPose>) => {
+        rig.render({ ...standing, angle, ...asked }, 200, 174, now, 1, false);
+        return [part("legL").rotation, part("legR").rotation];
+      };
+      const meditates = { sit: true, meditates: true };
+      let before: number[] = [];
+      for (let f = 0; f < 60; f++) before = at(50_000 + f * 16, meditates);
+      for (let f = 60; f < 90; f++) {
+        const now = at(50_000 + f * 16, {});
+        now.forEach((turn, i) =>
+          expect(
+            Math.abs(turn - before[i]!),
+            `${angle}, leg ${i}, frame ${f - 60}`,
+          ).toBeLessThan(0.2),
+        );
+        before = now;
+      }
+    }
+  });
   it("has legs drawn for Auralynx's seat from the side only", () => {
     const seated = seatedAssets(rigAssets("auralynx"))
       .map(({ key }) => /-(up|down|left|right)-(leg[LR])/.exec(key))
