@@ -2,17 +2,17 @@
 
 Step 3 and step 0.5 of story mode ("The Eighth Note"; the design is
 `docs/story/` on the branch `claude/story-design`: 04-systems.md sections 1
-and 2, 05-rewards.md, 06-review.md point 5). Nothing here is visible to
-players yet: story mode is behind a server switch that is off on
-production, and no chapter is released.
+and 2, 05-rewards.md, 06-review.md point 5). A player gets the story when
+the server's switch is on and the release list has chapters out; what the
+game does with the answer is "What the game asks", below.
 
 ## The switches
 
-| Switch                                        | Where                               | On production   |
-| --------------------------------------------- | ----------------------------------- | --------------- |
-| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off    |
-| `STORY_EARLY_ACCOUNTS`, read once at start    | the game server's environment       | not set: nobody |
-| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty           |
+| Switch                                        | Where                               | Without it                       |
+| --------------------------------------------- | ----------------------------------- | -------------------------------- |
+| `STORY_ENABLED=on`, read once at start        | the game server's environment       | off                              |
+| `STORY_EARLY_ACCOUNTS`, read once at start    | the game server's environment       | nobody                           |
+| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | all seven and the finale are out |
 
 Off, `GET /api/story` answers 404 like an unknown endpoint, before it
 looks at the login, and no stage starts or is saved. Turning it on in
@@ -47,12 +47,6 @@ emptied again: [story-opening.md](story-opening.md), "The order of the day".
   one, or one that can't be checked just then) gets the same 404 as before,
   and the same refusal when they ask for a stage
   (`tests/integration/story-early.test.ts`).
-- **The website** asks only when the account is an admin, and opens the story
-  only on the server's yes (`app/story-finished-wiring.ts`,
-  `setStoryOpenEarly`). The world map and the comics are a piece of their own
-  (`story/story-screens.ts`), downloaded only then: a player's start has none
-  of it (`tests/unit/story-screens-apart.test.ts`).
-- **The phone apps** never ask: they are built without the story's content.
 - **The Keepers' notes stay silent** (`notesOf`): the whole Plaza hears a note
   played at the fountain, so an admin's ring only once the story is open to
   every player.
@@ -60,6 +54,34 @@ emptied again: [story-opening.md](story-opening.md), "The order of the day".
   paid as any player's, once per reward. On opening day those stages are won
   already and pay nothing again. Starting over would mean deleting that
   account's story rows, which needs the owner's word.
+
+### What the game asks
+
+Every account asks once, as it signs in: `GET /api/story`, on the website and
+in both apps (`app/story-finished-wiring.ts`).
+
+- **Yes** (its state): the story's cards, map and comics may show, from level
+  7 on (`feature-unlocks.ts`), or at any level where the answer says
+  `anyLevel`, which opens everything else that waits for a level too. One
+  module puts the answer to work (`story/server-word.ts`).
+- **No** (404): nothing of the story shows, and nobody asks again until the
+  next sign-in.
+- **No answer** (offline, the server's own trouble): nothing shows either,
+  and the game asks again after 5 s, 15 s, 1 min, then every 5 min. So there
+  is never a card that leads to a no, and none that comes and goes.
+- **Closed again while somebody plays:** the map asks each time it opens. On
+  a no it closes with a line ("Story Mode is taking a nap. Your stars are
+  safe.") and the cards go with it.
+- The world map and the comics are a piece of their own
+  (`story/story-screens.ts`), downloaded from the Lobby once the story is
+  open to the player: a player's start has none of it
+  (`tests/unit/story-screens-apart.test.ts`).
+- With `STORY_MODE_ON` off (`story/story-flag.ts`) only an admin account on
+  the website asks, and the apps carry no story ([ios-app.md](ios-app.md),
+  "Story mode in the apps").
+
+Tests: `tests/unit/story-server-word.test.ts`, `story-closed-again.test.ts`,
+`tests/visual/story-unlock.spec.ts`.
 
 ## Content is data
 
