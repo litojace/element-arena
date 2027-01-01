@@ -62,6 +62,13 @@ const FLAME_WIDE = 5,
   FLAME_LINE = R + ringLine(SAFE_RING.heldFlame, FLAME_WIDE),
   WICK_WIDE = 4,
   WICK_LINE = R + ringLine(SAFE_RING.boundWick, WICK_WIDE);
+/**
+ * The countdown round either: inside the gold ring, or a nearly full one could
+ * pass for the edge of what is safe, and inside the arc of a brazier being lit
+ * (raid-emberwing-terrace-rig.ts: on R, 9 px wide).
+ */
+const COUNTDOWN_WIDE = 5,
+  COUNTDOWN_LINE = R + ringLine(-5.5, COUNTDOWN_WIDE);
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const progressOf = (w: RaidWarning, now: number) =>
   w.startedAt === undefined
@@ -93,21 +100,22 @@ function dashed(
     g.beginPath().arc(x, y, r, a0, a1).strokePath();
   }
 }
-/** A progress arc just outside a circle's edge (a countdown). */
-function arc(
-  g: G,
-  x: number,
-  y: number,
-  r: number,
-  k: number,
-  c: number,
-  w = 5,
-) {
+/**
+ * What is left of a warning's time, `k` from 1 to 0, round a brazier: on a dark
+ * seat, so that it reads over a burning one's light too.
+ */
+function countdown(g: G, b: Point, k: number, color: number) {
   if (k <= 0) return;
-  g.lineStyle(w, c, 0.95)
-    .beginPath()
-    .arc(x, y, Math.max(0, r), -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2)
-    .strokePath();
+  const from = -Math.PI / 2,
+    to = from + k * Math.PI * 2;
+  for (const [width, paint, alpha] of [
+    [COUNTDOWN_WIDE + 3, NIGHT, 0.6],
+    [COUNTDOWN_WIDE, color, 0.95],
+  ])
+    g.lineStyle(width, paint, alpha)
+      .beginPath()
+      .arc(b.x, b.y, COUNTDOWN_LINE, from, to)
+      .strokePath();
 }
 /** A small shield (a sheltered ring's mark), point down. */
 function shield(g: G, x: number, y: number, s: number, color = GOLD) {
@@ -251,7 +259,7 @@ export function drawAscendantLumiwickWarning(
           reduced ? 1 : t * 3 + 1,
         );
       }
-      arc(g, b.x, b.y, R + 18, 1 - k, keep ? IVORY : DANGER, 5);
+      countdown(g, b, 1 - k, keep ? IVORY : DANGER);
       curl(g, b.x - SHELTER_MARK.x, b.y + SHELTER_MARK.y, 1.15);
     }
     return true;
@@ -332,7 +340,7 @@ export function drawAscendantLumiwickWarning(
       const on = held(state, indices[n]);
       g.lineStyle(7, NIGHT, 0.55).strokeCircle(b.x, b.y, WICK_LINE);
       g.lineStyle(WICK_WIDE, GOLD, 1).strokeCircle(b.x, b.y, WICK_LINE);
-      arc(g, b.x, b.y, R + 14, 1 - k, late > 0 ? DANGER : IVORY, 5);
+      countdown(g, b, 1 - k, late > 0 ? DANGER : IVORY);
       const mx = b.x - SHELTER_MARK.x,
         my = b.y + SHELTER_MARK.y;
       g.fillStyle(NIGHT, 0.85).fillCircle(mx, my, 15);

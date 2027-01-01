@@ -268,8 +268,10 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
     /** The open heart: shorter than the raid's. */
     protected override exposeSeconds() {
       if (!this.lumiAscendant() || !this.smart()) return super.exposeSeconds();
+      const { partySize } = this.raid;
       return (
-        A.expose * (1 + A.partyWindows * Math.max(0, this.raid.partySize - 1)) +
+        (partySize > 1 ? A.expose.party : A.expose.alone) *
+          (1 + A.partyWindows * Math.max(0, partySize - 1)) +
         (this.raid.trait === "updraft" ? 1 : 0)
       );
     }

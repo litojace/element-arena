@@ -6,8 +6,8 @@
     "recipeFull": -45
   },
   "story-crowd-gasp": {
-    "phone": -17.9,
-    "full": -18.2,
+    "phone": -12.8,
+    "full": -15.6,
     "recipePhone": -38.3,
     "recipeFull": -41.9
   },
@@ -52,12 +52,6 @@
     "full": -20.7,
     "recipePhone": -49.3,
     "recipeFull": -50.5
-  },
-  "story-shell-hum": {
-    "phone": -11.8,
-    "full": -13.1,
-    "recipePhone": -42.1,
-    "recipeFull": -45.8
   },
   "story-shell-scrape": {
     "phone": -16.3,

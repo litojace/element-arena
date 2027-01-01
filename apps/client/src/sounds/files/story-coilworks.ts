@@ -27,8 +27,8 @@ import tramBellUrl from "../story-tram-bell.m4a";
 import twoThroatsUrl from "../story-two-throats.m4a";
 
 export const STORY_COILWORKS_SOUNDS = {
-  "story-answer": { url: answerUrl, gain: 0.042 },
-  "story-answer-far": { url: answerFarUrl, gain: 0.015 },
+  "story-answer": { url: answerUrl, gain: 0.0759 },
+  "story-answer-far": { url: answerFarUrl, gain: 0.0295 },
   "story-band": { url: bandUrl, gain: 0.117 },
   "story-band-chord": { url: bandChordUrl, gain: 0.089 },
   "story-breaker": { url: breakerUrl, gain: 0.07 },
@@ -51,5 +51,5 @@ export const STORY_COILWORKS_SOUNDS = {
   "story-tail-slide": { url: tailSlideUrl, gain: 0.034 },
   "story-thunder": { url: thunderUrl, gain: 0.191 },
   "story-tram-bell": { url: tramBellUrl, gain: 0.191 },
-  "story-two-throats": { url: twoThroatsUrl, gain: 0.269 },
+  "story-two-throats": { url: twoThroatsUrl, gain: 0.155 },
 } satisfies Record<string, SoundFile>;

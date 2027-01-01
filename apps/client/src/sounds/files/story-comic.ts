@@ -15,8 +15,8 @@ import bubbleTok2Url from "../story-bubble-tok-2.m4a";
 import bubbleTok3Url from "../story-bubble-tok-3.m4a";
 
 export const STORY_COMIC_SOUNDS = {
-  "story-hum": { url: humUrl, gain: 0.063 },
-  "story-sour": { url: sourUrl, gain: 0.061 },
+  "story-hum": { url: humUrl, gain: 0.0479 },
+  "story-sour": { url: sourUrl, gain: 0.0555 },
   "story-breeze": { url: breezeUrl, gain: 0.059 },
   "story-snore": { url: snoreUrl, gain: 0.126 },
   "story-burst": { url: burstUrl, gain: 0.33 },

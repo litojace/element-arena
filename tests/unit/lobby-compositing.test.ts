@@ -1,11 +1,11 @@
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 // The Lobby's live fighter redraws every frame over its backdrop. A
 // full-screen CSS filter and a blended glow under it made the aura stutter
 // on an iPhone while the Shop (its panel covering both) stayed smooth
-// (owner, iPhone 17 Pro Max, 17 Nov 2026): the blur is baked into the
-// picture (scripts/lobby-backdrop/blur.py) and the glow is plain alpha.
+// (owner, iPhone 17 Pro Max, 17 Nov 2026): the backdrop is a plain field
+// (themes/poster/lobby.css) and the glow is plain alpha.
 const css = readFileSync("apps/client/src/lobby.css", "utf8");
 const rule = (selector: string) => {
   const start = css.indexOf(`\n${selector} {`);
@@ -13,14 +13,15 @@ const rule = (selector: string) => {
   return css.slice(start, css.indexOf("\n}", start));
 };
 
-it("draws the Lobby's backdrop from a pre-blurred picture, with no filter", () => {
-  const backdrop = rule(".lobby-backdrop");
-  expect(backdrop).not.toMatch(/^\s*filter:/m);
-  const url = backdrop.match(
-    /\/assets\/backgrounds\/lobby-backdrop-[0-9a-f]{8}\.webp/,
+it("draws the Lobby's backdrop with no filter", () => {
+  expect(rule(".lobby-backdrop")).not.toMatch(/^\s*filter:/m);
+  const poster = readFileSync(
+    "apps/client/src/themes/poster/lobby.css",
+    "utf8",
   );
-  expect(url).not.toBeNull();
-  expect(existsSync(`apps/client/public${url![0]}`)).toBe(true);
+  const field = poster.match(/\.lobby-layer \.lobby-backdrop \{[^}]*\}/)?.[0];
+  expect(field).toContain("var(--field)");
+  expect(field).not.toMatch(/filter:|url\(/);
 });
 
 it("lays the fighter's glow without a blend mode", () => {

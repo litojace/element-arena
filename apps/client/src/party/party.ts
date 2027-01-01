@@ -42,7 +42,7 @@ let socket!: Deps["socket"],
   request!: Deps["request"],
   joinByCode!: Deps["joinByCode"],
   syncHub!: Deps["syncHub"],
-  setHubScene!: Deps["setHubScene"],
+  showPartyScene!: Deps["showPartyScene"],
   renderMenu!: Deps["renderMenu"],
   leave!: Deps["leave"],
   dialog!: Deps["dialog"],
@@ -57,7 +57,7 @@ export function bindParty(deps: Deps) {
     request,
     joinByCode,
     syncHub,
-    setHubScene,
+    showPartyScene,
     renderMenu,
     leave,
     dialog,
@@ -219,7 +219,7 @@ export async function askToJoinParty(playerId: string) {
   const reply = await request("party-ask", { playerId, character: selected });
   if (reply.ok) partyCharacterSent = selected;
   // An open party: you're in it already (the party state follows).
-  if (reply.joined && !watching) setHubScene("lobby");
+  if (reply.joined && !watching) showPartyScene();
   return reply;
 }
 export async function acceptParty(code: string) {
@@ -234,7 +234,7 @@ export async function acceptParty(code: string) {
     return false;
   }
   partyCharacterSent = selected;
-  setHubScene("lobby");
+  showPartyScene();
   return true;
 }
 /** What a friend's button says in Invite a friend: one per state. */
