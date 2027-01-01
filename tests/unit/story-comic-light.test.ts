@@ -17,7 +17,20 @@ describe("a lamp's shadow", () => {
     expect(shadowLean(38, 32)).toBeGreaterThan(0);
     expect(shadowLean(32, 32)).toBe(0);
     expect(shadowLean(38, 32)).toBeLessThan(shadowLean(40, 32));
-    expect(shadowLean(95, 32)).toBe(shadowLean(60, 32));
+    expect(shadowLean(60, 32)).toBeLessThan(shadowLean(80, 32));
+    expect(shadowLean(100, 0)).toBeLessThan(1.1);
+  });
+
+  it("is everybody's who stands in that lamp's light, but a copy's", () => {
+    const lit = panels.filter(({ panel }) =>
+      panel.actors.some((a) => a.who === "inkpurr" && a.lamp !== undefined),
+    );
+    expect(lit.length).toBeGreaterThan(5);
+    for (const { at, panel } of lit)
+      for (const a of panel.actors) {
+        const { lamp } = panel.actors.find((b) => b.who === "inkpurr")!;
+        expect(a.lamp, `${a.who} in ${at}`).toBe(a.noShadow ? undefined : lamp);
+      }
   });
 
   it("is only for a figure that stays where it stands", () => {

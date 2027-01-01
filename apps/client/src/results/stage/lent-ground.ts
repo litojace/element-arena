@@ -6,7 +6,7 @@
 import type { Snapshot } from "@arena/shared";
 import { groundCanvas, groundPicture, type PictureSize } from "./ground";
 
-/** Which court, at what size (stage-plan.ts groundName). */
+/** Which court, at what size (ground.ts groundKey). */
 export interface GroundOrder {
   name: string;
   size: PictureSize;

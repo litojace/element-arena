@@ -22,6 +22,15 @@ import { LOCALES } from "../../apps/client/src/i18n/all";
 import { esc } from "../../apps/client/src/ui/components";
 import { titleName } from "../../apps/client/src/cosmetic-names";
 import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
+// (Up here, not in a test: it brings the whole results screen, and loading
+// that is no part of the first test's own time.)
+import { storyEnd } from "../../apps/client/src/results/end/story-end";
+import { detailsMarkup } from "../../apps/client/src/results/screen/details-markup";
+import {
+  footMarkup,
+  WHOLE,
+  wordsMarkup,
+} from "../../apps/client/src/results/screen/words-markup";
 
 vi.mock("../../apps/client/src/room/leave", () => ({ leave: vi.fn() }));
 vi.mock("../../apps/client/src/story/story-start", () => ({
@@ -285,11 +294,7 @@ describe("the end of a stage", () => {
     raid?: object,
     stageId = "c1-t2",
   ) => {
-    const { storyEnd } =
-        await import("../../apps/client/src/results/end/story-end"),
-      { wordsMarkup } =
-        await import("../../apps/client/src/results/screen/words-markup"),
-      state = {
+    const state = {
         ...ROOM({ stageId, encore: false }),
         winner: won ? "me" : "p2",
         players: [ME, { id: "p2", team: 1 }],
@@ -456,11 +461,7 @@ describe("the end of a stage", () => {
     // Its shards stand in its row, not in the first clear's.
     expect(view.rewards).toEqual([]);
     // Short of room: its name beside the stars, its words in Details.
-    const { WHOLE, wordsMarkup } =
-        await import("../../apps/client/src/results/screen/words-markup"),
-      { detailsMarkup } =
-        await import("../../apps/client/src/results/screen/details-markup"),
-      moved = { ...WHOLE, goals: true, keeperNote: true },
+    const moved = { ...WHOLE, goals: true, keeperNote: true },
       front = wordsMarkup(view, moved);
     expect(front).toMatch(/class="rx-under".*class="note-chip"/);
     expect(front).not.toContain("note-prize");
@@ -470,8 +471,6 @@ describe("the end of a stage", () => {
   });
 
   it("a win goes on along the road; a loss is tried again or left", async () => {
-    const { footMarkup } =
-      await import("../../apps/client/src/results/screen/words-markup");
     const buttons = async (won: boolean, result?: unknown) => {
       const { view } = await drawn(result, won),
         foot = footMarkup(view, false);

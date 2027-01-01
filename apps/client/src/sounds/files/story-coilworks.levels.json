@@ -29,12 +29,6 @@
     "recipePhone": -44.5,
     "recipeFull": -45.5
   },
-  "story-buzz": {
-    "phone": -24,
-    "full": -26.2,
-    "recipePhone": -42.1,
-    "recipeFull": -43.8
-  },
   "story-clang": {
     "phone": -15.2,
     "full": -16,
@@ -76,12 +70,6 @@
     "full": -17.1,
     "recipePhone": -36.7,
     "recipeFull": -38.6
-  },
-  "story-rain": {
-    "phone": -17.6,
-    "full": -17.4,
-    "recipePhone": -45.9,
-    "recipeFull": -47.6
   },
   "story-rain-ends": {
     "phone": -16.9,
