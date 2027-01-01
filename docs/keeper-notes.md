@@ -110,12 +110,16 @@ them. (Their note still counts at the fountain, which everyone shares.)
 
 ## What you see
 
-A note is one drawing everywhere (the owner's pick, 22 Dec 2026): an engraver's
-eighth note, a slender leaning head enamelled in its Keeper's element, with a warm
-brown stem and flag in the Plaza's own pen. Its lines are in one place,
-`plaza/notes/note-mark.ts`: the canvas paints them (`note-glyphs.ts`), and
-`noteMarkSvg(color)` gives the same note as markup for the stage's card, its
-results and any other page. Draw it from there, never again by hand.
+A note is one drawing everywhere (the owner's pick, 1 Jan 2027), of one family
+with the keys: a crystal ball with its Keeper's element in it, a bronze stem, a
+flag of the same crystal and a star on top, in the Plaza's own pen. Its shapes
+are in one place, `plaza/notes/note-mark.ts` (the element's from
+`orb-magic.ts`, the colors from `note-tones.ts`), as a list that
+`picture-parts.ts` paints on a canvas or writes as markup: the Plaza paints
+them once (`note-glyphs.ts`), Octave's floor too
+(`story/octave/note-pictures.ts`), and `noteMarkSvg(id)` is the same note for
+the stage's card, its results and any other page, with a cream edge for dark
+panels. Draw it from there, never again by hand.
 
 On the Plaza each note has its name under it in the player's language (Do, Rê,
 ミ), since color alone doesn't tell everyone two notes apart.
@@ -123,11 +127,17 @@ On the Plaza each note has its name under it in the player's language (Do, Rê,
 - **Sounding one:** a ring in the note's color at the player's feet, one soft
   band with no line round it (the owner, 22 Dec 2026), and the note over their
   head, clear of their name. The next one takes its place.
-- **Round the rim** (`note-places.ts`): eight places an equal walk apart. What
-  rings stands there in color; what is missing is the same note cut into the
-  stone, with its name, so friends see which to add. While a walker's name
-  plate lies over a name there or touches it, that name fades out and the note
-  stays (`rim-names.ts`; "Do" beside "Nova" read "DoNova").
+- **Round the rim** (`note-places.ts`): eight notes, each on a small round
+  bronze foot with a little night sky in it (`note-stand.ts`), in the middle of
+  the stone. What rings is there in color, and its light falls on the stone;
+  what is missing is the same note in clouded crystal, its element just to be
+  made out and its star not out yet, so friends see which to add. The two DOs
+  stand at the basin's ends, the other six an equal walk apart in front, so
+  that no note, foot or name touches another (`rimBoxes`, tested). The Plaza's
+  view is parallel (the camera looks down by 39.4°, measured on a model of the
+  basin), so a note further back is as large as one in front. While a walker's
+  name plate lies over a name there or touches it, that name fades out and the
+  note stays (`rim-names.ts`; "Do" beside "Nova" read "DoNova").
 - **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
   are, with the note's color as a light in it. One gravity holds for all of it:
   a jet leaps, holds and falls back, and its drops arc down and ring the water.
@@ -146,8 +156,8 @@ drops, and the splash; then the notes on the rim; then the ones riding.
 **And over the birds that fly there.** A pigeon off the square or the flock of
 sparrows passes behind every ringing note and its name (`birds-behind.ts`): a
 bird that crosses one is drawn on a small layer, and the note is cut out of it.
-Nothing else in the Plaza's order moves. A place still empty is cut in the
-stone, so a bird passes over it. So it does over a note someone stands in front
+Nothing else in the Plaza's order moves. A bird passes over a note that doesn't
+ring. So it does over a note someone stands in front
 of. How a bird on the wing is drawn is in `plaza/plaza-birds.ts`.
 
 While notes ring the camera leans toward the fountain (`lean`), so a phone's
