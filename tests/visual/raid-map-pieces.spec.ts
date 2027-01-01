@@ -241,7 +241,7 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
   report.mix = p.frames.length;
   expect(count(p.frames, hill("body"))).toBe(3);
   expect(count(p.frames, `base${R}`)).toBe(3);
-  expect(count(p.frames, `foamA${R}`)).toBe(3);
+  expect(count(p.frames, hill("shallows"))).toBe(3);
   expect(count(p.frames, `crack${R}_1_0`)).toBe(1);
   expect(count(p.frames, new RegExp(`^crack${R}_2_[01]$`))).toBe(2);
   expect(count(p.frames, hill("soggy"))).toBe(1);

@@ -11,7 +11,6 @@ import { LAGOON as DROPS } from "../tidelotl/palette";
 import { mirrored, type Field } from "../solids/field";
 import { any } from "../solids/placed";
 import { paintScene, type Part, type Scene } from "../solids/scene";
-import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { Ruin, TowerLook } from "./build";
 import {
   KEEP_WALL,
@@ -435,7 +434,7 @@ export function castlePieces(look: LotlLook): PieceSpec[] {
       paint: (c) => paintDrop(c, DROPS),
     },
     { name: "eddy", box: [-34, -8, 34, 9], q: 1.2, paint: paintEddy },
-    softOval("shadow", "#021e28", 236, 236 * WORLD_ART.groundY, 0.5, 0.7, 0.45),
+    softOval("shadow", "#021e28", 226, 226 * 0.52, 0.5, 0.5, 0.3),
     ...waterPieces(),
   ];
 }

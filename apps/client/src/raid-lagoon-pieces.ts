@@ -17,7 +17,9 @@ import {
   ringLine,
   SAFE_RING,
 } from "../../../packages/shared/src/raid-safe-place";
+import { circ, rad, rng, wob } from "./lagoon/brush";
 import { drawHill, HILLS, shorePath, type Hill } from "./lagoon/hills";
+import { drawShallows } from "./lagoon/shallows";
 import type { Ctx, MapPiece } from "./raid-map-atlas";
 
 const TAU = Math.PI * 2;
@@ -25,38 +27,6 @@ const TAU = Math.PI * 2;
 const GOLD_WIDE = 4,
   GOLD_LINE = ringLine(SAFE_RING.highTide, GOLD_WIDE);
 type Pt = [number, number];
-type Stops = [number, string][];
-
-export function rng(s: number) {
-  return () => {
-    s |= 0;
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const wob = (a: number, s: number) =>
-  Math.sin(a * 3 + s) * 0.5 +
-  Math.sin(a * 7 + s * 2.1) * 0.3 +
-  Math.sin(a * 13 + s * 3.7) * 0.2;
-export const circ = (c: Ctx, x: number, y: number, r: number) => {
-  c.beginPath();
-  c.arc(x, y, r, 0, TAU);
-};
-export const rad = (
-  c: Ctx,
-  x: number,
-  y: number,
-  r0: number,
-  r1: number,
-  stops: Stops,
-) => {
-  const g = c.createRadialGradient(x, y, r0, x, y, r1);
-  for (const [o, col] of stops) g.addColorStop(o, col);
-  return g;
-};
-
 /** A web of caustic lines (jittered grid, curved links); alpha(x, y) shapes it. */
 function causticNet(
   c: Ctx,
@@ -145,8 +115,8 @@ function drawBase(c: Ctx, R: number) {
   c.translate(13, 18);
   c.scale(1, 0.94);
   c.fillStyle = rad(c, 0, 0, R * 0.8, R + 26, [
-    [0, "rgba(3,40,56,0.62)"],
-    [0.45, "rgba(3,40,56,0.3)"],
+    [0, "rgba(3,40,56,0.34)"],
+    [0.45, "rgba(3,40,56,0.18)"],
     [1, "rgba(3,40,56,0)"],
   ]);
   circ(c, 0, 0, R + 26);
@@ -185,57 +155,6 @@ function drawBase(c: Ctx, R: number) {
       TAU,
     );
     c.fill();
-  }
-}
-
-/**
- * Lacy foam along the shore line, never past it: thick in places, gone in
- * others, so the water's edge is no drawn ring. Two seeds cross-fade.
- */
-function drawFoam(c: Ctx, R: number, seed: number) {
-  const rnd = rng(seed),
-    thick = (a: number) => 4.6 * Math.max(0, wob(a * 1.3, seed) + 0.32),
-    edge = (a: number) => R - 1.5 + Math.min(0, wob(a, seed + 1)) * 4.5;
-  c.lineCap = "round";
-  for (let a = 0; a < TAU; a += 0.02) {
-    const wide = thick(a);
-    if (wide < 0.4) continue;
-    c.strokeStyle = "rgba(255,255,255,0.9)";
-    c.lineWidth = wide;
-    c.beginPath();
-    c.arc(0, 0, edge(a) - wide / 4, a, a + 0.03);
-    c.stroke();
-  }
-  // Bubbles bunch where the band is thick and spill outward.
-  const n = Math.round(TAU * R * 1.1);
-  for (let i = 0; i < n; i++) {
-    const a = rnd() * TAU,
-      th = thick(a);
-    if (rnd() > th / 5.5) continue;
-    c.fillStyle = `rgba(255,255,255,${0.55 + rnd() * 0.45})`;
-    const rr = edge(a) + (rnd() - 0.3) * th * 2;
-    circ(c, Math.cos(a) * rr, Math.sin(a) * rr, 0.5 + rnd() * 1.5);
-    c.fill();
-  }
-  // Punch lace holes into the band.
-  c.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < n * 0.45; i++) {
-    const a = rnd() * TAU,
-      rr = edge(a) + (rnd() - 0.5) * thick(a) * 0.8;
-    c.fillStyle = `rgba(0,0,0,${0.5 + rnd() * 0.4})`;
-    circ(c, Math.cos(a) * rr, Math.sin(a) * rr, 0.5 + rnd() * 1.1);
-    c.fill();
-  }
-  c.globalCompositeOperation = "source-over";
-  // Trailing foam lines a little way out.
-  for (let i = 0; i < 22; i++) {
-    const a = rnd() * TAU,
-      rr = R + 5 + rnd() * 8;
-    c.strokeStyle = `rgba(255,255,255,${0.22 + rnd() * 0.3})`;
-    c.lineWidth = 0.8 + rnd() * 0.8;
-    c.beginPath();
-    c.arc(0, 0, rr, a, a + 0.06 + rnd() * 0.22);
-    c.stroke();
   }
 }
 
@@ -794,8 +713,7 @@ export const lagoonName = {
   base: (R: number) => `base${R}`,
   /** What follows a hill's own outline has one for each: `i` says which. */
   body: (R: number, i: number) => `body${R}_${i}`,
-  foamA: (R: number) => `foamA${R}`,
-  foamB: (R: number) => `foamB${R}`,
+  shallows: (R: number, i: number) => `shallows${R}_${i}`,
   surf: (R: number) => `surf${R}`,
   soggy: (R: number, i: number) => `soggy${R}_${i}`,
   sunk: (R: number, i: number) => `sunk${R}_${i}`,
@@ -819,8 +737,7 @@ export const islandPieces = (
   R: number,
   hills = [...HILLS.keys()],
 ): MapPiece[] => {
-  const B = R + 50,
-    foam = 2 * R + 26;
+  const B = R + 50;
   return [
     // Soft washes (shallows, soaking, the deep hole) at lower density.
     {
@@ -837,18 +754,13 @@ export const islandPieces = (
       ay: R + 1 + TALL,
       draw: (c: Ctx, k: number) => drawHill(c, k, HILLS[i], R),
     })),
-    {
-      name: lagoonName.foamA(R),
-      w: foam,
-      h: foam,
-      draw: (c) => drawFoam(c, R, 11),
-    },
-    {
-      name: lagoonName.foamB(R),
-      w: foam,
-      h: foam,
-      draw: (c) => drawFoam(c, R, 23),
-    },
+    ...hills.map((i) => ({
+      name: lagoonName.shallows(R, i),
+      w: 2 * R + 16,
+      h: 2 * R + 16,
+      draw: (c: Ctx) => drawShallows(c, HILLS[i], R),
+      res: 0.6,
+    })),
   ];
 };
 

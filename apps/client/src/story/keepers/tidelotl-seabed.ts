@@ -5,7 +5,8 @@
  * lagoon's other pieces (tidelotl-sand.ts puts them on the court).
  */
 import { NOBODY_LEAVES } from "../../../../../packages/shared/src/story/nobody-leaves";
-import { circ, FLOOD, rad, rng } from "../../raid-lagoon-pieces";
+import { circ, rad, rng } from "../../lagoon/brush";
+import { FLOOD } from "../../raid-lagoon-pieces";
 import type { Ctx } from "../../raid-map-atlas";
 
 const { mosaic } = NOBODY_LEAVES;

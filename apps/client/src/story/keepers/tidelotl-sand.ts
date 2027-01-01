@@ -141,12 +141,7 @@ export function drawFifthIsland(
     level = seaLevel(state.raid!.story!.rescue, state.time);
   L.put(duneFoot(R), x, y, { s, a: p * (1 - level) });
   L.put(lagoonName.base(R), x, y, { s, a: p * level });
-  L.put(lagoonName.body(R, FIFTH), x, y, { s, a: Math.min(1, p * 2) });
   const lap = reduced ? 0 : Math.sin(state.time * 1.4) * 0.01;
-  L.put(lagoonName.foamA(R), x, y, { s: s * (1 + lap), a: level });
-  L.put(lagoonName.foamB(R), x, y, {
-    s: s * (1 - lap),
-    rot: 0.4,
-    a: 0.6 * level,
-  });
+  L.put(lagoonName.shallows(R, FIFTH), x, y, { s: s * (1 + lap), a: level });
+  L.put(lagoonName.body(R, FIFTH), x, y, { s, a: Math.min(1, p * 2) });
 }

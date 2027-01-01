@@ -332,6 +332,11 @@ export function drawLagoon(
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
         a: Math.min(1, water.it * 1.4) * water.left * dry,
       });
+    // Its own shallows and lace, breathing with the sea.
+    L.put(N.shallows(R, i), x, y, {
+      s: sb * (1 + m * 0.01 * Math.sin(t * 1.4 + i)),
+      a: (0.9 + 0.1 * Math.sin(t * 1.3 * m + i * 1.7)) * dry * sea,
+    });
     L.put(N.body(R, i), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.
     for (let c = 0; c < Math.min(2, isl.cracks); c++)
@@ -341,19 +346,6 @@ export function drawLagoon(
         s: sb,
         a: dry * (0.75 + 0.25 * Math.sin(t * 3 * m + i)),
       });
-    const f = 0.5 + 0.5 * Math.sin(t * 1.3 * m + i * 1.7),
-      fs = 1 + m * 0.01 * Math.sin(t * 1.4 + i);
-    // The same lace lies another way round each hill.
-    L.put(N.foamA(R), x, y, {
-      s: fs * sb,
-      rot: i * 1.9,
-      a: (0.45 + 0.55 * f) * dry * sea,
-    });
-    L.put(N.foamB(R), x, y, {
-      s: fs * sb,
-      rot: 0.4 + i * 1.9,
-      a: (0.45 + 0.55 * (1 - f)) * dry * sea,
-    });
     if (!low) {
       const gl = reduced ? 0.6 : Math.max(0, Math.sin(t * 2.3 + i * 2.1));
       L.put(

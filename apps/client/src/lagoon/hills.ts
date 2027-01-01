@@ -1,9 +1,10 @@
 /**
- * The Lagoon Court's four sand hills, each its own. The rule is a circle of
- * radius R (../raid-lagoon-pieces.ts): dry sand stops at an uneven shoreline just
- * inside it, and wet sand fills the rest, so what looks like land is safe.
- * A hill is a field of heights seen from the battle's camera, lit from the top
- * left: its crown stands above its middle and its near bank shows.
+ * The Lagoon Court's four sand hills, each its own dune. The rule is a circle
+ * of radius R (../raid-lagoon-pieces.ts): dry sand stops at a shoreline with
+ * bays and points inside it, and its shallows fill the rest (foam.ts), so what
+ * looks like land is safe. A hill is a field of heights seen from the battle's
+ * camera, lit from the top left: its crests stand above its middle, one flank
+ * in the sun and the one toward us in shade.
  */
 import type { Ctx } from "../raid-map-atlas";
 import {
@@ -21,141 +22,173 @@ const TAU = Math.PI * 2;
 const LIFT = 0.8;
 /** The radius the hills are measured at; a Spring Tide's are larger. */
 const DRAWN_AT = 78;
-/** A swell of sand: where, how wide each way, its turn and its height. */
-type Swell = [
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  turn: number,
-  high: number,
-];
-/** A wave of an outline round the hill: how many, how deep, and where. */
-type Wave = [times: number, deep: number, from: number];
+/** How far in a bay may cut, and the least wet sand outside the dry. */
+export const SHORE = { deepest: 16, least: 2 };
+/** A bay cut in the shoreline: where round the hill, how deep, how wide. */
+type Bay = [at: number, deep: number, wide: number];
+/** A dune: its crest from end to end, its height, and how far each flank runs. */
+interface Dune {
+  crest: Pt[];
+  high: number;
+  /** Up the wind, the long flank in the sun. */
+  sunny: number;
+  /** Down the wind, the steep one in shade. */
+  shady: number;
+}
 export interface Hill {
-  /** How far the dry sand stops short of R, as waves about its middle. */
-  shore: Wave[];
-  /** Where its bank rises, in from the shoreline, as waves too. */
-  bank: Wave[];
-  swells: Swell[];
+  /** How far the dry sand stops short of R where no bay cuts it. */
+  beach: number;
+  bays: Bay[];
+  dunes: Dune[];
   /** The way the wind laid its ripples. */
   wind: number;
   props: (c: Ctx, at: (x: number, y: number) => Pt) => void;
 }
 
 // ── the four ──
-/** In the order of TIDEWYRM.islands. Small things keep to the edges: the
- *  middle, where fighters stand, is quiet. */
+/** In the order of TIDEWYRM.islands. Each has one big thing to know it by, near
+ *  an edge: the middle, where fighters stand, is quiet. */
 export const HILLS: readonly Hill[] = [
-  // A long ridge with grass on its back.
+  // A long ridge, tall grass at its foot.
   {
-    shore: [
-      [2, 2.6, 0.6],
-      [3, 1.5, 2.1],
-      [7, 0.7, 0.4],
+    beach: 4,
+    bays: [
+      [-2.2, 15, 0.55],
+      [0.95, 15, 0.6],
+      [-0.5, 3, 0.2],
     ],
-    bank: [
-      [2, 4, 0.9],
-      [3, 2.6, 4],
-      [5, 1.4, 1],
-    ],
-    swells: [
-      [-12, -18, 46, 22, -0.35, 20],
-      [26, 4, 26, 20, 0.3, 8],
+    dunes: [
+      {
+        crest: [
+          [-62, 22],
+          [-34, 2],
+          [-4, -12],
+          [28, -34],
+          [58, -36],
+        ],
+        high: 25,
+        sunny: 40,
+        shady: 24,
+      },
     ],
     wind: -0.5,
     props: (c, at) => {
-      grass(c, at(-34, -26), 1, 0.25);
-      grass(c, at(-19, -37), 0.72, 0.3);
-      scallop(c, at(40, 32), 1, -0.4, "#eda3b4");
-      pebbles(c, at(-44, 24));
+      grass(c, at(-52, 26), 1.5, 0.3);
+      grass(c, at(-36, 38), 0.9, 0.35);
+      pebbles(c, at(42, 30));
     },
   },
   // Two humps with a saddle between, and a branch the sea brought.
   {
-    shore: [
-      [2, 2, 2.4],
-      [3, 2.2, 0.2],
-      [5, 0.9, 1.3],
+    beach: 3,
+    bays: [
+      [-1.72, 16, 0.42],
+      [1.45, 16, 0.42],
+      [3, 6, 0.25],
     ],
-    bank: [
-      [3, 4.4, 1.1],
-      [2, 2.4, 2.8],
-      [4, 1.6, 0.3],
-    ],
-    swells: [
-      [-27, -10, 27, 24, 0.2, 16],
-      [28, -22, 27, 22, -0.2, 20],
+    dunes: [
+      {
+        crest: [
+          [-62, 10],
+          [-44, -12],
+          [-24, -18],
+          [-8, -6],
+        ],
+        high: 23,
+        sunny: 26,
+        shady: 22,
+      },
+      {
+        crest: [
+          [14, -18],
+          [30, -38],
+          [50, -32],
+          [64, -8],
+        ],
+        high: 27,
+        sunny: 24,
+        shady: 24,
+      },
     ],
     wind: 0.35,
     props: (c, at) => {
-      grass(c, at(33, -32), 0.95, -0.2);
-      driftwood(c, at(-28, 39), 0.95, -0.18);
-      starfish(c, at(46, 22), 0.95, 0.4);
+      driftwood(c, at(36, 34), 1.35, -0.32);
+      grass(c, at(-56, 16), 0.85, 0.2);
     },
   },
   // Low and broad, where a child has been digging.
   {
-    shore: [
-      [3, 2.5, 3.3],
-      [2, 1.5, 1.5],
-      [6, 0.9, 2.2],
+    beach: 2.5,
+    bays: [
+      [0.3, 15, 0.3],
+      [2.45, 11, 0.36],
+      [-1.2, 6, 0.3],
     ],
-    bank: [
-      [2, 3.2, 2.2],
-      [5, 2.3, 0.6],
-      [3, 2.8, 5],
-    ],
-    swells: [
-      [4, -14, 52, 30, 0.12, 17],
-      [-36, 12, 18, 18, 0, 6],
+    dunes: [
+      {
+        crest: [
+          [-58, -18],
+          [-20, -36],
+          [26, -38],
+          [56, -20],
+        ],
+        high: 12,
+        sunny: 30,
+        shady: 34,
+      },
     ],
     wind: -0.15,
     props: (c, at) => {
-      bucketPrint(c, at(30, -30), 1);
-      scallop(c, at(-45, 20), 0.85, 0.5, "#f0c48e");
-      starfish(c, at(-32, 38), 0.8, 1.1);
-      grass(c, at(-40, -24), 0.62, 0.2);
+      bucketPrint(c, at(-38, 2), 1.7);
+      starfish(c, at(30, 46), 1.05, 1.1);
     },
   },
-  // A crescent: the wind has hollowed its near side.
+  // A crescent, its horns reaching round a hollow on the near side.
   {
-    shore: [
-      [2, 2.4, 3.9],
-      [3, 1.9, 4.6],
-      [5, 1, 3],
+    beach: 2.5,
+    bays: [
+      [1.5, 16, 0.75],
+      [-2.4, 10, 0.35],
+      [-0.6, 9, 0.35],
     ],
-    bank: [
-      [3, 3.4, 3.1],
-      [2, 3.6, 0.1],
-      [5, 1.5, 2.2],
-    ],
-    swells: [
-      [-30, -6, 26, 32, 0.5, 17],
-      [8, -30, 40, 20, 0.15, 19],
+    dunes: [
+      {
+        crest: [
+          [-54, 34],
+          [-50, -4],
+          [-18, -34],
+          [22, -32],
+          [50, -2],
+          [50, 32],
+        ],
+        high: 24,
+        sunny: 26,
+        shady: 20,
+      },
     ],
     wind: 0.7,
     props: (c, at) => {
-      grass(c, at(-36, -22), 0.9, 0.35);
-      grass(c, at(6, -43), 0.6, 0.3);
-      pebbles(c, at(44, 28));
-      scallop(c, at(-26, 44), 0.8, -0.2, "#c9b4dc");
-      driftwood(c, at(40, -22), 0.55, 0.5);
+      scallop(c, at(36, 42), 1.6, 0.3, "#eda3b4");
+      grass(c, at(-60, 6), 0.8, 0.3);
     },
   },
 ];
 
 // ── their shape ──
-const waves = (list: Wave[], a: number) =>
-  list.reduce((sum, [n, deep, from]) => sum + deep * Math.sin(a * n + from), 0);
 const between = (from: number, to: number, v: number) => {
   const t = Math.max(0, Math.min(1, (v - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
-/** Where the dry sand ends, by the angle: within 9 of R, never past it. */
+/** Where the dry sand ends, by the angle: inside R, in by its bays. */
 export function shoreAt(hill: Hill, R: number, a: number) {
-  const k = R / DRAWN_AT;
-  return R - k * Math.max(0.5, Math.min(9, 4.8 + 1.5 * waves(hill.shore, a)));
+  let inset = hill.beach + 0.8 * Math.sin(a * 7) + 0.5 * Math.sin(a * 11 + 2);
+  for (const [at, deep, wide] of hill.bays) {
+    const off = Math.atan2(Math.sin(a - at), Math.cos(a - at)) / wide;
+    inset += deep * Math.exp(-off * off);
+  }
+  return (
+    R - (R / DRAWN_AT) * Math.max(SHORE.least, Math.min(SHORE.deepest, inset))
+  );
 }
 /** The dry sand's outline, `inset` further in. */
 export function shorePath(c: Ctx, hill: Hill, R: number, inset = 0) {
@@ -166,33 +199,78 @@ export function shorePath(c: Ctx, hill: Hill, R: number, inset = 0) {
   }
   c.closePath();
 }
+/** A crest as a smooth curve through its points. */
+function curveOf(points: Pt[]): Pt[] {
+  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))],
+    steps = 10,
+    out: Pt[] = [];
+  for (let i = 0; i < points.length - 1; i++)
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps,
+        [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+      const on = (k: 0 | 1) =>
+        0.5 *
+        (2 * b[k] +
+          (c[k] - a[k]) * t +
+          (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+          (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
+      out.push([on(0), on(1)]);
+    }
+  out.push(at(points.length - 1));
+  return out;
+}
+/** A dune's crest as x, y, x, y… (asked at every texel: made once, flat). */
+const curves = new Map<Dune, Float64Array>();
+/** How high one dune is at a point, in the units it is measured in. */
+function duneAt(dune: Dune, x: number, y: number) {
+  let curve = curves.get(dune);
+  if (!curve) {
+    curve = Float64Array.from(curveOf(dune.crest).flat());
+    curves.set(dune, curve);
+  }
+  const last = curve.length / 2 - 1;
+  let least = Infinity,
+    along = 0,
+    side = 0;
+  for (let i = 0; i < last; i++) {
+    const px = x - curve[2 * i],
+      py = y - curve[2 * i + 1],
+      dx = curve[2 * i + 2] - curve[2 * i],
+      dy = curve[2 * i + 3] - curve[2 * i + 1],
+      raw = (px * dx + py * dy) / (dx * dx + dy * dy),
+      t = raw < 0 ? 0 : raw > 1 ? 1 : raw,
+      ox = px - dx * t,
+      oy = py - dy * t,
+      off = ox * ox + oy * oy;
+    if (off >= least) continue;
+    least = off;
+    along = (i + t) / last;
+    side = dx * py - dy * px;
+  }
+  const near = Math.sqrt(least);
+  const ends = between(0, 0.38, along) * (1 - between(0.62, 1, along)),
+    // Its crest is a wind-blown edge: round into the sun, sharp into shade.
+    flank =
+      side < 0
+        ? 1 - between(0, dune.sunny, near)
+        : Math.max(0, 1 - near / dune.shady) ** 1.6;
+  return dune.high * ends * flank;
+}
 /** How high the sand is over the floor at a point of the floor. */
 export function heightAt(hill: Hill, R: number, x: number, y: number) {
   const k = R / DRAWN_AT,
-    a = Math.atan2(y, x),
-    inland = (shoreAt(hill, R, a) - Math.hypot(x, y)) / k;
+    inland = (shoreAt(hill, R, Math.atan2(y, x)) - Math.hypot(x, y)) / k;
   if (inland <= 0) return 0;
-  // Cut steep by the sea where the beach is narrow, a long slope where it's wide.
-  const bank = Math.max(3.5, Math.min(19, 10 + 1.9 * waves(hill.bank, a))),
-    steep = between(20, 5, bank),
-    up = between(bank, bank + 13 - 9 * steep, inland),
-    // Its middle knows nothing of the way the edge turns, or it would crease.
-    lip = 4 * (steep + (0.5 - steep) * between(14, 40, inland));
-  let swell = 0;
-  for (const [sx, sy, rx, ry, turn, high] of hill.swells) {
-    const dx = x / k - sx,
-      dy = y / k - sy,
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-      u = (dx * cos + dy * sin) / rx,
-      v = (dy * cos - dx * sin) / ry;
-    swell += high * Math.exp(-(u * u + v * v));
-  }
-  return k * (between(0, bank, inland) * 1.6 + up * (2 + lip + swell));
+  const dunes = hill.dunes.map((dune) => duneAt(dune, x / k, y / k));
+  return (
+    k *
+    (4 * between(0, 22, inland) + between(0, 14, inland) * Math.max(...dunes))
+  );
 }
 
 // ── painting one ──
 type Rgb = [number, number, number];
-const SHADE: Rgb = [150, 102, 62],
+const SHADE: Rgb = [174, 126, 80],
   MID: Rgb = [232, 196, 136],
   LIGHT: Rgb = [255, 246, 214],
   WET: Rgb = [140, 104, 66];
@@ -202,6 +280,18 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
   a[2] + (b[2] - a[2]) * t,
 ];
 const SUN = { x: -0.5, y: -0.5, up: 0.707 };
+/** Lets heights run into their neighbors along a row (1) or a column (n). */
+function settle(high: Float32Array, step: number) {
+  const were = high.slice();
+  for (let i = 2 * step; i < high.length - 2 * step; i++)
+    high[i] =
+      (were[i - 2 * step] +
+        were[i - step] +
+        were[i] +
+        were[i + step] +
+        were[i + 2 * step]) /
+      5;
+}
 /** The sand of a hill at `k` texels a unit, as a picture `2R` units wide. */
 function sandPicture(hill: Hill, R: number, k: number) {
   const n = Math.ceil(2 * R * k),
@@ -214,6 +304,7 @@ function sandPicture(hill: Hill, R: number, k: number) {
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++)
       high[j * n + i] = heightAt(hill, R, unit(i), unit(j));
+  for (const step of [1, n, 1, n]) settle(high, step);
   const inside = (i: number) => Math.max(0, Math.min(n - 1, Math.round(i)));
   const h = (i: number, j: number) => high[inside(j) * n + inside(i)],
     [cw, sw] = [Math.cos(hill.wind), Math.sin(hill.wind)];
@@ -235,18 +326,18 @@ function sandPicture(hill: Hill, R: number, k: number) {
       v = y * cw - x * sw,
       ripple =
         Math.sin(v * 0.92 + Math.sin(u * 0.07 + 1) * 1.6) *
-        between(14, 24, inland),
+        between(8, 20, inland),
       grain = (((Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1) + 1) % 1;
     const lit =
       (-dx * SUN.x - dy * SUN.y + SUN.up) / long -
-      0.3 * shaded(i, j) +
-      0.045 * ripple +
+      0.2 * shaded(i, j) +
+      0.03 * ripple +
       0.05 * (grain - 0.5);
     const dry =
       lit < 0.68
         ? mix(SHADE, MID, Math.max(0, (lit - 0.12) / 0.56))
         : mix(MID, LIGHT, Math.min(1, (lit - 0.68) / 0.26));
-    return mix(mix(dry, WET, 0.62), dry, between(0.5, 9, inland));
+    return mix(mix(dry, WET, 0.5), dry, between(0, 7, inland));
   };
   // From the nearest sand back: what is behind shows only above it.
   for (let i = 0; i < n; i++) {
@@ -254,14 +345,18 @@ function sandPicture(hill: Hill, R: number, k: number) {
     for (let j = n - 1; j >= 0; j--) {
       const to = Math.max(0, Math.round(j - h(i, j) * LIFT * k));
       if (to >= top) continue;
-      if (Math.hypot(unit(i), unit(j)) > R) continue;
+      const [x, y] = [unit(i), unit(j)],
+        inland = shoreAt(hill, R, Math.atan2(y, x)) - Math.hypot(x, y);
+      if (inland <= 0) continue;
+      // The last of it thins into the water.
+      const solid = Math.min(1, (inland * k) / 1.5);
       const [r, g, b] = colorOf(i, j);
       for (let y = Math.min(top - 1, j); y >= to; y--) {
         const o = (y * n + i) * 4;
         image.data[o] = r;
         image.data[o + 1] = g;
         image.data[o + 2] = b;
-        image.data[o + 3] = 255;
+        image.data[o + 3] = y < j ? 255 : 255 * solid;
       }
       top = to;
     }
@@ -270,30 +365,15 @@ function sandPicture(hill: Hill, R: number, k: number) {
   return canvas;
 }
 
-/** One hill standing dry: wet sand out to exactly R, its sand, what lies on it. */
+/** One hill standing dry: its sand and what lies on it. */
 export function drawHill(c: Ctx, k: number, hill: Hill, R: number) {
   const size = R / DRAWN_AT;
   c.save();
+  // A crest may stand over its own far shore, never over the circle.
   c.beginPath();
   c.arc(0, 0, R, 0, TAU);
   c.clip();
-  // A skin of water over the sand, out to R.
-  c.fillStyle = "rgba(150,118,78,0.9)";
-  c.fillRect(-R, -R, 2 * R, 2 * R);
-  const sand = sandPicture(hill, R, k);
-  c.drawImage(sand, -R, -R, 2 * R, 2 * R);
-  // The last wave's lace, left along the dry sand.
-  c.lineJoin = "round";
-  for (const [inset, wide, color] of [
-    [-3.2, 5, "rgba(196,232,222,0.42)"],
-    [-1.2, 1.6, "rgba(255,255,255,0.85)"],
-    [1.6, 1.4, "rgba(92,60,34,0.3)"],
-  ] as const) {
-    shorePath(c, hill, R, inset);
-    c.strokeStyle = color;
-    c.lineWidth = wide;
-    c.stroke();
-  }
+  c.drawImage(sandPicture(hill, R, k), -R, -R, 2 * R, 2 * R);
   c.restore();
   c.save();
   hill.props(c, (x, y) => [
