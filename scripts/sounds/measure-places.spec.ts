@@ -4,8 +4,11 @@
 //
 // Writes story/comic/soundscapes/places.levels.json: the level through a
 // phone speaker's range (300 Hz to 9 kHz) most of the time (`phone`, the
-// median 50 ms) and at its loudest 50 ms (`phoneMost`), what is above 3 kHz
-// (`shrill`), in full (`full`), and its peak, in dBFS. tests/unit/story-soundscapes.test.ts reads it.
+// median 50 ms) and at its loudest 50 ms (`phoneMost`), the same from 200 Hz to
+// 2 kHz (`middle`, `middleMost`), the share of the time it is over FLOOR
+// there (`busy`), what is above 3 kHz (`shrill`), in full (`full`), and its
+// peak, in dBFS; and pop.levels.json, a bubble's pop as a page plays it.
+// tests/unit/story-soundscapes.test.ts reads both.
 //
 //   npx playwright test --config scripts/sounds/playwright.config.ts measure-places
 import { test } from "@playwright/test";
@@ -14,33 +17,39 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const OUT = "apps/client/src/story/comic/soundscapes/places.levels.json";
+const POP_OUT = "apps/client/src/story/comic/soundscapes/pop.levels.json";
+/** Under this a place is as good as silent, at its beds' own level (dBFS):
+ *  20 dB and more under the loudest any may be. */
+const FLOOR = -55;
 /** The Effects slider as a new player has it (audio.ts `effects`). */
 const DEFAULT_SLIDER = 0.6;
 
 test("measure the story's places", async ({ page }) => {
   await page.goto("/");
-  const levels = await page.evaluate(
-    async ({ root, slider }) => {
+  const { places: levels, pop } = await page.evaluate(
+    async ({ root, slider, floor }) => {
       const load = (path: string) =>
         import(/* @vite-ignore */ `/@fs${root}${path}`);
       const client = "apps/client/src/";
-      const [{ SoundBeds }, files, { PLACES }, m] = await Promise.all([
-        load(`${client}sounds/sound-beds.ts`),
-        load(`${client}sounds/sound-files.ts`),
-        load(`${client}story/comic/soundscapes/places.ts`),
-        load("tests/visual/sfx-measure.ts"),
-      ]);
-      const buffers = new Map<string, AudioBuffer>();
-      for (const id of files.BED_IDS)
-        buffers.set(
-          id,
-          await new OfflineAudioContext(1, 1, m.RATE).decodeAudioData(
-            await (await fetch(files.SOUND_FILES[id].url)).arrayBuffer(),
-          ),
+      const [{ SoundBeds }, files, { PLACES }, pops, cues, rungs, m] =
+        await Promise.all([
+          load(`${client}sounds/sound-beds.ts`),
+          load(`${client}sounds/sound-files.ts`),
+          load(`${client}story/comic/soundscapes/places.ts`),
+          load(`${client}story/comic/bubble-pops.ts`),
+          load(`${client}story/comic/comic-sounds.ts`),
+          load(`${client}story/comic/cues/rungs.ts`),
+          load("tests/visual/sfx-measure.ts"),
+        ]);
+      const decoded = async (id: string): Promise<AudioBuffer> =>
+        new OfflineAudioContext(1, 1, m.RATE).decodeAudioData(
+          await (await fetch(files.SOUND_FILES[id].url)).arrayBuffer(),
         );
+      const buffers = new Map<string, AudioBuffer>();
+      for (const id of files.BED_IDS) buffers.set(id, await decoded(id));
       // Past the beds' fade in, then a whole loop of the longest.
       const RISE = 1,
-        SECONDS = 28;
+        SECONDS = 36;
       const out: Record<string, unknown> = {};
       for (const [id, place] of Object.entries(PLACES) as [
         string,
@@ -70,14 +79,29 @@ test("measure the story's places", async ({ page }) => {
           whole.getChannelData(0).subarray(m.RATE * RISE),
           0,
         );
-        out[id] = await m.measureSteady(settled);
+        out[id] = await m.measureSteady(settled, floor);
       }
-      return out;
+      const call = cues.comicCall(
+        "bubblePop",
+        pops.BUBBLE_POP * rungs.rungGain("bubblePop"),
+      );
+      const popped = await m.renderRecording(
+        await decoded("story-bubble-pop"),
+        files.SOUND_FILES["story-bubble-pop"].gain * (call.volume ?? 1),
+        slider * m.SFX_GAIN,
+      );
+      const pop = {
+        phoneMost: (await m.measure(popped)).phoneDb,
+        middleMost: await m.middleMost(popped),
+      };
+      return { places: out, pop };
     },
-    { root: ROOT, slider: DEFAULT_SLIDER },
+    { root: ROOT, slider: DEFAULT_SLIDER, floor: FLOOR },
   );
   for (const [id, m] of Object.entries(levels))
     console.log(`${id.padEnd(18)} ${JSON.stringify(m)}`);
-  if (process.env.WRITE !== "0")
-    writeFileSync(ROOT + OUT, JSON.stringify(levels, null, 2) + "\n");
+  console.log(`a pop ${JSON.stringify(pop)}`);
+  if (process.env.WRITE === "0") return;
+  writeFileSync(ROOT + OUT, JSON.stringify(levels, null, 2) + "\n");
+  writeFileSync(ROOT + POP_OUT, JSON.stringify(pop, null, 2) + "\n");
 });

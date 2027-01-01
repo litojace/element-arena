@@ -32,22 +32,22 @@ The owner, 31 Dec, about 9:26 PM PT, of a stone that breaks: "lúc rùa rả đ�
 
 ## The mix
 
-Loudest 50 ms in a phone's range at the default sliders; a place's is its median:
+Loudest 50 ms in a phone's range at the default sliders; a place's too:
 
 | Sound                  | Level                  | What the place behind does |
 | ---------------------- | ---------------------- | -------------------------- |
-| The one big hit        | −29 dB                 | Goes on                    |
+| The one big hit        | −29 dB                 | Down 8 dB                  |
 | A Keeper's note        | −30 dB                 | Down 24 dB                 |
 | The Hum, the sour note | The owner's, about −42 | Down 24 dB                 |
 | The "mm"               | The owner's, about −49 | Down 24 dB                 |
-| The ground underfoot   | −32 dB                 | Goes on                    |
-| An effect              | −34 dB                 | Goes on                    |
-| What goes on and on    | −40 dB                 | Goes on                    |
-| A bubble's pop         | −28 dB, for 0.04 s     | Goes on                    |
-| A place                | −53 to −49 dB          |                            |
+| The ground underfoot   | −32 dB                 | Down 8 dB                  |
+| An effect              | −34 dB                 | Down 8 dB                  |
+| What goes on and on    | −40 dB                 | Down 8 dB                  |
+| A bubble's pop         | −26 dB, for 0.04 s     | Down 8 dB                  |
+| A place                | −49 to −41 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
-- **A place** holds no animal but the crickets and has nothing above 3 kHz ("The place behind a page", below). Its level is one number, `PLACE_LEVEL` in `comic-soundscape.ts`.
+- **A place** holds no animal but the crickets, and is silent most of the time ("The place behind a page", below). Its level is one number, `PLACE_LEVEL` in `comic-soundscape.ts`.
 
 ## The place behind a page
 
@@ -55,9 +55,13 @@ The owner, 31 Dec: "Sao tiếng gì giống chim kêu ở background vậy. Ồn
 
 Then, about 9:11 PM PT: "nếu ko làm nhạc nền cho truyện, thì làm nhẹ nhàng âm thanh thiên nhiên khung cảnh xung quanh mô phỏng đi ... nếu ở tập có biển thì có tiếng sóng ào ạt nhỏ ở background cho sống động".
 
-- **Softly, and heard:** the nature the picture shows. The sea where there is a sea, with waves that come and go, each a little different; water, rain, leaves, wind, a fire, people.
-- **No animal goes on and on:** crickets late at night among trees, a few chirps and a rest, 23 dB under a clear sound; a bird or a crow two or three times on an eerie page.
-- **Nothing shrill:** nothing left above 3 kHz. `tests/unit/story-soundscapes.test.ts` holds all three.
+The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh truyện nó còn cái tiếng gì nữa ồ ồ á là tiếng gì, nó kiểu lấn át tiếng chính". It was the wind, the leaves and the surf, which never rested, with their tops cut off: what was left from 200 Hz to 1 kHz was a roar.
+
+- **Nothing runs on under a page.** One soft wave comes, hisses and leaves; a gust or a rustle of 2 to 4 s, then 8 s of rest or more; drops of rain; the fire's crackles; a fountain's trickle. Where the picture shows nothing that sounds, nothing is heard.
+- **With its air, without its roar:** cut below 450 to 600 Hz, not muffled from above.
+- **The page's own sounds lead.** At its loudest a place is 15 dB under a bubble's pop, from 200 Hz to 2 kHz too, and goes down 8 dB more under every pop, step and event (80 ms down, 600 ms back).
+- **No animal goes on and on:** crickets late at night among trees, a few chirps and a rest, 23 dB under a clear sound, with nothing under them; a bird or a crow two or three times on an eerie page.
+- `tests/unit/story-soundscapes.test.ts` holds all of it.
 
 ## The bubbles' pop
 

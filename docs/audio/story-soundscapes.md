@@ -15,12 +15,14 @@ Later chapters follow the same levels and style without a new approval.
 
 **The places are heard, and what happens is too, since 31 Dec 2026, about 9:11 PM PT** (owner: "nếu ko làm nhạc nền cho truyện, thì làm nhẹ nhàng âm thanh thiên nhiên khung cảnh xung quanh mô phỏng đi ... nếu ở tập có biển thì có tiếng sóng ào ạt nhỏ ở background cho sống động"): the sea has waves again, and a picture of water, a fire or a full stand sounds like one. At about 9:26 PM PT: "chú ý làm trọn vẹn mấy cái âm thanh như vậy cho sinh động á. ráng làm giống nhất có thể và dài đúng thời gian cái chi tiết đó diễn ra" ([events.md](../story-audio/events.md)).
 
+**Nothing runs on under a page any more, since 31 Dec 2026, about 10:28 PM PT** (the owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh truyện nó còn cái tiếng gì nữa ồ ồ á là tiếng gì, nó kiểu lấn át tiếng chính". It was the wind, the leaves and the surf, which never rested, with their tops cut off: what was left from 200 Hz to 1 kHz was a roar). Every bed but the crickets was cut again, as single moments with quiet between them, and the place makes room for each sound of the page.
+
 ## The rules
 
-1. **One or two beds that loop,** and nothing now and then: weather, water, a fire, people. **No animal goes on and on.** One is heard on a page that shows it making the sound, once and softly (the sheep that bleats in chapter 4's field), and in two more cases (owner, 31 Dec, below):
-   - **Crickets** late at night, where the picture has trees or grass: three or four chirps, then 3.5 to 5 s of nothing, the loudest 4 dB under the leaves and 23 dB under the clear sound of a panel. Not in a street, indoors, on water or in the clouds.
+1. **What the picture plainly shows, now and then, with quiet between:** a wave, a gust, drops, crackles, a cheer. Two beds at most, and none where nothing in the picture sounds. **No animal goes on and on.** One is heard on a page that shows it making the sound, once and softly (the sheep that bleats in chapter 4's field), and in two more cases (owner, 31 Dec, below):
+   - **Crickets** late at night, where the picture has trees or grass: three or four chirps, then 3.5 to 5 s of nothing, the loudest 23 dB under the clear sound of a panel, and nothing under them. Not in a street, indoors, on water or in the clouds.
    - **A bird or a crow** on an eerie page: two or three calls, once, then quiet, at least 10 dB under the clear sound of a panel and dull above 2.4 kHz (the maze in chapter 3, `stay-in-my-light`).
-2. **Nothing shrill goes on and on.** A bed fades out from 2 kHz to nothing at 3 (`TOP` in `scripts/sounds/cut-story-beds.py`).
+2. **Nothing runs on, and nothing roars.** Over -55 dBFS (200 Hz to 2 kHz) at most half the time, a gust or a rustle at most a quarter; cut below 450 to 600 Hz, with its air kept (`scripts/sounds/cut-story-beds.py`). **The page's own sounds lead:** a place is 15 dB or more under a bubble's pop at its loudest, and goes down 8 dB more under every pop, step and event, 80 ms down and 600 ms back (`UNDER_SOUND` in `comic-soundscape.ts`).
 3. **It follows the story.** Pages in one place share one sound that never starts again. Another place, or another hour, fades in over 1.2 s. A bed two places share goes on through the change.
 4. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 24 dB from 0.5 s before each until it has rung out (`clear` on the cue), stays down when another follows within 2.5 s, and comes back over 2.4 s, so it is never heard to pump. The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
 5. **Silence is written down,** with its reason: a hurt pause, a held breath, the moment before the Hum.
@@ -31,7 +33,7 @@ Later chapters follow the same levels and style without a new approval.
 
 | What                                                      | Where                                                                                                 |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| The places: beds, filters, hour                           | `story/comic/soundscapes/places.ts`                                                                   |
+| The places: beds, hour                                    | `story/comic/soundscapes/places.ts`                                                                   |
 | A backdrop's place, or its silence                        | `soundscapes/backdrops.ts`                                                                            |
 | A page's own: another place, softer, a hush, more effects | `soundscapes/chapter-1.ts` to `chapter-7.ts`, `finale.ts`                                             |
 | Following the reader                                      | `story/comic/comic-soundscape.ts`                                                                     |
@@ -42,71 +44,72 @@ Later chapters follow the same levels and style without a new approval.
 
 ## The places
 
-A bed's share is of its own level; `<` and `>` are the filters. The level is what a phone gives (300 Hz to 9 kHz) at the default slider, most of the time and at its loudest 50 ms, in dBFS.
+A bed's share is of its own level. Then the share of the time it is heard (over -55 dBFS, 200 Hz to 2 kHz), and its loudest 50 ms through a phone's range at the default slider, in dBFS.
 
 <!-- places -->
 
-| Place                | Hour    | Beds                                      | Level, dB     |
-| -------------------- | ------- | ----------------------------------------- | ------------- |
-| vale-day             | day     | leaves 90% <1500 Hz                       | -42.8 / -34   |
-| village-asleep       | morning | leaves 85% <1100 Hz                       | -42.1 / -34.3 |
-| vale-evening         | evening | leaves 85% <1200 Hz                       | -42.8 / -34.4 |
-| well-runs-over       | evening | lap 60% <2200 Hz<br>leaves 50% <1200 Hz   | -42.5 / -37   |
-| vale-night           | night   | leaves 80% <1000 Hz<br>crickets 40%       | -43.4 / -34.8 |
-| well-night           | night   | wind 80% <700 Hz<br>leaves 45% <1000 Hz   | -42.5 / -33.1 |
-| under-the-vale       | day     | wind 109% <500 Hz                         | -43.3 / -30.7 |
-| high-stone           | day     | wind 133%                                 | -41.7 / -29.6 |
-| among-columns        | day     | wind 110% <2500 Hz                        | -42.9 / -31   |
-| canyon               | day     | wind 113% <1800 Hz                        | -42.6 / -30.6 |
-| camp                 | day     | wind 110% <1500 Hz                        | -42.8 / -30.7 |
-| coliseum-day         | day     | wind 110% <1500 Hz                        | -42.7 / -30.7 |
-| coliseum-evening     | evening | wind 105% <1200 Hz                        | -43 / -31     |
-| coliseum-full-late   | evening | crowd 90%<br>wind 50% <1200 Hz            | -39.9 / -36   |
-| coliseum-night       | night   | wind 103% <900 Hz                         | -43.1 / -31   |
-| coliseum-full        | day     | crowd 104%                                | -39.5 / -35.5 |
-| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | -42.3 / -34.5 |
-| shore-tide-in        | day     | surf 112%<br>lap 52%                      | -40.4 / -30.5 |
-| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | -42 / -36.2   |
-| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | -40.7 / -33.7 |
-| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | -40.6 / -31.7 |
-| sea-night            | night   | surf 103% <1600 Hz                        | -41.7 / -31.8 |
-| gardens-night        | night   | leaves 85%                                | -43.7 / -35.1 |
-| gardens-trees        | night   | leaves 85%<br>crickets 40%                | -43.3 / -35.1 |
-| gardens-lakeside     | night   | leaves 60%<br>lap 45% <2000 Hz            | -43.2 / -37.7 |
-| gardens-landing      | night   | lap 100%                                  | -41.2 / -33.9 |
-| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         | -43.8 / -34.1 |
-| workshop             | night   | leaves 82% <1100 Hz                       | -43.1 / -34.6 |
-| lantern-yard         | night   | leaves 75% <1500 Hz                       | -44.4 / -35.6 |
-| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | -41.7 / -31.1 |
-| heights-night        | night   | wind 106% <700 Hz                         | -42.8 / -30.6 |
-| heights-morning      | morning | wind 106% <1200 Hz                        | -42.9 / -30.9 |
-| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    | -41.2 / -36.2 |
-| plaza-night          | night   | lap 110% >500 Hz                          | -39.7 / -33.8 |
-| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      | -41.4 / -37.4 |
-| promenade-garden     | night   | lap 74%<br>leaves 55%                     | -41.9 / -35.4 |
-| promenade-shade      | night   | leaves 87%                                | -43.5 / -34.9 |
-| sun-atrium           | night   | wind 107% <600 Hz                         | -42.9 / -30.6 |
-| atrium-fountains     | night   | lap 50% <1400 Hz<br>wind 65% <600 Hz      | -43.2 / -34.6 |
-| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           | -42.2 / -36.7 |
-| promenade-empty      | evening | lap 50% <1800 Hz<br>leaves 55%            | -43.6 / -37   |
-| promenade-night      | night   | leaves 85% <1500 Hz                       | -42.5 / -34.5 |
-| peaks-cold           | day     | wind 122%                                 | -42.4 / -30.4 |
-| peaks-indoors        | day     | wind 111% <600 Hz                         | -42.5 / -30.3 |
-| sandstorm            | day     | wind 131% >400 Hz                         | -41.3 / -29.7 |
-| peaks-night          | night   | wind 103% <1000 Hz                        | -43 / -31.1   |
-| peaks-morning        | morning | wind 106% <1300 Hz                        | -43 / -31     |
-| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           | -42.9 / -34.1 |
-| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | -42.7 / -35.6 |
-| sky-terrace          | evening | wind 124% <2500 Hz                        | -42 / -30     |
-| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           | -42.5 / -34.3 |
-| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          | -40.8 / -34.9 |
-| coilworks-rain       | night   | rain 116%                                 | -41.8 / -28.4 |
-| coilworks-indoors    | night   | rain 102% <1100 Hz                        | -42.8 / -37   |
-| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             | -40.7 / -30.1 |
-| coilworks-clear      | night   | wind 103% <900 Hz                         | -43.1 / -31   |
-| magnet-yard-long-ago | evening | wind 102% <1300 Hz                        | -43.2 / -31.3 |
-| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    | -42.3 / -32.4 |
-| roots                | night   | wind 107% <450 Hz                         | -43.8 / -31.2 |
+| Place                | Hour    | Beds                      | Heard | Loudest, dB |
+| -------------------- | ------- | ------------------------- | ----- | ----------- |
+| vale-day             | day     | leaves 100%               | 20%   | -32.4       |
+| village-asleep       | morning | leaves 80%                | 20%   | -34.4       |
+| vale-evening         | evening | leaves 90%                | 21%   | -33.3       |
+| well-runs-over       | evening | trickle 90%               | 40%   | -33.8       |
+| vale-night           | night   | crickets 58%              | 3%    | -43.1       |
+| well-night           | night   | —                         | —     | —           |
+| under-the-vale       | day     | drips 80%                 | 3%    | -36.5       |
+| high-stone           | day     | wind 100%                 | 20%   | -33.2       |
+| among-columns        | day     | wind 80%                  | 19%   | -35.2       |
+| canyon               | day     | wind 90%                  | 20%   | -34.1       |
+| camp                 | day     | wind 80%                  | 19%   | -35.2       |
+| coliseum-day         | day     | wind 80%                  | 19%   | -35.2       |
+| coliseum-evening     | evening | wind 75%                  | 19%   | -35.7       |
+| coliseum-full-late   | evening | crowd 80%                 | 27%   | -34.6       |
+| coliseum-night       | night   | wind 70%                  | 19%   | -36.3       |
+| coliseum-full        | day     | crowd 100%                | 28%   | -32.7       |
+| shore-tide-out       | day     | surf 50%                  | 28%   | -38.3       |
+| shore-tide-in        | day     | surf 100%                 | 37%   | -32.2       |
+| reeds                | day     | leaves 70%<br>lap 60%     | 36%   | -35.4       |
+| sea-temple           | day     | lap 90%                   | 34%   | -33.2       |
+| harbor-evening       | evening | surf 90%                  | 38%   | -33.2       |
+| sea-night            | night   | surf 85%                  | 37%   | -33.7       |
+| gardens-night        | night   | leaves 80%                | 20%   | -34.4       |
+| gardens-trees        | night   | crickets 58%              | 3%    | -43.1       |
+| gardens-maze         | night   | —                         | —     | —           |
+| gardens-lakeside     | night   | lap 60%                   | 29%   | -36.7       |
+| gardens-landing      | night   | lap 90%                   | 31%   | -33.2       |
+| teahouse             | night   | hearth 80%                | 14%   | -36.4       |
+| workshop             | night   | —                         | —     | —           |
+| lantern-yard         | night   | leaves 70%                | 16%   | -35.5       |
+| heights-dusk         | evening | wind 80%                  | 19%   | -35.2       |
+| heights-night        | night   | wind 60%                  | 18%   | -37.7       |
+| heights-morning      | morning | wind 70%                  | 19%   | -36.3       |
+| plaza-evening        | evening | trickle 90%               | 38%   | -33.8       |
+| plaza-night          | night   | trickle 90%               | 39%   | -33.8       |
+| promenade-bright     | night   | trickle 70%               | 30%   | -36         |
+| promenade-garden     | night   | trickle 80%<br>leaves 50% | 47%   | -34.9       |
+| promenade-shade      | night   | leaves 80%                | 19%   | -34.4       |
+| sun-atrium           | night   | —                         | —     | —           |
+| atrium-fountains     | night   | trickle 60%               | 25%   | -37.4       |
+| promenade-dusk       | evening | leaves 80%                | 18%   | -34.4       |
+| promenade-empty      | evening | trickle 60%               | 25%   | -37.4       |
+| promenade-night      | night   | leaves 80%                | 20%   | -34.4       |
+| peaks-cold           | day     | wind 100%                 | 20%   | -33.2       |
+| peaks-indoors        | day     | —                         | —     | —           |
+| sandstorm            | day     | storm 100%                | 42%   | -32.2       |
+| peaks-night          | night   | wind 70%                  | 19%   | -36.3       |
+| peaks-morning        | morning | wind 75%                  | 19%   | -35.7       |
+| peaks-hearth         | day     | hearth 100%               | 15%   | -34.5       |
+| peaks-grove          | day     | leaves 90%                | 21%   | -33.3       |
+| sky-terrace          | evening | wind 90%                  | 20%   | -34.1       |
+| sky-terrace-lit      | night   | hearth 80%                | 14%   | -36.4       |
+| festival             | night   | crowd 60%<br>hearth 70%   | 36%   | -35         |
+| coilworks-rain       | night   | rain 100%                 | 31%   | -33.6       |
+| coilworks-indoors    | night   | rain 50%                  | 15%   | -39.7       |
+| ring-storm           | night   | rain 80%<br>wind 70%      | 39%   | -35.6       |
+| coilworks-clear      | night   | wind 70%                  | 19%   | -36.3       |
+| magnet-yard-long-ago | evening | wind 70%                  | 19%   | -36.3       |
+| ring-dawn            | morning | wind 70%                  | 19%   | -36.3       |
+| roots                | night   | drips 80%                 | 3%    | -36.5       |
 
 <!-- end places -->
 
@@ -114,38 +117,27 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 The sessions that made this can't hear it, so these are measurements, in Chromium, rendered offline through the game's own bed player and effects bus at the default slider (`scripts/sounds/measure-places.spec.ts`, which writes `places.levels.json`; `tests/unit/story-soundscapes.test.ts` holds them), through a phone's range.
 
-| What                                                                                                     | dBFS               |
-| -------------------------------------------------------------------------------------------------------- | ------------------ |
-| The game's songs, on average, and at their loudest 50 ms                                                 | −36, −30 to −24    |
-| A place, most of the time: the sea in, rain and a crowd at the loud end, wind and quiet rooms at the low | −43 to −39         |
-| What of it is above 3 kHz                                                                                | −61 and less       |
-| A place at its loudest 50 ms                                                                             | −40 to −32         |
-| A place's highest peak, full range                                                                       | −18                |
-| A panel's sound, loudest 50 ms: a hit, a Keeper's note, any other, what goes on                          | −29, −30, −34, −40 |
-| "mm" (its level is the owner's, by ear, 22 Dec)                                                          | −45                |
-| The place under a note, at its loudest                                                                   | −56                |
+| What                                                                            | dBFS               |
+| ------------------------------------------------------------------------------- | ------------------ |
+| The game's songs, on average, and at their loudest 50 ms                        | −36, −30 to −24    |
+| A place at its loudest 50 ms                                                    | −40 to −32         |
+| A place's highest peak, full range                                              | −20                |
+| A bubble's pop, at its loudest                                                  | −26                |
+| A panel's sound, loudest 50 ms: a hit, a Keeper's note, any other, what goes on | −29, −30, −34, −40 |
+| "mm" (its level is the owner's, by ear, 22 Dec)                                 | −45                |
+| The place under a note, at its loudest                                          | −65                |
 
-A comic plays its places 10 dB under these (`PLACE_LEVEL` in `comic-soundscape.ts`): a page is quiet, with its bubbles and what happens on top. (Until 31 Dec it was 4 dB.)
+A comic plays its places 9 dB under these (`PLACE_LEVEL` in `comic-soundscape.ts`), and 17 dB under them while the page plays a sound of its own.
 
 So the notes stand 10 dB or more over the loudest moment of any place, and nothing clips. The beds follow the Effects slider and mute, and stop with the comic, a skip, and the app going to the background. Reduce motion keeps the sound; only the sound of a motion nobody is shown is left out.
 
 ### The seams
 
-Each bed holds its last 3 s faded into its first, and loops from where its two ends agree best (`meeting_point` in `scripts/sounds/sound_cut.py`: AAC writes the same sound a little differently at each end). The change in spectrum from one 10 ms to the next at the seam, against every other moment of the loop (mean dB, 180 Hz to 2.5 kHz):
-
-| Bed    | Loop | Seam | Median | Most |
-| ------ | ---- | ---- | ------ | ---- |
-| surf   | 28 s | 6.0  | 6.1    | 11.1 |
-| lap    | 24 s | 5.1  | 6.0    | 11.3 |
-| leaves | 24 s | 6.0  | 6.0    | 11.1 |
-| rain   | 24 s | 5.1  | 6.0    | 10.7 |
-| wind   | 28 s | 5.4  | 6.0    | 11.3 |
-| hearth | 24 s | 6.0  | 6.2    | 20.9 |
-| crowd  | 22 s | 6.6  | 5.5    | 10.5 |
+Most beds loop in a stretch of silence. Rain and the trickle go on, so their last 3 s fade into their first, and they loop from where their two ends agree best (`meeting_point` in `scripts/sounds/sound_cut.py`: AAC writes the same sound a little differently at each end). The change in spectrum from one 10 ms to the next at the seam, against every other moment of the loop (mean dB, 600 Hz to 6 kHz): rain 16.0 against a median of 7.1 and a most of 41.4 (a drop falls there), the trickle 6.6 against 6.1 and 9.9.
 
 ### Memory and loading
 
-The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once decoded. A comic loads only its own, after its effects, behind its cover, and the wait has the cap it had (3 s after the pictures). Most hold two (about 6 MB); the most is `ch1.oneNight`, five (16 MB). They are let go when the comic closes. Nothing is fetched or decoded when due: a bed that isn't ready comes in when it is.
+The eleven beds are 1.1 MB to download, mono at 32 kHz, 3.1 to 4.7 MB each once decoded. A comic loads only its own, after its effects, behind its cover, and the wait has the cap it had (3 s after the pictures). Most hold one or two (up to 8 MB); the most is `ch1.oneNight`, four (about 16 MB). They are let go when the comic closes. Nothing is fetched or decoded when due: a bed that isn't ready comes in when it is.
 
 ## The pages
 
@@ -340,7 +332,7 @@ The seven beds are 1.1 MB to download, mono at 32 kHz, 2.8 to 3.6 MB each once d
 | ch3.row `swapped-faces`          | gardens-trees       | night |                                                                              |                 |
 | ch3.row `win-them-back`          | gardens-trees       | night |                                                                              |                 |
 | ch3.gardener `one-in-the-maze`   | gardens-trees       | night |                                                                              |                 |
-| ch3.gardener `stay-in-my-light`  | gardens-night       | night |                                                                              | `farCrow` 1.1   |
+| ch3.gardener `stay-in-my-light`  | gardens-maze        | night |                                                                              | `farCrow` 1.1   |
 | ch3.gardener `under-a-cat`       | gardens-trees       | night |                                                                              |                 |
 | ch3.gardener `i-do-hedges`       | gardens-trees       | night |                                                                              |                 |
 | ch3.gardener `its-favorite`      | gardens-trees       | night |                                                                              |                 |

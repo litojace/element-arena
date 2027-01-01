@@ -35,6 +35,7 @@ export const CHAPTER_3_SHEETS = {
   "ch3.gardener": {
     // Into the maze, with eyes in its hedges: a crow, twice, then nothing.
     "stay-in-my-light": {
+      place: "gardens-maze",
       cues: [{ at: 1100, cue: "farCrow", volume: 0.3 }],
     },
   },
