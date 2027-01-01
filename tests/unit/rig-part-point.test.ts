@@ -21,6 +21,9 @@ const anything = (x = 0, y = 0): any => {
     scaleY: 1,
     alpha: 1,
     texture: { key: "" },
+    // (Battle's textures: one pixel per art unit, rig-textures.ts.)
+    flipX: false,
+    frame: { source: { resolution: 1 } },
     setPosition: (nx: number, ny: number) => (
       Object.assign(own, { x: nx, y: ny }),
       self

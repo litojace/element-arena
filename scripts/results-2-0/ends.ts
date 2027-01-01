@@ -127,7 +127,7 @@ const ffa = (scores: number[]) =>
   `${STATS} const wins = ${JSON.stringify(scores)}; s.players.forEach((p, i) => (s.scores[p.id] = wins[i])); s.phase = "finished"; s.winner = s.players[wins.indexOf(Math.max(...wins))].id;`;
 const raidPlay = `s.raid.contributions = { me: { ...(s.raid.contributions?.me ?? {}), damage: 4210, revives: 1, pillars: 2 }, p2: { ...(s.raid.contributions?.p2 ?? {}), damage: 3805, revives: 0, pillars: 1 } };`;
 const raid = (won: boolean) =>
-  `${raidPlay} s.phase = "finished"; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
+  `${raidPlay} s.phase = "finished"; s.winnerTeam = ${won ? 0 : 1}; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
 
 /** You are the room's only fighter. */
 const ALONE = `s.players = s.players.filter((p) => p.id === "me");`;

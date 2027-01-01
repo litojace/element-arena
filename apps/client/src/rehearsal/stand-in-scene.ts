@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { phaser } from "../phaser-runtime";
+import type { Pt } from "../ultimate-fx/solids";
 import { ownChance } from "./own-chance";
 
 /**
@@ -44,6 +45,8 @@ export class StandInScene {
         graphics: () => keep(new lib.GameObjects.Graphics(this.scene)),
         image: (x: number, y: number, key: string) =>
           keep(new lib.GameObjects.Image(this.scene, x, y, key)),
+        rope: (...of: [number, number, string, undefined, Pt[]]) =>
+          keep(new lib.GameObjects.Rope(this.scene, ...of)),
         rectangle: (...at: [number, number, number, number, number]) =>
           keep(new lib.GameObjects.Rectangle(this.scene, ...at)),
       },
@@ -79,6 +82,7 @@ const unseenCamera = ({ width, height }: Phaser.Cameras.Scene2D.Camera) => ({
   height,
   zoom: 1,
   worldView: { x: 0, y: 0, width: 0, height: 0 },
+  midPoint: { x: 0, y: 0 },
 });
 
 /** What drawEachFrame (fx-kits.ts) asks of a tween: a count from 0 to 1. */

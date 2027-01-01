@@ -53,9 +53,9 @@ function drop(pace: Pace, stage: Promise<ComicStage>) {
 }
 
 /**
- * The stage of `comic` for `you`, as fast as it goes: the one got ready, or
- * a new one. It is the caller's from then on. Throws ComicDropped if
- * `signal` ends it first.
+ * The stage of `comic` for `you`, its first page painted as fast as it goes:
+ * the one got ready, or a new one. It is the caller's from then on. Throws
+ * ComicDropped if `signal` ends it first.
  */
 export async function takeStage(
   comic: Comic,
@@ -72,7 +72,9 @@ export async function takeStage(
   const stop = () => mine.pace.drop();
   signal?.addEventListener("abort", stop);
   try {
-    return await mine.stage;
+    const stage = await mine.stage;
+    mine.pace.relax();
+    return stage;
   } finally {
     signal?.removeEventListener("abort", stop);
   }

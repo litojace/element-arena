@@ -274,8 +274,8 @@ game was yellow):
     plain ink vanished. Under a finger it turns gold and the seat's dashed
     outline shows (owner, 29 Nov: "do the INVITE tiles"). The top bar's
     balance is the one exception (owner, 29 Nov: option F, no pill; 4 Dec:
-    "P1" and "X2"): the coin is the game's one coin ("One coin", below) with the
-    gear's hard shadow, and the number is slanted Anton in the coin's gold
+    "P1" and "X2"): the coin is the game's one coin ("One coin", below) in its
+    own ring, no shadow ("Its own rim", below), and the number is slanted Anton in the coin's gold
     with a **2 px** ink outline (eight 1 px drop-shadows, then the hard
     one), the same on the Lobby, every screen over it and the Plaza. An
     outline that wide is the letters' backdrop, as WCAG reads a halo
@@ -292,6 +292,12 @@ game was yellow):
     `--bare-word-edge` (the same as a `text-shadow` for words) and
     `--bare-chevron` (a drawn ‹, as a `clip-path`). A new bare control
     reads these: no copies of the shadows.
+  - **Its own rim:** an icon that draws its own rim takes no second edge
+    and no shadow: the coin (`ownRim` in `menu-icons.ts` marks it
+    `data-own-rim`) and the Void Shard. For them `--bare-icon-edge` is
+    `none`, so put that filter on the icon itself, never on a box round it
+    (owner, 31 Dec 2026: the results' coin was thicker on one side).
+    `coin-ring.spec.ts` looks for a second edge on every screen with coins.
   - **The box stays:** a bare button keeps its box, so its tap area stays
     44 px (with `phone-fit.css`'s reach on a phone) and nothing beside it
     moves.

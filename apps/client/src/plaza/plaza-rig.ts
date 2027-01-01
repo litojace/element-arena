@@ -412,9 +412,13 @@ export function drawPlazaRig(
       if (pose.head) g.rotate(pose.head);
     } else {
       g.scale(pose.sx, pose.sy);
-      const lift =
-        p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
-      g.translate(tx(p.jx) + (arm?.x ?? 0) * R, ty(p.jy) - lift * R);
+      const [aside, lift] =
+        p.part === "legL"
+          ? [pose.stepL, pose.liftL]
+          : p.part === "legR"
+            ? [pose.stepR, pose.liftR]
+            : [arm?.x ?? 0, 0];
+      g.translate(tx(p.jx) + aside * R, ty(p.jy) - lift * R);
       // A back piece (creature-design BACK_PIECE_LAYER) turns with the body,
       // on the body's joint.
       const turn =
