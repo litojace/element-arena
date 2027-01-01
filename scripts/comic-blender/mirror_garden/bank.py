@@ -28,9 +28,9 @@ def build(camera, look_only=False):
         mirrors.stand(BANK, unit, FOOT, tall, turn, i)
     for i, (unit, tall, shape) in enumerate(SHRUBS):
         hedges.clipped(BANK, unit, FOOT, tall, shape, i)
-    POOL.water(body="#4d9fb2", light="#f6fdf6", most=0.62, waves=0.10)
+    POOL.water(body="#3fa9bb", light="#f2fffb", most=0.40, waves=0.10)
     POOL.lip()
-    lilies.drifts(POOL, PADS, lambda row, r: 26 + (row - 560) * 0.2 + r * 16, flat=4, seed=490)
+    lilies.drifts(POOL, PADS, lambda row, r: 26 + (row - 560) * 0.2 + r * 16, flat=4, seed=490, glow=0.45, face=9)
     for i, (x0, x1) in enumerate(BEDS):
         hedges.bed(BANK, x0, x1, 892, 56, 74, seed=8 + i)
     GARDEN.light()

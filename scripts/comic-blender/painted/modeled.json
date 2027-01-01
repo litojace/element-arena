@@ -50,7 +50,7 @@
     ]
   },
   "mirror_garden": {
-    "inputs": "1fdbca65e1ded88097e6952dd879bb199867e5a65241eb890cfabcb28ecb6b07",
+    "inputs": "8b0d52a525edb356d9568b15e99f809a7966d50d1a5bf1c6b0ea9057588b5d87",
     "scripts": [
       "scripts/comic-blender/mirror_garden/__init__.py",
       "scripts/comic-blender/mirror_garden/above.py",
