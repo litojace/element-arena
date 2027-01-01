@@ -85,7 +85,7 @@
       0.888
   );
   /* One size for all: as tall as the row over the names (the party bar
-     sits under the stage, lobby-party-bar.css), as wide as the row shares
+     sits under the stage, party-bar.css), as wide as the row shares
      out, clear of the star, never past what the rig draws sharply. */
   --member: max(
     72px,
@@ -258,7 +258,7 @@
 }
 /* PLAY alone under the stage (its modes are PLAY's mode screen); its
    width a variable, for what stands beside it on that row (the party
-   ticket ends short of it: lobby-party-bar.css). */
+   ticket ends short of it: party-bar.css). */
 :root[data-ui="poster"] .lobby-layer.is-folded {
   --fold-play-w: clamp(180px, 26vw, 240px);
 }
@@ -301,6 +301,6 @@
 }
 /* The party bar's caret stays readable on a phone (0.85em of its 10 px
    came to 8.5 px, under the 10 px the game allows). */
-:root[data-ui="poster"] .lobby-layer .lobby-party-more {
+:root[data-ui="poster"] :is(.lobby-layer, .plaza-layer) .lobby-party-more {
   font-size: max(10px, 0.85em);
 }

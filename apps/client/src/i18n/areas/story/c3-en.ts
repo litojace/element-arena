@@ -248,8 +248,6 @@ export const storyC3 = {
   "story.line.c3RealOne": "Shadopus: Shh. That's the real one.",
   "story.line.c3Another": "Duskveil: I've got another. I always have another.",
   "story.line.c3StepsIn": "Inkpurr steps into the light.",
-  // T8's card, once its Encore is open (keepers/inkpurr.ts, encoreDamage).
-  "story.encore.c3-t8": "Inkpurr hits 60% harder.",
   // Its stages, in a briefing's first line (story/stage-label.ts).
   "story.name.c3-t1": "Boo!",
   "story.name.c3-t2": "Which One Am I?",

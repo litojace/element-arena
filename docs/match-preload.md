@@ -302,6 +302,25 @@ Now (`apps/client/src/arena-wait.ts`):
   wait. Once it has ended it stays ended until everything is in: "I'm
   ready" never closes again under a finger.
 
+### Where a slowed device's wait goes
+
+Measured 1 Jan 2027 on the first raid of a session (Tidelotl's lagoon,
+844×390), from creating the room until "I'm ready" opens. One run each, in
+desktop Chromium with its processor slowed down, not on a phone:
+
+| Until the button says                                | CPU 4× slower | CPU 8× slower |
+| ---------------------------------------------------- | ------------- | ------------- |
+| past 5%: the engine has started, the scene is made   | 9.0 s         | 16.2 s        |
+| 95%: the fighters, the ground and the effects are in | 9.9 s         | 23.9 s        |
+| I'm ready: the rest of `matchWarm`                   | 12.4 s        | 30.6 s        |
+
+The largest costs the profile names are `texImage2D` (handing pictures to the
+graphics card: 1.7 s of the 4× run) and the court's painting
+(`world-art/lagoon.ts` and `world-art/kit.ts`, with their `getImageData`,
+`drawImage` and `stroke`: about 2.5 s). A court shipped as pictures skips most
+of the painting. The briefing's own picture is not waited for
+([docs/stage-briefings.md](stage-briefings.md)).
+
 ## What is still made in a fight, on purpose
 
 - **A floating label** (a damage number, a combo, an ultimate's name) is a

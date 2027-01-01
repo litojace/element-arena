@@ -75,6 +75,8 @@ async function opened(
     ({ held, lang, graphics }) => {
       (window as any).__keeperNotes = held;
       localStorage.setItem("ea-locale", lang);
+      // Played for everyone near (for a party: plaza-party.spec.ts).
+      localStorage.setItem("ea-note-hearers", "plaza");
       if (graphics === "low") localStorage.setItem("ea-graphics", graphics);
     },
     { held, lang: size.lang, graphics },
