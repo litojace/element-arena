@@ -160,11 +160,8 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
       high = up * height;
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
-      foot = onRing(at.x, at.y, inset, p.a);
-    // The turf lies under a block, so nothing grows out of its front or top.
-    // The hedge marks the edge: what of it is taller is seen behind the block.
-    if (p.kind !== "hedge" && fx.resting(foot).up) continue;
-    const g = fx.stand(foot.y),
+      foot = onRing(at.x, at.y, inset, p.a),
+      g = fx.standOnFloor(foot.y),
       sway = Math.sin(s.now / 420 + p.n * 1.7 + foot.x / 60) * 2.4;
     if (p.kind === "tuft" && !fx.lavish) stillTuft(g, foot, p.n, high, alpha);
     else if (p.kind === "tuft") tuft(g, foot, p.n, high, sway, alpha);

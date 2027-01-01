@@ -627,6 +627,14 @@ export class Fx {
   stand(y: number, aloft?: Aloft): Phaser.GameObjects.Graphics {
     return this.rowLayer(this.standLine(y, aloft));
   }
+  /**
+   * The same for what grows out of the floor itself: a maze's walls, a
+   * garden's plants. The floor lies under a block, so where one stands it
+   * hides them, also when the move is on that block.
+   */
+  standOnFloor(y: number) {
+    return this.rowLayer(y);
+  }
   private rowLayer(y: number) {
     const layer = this.stands[standRow(y) - STAND_ROWS.first];
     if (this.standing.has(layer)) return layer;

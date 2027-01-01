@@ -314,7 +314,7 @@ function maze(
   }
   for (const p of pieces.sort((p, q) => footOf(p) - footOf(q)))
     wallPiece(
-      fx.stand(footOf(p)),
+      fx.standOnFloor(footOf(p)),
       p,
       tones,
       1 - smoothstep(FLUSH + 0.04, FLUSH + LIES, left),

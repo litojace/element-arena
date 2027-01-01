@@ -418,6 +418,20 @@ describe("what comes to rest", () => {
         if (a !== b)
           expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.25 * r);
   });
+
+  it("is not for what grows out of the floor: the block hides that", () => {
+    const { fx } = stage();
+    fx.from(
+      () => MIDDLE,
+      () => {
+        for (const y of [390, 450, 510])
+          expect(depthOf(fx.standOnFloor(y))).toBeLessThan(fighterDepth(FRONT));
+        expect(depthOf(fx.standOnFloor(540))).toBeGreaterThan(
+          fighterDepth(FRONT),
+        );
+      },
+    );
+  });
 });
 
 describe("the blocks' heights", () => {
