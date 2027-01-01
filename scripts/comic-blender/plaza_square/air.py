@@ -17,5 +17,7 @@ UPRIGHT = ("clouds", "night_clouds")
 SOFT_RIM = True
 SETTLE = {}
 _LAMPS = Halo("#ffd08a", 2.2, 0.40, moon=None, kinds=(LAMP,))
-HALOS = {"evening": _LAMPS, "gate": Halo("#ffd08a", 2.6, 0.45, moon=None, shining=0.86), "night": Halo("#ffcf88", 2.8, 0.50, moon=None, kinds=(LAMP,)),
+_GEM = Halo("#9fe4ff", 1.1, 0.34, moon=None, kinds=(), spots=((1800, 284, 36),))
+HALOS = {"evening": _LAMPS, "gate": Halo("#ffd08a", 1.7, 0.50, moon=None, kinds=(), spots=((516, 518, 20), (884, 518, 20))), "night": Halo("#ffcf88", 2.8, 0.50, moon=None, kinds=(LAMP,)),
+         "tiers": _GEM, "night_tiers": _GEM,
          "night_far": Halo("#ffd9a0", 2.6, 0.40)}

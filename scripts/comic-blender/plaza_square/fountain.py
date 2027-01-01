@@ -9,6 +9,7 @@ from . import borrowed
 
 from plaza import fountain as stone
 from plaza.cutting import above
+from plaza.turned import turned
 
 ROUND, TALL = 0.775, 0.60          # its size here: across, and up (it is drawn from lower down)
 RX, RY, WALL = 126, 80, 24         # px: its key in the Plaza
@@ -25,9 +26,17 @@ def basin():
     borrowed.move(borrowed.made_by(lambda: stone.basin(f"fountain-basin:{RX}:{RY}:{WALL}")), (0, WALL / 65 * size()[1], 0), size())
 
 
+def _under_the_lip():
+    """The Plaza sees its bowls from above; from down here the gap under the
+    top one's lip shows, so a ring of stone closes it."""
+    s = kit.Shape("under-lip").use(stone.marble()[2])
+    turned(s, [(34 * k, 16 * k, 108 - down) for k, down in ((0.78, 3.1), (1.0, 2.5))], n=128)
+    return kit.stand(s.mesh(), (0, 0, 0), index=THING)
+
+
 def tiers():
     """From the water up."""
-    things = borrowed.move(borrowed.made_by(lambda: stone.tiers("fountain-tiers")), (0, 0, 0), size())
+    things = borrowed.move(borrowed.made_by(lambda: (stone.tiers("fountain-tiers"), _under_the_lip())), (0, 0, 0), size())
     for o in things:
         o.data = above(o.data, POOL / TALL)
     return things
@@ -40,12 +49,18 @@ def shade_of_the_tiers():
         o.visible_camera = o.visible_glossy = False
 
 
-def gem(glow=0.55):
-    """A long cut stone that turns over the water, held by nothing."""
-    s = kit.Shape("gem").use(kit.hue("#7fe6ff", second="#d8fbff", rough=0.12, mottle=0.10, grain=3, bump=0, worn=0.5, vary=0, glow=glow))
-    belt = lambda z, r, turn: [(r * math.cos(a), r * math.sin(a), GEM + z) for a in [turn + i * math.tau / 6 for i in range(6)]]
-    points = [(0, 0, GEM + LONG), *belt(LONG * 0.34, LONG * 0.56, 0.3), *belt(-LONG * 0.10, LONG * 0.56, 0.3), (0, 0, GEM - LONG)]
-    ring = [(i, (i + 1) % 6) for i in range(6)]
-    faces = [(0, 1 + a, 1 + b) for a, b in ring] + [(7 + a, 7 + b, 1 + b, 1 + a) for a, b in ring] + [(13, 7 + b, 7 + a) for a, b in ring]
-    s.add(points, faces)
+# The gem's faces, from the one the evening falls on round to the one in its own shade.
+CUT = ("#e4fbff", "#a5ecff", "#5fd3f4", "#2fa9dc", "#2c93cf", "#46c0ea")
+
+
+def gem(glow=0.42):
+    """A long cut stone that turns over the water, held by nothing: each face
+    its own blue, as the Plaza's (apps/client/src/plaza/plaza-fountain-water.ts)."""
+    s = kit.Shape("gem")
+    belt = lambda z: [(LONG * 0.56 * math.cos(a), LONG * 0.56 * math.sin(a), GEM + z) for a in [0.3 + math.pi + i * math.tau / 6 for i in range(6)]]
+    top, high, low, foot = (0, 0, GEM + LONG), belt(LONG * 0.34), belt(-LONG * 0.10), (0, 0, GEM - LONG)
+    for i in range(6):
+        j = (i + 1) % 6
+        for part, (corners, faces) in enumerate((((top, high[i], high[j]), [(0, 1, 2)]), ((low[i], low[j], high[j], high[i]), [(0, 1, 2, 3)]), ((foot, low[j], low[i]), [(0, 1, 2)]))):
+            s.use(kit.hue(CUT[(i + part) % 6], rough=0.12, mottle=0.03, bump=0, worn=0, vary=0, glow=glow)).add(list(corners), faces)
     return kit.stand(s.mesh(), (0, 0, 0), index=THING)

@@ -14,7 +14,7 @@ from plaza.house import joinery
 SPAN, RISE = 70, 112                                   # px: its key in the Plaza
 MIDDLE, FOOT = 699, 783                                # across, and the row it stands on (backdrops/plaza-fountain.ts)
 AWAY = PANEL.away_at(FOOT)
-ACROSS, TALL = 184 * AWAY / PANEL.focal / SPAN * 100, 0.52   # as wide as it was; drawn from lower down, so less tall
+ACROSS, TALL = 184 * AWAY / PANEL.focal / SPAN * 100, 0.505   # as wide as it was; drawn from lower down, so less tall
 LANTERN = 92 / 76                                      # how high the lanterns hang, in the Plaza's units
 
 
