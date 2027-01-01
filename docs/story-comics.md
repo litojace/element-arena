@@ -386,6 +386,25 @@ which paw leads from the front. The gestures are the same for every champion
 and skin; how big and how slow each makes them is its manner
 (`acting/manners.ts`).
 
+The story's acting is written in sheets, one a chapter
+(`acting/sheets/chapter-3.ts`, registered in `acting/sheets/index.ts`), not in
+the chapters: words, places, walks and cameras stay in one file, and who feels
+what in another. A sheet names a comic, a panel and a figure, and gives its
+cues: `["b0", "explain", { until: 2300, mood: "gentle" }]` starts as the first
+bubble does, `"b1+300"` 300 ms after the second, `"open"` with the panel.
+
+- Every champion who speaks has cues, or `{ still: "why" }`. Who speaks no word
+  acts where they have a reason to. Echoes don't act; guests (bosses, villagers)
+  have faces only, in their own panel.
+- `instead: true` puts a cue in the place of the page's own move at that moment
+  (a `basic` swing on an angry word).
+- Somebody standing in the scenery (`layer`) is one still picture all page: one
+  cue, at `"open"`.
+- Acting never holds a page up, and a sheet that names a panel, figure or
+  bubble that isn't there fails (`tests/unit/story-acting-sheets.test.ts`).
+- Who sits keeps bottom, thighs and heels where they are; head, shoulders and
+  arms act (`tests/unit/rig-acting.test.ts`).
+
 Choosing them:
 
 - **From the words, and to whom they are said.** Write down for each bubble who
@@ -408,8 +427,9 @@ Choosing them:
   their near arm talks facing `down`, `gaze` to the other one: side on, the
   free paw is hidden. Say `paw: "left"` there, so that the body leans along. (A paw
   that is full of its own thing, as Astrabun's, is found by itself.)
-- **A head turns behind shut eyes.** Put the change of face or gaze 70 ms
-  before the turn; that blink is enough, so no `blink` beat beside it.
+- **A head turns behind shut eyes.** Who acts shuts them for every turn of its
+  panel by itself (`acting/turn-lids.ts`), and a change of face or gaze near
+  the turn goes into that same blink: nothing to write.
 - **Laughing eyes are shut already.** They open straight, and open eyes close
   straight into them, with no lid between (`animation/face-change.ts`).
 - **Not while its legs walk.**

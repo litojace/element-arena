@@ -6,8 +6,6 @@ import type { ComicActor } from "../comic-types";
 
 const CLOSE_MS = 70;
 const OPEN_MS = 100;
-/** A change of face this long before a turn has the eyes shut as it comes. */
-export const FACE_BEFORE_TURN_MS = CLOSE_MS;
 /** Nearer than this to a turn's blink, a change of face would be a second. */
 export const SAME_BLINK_MS = 600;
 

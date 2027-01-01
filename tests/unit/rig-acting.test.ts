@@ -6,6 +6,12 @@ import {
   type Acting,
   type ActedArm,
 } from "../../apps/client/src/animation/acting";
+import { FIGHTER_IDS } from "../../packages/shared/src/index";
+import { actingAt } from "../../apps/client/src/story/comic/acting/acts";
+import {
+  GESTURES,
+  type GestureName,
+} from "../../apps/client/src/story/comic/acting/gestures";
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -117,5 +123,56 @@ describe("a comic figure's lids as it turns", () => {
       lids: 0,
     });
     expect(laughs.part(/-eyes/).scaleY).toBeCloseTo(open);
+  });
+});
+
+/**
+ * Bottom, thighs and heels lie on one line on the floor (champion-sits.spec.ts
+ * measures it as drawn): whatever who sits acts, they stay there.
+ */
+describe("a champion who sits and acts", () => {
+  const VIEWS = {
+    down: Math.PI / 2,
+    left: Math.PI,
+    right: 0,
+    up: -Math.PI / 2,
+  } as const;
+  /** Bent arms are painted from their pictures, which aren't here. */
+  const armless = (acting?: Acting) =>
+    acting && {
+      ...acting,
+      lead: undefined,
+      other: undefined,
+      reach: undefined,
+    };
+  /** Body and legs once it is there, on its seat; a part its view lacks is left out. */
+  function seated(
+    who: (typeof FIGHTER_IDS)[number],
+    facing: keyof typeof VIEWS,
+    does?: GestureName,
+  ) {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const r = fakeRig(who),
+      acts = does && [{ does, at: 200 }];
+    for (let now = 100; now <= 1500; now += 100)
+      r.frame(now, {
+        angle: VIEWS[facing],
+        easesFace: true,
+        sit: true,
+        acting: armless(
+          actingAt(acts, { who, facing, sits: true }, now, false),
+        ),
+      });
+    return ["body", "legL", "legR"].map((part) => {
+      const at = r.part(new RegExp(`-${part}$`));
+      return at && { part, x: at.x, y: at.y, turned: at.rotation };
+    });
+  }
+  it.each(FIGHTER_IDS)("%s keeps its seat and its feet on the floor", (who) => {
+    for (const facing of ["down", "left", "right", "up"] as const) {
+      const plain = seated(who, facing);
+      for (const does of Object.keys(GESTURES) as GestureName[])
+        expect(seated(who, facing, does), `${facing} ${does}`).toEqual(plain);
+    }
   });
 });
