@@ -1,4 +1,4 @@
-"""The square as the comic sees it: scenery/paint/hearthhollow.ts."""
+"""The square as the comic sees it."""
 from panel_camera import PanelCamera
 
 PANEL = PanelCamera()

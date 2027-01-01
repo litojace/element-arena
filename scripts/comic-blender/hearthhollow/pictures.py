@@ -16,5 +16,6 @@ PICTURES = {
 }
 LIT = {"hearth": ("caught", "mid"), "lights": ("festival", "hung")}  # lamplight.py
 GOLDEN = 0.4
+BROAD = 9
 SOFT = {}
 OPAQUE = ("hearthhollow-far", "hearthhollow-night-far")

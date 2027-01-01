@@ -1,4 +1,4 @@
-"""The canyon as the comic sees it: scenery/paint/sandstorm.ts."""
+"""The canyon as the comic sees it."""
 from panel_camera import PanelCamera
 
 PANEL = PanelCamera()

@@ -64,7 +64,7 @@
     ]
   },
   "hearthhollow": {
-    "inputs": "97ca64e85e344cc898eafaeb118406abc88840c7158c5dee36d9dd8fa8092743",
+    "inputs": "32340aa24e1bb25fa3197b08652ab34c290c9f8810140ee93b98094f323fa434",
     "scripts": [
       "scripts/comic-blender/hearthhollow/__init__.py",
       "scripts/comic-blender/hearthhollow/air.py",

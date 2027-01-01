@@ -1,4 +1,4 @@
-"""The mount from the road in, our eye low (scenery/paint/peaks.ts). From down
+"""The mount from the road in, our eye low. From down
 there the two lowest shelves show their tops; of the higher ones only the
 front edge is seen."""
 from panel_camera import PanelCamera
