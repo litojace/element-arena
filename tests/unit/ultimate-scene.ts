@@ -5,6 +5,7 @@ import {
   numbersAfter,
 } from "../../apps/client/src/graphics-list/commands";
 import { fakeImage, type Placed } from "./fake-image";
+import { fakeStrip } from "./fake-strip";
 
 /** A stand-in for the battle's scene, for tests of what an ultimate draws. */
 
@@ -136,15 +137,16 @@ export function fakeScene({
     );
     return g;
   };
-  const image = () =>
-    fakeImage((placed) => {
-      pictures.push(placed);
-      outlines.push(placed.corners);
-      for (const color of placed.colors) {
-        paints.push(color);
-        strengths.push(placed.alpha);
-      }
-    });
+  const note = (placed: Placed) => {
+    pictures.push(placed);
+    outlines.push(placed.corners);
+    for (const color of placed.colors) {
+      paints.push(color);
+      strengths.push(placed.alpha);
+    }
+  };
+  const image = () => fakeImage(note),
+    rope = () => fakeStrip(note);
   const scene: any = deep({
     sys: { game: { renderer: { type: webgl ? 2 : 1 } } },
     events: {
@@ -152,9 +154,15 @@ export function fakeScene({
       once: () => undefined,
       off: () => undefined,
     },
-    add: deep({ graphics, image }),
+    add: deep({ graphics, image, rope }),
     cameras: {
-      main: { width: 1280, height: 720, zoom: 1, shake: () => undefined },
+      main: {
+        width: 1280,
+        height: 720,
+        zoom: 1,
+        midPoint: { x: 640, y: 360 },
+        shake: () => undefined,
+      },
     },
     tweens: {
       addCounter: (cfg: Counter) => {

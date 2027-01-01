@@ -4,22 +4,13 @@
 import {
   BED,
   BREATH,
-  COLUMN,
   SHAPES,
   TAIL,
+  WOUND,
   type Burns,
   type FireShape,
 } from "../../../apps/client/src/fire/shapes";
-import {
-  alone,
-  blown,
-  floor,
-  footing,
-  streaming,
-  stretch,
-  together,
-  torn,
-} from "./forms";
+import { alone, blown, floor, streaming, stretch, together } from "./forms";
 import type { Sculpture } from "../../boss-skills/paint/sculptor";
 
 /** Torn from cells that climb through it: lava and coals. */
@@ -181,55 +172,38 @@ const flames = (burns: Burns): Sculpture[] => {
   ];
 };
 
-const LAP = COLUMN.lap;
-const CLIMBS = /* glsl */ `
-/** A core that never stands still, and heaps of fire that climb it one over another. */
-float column(vec2 s,float W){
- float k=s.y/${LAP}.,sway=6.*sin(TAU*(k-uT)),up=gUp,
-  x=s.x-sway+(loops(vec2(s.x*.03+3.,k*4.-uT*4.),vec2(16.,4.))-.5)*20.,
-  n=loops(vec2(x*.085+20.,k*4.-uT*8.),vec2(64.,4.))*.62+loops(vec2(x*.16+50.,k*9.-uT*18.),vec2(64.,9.))*.38,
-  v=(1.-abs(x)/W)*.82+(n-.5)*1.25+.12;
- for(int i=0;i<5;i++){float f=float(i),at=fract(f/5.+uT)*${LAP}.;
-  for(int l=-1;l<=1;l++){vec2 q=s-vec2(sway+(mod(f,2.)*2.-1.)*W*.2,at+float(l)*${LAP}.);
-   if(q.y<-10.||q.y>150.)continue;
-   v=max(v,heap(q,W*1.05,92.,.075,1.3+.4*mod(f,3.))*.8-1.5*(1.-smoothstep(-6.,52.,q.y)));}}
+const WINDS = /* glsl */ `
+/** Fire wound round a cone: long tongues that climb round it, over one another. */
+float whirl(vec2 s,float W){
+ float k=s.y/${WOUND.lap}.,up=gUp,wob=(loops(vec2(3.,k*3.-uT*3.),vec2(16.,3.))-.5)*9.,x=s.x-wob,u=x/W,
+  a=asin(clamp(u*.92,-1.,1.)),
+  r=k*4.-uT*4.-a*.62,
+  bend=loops(vec2(a*1.1+9.,k*4.-uT*4.),vec2(64.,4.))-.5,
+  // Each streak its own length: a tongue that thins out to a point.
+  n=loops(vec2(a*.8+20.,r*2.+bend*1.2),vec2(64.,8.))*.62+loops(vec2(a*1.5+50.,r*5.+bend*2.2),vec2(64.,20.))*.38,
+  // Dark grooves between its turns, a wide one and a fine one, each fading in
+  // and out along its way.
+  wide=pow(.5+.5*sin(TAU*(r*.5+bend*.3)),3.),
+  fine=pow(.5+.5*sin(TAU*(r*1.5+bend*.7+.2)),3.),
+  there=smoothstep(.3,.62,loops(vec2(a*1.3+80.,k*4.-uT*4.+3.),vec2(64.,4.))),
+  v=(1.-pow(abs(u),1.7))*.62+(n-.5)*1.35+.2-wide*.52*(.45+.55*there)-fine*.3*(1.-.7*there);
+ for(int i=0;i<6;i++){float f=float(i),side=mod(f,2.)*2.-1.,at=fract(f/6.+.09*side+uT)*${WOUND.lap}.;
+  for(int l=-1;l<=1;l++){vec2 q=vec2(x,s.y)-vec2(side*W*.6,at+float(l)*${WOUND.lap}.);
+   if(q.y<-10.||q.y>110.)continue;
+   q.x-=side*q.y*.12+q.y*.10;
+   v=max(v,heap(q,W*(.62+.2*h11(f+3.)),62.+30.*h11(f+9.),.06,1.)*.6-1.4*(1.-smoothstep(-6.,40.,q.y)));}}
  gUp=up;
  if(v<=0.)return -1.;
- return mix(v,tones(v,5.,.5),.5);}
+ return mix(v,tones(v,5.,.5),.6);}
 `;
-const HEAP = MANNERS.molten.form;
-const column: Sculpture[] = [
-  stretch({
-    name: "column",
-    width: 156,
-    height: LAP,
-    seed: 3,
-    heat: `${HEAP}${CLIMBS}float heat(vec2 s){return column(s,${COLUMN.half}.);}`,
-  }),
-  footing({
-    name: "footing",
-    width: 196,
-    height: LAP,
-    seed: 3,
-    heat: `${HEAP}${CLIMBS}float heat(vec2 s){
- float low=heap(s,68.,66.,.07,2.4),up=gUp,c=column(s,${COLUMN.half}.+16.*exp(-max(s.y,0.)/26.));gUp=up;
- if(s.y+5.*(1.-s.x*s.x/3400.)<0.)c=-1.;
- return max(low,c);}`,
-  }),
-  // Where it is hottest it hangs the longest, so its core runs out in the tips.
-  torn({
-    name: "torn",
-    width: 156,
-    height: LAP,
-    seed: 3,
-    heat: `${HEAP}${CLIMBS}float heat(vec2 s){
- float c=column(s,${COLUMN.half}.);if(c<=0.)return -1.;
- float hang=(loops(vec2(s.x*.07+70.,s.y*.012+uT*2.),vec2(64.,2.))-.5)*95.,
-  gone=1.-smoothstep(0.,118.,s.y+hang*(1.-smoothstep(60.,150.,s.y))),
-  v=c*(1.-.25*gone)-1.15*gone*gone-.5*(1.-smoothstep(0.,16.,s.y));
- return v>0.?v:-1.;}`,
-  }),
-];
+/** Up it goes on for ever: the game bends it round a funnel (wound.ts). */
+const wound = stretch({
+  name: "wound",
+  width: 150,
+  height: WOUND.lap,
+  seed: 3,
+  heat: `${MANNERS.molten.form}${WINDS}float heat(vec2 s){return whirl(s,${WOUND.half}.);}`,
+});
 interface Tail {
   tear: number;
   soft: number;
@@ -316,7 +290,7 @@ export const SHEETS: Record<Burns, Sculpture[]> = {
       sway: 6,
       from: 0.3,
     }),
-    ...column,
+    wound,
     breath,
   ],
   coals: [

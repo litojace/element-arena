@@ -37,6 +37,7 @@ import { softwareRendering } from "../gpu-check";
 import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
 import { trialAsked } from "../perf/trial/asked";
+import { lightsOn } from "../skill-light/asked";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
 import {
@@ -346,6 +347,7 @@ export function reportBattlePerf() {
     density: renderScale(),
     // Settings → Reduce motion: no shake, fewer particles.
     reducedMotion,
+    skillLight: lightsOn(),
     ...(typeof nav.deviceMemory === "number"
       ? { memory: nav.deviceMemory }
       : {}),

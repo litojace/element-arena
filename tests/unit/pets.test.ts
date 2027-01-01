@@ -34,6 +34,7 @@ import {
   petShadowSpan,
   petSvg,
 } from "../../apps/client/src/pets/pet-art";
+import { SHELL } from "../../apps/client/src/pet-redesign/shellkin-place";
 
 // The pet catalogue (packages/shared/src/pets.ts, docs/pets.md): 20 skins a
 // pet across every rarity, each rarity adding what it promises, and the
@@ -298,14 +299,15 @@ describe("the Pets tab", () => {
 });
 
 // Owner, 5 Dec: the Lobby's Shellkin shadow ("B4") everywhere, "dùng chung
-// cho tiện": 90 of 100 wide from the front, 4:1 against the others' 5:1,
-// feet inside it and its front edge just past them.
+// cho tiện": 4:1 against the others' 5:1, feet inside it and its front edge
+// just past them. Version 1's was 90 of 100 wide; the 2.0 shell is narrower,
+// and its shadow by as much.
 describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
   const shellkin = PET_SKINS.find((s) => s.species === "shellkin")!;
   const other = PET_SKINS.find((s) => s.species !== "shellkin")!;
-  it("90 wide from the front, deeper than the others', reaching past its feet", () => {
+  it("a fifth wider than its shell from the front, deeper than the others', reaching past its feet", () => {
     const span = petShadowSpan(shellkin, "front")!;
-    expect(span.rx * 2).toBe(90);
+    expect(span.rx / SHELL.front.half).toBeCloseTo(1.21, 2);
     expect(span.rx / span.ry).toBe(4);
     expect(span.front).toBeGreaterThan(0);
     expect(petShadowSpan(other, "front")).toBeNull();
@@ -315,7 +317,7 @@ describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
         /class="pet-shadow" cx="[\d.]+" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/,
       )!
       .map(Number);
-    expect(rx).toBe(45);
+    expect(rx).toBeCloseTo(span.rx, 1);
     // Its front edge 5 units past the ground (92), its feet inside it.
     expect(cy + ry).toBeCloseTo(97, 0);
     expect(cy - ry).toBeLessThan(91);
@@ -323,9 +325,15 @@ describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
     expect(rx / ry).toBeCloseTo(4, 1);
   });
   it("as wide as its shell in every view, never narrower", () => {
-    for (const view of ["front", "front3q", "side", "back3q", "back"] as const)
+    for (const [view, shell] of [
+      ["front", SHELL.front],
+      ["front3q", SHELL.turned],
+      ["side", SHELL.side],
+      ["back3q", SHELL.turned],
+      ["back", SHELL.front],
+    ] as const)
       expect(petShadowSpan(shellkin, view)!.rx, view).toBeGreaterThanOrEqual(
-        43,
+        shell.half,
       );
   });
 });

@@ -182,14 +182,14 @@ const iveGotYou: ComicPanel = {
   ],
   actors: [
     {
-      // Up to its chin in the hammock.
+      // Up to its chin in the hammock, its smile over the edge.
       who: "waltz",
       pose: "idle",
       facing: "left",
       layer: "mid",
       noShadow: "behind a thing",
       on: "the hammock",
-      spot: { x: 57.6, bottom: 38, height: 26 },
+      spot: { x: 57.6, bottom: 42.5, height: 26 },
     },
     {
       who: "lumoth",
