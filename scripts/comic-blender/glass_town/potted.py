@@ -8,6 +8,7 @@ import kit
 from kinds import THING
 from kit import Shape, hue
 from marblework import pot
+from mathutils import Vector
 from promenade.land import marble
 
 GREENS = ("#9ccf68", "#b9de7c", "#d8f09c", "#7fb760")
@@ -46,22 +47,31 @@ def sunlit(material, much=0.55):
     return material
 
 
+def blade(s, root, way, side, long):
+    """One leaflet, long and pointed: narrow where it grows, widest a third of
+    the way along, its tip hanging."""
+    half, body, tip = side * long * 0.055, root + way * long * 0.36, root + way * long
+    body.z -= long * 0.03
+    tip.z -= long * 0.20
+    near = root + way * long * 0.02
+    s.add([near - half * 0.4, near + half * 0.4, body + half, tip, body - half], [(0, 1, 2, 4), (4, 2, 3)])
+
+
 def frond(s, top, turn, long, up, wide, leaf, fall=0.55):
-    """One frond: a rib that rises and falls, leaflets hanging close along
-    both sides, longest in its middle."""
-    ca, sa, n = math.cos(turn), math.sin(turn), 30
-    at = lambda u: (top[0] + ca * long * u * (1 - 0.20 * u), top[1] + sa * long * u * (1 - 0.20 * u), top[2] + long * (up * u - (up + fall) * u ** 2.1))
+    """One frond: a rib that rises and falls, a comb of blades along both its
+    sides, longest in its middle, and one to end it."""
+    ca, sa, n = math.cos(turn), math.sin(turn), 46
+    at = lambda u: Vector((top[0] + ca * long * u * (1 - 0.20 * u), top[1] + sa * long * u * (1 - 0.20 * u), top[2] + long * (up * u - (up + fall) * u ** 2.1)))
     rib = [at(k / n) for k in range(n + 1)]
-    s.use(leaf).tube(rib, [0.013 - 0.00036 * k for k in range(n + 1)], 5)
-    for k in range(3, n):
-        x, y, z = rib[k]
-        far = rib[k + 1]
-        w = wide * math.sin(math.pi * min(1, 0.10 + 0.86 * k / n)) ** 0.7 * s.rnd.uniform(0.78, 1.12)
+    s.use(leaf).tube([tuple(p) for p in rib], [0.013 - 0.00024 * k for k in range(n + 1)], 5)
+    out = Vector((-sa, ca, 0))  # level, across the rib
+    for k in range(4, n):
+        along = (rib[k + 1] - rib[k]).normalized()
+        w = 1.45 * wide * math.sin(math.pi * min(1, 0.10 + 0.84 * k / n)) ** 0.7
         for side in (-1, 1):
-            hang = s.rnd.uniform(0.50, 0.95)
-            tip = (x - sa * side * w * 0.80 + ca * w * 0.60, y + ca * side * w * 0.80 + sa * w * 0.60, z - w * hang)
-            mid = (x - sa * side * w * 0.5 + ca * (w * 0.22 + 0.016), y + ca * side * w * 0.5 + sa * (w * 0.22 + 0.016), z - w * 0.16)
-            s.add([(x, y, z), far, mid, tip], [(0, 1, 2), (0, 2, 3), (1, 3, 2)])
+            way = (out * side * s.rnd.uniform(0.70, 0.90) + along * s.rnd.uniform(0.60, 0.85) + Vector((0, 0, -s.rnd.uniform(0.20, 0.50)))).normalized()
+            blade(s, rib[k], way, along, w * s.rnd.uniform(0.82, 1.12))
+    blade(s, rib[n], (rib[n] - rib[n - 1]).normalized(), out, wide * 0.7)
 
 
 def trunk(s, habit, tall, high):
@@ -78,7 +88,8 @@ def trunk(s, habit, tall, high):
     return at
 
 
-def stand(at, tall, turn, seed):
+def stand(at, tall, turn, seed, spread=1.0):
+    """`spread`: how far its crown reaches, against what it has grown to."""
     s, habit = Shape("avenue-palm", seed), HABITS[seed % len(HABITS)]
     r, tall = s.rnd, tall * habit.tall
     pot(s, 0, 0, 0.17, 0.25, marble)
@@ -87,10 +98,10 @@ def stand(at, tall, turn, seed):
     for i in range(habit.fronds):
         share = i / (habit.fronds - 1)
         up = 0.18 + 1.15 * share ** 1.2 + r.uniform(-0.10, 0.10)  # the lowest droop, the last stand up
-        frond(s, top, i * 2.39996 + r.uniform(-0.25, 0.25), tall * r.uniform(0.44, 0.64) * (1 - 0.22 * share), up, tall * 0.088, greens[3 if i < 3 else i % 3], habit.fall + r.uniform(-0.1, 0.12))
+        frond(s, top, i * 2.39996 + r.uniform(-0.25, 0.25), spread * tall * r.uniform(0.44, 0.64) * (1 - 0.22 * share), up, tall * 0.088, greens[3 if i < 3 else i % 3], habit.fall + r.uniform(-0.1, 0.12))
     if habit.old:
         for i, a in enumerate((2.6, 5.4)):
-            frond(s, (top[0], 0, top[2] - 0.03), a, tall * (0.30 - 0.07 * i), -0.55, tall * 0.062, hue(DRY[i], worn=0, mottle=0.14, bump=0.05, vary=0), 0.55)
+            frond(s, (top[0], 0, top[2] - 0.03), a, spread * tall * (0.30 - 0.07 * i), -0.55, tall * 0.062, hue(DRY[i], worn=0, mottle=0.14, bump=0.05, vary=0), 0.55)
     s.use(hue("#7a5434", worn=0.2))
     for i in range(5):
         a = i * math.tau / 5

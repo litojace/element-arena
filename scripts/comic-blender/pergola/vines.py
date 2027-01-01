@@ -7,7 +7,8 @@ import kit
 import numpy as np
 from kinds import THING
 from kit import Shape, hue, painted
-from nature import leaflet, leaves
+from mathutils import Vector
+from nature import leaves
 from promenade import palette as P
 
 import world_noise as wn
@@ -17,6 +18,20 @@ from .views import LATTICE_AT, PANEL, POSTS_AT, on
 LEAF = ("#2f6b3c", "#478a48", "#7fb458")
 SUNNY = "#93c45c"                    # where the sun finds a way through
 NEAR, FAR = POSTS_AT - 1.7, LATTICE_AT + 0.5
+
+
+# An ivy leaf's half, along its rib and out from it: two lobes and a long point.
+HALF = ((0, 0), (-0.07, 0.17), (0.11, 0.45), (0.33, 0.25), (0.62, 0.20), (1, 0))
+
+
+def leaflet(s, at, out, long):
+    """One leaf that grows outward and lies back a little, folded on its rib."""
+    way = (Vector(out) + Vector([s.rnd.uniform(-0.8, 0.8) for _ in range(3)])).normalized()
+    side = way.cross(Vector((0.3, -1, 0.2))).normalized()
+    lift = side.cross(way) * 0.25
+    for sign in (-1, 1):
+        half = [Vector(at) + (way * u + (side * sign + lift) * v) * long for u, v in HALF]
+        s.add(half, [(0, 1, 2, 3), (0, 3, 4, 5)])
 
 
 def edge(unit, away=POSTS_AT):

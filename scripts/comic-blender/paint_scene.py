@@ -97,16 +97,22 @@ def shafted(layer, img, beam):
     return 1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])
 
 
-def blazing(layer, img, blaze):
-    """A light too bright to look into spills over what stands round it:
-    across, row, how wide, how high, its colour, how strong."""
+def glare(layer, blaze):
+    """A light too bright to look into: across, row, how wide, how high, its
+    colour, how strong. Gives its tint and how much of it lies on each point."""
     unit, row, wide, high, colour, strong = blaze
     left, _, up, _ = layer.meta["window"]
     rows = (np.arange(layer.shape[0]) / layer.scale + up - row)[:, None]
     cols = (np.arange(layer.shape[1]) / layer.scale + left - unit)[None]
     off = np.hypot(cols / wide, rows / high)
     lit = 0.62 * np.exp(-(off ** 2) * 2.2) + 0.38 * np.exp(-off * 9.0)
-    return (1 - (1 - img) * (1 - rgb(colour) * (strong * lit)[..., None])).astype(F)
+    return rgb(colour), (strong * lit).astype(F)
+
+
+def blazing(layer, img, blaze):
+    """It spills over what stands round it."""
+    tint, much = glare(layer, blaze)
+    return (1 - (1 - img) * (1 - tint * much[..., None])).astype(F)
 
 
 def before(layer, other):
@@ -232,6 +238,8 @@ def main():
             out = changed(out, painted(PanelLayer(o.work, f"{o.camera}-{under}"), under, place), layer.scale)
         if kinds:
             out = only(layer, out, kinds)
+        if name in getattr(place, "DAZZLE", {}):  # a BLAZE that fills the open air too
+            out = halos.over(out, *glare(layer, place.DAZZLE[name]))
         if name in getattr(place, "HALOS", {}):
             out = halos.shone(layer, out, place.HALOS[name])
         save(out, os.path.join(o.work, f"{o.camera}-{name}.png"))
