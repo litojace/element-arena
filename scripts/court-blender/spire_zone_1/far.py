@@ -20,16 +20,22 @@ ROCKS = (
     (1752, 452, 92, 56, -140), (2085, 250, 170, 92, -84), (2290, -130, 150, 80, -116), (2500, 560, 190, 100, -110),
 )
 # Clouds that lie where we want them, x, y, half their width and depth (px) and
-# how high: round each rock's foot, and along the tower's.
+# how high. What they hide has to end behind a cloud one SEES: one broad bank
+# whose flat top takes the light, a few low lumps on it. Narrow puffs in a row
+# shade each other, and what is in the shade is as blue as the sky.
+PILE = (0.02, 0.62, 1.15, 0.62, 0.86), (-0.55, 0.42, 0.50, 0.34, 0.95), (0.52, 0.50, 0.46, 0.32, 0.92), (0.0, -0.3, 0.7, 0.56, 0.5)
+
+
 def heaped(x, y, w):
-    """Puffs round a foot `w` px wide, the biggest before it."""
-    return tuple((x + w * a, y + w * b, w * r, w * r * 0.8, tall) for a, b, r, tall in PILE)
+    """A bank round a foot `w` px wide, most of it in front."""
+    return tuple((x + w * a, y + w * b, w * rx, w * ry, tall) for a, b, rx, ry, tall in PILE)
 
 
-PILE = (-0.62, 0.25, 0.42, 0.66), (0.66, 0.15, 0.40, 0.60), (-0.22, 0.52, 0.50, 0.80), (0.34, 0.60, 0.44, 0.70), (0.0, -0.3, 0.7, 0.5)
+# The one across all four of the ruin's legs.
+LONG_BANK = (1815, 2, 250, 84, 0.98), (1690, -26, 62, 36, 1.08), (1786, -18, 70, 38, 1.03), (1880, -28, 66, 36, 1.09), (1962, -14, 60, 36, 1.02)
 BANKS = (
-    *(puff for x, y, w, *_ in ROCKS for puff in heaped(x, y, w)),
-    (1690, -52, 70, 44, 0.62), (1772, -40, 84, 46, 0.5), (1868, -44, 76, 44, 0.6), (1962, -50, 78, 46, 0.66), (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
+    *(puff for x, y, w, *_ in ROCKS for puff in heaped(x, y, w)), *LONG_BANK,
+    (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
 # The sea: cloud length in units, its puffs (how wide, how many, how high).
 LONG = 1.6

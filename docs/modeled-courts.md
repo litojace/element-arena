@@ -440,10 +440,15 @@ watching):
     sheet must begin as much further back (`BEHIND` in `court.py`), or the
     picture's top has no cloud at all and cuts every rock there;
   - nothing tall behind the platform, where the fight's title lies.
-- **Nothing that stands in clouds may end in the air.** Where no puff happens to
-  lie before its foot, a pier or a rock shows its cut end. Let it thin out by
-  its own height (`layer.up()` in `air.py`, as `sink` does in
-  `spire_zone_1/air.py`), and put a few puffs before it as well.
+- **Nothing that stands in clouds may end in the air.** What hides a foot has to be
+  seen as a cloud, and stone never turns see-through. Lay one broad bank before
+  the feet (`LONG_BANK`, `PILE` in `spire_zone_1/far.py`): its flat top takes the
+  light, where narrow puffs in a row shade each other. Then paint it pale on its
+  shaded side too (`BANK` in `air.py`), for the sea's shade is as blue as the sky.
+  `sink` only catches what is left below, by its height (`layer.up()`).
+- **Match today's light ring by ring, not on average.** The first floor was as bright
+  as today's over the whole field, with its middle 9% brighter and its outer
+  paving 6% darker, and a phone shows mostly that paving.
 - **The wide surround is soft by design;** a thing in it that players see close
   by gets a picture of its own: name its window in the court's `near.py`, and
   give the clouds round it a little less density, so that the texture px stay.

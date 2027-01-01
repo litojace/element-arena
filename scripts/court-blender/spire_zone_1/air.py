@@ -2,6 +2,7 @@
 the tower in the story's soft fog."""
 import courtkit  # noqa: F401
 import os
+from dataclasses import replace
 
 import cv2
 import fog_brush
@@ -17,12 +18,17 @@ AIR = Air(haze="#f3e3cc", near=0, far=1, least=0, most=0, lift="#080402", warm="
           sea=("#6a80c4", "#bcc0e0", "#fff3df"))
 # How much of the clouds lies in the shade, the body's own color and the light.
 TONES = (6, 52, 98)
+# The sea's shade is as blue as the sky. A cloud that hides a foot has to be seen
+# as a cloud, so it is pale on its shaded side too, over the stretch where the
+# stone goes out of sight (px drawn up), and some way round it.
+BANK = replace(AIR, sea=("#c6cfee", "#ebebf6", "#fff8ea"))
+HIDES, ROUND = (-206, -228, -310, -400), 26
 # Far off, behind the platform, the clouds sink into the blue (rows from, to, how
 # much): the fight's title and its clock lie there and have to read.
 FAR, HAZE = (40.0, -70.0, 0.74), "#6f92cb"
 # What stands in the clouds goes out of sight before its foot: whole from so high
 # up, gone at so low (px drawn up).
-SUNK = -215, -335
+SUNK = -262, -345
 GRAIN = 0.05
 # Walls, steps and paving are built straight: the brush holds still.
 WANDER = 0
@@ -43,9 +49,19 @@ def sink(layer, img, clouded):
     round_it = 1 - np.clip(layer.blur(thing, 3) * 4, 0, 1)
     behind = np.stack([layer.blur(clouded[..., i] * round_it, 34) for i in range(3)], -1)
     behind = behind / np.maximum(layer.blur(round_it, 34), 1e-3)[..., None]
-    # The pen's line lies just outside of it.
-    wide = 2 * round(3 * layer.scale) + 1
-    return mix(img, behind, layer.blur(gone, 0.8)), cv2.dilate(gone, np.ones((wide, wide), np.uint8))
+    # A thing's edge is half something else, and the pen's line lies outside that.
+    def wider(px):
+        side = 2 * round(px * layer.scale) + 1
+        return cv2.dilate(gone, np.ones((side, side), np.uint8))
+
+    return mix(img, behind, layer.blur(wider(1.5), 0.8)), wider(3)
+
+
+def bank(layer):
+    """How much of each point lies where a cloud hides a foot."""
+    up, (a, b, c, d) = layer.up(), HIDES
+    foot = (layer.kind == THING) * smooth(a, b, up) * smooth(d, c, up)
+    return np.clip(layer.blur(foot.astype(np.float32), ROUND) * 2.6, 0, 1)
 
 
 def air(layer, img):
@@ -55,8 +71,11 @@ def air(layer, img):
         img = mix(depth(layer), img, layer.alpha)
         clouded, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
         img, sunk = sink(layer, img, clouded)
-        img, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
-        layer.hidden = np.maximum(clouds.cover, smooth(0, 0.6, sunk))
+        sea, _ = clouds.over(AIR, img, 1 - clouds.cover, TONES)
+        pale, _ = clouds.over(BANK, img, 1 - clouds.cover, TONES)
+        img = mix(sea, pale, bank(layer))
+        # A line shows through thin cloud more than what it is drawn round.
+        layer.hidden = np.maximum(smooth(0.05, 0.6, clouds.cover), smooth(0, 0.6, sunk))
         # Rocks stand nearer than that.
         far = FAR[2] * smooth(FAR[0], FAR[1], layer.rows()) * clouds.cover
         img, veil = mix(img, rgb(HAZE), far), far.astype(np.float32)

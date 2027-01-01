@@ -128,14 +128,19 @@ def studs(x, y, colour, up):
     return colour, up
 
 
+# How the light lies on it: as bright as before the remake on every ring of the
+# paving, the corners a little out of it (px from the middle; how bright).
+LIGHT = (120, 360, 560, 700, 960), (1.03, 1.09, 1.03, 0.90, 0.78)
+# A little less red than the stone itself: the danger marks' red stands out more.
+WARMTH = 0.985, 1.005, 0.95
+
+
 def worn(x, y, rho, colour):
     """Years on it: paler where people walk, from the stairs to the seal and
     round it."""
     broad, mid = noise(x, y, 430, 11), noise(x, y, 95, 12)
     colour = colour * (0.955 + 0.09 * smooth(0.25, 0.75, broad * 0.7 + mid * 0.3))[..., None]
-    # The middle lies in the light, the corners a little out of it.
-    far = smooth(120, 900, rho)[..., None]
-    colour = colour * (1 - far) * np.array((1.125, 1.13, 1.05), F) + colour * far * np.array((0.805, 0.84, 0.88), F)
+    colour = colour * np.interp(rho, *LIGHT).astype(F)[..., None] * np.array(WARMTH, F)
     walk = np.maximum(np.exp(-((rho - 262) / 74) ** 2), smooth(120, 40, np.abs(y - 455) / SQUASH + (mid - 0.5) * 60) * smooth(640, 540, x))
     colour = mix(colour, rgb(P.SAND), 0.16 * walk * smooth(0.3, 0.7, mid))
     return colour
