@@ -15,13 +15,16 @@ import {
   untilStop,
   walkToTheSpot,
 } from "../../tests/visual/training-play";
+import { recordSound } from "./clip-sound";
 
 const OUT = process.env.LOOK_OUT ?? "test-results/training-look/clips";
 const LAST = TRAINING_STEPS.length - 1;
 /** A new player reads the line before they press (ms). */
 const READS = 1400;
 
-/** Records the page as it is shown; the returned function writes the clip. */
+let saveSound: Awaited<ReturnType<typeof recordSound>>;
+/** Records the page as it is shown; the returned function writes the clip,
+ *  with the sound. */
 async function record(page: Page, name: string) {
   const dir = `${OUT}/${name}`;
   mkdirSync(dir, { recursive: true });
@@ -50,11 +53,18 @@ async function record(page: Page, name: string) {
       return `file '${file}'\nduration ${lasts.toFixed(4)}`;
     });
     writeFileSync(`${dir}/frames.txt`, list.join("\n") + "\n");
+    const sound = `${dir}/sound.webm`,
+      began = await saveSound(sound),
+      late = began === undefined ? 0 : began - shown[0].t;
     execFileSync("ffmpeg", [
       ...["-y", "-loglevel", "error", "-f", "concat", "-safe", "0"],
-      ...["-i", `${dir}/frames.txt`, "-r", "30"],
-      ...["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
-      ...["-pix_fmt", "yuv420p", "-crf", "21", `${OUT}/${name}.mp4`],
+      ...["-i", `${dir}/frames.txt`],
+      ...(began === undefined
+        ? []
+        : ["-itsoffset", late.toFixed(3), "-i", sound, "-c:a", "aac"]),
+      ...["-r", "30", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"],
+      ...["-pix_fmt", "yuv420p", "-crf", "21", "-movflags", "+faststart"],
+      `${OUT}/${name}.mp4`,
     ]);
   };
 }
@@ -68,6 +78,7 @@ const lang = process.env.LOOK_LANG ?? "vi";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
+  saveSound = await recordSound(page);
 });
 test.use(phone);
 
