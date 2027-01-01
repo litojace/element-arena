@@ -52,18 +52,39 @@ describe("an animal's picture at rest", () => {
     expect(draws(() => "")).toBe(60);
     expect(draws((i) => `pose ${Math.floor(i / 10)}`)).toBe(60);
   });
-  it("lands on whole pixels, and goes with the camera", () => {
+  it("lands on whole pixels, wherever the camera goes", () => {
     const picture = new RestPicture(),
-      at = { x: 50.3, y: 60.7 },
-      show = (e: number, now: number) => {
-        const v = view({ a: 2, d: 2, e, f: 0 });
-        picture.show(v.g, at, now, "sit", 12, () => {});
-        return v.laid[0];
-      };
+      at = { x: 50.3, y: 60.7 };
+    let painted = 0;
+    const show = (e: number, now: number) => {
+      const v = view({ a: 2, d: 2, e, f: 0 });
+      painted = 0;
+      picture.show(v.g, at, now, "sit", 12, () => painted++);
+      for (const px of v.laid[0] ?? [])
+        expect(Math.abs(px - Math.round(px))).toBeLessThan(0.07);
+      return v.laid[0];
+    };
     show(0, 0);
-    const first = show(0, 1),
-      panned = show(7.5, 1.01);
-    for (const px of first) expect(px).toBeCloseTo(Math.round(px), 6);
-    expect(panned[0] - first[0]).toBeCloseTo(7.5, 6);
+    const first = show(0, 1);
+    expect(show(7, 1.01)[0] - first[0]).toBeCloseTo(7, 6);
+    expect(painted).toBe(0);
+    // Half a pixel on, the same picture would be smoothed again.
+    show(7.5, 1.02);
+    expect(painted).toBe(1);
+  });
+  it("starts on a new pose from where it was a frame ago", () => {
+    const picture = new RestPicture(),
+      { g } = view({ a: 2, d: 2, e: 0, f: 0 }),
+      drawn: [string, number][] = [];
+    for (let i = 0; i <= 100; i++) {
+      const pose = i < 100 ? "sit" : "";
+      picture.show(g, { x: 50, y: 60 }, i / 60, pose, 12, () =>
+        drawn.push([pose, i]),
+      );
+    }
+    expect(drawn.slice(-2)).toEqual([
+      ["sit", 99],
+      ["", 100],
+    ]);
   });
 });

@@ -184,11 +184,13 @@ export function makePlazaAnimals(o: {
   }
 
   function drawDog(g: Ctx, t: number) {
-    const m = mind.corgi.mood;
-    still.corgi.show(g, m, t, poseOf(m), restHz(), (to) => dogOn(to, t));
+    const m = { ...mind.corgi.mood },
+      wet = dogPlan?.place.wet;
+    still.corgi.show(g, m, t, poseOf(m), restHz(), (to) =>
+      dogOn(to, t, m, wet),
+    );
   }
-  function dogOn(g: Ctx, t: number) {
-    const m = mind.corgi.mood;
+  function dogOn(g: Ctx, t: number, m: Mood, wet?: boolean) {
     art.dog(g, m.st, t, m.x, m.y, DOG, m.face, {
       collar: "#4fb3ff",
       pant: m.glad && m.st !== "roll",
@@ -197,12 +199,12 @@ export function makePlazaAnimals(o: {
       tip: m.tip,
       calm,
       few,
-      wet: dogPlan?.place.wet,
+      wet,
     });
   }
   /** The cat on the ground, or in the air on its way up or down. */
   function drawCat(g: Ctx, t: number) {
-    const m = mind.cat.mood,
+    const m = { ...mind.cat.mood },
       up = catPlan?.seated ?? 0,
       at = { x: m.x, y: m.y - (m.y - (bench.y + SEAT.y)) * up };
     showCat(g, at, t, up ? "" : poseOf(m), (to) =>

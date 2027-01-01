@@ -7,6 +7,11 @@ const ROOM = { side: 64, up: 92, down: 24 };
 /** It has held a pose this long before it is kept as a picture (s): until
  *  then it is still moving into it. */
 const SETTLED_S = 0.5;
+/** Further than this off the screen's pixels (px) the picture would be
+ *  smoothed a second time and its edges go soft: it is painted again. So
+ *  while the camera moves it is painted every frame, as sharp as drawn live. */
+const OFF_PIXEL = 0.06;
+const offPixel = (v: number) => Math.abs(v - Math.round(v)) > OFF_PIXEL;
 
 /**
  * An animal at rest, kept as one picture and painted again a few times a
@@ -23,10 +28,13 @@ export class RestPicture {
   private painted = { at: -1, sx: 0, sy: 0 };
   /** The animal's spot in the picture (its pixels). */
   private foot: Spot = { x: 0, y: 0 };
+  /** The frame before, when the picture stood in for it: how it was drawn. */
+  private unseen: ((g: Ctx) => void) | null = null;
 
   /**
    * `pose` names everything the animal eases between; "" while it moves.
-   * `draw` draws it at (x, y) on what it is given. Returns where the picture
+   * `draw` draws it at (x, y), at this moment, on what it is given: it may be
+   * called a frame later, so it keeps its own copy of the mood. Returns where the picture
    * lies on `g`, in its pixels; null when it was drawn straight.
    */
   show(
@@ -38,6 +46,10 @@ export class RestPicture {
     draw: (g: Ctx) => void,
   ): Spot | null {
     if (pose !== this.pose) {
+      // The animal eases by the time since it was last drawn. Brought up to
+      // the frame before, it starts on its new pose from there, with no jump.
+      this.unseen?.(this.g);
+      this.unseen = null;
       this.pose = pose;
       this.since = now;
       this.painted.at = -1;
@@ -56,7 +68,9 @@ export class RestPicture {
       p.sx !== m.a ||
       p.sy !== m.d ||
       now - p.at >= 1 / perSecond ||
-      now < p.at
+      now < p.at ||
+      offPixel(px - this.foot.x) ||
+      offPixel(py - this.foot.y)
     ) {
       this.size(m.a, m.d);
       // Between two pixels where the screen has it, so that it lands whole.
@@ -78,7 +92,8 @@ export class RestPicture {
       );
       draw(own);
       Object.assign(p, { at: now, sx: m.a, sy: m.d });
-    }
+      this.unseen = null;
+    } else this.unseen = draw;
     const at = { x: px - this.foot.x, y: py - this.foot.y };
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);

@@ -58,3 +58,8 @@ this work, and 27.6 against 28.1 on Low, where the corgi used to be left out.
 Without the pictures (seven pairs) it
 lost about 5% on High and 6% on Low; single runs differ by more than that. The baked parts of all the
 Plaza's animals take 1.63 MB, against 1.28.
+
+While the camera moves the picture is painted every frame: held over, it
+would fall between two pixels and its edges go soft 24 times a second. And
+when an animal leaves a resting pose it is first brought up to the frame
+before, or it would start with a jump.
