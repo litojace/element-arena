@@ -58,17 +58,23 @@ def widened(layer, shape, px):
     return cv2.dilate(shape.astype(np.float32), np.ones((side, side), np.uint8))
 
 
-def sink(layer, img, clouded):
+def standing(sea, layer):
+    """What stands above the level a zone keeps clear of clouds (`sea.clear`)."""
+    return (layer.kind == THING) * smooth(*sea.clear, layer.up())
+
+
+def sink(layer, img, clouded, keep=0):
     """Rocks and piers thin out downward into what lies round them (`clouded`:
     the picture with its clouds), so that none ends in the air; and how much of
-    each point is gone."""
+    each point is gone. `keep`: what stays whole though a sunk rock is behind it."""
     thing = (layer.kind == THING).astype(np.float32)
     gone = thing * smooth(SUNK[0], SUNK[1], layer.up())
     round_it = 1 - np.clip(layer.blur(thing, 3) * 4, 0, 1)
     behind = np.stack([layer.blur(clouded[..., i] * round_it, 34) for i in range(3)], -1)
     behind = behind / np.maximum(layer.blur(round_it, 34), 1e-3)[..., None]
     # A thing's edge is half something else, and the pen's line lies outside that.
-    return mix(img, behind, layer.blur(widened(layer, gone, 1.5), 0.8)), widened(layer, gone, 3)
+    here = 1 - keep
+    return mix(img, behind, layer.blur(widened(layer, gone, 1.5), 0.8) * here), widened(layer, gone, 3) * here
 
 
 def evened(layer, clouds):
@@ -109,11 +115,12 @@ def paint(sea, layer, img):
     veil = np.zeros(layer.shape, np.float32)
     clouds = fog_brush.read(layer, layer.stem, None) if os.path.exists(fog_brush.path(layer.stem)) else None
     if clouds:
+        keep = standing(sea, layer) if sea.clear else 0
         if sea.clear:
-            clouds.cover = clouds.cover * (1 - (layer.kind == THING) * smooth(*sea.clear, layer.up()))
+            clouds.cover = clouds.cover * (1 - keep)
         img = mix(depth(sea, layer), img, layer.alpha)
         clouded, _ = clouds.over(sea.air, img, 1 - clouds.cover, TONES)
-        img, sunk = sink(layer, img, clouded)
+        img, sunk = sink(layer, img, clouded, keep)
         open_sea, _ = clouds.over(sea.air, img, 1 - clouds.cover, TONES)
         even, form = evened(layer, clouds)
         pale, _ = even.over(sea.bank, img, 1 - clouds.cover, TONES)

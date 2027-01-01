@@ -28,6 +28,8 @@ import coverOf1 from "./painted/spire-zone-1-cover.json";
 import nearOf1 from "./painted/spire-zone-1-near.json";
 import coverOf2 from "./painted/spire-zone-2-cover.json";
 import nearOf2 from "./painted/spire-zone-2-near.json";
+import coverOf3 from "./painted/spire-zone-3-cover.json";
+import nearOf3 from "./painted/spire-zone-3-near.json";
 import coverOf4 from "./painted/spire-zone-4-cover.json";
 import nearOf4 from "./painted/spire-zone-4-near.json";
 
@@ -108,6 +110,41 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
         [58, 84, 150],
       ],
       stars: [],
+    },
+  },
+  3: {
+    name: spireModelId(3),
+    cover: coverOf3,
+    near: nearOf3,
+    plain: {
+      ground: "#454b54",
+      wall: "#2b2c44",
+      cover: "#6a6880",
+      coverEdge: "#1a1826",
+    },
+    glow: { x: 52, y: 415 },
+    // Night from the first floor on, and deeper: a few faint stars between the
+    // clouds already there.
+    sky: {
+      lights: [
+        [196, 184, 214],
+        [84, 84, 128],
+      ],
+      stars: [
+        { x: 298, y: -101 },
+        { x: 588, y: -97 },
+        { x: 1282, y: -95 },
+        { x: -62, y: 140 },
+        { x: -205, y: 425 },
+        { x: 1672, y: 560 },
+        { x: 90, y: -245 },
+        { x: -160, y: -53 },
+        { x: 861, y: -95 },
+        { x: 1168, y: -258 },
+        { x: 1700, y: 430 },
+        { x: 639, y: -279 },
+      ],
+      starsAtFirst: 4,
     },
   },
   4: {
@@ -227,6 +264,7 @@ export const spireSheet = ({ zone, sheet }: SpireSheetJob): PieceSheet => ({
   key: `${spireModelId(zone)}-${sheet}`,
   k: DENSITY[sheet],
   pieces: piecesOf(MODELED_ZONES[zone]!, sheet),
+  tuck: sheet === "near",
 });
 
 /** The platform and the world round it, in world px (the results' stage too). */
