@@ -44,16 +44,19 @@ def on_lawn(col, up):
     return (across(col, y), y, z), y / FAR
 
 
-def look(scale):
+def look(scale, window=(0, WIDE, 0, TALL)):
+    """Through a window of the picture: its columns and rows."""
+    x0, x1, top, foot = window
     s = bpy.context.scene
     cam = bpy.data.cameras.new("eye")
     cam.sensor_fit, cam.sensor_width = "HORIZONTAL", 36.0
-    cam.lens = 36.0 * FAR / WIDE
-    cam.shift_y = -(TALL / 2 - HY) / WIDE
+    cam.lens = 36.0 * FAR / (x1 - x0)
+    cam.shift_x = ((x0 + x1) / 2 - WIDE / 2) / (x1 - x0)
+    cam.shift_y = -((top + foot) / 2 - HY) / (x1 - x0)
     cam.clip_start, cam.clip_end = 0.02, 400
     o = bpy.data.objects.new("eye", cam)
     o.location, o.rotation_euler = (0, 0, EYE), (math.pi / 2, 0, 0)
     s.collection.objects.link(o)
     s.camera = o
-    s.render.resolution_x, s.render.resolution_y = round(WIDE * scale), round(TALL * scale)
+    s.render.resolution_x, s.render.resolution_y = round((x1 - x0) * scale), round((foot - top) * scale)
     s.render.resolution_percentage = 100

@@ -11,26 +11,19 @@ import heaps
 import model
 
 WIDE, TALL = 1280, 150   # the strip, in the game's units (fight/pieces.ts)
-AS_DRAWN = 1.1, 6, 0.35   # how the game lays it: larger, so far down, so far along at rest
 UNIT = 100.0             # of those to one of Blender's
 # Each: its middle across, the row of its foot, how wide, how many puffs, how
 # flat. None crosses the strip's ends.
 CLOUDS = ((190, 88, 262, 9, 0.42), (470, 60, 120, 6, 0.40), (742, 96, 296, 10, 0.28), (1058, 74, 205, 8, 0.46))
 BILLOW = 0.17    # its large bulges, in widths of the cloud
 VAPOR = fog.Vapor(thick=30.0)
-# Where the light comes from: the scene's own sun and moon, upper right.
-LIGHTS = {
-    "day": ((-0.55, 0.42, -0.72), 4.2, "#fff0d6", "#ccd5f0", 1.0),
-    "night": ((-0.50, 0.55, -0.66), 2.6, "#cfdcff", "#6f7fc0", 0.55),
-}
 
 
 def build(hour):
     for i, (x, row, wide, many, flat) in enumerate(CLOUDS):
         cloud(i, x / UNIT, (TALL / 2 - row) / UNIT, wide / UNIT, many, flat)
-    way, strong, sun, sky, much = LIGHTS[hour]
-    model.sun(way, strong, sun, 0.12)
-    model.sky(sky, much)
+    model.sun(*hour.cloud_sun, 0.12)
+    model.sky(*hour.cloud_sky)
 
 
 def cloud(i, x, z, wide, many, flat):

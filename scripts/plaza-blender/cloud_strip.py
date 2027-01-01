@@ -4,6 +4,7 @@
 """
 import argparse
 import os
+from dataclasses import replace
 
 import plazakit  # noqa: F401
 import cv2
@@ -14,7 +15,8 @@ import numpy as np
 from fog_brush import Fog
 from PIL import Image
 
-from fishing import air, clouds
+from fishing import clouds
+from fishing.hours import HOURS
 
 F = np.float32
 
@@ -32,19 +34,20 @@ class Strip:
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
-    a.add_argument("hour", choices=tuple(clouds.LIGHTS))
+    a.add_argument("hour", choices=tuple(HOURS))
     a.add_argument("--scale", type=float, default=2.0)
     a.add_argument("--samples", type=int, default=48)
     o = a.parse_args()
     kit.start()
-    clouds.build(o.hour)
+    hour = HOURS[o.hour]
+    clouds.build(hour)
     clouds.look(o.scale)
     model.engine(o.samples)
     fog.alone()
     stem = os.path.join(o.work, "clouds-" + o.hour)
     light = model.shot(stem + "-tmp", "RGBA")
     blank = np.zeros((*light.shape[:2], 3), F)
-    img, cover = Fog(Strip(light.shape[:2], o.scale), light, None).over(air.CLOUDS[o.hour], blank, np.zeros(light.shape[:2], F))
+    img, cover = Fog(Strip(light.shape[:2], o.scale), light, None, tones=hour.cloud_tones).over(replace(hour.air, sea=hour.clouds), blank, np.zeros(light.shape[:2], F))
     Image.fromarray((np.clip(np.dstack([img, cover]), 0, 1) * 255 + 0.5).astype(np.uint8)).save(stem + ".png")
 
 

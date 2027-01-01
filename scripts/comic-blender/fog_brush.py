@@ -25,10 +25,11 @@ def _far(layer, camera):
 class Fog:
     """A layer's fog. `camera`: the one that saw it lie level; None for fog
     that stands facing us, all of it as far. `shine`: a low light lies on its
-    tops round a place across: (unit, how wide, color, how strong)."""
+    tops round a place across: (unit, how wide, color, how strong). `tones`:
+    another share of it in the shade, the body and the light (TONES)."""
 
-    def __init__(self, layer, light, camera, shine=None):
-        self.layer, self.camera, self.shine = layer, camera, shine
+    def __init__(self, layer, light, camera, shine=None, tones=TONES):
+        self.layer, self.camera, self.shine, self.tones = layer, camera, shine, tones
         light = light.astype(F)
         alpha = np.clip(light[..., 3], 0, 1)
         self.cover = cv2.GaussianBlur(cv2.medianBlur(alpha, 5), (0, 0), 1.3 * layer.scale)
@@ -46,7 +47,7 @@ class Fog:
     def over(self, air, img, solid):
         """The picture with the fog over it, and how much of each point is
         hid."""
-        tones = np.percentile(self.lum[self.cover > 0.9], TONES)
+        tones = np.percentile(self.lum[self.cover > 0.9], self.tones)
         body = np.stack([np.interp(self.lum, tones, [rgb(c)[i] for c in air.sea]) for i in range(3)], -1).astype(F)
         if self.shine:
             body = self._shone(body, tones)
