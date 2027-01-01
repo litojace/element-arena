@@ -98,18 +98,6 @@ export const COILWORKS_CUES = {
       ring(0, 1160, 0.12, 0.6),
     ),
   },
-  // The current that holds them.
-  buzz: {
-    recording: "story-buzz",
-    recipe: recipe(
-      -8,
-      rush(1.1, 4600, 4200, 0.24, {
-        attack: 0.03,
-        flutter: { rate: 25, depth: 0.6 },
-      }),
-      hold("sawtooth", 120, 120, 1.1, 0.08),
-    ),
-  },
   // The whole town goes dark.
   powerDown: {
     recording: "story-power-down",
@@ -217,11 +205,6 @@ export const COILWORKS_CUES = {
       rush(0.4, 650, 950, 0.3, { at: 0.62 }),
       rush(0.4, 560, 820, 0.2, { at: 1.18 }),
     ),
-  },
-  // Rain on the town.
-  rain: {
-    recording: "story-rain",
-    recipe: recipe(-14, rush(1.6, 3200, 3000, 0.24, { attack: 0.5 })),
   },
   // The rain stopping.
   rainEnds: {

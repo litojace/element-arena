@@ -5,7 +5,7 @@
  * shine is off, with the rainbow the window throws across it.
  */
 import { ATRIUM_BOXES } from "../scenery/sun-atrium-places";
-import type { Backdrop, Floor, GroundLight, ScenePiece } from "./backdrop";
+import type { Backdrop, Floor, ScenePiece } from "./backdrop";
 
 const HALL: ScenePiece = { picture: "sun-atrium" };
 const GLARE: ScenePiece = { picture: "sun-atrium-glare" };
@@ -28,18 +28,10 @@ const FLOOR: Floor = {
   ],
 };
 
-/** The window's light, down the hall from its end. */
-const SHADOWS: GroundLight = {
-  from: { x: 1800, up: 43 },
-  reach: 0.8,
-  dark: 0.5,
-};
-
 export const SUN_ATRIUM_BACKDROPS = {
   "sun-atrium": {
     layers: { mid: [HALL] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
     light: "dim",
   },
@@ -47,7 +39,6 @@ export const SUN_ATRIUM_BACKDROPS = {
   "sun-atrium-white": {
     layers: { mid: [HALL, GLARE], near: [{ picture: "sun-atrium-white" }] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   /** From the bronze doors, everything lost in white. */
@@ -57,13 +48,11 @@ export const SUN_ATRIUM_BACKDROPS = {
       near: [{ picture: "sun-atrium-door", box: ATRIUM_BOXES.door }],
     },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   "sun-atrium-glare": {
     layers: { mid: [HALL, GLARE] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   /** The shine goes, and out of the white comes the first color: gray. */
@@ -77,14 +66,12 @@ export const SUN_ATRIUM_BACKDROPS = {
       ],
     },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   /** The gray stripe in its white arch, once it is there. */
   "sun-atrium-gray": {
     layers: { mid: [HALL, WHITE_WINDOW, ARCH] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   /** The other colors bloom back round the gray stripe, and stay. */
@@ -98,20 +85,17 @@ export const SUN_ATRIUM_BACKDROPS = {
       ],
     },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   /** The rainbow whole, its gray stripe in it. */
   "sun-atrium-rainbow": {
     layers: { mid: [HALL, ARCH, { picture: "sun-atrium-colors" }] },
     ground: "painted",
-    shadows: SHADOWS,
     floor: FLOOR,
   },
   "sun-atrium-soft": {
     layers: { mid: [{ picture: "sun-atrium-soft" }] },
     ground: "painted",
-    shadows: SHADOWS,
     light: "dim",
   },
 } satisfies Record<string, Backdrop>;

@@ -30,8 +30,6 @@ crumble = fade(load(f"{BREAKING}/bfh1_rock_breaking_03.ogg", 0.0, 0.9), 0.0, 0.4
 save("story-burst", mix((thump, 0, 1), (crack, 0.01, 1.7), (crumble, 0.06, 1)))
 # Dirt pattering down.
 save("story-patter", fade(load(f"{BREAKING}/bfh1_rock_falling_01.ogg"), 0.0, 0.25))
-# A panel comes in: a page turned.
-save("story-turn", fade(load("x-RPGsounds_Kenney/OGG/bookFlip3.ogg"), 0.0, 0.05))
 # A small plop.
 save("story-pop", fade(load("x-100-CC0-SFX_0/plop_01.ogg", 0.0, 0.16), 0.0, 0.06))
 # A speech bubble comes in: a tok on wood, dry and short, without its thump

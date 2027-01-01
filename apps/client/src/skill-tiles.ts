@@ -13,7 +13,8 @@ import {
   SPIRE_BLESSING_IDS,
   type SpireBlessingId,
 } from "../../../packages/shared/src/spire";
-import { pictureReady } from "./art/picture-ready";
+import { betweenMatches } from "./app/between-matches";
+import { createPicturesAtHand } from "./art/pictures-at-hand";
 
 const painted = import.meta.glob<string>("./skill-things/painted/*.webp", {
   eager: true,
@@ -56,28 +57,12 @@ export const blessingTile = (id: SpireBlessingId) =>
 export const bossAttackTile = (id: RaidAttack) =>
   picture(`attack-${id}`, `data-attack-art="${id}"`)!;
 
-/** Each picture asked for, and whether it has come (or can't be had). The
- * image is kept: the browser forgets one nobody holds, and a card shown in a
- * fight would fetch it again. */
-const asked = new Map<string, { image: HTMLImageElement; done: boolean }>();
-function ask(url: string) {
-  const known = asked.get(url);
-  if (known) return known.done;
-  const image = new Image();
-  const tile = { image, done: false };
-  asked.set(url, tile);
-  image.src = url;
-  // One that can't be had must not hold a match back.
-  void pictureReady(image)
-    .catch(() => undefined)
-    .then(() => (tile.done = true));
-  return false;
-}
+const atHand = createPicturesAtHand();
 const ready = (ids: readonly string[]) =>
   ids
     .map(urlOf)
     .filter((url) => !!url)
-    .map((url) => ask(url!))
+    .map((url) => atHand.ready(url!))
     .every(Boolean);
 /** Whether these moves' tiles are here and decoded; asks for those that are
  * not, so that a fight has none to load. */
@@ -91,5 +76,17 @@ export const dealtTilesReady = (spire: boolean) =>
       ? SPIRE_BLESSING_IDS.map((id) => `blessing-${id}`)
       : Object.keys(RAID_RITES).map((id) => `rite-${id}`),
   );
-/** Fetches every tile once the first screen stands: none flashes in later. */
-export const fetchSkillTiles = () => Object.values(painted).forEach(ask);
+/** Every tile's address, those a player can reach first in front: the
+ * champions' moves (the pick room, a fighter's page), then the rest. */
+const inOrder = () => {
+  const moves = Object.values(CHARACTERS).flatMap(({ basic, skills }) =>
+    [basic, ...skills].map(({ id }) => urlOf(id)),
+  );
+  return [...new Set([...moves, ...Object.values(painted)])].filter(
+    (url) => !!url,
+  );
+};
+/** Downloads every tile once the first screen stands, none of them during a
+ * match: none flashes in later. */
+export const fetchSkillTiles = () =>
+  atHand.stock("skill tiles", inOrder(), betweenMatches);
