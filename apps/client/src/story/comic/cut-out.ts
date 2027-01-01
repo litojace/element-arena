@@ -1,6 +1,6 @@
 /** A pose cut out of the canvas it was painted on (still-painter.ts). */
 import type { PaintedPose, PoseBox } from "./comic-actors";
-import { figureBox, stanceOf, type PixelBox } from "./figure-box";
+import { figureBox, stanceOf, type Stance, type PixelBox } from "./figure-box";
 import type { Room } from "./figure-room";
 
 /** Pixels of empty room kept round a trimmed figure. */
@@ -115,6 +115,10 @@ export function cutOut(
   const picture = withRoom(movedBy(ink, about), whole);
   const stance = stanceOf(pixels.data, pixels.width, body);
   const across = (x: number) => (about.left + x) / zoom - room.left;
+  const ends = ({ left, right }: Stance["low"]) => ({
+    left: across(left),
+    right: across(right),
+  });
   const roundAnchor = (b: PixelBox): PoseBox => ({
     left: b.left / zoom - room.left,
     right: b.right / zoom - room.left,
@@ -130,7 +134,8 @@ export function cutOut(
       right: across(stance.right),
       middle: across(stance.middle),
       breadth: stance.breadth / zoom,
-      low: { left: across(stance.low.left), right: across(stance.low.right) },
+      low: ends(stance.low),
+      lies: ends(stance.lies),
     },
   };
 }

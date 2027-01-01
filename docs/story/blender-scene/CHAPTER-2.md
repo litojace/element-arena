@@ -33,9 +33,9 @@ Things the panels lay over a backdrop (`shallows-wave`, `-slide`, `-spray`,
 - **Eye line** 44 % up from the panel's bottom (row 504 of 900). A point's
   distance follows from its row: `away = 2900 × 0.65 / (row − 504)`.
 - **The sun by day** (`scripts/comic-blender/shallows_light.py`): from the
-  upper left, shade to the right, as the cast's (`DAY_SUN`). In the picture a
-  shade also goes a little away from us, so that the sides we see stay lit;
-  the cast's goes a little toward us.
+  upper left, shade to the right, and a little away from us, so that the sides
+  we see stay lit. (The cast has one soft shadow at its feet, to no side:
+  docs/story-comics.md, "Shadows".)
 - **The land** is the 2.0 trail map's (`scripts/trail-blender/shallows/`): its
   sand and sea colors, its idol, palms, lighthouse and sails.
 

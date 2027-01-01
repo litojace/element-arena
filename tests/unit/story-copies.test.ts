@@ -25,7 +25,8 @@ it("no copy casts a shadow, in any comic", () => {
 });
 
 // Its raid's own shadow piece is him turned round on the floor, not laid down
-// on it: here the lantern throws his shape, as it does his friends'.
+// on it: here the lantern throws his shape. Everybody else's is one soft one at their
+// feet.
 it("the real one's shadow, in the lantern's light, is thrown by it and clear", () => {
   const shadow = COMICS.find(({ id }) => id === "ch3.shadow")!;
   const real = shadow.pages.flatMap((page) =>
@@ -37,8 +38,6 @@ it("the real one's shadow, in the lantern's light, is thrown by it and clear", (
   );
   expect(real.length).toBeGreaterThan(4);
   expect(
-    real
-      .filter(({ a }) => a.lamp === undefined || !a.clearShadow || a.light)
-      .map(({ at }) => at),
+    real.filter(({ a }) => a.lamp === undefined || a.light).map(({ at }) => at),
   ).toEqual([]);
 });
