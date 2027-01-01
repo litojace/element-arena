@@ -12,7 +12,7 @@ import { FRAME } from "../scenery/vale-frame";
 /** A height in the frame, in percent of the panel. */
 const tall = (h: number) => (h / FRAME.h) * 100;
 
-const { sunbara: SUNBARA, water: WATER } = sunbaraAfloat(50, 16.5, 26);
+const { sunbara: SUNBARA, water: WATER } = sunbaraAfloat("above", 50, 16.5, 26);
 
 /** On the bank behind, looking down at it. */
 const LUMOTH: ComicActor = {

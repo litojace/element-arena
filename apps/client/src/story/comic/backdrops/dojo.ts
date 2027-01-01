@@ -1,6 +1,6 @@
 /**
- * The Bamboo Dojo's deck by the Promenade (chapter 5; painted by
- * scenery/paint/dojo.ts): far, the glass roofs and the Atrium's glow;
+ * The Bamboo Dojo's deck by the Promenade (chapter 5; modeled in
+ * scripts/comic-blender, its glow painted by scenery/paint/dojo.ts): far, the glass roofs and the Atrium's glow;
  * middle, the deck; near, the Mirror Garden's stone lantern.
  */
 import { DOJO_BOXES } from "../scenery/dojo-places";

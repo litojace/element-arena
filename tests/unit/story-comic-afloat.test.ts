@@ -42,3 +42,61 @@ describe("afloat in the lily pond", () => {
     expect(under).toBeLessThan(0.4);
   });
 });
+
+/** The water over somebody's feet is the water they stand in: each look at
+ *  the pond has its own (the old one showed as a blue strip on the bank's
+ *  gray-green). */
+const WATERS: Record<string, string> = {
+  "mirror-garden-pond": "mirror-garden-float-lap",
+  "mirror-garden-bank": "mirror-garden-bank-float-lap",
+};
+const laps = COMICS.flatMap((comic) =>
+  comic.pages.flatMap((page) =>
+    page.panels.flatMap((panel) =>
+      (panel.props ?? [])
+        .filter(({ picture }) => picture.endsWith("float-lap"))
+        .map(({ picture }) => ({
+          at: `${comic.id}/${page.id}`,
+          backdrop: panel.backdrop,
+          picture,
+        })),
+    ),
+  ),
+);
+
+describe("the water over their feet", () => {
+  it("lies in both looks at the pond", () => {
+    expect(new Set(laps.map(({ backdrop }) => backdrop))).toEqual(
+      new Set(Object.keys(WATERS)),
+    );
+  });
+  it("comes with whoever wades, never ahead of them", () => {
+    const wading = COMICS.flatMap((comic) =>
+      comic.pages.flatMap((page) =>
+        page.panels.flatMap((panel) =>
+          panel.backdrop === "mirror-garden-bank"
+            ? panel.actors
+                .filter(({ begins }) => begins)
+                .map((actor) => ({ panel, actor }))
+            : [],
+        ),
+      ),
+    );
+    expect(wading.length).toBeGreaterThan(0);
+    for (const { panel, actor } of wading) {
+      const water = panel.props?.find(
+        ({ picture, spot }) =>
+          picture.endsWith("float-lap") && spot.x === actor.spot.x,
+      );
+      const { at, ms } = actor.legs![0];
+      expect(water?.slide).toMatchObject({
+        from: { x: actor.begins!.x },
+        at,
+        ms,
+      });
+    }
+  });
+  it.each(laps)("$at: is that pond's own", ({ backdrop, picture }) => {
+    expect(picture).toBe(WATERS[backdrop]);
+  });
+});

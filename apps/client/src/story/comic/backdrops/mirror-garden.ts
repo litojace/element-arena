@@ -1,6 +1,7 @@
 /**
- * The Mirror Garden, behind the Promenade's glass roof (chapter 5; painted
- * by scenery/paint/mirror-garden.ts): far, the sky and the roof; middle,
+ * The Mirror Garden, behind the Promenade's glass roof (chapter 5;
+ * modeled in scripts/comic-blender, what lies over it painted by
+ * scenery/paint/mirror-garden.ts): far, the sky and the roof; middle,
  * hedges and gilt mirrors. Its stone lantern stands near in the Dojo
  * (dojo.ts), clear of this garden's cast. The light of the last
  * mirror and the rainbow it throws come in as the panel plays.
