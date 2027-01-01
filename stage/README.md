@@ -3,7 +3,6 @@
 Made by `scripts/app-store/stage/make.sh` on `claude/app-store-shots-2-0`
 (docs/app-store-screenshots.md, "The stage"). Nothing here is uploaded.
 
-- `iphone-medium/`, `ipad-13/`: full-size pictures, added as each is rendered
-  and looked at.
-- `drafts-iphone.jpg`: quick drafts of six of them; the Plaza's backdrop is
-  still a small, soft one.
+- `iphone-medium/`: the ten pictures at full size (2622 x 1206).
+- `sheet-iphone.jpg`: all ten on one sheet, with a row at the store's small size.
+- The iPad set is made once the owner has said yes to the iPhone one.
