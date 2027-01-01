@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { NOTE_IDS } from "../../packages/shared/src/keeper-notes";
 import { openPlaza, settle, skipTour, snap } from "./helpers";
+import { PARTY_OF_THREE as PARTY, sayParty as party } from "./plaza-party-fake";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // Your party at the Plaza (docs/plaza-party.md): the Lobby's bar in the
@@ -26,38 +27,6 @@ const label = (s: Size) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
 /** In front of the basin, where the keys are offered. */
 const BY_FOUNTAIN = { x: 1350, y: 1030 };
-/** The test account's id (harness/accounts). */
-const ME = "11111111-1111-4111-8111-111111111111";
-const member = (
-  n: number,
-  name: string,
-  character: string,
-  avatar: string,
-  here = true,
-) => ({
-  id: n ? `22222222-2222-4222-8222-22222222222${n}` : ME,
-  name,
-  character,
-  skin: null,
-  look: {},
-  avatar: `ea-avatar-${avatar}`,
-  ...(here ? { plaza: true } : {}),
-});
-/** Your party of three: Miko beside you, Bo still in the Lobby. */
-const PARTY = {
-  code: "ABC234",
-  leader: ME,
-  members: [
-    member(0, "tester", "voltkit", "053"),
-    member(1, "Miko", "auralynx", "056"),
-    member(2, "Bo", "tidefin", "055", false),
-  ],
-  room: null,
-  invites: [],
-};
-const party = (page: Page, state: unknown) =>
-  page.evaluate((s) => (window as any).__sock.fire("party", s), state);
-
 async function opened(page: Page, size: Size) {
   await page.setViewportSize({ width: size.width, height: size.height });
   await skipTour(page);

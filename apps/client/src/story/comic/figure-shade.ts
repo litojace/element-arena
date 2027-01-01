@@ -33,7 +33,8 @@ const SOFT_EDGE = 1.3,
   SOFT_EDGE_UP = 1.18;
 /** The least it is from its middle to its rim, in figure heights. */
 const NARROWEST = 0.12;
-/** Its rim is this far past a tail's end, in figure heights. */
+/** Its rim is this far past a tail's end, in figure heights. (The Lobby's and
+ *  the results' shadow reaches about as far: animation/tail-shade.ts.) */
 const PAST_TAIL = 0.12;
 /** How much of it lies nearer than the feet's line: they stand on it. */
 const BELOW_FEET = 0.42;

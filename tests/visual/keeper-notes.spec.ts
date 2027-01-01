@@ -12,6 +12,7 @@ import {
 } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 import { openPlaza, settle, skipTour, snap } from "./helpers";
+import { PARTY_OF_THREE, sayParty } from "./plaza-party-fake";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // The Keepers' notes (docs/keeper-notes.md): the keys by the Plaza's
@@ -396,6 +397,9 @@ for (const size of [
         clipped: false,
       });
       // The whole scale's, by three friends with the longest names.
+      // In a party, whose chip stands beside Today: the words leave it room.
+      await sayParty(page, PARTY_OF_THREE);
+      await expect(page.locator("#plaza-party-bar")).toBeVisible();
       const names = ["W".repeat(20), "Nguyễn Hoàng Phương", "M".repeat(20)];
       await toast.evaluate(
         (el, text) => (el.textContent = text),

@@ -470,7 +470,7 @@ space cho tướng"), so a glance says which pet comes into the match.
   four taps).
 - **Its shadow** is the same as its champion's (owner, 5 Dec, the
   fighter's shadow in the Lobby): a flat ellipse, 5 wide to 1 tall, under
-  its feet, painted with the Lobby's `--lobby-shadow`
+  its feet, painted with the Lobby's `--lobby-shadow-ink`
   (`themes/poster/lobby.css`), so whatever kind of shadow the fighters
   wear, the pets wear too. Sized to the pet. A Shellkin's is its shell's
   on the floor (owner, 5 Dec: "đúng với vật lý học hơn", option B moved
