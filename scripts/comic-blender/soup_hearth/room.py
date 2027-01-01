@@ -113,8 +113,10 @@ def shelf(s, x, z, wide):
 def shelves():
     s = Shape("shelves", 9)
     beam = MANTEL + 0.125
-    for u, k in ((-1.06, 0), (-0.80, 4), (0.62, 2), (0.90, 1), (1.12, 3)):
+    for u, k in ((-1.06, 0), (-0.80, 4)):
         jar(s, (MIDDLE + u, FRONT - 0.02, beam), 0.20 + 0.03 * (k % 3), 0.085, k)
+    for u, k in ((0.68, 2), (1.04, 3)):  # low: the film's line is read above them
+        bowls(s, (MIDDLE + u, FRONT - 0.02, beam), 1, k)
     for x, z in ((across(760), 1.02), (across(480), 1.38), (across(2950), 1.18), (across(3300), 0.92)):
         shelf(s, x, z, 0.95)
         for j, u in enumerate((-0.34, -0.10, 0.14, 0.35)):

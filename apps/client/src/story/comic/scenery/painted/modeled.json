@@ -576,7 +576,7 @@
     ]
   },
   "soup_hearth": {
-    "inputs": "7508c22ce07b742d30ec429df3af5b7f097c7ad65a387915797336bb36c2d4b7",
+    "inputs": "a9e7e4c96ae19d354a1941dcd55eecffd7871f24c10189a902a1960e1a71d2ee",
     "scripts": [
       "scripts/comic-blender/soup_hearth/__init__.py",
       "scripts/comic-blender/soup_hearth/air.py",
