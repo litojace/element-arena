@@ -58,7 +58,16 @@ describe("High Tide's water", () => {
       expect(water(a)).toBeGreaterThanOrEqual(0);
       expect(water(a)).toBeLessThan(0.2);
       for (let t = 0; t < 0.7; t += 1 / 30) a.tick(1 / 30);
-      expect(water(a)).toBeGreaterThanOrEqual(0.8);
+      const early = water(a);
+      // Its own full strength, which is the art's to choose: the most it
+      // reaches before it drains.
+      let full = early;
+      while (a.raid.floodUntil! - a.time > 0.1) {
+        a.tick(1 / 30);
+        full = Math.max(full, water(a));
+      }
+      expect(full).toBeGreaterThan(0);
+      expect(early).toBeGreaterThanOrEqual(0.8 * full);
       expect(lasts).toBeCloseTo(
         trait === "spring-tide"
           ? TIDEWYRM.highTide.springSeconds
