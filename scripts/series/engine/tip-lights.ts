@@ -1,8 +1,15 @@
 /** What burns at the tails' tips in a frame, and how bright each is in the
  *  finished picture: for check-lights.mts. */
 import type { CharacterId } from "@arena/shared";
+import { lightBead, type LitBead, type Shining } from "./bead-light";
 import { FRAME } from "./camera";
-import { type Flame, lightFlame, type LitFlame } from "./flame-light";
+import {
+  type Flame,
+  lightFlame,
+  type LitFlame,
+  pieceAbout,
+  WHOLE,
+} from "./flame-light";
 import type { Studio } from "./studio";
 
 /** Where one was drawn, in the picture's own pixels, and how large. */
@@ -13,35 +20,59 @@ export interface MarkedTip {
   half: number;
   /** Nothing for a bead: it lights nothing. */
   flame?: LitFlame;
+  /** For a bead that shines by itself. */
+  bead?: LitBead;
 }
 /** A flame's or a bead's middle over its foot, and half as wide as it is, in
  *  art units. */
 const MIDDLE_UP = 5,
   HALF = 7;
 
+/** Where one at (x, y) is as `c` is set now, `unit` an art unit there. */
+function inPicture(
+  { c }: Studio,
+  { x, y }: { x: number; y: number },
+  unit: number,
+) {
+  const m = c.getTransform(),
+    up = y - MIDDLE_UP * unit;
+  return {
+    ...{ x: m.a * x + m.c * up + m.e, y: m.b * x + m.d * up + m.f },
+    half: HALF * unit * Math.hypot(m.a, m.b),
+  };
+}
+/** The piece of the picture with all of it and its glow. */
+export function pieceOfTip(
+  studio: Studio,
+  at: { x: number; y: number },
+  unit: number,
+) {
+  const { x, y, half } = inPicture(studio, at, unit);
+  return pieceAbout(x, y, WHOLE * half);
+}
 /** That one was just drawn at (x, y) as `c` is set now, `unit` an art unit there;
- *  a flame shines by itself (flame-light.ts). */
+ *  a flame shines by itself (flame-light.ts), and a bead that is told to. */
 export function markTip(
   studio: Studio,
   who: CharacterId,
-  { x, y }: { x: number; y: number },
+  at: { x: number; y: number },
   unit: number,
-  flame?: Flame,
+  { flame, bead }: { flame?: Flame; bead?: readonly Shining[] } = {},
 ) {
-  const m = studio.c.getTransform(),
-    up = y - MIDDLE_UP * unit;
-  const tip = {
-    ...{ who, x: m.a * x + m.c * up + m.e, y: m.b * x + m.d * up + m.f },
-    half: HALF * unit * Math.hypot(m.a, m.b),
-  };
+  const tip = inPicture(studio, at, unit);
   studio.tips.push({
-    ...tip,
+    ...{ who, ...tip },
     flame: flame && lightFlame(studio.c, tip, flame),
+    bead: bead && lightBead(studio.c, pieceOfTip(studio, at, unit), bead),
   });
 }
 /** The flames that shine in this frame so far. */
 export const flamesOf = (studio: Studio): LitFlame[] =>
   studio.tips.flatMap(({ flame }) => (flame ? [flame] : []));
+
+/** The beads in it that shine. */
+export const beadsOf = (studio: Studio): LitBead[] =>
+  studio.tips.flatMap(({ bead }) => (bead ? [bead] : []));
 
 export interface SeenTip {
   who: CharacterId;

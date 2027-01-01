@@ -4,7 +4,15 @@
 import { expect, it, vi } from "vitest";
 import type { Studio } from "../../scripts/series/engine/studio";
 import { stillSeen } from "../../scripts/series/engine/still-seen";
-import { flamesOf, markTip } from "../../scripts/series/engine/tip-lights";
+import { shining } from "../../scripts/series/engine/bead-light";
+import { movedTail } from "../../scripts/series/engine/tail-moves";
+import {
+  beadsOf,
+  flamesOf,
+  markTip,
+  pieceOfTip,
+} from "../../scripts/series/engine/tip-lights";
+import { THE_EYE_TAILS } from "../../scripts/series/episodes/ep1/tails";
 
 vi.mock("../../scripts/series/engine/figures", () => ({}));
 /** Canvases that hold a size and no picture. */
@@ -35,7 +43,7 @@ const lightsOf = (its: Studio) => flamesOf(its).flatMap((it) => it.lights);
 
 it("a flame that shines lights what is about it, faintly and warm", () => {
   const its = studio();
-  markTip(its, "pyranda", { x: 10, y: 20 }, 1, flame(1, 0));
+  markTip(its, "pyranda", { x: 10, y: 20 }, 1, { flame: flame(1, 0) });
   const [light, ...more] = lightsOf(its),
     [{ x, y, half }] = its.tips;
   expect(more).toEqual([]);
@@ -52,9 +60,31 @@ it("a bead lights nothing", () => {
   expect(its.tips).toHaveLength(1);
   expect(flamesOf(its)).toEqual([]);
 });
+it("a bead that shines by itself lights nothing either", () => {
+  const its = studio(),
+    at = { x: 0, y: 0 },
+    glow = shining(its.c, pieceOfTip(its, at, 1), () => {});
+  markTip(its, "voltkit", at, 1, { bead: [glow] });
+  expect(flamesOf(its)).toEqual([]);
+  expect(beadsOf(its).map(({ lights }) => lights)).toEqual([[]]);
+});
+it("what is before a bead is asked before a shade goes over the picture", () => {
+  const its = studio();
+  markTip(its, "voltkit", { x: 0, y: 0 }, 1, { bead: [] });
+  const [bead] = beadsOf(its);
+  expect(() => bead.lift()).toThrow(/what is before it/);
+  bead.settle();
+  expect(() => bead.lift()).not.toThrow();
+});
+it("Voltkit's bead stays lit under the last scene's cloud, to its end", () => {
+  for (const t of [1, 2.3, 4.3, 5.5, 9, 18]) {
+    const { lit = 1, shines } = movedTail(THE_EYE_TAILS.voltkit, t);
+    expect({ t, lit, shines }).toEqual({ t, lit: 1, shines: true });
+  }
+});
 it("one that has drawn in lights the pale end of its tail too", () => {
   const its = studio();
-  markTip(its, "pyranda", { x: 10, y: 20 }, 0.42, flame(0, 0.58));
+  markTip(its, "pyranda", { x: 10, y: 20 }, 0.42, { flame: flame(0, 0.58) });
   const [under, ...more] = lightsOf(its);
   expect(more).toEqual([]);
   expect(under.y).toBeGreaterThan(its.tips[0].y);

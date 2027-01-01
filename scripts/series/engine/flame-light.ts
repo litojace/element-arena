@@ -57,11 +57,11 @@ const WARM = [1, 0.62, 0.28] as const;
 const ABOUT = { reach: 5, down: 0, power: 0.3 } as const,
   LIGHTS_UNDER = { reach: 6, down: 2.4, power: 0.3 } as const;
 /** All of a flame is so far from its middle, in the same. */
-const WHOLE = 3.2;
+export const WHOLE = 3.2;
 /** Where its light falls is watched at a quarter of the picture's size. */
 const SOFT = 1 / 4;
 
-const pieceAbout = (x: number, y: number, far: number): Piece => ({
+export const pieceAbout = (x: number, y: number, far: number): Piece => ({
   ...{ x: Math.floor(x - far), y: Math.floor(y - far) },
   ...{ w: Math.ceil(2 * far), h: Math.ceil(2 * far) },
 });

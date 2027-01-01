@@ -184,10 +184,9 @@ function drawAlong(
   c.rotate(-turned);
   const end = { heading, reach: reachOf(spine) },
     draw = drawItsFire(c, studio, p, end, size);
-  markTip(
-    ...([studio, p.id, { x: 0, y: 0 }, size] as const),
-    ...([{ shines: 1, small: 1 - size, draw }] as const),
-  );
+  markTip(...([studio, p.id, { x: 0, y: 0 }, size] as const), {
+    flame: { shines: 1, small: 1 - size, draw },
+  });
   c.restore();
 }
 /** The weight of the line round that fire, at its full size. */

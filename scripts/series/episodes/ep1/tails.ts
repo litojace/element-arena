@@ -10,7 +10,6 @@ import { NINE } from "./nine";
 import { ROAD, TURNS } from "./on-the-road";
 import { SLOTH } from "./sloth-time";
 import { SLOW } from "./slow-day";
-import { EYE } from "./the-eye";
 import { STEP } from "./second-step";
 
 type Moves = readonly TailMove[];
@@ -213,9 +212,8 @@ export const NINE_TAILS = {
 
 export const THE_EYE_TAILS = {
   voltkit: [
-    { at: 0, pose: volt("rests") },
-    // (Its light sinks once the ink is heard.)
-    { at: EYE.heard + 0.35, pose: { ...volt("rests"), lit: 0.42 }, over: 0.9 },
+    // (Its bead shines to the end, whatever the cloud darkens: the owner, 31 Dec.)
+    { at: 0, pose: { ...volt("rests"), shines: true } },
   ],
 } as const satisfies Record<string, Moves>;
 

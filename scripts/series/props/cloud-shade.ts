@@ -3,7 +3,7 @@
 import type { Rgb } from "../engine/light";
 import { FRAME } from "../engine/camera";
 import type { Studio } from "../engine/studio";
-import { flamesOf } from "../engine/tip-lights";
+import { beadsOf, flamesOf } from "../engine/tip-lights";
 
 /** A third darker, and colder. */
 const SHADE: Rgb = [0.56, 0.66, 0.84];
@@ -25,5 +25,5 @@ export function drawCloudShade(studio: Studio, k: number) {
   );
   shade.addColorStop(0, css(SHADE));
   shade.addColorStop(1, "#ffffff");
-  lighting.shade(c, shade, flamesOf(studio));
+  lighting.shade(c, shade, [...flamesOf(studio), ...beadsOf(studio)]);
 }

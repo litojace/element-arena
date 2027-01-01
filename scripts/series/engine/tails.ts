@@ -9,6 +9,7 @@ import { placeOf, type Point } from "./arms";
 import { createBender } from "./bent-picture";
 import { GROUND } from "./legs";
 import type { FlameArt } from "./flame-art";
+import { shining } from "./bead-light";
 import { type DrawFlame, drawAgain } from "./flame-light";
 import { drawFlame, type Burning } from "./living-flame";
 import { put, type Picture } from "./paint";
@@ -17,7 +18,7 @@ import type { Placed } from "./stage";
 import { BODY_ART_IN_RIG, type Studio } from "./studio";
 import { paintTails } from "./tail-art";
 import { AS_DRAWN, sitsBy, type TailEnd } from "./tail-end";
-import { markTip } from "./tip-lights";
+import { markTip, pieceOfTip } from "./tip-lights";
 import {
   bendsOf,
   GROUND_BEHIND_SEAT,
@@ -267,7 +268,7 @@ export async function createTails(
       is = chain[chain.length - 1],
       fire = tip === "fire" ? (pose.fire ?? 1) : 1;
     if (!fire) return;
-    let again: DrawFlame | undefined;
+    let again: DrawFlame;
     c.save();
     c.translate(is.x, is.y);
     toSeat(studio, art, endOf(art, chain), fire);
@@ -277,12 +278,12 @@ export async function createTails(
     const lit = tip === "bead" ? (pose.lit ?? 1) : 1;
     if (which === "glow") {
       c.globalAlpha *= lit;
-      put(c, glow);
+      again = drawAgain(c, (on) => put(on, glow));
     } else if (flame)
       again = drawAgain(c, (on) => drawFlame(on, flame, { t: now, air }));
     else {
       if (lit < 1) c.filter = dulled(lit);
-      put(c, end);
+      again = drawAgain(c, (on) => put(on, end));
     }
     c.restore();
     return again;
@@ -304,7 +305,12 @@ export async function createTails(
       drawContact(studio.c, chain, ground);
       // (A light round a bead is behind it, one round a flame before the
       //  tail: over it, both would only pale it a little.)
-      drawTip(studio, art, chain, pose, "glow");
+      const glow = drawTip(studio, art, chain, pose, "glow"),
+        tip = chain[chain.length - 1],
+        ownLight = art.tip === "bead" && pose.shines,
+        shinesAs = (draw?: DrawFlame) =>
+          draw ? [shining(studio.c, pieceOfTip(studio, tip, 1), draw)] : [],
+        halo = ownLight ? shinesAs(glow) : [];
       // (What stays as drawn turns too tight for a strip: it is laid down as
       //  it is, and the strip goes on from there.)
       const from = Math.round(art.still * (chain.length - 1));
@@ -325,10 +331,13 @@ export async function createTails(
         const { fire = 1, lit = 1 } = pose,
           size = art.flame ? fire : 1;
         if (size)
-          markTip(
-            ...([studio, on.id, chain[chain.length - 1], size] as const),
-            draw && { shines: lit, small: Math.max(0, 1 - fire), draw },
-          );
+          markTip(...([studio, on.id, tip, size] as const), {
+            flame:
+              art.flame && draw
+                ? { shines: lit, small: Math.max(0, 1 - fire), draw }
+                : undefined,
+            bead: ownLight ? [...halo, ...shinesAs(draw)] : undefined,
+          });
       }
     });
     drawn.push({
@@ -385,7 +394,7 @@ export async function createTails(
       else put(c, picture);
       c.restore();
       const fire = again && shines > 0 && { shines, small: 0, draw: again };
-      markTip(studio, id, at, unit, fire || undefined);
+      markTip(studio, id, at, unit, { flame: fire || undefined });
     },
     ownBends: (id: CharacterId, facing: Facing) =>
       bendsOf(artOf(id, facing).rest),

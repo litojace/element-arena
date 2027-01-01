@@ -33,6 +33,9 @@ export interface TailPose {
   /** How much of its light it has, 1 if not told: a bead's never goes out, and
    *  a flame's is what it shines by itself in a shaded place. */
   lit?: number;
+  /** Its bead keeps its light in a shade that comes over the whole picture
+   *  (engine/bead-light.ts). */
+  shines?: boolean;
   /** The way its tip goes, a second, whose fire is blown back by that: with
    *  the tail, in lengths of it (x out from the body, y down), and with the
    *  body, in the place's own units. */
