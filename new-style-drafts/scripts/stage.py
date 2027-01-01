@@ -51,7 +51,7 @@ def figure(name,x,y,h,z=0,glow=.5,turn=0,tilt=0,flip=False,puff=.9,lean=0):
         s=node(n,"ShaderNodeAddShader"); put(n,d.outputs[0],s.inputs[0]); put(n,e.outputs[0],s.inputs[1])
         g=node(n,"ShaderNodeBsdfTransparent"); m=node(n,"ShaderNodeMixShader"); put(n,t.outputs[1],m.inputs[0]); put(n,g.outputs[0],m.inputs[1]); put(n,s.outputs[0],m.inputs[2]); return m.outputs[0]
     a,c=(1,0) if flip else (0,1)
-    o=plane(name,[(-w/2,0,0),(w/2,0,0),(w/2,0,h),(-w/2,0,h)],mat(name,b),((a,0),(c,0),(c,1),(a,1)))
+    o=plane("figure:"+name,[(-w/2,0,0),(w/2,0,0),(w/2,0,h),(-w/2,0,h)],mat(name,b),((a,0),(c,0),(c,1),(a,1)))
     o.location=(x,y,z); o.rotation_euler=(math.radians(tilt),math.radians(lean),math.radians(turn)); return o
 def sun(way,strength,color=(1,1,1),soft=3):
     l=D.lights.new("sun","SUN"); l.energy=strength; l.color=color; l.angle=math.radians(soft); o=D.objects.new("sun",l); bpy.context.collection.objects.link(o); o.rotation_euler=Vector(way).to_track_quat("-Z","Y").to_euler(); return o
@@ -191,3 +191,17 @@ def contact(x,y,r,z=-.385,dark=.75):
 def standing(name,x,y,h,**k):
     """A figure on the ground (z -.4), its patch of shade under it."""
     contact(x,y-.02,h*.33); return figure(name,x,y,h,z=-.44,**k)
+
+def face_us(cam):
+    """Every figure parallel to the picture, so the camera neither squashes nor leans it. Prints the proof."""
+    from bpy_extras.object_utils import world_to_camera_view as see
+    from mathutils import Matrix
+    bpy.context.view_layer.update(); sc=bpy.context.scene; sc.render.resolution_x=2622; sc.render.resolution_y=1206
+    turn=cam.matrix_world.to_3x3()@Matrix.Rotation(-math.pi/2,3,"X")
+    for o in bpy.context.scene.objects:
+        if not o.name.startswith("figure:"): continue
+        def shape():
+            bpy.context.view_layer.update(); p=[see(sc,cam,o.matrix_world@v.co) for v in o.data.vertices]; p=[(q.x*2622,q.y*1206) for q in p]
+            wide=math.dist(p[0],p[1]); tall=math.dist(p[0],p[3]); lean=math.degrees(math.atan2(p[3][0]-p[0][0],p[3][1]-p[0][1])); return tall/wide, lean, wide/math.dist(p[2],p[3])
+        own=(o.data.vertices[3].co.z)/(o.data.vertices[1].co.x*2); was=shape(); o.rotation_euler=turn.to_euler(); now=shape()
+        print(f"CHECK {o.name}: height/width {was[0]/own:.3f} -> {now[0]/own:.3f} of its own, left edge leans {was[1]:.1f} -> {now[1]:.1f} deg, bottom/top width {was[2]:.3f} -> {now[2]:.3f}")

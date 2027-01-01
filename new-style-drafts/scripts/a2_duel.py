@@ -1,6 +1,6 @@
 import sys,os; sys.path.insert(0,os.path.dirname(__file__)); from stage import *
 pct=int(sys.argv[1]); R="/home/user/element-arena/"; P=R+"apps/client/src/story/comic/scenery/painted/"; start(); random.seed(7)
-raised(R+"app-store-screenshots/raw/iphone-medium/3-duel.png",42,.82,y=-2.3,z=-.2)
+raised(R+"app-store-screenshots/raw/iphone-medium/3-duel.png",68,.76,y=-1.9,z=-.2)
 sky((.30,.24,.42),.6); fade_floor("ground",(.10,.07,.16),(.42,.25,.40),7,13)
 ice=solid("ice",(.55,.85,1),.12,trans=.55,ior=1.3,emit=(.12,.4,1),strength=.18,coat=.5); lava=solid("lava",(1,.3,.05),.5,emit=(1,.24,.03),strength=1.5); stone=rocky("stone",(.07,.025,.025),(.42,.17,.12))
 for k in range(30):
@@ -17,5 +17,6 @@ words("1V1 ME, BESTIE",0,2.6,3.4,1.75,align="CENTER",depth=.05,glow=.5)
 sun((.25,.5,-.9),1.5,(1,.95,.9),4); area((-7,2,5),(-1,0,1),3,900,(1,.34,.08)); area((7,2,5),(1,0,1),3,800,(.25,.6,1)); area((0,-8,6),(0,0,1),6,380)
 halo(-4.5,2.6,1.6,4,(1,.3,.06),.5); [point((x,y,.3),150,(1,.32,.05),.3) for x,y in((-6.6,2.6),(-5,3.6),(-7.2,.3),(-3,3.9))]; halo(4.5,2.6,1.6,4,(.2,.55,1),.5)
 cam=camera((0,-14.6,5.9),(0,-.9,1.62),33,(0,-2,1),4)
+face_us(cam)
 backdrop(["gardens-yard-far"],(.32,0,1,.5),.47,cam)
 render(sys.argv[2],pct=pct,samples=int(sys.argv[3]))
