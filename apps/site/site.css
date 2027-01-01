@@ -192,6 +192,11 @@ h4 {
 p {
   margin: 0;
 }
+/* No paragraph ends on one lonely word, where the browser can help it. */
+p,
+li {
+  text-wrap: pretty;
+}
 ul {
   list-style: none;
   margin: 0;
@@ -1717,6 +1722,7 @@ a.btn-play:focus-visible::before {
 }
 .cup-rows {
   grid-area: rows;
+  container-type: inline-size;
   display: grid;
   gap: 8px;
   margin: 0;
@@ -1816,8 +1822,13 @@ a.btn-play:focus-visible::before {
   .cup-frame {
     --w: 76px;
   }
+}
+/* A narrow table (a phone, or the words beside it): the title takes the
+   bar's room, and wraps, instead of running under it. */
+@container (max-width: 340px) {
   .cup-rows span {
     white-space: normal;
+    text-wrap: balance;
     padding-block: 4px;
   }
   .cup-rows li {
@@ -1825,6 +1836,19 @@ a.btn-play:focus-visible::before {
   }
   .cup-rows i {
     display: none;
+  }
+}
+/* Beside its words on a small phone held sideways: "Champion" alone is
+   wider than what is left, so the row gives it more. */
+@container (max-width: 180px) {
+  .cup-rows li {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+    padding-right: 6px;
+  }
+  .cup-rows span {
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
   }
 }
 
@@ -2286,6 +2310,7 @@ a.btn-play:focus-visible::before {
 .plaza-pick {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: 6px;
