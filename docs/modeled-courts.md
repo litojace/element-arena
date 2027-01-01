@@ -204,6 +204,12 @@ burners), `treats.py` and `icing.py` (the cover), `backsplash.py`, `pantry.py`,
 `beside.py` (the oak boards) and `room_light.py`. Its cupboards and drawers are
 as wide as puts a gap between two of them at the court's edges, where the sharp
 picture meets the softer surround: a handle across that edge shows a step.
+Frostbite Lake's (`frostbite_lake/`) are `ground.py` (the snow's mounds, the
+side banks, the footprints, the snow heaped round cover), `lake.py`, `snow.py`
+(snow lying on a thing, icicles, heaps), `blocks.py` (ice and slate), `pines.py`,
+`cover.py`, `wall.py`, `bank.py` (cabin, lamps, sled, snowman), `beyond.py`,
+`peaks.py`, `finds.py` and `quality.py`. Its snow has no hard crest on the floor:
+one reads as the edge of a skill.
 
 **Banks beside the court worth seeing up close** need crisp sides. The surround
 has half a px to a game px, so a bank or a hedge at the court's left and right
