@@ -62,14 +62,26 @@ def course(p, edge, colour, tone, warm, fine, light, dark):
     return mix(colour, rgb(p.lip), lip * 0.26), gap
 
 
-def rings(p, x, y, rho, turn, fine):
-    """The paving round the seal: each ring cut into stones of much the same length."""
+def round_seal(x, y):
+    """How far from the seal's middle each point lies (px), and which way (of a turn)."""
+    dx, dy = x - MIDDLE[0], (y - MIDDLE[1]) / SQUASH
+    return np.hypot(dx, dy), np.mod(np.arctan2(dy, dx) / (2 * np.pi), 1)
+
+
+def stone_at(rho, turn):
+    """Which stone of the paving each point lies on, its ring and its place in
+    it; how far into each of them (1: a whole one), and how many its ring has."""
     u = (rho - SEAT) / RINGS
     k = np.floor(u)
     many = np.maximum(8, np.round((SEAT + (k + 0.5) * RINGS) * 2 * np.pi / 150))
     v = turn * many + roll(k, 0, 1)
     j = np.floor(v)
-    j = np.where(j >= many, j - many, j)
+    return k, np.where(j >= many, j - many, j), u, v, many
+
+
+def rings(p, x, y, rho, turn, fine):
+    """The paving round the seal: each ring cut into stones of much the same length."""
+    k, j, u, v, many = stone_at(rho, turn)
     here = np.maximum(rho, 1) * 2 * np.pi / many
     along = (v - np.floor(v)) * here
     edge = np.minimum(np.minimum((u - k) * RINGS, (k + 1 - u) * RINGS), np.minimum(along, here - along))
@@ -157,8 +169,7 @@ def worn(floor, x, y, rho, colour):
 def platform(floor, x, y):
     """Its color, and how high each point lies."""
     p = floor.p
-    rho = np.hypot(x - MIDDLE[0], (y - MIDDLE[1]) / SQUASH)
-    turn = np.mod(np.arctan2((y - MIDDLE[1]) / SQUASH, x - MIDDLE[0]) / (2 * np.pi), 1)
+    rho, turn = round_seal(x, y)
     fine = (noise(x, y, 9, 1, 3) - 0.5) * 2.6 + (noise(x, y, 34, 2, 2) - 0.5) * 1.6
     colour, gap = rings(p, x, y, rho, turn, fine)
     inside = to_border(x, y)

@@ -71,8 +71,8 @@ def sea_wall(p, name, x, y, w, h, seed):
     aquamarine grew where it lies."""
     s, front, high = Built(name), y + h - 1, 38
     back = y + high + 1
-    courses(s, p, x + 2, x + w - 2, back, front - 2, 0, high - 8, 2, 34, seed)
-    s.use(water(p)).block(x + 1.4, x + w - 1.4, back, front - 1.4, 13.2, 16.2, 0.004)
+    courses(s, p, x + 1, x + w - 1, back, front, 0, high - 8, 2, 34, seed)
+    s.use(water(p)).block(x + 0.6, x + w - 0.6, back, front + 0.5, 13.2, 16.2, 0.004)
     # Coping stones down both sides and across the ends.
     long, many = front - back, 5
     for a, b in ((x + 0.5, x + 25), (x + w - 25, x + w - 0.5)):
@@ -86,7 +86,7 @@ def sea_wall(p, name, x, y, w, h, seed):
     return s.done()
 
 
-REEF = Cut(profile=((0, 0.02), (0.35, 0.0), (0.8, 0.03), (1, 0.07)), lumps=0.05, beds=0.008, cracks=0.03, apart=0.34, chips=0.016, dust=0.03, round=0.07, fine=0.009, lip=0.5)
+REEF = Cut(profile=((0, 0.0), (0.35, 0.0), (0.8, 0.02), (1, 0.05)), lumps=0.05, beds=0.008, cracks=0.03, apart=0.34, chips=0.016, dust=0.03, round=0.07, fine=0.009, lip=0.5)
 
 
 def coral(s, x, y, up, tall, seed, spread=0.5):
@@ -111,14 +111,14 @@ def reef(p, name, x, y, w, h, seed):
     stone = rock_of(p)
     beds, front, turned = Beds(stone), y + h - 1, seed % 2
     a, b = (0.0, 0.70) if turned else (0.30, 1.0)
-    low = block(name, rounded(x + 0.8, front - 27, x + w - 0.8, front - 0.5, 0.62, uneven=0.05, seed=seed), 14, stone, beds, REEF, seed=seed)
-    tall = block(name + "-b", rounded(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 9, 0.7, uneven=0.10, seed=seed + 1), 30, stone, beds, REEF, seed=seed + 1)
+    low = block(name, rounded(x + 1.6, front - 27, x + w - 2.4, front - 1.4, 0.40, uneven=0.02, seed=seed), 18, stone, beds, REEF, seed=seed)
+    tall = block(name + "-b", rounded(x + a * w + 1.5, front - 34, x + b * w - 1.5, front - 9, 0.5, uneven=0.06, seed=seed + 1), 37, stone, beds, REEF, seed=seed + 1)
     s = Built(name + "-c")
-    cluster(s, p, x + w * (a + b) / 2, front - 23, 25, w * 0.60, h - 26 - 32, seed, 5)
+    cluster(s, p, x + w * (a + b) / 2, front - 23, 32, w * 0.60, h - 26 - 36, seed, 5)
     side, way = x + w * (0.80 if turned else 0.20), 1 if turned else -1
-    coral(s, side, front - 12, 13, 27, seed)
-    coral(s, side - way * 20, front - 7, 12, 15, seed + 3)
-    crystal(s, p, side - way * 34, front - 8, 11, 4, 15, -0.10 * way, lit=True)
+    coral(s, side, front - 12, 17, 27, seed)
+    coral(s, side - way * 20, front - 7, 16, 15, seed + 3)
+    crystal(s, p, side - way * 34, front - 8, 15, 4, 15, -0.10 * way, lit=True)
     return joined([low, tall, s.done()])
 
 

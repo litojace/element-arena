@@ -27,6 +27,7 @@ STACKS = (
 ARCH = ((1712, -66), (1900, -40)), 132, (0.52, 0.38)
 # Where the reef comes up near the surface: x, y, half as wide and as deep (px).
 REEF = ((-210, 210, 190, 90), (1800, 150, 210, 80), (-90, 690, 150, 80), (1760, 760, 200, 90), (-640, 640, 220, 100), (2240, 800, 220, 100), (500, -300, 230, 50), (1180, -420, 260, 50))
+PITCH = 161              # from pier to pier of the tower's foot (spire/tower.py)
 # The water's color at each depth, from what hardly covers a rock to the open sea.
 DEPTHS = ((0.0, "#a4e3d2"), (0.16, "#6fccc4"), (0.42, "#43adb6"), (0.75, "#2f8ca4"), (1.0, "#2a7595"))
 
@@ -58,10 +59,11 @@ def sea():
     units = at(0, 0, SEA)[2]
     a, b = xs / 100, -ys / 65
     foam = water.froth(a, b, list(spots()), 0.05)
-    # The tower stands in it too: only its side toward us shows the line.
-    near = np.where((x > -5) & (x < 1605), (y - 974) / 0.65, 99)
-    torn = smooth(0.34, 0.60, noise(x, y, 110, 64, 3))
-    foam = np.maximum(foam, np.exp(-((near - 2 - 9 * noise(x, y, 60, 63, 3)) / 5) ** 2) * 0.8 * torn)
+    # The tower stands in it on its piers: a little at each one's foot.
+    pier = np.abs(np.mod(x + PITCH / 2, PITCH) - PITCH / 2)
+    near = np.hypot(np.maximum(pier - 15, 0), np.maximum(y - 974, 0) / 0.65)
+    here = (x > -30) & (x < 1630) & (y > 972)
+    foam = np.maximum(foam, here * 0.62 * smooth(9, 2, near + 7 * (noise(x, y, 26, 63, 3) - 0.5)))
     tint = np.concatenate([to_linear(water.depths(deep(x, y), DEPTHS)), np.clip(foam, 0, 1)[..., None]], -1).reshape(-1, 4)
     points = np.stack([*np.meshgrid(a, b), np.full(x.shape, units)], -1).reshape(-1, 3)
     # water.pour takes so low a sheet for dry land.

@@ -22,4 +22,4 @@ P = Palette(
     door="#1f3358", door_lit="#d6fff6",
 )
 BRONZE, BRONZE_DARK = "#5b9c90", "#3c7570"   # the sluice's leaf
-CORAL, CORAL_TIP = "#dba08c", "#f6d9ca"      # pale: nothing red stands on the floor
+CORAL, CORAL_TIP = "#eab09a", "#f6d9ca"      # pale: nothing red stands on the floor
