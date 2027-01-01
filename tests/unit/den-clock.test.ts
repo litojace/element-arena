@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clock, handAngles } from "../../apps/client/src/lobby-dens/kit";
+import { clockHands } from "../../apps/client/src/lobby-dens/modeled/pieces";
 
 // A den's wall clock keeps the player's own time (owner, 4 Dec): the hands
 // turn from 12 o'clock by the device's hours, minutes and seconds.
@@ -25,5 +26,13 @@ describe("den clocks", () => {
       'data-hand="m" data-c="800 200" transform="rotate(0 800 200)"',
     );
     expect(art).toMatch(/class="den-hand den-sec" data-hand="s"/);
+  });
+  it("gives a modeled face the drawn clock's hands and pin, nothing else", () => {
+    const hands = clockHands(655, 206, 40);
+    expect(hands.match(/data-hand="[hms]"/g)).toHaveLength(3);
+    expect(hands.match(/<circle/g)).toHaveLength(1);
+    // Neither the face behind them nor the shine over them.
+    expect(hands).toMatch(/^<g class="den-hand"/);
+    expect(hands).toMatch(/<circle[^>]*\/>$/);
   });
 });
