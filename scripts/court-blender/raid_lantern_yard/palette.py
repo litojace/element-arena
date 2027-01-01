@@ -8,6 +8,7 @@ import kit
 SLATE = "#62806d", "#607d6b", "#66846f", "#60806b"  # hardly apart: no stone may look lit
 SLATE_LIT, JOINT = "#849c89", "#394d42"
 WASH = "#3f4058"  # dried ink
+LAMPLIGHT = "#dcb070"  # the paper's light on stone
 GRAVEL, GRAVEL_LIT, GRAVEL_LOW = "#94938f", "#aaa8a0", "#757478"
 MOSS, MOSS_LIT, EARTH = "#4d6a62", "#6c8b75", "#54506a"
 POND, POND_DEEP, POND_SKY = "#3f4f80", "#2b335e", "#a897c8"

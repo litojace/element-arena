@@ -54,7 +54,7 @@ def build():
         s.use(P.plaster(shaded=True)).face([(foot[0], 928, low), (foot[1], 928, high), (foot[1], -18, high), (foot[0], -18, low)])
         coping(s, x0, x1, -18, 928, w["high"], True)
         for front in plan.PIERS:
-            pier(s, (x0 + x1) / 2, front)
+            pier(s, (x0 + x1) / 2 + (1 if i else -1) * plan.PIER["off"], front)
         s.done()
     c = plan.CURB
     s = Built("curb")

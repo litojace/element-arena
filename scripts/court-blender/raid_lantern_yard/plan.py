@@ -17,7 +17,8 @@ INK_STONE = (330, -12)
 BRUSH_RACK = (1270, -12)
 # The low walls down both sides, and the capped piers in them.
 SIDE = dict(out=14, wide=34, high=22, foot=12)
-PIER = dict(wide=50, high=40)
+# They stand toward the garden, so that their shade stays off the floor.
+PIER = dict(wide=42, high=40, off=18)
 PIERS = (30, 232, 450, 668, 890)
 CURB = dict(back=912, front=940, high=10)
 # The garden: moss islands (middle, half as wide, half as deep), a pond, stones.

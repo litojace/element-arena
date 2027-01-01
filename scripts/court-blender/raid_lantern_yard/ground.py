@@ -21,42 +21,60 @@ def roll(i, j, k):
     return np.modf(np.abs(np.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453))[0]
 
 
+def split(r, left, right, avoid=()):
+    """Where slabs of a hand's choosing end between two spots, none a sliver
+    and none right under a joint in `avoid`."""
+    w = plan.TILE[0]
+    while True:
+        ends = [left]
+        while right - ends[-1] > 1.45 * w:
+            ends.append(ends[-1] + w * r.uniform(0.72, 1.5))
+        last = right - ends[-1]
+        if last < 0.5 * w and len(ends) > 1:
+            continue
+        inner = np.array(ends[1:])
+        if not len(avoid) or not len(inner) or np.abs(inner[:, None] - np.array(avoid)).min() > 24:
+            return ends + [right]
+
+
 def laid():
-    """The slabs as they were laid by hand: two courses to each row of his
-    board, so that every second joint is one of the board's; in each course the
-    slabs' ends, no joint right under the one above."""
-    r = np.random.default_rng(31)
-    w, h = plan.TILE
-    rows = [0.0]
-    for k in range(900 // h):
-        rows += [k * h + h * (0.36 if k % 2 else 0.63), (k + 1.0) * h]
-    ends, last = [], np.array([])
-    for _ in rows[1:]:
-        while True:
-            line = np.cumsum(r.uniform(0.85, 1.75, 12) * w) - w * r.uniform(0.1, 1.0)
-            line = line[(line > 60) & (line < 1540)]
-            if not last.size or np.abs(line[:, None] - last).min() > 26:
-                break
-        ends.append(np.concatenate([[0.0], line, [1600.0]]))
-        last = line
-    return np.array(rows), ends
+    """The slabs (left, right, top, foot) as they were laid by hand: to each
+    row of his board two courses of unlike depth, broken by a slab or two as
+    deep as both."""
+    r = np.random.default_rng(47)
+    _, h = plan.TILE
+    out, above = [], []
+    for k, (share, tall) in enumerate(((0.60, (1080,)), (0.40, (310, 1270)), (0.55, (720,)), (0.42, (120, 980)), (0.58, (520, 1380)))):
+        top, foot = k * h, (k + 1) * h
+        mid, left = top + share * h, 0.0
+        for x in (*tall, None):
+            right = 1600.0 if x is None else float(x)
+            if right > left:
+                up = split(r, left, right, above)
+                down = split(r, left, right, up[1:-1])
+                out += [(a, b, top, mid) for a, b in zip(up, up[1:])]
+                out += [(a, b, mid, foot) for a, b in zip(down, down[1:])]
+            if x is not None:
+                left = right + r.uniform(150, 185)
+                out.append((right, left, top, foot))
+        above = [a for a, _, _, b in out if b == foot and a > 0]
+    return out
 
 
 def slabs(x, y):
-    """For each spot its slab's number, how far in from its edge it lies, with
-    the corners worn round, and how far the course's own joint is."""
-    rows, ends = laid()
-    row = np.clip(np.searchsorted(rows, y, side="right") - 1, 0, len(ends) - 1)
-    left, right, number = np.zeros_like(x), np.zeros_like(x), np.zeros_like(x)
-    for k, line in enumerate(ends):
-        on = row == k
-        n = np.clip(np.searchsorted(line, x[on], side="right") - 1, 0, len(line) - 2)
-        left[on], right[on], number[on] = line[n], line[n + 1], n
-    a = np.minimum(x - left, right - x)
-    b = np.minimum(y - rows[row], rows[row + 1] - y)
-    worn = 9.0
-    corner = worn - np.hypot(np.maximum(worn - a, 0), np.maximum(worn - b, 0))
-    return row, number, np.where((a < worn) & (b < worn), corner, np.minimum(a, b))
+    """For each spot its slab's number, and how far in from the slab's edge it
+    lies. No joint is dead straight, and the corners are worn round."""
+    x = x + 7 * (noise(x, y, 150, 71) - 0.5) * smooth(0, 30, np.minimum(x, 1600 - x))
+    y = y + 9 * (noise(x, y, 190, 72) - 0.5) * smooth(0, 30, np.minimum(y, 900 - y))
+    number, edge, worn = np.zeros_like(x), np.full_like(x, -99), 9.0
+    for n, (left, right, top, foot) in enumerate(laid()):
+        a = np.minimum(x - left, right - x)
+        b = np.minimum(y - top, foot - y)
+        corner = worn - np.hypot(np.maximum(worn - a, 0), np.maximum(worn - b, 0))
+        inside = np.where((a < worn) & (b < worn), corner, np.minimum(a, b))
+        number = np.where(inside > edge, n, number)
+        edge = np.maximum(edge, inside)
+    return number, np.maximum(edge, 0)
 
 
 def washes(x, y):
@@ -72,23 +90,23 @@ def washes(x, y):
 def from_the_house(x, y, colour):
     """The hour: the lit paper warms the first course of slabs and is gone by
     the second, less before the dark gate; the side walls shade their foot."""
-    gate = smooth(150, 70, np.abs(x - plan.GATE["x"]))
-    warm = smooth(118, 0, y) * (1 - 0.8 * gate)
-    colour = colour * (1 + warm[..., None] * np.array([0.50, 0.22, 0.02], F))
+    gate = smooth(210, 60, np.abs(x - plan.GATE["x"]))
+    warm = smooth(128, 6, y + 34 * (noise(x, y, 110, 73) - 0.5)) * (1 - 0.8 * gate)
+    colour = mix(colour, rgb(P.LAMPLIGHT), 0.55 * warm)
     side = smooth(74, 4, np.minimum(x, 1600 - x)) * (1 - 0.6 * warm)
     return colour * (1 - side[..., None] * np.array([0.30, 0.26, 0.17], F))
 
 
 def floor(x, y):
-    row, number, edge = slabs(x, y)
-    edge = edge + 3.4 * (noise(x, y, 46, 1) - 0.5)
-    pick = (roll(number, row, 1) * len(P.SLATE)).astype(int).clip(0, len(P.SLATE) - 1)
+    number, edge = slabs(x, y)
+    edge = edge + 2.4 * (noise(x, y, 46, 1) - 0.5)
+    pick = (roll(number, 5, 1) * len(P.SLATE)).astype(int).clip(0, len(P.SLATE) - 1)
     colour = np.stack([rgb(c) for c in P.SLATE]).astype(F)[pick]
     broad, mid, fine = noise(x, y, 300, 2), noise(x, y, 70, 5), noise(x, y, 14, 6)
     # Split slate: thin layers that step across the stone.
-    way = roll(number, row, 2) * np.pi
+    way = roll(number, 5, 2) * np.pi
     layer = np.sin((x * np.cos(way) + y * np.sin(way)) / 21 + 9 * mid)
-    shade = 1 + 0.07 * (roll(number, row, 7) - 0.5) + 0.12 * (broad - 0.5) + 0.09 * (mid - 0.5) + 0.07 * (fine - 0.5) + 0.018 * layer
+    shade = 1 + 0.07 * (roll(number, 5, 7) - 0.5) + 0.12 * (broad - 0.5) + 0.09 * (mid - 0.5) + 0.07 * (fine - 0.5) + 0.018 * layer
     colour = mix(colour * shade[..., None], rgb(P.WASH), 0.20 * washes(x, y))
     colour = mix(colour, rgb(P.SLATE_LIT), 0.14 * smooth(7, 3.5, edge) * smooth(2.5, 4.5, edge))
     joint = smooth(2.9, 1.2, edge)
