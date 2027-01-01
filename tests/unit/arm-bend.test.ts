@@ -21,9 +21,11 @@ const POSES = Object.entries(GESTURES).flatMap(([name, gesture]) => {
     front?: Record<string, { upper: number; fore: number }>;
     side?: Record<string, { upper: number; fore: number }>;
   };
+  const arms = (view = {}) =>
+    Object.entries(view).flatMap(([key, arm]) => (key === "body" ? [] : [arm]));
   return [
-    ...Object.values(front ?? {}).map((arm) => ({ name, dir: "down", arm })),
-    ...Object.values(side ?? {}).map((arm) => ({ name, dir: "left", arm })),
+    ...arms(front).map((arm) => ({ name, dir: "down", arm })),
+    ...arms(side).map((arm) => ({ name, dir: "left", arm })),
   ] as { name: string; dir: "down" | "left"; arm: typeof LAP }[];
 });
 const LAP = { upper: 0, fore: 0 };

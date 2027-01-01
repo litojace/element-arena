@@ -440,6 +440,11 @@ Choosing them:
   shifts once to each side (`acting/rest.ts`); the still, and Reduce motion,
   show the softer one. So a gesture's numbers are its biggest moment: on a
   phone a paw has to come out past the body to be seen at all.
+- **A wave has the paw up.** From the side the head is far wider than an arm
+  is long, so a raised paw would be behind it: the body leans back with its
+  chin up, the far shoulder goes ahead, and the paw swings out and up again
+  three times before the face, clear of it. A near paw (the far one holds
+  something) goes no higher than the chest: it lies under the head.
 - **A tail on the ground stays on it.** It swings on for half a second after
   the body and rests, and no gesture has it lower than it hangs as the champion
   stands (`animation/tail-act.ts`).

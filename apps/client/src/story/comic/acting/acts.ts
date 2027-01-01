@@ -67,6 +67,11 @@ const sinceThere = (
   setsOff(limb, manner) -
   wayIn(gestureOf(act.does), manner);
 
+/** The same, once its paw has swung all it does. */
+const sinceSwung = (act: Act, manner: Manner, ms: number) =>
+  sinceThere(act, manner, ms) -
+  (act.at === undefined ? 0 : swingsFor(gestureOf(act.does)) * manner.slow);
+
 /** What is left of an act that goes back by its `until`, 0 to 1. */
 function leftOf({ until }: Act, { slow }: Manner, ms: number, still: boolean) {
   if (until === undefined) return 1;
@@ -100,12 +105,16 @@ function shares(
   });
 }
 
-/** How far a pulse is out just now, 0 to 1. */
+/** How far a pulse is out just now, 0 to 1: it beats as its gesture comes, but
+ *  a paw swings once it is up. */
 function pulseAt(act: Act, ms: number, manner: Manner) {
-  const { pulse } = gestureOf(act.does);
+  const gesture = gestureOf(act.does),
+    { pulse } = gesture;
   if (!pulse || act.at === undefined) return 0;
-  const beat =
-    (ms - act.at - setsOff("fore", manner)) / (pulse.every * manner.slow);
+  const since = swingsFor(gesture)
+      ? sinceThere(act, manner, ms)
+      : ms - act.at - setsOff("fore", manner),
+    beat = since / (pulse.every * manner.slow);
   if (beat <= 0 || beat >= pulse.times) return 0;
   // Each a little less than the one before.
   return Math.sin(beat * Math.PI) ** 2 * (1 - (0.5 * beat) / pulse.times);
@@ -182,21 +191,37 @@ function blended(
     fore: came.fore > 0 ? rad(sum(fore, "fore") / came.fore) : leads,
     came,
     palm: strongest?.palm,
+    stretched: arms.reduce(
+      (all, a, i) => all + (a?.stretched ? upper[i] : 0),
+      0,
+    ),
   };
 }
 
-/** Its leading paw this much further out just now, degrees. */
-function waving({ front, side, ...gesture }: Gesture, out: number): Gesture {
-  const swung = (a?: ArmAngles) => a && { ...a, fore: a.fore + out };
+/** `a` on its way to `b`, 0 to 1. */
+const swung = (a: ArmAngles, b: ArmAngles | undefined, k: number) =>
+  b
+    ? {
+        ...a,
+        upper: a.upper + (b.upper - a.upper) * k,
+        fore: a.fore + (b.fore - a.fore) * k,
+      }
+    : a;
+/** Its leading paw this far over to where it swings just now, 0 to 1. */
+function swinging({ front, side, ...gesture }: Gesture, k: number): Gesture {
   return {
     ...gesture,
-    front: front && {
-      ...front,
-      lead: { ...front.lead, fore: front.lead.fore + out },
+    front: front && { ...front, lead: swung(front.lead, front.swings, k) },
+    side: side && {
+      ...side,
+      reach: side.reach && swung(side.reach, side.swings, k),
     },
-    side: side && { ...side, reach: swung(side.reach) },
   };
 }
+/** How long a gesture's paw swings once it is there, ms: it stays at its
+ *  biggest until then. */
+const swingsFor = ({ front, side, pulse }: Gesture) =>
+  pulse && (front?.swings ?? side?.swings) ? pulse.every * pulse.times : 0;
 
 /** Who acts, and how it is seen just now. */
 interface Actor {
@@ -230,19 +255,21 @@ export function actingAt(
     ];
   if (![head, body, upper].some((s) => s.some((k) => k > 0))) return undefined;
   const rests = acts.map((act) =>
-    restAt(sinceThere(act, manner, ms), manner.slow, still),
+    restAt(sinceSwung(act, manner, ms), manner.slow, still),
   );
   const swings = acts.map((act) =>
     still || act.at === undefined
       ? 0
       : swingOn(sinceThere(act, manner, ms, "tail"), manner.slow),
   );
-  const lefts = acts.map(({ paw }) => paw === "left" || !!leadsLeft);
+  const lefts = acts.map(({ paw }) => paw === "left" || !!leadsLeft),
+    profile = facing === "left" || facing === "right";
   const total = {} as Required<BodyAngles>;
   for (const key of BODY_KEYS) {
     const weights = HEAD.has(key) ? head : key === "tail" ? tail : body;
     total[key] = acts.reduce((all, act, i) => {
-      const { body: angles, pulse } = gestureOf(act.does) as Gesture,
+      const { body: plain, side, pulse } = gestureOf(act.does),
+        angles = profile ? { ...plain, ...side?.body } : plain,
         mirrored = lefts[i] && (key === "cock" || key === "aside") ? -1 : 1,
         beats = still ? 0 : pulseAt(act, ms, manner),
         { body: eased, shift } = rests[i],
@@ -261,15 +288,11 @@ export function actingAt(
         ...gestureOf(does),
         ...manner.arms?.[does],
         ...(sits && manner.seated?.[does]),
-      },
-      waves = pose.pulse?.waves ?? 0;
-    return waves && !still
-      ? waving(pose, waves * pulseAt(act, ms, manner))
-      : pose;
+      };
+    return still ? pose : swinging(pose, pulseAt(act, ms, manner));
   });
-  const profile = facing === "left" || facing === "right",
-    one = (pick: (g: Gesture) => ArmAngles | undefined) =>
-      blended(poses.map(pick), armsOf(upper), armsOf(fore));
+  const one = (pick: (g: Gesture) => ArmAngles | undefined) =>
+    blended(poses.map(pick), armsOf(upper), armsOf(fore));
   // The paw that leads is the last act's that is on its way or there.
   const last = upper.reduce((at, k, i) => (k > 0 ? i : at), 0);
   return {
@@ -305,7 +328,7 @@ export function actsCalm(
   const last = acts?.at(-1);
   if (!last || last.until !== undefined) return true;
   const manner = mannerOf(who);
-  return isCalm(sinceThere(last, manner, ms), manner.slow);
+  return isCalm(sinceSwung(last, manner, ms), manner.slow);
 }
 
 /** Every change of an actor's face, in order: its own, and those its gestures

@@ -120,7 +120,15 @@ describe("a paw that holds something", () => {
   it("from the side, the far paw reaches, or the near one for it", () => {
     const reaches: Acting = { ...STILL, reach: ARM };
     expect(armsOf(reaches, "left", () => false).armL).toBe(ARM);
-    expect(armsOf(reaches, "left", (a) => a === "armL").armR).toBe(ARM);
+    expect(armsOf(reaches, "left", (a) => a === "armL").armR).toEqual(ARM);
+  });
+  it("holds the near paw out under the head, never up behind it", () => {
+    const up = { upper: 1.8, fore: 2.5, came: ARM.came },
+      far = (arm: string) => arm === "armL",
+      { armR } = armsOf({ ...acting, reach: up }, "left", far);
+    expect(armR!.upper).toBeLessThan(1.2);
+    expect(armR!.fore).toBeLessThan(1.7);
+    expect(armsOf({ ...acting, reach: up }, "left", () => false).armL).toBe(up);
   });
 });
 

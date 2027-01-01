@@ -15,6 +15,9 @@ export interface ArmAngles {
   fore: number;
   /** Its open palm to the reader. */
   palm?: true;
+  /** From the side: its shoulder goes ahead with it, for a paw as far out as
+   *  it can be. */
+  stretched?: true;
 }
 
 /** What the body does; 0, or none: as it stands. */
@@ -42,8 +45,6 @@ export interface BodyAngles {
 /** What comes back again and again over a pose, and stops: a nod, a laugh. */
 export interface Pulse {
   adds: BodyAngles;
-  /** The forearm of the paw that leads swings out this much more. */
-  waves?: number;
   every: number;
   times: number;
 }
@@ -52,10 +53,19 @@ export interface Gesture {
   /** Its face, unless the actor's own data gives one just then. */
   face?: ToldMood | "happy";
   body: BodyAngles;
-  front?: { lead: ArmAngles; other?: ArmAngles };
+  /** `swings`: with each beat of its pulse the paw that leads goes over to
+   *  there and back. */
+  front?: { lead: ArmAngles; other?: ArmAngles; swings?: ArmAngles };
   /** `reach`: one paw held out, the far one where it is free: it shows past
-   *  the body. */
-  side?: { near?: ArmAngles; far?: ArmAngles; reach?: ArmAngles };
+   *  the body; `swings` as in front. `body`: what the body does otherwise than
+   *  from the front. */
+  side?: {
+    near?: ArmAngles;
+    far?: ArmAngles;
+    reach?: ArmAngles;
+    swings?: ArmAngles;
+    body?: BodyAngles;
+  };
   pulse?: Pulse;
   /** How soon it is there, ms, if not at the usual pace. */
   ms?: number;
@@ -138,13 +148,19 @@ export const GESTURES = {
     side: { reach: arm(56, 88) },
     eases: 0.8,
   },
-  /** Hi: a raised paw goes from side to side. */
+  /** Hi: a raised paw goes from side to side. From the side the head is far
+   *  wider than an arm is long: it leans back with its chin up, and the paw
+   *  waves before the face, clear of it, with nothing behind. */
   wave: {
     face: "happy",
     body: { aside: 3, cock: 9, nod: -3, ears: -0.5, tail: 4 },
-    front: { lead: palm(70, 104) },
-    side: { reach: arm(58, 96) },
-    pulse: { adds: {}, waves: 36, every: 400, times: 2 },
+    front: { lead: palm(70, 104), swings: palm(70, 140) },
+    side: {
+      reach: { ...arm(104, 142), stretched: true },
+      swings: { ...arm(66, 76), stretched: true },
+      body: { ahead: -11, nod: -20 },
+    },
+    pulse: { adds: { ahead: 2, nod: 4 }, every: 400, times: 3 },
     ms: 320,
     eases: 0.8,
   },

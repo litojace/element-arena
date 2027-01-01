@@ -4,7 +4,7 @@
  * the others' (Mossloth's reach the floor), its own poses for them.
  */
 import type { CharacterId } from "@arena/shared";
-import type { Gesture, GestureName } from "./gestures";
+import { GESTURES, type Gesture, type GestureName } from "./gestures";
 
 type OwnArms = Partial<Record<GestureName, Pick<Gesture, "front" | "side">>>;
 
@@ -69,6 +69,15 @@ const MANNERS: Partial<Record<CharacterId, Manner>> = {
         side: { near: { upper: -10, fore: 68 } },
       },
       laugh: { front: { lead: { upper: 50, fore: -35 } } },
+      // Any higher, its claws go behind its chin.
+      wave: {
+        front: GESTURES.wave.front,
+        side: {
+          ...GESTURES.wave.side,
+          reach: { upper: 96, fore: 114, stretched: true },
+          swings: { upper: 54, fore: 62, stretched: true },
+        },
+      },
     },
     // Its claws over its feet, not out from under them.
     seated: {

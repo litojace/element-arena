@@ -58,7 +58,8 @@ const OUTWARD = { front: 0.35, side: 0.6 } as const;
  *  further, its hem is a spike and its top edge open. */
 const SLEEVE_FOLDS = 0.28;
 /** How far ahead its shoulder goes with the near arm held out side on, rig
- *  units, or its paw would end before its own chest. */
+ *  units, or its paw would end before its own chest; and with the far one, if
+ *  it is stretched. */
 const SHOULDER_GOES = 5;
 /** Of its way there, the raised drawing takes over. */
 const RAISED_BY = 0.3;
@@ -197,10 +198,11 @@ class BentArm {
         (y - line.joint[1] + half) / (half * 2),
       ] as const;
     this.came = bend.came.upper;
-    const goes =
-      now.dir !== "down" && arm === "armR"
-        ? out * SHOULDER_GOES * Math.max(0, Math.sin(bend.upper)) * this.came
-        : 0;
+    const along = arm === "armR" ? this.came : (acted.stretched ?? 0),
+      goes =
+        now.dir !== "down"
+          ? out * SHOULDER_GOES * Math.max(0, Math.sin(bend.upper)) * along
+          : 0;
     const lay = (picture: Picture, alpha: number) =>
       picture
         .setOrigin(...origin)
