@@ -15,7 +15,7 @@ The owner, 31 Dec 2026, after hearing chapter 1 with a tune of its own: "t nghĩ
 The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 
 - **Every page turn and stray** (birds, gusts, drips nobody asked for). With the pops they were about two thirds of all sounds.
-- **A speech bubble's pop,** where it would cover something: within 0.4 s of a sound of the page, or while a plot note rings (`comic-cues.ts`). Elsewhere a bubble pops, as in 2.0.
+- **A speech bubble's pop,** where it would cover something: within 0.4 s of a sound of the page, or while a plot note rings; and bubbles in quick turns share one pop a second. Elsewhere a bubble pops, 3.5 dB clearer than in 2.0 (owner, 31 Dec: "Có tiếng bong bóng nhưng rõ hơn xíu"; `bubble-pops.ts`).
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
@@ -33,7 +33,7 @@ Loudest 50 ms in a phone's range at the default sliders; a place's is its median
 | The "mm"               | The owner's, about −49 | Down 24 dB                 |
 | An effect              | −36 dB                 | Goes on                    |
 | What goes on and on    | −40 dB                 | Goes on                    |
-| A bubble's pop         | −38 dB                 | Goes on                    |
+| A bubble's pop         | −35 dB                 | Goes on                    |
 | A place                | −47 to −43 dB          |                            |
 
 - **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.

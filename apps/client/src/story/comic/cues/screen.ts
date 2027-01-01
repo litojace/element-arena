@@ -1,6 +1,6 @@
 /**
  * The soft pop of something small coming in: a comic's speech bubble, where
- * it covers no sound of the page (comic-cues.ts), and the Octave's
+ * it covers no sound of the page (bubble-pops.ts), and the Octave's
  * (octave/move-sounds.ts).
  */
 import { fromDb } from "../../../sfx-recipes";
