@@ -35,12 +35,18 @@ function turnsOf(edge: LegLine["edge"]) {
     );
   });
 }
-/** What is wrong with one line by itself. */
-export function faultsOf({ frame, name, edge, over }: LegLineAt): Seen[] {
-  const steps = over.map((it, i) => Math.abs(it - over[(i + 1) % over.length])),
+/** What is wrong with one line by itself, where it is seen. */
+export function faultsOf(it: LegLineAt): Seen[] {
+  const { frame, name, edge, over, covered } = it,
+    steps = over.map((thick, i) => {
+      const next = (i + 1) % over.length;
+      return covered[i] || covered[next] ? 0 : Math.abs(thick - over[next]);
+    }),
     cut = Math.max(...steps),
     corner = Math.max(
-      ...turnsOf(edge).map((turn, i) => (over[i] > THERE ? turn : 0)),
+      ...turnsOf(edge).map((turn, i) =>
+        over[i] > THERE && !covered[i] ? turn : 0,
+      ),
     );
   return [
     ...(cut > CUT
@@ -62,12 +68,15 @@ export function faultsOf({ frame, name, edge, over }: LegLineAt): Seen[] {
   ];
 }
 /** How much thicker or thinner it is than in the frame before, where that is
- *  most: at the same share of its way round. */
+ *  most: at the same share of its way round, and seen in both. */
 export function changeFrom(before: LegLineAt, now: LegLineAt): Seen[] {
   const much = Math.max(
     ...now.over.map((it, i) => {
-      const at = Math.round((i / now.over.length) * before.over.length);
-      return Math.abs(it - before.over[at % before.over.length]);
+      const { length } = before.over,
+        at = Math.round((i / now.over.length) * length) % length;
+      return now.covered[i] || before.covered[at]
+        ? 0
+        : Math.abs(it - before.over[at]);
     }),
   );
   return much > AT_ONCE

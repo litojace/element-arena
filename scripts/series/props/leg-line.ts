@@ -44,12 +44,13 @@ export function farFromMiddle(at: Point, { from, to }: ArmOver) {
     k = clamp(((at.x - from.x) * way.x + (at.y - from.y) * way.y) / long);
   return Math.hypot(at.x - from.x - way.x * k, at.y - from.y - way.y * k);
 }
+/** How far a place is out past the edge of the nearest of them. */
+const pastArms = (at: Point, arms: readonly ArmOver[]) =>
+  Math.min(...arms.map((arm) => farFromMiddle(at, arm) - arm.half));
 /** How much there is of a line along those points, for the arms over it: as
  *  much all along each stretch that is seen. */
 function besideArms(line: readonly Point[], arms: readonly ArmOver[]) {
-  const past = line.map((at) =>
-      Math.min(...arms.map((arm) => farFromMiddle(at, arm) - arm.half)),
-    ),
+  const past = line.map((at) => pastArms(at, arms)),
     seen = past.map((it) => smooth(LOOKS_OUT.none, LOOKS_OUT.all, it)),
     goesOn = past.map((it) => smooth(-UNDER_IT, 0, it)),
     // Each stretch takes what its furthest point has, both ways along it.
@@ -62,6 +63,23 @@ function besideArms(line: readonly Point[], arms: readonly ArmOver[]) {
   for (let i = 1; i < line.length; i++) takes(i, i - 1);
   for (let i = line.length - 2; i >= 0; i--) takes(i, i + 1);
   return seen;
+}
+
+/** Where it is seen it gets all of its thickness over no less than so far. */
+const ENDS_OVER = 6;
+/** Takes off what is too much for its ends, both ways round. */
+function thinToItsEnds(thick: number[], covered: readonly boolean[]) {
+  const { length } = thick,
+    more = STEP / ENDS_OVER;
+  const from = (before: number, at: number) => {
+    if (!covered[before] && !covered[at])
+      thick[at] = Math.min(thick[at], thick[before] + more);
+  };
+  // (Twice round, for an end near where that starts.)
+  for (let n = 1; n < length * 2; n++) {
+    from((n - 1) % length, n % length);
+    from((length * 2 - n) % length, (length * 2 - n - 1) % length);
+  }
 }
 
 interface Asked {
@@ -81,6 +99,11 @@ export interface LegLine {
   edge: readonly Point[];
   over: readonly number[];
   past: readonly number[];
+  /** How far it has gone over into its body there, whatever lies over it: 1
+   *  where no line parts the two. */
+  joined: readonly number[];
+  /** Where an arm lies over it, so nobody sees it. */
+  covered: readonly boolean[];
 }
 /** How thick it is at each point, from nothing, 0, to all of it, 1: over its
  *  body, and out past that body, where it is the edge of them both and whole
@@ -113,6 +136,7 @@ export function thicknessOf({
     const i = at(count - n);
     inside[i] = Math.max(inside[i], ofSole(n * STEP));
   }
+  const joined = inside.map((it) => 1 - it);
   // (Its sole is a line of its own: what is seen of that says nothing of the
   // thigh, on the other side of an arm.)
   const order = edge.map((_, n) => at(n)),
@@ -124,5 +148,7 @@ export function thicknessOf({
     );
     some.forEach((i, n) => (inside[i] *= seen[n]));
   }
-  return { over: inside, past };
+  const covered = edge.map((it) => pastArms(it, arms) < 0);
+  thinToItsEnds(inside, covered);
+  return { over: inside, past, joined, covered };
 }
