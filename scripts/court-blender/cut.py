@@ -113,15 +113,25 @@ def not_cut(shade, floor_window, name):
             raise SystemExit(f"{name} is cut off at its {side}: {edge.max()} of 255 there (shadeWindows in windows.ts)")
 
 
-def side_by_side(images):
-    """Pictures in one row, and where each lies in it."""
-    places, x = [], 0
+def side_by_side(images, tuck=False):
+    """Pictures in one row, and where each lies in it. `tuck`: a small one goes
+    under an earlier one where the row leaves it room."""
+    places, x, tall, room = [], 0, max(i.height for i in images), []
     for image in images:
-        places.append(dict(x=x, y=0, w=image.width, h=image.height))
-        x += image.width + APART
-    sheet = Image.new("RGBA", (x - APART, max(i.height for i in images)))
+        w, h = image.size
+        spot = next((s for s in room if s["w"] >= w and s["h"] >= h), None)
+        if spot:
+            places.append(dict(x=spot["x"], y=spot["y"], w=w, h=h))
+            spot["x"] += w + APART
+            spot["w"] -= w + APART
+            continue
+        places.append(dict(x=x, y=0, w=w, h=h))
+        if tuck:
+            room.append(dict(x=x, y=h + APART, w=w, h=tall - h - APART))
+        x += w + APART
+    sheet = Image.new("RGBA", (x - APART, tall))
     for image, place in zip(images, places):
-        sheet.paste(image, (place["x"], 0))
+        sheet.paste(image, (place["x"], place["y"]))
     return sheet, places
 
 
@@ -189,7 +199,7 @@ class Cutter:
             clear = smooth(0, FADE, np.minimum(across[None], down[:, None]))
             image.putalpha(Image.fromarray((clear * 255 + 0.5).astype(np.uint8)))
             images.append(image)
-        sheet, places = side_by_side(images)
+        sheet, places = side_by_side(images, tuck=True)
         self.save("near", sheet, sheet.width / scale)
         k = SHARP["near"][0] / scale
         self.places("near", [{"at": dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0), "from": {side: px * k for side, px in place.items()}}
