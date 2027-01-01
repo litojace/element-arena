@@ -5,3 +5,4 @@ AIR = {"far": SUNRISE.far}
 SKY = SUNRISE.sky
 SUN = (2358, 450, 46, "#fffbe4")
 SETTLE = {}
+SOFT_RIM = True

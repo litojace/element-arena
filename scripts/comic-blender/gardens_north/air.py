@@ -8,3 +8,4 @@ from gardens_wide.garden import SKY  # noqa: F401
 AIR = {"bank": replace(FAR_AIR, least=0.0, most=0.0, pen=0.0, sea=("#28235c", "#443c88", "#8f84cf"))}
 SETTLE = {}
 UPRIGHT = ("bank",)
+SOFT_RIM = True

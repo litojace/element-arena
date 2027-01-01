@@ -10,3 +10,4 @@ AIR = {"far_wreck": FAR_AIR, "far_dock": FAR_AIR, "cumulus": replace(FAR_AIR, le
 SETTLE = {}
 SKIED = {"far_wreck": None, "far_dock": None}  # the sky behind all of it
 UPRIGHT = ("cumulus",)  # clouds that stand facing us: all of one as far
+SOFT_RIM = True
