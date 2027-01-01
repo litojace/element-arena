@@ -15,8 +15,8 @@ const panels = COMICS.flatMap((comic) =>
 /** Smaller than the row beside them, and meant: who, where and why. */
 const MEANT: Record<string, string> = {
   "tidefin, ch2.wreck all-of-them": "down on the sand, past the dock",
-  "shadopus, ch3.teahouse hush": "a copy singing at the door, behind Mystowl",
-  "shadopus, ch3.teahouse quietly": "the same copy, still at the door",
+  "shadopus, ch3.hint bring-a-light": "sits on the floor, at the tea table",
+  "shadopus, ch3.teahouse spoilers": "sits on the floor, at the tea table",
 };
 
 /** Within this much of each other's feet, two stand in one row. */
