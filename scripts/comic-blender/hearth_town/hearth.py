@@ -6,7 +6,7 @@ import bpy
 import trailkit  # noqa: F401
 import kit
 from kinds import FIRE, THING
-from kit import Shape, timber
+from kit import Shape, hue, timber
 from lantern_yard.lamps import glow
 
 from . import openings, stuff
@@ -71,7 +71,8 @@ def half_leaf(s, wide, tall, wood):
         s.box((wide * 0.46, 0, tall * z), (wide * 0.92, 0.046, 0.028), 0.004)
 
 
-def stand(h, spot, k, burning):
+def stand(h, spot, k, burning, flames=True):
+    """`flames` off: only its coals glow, for a fire the comic moves itself."""
     x, y, z = spot
     s = Shape("open-hearth", 3)
     room(s, h)
@@ -79,14 +80,28 @@ def stand(h, spot, k, burning):
     openings.step(s, h.door[0], h.door[1])
     kit.stand(s.mesh(), spot, k, index=THING)
     if burning:
-        fire(x + h.door[0] * k, y + BACK * k, z)
+        fire(x + h.door[0] * k, y + BACK * k, z, flames)
 
 
-def fire(x, y, z):
-    kit.stand(blaze(1), (x, y - 0.07, z + 0.10), (0.42, 0.42, 0.34), 0, FIRE).visible_shadow = False
+def fire(x, y, z, flames=True):
+    made, spot, size = (blaze(1), (x, y - 0.07, z + 0.10), (0.42, 0.42, 0.34)) if flames else (coals(), (x, y - 0.05, z), 1)
+    kit.stand(made, spot, size, 0, FIRE).visible_shadow = False
     glow((x, y - 0.22, z + 0.26), 9, "#ff9a3c", 0.10)
     glow((x, y - 0.55, z + 0.62), 10, "#ffb052", 0.16)
     spill(x, y - BACK, z)
+
+
+def coals():
+    """Embers in and over the logs, gold at the heart and red at the ends."""
+    s, n = Shape("coals", 5), 90
+    for i in range(n):
+        far = s.rnd.uniform(-1, 1)
+        heat = (1 - abs(far)) * s.rnd.uniform(0.5, 1.3)
+        low, lit, glow = ("#ff9a34", "#ffd070", 0.58) if heat > 0.62 else ("#c83a18", "#ff7a2c", 0.44) if heat > 0.25 else ("#4a2018", "#a8381c", 0.16)
+        s.use(hue(low, second=lit, glow=glow, mottle=0.4, worn=0, vary=0.1))
+        size = s.rnd.uniform(0.007, 0.016)
+        s.ball((far * 0.105, s.rnd.uniform(-0.05, 0.03), 0.035 + s.rnd.uniform(0, 0.085) * (1 - far * far)), size, (s.rnd.uniform(0.9, 1.7), 1, s.rnd.uniform(0.6, 1)), 1)
+    return s.mesh()
 
 
 def spill(x, y, z):

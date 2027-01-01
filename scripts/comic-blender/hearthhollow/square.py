@@ -130,8 +130,9 @@ def ladle():
     kit.stand(s.mesh(), (0, 0, 0), index=THING)
 
 
-def stand(lit=False, first=False, lanterns=None):
-    """`lit`: every window; `first`: the first house's hearth and windows."""
+def stand(lit=False, first=False, lanterns=None, flames=True):
+    """`lit`: every window; `first`: the first house's hearth and windows;
+    `flames`: on a burning hearth, or only its coals."""
     slope()
     on_the_shelf(lit)
     for h in ROW:
@@ -140,7 +141,7 @@ def stand(lit=False, first=False, lanterns=None):
         if burns:
             window_light(h, spot, k)
         if h.open:
-            hearth.stand(h, spot, k, burns)
+            hearth.stand(h, spot, k, burns, flames)
     ladle()
     on_the_paving()
     poles(lanterns)

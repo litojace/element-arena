@@ -20,6 +20,83 @@
       "dojo-far"
     ]
   },
+  "hearth_kitchen": {
+    "inputs": "3e981fadbf3d1d43add0dee4d992ba409f29c58c29d3c10a6f19aef21288f36b",
+    "scripts": [
+      "scripts/comic-blender/hearth_kitchen/__init__.py",
+      "scripts/comic-blender/hearth_kitchen/air.py",
+      "scripts/comic-blender/hearth_kitchen/fireplace.py",
+      "scripts/comic-blender/hearth_kitchen/goods.py",
+      "scripts/comic-blender/hearth_kitchen/outside.py",
+      "scripts/comic-blender/hearth_kitchen/pictures.py",
+      "scripts/comic-blender/hearth_kitchen/room.py",
+      "scripts/comic-blender/hearth_kitchen/views.py",
+      "scripts/comic-blender/hearth_kitchen/wall.py"
+    ],
+    "pictures": [
+      "hearthhollow-kitchen"
+    ]
+  },
+  "hearth_skies": {
+    "inputs": "9f142ee85a39c784a9db4e5b6b1087c0cf5eee67ad0ddac1726d0635cbbf49da",
+    "scripts": [
+      "scripts/comic-blender/hearth_skies/__init__.py",
+      "scripts/comic-blender/hearth_skies/air.py",
+      "scripts/comic-blender/hearth_skies/cumulus.py",
+      "scripts/comic-blender/hearth_skies/dawn_clouds.py",
+      "scripts/comic-blender/hearth_skies/dusk.py",
+      "scripts/comic-blender/hearth_skies/dusk_clouds.py",
+      "scripts/comic-blender/hearth_skies/night_clouds.py",
+      "scripts/comic-blender/hearth_skies/pictures.py",
+      "scripts/comic-blender/hearth_skies/storm.py",
+      "scripts/comic-blender/hearth_skies/up.py",
+      "scripts/comic-blender/hearth_skies/views.py",
+      "scripts/comic-blender/trails_end/clouds.py",
+      "scripts/comic-blender/trails_end/cumulus.py"
+    ],
+    "pictures": [
+      "hearthhollow-dusk",
+      "hearthhollow-sky-up",
+      "hearthhollow-storm",
+      "peaks-clouds-dawn",
+      "peaks-clouds-dusk",
+      "peaks-clouds-night"
+    ]
+  },
+  "hearthhollow": {
+    "inputs": "f843bc7647dc0ab7fb4eaa2aeb90251f3751d300a9b42432ea457549ec31a773",
+    "scripts": [
+      "scripts/comic-blender/hearthhollow/__init__.py",
+      "scripts/comic-blender/hearthhollow/air.py",
+      "scripts/comic-blender/hearthhollow/caught.py",
+      "scripts/comic-blender/hearthhollow/far.py",
+      "scripts/comic-blender/hearthhollow/festival.py",
+      "scripts/comic-blender/hearthhollow/grove.py",
+      "scripts/comic-blender/hearthhollow/hung.py",
+      "scripts/comic-blender/hearthhollow/mid.py",
+      "scripts/comic-blender/hearthhollow/night.py",
+      "scripts/comic-blender/hearthhollow/night_far.py",
+      "scripts/comic-blender/hearthhollow/pictures.py",
+      "scripts/comic-blender/hearthhollow/roofs.py",
+      "scripts/comic-blender/hearthhollow/square.py",
+      "scripts/comic-blender/hearthhollow/views.py",
+      "scripts/comic-blender/hearthhollow/woodpile.py",
+      "scripts/comic-blender/lantern_yard/lamps.py",
+      "scripts/comic-blender/lantern_yard/views.py"
+    ],
+    "pictures": [
+      "hearthhollow-far",
+      "hearthhollow-grove",
+      "hearthhollow-hearth",
+      "hearthhollow-lanterns",
+      "hearthhollow-lights",
+      "hearthhollow-mid",
+      "hearthhollow-night-far",
+      "hearthhollow-night-mid",
+      "hearthhollow-sky-roofs",
+      "hearthhollow-woodpile"
+    ]
+  },
   "high_steps": {
     "inputs": "81d3a0401e80ff2dba55a4121df84dbbc3ff574829be4aacc23ae31a2d394de0",
     "scripts": [
@@ -79,6 +156,26 @@
       "mirror-garden-lilies",
       "mirror-garden-pond",
       "mirror-garden-soft"
+    ]
+  },
+  "peaks_wide": {
+    "inputs": "e71bbf62108661c05cad767bec8de32fac6e28e4416e01f2f0705fdd50a64c42",
+    "scripts": [
+      "scripts/comic-blender/peaks_wide/__init__.py",
+      "scripts/comic-blender/peaks_wide/air.py",
+      "scripts/comic-blender/peaks_wide/far.py",
+      "scripts/comic-blender/peaks_wide/mid.py",
+      "scripts/comic-blender/peaks_wide/pictures.py",
+      "scripts/comic-blender/peaks_wide/road.py",
+      "scripts/comic-blender/peaks_wide/shelves.py",
+      "scripts/comic-blender/peaks_wide/urn.py",
+      "scripts/comic-blender/peaks_wide/views.py",
+      "scripts/comic-blender/peaks_wide/village.py"
+    ],
+    "pictures": [
+      "peaks-far",
+      "peaks-mid",
+      "peaks-urn"
     ]
   }
 }
