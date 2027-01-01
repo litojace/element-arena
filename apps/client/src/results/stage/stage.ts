@@ -202,6 +202,7 @@ export class ResultsStage {
     else delete element.dataset.place;
     a.play(m.mood, {
       after,
+      place: i,
       // Alone, a winner is as large as its whole victory scene fits.
       room:
         members.length === 1 || a === this.soloist
