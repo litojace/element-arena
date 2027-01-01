@@ -77,10 +77,6 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           backdrop: "heights-field",
           width: 1,
           ms: 3800,
-          cues: [
-            { at: 150, cue: "pop", volume: 0.6 },
-            { at: 900, cue: "boing", volume: 0.5 },
-          ],
           camera: {
             from: { x: -8, y: -15, zoom: 1.4 },
             to: { x: -10, y: -18, zoom: 1.5 },
@@ -148,10 +144,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
         {
           ...inTheDome(),
           ms: 4400,
-          cues: [
-            { at: 200, cue: "snore", volume: 0.3 },
-            { at: 1500, cue: "chime", volume: 0.4 },
-          ],
+          cues: [{ at: 1500, cue: "shimmer", cutAfter: 1200 }],
           camera: {
             from: { x: 18, y: -20, zoom: 1.45 },
             to: { x: 2, y: -2, zoom: 1.06 },
