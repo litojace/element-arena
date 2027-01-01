@@ -1,5 +1,5 @@
-"""What the toys are built of: boxes, rods, discs and cut-out shapes, all
-placed in the game's px: across, down the floor and up."""
+"""What the toys are built of: the kit's boxes, rods and rounds (built.py),
+and plates and cut-out shapes of their own."""
 import math
 
 import courtkit  # noqa: F401
@@ -7,7 +7,8 @@ import kit
 import numpy as np
 from kinds import THING
 
-from game_view import DOWN, UP, place
+from built import Built, at
+from game_view import DOWN
 
 from . import felt as f
 
@@ -17,7 +18,7 @@ class Toy:
     thing can be built facing right and stand facing left."""
 
     def __init__(self, name, mirror=None):
-        self.s, self.mirror = kit.Shape(name), mirror
+        self.s, self.mirror = Built(name), mirror
 
     def x(self, px):
         return px if self.mirror is None else 2 * self.mirror - px
@@ -27,12 +28,11 @@ class Toy:
         return self
 
     def at(self, x, y, up):
-        return tuple(float(v) for v in place(self.x(x), y, up))
+        return at(self.x(x), y, up)
 
     def box(self, x0, x1, y0, y1, up0, up1, round=0.02):
         """From x0 to x1 across, its front on y1, its back on y0."""
-        a, b = np.array(self.at(x0, y1, up0)), np.array(self.at(x1, y0, up1))
-        self.s.box(tuple((a + b) / 2), tuple(np.abs(b - a)), round)
+        self.s.block(self.x(x0), self.x(x1), y0, y1, up0, up1, round)
         return self
 
     def rod(self, points, r, n=12):
@@ -70,7 +70,7 @@ class Toy:
 
     def turned(self, profile, x, y, up=0.0, n=28):
         """Turned on a lathe: (radius in px across, px up)."""
-        self.s.lathe([(r / 100, h / UP) for r, h in profile], n, self.at(x, y, up))
+        self.s.round(self.x(x), y, [(r, up + h) for r, h in profile], n)
         return self
 
     def stand(self, index=THING):
