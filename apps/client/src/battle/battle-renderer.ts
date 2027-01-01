@@ -9,6 +9,7 @@ import {
   state,
 } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
+import { pictureBytes } from "../art/picture-download";
 import { briefingDrawn } from "../briefing/show";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
@@ -37,6 +38,7 @@ import { softwareRendering } from "../gpu-check";
 import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
 import { trialAsked } from "../perf/trial/asked";
+import { lightsOn } from "../skill-light/asked";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
 import {
@@ -235,8 +237,14 @@ export function arenaLoading(s: Snapshot) {
         audio.bossPrepared(s.raid?.boss),
         audio.skillsPrepared(soundedChampions(s)),
         stageMark(),
+        // A modeled court still downloading on a slow connection.
+        pictureBytes(),
       ].join(" ");
-  const loading = arenaWait.holds(performance.now(), mark);
+  const loading = arenaWait.holds(
+    performance.now(),
+    mark,
+    !scene || scene.groundReady(s),
+  );
   if (loading) watchArenaLoad();
   return loading;
 }
@@ -342,6 +350,7 @@ export function reportBattlePerf() {
     density: renderScale(),
     // Settings → Reduce motion: no shake, fewer particles.
     reducedMotion,
+    skillLight: lightsOn(),
     ...(typeof nav.deviceMemory === "number"
       ? { memory: nav.deviceMemory }
       : {}),

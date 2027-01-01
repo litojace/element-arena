@@ -2,7 +2,7 @@
  * Bundled for the browser by creative-assets.ts. Paints a PvP court with
  * the game's own court art (apps/client/src/courts): its floor and blocks,
  * the stands and the world beyond them, the apron and the surround, so the
- * whole SURROUND_RECT is filled. Then it lays that picture back in
+ * whole surroundRect is filled. Then it lays that picture back in
  * perspective, row by row, into a canvas the size of the asset, mirroring
  * the surround past its edges so the ground reaches every corner.
  */
@@ -11,7 +11,6 @@ import {
   COURT_APRON,
   COURT_BEYOND,
   STANDS,
-  SURROUND_RECT,
   courtBlockFrame,
   courtBlocks,
   paintCourtApron,
@@ -20,12 +19,15 @@ import {
   paintCourtFloor,
   paintCourtStands,
   paintCourtSurround,
+  surroundRect,
+  whenCourtPicturesReady,
   type CourtId,
 } from "../../apps/client/src/arena-courts";
 
 /** The whole world round a court, k canvas px per world px. */
-function world(id: CourtId, k: number) {
-  const R = SURROUND_RECT;
+async function world(id: CourtId, k: number) {
+  await whenCourtPicturesReady(id, "store art");
+  const R = surroundRect(id);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(R.w * k);
   canvas.height = Math.round(R.h * k);
@@ -77,9 +79,9 @@ export type View = {
   fore: number;
 };
 
-(window as any).paintCourtView = (id: CourtId, k: number, view: View) => {
-  const R = SURROUND_RECT;
-  const src = world(id, k);
+(window as any).paintCourtView = async (id: CourtId, k: number, view: View) => {
+  const R = surroundRect(id);
+  const src = await world(id, k);
   const out = document.createElement("canvas");
   out.width = view.width;
   out.height = view.height;

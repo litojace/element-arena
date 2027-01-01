@@ -76,6 +76,8 @@ type Ctx = CanvasRenderingContext2D;
 
 /** The Plaza draws a fighter's art (its 200-unit-wide frame) 84 px wide. */
 export const PLAZA_SPRITE_PX = 84;
+/** A rig unit there (animation/assets.ts), half a unit of the 200 wide art. */
+export const PLAZA_RIG_PX = PLAZA_SPRITE_PX / 100;
 /** Where the art's frame sits on the feet: its top this many sprite widths
  *  above them, its height this many sprite widths (plaza-scene's drawSprite). */
 export const PLAZA_SPRITE_TOP = 0.9;

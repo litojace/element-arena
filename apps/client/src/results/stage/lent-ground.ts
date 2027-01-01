@@ -4,7 +4,7 @@
  * made behind the same loading screen, copies it rather than paint it again.
  */
 import type { Snapshot } from "@arena/shared";
-import { groundPicture, type PictureSize } from "./ground";
+import { groundCanvas, groundPicture, type PictureSize } from "./ground";
 
 /** Which court, at what size (stage-plan.ts groundName). */
 export interface GroundOrder {
@@ -33,21 +33,24 @@ export function takeGroundBack(canvas: HTMLCanvasElement) {
   if (lent?.canvas === canvas) lent = undefined;
 }
 
-/** The ground of `s`: a copy of the one lent, or painted here. */
+/**
+ * The ground of `s`: a copy of the one lent, or painted here. (Asking for a
+ * picture loads its court's own, let go once it is painted: one that is only
+ * copied never asks.)
+ */
 export function groundFor(order: GroundOrder, s: Snapshot) {
-  const own = groundPicture(s, order.size);
   const from = lent;
-  if (from?.key !== keyOf(order)) return own;
-  const { canvas, steps } = own;
+  if (from?.key !== keyOf(order)) return groundPicture(s, order.size);
+  const canvas = groundCanvas(order.size);
   const copy = async () => {
+    const c = canvas.getContext("2d")!;
     // (A copy of a picture given up on, or gone by now, would be blank.)
-    if ((await from.painted) && lent === from) {
-      const c = canvas.getContext("2d")!;
-      c.save();
-      c.resetTransform();
-      c.drawImage(from.canvas, 0, 0);
-      c.restore();
-    } else for (const step of steps) await step();
+    if ((await from.painted) && lent === from)
+      return c.drawImage(from.canvas, 0, 0);
+    const own = groundPicture(s, order.size);
+    for (const step of own.steps) await step();
+    c.drawImage(own.canvas, 0, 0);
+    own.canvas.width = own.canvas.height = 0;
   };
   return { canvas, steps: [copy] };
 }

@@ -8,6 +8,7 @@ import {
   settle,
   exposeBattleGame,
 } from "./helpers";
+import { surroundStrips } from "../../apps/client/src/court-frame";
 
 // Every PvP court, each visited in one page: switching courts is part of what
 // these tests check (a court's cached strips hide when another shows).
@@ -101,18 +102,28 @@ for (const size of [
               .filter(([, i]: any) => i.visible)
               .map(([id, i]: any) => ({ id, y: i.y, height: i.displayHeight })),
             zoom: c.zoomX === c.zoomY,
-            surround:
-              around.length === 1 &&
-              around[0].length === 3 &&
-              around[0][0].x <= v.left &&
-              around[0][0].x + around[0][0].displayWidth >= v.right &&
-              around[0][0].y + around[0][0].displayHeight >= v.bottom,
+            view: { left: v.left, right: v.right },
+            surrounds: around.map((strips: any[]) => ({
+              strips: strips.length,
+              rect: {
+                x: strips[0].x,
+                y: strips[0].y,
+                w: strips[0].displayWidth,
+                h: strips[0].displayHeight,
+              },
+            })),
           };
         });
         // The camera may look past the apron as far as a raid's (RAID_OVERSCROLL),
         // over the court's painted surround.
         expect(geometry.bottom).toBeLessThanOrEqual(996.1 + 120);
-        expect(geometry.surround).toBe(true);
+        expect(geometry.surrounds).toHaveLength(1);
+        const [{ strips, rect }] = geometry.surrounds;
+        // A court with room to spare above has a strip more than the others.
+        expect(strips).toBe(surroundStrips(rect).length);
+        expect(rect.x).toBeLessThanOrEqual(geometry.view.left);
+        expect(rect.x + rect.w).toBeGreaterThanOrEqual(geometry.view.right);
+        expect(rect.y + rect.h).toBeGreaterThanOrEqual(geometry.bottom);
         expect(geometry.aprons).toEqual([{ id: arena, y: 900, height: 96 }]);
         expect(geometry.zoom).toBe(true);
         await snap(page, info, `court-bottom-${arena}-${size.height}`);
