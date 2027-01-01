@@ -18,7 +18,7 @@ import {
   type GestureName,
 } from "./gestures";
 import { mannerOf, type Manner } from "./manners";
-import { isCalm, restAt, SHIFTS, swingOn } from "./rest";
+import { isCalm, restAt, SHIFTS, STRAINING, swingOn } from "./rest";
 
 /** One gesture of an actor. */
 export interface Act {
@@ -125,6 +125,7 @@ const HEAD: ReadonlySet<keyof BodyAngles> = new Set([
   "cock",
   "tuck",
   "ears",
+  "streams",
 ]);
 const BODY_KEYS = [
   "ahead",
@@ -135,6 +136,12 @@ const BODY_KEYS = [
   "sink",
   "tuck",
   "ears",
+  "streams",
+  "tips",
+  "digs",
+  "kicks",
+  "trails",
+  "squeeze",
   "tail",
 ] as const satisfies readonly (keyof BodyAngles)[];
 
@@ -150,16 +157,31 @@ function asSeen(b: Required<BodyAngles>, facing: Facing): BodyActing {
     sink: b.sink,
     ears: b.ears,
     tail: rad(b.tail),
+    streams: rad(b.streams),
+    trails: rad(profile ? b.trails : 0),
+    squeeze: b.squeeze,
   };
 }
+/** What only one on its seat does, seen from the side. */
+const seatedOnly = (b: Required<BodyAngles>, facing: Facing) =>
+  facing === "left" || facing === "right"
+    ? {
+        tips: rad(b.tips),
+        feet: { near: b.digs + b.kicks, far: b.digs - b.kicks },
+      }
+    : { tips: 0 };
 /**
  * The same of one who sits: its bottom, thighs and heels stay on one line on
  * the floor (docs/story-comics.md), so the torso neither sinks nor leans. Its
  * head and shoulders go that way instead.
  */
-const onItsSeat = (b: BodyActing): BodyActing => ({
+const onItsSeat = (
+  b: BodyActing,
+  { tips, feet }: ReturnType<typeof seatedOnly>,
+): BodyActing => ({
   ...b,
-  lean: 0,
+  feet,
+  lean: tips,
   sink: 0,
   // (It lies on the floor already.)
   tail: Math.max(0, b.tail),
@@ -207,13 +229,15 @@ const swung = (a: ArmAngles, b: ArmAngles | undefined, k: number) =>
         fore: a.fore + (b.fore - a.fore) * k,
       }
     : a;
-/** Its leading paw this far over to where it swings just now, 0 to 1. */
+/** Its paws this far over to where a beat takes them just now, 0 to 1. */
 function swinging({ front, side, ...gesture }: Gesture, k: number): Gesture {
   return {
     ...gesture,
     front: front && { ...front, lead: swung(front.lead, front.swings, k) },
     side: side && {
       ...side,
+      near: side.near && swung(side.near, side.scrapes?.near, k),
+      far: side.far && swung(side.far, side.scrapes?.far, k),
       reach: side.reach && swung(side.reach, side.swings, k),
     },
   };
@@ -236,13 +260,24 @@ interface Actor {
   sits?: boolean;
 }
 
-/** What `acts` make its body do at `ms`, or undefined for nothing. */
+/** The acts of one who is where it goes from the start (Reduce motion): what
+ *  comes after the way there is there too (Gesture.passing). */
+function arrived(acts: readonly Act[]): readonly Act[] {
+  const last = acts
+      .map(({ does }) => !!gestureOf(does).passing)
+      .lastIndexOf(true),
+    [next, ...later] = acts.slice(last + 1);
+  return last < 0 || !next ? acts : [{ ...next, at: undefined }, ...later];
+}
+
+/** What `all` its acts make its body do at `ms`, or undefined for nothing. */
 export function actingAt(
-  acts: readonly Act[] | undefined,
+  all: readonly Act[] | undefined,
   { who: id, facing, nearFull, leadsLeft, sits }: Actor,
   ms: number,
   still: boolean,
 ): Acting | undefined {
+  const acts = all && still ? arrived(all) : all;
   if (!acts?.length) return undefined;
   const manner = mannerOf(id),
     at = (limb: Limb) => shares(acts, manner, limb, ms, still),
@@ -255,7 +290,9 @@ export function actingAt(
     ];
   if (![head, body, upper].some((s) => s.some((k) => k > 0))) return undefined;
   const rests = acts.map((act) =>
-    restAt(sinceSwung(act, manner, ms), manner.slow, still),
+    gestureOf(act.does).strains
+      ? STRAINING
+      : restAt(sinceSwung(act, manner, ms), manner.slow, still),
   );
   const swings = acts.map((act) =>
     still || act.at === undefined
@@ -273,8 +310,9 @@ export function actingAt(
         mirrored = lefts[i] && (key === "cock" || key === "aside") ? -1 : 1,
         beats = still ? 0 : pulseAt(act, ms, manner),
         { body: eased, shift } = rests[i],
+        kept = key === "trails" ? 1 : eased,
         angle =
-          (angles[key] ?? 0) * (eased + (key === "tail" ? swings[i] : 0)) +
+          (angles[key] ?? 0) * (kept + (key === "tail" ? swings[i] : 0)) +
           (pulse?.adds[key] ?? 0) * beats +
           (SHIFTS[key] ?? 0) * shift;
       return all + weights[i] * angle * mirrored * manner.big;
@@ -296,7 +334,9 @@ export function actingAt(
   // The paw that leads is the last act's that is on its way or there.
   const last = upper.reduce((at, k, i) => (k > 0 ? i : at), 0);
   return {
-    ...(sits ? onItsSeat(asSeen(total, facing)) : asSeen(total, facing)),
+    ...(sits
+      ? onItsSeat(asSeen(total, facing), seatedOnly(total, facing))
+      : asSeen(total, facing)),
     ...(profile
       ? {
           lead: one((g) => g.side?.near),

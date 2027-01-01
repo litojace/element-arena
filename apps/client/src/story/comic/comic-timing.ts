@@ -26,6 +26,7 @@ import type {
 } from "./comic-types";
 import { CRUMBLES } from "./cast/stone-coat/times";
 import { timingEnds, type PictureTiming } from "./timed-picture";
+import { pulledAt } from "./pulled";
 
 /** A panel with no camera of its own pushes in slowly. */
 export const DEFAULT_CAMERA: {
@@ -673,9 +674,9 @@ export function actorFrame(
     // (It comes from out of the picture, walking already.)
     const left =
       how === "pulled"
-        ? 1 - Math.max(0, k)
+        ? pulledAt(ms - at, a.walkIn.ms)
         : 1 - strolled(ms - at, a.walkIn.ms, { starts: false, stops: true });
-    if (k < 1) frame.dx = (from / 100) * left;
+    frame.dx = (from / 100) * left;
     if (k >= 0 && k < 1 && how !== "pulled") {
       frame.held = how;
       frame.speed = how === "run" ? DASH_SPEED : SPEED.walk;

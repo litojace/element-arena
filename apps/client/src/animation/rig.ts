@@ -1,4 +1,11 @@
-import { actBody, actEars, actHead, leanOf, type Arm } from "./acting";
+import {
+  actBody,
+  actEars,
+  actHead,
+  leanOf,
+  squeezed,
+  type Arm,
+} from "./acting";
 import { BentArms, type ArmsNow } from "./bent-arms";
 import { battleCurves } from "../battle-curves";
 import {
@@ -1165,6 +1172,7 @@ export class FighterRig {
         );
     }
     let [sx, sy] = reduced ? [1, 1] : squashFor(state, progress, t, pose.angle);
+    if (pose.acting?.squeeze) [sx, sy] = squeezed(pose.acting.squeeze, sx, sy);
     let offsetX = 0,
       offsetY = 0;
     body.setScale(0.5, 0.5 + (reduced ? 0 : idle * 0.009));
@@ -1816,9 +1824,11 @@ export class FighterRig {
           part === "tail" && this.character === "duskveil"
             ? LANTERN
             : SPRINGS[part]!;
+        // A tail it is dragged by goes first, and nothing trails it.
+        const drag = part === "tail" && pose.acting?.trails ? 0 : spring.drag;
         const target =
           image.rotation +
-          Math.max(-0.55, Math.min(0.55, -this.velocityX * spring.drag));
+          Math.max(-0.55, Math.min(0.55, -this.velocityX * drag));
         const s = this.springs.get(part) ?? { a: target, v: 0 };
         const accel = spring.stiff * (target - s.a) - spring.damp * s.v;
         s.v += accel * dt;
@@ -2017,6 +2027,7 @@ export class FighterRig {
         onSeat,
         { legL, legR, body },
         { sx, sy, lowered: offsetY },
+        pose.acting?.feet,
       );
     this.huggingArms.show(!!pose.hugs, dir, { armL, armR, body });
     this.bentArms.show(pose.hugs ? undefined : pose.acting, () =>

@@ -51,9 +51,17 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
   },
   "ch7.roof": {
     "good-tussle": {
-      voltkit: { still: "It lies where the tail pulled it." },
+      voltkit: [
+        [330, "start"],
+        [850, "dragged"],
+        [1970, "bumped"],
+        ["b0", "stuck"],
+      ],
       you: [["b0+500", "proud"]],
-      coilemur: [["b0+400", "laugh", { mood: "gentle" }]],
+      coilemur: [
+        [1970, "bumped", { gaze: "right" }],
+        ["b0+400", "laugh", { mood: "gentle" }],
+      ],
     },
     attached: {
       coilemur: [["b0", "shrug", { mood: "worried" }]],

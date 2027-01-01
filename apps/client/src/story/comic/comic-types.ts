@@ -667,7 +667,9 @@ export type ComicProp = PictureProp;
 
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
-  of: "steam" | "dust";
+  /** `spray`: water off heels that skid (wet-spray.ts); its `blow` under 0
+   *  for a skid to the left. */
+  of: "steam" | "dust" | "spray";
   /** Its middle, percent of the panel's width; its foot, of its height. */
   x: number;
   bottom: number;

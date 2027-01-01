@@ -909,6 +909,23 @@
 :root[data-ui="poster"] .story-comic .is-light-lanterns .sc-puff.is-dust {
   --puff: rgba(128, 116, 128, 0.78);
 }
+:root[data-ui="poster"] .story-comic .sc-puff.is-spray {
+  aspect-ratio: 2 / 1;
+  transform-origin: 60% 92%;
+  background: none;
+}
+/* (Nobody skids in the pictures that Low graphics shows.) */
+:root[data-ui="poster"] .story-comic:not(.has-live-cast) .sc-puff.is-spray {
+  display: none;
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-spray svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-ui="poster"] .story-comic .sc-puff.is-flipped svg {
+  scale: -1 1;
+}
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-puff {
   animation: sc-puff var(--ms) ease-out var(--at) both;
 }
