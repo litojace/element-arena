@@ -104,10 +104,10 @@ export interface AnimationPose {
   /** A new face comes behind a blink (face-change.ts), as a comic's do. */
   easesFace?: boolean;
   /**
-   * false: the skin draws nothing on the ground (its rings), a story
-   * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
+   * Of its skin, only what it wears or holds: no aura, floor ring, motes,
+   * trail, glints or scene (a story comic; skins/worn-fx.ts). Unset elsewhere.
    */
-  skinGround?: boolean;
+  wornOnly?: boolean;
   /** A floating champion stands on the ground (the results' stage, where it
    *  shares a line with fighters who stand), as Reduce motion shows it. */
   landed?: boolean;

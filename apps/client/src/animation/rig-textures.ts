@@ -103,12 +103,40 @@ export function sizeByResolution(image: Phaser.GameObjects.Image) {
 export function showTexture(
   image: Phaser.GameObjects.Image,
   key: string,
+  origin: readonly [number, number],
+  flipX: boolean,
+) {
+  image.setTexture(key);
+  turnAbout(image, origin, flipX);
+}
+/** Turn `image` about `origin` in the texture it shows, mirrored or not. */
+export function turnAbout(
+  image: Phaser.GameObjects.Image,
   [x, y]: readonly [number, number],
   flipX: boolean,
 ) {
-  image.setTexture(key).setFlipX(flipX);
-  const mirrored = flipX ? image.frame.source.resolution - 1 : 0;
-  image.setOrigin(x + mirrored, y);
+  image.setFlipX(flipX);
+  image.setOrigin(x + mirrorShift(image, flipX), y);
+}
+/** What mirroring adds to an image's origin, at its own raster's size. */
+const mirrorShift = (image: Phaser.GameObjects.Image, flipX = image.flipX) =>
+  flipX ? image.frame.source.resolution - 1 : 0;
+
+/** The point `image` turns about, whatever raster it is drawn from. */
+export const pivotOf = (image: Phaser.GameObjects.Image) =>
+  [image.originX - mirrorShift(image), image.originY] as const;
+
+/**
+ * Turn `twin` about the point `image` turns about, mirrored as it is. Their
+ * rasters can differ (the comic shrinks a part's, not its light's), and so
+ * then do their origins: copied as it was, a mirrored part's light lay
+ * widths off the body (owner, 31 Dec: a spear's glow over an empty field).
+ */
+export function turnLike(
+  twin: Phaser.GameObjects.Image,
+  image: Phaser.GameObjects.Image,
+) {
+  turnAbout(twin, pivotOf(image), image.flipX);
 }
 
 /** Show `key`, a part's copy (seat-cloth.ts, hugging-arms.ts), about its own pivot: the

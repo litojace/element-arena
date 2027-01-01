@@ -323,11 +323,11 @@ export function poseFor(
     gaze,
     easesFace: true,
     asleep,
-    // No skin ring on the painted road: at the fight's perspective it sat
-    // too wide on the ground (owner, 18 Dec).
-    skinGround: false,
+    // No aura of its skin's, at its feet or round it: drawn for a fight's
+    // ground, it lay wrong on a painted one (owner, 31 Dec).
+    wornOnly: true,
     noEffects: order.silhouette || order.noEffects,
-    noSparks,
+    noSparks: noSparks || !!order.skin,
     softPuffs: true,
   };
 }
@@ -370,7 +370,7 @@ export function holdStill(
         crest: order.crest,
         arms: order.arms,
         bears: order.bears ? 1 : undefined,
-        noSparks: !order.skin,
+        noSparks: true,
       },
       x,
       y,

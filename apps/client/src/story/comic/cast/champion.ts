@@ -2,6 +2,7 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import {
+  litPartOf,
   partLayout,
   rigAssets,
   toldFaceAssets,
@@ -81,7 +82,9 @@ export const facingAssets = (
     borrowed = new Set(
       [...lent].flatMap((key) => [key, seatedKey(key), ...huggingKeys(key)]),
     );
-  return assets.filter(({ key }) => seen(key) || borrowed.has(key));
+  // (A light layer goes with its part: drawn from another size than the
+  // part's, and left out where nothing else loads it.)
+  return assets.filter(({ key }) => seen(key) || borrowed.has(litPartOf(key)));
 };
 /** How its textures' keys start, facing one way (assets.ts, rigKey). */
 const facingKey = (champion: CharacterId, facing: string) =>
