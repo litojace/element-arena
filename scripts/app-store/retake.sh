@@ -43,10 +43,12 @@ fi
 
 failed=0
 fights=raid,duel,teams,ffa,roster
+# The last three are in the set only when SWAP puts them there.
+stills=spire,plaza,shop,pets,roulette,weekly,party,story
 lanes=()
 shoot iphone-fights iphone-medium "$fights" & lanes+=($!)
 shoot ipad-fights ipad-13 "$fights" & lanes+=($!)
-shoot screens iphone-medium,ipad-13 spire,plaza,shop,pets,roulette & lanes+=($!)
+shoot screens iphone-medium,ipad-13 "$stills" & lanes+=($!)
 for lane in "${lanes[@]}"; do wait "$lane" || failed=1; done
 [ "$failed" = 0 ] || exit 1
 

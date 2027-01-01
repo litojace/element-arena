@@ -18,6 +18,7 @@ import { SHOTS, page } from "./strip";
 import { decodePng } from "../../tests/visual/png";
 import { answerPingAtOnce, checkConnectionDot } from "./connection";
 import { OUT } from "./out";
+import { story } from "./story-scene";
 import { party } from "./party-scene";
 import { parkPointer } from "./pointer";
 import { weekly } from "./proposal-scenes";
@@ -170,7 +171,7 @@ function fxScore(png: Buffer) {
 
 /** Every scene the set uses, by name. */
 const BY_NAME: Record<string, Scene> = Object.fromEntries(
-  [...SCENES, spire, shop, pets, roulette, weekly, party].map((s) => [
+  [...SCENES, spire, shop, pets, roulette, weekly, party, story].map((s) => [
     s.name,
     s,
   ]),
@@ -188,7 +189,9 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     timezoneId: middayZone(),
   });
   try {
-    const checkStoreBuild = await asStoreBuild(context);
+    const checkStoreBuild = scene.storyOpen
+      ? undefined
+      : await asStoreBuild(context);
     const page = await context.newPage();
     if (device.ipad)
       await page.addInitScript(() =>
@@ -238,7 +241,7 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
           Shifted as unknown as DateConstructor;
       }, MOMENTS[scene.name].__showerIn as number);
     await scene.capture(page);
-    await checkStoreBuild(page, `${device.name} ${scene.name}`);
+    await checkStoreBuild?.(page, `${device.name} ${scene.name}`);
     // The store build has no beta mark: neither may its screenshots.
     await page.addStyleTag({
       content: ".beta-tag { display: none !important; }",

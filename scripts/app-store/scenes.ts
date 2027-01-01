@@ -158,6 +158,8 @@ export async function play(page: Page, ticks: number) {
 export type Scene = {
   name: string;
   caption: string;
+  /** Needs the story open, whatever the store build's flag says (story-scene.ts). */
+  storyOpen?: true;
   capture: (page: Page) => Promise<void>;
 };
 

@@ -9,7 +9,14 @@ import { SPIRE_WEEKLY_FLOORS } from "../../packages/shared/src/spire-weekly";
 import { DENS } from "../../packages/shared/src/lobby-dens";
 import { weekly as WORDS } from "../../apps/client/src/i18n/areas/weekly/en";
 import { headline, screen, sticker, type Ctx, type Shot } from "./compose";
-import { ACTS, actor, mirrored, speedLines, type Actor } from "./figures";
+import {
+  ACTS,
+  actor,
+  mirrored,
+  seamRoom,
+  speedLines,
+  type Actor,
+} from "./figures";
 
 /** Three of the weekly rules, each acted out by a champion, and its name under it. */
 const RULES: {
@@ -108,22 +115,76 @@ const den = (c: Ctx) =>
     }),
   ].join("");
 
+/**
+ * The story mode, with chapter 1's own comic on the screen and the two who
+ * tell it beside it: Wombolder, who digs up to say hi, and Terradon, the
+ * rock that naps.
+ */
+const story = (c: Ctx) =>
+  [
+    screen(c, {
+      x: c.ipad ? 0.23 : 0.22,
+      y: c.ipad ? 0.27 : 0.26,
+      w: c.ipad ? 0.5 : 0.56,
+      tilt: -1.5,
+    }),
+    actor(c, "wombolder", {
+      x: c.ipad ? 0.115 : 0.11,
+      y: 0.94,
+      h: c.ipad ? 30 : 50,
+      mood: "happy",
+      pose: ACTS.cheer,
+      rot: -4,
+      z: 6,
+    }),
+    actor(c, "terradon", {
+      x: 1 - seamRoom(c, "right", c.ipad ? 22 : 36),
+      y: c.ipad ? 0.96 : 0.94,
+      h: c.ipad ? 22 : 36,
+      mood: "happy",
+      pose: ACTS.chill,
+      z: 6,
+    }),
+    headline(c, {
+      text: "The world's off-key.",
+      kicker: "Story mode · The Eighth Note",
+      x: 0.5,
+      y: 0.035,
+      align: "center",
+      size: c.ipad ? 8.5 : 10,
+      rot: -1,
+    }),
+    sticker(c, "New", {
+      x: c.ipad ? 0.23 : 0.225,
+      y: c.ipad ? 0.25 : 0.235,
+      rot: -10,
+      kind: "new",
+    }),
+  ].join("");
+
 const PROPOSALS: Record<string, Shot> = {
+  story: { scene: "story", color: "mode-story", compose: story },
   weekly: { scene: "weekly", color: "mode-spire", compose: weekly },
   den: { scene: "party", color: "mode-room", compose: den },
 };
 
-/** What SWAP puts in this subject's place, if anything. */
-export function proposalFor(scene: string): Shot | undefined {
+/**
+ * What SWAP puts in this subject's place, if anything: a proposal, or
+ * another of today's subjects moved there (`teams:story,roulette:teams`).
+ */
+export function proposalFor(
+  scene: string,
+  subjects: readonly Shot[],
+): Shot | undefined {
   const name = (process.env.SWAP ?? "")
     .split(",")
     .map((pair) => pair.split(":"))
     .find(([from]) => from === scene)?.[1];
   if (!name) return undefined;
-  const shot = PROPOSALS[name];
+  const shot = PROPOSALS[name] ?? subjects.find((s) => s.scene === name);
   if (!shot)
     throw new Error(
-      `app store shots: SWAP asks for "${name}" in place of ${scene}; the proposals are ${Object.keys(PROPOSALS).join(", ")}`,
+      `app store shots: SWAP asks for "${name}" in place of ${scene}; it takes ${[...Object.keys(PROPOSALS), ...subjects.map((s) => s.scene)].join(", ")}`,
     );
   return shot;
 }

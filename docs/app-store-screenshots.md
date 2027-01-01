@@ -35,6 +35,7 @@ picture ("Checking the cast"); nothing is uploaded by the script.
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RAID_BOSS=grumblecrag`                      | Shot 1 with Cragmuff in his coliseum, instead of Lumiwick (`raid-choice.ts`)                                                                       |
 | `TEAMS_COURT=shifting-ruins`                 | Shot 4 on the Toy Box instead of the Bamboo Dojo (any court's id)                                                                                  |
+| `SWAP=teams:story,roulette:teams`            | The story mode at shot 4 (chapter 1's comic, `story-scene.ts`), 2v2 last, no Roulette. Only for a build that has the story open                    |
 | `SWAP=roulette:weekly`                       | Shot 10: the Spire's weekly challenge instead of Roulette (`proposals.ts`)                                                                         |
 | `SWAP=plaza:den`                             | Shot 7: a party in its den instead of the Plaza                                                                                                    |
 | `APP_STORE_OUT=app-store-screenshots/<name>` | Puts the pictures in that folder, so a choice sits beside the set. Only for the spec and the sheets, not `retake.sh`, whose logs stay with the set |

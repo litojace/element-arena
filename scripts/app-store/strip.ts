@@ -19,7 +19,9 @@ import { token } from "./tokens";
 const INK = token("ink");
 
 /** The set, in upload order. */
-export const SHOTS: Shot[] = SUBJECTS.map((s) => proposalFor(s.scene) ?? s);
+export const SHOTS: Shot[] = SUBJECTS.map(
+  (s) => proposalFor(s.scene, SUBJECTS) ?? s,
+);
 
 /** One upload: the panorama slice, the shot's own composition, and over its backdrop the road and the seams' medallions. */
 export function page(c: Ctx) {

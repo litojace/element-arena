@@ -1026,7 +1026,11 @@ export const SUBJECTS: Shot[] = [
       // medallion (seamRoom measures a figure's half width as 0.45 h).
       const pangroveH = c.ipad ? 20 : 36;
       const pangroveX =
-        1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
+        1 -
+        // Last in the strip there is no medallion: it stands over the road's end.
+        (c.index === c.count - 1
+          ? 0.13
+          : seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45)));
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
         disc(c.ipad ? 0.125 : 0.12, blue),
@@ -1067,7 +1071,8 @@ export const SUBJECTS: Shot[] = [
         // medallion or behind Pangrove.
         actor(c, "mystowl", {
           x: c.ipad ? 0.9 : 0.895,
-          y: c.ipad ? 0.6 : 0.55,
+          // On the iPad's last shot, up clear of the road's end.
+          y: c.ipad ? (c.index === c.count - 1 ? 0.53 : 0.6) : 0.55,
           h: c.ipad ? 18 : 22,
           flip: true,
           mood: "normal",
