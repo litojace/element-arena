@@ -13,6 +13,8 @@ AIR = Air(haze="#e4ecdc", near=0, far=1, least=0, most=0, lift="#0a0602", warm="
 PLAIN = (-90.0, -250.0)
 SKY_LOW, SKY_HIGH = "#e6eee0", "#a9d0dc"
 GRAIN = 0.018
+# A house of iron, panes and slabs: the brush draws them straight.
+WANDER = 0
 BAY = 200
 # Where the back windows' colored light lies on the plinth (rows of the picture).
 LIT_ROWS = -56.0, -30.0

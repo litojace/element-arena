@@ -13,6 +13,7 @@ F = np.float32
 SQUASH = 0.65
 SLAB = 160         # px across a slab; as deep as it is wide
 AISLE = 262        # how far past the floor the house reaches on each side (px)
+SCREENS = 150, 440, 730  # the rows the side screens stand on
 YARD = -58         # how low the garden toward us lies (drawn px)
 POOL = 800, 1050, 330, 46  # its middle, half its width and half its depth
 CALM = 0.85
@@ -36,6 +37,11 @@ def tiles(x, deep, size):
     return i, j, np.minimum(np.minimum(a, size - a), np.minimum(b, size - b)), a - size / 2, b - size / 2
 
 
+def from_edge(x, y):
+    """How far a point of the floor is from its nearest edge (px of ground)."""
+    return np.minimum(np.minimum(x, 1600 - x), np.minimum(y, 900 - y) / SQUASH)
+
+
 def marble(x, y):
     """Broad square slabs, a small honey diamond where four of them meet."""
     deep = (y - 450) / SQUASH
@@ -51,16 +57,20 @@ def marble(x, y):
     joint = smooth(2.4, 0.8, edge)
     colour = mix(colour, rgb(P.JOINT), 0.50 * joint)
     corner = (SLAB / 2 - np.abs(dx)) + (SLAB / 2 - np.abs(dy))
-    inset = smooth(17.5, 16, corner)
+    # None where the mosaic band would cut it in two.
+    whole = smooth(104, 106, from_edge(x, y))
+    inset = smooth(17.5, 16, corner) * whole
     colour = mix(colour, rgb(P.INSET), 0.62 * inset)
-    colour = mix(colour, rgb(P.JOINT), 0.5 * smooth(2.0, 0.6, np.abs(corner - 17)))
+    colour = mix(colour, rgb(P.JOINT), 0.5 * whole * smooth(2.0, 0.6, np.abs(corner - 17)))
     return colour * (0.985 + 0.03 * fine)[..., None], -1.1 * joint * (1 - inset)
 
 
-def mosaic(along, across):
-    """Small cut stones, five rows of them: an ivory wave between sage and teal,
-    a row's end at the band's own edge."""
-    i, j, edge, _, _ = tiles(along, across, TESSERA)
+def mosaic(along, across, half):
+    """Small cut stones, five rows of them: an ivory wave between sage and teal.
+    `along` is counted from the nearer corner, where both arms meet on one stone
+    of the wave, to the side's middle at `half`, where it turns back."""
+    turns = np.round(half / (TESSERA * (ROWS - 1)))
+    i, j, edge, _, _ = tiles(along * turns * (ROWS - 1) * TESSERA / half, across, TESSERA)
     wave = np.abs(np.mod(i, 2 * (ROWS - 1)) - (ROWS - 1))
     colour = np.where((j < wave)[..., None], rgb(P.TEAL), rgb(P.SAGE))
     colour = np.where((np.abs(j - wave) < 0.5)[..., None], rgb(P.IVORY), colour)
@@ -72,11 +82,14 @@ def mosaic(along, across):
 def border(x, y, colour, up):
     """An inlaid band along all four sides, flat: mosaic between two honey lines."""
     side, end = np.minimum(x, 1600 - x), np.minimum(y, 900 - y) / SQUASH
-    off = np.minimum(side, end)
+    off = from_edge(x, y)
     first, last = BAND
-    along = np.where(side < end, y / SQUASH, x)
+    upright = side < end
+    along = np.where(upright, end, side) - first
+    half = np.where(upright, 450 / SQUASH, 800) - first
     laid = smooth(first - 0.5, first + 0.5, off) * smooth(last + 0.5, last - 0.5, off)
-    colour = mix(colour, mosaic(along, off - first), 0.58 * laid)
+    colour = mix(colour, rgb(P.STONE), laid)
+    colour = mix(colour, mosaic(along, off - first, half), 0.58 * laid)
     line = np.maximum(smooth(4.6, 3.6, np.abs(off - first + 4)), smooth(4.6, 3.6, np.abs(off - last - 4)))
     colour = mix(colour, rgb(P.HONEY), 0.62 * line)
     for at in (first - 8.5, first, last, last + 8.5):
@@ -87,12 +100,13 @@ def border(x, y, colour, up):
 
 def cast(x, y):
     """Colored light the side glass throws on its aisle, soft at the edges."""
-    k = np.floor((y - 60) / 206)
-    down = y - 60 - 206 * k
+    rows = np.array(SCREENS, F)
+    k = np.searchsorted(rows, y.ravel()).reshape(y.shape) - 1
+    down = np.where(k < 0, 0, y - rows[k.clip(0)])
     out = np.where(x < 0, -x, x - 1600)
-    spot = lambda at: smooth(34, 12, np.abs(out - at - 0.3 * down)) * smooth(110, 125, down) * smooth(190, 165, down)
+    spot = lambda at: smooth(34, 12, np.abs(out - at - 0.3 * down)) * smooth(8, 24, down) * smooth(96, 70, down)
     tone = np.stack([rgb(c) for c in P.CAST]).astype(F)
-    return [(spot(at), tone[np.mod(k + n, 3).astype(int)]) for n, at in enumerate((95, 175))]
+    return [(spot(at), tone[np.mod(k + n, 3).astype(int)]) for n, at in enumerate((85, 183))]
 
 
 def roof_shade(x, y):
@@ -142,7 +156,7 @@ def garden(x, y):
 def level(x, y):
     """How the land lies: the house on its terrace, the garden below it."""
     side = np.maximum(-AISLE - 14 - x, x - 1600 - AISLE - 14)
-    return YARD * np.maximum(smooth(894, 898, y), smooth(0, 6, side) * smooth(-90, 700, y))
+    return YARD * np.maximum(smooth(889, 892, y), smooth(0, 6, side) * smooth(-90, 700, y))
 
 
 def lie(x, y, layout, dressed):
@@ -154,6 +168,6 @@ def lie(x, y, layout, dressed):
         colour, up = mix(colour, c, past), up + (h - up) * past
         c, h = garden(x, y)
         side = np.maximum(-AISLE - x, x - 1600 - AISLE)
-        wild = smooth(-0.5, 0.5, np.maximum(np.maximum(side, y - 894), -80 - y))
+        wild = smooth(-0.5, 0.5, np.maximum(np.maximum(side, y - 890), -80 - y))
         colour, up = mix(colour, c, wild), up + (h - up) * wild
     return (up + level(x, y)).astype(F), colour.astype(F)

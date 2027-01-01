@@ -1,21 +1,23 @@
 """The raised beds along both sides of the floor: long marble boxes with a
-shaded foot, each planted its own way, a low block between one and the next. Standing at different heights, each shows its face."""
+shaded foot, each planted its own way. Each shows its near face."""
 import courtkit  # noqa: F401
 import kit
 
-
 from . import palette as P
 from .greenery import clipped_ball, flower_tuft, lilies, orange_tree, potted_flowers, watering_can
+from .ground import SCREENS
 from .stone import marble, shaded, slab, stand
 
 EDGE = 5           # px between the floor and the beds' foot
-WIDE = 66
-# From the back to the front: where each bed's near side lies, how deep it is
-# (drawn px), how high it stands, and what grows in it, no two alike.
-BEDS = ((132, 112, 34, "flowers"), (336, 128, 26, "lilies"), (548, 136, 34, "box"), (742, 118, 26, "mixed"))
-# The blocks between them, and what is set on each; a side screen rises behind.
-BLOCKS = ((194, "tree"), (398, "pot"), (610, "tree"), (806, "can"))
-BLOCK_DEEP, BLOCK_HIGH = 44, 15
+WIDE, HIGH = 60, 28
+# Each bed lies between one side screen's foot and the next one's beam: how far
+# past the foot it begins, and where its near side is.
+BEGINS = 36
+FRONTS = 304, 594, 880
+# What grows in each, from the back to the front, left and right of the floor.
+PLANTED = {-1: ("flowers", "lilies", "box"), 1: ("lilies", "box", "flowers")}
+# What is set down at a bed's near end.
+AT_END = "tree", "pot", "tree"
 
 
 def box(s, way, front, deep, high, wide=WIDE, set_back=0):
@@ -28,36 +30,30 @@ def box(s, way, front, deep, high, wide=WIDE, set_back=0):
     return a + way * (wide / 2 + 2)
 
 
-def grow(nursery, planting, x, front, deep, high):
-    """One bed's plants, from the back to the front."""
-    many = max(3, round(deep / 17))
+def grow(nursery, planting, x, far, near, high):
+    """One bed's plants, in a row from far to near."""
+    many = max(3, round((near - far) / 17))
     for k in range(many):
-        y = front - 14 - (deep - 24) * k / (many - 1)
-        ball = {"box": True, "mixed": k % 3 == 1}.get(planting, False)
-        if ball:
+        y = far + (near - far) * k / (many - 1)
+        if planting == "box":
             nursery.plant(clipped_ball, x, y, high - 3, 1.05)
             continue
-        tall = planting == "lilies" or (planting == "mixed" and k % 3 == 2)
-        for dx in (-13, 9):
-            nursery.plant(lilies if tall else flower_tuft, x + dx, y + 2 * (dx > 0), high, 1.0 if tall else 1.25)
-
-
-def furnish(nursery, what, x, y, up):
-    kind, size, turn = {"tree": (orange_tree, 1.05, None), "pot": (potted_flowers, 1.25, None), "can": (watering_can, 1.25, 0.35)}[what]
-    nursery.plant(kind, x, y, up, size, turn)
+        kind, size = (lilies, 1.0) if planting == "lilies" else (flower_tuft, 1.25)
+        for dx in (-12, 9):
+            nursery.plant(kind, x + dx, y + 2 * (dx > 0), high, size)
 
 
 def build(nursery):
     s = kit.Shape("beds")
+    ends = {"tree": (orange_tree, 0.92), "pot": (potted_flowers, 1.15)}
     for way in (-1, 1):
-        for front, deep, high, planting in BEDS:
-            x = box(s, way, front, deep, high)
-            slab(s, kit.hue(P.EARTH, worn=0, vary=0), (x - 21, x + 21), (front - deep + 9, front - 8), (high - 4, high + 1), 0.004)
-            grow(nursery, planting, x, front, deep, high)
-        for front, what in BLOCKS:
-            x = box(s, way, front, BLOCK_DEEP, BLOCK_HIGH, WIDE - 10, 4)
-            furnish(nursery, what, x, front - 17, BLOCK_HIGH)
-        # The last corner: a square pier under a plain stone cap.
-        x = box(s, way, 878, 56, 40, WIDE - 4, 0)
-        slab(s, marble(1), (x - 22, x + 22), (833, 867), (40, 46), 0.03)
+        for row, front, planting, last in zip(SCREENS, FRONTS, PLANTED[way], AT_END):
+            far = row + BEGINS
+            x = box(s, way, front, front - far, HIGH)
+            slab(s, kit.hue(P.EARTH, worn=0, vary=0), (x - 20, x + 20), (far + 8, front - 8), (HIGH - 4, HIGH + 1), 0.004)
+            grow(nursery, planting, x, far + 20, front - 52, HIGH)
+            kind, size = ends[last]
+            nursery.plant(kind, x, front - 22, HIGH, size)
     stand(s)
+    # Somebody was watering and will be back: a can on the aisle's tiles.
+    nursery.plant(watering_can, -118, 838, 0, 1.25, 0.35)
