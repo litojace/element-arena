@@ -3,10 +3,16 @@ import trailkit  # noqa: F401
 import kit
 from coilworks import palette as P
 from kinds import PAVING
-from kit import Shape
+from kit import Shape, hue
 from paved import lengths
 
 COURSE, LONG = 0.95, 1.7
+# Wet with rain, so lighter than a wall's: each plate's two tones.
+PLATES = (("#a2acc4", "#b8c2d6"), ("#949eb8", "#abb5cb"), ("#b2bbd0", "#c8d0e0"))
+
+
+def plate(tone, second):
+    return hue(tone, second=second, rough=0.36, metal=0.15, mottle=0.10, grain=30, bump=0.15, worn=0.35, vary=0.02)
 
 
 def lay(area, seed=91, keep=None, end=None):
@@ -26,7 +32,7 @@ def lay(area, seed=91, keep=None, end=None):
                 continue
             if keep and not (keep(a, y) or keep(b, y)):
                 continue
-            s.use(P.steel(s.rnd.choice((0, 0, 2, 2, 1)))).box(((a + b) / 2, y, -0.02 + s.rnd.uniform(-0.002, 0.002)), (b - a - 0.016, deep - 0.016, 0.04), 0.008)
+            s.use(plate(*s.rnd.choice(PLATES))).box(((a + b) / 2, y, -0.02 + s.rnd.uniform(-0.002, 0.002)), (b - a - 0.016, deep - 0.016, 0.04), 0.008)
             s.use(P.steel(1))
             for x in (a + 0.07, b - 0.07):
                 for v in (y - deep / 2 + 0.07, y + deep / 2 - 0.07):
