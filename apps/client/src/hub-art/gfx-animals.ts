@@ -33,7 +33,7 @@ export function makeAnimals(gfx: AnimalKit) {
     B = makeBrushes(K),
     parts = makeBirdParts(K, B);
   const { corgi, warm: warmCorgi } = makeCorgi(K, B);
-  const { cat, warm: warmCat } = makeCat(K, B);
+  const { cat, shine: catShine, warm: warmCat } = makeCat(K, B);
   const { duck, warm: warmDuck } = makeDuck(K, B);
   const { pigeon, warm: warmPigeon } = makePigeon(K, B, parts);
   const { sparrow, warm: warmSparrow } = makeSparrow(K, B, parts);
@@ -76,6 +76,7 @@ export function makeAnimals(gfx: AnimalKit) {
   return {
     dog: corgi,
     cat,
+    catShine,
     duck,
     bird,
     butterfly,

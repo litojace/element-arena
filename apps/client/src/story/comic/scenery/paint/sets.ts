@@ -17,7 +17,6 @@ import type { ScenerySet } from "./scene-picture";
 import { HUM_SET } from "./hum-lights";
 import { INKPURR_SHAPE_SET } from "./inkpurr-shape";
 import { SHALLOWS_COURT_SET } from "./shallows-court";
-import { SHALLOWS_DOCK_SET } from "./shallows-dock";
 import { SHALLOWS_EVENING_SET } from "./shallows-evening";
 import { SHALLOWS_NIGHT_SET } from "./shallows-night";
 import { SHALLOWS_THINGS_SET } from "./shallows-things";
@@ -82,7 +81,6 @@ import { TRAM_ROOF_SET } from "./tram-roof";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
-  SHALLOWS_DOCK_SET,
   SHALLOWS_WRECK_SET,
   SHALLOWS_EVENING_SET,
   SHALLOWS_COURT_SET,

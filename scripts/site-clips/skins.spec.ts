@@ -22,10 +22,11 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { STAGE_BANDS } from "../../apps/client/src/shop-stage/camera";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
-import { CLIPS, cutOf, squareOn, type Action, type Clip } from "./skin-clips";
-import { thumbCut } from "./thumb-cut";
+import { CLIPS, squareOn, type Action, type Clip } from "./skin-clips";
+import { pictureBands, thumbCut } from "./thumb-cut";
 
 const OUT = "site-clips/skins";
 /** The fitting room's showcase cycle (shop-preview.ts: clock % 4400). */
@@ -75,9 +76,17 @@ async function open(page: Page, clip: Clip) {
     await page.click(`.fit-room [data-ui-item="${clip.item}"]`);
   }
   // The picture is the stage alone: no buttons, name or price.
+  // Its camera frames a scene inside that picture (pictureBands).
+  const { top, bottom } = pictureBands(
+    (await page.locator(".fit-stage").boundingBox())!,
+  );
   await page.addStyleTag({
-    content:
-      ".fit-stage-top, .fit-stage-info { visibility: hidden !important; }",
+    content: `
+      .fit-stage-top, .fit-stage-info { visibility: hidden !important; }
+      .fit-stage {
+        ${STAGE_BANDS.top}: ${top}px !important;
+        ${STAGE_BANDS.bottom}: ${bottom}px !important;
+      }`,
   });
   await expect(stage(page)).toHaveClass(/is-ready/);
   await expect(stage(page)).not.toHaveAttribute("aria-busy", "true");
@@ -98,8 +107,19 @@ for (const clip of CLIPS.filter((c) => !ONLY || ONLY.includes(c.name)))
       const boxes = {
         stage: (await page.locator(".fit-stage").boundingBox())!,
         canvas: (await stage(page).boundingBox())!,
+        bands: await stage(page).evaluate((host, names) => {
+          const style = getComputedStyle(host),
+            px = (name: string) =>
+              parseFloat(style.getPropertyValue(name)) || 0;
+          return {
+            rest: px(names.rest),
+            top: px(names.top),
+            right: px(names.right),
+            bottom: px(names.bottom),
+          };
+        }, STAGE_BANDS),
       };
-      const cut = squareOn(boxes.stage, cutOf(clip));
+      const cut = squareOn(boxes.stage);
       const dir = `${OUT}/${clip.name}`;
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
