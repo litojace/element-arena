@@ -115,6 +115,27 @@ const YARD: Floor = {
   ],
 };
 
+/**
+ * What throws everybody's shape (Backdrop.throws), read off each picture: the
+ * crescent over the gardens, over the Row and over the gate; the Yard's posts,
+ * lit all round under its moon; the lanterns set down, hung and standing. The
+ * Workshop's moon is out of its picture: on the white wall its lanterns' own
+ * shadows fall to the right. None where a shape has no room: on the jetty,
+ * between the hedges, at a doorstep. The moon stands higher than a lantern:
+ * its shadows are shorter.
+ */
+const MOONLIT = 0.6;
+const GARDEN_MOON = { x: 33, farthest: MOONLIT };
+const ROW_MOON = { x: 36, farthest: MOONLIT };
+const GATE_MOON = { x: 16, farthest: MOONLIT };
+const YARD_POSTS = { x: 50 };
+const SET_DOWN = { x: 24 };
+const HUNG = { x: 32 };
+const FLOOR_LAMP = { x: 56 };
+const WORKSHOP_MOON = { lean: MOONLIT };
+/** Where the quay ends before the water. */
+const QUAY = 21;
+
 export const GARDENS_BACKDROPS = {
   /** The copies showing themselves: the chapter's first look at the gardens. */
   "gardens-wide-copies": {
@@ -127,6 +148,7 @@ export const GARDENS_BACKDROPS = {
     layers: { far: SKY, mid: [{ picture: "gardens-wide" }, ...PERCHED] },
     ground: "painted",
     light: "moon",
+    throws: GARDEN_MOON,
   },
   /** Those by the jetty lit already (gardens-wide-few), and the rest catching,
    *  group by group, up to the Yard. */
@@ -152,6 +174,7 @@ export const GARDENS_BACKDROPS = {
     },
     ground: "painted",
     light: "moon",
+    throws: { ...GARDEN_MOON, front: QUAY },
   },
   /** Every one of them lit. */
   "gardens-wide-lit": {
@@ -178,6 +201,7 @@ export const GARDENS_BACKDROPS = {
     },
     ground: "painted",
     light: "moon",
+    throws: GARDEN_MOON,
   },
   "gardens-wide-close": {
     layers: {
@@ -195,6 +219,7 @@ export const GARDENS_BACKDROPS = {
     },
     ground: "painted",
     light: "moon",
+    throws: GARDEN_MOON,
   },
   /** Duskveil's lantern set down in the street, its light on what's near. */
   "gardens-row-lamp": {
@@ -210,6 +235,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: STREET,
     light: "moon",
+    throws: SET_DOWN,
   },
   /** The dark street, and one window lit in it. */
   "gardens-row-window": {
@@ -223,6 +249,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: STREET,
     light: "moon",
+    throws: ROW_MOON,
   },
   /** Down a lane of the hedge maze, by one lantern's light. */
   "gardens-lane": {
@@ -260,6 +287,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: WORKSHOP,
     light: "moon",
+    throws: WORKSHOP_MOON,
   },
   /** Lit, with a bank of dusk coming in over the roofs from the north. */
   "gardens-row-dusk": {
@@ -276,6 +304,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: STREET,
     light: "moon",
+    throws: ROW_MOON,
   },
   /** One warm lamp: painted with its light, like the lit lanterns. */
   "gardens-teahouse": {
@@ -283,12 +312,14 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: TEAHOUSE,
     light: "moon",
+    throws: FLOOR_LAMP,
   },
   "gardens-teahouse-close": {
     layers: { mid: [{ picture: "gardens-teahouse-soft" }] },
     ground: "painted",
     floor: TEAHOUSE,
     light: "moon",
+    throws: FLOOR_LAMP,
   },
   /** Mystowl's cup from above, its lamp's light in the tea. */
   "gardens-cup": {
@@ -313,6 +344,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: GATE,
     light: "moon",
+    throws: GATE_MOON,
   },
   /** The floor before it going dark in squares, and hands coming up. */
   "gardens-gate-hands": {
@@ -327,6 +359,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: GATE,
     light: "moon",
+    throws: GATE_MOON,
   },
   /** The same, the hands up already. */
   "gardens-gate-dark": {
@@ -341,6 +374,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: GATE,
     light: "moon",
+    throws: GATE_MOON,
   },
   /** The four posts lit, every copy on the wall. */
   "gardens-yard-crowd": {
@@ -355,6 +389,7 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: YARD,
     light: "moon",
+    throws: YARD_POSTS,
   },
   /** After the fight: only Duskveil's lantern, hung on a post. */
   "gardens-yard-hung": {
@@ -380,5 +415,6 @@ export const GARDENS_BACKDROPS = {
     ground: "painted",
     floor: YARD,
     light: "moon",
+    throws: HUNG,
   },
 } satisfies Record<string, Backdrop>;

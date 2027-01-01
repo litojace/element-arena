@@ -4,6 +4,7 @@
  * that wakes them, 1 Jan), and one a line speaks of stays till it leaves.
  */
 import { describe, expect, it } from "vitest";
+import { restCast } from "../../apps/client/src/story/comic/cast-shadow";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   actorFrame,
@@ -156,13 +157,38 @@ describe("the fade of a still (comic-timing.ts fadeInStills)", () => {
   });
 });
 
-it("a still's element has its fade (panel-nodes.ts fadeStill)", () => {
+/** An element that only keeps what is set on it. */
+function bareNode() {
   const classes = new Set<string>();
   const style = new Map<string, string>();
   const node = {
     classList: classes,
     style: { setProperty: (name: string, v: string) => style.set(name, v) },
-  } as unknown as HTMLElement;
+  } as unknown as HTMLCanvasElement;
+  return { node, classes, style };
+}
+
+it("the shape a figure throws comes and goes with it (cast-shadow.ts)", () => {
+  const thrown = (more: Partial<ComicActor>) => {
+    const { node, classes, style } = bareNode();
+    restCast(node, one(more));
+    return [classes.has("is-fading"), style.get("--go"), style.get("--there")];
+  };
+  expect(thrown({})).toEqual([false, undefined, undefined]);
+  expect(thrown({ comes: { at: 2300, ms: 500 } })).toEqual([
+    true,
+    "2300ms",
+    "0.000",
+  ]);
+  expect(thrown({ leaves: { at: 900, ms: 400, inStills: true } })).toEqual([
+    true,
+    "900ms",
+    "1.000",
+  ]);
+});
+
+it("a still's element has its fade (panel-nodes.ts fadeStill)", () => {
+  const { node, classes, style } = bareNode();
   fadeStill(node, { at: 900, ms: 400 }, 0.5);
   expect([...classes]).toEqual(["is-fading"]);
   expect(Object.fromEntries(style)).toEqual({

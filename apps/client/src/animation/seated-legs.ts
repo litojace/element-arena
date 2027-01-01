@@ -9,6 +9,7 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { artOrigins, wornLayers } from "./assets";
+import { SEAT_GROUND } from "./champion-sits";
 import type { Facing } from "./controller";
 import type { Leg } from "./seated-leg-art";
 import { showCopy, sizeByResolution } from "./rig-textures";
@@ -30,8 +31,6 @@ interface Place {
   /** The far one is in a little shade. */
   shade?: number;
 }
-/** Where the ground is that a champion's feet stand on, rig units. */
-export const SEAT_GROUND = 22.9;
 const PLACES: Record<View, Record<Leg, Place>> = {
   side: {
     legL: { x: 5, up: 5.2, shade: 0xe4dcd8 },
