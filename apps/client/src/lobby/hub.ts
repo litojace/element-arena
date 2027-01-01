@@ -166,7 +166,9 @@ import { showWayMark } from "../new-marks/live-marks";
 import { holdsNew } from "../new-marks/marks";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
+import { savesData } from "../net/save-data";
 import { storyAhead } from "../story/story-ahead";
+import { courtsAhead } from "../courts/court-ahead";
 
 /*
  * The hub (docs/code-health-plan.md, step C8): the title screen and the
@@ -565,12 +567,13 @@ export function syncHub() {
   renderWorldWait();
   // While the hub is idle, fetch the other worlds' code so they open at once
   // (not in a match, and not when the browser asks to save data).
-  const saveData = (navigator as { connection?: { saveData?: boolean } })
-    .connection?.saveData;
+  const saveData = savesData();
   if (hub && !saveData) worlds.warm();
   else worlds.stopWarming();
   // And the story's first pictures, last of all.
   storyAhead(hub && !saveData);
+  // And the courts of the next match.
+  if (hub) void courtsAhead();
   // The battle renderer too, a moment after the hub shows.
   if (hub) warmPhaser(1500);
   // A scene hiding after the next one showed may have taken the hub's top

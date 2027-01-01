@@ -328,6 +328,12 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
+        // The modeled courts' pictures say what they are, so that the service
+        // worker keeps them apart (sw.ts, arena-courts).
+        assetFileNames: ({ originalFileNames }) =>
+          originalFileNames.some((path) => path.includes("courts/painted/"))
+            ? "assets/court-[name]-[hash][extname]"
+            : "assets/[name]-[hash][extname]",
         // Libraries change far less often than the game. As their own files
         // they stay cached across deploys, so an update downloads only the
         // game code (Phaser alone is about half the total).

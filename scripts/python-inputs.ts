@@ -1,6 +1,7 @@
 // The Python scripts a Blender-made picture comes from, found by following
-// their imports (scripts/trail-blender, scripts/welcome-blender). A hash over
-// them beside the pictures tells a test when one has changed since.
+// their imports (scripts/trail-blender, scripts/welcome-blender,
+// scripts/court-blender). A hash over them beside the pictures tells a test
+// when one has changed since.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
