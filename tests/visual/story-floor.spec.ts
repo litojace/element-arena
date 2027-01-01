@@ -48,9 +48,13 @@ for (const lang of ["en", "es", "vi"] as const)
         };
         const card = page.locator(BRIEFING);
         await expect(card.locator(".bf-stars li")).toHaveCount(3);
-        await expect(page.locator("#raid-instructions")).toBeEnabled({
-          timeout: 40_000,
-        });
+        await expect(page.locator("#raid-instructions")).toHaveAttribute(
+          "data-ready-state",
+          "ready",
+          {
+            timeout: 40_000,
+          },
+        );
         // The Spire's words, but for the stage's reason: its chapter wrote it.
         if (lang === "en") {
           const why = await card.locator(".bf-why").innerText();
