@@ -96,7 +96,7 @@ def stand(v, f, cuts, work, top):
 
 
 def upright(v, figures):
-    """Every figure keeps its drawing's shape in the picture, and stands straight."""
+    """Every figure keeps its drawing's shape, whole in the picture, and stands straight."""
     from bpy_extras.object_utils import world_to_camera_view as see
     bpy.context.view_layer.update()
     s, cam = bpy.context.scene, bpy.context.scene.camera
@@ -109,6 +109,8 @@ def upright(v, figures):
         lean = math.degrees(math.atan2(d[0] - a[0], d[1] - a[1]))
         if abs(shape - 1) > SQUASH or abs(lean) > .1:
             raise SystemExit(f"{o.name}: squashed to {shape:.3f} of its shape, leaning {lean:.1f} degrees")
+        if a[0] < 0 or b[0] > v.size[0]:
+            raise SystemExit(f"{o.name}: cut by the picture's edge, from {a[0] / v.size[0]:.3f} to {b[0] / v.size[0]:.3f} of it")
         print(f"CHECK {o.name}: shape {shape:.3f}, leans {lean:.1f}, {(d[1] - a[1]) / v.size[1]:.0%} of the picture tall, feet at {1 - a[1] / v.size[1]:.2f}")
 
 
