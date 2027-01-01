@@ -615,6 +615,10 @@
 :root[data-ui="poster"] .rx-icon {
   display: grid;
   place-items: center;
+}
+/* On the picture itself, not round it: a coin and a shard bring their own
+   rim (tokens.css, "Its own rim"). */
+:root[data-ui="poster"] .rx-icon > * {
   filter: var(--bare-icon-edge);
 }
 :root[data-ui="poster"] .rx-icon svg {

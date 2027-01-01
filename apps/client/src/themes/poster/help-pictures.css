@@ -17,6 +17,16 @@
 :root[data-ui="poster"] .guide-move {
   background: var(--ink-2);
 }
+/* The skill's painted tile fills its round button, as in a match
+   (style.css, "In-match buttons"), not a square inside a circle. */
+:root[data-ui="poster"] :is(.guide-move, .guide-ultimate) {
+  padding: 0;
+  overflow: hidden;
+}
+:root[data-ui="poster"] :is(.guide-move, .guide-ultimate) .skill-art {
+  border-radius: 50%;
+  box-shadow: none;
+}
 :root[data-ui="poster"] .guide-ex {
   text-shadow: none;
 }

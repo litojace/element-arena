@@ -5,6 +5,7 @@ import {
   type PetSkin,
 } from "../../packages/shared/src/pets";
 import { petLayers, type PetView } from "../../apps/client/src/pets/pet-art";
+import { asVersion1Draws } from "./pet-cast";
 
 // From behind, a Quillpup's quills are its back: nothing of its head (its
 // ears, what it wears on its head, Void Howler's horns) is drawn over them;
@@ -31,6 +32,7 @@ describe("a Quillpup from behind", () => {
   });
 
   it.each(BACK)("draws Void Howler's horns under its quills (%s)", (view) => {
+    asVersion1Draws();
     const skin = PET_SKINS.find((s) => s.id === "pet-quillpup-voidhowler")!;
     const layers = petLayers(skin, "t", view).layers;
     const quills = layers.findIndex(([n]) => n === "quills");
