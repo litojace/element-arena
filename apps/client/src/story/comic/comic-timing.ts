@@ -676,7 +676,7 @@ export function actorFrame(
       how === "pulled"
         ? pulledAt(ms - at, a.walkIn.ms)
         : 1 - strolled(ms - at, a.walkIn.ms, { starts: false, stops: true });
-    frame.dx = (from / 100) * left;
+    if (left) frame.dx = (from / 100) * left;
     if (k >= 0 && k < 1 && how !== "pulled") {
       frame.held = how;
       frame.speed = how === "run" ? DASH_SPEED : SPEED.walk;

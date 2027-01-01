@@ -54,12 +54,12 @@ export const CHAPTER_7_ACTING: Readonly<Record<string, ActingSheet>> = {
       voltkit: [
         [330, "start"],
         [850, "dragged"],
-        [1970, "bumped"],
+        [2030, "bumped"],
         ["b0", "stuck"],
       ],
       you: [["b0+500", "proud"]],
       coilemur: [
-        [1970, "bumped", { gaze: "right" }],
+        [2130, "bumped", { gaze: "right" }],
         ["b0+400", "laugh", { mood: "gentle" }],
       ],
     },

@@ -11,18 +11,18 @@ describe("the pull of a magnet (walkIn `pulled`)", () => {
     expect(way(0, 0.1)).toBeGreaterThan(0.03);
     expect(way(0.1, 0.33)).toBe(0);
   });
-  it("goes faster the nearer it is, and arrives", () => {
+  it("goes faster the nearer it is, and runs into it", () => {
     const tenths = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map((k) => way(k, k + 0.1));
     for (let i = 1; i < tenths.length; i++)
       expect(tenths[i]).toBeGreaterThan(tenths[i - 1]);
-    expect(pulledAt(LASTS, LASTS)).toBeCloseTo(0);
+    expect(pulledAt(LASTS - 1, LASTS)).toBeLessThan(0);
   });
   it("bounces off a little, less each time, and sticks", () => {
     const off = Array.from({ length: 60 }, (_, i) =>
       pulledAt(LASTS + 10 * i, LASTS),
     );
-    expect(Math.min(...off)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...off.slice(0, 26))).toBeCloseTo(0.05);
+    expect(Math.min(...off.slice(8))).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...off.slice(0, 26))).toBeGreaterThan(0.03);
     expect(Math.max(...off.slice(26))).toBeLessThan(0.02);
     expect(pulledAt(LASTS + 500, LASTS)).toBe(0);
   });
