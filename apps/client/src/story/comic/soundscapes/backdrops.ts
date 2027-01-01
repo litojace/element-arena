@@ -13,7 +13,14 @@ const at = (place: PlaceId, ...backdrops: string[]) =>
 
 export const BACKDROP_PLACES: Readonly<Partial<Record<string, PlaceId>>> = {
   // Chapter 1, Stonewool Vale.
-  ...at("vale-day", "vale-wide", "vale-medium", "vale-close", "burst"),
+  ...at(
+    "vale-day",
+    "vale-wide",
+    "vale-medium",
+    "vale-meeting",
+    "vale-close",
+    "burst",
+  ),
   ...at("vale-day", "well-dry", "well-full", "square-wakes"),
   ...at("village-asleep", "square-asleep", "square-told", "square-told-asleep"),
   ...at("vale-evening", "dusk-well"),

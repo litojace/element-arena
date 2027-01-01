@@ -16,6 +16,7 @@
  * The cast stands on the road, at 12 to 19; nothing tall stands on it.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { FRAME } from "../scenery/vale-frame";
 import { LOW_LEFT } from "./ground-lights";
 
 /** The road, up to its far edge (vale-frame.ts ROAD_TOP). */
@@ -26,6 +27,17 @@ const SKY: ScenePiece[] = [
   { picture: "vale-clouds", anchor: "top", motion: "drift" },
   { picture: "vale-birds", anchor: "flock", motion: "glide" },
 ];
+
+/**
+ * The same sky and land, seen from further along the road: the Coliseum
+ * stands `right` of where it is, in parts of the panel's height.
+ */
+const landFrom = (right: number): ScenePiece[] =>
+  SKY.map((piece) =>
+    piece.picture === "vale-far"
+      ? { ...piece, box: { x: right * FRAME.h, y: 0, w: FRAME.w, h: FRAME.h } }
+      : piece,
+  );
 
 export const VALE_BACKDROPS = {
   "vale-wide": {
@@ -40,6 +52,14 @@ export const VALE_BACKDROPS = {
   },
   "vale-medium": {
     layers: { far: SKY, mid: [{ picture: "vale-mid" }] },
+    ground: "painted",
+    shadows: LOW_LEFT,
+    floor: FLOOR,
+  },
+  /** Up close to the two who meet at the left of the road: the Coliseum is
+   *  clear of their heads, between them and the well. */
+  "vale-meeting": {
+    layers: { far: landFrom(0.3), mid: [{ picture: "vale-mid" }] },
     ground: "painted",
     shadows: LOW_LEFT,
     floor: FLOOR,

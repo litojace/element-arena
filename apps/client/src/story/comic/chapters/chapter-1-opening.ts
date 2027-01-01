@@ -170,7 +170,7 @@ export const CHAPTER_1_OPENING: Comic = {
       id: "wake",
       panels: [
         {
-          backdrop: "vale-medium",
+          backdrop: "vale-meeting",
           width: 1,
           ms: 7400,
           cues: [
@@ -192,8 +192,8 @@ export const CHAPTER_1_OPENING: Comic = {
             // Your poke's, then its stone's as it comes off.
             {
               of: "dust",
-              x: 51,
-              bottom: 30,
+              x: 42,
+              bottom: 28,
               size: 7,
               at: 2300,
               ms: 900,
@@ -202,7 +202,7 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             {
               of: "dust",
-              x: 53,
+              x: 44,
               bottom: 9,
               size: 13,
               at: 3900,
@@ -212,7 +212,7 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             {
               of: "dust",
-              x: 67,
+              x: 56,
               bottom: 9,
               size: 13,
               at: 4400,
@@ -231,7 +231,7 @@ export const CHAPTER_1_OPENING: Comic = {
             strikes: { pose: "basic", at: 0.18, steps: 4 },
           },
           actors: [
-            asleep({ x: 49, bottom: 16, height: 54 }, { wakes: 2300 }),
+            asleep({ x: 40, bottom: 16, height: 47 }, { wakes: 2300 }),
             {
               who: "you",
               pose: "idle",
@@ -241,7 +241,7 @@ export const CHAPTER_1_OPENING: Comic = {
                 { at: 2700, mood: "surprised" },
                 { at: 5200, mood: "listening" },
               ],
-              spot: { x: 49, bottom: 14, height: 54 },
+              spot: { x: 40, bottom: 14, height: 47 },
               begins: { x: -24 },
               legs: [
                 { at: 0, ms: 1300, to: { x: 0 }, gait: "walk" },
@@ -254,8 +254,8 @@ export const CHAPTER_1_OPENING: Comic = {
           sounds: [
             {
               text: "Zzz",
-              x: 70,
-              bottom: 66,
+              x: 60,
+              bottom: 67,
               tilt: -10,
               size: "soft",
               at: 500,
@@ -264,8 +264,8 @@ export const CHAPTER_1_OPENING: Comic = {
             },
             {
               text: "Zzz",
-              x: 49,
-              bottom: 65,
+              x: 40,
+              bottom: 59,
               tilt: -8,
               size: "soft",
               at: 5700,
@@ -276,8 +276,8 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "terradon",
               line: "quips.terradon.fiveMore",
-              left: 66,
-              right: 3,
+              left: 56,
+              right: 13,
               top: 18,
               at: 5200,
             },
