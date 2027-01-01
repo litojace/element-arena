@@ -96,3 +96,10 @@ runs from the same machine, never with a phone.
 from the champion closest to them, for grass, path, square and track (the
 courts' measure): never lower than before. The pond has
 `tests/visual/plaza-fight-contrast.spec.ts` for the fish and the line.
+
+## What is painted on the ground to be read
+
+Before a part of the ground replaces today's, lay the two side by side and
+look for what players read there: lane numbers, the pads' arrows, the Photo
+Spot's dashed ring (`plaza/marks.py`), and every still thing's shade
+(`still_shades` in `cut.py`, the same list as `plaza-still-shadows.ts`).
