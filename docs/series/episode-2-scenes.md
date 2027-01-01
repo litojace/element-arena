@@ -46,7 +46,7 @@ it is filmed once more before it is shown.
 | Scene | Shots  | State  | Hours | Rounds | Yes    |
 | ----- | ------ | ------ | ----- | ------ | ------ |
 | 1     | 1–7    | locked | 5     | 7      | 1 Jan  |
-| 2     | 8–14   | locked | 6     | 5      | 31 Dec |
+| 2     | 8–14   | locked | 7.5   | 6      | 1 Jan  |
 | 3     | 15–20  | locked | 4.4   | 6      | 1 Jan  |
 | 4     | 21–26  | locked | 10.3  | 12     | 31 Dec |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
