@@ -48,7 +48,7 @@ it is filmed once more before it is shown.
 | 1     | 1–7    | locked | 2.8   | 5      | 31 Dec |
 | 2     | 8–14   | locked | 6     | 5      | 31 Dec |
 | 3     | 15–20  | locked | 2.4   | 4      | 31 Dec |
-| 4     | 21–26  | waits  | 9     | 9      |        |
+| 4     | 21–26  | again  | 9.7   | 10     |        |
 | 5     | 27–31  | locked | 4.3   | 5      | 31 Dec |
 | 6     | 32–39  | waits  | 10.2  | 10     |        |
 | 7     | 40–43b | locked | 4.5   | 5      | 30 Dec |
@@ -67,8 +67,8 @@ approved videos stay in use until the owner's yes to an old-beside-new picture.
 The owner sent 4 and 6 back the same day: a shadow over the box, toes cut off by
 it, and the bench's end that trembled in 36. The lead's order of filming since:
 
-1. 4 and 6 (33 to 37 and 39): filmed, passed by the council (vault 1bca999da);
-   both go to the owner together, through the lead.
+1. 6 (33 to 37 and 39) waits for the owner (vault 5d566365d). 4 (23 to 25b) is
+   filmed again with the run and the leap the owner approved.
 2. 12, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`). 12 carries the lamps' sound the owner chose: A2
    (`plan/lamps-back.ts`). Then one line to the composer.
@@ -85,6 +85,15 @@ in 21 and 22 it fell outside the picture.
 
 Left as it is, by name: 7 (a sliver of shadow in 42b and 43, too small to see);
 the landing in 39; the order changes in `film/swaps-that-are-meant.ts`.
+
+**A mend of a shadow or an edge never changes how anybody moves or stands in an
+approved scene** (owner and lead, 31 December: scene 4's shadows had been mended
+by shortening Cindrake's run). Mend the shadow, never the pose, the step, the
+place or the camera. If it can't be done without, ask the lead first, with a
+strip of before and after. Proof before filming: everything each picture stages
+(places, legs, arms, leans, props, camera), as numbers, against the code of the
+owner's yes; for scenes 1 to 12 that is `af8dd0f3c`. Cindrake's foot passing
+before the box's side as it runs (24, 25, 25b, 27) is as the owner approved it.
 
 The rules, and where the engine keeps them (paths under
 `scripts/series/episodes/ep2/`, but `continuity/` and `engine/`):
@@ -105,7 +114,6 @@ The rules, and where the engine keeps them (paths under
 | The throwing arm is whole, from its paw to its shoulder | `cast/paw-in-fire.ts` (`throwing`)                       |
 | A blink never opens shut eyes, and no eye flashes       | `engine/held-lids.ts`, `film/check-eyes.mts`             |
 | A box in the air has the shadow it has when it stands   | `cast/box-alone.ts`, `cast/box-foot.ts`                  |
-| No foot swings over a thing that is pushed              | `engine/gait.ts` (`keepsBehind`)                         |
 
 Then the film is joined, with the new dread music, when the lead says so.
 `check-vault.mts <vault> <vault>/again` tells whether each video has as many
