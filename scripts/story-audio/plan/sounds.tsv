@@ -26,7 +26,7 @@ ch1.coach	still-ringing	crystalChime@900	A great old tussle still ringing in the
 ch1.rumpWon	new-champion	whistle@250	Cocoa whistles in the new camp champion	off	Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle
 ch1.canyon	you-and-i	patter@2600	Loose rock drops from the canyon wall as Pangrove warns you	ok	
 ch1.askWhy	gate-wins	bonk@1840	Wombolder charges the Coliseum gate and the gate wins	off	Stone on stone, the pillar's own hit; this gate is timber and iron
-ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	A boar imitated by its author's own voice, slowed down; not listened to
+ch1.askWhy	three-plans	snort@2300	Something big snorts behind the shut gate: Cragmuff *	unsure	From a dinosaur pack made of horse snorts; Cragmuff is a ram
 ch1.askWhy	planted-what	snore@1300	Terradon falls asleep right before the answer	ok	
 ch1.knockWon	gate-opens	keeperNote@300	The old pillar sings DO, and the gate opens	ok	
 ch1.goAway	alone	hum@200	The sick Hum in the arena where Cragmuff holds the mountain	ok	

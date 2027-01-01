@@ -35,7 +35,7 @@ By that measure 32 miss, from 16 cues, and 28 are unsure: `snore` ×7, `pyrandaS
 | `ch1.rumpWon` new-champion   | whistle      | Cocoa whistles in the new camp champion                          | **Misses:** Source is steam_whistle.wav sped up 3.7 times, not a coach's pea whistle          |
 | `ch1.canyon` you-and-i       | patter       | Loose rock drops from the canyon wall as Pangrove warns you      | its source fits                                                                               |
 | `ch1.askWhy` gate-wins       | bonk         | Wombolder charges the Coliseum gate and the gate wins            | **Misses:** Stone on stone, the pillar's own hit; this gate is timber and iron                |
-| `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: A boar imitated by its author's own voice, slowed down; not listened to               |
+| `ch1.askWhy` three-plans     | ★ snort      | Something big snorts behind the shut gate: Cragmuff              | Unsure: From a dinosaur pack made of horse snorts; Cragmuff is a ram                          |
 | `ch1.askWhy` planted-what    | snore        | Terradon falls asleep right before the answer                    | its source fits                                                                               |
 | `ch1.knockWon` gate-opens    | keeperNote   | The old pillar sings DO, and the gate opens                      | its source fits                                                                               |
 | `ch1.goAway` alone           | hum          | The sick Hum in the arena where Cragmuff holds the mountain      | its source fits                                                                               |

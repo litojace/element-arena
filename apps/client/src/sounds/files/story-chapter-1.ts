@@ -17,7 +17,7 @@ export const STORY_CHAPTER_1_SOUNDS = {
   "story-rumble": { url: rumbleUrl, gain: 0.056 },
   "story-whistle": { url: whistleUrl, gain: 0.042 },
   "story-crystal-chime": { url: chimeUrl, gain: 0.043 },
-  "story-snort": { url: snortUrl, gain: 0.184 },
+  "story-snort": { url: snortUrl, gain: 0.127 },
   "story-settle": { url: settleUrl, gain: 0.062 },
   "story-pebbles": { url: pebblesUrl, gain: 0.119 },
   "story-bonk": { url: bonkUrl, gain: 0.367 },

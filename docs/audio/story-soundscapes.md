@@ -7,7 +7,7 @@ So nobody speaks in the story. Each page sounds like its place, more of what it 
 **Approved by the owner, by ear, on 27 Dec 2026** ("Duyệt âm thanh truyện"), as they stand in 2.0 (#1946).
 Later chapters follow the same levels and style without a new approval.
 
-**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns and a bubble comes in without a sound; a place has no birds, gulls, frogs or drips of its own any more, and plays 4 dB softer than approved, under the page's sounds. No comic has music. What stays and why: [docs/story-audio](../story-audio/README.md).
+**Fewer sounds since 31 Dec 2026** (owner: "hiện tại âm thanh tùm lum quá rối"): a panel plays one sound, the one it is about, or none; a page turns without a sound, and a bubble pops only where it covers nothing; a place has no birds, gulls, frogs or drips of its own any more, and plays 4 dB softer than approved, under the page's sounds. No comic has music. What stays and why: [docs/story-audio](../story-audio/README.md).
 
 ## The rules
 

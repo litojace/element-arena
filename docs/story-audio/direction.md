@@ -14,26 +14,27 @@ The owner, 31 Dec 2026, after hearing chapter 1 with a tune of its own: "t nghĩ
 
 The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 
-- **Every speech pop, page turn and stray** (birds, gusts, drips nobody asked for): about two thirds of all sounds.
+- **Every page turn and stray** (birds, gusts, drips nobody asked for). With the pops they were about two thirds of all sounds.
+- **A speech bubble's pop,** where it would cover something: within 0.4 s of a sound of the page, or while a plot note rings (`comic-cues.ts`). Elsewhere a bubble pops, as in 2.0.
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
-What is left is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down. Chapters 5 and 7 are still to be cut this way.
+What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down. Chapters 5 and 7 are still to be cut this way.
 
 ## The mix
 
 Loudest 50 ms in a phone's range at the default sliders; a place's is its median:
 
-| Sound                  | Level                   | What the place behind does |
-| ---------------------- | ----------------------- | -------------------------- |
-| The one big hit        | −29 dB                  | Goes on                    |
-| A Keeper's note        | −30 dB                  | Down 24 dB                 |
-| The Hum, the sour note | −34 dB                  | Down 24 dB                 |
-| The "mm"               | As before, about −49 dB | Down 24 dB                 |
-| An effect              | −36 dB                  | Goes on                    |
-| What goes on and on    | −40 dB                  | Goes on                    |
-| A place                | −47 to −43 dB           |                            |
+| Sound                  | Level                  | What the place behind does |
+| ---------------------- | ---------------------- | -------------------------- |
+| The one big hit        | −29 dB                 | Goes on                    |
+| A Keeper's note        | −30 dB                 | Down 24 dB                 |
+| The Hum, the sour note | The owner's, about −42 | Down 24 dB                 |
+| The "mm"               | The owner's, about −49 | Down 24 dB                 |
+| An effect              | −36 dB                 | Goes on                    |
+| What goes on and on    | −40 dB                 | Goes on                    |
+| A bubble's pop         | −38 dB                 | Goes on                    |
+| A place                | −47 to −43 dB          |                            |
 
-- **The "mm"** keeps the level the owner chose by ear (22 Dec): it is for a player who listens.
-- **The Hum and the sour note** (21 Dec, by ear, about −42 dB) came up to −34. A page may set one further off, never over it. Their pitches are the owner's.
+- **The Hum and the sour note** (21 Dec) **and the "mm"** (22 Dec) keep the level and the pitch the owner chose by ear.
 - **A place** is 4 dB under the level the owner approved on 27 Dec, so that an effect stands over its loudest moments.

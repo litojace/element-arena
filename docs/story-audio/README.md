@@ -45,6 +45,10 @@ All 107 comics, played on Auto in English: 61.6 minutes, 2,563 sounds of 161 kin
 
 `c8.seed` seven-names scores second (seven held notes at once), but that is the scene: it stays.
 
+## The film
+
+[game-sounds-only.mp4](game-sounds-only.mp4) is chapter 1's first and last comics as the running game plays them, on Auto, in English: sounds and the bubbles' pops, no music. It is raised 9 dB for listening; the game at its default sliders is that much quieter.
+
 ## Do it again
 
 ```bash

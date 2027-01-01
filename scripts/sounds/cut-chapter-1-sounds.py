@@ -46,8 +46,10 @@ bell = load("x-100-CC0-SFX_0/bell_01.ogg")
 chime = lambda factor: fade(speed(bell, factor), 0.004, 0.35)
 save("story-crystal-chime", mix((chime(0.75), 0, 0.8), (chime(1.0), 0.22, 0.6), (chime(0.89), 0.55, 0.5)))
 
-# Panel 11: a heavy snort, two puffs: a boar's, slowed to a bigger beast.
-save("story-snort", fade(speed(load("boar_0.ogg", 0.0, 0.38), 0.62), 0.005, 0.12))
+# Panel 11: a heavy snort, two puffs: horse snorts, slowed to a bigger beast.
+horse = speed(load("small_dino_raspy_calls.mp3", 0.04, 0.56), 0.72)
+again = speed(load("small_dino_raspy_calls.mp3", 1.12, 1.56), 0.68)
+save("story-snort", mix((fade(horse, 0.03, 0.25), 0, 1), (fade(again, 0.03, 0.3), 0.84, 0.75)))
 
 # Panel 11: stone settling after the fight's dust.
 save("story-settle", fade(far_off(load("cave_in_-_starninjas_0.ogg", 2.1, 4.0), 2600), 0.1, 1.0))
