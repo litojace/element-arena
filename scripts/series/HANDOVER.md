@@ -255,6 +255,7 @@ npx tsx scripts/series/check-silence.mts <work folder>
 npx tsx scripts/series/check-blinks.mts
 npx tsx scripts/series/check-step-sounds.mts
 npx tsx scripts/series/check-trembles.mts
+npx tsx scripts/series/check-leg-lines.mts
 npx tsx scripts/series/check-rests.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 first-knock@11.2
 npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
@@ -395,7 +396,7 @@ turning over. Then run `check-arms.mts`, `check-paws.mts` and
       one went on serving the old files. No line trembles (`check-trembles.mts`);
       Voltkit's shoulders at the box as the owner approved them; a leg's back and
       the rump are one outline (`props/one-line.ts`), and a foot drawn up under
-      the belly keeps its sole only (`props/heel.ts`). The first and last frame
+      the belly keeps its sole only (`props/heel.ts`; soft legs: `props/leg-line.ts`). The first and last frame
       of every shot: `renders/ep1-cut-8e-first-last-1.jpg` to `-7.jpg`; the
       frames on both sides of every cut: `renders/ep1-cut-8e-cuts-1.jpg` to
       `-8.jpg`. Nobody has listened to it
@@ -960,6 +961,9 @@ that move them were. Seven causes, each mended where it starts:
   begins where it crosses the torso's own (`props/built-arm.ts`), the torso's runs on
   under the chin (`props/torso-edge.ts`), a wing's root under the torso
   (`engine/film-wings.ts`), and an arm cut by a lid's edge is drawn in one piece.
+
+`check-leg-lines.mts` follows the line of every soft leg, where no arm lies over it:
+a cut end, a corner, or a line that is there all at once fails.
 
 `check-trembles.mts` follows every head's and body's outline and every bent arm's
 joints through the film: more than half a pixel to and fro about its own smooth

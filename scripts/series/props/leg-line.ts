@@ -33,7 +33,7 @@ const LOOKS_OUT = { none: 3, all: 8 } as const;
 /** How far in under that edge nobody can tell one stretch from the next. */
 const UNDER_IT = 2;
 
-const smooth = (from: number, to: number, at: number) => {
+export const smooth = (from: number, to: number, at: number) => {
   const k = clamp((at - from) / (to - from));
   return k * k * (3 - 2 * k);
 };

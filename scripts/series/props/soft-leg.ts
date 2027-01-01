@@ -24,7 +24,8 @@ import {
   opensAt,
   type Leg,
 } from "./leg";
-import { thicknessOf, type LegLine } from "./leg-line";
+import { smooth, thicknessOf, type LegLine } from "./leg-line";
+import { besideBody } from "./beside-body";
 import { bandAlong, drawLineAlong, pathOf } from "./one-line";
 
 /** One with its sole down, its body looking to one side. */
@@ -88,11 +89,37 @@ function drawSoftLine(
 /** Where its line is not, its fur goes over into the body's within so far of
  *  its edge, in so many steps: a dark foot had an edge of its own there. */
 const OPEN = { wide: 8, steps: 8 } as const;
+/** One that looks out past its body has a line there, and its own fur up to
+ *  that: from so far out it goes over into that body less, from so far on not
+ *  at all. Each point of it takes the mean of so many on either side. */
+const OWN_FUR = { from: 1, all: 4, evens: 8 } as const;
+/** How far it goes over into that body, at each point of its edge, and that
+ *  body's coat where it looks out past it. */
+function joinsOnto(c: CanvasRenderingContext2D, leg: SideLeg, bare: Draw) {
+  const { edge, joined } = lineOf(leg);
+  if (leg.falls) return { joined };
+  const { length } = edge,
+    { out, coat } = besideBody(c, bare, edge, builtOf(leg)),
+    still = joined.map(
+      (it, i) => it * (1 - smooth(OWN_FUR.from, OWN_FUR.all, out[i])),
+    ),
+    evened = joined.map((it, i) => {
+      let sum = 0;
+      for (let n = -OWN_FUR.evens; n <= OWN_FUR.evens; n++)
+        sum += still[(i + n + length) % length];
+      return Math.min(it, sum / (OWN_FUR.evens * 2 + 1));
+    });
+  return { joined: evened, coat };
+}
 /** Paint all along that edge, from all there to nothing so far inside it; the
  *  more of its line there is, the nearer. */
-function drawOpenEdge(c: CanvasRenderingContext2D, leg: SideLeg) {
+function drawOpenEdge(
+  c: CanvasRenderingContext2D,
+  leg: SideLeg,
+  joined: readonly number[],
+) {
   const { from, unit } = builtOf(leg),
-    { edge, joined } = lineOf(leg);
+    { edge } = lineOf(leg);
   c.save();
   c.translate(from.x, from.y);
   c.scale(unit, unit);
@@ -124,20 +151,36 @@ const moved =
     drawsTorso(c);
   };
 /** Its body's coat along that open edge, and none of that body's own line:
- *  where the line under it is, the coat from a little over that; then the rest
- *  in its own place, so nothing shows where the two meet. */
+ *  out past that body, one flat tone of it; where the line under it is, the
+ *  coat from a little over that; then the rest in its own place, so nothing
+ *  shows where they meet. */
 function drawCoatAtOpenEdge(
   c: CanvasRenderingContext2D,
   leg: SideLeg,
   { draw: drawsTorso, bare }: Torso,
 ) {
-  const open = [
-    (on) => drawItsFur(on, leg),
-    (on) => drawOpenEdge(on, leg),
-    aheadOfItsRump(drawsTorso, leg),
-  ] satisfies Draw[];
-  const lay = (coat: Draw, clearUp: number) =>
-    drawWithin(c, coat, ...open, moved(drawsTorso, leg, -2, clearUp));
+  const { joined, coat } = joinsOnto(c, leg, bare.draw),
+    open = [
+      (on) => drawItsFur(on, leg),
+      (on) => drawOpenEdge(on, leg, joined),
+    ] satisfies Draw[];
+  if (coat)
+    drawWithin(
+      c,
+      (on) => {
+        on.fillStyle = coat;
+        on.fillRect(leg.from.x - WIDE, leg.from.y - WIDE, WIDE * 2, WIDE * 2);
+      },
+      ...open,
+    );
+  const lay = (picture: Draw, clearUp: number) =>
+    drawWithin(
+      c,
+      picture,
+      ...open,
+      aheadOfItsRump(drawsTorso, leg),
+      moved(drawsTorso, leg, -2, clearUp),
+    );
   lay(moved(bare.draw, leg, 0, 2), 0);
   lay(bare.draw, -2);
 }

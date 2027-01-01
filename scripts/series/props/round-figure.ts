@@ -317,7 +317,10 @@ function drawLeg(studio: Studio, p: Placed, pose: LegPose, torso: Torso) {
     if (studio.softLegs && ahead) {
       const soft = { ...grown, soft: true };
       drawSoftLeg(c, soft, torso);
-      studio.legLines.push({ who: bent.who, leg: pose.leg, ...lineOf(soft) });
+      studio.legLines.push({
+        ...{ who: bent.who, leg: pose.leg, turns: true },
+        ...lineOf(soft),
+      });
     } else drawGrownLeg(c, grown, torso.draw);
   } else drawBentLeg(c, { ...bent, lies, ahead: toes });
   const limb: DrawnLimb = {

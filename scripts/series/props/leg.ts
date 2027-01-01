@@ -65,6 +65,8 @@ export interface Leg {
   soft?: boolean;
   /** The arms that lie over a soft one, in the place's units. */
   under?: readonly ArmOver[];
+  /** Its body falls (engine/lean.ts). */
+  falls?: boolean;
 }
 
 /** Half as wide as it is at the hip, the knee and the ankle. */

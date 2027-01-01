@@ -148,7 +148,12 @@ export async function createStudio(
     /** Whether the shot on now asks for soft legs (episode.ts). */
     softLegs: false,
     /** The line round each soft leg in this frame, for check-leg-lines.mts. */
-    legLines: [] as (LegLine & { who: string; leg: LegPart })[],
+    legLines: [] as (LegLine & {
+      who: string;
+      leg: LegPart;
+      /** Its body turns round in space (props/round-figure.ts). */
+      turns?: boolean;
+    })[],
     /** Whoever this frame drew, once somebody asks to see how they are built
      *  (engine/construction.ts). */
     built: undefined as Built[] | undefined,

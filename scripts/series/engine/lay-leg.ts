@@ -1,4 +1,5 @@
 /** One leg the scene bends, laid on the picture: alone, nothing noted down. */
+import { hangsDown, stands } from "./lean";
 import { drawGrownLeg } from "../props/grown-leg";
 import { drawBentLeg } from "../props/leg";
 import { farFromMiddle, type ArmOver, type LegLine } from "../props/leg-line";
@@ -56,11 +57,16 @@ export function layLeg(
     const facing = studio.figures.facing(p.id),
       ahead = facing === "right" ? 1 : facing === "left" ? -1 : 0,
       drawn = { ...bent, lies: liesWhen(overBody), ahead },
-      torso = drawsTorso(studio, p);
+      torso = drawsTorso(studio, p),
+      isSoft =
+        studio.softLegs && ahead && pose.toes !== "up" && hangsDown(p.turn);
     if (!overBody) drawBentLeg(on, drawn);
-    else if (studio.softLegs && ahead && pose.toes !== "up") {
+    else if (isSoft) {
       const under = armsOver(studio, p).flatMap((it) => [it.upper, it.fore]),
-        soft = { ...drawn, ahead, soft: true, under };
+        soft = {
+          ...{ ...drawn, ahead, soft: true, under },
+          falls: !stands(p.turn),
+        };
       drawSoftLeg(on, soft, {
         draw: torso,
         bare: { draw: drawsTorso(studio, p, { bare: true }), side: 1 },

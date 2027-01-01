@@ -7,6 +7,8 @@ import type { Seen } from "./spells";
 export interface LegLineAt extends LegLine {
   frame: number;
   name: string;
+  /** Its body turns round in space then. */
+  turns?: boolean;
 }
 /** Thinner than that, of a whole one, a line is as good as none. */
 const THERE = 0.1;
@@ -16,8 +18,9 @@ const CUT = 0.2;
 /** It turns no more than that from one point to the next, in radians: more is
  *  a corner. */
 const CORNER = 0.45;
-/** From one frame to the next no point of it gets more thicker than that. */
-const AT_ONCE = 0.75;
+/** From one frame to the next no point of it gets more thicker than that: a
+ *  hair first, then all of it, reads as a line that fades in. */
+const AT_ONCE = 0.9;
 
 /** How far that edge turns at each of its points. */
 function turnsOf(edge: LegLine["edge"]) {
@@ -68,8 +71,10 @@ export function faultsOf(it: LegLineAt): Seen[] {
   ];
 }
 /** How much thicker or thinner it is than in the frame before, where that is
- *  most: at the same share of its way round, and seen in both. */
+ *  most: at the same share of its way round, and seen in both. None for one who
+ *  turns round: from one frame to the next that shows another side of its leg. */
 export function changeFrom(before: LegLineAt, now: LegLineAt): Seen[] {
+  if (before.turns || now.turns) return [];
   const much = Math.max(
     ...now.over.map((it, i) => {
       const { length } = before.over,
