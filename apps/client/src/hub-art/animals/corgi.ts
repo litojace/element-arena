@@ -7,6 +7,15 @@ import {
   walkOn,
   type GaitSpec,
 } from "./gait";
+import { COAT, CREAM, DEEP, LIGHT, LINE, WHITE } from "./corgi-coat";
+import { makeCorgiTurned } from "./corgi-turned";
+import {
+  CORGI_FEET,
+  CORGI_SAT,
+  makeCorgiViews,
+  type CorgiPose,
+} from "./corgi-views";
+import { gaitAt, type Heading } from "./heading";
 import { joint, reachTo, traceLimb, type Pt } from "./limb";
 import {
   outline,
@@ -15,6 +24,7 @@ import {
   type Brushes,
   type Ctx,
   type Knot,
+  type Sprite,
 } from "./kit";
 
 /**
@@ -24,13 +34,6 @@ import {
  * (coat, haunch, neck, head, ears, muzzle), then posed on its joints: it
  * trots, sits, sniffs the ground, bows in a stretch, pants and barks.
  */
-const COAT = "#eb9b47",
-  DEEP = "#b8661f",
-  LIGHT = "#ffd596",
-  WHITE = "#fff8ee",
-  CREAM = "#f7e3c6",
-  LINE = "#5c3420";
-
 /** Where its joints are, standing: the hip, and the shoulder from it. */
 const HIP: Pt = [-13, -16.5],
   SPINE = 25;
@@ -48,6 +51,21 @@ const GAIT: GaitSpec = {
   swing: 0.5,
   lift: 4,
 };
+/** The same dog's feet where the other headings show them. */
+const GAITS = Object.fromEntries(
+  (["frontSide", "front", "backSide", "back"] as const).map((h) => [
+    h,
+    { up: gaitAt(h, GAIT, CORGI_FEET), sat: gaitAt(h, GAIT, CORGI_SAT) },
+  ]),
+) as Record<Exclude<Heading, "side">, { up: GaitSpec; sat: GaitSpec }>;
+/** How long its shadow lies, against the side's. */
+const LONG: Record<Heading, number> = {
+  side: 1,
+  frontSide: 0.84,
+  front: 0.58,
+  backSide: 0.84,
+  back: 0.58,
+};
 /** Sitting, the hind feet come under it. */
 const SAT: GaitSpec = {
   ...GAIT,
@@ -64,6 +82,10 @@ export interface DogLook {
   pant?: boolean;
   /** The dog itself: it keeps its own walk (gait.ts). */
   who?: object;
+  /** The way it faces; `face` mirrors every one but front and back. */
+  heading?: Heading;
+  /** Its head tipped to a side (radians), as a puzzled dog's. */
+  tip?: number;
 }
 
 export function makeCorgi(K: AnimalKit, B: Brushes) {
@@ -501,7 +523,14 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /* ------------------------------------------------------------- the dog */
 
   /** A leg from its first joint in the body down to the paw. */
-  function leg(g: Ctx, pts: Pt[], r: number[], far: boolean, lean: number) {
+  function leg(
+    g: Ctx,
+    pts: Pt[],
+    r: number[],
+    far: boolean,
+    lean: number,
+    foot?: Sprite,
+  ) {
     const [a, b] = [pts[0], pts[pts.length - 1]],
       coat = far ? dk(COAT, 0.2) : COAT,
       sock = far ? "#dcc6b6" : WHITE,
@@ -526,7 +555,8 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     g.stroke();
     g.fillStyle = hue(far ? 1 : 0);
     g.fill();
-    blit(g, paw(far), b[0] + 0.6, b[1], 1, false, 1, lean);
+    if (foot) blit(g, foot, b[0], b[1]);
+    else blit(g, paw(far), b[0] + 0.6, b[1], 1, false, 1, lean);
   }
   /** A hind leg: hip, knee forward, hock back, foot. `sat` lays the foot
    *  flat under a sitting dog. */
@@ -557,7 +587,20 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     o: DogLook = {},
   ) {
     const w = walkerOf(o.who, "corgi"),
-      dt = walkOn(w, st === "sit" ? SAT : GAIT, t, x, y, face, s),
+      heading = o.heading ?? "side",
+      dt = walkOn(
+        w,
+        heading === "side"
+          ? st === "sit"
+            ? SAT
+            : GAIT
+          : GAITS[heading][st === "sit" ? "sat" : "up"],
+        t,
+        x,
+        y,
+        face,
+        s,
+      ),
       since = doing(w, st, t),
       sit = hold(w, "sit", st === "sit" ? 1 : 0, dt, 8),
       go = w.go,
@@ -583,12 +626,29 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       beat = w.stride * Math.PI * 4,
       bob = go * (Math.cos(beat) * 0.8 - 0.4) - yap * 1.2,
       breath = Math.sin(t * (o.pant ? 9 : 2.6)) * (o.pant ? 0.25 : 0.18);
-    shadow(g, x, y, 26 * s, 6.4 * s, 0.28);
+    const long = LONG[heading];
+    shadow(g, x, y, 26 * long * s, 6.4 * (1.3 - long * 0.3) * s, 0.28);
     g.save();
     g.translate(x, y);
     g.scale(turned(w.turn) * s, s);
     g.lineCap = "round";
     g.lineJoin = "round";
+    if (heading !== "side") {
+      views.draw(g, heading, w.feet, {
+        sit,
+        go,
+        beat,
+        wag: Math.sin(t * (st === "walk" ? 11 : 15)) * (0.5 + 0.5 * pant),
+        breath,
+        tip: o.tip ?? 0,
+        low: Math.max(sniff, bow * 0.2),
+        open: Math.max(yap, pant * (0.8 + Math.sin(t * 9) * 0.12)),
+        flick: swell(t % 5.3, 0, 0.24, 0.1) * 0.4,
+        blink: swell(t % 4.4, 0, 0.2, 0.08),
+      });
+      g.restore();
+      return;
+    }
     // The hip and the shoulder: sitting drops the hip, a bow the chest.
     const hip: Pt = [
         HIP[0] + sit * 3 + bow * -2,
@@ -710,6 +770,53 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     g.restore();
     g.restore();
   }
+  /** The head turned a little toward us, as from the side. */
+  function cornerHead(g: Ctx, p: CorgiPose) {
+    const flop = p.go * Math.sin(p.beat - 1.2) * 0.1 + p.low * 0.25;
+    blit(g, ear(true), 6.6, -7.6, 1, false, 1, 0.3 - flop);
+    blit(g, ear(false), -5.8, -7.4, 1, false, 1, -0.24 - flop - p.flick);
+    blit(g, skull(), 0, 0);
+    if (p.open > 0.04) {
+      g.save();
+      g.translate(8, 6.4);
+      g.scale(0.7 + p.open * 0.3, p.open);
+      blit(g, jaw(), 0, 0);
+      g.restore();
+    }
+    blit(g, muzzle(), 6.2, 4);
+    look(g, 1.2, -1.4, eyes, p.blink, 0);
+  }
+  /** The collar round a neck seen from the front or from behind. */
+  function band(g: Ctx, [x, y]: Pt, wide: number, tag: boolean) {
+    const c = "#4fb3ff";
+    for (const [color, w] of [
+      [ink(c), 2.4 + PEN * 2],
+      [c, 2.4],
+      [lt(c, 0.5), 0.7],
+    ] as const) {
+      g.strokeStyle = color;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x - wide, y - 1.6);
+      g.quadraticCurveTo(x, y + 2.6, x + wide, y - 1.6);
+      g.stroke();
+    }
+    if (!tag) return;
+    dot(g, x, y + 3.2, 1.9);
+    fillLine(g, "#ffd65b", "#8a5a10", 0.6);
+    soft(g, x - 0.5, y + 2.6, 0.9, 0.9, "#ffffff", 0.9);
+  }
+  const views = makeCorgiViews(K, makeCorgiTurned(K, B), {
+    leg,
+    neck,
+    haunch,
+    tail,
+    ear,
+    jaw,
+    cornerHead,
+    collar: band,
+  });
+
   /** The eyes, their lids closing and opening over a blink. */
   function look(
     g: Ctx,
@@ -772,6 +879,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       eyes(v);
       paw(v);
     }
+    views.warm();
   }
   return { corgi, warm };
 }
