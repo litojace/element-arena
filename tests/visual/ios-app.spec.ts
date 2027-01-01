@@ -6,6 +6,7 @@ import {
   pushUntilBattle,
   snap,
   startPractice,
+  resultsTakePresses,
 } from "./helpers";
 import { LARGE_IPAD_PIXEL_BUDGET } from "../../apps/client/src/render-budget";
 
@@ -92,6 +93,7 @@ test("iOS Home Screen resumes the hub and releases the old battle canvas on retu
       w.__snap.vsBot = true;
       w.__push();
     });
+    await resultsTakePresses(page);
     await page.locator("#return").tap();
     await expect(page.locator("#lobby-play")).toBeVisible();
     await expect(page.locator("#game canvas")).toHaveCount(0);

@@ -475,3 +475,10 @@ export async function dismissBought(page: Page) {
     .click();
   await expect(page.locator(".bought")).toHaveCount(0);
 }
+
+/** The results are up and take a press: one that leaves them waits until the
+ *  thumb of the fight has rested (results/screen/match-thumb.ts). */
+export async function resultsTakePresses(page: Page) {
+  await expect(page.locator(".rx")).toBeVisible();
+  await page.waitForTimeout(750);
+}

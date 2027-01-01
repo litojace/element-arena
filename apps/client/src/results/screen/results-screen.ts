@@ -145,7 +145,7 @@ function listen(root: HTMLElement, champion: CharacterId | undefined) {
   const thumb = new MatchThumb(performance.now());
   // A tap finishes the show; it still presses what it lands on.
   root.addEventListener("pointerdown", () => {
-    thumb.press(performance.now());
+    thumb.down(performance.now());
     root.classList.add("is-shown");
     finishStage();
     finishStory(root.querySelector<HTMLElement>(".rx-words")!);
@@ -153,10 +153,12 @@ function listen(root: HTMLElement, champion: CharacterId | undefined) {
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
     // (Without a pointer, detail is 0: a key, or a controller.)
-    const ours = thumb.takeClick() || !event.detail;
-    if (!ours || !button || button.disabled) return;
+    const press = event.detail ? thumb.takeClick() : "meant";
+    if (press === "lifted" || !button || button.disabled) return;
     if (button.id === DETAILS_BUTTON) return toggleDetails(root, true);
     if (button.dataset.uiClose !== undefined) return toggleDetails(root, false);
+    // Details can be closed again; the rest leave the results for good.
+    if (press === "early") return;
     if (button.dataset.spirePrize !== undefined) {
       if (open?.view.prize && champion)
         openNextPrize(open.view.prize, champion);

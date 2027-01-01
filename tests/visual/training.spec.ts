@@ -117,13 +117,14 @@ for (const size of PHONES)
     // The finish, Attack held to the last: lifting that finger presses
     // nothing of what has come up under it.
     await expect.poll(() => stepNow(page)).toBe(LAST);
-    await hand.down(await middle(page, controlOf(1)));
+    const attack = await middle(page, controlOf(1));
+    await hand.down(attack);
     await finished(page);
     await expect(page.locator(".rx")).toBeVisible();
     await hand.up();
     // Nor do the taps of a player who has not seen it end yet.
     for (let tap = 0; tap < 4; tap++) {
-      await hand.down(await middle(page, ".rx-foot .is-primary"));
+      await hand.down(attack);
       await hand.up();
     }
     await page.waitForTimeout(400);
