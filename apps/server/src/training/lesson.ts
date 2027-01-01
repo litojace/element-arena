@@ -26,7 +26,7 @@ import type { Arena } from "../simulation.js";
  *  left, and the rival comes from there: a phone's skill buttons cover the
  *  right of the court. */
 export const TRAINING_SPOT = { x: 800, y: 450, r: 70 };
-export const TRAINING_START: Vec = { x: 1050, y: 450 };
+export const TRAINING_START: Vec = { x: 1020, y: 450 };
 const RIVAL_START: Vec = { x: 150, y: 450 };
 /** How far off the rival stands. */
 const RIVAL_GAP = 250;

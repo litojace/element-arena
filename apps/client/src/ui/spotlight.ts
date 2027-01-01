@@ -24,7 +24,8 @@ export type Side = "below" | "above" | "left" | "right" | "center";
 const GAP = 12;
 /** Room kept from the screen's (safe) edges. */
 const EDGE = 8;
-/** How much further from its target a bubble may go to cover nothing. */
+/** How far from its first place by the target a bubble may go to cover
+ *  nothing. */
 const SLIDE = 32;
 const SLIDE_STEP = 4;
 
@@ -90,16 +91,21 @@ export function placeBubble(
   if (high && below) return spotOf("below");
   const covers = (at: { x: number; y: number }) =>
     avoid.reduce((sum, r) => sum + overlap(r, { ...at, ...bubble }), 0);
+  // Still on something: a little further along, if that clears it.
+  const slid = (side: Side) => {
+    const at = spotOf(side),
+      ways = side === "above" ? [-1] : side === "below" ? [1] : [1, -1];
+    for (let by = 0; by <= SLIDE; by += SLIDE_STEP)
+      for (const way of ways) {
+        const y = clamp(at.y + way * by, minY, maxY);
+        if (!covers({ x: at.x, y })) return { ...at, y };
+      }
+    return at;
+  };
   // (Sorting keeps the order of equals: the most room first.)
   const [best] = (fits.length ? fits : sides.slice(0, 1))
-    .map(([side]) => spotOf(side))
+    .map(([side]) => slid(side))
     .sort((a, b) => covers(a) - covers(b));
-  // Still on something: a little further from the target, if that clears it.
-  const away = best.side === "above" ? -1 : best.side === "below" ? 1 : 0;
-  for (let by = 0; away && by <= SLIDE; by += SLIDE_STEP) {
-    const y = clamp(best.y + away * by, minY, maxY);
-    if (!covers({ x: best.x, y })) return { ...best, y };
-  }
   return best;
 }
 

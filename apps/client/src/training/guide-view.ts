@@ -40,7 +40,7 @@ const RING_GAP = 5;
 const PAW_SIZE = { small: 84, large: 104 };
 /** Where on a button's edge the paw touches it: this far below its side, so
  *  neither its picture nor the word along its foot is covered (radians). */
-const PAW_AT = 0.7;
+const PAW_AT = 0.45;
 /** How far the finger end reaches over that edge (CSS px). */
 const PAW_OVER = 3;
 /** Words this close to a button under them would mix with its own. */
@@ -160,7 +160,8 @@ export class GuideView {
     const x = at.x - size * (left ? 1 - PAW_TIP.x : PAW_TIP.x),
       y = at.y - size * PAW_TIP.y;
     paw.style.transform = `translate(${x}px, ${y}px)`;
-    return { x, y, w: size, h: size };
+    // (Its arm fades out, and may lie under the line.)
+    return { x: left ? at.x - hand : at.x, y: at.y, w: hand, h: hand };
   }
 
   private placeWords(ring: Rect | null, paw: Rect | undefined) {
