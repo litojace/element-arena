@@ -11,25 +11,18 @@ import { bows } from "../../ep2/cast/leaning";
 import type { Actor } from "../cast/roof-actors";
 import { cord } from "../props/cord";
 import { BAG, FORTY_FLOORS } from "../shots/forty-floors";
+import { BAG_LATE, PULLS } from "../plan/moments";
 import { shotOf, type Clip } from "./clip";
-import { comeBy, crawling, type Pull } from "./crawl";
+import { comeBy, crawling } from "./crawl";
 import { lineIn, saying } from "./lines";
 
 const LINE = lineIn(4, "ep3-02-pyranda");
-/** The last mitt slips, and hardly brings it on. */
-const PULLS: readonly Pull[] = [
-  { at: 0.8, long: 0.6, brings: 0.085 },
-  { at: 1.75, long: 0.6, brings: 0.085 },
-  { at: 2.7, long: 0.5, brings: 0.07 },
-  { at: 3.5, long: 0.25, brings: 0.015 },
-];
 const COMES = PULLS.reduce((all, { brings }) => all + brings, 0);
 /** Its arms give way, and it lies there. */
 const GIVES_WAY = [3.75, 4.3] as const;
 /** Dragged along on our side of its tail, its nuts in sight, it follows a pull a
  *  moment later. */
-const BAG_NEARER = 0.3,
-  BAG_LATE = 0.14;
+const BAG_NEARER = 0.3;
 /** Its cord: from the bag's neck, from the middle of its foot, to the coat's
  *  back, from where its owner is; in heights. */
 const CORD = {
@@ -111,6 +104,7 @@ function waiting(voltkit: Actor, t: number): Actor {
     ...{ ...voltkit, facing: t < TURNS_AT ? "right" : "left" },
     at: { ...voltkit.at, x, up: 0 },
     tail: tapping(t, taps),
+    plain: t >= SORRY_AT,
     mood: t < SORRY_AT ? "happy" : "worried",
     mouth: t < SORRY_AT ? "open" : "small",
     legs: walks ? gait.legs : undefined,
@@ -130,7 +124,7 @@ export const CRAWLS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 4),
   seconds: 5,
   faces: {
-    voltkit: [{ from: SORRY_AT, mood: "worried" }],
+    voltkit: [{ from: SORRY_AT, mood: "worried", plain: true, dims: 0.2 }],
   },
   moves: (t, { who: [pyranda, voltkit] }, { bagOnFloor }) => {
     const late = t - BAG_LATE,

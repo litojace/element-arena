@@ -7,6 +7,15 @@ export const STUCK = { thunk: 0.45, clicks: 0.74, back: 1.7 } as const;
 
 /** Shot 3: the door bangs open, it leaps, and comes down. */
 export const ARRIVES = { bangs: 0.06, leaps: 0.15, lands: 0.45 } as const;
+/** Shot 4: each pull brings Pyranda so much further, in heights; the last mitt
+ *  slips. The bag comes after it by so many seconds. */
+export const PULLS = [
+  { at: 0.8, long: 0.6, brings: 0.085 },
+  { at: 1.75, long: 0.6, brings: 0.085 },
+  { at: 2.7, long: 0.5, brings: 0.07 },
+  { at: 3.5, long: 0.25, brings: 0.015 },
+] as const;
+export const BAG_LATE = 0.14;
 /** Shot 5: something drips, far below. */
 export const DRIPS_AT = 3.42;
 

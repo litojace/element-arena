@@ -16,6 +16,8 @@ import { lineIn, saying } from "./lines";
 
 const WE_MADE_IT = lineIn(3, "ep3-n4-voltkit-made-it-1");
 const { bangs: BANGS, leaps: LEAPS, lands: LANDS } = ARRIVES;
+/** The leaf is out of its way. */
+const SEEN = BANGS + 0.06;
 /** How high it goes over the sill, in heights. */
 const LEAP = 0.34;
 /** It bounces on its toes with the words, once. */
@@ -55,7 +57,7 @@ export const BURSTS_OUT: Clip = {
   shot: shotOf(FORTY_FLOORS, 3),
   seconds: 2,
   faces: {
-    voltkit: [{ from: LOOKS, mood: "normal" }],
+    voltkit: [{ from: LOOKS, mood: "normal", plain: true }],
   },
   moves(t, { who: [voltkit] }) {
     const k = flownAt(t),
@@ -74,6 +76,7 @@ export const BURSTS_OUT: Clip = {
         up,
       },
       legs: legsAt(up),
+      plain: looks,
       mood: looks ? "normal" : "happy",
       mouth: saying(WE_MADE_IT, t, t < LANDS ? "agape" : "open", "happy"),
       tail: swaying(TAILS.pleased, t * 2.2, 8),
@@ -90,7 +93,11 @@ export const BURSTS_OUT: Clip = {
         alive(s, t, 5, 0.6);
         s.squash(
           1 + 0.09 * lands - 0.05 * bump(t, LEAPS, LANDS) + 0.012 * pants,
-          1 - 0.13 * lands + 0.06 * bump(t, LEAPS, LANDS) - 0.02 * pants,
+          1 -
+            0.13 * lands -
+            0.1 * (1 - ease(t, LEAPS - 0.02, LEAPS + 0.06)) +
+            0.06 * bump(t, LEAPS, LANDS) -
+            0.02 * pants,
         );
         // It turns on a small hop, and leans to see down the stairs.
         s.move(0, -2.5 * bump(t, LOOKS - 0.08, LOOKS + 0.12));
@@ -101,7 +108,8 @@ export const BURSTS_OUT: Clip = {
     return {
       lens: comesNearer(ease(t, LEAPS - 0.1, LANDS + 0.35)),
       state: { stairsDoor: doorAt(t) },
-      who: t < BANGS ? [] : [it],
+      // (Until the leaf has swung past it, it is in the dark behind it.)
+      who: t < SEEN ? [] : [it],
     };
   },
 };

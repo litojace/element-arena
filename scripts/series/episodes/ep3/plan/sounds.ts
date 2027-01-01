@@ -3,6 +3,8 @@
 import { gallopLands, RUNS } from "./gallop-lands";
 import {
   ARRIVES,
+  BAG_LATE,
+  PULLS,
   DRIPS_AT,
   STUCK,
   BADGE_CLINKS_AT,
@@ -92,8 +94,8 @@ export const SOUNDS: Readonly<Record<string, readonly Heard[]>> = {
     one("pats", ARRIVES.lands, "beside"),
     one("wood-ticks", ARRIVES.lands + 0.19, "under"),
   ],
-  "4": [0.15, 0.95, 1.75, 2.9].map((at) =>
-    one("cloth-drags", at, -14, { for: 0.55 }),
+  "4": PULLS.map(({ at, long }) =>
+    one("cloth-drags", at + BAG_LATE, -14, { for: long }),
   ),
   "5": [
     one("shaft-air", 0, "far", { for: 3.9 }),

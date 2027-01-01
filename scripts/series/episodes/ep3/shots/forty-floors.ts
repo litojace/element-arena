@@ -33,7 +33,7 @@ const EARS_LOW = { ears: 0.4 } as const;
 
 /** Shot 3: where it leaps from, and where it comes down: past the open door,
  *  where shot 4 finds it. */
-export const IN_THE_DOOR = { x: -5, y: -2.55 } as const;
+export const IN_THE_DOOR = { x: -5.02, y: -2.28 } as const;
 const COMES_DOWN = { x: -4.12, y: -1.5, up: 0 } as const;
 /** The whole roof as the door bangs; then nearer, with Voltkit. */
 const WHOLE_ROOF = { at: -3.1, wide: 5.6, horizon: 830 },
