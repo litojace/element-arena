@@ -75,10 +75,10 @@ def frame(s, p, n):
 
 
 def base(s, x, y, w, h):
-    """The straight low board the folds stand on: it fills the footprint's
-    front, so whoever leans on the screen leans on something in the folds too."""
-    front = y + h - 1.2
-    s.use(P.lacquer()).block(x + 0.5, x + w - 0.5, front - FOLD - 2, front + 0.6, 0, BASE, 0.008)
+    """The straight low board the folds stand on. It fills the footprint, before
+    the folds and behind them: all that stops a shot looks solid."""
+    back, front = y + BASE + 0.8, y + h - 1.2
+    s.use(P.lacquer()).block(x + 0.5, x + w - 0.5, back, front + 0.6, 0, BASE, 0.008)
     s.use(P.brass())
     for a in (x + 0.5, x + w - 5.5):
         s.block(a, a + 5, front - 1, front + 0.9, 0.3, BASE - 0.3, 0.004)
