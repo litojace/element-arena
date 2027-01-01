@@ -162,16 +162,17 @@ test("on the Plaza a pigeon and the sparrows fly behind a ringing note, as ever 
       },
       { x, y },
     );
-  /** A pigeon in the air over the note, in front of the basin. */
+  /** A pigeon in the air over the note, in front of the basin. It lands well
+   *  away from you: it would turn off from a spot somebody stands by. */
   const pigeonOver = async () => {
     await watchBirds(page, sol);
     await page.evaluate(
       ({ x, y }) =>
         Object.assign((window as any).__plaza.animals().pigeons[0], {
-          x: x - 40,
+          x: x + 40,
           y: y + 70,
           z: 70,
-          tx: x + 60,
+          tx: x - 260,
           ty: y + 70,
           fly: 1.6,
         }),

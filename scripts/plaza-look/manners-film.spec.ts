@@ -69,6 +69,28 @@ const onPath = (pet: keyof typeof DAY, across: boolean) => (now: number) => {
   const { t, at } = midWalk(pet, now, across);
   return { start: t - 2600, you: [at.x, at.y] as XY };
 };
+/** Somebody walks up to where it lies, and stays there. */
+const onIts = (pet: keyof typeof DAY) => (now: number) => {
+  const t = when(
+      pet,
+      now,
+      (p) => p.do === "lie" && p.left > 8 && p.seated === 0,
+    ),
+    at = DAY[pet](t);
+  return {
+    start: t - 500,
+    you: [at.x - 110, at.y + 60] as XY,
+    others: [
+      {
+        from: 1,
+        beat: [
+          [at.x + 260, at.y + 10],
+          [at.x + 3, at.y + 2],
+        ] as XY[],
+      },
+    ],
+  };
+};
 const SCENES: Scene[] = [
   {
     name: "1-corgi-round",
@@ -133,34 +155,14 @@ const SCENES: Scene[] = [
     },
     follow: "corgi",
   },
-  {
-    name: "5-corgi-nap",
-    seconds: 8,
-    setUp(now) {
-      const t = when("corgi", now, (p) => p.do === "lie" && p.left > 8),
-        at = DAY.corgi(t);
-      return {
-        start: t - 500,
-        you: [at.x - 110, at.y + 60],
-        others: [
-          {
-            from: 1,
-            beat: [
-              [at.x + 260, at.y + 10],
-              [at.x + 3, at.y + 2],
-            ],
-          },
-        ],
-      };
-    },
-    follow: "corgi",
-  },
+  { name: "5-corgi-nap", seconds: 8, setUp: onIts("corgi"), follow: "corgi" },
   {
     name: "6-cat-round",
     seconds: 8,
     setUp: onPath("cat", false),
     follow: "cat",
   },
+  { name: "6b-cat-slips", seconds: 8, setUp: onIts("cat"), follow: "cat" },
   {
     name: "7-birds",
     seconds: 16,
@@ -181,18 +183,18 @@ const SCENES: Scene[] = [
   },
   {
     name: "8-pond",
-    seconds: 14,
+    seconds: 16,
     setUp: (now) => ({ start: now, you: [POND.x + 110, POND.y + POND.ry + 6] }),
-    follow: [POND.x + 110, POND.y + POND.ry - 30],
+    follow: [POND.x + 110, POND.y + POND.ry - 60],
   },
   {
     name: "9-butterfly",
     seconds: 14,
     setUp: (now) => ({
       start: now,
-      you: [PLAZA_BUSHES[0].x + 4, PLAZA_BUSHES[0].y + 26],
+      you: [PLAZA_BUSHES[0].x + 70, PLAZA_BUSHES[0].y + 50],
     }),
-    follow: [PLAZA_BUSHES[0].x + 4, PLAZA_BUSHES[0].y + 10],
+    follow: [PLAZA_BUSHES[0].x + 60, PLAZA_BUSHES[0].y + 30],
   },
 ];
 
