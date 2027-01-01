@@ -1,6 +1,11 @@
-"""Renders figures.py from the Plaza's camera and writes where each joint falls
-on the page: measure.py <out folder>, in a Python that has bpy. Blender is the
+"""Renders figures.py and writes where each joint falls on the page:
+measure.py <out folder> [degrees], in a Python that has bpy. Blender is the
 measure; the animals themselves are drawn by hub-art/animals/.
+
+Seen from 22 degrees up, as the champions beside them are drawn: the game's
+bodies stand upright on ground seen from 40.5 (docs/world-art-perspective.md,
+"Fighters and bosses"). Give 40.5 to see what the ground's own angle would do
+to them: one looks down on their backs, and the neck stretches.
 """
 import json
 import math
@@ -12,9 +17,10 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "trail-blender")]
-from camera import GROUND  # noqa: E402
+from camera import GROUND_TILT, Camera  # noqa: E402
 from figures import FIGURES, POSES, Ball, Ear, Tube  # noqa: E402
 
+SEEN = Camera(math.radians(float(sys.argv[2])) if len(sys.argv) > 2 else GROUND_TILT)
 HEADINGS = {"side": 0, "frontSide": 45, "front": 90, "backSide": -45, "back": -90}
 # Side on, both look round at us a little (corgi.ts, cat.ts: `skull`).
 LOOKS = {"side": 45}
@@ -88,11 +94,11 @@ def scene():
     sun.rotation_euler = (math.radians(38), math.radians(-18), 0)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.type, cam.data.ortho_scale, cam.data.clip_end = "ORTHO", W, 900
-    cam.rotation_euler = (math.pi / 2 - GROUND.tilt, 0, 0)
+    cam.rotation_euler = (math.pi / 2 - SEEN.tilt, 0, 0)
     # Its middle row lies this far above the feet's.
     up = H / 2 - FOOT
-    back = Vector((0, -GROUND.cos, GROUND.sin))
-    cam.location = back * 300 + Vector((0, GROUND.sin, GROUND.cos)) * up
+    back = Vector((0, -SEEN.cos, SEEN.sin))
+    cam.location = back * 300 + Vector((0, SEEN.sin, SEEN.cos)) * up
     for o in (sun, cam):
         s.collection.objects.link(o)
     s.camera = cam
@@ -100,14 +106,14 @@ def scene():
 
 def page(p):
     """A point of the scene on the page: right, and down from the feet."""
-    return [round(p.x, 2), round(-(p.y * GROUND.sin + p.z * GROUND.cos), 2)]
+    return [round(p.x, 2), round(-(p.y * SEEN.sin + p.z * SEEN.cos), 2)]
 
 
 def main(out):
     os.makedirs(out, exist_ok=True)
     found = {}
     # Heights are as the side view shows them: taller in the scene by this.
-    tall = Matrix.Diagonal((1, 1, 1 / GROUND.cos, 1))
+    tall = Matrix.Diagonal((1, 1, 1 / SEEN.cos, 1))
     for kind, figure in FIGURES.items():
         for pose in POSES:
             fig = figure(pose)
