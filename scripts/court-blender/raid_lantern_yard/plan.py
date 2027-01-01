@@ -1,7 +1,9 @@
 """Where everything in the calligrapher's yard stands, in the game's px. The
 floor is 1600 x 900; all of this is outside it, for nothing on it is solid."""
-# The floor is his attack's board: one flagstone to each of its tiles.
+# One tile of the board his Grasping Hands draws: the slabs keep to its rows.
 TILE = 200, 180
+# Old ink on the floor (middle, half as wide, half as deep), all by the walls.
+WASHES = (88, 455, 58, 40), (1508, 420, 66, 44), (620, 846, 74, 30), (1010, 858, 60, 26), (1470, 500, 30, 18)
 # The studio along the back: its stone step, and where its screens stand on it.
 STEP = dict(back=-96, front=-10, high=10)
 SCREENS = dict(front=-26, foot=10, board=9, top=104, bay=92)
