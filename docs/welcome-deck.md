@@ -70,8 +70,9 @@ what it writes. A unit test hashes each drawing and names whose picture is old.
 
 The page used to hold the drawings themselves, ten SVG images of 75 to 134 KB.
 With them in the scene the Android emulator (API 35, software graphics) went
-down in 5 of 14 launches; with painted pictures, in none of 24 (31 Dec 2026 and
-1 Jan 2027). It was not short of memory, and what fails inside it isn't known.
+down in 6 of 15 launches; with painted pictures, in 1 of 36 (31 Dec 2026 and 1
+Jan 2027). So they make it rare, not impossible. It was not short of memory, and
+what fails inside it isn't known.
 
 ## Modeled in Blender
 

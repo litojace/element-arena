@@ -94,7 +94,7 @@ describe("the welcome deck's painted pictures", () => {
 });
 
 // Drawn in the game as SVG images, the crew brought the Android emulator down
-// within a few launches; as painted pictures it stayed up (1 Jan 2027,
+// in 6 of 15 launches; as painted pictures, in 1 of 36 (1 Jan 2027,
 // docs/welcome-deck.md, "The crew's pictures").
 describe("the crew's pictures", () => {
   it("are of the drawings as they are now", () => {
