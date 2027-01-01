@@ -144,15 +144,15 @@ def gable():
     finial(s, MIDDLE, front, curve(0)[1] + 4, 1)
     s.done(THING)
     s = Built("gable-board", 8)
-    wall = [at(*_on(curve(v, -3), front - 9)) for v in line] + [at(x, front - 9, LOW - 6) for x in (MIDDLE + GABLE[0] * 0.9, MIDDLE - GABLE[0] * 0.9)]
+    wall = [at(*_on(curve(v, -3), front - 4)) for v in line] + [at(x, front - 4, LOW - 6) for x in (MIDDLE + GABLE[0] * 0.9, MIDDLE - GABLE[0] * 0.9)]
     s.use(P.plaster()).add(wall, [tuple(range(len(wall)))[::-1]])
     for low, top, y, colour in ((-13, -2, front - 2, P.lacquer()), (-15.5, -13, front - 1, P.brass())):
         band = [[at(*_on(curve(v, e), y)) for v in line] for e in (top, low)]
         under = [[at(*_on(curve(v, low), d)) for v in line] for d in (y, y - 6)]
         s.use(colour).sheet(band, smooth=False).sheet(under, smooth=False)
     s.use(P.dark())  # the tie beam the gable stands on, and its king post
-    s.block(MIDDLE - GABLE[0] * 0.90, MIDDLE + GABLE[0] * 0.90, front - 10, front - 4, LOW - 8, LOW + 2, 0.012)
-    s.block(MIDDLE - 5, MIDDLE + 5, front - 9, front - 6, LOW + 2, LOW + high - 9, 0.01)
+    s.block(MIDDLE - GABLE[0] * 0.90, MIDDLE + GABLE[0] * 0.90, front - 6, front - 2.5, LOW - 8, LOW + 2, 0.012)
+    s.block(MIDDLE - 5, MIDDLE + 5, front - 5, front - 3, LOW + 2, LOW + high - 9, 0.01)
     pendant(s, front, LOW + high - 10)
     s.done(THING)
 

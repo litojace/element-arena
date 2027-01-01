@@ -56,7 +56,7 @@ def under(s, inner, keep):
 def stand_of(s, inner, x, y, w, keep):
     """Young bamboo, the tallest toward us: no stem shows above the box's back."""
     x0, x1, back, front = inner
-    tones = greens(P.LEAF)
+    tones = greens(P.LEAF_YOUNG)
     for k in range(9):
         share = (k + 0.5) / 9
         gy = back + (front - back) * share
@@ -66,12 +66,14 @@ def stand_of(s, inner, x, y, w, keep):
             clump(s, gx, gy, 27, 22, 12, tones, 4, keep)
             continue
         plant(s, gx, gy, 26, top, 2.5, tones, s.rnd.uniform(-3, 3), k % 3, 12, 0.30, 17, keep, 3)
+    for share, tall in ((0.70, 12), (0.95, 16)):
+        clump(s, (x0 + x1) / 2 + 4, back + (front - back) * share, 27, 30, tall, tones, 9, keep)
 
 
 def dwarf(s, inner, x, y, w, keep):
     """Dwarf bamboo in humps, a mossy stone standing among them."""
     x0, x1, back, front = inner
-    tones = greens(P.LEAF_DARK[1:] + P.LEAF[1:])
+    tones = greens(P.LEAF + P.LEAF_YOUNG[1:])
     mid = (x0 + x1) / 2
     for share, tall, many in ((0.06, 10, 8), (0.17, 20, 13), (0.30, 26, 15), (0.43, 20, 10), (0.80, 22, 13), (0.93, 24, 14)):
         gy = back + (front - back) * share

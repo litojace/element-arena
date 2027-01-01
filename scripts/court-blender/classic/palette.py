@@ -5,7 +5,7 @@ import courtkit  # noqa: F401
 from kit import hue, timber
 
 # The deck's boards, from the deepest to the palest, and what lies between them.
-BOARDS = "#ab7d48", "#b88a53", "#c4985f", "#cfa66d"
+BOARDS = "#ad7848", "#ba8654", "#c69361", "#d1a16f"
 GRAIN, GRAIN_LIT = "#94683c", "#dfba80"
 KNOT = "#7a5236"
 SEAM, LIP = "#4f3222", "#e6c088"
@@ -13,11 +13,13 @@ EDGE_BOARD, EDGE_GRAIN = "#8a5f41", "#6f4a32"
 PEG = "#6b4730"
 INK = "#33251f"
 INLAY, INLAY_GRAIN = "#7c5439", "#64422d"   # the line round the training field
+SUNLIT = "#fff0cc"     # the morning light that falls across the boards
 SHADE = "#8a8379"      # leaves between the sun and the boards: cooler, not only darker
 GRAVEL, GRAVEL_LIT, GRAVEL_DEEP = "#b9ad97", "#cdc2ab", "#998d78"
 MOSS, MOSS_LIT, MOSS_DEEP, LITTER = "#61793d", "#81964d", "#43592f", "#9a8452"
 
 LEAF = "#4d8238", "#6fa24b", "#9cc468"
+LEAF_YOUNG = "#62a044", "#8ac258", "#badd7e"
 LEAF_DARK = "#335f31", "#4a7c3c", "#6d9c4c"
 PETAL = "#f6c3cf", "#fbdde2"
 
@@ -54,7 +56,7 @@ def gold(n=0):
 
 def paper():
     """Paper with the day behind it."""
-    return hue("#fff8e8", second="#fbefd6", rough=1.0, glow=0.38, mottle=0.03, grain=40, bump=0.05, worn=0, vary=0)
+    return hue("#fff8e8", second="#fbefd6", rough=1.0, glow=0.48, mottle=0.03, grain=40, bump=0.05, worn=0, vary=0)
 
 
 def paper_shade():
@@ -77,7 +79,7 @@ def granite(n=0, moss=0.0):
 
 def flame():
     """Oiled paper with a small fire behind it."""
-    return hue("#ffc062", second="#ffe09a", rough=0.7, glow=1.35, mottle=0.06, worn=0, vary=0)
+    return hue("#ffc062", second="#ffe09a", rough=0.7, glow=2.4, mottle=0.06, worn=0, vary=0)
 
 
 def red_paper():

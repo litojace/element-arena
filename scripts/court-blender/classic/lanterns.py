@@ -4,13 +4,14 @@ on a post, and a little pagoda."""
 import math
 
 import courtkit  # noqa: F401
-import kit
+import bpy
 
 from . import palette as P
 from .build import UP, Built, at
 from .growing import cushion, pebbles
 
 KERB = 7           # how high the bed lies (drawn px)
+FLAME = 5.0        # how strong its light is (W)
 STANDS = 57        # how far down the footprint the lantern's middle stands
 
 
@@ -139,9 +140,19 @@ def bed(s, x, y, w, h, n):
     pebbles(s, x + w / 2, y + STANDS, KERB - 1.2, 25, 30)
 
 
+def light(x, y):
+    """The flame's light on the moss before its window."""
+    lamp = bpy.data.lights.new("flame", "POINT")
+    lamp.energy, lamp.color, lamp.shadow_soft_size = FLAME, (1.0, 0.62, 0.24), 0.06
+    o = bpy.data.objects.new("flame", lamp)
+    o.location = at(x, y + 27, KERB + 13)
+    bpy.context.scene.collection.objects.link(o)
+
+
 def lantern(name, foot, n):
     x, y, w, h = foot
     s = Built(name, n + 3)
     bed(s, x, y, w, h, n)
     KINDS[n % 3](s, x + w / 2, y + STANDS)
+    light(x + w / 2, y + STANDS)
     return [s.done()]

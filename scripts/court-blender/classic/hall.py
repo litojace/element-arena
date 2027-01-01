@@ -64,10 +64,11 @@ def screens():
 def bamboo_shade():
     """Bamboo outside, its shade on the paper."""
     s = Built("hall-bamboo-shade", 2).use(P.paper_shade())
-    flat = lambda ring, lift: s.add([at(x, WALL + 1.0 + lift, up) for x, up in ring], [tuple(range(len(ring)))])
+    # Just before the paper, behind the lattice: the right screen stands further out.
+    flat = lambda ring, lift: s.add([at(x, WALL + lift, up) for x, up in ring], [tuple(range(len(ring)))])
     for bay, stems in STEMS.items():
         for n, (along, lean, tall) in enumerate(stems):
-            lift = n * 0.2
+            lift = (-1.7 if along < BAY / 2 else 0.8) + n * 0.2
             spot = lambda t: (bay + along + lean * t ** 1.6, FOOT + 2 + tall * t)
             for k in range(6):
                 (x0, u0), (x1, u1) = spot(k / 6), spot((k + 0.9) / 6)

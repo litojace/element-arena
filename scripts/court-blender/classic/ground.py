@@ -177,6 +177,21 @@ def polished(x, y, colour):
     return colour
 
 
+# Where the morning light falls between the stems: a band's place on the line
+# y = 0 (px), half its width, and how bright. All lean the one way.
+BANDS = (-210, 46, 0.7), (90, 74, 1.0), (262, 24, 0.6), (470, 60, 0.8), (760, 88, 1.0), (930, 26, 0.5), (1150, 66, 0.9), (1400, 48, 0.7), (1520, 20, 0.5)
+LEAN = 0.34
+
+
+def sunlight(x, y, colour):
+    """Long soft bands of morning light across the boards."""
+    along = x - LEAN * y
+    lit = np.zeros_like(x)
+    for middle, half, bright in BANDS:
+        lit = np.maximum(lit, bright * smooth(half + 9, half - 9, np.abs(along - middle)))
+    return mix(colour * (1 - 0.035 * (1 - lit))[..., None], rgb(P.SUNLIT), 0.15 * lit)
+
+
 def leaves_over(x, y, colour):
     return mix(colour, colour * rgb(P.SHADE) * 1.42, 0.72 * shade(x, y))
 
@@ -221,7 +236,7 @@ def lie(x, y, layout, dressed):
     floor, dip = deck(x, y)
     floor = polished(x, y, floor)
     floor = mix(floor, rgb(P.INK), 0.56 * enso(x, y))
-    floor = leaves_over(x, y, floor)
+    floor = leaves_over(x, y, sunlight(x, y, floor))
     stone, ridge = gravel(x, y)
     green, hump = moss(x, y)
     out = kerb(x, y)
