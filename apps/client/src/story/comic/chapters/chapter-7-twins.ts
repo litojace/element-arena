@@ -94,6 +94,30 @@ export function tiedTwins(
     { who: "crackle", pose: "idle", ...crackle },
   ];
 }
+
+/**
+ * One of them close, the ribbon leaving its wire toward the other, outside the
+ * picture: `off` to the side and `up` (percent of the panel).
+ */
+export function tiedToTheOther(
+  who: "fizz" | "crackle",
+  twin: Twin,
+  { off, up = 0 }: { off: number; up?: number },
+  ribbon: Ribbon = {},
+): ComicActor[] {
+  const other: Twin = {
+    spot: {
+      ...twin.spot,
+      x: twin.spot.x + (who === "fizz" ? off : -off),
+      bottom: twin.spot.bottom + up,
+    },
+  };
+  const all =
+    who === "fizz"
+      ? tiedTwins(ribbon, twin, other)
+      : tiedTwins(ribbon, other, twin);
+  return all.filter((a) => a.who === "ribbon" || a.who === who);
+}
 const rounded = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Over the whole town, pulling apart in the storm or close and calm. */

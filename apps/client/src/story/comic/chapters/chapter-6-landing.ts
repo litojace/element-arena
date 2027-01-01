@@ -37,7 +37,7 @@ const STRING_TIED: ComicProp = {
 /** The rest of the string, on the stones by Pyranda's paws. Puff brings it. */
 const COIL_AT_ITS_FEET: ComicProp = {
   picture: "festival-coil",
-  spot: { x: 49, bottom: 12, height: 11 },
+  spot: { x: 46, bottom: 12, height: 11 },
   front: true,
 };
 
@@ -47,7 +47,7 @@ const PUFF_WITH_THE_COIL: ComicActor = {
   pose: "idle",
   facing: "left",
   mood: "happy",
-  spot: { x: 57.5, bottom: 14, height: 20 },
+  spot: { x: 54, bottom: 14, height: 20 },
 };
 /** How far off to the side the two come in from, percent of the panel. */
 const PUFF_FROM = 45;
@@ -474,7 +474,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 38, bottom: 14, height: 40 },
+              spot: { x: 35.5, bottom: 14, height: 40 },
             },
             {
               who: "lumiwick",
@@ -487,7 +487,7 @@ export const CHAPTER_6_LANDING: Comic = {
                 { at: 2600, mood: "hurt" },
                 { at: 5400, mood: "happy" },
               ],
-              spot: { x: 69, bottom: 22, height: 30 },
+              spot: { x: 64.5, bottom: 22, height: 30 },
             },
             {
               ...PUFF_WITH_THE_COIL,
@@ -537,7 +537,7 @@ export const CHAPTER_6_LANDING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "happy",
-              spot: { x: 38, bottom: 14, height: 40 },
+              spot: { x: 35.5, bottom: 14, height: 40 },
             },
             {
               who: "lumiwick",
@@ -547,7 +547,7 @@ export const CHAPTER_6_LANDING: Comic = {
               on: "the air",
               floats: 6,
               moods: [{ at: 2100, mood: "happy" }],
-              spot: { x: 69, bottom: 20, height: 30 },
+              spot: { x: 64.5, bottom: 20, height: 30 },
             },
             PUFF_WITH_THE_COIL,
           ],

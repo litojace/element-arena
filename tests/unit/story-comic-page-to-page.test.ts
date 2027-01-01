@@ -54,7 +54,7 @@ const STAYS: Stays[] = [
     pages: ["never-late", "arrives", "why-they-came", "asleep", "find-it"],
     who: "coilemur",
   },
-  { comic: "ch7.lastNote", pages: ["answering"], who: "ribbon" },
+  { comic: "ch7.lastNote", pages: ["answering", "each-other"], who: "ribbon" },
 ];
 
 const pageOf = (comic: string, id: string) => {
@@ -75,6 +75,11 @@ describe("from page to page", () => {
       const missing = pages.filter((p) => !actorOf(comic, p, who, echo));
       expect(missing).toEqual([]);
     });
+
+  it("the ribbon is in each twin's close-up, not only in one", () => {
+    for (const { actors } of pageOf("ch7.lastNote", "each-other").panels)
+      expect(actors.map((a) => a.who)).toContain("ribbon");
+  });
 
   it("Lumiwick starts down from where it hung", () => {
     const hangs = actorOf("ch6.landing", "its-shaking", "lumiwick")!.spot;

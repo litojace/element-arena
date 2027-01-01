@@ -11,7 +11,7 @@ const BIG_ECHO_FAR_OFF: ComicActor = {
   facing: "left",
   mood: "focus",
   echo: true,
-  spot: { x: 89.5, bottom: 19.5, height: 33 },
+  spot: { x: 79, bottom: 27, height: 28 },
 };
 
 export const CHAPTER_7_MARKS: Comic = {
@@ -186,33 +186,33 @@ export const CHAPTER_7_MARKS: Comic = {
           props: [
             {
               picture: "calm-ring",
-              spot: { x: 68.5, bottom: 6, height: 21 },
+              spot: { x: 67, bottom: 6, height: 21 },
               at: 1500,
               over: 400,
             },
             {
               picture: "bucket-plus",
-              spot: { x: 64.5, bottom: 12, height: 34 },
+              spot: { x: 63, bottom: 12, height: 34 },
               slide: { from: { x: -7, y: 0 }, at: 800, ms: 700 },
             },
             {
               picture: "bucket-minus",
-              spot: { x: 72.5, bottom: 12, height: 34 },
+              spot: { x: 71, bottom: 12, height: 34 },
               slide: { from: { x: 7, y: 0 }, at: 800, ms: 700 },
             },
             {
               picture: "bucket-plus",
-              spot: { x: 84, bottom: 12, height: 34 },
+              spot: { x: 86, bottom: 12, height: 34 },
               tilt: -7,
               front: true,
-              slide: { from: { x: 6, y: 0 }, at: 1000, ms: 600 },
+              slide: { from: { x: 5, y: 0 }, at: 1000, ms: 600 },
             },
             {
               picture: "bucket-plus",
               spot: { x: 94, bottom: 12, height: 34 },
               tilt: 7,
               front: true,
-              slide: { from: { x: -6, y: 0 }, at: 1000, ms: 600 },
+              slide: { from: { x: -5, y: 0 }, at: 1000, ms: 600 },
             },
             {
               picture: "mark-minus",
@@ -302,12 +302,12 @@ export const CHAPTER_7_MARKS: Comic = {
             },
             {
               picture: "mark-plus",
-              spot: { x: 77, bottom: 38, height: 20 },
+              spot: { x: 71.5, bottom: 38, height: 20 },
               front: true,
             },
             {
               picture: "mark-plus",
-              spot: { x: 55, bottom: 38, height: 20 },
+              spot: { x: 49.5, bottom: 38, height: 20 },
               until: 600,
               over: 250,
               front: true,
@@ -340,7 +340,7 @@ export const CHAPTER_7_MARKS: Comic = {
               facing: "left",
               mood: "dizzy",
               moods: [{ at: 1500, mood: "happy" }],
-              begins: { x: 20, up: 0 },
+              begins: { x: 14.5, up: 0 },
               legs: [{ at: 700, ms: 800, to: { x: 0, up: 0 }, leap: 26 }],
               spot: { x: 41, bottom: 14, height: 30 },
             },
@@ -350,7 +350,7 @@ export const CHAPTER_7_MARKS: Comic = {
               facing: "right",
               mood: "focus",
               moods: [{ at: 900, mood: "happy" }],
-              spot: { x: 69.5, bottom: 14, height: 35 },
+              spot: { x: 64, bottom: 14, height: 35 },
             },
           ],
           sounds: [
