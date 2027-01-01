@@ -322,3 +322,18 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 - **Not checked:** the sound by ear, and every face in every picture outside the places named here. For blinks we lean on episode 1's check by code. Its checks of layers, shades and order (81.6–91.2), subjects and faces were still running; a find there reopens the film.
 - **Question 9, asked after the owner sent episode 2's scene 4 back:** `4592b9e06` against `8e533713e` (the film of December 31, 15:01 UTC, before the shade mends), all 5250 pictures by program, the 24 largest differences side by side. Nobody stands or moves otherwise; what differs is shades, the flame's landing and the eyes. Largest: 2.4 % of the picture at 130.07–136.67, the night's shade. Not compared with any film older than that.
 - **Question 10 (the far foot higher than the near one), asked of `4592b9e06`:** both soles on one line, seen at single pictures: Pyranda at the door (36.5, 44, 50), on the path (102, 104, 108) and on the pier (128, 130.7); Mossloth on the path (110.5, 112, 114). Right already: Voltkit's stride at 100.5. The clearest are the door and the pier, where the boards show how far we look down. Told to the LEAD, who decides whether the film opens again for it.
+
+## The mended film beside the one the owner approved (Dec 31, PT)
+
+`4592b9e06` against `ep1-do-not-open-1080.mp4` at `9be7fc353b2` (`claude/series-ep1-final`), every stretch that differs, looked at in pairs; the turns and the stop at the door picture by picture. Differences under 0.1 % of the picture were measured, not enlarged. Same length (5250 pictures); no camera move differs at any pair.
+
+**Asked for, and there:** the dark, thunder and eyes (63.7–66.9); Voltkit's turns by the root (101.8–102.3, 104.7–105.5); the box's flight (106.1–106.6, 110.9–112); Pyranda's tail at the end (145.9–174.97); laughing eyes; shades; the stump.
+
+**Not on that list, a body or a step differs:**
+
+1. **2.80–2.87, Voltkit's leap:** the arms go on from the wave; in the approved film they jump to wide open in one picture. Better.
+2. **42.73–42.90, Pyranda stops at the door:** the raised foot settles over five pictures; approved, it was flat in one (our own earlier note). Better. The thigh's line fades out over the belly meanwhile, seen only when stopped.
+3. **106.5–107.2, Pyranda's turn toward Voltkit:** by the root too, and about 0.2 s later. Right.
+4. **104.73, Voltkit's second turn** starts about 0.4 s sooner (approved 105.13), so the run facing Pyranda is that much shorter; and in both turns the moment with both arms wide open to us (101.83–101.97, 105.17–105.33) is gone. It follows from turning by the root; the one thing the owner could miss.
+
+**Light, not a body:** Pyranda's flame is bright yellow where the approved one was dull (7.0–18.3, 35.2–63.5, 130.5–134).
