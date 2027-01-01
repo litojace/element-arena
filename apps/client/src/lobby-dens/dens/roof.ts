@@ -20,7 +20,6 @@ import {
   HOT,
   INK,
   K,
-  LIT,
   MINT,
   PAPER,
   WIDE,
@@ -78,12 +77,12 @@ const star = (x: number, y: number, s: number) => {
 
 /** A shooting star falls down to the left, its trail behind it (up and to the
  * right, where it came from), thinning to nothing. */
-const SHOOTING = `<g class="den-m den-shoot"><path ${LIT} d="M1.1 3.3L152 -48L-1.1 -3.3Z" fill="#fff" opacity=".8"/><path ${LIT} d="M1.6 5L66 -21L-1.6 -5Z" fill="${GOLD}" opacity=".5"/><circle ${LIT} r="5" fill="#fff"/></g>`;
+const SHOOTING = `<g class="den-m den-shoot"><path d="M1.1 3.3L152 -48L-1.1 -3.3Z" fill="#fff" opacity=".8"/><path d="M1.6 5L66 -21L-1.6 -5Z" fill="${GOLD}" opacity=".5"/><circle r="5" fill="#fff"/></g>`;
 
 /** A plane that flies to the right, lit as a real one is: green on its right
  * wing (the near one), red on the far left, white on the tail, all steady;
  * only the red beacon under its belly blinks. */
-const PLANE = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)"><path d="M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z" fill="#c9c9de" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M18 2l-8 14h7l14-14M20 2 14-6h5l8 8" fill="#a9a9c6" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${LIT} cx="15.5" cy="-6" r="1.6" fill="${HOT}"/><circle ${LIT} cx="13.5" cy="16" r="2.4" fill="${MINT}"/><circle ${LIT} cx="-3" cy="-5.5" r="1.6" fill="#fff"/><circle ${moves("den-blink")} cx="30" cy="11" r="2.6" fill="${HOT}"/></g></g>`;
+const PLANE = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)"><path d="M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z" fill="#c9c9de" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M18 2l-8 14h7l14-14M20 2 14-6h5l8 8" fill="#a9a9c6" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle cx="15.5" cy="-6" r="1.6" fill="${HOT}"/><circle cx="13.5" cy="16" r="2.4" fill="${MINT}"/><circle cx="-3" cy="-5.5" r="1.6" fill="#fff"/><circle ${moves("den-blink")} cx="30" cy="11" r="2.6" fill="${HOT}"/></g></g>`;
 
 /** Windows somebody lights and leaves (scripts/den-blender/roof/city.py
  * leaves them dark). */

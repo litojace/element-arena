@@ -35,21 +35,8 @@
    - #stop-watching: the room's watch panel;
    - [data-roster-leave]: Fighters opened from a room, Leave the room;
    - the Plaza fishing's Leave (the party bar's Leave party: below).
-   Each rule is written twice: the result sheet paints its buttons paper
-   with two ids (screens.css), and the second copy outweighs that. */
+ */
 :root[data-ui="poster"]
-  :is(
-    .is-leave,
-    button.leave-button,
-    #settings-logout,
-    #account-logout,
-    #raid-exit,
-    #stop-watching,
-    [data-roster-leave],
-    .pz-fish-exit
-  ),
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
   :is(
     .is-leave,
     button.leave-button,
@@ -75,18 +62,6 @@
     #stop-watching,
     [data-roster-leave],
     .pz-fish-exit
-  ):is(:hover:not(:disabled), :focus-visible, :active),
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  :is(
-    .is-leave,
-    button.leave-button,
-    #settings-logout,
-    #account-logout,
-    #raid-exit,
-    #stop-watching,
-    [data-roster-leave],
-    .pz-fish-exit
   ):is(:hover:not(:disabled), :focus-visible, :active) {
   border-color: transparent;
   background: var(--leave-fill-press);
@@ -95,19 +70,6 @@
 /* Icons and every line inside (Leave match's "Counts as a forfeit") are
    the same white: the pale pinks they had were made for an ink field. */
 :root[data-ui="poster"]
-  :is(
-    .is-leave,
-    button.leave-button,
-    #settings-logout,
-    #account-logout,
-    #raid-exit,
-    #stop-watching,
-    [data-roster-leave],
-    .pz-fish-exit
-  )
-  :is(svg, span, small, b),
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
   :is(
     .is-leave,
     button.leave-button,

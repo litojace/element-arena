@@ -68,7 +68,7 @@ import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { createFountainBasin } from "./plaza-fountain-basin";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { createFountainNotes } from "./notes/fountain-notes";
-import { flockSparrow, flyingPigeon } from "./plaza-birds";
+import { CROUCH_S, FLIGHT_S, flockSparrow, flyingPigeon } from "./plaza-birds";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { createPlazaWater } from "./plaza-water";
@@ -131,6 +131,7 @@ import { mapWalkToast } from "./plaza-map-walk";
 import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
 import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+import { KOI_LEAP, koiCanLeap } from "./plaza-koi";
 import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
@@ -4565,7 +4566,8 @@ export function openPlaza(options: PlazaScreenOptions) {
           fish.y,
           fish.ang as number,
           fish.c,
-          Math.sin(fish.jump * Math.PI) * 50,
+          Math.sin(fish.jump * Math.PI) * KOI_LEAP,
+          fish.jump,
         );
     });
     DUCKS.forEach((d) =>
@@ -4647,7 +4649,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       f.ang = Math.atan2(ny - f.y, nx - f.x);
       f.x = nx;
       f.y = ny;
-      if (Math.random() < dt * 0.03) f.jump = 0.01;
+      if (Math.random() < dt * 0.03 && koiCanLeap(POND, nx, ny)) f.jump = 0.01;
     });
     PIGEONS.forEach((b) => {
       // (One standing in the basin, as placed at the start, steps out.)
@@ -4664,9 +4666,11 @@ export function openPlaza(options: PlazaScreenOptions) {
         const dx = (b.tx as number) - b.x,
           dy = (b.ty as number) - b.y,
           d = Math.hypot(dx, dy) || 1;
+        b.face = dx > 0 ? 1 : -1;
+        b.st = "crouch";
+        if (b.fly > FLIGHT_S) return;
         b.x += (dx / d) * Math.min(d, 260 * dt);
         b.y += (dy / d) * Math.min(d, 260 * dt);
-        b.face = dx > 0 ? 1 : -1;
         b.z =
           b.fly > 0.6
             ? Math.min(90, b.z + 200 * dt)
@@ -4689,7 +4693,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
         if (inFount(b.tx as number, b.ty as number, 10))
           b.ty = FOUNT.y + FOUNT.wall + FOUNT.ry + 40;
-        b.fly = 2.2;
+        b.fly = CROUCH_S + FLIGHT_S;
         return;
       }
       if (b.wait > 0) {
@@ -5228,7 +5232,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           8,
           26,
           () => {
-            if (b.z > 2) notes.drawBird(g, flyingPigeon(b, time));
+            if (b.z > 2) notes.drawBird(g, flyingPigeon(b));
             else
               GFX.bird(
                 g,
@@ -5497,7 +5501,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) fishing.drawLine(g, P);
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
-        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3, b);
     });
     if (!low) drawDragonflies(g, time, seen);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
