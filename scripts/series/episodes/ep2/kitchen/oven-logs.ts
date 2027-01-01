@@ -8,13 +8,7 @@ import { BENCH, OVEN } from "../kitchen-map";
 import type { Lens, Place } from "./lens";
 import type { Pen } from "./materials";
 import { coals } from "./oven-coals";
-import {
-  facingDoor,
-  facingUs,
-  lying,
-  painted,
-  type Surface,
-} from "./surfaces";
+import { facingDoor, facingUs, lying, painted, type Surface } from "./surfaces";
 
 export interface Log {
   from: Place;
