@@ -852,6 +852,9 @@ export interface HuggedArt {
   origin: readonly [number, number];
   grip: HuggedGrip;
 }
+const HUGGED = "~hugged";
+/** Whether a picture is of such a thing, or of its light: no arm's. */
+export const isHugged = (key: string) => key.includes(HUGGED);
 /** Each such thing, by the key of the arm that hugs it. */
 export const huggedArt = new Map<string, HuggedArt>();
 /**
@@ -894,7 +897,7 @@ function huggedAssets(
       return [];
     }
     const { box: b } = layout,
-      key = `${own}~hugged`,
+      key = own + HUGGED,
       origin = [(gx - b[0]) / b[2], (gy - b[1]) / b[3]] as const,
       drawn = huggedLayers(render(arm, b.join(" "))),
       light = drawn.light && `${key}-light`,
