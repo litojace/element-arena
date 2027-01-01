@@ -54,10 +54,7 @@ const bench: ComicPanel = {
     at: 1300,
     ms: 1100,
   },
-  cues: [
-    { at: 300, cue: "mm", semitones: 5, cutAfter: 700 },
-    { at: 1500, cue: "drip" },
-  ],
+  cues: [{ at: 300, cue: "mm", semitones: 5, cutAfter: 700 }],
   actors: [
     WALTZ,
     SUNBARA,
@@ -105,10 +102,7 @@ const polishedDaily: ComicPanel = {
     to: { x: -3, y: 7, zoom: 1.36 },
     ms: 6000,
   },
-  cues: [
-    { at: 300, cue: "polish" },
-    { at: 1300, cue: "squeak", volume: 0.7 },
-  ],
+  cues: [{ at: 1300, cue: "squeak" }],
   actors: [
     // (All of it past the edge once we are close.)
     { ...SUNBARA, spot: { ...SUNBARA.spot, x: 7.5 } },
@@ -199,10 +193,6 @@ const aGrayOne: ComicPanel = {
     at: 2700,
     ms: 1800,
   },
-  cues: [
-    { at: 250, cue: "flutter" },
-    { at: 560, cue: "hop" },
-  ],
   actors: [
     {
       who: "lumoth",
@@ -255,7 +245,6 @@ const comeOn: ComicPanel = {
     at: 3300,
     ms: 2200,
   },
-  cues: [{ at: 1500, cue: "hop", volume: 0.7 }],
   actors: [
     {
       ...SUNBARA,

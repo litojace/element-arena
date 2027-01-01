@@ -199,17 +199,17 @@ function loudest50(data: Float32Array) {
   }
   return loudest;
 }
-/** `buffer` as a phone's speaker lets it through: 300 Hz to 9 kHz. */
-async function throughAPhone(buffer: AudioBuffer) {
+/** `buffer` between two edges (Hz), 24 dB an octave at each. */
+async function between(buffer: AudioBuffer, low: number, high: number) {
   const ctx = new OfflineAudioContext(1, buffer.length, RATE);
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   let node: AudioNode = source;
   for (const [type, hz] of [
-    ["highpass", 300],
-    ["highpass", 300],
-    ["lowpass", 9000],
-    ["lowpass", 9000],
+    ["highpass", low],
+    ["highpass", low],
+    ["lowpass", high],
+    ["lowpass", high],
   ] as const) {
     const f = ctx.createBiquadFilter();
     f.type = type;
@@ -220,6 +220,8 @@ async function throughAPhone(buffer: AudioBuffer) {
   source.start();
   return (await ctx.startRendering()).getChannelData(0);
 }
+/** `buffer` as a phone's speaker lets it through: 300 Hz to 9 kHz. */
+const throughAPhone = (buffer: AudioBuffer) => between(buffer, 300, 9000);
 /** Its highest peak, dBFS. */
 function peakOf(buffer: AudioBuffer) {
   let peak = 0;
@@ -250,12 +252,16 @@ function median50(data: Float32Array) {
     );
   return powers.sort((a, b) => a - b)[powers.length >> 1];
 }
-/** A sound that goes on (a story's bed): as it mostly is, and at its most. */
+/**
+ * A sound that goes on (a story's bed): as it mostly is, and at its most; and
+ * what of it is shrill (3 kHz and up), which tires the ear when it goes on.
+ */
 export async function measureSteady(buffer: AudioBuffer) {
   const phone = await throughAPhone(buffer);
   return {
     phone: db(median50(phone)),
     phoneMost: db(loudest50(phone)),
+    shrill: db(median50(await between(buffer, 3000, 12000))),
     full: db(median50(buffer.getChannelData(0))),
     peak: peakOf(buffer),
   };

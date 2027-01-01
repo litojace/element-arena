@@ -188,7 +188,6 @@ export const CHAPTER_3_SHADOW: Comic = {
               spot: { x: 42, bottom: 18.9, height: 18.6 },
             },
           ],
-          cues: [{ at: 0, cue: "flame", volume: 0.5 }],
           bubbles: [
             {
               who: "inkpurr",
@@ -260,7 +259,6 @@ export const CHAPTER_3_SHADOW: Comic = {
               spot: { x: 68, bottom: 18, height: 33 },
             },
           ],
-          cues: [{ at: 0, cue: "flame", volume: 0.6 }],
           bubbles: [
             {
               who: "duskveil",
@@ -292,7 +290,6 @@ export const CHAPTER_3_SHADOW: Comic = {
           ...AT_ITS_FEET,
           ms: 4600,
           actors: [copy(47.5, 200), copy(54, 500), copy(60.5, 800), ...FRIENDS],
-          cues: [{ at: 200, cue: "pops" }],
           bubbles: [
             {
               who: "shadopus",
@@ -405,7 +402,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               spot: { x: HOME, bottom: FRONT, height: 17 },
             },
           ],
-          cues: [{ at: 600, cue: "pops", semitones: -4, volume: 0.7 }],
+          cues: [{ at: 600, cue: "pops", semitones: -4 }],
           bubbles: [
             {
               who: "inkpurr",
@@ -472,11 +469,7 @@ export const CHAPTER_3_SHADOW: Comic = {
               at: 2800,
             },
           ],
-          cues: [
-            { at: 600, cue: "lanternCatch" },
-            { at: 1400, cue: "lanternCatch", semitones: 4, volume: 0.9 },
-            { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
-          ],
+          cues: [{ at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi }],
           bubbles: [
             {
               who: "shadopus",

@@ -1,22 +1,31 @@
 /**
- * What is heard behind the page being read (soundscapes/): its place's beds
- * and, now and then, one of its own sounds. It follows the reader as the
- * comic's song does (comic-music.ts): pages in one place share one sound
- * that never starts again, another place fades in over the last, and it
- * gives way to what the page says. It is softer under a song, quiet where
- * the page asks for silence, and well down while a note that carries the
- * plot sounds (CueSpec.clear), wherever that falls.
+ * What is heard behind the page being read (soundscapes/): its place's beds.
+ * They follow the reader: pages in one place share one sound that never
+ * starts again, however fast they are turned, and another place fades in
+ * over the last. They give way to what the page says: quiet where it asks
+ * for silence, and well down while a note that carries the plot sounds
+ * (CueSpec.clear), wherever that falls.
  */
-import type { BedPlayer } from "../../sounds/sound-beds";
+import type { BedLayer, BedPlayer } from "../../sounds/sound-beds";
 import { BED_IDS } from "../../sounds/sound-files";
 import { panelCues } from "./comic-cues";
-import { comicCall, type ComicAudio } from "./comic-sounds";
+import type { ComicAudio } from "./comic-sounds";
 import type { ComicPanel } from "./comic-types";
 import { COMIC_CUES } from "./cues";
-import { CueTakes } from "./cues/takes";
 import { placeOf } from "./soundscapes";
 import { PLACES, type PlaceId } from "./soundscapes/places";
-import type { Stray } from "./soundscapes/soundscape";
+
+/** A place's level in a comic, of its beds' own: a page is quiet, with the
+ *  bubbles and what happens on top (docs/story-audio/direction.md). */
+const PLACE_LEVEL = 0.325;
+/** The beds behind a page in this place, as a comic plays them. */
+export const bedsOf = (place: PlaceId | undefined): readonly BedLayer[] =>
+  place
+    ? PLACES[place].beds.map((bed) => ({
+        ...bed,
+        volume: (bed.volume ?? 1) * PLACE_LEVEL,
+      }))
+    : [];
 
 /** From one place to another, and into silence or out of it (s). */
 export const CROSS_S = 1.2;
@@ -24,9 +33,8 @@ export const CROSS_S = 1.2;
  *  place would be heard to swell behind every note. */
 const DOWN_S = 0.4,
   BACK_S = 2.4;
-/** Of the place's level: under a song, and while a plot note sounds. */
-export const UNDER_SONG = 0.5,
-  UNDER_NOTE = 0.06;
+/** Of the place's level: what is left while a plot note sounds. */
+export const UNDER_NOTE = 0.06;
 /** The place gives way this long before a plot note (ms). */
 export const NOTE_LEAD_MS = 500;
 
@@ -78,30 +86,24 @@ export function levelAt(stretches: readonly Quiet[], at: number) {
 export class ComicSoundscape {
   private place?: PlaceId;
   private quiet: Quiet[] = [];
-  /** The panel's own level: its softness, a song over it. */
+  /** The panel's own level: its softness. */
   private base = 1;
   /** The level last asked for: what comes back does so slowly. */
   private asked = 1;
   private startedAt = 0;
   private levels: ReturnType<typeof setTimeout>[] = [];
-  private strays = new Set<ReturnType<typeof setTimeout>>();
-  private takes: CueTakes;
 
   constructor(
     private readonly audio:
-      | (Pick<ComicAudio, "sfx" | "releaseSounds"> & { beds: BedPlayer })
-      | undefined,
-    private readonly random: () => number = Math.random,
-  ) {
-    this.takes = new CueTakes(random);
-  }
+      (Pick<ComicAudio, "releaseSounds"> & { beds: BedPlayer }) | undefined,
+  ) {}
 
-  /** This panel just began to play; `song`: one plays over it. */
-  play(panel: ComicPanel, song: boolean) {
+  /** This panel just began to play. */
+  play(panel: ComicPanel) {
     if (!this.audio) return;
     this.startedAt = performance.now();
     this.quiet = quietStretches(panel);
-    this.base = (panel.sound?.soft ?? 1) * (song ? UNDER_SONG : 1);
+    this.base = panel.sound?.soft ?? 1;
     this.goTo(placeOf(panel));
     this.timeLevels();
   }
@@ -119,7 +121,7 @@ export class ComicSoundscape {
 
   /** The comic closes: it fades with it, and its long recordings go. */
   close() {
-    this.stopTimers();
+    this.stopLevels();
     this.goTo(undefined);
     this.audio?.releaseSounds(BED_IDS);
   }
@@ -127,13 +129,7 @@ export class ComicSoundscape {
   private goTo(place: PlaceId | undefined) {
     if (place === this.place) return;
     this.place = place;
-    for (const t of this.strays) clearTimeout(t);
-    this.strays.clear();
-    this.audio?.beds.play(place ? PLACES[place].beds : [], CROSS_S);
-    // The first of each comes sooner, or a short page never has one.
-    if (place)
-      for (const stray of PLACES[place].strays ?? [])
-        this.await(stray, this.wait(stray) * this.random());
+    this.audio?.beds.play(bedsOf(place), CROSS_S);
   }
 
   /** The level now, and each time it changes in what is left of the panel. */
@@ -154,42 +150,8 @@ export class ComicSoundscape {
     this.asked = level;
   }
 
-  private wait({ every: [least, most] }: Stray) {
-    return (least + this.random() * (most - least)) * 1000;
-  }
-
-  private await(stray: Stray, ms: number) {
-    const timer = setTimeout(() => {
-      this.strays.delete(timer);
-      this.sound(stray);
-      this.await(stray, this.wait(stray));
-    }, ms);
-    this.strays.add(timer);
-  }
-
-  /** One of the place's own sounds, unless the page asks for quiet now. */
-  private sound({ cue, volume, spread = 0.6 }: Stray) {
-    const now = performance.now() - this.startedAt;
-    // (Nor just before a note: it would still be sounding.)
-    if (levelAt(this.quiet, now) < 1 || levelAt(this.quiet, now + 1000) < 1)
-      return;
-    this.audio?.sfx(
-      {
-        ...comicCall(cue, volume * this.base),
-        key: `place:${cue}`,
-        pan: (this.random() * 2 - 1) * spread,
-      },
-      this.takes.next(cue),
-    );
-  }
-
   private stopLevels() {
     for (const t of this.levels) clearTimeout(t);
     this.levels = [];
-  }
-  private stopTimers() {
-    this.stopLevels();
-    for (const t of this.strays) clearTimeout(t);
-    this.strays.clear();
   }
 }
