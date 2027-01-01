@@ -1,13 +1,17 @@
 """The bed's colors. Its bedspread is the one color the champions, Snoozaku's
 cream moon and every warning stand well clear of: a dusk indigo, darker than all
 of them. Warm wood, cream linen and rose velvet round it."""
+import os
+
 import courtkit  # noqa: F401
 import kit
 
-QUILT = "#3e4d5e", "#3b495a", "#405061"     # hardly apart: no patch may look lit
-ROUND = "#3c4b60", "#3f4e61"
-SEAM, THREAD, STITCHED = "#262e3e", "#677e8b", "#586c7c"
-BAND = "#374254"
+# Two dusk blues to choose from: a bluer one and one a little toward violet.
+TINTS = {
+    "blue": dict(quilt=("#2c4963", "#2b4761", "#2d4b65"), seam="#1a2f40", band="#28435b", thread="#7298af", stitched="#5f83a1", blanket=("#44607f", "#3b5472")),
+    "violet": dict(quilt=("#374264", "#364062", "#384367"), seam="#222a42", band="#323c5c", thread="#7c8faf", stitched="#6a7ca0", blanket=("#585a84", "#4c4e77")),
+}
+TINT = TINTS[os.environ.get("DECK_TINT", "blue")]
 LINEN, LINEN_LOW = "#efe6dc", "#cfc4d4"
 DEEP, DEEP_LOW = "#4a5aa0", "#6d74b8"       # the evening under the clouds
 SKY_LOW, SKY_HIGH = "#c9a0c8", "#4c5298"
@@ -36,7 +40,7 @@ def brass():
 
 
 def blanket():
-    return kit.hue("#4c5f75", second="#46566d", mottle=0.06, worn=0.12, rough=0.95, vary=0, bump=0.12)
+    return kit.hue(TINT["blanket"][0], second=TINT["blanket"][1], mottle=0.06, worn=0.12, rough=0.95, vary=0, bump=0.12)
 
 
 def hem():

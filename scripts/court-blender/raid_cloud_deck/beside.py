@@ -21,7 +21,7 @@ def slipper(n, x, y):
     def spot(along, across, up):
         """Along the foot (heel to toe), across it."""
         dx, dy = across * c - along * d, along * c + across * d
-        return at(x + dx, y + dy * 0.65, TOP + up)
+        return at(x + dx, y + dy * 0.65, TOP + 4 + up)
     half = lambda a: 36 * (1 + 0.14 * a) * math.sqrt(max(0, 1 - abs(a) ** 3.2))
     # Close together at heel and toe, where the sole rounds down to nothing.
     rows = np.sin(np.linspace(-math.pi / 2, math.pi / 2, 44))

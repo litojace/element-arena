@@ -74,10 +74,10 @@ def rails():
         s.done()
     f = plan.FOOT
     s = Built("foot")
-    s.use(P.wood(True)).block(-64, 1664, f["front"] - 40, f["front"], f["low"], f["top"], 0.02)
-    s.use(P.wood()).block(-76, 1676, f["front"] - 44, f["front"] + 5, f["top"] - 20, f["top"] - 4, 0.03)
+    s.use(P.wood(True)).block(-72, 1672, f["front"] - 40, f["front"], f["low"], f["top"], 0.02)
+    s.use(P.wood()).block(-84, 1684, f["front"] - 44, f["front"] + 5, f["top"] - 20, f["top"] - 4, 0.03)
     s.done()
-    for i, x in enumerate((-68, 1668)):
+    for i, x in enumerate((-76, 1676)):
         s = Built(f"foot-post-{i}")
         s.use(P.wood()).round(x, 906, [(17, -400), (17, -24), (13, -16), (13, 2), (19, 8), (19, 15), (8, 19)])
         s.use(P.brass()).ball(at(x, 906, 28), 0.15, n=3)
