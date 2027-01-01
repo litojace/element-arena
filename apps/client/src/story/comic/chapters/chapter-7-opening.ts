@@ -112,7 +112,7 @@ export const CHAPTER_7_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              walkIn: { from: -20, ms: 2000 },
+              walkIn: { from: -10, ms: 1000 },
               spot: { x: 32, bottom: 14, height: 34 },
             },
             {

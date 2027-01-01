@@ -324,7 +324,7 @@ export const CHAPTER_1_ACORN: Comic = {
               tag: true,
               moods: [{ at: 600, mood: "listening" }],
               facing: "right",
-              walkIn: { from: -14, ms: 1350 },
+              walkIn: { from: -9, ms: 900 },
               spot: { x: 19, bottom: 15, height: 37 },
             },
           ],

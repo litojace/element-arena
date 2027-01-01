@@ -238,7 +238,7 @@ const streetIsFull: ComicPanel = {
       // (Narrow, so Lumoth's stands over Lumoth.)
       right: 77,
       top: 2,
-      at: 1300,
+      at: 1800,
     },
     {
       who: "lumoth",
@@ -246,7 +246,7 @@ const streetIsFull: ComicPanel = {
       left: 20,
       right: 50,
       top: 18,
-      at: 3100,
+      at: 3400,
     },
   ],
 };

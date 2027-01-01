@@ -32,7 +32,12 @@ export const framesOf = (rig: FighterRig) => seen.get(rig) ?? [];
 
 /** How far a sole's heel and toes are from its middle. */
 const SOLE = 4.2;
-type BareLeg = ReturnType<typeof rigAssets>[number];
+type BareLeg = Pick<
+  ReturnType<typeof rigAssets>[number],
+  "width" | "height" | "originX" | "originY"
+>;
+/** One that hovers can have no legs at all: its feet are where they'd hang. */
+const NO_LEG: BareLeg = { width: 0, height: 0, originX: 0.5, originY: 0 };
 const bare = new Map<string, BareLeg>();
 /** A champion's own leg, without a costume: that one's picture has room round
  *  it, so it doesn't say where the sole is. */
@@ -40,9 +45,7 @@ function bareLeg(rig: any, part: string) {
   const key = rigKey(rig.character, rig.dir, part as any);
   if (!bare.has(key))
     for (const a of rigAssets(rig.character, null)) bare.set(a.key, a);
-  const leg = bare.get(key);
-  if (!leg) throw new Error(`No bare leg for ${key}`);
-  return leg;
+  return bare.get(key) ?? NO_LEG;
 }
 /** The middle of a leg at its lowest, in the world's px. */
 function sole(
