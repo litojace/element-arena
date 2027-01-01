@@ -28,7 +28,7 @@ const FILM_STRIPS: Record<string, { file: string; slides: string }> = {
   // The welcome ship's pennant: 36 painted waves of cloth.
   "deck-pennant": { file: "welcome-deck.css", slides: "deck-pennant" },
   // A comic's great fires: 16 drawings of one fire.
-  "sc-fire": { file: "story-fire.css", slides: "sc-burns" },
+  "sc-loop": { file: "story-loops.css", slides: "sc-loops-on" },
 };
 const cssFiles = () =>
   execSync("git ls-files 'apps/client/src/*.css' 'apps/client/src/**/*.css'", {

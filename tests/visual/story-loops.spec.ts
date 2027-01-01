@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FIRE } from "../../apps/client/src/story/comic/backdrops/fire";
+import { LOOPS } from "../../apps/client/src/story/comic/backdrops/loops";
 import { openComic } from "./comic-reading";
 
 /*
- * Fires in a comic's backdrop (story/comic/fire-nodes.ts): each burns on,
+ * Fires in a comic's backdrop (story/comic/loop-nodes.ts): each burns on,
  * drawing by drawing, for as long as its panel is read. Low graphics plays
  * half the drawings; with Reduce motion each is one still drawing.
  */
@@ -16,13 +16,13 @@ const showing = (page: Page) =>
     (drawings) =>
       [
         ...document.querySelectorAll<HTMLImageElement>(
-          ".sc-page.is-current .sc-fire > img",
+          ".sc-page.is-current .sc-loop > img",
         ),
       ].map((img) => {
         const moved = new DOMMatrix(getComputedStyle(img).transform).e;
         return (-moved / img.offsetWidth) * drawings;
       }),
-    FIRE.drawings,
+    LOOPS["fire-loop"].drawings,
   );
 
 /** Every drawing each of the fires shows in about two seconds. */

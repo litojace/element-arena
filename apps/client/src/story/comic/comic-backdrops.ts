@@ -19,7 +19,7 @@ import {
 import type { Pace } from "./pace";
 import type { Comic } from "./comic-types";
 import { lowGraphics } from "../../graphics-quality";
-import { burning } from "./fire-nodes";
+import { looping } from "./loop-nodes";
 import { fallingRain, rainLanding } from "./rain-nodes";
 import { loadPictures } from "./scenery/pictures";
 import { FRAME } from "./scenery/vale-frame";
@@ -94,7 +94,7 @@ export function layerPieces(
     if (!source) return [];
     if (piece.falls) return timed(piece, fallingRain(piece.falls, source.src));
     if (piece.lands) return timed(piece, rainLanding(piece.lands, source));
-    if (piece.burns) return timed(piece, burning(piece.burns, source));
+    if (piece.loops) return timed(piece, looping(piece.loops, source));
     const img = source.cloneNode() as HTMLImageElement;
     img.alt = "";
     img.setAttribute("aria-hidden", "true");

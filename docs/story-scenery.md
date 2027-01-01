@@ -314,15 +314,15 @@ nothing flashes. `scripts/comic-blender/street_surge` draws it and
 
 ## Fires
 
-A great fire (`backdrops/fire.ts`, `fire-nodes.ts`) is one picture of 16
+A great fire (`backdrops/loops.ts`, `loop-nodes.ts`) is one picture of 16
 drawings side by side (`scenery/paint/fire-loop.ts`), 12 a second, for every
 fire in a place. A window one drawing wide steps along it
-(`themes/poster/story-fire.css`): only the compositor moves it.
+(`themes/poster/story-loops.css`): only the compositor moves it.
 
-- A place says where each burns: `fires([{ x, y, tall }])`, `y` the row of its
-  coals. Give two fires another `from` (where in the loop it starts) and
-  another `pace`, and turn one round with `mirrored`, so that they never burn
-  in step.
+- A place says where each burns: `loop("fire-loop", [{ x, y, tall }])`, `y`
+  the row of its coals. Give two fires another `from` (where in the loop it
+  starts) and another `pace`, and turn one round with `mirrored`, so that they
+  never burn in step.
 - It goes last, before the picture of its light: nothing there is brighter.
 - Every rhythm in it fits the loop a whole number of times. Change one, and
   keep it a whole number, or the fire jumps once a loop.

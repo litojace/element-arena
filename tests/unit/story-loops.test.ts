@@ -1,18 +1,21 @@
-// A place's fires (story/comic/fire-nodes.ts): one picture of drawings side
+// A place's fires (story/comic/loop-nodes.ts): one picture of drawings side
 // by side, and every fire in its own bowl.
 import { describe, expect, it } from "vitest";
 import { BACKDROPS } from "../../apps/client/src/story/comic/backdrops";
 import type { Backdrop } from "../../apps/client/src/story/comic/backdrops/backdrop";
-import { FIRE } from "../../apps/client/src/story/comic/backdrops/fire";
+import { LOOPS } from "../../apps/client/src/story/comic/backdrops/loops";
 import { FIRE_LOOP_SET } from "../../apps/client/src/story/comic/scenery/paint/fire-loop";
 
+const FIRE = LOOPS["fire-loop"];
 /** The widest picture every phone takes, px. */
 const WIDEST = 4096;
 
 const BURNING = Object.entries<Backdrop>(BACKDROPS).flatMap(([id, place]) =>
   Object.values(place.layers)
     .flat()
-    .flatMap(({ burns }) => (burns ? [{ id, place, burns }] : [])),
+    .flatMap(({ loops }) =>
+      loops?.of === FIRE ? [{ id, place, burns: loops.plays }] : [],
+    ),
 );
 
 describe("fires", () => {

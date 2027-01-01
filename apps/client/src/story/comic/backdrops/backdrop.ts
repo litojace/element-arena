@@ -10,7 +10,7 @@
  * first.
  */
 import type { PictureTiming } from "../timed-picture";
-import type { Fire } from "./fire";
+import type { LoopPlay, LoopSheet } from "./loops";
 import type { Strikes } from "./lightning";
 import type { RainFall, RainLands } from "./rain";
 
@@ -44,8 +44,8 @@ export interface ScenePiece extends PictureTiming {
   falls?: RainFall;
   /** The picture holds the splashes rain makes where it lands. */
   lands?: RainLands;
-  /** The picture holds a fire's drawings: it burns at each of these. */
-  burns?: readonly Fire[];
+  /** The picture holds a loop's drawings: it plays at each of these. */
+  loops?: { of: LoopSheet; plays: readonly LoopPlay[] };
   /** The picture is a bolt of lightning: dark, but when it strikes. */
   strikes?: Strikes;
   /** What a dark place's light throws: as strong as it burns (story-lamp.css). */

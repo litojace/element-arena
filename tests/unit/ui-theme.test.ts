@@ -136,7 +136,7 @@ describe("the look as shipped", () => {
           "welcome-deck.css",
           "lobby-dens.css",
           "story-trail.css",
-          "story-fire.css",
+          "story-loops.css",
           "story-rain.css",
           "story-water.css",
           "story-world.css",

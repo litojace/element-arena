@@ -1,5 +1,5 @@
 /** A frame-wide box over a scene's picture, for what has its place in it
- *  (rain-nodes.ts, fire-nodes.ts). */
+ *  (rain-nodes.ts, loop-nodes.ts). */
 import { el } from "./panel-nodes";
 import { FRAME } from "./scenery/vale-frame";
 
