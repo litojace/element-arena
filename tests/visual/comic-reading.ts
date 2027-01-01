@@ -89,6 +89,11 @@ export async function openOver(
 ) {
   // The one before may still be fading out.
   await expect(page.locator(".story-comic")).toHaveCount(0);
+  // main.ts loads the opener (story-dev.ts) on the side: on a busy machine
+  // the Lobby is up before it.
+  await page.waitForFunction(() => "__storyComic" in window, undefined, {
+    timeout: 60_000,
+  });
   if (whole) await paintOn(page);
   await page.evaluate((comic) => {
     const w = window as unknown as {

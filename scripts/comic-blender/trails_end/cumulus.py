@@ -64,10 +64,9 @@ def cloud(i, x, row, wide, many, flat):
     o.rotation_euler = (math.pi / 2, 0, 0)
 
 
-def land(height=-9):
-    """The dim land far below: no sky shines on them from there. It lies at
-    `height`, under every cloud's foot, or it shades what sinks into it."""
-    bpy.ops.mesh.primitive_plane_add(size=400, location=(18, AWAY, height))
+def land():
+    """The dim land far below: no sky shines on them from there."""
+    bpy.ops.mesh.primitive_plane_add(size=400, location=(18, AWAY, -9))
     o = bpy.context.object
     o.visible_camera = False
     stuff = bpy.data.materials.new("land")
