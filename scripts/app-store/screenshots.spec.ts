@@ -151,6 +151,11 @@ const PICK: Record<string, number> = {
       .map((p) => [p.split(":")[0], Number(p.split(":")[1])]),
   ),
 };
+/** A picture's width to its height. */
+function aspectOf(png: Buffer) {
+  const { width, height } = decodePng(png);
+  return width / height;
+}
 /** How much of a frame is effects: bright and saturated, or near white. */
 function fxScore(png: Buffer) {
   const { width, height, data } = decodePng(png);
@@ -242,7 +247,8 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     const moment = MOMENTS[scene.name] ?? {};
     if (!moment.__ults && !moment.__spireUlts) {
       await parkPointer(page, `${device.name} ${scene.name}`);
-      const still = (await page.screenshot()) as Buffer;
+      const clip = await scene.crop?.(page);
+      const still = (await page.screenshot({ clip })) as Buffer;
       // No word on the screen in a fallback font (font-fallback.ts).
       await assertNoFontFallback(page, `${device.name} ${scene.name}`);
       return still;
@@ -297,6 +303,7 @@ for (const device of DEVICES.filter(
         await sheet.setContent(
           page({
             shot: `data:image/png;base64,${capture.toString("base64")}`,
+            shotAspect: aspectOf(capture),
             width,
             height,
             u: height / 100,

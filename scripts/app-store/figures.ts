@@ -11,7 +11,7 @@
 import type { CharacterId } from "../../packages/shared/src/index";
 import {
   creatureSvg,
-  type Mood,
+  type AnyMood,
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { petSvgById } from "../../apps/client/src/pets/pet-art";
@@ -312,7 +312,7 @@ export function startShot(c: Ctx) {
   for (const [key, where] of set)
     if (where.startsWith(`shot ${c.index + 1}:`)) set.delete(key);
 }
-function castOnce(c: Ctx, id: string, pose: Pose | undefined, mood: Mood) {
+function castOnce(c: Ctx, id: string, pose: Pose | undefined, mood: AnyMood) {
   const device = `${c.width}x${c.height}`;
   const set = CAST.get(device) ?? new Map<string, string>();
   CAST.set(device, set);
@@ -460,11 +460,13 @@ export type Actor = {
   dir?: "down" | "left" | "up";
   /** Mirror (a "left" profile then faces right). */
   flip?: boolean;
-  mood?: Mood;
+  mood?: AnyMood;
   pose?: Pose;
   look?: SkinLook;
   /** Lean, in degrees, round its feet. */
   rot?: number;
+  /** Where the floor it stands on begins, in a scene of the shot's own (the strip's floor: floorTop). */
+  floor?: number;
   /**
    * How high off the floor, in u. Over the floor its shadow stays on the
    * floor under it, fainter the higher it goes; above the floor's horizon
@@ -485,7 +487,9 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   const z = o.z ?? 5;
   clearOfSeams(c, id, figureBox(x, ground - lift, h));
   inPicture(c, id, x, h);
-  if (o.y >= floorTop(c)) shadowOnFloor(c, id, x, ground, h, lift);
+  const floor = o.floor ?? floorTop(c);
+  const overFloor = o.y >= floor;
+  if (overFloor) shadowOnFloor(c, id, { x, ground, h, lift }, floor);
   castOnce(c, id, o.pose, o.mood ?? "happy");
   const held = heldPart(id, o.dir ?? "down", o.look);
   const turnOf = (v: Pose[keyof Pose]) =>
@@ -528,7 +532,6 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
     whole: true,
     shadow: false,
   };
-  const overFloor = o.y >= floorTop(c);
   // In the air, the shadow is the figure's own, on the floor under it,
   // fading as it rises.
   const fade = lift ? Math.max(0.5, 1 - lift / (2 * h)) : 1;
@@ -542,17 +545,13 @@ export function actor(c: Ctx, id: CharacterId, o: Actor) {
   );
 }
 
-/**
- * The gold medallion on seam k (between shot k and k + 1), in the strip's px:
- * at the top on both sides of the story (seams 0 and 1), then low and high
- * in turn, so each later shot keeps the corners it was laid out for.
- */
+/** The gold medallion on seam k (between shot k and k + 1), in the strip's px. */
 export const seamMedallion = (
   c: Pick<Ctx, "width" | "height" | "u">,
   k: number,
 ) => ({
   x: (k + 1) * c.width,
-  y: k === 0 || k % 2 ? c.height * 0.08 : c.height * 0.9,
+  y: k % 2 ? c.height * 0.9 : c.height * 0.08,
   r: 15 * c.u,
 });
 /** A box in this shot's px. */
@@ -626,19 +625,22 @@ export const MAX_JUMP = 0.6;
 function shadowOnFloor(
   c: Ctx,
   id: string,
-  x: number,
-  ground: number,
-  h: number,
-  lift: number,
+  {
+    x,
+    ground,
+    h,
+    lift,
+  }: { x: number; ground: number; h: number; lift: number },
+  floor = floorTop(c),
 ) {
   if (lift > MAX_JUMP * h)
     throw new Error(
       `app store shot ${c.index + 1}: ${id} is ${(lift / h).toFixed(2)} of its height above its shadow (at most ${MAX_JUMP}, ${c.width}x${c.height}): bring it down, or up above the floor's horizon, where it casts none`,
     );
   const box = shadowBox(x, ground, h);
-  if (box.y0 < floorTop(c) * c.height)
+  if (box.y0 < floor * c.height)
     throw new Error(
-      `app store shot ${c.index + 1}: ${id}'s shadow reaches y ${(box.y0 / c.height).toFixed(3)}, above the floor's horizon at ${floorTop(c)} (${c.width}x${c.height}): stand it nearer`,
+      `app store shot ${c.index + 1}: ${id}'s shadow reaches y ${(box.y0 / c.height).toFixed(3)}, above the floor's horizon at ${floor} (${c.width}x${c.height}): stand it nearer`,
     );
   clearOfSeams(c, `${id}'s shadow`, box);
 }
@@ -710,7 +712,7 @@ export function petActor(c: Ctx, skin: string, o: PetActor) {
   const z = o.z ?? 6;
   clearOfSeams(c, skin, figureBox(x, ground - lift, h * 0.9));
   if (o.air !== "off" && o.y >= floorTop(c))
-    shadowOnFloor(c, skin, x, ground, h * 0.8, lift);
+    shadowOnFloor(c, skin, { x, ground, h: h * 0.8, lift });
   if (o.air !== "off") placed(c, skin, x, ground - lift, h * 0.9);
   logCast(c, skin, o.air === "off" ? "peeking" : "pet", x, ground - lift, h);
   const draw = (fx: number, fy: number, zz: number) => {

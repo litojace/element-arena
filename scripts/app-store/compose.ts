@@ -54,6 +54,10 @@ const b64 = (path: string) => readFileSync(path).toString("base64");
 const splash = (id: string) =>
   `data:image/webp;base64,${b64(`apps/client/src/art/raid-splash/${id}-lower.webp`)}`;
 
+/** A picture made for these shots (scripts/app-store/art/), as a data URI. */
+export const painting = (file: string) =>
+  `data:image/webp;base64,${b64(`scripts/app-store/art/${file}`)}`;
+
 /** The logo (shot 1): swap this file to change it everywhere. */
 const WORDMARK = "scripts/app-store/wordmark.svg";
 
@@ -61,6 +65,8 @@ const WORDMARK = "scripts/app-store/wordmark.svg";
 export type Ctx = {
   /** The real screen, as a data URI. */
   shot: string;
+  /** The capture's width to its height, when it is a crop (Scene.crop), not a whole screen. */
+  shotAspect?: number;
   width: number;
   height: number;
   u: number;
@@ -164,7 +170,7 @@ export function screen(
   const bezel = o.bare ? 0 : 1.5 * c.u;
   const w = o.w * c.width;
   const innerW = w - 2 * bezel;
-  const innerH = (innerW * c.height) / c.width;
+  const innerH = innerW / (c.shotAspect ?? c.width / c.height);
   const h = innerH + 2 * bezel;
   const outer = o.bare ? 0.8 * c.u : 2.4 * c.u;
   const inner = o.bare ? outer : Math.max(0.4 * c.u, outer - bezel);
@@ -175,6 +181,14 @@ export function screen(
     x1: o.x * c.width + bezel + innerW,
     y0: o.y * c.height + bezel,
     y1: o.y * c.height + bezel + innerH,
+  });
+  addSign({
+    name: "game screen",
+    x: o.x * c.width + w / 2,
+    y: o.y * c.height + h / 2,
+    w,
+    h,
+    rot: o.tilt ?? 0,
   });
   return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border-radius:${px(outer)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;background:${INK};z-index:${o.z ?? 3}"><div style="position:absolute;left:${px(bezel)};top:${px(bezel)};width:${px(innerW)};height:${px(innerH)};border-radius:${px(inner)};overflow:hidden"><img src="${c.shot}" style="display:block;width:100%;height:100%"></div></div>`;
 }
@@ -429,7 +443,7 @@ export function floor(
  * `left` and `right` (shares of the width) at the shot's edges: the last
  * pixels before a seam are the strip's own, so they meet the next shot's.
  */
-function backdrop(o: { left: number; right: number }, layers: string[]) {
+export function backdrop(o: { left: number; right: number }, layers: string[]) {
   const mask = `linear-gradient(90deg, transparent 0, #000 ${o.left * 100}%, #000 ${100 - o.right * 100}%, transparent 100%)`;
   return `<div style="position:absolute;inset:0;-webkit-mask-image:${mask};mask-image:${mask};z-index:1">${layers.join("")}</div>`;
 }
@@ -1025,7 +1039,11 @@ export const SUBJECTS: Shot[] = [
       // medallion (seamRoom measures a figure's half width as 0.45 h).
       const pangroveH = c.ipad ? 20 : 36;
       const pangroveX =
-        1 - seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45));
+        1 -
+        // Last in the strip there is no medallion: it stands over the road's end.
+        (c.index === c.count - 1
+          ? 0.13
+          : seamRoom(c, "right", Math.max(pangroveH, discW / 2 / 0.45)));
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
         disc(c.ipad ? 0.125 : 0.12, blue),
@@ -1066,7 +1084,8 @@ export const SUBJECTS: Shot[] = [
         // medallion or behind Pangrove.
         actor(c, "mystowl", {
           x: c.ipad ? 0.9 : 0.895,
-          y: c.ipad ? 0.6 : 0.55,
+          // On the iPad's last shot, up clear of the road's end.
+          y: c.ipad ? (c.index === c.count - 1 ? 0.53 : 0.6) : 0.55,
           h: c.ipad ? 18 : 22,
           flip: true,
           mood: "normal",

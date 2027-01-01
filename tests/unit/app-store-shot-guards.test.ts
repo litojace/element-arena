@@ -53,9 +53,9 @@ describe("a sticker", () => {
 
 describe("a champion", () => {
   it("throws when the picture's side would cut it", () => {
-    const c = ipad(1);
+    const c = ipad(0);
     startShot(c);
-    // Terradon on the story's shot, 1 Jan: half of it past the right side.
+    // Terradon on the story's first draft, 1 Jan: half of it past the right side.
     expect(() =>
       actor(c, "terradon", { x: 1, y: 0.96, h: 22, pose: ACTS.chill }),
     ).toThrow(/terradon at x 1\.000 is cut by the picture's side/);
@@ -64,7 +64,7 @@ describe("a champion", () => {
 
 describe("a champion's shadow", () => {
   it("throws when it would climb above the floor's horizon", () => {
-    const c = ipad(5);
+    const c = ipad(4);
     startShot(c);
     expect(() =>
       actor(c, "coilemur", {
@@ -78,9 +78,9 @@ describe("a champion's shadow", () => {
     ).toThrow(/coilemur's shadow reaches .* above the floor's horizon/);
   });
   it("throws when it would lie under a seam's medallion", () => {
-    const c = ipad(5);
+    const c = ipad(4);
     startShot(c);
-    // Seam 5 (shot 6's left edge) sits low, by the floor: a figure over it, its
+    // Seam 4 (shot 5's left edge) sits low, by the floor: a figure over it, its
     // shadow on it.
     expect(() =>
       actor(c, "coilemur", {
@@ -91,10 +91,10 @@ describe("a champion's shadow", () => {
         mood: "focus",
         air: 20,
       }),
-    ).toThrow(/coilemur's shadow .* overlaps the medallion on seam 5/);
+    ).toThrow(/coilemur's shadow .* overlaps the medallion on seam 4/);
   });
   it("throws when the figure is too high above it to read as its own", () => {
-    const c = ipad(5);
+    const c = ipad(4);
     startShot(c);
     // Sunbara on the FFA shot, round 9: 34 u up at 20 u tall.
     expect(() =>
@@ -109,7 +109,7 @@ describe("a champion's shadow", () => {
     ).toThrow(/sunbara is 1\.70 of its height above its shadow/);
   });
   it("throws when a jump leaves the shadow behind on the floor", () => {
-    const c = ipad(5);
+    const c = ipad(4);
     startShot(c);
     // Coilemur on the FFA shot, 1 Jan: 14 u up at 18 u tall.
     expect(() =>
@@ -124,7 +124,7 @@ describe("a champion's shadow", () => {
     ).toThrow(/coilemur is 0\.78 of its height above its shadow/);
   });
   it("draws one whole on the open floor", () => {
-    const c = ipad(5);
+    const c = ipad(4);
     startShot(c);
     expect(
       actor(c, "coilemur", {

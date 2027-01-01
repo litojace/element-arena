@@ -8,7 +8,7 @@ import type { CharacterId } from "../../../packages/shared/src/index";
 import { CHARACTERS } from "../../../packages/shared/src/index";
 import {
   creatureSvg,
-  type Mood,
+  type AnyMood,
   type SkinLook,
 } from "../../../apps/client/src/creature-design";
 import { redesignOf } from "../../../apps/client/src/champion-redesign/registry";
@@ -33,7 +33,7 @@ export type Fig = {
   h: number;
   dir?: "down" | "left" | "up";
   flip?: boolean;
-  mood?: Mood;
+  mood?: AnyMood;
   rot?: number;
   pose?: Pose;
   /** Arms of a 2.0 champion bent another way (from the front or the back). */

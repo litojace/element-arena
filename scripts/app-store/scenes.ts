@@ -153,11 +153,14 @@ export async function play(page: Page, ticks: number) {
   }, ticks);
 }
 
+type Clip = { x: number; y: number; width: number; height: number };
 /** A screenshot: its file name, the caption it is framed with, and how to stage it. */
 export type Scene = {
   name: string;
   caption: string;
   capture: (page: Page) => Promise<void>;
+  /** The part of the screen to keep, in points; the whole screen without it. */
+  crop?: (page: Page) => Promise<Clip>;
 };
 
 export const SCENES: Scene[] = [
