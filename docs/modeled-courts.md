@@ -182,6 +182,7 @@ names; look at them at 3x before and after.
 | `paint_court.py`    | the painter's light, haze, the warm pen, brush and paper           |
 | `cut.py`            | the painted parts into the game's pictures                         |
 | `sides.py`          | crisp strips beside a court, packed into its surround's picture    |
+| `sky_clouds.py`     | a court's clouds of fog (its `clouds.py`), for its `air.py`        |
 | `spill.ts`          | how far a court may ask its cover to reach, and today's most       |
 | `look/`             | the court in the real client: screenshots, textures, contrast      |
 
@@ -334,6 +335,26 @@ The Coliseum's five pillars wear the model's stone and shade
 (`courts/raise-pillars.ts`). Their cracks, crystal light and glint, the rubble,
 dust and flying stones stay the pillar rig's, drawn where they are today: put
 the model's crystals there, or change the rig along with it.
+
+**Edges need height and a face.** The camera looks down from the front, so
+only tops and fronts are ever seen, never the side of a wall. A wall that runs
+along the left or right edge, drawn level, reads as a flat strip on the floor
+(the owner's word on the coliseum's first side walls, 31 Dec 2026). Break it into
+pieces of different height that step down toward us, so each shows its front,
+and give it a darker foot that comes out toward the floor. The coliseum lays its
+fallen walls block by block (`raid_coliseum/flank_plan.py`, drawn by
+`flanks.py`); the Sun Atrium stands raised beds one behind the other
+(`raid_sun_atrium/beds.py`). Where nothing on a floor is solid, nothing on it
+may look like a wall either.
+
+**Built things are straight.** Walls, iron, panes, tiles, slabs, rails and
+mosaic lines are painted straight; only leaves, rock and sand may waver (owner,
+31 Dec 2026, on wavy lines in a room: "nét ... bị cong cong quằng quện, lỗi
+render hả"). The waver comes from the shared brush, which drifts every picture a
+little (`drift` in `scripts/trail-blender/paint.py`). A new model turns that off
+with the brush's one setting for it, not a second one of its own. Look at the
+long edges at 4x before a picture goes out. The coliseum was approved with the
+drift and keeps its pictures.
 
 Nothing else to wire up: a room fetches its ground's pictures as soon as it is
 known (`courts/court-ahead.ts` finds them by the model's id).
