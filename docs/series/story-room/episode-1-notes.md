@@ -351,3 +351,14 @@ Read picture by picture, old above new: Mossloth 97.27–98.80, Voltkit 99.20–
 - Accepted: 97.57, the line first as a hair.
 
 **Again (`8a8075233`): the must is settled, yes for the picture.** Every new picture of 97.47–101.97 seen, old and new compared above the legs: nothing differs there. Mossloth's thigh line draws back evenly through 97.80–98.27 and rests; the old step where thigh meets foot is now one smooth curve. Voltkit's spur is gone at 99.20 and 101.60, a hair at 100.03. Coulds, not worth a take: 101.57, one picture, a small pale scrap with a straight end under the sole's line; 97.80–98.13, a very faint edge in the thigh's shade.
+
+## The whole film with the softer line of the near leg (Jan 1, PT; `9b2e6469b`): yes for the picture
+
+Against the approved film (`1d6dfe2be`): same length (5250 pictures, 175.0 s), same sound by its checksum (not listened to). Measured over the whole film, the clear differences are all inside the seconds named.
+
+- **Picture by picture, enlarged:** 7.0–9.9, 37.43–37.8, 42.4–42.9, 45.2–45.6, 49.1–49.53, 59.5–59.9, 94.0–97.1, 101.8–106.9, 115.0–116.9, 126.0–131.3. 97–102 was seen on the strips before, and the owner has approved it. No doubled line, no blunt end, no line that swings and vanishes; the step where thigh meets foot is now one curve.
+- **The rest:** two pictures a second, as a viewer. Nothing odd. Not watched at real speed.
+- **No must.**
+- **The heel spot at 37.53–37.57 and 42.70–42.73:** found only when stopped and enlarged. Leave it.
+- **Could:** 126.67–127.3, Mossloth's close shot on the pier: a soft pale spot at the heel, the same kind, larger and there for about 0.6 s. At real size it reads as light on the fur, and the approved film had a small dark nib in that place. Mend it only if the film is made again for something else.
+- 106.07–106.20, the tumble: a short line at the belly and the foot's odd end, one or two pictures each. The approved film has the same. Leave them.
