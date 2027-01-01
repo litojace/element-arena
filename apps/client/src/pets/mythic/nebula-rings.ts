@@ -13,6 +13,7 @@
  * shell, and behind its head. Its still pictures and a match paint it here,
  * in the same pens (ORBIT_PENS).
  */
+import { petDesign } from "../../pet-redesign/registry";
 import type { PetView } from "../pet-art";
 import { SHELL_CROWN } from "../pet-bodies";
 import { dark, light } from "../pet-colour";
@@ -43,7 +44,7 @@ const RING: Record<
   back: { rx: 48, ry: 8.5, below: 24, tilt: 7 },
 };
 
-/** The ring in a view: its middle, half width, half depth, tilt (radians). */
+/** The ring in a view (a 2.0 body says where its own differs): its middle, half width, half depth, tilt (radians). */
 export function ringOrbit(view: PetView) {
   const r = RING[view];
   return {
@@ -51,6 +52,7 @@ export function ringOrbit(view: PetView) {
     cy: SHELL_CROWN[view].y + r.below,
     rx: r.rx,
     ry: r.ry,
+    ...petDesign("shellkin")?.ring?.[view],
     tilt: (r.tilt * Math.PI) / 180,
   };
 }
