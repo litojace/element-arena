@@ -5554,7 +5554,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
-      if (!low) notes.drawNight(g, n);
       if (!photo) animals.drawEyes(g, n);
       drawSpotlightsNight(g, BODIES(), time, n, partWay, seen);
       g.save();

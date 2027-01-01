@@ -210,6 +210,22 @@ export function drawNoteOver(
   );
 }
 
+/** A ringing note's light on the stone round its foot after dark. */
+function lightStone(
+  g: G,
+  color: string,
+  foot: { x: number; y: number },
+  strength: number,
+) {
+  if (strength <= 0) return;
+  g.save();
+  g.globalCompositeOperation = "lighter";
+  g.translate(foot.x, foot.y + 3);
+  g.scale(1, 0.62);
+  GFX.blit(g, noteGlow(color), 0, 0, 0.78, false, strength * 0.75);
+  g.restore();
+}
+
 /**
  * The eight notes round the rim while any rings, each on its stand: the
  * ringing ones in color, each fading over its last seconds, the missing ones
@@ -250,7 +266,7 @@ export function drawRinging(
   notes.sort((a, b) => a.mark.rim!.foot.y - b.mark.rim!.foot.y);
   if (!o.low)
     for (const { mark, color, on } of notes)
-      if (on > 0)
+      if (on > 0) {
         GFX.blit(
           g,
           noteGlow(color),
@@ -260,6 +276,8 @@ export function drawRinging(
           false,
           on * 0.85,
         );
+        lightStone(g, color, mark.rim!.foot, on * (o.night ?? 0));
+      }
   for (const { mark } of notes) {
     const { x, y } = mark.rim!.foot;
     GFX.blit(g, noteStand(), x, y, 1, false, shown);

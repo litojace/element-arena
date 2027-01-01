@@ -57,7 +57,7 @@ import { notesBar } from "./notes-bar";
 import { othersHeard } from "./others-heard";
 import { rimNames } from "./rim-names";
 import { restLeft, stillCounted } from "./press-pace";
-import { drawNightShine, nightLights } from "./night-shine";
+import { nightLights } from "./night-shine";
 import { songRest } from "./song-rest";
 
 type At = { x: number; y: number };
@@ -472,9 +472,6 @@ export function createFountainNotes(o: FountainNotesOptions) {
     light: () => 0.85 * marks,
     /** The ringing notes' own lights in the night's map (night-shine.ts). */
     nightLights: () => nightLights(drawn),
-    /** …and on the stone, over the night. */
-    drawNight: (g: CanvasRenderingContext2D, night: number) =>
-      drawNightShine(g, drawn, night),
     /** On the ground, under everyone. */
     drawGround(g: CanvasRenderingContext2D) {
       const now = clock();
