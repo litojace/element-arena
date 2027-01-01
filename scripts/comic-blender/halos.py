@@ -70,12 +70,16 @@ def lights(layer, halo):
     return tint / share, much
 
 
-def shone(layer, out, halo):
-    """A painted layer with its halos: over what stands there as light, over
-    what is open as a thin veil."""
-    tint, much = lights(layer, halo)
-    see, m = (out[..., 3:] if out.shape[-1] == 4 else np.ones((*layer.shape, 1), F)), much[..., None]
+def over(out, tint, much):
+    """Light over a painted layer: on what stands there, and as a thin veil
+    over what is open."""
+    see, m = (out[..., 3:] if out.shape[-1] == 4 else np.ones((*much.shape, 1), F)), much[..., None]
     solid = 1 - (1 - out[..., :3]) * (1 - tint * m)
     alpha = see + m * (1 - see)
     colour = (solid * see + tint * m * (1 - see)) / np.maximum(alpha, 1e-4)
     return np.dstack([colour, alpha]) if out.shape[-1] == 4 else solid
+
+
+def shone(layer, out, halo):
+    """A painted layer with its halos."""
+    return over(out, *lights(layer, halo))
