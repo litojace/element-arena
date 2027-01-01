@@ -2,9 +2,9 @@
    black, read one panel at a time.
    Colour by the rules (docs/ui-themes.md): the panels and a speaker's name
    tag take the element (--el, the comic's: Earth for chapter 1), bubbles
-   are cream with ink words, Next is gold (what to press), Back and Skip are
-   lighter ink blocks with a thin cream edge (Skip is the comic's own close,
-   not leaving), replies are the same blocks and the picked one turns cream. Words that are only read (the
+   are cream with ink words, Next is gold (what to press), Back, Auto and
+   Skip are lighter ink blocks with a thin cream edge (why Skip isn't red:
+   story-hold-skip.css), replies are the same blocks and the picked one turns cream. Words that are only read (the
    chapter's name, the caption, "You") stand bare, without an ink box. */
 
 :root[data-ui="poster"] .story-comic {
@@ -25,8 +25,8 @@
   font-family: var(--font-body);
   -webkit-user-select: none;
   user-select: none;
-  /* A tap on the page turns it: no grey or blue flash over the panels
-     (a phone's tap highlight blinked over the whole page). */
+  /* A tap never flashes grey or blue over the panels (a phone's tap
+     highlight blinked over the whole page). */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -56,6 +56,21 @@
 }
 :root[data-ui="poster"] .story-comic.is-title .sc-heading {
   opacity: 0;
+}
+/* Skip's hint takes the chapter's name's room for its moment, so it never
+   lies over a panel's words. */
+:root[data-ui="poster"] .story-comic.is-hinting .sc-heading {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+:root[data-ui="poster"] .story-comic .hold-skip {
+  position: static;
+}
+:root[data-ui="poster"] .story-comic .hold-skip .hs-hint {
+  right: calc(100% + 14px);
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
 }
 :root[data-ui="poster"] .story-comic .sc-kicker {
   flex: none;
@@ -95,11 +110,12 @@
   min-width: 8.5em;
 }
 :root[data-ui="poster"] .story-comic .sc-tools {
+  position: relative;
   display: flex;
   flex: none;
   gap: 10px;
 }
-:root[data-ui="poster"] .story-comic :is(.sc-auto, .sc-skip) {
+:root[data-ui="poster"] .story-comic .sc-auto {
   min-width: 7em;
 }
 /* Cream is what is on. */
@@ -117,7 +133,6 @@
      5 px each way were the hard shadow's on the old cream page: they stay,
      shared round the panels, so nothing inside one changes size. */
   padding: 2px 3px 3px 2px;
-  cursor: pointer;
 }
 :root[data-ui="poster"] .story-comic .sc-page {
   display: grid;
@@ -545,11 +560,26 @@
   min-width: 0;
 }
 :root[data-ui="poster"] .story-comic .sc-go {
+  position: relative;
   display: flex;
   min-width: 0;
 }
 :root[data-ui="poster"] .story-comic .sc-go > [hidden] {
   display: none;
+}
+/* A page that asks: the replies' room is kept, and Next stands over its end
+   till they come (foot-turn.ts). */
+:root[data-ui="poster"] .story-comic .sc-go.is-asking .sc-next {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+:root[data-ui="poster"] .story-comic .sc-go.is-answering .sc-next {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease-out,
+    visibility 0s 160ms;
 }
 /* The next page is on its way (comic/page-wait.ts): bare words where Next
    or the replies were, which fade out for them. */
@@ -632,6 +662,20 @@
   }
   :root[data-ui="poster"] .story-comic .sc-title {
     font-size: 19px;
+  }
+  /* "Earlier in Chapter 4" is long: over the title, not beside it, in the
+     buttons' height, so the title keeps one line. */
+  :root[data-ui="poster"] .story-comic .sc-heading.is-earlier {
+    flex-direction: column;
+    gap: 1px;
+  }
+  :root[data-ui="poster"] .story-comic .is-earlier .sc-kicker {
+    font-size: 12px;
+  }
+  /* Auto no wider than its word needs: the longest titles (Spanish) keep
+     one line beside Skip's words. */
+  :root[data-ui="poster"] .story-comic .sc-auto {
+    min-width: 5em;
   }
   :root[data-ui="poster"] .story-comic .sc-page {
     gap: 10px;
@@ -996,8 +1040,8 @@
 }
 
 /* The replies fade in one after the other, once the page's last bubble is up
-   (comic-screen.ts, repliesAt). Until then they keep their room, and can't be
-   pressed. */
+   (comic-screen.ts, repliesAt); then it is their turn (foot-turn.ts). Until
+   then they keep their room, unseen. */
 :root[data-ui="poster"] .story-comic .sc-reply {
   animation: sc-reply 300ms ease-out var(--replies-at, 0ms) both;
 }
@@ -1009,23 +1053,4 @@
     opacity: 0;
     visibility: hidden;
   }
-}
-
-/* Hold Skip to leave: a cream line fills along its foot while held. */
-:root[data-ui="poster"] .story-comic .sc-skip {
-  position: relative;
-  overflow: hidden;
-}
-:root[data-ui="poster"] .story-comic .sc-skip::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  background: var(--paper);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-:root[data-ui="poster"] .story-comic .sc-skip.is-holding::after {
-  transform: scaleX(1);
-  transition: transform 600ms linear;
 }

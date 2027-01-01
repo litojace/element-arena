@@ -22,7 +22,6 @@ import {
   HOT,
   INK,
   K,
-  LIT,
   MINT,
   PAPER,
   SKY,
@@ -66,7 +65,7 @@ function streaming({ x, y, r }: Port, seed: number) {
 /** The round window's own depth: its glass darker under the rim, and what it
  * mirrors. */
 const glass = ({ x, y, r }: Port) =>
-  `<circle cx="${x}" cy="${y}" r="${r - 3}" fill="none" stroke="#090a1e" stroke-width="8" stroke-opacity=".5"/>${line(`M${n(x - r * 0.72)} ${n(y - r * 0.36)}a${n(r * 0.85)} ${n(r * 0.85)} 0 0 1 ${n(r * 0.5)} ${n(-r * 0.45)}`, "#fff", r * 0.07, `opacity=".3" ${LIT}`)}`;
+  `<circle cx="${x}" cy="${y}" r="${r - 3}" fill="none" stroke="#090a1e" stroke-width="8" stroke-opacity=".5"/>${line(`M${n(x - r * 0.72)} ${n(y - r * 0.36)}a${n(r * 0.85)} ${n(r * 0.85)} 0 0 1 ${n(r * 0.5)} ${n(-r * 0.45)}`, "#fff", r * 0.07, `opacity=".3"`)}`;
 const through = (port: Port, seed: number, what: string) =>
   `<clipPath id="den-port-${port.id}"><circle cx="${port.x}" cy="${port.y}" r="${port.r}"/></clipPath><g clip-path="url(#den-port-${port.id})">${streaming(port, seed)}${what}${glass(port)}</g>`;
 
@@ -80,7 +79,7 @@ const cloudy = () => {
 };
 /** Down to the left (lobby-dens.css .den-comet), its tail behind it, thinning
  * to nothing. */
-const COMET = `<g class="den-m den-comet"><path ${LIT} d="M1.7 4.7L96 -35L-1.7 -4.7Z" fill="#cfe6ff" opacity=".75"/><path ${LIT} d="M2.2 6.1L50 -18.5L-2.2 -6.1Z" fill="${GOLD}" opacity=".5"/><circle ${LIT} r="6" fill="#fff"/></g>`;
+const COMET = `<g class="den-m den-comet"><path d="M1.7 4.7L96 -35L-1.7 -4.7Z" fill="#cfe6ff" opacity=".75"/><path d="M2.2 6.1L50 -18.5L-2.2 -6.1Z" fill="${GOLD}" opacity=".5"/><circle r="6" fill="#fff"/></g>`;
 /** The ringed planet and its moon. A moving piece turns about its box's middle
  * (.den-m), so an unpainted circle about the planet sets the box. */
 const orbited = () => {

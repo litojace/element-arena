@@ -60,11 +60,14 @@ export async function openAsAPhone(
     lang,
     scale,
     reduced = false,
+    graphics,
   }: {
     size: { width: number; height: number };
     lang: string;
     scale: number;
     reduced?: boolean;
+    /** Settings → Graphics; the phone's own if none is given. */
+    graphics?: "low" | "medium" | "high";
   },
 ) {
   const phone = size.width < 1000;
@@ -78,6 +81,11 @@ export async function openAsAPhone(
   const page = await context.newPage();
   await skipTour(page);
   await page.addInitScript((l) => localStorage.setItem("ea-locale", l), lang);
+  if (graphics)
+    await page.addInitScript(
+      (g) => localStorage.setItem("ea-graphics", g),
+      graphics,
+    );
   await page.clock.install();
   await openLobby(page);
   await page.evaluate(() => document.fonts.ready);
