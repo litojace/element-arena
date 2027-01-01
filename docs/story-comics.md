@@ -402,6 +402,8 @@ Choosing them:
   free paw is hidden.
 - **A head turns behind shut eyes.** Put the change of face or gaze 70 ms
   before the turn; that blink is enough, so no `blink` beat beside it.
+- **Laughing eyes are shut already.** They open straight, and open eyes close
+  straight into them, with no lid between (`animation/face-change.ts`).
 - **Not while its legs walk.**
 
 Arms keep their length and bend at the elbow (`animation/arm-bend.ts`): the
