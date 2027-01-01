@@ -54,7 +54,7 @@ def ridge(s, x0, x1):
 
 
 def build(camera, look_only=False):
-    x0, x1 = E.at(2, RIDGE)[0], E.at(2698, RIDGE)[0]
+    x0, x1 = E.at(2, RIDGE)[0], E.at(E.w - 2, RIDGE)[0]
     s = Shape("sit-roof", 14)
     tiles(s, x0, x1, 7)
     ridge(s, x0, x1)

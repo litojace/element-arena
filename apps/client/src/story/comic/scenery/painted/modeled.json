@@ -309,7 +309,7 @@
     ]
   },
   "gardens_props": {
-    "inputs": "7f283608b71c3e750c44092a8fbff8e7c449a4aa9999685db53ce5cd77dee8f8",
+    "inputs": "d36df05c9bfa4c0140a6cb277ecd2cdbbe6ebbf171f72723cc82152dd15e0c8b",
     "scripts": [
       "scripts/comic-blender/gardens_props/__init__.py",
       "scripts/comic-blender/gardens_props/air.py",
