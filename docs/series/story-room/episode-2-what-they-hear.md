@@ -127,3 +127,7 @@ Clip times (the clip starts at 2:16). **Measured against the last mix, not heard
 - **To check by the composer:** "stays below the tune's first two notes" does not show in our numbers. From 8.5 to 9.4 the violin's C stands at -38 to -40, the tune's own notes (G, E) at -39 to -46. If the music alone says the same, the violin goes about 5 dB lower until the third note; the ink's tune is the one the viewer should learn.
 
 **The check is done (`90f714b28`): yes, nothing open.** The composer's music alone said the same (violin -33 dB, the ink's first note -38, above 300 Hz). The violin now stands about 2 to 8 dB lower to 10.3, and from 11.2 on it is as before. The loudness after 14 s is the same to a tenth of a dB. Measured, not heard.
+
+## Episode 2's music: approved by the owner (Dec 31, PT)
+
+The owner finds it OK and asks for more care from the next episodes on. So no new wishes for episode 2's music; what we still notice goes to episode 3. What the owner asked for about sound so far, to check at every draft from episode 3 on: dark, suspended music from the turn on; no constant drone; words on screen have a sound; no birds calling on and on, a crow a few times at most; soft night insects only late at night among trees; the tune stays above what lies under it, on a phone too; quiet before the fright.
