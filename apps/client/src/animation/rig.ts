@@ -625,6 +625,18 @@ export class FighterRig {
         (arm === "armR" && this.propHold() !== undefined),
     };
   }
+  /** From the front, whether its own things leave only its paw on the reader's
+   *  left to act with (a comic's: its body then leans that way too). */
+  leadsLeft() {
+    const posed = (part: "armL" | "armR" | "body") => this.images.get(part)!;
+    return this.bentArms.leadsLeft(
+      this.armsNow("down", undefined, {
+        armL: posed("armL"),
+        armR: posed("armR"),
+        body: posed("body"),
+      }),
+    );
+  }
   /** Which arms have a raised drawing in this view, as this look wears them. */
   private raisedDrawn(dir: Facing): RaisedArms {
     const has = (arm: "armL" | "armR") => {

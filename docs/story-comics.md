@@ -406,7 +406,8 @@ Choosing them:
 - **Paws stay clear** of faces, bubbles and each other. A paw that holds
   something stays as it is, and the other one acts. Somebody with a thing under
   their near arm talks facing `down`, `gaze` to the other one: side on, the
-  free paw is hidden. Say `paw: "left"` there, so that the body leans along.
+  free paw is hidden. Say `paw: "left"` there, so that the body leans along. (A paw
+  that is full of its own thing, as Astrabun's, is found by itself.)
 - **A head turns behind shut eyes.** Put the change of face or gaze 70 ms
   before the turn; that blink is enough, so no `blink` beat beside it.
 - **Laughing eyes are shut already.** They open straight, and open eyes close

@@ -6,13 +6,22 @@
 import type { CharacterId } from "@arena/shared";
 import type { Gesture, GestureName } from "./gestures";
 
+type OwnArms = Partial<Record<GestureName, Pick<Gesture, "front" | "side">>>;
+
 export interface Manner {
   /** Of the body's usual angles. */
   big: number;
   /** Of the usual time. */
   slow: number;
-  arms?: Partial<Record<GestureName, Pick<Gesture, "front" | "side">>>;
+  arms?: OwnArms;
+  /** As it sits. */
+  seated?: OwnArms;
 }
+
+/** Mossloth's, sitting: folded up before its belly. */
+const SEATED_PAW = { upper: 58, fore: -78 };
+/** Both of them, their claws clear of each other. */
+const SEATED_PAIR = { upper: 76, fore: -70 };
 
 const PLAIN: Manner = { big: 1, slow: 1 };
 const MANNERS: Partial<Record<CharacterId, Manner>> = {
@@ -60,6 +69,13 @@ const MANNERS: Partial<Record<CharacterId, Manner>> = {
         side: { near: { upper: -10, fore: 68 } },
       },
       laugh: { front: { lead: { upper: 50, fore: -35 } } },
+    },
+    // Its claws over its feet, not out from under them.
+    seated: {
+      think: { front: { lead: SEATED_PAW } },
+      worry: { front: { lead: SEATED_PAIR, other: SEATED_PAIR } },
+      shy: { front: { lead: SEATED_PAIR, other: SEATED_PAIR } },
+      laugh: { front: { lead: SEATED_PAW } },
     },
   },
 };

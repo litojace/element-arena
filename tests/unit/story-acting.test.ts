@@ -104,6 +104,33 @@ describe("an actor's gestures", () => {
     expect(actsCalm(acts, "voltkit", 6000)).toBe(true);
     expect(actsCalm(undefined, "voltkit", 0)).toBe(true);
   });
+  it("lean to the paw that leads, the left one if the right has its own thing", () => {
+    const acts: Act[] = [{ does: "offer" }],
+      seen = (leadsLeft: boolean) =>
+        actingAt(
+          acts,
+          { ...SEEN, who: "astrabun", leadsLeft },
+          Infinity,
+          true,
+        )!;
+    expect(seen(false).lean).toBeGreaterThan(0);
+    expect(seen(true).lean).toBe(-seen(false).lean);
+    expect(seen(true).nod).toBe(-seen(false).nod);
+    expect(seen(true).swapped).toBe(true);
+  });
+  // Mossloth's claws came out from under its feet (31 Dec 2026).
+  it("fold a seated Mossloth's long arms up before its belly", () => {
+    for (const does of ["worry", "shy", "think", "laugh"] as const) {
+      const fore = (sits: boolean) =>
+        actingAt(
+          [{ does }],
+          { ...SEEN, who: "mossloth", sits },
+          Infinity,
+          true,
+        )!.lead!.fore;
+      expect(fore(true), does).toBeLessThan(fore(false) - 0.5);
+    }
+  });
   it("lead with the forearm behind the upper arm", () => {
     const arm = actingAt([{ does: "offer", at: 0 }], SEEN, 400, false)!.lead!;
     expect(arm.came.upper).toBeGreaterThan(arm.came.fore);

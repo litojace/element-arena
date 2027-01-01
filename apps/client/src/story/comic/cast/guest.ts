@@ -93,6 +93,9 @@ export interface ComicRig {
    * bounce): its shadow draws in with it. A figure that never hops has none.
    */
   readonly lift?: number;
+  /** From the front, whether its own things leave only its paw on the reader's
+   *  left to act with. */
+  leadsLeft?(): boolean;
   /**
    * Puts `image` under its near arm, over its body, and returns true (a
    * figure with no such arm: false). An image under the arm is placed from

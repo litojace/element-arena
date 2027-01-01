@@ -346,16 +346,22 @@ export function poseFor(
 /** What `acts` have an order's figure do at `ms`: a champion; a guest has no
  *  such arms. */
 export const actingOf = (
-  { who, facing, has }: PoseOrder,
+  { who, facing, has, pose }: PoseOrder,
   acts: PoseOrder["acts"],
-  ms: number,
-  still: boolean,
+  rig: ComicRig,
+  { ms, still, held = pose }: { ms: number; still: boolean; held?: string },
 ) =>
   isGuest(who)
     ? undefined
     : actingAt(
         acts,
-        { who, facing, nearFull: !!has && !has.hugged && inHand(has, ms) },
+        {
+          who,
+          facing,
+          nearFull: !!has && !has.hugged && inHand(has, ms),
+          leadsLeft: !!acts && facing === "down" && !!rig.leadsLeft?.(),
+          sits: held === "sit",
+        },
         ms,
         still,
       );
@@ -397,7 +403,10 @@ export function holdStill(
         lean: order.lean,
         crest: order.crest,
         arms: order.arms,
-        acting: actingOf(order, order.acts, Infinity, true),
+        acting: actingOf(order, order.acts, rig, {
+          ms: Infinity,
+          still: true,
+        }),
         bears: order.bears ? 1 : undefined,
         noSparks: !order.skin,
       },

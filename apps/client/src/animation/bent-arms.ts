@@ -335,6 +335,11 @@ export class BentArms {
       else this.arms[arm].hide(now.posed[arm]);
     }
   }
+  /** From the front, whether only the paw on the reader's left can act. */
+  leadsLeft(now: ArmsNow) {
+    const free = (arm: Arm) => !now.holds(arm) && !this.arms[arm].carries(now);
+    return !free("armR") && free("armL");
+  }
   /** How much a costume's lights on this part still show: they go out as the
    *  arm leaves the drawing they lie on; undefined if it isn't bent. */
   lights(part: string): number | undefined {

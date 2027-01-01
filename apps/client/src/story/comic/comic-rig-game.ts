@@ -474,7 +474,11 @@ export class ComicRigGame {
           lean: f.lean,
           crest: f.crest,
           arms: f.arms,
-          acting: actingOf(order, c.actor.acts, ms, p.still),
+          acting: actingOf(order, c.actor.acts, c.rig, {
+            ms,
+            still: p.still,
+            held: f.held,
+          }),
           ms,
           wide,
           bears: f.bears,

@@ -162,12 +162,16 @@ interface Actor {
   facing: Facing;
   /** Its near paw holds something, and stays where it is. */
   nearFull: boolean;
+  /** From the front, only its paw on the reader's left is free of its own
+   *  things (a mallet, a staff). */
+  leadsLeft?: boolean;
+  sits?: boolean;
 }
 
 /** What `acts` make its body do at `ms`, or undefined for nothing. */
 export function actingAt(
   acts: readonly Act[] | undefined,
-  { who: id, facing, nearFull }: Actor,
+  { who: id, facing, nearFull, leadsLeft, sits }: Actor,
   ms: number,
   still: boolean,
 ): Acting | undefined {
@@ -184,7 +188,7 @@ export function actingAt(
   const rests = acts.map((act) =>
     restAt(sinceThere(act, manner, ms), manner.slow, still),
   );
-  const lefts = acts.map(({ paw }) => paw === "left");
+  const lefts = acts.map(({ paw }) => paw === "left" || !!leadsLeft);
   const total = {} as Required<BodyAngles>;
   for (const key of BODY_KEYS) {
     const weights = HEAD.has(key) ? head : body;
@@ -205,6 +209,7 @@ export function actingAt(
   const poses = acts.map(({ does }) => ({
     ...gestureOf(does),
     ...manner.arms?.[does],
+    ...(sits && manner.seated?.[does]),
   }));
   const profile = facing === "left" || facing === "right",
     one = (pick: (g: Gesture) => ArmAngles | undefined) =>

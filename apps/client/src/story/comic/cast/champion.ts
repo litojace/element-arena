@@ -150,6 +150,7 @@ export const championRig =
         const tilt = tiltOf(order);
         if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
+      leadsLeft: () => rig.leadsLeft(),
       glassesOn() {
         const on = worn.get(facing);
         const over = on && rig.picture(on.part);
