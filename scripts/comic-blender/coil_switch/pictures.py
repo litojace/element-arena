@@ -2,5 +2,5 @@
 read this)."""
 
 PICTURES = {"switchyard": ("yard", (2880, 720), 74)}
-SOFT = {"switchyard-soft": ("yard", 9)}
+SOFT = {"switchyard-soft": ("switchyard", 9)}
 OPAQUE = ()

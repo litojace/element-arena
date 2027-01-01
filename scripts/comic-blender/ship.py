@@ -130,6 +130,9 @@ def main():
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
     place = importlib.import_module(o.place + ".pictures")
+    for name, (source, _) in getattr(place, "SOFT", {}).items():
+        if source not in place.PICTURES:
+            raise SystemExit(f"{o.place}: {name} is blurred from {source}, which is no picture of its own: name one of PICTURES")
     made = {}
     for name, (layer, size, quality) in place.PICTURES.items():
         paths = [os.path.join(o.work, f"{o.camera}-{part}.png") for part in layer.split("+")]

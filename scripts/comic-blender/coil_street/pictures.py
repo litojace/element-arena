@@ -3,5 +3,5 @@ this)."""
 
 FULL = (2880, 720)
 PICTURES = {"coilworks-street": ("west", FULL, 74), "coilworks-street-whole": ("whole", FULL, 74), "coilworks-street-out-close": ("out", FULL, 74)}
-SOFT = {"coilworks-street-soft": ("west", 9)}
+SOFT = {"coilworks-street-soft": ("coilworks-street", 9)}
 OPAQUE = ()
