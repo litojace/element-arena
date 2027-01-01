@@ -71,7 +71,7 @@ export const CHAPTER_1_OPENING: Comic = {
             ms: 4000,
           },
           actors: [
-            asleep({ x: 66, bottom: 13, height: 31 }),
+            asleep({ x: 66, bottom: 14.1, height: 31 }),
             {
               who: "you",
               pose: "idle",
@@ -136,7 +136,7 @@ export const CHAPTER_1_OPENING: Comic = {
           },
           // The rock of the page before is still on the road ahead of you.
           actors: [
-            asleep({ x: 76, bottom: 20, height: 39 }),
+            asleep({ x: 76, bottom: 21.4, height: 39 }),
             {
               who: "you",
               pose: "idle",
@@ -335,7 +335,7 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               text: "KRUMP!",
               x: 54,
-              bottom: 44,
+              bottom: 49,
               tilt: -8,
               size: "loud",
               at: 400,
