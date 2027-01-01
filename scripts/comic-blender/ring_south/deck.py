@@ -13,11 +13,11 @@ from kit import Shape
 from .views import PANEL
 
 # The deck from its edge near us to its barrier; the feet's own row, 684, is
-# where the steps are measured: 78 along and 32.4 down in the picture.
+# where the steps are measured: 80 along and 32.4 down in the picture, and go on out of it.
 NEAR, FAR, FEET = PANEL.away_at(719), PANEL.away_at(614), PANEL.away_at(684)
 UNIT = FEET / PANEL.focal
-HEAD, GOING, RISE, STEPS = (2370 - 1800) * UNIT, 78 * UNIT, 32.4 * UNIT, 12
-LEFT, LOW = -7.5, -2.4
+HEAD, GOING, RISE, STEPS = (2380 - 1800) * UNIT, 80 * UNIT, 32.4 * UNIT, 26
+LEFT, LOW = -7.5, -3.2
 CHAIR = (1090, 675, 0.60)                                   # across, its feet's row, its size
 GOLD = "#f4c443"
 ASKEW = 0.22                                                # the Ring has corners: its south edge runs off to the right, so every riser shows
