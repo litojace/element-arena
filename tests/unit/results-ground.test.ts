@@ -1,9 +1,13 @@
 // The results' stage has a picture of every arena a match can be fought on
 // (results/stage/ground.ts). The weekly arcade plays on the Conductor Ring,
 // a raid's arena: its results threw instead of showing.
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ARENAS, type ArenaId } from "../../packages/shared/src/index";
-import { groundOf } from "../../apps/client/src/results/stage/ground";
+import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
+import {
+  groundKey,
+  groundOf,
+} from "../../apps/client/src/results/stage/ground";
 import { MODELED_RAID_RECT } from "../../apps/client/src/court-frame";
 import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import { modeledPictures } from "../../apps/client/src/courts/modeled-pictures";
@@ -66,4 +70,29 @@ it("a modeled raid arena loads its pictures, and lets them go once painted", asy
   expect(loaded.mock.calls[0][0]).toEqual(names);
   expect(drawn.mock.calls.map(([, name]) => name).sort()).toEqual(names.sort());
   expect(drop).toHaveBeenCalledOnce();
+});
+
+// Each floor of a climb made the stage's ground again, and with it fetched the
+// zone's five pictures in the middle of the climb.
+describe("a climb in a modeled Spire zone", () => {
+  const on = (floor: number) =>
+    ({
+      raid: { boss: "grumblecrag", spire: SPIRE_FLOORS[floor] },
+    }) as unknown as Parameters<typeof groundKey>[0];
+
+  it("keeps one ground for the zone, and another for its boss floor", () => {
+    expect(groundKey(on(2))).toBe(groundKey(on(1)));
+    expect(groundKey(on(9))).toBe(groundKey(on(1)));
+    expect(groundKey(on(10))).not.toBe(groundKey(on(1)));
+  });
+
+  it("loads only the two pictures that ground is made from", async () => {
+    const loaded = vi
+      .spyOn(modeledPictures, "whenReady")
+      .mockResolvedValue(undefined);
+    await Promise.all(groundOf(on(1)).layers.map(({ paint }) => paint));
+    expect(new Set(loaded.mock.calls.flatMap(([names]) => names))).toEqual(
+      new Set(["spire-zone-1-floor", "spire-zone-1-around"]),
+    );
+  });
 });
