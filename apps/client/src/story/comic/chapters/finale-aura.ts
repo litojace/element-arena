@@ -106,6 +106,7 @@ const sheKnows = (
     {
       who: "auralynx",
       pose: "sit",
+      meditates: true,
       facing: "down",
       spot: { x: 22, bottom: HALL_ROW.near, height: 45 },
     },
@@ -126,6 +127,7 @@ export const WHAT_AURA_IS: readonly ComicPage[] = [
           {
             who: "auralynx",
             pose: "sit",
+            meditates: true,
             facing: "right",
             spot: { x: 22, bottom: HALL_ROW.near, height: 45 },
           },
