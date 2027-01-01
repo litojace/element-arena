@@ -3,9 +3,10 @@
  * from its picture in the real client, into briefing/place-light.json. Run it
  * after a place, a court or a Spire zone is painted anew:
  * LIGHT=1 npx playwright test --config scripts/stage-briefings/playwright.config.ts light
+ * Only some: add -g "sky-terrace|spire 2"; the others keep what they have.
  */
 import { expect, test } from "@playwright/test";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STAGE_PLACES } from "../../apps/client/src/briefing/stage-places";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
@@ -78,8 +79,14 @@ if (process.env.LIGHT) {
       await page.close();
     });
   test.afterAll(() => {
-    // (Only a whole run: a part would leave the rest out.)
-    if (Object.keys(measured).length === Object.keys(places).length)
-      writeFileSync(OUT, `${JSON.stringify(measured, null, 2)}\n`);
+    const all = { ...JSON.parse(readFileSync(OUT, "utf8")), ...measured };
+    // In the places' own order, without those no briefing opens on any more.
+    const kept = Object.keys(places)
+      .filter((key) => all[key])
+      .map((key) => [key, all[key]]);
+    writeFileSync(
+      OUT,
+      `${JSON.stringify(Object.fromEntries(kept), null, 2)}\n`,
+    );
   });
 }

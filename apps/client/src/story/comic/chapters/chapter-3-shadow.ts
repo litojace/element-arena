@@ -7,7 +7,7 @@
  */
 import type { Comic, ComicActor, ComicPanel } from "../comic-types";
 import { noteBack } from "../hum-so-far";
-import { HUM_IN_THE_DARK, KEEPER_NOTES } from "../cues/notes";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 
 /** The real one, in that light: the only cat with a shadow. */
 const inkpurr = {
@@ -460,7 +460,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           cues: [
             { at: 600, cue: "lanternCatch" },
             { at: 1400, cue: "lanternCatch", semitones: 4 },
-            { at: 2800, cue: "keeperNote", semitones: KEEPER_NOTES.mi },
+            { at: 2800, cue: "givesMi" },
           ],
           bubbles: [
             {
@@ -538,23 +538,19 @@ export const CHAPTER_3_SHADOW: Comic = {
           cues: [
             {
               at: 0,
-              cue: "keeperNote",
-              semitones: KEEPER_NOTES.mi,
+              cue: "givesMi",
               volume: 0.25,
             },
-            { at: 1200, cue: "mm", semitones: 2, volume: HUM_IN_THE_DARK },
+            { at: 1200, cue: "fawnMisses", volume: HUM_IN_THE_DARK },
             {
               at: 2000,
-              cue: "mm",
-              semitones: KEEPER_NOTES.mi,
+              cue: "fawnCloser",
               volume: HUM_IN_THE_DARK,
             },
             {
               at: 2600,
-              cue: "mm",
-              semitones: KEEPER_NOTES.mi + 12,
+              cue: "fawnGotIt",
               volume: 2 * HUM_IN_THE_DARK,
-              cutAfter: 400,
             },
             { at: 3000, cue: "tinyBump" },
           ],

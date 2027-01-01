@@ -26,8 +26,11 @@ export const LAST_NOTE_SOUNDS: readonly SoundId[] = [
   COMIC_CUES.sevenHeld.recording,
   COMIC_CUES.eighthNote.recording,
 ];
-/** How long the seven take to hand over to the note, which has them too. */
-export const HAND_OVER_SECONDS = 0.6;
+/**
+ * How long the seven take to hand over to the note, which has them too: under
+ * its strike. Any longer, and the two cancel where the press falls wrong.
+ */
+export const HAND_OVER_SECONDS = 0.1;
 /** How long they take to fall silent when you leave before the press. */
 const LEAVE_SECONDS = 0.3;
 
