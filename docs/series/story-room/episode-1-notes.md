@@ -341,3 +341,11 @@ grass tuft hangs in the middle of the big trunk at the top right, off the ground
 **The LEAD's decision (Dec 31, PT):** the film stays as it is, 1 to 4 kept, 4 named to the owner. The feet stay as in the approved film; the pier is named to the owner. The council agrees: **the yes for the picture of `4592b9e06` stands.**
 
 **Episode 1's own checks on `4592b9e06` are back (Dec 31, PT), as the session reports them:** layers, shades, order, subjects and faces, no find; bodies differ from the approved code only at the places listed above. Nothing open for the council.
+
+## The line at knee and heel, four strips (Dec 31, PT; `65e1e86df`)
+
+Read picture by picture, old above new: Mossloth 97.27–98.80, Voltkit 99.20–101.70. Poses, steps and places are the same; no pale belly behind the thigh any more; no blunt ends, kinks or smudges.
+
+- **Must:** 98.17 to 98.20, Mossloth's thigh line loses its left part (about 28 px of the film) from one picture to the next and only a faint edge stays. Before and after it moves evenly. The old take has the same jump; it is what the owner saw: not smooth from picture to picture.
+- **Could:** Voltkit's near sole, a small spur beside the belly's line, like a doubled line, for one or two pictures: clearest at 101.57, smaller at 99.20, 100.03 and 101.60. Mossloth 97.53: a faint patch beside the arm and a dot above the claw, one picture before the line.
+- Accepted: 97.57, the line first as a hair.
