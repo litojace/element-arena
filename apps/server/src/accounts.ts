@@ -24,11 +24,7 @@ import type {
   SpireWeeklyReceipt,
 } from "../../../packages/shared/src/spire-weekly.js";
 import { z } from "zod";
-import {
-  FIGHTER_IDS,
-  trainingStateSchema,
-  type TrainingResult,
-} from "../../../packages/shared/src/index.js";
+import { FIGHTER_IDS } from "../../../packages/shared/src/index.js";
 import {
   DAILY_MISSION_COUNT,
   shopBuySchema,
@@ -42,6 +38,10 @@ import {
   PET_PLANS,
   PET_SPECIES_IDS,
 } from "../../../packages/shared/src/pets.js";
+import {
+  trainingStateSchema,
+  type TrainingResult,
+} from "../../../packages/shared/src/training.js";
 const PET_PLAN_IDS = PET_PLANS.map((p) => p.id) as [
   (typeof PET_PLANS)[number]["id"],
   ...(typeof PET_PLANS)[number]["id"][],
