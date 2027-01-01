@@ -58,9 +58,9 @@ def sea():
     units = at(0, 0, SEA)[2]
     a, b = xs / 100, -ys / 65
     foam = water.froth(a, b, list(spots()), 0.05)
-    # The tower itself stands in it.
-    near = np.maximum(np.maximum(-5 - x, x - 1605), np.maximum(y - 974, -40 - y) / 0.65)
-    torn = smooth(0.36, 0.62, noise(x, y, 110, 64, 3))
+    # The tower stands in it too: only its side toward us shows the line.
+    near = np.where((x > -5) & (x < 1605), (y - 974) / 0.65, 99)
+    torn = smooth(0.34, 0.60, noise(x, y, 110, 64, 3))
     foam = np.maximum(foam, np.exp(-((near - 2 - 9 * noise(x, y, 60, 63, 3)) / 5) ** 2) * 0.8 * torn)
     tint = np.concatenate([to_linear(water.depths(deep(x, y), DEPTHS)), np.clip(foam, 0, 1)[..., None]], -1).reshape(-1, 4)
     points = np.stack([*np.meshgrid(a, b), np.full(x.shape, units)], -1).reshape(-1, 3)
