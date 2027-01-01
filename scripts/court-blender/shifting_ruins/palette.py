@@ -30,7 +30,7 @@ def felt(tone, second=None, **how):
 def paint(n, dark=False, **how):
     """Painted wood: a smooth coat, rubbed paler along its edges."""
     lit, deep = PAINT[n]
-    return hue(deep if dark else lit, **{"rough": 0.38, "mottle": 0.05, "grain": 18, "bump": 0.06, "worn": 0.45, "vary": 0, **how})
+    return hue(deep if dark else lit, **{"rough": 0.38, "mottle": 0.05, "grain": 18, "bump": 0.06, "worn": 0.45, "vary": 0, "glow": 0.10, **how})
 
 
 def coat(tone, **how):

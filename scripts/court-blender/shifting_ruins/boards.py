@@ -38,7 +38,8 @@ def planks(x0, x1, y0, y1):
     """Each plank's edges (px), tone and number: by its place in the world."""
     for row in range(int(np.floor(y0 / WIDE)), int(np.ceil(y1 / WIDE))):
         r = np.random.default_rng(7000 + row)
-        long, off = float(r.uniform(430, 720)), float(r.uniform(0, 400))
+        long = float(r.uniform(430, 720))
+        off = float(r.uniform(0, long))
         for k in range(int(np.floor((x0 - off) / long)), int(np.ceil((x1 - off) / long))):
             own = np.random.default_rng((row + 500) * 1000 + k + 500)
             tone = rgb(P.BOARDS[int(own.integers(len(P.BOARDS)))]) * float(own.uniform(0.95, 1.05))

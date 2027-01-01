@@ -23,7 +23,7 @@ def cabinet():
     for k, x in enumerate(range(FIRST, LAST + 1, CUBBY)):
         t.use(white).box(x - 5, x + 5, WALL, FOOT, PLINTH, TOP, 0.014)
         if x < LAST:
-            t.use(P.on_wall(LININGS[k % 5], glow=0.24)).box(x, x + CUBBY, WALL, WALL + 1, PLINTH, TOP, 0.001)
+            t.use(P.on_wall(LININGS[k % 5], glow=0.40)).box(x, x + CUBBY, WALL, WALL + 1, PLINTH, TOP, 0.001)
     t.stand()
 
 

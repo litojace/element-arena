@@ -132,8 +132,17 @@ Then run `court-paint`, `court-paint-pixels`, `court-apron`, `arenas`,
   rain have always been still, painted in the picture: paint them there.
 - **`modeled.json` conflicts at every merge of two courts.** Keep each court's
   line from its own branch, and both if both cut again.
-- **Shifting Ruins' toy box** rises and sinks (`shifting` in its rules), and a
-  duel's `layout.ts` doesn't hand it to the model yet.
+- **A block that rises and sinks** (`shifting` in a court's rules, Toy Box's
+  chest) is the last piece of `cover`, and the layout names it: `comes`. The
+  dressed floor shows what it comes out of (the star hatch), neither the piece
+  nor its shade; the shade is rendered as `shade-<n>` and cut into the piece's
+  own picture, so that the two come and go together. It fades out within the
+  14 px that picture has round the footprint. The gold warning a second before
+  it rises stays the client's (`drawArenaLive`).
+- **A wall that faces us is lit only by the soft front light:** the sun stands
+  high and behind it. Give its paper, frames and shelves a little glow
+  (`on_wall`, `white_wood` in `shifting_ruins/palette.py`), or a room comes out
+  brown.
 
 ## The kit and a court's own folder
 

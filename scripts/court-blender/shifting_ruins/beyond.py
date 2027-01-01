@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+from . import felt as f
 from . import palette as P
 from . import toys
 from .build import Toy
@@ -75,7 +76,7 @@ def dollhouse(x, y, half=118, tall=150):
     t.use(wall).s.slab(gable, ay, by)
     t.use(trim).disc(x, y - 1, eave + 30, 17, 3)
     t.use(P.coat("#fbe3a8", glow=0.1)).disc(x, y, eave + 30, 13, 3)
-    t.use(trim).box(x - 1.4, x + 1.4, y - 2, y + 1, eave + 20, eave + 40, 0.002).box(x - 13, x + 13, y - 2, y + 1, eave + 29, eave + 31, 0.002)
+    t.use(trim).box(x - 1.4, x + 1.4, y - 1, y + 2, eave + 20, eave + 40, 0.002).box(x - 13, x + 13, y - 1, y + 2, eave + 29, eave + 31, 0.002)
     (_, ny, _), (_, fy, _) = t.at(x, y + 7, 0), t.at(x, back - 4, 0)
     for s in (-1, 1):
         ring = [(ax + s * (half + 16) / 100, (eave - 9) / 76), (ax + s * (half + 16) / 100, (eave + 1) / 76), (ax, (top + 7) / 76), (ax, (top - 4) / 76)]
@@ -108,6 +109,7 @@ def boards_left():
     toys.crayon(t, -160, 408, -0.35, P.MINT)
     plush(t, -430, 420, 0, 44, "#c08a55", "#ecd3a8")
     toys.stack(t, -350, 700, 0, (P.CORAL, P.MINT, P.BUTTER, P.LILAC), 110, 40)
+    t.use(P.paint(P.BUTTER)).top(f.put("star", -348.5, 680, 21), 28, 0.8)
     t.stand()
 
 
