@@ -6,6 +6,7 @@
  * apps/client/src/story/keepers/lumiwick-fx.ts.
  */
 import { EMBERWING } from "../raid-emberwing.js";
+import { SAFE_RING, standsInRing } from "../raid-safe-place.js";
 
 export const A_PLACE_TO_LAND = {
   /** It begins at this share of Lumiwick's health. */
@@ -85,8 +86,17 @@ export const landingSpot = (at: { x: number; y: number }) => ({
   y: at.y,
 });
 
-/** The ring someone stands in, or -1. */
-export const landingRingAt = (at: { x: number; y: number }) =>
-  A_PLACE_TO_LAND.rings.findIndex(
-    (r) => Math.hypot(at.x - r.x, at.y - r.y) <= A_PLACE_TO_LAND.radius,
+/** Whether someone stands in ring `i`; `yours` holds as far as its cream line. */
+export const inLandingRing = (
+  at: { x: number; y: number },
+  i: number,
+  yours?: number,
+) =>
+  standsInRing(
+    at,
+    A_PLACE_TO_LAND.rings[i]!,
+    A_PLACE_TO_LAND.radius + (i === yours ? SAFE_RING.yourLanding : 0),
   );
+/** The ring someone stands in, or -1. */
+export const landingRingAt = (at: { x: number; y: number }, yours?: number) =>
+  A_PLACE_TO_LAND.rings.findIndex((_, i) => inLandingRing(at, i, yours));
