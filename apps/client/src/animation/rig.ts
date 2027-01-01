@@ -99,6 +99,7 @@ import {
   putAwayKey,
   raisedKey,
   partsFor,
+  HEAD_TOP_ART,
   rigAnchorsFor,
   rigKey,
   rigAssets,
@@ -231,8 +232,6 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
   pangrove: 13,
 };
 
-/** The head top in art units, where skin effects take the head's place. */
-const HEAD_TOP_ART = 55;
 /** How much lower Duskveil's wisps circle while it is beaten, rig units. */
 const BEATEN_WISP_DROP = 9;
 /** When a held move is back on the ground (AnimationPose.landed), seconds. */
