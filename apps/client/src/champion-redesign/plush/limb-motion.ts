@@ -29,6 +29,11 @@ export const PAWS: Motion = {
   armReach: { slide: 4, length: 1.55 },
   tailDrop: LOW_TAIL,
 };
+/**
+ * An arm with a raised drawing turns about one shoulder however it is held: it
+ * never slides out of the body (the owner, 1 Jan).
+ */
+const FOLDED_REACH: Motion["armReach"] = { slide: 0, length: 1.55 };
 /** How far a hanging arm swings in profile on a walk. */
 const STROLL = 0.5;
 /** Toward a target: all through a cast at least this far, and at most. */
@@ -61,7 +66,7 @@ export const HANGING: Motion = {
     if (lateral) return casting ? strike(turn) : softly(turn, STROLL);
     return PAWS.limbSwing!(casting ? up * Math.abs(turn) : turn, pose);
   },
-  armReach: { slide: 3, length: 1.1 },
+  armReach: { slide: 0, length: 1.1 },
   tailDrop: LOW_TAIL,
 };
 /** A paw drawn in this far (radians) begins to be a guard, and is one. */
@@ -91,6 +96,7 @@ export const HANGING_UNDER: Motion = {
  */
 export const ONE_HANGS: Motion = {
   ...PAWS,
+  armReach: FOLDED_REACH,
   raisedArms: ["down"],
   limbSwing: (turn, pose) =>
     (pose.lateral || pose.up < 0 ? PAWS : HANGING).limbSwing!(turn, pose),
@@ -98,6 +104,7 @@ export const ONE_HANGS: Motion = {
 /** Paws under a head that sinks onto the chest in a cheer (LOW_FORWARD). */
 export const LOW_PAWS: Motion = {
   ...PAWS,
+  armReach: FOLDED_REACH,
   limbSwing: (turn, pose) =>
     pose.lateral && !pose.casting
       ? softly(turn, LOW_FORWARD)

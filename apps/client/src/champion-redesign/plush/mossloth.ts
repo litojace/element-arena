@@ -276,7 +276,7 @@ export const mosslothPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   // A sloth's arms are long already.
-  armReach: { slide: 4, length: 1.1 },
+  armReach: { slide: 0, length: 1.1 },
   pivots: jointsOf({ arm: UNDER_SHOULDER }),
   castHand: {
     down: { part: "armR", at: [135, 168] },

@@ -4,7 +4,7 @@ import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
 import { UNDER_SHOULDER } from "./joints";
 import { RAISED_ARMHOLE, raisedSleeve, stitched } from "./sleeve";
-import type { Fur, Kit } from "./soft";
+import { shoulderTone, type Fur, type Kit } from "./soft";
 
 /**
  * A paw raised in a cheer, a wave or a throw. At rest the soft champions fold
@@ -46,6 +46,32 @@ const TUCKED: typeof OPEN = {
       [8.4, 9.4],
     ],
     OPEN.swells[1],
+  ],
+};
+/**
+ * From the front and from behind the raised arm lies over the torso and turns
+ * from down the side to over the head. The line along its upper side comes
+ * over the shoulder from the neck; the one along its underside begins at the
+ * armpit, from nothing, where the torso's own line ends under the arm. Between
+ * the two there is no line: the fur runs on (the owner, 1 Jan).
+ */
+const OVER: typeof OPEN = {
+  edge: OPEN.edge.replace("Q-7.8 12 -8.6 6", "Q-8 11.5 -8.2 8"),
+  swells: [
+    [
+      [8.3, 8.6],
+      [8.6, 6],
+      [9, 3],
+      [9, -0.4],
+      [8.4, -3.6],
+    ],
+    [
+      [-8.1, 10.4],
+      [-8.2, 8],
+      [-8.4, 5.4],
+      [-8.6, 2.6],
+      [-8.8, -0.4],
+    ],
   ],
 };
 /** Where a band goes round the wrist, from the shoulder. */
@@ -94,9 +120,30 @@ export function onPalm(view: "down" | "left", art: string, lift = 0) {
   );
 }
 
+/**
+ * Where the root fades in, over the torso: across the arm a little as well, so
+ * its upper side, which can lie past the torso, is solid up to the neck.
+ */
+const ROOT_FADES = [-2, -4.3, 0.1, 0.2] as const;
+/** The arm's own light over the color of its shoulder, out to the paw. */
+const lightFrom = (k: Kit, fur: Fur) =>
+  flat(
+    "M-20 -14H20V44H-20Z",
+    k.linear(
+      "raisedLight",
+      [0, 0, 0, 36],
+      [
+        [0, fur.coat, 0],
+        [0.5, fur.coat, 1],
+        [1, fur.lit, 1],
+      ],
+    ),
+  );
+
 interface RaisedArm {
-  fur: Pick<Fur, "lit" | "coat" | "mid" | "ink">;
-  /** The body's coat, for an arm that darkens to its paw: its shoulder's. */
+  fur: Fur;
+  /** The body's, for an arm that darkens to its paw: its shoulder is that. */
+  body?: Fur;
   root?: string;
   /** The soft pad in the palm. */
   pad: string;
@@ -132,7 +179,8 @@ export function raisedArms(
   dir: RedesignView,
   {
     fur,
-    root = fur.coat,
+    body = fur,
+    root = body.coat,
     pad,
     worn = "",
     sleeve,
@@ -144,26 +192,35 @@ export function raisedArms(
     tucked = false,
   }: RaisedArm,
 ): Layers {
-  const isOpen = dir === "left" && !lined;
+  const isOpen = !lined,
+    isOver = dir !== "left";
   // Out of a garment it is whole up to the armhole: only on its own body does
   // its root fade out.
   const melts = isOpen && !sleeveless;
-  const coat = k.linear(
-    "raised",
-    [0, -8, 0, 36],
-    melts
-      ? [
-          [0.1, root, 0],
-          [0.45, root, 1],
-          ...(root === fur.coat ? [] : ([[0.62, fur.coat, 1]] as const)),
-          [1, fur.lit, 1],
-        ]
-      : [
-          [0, root === fur.coat ? fur.mid : root],
-          [0.55, fur.coat],
-          [1, fur.lit],
-        ],
-  );
+  const coat =
+    melts && isOver
+      ? k.linear("raised", ROOT_FADES, [
+          [0, shoulderTone(body), 0],
+          [1, shoulderTone(body), 1],
+        ])
+      : k.linear(
+          "raised",
+          [0, -8, 0, 36],
+          melts
+            ? [
+                [0.1, root, 0],
+                [0.45, root, 1],
+                ...(root === fur.coat ? [] : ([[0.62, fur.coat, 1]] as const)),
+                [1, fur.lit, 1],
+              ]
+            : [
+                [0, root === fur.coat ? fur.mid : root],
+                [0.55, fur.coat],
+                [1, fur.lit],
+              ],
+        );
+  // Over the torso, the light begins past the shoulder.
+  const light = melts && isOver ? lightFrom(k, fur) : "";
   // The palm faces the viewer from the front only.
   const palm =
     dir !== "down"
@@ -171,7 +228,7 @@ export function raisedArms(
       : dot(0, 25.4, 4.8, 3.9, pad, 0.95) +
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
-  const across = tucked ? TUCKED : OPEN;
+  const across = isOver ? OVER : tucked ? TUCKED : OPEN;
   // Under a sleeve there is only the paw: no fur shows at the shoulder.
   const shape = sleeve ? OPEN.edge : EDGE;
   const arm =
@@ -179,7 +236,7 @@ export function raisedArms(
     k.form(
       `${shape}Z`,
       coat,
-      palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
+      light + palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
       { outline: isOpen && !sleeve ? across.edge : shape },
     ) +
     (isOpen && !sleeve

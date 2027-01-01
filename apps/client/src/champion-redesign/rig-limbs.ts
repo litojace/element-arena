@@ -92,8 +92,14 @@ const REACH_FROM = 0.4,
  */
 export const RAISED_AT = 0.62;
 export const LOWERED_AT = 0.46;
-/** Its length as it takes over: the paw is where the resting arm's was. */
-const RAISED_FROM = 0.84;
+/**
+ * Its length as it takes over, where the paw is where the resting arm's was,
+ * and raised all the way: from the front as long as the arm at rest is along
+ * its bend, so the paw shows beside the cheek
+ * (tests/unit/raised-shoulder.test.ts).
+ */
+const RAISED_FROM = 0.84,
+  RAISED_TO = { front: 1.12, side: 1 };
 /** Which arms show the drawing made for being raised. */
 export type RaisedArms = Record<"armL" | "armR", boolean>;
 
@@ -129,7 +135,8 @@ export function reachLimbs(
     now[name] = drawn[name] && turn > (was[name] ? LOWERED_AT : RAISED_AT);
     if (!lateral) limb.x += out * armReach.slide * eased;
     limb.scaleY *= now[name]
-      ? RAISED_FROM + (1 - RAISED_FROM) * eased
+      ? RAISED_FROM +
+        (RAISED_TO[lateral ? "side" : "front"] - RAISED_FROM) * eased
       : 1 + (armReach.length - 1) * eased;
   }
   return now;

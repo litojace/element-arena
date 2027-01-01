@@ -82,3 +82,19 @@ function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
     .filter((p) => p !== "scarf")
     .flatMap((p) => (p === "earFar" ? ["scarf", p] : p));
 }
+
+/**
+ * The same with a raised arm over the torso, from the front and from behind:
+ * its shoulder is open there, and the torso's line would cross it. What lies on
+ * the shoulder (`shoulder`, a scarf, a ruff) stays over the arm.
+ */
+export function raisedOverTorso(
+  order: readonly CreaturePart[],
+  raised: Readonly<Record<"armL" | "armR", boolean>>,
+): CreaturePart[] {
+  const up = (["armL", "armR"] as const).filter((arm) => raised[arm]);
+  if (!up.length) return [...order];
+  return order
+    .filter((part) => !(up as readonly CreaturePart[]).includes(part))
+    .flatMap((part) => (part === "body" ? [part, ...up] : [part]));
+}

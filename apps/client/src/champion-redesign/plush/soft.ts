@@ -1,4 +1,5 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
+import { mixHex } from "../../champion-markings";
 import {
   dot,
   flat,
@@ -66,6 +67,13 @@ export const ball = (
 /** The coat of the shared body, and of the arms that grow out of it. */
 export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
   ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
+
+/**
+ * The body's color where an arm leaves it from the front and from behind: the
+ * turn of its coat there, under the head's shade (underHead).
+ */
+export const shoulderTone = (fur: Fur) =>
+  mixHex(mixHex(fur.coat, fur.mid, 0.3), fur.deep, 0.24);
 
 /**
  * The line down one side of the neck, and its end, which thins to nothing

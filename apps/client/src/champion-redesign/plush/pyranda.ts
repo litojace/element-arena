@@ -40,7 +40,7 @@ import {
   type Kit,
 } from "./soft";
 import { EAR_ROOT } from "./base";
-import { jointsOf } from "./joints";
+import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
@@ -591,11 +591,11 @@ const pyrandaIn = (b: Build): Redesign => ({
     if (ctx.arms === "raised") {
       const up = raisedArms(k, dir, {
         fur: sock,
-        root: fur.coat,
+        body: fur,
         pad: t.belly,
         sleeve: ctx.sleeve,
         sleeveless: ctx.sleeveless,
-        shoulder: { front: [116, 126], side: [105, 126] },
+        shoulder: { front: UNDER_SHOULDER, side: [105, 126] },
       });
       // On the body from the front; hugged.ts lays either on the open palm.
       if (dir === "left") up.armR = inPaws(t, ctx, ...NUT_SIDE) + up.armR;

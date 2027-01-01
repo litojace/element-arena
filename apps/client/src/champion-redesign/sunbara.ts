@@ -535,7 +535,13 @@ export const sunbaraRedesign: Redesign = {
         layers,
         raisedArms(k, dir, {
           lined: true,
-          fur: { lit: t.p.mid, coat: t.p.mid, mid: t.coat, ink: t.p.dark },
+          fur: {
+            lit: t.p.mid,
+            coat: t.p.mid,
+            mid: t.coat,
+            deep: t.coat,
+            ink: t.p.dark,
+          },
           pad: t.snout,
           sleeve,
           shoulder: { front: [134, 124], side: [109, 127] },

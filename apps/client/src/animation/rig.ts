@@ -117,6 +117,7 @@ import {
   paletteFor,
   type SkinLook,
 } from "../creature-design";
+import { raisedOverTorso } from "../art/creature-part-order";
 import { fadeWhole } from "./whole-fade";
 import { rigGroundDrop } from "../ground";
 import {
@@ -615,7 +616,9 @@ export class FighterRig {
   }
   /** Give each arm of a redesigned champion the drawing for its angle. */
   private showArms(dir: Facing, raised: RaisedArms) {
+    const was = this.raised;
     this.raised = raised;
+    if (was.armL !== raised.armL || was.armR !== raised.armR) this.stack(dir);
     for (const arm of ["armL", "armR"] as const) {
       const image = this.images.get(arm)!;
       const own = rigKey(this.character, dir, arm, this.suffix);
@@ -826,11 +829,15 @@ export class FighterRig {
   }
   /** Its parts from back to front; a weapon in the paw lies under that arm. */
   private stack(dir: Facing) {
-    const order = (
-      dir === "down"
-        ? frontPartOrder(this.character, this.chinOver ? "beaten" : "normal")
-        : profilePartOrder(dir, this.character)
-    ).filter((part) => this.images.has(part));
+    const atRest =
+        dir === "down"
+          ? frontPartOrder(this.character, this.chinOver ? "beaten" : "normal")
+          : profilePartOrder(dir, this.character),
+      order = (
+        dir === "left" || dir === "right"
+          ? atRest
+          : raisedOverTorso(atRest, this.raised)
+      ).filter((part) => this.images.has(part));
     if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
     order.forEach((part, index) =>
       this.root.moveTo(this.images.get(part)!, index),
