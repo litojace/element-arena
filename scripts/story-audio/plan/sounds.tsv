@@ -245,6 +245,7 @@ ch7.listen	last-of-seven	grumble@1900	Crackle's clap, too late: together the clu
 ch7.tram	back-on-the-wire	onTheWire@1150	The tram's pole snapping onto its wire, power returning	ok	
 ch7.tram	arrives	mm@300	The hidden newborn humming in the tram rail	ok	
 ch7.tram	find-it	mm@300	The newborn's hum cut short: it heard "we stop it"	ok	
+ch7.tram	rail	mm@400	The rail's hum dying away, in time with its letters	ok	
 ch7.marks	end-of-the-line	tramBell@200	The tram's bell at the last stop	ok	
 ch7.marks	the-marks	clang@1500	A plus bucket and a minus bucket snapping together	ok	
 ch7.marks	sproing	sproing@700	Voltkit springing free off the tail	ok	

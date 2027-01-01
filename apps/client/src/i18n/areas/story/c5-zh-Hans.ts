@@ -12,7 +12,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.place": "棱镜大道。现在是半夜。可惜没人通知这道光。",
   "story.ch5.opening.welcome": "欢迎来到棱镜大道！就三位？来，墨镜戴上。信我。",
   "story.ch5.opening.astrabun":
-    "Astrabun留下来做早饭了。现在Snoozaku一醒来就喊饿。",
+    "Astrabun在给Snoozaku做饭。Mystowl说好要来，结果睡着了。",
   "story.ch5.opening.nobodysSlept":
     "Auralynx说，先去好几个星期没人睡着的地方。嗯，就是这儿了。",
   "story.ch5.opening.sunglasses":
@@ -182,13 +182,14 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.gray.thatsIt": "原来那就是错音。是它让Prismell变灰的。",
   "story.ch5.gray.findIt": "那就去把它找出来。别让它再毁掉别的。",
   "story.ch5.dusk.title": "史上最棒的派对",
+  "story.ch5.dusk.likeASunset": "Prismell的光一点一点暗下来，像真的日落一样。",
   "story.ch5.dusk.basket": "墨镜请放篮子里！史上最棒的派对。快去睡觉！",
   "story.ch5.dusk.aLeft": "哎呀，舒服多了。我都忘了自己还能往左转。",
   "story.ch5.dusk.weSaw": "那晚我们都看见了。早该告诉你的：灰色也很好看。",
   "story.ch5.dusk.couldHaveSaid": "……你倒是早说呀，亲爱的。",
   "story.ch5.dusk.notScared": "天黑了。我不是怕。我就是说一声天黑了。",
-  "story.ch5.dusk.samePolish": "用的是同款抛光膏？",
-  "story.ch5.dusk.samePolishDarling": "同款，亲爱的。",
+  "story.ch5.dusk.samePolish": "还是那款抛光膏？",
+  "story.ch5.dusk.samePolishDarling": "还是那款，亲爱的。",
   "story.ch5.dusk.thankYou": "……谢谢。谢谢你教我给喙抛光。",
   "story.ch5.dusk.iconic": "……传奇。",
   "story.ch5.dusk.onePhoto":

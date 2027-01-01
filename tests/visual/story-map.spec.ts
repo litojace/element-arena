@@ -452,7 +452,7 @@ for (const size of SIZES)
         ]);
         if (lang === "en")
           expect(shown.map((f) => f.next)).toEqual([
-            "Besties. It's official.",
+            "Best friends. It's official.",
             "Beat any Keeper as Terradon",
             "More in a later chapter",
           ]);

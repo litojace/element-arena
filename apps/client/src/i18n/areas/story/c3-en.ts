@@ -83,7 +83,7 @@ export const storyC3 = {
   // Before side stage S2 · Left Behind
   "story.ch3.workshop.yours": "Is that your shadow? You left it here.",
   "story.ch3.workshop.wantsATussle":
-    "It wants a tussle. Well, of course. It's you.",
+    "It brought a friend to tussle. Of course. It's you.",
   // After side stage S2
   "story.ch3.workshop.backOn":
     "There. Back on. …It's a little crooked. Suits you.",
