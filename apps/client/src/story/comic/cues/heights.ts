@@ -50,13 +50,13 @@ export const HEIGHTS_CUES = {
       voice(0.1, 420, 190, 1.4, 0.1),
     ),
   },
-  // A pleased smack of the lips, twice.
-  smack: {
-    recording: "story-smack",
+  // The same close by, shorter: no longer than its mouth is open.
+  yawnNear: {
+    recording: "story-yawn-near",
     recipe: recipe(
-      0,
-      rush(0.06, 2600, 1200, 0.2, { attack: 0.004 }),
-      rush(0.06, 2800, 1300, 0.14, { at: 0.3, attack: 0.004 }),
+      -8,
+      rush(1, 1500, 700, 0.18),
+      voice(0.1, 420, 190, 0.9, 0.1),
     ),
   },
   // Soft chewing; `cutAfter` for where it stops.
@@ -87,16 +87,6 @@ export const HEIGHTS_CUES = {
     recording: "story-hop",
     recipe: recipe(0, rush(0.18, 700, 2200, 0.2, { attack: 0.02 })),
   },
-  // Its laugh.
-  giggle: {
-    recording: "story-giggle",
-    recipe: recipe(
-      -9,
-      ...[0, 0.16, 0.32, 0.5, 0.7].map((at, i) =>
-        voice(at, 900 - i * 50, 760 - i * 50, 0.12, 0.2 - i * 0.02),
-      ),
-    ),
-  },
   // A sheep cloud, mostly asleep.
   bleat: {
     recording: "story-bleat",
@@ -126,16 +116,6 @@ export const HEIGHTS_CUES = {
   },
   // The airship bumps the balcony.
   bump: { recording: "story-bump", recipe: recipe(9, ...knock(110, 0.3)) },
-  // Wombolder's nose, at work.
-  sniff: {
-    recording: "story-sniff",
-    recipe: recipe(
-      -3,
-      ...[0, 0.24, 0.48].map((at) =>
-        rush(0.18, 1200, 2000, 0.18, { at, attack: 0.05 }),
-      ),
-    ),
-  },
   // A cup of tea, set down.
   cup: {
     recording: "story-cup",

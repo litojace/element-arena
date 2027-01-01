@@ -20,7 +20,8 @@ export interface Made {
 
 /** A floating label's own canvas (Phaser names it with a UUID). */
 export const label = (key: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(key);
-/** Marks a texture made between two Spire floors (no fight on). */
+/** Marks what was made, or fetched whole, between two Spire floors (no fight
+ * on). */
 export const BETWEEN = " (between floors)";
 /** The dev server's own files, never the game's. */
 export const ownFile = (url: string) => !/\/@vite\/|\/__/.test(url);
@@ -31,7 +32,7 @@ export const ownFile = (url: string) => !/\/@vite\/|\/__/.test(url);
  */
 export async function instrument(page: Page, game = "__perfGame") {
   await exposeBattleGame(page, game);
-  await page.addInitScript(() => {
+  await page.addInitScript((BETWEEN) => {
     const w = window as any;
     w.__made = {
       from: [] as string[],
@@ -62,7 +63,8 @@ export async function instrument(page: Page, game = "__perfGame") {
       if (w.__live && width * height > 4)
         w.__made.reads.push(
           `${width}x${height} ` +
-            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < "),
+            (new Error().stack ?? "").split("\n").slice(2, 5).join(" < ") +
+            (w.__between ? BETWEEN : ""),
         );
       return read.apply(this, args);
     };
@@ -81,9 +83,13 @@ export async function instrument(page: Page, game = "__perfGame") {
       if (!w.__live) return;
       // (Told of late: one that was here before the count isn't the fight's.)
       for (const e of list.getEntries() as PerformanceResourceTiming[])
-        if (e.responseEnd >= w.__liveFrom) w.__made.fetched.push(e.name);
+        if (e.responseEnd >= w.__liveFrom) {
+          const { from = Infinity, to = Infinity } = w.__stairs ?? {};
+          const between = e.startTime >= from && e.responseEnd <= to;
+          w.__made.fetched.push(e.name + (between ? BETWEEN : ""));
+        }
     }).observe({ type: "resource" });
-  });
+  }, BETWEEN);
 }
 
 /**

@@ -142,17 +142,12 @@ import {
   plazaRigsWait,
   poseOffGround,
   rigEmote,
+  rigGait,
 } from "./plaza-rig";
-import {
-  EMOTE_MOVES,
-  PAIR_STEP,
-  emotePose,
-  restPose,
-} from "./plaza-emote-moves";
+import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { standsTurned } from "./plaza-arms";
 import { pairMeet } from "./plaza-clap";
 import { artSide, oneWayViews } from "./plaza-one-way";
-import { gaitPose } from "./plaza-gait";
 import { riseOf, stepsOf, walkedFor } from "./plaza-steps";
 import type { Stride } from "../animation/walk";
 import { fitPlazaToScreen } from "./plaza-screen-size";
@@ -4433,19 +4428,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       // (Yours first: others' parts wait their turn.)
       rig = plazaRig(b.character, b.skin, view, b === P);
     if (!rig.ready) return null;
-    b.gaitPose = gaitPose(
+    b.gaitPose = rigGait(
+      rig,
       {
         time,
         phase: b.breathPh as number,
         stride,
         face: b.face,
         ground: b.wGround as number,
-        view,
-        id: rig.id,
         calm: reduced,
-        prop: rig.prop,
       },
-      b.gaitPose ?? restPose(),
+      b.gaitPose,
     );
     if (b === P && view === "down") fishing.poseHands(rig, b.gaitPose, b.skin);
     return { rig, pose: b.gaitPose };
@@ -6676,16 +6669,13 @@ export function openPlaza(options: PlazaScreenOptions) {
         const strideAt = walkedFor(character, view, face, walk * PLAZA.speed);
         times.forEach((time, i) => {
           const stride = strideAt(time);
-          const pose = gaitPose({
+          const pose = rigGait(rig, {
             time,
             phase: 0,
             stride,
             face,
             ground: 1,
-            view,
-            id: rig.id,
             calm,
-            prop: rig.prop,
           });
           // The walk's bob, as bodyPose gives it.
           const bob = stride

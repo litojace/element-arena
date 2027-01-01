@@ -313,6 +313,7 @@ export function poseFor(
     arms,
     acting,
     noSparks,
+    lean,
   }: Pick<
     RigFrame,
     | "mood"
@@ -323,6 +324,7 @@ export function poseFor(
     | "arms"
     | "acting"
     | "noSparks"
+    | "lean"
   >,
 ): AnimationPose {
   return {
@@ -335,6 +337,7 @@ export function poseFor(
     greet: move === "wave",
     victory: move === "victory",
     sit: move === "sit",
+    lean: lean && (lean * Math.PI) / 180,
     crest,
     reach: arms?.near,
     offer: arms?.free,

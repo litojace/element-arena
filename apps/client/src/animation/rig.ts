@@ -35,6 +35,8 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
+import { FAR_SOLE, groundHolds, layTail, SOLES } from "./on-ground";
+import { tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
   clothTucked,
@@ -432,6 +434,8 @@ export class FighterRig {
   private halo: Phaser.GameObjects.Graphics;
   /** This frame's steady hover lift, rig units, its bob left out. */
   private restLift = 0;
+  /** Where its tail's own beat starts (tail-sway.ts). */
+  private beat?: number;
   /** How high Auralynx is over its hover. */
   private readonly float = new AuralynxFloat();
   /** How far off the ground its move has it this frame, rig units, a
@@ -1150,7 +1154,8 @@ export class FighterRig {
     head.y = rigAnchors.headY + (reduced ? 0 : idle * 0.55);
     head.rotation = reduced ? 0 : idle * 0.025;
     ears.rotation = reduced ? 0 : Math.sin(now / 250) * 0.04;
-    tail.rotation = reduced ? 0 : Math.sin(now / 340) * 0.12;
+    this.beat ??= tailBeat(this.character, x);
+    tail.rotation = reduced ? 0 : tailSway(now, this.beat);
     wings.setScale(0.5 + (reduced ? 0 : Math.sin(now / 360) * 0.025), 0.5);
     const rigidHeadwear =
       this.character === "voltkit" ||
@@ -1218,10 +1223,12 @@ export class FighterRig {
     const hovers =
       reduced || pose.landed ? 0 : hoverLeft(this.character, state, t);
     this.restLift = hovers * HOVER_LIFT;
+    let hovered = 0;
     if (hovers) {
       // (Its bob stops as it is knocked out: a fall never goes up.)
       const bobs = state === "defeat" ? this.controller.started : now;
-      offsetY -= this.restLift + hovers * hoverBob(this.character, bobs);
+      hovered = this.restLift + hovers * hoverBob(this.character, bobs);
+      offsetY -= hovered;
     }
     const stride = reduced
       ? undefined
@@ -1949,6 +1956,25 @@ export class FighterRig {
             legOf(this.character),
           ),
         );
+    // The last turn of all, so that the tail is laid on the ground after it.
+    this.root.rotation += pose.lean ?? 0;
+    const lifted = Math.max(0, (ground - this.groundPointY(y)) / this.baseY),
+      stands =
+        (state === "defeat" ? stillAloft(t) : 1) *
+        (1 - seated) *
+        groundHolds(lifted);
+    if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands;
+    const laid = layTail(tail, {
+      id: this.character,
+      suffix: this.suffix,
+      dir,
+      // (Squashed about its feet, the line over its soles; who hovers has it
+      // where its feet are.)
+      floor: SOLES - (offsetY + hovered) / sy,
+      turn: this.root.rotation,
+      stands,
+    });
+    this.meets("tail", laid);
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
