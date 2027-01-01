@@ -16,7 +16,6 @@ import type { CourtId } from "../arena-courts";
 import type { PaintJob } from "../court-paint/jobs";
 import { kit } from "../phaser-runtime";
 import type { ArenaScene } from "./arena-scene";
-import { coverOf } from "./block-covers";
 import { battleQuality, floorBake } from "./scene-deps";
 import { fighterDepth } from "./scene-draw";
 
@@ -52,7 +51,7 @@ export function ensureBlocks(
       // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
       .setDepth(fighterDepth(o.y + o.h))
       .setVisible(false);
-    return { img, o: coverOf(id, o), shifting };
+    return { img, o: kit.coverOf(id, o), shifting };
   });
   this.courtBlocks.set(name, made);
   return made;
