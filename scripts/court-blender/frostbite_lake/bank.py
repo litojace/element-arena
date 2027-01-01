@@ -71,7 +71,7 @@ def snowman():
     # A scarf wound round its neck, one end down its front.
     red = skins.skin(P.SCARF, P.SCARF_DARK, grain=40, worn=0, bump=0.5)
     s.use(red).tube([(0.118 * math.cos(a), 0.118 * math.sin(a), 0.553 + 0.008 * math.sin(a * 2)) for a in [k * kit.TAU / 24 for k in range(25)]], 0.028, 8, about=(0, 0, 1))
-    s.box((0.075, -0.150, 0.47), (0.055, 0.020, 0.16), 0.008, (0.10, 0.10, 0.1))
+    s.tube([(0.070, -0.112, 0.553), (0.078, -0.150, 0.520), (0.084, -0.162, 0.45), (0.088, -0.166, 0.385)], [0.026, 0.027, 0.028, 0.030], 8)
     # Twigs for arms, a bucket for a hat.
     s.use(skins.skin(P.BARK, worn=0))
     for side, lift in ((-1, 0.17), (1, 0.10)):
@@ -138,7 +138,7 @@ def cabin():
     for at in (-0.31, 0.34):
         _windows(s, at, 0.17, 0.15, y - 0.004)
     a, b, c = on(*CABIN)
-    standing(s, *CABIN, thick=0.055, level=0.55, from_up=68, fine=0.012, drip=9)
+    standing(s, *CABIN, thick=0.055, level=0.55, from_up=68, fine=0.008)
     chimney()
     for at in (-0.31, 0.34):
         lamps.light((a + at, b - deep / 2 - 0.20, c + 0.22), 1.1, P.GLOW, 0.05)
