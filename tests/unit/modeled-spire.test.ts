@@ -16,6 +16,7 @@ import {
   standingOn,
   type ModeledZone,
 } from "../../apps/client/src/courts/modeled-spire";
+import { BOLT_PIECES } from "../../apps/client/src/courts/modeled-bolts";
 import { lampLight } from "../../apps/client/src/courts/modeled-lamps";
 import { MODELED_ARENAS } from "../../apps/client/src/courts/modeled-raid";
 import { modeledPictures } from "../../apps/client/src/courts/modeled-pictures";
@@ -307,6 +308,7 @@ function fakeScene(made: Iterable<string>) {
     for (const set of ["Origin", "Scale", "BlendMode", "DisplaySize"])
       img[`set${set}`] = () => img;
     img.setDepth = (depth: number) => Object.assign(img, { depth });
+    img.setAlpha = (alpha: number) => Object.assign(img, { alpha });
     img.setName = (name: string) => Object.assign(img, { name });
     img.setTint = (tint: number) => Object.assign(img, { tint });
     img.setFrame = (f: string) => Object.assign(img, { frame: f });
@@ -336,7 +338,7 @@ describe("the rig on a modeled zone", () => {
     const keys = spireSheetJobs(view(1)).map(paintJobKey);
     const made = fakeScene([...keys, ...own]);
     for (const key of own)
-      for (const name of ["number", "star", "lamp"])
+      for (const name of ["number", "star", "lamp", "bolt0", "bolt1"])
         made.frames.get(key)!.add(name);
     // The boss floor has no number: a star at most.
     made.frames.set("spire-court-1-10", new Set(["star"]));
@@ -432,6 +434,29 @@ describe("the rig on a modeled zone", () => {
         ).toBeLessThanOrEqual(0.5),
       );
     expect(lit(9)[0].tint).toBe(lampLight(tintAtHeight(9, ...lights)));
+  });
+
+  it("lets a storm's bolts come and go one at a time, clear of the floor", () => {
+    const bolts = shipped[7]!.sky.bolts!;
+    for (const { x, y, long, shape } of bolts) {
+      const half = (long * BOLT_PIECES[shape].w) / BOLT_PIECES[shape].h / 2;
+      expect(x + half < 0 || x - half > RULES.width).toBe(true);
+      expect(y + long).toBeLessThan(RULES.height / 2);
+    }
+    MODELED_ZONES[1] = { ...zoneOf(1), sky: { ...zoneOf(1).sky, bolts } };
+    const { rig, placed } = climb();
+    rig.show(view(9));
+    const lit = () =>
+      [...placed]
+        .filter((p) => /^spire-bolt/.test(`${p.name}`))
+        .map((p) => p.alpha as number);
+    expect(lit()).toEqual([0, 0, 0]);
+    rig.update(1000, false, true, false, {} as never);
+    rig.update(9000, false, true, false, {} as never);
+    expect(lit()[0]).toBeGreaterThan(0);
+    expect(lit().slice(1)).toEqual([0, 0]);
+    rig.show(undefined);
+    expect(lit()).toHaveLength(0);
   });
 
   it("takes the light of each hour on the way up", () => {

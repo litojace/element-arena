@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from paint import Air
 
-from spire import cloudsea, rain
+from spire import cloudsea, edges, rain
 
 from .platform import DEEP
 
@@ -22,4 +22,6 @@ WANDER = 0
 
 def air(layer, img):
     img, veil = cloudsea.paint(SEA, layer, img)
+    if layer.meta["part"] == "around":
+        img = edges.edged(layer, img, "#a9bfee", 0.20, 9, 0.13)
     return rain.curtains(layer, img, "#b9c9e6", 0.20, 7), veil

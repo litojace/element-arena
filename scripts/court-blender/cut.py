@@ -176,9 +176,9 @@ def own(folder, module, name, usual):
 
 
 def tone(folder):
-    """The color a court's floor is turned toward, and how far; its tone.py:
-    `TONE = dict(toward="#9698ba", how=0.6)`."""
-    return own(folder, "tone", "TONE", dict(toward="#808080", how=0))
+    """The color a court's floor is turned toward, how far, and how light it is then;
+    its tone.py: `TONE = dict(toward="#9698ba", how=0.6)`."""
+    return own(folder, "tone", "TONE", dict(toward="#808080", how=0, light_by=1))
 
 
 def shades(folder):
@@ -230,7 +230,7 @@ class Cutter:
     def in_tone(self, floor):
         """The floor in the color its court's tone.py asks for: the picture one sees,
         not the one the shades are measured on."""
-        if not self.tone["how"]:
+        if not self.tone["how"] and self.tone["light_by"] == 1:
             return floor
         image = np.asarray(floor.convert("RGB"), np.float32) / 255
         return Image.fromarray((toned(image, **self.tone) * 255 + 0.5).astype(np.uint8))

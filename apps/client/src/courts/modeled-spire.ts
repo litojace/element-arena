@@ -14,6 +14,7 @@ import type { SpireCourtView } from "../spire-court-rig";
 import type { SpirePiece } from "../spire-court-art";
 import { MODELED_SPIRE_RECT } from "../spire-court-frame";
 import { spireModelId } from "./model-ids";
+import type { SkyBolt } from "./modeled-bolts";
 import { strung, type SkyLamp } from "./modeled-lamps";
 import {
   PIECE_DENSITY,
@@ -61,6 +62,8 @@ export interface ModeledZone extends ModeledPieces {
     starsAtFirst?: number;
     /** Lanterns and lit windows, which the dusk would put out. */
     lamps?: readonly SkyLamp[];
+    /** Far lightning, for a storm: where each bolt strikes. */
+    bolts?: readonly SkyBolt[];
   };
 }
 
@@ -290,6 +293,12 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
       lights: [
         [190, 196, 214],
         [92, 100, 140],
+      ],
+      // In the gaps between the towers, clear of the floor and of the fight's words.
+      bolts: [
+        { x: 1672, y: -96, long: 236, shape: 0 },
+        { x: -62, y: -92, long: 236, shape: 1 },
+        { x: 1962, y: -90, long: 190, shape: 1, turned: true },
       ],
       stars: [
         { x: 1541, y: -241 },

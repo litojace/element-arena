@@ -1,4 +1,4 @@
-"""What the fifth zone is built of besides its stone: gold, cedar and still water."""
+"""What the fifth zone is built of besides its stone: gold, pale marble, cedar and still water."""
 import courtkit  # noqa: F401
 import kit
 
@@ -7,6 +7,15 @@ from .palette import CEDAR, CEDAR_DARK, GOLD, GOLD_LIT, WATER, WATER_LIT
 
 def gold():
     return kit.hue(GOLD, second=GOLD_LIT, rough=0.45, metal=0.08, grain=14, mottle=0.08, bump=0.08, worn=0.4, vary=0)
+
+
+def marble():
+    return kit.hue("#fff4e0", second="#efdcba", grain=12, mottle=0.06, bump=0.20, worn=0.3, vary=0)
+
+
+def shaded():
+    """The same stone's other side, away from the sun."""
+    return kit.hue("#94744f", second="#7d5f3f", grain=12, mottle=0.08, bump=0.20, worn=0.2, vary=0)
 
 
 def cedar(n=0):

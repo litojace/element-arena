@@ -9,7 +9,7 @@ from spire import stones
 from spire.flat import standing, standing_round, sun_line
 from spire.stones import TIP, cap, column, courses, lit_wall, open_wall, wall
 
-from .looks import cedar, gold, water
+from .looks import cedar, gold, marble, shaded, water
 
 
 def gate(p, name, x, y, w, h, seed):
@@ -53,25 +53,24 @@ def pool_wall(p, name, x, y, w, h, seed):
 
 
 def obelisk(p, name, x, y, w, h, seed):
-    """An obelisk on a stepped foot; its point is gold, a small sun on its face."""
+    """An obelisk on a stepped foot, set corner first: one side pale in the sun, the
+    other deep in shade, so that it is seen at once on a floor of its own stone. Its
+    point and two bands are gold."""
     s, front, middle = Built(name), y + h - 1, x + w / 2
     axis = front - 16
     courses(s, p, x + 0.5, x + w - 0.5, front - 32, front, 0, 10, 1, w / 3, seed)
     s.use(cap(p)).block(x + 9, x + w - 9, front - 28.5, front - 3.5, 10, 15, 0.02)
-    s.use(lit_wall(p)).block(x + 17, x + w - 17, front - 25, front - 7, 15, 20, 0.014)
+    s.use(lit_wall(p)).block(x + 14, x + w - 14, front - 26, front - 6, 15, 20, 0.014)
     high = h - 17 - 1
-    shaft = [(17.5, 20), (11.5, high - 15)]
-    side = lambda r, up: [(middle - r, axis + r * 0.60, up), (middle + r, axis + r * 0.60, up), (middle + r, axis - r * 0.60, up), (middle - r, axis - r * 0.60, up)]
-    s.use(lit_wall(p)).solid(side(*shaft[0]), side(*shaft[1]))
-    s.use(gold()).solid(side(12.6, high - 16), side(12.6, high - 13))
-    s.solid(side(11.6, high - 13.2), side(0.3, high))
-    up, far = 20 + (high - 35) * 0.62, 13.4
-    standing(s.use(gold()), sun_line(middle, up, 7.6), axis + far * 0.60 + 1, axis + far * 0.60 - 2)
-    standing_round(s.use(cap(p)), middle, up, 3.3, axis + far * 0.60 + 1.5, axis + far * 0.60 - 1)
-    for k in range(2):
-        low = 25 + 6.5 * k
-        r = 17.5 - (low - 20) / (high - 35) * 6
-        s.use(gold()).block(middle - r - 0.3, middle + r + 0.3, axis - r * 0.6, axis + r * 0.60 + 0.4, low, low + 1.8, 0.002)
+    at = lambda up: 20 - (up - 20) / (high - 35) * 7      # half its width, so high up
+    corner = lambda r, up, way: [(middle, axis + way * r * 0.60, up), (middle + way * r, axis, up), (middle, axis - way * r * 0.60, up)]
+    for way, look in ((-1, marble()), (1, shaded())):
+        s.use(look).solid(corner(at(20), 20, way), corner(at(high - 15), high - 15, way))
+    ring = lambda r, up: [(middle - r, axis, up), (middle, axis + r * 0.60, up), (middle + r, axis, up), (middle, axis - r * 0.60, up)]
+    s.use(gold())
+    for low, tall, over in ((25, 2.4, 0.9), (high - 16, 3.4, 1.4)):
+        s.solid(ring(at(low) + over, low), ring(at(low) + over, low + tall))
+    s.solid(ring(at(high - 15) + 0.2, high - 12.6), ring(0.3, high))
     return s.done()
 
 

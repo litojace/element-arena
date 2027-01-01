@@ -388,6 +388,17 @@ before as they are.
 - **Lanterns and lit windows in the sky** go out with the dusk, which is a tint on
   the whole picture. `lamps` in the zone's row (`modeled-spire.ts`: middle and
   size of each) gives back as light what the tint takes (`modeled-lamps.ts`).
+- **A storm's far lightning** (`bolts` in the zone's row, `modeled-bolts.ts`): a bolt
+  hanging still in the sky looks wrong, so each rises in a few frames and dies away,
+  one at a time, every 6 to 10 seconds; Low keeps one, Reduce motion one faint still
+  one. Beside the court only, never over the floor or behind the fight's words.
+- **Dark rocks in a night sky** sink into it under the tint: `edges.edged(…)` in the
+  zone's `air.py` lifts them a little, more toward their outline. A strong, thin line
+  there reads as a sticker's edge.
+- **A pale floor weakens every warning.** Darken its slabs with `light_by` in its
+  `tone.py` and check `look/contrast.py`: no warning weaker than today's.
+- **Cover of the floor's own stone** is lost on it: give it one pale and one shaded
+  side (zone 5's obelisks stand corner first).
 - **Moss under warm lamps** turns to yellow blots: keep it faint and cool
   (`mossy(…, strong=0.20)`).
 - **Near pictures** lie side by side in one sheet. `tuck=True` in `cut.py` puts a

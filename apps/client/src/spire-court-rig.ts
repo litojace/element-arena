@@ -57,6 +57,7 @@ import {
   standingOn,
   MODELED_ZONES,
 } from "./courts/modeled-spire";
+import { BOLT_PIECES, SkyBolts } from "./courts/modeled-bolts";
 import { LAMP_PIECE, lampLight, lampScale } from "./courts/modeled-lamps";
 import type { PieceSheet } from "./courts/modeled-pieces";
 import type { Fx } from "./fx-engine";
@@ -98,6 +99,7 @@ const piecesOf = (v: SpireCourtView) => {
       .filter((p) => p.name !== "number" || !v.story)
       .filter((p) => !zone || ALWAYS_PAINTED.includes(p.name)),
     ...(zone?.sky.lamps ? [LAMP_PIECE] : []),
+    ...(zone?.sky.bolts ? BOLT_PIECES : []),
   ];
 };
 /** A stone's (or the stairs') frames on a view's court, by its footprint:
@@ -172,6 +174,8 @@ export class SpireCourtRig {
   private blocks: { stone: Img; shadow: Img; front: number }[] = [];
   /** A story court's lights, one for each note sung on it; a modeled zone's lanterns. */
   private lights: Img[] = [];
+  /** A modeled storm zone's lightning. */
+  private bolts?: SkyBolts;
   private stairs?: Img;
   /** Its frames, before and after the floor is cleared. */
   private stairsLooks = { stone: "", lit: "" };
@@ -268,6 +272,10 @@ export class SpireCourtRig {
             .setBlendMode(ADD),
         );
     }
+    if (zone?.sky.bolts)
+      this.bolts = new SkyBolts(zone.sky.bolts, SPIRE_ATLAS_K, (name) =>
+        place(name, -12.8).setBlendMode(ADD),
+      );
     const stars = zone
       ? starGlints(v.floor, zone.sky.stars, zone.sky.starsAtFirst)
       : spireStarSpots(v.floor);
@@ -321,7 +329,8 @@ export class SpireCourtRig {
   }
   /**
    * Each frame: the stairs light once the floor is cleared (and one glow in
-   * the arch, through the effects engine); the stars twinkle.
+   * the arch, through the effects engine); the stars twinkle; a storm's bolts
+   * come and go.
    */
   update(
     now: number,
@@ -342,6 +351,7 @@ export class SpireCourtRig {
       fx.glow(g.x, g.y, 46, spireZoneTheme(this.view.zone).glow, 0.55 * pulse);
       fx.at(null);
     }
+    this.bolts?.update(now, low, reduced);
     for (const s of this.stars)
       s.img.setAlpha(
         reduced || low
@@ -360,6 +370,8 @@ export class SpireCourtRig {
       this.number,
     ])
       img?.destroy();
+    this.bolts?.destroy();
+    this.bolts = undefined;
     this.sky = [];
     this.blocks = [];
     this.stars = [];
