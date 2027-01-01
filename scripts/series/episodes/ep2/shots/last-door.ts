@@ -57,14 +57,16 @@ const AT_THE_BOX: readonly Actor[] = [
     ...{ id: "cindrake", facing: "down", mood: "normal", mouth: "shut" },
     // (Back to the cake, so that the oven's mouth is seen past it.)
     ...{
-      at: onBench(CINDRAKE_STANDS.x, 0.72),
+      at: onBench(CINDRAKE_STANDS.x, 0.56),
       arms: both(FRONT.hip),
       tail: TAILS.rests,
     },
   },
   {
     ...{ id: "voltkit", facing: "up", mood: "happy", mouth: "shut" },
-    ...{ at: HANDS_OVER_FROM, arms: both(FRONT.belly) },
+    // (A little toward us, so that its customer's face is seen past it.)
+    at: { ...HANDS_OVER_FROM, y: HANDS_OVER_FROM.y + 0.06 },
+    arms: both(FRONT.belly),
   },
 ];
 /** From the lean on the box to the leap over it, 21 to 24, there is no cut:

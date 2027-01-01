@@ -4,6 +4,7 @@
  * own places, so that from the side one looks into it, and not at a picture.
  */
 import type { Fire, Flame } from "../../../props/fire/flames";
+import { clamp } from "../../../engine/time";
 import { OVEN, BENCH } from "../kitchen-map";
 import { lands, type Lens, type Place } from "./lens";
 import type { Pen } from "./materials";
@@ -67,17 +68,20 @@ function layBricks(c: Pen, w: number, high: number, odd: boolean) {
     c.fillRect(0, n * tall + 0.9, w, 1);
   }
 }
-/** One strip of the vault: dark by the mouth, glowing further in; its left
- *  edge is the mouth's. */
-const bricks = (high: number, odd: boolean) =>
+/** One strip of the vault; its left edge is the mouth's. It glows beside the
+ *  flames, and is darker and redder by the mouth, further back and higher up
+ *  (`up`: 0 on the floor, 1 at the top): the fire stands out against it. */
+const bricks = (high: number, odd: boolean, up: number) =>
   painted(DEEP * CM, high, DENSE, (c) => {
     const w = DEEP * CM,
       glow = c.createLinearGradient(0, 0, w, 0);
-    glow.addColorStop(0, "#5a1a14");
-    glow.addColorStop(0.1, "#8e2817");
-    glow.addColorStop(0.35, "#d4501f");
-    glow.addColorStop(1, "#f08a34");
+    glow.addColorStop(0, "#3a1012");
+    glow.addColorStop(0.15, "#6a1c14");
+    glow.addColorStop(0.5, "#b23c1a");
+    glow.addColorStop(1, "#6e1c16");
     c.fillStyle = glow;
+    c.fillRect(0, 0, w, high);
+    c.fillStyle = `rgba(44,10,16,${0.62 * up ** 1.3})`;
     c.fillRect(0, 0, w, high);
     layBricks(c, w, high, odd);
   });
@@ -102,10 +106,11 @@ const farWall = () =>
   painted(WIDE * CM, mouth.tall * CM, DENSE, (c) => {
     const w = WIDE * CM,
       h = mouth.tall * CM,
-      glow = c.createRadialGradient(w / 2, h, 4, w / 2, h * 0.8, w * 0.75);
-    glow.addColorStop(0, "#ffd873");
-    glow.addColorStop(0.4, "#ff8a2b");
-    glow.addColorStop(1, "#c2401d");
+      glow = c.createRadialGradient(w / 2, h, 4, w / 2, h * 0.9, w * 0.72);
+    glow.addColorStop(0, "#f0862f");
+    glow.addColorStop(0.35, "#b93c1a");
+    glow.addColorStop(0.7, "#6c1a16");
+    glow.addColorStop(1, "#3c0e13");
     c.fillStyle = glow;
     c.fillRect(0, 0, w, h);
     layBricks(c, w, h, false);
@@ -117,7 +122,8 @@ interface Log {
   thick: number;
 }
 const at = (x: number, y: number, up: number): Place => ({ x, y, up });
-/** Two lie out toward the mouth, one across them. */
+/** Two lie out toward the mouth; one leans on the nearer of them, its other end
+ *  down on the embers by the mouth: from the side too one sees what holds it. */
 const LOGS: readonly Log[] = [
   {
     from: at(face - 0.72, 0.98, FLOOR + 0.07),
@@ -130,8 +136,8 @@ const LOGS: readonly Log[] = [
     thick: 0.08,
   },
   {
-    from: at(face - 0.24, 0.82, FLOOR + 0.2),
-    to: at(face - 0.34, 1.58, FLOOR + 0.215),
+    from: at(face - 0.6, 1.6, FLOOR + 0.31),
+    to: at(face - 0.08, 1.07, FLOOR + 0.07),
     thick: 0.065,
   },
 ];
@@ -167,27 +173,36 @@ const sawn = () =>
 /** Flames in a row, as shares of the row's width and the mouth's height. */
 type Row = readonly { at: number; wide: number; tall: number }[];
 const BEHIND: Row = [
-    { at: 0.08, wide: 0.36, tall: 0.7 },
-    { at: 0.34, wide: 0.42, tall: 0.96 },
-    { at: 0.62, wide: 0.42, tall: 0.9 },
-    { at: 0.88, wide: 0.34, tall: 0.66 },
+    { at: 0.06, wide: 0.34, tall: 0.74 },
+    { at: 0.3, wide: 0.4, tall: 1 },
+    { at: 0.56, wide: 0.42, tall: 0.94 },
+    { at: 0.8, wide: 0.38, tall: 0.86 },
+    { at: 0.97, wide: 0.28, tall: 0.62 },
   ],
   BETWEEN: Row = [
-    { at: 0.1, wide: 0.3, tall: 0.6 },
-    { at: 0.38, wide: 0.34, tall: 0.8 },
-    { at: 0.66, wide: 0.34, tall: 0.72 },
-    { at: 0.92, wide: 0.26, tall: 0.44 },
+    { at: 0.06, wide: 0.28, tall: 0.6 },
+    { at: 0.28, wide: 0.32, tall: 0.86 },
+    { at: 0.52, wide: 0.34, tall: 0.74 },
+    { at: 0.76, wide: 0.32, tall: 0.82 },
+    { at: 0.96, wide: 0.24, tall: 0.5 },
   ],
   BEFORE: Row = [
-    { at: 0.3, wide: 0.19, tall: 0.3 },
-    { at: 0.6, wide: 0.2, tall: 0.36 },
-    { at: 0.88, wide: 0.15, tall: 0.24 },
+    { at: 0.05, wide: 0.2, tall: 0.5 },
+    { at: 0.27, wide: 0.22, tall: 0.5 },
+    { at: 0.52, wide: 0.24, tall: 0.44 },
+    { at: 0.76, wide: 0.22, tall: 0.54 },
+    { at: 0.95, wide: 0.17, tall: 0.32 },
   ];
-/** How far in each row is, from the far side of the fire to the near one. */
+/** From the side, over the bench, only the half by the mouth is seen: there they
+ *  stand closer, and are drawn higher to fill it as they do from the front. */
+const FROM_THE_SIDE = { to: 0.96, wide: 0.8, higher: 1.35 };
+/** How far in each row is, from the far side of the fire to the near one, and
+ *  where it begins when seen from the side: the front one's first flame burns
+ *  before the log's end, where the mouth's rim would cut it. */
 const ROWS = [
-  { flames: BEHIND, near: 0.12, seed: 2 },
-  { flames: BETWEEN, near: 0.45, seed: 31 },
-  { flames: BEFORE, near: 0.86, seed: 77 },
+  { flames: BEHIND, near: 0.12, begins: 0.34, seed: 2 },
+  { flames: BETWEEN, near: 0.45, begins: 0.3, seed: 31 },
+  { flames: BEFORE, near: 0.8, begins: 0.74, seed: 77 },
 ] as const;
 
 /** The mouth in the oven's face. */
@@ -219,7 +234,11 @@ export function createOvenInside({ molten }: Fire) {
       return {
         a,
         b,
-        art: bricks(Math.hypot(a.y - b.y, a.up - b.up) * CM, i % 2 > 0),
+        art: bricks(
+          Math.hypot(a.y - b.y, a.up - b.up) * CM,
+          i % 2 > 0,
+          clamp(((a.up + b.up) / 2 - FLOOR) / mouth.tall),
+        ),
       };
     });
   const vault = (lens: Lens): Surface[] => [
@@ -311,30 +330,29 @@ export function createOvenInside({ molten }: Fire) {
   }
   /** A row of flames square to the lens, as `near` to it as told, 0 to 1. */
   function row(lens: Lens, t: number, i: number): Surface {
-    const { flames, near, seed } = ROWS[i],
-      toWall = lens.looks === "wall",
-      wide = (toWall ? DEEP : WIDE) * CM,
-      tall = mouth.tall * CM;
+    const { flames, near, begins, seed } = ROWS[i],
+      side = lens.looks === "wall" ? FROM_THE_SIDE : null,
+      wide = (side ? DEEP : WIDE) * CM,
+      higher = side?.higher ?? 1,
+      tall = mouth.tall * higher * CM,
+      ups = [FLOOR, FLOOR + mouth.tall * higher] as const;
+    const along = (at: number) =>
+      wide * (side ? begins + (side.to - begins) * at : at);
     return {
       moves: true,
       art: painted(wide, tall, DENSE, (c) =>
         molten.together(
           c,
           flames.map(({ at, wide: w, tall: h }, n): Flame => ({
-            // (Seen from the side they stand in the mouth's half of it.)
-            ...{ x: wide * (toWall ? 0.4 + 0.56 * at : at), y: tall - 1 },
-            ...{ wide: wide * w * (toWall ? 0.62 : 1), tall: tall * h },
+            ...{ x: along(at), y: tall - 1 },
+            ...{ wide: wide * w * (side?.wide ?? 1), tall: tall * h },
             ...{ t, seed: seed + n * 7 },
           })),
         ),
       ),
-      corners: toWall
-        ? facingUs([BACK, face], mouth.back + WIDE * near, [FLOOR, TOP])
-        : facingDoor(
-            BACK + DEEP * near,
-            [mouth.back, mouth.front],
-            [FLOOR, TOP],
-          ),
+      corners: side
+        ? facingUs([BACK, face], mouth.back + WIDE * near, ups)
+        : facingDoor(BACK + DEEP * near, [mouth.back, mouth.front], ups),
     };
   }
   /** The furthest first; `own` is how much it shines. */
