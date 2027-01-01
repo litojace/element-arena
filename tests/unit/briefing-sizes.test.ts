@@ -11,7 +11,7 @@ import {
   briefingPanel,
   type Covered,
 } from "../../apps/client/src/briefing/panels";
-import { COURT } from "../../apps/client/src/briefing/place";
+import { COURT, groundOf } from "../../apps/client/src/briefing/place";
 import { STAGE_PLACES } from "../../apps/client/src/briefing/stage-places";
 
 /** The page at four sizes: its picture, and what the goals and the buttons
@@ -92,7 +92,10 @@ describe.each(Object.keys(PAGES))("a briefing at %s", (page) => {
           expect(spot.height, which).toBeCloseTo(front.height);
           expect(spot.bottom, which).toBeCloseTo(front.bottom);
         }
-        for (const { height } of [...heroes, ...foes]) {
+        const ground = groundOf(place, PAGES[page].shape);
+        for (const { height, bottom } of [...heroes, ...foes]) {
+          expect(bottom, which).toBeGreaterThanOrEqual(ground.near);
+          expect(bottom, which).toBeLessThanOrEqual(ground.back + 1e-6);
           expect(height, which).toBeLessThanOrEqual(front.height + 1e-6);
           expect(height / front.height, which).toBeGreaterThanOrEqual(
             LEAST_BEHIND - 1e-6,

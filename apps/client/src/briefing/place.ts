@@ -27,6 +27,8 @@ export interface Ground {
   eye: number;
   /** The furthest feet stand: before the wall and every thing in the picture. */
   back: number;
+  /** The nearest: past what lies before the part to stand on (grass). */
+  near: number;
 }
 /** Feet stay this far before what stands behind them. */
 const BEFORE = 1;
@@ -40,5 +42,9 @@ export function groundOf(place: ComicBackdrop, shape: number): Ground {
       ({ from, to }) => from < FRAME.w / 2 + half && to > FRAME.w / 2 - half,
     )
     .map((thing) => thing.foot);
-  return { eye: floor.eye, back: Math.min(floor.wall, ...feet) - BEFORE };
+  return {
+    eye: floor.eye,
+    back: Math.min(floor.wall, ...feet) - BEFORE,
+    near: floor.near ?? 0,
+  };
 }

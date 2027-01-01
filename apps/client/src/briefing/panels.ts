@@ -130,11 +130,11 @@ export function briefingPanel(
   shape: number,
   over: Covered,
 ): ComicPanel {
-  const { eye, back } = groundOf(backdrop, shape);
+  const { eye, back, near } = groundOf(backdrop, shape);
   const floor = {
     eye,
     back,
-    front: Math.min(back, Math.max(FRONT, over.buttons + TOES)),
+    front: Math.min(back, Math.max(FRONT, near, over.buttons + TOES)),
   };
   const party = partyRows(cast.heroes);
   const lines = {

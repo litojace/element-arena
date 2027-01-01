@@ -34,6 +34,11 @@ export const BRIEFINGS: readonly Briefing[] = [
   { name: "keeper", what: "Cốt truyện · Người Giữ", room: { stage: "c1-t8" } },
   { name: "escort", what: "Cốt truyện · hộ tống", room: { stage: "c4-t7" } },
   {
+    name: "finale-waves",
+    what: "Chương cuối · đợt Bóng",
+    room: { stage: "finale-t1" },
+  },
+  {
     name: "medley",
     what: "Chương cuối · Bát Độ",
     room: { stage: "finale-t4" },
