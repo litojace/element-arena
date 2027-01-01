@@ -92,7 +92,7 @@ Tests: `tests/unit/story-server-word.test.ts`, `story-closed-again.test.ts`,
 - `star-goals.ts`: the goals a stage's stars ask for, and star bits;
 - each stage also names its Encore's bot level: the stage again, at Hard,
   once its three stars are won, paying no coins or XP of its own;
-- `chapters/c1.ts`: chapter 1's rows (a draft until it ships);
+- `chapters/c1.ts`: chapter 1's rows;
 - `catalog.ts`: every chapter, lookups, and `storyCatalogProblems`, the
   rules every catalog is held to (`tests/unit/story-catalog.test.ts`);
 - `rewards.ts`: the ref each reward is paid under and the receipt the

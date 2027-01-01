@@ -3,11 +3,10 @@
  * Raids and the Spire are (screens/raid-hall.ts; owner, 10 Dec 2026): the
  * burst of rays in the story's colour (--mode-story), the masthead with a
  * red Back, Map | Notebook. Opened from PLAY's story card (lobby/menu.ts)
- * and, later, the Plaza's Trailhead.
+ * and the Plaza's Trailhead (lobby/hub.ts).
  *
- * Nothing opens it while story screens are off (story-flag.ts): the
- * entries check storyScreensAllowed(), and so does this, so a stray call
- * in a production build opens nothing.
+ * Nothing opens it while the server hasn't opened the story to this account
+ * (story-flag.ts): the entries check storyScreensAllowed(), and so does this.
  *
  * Markup: world-map-view.ts; state: world-model.ts; styles:
  * themes/poster/story-map.css.

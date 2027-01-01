@@ -5,8 +5,7 @@
  * T3 and T6 were cut from the design; the others keep their ids (a stage's
  * number on screen is its place on its trail).
  *
- * A draft until chapter 3 ships (types.ts: a row an app already draws
- * changes only under a new id).
+ * A row an app already draws changes only under a new id (types.ts).
  *
  * Still to come, with the change that makes it: the knockout finish (24
  * stars).

@@ -21,9 +21,15 @@ import {
   settle,
 } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
-import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import { decodePng } from "../../tests/visual/png";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import {
+  NO_STORY_PROGRESS,
+  buildStoryState,
+} from "../../packages/shared/src/story/progress";
+import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { comicsRead } from "../../tests/visual/story-comics-read";
 import {
   INSET,
   SCENES,
@@ -74,20 +80,48 @@ const playModes: Scene = {
     await phone(page);
     await page.click("#lobby-play");
     await expect(page.locator(".play-modes")).toBeVisible();
-    // This is a development build, which shows the story's card; players get
-    // it only once the story is on (story-flag.ts). Without it the other four
-    // are wide, and a "·" is a plain one again (play-modes.ts, dotsKept).
-    if (!STORY_MODE_ON)
-      await page.locator('.pm-cards [data-play="story"]').evaluate((e) => {
-        const cards = e.closest(".pm-cards")!;
-        e.remove();
-        cards.classList.remove("has-story");
-        for (const line of cards.querySelectorAll(".pm-line"))
-          line.textContent = line.textContent!.replaceAll("\u00a0· ", " · ");
-      });
     await settle(page);
     // The Roulette reel stops and the cards finish popping in.
     await page.waitForTimeout(2800);
+  },
+};
+/**
+ * The story mode's world map (story/world/), for a player who has finished
+ * two chapters and begun the third: what PLAY's story card opens.
+ */
+const story: Scene = {
+  name: "story",
+  caption: "",
+  async capture(page) {
+    const won = STORY_CHAPTERS.flatMap((c) => c.stages).filter(
+      (s) => /^c[12]-/.test(s.id) || s.id === "c3-t1",
+    );
+    const state = buildStoryState(
+      {
+        ...NO_STORY_PROGRESS,
+        stages: won.map((s) => ({
+          id: s.id,
+          stars: 7,
+          bestSeconds: 70,
+          clears: 1,
+          encore: false,
+        })),
+      },
+      STORY_CHAPTERS.map((c) => ({ chapter: c.id, released: true })),
+      STORY_CONTENT,
+      STORY_CHAPTERS,
+    );
+    await page.addInitScript((state) => {
+      Object.assign(window, { __story: state });
+    }, state);
+    await comicsRead(page);
+    await openLobby(page);
+    await phone(page);
+    await page.click("#lobby-play");
+    await page.locator('.play-modes [data-play="story"]').click();
+    await expect(page.locator(".wm-screen .wm-region").first()).toBeVisible();
+    await settle(page);
+    await page.waitForTimeout(1500);
   },
 };
 /**
@@ -286,6 +320,7 @@ const pickRoom: Scene = {
 const README = [
   "lobby",
   "play-modes",
+  "story",
   "pick-room",
   "roster",
   "duel",
@@ -303,6 +338,7 @@ const README = [
 const scenes = [
   lobby,
   playModes,
+  story,
   pickRoom,
   ...SCENES.filter((s) => s.name !== "plaza"),
   plaza,

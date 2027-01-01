@@ -3,8 +3,8 @@
  * server opens the story to this account (app/story-finished-wiring.ts), or
  * on the first use. A download that failed is tried again on the next.
  *
- * Refused while story screens are closed (story-flag.ts). In the phone
- * apps they always are, so those builds leave the whole piece out.
+ * Refused while story screens are closed (story-flag.ts). A phone app built
+ * with STORY_MODE_ON off never opens them, so it leaves the whole piece out.
  */
 import { storyScreensAllowed } from "./story-flag";
 

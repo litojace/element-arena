@@ -6,8 +6,7 @@
  * kept stay as they were (a stage's number on screen is its place on its
  * trail).
  *
- * A draft until chapter 7 ships (types.ts: a row an app already draws
- * changes only under a new id).
+ * A row an app already draws changes only under a new id (types.ts).
  *
  * The Encores (22 Dec): each foe plays at Hard unless its row says otherwise.
  * `encore` and `encoreHealth` are measured to 55 to 70% wins for a human-like
