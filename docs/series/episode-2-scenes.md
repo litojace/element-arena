@@ -70,6 +70,7 @@ it, and the bench's end that trembled in 36. The lead's order of filming since:
 1. 4 (23 to 25b) has the run and the leap the owner approved again (vault
    eb78c9300). 6 goes back for Pyranda's feet: in 35 the far foot was as low as
    the near one (owner, 31 December); 39 with it. Both go to the owner together.
+   The throw's flame is the approved one again (vault a792e9775).
    The other shots' feet stay as they are; the owner chooses about scene 7.
 2. 12, 11, 10, 9: the box's last place, all its foot on the marble (`BOX_LAST` in
    `kitchen-map.ts`). 12 carries the lamps' sound the owner chose: A2
