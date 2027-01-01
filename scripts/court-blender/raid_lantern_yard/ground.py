@@ -87,6 +87,40 @@ def washes(x, y):
     return much
 
 
+def stroke(x, y):
+    """One sweep of a big brush, long dry: split by its hairs, thin at the end."""
+    s = plan.STROKE
+    dx, dy = x - s["x"], (y - s["y"]) / SQUASH
+    along = (np.degrees(np.arctan2(dy, dx)) % 360 - s["start"]) / (s["end"] - s["start"])
+    off = np.hypot(dx, dy) - s["r"] + 8 * (noise(x, y, 90, 80) - 0.5)
+    wide = s["wide"] * (1 - 0.65 * along.clip(0, 1))
+    # Full where the brush came down; further on its hairs part and run dry.
+    gaps = (0.5 + 0.5 * np.sin(off * 0.95 + 1.6 * noise(x, y, 120, 81))) * smooth(0.15, 0.75, along)
+    hairs = 1 - 0.85 * smooth(0.35, 0.75, gaps)
+    return smooth(wide, wide - 4, np.abs(off)) * smooth(-0.02, 0.05, along) * smooth(1.02, 0.80, along) * hairs
+
+
+def petals(x, y, colour):
+    """Petals and leaves the wind left along the walls, each with its shade."""
+    r, deep = np.random.default_rng(91), plan.PETALS["deep"]
+    for k in range(plan.PETALS["many"]):
+        t, d = r.uniform(0, 1), deep * r.uniform(0.08, 1) ** 1.5
+        side = r.choice(4, p=(0.32, 0.27, 0.27, 0.14))  # front, left, right, back
+        px, py = ((1600 * t, 900 - d), (d, 900 * t), (1600 - d, 900 * t), (1600 * t, d))[side]
+        near = (np.abs(x - px) < 14) & (np.abs(y - py) < 14)
+        if not near.any():
+            continue
+        turn, long = r.uniform(0, np.pi), r.uniform(4.2, 6.2)
+        here = colour[near]
+        for down, tone, much in ((1.8, P.JOINT, 0.35), (0, P.PETALS[k % 3], 0.62)):
+            dx, dy = x[near] - px - down, (y[near] - py - down) / 0.8
+            u, v = dx * np.cos(turn) + dy * np.sin(turn), dy * np.cos(turn) - dx * np.sin(turn)
+            on = much * smooth(1.15, 0.85, np.hypot(u / long, v / (long * 0.55)))
+            here = here + (rgb(tone) - here) * on[:, None]
+        colour[near] = here
+    return colour
+
+
 def from_the_house(x, y, colour):
     """The hour: the lit paper warms the first course of slabs and is gone by
     the second, less before the dark gate; the side walls shade their foot."""
@@ -107,13 +141,14 @@ def floor(x, y):
     way = roll(number, 5, 2) * np.pi
     layer = np.sin((x * np.cos(way) + y * np.sin(way)) / 21 + 9 * mid)
     shade = 1 + 0.07 * (roll(number, 5, 7) - 0.5) + 0.12 * (broad - 0.5) + 0.09 * (mid - 0.5) + 0.07 * (fine - 0.5) + 0.018 * layer
-    colour = mix(colour * shade[..., None], rgb(P.WASH), 0.20 * washes(x, y))
+    colour = mix(colour * shade[..., None], rgb(P.WASH), np.maximum(0.24 * washes(x, y), 0.36 * stroke(x, y)))
     colour = mix(colour, rgb(P.SLATE_LIT), 0.14 * smooth(7, 3.5, edge) * smooth(2.5, 4.5, edge))
     joint = smooth(2.9, 1.2, edge)
     colour = mix(colour, rgb(P.JOINT), 0.40 * joint)
     # Moss in the joints by the walls, none where people fight.
     near = np.minimum(np.minimum(x, 1600 - x), np.minimum(y, 900 - y))
-    colour = mix(colour, rgb(P.MOSS), 0.60 * smooth(6.5, 2.5, edge) * smooth(105, 15, near) * smooth(0.44, 0.58, mid))
+    colour = mix(colour, rgb(P.JOINT_MOSS), 0.75 * smooth(8.5, 3.0, edge) * smooth(150, 40, near) * smooth(0.40, 0.55, mid))
+    colour = petals(x, y, colour.astype(F))
     return from_the_house(x, y, colour), 0.27 * layer + 1.2 * (mid - 0.5) - 1.7 * joint
 
 

@@ -1,5 +1,6 @@
 """The low walls down both sides and toward us: plaster under a coping of dark
-tiles, with capped piers. No lamp on any of them (court.py says why)."""
+tiles, with capped piers. Small lamps stand on some: outside the floor, where
+light is the game's alone (court.py)."""
 import courtkit  # noqa: F401
 
 from built import Built, at
@@ -41,6 +42,18 @@ def pier(s, x, front):
     s.use(P.gilt()).ball(at(x, (back + front) / 2, p["high"] + 17), 0.05)
 
 
+def lamp(s, x, y, up, size=1.0):
+    """A paper lamp in a wooden frame under a little tiled cap."""
+    half, tall = 9 * size, 20 * size
+    s.use(P.wood()).block(x - half - 1, x + half + 1, y - half, y + half, up, up + 3)
+    s.use(P.lamp()).block(x - half + 1, x + half - 1, y - half + 2, y + half - 1, up + 3, up + tall)
+    s.use(P.wood())
+    for side in (-1, 1):
+        s.rod([at(x + side * half, y + half, up + 2), at(x + side * half, y + half, up + tall)], 1.6, 6)
+    s.use(P.tile()).block(x - half - 4, x + half + 4, y - half - 3, y + half + 3, up + tall, up + tall + 4)
+    s.use(P.ridge()).block(x - half + 2, x + half - 2, y - half + 3, y + half - 3, up + tall + 4, up + tall + 8)
+
+
 def build():
     w = plan.SIDE
     for i in (0, 1):
@@ -54,11 +67,17 @@ def build():
         s.use(P.plaster(shaded=True)).face([(foot[0], 928, low), (foot[1], 928, high), (foot[1], -18, high), (foot[0], -18, low)])
         coping(s, x0, x1, -18, 928, w["high"], True)
         for front in plan.PIERS:
-            pier(s, (x0 + x1) / 2 + (1 if i else -1) * plan.PIER["off"], front)
+            x = (x0 + x1) / 2 + (1 if i else -1) * plan.PIER["off"]
+            pier(s, x, front)
+            if front in plan.LAMP_PIERS:
+                lamp(s, x, front - 14, plan.PIER["high"] + 12, 1.2)
         s.done()
     c = plan.CURB
     s = Built("curb")
     for k in range(17):
         x = -14 + k * 96
         s.use(P.stone(k % 3 == 0)).block(x + 0.6, x + 95.4, c["back"], c["front"], 0, c["high"], 0.02)
+    for x in plan.FRONT_LAMPS:
+        s.use(P.wood()).block(x - 15, x + 15, c["front"] - 17, c["front"] - 1, c["high"], c["high"] + 3)
+        s.use(P.lamp()).block(x - 11, x + 11, c["front"] - 14, c["front"] - 4, c["high"] + 2, c["high"] + 5)
     s.done()

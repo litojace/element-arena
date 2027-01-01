@@ -375,14 +375,13 @@ function paintYard(
         sy: 1,
         rot: b.rot,
       });
-  // Light pools (additive), the snuff's shade, then the exact edges.
+  // Light pools, the snuff's shade, then the exact edges.
   for (const [i, l] of lanterns.entries()) {
     if (!l.lit) continue;
     const look = poolLook(i, flickerT, reduced, snuffs.get(i), relightAge(i));
     floor.put(A, `pool${reach}`, l.x, l.y, {
       alpha: look.alpha,
       sx: look.scale,
-      add: true,
     });
   }
   for (const [i, p] of snuffs) {

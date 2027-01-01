@@ -5,11 +5,13 @@ blue slate would hide Tidefin."""
 import courtkit  # noqa: F401
 import kit
 
-SLATE = "#62806d", "#607d6b", "#66846f", "#60806b"  # hardly apart: no stone may look lit
-SLATE_LIT, JOINT = "#849c89", "#394d42"
+SLATE = "#407f72", "#3d7c70", "#448374", "#3d7f70"  # hardly apart: no stone may look lit
+SLATE_LIT, JOINT = "#699a8e", "#1e4c47"
 WASH = "#3f4058"  # dried ink
 LAMPLIGHT = "#dcb070"  # the paper's light on stone
 GRAVEL, GRAVEL_LIT, GRAVEL_LOW = "#94938f", "#aaa8a0", "#757478"
+PETALS = "#c79aa6", "#b98a9c", "#8f9a62"  # fallen: two of plum, a leaf
+JOINT_MOSS = "#466b46"  # greener than the garden's: the dusk reddens it
 MOSS, MOSS_LIT, EARTH = "#4d6a62", "#6c8b75", "#54506a"
 POND, POND_DEEP, POND_SKY = "#3f4f80", "#2b335e", "#a897c8"
 SKY_LOW, SKY_HIGH = "#d9a3b4", "#575a9c"
@@ -40,6 +42,11 @@ def wood(pale=False):
 def paper():
     """Oiled paper with the lamp behind it."""
     return kit.hue(PAPER, second="#ffc27c", mottle=0.06, glow=0.62, worn=0, vary=0.02)
+
+
+def lamp():
+    """A small lamp's paper, warmer than the studio's screens."""
+    return kit.hue("#ffbf6e", mottle=0.04, glow=0.9, worn=0, vary=0)
 
 
 def shadow_on_paper():

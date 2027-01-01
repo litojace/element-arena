@@ -525,13 +525,14 @@ export function drawHalo(c: Ctx) {
  * four cage bars and leaf dapple break it up like the painting's own light.
  */
 export function drawPool(c: Ctx, k: number, R: number) {
+  // Laid over the slate, never added to it: amber added to teal turns olive.
   radial(c, R, [
-    [0, "rgba(255,204,118,.62)"],
-    [0.16, "rgba(255,188,100,.42)"],
-    [0.45, "rgba(255,170,90,.21)"],
-    [0.8, "rgba(255,160,85,.11)"],
-    [0.975, "rgba(255,160,85,.085)"],
-    [1, "rgba(255,160,85,0)"],
+    [0, "rgba(255,186,100,.78)"],
+    [0.16, "rgba(255,158,72,.60)"],
+    [0.45, "rgba(255,136,54,.44)"],
+    [0.8, "rgba(255,128,48,.31)"],
+    [0.975, "rgba(255,128,48,.27)"],
+    [1, "rgba(255,128,48,0)"],
   ]);
   c.globalCompositeOperation = "destination-out";
   const g = c.createRadialGradient(0, 0, 18, 0, 0, R);

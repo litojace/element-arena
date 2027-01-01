@@ -4,6 +4,10 @@ floor is 1600 x 900; all of this is outside it, for nothing on it is solid."""
 TILE = 200, 180
 # Old ink on the floor (middle, half as wide, half as deep), all by the walls.
 WASHES = (88, 455, 58, 40), (1508, 420, 66, 44), (620, 846, 74, 30), (1010, 858, 60, 26), (1470, 500, 30, 18)
+# One worn brush stroke soaked into the slabs: middle, radius, from and to (degrees).
+STROKE = dict(x=1392, y=905, r=104, start=194, end=344, wide=23)
+# What the wind left: how many, and how far in from the walls they lie.
+PETALS = dict(many=74, deep=118)
 # The studio along the back: its stone step, and where its screens stand on it.
 STEP = dict(back=-96, front=-10, high=10)
 SCREENS = dict(front=-26, foot=10, board=9, top=104, bay=92)
@@ -20,6 +24,9 @@ SIDE = dict(out=14, wide=34, high=22, foot=12)
 # They stand toward the garden, so that their shade stays off the floor.
 PIER = dict(wide=42, high=40, off=18)
 PIERS = (30, 232, 450, 668, 890)
+# Small lamps on the walls and set in the front curb: outside the floor, their light too.
+LAMP_PIERS = (232, 668)
+FRONT_LAMPS = 170, 560, 1040, 1430
 CURB = dict(back=912, front=940, high=10)
 # The garden: moss islands (middle, half as wide, half as deep), a pond, stones.
 ISLANDS = ((-250, 236, 130, 62), (-560, 560, 190, 86), (-236, 742, 104, 48), (1846, 300, 118, 60), (2160, 620, 210, 92), (1858, 842, 108, 46), (480, 1130, 210, 54), (1230, 1150, 170, 46))
