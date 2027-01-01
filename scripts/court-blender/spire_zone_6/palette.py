@@ -4,15 +4,15 @@ floor is a brown gray with nothing orange or red in it: a fire warning is
 from spire.palette import Palette
 
 P = Palette(
-    slab="#534a42", slab_lit="#64594f", slab_dark="#443c36", slab_warm="#594f44",
+    slab="#534a42", slab_lit="#6e6257", slab_dark="#3a332e", slab_warm="#594f44",
     outer="#4e443b", outer_lit="#5d5449",
     trim="#706256", trim_lit="#877a69",
-    joint="#211613", lip="#8a7565",
+    joint="#140c0b", lip="#8a7565",
     seat="#2c1e1b", seat_lit="#382724",
     rune="#ffc766",
     disc="#857062", disc_lit="#9c8674",
     sand="#705e53",
-    vein="#8a6c42",  # ember gold, dull, in thin lines
+    vein="#b08c50",  # ember gold, dull, in thin lines
     stud="#8f6b43",
     # What is built on it.
     wall="#857368", wall_lit="#a59284", wall_dark="#5a4c46",

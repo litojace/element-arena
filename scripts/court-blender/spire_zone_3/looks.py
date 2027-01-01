@@ -3,7 +3,7 @@ paper with a candle behind it."""
 import courtkit  # noqa: F401
 import kit
 
-from .palette import BRASS, PLASTER, PLASTER_LOW, TILE, TILE_EDGE, TILE_LIT, WOOD, WOOD_DARK
+from .palette import BRASS, PAPER, PAPER_LIT, PLASTER, PLASTER_LOW, TILE, TILE_EDGE, TILE_LIT, WOOD, WOOD_DARK
 
 
 def tile(n=0):
@@ -24,6 +24,11 @@ def wood(n=0):
 
 def brass():
     return kit.hue(BRASS, second="#d9bd84", rough=0.42, metal=0.3, grain=14, mottle=0.1, bump=0.1, worn=0.4, vary=0)
+
+
+def paper():
+    """A round lantern's, its candle lit."""
+    return kit.hue(PAPER, second=PAPER_LIT, rough=0.7, glow=1.0, grain=6, mottle=0.22, worn=0, vary=0)
 
 
 def candle(p, power=0.9):

@@ -6,6 +6,7 @@ import numpy as np
 from noise import mix, rgb, smooth
 
 from spire.lamps import lamplight
+from spire.lanterns import HUNG
 from spire.paving import SQUASH, Floor, over_land
 from spire.weather import damp, mossy
 
@@ -38,8 +39,6 @@ def leaves(x, y, colour):
     return colour
 
 
-# Under the lanterns at the two corners behind, and as far in at those before us.
-HUNG = (98, 92), (1502, 92), (98, 814), (1502, 814)
 
 
 def yard(x, y, colour):

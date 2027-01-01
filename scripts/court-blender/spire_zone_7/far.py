@@ -6,6 +6,8 @@ from fogsea import lay
 from rock import Beds, Cut, Stone, block, rounded
 
 from spire.banks import BILLOWS, FOOT, LEVEL, heaped
+from spire.lanterns import BEHIND, POSTS
+from spire.tower import WALK
 
 from .looks import ceramic, copper, steel
 from .palette import P
@@ -59,7 +61,22 @@ def masts():
     s.done()
 
 
+def rods():
+    """Lightning rods behind the platform's edge: a steel post, its copper held
+    off it by ceramic, a wire from ball to ball down to the walk."""
+    s = Built("rods")
+    for x, side in POSTS:
+        s.use(steel()).rod([(x, BEHIND, WALK), (x, BEHIND, 34)], 2.6, 8)
+        s.block(x - 7, x + 7, BEHIND - 4, BEHIND + 4, 1, 5, 0.01)
+        s.use(ceramic()).round(x, BEHIND, [(2.8, 33), (5.8, 35), (3.4, 38.5), (5.2, 41), (3.0, 44.5), (4.4, 47), (0, 50)], n=18, close=False)
+        s.use(copper()).ball(at(x, BEHIND, 54), 0.060, n=3)
+        s.rod([(x, BEHIND, 56), (x, BEHIND, 74)], 1.1, 6)
+        s.rod([(x + side * 5, BEHIND, 53), (x + side * 9, BEHIND, 44), (x + side * 9, BEHIND, WALK)], 1.1, 6)
+    s.done()
+
+
 def stand():
     peaks()
     masts()
+    rods()
     lay((-1000, 2600, -470, 1240), LEVEL, BANKS, long=LONG, across=800, much=0.8, puffs=PUFFS, calm=0.30, most=1.0, low=-0.36, cells=(8, 11))

@@ -10,10 +10,9 @@ from kinds import THING
 from rock import Beds, Cut, Stone, block, rounded
 
 from spire.banks import BILLOWS, FOOT, LEVEL, covering, heaped
-from spire.lanterns import hang
-from spire.tower import WALK
+from spire.lanterns import hang, posts
 
-from .looks import brass, candle, plaster, tile_end, wood
+from .looks import brass, candle, paper, plaster, tile_end, wood
 from .palette import P
 from .roofs import hipped, ridge
 
@@ -41,10 +40,6 @@ BANKS = (
     *(puff for x, y, w, *_ in CRAGS + HALLS for puff in heaped(x, y, w, BILLOWS)), *PAGODA_BANK,
     (-60, 980, 260, 70, 1.15), (420, 1010, 330, 60, 0.9), (1150, 1015, 380, 60, 1.0), (1700, 985, 260, 70, 1.15),
 )
-# Lanterns on posts behind the platform's edge, over the light on its paving: x of
-# the lantern, which side its post stands on.
-POSTS = (98, 1), (420, -1), (1180, 1), (1502, -1)
-POST_AT, POST_HIGH, ARM = -9, 62, 17     # how far behind the edge (y); drawn px; how far the arm reaches
 LONG = 1.6
 PUFFS = ((3.0, 90, 0.95), (1.8, 200, 0.66), (1.0, 420, 0.34))
 
@@ -83,23 +78,6 @@ def storey(s, x, front, wide, deep, low, high, bays):
     s.block(x - wide / 2, x + wide / 2, front - 4, front + 1.6, high - 6, high - 2, 0.006)
 
 
-def lantern(s, x, y, up, r):
-    hang(s, x, y, up, r, wood(1), brass(), candle(P, 1.1))
-
-
-def posts():
-    """They stand on the walk below and lean out of nobody's way: behind the edge."""
-    s = Built("posts")
-    for x, side in POSTS:
-        a = x + side * ARM
-        s.use(wood(0)).rod([(a, POST_AT, WALK), (a, POST_AT, POST_HIGH)], 2.7, 8)
-        s.use(brass()).ball(at(a, POST_AT, POST_HIGH + 1.5), 0.036, n=2)
-        s.use(wood(0)).rod([(a + side * 5, POST_AT, POST_HIGH - 7), (x - side * 3, POST_AT, POST_HIGH - 7)], 1.8, 6)
-        s.rod([(a, POST_AT, POST_HIGH - 19), (a - side * 10, POST_AT, POST_HIGH - 8)], 1.4, 6)
-        lantern(s, x, POST_AT, POST_HIGH - 8, 11)
-    s.done()
-
-
 def halls():
     for k, (x, y, w, d, eave, high) in enumerate(HALLS):
         s, bays = Built(f"hall-{k}"), 3 + k % 2
@@ -108,7 +86,7 @@ def halls():
         hipped(s, x, y - d * 0.39, w / 2, d * 0.62, (w * 0.30, 2), eave, high, lift=11, pitch=10, thick=2.2)
         ridge(s, x - w * 0.31, x + w * 0.31, y - d * 0.39, high + 2, 11, 4)
         for side in (-1, 1):
-            lantern(s, x + side * w * 0.43, y + d * 0.19, eave - 1, 8)
+            hang(s, x + side * w * 0.43, y + d * 0.19, eave - 1, 8, wood(1), brass(), paper())
         s.done()
 
 
@@ -131,5 +109,5 @@ def stand():
     crags()
     halls()
     pagoda()
-    posts()
+    posts(wood(0), brass(), wood(1), paper())
     lay((-1000, 2600, -470, 1240), LEVEL, BANKS, long=LONG, across=800, much=0.8, puffs=PUFFS, calm=0.30, most=1.0, low=-0.36, cells=(8, 11))

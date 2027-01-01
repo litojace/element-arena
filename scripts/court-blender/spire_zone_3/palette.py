@@ -28,3 +28,4 @@ PLASTER, PLASTER_LOW = "#d2cdc8", "#a29da2"                  # an old white wall
 LIMESTONE, LIMESTONE_LOW = "#b3b4b2", "#868a8c"              # the scholars' rocks
 WOOD, WOOD_DARK = "#5b4038", "#3b2a2b"
 BRASS = "#b08d55"
+PAPER, PAPER_LIT = "#f09a4a", "#ffd58c"      # a lantern with its candle lit

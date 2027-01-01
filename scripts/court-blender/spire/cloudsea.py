@@ -36,6 +36,10 @@ class Sea:
     # much): the fight's title and its clock lie there and have to read.
     haze: str
     far: tuple = (40.0, -70.0, 0.74)
+    # What stands over the clouds they can't veil (drawn px: from here up a little, from
+    # there up not at all). They are rendered half as fine as the rest, and would
+    # run over a thin post.
+    clear: tuple | None = None
 
 
 def depth(sea, layer):
@@ -91,6 +95,8 @@ def paint(sea, layer, img):
     veil = np.zeros(layer.shape, np.float32)
     clouds = fog_brush.read(layer, layer.stem, None) if os.path.exists(fog_brush.path(layer.stem)) else None
     if clouds:
+        if sea.clear:
+            clouds.cover = clouds.cover * (1 - (layer.kind == THING) * smooth(*sea.clear, layer.up()))
         img = mix(depth(sea, layer), img, layer.alpha)
         clouded, _ = clouds.over(sea.air, img, 1 - clouds.cover, TONES)
         img, sunk = sink(layer, img, clouded)

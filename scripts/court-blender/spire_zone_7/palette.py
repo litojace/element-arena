@@ -4,15 +4,15 @@ is (look/contrast.py)."""
 from spire.palette import Palette
 
 P = Palette(
-    slab="#3f454b", slab_lit="#4c5359", slab_dark="#33383d", slab_warm="#454a4d",
+    slab="#3f454b", slab_lit="#565e65", slab_dark="#292d32", slab_warm="#454a4d",
     outer="#3b4146", outer_lit="#495056",
     trim="#5f6974", trim_lit="#78838f",
-    joint="#171b22", lip="#6b7682",
+    joint="#0c0f15", lip="#6b7682",
     seat="#1d222a", seat_lit="#282e37",
     rune="#e9f2ff",
     disc="#6b7682", disc_lit="#808b97",
     sand="#59626c",
-    vein="#84604a",  # copper, dull, in thin lines
+    vein="#b27b54",  # copper, dull, in thin lines
     stud="#8b6650",
     # What is built on it.
     wall="#6c7782", wall_lit="#8994a0", wall_dark="#48515b",

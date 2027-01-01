@@ -23,9 +23,11 @@ def suns(x, y, colour):
         wide = 0.15 * np.clip((0.98 - far) / 0.44, 0, 1)
         lines = np.maximum(smooth(px, -px * 0.2, np.abs(far - 0.42) - 0.03), smooth(px, -px * 0.2, ray - wide) * (far > 0.52) * (far < 1))
         face = smooth(0.30 + px, 0.30 - px, far)
-        colour = mix(colour, rgb(P.vein), 0.62 * np.maximum(lines, face))
+        gold = np.maximum(lines, face)
+        colour = mix(colour, rgb(P.joint), 0.34 * smooth(1.0 + 5 * px, 1.0, far) * (1 - gold))
+        colour = mix(colour, rgb(P.vein), 0.94 * gold)
     return colour
 
 
-FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.95, 0.92, 0.85, 0.79)), inlay=suns)
+FLOOR = Floor(P, light=((120, 360, 560, 700, 960), (0.94, 0.95, 0.92, 0.85, 0.79)), inlay=suns, joint=0.92)
 lie = over_land(FLOOR, DEEP)

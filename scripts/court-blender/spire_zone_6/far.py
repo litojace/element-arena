@@ -9,7 +9,7 @@ from fogsea import lay
 from rock import Beds, Cut, Stone, block, rounded
 
 from spire.banks import BILLOWS, FOOT, LEVEL, heaped
-from spire.lanterns import hang
+from spire.lanterns import hang, posts
 
 from .looks import bronze, iron, paper
 from .palette import P
@@ -76,5 +76,6 @@ def cones():
 def stand():
     crags()
     strings()
+    posts(iron(), bronze(), iron(), paper(1.0))
     cones()
     lay((-1000, 2600, -470, 1240), LEVEL, BANKS, long=LONG, across=800, much=0.8, puffs=PUFFS, calm=0.30, most=1.0, low=-0.36, cells=(8, 11))
