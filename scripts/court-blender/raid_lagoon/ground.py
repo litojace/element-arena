@@ -1,49 +1,73 @@
-"""The ground: packed wet sand the tide has left, the beach round it with its
+"""The ground: clean damp sand the tide has left, the beach round it with its
 pools, and the sea far out behind."""
 import courtkit  # noqa: F401
 import numpy as np
-from noise import fbm, mix, rgb, smooth  # noqa: F401
+from noise import mix, rgb, smooth
 from raid_coliseum.ground import noise
 
 from . import palette as P
 from . import plan
 
 F = np.float32
-EDGE = 905  # where the floor ends toward us, and how far down the beach lies
-DOWN = -30
+EDGE = plan.CURB["back"]
 
 
-def waves(x, y, mid):
+def waves(x, y, mid, long=24):
     """The small ridges low water leaves: 0 to 1, long and a little wavy."""
-    t = (y / 0.65 + 46 * (mid - 0.5) + 10 * np.sin(x / 130)) / 24
+    t = (y / 0.65 + 46 * (mid - 0.5) + 10 * np.sin(x / 130)) / long
     return 0.5 + 0.5 * np.sin(t * 2 * np.pi)
 
 
 def floor(x, y):
     broad, mid = noise(x, y, 460, 50), noise(x, y, 150, 51)
-    colour = mix(rgb(P.FLOOR), rgb(P.FLOOR_DAMP), smooth(0.40, 0.60, broad))
-    ridge = waves(x, y, mid) * smooth(0.46, 0.62, mid)
-    return colour * (1 + 0.035 * (ridge - 0.5))[..., None], 0.9 * ridge
+    colour = mix(rgb(P.FLOOR), rgb(P.FLOOR_DAMP), smooth(0.34, 0.66, broad))
+    ridge = waves(x, y, mid) * smooth(0.40, 0.64, mid)
+    # Still wet toward the sea: a faint sheen of sky, in long level streaks.
+    streak = smooth(0.42, 0.66, noise(x * 0.22, y, 60, 55))
+    wet = 0.30 * smooth(360, 20, y + 60 * (broad - 0.5)) * (0.45 + 0.55 * streak)
+    colour = mix(colour * (1 + 0.050 * (ridge - 0.5))[..., None], rgb(P.SHEEN), wet)
+    return colour, 1.0 * ridge
+
+
+def into_pools(x, y):
+    """How far out of the nearest pool each spot lies: 1 on its rim."""
+    wander = 0.34 * (noise(x, y, 120, 53) - 0.5)
+    return np.minimum.reduce([np.hypot((x - cx) / a, (y - cy) / b) for cx, cy, a, b in plan.POOLS]) + wander
+
+
+def water(x, y, out):
+    """A pool from its shallows to its deep, with the sky lying in it."""
+    colour = mix(rgb(P.POOL_SHALLOW), rgb(P.POOL), smooth(0.95, 0.74, out))
+    colour = mix(colour, rgb(P.POOL_DEEP), 0.85 * smooth(0.72, 0.28, out))
+    sky = smooth(0.52, 0.66, noise(x * 0.30, y, 26, 57)) * smooth(0.90, 0.70, out)
+    # One bright line where the water meets its bank.
+    return mix(mix(colour, rgb(P.POOL_SKY), 0.55 * sky), rgb(P.FOAM), 0.45 * smooth(0.955, 0.975, out))
 
 
 def beach(x, y):
-    mid = noise(x, y, 190, 52)
-    colour = mix(rgb(P.BEACH), rgb(P.BEACH_DAMP), smooth(0.42, 0.58, mid))
-    up = 5 * (mid - 0.5)
-    for cx, cy, a, b in plan.POOLS:
-        out = np.hypot((x - cx) / a, (y - cy) / b) + 0.5 * (noise(x, y, 120, 53) - 0.5)
-        colour = mix(colour, rgb(P.POOL), smooth(1.0, 0.94, out))
-        up = up + (-7 - up) * smooth(1.12, 0.9, out)
+    mid, small = noise(x, y, 330, 52), noise(x, y, 90, 58)
+    out = into_pools(x, y)
     far = y + 16 * (noise(x, y, 260, 54) - 0.5)
-    colour = mix(colour, rgb(P.SEA), smooth(plan.SHORE + 2, plan.SHORE - 4, far))
-    foam = smooth(9, 3, np.abs(far - plan.SHORE))
+    # It is wet where it lies low: round the pools, and where the sea has been.
+    low = np.maximum(smooth(2.1, 1.05, out + 0.5 * (small - 0.5)), smooth(-60, plan.SHORE, far))
+    damp = np.clip(low + 0.55 * smooth(0.40, 0.78, mid), 0, 1)
+    ridge = waves(x, y, mid, 30) * smooth(0.38, 0.62, small)
+    colour = mix(rgb(P.BEACH), rgb(P.BEACH_DAMP), damp) * (1 + 0.05 * (ridge - 0.5) + 0.05 * (small - 0.5))[..., None]
+    up = 7 * (mid - 0.5) + 1.2 * ridge
+    # A pool's rim: a low swell, then a dark wet lip, then the water below it.
+    up = up + 4 * smooth(1.40, 1.16, out) * smooth(1.02, 1.12, out)
+    colour = mix(colour, rgb(P.POOL_RIM), 0.70 * smooth(1.20, 1.04, out))
+    colour = mix(colour, water(x, y, out), smooth(1.02, 0.985, out))
+    up = up + (-4 - up) * smooth(1.22, 1.0, out)
+    sea = mix(rgb(P.SEA), rgb(P.SEA_FAR), smooth(plan.SHORE - 12, plan.HORIZON, y)) * (1 + 0.10 * (noise(x * 0.25, y, 14, 59) - 0.5))[..., None]
+    colour = mix(colour, sea, smooth(plan.SHORE + 2, plan.SHORE - 4, far))
+    lace = smooth(0.50, 0.60, noise(x, y * 2, 30, 60))
+    foam = np.maximum(smooth(6, 2.5, np.abs(far - plan.SHORE)), 0.75 * lace * smooth(9, 5, np.abs(far - plan.SHORE - 9)))
     return mix(colour, rgb(P.FOAM), foam), up * smooth(plan.SHORE - 10, plan.SHORE + 30, far)
 
 
 def lie(x, y, layout, dressed):
     colour, up = floor(x, y)
-    out = np.maximum.reduce([-x, x - 1600, -y, y - EDGE])
     wild, rough = beach(x, y)
-    far = smooth(0, 10, out)
-    colour, up = mix(colour, wild, far), up + (rough - up) * far
-    return (up + DOWN * smooth(EDGE, EDGE + 5, y)).astype(F), colour.astype(F)
+    far = smooth(0, 10, np.maximum.reduce([-x, x - 1600, -y, y - EDGE]))
+    return (up + (rough - up) * far).astype(F), mix(colour, wild, far).astype(F)
