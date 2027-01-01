@@ -370,6 +370,8 @@ const lines: Lines<typeof server> = {
   "server.db.petSkin": "No tienes esa skin para esta mascota",
   "server.founder.deleteWarn":
     "Esta cuenta tiene el Pack Fundador. Si la borras, pierdes el pack y todo lo que trae para siempre, y la tienda no puede restaurarlo en otra cuenta.",
+  "server.coins.deleteWarn":
+    "Esta cuenta compró monedas. Se borran con ella y no se pueden restaurar ni pasar a otra cuenta.",
   "server.founder.notPack": "Eso no es el Pack Fundador.",
   "server.founder.refunded": "Esta compra fue reembolsada.",
   "server.founder.notLinked": "Esta compra no está vinculada a ninguna cuenta.",

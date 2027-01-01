@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { isOperatorText, serverText } from "../i18n/server-text";
+import { purchasesOfCode } from "../../../../packages/shared/src/account-purchases";
 import { SUSPENDED_CODE } from "../../../../packages/shared/src/accounts";
 
 /*
@@ -34,6 +35,10 @@ export class ApiProblem extends Error {
 /** The server refused because the account is suspended. */
 export const isSuspended = (error: unknown) =>
   error instanceof ApiProblem && error.code === SUSPENDED_CODE;
+/** What the account bought, when the server refused to delete it before the
+ * player was told that it goes too; null for any other failure. */
+export const untoldPurchases = (error: unknown) =>
+  purchasesOfCode((error as { code?: unknown } | null)?.code);
 
 const ID = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
 const EMAIL = /[^\s"'<>(),;:]+@[^\s"'<>(),;:]+/g;

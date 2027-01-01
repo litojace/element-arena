@@ -3,6 +3,7 @@ import type {
   Comic,
   ComicActor,
 } from "../../apps/client/src/story/comic/comic-types";
+import { comicById } from "../../apps/client/src/story/comic/comics";
 import { CHAPTER_5_NIGHT } from "../../apps/client/src/story/comic/chapters/chapter-5-night";
 import { CHAPTER_7_ROOF } from "../../apps/client/src/story/comic/chapters/chapter-7-roof";
 import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
@@ -467,3 +468,40 @@ test("Inkpurr is as big in any light, its shadow dark on the ground", async ({
     ).toBeGreaterThan(10);
   }
 });
+
+// Its shape on the ground (cast-shadow.ts) lay at the wrong door before
+// Shadopus came through it, and was gone in the yard before it leapt away.
+for (const { comic, page: id, before, after, there } of [
+  {
+    comic: "ch3.row",
+    page: "wrong-door",
+    before: 3900,
+    after: 4100,
+    there: [false, true],
+  },
+  {
+    comic: "ch3.yard",
+    page: "boo",
+    before: 2500,
+    after: 3400,
+    there: [true, false],
+  },
+] as const)
+  test(`on Low graphics a thrown shadow comes and goes with its figure: ${comic} ${id}`, async ({
+    browser,
+  }) => {
+    const whole = comicById(comic)!;
+    const pages = whole.pages.filter((p) => p.id === id);
+    const { context, holdAt, seen } = await openStills(browser, {
+      ...whole,
+      pages,
+    });
+    for (const [i, ms] of [before, after].entries()) {
+      await holdAt(ms);
+      const [shape, ...others] = await seen(".sc-cast");
+      expect(others).toEqual([]);
+      if (there[i]) expect(shape).toBeGreaterThan(0.5);
+      else expect(shape).toBe(0);
+    }
+    await context.close();
+  });
