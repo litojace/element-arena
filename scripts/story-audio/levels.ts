@@ -44,7 +44,7 @@ for (const comic of COMICS)
       }
 if (process.argv.includes("trims")) {
   for (const cue of [...rows.keys()].sort())
-    if (rungOf(cue) === "note" || !COMIC_CUES[cue].clear)
+    if (rungOf(cue) === "note" || (cue !== "pop" && !COMIC_CUES[cue].clear))
       console.log(
         `  ${cue}: ${(RUNG_DB[rungOf(cue)] - ownLevel(cue)).toFixed(1)},`,
       );

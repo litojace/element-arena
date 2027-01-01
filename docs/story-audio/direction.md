@@ -19,7 +19,7 @@ The owner, the same day: "hiện tại âm thanh tùm lum quá rối".
 - **Steps,** unless the step is what happens.
 - **Effects the lettering already says,** unless it is a blow (KRUMP, BONK).
 
-What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down. Chapters 5 and 7 are still to be cut this way.
+What is left, besides the pops, is at most one sound a panel, about four a comic, up to eight in an action comic. A blow and the note it rings count as one. Two sounds want the same second: one is deleted, not turned down.
 
 ## The mix
 

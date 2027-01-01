@@ -23,11 +23,7 @@ const dontLook: ComicPanel = {
   backdrop: "sun-atrium-quiet",
   width: 1,
   ms: 8400,
-  cues: [
-    { at: 0, cue: "shimmer", cutAfter: 900 },
-    { at: 700, cue: "breathOut" },
-    { at: 3400, cue: "glassChime", volume: 0.5 },
-  ],
+  cues: [{ at: 700, cue: "breathOut" }],
   // Prismell on the left, and first to speak: the eye starts there.
   camera: {
     from: { x: 23, y: -10, zoom: 1.6 },
@@ -299,7 +295,7 @@ const noRefunds: ComicPanel = {
   backdrop: "sun-atrium-bloom",
   width: 1,
   ms: 7600,
-  cues: [{ at: 2600, cue: "glassChime", volume: 0.7 }],
+  cues: [{ at: 2600, cue: "glassChime" }],
   camera: {
     from: { x: 0, y: -1, zoom: 1.03 },
     to: { x: 0, y: 0, zoom: 1.02 },
