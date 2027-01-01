@@ -1,9 +1,9 @@
 /**
  * The story's pictures outside the story: a chapter's two leads on its
- * ground (PLAY's card), and the premiere's night (the Lobby's card). Both
- * are cut from the comics' own scenery by scripts/story-windows/; the leads
- * are the game's drawings, so a new chapter needs only its one file. One
- * without it stands on its element's color.
+ * ground (PLAY's card), and its place seen from its trail (the Lobby's
+ * card). Both are cut from the story's own scenery by scripts/story-windows/;
+ * the leads are the game's drawings, so a new chapter needs only its two
+ * files. One without them stands on its element's color.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { fighterArt, svgPicture } from "../../fighter-art";
@@ -40,16 +40,20 @@ export function readyChapterScene(chapter: Chapter) {
 const field = (chapter: Chapter) =>
   `var(--el-${CHARACTERS[chapter.leads[0]].element.toLowerCase()})`;
 /** The whole fighter as one picture, in the game's own look. */
-const lead = (id: CharacterId) =>
+const leadPicture = (id: CharacterId) =>
   svgPicture(`story-window ${id}`, () => fighterArt(id), id);
 
-/** The sky the premiere plays under. */
-export const nightPicture = () => scenery("night");
+export const leadFigure = (id: CharacterId) =>
+  `<span class="sw-lead">${leadPicture(id)}</span>`;
+
+/** The chapter's place; the whole island once all of it is done. */
+export const placePicture = ({ moment, chapter }: StoryNow) =>
+  scenery(`${moment === "done" ? "world" : chapter.id}-place`);
 
 /** Both leads on the chapter's ground, the second in front on the left. */
 export const chapterScene = (chapter: Chapter) =>
   `<span class="sw-scene" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(sceneOf(chapter))}${chapter.leads
     .slice(0, 2)
     .reverse()
-    .map((id) => `<span class="sw-lead">${lead(id)}</span>`)
+    .map(leadFigure)
     .join("")}</span>`;

@@ -1,10 +1,7 @@
-"""The pictures the Lobby's story card and PLAY's story card show
+"""The pictures PLAY's story card shows
 (apps/client/src/story/intro/chapter-window.ts), cut from the comics' own
-painted scenery:
-
-- night.webp: the premiere's sky, behind the lamps on the Lobby's card.
-- <chapter>-scene.webp: far and near together, behind the chapter's two leads
-  on PLAY's mode screen.
+painted scenery: <chapter>-scene.webp, far and near together, behind the
+chapter's two leads. The Lobby's card has its own (places.py).
 
 A new chapter: its line below, then `python3 scripts/story-windows/paint.py`.
 A chapter whose scenery isn't in this checkout yet is passed over.
@@ -30,10 +27,6 @@ LAYERS = {
     "c7": ["coilworks-sky", "coilworks-street"],
     "finale": ["roots-hall", "roots-seven-lights"],
 }
-# The piece of hum-sky.webp with stars and no thread of light, and its size
-# on the card (86 by 50 units, up to 4 pixels each).
-NIGHT_CUT = (700, 60, 1732, 660)
-NIGHT = (344, 200)
 SCENE = (960, 480)
 
 
@@ -65,12 +58,11 @@ def paint(chapter: str, layers: list[str]) -> None:
     save(f"{chapter}-scene", middle(scene, SCENE))
 
 
-def paint_night() -> None:
-    sky = Image.open(SCENERY / "hum-sky.webp").crop(NIGHT_CUT)
-    save("night", sky.resize(NIGHT, Image.Resampling.LANCZOS))
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    for chapter, layers in LAYERS.items():
+        paint(chapter, layers)
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-paint_night()
-for chapter, layers in LAYERS.items():
-    paint(chapter, layers)
+if __name__ == "__main__":
+    main()

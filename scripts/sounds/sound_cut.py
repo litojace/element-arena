@@ -166,3 +166,10 @@ def lowpass(y, hz):
     spectrum = np.fft.rfft(y)
     f = np.fft.rfftfreq(len(y), 1 / SR)
     return np.fft.irfft(spectrum * np.clip((hz * 1.5 - f) / (hz / 2), 0, 1), len(y))
+
+
+def far_off(y, hz):
+    """A gentle roll-off above `hz`, as distance and walls take the top off."""
+    spectrum = np.fft.rfft(y)
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return np.fft.irfft(spectrum / np.sqrt(1 + (f / hz) ** 4), len(y))

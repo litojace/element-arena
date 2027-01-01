@@ -99,6 +99,18 @@ export interface ActorLeg {
   leap?: number;
 }
 
+/** Terradon asleep, curled up in stone (cast/stone-coat): a boulder, to who
+ *  doesn't know it. */
+export interface WornStone {
+  /** You poke it at this ms of the panel, and it crumbles off. Unset: it
+   *  stays. */
+  wakes?: number;
+  /** It is off already: what is left lies round its feet. */
+  off?: true;
+  /** On a floor where none grows: without the grass at its foot. */
+  noGrass?: true;
+}
+
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
 export interface ThingInHand {
   picture: string;
@@ -175,6 +187,8 @@ export interface ComicActor {
   turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
+  /** Terradon in the stone it sleeps in: sitting, looking left. */
+  stone?: WornStone;
   /**
    * Without the piece it holds or the light round it: Duskveil while its
    * lantern hangs on a post. A champion in its own look, never "you" (whose
@@ -559,11 +573,6 @@ export type PanelCueData = {
   carried?: boolean;
 } & CueTuning;
 
-/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-export interface RockProp extends PropPlace {
-  rock: number;
-}
-
 /** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
 export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
@@ -638,7 +647,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
   };
 }
 
-export type ComicProp = RockProp | PictureProp;
+export type ComicProp = PictureProp;
 
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
@@ -732,6 +741,13 @@ export interface ComicPanel {
     on: ComicCast;
     deep: number;
     reach: readonly [number, number];
+    /**
+     * `on` strikes it in this pose, `at` seconds into it: measured so, with
+     * what it holds, down to a spear's tip. It steps in `steps` percent of
+     * the panel from its spot to do so (its `legs`), and back again. Unset:
+     * they touch as they stand, body to body.
+     */
+    strikes?: { pose: AnimationState; at: number; steps: number };
   };
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
