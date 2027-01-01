@@ -40,7 +40,7 @@ const LOUD = {
   steps: 1.4,
   cloth: 0.8,
   bird: 2.2,
-  leaves: 0.5,
+  leaves: 0.8,
 } as const;
 
 /** The song everything hums, as far as anybody gets: its notes' semitones. */
