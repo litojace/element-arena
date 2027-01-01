@@ -7,7 +7,6 @@
 import type { PictureProp } from "../comic-types";
 import { FRAME } from "../scenery/vale-frame";
 import type { Backdrop, Floor, FloorThing } from "./backdrop";
-import { LOW_LEFT } from "./ground-lights";
 
 /** The square (scenery/paint/plaza-view.ts): the houses stand at its end. */
 const square = (...things: FloorThing[]): Floor => ({
@@ -41,7 +40,6 @@ export const PLAZA_BACKDROPS = {
     ground: "painted",
     floor: square(),
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   /** Where the newcomer comes in; and the same, fading to a cream page. */
   "plaza-gate": {
@@ -49,7 +47,6 @@ export const PLAZA_BACKDROPS = {
     ground: "painted",
     floor: GATE_FLOOR,
     light: "dusk",
-    shadows: LOW_LEFT,
   },
   "plaza-gate-to-cream": {
     layers: {
@@ -58,7 +55,6 @@ export const PLAZA_BACKDROPS = {
     },
     ground: "painted",
     floor: GATE_FLOOR,
-    shadows: LOW_LEFT,
   },
   /** The evening after the finale: a pond by the houses, and a slide of ice
    *  from the roofs into it. */
@@ -82,7 +78,6 @@ export const PLAZA_BACKDROPS = {
       { what: "the pond's end", from: 3040, to: 3140, foot: 15, top: 25.5 },
     ),
     light: "dusk",
-    shadows: LOW_LEFT,
   },
 } satisfies Record<string, Backdrop>;
 
