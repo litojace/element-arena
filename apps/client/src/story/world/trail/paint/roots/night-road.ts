@@ -28,7 +28,7 @@ import { mound } from "./mound";
 import { CUT } from "./rim";
 
 /** How much of the day the moon leaves: as on the comic's night road
- *  (vale-night.ts), dark, with everything still to be seen. */
+ *  (scripts/comic-blender/vale_night), dark, with everything still to be seen. */
 const MOON = 0.78;
 
 /** A cottage's two windows, alight: where vale-props.ts draws them. */
