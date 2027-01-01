@@ -1,6 +1,12 @@
 // What a block hides and what passes over it, by where it is over the ground
 // and how high (cover-order.ts, Fx.from/at/stand).
-import { ARENAS, OBSTACLES, type Rect, type Vec } from "@arena/shared";
+import {
+  ARENAS,
+  OBSTACLES,
+  type Rect,
+  type Vec,
+  type Zone,
+} from "@arena/shared";
 import { describe, expect, it } from "vitest";
 import { coverOf } from "../../apps/client/src/battle/block-covers";
 import measured from "../../apps/client/src/battle/block-heights.json";
@@ -13,6 +19,10 @@ import {
   type Cover,
 } from "../../apps/client/src/battle/cover-order";
 import { Fx, fxFor } from "../../apps/client/src/fx-engine";
+import {
+  laidOut,
+  rakedOut,
+} from "../../apps/client/src/skill-fx/pyranda/hot-coals";
 import { drawEachFrame } from "../../apps/client/src/fx-kits";
 
 const fighterDepth = (y: number) => 2 + y / 10000;
@@ -390,6 +400,23 @@ describe("what comes to rest", () => {
           ).toBeGreaterThan(fighterDepth(FRONT));
       },
     );
+  });
+
+  it("is no more crowded on a block than on the floor round it", () => {
+    const { fx } = stage(),
+      r = 110,
+      raked = rakedOut({ id: 3, ...MIDDLE, radius: r } as Zone),
+      laid = laidOut(fx, raked, r),
+      top = laid.filter((c) => c.lies.up);
+    // Every one beside the bowl is left, and in it some, well apart.
+    expect(laid.length - top.length).toBe(
+      raked.filter((c) => !coverAt([BOWL], c)).length,
+    );
+    expect(top.length).toBeGreaterThan(2);
+    for (const a of top)
+      for (const b of top)
+        if (a !== b)
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(0.25 * r);
   });
 });
 
