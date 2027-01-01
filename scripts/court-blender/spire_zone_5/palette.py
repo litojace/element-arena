@@ -24,4 +24,4 @@ P = Palette(
 )
 GOLD, GOLD_LIT = "#e8b443", "#ffeaa4"
 CEDAR, CEDAR_DARK = "#9a6a42", "#70482e"     # the temple's doors
-WATER, WATER_LIT = "#4f9fb4", "#a9dfe2"
+WATER, WATER_LIT = "#4b94ac", "#78bccb"

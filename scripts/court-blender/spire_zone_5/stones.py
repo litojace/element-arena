@@ -7,7 +7,7 @@ from built import Built
 
 from spire import stones
 from spire.flat import standing, standing_round, sun_line
-from spire.stones import cap, column, courses, lit_wall, wall
+from spire.stones import cap, column, courses, lit_wall, open_wall, wall
 
 from .looks import cedar, gold, water
 
@@ -46,15 +46,8 @@ def gate(p, name, x, y, w, h, seed):
 def pool_wall(p, name, x, y, w, h, seed):
     """A low wall that runs away from us under one coping; still water lies along
     its top in a gold rim, a gold band runs round it."""
-    s, front, high = Built(name), y + h - 1, 40
-    back = y + high + 1
-    courses(s, p, x + 2, x + w - 2, back, front - 2, 0, high - 9, 2, 34, seed)
-    s.use(gold()).block(x + 1.4, x + w - 1.4, back + 4, front - 1.2, high - 16.5, high - 12.5, 0.004)
-    a, b, c, d = x + 13, x + w - 13, back + 10, front - 11
-    for left, right, top, low in ((x + 0.5, a, back, front), (b, x + w - 0.5, back, front), (a - 1, b + 1, back, c), (a - 1, b + 1, d, front)):
-        s.use(cap(p)).block(left, right, top, low, high - 9, high, 0.02)
-    for left, right, top, low in ((a - 1.8, a + 0.6, c - 1.6, d + 1.6), (b - 0.6, b + 1.8, c - 1.6, d + 1.6), (a - 1.8, b + 1.8, c - 1.6, c + 0.4), (a - 1.8, b + 1.8, d - 0.4, d + 1.6)):
-        s.use(gold()).block(left, right, top, low, high - 4, high + 0.6, 0.003)
+    s = Built(name)
+    a, b, c, d, high = open_wall(s, p, x, y, w, h, seed, gold())
     s.use(water()).block(a, b, c, d, high - 8, high - 3, 0)
     return s.done()
 

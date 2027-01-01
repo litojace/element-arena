@@ -154,6 +154,22 @@ def column(s, p, x, axis, low, high, r, band):
     s.use(cap(p)).round(x, axis, [(r * 0.9, high - 5), (r + 2.6, high - 2), (r + 2.6, high), (0, high)], n=20, close=False)
 
 
+def open_wall(s, p, x, y, w, h, seed, band, sides=14, ends=12):
+    """A low wall that runs away from us, its top open in a rim of `band`, which
+    also runs round it; `sides` and `ends`: how wide the coping is left. Gives the
+    opening (left, right, back, front) and how high the coping stands."""
+    front, high = y + h - 1, 40
+    back = y + high + 1
+    courses(s, p, x + 2, x + w - 2, back, front - 2, 0, high - 9, 2, 34, seed)
+    s.use(band).block(x + 1.4, x + w - 1.4, back + 4, front - 1.2, high - 16.5, high - 12.5, 0.004)
+    a, b, c, d = x + sides, x + w - sides, back + ends, front - ends
+    for left, right, top, low in ((x + 0.5, a, back, front), (b, x + w - 0.5, back, front), (a - 1, b + 1, back, c), (a - 1, b + 1, d, front)):
+        s.use(cap(p)).block(left, right, top, low, high - 9, high, 0.02)
+    for left, right, top, low in ((a - 2.8, a + 0.8, c - 2.8, d + 2.8), (b - 0.8, b + 2.8, c - 2.8, d + 2.8), (a + 0.8, b - 0.8, c - 2.8, c + 0.8), (a + 0.8, b - 0.8, d - 0.8, d + 2.8)):
+        s.use(band).block(left, right, top, low, high - 5, high + 0.6, 0.002)
+    return a, b, c, d, high
+
+
 def joined(parts):
     """One piece of cover is one thing to hide, show and draw round."""
     bpy.ops.object.select_all(action="DESELECT")

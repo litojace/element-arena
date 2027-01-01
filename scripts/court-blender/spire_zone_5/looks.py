@@ -14,4 +14,4 @@ def cedar(n=0):
 
 
 def water():
-    return kit.hue(WATER, second=WATER_LIT, rough=0.15, grain=5, mottle=0.30, bump=0.04, worn=0, vary=0)
+    return kit.hue(WATER, second=WATER_LIT, rough=0.15, grain=3, mottle=0.10, bump=0.03, worn=0, vary=0)

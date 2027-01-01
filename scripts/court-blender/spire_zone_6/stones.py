@@ -11,7 +11,7 @@ from built import Built, at
 from spire import stones
 from spire.crystal import cluster, crystal
 from spire.flat import standing
-from spire.stones import cap, courses, lit_wall, wall
+from spire.stones import cap, courses, lit_wall, open_wall, wall
 
 from .looks import bronze, iron, paper
 
@@ -51,17 +51,10 @@ def gate(p, name, x, y, w, h, seed):
 def grille_wall(p, name, x, y, w, h, seed):
     """A low wall that runs away from us; a bronze grille lies along its top over
     a dark channel, a bronze band runs round it."""
-    s, front, high = Built(name), y + h - 1, 40
-    back = y + high + 1
-    courses(s, p, x + 2, x + w - 2, back, front - 2, 0, high - 9, 2, 34, seed)
-    s.use(bronze()).block(x + 1.4, x + w - 1.4, back + 4, front - 1.2, high - 16.5, high - 12.5, 0.004)
-    a, b, c, d = x + 15, x + w - 15, back + 12, front - 12
-    for left, right, top, low in ((x + 0.5, a, back, front), (b, x + w - 0.5, back, front), (a - 1, b + 1, back, c), (a - 1, b + 1, d, front)):
-        s.use(cap(p)).block(left, right, top, low, high - 9, high, 0.02)
+    s = Built(name)
+    a, b, c, d, high = open_wall(s, p, x, y, w, h, seed, bronze())
     s.use(iron()).block(a, b, c, d, high - 10, high - 7, 0)
     s.use(bronze())
-    for left, right, top, low in ((a - 2, a + 1, c - 1.6, d + 1.6), (b - 1, b + 2, c - 1.6, d + 1.6), (a - 2, b + 2, c - 1.6, c + 1), (a - 2, b + 2, d - 1, d + 1.6)):
-        s.block(left, right, top, low, high - 4, high + 0.6, 0.003)
     bars = round((d - c) / 11)
     for k in range(1, bars):
         s.block(a, b, c + (d - c) * k / bars - 1.2, c + (d - c) * k / bars + 1.2, high - 4, high - 0.5, 0.003)
@@ -76,7 +69,7 @@ def columns(p, name, x, y, w, h, seed):
     r = np.random.default_rng(seed)
     rows, many, wide = 3, 4, (w - 1.6) / 4
     top = h - 36 - 24                       # how high the tallest may stand
-    axis = lambda row: front - 1 - wide * 0.60 - row * 12.2
+    axis = lambda row: front - 0.8 - wide * 0.35 - row * 12.2
     heart = 1 if turned else 2
     for row in range(rows - 1, -1, -1):
         for k in range(many):

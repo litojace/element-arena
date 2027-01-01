@@ -15,8 +15,8 @@ P = Palette(
     vein="#8a6c42",  # ember gold, dull, in thin lines
     stud="#8f6b43",
     # What is built on it.
-    wall="#8c7266", wall_lit="#ab9081", wall_dark="#5f4c45",
-    cap="#b59c8b",
+    wall="#857368", wall_lit="#a59284", wall_dark="#5a4c46",
+    cap="#b09d8f",
     rock=("#5f5452", "#7a6c68", "#4a4140"), crack="#241a18",
     crystal="#ff9a42", crystal_lit="#ffe6ac", crystal_deep="#b9431f",
     hollow="#1d1012",
