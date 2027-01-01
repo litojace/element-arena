@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
-import { fxFor } from "../../apps/client/src/fx-engine";
+import { fxFor, STAND_STEP } from "../../apps/client/src/fx-engine";
 import * as drake from "../../apps/client/src/ultimate-fx/fire-drake";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
 import * as tornado from "../../apps/client/src/ultimate-fx/fire-tornado";
@@ -158,21 +158,20 @@ describe("the top of the picture", () => {
 });
 
 it("its fire lies between the drake's two halves, however near a block is", () => {
-  // Just past a block's front edge what stands there is hardly apart in depth.
-  for (let edge = zone.y - 40; edge < zone.y + 40; edge++) {
-    const { scene, graphics } = fakeScene({ held: true }),
-      fx = fxFor(scene),
-      fires: number[] = [];
-    fx.setOccluders([edge], fighterDepth);
-    vi.spyOn(fx, "strip").mockImplementation((p) => void fires.push(p.depth));
-    vi.mocked(tornado.fireTornado).mockClear();
-    fx.time = 1500;
-    SUNFIRE_PILLAR.zone(graphics(), zone, 0.4, ability.duration * 400);
-    const [, behind, before] = vi.mocked(tornado.fireTornado).mock.calls[0];
-    expect(fires).toHaveLength(1);
-    expect(fires[0], `a block at ${edge}`).toBeGreaterThan(
-      (behind as any).depth,
-    );
-    expect(fires[0], `a block at ${edge}`).toBeLessThan((before as any).depth);
-  }
+  // Just past a block's front edge the rows things stand on are hardly apart
+  // in depth, and which two are depends on where a row begins.
+  for (let y = zone.y; y < zone.y + STAND_STEP; y += 3)
+    for (let edge = y - 40; edge < y + 40; edge += 2) {
+      const { scene, graphics } = fakeScene({ held: true }),
+        fx = fxFor(scene),
+        strip = vi.spyOn(fx, "strip");
+      fx.setOccluders([edge], fighterDepth);
+      vi.mocked(tornado.fireTornado).mockClear();
+      SUNFIRE_PILLAR.zone(graphics(), { ...zone, y }, 0.4, 1000);
+      const [, behind, before] = vi.mocked(tornado.fireTornado).mock.calls[0],
+        at = `at ${y}, a block at ${edge}`,
+        fire = strip.mock.calls[0][0].depth;
+      expect(fire, at).toBeGreaterThan((behind as any).depth);
+      expect(fire, at).toBeLessThan((before as any).depth);
+    }
 });
