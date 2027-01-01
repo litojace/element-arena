@@ -61,6 +61,7 @@ The owner, about 10:28 PM PT, of a clip of three levels: "tiếng khung cảnh t
 - **With its air, without its roar:** cut below 450 to 600 Hz, not muffled from above.
 - **The page's own sounds lead.** At its loudest a place is 15 dB under a bubble's pop, from 200 Hz to 2 kHz too, and goes down 8 dB more under every pop, step and event (80 ms down, 600 ms back).
 - **No animal goes on and on:** crickets late at night among trees, a few chirps and a rest, 23 dB under a clear sound, with nothing under them; a bird or a crow two or three times on an eerie page.
+- **Nobody laughs, and no voice is made higher than it was:** it sounds eerie (the owner, 31 Dec: "cười ghê quá").
 - `tests/unit/story-soundscapes.test.ts` holds all of it.
 
 ## The bubbles' pop

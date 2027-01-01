@@ -84,10 +84,7 @@ export const CHAPTER_6_TERRACE: Comic = {
               until: 1600,
             },
           ],
-          cues: [
-            { at: 300, cue: "whoosh" },
-            { at: 1500, cue: "cackle" },
-          ],
+          cues: [{ at: 300, cue: "whoosh" }],
           bubbles: [
             {
               who: "lumiwick",
@@ -262,7 +259,6 @@ export const CHAPTER_6_TERRACE: Comic = {
               spot: { x: 38, bottom: 13, height: 42 },
             },
           ],
-          cues: [{ at: 3300, cue: "cackle", volume: 0.5 }],
           bubbles: [
             {
               who: "pyranda",

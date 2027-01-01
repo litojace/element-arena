@@ -92,11 +92,7 @@ export const CHAPTER_6_SQUARE: Comic = {
               until: 1700,
             },
           ],
-          // The hearth catches, and then the square sees it.
-          cues: [
-            { at: 300, cue: "fireCatch", cutAfter: 2200 },
-            { at: 2600, cue: "cheer" },
-          ],
+          cues: [{ at: 300, cue: "fireCatch", cutAfter: 2200 }],
           bubbles: [
             {
               who: "cindrake",

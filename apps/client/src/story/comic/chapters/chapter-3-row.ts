@@ -105,7 +105,6 @@ export const CHAPTER_3_ROW: Comic = {
               spot: { x: 13, bottom: 14, height: 36 },
             },
           ],
-          cues: [{ at: 700, cue: "copyGiggle" }],
           bubbles: [
             {
               who: "duskveil",

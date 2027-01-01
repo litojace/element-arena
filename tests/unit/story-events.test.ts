@@ -204,11 +204,6 @@ const EVENTS: {
     },
   },
   {
-    page: ["ch6.opening", "road-in"],
-    cue: "cackleFar",
-    motion: beat("lumiwick"),
-  },
-  {
     page: ["ch6.square", "first-hearth"],
     cue: "fireCatch",
     motion: lettering(0),
@@ -342,5 +337,18 @@ describe("what a picture shows happening", () => {
               new Set(cues.map(({ cue }) => cue)).size,
               `${id} ${page.id}`,
             ).toBeLessThanOrEqual(2);
+  });
+
+  it("nobody's laugh, nor a voice made higher than it was", () => {
+    // Owner, 31 Dec, of the kids' giggle on the beach: "cười ghê quá".
+    const voices = [
+      ...(["cheer", "copyGiggle", "giggle", "cackle", "cackleFar"] as const),
+      ...(["boo", "aww", "softCheer"] as const),
+    ] satisfies ComicCue[];
+    for (const { id, pages } of COMICS)
+      for (const page of pages)
+        for (const panel of page.panels)
+          for (const [, cue] of panelCues(panel))
+            expect(voices, `${id} ${page.id}`).not.toContain(cue);
   });
 });

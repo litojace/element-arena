@@ -278,7 +278,6 @@ export const CHAPTER_6_GROVE: Comic = {
               spot: { x: 15, bottom: 13, height: 24 },
             },
           ],
-          cues: [{ at: 400, cue: "copyGiggle" }],
           bubbles: [
             {
               who: "puff",
