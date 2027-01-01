@@ -22,6 +22,7 @@ import { story } from "./story-scene";
 import { party } from "./party-scene";
 import { parkPointer } from "./pointer";
 import { RAID } from "./raid-choice";
+import { myPets, outfit } from "./wardrobe-scene";
 import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import {
   DEVICES,
@@ -29,10 +30,8 @@ import {
   IPAD_AGENT,
   SCENES,
   middayZone,
-  pets,
   play,
   player,
-  shop,
   spire,
   type Device,
   type Scene,
@@ -43,7 +42,8 @@ import {
  * match, not a quiet one"): the ultimates that go off in the last ticks
  * before the capture ([player, tick]), the cast swapped so the set shows
  * more champions (scene's fighter -> this one), and the raid squad on spots
- * clear of the boss so no name sits on it. Read by scenes.ts in the page.
+ * clear of the boss so no name sits on it. `__looks` dresses a champion in one
+ * of its skins. Read by scenes.ts in the page.
  */
 const MOMENTS: Record<string, Record<string, unknown>> = {
   raid: {
@@ -72,25 +72,54 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [0, 5],
     ],
     __cast: { pyranda: "cindrake" },
+    __court: "neon-rooftop",
+    // Under the rooftop's water tank, in the open.
+    __hold: true,
+    __places: [
+      [660, 600],
+      [900, 560],
+    ],
+    __looks: {
+      cindrake: "cindrake-sunforged",
+      glacelle: "glacelle-goldmend",
+    },
   },
   teams: {
+    // Blaze (Mystowl) lays the Mind Maze round Moss at the first tick
+    // (scenes.ts), under Moss's own leaves.
     __ults: [
-      [2, 2],
-      [1, 4],
-      [3, 6],
-      [0, 8],
+      [1, 5],
+      [3, 9],
     ],
-    __cast: { pyranda: "voltkit", glacelle: "halcyra" },
+    __cast: { pyranda: "mystowl", glacelle: "halcyra", mystowl: "voltkit" },
     // The Bamboo Dojo, modeled for 2.0; TEAMS_COURT tries another (an id of
     // ARENAS).
+    __looks: { voltkit: "voltkit-goldmend" },
+    // Clear of the lanterns, screens and planters (DOJO).
+    __hold: true,
+    __places: [
+      [900, 530],
+      [650, 520],
+      [1010, 440],
+      [580, 400],
+    ],
     __court: process.env.TEAMS_COURT ?? "classic",
   },
   ffa: {
+    // Not Ink's (Shadopus's Kraken Grasp): it drags Blaze onto Ink.
+    __looks: { pyranda: "pyranda-goldmend" },
+    // Round the mixing bowl, clear of the cakes (KITCHEN).
+    __hold: true,
+    __places: [
+      [950, 560],
+      [680, 620],
+      [680, 420],
+      [880, 700],
+    ],
     __ults: [
       [1, 2],
-      [2, 4],
-      [3, 6],
-      [0, 8],
+      [3, 4],
+      [0, 6],
     ],
   },
   spire: { __spireUlts: true },
@@ -136,12 +165,10 @@ const PICK: Record<string, number> = {
   // Picked by eye from the bursts. The Spire's sunset backdrop outscores
   // its first ultimate: keep the frame with the Sunfire Pillar's name.
   spire: 1,
-  // The brightest 2v2 frame is a white flash; keep Skyline Lance's, with
-  // its bolts in colour. FFA: the frame after Chestnut Storm's name, its
-  // burst mid-screen (frame 4 shows the name, but a rival's health bar,
-  // drawn over the battle, crosses it).
-  teams: 5,
-  ffa: 5,
+  // The 2v2: the Mind Maze, Moss's leaves and the storm over Blaze all at
+  // once; a frame later the maze is gone. FFA: a chestnut lands mid-screen.
+  teams: 3,
+  ffa: 7,
   // The raid's goes with its boss (raid-choice.ts).
   ...(RAID.frame === undefined ? {} : { raid: RAID.frame }),
   ...Object.fromEntries(
@@ -173,7 +200,7 @@ function fxScore(png: Buffer) {
 
 /** Every scene the set uses, by name. */
 const BY_NAME: Record<string, Scene> = Object.fromEntries(
-  [...SCENES, spire, shop, pets, party, story].map((s) => [s.name, s]),
+  [...SCENES, spire, outfit, myPets, party, story].map((s) => [s.name, s]),
 );
 
 async function captureScene(browser: any, device: Device, scene: Scene) {
@@ -189,6 +216,8 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
   });
   try {
     const page = await context.newPage();
+    // A control that is not there says so soon, by name.
+    page.setDefaultTimeout(30_000);
     if (device.ipad)
       await page.addInitScript(() =>
         Object.defineProperty(Navigator.prototype, "maxTouchPoints", {
@@ -237,9 +266,11 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
           Shifted as unknown as DateConstructor;
       }, MOMENTS[scene.name].__showerIn as number);
     await scene.capture(page);
-    // The store build has no beta mark: neither may its screenshots.
+    // The store build has no beta mark: neither may its screenshots. Nor
+    // does a store picture name an amount of coins.
     await page.addStyleTag({
-      content: ".beta-tag { display: none !important; }",
+      content:
+        ".beta-tag { display: none !important; } .coin-chip { visibility: hidden !important; }",
     });
     // Only the fights run on in a burst for their peak; a still scene
     // (the Plaza's moved townsfolk too) is one capture, taken at once: the
@@ -293,6 +324,8 @@ for (const device of DEVICES.filter(
         capture = await captureScene(browser, device, BY_NAME[shot.scene]);
         writeFileSync(raw, capture);
       }
+      // The stage (stage/make.sh) lays the capture out itself.
+      if (process.env.CAPTURE_ONLY) return;
       const [width, height] = [
         device.viewport.width * device.scale,
         device.viewport.height * device.scale,

@@ -1,0 +1,118 @@
+"""Lays an App Store picture together: its painted place, the headline, the game, what
+stands in front (foreground.py) and what drifts in the air.
+
+  python picture.py <shot> <device> <foreground.png> <out folder>
+                     --captures <folder> --places <folder> --cuts <folder>
+"""
+import argparse
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import air  # noqa: E402
+import ground  # noqa: E402
+import numpy as np  # noqa: E402
+import screen  # noqa: E402
+import shots  # noqa: E402
+import words  # noqa: E402
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter  # noqa: E402
+from view import view  # noqa: E402
+
+FAR = .0009      # how soft the place is, of the picture's height: the eye stays on the champions
+DIM = .18        # how much darker the sky is right behind the headline
+
+
+def scenery(place, v, folder):
+    """The part of the painted place this picture shows."""
+    im = Image.open(os.path.join(folder, place["picture"])).convert("RGB")
+    x0, x1, r0, r1 = place["window"]
+    sharp = im.width / (x1 - x0)
+    if abs(im.height / (r1 - r0) / sharp - 1) > .01:
+        raise SystemExit(f"{place['picture']} is {im.size}, not the shape of its window {place['window']}")
+    l, t, r, b = v.box()
+    box = [(l - x0) * sharp, (t - r0) * sharp, (r - x0) * sharp, (b - r0) * sharp]
+    if sharp < .85 * v.unit:
+        print(f"NOTE {place['picture']} is enlarged {v.unit / sharp:.2f} times")
+    im = im.resize(v.size, Image.LANCZOS, box=box).filter(ImageFilter.GaussianBlur(FAR * v.size[1]))
+    return ImageEnhance.Color(im).enhance(place.get("vivid", 1))
+
+
+def dimmed(im, box, strength):
+    """Darker behind the headline, softly, so its cream stands out."""
+    w, h = im.size
+    x, y = np.arange(w)[None] / h, np.arange(h)[:, None] / h
+    l, t, r, b = (n / h for n in box)
+    off = np.hypot(np.maximum(np.maximum(l - x, x - r), 0), np.maximum(np.maximum(t - y, y - b), 0) * 1.2)
+    k = 1 - strength * np.exp(-(off / .16) ** 2)
+    return Image.fromarray((np.asarray(im) * k[..., None]).astype(np.uint8))
+
+
+def faces(v, figures):
+    """Where each figure's head is, more or less: nothing drifts over it."""
+    for f in figures:
+        if f.get("on"):
+            continue
+        away = v.away(f["foot"])
+        tall = f["tall"] * v.focal / away * v.unit
+        x, feet = f["x"] * v.size[0], f["foot"] * v.size[1] - f.get("air", 0) * v.focal / away * v.unit
+        yield x - tall * .34, feet - tall * .95, x + tall * .34, feet - tall * .3
+
+
+def played(picture, box, path, device):
+    """The game's own screen in the device, straight and in its own colors:
+    the foreground's opening rounds its corners."""
+    capture = Image.open(path).convert("RGBA")
+    screen.fits(device, capture)
+    l, t, r, b = box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1
+    size = round(r) - round(l), round(b) - round(t)
+    # Under the rim's middle, so no corner of it shows past the device.
+    shape = screen.SHAPES[device]
+    mask = Image.new("L", size)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), shape.corner * (r - l), 255)
+    picture.paste(capture.resize(size, Image.LANCZOS), (round(l), round(t)), mask)
+
+
+def signed(picture, logo, folder):
+    """The game's logo, where the first picture has it, `wide` of its width:
+    its left, top, right and bottom."""
+    im = Image.open(os.path.join(folder, "wordmark.png")).convert("RGBA")
+    im = im.crop(im.getbbox())
+    w, h = picture.size
+    wide = round(logo["wide"] * w)
+    im = im.resize((wide, round(im.height * wide / im.width)), Image.LANCZOS)
+    left, top = round(logo["x"] * w - wide / 2), round(logo["top"] * h)
+    picture.alpha_composite(im, (left, top))
+    return left, top, left + im.width, top + im.height
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("shot")
+    a.add_argument("device")
+    a.add_argument("front")
+    a.add_argument("out")
+    a.add_argument("--captures", required=True)
+    a.add_argument("--places", required=True)
+    a.add_argument("--cuts", required=True)
+    o = a.parse_args()
+    shot = shots.shot(o.shot, o.device)
+    place = shots.place(shot["place"])
+    v = view(place, o.device)
+    headline, box = words.laid(shot["headline"], v.size, **shot["words"])
+    picture = dimmed(scenery(place, v, o.places), box, shot.get("dim", DIM)).convert("RGBA")
+    picture = ground.touched(picture, v, shot)
+    picture.alpha_composite(headline)
+    front = Image.open(o.front).convert("RGBA")
+    played(picture, screen.box(v, o.device, shot["device"]), os.path.join(o.captures, o.device, shot["capture"]), o.device)
+    picture.alpha_composite(front if front.size == v.size else front.resize(v.size, Image.LANCZOS))
+    clear = [box, screen.box(v, o.device, shot["device"]), *faces(v, shot["figures"])]
+    if "logo" in shot:
+        clear.append(signed(picture, shot["logo"], o.cuts))
+    done = air.drift(picture.convert("RGB"), shot["air"], o.shot, clear)
+    out = os.path.join(o.out, os.path.splitext(shot["capture"])[0] + ".jpg")
+    done.save(out, quality=93, subsampling=0)
+    print("wrote", out, done.size)
+
+
+if __name__ == "__main__":
+    main()

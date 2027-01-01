@@ -1,0 +1,278 @@
+{
+  "lenses": {
+    "comic": {
+      "focal": 2900,
+      "axis": 1800,
+      "horizon": 504,
+      "eye": 0.65
+    },
+    "deck": {
+      "focal": 2900,
+      "axis": 1800,
+      "horizon": 504,
+      "eye": 0.95
+    },
+    "den": {
+      "focal": 1365,
+      "axis": 800,
+      "horizon": 369,
+      "eye": 0.65
+    },
+    "kitchen": {
+      "focal": 2100,
+      "axis": 1800,
+      "horizon": 504,
+      "eye": 0.65
+    },
+    "plaza": {
+      "focal": 2100,
+      "axis": 1800,
+      "horizon": 504,
+      "eye": 0.95
+    }
+  },
+  "places": {
+    "arena": {
+      "lens": "comic",
+      "picture": "arena.webp",
+      "window": [250, 2250, -260, 900],
+      "crop": {
+        "iphone-medium": {
+          "middle": 1250,
+          "top": -40,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 1180,
+          "top": -260,
+          "wide": 1546
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.8, 0.45, -0.5], 2.6, "#ffd2a0"],
+          [[-0.5, 0.8, -0.5], 0.9, "#c9b2ff"]
+        ],
+        "sky": ["#b79ad6", 0.55]
+      },
+      "vivid": 1.35
+    },
+    "vale": {
+      "lens": "comic",
+      "picture": "vale-day.webp",
+      "window": [800, 2900, 0, 900],
+      "crop": {
+        "iphone-medium": {
+          "middle": 1800,
+          "top": 26,
+          "wide": 1900
+        },
+        "ipad-13": {
+          "middle": 1700,
+          "top": 0,
+          "wide": 1200
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.6, 0.6, -0.6], 2.6, "#fff0d0"],
+          [[-0.6, 0.7, -0.4], 0.7, "#cfe4ff"]
+        ],
+        "sky": ["#cfe2ff", 0.6]
+      }
+    },
+    "roof": {
+      "lens": "den",
+      "picture": "den-roof.webp",
+      "window": [-200, 1800, -300, 1000],
+      "crop": {
+        "iphone-medium": {
+          "middle": 800,
+          "top": -20,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 800,
+          "top": -300,
+          "wide": 1733
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.7, 0.5, -0.6], 1.6, "#ff9a5a"],
+          [[-0.7, 0.5, -0.6], 1.6, "#7fc4ff"]
+        ],
+        "sky": ["#7a6ad0", 0.6]
+      }
+    },
+    "ship": {
+      "lens": "deck",
+      "picture": "ship.webp",
+      "window": [531, 3069, -503, 1158],
+      "crop": {
+        "iphone-medium": {
+          "middle": 1800,
+          "top": -130,
+          "wide": 2500
+        },
+        "ipad-13": {
+          "middle": 1800,
+          "top": -503,
+          "wide": 2200
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.6, 0.6, -0.6], 2.4, "#ffe2b8"],
+          [[-0.6, 0.7, -0.4], 0.7, "#ffc9dc"]
+        ],
+        "sky": ["#d9d4ff", 0.6]
+      },
+      "vivid": 1.2
+    },
+    "dojo": {
+      "lens": "den",
+      "picture": "den-dojo.webp",
+      "window": [-200, 1800, -300, 1000],
+      "crop": {
+        "iphone-medium": {
+          "middle": 800,
+          "top": -20,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 800,
+          "top": -300,
+          "wide": 1733
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.6, 0.6, -0.6], 2.2, "#ffe6bd"],
+          [[-0.6, 0.7, -0.4], 0.6, "#dff2d0"]
+        ],
+        "sky": ["#efe3cf", 0.6]
+      }
+    },
+    "kitchen": {
+      "lens": "kitchen",
+      "picture": "kitchen.webp",
+      "window": [800, 2800, -260, 900],
+      "crop": {
+        "iphone-medium": {
+          "middle": 1800,
+          "top": -40,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 1800,
+          "top": -260,
+          "wide": 1546
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.5, 0.6, -0.6], 2.3, "#fff1da"],
+          [[-0.6, 0.6, -0.5], 0.7, "#ffd9e6"]
+        ],
+        "sky": ["#ffeede", 0.6]
+      }
+    },
+    "spire": {
+      "lens": "comic",
+      "picture": "spire.webp",
+      "window": [560, 2560, -260, 900],
+      "crop": {
+        "iphone-medium": {
+          "middle": 1560,
+          "top": -40,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 1787,
+          "top": -260,
+          "wide": 1546
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.7, 0.55, -0.6], 2.6, "#fff0d0"],
+          [[-0.6, 0.7, -0.4], 0.7, "#cfe4ff"]
+        ],
+        "sky": ["#cfe2ff", 0.6]
+      }
+    },
+    "plaza": {
+      "lens": "plaza",
+      "picture": "plaza.webp",
+      "window": [800, 2800, -260, 900],
+      "crop": {
+        "iphone-medium": {
+          "middle": 1800,
+          "top": -40,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 1800,
+          "top": -260,
+          "wide": 1546
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.4, 0.6, -0.7], 2.4, "#fff0d6"],
+          [[-0.6, 0.7, -0.4], 0.7, "#ffd6e2"]
+        ],
+        "sky": ["#e0e2ff", 0.6]
+      }
+    },
+    "locker": {
+      "lens": "den",
+      "picture": "den-locker.webp",
+      "window": [-200, 1800, -300, 1000],
+      "crop": {
+        "iphone-medium": {
+          "middle": 800,
+          "top": -20,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 800,
+          "top": -300,
+          "wide": 1733
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.5, 0.6, -0.6], 2.2, "#fff1da"],
+          [[-0.6, 0.6, -0.5], 0.7, "#dfe6ff"]
+        ],
+        "sky": ["#efe9ff", 0.6]
+      }
+    },
+    "beach": {
+      "lens": "den",
+      "picture": "den-beach.webp",
+      "window": [-200, 1800, -300, 1000],
+      "crop": {
+        "iphone-medium": {
+          "middle": 800,
+          "top": -20,
+          "wide": 2000
+        },
+        "ipad-13": {
+          "middle": 800,
+          "top": -300,
+          "wide": 1733
+        }
+      },
+      "light": {
+        "suns": [
+          [[0.6, 0.6, -0.6], 2.6, "#ffe9c4"],
+          [[-0.6, 0.7, -0.4], 0.8, "#c8ecff"]
+        ],
+        "sky": ["#d6efff", 0.6]
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "../../packages/shared/src/index";
+import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
+import { PETS, POSED } from "../../scripts/app-store/stage/cast";
+import places from "../../scripts/app-store/stage/places.json";
+import shots from "../../scripts/app-store/stage/shots.json";
+
+// The App Store pictures' data (scripts/app-store/stage/): what they say is
+// what the game has, and everything they name is there.
+
+type Figure = { cut: string; x: number; foot: number; on?: number | string };
+type Layout = { figures: Figure[]; device: { foot: number } };
+type Shot = Layout & {
+  place: string;
+  capture: string;
+  headline: string;
+  on: Record<string, Layout>;
+};
+const SHOTS = Object.entries(shots as unknown as Record<string, Shot>);
+/** Cut from the boss's own poster, not by cutouts.ts. */
+const BOSSES = ["cragmuff"];
+/** Each picture on each device, its own layout first. */
+const LAID = SHOTS.flatMap(([name, shot]) => [
+  { at: `${name}, iPhone`, ...shot },
+  { at: `${name}, iPad`, ...shot, ...shot.on["ipad-13"] },
+]);
+
+describe("the App Store pictures", () => {
+  it("are ten, numbered in their order", () => {
+    expect(SHOTS.map(([, shot]) => shot.capture)).toEqual(
+      SHOTS.map(([name], i) => `${i + 1}-${name}.png`),
+    );
+    expect(SHOTS).toHaveLength(10);
+  });
+
+  it("count the champions, the elements and the floors the game has", () => {
+    const all = Object.values(CHARACTERS);
+    const elements = new Set(all.map((c) => c.element)).size;
+    expect(shots.roster.headline).toBe(
+      `${all.length} fighters.\n${elements} elements.`,
+    );
+    const top = Math.max(...Object.keys(SPIRE_FLOORS).map(Number));
+    expect(shots.spire.headline).toBe(`Climb ${top} floors`);
+  });
+
+  it("say no price and no coins", () => {
+    for (const [name, shot] of SHOTS)
+      expect(shot.headline, name).not.toMatch(/[$€£]|coin|free/i);
+  });
+
+  it("show every champion once on the roster", () => {
+    const everyone = Object.keys(CHARACTERS).sort();
+    for (const { at, figures } of LAID.filter((l) => l.at.startsWith("roster")))
+      expect(figures.map((f) => f.cut.replace(/^r-/, "")).sort(), at).toEqual(
+        everyone,
+      );
+  });
+
+  it("name only figures that are drawn and places that are painted", () => {
+    const known = [...Object.keys(POSED), ...Object.keys(PETS), ...BOSSES];
+    const art = new URL("../../scripts/app-store/art/", import.meta.url);
+    for (const { at, figures, place } of LAID) {
+      for (const f of figures) expect(known, at).toContain(f.cut);
+      const painted = (places.places as Record<string, { picture: string }>)[
+        place
+      ];
+      expect(painted, `${at}: ${place}`).toBeDefined();
+      expect(existsSync(new URL(painted!.picture, art)), painted!.picture).toBe(
+        true,
+      );
+    }
+  });
+
+  it("stand nobody's feet off the picture", () => {
+    for (const { at, figures } of LAID)
+      for (const f of figures) {
+        expect(f.foot, `${at}: ${f.cut}`).toBeLessThan(0.995);
+        expect(f.x, `${at}: ${f.cut}`).toBeGreaterThan(0.03);
+        expect(f.x, `${at}: ${f.cut}`).toBeLessThan(0.97);
+      }
+  });
+});

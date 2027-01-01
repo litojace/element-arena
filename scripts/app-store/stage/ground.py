@@ -1,0 +1,39 @@
+"""The soft dark right under what stands in an App Store picture.
+
+Painted on the place itself, under everything foreground.py renders: the
+shadows that fall come from there, the touch of the ground from here.
+"""
+import numpy as np
+import screen
+from PIL import Image
+
+INK = (22, 16, 38)
+DEEP = .8        # how dark it is right at the feet
+ROUND = .6       # its depth to its width, on the floor
+
+
+def _patch(v, x, away, wide, high, strength):
+    """How dark each of the picture's pixels is from one thing's touch."""
+    w, h = v.size
+    mid, row = v.seen(x, away, high)
+    # Deeper in the picture the same length is shorter: by our eyes' height.
+    far = v.focal * v.unit / away
+    across, deep = wide * far, wide * ROUND * far * (v.eye - high) / away
+    xs, ys = (np.arange(w)[None] - mid) / across, (np.arange(h)[:, None] - row) / deep
+    return strength * np.clip(1 - np.hypot(xs, ys), 0, 1) ** .95
+
+
+def touched(picture, v, shot):
+    """The picture with the ground dark under its figures and its device."""
+    light = np.ones((v.size[1], v.size[0]))
+    for f in shot["figures"]:
+        if f.get("on") == "device":
+            continue
+        away, air = v.away(f["foot"]), f.get("air", 0)
+        on = f.get("on", 0)
+        light *= 1 - _patch(v, v.across(f["x"], away), away, f["tall"] * .38, on, DEEP / (1 + 4 * air))
+    x, away, wide = screen.stands(v, shot["device"])
+    for k in (-.34, -.17, 0, .17, .34):
+        light *= 1 - _patch(v, x + k * wide, away, wide * .2, 0, DEEP * .7)
+    out = np.asarray(picture.convert("RGB")) * light[..., None] + np.array(INK) * (1 - light[..., None])
+    return Image.fromarray(out.astype(np.uint8)).convert("RGBA")

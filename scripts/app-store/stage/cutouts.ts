@@ -1,0 +1,70 @@
+/**
+ * The figures of the App Store pictures, each alone on nothing, 2,400 px
+ * square: the champions as the game draws them, in a pose, a mood or a skin,
+ * and the pets. shots.json names them by these keys (`cut`).
+ *
+ *   PW_CHROMIUM=<chromium> npx tsx scripts/app-store/stage/cutouts.ts <folder> [keys…]
+ *
+ * The bosses come from their posters: scripts/boss-posters/cut.ts.
+ */
+import { mkdirSync, readFileSync } from "node:fs";
+import { chromium } from "playwright";
+import type { Ctx } from "../compose";
+import { FONT_FACES } from "../fonts";
+import { actor, petActor, startShot } from "../figures";
+import { PETS, POSED } from "./cast";
+
+const SIDE = 2400;
+/** A canvas of one figure: no seams beside it, no strip floor under it. */
+const CANVAS = {
+  shot: "",
+  width: SIDE,
+  height: SIDE,
+  u: SIDE / 100,
+  ipad: false,
+  index: 3,
+  count: 10,
+} as Ctx;
+const HIGH = 68;
+
+/** The logo of the first picture, in its own fonts. */
+const WORDMARK = new URL("../wordmark.svg", import.meta.url);
+
+function drawn(key: string) {
+  if (key === "wordmark")
+    return `<style>${FONT_FACES}</style>${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg style="margin:10%" width="80%" ')}`;
+  startShot(CANVAS);
+  const pet = PETS[key];
+  if (pet) return petActor(CANVAS, pet, { x: 0.5, y: 0.77, h: HIGH, air: 0 });
+  const [id, act] = POSED[key]!;
+  return actor(CANVAS, id, { x: 0.5, y: 0.9, h: HIGH, floor: 2, ...act });
+}
+
+const [folder, ...only] = process.argv.slice(2);
+if (!folder) throw new Error("usage: cutouts.ts <folder> [keys…]");
+const all = [...Object.keys(POSED), ...Object.keys(PETS), "wordmark"];
+const unknown = only.filter((key) => !all.includes(key));
+if (unknown.length)
+  throw new Error(`no cut-out ${unknown.join(", ")}; it has ${all.join(", ")}`);
+mkdirSync(folder, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.PW_CHROMIUM,
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: SIDE, height: SIDE },
+  });
+  for (const key of only.length ? only : all) {
+    await page.setContent(
+      `<body style="margin:0;background:transparent"><div style="position:relative;width:${SIDE}px;height:${SIDE}px;overflow:hidden">${drawn(key)}</div>`,
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${folder}/${key}.png`,
+      omitBackground: true,
+    });
+    console.log(`cut ${key}`);
+  }
+} finally {
+  await browser.close();
+}

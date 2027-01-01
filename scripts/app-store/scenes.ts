@@ -124,6 +124,11 @@ export async function play(page: Page, ticks: number) {
   await page.evaluate(async (ticks) => {
     const w = window as any;
     const { a, m, inputs } = w.__shot;
+    // The App Store set dresses some fighters (screenshots.spec.ts).
+    for (const p of a.players) {
+      const skin = w.__looks?.[p.character];
+      if (skin) p.championLooks = { [p.character]: { skin, stage: 3 } };
+    }
     for (let t = 0; t < ticks; t++) {
       w.__shot.tick++;
       for (const [i, p] of a.players.entries()) {
@@ -142,6 +147,9 @@ export async function play(page: Page, ticks: number) {
         if (input) a.submit(p, { ...m.blankInput(), seq: p.ack + 1, ...input });
       }
       w.__shot.keep?.();
+      // The App Store set holds its fighters where nobody covers another.
+      if (w.__hold)
+        for (const [i, p] of a.players.entries()) [p.x, p.y] = w.__places[i];
       a.tick();
       if (t % 2) continue;
       w.__snap = m.packSnapshot(a.snapshot());
@@ -263,16 +271,17 @@ export const SCENES: Scene[] = [
         const a = new m.Arena("PVP123", "duel");
         // Carry on the event numbering, or the client skips the casts.
         a.serial = (w.__arena?.serial ?? 0) + 5000;
-        a.arenaId = "tide-pools";
+        // The App Store set picks its court (screenshots.spec.ts).
+        a.arenaId = w.__court ?? "tide-pools";
         a.add("me", "Blaze", pick("pyranda"));
         a.add("p2", "Frost", pick("glacelle"));
         a.start();
         a.phase = "playing";
         const [me, foe] = a.players;
-        me.x = 640;
-        me.y = 480;
-        foe.x = 880;
-        foe.y = 440;
+        [[me.x, me.y], [foe.x, foe.y]] = w.__places ?? [
+          [640, 480],
+          [880, 440],
+        ];
         const full = [me.hp, foe.hp];
         w.__arena = a;
         w.__shot = {
