@@ -1,47 +1,30 @@
 /**
- * The shadow a lamp behind a figure throws in front of it (ComicActor.lamp):
- * the figure's own shape, laid along the ground from its feet, away from the
- * lamp: sharp where it stands, softer and fainter toward its head, as a
- * lamp's is. (No canvas blur: older iPhones have none.)
+ * A shadow the story is about, thrown by a lamp behind its figure
+ * (ComicActor.lamp): the figure's own shape, laid along the ground from its
+ * feet, away from the lamp: sharp where it stands, a little softer and
+ * fainter toward its head, as a lamp's is. Everybody else's is one soft shape
+ * at their feet (figure-shade.ts). (No canvas blur: older iPhones have none.)
  */
 import type { PaintedPose } from "./comic-actors";
 import type { PanelSpot } from "./comic-types";
 import { el } from "./panel-nodes";
 
-/** How a shadow looks. Lengths are shares of the figure's height. */
-interface Look {
-  /** How tall its picture is, px. */
-  tall: number;
+/** How it looks. Lengths are shares of the figure's height. */
+const LOOK = {
+  /** How tall its picture is, px: its shape can be read. */
+  tall: 320,
   /** How far it reaches toward the viewer. */
-  length: number;
+  length: 0.72,
   /** How far behind the feet's line it starts: under a round foot. */
-  under: number;
+  under: 0.05,
   /** Percent of the panel's width beside the lamp at which it falls as far
    *  to the side as the figure is tall: more, the further back the lamp is. */
-  aside: number;
-  /** How far its head's outermost copies fan out from the middle one. */
-  spread: number;
-  /** How dark it is at the feet and at the head, 0 to 1. */
-  dark: readonly [feet: number, head: number];
-}
-/** Everybody's: few pixels, as it lies squashed and soft. */
-const SOFT: Look = {
-  tall: 150,
-  length: 0.36,
-  under: 0,
-  aside: 9,
-  spread: 0.06,
-  dark: [0.7, 0.3],
-};
-/** One the story is about (ComicActor.clearShadow): its shape can be read. */
-const CLEAR: Look = {
-  tall: 320,
-  length: 0.72,
-  under: 0.05,
   aside: 18,
+  /** How far its head's outermost copies fan out from the middle one. */
   spread: 0.012,
+  /** How dark it is at the feet and at the head, 0 to 1. */
   dark: [0.88, 0.72],
-};
+} as const;
 /** Room each side of the figure for its soft edge, a share of its height. */
 const ROOM = 0.12;
 /** The farthest to the side it ever falls, in the figure's heights. */
@@ -50,16 +33,16 @@ const FARTHEST = 1.05;
 const COPIES = 9;
 
 /** How far to the side it falls (over 0: right), in the figure's heights. */
-export const shadowLean = (x: number, lamp: number, aside = SOFT.aside) =>
-  Math.max(-FARTHEST, Math.min(FARTHEST, (x - lamp) / aside));
+export const shadowLean = (x: number, lamp: number) =>
+  Math.max(-FARTHEST, Math.min(FARTHEST, (x - lamp) / LOOK.aside));
 
 /** The shape of a figure's picture down to `feet` px, dark: feet at the foot. */
 function paintShape(
   c: CanvasRenderingContext2D,
   figure: HTMLCanvasElement,
   feet: number,
-  { spread, dark }: Look,
 ) {
+  const { spread, dark } = LOOK;
   const { width: w, height: h } = c.canvas;
   const room = ROOM * h;
   c.imageSmoothingQuality = "high";
@@ -84,32 +67,29 @@ function paintShape(
 /**
  * The shadow of a figure standing at `spot`, by a lamp at `lamp` (percent of
  * the panel's width). All it wears casts it, a tall hat too, and nothing
- * under its feet does: there the shadow begins. A `clear` one is longer, dark
- * and sharp.
+ * under its feet does: there the shadow begins.
  */
 export function castShadow(
   { canvas, picture, figure }: PaintedPose,
   spot: PanelSpot,
   lamp: number,
-  clear = false,
 ) {
-  const look = clear ? CLEAR : SOFT;
   const wide = picture.right - picture.left,
     tall = figure.bottom - picture.top;
-  const perUnit = look.tall / tall;
-  const width = Math.round((wide / tall + 2 * ROOM) * look.tall);
+  const perUnit = LOOK.tall / tall;
+  const width = Math.round((wide / tall + 2 * ROOM) * LOOK.tall);
   const middle =
-    ROOM * look.tall +
+    ROOM * LOOK.tall +
     ((figure.left + figure.right) / 2 - picture.left) * perUnit;
   const node = el("canvas", "sc-cast", {
     left: `${spot.x}%`,
-    bottom: `${spot.bottom + look.under * spot.height}%`,
+    bottom: `${spot.bottom + LOOK.under * spot.height}%`,
     height: `${(spot.height * tall) / (figure.bottom - figure.top)}%`,
     translate: `${(-100 * middle) / width}% 0`,
-    "--lean": shadowLean(spot.x, lamp, look.aside).toFixed(3),
-    "--length": String(look.length),
+    "--lean": shadowLean(spot.x, lamp).toFixed(3),
+    "--length": String(LOOK.length),
   });
-  node.height = look.tall;
+  node.height = LOOK.tall;
   node.width = width;
   const c = node.getContext("2d");
   if (c)
@@ -117,9 +97,7 @@ export function castShadow(
       c,
       canvas,
       (canvas.height * tall) / (picture.bottom - picture.top),
-      look,
     );
-  if (clear) node.dataset.clear = "";
   node.setAttribute("aria-hidden", "true");
   return node;
 }

@@ -161,28 +161,28 @@ const BUBBLE_MS = 340;
 export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
   Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
 
-/** With a figure this high up (percent of the panel), its shadow is half as
- *  dark, and that much higher, twice as wide. */
-const SHADE_HALF_DARK = 14,
-  SHADE_TWICE_WIDE = 40;
-
-/** A hop's: it draws in by at most this share, half of that at HOP_HALF of
- *  the figure's height, where it is also half as dark. */
-const HOP_DRAWS_IN = 0.5,
-  HOP_HALF = 0.2;
+/** A figure so high up, in its own heights, has a shadow as wide and as pale as
+ *  one gets; and from so high on a tail's reach is none of it. (The films':
+ *  scripts/series, ground-under.ts and shadow-reach.ts.) */
+const HIGH = 0.9,
+  WIDEST = 1.4,
+  PALEST = 0.3,
+  NO_TAIL = 0.12;
 
 /**
- * What is left of a figure's shadow with it `aloft` over the ground and
- * `alpha` of it showing: how big, and how dark. The higher, the wider and the
- * paler. It pales more slowly than the figure fades, or that of an Echo,
- * which is always see-through, is lost on a dark floor. In a `hop` (its own
- * move's, in figure heights) it draws in under the feet and pales with them.
+ * What is left of a figure's shadow with it `up` over the ground, in its own
+ * heights (on its way through the air, or in a hop), and `alpha` of it
+ * showing: how big, how dark, and how much of its reach to a tail. The higher,
+ * the wider, the paler and the rounder. It pales more slowly than the figure
+ * fades, or that of an Echo, which is always see-through, is lost on a dark
+ * floor.
  */
-export function shadeLeft(aloft: number, alpha: number, hop = 0) {
-  const off = hop / (hop + HOP_HALF);
+export function shadeLeft(up: number, alpha: number) {
+  const high = Math.min(1, Math.max(0, up) / HIGH);
   return {
-    size: (1 + aloft / SHADE_TWICE_WIDE) * (1 - HOP_DRAWS_IN * off),
-    dark: (Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK)) * (1 - off),
+    size: 1 + (WIDEST - 1) * high,
+    dark: Math.sqrt(alpha) * (1 - (1 - PALEST) * high),
+    tail: 1 - Math.min(1, Math.max(0, up) / NO_TAIL),
   };
 }
 

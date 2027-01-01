@@ -334,14 +334,12 @@ export interface ComicActor {
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
   /**
-   * A lamp behind it, `lamp` percent across the panel: the figure throws its
-   * own shape along the ground, away from it (cast-shadow.ts). Only for one
-   * that stays where it stands.
+   * A lamp behind it, `lamp` percent across the panel, and the panel is about
+   * its shadow (Inkpurr's: only the real one has one): in place of the soft
+   * one at its feet, its own shape lies along the ground, away from the lamp
+   * (cast-shadow.ts). Only for one that stays where it stands.
    */
   lamp?: number;
-  /** With a `lamp`: the story is about its shadow, so it is long, dark and
-   *  sharp enough to read (Inkpurr's: only the real one has one). */
-  clearShadow?: true;
   /**
    * It floats this high over the ground (percent of the panel) at its spot:
    * its shadow lies that far under it, smaller and paler.

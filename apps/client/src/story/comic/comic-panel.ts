@@ -40,20 +40,19 @@ import { inItsStone, type PaintedPose } from "./comic-actors";
 import { airUnder } from "./figure-size";
 import { letter } from "../lettering";
 import { blink, leaveAt } from "./panel-blink";
-import { bodyWide, feetAside, shadeStyle, standOf } from "./figure-shade";
+import { shadeOf, shadeStyle, standOf } from "./figure-shade";
 import { layOver, washOf } from "./figure-wash";
 import {
   el,
   fadeStill,
   feetShare,
   placedFigure,
-  restShade,
   setAfloat,
 } from "./panel-nodes";
 import { spotLeftCss } from "./spot-width";
 import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
 import { lampNode, lampVars } from "./panel-lamp";
-import { thrownNode } from "./panel-shades";
+import { restShade, shadeNode } from "./shade-node";
 import { ringsNode } from "./panel-rings";
 import type {
   ComicActor,
@@ -77,61 +76,45 @@ export interface PanelCast {
 const LIGHTS_CAST = new Set<SceneLight>(["moon", "lanterns"]);
 /** How long a stone's still takes to fade into who sleeps in it, ms. */
 const WAKES_IN_STILLS_MS = 500;
-/** How wide a lamp's shadow leaves the feet, in shares of the body's width. */
-const THROWN_WIDTH = 0.75;
 /** How far a costume may hang under the feet, in shares of a figure's height
  *  (2.5 rig units of 80: tests/visual/story-comic-skins.spec.ts). */
 const HEM = 0.032;
 
-/** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
-function shadows(
+/** Its shadow on the ground (figure-shade.ts), or its own shape along it, where
+ *  the story is about that (cast-shadow.ts): one, never both. */
+function shadow(
   a: ComicActor,
   index: number,
   cast: PanelCast,
   panel: ComicPanel,
-) {
-  const place: Backdrop = BACKDROPS[panel.backdrop];
-  const { ground, shadows, groundEnds } = place;
+): HTMLElement[] {
+  const { ground, groundEnds, light }: Backdrop = BACKDROPS[panel.backdrop];
   const painted = cast.pose(a);
   if (!painted) return [];
-  const out: HTMLElement[] = [];
-  if (ground !== "none" && !a.noShadow) {
-    // (A lamp's is its own.)
-    const falls = a.lamp === undefined ? shadows : undefined;
-    const stand = standOf(a, panel.width);
-    const floats = a.floats ?? 0;
-    const thrown = !!place.lamp && !place.lamp.behind && !stand.up;
-    const shade = el("span", "sc-shade", {
-      ...shadeStyle(painted, stand, floats, { shadows: falls, groundEnds }),
-      ...(thrown && { "--cast-dark": "0" }),
-    });
-    // A dark place's one light throws its cast, as strong as it burns.
-    if (thrown)
-      shade.append(
-        thrownNode({
-          spot: a.spot,
-          feet: feetAside(painted, stand, floats),
-          wide: bodyWide(painted) * THROWN_WIDTH,
-          place,
-          inPicture: !!a.layer,
-        }),
-      );
-    shade.dataset.who = a.who;
-    if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
-    if (stand.up) shade.dataset.on = a.on;
-    if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
-    // (On a thing that bobs, it bobs too: a stone in the sky.)
-    if (stand.up && a.afloat)
-      setAfloat(shade, { height: parseFloat(shade.style.height) });
-    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
-    shade.dataset.actor = String(index);
-    restShade(shade, a);
-    out.push(shade);
-  }
-  if (a.lamp !== undefined)
-    out.push(castShadow(painted, a.spot, a.lamp, a.clearShadow));
+  if (a.lamp !== undefined) return [castShadow(painted, a.spot, a.lamp)];
+  if (ground === "none" || a.noShadow) return [];
+  const stand = standOf(a, panel.width);
+  const floats = a.floats ?? 0;
+  const lies = shadeOf(painted, stand, floats);
+  const shade = shadeNode(
+    lies.shape,
+    shadeStyle(lies, stand, floats, groundEnds),
+    light,
+  );
+  shade.dataset.who = a.who;
+  if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
+  if (stand.up) shade.dataset.on = a.on;
+  if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
+  // (On a thing that bobs, it bobs too: a stone in the sky.)
+  if (stand.up && a.afloat)
+    setAfloat(shade, { height: parseFloat(shade.style.height) });
+  // (Its live figure takes it along as it goes: comic-rig-game.ts.)
+  shade.dataset.actor = String(index);
+  restShade(shade, a);
   // (It lies flat, whichever way its figure leans.)
-  return a.layer ? timed({ ...timingOf(a), tilts: undefined }, out) : out;
+  return a.layer
+    ? timed({ ...timingOf(a), tilts: undefined }, [shade])
+    : [shade];
 }
 
 /** The wash its live figure has, over an actor's still. */
@@ -188,6 +171,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
+    if (a.lamp !== undefined) figure.dataset.noShadow = "its own shape";
     if (a.on) figure.dataset.on = a.on;
     figure.classList.toggle("is-silhouette", !!a.silhouette);
     figure.classList.toggle("is-faded", !!a.faded);
@@ -298,7 +282,7 @@ function castNodes(panel: ComicPanel, cast: PanelCast, layer?: LayerName) {
     a.layer === layer ? [[a, i] as const] : [],
   );
   return [
-    ...here.flatMap(([a, i]) => shadows(a, i, cast, panel)),
+    ...here.flatMap(([a, i]) => shadow(a, i, cast, panel)),
     ...here.flatMap(([a, i]) => actor(a, i, cast, BACKDROPS[panel.backdrop])),
   ];
 }
