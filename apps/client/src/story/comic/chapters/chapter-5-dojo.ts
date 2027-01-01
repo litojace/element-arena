@@ -237,7 +237,7 @@ const notWorried: ComicPanel = {
       facing: "left",
       noShadow: "in the water",
       on: "the water",
-      spot: { x: 56.5, bottom: 50, height: 19 },
+      spot: { x: 56, bottom: 53.5, height: 18.6 },
     },
     CLOSE.sunbara,
     {
@@ -254,7 +254,7 @@ const notWorried: ComicPanel = {
   ],
   props: [
     ...CLOSE.water,
-    lap(56.5, 48, 4.3),
+    lap(56, 51.5, 4.2),
     {
       picture: "mirror-garden-hover-shade",
       spot: { x: 74, bottom: 13, height: 14.4 },

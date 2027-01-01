@@ -393,7 +393,7 @@ const skye: ComicActor = {
   asleep: true,
   facing: "right",
   layer: "mid",
-  tilt: 11,
+  lean: 11,
   noShadow: "behind a thing",
   on: "the airship",
   spot: { x: 28.4, bottom: HEIGHTS_GROUND.shipDeck, height: 17 },

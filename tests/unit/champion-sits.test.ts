@@ -53,16 +53,16 @@ describe("champions sitting", () => {
   });
   // Wombolder's legs went from sitting to standing between two frames of
   // chapter 1's plan A (22 Dec).
-  it.each(["idle", "victory"] as const)(
+  it.each(["idle", "victory", "walk"] as const)(
     "gets up over a few frames, into %s",
     (next) => {
       for (const id of FIGHTER_IDS) {
         const { rig, part } = posedRig(id, rigAssets(id));
         const legs = [part("legL"), part("legR")];
-        const at = (now: number, asked: object) => {
+        const at = (now: number, asked: object, x = 200) => {
           rig.render(
             { ...standing, angle: Math.PI / 2, ...asked },
-            200,
+            x,
             174,
             now,
             1,
@@ -74,7 +74,10 @@ describe("champions sitting", () => {
         let before = at(50_960, { sit: true });
         // As it leaves the seat: a victory's own steps are quick later on.
         for (let f = 1; f < 9; f++) {
-          const now = at(50_960 + f * 16, { victory: next === "victory" });
+          const now =
+            next === "walk"
+              ? at(50_960 + f * 16, { speed: 60, moveAngle: 0 }, 200 + f)
+              : at(50_960 + f * 16, { victory: next === "victory" });
           now.forEach((angle, i) =>
             expect(
               Math.abs(angle - before[i]),

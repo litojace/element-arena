@@ -679,8 +679,11 @@ They keep their still, breathe slowly, and move with the layer. A painted thing 
 
 ## Lying down, upside down, dropping in
 
-`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
-asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+`tilt` turns a figure about its own middle, in degrees clockwise: 90 lies on
+its side, 180 hangs upside down. One who leans as it stands, a villager asleep
+on its feet, takes `lean` instead: its feet stay flat on the floor and the rest
+of it leans over them (`cast/pet-stance.ts`, `leanOnFeet`). A turtle in the
+pose `sit` lets its shell down on the ground. A skin's
 effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
 turned figure's: its lowest point, and its height as it lies. Give one in
 the air or on a thing `noShadow`. A bubble points at an upside-down

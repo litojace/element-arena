@@ -1172,7 +1172,8 @@ export class FighterRig {
       : this.walk.step(dt, {
           ...went,
           walks: pose.speed > 12,
-          onFeet: ON_FEET.has(state) || attack,
+          // (Up off its seat first: two hands on one leg would jerk it.)
+          onFeet: !seated && (ON_FEET.has(state) || attack),
           stands: [this.layer(dir, "legL")!.x, this.layer(dir, "legR")!.x],
           lateral: isLateral(dir),
         });
