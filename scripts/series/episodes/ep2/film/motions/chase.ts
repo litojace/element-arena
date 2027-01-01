@@ -352,13 +352,7 @@ const tooLate: Motion = {
 /** Where the nut leaves its paw, from its feet, in units: before its chest. */
 const LETS_GO = { x: -0.36, up: 0.5 } as const;
 /** Further back with each "sorry"; in the middle of the third it goes. */
-const THROWS = {
-    third: 1.82,
-    goes: 2.02,
-    swings: 0.07,
-    off: 0.1,
-    streams: 129,
-  } as const,
+const THROWS = { third: 1.82, goes: 2.02, swings: 0.07, off: 0.1 } as const,
   FURTHER = [0.42, 0.74, 1] as const;
 /** Its body once it has let go, in degrees (cast/pyranda-poses.ts). */
 const THROWN = { leans: -14, bows: -4 } as const;
@@ -469,7 +463,6 @@ const throwsIt: Motion = {
       off = goes + THROWS.off,
       // (Its arm comes through under its shoulder, and the nut leaves it.)
       swings = ease(t, goes - THROWS.swings, off),
-      streams = ease(t, goes - THROWS.swings, off - 0.05),
       after = t - off,
       goesOn = ease(after, 0, FOLLOWS.arm.at),
       hangs = ease(after, FOLLOWS.arm.sinks, FOLLOWS.arm.hangs),
@@ -488,10 +481,8 @@ const throwsIt: Motion = {
             ? {
                 ...burnsInPaw(m),
                 arm: "armR",
-                // (It lies back along the way the paw came, as in the air.)
-                leans: mix(burnsInPaw(m).leans, THROWS.streams, streams),
-                // (Its paw goes on ahead of the flame: the arm is seen.)
-                bare: swings,
+                // (Thrown to the left: it lies back to the right.)
+                leans: mix(burnsInPaw(m).leans, 95, swings),
               }
             : undefined,
         tail: tailThrough(
@@ -569,7 +560,6 @@ const throwsIt: Motion = {
           flies: {
             was: (ago) => thrownFrom(m.t - off - ago),
             since: m.t - off,
-            asHeld: true,
           },
           rolls: -500 * (m.t - off),
         }),
