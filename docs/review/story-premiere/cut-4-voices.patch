@@ -1,0 +1,321 @@
+diff --git a/apps/client/src/story/premiere/film.ts b/apps/client/src/story/premiere/film.ts
+index e41fb1ad3..db5feb29c 100644
+--- a/apps/client/src/story/premiere/film.ts
++++ b/apps/client/src/story/premiere/film.ts
+@@ -30,12 +30,12 @@ import { KEEPER_NOTES } from "../comic/cues/notes";
+  * from a phone's speaker. Measured, in docs/story-introduction.md.
+  */
+ const LOUD = {
+-  yours: 5,
++  yours: 6,
+   villagers: 3.2,
+   kettle: 1.1,
+   note: 1,
+-  wrong: 2.6,
+-  sheep: 0.8,
++  wrong: 3.1,
++  sheep: 2.8,
+   wave: 0.7,
+   steps: 1.4,
+   cloth: 0.8,
+@@ -50,22 +50,22 @@ const SONG = [
+   KEEPER_NOTES.mi,
+   KEEPER_NOTES.sol,
+ ] as const;
+-/** The small hum's recording sounds 498.5 Hz (measured): this puts it on a
+- *  DO, two octaves over middle C's own. */
+-const MM_ON_DO = 0.84;
+-/** The song, hummed: four short notes `every` ms apart, the last held. */
++/** Its four notes, as you hum them and as two villagers do. */
++const YOURS = ["songDo", "songRe", "songMi", "songSol"] as const;
++const BY_TWO = [
++  "songDoByTwo",
++  "songReByTwo",
++  "songMiByTwo",
++  "songSolByTwo",
++] as const;
++/** The song, hummed: four notes `every` ms apart, the last held. */
+ const hummed = (
+   at: number,
+   every: number,
+   volume: number = LOUD.yours,
++  notes: typeof YOURS | typeof BY_TWO = YOURS,
+ ): PanelCueData[] =>
+-  SONG.map((note, i) => ({
+-    at: at + i * every,
+-    cue: "mm",
+-    volume,
+-    semitones: MM_ON_DO + note,
+-    cutAfter: i < SONG.length - 1 ? every - 40 : 600,
+-  }));
++  notes.map((cue, i) => ({ at: at + i * every, cue, volume }));
+ /** … and it is lettered, a step up for every note. */
+ const steps = (
+   text: string,
+@@ -83,22 +83,6 @@ const steps = (
+     drift: true,
+   }));
+ 
+-/**
+- * The wrong note, from far off. Its recording lies between SOL and LA, a
+- * semitone from each; two of them a little apart grate on each other, and
+- * each stays nearer that middle than any Keeper's note (the same test).
+- * `share` of its full level.
+- */
+-export const WRONG_APART = [-0.2, 0.3] as const;
+-const wrongNote = (at: number, share = 1): PanelCueData[] =>
+-  WRONG_APART.map((semitones, i) => ({
+-    // (Its own gap would swallow a second sooner.)
+-    at: at + i * 130,
+-    cue: "sour",
+-    volume: LOUD.wrong * share * (1 - i * 0.2),
+-    semitones,
+-  }));
+-
+ /** The camera drifts on past a panel's end (`ms`), so none stands still. */
+ const DRIFT_ON = 700;
+ const camera = (
+@@ -131,11 +115,8 @@ const flock = (up: boolean, actor: Partial<ComicActor> = {}): ComicActor[] => [
+   },
+ ];
+ 
+-/** The meadow hums along: its air stays under the song. */
+-const AIR = { withNotes: 0.7 };
+-
+ /** You come by humming; behind you a sheep joins in. */
+-const JOINS_IN = { looksUp: 2300, sings: 4150, stops: 5350 };
++const JOINS_IN = { looksUp: 2300, sings: 4150, stops: 5430 };
+ const MEADOW: ComicPanel = {
+   backdrop: "sheep-gate",
+   width: 1,
+@@ -145,9 +126,8 @@ const MEADOW: ComicPanel = {
+     ...hummed(900, 430),
+     // (Somebody in the grass answers, before the sheep does.)
+     { at: 2900, cue: "bobwhite", volume: LOUD.bird },
+-    { at: JOINS_IN.sings, cue: "bleat", volume: LOUD.sheep },
++    { at: JOINS_IN.sings, cue: "sheepSings", volume: LOUD.sheep },
+   ],
+-  sound: AIR,
+   actors: [
+     ...flock(false),
+     {
+@@ -201,7 +181,7 @@ const SEA: ComicPanel = {
+   ms: 4000,
+   camera: camera(4000, [1, 0, 1.03], [-1, 0, 1.03]),
+   cues: [
+-    ...hummed(WAVES_BREAK.first, WAVES_BREAK.every, LOUD.villagers),
++    ...hummed(WAVES_BREAK.first, WAVES_BREAK.every, LOUD.villagers, BY_TWO),
+     ...SONG.map((note, i) => ({
+       at: WAVES_BREAK.first + i * WAVES_BREAK.every,
+       cue: "wave" as const,
+@@ -311,17 +291,35 @@ const shapes = (): ComicActor[] =>
+     };
+   });
+ 
++/** Each Keeper's note, in its own voice and at its own pitch
++ *  (cues/keepers.ts). They ring together, and have died away by the picture's
++ *  end: TI would grate on the DO you hum in the next. */
++const RINGS_TO = 4250,
++  RING_FADES = 500;
++const GIVEN = [
++  "givesDo",
++  "givesRe",
++  "givesMi",
++  "givesFa",
++  "givesSol",
++  "givesLa",
++  "givesTi",
++] as const;
+ const SEVEN: ComicPanel = {
+   backdrop: "hum-catches",
+   width: 1,
+   ms: 4800,
+   camera: camera(4800, [-1, 0, 1.03], [1, 0, 1.03]),
+-  cues: Object.values(KEEPER_NOTES).map((semitones, i) => ({
+-    at: LIGHTS_CATCH.first + i * LIGHTS_CATCH.every,
+-    cue: "keeperNote" as const,
+-    volume: LOUD.note,
+-    semitones,
+-  })),
++  cues: GIVEN.map((cue, i) => {
++    const at = LIGHTS_CATCH.first + i * LIGHTS_CATCH.every;
++    return {
++      at,
++      cue,
++      volume: LOUD.note,
++      cutAfter: RINGS_TO - at,
++      fadeOut: RING_FADES,
++    };
++  }),
+   actors: shapes(),
+   caption: "storyintro.film.seven",
+   captionAt: 500,
+@@ -356,11 +354,11 @@ const WRONG_NOTE: ComicPanel = {
+       volume: LOUD.bird,
+       cutAfter: BOBWHITE.bob,
+     },
+-    ...wrongNote(WRONG.at),
++    // (Between SOL and LA: no Keeper's note. cues/song.ts)
++    { at: WRONG.at, cue: "wrongHum", volume: LOUD.wrong },
+     { at: WRONG.windAgain, cue: "leavesPass", volume: LOUD.leaves },
+   ],
+   sound: {
+-    ...AIR,
+     hush: [{ at: WRONG.at, why: "The wrong note takes the meadow with it." }],
+   },
+   actors: [
+@@ -399,7 +397,7 @@ const WRONG_NOTE: ComicPanel = {
+       tilt: 9,
+       size: "loud",
+       at: WRONG.at,
+-      until: 4000,
++      until: 4300,
+     },
+   ],
+   caption: "storyintro.film.wrong",
+@@ -536,15 +534,8 @@ export const PREMIERE_FILM: Comic = {
+  * rings out. The story opens on a question, but the film ends on a note that
+  * is finished.
+  */
+-export const TITLE_CUES: ComicPanel["cues"] = (
+-  [
+-    [700, "sol", 0.5],
+-    [1150, "mi", 0.55],
+-    [1650, "do", 0.9],
+-  ] as const
+-).map(([at, note, share]) => ({
+-  at,
+-  cue: "keeperNote" as const,
+-  volume: LOUD.note * share,
+-  semitones: KEEPER_NOTES[note],
+-}));
++export const TITLE_CUES: ComicPanel["cues"] = [
++  { at: 700, cue: "givesSol", volume: LOUD.note * 0.5 },
++  { at: 1150, cue: "givesMi", volume: LOUD.note * 0.55 },
++  { at: 1650, cue: "givesDo", volume: LOUD.note * 0.9 },
++];
+diff --git a/tests/unit/story-premiere-film.test.ts b/tests/unit/story-premiere-film.test.ts
+index 79f47e810..0ab671231 100644
+--- a/tests/unit/story-premiere-film.test.ts
++++ b/tests/unit/story-premiere-film.test.ts
+@@ -14,6 +14,7 @@ import {
+ import { LIGHTS_CATCH } from "../../apps/client/src/story/comic/backdrops/hum";
+ import { WAVES_BREAK } from "../../apps/client/src/story/comic/backdrops/premiere-places";
+ import {
++  UNDER_SOUND,
+   levelAt,
+   quietStretches,
+ } from "../../apps/client/src/story/comic/comic-soundscape";
+@@ -25,7 +26,9 @@ import {
+   moodAt,
+ } from "../../apps/client/src/story/comic/comic-timing";
+ import { COMIC_CUES } from "../../apps/client/src/story/comic/cues";
++import { stopsAfter } from "../../apps/client/src/story/comic/cues/cue";
+ import { HEARD_MS } from "../../apps/client/src/story/comic/cues/heard-for";
++import { KEEPER_CUES } from "../../apps/client/src/story/comic/cues/keepers";
+ import { KEEPER_NOTES } from "../../apps/client/src/story/comic/cues/notes";
+ import { storyintro as EN } from "../../apps/client/src/i18n/areas/storyintro/en";
+ import { fakeRig } from "./fake-rig";
+@@ -38,8 +41,8 @@ const at = (line: string): ComicPanel => {
+   if (!panel) throw new Error(`no picture of the premiere says "${line}"`);
+   return panel;
+ };
+-/** The wrong note, both of it. */
+-const wrong = () => at("wrong").cues!.filter((c) => c.cue === "sour");
++/** The wrong note. */
++const wrong = () => at("wrong").cues!.filter((c) => c.cue === "wrongHum");
+ const TONGUES = import.meta.glob<Record<string, Record<string, string>>>(
+   "../../apps/client/src/i18n/areas/storyintro/*.ts",
+   { eager: true },
+@@ -102,42 +105,44 @@ describe("the song", () => {
+ 
+   it("lights a light with every Keeper's note, and leaves them lit", () => {
+     const { cues } = at("seven");
+-    expect(cues!.map((c) => c.semitones)).toEqual(notes);
++    // (Each in its own Keeper's voice, made at its pitch: cues/keepers.ts.)
++    expect(cues!.map((c) => c.cue)).toEqual(Object.keys(KEEPER_CUES));
+     expect(cues!.map((c) => c.at)).toEqual(
+       notes.map((_, i) => LIGHTS_CATCH.first + i * LIGHTS_CATCH.every),
+     );
+   });
+ 
+-  /** The sour recording sounds 207.1 Hz and the Keepers' DO 261.6 (both by
+-   *  FFT): so much over the DO below it. */
+-  const SOUR = 12 * Math.log2(207.1 / (261.6 / 2));
+-
+-  it("is broken by a note that is no Keeper's: between two, near neither", () => {
+-    expect(wrong()).toHaveLength(2);
+-    for (const { semitones } of wrong())
+-      for (const note of notes)
+-        expect(Math.abs(SOUR + semitones! - note), `${note}`).toBeGreaterThan(
+-          0.7,
+-        );
++  it("has every Keeper's note gone before the next picture's first", () => {
++    for (const c of at("seven").cues!)
++      expect(c.at + stopsAfter(c), c.cue).toBeLessThan(at("seven").ms!);
+   });
+ 
+-  it("is broken twice over: both of it are heard, and grate on each other", () => {
+-    const [first, second] = wrong();
+-    expect(second.at - first.at).toBeGreaterThan(100);
+-    const apart = second.semitones! - first.semitones!;
+-    expect(apart).toBeGreaterThan(0.4);
+-    expect(apart).toBeLessThan(1);
++  /** The wrong hum sounds 207.7 Hz (scripts/sounds/voices/song.py), the
++   *  Keepers' DO 523.3: so much over the DO below it. */
++  const WRONG_ONE = 12 * Math.log2(207.7 / (523.25 / 4));
++
++  it("is broken by a note that is no Keeper's: between two, near neither", () => {
++    const [it, ...more] = wrong();
++    expect(more).toEqual([]);
++    expect(it.at).toBe(WRONG.at);
++    expect(it.semitones).toBeUndefined();
++    for (const note of notes)
++      expect(Math.abs(WRONG_ONE - note), `${note}`).toBeGreaterThan(0.7);
+   });
+ 
+   it("is hummed to its end first; after the wrong note nobody makes a sound", () => {
+     const cues = at("wrong").cues!;
+-    const hum = cues.filter((c) => c.cue === "mm");
+-    expect(hum).toHaveLength(4);
+-    const ends = Math.max(...hum.map((c) => c.at + c.cutAfter!));
+-    expect(wrong()[0].at - ends).toBeGreaterThan(400);
+-    const last = Math.max(...wrong().map((c) => c.at));
++    const hum = cues.filter((c) => /^song/.test(c.cue));
++    expect(hum.map((c) => c.cue)).toEqual([
++      "songDo",
++      "songRe",
++      "songMi",
++      "songSol",
++    ]);
++    const ends = Math.max(...hum.map((c) => c.at + HEARD_MS[c.cue]));
++    expect(WRONG.at - ends).toBeGreaterThan(300);
+     // (Only the leaves do: "the places behind it", below.)
+-    const after = cues.filter((c) => c.at > last);
++    const after = cues.filter((c) => c.at > WRONG.at);
+     expect(after.map((c) => c.cue)).toEqual(["leavesPass"]);
+   });
+ 
+@@ -205,10 +210,9 @@ describe("the places behind it", () => {
+   it("stay under the song in the meadow, well under it", () => {
+     for (const line of ["world", "wrong"]) {
+       const quiet = quietStretches(at(line));
+-      const [hum] = at(line).cues!.filter((c) => c.cue === "mm");
++      const [hum] = at(line).cues!.filter((c) => c.cue === "songDo");
+       const level = levelAt(quiet, hum.at + 100);
+-      expect(level, line).toBeGreaterThan(0.5);
+-      expect(level, line).toBeLessThan(1);
++      expect(level, line).toBe(UNDER_SOUND);
+     }
+   });
+ 
+@@ -252,8 +256,7 @@ describe("arms that hang (armsLow)", () => {
+ describe("the title's sound", () => {
+   it("gives the title a tail that comes to rest on DO", () => {
+     const last = TITLE_CUES!.at(-1)!;
+-    expect(last.cue).toBe("keeperNote");
+-    expect(last.semitones).toBe(KEEPER_NOTES.do);
++    expect(last.cue).toBe("givesDo");
+     expect(last.cutAfter).toBeUndefined();
+     expect(Math.max(...TITLE_CUES!.map((c) => c.at))).toBe(last.at);
+     // Only what the film has loaded already.
