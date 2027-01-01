@@ -11,6 +11,10 @@ import { turnBlinks, withTurn } from "../turn-lids";
 import { CHAPTER_1_ACTING } from "./chapter-1";
 import { CHAPTER_2_ACTING } from "./chapter-2";
 import { CHAPTER_3_ACTING } from "./chapter-3";
+import { CHAPTER_4_ACTING } from "./chapter-4";
+import { CHAPTER_5_ACTING } from "./chapter-5";
+import { CHAPTER_6_ACTING } from "./chapter-6";
+import { CHAPTER_7_ACTING } from "./chapter-7";
 import type { ActingSheet, Cue, PanelActing, When } from "./sheet";
 
 /** Every chapter's sheet, by comic id. */
@@ -18,6 +22,10 @@ export const ACTING_SHEETS: Readonly<Record<string, ActingSheet>> = {
   ...CHAPTER_1_ACTING,
   ...CHAPTER_2_ACTING,
   ...CHAPTER_3_ACTING,
+  ...CHAPTER_4_ACTING,
+  ...CHAPTER_5_ACTING,
+  ...CHAPTER_6_ACTING,
+  ...CHAPTER_7_ACTING,
 };
 
 const AFTER_BUBBLE = /^b(\d+)([+-]\d+)?$/;

@@ -67,7 +67,6 @@ describe("the sheets of acting", () => {
         const at = from ?? panel.actors.findIndex((a) => a.who === who),
           actor = panel.actors[at];
         if (!actor || offstage || isGuest(who) || isCopy(actor)) return [];
-        if (actor.layer) return [];
         if (asleepAt(actor, 0) || actor.acts || parts[names[at]!]) return [];
         return [`${where}: ${names[at]}`];
       }),
@@ -79,6 +78,16 @@ describe("the sheets of acting", () => {
     for (const { panel, where } of PANELS)
       for (const actor of panel.actors)
         if (isCopy(actor)) expect(actor.acts, where).toBeUndefined();
+  });
+
+  it("hold one pose from the start in the scenery", () => {
+    for (const { panel, where } of PANELS)
+      for (const { layer, who, acts = [] } of panel.actors)
+        if (layer && acts.length)
+          expect(
+            acts.map(({ at }) => at),
+            `${where}, ${who}`,
+          ).toEqual([undefined]);
   });
 
   it("go on in order, each back before the next if it goes back", () => {
