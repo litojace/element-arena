@@ -49,6 +49,9 @@ Mossloth and Terradon. From the side: those, Lumoth and Pyranda.
 
 - A paw never touches the face, the chin or the top of the head: the arms are
   too short, as in the film. Thinking is a tilted head and paws on the belly.
+- Mossloth sitting with its paws in its lap: its long claws come out under its
+  feet (seen 31 Dec). It needs its own lap for sitting before a comic uses
+  `worry` or `shy` on a seated Mossloth.
 - From behind, nobody's arms bend: they are hidden.
 - A thing held in a paw does not tip with the wrist.
 - Guests (Keepers, villagers, pets) have rigs of their own: they get the lean

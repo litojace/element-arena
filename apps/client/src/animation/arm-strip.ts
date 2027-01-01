@@ -3,7 +3,7 @@
  * (arm-bend.ts) in thin slices: its fur, line, sleeve, cuff, bracelet and
  * claws are the ones the champion or its costume has.
  */
-import { STEP, type ArmPlace } from "./arm-bend";
+import { STEP, type ArmLine, type ArmPlace } from "./arm-bend";
 
 /** Slices past each end of the line, for the round of the paw and its claws,
  *  art units; and how far to each side of it is taken. */
@@ -31,7 +31,7 @@ export interface ArmArt {
 }
 
 /** The line with straight ends on, a place for each slice. */
-function slicesOf(places: readonly ArmPlace[], out: 1 | -1): ArmPlace[] {
+export function slicesOf(places: readonly ArmPlace[], out: 1 | -1): ArmPlace[] {
   const beyond = (p: ArmPlace, by: number): ArmPlace => ({
     ...p,
     x: p.x + Math.sin(p.heading) * by * out,
@@ -48,6 +48,11 @@ function slicesOf(places: readonly ArmPlace[], out: 1 | -1): ArmPlace[] {
     ...run(paw, (i) => beyond(end, (i + 1) * STEP)),
   ];
 }
+
+/** How far from its shoulder an arm may be drawn however it bends, claws and
+ *  all, art units: its picture reaches as far to every side. */
+export const reachOf = ({ headings, jointAt }: ArmLine) =>
+  Math.ceil((headings.length - jointAt) * STEP + PAST.paw);
 
 /** Where each slice starts, in steps, whole or not: closer where it bends. */
 function cutsOf(places: readonly ArmPlace[], fadesTo: number): number[] {

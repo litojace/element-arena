@@ -11,9 +11,9 @@ import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { addCanvasTexture } from "../canvas-texture";
 import { armsOf, type ActedArm, type Acting, type Arm } from "./acting";
-import { bentHeadings, placesOf, STEP } from "./arm-bend";
+import { bentHeadings, placesOf } from "./arm-bend";
 import { armRun, type ArmRun } from "./arm-lines";
-import { ArmStrip } from "./arm-strip";
+import { ArmStrip, reachOf } from "./arm-strip";
 import { artWidths, wornLayers } from "./assets";
 import type { Facing } from "./controller";
 import type { TwinOrder } from "./twin-order";
@@ -58,8 +58,6 @@ const OUTWARD = { front: 0.35, side: 0.6 } as const;
 const SHOULDER_GOES = 5;
 /** Of its way there, the raised drawing takes over. */
 const RAISED_BY = 0.3;
-/** Room round the arm for its claws, art units. */
-const CLAWS = 16;
 /** Art units a rig unit, and the middle of the art. */
 const ART = 2;
 const MIDDLE = [100, 130] as const;
@@ -133,7 +131,7 @@ class BentArm {
       { strip, scale } = this.stripOf(drawing, run, now),
       { line, out } = run,
       long = line.headings.length - line.jointAt,
-      half = Math.ceil(long * STEP + CLAWS),
+      half = reachOf(line),
       size = Math.ceil(half * 2 * scale);
     if (this.under?.size !== size) this.letGo();
     this.under ??= new PaintedArm(this.scene, this.order, arm, size);

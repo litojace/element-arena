@@ -8,6 +8,7 @@ import {
   STEP,
   type ArmBend,
 } from "../../apps/client/src/animation/arm-bend";
+import { reachOf, slicesOf } from "../../apps/client/src/animation/arm-strip";
 import { armRun, type ArmRun } from "../../apps/client/src/animation/arm-lines";
 import { GESTURES } from "../../apps/client/src/story/comic/acting/gestures";
 
@@ -70,6 +71,19 @@ describe("an arm that bends", () => {
           at = places[line.jointAt];
         expect(at.x, id).toBeCloseTo(line.joint[0], 6);
         expect(at.y, id).toBeCloseTo(line.joint[1], 6);
+      }
+  });
+  it("stays in its picture to the tips of its claws", () => {
+    for (const { name, dir, arm } of POSES)
+      for (const [id, { line, out }] of runs(dir)) {
+        const bend = bentBy(arm, { upper: 1, fore: 1 }),
+          places = slicesOf(placesOf(line, bentHeadings(line, bend), out), out),
+          [x, y] = line.joint;
+        for (const p of places)
+          expect(
+            Math.max(Math.abs(p.x - x), Math.abs(p.y - y)),
+            `${id} ${name}`,
+          ).toBeLessThanOrEqual(reachOf(line));
       }
   });
   it("is as it was drawn before it sets off", () => {

@@ -376,6 +376,44 @@ opening out of that fight (`carried`) opens on the second (`opensAt`,
 **`heading`** on a panel letters a title in its middle, large, from `at` on: the
 story's own name on its last page.
 
+## Acting
+
+A champion who talks or listens acts: `acts: [{ does: "worry", at: 500 }]`
+names a gesture (`acting/gestures.ts`), and its arms, body, head, ears, tail
+and face go into it together and out again. `until` ends it; without one it
+passes into the next, or stays to the panel's end and its still. `paw` says
+which paw leads from the front. The gestures are the same for every champion
+and skin; how big and how slow each makes them is its manner
+(`acting/manners.ts`).
+
+Choosing them:
+
+- **From the words, and to whom they are said.** Write down for each bubble who
+  speaks, what they feel and why they move, then pick the gesture. No reason,
+  no gesture.
+- **One at a time.** The speaker acts; a listener answers small (`listen`,
+  `nod`, `think`), a little later, never everybody at once. About 0.4 s of rest
+  comes before the next.
+- **Look, act, rest.** The face goes first by itself, then head, body, upper
+  arm and forearm.
+- **Paws stay clear** of faces, bubbles and each other. A paw that holds
+  something stays as it is, and the other one acts. Somebody with a thing under
+  their near arm talks facing `down`, `gaze` to the other one: side on, the
+  free paw is hidden.
+- **A head turns behind shut eyes.** Put the change of face or gaze 70 ms
+  before the turn; that blink is enough, so no `blink` beat beside it.
+- **Not while its legs walk.**
+
+Arms keep their length and bend at the elbow (`animation/arm-bend.ts`): the
+rig's own picture of the arm is laid along the bent line, so every skin's
+sleeve comes along. Who has no arm to bend (tentacles, wings, fins, paws folded
+under a cloth) acts with body, head, ears and tail.
+
+Look at a gesture on any champion and skin, with the harness server running:
+`npx tsx scripts/story-acting/pose-sheet.ts out.png down tidefin,voltkit:moonlit-tea rest,explain,hips`.
+`tests/unit/story-acting.test.ts` reads every comic for turns with open eyes,
+two blinks in a row and gestures on the walk.
+
 ## Things in a panel
 
 - **A painted thing** (`props`, `picture: "camp-dummy"`): a picture from any
