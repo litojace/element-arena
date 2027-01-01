@@ -54,6 +54,26 @@ story's friends, in fights, the Lobby, the Plaza, results and comics.
 - It needn't match real life: the right place where it touches, the right size,
   and never over a thing it shouldn't cover (owner, 31 Dec).
 
+## The shadow under a tail
+
+In the Lobby and on the results' stage the one shadow at a figure's feet goes
+on under a tail that lies near the floor: 12 rig units past the tail's end,
+pale there. It is still one shape, and the side away from the tail is as it
+was. It belongs to the shadow only: the aura keeps the ground's ellipse
+(`ground.ts`).
+
+- `animation/tail-shade.ts`: how far it goes, from the tail's measured
+  underside in the pose being drawn. So a new look needs no number here. It is
+  0 for who floats, for a tail held up, and in a hop.
+- `art/stage-shade.ts`: writes that to the page, as `--tail-reach` (shares of the
+  shadow's rim), when it has changed by half a unit, and at most 120 units a
+  second. Low's and Reduce motion's stills have it from their resting tail.
+- `themes/poster/stage-shade.css`: draws it.
+
+Two in a row never darken the floor twice: no shadow reaches its neighbor's
+(`tests/visual/stage-shade.spec.ts`, `tests/unit/tail-shade.test.ts`). Fights
+and the Plaza keep round shadows.
+
 ## Joins, ends and fire
 
 - A limb, ear, horn or tail turns about its root, and the root stays inside the

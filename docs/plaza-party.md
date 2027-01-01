@@ -18,6 +18,9 @@ screen adds only the place: `lobby-party.css` and the Lobby's rule in
 - **Who is here:** a member who isn't at the Plaza has a gray, dim face, and
   the Party sheet says "At the Plaza" for the ones who are.
 - **No party yet:** an Invite button stands in the same place.
+- **What is said at the top of a phone** (Auto's line, a toast over the open
+  keys) keeps clear of it: under the whole row, or no wider than the chip
+  leaves it (`themes/poster/plaza.css`, `plaza/plaza.css`).
 - **Where it stands:** under the player card on a computer or tablet; on a
   phone beside Today, clear of the walk stick, chat and the action buttons.
   With the keys open it keeps its icon and count. While you fish or Today's

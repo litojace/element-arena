@@ -104,7 +104,7 @@ export interface Stance {
 /** Where the floor is under a body's middle, standing or so far `seated`. */
 export const floorUnder = (seated: number) =>
   SOLES + (SEAT_GROUND - SOLES) * seated;
-interface Picture {
+export interface Picture {
   x: number;
   y: number;
   rotation: number;

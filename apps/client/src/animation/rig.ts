@@ -35,7 +35,14 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { fainting, stillAloft } from "./fainting";
-import { FAR_SOLE, floorUnder, groundHolds, layTail } from "./on-ground";
+import {
+  FAR_SOLE,
+  floorUnder,
+  groundHolds,
+  layTail,
+  type Stance,
+} from "./on-ground";
+import { tailShade } from "./tail-shade";
 import { tailBeat, tailSway } from "./tail-sway";
 import { AuralynxFloat } from "./auralynx-float";
 import {
@@ -1005,6 +1012,14 @@ export class FighterRig {
     this.castLight?.prepare(this.skillColor(skinOfSuffix(this.suffix)));
     for (const [part, image] of this.images) this.show(image, this.dir, part);
   }
+  /** Its body over the floor as it was last drawn. */
+  private stance?: Stance;
+  /** How far past its rim, `rim` from its middle, its shadow goes on under its
+   *  tail (rig units), as it was last drawn, from the front. */
+  tailShade(rim: number) {
+    const tail = this.images.get("tail");
+    return tail && this.stance ? tailShade({ ...this.stance, tail }, rim) : 0;
+  }
   /**
    * Pose and draw the fighter standing at (x, y), its feet line's origin.
    * `groundY` is the screen y of its ground point (its shadow's centre)
@@ -1971,7 +1986,7 @@ export class FighterRig {
         (inAir ? 1 - seated : 1) *
         groundHolds(lifted);
     if (!floats && isLateral(dir)) legL.y -= FAR_SOLE * stands * (1 - onSeat);
-    const laid = layTail(tail, {
+    this.stance = {
       id: this.character,
       suffix: this.suffix,
       dir,
@@ -1981,8 +1996,8 @@ export class FighterRig {
       turn: this.root.rotation,
       stands,
       seated: onSeat,
-    });
-    this.meets("tail", laid);
+    };
+    this.meets("tail", layTail(tail, this.stance));
     if (redesign?.backWeapon)
       this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
