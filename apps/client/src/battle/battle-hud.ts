@@ -1,3 +1,4 @@
+import { shownFloor } from "../spire/weekly/challenge";
 import {
   basicInterval,
   CHARACTERS,
@@ -60,8 +61,11 @@ import {
   savePracticePrefs,
 } from "../practice-panel";
 import { prismCourt } from "../prismatail-controls";
+import { lowGraphics } from "../graphics-quality";
 import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
 import { showPartyPrizes } from "../party/party-prizes";
+import { showSpirePrizes } from "../spire/prize/reveal";
+import { weeklyRecord } from "../spire/weekly/record";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { showEighthButton } from "../story/floor/eighth-button";
@@ -145,7 +149,7 @@ export function bindBattleHud(deps: Deps) {
 function whereLine(s: Snapshot) {
   if (s.story) return stageKicker(s.story.stageId, s.story.encore);
   if (s.raid?.spire)
-    return `${HUD.spire} · ${t("match.hud.floor", { n: s.raid.spire.floor })}`;
+    return `${HUD.spire} · ${t("match.hud.floor", { n: shownFloor(s.raid.spire) })}`;
   const where = s.raid ? HUD.raid : arenaName(s.arena);
   return `${where} · ${s.practice ? HUD.practiceKind : s.raid ? HUD.boss : HUD.online}`;
 }
@@ -562,7 +566,41 @@ export function renderBattle() {
         progress: arenaProgress(state),
         auto: soloBriefing === state.code,
       },
+      {
+        highest: accountsUI().spire?.highestFloor,
+        weekly: accountsUI().spire?.weekly,
+        avatar: accountsUI().avatar,
+        pets: accountsUI().petsWoken,
+      },
     );
+    const climb = state.raid.spire;
+    // Between floors: the Lobby hears of it, never in the middle of a fight.
+    if (climb && !climb.set && state.phase !== "playing")
+      accountsUI().noteSpireFloor(
+        Math.max(
+          0,
+          ...climb.saves
+            .filter((v) => v.status === "saved")
+            .map((v) => v.floor),
+        ),
+      );
+    if (climb?.set && state.phase === "finished")
+      accountsUI().noteSpireWeek(
+        weeklyRecord(accountsUI().spire?.weekly, climb.set, myId),
+      );
+    if (climb && state.phase === "finished")
+      showSpirePrizes(climb, myId, {
+        champion: me.character,
+        pets: accountsUI().petsWoken,
+        worn: {
+          economy: accountsUI().economy ?? null,
+          look: accountsUI().raidLook ?? {},
+          avatar: accountsUI().avatar,
+          low: lowGraphics(),
+        },
+        wearLook: (slot, id) => accountsUI().wearLook(slot, id),
+        wearPetLook: (id) => accountsUI().wearPetLook(id),
+      });
     if (state.phase === "finished")
       showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
         accountsUI().wearLook(r.slot as RaidSlot, r.id),

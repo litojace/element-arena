@@ -34,7 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "つづける",
   "storymap.stages": "ステージ",
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
-  "storymap.doneAll": "章クリア！スターも全部ゲット。さすが！",
+  "storymap.doneAll": "章クリア！スターも全部。みんなで歌にしよう！",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
   // A comic's last page: the chapter that comes next.
@@ -52,6 +52,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.comic.next": "そのあとの話。バトルなし、読むだけ。",
   "storymap.comic.read": "読む",
   "storymap.comic.opening": "ちょっと待って、マンガをひらくよ…",
+  "storymap.coming": "ちょっと待って、もうすぐ着くよ…",
   "storymap.kind.duel": "決闘",
   "storymap.kind.teams": "チーム戦",
   "storymap.kind.ffa": "乱戦",
@@ -94,7 +95,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.friend.keeperIn": "第{n}章のキーパーを倒そう",
   "storymap.friend.as": "{name}でキーパーを倒そう",
   "storymap.friend.later": "続きは先の章で",
-  "storymap.friend.done": "もう大親友。公式認定だよ。",
+  "storymap.friend.done": "文句なしの大親友。",
   "storymap.friend.up": "なかよし度アップ",
   "storymap.friend.avatarRule": "ストーリーでハート{all}個もらうと使えるよ。",
   "storymap.friend.avatarLocked":

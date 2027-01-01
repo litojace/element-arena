@@ -25,6 +25,7 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid.js";
+import { RingSpacer } from "./snoozaku-ring-gaps.js";
 const S = SOMNARA;
 /** Attacks Somnara keeps casting while a dream runs (chapter 1 / later). */
 const DREAM_SAFE_FIRST = new Set<RaidAttack>([
@@ -62,6 +63,10 @@ export class SomnaraArena extends RaidArena {
   protected previousDreamer = "";
   protected occupied = new Map<string, DreamRune | undefined>();
   private ringHits = new Map<number, Set<string>>();
+  private readonly ringSpacer = new RingSpacer(
+    S.lullaby.speed,
+    RULES.jumpCooldown + 0.3,
+  );
   protected runeCallAt = new Map<string, number>();
   /** Who stepped the last wrong rune (undefined: the dream ran out). */
   protected wrongStep?: string;
@@ -112,6 +117,7 @@ export class SomnaraArena extends RaidArena {
     this.sharedUntil = this.nextStepAt = 0;
     this.occupied.clear();
     this.ringHits.clear();
+    this.ringSpacer.forget();
     this.runeCallAt.clear();
     this.trailAt.clear();
   }
@@ -717,6 +723,7 @@ export class SomnaraArena extends RaidArena {
   }
   protected override worldStep(dt: number, boss: Fighter) {
     const r = this.raid;
+    this.spaceLullabies();
     this.stepDream();
     if (this.time >= this.thrashAt) {
       this.thrashAt = Infinity;
@@ -988,7 +995,22 @@ export class SomnaraArena extends RaidArena {
     }
   }
   /** A Lullaby ring reaches a raider, jumped or not. */
-  protected ringReached(_p: Fighter) {}
+  protected ringReached(p: Fighter) {
+    this.ringSpacer.heard(p.id, this.time);
+  }
+  /**
+   * Two songs at once still leave everyone their jump (snoozaku-ring-gaps.ts).
+   * Peril 1-2 keep their quick rhythm, and a story's stage (`partyRule`) the
+   * fight it was tuned with.
+   */
+  private spaceLullabies() {
+    if (!this.smart() || this.partyRule) return;
+    this.ringSpacer.space(
+      this.raid.dreamRings ?? [],
+      this.time,
+      this.heroes().filter((p) => p.hp > 0),
+    );
+  }
   protected override botHint(
     bot: Fighter,
     input: Input,

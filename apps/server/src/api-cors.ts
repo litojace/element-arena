@@ -56,7 +56,11 @@ export function apiCors(
       );
       // The client reads the server's clock from every API answer
       // (apiClock below), so its countdowns don't trust the device clock.
-      res.setHeader("Access-Control-Expose-Headers", SERVER_TIME_HEADER);
+      // Retry-After: when to ask again after too many requests.
+      res.setHeader(
+        "Access-Control-Expose-Headers",
+        `${SERVER_TIME_HEADER}, Retry-After`,
+      );
       res.setHeader("Access-Control-Max-Age", "600");
     }
     if (req.method === "OPTIONS") {

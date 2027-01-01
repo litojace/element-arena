@@ -37,7 +37,8 @@ async function share() {
 }
 const askAgain = () => void deps.request("rematch");
 const toLobby = () => void deps.request("lobby");
-const exit = () => void deps.leave();
+/** Lobby always means the Lobby, after a raid and a climb too (owner, 30 Dec). */
+const exit = () => void deps.leave(false);
 /** The story stage that just ended, with whether it is won. */
 function endedStage() {
   const me = state?.players.find((p) => p.id === myId);

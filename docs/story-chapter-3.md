@@ -4,16 +4,17 @@ The script is `docs/story/chapter-3.md` on `claude/story-design`. This page
 says what builds it, and which pictures have to be painted again when a
 champion's drawing changes.
 
-| Part                              | Where                                                                                        |
-| --------------------------------- | -------------------------------------------------------------------------------------------- |
-| Stages, stars and rewards         | `packages/shared/src/story/chapters/c3.ts`                                                   |
-| What T8 says                      | `packages/shared/src/story/lines/c3.ts`                                                      |
-| T8's fight and "Lights On"        | `apps/server/src/story/keepers/inkpurr.ts` and `inkpurr/`                                    |
-| T8 on screen                      | `apps/client/src/story/keepers/inkpurr*.ts`                                                  |
-| Words in six languages            | `apps/client/src/i18n/areas/story/c3-*.ts`                                                   |
-| The comic                         | `apps/client/src/story/comic/chapters/chapter-3-*.ts`, a file per stop on the trail          |
-| Backdrops and things in the scene | `scenery/paint/gardens*.ts`, `scenery/paint/snoozaku-shape.ts` and `backdrops/gardens.ts`    |
-| Who lives there                   | `cast/gardens-people.ts` (pets the game has) and `cast/inkpurr*.ts` (the raid's own drawing) |
+| Part                       | Where                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| Stages, stars and rewards  | `packages/shared/src/story/chapters/c3.ts`                                                   |
+| What T8 says               | `packages/shared/src/story/lines/c3.ts`                                                      |
+| T8's fight and "Lights On" | `apps/server/src/story/keepers/inkpurr.ts` and `inkpurr/`                                    |
+| T8 on screen               | `apps/client/src/story/keepers/inkpurr*.ts`                                                  |
+| Words in six languages     | `apps/client/src/i18n/areas/story/c3-*.ts`                                                   |
+| The comic                  | `apps/client/src/story/comic/chapters/chapter-3-*.ts`, a file per stop on the trail          |
+| Backdrops                  | `backdrops/gardens.ts`, modeled in `scripts/comic-blender/`                                  |
+| Things in the scene        | `scenery/paint/gardens*.ts`, `scenery/paint/snoozaku-shape.ts`                               |
+| Who lives there            | `cast/gardens-people.ts` (pets the game has) and `cast/inkpurr*.ts` (the raid's own drawing) |
 
 (`scenery/`, `backdrops/` and `cast/` are in `apps/client/src/story/comic/`.)
 

@@ -1,0 +1,61 @@
+/* Poster: a coin amount in a line (ui/coin-words.ts): the coin, then the
+   amount in the coins' gold. They never part at a line's end. */
+:root[data-ui="poster"] .coin-words {
+  color: var(--tx-coin);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A notice of nothing but coins ("+20"): larger, there is room. */
+:root[data-ui="poster"] #toast .coin-words.is-alone {
+  font-size: 1.45em;
+  line-height: 1.2;
+}
+/* On a first catch's gold tag the amount is ink, as the tag's words are. */
+:root[data-ui="poster"] .pz-catch-card em .coin-words {
+  color: inherit;
+}
+/* (Named on the catch card too: its own svg rule is the fish's size.) */
+:root[data-ui="poster"] .coin-words .ui-coin,
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .coin-words .ui-coin {
+  width: 1.35em;
+  height: 1.35em;
+  /* Its middle on the digits' middle, and no line grows for it (the negative
+     margins, which the alignment counts from). */
+  margin: -0.2em 0.3em -0.2em 0;
+  vertical-align: -0.115em;
+}
+/* (Smaller where room is tight: on the tag, clear of its edges, and under a
+   medal's title in the results, clear of its letters.) */
+:root[data-ui="poster"] .rx-moments .coin-words .ui-coin,
+:root[data-ui="poster"] .plaza-layer .pz-catch-card em .coin-words .ui-coin {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: 0.01em;
+}
+/* On a notice the coin drops in, turning once, with one small bounce. */
+:root[data-ui="poster"] :is(#toast, .pz-catch-card) .coin-words .ui-coin {
+  animation: coin-land 0.6s 0.12s both;
+}
+@keyframes coin-land {
+  from {
+    opacity: 0;
+    transform: translateY(-0.7em) rotateY(-360deg);
+    animation-timing-function: ease-in;
+  }
+  55% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translateY(-0.18em);
+    animation-timing-function: ease-in;
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  :is(#toast, .pz-catch-card)
+  .coin-words
+  .ui-coin {
+  animation: none;
+}

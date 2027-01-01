@@ -3,9 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import {
   DAILY_SPARK_XP,
-  MAX_PLAYER_LEVEL,
   SEASON_RULES,
-  levelThreshold,
   seasonRules,
   seasonTheme,
 } from "../../packages/shared/src/journey";
@@ -17,6 +15,9 @@ const veteran = "00000000-0000-4000-8000-000000000351", // past Lv 50 before 035
   seasoned = "00000000-0000-4000-8000-000000000353",
   racer = "00000000-0000-4000-8000-000000000354";
 const LATEST = "035_level_100_daily_spark.sql";
+/** What replaced 035's grants, and what replaced its curve (level-curve.test.ts). */
+const GRANTS = "20261217130000_colors_rewards.sql",
+  CURVE = "20270101090000_levels_60_to_100.sql";
 const login = (id: string) =>
   db.exec(
     `reset role;select set_config('request.jwt.claim.sub','${id}',false);set role authenticated`,
@@ -55,6 +56,14 @@ const balance = (pid: string) =>
     "select coalesce((select balance from public.arena_wallets where player_id=$1),0)::int v",
     [pid],
   );
+const levelRows = () =>
+  value<string>(
+    "select string_agg(ref||'='||amount, ',' order by ref::int) v from public.arena_coin_ledger where player_id=$1 and reason='level'",
+    [veteran],
+  );
+/** The veteran's level coins after 035, and after 035 ran again. */
+let paidOnce: { levels: string; balance: number },
+  paidAgain: { levels: string; balance: number };
 
 beforeAll(async () => {
   db = new PGlite();
@@ -74,66 +83,44 @@ beforeAll(async () => {
     await login(id);
     await db.query("select public.arena_me()");
   }
-  // 130,000 XP was "max level 50" before; it is Lv 70 now.
+  // 130,000 XP was "max level 50" before; 035 makes it Lv 70.
   await db.exec(
     `reset role;insert into public.arena_player_xp values('${veteran}',130000)`,
   );
-  for (const f of files.filter((f) => f >= LATEST))
-    await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
+  const run = async (f: string) =>
+    db.exec(
+      "reset role;" + (await readFile("supabase/migrations/" + f, "utf8")),
+    );
+  const paid = async () => ({
+    levels: await levelRows(),
+    balance: await balance(veteran),
+  });
+  for (const f of files.filter((f) => f >= LATEST && f < CURVE)) await run(f);
+  paidOnce = await paid();
+  // 035 again, then the latest versions of the grants it replaces, while its
+  // curve is still the one in force.
+  for (const f of [LATEST, GRANTS]) await run(f);
+  paidAgain = await paid();
+  for (const f of files.filter((f) => f >= CURVE)) await run(f);
 }, 60000);
 afterAll(async () => db.close());
 
-it("stores the same level curve as the shared code at every boundary", async () => {
-  await db.exec("reset role");
-  const rows = (
-    await db.query<{ l: number; t: string; at: number; below: number }>(
-      `select l, public.arena_level_threshold(l)::text t,
-        public.arena_level_for(public.arena_level_threshold(l)) at,
-        public.arena_level_for(public.arena_level_threshold(l)-1) below
-       from generate_series(1,100) l order by l`,
-    )
-  ).rows;
-  expect(rows).toHaveLength(MAX_PLAYER_LEVEL);
-  for (const r of rows) {
-    expect(Number(r.t)).toBe(levelThreshold(r.l));
-    expect(r.at).toBe(r.l);
-    expect(r.below).toBe(Math.max(1, r.l - 1));
-  }
-  expect(
-    (
-      await db.query<{ a: number; b: number; c: number }>(
-        "select public.arena_level_for(-5) a, public.arena_level_for(431624) b, public.arena_level_for(2000000000) c",
-      )
-    ).rows[0],
-  ).toEqual({ a: 1, b: 99, c: 100 });
-});
-
 it("pays the new levels once to a player already past Lv 50, even when 035 runs again", async () => {
-  const levelRows = () =>
-    value<string>(
-      "select string_agg(ref||'='||amount, ',' order by ref::int) v from public.arena_coin_ledger where player_id=$1 and reason='level'",
-      [veteran],
-    );
   const expected = Array.from({ length: 20 }, (_, i) => `${51 + i}=100`).join(
     ",",
   );
-  expect(await levelRows()).toBe(expected);
   // Lv 51–70 at 100 each, and the one-time 500 at Lv 25 and 1,500 at Lv 70
   // (20261217130000, Colors' replacement).
   const PAID = 2000 + 500 + 1500;
-  expect(await balance(veteran)).toBe(PAID);
+  expect(paidOnce).toEqual({ levels: expected, balance: PAID });
+  expect(paidAgain).toEqual(paidOnce);
   await login(veteran);
   const titles = (
     await db.query<{ m: any }>("select public.arena_me() m")
   ).rows[0].m.ownedTitles.map((t: any) => t.name);
   expect(titles).toContain("Arena Veteran");
   expect(titles).not.toContain("Mythic Champion");
-  // 035 again, then the latest versions of the functions it replaces
-  // (20261217130000's season and level grants), as production has them.
-  for (const f of [LATEST, "20261217130000_colors_rewards.sql"])
-    await db.exec(
-      "reset role;" + (await readFile("supabase/migrations/" + f, "utf8")),
-    );
+  // Still the same once the later curve is in.
   expect(await levelRows()).toBe(expected);
   expect(await balance(veteran)).toBe(PAID);
 });

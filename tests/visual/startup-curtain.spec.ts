@@ -58,6 +58,48 @@ async function watchUncoveredHub(page: Page, now = false) {
   else await page.addInitScript(sampleUncoveredHub);
 }
 
+/** The curtain's own waits (startup-curtain.ts), set for this page. */
+async function curtainWaits(
+  page: Page,
+  waits: Partial<Record<"CURTAIN_CAP_MS" | "MUSIC_WAIT_MS", number>>,
+) {
+  await page.route(/\/startup-curtain\.ts(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    let body = await response.text();
+    for (const [name, ms] of Object.entries(waits)) {
+      const set = new RegExp(`${name} = [\\d_e.]+`);
+      expect(body).toMatch(set);
+      body = body.replace(set, `${name} = ${ms}`);
+    }
+    await route.fulfill({ response, body });
+  });
+}
+
+/** What an uncovered hub showed in one frame (sampleUncoveredHub). */
+interface HubFrame {
+  name: string;
+  coins: boolean;
+  signedIn: boolean;
+}
+
+/**
+ * What the page has noted in `list` for each uncovered frame, once there is
+ * one. The curtain goes by its own clock: on a busy renderer it can fade, be
+ * gone and be read as gone from here before the page draws its next frame
+ * (CI, 31 Dec 2026).
+ */
+async function uncoveredFrames<T>(page: Page, list: string) {
+  const frames = await page.waitForFunction(
+    (name) => {
+      const seen = (window as any)[name] as unknown[];
+      return seen.length > 0 && [...seen];
+    },
+    list,
+    { timeout: 10_000 },
+  );
+  return (await frames.jsonValue()) as T[];
+}
+
 /**
  * Whether the curtain's percentage has yet read its bar's own value. Watched
  * in the page, at every change of either: the bar moves on in steps, so on a
@@ -144,12 +186,7 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
     await page.evaluate(() => document.fonts.ready);
     await snap(page, info, "startup-curtain-loading-844x390");
     await connectUntilUncovered(page);
-    const seen = (await page.evaluate(() => (window as any).__uncovered)) as {
-      name: string;
-      coins: boolean;
-      signedIn: boolean;
-    }[];
-    expect(seen.length).toBeGreaterThan(0);
+    const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
     for (const frame of seen)
       expect(frame).toEqual({ name: "Cindrake", coins: true, signedIn: true });
     await snap(page, info, "startup-curtain-lifted-844x390");
@@ -171,12 +208,17 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
+    // Never lifted by its longest waits here: the song has to lift it.
+    await curtainWaits(page, {
+      CURTAIN_CAP_MS: 120_000,
+      MUSIC_WAIT_MS: 120_000,
+    });
     await page.addInitScript(() => {
       localStorage.setItem("ea-hub-scene", "lobby");
       // Every song "decodes" to a short silent buffer, the first (the
-      // Lobby's) in 3 s, as on a slow phone: longer than the scene takes to
-      // settle. Not the browser's own decoder: CI's Chromium can't decode
-      // AAC, and the curtain's wait is what is tested here.
+      // Lobby's) long after the scene has settled, as on a slow phone. Not
+      // the browser's own decoder: CI's Chromium can't decode AAC, and the
+      // curtain's wait is what is tested here.
       const w = window as any;
       for (const proto of [
         w.BaseAudioContext?.prototype,
@@ -191,19 +233,23 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
         ) {
           const first = !w.__decodes;
           w.__decodes = (w.__decodes ?? 0) + 1;
-          const result = new Promise<AudioBuffer>((done) =>
-            setTimeout(
-              () =>
-                done(
-                  new AudioBuffer({
-                    length: 3200,
-                    numberOfChannels: 2,
-                    sampleRate: 32000,
-                  }),
-                ),
-              first ? 3000 : 50,
-            ),
-          );
+          const decoded = () =>
+            new AudioBuffer({
+              length: 3200,
+              numberOfChannels: 2,
+              sampleRate: 32000,
+            });
+          // The Lobby's song comes in 4 s after the Lobby is drawn, however
+          // long that took: only a curtain that waits for it is still up.
+          const lobbyDrawn = async () => {
+            while (!document.querySelector("#lobby-fighter-art.is-ready"))
+              await new Promise((next) => setTimeout(next, 50));
+          };
+          const result = (first ? lobbyDrawn() : Promise.resolve())
+            .then(
+              () => new Promise((next) => setTimeout(next, first ? 4000 : 50)),
+            )
+            .then(decoded);
           result.then(ok, fail);
           return result;
         };
@@ -229,10 +275,7 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
     });
     await page.goto("/");
     await connectUntilUncovered(page);
-    const seen = (await page.evaluate(
-      () => (window as any).__uncoveredMusic,
-    )) as boolean[];
-    expect(seen.length).toBeGreaterThan(0);
+    const seen = await uncoveredFrames<boolean>(page, "__uncoveredMusic");
     expect(seen.every(Boolean)).toBe(true);
     // A duel's song and the endings decode after it, in the background;
     // the raid's and the Spire's wait for their rooms.
@@ -317,15 +360,7 @@ test("signed out, the curtain lifts to the front door without connecting", async
 test("a profile that never answers cannot trap the player behind the curtain", async ({
   page,
 }) => {
-  await page.route(/\/startup-curtain\.ts(?:\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const body = await response.text();
-    expect(body).toMatch(/CURTAIN_CAP_MS = [\d_e.]+/);
-    await route.fulfill({
-      response,
-      body: body.replace(/CURTAIN_CAP_MS = [\d_e.]+/, "CURTAIN_CAP_MS = 1500"),
-    });
-  });
+  await curtainWaits(page, { CURTAIN_CAP_MS: 1500 });
   await slowProfile(page, ["/api/account"], -1);
   await page.goto("/");
   await expect(page.locator("#server-startup")).toBeVisible();
@@ -339,8 +374,9 @@ test("a profile that never answers cannot trap the player behind the curtain", a
 });
 
 /**
- * The account route answers after `sessionStorage["slow-account"]` ms (or
- * fails, for "fail"), and notes when it did: a reload keeps the setting.
+ * The account route, for `sessionStorage["slow-account"]` "held", answers
+ * once the test calls `__answerAccount()`; for "fail" it fails. A reload
+ * keeps the setting.
  */
 async function controlledAccount(page: Page) {
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
@@ -349,13 +385,13 @@ async function controlledAccount(page: Page) {
       response,
       body: `${await response.text()}
 const copyFetch = window.fetch.bind(window);
+const accountHeld = new Promise((resolve) => (window.__answerAccount = resolve));
 window.fetch = async (input, init) => {
   const path = new URL(String(input), location.href).pathname;
   const slow = sessionStorage.getItem("slow-account");
   if (path === "/api/account" && slow) {
     if (slow === "fail") return Response.json({ error: "Down for a moment." }, { status: 503 });
-    await new Promise((resolve) => setTimeout(resolve, Number(slow)));
-    window.__accountAnswered = true;
+    await accountHeld;
   }
   return copyFetch(input, init);
 };`,
@@ -400,34 +436,29 @@ test("a returning player's hub is drawn from this device's copy, not after the p
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await controlledAccount(page);
+    // Never lifted by its cap here: the saved copy has to lift it.
+    await curtainWaits(page, { CURTAIN_CAP_MS: 120_000 });
     // First start: the profile loads, and this device keeps a copy of it.
     await page.goto("/");
     await connectUntilUncovered(page);
     await expect.poll(() => savedCopy(page)).toContain('"cindrake"');
     expect(await savedCopy(page)).toContain("voltkit-stormcrown");
-    // Next start, with the profile slow to answer.
-    await page.evaluate(() => sessionStorage.setItem("slow-account", "6000"));
+    // Next start, with the profile not answering yet: held until the curtain
+    // has lifted, however slow this machine is (a 6 s wait ran out on CI, 29
+    // and 31 Dec 2026).
+    await page.evaluate(() => sessionStorage.setItem("slow-account", "held"));
     await watchUncoveredHub(page);
     await page.reload();
     await connectUntilUncovered(page);
-    // The curtain lifted on the saved copy before the profile answered.
-    expect(await page.evaluate(() => !!(window as any).__accountAnswered)).toBe(
-      false,
+    // The curtain lifted on the saved copy.
+    expect(await page.evaluate(() => (window as any).__account.fromCopy)).toBe(
+      true,
     );
-    const seen = (await page.evaluate(() => (window as any).__uncovered)) as {
-      name: string;
-      coins: boolean;
-      signedIn: boolean;
-    }[];
-    expect(seen.length).toBeGreaterThan(0);
+    const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
     for (const frame of seen)
       expect(frame).toEqual({ name: "Cindrake", coins: true, signedIn: true });
     // The fresh profile replaces it, and is kept again.
-    await expect
-      .poll(() => page.evaluate(() => !!(window as any).__accountAnswered), {
-        timeout: 15_000,
-      })
-      .toBe(true);
+    await page.evaluate(() => (window as any).__answerAccount());
     await expect
       .poll(() => page.evaluate(() => (window as any).__account.fromCopy))
       .toBe(false);
@@ -557,7 +588,7 @@ for (const size of [
  */
 async function withPaintings(page: Page, ids: string[]) {
   const stand = [
-    "/assets/backgrounds/elemental-horizon.webp",
+    "/assets/backgrounds/plaza-lobby-f340a3b8.webp",
     "/assets/backgrounds/lobby-backdrop-d99b61e6.webp?next-art",
   ];
   await page.route(/\/loading-art\.ts(?:\?|$)/, async (route) => {
@@ -703,7 +734,7 @@ for (const size of [
       await expect(curtain).toHaveClass(/has-painting/);
       await expect(curtain.locator(".server-startup-painting")).toHaveAttribute(
         "src",
-        /elemental-horizon/,
+        /plaza-lobby/,
       );
       // Nothing over the painting but the name, the bar and its runner:
       // no tip (the owner, 27 Nov 2026).
@@ -907,10 +938,7 @@ test("logging in from the front door is covered until the Lobby is complete", as
   await snap(page, info, "curtain-login-844x390");
   await connectUntilUncovered(page);
   await expect(page.locator("#lobby-play")).toBeVisible();
-  const seen = (await page.evaluate(() => (window as any).__uncovered)) as {
-    signedIn: boolean;
-  }[];
-  expect(seen.length).toBeGreaterThan(0);
+  const seen = await uncoveredFrames<HubFrame>(page, "__uncovered");
   for (const frame of seen) expect(frame.signedIn).toBe(true);
   expect(errors).toEqual([]);
 });

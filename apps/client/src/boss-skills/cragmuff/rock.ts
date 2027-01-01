@@ -118,6 +118,8 @@ export const clearOfMarks = (
   );
 /** The tint of rock whose heat has gone: dull, so it reads as harmless. */
 export const COLD = 0xa39a98;
+/** The tint of rock in the light of the seams beside it. */
+const LIT = 0xffdca8;
 /** A shadow under rock is soft to the eye with as many sides as this. */
 const SHADOW_SIDES = 12;
 /** The slab that leans as this piece does. */
@@ -129,6 +131,8 @@ export function drawHeaved(
   h: Heaved,
   age: number,
   o: Put = {},
+  /** How strong the light on its face is (0 to 1). */
+  lit = 0,
 ) {
   const up = (age - h.rises) / 0.13,
     down = (age - h.sinks) / 0.42;
@@ -152,7 +156,11 @@ export function drawHeaved(
     scale: h.scale,
     tall: Math.max(0.05, overshoot(up)) * (1 - 0.8 * smooth(down)),
     alpha: 1 - smooth((down - 0.45) / 0.55),
-    tint: blend(0xffffff, COLD, smooth((age - h.rises - 0.25) / 0.3)),
+    tint: blend(
+      blend(0xffffff, COLD, smooth((age - h.rises - 0.25) / 0.3)),
+      LIT,
+      0.8 * lit,
+    ),
     ...o,
   });
 }
@@ -227,10 +235,14 @@ export function drawBroken(
   reach: number,
   alpha: number,
   age: number,
+  light?: CrackLook["light"],
 ) {
   const g = stage.fx.floorSolid;
   drawPlates(g, floor.plates, reach, alpha);
-  drawCracks(g, floor.cracks, reach, breakLook(stage.chapter, alpha, age));
+  drawCracks(g, floor.cracks, reach, {
+    ...breakLook(stage.chapter, alpha, age),
+    light,
+  });
 }
 /** Dust rolling out from all round a circle's edge. */
 export function drawPuffs(

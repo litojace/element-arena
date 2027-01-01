@@ -14,7 +14,7 @@ import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Arms } from "../comic-timing";
-import type { Room } from "../still-sheet";
+import type { Room } from "../figure-room";
 import type { Carried } from "./carried";
 import type { CrownPlace } from "./seeing-stars";
 import type { GlassesPlace } from "./sunglasses";
@@ -32,7 +32,7 @@ export interface RigFrame {
   gaze?: Gaze;
   /** How far it has changed into its next look, 0 to 1. */
   changed: number;
-  /** How far it leans, degrees (champions). */
+  /** How far it leans, degrees (champions and villagers). */
   lean?: number;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
@@ -85,6 +85,8 @@ export interface ComicRig {
   glassesOn?(): readonly GlassesPlace[];
   /** The top of its head, just rendered, in the container it draws in. */
   crownOn?(): CrownPlace | undefined;
+  /** What grows on its head, just rendered, if anything does. */
+  crestOn?(): Phaser.GameObjects.Image | undefined;
   /**
    * How far its move has it off the ground just now, rig units (a cheer's
    * bounce): its shadow draws in with it. A figure that never hops has none.

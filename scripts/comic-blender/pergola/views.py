@@ -1,6 +1,6 @@
 """Straight ahead under the vines. The posts stand on row 708, the lattice
-behind them on row 674. Everything is laid out in the comic's picture units
-(scenery/paint/shade-pergola.ts); that evening it is seen from farther along,
+behind them on row 674. Everything is laid out in the comic's picture units;
+that evening it is seen from farther along,
 and past its end comes its mirror."""
 from panel_camera import PanelCamera
 

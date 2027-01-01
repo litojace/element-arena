@@ -156,6 +156,12 @@ const lines: Lines<typeof server> = {
     "La práctica de jefes ya no está disponible. Recarga el juego.",
   "server.raid.spireSaved":
     "Para subir más allá de la zona 1 necesitas tu avance guardado.",
+  "server.raid.weekOver":
+    "Empezó una nueva semana. Sal y abre el nuevo desafío.",
+  "server.raid.weeklySaved":
+    "Difícil necesita tu avance guardado. Inténtalo de nuevo en un momento.",
+  "server.raid.weeklyHard":
+    "Todos deben superar el piso {floor} para jugar en Difícil.",
 
   // Story mode (apps/server/src/story/).
   "server.story.closed": "El modo historia aún no está abierto.",

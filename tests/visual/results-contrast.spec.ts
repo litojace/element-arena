@@ -88,6 +88,7 @@ for (const [name, grounds] of [
   });
 
 // A coin's shadow lay over the mark of "Lần" under it.
+// (The coin has none since 31 Dec 2026, coin-ring.spec.ts: XP's icon does.)
 test("an icon's shadow takes nothing off the words under it", async ({
   browser,
 }) => {
@@ -107,7 +108,7 @@ test("an icon's shadow takes nothing off the words under it", async ({
     },
   );
   await settled(page);
-  const words = page.locator(".rx-reward.is-coins small");
+  const words = page.locator(".rx-reward.is-xp small");
   /** How many pixels are the words' own color, whole. A letter's soft edge is
    *  part ground, darker over the shadow though the word lies on top: with
    *  every pixel over 170 counted, one edge pixel (173 bare, 170 over the
@@ -140,7 +141,7 @@ test("an icon's shadow takes nothing off the words under it", async ({
     );
   const drawn = await inked();
   await page.addStyleTag({
-    content: ".rx-icon { filter: none !important; }",
+    content: ".rx-icon > * { filter: none !important; }",
   });
   const bare = await inked();
   expect(bare).toBeGreaterThan(200);

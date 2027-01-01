@@ -17,6 +17,8 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    something the fighter wears, just as wide as they are (Alma Mexicana's skirt:
    `between` in `signature/pens.ts`). The face, the name and the health bar
    stay clear, the fighter's own and everyone else's.
+   It stays there while the fighter hops from side to side in it, on the
+   results' stage too (`FxContext.standX`).
    The fighter's own shadow is the court's: a scene draws none, unless it
    lays a floor that hides it (ice, a pool, a dance floor), and then puts the
    same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
@@ -48,6 +50,8 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    Its tile in the Shop and the Wardrobe is that same moment, fitted to its
    outline and larger the higher its tier (`art/tile-fill.ts`,
    `tests/visual/shop-tile-ranks.spec.ts`): pick one that is full.
+   Medium draws all of a scene, but may leave out a furthest row that the
+   rows before it mostly hide (`noBackRow`: Guard of Honor's back pair).
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
@@ -211,7 +215,7 @@ closes and is back as it breaks (`seen`, told to the fight and the Plaza by
 `FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
 
 **Behind its fighter's back, not over it.** What a Mythical wears on its back
-at Stage III, a Void Knight's rune seal and shards or a Goldmend's halo, is
+at Stage III, a Void Knight's rune seal or a Goldmend's halo, is
 nearer than the scene behind it (owner, 27 Dec 2026: the greatsword lay over
 the halo). Behind the fighter, from far to near: the ring on the floor, the
 scene or the ultimate's strike, then the back's own light (`voidKnight` in
@@ -321,9 +325,12 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                          |
 | High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them         |
 | Octave (`octave-entrance`)                       | entrance | eight stumps rise like stairs, a seed hops up them and sprouts into a note                       |
+| Going Up (`spire-going-up-entrance`)             | entrance | a brass cage lift comes up on its cable, dings and folds its gate open                           |
+| Guard of Honor (`spire-honor-guard-victory`)     | victory  | three pairs of empty armor salute along a runner; one helmet falls off                           |
+| The Summit (`spire-summit-victory`)              | victory  | an evening sky over clouds; a seven-story lighthouse lights up and turns its beam                |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                               |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor        |
-| Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a column of molten fire melts it, a drake winding up it |
+| Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a tornado of fire drills down and melts it              |
 | Kraken Grasp (Shadopus)                          | ultimate | an ink pool to the true edge; arms rise from holes, close like a cage and fling                  |
 | Crystal Cage (Auralynx)                          | ultimate | faceted crystal towers grow in a ring, plough inward over the floor and shatter                  |
 | Riptide Wave (Tidefin)                           | ultimate | a breaking wave with a curling lip stands behind the white water that strikes                    |
@@ -356,7 +363,7 @@ to a speck or a small copy of itself. A flame goes out through `flare()`
 | Live Wire (Coilemur)      | a rubber cable frayed at its copper end, looped round a foe; it pulls taut and reddens, then snaps |
 | Magnet Lash (Coilemur)    | a red horseshoe magnet on a braided copper cable; it clanks on and is reeled in                    |
 | Static Clamp (Coilemur)   | two jumper clips bite a foe; the coil between them glows to its middle, then goes off and jumps    |
-| Cinder Snap (Cindrake)    | a jaw of ember teeth, coal at the root and white at the point, snaps shut on its reach             |
+| Cinder Snap (Cindrake)    | three claw marks of flame rake across its reach, char at the rim and pale at the core, and fade    |
 | Crest Flare (Cindrake)    | its crest's fire fans out over the cone in tongues, forks and curls                                |
 | Magma Leap (Cindrake)     | fire streams off its tail; slabs bend up round a pit of lava where it lands                        |
 | Heat Cracks (Cindrake)    | the floor round it breaks into plates with fire in the gaps                                        |

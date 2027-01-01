@@ -65,9 +65,15 @@ describe("long cloth on a seated champion", () => {
     expect(seatedArt(standing)).toContain('transform="translate(0 -4)"');
   });
 
-  it("costs a look without long cloth nothing", () => {
-    for (const who of ["tidefin", "cindrake"] as CharacterId[])
-      expect(seatedAssets(rigAssets(who))).toEqual([]);
+  it("costs a look without long cloth its legs' copies and no more", () => {
+    for (const who of ["tidefin", "cindrake"] as CharacterId[]) {
+      const copies = seatedAssets(rigAssets(who)).map((c) => c.key);
+      expect(copies.length, who).toBeGreaterThan(0);
+      for (const key of copies)
+        expect(key).toMatch(/-leg[LR](~[a-z0-9-]+)*~seated$/);
+    }
+    // One without legs to sit on needs nothing.
+    expect(seatedAssets(rigAssets("shadopus"))).toEqual([]);
   });
 
   it("folds as the seat comes down, not before, and hangs again after", () => {

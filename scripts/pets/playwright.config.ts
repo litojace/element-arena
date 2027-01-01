@@ -7,12 +7,13 @@ import visual from "../../tests/visual/playwright.config";
  *
  *   npx playwright test --config scripts/pets/playwright.config.ts
  *
+ * and in the story's pages (comic-pages.spec.ts, -g "comic pages").
  * PETS_OUT=<folder> sets where the pictures go; PETS_SKINS=<ids> the skins.
  */
 export default defineConfig({
   ...visual,
   testDir: ".",
-  testMatch: "places.spec.ts",
+  testMatch: "*.spec.ts",
   timeout: 180_000,
   fullyParallel: true,
   workers: 1,

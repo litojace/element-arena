@@ -181,7 +181,7 @@ const lines: Lines<typeof raidData> = {
   "raid.attack.prison.summary":
     "거품에 갇혀 보스 쪽으로 떠내려가요. 공격 연타 (아니면 팀원이 터뜨려요).",
   "raid.attack.prison.tip":
-    "팀원이 3번 치면 거품이 터져요. 혼자면 보스 입에 닿기 전에 공격 연타로 탈출해요.",
+    "팀원이 3번 치면 거품이 터져요. 혼자면 보스에게 닿기 전에 공격 연타로 탈출해요.",
   "raid.attack.lunge": "그림자 돌진",
   "raid.attack.lunge.summary":
     "그림자에서 나에게 어두운 선이 뻗어요. 옆으로 비켜요.",
@@ -270,9 +270,9 @@ const lines: Lines<typeof raidData> = {
     "Fizz는 +, Crackle은 − 전하를 띠고, 플레이어도 모두 + 아니면 −예요. 쌍둥이를 방전시키는 건 반대 기호 공격뿐 (같은 기호는 튕겨요). 시간이 끝나기 전에 둘 다 방전시켜요. 나눠서 안 치면 충전된 쪽이 과부하돼요.",
   "raid.attack.short-circuit": "합선",
   "raid.attack.short-circuit.summary":
-    "과충전된 광선 위에 다 같이 서서 충격을 나눠요.",
+    "과충전된 광선 위에 올라서요. 올라선 사람끼리 충격을 나눠요.",
   "raid.attack.short-circuit.tip":
-    "쌍둥이가 링크를 과충전해요. 점프로 못 넘는 굵은 광선이에요. 발사 때 위에 있던 사람끼리 충격을 나눠요. 아무도 없으면 아레나 전체에 방전돼요. 다 같이 올라가요.",
+    "쌍둥이가 링크를 과충전해요. 점프로 못 넘는 굵은 광선이에요. 발사 때 위에 있던 사람끼리 충격을 나눠요. 아무도 없으면 아레나 전체에 방전돼요. 다 같이 올라가요. (혼자라면: 혼자 올라서도 충격이 작아요.)",
   "raid.attack.umbral-prism": "그림자 프리즘",
   "raid.attack.umbral-prism.summary":
     "프리즘이 깨지기 전에 표시된 사람에게 빛을 보내요.",
@@ -334,7 +334,7 @@ const lines: Lines<typeof raidData> = {
   "raid.chapter.tidewyrm.2": "물때가 바뀌어요",
   "raid.chapter.tidewyrm.2.objective": "섬을 나눠요. 갇힌 팀원을 꺼내요.",
   "raid.chapter.tidewyrm.2.detail":
-    "밀물이 바닥을 잠그고 (섬엔 2명까지), 역류가 모두를 끌어당기고, 거품 감옥이 한 명을 보스 입으로 데려가요. 3번 쳐서 터뜨려요. 이제 파도가 높으니 섬에 서요.",
+    "밀물이 바닥을 잠그고 (섬엔 2명까지), 역류가 모두를 끌어당기고, 거품 감옥이 한 명을 보스에게 데려가요. 3번 쳐서 터뜨려요. 이제 파도가 높으니 섬에 서요.",
   "raid.chapter.tidewyrm.3": "만조",
   "raid.chapter.tidewyrm.3.objective": "계속 좌초시켜요. 연속 공격을 버텨요.",
   "raid.chapter.tidewyrm.3.detail":
@@ -505,7 +505,7 @@ const lines: Lines<typeof raidData> = {
     "미러 차지로 Fizz는 +, Crackle은 −, 플레이어도 모두 + 아니면 −로 표시돼요. 쌍둥이를 방전시키는 건 반대 기호뿐 (같은 기호는 튕겨요). 나눠서 시간 안에 둘 다 방전 안 시키면 충전된 쪽이 과부하돼요. 혼자면 도중에 기호가 뒤집혀요. 링크 빔은 점프, 돌진 레인은 둘 다 나가요.",
   "raid.chapter.ascendant.storm-twins.2": "과충전",
   "raid.chapter.ascendant.storm-twins.2.objective":
-    "합선을 나눠요. 휘는 돌진 조심.",
+    "합선은 빔 위에서 버텨요. 휘는 돌진 조심.",
   "raid.chapter.ascendant.storm-twins.2.detail":
     "합선으로 링크가 과충전돼 점프로 못 넘는 굵은 광선이 돼요. 다 같이 올라가 충격을 나누지 않으면 아레나 전체에 방전돼요. 나눈 자리는 정전기가 되니 내려와요. 2명이 서 있으면 미러 차지 중에도 공격이 계속되고, 3명이면 쌍둥이가 연쇄와 박수를 둘 다 써요. 쌍둥이 돌격이 도중에 링크 빔으로 바뀌기도 해요. 새 경고는 전부 표시돼요. 팀원을 살리려고 무릎 꿇은 사람을 노려요.",
   "raid.chapter.ascendant.storm-twins.3": "각성한 폭풍",

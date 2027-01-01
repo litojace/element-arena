@@ -16,10 +16,12 @@ import { hasOwnShadow, isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Arms } from "./comic-timing";
 import type {
+  ComicActor,
   Facing,
   RibbonTie,
   ThingInHand,
   WornGlasses,
+  WornStone,
 } from "./comic-types";
 import type { Stance } from "./figure-box";
 
@@ -35,6 +37,8 @@ export interface PoseOrder {
   /** The other ways it looks before (ComicActor.turns): their art is fitted too. */
   turnsFrom?: readonly Facing[];
   shell: boolean;
+  /** In the stone it sleeps in (ComicActor.stone). */
+  stone?: WornStone;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
   /** Its arms hang, side on (ComicActor.armsLow). */
@@ -45,8 +49,6 @@ export interface PoseOrder {
   silhouette?: boolean;
   /** Its yuzu has a stripe burned across it (ComicActor.singed). */
   singed?: boolean;
-  /** Without its skin's effects (ComicActor.noEffects). */
-  noEffects?: boolean;
   /** How brightly its lights burn (ComicActor.light). */
   light?: number;
   /** Turned about its middle, degrees clockwise (ComicActor.tilt). */
@@ -59,6 +61,8 @@ export interface PoseOrder {
   crest?: number;
   /** Its crest is bent over double (ComicActor.crest). */
   crestBent?: boolean;
+  /** How far its head is bowed, degrees (ComicActor.nod). */
+  nod?: number;
   /** Its arms at the panel's end, if one is held out to the last. */
   arms?: Arms;
   /** It bears something up at the panel's end (ComicActor.bears). */
@@ -69,6 +73,10 @@ export interface PoseOrder {
   stars?: boolean;
   /** Leaning, in degrees (ComicActor.lean). */
   lean?: number;
+  /** Its head leans on its neck, in degrees (ComicActor.headLean). */
+  headLean?: number;
+  /** Its seat is in the air (ComicActor.meditates). */
+  meditates?: true;
   /** Changed into its next look (ComicActor.changes), as the still shows it. */
   changed?: boolean;
   /** Tied to two who bob (ComicActor.tied). */
@@ -93,18 +101,24 @@ const inItsLight = ({ who, light }: PoseOrder) => !!light && hasOwnShadow(who);
 
 /**
  * `order` with nothing but its body: what it is sized by. A champion in its
- * own look, not a skin's, and no stars over it; a guest without the light that
+ * own look, not a skin's, its head up, and no stars over it; a guest without the light that
  * gives it a shadow.
  */
 export const inOwnLook = (order: PoseOrder): PoseOrder => ({
   ...order,
   skin: null,
   stars: undefined,
+  stone: undefined,
+  headLean: undefined,
   light: inItsLight(order) ? undefined : order.light,
 });
 /** Whether its picture holds more than what it is sized by. */
 export const hasMoreOn = (order: PoseOrder) =>
-  !!order.skin || !!order.stars || inItsLight(order);
+  !!order.skin ||
+  !!order.stars ||
+  !!order.stone ||
+  !!order.headLean ||
+  inItsLight(order);
 
 /** Every way it looks in its panel: at the end, and before each turn. */
 export const facingsOf = (order: PoseOrder): readonly Facing[] => [
@@ -122,18 +136,19 @@ export const poseKey = (p: PoseOrder) =>
     p.at,
     p.facing,
     p.shell ? "shell" : "",
+    p.stone ? JSON.stringify(p.stone) : "",
     p.emptyHands ? "empty-handed" : "",
     p.armsLow ? "arms-low" : "",
     p.bareHead ? "bare-headed" : "",
     p.silhouette ? "silhouette" : "",
     p.singed ? "singed" : "",
-    p.noEffects ? "no-effects" : "",
     p.light ?? "",
     p.tilt ?? 0,
     p.mirrored ? "mirrored" : "",
     p.edged ? "edged" : "",
     p.crest ?? "",
     p.crestBent ? "bent" : "",
+    p.nod ? `nod${p.nod}` : "",
     p.arms ? `${p.arms.near}/${p.arms.free}` : "",
     p.bears ? "bears" : "",
     p.glasses
@@ -141,6 +156,8 @@ export const poseKey = (p: PoseOrder) =>
       : "",
     p.stars ? "stars" : "",
     p.lean ?? "",
+    p.headLean ? `head${p.headLean}` : "",
+    p.meditates ? "meditates" : "",
     p.changed ? "changed" : "",
     p.mood ?? "",
     p.gaze ?? "",
@@ -262,6 +279,7 @@ export interface PaintedPose {
    * and stands on the ground, a still and its live rig alike. In a skin it
    * is the champion's own look's in this pose (inOwnLook): a tall hat or a
    * halo makes nobody smaller, nor a flame left at home bigger.
+   * (Its size: sizedBox, figure-size.ts.)
    */
   figure: PoseBox;
   /** How the figure stands, for its shadow (figure-shade.ts), likewise. */
@@ -305,15 +323,18 @@ export function poseFor(
     offer: arms?.free,
     shell: order.shell,
     armsLow: order.armsLow,
+    hugs: order.has?.hugged,
+    meditates: order.meditates,
+    headLean: ((order.headLean ?? 0) * Math.PI) / 180,
     mood,
     gaze,
     easesFace: true,
     asleep,
-    // No skin ring on the painted road: at the fight's perspective it sat
-    // too wide on the ground (owner, 18 Dec).
-    skinGround: false,
-    noEffects: order.silhouette || order.noEffects,
-    noSparks,
+    // No aura of its skin's, at its feet or round it: drawn for a fight's
+    // ground, it lay wrong on a painted one (owner, 31 Dec).
+    wornOnly: true,
+    noEffects: order.silhouette,
+    noSparks: noSparks || !!order.skin,
     softPuffs: true,
   };
 }
@@ -327,6 +348,13 @@ function heldFor({ who, at, pose }: PoseOrder) {
   const end = isGuest(who) ? soonest : lowestBob(who, pose, soonest);
   return { start: end - at * 1000, end };
 }
+
+/**
+ * Somebody who wakes in its panel (WornStone.wakes) as it is till then:
+ * asleep in its whole stone. Undefined for anyone else.
+ */
+export const inItsStone = (a: ComicActor): ComicActor | undefined =>
+  a.stone?.wakes === undefined ? undefined : { ...a, stone: {} };
 
 /**
  * Hold each rig still `at` seconds into its pose, as its own frames would. In
@@ -356,7 +384,7 @@ export function holdStill(
         crest: order.crest,
         arms: order.arms,
         bears: order.bears ? 1 : undefined,
-        noSparks: !order.skin,
+        noSparks: true,
       },
       x,
       y,

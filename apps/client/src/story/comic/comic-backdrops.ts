@@ -17,9 +17,8 @@ import {
   type SceneBox,
 } from "./backdrops/backdrop";
 import type { Pace } from "./pace";
-import type { Comic, ComicProp } from "./comic-types";
+import type { Comic } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
-import { PAINTED_ROCKS } from "./scenery/props";
 import { FRAME } from "./scenery/vale-frame";
 import { timed } from "./timed-picture";
 
@@ -36,48 +35,31 @@ export function picturesFor(backdrops: Iterable<ComicBackdrop>): string[] {
   return [...names];
 }
 
-/** A prop's painted picture: its own, or its rock's, if that has one. */
-const propPicture = (p: ComicProp): string | undefined =>
-  "picture" in p ? p.picture : PAINTED_ROCKS[p.rock];
-
-/** The painted props a comic's panels place, and what runs over them. */
-export function propPicturesFor(comic: Comic): string[] {
-  return comic.pages.flatMap((page) =>
+/** The painted props some pages' panels place, and what runs over them. */
+export function propPicturesFor({ pages }: Pick<Comic, "pages">): string[] {
+  return pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
       (panel.props ?? [])
-        .flatMap((p) => [
-          propPicture(p),
-          "runs" in p ? p.runs?.picture : undefined,
-          "struck" in p ? p.struck?.picture : undefined,
-        ])
+        .flatMap((p) => [p.picture, p.runs?.picture, p.struck?.picture])
         .filter((name) => name !== undefined),
     ),
   );
 }
 
 /**
- * Download and decode every picture a comic shows (its backdrops' and its
- * painted props'), before it opens.
+ * Download and decode every picture these pages show (their backdrops' and
+ * their painted props'), before they do.
  */
-export const loadScenery = (comic: Comic, pace: Pace) =>
+export const loadScenery = (shown: Pick<Comic, "pages">, pace: Pace) =>
   loadPictures(
     [
       ...picturesFor(
-        comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+        shown.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
       ),
-      ...propPicturesFor(comic),
+      ...propPicturesFor(shown),
     ],
     pace.fetch,
   );
-
-/** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
-export function paintedProp(
-  prop: ComicProp,
-  pictures: ReadonlyMap<string, HTMLImageElement>,
-) {
-  const name = propPicture(prop);
-  return name === undefined ? undefined : pictures.get(name);
-}
 
 /**
  * CSS for a picture lying at `box` in the frame. The frame is fitted to the

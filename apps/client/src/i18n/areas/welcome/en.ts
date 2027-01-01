@@ -58,10 +58,12 @@ export const welcome = {
   "welcome.auth.back": "← Back to log in",
   "welcome.auth.appleReveal": "Signed up with Apple?",
   "welcome.auth.apple": "Continue with Apple",
+  "welcome.auth.google": "Continue with Google",
   "welcome.auth.unavailable":
     "Sign-in isn't available right now. Try again in a bit.",
   "welcome.auth.signingIn": "Signing you in…",
   "welcome.auth.appleFailed": "Sign in with Apple didn't work.",
+  "welcome.auth.googleFailed": "Sign in with Google didn't work.",
   "welcome.auth.guest.wait": "Setting up your guest pass…",
   "welcome.auth.guest.off":
     "Guest play isn't on yet. Sign up or log in to jump in.",
@@ -195,15 +197,16 @@ export const welcome = {
   "welcome.shards.gainedOne": "+1 Void Shard · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} Void Shards · {fighter} {have}/{need}: Mythical ready to unlock",
-  "welcome.rival.beat": "You beat a rival! +{coins} coins",
+  "welcome.rival.beat": "You beat a rival! [coins]+{coins} coins[/coins]",
   "welcome.cup.points": "+{got} Cup points · {points} this weekend",
-  "welcome.cup.prize": "Weekend Cup: #{place} · +{coins} coins",
+  "welcome.cup.prize": "Weekend Cup: #{place} · [coins]+{coins} coins[/coins]",
   "welcome.cup.prizeShards":
-    "Weekend Cup: #{place} · +{coins} coins, +{shards} Void Shards",
+    "Weekend Cup: #{place} · [coins]+{coins} coins[/coins], +{shards} Void Shards",
   "welcome.cup.prizeChampion":
-    "Weekend Cup champ! +{coins} coins, +{shards} Void Shards, and the Cup frame is yours",
-  "welcome.bounty.claimed": "Bounty claimed! +{coins} coins",
-  "welcome.bounty.onYou": "{wins} wins in a row! Bounty on you: {coins} coins",
+    "Weekend Cup champ! [coins]+{coins} coins[/coins], +{shards} Void Shards, and the Cup frame is yours",
+  "welcome.bounty.claimed": "Bounty claimed! [coins]+{coins} coins[/coins]",
+  "welcome.bounty.onYou":
+    "{wins} wins in a row! Bounty on you: [coins]{coins} coins[/coins]",
 
   // Getting started.
   "welcome.guide.title": "Getting started",

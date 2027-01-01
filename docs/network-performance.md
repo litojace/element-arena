@@ -8,8 +8,9 @@ conditions; the scripts that produced the numbers are in `scripts/perf/` and
 
 The first pass below used 30 simulation ticks and 15 battle snapshots a
 second. **The current game uses 30 ticks and 30 snapshots a second**
-(section 17), on Render's **1c-2g: 1 CPU / 2 GB in Oregon**. The older
-0.5 CPU / 512 MB results are historical measurements, not current capacity.
+(section 17), since 30 Dec 2026 on Render's **0.5c-512mb: 0.5 CPU / 512 MB
+in Oregon** ("Current capacity" below). The "Historical results" for that
+size were measured at 15 snapshots a second, not today's 30.
 The server decides movement, damage, cooldowns and outcomes; clients send
 one input per tick.
 
@@ -354,7 +355,8 @@ from players' phones:
   median fps, 95th percentile frame time, share of time in frames that
   missed 30 fps, frames over 250 ms (stalls), graphics level and setting,
   canvas density, device memory and cores, plus the mode, players, bots,
-  raid boss and champion. No account or name. Slow frames are kept (only
+  raid boss and champion, and whether skills had their light (`skillLight`;
+  an older app sends none). No account or name. Slow frames are kept (only
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),
@@ -2223,13 +2225,14 @@ only shares mean anything; main efc72df):
 | Goldmend III                      | 109 of 530   | halo bands 58, its turning ornaments 35, ground ring 48, particles 31              |
 | Void Knight III                   | 88 of 529    | ground rune circle 74, orbiting shards 45, rune seal 21, smoke and sparks about 20 |
 
-(The layers of one row are measured one at a time and need not add up.)
+(The layers of one row are measured one at a time and need not add up. The
+Void Knight's orbiting shards were taken out on 30 Dec 2026.)
 
 **What is painted once** (`skins/ring-bake.ts`): what never turns and keeps
 its size and colour. The halo's light and bands, one picture for each view
 it stands in (facing the camera, away from it, edge-on to either side); a
 still ring on the ground, its alpha the frame's. What turns (fleurons,
-gems, diamonds, spokes, studs, rune ticks, the seal's runes, shards) is
+gems, diamonds, spokes, studs, rune ticks, the seal's runes) is
 still drawn live, so its strokes keep their width at every angle. A ring
 that grows or moves (a shockwave) is never a picture.
 
@@ -2951,10 +2954,37 @@ battle → Town → Shop → Wardrobe cycles (heap after GC):
 | Before | 29.5 | 37.3 | 43.6 | 50.3 | 56.0 | 61.0 MB |
 | After  | 31.0 | 31.9 | 30.7 | 31.6 | 31.7 | 31.1 MB |
 
-## Current capacity: Render 1c-2g (1 CPU / 2 GB, Oregon)
+## Current capacity: Render 0.5c-512mb (0.5 CPU / 512 MB, Oregon)
 
-**Since 23 Nov 2026 the server runs on the 1 CPU / 2 GB plan (`1c-2g`,
-$25/month, `render.yaml`)**, chosen ahead of the App Store launch. Read-only
+**Since 30 Dec 2026, 5:13 PM PT, the server runs on the 0.5 CPU / 512 MB
+plan (`0.5c-512mb`, `render.yaml`)**, chosen by the owner while few people
+play. In the week before, the busiest minute used 6% of one core and 203 MB
+(Render's metrics), and the busiest hour of the last 14 days had 7 matches.
+
+Measured the same day on main (d8a124c79) with `scripts/perf/server-load.ts
+--profile host`, 10 s warm-up and 30 s measured, one run each, the server
+process alone in a cgroup held to 0.5 CPU and 512 MB (Xeon 2.1 GHz, Node
+22.23.5; Render's own CPU may be faster or slower):
+
+| Rooms (players fighting) | CPU, % of one core | Tick p95 / p99 / max | Snapshots a second | Memory |
+| ------------------------ | -----------------: | -------------------- | -----------------: | -----: |
+| 6 (20)                   |                 12 | 3.1 / 3.6 / 6.3 ms   |                 30 | 187 MB |
+| 12 (40)                  |                 18 | 5.4 / 6.5 / 9.4 ms   |                 30 | 185 MB |
+| 18 (60)                  |                 23 | 6.5 / 7.7 / 56 ms    |                 30 | 210 MB |
+| 24 (80)                  |                 30 | 8.1 / 11.6 / 69 ms   |                 30 | 229 MB |
+| 36 (120)                 |                 45 | **59 / 87 / 191 ms** |                 30 | 191 MB |
+
+A tick has 33.3 ms. So up to about 60 people fighting at once is smooth, 80
+has a rare hitch, and 120 is not playable: the server spends its half core
+in bursts and is then held back. People in the Lobby or the Plaza, bots and
+spectators are not in this test. **Move back to `1c-2g` (here and in Render)
+before 2.0 opens, before an ad or a feature, or once about 40 people fight
+at the same time.**
+
+## Before 30 Dec 2026: Render 1c-2g (1 CPU / 2 GB, Oregon)
+
+**From 23 Nov to 30 Dec 2026 the server ran on the 1 CPU / 2 GB plan
+(`1c-2g`, $25/month)**, chosen ahead of the App Store launch. Read-only
 Render inspection on 23 Nov PT confirmed one instance in Oregon, a one-core
 CPU limit and 2,147,483,648 bytes of memory. Use the verified default
 `server-load.ts` profile above for all new capacity measurements. The
@@ -3296,6 +3326,48 @@ guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
 
+**Read again for the 2.0 pets (31 Dec 2026).** CI's Chromium (141, the
+headless shell) read 667 → 861 and 670 → 847 MB for them, where nine earlier
+runs of version 1's grew 34 to 110 MB. Why it read more is not known. In
+Chromium 159 here the two casts hold the same, the second dozen pets grew by:
+
+| Chromium 159                                 | Version 1's   | 2.0's         |
+| -------------------------------------------- | ------------- | ------------- |
+| whole Chromium, canvases in memory           | 99 to 139 MB  | 112 to 138 MB |
+| the same, `finishDrawing` undone             | 641 to 655 MB | 650 to 691 MB |
+| headless shell, canvases on its emulated GPU | 211 to 268 MB | 241 to 277 MB |
+
+In the headless shell undoing `finishDrawing` changes nothing, even with
+canvases in memory: a test there can't see the fault, and what grows is the
+GPU's own store. So the reading that is judged runs in the whole Chromium with
+canvases in memory, after a first dozen pets and once memory has fallen, at
+the same limit as before. (The table's other readings were taken once and are
+not in the test.)
+
+## Fine pictures of pets: only the last few are kept (31 Dec 2026)
+
+A pet's pictures are painted when it is first shown, never all 67 ahead, and
+used to stay until the game was closed. The 2.0 pets' parts are bigger than
+version 1's. It is their art, not empty room (they draw on 69% of their boxes,
+version 1's on 71%): the coats, hats and what is on their backs are larger.
+All five views of a pet's parts:
+
+| Where                          | Paint, px a unit | All 67, v1 → 2.0 | Heaviest pet |
+| ------------------------------ | ---------------- | ---------------- | ------------ |
+| A match, every graphics level  | 1.6              | 23 → 34 MB       | 0.7 → 0.9 MB |
+| The Shop's stage, on any phone | 6.4              | 341 → 498 MB     | 10 → 13 MB   |
+
+A match holds only its own fighters' pets. But a player who looked at every
+pet in the Shop held them all, 498 MB, until closing the game. Now paints
+finer than 3.2 px a unit are kept for the last four pets looked at
+(`pets/latest-kept.ts`, used by `pets/pet-paint.ts`): about 30 MB, at most
+some 50. An older pet is painted again when picked again. A match's, the
+Plaza's and the story's pictures stay as before, so nothing is painted twice
+in a fight. `tests/visual/pet-fine-kept.spec.ts` holds it.
+
+At Low the Lobby, the Shop and the Plaza paint no parts, only still pictures.
+A match paints its pets' parts at Low too; only Reduce motion shows a still.
+
 ## The same fight on two builds (25 Dec 2026)
 
 On 24 Dec a Moto G Stylus 2025 ran three battles in Chrome on e7abe1e far
@@ -3391,6 +3463,83 @@ what shows (`battle/shown-objects.ts`).
 fighters at Low, 2v2 and free-for-all, to 110 draws and 1.95 megapixels
 filled a frame. Both builds pass it. It fails when Low draws at 1.5 pixels
 instead of 1.25 (2.4 megapixels).
+
+## Requests a tap makes (30 Dec 2026)
+
+The owner, trying 2.0: putting on several skins in a row, or changing
+avatar again and again, said "too many requests". Every piece put on was
+one request, and the server's "account-changed" after it made the app load
+its whole account again: seven or eight more. All of `/api` then shared 120
+requests a minute for one address, so about a dozen quick taps used it up,
+and dressing 18 fighters in a set did so in one press.
+
+**What a tap costs.** HTTP requests to `/api`, counted in the visual harness
+with an answer 80 ms away (`tests/visual/net-server.ts` says what the real
+server says after a change). "1.x server" is the new app on a server that
+doesn't know `/api/wear`:
+
+| Action                                | Before | After | After, 1.x server |
+| ------------------------------------- | -----: | ----: | ----------------: |
+| An avatar                             |      9 |     1 |                 7 |
+| 10 avatars, each waiting for the last |     27 |    10 |                15 |
+| A title                               |     11 |     2 |                 7 |
+| An aura                               |     11 |     3 |                 8 |
+| A pet's look                          |     10 |     2 |                 7 |
+| A den                                 |      3 |     1 |                 1 |
+| A skin                                |     10 |     1 |                 6 |
+| Put on 5 pieces just bought           |     30 |     2 |                13 |
+| Dress 18 fighters in a set            |    137 |     2 |                26 |
+| Buy a cart (2 purchases)              |     18 |    10 |                14 |
+| Buy the set of 18                     |     15 |     8 |                12 |
+| Starting the game                     |     27 |    26 |                26 |
+| Open the Shop                         |      3 |     5 |                 3 |
+| Open the Wardrobe                     |      3 |     3 |                 3 |
+| Open Fighters                         |      0 |     0 |                 0 |
+| Open Friends                          |      1 |     1 |                 1 |
+| Open Ranks                            |      1 |     1 |                 1 |
+| Open Missions                         |      2 |     2 |                 2 |
+| Open the Journey                      |      0 |     0 |                 0 |
+| Open your profile                     |      7 |     7 |                 7 |
+| A minute in the Lobby                 |      2 |     2 |                 3 |
+| A match's end                         |      9 |     6 |                 6 |
+
+40 avatar taps in about 2.4 s: at most 3 requests in all (`request-budget.spec.ts`). The harness has no daily gift, so the old numbers for an aura, a pet's look, a den and a skin hold one or two asks for it (18 of the 137).
+
+**What you put on goes through one place**, `apps/client/src/wearing/`:
+
+- `wardrobe.ts` holds what you wear and is the one way to change it
+  (`wear`, `tap`). Screens read what shows (`AccountUI.economy`,
+  `raidLook`, `avatar`, `account`, `dens`), which has your choice at the
+  tap. Where the server's word matters (your party's friends read your look
+  from the database), read `.saved`.
+- `outbox.ts` keeps the last choice for each place (a fighter's skin, the
+  aura, the avatar…), waits 350 ms for the next tap (2 s at most), and sends
+  all of it in one request, never two at a time. A refused piece is dropped:
+  what is truly worn shows again, with one line.
+- `worn.ts` lays the choices over what the server said. What was saved in
+  the last 6 s is laid over a load too: it may have been asked for earlier.
+- `send-pieces.ts` asks `POST /api/wear` (up to 32 pieces; the answer names
+  the refused ones), or the older one-piece routes on an older server.
+- `account-news.ts` answers "account-changed": nothing for what this device
+  put on, the account alone after its own purchase, everything for the rest.
+- Leaving the app sends what waits at once. Before a match, a room or Ready,
+  the request waits for it (2.5 s at most, `net/request.ts`).
+
+A new thing to wear: a kind in `packages/shared/src/wearing.ts`, a line in
+`worn.ts`, `send-pieces.ts` and the server's `wearing/wear-pieces.ts`. Never
+a request of its own from the screen, and never a lock on the buttons while
+it is saved. Buying is the opposite: it waits for the server, and is never
+sent twice.
+
+**The server's limits** (`apps/server/src/limits/`) count a signed-in player
+by account, so a family behind one address isn't one player, with a ceiling
+for the address. Purchases, friend codes, reports, photos and account
+changes have smaller limits of their own. The app asks again quietly after
+"too many requests" (`net/patience.ts`): a read or a choice of what to
+wear, never a purchase or a claim.
+
+`tests/visual/request-budget.spec.ts` taps 40 times on the real screens and
+holds these numbers; `tests/unit/wearing.test.ts` has each rule by itself.
 
 ## Heat: what a resting screen costs (25 Dec 2026)
 

@@ -4,10 +4,12 @@ import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
+import { FxStrips, type StripPlace } from "./battle/fx-strips";
 import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { FloorMarks } from "./floor-marks/floor-marks";
 import type { Mark } from "./floor-marks/mark";
+import { Track, type TrackLook } from "./floor-marks/track";
 import { ScreenVeil, makeVeil } from "./screen-veil";
 import { fadeInOut, smoothstep } from "./animation/fade-curves";
 import { RULES } from "@arena/shared";
@@ -127,8 +129,22 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
-function makeTextures(scene: Phaser.Scene) {
-  if (scene.textures.exists("fx-glow")) return;
+/** How bright each of the two lights is from its middle (0) to its edge (1). */
+const GLOW_FALLS = [
+    [0, 1],
+    [0.18, 0.75],
+    [0.45, 0.22],
+    [1, 0],
+  ],
+  /** Nearly even for half its size: seen round what stands in its middle. */
+  BROAD_FALLS = [
+    [0, 1],
+    [0.3, 0.9],
+    [0.6, 0.5],
+    [0.85, 0.12],
+    [1, 0],
+  ];
+function makeLight(scene: Phaser.Scene, key: string, falls: number[][]) {
   const size = 128;
   // Plain canvases added as images: no pixel read-back (see canvas-texture).
   const canvas = document.createElement("canvas");
@@ -142,13 +158,16 @@ function makeTextures(scene: Phaser.Scene) {
     size / 2,
     size / 2,
   );
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.18, "rgba(255,255,255,0.75)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.22)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
+  for (const [at, alpha] of falls)
+    grad.addColorStop(at, `rgba(255,255,255,${alpha})`);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-  addCanvasTexture(scene.textures, "fx-glow", canvas);
+  addCanvasTexture(scene.textures, key, canvas);
+}
+function makeTextures(scene: Phaser.Scene) {
+  if (scene.textures.exists("fx-glow")) return;
+  makeLight(scene, "fx-glow", GLOW_FALLS);
+  makeLight(scene, "fx-broad", BROAD_FALLS);
   makeVeil(scene);
 }
 
@@ -203,10 +222,15 @@ type Band = {
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
 /**
- * What keeps things raised past one block's front edge in their own order: so
- * little a step that a whole court of them stays within a tick (1e-6).
+ * What keeps the rows raised past one block's front edge in their own order.
+ * As wide as it can be under the next fighter's depth, so what a drawing lays
+ * a hair under or over its row (its fire, that fire's smoke and dark edge:
+ * up to 3e-8) never lands among the rows behind or before it.
  */
-const RAISED_STEP = 1e-9;
+const RAISED_STEP = 1e-7;
+/** What lies just under a standing layer, over the row behind it, is this much
+ * lower: less than the least step between two rows. */
+export const UNDER_STAND = RAISED_STEP / 2;
 /**
  * How far past the court's top and bottom (ground px) things may stand: the
  * widest ultimate, begun at its very edge.
@@ -262,6 +286,8 @@ export class Fx {
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
+  private readonly broadGlows: Phaser.GameObjects.Image[] = [];
+  private usedBroad = 0;
   /** Layers for things standing among the fighters, one a row (see stand). */
   private readonly stands: Phaser.GameObjects.Graphics[];
   /** Those drawn on this frame. */
@@ -270,6 +296,7 @@ export class Fx {
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
   private readonly pictures: FxPictures;
+  private readonly strips: FxStrips;
   private readonly particles: Particle[] = [];
   private readonly marks = new FloorMarks();
   private readonly lastEmit = new Map<string | number, number>();
@@ -317,6 +344,7 @@ export class Fx {
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.pictures = new FxPictures(scene);
+    this.strips = new FxStrips(scene);
     makeTextures(scene);
     this.markLayer = battleCurves(scene.add.graphics()).setDepth(-5);
     this.floor = battleCurves(scene.add.graphics())
@@ -381,8 +409,10 @@ export class Fx {
     this.late = [];
     this.used = 0;
     this.usedFloor = 0;
+    this.usedBroad = 0;
     this.usedSoft = 0;
     this.pictures.begin();
+    this.strips.begin();
     this.work = emptyWork();
     this.decorArea = 0;
     this.decor.length = 0;
@@ -525,17 +555,15 @@ export class Fx {
   standDepth(y: number): number {
     // A fighter sorts by its middle, `fighterFeet` above its own ground. In
     // front of a block's front edge is in front of the block all the same.
-    const step = Math.round(y / STAND_STEP),
-      depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
-      passed = this.edges.filter((edge) => edge <= y);
+    const row = Math.round(y / STAND_STEP),
+      depth = this.depthOf(row * STAND_STEP - WORLD_ART.fighterFeet),
+      edge = this.edges.filter((edge) => edge <= y).pop();
+    if (edge === undefined) return depth;
     // Raised past the same block they keep their own order: two of one depth
     // are drawn as they were first asked for, a hedge's edge over its leaves.
-    return passed.length
-      ? Math.max(
-          depth,
-          this.depthOf(passed[passed.length - 1]) + 1e-6 + step * RAISED_STEP,
-        )
-      : depth;
+    // The first row is a step over the block's own cracks (a tick over it).
+    const past = row - Math.round(edge / STAND_STEP) + 1;
+    return Math.max(depth, this.depthOf(edge) + 1e-6 + past * RAISED_STEP);
   }
 
   /** What waits for this frame's fighters to be moved; none between frames. */
@@ -589,9 +617,12 @@ export class Fx {
       this.glows[i].setVisible(false);
     for (let i = this.usedFloor; i < this.floorGlows.length; i++)
       this.floorGlows[i].setVisible(false);
+    for (let i = this.usedBroad; i < this.broadGlows.length; i++)
+      this.broadGlows[i].setVisible(false);
     for (let i = this.usedSoft; i < this.softs.length; i++)
       this.softs[i].setVisible(false);
     this.pictures.end();
+    this.strips.end();
     this.publishStats(this.elapsed);
   }
 
@@ -612,12 +643,14 @@ export class Fx {
    * Its sprites, kept and used again: as many as its fullest frame needed,
    * shown or hidden. A count of what effects leave behind skips them.
    */
-  get pooled(): readonly Phaser.GameObjects.Image[] {
+  get pooled(): readonly Phaser.GameObjects.GameObject[] {
     return [
       ...this.glows,
       ...this.floorGlows,
+      ...this.broadGlows,
       ...this.softs,
       ...this.pictures.images,
+      ...this.strips.strips,
     ];
   }
 
@@ -632,7 +665,7 @@ export class Fx {
       w = this.work;
     w.essentialCover *= toScreens;
     w.softCover *= toScreens;
-    w.pictureCover = this.pictures.area * toScreens;
+    w.pictureCover = (this.pictures.area + this.strips.area) * toScreens;
     w.particles = this.particles.length;
     // Fit this frame's decorative glows into what the budget leaves after
     // the essential ones (at least a quarter of it), like a compressor: at
@@ -689,10 +722,12 @@ export class Fx {
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
+      ...this.broadGlows,
       ...this.softs,
     ])
       o.destroy();
     this.pictures.destroy();
+    this.strips.destroy();
     instances.delete(this.scene);
   }
 
@@ -708,25 +743,42 @@ export class Fx {
     stretchY = 1,
   ) {
     if (radius <= 0 || alpha <= 0) return;
-    const stretch = onFloor ? 0.78 : stretchY,
-      area = 4 * radius * radius * stretch,
+    const pool = onFloor ? this.floorGlows : this.glows,
+      index = onFloor ? this.usedFloor++ : this.used++,
+      depth = onFloor ? 0.25 : this.current.glowDepth,
+      img = (pool[index] ??= this.lightSprite("fx-glow"));
+    img.setDepth(depth).setPosition(x, y).setTint(color);
+    this.shine(img, radius, alpha, onFloor ? 0.78 : stretchY);
+  }
+  /**
+   * A wide light on the floor this frame, nearly even for half its size: over
+   * the floor's lines (`floorSolid`), under all that stands.
+   */
+  broadGlow(x: number, y: number, radius: number, color: number, alpha = 1) {
+    if (radius <= 0 || alpha <= 0) return;
+    const img = (this.broadGlows[this.usedBroad++] ??=
+      this.lightSprite("fx-broad"));
+    img.setDepth(0.29).setPosition(x, y).setTint(color);
+    this.shine(img, radius, alpha, 0.78);
+  }
+  private lightSprite(texture: string) {
+    return this.scene.add.image(0, 0, texture).setBlendMode(ADD);
+  }
+  /** Shows a light's sprite, its size held to the glow budget. */
+  private shine(
+    img: Phaser.GameObjects.Image,
+    radius: number,
+    alpha: number,
+    stretch: number,
+  ) {
+    const area = 4 * radius * radius * stretch,
       essential = this.essentialDepth > 0;
     if (essential) this.work.essentialCover += area;
     else this.decorArea += area;
     this.work.glows++;
-    const pool = onFloor ? this.floorGlows : this.glows;
-    const index = onFloor ? this.usedFloor++ : this.used++;
-    let img = pool[index];
-    if (!img) {
-      img = this.scene.add.image(0, 0, "fx-glow").setBlendMode(ADD);
-      pool.push(img);
-    }
     img
-      .setDepth(onFloor ? 0.25 : this.current.glowDepth)
       .setVisible(true)
-      .setPosition(x, y)
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretch)
-      .setTint(color)
       .setAlpha(Math.min(1, alpha));
     // Its final size is set at the frame's end, within the glow budget.
     if (!essential)
@@ -766,6 +818,15 @@ export class Fx {
   /** Makes the pictures a fight will need, behind the loading screen. */
   preparePictures(count: number) {
     this.pictures.prepare(count);
+  }
+
+  /** And the strips. */
+  prepareStrips(count: number) {
+    this.strips.prepare(count);
+  }
+  /** A painted picture bent to a shape, this frame. */
+  strip(place: StripPlace) {
+    this.strips.draw(place);
   }
 
   /** A painted picture (sculpted rock, water) this frame. */
@@ -1051,6 +1112,12 @@ export class Fx {
   /** Leaves a mark in the floor where a hit landed (floor-marks/mark.ts). */
   mark(mark: Mark) {
     this.marks.add(mark, !this.lavish);
+  }
+  /** What something `r` wide leaves along its way: tell it where it stands. */
+  track(look: TrackLook, r: number): Track {
+    const track = new Track(r, look);
+    this.marks.addTrack(track);
+    return track;
   }
 
   // ─────────────── Drawing helpers (additive, this frame) ───────────────

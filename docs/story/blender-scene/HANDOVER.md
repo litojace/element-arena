@@ -2,7 +2,8 @@
 
 Learned on chapter 1, for whoever does the next place. The code is in
 `scripts/comic-blender/`; what each option means is in the file it is read
-from. The states of chapter 1 are in [CHAPTER-1.md](CHAPTER-1.md).
+from. How the pictures reach the game: [story-scenery.md](../../story-scenery.md),
+"Modeled in Blender".
 
 ## 1. Setup from an empty container
 
@@ -38,10 +39,11 @@ Blender itself is not needed; `bpy` is the whole of it.
 5. **The full picture** (5 to 12 minutes a layer; grass is the slow part):
    `render.py <work> <place> mid --scale 1.6 --samples 16`
 6. **Paint**: `paint_scene.py <work> <place> --layers far,mid` (under a minute).
-7. **Ship**: `ship.py <work> <place> scripts/comic-blender/painted`. Names and
-   sizes are today's, so the game's code needs no change.
-8. **Look in the real panel**: `look/panel.spec.ts`, whose top says how. It
-   hands the page the new pictures; the game's files stay as they are.
+7. **Ship to a folder of your own**: `ship.py <work> <place> <drafts>`. Names
+   and sizes are today's, so the game's code needs no change.
+8. **Look in the real panel**: `PAINTED=<drafts>` with `look/panel.spec.ts`,
+   whose top says how. It hands the page the new pictures; the game's files
+   stay as they are.
    `MOMENTS` takes many seconds of one comic in one play (1 to 2 minutes a
    comic and size). Put today's above the new one, at the same second.
 
@@ -56,6 +58,10 @@ Blender itself is not needed; `bpy` is the whole of it.
 
 `trails_end/` is the full example with every layer, `gate/` one with moving
 parts, `well/` one with its own camera.
+
+9. **Into the game, once approved**: `ship.py <work> <place>`, take the place's
+   painter out of `scenery/paint/` with what only it used, and run
+   `scripts/story-windows/paint.py` if the chapter's card shows the place.
 
 ## 3. The numbers behind the look
 
@@ -88,23 +94,24 @@ are already approved. What only one place needs stays in its folder.
 
 ## 4. What went wrong, and the check that finds it
 
-| Fault                                                                                                          | Mend and check                                                                                                                                               |
-| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Horns no longer touched the pillar they hold: the new one was thinner and stood 81 px to the right in its file | A prop must have its stone where today's has it. Compare the solid part's left and right edge in both files at the height that is touched                    |
-| A flag or a head behind a caption                                                                              | The caption's row stays open sky. Judge at 667x375 in Spanish, the longest: a caption takes up to three quarters of the panel                                |
-| Feet on a wall, a step or grass blades                                                                         | Feet rows 747 to 783 stay open; `under_the_cast(unit, away)` tells where no flower may grow. Look at first and last camera place                             |
-| Somebody floats                                                                                                | Look for a contact shadow under every figure at 3x, above all where they lean on a thing or stand on a prop                                                  |
-| A thing lit from another side than its place                                                                   | Give `model.sun` the place's own `way`                                                                                                                       |
-| A cloud stuck to a mesa, crystals seen through an Echo                                                         | The panel lays clouds and see-through figures over the picture. Keep mountains low there and small bright things in the gaps                                 |
-| Outlines left over where one layer hides behind another                                                        | `BEHIND` in air.py                                                                                                                                           |
-| A changed state (a gate open, shutters closed) shifts by a pixel                                               | Same seed and camera, and `CHANGED`, which keeps only what differs. `kit.Shape(name, seed)` has one stream of chance: a stone added early changes all others |
-| A patch that doesn't fit the picture it is laid on                                                             | Paint it at the whole frame, then cut (`CUT`)                                                                                                                |
-| A cave wall like smeared clay                                                                                  | Rock needs beds, edges and joints of its own (`hollow/cave.py`)                                                                                              |
-| Water that looks like wax                                                                                      | Thin, see-through, a light edge, a splash where it lands                                                                                                     |
-| Soft copies with a dark rim                                                                                    | `SOFT` blurs with the see-through part; never blur by hand                                                                                                   |
-| A part of a picture (`dry-lip`) left from an older render                                                      | Paint the parts too (`--layers dry,dry-lip`); `ship.py` says which are older than their render                                                               |
-| Feet shown that today's rim hides                                                                              | Whoever leans over a thing is hidden by it as far as today: compare the thing's upper edge, row by row                                                       |
-| Something today's picture had is lost (bubbles in seawater)                                                    | List what today's shows before you start and tick it off at the end                                                                                          |
+| Fault                                                                                                          | Mend and check                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Horns no longer touched the pillar they hold: the new one was thinner and stood 81 px to the right in its file | A prop must have its stone where today's has it. Compare the solid part's left and right edge in both files at the height that is touched                        |
+| A flag or a head behind a caption                                                                              | The caption's row stays open sky. Judge at 667x375 in Spanish, the longest: a caption takes up to three quarters of the panel                                    |
+| Feet on a wall, a step or grass blades                                                                         | Feet rows 747 to 783 stay open; `under_the_cast(unit, away)` tells where no flower may grow. Look at first and last camera place                                 |
+| Somebody floats                                                                                                | Look for a contact shadow under every figure at 3x, above all where they lean on a thing or stand on a prop                                                      |
+| A thing lit from another side than its place                                                                   | Give `model.sun` the place's own `way`                                                                                                                           |
+| A cloud stuck to a mesa, crystals seen through an Echo                                                         | The panel lays clouds and see-through figures over the picture. Keep mountains low there and small bright things in the gaps                                     |
+| Outlines left over where one layer hides behind another                                                        | `BEHIND` in air.py                                                                                                                                               |
+| A changed state (a gate open, shutters closed) shifts by a pixel                                               | Same seed and camera, and `CHANGED`, which keeps only what differs. `kit.Shape(name, seed)` has one stream of chance: a stone added early changes all others     |
+| A patch that doesn't fit the picture it is laid on                                                             | Paint it at the whole frame, then cut (`CUT`)                                                                                                                    |
+| A cave wall like smeared clay                                                                                  | Rock needs beds, edges and joints of its own (`hollow/cave.py`)                                                                                                  |
+| Water that looks like wax                                                                                      | Thin, see-through, a light edge, a splash where it lands                                                                                                         |
+| Soft copies with a dark rim                                                                                    | `SOFT` blurs with the see-through part; never blur by hand                                                                                                       |
+| A grainy line round a cloud of fog                                                                             | `SOFT_RIM = True` in the place's air.py: its thin edge takes the light of what is behind it. Off unless asked: dens, courts and the welcome deck share the brush |
+| A part of a picture (`dry-lip`) left from an older render                                                      | Paint the parts too (`--layers dry,dry-lip`); `ship.py` says which are older than their render                                                                   |
+| Feet shown that today's rim hides                                                                              | Whoever leans over a thing is hidden by it as far as today: compare the thing's upper edge, row by row                                                           |
+| Something today's picture had is lost (bubbles in seawater)                                                    | List what today's shows before you start and tick it off at the end                                                                                              |
 
 What sways, flies or glows live in today's backdrop stays a layer of its own.
 

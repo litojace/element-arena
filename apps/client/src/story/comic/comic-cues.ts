@@ -1,19 +1,24 @@
 /**
- * When the playing panel's sounds play (comic-sounds.ts): a swish as it
- * comes in, its own cues at their times, a pop as each bubble comes in.
- * One panel's at a time: playing the next, finishing its motion at once
- * (a tap) or closing the comic drops what was still to come. A sound
- * already playing ends on its own envelope, never cut off.
+ * When the playing panel's sounds play (comic-sounds.ts): its own cues at
+ * their times, its stone's as it breaks (stone-sounds.ts), and its bubbles'
+ * pops (bubble-pops.ts); no page turn
+ * (docs/story-audio/direction.md). One panel's at a time: playing the next,
+ * finishing its motion at once (a tap) or closing the comic drops what was
+ * still to come. A sound already playing ends on its own envelope, never cut
+ * off.
  * Reduce motion keeps the sounds (it is about motion, not sound), but for
  * those of a motion it doesn't show (`ofMotion`).
  */
 import type { SoundId } from "../../sounds/sound-files";
+import { bubblePops } from "./bubble-pops";
 import type { Comic, ComicPanel } from "./comic-types";
-import { comicBeds, strayRecordings } from "./comic-recordings";
+import { comicBeds } from "./comic-recordings";
 import { comicCall, type ComicAudio } from "./comic-sounds";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
+import { rungGain } from "./cues/rungs";
 import { CueTakes, cueRecordings } from "./cues/takes";
+import { stoneSounds } from "./stone-sounds";
 
 /** One sound of a panel: when (ms), which cue, its volume, its tuning. */
 type PanelCue = [number, ComicCue, number, CueTuning?];
@@ -21,20 +26,22 @@ type PanelCue = [number, ComicCue, number, CueTuning?];
 /** How a panel sounds, besides what it plays. */
 export interface CueHow {
   /**
-   * It opens out of the fight it belongs to, whose sound goes on, so no page
-   * turns and what already plays there isn't played again.
+   * It opens out of the fight it belongs to, whose sound goes on: what
+   * already plays there isn't played again.
    */
   carried?: boolean;
   /** Something in it moves (no Reduce motion). */
   moving?: boolean;
+  /** Its cast is drawn live (not Low graphics' stills). */
+  live?: boolean;
 }
 
-/** Everything a panel plays, in order: less with nothing `moving`. */
+/** Everything a panel plays, in order: less with nothing `moving` or `live`. */
 export function panelCues(
   panel: ComicPanel,
-  { carried = false, moving = true }: CueHow = {},
+  { carried = false, moving = true, live = true }: CueHow = {},
 ): PanelCue[] {
-  const out: PanelCue[] = carried ? [] : [[0, "turn", 1]];
+  const out: PanelCue[] = [];
   for (const {
     at,
     cue,
@@ -54,7 +61,13 @@ export function panelCues(
       );
     }
   }
-  for (const b of panel.bubbles ?? []) out.push([b.at ?? 0, "pop", 1]);
+  // (A stone that fades off in stills doesn't break.)
+  if (moving && live)
+    for (const { at, cue, volume, tuning } of stoneSounds(panel))
+      out.push([at, cue, volume, tuning]);
+  const own = out.map(([at, cue]) => [at, cue] as const);
+  for (const { at, volume } of bubblePops(panel, own))
+    out.push([at, "bubblePop", volume]);
   return out.sort((a, b) => a[0] - b[0]);
 }
 
@@ -84,7 +97,6 @@ export async function withRecordings<T>(
   // (The long beds last: a slow phone has the sounds that are on time first.)
   const sounds = audio?.prepareSounds([
     ...comicRecordings(comic),
-    ...strayRecordings(comic),
     ...comicBeds(comic),
   ]);
   const opened = await stage();
@@ -103,8 +115,8 @@ export class ComicCues {
   private takes = new CueTakes();
 
   /**
-   * The scene's song fades out while the comic is open; the comic's own
-   * comes in only where a page cues it (comic-music.ts).
+   * The scene's song fades out while the comic is open: a comic has no
+   * music, so its sounds are heard (comic-sounds.ts).
    */
   constructor(private readonly audio: ComicAudio | undefined) {
     audio?.holdMusic(true);
@@ -122,7 +134,10 @@ export class ComicCues {
     if (!this.audio) return;
     for (const [at, cue, volume, tuning] of panelCues(panel, how)) {
       const play = () =>
-        this.audio?.sfx(comicCall(cue, volume, tuning), this.takes.next(cue));
+        this.audio?.sfx(
+          comicCall(cue, volume * rungGain(cue), tuning),
+          this.takes.next(cue),
+        );
       if (at <= 0 || at === from) play();
       else if (at > from) this.timers.push(setTimeout(play, at - from));
     }

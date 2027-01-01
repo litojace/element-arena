@@ -8,7 +8,19 @@ import { HUM_IN_THE_DARK } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
 import { previously } from "../previously";
 import { CHAPTER_6_LANDING } from "./chapter-6-landing";
-import { LISTENING, TOGETHER, overTheTown } from "./chapter-7-twins";
+import {
+  LISTENING,
+  TOGETHER,
+  overTheTown,
+  tiedToTheOther,
+  tiedTwins,
+} from "./chapter-7-twins";
+
+/**
+ * Where the other is in each one's close-up: far enough, and high enough, that
+ * the slack ribbon leaves by the panel's side, not through its bottom.
+ */
+const THE_OTHER = { off: 300, up: 20 };
 
 /** Everyone who hunted the wrong note, at the head of the south stair. */
 const HUNT: ComicActor[] = [
@@ -90,24 +102,21 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
             to: { x: 1, y: 0, zoom: 1.06 },
             ms: 6600,
           },
-          actors: [
+          actors: tiedTwins(
+            { mood: "happy" },
             {
-              who: "fizz",
-              pose: "idle",
               facing: "right",
               mood: "focus",
               floats: 3.3,
               spot: { x: 28, bottom: 10, height: 42 },
             },
             {
-              who: "crackle",
-              pose: "idle",
               facing: "left",
               mood: "focus",
               floats: 3.3,
               spot: { x: 76, bottom: 10, height: 42 },
             },
-          ],
+          ),
           bubbles: [
             {
               who: "fizz",
@@ -142,16 +151,17 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
             to: { x: 4, y: 0, zoom: 1.13 },
             ms: 2200,
           },
-          actors: [
+          actors: tiedToTheOther(
+            "crackle",
             {
-              who: "crackle",
-              pose: "idle",
               facing: "left",
               mood: "hurt",
               noShadow: "cut off",
-              spot: { x: 50, bottom: -4, height: 56 },
+              spot: { x: 50, bottom: -1, height: 54 },
             },
-          ],
+            THE_OTHER,
+            { mood: "happy" },
+          ),
           bubbles: [
             {
               who: "crackle",
@@ -172,16 +182,17 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
             to: { x: -4, y: 0, zoom: 1.13 },
             ms: 2200,
           },
-          actors: [
+          actors: tiedToTheOther(
+            "fizz",
             {
-              who: "fizz",
-              pose: "idle",
               facing: "right",
               mood: "hurt",
               noShadow: "cut off",
-              spot: { x: 50, bottom: -4, height: 56 },
+              spot: { x: 50, bottom: -1, height: 54 },
             },
-          ],
+            THE_OTHER,
+            { mood: "happy" },
+          ),
           bubbles: [
             {
               who: "fizz",
@@ -204,7 +215,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-clear",
           width: 1,
           ms: 3200,
-          cues: [{ at: 300, cue: "breeze", volume: 0.4 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
             to: { x: 0, y: 0, zoom: 1.05 },
@@ -523,7 +533,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
       ...previously(CHAPTER_6_LANDING, "where-you-started", {
         id: "remember",
         caption: "story.ch7.lastNote.whispered",
-        cue: "breeze",
       }),
       replies: [
         { id: "itDid", line: "story.ch7.lastNote.itDid" },
@@ -538,7 +547,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-clear",
           width: 1,
           ms: 4800,
-          cues: [{ at: 1800, cue: "breeze", volume: 0.6 }],
           camera: {
             from: { x: 0, y: -17.7, zoom: 1.5 },
             to: { x: 0, y: -18.4, zoom: 1.54 },
@@ -591,10 +599,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 1,
           ms: 4600,
-          cues: [
-            { at: 500, cue: "patter" },
-            { at: 900, cue: "breeze" },
-          ],
           camera: {
             from: { x: 12, y: -3, zoom: 1.24 },
             to: { x: -7.5, y: -3, zoom: 1.24 },
@@ -614,7 +618,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 1,
           ms: 5000,
-          cues: [{ at: 200, cue: "breeze", volume: 0.5 }],
           camera: {
             from: { x: 0, y: -14.5, zoom: 1.76 },
             to: { x: 0, y: -15, zoom: 1.8 },
@@ -672,7 +675,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair-close",
           width: 0.38,
           ms: 2600,
-          cues: [{ at: 300, cue: "patter", volume: 0.6 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.08 },
@@ -704,7 +706,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 0.62,
           ms: 4400,
-          cues: [{ at: 300, cue: "patter", volume: 0.4 }],
           camera: {
             from: { x: 0, y: -14.5, zoom: 1.76 },
             to: { x: 0, y: -15, zoom: 1.8 },
@@ -748,7 +749,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 0.66,
           ms: 5200,
-          cues: [{ at: 300, cue: "patter", volume: 0.7 }],
           camera: {
             from: { x: 0, y: -12, zoom: 1.76 },
             to: { x: 0, y: -12.5, zoom: 1.8 },
@@ -793,7 +793,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair-close",
           width: 0.34,
           ms: 2800,
-          cues: [{ at: 300, cue: "breeze", volume: 0.5 }],
           camera: {
             from: { x: 0, y: 0, zoom: 1.04 },
             to: { x: 0, y: 0, zoom: 1.1 },
@@ -830,7 +829,6 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
           backdrop: "ring-stair",
           width: 0.54,
           ms: 3800,
-          cues: [{ at: 200, cue: "breeze", volume: 0.4 }],
           camera: {
             from: { x: 0, y: -12, zoom: 1.76 },
             to: { x: 0, y: -12.5, zoom: 1.8 },

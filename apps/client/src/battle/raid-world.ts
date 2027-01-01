@@ -49,22 +49,23 @@ export class RaidWorld {
     }
     const s = kit.paintJobDensity(world);
     const texture = textures.get(key);
-    // The four bands, in world px: everything in WORLD but the court.
+    // The four bands, in world px: everything it covers but the court.
     const { width: W, height: H } = RULES;
-    const right = kit.WORLD.x + kit.WORLD.width,
-      bottom = kit.WORLD.y + kit.WORLD.height;
+    const round = kit.worldRect(world);
+    const right = round.x + round.w,
+      bottom = round.y + round.h;
     const bands: [string, number, number, number, number][] = [
-      ["top", kit.WORLD.x, kit.WORLD.y, kit.WORLD.width, -kit.WORLD.y],
-      ["bottom", kit.WORLD.x, H, kit.WORLD.width, bottom - H],
-      ["left", kit.WORLD.x, 0, -kit.WORLD.x, H],
+      ["top", round.x, round.y, round.w, -round.y],
+      ["bottom", round.x, H, round.w, bottom - H],
+      ["left", round.x, 0, -round.x, H],
       ["right", W, 0, right - W, H],
     ];
     bands.forEach(([name, x, y, w, h], i) => {
       texture?.add(
         name,
         0,
-        Math.round((x - kit.WORLD.x) * s),
-        Math.round((y - kit.WORLD.y) * s),
+        Math.round((x - round.x) * s),
+        Math.round((y - round.y) * s),
         Math.round(w * s),
         Math.round(h * s),
       );

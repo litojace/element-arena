@@ -42,15 +42,20 @@ function fitRewards(words: HTMLElement) {
   );
 }
 
-/** The gold button's slant may stand this far past its box. */
-const SLANT = 2;
+/** The buttons end past their row, whose end is the safe area's. Read from the
+ *  last one's own box: a scrollWidth is a whole number and counts the gold
+ *  one's slant too, so an end 1.4 px over passed for the slant (1 Jan 2027). */
+const pastItsRow = (foot: HTMLElement) =>
+  !!foot.lastElementChild &&
+  foot.lastElementChild.getBoundingClientRect().right >
+    foot.getBoundingClientRect().right + 0.5;
 /** Long words need the room: first the small buttons give up some of theirs,
  *  then the gold one is smaller; its icon goes last. */
 const TIGHTER = ["is-tight", "is-tightest", "is-bare"];
 export function fitFoot(foot: HTMLElement) {
   foot.classList.remove(...TIGHTER);
   for (const step of TIGHTER) {
-    if (foot.scrollWidth <= foot.clientWidth + SLANT) return;
+    if (!pastItsRow(foot)) return;
     foot.classList.add(step);
   }
 }
@@ -66,8 +71,8 @@ const tooMany = (words: HTMLElement) =>
  * Writes the words, and says what of them went to Details: first all are
  * smaller; then the note goes and they are large again; then smaller too;
  * then a story's goals are their stars alone; then its Keeper's note is a
- * name beside them; then its prizes close up; then "saved" is only
- * read aloud (what went wrong always shows). More than that (no stage today
+ * name beside them; then what was won closes up; then "saved" is
+ * only read aloud (what went wrong always shows). More than that (no stage today
  * gives it) scrolls.
  */
 export function fitWords(
@@ -97,8 +102,8 @@ export function fitWords(
       smaller,
       () => view.story && put({ ...moved, goals: true }),
       () => view.story?.firstClearOf && put({ ...moved, keeperNote: true }),
-      () => view.story && words.classList.add("is-tightest"),
-      () => view.story && words.classList.add("is-saved-quiet"),
+      () => words.classList.add("is-tightest"),
+      () => words.classList.add("is-saved-quiet"),
       () => paid(words).classList.add("is-long"),
     ];
   words.classList.remove("is-tight", "is-tightest", "is-saved-quiet");

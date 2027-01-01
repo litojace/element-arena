@@ -9,6 +9,7 @@ import {
   state,
 } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
+import { pictureBytes } from "../art/picture-download";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
   appShell,
@@ -36,6 +37,7 @@ import { softwareRendering } from "../gpu-check";
 import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
 import { trialAsked } from "../perf/trial/asked";
+import { lightsOn } from "../skill-light/asked";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
 import {
@@ -44,7 +46,7 @@ import {
   stageMark,
   stageReady,
 } from "../results/screen/stage-keeper";
-import { movesOf, skillTilesReady } from "../skill-tiles";
+import { dealtTilesReady, movesOf, skillTilesReady } from "../skill-tiles";
 import type Phaser from "phaser";
 import { lastPing } from "../app/app-state";
 import type { BattleRendererDeps as Deps } from "../main";
@@ -234,8 +236,14 @@ export function arenaLoading(s: Snapshot) {
         audio.bossPrepared(s.raid?.boss),
         audio.skillsPrepared(soundedChampions(s)),
         stageMark(),
+        // A modeled court still downloading on a slow connection.
+        pictureBytes(),
       ].join(" ");
-  const loading = arenaWait.holds(performance.now(), mark);
+  const loading = arenaWait.holds(
+    performance.now(),
+    mark,
+    !scene || scene.groundReady(s),
+  );
   if (loading) watchArenaLoad();
   return loading;
 }
@@ -264,6 +272,8 @@ function matchWarm(s: Snapshot) {
   const you = s.players.find(({ id }) => id === myId)?.character;
   // The pictures on your own buttons.
   if (you && !skillTilesReady(movesOf(you))) return false;
+  // And those on the cards a raid or the Spire deals between fights.
+  if (s.raid && !dealtTilesReady(!!s.raid.spire)) return false;
   // The page First Tussle's last press opens.
   if (!lastPage.readyFor(s, you, { audio, redraw: renderBattle })) return false;
   // The court and the fighters the match ends on (results/screen/).
@@ -337,6 +347,7 @@ export function reportBattlePerf() {
     density: renderScale(),
     // Settings → Reduce motion: no shake, fewer particles.
     reducedMotion,
+    skillLight: lightsOn(),
     ...(typeof nav.deviceMemory === "number"
       ? { memory: nav.deviceMemory }
       : {}),

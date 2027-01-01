@@ -50,10 +50,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 4400,
-        cues: [
-          { at: 100, cue: "wave" },
-          { at: FREEZES_AT, cue: "iceCrack" },
-        ],
+        cues: [{ at: FREEZES_AT, cue: "iceCrack" }],
         // Up along the slide.
         camera: {
           from: { x: 0, y: -4, zoom: 1.1 },
@@ -226,7 +223,6 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 2600,
-        cues: [{ at: 300, cue: "iceSettle", volume: 0.6 }],
         camera: {
           from: { x: 0, y: 0, zoom: 1.04 },
           to: AT_THE_QUEUE,
@@ -311,10 +307,6 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
         backdrop: "shallows-wreck",
         width: 1,
         ms: 5000,
-        cues: [
-          { at: 300, cue: "chime", volume: 0.6 },
-          { at: 500, cue: "wetSteps", volume: 0.6 },
-        ],
         camera: {
           from: { x: 4, y: 0, zoom: 1.08 },
           to: { x: 4, y: 0, zoom: 1.1 },

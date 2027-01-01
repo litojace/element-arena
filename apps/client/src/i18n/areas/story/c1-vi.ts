@@ -26,7 +26,7 @@ const lines: Lines<typeof storyC1> = {
     "Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu.",
   "story.ch1.opening.premiseBump":
     "Nên mới giao lưu đó. Cứ đụng tui đi, tui sẽ nghe ra nốt của bạn. Không đau đâu.",
-  "story.ch1.opening.bringIt": "Chơi luôn!",
+  "story.ch1.opening.bringIt": "Sẵn sàng!",
   "story.ch1.opening.rockOkay": "…Tảng đá kia có sao không?",
   "story.ch1.opening.itsFine":
     "Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi.",
@@ -92,7 +92,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planC.fourSeconds":
     "Leo lên mất cả buổi sáng. Rớt xuống mất bốn giây.",
   "story.ch1.planC.planC": "…Được rồi. Kế\u00a0hoạch\u00a0C.",
-  "story.ch1.planC.scout": "Tui đi trước dò đường. Gặp nhau ở trại nha!",
+  "story.ch1.planC.scout": "Tui đi dò hẻm núi trước. Theo sau nha!",
   "story.ch1.planC.fillHoles": "Mình lấp mấy cái hố đã. Hẹn bạn ở hẻm núi nha!",
 
   // Before stage 4.
@@ -108,9 +108,9 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.bite": "…Bác ấy có cắn không?",
   "story.ch1.acorn.headbutts": "Đâu có. Bác ấy chỉ húc thôi.",
   "story.ch1.acorn.forThem":
-    "Nhờ bạn đưa giùm tụi nhỏ. Đưa tận móng bác Cragmuff nha.",
+    "Nhớ đưa tận tay bác ấy nha. Tụi nhỏ vẽ cặp sừng kỹ lắm đó.",
   "story.ch1.rule.stop":
-    "Dừng lại! Hẻm núi này chuyên nuốt mấy đứa thích thể hiện. Cấm vào một mình.",
+    "Dừng lại đã! Hẻm núi này chuyên nuốt ai thích thể hiện. Đừng vào một mình.",
   "story.ch1.rule.show":
     "Tìm người đánh cặp rồi cho tôi xem thử. Phối hợp ổn thì tôi cho qua.",
   "story.ch1.rule.imHere": "Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không?",

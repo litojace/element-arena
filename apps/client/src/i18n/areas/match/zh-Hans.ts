@@ -90,7 +90,6 @@ const lines: Lines<typeof match> = {
   "match.result.rematch": "再战",
   "match.result.changeFighter": "换英雄",
   "match.result.share": "分享战绩",
-  "match.result.backMenu": "返回菜单",
   "match.result.backLobby": "返回房间",
   "match.result.shareFailed": "这个浏览器无法生成战绩卡。",
   "match.raid.chapter": "第 {n} 章 · 你的秘仪变强了",

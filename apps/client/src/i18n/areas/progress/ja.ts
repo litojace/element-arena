@@ -270,7 +270,6 @@ const lines: Lines<typeof progress> = {
   "progress.journey.wardrobe": "着替え",
   "progress.journey.equip": "装備",
   "progress.journey.equipped": "装備中",
-  "progress.journey.equipping": "装備中…",
   "progress.journey.problem": "問題",
   "progress.journey.equipFailed": "その報酬を装備できなかったよ。",
 

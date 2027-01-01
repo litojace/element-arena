@@ -1106,14 +1106,14 @@ export const shop = {
   "shop.pet.pet-sproutling-frost.text": "Grew up under the snow.",
   "shop.pet.pet-sproutling-tea": "Tea Garden",
   "shop.pet.pet-sproutling-tea.text":
-    "Matcha green, with a hat for long harvest days.",
+    "Matcha green. The hat is a teacup, and it never spills.",
   "shop.pet.pet-sproutling-acorn": "Acorn Scout",
   "shop.pet.pet-sproutling-acorn.text": "Never leaves the den without its cap.",
   "shop.pet.pet-sproutling-toadstool": "Toadstool",
   "shop.pet.pet-sproutling-toadstool.text":
     "A red cap with white spots. Not a snack.",
   "shop.pet.pet-sproutling-rose": "Rose Waltz",
-  "shop.pet.pet-sproutling-rose.text": "Twirls a petal scarf on every turn.",
+  "shop.pet.pet-sproutling-rose.text": "Twirls its petal skirt on every turn.",
   "shop.pet.pet-sproutling-dew": "Morning Dew",
   "shop.pet.pet-sproutling-dew.text": "Wears the first drop of the day.",
   "shop.pet.pet-sproutling-honeybee": "Honeybee",
@@ -1219,7 +1219,7 @@ export const shop = {
   "shop.pet.pet-shellkin-gentleman": "Gentleman",
   "shop.pet.pet-shellkin-gentleman.text": "A top hat for a very slow stroll.",
   "shop.pet.pet-shellkin-diver": "Deep Diver",
-  "shop.pet.pet-shellkin-diver.text": "Mask on, bubbles up.",
+  "shop.pet.pet-shellkin-diver.text": "Helmet on, bubbles up.",
   "shop.pet.pet-shellkin-captain": "Captain",
   "shop.pet.pet-shellkin-captain.text": "Commands a fleet of one.",
   "shop.pet.pet-shellkin-pearl": "Pearl Belle",
@@ -1364,6 +1364,7 @@ export const shop = {
   "shop.reward.spire-summit-victory.text":
     "A seven-story lighthouse lights up floor by floor, then sweeps its beam across the sky. Clear floor 70 of the Spire and it's yours",
   "shop.title.weekend-champion": "Weekend Champion",
+  "shop.title.rule-bender": "Rule Bender",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",
   "shop.title.specialist": "Specialist",
@@ -1395,7 +1396,8 @@ export const shop = {
   "shop.store.busy": "Talking to the store…",
   "shop.founder.pending":
     "Waiting for approval. It lands here once it's approved.",
-  "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
+  "shop.founder.done":
+    "Founder pack unlocked! [coins]{coins} coins[/coins] just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
   "shop.store.failed": "Couldn't reach the store. Try again in a moment.",
@@ -1414,7 +1416,7 @@ export const shop = {
   "shop.coins.sum": "{base} coins plus {bonus} bonus, {total} in all",
   "shop.coins.back": "Back",
   "shop.coins.get": "Buy coins",
-  "shop.coins.landed": "{coins} coins just landed. Cha-ching!",
+  "shop.coins.landed": "[coins]{coins} coins[/coins] just landed. Cha-ching!",
   "shop.coins.guest": "Save your account first, so your coins never get lost.",
   "shop.coins.pending":
     "Waiting for approval. Your coins land here once it's approved.",

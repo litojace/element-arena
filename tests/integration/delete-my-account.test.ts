@@ -129,6 +129,8 @@ const OWN_ROW = [
   "public.arena_profiles.display_name",
   "public.arena_profiles.equipped_title",
   "public.arena_spire_claims.run_id",
+  "public.arena_spire_weekly_claims.run_id",
+  "public.arena_spire_weekly_marks.run_id",
   "public.arena_story_claims.paid",
 ];
 /** Hold no player: game content, a run's or a picture's own id, counts. */

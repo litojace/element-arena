@@ -247,10 +247,22 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "Lộ trình",
   "hub.journey.tier": "Bậc {tier} / {tiers}",
   "hub.journey.spark": "Tia lửa mỗi ngày · còn {xp} XP x2",
-  "hub.golden.on": "Giờ Vàng {times}× · {time}",
-  "hub.golden.soon": "Giờ Vàng sau {time}",
-  "hub.golden.title":
-    "Giờ Vàng: thứ Sáu đến Chủ nhật, 6 đến 9 giờ tối giờ Pacific. Đấu với người thật được gấp đôi xu và Mảnh Hư Không.",
+  "hub.golden.name": "Giờ Vàng",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "sau {time}",
+  "hub.golden.when": "T6–CN, {from}–{to} giờ tối Pacific",
+  "hub.golden.left": "Đang diễn ra · còn {time}",
+  "hub.golden.starts": "Bắt đầu sau {time}",
+  "hub.golden.pays": "Bạn được gì",
+  "hub.golden.pays.text":
+    "{coins}× xu và {shards}× Mảnh Hư Không, thưởng thêm tối đa {cap} mảnh mỗi ngày.",
+  "hub.golden.counts": "Trận nào tính",
+  "hub.golden.counts.text":
+    "Đấu với người thật. Đấu bot thì không nhân đôi đâu nha.",
+  "hub.golden.yours": "Theo giờ máy bạn",
+  "hub.golden.cup": "Xem Cúp",
+  "hub.golden.cup.text":
+    "Mấy trận này còn tính điểm: thắng {win}, thua {loss}.",
   "hub.streak": "Chuỗi {n}",
   "hub.streak.bounty":
     "Thắng {n} trận liên tiếp trước người thật. Bạn đang bị treo thưởng: ai hạ được bạn nhận {coins} xu và {shards} Mảnh Hư Không.",
@@ -299,7 +311,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "Quà hôm nay đang chờ ở Sảnh: {gift}",
   "hub.honor": "👏 {from} nói GG: +1 lượt khen ({n})",
   "hub.honor.next":
-    "👏 {from} nói GG: +1 lượt khen ({n}) · thêm {left} nữa được {coins} xu",
+    "👏 {from} nói GG: +1 lượt khen ({n}) · thêm {left} nữa được [coins]{coins} xu[/coins]",
   "hub.honor.someone": "Một người chơi",
   "hub.achievement":
     "Mở khoá thành tựu: {name}. Danh hiệu này là của bạn, đeo thôi.",

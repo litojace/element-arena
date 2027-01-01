@@ -1,9 +1,16 @@
+import { savesData } from "../net/save-data";
 import type {
   RaidAttack,
   RaidBossId,
 } from "../../../../packages/shared/src/raid";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
-import { raidSoloConfirm, spireSoloConfirm } from "./solo-start";
+import {
+  raidSoloConfirm,
+  spireSoloConfirm,
+  weeklySoloConfirm,
+} from "./solo-start";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
+import { weeklyModel } from "../spire/weekly/tab";
 import { parse, patch } from "../ui/patch";
 import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
@@ -20,8 +27,9 @@ import {
 import "./raid-hall.css";
 import { t as line } from "../i18n";
 import "./spire.css";
-import { spireStartState, type SpireTab } from "./spire-model";
+import { spireModel, spireStartState, type SpireTab } from "./spire-model";
 import { spireFloorPreview } from "./spire-view";
+import { openNextPrize } from "../spire/prize/preview";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 import { reducedMotion } from "../reduced-motion";
 import { raidBackTo, type RaidLeave } from "./raid-masthead";
@@ -41,7 +49,13 @@ export interface RaidHooks {
   data(): RaidData;
   start(boss: RaidBossId, o: { solo?: boolean; returnTab: RaidTab }): void;
   /** Start a Spire climb (a raid room the party follows you into). */
-  startSpire?(o: { solo?: boolean; returnTab: SpireTab; zone: number }): void;
+  startSpire?(o: {
+    solo?: boolean;
+    returnTab: SpireTab;
+    zone: number;
+    /** The week's challenge at this difficulty, instead of a climb. */
+    weekly?: SpireSetDifficulty;
+  }): void;
   /** Friends (to invite from somewhere else), the Wardrobe (to wear rewards). */
   friends(): void;
   wardrobe(): void;
@@ -68,6 +82,7 @@ const FOCUS_KEYS = [
   "data-ui-spire-tab",
   "data-spire-preview",
   "data-ui-spire-zone",
+  "data-ui-weekly-level",
   "data-ui-raid-filter",
   "data-ui-raid-tab",
   "data-ui-raid-play",
@@ -90,9 +105,7 @@ const FOCUS_KEYS = [
  * when the player asked to save data.
  */
 export async function warmRaidPictures() {
-  const saveData = (navigator as { connection?: { saveData?: boolean } })
-    .connection?.saveData;
-  if (saveData) return;
+  if (savesData()) return;
   const download = (urls: string[]) =>
     Promise.allSettled(
       urls.map((url) =>
@@ -260,13 +273,21 @@ export function openRaids(
     if (view.mode === "spire") {
       const s = spireStartState(view, hooks.data());
       if (!s.ok || !hooks.startSpire) return;
-      if (solo && !(await askConfirm(spireSoloConfirm(s.from)))) return;
+      const weekly =
+        view.spireTab === "weekly"
+          ? weeklyModel(view, hooks.data()).level
+          : undefined;
+      const tips = weekly
+        ? weeklySoloConfirm(weekly)
+        : spireSoloConfirm(s.from);
+      if (solo && !(await askConfirm(tips))) return;
       if (closed) return;
       panel.close();
       hooks.startSpire({
         solo,
         returnTab: view.spireTab ?? "climb",
         zone: s.zone,
+        weekly,
       });
       return;
     }
@@ -291,6 +312,10 @@ export function openRaids(
         preventScroll: true,
       });
       rewardPreview = openItemPreview(spireFloorPreview(view, hooks.data()));
+    } else if (d.spirePrize !== undefined) {
+      const { prize } = spireModel(view, hooks.data());
+      if (prize)
+        rewardPreview = openNextPrize(prize, hooks.data().me.character);
     } else if (d.spireFloorOpen) {
       // A row of the Floors tab: that floor's large preview, the ascent's
       // pick unchanged.
@@ -319,6 +344,9 @@ export function openRaids(
       q<HTMLElement>(`[data-ui-spire-zone="${view.spireZone}"]`)?.focus({
         preventScroll: true,
       });
+    } else if (d.uiWeeklyLevel) {
+      view.weeklyLevel = d.uiWeeklyLevel as SpireSetDifficulty;
+      render();
     } else if (d.uiRaidFilter) {
       view.filter = d.uiRaidFilter as RaidFilter;
       render();

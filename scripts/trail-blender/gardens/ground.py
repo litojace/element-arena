@@ -6,6 +6,7 @@ import numpy as np
 
 import lamps
 import meadow
+from apart import stand_apart
 from camera import GROUND, UNIT
 from decking import boardwalk
 from kinds import LITTLE, THING
@@ -31,7 +32,7 @@ AFLOAT = ("mooredBoat",)
 # Trees the layout stands right behind another thing, seen through it or cut by
 # it: how far each moves along the lawn (painting units).
 TREES_APART = {("jetty", "cherry", 364): -92, ("teahouseRow", "cherry", 462): -104, ("teahouse", "cherry", 465): -118, ("yardWall", "maple", 363): 104}
-YARD_TREES = 0.80  # the row behind the yard's wall, so crown stands clear of crown
+YARD_TREES = 0.80
 FAR_EDGE = 80  # how many rows below its own a thing may stand, where the lawns end
 
 
@@ -56,17 +57,9 @@ def garden_edge(terrain, kinds, width):
         x += 110 * float(r.choice((1, 1, 1, 1.35)))
 
 
-def trees_apart(placements):
-    """The placements, with no tree right behind another thing."""
-    met, out = set(), []
-    for p in placements:
-        key = (p["scene"], p["kind"], round(p["y"]))
-        size = YARD_TREES if p["scene"] == "lanternYard" and p["kind"] in TREES else 1
-        met.add(key)
-        out.append({**p, "x": p["x"] + TREES_APART.get(key, 0), "k": p["k"] * size})
-    if missing := TREES_APART.keys() - met:
-        raise SystemExit(f"gardens/ground.py: the layout has no longer {sorted(missing)}; look at the trees again")
-    return out
+def low_behind_wall(p):
+    """The yard's trees a little smaller, so crown stands clear of crown."""
+    return {**p, "k": p["k"] * YARD_TREES} if p["scene"] == "lanternYard" and p["kind"] in TREES else p
 
 
 def petals(terrain, lawns, placements):
@@ -113,10 +106,11 @@ def build(layout):
     lawns.heights()
     terrain.mesh(lawns.colours(), (P.STONE, P.STONE_LIT, 9))
     lawns.sow()
-    shore = quay_x(600) + 0.02
+    # the planks reach over the lake's slanting edge, up to the first cobbles
+    shore = quay_x(600) + 0.22
     spots = boardwalk(terrain, shore)
     lawns.quay(stone)
-    cobbles(terrain, shore + 0.16, terrain.x1, [hue(c, second=P.STONE_LIT, mottle=0.14, worn=0.4, vary=0) for c in P.COBBLES])
+    cobbles(terrain, shore - 0.05, terrain.x1, [hue(c, second=P.STONE_LIT, mottle=0.14, worn=0.4, vary=0) for c in P.COBBLES])
 
     kinds = props.kinds(lit)
 
@@ -131,11 +125,11 @@ def build(layout):
             return x, GROUND.y_at(p["y"]), float(terrain.ground(min(x, terrain.width), GROUND.y_at(p["y"])))
         return terrain.foot(p["x"], p["y"], FAR_EDGE)
 
-    placements = trees_apart(layout["placements"])
+    placements = [low_behind_wall(p) for p in stand_apart(layout["placements"], TREES_APART)]
     lair = next(p for p in placements if p["kind"] == "yardGate")
     rest = [p for p in placements if p is not lair]
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]
-    landing(terrain, x, y, 4.75 * k, stone, steps=1)
+    landing(terrain, x, y, 4.75 * k, stone)
     stand_landmark(gate.gate(lit), (x, y, 0.05), k, layout)
     place(terrain, rest, kinds, turns=TURNS, shapes=SHAPES, foot=foot)
     stand(props.fall(1), (lawns.brook[0][0], lawns.brook[0][1], -0.02), 0.9, 0, THING)

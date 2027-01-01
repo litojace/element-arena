@@ -38,7 +38,8 @@ import { bossView, type BossView } from "../boss-facing";
 import { facing } from "../animation/controller";
 import {
   PET_MOVES,
-  PET_TRICK_SECONDS,
+  powerSeconds,
+  trickSeconds,
   PetAnimator,
   decompose,
   mul,
@@ -213,7 +214,7 @@ export class PetFollower {
     this.skin = PET_SKIN_BY_ID[skinId];
     this.key = `pet-art-${this.skin.id}`;
     this.anim = new PetAnimator(this.skin, hashId(id));
-    this.roam = new PetRoam(PET_BATTLE_ROAM, hashId(id) + 1);
+    this.roam = new PetRoam(PET_BATTLE_ROAM, hashId(id) + 1, this.skin.species);
     this.gait = new PetGait(this.skin);
     this.load();
   }
@@ -339,8 +340,11 @@ export class PetFollower {
   /** Its power went off: a hop, a flash of the power's colour. */
   proc(power: PetPower, now: number) {
     this.procAt = now;
+    this.powerFor = powerSeconds(this.skin.species);
     this.procColor = PET_POWER_COLORS[power];
   }
+  /** How long its power's move lasts (s). */
+  private powerFor = powerSeconds("sproutling");
   /** Drawn last frame, as one picture or in parts. */
   private drawn = false;
   /** Where it stands now (for the power's text), if it is drawn. */
@@ -402,7 +406,7 @@ export class PetFollower {
     else if (this.trickT <= 0) {
       const next = PET_VICTORY[this.wonStep++ % PET_VICTORY.length];
       this.trick = next;
-      this.trickT = PET_TRICK_SECONDS[next];
+      this.trickT = trickSeconds(next, this.skin.species);
       this.confetti(f, next);
     }
     // Its champion stood still a while: it potters about (pet-roam.ts),
@@ -440,7 +444,7 @@ export class PetFollower {
       }
       if (roam.trick) {
         this.trick = roam.trick;
-        this.trickT = PET_TRICK_SECONDS[roam.trick];
+        this.trickT = trickSeconds(roam.trick, this.skin.species);
       }
     } else {
       const k = 1 - Math.exp(-f.delta / 150);
@@ -452,7 +456,9 @@ export class PetFollower {
     // Its trick (a spot's, or a victory's), counted down; its champion
     // moving off ends a spot's.
     const trick = roam || won ? this.trick : null;
-    const trickP = trick ? 1 - this.trickT / PET_TRICK_SECONDS[trick] : 0;
+    const trickP = trick
+      ? 1 - this.trickT / trickSeconds(trick, this.skin.species)
+      : 0;
     this.trickT = trick ? Math.max(0, this.trickT - sec) : 0;
     if (this.trickT === 0) this.trick = null;
     const moving = Math.hypot(dx, dy) / Math.max(1, f.delta) > 0.02;
@@ -547,23 +553,25 @@ export class PetFollower {
     // A power: a jump and a pulse of its colour.
     const since = f.now - this.procAt;
     const proc = since >= 0 && since < 520 ? 1 - since / 520 : 0;
+    // How far through its power's move it is, 1 when it isn't in one.
+    const powerP = since >= 0 ? Math.min(1, since / 1000 / this.powerFor) : 1;
     // Its species' power move (pet-rig.ts PET_MOVES): a Sproutling's cheer
     // jumps; a Quillpup curls into a spiky ball, a Shellkin into its shell.
     const power = PET_MOVES[this.skin.species].power;
-    if (proc && !f.reduced) {
+    if (powerP < 1 && !f.reduced) {
       if (power === "cheer") {
-        lift += Math.sin(proc * Math.PI) * 14;
-        sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
+        lift += Math.sin(powerP * Math.PI) * 14;
+        sy *= 1 + Math.sin(powerP * Math.PI) * 0.12;
       } else {
-        const pose = trickPose(power, 1 - proc, t);
+        const pose = trickPose(power, powerP, t, this.skin.species);
         tilt += pose.tilt;
         sx *= pose.sx;
         sy *= pose.sy;
       }
     }
-    if (trick && !proc) {
+    if (trick && powerP === 1) {
       // A trick of its own: the whole pet's hop, spin or wiggle.
-      const pose = trickPose(trick, trickP, t);
+      const pose = trickPose(trick, trickP, t, this.skin.species);
       lift += trickLift(this.gait, pose.lift);
       tilt += pose.tilt;
       sx *= pose.sx;
@@ -577,11 +585,11 @@ export class PetFollower {
         t,
         speed: this.speed * (1 - this.gait.air),
         flip: this.flip,
-        airborne: this.gait.airborne || !!proc || (!!trick && lift > 4),
+        airborne: this.gait.airborne || powerP < 1 || (!!trick && lift > 4),
         air: this.gait.air,
         flight: this.gait.flight,
-        trick: proc ? power : trick,
-        trickP: proc ? 1 - proc : trickP,
+        trick: powerP < 1 ? power : trick,
+        trickP: powerP < 1 ? powerP : trickP,
         view,
       });
       img.setVisible(false);
@@ -740,7 +748,7 @@ export class PetFollower {
       const image = this.images.get(part)!;
       image
         .setVisible(true)
-        .setAlpha(f.alpha)
+        .setAlpha(f.alpha * this.anim.pose[part.layer].shown)
         .setPosition(d.x, d.y)
         .setRotation(d.rotation)
         .setScale(d.sx, d.sy)

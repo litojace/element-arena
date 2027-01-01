@@ -44,15 +44,25 @@ export function fillLiveSeconds(root: HTMLElement, seconds: number) {
  * stays finished.
  */
 const ENTRY_ANIMATIONS = ["ea-pop", "rites-in"];
-function popOf(card: Element | null | undefined) {
-  return card
+const popOf = (card: Element | null | undefined) =>
+  cssAnimationOf(card, ENTRY_ANIMATIONS);
+/** The CSS animation of `element` itself with one of these names. */
+function cssAnimationOf(element: Element | null | undefined, names: string[]) {
+  return element
     ?.getAnimations?.()
     .find(
       (a): a is CSSAnimation =>
         "animationName" in a &&
-        ENTRY_ANIMATIONS.includes((a as CSSAnimation).animationName),
+        names.includes((a as CSSAnimation).animationName),
     );
 }
+/**
+ * A beaten boss's results are still coming in over the court (style.css,
+ * raid-victory-reveal). The animation is asked, not a clock: it starts late
+ * where drawing is slow. None (Reduce motion, a defeat) is not coming in.
+ */
+export const comingIn = (overlay: Element | null) =>
+  cssAnimationOf(overlay, ["raid-victory-reveal"])?.playState === "running";
 /**
  * Every mark a battle puts on #arena-overlay: the whole-screen looks
  * (style.css, match-sheet.css, screens/raid-rites.css), Solo test's cover,

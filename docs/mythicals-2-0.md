@@ -118,7 +118,8 @@ Each costume's `index.ts` says what every stage adds.
   `tests/visual/held-clear-of-face.spec.ts` turns it as far as the rig does;
   `HELD_CLEAR_MEASURE=1` prints how much goes in behind the chin.
 - **Light at rest never covers the costume** (26 Dec). Every dot and spark rises
-  behind the fighter, the rune shards orbit at the hips, and the Goldmends' back
+  behind the fighter, nothing orbits a Void Knight (its three rune shards hid the
+  wings and the grip; owner, 30 Dec), and the Goldmends' back
   halo rests at 0.7, 0.45 from behind (`atRest`, `goldmend-fx.ts`); a scene
   raises it to full and brings it back. Stage I has one quiet, still ring on the
   ground (`quietRing`), so it stands no lower than a Legendary; II and III add

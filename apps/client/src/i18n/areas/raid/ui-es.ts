@@ -589,6 +589,8 @@ const lines: Lines<typeof raidUi> = {
     "¡Cortocircuito: aguanta en el rayo! {on}/{all} compartiendo · {n}s",
   "raid.cue.short":
     "¡Cortocircuito: pónganse juntos en el rayo grueso! {on}/{all} encima · {n}s",
+  "raid.cue.shortHoldAlone": "¡Cortocircuito: aguanta en el rayo! {n}s",
+  "raid.cue.shortAlone": "¡Cortocircuito: súbete al rayo grueso! {n}s",
   "raid.cue.mirrorDone":
     "Carga Espejo: tu gemelo está descargado. Apártate · {n}s",
   "raid.cue.mirror":
@@ -647,7 +649,6 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.lost.grumblecrag": "La montaña sigue en pie",
   "raid.result.soloAgain": "Mismo luchador y reto · elige ritos nuevos",
   "raid.result.teamAgain": "{n}/{all} listos · todos confirman para repetir",
-  "raid.result.exit": "Volver al menú",
   "raid.result.change": "Cambiar",
   "raid.result.changeLabel": "Cambiar de luchador o de reto",
   "raid.result.waiting": "Esperando…",

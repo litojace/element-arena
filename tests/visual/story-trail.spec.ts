@@ -12,7 +12,14 @@ import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import { decodePng } from "./png";
-import { goToTrail, openWorld } from "./story-trails-open";
+import {
+  goToTrail,
+  openWorld,
+  trailOffset,
+  trailStopped,
+} from "./story-trails-open";
+import { LANDMARK_TOP } from "../../scripts/trail-blender/layout";
+import { SHOWN_H } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
 // A chapter's wide trail on the story map (apps/client/src/story/world/
@@ -106,40 +113,6 @@ async function openTrail(
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** The world layer's x offset, from its transform. */
-const offset = (page: Page) =>
-  page
-    .locator(".wt-world")
-    .evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).m41);
-
-/**
- * Wait until the trail has stopped: the same offset at three readings, two
- * frames apart or more. A glide or a drag's coast moves only when a frame is
- * drawn, and a slow CI renderer can draw none for longer than any fixed wait
- * (22 Dec: measured 4,182 px short of the end, 700 ms after the End key).
- */
-async function trailStopped(page: Page) {
-  let last = NaN;
-  let same = 0;
-  await expect
-    .poll(
-      async () => {
-        await page.evaluate(
-          () =>
-            new Promise<void>((done) =>
-              requestAnimationFrame(() => requestAnimationFrame(() => done())),
-            ),
-        );
-        const now = await offset(page);
-        same = now === last ? same + 1 : 0;
-        last = now;
-        return same;
-      },
-      { message: "the trail stops moving", timeout: 20_000 },
-    )
-    .toBeGreaterThanOrEqual(2);
-}
-
 /**
  * Stops (disc and stars) and the token showing over the card: none may.
  * One reaching under it fades out (.is-under) until the trail pans it
@@ -212,7 +185,7 @@ for (const answer of ["decodes", "refuses"] as const)
     });
     await openTrail(page, { seen: BEFORE });
     const trail = page.locator(".wt-view");
-    const pictures = await trail.locator(".wt-layer > img").count();
+    const pictures = await trail.locator(".wt-layer > img, .wt-piece").count();
     expect(pictures).toBeGreaterThan(0);
     await expect
       .poll(() => page.evaluate(() => (window as any).__held.length), {
@@ -259,7 +232,7 @@ for (const size of SIZES)
       await snap(page, info, `story-trail-start-${size.name}`);
 
       // Drag left a little: the world follows.
-      const before = await offset(page);
+      const before = await trailOffset(page);
       const y = view!.y + view!.height * 0.9;
       await page.mouse.move(view!.x + view!.width * 0.55, y);
       await page.mouse.down();
@@ -269,7 +242,7 @@ for (const size of SIZES)
       await page.waitForTimeout(200);
       await page.mouse.up();
       await trailStopped(page);
-      expect(await offset(page)).toBeLessThan(before - view!.width * 0.1);
+      expect(await trailOffset(page)).toBeLessThan(before - view!.width * 0.1);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-mid-${size.name}`);
 
@@ -513,6 +486,25 @@ for (const size of SIZES)
       await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
     });
 
+    // The Coliseum's flags once stood behind the bar's numbers (29 Dec). The
+    // modeled lands keep their landmark under LANDMARK_TOP, so the bar has
+    // to end above it, numbers and all.
+    test("its star bar ends above the land's landmark", async ({ page }) => {
+      await openTrail(page, { inset: size.inset });
+      await settle(page);
+      const foot = await page.evaluate(() => {
+        const land = document
+          .querySelector(".wt-ground-pic")!
+          .getBoundingClientRect();
+        const bar = [
+          ...document.querySelectorAll(".wt-chests, .wt-chests *"),
+        ].map((e) => e.getBoundingClientRect().bottom);
+        return (Math.max(...bar) - land.top) / land.height;
+      });
+      expect(foot, "the bar is over the land").toBeGreaterThan(0);
+      expect(foot * SHOWN_H).toBeLessThan(LANDMARK_TOP);
+    });
+
     // A chest whose stars are in and that isn't paid (chest-bar.ts): ajar
     // and glowing, slowly; with Reduce motion or Low graphics it stands
     // still in its glow. Its rays stay clear of the masthead.
@@ -600,18 +592,21 @@ test.describe("the story trail with Reduce motion", () => {
     isMobile: true,
     hasTouch: true,
   });
-  test("moves while it shows: clouds, birds, token and pulse loop", async ({
-    page,
-  }) => {
-    await openTrail(page);
-    const loops = await page.locator(".wt-view").evaluate((v) =>
+  /** What never stops moving on the open trail. */
+  const loops = (page: Page) =>
+    page.locator(".wt-view").evaluate((v) =>
       v
         .getAnimations({ subtree: true })
         .filter((a) => a.effect?.getTiming().iterations === Infinity)
         .map((a) => (a as CSSAnimation).animationName)
         .sort(),
     );
-    expect(loops).toEqual(["wt-bob", "wt-drift", "wt-glide", "wt-pulse"]);
+
+  test("moves while it shows: birds, token and pulse loop", async ({
+    page,
+  }) => {
+    await openTrail(page);
+    expect(await loops(page)).toEqual(["wt-bob", "wt-glide", "wt-pulse"]);
   });
 
   test("stands still: no win animation, no ambient motion", async ({
@@ -641,6 +636,9 @@ test.describe("every trail in a very wide window", () => {
   test("its sky reaches the right edge at the far end", async ({
     page,
   }, info) => {
+    // Eight trails, each photographed whole at 3840 px: CI's renderer has no
+    // GPU and was at the seventh after 90 s (#2113), so about two minutes.
+    test.setTimeout(240_000);
     await openWorld(page);
     for (const { id, order } of STORY_CHAPTERS) {
       await goToTrail(page, order);

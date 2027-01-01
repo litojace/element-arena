@@ -518,13 +518,17 @@ export class StormTwinsArena extends RaidArena {
     const alive = this.heroes().filter((p) => p.hp > 0),
       others = alive.filter((p) => p !== target),
       second = others.length ? this.chooseTarget("twin-rush", others) : target,
-      aims = [target, second].map((p) => leadPoint(p, S.rush.delay, box));
+      aims = [target, second].map((p) => leadPoint(p, this.rushLead(), box));
     // Each twin takes the raider nearer to it.
     const [a, b] = actors,
       d = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y),
       swap = d(a, aims[1]) + d(b, aims[0]) < d(a, aims[0]) + d(b, aims[1]);
     const order = swap ? [aims[1], aims[0]] : aims;
     return actors.map((p, i) => rayToBox(p, order[i], box));
+  }
+  /** How far ahead of a running raider a rush aims (s). */
+  protected rushLead(): number {
+    return S.rush.delay;
   }
   /** Chain Lightning's ring, and the seconds it is drawn. */
   protected chain(): { radius: number; delay: number } {

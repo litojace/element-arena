@@ -120,7 +120,8 @@ author and licence in the credits. Use a cue another chapter already has
 before adding one: `NOTE_CUES` (the hidden "mm~" and a Keeper's clean note,
 which every chapter plays), `VALE_CUES` (hum, sour note, breeze, snore,
 burst, dirt) and `CHAPTER_1_CUES` (rumble, whistle, crystals, snort, stone
-settling, pebbles, bonk, water, a bubble).
+settling, pebbles, bonk, water, a bubble), `QUAKE_CUES` (the ground shaking,
+in three sizes).
 
 Cut it with a script beside `scripts/sounds/cut-chapter-1-sounds.py` (its
 tools are in `sound_cut.py`), then measure the set and copy the gains it
@@ -169,6 +170,7 @@ All of these are optional:
 | Field      | What it does                                                                                                                                                                                                                                       |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `voice`    | `shout` (a burst, heavier letters), `whisper` (a broken line), `small` (shy or shaky: a thinner line), `grand` (a Keeper's double line), `speech`. Without it: `grand` for a Keeper, `speech` for anyone else. No voice makes the letters smaller. |
+| `tight`    | Letters a size smaller, where the page is short of room. A bubble gives way; a champion keeps its size (owner, 31 Dec).                                                                                                                            |
 | `offstage` | The speaker is outside the panel, past this edge: the tail leaves by it and the name shows.                                                                                                                                                        |
 | `with`     | Who says it with them, in one breath: a tail toward each, and both names.                                                                                                                                                                          |
 | `from`     | Which of the panel's actors, by its place in their list, when several are the same one. The real one is taken before an Echo (`echo: true`) without it.                                                                                            |
@@ -286,8 +288,18 @@ draws each from a copy shrunk once to the size the figure stands at
 under half its size, and a small figure's outlines come out in steps
 (`tests/visual/story-comic-figures.spec.ts`).
 
-Every champion can `sit` (`animation/champion-sits.ts`). `holds` changes a
-pose on the way, `moods` a face, `light` how brightly a guest's lights burn,
+Every champion can `sit` (`animation/champion-sits.ts`): bottom, thigh and
+heel on the line its feet stood on, on legs drawn for sitting from its own
+standing ones (`animation/seated-leg-art.ts`), so every costume has them. The
+birds settle onto their toes, Shadopus among its arms, Glacelle on its curled
+tail. Auralynx floats a little over the ground on its own hanging legs,
+standing, moving and with `meditates` in its `sit`; a plain `sit` is flat on
+the ground like everybody's (owner, 31 Dec). A thing with `hugged` (`has`) lies between the two arms
+(`animation/hugging-arms.ts`). `headLean` turns a champion's head on its neck
+and leaves the body where it is: use it for one who looks up, looks down or is
+sorry. `tilt` turns all of it and lifts its feet or its seat off the floor
+(`tests/unit/story-comic-head-lean.test.ts`). `holds` changes a pose on the
+way, `moods` a face, `light` how brightly a guest's lights burn,
 `crest` bends a champion's crest and tugs it, `bears` puts Cragmuff's forehead
 to the ground under its mountain (`lifts`: when it looks up from it).
 `emptyHands` draws a champion without the piece it holds (Duskveil while its
@@ -306,9 +318,8 @@ one from its copies. Leave it room inside the panel
 (`story-clear-shadow.spec.ts`).
 
 A figure that needs more room round it than a champion does (a long cast
-shadow) says so in its guest's `room`: every still is painted on one sheet
-(`still-sheet.ts`), and what reaches past its cell shows in its neighbour's
-picture. A pet guest may take other `colors` than its look's
+shadow) says so in its guest's `room` (`figure-room.ts`): what reaches past it
+is cut off its still. A pet guest may take other `colors` than its look's
 (`villagers.ts`). Where one guest stands in a panel more than once
 (Inkpurr's copies), a bubble's `from` says which of them speaks, by its place
 among the panel's actors.
@@ -341,6 +352,17 @@ it is drawn on top. Nobody stands inside a thing.
   their stone at every panel shape. Without it a spot is in percent of the
   panel, and the scenery behind it shifts from a phone to a desktop.
 
+### From page to page
+
+Read each page right after the one before it. Whoever was in the place is
+still there, or is seen leaving; whoever is new comes in (`legs`, `rise`); a
+thing somebody needs is brought, not found lying there (Puff and the
+festival's string); a lamp once lit stays lit; and somebody in the air starts
+from where the last page left them. When a page needs the room, the others
+stand further off or half behind, as the big Echo does in the Magnet Yard. A
+close-up may leave the rest out. `tests/unit/story-comic-page-to-page.test.ts`
+holds the ones that once jumped.
+
 ## More of what a figure can do
 
 | Field                | What it does                                                              |
@@ -363,6 +385,12 @@ A touch out of a fight has two times: `touch.at`, the knock, and `rings.at`,
 where the note, its name and the first ring start on one frame. A comic
 opening out of that fight (`carried`) opens on the second (`opensAt`,
 `comic-timing.ts`).
+
+**`touch.strikes`** is for a figure who reaches another with what it has in
+its paw (you poke Terradon's stone): it is measured in the pose it strikes in,
+from the place it stands at, so every champion's spear, mallet or bare paw
+meets the other and none goes through it. It steps in for that by its `legs`,
+`steps` percent of the panel, and back.
 
 **`heading`** on a panel letters a title in its middle, large, from `at` on: the
 story's own name on its last page.
@@ -544,7 +572,7 @@ COMICS=ch1.planA LANGS=en,vi STRIP=1 OUT=<folder> npx playwright test \
 ```
 
 writes sheets of frames 0.2 s apart. Without `STRIP` it writes a clip with
-its sounds (not its song), for LEAD. Time is stepped a frame at a time, so a
+its sounds, for LEAD. Time is stepped a frame at a time, so a
 slow machine films what a phone shows. Look at the sheets whole, then crop
 the small marks from the clip at 3 to 4×.
 
@@ -580,8 +608,11 @@ They keep their still, breathe slowly, and move with the layer. A painted thing 
 
 ## Lying down, upside down, dropping in
 
-`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
-asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+`tilt` turns a figure about its own middle, in degrees clockwise: 90 lies on
+its side, 180 hangs upside down. One who leans as it stands, a villager asleep
+on its feet, takes `lean` instead: its feet stay flat on the floor and the rest
+of it leans over them (`cast/pet-stance.ts`, `leanOnFeet`). A turtle in the
+pose `sit` lets its shell down on the ground. A skin's
 effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
 turned figure's: its lowest point, and its height as it lies. Give one in
 the air or on a thing `noShadow`. A bubble points at an upside-down
@@ -605,6 +636,28 @@ size it only looks pleased. The `heights-bubble` picture with
 picture's upper left), and a small "z" with a `layer` stays by its sleeper
 at every size: over one sleeper at a time.
 
+### Terradon in its stone
+
+`stone: {}` on Terradon (`cast/stone-coat/`) covers it in the boulder it
+sleeps in: the same sitting figure at the same size, with its own sprout
+drooping on top, its crystal a dull bump, and a slow breath. Readers must see
+that the rock is somebody, on the page, never swapped off it (owner, 31 Dec).
+
+| `stone`            | What it is                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `{}`               | whole                                                                                                              |
+| `{ wakes: 2300 }`  | whole till that ms, then poked: it shivers, its flower opens, a crack runs, the pieces drop and leave their rubble |
+| `{ off: true }`    | off, its rubble at its feet: every page after                                                                      |
+| `{ noGrass: true}` | without the tufts of grass at its foot, on a bare floor                                                            |
+
+Give it `pose: "sit"`, `facing: "left"`, `at: 2` and `asleep`: the stone is
+modeled round that pose (`scripts/comic-blender/sleeping_rock`). With Reduce
+motion it is three stills that fade into each other (whole, halfway, off); on
+Low the whole stone's still fades into Terradon's. When each thing happens to
+it is in `cast/stone-coat/times.ts`, which its sound reads too
+([story-audio/direction.md](story-audio/direction.md), "The stone that
+breaks"): a page needs no cue for it.
+
 A place with a low sun says which side it is on (`sun: "left"` in its
 backdrop): the cast's shades then reach away from it, as the painted ones
 do.
@@ -626,12 +679,13 @@ grew spikes. The words over a story's fight (`story-word.ts`) use it too.
 
 ## Quick to open
 
-A comic paints its whole cast before its first page shows, so a big crowd
-is what makes one slow. Measured on 23 Dec 2026 in one headless Chromium at
-844 × 390, from `open` to the first page: the finale's evening, everybody and
-all the Keepers, took 15.8 s and takes 2.8 (1.8 when opened again); chapter
-1's plan A 2.8 and 0.9. Four things keep it short, and a chapter gets them
-for free:
+A comic shows once its first page is painted, and the others are painted
+behind it (below), so a big crowd on a first page is what makes one slow. It
+used to paint its whole cast first. Measured then, on 23 Dec 2026 in one
+headless Chromium at 844 × 390, from `open` to the first page: the finale's
+evening, everybody and all the Keepers, took 15.8 s and came to 2.8 (1.8 when
+opened again); chapter 1's plan A 2.8 and 0.9. These things keep it short,
+and a chapter gets them for free:
 
 - **Parts are drawn many to an SVG** (`animation/part-sheet.ts`). Every SVG
   image a page holds is a small document, and Chromium looks after each of
@@ -677,6 +731,71 @@ While the trail plays its arrival meanwhile, no frame takes over 50 ms as it
 is (one in 715 before and after took 33 to 50), and slowed 4× up to ten in
 640, against one to three before. A real phone and Safari have not been
 measured.
+
+### It opens at its first page
+
+Since 31 Dec 2026 a comic paints page by page, in reading order
+(`comic-stage.ts`, `pages-in-turn.ts`), each figure on a canvas of its own,
+off the screen (`still-painter.ts`), while the page being read plays on:
+
+- **A page shows whole or not at all.** One that isn't there yet is an empty
+  node. A step onto it waits: after 0.3 s the foot says so in the words the
+  map uses (`page-wait.ts`, `coming-sign.ts`), more taps are no more steps,
+  and Back, Skip and leaving work. It is painted at full speed while somebody
+  waits for it, and behind the reader again once Back has called the wait off.
+- **A page that fails still comes.** Whatever goes wrong on one is logged with
+  the comic and the page, and the pages after it are made all the same. A
+  panel that can't have its cast and things (a phone short of memory gives no
+  canvas) has its words without them.
+- **What a page needs, only that page loads** (`cast-art.ts`): its figures'
+  parts, its backdrops, its things. Sizes still come from the whole comic, so
+  a figure is as sharp on page 9 as if it were painted first.
+- **The figure that plays may be painted at the same time.** Its parts are
+  drawn small while it plays (docs/network-performance.md); a still gets them
+  at full size (`atFullSize` in `comic-rig-game.ts`). Checked on 474 poses of
+  ten comics: painted while panels play, each came out the same to the bit.
+- **A slow phone's cast makes room** (`restOf`, `comic-stage.ts`). Its live
+  figures, breathing where they stand, can take every idle moment there is, and
+  the next pages would never be painted. So where the page has no idle moments,
+  or somebody waits, a panel that has played out comes to rest: its stills come
+  up behind its figures, which fade off them, and its rigs stop. The painting
+  takes a short turn every quarter second all the same (`pace.ts`). Sitting on
+  the reveal's first page slowed 4×, page 2 wasn't there after 25 s; now all
+  eleven are after 26. (Breathing in ten frames a second or fewer made room
+  too, and looked like lag.) A browser without `requestIdleCallback` (Safari)
+  can't say that it has no idle moments: there the pages are painted a little
+  after each frame, and the cast rests only while somebody waits. To look at
+  on a real iPhone.
+- **First Tussle's last page is made whole** before the fight
+  (`buildComic`'s `whole`): nothing may be painted in one. The evening after
+  it is painted while its later pages are read.
+- **A test that looks at every page waits for `data-whole`** on
+  `.story-comic` (`allPagesIn`, `comic-reading.ts`), or for `stage.whole()`.
+
+Before and after, opened over the Lobby at once: from asking for the comic to
+seeing it, and the longest a later page then keeps its reader waiting, tapping
+every second (slowed 4×: every five; there, a turn alone takes up to 1.4 s, the
+page being ready). 667 × 375 and 2×, one run each in one headless Chromium; a
+real phone and Safari have not been measured.
+
+| Comic                | as it is    | longest turn | slowed 4×    | longest turn |
+| -------------------- | ----------- | ------------ | ------------ | ------------ |
+| finale 1, opening    | 1.2 → 0.1 s | 0.1 s        | 7.3 → 0.3 s  | 0.4 s        |
+| finale 2, tunnel     | 1.4 → 0.3 s | 0.6 s        | 6.9 → 1.3 s  | 3.9 s        |
+| finale 3, reveal     | 3.1 → 0.5 s | 0.6 s        | 16.2 → 2.8 s | 4.2 s        |
+| finale 4, seed       | 3.4 → 1.0 s | 0.2 s        | 15.3 → 3.7 s | 2.3 s        |
+| finale 5, shy        | 2.2 → 1.0 s | none         | 10.1 → 4.5 s | 1.7 s        |
+| finale 6, bump       | 3.0 → 0.3 s | 0.2 s        | 13.5 → 1.3 s | 2.3 s        |
+| finale 7, evening    | 3.6 → 2.0 s | none         | 16.8 → 8.5 s | 0.3 s        |
+| chapter 3's teahouse | 1.0 → 0.4 s | none         | 5.1 → 2.0 s  | 0.2 s        |
+
+From the map, where the comic is prepared while the player looks at the trail,
+slowed 4× and opened after 3 s: opening 2.1 → 0.3 s, reveal 9.1 → 1.2 s, seed
+6.9 → 1.4 s, evening 7.8 → 2.9 s. Opened after 12 s it was quick before, and is
+as quick now (0.4 to 1.7 s).
+
+Out of First Tussle, from the last tap to the evening: 2.4–2.6 → 1.2 s, slowed
+4× 13.3–14.3 → 6.6 s. Frames while pages are painted: as they are, median 17 ms and 95 in 100 under 34, as before; slowed 4×, median 17–50 ms.
 
 ## What stays in memory
 

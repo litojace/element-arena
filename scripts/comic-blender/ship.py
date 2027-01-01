@@ -1,7 +1,10 @@
 """Saves a painted place's layers as the comic's own pictures: their names,
-sizes and close-up copies, as the place's pictures.py lists them.
+sizes and close-up copies, as the place's pictures.py lists them, and notes
+what they were made from (made_from.py).
 
-  python ship.py <work folder> <place> <out folder> [--camera panel]
+  python ship.py <work folder> <place> [<out folder>] [--camera panel]
+
+Without an out folder they go into the game.
 """
 import argparse
 import importlib
@@ -10,6 +13,8 @@ import os
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+
+import made_from
 
 SOFT_SIZE = (1440, 360)
 # How finely the see-through part is kept: at 60 a lamp's glow on the sky goes
@@ -49,15 +54,6 @@ def cut(im, x, y, w, h):
     """The part of a whole frame's picture in this box (units of 3600 x 900)."""
     k = im.width / 3600
     return im.crop((round(x * k), round(y * k), round((x + w) * k), round((y + h) * k)))
-
-
-def faded(im, colours, lift=1.35):
-    """An old picture's colors, from its darkest to its lightest; its darks
-    are lifted, as in a picture left in the light."""
-    light = np.clip(np.asarray(im.convert("L"), float) / 255 * lift, 0, 1)
-    steps = np.array([at for at, _ in colours])
-    ramp = np.dstack([np.interp(light, steps, [c[k] for _, c in colours]) for k in range(3)])
-    return Image.fromarray(ramp.round().astype(np.uint8)).convert("RGBA")
 
 
 def on_its_shadow(im, across, down, half, high):
@@ -129,7 +125,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("work")
     a.add_argument("place")
-    a.add_argument("out")
+    a.add_argument("out", nargs="?", default=made_from.GAME)
     a.add_argument("--camera", default="panel")
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
@@ -158,9 +154,6 @@ def main():
     for name, (inner, outer) in getattr(place, "ROUND", {}).items():
         if name in made:
             made[name] = rounded(made[name][0], inner, outer), made[name][1]
-    for name, colours in getattr(place, "FADED", {}).items():
-        if name in made:
-            made[name] = faded(made[name][0], colours), made[name][1]
     for name, shadow in getattr(place, "SHADOW", {}).items():
         if name in made:
             made[name] = on_its_shadow(made[name][0], *shadow), made[name][1]
@@ -179,6 +172,7 @@ def main():
         lit = place.PICTURES.get(name, ("",))[0] in getattr(place, "LIT", {}) and name not in getattr(place, "SMOOTH", ())  # (a glow on the air itself)
         im.save(file, quality=quality, method=6, alpha_quality=LIT_CLEAR if lit else CLEAR)
         print(f"{name}.webp  {im.size[0]}x{im.size[1]}  {os.path.getsize(file) / 1024:.0f} KB")
+    made_from.note(o.place, o.out)
 
 
 if __name__ == "__main__":

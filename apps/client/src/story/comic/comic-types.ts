@@ -19,7 +19,6 @@ import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
 import type { PanelSound } from "./soundscapes/soundscape";
-import type { BackgroundTheme } from "../../music-files";
 import type { WornPair } from "./scenery/worn-glasses-places";
 import type { PictureTiming } from "./timed-picture";
 
@@ -100,6 +99,18 @@ export interface ActorLeg {
   leap?: number;
 }
 
+/** Terradon asleep, curled up in stone (cast/stone-coat): a boulder, to who
+ *  doesn't know it. */
+export interface WornStone {
+  /** You poke it at this ms of the panel, and it crumbles off. Unset: it
+   *  stays. */
+  wakes?: number;
+  /** It is off already: what is left lies round its feet. */
+  off?: true;
+  /** On a floor where none grows: without the grass at its foot. */
+  noGrass?: true;
+}
+
 /** A painted picture a figure has with it (cast/thing-in-hand.ts). */
 export interface ThingInHand {
   picture: string;
@@ -111,8 +122,14 @@ export interface ThingInHand {
   width: number;
   /** Degrees. */
   tilt?: number;
+  /** It points somewhere (a pen's nib): its picture turns with the figure's
+   *  face. Without it, only its place and tilt do. */
+  points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /** Both paws are round it: over its body, under its arms. Champions whose
+   *  own look or `fillsHands` leaves both free, seen from the front or side. */
+  hugged?: boolean;
   /** Grown on it: drawn only where the figure is. For a figure drawn as one
    *  (an Echo, one that comes or leaves), or it would cling to others too. */
   clings?: boolean;
@@ -170,6 +187,8 @@ export interface ComicActor {
   turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
+  /** Terradon in the stone it sleeps in: sitting, looking left. */
+  stone?: WornStone;
   /**
    * Without the piece it holds or the light round it: Duskveil while its
    * lantern hangs on a post. A champion in its own look, never "you" (whose
@@ -227,8 +246,8 @@ export interface ComicActor {
    */
   layer?: SceneryLayer;
   /**
-   * Turned about its own middle, in degrees clockwise: leaning asleep on
-   * its feet, lying down (90), upside down (180). Its spot is then the
+   * Turned about its own middle, in degrees clockwise: lying down (90),
+   * upside down (180), leaning in the air; one on its feet has `lean`. Its spot is then the
    * turned figure's: its lowest point, and its height as it lies. Champions
    * and pets.
    */
@@ -278,6 +297,8 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /** Its head bowed, brow first: degrees, side on. A villager's only. */
+  nod?: number;
   /**
    * It holds out what is in its near paw: that arm swings `by` radians from
    * `at` ms on, and back by `until`; without one it stays out, in the still
@@ -345,8 +366,23 @@ export interface ComicActor {
    * instead of playing it once. Only guests with one to hold.
    */
   stays?: boolean;
-  /** Leaning, in degrees (its head to the right: over 0), as it stands. */
+  /**
+   * Leaning, in degrees (its head to the right: over 0), as it stands: a
+   * villager's feet stay flat on the floor.
+   */
   lean?: number;
+  /**
+   * Its head leans on its neck, in degrees (clockwise: over 0), and its body
+   * stays as it is: how one who sits looks up or rests its head on somebody.
+   * (`tilt` and `lean` turn all of it, and would lift its seat off the floor.)
+   * Champions.
+   */
+  headLean?: number;
+  /**
+   * Its `sit` is in the air, legs hanging: Auralynx meditating. Without it,
+   * it sits on the ground as the others do (owner, 31 Dec).
+   */
+  meditates?: true;
   /**
    * It stands upright until `at`, then leans over `ms`, giving way round
    * the height `about` of its own (0 its feet, 1 its top): where another
@@ -424,8 +460,6 @@ export interface ComicActor {
    * see-through, in its own colours.
    */
   copy?: boolean;
-  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
-  noEffects?: boolean;
 }
 
 /**
@@ -453,6 +487,11 @@ export interface ComicBubble {
   line: MessageKey;
   /** How it is said. Without it: speech, or grand for a Keeper. */
   voice?: BubbleVoice;
+  /**
+   * Its letters are a size smaller, where the page is short of room: a bubble
+   * gives way, never a champion's size (CLAUDE.md, "Comics").
+   */
+  tight?: true;
   /**
    * Its speaker is outside the panel, past this edge: its tail leaves by it.
    * (Without it, someone who isn't in the panel is past the nearer side.)
@@ -534,11 +573,6 @@ export type PanelCueData = {
   carried?: boolean;
 } & CueTuning;
 
-/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-export interface RockProp extends PropPlace {
-  rock: number;
-}
-
 /** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
 export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
@@ -613,7 +647,7 @@ export interface PictureProp extends PropPlace, PictureTiming {
   };
 }
 
-export type ComicProp = RockProp | PictureProp;
+export type ComicProp = PictureProp;
 
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
@@ -707,6 +741,13 @@ export interface ComicPanel {
     on: ComicCast;
     deep: number;
     reach: readonly [number, number];
+    /**
+     * `on` strikes it in this pose, `at` seconds into it: measured so, with
+     * what it holds, down to a spear's tip. It steps in `steps` percent of
+     * the panel from its spot to do so (its `legs`), and back again. Unset:
+     * they touch as they stand, body to body.
+     */
+    strikes?: { pose: AnimationState; at: number; steps: number };
   };
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
@@ -755,23 +796,6 @@ export interface ComicPage {
   replies?: ComicReply[];
   /** Only read after this reply was picked (its id). */
   after?: string;
-  /** A song comes in on this page (comic-music.ts). */
-  song?: ComicSong;
-}
-
-/**
- * A song under the comic, from a moment on (chapter 1's KRUMP): one of the
- * owner's recordings (music-files.ts), never a new one. It comes in `at`
- * ms into its page's first panel and plays on until a reply is picked,
- * reading goes back before its page, or the comic closes.
- */
-export interface ComicSong {
-  theme: BackgroundTheme;
-  /** Where in the recording it starts (s): a downbeat that lands on `at`. */
-  from: number;
-  at: number;
-  /** Of the song's level in the mix (MUSIC_TRACKS gain): under the words. */
-  volume: number;
 }
 
 /**

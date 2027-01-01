@@ -41,6 +41,10 @@ class Image {
   scaleX = 1;
   scaleY = 1;
   texture = { key: "" };
+  // (Never mirrored: what the rig reads to turn a light as its part.)
+  flipX = false;
+  originX = 0;
+  originY = 0;
   setRotation(value: number) {
     this.rotation = value;
     return this;

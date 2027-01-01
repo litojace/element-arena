@@ -38,7 +38,7 @@ export {
 } from "./boss-vector-prewarm";
 export { rigArtHealth } from "./rig-health";
 export { prewarmRaidArena } from "./raid-arena-prewarm";
-export { PillarRig, prewarmPillars } from "./raid-grumble-pillars-rig";
+export { prewarmPillars } from "./raid-grumble-pillars-rig";
 export { IMPACT_RADIUS } from "./raid-grumble-pillars";
 export { prewarmTerrace } from "./raid-emberwing-terrace-rig";
 export { setRaidMapLow } from "./raid-map-atlas";
@@ -108,6 +108,7 @@ export {
   spireSummitFloorId,
 } from "./spire-court-rig";
 export { spireFloorTint } from "./spire-court-art";
+export { raisePillars } from "./courts/raise-pillars";
 export { paintIllustratedRaidFloor } from "./raid-arena-art";
 export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
@@ -124,9 +125,7 @@ export {
   COURT_APRON,
   COURT_BEYOND,
   COURT_SURROUND,
-  SURROUND_RECT,
-  SURROUND_STRIPS,
-  SURROUND_DENSITY,
+  courtSurroundPieces,
   STANDS,
 } from "./arena-courts";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";
@@ -140,6 +139,9 @@ export {
   paintJobKey,
   worldEdge,
   floorIdOf,
+  groundFrom,
+  sheetJobs,
+  worldRect,
   worldRound,
   waterJob,
 } from "./court-paint/jobs";

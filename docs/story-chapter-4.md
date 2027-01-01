@@ -4,19 +4,20 @@ The script is `docs/story/chapter-4.md` on `claude/story-design`. This page
 says what builds it, what its comic added for every comic, and which
 pictures have to be painted again when a champion's drawing changes.
 
-| Part                              | Where                                                                                                                 |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Stages, stars and rewards         | `packages/shared/src/story/chapters/c4.ts`                                                                            |
-| What T8 says                      | `packages/shared/src/story/lines/c4.ts`                                                                               |
-| T8's fight and "Its Dream"        | `apps/server/src/story/keepers/snoozaku.ts` and `snoozaku-*.ts`; its numbers `packages/shared/src/story/its-dream.ts` |
-| T8 on screen                      | `apps/client/src/story/keepers/snoozaku*.ts`                                                                          |
-| Words in six languages            | `apps/client/src/i18n/areas/story/c4-*.ts`                                                                            |
-| The comic                         | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                               |
-| Backdrops and things in the scene | `scenery/paint/dozy-heights.ts` (its views in `heights-*.ts`) and `backdrops/dozy-heights.ts`                         |
-| The Plaza by its fountain         | `scenery/paint/plaza*.ts` and `backdrops/plaza-fountain.ts` (shared: chapters 5 and 7 and the finale)                 |
-| The four clues over the mortar    | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                  |
-| Who lives there                   | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                      |
-| Its sounds                        | `cues/heights.ts` and `cues/plaza.ts`                                                                                 |
+| Part                           | Where                                                                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Stages, stars and rewards      | `packages/shared/src/story/chapters/c4.ts`                                                                            |
+| What T8 says                   | `packages/shared/src/story/lines/c4.ts`                                                                               |
+| T8's fight and "Its Dream"     | `apps/server/src/story/keepers/snoozaku.ts` and `snoozaku-*.ts`; its numbers `packages/shared/src/story/its-dream.ts` |
+| T8 on screen                   | `apps/client/src/story/keepers/snoozaku*.ts`                                                                          |
+| Words in six languages         | `apps/client/src/i18n/areas/story/c4-*.ts`                                                                            |
+| The comic                      | `chapters/chapter-4-*.ts`, a file per stop on the trail                                                               |
+| Backdrops                      | `backdrops/dozy-heights.ts`, modeled in `scripts/comic-blender/heights_*`                                             |
+| Things in the scene            | `scenery/paint/dozy-heights.ts` (each in `heights-*.ts`)                                                              |
+| The Plaza by its fountain      | `scenery/paint/plaza*.ts` and `backdrops/plaza-fountain.ts` (shared: chapters 5 and 7 and the finale)                 |
+| The four clues over the mortar | `scenery/paint/clues.ts`: a dream bubble for each of chapters 1 to 4, by those chapters' own brushes                  |
+| Who lives there                | `cast/heights-residents.ts` (pets the game has) and `cast/snoozaku*.ts` (the raid's own drawing)                      |
+| Its sounds                     | `cues/heights.ts` and `cues/plaza.ts`                                                                                 |
 
 (`chapters/`, `scenery/`, `backdrops/`, `cast/` and `cues/` are in
 `apps/client/src/story/comic/`.)
@@ -168,14 +169,12 @@ Tidefin, 18 games).
 
 ## The clouds
 
-Every cloud of the Heights comes from `scenery/paint/cloud-sea.ts`, which the
-trail paints with too: `cloudSeaOf` (the sea under a sky), `cloudBank` (one run
+The comics' sea of cloud is modeled (`scripts/comic-blender/cloud_floor.py`).
+The trail's, and the cloud in a clue or a dream, come from
+`scenery/paint/cloud-sea.ts`: `cloudSeaOf` (the sea under a sky), `cloudBank` (one run
 of it), `cotton` (one heap: at a post's foot, in a dream, seen from above) and
-`wisp` (the run a stone's foot sinks in). The comic asks for `loose: 1`, which
-makes crests uneven: a panel shows them larger than the trail does, where an
-even crest reads as a string of beads. After a change, look at dusk
-(`heights-dusk`), night (`heights-night`), its end (`heights-first-light`) and
-dawn (`heights-dawn`).
+`wisp` (the run a stone's foot sinks in). `loose: 1` makes crests uneven: large, an
+even crest reads as a string of beads.
 
 ## Where feet go, and who looks at whom
 
@@ -191,7 +190,7 @@ page) holds both.
 - **The Nest has no railing in front** (the owner, 22 Dec: the group stood on
   top of the balcony). It runs round the back and the sides and ends at a lamp
   post each side; the clear strip between the bed and the front edge is where
-  the group sits. `clue-nest` is a small copy of the same picture.
+  the group sits. `clue-nest` is the Nest again, small, by the old painters.
 - **The airship's near side is a picture of its own**, `heights-hull`, drawn
   over the feet of who is aboard (pages 48 to 50).
 - **Listeners look at who speaks.** Round the table `round({ who, then })` in

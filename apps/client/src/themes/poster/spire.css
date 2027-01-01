@@ -1,24 +1,38 @@
 /* Poster on the Spire's battle sheets (spire-battle.css, spire-ui.ts): the
    floor briefing's waves and new attacks, its rules, and the results.
-   The briefing is the element-colour sheet: its rows were the Spire's
-   translucent violet, read as brown with grey words on it; they become ink
-   blocks with white words. The results of a failed climb are the ink
-   sheet (sheets.css gives it its white title). */
+   The briefing is the element-colour sheet: who a floor sends is read, not
+   pressed, so its rows are ink words on the sheet with a thin rule between
+   them. The results of a failed climb are the ink sheet (sheets.css gives it
+   its white title). */
 :root[data-ui="poster"] #arena-overlay .spire-waves li {
-  border: 0;
-  border-left: 4px solid var(--ink-3);
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 4px 0;
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
+}
+:root[data-ui="poster"] #arena-overlay .spire-waves li:first-child {
+  border-top: 0;
 }
 :root[data-ui="poster"] #arena-overlay .spire-waves b {
-  color: var(--el);
+  color: var(--ink);
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: 0.04em;
 }
 :root[data-ui="poster"] #arena-overlay .spire-waves small {
-  color: var(--ui-dim);
+  color: var(--ink);
+}
+/* Phones: the last rule stands whole over the button. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] #arena-overlay .spire-waves {
+    margin: 4px 0;
+  }
+  :root[data-ui="poster"] #arena-overlay .spire-waves li {
+    padding: 2px 0;
+  }
+  :root[data-ui="poster"] #arena-overlay .spire-rules {
+    gap: 4px;
+    margin-top: 2px;
+  }
 }
 /* The lead and the rules sit straight on the sheet: ink, as its title. */
 :root[data-ui="poster"]
@@ -40,11 +54,12 @@
   > .ui-kicker {
   color: var(--ink);
 }
-/* A story stage's name stands under its chapter's line: room for the marks
-   on its capitals (Vietnamese Ế, Spanish Á). */
+/* A story stage's name stands under its chapter's line, a weekly
+   challenge's rule under its own: room for the marks on their capitals
+   (Vietnamese Ế, Spanish Á). */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay
-  .rc-card.is-briefing.is-story
+  .rc-card.is-briefing:is(.is-story, .is-challenge)
   .rc-head
   > .ui-title {
   margin-top: 6px;
@@ -56,10 +71,4 @@
   .rc-card.is-briefing.is-story
   .rc-foot {
   justify-content: center;
-}
-/* How many of a blessing you would hold: ink, square. */
-:root[data-ui="poster"] #arena-overlay .spire-stack {
-  border-radius: 0;
-  background: var(--ink-3);
-  color: var(--paper);
 }

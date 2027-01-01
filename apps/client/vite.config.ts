@@ -3,9 +3,9 @@ import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { storyCut } from "./build-tools/story-cut";
+import { legalPages } from "./build-tools/legal-pages";
+import { leavesStoryOut, storyCut } from "./build-tools/story-cut";
 import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
-import { STORY_MODE_ON } from "./src/story/story-flag";
 
 /**
  * The page starts with boot.ts, which runs the game (main.ts) once the
@@ -235,10 +235,11 @@ function buildIdMeta(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [
-    // The iPhone app, while story mode is off: none of its content.
-    mode === "ios" && !STORY_MODE_ON && storyCut(),
+    // The phone apps, while story mode is off: none of its content.
+    leavesStoryOut(mode) && storyCut(),
     buildIdMeta(),
     legacyAuthPages(),
+    legalPages(mode),
     preloadGame(),
     startupScriptList(),
     VitePWA({
@@ -327,6 +328,12 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
+        // The modeled courts' pictures say what they are, so that the service
+        // worker keeps them apart (sw.ts, arena-courts).
+        assetFileNames: ({ originalFileNames }) =>
+          originalFileNames.some((path) => path.includes("courts/painted/"))
+            ? "assets/court-[name]-[hash][extname]"
+            : "assets/[name]-[hash][extname]",
         // Libraries change far less often than the game. As their own files
         // they stay cached across deploys, so an update downloads only the
         // game code (Phaser alone is about half the total).

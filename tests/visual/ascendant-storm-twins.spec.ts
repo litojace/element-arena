@@ -382,6 +382,18 @@ for (const s of SIZES)
         page.locator("#raid-hud .raid-callout").first(),
       ).toContainText("Short Circuit");
       await snap(page, info, `asc-twins-short-${s.name}`);
+      // Nobody else up: the call has no count and no word of sharing.
+      const callout = page.locator("#raid-hud .raid-callout").first();
+      await expect(callout).toContainText("1/2");
+      const kai = (hp: number) =>
+        page.evaluate((hp) => {
+          const c = (window as any).__combat;
+          c.arena.heroes()[1].hp = hp;
+          c.snapshot();
+        }, hp);
+      await kai(0);
+      await expect(callout).toContainText(/hold on the beam! \d+s/);
+      await kai(100);
       // It fires: I share it alone (Kai is away).
       await page.evaluate(() => {
         const a = (window as any).__combat.arena;

@@ -3,6 +3,7 @@
  * front has no room for, and the buttons few players press.
  */
 import { t } from "../../i18n";
+import { coinWords } from "../../ui/coin-words";
 import { esc, panelHead } from "../../ui/components";
 import type { Cell, EndTable, EndView, TableRow } from "../end/view";
 import { num } from "../end/progress";
@@ -41,7 +42,7 @@ export function detailsMarkup(v: EndView, moved: Moved = WHOLE) {
       .map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`)
       .join(""),
     lines = [...moreMoments(v), ...d.lines]
-      .map((l) => `<p>${esc(l)}</p>`)
+      .map((l) => `<p>${coinWords(l)}</p>`)
       .join("");
   return `<section class="ui-panel ui-sheet rx-sheet" role="dialog" aria-label="${esc(title)}">${panelHead(title, "", "", true, t("results.end.close"))}<div class="rx-sheet-body panel-scroll" tabindex="0" role="region" aria-label="${esc(title)}">${moved.goals && v.story ? goalsMarkup(v.story) : ""}${moved.keeperNote && v.story ? keeperNoteMarkup(v.story) : ""}${moved.note ? noteMarkup(v.note) : ""}${d.table ? table(d.table) : ""}${facts ? `<dl class="rx-facts">${facts}</dl>` : ""}${d.progress.length ? `<ul class="rx-slows">${d.progress.map(slowProgress).join("")}</ul>` : ""}${lines ? `<div class="rx-lines">${lines}</div>` : ""}</div>${d.buttons.length ? `<footer class="rx-sheet-foot">${d.buttons.map((b) => endButton(b)).join("")}</footer>` : ""}</section>`;
 }

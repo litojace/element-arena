@@ -16,19 +16,20 @@ seconds (`ARENA_WAIT_MAX_MS` in `arena-wait.ts`: art that never loads must
 not hold a match for good), and for a minute at most
 (`ARENA_WAIT_TOTAL_MAX_MS`). See "A slow device" below.
 
-| What                                              | Made where                                               | Waited for by                              |
-| ------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------ |
-| The engine and the battle kit                     | warmed from the hub (`warmPhaser`)                       | `phaserWaitStarted`                        |
-| Every fighter's rig, in its Shop skin             | `preload()`, or painted ahead (`fighter-prepaint.ts`)    | `scene.fightersReady`                      |
-| A Spire climb's Echoes                            | the same (they are in `sceneLooks`)                      | `scene.fightersReady`                      |
-| The boss's atlas, the arena's pieces              | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`) |
-| **The court, its ground and its water's swells**  | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
-| Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
-| **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
-| **A story floor game's own art**                  | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`         |
-| **First Tussle's last page**                      | `lastPage.readyFor` (`story/finale/last-page.ts`)        | `matchWarm`: until it is made or failed    |
-| **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most |
-| **Every effect, played once**                     | `rehearsal/`, a slice a frame                            | `matchWarm`: `scene.effectsReady`          |
+| What                                                             | Made where                                               | Waited for by                                     |
+| ---------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------- |
+| The engine and the battle kit                                    | warmed from the hub (`warmPhaser`)                       | `phaserWaitStarted`                               |
+| Every fighter's rig, in its Shop skin                            | `preload()`, or painted ahead (`fighter-prepaint.ts`)    | `scene.fightersReady`                             |
+| A Spire climb's Echoes                                           | the same (they are in `sceneLooks`)                      | `scene.fightersReady`                             |
+| The boss's atlas, the arena's pieces                             | `create()` (`prewarmBossAtlas`, `prewarmRaidArena`, ...) | the scene existing (it is set in `create`)        |
+| **The court, its ground and its water's swells**                 | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)              |
+| Effect sprites, the additive blend, surface marks                | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                          |
+| **Each pet's picture and parts**                                 | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`                    |
+| **A story floor game's own art**                                 | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`                |
+| **First Tussle's last page**                                     | `lastPage.readyFor` (`story/finale/last-page.ts`)        | `matchWarm`: until it is made or failed           |
+| **Your move tiles, and a raid's rites or the Spire's blessings** | `skill-tiles.ts` (kept, so none is fetched twice)        | `matchWarm`: `skillTilesReady`, `dealtTilesReady` |
+| **The match's music, decoded**                                   | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most        |
+| **Every effect, played once**                                    | `rehearsal/`, a slice a frame                            | `matchWarm`: `scene.effectsReady`                 |
 
 The pets and the music were added on 8 Dec 2026, with a third, all-fighter Skins,
 that left the game with Colors (owner, 16 Dec 2026):
@@ -150,10 +151,26 @@ Now (`apps/client/src/court-paint/`):
   between its parts, and returns the picture's drawing. The battle runs a
   part a frame, then draws the picture in one step: the same canvas calls
   in the same order as painting it in one go (`finish`, which every other
-  caller uses), so the picture is the one painted in one go. Done so far:
-  Sandstorm Canyon's floor (its sand's texels, about half its time) and the
-  Bamboo Dojo's floor (its boards' grain) and surround (its moss, gravel and
-  shade).
+  caller uses), so the picture is the one painted in one go. Only the Bamboo
+  Dojo had one, until it was modeled in Blender.
+- **A court modeled in Blender waits for its pictures first**
+  ([modeled-courts.md](modeled-courts.md)). `showArena` asks for them
+  (`paintedFrom`) before it asks for any painting; while they come the ground
+  isn't stalled (`GroundTextures.ready`; `waits` for a story court's).
+  `downloadPicture` (`art/picture-download.ts`) counts every byte as progress
+  for the loading screen, asks again when the connection breaks off, and gives
+  a picture up only after 15 s with nothing at all or 45 s in all. One given
+  up gives way to the court's plain colors, its cover still in sight, and the
+  loading screen never lets go before there is a ground (`ArenaWait.holds`).
+  Drawn into the ground's textures, the pictures are let go: a phone never
+  holds both. `court-slow-network.spec.ts` plays both on a throttled line.
+- **And they are fetched before they are needed** (`courts/court-ahead.ts`):
+  a raid's ground as soon as its room is known, the duel courts quietly from
+  the Lobby or a private room, one at a time, in no special order (the server
+  draws a match's court at random as it begins). Everything stops, a download
+  under way too, the moment a match is found or begins, and nothing is fetched
+  for a player who saves data. The service worker keeps them in a cache of their own
+  (`arena-courts-v1`, up to 200 files), so a court seen once is there at once.
 - **A part never draws on the picture.** A first version (#1412) drew the
   picture in stages, a stage a frame. Chromium draws a canvas's queued work
   later, and drawing it part way through gave a few different pixels: none

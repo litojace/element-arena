@@ -580,6 +580,8 @@ export const raidUi = {
     "Short Circuit — hold on the beam! {on}/{all} sharing · {n}s",
   "raid.cue.short":
     "Short Circuit — stand on the thick beam together! {on}/{all} on it · {n}s",
+  "raid.cue.shortHoldAlone": "Short Circuit — hold on the beam! {n}s",
+  "raid.cue.shortAlone": "Short Circuit — get on the thick beam! {n}s",
   "raid.cue.mirrorDone":
     "Mirror Charge — your twin is discharged. Keep clear · {n}s",
   "raid.cue.mirror":
@@ -638,7 +640,6 @@ export const raidUi = {
   "raid.result.lost.grumblecrag": "The mountain still stands",
   "raid.result.soloAgain": "Same champion and challenge · choose fresh rites",
   "raid.result.teamAgain": "{n}/{all} ready · everyone confirms to run again",
-  "raid.result.exit": "Return to menu",
   "raid.result.change": "Change setup",
   "raid.result.changeLabel": "Change champion or challenge",
   "raid.result.waiting": "Waiting…",

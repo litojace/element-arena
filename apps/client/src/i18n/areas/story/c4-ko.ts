@@ -18,7 +18,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.onTop": "저는 뛰면 꼭 누구 머리 위에 착지해요.",
   "story.ch4.opening.awake": "안녕! 깼네요! 며칠째 아무도 안 깼거든요.",
   "story.ch4.opening.skye":
-    "저쪽은 Skye예요. 자면서 날아요. 지나가다가 건져 올렸대요.",
+    "쟤는 Skye예요. 자면서 날아요. 지나가다가 그쪽도 건져 왔고요.",
   "story.ch4.opening.logbook": "다들 잤음… 나는 날았음… 착륙 잘함…",
   "story.ch4.opening.meditating":
     "저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 명상도 은근 시끄러워요.",
@@ -41,15 +41,15 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.roof.itLeaked":
     "…Zest의 꿈이 새어 나왔네요. 저 안에선 다들 궁극기가 준비돼 있어요.",
   "story.ch4.roof.onTheBridge":
-    "게다가 하필 우리가 건널 다리에 앉았네요. 그러니 뚫고 가요.",
+    "하필 우리가 건널 다리 위네요. 에코도 잔뜩요. 뚫고 가야겠어요.",
   "story.ch4.field.title": "또 까먹었어요",
   "story.ch4.field.popped":
-    "펑! Zest가 이겼어요. 꿈속에서요. 저 웃는 얼굴 봐요.",
+    "펑! 꿈속에서 Zest가 이겼어요. 저 웃는 얼굴 봐요. Mystowl은 또 자러 갔고요.",
   "story.ch4.field.counting": "삼백열두\u00a0마리, 삼백—",
   "story.ch4.field.lostCount": "—어떡해, 또 어디까지 셌는지 까먹었어요.",
   "story.ch4.field.taller": "…봐요… 제가 탑보다 커요…",
   "story.ch4.field.beBig":
-    "꼬마의 꿈이에요. 저 안에선 다들 거대해져요. 들어가요!",
+    "꼬마의 꿈이네요. 저 안에선 다들 엄청 커져요. 에코까지요. 들어가요!",
   "story.ch4.captain.title": "말똥말똥",
   "story.ch4.field.smallAgain":
     "휴, 다시 작아졌다. 아깐 뛰질 못하고 그냥… 쿵쿵거렸어요.",
@@ -106,10 +106,11 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.done":
     "다 됐다! 밤새 가만히 있었어요! 아무한테도 말하지 마요.",
   "story.ch4.nest.title": "악몽 하나만 더",
+  "story.ch4.nest.stillNight": "Snoozaku의 둥지. 이 안은 아직도 한밤중이에요.",
   "story.ch4.nest.oneMore": "음… 하나만 더… 악몽…",
   "story.ch4.nest.theyCanRest": "…그러면… 다들… 푹 쉬겠지…",
   "story.ch4.nest.getOut": "…깨면 안 돼… 깨면… 악몽이 다… 빠져나가…",
-  "story.ch4.nest.walksThrough": "누가 그 꿈속을 지나가면 깨어나요.",
+  "story.ch4.nest.walksThrough": "누군가 꿈속을 지나가야 깨어나요.",
   "story.ch4.nest.theDreamer":
     "저 꿈속은 저도 안 보여요. 그러니 앞장서요. 이번엔 그쪽이 꿈꾸는 자예요.",
   "story.ch4.nest.bringMochi": "떡은 제가 들고 갈게요!",

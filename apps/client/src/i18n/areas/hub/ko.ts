@@ -247,10 +247,22 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "여정",
   "hub.journey.tier": "티어 {tier} / {tiers}",
   "hub.journey.spark": "데일리 스파크 · ×2 남은 XP {xp}",
-  "hub.golden.on": "골든 아워 {times}× · {time}",
-  "hub.golden.soon": "골든 아워까지 {time}",
-  "hub.golden.title":
-    "골든 아워: 금~일요일, 태평양 시간 오후 6~9시. 플레이어와의 매치에서 코인과 공허의 조각이 두 배예요.",
+  "hub.golden.name": "골든 아워",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "{time} 뒤",
+  "hub.golden.when": "금~일 태평양 시간 오후 {from}~{to}시",
+  "hub.golden.left": "진행 중 · {time} 남음",
+  "hub.golden.starts": "{time} 뒤 시작",
+  "hub.golden.pays": "받는 것",
+  "hub.golden.pays.text":
+    "코인 {coins}배, 공허의 조각 {shards}배. 보너스 조각은 하루 최대 {cap}개예요.",
+  "hub.golden.counts": "인정되는 매치",
+  "hub.golden.counts.text":
+    "진짜 플레이어와의 매치만요. 봇전은 두 배가 아니에요.",
+  "hub.golden.yours": "내 시간으로",
+  "hub.golden.cup": "컵 보기",
+  "hub.golden.cup.text":
+    "이 매치는 점수도 쌓여요. 이기면 {win}점, 지면 {loss}점.",
   "hub.streak": "{n}연승",
   "hub.streak.bounty":
     "플레이어 상대로 {n}연승. 현상금이 걸렸어요: 나를 이기면 코인 {coins}개와 공허의 조각 {shards}개!",
@@ -298,7 +310,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "오늘의 선물이 로비에서 기다려요: {gift}",
   "hub.honor": "👏 {from} 님이 GG: 칭찬 +1 ({n})",
   "hub.honor.next":
-    "👏 {from} 님이 GG: 칭찬 +1 ({n}) · {left}개 더 모으면 코인 {coins}개",
+    "👏 {from} 님이 GG: 칭찬 +1 ({n}) · {left}개 더 모으면 [coins]코인 {coins}[/coins]개",
   "hub.honor.someone": "한 플레이어",
   "hub.achievement": "업적 달성: {name}. 이제 이 칭호를 달 수 있어요.",
   "hub.room.mode.raid": "보스 레이드",

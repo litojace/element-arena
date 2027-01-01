@@ -63,7 +63,7 @@ import {
   type RaidWarning,
 } from "../../packages/shared/src/raid";
 import { SPIRE_PHONE_CONTROLS } from "../../packages/shared/src/spire";
-import { BOSS_ATTACK_ART } from "../../apps/client/src/boss-attack-art";
+import { bossAttackTile } from "../../apps/client/src/skill-tiles";
 
 const DT = 1 / 30;
 type Inner = AscendantStormTwinsArena & { [key: string]: any };
@@ -433,7 +433,8 @@ describe("Ascendant Storm Twins' kit", () => {
       expect.arrayContaining(["mirror-charge", "short-circuit"]),
     );
     expect(guide).toHaveLength(8);
-    for (const kind of guide) expect(BOSS_ATTACK_ART, kind).toContain(kind);
+    for (const kind of guide)
+      expect(bossAttackTile(kind), kind).toContain(`tile-attack-${kind}.webp`);
   });
   it("with one twin down, both new moves become a Thunderclap", () => {
     for (const kind of ["mirror-charge", "short-circuit"] as RaidAttack[]) {
@@ -991,20 +992,15 @@ describe("Twin Rush alone", () => {
 });
 
 describe("overlap and the safe-spot rule", () => {
-  it("chapter 1: nothing starts while a Mirror Charge runs", () => {
-    for (const [size, phase] of [
-      [2, 1],
-      [1, 1],
-    ]) {
-      const a = arena(size, phase);
-      cast(a, "mirror-charge", a.heroes()[0]);
-      for (const kind of ascendantStormTwinsPattern(phase))
-        expect(a.allows(kind), `${size} ${phase} ${kind}`).toBe(false);
-    }
+  it("a party's chapter 1: nothing starts while a Mirror Charge runs", () => {
+    const a = arena(2, 1);
+    cast(a, "mirror-charge", a.heroes()[0]);
+    for (const kind of ascendantStormTwinsPattern(1))
+      expect(a.allows(kind), kind).toBe(false);
   });
   it.each([
     ["from chapter 2 with two raiders up", 2, 2],
-    ["from chapter 2 alone", 1, 2],
+    ["from chapter 1 alone", 1, 1],
   ])(
     "%s: anything but Polarity, Short Circuit or another charge",
     (_, size, phase) => {

@@ -8,10 +8,11 @@ production, and no chapter is released.
 
 ## The switches
 
-| Switch                                        | Where                               | On production |
-| --------------------------------------------- | ----------------------------------- | ------------- |
-| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off  |
-| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty         |
+| Switch                                        | Where                               | On production   |
+| --------------------------------------------- | ----------------------------------- | --------------- |
+| `STORY_ENABLED=on`, read once at start        | the game server's environment       | not set: off    |
+| `STORY_EARLY_ACCOUNTS`, read once at start    | the game server's environment       | not set: nobody |
+| `STORY_RELEASES`, a row per chapter announced | `apps/server/src/story/releases.ts` | empty           |
 
 Off, `GET /api/story` answers 404 like an unknown endpoint, before it
 looks at the login, and no stage starts or is saved. Turning it on in
@@ -22,6 +23,43 @@ the content version apps need for it. A chapter is released, in a pull
 request, once Apple has approved the build that carries it. The server
 refuses to start with rows out of story order, a released row after one
 that isn't, or a date that isn't a day.
+
+### An admin account, before the opening
+
+So the owner can play the story before players do, an account the database
+calls an admin (`isAdmin`) gets all of it while the switches above are off:
+every chapter in the catalog, released or not. Who gets which chapters is
+decided in one place, `apps/server/src/story/access.ts`, and
+`STORY_OPEN_TO_ADMINS` (`config.ts`) turns it off.
+
+**Named accounts.** `STORY_EARLY_ACCOUNTS` on the game server lists account
+ids, with commas or spaces between them, that get that same early story
+(`early-accounts.ts`). For them a chapter doesn't wait for the one before
+it, and the answer says `anyLevel`, so that the app holds nothing back for
+their level; nothing is written to the account for it. It gives nothing else:
+the admin routes refuse them like any player. Empty, as it is unless the owner sets it, it lets nobody in.
+An email, a name or anything that isn't an id lets nobody in either; the
+server's log says at the start how many accounts it read and how many
+entries it didn't understand, never which. What it is for, and when it is
+emptied again: [story-opening.md](story-opening.md), "The order of the day".
+
+- **Everyone else** (a guest, a player, a suspended account, no login, a bad
+  one, or one that can't be checked just then) gets the same 404 as before,
+  and the same refusal when they ask for a stage
+  (`tests/integration/story-early.test.ts`).
+- **The website** asks only when the account is an admin, and opens the story
+  only on the server's yes (`app/story-finished-wiring.ts`,
+  `setStoryOpenEarly`). The world map and the comics are a piece of their own
+  (`story/story-screens.ts`), downloaded only then: a player's start has none
+  of it (`tests/unit/story-screens-apart.test.ts`).
+- **The phone apps** never ask: they are built without the story's content.
+- **The Keepers' notes stay silent** (`notesOf`): the whole Plaza hears a note
+  played at the fountain, so an admin's ring only once the story is open to
+  every player.
+- **What they win is real:** stars, coins, XP, titles and items are saved and
+  paid as any player's, once per reward. On opening day those stages are won
+  already and pay nothing again. Starting over would mean deleting that
+  account's story rows, which needs the owner's word.
 
 ## Content is data
 

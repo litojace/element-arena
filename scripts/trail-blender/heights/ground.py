@@ -6,6 +6,7 @@ import cloudsea
 import kit
 import lamps
 import meadow
+from apart import stand_apart
 from camera import GROUND, UNIT
 from decking import boardwalk, rope_bridge
 from kinds import THING
@@ -26,6 +27,9 @@ TURNS = {"puffTree": math.pi, "crystals": 0.4, "barrel": math.pi}
 SHAPES = {"puffTree": 6, "crystals": 3, "barrel": 2, "pillows": 3, "cloudSheep": 2}
 AFLOAT = ("airship", "perch", "lostDreams")
 FAR_EDGE = 60
+# Trees right behind the star globe and the mortar's sign: how far each moves
+# along the stone (painting units).
+TREES_APART = {("starGarden", "puffTree", 530): 118, ("nestFoot", "puffTree", 514): 54}
 SEA = -1.35         # the cloud's level under the stones
 INTO = 0.24         # how far a bridge reaches over the turf at both its ends
 
@@ -88,10 +92,10 @@ def build(layout):
             return x, y, 0.0
         return terrain.foot(p["x"], p["y"], FAR_EDGE)
 
-    placements = layout["placements"]
+    placements = stand_apart(layout["placements"], TREES_APART)
     lair = next(p for p in placements if p["kind"] == "nest")
     x, y, k = lair["x"] / UNIT, GROUND.y_at(lair["y"]), lair["k"]
-    landing(terrain, x, y - 0.45, 2.75 * k, props.marble, steps=1)
+    landing(terrain, x, y - 0.45, 2.75 * k, props.marble, up=0.10)  # over the grass it stands in
     stand_landmark(nest.nest(), (x, y, 0.02), k, layout)
     place(terrain, placements, props.kinds(), turns=TURNS, shapes=SHAPES, skip=("nest", "lostDreams"), foot=foot)
     kit.stand(props.moorings(placements, foot), (0, 0, 0), index=THING)

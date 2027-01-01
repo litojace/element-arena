@@ -12,23 +12,27 @@
 import type { CharacterId, Snapshot } from "@arena/shared";
 import { onStateChange } from "../../app/app-state";
 import { reducedMotion } from "../../reduced-motion";
-import type {
-  ComicResult,
-  ComicYou,
-  PreparedComic,
-} from "../comic/comic-screen";
+import type { ComicResult, PreparedComic } from "../comic/comic-screen";
 import type { Comic } from "../comic/comic-types";
-import { asYou, readComic } from "../comic/read-comic";
 import { FINALE_BUMP } from "../comic/chapters/finale-bump";
 import { FINALE_EVENING } from "../comic/chapters/finale-evening";
 import type { FloorAudio } from "../floor/floor-drawing";
 import { comicClosed } from "../openings/opening-heard";
+import { loadStoryScreens } from "../load-screens";
 import { storyScreensAllowed } from "../story-flag";
 import { comicsRead, markComicRead } from "../world/comics-read";
 import { openTouchLight, type ScreenPoint } from "./touch-light";
 
 /** The stage whose last press opens it. */
 const { after: STAGE } = FINALE_BUMP.place as { after: string };
+
+/** That evening is painted while the pages after the first are read, or the
+ *  fight would stand there for seconds between the two comics. (The first
+ *  plays on out of the fight: nothing is done beside it.) */
+const readyEvening = (page: number) =>
+  void loadStoryScreens().then(({ prepareComic }) => {
+    if (page > 0) prepareComic(FINALE_EVENING.id);
+  });
 
 /** What it needs of the battle it opens out of. */
 export interface LastPageBattle {
@@ -79,7 +83,7 @@ class LastPage {
     this.unfollow = onStateChange((next) => {
       if (next?.code !== room.code) this.drop();
     });
-    this.make(FINALE_BUMP, asYou(champion), battle, () => this.room === room)
+    this.make(FINALE_BUMP, champion, battle, () => this.room === room)
       .catch((error: unknown) =>
         console.error("last page: could not be made", { stage: STAGE, error }),
       )
@@ -90,12 +94,14 @@ class LastPage {
   /** Make `comic` the page; let go when it is no longer wanted by then. */
   private async make(
     comic: Comic,
-    you: ComicYou,
+    champion: CharacterId,
     battle: LastPageBattle,
     wanted: () => boolean,
   ) {
-    const { buildComic } = await import("../comic/comic-screen");
-    const page = await buildComic(comic, you, battle.audio);
+    const { asYou, buildComic } = await loadStoryScreens();
+    // (Whole: nothing of it is painted while the fight goes on.)
+    const you = asYou(champion);
+    const page = await buildComic(comic, you, battle.audio, { whole: true });
     if (!wanted()) return page.drop();
     this.page = page;
     this.battle = battle;
@@ -109,7 +115,7 @@ class LastPage {
     this.reading = true;
     openTouchLight(at, reducedMotion(), () => {
       page
-        .show({ carried: true })
+        .show({ carried: true, turned: readyEvening })
         .then((result) => this.readOn(result, battle.audio))
         .catch((error: unknown) =>
           console.error("last page: didn't open", {
@@ -128,7 +134,8 @@ class LastPage {
   private async readOn(result: ComicResult, audio: FloorAudio) {
     comicClosed(FINALE_BUMP.id, result.skipped);
     markComicRead(FINALE_BUMP.id);
-    if (result.skipped) return;
+    const { readComic, dropPrepared } = await loadStoryScreens();
+    if (result.skipped) return dropPrepared();
     await readComic(FINALE_EVENING.id, audio);
     markComicRead(FINALE_EVENING.id);
   }

@@ -4,15 +4,16 @@ import { ServerDiagnostics } from "./diagnostics.js";
 import { PresenceHistory } from "./presence-history.js";
 import { apiClock, apiCors, clientOrigins } from "./api-cors.js";
 import { ClientAddresses, WindowLimits, floodGuard } from "./abuse-limits.js";
+import { ApiLimits } from "./limits/api-limits.js";
+import { PlayerChanges } from "./player-changes.js";
+import type { AccountChange } from "../../../packages/shared/src/wearing.js";
 import { RaidArena } from "./raid.js";
 import { isSpireArena, type SpireRoom } from "./spire.js";
 import { clientReads, seatReads } from "./client-reads.js";
 import { roomClaims } from "./spire-claims.js";
-import {
-  spireStartFrom,
-  spireZoneTop,
-  type SpireMember,
-} from "../../../packages/shared/src/spire.js";
+import { prepareSpire } from "./spire-start.js";
+import { saveWeeklyFloors } from "./spire-weekly-save.js";
+import { type SpireMember } from "../../../packages/shared/src/spire.js";
 import {
   BOUNTY,
   type ActivityReceipt,
@@ -143,6 +144,7 @@ import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
+import { logEarlyAccounts } from "./story/early-accounts.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
@@ -324,9 +326,9 @@ export function createArenaServer(
   const app = express();
   /** Saves still on their way to the database (drain waits for them). */
   const inflight = new Set<Promise<unknown>>();
-  const accounts = trackWrites(
-    options.accounts ?? createAccountProvider(),
-    inflight,
+  const apiLimits: ApiLimits = (app.locals.apiLimits = new ApiLimits());
+  const accounts = apiLimits.watching(
+    trackWrites(options.accounts ?? createAccountProvider(), inflight),
   );
   /** A performance report couldn't be kept: said once per process. */
   const perfStore = { warned: false };
@@ -1196,6 +1198,7 @@ export function createArenaServer(
   async function refreshSocket(
     socket: import("socket.io").Socket,
     periodic = false,
+    what?: AccountChange,
   ) {
     try {
       const account = await authorize(accounts, socket.data.accessToken);
@@ -1248,7 +1251,7 @@ export function createArenaServer(
       // requests per player every 30 seconds for nothing, mid-battle too:
       // the check says it only when the account changed (a name, a title).
       if (!periodic || JSON.stringify(before) !== JSON.stringify(account))
-        socket.emit("account-changed");
+        socket.emit("account-changed", what && { what });
     } catch (error) {
       if (!ownsConnection(socket)) return;
       // An expired token is normal (Supabase tokens last an hour): ask the
@@ -1290,11 +1293,13 @@ export function createArenaServer(
     }
   }
   /** Something of a player's changed: their connections load it again. */
-  const playerChanged = (id: string) => {
+  const playerChanges = new PlayerChanges((id, what) => {
     for (const socket of io.sockets.sockets.values())
       if ((socket.data.account as Account | undefined)?.id === id)
-        void refreshSocket(socket);
-  };
+        void refreshSocket(socket, false, what);
+  });
+  const playerChanged = (id: string, what?: AccountChange) =>
+    playerChanges.changed(id, what);
   /**
    * Who is online, by account, built once per turn of the event loop. The
    * friends list asks for each friend's presence in one synchronous pass;
@@ -1428,6 +1433,7 @@ export function createArenaServer(
       : (options.story.store ?? undefined),
     connectionLog,
   );
+  logEarlyAccounts(connectionLog);
   installStoryRoutes(app, accounts, story);
   const notes = plazaNotes(story, connectionLog);
   const storyFinish = {
@@ -1747,38 +1753,30 @@ export function createArenaServer(
       !a.players.every((p) => p.ready && p.connected)
     )
       return;
-    const plan = members
-      ? spireStartFrom(members, a.zone)
-      : a.zone === 1
-        ? { ok: true, startFloor: 1, ceiling: spireZoneTop(1) }
-        : {
-            ok: false,
-            startFloor: 1,
-            ceiling: 0,
-            reason: "Climbing past zone 1 needs your saved progress.",
-          };
-    if (!plan.ok) {
-      a.spire.state.problem = plan.reason;
+    const problem = prepareSpire(a, members);
+    if (problem) {
+      a.spire.state.problem = problem;
       for (const p of a.players) p.ready = false;
       return broadcast(a);
     }
-    a.configureSpire(plan);
     startMatch(a);
     broadcast(a);
   }
+  /** Something these accounts own changed with a result: refresh them, and the room. */
+  const savedFor = (arena: Arena, ids: readonly string[]) => {
+    for (const socket of io.sockets.sockets.values())
+      if (ids.includes(socket.data.account?.id ?? "")) {
+        socket.emit("account-changed");
+        socket.emit("economy-changed");
+      }
+    broadcast(arena);
+  };
   /** Save a party's win: 60 coins a day and prizes for friends (party-wins.ts). */
   const partyWon = (arena: RaidArena, win: PartyWin) =>
     void savePartyWin(arena, win, {
       accountOf: (id) => fighterAccounts.get(arena)?.get(id),
       record: accounts.recordPartyWin?.bind(accounts),
-      saved: (ids) => {
-        for (const socket of io.sockets.sockets.values())
-          if (ids.includes(socket.data.account?.id ?? "")) {
-            socket.emit("account-changed");
-            socket.emit("economy-changed");
-          }
-        broadcast(arena);
-      },
+      saved: (ids) => savedFor(arena, ids),
       failed: ({ kind, runId }, error) =>
         connectionLog("arena-party-win-unsaved", {
           kind,
@@ -1823,12 +1821,10 @@ export function createArenaServer(
           if (arena.spire.runId !== runId || !save) return;
           save.status = "saved";
           save.claims = roomClaims(result, owners);
-          for (const socket of io.sockets.sockets.values())
-            if (players.some((p) => p.accountId === socket.data.account?.id)) {
-              socket.emit("account-changed");
-              socket.emit("economy-changed");
-            }
-          broadcast(arena);
+          savedFor(
+            arena,
+            players.map((p) => p.accountId),
+          );
         })
         .catch(() => {
           if (arena.spire.runId !== runId || !save) return;
@@ -1855,6 +1851,15 @@ export function createArenaServer(
     // losses still count towards titles and tell us which attacks are unfair.
     if (isSpireArena(arena) && arena.spire.pending.length)
       saveSpireFloors(arena);
+    if (isSpireArena(arena) && arena.spire.pendingSet.length)
+      saveWeeklyFloors(arena, {
+        accountOf: (id) => fighterAccounts.get(arena)?.get(id),
+        record: accounts.recordSpireWeekly?.bind(accounts),
+        won: ({ runId, floor }) =>
+          partyWon(arena, { kind: "spire", runId, floor }),
+        saved: (ids) => savedFor(arena, ids),
+        failed: (details) => connectionLog("arena-weekly-unsaved", details),
+      });
     // Raid clears (not Spire climbs: those save floor by floor, above).
     if (
       arena instanceof RaidArena &&

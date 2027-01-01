@@ -249,10 +249,22 @@ const lines: Lines<typeof hub> = {
   "hub.journey": "Travesía",
   "hub.journey.tier": "Tier {tier} / {tiers}",
   "hub.journey.spark": "Chispa diaria · quedan {xp} XP a ×2",
-  "hub.golden.on": "Hora Dorada {times}× · {time}",
-  "hub.golden.soon": "Hora Dorada en {time}",
-  "hub.golden.title":
-    "Hora Dorada: de viernes a domingo, de 6 a 9 PM hora del Pacífico. Las partidas contra jugadores dan el doble de monedas y Fragmentos del Vacío.",
+  "hub.golden.name": "Hora Dorada",
+  "hub.golden.now": "{times}× · {time}",
+  "hub.golden.in": "en {time}",
+  "hub.golden.when": "Vie–Dom, {from}–{to} PM Pacífico",
+  "hub.golden.left": "En marcha · quedan {time}",
+  "hub.golden.starts": "Empieza en {time}",
+  "hub.golden.pays": "Qué ganas",
+  "hub.golden.pays.text":
+    "{coins}× monedas y {shards}× Fragmentos del Vacío, con hasta {cap} fragmentos extra al día.",
+  "hub.golden.counts": "Qué cuenta",
+  "hub.golden.counts.text":
+    "Partidas contra jugadores reales. Con bots no hay doble.",
+  "hub.golden.yours": "En tu horario",
+  "hub.golden.cup": "Ver la Copa",
+  "hub.golden.cup.text":
+    "Estas partidas también puntúan: {win} por ganar, {loss} por perder.",
   "hub.streak": "Racha {n}",
   "hub.streak.bounty":
     "{n} victorias seguidas contra jugadores. Hay recompensa por ti: {coins} monedas y {shards} Fragmentos del Vacío para quien te gane.",
@@ -301,7 +313,7 @@ const lines: Lines<typeof hub> = {
   "hub.gift.waiting": "El regalo de hoy te espera en el Lobby: {gift}",
   "hub.honor": "👏 {from} dijo GG: +1 aplauso ({n})",
   "hub.honor.next":
-    "👏 {from} dijo GG: +1 aplauso ({n}) · {left} más para {coins} monedas",
+    "👏 {from} dijo GG: +1 aplauso ({n}) · {left} más para [coins]{coins} monedas[/coins]",
   "hub.honor.someone": "Un jugador",
   "hub.achievement":
     "Logro desbloqueado: {name}. Su título ya es tuyo para lucirlo.",

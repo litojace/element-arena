@@ -1,3 +1,4 @@
+import { echoSize } from "../spire/weekly/challenge";
 import { raidBossTitle } from "../raid-words";
 import { MASTERY_TIERS } from "../../../../packages/shared/src/accounts";
 import {
@@ -103,6 +104,7 @@ import {
   nobodyIsHurt,
 } from "../story/floor/floor-rules";
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
+import { celebrates } from "./celebrates";
 import { clearPlates } from "./clear-plates";
 import { HeadMarks } from "./head-marks/head-marks";
 import { pushCamera } from "./camera-push";
@@ -512,11 +514,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
     return blocks.ensureBlocks.call(this, id, layout);
   }
-  /** Duels play on the painted courts; raids keep their own floors. */
   /**
-   * The ground a battle in this arena shows: its id (floorArena once on
-   * show), the court it is (a duel court, or the Coliseum under
-   * Grumblecrag's raid) and that court as laid out.
+   * The ground a battle in this arena shows: its id (floorArena once on show),
+   * the court it is (a duel court, or the Coliseum under Grumblecrag's raid;
+   * other raids keep their own floors) and that court as laid out.
    */
   groundOf(
     arena: ArenaId,
@@ -572,7 +573,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const world = kit.worldRound(shown);
     const look = spireCourt?.look;
     // A story court is a painting: its pictures load first (story/court/).
-    if (look && !kit.storyCourtLoaded(look)) return;
+    if (look && !kit.storyCourtLoaded(look)) return this.ground.waits();
     // Every picture of this ground is painted across frames (court-paint/):
     // until all are in, the last ground stays (under the loading screen,
     // which waits for floorPending), and no frame paints more than one.
@@ -580,7 +581,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       floorId,
       court ? (layout ?? ARENAS[court]) : undefined,
     );
-    const jobs: PaintJob[] = floorJob ? [floorJob] : [];
+    const jobs: PaintJob[] = kit.sheetJobs(shown, spire);
+    if (floorJob) jobs.push(floorJob);
     if (world && !this.raidWorld.shows(world)) jobs.push(world);
     if (standsOn && court)
       for (const kind of ["stands", "apron"] as const)
@@ -596,7 +598,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ? kit.waterJob(court, laid, layout ?? ARENAS[court])
         : undefined;
     if (water) jobs.push(water);
-    if (!this.ground.ready(jobs)) return;
+    if (!this.ground.ready(jobs, kit.groundFrom(shown, spire))) return;
     this.floorArena = id;
     this.spireView = spire;
     this.activeCourt = court;
@@ -675,20 +677,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       img.setVisible(standsOn && cid === court);
     if (standsOn && court && !this.courtSurrounds.has(court)) {
       // Plain and mostly off screen: baked at half density.
-      const r = kit.SURROUND_RECT,
-        d = kit.SURROUND_DENSITY,
-        key = `court-surround-${court}`;
+      const key = `court-surround-${court}`;
       // Only round the court, never under its own pictures (a phone's
       // whole screen filled once more each frame): one baked picture shown
-      // as cropped strips.
+      // as cropped pieces.
       this.courtSurrounds.set(
         court,
-        kit.SURROUND_STRIPS.map((s) =>
+        kit.courtSurroundPieces(court).map(({ at, from, density }) =>
           this.add
-            .image(r.x, r.y, key)
+            .image(at.x - from.x / density, at.y - from.y / density, key)
             .setOrigin(0)
-            .setScale(1 / d)
-            .setCrop((s.x - r.x) * d, (s.y - r.y) * d, s.w * d, s.h * d)
+            .setScale(1 / density)
+            .setCrop(from.x, from.y, from.w, from.h)
             .setDepth(-11),
         ),
       );
@@ -697,8 +697,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       for (const img of imgs) img.setVisible(standsOn && cid === court);
     this.courtWater?.show(water?.water, water ? kit.paintJobKey(water) : "");
 
-    if (this.courtRaid)
-      this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
+    if (this.courtRaid) this.pillarRig ??= kit.raisePillars(this, fighterDepth);
     this.pillarRig?.setVisible(this.courtRaid);
     // Which ground shows, on the game's frame: the visual tests wait for it
     // (helpers.ts pushUntilBattle), and the inspector shows it.
@@ -926,9 +925,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** An escape pressed on a phone: where, and until when (ms). */
   private escapeHold?: HeldEscape & { until: number };
   /**
-   * The aim of a skill pressed on a phone with the stick pushed away from
-   * the enemy (touch-escape-aim.ts): picked at the press, kept while the
-   * cast can still read it. Undefined: the automatic aim.
+   * A phone skill's aim, the stick pushed off the enemy: picked at the press,
+   * kept while the cast reads it, else undefined (touch-escape-aim.ts).
    */
   private touchEscape(
     me: Fighter,
@@ -953,6 +951,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         { x: touch.dx, y: touch.dy },
         target,
         seedlings,
+        skill === ULT_SLOT,
       );
       this.escapeHold =
         at && a
@@ -2732,19 +2731,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         : airborne > 0
           ? Math.sin((1 - airborne / RULES.jumpDuration) * Math.PI) * 45
           : 0;
-      // Its side won the match (or the round): it celebrates, its pet too.
-      const victory =
-        isTeams() || !!state.raid
-          ? (state.phase === "finished"
-              ? state.winnerTeam
-              : state.phase === "intermission"
-                ? state.roundWinnerTeam
-                : null) === teamOf(p) && p.hp > 0
-          : (state.phase === "finished"
-              ? state.winner
-              : state.phase === "intermission"
-                ? state.roundWinner
-                : null) === p.id;
+      // (Its pet too.)
+      const victory = celebrates(state, p);
       const marks = this.statusMarks.step({
         id: p.id,
         statuses: serverPlayer.statuses,
@@ -2773,6 +2761,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         // Yours at every level, as the rest of what you wear.
         livingLights: p.id === myId || battleQuality.knobs().livingLights,
         plain: !kit.fxFor(this).lavish,
+        noBackRow: !battleQuality.knobs().backRows,
         // Pushed, it slides on still feet, whatever its thumb says.
         speed: pushed ? 0 : speed,
         angle: p.angle,
@@ -2800,6 +2789,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         greet: state.phase === "countdown",
         fighting: live,
         victory,
+        // Once, and it stands there until the next round or the results.
+        settles: { then: "stands" as const },
       };
       const clone =
         serverPlayer.clone && this.readyRig({ ...p, id: `${p.id}:clone` });
@@ -2837,6 +2828,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       const giant =
         (state.mutators?.includes("giants") ? MUTATOR_RULES.giants : 1) *
         (serverPlayer.elite ? SPIRE_PARTY.eliteScale : 1) *
+        (serverPlayer.echo ? echoSize(state.raid?.spire) : 1) *
         (wake
           ? 1 +
             (STATUS_RULES.giantSize - 1) *

@@ -23,7 +23,16 @@ import {
   type SpireZone,
   type SpireReward,
 } from "../../../../packages/shared/src/spire";
-import { t } from "../i18n";
+import {
+  drawnSpireItems,
+  spireItemsAt,
+  type SpireItem,
+} from "../../../../packages/shared/src/spire-items";
+import { nextPrize } from "../spire/prize/next";
+import type { SpireViewer } from "../spire/viewer";
+import { spirePrizes } from "../spire/prizes";
+import type { SpireSetDifficulty } from "../../../../packages/shared/src/spire-floor-set";
+import { t, type MessageKey } from "../i18n";
 import {
   spireAscendantName,
   spireEliteName,
@@ -37,6 +46,8 @@ export interface SpireCatalogue {
   readonly rewards: readonly SpireReward[];
   readonly builtTop: number;
   readonly season: number;
+  /** The Spire's own prizes that are out (spire-items.ts). */
+  readonly items: readonly SpireItem[];
 }
 export const SPIRE_CATALOGUE: SpireCatalogue = {
   floors: SPIRE_FLOORS,
@@ -44,6 +55,7 @@ export const SPIRE_CATALOGUE: SpireCatalogue = {
   rewards: SPIRE_REWARDS,
   builtTop: SPIRE_BUILT_TOP,
   season: SPIRE_SEASON,
+  items: drawnSpireItems(),
 };
 export const builtFloors = (catalogue: SpireCatalogue = SPIRE_CATALOGUE) =>
   Object.values(catalogue.floors)
@@ -54,18 +66,23 @@ export const builtZones = (catalogue: SpireCatalogue = SPIRE_CATALOGUE) =>
   Object.values(catalogue.zones)
     .filter((z) => spireZoneTop(z.id) <= catalogue.builtTop)
     .sort((a, b) => a.id - b.id);
-export type SpireTab = "climb" | "floors" | "blessings";
-export const SPIRE_TABS: [SpireTab, string][] = [
-  ["climb", "Climb"],
-  ["floors", "Floors"],
-  ["blessings", "Blessings"],
+export type SpireTab = "climb" | "weekly" | "floors" | "blessings";
+/** Each tab and its label's key, in order. */
+export const SPIRE_TABS: [SpireTab, MessageKey][] = [
+  ["climb", "spire.tab.climb"],
+  ["weekly", "weekly.tab"],
+  ["floors", "spire.tab.floors"],
+  ["blessings", "spire.tab.blessings"],
 ];
 /** What the Spire page needs from the Raid Hub's data. */
 export interface SpireData {
   progress: RaidProgress | null;
   spire?: SpireProgress | null;
   loading: boolean;
-  me: { name: string; character: CharacterId };
+  me: { name: string; character: CharacterId } & Pick<
+    SpireViewer,
+    "avatar" | "pets"
+  >;
   party: {
     id: string;
     name: string;
@@ -82,6 +99,8 @@ export interface SpireView {
   spireFloor?: number;
   /** The zone picked to climb (default: the highest open to you). */
   spireZone?: number;
+  /** The weekly challenge's difficulty (default: Normal). */
+  weeklyLevel?: SpireSetDifficulty;
   play: "solo" | "party";
   status: string;
   /** The boss list was shown on this visit (Back goes there). */
@@ -287,6 +306,8 @@ export interface SpireFloorModel {
   description: string;
   coins: number;
   title?: string;
+  /** The Spire's own prize on this floor, by name. */
+  prize?: string;
   claimed: boolean;
 }
 export function spireModel(
@@ -321,6 +342,10 @@ export function spireModel(
         .filter((r) => r.kind === "coins")
         .reduce((n, r) => n + r.amount, 0),
       title: rewards.find((r) => r.kind === "title")?.item,
+      prize: spirePrizes(
+        spireItemsAt(floor.floor, catalogue.items).map((i) => i.id),
+        catalogue.items,
+      )[0]?.name,
       claimed: standing.claimed.has(floor.floor),
     };
   });
@@ -335,6 +360,7 @@ export function spireModel(
   }));
   return {
     ...standing,
+    prize: nextPrize(standing.highest, d.me, catalogue.items),
     floors,
     next,
     selected,

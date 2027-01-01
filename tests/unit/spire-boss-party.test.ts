@@ -24,8 +24,10 @@ describe("the Spire's bosses against a party", () => {
       expect(SPIRE_BOSS_PARTY[zone], `zone ${zone}`).toHaveLength(4);
       expect(spireBossShare(zone, 1)).toBe(1);
       for (const size of [2, 3, 4]) {
-        expect(spireBossShare(zone, size)).toBeGreaterThan(0.6);
-        expect(spireBossShare(zone, size)).toBeLessThan(2.4);
+        // Past 4 a party's fight nears its time limit (four won in 9 to 14
+        // minutes a climb, none ran out, 30 Dec 2026).
+        expect(spireBossShare(zone, size)).toBeGreaterThanOrEqual(1);
+        expect(spireBossShare(zone, size)).toBeLessThanOrEqual(4);
       }
     }
   });

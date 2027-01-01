@@ -323,6 +323,18 @@ describe("a champion with nothing in its hands", () => {
     expect(() => emptyHandedAssets("mystowl")).toThrow(/mystowl/);
   });
 
+  // The mallet is two pieces, a handle and a head: its head once stayed in
+  // the air before a bunny with nothing in its paws.
+  it("takes every piece of a held thing", () => {
+    const own = rigAssets("astrabun"),
+      empty = emptyHandedAssets("astrabun");
+    expect(own.some((a) => drawing(a.url).includes('data-held="head"'))).toBe(
+      true,
+    );
+    for (const a of empty)
+      expect(drawing(a.url), a.key).not.toContain("data-held");
+  });
+
   // The rig dresses itself in its pose's skin each frame, and "no skin" put
   // the lantern back in the first frame.
   it("stays so as the rig plays, in every view", () => {
@@ -330,7 +342,13 @@ describe("a champion with nothing in its hands", () => {
     const hidden = new Set<object>();
     /** Whatever Phaser object the rig asks for: it takes every call. */
     const thing = (key = ""): any => {
-      const own: Record<string, unknown> = { x: 0, y: 0, rotation: 0 };
+      const own: Record<string, unknown> = {
+        x: 0,
+        y: 0,
+        rotation: 0,
+        flipX: false,
+        frame: { source: { resolution: 1 } },
+      };
       const it: any = new Proxy(own, {
         get: (o, name: string) =>
           name in o

@@ -3,6 +3,7 @@
  * their own beside this one and one line here (docs/story-comics.md).
  */
 import { CHAPTER_1_CUES } from "./chapter-1";
+import { QUAKE_CUES } from "./quakes";
 import { COILWORKS_CUES } from "./coilworks";
 import { FINALE_CUES } from "./finale";
 import type { CueSpec } from "./cue";
@@ -15,6 +16,7 @@ import { PEAKS_CUES } from "./peaks";
 import { PROMENADE_CUES } from "./promenade";
 import { SCREEN_CUES } from "./screen";
 import { SHALLOWS_CUES } from "./shallows";
+import { STONE_CUES } from "./stone";
 import { VALE_CUES } from "./vale";
 
 /** The files, apart, so a test can see no two use one name. */
@@ -27,6 +29,8 @@ export const CUE_FILES = [
   HEIGHTS_CUES,
   PLAZA_CUES,
   CHAPTER_1_CUES,
+  QUAKE_CUES,
+  STONE_CUES,
   FOLEY_CUES,
   PROMENADE_CUES,
   PEAKS_CUES,
@@ -43,6 +47,8 @@ const ALL = {
   ...HEIGHTS_CUES,
   ...PLAZA_CUES,
   ...CHAPTER_1_CUES,
+  ...QUAKE_CUES,
+  ...STONE_CUES,
   ...FOLEY_CUES,
   ...PROMENADE_CUES,
   ...PEAKS_CUES,

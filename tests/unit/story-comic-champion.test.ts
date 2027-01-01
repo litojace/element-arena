@@ -20,9 +20,7 @@ const facings = async (order: Partial<PoseOrder>) => {
   };
   const parts = await championParts(
     [pose],
-    new Map([["pyranda", 3]]),
-    [],
-    2,
+    { poses: [pose], sizes: new Map([["pyranda", 3]]), ownLookSize: 2 },
     Pace.hurried(),
   );
   return [...new Set(parts.map((p) => p.asset.key.split("-")[2]))].sort();

@@ -48,14 +48,12 @@ last, on the branch that collects 2.0 with all of main.
 
 A script can't make these again.
 
-| Family                                               | Files                    | Where it is used                                                            | How it was made                                                                                   | Old         | State                                            |
-| ---------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
-| Loading paintings, `src/art/loading-art`             | 13                       | The startup curtain                                                         | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py` | Yes         | `ffa-ember-forge` with the owner; the rest later |
-| Raid posters, `src/art/raid-splash`                  | 7 posters in 4 pictures  | The raid hall, the boss page, a room, the profile, the website's boss cards | From the rigs, by `scripts/boss-posters` ([raid-boss-splash.md](raid-boss-splash.md))             | No          | Done: all seven new                              |
-| **Avatars**, `public/assets/avatars`                 | **25** (001–052 retired) | Every player's picture                                                      | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                             | Yes         | Counted below                                    |
-| **Sign-up pictures**, `public/assets/welcome`        | 4                        | The title screen and sign-up (`themes/poster/onboarding.css`): 6 champions  | Painted                                                                                           | Yes         | With the owner, to paint again                   |
-| **Email banner**, `public/email/hero.jpg`            | 1                        | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes         | Follows that painting                            |
-| **Title backdrop**, `backgrounds/elemental-horizon*` | 2                        | `welcome-scene.css`, the website's legal pages                              | Painted; a small creature like Voltkit sits with its back to us                                   | Yes, barely | Stays                                            |
+| Family                                    | Files                    | Where it is used                                                            | How it was made                                                                                   | Old | State                                            |
+| ----------------------------------------- | ------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------ |
+| Loading paintings, `src/art/loading-art`  | 13                       | The startup curtain                                                         | The owner, in ChatGPT ([loading-art-prompts.md](loading-art-prompts.md)); `import-loading-art.py` | Yes | `ffa-ember-forge` with the owner; the rest later |
+| Raid posters, `src/art/raid-splash`       | 7 posters in 4 pictures  | The raid hall, the boss page, a room, the profile, the website's boss cards | From the rigs, by `scripts/boss-posters` ([raid-boss-splash.md](raid-boss-splash.md))             | No  | Done: all seven new                              |
+| **Avatars**, `public/assets/avatars`      | **25** (001–052 retired) | Every player's picture                                                      | ChatGPT ([avatar-prompts.md](avatar-prompts.md)); `import-avatars.py`                             | Yes | Counted below                                    |
+| **Email banner**, `public/email/hero.jpg` | 1                        | The four account emails (`supabase/templates`)                              | Cut from the painting `rest-market`                                                               | Yes | Follows that painting                            |
 
 - **Decided (owner, 29 Dec):** Soft 3D and Anime 2D (001–052) are retired, and
   the Expressions avatars stay as they are ("mấy avatar expression cũng đẹp
@@ -148,10 +146,9 @@ badge, the player card and in rooms. `scripts/avatar-art/recenter.py` moved and
 enlarged the other 23, for 2.0 only; `avatars.spec.ts` ("every library avatar
 fills its circle") fails on the old ones.
 
-- **Sign-up pictures:** the same creatures as in 2.0, but parts of them are
-  not: their prompts and references are in
-  [pictures-2-0-paintings.md](pictures-2-0-paintings.md). Until they are
-  painted, today's stay.
+- **Title and sign-up pictures** are gone (29 December): the front door is the
+  champions' airship, painted by our own script ([welcome-deck.md](welcome-deck.md)). The old
+  title backdrop, `elemental-horizon*`, showed on no screen and is gone too.
 - **Raids and modes** are taken again (27 December), with new frames picked by
   eye (`PICKS` and `RAIDS` in `make-scenes.py`) and new descriptions in the six
   languages. The website's duel stands its player on open floor
@@ -175,12 +172,12 @@ Follow by themselves once the paintings are replaced:
 
 Listed only; not touched here.
 
-| Family                                                                                                    | Whose                                                                                                             |
-| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Plaza: `src/plaza/painted` (272), website `img/plaza` (56), `backgrounds/plaza-lobby*`, `lobby-backdrop*` | Account 2. The two backgrounds show the empty Plaza. `plaza-painted.test.ts` stays red until it is painted again  |
-| Instagram and TikTok: `apps/site/social` (79), `docs/tiktok` (3)                                          | Account 2. A post already out stays as it was                                                                     |
-| App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)  | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art |
-| Story comics and painted props: `src/story`                                                               | The story's sessions (`scripts/story-paint`)                                                                      |
+| Family                                                                                                                         | Whose                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plaza: `src/plaza/painted`, `src/plaza/fight/painted`, website `img/plaza` (56), `backgrounds/plaza-lobby*`, `lobby-backdrop*` | Account 2. The first two are modeled in Blender ([modeled-plaza.md](modeled-plaza.md)). The website's and the two backgrounds still show an older Plaza |
+| Instagram and TikTok: `apps/site/social` (79), `docs/tiktok` (3)                                                               | Account 2. A post already out stays as it was                                                                                                           |
+| App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)                       | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art                                       |
+| Story comics and painted props: `src/story`                                                                                    | The story's sessions (`scripts/story-paint`)                                                                                                            |
 
 README fights: `docs/readme/duel`, `teams`, `ffa`, `raid` and `spire` (5) were
 planned for account 2's ultimates session (24 December), which never started

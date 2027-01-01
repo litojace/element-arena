@@ -32,7 +32,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.before.hunt": "有个错音躲在某个地方。大家都在追它。",
   "story.ch6.previously": "上回：错音躲开了Prismell的光。谁看见它去哪儿了？",
   "story.ch6.before.yourFace":
-    "对了，你还遇见一个跟你长得一样的回响。它“啵”的一声就没了。没事的。",
+    "对了，有个回响长着你的脸，来听了一会儿，又不见了。",
   "story.ch6.before.askIt": "Prismell说，去问那个在高处什么都看得见的家伙。",
   "story.ch6.opening.place":
     "烛蜡峰。家家户户的炉子都是冷的。山顶上有个声音在笑。",
@@ -97,7 +97,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.wall.allSafe": "都好好的，一个愿望也没弄皱。谢谢你，孩子。",
   "story.ch6.wall.theOldest": "这一盏放了好多年了。有人一直不让我送上去。",
   "story.ch6.wall.notTelling": "我知道是谁的。我可不说。",
-  "story.ch6.square.tailCarry": "用尾巴送火。绝了。",
+  "story.ch6.square.tailCarry": "用尾巴送火。这事够我讲一辈子。",
   "story.ch6.square.firstBowl": "热汤来啦！第一碗给尾巴。",
   "story.ch6.square.eightToGo": "点着一个，还剩八个！剩下的交给我！",
   "story.ch6.square.melting": "蜡！蜡在化！路开了！",
@@ -153,7 +153,8 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.terrace.soup": "来干嘛？讨汤喝？",
   "story.ch6.terrace.cameToAsk": "我们是来问你一件事的。",
   "story.ch6.terrace.isThereSoup": "……有汤吗？",
-  "story.ch6.terrace.whereItHides": "我知道你们在追什么。我看见它躲在哪儿了。",
+  "story.ch6.terrace.whereItHides":
+    "你们到底为什么来，我知道。它躲在哪儿，我也看见了。",
   "story.ch6.terrace.snuffIt": "我才不告诉你们。你们会把它弄灭的。",
   "story.ch6.terrace.makeYou": "那就切磋到你肯说为止。",
   "story.ch6.terrace.hideInTheSky": "你不是得意。我躲在尾巴里，你躲在天上。",

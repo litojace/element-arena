@@ -428,6 +428,12 @@ describe("the Spire page", () => {
     expect(shown).toMatch(/sp-zone-info[\s\S]*Zone 5<\/span> Tidal Archives/);
   });
 
+  it("keeps the steps of a stacking blessing on one line", () => {
+    const steps = page("blessings").match(/[^·<]*→[^<]*/g) ?? [];
+    expect(steps.length).toBeGreaterThan(0);
+    for (const line of steps) expect(line.trim()).not.toContain(" ");
+    expect(page("blessings")).toContain("10%\u00a0→\u00a017%\u00a0→\u00a022%");
+  });
   it("shows every blessing in its codex", () => {
     expect(
       (page("blessings").match(/data-spire-blessing-info=/g) ?? []).length,
@@ -449,7 +455,7 @@ describe("Spire progress and floor previews", () => {
   it("opens the next uncleared floor while preserving the restart checkpoint", () => {
     expect(spirePreview(view, data()).selected.floor).toBe(5);
     const html = spireMarkup(view, data());
-    expect(html).toContain("Next uncleared · Floor 5");
+    expect(html).toContain("Up next · floor 5");
     expect(html).toContain("The Captain&#39;s Ring");
     expect(html).toContain("Echo Captain Wombolder");
     expect(html).toContain("Climb from floor 1");
@@ -485,7 +491,7 @@ describe("Spire progress and floor previews", () => {
     expect(html).toContain("The Spire is yours!");
     expect(html).toContain("All 7 zones and 70 floors conquered.");
     expect(html).toContain("Spire conquered");
-    expect(html).not.toContain("Next uncleared");
+    expect(html).not.toContain("Up next");
     expect(html).toContain("Climb from floor 61");
     // Every zone's chip says it is conquered.
     expect((html.match(/class="sp-zone[^"]*is-conquered/g) ?? []).length).toBe(

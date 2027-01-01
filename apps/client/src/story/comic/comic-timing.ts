@@ -22,6 +22,7 @@ import type {
   Facing,
   ThingInHand,
 } from "./comic-types";
+import { CRUMBLES } from "./cast/stone-coat/times";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
 /** A panel with no camera of its own pushes in slowly. */
@@ -123,6 +124,7 @@ export function motionEnds(panel: ComicPanel) {
   for (const a of panel.actors) {
     if (a.leans) ends.push(a.leans.at + a.leans.ms);
     if (a.changes) ends.push(a.changes.at + a.changes.ms);
+    if (a.stone?.wakes !== undefined) ends.push(a.stone.wakes + CRUMBLES.ends);
     for (const s of [
       a.walkIn && { at: 0, ...a.walkIn },
       a.rise,
@@ -439,6 +441,33 @@ export const stillAlpha = (a: ComicActor): number =>
     Infinity,
   );
 
+/** How long someone takes to walk at its own pace, or to stop: a step. */
+const STEP_MS = 260;
+/**
+ * How much of its way someone on its feet has gone `ms` into the `lasts` it
+ * takes: at one pace, but for the step it sets off with and the one it stops
+ * with, where the way really starts and stops.
+ */
+export function strolled(
+  ms: number,
+  lasts: number,
+  { starts, stops }: { starts: boolean; stops: boolean },
+) {
+  const step = Math.min(STEP_MS, lasts / 2),
+    [on, off] = [starts ? step : 0, stops ? step : 0],
+    at = Math.min(lasts, Math.max(0, ms)),
+    left = lasts - at;
+  // The way gone at full pace, less what each slow step lags behind it.
+  const lag = (over: number, since: number) =>
+    since < over ? since - (since * since) / (2 * over) : over / 2;
+  const whole = lasts - on / 2 - off / 2;
+  return on && at < on
+    ? (at - lag(on, at)) / whole
+    : off && left < off
+      ? 1 - (left - lag(off, left)) / whole
+      : (at - on / 2) / whole;
+}
+
 /** Where its legs have taken an actor by `ms`, from its spot, in percent. */
 export function wayAt(a: ComicActor, ms: number) {
   const way = {
@@ -447,13 +476,20 @@ export function wayAt(a: ComicActor, ms: number) {
     going: undefined as ActorLeg | undefined,
   };
   let leap = 0;
-  for (const leg of a.legs ?? []) {
+  for (const [i, leg] of (a.legs ?? []).entries()) {
     if (ms < leg.at) break;
     const k = Math.min(1, (ms - leg.at) / leg.ms);
     const { x = 0, up = 0 } = leg.to;
-    // On its feet it goes at one pace, floating it eases off and in; a leap
-    // keeps its pace across.
-    const share = leg.gait || leg.rides || leg.leap ? k : k * k * (3 - 2 * k);
+    // On its feet, or on the back of one who is, it goes at one pace
+    // (strolled), floating it eases off and in; a leap keeps its pace across.
+    const share = onFoot(leg)
+      ? strolled(ms - leg.at, leg.ms, {
+          starts: !goesOn(a.legs![i - 1], leg),
+          stops: !goesOn(leg, a.legs![i + 1]),
+        })
+      : leg.leap
+        ? k
+        : k * k * (3 - 2 * k);
     way.x += (x - way.x) * share;
     way.up += (up - way.up) * share;
     leap = 4 * (leg.leap ?? 0) * k * (1 - k);
@@ -462,6 +498,12 @@ export function wayAt(a: ComicActor, ms: number) {
   way.up += leap;
   return way;
 }
+
+/** Whether it is walked: by the actor, or by whom it rides. */
+const onFoot = (leg?: ActorLeg) => !!leg && !!(leg.gait || leg.rides);
+/** Whether one such leg goes straight on into the next. */
+const goesOn = (leg?: ActorLeg, next?: ActorLeg) =>
+  onFoot(leg) && onFoot(next) && next!.at <= leg!.at + leg!.ms;
 
 /** How far an actor leans at `ms`, in degrees. */
 export const leanAt = ({ lean = 0, leans }: ComicActor, ms: number) =>
@@ -555,7 +597,12 @@ export function actorFrame(
   if (a.walkIn) {
     const { from, at = 0, how = "walk" } = a.walkIn;
     const k = (ms - at) / a.walkIn.ms;
-    if (k < 1) frame.dx = (from / 100) * (1 - Math.max(0, k));
+    // (It comes from out of the picture, walking already.)
+    const left =
+      how === "pulled"
+        ? 1 - Math.max(0, k)
+        : 1 - strolled(ms - at, a.walkIn.ms, { starts: false, stops: true });
+    if (k < 1) frame.dx = (from / 100) * left;
     if (k >= 0 && k < 1 && how !== "pulled") {
       frame.held = how;
       frame.speed = how === "run" ? DASH_SPEED : SPEED.walk;

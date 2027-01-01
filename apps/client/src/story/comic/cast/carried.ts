@@ -16,6 +16,8 @@ export interface Carried {
    * and turned, in radians.
    */
   held?: { x: number; y: number; r: number };
+  /** The paw that holds it closes over it: it is behind that part. */
+  gripped?: true;
   /** Turned about its own middle, radians: level, on a part held at a slant. */
   turn?: number;
   /**

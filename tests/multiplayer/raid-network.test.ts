@@ -3,10 +3,8 @@ import { io, type Socket } from "socket.io-client";
 import { createArenaServer } from "../../apps/server/src/server";
 import { fakeAccounts } from "../helpers/accounts";
 import { RaidArena } from "../../apps/server/src/raid";
-import {
-  AccountError,
-  RAID_FUNCTIONS_MIGRATION,
-} from "../../apps/server/src/accounts";
+import { AccountError } from "../../apps/server/src/accounts";
+import { RAID_FUNCTIONS_MIGRATION } from "../../apps/server/src/wearing/wear-pieces";
 import { TidewyrmArena } from "../../apps/server/src/raid-tidewyrm";
 import { SomnaraArena } from "../../apps/server/src/raid-somnara";
 import { GloomshadeArena } from "../../apps/server/src/raid-gloomshade";

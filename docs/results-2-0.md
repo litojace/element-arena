@@ -75,7 +75,7 @@ ready).
 | ☑     | Rematch / Play again / Waiting                                      | main button                                           |
 | ☑     | Change fighter (bots)                                               | Details                                               |
 | ☑     | Share result                                                        | Details                                               |
-| ☑     | Back to menu / Return to lobby                                      | leave                                                 |
+| ☑     | Lobby / Room                                                        | leave                                                 |
 | ☑     | A cosmetic won: the reveal over the screen                          | unchanged                                             |
 
 ### Boss raids
@@ -114,7 +114,10 @@ ready).
 | ☑     | Saving, saved, some not saved                           | status                                                           |
 | ☑     | The tip under a climb that ended                        | note after a cleared floor; a loss's said no more than its title |
 | ☑     | "A new climb from floor 1", blessings owed, who's ready | over the main button; Details                                    |
-| ☑     | Climb again / Waiting, Change setup, Return to menu     | main, Details, leave                                             |
+| ☑     | Climb again / Waiting, Change setup, Lobby              | main, Details, leave                                             |
+| T     | (new) How much of the boss was left                     | the line under a loss; the climb time is in Details              |
+| T     | (new) The Spire's next prize; a tap shows it large      | its own row, always on the front (`EndView.prize`)               |
+| T     | (new) A prize won: the "It's yours!" popup, Equip now   | `spire/prize/reveal.ts`                                          |
 
 ### Story
 
@@ -185,6 +188,40 @@ payout. Only a story stage pays them, so no other match has the row.
   edge and would cut a channel or a trace into a stray piece
   (`paintSpireFloor` without its `runeRing`).
 - A title is always read through `titleName`, as in the Wardrobe.
+
+## Celebrate once, then wave
+
+A finished match's champion celebrates once, whole, and then stands still and
+only waves (owner, 31 Dec 2026: "ăn mừng xong rồi đứng yên vãy tay thôi"). It
+used to hold the end of its victory in a loop for as long as the screen was
+open, feet tapping. `apps/client/src/animation/calm-ending.ts`, asked for with
+`AnimationPose.settles`, the same in every mode:
+
+- **A win:** its victory (a worn or a skin's own scene to its last moment),
+  0.8 s back to standing, a breath, then three slow strokes of one arm and
+  3.4 s of rest, again and again. It smiles as it waves; between waves it has
+  the story's gentle face (`AT_REST`), eyes open and blinking, for the
+  everyday brows of a Wombolder or a Halcyra are stern. Its pictures are made
+  with the stage (`endingAssets`), never in a fight.
+- **A loss:** as it was. Its beaten moment is still by itself, and it doesn't
+  wave (owner, 31 Dec 2026: "thua nhìn được rồi mà đâu cần vẫy tay chào").
+- **A team** waves one after another, 0.4 s apart by place, not in step.
+- **A raid's win:** the team celebrates in the fight while the boss falls, so
+  it comes on standing and waves. A victory scene still plays here, in full.
+- **A round's break** (4 s) and a match's last moment in the fight: the same
+  celebration once, then it only stands (`settles: { then: "stands" }`).
+- **What it waves with** (`FighterRig.wavesWith`): an arm that holds nothing
+  up, better one drawn raised; a fin or a tentacle beats where it is; Mystowl,
+  who has no arms, opens its wings.
+- Nothing moves the feet, the body or the shadow: only the breathing, the
+  blink and the tail of every day. Low and Reduce motion keep their stills.
+
+Approved by the owner on 31 Dec 2026: the win at 3:44 PM PT, typed in the lead
+session ("Duyệt cả hai", to "Bạn duyệt màn kết mới và sân Neon Rooftop
+không?"); the loss at 3:42 PM PT, typed in this change's own session (above).
+
+`tests/unit/calm-ending.test.ts` (every champion),
+`tests/visual/results-calm.spec.ts`; filmed with `scripts/results-clip/`.
 
 ## The shade behind the words
 

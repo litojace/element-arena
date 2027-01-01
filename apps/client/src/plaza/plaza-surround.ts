@@ -327,7 +327,16 @@ function build(): SurroundProp[] {
     out.push({ kind: "tree", x, y, s: 0.95, v: 300 + k });
   return out;
 }
-export const SURROUND: readonly SurroundProp[] = build();
+/** Whether something's foot would stand in the river. */
+const inTheRiver = ({ y }: SurroundProp) => y > RIVER.y0 && y < RIVER.y1;
+/** Whether a bush would grow where a footbridge ends on the far bank. */
+const onABridge = ({ kind, x, y }: SurroundProp) =>
+  kind === "bush" &&
+  y <= RIVER.y0 &&
+  RIVER.bridges.some((b) => Math.abs(x - b) < 75);
+export const SURROUND: readonly SurroundProp[] = build().filter(
+  (p) => !inTheRiver(p) && !onABridge(p),
+);
 /** Kites over the meadow, each tied to a picnic (drawn every frame: they
  * dance on the wind). `at`: where its string is held. */
 export const KITES: readonly {

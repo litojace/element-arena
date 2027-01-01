@@ -19,7 +19,7 @@
  * here, since a line has no straight ones.
  *
  * The English names stay the internal ids of the skill icons
- * (ability-icons.ts, skill-art.ts): only what is shown is translated
+ * (ability-icons.ts, skill-tiles.ts): only what is shown is translated
  * (skill-words.ts).
  */
 export const skills = {

@@ -17,17 +17,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs/pictures-2-0-paintings.md"
 LOADING = ROOT / "apps/client/src/art/loading-art"
-WELCOME = ROOT / "apps/client/public/assets/welcome"
 # Each kind of painting: the page's sections with its style and its scenes.
 KINDS = [
     ("Style block: loading scenes", "Loading scenes"),
-    ("Style block: welcome pictures", "Welcome pictures"),
 ]
-# Paintings whose pictures of today aren't a loading scene's.
-TODAY = {
-    "title-plaza-mischief": [WELCOME / "title-plaza-mischief.webp"],
-    "signup-pair": [WELCOME / "signup-terradon-nap.webp", WELCOME / "signup-friends-reaction.webp"],
-}
 PAPER = "#e9edf0"  # the references' (references.ts)
 REFERENCES = ROOT / "docs/loading-art-references"
 SCENE = re.compile(r"^### (\S+)\n\nAttach: ([^\n]+)\n\n```text\n(.+?)```", re.M | re.S)
@@ -60,9 +53,9 @@ def lay_out(name: str, attach: str, prompt: str, out: Path) -> None:
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "prompt.txt").write_text(prompt, encoding="utf-8")
-    today = TODAY.get(name, [LOADING / f"startup-art-{name}.webp"])
+    today = LOADING / f"startup-art-{name}.webp"
     creatures = attach.split(", ")
-    pictures = [(f"today-{p.stem}", p) for p in today]
+    pictures = [(f"today-{today.stem}", today)]
     pictures += [(c, REFERENCES / f"{c}.webp") for c in creatures]
     for n, (label, source) in enumerate(pictures, 1):
         save_jpeg(source, folder / f"{n}-{label}.jpg")

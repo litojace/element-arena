@@ -1,4 +1,5 @@
 import type { ArenaId, MutatorId } from "./index.js";
+import { pacificWeek, rotate } from "./pacific-week.js";
 export const ARCADE_EVENTS = {
   "crown-chase": {
     name: "Crown Chase",
@@ -63,21 +64,8 @@ export function arcadeCourtFor(id: ArcadeId, court: ArenaId) {
 }
 /** Monday-to-Sunday rotation, based on the same Pacific day as daily raids. */
 export function arcadeWeek(day: string) {
-  const n = new Date(`${day}T12:00:00Z`),
-    dow = (n.getUTCDay() + 6) % 7;
-  n.setUTCDate(n.getUTCDate() - dow);
-  const week = n.toISOString().slice(0, 10),
-    index = Math.floor(
-      (Date.parse(`${week}T12:00:00Z`) - Date.parse("2026-01-05T12:00:00Z")) /
-        604800000,
-    );
-  const id =
-    ARCADE_IDS[
-      ((index % ARCADE_IDS.length) + ARCADE_IDS.length) % ARCADE_IDS.length
-    ];
-  const end = new Date(n);
-  end.setUTCDate(end.getUTCDate() + 7);
-  return { id, week, end: end.toISOString().slice(0, 10) };
+  const { week, end, index } = pacificWeek(day);
+  return { id: rotate(ARCADE_IDS, index), week, end };
 }
 export interface ArcadeState {
   id: ArcadeId;

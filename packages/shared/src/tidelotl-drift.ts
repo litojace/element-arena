@@ -4,7 +4,7 @@ import { TIDEWYRM, type RaidTrait } from "./raid.js";
 /**
  * Tidelotl moves raiders itself, every tick, before their own inputs move
  * them (RaidArena runs its attacks before Arena.tick): the Undertow draws
- * them in, and a Bubble Prison carries its prisoner to the boss's mouth.
+ * them in, and a Bubble Prison carries its prisoner to the boss.
  * The server (raid-tidewyrm.ts) and the phone's prediction
  * (predict-fighter.ts, stepRaidCarry) both step them here, so the phone
  * predicts what the server does. Before 26 Nov 2026 the phone left both
@@ -38,7 +38,7 @@ export function pullIntoUndertow(
 }
 
 /**
- * One tick of a Bubble Prison drifting to the boss's mouth, arriving as its
+ * One tick of a Bubble Prison drifting to the boss, arriving as its
  * time runs out. `time` is the tick's start (the server's clock before the
  * tick moves it on).
  */
