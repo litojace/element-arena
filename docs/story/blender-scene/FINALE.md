@@ -33,13 +33,17 @@ picture's units, 3600 by 900. The eye line is row 432 (`scenery/roots-frame.ts` 
   slabs overhead (`cave.py`), a dug heap (`dug.py`), and what lies in the earth
   (`matter.py`: stones, amber, moss and sand stone in one warm lamp's colors,
   not the trail map's moonlit ones).
-- **The roots** (`bark.py`, `wood.py`): one grain gives each its cords,
-  fissures and colors, so a dark line always lies in a furrow. `planted` ones
-  take hold of the floor with toes, `crowned` ones of the roof too; moss
+- **The roots** (`grain.py`, `bark.py`, `foot.py`, `wood.py`): one grain gives
+  each its plates, fissures, cracks, knots and colors, so a dark line always lies
+  in a furrow. Fissures fork, join and stop: long smooth folds from top to bottom
+  read as hanging cloth. Whoever is close gets finer bark (`near`).
+  `planted` ones widen into toes that go into the earth, which is heaped round
+  them and dark where it meets the wood; `crowned` ones hold the roof too; moss
   settles on what faces up.
 - **Far is cool, dim and soft**: the wall, its arches and the slabs overhead
   melt into a violet dark, and the warm light is on the floor where people
-  stand, so the pale Echoes read before the wall. In the hollow the leaves keep
+  stand, so the pale Echoes read before the wall. The hall's floor is paler round its
+  light (`ROUND_THE_LIGHT`), so the eye goes there first. In the hollow the leaves keep
   their color only in Fawnfare's glow. The hall's haze is a step lighter and warmer
   (`root_hall/air.py`), or the hall comes out darker than the drawn one: compare
   the two pictures' light from x 600 to 3000, what the panels show, before a picture
