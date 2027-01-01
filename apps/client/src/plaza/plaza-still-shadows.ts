@@ -49,16 +49,32 @@ export interface StillShadow {
 
 const HK = PLAZA_SCALE.house;
 
-/** The feet of what stands on two: the flower arches' and the gantry's. */
+/** How far to each side of its middle a board's posts stand (world px, as
+ * modeled: scripts/plaza-blender/plaza/). */
+const POSTS = { map: 62, leader: 62, score: 66 };
+const posts = (at: { x: number; y: number }, half: number) =>
+  [-half, half].map((side) => ({ x: at.x + side, y: at.y }));
+
+/** The feet of what stands on two: the flower arches', the gantry's and the
+ * boards'. */
 function pairedFeet(): { x: number; y: number }[] {
   const { cx, cy, ro, ri } = PLAZA_TRACK;
   return [
+    ...posts(PLAZA_BOARD, POSTS.map),
+    ...posts(PLAZA_LEADER, POSTS.leader),
+    ...posts(SCOREBOARD, POSTS.score),
     ...[-70, 70].map((side) => ({ x: PLAZA_GATE.x + side, y: PLAZA_GATE.y })),
     ...[-80, 80].map((side) => ({ x: PLAZA_PHOTO.x + side, y: PLAZA_PHOTO.y })),
     { x: cx, y: cy - ro[1] - 4 },
     { x: cx, y: cy - ri[1] + 4 },
   ];
 }
+
+/** Where the pitch's scoreboard stands. */
+const SCOREBOARD = {
+  x: (PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2,
+  y: PLAZA_PITCH.y0 - 6,
+};
 
 /** A tree's: as wide as its crown, and deeper where the trunk meets the grass. */
 function treeShadows(t: { x: number; y: number; kind: string }): StillShadow[] {
@@ -69,22 +85,23 @@ function treeShadows(t: { x: number; y: number; kind: string }): StillShadow[] {
   ];
 }
 
-/** Every round still thing's shadow, from the shared layout. */
+/** Every round still thing's shadow, from the shared layout. It lies round
+ * the line its feet stand on, so it shows in front of them: behind it, a
+ * narrow thing hid its own shadow and seemed to float. */
 export function stillShadows(): StillShadow[] {
   const under = (rx: number, ry: number) => (o: { x: number; y: number }) => ({
     x: o.x,
-    y: o.y - ry / 2,
+    y: o.y,
     rx,
     ry,
     soft: 5,
   });
-  const pitch = PLAZA_PITCH;
   return [
     ...PLAZA_TREES.flatMap(treeShadows),
-    ...PLAZA_BUSHES.map(under(34, 13)),
+    ...PLAZA_BUSHES.map(under(38, 12)),
     ...PLAZA_ROCKS.map(under(24, 9)),
     // A lamp's head is straight over its foot: a small round shade.
-    ...PLAZA_LAMPS.map(under(12, 6)),
+    ...PLAZA_LAMPS.map(under(18, 11)),
     ...PLAZA_BENCHES.map(under(44, 11)),
     ...PLAZA_FLOODLIGHTS.map(under(18, 7)),
     ...[PLAZA_BOARD].map(under(78, 13)),
@@ -93,7 +110,7 @@ export function stillShadows(): StillShadow[] {
     ...[PLAZA_PHOTO_CAMERA].map(under(18, 6)),
     ...pairedFeet().map(under(13, 6)),
     // The pitch's scoreboard, and the speakers on either side of the screen.
-    ...[{ x: (pitch.x0 + pitch.x1) / 2, y: pitch.y0 - 6 }].map(under(126, 10)),
+    ...[SCOREBOARD].map(under(126, 10)),
     ...[PLAZA_LED.x0 - 50, PLAZA_LED.x1 + 50]
       .map((x) => ({ x, y: PLAZA_STAGE.y0 - 1 }))
       .map(under(27, 11)),

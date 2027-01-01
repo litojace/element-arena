@@ -17,7 +17,7 @@ MARGIN = 300        # the picture reaches so far past the map's edges
 JOINT = 0.045       # how much darker than its stones a joint may be
 # What stands past the map's edge: its shade, across and deep, and how full.
 AROUND = {
-    "tree": (64, 24, 1), "pine": (45, 17, 1), "bush": (34, 13, 1), "rock": (24, 9, 1), "lamp": (12, 6, 1),
+    "tree": (64, 24, 1), "pine": (45, 17, 1), "bush": (38, 12, 1), "rock": (24, 9, 1), "lamp": (18, 11, 1),
     "bench": (44, 11, 1), "gazebo": (0, 0, 0), "picnic": (0, 0, 0), "balloon": (38, 10, 0.57),
 }
 GAZEBO = (-46, 112, 62)     # its middle, px behind its anchor, and its shade
@@ -52,7 +52,7 @@ def still_shades(layout, shape):
             under(p["x"], p["y"] + away * p["s"], rx * p["s"], ry * p["s"], 8)
         rx, ry, deep = AROUND[p["kind"]]
         if rx:
-            under(p["x"], p["y"] - ry / 2 + 4, rx * p["s"], ry * p["s"], 5 if rx < 40 else 12, deep)
+            under(p["x"], p["y"] + 1, rx * p["s"], ry * p["s"], 5 if rx < 40 else 12, deep)
     for plan in layout["houseShadows"]:
         dark = 1 - (1 - dark) * (1 - SHADE * plan_shade(dark.shape, plan, 6))
     return dark
