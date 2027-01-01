@@ -1,5 +1,6 @@
 /**
- * The Lancer's Court (chapter 5; painted by scenery/paint/lancers-court.ts):
+ * The Lancer's Court (chapter 5; modeled in scripts/comic-blender, the
+ * lanes of light painted by scenery/paint/lancers-court.ts):
  * the Sun Atrium far behind, the court before its colonnade, and the near
  * wall's rim along the foot.
  */

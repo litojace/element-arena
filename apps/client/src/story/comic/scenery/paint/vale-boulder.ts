@@ -1,16 +1,13 @@
 /**
- * The boulder across the road (Terradon asleep: 03-chapter-1.md, panels
- * 1 and 3b), painted in the Vale's look (docs/story-scenery.md). Its mass
- * is the comic's own rock, the Plaza kit's GFX.rock(7) the panels place
- * by `spot`: the same silhouette at the same place in its picture, so the
- * panels' framing, words and motion stay where they are. Only the paint
- * is new: weathered stone lit from the low western sun, a darker east
- * face, cracks and grit, moss and lichen on its crown, grass at its foot,
- * its shade cast east.
+ * A boulder by the road in the Vale's look (docs/story-scenery.md), for its
+ * trail (world/trail/paint/vale/draw.ts); the one across the comic's road is
+ * Terradon in its stone (cast/stone-coat). Its mass is the Plaza kit's
+ * GFX.rock, the same silhouette: weathered stone lit from the low western
+ * sun, a darker east face, cracks and grit, moss and lichen on its crown,
+ * grass at its foot, its shade cast east.
  *
- * The picture is wider than GFX.rock's sprite by the same on both sides
- * (room for the shade), so a panel that places it by its centre and
- * height puts the stone exactly where the sprite stood.
+ * The picture is wider than GFX.rock's sprite by the same on both sides,
+ * room for the shade.
  */
 import { GFX } from "../../../../hub-art/gfx";
 import {
@@ -27,18 +24,9 @@ import {
   type Ctx,
 } from "./brush";
 import { VALE } from "./palette";
-import { PAINTED_ROCKS } from "../props";
 
-/**
- * The comic's rock (comic-panel.ts: `GFX.rock(p.rock, ROCK_UNITS)`), the
- * one scenery/props.ts names for this picture.
- */
-const SEED = Number(
-  Object.entries(PAINTED_ROCKS).find(
-    ([, name]) => name === "vale-boulder",
-  )?.[0],
-);
-export const BOULDER_ROCK = { seed: SEED, units: 90 } as const;
+/** Its rock in the Plaza's kit. */
+export const BOULDER_ROCK = { seed: 7, units: 90 } as const;
 /** Picture pixels per sprite unit, and the sprite's size in units. */
 const K = 5;
 const SPRITE = { w: BOULDER_ROCK.units + 10, h: BOULDER_ROCK.units * 0.8 };

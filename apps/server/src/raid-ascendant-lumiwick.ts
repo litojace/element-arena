@@ -74,6 +74,10 @@ import {
   type RaidReaction,
   type RaidSituation,
 } from "./raid-ai.js";
+import {
+  brazierReach,
+  standsInRing,
+} from "../../../packages/shared/src/raid-safe-place.js";
 
 type Point = { x: number; y: number };
 const W = RULES.width,
@@ -321,7 +325,7 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
       return (
         !!b &&
         p.hp > 0 &&
-        Math.hypot(p.x - b.x, p.y - b.y) <= E.brazierRadius &&
+        standsInRing(p, b, E.brazierRadius + brazierReach(this.raid, index)) &&
         !this.has(p, "sleep") &&
         !this.has(p, "shell")
       );
