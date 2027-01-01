@@ -16,8 +16,8 @@ export const CHAPTER_1_SHEETS = {
           why: "“Feel that?”: the Vale holds still for the Hum.",
         },
       ],
-      // The ground trembles with the Hum, under it, and after it.
-      cues: [{ at: 3750, cue: "quakeFar", volume: 0.5 }],
+      // The ground trembles with the Hum: 6 dB under it, and a little after.
+      cues: [{ at: 3750, cue: "quakeFar", volume: 0.3 }],
     },
     "every-morning": { soft: 0.6 },
     "this-week": {
