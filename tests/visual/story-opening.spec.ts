@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { DOUBLE_TAP_MS } from "../../apps/client/src/story/press-guard";
 import { expectNoFontFallback } from "./font-fallback";
 import { openHub, pushUntilBattle, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -90,9 +91,15 @@ for (const lang of ["es", "vi"] as const)
       await expectNoFontFallback(page, name, { root: ".story-opening" });
       await expectMarksWhole(page, name);
       await snap(page, info, name);
-      // Your reply, or a tap anywhere on the court, ends it, and the room is told once.
-      if (lang === "vi") await page.mouse.click(size.width / 2, 120);
-      else await strip.locator("[data-opening=reply]").click();
+      // A tap on the words or the court does nothing; your reply ends it,
+      // and the room is told once.
+      const said = await strip.locator(".so-line").textContent();
+      await strip.locator(".so-line").click();
+      await page.mouse.click(size.width / 2, 120);
+      await expect(strip.locator(".so-line")).toHaveText(said!);
+      expect(await readies(page)).toBe(0);
+      await page.waitForTimeout(DOUBLE_TAP_MS);
+      await strip.locator("[data-opening=reply]").click();
       await expect(strip).toHaveCount(0);
       await expect.poll(() => readies(page)).toBe(1);
       // The room answers: its clock runs, and nothing of the opening is left.
@@ -127,7 +134,7 @@ test("the opening is said once, and goes with its room", async ({
   });
   await expect(strip).toHaveCount(0);
   expect(await readies(page)).toBe(0);
-  // Back at a briefing it wasn't heard yet: a tap on the words says the reply.
+  // Back at a briefing it wasn't heard yet: the key says the reply.
   await page.evaluate(() => {
     const w = window as any;
     w.__snap.phase = "briefing";
@@ -135,7 +142,8 @@ test("the opening is said once, and goes with its room", async ({
   });
   await ready(page);
   await expect(strip).toBeVisible();
-  await strip.locator(".so-line").click();
+  await page.waitForTimeout(DOUBLE_TAP_MS);
+  await page.keyboard.press("Enter");
   await expect.poll(() => readies(page)).toBe(1);
   // Heard: the next try goes straight in.
   await page.evaluate(() => {
