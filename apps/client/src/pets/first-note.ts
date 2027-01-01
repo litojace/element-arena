@@ -12,18 +12,18 @@ const n1 = (v: number) => Math.round(v * 10) / 10;
 type Painted = { c: PetColors };
 
 /** A row of leaves along a curve: its ends, its middle's pull, how many. */
-interface Row {
+export interface LeafRow {
   from: readonly [number, number];
   pull: readonly [number, number];
   to: readonly [number, number];
   leaves: number;
 }
 const row = (
-  from: Row["from"],
-  pull: Row["pull"],
-  to: Row["to"],
+  from: LeafRow["from"],
+  pull: LeafRow["pull"],
+  to: LeafRow["to"],
   leaves: number,
-): Row => ({ from, pull, to, leaves });
+): LeafRow => ({ from, pull, to, leaves });
 /** The coat's rows, the lowest first: each lies over the one below. From in
  *  front it hangs from under the chin; behind it covers the whole back. */
 const FRONT = [
@@ -36,7 +36,7 @@ const BACK = [
   row([26, 54.5], [50, 68], [74, 54.5], 8),
   row([30, 46.5], [50, 58], [70, 46.5], 6),
 ];
-const COAT: Record<BodyView, readonly Row[]> = {
+const COAT: Record<BodyView, readonly LeafRow[]> = {
   front: FRONT,
   front3q: [
     row([28, 70], [44, 87], [72, 70], 8),
@@ -53,18 +53,18 @@ const COAT: Record<BodyView, readonly Row[]> = {
   back: BACK,
 };
 
-const at = ({ from, pull, to }: Row, k: number) => {
+const at = ({ from, pull, to }: LeafRow, k: number) => {
   const m = 1 - k,
     part = (i: 0 | 1) => m * m * from[i] + 2 * m * k * pull[i] + k * k * to[i];
   return { x: part(0), y: part(1) };
 };
 
 /** The coat of new leaves, over its body and under its arms. */
-export function leafCoat(p: Painted, view: BodyView) {
+export function leafCoat(p: Painted, view: BodyView, coat = COAT) {
   const { accent, trim } = p.c,
     tones = [accent, light(accent, 0.18), trim],
     line = dark(accent, 0.55);
-  return COAT[view]
+  return coat[view]
     .map((r, n) =>
       Array.from({ length: r.leaves }, (_, i) => {
         const k = (i + 0.5) / r.leaves,

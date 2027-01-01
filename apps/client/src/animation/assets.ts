@@ -36,6 +36,7 @@ import {
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
+import { AT_REST } from "./calm-ending";
 import { onlyLit, withoutDefs } from "./light-copies";
 import {
   holdsMirror,
@@ -650,6 +651,15 @@ export function beatenAssets(
     asset(id, dir, part, "beaten", look, render),
   );
 }
+/** The faces only a finished match shows: a loser's, and a winner's at rest. */
+export const endingAssets = (
+  id: CharacterId,
+  look: SkinLook | null,
+  dir: Facing,
+): RigAsset[] => [
+  ...beatenAssets(id, look, dir),
+  ...toldFaceAssets(id, look, dir, [{ mood: AT_REST }]),
+];
 /** Drawn once each: every pose of a comic asks for its own. */
 const toldFaces = new Map<string, RigAsset[]>();
 /** The story's faces of a look in one view: only its comics ask. */
