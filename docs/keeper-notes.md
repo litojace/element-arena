@@ -134,8 +134,8 @@ buttons on the right don't cover the missing marks. While your keys are open it
 also keeps you and the names on the rim clear of them, and during an answer the
 jets clear of a phone's tabs: it looks up or down (`notesLift`) and, where that
 isn't enough (you stand behind the fountain, or the jets leap), steps back just
-as far as it takes, 0.7 of the usual zoom at most (`notesZoom`). It eases both
-ways. The time to the next Orb Shower fades out until the answer is over; a live
+as far as it takes, 0.6 of the usual zoom at most for the names and 0.7 for the
+jets (`notesZoom`). It eases both ways. The time to the next Orb Shower fades out until the answer is over; a live
 shower's pill stays.
 
 After dark, ringing notes light the ground round the fountain (`light`), so

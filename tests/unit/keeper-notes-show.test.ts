@@ -219,6 +219,14 @@ describe("the camera while the notes are played", () => {
     expect(notesZoom(view, air, 1)).toBeCloseTo(0.8);
     expect(notesZoom({ ...view, jets: 200 }, air, 1)).toBe(0.7);
   });
+
+  it("steps further back for the rim's names than it does for the jets", () => {
+    // The smallest phone, with who hears you over the keys.
+    const view = { you: { head: 760, feet: 850 }, rim: 1160 };
+    expect(notesZoom(view, air, 1)).toBeCloseTo(0.625);
+    expect(notesZoom({ ...view, jets: 200 }, air, 1)).toBeCloseTo(0.625);
+    expect(notesZoom({ ...view, rim: 1400 }, air, 1)).toBe(0.6);
+  });
 });
 
 describe("the glass harp", () => {
