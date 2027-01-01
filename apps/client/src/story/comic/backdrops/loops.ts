@@ -20,6 +20,8 @@ export interface LoopSheet {
 export const LOOPS = {
   /** A great fire, in a brazier. */
   "fire-loop": { drawings: 16, w: 187.5, h: 460, root: 450, tall: 370 },
+  /** One flame off a log or its coals: a hearth's fire is two or three. */
+  "log-flame": { drawings: 16, w: 110, h: 250, root: 242, tall: 175 },
 } satisfies Record<string, LoopSheet>;
 export type LoopName = keyof typeof LOOPS;
 

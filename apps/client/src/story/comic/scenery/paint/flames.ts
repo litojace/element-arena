@@ -65,6 +65,8 @@ export interface Loose {
 export interface FireLook {
   /** Its depths, far to near. */
   depths: readonly (readonly [Skin, readonly Tongue[]])[];
+  /** How far its tongues rise and sink, in shares of their height. */
+  leaps: number;
   licks: readonly Loose[];
   sparks: readonly Loose[];
 }
@@ -72,13 +74,15 @@ export interface FireLook {
 const LICK_LASTS = 0.55;
 
 /** How tall a tongue stands at `t` (0 to 1) of the loop. */
-const heightOf = ({ tall, rises, from }: Tongue, t: number) =>
-  tall * (1 + 0.13 * Math.sin(TAU * (rises * t + from)));
+const heightOf = (
+  { tall, rises, from }: Tongue,
+  { leaps }: FireLook,
+  t: number,
+) => tall * (1 + leaps * Math.sin(TAU * (rises * t + from)));
 
 /** A tongue's outline at `t` of the loop. */
-function outline(tongue: Tongue, t: number): Pt[] {
+function outline(tongue: Tongue, high: number, t: number): Pt[] {
   const { at, wide, lean, bend, sways, from } = tongue;
-  const high = heightOf(tongue, t);
   const left: Pt[] = [],
     right: Pt[] = [];
   for (let i = 0; i <= 40; i++) {
@@ -159,8 +163,8 @@ export function burning(c: Ctx, size: Size, look: FireLook, t: number) {
   }
   for (const [skin, tongues] of look.depths)
     for (const one of tongues) {
-      const high = heightOf(one, t);
-      fill(c, size, outline(one, t), skin, [0.25 * high, high]);
+      const high = heightOf(one, look, t);
+      fill(c, size, outline(one, high, t), skin, [0.25 * high, high]);
     }
   for (const spark of look.sparks) {
     const v = along(spark, t);

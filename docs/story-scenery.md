@@ -323,7 +323,9 @@ fire in a place. A window one drawing wide steps along it
   the row of its coals. Give two fires another `from` (where in the loop it
   starts) and another `pace`, and turn one round with `mirrored`, so that they
   never burn in step.
-- It goes last, before the picture of its light: nothing there is brighter.
+- It goes last, over the picture of its light, which would wash it out. That
+  picture is modeled without the flames (only the light and the coals), or
+  they stand still behind the moving ones.
 - Every rhythm in it fits the loop a whole number of times. Change one, and
   keep it a whole number, or the fire jumps once a loop.
 - Low graphics plays every second drawing; with Reduce motion it is one still

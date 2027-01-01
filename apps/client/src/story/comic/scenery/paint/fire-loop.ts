@@ -55,6 +55,7 @@ const BRAZIER: FireLook = {
       ],
     ],
   ],
+  leaps: 0.13,
   licks: [
     { at: 0.08, drift: 0.16, when: 0.3, size: 0.05 },
     { at: -0.24, drift: -0.1, when: 0.82, size: 0.036 },

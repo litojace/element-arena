@@ -7,6 +7,7 @@ import { LOOPS } from "../../apps/client/src/story/comic/backdrops/loops";
 import { FIRE_LOOP_SET } from "../../apps/client/src/story/comic/scenery/paint/fire-loop";
 
 const FIRE = LOOPS["fire-loop"];
+const FLAME = LOOPS["log-flame"];
 /** The widest picture every phone takes, px. */
 const WIDEST = 4096;
 
@@ -47,5 +48,23 @@ describe("fires", () => {
     expect(new Set(paces).size).toBe(burns.length);
     // (About 12 drawings a second, and a fire, not a flicker.)
     for (const pace of paces) expect(Math.abs(pace - 1)).toBeLessThan(0.2);
+  });
+
+  it("burn in the first hearth, from its coals and under its arch", () => {
+    // The hearth's opening in the frame (scripts/comic-blender/hearth_town).
+    const OPENING = { from: 1047, to: 1100, arch: 551, floor: 638 };
+    const hearths = Object.values<Backdrop>(BACKDROPS).flatMap(({ layers }) =>
+      Object.values(layers)
+        .flat()
+        .flatMap(({ loops }) => (loops?.of === FLAME ? [loops.plays] : [])),
+    );
+    expect(hearths.length).toBeGreaterThan(0);
+    for (const { x, y, tall } of hearths.flat()) {
+      const half = ((FLAME.w / 2) * tall) / FLAME.tall;
+      expect(x - half).toBeGreaterThanOrEqual(OPENING.from - 4);
+      expect(x + half).toBeLessThanOrEqual(OPENING.to);
+      expect(y).toBeLessThanOrEqual(OPENING.floor);
+      expect(y - tall).toBeGreaterThanOrEqual(OPENING.arch);
+    }
   });
 });

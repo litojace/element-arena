@@ -53,7 +53,7 @@ export const SKY_TERRACE_BACKDROPS = {
       mid: [
         { picture: "sky-terrace-night" },
         { picture: "sky-terrace-glow", motion: "burn" },
-        // (Before their own light: nothing there is brighter.)
+        // (Over their own light, which would wash them out.)
         BRAZIERS,
       ],
     },
