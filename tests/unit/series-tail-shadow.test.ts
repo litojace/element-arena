@@ -69,6 +69,19 @@ describe("a tail's shadow", () => {
       expect(size[1]).toBeLessThan(size[0] * 1.35 + 0.01);
     }
   });
+  // (Shot 47: a dark streak by the feet, three pictures before they were down.)
+  it("doesn't come before the feet are down, then comes bit by bit", () => {
+    let lying = lyingNow(0, 0, 90);
+    const pictures = [70, 45, 28, 15, 0, 0, 0, 0, 0, 0].map((up) => {
+      lying = liesNext(lying, lyingNow(14, 20, up), 1 / 30);
+      return { up, dark: shadowOfLying(lying, up).dark, lying };
+    });
+    for (const { up, dark } of pictures) if (up) expect(dark).toBe(0);
+    expect(
+      popsIn(pictures.map(({ up, lying }) => told(shadowOfLying(lying, up)))),
+    ).toEqual([]);
+    expect(pictures.at(-1)!.dark).toBeCloseTo(1);
+  });
   it("pales by small steps as its champion leaves the ground", () => {
     const rises = [0, 5, 10, 15, 20, 25, 30, 35].map((up) => seen(8, up));
     expect(popsIn(rises.slice(-2))).toEqual([]);

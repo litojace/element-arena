@@ -39,10 +39,13 @@ export function createTailShadows(studio: Studio) {
         root =
           tails.tipOf(studio, p, p.tail).x -
           last.chain.at(-1)!.x * BODY_ART_IN_RIG * side,
+        at = { ...foot, up: groundUnder(foot) },
+        up = (foot.up - at.up) * CM,
         now = touches
           ? lyingNow(
               touches.long * IN_CM,
               (root / RIG_TALL) * CM + touches.middle * IN_CM * side,
+              up,
             )
           : lyingNow(0, 0),
         was = seen.get(p.id),
@@ -54,8 +57,7 @@ export function createTailShadows(studio: Studio) {
             ? { ...now, lies: next.lies }
             : next;
       seen.set(p.id, { lying, facing: last.facing, at: t });
-      const at = { ...foot, up: groundUnder(foot) },
-        { dark, size } = shadowOfLying(lying, (foot.up - at.up) * CM),
+      const { dark, size } = shadowOfLying(lying, up),
         along = lying.along / CM;
       if (dark <= 0) return [];
       return [
