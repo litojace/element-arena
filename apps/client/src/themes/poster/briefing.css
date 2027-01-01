@@ -11,7 +11,8 @@
   --b: max(8px, var(--safe-bottom, 0px));
   max-width: none;
   width: auto;
-  background: var(--ink);
+  /* Paper until the place is painted, as a comic's panel is. */
+  background: var(--paper);
   color: var(--paper);
   text-align: left;
   font-family: var(--font-body);

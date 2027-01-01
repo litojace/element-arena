@@ -1,25 +1,16 @@
 /** A briefing's picture: both sides in their place, as a comic's panel. */
 import type { ComicActor, ComicPanel } from "../story/comic/comic-types";
-import { BACKDROPS } from "../story/comic/backdrops";
-import type { Backdrop } from "../story/comic/backdrops/backdrop";
-import type { Place } from "./place";
+import type { ComicBackdrop } from "../story/comic/backdrops";
+import { groundOf } from "./place";
 import type { BriefingCast, Foe } from "./cast";
 import { standRows, WIDE, type LineUp, type Stretch } from "./line-up";
 
-type Lens = Pick<LineUp, "shape" | "front" | "tall">;
-
-/** The eye line of a place that says nothing of its floor. */
-const EYE = 50;
-const groundOf = ({ backdrop, back }: Place) => ({
-  eye: (BACKDROPS[backdrop] as Backdrop).floor?.eye ?? EYE,
-  furthest: back,
-});
+type Lens = Omit<LineUp, "back">;
 
 /** Two to a row, you in front, nearest to what comes. */
 const PARTY_ROW = 2;
 function heroes(
   { heroes }: BriefingCast,
-  place: Place,
   at: Stretch,
   lens: Lens,
 ): ComicActor[] {
@@ -29,7 +20,7 @@ function heroes(
   const spots = standRows(
     rows.map((r) => r.length),
     at,
-    { ...lens, ...groundOf(place), back: "left" },
+    { ...lens, back: "left" },
   );
   return rows
     .flatMap((row, r) =>
@@ -53,7 +44,6 @@ const CAPTAIN = 1.25;
 const AHEAD = 0.15;
 function foes(
   waves: Foe[][],
-  place: Place,
   at: Stretch,
   lens: Lens,
   most: number,
@@ -63,7 +53,7 @@ function foes(
   const spots = standRows(
     waves.map((w) => w.length),
     at,
-    { ...lens, ...groundOf(place), back: "right" },
+    { ...lens, back: "right" },
   );
   // A Keeper fills its stretch and no more.
   const room = (at.to - at.from) * lens.shape * 100;
@@ -123,39 +113,49 @@ function clear({ spot }: ComicActor, over: Covered, shape: number) {
 const FRONT = 11;
 const FOES_TALL = 34;
 const FOES_LEAST = 14;
+/** How far the last row stands behind the first, percent of the height, the
+ *  deepest first: a shallower line can be taller under the goals. */
+const DEPTHS = [13, 8, 4];
+/** From `most` down to `least`, one by one. */
+const sizes = (most: number, least: number) =>
+  Array.from({ length: most - least + 1 }, (_, i) => most - i);
 
 /** One picture `shape` wide over high: you, and every wave in line, as tall
  *  as they can stand whole beside what the page says. */
 export function briefingPanel(
   cast: BriefingCast,
-  place: Place,
+  place: ComicBackdrop,
   shape: number,
   over: Covered,
 ): ComicPanel {
-  const front = Math.min(place.back, Math.max(FRONT, over.buttons + AIR));
-  const lens = { shape, front, tall: 44 };
+  const { eye, back } = groundOf(place, shape);
+  const front = Math.min(back, Math.max(FRONT, over.buttons + AIR));
+  const lens = { shape, eye, front, furthest: back, tall: 44 };
   const first = cast.waves[0]?.[0]?.big;
   const party = cast.heroes.length > 1;
   const at = {
     from: party ? 0.37 : 0.29,
     to: first === "keeper" ? over.from / 100 - 0.02 : 0.97,
   };
-  const sent = (tall: number) =>
-    foes(cast.waves, place, at, { ...lens, tall }, 58);
-  let coming = sent(FOES_TALL);
-  for (
-    let tall = FOES_TALL - 1;
-    tall >= FOES_LEAST && !coming.every((foe) => clear(foe, over, shape));
-    tall--
-  )
-    coming = sent(tall);
+  const sent = (tall: number, deep: number) =>
+    foes(
+      cast.waves,
+      at,
+      { ...lens, tall, furthest: Math.min(back, front + deep) },
+      58,
+    );
+  const coming =
+    sizes(FOES_TALL, FOES_LEAST)
+      .flatMap((tall) => DEPTHS.map((deep) => sent(tall, deep)))
+      .find((line) => line.every((foe) => clear(foe, over, shape))) ??
+    sent(FOES_LEAST, DEPTHS[0]);
   return {
-    backdrop: place.backdrop,
+    backdrop: place,
     width: 1,
     ms: 2000,
     actors: [
       ...coming,
-      ...heroes(cast, place, { from: 0.03, to: party ? 0.35 : 0.26 }, lens),
+      ...heroes(cast, { from: 0.03, to: party ? 0.35 : 0.26 }, lens),
     ],
   };
 }

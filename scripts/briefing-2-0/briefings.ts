@@ -15,6 +15,7 @@ import {
   openStageRoom,
 } from "../../tests/visual/story-stage-open";
 import { setInsets, type Insets } from "../../tests/visual/ui-measure";
+import { STAGE_PLACES } from "../../apps/client/src/briefing/stage-places";
 import type { Locale } from "../../apps/client/src/i18n/all";
 
 export interface Briefing {
@@ -88,6 +89,13 @@ export const BRIEFINGS: readonly Briefing[] = [
     what: "Raid thường",
     room: { kind: "raid", options: { boss: "grumblecrag", phase: "briefing" } },
   },
+  ...[...Object.keys(STAGE_PLACES), "c4-s1", "c4-t5", "c6-t7", "finale-t3"].map(
+    (stage) => ({
+      name: stage,
+      what: stage,
+      room: { stage },
+    }),
+  ),
 ];
 
 export interface Size {

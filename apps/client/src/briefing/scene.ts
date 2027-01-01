@@ -95,11 +95,13 @@ export class BriefingScene {
       { pose: () => undefined, prop: () => undefined },
       0,
     );
+    // (Not its near layer: nothing stands in front of the fighters.)
     for (const name of layersOf(panel.backdrop))
-      fillLayer(
-        node.querySelector<HTMLElement>(`.sc-layer.is-${name}`),
-        layerPieces(panel.backdrop, name, pictures),
-      );
+      if (name !== "near")
+        fillLayer(
+          node.querySelector<HTMLElement>(`.sc-layer.is-${name}`),
+          layerPieces(panel.backdrop, name, pictures),
+        );
     node.classList.add("is-shown", "bf-place");
     this.element.replaceChildren(node);
     if (placeOf(this.s) === COURT) await this.layCourt(node);
@@ -128,7 +130,7 @@ export class BriefingScene {
     node.querySelector(".sc-shot")!.prepend(canvas);
   }
 
-  /** Everybody, over the place (its near layer stays in front of them). */
+  /** Everybody, over the place. */
   private async showCast(panel: ComicPanel) {
     const you =
       this.cast.heroes.find((hero) => hero.you) ?? this.cast.heroes[0];
@@ -148,10 +150,10 @@ export class BriefingScene {
     if (this.gone) return stage.close();
     this.stage = stage;
     const [node] = stage.panelNodes(0);
-    const near = this.element.querySelector(".sc-layer.is-near");
+    // (The place is under them already.)
     node
-      .querySelector(".sc-layer.is-near")
-      ?.replaceWith(...(near ? [near] : []));
+      .querySelectorAll(".sc-layer")
+      .forEach((layer) => layer.replaceChildren());
     node.classList.add("bf-cast");
     this.element.append(node);
     await nextFrame();
