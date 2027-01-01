@@ -46,10 +46,6 @@ save("story-snort", mix((fade(horse, 0.03, 0.25), 0, 1), (fade(again, 0.03, 0.3)
 # Panel 11: stone settling after the fight's dust.
 save("story-settle", fade(far_off(load("cave_in_-_starninjas_0.ogg", 2.1, 4.0), 2600), 0.1, 1.0))
 
-# Panel 12: a few pebbles trickling down the wall.
-one, two = load("x-80-CC0-RPG-SFX_0/stones_01.ogg"), load("x-80-CC0-RPG-SFX_0/stones_02.ogg")
-save("story-pebbles", mix((fade(one, 0, 0.1), 0, 0.8), (fade(two, 0, 0.1), 0.45, 0.6), (fade(one, 0, 0.1), 1.0, 0.4)))
-
 # Panel 15: Cragmuff's head on the pillar. Stone on stone, with weight.
 stone = load("x-qubodupImpact/qubodupImpact/qubodupImpactStone.flac")
 save("story-bonk", fade(mix((stone, 0, 1), (speed(stone, 0.6), 0, 0.8)), 0, 0.15))

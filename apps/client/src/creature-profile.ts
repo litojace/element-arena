@@ -117,13 +117,15 @@ export function profilePartOrder(
     // Mystowl's folded wing is its near wing: on its side, over the body.
     return [
       ...(farthest ? (["armL"] as CreaturePart[]) : []),
+      // A tail grows from the body's middle, between its far leg and its near
+      // one.
+      "legL",
       "tail",
       ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
       // A skin's back piece where the wings layer isn't a back layer
       // (BACK_PIECE_LAYER): behind the body, in front of a spinning ring.
       "backpiece",
       ...(farthest ? [] : (["armL"] as CreaturePart[])),
-      "legL",
       "legR",
       "body",
       ...(id === "mystowl" ? (["wings"] as CreaturePart[]) : []),
