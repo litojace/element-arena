@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { shopServer } from "./shop-server";
+import { cutEdges, readInk, watchInk } from "./stage-ink";
 
 // An entrance or a victory wider than a phone's Shop stage plays on the whole
 // panel, over the list (screens/wide-stage.ts): shown in the narrow stage, its
@@ -62,37 +63,6 @@ async function wardrobeIn(page: Page, skin: string, victory?: string) {
 const press = (page: Page, slot: string) =>
   page.locator(`[data-fit-play="${slot}"]`).tap();
 const phase = (page: Page) => async () => (await look(page)).wide;
-/** Every edge of the live canvas that has ink on it, over the scene. */
-const watchEdges = (page: Page) =>
-  page.evaluate(() => {
-    const cut = new Set<string>();
-    (window as any).__cut = cut;
-    const watch = () => {
-      const room = document.querySelector<HTMLElement>(".fit-room"),
-        canvas = room?.querySelector<HTMLCanvasElement>(
-          ".shop-live-stage canvas",
-        );
-      if (canvas?.width && room?.dataset.wideStage === "open") {
-        const { width: w, height: h } = canvas,
-          ctx = canvas.getContext("2d")!;
-        for (const [edge, x, y, across, down] of [
-          ["left", 0, 0, 1, h],
-          ["right", w - 1, 0, 1, h],
-          ["top", 0, 0, w, 1],
-        ] as const) {
-          const { data } = ctx.getImageData(x, y, across, down);
-          for (let i = 3; i < data.length; i += 4)
-            if (data[i] > 24) {
-              cut.add(edge);
-              break;
-            }
-        }
-      }
-      requestAnimationFrame(watch);
-    };
-    watch();
-  });
-
 for (const [width, height] of [
   [667, 375],
   [844, 390],
@@ -111,7 +81,7 @@ for (const [width, height] of [
       await page.setViewportSize({ width, height });
       await wardrobeIn(page, skin, victory);
       const before = await look(page);
-      await watchEdges(page);
+      await watchInk(page);
       await press(page, slot);
       await expect.poll(phase(page)).toBe("open");
       await page.waitForTimeout(900);
@@ -128,7 +98,7 @@ for (const [width, height] of [
       await expect
         .poll(() => look(page))
         .toEqual(asBefore(before, { focus: slot }));
-      expect(await page.evaluate(() => [...(window as any).__cut])).toEqual([]);
+      expect(cutEdges(await readInk(page))).toEqual([]);
     });
 
 test.describe("at 667×375", () => {

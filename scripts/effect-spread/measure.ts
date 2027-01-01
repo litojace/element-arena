@@ -172,6 +172,10 @@ function inWholeUnits(widest: Spread): Spread {
   return widest;
 }
 
+/** What a box still counts (fainter than for the spreads: a floor's glow is laid in several faint
+ *  ellipses, which show together). */
+const FAINTEST_LAID = 0.05;
+
 /**
  * The box round all an effect's drawing shows over its whole run, in rig units
  * from its fighter's middle, on the menus' stages: what the Shop's camera fits
@@ -184,7 +188,7 @@ const drawnBox = (
 ): InkBox => {
   const box: InkBox = { left: 0, right: 0, up: 0, down: 0 };
   for (let t = 0; t < seconds; t += FRAME) {
-    const r = outlineRecorder(FAINTEST);
+    const r = outlineRecorder(FAINTEST_LAID);
     draw(r, t);
     const now = r.box();
     for (const side of BOX_SIDES) box[side] = Math.max(box[side], now[side]);

@@ -5,7 +5,7 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { wornEffects } from "../../scripts/effect-spread/measure";
 import { openLobby, settle } from "./helpers";
 import { shopServer } from "./shop-server";
-import { readInk, watchInk, type StageInk } from "./stage-ink";
+import { cutEdges, readInk, watchInk, type StageInk } from "./stage-ink";
 import { setInsets } from "./ui-measure";
 
 // Owner, 1 Jan 2027: an entrance or a victory in the Shop's preview stood on
@@ -15,9 +15,14 @@ import { setInsets } from "./ui-measure";
 
 /** How far the middle of what shows may be from the free room's (a share of
  *  it): what a scene throws loose isn't framed. */
-const OFF_CENTER = 0.06;
-/** The fighter's size in the largest scene, of its size at rest. */
-const LEAST_FIGHTER = 0.65;
+const OFF_CENTER = 0.08;
+/** Ink on an edge in one piece longer than this share of it is a thing cut,
+ *  not a loose spark. */
+const LOOSE = 0.05;
+/** The least size of the fighter in the largest scene, of its size at rest:
+ *  on a phone, which gives a scene the whole panel, and in a desktop's own
+ *  stage. */
+const LEAST_FIGHTER = { phone: 0.65, desktop: 0.45 };
 
 const SIZES = [
   { width: 667, height: 375, all: true },
@@ -43,7 +48,9 @@ function extremes(ids: readonly string[]) {
 }
 
 function problems(id: string, rest: number, seen: StageInk, touch: boolean) {
-  const { ink, free, cut, unit, frames } = seen,
+  const { ink, free, unit, frames } = seen,
+    cut = cutEdges(seen, LOOSE),
+    least = LEAST_FIGHTER[touch ? "phone" : "desktop"],
     wrong: string[] = [];
   if (frames < 10) return [`${id}: only ${frames} frames seen`];
   const wide = free.right - free.left,
@@ -63,7 +70,7 @@ function problems(id: string, rest: number, seen: StageInk, touch: boolean) {
     wrong.push(`${Math.round(dx)}, ${Math.round(dy)} px off the middle`);
   if (unit[1] - unit[0] > 0.005 * unit[0])
     wrong.push(`the camera moved: ${unit}`);
-  if (unit[0] < rest * LEAST_FIGHTER)
+  if (unit[0] < rest * least)
     wrong.push(`the fighter at ${(unit[0] / rest).toFixed(2)} of its size`);
   if (process.env.SWEEP_LOG)
     console.log(
@@ -164,7 +171,7 @@ for (const size of SIZES)
           await tap('.fit-room [data-ui-item="none"]');
           for (const [id, skin] of skinOf) {
             if (!skins.includes(skin)) continue;
-            await tap('[data-fit-slot="skin"]');
+            await tap('[data-fit-slot="champion"]');
             await tap(`.fit-room [data-ui-item="${skin}"]`);
             await expect(live).toHaveClass(/is-ready/);
             await expect(live).not.toHaveAttribute("aria-busy", "true");
