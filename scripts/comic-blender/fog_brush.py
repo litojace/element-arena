@@ -9,6 +9,7 @@ from noise import mix, rgb, smooth
 
 F = np.float32
 NEIGHBOURS = ((0.6, 1.0), (1.5, 0.1), (4.0, 0.02), (10.0, 4e-3), (24.0, 8e-4), (60.0, 1e-4))  # how far it looks for whole cloud, in units, and how much that counts
+DEEP_IN = 5.0  # how far inside a whole cloud its rim takes its light from, in units
 TONES = (1.5, 45, 99)  # which of its points take the shade, the body and the light
 
 
@@ -50,7 +51,10 @@ class Fog:
         return even(5.0) * (1 - whole) + even(0.6) * whole
 
     def _from_inside(self, light, alpha):
-        whole = cv2.morphologyEx((alpha > 0.97).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(F)     # no crumbs
+        across = 2 * round(DEEP_IN * self.layer.scale) + 1
+        disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (across, across))
+        whole = cv2.morphologyEx((alpha > 0.97).astype(np.uint8), cv2.MORPH_CLOSE, disc)      # no holes,
+        whole = cv2.morphologyEx(cv2.erode(whole, disc), cv2.MORPH_OPEN, disc).astype(F)      # no crumbs, and not its outermost points: those are bright and ragged
         seen = light[..., :3].mean(-1) * whole
         lum, near = 0.0, 1e-9
         for units, counts in NEIGHBOURS:                     # the closer, the more it counts: no step where the cloud thins out
