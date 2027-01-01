@@ -11,9 +11,10 @@
  * make-reel.py fades, levels and puts under the Reel.
  */
 import { expect, test } from "@playwright/test";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { realSongs } from "../pvp-video/game-sound";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -43,14 +44,7 @@ test("skins reel music", async ({ page }) => {
   // The visual harness answers every song with 2 s of silence
   // (tests/visual/song-stand-in.ts, 20 Dec): the Reel needs the recording
   // itself, so its URL is answered here with the file the game ships.
-  await page.route(/\/music\/[a-z-]+\.m4a(\?(?!.*import).*)?$/, (route) => {
-    const name = new URL(route.request().url()).pathname.split("/").pop()!;
-    return route.fulfill({
-      status: 200,
-      contentType: "audio/mp4",
-      body: readFileSync(path.join(ROOT, "apps/client/src/music", name)),
-    });
-  });
+  await realSongs(page, ROOT);
   await page.goto("/");
   const wav: string = await page.evaluate(
     async ({ root, theme, from, seconds }) => {
