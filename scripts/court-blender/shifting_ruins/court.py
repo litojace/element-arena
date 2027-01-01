@@ -8,7 +8,7 @@ from noise import mix, rgb
 
 import world_noise as wn
 
-from . import boards, box, rug, train
+from . import beyond, boards, box, rug, shelf, train, wall
 from . import palette as P
 from .cover import cover  # noqa: F401
 
@@ -31,6 +31,9 @@ def stand_round(layout, part):
     wide = part == "around"
     boards.lay((-860, 2460, -60, 1700) if wide else (-60, 1660, -60, 1060))
     rug.spread(layout)
+    wall.stand()
+    shelf.stand()
+    beyond.stand()
     train.tracks(layout)
     if part == "dress" and "comes" in layout:
         box.hatch(layout["cover"][layout["comes"]], rug.TOP)

@@ -43,3 +43,14 @@ def maple(tone=MAPLE, dark=MAPLE_DARK, **how):
 
 def brass():
     return hue(BRASS, second=BRASS_DARK, rough=0.3, metal=0.55, mottle=0.08, grain=20, bump=0.05, worn=0.5, vary=0)
+
+
+def on_wall(tone, second=None, glow=0.30, **how):
+    """What faces us along the back wall, where the sun from above only grazes
+    it: a little light of its own stands for the room's."""
+    return felt(tone, second, **{"glow": glow, "bump": 0.05, "mottle": 0.02, **how})
+
+
+def white_wood(**how):
+    """The room's white joinery: shelf, windows, rails."""
+    return coat("#e9e0d0", **{"second": "#dfd4c2", "mottle": 0.03, "glow": 0.18, **how})
