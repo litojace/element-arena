@@ -13,6 +13,7 @@ PICTURES = {
     "sky-terrace-pier": ("pier", (560, 900), 78),
 }
 LIT = {"glow": ("alight", "night")}  # lamplight.py
+GOLDEN = 0.7
 CUT = {"sky-terrace-pier": (1530, 0, 560, 900)}
 SOFT = {}
 OPAQUE = ("sky-terrace-far", "sky-terrace-night-far")

@@ -39,7 +39,8 @@ def light_between(unlit, lit, much=0.0):
     """RGBA: the lit picture where the lamps reach, see-through elsewhere."""
     off, on = (np.asarray(im.convert("RGBA"), float) for im in (unlit, lit))
     if much:
-        on = np.dstack([golden(off[..., :3], on[..., :3], much), on[..., 3]])
+        solid = np.clip(on[..., 3:] / 25.5 - 9, 0, 1)  # (smoke in the open air keeps its own colour)
+        on = np.dstack([golden(off[..., :3], on[..., :3], much * solid), on[..., 3]])
     more = np.abs(on[..., :3] - off[..., :3]).max(-1)
     t = np.clip((smoothed(more) - LEAST) / (FULL - LEAST), 0, 1)
     alpha = t * t * (3 - 2 * t)

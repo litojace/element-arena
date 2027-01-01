@@ -77,7 +77,7 @@ def on_the_shelf(lit):
 def window_light(h, spot, k):
     x, y, z = spot
     for u, up, r in h.windows:
-        glow((x + u * k, y - 0.30 * k, z + up * k), 3.2 * (r / 0.14 * k) ** 2, "#ffb052", r * k)
+        glow((x + u * k, y - 0.30 * k, z + up * k), 6.0 * (r / 0.14 * k) ** 2, "#ffb052", r * k)
 
 
 def poles(lanterns):

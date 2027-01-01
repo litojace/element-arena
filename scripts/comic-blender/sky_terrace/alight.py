@@ -19,7 +19,7 @@ def build(camera, look_only=False):
         x, y = deck.on(unit, row)
         z = deck.COALS * deck.BOWL
         kit.stand(blaze(i + 1), (x, y - 0.02, z), (0.40, 0.40, TALL), 0, FIRE).visible_shadow = False
-        glow((x, y - 0.22, z + 0.30), 46, "#ff9a3c", 0.12)
-        glow((x, y - 0.05, z + 0.85), 60, "#ffa850", 0.20)
+        glow((x, y - 0.22, z + 0.30), 120, "#ff9a3c", 0.12)
+        glow((x, y - 0.05, z + 0.85), 150, "#ffa850", 0.20)
     NIGHT.light()
     return camera

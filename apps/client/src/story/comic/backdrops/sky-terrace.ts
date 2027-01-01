@@ -46,8 +46,9 @@ export const SKY_TERRACE_BACKDROPS = {
       far: NIGHT,
       mid: [
         { picture: "sky-terrace-night" },
-        { picture: "sky-terrace-fires" },
         { picture: "sky-terrace-glow", motion: "burn" },
+        // (Over their own light, which would wash them out.)
+        { picture: "sky-terrace-fires" },
       ],
     },
     ground: "painted",

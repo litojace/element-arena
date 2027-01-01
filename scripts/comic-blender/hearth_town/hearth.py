@@ -107,9 +107,9 @@ def coals():
 def spill(x, y, z):
     """The firelight that falls out over the step, fanned by the doorway."""
     light = bpy.data.lights.new("firelight", "SPOT")
-    light.energy, light.color, light.shadow_soft_size = 420, kit.linear("#ffa850")[:3], 0.10
-    light.spot_size, light.spot_blend = math.radians(78), 0.5
+    light.energy, light.color, light.shadow_soft_size = 3200, kit.linear("#ffa850")[:3], 0.10
+    light.spot_size, light.spot_blend = math.radians(104), 0.8
     o = bpy.data.objects.new("firelight", light)
-    o.location, o.rotation_euler = (x, y + 0.45, z + 0.72), (math.radians(62), 0, math.pi)
+    o.location, o.rotation_euler = (x, y + 0.45, z + 0.72), (math.radians(70), 0, math.pi)
     o.visible_glossy = False
     bpy.context.scene.collection.objects.link(o)
