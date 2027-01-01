@@ -735,9 +735,9 @@
           "align": "center"
         },
         "device": {
-          "x": 0.405,
+          "x": 0.415,
           "foot": 0.905,
-          "wide": 0.58
+          "wide": 0.65
         },
         "figures": [
           {
@@ -808,9 +808,9 @@
           "align": "center"
         },
         "device": {
-          "x": 0.45,
+          "x": 0.435,
           "foot": 0.9,
-          "wide": 0.6
+          "wide": 0.66
         },
         "figures": [
           {

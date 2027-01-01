@@ -21,6 +21,10 @@ Read again on the commit that goes to Apple, above all: the guided first match (
 | 9   | Fits for days            | The preview's new framing (#2242, in 2.0)                                                                                         |
 | 10  | Pets that tag along      | The preview's new framing (#2242, in 2.0)                                                                                         |
 
+Every picture with champions round the device (all ten) also waits for the champions' raised arms, mended at the shoulder (`claude/raised-arm-shoulder-2-0`; the owner saw it on picture 6's Pyranda). The retake draws the champions anew from the game by itself.
+
+The iPad set is new and waits for the owner's answer. At the retake its pictures 7 and 8 get a device about 10% larger (already in the layout).
+
 ## Promotional text (159 / 170 bytes)
 
 ```text
