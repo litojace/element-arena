@@ -37,16 +37,6 @@ export const GARDENS_CUES = {
       rush(0.65, 600, 1300, 0.12, { at: 0.9 }),
     ),
   },
-  // A copy of Inkpurr, giggling; `semitones` for another copy's voice.
-  copyGiggle: {
-    recording: "story-copy-giggle",
-    recipe: recipe(
-      -5,
-      ...[0, 0.2, 0.42, 0.65, 0.9].map((at, i) =>
-        voice(at, 760 - i * 40, 640 - i * 40, 0.13, 0.16 - i * 0.015),
-      ),
-    ),
-  },
   // It blows a lantern out.
   puff: {
     recording: "story-puff",
@@ -56,11 +46,6 @@ export const GARDENS_CUES = {
   whoosh: {
     recording: "story-whoosh",
     recipe: recipe(1, rush(0.9, 600, 1800, 0.2)),
-  },
-  // Its "boo", small and hopeful.
-  boo: {
-    recording: "story-boo",
-    recipe: recipe(-13, voice(0, 290, 360, 0.55, 0.3)),
   },
   // A crow in the dark, far off: two calls, and no more.
   farCrow: {
@@ -108,30 +93,12 @@ export const GARDENS_CUES = {
     recording: "story-swallow",
     recipe: recipe(-10, bubble(0.04, 380, 0.2, 0.08), bubble(0.24, 700, 0.08)),
   },
-  // The teahouse's kettle, simmering under its lid.
-  kettle: {
-    recording: "story-kettle",
-    recipe: recipe(
-      2,
-      rush(1.5, 700, 760, 0.1, { flutter: { rate: 13, depth: 0.5 } }),
-    ),
-  },
   // All of Inkpurr, purring.
   purrs: {
     recording: "story-purrs",
     recipe: recipe(
       2,
       rush(1.5, 380, 460, 0.3, { flutter: { rate: 24, depth: 0.8 } }),
-    ),
-  },
-  // "Aww", from every copy at once.
-  aww: {
-    recording: "story-aww",
-    recipe: recipe(
-      -8,
-      voice(0, 540, 330, 1, 0.14),
-      voice(0.06, 620, 370, 0.9, 0.11),
-      voice(0.13, 490, 290, 1, 0.12),
     ),
   },
   // A small breath out.

@@ -2988,7 +2988,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         // First Tussle: your champion leans down and bumps back.
         const lean = kit.bumpBack(state, p, this.places.othersTime());
         rig.render(
-          { ...pose, angle: turned, moveAngle: walk },
+          { ...pose, angle: turned, moveAngle: walk, lean: lean?.turn },
           x + (lean?.x ?? 0),
           y - jump + (lean?.y ?? 0),
           this.feelClock,
@@ -2998,7 +2998,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           // stay on the shadow's ground while a jump or glide lifts it.
           feetY,
         );
-        if (lean) rig.root.rotation += lean.turn;
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
         this.statusMarks.frost(rig.root, marks.freeze);
         // The captain: a crown of violet crystals over its head (in front

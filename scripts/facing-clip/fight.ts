@@ -13,7 +13,8 @@ import type { OPTIONS } from "./options";
 type Options = typeof OPTIONS;
 
 /** You watch, unless you play: the page draws "me" from its own inputs. */
-export const watched = (o: Options) => o.who === "bots" || o.who === "parade";
+export const watched = (o: Options) =>
+  ["bots", "parade", "posed"].includes(o.who);
 
 /** Nobody's room but theirs: you watch it (as watch-countdown.spec.ts does). */
 async function watchRoom(page: Page) {
@@ -99,6 +100,12 @@ export async function openFight(page: Page, o: Options) {
           [1000, 530],
           [1180, 680],
         ],
+        posed: [
+          [560, 300],
+          [1040, 300],
+          [560, 600],
+          [1040, 600],
+        ],
         bots:
           o.mode === "teams"
             ? [
@@ -137,6 +144,25 @@ export async function openFight(page: Page, o: Options) {
           aimY: p.y,
           basic: true,
         });
+      // One of them: the way it looks, and whether it walks there or attacks.
+      // Where it started, unless it walks.
+      const poses = () => {
+        const { who, x, y, ...does } = w.__does;
+        people.forEach((p: any, i: number) => {
+          const mine = p.character === who,
+            walks = mine && does.walks;
+          if (!walks) [p.x, p.y] = starts[i]!;
+          a.submit(p, {
+            ...m.blankInput(),
+            seq: p.ack + 1,
+            dx: walks ? x : 0,
+            dy: walks ? y : 0,
+            aimX: p.x + x * 400,
+            aimY: p.y + y * 400,
+            basic: mine && !!does.attacks,
+          });
+        });
+      };
       const play = () => {
         const visual = Math.random;
         let s = 0x51a7 + o.seed * 104729 + ++tick * 7919;
@@ -146,6 +172,7 @@ export async function openFight(page: Page, o: Options) {
         for (const p of a.players) p.hp = full.get(p.id) ?? p.hp;
         if (o.who === "cast") people[0].ult = 100;
         if (o.who === "parade") people.forEach(walksBackwards);
+        if (o.who === "posed") poses();
         // Your inputs arrive in a queue; the server takes them before each tick.
         a.drainInputs();
         a.tick();

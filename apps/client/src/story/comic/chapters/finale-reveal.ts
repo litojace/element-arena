@@ -7,6 +7,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Comic, ComicActor } from "../comic-types";
 import { MOSS, type OldOne } from "./finale-old-ones";
+import { OUT_IN_THE_OPEN } from "../cues/notes";
 import { HALL_ROW } from "./hall-rows";
 
 /** An old Echo that has fought its first tussle: down on its moss again. */
@@ -26,6 +27,9 @@ type Standing = readonly [
   bottom: number,
   height: number,
 ];
+/** The near row of a page whose camera ends this close (1.1): a little higher,
+ *  so 3% of floor is left under Duskveil's feet on a desktop too. */
+const CLOSE_ROW = HALL_ROW.near + 1;
 /** They are there at once: a shout, a jolt, the light behind them. */
 const BURST_IN = { at: 160, ms: 160 };
 /**
@@ -431,8 +435,8 @@ export const FINALE_REVEAL: Comic = {
           width: 1,
           ms: 7000,
           cues: [
-            { at: 3400, cue: "mm", volume: 0.7 },
-            { at: 6000, cue: "mm", semitones: 5, cutAfter: 160 },
+            { at: 3400, cue: "fawnSlipsOut", volume: 0.7 * OUT_IN_THE_OPEN },
+            { at: 6000, cue: "fawnHic", volume: OUT_IN_THE_OPEN },
           ],
           lamp: { from: 0, to: 1, at: 0, ms: 2000 },
           shake: { at: 3700, strength: "light" },
@@ -555,7 +559,7 @@ export const FINALE_REVEAL: Comic = {
               ],
               begins: { x: 8 },
               legs: [{ at: 400, ms: 950, to: { x: 0 }, gait: "walk" }],
-              spot: { x: 22, bottom: HALL_ROW.near, height: 50 },
+              spot: { x: 22, bottom: CLOSE_ROW, height: 50 },
             },
             {
               who: "fawnfare",
@@ -563,7 +567,7 @@ export const FINALE_REVEAL: Comic = {
               stays: true,
               mood: "hurt",
               facing: "left",
-              spot: { x: 55, bottom: HALL_ROW.near, height: 32 },
+              spot: { x: 55, bottom: CLOSE_ROW, height: 32 },
             },
           ],
           bubbles: [
@@ -587,7 +591,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-cavern",
           width: 1,
           ms: 4200,
-          cues: [{ at: 700, cue: "mm", semitones: 5, cutAfter: 160 }],
+          cues: [{ at: 700, cue: "fawnHic", volume: OUT_IN_THE_OPEN }],
           lamp: { from: 0.85 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.12 },
@@ -834,7 +838,7 @@ export const FINALE_REVEAL: Comic = {
           backdrop: "root-cavern",
           width: 1,
           ms: 3200,
-          cues: [{ at: 1500, cue: "mm", semitones: 4, cutAfter: 420 }],
+          cues: [{ at: 1500, cue: "fawnAsks" }],
           lamp: { from: 0.8, to: 0.95, at: 900, ms: 1200 },
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },

@@ -470,8 +470,9 @@ describe("a panel playing (motion comic)", () => {
     expect(second).toBeGreaterThan(first * 2);
     expect(at(1400).dy).toBeCloseTo(0);
     expect(at(5000).dy).toBeCloseTo(0);
-    // Reduce motion: it is there from its landing on, never on its way.
-    expect(at(1399, true)).toMatchObject({ alpha: 0, dy: 0 });
+    // Reduce motion: it fades in where it lands, never on its way.
+    expect(at(1200, true)).toMatchObject({ alpha: 0, dy: 0 });
+    expect(at(1300, true)).toMatchObject({ alpha: 0.5, dy: 0 });
     expect(at(1400, true)).toMatchObject({ alpha: 1, dy: 0 });
   });
 
@@ -719,8 +720,9 @@ describe("the comic's sounds", () => {
     // FA is a fourth above DO.
     expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
     expect(calls[0].cut).toBeUndefined();
-    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
-    expect(calls[1].cutFade).toBeUndefined();
+    // Nothing is cut square: unless told, it takes a moment to go (1 Jan, the
+    // whoosh before Duskveil's "boo" stopped at its loudest in 50 ms).
+    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3, cutFade: 0.2 });
     expect(calls[2]).toMatchObject({ cut: 0.7, cutFade: 0.4 });
   });
   // Written in seconds, a cut hum stopped before it was heard (chapter 7, 22 Dec).

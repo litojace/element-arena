@@ -1,3 +1,4 @@
+import { isModeledZone } from "./spire-pieces";
 import { expect, test, type Page } from "@playwright/test";
 import {
   CHARACTERS,
@@ -84,6 +85,10 @@ const OLD_COLORS = [
 ];
 /** The Spire: a floor, the stairs, the cards and some of the next floor. */
 const CLIMB_MS = 24_000;
+/** …and until its second floor has been fought for this long, for
+ * UP_THERE_MS at most: a boss's has its own page to read first. */
+const LAST_FLOOR_S = 8;
+const UP_THERE_MS = 60_000;
 /**
  * MNL_LEGEND=<collection> (e.g. hon-viet): every fighter also wears its
  * Legendary of that collection, so a Legendary's own effects in a fight are
@@ -100,7 +105,11 @@ const RAID_BOSS = process.env.MNL_BOSS ?? "grumblecrag";
 const BOSS_HEARD: Partial<Record<string, string[]>> = {
   raid: [RAID_BOSS],
   spire: ["grumblecrag"],
+  summit: ["grumblecrag"],
 };
+/** The floor a climb begins on here; it ends on the next. "summit": up to the
+ * zone's boss floor, whose ground is a raid's. */
+const CLIMBS: Partial<Record<string, number>> = { spire: 1, summit: 9 };
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -115,7 +124,15 @@ const PETS = [
 }));
 
 type Mode =
-  "ffa" | "duel" | "teams" | "bot" | "roulette" | "raid" | "spire" | "practice";
+  | "ffa"
+  | "duel"
+  | "teams"
+  | "bot"
+  | "roulette"
+  | "raid"
+  | "spire"
+  | "summit"
+  | "practice";
 /** The room each PvP mode is (a bot match: a duel; Roulette: rules on). */
 const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
 /** The court with ponds that move (docs/water.md, "On a court"). */
@@ -133,11 +150,21 @@ const COURT: Partial<Record<Mode, string>> = {
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, room, court, midFight, pets, legend, oldColors, boss }) => {
+    async ({
+      mode,
+      climb,
+      room,
+      court,
+      midFight,
+      pets,
+      legend,
+      oldColors,
+      boss,
+    }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
-      if (mode === "spire" || mode === "practice") {
+      if (climb || mode === "practice") {
         // The harness's own room (a real SpireArena in its briefing; the
         // practice room with its target): its arena is the one whose
         // snapshot the harness takes last.
@@ -147,8 +174,13 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
           a = this;
           return snapshot.apply(this, args);
         };
-        if (mode === "spire")
-          w.__room("spire", { floor: 1, stage: "briefing", seats: 2 });
+        if (climb)
+          w.__room("spire", {
+            floor: climb,
+            ceiling: Math.max(9, climb + 1),
+            stage: "briefing",
+            seats: 2,
+          });
         else w.__room("practice", { character: "pyranda" });
         proto.snapshot = snapshot;
         if (!a) throw new Error("the harness's arena wasn't found");
@@ -161,7 +193,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
         if (court) a.fixedCourt = court;
       }
       const champions =
-        mode === "spire" || mode === "practice"
+        climb || mode === "practice"
           ? []
           : room === "duel"
             ? ["voltkit", "cindrake"]
@@ -194,6 +226,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
     },
     {
       mode,
+      climb: CLIMBS[mode],
       room: ROOM[mode] ?? mode,
       court: COURT[mode],
       midFight,
@@ -357,12 +390,12 @@ const champions = (page: Page): Promise<string[]> =>
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz, mode, veilSteps, veilFrames }) => {
+    async ({ tickHz, snapshotHz, mode, climb, veilSteps, veilFrames }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
       const a = w.__arena;
-      if (mode === "spire") {
+      if (climb) {
         // The climb's own start: everyone ready, the floor's Echoes come.
         for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
         for (let i = 0; i < 600 && a.phase !== "playing"; i++) a.tick(1 / 30);
@@ -378,11 +411,12 @@ async function fight(page: Page, mode: Mode) {
         tick++;
         a.players.forEach((p: any, i: number) => {
           if (p.raidBoss) {
-            p.hp = w.__bossHp;
+            // (A climb's comes with its floor.)
+            p.hp = w.__bossHp ??= p.hp;
             return;
           }
-          // The Spire's first floor falls four seconds in; the next lasts.
-          if (p.echo && tick > 120 && a.raid.spire.floor === 1) {
+          // A climb's first floor falls four seconds in; the next lasts.
+          if (p.echo && tick > 120 && a.raid.spire.floor === climb) {
             p.hp = 0;
             return;
           }
@@ -409,12 +443,19 @@ async function fight(page: Page, mode: Mode) {
                   : -1,
           });
         });
-        const spire = mode === "spire" ? a.raid.spire : undefined;
+        const spire = climb ? a.raid.spire : undefined;
         // The blessing cards: everyone takes the first.
         if (spire && a.phase === "intermission")
           for (const h of a.heroes())
             if (spire.offers[h.id]?.[0])
               a.pickRite(h.id, spire.offers[h.id][0]);
+        // A boss's page: everyone is ready once they have seen who stands on it.
+        if (
+          spire &&
+          a.phase === "briefing" &&
+          document.querySelector(".bf-comic.is-drawn")
+        )
+          for (const h of a.heroes()) a.acknowledgeInstructions(h.id);
         const cleared = spire?.clearedAt;
         a.tick();
         if (spire) {
@@ -424,8 +465,14 @@ async function fight(page: Page, mode: Mode) {
           // floor's snapshot, and this must say "between" by then. (Read
           // before the tick, it was a step behind: main went red when a
           // slow runner drew a frame right after the clearing tick, 9 Dec.)
-          w.__between = a.phase !== "playing" || spire.clearedAt !== undefined;
+          const between =
+            a.phase !== "playing" || spire.clearedAt !== undefined;
+          if (between && !w.__between) w.__stairs = { from: performance.now() };
+          if (!between && w.__between) w.__stairs.to = performance.now();
+          w.__between = between;
           w.__floor = spire.floor;
+          if (!between && spire.floor > climb!)
+            w.__fought = (w.__fought ?? 0) + 1 / tickHz;
           // The clearing tick: its snapshot gets a frame of its own, as on
           // that runner, every time (no step for 0.4 s).
           if (cleared === undefined && spire.clearedAt !== undefined)
@@ -460,6 +507,7 @@ async function fight(page: Page, mode: Mode) {
       tickHz: RULES.tick,
       snapshotHz: RULES.snapshot,
       mode,
+      climb: CLIMBS[mode],
       veilSteps: VEIL_STEPS,
       veilFrames: VEIL_FRAMES,
     },
@@ -469,8 +517,9 @@ async function fight(page: Page, mode: Mode) {
 /** Every fighter in the game, by id (whose art a battle may load). */
 const FIGHTERS = Object.keys(CHARACTERS);
 /** What was made between `fight` taking hold and `ms` later, or once `fades`
- * figures have begun to fade, if that takes longer. */
-async function madeDuring(page: Page, ms: number, fades = 0) {
+ * figures have begun to fade and a climb's second floor was fought for `upThere`
+ * seconds, if that takes longer. */
+async function madeDuring(page: Page, ms: number, fades = 0, upThere = 0) {
   await page.evaluate(() => {
     const w = window as any;
     // An ultimate's name is HTML over the plates (battle/ult-callout.ts),
@@ -505,6 +554,11 @@ async function madeDuring(page: Page, ms: number, fades = 0) {
       timeout: FADES_MS,
     })
     .catch(() => {});
+  await page
+    .waitForFunction((s) => ((window as any).__fought ?? 0) >= s, upThere, {
+      timeout: UP_THERE_MS,
+    })
+    .catch(() => {});
   return page.evaluate((fighters) => {
     const w = window as any;
     w.__live = false;
@@ -519,6 +573,10 @@ async function madeDuring(page: Page, ms: number, fades = 0) {
       fades: w.__fades as number,
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
+      fought: Math.round(w.__fought ?? 0),
+      boss: (w.__arena.players as { raidBoss?: unknown; hp: number }[]).some(
+        (p) => p.raidBoss && p.hp > 0,
+      ),
       echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
         (p) => p.echo && p.hp > 0,
       ).length,
@@ -548,6 +606,7 @@ for (const [mode, repaired] of [
   ["raid"],
   ["raid", true],
   ["spire"],
+  ["summit"],
   ["practice"],
 ] as [Mode, boolean?][])
   test(`nothing is made or fetched once the fight has started (${mode}${repaired ? ", a fighter's art repaired before the fight" : ""})`, async ({
@@ -632,8 +691,9 @@ for (const [mode, repaired] of [
         await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(
         page,
-        mode === "spire" ? CLIMB_MS : FIGHT_MS,
+        CLIMBS[mode] ? CLIMB_MS : FIGHT_MS,
         mode === "teams" ? FADES : 0,
+        CLIMBS[mode] ? LAST_FLOOR_S : 0,
       );
       const heard = await sheetsHeard(page);
       console.log(
@@ -641,7 +701,14 @@ for (const [mode, repaired] of [
         mode,
         JSON.stringify({
           pets: r.pets,
-          ...(mode === "spire" ? { floor: r.floor, echoes: r.echoes } : {}),
+          ...(CLIMBS[mode]
+            ? {
+                floor: r.floor,
+                fought: r.fought,
+                echoes: r.echoes,
+                boss: r.boss,
+              }
+            : {}),
           textures: r.made.textures.filter((k) => !label(k)),
           labels: r.made.textures.filter(label).length,
           callouts: r.made.callouts,
@@ -686,13 +753,20 @@ for (const [mode, repaired] of [
         r.made.textures.filter(label).length + r.made.callouts,
         "labels shown",
       ).toBeGreaterThan(0);
+      // The boss floor's ground comes while the stairs are open, all of it.
+      const inTheFight = (made: string[]) =>
+        mode === "summit" ? made.filter((k) => !k.endsWith(BETWEEN)) : made;
       expect(
-        r.made.textures.filter((k) => !label(k)).sort(),
+        inTheFight(r.made.textures.filter((k) => !label(k))).sort(),
         `textures made in the fight (art repairs: ${repairs.join("; ") || "none"}; made by: ${r.made.from.join(" | ") || "nothing"})`,
       ).toEqual(
         mode === "spire"
-          ? // The second floor's own, painted while the stairs were open.
-            [`spire-court-1-2${BETWEEN}`, `spire-sky-1-2${BETWEEN}`]
+          ? // The second floor's own, painted while the stairs were open. A
+            // modeled zone keeps one sky for the whole climb.
+            [
+              `spire-court-1-2${BETWEEN}`,
+              ...(isModeledZone(1) ? [] : [`spire-sky-1-2${BETWEEN}`]),
+            ]
           : [],
       );
       if (mode === "spire") {
@@ -700,14 +774,26 @@ for (const [mode, repaired] of [
         expect(r.floor, "the Spire floor reached").toBe(2);
         expect(r.echoes, "Echoes up on the second floor").toBeGreaterThan(0);
       }
-      expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
+      if (CLIMBS[mode])
+        expect(
+          r.fought,
+          "seconds of fight on the second floor",
+        ).toBeGreaterThanOrEqual(LAST_FLOOR_S);
+      if (mode === "summit") {
+        expect(r.floor, "the Spire floor reached").toBe(10);
+        expect(r.boss, "the boss is up").toBe(true);
+      }
+      expect(
+        inTheFight(r.made.reads),
+        "canvas read-backs in the fight",
+      ).toEqual([]);
       expect(r.made.sheets, "sheets to draw on made in the fight").toBe(0);
       if (mode === "teams")
         expect(r.fades, "figures that began to fade").toBeGreaterThanOrEqual(
           FADES,
         );
       expect(
-        r.made.fetched.filter(ownFile),
+        inTheFight(r.made.fetched.filter(ownFile)),
         "files fetched in the fight",
       ).toEqual([]);
       expect(r.made.decodes, "audio decoded in the fight").toBe(0);

@@ -32,7 +32,7 @@ const dress: Dress = (p) => ({
 export function prepareStage(s: Snapshot, you: string) {
   if (!phaser() || s.practice || (stage && s.phase === "playing")) return;
   const plan = stagePlan(s, you, dress),
-    key = JSON.stringify([plan, viewportSize()]);
+    key = JSON.stringify([plan, kit.groundKey(s), viewportSize()]);
   if (stage && key === asked) return;
   asked = key;
   stage ??= new kit.ResultsStage();
