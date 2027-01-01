@@ -687,6 +687,20 @@ export interface PictureProp extends PropPlace, PictureTiming {
 
 export type ComicProp = PictureProp;
 
+/**
+ * Something drawn moment by moment: a wave that runs in and breaks, a fire
+ * that burns, the steam over a pot. Its sheet says what of it is behind the
+ * cast and what before.
+ */
+export interface MovingWater {
+  of: WaterName;
+  /** Its own moment 0, ms of the panel: a wave lands then. */
+  lands: number;
+  /** Its spot, percent of the panel: where a wave lands. */
+  x: number;
+  bottom: number;
+}
+
 /** A soft puff of steam or dust, there and gone. */
 export interface ComicPuff {
   of: "steam" | "dust";
@@ -787,12 +801,9 @@ export interface ComicPanel {
      */
     strikes?: { pose: AnimationState; at: number; steps: number };
   };
-  /**
-   * Water that moves by itself, drawn moment by moment (water/): a wave runs
-   * in and breaks on the point `x`, `bottom` (percent of the panel) at
-   * `lands` ms; its sheet says what of it is behind the cast and what before.
-   */
-  water?: { of: WaterName; x: number; bottom: number; lands: number };
+  /** Water, fire or steam that moves by itself, drawn moment by moment
+   *  (water/); the first is the farthest. */
+  waters?: readonly MovingWater[];
   /**
    * How brightly the one light of a dark place burns (Backdrop.lamp), from
    * 0, gone out, to 1; it fades to `to`, from `at` on over `ms`. The still

@@ -15,7 +15,9 @@ import {
 } from "../../apps/client/src/story/comic/water/water-clip";
 
 // Water that moves in a comic (docs/story-scenery.md, "Water that moves"):
-// drawings on a sheet, made by scripts/comic-blender (shallows_water, song_wash).
+// drawings on a sheet, made by scripts/comic-blender (shallows_water,
+// song_wash); and the premiere's hearth, whose fire and steam are drawn by
+// moments too and go on for as long as they are looked at (soup_hearth).
 
 const FOLDER = join(
   import.meta.dirname,
@@ -41,15 +43,22 @@ const wetPanels = (comics: readonly Comic[]) =>
   comics.flatMap(({ id, pages }) =>
     pages.flatMap((page) =>
       page.panels.flatMap((panel) =>
-        panel.water
-          ? [{ name: `${id}/${page.id}`, panel, water: panel.water }]
-          : [],
+        (panel.waters ?? []).map((water) => ({
+          name: `${id}/${page.id}`,
+          panel,
+          water,
+        })),
       ),
     ),
   );
 /** The comics' water breaks over somebody; the premiere's runs up to them. */
 const WET = wetPanels(COMICS);
 const EVERY_WET = [...WET, ...wetPanels([PREMIERE_FILM])];
+
+/** What runs on for ever, and what comes, lands and is over. */
+const loops = (sheet: string) => spanOf(mapOf(sheet)).to === Infinity;
+const ENDLESS = SHEETS.filter(loops);
+const WAVES = SHEETS.filter((sheet) => !loops(sheet));
 
 describe.each(SHEETS)("the sheet %s", (sheet) => {
   const map = mapOf(sheet);
@@ -90,6 +99,10 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
       }
     }
   });
+});
+
+describe.each(WAVES)("the wave %s", (sheet) => {
+  const map = mapOf(sheet);
 
   it("shows one clip at every moment, behind the cast till it lands", () => {
     const { from, to } = spanOf(map);
@@ -122,6 +135,35 @@ describe.each(SHEETS)("the sheet %s", (sheet) => {
   it("holds the wave up, before it lands, for Reduce motion", () => {
     const held = map.clips.filter((clip) => momentOf(clip, map.still));
     expect(held.map(({ front }) => front)).toEqual([false]);
+  });
+});
+
+describe.each(ENDLESS)("what goes on for ever: %s", (sheet) => {
+  const [clip, ...more] = mapOf(sheet).clips;
+  const { loopsFrom = 0, until, drawings, meltsFrom } = clip;
+  const round = until! - loopsFrom;
+
+  it("is there from its first moment on, behind the cast", () => {
+    expect(more).toEqual([]);
+    expect(clip.front).toBe(false);
+    for (let ms = 0; ms < until! + 3 * round; ms += 40)
+      expect(momentOf(clip, ms), `${ms} ms`).toBeDefined();
+  });
+
+  it("begins again where it left off, each drawing in its turn", () => {
+    for (let ms = loopsFrom; ms < until!; ms += 20)
+      expect(momentOf(clip, ms + 2 * round)).toEqual(momentOf(clip, ms));
+    // The last goes into the first of the round, after as long as any other.
+    const last = momentOf(clip, until! - 1)!;
+    expect(last.drawing).toBe(drawings.at(-1));
+    expect(last.next?.at).toBe(loopsFrom);
+    expect(last.melted).toBeCloseTo(meltsFrom === null ? 0 : last.on);
+    const every = drawings[1].at - drawings[0].at;
+    expect(until! - last.drawing.at).toBe(every);
+  });
+
+  it("holds one of its drawings for Reduce motion", () => {
+    expect(momentOf(clip, mapOf(sheet).still)?.drawing).toBeDefined();
   });
 });
 

@@ -185,6 +185,31 @@
     opacity: 0.74;
   }
 }
+/* What drawn flames throw: brighter and dimmer as their tongues leap, a round
+   as long as theirs (soup_hearth/flames.py), never out and never a flash. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-scene.is-flicker {
+  animation: sc-scene-flicker 2s ease-in-out infinite;
+}
+@keyframes sc-scene-flicker {
+  18% {
+    opacity: 0.72;
+  }
+  34% {
+    opacity: 0.94;
+  }
+  52% {
+    opacity: 0.66;
+  }
+  78% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.78;
+  }
+}
 @keyframes sc-scene-breathe {
   from {
     opacity: 0.55;

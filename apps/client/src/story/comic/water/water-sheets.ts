@@ -1,7 +1,7 @@
 /**
  * The sheets of moving water, as the game loads them: a WebP of tiles and
- * its map, made by scripts/comic-blender (shallows_water, song_wash), never in
- * the game.
+ * its map, made by scripts/comic-blender (shallows_water, song_wash,
+ * soup_hearth), never in the game.
  * A phone on Low graphics gets a lighter sheet of the same water.
  *
  * A sheet is held once, as an ImageBitmap its comic lets go when it closes:
@@ -23,8 +23,10 @@ const MAPS = import.meta.glob<WaterMap>("../scenery/drawn/*.json", {
   import: "default",
 });
 
-/** Chapter 2's great wave; the premiere's four small ones. */
-export type WaterName = "shallows-breaker" | "song-wash";
+/** Chapter 2's great wave; the premiere's four small ones, and its hearth's
+ *  fire and steam, which are drawn by moments just as water is. */
+export type WaterName =
+  "shallows-breaker" | "song-wash" | "hearth-fire" | "hearth-steam";
 
 export interface WaterSheet {
   map: WaterMap;
@@ -62,7 +64,7 @@ export async function loadWater(
   inTurn: Pace["fetch"],
 ): Promise<void> {
   const wanted = new Set(
-    page.panels.flatMap(({ water }) => (water ? [water.of] : [])),
+    page.panels.flatMap(({ waters = [] }) => waters.map(({ of }) => of)),
   );
   for (const water of wanted) {
     if (held.has(water)) continue;

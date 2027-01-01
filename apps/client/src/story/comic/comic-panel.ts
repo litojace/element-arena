@@ -361,9 +361,11 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     figure.classList.add("has-rings");
     shot.append(ringsNode(panel.rings));
   }
-  const sheet = panel.water && cast.water?.(panel.water.of);
   const water = (front: boolean) =>
-    sheet ? waterNodes(panel.water!, sheet, front) : [];
+    (panel.waters ?? []).flatMap((one) => {
+      const sheet = cast.water?.(one.of);
+      return sheet ? waterNodes(one, sheet, front) : [];
+    });
   shot.append(...water(false), ...castNodes(panel, cast), ...water(true));
   if (layers.includes("near")) shot.append(layer("near", panel, cast));
   for (const p of props)

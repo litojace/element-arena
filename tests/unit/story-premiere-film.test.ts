@@ -13,7 +13,10 @@ import {
 } from "../../apps/client/src/story/premiere/film";
 import { filmWalks } from "../../apps/client/src/story/premiere/film-player";
 import { LIGHTS_CATCH } from "../../apps/client/src/story/comic/backdrops/hum";
-import { WAVES_BREAK } from "../../apps/client/src/story/comic/backdrops/premiere-places";
+import {
+  POT_SINGS,
+  WAVES_BREAK,
+} from "../../apps/client/src/story/comic/backdrops/premiere-places";
 import {
   levelAt,
   quietStretches,
@@ -165,10 +168,26 @@ describe("the song", () => {
     );
     expect(stage).toMatch(new RegExp(`^APART = ${WAVES_BREAK.every}\\b`, "m"));
     const sea = at("sea");
-    expect(sea.water!.lands).toBe(WAVES_BREAK.first);
+    expect(sea.waters!.map(({ lands }) => lands)).toEqual([WAVES_BREAK.first]);
     expect(sea.cues!.filter((c) => c.cue === "wave").map((c) => c.at)).toEqual(
       [0, 1, 2, 3].map((i) => WAVES_BREAK.first + i * WAVES_BREAK.every),
     );
+  });
+
+  it("lets out a breath of steam on each note the pot sings, as it is drawn", () => {
+    const steam = readFileSync(
+      "scripts/comic-blender/soup_hearth/steam.py",
+      "utf8",
+    );
+    const sung = [0, 1, 2, 3].map((i) => POT_SINGS.first + i * POT_SINGS.every);
+    expect(steam).toContain(`NOTES = tuple(zip((${sung.join(", ")}), (`);
+    const soup = at("soup");
+    expect(soup.cues!.map((c) => c.at)).toEqual(sung);
+    // Its steam keeps the panel's own time, and its fire burns behind it.
+    expect(soup.waters!.map(({ of, lands }) => [of, lands])).toEqual([
+      ["hearth-fire", 0],
+      ["hearth-steam", 0],
+    ]);
   });
 
   it("makes everybody look up at the wrong note, to where it came from", () => {

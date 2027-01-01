@@ -2,10 +2,10 @@
  * Three places only the premiere shows (story/premiere/film.ts), modeled in
  * Blender (scripts/comic-blender): a beach of Pearlwater where four small
  * waves come in as the song goes (shallows_song, song_wash), Hearthhollow's hearth from
- * near (soup_hearth), and the road through the sheep gate, open now, to the
+ * near (soup_hearth; its fire and its steam are drawn by moments), and the road through the sheep gate, open now, to the
  * mountains (sheep_road).
  */
-import type { Backdrop, ScenePiece } from "./backdrop";
+import type { Backdrop } from "./backdrop";
 
 /** The waves break one after another, on the song's notes (drawn so:
  *  scripts/comic-blender/song_wash/stage.py). */
@@ -14,34 +14,12 @@ export const WAVES_BREAK = { first: 1000, every: 430 };
  *  picture's, and it counts up and down from the still sea's edge. */
 export const SEA_EDGE = { x: 50, bottom: (100 * (900 - 715)) / 900 };
 
-/** The pot lets out a puff on each note, each higher than the last. */
+/** The pot sings a note and lets out a breath of steam with it, each rising
+ *  higher than the last (drawn so: scripts/comic-blender/soup_hearth/steam.py). */
 export const POT_SINGS = { first: 900, every: 430 };
-/** The middle of its mouth, and its steam at its fullest, in the frame. */
-const MOUTH = { x: 1337, y: 478 };
-const STEAM = { w: 240, h: 400, of: [0.55, 0.7, 0.85, 1] };
-/** How long a puff rises, and how long it takes to come and to go, ms. */
-const RISES = 820,
-  MELTS = 300;
-
-const puffs = (): ScenePiece[] =>
-  STEAM.of.map((size, i) => {
-    const at = POT_SINGS.first + i * POT_SINGS.every;
-    const w = STEAM.w * size,
-      h = STEAM.h * size;
-    return {
-      picture: "soup-steam",
-      box: { x: MOUTH.x - w / 2, y: MOUTH.y - h, w, h },
-      at,
-      over: MELTS,
-      until: at + RISES - MELTS / 2,
-      grow: {
-        from: { x: 0.34, y: 0.16 },
-        about: { x: (100 * MOUTH.x) / 3600, y: (100 * MOUTH.y) / 900 },
-        at,
-        ms: RISES,
-      },
-    };
-  });
+/** Where the sheets of its steam and its fire (water/, "hearth-steam" and
+ *  "hearth-fire") count from: the picture's middle, and its foot. */
+export const HEARTH = { x: 50, bottom: 0 };
 
 export const PREMIERE_PLACES_BACKDROPS = {
   "song-beach": {
@@ -57,11 +35,10 @@ export const PREMIERE_PLACES_BACKDROPS = {
       mid: [
         { picture: "soup-hearth" },
         {
-          picture: "soup-hearth-fire",
-          box: { x: 1100, y: 560, w: 480, h: 240 },
-          motion: "burn",
+          picture: "soup-hearth-glow",
+          box: { x: 1030, y: 520, w: 600, h: 260 },
+          motion: "flicker",
         },
-        ...puffs(),
       ],
     },
     ground: "painted",

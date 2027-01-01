@@ -32,6 +32,8 @@ export interface WaterClip {
   glides: boolean;
   /** From then on each drawing fades into the next. */
   meltsFrom: number | null;
+  /** At `until` it is as it was then, and goes on from there, for ever. */
+  loopsFrom?: number;
   drawings: readonly WaterDrawing[];
 }
 
@@ -48,10 +50,20 @@ export interface WaterMap {
   clips: readonly WaterClip[];
 }
 
-/** When its first drawing comes and its last. */
+/** When its first drawing comes and its last: never, if it loops. */
 export function spanOf({ clips }: WaterMap) {
   const moments = clips.flatMap((clip) => clip.drawings.map(({ at }) => at));
-  return { from: Math.min(...moments), to: Math.max(...moments) };
+  const loops = clips.some(({ loopsFrom }) => loopsFrom !== undefined);
+  return {
+    from: Math.min(...moments),
+    to: loops ? Infinity : Math.max(...moments),
+  };
+}
+
+/** The moment of its first round that a clip which loops is at again. */
+function inFirstRound({ until, loopsFrom }: WaterClip, ms: number) {
+  if (loopsFrom === undefined || until === null || ms < until) return ms;
+  return loopsFrom + ((ms - loopsFrom) % (until - loopsFrom));
 }
 
 /** Which drawing of a clip shows at `ms`, how far on to the next that is
@@ -64,14 +76,21 @@ export interface WaterMoment {
 }
 
 /** What of `clip` shows at `ms`: nothing before it begins or once it is gone. */
-export function momentOf(clip: WaterClip, ms: number): WaterMoment | undefined {
-  const { drawings, until, meltsFrom } = clip;
+export function momentOf(
+  clip: WaterClip,
+  played: number,
+): WaterMoment | undefined {
+  const { drawings, until, meltsFrom, loopsFrom } = clip;
+  const ms = inFirstRound(clip, played);
   if (ms < drawings[0].at || (until !== null && ms >= until)) return undefined;
   const after = drawings.findIndex(({ at }) => at > ms);
   const i = (after < 0 ? drawings.length : after) - 1;
   const drawing = drawings[i];
-  const next = drawings[i + 1];
-  const ends = next?.at ?? until ?? undefined;
+  const last = i === drawings.length - 1;
+  const next = last
+    ? drawings.find(({ at }) => at === loopsFrom)
+    : drawings[i + 1];
+  const ends = (last ? until : next?.at) ?? undefined;
   const on = ends === undefined ? 0 : (ms - drawing.at) / (ends - drawing.at);
   const melts = next && meltsFrom !== null && drawing.at >= meltsFrom;
   return { drawing, next, on, melted: melts ? on : 0 };

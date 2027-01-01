@@ -99,9 +99,9 @@ const EVENTS: {
   {
     page: ["ch2.wreck", "the-wave"],
     cue: "wave",
-    motion: ({ water }) => [
-      water!.lands + spanOf(waterMap(water!.of)).from,
-      water!.lands,
+    motion: ({ waters }) => [
+      waters![0].lands + spanOf(waterMap(waters![0].of)).from,
+      waters![0].lands,
     ],
   },
   {

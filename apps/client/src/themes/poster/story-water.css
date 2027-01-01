@@ -19,6 +19,22 @@
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-water {
   animation: sc-water-clock var(--ms) linear var(--at) both;
 }
+/* A fire goes on for as long as its panel is read: its clock has no end. */
+:root[data-ui="poster"]
+  .story-comic.is-moving
+  .sc-panel.is-shown
+  .sc-water.is-endless {
+  animation: sc-water-run 10s linear var(--at) both;
+  animation-iteration-count: infinite;
+}
+@keyframes sc-water-run {
+  from {
+    --water-runs: 0;
+  }
+  to {
+    --water-runs: 1;
+  }
+}
 @keyframes sc-water-clock {
   from {
     opacity: 0;
@@ -34,6 +50,13 @@
   .sc-panel.is-shown
   .sc-water {
   animation: sc-water-still var(--still-ms) ease-in-out var(--at) both;
+}
+/* (One that is there all the time stays, as its one drawing.) */
+:root[data-ui="poster"]
+  .story-comic:not(.is-moving)
+  .sc-panel.is-shown
+  .sc-water.is-endless {
+  animation: none;
 }
 @keyframes sc-water-still {
   from,

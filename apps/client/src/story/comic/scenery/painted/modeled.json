@@ -1170,23 +1170,24 @@
     ]
   },
   "soup_hearth": {
-    "inputs": "98d2b2d3b57c4d57343b035c3fe60ab82ba42a60260d4269e073db5e0a9397fa",
+    "inputs": "83b5251ca44fea03c704d8e245379c91e6dcd8275e47df40b13aa8aacac1be2d",
     "scripts": [
       "scripts/comic-blender/soup_hearth/__init__.py",
       "scripts/comic-blender/soup_hearth/air.py",
-      "scripts/comic-blender/soup_hearth/fire.py",
+      "scripts/comic-blender/soup_hearth/flames.py",
+      "scripts/comic-blender/soup_hearth/glow.py",
       "scripts/comic-blender/soup_hearth/hearth.py",
       "scripts/comic-blender/soup_hearth/mid.py",
       "scripts/comic-blender/soup_hearth/pictures.py",
       "scripts/comic-blender/soup_hearth/room.py",
+      "scripts/comic-blender/soup_hearth/sheet.py",
       "scripts/comic-blender/soup_hearth/steam.py",
       "scripts/comic-blender/soup_hearth/views.py",
       "scripts/comic-blender/trails_end/air.py"
     ],
     "pictures": [
       "soup-hearth",
-      "soup-hearth-fire",
-      "soup-steam"
+      "soup-hearth-glow"
     ]
   },
   "spire_view": {

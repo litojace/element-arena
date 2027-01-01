@@ -10,6 +10,7 @@
 import { LIGHTS_CATCH, underLight } from "../comic/backdrops/hum";
 import { BOBWHITE } from "../comic/cues/premiere";
 import {
+  HEARTH,
   POT_SINGS,
   SEA_EDGE,
   WAVES_BREAK,
@@ -210,7 +211,7 @@ const SEA: ComicPanel = {
       cutAfter: i < SONG.length - 1 ? 520 : 1300,
     })),
   ],
-  water: { of: "song-wash", ...SEA_EDGE, lands: WAVES_BREAK.first },
+  waters: [{ of: "song-wash", ...SEA_EDGE, lands: WAVES_BREAK.first }],
   actors: [
     {
       who: "puddle",
@@ -257,6 +258,10 @@ const SOUP: ComicPanel = {
     semitones: note - 12,
     cutAfter: 380,
   })),
+  waters: [
+    { of: "hearth-fire", ...HEARTH, lands: 0 },
+    { of: "hearth-steam", ...HEARTH, lands: 0 },
+  ],
   actors: [
     {
       who: "ladle",

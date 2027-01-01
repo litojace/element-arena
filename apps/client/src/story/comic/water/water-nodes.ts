@@ -1,5 +1,5 @@
 /**
- * A panel's moving water as elements (ComicPanel.water): a canvas behind
+ * A panel's moving water as elements (ComicPanel.waters): a canvas behind
  * the cast and one in front of it, each holding the drawing of the moment.
  *
  * Its clock is a CSS animation (themes/poster/story-water.css), as all that
@@ -8,7 +8,7 @@
  * A canvas is drawn on only when its drawing changes; what carries it on
  * between two is a transform.
  */
-import type { ComicPanel } from "../comic-types";
+import type { MovingWater } from "../comic-types";
 import { el } from "../panel-nodes";
 import {
   canvasSize,
@@ -24,8 +24,9 @@ import {
 } from "./water-clip";
 import type { WaterSheet } from "./water-sheets";
 
-/** The animation that is its clock (story-water.css). */
-const CLOCK = "sc-water-clock";
+/** The animations that are its clock: one that ends, one that runs on
+ *  (story-water.css). */
+const CLOCKS = ["sc-water-clock", "sc-water-run"];
 /** With Reduce motion its one drawing is gone this long after its moment, ms. */
 const STILL_GOES_MS = 880;
 
@@ -89,10 +90,12 @@ function clipCanvas(clip: WaterClip, sheet: WaterSheet) {
 /** Follow the node's clock: `show` each frame's moment till it has played. */
 function followClock(node: HTMLElement, show: (clockMs: number) => void) {
   node.addEventListener("animationstart", ({ animationName, target }) => {
-    if (animationName !== CLOCK || target !== node) return;
+    if (!CLOCKS.includes(animationName) || target !== node) return;
     const clock = node
       .getAnimations()
-      .find((a) => a instanceof CSSAnimation && a.animationName === CLOCK);
+      .find(
+        (a) => a instanceof CSSAnimation && a.animationName === animationName,
+      );
     const tick = () => {
       // (Null once the clock is gone: its page was left.)
       if (!node.isConnected || clock?.currentTime == null) return;
@@ -103,13 +106,14 @@ function followClock(node: HTMLElement, show: (clockMs: number) => void) {
   });
 }
 
-/** The panel's water, behind its cast or `front` of it. */
+/** One water of a panel, behind its cast or `front` of it. */
 export function waterNodes(
-  { x, bottom, lands }: NonNullable<ComicPanel["water"]>,
+  { x, bottom, lands }: MovingWater,
   sheet: WaterSheet,
   front: boolean,
 ): HTMLElement[] {
   const { from, to } = spanOf(sheet.map);
+  const endless = to === Infinity;
   return sheet.map.clips
     .filter((clip) => clip.front === front)
     .map((clip) => {
@@ -117,9 +121,10 @@ export function waterNodes(
         left: `${x}%`,
         bottom: `${bottom}%`,
         "--at": `${lands + from}ms`,
-        "--ms": `${to - from}ms`,
+        "--ms": endless ? undefined : `${to - from}ms`,
         "--still-ms": `${sheet.map.still + STILL_GOES_MS - from}ms`,
       });
+      node.classList.toggle("is-endless", endless);
       node.setAttribute("aria-hidden", "true");
       const { canvas, show } = clipCanvas(clip, sheet);
       show(sheet.map.still);

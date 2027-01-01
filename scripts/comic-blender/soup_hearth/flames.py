@@ -108,13 +108,13 @@ def heat_of(tongues, x, y, t):
         sway = 7.5 * np.clip(u, 0, 1.4) ** 1.4 * np.sin(2 * math.pi * up / 74 - (4 + i % 2) * turn + own)
         sway += 5.0 * np.clip(u, 0, 1.4) ** 1.2 * _at(CURLS, x * 0.6 + 97 * i, up, t)
         mid = f.x + f.lean * up + sway
-        wide = f.wide * np.sqrt(np.clip(smooth(-0.14, 0.16, u), 0, 1)) * np.clip(1.06 - u, 0, 1) ** 0.72 * (1.0 + 0.25 * leap * smooth(0.5, 0.1, u))
-        core = 1 - np.abs(x - mid) / np.maximum(wide, 0.5)
+        wide = 1.2 * f.wide * np.sqrt(np.clip(smooth(-0.14, 0.16, u), 0, 1)) * np.clip(1 - u, 0, 1) ** 1.05 * (1.0 + 0.25 * leap * smooth(0.5, 0.1, u))
+        core = 1 - np.abs(x - mid) / np.maximum(wide, 0.6)
         # What eats at it: nothing at its foot, all of it toward the tip.
         bite = _at(BITES, x + 53 * i, up, t)
-        one = core * (1.02 - 0.62 * np.clip(u, 0, 1)) - np.clip(u - 0.18, 0, 1) * (0.34 + 0.42 * bite)
+        one = core * (1.02 - 0.72 * np.clip(u, 0, 1)) - np.clip(u - 0.18, 0, 1) * (0.10 + 0.30 * bite)
         # (Feet run together; the tips stay apart.)
-        one = np.where(u < 1.04, np.clip(one, 0, 1.1), 0)
+        one = np.where(u < 1, np.clip(one, 0, 1.1), 0)
         heat = np.maximum(heat, one) + 0.35 * np.minimum(heat, one) * smooth(0.5, 0.0, u)
     return np.maximum(heat, _torn_off(tongues, x, y, t))
 

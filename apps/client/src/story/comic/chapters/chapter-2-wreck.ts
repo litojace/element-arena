@@ -180,12 +180,14 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           ms: 2600,
         },
         shake: { at: SPLASH_AT, strength: "strong" },
-        water: {
-          of: "shallows-breaker",
-          x: LONE.x,
-          bottom: LONE.bottom,
-          lands: SPLASH_AT,
-        },
+        waters: [
+          {
+            of: "shallows-breaker",
+            x: LONE.x,
+            bottom: LONE.bottom,
+            lands: SPLASH_AT,
+          },
+        ],
         actors: [
           {
             // Chin up; it never looks round until it is too late.

@@ -75,9 +75,10 @@ def laid(tiles):
 def packed(name, clips, picture_of, place, scale, still, quality):
     """Every drawing of `clips` on one sheet, and its map, both called `name`.
     `picture_of(t)`: that moment painted, at the sheet's scale. `place`: where
-    the picture's corner lies from where the water lands, in units."""
+    the picture's corner lies from where the water lands, in units. A clip that
+    says where it loops from is there again at its end, and goes on, for ever."""
     tiles, mapped = [], []
-    for front, until, glides, melts_from, moments in clips:
+    for front, until, glides, melts_from, moments, *loops_from in clips:
         drawings = []
         for t in moments:
             cut, (left, top) = trimmed(picture_of(t))
@@ -86,7 +87,7 @@ def packed(name, clips, picture_of, place, scale, still, quality):
                                  w=cut.shape[1], h=cut.shape[0],
                                  tile=sum(map(len, tiles)), runs=runs))
             tiles.append(held)
-        mapped.append(dict(front=front, until=until, glides=glides, meltsFrom=melts_from, drawings=drawings))
+        mapped.append(dict(front=front, until=until, glides=glides, meltsFrom=melts_from, **({"loopsFrom": loops_from[0]} if loops_from else {}), drawings=drawings))
     sheet = laid(np.concatenate(tiles))
     tall = sheet.shape[0]
     if tall > 4096:
