@@ -48,13 +48,7 @@ import {
   moonClouds,
   nightSky,
 } from "./gardens-sky";
-import {
-  paintLamplight,
-  paintMoonlit,
-  type Lamp,
-  type Lamps,
-  type NightScene,
-} from "./night";
+import { paintMoonlit, type Lamp, type Lamps, type NightScene } from "./night";
 
 const { w: W, h: H } = FRAME;
 
@@ -405,5 +399,3 @@ export function yardFar(c: Ctx) {
 }
 
 export const yardUnlit = (c: Ctx) => paintMoonlit(c, SCENE);
-export const yardLit = (group: Group) => (c: Ctx) =>
-  void paintLamplight(c, SCENE, group);
