@@ -171,22 +171,35 @@ describe("the story comic's painted scenery", () => {
     expect(made.filter((name) => !shown.has(name))).toEqual([]);
   });
 
-  it("the wall Inkpurr's last panel looks over passes both its sides", () => {
-    // A thing's width follows its panel's height, so a wide phone's panel
-    // outgrew it: the wall ended in the air at 852x393 (22 Dec).
-    const WIDEST = 3.5; // (960x411's panel, its width by its height.)
-    const panel = COMICS.find((c) => c.id === "ch3.shadow")!.pages.find(
-      (p) => p.id === "mi",
-    )!.panels[0];
-    const wall = panel.props!.find(
-      (p) => "picture" in p && p.picture === "gardens-rail",
-    )!;
-    // Its size as it ships, read from the file: the wall is modeled.
-    const { w, h } = webpSize(PAINTED_DIR + "gardens-rail.webp");
-    const { from, to } = cameraOf(panel);
-    const zoom = Math.min(from.zoom, to.zoom);
-    expect((wall.spot.height / 100) * (w / h) * zoom).toBeGreaterThan(WIDEST);
-  });
+  it.each(["gardens-rail", "gardens-roof"])(
+    "%s, which runs across a whole panel, passes both its sides",
+    (picture) => {
+      // A thing's width follows its panel's height, so a wide phone's panel
+      // outgrew them: Inkpurr's wall ended in the air at 852x393 (22 Dec), the
+      // roof under the cast at 844x390 (1 Jan).
+      const WIDEST = 3.5; // (960x411's panel, its width by its height.)
+      // Its size as it ships, read from the file: it is modeled.
+      const { w, h } = webpSize(`${PAINTED_DIR}${picture}.webp`);
+      const across = COMICS.flatMap((comic) =>
+        comic.pages.flatMap((page) =>
+          page.panels.flatMap((panel) =>
+            (panel.props ?? [])
+              .filter((p) => "picture" in p && p.picture === picture)
+              .map((p) => {
+                const { from, to } = cameraOf(panel);
+                const zoom = Math.min(from.zoom, to.zoom);
+                return {
+                  at: `${comic.id} ${page.id}`,
+                  wide: (p.spot.height / 100) * (w / h) * zoom,
+                };
+              }),
+          ),
+        ),
+      );
+      expect(across).not.toEqual([]);
+      expect(across.filter(({ wide }) => wide <= WIDEST)).toEqual([]);
+    },
+  );
 
   it("a thing that hangs, or is struck, comes to rest upright", () => {
     // Its motion ends with the still's pose: a rope hangs straight.

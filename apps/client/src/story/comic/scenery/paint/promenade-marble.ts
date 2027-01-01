@@ -2,15 +2,12 @@
  * The Promenade's stone: polished marble underfoot with gold seams, fluted
  * Ionic columns, plinths and steps.
  */
-import { FRAME } from "../vale-frame";
 import {
   clamp01,
   css,
   fbm,
   grain,
-  hash01,
   mix,
-  texture,
   tone,
   trace,
   valueNoise,
@@ -18,7 +15,7 @@ import {
   type RGB,
 } from "./brush";
 import { PROM } from "./promenade-palette";
-import { groundAt, hazeAt, inkAt, type View } from "./promenade-view";
+import { inkAt } from "./promenade-view";
 
 /** A fine line at the middle (0.5) of ridged noise: a vein in marble. */
 const vein = (x: number, y: number, seed: number, thin: number) => {
@@ -41,78 +38,6 @@ export function marbleAt(
   col = mix(col, PROM.vein, a * 0.42);
   col = mix(col, PROM.veinBlue, b * 0.26);
   return tone(col, (valueNoise(x / 3, y / 3, seed + 5) - 0.5) * 0.05);
-}
-
-/** What a floor looks like: how wide its runway, where light lies on it. */
-export interface Floor {
-  /** Half the runway's width; its darker rose marble and gold borders. */
-  runway: number;
-  slab: number;
-  /** Where the paving stops at either side, and lawn begins. */
-  edge: number;
-  /** Added light at a ground point (the Glare's blade), 0 to 1. */
-  shine?(x: number, d: number): number;
-  /** The frame height the floor starts at. */
-  from: number;
-}
-
-/** The floor from its far edge to the frame's foot, per texel. */
-export function marbleFloor(c: Ctx, v: View, f: Floor) {
-  texture(c, 0, f.from, FRAME.w, FRAME.h - f.from, 1.25, (px, py) => {
-    const { x, d, s } = groundAt(v, px, py);
-    const across = Math.abs(x);
-    if (across > f.edge) return [0, 0, 0, 0];
-    // One pixel's reach in ground units, so far seams soften, never crawl.
-    const reach = 1.25 / s,
-      deep = reach * (d / 234);
-    const inRunway = across < f.runway;
-    const size = inRunway ? f.slab * 1.5 : f.slab;
-    const u = x / size + (inRunway ? 0.5 : 0),
-      w = d / size;
-    const i = Math.floor(u),
-      j = Math.floor(w);
-    const id = hash01(i * 3.1, j * 1.7 + 11);
-    const dark = !inRunway && (i + j) % 2 !== 0;
-    let col = marbleAt(
-      x,
-      d * 0.9,
-      21,
-      id,
-      inRunway ? mix(PROM.marble, PROM.rose, 0.42) : PROM.marble,
-    );
-    if (dark) col = mix(col, PROM.marbleMid, 0.55);
-    const eu = Math.min(u - i, 1 - (u - i)) * size,
-      ew = Math.min(w - j, 1 - (w - j)) * size;
-    const line = (dist: number, wide: number, blur: number) =>
-      clamp01((wide + blur - dist) / Math.max(blur, 0.8)) *
-      clamp01((wide * 2.4) / (wide + blur));
-    const seam = Math.max(line(eu, 2.2, reach), line(ew, 2.2, deep));
-    col = mix(col, PROM.gold, seam * 0.62);
-    // The runway's border: a rose band between two gold fillets.
-    const off = Math.abs(across - f.runway);
-    if (off < 34) {
-      col = marbleAt(x, d, 33, 0.7, PROM.roseDeep);
-      const diamond = Math.abs(((d / 68) % 1) - 0.5) * 68 + off;
-      if (diamond < 20)
-        col = mix(col, PROM.marbleLit, 0.75 * clamp01(9 / deep));
-    }
-    const fillet = line(Math.abs(off - 34), 3.6, reach);
-    col = mix(col, PROM.gold, fillet * 0.9);
-    // A slab's west and near lips catch the light.
-    if (eu < 9 && u - i < 0.5) col = tone(col, 0.09 * clamp01(5 / reach));
-    const kerb = f.edge - across;
-    if (kerb < 40) col = tone(marbleAt(x, d, 41, 0.9), kerb < 12 ? -0.3 : 0.1);
-    // Polish: what stands beyond shows as a soft paler sheen, broken by wear.
-    const sheen = fbm(x / 260, d / 900, 51, 3);
-    col = mix(col, PROM.white, clamp01(sheen - 0.44) * 0.8 * clamp01(d / 2600));
-    if (f.shine) col = mix(col, PROM.white, clamp01(f.shine(x, d)));
-    return [...mix(col, v.air.haze, hazeAt(v, d) * 0.9), 255] as [
-      number,
-      number,
-      number,
-      number,
-    ];
-  });
 }
 
 /** Light round an upright round thing: `u` across it, lit from `side`. */

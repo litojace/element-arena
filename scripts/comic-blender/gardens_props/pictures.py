@@ -4,7 +4,7 @@ from .halo import halo
 from .lapping import laps
 
 PICTURES = {
-    "gardens-roof": ("roof", (2700, 420), 78), "gardens-rail": ("rail", (3600, 190), 78),
+    "gardens-roof": ("roof", (3600, 420), 78), "gardens-rail": ("rail", (3600, 190), 78),
     "gardens-hedge": ("hedge", (1840, 520), 78), "gardens-hedge-lit": ("hedge_light", (1840, 520), 78),
     "gardens-topiary": ("topiary", (760, 820), 80), "gardens-topiary-lit": ("topiary_light", (760, 820), 80),
     "gardens-lantern": ("lantern", (1000, 720), 80), "gardens-lantern-lit": ("lantern_light", (1000, 720), 80),

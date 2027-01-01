@@ -1,36 +1,14 @@
 /**
- * The Promenade close to: a lamp post, the photo spot. Each is cut to its
- * box in the frame and laid over the boulevard out of focus.
+ * The light of the Promenade's lamp seen close (chapter 5), laid over the
+ * modeled lamp post it stands on (scripts/comic-blender/promenade_close).
  */
 import { PROMENADE_BOXES } from "../promenade-places";
-import { castShade, type Ctx, type RGB } from "./brush";
-import {
-  LAMP_GLOBE,
-  TAU,
-  glint,
-  lampPost,
-  photoFrame,
-} from "./promenade-props";
+import { type Ctx } from "./brush";
+import { LAMP_GLOBE } from "./promenade-props";
 
-const plain = (col: RGB) => col;
+/** Where the post stands in its box: its foot, and its size. */
 export const CLOSE_LAMP = { x: 170, foot: 760, k: 1.22 } as const;
-export function closeLamp(c: Ctx) {
-  const { x, foot, k } = CLOSE_LAMP;
-  castShade(
-    c,
-    (g) => {
-      g.beginPath();
-      g.ellipse(x + 16, foot + 6, 96, 13, 0, 0, TAU);
-      g.fill();
-    },
-    12,
-  );
-  c.save();
-  c.translate(x, foot);
-  c.scale(k, k);
-  lampPost(c, k, plain, { side: 1, on: true, seed: 3 });
-  c.restore();
-}
+
 export function lampGlow(c: Ctx) {
   const x = PROMENADE_BOXES.lamp.x + CLOSE_LAMP.x - PROMENADE_BOXES.lampGlow.x,
     y =
@@ -44,27 +22,4 @@ export function lampGlow(c: Ctx) {
   g.addColorStop(1, "rgba(255,206,110,0)");
   c.fillStyle = g;
   c.fillRect(0, 0, PROMENADE_BOXES.lampGlow.w, PROMENADE_BOXES.lampGlow.h);
-}
-
-export function photoSpot(c: Ctx) {
-  const k = 1.12;
-  castShade(
-    c,
-    (g) => {
-      g.beginPath();
-      g.ellipse(430, 536, 410, 16, 0, 0, TAU);
-      g.fill();
-    },
-    12,
-  );
-  c.save();
-  c.translate(430, 536);
-  c.scale(k, k);
-  photoFrame(c, k, plain);
-  for (const [x, y] of [
-    [-268, -300],
-    [262, -160],
-  ])
-    glint(c, x, y, 20);
-  c.restore();
 }
