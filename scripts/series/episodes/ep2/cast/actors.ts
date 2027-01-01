@@ -120,6 +120,9 @@ export interface Actor
   /** Where the middle of its shadow is, from its foot's line, in units: under
    *  the seat of one who sits, seen from aslant. */
   shadowOff?: { x: number; y: number };
+  /** Its shadow stays round, whatever its tail does: for scenes that were
+   *  approved so. */
+  roundShadow?: boolean;
   /** From the side, the bag so much nearer its body than usual, in rig units:
    *  its far paw is seen past it. */
   bagCloser?: number;
@@ -569,9 +572,10 @@ export async function createActors(
             it.shadowOff || it.sits
               ? at
               : underItsSoles(lens, at, SHADOW[1], raised),
-          reaches = it.shadowOff
-            ? 0
-            : tailShadows.reach(p, footOf(it.at, it), t, SHADOW[0]),
+          reaches =
+            it.shadowOff || it.roundShadow
+              ? 0
+              : tailShadows.reach(p, footOf(it.at, it), t, SHADOW[0]),
           flies = airShadow(
             footOf(shadowOf(it), it),
             SHADOW,

@@ -1,65 +1,56 @@
 import { describe, expect, it } from "vitest";
 import { popsIn } from "../../scripts/series/continuity/shadow-pops";
 import {
-  liesNext,
-  liesOn,
-  lyingNow,
-  reachesTo,
-} from "../../scripts/series/episodes/ep2/cast/tail-lies";
-
-const flat = (up: number) =>
-  [0, 5, 10, 15].map((x) => ({ x, y: 10 - 3 - up, half: 3 }));
-
-describe("what of a tail lies on the ground", () => {
-  it("is as long as what touches, in its middle", () => {
-    expect(liesOn(flat(0), 10)).toEqual({ long: 15, middle: 10 });
-  });
-  it("shrinks as the tail goes up, and is gone before it is high", () => {
-    expect(liesOn(flat(3), 10)!.long).toBeLessThan(10);
-    expect(liesOn(flat(8), 10)).toBeUndefined();
-  });
-});
+  reachFor,
+  reachNext,
+} from "../../scripts/series/episodes/ep2/cast/shadow-reach";
 
 describe("the feet's shadow, toward a tail", () => {
   const HALF = 33,
+    LIES = { out: 45, gap: 0 },
     /** The one shadow, as a picture has it. */
     told = (reaches: number) => [
       { whose: "its feet", dark: 0.62, wide: 2 * HALF + reaches, deep: 38 },
     ];
-  it("reaches past a tail at rest, on its side only", () => {
-    expect(reachesTo(lyingNow(20, 40), HALF)).toBe(24);
-    expect(reachesTo(lyingNow(20, -40), HALF)).toBe(-24);
-  });
-  it("is round under one whose tail lies within it, or not at all", () => {
-    expect(reachesTo(lyingNow(8, 10), HALF)).toBe(0);
-    expect(reachesTo(lyingNow(0, 40), HALF)).toBe(0);
-  });
-  it("hardly moves for a tail that only brushes the ground", () => {
-    expect(reachesTo(lyingNow(0.3, 40), HALF)).toBeLessThan(0.5);
-  });
-  // (Shots 14 to 45: a tail that wags is off the ground in one picture.)
-  it("goes out and back over some pictures, however quick the tail", () => {
-    const flicks = [20, 20, 0, 0, 0, 0, 0, 0, 0, 20, 20, 20, 20, 20, 20, 20];
-    let lying = lyingNow(20, 40);
-    const reaches = flicks.map((long) => {
-      lying = liesNext(lying, lyingNow(long, long ? 40 : 0), 1 / 30);
-      return reachesTo(lying, HALF);
+  /** From picture to picture, the tail's height and its champion's. */
+  const film = (pictures: readonly { gap?: number; up?: number }[]) => {
+    let reaches = reachFor(LIES, HALF);
+    return pictures.map(({ gap = 0, up = 0 }) => {
+      reaches = reachNext(
+        reaches,
+        reachFor({ ...LIES, gap }, HALF, up),
+        1 / 30,
+      );
+      return reaches;
     });
+  };
+  it("reaches past the end of a tail at rest, on its side only", () => {
+    expect(reachFor(LIES, HALF)).toBe(24);
+    expect(reachFor({ ...LIES, out: -45 }, HALF)).toBe(-24);
+  });
+  // (Shot 44: it hangs 5 cm over the floor, and nothing went out to it.)
+  it("does so under one just over the ground, not under one held up", () => {
+    expect(reachFor({ ...LIES, gap: 5 }, HALF)).toBe(24);
+    expect(reachFor({ ...LIES, gap: 18 }, HALF)).toBe(0);
+  });
+  it("is round where the tail's end is well within it", () => {
+    expect(reachFor({ out: 20, gap: 0 }, HALF)).toBe(0);
+  });
+  it("goes out and back by small steps, however quick the tail", () => {
+    const gaps = [0, 0, 30, 30, 30, 30, 30, 30, 30, 0, 0, 0, 0, 0, 0, 0],
+      reaches = film(gaps.map((gap) => ({ gap })));
     expect(popsIn(reaches.map(told))).toEqual([]);
     expect(reaches[8]).toBe(0);
     expect(reaches.at(-1)).toBeCloseTo(24);
-    reaches
-      .slice(1)
-      .forEach((it, i) => expect(Math.abs(it - reaches[i])).toBeLessThan(6));
+    for (const [i, it] of reaches.slice(1).entries())
+      expect(Math.abs(it - reaches[i])).toBeLessThan(4.01);
   });
   // (Shots 45 and 47: an oval alone on the marble beside the feet's.)
-  it("is round at the top of a hop, and out again once the feet are down", () => {
-    let lying = lyingNow(20, 40);
-    const hop = [0, 7, 13, 17, 15, 9, 0, 0, 0, 0, 0, 0, 0].map((up) => {
-      lying = liesNext(lying, lyingNow(20, 40, up), 1 / 30);
-      return reachesTo(lying, HALF, up);
-    });
-    expect(hop.slice(2, 5)).toEqual([0, 0, 0]);
+  it("draws in as the feet leave the ground, and is out again after", () => {
+    const ups = [0, 7, 15, 30, 45, 50, 45, 30, 15, 0, 0, 0, 0, 0, 0],
+      hop = film(ups.map((up) => ({ up })));
+    expect(popsIn(hop.map(told))).toEqual([]);
+    expect(hop[7]).toBe(0);
     expect(hop.at(-1)).toBeCloseTo(24);
   });
 });

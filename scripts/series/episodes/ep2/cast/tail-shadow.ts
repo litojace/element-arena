@@ -8,7 +8,7 @@ import { tailSide } from "../../../engine/tails";
 import { groundUnder } from "../kitchen/ground-under";
 import type { Place } from "../kitchen/lens";
 import { CM } from "../kitchen/surfaces";
-import { liesNext, liesOn, lyingNow, reachesTo, type Lying } from "./tail-lies";
+import { reachFor, reachNext } from "./shadow-reach";
 
 /** From a drawing's own units to cm in the room. */
 const IN_CM = (BODY_ART_IN_RIG / RIG_TALL) * CM;
@@ -17,7 +17,7 @@ const IN_CM = (BODY_ART_IN_RIG / RIG_TALL) * CM;
 export function createTailShadows(studio: Studio) {
   const seen = new Map<
     CharacterId,
-    { lying: Lying; facing: string; at: number }
+    { reaches: number; facing: string; at: number }
   >();
   return {
     /** After a cut each lies as it is found. */
@@ -30,29 +30,28 @@ export function createTailShadows(studio: Studio) {
         last = tails?.drawn.findLast(({ who }) => who === p.id);
       if (!tails || !last || !p.tail || !Number.isFinite(last.ground.under))
         return 0;
-      const touches = liesOn(last.chain, last.ground.under),
-        side = tailSide(last.facing),
+      const { chain, ground, facing } = last,
+        side = tailSide(facing),
         root =
           tails.tipOf(studio, p, p.tail).x -
-          last.chain.at(-1)!.x * BODY_ART_IN_RIG * side,
-        up = (foot.up - groundUnder(foot)) * CM,
-        now = touches
-          ? lyingNow(
-              touches.long * IN_CM,
-              (root / RIG_TALL) * CM + touches.middle * IN_CM * side,
-              up,
-            )
-          : lyingNow(0, 0),
+          chain.at(-1)!.x * BODY_ART_IN_RIG * side,
+        over = {
+          out:
+            (root / RIG_TALL) * CM +
+            Math.max(...chain.map(({ x }) => x)) * IN_CM * side,
+          gap:
+            Math.min(...chain.map(({ y, half }) => ground.under - y - half)) *
+            IN_CM,
+        },
+        now = reachFor(over, wide / 2, (foot.up - groundUnder(foot)) * CM),
         was = seen.get(p.id),
-        since = was ? Math.max(0, t - was.at) : 0,
-        next = was ? liesNext(was.lying, now, since) : now,
         // (Turned round, its tail is on its other side: there at once.)
-        lying =
-          was && was.facing !== last.facing
-            ? { ...now, lies: next.lies }
-            : next;
-      seen.set(p.id, { lying, facing: last.facing, at: t });
-      return reachesTo(lying, wide / 2, up);
+        reaches =
+          was?.facing === facing
+            ? reachNext(was.reaches, now, Math.max(0, t - was.at))
+            : now;
+      seen.set(p.id, { reaches, facing, at: t });
+      return reaches;
     },
   };
 }
