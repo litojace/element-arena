@@ -122,11 +122,7 @@ describe("the look as shipped", () => {
         // the story trail's clouds, birds, token and next stop move while
         // it shows ("có hiệu ứng animation"), in one rule, stopped with
         // Reduce motion and Low graphics (.is-still).
-        // A fourth: the next chapter's lamp on the Lobby's story card
-        // (docs/story-introduction.md), part of the design the owner chose
-        // on 27 Dec 2026. One small glow fades in and out, only its opacity;
-        // it pauses under a screen, and Reduce motion and Low hold it lit.
-        // A fifth: the story's painted world (docs/story-world-map.md), by
+        // A fourth: the story's painted world (docs/story-world-map.md), by
         // the owner's brief for it (29 Dec 2026): clouds and their shadows
         // drift, the water glints, smoke rises. Only transform and opacity,
         // while the map shows; still with Reduce motion and Low graphics.
@@ -134,7 +130,6 @@ describe("the look as shipped", () => {
           "welcome-deck.css",
           "lobby-dens.css",
           "story-trail.css",
-          "story-card.css",
           "story-world.css",
         ].some((name) => file.endsWith(name));
         for (const rule of endless)
