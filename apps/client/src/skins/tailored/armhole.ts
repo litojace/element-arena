@@ -24,9 +24,13 @@ export type Sewn =
    */
   | "shoulder";
 
-/** How the sleeves beside a body are sewn, from the front or behind. */
-export const sewnBeside = (dir: RedesignView, raised: boolean): Sewn =>
-  raised && dir === "down" ? "shoulder" : "under";
+/**
+ * How the sleeves beside a body are sewn, from the front or behind. `shown`:
+ * the arm is raised and lies over the torso, as those of the two who fold
+ * their paws on the belly do (folded-arms.ts).
+ */
+export const sewnBeside = (dir: RedesignView, shown: boolean): Sewn =>
+  shown && dir === "down" ? "shoulder" : "under";
 
 /** A sleeve's two sides, each from the shoulder down to the hem. */
 export interface Sides {
