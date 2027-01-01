@@ -51,14 +51,7 @@ const SHAKES: readonly ComicCue[] = ["quake", "rockfall"];
 const STEADY: readonly ComicCue[] = [
   ...(["chew", "clothWipes", "current", "fires", "flame"] as const),
   ...(["flameFlutters", "fountain", "hotAir", "lap", "muffled"] as const),
-  ...([
-    "pencilWrites",
-    "polish",
-    "purrs",
-    "rainEnds",
-    "shimmer",
-    "sizzle",
-  ] as const),
+  ...(["pencilWrites", "purrs", "rainEnds", "shimmer", "sizzle"] as const),
   ...(["stoneDust", "stoneLoose", "stonePebble"] as const),
   ...(["surge", "trickle"] as const),
 ];

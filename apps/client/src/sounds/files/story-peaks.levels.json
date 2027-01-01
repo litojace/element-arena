@@ -17,12 +17,6 @@
     "recipePhone": -45.5,
     "recipeFull": -46.8
   },
-  "story-door": {
-    "phone": -16.4,
-    "full": -17.6,
-    "recipePhone": -40.6,
-    "recipeFull": -33.9
-  },
   "story-fire-catch": {
     "phone": -12.4,
     "full": -13.9,
@@ -83,22 +77,10 @@
     "recipePhone": -41.1,
     "recipeFull": -41.9
   },
-  "story-rock-wind": {
-    "phone": -16.8,
-    "full": -17.5,
-    "recipePhone": -39.9,
-    "recipeFull": -41.7
-  },
   "story-small-yawn": {
     "phone": -13.2,
     "full": -14.6,
     "recipePhone": -40.9,
-    "recipeFull": -43.2
-  },
-  "story-soft-cheer": {
-    "phone": -12.9,
-    "full": -15.4,
-    "recipePhone": -41.7,
     "recipeFull": -43.2
   },
   "story-soft-landing": {
@@ -106,11 +88,5 @@
     "full": -17.2,
     "recipePhone": -40.7,
     "recipeFull": -35.3
-  },
-  "story-string": {
-    "phone": -20.9,
-    "full": -22.1,
-    "recipePhone": -44.1,
-    "recipeFull": -47.3
   }
 }
