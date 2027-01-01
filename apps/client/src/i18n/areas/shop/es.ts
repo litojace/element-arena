@@ -1098,7 +1098,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-frost.text": "Creció bajo la nieve.",
   "shop.pet.pet-sproutling-tea": "Jardín de Té",
   "shop.pet.pet-sproutling-tea.text":
-    "Verde matcha, con sombrero para las largas cosechas.",
+    "Verde matcha. Su sombrero es una taza y nunca se derrama.",
   "shop.pet.pet-sproutling-acorn": "Explorador Bellota",
   "shop.pet.pet-sproutling-acorn.text":
     "Nunca sale de su madriguera sin gorro.",
@@ -1107,7 +1107,7 @@ const lines: Lines<typeof shop> = {
     "Sombrero rojo con puntos blancos. No se come, eh.",
   "shop.pet.pet-sproutling-rose": "Vals de Rosas",
   "shop.pet.pet-sproutling-rose.text":
-    "Hace girar su bufanda de pétalos en cada vuelta.",
+    "Hace girar su falda de pétalos en cada vuelta.",
   "shop.pet.pet-sproutling-dew": "Rocío Matinal",
   "shop.pet.pet-sproutling-dew.text": "Lleva puesta la primera gota del día.",
   "shop.pet.pet-sproutling-honeybee": "Abejita",
@@ -1219,7 +1219,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-shellkin-gentleman.text":
     "Sombrero de copa para un paseo muuuy lento.",
   "shop.pet.pet-shellkin-diver": "Buzo Profundo",
-  "shop.pet.pet-shellkin-diver.text": "Visor puesto, burbujas arriba.",
+  "shop.pet.pet-shellkin-diver.text": "Casco puesto, burbujas arriba.",
   "shop.pet.pet-shellkin-captain": "Capitán",
   "shop.pet.pet-shellkin-captain.text": "Comanda una flota de uno.",
   "shop.pet.pet-shellkin-pearl": "Bella Perla",

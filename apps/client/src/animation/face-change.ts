@@ -7,8 +7,8 @@ import { faceName, type ToldFace } from "../art/story-faces";
 import { LID_DOWN } from "./closed-lids";
 
 /** How long the eyes take to close on a face, and to open on the next, ms. */
-const CLOSE_MS = 70;
-const OPEN_MS = 100;
+export const CLOSE_MS = 70;
+export const OPEN_MS = 100;
 /** A frame this long after the last is a new moment: nothing to change from. */
 const GAP_MS = 400;
 

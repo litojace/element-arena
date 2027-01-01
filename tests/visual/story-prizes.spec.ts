@@ -78,7 +78,10 @@ test("the prizes' pictures come before the trails'", async ({ page }) => {
   page.on("request", (r) => {
     const url = new URL(r.url());
     if (isOf(PRIZE)(url)) asked.prizes.add(nameOf(r.url()));
-    if (isOf(TRAIL)(url)) asked.trails.add(nameOf(r.url()));
+    // (Chapter 1's may come from the Lobby, on purpose: story-ahead.ts gets
+    // the trail Continue leads to once the hub has been up four seconds.)
+    if (isOf(TRAIL)(url) && !nameOf(r.url()).startsWith("trail-c1-"))
+      asked.trails.add(nameOf(r.url()));
   });
   const errors = await openStoryMap(page, "en", WON, {
     ready: async () => void (go = await holdPrizes(page)),

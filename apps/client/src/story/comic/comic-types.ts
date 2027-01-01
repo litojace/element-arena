@@ -112,6 +112,9 @@ export interface ThingInHand {
   width: number;
   /** Degrees. */
   tilt?: number;
+  /** It points somewhere (a pen's nib): its picture turns with the figure's
+   *  face. Without it, only its place and tilt do. */
+  points?: true;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
   /** Both paws are round it: over its body, under its arms. Champions whose
@@ -289,6 +292,8 @@ export interface ComicActor {
    * straight down (Pangrove's, seen from the front).
    */
   crest?: { lean: number; tugs?: number[]; bent?: true };
+  /** Its head bowed, brow first: degrees, side on. A villager's only. */
+  nod?: number;
   /**
    * It holds out what is in its near paw: that arm swings `by` radians from
    * `at` ms on, and back by `until`; without one it stays out, in the still

@@ -51,7 +51,7 @@ import {
   type PlazaViewState,
 } from "./plaza-view";
 import {
-  PET_TRICK_SECONDS,
+  trickSeconds,
   PetAnimator,
   partsInOrder,
   spinTurn,
@@ -209,7 +209,7 @@ export class PlazaPet {
   constructor(skin: PetSkin) {
     this.skin = skin;
     this.gait = new PetGait(skin);
-    this.roam = new PetRoam(PET_ROAM, petCount + 1);
+    this.roam = new PetRoam(PET_ROAM, petCount + 1, skin.species);
     this.label = petSkinName(skin);
     this.anim = new PetAnimator(skin, ++petCount);
     for (const view of PET_VIEWS)
@@ -227,7 +227,11 @@ export class PlazaPet {
     return !!this.art.front && Number.isFinite(this.x);
   }
   /** Do `trick` now, for `seconds` (its usual length otherwise). */
-  play(trick: PetTrick, seconds = PET_TRICK_SECONDS[trick], lookX?: number) {
+  play(
+    trick: PetTrick,
+    seconds = trickSeconds(trick, this.skin.species),
+    lookX?: number,
+  ) {
     this.trick = trick;
     this.trickT = this.trickLen = Math.max(0.1, seconds);
     this.lookX = lookX ?? null;
@@ -360,7 +364,12 @@ export class PlazaPet {
     const trick = this.trick;
     this.pose =
       trick && !reduced
-        ? trickPose(trick, 1 - this.trickT / this.trickLen, time)
+        ? trickPose(
+            trick,
+            1 - this.trickT / this.trickLen,
+            time,
+            this.skin.species,
+          )
         : { lift: 0, tilt: 0, sx: 1, sy: 1 };
     this.lift = reduced
       ? 0
@@ -529,7 +538,13 @@ export class PlazaPet {
         time,
         { accTop: m.accTop, body: m.body },
         (after) =>
-          drawRigParts(g, partsInOrder(rig, this.anim, this.order), m, after),
+          drawRigParts(
+            g,
+            partsInOrder(rig, this.anim, this.order),
+            m,
+            this.anim.pose,
+            after,
+          ),
         stand,
       );
     } else {

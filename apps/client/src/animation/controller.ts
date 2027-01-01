@@ -57,6 +57,13 @@ export const RUN_THROUGH_AFTER: Partial<Record<AnimationState, number>> = {
   skill2: 240,
   skill3: 380,
 };
+/** What a winner does once it has celebrated: it stands and waves now and then
+ *  (the results' stage), `turn` s after the first of its team, or only stands
+ *  (a fight). */
+export interface Settles {
+  then: "waves" | "stands";
+  turn?: number;
+}
 export interface AnimationPose {
   /** Equipped raid appearance (skin and entrance affect the rig). */
   look?: RaidLoadout;
@@ -100,13 +107,15 @@ export interface AnimationPose {
   /** How far open its eyes are, 0 to 1, as its head turns (a story comic). */
   lids?: number;
   /**
-   * false: the skin draws nothing on the ground (its rings), a story
-   * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
+   * Of its skin, only what it wears or holds: no aura, floor ring, motes,
+   * trail, glints or scene (a story comic; skins/worn-fx.ts). Unset elsewhere.
    */
-  skinGround?: boolean;
+  wornOnly?: boolean;
   /** A floating champion stands on the ground (the results' stage, where it
    *  shares a line with fighters who stand), as Reduce motion shows it. */
   landed?: boolean;
+  /** Its victory plays once, and then it settles (calm-ending.ts). */
+  settles?: Settles;
   /**
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).

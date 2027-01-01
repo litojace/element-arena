@@ -70,24 +70,26 @@ export const withThing =
       trigger: (move, now, ms) => rig.trigger(move, now, ms),
       render(frame, x, y, now, scale, alpha) {
         rig.render(frame, x, y, now, scale, alpha);
-        // It changes sides with the figure, never mirrored itself.
+        // It changes sides with the figure; mirrored itself only if it points.
         const side = frame.order.facing === "left" ? -1 : 1;
         image.setRotation((side * (thing.tilt ?? 0) * Math.PI) / 180);
         image.setVisible(inHand(thing, frame.ms));
         const grown = thing.grows ? frame.changed : 1;
         const size = (thing.width / picture.width) * grown;
+        // By its scale, not setFlipX: that one shifts a smaller copy (setShare).
+        const turned = thing.points ? side : 1;
         if ((thing.tucked || thing.hugged) && rig.underArm?.(image)) {
           const at = { x: side * thing.x, y: -thing.up },
             { acting, order } = frame,
             held = acting
               ? leant(acting, order.facing, at)
               : { ...at, turned: 0 };
-          image.setPosition(held.x, held.y).setScale(size);
+          image.setPosition(held.x, held.y).setScale(turned * size, size);
           image.rotation += held.turned;
         } else
           image
             .setPosition(x + side * thing.x * scale, y - thing.up * scale)
-            .setScale(size * scale)
+            .setScale(turned * size * scale, size * scale)
             .setAlpha(alpha);
       },
       destroy() {

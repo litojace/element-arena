@@ -18,6 +18,7 @@ import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
 import { runeSeal, sealSide } from "./rune-seal";
 import { sealLift } from "./seal-lift";
+import { drawWornFx } from "./worn-fx";
 import { voidMoments, voidPlaying } from "./void-moments-fx";
 import { lerpColor } from "./fx-timing";
 
@@ -207,13 +208,9 @@ export interface FxContext {
     behind: Phaser.GameObjects.Graphics;
     front: Phaser.GameObjects.Graphics;
   };
-  /**
-   * Draw nothing on the ground: no ring, no rune circle's ticks (a story
-   * comic, where a ring at the fight's perspective sat too wide on the
-   * painted road: owner, 18 Dec). The skin's other effects stay. Unset in
-   * fights, stages and the Plaza.
-   */
-  noGround?: boolean;
+  /** Only what the fighter wears or holds (worn-fx.ts): a story comic.
+   *  Unset in fights, stages and the Plaza. */
+  wornOnly?: boolean;
   /**
    * How much of the wearer itself shows this frame, 0 to 1, for a moment
    * that closes round it (Goldmend's moon jar). Its rings, Aura, name and
@@ -502,7 +499,7 @@ function knightFloor(
       behind: true,
     });
   if (stage < 2) quietRing(ctx, color);
-  else if (!ctx.noGround) {
+  else {
     // A rune circle: a ring with glyph ticks that turns slowly.
     const k = 0.5 + Math.sin(now / 520) * 0.5;
     const w = 56 * sc;
@@ -537,6 +534,7 @@ export function drawSkinFx(
   stage: number,
 ) {
   if (!art) return;
+  if (ctx.wornOnly) return drawWornFx(ctx, art, stage);
   trail(ctx, art);
   moments(ctx, art, stage);
   crowdBurst(ctx, art);

@@ -2,6 +2,8 @@
 // (apps/client/src/story/comic/cast/), what bends or lies down in a panel,
 // and where the camera leaves them.
 import { describe, expect, it, vi } from "vitest";
+import { CLOSE_MS } from "../../apps/client/src/animation/face-change";
+import { moodsOf } from "../../apps/client/src/story/comic/acting/acts";
 import type { Facing } from "../../apps/client/src/story/comic/comic-types";
 import {
   GUESTS,
@@ -342,7 +344,13 @@ describe("a champion with nothing in its hands", () => {
     const hidden = new Set<object>();
     /** Whatever Phaser object the rig asks for: it takes every call. */
     const thing = (key = ""): any => {
-      const own: Record<string, unknown> = { x: 0, y: 0, rotation: 0 };
+      const own: Record<string, unknown> = {
+        x: 0,
+        y: 0,
+        rotation: 0,
+        flipX: false,
+        frame: { source: { resolution: 1 } },
+      };
       const it: any = new Proxy(own, {
         get: (o, name: string) =>
           name in o
@@ -431,12 +439,10 @@ describe("Halcyra's determined look", () => {
     for (const { at, panel } of panels)
       for (const a of panel.actors) {
         if (a.who !== "halcyra") continue;
-        const asked = [
-          ...(a.mood ? [{ at: 0, mood: a.mood }] : []),
-          ...(a.moods ?? []),
-        ];
-        for (const m of asked)
-          if (m.mood === "focus") expect(facingAt(a, m.at), at).toBe("down");
+        for (const m of moodsOf(a))
+          // (A new face is seen once the eyes have shut for it.)
+          if (m.mood === "focus")
+            expect(facingAt(a, m.at && m.at + CLOSE_MS), at).toBe("down");
       }
   });
 });

@@ -11,7 +11,7 @@ import type { FigureAsk } from "./harness/comic-figures";
  * Goldmend's motes held it up in the air, a tall hat made it smaller and a
  * flame left at home bigger). What it wears may reach over it, or hang a
  * little under its feet, and is never cut by the picture it is painted in.
- * No ring lies under it: tests/unit/skin-ground-off.test.ts.
+ * No aura lies under or round it: tests/unit/comic-skin-worn.test.ts.
  */
 const POSES = ["idle", "sit"] as const;
 /**

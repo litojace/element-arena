@@ -3083,10 +3083,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   const motif = motifOut(ctx);
   // While the motif is out the aura steps back to its pool and rim, so the
   // ultimate's frames cost no more than before.
-  // (A story comic draws no skin on the ground: FxContext.noGround.)
   const auraMode = motif ? "rim" : ctx.ambient ? "full" : "compact";
-  if (!ctx.noGround)
-    legendaryGroundAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), auraMode);
+  legendaryGroundAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), auraMode);
   if (auraMode === "full") legendaryBodyLight(frame);
   if (heritage) heritage.suit(frame);
   else if (pirate) pirateSuit(frame);

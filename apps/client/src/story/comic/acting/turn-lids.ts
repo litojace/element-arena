@@ -2,10 +2,9 @@
  * A head turns behind shut eyes (story-comics.md, "Acting"): who acts shuts
  * them just before its panel turns it, and opens them on its new side.
  */
+import { CLOSE_MS, OPEN_MS } from "../../../animation/face-change";
 import type { ComicActor } from "../comic-types";
 
-const CLOSE_MS = 70;
-const OPEN_MS = 100;
 /** Nearer than this to a turn's blink, a change of face would be a second. */
 export const SAME_BLINK_MS = 600;
 
