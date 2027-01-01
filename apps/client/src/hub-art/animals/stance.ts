@@ -23,7 +23,9 @@ export interface Stance {
   /** 1: the heel down, as a sitting animal's. */
   flat: number;
   lid: number;
+  /** The mouth open with the tongue out; `gape`, wide, as in a yawn. */
   open: number;
+  gape: number;
   /** The ears laid back. */
   back: number;
   /** 1: the near forepaw is in front of the face. */
@@ -50,6 +52,7 @@ export const stance = (tail: number[], o: Partial<Stance> = {}): Stance => ({
   flat: 0,
   lid: 0,
   open: 0,
+  gape: 0,
   back: 0,
   over: 0,
   tail,
@@ -77,6 +80,7 @@ export function blend(a: Stance, b: Stance, k: number): Stance {
     flat: between(a.flat, b.flat, k),
     lid: between(a.lid, b.lid, k),
     open: between(a.open, b.open, k),
+    gape: between(a.gape, b.gape, k),
     back: between(a.back, b.back, k),
     over: between(a.over, b.over, k),
     tail: b.tail.map((v, i) => between(a.tail[i], v, k)),

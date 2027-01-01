@@ -46,7 +46,7 @@ export interface Plan extends Spot {
   /** 0 on the ground, 1 up on the seat. */
   seated: number;
   /** What it will spring at, where it is hovering; gone once it sprang. */
-  prey: (Spot & { fled: number }) | null;
+  prey: (Spot & { came: number; fled: number }) | null;
 }
 export interface Habits {
   places: readonly Place[];
@@ -65,6 +65,9 @@ export const HOP_S = 0.62;
 /** Up again, and looking about, this long before it goes. */
 const RISE_S = 0.9;
 /** The ring it turns on before it lies down. */
+/** What a hunt is after: this far past where the paws come down (px), off
+ *  this long before they do, and out of sight this long after (s). */
+const PREY = { ahead: 20, earlyS: 0.26, goneS: 2.6 };
 const CIRCLE = { r: 13, s: 1.25 };
 
 /** A number from 0 to 1 for two whole numbers, always the same one. */
@@ -199,7 +202,15 @@ export function makeTimetable(h: Habits) {
     }
     const acts = actsOf(turn),
       spring = acts.findIndex((a) => a.do === "pounce"),
-      on = acts.reduce((sum, a) => sum + (a.ahead ?? 0), 0);
+      on = acts.reduce((sum, a) => sum + (a.ahead ?? 0), 0),
+      all = since,
+      // Off as the paws come down.
+      fled = Math.max(
+        0,
+        all -
+          acts.slice(0, spring + 1).reduce((sum, a) => sum + a.for, 0) +
+          PREY.earlyS,
+      );
     let gone = 0;
     for (let i = 0; i < acts.length; i++) {
       const act = acts[i],
@@ -211,12 +222,16 @@ export function makeTimetable(h: Habits) {
         continue;
       }
       const k = Math.min(1, since / act.for),
-        fled = i === spring ? since : i > spring ? 9 : 0,
         x = spot.x + (gone + (act.ahead ?? 0) * k) * place.face,
         prey =
-          spring < 0 || fled > 3
+          spring < 0 || fled > PREY.goneS
             ? null
-            : { x: spot.x + (on + 22) * place.face, y: spot.y, fled };
+            : {
+                x: spot.x + (on + PREY.ahead) * place.face,
+                y: spot.y,
+                came: all,
+                fled,
+              };
       if (base.left < RISE_S && !act.ahead)
         return {
           ...base,

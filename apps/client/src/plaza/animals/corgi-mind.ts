@@ -148,8 +148,15 @@ export function corgiMind(clear: (from: Spot, to: Spot) => boolean) {
         : { kind: "show", st: "bow", for: 2.8, at: () => show, rest: 30 };
     // Digging, or getting its nap, it has no time for anybody.
     if (["dig", "yawn", "lie"].includes(plan.do)) return null;
-    if (world.stir && ready("stir"))
-      return { kind: "stir", st: "alert", for: 2.6, rest: 30 };
+    const { stir } = world;
+    if (stir && ready("stir"))
+      return {
+        kind: "stir",
+        st: "alert",
+        for: 2.6,
+        at: () => stir,
+        rest: 30,
+      };
     if (
       rolls &&
       ready("ball") &&

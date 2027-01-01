@@ -148,9 +148,9 @@ const SCENES: Scene[] = [
     pet: "cat",
     at: "the lawn by the orange tree",
     doing: "stalk",
-    before: 2,
-    seconds: 11,
-    you: [-130, 70],
+    before: 2.6,
+    seconds: 11.5,
+    you: [-95, 84],
   },
   {
     name: "4-rub",
@@ -227,7 +227,7 @@ for (const s of SCENES)
     test.setTimeout(600_000);
     const page = await (
       await browser.newContext({
-        viewport: { width: 844, height: 390 },
+        viewport: { width: 852, height: 393 },
         deviceScaleFactor: 2,
       })
     ).newPage();

@@ -45,6 +45,9 @@ export interface Build {
   thick: { hind: number[]; front: number[] };
   /** How far the head comes down to sniff the ground. */
   stoop: number;
+  /** The head set lower (+) or higher on the page than the ground's tilt
+   *  puts it, so a turn on the spot neither grows nor shrinks it. */
+  settle: Record<Turned, number>;
   /** How much the body from the corner tips up to sit. */
   steep: number;
 }
@@ -119,7 +122,10 @@ export function drawTurned(
     crown = place(h, headF + p.low * 5, 0, headUp),
     skull: Pt = [
       crown[0] + p.tip * 7,
-      crown[1] + p.low * B.stoop + p.go * Math.sin(p.beat - 0.6) * 0.6,
+      crown[1] +
+        B.settle[h] +
+        p.low * B.stoop +
+        p.go * Math.sin(p.beat - 0.6) * 0.6,
     ],
     puff = 1 + p.breath * 0.04;
   hip[0] += sway * (corner ? 0.5 : 1);
@@ -162,7 +168,7 @@ export function drawTurned(
   const collar = () =>
     P.collar?.(
       g,
-      [(sho[0] + skull[0]) / 2, (sho[1] + skull[1]) / 2 + (away ? 1 : 3)],
+      [(sho[0] + skull[0]) / 2, (sho[1] + skull[1]) / 2 + (away ? -1.6 : 3)],
       h,
     );
   const head = () => {
@@ -217,7 +223,6 @@ export function drawTurned(
     head();
   } else if (h === "backSide") {
     leg(1);
-    neck();
     head();
     collar();
     leg(3);

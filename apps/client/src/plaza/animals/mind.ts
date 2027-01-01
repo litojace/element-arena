@@ -15,8 +15,9 @@ export interface World {
   ball: Spot;
   /** 0 by day, 1 at night. */
   night: number;
-  /** Something everybody looks up at: the Orb Shower, a goal. */
-  stir: boolean;
+  /** Where something is that everybody looks up at: an orb of the Orb
+   *  Shower, a goal. */
+  stir: Spot | null;
   /** The other animal. */
   other: Spot | null;
   calm: boolean;
@@ -60,6 +61,8 @@ const LOOKS_S = { still: 1.1, running: 0.4 };
 const FRESH = -1;
 /** It stops this short of what it runs after (px). */
 const SHORT = 44;
+/** It takes this long to act on what it notices (s). */
+const REACT_S = 0.3;
 /** Moving faster than this it walks. */
 const WALKS = 9;
 
@@ -147,7 +150,7 @@ export class Mind {
       const w = this.notice(m, plan, world, (k) => !this.cool.has(k));
       if (w) {
         this.whim = w;
-        this.whimS = 0;
+        this.whimS = -REACT_S;
         this.looked = FRESH;
       }
     }
@@ -160,7 +163,7 @@ export class Mind {
     this.was = { x, y };
     m.x = x;
     m.y = y;
-    const w = this.whim,
+    const w = this.acting,
       does =
         w?.st ?? (world.night > 0.5 && plan.atNight ? plan.atNight : plan.do),
       low = does === "stalk" || does === "pounce";
@@ -196,6 +199,11 @@ export class Mind {
     return m;
   }
 
+  /** The whim it acts on, once it has taken in what it saw. */
+  private get acting(): Whim | null {
+    return this.whimS >= 0 ? this.whim : null;
+  }
+
   /** Time to look again where to face. */
   private looks(every: number): boolean {
     if (this.looked !== FRESH && this.looked < every) return false;
@@ -210,7 +218,7 @@ export class Mind {
 
   /** Off after something, or back to its place. */
   private stray(dt: number, plan: Plan) {
-    const after = this.whim?.after;
+    const after = this.acting?.after;
     let tx = 0,
       ty = 0,
       speed = BACK;

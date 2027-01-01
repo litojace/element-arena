@@ -406,6 +406,44 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     );
 
   /** The open mouth and its tongue, hung from the lip at (0, 0). */
+  /** The mouth open wide, for a yawn or a bark: the dark of it, the tongue
+   *  lying inside, and the white chin under it. */
+  const gape = () =>
+    memo("corgi-gape", () =>
+      bake(18, 18, 8, 3, (g) => {
+        outline([
+          [-5.4, -1],
+          [5, -1],
+          [5.6, 4],
+          [4.4, 9],
+          [0.6, 11.4],
+          [-3.6, 9.4],
+          [-5.6, 4],
+        ])(g);
+        fillLine(g, WHITE, LINE, PEN);
+        soft(g, 0.4, 10, 4.4, 1.8, "#b99a9c", 0.6);
+        outline([
+          [-3.9, -1],
+          [3.8, -1],
+          [4.2, 3.6],
+          [3, 7.2],
+          [0.4, 8.8],
+          [-2.6, 7.4],
+          [-4.2, 3.6],
+        ])(g);
+        fillLine(g, "#5e1e2c", "#3c1220", 0.5);
+        outline([
+          [-2.4, 5.4],
+          [0.3, 4],
+          [3, 5.2],
+          [2.4, 7.2],
+          [0.4, 8.2],
+          [-1.9, 7.3],
+        ])(g);
+        fillLine(g, "#ff8597", "#b3445a", 0.4);
+        soft(g, 0, 5.6, 1.4, 0.8, "#ffffff", 0.5);
+      }),
+    );
   const jaw = () =>
     memo("corgi-jaw", () =>
       bake(14, 14, 6, 2, (g) => {
@@ -621,7 +659,16 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       beat = w.stride * Math.PI * 4,
       bob = go * (Math.cos(beat) * 0.8 - 0.4) - yap * 1.2,
       breath = Math.sin(t * (o.pant ? 9 : 2.6)) * (o.pant ? 0.25 : 0.18);
-    ground.draw(g, heading, x, y, s);
+    // On its back it lies along the ground, head and all.
+    if (st === "roll")
+      ground.draw(
+        g,
+        heading,
+        x + 7 * turned(w.turn) * s,
+        y - 1.6 * s,
+        s * 1.34,
+      );
+    else ground.draw(g, heading, x, y, s);
     const digs = hold(w, "digs", st === "dig" ? 1 : 0, dt, 9),
       hole = hold(w, "hole", st === "dig" ? 1 : 0, dt, 1.5),
       dries = hold(w, "dries", o.wet && st === "shake" ? 1 : 0, dt, 9);
@@ -655,7 +702,11 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
           breath,
           tip: o.tip ?? 0,
           low: Math.max(sniff, bow * 0.2, Math.min(1, hs.head[1] / 14)),
-          open: Math.max(yap, hs.open, pant * (0.8 + Math.sin(t * 9) * 0.12)),
+          open: Math.max(
+            yap * 0.6,
+            hs.open,
+            pant * (0.8 + Math.sin(t * 9) * 0.12),
+          ),
           flick: swell(t % 5.3, 0, 0.24, 0.1) * 0.4,
           lid: Math.max(hs.lid, swell(t % 4.4, 0, 0.2, 0.08)),
           at: t,
@@ -760,13 +811,13 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
       nod = go * Math.sin(beat - 0.6) * 0.7,
       root: Pt = [sho[0] + 5 - low * 2.4, sho[1] - 5 + low * 3.6],
       head: Pt = [
-        root[0] + 5.6 + low * 10.8 - sit * 1 + yap * 1 + hs.head[0],
+        root[0] + 5.6 + low * 10.8 - sit * 1 + yap * 2.6 + hs.head[0],
         root[1] -
           10.4 +
           low * 15.8 +
           nod +
           Math.sin(t * 1.4) * 0.35 -
-          yap * 1.6 +
+          yap * 0.6 +
           sniff * Math.sin(t * 11) * 0.7 +
           hs.head[1],
       ];
@@ -778,7 +829,7 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     g.translate(head[0], head[1]);
     g.rotate(
       low * 0.42 -
-        yap * 0.2 +
+        yap * 0.12 +
         Math.sin(t * 0.7) * 0.05 * (1 - go) * (1 - hs.lid) +
         hs.nod,
     );
@@ -788,8 +839,16 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
     blit(g, ear(true), 6.6, -7.6, 1, false, 1, 0.3 - flop);
     blit(g, ear(false), -5.8, -7.4, 1, false, 1, -0.24 - flop - flick);
     blit(g, skull(), 0, 0);
-    const wide = Math.max(yap, hs.open, pant * (0.8 + Math.sin(t * 9) * 0.12));
-    if (wide > 0.04) {
+    const wide = Math.max(hs.open, pant * (0.8 + Math.sin(t * 9) * 0.12)),
+      shout = Math.max(hs.gape, yap * 0.78);
+    if (shout > 0.04) {
+      g.save();
+      g.translate(8, 5.4);
+      g.scale(0.84 + shout * 0.16, shout);
+      blit(g, gape(), 0, 0);
+      g.restore();
+    }
+    if (wide > 0.04 && shout <= 0.04) {
       g.save();
       g.translate(8, 6.4);
       g.scale(0.7 + wide * 0.3, wide);
@@ -931,7 +990,9 @@ export function makeCorgi(K: AnimalKit, B: Brushes) {
   /** Every part, painted now rather than when it is first seen. */
   function warm() {
     ground.warm();
-    [torso, haunch, neck, skull, muzzle, jaw, tail].forEach((part) => part());
+    [torso, haunch, neck, skull, muzzle, jaw, gape, tail].forEach((part) =>
+      part(),
+    );
     for (const v of [true, false]) {
       ear(v);
       eyes(v);

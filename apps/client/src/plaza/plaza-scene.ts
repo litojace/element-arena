@@ -1167,10 +1167,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (b) cheerWearer(b, performance.now());
     }
     if (n.kind === "goal") {
-      animals.hearGoal();
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
+      animals.hearGoal(mouth);
       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
       else {
         if (options.onScreen()) options.pitch?.goal(mouth, P);
@@ -6027,7 +6027,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         people: BODIES(),
         ball,
         night: night(),
-        stir: ev.on,
+        orbs: ev.on ? ev.orbs : [],
         calm: reduced,
       });
       near =

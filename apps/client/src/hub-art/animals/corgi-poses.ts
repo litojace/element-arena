@@ -97,19 +97,19 @@ export const CORGI_POSES = {
         [0, 0],
         [0, 0],
         [0, 0],
-        [1 + dream * 1.4, -Math.abs(dream) * 0.9],
+        [17 + dream * 1.4, -Math.abs(dream) * 0.9],
       ],
       lid: 1,
-      back: 0.16,
+      back: 0.95,
     });
   },
   /** A yawn with its whole head, before it lies down. */
   yawn: (since) => {
     const k = swell(since, 0.1, 1.3, 0.4);
     return stance(UP, {
-      head: [-0.6 * k, -1.4 * k],
-      nod: -0.24 * k,
-      open: k,
+      head: [-0.6 * k, -1.2 * k],
+      nod: -0.42 * k,
+      gape: k,
       lid: k,
       back: k * 0.3,
     });

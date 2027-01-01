@@ -9,7 +9,7 @@ import {
   CORGI_TURN_S,
   corgiMind,
 } from "./corgi-mind";
-import type { World } from "./mind";
+import { nearest, type World } from "./mind";
 import { peopleWatcher, type Seen } from "./people";
 import { makeTimetable, type Plan, type Spot } from "./timetable";
 
@@ -21,7 +21,11 @@ const DOG = 0.8,
 const SEAT = { x: -14, y: -18 };
 
 /** What the scene says is round them. */
-type Around = Omit<World, "other" | "people"> & { people: readonly Seen[] };
+type Around = Omit<World, "other" | "people" | "stir"> & {
+  people: readonly Seen[];
+  /** The Orb Shower's orbs. */
+  orbs: readonly Spot[];
+};
 
 /** A straight walk over ground a body could stand on. */
 function clear(a: Spot, b: Spot) {
@@ -103,14 +107,15 @@ export function makePlazaAnimals(o: {
     };
   }
 
-  /** Seconds left of a cheer they have just heard. */
-  let cheer = 0;
+  /** A cheer they have just heard: where, and its seconds left. */
+  const cheer = { x: 0, y: 0, s: 0 };
   /** On to `now` (ms, the server's clock). */
   function step(dt: number, now: number, around: Around) {
     const world = { ...around, people: watch(around.people, dt) };
     calm = world.calm;
-    cheer = Math.max(0, cheer - dt);
-    const stir = world.stir || cheer > 0;
+    cheer.s = Math.max(0, cheer.s - dt);
+    const stirFor = (me: Spot) =>
+      cheer.s > 0 ? cheer : nearest(around.orbs, me, Infinity);
     const c = mind.cat.mood,
       d = mind.corgi.mood;
     catPlan = day.cat(now);
@@ -118,10 +123,10 @@ export function makePlazaAnimals(o: {
     dogPlan = sent ? sentPlan(dt) : day.corgi(now);
     mind.corgi.step(dt, dogPlan, {
       ...world,
-      stir,
+      stir: stirFor(d),
       other: down ? c : null,
     });
-    mind.cat.step(dt, catPlan, { ...world, stir, other: d });
+    mind.cat.step(dt, catPlan, { ...world, stir: stirFor(c), other: d });
     const near = world.people.some(
       (p) => Math.hypot(p.x - bench.x, p.y - bench.y) < 120,
     );
@@ -177,21 +182,24 @@ export function makePlazaAnimals(o: {
       { eyes },
     );
   }
-  /** The butterfly it is after: over the grass, then up and away. */
+  /** The butterfly it is after: down to the grass, then up and away. */
   function drawPrey(g: Ctx, t: number) {
     const p = catPlan?.prey;
     if (!p) return;
-    const k = p.fled,
+    const up = Math.max(0, 1 - p.came / 1.3) ** 2,
+      k = p.fled,
+      // Down on the grass it all but rests.
+      still = 0.35 + 0.65 * Math.min(1, up * 4 + k * 3),
       face = catPlan!.place.face;
     g.save();
-    g.globalAlpha *= Math.max(0, 1 - k / 2.6);
+    g.globalAlpha *= Math.min(1, p.came / 0.5, Math.max(0, 2.6 - k) / 0.9);
     art.butterfly(
       g,
       t,
-      p.x + Math.sin(t * 1.7) * 3 + k * 34 * face,
-      p.y - 9 + Math.sin(t * 2.6) * 3 - k * 46,
-      "#ffd65b",
-      1,
+      p.x + Math.sin(t * 1.7) * 3 * still + (up * 46 + k * 26) * face,
+      p.y - 15 + Math.sin(t * 2.6) * 3 * still - up * 52 - k * 40,
+      "#c9a3ff",
+      1.15,
       who.prey,
     );
     g.restore();
@@ -204,7 +212,7 @@ export function makePlazaAnimals(o: {
   }
   return {
     step,
-    hearGoal: () => void (cheer = 1.5),
+    hearGoal: (at: Spot) => void Object.assign(cheer, at, { s: 1.5 }),
     drawEyes,
     drawDog,
     drawCat,

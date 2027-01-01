@@ -67,6 +67,33 @@ const DAYS = [
   },
 ];
 
+describe("what the cat looks at is there", () => {
+  it("hunts a butterfly in front of it, and looks after it", () => {
+    const day = catDay(),
+      seen = new Set<string>();
+    for (let t = 0; t < HOUR; t += 50) {
+      const p = day(T0 + t);
+      if (!["stalk", "wiggle", "pounce", "lookUp"].includes(p.do)) continue;
+      if (p.seated) continue;
+      expect(p.prey, `${p.do} at nothing`).not.toBeNull();
+      const ahead = (p.prey!.x - p.x) * p.face;
+      expect(ahead, p.do).toBeGreaterThan(15);
+      expect(ahead, p.do).toBeLessThan(95);
+      // It is there until the paws come down, and then it is off.
+      if (p.do === "stalk" || p.do === "wiggle") expect(p.prey!.fled).toBe(0);
+      if (p.do === "lookUp") expect(p.prey!.fled).toBeGreaterThan(0);
+      seen.add(p.do);
+    }
+    expect([...seen].sort()).toEqual(["lookUp", "pounce", "stalk", "wiggle"]);
+  });
+  it("looks down at the water from the bank", () => {
+    const pond = catPlaces(PLAZA_BENCHES[2]).find(
+      (p) => p.name === "the pond",
+    )!;
+    expect((PLAZA_POND.x - pond.x) * pond.face).toBeGreaterThan(0);
+  });
+});
+
 describe.each(DAYS)("$name's day", ({ make, speed, places }) => {
   it("is the same for whoever opens the Plaza, whenever they do", () => {
     const early = make();
@@ -196,7 +223,7 @@ describe("minds", () => {
     people: [],
     ball: { x: 2280, y: 900 },
     night: 0,
-    stir: false,
+    stir: null,
     other: null,
     calm: false,
     ...o,
@@ -233,7 +260,7 @@ describe("minds", () => {
         mind.step(
           1 / 30,
           at({ do: "walk", x: 1000 + i * 3, left: 0 }),
-          world({ people: [somebody({ emoteT: 3 })], stir: true }),
+          world({ people: [somebody({ emoteT: 3 })], stir: { x: 0, y: 0 } }),
         );
       expect(mind.whimKind).toBeNull();
       expect(mind.mood.x).toBe(1087);
@@ -314,9 +341,10 @@ describe("minds", () => {
     expect(far).toBeGreaterThan(100);
     expect(dog.mood.x).toBeCloseTo(1000, 1);
     const other = corgiMind(anywhere);
-    for (let i = 0; i < 20; i++)
-      other.step(1 / 30, at({}), world({ stir: true }));
+    for (let i = 0; i < 40; i++)
+      other.step(1 / 30, at({}), world({ stir: { x: 600, y: 900 } }));
     expect(other.mood.st).toBe("alert");
+    expect(other.mood.face, "toward it").toBe(-1);
   });
   it("on its back it stays the way it lies, whoever walks round it", () => {
     const dog = corgiMind(anywhere),

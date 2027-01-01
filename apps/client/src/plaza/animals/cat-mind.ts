@@ -1,13 +1,14 @@
 import { gone, Mind, nearest, type Whim } from "./mind";
 import { HOP_S, type Act, type Place, type Spot } from "./timetable";
 
-/** After a miss: nothing happened, it was only going to wash. */
+/** A butterfly comes down on the grass in front of it. After the miss it
+ *  looks after it, and then: nothing happened, it was only going to wash. */
 const HUNT: readonly Act[] = [
-  { do: "lookDown", for: 1.2 },
-  { do: "stalk", for: 3.4, ahead: 34 },
+  { do: "lookDown", for: 1.8 },
+  { do: "stalk", for: 3, ahead: 26 },
   { do: "wiggle", for: 1.5 },
-  { do: "pounce", for: HOP_S, ahead: 44 },
-  { do: "stand", for: 1.1 },
+  { do: "pounce", for: HOP_S, ahead: 40 },
+  { do: "lookUp", for: 2 },
   { do: "wash", for: 99 },
 ];
 
@@ -50,9 +51,9 @@ export const catPlaces = (bench: Spot): readonly Place[] => [
   },
   {
     name: "the lawn by the orange tree",
-    x: 1668,
+    x: 1592,
     y: 1226,
-    face: -1,
+    face: 1,
     acts: [HUNT],
   },
   {
@@ -92,8 +93,15 @@ export function catMind(clear: (from: Spot, to: Spot) => boolean) {
     // Busy with a hunt, a trunk or a post, it sees nobody.
     if (!["sit", "wash", "lie", "lookDown"].includes(plan.do)) return null;
     if (plan.prey) return null;
-    if (world.stir && ready("stir"))
-      return { kind: "stir", st: "lookUp", for: 3, rest: 30 };
+    const { stir } = world;
+    if (stir && ready("stir"))
+      return {
+        kind: "stir",
+        st: "lookUp",
+        for: 3,
+        at: () => stir,
+        rest: 30,
+      };
     const close = nearest(world.people, me, 62);
     if (close && ready("crowd"))
       // Too near: it turns its back on them.

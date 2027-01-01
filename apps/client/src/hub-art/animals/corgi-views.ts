@@ -34,6 +34,7 @@ const BUILD: Build = {
   apart: { hind: 5.6, front: 4.8 },
   thick: { hind: [4.8, 3.4, 2.5, 2.4], front: [4.2, 3.2, 2.4, 2.4] },
   stoop: 13,
+  settle: { front: -2.4, frontSide: 0, backSide: 8, back: 8.4 },
   steep: 0.5,
 };
 

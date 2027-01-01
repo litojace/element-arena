@@ -33,6 +33,7 @@ const BUILD: Build = {
   sat: { hip: [4, -6], shoulder: [-3, 5], head: [-6, 5.4] },
   apart: { hind: 3.9, front: 3.3 },
   thick: { hind: [3.9, 2.8, 1.9, 1.8], front: [3.4, 2.5, 1.8, 1.8] },
+  settle: { front: -1, frontSide: 0, backSide: 6, back: 7 },
   stoop: 11,
   steep: 0.56,
 };
