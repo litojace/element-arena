@@ -141,6 +141,9 @@ prompt: only the pace, the tune and who plays loudest change.
 
 ## Episode 2: the cues
 
+**Approved by the owner (31 Dec 2026).** Nothing in it changes without the
+owner's word.
+
 Seconds of the new times (`ec3f60312`, 178.9 s), as they are cut in
 `scripts/series/episodes/ep2/sound/library-cues.ts`; `with-library.mts` beside it makes
 the sound and checks it. Every cut is on a beat, faded over 0.05 s.
