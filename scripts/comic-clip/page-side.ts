@@ -7,6 +7,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { setSelected } from "../../apps/client/src/app/app-state";
 import { readComic } from "../../apps/client/src/story/comic/read-comic";
+import { openPremiere } from "../../apps/client/src/story/premiere/premiere";
 import type { ComicAudio } from "../../apps/client/src/story/comic/comic-sounds";
 import {
   SoundBeds,
@@ -77,12 +78,24 @@ const recorder: ComicAudio = {
   },
 };
 
+/** Who the player is, if the script names one. */
+function playAs(you: string | undefined) {
+  if (you === undefined) return;
+  if (!(you in CHARACTERS))
+    throw new Error(`comic-clip: YOU=${you} is no champion's id`);
+  setSelected(you as CharacterId);
+}
+
+/** The story's premiere, as a new player's Lobby opens it. */
+export function openPremiereFilmed({ you }: { you?: string }) {
+  playAs(you);
+  openPremiere(recorder, () => true).catch((error: unknown) =>
+    console.error(error),
+  );
+}
+
 export function openFilmed({ id, you }: { id: string; you?: string }) {
-  if (you !== undefined) {
-    if (!(you in CHARACTERS))
-      throw new Error(`comic-clip: YOU=${you} is no champion's id`);
-    setSelected(you as CharacterId);
-  }
+  playAs(you);
   readComic(id, recorder).catch((error: unknown) => console.error(error));
 }
 

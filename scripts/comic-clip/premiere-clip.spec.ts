@@ -1,0 +1,91 @@
+/**
+ * The story's premiere (story/premiere/) filmed from the game: a clip with
+ * its sounds, and sheets of its frames to check one by one.
+ *
+ *   YOU=tidefin OUT=/tmp/clips npx playwright test premiere-clip \
+ *     --config scripts/comic-clip/playwright.config.ts --trace off
+ *
+ * Options: LANGS=en,vi (default en); SIZE=852x393; YOU=<champion>,<champion>;
+ * STRIP=0.5 for the sheets alone, a frame every that many seconds, without a
+ * clip; TITLE=4 for how long it stays on the title, s; MOTION=reduced.
+ * Time is stepped, never real, as in comic-clip.spec.ts.
+ */
+import { expect, test } from "@playwright/test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { encodeClip, encodeStrip } from "./encode";
+import { call, FPS, openAsAPhone, step, STEP } from "./stepped";
+
+const LANGS = (process.env.LANGS ?? "en").split(",");
+const [WIDTH, HEIGHT] = (process.env.SIZE ?? "852x393").split("x").map(Number);
+const PLAYERS = (process.env.YOU ?? "tidefin").split(",");
+const STRIP = Number(process.env.STRIP ?? 0);
+const TITLE_FRAMES = Math.round(Number(process.env.TITLE ?? 4) * FPS);
+const OUT = resolve(process.env.OUT ?? "comic-clips");
+const REDUCED = process.env.MOTION === "reduced";
+/** A premiere longer than this is stuck. */
+const MOST_FRAMES = 90 * FPS;
+
+for (const you of PLAYERS)
+  for (const lang of LANGS)
+    test(`the premiere as ${you} in ${lang}`, async ({ browser }) => {
+      const { context, page } = await openAsAPhone(browser, {
+        size: { width: WIDTH, height: HEIGHT },
+        lang,
+        scale: STRIP ? 1 : 2,
+        reduced: REDUCED,
+      });
+      page.on("pageerror", (e) => console.log(`[premiere] ${e.message}`));
+      await call(page, "openPremiereFilmed", { you });
+      const film = page.locator(".story-comic.is-premiere");
+      await expect
+        .poll(
+          async () => {
+            await page.clock.runFor(STEP);
+            return film.count();
+          },
+          { timeout: 60_000, intervals: [20] },
+        )
+        .toBe(1);
+
+      const from = await page.evaluate(() => performance.now());
+      const frames = mkdtempSync(join(tmpdir(), "premiere-clip-"));
+      const every = STRIP ? Math.round(STRIP * FPS) : 1;
+      const titled = page.locator(".sp-title");
+      let titledAt = -1,
+        shots = 0,
+        frame = 0;
+      for (; frame < MOST_FRAMES; frame++) {
+        await call(page, "stepAnimations", 0);
+        if (frame % every === 0)
+          await page.screenshot({
+            path: join(frames, `${String(shots++).padStart(4, "0")}.jpg`),
+            type: "jpeg",
+            quality: 92,
+            animations: "allow",
+          });
+        await step(page, frame);
+        if (titledAt < 0 && (await titled.count())) titledAt = frame;
+        if (titledAt >= 0 && frame - titledAt >= TITLE_FRAMES) break;
+      }
+      expect(titledAt, "the premiere never reached its title").toBeGreaterThan(
+        -1,
+      );
+      mkdirSync(OUT, { recursive: true });
+      const name = join(
+        OUT,
+        `premiere-${you}-${lang}-${WIDTH}x${HEIGHT}${REDUCED ? "-reduced" : ""}`,
+      );
+      if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
+      else {
+        const sound = await call(page, "soundtrack", from);
+        encodeClip(frames, `${name}.mp4`, sound);
+        writeFileSync(
+          `${name}.json`,
+          JSON.stringify({ film: titledAt / FPS, heard: sound.heard }),
+        );
+      }
+      console.log(`${name}: film ${(titledAt / FPS).toFixed(1)} s`);
+      await context.close();
+    });
