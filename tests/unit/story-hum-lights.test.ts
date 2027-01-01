@@ -7,7 +7,6 @@ import {
 } from "../../packages/shared/src/raid-roster";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import { KEEPER_NOTES } from "../../apps/client/src/story/comic/cues/notes";
 import {
   humSoFar,
   noteBack,
@@ -77,7 +76,7 @@ describe("the Keepers' lights", () => {
     }).panels;
     expect(panel.backdrop).toBe("hum-6");
     expect(panel.cues).toEqual(before.cues);
-    expect(panel.cues?.[0]).toMatchObject({ semitones: KEEPER_NOTES.la });
+    expect(panel.cues?.[0]).toMatchObject({ cue: "givesLa" });
     expect(panel.caption).toBe(LINE);
     expect(panel.captionAt).toBe(before.captionThen?.[0].at);
     expect(panel.captionThen).toBeUndefined();

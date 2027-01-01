@@ -148,7 +148,7 @@ const EVENTS: {
   },
   {
     page: ["ch4.morning", "first-light"],
-    cue: "yawn",
+    cue: "yawnNear",
     motion: beat("snoozaku"),
     off: 220,
   },
