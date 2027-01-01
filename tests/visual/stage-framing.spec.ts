@@ -1,0 +1,179 @@
+import { expect, test, type Page } from "@playwright/test";
+import { EFFECT_BOXES } from "../../apps/client/src/skins/effect-boxes";
+import { ownScene } from "../../apps/client/src/skins/own-scene";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { wornEffects } from "../../scripts/effect-spread/measure";
+import { openLobby, settle } from "./helpers";
+import { shopServer } from "./shop-server";
+import { readInk, watchInk, type StageInk } from "./stage-ink";
+import { setInsets } from "./ui-measure";
+
+// Owner, 1 Jan 2027: an entrance or a victory in the Shop's preview stood on
+// the panel's bottom edge with half the panel empty over it, its feet and its
+// floor under a band of color. Each one is shown whole, in the middle of the
+// room its stage has free (shop-stage-camera.ts).
+
+/** How far the middle of what shows may be from the free room's (a share of
+ *  it): what a scene throws loose isn't framed. */
+const OFF_CENTER = 0.06;
+/** The fighter's size in the largest scene, of its size at rest. */
+const LEAST_FIGHTER = 0.65;
+
+const SIZES = [
+  { width: 667, height: 375, all: true },
+  { width: 844, height: 390 },
+  { width: 852, height: 393, island: true },
+  { width: 1440, height: 900 },
+] as const;
+type Slot = "entrance" | "victory";
+
+/** The effects that ask most of a stage: the farthest one each way, and the
+ *  smallest. SWEEP_ALL=1 plays every one at every size (about 25 minutes). */
+function extremes(ids: readonly string[]) {
+  const most = (by: (b: (typeof EFFECT_BOXES)[string]) => number) =>
+    ids.reduce((a, b) => (by(EFFECT_BOXES[b]) > by(EFFECT_BOXES[a]) ? b : a));
+  return new Set([
+    most((b) => b.left + b.right),
+    most((b) => b.up),
+    most((b) => b.down),
+    most((b) => b.left - b.right),
+    most((b) => b.right - b.left),
+    most((b) => -b.left - b.right - b.up),
+  ]);
+}
+
+function problems(id: string, rest: number, seen: StageInk, touch: boolean) {
+  const { ink, free, cut, unit, frames } = seen,
+    wrong: string[] = [];
+  if (frames < 10) return [`${id}: only ${frames} frames seen`];
+  const wide = free.right - free.left,
+    tall = free.bottom - free.top,
+    dx = (ink.left + ink.right - free.left - free.right) / 2,
+    dy = (ink.top + ink.bottom - free.top - free.bottom) / 2;
+  if (cut.length) wrong.push(`ink on the ${cut} edge`);
+  if (ink.left < free.left || ink.right > free.right)
+    wrong.push(
+      `${Math.round(free.left - ink.left)} px past the left, ${Math.round(ink.right - free.right)} past the right`,
+    );
+  if (ink.bottom > free.bottom)
+    wrong.push(`${Math.round(ink.bottom - free.bottom)} px under the foot`);
+  if (ink.top < free.top)
+    wrong.push(`${Math.round(free.top - ink.top)} px over the top`);
+  if (Math.abs(dx) > wide * OFF_CENTER || Math.abs(dy) > tall * OFF_CENTER)
+    wrong.push(`${Math.round(dx)}, ${Math.round(dy)} px off the middle`);
+  if (unit[1] - unit[0] > 0.005 * unit[0])
+    wrong.push(`the camera moved: ${unit}`);
+  if (unit[0] < rest * LEAST_FIGHTER)
+    wrong.push(`the fighter at ${(unit[0] / rest).toFixed(2)} of its size`);
+  if (process.env.SWEEP_LOG)
+    console.log(
+      [
+        id,
+        touch ? (seen.wide ? "wide" : "own") : "",
+        `dx ${Math.round(dx)} dy ${Math.round(dy)}`,
+        `size ${(unit[0] / rest).toFixed(2)}`,
+        wrong.join("; "),
+      ].join(" | "),
+    );
+  return wrong.map((w) => `${id}: ${w}`);
+}
+
+const unitNow = (page: Page) =>
+  page.evaluate(() => {
+    const live = document.querySelector<HTMLElement>(".shop-live-stage")!,
+      box = live.querySelector(".stage-light")!.getAttribute("viewBox")!;
+    return live.offsetWidth / Number(box.split(" ")[2]);
+  });
+
+for (const size of SIZES)
+  for (const slot of ["entrance", "victory"] as Slot[]) {
+    const touch = size.height <= 500,
+      all = "all" in size || !!process.env.SWEEP_ALL;
+    test.describe(`${size.width}×${size.height}`, () => {
+      test.use({
+        viewport: { width: size.width, height: size.height },
+        isMobile: touch,
+        hasTouch: touch,
+      });
+      test.setTimeout(900_000);
+
+      // One of Voltkit's skins for each scene a skin brings of its own.
+      const skinOf = new Map(
+          CHAMPION_SKINS.filter((s) => s.champion === "voltkit").flatMap(
+            ({ id }) => {
+              const own = ownScene(slot, id);
+              return own ? [[own.id as string, id] as const] : [];
+            },
+          ),
+        ),
+        worn = wornEffects(slot),
+        pick = (ids: string[]) =>
+          all ? ids : ids.filter((id) => extremes(ids).has(id));
+
+      test(`every ${slot} plays whole, in the middle of its stage`, async ({
+        page,
+      }) => {
+        const skins = pick([...skinOf.keys()]).map((id) => skinOf.get(id)!),
+          items = pick([...worn]);
+        await page.addInitScript(
+          () => ((window as any).__savedFighter = "voltkit"),
+        );
+        await shopServer(page, {
+          owned: [...skins, ...items],
+          raids: { cosmetics: items },
+          loadout: {},
+        } as never);
+        await openLobby(page);
+        if ("island" in size)
+          await setInsets(page, { top: 0, right: 59, bottom: 21, left: 59 });
+        await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
+        const live = page.locator(".fit-stage .shop-live-stage");
+        await expect(live).toHaveClass(/is-ready/, { timeout: 40_000 });
+        await settle(page);
+        const rest = await unitNow(page),
+          wrong: string[] = [];
+        await watchInk(page);
+
+        /** Waits until the scene now on has played, and judges it. */
+        const judge = async (id: string) => {
+          await page.waitForFunction(() => {
+            const live = document.querySelector<HTMLElement>(
+              ".fit-room .shop-live-stage",
+            )!;
+            return (
+              live.dataset.previewAction === "idle" ||
+              Number(live.dataset.animationTime) > 3300
+            );
+          });
+          wrong.push(...problems(id, rest, await readInk(page), touch));
+          await expect(page.locator(".fit-room")).not.toHaveAttribute(
+            "data-wide-stage",
+            /./,
+          );
+        };
+        const tap = (selector: string) =>
+          page.locator(selector).first().click();
+        // (Its own skin last: its scene plays where none is worn.)
+        await tap(`[data-fit-slot="${slot}"]`);
+        for (const id of items) {
+          await tap(`.fit-room [data-ui-item="${id}"]`);
+          await readInk(page);
+          await judge(id);
+        }
+        if (skins.length) {
+          await tap('.fit-room [data-ui-item="none"]');
+          for (const [id, skin] of skinOf) {
+            if (!skins.includes(skin)) continue;
+            await tap('[data-fit-slot="skin"]');
+            await tap(`.fit-room [data-ui-item="${skin}"]`);
+            await expect(live).toHaveClass(/is-ready/);
+            await expect(live).not.toHaveAttribute("aria-busy", "true");
+            await readInk(page);
+            await tap(`[data-fit-play="${slot}"]`);
+            await judge(id);
+          }
+        }
+        expect(wrong).toEqual([]);
+      });
+    });
+  }
