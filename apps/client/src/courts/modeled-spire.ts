@@ -294,10 +294,13 @@ export const MODELED_ZONES: Partial<Record<number, ModeledZone>> = {
         [190, 196, 214],
         [92, 100, 140],
       ],
-      // In the gaps between the towers, clear of the floor and of the fight's words.
+      // Close by the court (a computer shows little more beside it), never over
+      // the floor nor behind the fight's words. A climb begins on the left, so the
+      // first, which Low and Reduce motion keep, is there; then the sides take turns.
       bolts: [
-        { x: 1672, y: -96, long: 236, shape: 0 },
-        { x: -62, y: -92, long: 236, shape: 1 },
+        { x: -51, y: -92, long: 236, shape: 1 },
+        { x: 1651, y: 0, long: 236, shape: 0 },
+        { x: -46, y: -70, long: 200, shape: 0 },
         { x: 1962, y: -90, long: 190, shape: 1, turned: true },
       ],
       stars: [

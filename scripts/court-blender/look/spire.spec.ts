@@ -34,16 +34,9 @@ const ZONE = Number(process.env.ZONE ?? 1),
 /** The scene goes on by the clip's own clock, a picture a tick. */
 async function film(page: Page, folder: string) {
   mkdirSync(folder, { recursive: true });
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
   for (let tick = 0; tick < CLIP_TICKS; tick++) {
-    await page.evaluate((tick) => {
-      const w = window as any,
-        { loop } = w.__spireGame;
-      if (!tick) {
-        loop.sleep();
-        w.__clipFrom = loop.time;
-      }
-      loop.step(w.__clipFrom + ((tick + 1) * 1000) / 30);
-    }, tick);
+    await page.clock.runFor(1000 / 30);
     const path = join(folder, `${String(tick).padStart(4, "0")}.jpg`);
     await page.screenshot({ path, type: "jpeg", quality: 88, scale: "css" });
   }
@@ -71,6 +64,7 @@ for (const size of SIZES)
         { level: LEVEL, still: STILL },
       );
       const page = await context.newPage();
+      if (CLIP_TICKS) await page.clock.install();
       await hookGame(page);
       await openHub(page);
       if (ZONE > 1) await raiseFloors(page, (ZONE - 1) * 10);

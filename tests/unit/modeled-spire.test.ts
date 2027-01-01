@@ -450,11 +450,15 @@ describe("the rig on a modeled zone", () => {
       [...placed]
         .filter((p) => /^spire-bolt/.test(`${p.name}`))
         .map((p) => p.alpha as number);
-    expect(lit()).toEqual([0, 0, 0]);
+    expect(lit()).toEqual(bolts.map(() => 0));
     rig.update(1000, false, true, false, {} as never);
     rig.update(9000, false, true, false, {} as never);
     expect(lit()[0]).toBeGreaterThan(0);
-    expect(lit().slice(1)).toEqual([0, 0]);
+    expect(
+      lit()
+        .slice(1)
+        .every((a) => a === 0),
+    ).toBe(true);
     rig.show(undefined);
     expect(lit()).toHaveLength(0);
   });
