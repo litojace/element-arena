@@ -12,7 +12,17 @@ import type { Mark } from "./floor-marks/mark";
 import { Track, type TrackLook } from "./floor-marks/track";
 import { ScreenVeil, makeVeil } from "./screen-veil";
 import { fadeInOut, smoothstep } from "./animation/fade-curves";
-import { RULES } from "@arena/shared";
+import { RULES, type Vec } from "@arena/shared";
+import {
+  behindCover,
+  coverAt,
+  frontOf,
+  meetsCover,
+  sortLine,
+  struckCover,
+  type Aloft,
+  type Cover,
+} from "./fx-cover";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
@@ -45,6 +55,8 @@ interface Particle {
   x: number;
   y: number;
   z: number;
+  /** How high what it was thrown from is: a block's top, or 0. */
+  base: number;
   vx: number;
   vy: number;
   vz: number;
@@ -241,6 +253,9 @@ const STAND_ROWS = {
   first: Math.round(-STAND_PAST / STAND_STEP),
   last: Math.round((RULES.height + STAND_PAST) / STAND_STEP),
 };
+/** The first row that is all in front of a block's front edge. */
+const rowPast = (front: number) =>
+  Math.ceil((front + STAND_STEP / 2) / STAND_STEP) * STAND_STEP;
 /** The row something at ground `y` stands on; past the last, it shares it. */
 const standRow = (y: number) =>
   Math.min(
@@ -258,6 +273,9 @@ export class Fx {
    */
   private readonly bands = new Map<number, Band>();
   private edges: number[] = [];
+  private covers: readonly Cover[] = [];
+  /** Where on the ground what is drawn now happens, if it told (see from). */
+  private spot: (() => Vec) | undefined;
   private depthOf: (y: number) => number = (y) => 2 + y / 10000;
   private current: Band;
   /** Additive layer redrawn every frame (bolts, rings, cores). */
@@ -433,13 +451,14 @@ export class Fx {
   }
 
   /**
-   * Cover on the ground that effects can pass behind: the front edges (ground
-   * y) of the stone blocks on show, and the depth the scene gives a ground y
-   * (fighters and blocks sort by it). No cover: everything draws on top.
+   * Cover on the ground that effects can pass behind: the blocks on show, and
+   * the depth the scene gives a ground y (fighters and blocks sort by it). No
+   * cover: everything draws on top.
    */
-  setOccluders(edges: readonly number[], depthOf?: (y: number) => number) {
+  setOccluders(covers: readonly Cover[], depthOf?: (y: number) => number) {
     if (depthOf) this.depthOf = depthOf;
-    this.edges = [...new Set(edges)].sort((a, b) => a - b);
+    this.covers = covers;
+    this.edges = [...new Set(covers.map(frontOf))].sort((a, b) => a - b);
   }
 
   /** Where each fighter is drawn, by id: the scene's own map, read live. */
@@ -507,9 +526,12 @@ export class Fx {
    * Draw what follows as standing at ground y (null: on top of everything).
    * It goes just behind the first row of cover in front of y, so a shot
    * flying behind a block is hidden by the block, like a fighter there is.
+   * What is higher than a block passes over it: say how high (`aloft`).
    */
-  at(y: number | null) {
-    const edge = y === null ? undefined : this.edges.find((e) => e > y);
+  at(y: number | null, aloft?: Aloft) {
+    const line =
+        y === null || !aloft ? y : sortLine(this.covers, y, this.raised(aloft)),
+      edge = line === null ? undefined : this.edges.find((e) => e > line);
     if (edge === undefined) {
       this.current = this.top;
       return;
@@ -538,21 +560,82 @@ export class Fx {
   }
 
   /**
+   * Draw a move that happens at a spot on the ground, read live where it goes
+   * with someone. On a block, it is on top of it: nothing it stands up there is
+   * hidden by that block. Close behind one, the block hides what stays low.
+   * What `draw` leaves running (drawEachFrame) is drawn from there too.
+   */
+  from<T>(spot: (() => Vec) | undefined, draw: () => T): T {
+    const { spot: before, current } = this;
+    this.spot = spot;
+    const at = spot?.();
+    this.at(at && behindCover(this.covers, at) ? at.y : null);
+    try {
+      return draw();
+    } finally {
+      this.spot = before;
+      this.current = current;
+    }
+  }
+  /** Draw what reaches over the floor from one spot to another: on the block it
+   * strikes, if it does (meetsCover). */
+  reaching<T>(from: Vec, to: Vec, draw: () => T): T {
+    const met = meetsCover(this.covers, from, to);
+    return met ? this.from(() => met, draw) : draw();
+  }
+  /** `draw`, for later: from the spot of what is drawn now. */
+  fromHere<T extends unknown[]>(draw: (...args: T) => void) {
+    const { spot } = this;
+    return spot ? (...args: T) => this.from(spot, () => draw(...args)) : draw;
+  }
+  /** The block that what is drawn now happens on, if it does. */
+  private get landed() {
+    return this.spot && coverAt(this.covers, this.spot());
+  }
+  /** What a move throws up off a block's top is that much higher. */
+  private raised(aloft: Aloft): Aloft {
+    const on = this.landed;
+    return on ? { ...aloft, up: aloft.up + on.high } : aloft;
+  }
+  /**
+   * The ground line something at `y` stands by: its own, or the first row in
+   * front of a block it is on, strikes or passes over.
+   */
+  private standLine(y: number, aloft?: Aloft) {
+    const ground = aloft?.ground ?? y,
+      on =
+        this.landed ??
+        (aloft &&
+          this.spot &&
+          struckCover(this.covers, this.spot(), { x: aloft.x, y: ground }));
+    let line = aloft ? sortLine(this.covers, y, this.raised(aloft)) : y;
+    if (on && ground >= on.y && line < frontOf(on)) line = frontOf(on);
+    return line === y ? y : rowPast(line);
+  }
+
+  /**
    * The normal-blend layer for something that stands on the ground at `y`,
    * where its foot meets the floor (a wall, a rock, a hedge): over the
    * fighters behind it, under the ones in front, and behind a stone block it
    * stands behind. Things within a step of each other share a layer, so draw
-   * the furthest (lowest y) first.
+   * the furthest (lowest y) first. What is in the air over the spot `y` says
+   * how high (`aloft`), and passes over the blocks it is higher than.
    */
-  stand(y: number): Phaser.GameObjects.Graphics {
+  stand(y: number, aloft?: Aloft): Phaser.GameObjects.Graphics {
+    return this.rowLayer(this.standLine(y, aloft));
+  }
+  private rowLayer(y: number) {
     const layer = this.stands[standRow(y) - STAND_ROWS.first];
     if (this.standing.has(layer)) return layer;
     this.standing.add(layer);
-    return layer.setDepth(this.standDepth(y));
+    return layer.setDepth(this.rowDepth(y));
   }
 
   /** The depth of something that stands on the ground at `y` (see stand). */
-  standDepth(y: number): number {
+  standDepth(y: number, aloft?: Aloft): number {
+    return this.rowDepth(this.standLine(y, aloft));
+  }
+  private rowDepth(y: number): number {
     // A fighter sorts by its middle, `fighterFeet` above its own ground. In
     // front of a block's front edge is in front of the block all the same.
     const row = Math.round(y / STAND_STEP),
@@ -578,7 +661,7 @@ export class Fx {
    * effect. Only for one that visibly parts from a body it must touch.
    */
   afterFighters(draw: () => void) {
-    if (this.late) this.late.push(draw);
+    if (this.late) this.late.push(this.fromHere(draw));
     else draw();
   }
   private drawLate() {
@@ -595,7 +678,12 @@ export class Fx {
    */
   lightsStandingAt(y: number, draw: () => void) {
     const before = this.current;
-    this.current = { ...before, glowDepth: this.depthOf(y) };
+    this.current = {
+      ...before,
+      glowDepth: this.landed
+        ? this.standDepth(y) - UNDER_STAND
+        : this.depthOf(y),
+    };
     draw();
     this.current = before;
   }
@@ -852,7 +940,8 @@ export class Fx {
     );
     // Each shared glow as wide as the light of the flames it stands for.
     const share = Math.max(1, Math.round(o.shareGlow ?? 1)),
-      shared = count ? Math.sqrt(count / Math.ceil(count / share)) : 1;
+      shared = count ? Math.sqrt(count / Math.ceil(count / share)) : 1,
+      base = coverAt(this.covers, o)?.high ?? 0;
     for (let i = 0; i < count && this.particles.length < MAX_PARTICLES; i++) {
       const a =
         o.angle === undefined
@@ -865,6 +954,7 @@ export class Fx {
         x: o.x,
         y: o.y,
         z: o.z ?? 0,
+        base,
         vx: Math.cos(a) * s,
         vy: Math.sin(a) * s,
         vz: o.up ? rand(o.up[0], o.up[1]) : 0,
@@ -897,6 +987,7 @@ export class Fx {
         x,
         y,
         z,
+        base: coverAt(this.covers, { x, y })?.high ?? 0,
         vx: 0,
         vy: 0,
         vz: 0,
@@ -968,8 +1059,8 @@ export class Fx {
   private drawParticles() {
     for (const band of [this.top, ...this.bands.values()]) band.sparks.clear();
     for (const p of this.particles) {
-      // Each particle sorts by where it is over the ground (see at).
-      this.at(p.y);
+      // Each particle sorts by where it is over the ground, and how high.
+      this.at(p.y, { x: p.x, up: p.z + p.base });
       const g = this.sparks;
       const k = p.age / p.life,
         fade = 1 - k,
@@ -1302,6 +1393,11 @@ export class Fx {
 }
 
 const instances = new WeakMap<Phaser.Scene, Fx>();
+/** What draws later, from the spot of what is drawn now (Fx.from). */
+export const fromHere = <T extends unknown[]>(
+  scene: Phaser.Scene,
+  draw: (...args: T) => void,
+) => instances.get(scene)?.fromHere(draw) ?? draw;
 /** The scene's effects engine, created on first use. */
 export function fxFor(scene: Phaser.Scene): Fx {
   let fx = instances.get(scene);

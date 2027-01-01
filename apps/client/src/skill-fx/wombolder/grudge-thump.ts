@@ -166,9 +166,10 @@ function thump(
       });
       // Knocked loose as the first thump gets there, it lies there after.
       if (!there) continue;
+      const aloft = { x: c.x, up: c.high * up };
       footShade(fx, c.x, c.y, c.r * 1.7, (0.75 * fade) / (1 + up));
       roughStone(
-        fx.stand(c.y),
+        fx.stand(c.y, aloft),
         c.x,
         c.y - c.r * 0.6 - c.high * up,
         c.r,
@@ -179,7 +180,7 @@ function thump(
       // The bigger ones came up with their grass on.
       if (c.r > 8)
         tuft(
-          fx.stand(c.y),
+          fx.stand(c.y, aloft),
           { x: c.x, y: c.y - c.r * 1.5 - c.high * up },
           7,
           1,

@@ -1,0 +1,233 @@
+// What a block hides and what passes over it, by where it is over the ground
+// and how high (fx-cover.ts, Fx.from/at/stand).
+import { ARENAS, OBSTACLES, type Rect, type Vec } from "@arena/shared";
+import { describe, expect, it } from "vitest";
+import { coverOf } from "../../apps/client/src/battle/block-covers";
+import measured from "../../apps/client/src/battle/block-heights.json";
+import {
+  behindCover,
+  coverAt,
+  sortLine,
+  type Cover,
+} from "../../apps/client/src/fx-cover";
+import { Fx, fxFor } from "../../apps/client/src/fx-engine";
+import { drawEachFrame } from "../../apps/client/src/fx-kits";
+
+const fighterDepth = (y: number) => 2 + y / 10000;
+/** The mixing bowl: its front edge is at 515. */
+const BOWL: Cover = { x: 735, y: 385, w: 130, h: 130, high: 55 };
+const FRONT = 515;
+const MIDDLE = { x: 800, y: 450 };
+
+/** A scene whose layers keep their depth, and whose tweens run by hand. */
+function stage(covers: readonly Cover[] = [BOWL]) {
+  const layer = () => {
+    const o: any = new Proxy(
+      { depth: 0 },
+      {
+        get: (t: any, key) =>
+          key === "depth"
+            ? t.depth
+            : (v: number) => {
+                if (key === "setDepth") t.depth = v;
+                return o;
+              },
+      },
+    );
+    return o;
+  };
+  const frames: ((tween: { getValue(): number }) => void)[] = [];
+  const scene: any = {
+    add: { graphics: layer, image: layer },
+    textures: { exists: () => true },
+    events: { on() {}, off() {}, once() {} },
+    tweens: {
+      processing: false,
+      addCounter: ({ onUpdate }: any) => frames.push(onUpdate),
+    },
+  };
+  const fx = fxFor(scene);
+  fx.setOccluders(covers, fighterDepth);
+  return {
+    scene,
+    fx,
+    next: () => frames.forEach((f) => f({ getValue: () => 1 })),
+  };
+}
+const depthOf = (layer: unknown) => (layer as { depth: number }).depth;
+
+describe("the line something off the ground sorts by", () => {
+  const over = (y: number, up: number, x = MIDDLE.x, r = 0) =>
+    sortLine([BOWL], y, { x, up, r }) === FRONT;
+
+  it("is its own behind a block and low, and past the block when higher", () => {
+    expect(over(450, 20)).toBe(false);
+    expect(over(450, 54)).toBe(false);
+    expect(over(450, 55)).toBe(true);
+    // Once it is over the block's picture, it changes once as it falls past
+    // the top, and never back.
+    const seen = Array.from({ length: 86 }, (_, i) => over(470, 85 - i));
+    expect(seen.filter((v, i) => i && v !== seen[i - 1])).toHaveLength(1);
+  });
+  it("is its own in front of the block, beside it and far above it", () => {
+    expect(sortLine([BOWL], 540, { x: 800, up: 300 })).toBe(540);
+    expect(over(450, 60, 700)).toBe(false);
+    expect(over(450, 60, 700, 40)).toBe(true);
+    expect(over(450, 90)).toBe(false);
+  });
+  it("goes by where it is when it is laid further back, behind a crowd", () => {
+    const laid = { x: 800, up: 0 };
+    expect(sortLine([BOWL], 370, { ...laid, ground: 520 })).toBe(FRONT);
+    expect(sortLine([BOWL], 370, { ...laid, ground: 370 })).toBe(370);
+  });
+  it("goes past a low block and stays behind a tall one", () => {
+    const low = { ...BOWL, high: 20 },
+      tall = { ...BOWL, x: 900, high: 99 };
+    expect(sortLine([low, tall], 450, { x: 800, up: 40 })).toBe(FRONT);
+    expect(sortLine([low, tall], 450, { x: 950, up: 40 })).toBe(450);
+  });
+});
+
+describe("a move by where it happens", () => {
+  it("lies on top of the block it lands on, all of it", () => {
+    const { fx } = stage();
+    const low = depthOf(fx.stand(MIDDLE.y));
+    expect(low).toBeLessThan(fighterDepth(FRONT));
+    fx.from(
+      () => MIDDLE,
+      () => {
+        for (let y = BOWL.y; y < FRONT + 30; y += 5)
+          expect(fx.standDepth(y), `${y}`).toBeGreaterThan(fighterDepth(FRONT));
+        expect(depthOf(fx.solid)).toBe(3.6);
+        // Under whoever stands in front of the block.
+        expect(fx.standDepth(MIDDLE.y)).toBeLessThan(fighterDepth(FRONT + 24));
+      },
+    );
+    expect(fx.standDepth(MIDDLE.y)).toBeLessThan(fighterDepth(FRONT));
+  });
+  it("never lends the layer of what stands behind the block", () => {
+    const { fx } = stage();
+    for (let y = FRONT - 24; y < FRONT; y++) fx.stand(y);
+    fx.from(
+      () => MIDDLE,
+      () =>
+        expect(depthOf(fx.stand(MIDDLE.y))).toBeGreaterThan(
+          fighterDepth(FRONT),
+        ),
+    );
+  });
+  it("is hidden by a block close in front of it, and by no other", () => {
+    const { fx } = stage();
+    const solidAt = (x: number, y: number) => {
+      let depth = 0;
+      fx.from(
+        () => ({ x, y }),
+        () => (depth = depthOf(fx.solid)),
+      );
+      return depth;
+    };
+    expect(solidAt(800, 360)).toBeLessThan(fighterDepth(FRONT));
+    expect(solidAt(800, 540)).toBe(3.6);
+    expect(solidAt(800, 200)).toBe(3.6);
+    expect(solidAt(400, 360)).toBe(3.6);
+    // Beside it, as a fighter there is.
+    expect(solidAt(700, 450)).toBe(3.6);
+    expect(depthOf(fx.solid)).toBe(3.6);
+  });
+  it("lies over the block it reaches from the side, not from behind it", () => {
+    const { fx } = stage();
+    const reach = (from: Vec, to: Vec) =>
+      fx.reaching(from, to, () => fx.standDepth(450));
+    expect(reach({ x: 690, y: 450 }, { x: 780, y: 450 })).toBeGreaterThan(
+      fighterDepth(FRONT),
+    );
+    expect(reach({ x: 800, y: 560 }, { x: 800, y: 480 })).toBeGreaterThan(
+      fighterDepth(FRONT),
+    );
+    for (const [from, to] of [
+      [
+        { x: 800, y: 350 },
+        { x: 800, y: 420 },
+      ],
+      [
+        { x: 600, y: 450 },
+        { x: 700, y: 450 },
+      ],
+    ] as const)
+      expect(reach(from, to)).toBeLessThan(fighterDepth(FRONT));
+  });
+  it("shows what flies at a block on the side it strikes", () => {
+    const { fx } = stage();
+    const from = (spot: Vec) =>
+      fx.from(
+        () => spot,
+        () => fx.standDepth(470, { x: 750, up: 10 }),
+      );
+    for (const spot of [
+      { x: 690, y: 450 },
+      { x: 800, y: 560 },
+    ])
+      expect(from(spot)).toBeGreaterThan(fighterDepth(FRONT));
+    expect(from({ x: 800, y: 350 })).toBeLessThan(fighterDepth(FRONT));
+  });
+  it("keeps its place in the frames it goes on for", () => {
+    const { scene, fx, next } = stage();
+    const depths: number[] = [];
+    fx.from(
+      () => MIDDLE,
+      () =>
+        drawEachFrame(scene, 500, () => depths.push(fx.standDepth(MIDDLE.y))),
+    );
+    next();
+    expect(depths).toHaveLength(2);
+    for (const depth of depths)
+      expect(depth).toBeGreaterThan(fighterDepth(FRONT));
+  });
+  it("sorts sparks by their height, and off a block's top from there", () => {
+    const { fx } = stage();
+    const sorted: number[] = [];
+    const at = fx.at.bind(fx);
+    fx.at = (y, aloft) => {
+      at(y, aloft);
+      if (aloft) sorted.push(depthOf(fx.g));
+    };
+    const spark = (y: number, z: number) => {
+      sorted.length = 0;
+      (fx as any).particles.length = 0;
+      fx.burst({
+        ...{ x: 800, y, z, count: 1, kind: "spark", color: 0xffffff },
+        ...{ speed: [0, 0], life: [1, 1], size: [1, 1], fixed: true },
+      });
+      (fx as any).drawParticles();
+      return sorted[0]! > 4;
+    };
+    expect(spark(450, 0)).toBe(true);
+    expect(spark(380, 0)).toBe(false);
+    expect(spark(540, 0)).toBe(true);
+  });
+});
+
+describe("the blocks' heights", () => {
+  const COURTS: [string, readonly Rect[]][] = Object.entries(ARENAS)
+    .filter(([id]) => id in measured)
+    .map(([id, { obstacles, shifting }]) => [
+      id,
+      shifting ? [...obstacles, shifting.rect] : obstacles,
+    ]);
+  COURTS.push(["raid-coliseum", OBSTACLES]);
+
+  it("are measured for every block a modeled court lays out", () => {
+    expect(COURTS.length).toBeGreaterThan(8);
+    for (const [id, blocks] of COURTS)
+      for (const block of blocks) {
+        const { high } = coverOf(id, block, 0);
+        expect(high, `${id} at ${block.x},${block.y}`).toBeGreaterThan(10);
+        // A block's picture fills its footprint and no more: a px of soft edge.
+        expect(high).toBeLessThanOrEqual(block.h + 1);
+      }
+  });
+  it("find the block at a spot", () => {
+    expect(coverAt([BOWL], MIDDLE)).toBe(BOWL);
+    expect(behindCover([BOWL], MIDDLE)).toBe(false);
+  });
+});

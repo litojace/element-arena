@@ -67,7 +67,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     behind = foot.y - 10,
     seed = hash(x + y * 3) * 60,
     once = { landed: false };
-  shot(LASTS * 1000, (k) => {
+  const pounds = (k: number) => {
     // The dough lies where it was pounded; paws and reach go with the rabbit.
     const now = at?.() ?? here,
       t = k * LASTS,
@@ -168,7 +168,12 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
       color,
       seed,
     );
-  });
+  };
+  // It comes down from above: on a block, it lands on top of it.
+  fx.from(
+    () => foot,
+    () => shot(LASTS * 1000, pounds),
+  );
 };
 /** The dough and its flour are the blow: `cast` has drawn them. */
 const drawnByCast = () => undefined;

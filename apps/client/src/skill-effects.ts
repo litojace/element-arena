@@ -204,8 +204,14 @@ export function drawZone(
 ) {
   const kit = KIT.zone[z.ability.id];
   if (kit && g.scene) {
-    kit(g, z, progress, now);
-    if (!reduced) physicalZone(g.scene, z);
+    const { scene } = g;
+    fxFor(scene).from(
+      () => z,
+      () => {
+        kit(g, z, progress, now);
+        if (!reduced) physicalZone(scene, z);
+      },
+    );
     return;
   }
   const a = z.ability,
@@ -370,8 +376,14 @@ export function drawChannel(
 ) {
   const kit = KIT.channel[a.id];
   if (kit && g.scene) {
-    kit(g, a, x, y, angle, color, now, at);
-    if (!reduced) physicalChannel(g.scene, a, x, y, angle);
+    const { scene } = g;
+    fxFor(scene).from(
+      () => ({ x, y }),
+      () => {
+        kit(g, a, x, y, angle, color, now, at);
+        if (!reduced) physicalChannel(scene, a, x, y, angle);
+      },
+    );
     return;
   }
   const spread = Math.acos(a.arc ?? 0.7);
@@ -450,8 +462,13 @@ export function playCast(
 ) {
   const kit = KIT.cast[a.id];
   if (kit) {
-    kit(scene, a, x, y, angle, color, shotIn(scene), at);
-    if (!reduced) physicalCast(scene, a, x, y, angle);
+    fxFor(scene).from(
+      () => at?.() ?? { x, y },
+      () => {
+        kit(scene, a, x, y, angle, color, shotIn(scene), at);
+        if (!reduced) physicalCast(scene, a, x, y, angle);
+      },
+    );
     return;
   }
   // Every roster move has its own effect above; anything else that is a
@@ -519,8 +536,13 @@ export function playImpact(
 ) {
   const kit = KIT.impact[a.id];
   if (kit) {
-    kit(scene, a, x, y, color, shotIn(scene), at);
-    if (!reduced) physicalImpact(scene, a, x, y);
+    fxFor(scene).from(
+      () => ({ x, y }),
+      () => {
+        kit(scene, a, x, y, color, shotIn(scene), at);
+        if (!reduced) physicalImpact(scene, a, x, y);
+      },
+    );
     return;
   }
   const blast = a.explosion ?? 0;
@@ -566,16 +588,21 @@ export function playHit(
   body: () => { x: number; y: number } = () => ({ x, y }),
 ) {
   const own = move === undefined ? undefined : moveHits[move];
-  if (own) return own(scene, x, y, color, shotIn(scene), at);
+  if (own)
+    return fxFor(scene).from(body, () =>
+      own(scene, x, y, color, shotIn(scene), at),
+    );
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
-    kit(scene, x, y, color, (ms, draw) =>
-      shotIn(scene)(ms, (k) => {
-        const at = body();
-        draw(k, at.x, at.y);
-      }),
-    );
-    if (!reduced) physicalHit(scene, element, x, y);
+    fxFor(scene).from(body, () => {
+      kit(scene, x, y, color, (ms, draw) =>
+        shotIn(scene)(ms, (k) => {
+          const at = body();
+          draw(k, at.x, at.y);
+        }),
+      );
+      if (!reduced) physicalHit(scene, element, x, y);
+    });
     return;
   }
   if (reduced) return;

@@ -16,6 +16,7 @@ import type { CourtId } from "../arena-courts";
 import type { PaintJob } from "../court-paint/jobs";
 import { kit } from "../phaser-runtime";
 import type { ArenaScene } from "./arena-scene";
+import { coverOf } from "./block-covers";
 import { battleQuality, floorBake } from "./scene-deps";
 import { fighterDepth } from "./scene-draw";
 
@@ -51,7 +52,7 @@ export function ensureBlocks(
       // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
       .setDepth(fighterDepth(o.y + o.h))
       .setVisible(false);
-    return { img, o, shifting };
+    return { img, o: coverOf(id, o), shifting };
   });
   this.courtBlocks.set(name, made);
   return made;
@@ -95,18 +96,18 @@ export function updateBlocks(
       }
     }
     if (spire.kind !== "boss") {
-      kit.fxFor(this).setOccluders(this.spireRig.fronts, fighterDepth);
+      kit.fxFor(this).setOccluders(this.spireRig.covers, fighterDepth);
       return;
     }
   }
   if (this.courtRaid && this.pillarRig) {
-    const fronts = this.pillarRig.update(
+    const covers = this.pillarRig.update(
       this.time.now,
       pillars ?? [],
       reducedMotion,
       battleQuality.current() === "low",
     );
-    kit.fxFor(this).setOccluders(fronts, fighterDepth);
+    kit.fxFor(this).setOccluders(covers, fighterDepth);
     return;
   }
   const list = this.activeBlocks && this.courtBlocks.get(this.activeBlocks);
@@ -114,9 +115,7 @@ export function updateBlocks(
   kit
     .fxFor(this)
     .setOccluders(
-      list
-        ? list.filter(({ img }) => img.visible).map(({ o }) => o.y + o.h)
-        : [],
+      list ? list.filter(({ img }) => img.visible).map(({ o }) => o) : [],
       fighterDepth,
     );
   if (!list) return;

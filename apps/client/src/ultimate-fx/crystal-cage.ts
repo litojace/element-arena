@@ -615,7 +615,7 @@ function burst(scene: Phaser.Scene, z: Zone) {
       const middle = q.floor - at.high - q.size * 0.4;
       if (t < at.lies)
         crystalShard(
-          fx.stand(q.floor),
+          fx.stand(q.floor, { x: at.x, up: at.high }),
           at.x,
           middle,
           q.size,

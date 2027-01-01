@@ -105,3 +105,22 @@ side can't show it.
 ONLY=auralynx:basic,tidefin:0 WAYS="up left,down" COURT=frostbite-lake \
   OUT=/tmp/aims $RUN aims.spec
 ```
+
+## Cover
+
+`cover.spec.ts` shows what a court's blocks hide of a move, and what of it lies
+over them. It casts each move from behind a block, in front of it, and onto it
+from behind, the side and the front, in a real match, and draws every moment
+twice: as it is, and without the block. For each cast it keeps the two worst
+moments (`hidden`: most of the move under the block; `over`: most of the block
+under the move), each beside the same moment `-bare`, and its numbers in
+`<court>-<champion>.json`. A share says where to look, not what is wrong: a ring
+on the floor belongs under a block.
+
+```bash
+COURT=ember-forge ONLY=pyranda:0,astrabun:1 WAYS=onto,down OUT=/tmp/cover \
+  $RUN cover.spec
+```
+
+How high each block is comes from `scripts/block-heights/`, measured from the
+courts' models. Measure again when a court's model changes.

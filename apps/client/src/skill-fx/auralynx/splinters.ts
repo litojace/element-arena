@@ -26,7 +26,7 @@ export function splinters(
 ) {
   for (let i = 0; i < 3; i++)
     chips(
-      (y) => fx.stand(y),
+      (y, aloft) => fx.stand(y, aloft),
       at,
       under,
       each,

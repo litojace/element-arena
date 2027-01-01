@@ -106,7 +106,7 @@ function falling(fx: Fx, z: Zone, k: number, tones: FireTones) {
   const above = HIGH * (1 - k ** 1.9),
     x = z.x + 46 * (1 - k),
     y = z.y - 8 - above,
-    g = fx.stand(z.y + 14);
+    g = fx.stand(z.y + 14, { x, up: above, r: SIZE });
   footShade(fx, z.x, z.y + 6, 12 + 34 * k * k, 0.4 + 0.6 * k);
   for (const [off, wide, tall] of [
     [-8, 7, 34],
@@ -195,7 +195,7 @@ function land(scene: Phaser.Scene, z: Zone) {
         high = fx.reduced ? 0 : 58 * 4 * hop * (1 - hop);
       footShade(fx, x, z.y + 18, 22, 0.8 * left);
       nutHalf(
-        fx.stand(z.y + 14),
+        fx.stand(z.y + 14, { x, up: high }),
         x,
         z.y + 8 - high,
         11.5,
