@@ -102,6 +102,22 @@ strip of before and after. Proof before filming: everything each picture stages
 owner's yes; for scenes 1 to 12 that is `af8dd0f3c`. Cindrake's foot passing
 before the box's side as it runs (24, 25, 25b, 27) is as the owner approved it.
 
+**The measure for shadows** (owner, 31 December: "nói chung shadow thì cũng ko
+cần quá khắc khe là giống ngoài đời, t chỉ cần nó được đặt đúng vị trí tiếp xúc,
+đúng size và ko đè lên đồ vật mà nó ko nên đè là được"). A shadow needn't be
+strict like real life. It is at fault only when:
+
+- it isn't where the thing touches the surface;
+- it has the wrong size;
+- it lies over a thing it shouldn't cover;
+- or it blinks or jumps while it is seen.
+
+How soft or dark it is, or a few pixels of reach, is no fault: nothing is filmed
+anew for it. What is filmed anew gets one pass of `check-footing.mts` and
+`check-over.mts`, every second picture; pictures that haven't changed are not
+scanned again. By this measure Cindrake stands in 13, 14, 16 and 20 where the
+approved take has it (its 12 cm further back were for a shadow's reach).
+
 The rules, and where the engine keeps them (paths under
 `scripts/series/episodes/ep2/`, but `continuity/` and `engine/`):
 
