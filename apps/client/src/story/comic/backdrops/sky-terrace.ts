@@ -1,13 +1,14 @@
 /**
- * The Sky Terrace (chapter 6; painted by scenery/paint/sky-terrace.ts):
+ * The Sky Terrace (chapter 6; modeled in scripts/comic-blender):
  * at dusk with its three braziers cold (panels 11 and 12), by night with
  * all three burning (13 and 14), and its edge, the village far below (15
  * and 16). The pier close by the eye is a prop, `sky-terrace-pier`.
  */
 import type { Backdrop, Floor } from "./backdrop";
 import { fires } from "./fire";
+import { DUSK_CLOUDS, NIGHT_CLOUDS } from "./peaks-clouds";
 
-const NIGHT = [{ picture: "sky-terrace-night-far" }] as const;
+const NIGHT = [{ picture: "sky-terrace-night-far" }, NIGHT_CLOUDS] as const;
 
 /** The Terrace's flags, up to its low wall. */
 const TERRACE: Floor = {
@@ -39,7 +40,7 @@ const EDGE: Floor = {
 export const SKY_TERRACE_BACKDROPS = {
   "sky-terrace": {
     layers: {
-      far: [{ picture: "sky-terrace-far" }],
+      far: [{ picture: "sky-terrace-far" }, DUSK_CLOUDS],
       mid: [{ picture: "sky-terrace-mid" }],
     },
     ground: "painted",
