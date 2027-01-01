@@ -177,8 +177,7 @@ export const CHAPTER_2_ROOF_CLEAR = chapter2("roof-clear", { after: "c2-s2" }, [
             who: "barnacle",
             pose: "idle",
             facing: "down",
-            // Its feet are drawn a touch higher than the others' from the front.
-            spot: { x: 57, bottom: ROW.dock - 0.4, height: 32 },
+            spot: { x: 57, bottom: ROW.dock, height: 32 },
           },
         ],
         bubbles: [

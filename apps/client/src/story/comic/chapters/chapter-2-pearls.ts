@@ -28,14 +28,15 @@ export const CHAPTER_2_PEARLS = chapter2("pearls", { after: "c2-t1" }, [
         },
         actors: [
           {
-            // Behind the sill, after a bun.
+            // Behind the sill on its toes, eyes and smile over the buns.
             who: "snowball",
             pose: "idle",
             facing: "down",
-            begins: { up: -26 },
+            begins: { up: -32 },
             legs: [{ at: 5000, ms: 500, to: { up: 0 } }],
+            on: "the bakery's step",
             noShadow: "behind a thing",
-            spot: { x: 11, bottom: ROW.dock, height: 26 },
+            spot: { x: 11, bottom: ROW.dock + 6.5, height: 26 },
           },
           {
             who: "glacelle",

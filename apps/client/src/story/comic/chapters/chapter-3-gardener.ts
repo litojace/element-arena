@@ -184,8 +184,8 @@ export const CHAPTER_3_GARDENER: Comic = {
           sounds: [
             {
               text: "zz",
-              x: 55,
-              bottom: 41,
+              x: 56.5,
+              bottom: 45,
               tilt: -8,
               size: "soft",
               at: 500,
@@ -262,7 +262,7 @@ export const CHAPTER_3_GARDENER: Comic = {
               ...bramble,
               mood: "normal",
               moods: [{ at: 2300, mood: "hurt" }],
-              spot: { x: 35, bottom: 6, height: 43 },
+              spot: { x: 46, bottom: 6, height: 43 },
             },
             {
               who: "you",
@@ -286,16 +286,16 @@ export const CHAPTER_3_GARDENER: Comic = {
               who: "bramble",
               line: "story.ch3.gardener.forgets",
               // (Clear of you, in Japanese too.)
-              left: 16,
-              right: 58,
+              left: 18,
+              right: 56,
               top: 1,
               at: 500,
             },
             {
               who: "bramble",
               line: "story.ch3.gardener.favorite",
-              left: 38,
-              right: 20,
+              left: 40,
+              right: 18,
               top: 5,
               at: 2000,
             },

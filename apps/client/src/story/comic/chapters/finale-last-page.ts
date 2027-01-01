@@ -96,7 +96,7 @@ const itsManners: ComicPanel = {
     from: "fawnfare",
     on: "newcomer",
     deep: 1.5,
-    reach: [0.45, 0.72],
+    reach: [0.6, 0.8],
   },
   actors: [
     ...CROWD,
@@ -106,6 +106,8 @@ const itsManners: ComicPanel = {
       pose: "idle",
       facing: "right",
       mood: "normal",
+      // Brow to brow, both mouths free.
+      nod: 34,
       spot: { x: MEET, bottom: 8, height: 33 },
     },
     {
@@ -161,6 +163,12 @@ const itsManners: ComicPanel = {
   captionAt: 5000,
 };
 
+/** The ring of stars, over its brow. */
+const STARS = {
+  motion: { kind: "bob", at: 0 },
+  spot: { x: 40.6, bottom: 33.4, height: 9 },
+} as const;
+
 /** F12 · close: dizzy, its suitcase burst open. */
 const hm: ComicPanel = {
   ...GATE_SHOT,
@@ -177,13 +185,9 @@ const hm: ComicPanel = {
       picture: "suitcase-open",
       spot: { x: 18, bottom: 10, height: 15 },
     },
-    {
-      // Round its head: a pet's eyes can't go dizzy.
-      picture: "dizzy-stars",
-      front: true,
-      motion: { kind: "bob", at: 0 },
-      spot: { x: 43, bottom: 34, height: 8 },
-    },
+    // Round its head, the far ones behind it: a pet's eyes can't go dizzy.
+    { ...STARS, picture: "dizzy-stars-far" },
+    { ...STARS, picture: "dizzy-stars", front: true },
   ],
   actors: [
     // (The hunt is past the picture's edge.)
@@ -220,7 +224,7 @@ const theTitle: ComicPanel = {
   ...hm,
   // The stars stand in front of everything: they go before the cream is whole.
   props: hm.props!.map((p) =>
-    "picture" in p && p.picture === "dizzy-stars"
+    "picture" in p && p.picture.startsWith("dizzy-stars")
       ? { ...p, until: 200, over: 700 }
       : p,
   ),
